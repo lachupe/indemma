@@ -576,10 +576,9 @@ func the_assist() -> void:
 	mark = sent.size()
 	bar.press_assist()
 	check(assist_words(bar) == "Assist Sam" and since(mark) == ["assist sam"], "a picked member is the one: %s" % [since(mark)])
-	# Step 2b: Hit is no longer disabled on a member; it reads whose friend, and the press is stopped.
 	mark = sent.size()
 	bar.press_hit()
-	check(bool(bar.hit_about()["friend"]) and since(mark).is_empty(), "and Hit at a member of the group sends nothing: %s" % [since(mark)])
+	check(since(mark) == ["kill sam"], "and Hit at a member of the group is sent like any other: %s" % [since(mark)])
 	say("MMapper.Combat.Event", {"kind": "assist", "actor": "you", "target": "Sam"})
 	director.targets.select(26)
 	bar.refresh()

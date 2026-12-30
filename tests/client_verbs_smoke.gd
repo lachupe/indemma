@@ -11,7 +11,7 @@ const COMMAND_ARGS: Dictionary[String, Array] = {
 	"walk": ["forward", "north", "nope"], "ghost": ["forward", "north", "home", "nope"], "aim": ["flee"], "peek": ["reveal", "times", "keys", "stat", "exits", "nope"],
 	"camera": ["zoom-in", "zoom-out", "orbit"], "edit": ["earlier", "later", "clear", "word", "backspace", "copy", "paste", "page-up", "page-down", "nope"],
 	"cycle": ["view", "mood", "cast", "alert", "nope"], "mode": ["transcript", "log", "transcript", "log", "nope"], "view": ["next", "prev", "first", "third", "high", "oblique", "reset", "nope"],
-	"turn": ["left", "right", "nope"], "select": ["orc", "2.orc"], "target": ["next", "prev", "ally", "friend", "kind", "label", "a", "clear", "orc"],
+	"turn": ["left", "right", "nope"], "select": ["orc", "2.orc"], "target": ["next", "prev", "ally", "kind", "label", "a", "clear", "orc"],
 	"change": ["mood wimpy", "mood next", "cast fast", "cast next", "alert next", "alert prev", "wimpy 50", "wimpy x", "nope 1"], "rescue": ["worst", "Bob"], "pk": ["on", "status", "off", "nope"], "dev": ["mobs", "collector", "nope"],
 	"prompt": ["tell: tell $0", "-pick=tellers tell: tell $0", "-bad x: y", "nolabel"], "send": ["raw text"], "card": ["orc"], "take": ["sword"], "examine": ["sword"], "way": ["toggle n", "menu n", "toggle", "nope"],
 	"import": ["nofile.txt"], "export": ["probe-export.txt", "scripts/probe.gd"], "goto": ["1", "nope"], "travel": ["1", "nope"], "socials": ["on", "quiet", "off", "nope"],

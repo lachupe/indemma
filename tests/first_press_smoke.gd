@@ -1,21 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# An attack goes at the first press, whoever is picked (ADR 0612; the user, 2026-12-30: "Remove the friend and do not
-# anger sistem completely"), synthetic: a HUD alone with its real bindings (a bound command is done by
-# tests/hud_keys_support.gd), the session's stores fed by hand, a clock of the test's own, and a send that records what
-# would have gone to MUME. No map, no link, no world scene.
-#
-#   - Tab steps through everyone in the room's order (the user, 2026-10-03: "let tab iterate everyone, for now"):
-#     1.orc, 2.orc and back, the next kind by its own action; never the mount the player sits on; Shift+Tab the other
-#     way; a pick by Tab sends nothing;
-#   - Hit, the attack key, a skill, a spell and the followers' orders at the group's member, an allied and a neutral
-#     player, a keeper, a guard and one of the player's own side: sent at the first press, by the exact words, and the
-#     fight line shows the bare name;
-#   - nothing is ever sent without a press.
-#
-#   ./run.sh --headless --script tests/first_press_smoke.gd
-
 const Keys = preload("res://tests/hud_keys_support.gd")
 const TESTER: Dictionary = {"id": 1, "name": "Tester", "type": "you", "mapid": 100, "hp": 90, "maxhp": 100}
 const GANDALF: Dictionary = {"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100}
@@ -121,7 +106,6 @@ func build() -> void:
 	bar = hud.target
 	orders = hud.orders
 	hud.bind_bars(director.targets, vitals, sheet, modes, group, record, SessionGate.playing_when(func() -> bool: return true))
-	# The slots show the character's own skills in the game; here the placeholder list is given by hand.
 	hud.skill_buttons.load_entries(ActionButtons.read_dummy("skills"))
 	hud.spell_buttons.load_entries(ActionButtons.read_dummy("spells"))
 	model = ActionModel.new()
@@ -145,6 +129,7 @@ func run() -> void:
 	hit_at_anybody()
 	key_at_anybody()
 	await slots_and_orders()
+	a_help_spell()
 	the_ally_key()
 	await nothing_by_itself()
 	hud.queue_free()
@@ -165,12 +150,9 @@ func tabbed(presses: int, step: int = 1) -> Array[int]:
 func tab_reaches() -> void:
 	check(director.targets.selected == -1, "nothing is picked at first")
 	sent.clear()
-	# The room's order from its head: the guard, the wild man (no namesake of the guard, who is addressed as `guard`),
-	# then the orcs, where Tab stays as before: 1.orc, 2.orc and back.
 	var forward: Array[int] = tabbed(6)
 	check(forward == [GUARD, MAN, ORC, 14, ORC, 14] and director.targets.target_word() == "2.orc",
 		"Tab from nothing takes the room in its order, the guard first, and steps 1.orc, 2.orc and back: %s" % [forward])
-	# On from a kind of several by the next kind's own action; every kind of one is left by Tab itself.
 	Keys.dispatch(hud, "#target kind")
 	var onward: Array[int] = [director.targets.selected]
 	onward.append_array(tabbed(7))
@@ -220,7 +202,7 @@ func slot(row: ActionButtons, entry_name: String) -> Array[String]:
 	return sent.duplicate()
 
 func slots_and_orders() -> void:
-	for id: int in [WIZARD, KEEPER]:
+	for id: int in ANYBODY:
 		var word: String = ANYBODY[id]
 		director.targets.select(id)
 		clock_now += 5.0
@@ -235,9 +217,20 @@ func slots_and_orders() -> void:
 	clock_now += 5.0
 	tell()
 	check(orders.buttons.has("hit") and orders.visible, "the order row is shown with a follower in the room")
-	if orders.buttons.has("hit"):
-		check(click(orders.buttons["hit"]) == ["order followers hit guard"], "the followers' Hit at the guard is sent at once: %s" % [sent])
+	for verb: String in ["hit", "kill"]:
+		clock_now += 5.0
+		tell()
+		if orders.buttons.has(verb):
+			check(click(orders.buttons[verb]) == ["order followers %s guard" % verb], "the followers' %s at the guard is sent at once: %s" % [verb, sent])
 	clock_now += 5.0
+
+func a_help_spell() -> void:
+	var cure: Dictionary = {"name": "cure light", "target": true, "aim": "ally"}
+	var aimed: Dictionary[int, String] = {WIZARD: "gandalf", BOROMIR: "boromir", PET: "one", BREE: "bree-lander", KEEPER: "", MAN: "", ORC: "", BILL: "", ELF: ""}
+	for id: int in aimed:
+		director.targets.select(id)
+		check(hud.spell_buttons.aim_of(cure) == aimed[id], "a help spell is aimed at one of our side only, %s: '%s'" % [chars.occupants[id]["name"], hud.spell_buttons.aim_of(cure)])
+	director.targets.select(-1)
 
 func the_ally_key() -> void:
 	director.targets.select(MAN)

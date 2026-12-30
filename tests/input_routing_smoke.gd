@@ -683,17 +683,14 @@ func target_keys(link: OfflineLink) -> void:
 	await send(KEY_F2, 0)
 	check(link.sent.slice(before) == ["bash " + app.combat.targets.target_word(), "bash"] and app.combat.targets.target_word().contains("orc"),
 		"F3 bashes the target and F2 is a plain bash: %s" % str(link.sent.slice(before)))
-	# F1 at a member of the player's own group is the friend block (step 2b: it was a hard refusal): nothing is
-	# sent, however fast it is pressed again; the orc it hits.
 	link.feed([ProtocolFrames.group_set([{"id": 1, "name": "Tester", "type": "you"}, {"id": 2, "name": "Legolas", "type": "ally"}])])
 	await settle(2)
 	app.combat.targets.select(22)
 	before = link.sent.size()
 	await send(KEY_F1, 0)
-	await send(KEY_F1, 0)
-	check(link.sent.size() == before and bool(app.hud.target.hit_about().get("friend", false)),
-		"F1 at a group member sends nothing, twice over: %s" % str(link.sent.slice(before)))
+	check(link.sent.slice(before) == ["kill legolas"], "F1 at a group member kills at the first press: %s" % str(link.sent.slice(before)))
 	app.combat.targets.select(23)
+	before = link.sent.size()
 	await send(KEY_F1, 0)
 	check(link.sent.slice(before) == ["kill " + app.combat.targets.target_word()], "F1 at the orc kills: %s" % str(link.sent.slice(before)))
 	link.feed([ProtocolFrames.group_set([])])

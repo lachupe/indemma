@@ -1,13 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Which side somebody in the room is on (src/runtime/session/fight_sides.gd): the group, a follower and the own mount
-# are ours; a player goes by MUME's word; a creature by the mob database's side (data/mobs/mobs.json, written by
-# tools/mob_sides.py), and where that says nothing by the words of its name (data/ui/name_sides.json); unknown is
-# nobody's. Then the shipped database: every side and race is an allowed one with its source. No map, no link.
-#
-#   ./run.sh --headless --script tests/fight_sides_smoke.gd
-
 const OURS := FightSides.Whose.OURS
 const ENEMYS := FightSides.Whose.ENEMYS
 const NOBODYS := FightSides.Whose.NOBODYS

@@ -1069,12 +1069,13 @@ static func person_name(mob: Dictionary) -> String:
 static func person_side(mob: Dictionary) -> String:
 	if RoomChars.fights_you(mob) or TypedRead.flag(mob, "fought", false):
 		return HOSTILE
-	if TypedRead.flag(mob, "company", false):
-		return COMPANY
+	var company: bool = TypedRead.flag(mob, "company", false)
 	var nameless_kind: bool = RoomChars.is_player(mob) and RoomChars.kind(mob).is_empty()
-	if nameless_kind or RoomChars.kind(mob) == RoomChars.TYPE_ENEMY or TypedRead.flag(mob, "other_side", false):
+	if not company and (nameless_kind or RoomChars.kind(mob) == RoomChars.TYPE_ENEMY or TypedRead.flag(mob, "other_side", false)):
 		return HOSTILE
-	return KEEPER if not str(mob.get("role", "")).is_empty() else NEUTRAL
+	if not str(mob.get("role", "")).is_empty():
+		return KEEPER
+	return COMPANY if company else NEUTRAL
 
 static func person_state(mob: Dictionary) -> Array:
 	if RoomChars.fights_you(mob):
