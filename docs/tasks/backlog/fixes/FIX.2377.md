@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-30
+
+click_views_smoke uses the north door instead. Needs a dump of WayRecords.sides_of(catalogue, 1), the row's drawer, faces, leaf.hinge and layout.frame_of(6) to say whether real houses are affected.
