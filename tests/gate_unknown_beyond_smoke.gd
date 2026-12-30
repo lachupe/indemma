@@ -219,6 +219,34 @@ func doors_between_unlike_rooms() -> void:
 		return not TypedRead.dict(HouseKitCrown.gate_model(key), "leaves").is_empty())
 	await unlike_pair("beyond the gate of a city", func(key: String, _house: String, _near: String) -> bool:
 		return not MallornFrames.gate_of(key).is_empty())
+	await unlike_pair("behind a cloth on a wall of another depth", func(key: String, house: String, near: String) -> bool:
+		return kind_of(key) == "cloth" and wall_depths(key, house).distance_to(wall_depths(key, near)) > POSE * 2.0)
+	await unlike_pair("behind a growth on another edge", func(key: String, house: String, near: String) -> bool:
+		return kind_of(key) == "thicket" and edge_of(key, house) != edge_of(key, near))
+
+func kind_of(key: String) -> String:
+	return TypedRead.text(TypedRead.dict(row_of(key), "leaf"), "kind")
+
+func row_of(key: String) -> Dictionary:
+	for row: Dictionary in leaf_rows(false):
+		if TypedRead.text(row, "key") == key:
+			return row
+	return {}
+
+func side_in(key: String, room: String) -> int:
+	var faces := TypedRead.dict(row_of(key), "faces")
+	for f: String in faces:
+		if TypedRead.text(TypedRead.dict(faces, f), "room") == room:
+			return Grid.SIDES.find(TypedRead.text(TypedRead.dict(faces, f), "dir"))
+	return -1
+
+func wall_depths(key: String, room: String) -> Vector2:
+	var ways := BakedEdges.of(app.catalogue)
+	var side := side_in(key, room)
+	return SidePieces.of(ways).wall_face_depths(ways, room, side, RectIndex.side_normal(side)) if side >= 0 else Vector2.ZERO
+
+func edge_of(key: String, room: String) -> String:
+	return MapRoomView.cell_edge_key(app.catalogue.layout.cell_of(room), side_in(key, room))
 
 func unlike_pair(how: String, unlike: Callable) -> void:
 	var seen := false

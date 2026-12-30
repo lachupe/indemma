@@ -39,6 +39,7 @@ var standing_in: bool = false
 
 var _whole: Dictionary[MeshInstance3D, Mesh] = {}
 var _catalogue: MapCatalogue = null
+var hung_over: MapOverlay = null
 var _doors: Node = null
 var _watched: PackedStringArray = []
 var _discovery: DiscoveryPolicy = null
@@ -403,6 +404,7 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, ove
 		if way == null:
 			continue
 		way.over_wall = str(walls.get(str(pair[0]), ""))
+		way.hung_over = overlay
 		if holder == null:
 			holder = Node3D.new()
 			holder.name = HOLDER
@@ -426,6 +428,7 @@ static func hang_listed(view: MapRoomView, room_id: String, catalogue: MapCatalo
 		var way := make(placed(catalogue, TypedRead.dict(WayRecords.sides(catalogue), listed.get_slice(" ", 0))), listed.get_slice(" ", 1), MapLayout.room_scale(catalogue.layout, room_id))
 		if way == null:
 			continue
+		way.hung_over = view.room_build.overlay
 		holder.add_child(way)
 		way.stand_on(Placement.view_ground(view))
 		way.frame_node(Placement.view_ground(view))
@@ -1786,8 +1789,14 @@ func leaf_node(found: bool = false) -> Node3D:
 	if WayRecords.hangs_own_gate(row, face):
 		hang_own_gate(node, TypedRead.dict(leaf, "hung"))
 		return node
+	var hung_from: WayLookSide = null
 	if standing_in:
 		node.transform = hinge_frame()
+		var hinge := TypedRead.dict(TypedRead.dict(row, "faces"), seat)
+		if room_view() != null and hung_over != null and Grid.SIDES.has(TypedRead.text(hinge, "dir")):
+			hung_from = WayLookSide.across(hung_over, _catalogue, TypedRead.text(hinge, "room"), TypedRead.text(hinge, "dir"),
+					TypedRead.text(hinge, "wall") != NOTHING)
+			node.set_meta(WayLookSide.META, hung_from)
 	if standing_in and WayRecords.hangs_own_gate(row, seat):
 		hang_own_gate(node, TypedRead.dict(leaf, "hung"), seat)
 		return node
@@ -1818,7 +1827,7 @@ func leaf_node(found: bool = false) -> Node3D:
 	var mesh: Mesh = CaveKit.loaded("way_leaf/" + file, "res://assets/%s.glb" % file) if not file.is_empty() else null
 	var view: MapRoomView = room_view()
 	if mesh == null and view != null and WayLooks.build(view, node, Grid.SIDES.find(direction()), leaf, kind, leaf_material(),
-			Vector2(board.x, board.y), wall_family(view), secret_way(), _catalogue, found):
+			Vector2(board.x, board.y), hung_from.family if hung_from != null else wall_family(view), secret_way(), _catalogue, found):
 		pass
 	elif mesh != null:
 		var box: AABB = mesh.get_aabb()
