@@ -83,3 +83,7 @@ Second review HOLD at f6abb39839: stale tower_bodies.json and one map smoke that
 ## Note 2026-12-30
 
 Basketmaker's House 104625 and Bedroom 104626 share one roof: the bedroom's text says it is 'separated from the main part of the house by a screen', and MAPEDIT.1038 (the user) made the farm one instance. The bedroom loses the lower roof of its own.
+
+## Note 2026-12-30
+
+Must land together with its own bake: 11 orphaned plot designs are removed on the branch and the present baked world still names 10 of them, so landing without the bake would leave those houses without roofs. Review at 26e70a5e99: roofs and data fine; buildings_smoke's lid measure (FIX.75) misjudges joined houses led by a tower (9177, 11453) and is being repaired, no exemption.
