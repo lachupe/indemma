@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "found, the door is open to the eye from both sides; unfound, the wall is whole"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2389-found-doors-1230"
+worktree: "mume3d-bf-2389"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2389", "branch": "fix/2389-found-doors-1230", "started": "2026-12-30T10:13:20Z"}
 ---
 
 # FIX.2389 — A found hidden door in a tower wall stays covered by the tower's stone
