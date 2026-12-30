@@ -88,3 +88,7 @@ Blockers / unverified: nothing seen in the game yet
 ## Decisions and evidence
 
 2026-12-30 later: the note before this one is wrong in part. The escaping look starts inside the rock, so no player has it. Left for a player: a sliver between the jamb and the wall's cut end from a bank's edge (FIX.2408's branch closes it), and the rock's top ending short of built rooms seen from the raised camera (old, general, own ticket). See the correction on c2-rays.md.
+
+## Decisions and evidence
+
+2026-12-30: applied on mapedit/edhil-workshops @ cde66aebee. Dry run and apply ok; check names one pair, 13374 up 13357, a portal between two spaces that did not meet before either. 84 new values, 20 rooms, nothing changed or removed. Evidence: <storage>/topics/edhil-1230/c2-probe/RESULT.md. Open: gate, found.json, bake, the look.
