@@ -69,3 +69,7 @@ Blockers / unverified: a run that took a kept result opens less than a full one;
 - remaining: no row is cut yet: the lists come from the next bake of the real map
 - source: <storage>/bake-review-1221/checks/review/REVIEW-FOUR.md
 - recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
+
+## Audit 2026-12-30
+
+On main with ba3f8c9c9b. Left, taken by Bake improvements: step 8 still wakes for files it never opens (about 60 s), see <storage>/bake-improve-1230/audit/B.md.
