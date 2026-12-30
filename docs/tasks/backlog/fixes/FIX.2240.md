@@ -57,3 +57,7 @@ Seen on main 53af619a02, 2026-12-28 pictures x741a (5424 east, found), x741b (54
 ## Note 2026-12-29
 
 742: a boulder and a rock crest up to 0.7 high stood at the head of the stair. Both are now kept off the head and foot of an open stair (525102de9d); pictures y742a-c in <storage>/rented/results/fix-2240-stairs-1229-1229-074607-2015404 show the floor running clear to the stair. From 5426's own floor the opening still shows the upper room's brown ceiling. Both parts are in bake/ten-mapedits-1229 @ 0443c7f06cf0d76559a28a515ced4d88ee151120, handed to the coordinator. 741 needs a picture after the bake.
+
+## Decisions and evidence
+
+30 Dec, Bugfixing on pictures of main (main-1230-003054-423617): 5424 east now has an open doorway, but a grey post stands in it and a boulder hangs above; 5426 east still ends at a wall of rock.
