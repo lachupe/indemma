@@ -95,7 +95,7 @@ func run() -> void:
 	comms.send_command = func(cmd: String) -> bool:
 		comms_sent.append(cmd)
 		return true
-	var feed := CommsFeed.new(Reactions.new())
+	var feed := CommsFeed.new(ReactionRules.shipped())
 	root.add_child(feed)
 	comms.bind(feed)
 	feed.on_speech({"tag": "tell", "text": "Elrond tells you 'Meet at the ford'"})
