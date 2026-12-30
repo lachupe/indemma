@@ -292,11 +292,41 @@ class Banks(unittest.TestCase):
                 past0 = v0[tri0][:, :, 0].max(axis=1) > bank.centre[0] - bank.half[0] - 1.0
                 self.assertEqual(corners(parts[name], ~past), corners(same[name], ~past0), name)
 
-    def test_a_raised_room_of_the_caves_own_storey_gets_no_rock_under_its_floor(self):
-        with mock.patch.object(mesh, "step_under", side_effect=AssertionError("a storey's own room")):
+    def test_a_look_under_the_raised_floor_of_a_room_of_the_caves_own_storey_ends_on_rock(self):
+        for x, y in PLACES:
+            for floor, make in ((1.0, room), (4.6, room), (4.6, water_room)):
+                with self.subTest(at=(x, y), floor=floor, cave=make.__name__):
+                    hall = built(2, x + 1, y, floor, 0)
+                    p = place([make(1, x, y), hall])
+                    way(p, 1, "east", 2)
+                    f = StoreyField(p, 0)
+                    parts = mesh.build(f)
+                    drawn = {name: facing(part) for name, part in parts.items()}
+                    (cx, cy), (_hx, hy) = hall.centre, hall.half
+                    side = cx - hall.half[0]
+                    looked, lost = 0, []
+                    for py in np.linspace(cy - hy + 0.3, cy + hy - 0.3, 25):
+                        near = np.array([side - 0.3]), np.array([py])
+                        if f(*near)[0] >= 0.0:
+                            continue
+                        for h in np.arange(mesh.floor_field(f, *near, f(*near), mesh.SEED)[0] + 0.3, floor - 0.05, 0.3):
+                            looked += 1
+                            if not seen(drawn, np.array([side - 1.5, h, -py]), np.array([1.0, 0.0, 0.0]), 3.0):
+                                lost.append((round(float(py), 2), round(float(h), 2)))
+                    self.assertGreater(looked, 10)
+                    self.assertEqual(lost, [])
+                    self.assertEqual(len(mesh.loose_edges(f, parts)[0]), 0)
+                    with mock.patch.object(mesh, "step_under", return_value=(np.zeros((0, 3)), np.zeros((0, 3), int))):
+                        open_under = mesh.build(StoreyField(p, 0))
+                    for name, (v, _n, tri) in parts.items():
+                        had = open_under[name]
+                        self.assertEqual(corners(parts[name], above_floor(hall, v, tri)), corners(had, above_floor(hall, had[0], had[2])), name)
+
+    def test_a_room_of_the_caves_own_storey_level_with_its_floor_gets_no_rock_under_it(self):
+        with mock.patch.object(mesh, "step_under", side_effect=AssertionError("no step")):
             for x, y in PLACES:
-                for water in (4.0, 0.0):
-                    self.bank_parts(x, y, mesh.LEVEL, 0, water)
+                for floor in (0.0, 4.0):
+                    self.bank_parts(x, y, floor, 0, floor)
 
     def test_the_rock_under_a_banks_floor_is_drawn_once_a_side(self):
         with mock.patch.object(mesh, "jamb_runs", return_value=([(0.0, 3.0), (6.0, 10.0), (13.0, 16.0)], [(3.0, 6.0), (10.0, 13.0)])), \
