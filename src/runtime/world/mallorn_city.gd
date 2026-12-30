@@ -157,7 +157,7 @@ func stand(batch: CityBatches.Batch, under: Node3D) -> void:
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_custom_data = batch.custom
-	many.mesh = mesh
+	many.mesh = mesh if batch.clear.is_empty() else CityBatches.cleared(mesh, batch.stood, batch.clear)
 	many.instance_count = batch.count()
 	many.buffer = batch.poses
 	if batch.box.has_volume():

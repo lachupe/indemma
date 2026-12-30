@@ -197,6 +197,7 @@ func check_city() -> void:
 		check(made.size() > 20, "%s: the city has its parts" % space)
 		var ends: Dictionary[float, bool] = {}
 		var begins: Dictionary[float, bool] = {}
+		var cleared_leaves: int = 0
 		check(made.any(func(part: RefCounted) -> bool: return part is CityBatches.Sheet and (part as CityBatches.Sheet).inner), "%s: ground under the rooms for one who looks down" % space)
 		for part: RefCounted in made:
 			var batch := part as CityBatches.Batch
@@ -204,10 +205,17 @@ func check_city() -> void:
 				continue
 			check(batch.count() > 0, "%s stands somewhere" % batch.file)
 			check(batch.wear == "picture" or TreeDeck.mesh_of(MallornFlet.FOLDER + batch.file.get_file()) != null, "%s is a model of the kit" % batch.file)
+			if not batch.clear.is_empty():
+				cleared_leaves += 1
+				var leaves := TreeDeck.mesh_of(MallornFlet.FOLDER + batch.file.get_file())
+				var whole: PackedInt32Array = GpuReadback.arrays(leaves, 0)[Mesh.ARRAY_INDEX]
+				var kept: PackedInt32Array = GpuReadback.arrays(CityBatches.cleared(leaves, batch.stood, batch.clear), 0)[Mesh.ARRAY_INDEX]
+				check(kept.size() < whole.size() and kept.size() > whole.size() * 0.7, "%s: only the clumps inside the rooms go: %d of %d" % [batch.file, kept.size(), whole.size()])
 			if batch.from > 0.0:
 				begins[batch.from] = true
 			if batch.until > 0.0:
 				ends[batch.until] = true
+		check(cleared_leaves == 2, "%s: the crown and the sprays of the one trunk tree keep out of the library and the hall: %d" % [space, cleared_leaves])
 		for from: float in begins:
 			check(ends.has(from), "%s: a far form begins at %.0f m, where a nearer one ends" % [space, from])
 	var city := MallornCity.new()
