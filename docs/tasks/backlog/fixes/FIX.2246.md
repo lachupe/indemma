@@ -100,3 +100,7 @@ General fallback handed over for landing: fix/2246-seated-arch-leaf-main-1230 @ 
 ## Note 2026-12-30
 
 The user to the Moria session, 30 December: "Tell all sessions to stop using them, remove them everywhere", on the hewn walls (dwarven_hewn, dwarven_cut, cut_rock), after hearing that they are laid by the same wall kit code as the old and city walls. And: "Our goal, as house kit, is to eradicate city kits". Sent to all sessions. Not for the stopped package bake1230e.
+
+## Note 2026-12-30
+
+Hewn wall rooms before the removal: up to 2,035 (1,122 dwarven_hewn, 1,016 of them in Moria; 913 cut_rock), list storage/hewn-out-1230/rooms.json; rooms the cave shell draws are not taken out. Removal asked of the house kit session (bc410bdf); the Moria split asked of the architect.
