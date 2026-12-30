@@ -93,3 +93,7 @@ The question to the user described all four rooms by 17501's text; that was wron
 ## Study 2026-12-30 (Bugfixing)
 
 Study written, no code (storage/topics/bugfixing-1230/1735-findings.md). 60808, 119695 and 119696 are drawn as nothing: death traps whose words say you fall are undrawn (ADR 0492, from 0142: "Nobody can stand in such a room, so there is nothing to draw"). Their words say otherwise: "With great effort, you have managed to reach a narrow cleft high upon the western side of the mountain", then the wind pushes you down. So the user's "1" of today and ADR 0492 contradict each other for these three; brought to the user with both quotes. 17501 is no death trap and is not touched by that question. All four need: a height read from the words' own measure, and a rule for a room the words put up a face; 60808 lies in a space patch and needs a height there or a hand entry. Waits on the answer; nothing goes into the coming bake.
+
+## Decision 2026-12-30 (the user, the clefts)
+
+30 Dec, the user's decision on the three icy clefts. Asked: 1 (recommended) draw them as narrow clefts high in the ice, with the drop over the edge, or 2 keep them undrawn. The user, 2026-12-30: '1. Recommended: draw them as narrow clefts high in the ice, with the drop over the edge. yes'. So 60808, 119695 and 119696 are drawn. ADR 0492 is narrowed, not dropped: a death trap whose words say one has reached a cleft high up is drawn; the bottom of a fall stays undrawn (58 of the 61 undrawn rooms). The ADR gets this as a revision in the same branch. A later bake.
