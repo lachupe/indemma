@@ -33,10 +33,14 @@ static func build(roof: MapRoof, cells: Array, present: Dictionary[Vector3i, boo
 		face(deck, Vector3(x0, origin.y + base, z0), Vector3(x1, origin.y + base, z0),
 			Vector3(x1, origin.y + base, z1), Vector3(x0, origin.y + base, z1), Vector3.DOWN)
 		for side: int in range(4):
-			if not exposed[side]:
-				continue
 			var normal: Vector3 = sides[side]
 			var tangent := Vector3(-normal.z, 0.0, normal.x)
+			if not exposed[side]:
+				if not cells.has(cell + Grid.OFFSETS[side]):
+					var foot: Vector3 = origin + normal * half + Vector3.UP * base
+					var lift: Vector3 = Vector3.UP * MapRoof.STONE_DECK_HEIGHT
+					face(deck, foot - tangent * half, foot + tangent * half, foot + tangent * half + lift, foot - tangent * half + lift, normal)
+				continue
 			var before_side: int = sides.find(-tangent)
 			var after_side: int = sides.find(tangent)
 			var outer_dist: float = half + out_reach[side]
