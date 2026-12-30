@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+track: "Performance track"
 ---
 
 # FIX.575 — Rooms' floor shader (terrain_land) costs half the GPU frame on the Intel iGPU
