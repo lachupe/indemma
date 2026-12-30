@@ -153,5 +153,7 @@ func shaped_changed() -> void:
 
 func surface_index() -> Dictionary:
 	if not SurfaceIndex.current(_surface_index, rooms):
+		FrameBudget.begin(&"z.index")
 		SurfaceIndex.build(_surface_index, rooms)
+		FrameBudget.end(&"z.index")
 	return _surface_index

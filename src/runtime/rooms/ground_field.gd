@@ -619,6 +619,7 @@ func level_candidates(point: Vector3) -> Array:
 		_level_version = version
 		_level_count = views.size()
 		_level_cells = {}
+		FrameBudget.begin(&"z.level")
 		for id: Variant in views:
 			var held: Variant = views[id]
 			if not is_instance_valid(held) or not (held is Node3D) or not (held as Node3D).is_inside_tree():
@@ -642,6 +643,7 @@ func level_candidates(point: Vector3) -> Array:
 					if not _level_cells.has(key):
 						_level_cells[key] = []
 					(_level_cells[key] as Array).append(view)
+		FrameBudget.end(&"z.level")
 	var found: Array = _level_cells.get(Vector2i(floori(point.x / LEVEL_CELL), floori(point.z / LEVEL_CELL)), [])
 	if _level_cells.has("loose"):
 		found = found + (_level_cells["loose"] as Array)

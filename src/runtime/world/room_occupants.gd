@@ -1316,7 +1316,9 @@ func _process(_delta: float) -> void:
 func process_frame_work(_delta: float) -> void:
 	RoomOccupantsBodies.give_bodies(self)
 	corpses.tick()
+	FrameBudget.begin(&"z.heights")
 	settle_heights()
+	FrameBudget.end(&"z.heights")
 	if line.due() and line.refresh(self):
 		relayout(true)
 	if bodies_new and _unbodied.is_empty():
