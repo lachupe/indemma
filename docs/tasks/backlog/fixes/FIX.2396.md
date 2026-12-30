@@ -1,22 +1,21 @@
 ---
 id: "FIX.2396"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"visual": "Seen from 5944 no door stands alone in the grass by the Caravanserai"}
 topic_plan: "self"
 fast_check: "a smoke or Python test the fixer names"
 deep_check: "picture at the camera of MAPEDIT.1611"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "951605691fa0", "verdict": "land", "check": ["model_leaf_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-188.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume-7c"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1230e@a637e7c5743d88c1451f16189578a7a5e32e9326"
-worktree: "mume3d-bf-2389"
-stage_note: "Gate --landing passed on this SHA; no bake"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2389", "branch": "fix/bugfixing-nobake-1230e@a637e7c5743d88c1451f16189578a7a5e32e9326", "started": "2026-12-30T12:57:21Z"}
+landed: "6213cbfe962c 2026-12-30"
+landed_work: "a637e7c5743d"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "951605691fa0", "verdict": "land", "check": ["model_leaf_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-188.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "6213cbfe962c 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged 951605691fa0, the work is a637e7c5743d); camera unclear: the text of FIX.2396 names MAPEDIT.1611; say whose request it is with task_index.py set FIX.2396 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # FIX.2396 — A plank door stands alone in the grass by the Caravanserai, no wall around it (seen from 5944)

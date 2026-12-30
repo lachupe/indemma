@@ -1,23 +1,22 @@
 ---
 id: "FIX.2394"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "A node freed before its deferred call logs no engine error"}
 topic_plan: "self"
 fast_check: "ui_sounds_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "e2d0b0b5c2c4", "verdict": "land", "check": ["group_window_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-183.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1230e@a637e7c5743d88c1451f16189578a7a5e32e9326"
-worktree: "mume3d-bf-2394"
-stage_note: "Gate --landing passed on this SHA; no bake"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2394", "branch": "fix/bugfixing-nobake-1230e@a637e7c5743d88c1451f16189578a7a5e32e9326", "started": "2026-12-30T12:57:24Z"}
+landed: "f62c16b5a169 2026-12-30"
+landed_work: "a637e7c5743d"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "e2d0b0b5c2c4", "verdict": "land", "check": ["group_window_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-183.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "f62c16b5a169 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (5 commit(s) with changes after the judged e2d0b0b5c2c4) \u00b7 planned: scenario \u00b7 A node freed before its deferred call logs no engine error"
 ---
 
 # FIX.2394 — A control or room view freed before its deferred call logs an engine error: four more places
