@@ -1,7 +1,7 @@
 ---
 id: "FIX.2396"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Bugfixing", "aa55e664-a0
 landed: "6213cbfe962c 2026-12-30"
 landed_work: "a637e7c5743d"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "951605691fa0", "verdict": "land", "check": ["model_leaf_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-188.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "6213cbfe962c 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 951605691fa0, the work is a637e7c5743d); camera unclear: the text of FIX.2396 names MAPEDIT.1611; say whose request it is with task_index.py set FIX.2396 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2396 — A plank door stands alone in the grass by the Caravanserai, no wall around it (seen from 5944)
@@ -63,3 +63,9 @@ Cause and scope: storage/topics/mapfix-1230/2396.md (one door on the map, 6161|6
 - check: model_leaf_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-188.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
