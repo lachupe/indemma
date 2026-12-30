@@ -70,3 +70,7 @@ Architect's verdict (board 56542a52e804): 121459 the dead hollow trunk at 9.9 m 
 ## Note 2026-12-30
 
 Capture rooms: 121458 121459 113336
+
+## Acceptance
+
+- 121459 seen from 121458 is one 9.9 m dead hollow trunk facing south, no root over the walk, the stumps or the road, and its door works open and shut - South of 113336 stands a plain timber door at the study floor, no tree model; the way south, its door states and 113334 are unchanged
