@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Measured 2026-12-30
+
+Bree, whole-map view switched off and on 9 times at gate 115251:north|115477:south (546 ways, 61 views, 1140 rooms known), headless on the rented machine, one run, before and after in the same job. Leaves rebuilt per switch: before 4 away and 4 back; after 0 and 0. Time of the switch call plus the next two frames, median (most), ms: away 12.2 (14.5) before, 4.0 (7.8) after; back 10.2 (12.7) before, 5.3 (8.7) after. Two idle frames for comparison: 4.4 before, 3.1 after, so part of the difference is run-to-run load. Before = way_object.gd of 352c23dcf0; after = d9d92f4628 on fix/hardening-older-1230. Not measured with a GPU renderer.
