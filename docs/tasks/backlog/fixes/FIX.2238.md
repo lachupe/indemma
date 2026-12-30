@@ -39,3 +39,7 @@ Read from the meshes, not yet compared by picture: the board is the rubble mesh 
 ## Handoff / resume
 
 Next action: build after FIX.2171 has landed (same files).
+
+## Note 2026-12-30
+
+Round 1 at 1ae2d95bee: the stretched rubble mesh (the brown board) is gone in all 174 shut heaps of cave shells, but the stones stand in rows like a dry-stone wall; sent back for a tumbled pile. Pictures: storage/topics/mapfix-1230/shots-2238/compare.jpg
