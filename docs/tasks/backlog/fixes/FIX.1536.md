@@ -1,23 +1,20 @@
 ---
 id: "FIX.1536"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 requests: ["bd7daf15984b6efde911a4b98b24f72e"]
 verification: {"visual": "From 146 looking south no stone arch stands before the city and the miniature faces 146"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Tests not named, not decided"
 deep_check: "Pictures from 146 south and 1122 west"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-stage: "in-progress"
-branch: "main"
-worktree: "mume3d-homes-1444"
-stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:55:40Z"}
 track: "House kit track"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # FIX.1536 — Forlond north gate: the archway and the small city icon behind it are broken (146)
@@ -102,3 +99,9 @@ cover_plan_smoke on feat/havens-bigger-1227 @ 077471d01f: ok, 12,249 checks (arc
 ## House kit check 2026-12-30
 
 Fixes c0ce175b34 and 077471d01f are on main. Forlond stands with its town gate at 146 south; no arch stands alone in tonight's world. Read from the baked data, no new picture.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
