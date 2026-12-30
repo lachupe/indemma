@@ -97,14 +97,14 @@ reporter: "10947ad3"
 **View:** The camera stands low on the rock slopes, looking southeast (heading 122.4°, between east and south) and tilted down about 16°, at height y≈62. The viewed room is At the Wolf Gate (map id 8345), which has exits east and west.
 
 **What is drawn:**
-- **Ground:** Grey stone cliffs fill the foreground and both sides. A pale dirt track winds up the centre-left, passing a small figure (likely the player, Agronom) near the middle.
+- **Ground:** Grey stone cliffs fill the foreground and both sides. A pale dirt track winds up the centre-left, passing a small figure (likely the player) near the middle.
 - **Central feature (right of centre, mid-to-foreground):** A tall dark grey block with a stepped, slightly overhanging top slab. Its bottom edge sits near ground level with a dark shadow beneath. This is the most likely "wolf gate" structure.
 - **Right:** A large pale grey wedge with a sharp angled edge, rising behind the dark block.
 - **Left:** Tan and brown rock spires clustered on the slope, and a grey cliff face.
 - **Distance:** A flat green-grey plain with a lake or river, a dark blue-grey tower, a ruined structure on the left, and the "Mirkwood" label drawn over the plain.
 - **Sky:** Pale blue. Thin yellow lines and a yellow arrow cross the scene, probably exit or path markers.
 
-**What looks wrong against the request:** The request asks that the wolf gate be smaller and flipped over the Y axis so the peak is not on this side. The dark block's top is the peaked, overhanging part visible here, so it should be shrunk and inverted vertically. I can't confirm the exact shape from this angle.
+**What looks wrong against the request:** The request asks that the wolf gate be smaller and flipped over the Y axis so the peak is not on this side. The dark block's top is the peaked, overhanging part visible here, so it should be smaller, and mirrored or turned about its upright axis. I can't confirm the exact shape from this angle.
 
 **Also seen:** The yellow marker lines look like floating exit arrows rather than attached geometry. The dark block's base seems to hover slightly above the rock. The chat log shows several queued mapedit "add a picture" requests, which are unrelated to the model.
 
@@ -114,7 +114,13 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The Wolf Gate model at 8345 west is a bit smaller than today.
+- Seen from the request's camera, the side toward the viewer is no longer the sharp, peaked one. Y is the upright axis in the game, so
+  "inverted over Y axis" is read as mirrored left to right or turned round, never upside down; the refiner picks which by the picture.
+- The gate still faces 8345 west and its door still opens there.
+
+The model is `gem.goblin-town` in data/overlays/gems_hand.json (`turn` and `scale` are both "auto"): a hand layer, so it needs a bake.
+It goes with the next planned bake, never one of its own.
 
 ## Processing and acceptance
 
