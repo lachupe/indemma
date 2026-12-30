@@ -98,3 +98,7 @@ Architect, 30 Dec: Cargo Road 3.5 x 2.5 touching the hall, bend 34354 at 7.1, Wa
 ## Note 2026-12-30
 
 Architect, 30 Dec 03:29: version C adopted (junction 34353 at 4.1, bend 34354 at 7.6, Warehouse 2.5 x 1); the plaza's south mouth gets two fluted load piers and a sunk band of dark paving, no signs or arrows. Paper plan carried east: today the Dark Road climbs to a shore 9.2 m above the lake though its words only go down; the proposal lets it fall 4.4 degrees to the water, closes a 16 m hole and straightens the swim north. 38 exits checked, all straight. <storage>/durins-gate-1229/gate-east/gate-east.md, geometry.json. Nothing run.
+
+## Note 2026-12-30
+
+Architect, 30 Dec 03:34: lake shore at -8.8, water stays -9.2; the plaza stays one continuous floor with flush courses of darker stone leading to the south mouth, no painted stripe. Paper plan of the north arm: mine junction 34367 at 2.0, footpath over the slab to 3.6, narrow walk sagging to -0.8; option to lower four Copper Road rooms so the walk has 7 m of dark under it instead of 2.8. 34 exits checked, nothing new bent or jumping. <storage>/durins-gate-1229/gate-north/gate-north.md, geometry.json. Nothing run.
