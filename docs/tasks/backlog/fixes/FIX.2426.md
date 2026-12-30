@@ -12,11 +12,12 @@ topic_plan: "self"
 fast_check: "smoke: a real dialog window frees the pointer and closing gives it back"
 deep_check: "landing gate"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
 stage: "in-progress"
 branch: "fix/2426-dialog-frees-mouse-1230"
 worktree: "mume3d-bf-2426"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "mume-bc", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/2426-dialog-frees-mouse-1230", "started": "2026-12-30T18:51:10Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
+review: {"reviewer": "bugfixing-review-310", "model": "opus", "day": "2026-12-30", "sha": "762d9bb7d7b2", "verdict": "land", "check": ["dialog_pointer_smoke"], "source": "storage/topics/bugfixing-1230/review-310.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 ---
 
 # FIX.2426 — #createticket in first person: the consent dialog opens without the mouse, so it cannot be answered
@@ -67,3 +68,14 @@ Read in the code of main on 2026-12-30, not reproduced in a running game. The co
 
 Implemented: nothing yet
 Next action: Bugfixing takes it first, before its other tickets
+
+## Independent review 2026-12-30 · 762d9bb7d7b2 · bugfixing-review-310
+
+- reviewer: bugfixing-review-310
+- model: opus
+- day: 2026-12-30
+- sha: 762d9bb7d7b2
+- verdict: land
+- check: dialog_pointer_smoke
+- source: storage/topics/bugfixing-1230/review-310.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
