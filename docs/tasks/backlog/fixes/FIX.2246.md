@@ -155,3 +155,7 @@ Reviews (not the builder) on 76f83188f8: LAND, ready for a first Godot run (stor
 ## Note 2026-12-31
 
 The user, 31 Dec: "Make old an exception. Only in the allowed places. Where they stand right now, and run the list of exceptions to zero". The list covers these walls too; work under FIX.1292, branch fix/1292-old-kit-exceptions-1231.
+
+## Note 2026-12-31
+
+31 Dec: fix/2246-old-kit-fallbacks-1230 @ a313432d16 is ready for the next bake: 19 of 21 engine tests pass, the other two are red on main as well (dwarven_hall fruit, way_object_rows 101335 south).
