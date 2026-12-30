@@ -11,6 +11,7 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "smial word tests, overlay_check, place_by_hand"
 deep_check: "next planned bake, then stills of 3144 and 3145 from low and high"
+track: "House kit track"
 ---
 
 # FIX.2386 — Maggot's farm: the kennel wears a hobbit hole over its walls, and one storey is drawn at the wrong height
