@@ -414,10 +414,11 @@ const BANK_OFF: float = 4.0
 
 func walks_the_bank(app: Node, from: String, to: String, crossing: Vector3) -> void:
 	var catalogue: MapCatalogue = app.catalogue
-	check(WayRecords.ours(catalogue), "The road's own way records are read")
 	var records: WayRecords = WayRecords.of(catalogue)
 	var baked: Dictionary = records.side_rows
 	var moved: Dictionary = baked.duplicate(true)
+	var was_set: bool = catalogue.has_meta(WayRecords.OURS)
+	var was: Variant = catalogue.get_meta(WayRecords.OURS) if was_set else null
 	records.side_rows = moved
 	var row: Dictionary = WayRecords.side_row(catalogue, from, "east")
 	var faces: Dictionary = TypedRead.dict(row, "faces")
@@ -433,9 +434,11 @@ func walks_the_bank(app: Node, from: String, to: String, crossing: Vector3) -> v
 	for walk: Array in [[from, to, "east", app.actor.position, app.walker.player_spot(to, "west")],
 			[to, from, "west", app.walker.player_spot(to, "west"), app.walker.player_spot(from, "east")]]:
 		records.side_rows = baked
+		put_ours(catalogue, was_set, was)
 		var plain: PackedVector3Array = app.walker.doorways.callv(walk)
 		check(plain.is_empty() or RectIndex.flat(plain[0] - opening, false).length() >= BANK_OFF, "The plain way %s keeps off the bank: %s" % [walk[2], plain])
 		records.side_rows = moved
+		catalogue.set_meta(WayRecords.OURS, true)
 		row["on_bank"] = false
 		check_eq(app.walker.doorways.callv(walk), plain, "A way %s without the bank's mark is walked as before" % walk[2])
 		row["on_bank"] = true
@@ -443,6 +446,13 @@ func walks_the_bank(app: Node, from: String, to: String, crossing: Vector3) -> v
 		check(doors.size() == 1 and RectIndex.flat(doors[0] - opening, false).length() < 0.01,
 			"A step %s from %s goes through the opening on the dry bank %s: %s" % [walk[2], walk[0], opening, doors])
 	records.side_rows = baked
+	put_ours(catalogue, was_set, was)
+
+static func put_ours(catalogue: MapCatalogue, was_set: bool, was: Variant) -> void:
+	if was_set:
+		catalogue.set_meta(WayRecords.OURS, was)
+	elif catalogue.has_meta(WayRecords.OURS):
+		catalogue.remove_meta(WayRecords.OURS)
 
 static func road_off(view: Node, local: Vector3) -> float:
 	var record: Dictionary = view.ground_facts.road_lines
