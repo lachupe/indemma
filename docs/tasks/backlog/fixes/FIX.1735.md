@@ -7,12 +7,12 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 track: "Bugfixing"
-verification: {"visual": "17501 south: the mouth stands up the cliff, not on the ground"}
-topic_plan: "self"
-fast_check: "the made-up case and the whole-map check"
-deep_check: "picture after the bake"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "3670b4f90062", "verdict": "land", "check": ["test_wayin_drawn.py"], "remaining": "17501 itself: the room up the cliff is not cured", "source": "storage/topics/bugfixing-1224b/review-independent-1735.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+verification: {"visual": "17501, 60808, 119695 and 119696 stand on their faces as their words say"}
+topic_plan: "self"
+fast_check: "a test of the four rooms' floors over the land, red first"
+deep_check: "landing gate"
 ---
 
 # FIX.1735 — The mouth of the ventilation shaft (17501 south) is drawn on the ground, the words place it up the cliff
