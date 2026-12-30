@@ -98,3 +98,7 @@ Ring counter: review said FIX FIRST (file mode, conditions untested, words read 
 ## Note 2026-12-30
 
 Part 1 looked at on main b144201cd4 (bake wide1230): 14411 north and east at eye level show one clean wall face each, no patches of two walls. Still pictures cannot show flicker in motion. The ring counter fix is on main too. Open: part 2 (fix/2333-end-modules-1230) and the Hobbiton fence.
+
+## Note 2026-12-30
+
+Part 2 (wall ends stand on their own room's floor) and the Hobbiton fence are worked on together now, on fix/2333-end-modules-1230, merged with main 2b2c9f721a. Goes to the bake after a whole-world lay, a second review and the gate.
