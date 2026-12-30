@@ -69,3 +69,7 @@ Blockers / unverified: <explicit, or none>
 - check: gate_unknown_beyond_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-182.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+Review 182 (30 Dec): LAND. The census holds 681 ways: 560 were measured (19 stood wrong before, 0 after) and 121 were skipped as alike, so the 19 counts only the measured ones; the cure is by rule and covers the rest. The six boulders were mirrored through the wall, not set back on purpose as review 177 said. Not done here: the opened rubble pile still reads the standing view's room (rubble_look.gd), and the time of a reseat was not measured. Taken into fix/bugfixing-nobake-1230d as a8541f0a6b.
