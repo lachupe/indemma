@@ -10,7 +10,7 @@ request_id: "f35a7a7e243b62a4efae8e8a70f72a21"
 requested_at: "2026-12-30T00:45:30Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
-track: "Hardening"
+track: "House kit track"
 ---
 
 # MAPEDIT.1799 — idea, lets just delete this fucking legendhome
