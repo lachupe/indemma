@@ -252,14 +252,17 @@ func run() -> void:
 	var risen := MapOverlay.new()
 	for id: String in ["1", "2"]:
 		risen.set_room_entry(id, {"ceiling_hall": "h2", "ceiling_rise": 6.0, "masonry": "natural"})
-	risen.set_room_entry("3", {"masonry": "natural"})
 	var plain := MapOverlay.new()
-	plain.set_room_entry("3", {"masonry": "natural"})
+	for id: String in ["3", "7"]:
+		risen.set_room_entry(id, {"masonry": "natural"})
+		plain.set_room_entry(id, {"masonry": "natural"})
 	check_eq(BakedFixture.layout(map, plain), "", "the made-up map's layout is baked under plain")
 	check_eq(BakedFixture.ways(map, plain), "", "the made-up map's edges are baked")
 	check_eq(BakedFixture.layout(map, risen), "", "the made-up map's layout is baked under risen")
 	check_eq(BakedFixture.ways(map, risen), "", "the made-up map's edges are baked")
 	check(float(RoomCeiling.hall_of(map, risen, "3").get("rise", 0.0)) == 6.0, "the room open onto a risen hall is in it")
+	check(RoomCeiling.hall_of(map, risen, "7").is_empty(),
+		"a room open onto a hall from beyond the line its vault springs from has no part of that vault and keeps its own")
 	var read_box: Rect2 = map.layout.rect_of("1").merge(map.layout.rect_of("2"))
 	check((RoomCeiling.hall_of(map, risen, "3")["box"] as Rect2).is_equal_approx(read_box),
 		"a room joined to a hall does not widen it: %s against its read rooms' %s" % [RoomCeiling.hall_of(map, risen, "3")["box"], read_box])
