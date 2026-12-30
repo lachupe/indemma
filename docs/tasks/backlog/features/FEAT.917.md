@@ -58,7 +58,8 @@ ADR 0613. The user asked for the search and for a component; the key, the way it
 
 Updated: 2026-12-30
 Implemented: code, tests and docs on the branch
-Next action: the smokes and the second look at the review's fixes and the Up key, quick gate, hand over
+Validation: review 2026-12-30 "land" @ 0ec242bf1e (`<storage>/topics/reverse-search-1230/review.md`); landing gate on the same SHA
+Next action: landing by the coordinator; no bake
 Blockers / unverified: none
 
 ## Independent review 2026-12-30 · 0ec242bf1e03 · independent reviewer agent
