@@ -188,16 +188,17 @@ runs what it left out at the end. After a failed bake it goes back to the failed
 bake that takes the finished steps over when the fix needs one. The commit the whole preflight passed at stands in `<storage>/packages/NAME/preflight-at`. When a
 fix is merged, sync, specs and found look only at what the merge changed, and `tools/preflight.sh --since=SHA --owe=FILE` runs the input guards,
 the map-bound check, the applied specs that changed, and the Python modules that changed or that import or name a changed file
-(`tools/preflight.py concerned`). That choice is an early look, never a proof: before it runs, every module, every spec, the map-bound check, the
-bake checks and the rehearsal are written to `<storage>/packages/NAME/preflight-owed.txt`. `land.sh --bake-first=SHA` then runs no gate before the bake but, when a
-`.gd` file changed, the compile test and the changed tests that read no baked world; after the bake the whole gate runs once. Last, before the
-lock and the push, `land.sh --owed-preflight=FILE` runs what is owed (`tools/preflight.sh --owed=FILE`). A part that passes is taken off the file; a red
-one, or one without a slot, stays on it and stops the landing. A resume that merges nothing runs only the parts still owed. A fix or a
-drop after that owes the whole list again, also when every part had passed: the emptied file stays and says that this package has owed checks,
-until a whole preflight passes or the package starts anew. The side probe is not owed: the bake runs the side rules itself. The
-bake checks are owed like the rehearsal; their `--checks-probe=warn:REASON` reaches the owed run too. A narrowed run does not
-owe them but runs them before the bake when `bake/verification/`, `data/count_bands.json` or `data/verify_bands.json` changed
-since the pass. A plain run owes nothing: it runs the whole preflight.
+(`tools/preflight.py concerned`). That choice is an early look, never a proof: before it runs, every module, every spec, the
+map-bound check, the bake checks and the rehearsal are written to `<storage>/packages/NAME/preflight-owed.txt`. `land.sh
+--bake-first=SHA` then runs no gate before the bake but, when a `.gd` file changed, the compile test and the changed tests that
+read no baked world; after the bake the whole gate runs once. Last, before the lock and the push, `land.sh
+--owed-preflight=FILE` runs what is owed (`tools/preflight.sh --owed=FILE`). A part that passes is taken off the file; a red
+one, or one without a slot, stays on it and stops the landing. A resume that merges nothing runs only the parts still owed. A
+fix or a drop after that owes the whole list again, also when every part had passed: the emptied file stays and says that this
+package has owed checks, until a whole preflight passes or the package starts anew. The side probe is not owed: the bake runs
+the side rules itself. The bake checks are owed like the rehearsal; their `--checks-probe=warn:REASON` reaches the owed run too.
+A narrowed run does not owe them but runs them before the bake when `bake/verification/`, `data/count_bands.json` or
+`data/verify_bands.json` changed since the pass. A plain run owes nothing: it runs the whole preflight.
 
 <a id="parts-held-bake171"></a>
 **Parts held (BAKE.171).** A phase that runs again asks only the parts that need it. A part is one Python test
