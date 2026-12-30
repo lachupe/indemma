@@ -1,7 +1,7 @@
 ---
 id: "FIX.1994"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,6 +14,8 @@ deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
 implementers: ["Homestead map edits: Ingrove, log walls, floors", "Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
 landed: "79b03fa24b36 2026-12-28"
 track: "House kit track"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # FIX.1994 — Ingrove house panels show old surfaces and gaps
@@ -255,3 +257,9 @@ The landing a3dc2e22eecb names it in a `Fixes:` trailer, but its rooms (9547) pr
 ## House kit check 2026-12-30
 
 Fixes 79b03fa24b and f666c90217 are on main. Rooms 9547 and 9569 have log walls, and the pictures of 28 December passed. The 'failed' entry of the same day only said that the room printed the same before and after that one package.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
