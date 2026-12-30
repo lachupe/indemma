@@ -1,3 +1,7 @@
+---
+status: current
+checked: 2026-12-30
+---
 # The machine image
 
 One Docker image with the tools our work needs (FEAT.750): Ubuntu 24.04, Python with numpy and Pillow, static Qt Core, Godot, compilers. The
