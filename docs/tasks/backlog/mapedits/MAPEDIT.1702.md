@@ -138,3 +138,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1702.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-30
+
+The user, 2026-12-30: "Tickets and send to corresponding sessions". Goes to the House kit track. Fix written by Hardening, not reviewed: commit e956a6d015 on origin/fix/reports-models-1230 (Tharbad miniature rebuilt; the three models of Bake 2 were made without cc32e7ab24). Take that commit alone: the branch also holds Curving Bridge work that is not finished.
