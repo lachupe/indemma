@@ -5,8 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.architecture_scan import (Source, additional_hits, carried, deferred_report, mume_reads, pattern_hits, typing_report,
-                                     untyped_choices)
+from tools.architecture_scan import Source, additional_hits, carried, deferred_report, mume_reads, pattern_hits, typing_report, untyped_choices
 from tools.text_check import Rules
 
 ROOT = Path(__file__).resolve().parents[1]
