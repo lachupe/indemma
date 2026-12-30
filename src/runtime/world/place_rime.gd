@@ -57,6 +57,9 @@ func read(ground: Callable, until: int) -> bool:
 		_read += 1
 		if _read % READS_A_LOOK == 0 and Time.get_ticks_usec() >= until:
 			break
+	return read_whole()
+
+func read_whole() -> bool:
 	return _read >= _unread.size()
 
 func arrays(lift: float) -> Array:

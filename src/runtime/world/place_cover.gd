@@ -61,6 +61,7 @@ const DETAIL: Dictionary = {
 ## The most pieces of a family in the window, whatever the rooms (the iGPU's cap).
 const MOST_PER_FAMILY: int = 1500
 const RIME_USEC: int = 4000
+const RIME_SPILL: float = 4.0
 const RIME_ON_ICE: float = 0.55
 
 var shown: bool = true
@@ -78,6 +79,8 @@ var _drapes: Dictionary[String, PlaceRime] = {}
 var _rimed: Dictionary[String, Array] = {}
 var _rime_drawn: Array[String] = []
 var _rime_pending: bool = false
+var _lacked: Dictionary[String, Array] = {}
+var _outdated: Dictionary[String, bool] = {}
 var _seen := WindowSeen.new()
 var _detail_seen: String = ""
 var _desired_seen: Array[String] = []
@@ -100,6 +103,7 @@ func process_frame_work() -> void:
 	var window: MapWindow = attached
 	if window == null or window.catalogue == null:
 		return
+	drop_outdated_rime(window)
 	if stale(window):
 		rebuild()
 	elif _rime_pending:
@@ -211,6 +215,8 @@ func forget_pieces() -> void:
 	_pieces.clear()
 	_drapes.clear()
 	_rimed.clear()
+	_lacked.clear()
+	_outdated.clear()
 	_rime_drawn = [""]
 	if rime != null:
 		rime.visible = false
@@ -223,31 +229,65 @@ func lay_rime() -> void:
 	var until: int = Time.get_ticks_usec() + mini(RIME_USEC, FrameBudget.left_now(&"place_cover"))
 	var done: Array[String] = []
 	var rooms: Array[Array] = []
-	_rime_pending = false
+	var stepped: bool = false
+	var waiting: bool = false
 	for id: String in covered:
 		if str(FAMILIES[_entries[id]["family"]]["look"]) != "rime":
 			continue
-		if not _rimed.has(id):
-			if _rime_pending:
-				continue
+		if not stepped and (not _rimed.has(id) or _outdated.has(id)):
 			if not _drapes.has(id):
-				var on_ice: bool = str(_entries[id]["kind"]).split("_").has("ice")
-				_drapes[id] = PlaceRime.new(_pieces[id], RIME_ON_ICE if on_ice else 1.0)
-			if field == null:
-				field = FigureWalk.over_rooms(window)
-			var ground := func(x: float, z: float, near_y: float) -> float:
-				return ground_at(window, field, Vector3(x, near_y, z), near_y)
-			if not _drapes[id].read(ground, until):
-				_rime_pending = true
-				continue
-			_rimed[id] = _drapes[id].arrays(SurfaceRank.offset(SurfaceRank.Layer.COVER) * window.drawn_scale(id))
-			_drapes.erase(id)
-			_rime_pending = Time.get_ticks_usec() >= until
-		done.append(id)
-		rooms.append(_rimed[id])
+				var reached: Array[String] = reached_by(window, id)
+				if reached.any(func(other: String) -> bool: return coming(window, other)):
+					waiting = true
+				else:
+					var on_ice: bool = str(_entries[id]["kind"]).split("_").has("ice")
+					_lacked[id] = reached.filter(func(other: String) -> bool: return not standing(window, other))
+					_drapes[id] = PlaceRime.new(_pieces[id], RIME_ON_ICE if on_ice else 1.0)
+					stepped = true
+			elif not _drapes[id].read_whole():
+				if field == null:
+					field = FigureWalk.over_rooms(window)
+				var ground := func(x: float, z: float, near_y: float) -> float:
+					return ground_at(window, field, Vector3(x, near_y, z), near_y)
+				_drapes[id].read(ground, until)
+				stepped = true
+			else:
+				_rimed[id] = _drapes[id].arrays(SurfaceRank.offset(SurfaceRank.Layer.COVER) * window.drawn_scale(id))
+				_drapes.erase(id)
+				_outdated.erase(id)
+				_rime_drawn = [""]
+				stepped = true
+		if _rimed.has(id):
+			done.append(id)
+			rooms.append(_rimed[id])
+	_rime_pending = stepped or waiting
 	if done != _rime_drawn:
 		_rime_drawn = done
 		draw_rime(rooms)
+
+func reached_by(window: MapWindow, id: String) -> Array[String]:
+	var layout: MapLayout = window.catalogue.layout
+	var dims: Vector2 = layout.dims_of(id)
+	var radius: float = maxf(dims.x, dims.y) * 0.5 + RIME_SPILL / Grid.SIZE
+	var found: Array[String] = []
+	for level: int in window.levels_drawn(id):
+		found.append_array(RectIndex.near_point(layout, layout.centre_of(id), radius, window.active_frame, level))
+	found.erase(id)
+	return found
+
+static func standing(window: MapWindow, id: String) -> bool:
+	return window.views.has(id) and not window.ladder.building(id)
+
+static func coming(window: MapWindow, id: String) -> bool:
+	return window.ladder.building(id) or (not window.views.has(id) and (window.pending.has(id) or window.resting_pool.waking.has(id)))
+
+func drop_outdated_rime(window: MapWindow) -> void:
+	for id: String in _lacked.keys():
+		if _lacked[id].any(func(other: String) -> bool: return standing(window, other)):
+			_lacked.erase(id)
+			_drapes.erase(id)
+			_outdated[id] = true
+			_rime_pending = true
 
 func draw_rime(rooms: Array[Array]) -> void:
 	if rime == null:
