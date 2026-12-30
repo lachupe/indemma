@@ -16,9 +16,9 @@ The user asked on 29 December to repeat the Moria Claude study, redesign, check,
 
 **C1 cleared for the next normal package** — FIX.2401, cave openings and dry roof protection, f3b2679f8876. Original reviewer lifted all seven findings. The 15 intrusions at the west bank and the gap south of 13361 are gone in the trial. All 608 frames were compared with an affected-frame rerun for the last correction. See storage/topics/edhil-1230/c1-resolution.md. No in-game result is claimed.
 
-**Visibility ahead of placement** — FIX.2412, underground bridge and bank visibility, held at 26b9ee93f427. Board 27413d9fe97f assigns the same executor the final linked-cell mask leak, discovery, occupied banks, hidden route, lighting controls and bake handover. See storage/topics/edhil-1230/2412-independent.md. Preserve the approach boundary at 13360 and 13368 under ADR 0610 §4. Confirm it visually later.
+**Visibility cleared** — FIX.2412, underground bridge and bank visibility, 2491f04c3a. The reviewer cleared the discovery mask and the corrected test fixture. The first run stopped on array casts in the test. Arch gate-fix2412-2 passed in 378 seconds with 44 Python modules and 13 headless Godot tests including scripts_compile_smoke and open_rock_sights_smoke. The negative hidden-way check observes 0.25 seconds. See storage/topics/edhil-1230/2412-resolution.md. Check the actual approaches 13360 and 13368 visually later under ADR 0610 §4.
 
-**Test decision** — On correction and clearance by the hold owner, permit one combined Arch headless test selection and landing gate through slots. No screen, package change, bake or landing here. C2 remains held for runtime evidence and the visibility verdict. Combine bake inputs only in the next normal coordinator package. D–H stay held.
+**C2 decision** — Board 618c2f884191 authorizes the Arch executor to start the approved workshop move after a clean handover of both fixes, on a separate branch. Check current claims and map first. Test the bank slice before expanding. Return the before/after table and route, geometry and discovery evidence for review. No further Godot run or landing authorized here. Combine the changes in the next normal coordinator package. D–H stay held.
 
 ## Evidence and authority
 
