@@ -11,7 +11,7 @@ topic_plan: "docs/plan/performance-track.md"
 fast_check: "timing scopes inside refresh_discovery_now and before.other name every part over 50 ms"
 deep_check: "the arrival probe before and after on one machine; the laptop's next login"
 implementers: ["d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "mume-04"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "perf/215-discovery-refresh-1230"
 worktree: "mume3d-under-body"
 assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "mume-04", "machine": "archalpha", "worktree": "mume3d-under-body", "branch": "perf/215-discovery-refresh-1230", "started": "2026-12-30T11:07:36Z"}
