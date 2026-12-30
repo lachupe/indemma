@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "Solve layout and check every changed edge, both ways, plus plot fit and spec drift."
 deep_check: "Package bake and inspect full approaches, collision and group placement at the revised streets and river."
 implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
-stage: "in-progress"
-branch: "mapedit/tharbad-south-30"
-worktree: "mume3d-tharbad-south-30"
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-south-30", "branch": "mapedit/tharbad-south-30", "started": "2026-12-30T02:10:45Z"}
+stage: "handed-over"
+branch: "mapedit/tharbad-city-30"
+worktree: "mume3d-tharbad-city-30"
+stage_note: "Combined Tharbad branch. House Kit completed changes. Coordinator request follows gate on final tip. Shared bake and first looks per storage/topics/tharbad-30/postbake.md remain."
+assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-city-30", "branch": "mapedit/tharbad-city-30", "started": "2026-12-30T09:10:28Z"}
 ---
 
 # MAPEDIT.1804 — Tharbad aligned Shadows junction and inner building plots
