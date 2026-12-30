@@ -6,7 +6,10 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "wave4_text_core_smoke and menu_smoke: client messages stand under System in order, not in the Log; grey dot for them alone, yellow for people"}
+topic_plan: "self"
+fast_check: "wave4_text_core_smoke"
+deep_check: "menu_smoke, log_hookup_smoke, wave4_dialogs_smoke in quick_gate"
 ---
 
 # FEAT.770 — A System tab in the Communications window keeps the client's own messages with their times
