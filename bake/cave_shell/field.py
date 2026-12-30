@@ -197,6 +197,14 @@ def segment_rows(table, x, y):
     return np.hypot(dx - t * vx, dy - t * vy)
 
 
+def inside_line(table, x, y):
+    """The signed distance to the closed line of the pieces of `table` (segments()) at plan points: negative inside it."""
+    ax, ay, vx, vy, _size = table
+    crossed = ((ay > y) != (ay + vy > y)) & (x < ax + vx * (y - ay) / np.where(vy == 0.0, 1.0, vy))
+    d = np.minimum.reduce(segment_rows(table, x, y), axis=0)
+    return np.where(np.logical_xor.reduce(crossed, axis=0), -d, d)
+
+
 def rects(rows):
     """The table rect_rows() reads: `rows` of rounded_rect()'s numbers."""
     held = []
@@ -996,7 +1004,7 @@ class Shapes:
 
     def __init__(self, f):
         rooms, members = f.place.rooms, f.members
-        made = [f.shape(r) for r in members]
+        made = [f.shape(r) for r in isles.shaped(f, members)]
         self.rounds = columns([row[1:4] for row in made if row[0]], 3)
         self.rects = rects([row[1:6] for row in made if not row[0]])
         self.middles = columns([(*r.centre, 0.0) for r in members], 3)
@@ -1014,7 +1022,8 @@ class Shapes:
         self.blocks = columns([(x, y, BLOCK_RADIUS) for x, y in f.blocks], 3)
         self.seats = rects([(*seat, SEAT_CLEAR) for seat in f.kept_seats])
         self.collars, self.kept_collars = rects(map(collar_row, f.collars)), rects(map(collar_row, f.kept_collars))
-        self.vaults = rects([vault_row(dome.box) for dome in f.place.domes if dome.storey == f.storey] + [vault_row(box) for box in isles.boxes(f)])
+        self.vaults = rects([vault_row(dome.box) for dome in f.place.domes if dome.storey == f.storey])
+        self.halls_within = [segments(sides) for sides in isles.outlines(f)]
         self.over = rects([outline_row(*box) for box in f.void_ledges])
         self.pits, self.ovals = columns(pits.rings(f), 3), pits.ovals(f)
         self.chasms, self.joins = [chasm.hollow for chasm in chasms.on(f)], rects([outline_row(*box) for box in chasms.joins(f)])
@@ -1304,6 +1313,8 @@ class StoreyField:
         if self.shaft:
             d = np.minimum(d, self.shaft.read(x, y))
         d = np.minimum(d, nearest(rect_rows, shapes.vaults, qx, qy))
+        for sides in shapes.halls_within:
+            d = np.minimum(d, inside_line(sides, qx, qy))
         far = self.vast(x, y, fade)
         if far is not None:
             d = smin(d, far, VAST_MELT)

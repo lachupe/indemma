@@ -1,10 +1,13 @@
-"""A hall with rooms standing free inside it (cave_shell_pilot.json `isles`: name -> {rooms, isles, bows}): `rooms` are cave rooms, `isles` the
-built rooms inside their rectangle that the hollow runs round and under. `bows` push the hollow out past one side of a room: {room, side, out,
-past}. cave_shell_pilot.json `only` (frame -> rooms) names the rooms of a frame the shell draws where it draws no others of it."""
+"""A hall with rooms standing free inside it (cave_shell_pilot.json `isles`: name -> {rooms, isles, bows, outline}): `rooms` are cave rooms,
+`isles` the built rooms inside their rectangle that the hollow runs round and under. `outline` is the hall's plan: corners [east, north, radius]
+in units from the rectangle's south west corner, each rounded to its radius. `bows` widen the rectangle past one side of a room for the outline
+to run into: {room, side, out, past}. cave_shell_pilot.json `only` (frame -> rooms) names the rooms of a frame the shell draws where it draws no others of it."""
 from __future__ import annotations
 
 from dataclasses import replace
 from typing import NamedTuple
+
+import numpy as np
 
 from bake.cave_shell import space
 from bake.shared.grid import CELL_UNITS as CELL
@@ -14,6 +17,7 @@ LEVEL_WAYS = ("north", "east", "south", "west")
 ON_EDGE = 1e-3
 PAST_DARK = 2.0
 SIDE_KEPT = 1.0
+ARC_STEP = 1.0
 
 
 class Isles(NamedTuple):
@@ -22,6 +26,7 @@ class Isles(NamedTuple):
     boxes: tuple
     isles: tuple
     rooms: tuple
+    outline: tuple
 
 
 def withheld(frame, rooms, pilot):
@@ -55,6 +60,33 @@ def bow_box(name, row, room, box):
     if abs(at - box[2 if side == "east" else 0]) > ON_EDGE:
         raise ValueError("isles %s: the bow past %s is not on the hall's outer side" % (name, row["room"]))
     return (at - out, y0 - before, at + out, y1 + after)
+
+
+def rounded_outline(name, corners, boxes):
+    """The closed line [(x, y)] round `corners` [(x, y, radius)], each corner an arc of its radius; it stays inside `boxes`."""
+    held = []
+    for i, (x, y, radius) in enumerate(corners):
+        here = np.array((x, y))
+        back, on = np.array(corners[i - 1][:2]) - here, np.array(corners[(i + 1) % len(corners)][:2]) - here
+        u, v = back / np.hypot(*back), on / np.hypot(*on)
+        half = float(np.arccos(np.clip(u @ v, -1.0, 1.0))) / 2.0
+        tangent = radius / np.tan(half)
+        middle = here + (u + v) / np.linalg.norm(u + v) * (radius / np.sin(half))
+        held.append((here, u, v, float(tangent), middle, radius))
+    line = []
+    for i, (here, u, v, tangent, middle, radius) in enumerate(held):
+        after = held[(i + 1) % len(held)]
+        if tangent + after[3] > np.hypot(*(after[0] - here)) + ON_EDGE:
+            raise ValueError("isles %s: the corners %d and %d of its outline are rounded past each other" % (name, i, (i + 1) % len(held)))
+        a, b = here + u * tangent - middle, here + v * tangent - middle
+        start = np.arctan2(a[1], a[0])
+        turn = (np.arctan2(b[1], b[0]) - start + np.pi) % (2.0 * np.pi) - np.pi
+        for angle in start + turn * np.linspace(0.0, 1.0, max(2, int(np.ceil(abs(turn) * radius / ARC_STEP)) + 1)):
+            line.append((float(middle[0] + radius * np.cos(angle)), float(middle[1] + radius * np.sin(angle))))
+    for x, y in line:
+        if not any(b[0] - ON_EDGE <= x <= b[2] + ON_EDGE and b[1] - ON_EDGE <= y <= b[3] + ON_EDGE for b in boxes):
+            raise ValueError("isles %s: its outline leaves its rectangle and bows at %.1f %.1f" % (name, x, y))
+    return tuple(line)
 
 
 def check_exits(name, key, exits, members, rooms, box, top):
@@ -114,7 +146,8 @@ def isles_of(rooms, names, links, told):
         over = sorted(o.id for o in rooms.values() if o.storey > storey and o.storey * LEVEL_HEIGHT + o.floor < top and any(overlaps(rect(o), b) for b in boxes))
         if over:
             raise ValueError("isles %s: %s is built above it" % (name, ", ".join(over)))
-        out.append(Isles(name, storey, tuple(boxes), tuple(isle_ids), tuple(wanted)))
+        corners = [(box[0] + float(east), box[1] + float(north), float(radius)) for east, north, radius in row["outline"]]
+        out.append(Isles(name, storey, tuple(boxes), tuple(isle_ids), tuple(wanted), rounded_outline(name, corners, boxes)))
     return out
 
 
@@ -151,6 +184,17 @@ def smooth(f, room):
 
 def boxes(f):
     return [box for hall in of(f) for box in hall.boxes]
+
+
+def outlines(f):
+    """The sides [(x0, y0, x1, y1)] of each hall's plan."""
+    return [[(*a, *b) for a, b in zip(hall.outline, hall.outline[1:] + hall.outline[:1], strict=True)] for hall in of(f)]
+
+
+def shaped(f, members):
+    """Those of `members` that are shaped as rooms: a hall's rooms have the hall's outline for their shape."""
+    held = {k for hall in of(f) for k in hall.rooms}
+    return [r for r in members if r.id not in held]
 
 
 def crest(f, side):

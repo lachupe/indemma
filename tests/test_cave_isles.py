@@ -20,7 +20,8 @@ from tests.test_cave_shell import place, room  # noqa: E402
 DARK = 36.0
 CELLS = {"1": (0, 0), "2": (1, 0), "3": (0, 1), "4": (1, 1)}
 ISLE = "4"
-ROW = {"hall": {"rooms": ["1", "2", "3"], "isles": [ISLE]}}
+CORNERS = [[0, 0, 4], [2 * CELL, 0, 4], [2 * CELL, 2 * CELL, 4], [0, 2 * CELL, 4]]
+ROW = {"hall": {"rooms": ["1", "2", "3"], "isles": [ISLE], "outline": CORNERS}}
 LINKS = [("1", "2"), ("1", "3")]
 
 
@@ -48,7 +49,7 @@ class Guard(unittest.TestCase):
         rooms, names, links = made()
         del rooms["2"]
         self.refused("not every room", rooms, names, links)
-        self.refused("not every room", *made(), {"hall": {"rooms": ["1", "2", "3", ISLE], "isles": [ISLE]}})
+        self.refused("not every room", *made(), {"hall": dict(ROW["hall"], rooms=["1", "2", "3", ISLE])})
 
     def test_a_built_room_or_a_cave_isle_is_refused(self):
         rooms, names, links = made()
@@ -114,6 +115,23 @@ class Guard(unittest.TestCase):
         self.refused("runs into a room", rooms, names, links, told(past=[0.0, 4.0]))
 
 
+class Outline(unittest.TestCase):
+    def refused(self, why, corners):
+        with self.assertRaisesRegex(ValueError, why):
+            isles.isles_of(*made(), {"hall": dict(ROW["hall"], outline=corners)})
+
+    def test_every_corner_is_rounded_and_the_line_stays_in_the_hall(self):
+        hall = isles.isles_of(*made(), ROW)[0]
+        x0, y0, x1, y1 = hall.boxes[0]
+        line = np.array(hall.outline)
+        self.assertTrue(((line >= (x0 - 1e-3, y0 - 1e-3)) & (line <= (x1 + 1e-3, y1 + 1e-3))).all())
+        self.assertGreater(float(np.hypot(*(line - (x0, y0)).T).min()), 1.0)
+
+    def test_a_line_out_of_the_hall_or_rounded_past_itself_is_refused(self):
+        self.refused("leaves its rectangle", [[-4, 0, 0]] + CORNERS[1:])
+        self.refused("past each other", [[x, y, 2 * CELL] for x, y, _r in CORNERS])
+
+
 class Dark(unittest.TestCase):
     def test_a_told_room_stands_its_own_dark_and_every_other_the_usual_one(self):
         rooms, _names, _links = made()
@@ -157,7 +175,7 @@ class Shell(unittest.TestCase):
         p.rooms["1"].unseen = True
         self.assertEqual(over_the_way(), 0)
         self.assertLess(lowest_top(), DARK)
-        p.isles = [isles.Isles("hall", 0, ((-CELL / 2, -CELL / 2, CELL / 2, CELL / 2),), (), ("1",))]
+        p.isles = [isles.Isles("hall", 0, ((-CELL / 2, -CELL / 2, CELL / 2, CELL / 2),), (), ("1",), ((-CELL / 2, -CELL / 2), (CELL / 2, -CELL / 2), (CELL / 2, CELL / 2), (-CELL / 2, CELL / 2)))]
         self.assertGreater(over_the_way(), 0)
         self.assertGreater(lowest_top(), DARK)
 

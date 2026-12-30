@@ -491,7 +491,7 @@ def floor_field(f, X, Y, CF, seed):
     if lines:
         level = level * np.clip(f.near_lines(X, Y, lines) / OPEN_LEVEL, 0.0, 1.0)
     for box in isles.boxes(f):
-        level = level * np.clip(past_box(box, X, Y) / WAY_LEVEL, 0.0, 1.0)
+        level = level * np.clip((past_box(box, X, Y) - HALL_FOOT) / WAY_LEVEL, 0.0, 1.0)
     free = free * level
     soft = f.blended(X, Y, "soft")
     roll = (value_noise(X / 3.7 + seed, Y / 3.7) * 0.34 + value_noise(X / 11.0, Y / 11.0 + seed) * 0.5
@@ -527,6 +527,7 @@ WAY_LEVEL = 1.5
 # ground, GroundWayBuilder.laid_stair()); 109529's rock-cut steps stood 0.67 over their floor (ways_ends_smoke STAIRS). The ground stays
 # level WAY_APRON round the footprint before it starts to rise.
 WAY_APRON = 1.2
+HALL_FOOT = 3.0
 
 
 def way_boxes(f):
@@ -1333,26 +1334,26 @@ def jambs(f, seed=SEED, wall=None):
         def rows_to(bottom, top):
             return max(1, int(np.ceil(float((top - bottom).max()) / HIGH_STEP)))
 
+        stood = []
         for a, b in runs:
             if b - a < 1e-3:
                 continue
             along = columns(a, b)
+            stood.append(along)
             px, py = line.at(along, JAMB_OFF)
             top, _m, fl, _ce = rock_top(f, px, py, f(px, py), seed)
             fl = np.minimum(water_bed(f, px, py, fl), built.floor)
-            low = strip(low, line, along, fl - SINK, top + JAMB_OVER, LOW_ROWS, back)
-            crown = np.maximum(over if crest is None else max(over, crest), top + JAMB_OVER)
-            if (crown > top + JAMB_OVER + 1e-3).any():
+            low = strip(low, line, along, fl - SINK, top + JAMB_OVER if crest is None else np.full(len(along), over), LOW_ROWS, back)
+            crown = np.maximum(over, top + JAMB_OVER)
+            if crest is None and (crown > top + JAMB_OVER + 1e-3).any():
                 high = strip(high, line, along, top + JAMB_OVER, crown, LOW_ROWS if framed else rows_to(top, crown), back)
         for a, b in gaps:
             along = columns(a, b)
+            stood.append(along)
             px, py = line.at(along, JAMB_OFF)
             roof = np.minimum(roof_at(px, py), over)
             if (over > roof).any():
                 high = strip(high, line, along, roof, np.full(len(along), over), LOW_ROWS if framed else rows_to(roof, over), back)
-            if crest is not None:
-                sill, up = np.full(len(along), over), np.full(len(along), max(crest, over))
-                high = strip(high, line, along, sill, up, LOW_ROWS if framed else rows_to(sill, up), back)
             sills = added(sills, *joins.sill(line, (a, b), ground_at, built.floor, joins.sill_reach(line, (a, b), shafts)))
             if framed:
                 continue
@@ -1361,6 +1362,18 @@ def jambs(f, seed=SEED, wall=None):
             if made is None:
                 continue
             v, tri = made
+            cap = rock_top(f, v[:, 0], -v[:, 2], f(v[:, 0], -v[:, 2]), seed)[0] + JAMB_OVER
+            under = (v[tri, 1] <= cap[tri]).all(axis=1)
+            low, high = added(low, v, tri[under]), added(high, v, tri[~under])
+        if crest is not None and crest > over and stood:
+            along = np.unique(np.concatenate(stood))
+            sill, up = np.full(len(along), over), np.full(len(along), crest)
+
+            def hooded(at, h, back=back, line=line, over=over, crest=crest):
+                return back(at, h) + joins.hood(line, at, h, over, crest, seed)
+
+            v, tri = strip(([], [], 0), line, along, sill, up, rows_to(sill, up), hooded)[:2]
+            v, tri = v[0], tri[0]
             cap = rock_top(f, v[:, 0], -v[:, 2], f(v[:, 0], -v[:, 2]), seed)[0] + JAMB_OVER
             under = (v[tri, 1] <= cap[tri]).all(axis=1)
             low, high = added(low, v, tri[under]), added(high, v, tri[~under])

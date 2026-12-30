@@ -9,6 +9,8 @@ PROUD = 0.26
 RELIEF_CLEAR = 0.15
 RELIEF_LOOKS = (0.25, 0.5, 0.75, 1.0)
 RELIEF_FADE = 0.9
+HOOD_LEAST, HOOD_BELLY, HOOD_ROLL = 0.6, 2.6, 2.0
+HOOD_RISE, HOOD_ENDS, HOOD_TOP = 4.0, 6.0, 4.0
 LIP_STEP = 0.3
 LIP_ROUND = 1.8
 LIP_CLEAR_HALF, LIP_CLEAR_TOP = 1.32, 2.35
@@ -56,6 +58,19 @@ def relief(line, along, height, seed, depth):
     keep = np.clip(np.minimum(along, line.length - along) / RELIEF_FADE, 0.0, 1.0)
     lump = 0.6 * value_noise(across / 1.7 - seed, height / 1.3 + 9.0) + 0.4 * value_noise(across / 0.7 + 2.0, height / 0.6 - seed)
     return (np.minimum(out, depth) - PROUD * np.clip(lump * 1.8 - 0.4, 0.0, 1.0)) * keep
+
+
+def hood(line, along, height, over, crown, seed):
+    """How far the rock over a mouth of a hall stands out into it: nothing at `over`, then a belly of uneven rock that rolls further in toward
+    `crown`, falling to nothing at the side's ends and, in the dark under it, at `crown` itself."""
+    x, y = line.at(along, 0.0)
+    across = x + y
+    rise = np.clip((height - over) / HOOD_RISE, 0.0, 1.0)
+    ends = np.clip(np.minimum(along, line.length - along) / HOOD_ENDS, 0.0, 1.0)
+    top = np.clip((crown - height) / HOOD_TOP, 0.0, 1.0)
+    lump = 0.65 * value_noise(across / 9.0 + seed, height / 8.0) + 0.35 * value_noise(across / 3.5 - seed, height / 3.0 + 4.0)
+    out = HOOD_LEAST + HOOD_BELLY * np.clip(lump * 1.8 - 0.4, 0.0, 1.0) + HOOD_ROLL * np.clip((height - over) / (crown - over), 0.0, 1.0) ** 2
+    return out * rise * rise * (3.0 - 2.0 * rise) * ends * ends * (3.0 - 2.0 * ends) * top * top * (3.0 - 2.0 * top)
 
 
 def rounded(half, top, foot):
