@@ -10,6 +10,7 @@ request_id: "98ae7f8d2f5ddb7c008e208d517a1490"
 requested_at: "2026-12-30T00:13:10Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1789 — path is exit UP
