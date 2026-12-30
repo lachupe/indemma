@@ -1012,10 +1012,6 @@ func set_large_map(on: bool) -> void:
 			ports.body.look.set_looking(true)
 		_map_took_pointer = false
 
-## Each frame: while the large map is up the pointer is its own, whatever took it for looking since; it goes back to the
-## view that took it when the map closes (set_large_map()). The same rule for an open dialog and for the held free key
-## (FIX.677): while any dialog of the DialogStack is open, or the free key is held (#pointer), the pointer is free and the view
-## does not turn; when the last one closes and the key is up, looking resumes, but only if it was looking before.
 func keep_map_pointer(tree: SceneTree = null) -> void:
 	if ports.ui.hud.map_large:
 		if look.looking:
