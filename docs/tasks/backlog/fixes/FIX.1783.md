@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit track"
+verification: {"visual": "Road, hedge gap and white bridge on one line from 21821 north; the city unmoved"}
+topic_plan: "self"
+fast_check: "test_side_small"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1783 — Lorien 21821 north: the city's white bridge is drawn 8 m east of the road and the gap in the hedge
@@ -22,7 +25,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- From 21821 looking north the road, the hedge gap and the bridge's near end lie on one line; the road bends to them without a step or a jump. Capture rooms: 1 (21821 north, and from above).
+- From 21821 looking north the road, the hedge gap and the bridge's near end lie on one line; the road bends to them without a step or a jump.
+
+Capture rooms: 21821
+
 - The city's model and its place are unchanged; no gap leads to open water; the figure walks 21821 north on the road and over the bridge.
 
 ## Validation
