@@ -127,3 +127,7 @@ Decision of the Dwarven Kit architect (board 87ad89b4d31b, 21:11), after the use
 ## Note 2026-12-30
 
 The user, 2026-12-30 (to the dwarven architect): 'This is nit only about hewn walls. Goal of the house kit was to replace city kit. All types of it. Cave system is supposed to replace caves, caverns and similar.' So the audit covers every path that lays city walls: fitted, ruined, cavern (about 171 rooms outside the shell), fallback and shared faces; built neighbours keep their architecture through house parts. The rock's own surface is FEAT.920.
+
+## Note 2026-12-30
+
+30 December, 22:55. Count on world-dbe85e8a (storage/topics/city-kit-count-1230): no baked side uses a file of assets/wallkits. Still laid room side by room side by the kit code: cut-rock panels in about 1,620 rooms (1,005 in Moria), house kit walls in about 3,250. Branch fix/2246-hewn-vote-1230 @ 8469aed085, for the next bake, in review: hewn faces outside Moria 226 in 86 rooms to 66 in 33 beyond the rooms moved into the cave shell; found.json needs a refresh. Still to do: the old kits' rows, fallbacks and models, 116 rooms with cave-wall panels outside Moria (proposals in hewn-out-1230/BUILT.md).
