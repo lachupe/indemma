@@ -26,7 +26,8 @@ size, and GitHub documents no limit on their total; one file may be 2 GiB, a bak
 
 ## Consequences
 - Replaces the decision of 2026-10-29 (recorded in `tools/store_check.py`, no ADR) once the branches go.
-- The file is sent after the landing, in the background: an upload takes 5 to 13 minutes and would hold every other landing. Once the
+- The file is sent after the landing, in the background: pushing the same bake as a branch took 5 to 13 minutes in four landings, and a
+  second upload (its time is not measured) would hold every other landing. The store clone holds a bake until its file is there. Once the
   branches go, the file has to be there before main names the bake, so that step moves into the landing.
 - At most 1000 files fit on one release; at 156 bakes a month `--prune` has to run now and then.
 - A machine that pulls an older bake needs `gh`, signed in.
