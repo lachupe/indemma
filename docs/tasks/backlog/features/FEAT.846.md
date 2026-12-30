@@ -69,3 +69,7 @@ The user, 2026-12-27: "Check one totally crazy idea - free walking in the room. 
 - check: room_steps_smoke
 - source: storage/topics/chasm-light/walk-review.md
 - recorded_by: ecfab2e5-2453-5c19-84f4-d6d3b7ae532a
+
+## The step on letting go is gone 2026-12-30
+
+The user, 2026-12-30: "remove, remove, remove going to the NEXT room, when releasing shift+W". Replaces their wish of 2026-12-27; done in FIX.2448.
