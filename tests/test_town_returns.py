@@ -43,7 +43,8 @@ class TownReturns(unittest.TestCase):
 
     def test_a_side_open_for_a_stated_reason_gets_no_wall(self):
         quay = {"kind": "none", "open_by": "waterfront"}
-        for facts in ({"closure_a": quay}, {"runs_a": {"": {"still": quay}}}, {"runs_a": {"": {"way": quay}}}):
+        for facts in ({"closure_a": quay}, {"runs_a": {"": {"still": quay}}}, {"runs_a": {"": {"way": quay}}},
+                      {"runs_a": {"": {"way": {"kind": "none", "opening": True}, "still": quay}}}):
             [rest] = rests(*street(**facts), TOWN)
             self.assertNotIn("kit_a", rest)
             self.assertEqual(rest["closure_a"], quay)
@@ -52,6 +53,17 @@ class TownReturns(unittest.TestCase):
         quay = {"kind": "none", "open_by": "waterfront"}
         [rest] = rests(*street(runs_a={"passage": {"way": quay}}), TOWN)
         self.assertEqual(rest["kit_a"], WALL)
+
+    def test_a_stretch_two_streets_share_is_opened_by_either_ones_statement_about_the_other(self):
+        here = {"street": {"rect": (0, 0, 2, 1), "floor": 0.0}, "passage": {"rect": (0, 1, 1, 2), "floor": 0.0}, "quay": {"rect": (1, 1, 3, 2), "floor": 0.0}, "yard": {"rect": (2, 0, 3, 1), "floor": 0.0}}
+        water = {"still": {"kind": "none", "open_by": "waterfront"}}
+
+        def shared(of_street, of_quay):
+            edges = [*street(runs_a=of_street)[1], {"key": "yard:north|quay:south", "kind": "open", "a": "yard", "dir_a": "north", "b": "quay", "dir_b": "south", "runs_b": of_quay}]
+            return next(rest for rest in rests(here, edges, TOWN) if rest.get("b"))
+        for facts in (({"quay": water}, {}), ({}, {"street": water})):
+            self.assertNotIn("havens_wall", {(shared(*facts).get("kit_" + f) or {}).get("kit") for f in "ab"})
+        self.assertEqual(shared({"": water, "passage": water}, {"": water, "yard": water})["kit_a"], WALL)
 
     def test_the_laid_storey_closes_the_street_and_keeps_the_piers_end_open(self):
         rooms, edges = {}, []
