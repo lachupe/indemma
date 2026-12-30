@@ -487,8 +487,8 @@ Nothing: every form this manual names runs. Loops and text substitution are not 
 - **Things:** `#select` `#target` `#card` `#examine` `#label` `#take` `#way` `#assist` `#rescue` `#change` `#cycle` `#stat` `#pk`
 - **Moving:** `#walk` `#ghost` `#aim` `#goto` `#travel`
 - **Camera:** `#view` `#turn` `#camera` `#pointer`
-- **Windows:** `#window` `#mode` `#comms` `#peek` `#menu` `#place` `#dismiss` `#leave` `#back`
-  - `#place` opens the picture and lore of the place shown in the room panel. Right-click a room or entrance to choose a place from its menu.
+- **Windows:** `#window` `#mode` `#comms` `#peek` `#roommenu` `#place` `#dismiss` `#leave` `#back`
+  - `#place` opens the picture and lore of the place shown in the room panel. Right-click a room or entrance on the minimap to choose a place from its menu.
   - `#window NAME` opens or closes a window, `#window NAME on` and `#window NAME off` do one of the two; `#window` alone
     lists every name and which are open. Tab completes the name. `#window line` and `#window grid` are not windows:
     they go to the command line and step the room grid.

@@ -35,7 +35,7 @@ const BUTTONS: Array[Array] = [
 ## oriented() turns round), so that every blow can be had both ways without choosing the figures again (the user,
 ## 2026-10-06: "bashes" and "is bashed"). "is parried" and "is dodged" are the attacker's blow, parried or dodged by
 ## the target; "bash fails" a bash the target avoids, the attacker falling (MUME: "<T> avoids being bashed by <A>
-## who loses its balance and falls."); "kills" a last blow, and the target dies as Die has it.
+## who topples over and loses its balance."); "kills" a last blow, and the target dies as Die has it.
 const FIGHT_ROWS: Array[Array] = [
 	["hits", "hit"],
 	["misses", "miss"],
@@ -145,9 +145,8 @@ static func frames(action: String, id: int, name: String, other: int = -1, other
 			return [ProtocolFrames.combat_event(Protocol.COMBAT_KIND_BASH, "%s sends %s sprawling with a powerful bash." % [who, other_name],
 				{"actor": name, "target": other_name})]
 		"bash_fail":
-			# CombatFeed's bash_dodged: the one bashing falls, the one it was aimed at dodges.
 			return [ProtocolFrames.combat_event(Protocol.COMBAT_KIND_BASH,
-				"%s avoids being bashed by %s who loses its balance and falls." % [capital(other_name), name],
+				"%s avoids being bashed by %s who topples over and loses its balance." % [capital(other_name), name],
 				{"phase": "dodged", "actor": name, "target": other_name})]
 		"get_up":
 			# CombatFeed's bash_recovered names the one getting over it as the target.

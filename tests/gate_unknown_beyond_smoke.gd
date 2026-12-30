@@ -106,8 +106,10 @@ func gate_round(gate: Dictionary, face: Dictionary) -> void:
 	await swung()
 	var open_far := centres(key)
 	check(all_open(key) and not same_places(shut_far, open_far), said + " swings open")
+	await whole_map_switched(key, said + ", the far room unknown")
 	await learn_watching(key, beyond, true, said + ", learnt while open")
 	check(all_open(key), said + ": the leaves handed over stand open")
+	await whole_map_switched(key, said + ", both rooms known")
 	check(same_places(centres(key), open_far), "%s: open, the hinge's leaves stand where the far face's stood: %s / %s" % [said, centres(key), open_far])
 	set_door(face, false)
 	await swung()
@@ -117,6 +119,12 @@ func gate_round(gate: Dictionary, face: Dictionary) -> void:
 	await stand_knowing(room)
 	one_set(key, leaves, said + ", the far room hidden again")
 	check(all_open(key), said + ": hidden again, still open")
+	window.set_details_shown(false)
+	await stand_knowing(room)
+	check(standing(key).is_empty(), said + ": built again in the whole-map view, no leaf shows")
+	window.set_details_shown(true)
+	await swung()
+	one_set(key, leaves, said + ", shown after being built unseen")
 	await stand_knowing(far_from(room))
 	check(window.view_of(room) == null and standing(key).is_empty(), said + ": unloaded, nothing of it stands")
 	await stand_knowing(room)
@@ -134,6 +142,25 @@ func gate_round(gate: Dictionary, face: Dictionary) -> void:
 	set_door(face, false)
 	await swung()
 	check(same_places(centres(key), shut_far), said + ": loaded again and shut, in its old place")
+
+func whole_map_switched(key: String, said: String) -> void:
+	var before := builds(key)
+	window.set_details_shown(false)
+	await swung()
+	check_eq(builds(key), before, said + ": the whole-map view builds no leaf that is not shown")
+	window.set_details_shown(true)
+	await swung()
+	check_eq(builds(key), before, said + ": back from it, the leaves stand as built")
+	one_set(key, 0, said + ", back from the whole-map view")
+
+func builds(key: String) -> Array[String]:
+	var out: Array[String] = []
+	for node: Node in get_nodes_in_group(WayObject.GROUP):
+		var way := node as WayObject
+		if way != null and way.row.get("key") == key and not way.is_queued_for_deletion():
+			out.append("%s %d %d %s" % [way.name, way.get_instance_id(), way.made, way.standing_in])
+	out.sort()
+	return out
 
 func house_doors_seen_from_the_street() -> void:
 	var houses := BuildingIndex.resolved(app.catalogue, "houses")

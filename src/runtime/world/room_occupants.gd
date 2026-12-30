@@ -1694,12 +1694,6 @@ static func slot_offset(slot: int, radius: float = -1.0) -> Vector3:
 
 ## `natural` is what the catalogue says this kind of creature looks like, and is kept unless
 ## something about this individual matters more.
-## Whether a figure wears the ring at its feet (the user, 2026-10-09: rings "only for figures that matter to you"): one
-## fighting the player, or one MUME marks an ally or an enemy. A plain mob wears none; the group's, a follower's and the
-## target's own rings are drawn apart (BodyMarks) and stay.
-static func ring_matters(mob: Dictionary) -> bool:
-	return RoomChars.fights_you(mob) or RoomChars.kind(mob) in [RoomChars.TYPE_ALLY, RoomChars.TYPE_ENEMY]
-
 static func tint(mob: Dictionary, natural: Color) -> Color:
 	if RoomChars.fights_you(mob):
 		return HOSTILE_TINT

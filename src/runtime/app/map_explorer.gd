@@ -366,13 +366,14 @@ func _ready() -> void:
 	add_child(world_terrain)
 	add_child(place_labels)
 	rig.max_zoom = 12000
-	rig.room_context_enabled = true
+	rig.right_click_enabled = true
 	rig.land = camera_controller.land_under
 	rig.rock = camera_controller.rock_between
-	rig.room_context_requested.connect(room_menu.show_room_context)
+	rig.right_clicked.connect(room_menu.click_world)
 	rig.middle_clicked.connect(func(_point: Vector2) -> void: camera_controller.reset_view())
 	add_child(actor)
 	actor.configure(Color(0.24, 0.8, 0.82), "")
+	actor.marks.set_bond(EntityView.Bond.SELF)
 	if GraphicsSettings.trial_lantern():
 		actor.set_carried_light(CarriedLight.TRIAL)
 		lighting.set_carried_light_color(CarriedLight.light_color(CarriedLight.TRIAL))
@@ -873,15 +874,17 @@ func process_frame_work(delta: float) -> void:
 			place_labels.frame(camera_controller.far_share(), rig.camera, catalogue.mapped, space_shown, place_of, DiscoveryPolicy.of(catalogue).map_revision)
 	FrameBudget.end(&"explorer.areas")
 	FrameBudget.begin(&"explorer.pointer")
-	if input_controller._context_button != MOUSE_BUTTON_NONE and (not first_person or camera_controller.look.looking or hud.map_large):
+	if input_controller._context_button != MOUSE_BUTTON_NONE and (not first_person or hud.map_large):
 		input_controller._context_button = MOUSE_BUTTON_NONE
-	hud.minimap.look_towards(fps.bearing() if first_person else NAN)
 	var eye: Camera3D = get_viewport().get_camera_3d()
 	texture_stream.tick(eye)
+	var heading: float = NAN
 	if eye != null:
 		var ahead: Vector3 = -eye.global_transform.basis.z
 		if Vector2(ahead.x, ahead.z).length_squared() > 0.0001:
-			hud.minimap.set_compass(fposmod(atan2(ahead.x, -ahead.z), TAU))
+			heading = fposmod(atan2(ahead.x, -ahead.z), TAU)
+			hud.minimap.set_compass(heading)
+	hud.minimap.look_towards(fps.bearing() if first_person else (heading if camera_controller.mode() == CameraController.THIRD_PERSON else NAN))
 	camera_controller.keep_map_pointer(get_tree())
 	world_hover.update(contexts, commands, thing_card, ground_loot, room_context, camera_controller.look.looking)
 	zones.hover(world_hover.zone, get_viewport().get_mouse_position())
@@ -990,6 +993,7 @@ func setup_ui() -> void:
 	hud.info.exit_clicked.connect(_on_info_exit_clicked)
 	hud.place_button.pressed.connect(_on_place_button_pressed)
 	hud.info.place_card_requested.connect(_on_place_button_pressed)
+	hud.things_peek_changed.connect(world_hover.outlines.reveal)
 	hud.exits_peek_changed.connect(func(on: bool) -> void:
 		if on:
 			session_controller.run_line("exits"))
@@ -1003,6 +1007,7 @@ func setup_ui() -> void:
 	thing_card.held = input_controller.flee_held
 	add_child(ground_loot)
 	ground_loot.bind(contexts, hud, objects_view, room_objects, console.propose)
+	world_hover.outlines.bind(contexts, thing_card, ground_loot)
 	commands.setup()
 	examine_popup.bind_contexts(contexts)
 	hud.add_overlay(examine_popup)
