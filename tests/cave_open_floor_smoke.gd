@@ -20,6 +20,7 @@ func run() -> void:
 	cut_keyed_from_the_upper_room()
 	cut_keyed_from_the_lower_room()
 	joint_decided_by_each_way()
+	land_open_under_each_known_way()
 	end_test(1 if failed else 0)
 
 func cut_keyed_from_the_upper_room() -> void:
@@ -84,6 +85,20 @@ func joint_decided_by_each_way() -> void:
 	var still: float = DrawnGround.in_room(view, OVER_LADDER)
 	check(is_zero_approx(still), "the joint does not open the ladder's part (%s)" % still)
 	view.queue_free()
+
+func land_open_under_each_known_way() -> void:
+	var origin := Vector3i(2, 1, 0)
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	for way: String in ["7:down", "8:up"]:
+		var upper: bool = way == "7:down"
+		var view: MapRoomView = build({way: cut("8" if upper else "7", 0.0, 4.0)})
+		var unfound: Array[Rect2] = LandHoles.room_well(map, "7", 0, origin)
+		check(unfound.is_empty(), "the land under the whole floor gives nothing away while %s is not found (%s)" % [way, unfound])
+		policy.learn(way.get_slice(":", 0), way.get_slice(":", 1))
+		var found: Array[Rect2] = LandHoles.room_well(map, "7", 0, origin)
+		var open := Rect2(-2.0 * Grid.SIZE, Grid.SIZE, 4.0, 1.0)
+		check(found.size() == 1 and found[0].is_equal_approx(open), "once %s is found no land lies in the floor's cut (%s, cut %s)" % [way, found, open])
+		view.queue_free()
 
 func build(secrets: Dictionary) -> MapRoomView:
 	file.frames["space:a"]["secrets"] = secrets
