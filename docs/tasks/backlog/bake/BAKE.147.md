@@ -1,7 +1,7 @@
 ---
 id: "BAKE.147"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: ["FIX.1348"]
