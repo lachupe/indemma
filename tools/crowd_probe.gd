@@ -68,6 +68,7 @@ func run() -> void:
 			"event": await figures_event()
 			"steps": await figures_steps()
 			"who": await figures_who()
+			"burst": await figures_burst()
 			"limits": await limits()
 			"over": await over()
 			"decks": await decks()
@@ -1205,3 +1206,86 @@ func draws_now() -> String:
 		cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(viewport) + RenderingServer.get_frame_setup_time_cpu())
 		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(viewport))
 	return "%d draws, cpu %.2f ms, gpu %.2f ms" % [int(median(draws)), median(cpu), median(gpu)]
+
+var _ui: Variant = null
+func burst_cost(chars: RoomChars, count: int) -> Array[float]:
+	var add: Array[float] = []
+	var change: Array[float] = []
+	var remove: Array[float] = []
+	for round_index: int in range(8):
+		var at: int = Time.get_ticks_usec()
+		_ui.hold_present()
+		for index: int in range(count):
+			chars.apply_add({"id": 900 + index, "name": "an orc", "type": "npc", "position": "standing"})
+		_ui.release_present()
+		add.append(float(Time.get_ticks_usec() - at))
+		for frame: int in range(30):
+			await process_frame
+		at = Time.get_ticks_usec()
+		_ui.hold_present()
+		for index: int in range(count):
+			chars.apply_update({"id": 900 + index, "position": "resting" if round_index % 2 == 0 else "sitting"})
+		_ui.release_present()
+		change.append(float(Time.get_ticks_usec() - at))
+		await process_frame
+		at = Time.get_ticks_usec()
+		_ui.hold_present()
+		for index: int in range(count):
+			chars.apply_remove(900 + index)
+		_ui.release_present()
+		remove.append(float(Time.get_ticks_usec() - at))
+		for frame: int in range(90):
+			await process_frame
+	return [median(add), median(change), median(remove)] as Array[float]
+
+func figures_burst() -> void:
+	var made: Array = await stage()
+	if made.is_empty():
+		return
+	var app: Node3D = made[0]
+	var studio: DemoStudio = made[1]
+	var list: Array = []
+	for index: int in range(ARRIVALS.size()):
+		list.append({"id": 100 + index, "name": ARRIVALS[index], "type": "npc", "position": "standing"})
+	studio.send([ProtocolFrames.frame(Protocol.ROOM_CHARS_SET, list)], false)
+	await create_timer(6.0).timeout
+	var chars: RoomChars = app.room_chars
+	_ui = app.contexts.ui
+	await burst_cost(chars, 10)
+	for count: int in [1, 5, 10, 20]:
+		say("burst%d_add_update_remove_usec" % count, await burst_cost(chars, count))
+	say("known_roles", KeeperRoles.known_roles.size())
+	for spots: Dictionary in [{}, {"shopkeeper": Vector3(1.0, 0.0, -1.5), "innkeeper": Vector3(-1.0, 0.0, -1.5), "guildmaster": Vector3(0.0, 0.0, -2.0)}]:
+		app.occupants.role_spots = spots
+		say("spots%d_add_update_remove_usec" % spots.size(), await burst_cost(chars, 10))
+		say("spots_after", app.occupants.role_spots.size())
+	var names: Dictionary[String, bool] = {}
+	for key: Variant in app.mob_db.imported:
+		names[str(key)] = true
+	for phrase: Variant in KeeperRoles.known_roles:
+		names["a very %s of old" % phrase] = true
+		names["%s and %s" % [phrase, KeeperRoles.known_roles.keys()[names.size() % KeeperRoles.known_roles.size()]]] = true
+	var differ: int = 0
+	var found: int = 0
+	for name: String in names:
+		var words: PackedStringArray = RoomSpots.name_words(name)
+		var now: String = KeeperRoles.known_role(words)
+		found += int(not now.is_empty())
+		if now != scanned_role(words):
+			differ += 1
+	say("known_role_names", "%d asked, %d known, %d differ" % [names.size(), found, differ])
+
+static func scanned_role(words: PackedStringArray) -> String:
+	var best: String = ""
+	var best_start: int = 1 << 30
+	var best_length: int = 0
+	for phrase: String in KeeperRoles.known_roles:
+		var wanted: PackedStringArray = phrase.split(" ", false)
+		var start: int = RoomSpots.phrase_at(words, wanted)
+		if start < 0:
+			continue
+		if start < best_start or (start == best_start and wanted.size() > best_length):
+			best = str(KeeperRoles.known_roles[phrase])
+			best_start = start
+			best_length = wanted.size()
+	return best
