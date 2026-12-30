@@ -1021,7 +1021,7 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 			refresh_if_open()
 		window.say("Move queued until the current refresh finishes…")
 		return true
-	_recovery_commands.clear()
+	drop_recovery()
 	_recovery_command = ""
 	if confirmed_mode:
 		_relook.clear()
