@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 request_id: "cc5e7bc02567b3872e816a5a73f75349"
 requested_at: "2026-12-30T00:21:42Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"scenario": "Turn the view in third person: the minimap shows the
 topic_plan: "self"
 fast_check: "third_person_camera_smoke"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "integration/nonbake-1230d"
+worktree: "mume3d-hs-key"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d", "started": "2026-12-30T04:47:19Z"}
 ---
 
 # MAPEDIT.1796 — third person minimap SHOULD also show where I am looking
