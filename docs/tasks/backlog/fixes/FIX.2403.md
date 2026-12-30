@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-bc"
 track: "Bugfixing"
 verification: {"measurement": "Kept names carry an order that cannot tie or swap"}
 topic_plan: "self"
 fast_check: "test_records.py"
 deep_check: "landing gate"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
+stage: "in-progress"
+branch: "fix/reds-1230"
+worktree: "mume3d-bf-964"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "mume-bc", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/reds-1230", "started": "2026-12-30T16:35:24Z"}
 ---
 
 # FIX.2403 — test_records: two texts kept in the same moment come back in either order
