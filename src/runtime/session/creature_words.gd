@@ -3,9 +3,10 @@ extends RefCounted
 
 const USING: String = " is using:"
 
-static var _condition: RegEx = RegEx.create_from_string("^(?![a-z])(.+?)(?: seems [^.]+? and)? (?:is in (?:a |an )?(?:excellent|awful|very bad) (?:condition|shape)|looks pretty hurt|has (?:a few|quite a few|several|some|many|small|big)(?: \\w+)* (?:scratches|bruises|wounds)(?: and \\w+)*|is bleeding awfully(?: \\w+)*)\\.$")
-static var _label: RegEx = RegEx.create_from_string(" *\\([^()]*\\)$")
-static var _sentence_end: RegEx = RegEx.create_from_string("[.!?\"')]$")
+const CONDITION: String = "^(?![a-z])(.+?)(?: seems [^.]+? and)? (?:is in (?:a |an )?(?:excellent|awful|very bad) (?:condition|shape)|looks pretty hurt|has (?:a few|quite a few|several|some|many|small|big)(?: \\w+)* (?:scratches|bruises|wounds)(?: and \\w+)*|is bleeding awfully(?: \\w+)*)\\.$"
+const LABEL: String = " *\\([^()]*\\)$"
+const SENTENCE_END: String = "[.!?\"')]$"
+const WEAR: String = "[ \\t]*\\((?:%s)\\)$"
 
 static func split(reply: String) -> Dictionary:
 	var lines: PackedStringArray = []
@@ -24,21 +25,44 @@ static func split(reply: String) -> Dictionary:
 		lines.resize(lines.size() - 1)
 	var owner: String = ""
 	var condition: String = ""
-	for taken: int in [1, 2]:
-		if taken > lines.size() or (taken == 2 and _sentence_end.search(lines[-2]) != null):
+	var tails: Array[String] = _tails(lines)
+	for at: int in range(tails.size()):
+		if not wearer.is_empty() and tails[at].begins_with(wearer + " "):
+			owner = wearer
+			condition = tails[at]
+			lines.resize(lines.size() - at - 1)
 			break
-		var said: String = " ".join(lines.slice(lines.size() - taken))
-		var found: RegExMatch = _condition.search(said)
-		if found != null:
-			owner = found.get_string(1)
-			condition = said
-			lines.resize(lines.size() - taken)
-			break
+	if condition.is_empty():
+		for at: int in range(tails.size()):
+			var found: RegExMatch = WordLists.compiled(CONDITION).search(tails[at])
+			if found != null:
+				owner = found.get_string(1)
+				condition = tails[at]
+				lines.resize(lines.size() - at - 1)
+				break
 	return {"description": "\n".join(lines).strip_edges(), "condition": condition, "owner": owner, "wearer": wearer,
 		"equipment": equipment}
 
+static func _tails(lines: PackedStringArray) -> Array[String]:
+	var tails: Array[String] = []
+	if not lines.is_empty():
+		tails.append(lines[-1])
+	if lines.size() > 1 and WordLists.compiled(SENTENCE_END).search(lines[-2]) == null:
+		tails.append(lines[-2] + " " + lines[-1])
+	return tails
+
+static func unworn(equipment: Array) -> Array[String]:
+	var kept: Array[String] = []
+	var wear: RegEx = WordLists.compiled(WEAR % "|".join(ThingWords.NEW + ThingWords.WELL + ThingWords.USED + ThingWords.WORN))
+	for line: Variant in equipment:
+		kept.append(wear.sub(str(line), ""))
+	return kept
+
+static func squeezed(text: String) -> String:
+	return " ".join(text.replace("\n", " ").replace("\r", " ").replace("\t", " ").split(" ", false))
+
 static func owner_key(owner: String) -> String:
-	return MobDatabase.key_of(_label.sub(owner, ""))
+	return MobDatabase.key_of(WordLists.compiled(LABEL).sub(owner, ""))
 
 static func names_owner(owner: String, names: PackedStringArray, another: bool) -> bool:
 	if owner.is_empty():

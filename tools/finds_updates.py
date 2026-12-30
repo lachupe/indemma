@@ -10,10 +10,12 @@ find; here they are read back, never from the Worker. Newest per (store, key, in
 A mobs entry carries sources.examined (description, equipment lines, the command and the words), model and, of
 sources.seen, only `keeper`: what a client saw of a creature stays on its machine. Older clients send more, so
 shared_mob() drops the rest of sources.seen, and examined_record() splits an examine reply kept whole (split_reply(), the
-twin of src/runtime/session/creature_words.gd) and drops a reply with no condition line or about another creature.
+twin of src/runtime/session/creature_words.gd) and drops a reply with no condition line or about another creature. A
+record that carries `equipment` is split already. Equipment is kept without the wear word of each piece; what main has of
+it is never replaced, and a description that differs from main's only in line breaks or spacing is main's.
 
 Apply = merge of `entry` into the file's entry at `key` (merge_entry: dictionaries merged, leaves replaced, lists joined
-with main's first, the equipment lines replaced; a new key is added in sorted place). A client sends back what it was
+with main's first; a new key is added in sorted place). A client sends back what it was
 shipped with laid under what it learned, so: sources.seen and sources.examined stay one record each; a model counts only
 when dated after main's; rooms the map lacks and the names in <storage>/finds-updates/players.txt (one a line) stay
 out. After the merge tools/mob_sides.py is run; a creature main has whose race or side would
@@ -55,6 +57,11 @@ USING = " is using:"
 CONDITION = re.compile(r"(?![a-z])(.+?)(?: seems [^.]+? and)? (?:is in (?:a |an )?(?:excellent|awful|very bad) (?:condition|shape)"
                        r"|looks pretty hurt|has (?:a few|quite a few|several|some|many|small|big)(?: \w+)* (?:scratches|bruises|wounds)"
                        r"(?: and \w+)*|is bleeding awfully(?: \w+)*)\.")
+WEAR = ("brand new", "new", "flawless", "pristine", "perfect", "well-maintained", "well maintained", "sound", "kept",
+        "excellent", "very good", "good", "fine", "satisfactory", "fair", "used", "average", "old", "ancient", "makeshift",
+        "worn out", "worn", "neglected", "marred", "dirty", "deteriorating", "dented", "ragged", "tattered", "battered",
+        "rusted", "cracked", "broken", "falling apart", "ruined", "rotten", "derelict")
+UNWORN = re.compile(rf"[ \t]*\((?:{'|'.join(WEAR)})\)$")
 LABEL = re.compile(r" *\([^()]*\)$")
 SENTENCE_END = (".", "!", "?", '"', "'", ")")
 SOMEBODY = re.compile(r"(?i)\(linkless\)|\bcorpse of\b")
@@ -101,26 +108,40 @@ def split_reply(reply: str) -> dict:
     while lines and not lines[-1]:
         lines.pop()
     owner = condition = ""
-    for taken in (1, 2):
-        if taken > len(lines) or (taken == 2 and lines[-2].endswith(SENTENCE_END)):
-            break
-        said = " ".join(lines[-taken:])
-        found = CONDITION.fullmatch(said)
-        if found:
-            owner, condition = found.group(1), said
+    tails = lines[-1:]
+    if len(lines) > 1 and not lines[-2].endswith(SENTENCE_END):
+        tails.append(" ".join(lines[-2:]))
+    for taken, said in enumerate(tails, 1):
+        if wearer and said.startswith(wearer + " "):
+            owner, condition = wearer, said
             del lines[-taken:]
             break
+    if not condition:
+        for taken, said in enumerate(tails, 1):
+            found = CONDITION.fullmatch(said)
+            if found:
+                owner, condition = found.group(1), said
+                del lines[-taken:]
+                break
     return {"description": "\n".join(lines).strip(), "condition": condition, "owner": owner, "wearer": wearer,
             "equipment": equipment}
 
 
-def names_owner(owner: str, names: set[str], another: bool) -> bool:
-    """Whether the creature filed under `names` is the one the condition line calls `owner` (CreatureWords.names_owner)."""
+def names_owner(owner: str, names: set[str]) -> bool:
+    """Whether the creature filed under `names` can be the one the condition line calls `owner`
+    (CreatureWords.names_owner with no other creature of that name standing: a record names no room)."""
     if not owner:
         return False
-    if any(n == owner or n.startswith((owner + " ", owner + ",")) or owner.startswith(n + " the ") for n in names):
-        return True
-    return not another and any(n.endswith(" " + owner) or owner.endswith(" " + n) for n in names)
+    return any(n == owner or n.startswith((owner + " ", owner + ",")) or owner.startswith(n + " the ")
+               or n.endswith(" " + owner) or owner.endswith(" " + n) for n in names)
+
+
+def unworn(equipment: list) -> list:
+    return [UNWORN.sub("", line) if isinstance(line, str) else line for line in equipment]
+
+
+def squeezed(text) -> str:
+    return " ".join(str(text).split())
 
 
 def names_of(key: str, *entries) -> set[str]:
@@ -136,21 +157,20 @@ def names_of(key: str, *entries) -> set[str]:
     return names
 
 
-def examined_record(creatures: set[str], names: set[str], record) -> dict | None:
+def examined_record(names: set[str], record) -> dict | None:
     """`record` of sources.examined with its description alone and its equipment apart; None when the reply is not a
-    description of this creature."""
+    description of this creature. One with `equipment` is split already."""
     if not isinstance(record, dict) or not isinstance(record.get("description"), str):
         return None
+    if "equipment" in record and USING + "\n" not in record["description"]:
+        return {**record, "equipment": unworn(record["equipment"])}
     parts = split_reply(record["description"])
-    if not parts["condition"] and not parts["wearer"] and "equipment" in record:
-        return record
-    owner = filed(LABEL.sub("", parts["owner"]))
-    if not parts["description"] or not names_owner(owner, names, owner in creatures):
+    if not parts["description"] or not names_owner(filed(LABEL.sub("", parts["owner"])), names):
         return None
-    return {**record, "description": parts["description"], "equipment": parts["equipment"]}
+    return {**record, "description": parts["description"], "equipment": unworn(parts["equipment"])}
 
 
-def shared_mob(known: "Known", key: str, current, entry: dict) -> dict:
+def shared_mob(key: str, current, entry: dict) -> dict:
     """A mobs entry as it may be written: of what was seen only the keeper, of what was examined only a description."""
     sources = entry.get("sources")
     if not isinstance(sources, dict):
@@ -160,7 +180,7 @@ def shared_mob(known: "Known", key: str, current, entry: dict) -> dict:
     names = names_of(key, current, entry)
     examined = []
     for record in kept.pop("examined", []):
-        made = examined_record(known.creatures, names, record)
+        made = examined_record(names, record)
         if made:
             examined.append({k: v for k, v in made.items() if k != "looked_at"})
     if seen:
@@ -173,7 +193,6 @@ def shared_mob(known: "Known", key: str, current, entry: dict) -> dict:
 
 def clean_examined(data: dict) -> list[str]:
     """The examined records of a mobs file held to the same rule, in place; the keys changed."""
-    creatures = creature_names(data["mobs"])
     changed = []
     for key, mob in data["mobs"].items():
         sources = mob.get("sources", {})
@@ -181,7 +200,7 @@ def clean_examined(data: dict) -> list[str]:
         if not records:
             continue
         names = names_of(key, mob)
-        made = [r for r in (examined_record(creatures, names, record) for record in records) if r]
+        made = [r for r in (examined_record(names, record) for record in records) if r]
         if made == records:
             continue
         changed.append(key)
@@ -192,10 +211,6 @@ def clean_examined(data: dict) -> list[str]:
             if not sources:
                 del mob["sources"]
     return changed
-
-
-def creature_names(mobs: dict) -> set[str]:
-    return {name for key, mob in mobs.items() for name in names_of(key, mob)}
 
 
 def private(payload: dict) -> bool:
@@ -232,8 +247,8 @@ VOLATILE = ("at", "first_seen")
 
 
 def only_volatile(rows: list[dict]) -> bool:
-    """Whether every changed field of a diff is a day stamp (VOLATILE)."""
-    return all(row["field"].rsplit(".", 1)[-1] in VOLATILE for row in rows)
+    """Whether every changed field of a diff is a day stamp (VOLATILE) or the command a creature was examined with."""
+    return all(row["field"].rsplit(".", 1)[-1] in VOLATILE or row["field"] == "sources.examined.with" for row in rows)
 
 
 def deep_merge(base, entry):
@@ -253,16 +268,13 @@ def deep_merge(base, entry):
 
 
 class Known:
-    """What a merge is held against: the map's rooms (None: no map), the players' names, the mobs' keys."""
+    """What a merge is held against: the map's rooms (None: no map) and the players' names."""
 
-    def __init__(self, root: Path, players=(), mobs=()):
+    def __init__(self, root: Path, players=()):
         seed = root / STORES["rooms"][0]
         self.rooms = {room.key for room in map_seed.read(seed).rooms} if map_seed.is_seed(seed) else None
         words = "|".join(re.escape(name) for name in players if name)
         self.players = re.compile(rf"(?i)\b({words})\b") if words else None
-        path = root / STORES["mobs"][0]
-        have = json.loads(path.read_text())["mobs"] if path.exists() else {}
-        self.creatures = creature_names(have) | {filed(key) for key in mobs}
 
     def names_a_player(self, text) -> bool:
         return bool(self.players and isinstance(text, str) and self.players.search(text))
@@ -300,6 +312,11 @@ def join(known: Known, store: str, key: str, base, value, path: str):
             record = {k: v for k, v in record.items() if k != "looked_at"}
             if path == "sources.examined" and known.names_a_player(record.get("description")):
                 continue
+            if path == "sources.examined":
+                if "description" in head and squeezed(head["description"]) == squeezed(record.get("description")):
+                    record.pop("description", None)
+                if head.get("equipment"):
+                    record.pop("equipment", None)
             merged = join(known, store, key, head, record, path)
             head = head if merged is MISSING else merged
         return [head, *have[1:]] if head else MISSING
@@ -337,7 +354,7 @@ def join(known: Known, store: str, key: str, base, value, path: str):
 def merge_entry(known: Known, store: str, key: str, current, entry: dict):
     """The entry main would hold after taking `entry`; `current` is main's (MISSING: a new key)."""
     if store == "mobs":
-        entry = shared_mob(known, key, current, entry)
+        entry = shared_mob(key, current, entry)
     merged = join(known, store, key, {} if current is MISSING else current, entry, "")
     return {} if merged is MISSING else merged
 
@@ -371,7 +388,7 @@ def changes(current, merged: dict, prefix: str = "") -> list[dict]:
 def joinable(field: str, value) -> bool:
     """A list two updates can both add to, or a day stamp: never a conflict."""
     name = field.rsplit(".", 1)[-1]
-    return name in VOLATILE or (isinstance(value, list) and not field.startswith("model.") and name != "equipment"
+    return name in VOLATILE or (isinstance(value, list) and not field.startswith("model.")
                                 and not any(isinstance(item, (dict, list)) for item in value))
 
 
@@ -455,7 +472,7 @@ def load_section(root: Path, store: str) -> dict:
 def build_rows(records: list[dict], root: Path, store: str | None = None, players=()) -> tuple[list[dict], list[str], list[str]]:
     """(review rows, ids already in main, ids of older records an newer one of the same install replaces)."""
     latest, older = newest(records)
-    known = Known(root, players, [r["payload"]["key"] for r in latest if r["payload"]["store"] == "mobs"])
+    known = Known(root, players)
     sections: dict[str, dict] = {}
     rows, same = [], []
     for record in latest:
@@ -485,7 +502,8 @@ def build_rows(records: list[dict], root: Path, store: str | None = None, player
             if other is row or (other["store"], other["key"]) != (row["store"], row["key"]):
                 continue
             for field, value in ((d["field"], d["new"]) for d in other["diff"]):
-                if field in mine and mine[field] != value and not joinable(field, value):
+                if field in mine and mine[field] != value and not joinable(field, value) \
+                        and not (field == "sources.examined.description" and squeezed(mine[field]) == squeezed(value)):
                     row["conflicts"].append({"field": field, "install": other["install"], "value": value})
         if row["conflicts"]:
             row["state"] = "conflict"
@@ -592,7 +610,7 @@ def apply_decisions(decisions: dict, root: Path, write: bool, players=()) -> tup
     for result in taken:
         if result["store"] not in STORES or not isinstance(result.get("entry"), dict) or not result["key"]:
             raise SystemExit(f"{result.get('id')}: not an update of a known store")
-    known = Known(root, players, [r["key"] for r in taken if r["store"] == "mobs"]) if taken else None
+    known = Known(root, players) if taken else None
     files, before, entries, kept = {}, {}, {}, []
     for result in taken:
         store, key = result["store"], result["key"]

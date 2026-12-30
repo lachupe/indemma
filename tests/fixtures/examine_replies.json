@@ -1,5 +1,15 @@
 {
+ "wear": ["brand new", "new", "flawless", "pristine", "perfect", "well-maintained", "well maintained", "sound", "kept",
+  "excellent", "very good", "good", "fine", "satisfactory", "fair", "used", "average", "old", "ancient", "makeshift",
+  "worn out", "worn", "neglected", "marred", "dirty", "deteriorating", "dented", "ragged", "tattered", "battered",
+  "rusted", "cracked", "broken", "falling apart", "ruined", "rotten", "derelict"],
  "replies": [
+  {"label": "a wording no list holds, above the equipment",
+   "reply": "A fox.\nA fox is in good shape.\nA fox is using:\n<held>   a mug (used)",
+   "description": "A fox.", "condition": "A fox is in good shape.", "owner": "A fox", "equipment": ["<held>   a mug (used)"]},
+  {"label": "an unlisted wording wrapped onto two lines",
+   "reply": "A fox.\nA fox seems to be in rather good\nshape.\nA fox is using:\n<held>   a mug",
+   "description": "A fox.", "condition": "A fox seems to be in rather good shape.", "owner": "A fox", "equipment": ["<held>   a mug"]},
   {"label": "with equipment",
    "reply": "A tired looking Bartender who hates trouble in his bar.\nA barman is in an excellent condition.\nA barman is using:\n<worn on body>       a black shirt (worn)\n<worn on finger>     a ring",
    "description": "A tired looking Bartender who hates trouble in his bar.", "condition": "A barman is in an excellent condition.",
@@ -28,6 +38,8 @@
    "description": "The deepening gloom announces another sunset outside.", "condition": "", "owner": "", "equipment": []}
  ],
  "owners": [
+  {"owner": "horse", "names": ["docile horse"], "another": false, "same": true},
+  {"owner": "horse", "names": ["docile horse"], "another": true, "same": false},
   {"owner": "a beagle", "names": ["beagle"], "another": false, "same": true},
   {"owner": "barliman", "names": ["barliman butterbur"], "another": false, "same": true},
   {"owner": "king thorin ii", "names": ["king thorin ii, oakenshield"], "another": false, "same": true},

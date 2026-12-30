@@ -326,10 +326,10 @@
       "description": "This dwarf putters happily around his shop, examining inventory and moving\nboxes from one pile to another. He is friendly and eager to help, though a bit\ndisorganized.",
       "equipment": [
        "<held>               a shop key",
-       "<worn on head>       a grey wool hat (used)",
-       "<worn on body>       a chequered shirt (well-maintained)",
-       "<worn on legs>       a plain pair of pants (flawless)",
-       "<worn on feet>       a black pair of padded boots (satisfactory)",
+       "<worn on head>       a grey wool hat",
+       "<worn on body>       a chequered shirt",
+       "<worn on legs>       a plain pair of pants",
+       "<worn on feet>       a black pair of padded boots",
        "<worn on finger>     a ring",
        "<worn as belt>       a plain leather belt"
       ],
@@ -1773,9 +1773,9 @@
       "at": "2026-12-18",
       "description": "A fairly short man, Barliman Butterbur looks tired from work. His red cheeks suggest a rather happy if busy life. Having lived all his life in Bree, he is rather suspicious of strangers, especially in these strange times.",
       "equipment": [
-       "<worn on body>       a white shirt (well-maintained)",
-       "<worn on legs>       a pair of soft leather trousers (satisfactory)",
-       "<worn on feet>       a pair of rigid leather boots (flawless)",
+       "<worn on body>       a white shirt",
+       "<worn on legs>       a pair of soft leather trousers",
+       "<worn on feet>       a pair of rigid leather boots",
        "<worn on finger>     a ring",
        "<worn as belt>       a studded leather belt"
       ],
@@ -1831,9 +1831,9 @@
       "at": "2026-10-01",
       "description": "A tired looking Bartender who hates trouble in his bar.",
       "equipment": [
-       "<worn on body>       a black shirt (worn)",
-       "<worn on legs>       a black pair of pants (flawless)",
-       "<worn on feet>       a pair of high boots (well-maintained)",
+       "<worn on body>       a black shirt",
+       "<worn on legs>       a black pair of pants",
+       "<worn on feet>       a pair of high boots",
        "<worn on finger>     a ring",
        "<worn as belt>       a brown leather belt"
       ],
@@ -6002,10 +6002,10 @@
       "at": "2026-10-01",
       "description": "This burly fellow looks around him with an air of indifference. He is ready to\nfight on your side, for the right price; but he seems equally ready to defend\nhimself from troublemakers.",
       "equipment": [
-       "<wielded>            a longsword (flawless)",
-       "<worn on body>       a rigid leather breastplate (worn)",
-       "<worn on legs>       a violet pair of pants (worn)",
-       "<worn on feet>       a pair of rigid leather boots (satisfactory)",
+       "<wielded>            a longsword",
+       "<worn on body>       a rigid leather breastplate",
+       "<worn on legs>       a violet pair of pants",
+       "<worn on feet>       a pair of rigid leather boots",
        "<worn on finger>     a ring",
        "<worn as belt>       a black leather belt",
        "<worn on belt>       a lit lantern"
@@ -6062,9 +6062,9 @@
       "at": "2026-10-01",
       "description": "The clerk is an average sized man with thick, brown hair and glasses. Sitting\nbehind a small wooden bench, he seems completely lost in a book and just points\nhis finger towards a sign on the wall when you approach.",
       "equipment": [
-       "<worn on body>       a chequered shirt (flawless)",
-       "<worn on legs>       a pair of soft leather trousers (marred)",
-       "<worn on feet>       a pair of sandals (flawless)",
+       "<worn on body>       a chequered shirt",
+       "<worn on legs>       a pair of soft leather trousers",
+       "<worn on feet>       a pair of sandals",
        "<worn on finger>     a ring",
        "<worn as belt>       a spotted leather belt"
       ],
@@ -6118,13 +6118,13 @@
       "at": "2026-12-18",
       "description": "This is a rather small dwarf with a large red nose. His face is covered in a thick and curly beard and he is fully dressed in a single colour as is custom for the dwarves of the Blue Mountains. His build is stoutly muscled and it definitely seems like he is fond of drink from the stench about him.",
       "equipment": [
-       "<worn on forearm>    a wooden target shield (satisfactory)",
-       "<worn on head>       a blue hood (used)",
-       "<worn on body>       a blue shirt (neglected)",
-       "<worn about body>    a blue cloak (worn)",
-       "<worn on arms>       a blue pair of sleeves (satisfactory)",
-       "<worn on legs>       a blue pair of pants (marred)",
-       "<worn on feet>       a pair of soft leather boots (flawless)",
+       "<worn on forearm>    a wooden target shield",
+       "<worn on head>       a blue hood",
+       "<worn on body>       a blue shirt",
+       "<worn about body>    a blue cloak",
+       "<worn on arms>       a blue pair of sleeves",
+       "<worn on legs>       a blue pair of pants",
+       "<worn on feet>       a pair of soft leather boots",
        "<worn on finger>     a ring",
        "<worn as belt>       a blue leather belt",
        "<worn on belt>       a lit lantern"
@@ -6361,13 +6361,13 @@
       "at": "2026-10-11",
       "description": "An impressive set of grey-peppered sideburns frame the face of this middle-aged\nman. He is a tall and broad, with a well-chiseled chin, wide mouth, and a set\nof piercing pale blue eyes. He is clad in dark leather with a gleaming metal\nbreastplate and is able to stand straight and true. He is skilled and commands\nthe forces of Fornost against the evils found in the north.",
       "equipment": [
-       "<wielded>            a broadsword (flawless)",
+       "<wielded>            a broadsword",
        "<held>               a Fornost gate key",
-       "<worn on body>       a fine metal breastplate (satisfactory)",
-       "<worn about body>    a plain cloak (well-maintained)",
-       "<worn on arms>       a fine pair of rigid leather sleeves (used)",
-       "<worn on legs>       a fine pair of rigid leather trousers (flawless)",
-       "<worn on feet>       a fine pair of rigid leather boots (neglected)",
+       "<worn on body>       a fine metal breastplate",
+       "<worn about body>    a plain cloak",
+       "<worn on arms>       a fine pair of rigid leather sleeves",
+       "<worn on legs>       a fine pair of rigid leather trousers",
+       "<worn on feet>       a fine pair of rigid leather boots",
        "<worn on finger>     a ring"
       ],
       "keywords": [
@@ -9281,9 +9281,9 @@
       "description": "This is a very young dwarf; he has not even grown a beard yet. He is surrounded\nwith attention wherever he goes, for the dwarves dwindle as a people, and so\nfew are born to replace them.",
       "equipment": [
        "<held>               a wooden top",
-       "<worn on body>       a plain shirt (flawless)",
-       "<worn on legs>       a plain pair of pants (satisfactory)",
-       "<worn on feet>       a pair of soft leather boots (used)"
+       "<worn on body>       a plain shirt",
+       "<worn on legs>       a plain pair of pants",
+       "<worn on feet>       a pair of soft leather boots"
       ],
       "keywords": [
        "child"
@@ -9590,8 +9590,8 @@
       "at": "2026-12-28",
       "description": "The stocky dwarven female seems like she is accustomed to hardship. Living with\nthe brashness of miners has made her formidable indeed. You decide that this\nfemale is not the kind that will giggle and run off if you accost her, she will\nmore likely punch you in the face.",
       "equipment": [
-       "<worn on legs>       a pair of soft leather trousers (used)",
-       "<worn on feet>       a pair of sandals (used)"
+       "<worn on legs>       a pair of soft leather trousers",
+       "<worn on feet>       a pair of sandals"
       ],
       "keywords": [
        "female"
@@ -10054,10 +10054,10 @@
       "at": "2026-12-27",
       "description": "The sergeant is a sturdy young dwarf with a full dark beard. He seems cheerful\nby nature, but is well trained, confident in his authority, and ready to give\nsavage battle at a moment's notice if the security of the dwarves or their king\ndemands it.",
       "equipment": [
-       "<wielded>            a battle axe (well-maintained)",
-       "<worn on body>       a guardsman's shirt (satisfactory)",
-       "<worn on legs>       a pair of guardsman's pants (worn)",
-       "<worn on feet>       a sturdy pair of rigid leather boots (flawless)",
+       "<wielded>            a battle axe",
+       "<worn on body>       a guardsman's shirt",
+       "<worn on legs>       a pair of guardsman's pants",
+       "<worn on feet>       a sturdy pair of rigid leather boots",
        "<worn around neck>   a sergeant's brooch",
        "<worn as belt>       a plain leather belt"
       ],
@@ -10586,13 +10586,13 @@
       "at": "2026-10-01",
       "description": "A tall and strong Dúnadan soldier on watch duty.",
       "equipment": [
-       "<wielded>            a falchion (used)",
-       "<worn as shield>     a large metal full shield (used)",
-       "<worn on head>       a sturdy, soft leather helmet (used)",
-       "<worn on body>       a guardsman's shirt (used)",
-       "<worn on hands>      a sturdy pair of rigid leather gloves (worn)",
-       "<worn on legs>       a pair of guardsman's pants (flawless)",
-       "<worn on feet>       a sturdy pair of rigid leather boots (used)",
+       "<wielded>            a falchion",
+       "<worn as shield>     a large metal full shield",
+       "<worn on head>       a sturdy, soft leather helmet",
+       "<worn on body>       a guardsman's shirt",
+       "<worn on hands>      a sturdy pair of rigid leather gloves",
+       "<worn on legs>       a pair of guardsman's pants",
+       "<worn on feet>       a sturdy pair of rigid leather boots",
        "<worn on finger>     a ring",
        "<worn as belt>       a plain leather belt",
        "<worn on belt>       a lantern"
@@ -10680,15 +10680,15 @@
       "at": "2026-10-01",
       "description": "Strong in stature, he stands before you clothed in sturdy armour with his\ntrusty sword by his side. He stands almost six feet tall with dark hair and a\nstern look on his face.",
       "equipment": [
-       "<wielded>            a sabre (satisfactory)",
-       "<worn as shield>     a full metal shield (flawless)",
-       "<worn on head>       a rigid leather helmet (well-maintained)",
-       "<worn on body>       a sturdy, rigid leather breastplate (worn)",
-       "<worn about body>    a blue cloak (well-maintained)",
-       "<worn on arms>       a pair of rigid leather sleeves (neglected)",
-       "<worn on hands>      a sturdy pair of rigid leather gloves (satisfactory)",
-       "<worn on legs>       a pair of rigid leather trousers (satisfactory)",
-       "<worn on feet>       a fine pair of rigid leather boots (well-maintained)",
+       "<wielded>            a sabre",
+       "<worn as shield>     a full metal shield",
+       "<worn on head>       a rigid leather helmet",
+       "<worn on body>       a sturdy, rigid leather breastplate",
+       "<worn about body>    a blue cloak",
+       "<worn on arms>       a pair of rigid leather sleeves",
+       "<worn on hands>      a sturdy pair of rigid leather gloves",
+       "<worn on legs>       a pair of rigid leather trousers",
+       "<worn on feet>       a fine pair of rigid leather boots",
        "<worn on finger>     a ring",
        "<worn as belt>       a blue leather belt",
        "<worn on belt>       a lit hooded brass lantern"
@@ -14969,12 +14969,12 @@
       "at": "2026-10-01",
       "description": "The officer looks like a man you wouldn't want to tangle with.",
       "equipment": [
-       "<wielded>            a longsword (flawless)",
-       "<worn as shield>     a large wooden full shield (flawless)",
-       "<worn on head>       a soft leather helmet (flawless)",
-       "<worn on body>       a metal breastplate (used)",
-       "<worn on legs>       a fine pair of soft leather trousers (well-maintained)",
-       "<worn on feet>       a fine pair of soft leather boots (flawless)",
+       "<wielded>            a longsword",
+       "<worn as shield>     a large wooden full shield",
+       "<worn on head>       a soft leather helmet",
+       "<worn on body>       a metal breastplate",
+       "<worn on legs>       a fine pair of soft leather trousers",
+       "<worn on feet>       a fine pair of soft leather boots",
        "<worn on finger>     a ring",
        "<worn as belt>       a blue leather belt",
        "<worn on belt>       a lit hooded brass lantern"
@@ -15421,13 +15421,13 @@
       "description": "An old man is here, leaning on his walking-stick. His dark skin and blue eyes\nstand as a contrast to his shoulder-long white hair. His face is covered by a\nlong grey beard, hanging almost down to his chest. A weary expression on his\nface makes him look older than he really is, but the faint glow that can be\nseen in his eyes suggests that this man still has things undone in life.",
       "equipment": [
        "<held>               a walking stick",
-       "<worn on body>       a white shirt (flawless)",
-       "<worn about body>    a brown cloak (well-maintained)",
-       "<worn on legs>       a grey pair of pants (worn)",
-       "<worn on feet>       a sturdy pair of soft leather boots (worn)",
+       "<worn on body>       a white shirt",
+       "<worn about body>    a brown cloak",
+       "<worn on legs>       a grey pair of pants",
+       "<worn on feet>       a sturdy pair of soft leather boots",
        "<worn on finger>     a ring",
        "<worn as belt>       a grey leather belt",
-       "<worn on belt>       a hunting knife (well-maintained)",
+       "<worn on belt>       a hunting knife",
        "<worn on belt>       a lantern"
       ],
       "keywords": [
@@ -18937,19 +18937,19 @@
       "at": "2026-12-26",
       "description": "Although Lindon is mostly free from the creatures of Sauron, Elves can still be\nfound hunting along the borders of their land. This is an experienced hunter\nbefore you, tall but stealthy in his movements. His skill in tracking has been\nhoned over several ages, and his speed with the blade sharpened through many\nbattles. Those that become his prey are hunted down swiftly and without mercy.",
       "equipment": [
-       "<wielded>            a longsword (flawless)",
-       "<worn on head>       a green hood (flawless)",
-       "<worn on body>       a brown shirt (marred)",
-       "<worn about body>    a grey cloak (flawless)",
-       "<worn on arms>       a pair of cotton sleeves (satisfactory)",
-       "<worn on legs>       a pair of soft leather trousers (well-maintained)",
-       "<worn on feet>       a pair of rigid leather boots (satisfactory)",
-       "<worn around neck>   a grey scarf (flawless)",
+       "<wielded>            a longsword",
+       "<worn on head>       a green hood",
+       "<worn on body>       a brown shirt",
+       "<worn about body>    a grey cloak",
+       "<worn on arms>       a pair of cotton sleeves",
+       "<worn on legs>       a pair of soft leather trousers",
+       "<worn on feet>       a pair of rigid leather boots",
+       "<worn around neck>   a grey scarf",
        "<worn on finger>     a ring",
        "<worn on back>       a longbow",
        "<worn across back>   a quiver",
        "<worn as belt>       a plain silken sash",
-       "<worn on belt>       a hunting knife (used)"
+       "<worn on belt>       a hunting knife"
       ],
       "keywords": [
        "huntsman"
@@ -19221,16 +19221,16 @@
       "at": "2026-12-18",
       "description": "Once an imposing figure, age and old injury have forced this Dúnadan into retirement. Clad in worn, weather-beaten clothing, he bears the scars of countless battles. A grizzled salt-and-pepper beard adorns his face, framing eyes that once blazed with intensity but now reflect the wisdom of age. Despite fading strength, he retains an air of resilience, a testament to a lifetime of vigilance against the encroachment of dark forces.",
       "equipment": [
-       "<wielded>            a longsword (neglected)",
-       "<worn on head>       a sturdy, rigid leather helmet (neglected)",
-       "<worn on body>       a sturdy, rigid leather breastplate (satisfactory)",
-       "<worn on arms>       a sturdy pair of rigid leather sleeves (flawless)",
-       "<worn on hands>      a sturdy pair of rigid leather gloves (worn)",
-       "<worn on legs>       a sturdy pair of rigid leather trousers (flawless)",
-       "<worn on feet>       a sturdy pair of rigid leather boots (flawless)",
+       "<wielded>            a longsword",
+       "<worn on head>       a sturdy, rigid leather helmet",
+       "<worn on body>       a sturdy, rigid leather breastplate",
+       "<worn on arms>       a sturdy pair of rigid leather sleeves",
+       "<worn on hands>      a sturdy pair of rigid leather gloves",
+       "<worn on legs>       a sturdy pair of rigid leather trousers",
+       "<worn on feet>       a sturdy pair of rigid leather boots",
        "<worn on finger>     a ring",
        "<worn as belt>       a violet leather belt",
-       "<worn on belt>       a hunting knife (used)",
+       "<worn on belt>       a hunting knife",
        "<worn on belt>       a lantern"
       ],
       "keywords": [
@@ -19465,11 +19465,11 @@
       "at": "2026-10-01",
       "description": "A burly man, who works from morning till night stands over the counter here.\nMeeting your stare back dispassionately, his only concern is whether you have a\nware to sell, or something to buy.",
       "equipment": [
-       "<wielded>            a dirk (well-maintained)",
-       "<worn on body>       a violet shirt (used)",
-       "<worn about body>    a grey cloak (satisfactory)",
-       "<worn on legs>       a black pair of pants (well-maintained)",
-       "<worn on feet>       a pair of shoes (flawless)",
+       "<wielded>            a dirk",
+       "<worn on body>       a violet shirt",
+       "<worn about body>    a grey cloak",
+       "<worn on legs>       a black pair of pants",
+       "<worn on feet>       a pair of shoes",
        "<worn on finger>     a ring",
        "<worn on finger>     a ring",
        "<worn as belt>       a red leather belt"
@@ -23312,8 +23312,8 @@
       "description": "Thorin sits here haughtily inspecting his visitors.\nThis is a very proud king.",
       "equipment": [
        "<worn on head>       a silver crown",
-       "<worn on body>       a purple tunic (flawless)",
-       "<worn on feet>       a pair of sandals (well-maintained)"
+       "<worn on body>       a purple tunic",
+       "<worn on feet>       a pair of sandals"
       ],
       "keywords": [
        "oakenshield"
@@ -26625,8 +26625,8 @@
       "at": "2026-10-01",
       "description": "A short-haired young boy, with brown eyes. His clothing is dirty from play.",
       "equipment": [
-       "<worn on body>       a brown shirt (well-maintained)",
-       "<worn on legs>       a grey pair of pants (used)",
+       "<worn on body>       a brown shirt",
+       "<worn on legs>       a grey pair of pants",
        "<worn as belt>       a plain leather belt"
       ],
       "keywords": [
@@ -26855,8 +26855,8 @@
       "at": "2026-12-03",
       "description": "You see a plump, young girl with curly hair and large brown eyes.",
       "equipment": [
-       "<worn on body>       a fine spotted dress (flawless)",
-       "<worn on feet>       a pair of sandals (well-maintained)",
+       "<worn on body>       a fine spotted dress",
+       "<worn on feet>       a pair of sandals",
        "<worn as belt>       an orange leather belt"
       ],
       "keywords": [
@@ -27646,12 +27646,12 @@
       "at": "2026-09-23",
       "description": "He is a full-bearded fellow, dressed like someone who makes their living\noutdoors - possibly a hunter, farm-hand, or logger. He returns your gaze\nfrankly and without fear.",
       "equipment": [
-       "<worn on head>       a grey hat (flawless)",
-       "<worn on body>       a red shirt (well-maintained)",
-       "<worn about body>    a heavy wool coat (well-maintained)",
-       "<worn on arms>       a pink pair of sleeves (flawless)",
-       "<worn on legs>       a fine pair of soft leather trousers (well-maintained)",
-       "<worn on feet>       a pair of rigid leather boots (used)",
+       "<worn on head>       a grey hat",
+       "<worn on body>       a red shirt",
+       "<worn about body>    a heavy wool coat",
+       "<worn on arms>       a pink pair of sleeves",
+       "<worn on legs>       a fine pair of soft leather trousers",
+       "<worn on feet>       a pair of rigid leather boots",
        "<worn as belt>       a plain leather belt"
       ],
       "keywords": [
@@ -28601,10 +28601,10 @@
       "at": "2026-10-01",
       "description": "The merchant is a stout, fat man dressed in expensive-looking clothes. He looks\naround, as if trying to figure out if anyone has anything worth buying or\nselling.",
       "equipment": [
-       "<worn on body>       a brown shirt (flawless)",
-       "<worn on arms>       a brown pair of sleeves (well-maintained)",
-       "<worn on legs>       a black pair of pants (flawless)",
-       "<worn on feet>       a pair of shoes (marred)",
+       "<worn on body>       a brown shirt",
+       "<worn on arms>       a brown pair of sleeves",
+       "<worn on legs>       a black pair of pants",
+       "<worn on feet>       a pair of shoes",
        "<worn on finger>     a ring",
        "<worn as belt>       a plain leather belt"
       ],
@@ -30318,10 +30318,10 @@
       "at": "2026-12-18",
       "description": "A typical Bree Hobbit, small and chubby. He has worked in the Prancing Pony Inn for many a year, and knows most of the regulars.",
       "equipment": [
-       "<worn on body>       an orange shirt (worn)",
-       "<worn about body>    a scarlet cloak (satisfactory)",
-       "<worn on arms>       a blue pair of sleeves (flawless)",
-       "<worn on legs>       a grey pair of pants (used)",
+       "<worn on body>       an orange shirt",
+       "<worn about body>    a scarlet cloak",
+       "<worn on arms>       a blue pair of sleeves",
+       "<worn on legs>       a grey pair of pants",
        "<worn on finger>     a ring",
        "<worn as belt>       a purple leather belt"
       ],
@@ -30829,8 +30829,8 @@
       "at": "2026-09-23",
       "description": "This old man is a bit slow on his feet, but still seems to get around quite\nwell.",
       "equipment": [
-       "<worn on body>       a black shirt (flawless)",
-       "<worn on legs>       a brown pair of pants (worn)",
+       "<worn on body>       a black shirt",
+       "<worn on legs>       a brown pair of pants",
        "<worn as belt>       a green leather belt"
       ],
       "keywords": [
@@ -31059,9 +31059,9 @@
       "at": "2026-10-03",
       "description": "The tailor is a nice old man, clad in simple but smart clothing.",
       "equipment": [
-       "<worn on body>       a black shirt (flawless)",
-       "<worn on legs>       a black pair of pants (flawless)",
-       "<worn on feet>       a pair of shoes (flawless)",
+       "<worn on body>       a black shirt",
+       "<worn on legs>       a black pair of pants",
+       "<worn on feet>       a pair of shoes",
        "<worn on finger>     a ring",
        "<worn as belt>       a grey leather belt"
       ],
@@ -33521,12 +33521,12 @@
       "at": "2026-10-03",
       "description": "He is an expert ranger who seems to be very experienced in all mixed skills.\nHis clothes are brown like the natural life and he has a lot of dust on his\nboots.",
       "equipment": [
-       "<wielded>            a stiletto (satisfactory)",
-       "<worn on head>       a green hood (satisfactory)",
-       "<worn on body>       a green shirt (satisfactory)",
-       "<worn about body>    a grey cloak (satisfactory)",
-       "<worn on legs>       a green pair of pants (worn)",
-       "<worn on feet>       a pair of soft leather boots (flawless)"
+       "<wielded>            a stiletto",
+       "<worn on head>       a green hood",
+       "<worn on body>       a green shirt",
+       "<worn about body>    a grey cloak",
+       "<worn on legs>       a green pair of pants",
+       "<worn on feet>       a pair of soft leather boots"
       ],
       "keywords": [
        "ranger"
@@ -33913,10 +33913,10 @@
       "equipment": [
        "<held>               a shop key",
        "<held>               a clay pipe",
-       "<worn on body>       a plain shirt (used)",
-       "<worn on arms>       a pair of cotton sleeves (well-maintained)",
-       "<worn on legs>       a plain pair of pants (satisfactory)",
-       "<worn on feet>       a pair of soft leather boots (used)",
+       "<worn on body>       a plain shirt",
+       "<worn on arms>       a pair of cotton sleeves",
+       "<worn on legs>       a plain pair of pants",
+       "<worn on feet>       a pair of soft leather boots",
        "<worn as belt>       a plain leather belt",
        "<worn on belt>       a belt pouch"
       ],
@@ -34817,12 +34817,12 @@
       "at": "2026-09-23",
       "description": "He is a full-bearded fellow, dressed like someone who makes their living\noutdoors - possibly a hunter, farm-hand, or logger. He returns your gaze\nfrankly and without fear.",
       "equipment": [
-       "<worn on head>       a grey hat (flawless)",
-       "<worn on body>       a red shirt (well-maintained)",
-       "<worn about body>    a heavy wool coat (well-maintained)",
-       "<worn on arms>       a pink pair of sleeves (flawless)",
-       "<worn on legs>       a fine pair of soft leather trousers (well-maintained)",
-       "<worn on feet>       a pair of rigid leather boots (used)",
+       "<worn on head>       a grey hat",
+       "<worn on body>       a red shirt",
+       "<worn about body>    a heavy wool coat",
+       "<worn on arms>       a pink pair of sleeves",
+       "<worn on legs>       a fine pair of soft leather trousers",
+       "<worn on feet>       a pair of rigid leather boots",
        "<worn as belt>       a plain leather belt"
       ],
       "keywords": [
@@ -35257,9 +35257,9 @@
       "description": "The scholar looks as stodgy as he does wise. So disapproving of others is his\nmanner it is impossible to tell if he has noticed and refused to acknowledge\nyour presence or has not noticed you at all.",
       "equipment": [
        "<held>               a quill pen",
-       "<worn on body>       a brown shirt (flawless)",
-       "<worn on legs>       a chequered pair of pants (flawless)",
-       "<worn on feet>       a pair of shoes (flawless)",
+       "<worn on body>       a brown shirt",
+       "<worn on legs>       a chequered pair of pants",
+       "<worn on feet>       a pair of shoes",
        "<worn as belt>       a green leather belt"
       ],
       "keywords": [
@@ -35420,9 +35420,9 @@
       "description": "The secretary barely seems to notice you as she goes about her business. The\nsecretary says 'Sorry, but I am terribly busy today.'\nThe secretary says 'If you've seen a crime, complain and I will make a note.'\nThe secretary says 'Otherwise have a seat, and I might get back to you later.'",
       "equipment": [
        "<held>               a quill pen",
-       "<worn on body>       a soft green dress (used)",
-       "<worn on feet>       a pair of heavy shoes (satisfactory)",
-       "<worn around neck>   a white scarf (flawless)",
+       "<worn on body>       a soft green dress",
+       "<worn on feet>       a pair of heavy shoes",
+       "<worn around neck>   a white scarf",
        "<worn on finger>     a ring",
        "<worn as belt>       a grey leather belt"
       ],
@@ -35565,9 +35565,9 @@
       "at": "2026-10-01",
       "description": "The servant is skinny and wears old clothes. He has a sad look and seems a\nlittle nervous about your presence, hoping to be unnoticed.",
       "equipment": [
-       "<worn on body>       a purple shirt (satisfactory)",
-       "<worn on legs>       a grey pair of pants (flawless)",
-       "<worn on feet>       a pair of rigid leather boots (well-maintained)",
+       "<worn on body>       a purple shirt",
+       "<worn on legs>       a grey pair of pants",
+       "<worn on feet>       a pair of rigid leather boots",
        "<worn as belt>       a plain leather belt"
       ],
       "keywords": [
@@ -40321,11 +40321,11 @@
       "at": "2026-12-26",
       "description": "This is a male dwarf, ageing, battle-scarred, with a white beard and an unkempt\nmane of white hair coming down to his shoulders. He moves with a warrior's\nmien, but his joints are stiff now; time has dealt harshly with him. Unable to\ncleave orc-necks with his great axe now, he divides his time between the\nale-house and his duties as a guide to King Thorin's halls.",
       "equipment": [
-       "<wielded>            a battle axe (used)",
-       "<worn on body>       a metal breastplate (satisfactory)",
-       "<worn about body>    a brown bear fur (satisfactory)",
-       "<worn on legs>       a fine pair of soft leather trousers (well-maintained)",
-       "<worn on feet>       a sturdy pair of soft leather boots (flawless)",
+       "<wielded>            a battle axe",
+       "<worn on body>       a metal breastplate",
+       "<worn about body>    a brown bear fur",
+       "<worn on legs>       a fine pair of soft leather trousers",
+       "<worn on feet>       a sturdy pair of soft leather boots",
        "<worn as belt>       a studded leather belt",
        "<worn on belt>       a water skin",
        "<worn on belt>       a lantern"
@@ -40583,9 +40583,9 @@
       "at": "2026-09-23",
       "description": "He is about five feet four inches, has sandy hair, and seems to be in his\nthirties. He has a placid, yet industrious look about him; possibly he is one\nof the craftsmen or shopkeepers who live in the town.",
       "equipment": [
-       "<worn on body>       an orange shirt (satisfactory)",
-       "<worn on legs>       a green pair of pants (well-maintained)",
-       "<worn on feet>       a pair of shoes (satisfactory)",
+       "<worn on body>       an orange shirt",
+       "<worn on legs>       a green pair of pants",
+       "<worn on feet>       a pair of shoes",
        "<worn as belt>       a brown leather belt",
        "<worn on belt>       a lantern"
       ],
@@ -40966,12 +40966,12 @@
       "description": "Tundur is an old man, but once he was probably a soldier of the garrison. He\nstill wears the old uniform, but it isn't as clean as it should be and it seems\na bit worn out.",
       "equipment": [
        "<held>               a lit hooded brass lantern",
-       "<worn on head>       a grey wool hat (flawless)",
-       "<worn on body>       a chequered shirt (used)",
-       "<worn on arms>       a pair of rigid leather sleeves (well-maintained)",
-       "<worn on hands>      a sturdy pair of rigid leather gloves (satisfactory)",
-       "<worn on legs>       a pair of soft leather trousers (worn)",
-       "<worn on feet>       a fine pair of rigid leather boots (neglected)",
+       "<worn on head>       a grey wool hat",
+       "<worn on body>       a chequered shirt",
+       "<worn on arms>       a pair of rigid leather sleeves",
+       "<worn on hands>      a sturdy pair of rigid leather gloves",
+       "<worn on legs>       a pair of soft leather trousers",
+       "<worn on feet>       a fine pair of rigid leather boots",
        "<worn on finger>     a ring",
        "<worn as belt>       a studded leather belt"
       ],
@@ -41705,9 +41705,9 @@
       "at": "2026-12-28",
       "description": "Short and stubby, all dressed in leather this dwarf glances at your outfit with\na greedy look upon his bearded face. A large scar runs across his forehead and\nhis hands are filled with calluses.",
       "equipment": [
-       "<worn on body>       a soft leather jerkin (flawless)",
-       "<worn on arms>       a pair of rigid leather sleeves (flawless)",
-       "<worn on legs>       a sturdy pair of soft leather trousers (worn)",
+       "<worn on body>       a soft leather jerkin",
+       "<worn on arms>       a pair of rigid leather sleeves",
+       "<worn on legs>       a sturdy pair of soft leather trousers",
        "<worn on finger>     a ring",
        "<worn as belt>       a studded leather belt"
       ],
@@ -43436,8 +43436,8 @@
       "at": "2026-09-23",
       "description": "This middle-aged woman is perhaps a mother or midwife, judging by her attire.\nHer friendly smile appears to be shared often with friends and strangers alike.",
       "equipment": [
-       "<worn on body>       a fine green dress (flawless)",
-       "<worn on feet>       a pair of soft leather boots (well-maintained)",
+       "<worn on body>       a fine green dress",
+       "<worn on feet>       a pair of soft leather boots",
        "<worn on finger>     a ring"
       ],
       "keywords": [
@@ -44281,13 +44281,13 @@
       "at": "2026-12-26",
       "description": "Although he seems to be a mere stripling, this young man is no less bold than\nhis more fearsome elders. Until he is skilled enough to face fiercer opponents,\nhe does his duty by guiding inexperienced travellers along the highways of\nMiddle-earth.",
       "equipment": [
-       "<wielded>            a longsword (flawless)",
-       "<worn on head>       a green hood (satisfactory)",
-       "<worn on body>       a sturdy, soft leather jerkin (flawless)",
-       "<worn about body>    a green cloak (used)",
-       "<worn on arms>       a green pair of sleeves (satisfactory)",
-       "<worn on legs>       a grey pair of pants (well-maintained)",
-       "<worn on feet>       a pair of rigid leather boots (flawless)",
+       "<wielded>            a longsword",
+       "<worn on head>       a green hood",
+       "<worn on body>       a sturdy, soft leather jerkin",
+       "<worn about body>    a green cloak",
+       "<worn on arms>       a green pair of sleeves",
+       "<worn on legs>       a grey pair of pants",
+       "<worn on feet>       a pair of rigid leather boots",
        "<worn as belt>       a green leather belt",
        "<worn on belt>       a lantern"
       ],

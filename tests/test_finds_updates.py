@@ -345,7 +345,8 @@ class Creatures(unittest.TestCase):
             self.assertEqual({k: parts[k] for k in ("description", "condition", "owner", "equipment")},
                              {k: row[k] for k in ("description", "condition", "owner", "equipment")}, row["label"])
         for row in self.ROWS["owners"]:
-            self.assertEqual(fu.names_owner(row["owner"], set(row["names"]), row["another"]), row["same"], row)
+            if not row["another"]:
+                self.assertEqual(fu.names_owner(row["owner"], set(row["names"])), row["same"], row)
 
     def test_an_older_clients_sightings_are_dropped_except_the_keeper(self):
         seen = {"names": ["a man"], "rooms": ["mume:1"], "room": ["A man is here."], "flags": ["hidden"]}
@@ -363,12 +364,43 @@ class Creatures(unittest.TestCase):
         self.assertIsNone(self.merged("man", {"examined": [{"description": self.INNKEEPER}]}))
         self.assertIsNone(self.merged("man", {"examined": [{"description": "You are hungry."}]}))
 
-    def test_equipment_is_replaced_not_joined(self):
+    def test_equipment_main_has_is_not_replaced_and_the_first_is_taken(self):
         known = fu.Known(self.root)
-        current = {"sources": {"examined": [{"description": "A man.", "equipment": ["<held>  a mug"]}]}}
-        entry = {"sources": {"examined": [{"description": "A man.", "equipment": ["<held>  a cup"]}]}}
-        merged = fu.merge_entry(known, "mobs", "man", current, entry)
-        self.assertEqual(merged["sources"]["examined"][0]["equipment"], ["<held>  a cup"])
+        entry = {"sources": {"examined": [{"description": "A man.", "equipment": ["<held>  a cup (used)"]}]}}
+        for have, kept in ((["<held>  a mug"], ["<held>  a mug"]), ([], ["<held>  a cup"])):
+            current = {"sources": {"examined": [{"description": "A man.", "equipment": have}]}}
+            merged = fu.merge_entry(known, "mobs", "man", current, entry)
+            self.assertEqual(merged["sources"]["examined"][0]["equipment"], kept)
+
+    def test_line_breaks_clothes_and_the_command_are_already_in_main(self):
+        current = {"description": "A man stands tall.", "equipment": ["<held>  a mug"], "with": "examine man", "at": "2026-01-01"}
+        path = self.root / "data/mobs/mobs.json"
+        path.write_text(fu.dump({"mobs": {"man": {"sources": {"examined": [current]}}}}))
+        record = {"description": "A man\nstands  tall.", "equipment": ["<held>  a cup"], "with": "examine 1.man", "at": "2026-02-02"}
+        self.assertIsNone(self.merged("man", {"examined": [record]}))
+
+    def test_two_installs_with_other_line_breaks_do_not_conflict(self):
+        records = [update(n, "mobs", "cook", {"sources": {"examined": [{"description": text, "equipment": []}]}}, install=str(n) * 8)
+                   for n, text in ((1, "A cook at work."), (2, "A cook at\nwork."))]
+        rows, _, _ = fu.build_rows(records, self.root)
+        self.assertEqual([row["conflicts"] for row in rows], [[], []])
+
+    def test_a_split_record_is_not_split_again(self):
+        record = {"description": "A man.\nThe man looks pretty hurt.", "equipment": []}
+        self.assertEqual(self.merged("man", {"examined": [record]})["sources"]["examined"], [record])
+
+    def test_a_renamed_creature_keeps_the_reply_that_calls_it_by_its_plain_name(self):
+        path = self.root / "data/mobs/mobs.json"
+        path.write_text(fu.dump({"mobs": {"horse": {}}}))
+        made = self.merged("docile horse", {"examined": [{"description": "A tame beast.\nA horse is in an excellent condition."}]})
+        self.assertEqual(made["sources"]["examined"][0]["description"], "A tame beast.")
+
+    def test_the_wear_words_are_the_clients_and_none_is_shipped(self):
+        self.assertEqual(list(fu.WEAR), self.ROWS["wear"])
+        data = json.loads((ROOT / "data/mobs/mobs.json").read_text())
+        for key, mob in data["mobs"].items():
+            for record in mob.get("sources", {}).get("examined", []):
+                self.assertEqual(record.get("equipment", []), fu.unworn(record.get("equipment", [])), key)
 
     def test_a_table_with_mugs_on_it_is_no_description(self):
         self.assertEqual(fu.thing_words("line:a table", "On the oak table (here):\na mug"), "")

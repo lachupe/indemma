@@ -150,6 +150,10 @@ func save_takes_in_only_what_is_new() -> void:
 
 func splitting() -> void:
 	var rows: Dictionary = JsonFile.read("res://tests/fixtures/examine_replies.json")
+	check(Array(ThingWords.NEW + ThingWords.WELL + ThingWords.USED + ThingWords.WORN) == rows["wear"], "the wear words are the client's")
+	for word: String in rows["wear"]:
+		check(CreatureWords.unworn(["<held>   a mug (%s)" % word]) == ["<held>   a mug"], "a piece is filed without (%s)" % word)
+	check(CreatureWords.unworn(["<held>   a lamp (glowing)"]) == ["<held>   a lamp (glowing)"], "another bracket stays")
 	for row: Dictionary in rows["replies"]:
 		var parts: Dictionary = CreatureWords.split(str(row["reply"]))
 		check(parts["description"] == row["description"] and parts["condition"] == row["condition"] and parts["owner"] == row["owner"]
@@ -185,7 +189,7 @@ func filing_and_updates() -> void:
 	check(not db.entry("man").has("description") and not db.entry("innkeeper").has("description") and told.is_empty()
 		and db.looked_recently("man"), "another creature's reply is not filed under the asked one, and queues nothing")
 	chars.occupants[2] = {"name": "the innkeeper", "type": "npc"}
-	db._chars = chars
+	db.listen(chars)
 	db.record_examined("man", "examine man", "man", innkeeper)
 	db.record_examined("man", "examine man", "man", "The deepening gloom announces another sunset outside.")
 	db.save_file()
@@ -223,9 +227,62 @@ func filing_and_updates() -> void:
 	db.free()
 	chars.free()
 
+func changing_details() -> void:
+	var path: String = "user://mobs_smoke_details_%d.json" % OS.get_process_id()
+	var own_path: String = "user://mobs_smoke_details_own_%d.json" % OS.get_process_id()
+	write(path, {"about": "shipped", "schema": 2, "mobs": {"horse": {}, "man": {"sources": {"examined": [{"description": "Shipped text.", "equipment": []}]}}}})
+	write(own_path, {"mobs": {
+		"man": {"sources": {"examined": [{"description": "Half a reply", "looked_at": 5}]}},
+		"old bear": {"sources": {"examined": [{"description": "A bear.\nThe old bear looks pretty hurt.", "equipment": []}]}}}})
+	var db := MobDatabase.new()
+	db.persist = false
+	db.local_path = own_path
+	db.made_for = MadeFor.new()
+	check(db.load_file(path), "read the details base")
+	check(db.entry("old bear").get("description") == "A bear.\nThe old bear looks pretty hurt.", "a record already split is not split again: %s" % [db.entry("old bear")])
+	check(db.entry("man").get("description") == "Shipped text." and not db.own_entries.has("man"),
+		"an unusable old examine goes whole and the shipped description shows: %s" % [db.entry("man")])
+	var chars := RoomChars.new()
+	db.listen(chars)
+	var told: Array = []
+	var lines: Array = []
+	db.learned.connect(func(key: String, entry: Dictionary) -> void: told.append([key, entry]))
+	db.noted.connect(func(text: String, _kind: String) -> void: lines.append(text))
+	db.record_examined("man", "examine man", "man", "A man.\nA man is in good shape.")
+	check(lines.size() == 1 and str(lines[0]).begins_with("Not filed:") and str(lines[0]).contains("A man is in good shape."),
+		"a reply with no known condition line is logged: %s" % [lines])
+	db.record_examined("docile horse", "examine horse", "horse", "A tame beast.\nA horse is in an excellent condition.")
+	check(db.entry("docile horse").get("description") == "A tame beast.", "a renamed creature keeps the reply that calls it by its plain name")
+	chars.occupants[3] = {"name": "a horse", "type": "npc"}
+	db.record_examined("shy horse", "examine horse", "horse", "A wild beast.\nA horse is in an excellent condition.")
+	check(not db.entry("shy horse").has("description") and db.entry("horse").get("description") == "A wild beast.",
+		"and goes to that creature where one stands here")
+	db.save_file()
+	told.clear()
+	var bare: String = "A cook at work.\nA cook is in an excellent condition."
+	var dressed: String = bare + "\nA cook is using:\n<worn on body>       a white shirt (flawless)"
+	db.record_examined("cook", "examine cook", "cook", bare)
+	db.save_file()
+	db.record_examined("cook", "examine cook", "cook", dressed)
+	db.save_file()
+	check(told.size() == 2 and told[1][1]["sources"]["examined"][0]["equipment"] == ["<worn on body>       a white shirt"],
+		"the first equipment learned is sent with the description, without its wear: %s" % [told])
+	told.clear()
+	db.mobs["cook"]["examined"]["at"] = "2000-01-01"
+	db.record_examined("cook", "examine 1.cook", "cook", "A cook at\nwork.\nA cook is in an excellent condition.\nA cook is using:\n<worn on body>       a red shirt (worn)")
+	db.save_file()
+	check(told.is_empty() and db.mobs["cook"]["examined"]["equipment"] == ["<worn on body>       a white shirt"]
+		and db.entry("cook")["description"] == "A cook at work.",
+		"other clothes, another day or other line breaks queue nothing and replace nothing: %s" % [told])
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(own_path))
+	db.free()
+	chars.free()
+
 func run() -> void:
 	splitting()
 	filing_and_updates()
+	changing_details()
 	repeated_sightings()
 	save_takes_in_only_what_is_new()
 	var path: String = "user://mobs_smoke_%d.json" % OS.get_process_id()

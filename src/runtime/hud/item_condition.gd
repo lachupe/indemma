@@ -1,10 +1,9 @@
 extends RefCounted
 
-const NEW: PackedStringArray = ["brand new", "new", "flawless", "pristine", "perfect"]
-const WELL: PackedStringArray = ["well-maintained", "well maintained", "sound", "kept", "excellent", "very good", "good", "fine"]
-const USED: PackedStringArray = ["satisfactory", "fair", "used", "average", "old", "ancient", "makeshift"]
-const WORN: PackedStringArray = ["worn out", "worn", "neglected", "marred", "dirty", "deteriorating", "dented",
-	"ragged", "tattered", "battered", "rusted", "cracked", "broken", "falling apart", "ruined", "rotten", "derelict"]
+const NEW: PackedStringArray = ThingWords.NEW
+const WELL: PackedStringArray = ThingWords.WELL
+const USED: PackedStringArray = ThingWords.USED
+const WORN: PackedStringArray = ThingWords.WORN
 const TORN: PackedStringArray = ["worn out", "deteriorating", "ragged", "tattered", "cracked", "broken", "falling apart", "ruined", "rotten", "derelict"]
 const NAMES: PackedStringArray = ["new", "well-maintained", "used", "worn"]
 const MEANINGS: PackedStringArray = [

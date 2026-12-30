@@ -106,7 +106,7 @@ func fill_stats() -> void:
 	for pair: Array in [["Level", " / ".join(levels)], ["Kind", ", ".join(HoverCard.values_of(sources, "kind"))],
 			["Alignment", " / ".join(HoverCard.values_of(sources, "alignment"))], ["Doing", ", ".join(doing)],
 			["Labels", ", ".join(HoverCard.merged(mob.get("labels"), entry.get("labels")))],
-			["Flags", ", ".join(HoverCard.merged(mob.get("flags"), entry.get("flags")))],
+			["Flags", ", ".join(HoverCard.merged(mob.get("flags"), []))],
 			["Known for", ", ".join(HoverCard.values_of(sources, "flags"))],
 			["Attacks", " / ".join(HoverCard.values_of(sources, "attacks"))],
 			["Defences", " / ".join(HoverCard.values_of(sources, "defenses"))]]:

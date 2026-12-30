@@ -198,7 +198,7 @@ func take_in_own(stored: Dictionary, prune: bool = false) -> int:
 		if not stored[key] is Dictionary:
 			continue
 		var name: String = str(key)
-		if split_stored(name, stored[key]):
+		if split_stored(stored[key], names_of(name), false):
 			changed_count += 1
 		var shipped: Dictionary = mobs.get(name, {})
 		var merged: Dictionary = shipped.duplicate()
@@ -216,24 +216,45 @@ func take_in_own(stored: Dictionary, prune: bool = false) -> int:
 			mobs[name] = merged
 	return changed_count
 
-func split_stored(key: String, stored: Dictionary) -> bool:
+static func split_stored(stored: Dictionary, names: PackedStringArray, another: bool) -> bool:
 	var own: Dictionary = own_parts(stored)
 	var examined: Dictionary = own.get("examined", {})
 	if not examined.has("description"):
 		return false
-	var parts: Dictionary = CreatureWords.split(str(examined["description"]))
-	var condition: String = parts["condition"]
-	if condition.is_empty() and str(parts["wearer"]).is_empty() and examined.has("equipment"):
-		return false
-	var seen: Dictionary = own.get("seen", {})
+	var said: String = examined["description"]
+	if examined.has("equipment") and not said.contains(CreatureWords.USING + "\n"):
+		var kept: Array[String] = CreatureWords.unworn(examined["equipment"] as Array)
+		if kept == examined["equipment"]:
+			return false
+		examined["equipment"] = kept
+		return true
+	var parts: Dictionary = CreatureWords.split(said)
 	var description: String = parts["description"]
-	if description.is_empty() or not answers_as(key, str(parts["owner"]), TypedRead.strings(seen, "names")):
-		for field: String in ["description", "equipment", "with", "at"]:
-			examined.erase(field)
-	else:
+	var known: PackedStringArray = names.duplicate()
+	for shown: String in TypedRead.strings(own.get("seen", {}) as Dictionary, "names"):
+		known.append(key_of(shown))
+	if not description.is_empty() and CreatureWords.names_owner(CreatureWords.owner_key(str(parts["owner"])), known, another):
 		examined["description"] = description
-		examined["equipment"] = parts["equipment"]
+		examined["equipment"] = CreatureWords.unworn(parts["equipment"] as Array)
+		return true
+	var sources: Dictionary = stored["sources"]
+	sources.erase("examined")
+	if sources.is_empty():
+		stored.erase("sources")
 	return true
+
+static func lasting(key: String, entry: Dictionary) -> Dictionary:
+	var copy: Dictionary = entry.duplicate(true)
+	split_stored(copy, PackedStringArray([key]), false)
+	return update_of(copy)
+
+static func told(update: Dictionary) -> Dictionary:
+	var kept: Dictionary = update.duplicate(true)
+	for record: Dictionary in (kept.get("sources", {}) as Dictionary).get("examined", []):
+		record.erase("at")
+		record.erase("with")
+		record["description"] = CreatureWords.squeezed(str(record["description"]))
+	return kept
 
 static func update_of(entry: Dictionary) -> Dictionary:
 	var own: Dictionary = own_parts(entry)
@@ -450,7 +471,7 @@ func save_at_exit() -> bool:
 
 func touch(key: String, was: Dictionary) -> void:
 	own_entries[key] = own_entry(key)
-	if update_of(own_entries[key]) != was:
+	if told(update_of(own_entries[key])) != was:
 		_unsent[key] = true
 	dirty = true
 	if persist:
@@ -792,7 +813,7 @@ func assign(key: String, archetype: String, model: String = "") -> void:
 	var choice: Dictionary = {"by": "hand", "at": JsonStore.today()}
 	if not archetype.is_empty(): choice["archetype"] = archetype
 	if not model.is_empty(): choice["model"] = model
-	var was: Dictionary = update_of(own_entry(filed))
+	var was: Dictionary = told(update_of(own_entry(filed)))
 	var own: Dictionary = mobs.get(filed, {})
 	var before: Dictionary = (mobs.get(filed, {}) as Dictionary).get("model", {}) if (mobs.get(filed, {}) as Dictionary).get("model") is Dictionary else {}
 	own["model"] = choice
@@ -806,7 +827,7 @@ func unassign(key: String) -> void:
 	var filed: String = primary(key)
 	if filed.is_empty() or not (mobs.get(filed, {}) as Dictionary).has("model"):
 		return
-	var was: Dictionary = update_of(own_entry(filed))
+	var was: Dictionary = told(update_of(own_entry(filed)))
 	(mobs[filed] as Dictionary).erase("model")
 	touch(filed, was)
 
@@ -868,7 +889,7 @@ func on_replied(target: Dictionary, command: String, text: String) -> void:
 
 func note_looked(key: String) -> void:
 	var filed: String = filed_under(key)
-	var was: Dictionary = update_of(own_entry(filed))
+	var was: Dictionary = told(update_of(own_entry(filed)))
 	var own: Dictionary = mobs.get(filed, {})
 	var examined: Dictionary = (own.get("examined", {}) as Dictionary).duplicate(true)
 	examined["looked_at"] = int(clock.wall())
@@ -882,27 +903,34 @@ func looked_recently(key: String) -> bool:
 	var at: int = int(examined.get("looked_at", 0))
 	return at > 0 and int(clock.wall()) - at < LOOK_AGAIN_SECONDS
 
-func answers_as(key: String, owner: String, more: PackedStringArray = []) -> bool:
-	var named: String = CreatureWords.owner_key(owner)
+func names_of(key: String) -> PackedStringArray:
 	var names: PackedStringArray = [key]
 	for source: Dictionary in [seen_of(key), imported.get(key, {})]:
 		for shown: Variant in source.get("names", []):
 			names.append(key_of(str(shown)))
-	for shown: String in more:
-		names.append(key_of(shown))
-	var other: String = primary(named)
-	return CreatureWords.names_owner(named, names, not other.is_empty() and other != key)
+	return names
 
-func standing_as(owner: String) -> String:
-	var named: String = CreatureWords.owner_key(owner)
+func standing(named: String) -> Array[String]:
+	var found: Array[String] = []
 	if _chars == null or named.is_empty():
-		return ""
-	var found: Dictionary[String, bool] = {}
+		return found
 	for mob: Dictionary in _chars.occupants.values():
 		var shown: String = key_of(str(mob.get("name", "")))
-		if not RoomChars.is_player(mob) and shown == named:
-			found[filed_under(shown)] = true
-	return str(found.keys()[0]) if found.size() == 1 else ""
+		if not RoomChars.is_player(mob) and shown == named and not filed_under(shown) in found:
+			found.append(filed_under(shown))
+	return found
+
+func another_stands(named: String, key: String) -> bool:
+	var found: Array[String] = standing(named)
+	return not found.is_empty() and not key in found
+
+func answers_as(key: String, owner: String) -> bool:
+	var named: String = CreatureWords.owner_key(owner)
+	return CreatureWords.names_owner(named, names_of(key), another_stands(named, key))
+
+func standing_as(owner: String) -> String:
+	var found: Array[String] = standing(CreatureWords.owner_key(owner))
+	return found[0] if found.size() == 1 else ""
 
 func record_examined(key: String, command: String, word: String, text: String) -> void:
 	var asked: String = filed_under(key)
@@ -910,17 +938,23 @@ func record_examined(key: String, command: String, word: String, text: String) -
 	var owner: String = parts["owner"]
 	var description: String = str(parts["description"]).left(DESCRIPTION_LIMIT)
 	var filed: String = asked if answers_as(asked, owner) else standing_as(owner)
+	if str(parts["condition"]).is_empty():
+		var lines: PackedStringArray = description.split("\n", false)
+		noted.emit("Not filed: examine of %s, no condition line recognised in \"%s\"" % [shown_name(asked),
+			"" if lines.is_empty() else lines[-1]], "creature.examined")
 	if filed != asked or description.is_empty():
 		note_looked(asked)
 	if filed.is_empty() or description.is_empty():
 		return
-	var was: Dictionary = update_of(own_entry(filed))
+	var was: Dictionary = told(update_of(own_entry(filed)))
 	var own: Dictionary = mobs.get(filed, {})
 	var examined: Dictionary = (own.get("examined", {}) as Dictionary).duplicate(true)
 	var had: String = str(examined.get("description", ""))
 	var keywords_before: int = (examined.get("keywords", []) as Array).size()
-	examined["description"] = description
-	examined["equipment"] = parts["equipment"]
+	if CreatureWords.squeezed(had) != CreatureWords.squeezed(description):
+		examined["description"] = description
+	if (examined.get("equipment", []) as Array).is_empty():
+		examined["equipment"] = CreatureWords.unworn(parts["equipment"] as Array)
 	examined["with"] = command
 	examined["at"] = JsonStore.today()
 	examined["looked_at"] = int(clock.wall())
@@ -932,7 +966,7 @@ func record_examined(key: String, command: String, word: String, text: String) -
 	if had.is_empty():
 		noted.emit("Examined %s (new; %d known)" % [shown_name(filed), mobs.size()], "creature.examined")
 	else:
-		if description != had:
+		if examined["description"] != had:
 			note_update(filed, "description")
 		if (examined.get("keywords", []) as Array).size() > keywords_before:
 			note_update(filed, "keywords")
