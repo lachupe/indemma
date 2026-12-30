@@ -645,6 +645,7 @@ func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) ->
 		var command: String = str(spec[1])
 		var reply: String = str(spec[2])
 		link.sent.clear()
+		var prompts: int = "\n".join(app.console.lines_of("main")).count("o HP:Fine>")
 		tool.pressed.emit()
 		check(not tool.disabled and link.sent == [command] and dialogs.is_intel_on(command), "%s asks once and opens its tab" % command)
 		if command != "track":
@@ -660,7 +661,7 @@ func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) ->
 		elif command == "who":
 			check(dialogs.skill_intel.people_pages[command].rows.get_child_count() == 1, "%s lists the returned player" % command)
 		check(not "\n".join(app.console.lines_of("main")).contains(line), "%s stays out of Transcript by default" % command)
-		check("\n".join(app.console.lines_of("main")).contains("o HP:Fine>"), "%s leaves MUME prompt visible in Transcript" % command)
+		check("\n".join(app.console.lines_of("main")).count("o HP:Fine>") == prompts, "%s adds no prompt to the Transcript" % command)
 		tool.pressed.emit()
 		check(not dialogs.is_intel_open() and link.sent == [command], "the second %s press closes without asking again" % command)
 
