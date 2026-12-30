@@ -64,3 +64,7 @@ Found with FIX.2380, by reading, none seen firing. A typed node argument in call
 - check: group_window_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-183.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+Merged into fix/bugfixing-nobake-1230e, 7 of 7 green (run fix-bugfixing-nobake-1230e-1230-113315-1011412). The Godot import of that run crashed (signal 11); a run of another branch without this cure crashed the same way a minute later, so it is not this cure.
