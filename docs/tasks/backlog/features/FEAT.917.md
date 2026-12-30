@@ -6,42 +6,47 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Ctrl+R in the command line finds lines sent, steps, sends, takes or gives back; a plain field takes the same component"}
+topic_plan: "self"
+fast_check: "tests/reverse_search_smoke.gd"
+deep_check: "tests/input_layer_smoke.gd"
 ---
 
 # FEAT.917 — Reverse search in the command line (Ctrl+R), as a component any field can use
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30 (UX & UI session): "Do the reverse search implementation in input. Try to frame it as abstract component. May be
+we use it in other places."
+Outcome: Ctrl+R in the command line searches the lines sent, as a shell does. The search is a component (`ReverseSearch` over `LineSearch`)
+that any text field can take. Only the command line takes it now; other places are not part of this ticket.
+Depends on: none
+Constraints: ADR 0613 (this decision); ADR 0483 (a component owns no key; every key is a binding); a line typed while MUME hides echo is never
+shown or searched. No bake.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new; the lines sent stay with `src/runtime/features/console_panel.gd`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Ctrl+R while typing opens the matches over the command line, newest nearest; what is typed is the search; each line is listed once.
+- Ctrl+R or Up goes to an older match, Down to a newer one; Enter sends the chosen line once; Tab, Right, End or a click puts it on the line to
+  change; Escape gives back what was typed, with the caret where it was.
+- With nothing sent, in a password line or a field without the search, Ctrl+R does nothing. With no match Enter sends nothing.
+- The key can be bound to something else (`#edit search`), and a plain `LineEdit` can take the component with one call.
+- Up and Down without a search step through the lines sent as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/reverse_search_smoke.gd` (new: the search alone, a plain field, the command line), `tests/input_layer_smoke.gd` (the real keys through the
+whole app), `client_verbs_smoke`, `client_bindings_smoke`, `input_routing_smoke`, `session_smoke`, `key_presses_smoke`, `architecture_smoke`,
+`scripts_compile_smoke`; `tests/test_guide_keys.py`, `tests/test_fact_owners.py`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+ADR 0613. The user asked for the search and for a component; the key, the way it moves and the 500 lines kept are the interface session's.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30
+Implemented: code, tests and docs on the branch
+Next action: finish the smokes, review, quick gate, hand over
+Blockers / unverified: none
