@@ -151,3 +151,7 @@ The user, 2026-12-30: "Tickets and send to corresponding sessions". Goes to the 
 ## Note 2026-12-30
 
 Independent review of aa9a6deb1f (the fix of 839db404e6 on its own branch): FIX FIRST. Right: an unfound path shows nothing; only 108250/108251 and 2004/2005 change, both to a path cut up the face; 145 tests pass. To do before the gate: 1. a found, closed path must take a click and a hover as a lid does today, the drawn path itself is the target, with a game test; 2. found_of() gives no rock look for a way without a lid, with a test; 3. the same two rules in tools/found_gd/edges/door_look.gd. Then the gate and the hand-over for the bake after Bake 2.
+
+## Note 2026-12-30
+
+Second review: FIX FIRST only for the test's call of a hover helper main had removed; fixed on fda46bebda, gate running. The three points of the first review are solved; an unfound path has no hit, hover or name from either room. Not covered by a test: that no plank stand-in lid is built for leaf none (room_exits.gd build_vertical_door). After the bake take pictures, found: 108250 up, 108251 down, 2004/2005, and look for a lid there. The door 7430 north / 7457 south loses its rock face once found; a hand entry says that way is walked through.
