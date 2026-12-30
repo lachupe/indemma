@@ -13,36 +13,32 @@ requests: ["032d528dd1c44a8629738e4467224f91"]
 # FIX.2434 — Handsome Cavern: a strip of sky shows through the rock above the arch east
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30, by #createticket, client 0.6.0. The words verbatim:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> tearing up there
+
+Room 8137 (Handsome Cavern), request 032d528dd1c44a8629738e4467224f91, picture `<keep>/finds/request-pictures/032d528dd1c44a8629738e4467224f91.webp`, camera `{"fov_degrees": 72, "heading_degrees": 92.7, "looking_down_degrees": -25.2, "position": [6765, 1.55, 512]}`.
+
+Outcome: as under Acceptance, cured at the cause for every place of the kind.
+Constraints: a change of bake code or hand layers waits for the next planned bake; say so in the ticket (docs/contracts/bake-rules.md).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In 8137, looking up in every direction in first person, no sky shows except through a real opening.
+- The check covers cave rooms next to an opening to the open, not this room alone.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A check of the rule that fails on the state of 2026-12-30 where one can be written, then a picture from the stored camera.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read from the picture and the data at filing, not run in the game:
+
+- The picture, looking up in first person to the east, shows a thin bright blue line between the rock above the carved arch and the wall behind it: the sky seen through a slit.
+- Near it, not the same: FIX.1997 (underground rooms beside open land show a sky mixed with rock, in progress). Other work on this cavern is running (FEAT.897); agree on the files first.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: nothing yet
+Next action: Bugfixing
