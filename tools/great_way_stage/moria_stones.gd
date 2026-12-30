@@ -30,7 +30,7 @@ static func polish(looks: Dictionary[String, Material], asked: Dictionary) -> vo
 
 static func spread(held: Dictionary, room: Vector4, feet: PackedVector3Array, flight: Vector4) -> Dictionary[String, Variant]:
 	var found: Dictionary[String, Variant] = {}
-	for name: String in ["worn", "base", "heap", "drift", "patchy", "stain", "nose_dust", "broken", "pocket"]:
+	for name: String in ["worn", "base", "heap", "drift", "patchy", "stain", "nose_dust", "broken", "pocket", "ledge"]:
 		found[name] = TypedRead.num(held, name)
 	for name: String in ["dust_colour", "film"]:
 		var three := TypedRead.arr(held, name)
@@ -76,6 +76,7 @@ static func stair_spread(held: Dictionary, found: Dictionary[String, Variant], f
 	var bounce := TypedRead.arr(held, "bounce")
 	lit["bounce"] = Vector3(TypedRead.num_of(bounce[0]), TypedRead.num_of(bounce[1]), TypedRead.num_of(bounce[2]))
 	lit["lean"] = TypedRead.num(held, "lean")
+	lit["settle"] = TypedRead.num(held, "settle")
 	lit["climb"] = Vector2(from, to)
 	return lit
 

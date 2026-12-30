@@ -9,6 +9,7 @@ const BENDS := 12
 const PROPPED := 0.1
 const LIP := 0.035
 const SNAPS := 9
+const WINDOW := 128
 
 
 class Wall extends RefCounted:
@@ -392,10 +393,22 @@ class Work extends _Carving.Carver:
 			for hand: float in [-1.0, 1.0]:
 				pier(TypedRead.num_of(along), off * hand, hall, top, held, TypedRead.num(held, "grow"))
 
+	func window_shape(half: Array, soft: float) -> ImageTexture:
+		var picture := Image.create(WINDOW, WINDOW, true, Image.FORMAT_RGB8)
+		for y: int in WINDOW:
+			for x: int in WINDOW:
+				var off := (Vector2(x + 0.5, y + 0.5) / WINDOW * 2.0 - Vector2.ONE).abs()
+				var across := 1.0 - smoothstep(-soft, soft, off.x - TypedRead.num_of(half[0]))
+				var down := 1.0 - smoothstep(-soft, soft, off.y - TypedRead.num_of(half[1]))
+				picture.set_pixel(x, y, Color.WHITE * (across * down))
+		picture.generate_mipmaps()
+		return ImageTexture.create_from_image(picture)
+
 	func sun() -> void:
 		var held := part("sun")
 		var shafts := part("shafts")
 		var paint := TypedRead.arr(held, "colour")
+		var opening := window_shape(TypedRead.arr(held, "patch"), TypedRead.num(held, "soft"))
 		var high := TypedRead.num(shafts, "low") + TypedRead.num(shafts, "high") * 0.5
 		for off: Variant in TypedRead.arr(shafts, "off"):
 			var n := TypedRead.num_of(off)
@@ -404,9 +417,11 @@ class Work extends _Carving.Carver:
 			beam.light_energy = TypedRead.num(held, "energy")
 			beam.spot_range = TypedRead.num(held, "range")
 			beam.spot_angle = TypedRead.num(held, "angle")
+			beam.spot_angle_attenuation = 0.15
 			beam.shadow_enabled = true
+			beam.light_projector = opening
 			var from := at(bound("east") - 0.2, n, high)
-			beam.transform = Transform3D(Basis.IDENTITY, from).looking_at(at(bound("east") - TypedRead.num(held, "reach"), n, hall), Vector3.UP)
+			beam.transform = Transform3D(Basis.IDENTITY, from).looking_at(at(bound("east") - TypedRead.num(held, "reach"), n - TypedRead.num(held, "aside"), hall), Vector3.UP)
 			root.add_child(beam)
 
 

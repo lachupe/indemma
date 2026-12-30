@@ -484,23 +484,28 @@ class Work extends RefCounted:
 		var plate := spot_on(wall, along, high, 0.14)
 		var paint := colour("fixture")
 		if noise(along, high) < 0.4:
-			hole(wall, along, high)
+			hole(wall, along, high, tone)
 			limb(built.dressed, spot_on(wall, along, high - 0.7, 0.0), spot_on(wall, along, high - 0.75, 0.35), 0.13, 0.1, 6, paint, tone)
 			return
 		limb(built.dressed, root, plate, 0.45, 0.4, 8, paint, tone)
 		var tip := spot_on(wall, along, high + 0.35, 1.1)
 		limb(built.dressed, plate, tip, 0.15, 0.13, 6, paint, tone)
-		limb(built.dressed, tip + Vector3.DOWN * 0.15, tip + Vector3.UP * 0.7, 0.2, 0.52, 8, paint, tone)
+		var snapped := spot_on(wall, along + 0.35, high - 0.2, 1.35)
+		limb(built.dressed, tip, snapped, 0.13, 0.07, 6, paint, tone)
 
-	func hole(wall: Dictionary[String, Vector2], along: float, high: float) -> void:
-		var middle := spot_on(wall, along, high, 0.03)
+	func hole(wall: Dictionary[String, Vector2], along: float, high: float, tone: float) -> void:
+		var middle := spot_on(wall, along, high, 0.02)
 		var rim := PackedVector3Array()
-		for i: int in 7:
-			var reach := 0.35 + 0.35 * noise(along, i)
-			var turn := Vector2.from_angle(TAU * i / 7.0) * reach
+		var core := PackedVector3Array()
+		for i: int in 9:
+			var turn := Vector2.from_angle(TAU * i / 9.0) * (0.4 + 0.45 * noise(along, i))
 			rim.append(spot_on(wall, along + turn.x, high + turn.y * 0.8, 0.03))
-		for i: int in 7:
-			tri(built.dressed, middle, rim[i], rim[(i + 1) % 7], toward_room(wall), Color.BLACK, Vector3.ZERO)
+			core.append(spot_on(wall, along + turn.x * 0.35, high + turn.y * 0.3, 0.03))
+		for i: int in 9:
+			var j := (i + 1) % 9
+			var lit := tone * (0.7 + 0.6 * noise(i, along))
+			face(built.stone, [core[i], core[j], rim[j], rim[i]], toward_room(wall), Color.WHITE, Vector4(lit * 0.3, lit * 0.3, lit, lit))
+			tri(built.stone, middle, core[i], core[j], toward_room(wall), Color.WHITE, Vector3(0.03, lit * 0.3, lit * 0.3))
 
 	func carvings(wall: Dictionary[String, Vector2], from: float, to: float) -> void:
 		var along := from
@@ -673,10 +678,11 @@ class Work extends RefCounted:
 			Vector3.FORWARD, Color.BLACK, 0.0)
 		if name != "throat":
 			return
-		var mouth: Dictionary[String, Vector2] = {"from": Vector2(x - wide, -half), "run": Vector2(1, 0), "into": Vector2(0, 1)}
-		for stroke: Array in [[Vector2(-0.25, 0), Vector2(-0.25, high + 0.25)], [Vector2(-0.25, high + 0.25), Vector2(wide * 2 + 0.25, high + 0.25)],
-				[Vector2(wide * 2 + 0.25, high + 0.25), Vector2(wide * 2 + 0.25, 0)]]:
-			line(mouth, stroke[0], stroke[1], 0.5, paint, 0.16 * lit, 0.05)
+		var front := Vector2(-half - 0.1, -half + 0.3)
+		for hand: float in [-1.0, 1.0]:
+			var jamb := x + (wide + 0.3) * hand
+			carver.solid("dark", Vector3(jamb - 0.3, front.x, y), Vector3(jamb + 0.3, front.y, high), 0.05)
+		carver.solid("dark", Vector3(x - wide - 0.75, front.x, high), Vector3(x + wide + 0.75, front.y + 0.1, high + 0.8), 0.08)
 
 	func kept_clear(x: float, n: float) -> bool:
 		var rubble := TypedRead.dict(data, "rubble")

@@ -19,6 +19,8 @@ uniform vec3 bounce = vec3(0.0);
 uniform float lean = 0.0;
 uniform float lamp_high = 1000000.0;
 uniform vec2 climb = vec2(0.0);
+uniform float settle = 0.0;
+uniform float ledge = 0.0;
 uniform vec2 wander = vec2(0.22, 2.2);
 uniform vec4 lanes[4];
 uniform float lane_half[4];
@@ -78,12 +80,17 @@ float step_edge(float x) {
 	return 0.0;
 }
 
+float on_climb(float x) {
+	return step(climb.x, x) * step(x, climb.y);
+}
+
 float dust_at(vec3 place, vec3 facing) {
 	vec2 p = place.xz;
 	float patches = age_noise(p * 0.35) * 0.6 + age_noise(p * 1.7) * 0.4;
 	float lies = clamp(base + corner(p) * heap + (patches - 0.5) * patchy, 0.0, 1.0);
 	float bare = mix(1.0, nose_dust, step_edge(p.x));
-	return smoothstep(0.35, 0.85, facing.y) * mix(worn, 1.0, untrodden(p)) * lies * bare;
+	float holds = max(smoothstep(0.35, 0.85, facing.y), settle * on_climb(p.x));
+	return holds * mix(worn, 1.0, untrodden(p)) * lies * bare;
 }
 
 vec3 dust_on(vec3 place) {
@@ -97,9 +104,7 @@ float stain_at(vec3 place, vec3 facing) {
 	float along = abs(facing.x) > 0.5 ? place.z : place.x;
 	float runs = smoothstep(0.35, 0.75, age_noise(vec2(along * 0.9, place.y * 0.12)));
 	float clouds = smoothstep(0.4, 0.7, age_noise(vec2(along, place.y) * 0.3));
-	return (runs * 0.6 + clouds * 0.4) * stain * (1.0 - step(0.5, abs(facing.y)));
-}
-
-float on_climb(float x) {
-	return step(climb.x, x) * step(x, climb.y);
+	float below = step(place.y, ledge) * (1.0 - smoothstep(0.0, 7.0, ledge - place.y));
+	float drips = below * smoothstep(0.42, 0.7, age_noise(vec2(along * 2.3 + 7.0, place.y * 0.2)));
+	return min((runs * 0.6 + clouds * 0.4 + drips * 0.6) * stain, 0.85) * (1.0 - step(0.5, abs(facing.y)));
 }
