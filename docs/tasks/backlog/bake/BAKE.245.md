@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+Found under BAKE.241, 2026-12-30: the numpy version stands in the step's own key, the call caches and the two land_keep states, not in the pieces of the Dirty steps (surface tiles, planes tiles, plates). After 2.5.5 -> 2.6.0 they were read back, so a store mixes results of both (bake rule 4.1). Harmless this time: step 5's 39 files byte-equal. Adding the version makes every piece again once, so it goes with a bake that is whole anyway. Evidence: storage/bake-improve-1230/w241/FINDINGS.md.
