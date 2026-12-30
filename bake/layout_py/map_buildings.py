@@ -166,8 +166,8 @@ def roof_facts(w, rooms_of, rooms, cells, around):
             "keeps_inside": keeps_inside(w, own, house), "domes": domes(w, own)}
 
 
-def records(w, layout, rooms, shelled):
-    index = MapBuildings(w, layout, shelled)
+def records(w, layout, rooms, shelled, grouped=True):
+    index = MapBuildings(w, layout, shelled, grouped)
     keys, clusters = {}, {}
     for room in rooms:
         rid = str(room)
@@ -201,9 +201,9 @@ def hole_records(w, layout):
 
 
 class MapBuildings:
-    def __init__(self, w, layout, shelled):
-        self.w, self.layout, self.shelled = w, layout, shelled
-        self.keys, self.buildings, self.rock = {}, {}, {}
+    def __init__(self, w, layout, shelled, grouped=True):
+        self.w, self.layout, self.shelled, self.grouped = w, layout, shelled, grouped
+        self.keys, self.buildings, self.rock, self.street = {}, {}, {}, {}
         self._links = None
         w.sky.forget()
 
@@ -249,7 +249,7 @@ class MapBuildings:
             return ""
         if rid in self.keys:
             return self.keys[rid]
-        if rid not in layout.rooms or not self.housed(rid) or self.lidless(rid) or self.aloft(rid):
+        if rid not in layout.rooms or not self.housed(rid) or self.lidless(rid) or self.aloft(rid) or self.on_street(rid):
             self.keys[rid] = ""
             return ""
         found, queue, seen = [], [rid], {rid: True}
@@ -261,7 +261,7 @@ class MapBuildings:
                 if not w.catalogue.drawn(target) or target in seen:
                     continue
                 seen[target] = True
-                if self.housed(target) and not self.lidless(target) and ml.space_of(layout, target) == frame and not self.aloft(target):
+                if self.housed(target) and not self.lidless(target) and ml.space_of(layout, target) == frame and not self.aloft(target) and not self.on_street(target):
                     queue.append(target)
         found.sort(key=by_id)
         if self.streets(found) and not self.sunk(found) and not self.under_rock(found):
@@ -279,6 +279,26 @@ class MapBuildings:
                 self.keys[room] = ""
         return self.keys[rid]
 
+    def on_street(self, rid):
+        w, layout = self.w, self.layout
+        if not ml.inside_instance(layout, rid):
+            return False
+        if rid not in self.street:
+            frame = ml.space_of(layout, rid)
+            found, seen = [rid], {rid}
+            for room in found:
+                for direction in layout.rooms[room]["exits"]:
+                    for target in exit_rule.of_room(layout.rooms, room, direction):
+                        if target not in seen and target in layout.rooms and w.catalogue.drawn(target) and ml.space_of(layout, target) == frame \
+                                and self.housed(target):
+                            seen.add(target)
+                            found.append(target)
+            streets = self.streets(found)
+            kept = {room for building in self.off_streets(found) for room in building} if streets else set()
+            for room in found:
+                self.street[room] = streets and room not in kept
+        return self.street[rid]
+
     def joined(self, room):
         layout = self.layout
         found = []
@@ -292,7 +312,7 @@ class MapBuildings:
         space = ml.space_of(layout, room)
         for side in range(4):
             for other in ml.beside(layout, room, side):
-                if str(other) in layout.rooms and str(other) not in found and space_nesting.one_roof(layout, space, room, str(other)):
+                if str(other) in layout.rooms and str(other) not in found and space_nesting.one_roof(layout, space, room, str(other), self.grouped):
                     found.append(str(other))
         return found
 

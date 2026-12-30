@@ -158,8 +158,8 @@ class Installed(unittest.TestCase):
         self.assertEqual(set(named) - set(self.table), set())
 
     def test_whichever_storey_asks_for_the_ring_files_first_each_records_the_same_models(self):
-        with mock.patch.object(city_ring, "_ASSEMBLY_FILES", None):
-            first, second = (side_keys.isolated(city_ring.assembly_files) for _ in range(2))
+        city_ring.assembly_files.cache_clear()
+        first, second = (side_keys.isolated(city_ring.assembly_files) for _ in range(2))
         self.assertEqual(first[0], sorted({*gate_assembly.laid_files(self.table), *town_hedge.files()}))
         self.assertEqual(first[3], second[3])
 

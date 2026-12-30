@@ -7,6 +7,7 @@ stretch, never none, never two; the entrance row places the leaf from each room'
 import unittest
 
 from bake.coarse_plan import plan_world as pw
+from bake.room_rules import wall_kits
 from bake.shared import side_key
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import entrance_stretch
@@ -187,6 +188,39 @@ class Facing(unittest.TestCase):
             self.assertTrue(pieces.get(rest["key"]))
             if not roofed:
                 self.assertFalse([p.role for p in pieces[rest["key"]] if p.role.startswith("kit_")])
+
+    def test_an_elven_front_that_ends_with_its_house_keeps_its_peoples_low_wall(self):
+        low = wall_kits.kit_file(sk.CRESTS[sk.ELVEN_LOW][0])
+        for culture in ("elven", "mannish"):
+            table, facts, shared = self.beside_a_house(False)
+            for rid in ("road", "lane"):
+                del table["frames"][HALL]["rooms"][rid], facts[rid]
+            table["edges"] = [dict(table["edges"][0], kit_a=dict(table["edges"][0]["kit_a"], culture=culture))]
+            facts["park"] = tf.fact("CITY")
+            base = pw.make_world(facts)
+            base["town_edge"] = ({rid: "Town" for rid in facts}, {"Town": "low_wall"})
+            framed = sf.lay_frames(base, table)
+            rest, = [k for k in framed[0]["result"]["pieces"] if side_key.is_rest(k) and "park" in side_key.rooms_of(k)]
+            pieces = framed[0]["result"]["pieces"][rest]
+            self.assertTrue(pieces, culture)
+            self.assertEqual({low in p.mesh for p in pieces}, {culture == "elven"}, culture)
+            self.assertFalse([p.mesh for p in pieces if p.role.startswith("kit_") and low not in p.mesh], culture)
+            self.assertTrue(any(p.role == "kit_wall" for p in framed[0]["result"]["pieces"][shared]), culture)
+
+    def test_a_hands_railing_stands_past_the_ways_where_a_house_front_ends(self):
+        rail = wall_kits.kit_file(sk.CRESTS["rivendell_trellis"][0])
+        for held in ({"low": 1.0, "crest": "rivendell_trellis"}, None):
+            table, facts, shared = self.beside_a_house(False)
+            if held:
+                table["edges"][0] = dict(table["edges"][0], kit_a=dict(table["edges"][0]["kit_a"], hand_rail=held))
+            for rid in ("road", "lane"):
+                del table["frames"][HALL]["rooms"][rid], facts[rid]
+            table["edges"] = table["edges"][:1]
+            facts["park"] = tf.fact("CITY")
+            pieces = tf.laid(table, facts)[0]["result"]["pieces"]
+            rest, = [e for e in self.left(table) if ("park", "north") in ((e["a"], e["dir_a"]), (e.get("b"), e.get("dir_b")))]
+            self.assertEqual({rail in p.mesh for p in pieces[rest["key"]]}, {bool(held)}, held)
+            self.assertFalse([p for p in pieces[shared] if rail in p.mesh], held)
 
     def test_what_faces_nobody_stays_the_rooms_own(self):
         table, _ = crossing("s")

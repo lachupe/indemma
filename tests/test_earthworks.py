@@ -227,7 +227,7 @@ class Made(unittest.TestCase):
     def test_the_side_stage_hands_the_works_to_the_land_and_keeps_what_is_wrong(self):
         table, stated, told, given = self.table(), {"space:t": works()}, [], []
         blank = fl.make_all(table)
-        hand = dict.fromkeys(("hand_sides", "sea_cliffs"), mock.DEFAULT)
+        hand = dict.fromkeys(("hand_sides", "hand_parapets", "sea_cliffs"), mock.DEFAULT)
         with mock.patch.object(side_frames.pw, "load_world", return_value={"rooms": {}}), mock.patch.multiple(side_frames.side_hand, **hand), \
                 mock.patch.object(side_frames.landform_field, "hill_and_dry", return_value=(set(), {})), \
                 mock.patch.object(side_frames.way_records, "sides", return_value={}), mock.patch.object(side_frames, "lay_frames", return_value=[]), \

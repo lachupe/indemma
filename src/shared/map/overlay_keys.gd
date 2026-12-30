@@ -109,8 +109,12 @@ static func bind_spaces(candidate: Dictionary, catalogue: MapCatalogue, table: V
 		var key: String = SpaceIds.bound_key(room, catalogue, source)
 		note_binding(table, KEY, room, key)
 		return key
+	var member: Callable = func(room: String) -> String:
+		var bound_member: String = found_room(room, catalogue, source)
+		note_binding(table, FOUND, room, bound_member)
+		return bound_member
 	for key: String in spaces:
-		var entry: Dictionary = space_keys(spaces[key], translate)
+		var entry: Dictionary = space_keys(spaces[key], translate, member)
 		# A hand's stored parent (FEAT.83 step 2) is a space's id, bound as one.
 		if entry.get("parent") is String and not str(entry["parent"]).is_empty():
 			entry["parent"] = bound_space(str(entry["parent"]), catalogue, table, source)
@@ -138,8 +142,8 @@ static func portable_space_id(id: String, catalogue: MapCatalogue) -> String:
 
 ## A space's entry with each room key it holds passed through `translate`: the rooms it names, adds and
 ## takes out, its seed, its main way's room (`front`), the room inside it names (`into`) and the room of each way its
-## Portals serve (`portals`' keys). A copy; the entry is left as it was.
-static func space_keys(entry: Dictionary, translate: Callable) -> Dictionary:
+## Portals serve (`portals`' keys). Its `one_roof` groups go through `member`. A copy; the entry is left as it was.
+static func space_keys(entry: Dictionary, translate: Callable, member: Callable = Callable()) -> Dictionary:
 	var result: Dictionary = entry.duplicate(true)
 	for field: String in ["rooms", "add", "remove", "house_join"]:
 		if result.get(field) is Array:
@@ -148,9 +152,10 @@ static func space_keys(entry: Dictionary, translate: Callable) -> Dictionary:
 				keys.append(str(translate.call(key)) if key is String else key)
 			result[field] = keys
 	if result.get("one_roof") is Array:
+		var bind: Callable = member if member.is_valid() else translate
 		var groups: Array = []
 		for group: Variant in result["one_roof"]:
-			groups.append((group as Array).map(func(key: Variant) -> Variant: return str(translate.call(key)) if key is String else key) if group is Array else group)
+			groups.append((group as Array).map(func(key: Variant) -> Variant: return str(bind.call(key)) if key is String else key) if group is Array else group)
 		result["one_roof"] = groups
 	if result.get("seed") is String:
 		result["seed"] = str(translate.call(result["seed"]))

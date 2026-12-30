@@ -31,9 +31,10 @@ class ExitDoors(unittest.TestCase):
         self.assertEqual(sorted(exits.exit_doors(step)), ["1:east"])
         self.assertTrue(exits.exit_doors(step)["1:east"]["secret"])
 
-    def test_hidden_without_a_door_is_no_secret(self):
+    def test_hidden_without_a_door_is_secret_too(self):
         step = step_of({"1": {"east": way(["2"], ("EXIT",), ("HIDDEN",))}, "2": {}})
-        self.assertEqual(exits.exit_doors(step), {})
+        self.assertEqual(sorted(exits.exit_doors(step)), ["1:east"])
+        self.assertTrue(exits.exit_doors(step)["1:east"]["secret"])
 
     def test_a_door_takes_its_name_from_the_far_face(self):
         step = step_of({"1": {"east": way(["2"], ("EXIT", "DOOR"))}, "2": {"west": way(["1"], ("EXIT", "DOOR"), (), "gate")}})

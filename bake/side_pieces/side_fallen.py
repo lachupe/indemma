@@ -24,11 +24,17 @@ def load(sp, world, edges):
 def ruin_makes(edges):
     """{edge key: "numenorean" | "elven"} where a face of the edge wears that people's wall kit (KitFace's `face_kit` or `kit`): a ruin course there
     stands in their ruined wall (side_stones.ruin_mesh()); every other edge's is the Mannish one."""
-    out = {}
+    out, people = {}, {}
+
+    def people_of(face):
+        kit = str(face.get("face_kit") or face.get("kit") or "")
+        if kit not in people:
+            people[kit] = wall_kits.people_of(kit)
+        return people[kit]
     for e in edges:
-        kits = [wall_kits.people_of(str((e.get(f) or {}).get("face_kit") or (e.get(f) or {}).get("kit") or "")) for f in ("kit_a", "kit_b")]
+        worn = [people_of(e.get(f) or {}) for f in ("kit_a", "kit_b")]
         for make in ("numenorean", "elven"):
-            if any(k.startswith(make) for k in kits):
+            if any(k.startswith(make) for k in worn):
                 out[e["key"]] = make
                 break
     return out
