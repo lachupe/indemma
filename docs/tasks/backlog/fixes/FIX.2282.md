@@ -70,3 +70,7 @@ The Tharbad session asked House kit to take HKP-S11-3 (13 props, merchant vessel
 ## All tools with this fault
 
 HKP-P2-1: rivendell_landmarks.srgb_hex returns linear colours; palette.gdshaderinc multiplies COLOR as sRGB and palette_opaque converts again (read in the shader; havens_small.srgb_hex, which the miniatures use, does not convert). 172 models of 18 tools; clean: alkarambar door-left/right, crystal-inlay(-single), the *_glow parts. Plan: one A/B picture of about six models first (makers may have tuned the hex by eye), then the one function and all rebuilds in one commit, House kit does all of it.
+
+## Comparison 2026-12-30
+
+Claim confirmed in the code for all 18 tools, and a 19th (dwarven_tomb.py): 173 models. Six models drawn before and after with the game's palette shader: storage/topics/house-kit-1228/colours/sheet.jpg (scripts beside it, table with hex values in table.txt of the run fix-2282-linear-twice-1230-1230-190841-3182154). Seen: Tharbad front, Bree oak and the books gain clearly; light woods (Forlond hull, Harlond counter, Lorien bookcase) and Rivendell's gold turn pale. Proposal to the user: correct all, and write the woods and golds a step deeper so that they stay warm. Waits for the user's answer; nothing recoloured yet.
