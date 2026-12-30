@@ -1,7 +1,7 @@
 ---
 id: "FIX.2384"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "c2c7dd5efc0d 2026-12-30"
 landed_work: "26c881f1725a"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "f95e739e3d01", "verdict": "land", "check": ["test_architecture_scan.py"], "source": "storage/topics/bugfixing-1224b/review-independent-182.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "c2c7dd5efc0d 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged f95e739e3d01, the work is 26c881f1725a) \u00b7 planned: scenario \u00b7 No place of the form is left in src"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2384 — Six more places may put an untyped empty list into a typed one
@@ -67,3 +67,9 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 Review 182 (30 Dec): LAND. The scan sees only var declarations; a return of the same form in src/runtime/hud/key_presses.gd is not covered and not proven to fail. Taken into fix/bugfixing-nobake-1230d as c2c7dd5efc.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
