@@ -81,6 +81,7 @@ var _dial_source: Dictionary = {}
 var _fill := SideFill.new()
 var masks: Dictionary[Vector4i, PackedByteArray] = {}
 var _wanted: Array[Vector4i] = []
+var outdated_tiles: Array[Vector4i] = []
 var _ring_dirty: bool = true
 var roofing: WindowRoofs
 var _kits := SideKitDraw.new()
@@ -379,9 +380,9 @@ func follow_discovery() -> void:
 func renew_walls(tiles: Array) -> void:
 	for tile: Vector4i in tiles:
 		var node: Node3D = built.get(tile)
-		if node != null and SideKitDraw.outdated(node, catalogue):
-			release(tile)
-			_ring_dirty = true
+		if node != null and tile not in outdated_tiles and SideKitDraw.outdated(node, catalogue):
+			outdated_tiles.append(tile)
+	outdated_tiles.sort_custom(func(a: Vector4i, b: Vector4i) -> bool: return centre_of(a).distance_squared_to(_here) < centre_of(b).distance_squared_to(_here))
 
 func _renew_tile(tile: Vector4i, id: int) -> void:
 	var node: Node3D = built.get(tile)
@@ -475,15 +476,18 @@ func remask(tiles: Array) -> void:
 
 func mask_kits(node: Node3D, mask: PackedByteArray) -> void:
 	for holder: Node in node.get_children():
-		if not holder.has_meta(SideKitDraw.EDGE_META):
-			continue
-		var shown: bool = mask[int(holder.get_meta(SideKitDraw.EDGE_META))] & (ROWS_SHOWN | HOUSE_SHOWN) != 0
-		if shown != bool(holder.get_meta(SideKitDraw.MASKED_META, false)):
-			continue
-		holder.set_meta(SideKitDraw.MASKED_META, not shown)
-		for layer: Node in holder.get_children():
-			(layer as Node3D).visible = shown and not layer.has_meta("crown_owns")
-		_fade_key = []
+		mask_holder(holder, mask)
+
+func mask_holder(holder: Node, mask: PackedByteArray) -> void:
+	if not holder.has_meta(SideKitDraw.EDGE_META):
+		return
+	var shown: bool = mask[int(holder.get_meta(SideKitDraw.EDGE_META))] & (ROWS_SHOWN | HOUSE_SHOWN) != 0
+	if shown != bool(holder.get_meta(SideKitDraw.MASKED_META, false)):
+		return
+	holder.set_meta(SideKitDraw.MASKED_META, not shown)
+	for layer: Node in holder.get_children():
+		(layer as Node3D).visible = shown and not layer.has_meta("crown_owns")
+	_fade_key = []
 
 func kit_prepared(posed: Dictionary) -> Dictionary:
 	var groups: Dictionary = {}
@@ -580,10 +584,13 @@ func tile_position(tile: Vector4i) -> Vector3:
 	return Vector3(tile.z * SidePieces.TILE - _origin.x * Grid.SIZE, (tile.y - _origin.z) * Grid.LEVEL_HEIGHT, -(tile.w * SidePieces.TILE - _origin.y * Grid.SIZE))
 
 func tiles_waiting() -> bool:
-	return visible and (not _wanted.is_empty() or not _steps.is_empty())
+	return visible and work_waits()
+
+func work_waits() -> bool:
+	return not (_wanted.is_empty() and outdated_tiles.is_empty() and _steps.is_empty())
 
 func building() -> bool:
-	return _fill.filling() or (visible and (not _wanted.is_empty() or not _steps.is_empty() or (_ring_dirty and not _fill.posed.is_empty())))
+	return _fill.filling() or (visible and (work_waits() or (_ring_dirty and not _fill.posed.is_empty())))
 
 func reach_now() -> float:
 	return DrawReach.far_reach(detail, DrawReach.in_eyes())
@@ -623,7 +630,7 @@ func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 		_wanted = waiting()
 		FrameBudget.end(&"side_draw.free")
 	draw_under_body(centre, budget)
-	if _wanted.is_empty() and _steps.is_empty():
+	if not work_waits():
 		return
 	if _near_since < 0:
 		_near_since = Time.get_ticks_msec()
@@ -636,13 +643,18 @@ func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 	var cap: int = mini(left, UPLOAD_USEC)
 	while bytes < BYTES_A_FRAME and Time.get_ticks_usec() - started < cap:
 		if _steps.is_empty():
+			var old: int = outdated_tiles.find_custom(shown_tile)
+			if old < 0 and _wanted.is_empty():
+				old = outdated_tiles.size() - 1
+			if old >= 0:
+				var again: Vector4i = outdated_tiles.pop_at(old)
+				take_steps(again, renew_steps(again))
+				continue
 			if _wanted.is_empty():
 				break
 			var tile: Vector4i = _wanted.pop_front()
 			if not built.has(tile):
-				_steps = upload_steps(tile)
-				_steps.reverse()
-				_steps_tile = tile
+				take_steps(tile, upload_steps(tile))
 			continue
 		bytes += int(_steps.pop_back().call())
 	FrameBudget.end(&"side_draw.upload")
@@ -653,19 +665,26 @@ func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 		_upload_spent.remove_at(0)
 	_upload_spent.append(spent)
 	budget.spent(&"side_draw.near", spent)
-	if _wanted.is_empty() and _steps.is_empty():
+	if not work_waits():
 		_last_near_ms = Time.get_ticks_msec() - _near_since
 		_near_since = -1
 
+func take_steps(tile: Vector4i, steps: Array[Callable]) -> void:
+	_steps = steps
+	_steps.reverse()
+	_steps_tile = tile
+
 func draw_under_body(centre: Vector2, budget: FrameBudget) -> void:
-	if _wanted.is_empty() and _steps.is_empty():
+	if not work_waits():
 		return
 	var body := Rect2(centre - Vector2.ONE * Grid.SIZE, Vector2.ONE * Grid.SIZE * 2.0)
 	var started: int = Time.get_ticks_usec()
 	FrameBudget.begin(&"side_draw.under_body")
-	if not _steps.is_empty() and tile_rect(_steps_tile).intersects(body):
+	if not _steps.is_empty() and shown_tile(_steps_tile) and tile_rect(_steps_tile).intersects(body):
 		while not _steps.is_empty():
 			_steps.pop_back().call()
+	for tile: Vector4i in outdated_tiles.filter(func(old: Vector4i) -> bool: return shown_tile(old) and tile_rect(old).intersects(body)):
+		renew(tile)
 	var at: int = 0
 	while at < _wanted.size():
 		var tile: Vector4i = _wanted[at]
@@ -686,6 +705,8 @@ func draw_near(centre: Vector2) -> void:
 	follow_ring(centre, FrameBudget.new())
 	while not _steps.is_empty():
 		_steps.pop_back().call()
+	for tile: Vector4i in outdated_tiles.duplicate():
+		renew(tile)
 	for tile: Vector4i in _wanted:
 		if not built.has(tile):
 			upload(tile)
@@ -737,23 +758,66 @@ func release(tile: Vector4i) -> void:
 	var node: Node3D = built.get(tile)
 	if node == null:
 		return
-	for child: Node in node.find_children("*", "MultiMeshInstance3D", true, false):
-		var layer := child as MultiMeshInstance3D
-		if layer != null:
-			instances -= layer.multimesh.instance_count
-			layers -= 1
+	uncount(node)
 	instances -= int(node.get_meta(&"bank_pieces", 0))
 	for holder: Node in node.get_children():
-		if bool(holder.get_meta("faded", false)):
-			if attached != null and attached.wall_fade != null:
-				SideKitDraw.count_faded(holder, false, attached.wall_fade.kit_faded_rooms)
+		unfade(holder)
 	built.erase(tile)
+	outdated_tiles.erase(tile)
 	masks.erase(tile)
 	if tile == _steps_tile:
 		_steps.clear()
 	tiles_version += 1
 	remove_child(node)
 	node.queue_free()
+
+func uncount(part: Node) -> void:
+	for child: Node in part.find_children("*", "MultiMeshInstance3D", true, false):
+		var layer := child as MultiMeshInstance3D
+		if layer != null:
+			instances -= layer.multimesh.instance_count
+			layers -= 1
+
+func unfade(holder: Node) -> void:
+	if bool(holder.get_meta("faded", false)) and attached != null and attached.wall_fade != null:
+		SideKitDraw.count_faded(holder, false, attached.wall_fade.kit_faded_rooms)
+
+func renew(tile: Vector4i) -> void:
+	outdated_tiles.erase(tile)
+	for step: Callable in renew_steps(tile):
+		step.call()
+
+func renew_steps(tile: Vector4i) -> Array[Callable]:
+	var steps: Array[Callable] = []
+	var node: Node3D = built.get(tile)
+	var edges := SideKitDraw.outdated_edges(node, catalogue) if node != null else PackedStringArray()
+	if edges.is_empty():
+		return steps
+	var prepared := prepared_of(node.get_meta(&"side_posed"))
+	for edge: String in edges:
+		steps.append(_renew_kits.bind(tile, node, edge, prepared))
+	return steps
+
+func _renew_kits(tile: Vector4i, node: Node3D, edge: String, prepared: Dictionary) -> int:
+	for holder: Node in node.get_children():
+		if str(holder.get_meta(SideKitDraw.KEY_META, "")) == edge:
+			uncount(holder)
+			unfade(holder)
+			node.remove_child(holder)
+			holder.queue_free()
+	var kept := node.get_child_count()
+	if (prepared["groups"] as Dictionary).has(edge):
+		_add_kits(node, kits_of(tile, edge, prepared))
+	for at: int in range(kept, node.get_child_count()):
+		var holder := node.get_child(at)
+		mask_holder(holder, masks[tile])
+		style_part(holder)
+		KitLoad.when_in(ModelMeshes.under(holder), _renew_tile.bind(tile, node.get_instance_id()))
+	tiles_version += 1
+	return 0
+
+static func kits_of(tile: Vector4i, edge: String, prepared: Dictionary) -> Dictionary:
+	return {"tile": tile, "groups": {edge: prepared["groups"][edge]}, "locals": prepared["locals"], "lines": prepared["lines"]}
 
 func upload(tile: Vector4i) -> int:
 	var bytes: int = 0
@@ -782,6 +846,13 @@ func upload_steps(tile: Vector4i) -> Array[Callable]:
 	for bank: Array in posed["banks"] as Array:
 		if bank[1] != null:
 			steps.append(_add_bank.bind(tile, node, bank))
+	var prepared := prepared_of(posed)
+	for edge: String in prepared["groups"]:
+		steps.append(_add_kits.bind(node, kits_of(tile, edge, prepared)))
+	steps.append(_finish_upload.bind(tile, node))
+	return steps
+
+func prepared_of(posed: Dictionary) -> Dictionary:
 	var prepared: Dictionary = kit_prepared(posed)
 	var courses := BuildingIndex.resolved(catalogue, "courses")
 	if not courses.is_empty():
@@ -793,10 +864,7 @@ func upload_steps(tile: Vector4i) -> Array[Callable]:
 			if courses.has(key):
 				prepared["groups"][key] = {}
 				prepared["locals"][key] = k
-	for edge: String in prepared["groups"]:
-		steps.append(_add_kits.bind(node, {"tile": tile, "groups": {edge: prepared["groups"][edge]}, "locals": prepared["locals"], "lines": prepared["lines"]}))
-	steps.append(_finish_upload.bind(tile, node))
-	return steps
+	return prepared
 
 func _add_layer(tile: Vector4i, node: Node3D, key: String, layer_facts: Dictionary, part: Vector2i) -> int:
 	var own: bool = bool(layer_facts["own"])
@@ -878,11 +946,14 @@ static func frame_holder_name(edge: String) -> String:
 
 func style_frames(node: Node3D) -> void:
 	for part: Node in node.get_children():
-		if part.has_meta(FRAME_EDGE_META):
-			style_frame_holder(part as Node3D)
-		for child: Node in part.get_children():
-			if child.has_meta(FRAME_EDGE_META):
-				style_frame_holder(child as Node3D)
+		style_part(part)
+
+func style_part(part: Node) -> void:
+	if part.has_meta(FRAME_EDGE_META):
+		style_frame_holder(part as Node3D)
+	for child: Node in part.get_children():
+		if child.has_meta(FRAME_EDGE_META):
+			style_frame_holder(child as Node3D)
 
 func style_frame_holder(holder: Node3D) -> void:
 	var edge: String = str(holder.get_meta(FRAME_EDGE_META))

@@ -805,7 +805,7 @@ higher than the floor and is seen from outside. If it ends below the top of the 
 the floor leaves the corner open, so the house's post stands whole there and the two stand in each other. A baked post on a side that the house's panels replace is not drawn and does not count.
 
 With Discovery on a baked post counts only while its side is drawn (`SidePieces.stands`, which `SideDraw.shows` asks too): before that the house closes its corner itself, whatever the street has
-there, so the corner tells nothing of a street not yet known. The house's tile is built again when a side its corner relies on comes to be drawn. The fade, the storey the
+there, so the corner tells nothing of a street not yet known. The wall is built again when a side its corner relies on comes to be drawn, or the hidden way beside it is found; the other walls of its tile stand (`SideDraw.renew`). The fade, the storey the
 player stands in and the inside view never change the choice.
 
 **A house is planned at the size its room has, and nothing stretches it.** `size` in a crown is the room's size in cells, and every reader takes it from there: `BuildingIndex.fits`

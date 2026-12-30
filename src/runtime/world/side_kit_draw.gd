@@ -14,6 +14,7 @@ const CORNER_WALL: float = 0.7
 const POST_SHORT: float = 0.05
 const WALL_DEEP: float = 1.0
 const CLOSED_META: StringName = &"side_kit_closed"
+const KEY_META: StringName = &"side_kit_key"
 const MASKED_META: StringName = &"side_kit_masked"
 const NATURAL_STONE: String = "natural"
 
@@ -619,7 +620,7 @@ static func along_side(layout: MapLayout, id: String, side: int, line: Vector3, 
 static func shifted_spans(spans: Array, shift: float) -> Array:
 	return spans.map(func(span: Dictionary) -> Dictionary: return span.merged({"from": TypedRead.num(span, "from") + shift, "to": TypedRead.num(span, "to") + shift}, true))
 
-static func spans_beside(pieces: SidePieces, catalogue: MapCatalogue, edge: String, id: String, side: int, line: Vector3, tile: Vector4i) -> Array:
+static func spans_beside(pieces: SidePieces, catalogue: MapCatalogue, edge: String, id: String, side: int, line: Vector3, tile: Vector4i, neighbours: Array[String]) -> Array:
 	var house_finishes := BuildingIndex.resolved(catalogue, "finishes")
 	var tangent := Vector3.UP.cross(RectIndex.side_normal(side))
 	var beside: Array = []
@@ -630,6 +631,7 @@ static func spans_beside(pieces: SidePieces, catalogue: MapCatalogue, edge: Stri
 		if SidePieces.sides_of(key).any(func(face: Array) -> bool: return str(face[0]) != id and finishes.has(face[0])):
 			continue
 		var middle := pieces.way_middle(catalogue.layout, key, id, side) - Vector3(tile.z * SidePieces.TILE, 0, -tile.w * SidePieces.TILE)
+		neighbours.append(key)
 		beside.append_array(shifted_spans(edge_spans(catalogue, pieces, key), (middle - line).dot(tangent)))
 	return beside
 
@@ -722,7 +724,7 @@ static func wall_bed(catalogue: MapCatalogue, rooms: PackedStringArray, level: i
 	return bed
 
 static func join_corner(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue, id: String,
-		seat: Vector3, line: Vector3, half: float, stretch: Vector2, spans: Array, bed: float, tile: Vector4i, bases: Array[AABB], finish: Dictionary) -> PackedStringArray:
+		seat: Vector3, line: Vector3, half: float, stretch: Vector2, spans: Array, bed: float, tile: Vector4i, bases: Array[AABB], finish: Dictionary, neighbours: Array[String]) -> PackedStringArray:
 	var relied := PackedStringArray()
 	var side := int(seat.z)
 	var rect := catalogue.layout.rect_of(id)
@@ -744,13 +746,16 @@ static func join_corner(holder: Node3D, pieces: SidePieces, catalogue: MapCatalo
 		var open := PackedStringArray()
 		if borrowed:
 			var across := walls_across(catalogue, pieces, id, side, next)
+			neighbours.append_array(across.keys())
 			if across.is_empty():
 				continue
 			for key: String in across:
 				if not across[key]:
 					open.append(key)
-		elif not walled_at(edge_spans(catalogue, pieces, edge), pieces.stretch_of(catalogue.layout, edge, id), next, RectIndex.side_line(rect, side)):
-			continue
+		else:
+			neighbours.append(edge)
+			if not walled_at(edge_spans(catalogue, pieces, edge), pieces.stretch_of(catalogue.layout, edge, id), next, RectIndex.side_line(rect, side)):
+				continue
 		var corner := line + RectIndex.side_normal(next) * half
 		if not tile_holds(corner, next):
 			continue
@@ -1303,6 +1308,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var walled: bool = reading[2]
 		var holder := Node3D.new()
 		holder.name = EDGE_PREFIX + edge.replace(":", "_").replace("|", "__") + (WALLED_READING if walled else "")
+		holder.set_meta(KEY_META, edge)
 		if locals.has(edge):
 			holder.set_meta(EDGE_META, int(locals[edge]))
 		if pieces.frame_ways.has(edge):
@@ -1361,7 +1367,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var paints := seats.is_empty() and not holder.has_meta(InsideOnly.META) and not PaintedArch.face_on(catalogue, edge).is_empty()
 		var joins := seats.is_empty() and JoinedWalls.joined_on(edge)
 		if not seats.is_empty() or hides_way or paints or joins:
-			holder.set_meta(CLOSED_META, [edge, side_state(catalogue, edge), PackedStringArray()])
+			hold_state(holder, catalogue, edge)
 		if not spans.is_empty():
 			var bed := wall_bed(catalogue, edge_rooms, tile.y, seats[0].x)
 			var way := TypedRead.dict(WayRecords.sides(catalogue), edge) if course.is_empty() else TypedRead.dict(course, "way")
@@ -1384,16 +1390,19 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 						framing = TypedRead.arr(TypedRead.dict(finishes, id), "framing")
 						windows = TypedRead.arr(TypedRead.dict(TypedRead.dict(finishes, id), "windows"), int(seats[0].z))
 			var beside: Array = []
+			var relied := PackedStringArray()
+			var neighbours: Array[String] = []
 			if owners == 1:
 				windows = along_side(catalogue.layout, owner, int(seats[0].z), boundary, tile, windows)
 				if not windows.is_empty():
-					beside = spans_beside(pieces, catalogue, edge, owner, int(seats[0].z), boundary, tile)
+					beside = spans_beside(pieces, catalogue, edge, owner, int(seats[0].z), boundary, tile, neighbours)
 			if owners == 1 and seats.size() == 1 and upper_rooms.is_empty():
-				var relied := join_corner(holder, pieces, catalogue, owner, seats[0], boundary, line_at.w,
-					pieces.stretch_of(catalogue.layout, edge, owner), spans, bed, tile, bases, TypedRead.dict(finishes, owner))
-				if not relied.is_empty():
-					holder.set_meta(CLOSED_META, [edge, side_state(catalogue, edge, relied), relied])
-					follow_edges(pieces, relied, tile)
+				relied = join_corner(holder, pieces, catalogue, owner, seats[0], boundary, line_at.w,
+					pieces.stretch_of(catalogue.layout, edge, owner), spans, bed, tile, bases, TypedRead.dict(finishes, owner), neighbours)
+			var closing := PackedStringArray(neighbours.filter(func(key: String) -> bool: return not hidden_ways(catalogue, key).is_empty()))
+			if not relied.is_empty() or not closing.is_empty():
+				hold_state(holder, catalogue, edge, relied, closing)
+				follow_edges(pieces, relied + closing, tile)
 			if owners == 1 and finish.get_shader_parameter("plank_siding") == true and framing.is_empty():
 				framing = ["battens"]
 			if owners == 1 and seats.size() == 1:
@@ -1576,18 +1585,34 @@ static func edge_spans(catalogue: MapCatalogue, pieces: SidePieces, edge: String
 		return spans
 	return closed_spans(spans)
 
+static func hold_state(holder: Node, catalogue: MapCatalogue, edge: String, relied := PackedStringArray(), closing := PackedStringArray()) -> void:
+	holder.set_meta(CLOSED_META, [edge, side_state(catalogue, edge, relied, closing), relied, closing])
+
 static func outdated(node: Node3D, catalogue: MapCatalogue) -> bool:
+	return node.get_children().any(func(holder: Node) -> bool: return holder_outdated(holder, catalogue))
+
+static func outdated_edges(node: Node3D, catalogue: MapCatalogue) -> PackedStringArray:
+	var edges := PackedStringArray()
 	for holder: Node in node.get_children():
-		if holder.has_meta(CLOSED_META):
-			var held: Array = holder.get_meta(CLOSED_META)
-			var relied: PackedStringArray = held[2]
-			if side_state(catalogue, str(held[0]), relied) != held[1]:
-				return true
-	return false
+		if holder_outdated(holder, catalogue):
+			var edge: String = holder.get_meta(KEY_META)
+			if edge not in edges:
+				edges.append(edge)
+	return edges
+
+static func holder_outdated(holder: Node, catalogue: MapCatalogue) -> bool:
+	if not holder.has_meta(CLOSED_META):
+		return false
+	var held: Array = holder.get_meta(CLOSED_META)
+	var relied: PackedStringArray = held[2]
+	var closing: PackedStringArray = held[3]
+	return side_state(catalogue, str(held[0]), relied, closing) != held[1]
 
 static func follow_edges(pieces: SidePieces, keys: PackedStringArray, tile: Vector4i) -> void:
 	for key: String in keys:
-		var edge := pieces.edge_index[key]
+		var edge: int = pieces.edge_index.get(key, -1)
+		if edge < 0:
+			continue
 		pieces.add_room_tile(pieces.room_a[edge], tile)
 		pieces.add_room_tile(pieces.room_b[edge], tile)
 
@@ -1597,8 +1622,8 @@ static func standing_of(catalogue: MapCatalogue, keys: PackedStringArray) -> Arr
 	var pieces := SidePieces.of(BakedEdges.of(catalogue))
 	return Array(keys).map(func(key: String) -> bool: return pieces.stands(pieces.edge_index[key], catalogue))
 
-static func side_state(catalogue: MapCatalogue, edge: String, relied := PackedStringArray()) -> Array:
-	return standing_of(catalogue, relied) + [closes_edge(catalogue, edge), blind_rooms(catalogue, edge), PaintedArch.shown_on(catalogue, edge)] \
+static func side_state(catalogue: MapCatalogue, edge: String, relied := PackedStringArray(), closing := PackedStringArray()) -> Array:
+	return standing_of(catalogue, relied) + Array(closing).map(func(key: String) -> bool: return closes_edge(catalogue, key)) + [closes_edge(catalogue, edge), blind_rooms(catalogue, edge), PaintedArch.shown_on(catalogue, edge)] \
 		+ JoinedWalls.whole_on(catalogue, edge) + HouseWays.side_state(catalogue, edge)
 
 func add_open_form(holder: Node3D, whole: MultiMeshInstance3D, mesh_name: String, facts: Dictionary, form: Dictionary, row: Array) -> Vector2i:

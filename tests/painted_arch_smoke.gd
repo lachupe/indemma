@@ -181,10 +181,10 @@ func found_from_another_room() -> void:
 	draw.built[HOME_TILE] = tile
 	draw.masks[HOME_TILE] = PackedByteArray()
 	draw.follow_discovery()
-	check(draw.built.has(HOME_TILE), "nothing found, its wall stands")
+	check(not draw.outdated_tiles.has(HOME_TILE), "nothing found, its wall stands")
 	policy.learn("alley", "south")
 	draw.follow_discovery()
-	check(not draw.built.has(HOME_TILE), "found from the other room's side, the painted wall is built again")
+	check(draw.outdated_tiles.has(HOME_TILE), "found from the other room's side, the painted wall is built again")
 	check(not PaintedArch.shown_on(map, PLAIN_EDGE), "and has no painted door")
 	draw.free()
 	forget_roofs()

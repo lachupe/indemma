@@ -434,10 +434,10 @@ func told_from_another_tile() -> void:
 	draw.built[HOME_TILE] = tile
 	draw.masks[HOME_TILE] = PackedByteArray()
 	draw.follow_discovery()
-	check(draw.built.has(HOME_TILE), "nothing learnt, the wall stands")
+	check(not draw.outdated_tiles.has(HOME_TILE), "nothing learnt, the wall stands")
 	policy.visit("lane")
 	draw.follow_discovery()
-	check(not draw.built.has(HOME_TILE), "a visit to the room beyond, whose own walls lie in another tile, builds the wall again")
+	check(draw.outdated_tiles.has(HOME_TILE), "a visit to the room beyond, whose own walls lie in another tile, builds the wall again")
 	draw.free()
 	roofs().erase("home")
 

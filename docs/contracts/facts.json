@@ -10485,6 +10485,24 @@
    "state": "settled"
   },
   {
+   "id": "side.wall_state",
+   "sees": "what a house wall was drawn from that Discovery can change (its own ways, the posts it relies on, the neighbours whose hidden way it reads); out of date, that wall alone is built again while its tile stands",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/side_kit_draw.gd:hold_state",
+   "record": "",
+   "readers": [
+    "src/runtime/world/side_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/wall_renewal_smoke.gd"
+   ],
+   "drawn_check": "tests/wall_renewal_smoke.gd (a door found: its wall and the wall that ended against it are new, every other wall is the same node, and the tile equals one built new)",
+   "ticket": "PERF.205",
+   "state": "settled"
+  },
+  {
    "id": "room.card",
    "sees": "the room card's title and its line: the room the body stands in; where no map room stands for MUME's (no position, or a room the map lacks: FIX.1081) everything MUME's Room.Info, Room.Chars and MMapper.Room.Contents told of it (name, description, terrain, area, exits, people, things); the away card (At the menu, Rented, Quit, Disconnected, In the void) with its one line, or an empty card while no room stands to be shown",
    "stage": "6 game",
