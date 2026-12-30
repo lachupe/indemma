@@ -113,6 +113,11 @@ buttons do, take a free place only and stand below every other button (`PRIORITY
 give their place first; a hidden door gets none. A remembered "locked" is dropped by an unlock, pick, bash or break
 door command, typed or pressed (`ActionModel.note_door_dealt_with`, `tests/door_row_smoke.gd`).
 
+While the character is thirsty and a drink container is known to be carried or worn, "Drink · WORD" stands on the bar and a
+click sends `drink WORD`; hunger does the same with "Eat · WORD" for carried food (`NeedOffers`, `need_offers.gd`,
+MAPEDIT.1792). Both take only a free place below every `#quick` button, send nothing by themselves and leave when the need
+ends or nothing carried answers it.
+
 The same bar holds the saved place buttons (FEAT.370). `#quick -room [ID]|-mob WORD|-item WORD [-pri N] LABEL=COMMAND` is a
 rule of core.txt (`-char`: the character's file) that stands only while the body is in that room, a mob that answers to WORD
 is there (`RoomChars.answering()`, players left out), or a thing on the ground answers to it. `QuickLine` is the one parser

@@ -1,6 +1,7 @@
 class_name EffectsStrip
 extends Control
 
+signal refreshed
 
 const BRIGHT_SECONDS: float = 2.0
 const FADED_SECONDS: float = 15.0
@@ -675,6 +676,7 @@ func refresh() -> void:
 	if visible != show:
 		visible = show
 	arrange()
+	refreshed.emit()
 
 func column_of(found: Array[Dictionary], at: float) -> Array[Dictionary]:
 	var kept: Array[Dictionary] = []
