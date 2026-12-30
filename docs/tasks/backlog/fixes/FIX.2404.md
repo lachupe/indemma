@@ -26,3 +26,7 @@ Capture rooms: 38534
 ## Note 2026-12-30
 
 2026-12-30: FIX.2390 (e8766e7417) no longer pins room 38534 in face_rows_smoke; it picks short walls by rule. Its reviewer read the quoted failures as a stale check, not a wall fault; this was not checked in game. Look at 38534 south before closing either way.
+
+## Note 2026-12-30
+
+30 Dec, Bugfixing: read as a stale check, not a fault of the game: at 38534 south the wall (6.35) is taller than the drop (4.60), and the run found no rock face beside the doorway; face_rows_smoke passes on fix/reds-1230 (results fix-reds-1230-1230-180237-2086228). Not proven: a picture of the doorway, and which bake raised the wall.
