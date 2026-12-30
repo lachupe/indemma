@@ -5,12 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 requests: ["FIX.2333"]
 verification: {"visual": "No wall of one building stands inside the other at 2247/2248 and 18794/18795"}
 topic_plan: "self"
 fast_check: "tests.test_place_walls"
 deep_check: "pictures after a bake"
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+stage: "in-progress"
+branch: "mapedit/next-1230"
+worktree: "mume3d-last-mapedits-1229"
+stage_note: "after FIX.2333 and FIX.2366"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/next-1230", "started": "2026-12-30T00:14:21Z"}
 ---
 
 # MAPEDIT.1774 — Two pairs of buildings overlap at a corner: 2247/2248 and 18794/18795
