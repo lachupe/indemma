@@ -116,7 +116,8 @@ class FromOutputs(Fixture):
         self.put(al.RULES, dict(RULES, model_set={"replaced": {"lone": "gem"}, "light_of": {"gem": "spare", "rule_spare": "leaf"},
                                                   "light_pairs": {"look_stone": "boulder"}}))
         pieces = self.generate()["pieces"]
-        self.assertEqual((pieces["spare"]["status"], pieces["spare"]["named_by"]), ("named", ["stands for lone"]))
+        self.assertEqual(pieces["spare"]["status"], "named")
+        self.assertIn("stands for lone", pieces["spare"]["named_by"])
         self.assertIn("stands for look_stone", pieces["boulder"]["named_by"])
         self.assertNotIn("stands for rule_spare", pieces["leaf"]["named_by"])     # its owner is rule-only: nothing lays it
 

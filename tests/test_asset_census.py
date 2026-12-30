@@ -20,7 +20,6 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
 import asset_census as ac  # noqa: E402
 import asset_list  # noqa: E402
-from bake.shared import godot_variant  # noqa: E402
 
 PACKS = [("p", "assets/p", None), ("creatures", "assets/creatures", None)]
 CATALOGUE = {"community_models": [], "neutral": {"models": []},
@@ -284,6 +283,7 @@ class ScratchTree(unittest.TestCase):
         self.assertEqual(statuses["assets/p/post_low_Image_0.jpg"], "used")
 
     def test_a_hand_placed_model_outside_the_release_set_fails_the_check(self):
+        from bake.shared import godot_variant
         self.put("data/props/imported_pieces.json", json.dumps({"pieces": {"loom": {"path": "res://assets/p/loom.glb"}}}), True)
         self.put("data/props/rules.json", json.dumps({"kinds": {"loom": {"pieces": [{"piece": "loom"}]}}}), True)
         self.put("assets/p/loom.glb", b"glTF")
