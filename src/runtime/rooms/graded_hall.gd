@@ -1,11 +1,9 @@
 extends RefCounted
 
-
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
 
 const SINK := 0.05
-const BEHIND := 0.45
 const LEAST := 0.02
 const STEP := 0.2
 const BODY := 0.52
@@ -15,7 +13,6 @@ const CROWN_DOWN := 0.28
 const HEAD_UNDER := 0.62
 const HEAD_ROOM := 3.6
 const OVER := 0.05
-const SLIVER := 0.1
 const POST := Vector2(0.74, 0.48)
 const POST_IN := 0.61
 const POST_OUT := 0.33
@@ -53,11 +50,9 @@ static func measure(view: MapRoomView, catalogue: MapCatalogue, plan: Dictionary
 			or (plan["hole"] as Rect2).has_area():
 		return {}
 	var openings: Array[Array] = []
-	var runs: Array[Array] = []
 	for side: int in 4:
 		openings.append(passages(catalogue, view.id, side))
-		runs.append(wall_runs(catalogue, view.id, side))
-	return lay(plan, edge, openings, runs, TypedRead.num(plan, "scale", 1.0))
+	return lay(plan, edge, openings, TypedRead.num(plan, "scale", 1.0))
 
 
 static func fit(view: MapRoomView, catalogue: MapCatalogue, plan: Dictionary) -> void:
@@ -89,20 +84,7 @@ static func along_side(stretch: Vector2, span: Vector2, side: int) -> Vector2:
 	return placed if side < 2 else Vector2(-placed.y, -placed.x)
 
 
-static func wall_runs(catalogue: MapCatalogue, id: String, side: int) -> Array:
-	var ways := BakedEdges.of(catalogue)
-	var pieces := SidePieces.of(ways) if ways != null and ways.loaded() else null
-	var found: Array = []
-	if pieces == null:
-		return found
-	var layout := catalogue.layout
-	var floor := SpaceRead.floor_in_frame(layout, id, layout.frame_of(id))
-	for key: String in pieces.keys_along(ways, layout, id, side):
-		found.append_array(pieces.own_wall_runs(layout, id, key, floor))
-	return found
-
-
-static func lay(plan: Dictionary, edge: PackedFloat32Array, openings: Array[Array], runs: Array[Array], scale: float) -> Dictionary:
+static func lay(plan: Dictionary, edge: PackedFloat32Array, openings: Array[Array], scale: float) -> Dictionary:
 	var feet: Dictionary[String, float] = {}
 	var fields: Array[Array] = []
 	var heads: Array[Array] = []
@@ -113,48 +95,34 @@ static func lay(plan: Dictionary, edge: PackedFloat32Array, openings: Array[Arra
 	for side: int in 4:
 		var closed := RoomCeiling.runs_less(Vector2(-half, half), openings[side])
 		var local := posmod(side + TypedRead.int_of(plan, "turn"), 4)
+		var bears := local % 2 == 1
 		if closed.is_empty() or RoomCeiling.side_of(plan, local) == RoomCeiling.MOUTH:
 			continue
+		if not bears and closed.all(func(run: Vector2) -> bool: return lowest(edge, at(side, run.x, half), at(side, run.y, half)) >= -LEAST):
+			continue
 		var top := maxf(TypedRead.num(plan, "edge"), TypedRead.num_of(TypedRead.arr(plan, "tops")[side])) + OVER
-		var skirt := TypedRead.num_of(TypedRead.arr(plan, "skirts")[side], -1.0)
 		var stations := bearings(plan, local)
 		for station: float in stations:
 			var pier := Vector2(station, station) + Vector2(-0.5, 0.5) * DwarvenHall.PILASTER_WIDTH
 			if closed.any(func(run: Vector2) -> bool: return run.x <= pier.x and pier.y <= run.y):
 				feet[foot_key(local, stations[station])] = foot(edge, side, pier, scale)
-		var own: Array[Vector2] = []
-		var before := fields.size()
-		for run: Array in runs[side]:
-			var stretch := Vector2(TypedRead.num_of(run[0]), TypedRead.num_of(run[1]))
-			var wall := TypedRead.num_of(run[2]) / scale
-			own.append(stretch)
-			if wall < top - LEAST:
-				fields.append([side, stretch.x, stretch.y, snappedf(wall - BEHIND, 0.01), top])
 		for run: Vector2 in closed:
-			for bare: Vector2 in RoomCeiling.runs_less(run, own):
-				if bare.y - bare.x < SLIVER:
-					continue
-				if lowest(edge, at(side, bare.x, half), at(side, bare.y, half)) < -LEAST:
-					fields.append([side, bare.x, bare.y, foot(edge, side, bare, scale), top])
-					var bays := ceili((bare.y - bare.x) / BAY)
-					for bay: int in bays:
-						var from := lerpf(bare.x, bare.y, float(bay) / bays)
-						var to := lerpf(bare.x, bare.y, float(bay + 1) / bays)
-						plinths.append([side, from, to, snappedf(floor_at(edge, at(side, from, half)) / scale - SINK, 0.01),
-							snappedf(floor_at(edge, at(side, to, half)) / scale - SINK, 0.01)])
-				elif skirt >= 0.0:
-					fields.append([side, bare.x, bare.y, skirt, top])
-			if local % 2 == 0 and run.y - run.x > POSTED and lowest(edge, at(side, run.x, half), at(side, run.y, half)) < -LEAST:
+			crowns.append([side, run.x, run.y, top])
+			var bays := ceili((run.y - run.x) / BAY - LEAST)
+			for bay: int in bays:
+				var from := lerpf(run.x, run.y, float(bay) / bays)
+				var to := lerpf(run.x, run.y, float(bay + 1) / bays)
+				fields.append([side, from, to, foot(edge, side, Vector2(from, to), scale), top])
+				plinths.append([side, from, to, snappedf(floor_at(edge, at(side, from, half)) / scale - SINK, 0.01),
+					snappedf(floor_at(edge, at(side, to, half)) / scale - SINK, 0.01)])
+			if not bears and run.y - run.x > POSTED:
 				for along: float in [run.x + POST_IN, run.y - POST_IN]:
 					posts.append([side, along, foot(edge, side, Vector2(along, along) + Vector2(-0.5, 0.5) * POST.x, scale), top])
-		if fields.size() > before:
-			for run: Vector2 in closed:
-				crowns.append([side, run.x, run.y, top])
-			if local % 2 == 1:
-				for hole: Vector2 in openings[side]:
-					var clear := reach(edge, at(side, hole.x, half), at(side, hole.y, half)).y / scale + HEAD_ROOM
-					var under := minf(maxf(springing(plan, local) - HEAD_UNDER, clear), top - CROWN_DOWN - CROWN_TALL * 0.5)
-					heads.append([side, hole.x, hole.y, snappedf(under, 0.01), top])
+		if bears:
+			for hole: Vector2 in openings[side]:
+				var clear := reach(edge, at(side, hole.x, half), at(side, hole.y, half)).y / scale + HEAD_ROOM
+				var under := minf(maxf(springing(plan, local) - HEAD_UNDER, clear), top - CROWN_DOWN - CROWN_TALL * 0.5)
+				heads.append([side, hole.x, hole.y, snappedf(under, 0.01), top])
 	return {"feet": feet, "fields": fields, "heads": heads, "crowns": crowns, "posts": posts, "plinths": plinths}
 
 
@@ -208,7 +176,7 @@ static func build(tool: SurfaceTool, plan: Dictionary, uv: Vector2) -> void:
 		course(tool, section_of(plan, crown[0], crown[1], crown[2]), level - CROWN_TALL * 0.5, level + CROWN_TALL * 0.5, CROWN, 0.94)
 	for plinth: Array in TypedRead.arr(grade, "plinths"):
 		var section := section_of(plan, plinth[0], plinth[1], plinth[2])
-		var run := section[1] - section[0] + Vector3.UP * (plinth[4] - plinth[3])
+		var run: Vector3 = section[1] - section[0] + Vector3.UP * (plinth[4] - plinth[3])
 		tool.set_color(Color(0.9, 0.9, 0.9))
 		HouseKitCrown.append_box(tool, Vector3.ONE, Transform3D(Basis(run, Vector3.UP * PLINTH, section[2] * CROWN),
 			section[0] + run * 0.5 + Vector3.UP * (plinth[3] + PLINTH * 0.5)))

@@ -1,16 +1,13 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-
 const Ceiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const Hall = preload("res://src/runtime/rooms/dwarven_hall.gd")
 const Graded = preload("res://src/runtime/rooms/graded_hall.gd")
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 
 const ORIGIN := 1.5333
-const NORTH := [[-8.0, -6.4, 1.38], [-6.4, -4.8, 3.77]]
-const SOUTH := [[1.6, 3.2, 4.99], [3.2, 4.8, 3.84], [4.8, 6.4, 2.0], [6.4, 8.0, 1.38]]
-const WEST := [[0.0, 8.0, 1.54]]
+const ALONG_51 := Vector2(-8.0, -1.6)
 
 
 func floor_of(u: float) -> float:
@@ -43,10 +40,12 @@ func hall_plan(turn: int = 0) -> Dictionary:
 
 func graded_plan(turn: int = 0) -> Dictionary:
 	var plan := hall_plan(turn)
-	var openings: Array[Array] = [[Vector2(-8, 0)], [], [Vector2(-8, 0)], [Vector2(-8, 1.6)]]
-	var runs: Array[Array] = [WEST, NORTH, [], SOUTH]
-	plan["grade"] = Graded.lay(plan, ramp(), openings, runs, 1.0)
+	plan["grade"] = Graded.lay(plan, ramp(), openings(), 1.0)
 	return plan
+
+
+func openings() -> Array[Array]:
+	return [[Vector2(-8, 0)], [], [Vector2(-8, 0)], [ALONG_51]]
 
 
 func check_piers() -> void:
@@ -70,16 +69,13 @@ func closed_at(plan: Dictionary, side: int, along: float, height: float) -> bool
 	for field: Array in plan["grade"]["fields"]:
 		if field[0] == side and field[1] <= along and along <= field[2] and field[3] <= height and height <= field[4]:
 			return true
-	for run: Array in ([WEST, NORTH, [], SOUTH] as Array[Array])[side]:
-		if run[0] <= along and along <= run[1] and height <= run[2]:
-			return true
 	return false
 
 
 func check_sides() -> void:
 	var plan := graded_plan()
 	for side: int in [0, 1, 3]:
-		var low := {0: 0.0, 1: -8.0, 3: 1.6}[side] as float
+		var low := {0: 0.0, 1: -8.0, 3: -1.6}[side] as float
 		var along := low + 0.05
 		while along < 8.0:
 			var here := Graded.floor_at(ramp(), Graded.at(side, along, 8.0))
@@ -92,7 +88,7 @@ func check_sides() -> void:
 			along += 0.1
 	check(plan["grade"]["fields"].all(func(field: Array) -> bool: return field[0] != 0 or field[1] >= 0.0), "The passage to 97325 stays open")
 	for head: Array in plan["grade"]["heads"]:
-		check(head[0] == 3 and head[1] == -8.0 and head[2] == 1.6, "Only the passage to 51 has a beam over it")
+		check(head[0] == 3 and ALONG_51.is_equal_approx(Vector2(head[1], head[2])), "Only the passage to 51 has a beam over it")
 		check(head[3] - ORIGIN >= 3.62, "The way to 51 keeps its head room: %.2f" % [head[3] - ORIGIN])
 	check(plan["grade"]["heads"].size() == 1 and plan["grade"]["posts"].size() == 2, "One beam and the two posts of the west wall")
 	for post: Array in plan["grade"]["posts"]:
@@ -103,10 +99,8 @@ func check_high_passage() -> void:
 	var raised := ramp()
 	for i: int in range(ReliefMaths.GRID_AT, raised.size()):
 		raised[i] += 0.3
-	var openings: Array[Array] = [[Vector2(-8, 0)], [], [Vector2(-8, 0)], [Vector2(-8, 1.6)]]
-	var runs: Array[Array] = [WEST, NORTH, [], SOUTH]
 	var plan := hall_plan()
-	var head: Array = Graded.lay(plan, raised, openings, runs, 1.0)["heads"][0]
+	var head: Array = Graded.lay(plan, raised, openings(), 1.0)["heads"][0]
 	check(head[3] >= ORIGIN + 0.3 + 3.59 and head[3] < head[4], "The beam rises to leave head room: %.2f" % [head[3] - ORIGIN - 0.3])
 
 
@@ -121,7 +115,7 @@ func check_mesh() -> void:
 	var free := true
 	for point: Vector3 in points:
 		var west := point.x < -7.0 and point.z > 0.1 and point.z < 6.5
-		var south := point.z > 6.7 and point.x > -1.5 and point.x < 7.0
+		var south := point.z > 6.7 and point.x > 1.7 and point.x < 7.0
 		if point.y < ORIGIN + 3.45 and (west or south or (point.x > 7.0 and absf(point.z) < 6.0)):
 			free = false
 	check(free, "No stone stands in the three passages")
@@ -130,6 +124,23 @@ func check_mesh() -> void:
 		if absf(point.z) < 6.0 and absf(point.x) < 6.8 and point.y < ORIGIN + 3.0:
 			floated += 1
 	check(floated == 0, "Nothing hangs out in the hall")
+	for turn: int in [0, 2]:
+		var turned := graded_plan(turn)
+		var faces := Ceiling.mesh_for(turned).get_faces()
+		for out: float in [6.9, 7.3, 7.7, 7.9]:
+			var point := Vector3(4.8, ORIGIN, out)
+			var clear := over(faces, Basis(Vector3.UP, -turn * PI / 2.0) * point)
+			check(clear >= 3.6 and clear < 6.0, "The way to 51 is clear to 3.6 m at %.1f: %.2f" % [out, clear])
+
+
+func over(faces: PackedVector3Array, from: Vector3) -> float:
+	var least := INF
+	for i: int in range(0, faces.size(), 3):
+		var hit: Variant = Geometry3D.ray_intersects_triangle(from, Vector3.UP, faces[i], faces[i + 1], faces[i + 2])
+		if hit is Vector3:
+			var at: Vector3 = hit
+			least = minf(least, at.y - from.y)
+	return least
 
 
 func check_lamps() -> void:

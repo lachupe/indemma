@@ -2648,7 +2648,7 @@ static func add_springing_ribs(surface: SurfaceTool, plan: Dictionary, uv: Vecto
 	var reach: float = width * 0.8
 	var haunch: float = reach + width
 	for side: int in [1, 3]:
-		if side_of(plan, side) != OPEN or side_runs_on(plan, side):
+		if side_of(plan, side) != OPEN or side_runs_on(plan, side) or GradedHall.springs(plan, side):
 			continue
 		var outer: float = -half if side == 1 else half
 		var inner: float = outer - signf(outer) * reach
