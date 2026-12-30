@@ -57,6 +57,8 @@ const AT_FEET: float = 1.0
 const LOOT_SPACING: float = 1.2
 const NORMALS: Array[Vector3] = [Vector3(-1, 0, 0), Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(0, 0, 1)]
 
+signal shown_changed
+
 var ctx: Contexts = null
 var contents: Node = null
 var shown: Array[Dictionary] = []
@@ -112,6 +114,7 @@ func _lay_on_ground(_server_id: int, _objects: Array) -> void:
 
 func forget() -> void:
 	clear_shown()
+	shown_changed.emit()
 	shown_room = ""
 	_menu_index = -1
 	if ctx != null and ctx.session.occupants != null:
@@ -172,6 +175,10 @@ func _belongs_to(room: String) -> bool:
 	return contents.is_for_room(server)
 
 func refresh() -> void:
+	_lay_things()
+	shown_changed.emit()
+
+func _lay_things() -> void:
 	clear_shown()
 	_dirty = false
 	shown_room = ctx.body.room()
@@ -625,11 +632,23 @@ func index_at(point: Vector2) -> int:
 	return int(record["index"]) if not record.is_empty() else -1
 
 func fallen_at(point: Vector2) -> Dictionary:
-	if ctx == null or ctx.session.occupants == null:
-		return {}
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null:
 		return {}
+	for one: Dictionary in fallen():
+		var figure: EntityView = one["node"]
+		var box: AABB = RoomCorpses.box_of(one["corpse"] as RoomCorpses.Corpse)
+		var held: float = figure.sizing.held
+		var drawn: Rect2 = PropTooltip.screen_rect(camera, figure.global_transform, AABB(box.position * held, box.size * held))
+		if drawn.has_area() and drawn.grow(PropTooltip.SLACK).has_point(point):
+			return one
+	return {}
+
+## The corpses lying here that the room does not list yet, newest first.
+func fallen() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if ctx == null or ctx.session.occupants == null:
+		return out
 	var occupants: RoomOccupants = ctx.session.occupants
 	var newer: int = 0
 	for at: int in range(occupants.corpses.here.size() - 1, -1, -1):
@@ -640,11 +659,25 @@ func fallen_at(point: Vector2) -> Dictionary:
 		var figure: EntityView = corpse.body()
 		if figure == null or figure == occupants.player or not figure.is_visible_in_tree() or occupants.id_of(figure) >= 0:
 			continue
-		var box: AABB = RoomCorpses.box_of(corpse)
-		var held: float = figure.sizing.held
-		var drawn: Rect2 = PropTooltip.screen_rect(camera, figure.global_transform, AABB(box.position * held, box.size * held))
-		if drawn.has_area() and drawn.grow(PropTooltip.SLACK).has_point(point):
-			return {"word": "corpse" if newer == 1 else "%d.corpse" % newer, "title": "corpse of %s" % corpse.title}
+		out.append({"node": figure, "label": figure.plate, "corpse": corpse,
+			"word": "corpse" if newer == 1 else "%d.corpse" % newer, "title": "corpse of %s" % corpse.title})
+	return out
+
+## Every thing drawn here that a click acts on: what index_at() and fallen_at() pick from.
+func drawn_things() -> Array[Dictionary]:
+	var out: Array[Dictionary] = fallen()
+	if ctx == null or shown_room != ctx.body.room() or not belongs():
+		return out
+	for record: Dictionary in shown:
+		var node: Variant = record.get("node")
+		if is_instance_valid(node) and (node as Node3D).is_visible_in_tree():
+			out.append(record)
+	return out
+
+func drawn_thing(index: int) -> Dictionary:
+	for record: Dictionary in shown:
+		if int(record.get("index", -1)) == index:
+			return record
 	return {}
 
 func node_of(index: int) -> Node3D:

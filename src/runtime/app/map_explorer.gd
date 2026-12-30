@@ -992,6 +992,7 @@ func setup_ui() -> void:
 	hud.info.exit_clicked.connect(_on_info_exit_clicked)
 	hud.place_button.pressed.connect(_on_place_button_pressed)
 	hud.info.place_card_requested.connect(_on_place_button_pressed)
+	hud.things_peek_changed.connect(world_hover.outlines.reveal)
 	hud.exits_peek_changed.connect(func(on: bool) -> void:
 		if on:
 			session_controller.run_line("exits"))
@@ -1005,6 +1006,7 @@ func setup_ui() -> void:
 	thing_card.held = input_controller.flee_held
 	add_child(ground_loot)
 	ground_loot.bind(contexts, hud, objects_view, room_objects, console.propose)
+	world_hover.outlines.bind(contexts, thing_card, ground_loot)
 	commands.setup()
 	examine_popup.bind_contexts(contexts)
 	hud.add_overlay(examine_popup)

@@ -9,7 +9,7 @@ extends Node
 # long as the key is held), and not at all when `spoiled_by_other_key` and another key came while it was down. A key
 # asks with `#peek NAME` as its press binding: the runner hands its Hold here (HeldKeys knows when it ends, cut off
 # included). NAME is a peek, or a group of peeks shown by one key, each with its own delay: `reveal` is what Alt shows
-# (the lines' times at 0.2 s, FEAT.485; the key hints at 3 s). Nothing here reads a key.
+# (the lines' times at 0.2 s, FEAT.485; the key hints at 3 s; the room's usable things at once). Nothing here reads a key.
 #
 # Only the left Alt with no Ctrl counts for a peek held on Alt: AltGr, on European layouts, arrives as Ctrl+Alt or as
 # the right Alt, and typing a character with it must show nothing.
@@ -19,8 +19,9 @@ extends Node
 # may be asked with no key at all (a typed `#peek stat`, a menu): it then shows until that most.
 #
 # The rows registered: `keys` (the key hints, KeyHints; its delay the setting Game › Key hints), `times` (the times at
-# the left of the Transcript's and the Log's lines, TimeGutter.peek(); FEAT.485) and `stat` (StatPeek, FEAT.479: MUME's
-# `stat` in the lower right, at least 3 s, at most its timeout; Keypad Enter and the figures).
+# the left of the Transcript's and the Log's lines, TimeGutter.peek(); FEAT.485) `stat` (StatPeek, FEAT.479: MUME's
+# `stat` in the lower right, at least 3 s, at most its timeout; Keypad Enter and the figures) and `things` (the silhouettes
+# and words of what can be used in the room, ThingOutlines, FEAT.909; another key, so the Alt+W look ahead, takes them away).
 
 class Peek extends RefCounted:
 	var name: String = ""
@@ -53,7 +54,7 @@ var _watching: Array[Watch] = []
 
 func _init() -> void:
 	name = "Peeks"
-	groups["reveal"] = PackedStringArray(["times", "keys"])
+	groups["reveal"] = PackedStringArray(["times", "keys", "things"])
 
 ## Registers a peek; returns it, for the owner to keep.
 func add(peek: Peek) -> Peek:

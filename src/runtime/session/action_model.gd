@@ -62,6 +62,8 @@ extends RefCounted
 
 ## The watched actions whose answer changed, once per change.
 signal changed(actions: PackedStringArray)
+## The facts were taken again, whether or not an answer changed.
+signal updated
 ## A report of a wrong block was made (report_wrong_block()).
 signal reported(line: String)
 ## A press (press()) met a block or a useless answer: `answer` is state_of()'s with `action`, `target`, `sent`
@@ -725,6 +727,7 @@ func update(facts: ActionFacts) -> void:
 		if str(entry["room"]) != facts.room:
 			disarm(str(entry["key"]), "room")
 	recount()
+	updated.emit()
 
 ## Time passed: a timed state run out or a refusal grown old changes the answers too.
 func tick() -> void:

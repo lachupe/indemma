@@ -23,6 +23,7 @@ rather than copying them. What a player sees and presses is in [the player guide
 | `src/runtime/hud/unit_frame.gd`, `vital_bar.gd`, `xp_bar.gd`, `character_effects.gd` | The player's frame top left: portrait, three pools, experience hairline, watched effects |
 | `src/runtime/hud/group_frames.gd`, `group_window.gd`; `src/runtime/session/group_view.gd` | The group's cards and small bars as `GroupView` arranges them, and the Group window that sets who is shown and how (FEAT.492). Dragging a card moves the whole block; dropped on another card it takes that card's place (FEAT.827) |
 | `src/runtime/hud/info_bar.gd`, `room_list.gd`, `room_details_window.gd` | The room card under the frame, its people/things lists, the Details window |
+| `src/runtime/app/world_hover.gd`, `thing_outlines.gd` | The pointer's pill, and the silhouettes and words of what can be used in the room |
 | `src/runtime/hud/thing_card.gd`, `subject_verbs.gd`, `hover_card.gd`, `examine_popup.gd` | The thing card, the one list of a subject's verbs, the hover card, the details (examine) dialog |
 | `src/runtime/hud/minimap.gd`, `map_clock.gd`, `clock_card.gd`, `game_clock_label.gd`, `zone_card.gd`, `zone_notice.gd` | The minimap and large map, MUME's time and moon under it with their card, the Zone card and Zone found notice |
 | `src/runtime/hud/top_strip.gd`, `stat_field.gd`, `pinned_card.gd` (the card a click on a field or on the clock opens), `frame_stats.gd`, `ping_field.gd`, `mark_button.gd` | The top strip, its two explained number fields and its drawn state marks |
@@ -499,7 +500,8 @@ and the last other one chosen; with the modifier held each further tap steps (`C
 setting, the candidate marked) and the modifier's release commits; Escape while the strip shows cancels. A list's
 setting owns it and applies the choice with its own command (`view`: `#mode`; `mood`, `cast`, `alert`: `#change`);
 Ctrl+L is `#cycle view`, Ctrl+H `#cycle mood`, Ctrl+J `#cycle cast`; the alertness ships with no key (FEAT.670, FEAT.780). `H` and `J` are `#change mood swap` and `#change cast swap` (`ModeBadges.swap_mood()`, and `StatsBar.swap_effort()`, which a click on the effort cell runs too). What a held key shows is `Peeks`' (`#peek NAME`, a row
-`{name, show_after, min_show, max_show, spoiled_by_other_key, show, hide}`): Alt's `#peek reveal` shows the key hints
+`{name, show_after, min_show, max_show, spoiled_by_other_key, show, hide}`): Alt's `#peek reveal` silhouettes what can be used in the room
+("Silhouettes and words"), shows the lines' times and the key hints
 after Game › Key hints' time, the left Alt only. The keys window marks the keys a combo turns to on-release, on their
 rows and at the top of its Combos.
 
@@ -536,6 +538,20 @@ faint ring under oneself (cyan), a player of the group and a follower (green), a
 a little wider); one of the group close to death has it in the danger colour, as faint (`BodyMarks.set_bond()`,
 `set_peril()`, `EntityView.BOND_ALPHA`). Every other figure, mob or player, has none: friend or foe is told by the name's
 colour. The short rings of an event (a social at the player) go by themselves.
+
+### Silhouettes and words
+
+What can be used in the room is told by a silhouette (`hover_rim.gdshader`), not by a standing mark (FEAT.909):
+containers, corpses, boards, fountains and other fixtures, loot and doors have none and show no words at rest.
+`ThingOutlines` (`WorldHover.outlines`) alone lays both. The thing under the pointer is silhouetted, in every view; the
+pill at the cursor says its words, so they are not drawn over it too (without a pill or card they are). While Alt is
+held (the `things` peek of `#peek reveal`, at the press) every actionable thing of the room is silhouetted and shows its
+words, the hovered one brighter; people and mobs are not. The things are those a click acts on
+(`ContainerView.drawn_things()`, the ground's pile and herbs, the door row's doors), so a hidden door not yet found
+stays dark. It is painted again on events (contents, ground, corpses, the facts), nothing runs by the frame, and another
+key with Alt (the Alt+W look ahead) takes it away. The words are a corpse's name plate and the names under the ground's
+pictures; other things have none over them. Each thing's colour is `WorldHover.color_for()`'s, one material per colour
+and strength (`WorldHover.rim()`).
 
 ### Input contexts and Escape
 
@@ -753,7 +769,7 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
   When someone beckons the player (`MMapper.Room.Social`), the quick actions offer "Follow <name>" while they are in the
   room and not followed (row `calm.beckon` of `data/ui/smart_panel.json`); the beckon is over once followed or once they leave.
 - **Props that are things** (`FixtureTies`): a listed fixture (a well, a rack, a lever, a board) whose line drew
-  a prop (its evidence names the line, whole or quoted) is that prop: ringed, a left click opens its card, the room menu has its verbs.
+  a prop (its evidence names the line, whole or quoted) is that prop: a left click opens its card, the room menu has its verbs.
 - **Details dialog** (`ExaminePopup`): a left click on a figure, or on its row of the room card, sends `examine` and opens it beside the room card:
   the name, the condition and its health bar, what is known from `data/mobs/mobs.json`, then the description (not the room's line for the figure,
   which the room card shows), the equipment (list or view-only Equipment doll); the figure's verbs including Consider and Give in

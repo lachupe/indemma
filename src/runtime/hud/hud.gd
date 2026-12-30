@@ -8,6 +8,7 @@ signal comms_pin_changed(on: bool)
 signal view_kept
 signal laid_out
 signal exits_peek_changed(active: bool)
+signal things_peek_changed(active: bool)
 
 const INSET: float = 0.0
 const BOTTOM_INSET: float = 4.0
@@ -279,6 +280,11 @@ func _ready() -> void:
 	add_child(peeks)
 	peeks.add(hints.peek())
 	peeks.add(TimeGutter.peek(func() -> ConsolePanel: return console))
+	var things_peek := Peeks.Peek.new()
+	things_peek.name = "things"
+	things_peek.show = func() -> void: things_peek_changed.emit(true)
+	things_peek.hide = func() -> void: things_peek_changed.emit(false)
+	peeks.add(things_peek)
 	var exits_peek := Peeks.Peek.new()
 	exits_peek.name = "exits"
 	exits_peek.show_after = 0.0

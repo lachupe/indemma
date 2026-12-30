@@ -181,8 +181,9 @@
 #bind text:Escape=#leave
 # The keys and aliases window is also reachable by mouse from Settings.
 #bind global:Ctrl+Shift+Escape=#window keys
-# Alt held alone reveals: the times of the Transcript's and the Log's lines at once (FEAT.485), the keys and notes of
-# the HUD's controls after Game › Key hints' time (Peeks; another key spoils it, and AltGr counts for nothing).
+# Alt held alone reveals: the silhouettes and words of everything usable in the room at once (FEAT.909), the times of the
+# Transcript's and the Log's lines at once (FEAT.485), and the keys and notes of the HUD's controls after Game › Key
+# hints' time (Peeks; another key spoils it, and AltGr counts for nothing).
 #bind Alt=#peek reveal
 # Ctrl held frees the pointer while the view looks (first person), to click a window.
 #bind hold:Ctrl=#pointer
