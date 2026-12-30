@@ -143,3 +143,7 @@ Capture rooms: 8345
 ## User's word 2026-12-30
 
 Asked "Should I take the Wolf Gate from Bugfixing and build it?", the user: "Yes, please". Taken by Mapedit and small map fixes.
+
+## The user's shape 2026-12-30
+
+The user, 2026-12-30, on the outline: "Right now wolf gate entrance is like /-|" and "It could be |-\". Read as: mirror the model left to right (sloped and upright side swap), a bit smaller, the door still on 8345 west. This settles the open choice in the acceptance: mirrored, not turned round.
