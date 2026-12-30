@@ -820,7 +820,8 @@ pictures, an item's picture (`HudIcons.effect_picture()`), or a lettered mark wh
 column alike. An effect whose start was seen also stands as a row over the troubles
 ([ADR 0609](../adr/0609-effects-with-a-known-start-also-stand-as-timed-rows-in-the-lower-right.md)): icon, and the time since its last start or
 renewal against its usual time ("2:10 / 26:00"; only the time where no length is known). A trouble's row has the same
-time. Short of room these rows give way first. Every icon's hover gives its name and a line of what it is (`data/ui/affects.json`, its `default` for a
+time. The sooner one ends the nearer the foot. Short of room these rows give way first, the one
+with most time left before the others. Every icon's hover gives its name and a line of what it is (`data/ui/affects.json`, its `default` for a
 name not listed). `EffectBubbles` says which live flag is on: for hunger and thirst MUME's own lines first, then the
 player's own group member where it changed later; for the rest the group member, then `Char.Vitals`; last a `stat`
 younger than `StatsBar.STALE`. The wounds are MMapper's list alone (`CharAffects`), never the last `stat`'s copy, so an

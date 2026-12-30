@@ -438,9 +438,9 @@ func find_lasting() -> PackedStringArray:
 		for entry: Dictionary in affects.list():
 			var effect: String = entry["name"]
 			if places.has(effect) and bool(places[effect]["on"]) and CharAffects.began_at(entry) >= 0.0:
-				rows.append({"effect": effect, "at": CharAffects.began_at(entry)})
+				rows.append({"effect": effect, "left": TypedRead.num(countdown(effect), "seconds_left", INF)})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return float(a["at"]) < float(b["at"]) if a["at"] != b["at"] else order_of(str(a["effect"])) < order_of(str(b["effect"])))
+		return float(a["left"]) > float(b["left"]) if a["left"] != b["left"] else order_of(str(a["effect"])) < order_of(str(b["effect"])))
 	return PackedStringArray(rows.map(func(row: Dictionary) -> String: return row["effect"]))
 
 func time(mark: Mark, effect: String) -> void:
@@ -673,7 +673,7 @@ func refresh() -> void:
 		return order_of(a) < order_of(b) if order_of(a) != order_of(b) else a < b)
 	for effect: String in names:
 		if not cells.has(effect):
-			var cell: Button = make_cell(effect.capitalize().replace(" ", ""), "", true)
+			var cell: Button = make_cell(effect.capitalize().replace(" ", ""), "", true, true)
 			cell.pressed.connect(func() -> void: open_card(effect))
 			cell.gui_input.connect(func(event: InputEvent) -> void: on_cell_input(effect, event))
 			var made := Mark.new()
