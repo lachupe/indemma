@@ -10,6 +10,7 @@ var gem: String = ""
 var corner := Vector2.ZERO
 var step: float = 1.0
 var heights: Array = []
+var stand := Vector2.ZERO
 var climb := PackedVector3Array()
 var place := Transform3D.IDENTITY
 
@@ -53,6 +54,8 @@ static func read(row: Dictionary) -> ModelTop:
 	made.corner = Vector2(TypedRead.num_of(at[0]), TypedRead.num_of(at[1]))
 	made.step = TypedRead.num(row, "step", 1.0)
 	made.heights = TypedRead.arr(row, "heights")
+	var stood_at: Array = TypedRead.arr(row, "stand")
+	made.stand = Vector2(TypedRead.num_of(stood_at[0]), TypedRead.num_of(stood_at[1])) if stood_at.size() == 2 else made.corner + made.size() * 0.5
 	for point: Array in TypedRead.arr(row, "climb"):
 		made.climb.append(Vector3(TypedRead.num_of(point[0]), TypedRead.num_of(point[1]), TypedRead.num_of(point[2])))
 	return made
@@ -83,9 +86,8 @@ func carries(world: Vector3) -> bool:
 func on_top(world: Vector3) -> Vector3:
 	return Vector3(world.x, height(world), world.z)
 
-func middle() -> Vector3:
-	var at := corner + size() * 0.5
-	return on_top(place * Vector3(at.x, 0.0, at.y))
+func spot() -> Vector3:
+	return on_top(place * Vector3(stand.x, 0.0, stand.y))
 
 func rect() -> Rect2:
 	var across := size()

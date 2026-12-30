@@ -18,6 +18,7 @@ func check_record(key: String, top: ModelTop) -> void:
 		check(on.length() <= LONGEST and rad_to_deg(atan2(absf(on.y), Vector2(on.x, on.z).length())) <= STEEPEST, "%s climbs in steps a figure can take, at %d" % [key, i])
 	var last := top.climb[-1]
 	check(absf(top.height(last) - last.y) <= RISE, key + " climbs onto its top")
+	check(top.holds(top.spot()), key + " is stood on inside its edge")
 
 func check_place() -> void:
 	var top := ModelTop.read({"foot": "below", "gem": "rock", "corner": [-2.0, 1.0], "step": 2.0,
@@ -28,10 +29,10 @@ func check_place() -> void:
 	check(is_equal_approx(top.height(at.call(-1.0, 1.0) as Vector3), 16.0), "a height lies between its corners")
 	check(is_equal_approx(top.height(at.call(1.0, 3.0) as Vector3), 18.0), "the far corner of the grid is read")
 	check(is_equal_approx(top.height(at.call(9.0, 9.0) as Vector3), 19.0), "past the edge the edge's height holds")
-	check(top.holds(top.middle()) and top.rect().has_point(Vector2(top.middle().x, top.middle().z)), "the middle is on the top")
+	check(top.holds(top.spot()) and top.rect().has_point(Vector2(top.spot().x, top.spot().z)), "the middle is on the top")
 	check(top.rect().size.is_equal_approx(Vector2(2.0, 4.0)), "a turned model turns its top")
 	check(not top.holds(at.call(-2.0, 2.0) as Vector3), "a body stays off the edge")
-	check(top.carries(top.middle()) and not top.carries(top.middle() + Vector3.DOWN * 10.0), "the ground under the model is not its top")
+	check(top.carries(top.spot()) and not top.carries(top.spot() + Vector3.DOWN * 10.0), "the ground under the model is not its top")
 	var up := top.route("below", "above")
 	var down := top.route("above", "below")
 	down.reverse()
@@ -40,7 +41,7 @@ func check_place() -> void:
 	check(top.route("elsewhere", "above").is_empty(), "only the room below climbs it")
 	var field := GroundField.new()
 	field.top = top
-	var stood := top.middle()
+	var stood := top.spot()
 	check(is_equal_approx(field.stand_y(stood.x, stood.z, stood.y + 0.5, NAN), stood.y), "everyone up there stands on the model")
 	check(is_equal_approx(field.stand_y(stood.x, stood.z, 0.0, 1.0), 1.0), "those below do not")
 

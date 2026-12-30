@@ -68,7 +68,7 @@ func seated(id: String, at: Vector3) -> Vector3:
 	var top := top_of(id)
 	if top == null:
 		return at
-	return top.on_top(hold_on_floor(id, top.middle() + at - ports.map.window().center(id)))
+	return top.on_top(hold_on_floor(id, top.spot() + at - ports.map.window().center(id)))
 
 func drawn_field() -> GroundField:
 	return _figures.drawn(ports.map.catalogue(), ports.map.window(), land_now)
@@ -741,7 +741,7 @@ func arrival_side(from: String, to: String) -> String:
 func player_spot(id: String, came_from: String) -> Vector3:
 	var top := top_of(id)
 	if top != null:
-		return top.middle()
+		return top.spot()
 	return on_drawn_ground(cleared_spot(id, came_from, off_ways(id, spot_in_room(id, came_from))), id)
 
 func off_ways(id: String, point: Vector3) -> Vector3:
