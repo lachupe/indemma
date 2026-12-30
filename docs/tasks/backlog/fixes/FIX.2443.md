@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "No slit over the lip into the rock"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_cave_shell_overhead"
+deep_check: "every shell storey before and after, in memory"
 ---
 
 # FIX.2443 — Over the opening from a cave into a hall the rock lip's head stops short of the cave's ceiling
