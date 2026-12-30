@@ -623,6 +623,7 @@
     "space:a-prison-cell",
     "space:a-small-stone-building",
     "space:an-old-grave-chamber",
+    "space:angmar",
     "space:cellar-of-a-citadel",
     "space:decaying-grave",
     "space:dimly-lit-lounge",
@@ -631,10 +632,14 @@
     "space:fenuln-s-hall-home",
     "space:foyer",
     "space:gabildum-home",
+    "space:in-the-rejuvenated-bruinen",
+    "space:large-smooth-cavern-2",
     "space:savage-garden",
     "space:secluded-village",
     "space:stone-hallway",
-    "space:the-chamber-of-secrets"
+    "space:the-catacombs",
+    "space:the-chamber-of-secrets",
+    "space:the-old-castle"
    ]
   }
  ]
