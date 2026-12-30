@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "Each of the 15 walls stands or is named as rightly absent"}
 topic_plan: "self"
 fast_check: "tests/test_side_kits.py"
 deep_check: "landing gate"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/doors-bake-1230"
+worktree: "mume3d-bf-2377"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/doors-bake-1230", "started": "2026-12-30T08:12:50Z"}
 ---
 
 # FIX.2352 — 15 doorway walls outside Bree are missing in the shipped side file (11 in the Catacombs)
