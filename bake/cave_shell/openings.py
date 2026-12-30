@@ -36,6 +36,7 @@ HALVINGS = 24
 SAME = 0.05
 SPIKE, FOOT_SPIKE = 0.04, 0.2
 ON_EDGE = 1e-3
+EPS = 1e-9
 LIP_BACK, LIP_STATION, LIP_LEVEL = 0.25, 1.0, 0.05
 SIDE_STATION = 0.1
 STREET = "street"
@@ -407,6 +408,120 @@ def feet(points, ids, out, depth, floor):
     return {i: min(at, key=lambda other: np.abs(foot - other).max()) for i, foot in own.items()}
 
 
+def cross(a, b, c):
+    """Twice the area of the plan triangles a b c, over nothing where they turn left."""
+    return (b[..., 0] - a[..., 0]) * (c[..., 1] - a[..., 1]) - (b[..., 1] - a[..., 1]) * (c[..., 0] - a[..., 0])
+
+
+def loops(edges):
+    """The closed runs of points that the edges [(from, to)] make, each point once where it is one point."""
+    points, onward = {}, {}
+    for edge in edges:
+        a, b = (tuple(np.round(p, 4).tolist()) for p in edge)
+        points[a], points[b] = edge
+        if a != b:
+            onward.setdefault(a, []).append(b)
+    out = []
+    while any(onward.values()):
+        first = at = next(k for k, to in onward.items() if to)
+        run = []
+        while onward.get(at):
+            run.append(points[at])
+            at = onward[at].pop()
+        if at == first and len(run) > 2:
+            out.append(np.array(run))
+    return out
+
+
+def ears(flat):
+    """Triangles [a, b, c] that fill the run of plan points `flat`, which turns left, on its own points: the best shaped ear is taken first."""
+    left, out = list(range(len(flat))), []
+    while len(left) > 2:
+        best, at = -np.inf, 0
+        for i, b in enumerate(left):
+            a, c = left[i - 1], left[(i + 1) % len(left)]
+            area = cross(flat[a], flat[b], flat[c])
+            shape = area / max(sum(((flat[p] - flat[q]) ** 2).sum() for p, q in ((a, b), (b, c), (c, a))), EPS)
+            if area <= EPS or shape <= best:
+                continue
+            others = flat[[k for k in left if k not in (a, b, c)]]
+            if not np.any(np.all([cross(flat[p], flat[q], others) >= -EPS for p, q in ((a, b), (b, c), (c, a))], axis=0)):
+                best, at = shape, i
+        out.append([left[at - 1], left[at], left[(at + 1) % len(left)]])
+        del left[at]
+    return out
+
+
+def flipped(flat, tri, held):
+    """`tri` with each edge not in `held` turned until no triangle's circle holds the point across it (Delaunay)."""
+    turned = True
+    while turned:
+        turned, owner = False, {}
+        for n, (a, b, c) in enumerate(tri):
+            for p, q, r in ((a, b, c), (b, c, a), (c, a, b)):
+                owner[p, q] = n, r
+        dirty = set()
+        for (p, q), (n, r) in owner.items():
+            if (q, p) not in owner or frozenset((p, q)) in held:
+                continue
+            m, t = owner[q, p]
+            if n in dirty or m in dirty:
+                continue
+            rows = flat[[p, q, r]] - flat[t]
+            inside = np.linalg.det(np.column_stack((rows, (rows ** 2).sum(axis=1))))
+            if inside > EPS and cross(flat[r], flat[p], flat[t]) > EPS and cross(flat[r], flat[t], flat[q]) > EPS:
+                tri[n], tri[m], turned = [r, p, t], [r, t, q], True
+                dirty.update((n, m))
+    return tri
+
+
+def filled(flat):
+    """(points, triangles) filling the left-turning run `flat` with a grid of about STEP inside it; `flat`'s points come first and its edges stay."""
+    held = {frozenset((i, (i + 1) % len(flat))) for i in range(len(flat))}
+    tri = flipped(flat, ears(flat), held)
+    low, high = flat.min(axis=0), flat.max(axis=0)
+    grid = np.stack(np.meshgrid(*(np.arange(a + STEP / 2.0, b, STEP) for a, b in zip(low, high, strict=True))), axis=-1).reshape(-1, 2)
+    grid = grid + STEP * 0.3 * (np.stack((value_noise(grid[:, 0] * 3.1, grid[:, 1] * 2.3), value_noise(grid[:, 1] * 2.9, grid[:, 0] * 3.7)), axis=-1) - 0.5)
+    a, b = flat, np.roll(flat, -1, axis=0)
+    points = list(flat)
+    for p in grid:
+        along = np.clip(((p - a) * (b - a)).sum(axis=1) / np.maximum(((b - a) ** 2).sum(axis=1), EPS), 0.0, 1.0)
+        if np.linalg.norm(a + along[:, None] * (b - a) - p, axis=1).min() < STEP / 2.0:
+            continue
+        corners = np.array(points)[np.array(tri)]
+        sides = np.stack([cross(corners[:, i], corners[:, (i + 1) % 3], p) for i in range(3)], axis=1)
+        n = int(np.argmax(sides.min(axis=1)))
+        if sides[n].min() <= EPS:
+            continue
+        x, y, z = tri[n]
+        new = len(points)
+        points.append(p)
+        tri[n] = [x, y, new]
+        tri += [[y, z, new], [z, x, new]]
+        tri = flipped(np.array(points), tri, held)
+    return np.array(points), tri
+
+
+def back(o, floor, edges):
+    """The rock that closes a recess, [(point, point, point)] turned as the reveal that meets it in `edges`: a grid on the reveal's own far points,
+    rough as the wall is, further into the rock and never nearer."""
+    out, rows = np.array((o.out[0], 0.0, -o.out[1])), []
+    for run in loops(edges):
+        flat = np.stack((placed(o, run[:, 0], -run[:, 2])[0], run[:, 1] - floor), axis=-1)
+        turns = np.sum(cross(np.zeros(2), flat, np.roll(flat, -1, axis=0)))
+        if turns < 0.0:
+            run, flat = run[::-1], flat[::-1]
+        points, tri = filled(flat)
+        inner = points[len(run):]
+        deep = ROUGH * value_noise(inner[:, 0] / 1.7 + o.at, inner[:, 1] / 1.3)
+        along = np.array((o.along[0], 0.0, -o.along[1]))
+        within_side = run[0] + np.outer(inner[:, 0] - flat[0, 0], along) + np.outer(deep, out)
+        within_side[:, 1] = floor + inner[:, 1]
+        full = np.concatenate((run, within_side))
+        rows.extend(tuple(full[[a, c, b] if turns > 0.0 else [a, b, c]]) for a, b, c in tri)
+    return rows
+
+
 def lined(o, floor, holes):
     """(floor (points, triangles), rock (points, triangles)) of an opening's reveal: each edge of the cut carried square to the side as far as
     LAP past it, or to the recess's back, which closes it. Its triangles are wound as the shell's: their faces turn out of the rock."""
@@ -432,11 +547,7 @@ def lined(o, floor, holes):
         quads = strip((a[i], foot[j], da[i]), (b[i], foot[k], db[i]), far, out)
         (floors if ground[i] else rocks).extend(quads)
     if o.recess:
-        s_at, d_at = o.at, o.recess
-        x = o.start[0] + o.along[0] * s_at + o.out[0] * d_at
-        y = o.start[1] + o.along[1] * s_at + o.out[1] * d_at
-        middle = np.array((x, floor + o.height / 2.0, -y))
-        rocks.extend((foot[k] + out * end, foot[j] + out * end, middle) for j, k in edges)
+        rocks.extend(back(o, floor, [(foot[j] + out * end, foot[k] + out * end) for j, k in edges]))
 
     def mesh(tris):
         if not tris:

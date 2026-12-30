@@ -155,6 +155,22 @@ class Hall(unittest.TestCase):
                 self.assertIs(self.facing(east, height), True)
         self.assertIsNone(first_hit(self.parts, self.at(CELL, 10.0, -6.0), self.at(CELL, 10.0, 8.0)))
 
+    def test_the_back_of_a_recess_is_a_rough_grid_with_no_long_slivers(self):
+        v, tri = self.parts["walls"][0], self.parts["walls"][-1]
+        every = np.concatenate([part[0][part[-1]] for part in (self.parts[n] for n in ("walls", "walls_low", "walls_high") if n in self.parts)])
+        end = self.y0 + WIDE + BAY["recess"]
+        across = (every[:, :, 0] > self.x0 + CELL - 7) & (every[:, :, 0] < self.x0 + CELL + 7)
+        back = every[((-every[:, :, 2] > end - 1e-3) & across).all(axis=1)]
+        self.assertTrue(len(v) and len(tri) and len(back))
+        edges = np.stack([np.linalg.norm(back[:, (i + 1) % 3] - back[:, i], axis=1) for i in range(3)], axis=1)
+        area = np.linalg.norm(np.cross(back[:, 1] - back[:, 0], back[:, 2] - back[:, 0]), axis=1) / 2.0
+        self.assertLess(edges.max(), 2.5)
+        self.assertEqual(int(((edges.max(axis=1) > 0.5) & (2.0 * area / np.maximum(edges.max(axis=1), 1e-9) < 0.02)).sum()), 0)
+        deep = -back[:, :, 2] - end
+        self.assertGreater(float(deep.max()), 0.1)
+        self.assertLess(float(deep.max()), openings.ROUGH + 1e-3)
+        self.assertGreater(float(area.sum()), 0.8 * BAY["width"] * BAY["height"])
+
     def test_a_parapets_line_runs_on_the_sill_just_inside_its_lip_over_the_hall(self):
         self.assertEqual(openings.lips(self.f.place.isles, 0.0, self.parts["floor"]), [])
         asked = [hall._replace(openings=tuple(o._replace(parapet=True) for o in hall.openings if o.name == "gallery")) for hall in self.f.place.isles]
