@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Opus reviewer a6b6b4893fa54d056 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "1ddb87927a", "verdict": "land", "check": ["side_one_drawer_smoke"], "source": "storage/topics/bugfixing-1230/review-300.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 ---
 
 # FIX.2361 — Dwarven cave walls seen from a cave are pale and smooth, without their rock
@@ -53,3 +54,14 @@ Request: the user, 2026-12-30: "I want them ticketed". From the red tests of pac
 ## Decisions and evidence
 
 30 Dec, measured on main a4ff71d72f, rented run main-1230-084650-1136930: green: side_one_drawer_smoke, 25 checks. Left: an independent review that the check still means the same and that the place is cured.
+
+## Independent review 2026-12-30 · 1ddb87927a · Opus reviewer a6b6b4893fa54d056 (independent, read only)
+
+- reviewer: Opus reviewer a6b6b4893fa54d056 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 1ddb87927a
+- verdict: land
+- check: side_one_drawer_smoke
+- source: storage/topics/bugfixing-1230/review-300.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
