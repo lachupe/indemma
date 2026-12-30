@@ -8,6 +8,8 @@ renamed_from: []
 owner: "unassigned"
 verification: {"visual": "From the western approach the masonry courses and mouldings meet above the arch, with the stairs and courtyard clear."}
 topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "tests/test_side_kits.py"
+deep_check: "pictures of 8036, 8037 and 8050 on the baked main"
 landed: "972d1fba14e7 2026-12-30"
 ---
 
