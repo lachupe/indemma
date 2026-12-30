@@ -54,3 +54,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 The user, 2026-12-30: "Tickets and send to corresponding sessions". Goes to the House kit track. Fix written by Hardening, not reviewed: 0d04eb807d, 6144614066, e05738b879 on origin/fix/2365-cellar-lid-1230, on Bake 2 content. Client code only (src/runtime/rooms/map_roof.gd), no bake needed, but it shows only with the caravanserai house of Bake 2. named_house_lid_smoke was red before; no green run read yet.
+
+## Note 2026-12-30
+
+Reviewed by House kit by reading (builder: Hardening). On branch house-kit/after-bake2-1230 @ c8214242b8, for the bake after Bake 2. The change does for a lid with no stood-on room what every other named house does already. Only one record in the data says house_stands (6164), so no other house changes. Waits for named_house_lid_smoke, asked on the rented machine as hk-after2.
