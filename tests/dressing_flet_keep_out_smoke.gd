@@ -41,30 +41,32 @@ func run() -> void:
 	end_test(0)
 
 func mallorns(deck: float) -> void:
-	var spread: float = 10.0 / NatureKit.height_of(MALLORN, false)
+	var spread: float = 14.0 / NatureKit.height_of(MALLORN, false)
 	var map := wood("Lorien", deck)
 	check_eq(BakedFixture.ways(map, MapOverlay.new()), "", "the made-up map's ways are baked")
 	var aside := Vector3(5.5, 0.0, 5.5)
 	check(left_of(map, "1", aside, spread, MALLORN) == 1, "A mallorn clear of the walking space stands through the deck")
-	var birch: float = 10.0 / NatureKit.height_of(TREE, false)
+	var birch: float = 14.0 / NatureKit.height_of(TREE, false)
 	check(left_of(map, "1", aside, birch) == 0, "Another tree as tall on the same spot goes")
 	check(left_of(map, "1", Vector3.ZERO, spread, MALLORN) == 0, "A mallorn through the middle of the flet goes")
 	check(left_of(map, "1", Vector3(0.0, 0.0, 6.0), spread, MALLORN) == 0, "So does one in a lane to the flet's side")
-	crowns(map, aside, deck)
+	crowns(map, aside, spread)
 	var radius: float = DressingKeepOuts.trunk_radius(10.0)
 	var spot := Vector2(5.5, 5.5)
 	check(not DressingKeepOuts.in_the_way(spot, radius, Rect2()), "A corner of the deck is free")
 	check(DressingKeepOuts.in_the_way(spot, radius, Rect2(5.0, 5.0, 1.0, 1.0)), "Unless the ladder's opening is there")
 
-func crowns(map: MapCatalogue, aside: Vector3, deck: float) -> void:
+func crowns(map: MapCatalogue, aside: Vector3, spread: float) -> void:
 	var natural: float = NatureKit.height_of(MALLORN, false)
-	var groups: Dictionary[String, Array] = {MALLORN: [Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (10.0 / natural)), aside)]}
+	var stands: float = map.layout.ground.stand_height("2")
+	var groups: Dictionary[String, Array] = {MALLORN: [Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * spread), aside)]}
 	DressingKeepOuts.of(map, "1", [], {}).apply(groups, false)
 	var pose: Transform3D = groups[MALLORN][0]
 	var base: float = natural * pose.basis.y.length() * DressingKeepOuts.CROWN_BASE
-	check(base >= deck + DressingKeepOuts.HEAD_ROOM - 0.01, "A small mallorn's crown is raised over the head of one on the flet (%.2f m)" % base)
-	check_eq(pose.basis.x.length(), 10.0 / natural, "Its trunk stays as thick")
-	check(left_of(map, "1", aside, (deck + 0.5) / natural, MALLORN) == 0, "A mallorn too short for that goes")
+	check(base >= stands + DressingKeepOuts.HEAD_ROOM - 0.01, "A small mallorn's crown is raised over the head of one on the flet (%.2f m)" % base)
+	check_eq(pose.basis.x.length(), spread, "Its trunk stays as thick")
+	check(left_of(map, "1", aside, (stands + 0.5) / natural, MALLORN) == 0, "A mallorn too short for that goes")
+	check(left_of(map, "1", aside, (stands - 0.5) / natural, MALLORN) == 1, "One wholly under the deck stays")
 
 func openings() -> void:
 	var at := Vector2(5.5, -5.5)
