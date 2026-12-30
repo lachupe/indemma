@@ -11,6 +11,7 @@ verification: {"scenario": "Moving camera at 103154 east and 8050 down shows no 
 topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
+track: "Bugfixing"
 ---
 
 # FIX.2429 — Entrances and stair-hole frames flicker where two surfaces lie on each other (103154 east, 8050 down)
