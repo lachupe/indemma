@@ -11,6 +11,7 @@ verification: {"scenario": "From 103155 the southern room's dome is off like the
 topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
+track: "Bugfixing"
 ---
 
 # FIX.2430 — Last Bridge Fortress: from the Guardroom the southern room keeps its domed roof while the rest is cut away
