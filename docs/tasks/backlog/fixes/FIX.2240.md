@@ -96,3 +96,7 @@ Split off: FIX.2418 (cave rock over the steps behind 5424's east door), FIX.2419
 ## Note 2026-12-30
 
 Reviewed LAND at 82412f6484. Acceptance 1 (a clear doorway at 5424 east) is only half met: the dark is gone, the cave rock over the steps is FIX.2418. Pictures of 5424 west, 5425 west and 109560 north with the next bake's stairs are queued.
+
+## Note 2026-12-30
+
+Pictures at the final code with the next bake's stairs moved in memory (storage/topics/mapfix-1230/shots-2240-round3): 5424 west and 5425 west show the open stair, no green land; 109560 north shows its steps when found and a whole wall when not; 5424 east as before (FIX.2418).
