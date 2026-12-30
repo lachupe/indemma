@@ -1089,6 +1089,7 @@ func check_waiting_look() -> void:
 	check(link.sent.size() > before and str(link.sent.back()).begins_with("examine "), "and looks by itself once it may: %s" % str(link.sent.slice(before)))
 	check(inventory.window.container_note.text == "Contents not loaded · looking inside…",
 		"a look on its way says so: %s" % inventory.window.container_note.text)
+	await snap("MAPEDIT.1777-looking")
 	inventory.operations.cancel("")
 	inventory.window.choose_tab(0, false)
 	inventory.model.set_container({"keyword": "sack", "where": "carried", "items": [], "closed": false, "listingMode": "grouped"})
@@ -1104,6 +1105,7 @@ func check_waiting_look() -> void:
 	inventory.window.update_storage_note()
 	check(inventory.window.container_note.text == "Contents not loaded · container is closed",
 		"a closed one says that is why: %s" % inventory.window.container_note.text)
+	await snap("MAPEDIT.1777-closed")
 	inventory.model.invalidate_contents("carried|sack|1")
 	inventory.window.update_storage_note()
 	check(inventory.window.container_note.text == "Not looked inside yet", "with no look out it claims none: %s" % inventory.window.container_note.text)

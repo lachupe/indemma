@@ -58,60 +58,31 @@ func double_at(at: Vector2) -> void:
 func log_line(words: String) -> void:
 	link.package_received.emit("MMapper.Log.Line", {"about": "other", "plain": words, "text": words, "priority": 4.0, "route": "log", "rule": "comm.say", "count": 1, "time": 1767100000})
 
+func help_train() -> void:
+	link.receive("MMapper.Terminal.Output " + JSON.stringify({"source": "mud", "goAhead": false, "text": "\r\n> help train\r\nPRACTICE, TRAIN\r\n\r\nThe table lists what you know, for example:\r\n\r\nSkill / Spell     Knowledge   Difficulty  Class       Mana  Casting\r\nCure light        Superb      Easy        Cleric        10  Short\r\n\r\n"}))
+	link.receive("MMapper.Char.Skills " + JSON.stringify({"complete": true, "paged": false, "rows": [{"name": "Cure light", "knowledge": "Superb", "trained": false, "mana": 10}]}))
+	await settle(5)
+
 func extras() -> void:
 	await create_timer(5.0).timeout
-	app.hud.set_view_mode("log", false)
-	log_line("Kili says 'before the walk'")
-	for lap: int in 3:
-		for how: String in [MapMatch.TRACKED, MapMatch.CONFIRMED]:
-			app.session_controller.on_remote_position({"sync": {"how": how, "room": "1", "count": 1}, "serverId": SERVER})
-			await settle(3)
-		log_line("Kili says 'step %d'" % (lap + 1))
-	await settle(10)
-	await snap("MAPEDIT.1770-log-with-lines-after-six-position-changes")
-	await look_from(FIRST)
-	await clear_up()
-	app.occupants.process_mode = Node.PROCESS_MODE_DISABLED
-	var orc: Node3D = app.occupants.view_of(ORC)
-	var eye: Vector3 = root.get_camera_3d().global_position
-	var found: bool = false
-	for turn: int in 16:
-		var way := Vector3(sin(turn * TAU / 16.0), 0.0, cos(turn * TAU / 16.0))
-		orc.global_position = Vector3(eye.x, app.actor.global_position.y, eye.z) + way * 3.0
-		var at: Vector2 = await aim_at(orc.global_position + Vector3(0.0, 1.0, 0.0), FIRST)
-		var query := PhysicsRayQueryParameters3D.create(eye, orc.global_position + Vector3.UP)
-		var kind: String = app.commands.object_at(at, true, {})
-		print("SNAPINFO turn ", turn, " ", kind, " ", root.get_world_3d().direct_space_state.intersect_ray(query).size())
-		await snap("person-turn-%02d" % turn)
-		if kind == "mob" and not found:
-			found = true
-			await snap("MAPEDIT.1786-person-%02d-before" % turn)
-			await press_at(at, MOUSE_BUTTON_RIGHT)
-			print("SNAPINFO ", happened())
-			await snap("MAPEDIT.1786-person-%02d-right-clicked" % turn)
-			await clear_up()
-			await press_at(at, MOUSE_BUTTON_LEFT)
-			await snap("MAPEDIT.1783-person-%02d-left-clicked" % turn)
-			await clear_up()
-	var at: Vector2 = await aim("door", FIRST)
-	await snap("MAPEDIT.1783-door-1-before")
-	await double_at(at)
-	print("SNAPINFO door ", happened())
-	await snap("MAPEDIT.1783-door-2-double-clicked")
-	await clear_up()
-	at = await aim("plant", FIRST)
-	await press_at(at, MOUSE_BUTTON_LEFT)
-	print("SNAPINFO plant ", happened())
-	await snap("MAPEDIT.1783-plant-left-clicked")
-	await clear_up()
-	await look_from(HIGH)
-	link.feed([[Protocol.CHAR_VITALS, {"hp": 394, "maxhp": 394, "mana": 31, "maxmana": 93, "mp": 148, "maxmp": 148}]])
-	await set_fight(true)
-	await create_timer(2.0).timeout
-	await snap("MAPEDIT.1790-fight-strip-full-hits")
-	link.feed([[Protocol.CHAR_VITALS, {"hp": 212}]])
-	await create_timer(3.0).timeout
-	await snap("MAPEDIT.1790-fight-strip-half-hits")
+	app.hud.set_view_mode("transcript", false)
+	await help_train()
+	app.hud.menu.windows.toggle("skills")
+	await create_timer(1.0).timeout
+	await snap("MAPEDIT.1793-1-help-train-read-before-the-first-opening")
+	var rows: Array = []
+	for skill: Array in [["bash", "Fair", "Warrior", 0], ["rescue", "Superb", "Warrior", 0], ["parry", "Good", "Warrior", 0], ["ride", "Average", "Ranger", 0], ["climb", "Poor", "Ranger", 0],
+			["armour", "Good", "Magic User", 20], ["shield", "Superb", "Magic User", 15], ["magic missile", "Average", "Magic User", 10], ["burning hands", "Good", "Magic User", 13], ["cure light", "Fair", "Cleric", 10]]:
+		var row: Dictionary = {"name": skill[0], "knowledge": skill[1], "trained": true, "difficulty": "Normal", "class": skill[2]}
+		if int(skill[3]) > 0:
+			row.merge({"mana": skill[3], "casting": "Short"})
+		rows.append(row)
+	link.receive("MMapper.Char.Skills " + JSON.stringify({"sessionsLeft": 3, "complete": true, "paged": false, "rows": rows}))
+	await create_timer(1.0).timeout
+	await snap("MAPEDIT.1793-2-mume-gave-the-own-list")
+	await help_train()
+	await create_timer(1.0).timeout
+	await snap("MAPEDIT.1793-3-help-train-read-with-the-window-open")
 
 func stand() -> void:
 	link.feed([ProtocolFrames.char_name("Tester")])
