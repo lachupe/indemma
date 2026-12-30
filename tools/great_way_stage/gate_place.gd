@@ -653,6 +653,7 @@ class Work extends RefCounted:
 		var y := ground(x)
 		var lit := pool(x)
 		high += y
+		var cut := y + STUMP + TypedRead.num(TypedRead.dict(TypedRead.dict(data, "ribs"), "pier"), "foot_high")
 		for i: int in 4:
 			var n0 := -half - long * i / 4.0
 			var n1 := -half - long * (i + 1) / 4.0
@@ -665,8 +666,12 @@ class Work extends RefCounted:
 				Vector3.DOWN, paint, tones)
 			for hand: float in [-1.0, 1.0]:
 				var side := x + wide * hand
-				face(built.dressed, [at(side, n0, y), at(side, n0, high), at(side, n1, high), at(side, n1, y)], Vector3(-hand, 0, 0),
-					paint, tones)
+				if name == "mouth":
+					face(built.dressed, [at(side, n0, y), at(side, n0, cut), at(side, n1, cut), at(side, n1, y)], Vector3(-hand, 0, 0), paint, tones)
+					face(over.sheets["body"], [at(side, n0, cut), at(side, n0, high), at(side, n1, high), at(side, n1, cut)], Vector3(-hand, 0, 0), paint, tones)
+				else:
+					face(built.dressed, [at(side, n0, y), at(side, n0, high), at(side, n1, high), at(side, n1, y)], Vector3(-hand, 0, 0),
+						paint, tones)
 		var end := -half - long
 		even(night, [at(x - wide, end, y), at(x + wide, end, y), at(x + wide, end, high), at(x - wide, end, high)],
 			Vector3.FORWARD, Color.BLACK, 0.0)

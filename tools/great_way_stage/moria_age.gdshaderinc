@@ -39,7 +39,7 @@ float age_noise(vec2 p) {
 }
 
 float untrodden(vec2 p) {
-	float stray = (age_noise(p * wander.x) - 0.5) * wander.y;
+	float stray = (age_noise(p * wander.x) - 0.5) * wander.y + (age_noise(p * 2.3) - 0.5) * 0.8 + (age_noise(p * 6.7) - 0.5) * 0.35;
 	float still = 1.0;
 	for (int i = 0; i < lane_count; i++) {
 		vec2 along = lanes[i].zw - lanes[i].xy;
@@ -47,15 +47,20 @@ float untrodden(vec2 p) {
 		float off = length(p - lanes[i].xy - along * t) + stray;
 		still = min(still, smoothstep(lane_half[i] * 0.6, lane_half[i] * 1.4, off));
 	}
-	return max(still, broken * smoothstep(0.45, 0.65, age_noise(p * 0.8 + 17.0)));
+	float scuffs = age_noise(p * 0.8 + 17.0) * 0.55 + age_noise(p * 2.9 + 5.0) * 0.3 + age_noise(p * 8.3) * 0.15;
+	return max(still, broken * smoothstep(0.38, 0.62, scuffs));
 }
 
-float corner(vec2 p) {
+float nearest(vec2 p) {
 	float near = min(min(p.x - room.x, room.y - p.x), room.z - abs(p.y));
 	for (int i = 0; i < foot_count; i++) {
 		near = min(near, length(max(abs(p - feet[i].xy) - vec2(feet[i].z), vec2(0.0))));
 	}
-	return 1.0 - smoothstep(0.2, drift, near);
+	return near;
+}
+
+float corner(vec2 p) {
+	return 1.0 - smoothstep(0.2, drift, nearest(p));
 }
 
 float step_edge(float x) {
@@ -77,7 +82,10 @@ float dust_at(vec3 place, vec3 facing) {
 }
 
 vec3 dust_on(vec3 place) {
-	return dust_colour * (1.0 + pocket * corner(place.xz) * (0.5 + age_noise(place.xz * 1.3)));
+	vec2 p = place.xz;
+	float reach = 0.15 + 2.4 * age_noise(p * 0.6 + 9.0) * age_noise(p * 0.27) + 0.6 * age_noise(p * 2.7);
+	float grain = 0.8 + 0.25 * age_noise(p * 4.1) + 0.15 * age_noise(p * 13.0);
+	return dust_colour * grain * (1.0 + pocket * (1.0 - smoothstep(0.0, reach, nearest(p))));
 }
 
 float stain_at(vec3 place, vec3 facing) {

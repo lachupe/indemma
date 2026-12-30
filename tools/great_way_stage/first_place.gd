@@ -6,6 +6,7 @@ const _Carving = preload("res://tools/great_way_stage/moria_carving.gd")
 const _Corner = preload("res://tools/great_way_stage/corner_place.gd")
 const _Stones = preload("res://tools/great_way_stage/moria_stones.gd")
 const BENDS := 12
+const PROPPED := 0.1
 
 
 class Wall extends RefCounted:
@@ -284,7 +285,13 @@ class Work extends _Carving.Carver:
 		var leaf := Vector3(0.3, TypedRead.num(held, "high") - 0.3, open - 0.1)
 		var east := bound("east")
 		block("dark", Transform3D(Basis(Vector3.UP, 1.12) * Basis(Vector3.BACK, 0.07), at(east - 1.8, open + 0.95, hall + leaf.y * 0.5 - 0.02)), leaf)
-		block("dark", Transform3D(Basis(Vector3.UP, 0.35) * Basis(Vector3.BACK, PI * 0.5), at(east - 5.2, -open - 2.2, hall + 0.14)), leaf)
+		var lifted := leaf.y * sin(PROPPED)
+		var prop := Vector3(0.8, lifted * 0.92, 0.6)
+		var seat := Transform3D(Basis(Vector3.UP, 0.35) * Basis(Vector3.BACK, PI * 0.5 - PROPPED),
+			at(east - 5.2, -open - 2.2, hall + (lifted + leaf.x) * 0.5 - 0.02))
+		var under := seat * Vector3(0.0, leaf.y * 0.42, 0.0)
+		block("dark", seat, leaf)
+		block("break", Transform3D(Basis(Vector3.UP, 0.8), Vector3(under.x, hall + prop.y * 0.5 - 0.02, under.z)), prop)
 		for i: int in 14:
 			var size := 0.15 + 0.35 * pow(noise(i, 3.0), 2.0)
 			var spot := at(east - 1.0 - 7.0 * noise(i, 1.0), (3.4 + 5.0 * noise(i, 2.0)) * (1.0 if i % 3 == 0 else -1.0), hall + size * 0.35)
