@@ -10,6 +10,7 @@ request_id: "cc25ebcbc694fbbb352c664728fc416c"
 requested_at: "2026-12-30T00:09:56Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1786 — right click in fps does not work
