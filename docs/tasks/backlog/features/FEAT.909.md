@@ -1,23 +1,21 @@
 ---
 id: "FEAT.909"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 track: "Hardening"
 verification: {"scenario": "Room with people, chest, board and loot: at rest, hover, Alt held: circles only for target and selection; outlines and words on hover or after 0.3 s of Alt"}
 topic_plan: "self"
 fast_check: "thing_outline_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-review: {"reviewer": "independent reviewer (sonnet)", "day": "2026-12-30", "sha": "302e25347fb9", "verdict": "land", "check": ["thing_outline_smoke"], "remaining": "corpses seen from above still look pale (the rim, not the fill); not seen in daylight; no test pins the fill's strength, the pictures are the proof", "source": "storage/tmp/hardening/review-alt-fill-1230.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-stage: "handed-over"
-branch: "fix/alt-fill-1230@d7437e2fd7294eb49238df72a3ce961d5ec2dda5"
-worktree: "mume3d-hs-key"
-stage_note: "PLEASE LAND, no bake: weaker fill for Alt-lit things; landing gate green on the rented machine"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "fix/alt-fill-1230@d7437e2fd7294eb49238df72a3ce961d5ec2dda5", "started": "2026-12-30T05:37:52Z"}
+landed: "65f49ca8095b 2026-12-30"
+review: {"reviewer": "independent reviewer (sonnet)", "day": "2026-12-30", "sha": "302e25347fb9", "verdict": "land", "check": ["thing_outline_smoke"], "remaining": "corpses seen from above still look pale (the rim, not the fill); not seen in daylight; no test pins the fill's strength, the pictures are the proof", "source": "storage/tmp/hardening/review-alt-fill-1230.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "65f49ca8095b 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: corpses seen from above still look pale (the rim, not the fill); not seen in daylight; no test pins the fill's strength, the pictures are the proof; a review of what landed (it judged 302e25347fb9, the work is 65f49ca8095b) \u00b7 planned: scenario \u00b7 Room with people, chest, board and loot: at rest, hover, Alt held: circles only for target and selection; outlines and words on hover or after 0.3 s of Alt"
 ---
 
 # FEAT.909 — Ground circles only for selection and target; holding Alt outlines everything usable

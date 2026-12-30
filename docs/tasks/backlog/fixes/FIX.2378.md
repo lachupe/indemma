@@ -1,22 +1,21 @@
 ---
 id: "FIX.2378"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "With tickets not shared the start log holds no script error of finds_share.gd"}
 topic_plan: "self"
 fast_check: "finds_share_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "26279f19b331", "verdict": "land", "check": ["finds_share_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-177.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1230c@20e4c526b1bcc6c35fee3bb14618cc363378d6d1"
-worktree: "mume3d-bf-1784"
-stage_note: "Landing gate green; PLEASE LAND sent 2026-12-30"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230c@20e4c526b1bcc6c35fee3bb14618cc363378d6d1", "started": "2026-12-30T05:59:06Z"}
+landed: "26279f19b331 2026-12-30"
+landed_work: "20e4c526b1bc"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "26279f19b331", "verdict": "land", "check": ["finds_share_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-177.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "26279f19b331 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (2 commit(s) with changes after the judged 26279f19b331) \u00b7 planned: scenario \u00b7 With tickets not shared the start log holds no script error of finds_share.gd"
 ---
 
 # FIX.2378 — With tickets not shared the sender of finds writes a script error every few seconds

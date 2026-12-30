@@ -1,22 +1,21 @@
 ---
 id: "FIX.2047"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "One room inside a cave mouth the sky seen through the neighbour's way out is the real sky"}
 topic_plan: "self"
 fast_check: "outdoor_ways_rule_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "135f814cf5b6", "verdict": "land", "check": ["outdoor_ways_rule_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-178.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1230c@20e4c526b1bcc6c35fee3bb14618cc363378d6d1"
-worktree: "mume3d-bf-1784"
-stage_note: "Landing gate green; PLEASE LAND sent 2026-12-30"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230c@20e4c526b1bcc6c35fee3bb14618cc363378d6d1", "started": "2026-12-30T05:58:59Z"}
+landed: "3ace6e436dd9 2026-12-30"
+landed_work: "20e4c526b1bc"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "135f814cf5b6", "verdict": "land", "check": ["outdoor_ways_rule_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-178.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "3ace6e436dd9 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged 135f814cf5b6, the work is 20e4c526b1bc) \u00b7 planned: scenario \u00b7 One room inside a cave mouth the sky seen through the neighbour's way out is the real sky"
 ---
 
 # FIX.2047 — 91 underground rooms one room behind a cave mouth show a dim patch of sky mixed with rock through the far opening

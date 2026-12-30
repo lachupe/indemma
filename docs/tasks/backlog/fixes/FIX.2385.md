@@ -1,22 +1,21 @@
 ---
 id: "FIX.2385"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"
+owner: "unassigned"
 verification: {"visual": "the flat roofs at 11571 and 3855 show stone, no plain slab"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "roof smoke and focused Python tests"
 deep_check: "stills of 11567 and 17860 beside a slate roof"
 implementers: ["bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
-stage: "handed-over"
-branch: "fix/stone-roof-surface-1230@d5d6f76ccb"
-worktree: "mume3d"
-stage_note: "Gate --landing passed, no bake. Before and after: <storage>/topics/after-bake2-1230/stone-roofs-before-after.jpg"
-assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/stone-roof-surface-1230@d5d6f76ccb", "started": "2026-12-30T05:51:37Z"}
+landed: "4273a9e73c41 2026-12-30"
+landed_work: "d5d6f76ccbc6"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.2385 — Flat stone roofs are a bare beige slab without any stone surface
