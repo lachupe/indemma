@@ -1071,6 +1071,7 @@ func run() -> void:
 	inventory.close()
 
 	await first_open_turns()
+	await opening_after_activity()
 
 	if failed:
 		print("inventory smoke FAILED")
@@ -1144,6 +1145,105 @@ func first_open_turns() -> void:
 	from = link.packages.size()
 	inventory.process_frame_work(0)
 	check(quiet_texts(from) == ["equipment"], "and it is asked again after the gap: %s" % [quiet_texts(from)])
+	inventory.close()
+	reader.stop()
+
+func opening_case(reader: QuietRead, clock: Array[float], room: int) -> void:
+	inventory.close()
+	reader.stop()
+	app.session_controller.on_link_state("disconnected")
+	app.session_controller.on_link_state("connected")
+	frame("MMapper.Session.State", {"game": "playing", "upstream": "connected", "role": "driving", "echo": true, "itemCommands": 8, "quiet": 6})
+	await settle()
+	link.receive("Room.Chars.Set []")
+	frame("Char.Vitals", {"hp": 90, "maxhp": 100, "position": "standing", "opponent": null})
+	frame("Room.Info", {"id": room, "name": "A Narrow Street"})
+	clock[0] += reader.gate.quiet_seconds
+	check(reader.gate.read_wait().is_empty(), "the gate is open before the case starts")
+
+func opens_at_once(reader: QuietRead, collector: Collector, clock: Array[float], after: String) -> void:
+	check(reader.gate.read_wait() == SessionGate.TOO_SOON, "within the quiet seconds of " + after)
+	var from: int = link.packages.size()
+	inventory.open()
+	check(quiet_texts(from) == ["equipment"], "equipment goes at once after %s: %s" % [after, quiet_texts(from)])
+	turn(reader, collector, clock)
+	turn(reader, collector, clock)
+	check(quiet_texts(from) == ["equipment", "inventory", inventory.room_query()],
+		"the opening's reads follow after %s: %s" % [after, quiet_texts(from)])
+	turn(reader, collector, clock)
+
+func opens_held(why: String) -> void:
+	var from: int = link.packages.size()
+	inventory.open()
+	inventory.process_frame_work(0)
+	check(quiet_texts(from).is_empty(), "nothing goes %s: %s" % [why, quiet_texts(from)])
+
+func opening_after_activity() -> void:
+	var reader: QuietRead = inventory.ctx.session.quiet
+	var clock: Array[float] = [5000.0]
+	reader.clock = func() -> float: return clock[0]
+	reader.gate.clock = reader.clock
+	reader.set_process(false)
+	inventory.set_process(false)
+	var collector: Collector = app.get("collector")
+	collector.set_process(false)
+
+	await opening_case(reader, clock, 11)
+	frame("MMapper.Input.Echo", {"source": "telnet", "text": "score"})
+	collector.capture.output_received("* HP:Fine> ", "mud", true)
+	opens_at_once(reader, collector, clock, "a typed command")
+	var later: int = link.packages.size()
+	frame("MMapper.Input.Echo", {"source": "telnet", "text": "score"})
+	collector.capture.output_received("* HP:Fine> ", "mud", true)
+	inventory.read_again(inventory.room_query(), "No answer came.")
+	await create_timer(inventory.ASK_GAP_MS / 1000.0 + 0.2).timeout
+	inventory.process_frame_work(0)
+	check(quiet_texts(later).is_empty(), "a later refresh keeps the quiet seconds: %s" % [quiet_texts(later)])
+
+	await opening_case(reader, clock, 12)
+	frame("Room.Info", {"id": 13, "name": "A Wide Street"})
+	opens_at_once(reader, collector, clock, "a room change")
+
+	await opening_case(reader, clock, 14)
+	frame("Char.Vitals", {"hp": 90, "maxhp": 100, "position": "fighting", "opponent": "an orc"})
+	opens_held("in a fight")
+
+	await opening_case(reader, clock, 15)
+	frame("MMapper.Input.Echo", {"source": "telnet", "text": "score"})
+	clock[0] += reader.gate.quiet_seconds
+	check(not reader.gate.read_wait().is_empty(), "the typed command is unanswered")
+	opens_held("while a command is unanswered")
+	collector.capture.output_received("* HP:Fine> ", "mud", true)
+
+	await opening_case(reader, clock, 16)
+	frame("MMapper.Question.State", {"open": true, "id": 1, "text": "Are you sure?", "choices": ["yes", "no"]})
+	opens_held("while a question is open")
+	frame("MMapper.Question.State", {"open": false, "id": 1})
+
+	await opening_case(reader, clock, 17)
+	frame("Char.Vitals", {"waiting": true})
+	opens_held("during a delayed action")
+	frame("Char.Vitals", {"waiting": false})
+
+	await opening_case(reader, clock, 18)
+	frame("MMapper.Char.Equipment", equipment_payload())
+	var bag: Dictionary = backpack_payload()
+	bag["complete"] = false
+	frame("MMapper.Char.Container", bag)
+	var held: int = inventory.model.contents_of("used|backpack|1").get("items", []).size()
+	check(held > 0 and inventory.model.contents_unsure("used|backpack|1"), "the backpack is known and unsure")
+	frame("Room.Info", {"id": 19, "name": "A Wide Street"})
+	var from: int = link.packages.size()
+	inventory.open()
+	inventory.process_frame_work(0)
+	check(inventory.model.contents_of("used|backpack|1").get("items", []).size() == held,
+		"the unsure backpack keeps showing what is known while the opening waits")
+	turn(reader, collector, clock)
+	turn(reader, collector, clock)
+	check(quiet_texts(from) == ["inventory", inventory.room_query()],
+		"the Ground is asked at once, ahead of the look into the backpack: %s" % [quiet_texts(from)])
+	check(inventory.model.contents_of("used|backpack|1").get("items", []).size() == held,
+		"and the backpack is still shown")
 	inventory.close()
 	reader.stop()
 
