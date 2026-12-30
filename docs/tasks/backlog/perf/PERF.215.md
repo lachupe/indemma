@@ -7,7 +7,9 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 verification: {"measurement": "Login with a Discovery profile on the laptop holds no frame over 250 ms"}
+topic_plan: "docs/plan/performance-track.md"
 fast_check: "timing scopes inside refresh_discovery_now and before.other name every part over 50 ms"
+deep_check: "the arrival probe before and after on one machine; the laptop's next login"
 ---
 
 # PERF.215 — Taking a Discovery profile at login holds one frame for 4 to 8 s (discovery refresh and before.other)
