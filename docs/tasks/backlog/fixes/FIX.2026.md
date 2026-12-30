@@ -72,3 +72,7 @@ The Rivendell sessions are changing this layout (integration/rivendell-finish-12
 - check: one_building_map_smoke
 - source: storage/topics/house-kit-tickets-1229/closing-review.md
 - recorded_by: bc410bdf-7d74-5f6b-bc84-caa0fd7f992c
+
+## House kit check 2026-12-30
+
+Fix 3d34eecb03 is on main. The bridge 8035 lies 3.85 m over 7988, both keep their ways, and the review of 29 December read one_building_map_smoke with no rooms over each other and said land.
