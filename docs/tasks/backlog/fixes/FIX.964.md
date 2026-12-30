@@ -16,7 +16,7 @@ branch: "fix/964-2208-tools-1230"
 worktree: "mume3d-bf-964"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/964-2208-tools-1230", "started": "2026-12-30T11:16:29Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing worker (Sonnet)"]
-review: {"reviewer": "Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "fb886824cfb1", "verdict": "hold", "check": ["test_asset_census.py"], "remaining": "a drawn door's low variant is taken out of the release; untrue marks; split from FIX.2208", "source": "storage/topics/bugfixing-1230/review-304.md", "holders": ["Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)"], "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+review: {"reviewer": "Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "df6e65653bcb", "verdict": "land", "check": ["test_asset_census.py", "test_asset_list.py"], "remaining": "176 files nothing draws are still in the release: the user decides retire or bind", "source": "storage/topics/bugfixing-1230/review-304.md", "held_by": ["Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)"], "answers": "the hold at fb886824cf: the drawn door's two files are back and the census follows such a door by rule; the marks are true; split from FIX.2208", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 ---
 
 # FIX.964 — 186 installed models are drawn by nothing (the asset list counts them as named): place, mark superseded or reject, by kit
@@ -72,4 +72,18 @@ The user, 2026-12-30, about the unused models: 'How comes that we have 87 murals
 - remaining: a drawn door's low variant is taken out of the release; untrue marks; split from FIX.2208
 - source: storage/topics/bugfixing-1230/review-304.md
 - holders: Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Independent review 2026-12-30 · df6e65653bcb · Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)
+
+- reviewer: Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: df6e65653bcb
+- verdict: land
+- check: test_asset_census.py, test_asset_list.py
+- remaining: 176 files nothing draws are still in the release: the user decides retire or bind
+- source: storage/topics/bugfixing-1230/review-304.md
+- held_by: Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)
+- answers: the hold at fb886824cf: the drawn door's two files are back and the census follows such a door by rule; the marks are true; split from FIX.2208
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
