@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-30 (Bugfixing)
+
+Run on main 6e3ff35f04 on the rented machine (storage/rented/results/main-1230-161459-2677916), the same on fix/doors-bake-1230, no older ticket names them open. door_words_smoke: "hangs the barred leaf". way_markers_smoke: "found: 5's way down has its lid", "found, its lid lies there at once". edge_kinds_smoke: a rock kit with no doorway gives house_parts/hewn/gate where cavekit/gate-rock is expected; "w7a: a cave mouth's piece is the cave kit's". unclaimed_strips_smoke: "Unused strip draws as frame ground". quiet_room_smoke: the refresh's equipment and examine reads are out, use/eat/pour wait, wear during the read (the list differs a little from run to run: perhaps timing). stairs_smoke is FIX.2402's. To do: per smoke find the commit or change that turned it red, say whether the game or the test is wrong, cure at the cause; no check loosened.
