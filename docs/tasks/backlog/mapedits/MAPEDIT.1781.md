@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 request_id: "67c23aa10ebe24720fc6e2bd84e5b7d1"
 requested_at: "2026-12-30T00:03:52Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"scenario": "A person stands in a room with loot: the person is n
 topic_plan: "self"
 fast_check: "loot_dialog_smoke"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "integration/nonbake-1230d"
+worktree: "mume3d-hs-key"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d", "started": "2026-12-30T04:46:05Z"}
 ---
 
 # MAPEDIT.1781 — this is not loot!
