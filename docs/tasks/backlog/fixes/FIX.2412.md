@@ -6,42 +6,49 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Underground, the water is drawn from a bridge over it, and the bridge and banks from the water"}
+topic_plan: "self"
+fast_check: "a smoke on made-up rooms beside tests/bank_storey_smoke.gd"
+deep_check: "the rooms of the whole map whose drawn storeys change"
 ---
 
 # FIX.2412 — Underground, the game does not draw the water under a bridge a storey up, nor the bridge and banks from the water
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Found 2026-12-30 by reading the game's code for FIX.2401; not seen in a picture and not run. FIX.2401 opens a cave's rock over the
+water under a bridge a storey up, and toward the banks a level way joins. Two rules of the game keep the player from seeing it:
+- From the bridge or a bank: MapWindow.floor_storey() returns the room's own storey for every room whose look_sky is underground
+  (and where the storey's base is its own), so the storey with the water is not drawn.
+- From the water: Storeys.bank_rooms() asks for a sky that is OPEN on the water and on its banks, so MapWindow.shown_storey() stays
+  on the water's own storey and the bridge and the banks are not drawn.
+In the approved layout of Ost-in-Edhil the bridges 13361, 13367, 13368, the halls 13360, 13364, 13370 and the water 13381, 13382 and
+13386 are all underground. The player would look through the opening into nothing.
+Outcome: underground too, a body on a bridge straight over open water, or on a bank a level way joins to it, sees the water's
+storey, and a body in that water sees the bridge and the banks. Every other underground room draws what it draws today.
+Not in it: `below: shown` for the whole place, which draws every storey under every room.
+Depends on: FIX.2401 (the rock open there). The move of the workshops (C2 of docs/plan/ost-in-edhil.md) needs both.
+Constraints: one rule for which rooms are over or beside the water in bake and game: the facts `cave.deck_over_water` and
+`cave.level_with`, not a second reading in the game.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `window.storeys` (tools/found_gd/layout/storeys.gd:bank_rooms) changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From a bridge over a cave's water the water's storey is drawn; from the water the bridge and the level banks are drawn.
+- An underground room with neither draws the storeys it draws today.
+- The rooms the rule names are those the rock shell opens, by one owner.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: a smoke on made-up rooms beside tests/bank_storey_smoke.gd. Deep: the list of rooms whose drawn storeys change on the whole
+map, expected empty before the workshops move. A look in the game after the bake that carries the move.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+None yet. Whether storeys drawn together underground bring lids, light or fading with them is not looked at.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30
+Next action: the topic's architect decides whether it goes before the workshops' move (C2) or with it.
+Blockers / unverified: read in the code only.
