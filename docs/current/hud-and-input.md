@@ -578,6 +578,17 @@ With the developer options off no file name, id or internal word shows in the ro
 "Watching") or Graphics notes (FIX.454); the room card's Drawn/Missing lines stay. The Log leaves the "(auto: ...)" lines out unless asked;
 the Transcript carries them (ADR 0565).
 
+### Reverse search
+
+`ReverseSearch.attach(field, lines, title)` gives any `LineEdit` a search over a list of lines, oldest first (`lines` is
+asked at each start). It owns no key: `#edit search` (`text:Ctrl+R`) starts it in the field that has the caret or steps to an
+older match, and a field without one ignores it. While it runs the field holds what is searched for, the matches stand over
+the field (under it where there is no room), and Enter hands the field's own `text_submitted` the chosen line, so the owner's
+code needs no change; with no match Enter does nothing. `take()` puts the line in the field (`taken` tells its index in the
+list), `cancel()` and leaving the field give back what was typed. A hidden (`secret`) or read-only field never searches.
+Escape closes it through `DialogStack`. `LineSearch` is the search without the screen: newest first, each line once, letter
+case ignored. The command line is its first user, over the tab's 500 lines sent (`ConsolePanel.HISTORY_LINES`).
+
 ### Key hints
 
 Play has no tooltips beyond the stat cards and zone hover. Each control's owner sets a hint (`KeyHints.set_hint()`): the

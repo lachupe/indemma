@@ -14,7 +14,7 @@ signal link_clicked(kind: String, payload: String)
 
 const VISIBLE_LINES: int = 3
 const SCROLLBACK_LINES: int = 1000
-const HISTORY_LINES: int = 100
+const HISTORY_LINES: int = 500
 const HISTORY_FILE: String = "user://command-history.json"
 const FONT_SIZE: int = 12
 const TEXT_SIZE: int = 11
@@ -107,6 +107,7 @@ var _typed: String = ""
 var _render_queued: bool = false
 var _history_dirty: bool = false
 var _history_save_queued: bool = false
+var search: ReverseSearch = ReverseSearch.attach(input, func() -> PackedStringArray: return history_of(history_tab()), "Search sent lines")
 
 func _init() -> void:
 	add_to_group(QuitExit.LEAVERS)
@@ -395,6 +396,7 @@ func _back_to_input() -> void:
 	input.deselect_on_focus_loss_enabled = true
 
 func propose(text: String) -> void:
+	search.cancel()
 	input.text = text
 	focus_input()
 	input.caret_column = text.length()
@@ -426,11 +428,16 @@ func edit_command(action: String) -> void:
 			if not input.is_editing():
 				return
 			match action:
-				"earlier": recall(-1)
-				"later": recall(1)
+				"earlier":
+					if not search.step(1):
+						recall(-1)
+				"later":
+					if not search.step(-1):
+						recall(1)
 				"clear": input.clear()
 				"word": delete_word_before_caret()
 				"backspace": backspace()
+			search.refresh()
 
 func backspace() -> void:
 	if input.has_selection():
@@ -450,6 +457,8 @@ func delete_word_before_caret() -> void:
 		input.delete_text(start, end)
 
 func complete() -> bool:
+	if search.running():
+		return search.take()
 	var text: String = input.text
 	var caret: int = input.caret_column
 	if not (_completing and text == _completed_text and caret == _completed_caret):
@@ -1392,6 +1401,8 @@ func set_side_note(text: String) -> void:
 	set_side_status(_side_text)
 
 func set_secret(on: bool) -> void:
+	if on:
+		search.cancel()
 	if input.secret and not on:
 		input.text = ""
 	input.secret = on

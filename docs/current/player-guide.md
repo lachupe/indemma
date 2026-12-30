@@ -201,7 +201,9 @@ by itself, your actions, timers and scripts do not send, and a #travel walk stop
 ## Typing commands
 
 Enter reaches the command line, Escape leaves it. Up and Down walk back through the lines sent, kept between runs,
-never a line typed while MUME hides echo. Ctrl+U clears the line, Ctrl+W deletes a word, Ctrl+C copies selected
+never a line typed while MUME hides echo. **Ctrl+R** searches them: type any part of a line and the matches stand over the
+command line, newest nearest. Ctrl+R again or Up goes to an older one, Down to a newer one; Enter sends the chosen line;
+Tab, Right or a click puts it on the command line to change; Escape gives back what you had typed. Ctrl+U clears the line, Ctrl+W deletes a word, Ctrl+C copies selected
 transcript text, Ctrl+V pastes. In the command line Tab completes the word.
 
 - `;` separates commands: `kill orc;bash`.

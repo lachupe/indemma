@@ -116,6 +116,7 @@ rooster_death_smoke fast
 sun_steps_smoke fast
 room_contents_smoke fast
 session_smoke fast
+reverse_search_smoke fast
 skin_binding_smoke fast
 socials_smoke fast
 space_rules_cache_smoke fast

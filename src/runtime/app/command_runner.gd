@@ -143,12 +143,16 @@ func _init(explorer_ports: Contexts) -> void:
 			engine.said.emit("#pointer: bind it to a held key (hold:Ctrl=#pointer)", true)
 		else:
 			input_controller.camera_controller.hold_pointer_free(holding), "Camera", "Free pointer")
-	add("edit", "#edit earlier|later|clear|word|backspace|copy|paste|page-up|page-down: edit the command line or scroll the transcript",
+	add("edit", "#edit earlier|later|search|clear|word|backspace|copy|paste|page-up|page-down: edit the command line, search the lines sent"
+		+ " or scroll the transcript",
 		func(args: String, _c: Dictionary) -> void:
 			if args.strip_edges() not in EDITS:
 				engine.said.emit("#edit: %s." % ", ".join(EDITS), true)
 				return
-			ports.ui.console.edit_command(args.strip_edges()), "Text", "Edit line")
+			if args.strip_edges() == "search":
+				ReverseSearch.press(ports.ui.viewport().gui_get_focus_owner())
+			else:
+				ports.ui.console.edit_command(args.strip_edges()), "Text", "Edit line")
 	add("complete", "#complete: complete the word being typed in the command line; in a prompt's name box, take the highlighted name", func(_a: String, _c: Dictionary) -> void:
 		if prompt.visible and prompt.pick.has_focus():
 			prompt.confirm_pick()
@@ -261,7 +265,7 @@ func _init(explorer_ports: Contexts) -> void:
 	add("inspect", InspectCommand.ABOUT, func(args: String, _c: Dictionary) -> void: inspect(args), "Developer", "Inspect")
 	add("drive", GameHands.ABOUT, func(args: String, _c: Dictionary) -> void: hands.run_command(args), "Developer", "Drive")
 
-const EDITS: PackedStringArray = ["earlier", "later", "clear", "word", "backspace", "copy", "paste", "page-up", "page-down"]
+const EDITS: PackedStringArray = ["earlier", "later", "search", "clear", "word", "backspace", "copy", "paste", "page-up", "page-down"]
 var audio: AudioCommand
 var scripts := ClientScripts.new()
 var places := QuickPlaces.new()

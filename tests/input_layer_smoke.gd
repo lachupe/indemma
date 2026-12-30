@@ -114,6 +114,32 @@ func world_answers(point: Vector2, reaches: bool, where: String) -> void:
 		check(got == [false, false, false, false, false],
 			"%s: they stay in the panel: %s (over %s)" % [where, got, hovered])
 
+func search_sent_lines() -> void:
+	var console: ConsolePanel = app.console
+	for line: String in ["say older orc", "say newer orc", "say something else"]:
+		typed(line)
+	console.propose("orc")
+	await settle()
+	link.sent.clear()
+	await press("Ctrl+R")
+	check(console.search.running() and console.search.search.chosen() == "say newer orc", "Ctrl+R searches the lines sent for what is typed: '%s'" % console.search.search.chosen())
+	await press("Ctrl+R")
+	check(console.search.search.chosen() == "say older orc", "Ctrl+R again goes to an older one: '%s'" % console.search.search.chosen())
+	await press("Down")
+	check(console.search.search.chosen() == "say newer orc" and console.input.text == "orc", "Down to a newer one, the search as typed: '%s'" % console.input.text)
+	await press("Up")
+	await press("Escape")
+	check(not console.search.running() and console.input.text == "orc" and console.is_typing() and link.sent.is_empty(),
+		"Escape ends the search and gives the line back, still typing: '%s' %s" % [console.input.text, link.sent])
+	await press("Ctrl+R")
+	await press("Tab")
+	check(not console.search.running() and console.input.text == "say newer orc" and link.sent.is_empty(), "Tab takes the line to change: '%s'" % console.input.text)
+	console.propose("older")
+	await press("Ctrl+R")
+	await press("Enter")
+	check(link.sent == ["say older orc"] and console.input.text.is_empty() and not console.search.running(), "Enter sends the line found, once: %s" % [link.sent])
+	app.get_viewport().gui_release_focus()
+
 func rebind_controls() -> void:
 	var console: ConsolePanel = app.console
 	typed("#bind line:Ctrl+U=#edit word")
@@ -172,6 +198,7 @@ func run() -> void:
 	# while the Log and the transcript hold a line or two.
 	await panels_pass_the_mouse()
 	await rebind_controls()
+	await search_sent_lines()
 
 	# Typed lines.
 	check(typed("look;exits") == ["look", "exits"], "a typed line is split at ; : %s" % [link.sent])

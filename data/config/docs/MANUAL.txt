@@ -224,8 +224,8 @@ to a command; the shipped ones are in `config/system/keys.txt` and yours win ove
   A click can name a player, item, door or room too. Its command can read `$mob`, `$player` and similar variables.
 - The contexts are `play` (the default, including mouse buttons), `dialog`, `line` (command line only),
   `text` (any text field) and `global`. Plain typing stays available in text fields.
-- Try `#bind line:Ctrl+K=#edit clear`. Other editing commands use `earlier`, `later`, `word`, `backspace`,
-  `copy`, `paste`, `page-up` or `page-down` in place of `clear`.
+- Try `#bind line:Ctrl+K=#edit clear`. Other editing commands use `earlier`, `later`, `search`, `word`,
+  `backspace`, `copy`, `paste`, `page-up` or `page-down` in place of `clear`.
 - Try `#bind Mouse 4=#camera pan`. Bind `orbit`, `pan` or `primary` (minimap drag) to a mouse button.
   You can bind `#camera zoom-in` and `#camera zoom-out` to keys as well as the wheel.
 - `press:KEY`, `release:KEY` and `hold:KEY` say when it runs. Without a prefix, a key runs on press, or on release
