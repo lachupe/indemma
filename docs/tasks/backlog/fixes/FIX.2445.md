@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-30
+
+Found by the reviewer of MAPEDIT.1784, by reading, not tried in the game. inventory.gd began_giving() takes the 'sent' branch when perform_all() queues the move; when the read ends window.can_transfer() is always false for a give target, because model.command_for() knows no give, so the gift is dropped with 'The selected item changed during refresh'. The player sees Sent and nothing went to MUME. A stack is refused with words since MAPEDIT.1784. Acceptance: a gift given during a read either goes when the read ends or says at once that it was not sent; inventory_actions_smoke pins it. No bake.
