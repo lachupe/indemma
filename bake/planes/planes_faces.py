@@ -1011,14 +1011,7 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
             if int(a) < int(b) and abs(lvl[a] - lvl[b]) < 0.01 and rects_meet(rooms[a]["rect"], rooms[b]["rect"]):
                 union.join(a, b)
     if laid is not None:
-        decided, run = laid_ground.water(laid, lvl)
-        wet = np.where(decided, run, wet)
-        channel = np.where(decided, run, channel)
-        for j, i in zip(*np.nonzero(run), strict=True):
-            lev[j, i] = lvl[laid.water[j, i]]
-            channel_key[(j, i)] = ("room", canon(laid.water[j, i]))
-        loose = run & ~laid.held
-        out[loose] = np.minimum(out[loose], lev[loose] - water_verdict.SHEET_BED)
+        wet, channel = laid_ground.water(laid, lvl, canon, (wet, channel, channel_key, lev, out))
     pid_room = {C.plate_index[i]: i for i in water_ids}
     keys, key_idx = [], {}
     label = np.zeros((H, W), np.int64)

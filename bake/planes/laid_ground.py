@@ -15,6 +15,7 @@ import numpy as np
 
 from bake.planes import abrupt_face, canyon_planes
 from bake.shared.grid import FINE
+from bake.water import water_verdict
 
 SAME_LEVEL = 0.01
 
@@ -86,9 +87,16 @@ def laid_step(ctx):
     ctx.laid_held = held
 
 
-def water(laid, levels):
-    """(the points the patches decide, those of them that are water): a wet point whose room is not in `levels` ({room of water: level})
-    is another window's to decide."""
-    known = np.isin(laid.water.astype(str), list(levels))
-    wet = laid.inside & known
-    return laid.inside & (known | (laid.water == "")), wet
+def water(laid, levels, reach_of, drawn):
+    """The patches' water over a window's as the river's carve drew it, `drawn` (wet, channel, channel_key, lev, out: carve_and_fill()'s):
+    the new (wet, channel); the keys, the levels and the bed of a point the patch does not hold are written in place. `levels` {room of
+    water: level}, `reach_of(room)` its reach's first room. A wet point whose room is not in the window is another window's to decide."""
+    wet, channel, channel_key, lev, out = drawn
+    run = laid.inside & np.isin(laid.water.astype(str), list(levels))
+    decided = laid.inside & (run | (laid.water == ""))
+    for j, i in zip(*np.nonzero(run), strict=True):
+        lev[j, i] = levels[laid.water[j, i]]
+        channel_key[(j, i)] = ("room", reach_of(laid.water[j, i]))
+        if not laid.held[j, i]:
+            out[j, i] = min(out[j, i], lev[j, i] - water_verdict.SHEET_BED)
+    return np.where(decided, run, wet), np.where(decided, run, channel)
