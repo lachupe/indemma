@@ -360,7 +360,7 @@ class WatchedLand:
 		var count: int = 128
 		header = {"per": 4, "frames": {str(space): {"west": 48, "north": 51, "wide": 4, "deep": 2, "offset": 0, "count": count,
 			"base": 0.0, "storeys": [0, 0], "bodies": []}},
-			"shells": {str(space): {"west": 48, "north": 51, "wide": 4, "deep": 2, "count": count, "storeys": {"0": 6 * count}}}}
+			"shells": {str(space): {"west": 48, "north": 51, "wide": 4, "deep": 2, "count": count, "storeys": {"0": 6 * count}}}, "ways_out": {str(space): [["60", "south"]]}}
 		body.resize(6 * count + 16)
 		for k: int in count:
 			body[2 * count + k] = ROOM
