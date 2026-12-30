@@ -39,6 +39,19 @@ class TharbadSmallBaked(unittest.TestCase):
                 self.assertFalse(any(small.gap(box, other) for other in occupied))
         self.assertFalse(any(small.gap(a["box"], b["box"]) for a, b in combinations(self.houses, 2)))
 
+    def test_distant_houses_keep_the_waterway_and_streets_clear(self):
+        blocks = small.house_blocks(self.houses, self.town, self.gem)
+        self.assertLessEqual(len(blocks), 10)
+        self.assertTrue(any(block[0]["mansion"] for block in blocks))
+        self.assertEqual({p["design"] for p in self.houses if "exterior" in p},
+                         {b[0]["design"] for b in blocks if "exterior" in b[0]})
+        reserved = small.roads(self.town, self.gem) + small.gate_boxes(self.gem) + list(small.bridge_boxes(self.town, self.gem).values())
+        for block in blocks:
+            box = small.joint([p["box"] for p in block])
+            self.assertFalse(small.on_water(self.gem["waterway"], box))
+            self.assertFalse(any(small.gap(box, other) for other in reserved))
+            reserved.append(box)
+
     def test_river_frontages_hold_dry_bank_and_leave_the_way_between(self):
         plans = small.river_plans(self.town, self.gem)
         self.assertEqual({p["key"] for p in plans}, {p["key"] for p in self.town["river_buildings"]})

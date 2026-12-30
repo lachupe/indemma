@@ -113,12 +113,6 @@ class TharbadSmall(unittest.TestCase):
         approaches = socket_bed.approaches(row, rooms, list(rooms), center, (15.5, 16.0), [])
         self.assertEqual(waterway.approach_faults(row["exits"], rooms, approaches), [])
 
-    def test_far_rows_can_join_along_either_axis_but_not_across_an_alley(self):
-        for other in ((0, 1.25, 1, 2), (1.25, 0, 2, 1)):
-            self.assertTrue(small.same_row((0, 0, 1, 1), other))
-        self.assertFalse(small.same_row((0, 0, 1, 1), (0, 2, 1, 3)))
-        self.assertFalse(small.same_row((0, 0, 1, 1), (1.25, 0.1, 2, 1)))
-
     def test_surveyed_street_designs_are_rendered_in_each_lod(self):
         plots = json.loads((small.KIT / "street_plots.json").read_text())
         designs = json.loads((small.KIT / "ring_houses.json").read_text())

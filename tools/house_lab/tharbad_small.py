@@ -377,30 +377,40 @@ def area(rect) -> float:
     return (rect[2] - rect[0]) * (rect[3] - rect[1])
 
 
-def house_blocks(plans: list[dict]) -> list[list[dict]]:
-    blocks = [[plan] for plan in plans if not plan["tower"] and "exterior" not in plan]
-    apart = [tuple(plan["box"]) for plan in plans if plan["tower"] or "exterior" in plan]
-    while True:
+def house_blocks(plans: list[dict], town: dict, gem: dict) -> list[list[dict]]:
+    """At the horizon ten silhouettes fit beside the tower, walls and gates."""
+    blocks = [[plan] for plan in plans if not plan["tower"]]
+    apart = [tuple(plan["box"]) for plan in plans if plan["tower"]]
+    apart += roads(town, gem) + gate_boxes(gem) + list(bridge_boxes(town, gem).values())
+    # Give the largest example of each surveyed facade its own colour, even in a row.
+    facades = {}
+    for plan in sorted(plans, key=lambda p: area(p["box"]), reverse=True):
+        if "exterior" in plan:
+            facades.setdefault(plan["design"], plan)
+
+    def landmark(plan):
+        return plan["mansion"] or facades.get(plan.get("design")) is plan
+
+    while len(blocks) > 10:
         options = []
+        bounds = [joint([p["box"] for p in block]) for block in blocks]
         for i, j in itertools.combinations(range(len(blocks)), 2):
-            rects = [plan["box"] for plan in blocks[i] + blocks[j]]
-            whole = joint(rects)
-            waste = area(whole) - sum(area(rect) for rect in rects)
-            others = apart + [joint([plan["box"] for plan in block]) for k, block in enumerate(blocks) if k not in (i, j)]
-            if waste <= BLOCK_WASTE and not any(gap(whole, other) for other in others):
+            pair = blocks[i] + blocks[j]
+            if sum(map(landmark, pair)) > 1:
+                continue
+            whole = joint([bounds[i], bounds[j]])
+            waste = area(whole) - sum(area(p["box"]) for p in pair)
+            others = apart + [rect for k, rect in enumerate(bounds) if k not in (i, j)]
+            if waste <= BLOCK_WASTE and not any(gap(whole, other) for other in others) and not on_water(gem["waterway"], whole):
                 options.append((waste, i, j))
         if not options:
-            return blocks
+            break
         _, i, j = min(options)
         blocks[i] += blocks.pop(j)
-
-
-def same_row(a, b) -> bool:
-    """At the furthest distance, neighbours along either axis can share a silhouette."""
-    for axis in (0, 1):
-        if a[1 - axis::2] == b[1 - axis::2]:
-            return max(a[axis] - b[axis + 2], b[axis] - a[axis + 2]) <= ALLEY_HALF * 2
-    return False
+    for block in blocks:
+        block.sort(key=lambda p: (landmark(p), "exterior" in p, area(p["box"])), reverse=True)
+    blocks.sort(key=lambda block: (landmark(block[0]), sum(area(p["box"]) for p in block)), reverse=True)
+    return blocks[:10]
 
 
 def far_solids(town: dict, gem: dict) -> list:
@@ -412,40 +422,19 @@ def far_solids(town: dict, gem: dict) -> list:
     for entry in gem["exits"]:
         solids.extend((rect, 5.6, STONE_LIGHT, STONE) for rect in gate_posts(entry))
     plans = house_plans(town, gem)
-    blocks = house_blocks(plans)
-    streets = roads(town, gem)
-    # Keep one example of every surveyed facade. Repeated designs may join the next row.
-    facades = {}
     for plan in plans:
         if plan["tower"]:
             solids.append((tuple(plan["box"]), 7.1, house_tones(plan)[0], STONE_LIGHT))
-        elif "exterior" in plan:
-            if plan["design"] in facades:
-                blocks.append([plan])
-            else:
-                facades[plan["design"]] = plan
-    for plan in facades.values():
-        look = plan["exterior"]
-        rect = tuple(plan["box"])
-        for block in blocks.copy():
-            neighbour = joint([house["box"] for house in block])
-            if not same_row(rect, neighbour):
-                continue
-            whole = joint([rect, neighbour])
-            if any(gap(whole, street) for street in streets) or on_water(gem["waterway"], whole):
-                continue
-            rect = whole
-            blocks.remove(block)
-        solids.append((rect, look["ridge"] * STREET_HEIGHT, srgb_hex(look["wall"]), srgb_hex(look["roof"])))
-    for block in blocks:
+    for block in house_blocks(plans, town, gem):
+        rect = joint([p["box"] for p in block])
         if "exterior" in block[0]:
             look = block[0]["exterior"]
-            solids.append((tuple(block[0]["box"]), look["ridge"] * STREET_HEIGHT, srgb_hex(look["wall"]), srgb_hex(look["roof"])))
+            solids.append((rect, look["ridge"] * STREET_HEIGHT, srgb_hex(look["wall"]), srgb_hex(look["roof"])))
             continue
         weights = [area(plan["box"]) for plan in block]
         ridge = float(np.average([house_heights(plan)[1] for plan in block], weights=weights))
         wall, roof = (np.average([house_tones(plan)[i] for plan in block], axis=0, weights=weights) for i in (0, 1))
-        solids.append((joint([plan["box"] for plan in block]), ridge, wall, roof))
+        solids.append((rect, ridge, wall, roof))
     return solids
 
 
