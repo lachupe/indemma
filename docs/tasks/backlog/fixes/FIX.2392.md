@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On the next bake entrances and rules_build report no floating portal model, with no ratchet rise, and a new house-kit outside cannot float again.
+- On the next bake lid_height_map (2217), lamp_spacing (Fornost Market Square), place_people_drawn (4367 east) and instance_floors (8044) pass.
 
 ## Validation
 
