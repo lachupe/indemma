@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "cff683555967c23a0b7c2104c96f9c0a"
 requested_at: "2026-12-30T00:18:36Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"scenario": "Kill something and click its corpse without looking, in every view: the card opens and stays; no large ring", "visual": "Seen in the game: the card opens and stays; no large ring"}
+topic_plan: "self"
+fast_check: "click_views_smoke containers_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # MAPEDIT.1794 — could not click on the corpse until i looked in the room. The yellow marker is also not really requi
