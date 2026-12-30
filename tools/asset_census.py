@@ -661,9 +661,9 @@ def add_variant_maps(census, root):
 
 def add_piece_aliases(census, root):
     """data/props/imported_pieces.json: a piece's name names its file (as a whole string, never from a rules file)."""
+    import asset_list
     pieces = (json_of(os.path.join(root, PIECES), {}) or {}).get("pieces", {})
     models = (json_of(os.path.join(root, PROP_RULES), {}) or {}).get("model_set", {})
-    pairs = models.get("light_pairs", {})
     for name, row in pieces.items():
         rel = res_rel(str(row.get("path", "")))
         if census.known(rel):
@@ -671,12 +671,10 @@ def add_piece_aliases(census, root):
             census.keys[key].add(rel)
             census.piece_keys.add(key)
             census.whole_only.add(key)
-            full = models.get("replaced", {}).get(name, name)
-            placed = models.get("light_of", {}).get(full, full)
-            target = pairs.get(full, pairs.get(placed))
-            if target in pieces:
-                variant = res_rel(pieces[target]["path"])
-                census.variants[rel].append((variant, "Light pair of piece %s" % name))
+            for target in sorted(asset_list.stand_ins(models, name)):
+                if target in pieces:
+                    variant = res_rel(str(pieces[target].get("path", "")))
+                    census.variants[rel].append((variant, "stands for piece %s" % name))
         lods = row.get("lod")
         if isinstance(lods, dict):
             lods = list(lods.values())
