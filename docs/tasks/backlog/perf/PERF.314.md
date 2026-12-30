@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance tickets"
 verification: {"scenario": "In the laptop's next play log no long frame of props.nodes waits for the graphics card"}
 topic_plan: "self"
 fast_check: "batch_poses_smoke, gpu_readback_smoke"
 deep_check: "the laptop's play log before and after"
+implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
+stage: "in-progress"
+branch: "perf/batch-readback-1230"
+worktree: "mume3d-under-body"
+assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-under-body", "branch": "perf/batch-readback-1230", "started": "2026-12-30T21:54:36Z"}
 ---
 
 # PERF.314 — The game never waits for the graphics card to read back what it wrote itself: plants moved in a batch, points of basic shapes
