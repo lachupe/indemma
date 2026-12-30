@@ -10,6 +10,7 @@ verification: {"scenario": "The hole check looks under every built room and Mori
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell_overhead tests.test_cave_shell"
 deep_check: "the check in memory over every frame with a built room over a cave"
+track: "Bugfixing"
 ---
 
 # FIX.2407 — The cave shell's hole check does not look under a built room: a way down in Moria 34322 has a gap beside room 34323
