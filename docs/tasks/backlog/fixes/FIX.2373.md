@@ -10,6 +10,7 @@ verification: {"scenario": "The acceptance's click or press acts at once on what
 topic_plan: "self"
 fast_check: "click_views_smoke"
 deep_check: "landing gate"
+track: "Bugfixing"
 ---
 
 # FIX.2373 — Right click on a heap or herb patch marker does nothing

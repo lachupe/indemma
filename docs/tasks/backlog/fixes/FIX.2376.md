@@ -10,6 +10,7 @@ verification: {"scenario": "The acceptance's click or press acts at once on what
 topic_plan: "self"
 fast_check: "click_views_smoke"
 deep_check: "landing gate"
+track: "Bugfixing"
 ---
 
 # FIX.2376 — People texts and coin pick-up still wait for the five second gate after a press

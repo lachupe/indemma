@@ -7,22 +7,21 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2379 — A black hole in the wall over the stair down in the dwarven crafts hall (69 north)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: Bugfixing, 2026-12-30, on a picture of main (view 2197c, room 69 looking north at hour 13). Left over from FIX.2197.
+Beside the left pillar, over the low steps of the way down, a tall ragged black hole reaches from the floor to the ceiling.
+Outcome: the wall is closed, or the opening has rock or a passage behind it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From 69 looking north no black hole shows; what stands there agrees with the room's exits and words.
+- The cause is named: a missing piece, a cut too large, or a room beyond that is not drawn.
+- Capture rooms: 69
 
 ## Validation
 

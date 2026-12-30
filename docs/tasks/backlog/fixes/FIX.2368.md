@@ -8,22 +8,21 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 requests: ["MAPEDIT.1580"]
+track: "Bugfixing"
 ---
 
 # FIX.2368 — A black sheet hangs in the air over the waterfall out of 100528, and its foam line floats above the pool of 104381
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: a session, 2026-12-30, seen on main 39ef2040aa (details in the notes below).
+Outcome: the dark of a cave mouth ends at the edge of its rock, and the foam of a fall lies on its pool.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From 104381 looking east and from 1384 looking north no black shape stands past the rock of the mouth.
+- The foam line of the fall out of 100528 lies on the pool of 104381.
+- Mouths of the same kind over the map are counted, before and after.
+- Capture rooms: 104381, 1384
 
 ## Validation
 
