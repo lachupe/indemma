@@ -69,3 +69,7 @@ Blockers / unverified: seen only in memory, not in a picture.
 ## 2026-12-30, 32a19dc412
 
 Of the 3795 looks straight down that meet no floor, 3286 start behind the drawn rock, 60 behind a front face, 449 seemed reachable: the drawn wall stands up to 0.5 inside the field's zero, so their far point was behind it too. A flood in three dimensions seals off 442 of the 509; 67 join by a long way round, 18 of them (34407) under the foot of the wall strip carried to the jamb. That was a fault of this fix: at 824 of 825 strips the foot hung over the floor, up to 0.30. It now stands SINK under it: 0 of 825. FIX.2443 holds the lip's head found on the way. Evidence: storage/topics/edhil-1230/f2408_origin.py, f2408_flood.py, f2408_foot_all.py, f2408_tests_dcb3/.
+
+## Correction, 2026-12-30 22:05
+
+The note above says 18 origins at 34407 were joined under the strip's foot. That was one way; with the foot sunk they are still joined, by a second one over the lip that the code before this fix has too (FIX.2443). At 34407, 11693 and 98606 every old face is still drawn and the tip only adds faces, so it opens no way that was not open before. Banks 13370 and 13364 on the tip with the workshops' new layout: 0 lost of 16000 looks. Evidence: storage/topics/edhil-1230/f2408_residual.py, f2408_banks3_*.txt, f2408_flood_sunk.txt.
