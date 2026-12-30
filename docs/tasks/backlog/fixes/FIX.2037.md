@@ -43,3 +43,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## House kit check 2026-12-30
+
+Stays open: in tonight's world the walls still end 0.45 m short (foot at -4.6, height 4.15).
