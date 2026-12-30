@@ -51,3 +51,7 @@ Measured in real bakes on arch, 2026-12-27, nb2 (02:48) against nb3 (15:06), bot
 ## Audit against git 2026-12-27
 
 Checked against git: 7e14542b9d (perf/bake-227-1227) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Bake improvements, who can pick it up again for what is left. Its last stage note was: Review findings fixed (folders.json row, guard, tests). All 216 task results equal on this commit; CPU over all tasks with BAKE.226: Moria 2628 to 391 s, Goblin-town 463 to 331 s, separate runs. Open: step 7k's time and cave_shell.bin in the bake that carries it.
+
+## Audit 2026-12-30
+
+Done: b4502db79e; 7k 894 to 358 s together with 226 and 228. <storage>/bake-improve-1230/audit/D.md
