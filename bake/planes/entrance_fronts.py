@@ -138,8 +138,13 @@ def seat_size(fit):
     return fit[0], round(max(fit[1], SEAT_DEEPEST), 2)
 
 
+def gem_front(portal):
+    """Whether a way's front is a gem's model: nothing else is drawn, seated or carved for it."""
+    return bool(portal.get("gem") and not portal.get("piece"))
+
+
 def ways_of(edges):
-    """[(room, dir name, edge portal, the room it leads into)] of the portal ways drawn with a look of the bake's (an `entrance_model`) and no hand's `model`. A hobbit's
+    """[(room, dir name, edge portal, the room it leads into)] of the portal ways drawn with a look of the bake's (an `entrance_model`), no hand's `model` and no gem in front. A hobbit's
     house has none: the edge bake gives it no look (DoorLook.entrance_model_of(), Settlements.hobbit_house(): FIX.872 deleted this module's own
     veto, homes(), which knew only named homes)."""
     letters = vocab.letters(4)
@@ -147,7 +152,7 @@ def ways_of(edges):
     for e in edges:
         p = e.get("portal") or {}
         face = p.get("face")
-        if e.get("way_kind") != "portal" or face not in ("a", "b") or not p.get("entrance_model") or p.get("model"):
+        if e.get("way_kind") != "portal" or face not in ("a", "b") or not p.get("entrance_model") or p.get("model") or gem_front(p):
             continue
         name, room = str(e.get("dir_" + face, "")).lower(), str(e.get(face, ""))
         if name in letters and room and (room, name) not in seen:
@@ -229,7 +234,7 @@ def drawn_none(portal, outside, own_gate=False):
         return SIDE_WHY
     if str(portal.get("space") or "") in outside:
         return "a hand's outside: none"
-    if portal.get("gem") and not portal.get("piece"):
+    if gem_front(portal):
         return "a gem is its front"
     return ""
 
