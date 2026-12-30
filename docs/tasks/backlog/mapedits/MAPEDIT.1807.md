@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedit and small map fixes"
 request_id: "40bf3ec3ccabb9daf1478e7989bf2cbb"
 requested_at: "2026-12-30T02:26:27Z"
 reporter: "86c4c606"
@@ -13,6 +13,11 @@ verification: {"visual": "A picture shows it as the acceptance says"}
 topic_plan: "self"
 fast_check: "quick_strip_smoke or room_card_smoke"
 deep_check: "landing gate"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes"]
+stage: "in-progress"
+branch: "fix/water-and-place-tips-1230"
+worktree: "mume3d-me-ui"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and small map fixes", "machine": "archalpha", "worktree": "mume3d-me-ui", "branch": "fix/water-and-place-tips-1230", "started": "2026-12-30T08:07:46Z"}
 ---
 
 # MAPEDIT.1807 — Tooltip for "in an instance" should show, which instance, its name and may be a few stats
