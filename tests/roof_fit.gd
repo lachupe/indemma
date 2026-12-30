@@ -175,9 +175,10 @@ const TOWER_WALL: float = 0.9
 const OFF_PLAN: float = 0.3
 
 static func tower_rows(roof: MapRoof) -> Array:
-	var rows: Array = TypedRead.arr(TypedRead.dict(BuildingIndex.tower_bodies(), roof.anchor_id), "placements")
-	if rows.is_empty() or roof.map_catalogue == null or not HouseKitCrown.roofs_over(roof, roof.anchor_id).is_empty():
+	var tower := TypedRead.dict(BuildingIndex.tower_bodies(), roof.anchor_id)
+	if TypedRead.arr(tower, "placements").is_empty() or roof.map_catalogue == null or not HouseKitCrown.roofs_over(roof, roof.anchor_id).is_empty():
 		return []
+	var rows: Array = TypedRead.arr(TowerWays.opened(roof.map_catalogue, tower), "placements")
 	var stood: Array[Dictionary] = HouseKitCrown.crowns_on(roof, roof.anchor_id)
 	return rows if stood.size() == 1 and TypedRead.arr(TypedRead.dict(stood[0], "crown"), "placements") == rows else []
 

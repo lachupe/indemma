@@ -174,8 +174,11 @@ def glb(name, rows, order):
         coords = pictured(points, float(np.mean([corner[3:] for corner in held])))
         ids = [found.setdefault(tuple(np.round((*point, *corner[:3], *at), 5)), len(found)) for point, corner, at in zip(points, held, coords, strict=True)]
         faces.append(ids)
-    made = np.array(list(found), "<f4")
-    order = np.array(faces, "<u4")
+    return written(name, np.array(list(found), "<f4"), np.array(faces, "<u4"), pictures())
+
+
+def written(name, made, order, images_held):
+    """One mesh in the stone material: a row per corner of position, normal and picture point."""
     blocks = [("POSITION", made[:, 0:3], 5126, "VEC3", {"min": made[:, 0:3].min(0).tolist(), "max": made[:, 0:3].max(0).tolist()}),
               ("NORMAL", made[:, 3:6], 5126, "VEC3", {}),
               ("TEXCOORD_0", made[:, 6:8], 5126, "VEC2", {}),
@@ -186,7 +189,7 @@ def glb(name, rows, order):
         accessors.append({"bufferView": len(views) - 1, "componentType": kind, "count": len(values), "type": shape, **more})
         data += values.tobytes()
     images = []
-    for said, picture in pictures():
+    for said, picture in images_held:
         data += b"\0" * (-len(data) % 4)
         images.append({"bufferView": len(views), "mimeType": "image/jpeg", "name": said})
         views.append({"buffer": 0, "byteOffset": len(data), "byteLength": len(picture)})

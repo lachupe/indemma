@@ -1009,6 +1009,7 @@ func setup_ui() -> void:
 	ground_loot.bind(contexts, hud, objects_view, room_objects, console.propose)
 	world_hover.outlines.bind(contexts, thing_card, ground_loot)
 	commands.setup()
+	hud.hover_card.takes = commands.takes_figure
 	examine_popup.bind_contexts(contexts)
 	hud.add_overlay(examine_popup)
 	world_hover.attach(hud)

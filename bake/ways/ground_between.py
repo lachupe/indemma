@@ -28,7 +28,7 @@ def as_piece(way, piece, by):
         way.pop("legs", None)
 
 
-def between(laid, a, b, land, hand="", decked=False, laid_model=False, land_a=False, land_b=False, said="", wide=True):
+def between(laid, a, b, land, hand="", decked=False, laid_model=False, land_a=False, land_b=False, said="", wide=True, path=False):
     run = v.length(v.v2(b[0] - a[0], b[2] - a[2]))
     count = max(int(math.ceil(run / SAMPLE)), 1)
     points = [v.lerp(a, b, float(i) / count) for i in range(count + 1)]
@@ -42,7 +42,7 @@ def between(laid, a, b, land, hand="", decked=False, laid_model=False, land_a=Fa
                 points[i] = v.with_y(points[i], a[1] if float(i) / count < 0.5 else b[1])
     section = Packed(points)
     result = {"a": a, "b": b, "profile": section, "rise": b[1] - a[1], "run": run, "face": [], "land": land}
-    result["piece"] = "model" if laid_model else "rope" if decked else ground_piece.choose(result, hand, said, wide)
+    result["piece"] = "model" if laid_model else "rope" if decked else ground_piece.choose(result, hand, said, wide, path)
     if result["piece"] == "ledge":
         result["faces"] = [result["face"]]
         course, legs = ledge_course.planned(laid.at, result)

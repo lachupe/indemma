@@ -203,7 +203,7 @@ def hole_records(w, layout):
 class MapBuildings:
     def __init__(self, w, layout, shelled):
         self.w, self.layout, self.shelled = w, layout, shelled
-        self.keys, self.buildings, self.rock = {}, {}, {}
+        self.keys, self.buildings, self.rock, self.street = {}, {}, {}, {}
         self._links = None
         w.sky.forget()
 
@@ -249,7 +249,7 @@ class MapBuildings:
             return ""
         if rid in self.keys:
             return self.keys[rid]
-        if rid not in layout.rooms or not self.housed(rid) or self.lidless(rid) or self.aloft(rid):
+        if rid not in layout.rooms or not self.housed(rid) or self.lidless(rid) or self.aloft(rid) or self.on_street(rid):
             self.keys[rid] = ""
             return ""
         found, queue, seen = [], [rid], {rid: True}
@@ -261,7 +261,7 @@ class MapBuildings:
                 if not w.catalogue.drawn(target) or target in seen:
                     continue
                 seen[target] = True
-                if self.housed(target) and not self.lidless(target) and ml.space_of(layout, target) == frame and not self.aloft(target):
+                if self.housed(target) and not self.lidless(target) and ml.space_of(layout, target) == frame and not self.aloft(target) and not self.on_street(target):
                     queue.append(target)
         found.sort(key=by_id)
         if self.streets(found) and not self.sunk(found) and not self.under_rock(found):
@@ -278,6 +278,26 @@ class MapBuildings:
             for room in found:
                 self.keys[room] = ""
         return self.keys[rid]
+
+    def on_street(self, rid):
+        w, layout = self.w, self.layout
+        if not ml.inside_instance(layout, rid):
+            return False
+        if rid not in self.street:
+            frame = ml.space_of(layout, rid)
+            found, seen = [rid], {rid}
+            for room in found:
+                for direction in layout.rooms[room]["exits"]:
+                    for target in exit_rule.of_room(layout.rooms, room, direction):
+                        if target not in seen and target in layout.rooms and w.catalogue.drawn(target) and ml.space_of(layout, target) == frame \
+                                and self.housed(target):
+                            seen.add(target)
+                            found.append(target)
+            streets = self.streets(found)
+            kept = {room for building in self.off_streets(found) for room in building} if streets else set()
+            for room in found:
+                self.street[room] = streets and room not in kept
+        return self.street[rid]
 
     def joined(self, room):
         layout = self.layout

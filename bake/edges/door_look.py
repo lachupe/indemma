@@ -255,6 +255,9 @@ def vertical_leaf(family, name, direction, by):
         if "altar" in lowered:
             by["leaf"] = "a way under an altar"
             return "altar"
+    if words.rx("ground_ways.PATH_NAMES").search(lowered):
+        by["leaf"] = "a way up or down the door calls a path: the way itself, no lid over it"
+        return "none"
     by["leaf"] = "the plank lid between rails over a way %s" % direction
     return "hatch" if direction == "up" else "trapdoor"
 
@@ -455,7 +458,7 @@ def described_openly(facts, by):
 
 def found_of(facts, leaf, by):
     door = facts.get("door", {})
-    if not door.get("secret", False) or facts.get("city_gate", False) or facts.get("own_gate", False):
+    if leaf == "none" or not door.get("secret", False) or facts.get("city_gate", False) or facts.get("own_gate", False):
         return {}
     if leaf in OWN_CONCEALING:
         by["found_leaf"] = "D4: a %s leaf is of the room's own stuff: found, it stays itself (OWN_CONCEALING)" % leaf

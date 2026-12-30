@@ -187,7 +187,7 @@ static func color_for(ports: Contexts, hud: Hud, kind: String, context: Dictiona
 		"mob":
 			var id: int = TypedRead.int_of(context, "figure", -1)
 			var mob: Dictionary = ports.session.room_chars.occupants.get(id, {}) if ports.session != null and ports.session.room_chars != null else {}
-			if RoomChars.fights_you(mob) or RoomChars.in_combat(mob) or TypedRead.text(mob, "type") == RoomChars.TYPE_ENEMY or TypedRead.flag(mob, "other_side", false):
+			if RoomChars.is_foe(mob):
 				return HudStyle.ink(owner_control, &"danger")
 			if not TypedRead.text(mob, "role").is_empty():
 				return HudStyle.ink(owner_control, &"accent")

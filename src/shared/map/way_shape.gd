@@ -145,6 +145,12 @@ static func ladder_lean() -> float:
 static func width() -> float:
 	return _number("width")
 
+static func lane_edge() -> float:
+	return _number("lane_edge")
+
+static func way_kept() -> float:
+	return _number("way_kept")
+
 static func model_widest() -> float:
 	return _number("model_widest")
 

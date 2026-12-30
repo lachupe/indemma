@@ -555,7 +555,7 @@ def build_rows(rooms, today, heights, step_pairs, ledge_pairs, reads):
                 "ledge": "yes" if frozenset((rid, to)) in ledge_pairs else "",
                 "exit_flags": ",".join(ex["xf"]), "door_flags": ",".join(ex["df"]),
                 "door_name_map": ex["name"], "door_name": e.get("called", ""), "door_family": e.get("family", ""),
-                "secret": "yes" if "DOOR" in ex["xf"] and "HIDDEN" in ex["df"] else "",
+                "secret": "yes" if "HIDDEN" in ex["df"] else "",
                 "reverse": reverse, "one_way": "yes" if reverse == "no" else "",
                 "reverse_door_flags": ",".join(back.get("df", [])) if reverse == "yes" else "",
                 "from_space": fs, "to_space": ts_, "crosses": crosses, "inner_space": inner, "place_type": ptype,
