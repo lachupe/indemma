@@ -65,3 +65,7 @@ Request: the user, 2026-12-30: "I want them ticketed". From the red tests of pac
 - check: side_one_drawer_smoke
 - source: storage/topics/bugfixing-1230/review-300.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Decisions and evidence
+
+30 Dec: Bake (29a42101) built it: 75d4839585, e02aff7e7a, 1ddb87927a. On main. Review 300 says close. Not closed by the tool because no landed commit carries this ticket's Fixes: line; the user's word is asked.
