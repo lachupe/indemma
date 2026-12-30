@@ -130,3 +130,7 @@ Lintel over the plaza's south mouth checked on paper both ways: as built it hid 
 ## Note 2026-12-30
 
 The user, 30 December, on the Gate and Crossroads pictures: "You have brand new halls, yellowish (is this correct?) and lights in the walls, working and functional. But moria is abandoned orc inhabited place. Who does the lights? Who fixes the things? It should be dirty, dark, covered with dust and may be a little cobwebs. (very little, dust is better) I mean figuratively, not extactly do this". Then: "What you do right now is the brand new look, and it looks great." Section 'Age over the good work' in docs/plan/moria-design.md.
+
+## Note 2026-12-30
+
+Age layer for the Gate trial written: dust with worn lanes along open ways, stained walls, dark broken lamps, chips near the walked lane. Branch feat/moria-durins-gate-1229 @ 79fc4b6fde; paper check for a lone arrival and a party of 12 done, shaders pass a GLSL check, not run by the engine. Only the player's own light shines on stone in the game, companions add none.
