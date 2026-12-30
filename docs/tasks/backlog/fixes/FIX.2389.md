@@ -10,11 +10,12 @@ verification: {"scenario": "found, the door is open to the eye from both sides; 
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2389-found-doors-1230"
 worktree: "mume3d-bf-2389"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2389", "branch": "fix/2389-found-doors-1230", "started": "2026-12-30T10:13:20Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "969faab22fce", "verdict": "hold", "check": ["tower_found_doors_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-186.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2389 — A found hidden door in a tower wall stays covered by the tower's stone
@@ -58,3 +59,15 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 Read from code and data, not yet seen in a picture. tools/house_lab/tower_bodies.py doors_of leaves hidden ways out, so the tower's wall is laid whole over a hidden door, and no client code cuts a tower row once the way is found. Example: 5581 south / 5588 north (Last Bridge fortress), the same on main before MAPEDIT.1642: the gate frame sticks out about 0.4 m into the court, the leaf sits inside the wall, and from 5588 the wall covers it. 25 hidden side faces of tower rooms fall under this rule; each wall is still to be checked. Wanted: once found, the wall is open at the door from both sides; before that it stays whole and gives nothing away. First step: a picture of 5581 south and 5588 north, found and unfound.
+
+## Independent review 2026-12-30 · 969faab22fce · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 969faab22fce
+- verdict: hold
+- check: tower_found_doors_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-186.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
