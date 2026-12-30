@@ -106,3 +106,7 @@ Architect, 30 Dec 03:34: lake shore at -8.8, water stays -9.2; the plaza stays o
 ## Note 2026-12-30
 
 Mine stair on paper (storage/durins-gate-1229/gate-stair): an offset flight of 46 steps with four tight turns from the working face 34374 up to the walkways 37421, as both rooms' words say. Working face grows to 2 x 2 cells, no other room moves; the four upper rooms must be drawn as walkways round an open well. 18 exits: nothing new bent, jumping or overlapping, alone and on top of gate-east and gate-north. The game still counts it as a jump because it rises two storeys. Waits for the architect; nothing tested or in the map.
+
+## Note 2026-12-30
+
+Architect, 30 December 03:46: mine stair adopted as design candidate (offset flight, working face 2 x 2, upper walkways round an open well). The two-storey jump is an explicit engine hold: no global rule change, no build this round. For any future Gate trial the Warehouse arrival stands at east 87.0, 4 m east of its proposed centre, to pass from the junction stop. Existing drawings stay. Paper batch closed; Copper Road lowering still held for review. State: storage/durins-gate-1229/RESUME.md.
