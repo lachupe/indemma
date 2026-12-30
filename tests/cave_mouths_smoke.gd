@@ -707,7 +707,8 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 				var front_stood := LocalSpaceRoot.new()
 				holder.add_child(front_stood)
 				front_stood.configure(map, overlay, StringName(str(way["space"])), null, Vector3i.ZERO)
-				if front_stood.icon != null and front_stood.icon.has_meta("shore_back"):
+				if front_stood.icon != null and front_stood.icon.has_meta("shore_back") \
+						and str(front_stood.icon.get_meta(CaveMouth.LOOK, "")) == CaveMouth.ABUTMENT:
 					pushed.append(key)
 					if not carried(front_stood.icon):
 						alone.append(key)
