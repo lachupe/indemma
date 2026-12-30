@@ -395,10 +395,34 @@ def sweep_shots(shots: Path, days: int = SHOT_DAYS, now: float | None = None, wa
     return gone
 
 
+TELEMETRY_DAYS = 1
+
+
 def is_run_report(record: dict) -> bool:
     payload = record.get("payload")
     return (record["kind"] == "request" and isinstance(payload, dict) and payload.get("kind") == "run_report"
             and isinstance(payload.get("summary"), dict) and isinstance(payload.get("slowest"), list))
+
+
+def telemetry_due(record: dict, now: datetime.datetime | None = None) -> bool:
+    """Whether a performance report's frame records are still on their way: they are uploaded after the report itself."""
+    if has_picture(record) or not record["payload"].get("telemetry"):
+        return False
+    received = datetime.datetime.fromisoformat(record["received_at"])
+    return (now or datetime.datetime.now(datetime.timezone.utc)) - received < datetime.timedelta(days=TELEMETRY_DAYS)
+
+
+def fetch_telemetry(worker: Worker, record: dict, folder: Path) -> Path | None:
+    """A performance report's frame records, stored as they came (gzip); None when the Worker has none."""
+    data = worker.picture(record["id"])
+    if not data or data[:3] != b"\x1f\x8b\x08":
+        return None
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{record['id']}.jsonl.gz"
+    temporary = path.with_suffix(".part")
+    temporary.write_bytes(data)
+    temporary.replace(path)
+    return path
 
 
 def pull(worker: Worker, out: Path, root: Path = ROOT, shots: Path | None = None, keep_pictures: bool | None = None,
@@ -407,7 +431,8 @@ def pull(worker: Worker, out: Path, root: Path = ROOT, shots: Path | None = None
     machine that keeps pictures, download those of the requests waiting and delete the ones older than SHOT_DAYS."""
     records = worker.records()
     tickets = filed(root)
-    reports = [record for record in records if is_run_report(record)]
+    reports = [record for record in records if is_run_report(record) and not telemetry_due(record)]
+    telemetry = [fetch_telemetry(worker, record, out / "run-reports" / "telemetry") for record in reports if has_picture(record)]
     log(out / "run-reports", reports, "stored")
     records = [record for record in records if not is_run_report(record)]
     finds = [record for record in records if record["kind"] != "request"]
@@ -432,7 +457,7 @@ def pull(worker: Worker, out: Path, root: Path = ROOT, shots: Path | None = None
             if shot.is_file() and tickets[record["id"]] in rows:
                 keep_picture(root, rows[tickets[record["id"]]], shot, kept or pictures_dir())
         swept = sweep_shots(shots, waiting={record["id"] for record in records if record["id"] not in done})
-    return {"finds": kinds, "run_reports": len(reports), "already_filed": len(already), "deleted": len(deleted),
+    return {"finds": kinds, "run_reports": len(reports), "telemetry": sum(path is not None for path in telemetry), "already_filed": len(already), "deleted": len(deleted),
             "waiting": len(records) - len(finds) - len(already), "pictures": len(with_pictures),
             "pictures_fetched": fetched, "pictures_swept": swept, "keeps_pictures": keep_pictures}
 
@@ -569,7 +594,8 @@ def main(argv: list[str] | None = None, worker: Worker | None = None, root: Path
     if args.command == "pull":
         summary = pull(worker, out, root)
         if summary["run_reports"]:
-            print(f"Stored {summary['run_reports']} performance reports in {out / 'run-reports' / 'records'}")
+            print(f"Stored {summary['run_reports']} performance reports in {out / 'run-reports' / 'records'}, "
+                  f"{summary['telemetry']} with frame records in {out / 'run-reports' / 'telemetry'}")
         print(f"stored finds {summary['finds']} in {out}; {summary['already_filed']} requests were already tickets; "
               f"{summary['deleted']} deleted on the Worker")
         if summary["keeps_pictures"]:

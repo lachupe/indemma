@@ -323,8 +323,10 @@ The game asks once what you want to share. Everything is off until you tick it. 
 
 ### Slow or uneven play
 
-Open **Settings › Profiles & Data › Send report about this run…** before exiting.
-Confirm to send frame statistics so far, timings for up to 12 slow frames, graphics settings, system details and versions.
+Open **Settings › Profiles & Data › Send performance report…**. You can send it before exiting or after the next start.
+Confirm to send your graphics card and driver, system details, graphics settings, versions, and the game's frame records.
+The frame records cover this run and the last ones: how long frames took, what slow frames spent the time on, memory use,
+the times of day and the numbers of the rooms you were in. They are sent compressed, at most 1 MB, the newest kept.
 You need not share anything else. The project receives the report under the installation ID. Chat, commands, character names and screenshots stay out.
 Offline reports retry automatically. Sending a report leaves your sharing choices unchanged.
 

@@ -49,6 +49,8 @@ const PICTURE_ALWAYS: String = "always"
 const PICTURE_NEVER: String = "never"
 ## A picture in the outbox: its WebP bytes as base64 text, <id>.webp64 beside <id>.json.
 const PICTURE_SUFFIX: String = ".webp64"
+const TELEMETRY_SUFFIX: String = ".gz64"
+const ATTACHED: Array[String] = [PICTURE_SUFFIX, TELEMETRY_SUFFIX]
 const PICTURE_MENU: String = "Picture with map requests"
 const PICTURE_CHOICES: Array[Array] = [["Ask each time", PICTURE_ASK], ["Always add a picture of the screen", PICTURE_ALWAYS],
 	["Never add a picture", PICTURE_NEVER]]
@@ -164,7 +166,7 @@ func _ready() -> void:
 		ctx.ui.hud.menu.windows.add("data", DataProgramDialog.TITLE, open_program, dialog.close, func() -> bool: return dialog.visible)
 		ctx.ui.hud.menu.registry.add(&"game.data_program", SettingsWindow.PATH + "/" + SettingsWindow.DATA, DataProgramDialog.MENU_WORDS, ctx.ui.hud.menu.windows.open.bind("data"), 22)
 		ctx.ui.hud.menu.registry.add(&"game.run_report", SettingsWindow.PATH + "/" + SettingsWindow.DATA,
-			"Send report about this run…", ask_run_report, 25)
+			"Send performance report…", ask_run_report, 25)
 		register_picture_settings(ctx.ui.hud.menu.registry)
 		if collector != null:
 			ShareSwitches.register(ctx.ui.hud.menu.registry, self)
@@ -177,9 +179,10 @@ func _ready() -> void:
 func ask_run_report() -> void:
 	if report_dialog == null:
 		report_dialog = ConfirmationDialog.new()
-		report_dialog.title = "Send report about this run?"
-		report_dialog.dialog_text = ("Send frame statistics, timings for up to %d slow frames,\n" % FrameBudget.RunReport.KEEP
-			+ "graphics settings, system details and versions to Indemma?\n"
+		report_dialog.title = "Send a performance report?"
+		report_dialog.dialog_text = ("Send your graphics card, driver, graphics settings and versions, and the frame records\n"
+			+ "of this run and the last ones: frame times, what slow frames spent them on, memory,\n"
+			+ "the times of day and the numbers of the rooms you were in?\n"
 			+ "No character name, chat, commands or screenshots are included.\n"
 			+ "The report uses your installation ID and retries if offline.\n"
 			+ "Your sharing preferences stay unchanged.")
@@ -196,11 +199,18 @@ func queue_run_report() -> void:
 	if budget == null or budget.run_report.count == 0:
 		tell("No frames recorded yet. Try again after the game has started.")
 		return
-	var record: Dictionary = budget.run_report.record(get_viewport(), client_version(), world_key())
+	budget.flush_in_background()
+	IoQueue.ask(RunTelemetry.packed.bind(budget.log_path, ErrorRing.redactions()), budget.log_path, file_run_report.bind(budget.run_report))
+
+func file_run_report(telemetry: PackedByteArray, run: FrameBudget.RunReport) -> void:
+	var record: Dictionary = run.record(get_viewport(), client_version(), world_key(), telemetry.size())
 	if record.is_empty():
 		tell("Could not prepare the performance report. Nothing sent.")
 		return
-	put(root.path_join("reports").path_join(str(record["id"]) + ".json"), JsonFile.text(record))
+	var path: String = root.path_join("reports").path_join(str(record["id"]))
+	put(path + ".json", JsonFile.text(record))
+	if not telemetry.is_empty():
+		put(path + TELEMETRY_SUFFIX, Marshalls.raw_to_base64(telemetry))
 	send_soon()
 	tell("Performance report queued for the Indemma project.")
 
@@ -555,7 +565,8 @@ func leave(dropped: PackedStringArray, refused: Dictionary[String, String]) -> v
 		_leaving[path] = true
 	for path: String in refused:
 		_leaving[path] = true
-		_leaving[path.get_basename() + PICTURE_SUFFIX] = true
+		for suffix: String in ATTACHED:
+			_leaving[path.get_basename() + suffix] = true
 	if not (dropped.is_empty() and refused.is_empty()):
 		IoQueue.in_order(FindsShare.clear_out.bind(dropped, refused, root.path_join("rejected")), root)
 
@@ -567,15 +578,16 @@ static func clear_out(dropped: PackedStringArray, refused: Dictionary[String, St
 	DirAccess.make_dir_recursive_absolute(rejected_folder)
 	for path: String in refused:
 		var id: String = path.get_file().get_basename()
-		if path.ends_with(PICTURE_SUFFIX):
-			DirAccess.rename_absolute(path, rejected_folder.path_join(id + PICTURE_SUFFIX))
+		if "." + path.get_extension() in ATTACHED:
+			DirAccess.rename_absolute(path, rejected_folder.path_join(path.get_file()))
 			continue
 		var kept: Variant = JsonFile.read(path)
 		IoQueue.write_replace(rejected_folder.path_join(id + ".json"), JsonFile.text({"reason": refused[path], "record": kept}))
 		DirAccess.remove_absolute(path)
-		var picture: String = path.get_basename() + PICTURE_SUFFIX
-		if FileAccess.file_exists(picture):
-			DirAccess.rename_absolute(picture, rejected_folder.path_join(id + PICTURE_SUFFIX))
+		for suffix: String in ATTACHED:
+			var attached: String = path.get_basename() + suffix
+			if FileAccess.file_exists(attached):
+				DirAccess.rename_absolute(attached, rejected_folder.path_join(id + suffix))
 
 func was_sent(kind: String, id: String) -> bool:
 	read_sent()
@@ -677,17 +689,26 @@ func outbox(directory: String = "outbox") -> Array[String]:
 	return files
 
 func pictures() -> Array[String]:
-	var folder: String = root.path_join("outbox")
+	return attached("outbox", PICTURE_SUFFIX)
+
+func telemetry_files() -> Array[String]:
+	return attached("reports", TELEMETRY_SUFFIX)
+
+func attached(directory: String, suffix: String) -> Array[String]:
+	var folder: String = root.path_join(directory)
 	var files: Array[String] = []
 	if not DirAccess.dir_exists_absolute(folder):
 		return files
 	for name: String in DirAccess.get_files_at(folder):
 		var record: String = folder.path_join(name.get_basename() + ".json")
-		if name.ends_with(PICTURE_SUFFIX) and not _leaving.has(folder.path_join(name)) \
+		if name.ends_with(suffix) and not _leaving.has(folder.path_join(name)) \
 				and (_leaving.has(record) or not FileAccess.file_exists(record)):
 			files.append(folder.path_join(name))
 	files.sort()
 	return files
+
+func report_waits() -> bool:
+	return not outbox("reports").is_empty() or not telemetry_files().is_empty()
 
 ## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
@@ -712,6 +733,13 @@ func process_frame_work(delta: float) -> void:
 func send_next() -> void:
 	var files: Array[String] = outbox("reports").slice(0, 1)
 	if files.is_empty():
+		var telemetry: Array[String] = telemetry_files()
+		if not telemetry.is_empty():
+			if registered():
+				send_attached(telemetry[0])
+			else:
+				_post("register", "/v1/register", {"client_version": client_version()}, PackedStringArray())
+			return
 		if send_look() or not enabled:
 			return
 		files = shared_batch()
@@ -720,7 +748,7 @@ func send_next() -> void:
 		if shares[TICKETS]:
 			waiting = pictures()
 		if not waiting.is_empty() and not install_id.is_empty() and not token.is_empty():
-			send_picture(waiting[0])
+			send_attached(waiting[0])
 		return
 	batch = files.slice(0, BATCH)
 	batch_requests.clear()
@@ -794,15 +822,19 @@ func forget_install() -> void:
 	save_config()
 	back_off("")
 
-## One picture to the Worker, after its record (PUT /v1/pictures/<id>, the raw WebP bytes).
-func send_picture(path: String) -> void:
+func send_attached(path: String) -> void:
 	batch = [path]
 	batch_requests.clear()
 	busy = "picture"
-	var headers := PackedStringArray(["authorization: Bearer %s.%s" % [install_id, token], "content-type: image/webp"])
+	var headers := PackedStringArray(["authorization: Bearer %s.%s" % [install_id, token], "content-type: " + ("application/gzip" if path.ends_with(TELEMETRY_SUFFIX) else "image/webp")])
 	var url: String = base_url.path_join("/v1/pictures/%s" % path.get_file().get_basename())
 	var bytes: PackedByteArray = Marshalls.base64_to_raw(FileAccess.get_file_as_string(path))
-	_request(url, headers, HTTPClient.METHOD_PUT, bytes, "the picture could not be sent from this computer")
+	_request(url, headers, HTTPClient.METHOD_PUT, bytes, "the %s could not be sent from this computer" % ("frame records" if path.ends_with(TELEMETRY_SUFFIX) else "picture"))
+
+static func attached_words(path: String) -> String:
+	if path.ends_with(TELEMETRY_SUFFIX):
+		return "frame records of performance report %s" % path.get_file().get_basename()
+	return "picture of mapedit request %s" % path.get_file().get_basename()
 
 func _post(kind: String, path: String, body: Dictionary, headers: PackedStringArray) -> void:
 	headers.append("content-type: application/json")
@@ -812,7 +844,7 @@ func _post(kind: String, path: String, body: Dictionary, headers: PackedStringAr
 
 func _request(url: String, headers: PackedStringArray, method: HTTPClient.Method, bytes: PackedByteArray, failure: String) -> void:
 	on_wire = false
-	var reporting: bool = not outbox("reports").is_empty()
+	var reporting: bool = report_waits()
 	var choice: int = _choice
 	var parts: PackedStringArray = HttpsDialer.split_url(url)
 	var error: Error = ERR_INVALID_PARAMETER
@@ -1007,7 +1039,7 @@ func took_records(code: int, answer: Dictionary) -> void:
 	sending_works("performance report" if sent_report else waiting_words(Vector2i(requests.size(), updates.size())))
 	if limited_updates:
 		hold_updates()
-	if not outbox("reports").is_empty() or (enabled and (not shared_batch().is_empty() or not pictures().is_empty())):
+	if report_waits() or (enabled and (not shared_batch().is_empty() or not pictures().is_empty())):
 		wait = SOON
 
 func sent_request(path: String) -> Dictionary:
@@ -1041,27 +1073,27 @@ func took_picture(code: int) -> void:
 	batch.clear()
 	if path.is_empty():
 		return
-	var id: String = path.get_file().get_basename()
+	var words: String = attached_words(path)
 	var went: String = ""
 	match code:
 		200:
 			leave(PackedStringArray([path]), {})
-			went = "1 picture"
-			tell("picture of mapedit request %s sent to the Indemma project." % id)
+			went = "1 picture" if path.ends_with(PICTURE_SUFFIX) else "performance report"
+			tell("%s sent to the Indemma project." % words)
 		401:
 			forget_install()
 			return
 		404:
 			leave(PackedStringArray([path]), {})
-			tell("picture of mapedit request %s not sent: the project's server no longer has the request." % id)
+			tell("%s not sent: the project's server no longer has it." % words)
 		413, 415, 507:
 			leave(PackedStringArray(), {path: ""})
-			tell("picture of mapedit request %s refused by the project's server (HTTP %d)." % [id, code])
+			tell("%s refused by the project's server (HTTP %d)." % [words, code])
 		_:
 			back_off(server_problem(code))
 			return
 	sending_works(went)
-	if not outbox("reports").is_empty() or (enabled and (not outbox().is_empty() or not pictures().is_empty())):
+	if report_waits() or (enabled and (not outbox().is_empty() or not pictures().is_empty())):
 		wait = SOON
 
 ## Waits longer before the next try. `reason` says why the send failed (empty for a step that is not a failure the
@@ -1072,7 +1104,7 @@ func back_off(reason: String) -> void:
 	_failures += 1
 	if reason.is_empty() or reason == _told_reason:
 		return
-	if not outbox("reports").is_empty():
+	if report_waits():
 		_told_reason = reason
 		tell("Performance report pending (%s). Retrying in %d minute(s)." % [reason, maxi(1, roundi(wait / 60.0))])
 		return
