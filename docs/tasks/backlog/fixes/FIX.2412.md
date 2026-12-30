@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Ost-in-Edhil worker"
 verification: {"scenario": "Underground, the water is drawn from a bridge over it, and the bridge and banks from the water"}
 topic_plan: "self"
 fast_check: "a smoke on made-up rooms beside tests/bank_storey_smoke.gd"
 deep_check: "the rooms of the whole map whose drawn storeys change"
+implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
+stage: "in-progress"
+branch: "fix/2412-underground-storeys-over-water"
+worktree: "mume3d-under-storeys"
+assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-under-storeys", "branch": "fix/2412-underground-storeys-over-water", "started": "2026-12-30T13:14:39Z"}
 ---
 
 # FIX.2412 — Underground, the game does not draw the water under a bridge a storey up, nor the bridge and banks from the water
