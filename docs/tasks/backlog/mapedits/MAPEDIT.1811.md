@@ -47,3 +47,7 @@ The design and boundary audit are in storage/topics/tharbad-30/sewer-architectur
 ## Result and handoff
 
 Planned. No sewer implementation, bake or visual acceptance yet.
+
+## Note 2026-12-30
+
+Architecture preflight at c633952e16. See storage/topics/tharbad-30/sewer-entry/{decision,seating}.md and sewer-architecture.md final section. The 16 m cellar fits 4.6 m above 11709 with all other playable rectangles unchanged. Automatic projected scale triples. Runtime uses a portal. Preserve playable rooms, entrance and return points, verify projected party positions and clicks. Await matching upper package for vertical seating evidence before committing the separate hand edit. No forced scale or additional hole.
