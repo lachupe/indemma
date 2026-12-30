@@ -26,7 +26,4 @@ func run() -> void:
 			outside.append(id)
 	check(members > 0, "the map has rooms under shared vaults")
 	check(outside.is_empty(), "every room of a shared vault stands under it, not: %s" % ", ".join(outside))
-	for id: String in "7 9 51 13404 34366 34399 34430 37257 37929 37931 42142 42156 96689 96692 97405 99008 109674 109677 112190 112191 116203 116204 118594 118595".split(" "):
-		print("PROBE ways %s %s up %s down %s" % [id, laid.catalogue.room_table.name_of(id), KnownExits.drawn(laid.catalogue, id, "up"),
-			KnownExits.drawn(laid.catalogue, id, "down")])
 	end_test()
