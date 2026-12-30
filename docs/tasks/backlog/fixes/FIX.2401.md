@@ -57,13 +57,13 @@ of every shell frame with a built room over a cave, in memory. No bake: the firs
 - ADR 0610 holds the rule. Numbers and limits: <storage>/topics/edhil-1230/c1.md, scripts c1_*.py and m_*.py beside it.
 - 2026-12-30, worker: a room filled with water to its roof (UNDERWATER) keeps its roof under a bridge.
 - 2026-12-30, worker: the narrower hole check went to FIX.2407; the floor strip at openings, old and new alike, to FIX.2408.
-- Not checked: whether the game draws the water's storey while the figure stands on a bridge a storey up. No picture yet.
+- FIX.2412: underground the game does not draw the water's storey from a bridge over it, nor the banks from the water. No picture yet.
 
 ## Handoff / resume
 
 Updated: 2026-12-30
 Commit: branch fix/2401-shell-water-under-decks
 Implemented: exact cut by the floors above, open water under a bridge, banks by height, the rock step under a bank's floor.
-Validation: 256 shell tests; map-wide control in memory over the 48 frames with a built room over a cave.
+Validation: tools/quick_gate.sh --landing on the tip; map-wide control in memory over the 48 frames with a built room over a cave.
 Next action: one independent review, then the coordinator's next normal bake. C2 (the workshops' hand entries) only after the review.
 Blockers / unverified: no picture before a bake.
