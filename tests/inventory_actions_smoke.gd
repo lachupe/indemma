@@ -390,8 +390,9 @@ func check_action_bar() -> void:
 	inventory.operations.cancel()
 	state(0)
 
-func mouse(cell: Control, pressed: bool, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+func mouse(cell: Control, pressed: bool, button: MouseButton = MOUSE_BUTTON_LEFT, double_click: bool = false) -> void:
 	var click := InputEventMouseButton.new()
+	click.double_click = double_click
 	click.button_index = button
 	click.pressed = pressed
 	click.position = cell.get_global_rect().get_center()
@@ -435,8 +436,17 @@ func check_ground_click() -> void:
 	cell = window.cell_for("ground", 3)
 	mouse(cell, true)
 	mouse(cell, false)
-	check(pressed == [[3, false]] and since(mark).is_empty(),
-		"a click on a Ground tab row is handed to the world's click on that thing: %s, %s" % [pressed, since(mark)])
+	check(pressed.is_empty() and since(mark) == ["get helmet"],
+		"a click on a loose thing's Ground tab row picks it up: %s, %s" % [pressed, since(mark)])
+	mouse(cell, true, MOUSE_BUTTON_LEFT, true)
+	mouse(cell, false)
+	check(pressed.is_empty() and since(mark) == ["get helmet"], "and a double click takes no second one: %s, %s" % [pressed, since(mark)])
+	inventory.operations.cancel()
+	mark = link.sent.size()
+	cell = window.cell_for("ground", 0)
+	mouse(cell, true)
+	mouse(cell, false)
+	check(pressed == [[0, false]] and since(mark).is_empty(), "a corpse's row opens its card, as in the world: %s, %s" % [pressed, since(mark)])
 	inventory.world_press = kept
 	window.show_tab("")
 	window.clear_selection()
