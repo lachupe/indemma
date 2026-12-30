@@ -157,3 +157,7 @@ The user said “Pick the ticket about rivendell. I had an idea about eastern la
 ## Note 2026-12-30
 
 Paired eastern vineyard job. Rivendell owns the terrain, lower and upper stairs, connecting path and combined handoff. Asked Arch House kit via board 461c7de8446f for the two frontage treatments only. Full instructions and measured baseline at storage/topics/rv-outdoor-28/dec30/vineyard/arch.md. Published way ends use automatic slope arrows on a 3 m shared-edge sample with just 0.34048 m of rise. Measure the full hillside before fitting flights. Keep the two home interiors and all commands.
+
+## House kit check 2026-12-30
+
+Fixes 97ff795b78 and c311655ef6 are on main and in tonight's world: nothing is drawn at the way into the legend home, and two stairs with a lane climb the vineyards. The two saved cameras were not replayed on the new world.
