@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request 2026-12-30
+
+The user, 2026-12-30, on corpses: "This is the corpse. Until it decays." With MAPEDIT.1794 a corpse is a thing of the room from the moment of death; it still goes only when the room is shown again. MUME says the end in plain words (kept logs, 17 times at least): "The corpse of an orc-soldier slowly decays into dust.", "The corpse of Mormaeg slowly decays into dust." Work: the shared library (indemma-libs mumetext, RoomEvent.cpp beside createdObjectLine) reads the line and says it as a Room.Event with the name; RoomContentsTracker takes the row off its own list (and should take in a corpse at a death, so that its list and MUME count alike); the game takes that corpse off RoomContents.objects and lets the body go; an open card on it closes. Of two with one name the oldest goes. What a corpse held lies on the ground afterwards: check in the logs whether MUME says so. Needs a new build of the library, no bake. Tests: a library test on these lines, a client smoke.
