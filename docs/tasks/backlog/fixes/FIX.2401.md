@@ -42,7 +42,8 @@ Fact and owner: `cave.under_built` (bake/cave_shell/mesh.py:under) changes; it r
 - A level exit between a cave and a built room of the next storey, less than half a storey apart in height, is an open way with
   rock closed round it, as between two rooms of one storey. Further apart it stays as it was.
 - No face of the shell stands in the room of a built room above it: exact on its footprint and on the plane under its floor.
-- The hollow under every built room above is closed. The check for loose edges looks there too.
+- The hollow under every built room above is closed. (That the bake's own check looks there too moved to FIX.2407: it shows an old
+  gap in Moria that would stop the bake.)
 - The dry half under a bridge has a rock top, so that nobody looks from the deck into a dry cave.
 - Map-wide: a place with no built room over or beside a cave on another storey gives the same bytes as before.
 
@@ -53,16 +54,16 @@ of every shell frame with a built room over a cave, in memory. No bake: the firs
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- ADR 0610 holds the rule. Numbers and limits: <storage>/topics/edhil-1230/c1.md, scripts c1_*.py and m_*.py beside it.
+- 2026-12-30, worker: a room filled with water to its roof (UNDERWATER) keeps its roof under a bridge.
+- 2026-12-30, worker: the narrower hole check went to FIX.2407; the floor strip at openings, old and new alike, to FIX.2408.
+- Not checked: whether the game draws the water's storey while the figure stands on a bridge a storey up. No picture yet.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30
+Commit: branch fix/2401-shell-water-under-decks
+Implemented: exact cut by the floors above, open water under a bridge, banks by height, the rock step under a bank's floor.
+Validation: 256 shell tests; map-wide control in memory over the 48 frames with a built room over a cave.
+Next action: one independent review, then the coordinator's next normal bake. C2 (the workshops' hand entries) only after the review.
+Blockers / unverified: no picture before a bake.
