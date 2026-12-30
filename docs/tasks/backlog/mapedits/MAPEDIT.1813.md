@@ -80,3 +80,7 @@ Updated: 2026-12-30
 Implemented: the spec tools/place_by_hand/ost_in_edhil_workshops.json on mapedit/edhil-workshops, not applied
 Next action: two looks at the spec, then place_by_hand.py dry-run, apply, check
 Blockers / unverified: nothing seen in the game yet
+
+## Decisions and evidence
+
+2026-12-30: acceptance 3 is not strictly met: FIX.2408's strip shows under the water at the bank openings of 13386 (<storage>/topics/edhil-1230/c2-rays.md). Open: FIX.2408 in the same package, or the strip named as known. The placement itself does not change.
