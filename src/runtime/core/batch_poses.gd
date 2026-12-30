@@ -8,27 +8,86 @@ static func keep(node: Node, poses: Array) -> void:
 	node.remove_meta(ROWS)
 	node.set_meta(META, poses)
 
-static func of(node: Node) -> Array:
-	if node == null:
-		return []
-	if node.has_meta(ROWS):
-		var held: Array = node.get_meta(ROWS)
-		var rows: PackedFloat32Array = held[0]
-		var stride: int = held[1]
-		var poses: Array = []
-		for start: int in range(0, rows.size(), stride):
-			poses.append(from_rows(rows, start))
-		node.remove_meta(ROWS)
-		node.set_meta(META, poses)
-	if not node.has_meta(META):
-		return []
-	return TypedRead.arr_of(node.get_meta(META))
+static func keep_rows(node: Node, rows: PackedFloat32Array, stride: int) -> void:
+	node.remove_meta(META)
+	node.set_meta(ROWS, [rows, stride, true])
+
+static func hold_rows(node: Node, rows: PackedFloat32Array, stride: int) -> void:
+	node.set_meta(ROWS, [rows, stride, false])
 
 static func has(node: Node) -> bool:
-	return node != null and (node.has_meta(META) or node.has_meta(ROWS))
+	return node != null and (node.has_meta(META) or _posed(node))
 
-static func keep_rows(node: Node, rows: PackedFloat32Array, stride: int) -> void:
-	node.set_meta(ROWS, [rows, stride])
+static func of(node: Node) -> Array:
+	if not has(node):
+		return []
+	if not node.has_meta(META):
+		node.set_meta(META, _poses_in(node))
+	return TypedRead.arr_of(node.get_meta(META))
+
+static func rows_of(node: Node) -> PackedFloat32Array:
+	if not node.has_meta(ROWS):
+		return PackedFloat32Array()
+	var held: Array = node.get_meta(ROWS)
+	return held[0]
+
+static func draw_rows(node: MultiMeshInstance3D, rows: PackedFloat32Array) -> void:
+	var held: Array = node.get_meta(ROWS)
+	node.set_meta(ROWS, [rows, held[1], held[2]])
+	node.multimesh.buffer = rows
+
+static func move(node: MultiMeshInstance3D, moved: Dictionary[int, Transform3D]) -> void:
+	if moved.is_empty():
+		return
+	if has(node):
+		var poses: Array = of(node)
+		for index: int in moved:
+			poses[index] = moved[index]
+	if node.has_meta(ROWS):
+		var held: Array = node.get_meta(ROWS)
+		var rows: PackedFloat32Array = rows_of(node).duplicate()
+		var stride: int = held[1]
+		for index: int in moved:
+			var numbers := to_rows([moved[index]])
+			for at: int in range(numbers.size()):
+				rows[index * stride + at] = numbers[at]
+		draw_rows(node, rows)
+		return
+	if node.multimesh == null:
+		return
+	for index: int in moved:
+		if index < node.multimesh.instance_count:
+			node.multimesh.set_instance_transform(index, moved[index])
+
+static func turn(node: MultiMeshInstance3D, back: Basis) -> void:
+	var poses: Array = []
+	if node.has_meta(ROWS):
+		poses = _poses_in(node)
+	elif has(node):
+		poses = of(node).duplicate()
+	else:
+		for index: int in range(node.multimesh.instance_count):
+			poses.append(node.multimesh.get_instance_transform(index))
+	var turned: Dictionary[int, Transform3D] = {}
+	for index: int in range(poses.size()):
+		var pose: Transform3D = poses[index]
+		turned[index] = Transform3D(back * pose.basis, pose.origin)
+	move(node, turned)
+
+static func _posed(node: Node) -> bool:
+	if not node.has_meta(ROWS):
+		return false
+	var held: Array = node.get_meta(ROWS)
+	return held[2]
+
+static func _poses_in(node: Node) -> Array:
+	var held: Array = node.get_meta(ROWS)
+	var rows: PackedFloat32Array = held[0]
+	var stride: int = held[1]
+	var poses: Array = []
+	for start: int in range(0, rows.size(), stride):
+		poses.append(from_rows(rows, start))
+	return poses
 
 static func to_rows(poses: Array) -> PackedFloat32Array:
 	var rows := PackedFloat32Array()

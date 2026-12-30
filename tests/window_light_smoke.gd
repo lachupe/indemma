@@ -287,8 +287,8 @@ func glass_of(anchor: String, crown: Dictionary) -> WindowLight.Glass:
 
 func strengths(glass: WindowLight.Glass) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
-	for at: int in range(WindowLight.LIT, glass.rows.size(), WindowLight.ROW):
-		out.append(glass.rows[at])
+	for at: int in range(WindowLight.LIT, BatchPoses.rows_of(glass.panes).size(), WindowLight.ROW):
+		out.append(BatchPoses.rows_of(glass.panes)[at])
 	return out
 
 func far_glass(anchor: String, crown: Dictionary) -> WindowLight.Glass:
@@ -364,13 +364,13 @@ func follows_the_clock(pony: Dictionary) -> void:
 	var view := home.node()
 	root.add_child(view)
 	var glass := view.get_child(0) as WindowLight.Glass
-	check(glass.rows == glass.evening, "with no hour known a home is as in the evening")
+	check(BatchPoses.rows_of(glass.panes) == glass.evening, "with no hour known a home is as in the evening")
 	clock.set_preview(4.5)
-	check(glass.rows != glass.evening, "a home sleeps before dawn")
+	check(BatchPoses.rows_of(glass.panes) != glass.evening, "a home sleeps before dawn")
 	var later := home.node()
 	root.add_child(later)
-	check((later.get_child(0) as WindowLight.Glass).rows == glass.rows, "a home drawn at night is drawn asleep")
+	check(BatchPoses.rows_of(later) == BatchPoses.rows_of(glass.panes), "a home drawn at night is drawn asleep")
 	clock.set_preview(EVENING)
-	check(glass.rows == glass.evening, "in the evening it is lit again")
+	check(BatchPoses.rows_of(glass.panes) == glass.evening, "in the evening it is lit again")
 	for node: Node in [view, later, night, clock]:
 		node.free()
