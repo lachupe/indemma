@@ -57,6 +57,7 @@ var cells: Array[Button] = []
 var shown: Array[Dictionary] = [{}, {}, {}]
 var _styles: Dictionary = {}
 var _seen: String = ""
+var _followed: int = 0
 
 func _init() -> void:
 	name = "QuickStrip"
@@ -146,11 +147,11 @@ func refresh() -> void:
 	shown[0] = large if main else {}
 	for index: int in range(1, CELLS):
 		shown[index] = alts[index - 1] if index - 1 < alts.size() else {}
-	var lit: bool = main and panel.pending.is_empty() and bool(large.get("lit", false))
+	var lit: bool = main and not panel.holds(large) and bool(large.get("lit", false))
 	var beat: Color = panel.pulse_colour(lit)
 	if cells[0].self_modulate != beat:
 		cells[0].self_modulate = beat
-	var parts: PackedStringArray = [str(lit), str(panel.pending.get("same", ""))]
+	var parts: PackedStringArray = [str(lit), str(shown.map(func(offer: Dictionary) -> bool: return not offer.is_empty() and panel.waits_for(offer))), str(panel.sends)]
 	for index: int in range(CELLS):
 		var offer: Dictionary = shown[index]
 		parts.append("%s|%s|%s|%s|%s|%s|%s|%s|%s" % [word_of(offer), hint_of(index), offer.get("now", ""), offer.get("state", ""), offer.get("inert", ""),
@@ -167,7 +168,10 @@ func refresh() -> void:
 			KeyHints.set_hint(cell, "")
 			continue
 		var cell_lit: bool = index == 0 and lit
-		var waiting: bool = not panel.pending.is_empty() and str(panel.pending["same"]) == ActionModel.same_as(offer)
+		var waiting: bool = panel.waits_for(offer)
+		if waiting and panel.sends != _followed:
+			_followed = panel.sends
+			CommandButton.follow(cell, panel.made, CommandButton.Look.LIGHT)
 		cell.text = word_of(offer)
 		# A row that says a state and takes no click now (Helpless, Bashed while there is nothing to send) warns.
 		var says_state: bool = bool(offer.get("state", false)) or (bool(offer.get("inert", false)) and bool(offer.get("now", true)))
@@ -179,7 +183,7 @@ func refresh() -> void:
 		for which: String in ["normal", "pressed", "disabled"]:
 			cell.add_theme_stylebox_override(which, style)
 		cell.add_theme_stylebox_override("hover", style if cell_lit or armed(offer) else _styles["hover"])
-		cell.modulate.a = SmartPanel.WAITING_ALPHA if waiting else (SmartPanel.NOT_YET_ALPHA if not bool(offer.get("now", true))
+		cell.modulate.a = HudStyle.HELD_ALPHA if waiting and panel.holds(offer) else (SmartPanel.NOT_YET_ALPHA if not bool(offer.get("now", true))
 			else (1.0 if cell_lit else ActionNotice.alpha_of(offer.get("answer", {}) as Dictionary)))
 		KeyHints.set_hint(cell, hint_of(index))
 

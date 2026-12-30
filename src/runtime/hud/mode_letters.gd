@@ -1,44 +1,6 @@
 class_name ModeLetters
 extends HBoxContainer
 
-# The character's switches as the left group of the status line, the one line across the very bottom of
-# the screen (docs/current/hud-and-input.md, "Lower right: effects, modes and figures"; the user, 2026-10-02: "the switches and their current state").
-# They were MUME's prompt letters R C W S in the band's left corner (TODO 11.7); the cells are still kept by
-# those letters (`buttons["R"]`).
-#
-#     Ride · Climb · Swim · Sneak      (· Hidden, last, only while hidden)
-#
-# Each cell is its bare word, and its colour says the state (the user, 2026-10-02: "No need to write on or off
-# for climb, ride etc. highlight by colour"): a light green at full strength while on, plain grey while off,
-# warm while blocked (sneaking that cannot just now, the prompt's small s; Ride while the character is itself
-# ridden, r), and the faintest while MUME has not said it or, for Ride, off with no mount known: nothing to
-# click there. On and off differ in hue as well as in strength, so that they are told apart at a glance in
-# small type. MUME's climbing modes are not told apart (the user, 2026-09-30: "mark it as just climb"). A
-# cell's word never changes, so a state that changes moves nothing beside it. All of it is GMCP Char.Vitals
-# through CharModes.
-#
-# A click sends MUME's own command -- plain `climb`, `swim`, `sneak`; on Ride `lead` while riding (the
-# character gets down and the mount follows; the user, 2026-10-01: "Riding - to lead") and bare `ride`
-# while not riding (dimmer where no mount is known, has_mount(): one ridden since the character came into
-# the game, or one whose moves MUME states, but clickable: a horse just led is none of those); Ride does
-# nothing while MUME has not said whether the character rides -- and never flips
-# the cell: it fades and ignores clicks until the next Char.Vitals that carries the key, or
-# AWAIT_SECONDS. When that answer carries the key, the state it confirms is said on the line over the band
-# ("Climb on", "Swim off"; `answer`, FIX.143 -- the user, live play 2026-10-11: toggling climb produced no
-# message while turning swim on did, and every toggle was to confirm its resulting state the same way).
-# MUME refusing the command, or never answering, says nothing there: the model's own line answers a
-# refusal. Hidden is a state only: MUME has no command that leaves a hiding place but moving. What a
-# cell is about is its hint (KeyHints, while Alt is held): "sneak"; Ride's carries the mount's moves, "ride ·
-# mount tired".
-#
-# Before the command goes the action model is asked for it by its own name (`lead`, `ride`, `climb`, `swim`,
-# `sneak`), as the fight band asks (TODO 8.13 step 2c; bind_actions()): a block the rules have checked holds the
-# first click and says why on the line over the band (`ride` in a fight: "No way! You are fighting for your life!"),
-# and the same click again within a second is sent; a useless or unchecked answer is sent with its words. A
-# refusal MMapper reports for that command (MMapper.Char.Refused `ride`, `lead` or `dismount` for R) ends the
-# letter's wait at once, with MUME's words on that line.
-
-const AWAIT_SECONDS: float = 5.0
 const REFRESH_SECONDS: float = 0.25
 ## Letter -> [Char.Vitals key, the command a click sends, the cell's word]. HUD v1 round 4 (the user, 2026-10-11:
 ## "Ride Climb Swim Sneak in 'prompt' should be written as in prompt. Just capital letters in the same order"): the
@@ -58,16 +20,10 @@ const LETTERS: Dictionary = {
 ## The palette's tokens of the four (FIX.453): `good`, `partial`, `off`, `unknown`; read through colour(), so a palette
 ## change recolours them.
 const STATE_TOKENS: Dictionary[String, StringName] = {"on": &"good", "partial": &"partial", "off": &"off", "": &"unknown"}
-## How a cell is faded while it waits for MUME's answer to a click.
-const WAITING_ALPHA: float = 0.45
 
 ## The colour of a switch's `state` ("on", "partial", "off", "" while unknown) as `control` sees the palette now.
 static func colour(control: Control, state: String) -> Color:
 	return HudStyle.ink(control, STATE_TOKENS.get(state, &"unknown"))
-
-## A cell's modulate: faded while it waits for MUME's answer, else none.
-static func waiting_fade(awaiting: bool) -> Color:
-	return HudStyle.fade(WAITING_ALPHA if awaiting else 1.0)
 
 var modes: CharModes
 var send: Callable
@@ -77,11 +33,8 @@ var gate: SessionGate
 var answer: Callable
 ## What the character can do now (bind_actions()); null for letters that ask nobody.
 var model: ActionModel
-## The actions whose refusal ends R's wait: whichever of them the click sent, MUME's answer is about the mount.
-const RIDE_ACTIONS: PackedStringArray = ["ride", "lead", "dismount"]
 var buttons: Dictionary = {}
-## Key -> {"at": seconds, "serial": the key's serial when sent}.
-var pending: Dictionary = {}
+var _unsaid: Dictionary[String, int] = {}
 ## Whether the character has ridden since it came into the game: there is a mount to take again.
 var rode: bool = false
 var _since: float = 0.0
@@ -119,30 +72,13 @@ func bind(character_modes: CharModes, sender: Callable, session_gate: SessionGat
 	answer = answered
 	refresh()
 
-## The action model: every letter asks it before it sends, and a refusal MMapper reports ends a letter's wait.
 func bind_actions(source: ActionModel) -> void:
-	if model != null and model.refusal_heard.is_connected(on_refusal):
-		model.refusal_heard.disconnect(on_refusal)
 	model = source
-	if model != null:
-		model.refusal_heard.connect(on_refusal)
-
-## MUME refused a command (MMapper.Char.Refused): where it is the one a letter sent, its wait is over now. The
-## model puts MUME's words on the reason line where the refusal answers the click.
-func on_refusal(event: Dictionary) -> void:
-	var action: String = str(event.get("action", ""))
-	for letter: String in LETTERS:
-		var key: String = str(LETTERS[letter][0])
-		var command: String = str(LETTERS[letter][1])
-		if pending.has(key) and not action.is_empty() and (action == command or (letter == "R" and action in RIDE_ACTIONS)):
-			pending.erase(key)
-			refresh()
 
 ## A click on `letter`: its command, sent once; the letter waits for MUME's answer.
 func press(letter: String) -> void:
-	var key: String = str(LETTERS[letter][0])
 	var command: String = command_of(letter)
-	if command.is_empty() or waiting(key):
+	if command.is_empty() or waiting(letter):
 		return
 	if not send.is_valid():
 		return
@@ -150,13 +86,15 @@ func press(letter: String) -> void:
 	if model != null and not model.press(StringName(command)):
 		ActionNotice.flash(buttons[letter])
 		return
-	var went: Variant = send.call(command)
-	if went == null or bool(went):
-		pending[key] = {"at": now(), "serial": modes.serial(key) if modes != null else 0}
+	if CommandButton.send(buttons[letter], send.bind(command)):
+		_unsaid[letter] = serial(letter)
 		refresh()
 
-func waiting(key: String) -> bool:
-	return pending.has(key)
+func serial(letter: String) -> int:
+	return modes.serial(str(LETTERS[letter][0])) if modes != null else 0
+
+func waiting(letter: String) -> bool:
+	return CommandButton.awaits(buttons[letter])
 
 ## The line over the band, with the state MUME confirmed for `key` (FIX.143): "Climb on", "Swim off",
 ## "Sneak blocked", "Ride off". Nothing where the state is not known, or nobody says anything there.
@@ -219,15 +157,12 @@ func process_frame_work(delta: float) -> void:
 
 func refresh() -> void:
 	_since = 0.0
-	for key: String in pending.keys():
-		var entry: Dictionary = pending[key]
-		# The next Char.Vitals that carries the key answers the click; AWAIT_SECONDS gives up on it. Only an
-		# answer says where the toggle went (FIX.143): nothing is said for a click MUME never confirmed.
-		var answered: bool = modes != null and modes.serial(key) > int(entry["serial"])
-		if answered or now() - float(entry["at"]) > AWAIT_SECONDS:
-			pending.erase(key)
-			if answered:
-				say_answer(key)
+	for letter: String in _unsaid.keys():
+		var changed: bool = serial(letter) > _unsaid[letter]
+		if changed or CommandButton.joined(buttons[letter]).press.failed():
+			_unsaid.erase(letter)
+		if changed:
+			say_answer(str(LETTERS[letter][0]))
 	# Leaving the game forgets the modes (CharModes.clear()), and the mount with them.
 	if modes == null or not modes.known("ride"):
 		rode = false
@@ -236,8 +171,7 @@ func refresh() -> void:
 	for letter: String in LETTERS:
 		var look: Array = letter_look(letter)
 		var button: Button = buttons[letter]
-		var key: String = str(LETTERS[letter][0])
-		var awaiting: bool = waiting(key)
+		var awaiting: bool = waiting(letter)
 		var signature: String = "%s|%s|%s" % [look, awaiting, command_of(letter)]
 		if str(_looks.get(letter, "")) == signature:
 			continue
@@ -249,7 +183,7 @@ func refresh() -> void:
 		KeyHints.set_hint(button, str(look[2]))
 		button.disabled = awaiting or command_of(letter).is_empty()
 		button.mouse_filter = Control.MOUSE_FILTER_STOP
-		button.modulate = waiting_fade(awaiting)
+		button.modulate = HudStyle.fade(HudStyle.HELD_ALPHA if awaiting else 1.0)
 		# Hidden only while hidden, and last: it has nothing to click, and nothing stands after it to move.
 		button.visible = letter != "H" or state("H") == "on"
 
@@ -295,6 +229,3 @@ func letter_look(letter: String) -> Array:
 		if said == "off" and not has_mount():
 			shade = ""
 	return [word, colour(self, shade), hint]
-
-func now() -> float:
-	return Time.get_ticks_msec() / 1000.0

@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const Store = preload("res://src/runtime/profile/profile_store.gd")
 const ORC: int = 22
 const WOLF: int = 24
@@ -142,7 +143,7 @@ func effect(row: Dictionary) -> void:
 	var line: String = row["line"]
 	if row.has("before"):
 		(row["before"] as Callable).call()
-	app.hud.target.pending.clear()
+	Answers.answer(app.hud.target)
 	link.sent.clear()
 	said.clear()
 	seconds += 1.0
@@ -618,7 +619,7 @@ func line_breaks() -> void:
 		for row: Array in [["#examine $mob", {"mob": text}, "examine sam drop all"], ["#rescue $mob", {"mob": text}, "rescue sam drop all"],
 				["#way toggle", {"dir": "north", "door": text}, "open sam drop all north"]]:
 			seconds += 10.0
-			app.hud.target.pending.clear()
+			Answers.answer(app.hud.target)
 			link.sent.clear()
 			var line: String = row[0]
 			var values: Dictionary = row[1]

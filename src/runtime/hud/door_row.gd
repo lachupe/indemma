@@ -263,8 +263,7 @@ func press(key: String) -> bool:
 		if model != null and not model.press(StringName(str(action["action"])), about(str(action["action"]), str(one["dir"]))):
 			ActionNotice.flash(buttons[key])
 			return false
-	var went: Variant = send.call(line)
-	if went != null and not bool(went):
+	if not CommandButton.send(buttons[key], send.bind(line), CommandButton.Look.LIGHT):
 		return false
 	sends += 1
 	if model != null:
@@ -284,9 +283,11 @@ func press_place(index: int = 0) -> bool:
 		if index < place_buttons.size():
 			ActionNotice.flash(place_buttons[index])
 		return false
-	var went: Variant = send.call(str(offer["command"]))
-	if went != null and not bool(went):
+	var press: CommandPress = CommandPress.during(send.bind(str(offer["command"])), "place")
+	if not press.went:
 		return false
+	if index < place_buttons.size():
+		CommandButton.follow(place_buttons[index], press, CommandButton.Look.LIGHT)
 	sends += 1
 	return true
 

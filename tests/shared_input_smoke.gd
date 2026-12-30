@@ -171,19 +171,6 @@ func check_trackers() -> void:
 	var refused: Dictionary = model.refused_event({"text": "You cannot do that right now.", "reason": "unknown"})
 	check(not bool(refused.get("answered", false)), "external telnet command clears ActionModel pending press")
 
-	var followers := FollowersState.new()
-	followers.clock = func() -> float: return t[0]
-	followers.asked(FollowersState.FOLLOW, "Grayelf")
-	check(followers.waiting(FollowersState.FOLLOW, "Grayelf"), "FollowersState tracks pending follow")
-	followers.external_command("flee")
-	check(not followers.waiting(FollowersState.FOLLOW, "Grayelf"), "telnet flee clears FollowersState pending wait")
-
-	var orders := OrderBar.new()
-	orders.pending["assist"] = {"at": 100.0, "target": -1, "command": "order followers assist"}
-	orders.external_command("flee")
-	check(orders.pending.is_empty(), "telnet flee clears OrderBar pending orders")
-	orders.free()
-
 func check_shared_layout() -> void:
 	var hud := Hud.new()
 	var console := ConsolePanel.new()

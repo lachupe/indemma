@@ -28,8 +28,6 @@ extends HBoxContainer
 #   Cast         the spellcasting effort, GMCP Char.Vitals' (CharModes): one click swaps quick and normal,
 #                two (or a right click) open every effort. A choice sends `change spellcasting <effort>`.
 #   Alert        goes between normal and paranoid (ModeBadges).
-# No click changes a cell: the command goes out once, the cell fades and takes no further click until MUME
-# answers (the sheet's figures arrive anew, a Char.Vitals carries the key) or AWAIT_SECONDS have passed.
 # What a click does is said nowhere on the line: it is each cell's hint, shown while Alt is held (KeyHints).
 # The menus open upward. Mouse only. Ride, climb, swim and sneak are the left group's (ModeLetters); the
 # wimpy is the line on the player's hit-point bar, dragged there to change it (UnitFrame).
@@ -37,7 +35,6 @@ extends HBoxContainer
 ## The group came into view or went out of it: the HUD lays the bottom out again.
 signal shown_changed(on: bool)
 
-const AWAIT_SECONDS: float = 5.0
 const REFRESH_SECONDS: float = 0.25
 ## Freshness: drawn fully up to FRESH seconds, fainter up to STALE, faint after.
 const FRESH: float = 120.0
@@ -47,8 +44,6 @@ const STALE: float = 600.0
 const ALPHA_FRESH: float = 1.0
 const ALPHA_AGING: float = 0.85
 const ALPHA_OLD: float = 0.72
-## The three figures while they wait for the answer to a click.
-const ALPHA_WAITING: float = 0.2
 const FIGURES: PackedStringArray = ["ob", "db", "pb", "armour"]
 const FIGURE_LABELS: Dictionary = {"ob": "OB", "db": "DB", "pb": "PB", "armour": "Arm"}
 const LONG_NAMES: Dictionary = {
@@ -96,9 +91,8 @@ var effort := Button.new()
 var menu := PopupMenu.new()
 ## Whether "Mood", "Cast" and "Alert" stand before the values (fit()).
 var named: bool = true
-## What waits for MUME's answer: key -> {"at": seconds, "serial": the key's serial when sent}.
-var pending: Dictionary = {}
 var _since: float = 0.0
+var _stat_cell: Button = null
 ## The row's width with the names written, every cell at its widest; -1 until measured.
 var _named_width: float = -1.0
 
@@ -126,6 +120,7 @@ func _init() -> void:
 		value.offset_right = -HudStyle.STATUS_PAD
 		cell.add_child(value)
 		figure_values[figure] = value
+		cell.button_down.connect(func() -> void: _stat_cell = cell)
 		cell.pressed.connect(func() -> void: press_figures(cell))
 		KeyHints.set_hint(cell, STAT_COMMAND)
 		add_child(cell)
@@ -361,27 +356,26 @@ func repaint() -> void:
 
 # -- Sending ---------------------------------------------------------------------------------
 
-## A click on OB, DB or PB: `stat`, sent once, to read all three again. The action model is asked first, as
-## for every other press; the three then wait for the sheet's answer.
 func press_figures(cell: Button) -> void:
 	if waiting(STAT) or not send.is_valid():
 		return
 	if badges.model != null and not badges.model.press(STAT_ACTION):
 		ActionNotice.flash(cell)
 		return
-	if ask_stat():
-		expect(STAT)
+	if ask_stat(cell):
+		refresh()
 
-## The one sender of `stat` (the figures, `#stat`, the stat peek): quietly, by the player's own press (no Log line, not
-## held for the session's gate), where MMapper has the quiet command; typed where it has none.
-func ask_stat() -> bool:
-	if quiet != null and quiet.quiet >= 1:
-		return quiet.ask_dialog(STAT_COMMAND, Callable(), "", true) != QuietRead.Way.NONE or quiet.waiting_for(STAT_COMMAND)
-	return dispatch(STAT_COMMAND)
+func ask_stat(cell: Button) -> bool:
+	if quiet == null or quiet.quiet < 1:
+		return CommandButton.send(cell, dispatch.bind(STAT_COMMAND))
+	var read: CommandPress = CommandPress.of_read(STAT_COMMAND)
+	if quiet.ask_dialog(STAT_COMMAND, read.reply, "", true) == QuietRead.Way.NONE:
+		return quiet.waiting_for(STAT_COMMAND)
+	return CommandButton.follow(cell, read)
 
 ## `#stat` (a key or a button, FEAT.409): the same as a click on the figures.
 func press_stat() -> void:
-	press_figures(figure_cells[FIGURES[0]])
+	press_figures(_stat_cell if _stat_cell != null else figure_cells[FIGURES[0]])
 
 ## Every effort, in a menu that opens upward from the effort's cell.
 func open_menu() -> void:
@@ -406,8 +400,8 @@ func choose(id: int) -> void:
 func choose_spellcasting(word: String) -> void:
 	if waiting("spell-effort") or effort_now() == word:
 		return
-	if dispatch("change spellcasting " + word):
-		expect("spell-effort")
+	if CommandButton.send(effort, dispatch.bind("change spellcasting " + word)):
+		refresh()
 
 ## A step along MUME's spellcasting efforts (`#change cast next|prev`), not wrapping round; nothing while unknown.
 func step_spellcasting(step: int) -> void:
@@ -422,23 +416,10 @@ func dispatch(command: String) -> bool:
 	var went: Variant = send.call(command)
 	return went == null or bool(went)
 
-func serial(key: String) -> int:
-	if key == STAT:
-		return sheet.stat_answers if sheet != null else 0
-	return modes.serial(key) if modes != null else 0
-
-func expect(key: String) -> void:
-	pending[key] = {"at": now(), "serial": serial(key)}
-	refresh()
-
 func waiting(key: String) -> bool:
-	return pending.has(key)
-
-func settle_pending() -> void:
-	for key: String in pending.keys():
-		var entry: Dictionary = pending[key]
-		if serial(key) > int(entry["serial"]) or now() - float(entry["at"]) > AWAIT_SECONDS:
-			pending.erase(key)
+	if key == STAT:
+		return Array(FIGURES).any(func(figure: String) -> bool: return CommandButton.awaits(figure_cells[figure]))
+	return CommandButton.awaits(effort)
 
 # -- Showing ---------------------------------------------------------------------------------
 
@@ -469,8 +450,6 @@ func process_frame_work(delta: float) -> void:
 func refresh() -> void:
 	measure()
 	_since = 0.0
-	settle_pending()
-	var reading: bool = waiting(STAT)
 	for figure: String in FIGURES:
 		var cell: Button = figure_cells[figure]
 		var value: Label = figure_values[figure]
@@ -482,12 +461,12 @@ func refresh() -> void:
 			var tint: Color = value_colour(figure)
 			if value.get_theme_color("font_color") != tint:
 				value.add_theme_color_override("font_color", tint)
-		HudStyle.pending(cell, reading)
+		var reading: bool = CommandButton.awaits(cell)
 		cell.disabled = reading
 		var tip: String = figure_tooltip(figure)
 		if cell.tooltip_text != tip:
 			HudStyle.game_info(cell, tip)
-		cell.modulate.a = ALPHA_WAITING if reading else figure_alpha(figure_age(figure), sheet != null and sheet.doubtful(figure))
+		cell.modulate.a = HudStyle.HELD_ALPHA if reading else figure_alpha(figure_age(figure), sheet != null and sheet.doubtful(figure))
 	badges.refresh()
 	var words: String = effort_text()
 	if effort.text != words:
@@ -504,10 +483,9 @@ func refresh() -> void:
 	for which: String in ["font_color", "font_disabled_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		if effort.get_theme_color(which) != colour:
 			effort.add_theme_color_override(which, colour)
-	HudStyle.pending(effort, waiting("spell-effort"))
 	effort.disabled = waiting("spell-effort")
 	effort.tooltip_text = "Spellcasting"
-	effort.modulate.a = ModeBadges.WAITING_ALPHA if waiting("spell-effort") else 1.0
+	effort.modulate.a = HudStyle.HELD_ALPHA if waiting("spell-effort") else 1.0
 	# What a click does is the cell's hint; it names the cell where the line does not.
 	KeyHints.set_hint(effort, ModeBadges.PICK_EFFORT if badges.bare else ModeBadges.SWAP_HINT if effort_named() else "cast: " + ModeBadges.SWAP_HINT)
 

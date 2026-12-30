@@ -470,7 +470,27 @@ func show_item(number: int, on_text: Callable) -> bool:
 		AutoCommands.SOURCE_SHOP, true, shop)
 	return way != QuietRead.Way.NONE
 
+func say_closed(op: Dictionary) -> void:
+	var action: String = str(op.get("action", ""))
+	if ctx == null or not action in TradeState.COSTLY or not str(op["status"]) in TradeState.FINISHED or TradeState.lines_open(op) \
+			or bool(op.get("local", false)):
+		return
+	var window: Control = shop if action.begins_with("shop.") else guild if action.begins_with("guild.") else inn
+	if window == null or window.is_visible_in_tree():
+		return
+	var what: String = TradeState.label_of(action)
+	what = what.left(1).to_upper() + what.substr(1)
+	if TradeState.may_have_gone_through(op):
+		ctx.ui.status.say("%s: %s" % [what, TradeState.unclear_words(op)], HudStyle.markup_colour(&"partial"))
+	elif str(op["status"]) == "done":
+		ctx.ui.status.say("%s: done." % what, HudStyle.markup_colour(&"good"))
+	elif TradeState.mume_refused(op):
+		ctx.ui.status.say("%s: %s" % [what, TradeState.why(op)], HudStyle.markup_colour(&"danger"))
+	else:
+		ctx.ui.status.say("%s: not sent." % what, HudStyle.markup_colour(&"text_dim"))
+
 func on_answer_ended(op: Dictionary) -> void:
+	say_closed(op)
 	var id: String = str(op.get("id", ""))
 	var how: String = str(op.get("status", ""))
 	if str(op.get("action", "")) == "char.trophies" and how == "done":
@@ -486,7 +506,7 @@ func on_answer_ended(op: Dictionary) -> void:
 	var what: String = TradeState.label_of(str(op.get("action", "")))
 	var words: String = "%s: %s." % [what.left(1).to_upper() + what.substr(1), reason if not reason.is_empty() else how]
 	(_answers[id] as Callable).call(TradeState.unclear_words(op) if TradeState.may_have_gone_through(op) else words)
-	if not bool(op.get("given_up", false)):
+	if not TradeState.may_have_gone_through(op):
 		_answers.erase(id)
 
 ## Sell (FEAT.32) asked from the inventory: one shop.sell with `selectors`, the last carried first, as the shop window's

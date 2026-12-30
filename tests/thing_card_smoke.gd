@@ -435,11 +435,14 @@ func lists_alone() -> void:
 		and drop.has("offer") and verb_of(SubjectVerbs.figure({"name": "Boromir", "type": "ally"}, "boromir", bonds.bond_offers("Boromir", true)), &"abandon").is_empty(),
 		"a player who follows has Abandon, `drop gandalf`, never asked as an item drop; Boromir does not: %s" % [drop])
 	check(bonds.waiting(FollowersState.ABANDON, "Gandalf") == false, "no wait before it is asked")
-	bonds.asked(FollowersState.ABANDON, "Gandalf")
+	var asked: CommandPress = CommandPress.of_read("drop gandalf")
+	bonds.asked(FollowersState.ABANDON, "Gandalf", asked)
 	check(bonds.waiting(FollowersState.ABANDON, "Gandalf"), "asked, it waits")
 	bonds.take_bonds({"players": []})
+	check(bonds.waiting(FollowersState.ABANDON, "Gandalf"), "the name leaving the players is not its answer")
+	asked.reply({"status": "done"})
 	check(not bonds.waiting(FollowersState.ABANDON, "Gandalf") and bonds.bond_offers("Gandalf", true).size() == 2,
-		"its wait ends when the name leaves the players: %s" % [bonds.bond_offers("Gandalf", true).size()])
+		"its own answer ends the wait: %s" % [bonds.bond_offers("Gandalf", true).size()])
 	var watched: Array[Dictionary] = SubjectVerbs.figure({"name": "Gandalf", "type": "ally"}, "gandalf", state.bond_offers("Gandalf", true))
 	watched = SubjectVerbs.figure({"name": "Gandalf", "type": "ally"}, "gandalf", state.bond_offers("Gandalf", true), false)
 	check(read(watched) == PackedStringArray(["(Examine)", "(Tell)", "(Whois)", "(Say)", "(Nod)", "(Follow Gandalf)", "(Stop following)", "(Protect Gandalf)", "(Group)", "(Track)"]),
@@ -768,6 +771,7 @@ func in_the_game() -> void:
 	check(gandalf_menu == gandalf, "and the menu on him the same: %s" % [gandalf_menu])
 	print("the right-click menu on a group member: %d lines with its headings and Go to this room" % app.room_context.item_count)
 	link.sent.clear()
+	PackageRouter.of(link).session = SessionState.of({"role": "driving", "upstream": "connected", "game": "playing", "commandState": 1})
 	press_dialog("Protect Gandalf")
 	check(link.sent == ["protect gandalf"] and actions._last_press.get("action") == &"protect", "the menu's Protect sends `protect gandalf`, once the model was asked: %s" % [link.sent])
 	app.room_context.hide()

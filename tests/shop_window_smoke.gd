@@ -385,17 +385,21 @@ func check_buy_and_show() -> void:
 	# A second click while the first is on its way asks nothing.
 	before = mark()
 	shop.buy_button.pressed.emit()
-	check(requests(before).is_empty() and shop.status.text == "Waiting for MMapper to finish Buy.",
+	check(requests(before).is_empty() and shop.status.text == "Not sent: Waiting for MMapper to finish Buy.",
 		"a second Buy waits for the first: %s" % shop.status.text)
 	finish()
 	check(shop.buy_receipt.text == "Buy: done." and not shop.cancel_button.visible, "and done is said")
 	# A count.
 	shop.count.value = 3
+	before = mark()
+	shop.buy_button.pressed.emit()
+	check(requests(before).is_empty() and shop.buy_button.text == "Buy 3? Press again", "Buy for three asks once: %s" % shop.buy_button.text)
 	shop.buy_button.pressed.emit()
 	check(last_request() == {"action": "shop.buy", "number": 636, "count": 3}, "Buy for three sends the count: %s" % last_request())
 	finish()
 	shop.count.value = 25
 	check(shop.count.value == 20.0, "the count stops at twenty")
+	shop.buy_button.pressed.emit()
 	shop.buy_button.pressed.emit()
 	check(last_request() == {"action": "shop.buy", "number": 636, "count": 20}, "and twenty is the most asked for: %s" % last_request())
 	finish()
@@ -438,6 +442,7 @@ func check_buy_and_show() -> void:
 	finish()
 	shop.choose(470)
 	check(shop.count.editable, "back on the row the count is")
+	shop.buy_button.pressed.emit()
 	shop.buy_button.pressed.emit()
 	check(last_request() == {"action": "shop.buy", "number": 470, "count": 5}, "and counts again: %s" % last_request())
 	finish()
@@ -1001,7 +1006,7 @@ func check_replies() -> void:
 	finish("running", {"step": 1, "steps": 1})
 	check(shop.buy_receipt.text == "Buy: running…", "a single step says none: %s" % shop.buy_receipt.text)
 	finish("failed", {"reason": "timeout", "unanswered": false})
-	check(shop.buy_receipt.text == "Buy: failed — not sent to MUME" and shop.buy_receipt.state == ActionReceipt.REFUSED and not shop.cancel_button.visible,
+	check(shop.buy_receipt.text == "Buy: failed — not sent to MUME" and shop.buy_receipt.state == ActionReceipt.DROPPED and not shop.cancel_button.visible,
 		"and a failure its reason: %s" % shop.buy_receipt.text)
 	shop.buy_button.pressed.emit()
 	finish("stopped", {"step": 1, "steps": 1, "reason": "no clear answer", "unanswered": true})
@@ -1010,24 +1015,24 @@ func check_replies() -> void:
 	var piece: Dictionary = shop.chosen.duplicate()
 	feature.close(shop)
 	feature.open_shop("Angdil")
-	check(shop.buy_receipt.text == unclear, "reopening the shop says again that the purchase is unclear: %s" % shop.buy_receipt.text)
+	check(shop.buy_receipt.text == shop.BUY_AGAIN_WORDS, "reopening the shop says again that the purchase is unclear: %s" % shop.buy_receipt.text)
 	list(HELMS)
 	finish()
 	shop.choose(int(piece["number"]), int(piece["piece"]))
 	check(shop.buy_button.text == "Buy again", "closing the window is not leaving the shop: %s" % shop.buy_button.text)
-	trade.unclear_buy = {}
+	trade.operations.clear()
 	shop.buy_button.pressed.emit()
 	finish("running", {"step": 1, "steps": 1, "unanswered": false})
 	feature.close(shop)
 	feature.open_shop("Angdil")
 	check(shop.pending() and shop.buy_receipt.text.is_empty(), "a purchase that runs on after the window closed keeps Buy locked")
 	finish("cancelled", {"step": 1, "steps": 1, "reason": "cancelled", "unanswered": true})
-	check(shop.buy_receipt.text == unclear, "its end shows in the shop opened again: %s" % shop.buy_receipt.text)
+	check(shop.buy_receipt.text in [unclear, shop.BUY_AGAIN_WORDS], "its end shows in the shop opened again: %s" % shop.buy_receipt.text)
 	var here: String = trade.room
 	trade.entered("another room")
 	open_with(HELMS)
 	shop.choose(int(piece["number"]), int(piece["piece"]))
-	check(trade.unclear_buy.is_empty() and shop.buy_button.text == "Buy 1", "leaving the room forgets it: %s" % shop.buy_button.text)
+	check(not trade.buy_unclear({}) and shop.buy_button.text == "Buy 1", "leaving the room forgets it: %s" % shop.buy_button.text)
 	trade.entered(here)
 	# Another window's request is not this window's to report.
 	shop.say("untouched")

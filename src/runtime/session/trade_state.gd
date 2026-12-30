@@ -71,10 +71,6 @@ const CANCEL: String = Protocol.MMAPPER_TRADE_CANCEL
 ## The statuses after which an operation is over.
 const UNREAD_REASONS: PackedStringArray = ["timeout", "no reply"]
 const FINISHED: PackedStringArray = ["done", "refused", "stopped", "failed", "cancelled"]
-const COSTLY_ANSWER_S: float = 6.0
-const FIRST_ANSWER_S: float = 10.0
-const QUIET_S: float = 60.0
-const PAGED_QUIET_S: float = 360.0
 const PAGED: PackedStringArray = ["shop.list", "shop.pieces", "guild.list", "char.trophies"]
 const COSTLY: PackedStringArray = ["shop.buy", "shop.sell", "shop.mend", "shop.resize", "guild.practise", "inn.rent", "inn.retire"]
 const SERIES: PackedStringArray = ["shop.sell", "guild.practise"]
@@ -120,8 +116,6 @@ var last_query: String = ""
 var pieces: Dictionary = {}
 var closed: bool = false
 var last_deal: Dictionary = {}
-var unclear_buy: Dictionary = {}
-var _unclear_serial: int = 0
 var values: Dictionary = {}
 var receipts: Array[Dictionary] = []
 ## The guild: each teacher's table by the teacher's name, in the order they came, and the last.
@@ -238,9 +232,7 @@ func refuse(action: String, reason: String) -> String:
 
 func next_op(action: String, args: Dictionary, auto_source: String, said: String) -> Dictionary:
 	_serial += 1
-	var at: float = now()
-	return {"id": "m3d-%d" % _serial, "action": action, "args": args.duplicate(true), "status": "sent", "sent_at": at,
-		"heard_at": at, "room": room, "visit": visit, "serial": _serial, "source": auto_source, "said": said}
+	return {"id": "m3d-%d" % _serial, "action": action, "args": args.duplicate(true), "status": "sent", "room": room, "visit": visit, "serial": _serial, "source": auto_source, "said": said}
 
 func go(op: Dictionary) -> String:
 	var id: String = str(op["id"])
@@ -253,11 +245,15 @@ func go(op: Dictionary) -> String:
 		op["bounded_read"] = true
 	var auto_source: String = str(op["source"])
 	var accepted: bool
+	var states: CommandStates = CommandStates.of(sink.link())
+	op["press"] = states.follow_request(id)
+	(op["press"] as CommandPress).changed.connect(on_lines.bind(id))
 	if auto_source.is_empty():
 		accepted = sink.send_package(REQUEST, payload)
 	else:
 		accepted = sink.send_auto_by(str(op["said"]), auto_source, func() -> bool: return sink.send_package(REQUEST, payload))
 	if not accepted:
+		states.forget_request(id)
 		owed.erase(id)
 		last_refusal = "Not connected to MMapper."
 		op.merge({"status": "refused", "reason": last_refusal, "local": true}, true)
@@ -271,10 +267,7 @@ func go(op: Dictionary) -> String:
 			reads.note_slots(2)
 		if _link != null:
 			_link.hold_dialog(id, op.action, str(payload.get("number", 0)))
-	var at: float = now()
 	op["status"] = "sent"
-	op["sent_at"] = at
-	op["heard_at"] = at
 	operations[id] = op
 	current = id
 	_trim_operations()
@@ -364,10 +357,6 @@ func on_operation(fields: Dictionary) -> void:
 	var op: Dictionary = operations.get(id, {"id": id})
 	if str(op.get("status", "")) in FINISHED and not str(fields.get("status", "")) in FINISHED:
 		return
-	if bool(op.get("given_up", false)):
-		op.erase("given_up")
-		op.erase("unanswered")
-		op.erase("cancelling")
 	op.merge(fields, true)
 	if current == id and op.get("bounded_read") == true and op.get("status") in FINISHED:
 		var valid: bool = op.status == "done" and op.visit == visit and (op.get("processed") != true or op.get("complete") == true)
@@ -376,25 +365,53 @@ func on_operation(fields: Dictionary) -> void:
 		if op.status == "done" and not valid:
 			op["status"] = "failed"
 			op["reason"] = "Unconfirmed dialog reply"
-	op["heard_at"] = now()
 	operations[id] = op
 	if str(op.get("status", "")) == "refused" and is_unsupported(op):
 		unsupported[str(op.get("action", ""))] = true
 		support_changed.emit()
-	if str(op.get("status", "")) in FINISHED and current == id:
-		current = ""
-	note_buy(op)
+	if str(op.get("status", "")) in FINISHED:
+		if _link != null:
+			CommandStates.of(_link).forget_request(id)
+		if current == id:
+			current = ""
 	operation_changed.emit(op)
 
-func note_buy(op: Dictionary) -> void:
-	if str(op.get("action", "")) != "shop.buy" or not str(op.get("status", "")) in FINISHED or int(op.get("visit", -1)) != visit \
-			or int(op["serial"]) < _unclear_serial:
+func on_lines(id: String) -> void:
+	var op: Dictionary = operations.get(id, {})
+	if op.is_empty() or not str(op["status"]) in FINISHED or lines_open(op):
 		return
 	if may_have_gone_through(op):
-		unclear_buy = piece_asked(op["args"])
-		_unclear_serial = int(op["serial"])
-	elif not never_sent(op) and unclear_buy == piece_asked(op["args"]):
-		unclear_buy = {}
+		correct(op)
+	operation_changed.emit(op)
+
+func correct(op: Dictionary) -> void:
+	var press: CommandPress = op["press"]
+	if press.count_of(CommandLine.UNCLEAR) > 0 or press.lines.is_empty():
+		return
+	var done: int = press.count_of(CommandLine.DONE)
+	var steps: int = maxi(whole(op.get("steps", 1)), 1)
+	op["unanswered"] = false
+	if press.count_of(CommandLine.REFUSED) > 0:
+		op.merge({"status": "refused", "step": done + 1, "reason": "refused", "text": [press.answer()]}, true)
+	elif done >= steps:
+		op.merge({"status": "done", "reason": ""}, true)
+	elif done > 0:
+		op.merge({"status": "stopped", "step": done + 1, "reason": "the rest was not sent"}, true)
+	else:
+		op.merge({"status": "cancelled", "reason": press.words()}, true)
+
+static func lines_open(op: Dictionary) -> bool:
+	var press: CommandPress = op.get("press")
+	return press != null and press.waits()
+
+func buy_unclear(args: Dictionary) -> bool:
+	var newest: Dictionary = {}
+	for op: Dictionary in operations.values():
+		if str(op.get("action", "")) == "shop.buy" and op.has("args") and int(op["visit"]) == visit and not never_sent(op) \
+				and (args.is_empty() or piece_asked(op["args"]) == piece_asked(args)) \
+				and (newest.is_empty() or int(op["serial"]) > int(newest["serial"])):
+			newest = op
+	return may_have_gone_through(newest)
 
 static func piece_asked(args: Dictionary) -> Dictionary:
 	return {"number": int(args["number"]), "piece": int(args.get("piece", 0))}
@@ -450,10 +467,15 @@ static func partial_words(op: Dictionary) -> String:
 	var reason: String = why(op)
 	return "%d of %d went; stopped%s" % [step - 1, steps, (" — " + reason) if not reason.is_empty() else "."]
 
-static func why(op: Dictionary) -> String:
+static func mume_refused(op: Dictionary) -> bool:
+	var press: CommandPress = op.get("press")
+	if press != null and not press.lines.is_empty():
+		return press.count_of(CommandLine.REFUSED) > 0
 	var status: String = str(op.get("status", ""))
-	var mume_answered: bool = status == "refused" or (status == "stopped" and reason_of(op) in CLEAR_STOPS)
-	var line: String = last_line(op) if mume_answered else unread_answer(op)
+	return status == "refused" or (status == "stopped" and reason_of(op) in CLEAR_STOPS)
+
+static func why(op: Dictionary) -> String:
+	var line: String = last_line(op) if mume_refused(op) else unread_answer(op)
 	return line if not line.is_empty() else reason_words(op)
 
 ## Whether MMapper refused `op` because it does not run that action yet.
@@ -472,30 +494,16 @@ func _process(_delta: float) -> void:
 	FrameBudget.end(&"session.trade_state")
 
 func process_frame_work(_delta: float) -> void:
-	expire()
 	send_owed()
-
-func expire() -> void:
-	if not busy():
-		return
-	var op: Dictionary = operations[current]
-	var quiet: float = PAGED_QUIET_S if str(op.get("action", "")) in PAGED else QUIET_S
-	var limit: float = FIRST_ANSWER_S if str(op.get("status", "")) == "sent" else quiet
-	if str(op.get("action", "")) in COSTLY:
-		limit = COSTLY_ANSWER_S
-	if now() - float(op.get("heard_at", now())) > limit:
-		finish(op, "failed", "No answer from MMapper." if str(op.get("status", "")) == "sent" else "MMapper went quiet.")
 
 func finish(op: Dictionary, status: String, reason: String) -> void:
 	op["status"] = status
 	op["reason"] = reason
 	op["unanswered"] = true
-	op["given_up"] = true
 	if _link != null:
 		_link.finish_dialog(op.id, false)
 	if current == str(op.get("id", "")):
 		current = ""
-	note_buy(op)
 	operation_changed.emit(op)
 
 func _trim_operations() -> void:
@@ -628,7 +636,6 @@ func reset_shop() -> void:
 	pieces.clear()
 	closed = false
 	last_deal = {}
-	unclear_buy = {}
 	values.clear()
 
 # -- The guild ------------------------------------------------------------------------------------
@@ -732,7 +739,6 @@ func entered(key: String) -> void:
 		return
 	room = key
 	visit += 1
-	unclear_buy = {}
 	reset_guild()
 	if not inn_offer.is_empty():
 		inn_offer = {}
@@ -895,7 +901,6 @@ func clear() -> void:
 		op["status"] = "stopped"
 		op["reason"] = "The link to MMapper went away."
 		operation_changed.emit(op)
-	unclear_buy = {}
 	current = ""
 	supported = false
 	dialog_markers = false

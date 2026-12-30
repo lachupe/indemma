@@ -91,7 +91,6 @@ func _ready() -> void:
 				_epoch = -1
 			if section in ["stat", "score", "burden", "ability_sets"] and sheet.age(section) < 0.5:
 				window.say("")
-				window.answered()
 			refresh_if_open())
 	if vitals != null:
 		_mood = vitals.mood()
@@ -330,29 +329,41 @@ func on_vitals() -> void:
 ## window's (it waits for the session's gate, FIX.714).
 func ask(command: String, by_player: bool = true) -> void:
 	if not QUIET_SAID.has(command):
-		if ctx == null or not ctx.session.gate.why_not(SessionGate.SEND).is_empty() or not ctx.commands.send_to_mume(command):
-			window.say("Not sent. Check the connection and session.")
+		var refusal: String = "MUME is not connected here." if ctx == null else ctx.session.gate.why_not(SessionGate.SEND)
+		if not refusal.is_empty():
+			window.say("Not sent: %s" % refusal)
+			return
+		var press: CommandPress = CommandPress.during(ctx.commands.send_to_mume.bind(command), "sheet")
+		if not press.went:
+			window.say("Not sent: %s" % ctx.sink().refusal())
 			return
 		sent.append(command)
 		window.say("Sent `%s`. The sheet follows MUME's reply." % command)
-		window.waiting(command)
+		window.follow(command, press)
 		return
 	var reader: QuietRead = ctx.session.quiet if ctx != null else null
 	var way: QuietRead.Way = QuietRead.Way.NONE
+	var read: CommandPress = CommandPress.of_read(command)
 	if reader != null:
-		var callback: Callable = on_full_reply if command == WindowScript.REFRESH else Callable()
-		way = reader.ask(command, callback, AutoCommands.SOURCE_CHARACTER_SHEET, QUIET_SAID[command], by_player, null if by_player else self)
+		way = reader.ask(command, func(reply: Dictionary) -> void:
+			read.reply(reply)
+			if command == WindowScript.REFRESH:
+				on_full_reply(reply), AutoCommands.SOURCE_CHARACTER_SHEET, QUIET_SAID[command], by_player, null if by_player else self)
 		if way != QuietRead.Way.NONE and command == WindowScript.REFRESH:
 			_last_attempt = sheet.now()
 	if way == QuietRead.Way.NONE:
-		window.say("Not asked: MUME is not connected here, or this client does not drive the session.")
+		window.say("Not asked: %s" % not_asked_words())
 		return
 	sent.append(command)
-	window.waiting(command)
 	if way == QuietRead.Way.HELD:
 		window.say("`%s` is waiting for a safe moment." % QUIET_SAID[command])
 		return
+	window.follow(command, read)
 	window.say("Asked MUME for `%s`; the sheet follows its reply." % QUIET_SAID[command])
+
+func not_asked_words() -> String:
+	var refusal: String = ctx.sink().refusal() if ctx != null else CommandSink.NOT_CONNECTED
+	return refusal if not refusal.is_empty() else "another request is still waiting for its answer."
 
 # -- Keys -----------------------------------------------------------------------------------------------
 

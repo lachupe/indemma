@@ -414,8 +414,7 @@ func price_on_click(id: int) -> void:
 	sync_visit()
 	if _asked or not _pending.is_empty() or not state.offer_here().is_empty():
 		return
-	_asked = true
-	ask_price(id, false, AutoCommands.SOURCE_INN)
+	_asked = ask_price(id, false, AutoCommands.SOURCE_INN)
 
 func ask_price(id: int, arming: bool = false, auto_source: String = "") -> bool:
 	var state: TradeState = trade_state()
@@ -478,7 +477,7 @@ func on_operation(op: Dictionary) -> void:
 	var arming: bool = bool(asked.get("arm", false))
 	var of: int = int(asked.get("of", -1))
 	_pending = {}
-	_late = asked.merged({"arm": false}, true) if bool(op.get("given_up", false)) else {}
+	_late = asked.merged({"arm": false}, true) if TradeState.may_have_gone_through(op) else {}
 	_note = ""
 	if how != "done":
 		_note = failure_words(op)
@@ -810,6 +809,9 @@ func standing_words(id: int) -> String:
 	return "%s (%s): an attack by button or key takes a second press" % [FriendRules.WORDS[verdict], found["reason"]]
 
 ## Writes the card's lines and verbs for the subject, when what they are made from has changed.
+var _verb_press: CommandPress = null
+var _verb_id: String = ""
+
 func fill() -> void:
 	var said: Array[Dictionary] = lines()
 	var fresh: Array[Dictionary] = figure_verbs(key) if kind == FIGURE else thing_verbs(key)
@@ -842,6 +844,7 @@ func fill() -> void:
 		KeyHints.set_hint(button, str(verb["hint"]))
 		button.pressed.connect(press.bind(index))
 		buttons.append(button)
+	follow_verb()
 	# The verbs in rows no wider than the card: the first one that may be pressed alone and primary (FEAT.437, "one verb
 	# first"), then a keeper's role's in rows of their own, then the others.
 	var parts: Array = SubjectVerbs.rows(verbs)
@@ -910,14 +913,21 @@ static func verb_width(button: Button) -> float:
 	return ceilf(button.get_theme_font("font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, HudStyle.SMALL_SIZE).x) \
 		+ style.get_margin(SIDE_LEFT) + style.get_margin(SIDE_RIGHT)
 
-## A press on the verb at `index` of the card.
+func follow_verb() -> void:
+	if _verb_press == null or not _verb_press.waits():
+		return
+	for index: int in range(verbs.size()):
+		if str(verbs[index].get("id", "")) == _verb_id:
+			CommandButton.follow(buttons[index], _verb_press, CommandButton.Look.LIGHT)
+
 func press(index: int) -> void:
 	if index < 0 or index >= verbs.size() or not up():
 		return
-	if kind == FIGURE:
-		take_figure(key, verbs[index])
-	else:
-		take_thing(key, _line, verbs[index])
+	var verb: Dictionary = verbs[index]
+	var taken: CommandPress = CommandPress.during(take_figure.bind(key, verb) if kind == FIGURE else take_thing.bind(key, _line, verb), "card")
+	_verb_id = str(verb.get("id", ""))
+	_verb_press = taken if taken.went else null
+	follow_verb()
 	if up():
 		# What the press changed (a mark, a wait for MUME's word) shows at once.
 		_refresh = REFRESH_SECONDS

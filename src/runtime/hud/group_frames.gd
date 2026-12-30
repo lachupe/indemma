@@ -1466,10 +1466,10 @@ func do_offer(offer: Dictionary) -> bool:
 		return false
 	if followers.waiting(str(offer["kind"]), str(offer["name"])):
 		return false
-	var went: Variant = send.call(str(offer["command"]))
-	if went != null and not bool(went):
+	var press: CommandPress = CommandPress.during(send.bind(str(offer["command"])), "group")
+	if not press.went:
 		return false
-	followers.asked(str(offer["kind"]), str(offer["name"]))
+	followers.asked(str(offer["kind"]), str(offer["name"]), press)
 	return true
 
 func group_offer(offer: Dictionary) -> bool:
@@ -1511,10 +1511,10 @@ func send_group(offer: Dictionary) -> bool:
 		return false
 	if state.group_waiting(str(current["kind"]), str(current["name"])):
 		return false
-	var went: Variant = send.call(str(current["command"]))
-	if went != null and not bool(went):
+	var press: CommandPress = CommandPress.during(send.bind(str(current["command"])), "group")
+	if not press.went:
 		return false
-	state.group_asked(str(current["kind"]), str(current["name"]))
+	state.group_asked(str(current["kind"]), str(current["name"]), press)
 	return true
 
 func add_offers() -> void:

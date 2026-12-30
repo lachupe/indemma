@@ -154,7 +154,7 @@ func examine_row(row: Dictionary) -> bool:
 	if reader == null or reader.quiet < 1:
 		var unavailable: String = "Examine is unavailable without quiet reads."
 		if dialog.visible:
-			dialog.receipt.refused(unavailable)
+			dialog.receipt.dropped(unavailable)
 		else:
 			ctx.ui.flash(unavailable)
 		return false
@@ -167,7 +167,7 @@ func examine_row(row: Dictionary) -> bool:
 		var shown: String = " ".join(lines) if not lines.is_empty() else "Examine: %s." % str(reply.get("reason", reply.get("status", "no answer")))
 		if dialog.visible:
 			if lines.is_empty():
-				dialog.receipt.refused(shown)
+				dialog.receipt.unclear(shown)
 			else:
 				dialog.receipt.done(shown)
 		elif ctx != null:
@@ -185,7 +185,7 @@ func send_get(command: String) -> bool:
 		return false
 	if not ctx.commands.press(&"get"):
 		if dialog.visible:
-			dialog.receipt.refused(ctx.commands.stopped_line())
+			dialog.receipt.dropped(ctx.commands.stopped_line())
 		return false
 	if not ctx.commands.send_to_mume(command):
 		return false

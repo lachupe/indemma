@@ -82,6 +82,8 @@ var yours_controls: Dictionary = {}
 var mend_picked: String = ""
 var _chip_buttons: Array[Button] = []
 var _pending_sale: Array = []
+var _asking_count: int = 0
+const BUY_AGAIN_WORDS: String = "No clear answer. MUME may have done it. This may buy a second one."
 var _rebuilding: bool = false
 var _dimmed_for: int = -1
 const WIDE: float = 720.0
@@ -220,7 +222,9 @@ func _init() -> void:
 	count.get_line_edit().add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	HudStyle.keep_keys_away(count)
 	HudStyle.keep_keys_away(count.get_line_edit())
-	count.value_changed.connect(func(_value: float) -> void: update_buttons())
+	count.value_changed.connect(func(_value: float) -> void:
+		_asking_count = 0
+		update_buttons())
 	HudStyle.set_role(buy_button, &"primary")
 	buy_total.name = "BuyTotal"
 	yours_pane.add_theme_constant_override("separation", HudStyle.GAP)
@@ -374,8 +378,8 @@ func open_for(who: String, shop_trade: String = "", shop_mends: bool = false) ->
 	confirm.visible = false
 	_pending_sale = []
 	reset_footer()
-	if state != null and not state.unclear_buy.is_empty():
-		buy_receipt.unclear(TradeState.unclear_words({"action": "shop.buy"}))
+	if state != null and state.buy_unclear({}):
+		buy_receipt.unclear(BUY_AGAIN_WORDS)
 	title.text = who if not who.is_empty() else "Shop"
 	tabs.set_tab_hidden(TAB_IDS.find("mend"), not mends)
 	visible = true
@@ -617,8 +621,11 @@ static func price_words(row: Dictionary) -> String:
 func on_stock_selected() -> void:
 	var item: TreeItem = stock.get_selected()
 	var meta: Variant = item.get_metadata(0) if item != null else null
+	_asking_count = 0
 	chosen = meta if meta is Dictionary and int(meta.get("piece", -1)) >= -1 else {}
 	show_details()
+	if state != null and not chosen.is_empty() and state.buy_unclear(chosen_piece()) and not buy_receipt.is_pending():
+		buy_receipt.unclear(BUY_AGAIN_WORDS)
 	update_buttons()
 
 func on_stock_collapsed(item: TreeItem) -> void:
@@ -672,6 +679,11 @@ func buy_chosen() -> String:
 	var args: Dictionary = chosen_piece()
 	if int(chosen.get("piece", -1)) < 0 and int(count.value) > 1:
 		args["count"] = int(count.value)
+		if _asking_count != int(count.value):
+			_asking_count = int(count.value)
+			update_buttons()
+			return ""
+	_asking_count = 0
 	_deal_at_ask = state.last_deal if state != null else {}
 	return ask("shop.buy", args)
 
@@ -1136,8 +1148,10 @@ func update_buttons() -> void:
 	if chosen.is_empty():
 		buy_button.text = "Buy"
 	else:
-		var again: bool = state != null and state.unclear_buy == TradeState.piece_asked(chosen_piece())
-		buy_button.text = "Buy again" if again else "Buy %d" % many
+		var again: bool = state != null and state.buy_unclear(chosen_piece())
+		buy_button.text = "Buy %d? Press again" % many if _asking_count == many else ("Buy again" if again else "Buy %d" % many)
+		if again and buy_receipt.state in [ActionReceipt.IDLE, ActionReceipt.UNCLEAR]:
+			buy_receipt.unclear(BUY_AGAIN_WORDS)
 	buy_total.text = ("= %s" if bool(price[1]) else "≈ %s") % TradeState.money(each * many) if each >= 0 else "= —"
 	var past_purse: bool = each >= 0 and purse_copper() >= 0 and each * many > purse_copper()
 	HudStyle.tint(buy_total, &"warning" if past_purse else &"text_dim")

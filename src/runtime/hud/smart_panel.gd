@@ -2,10 +2,8 @@ class_name SmartPanel
 extends Node
 
 const NOT_YET_TEXT: String = "%s: not yet · a right click arms it"
-const WAITING_ALPHA: float = 0.45
 const NOT_YET_ALPHA: float = 0.62
-const AWAIT_SECONDS: float = 5.0
-const WAITS: Dictionary[String, float] = {"flee": 1.5, "fight": 1.0}
+const REPEATS: PackedStringArray = ["flee", "fight", "place"]
 const WOUNDED: PackedStringArray = ["wounded", "bad", "awful", "dying"]
 const POSTURES: PackedStringArray = ["wake", "stand", "rest", "ride", "lead"]
 const WARM := Color(0.93, 0.66, 0.36)
@@ -24,7 +22,8 @@ var wanted: bool = true
 var offers: Array[Dictionary] = []
 var shown_large: Dictionary = {}
 var shown_alts: Array[Dictionary] = []
-var pending: Dictionary = {}
+var made: CommandPress = null
+var made_same: String = ""
 var sends: int = 0
 var _used: bool = false
 var _rows: Array[ActionButtons] = []
@@ -190,14 +189,13 @@ func process_frame_work(_delta: float) -> void:
 
 func refresh() -> void:
 	if not live():
-		if not pending.is_empty() or not offers.is_empty():
-			pending = {}
+		if made != null or not offers.is_empty():
+			made = null
 			_ranked = ""
 			offers = []
 			shown_large = {}
 			shown_alts = []
 		return
-	settle_pending()
 	sent_by_hand()
 	var given: Dictionary = context()
 	var asked: String = "%d|%d|%s" % [model.revision, int(now() * 2.0), given]
@@ -220,7 +218,7 @@ func sent_by_hand() -> void:
 			model.disarm(str(entry["key"]), "sent")
 
 func press_large() -> bool:
-	return press(shown_large) if pending.is_empty() else false
+	return press(shown_large)
 
 func press_alt(index: int) -> bool:
 	return press(shown_alts[index]) if index >= 0 and index < shown_alts.size() else false
@@ -228,12 +226,33 @@ func press_alt(index: int) -> bool:
 func press(offer: Dictionary) -> bool:
 	if not wanted or not playing() or offer.is_empty() or model == null:
 		return false
-	if not pending.is_empty() and str(pending["same"]) == ActionModel.same_as(offer):
+	if holds(offer):
 		return false
 	if bool(offer.get("inert", false)):
 		if not bool(offer.get("now", true)) and hud != null:
 			hud.notice().say(NOT_YET_TEXT % str(offer["words"]))
 		return false
+	var doing: String = str(offer["do"])
+	var command: CommandPress = CommandPress.during(carry_out.bind(offer))
+	if not command.went:
+		return false
+	sends += 1
+	made = command
+	made_same = ActionModel.same_as(offer)
+	for entry: Dictionary in model.armed().duplicate():
+		if str(entry["do"]) == doing and str(entry["name"]) == str(offer["name"]) and int(entry["figure"]) == int(offer["figure"]):
+			model.disarm(str(entry["key"]), "sent")
+	_ranked = ""
+	refresh()
+	return true
+
+func waits_for(offer: Dictionary) -> bool:
+	return made != null and made.waits() and made_same == ActionModel.same_as(offer)
+
+func holds(offer: Dictionary) -> bool:
+	return waits_for(offer) and not str(offer["do"]) in REPEATS
+
+func carry_out(offer: Dictionary) -> bool:
 	var doing: String = str(offer["do"])
 	var went: bool = false
 	match doing:
@@ -261,15 +280,6 @@ func press(offer: Dictionary) -> bool:
 			went = doors != null and doors.press_place(0)
 		_:
 			went = posture(doing)
-	if went:
-		sends += 1
-		pending = {"same": ActionModel.same_as(offer), "do": doing, "words": str(offer["words"]), "at": now(),
-			"sign": model.signature(model.current_facts()), "wait": float(WAITS.get(doing, AWAIT_SECONDS))}
-		for entry: Dictionary in model.armed().duplicate():
-			if str(entry["do"]) == doing and str(entry["name"]) == str(offer["name"]) and int(entry["figure"]) == int(offer["figure"]):
-				model.disarm(str(entry["key"]), "sent")
-		_ranked = ""
-		refresh()
 	return went
 
 func follow_beckoner() -> bool:
@@ -295,19 +305,6 @@ func posture(verb: String) -> bool:
 		return false
 	var went: Variant = send.call(verb)
 	return went == null or bool(went)
-
-func settle_pending() -> void:
-	if pending.is_empty():
-		return
-	var answered: bool = now() - float(pending["at"]) > float(pending["wait"])
-	match str(pending["do"]):
-		"rescue": answered = not target.waiting("rescue")
-		"assist": answered = not target.waiting("assist")
-		"order.assist": answered = not orders.waiting("assist")
-		_: answered = answered or model.signature(model.current_facts()) != str(pending["sign"])
-	if answered:
-		pending = {}
-		_ranked = ""
 
 func arm(offer: Dictionary) -> bool:
 	if not wanted or model == null or offer.is_empty() or not playing():

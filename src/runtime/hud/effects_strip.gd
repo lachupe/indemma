@@ -30,7 +30,6 @@ class Mark extends Control:
 	var word: String = ""
 	var dim: bool = false
 	var struck: bool = false
-	var waiting: bool = false
 	var ringed: bool = false
 	var count: int = 0
 	var left: float = -1.0
@@ -82,9 +81,6 @@ class Mark extends Control:
 				-1, bang_size, ink)
 		if struck:
 			draw_line(at.position + Vector2(1.0, ICON - 1.0), at.position + Vector2(ICON - 1.0, 1.0), ink, 1.5, true)
-		if waiting:
-			for step: int in range(3):
-				draw_rect(Rect2(at.position.x + 3.0 + step * 5.0, at.end.y + 1.0, 2.0, 1.5), ink)
 		if count > 1 and word.is_empty():
 			var digits: String = str(count)
 			var tiny: int = maxi(font_size - 4, 7)
@@ -135,7 +131,6 @@ var card_text := Label.new()
 var card_of: String = ""
 var _card_opened: int = -1
 var terse: bool = false
-var pending: Dictionary = {}
 var shown: PackedStringArray = []
 var folded: PackedStringArray = []
 var troubles: Array[Dictionary] = []
@@ -188,11 +183,7 @@ func bind(character_affects: CharAffects, spell_row: ActionButtons, sender: Call
 	refresh()
 
 func bind_actions(source: ActionModel) -> void:
-	if model != null and model.refusal_heard.is_connected(on_refusal):
-		model.refusal_heard.disconnect(on_refusal)
 	model = source
-	if model != null:
-		model.refusal_heard.connect(on_refusal)
 
 func open_profile(with: ProfileStore, chosen: Dictionary) -> void:
 	store = with
@@ -261,7 +252,7 @@ func castable(effect: String) -> bool:
 	return can_cast(effect) and not waiting(effect)
 
 func waiting(effect: String) -> bool:
-	return pending.has(effect)
+	return CommandButton.awaits(cells.get(effect) as Button)
 
 func state_of(effect: String) -> String:
 	if not places.has(effect):
@@ -278,14 +269,7 @@ func press(effect: String) -> void:
 	if model != null and not model.press(spells.action_of(entry), spells.about(entry)):
 		ActionNotice.flash(cells.get(effect) as Button)
 		return
-	var went: Variant = send.call(spells.command_for(entry, ""))
-	if went == null or bool(went):
-		pending[effect] = now()
-		refresh()
-
-func on_refusal(event: Dictionary) -> void:
-	if str(event.get("action", "")) == "cast" and not pending.is_empty():
-		pending.clear()
+	if CommandButton.send(cells.get(effect) as Button, send.bind(spells.command_for(entry, ""))):
 		refresh()
 
 func take_list(at: float) -> void:
@@ -307,8 +291,6 @@ func take_list(at: float) -> void:
 		var told: float = CharAffects.last_told(entry)
 		if told > float(place["told"]) and not replay:
 			place["bright_until"] = at + BRIGHT_SECONDS
-		if told > float(place["told"]) or not bool(place["on"]):
-			pending.erase(effect)
 		place["on"] = true
 		place["told"] = told
 		place["source"] = str(entry.get("source", ""))
@@ -323,14 +305,10 @@ func take_list(at: float) -> void:
 			place["faded_at"] = at
 		if not bool(place["on"]) and at - float(place["faded_at"]) >= FADED_SECONDS and not can_cast(effect):
 			drop(effect)
-	for effect: String in pending.keys():
-		if at - float(pending[effect]) > ModeLetters.AWAIT_SECONDS or not places.has(effect):
-			pending.erase(effect)
 
 func forget() -> void:
 	for effect: String in places.keys():
 		drop(effect)
-	pending.clear()
 	began.clear()
 
 func drop(effect: String) -> void:
@@ -487,14 +465,14 @@ func icon_cell(effect: String) -> Button:
 	button.custom_minimum_size.x = Mark.ICON + HudStyle.STATUS_PAD * 2.0
 	var mark := Mark.new()
 	button.add_child(mark)
-	dress(mark, CharAffects.normalise(effect), "", false, false, false, false, 0)
+	dress(mark, CharAffects.normalise(effect), "", false, false, false, 0)
 	return button
 
-func dress(mark: Mark, effect: String, word: String, dim: bool, struck: bool, wait: bool, ringed: bool, count: int) -> void:
+func dress(mark: Mark, effect: String, word: String, dim: bool, struck: bool, ringed: bool, count: int) -> void:
 	var picture: Texture2D = icons.effect_picture(effect) if icons != null else null
 	var letters: String = Mark.letters_of(word_of(effect) if affects != null else effect)
 	if mark.picture == picture and mark.letters == letters and mark.word == word and mark.dim == dim and mark.struck == struck \
-			and mark.waiting == wait and mark.ringed == ringed and mark.count == count:
+			and mark.ringed == ringed and mark.count == count:
 		mark.queue_redraw()
 		return
 	mark.picture = picture
@@ -502,7 +480,6 @@ func dress(mark: Mark, effect: String, word: String, dim: bool, struck: bool, wa
 	mark.word = word
 	mark.dim = dim
 	mark.struck = struck
-	mark.waiting = wait
 	mark.ringed = ringed
 	mark.count = count
 	mark.queue_redraw()
@@ -624,11 +601,11 @@ func refresh() -> void:
 		var button: Button = cells[effect]
 		paint(button, good_colour(effect))
 		var state: String = state_of(effect)
-		dress(marks[effect], effect, "", state in ["faded", "off"], state == "faded", waiting(effect), false, 0)
+		dress(marks[effect], effect, "", state in ["faded", "off"], state == "faded", false, 0)
 		time(marks[effect], effect if state in ["on", "bright"] else "")
 		KeyHints.set_hint(button, hint_of(effect))
 		(button as HudStyle.LiveTip).say(about_words(effect))
-		button.modulate = ModeLetters.waiting_fade(waiting(effect))
+		button.modulate = HudStyle.fade(HudStyle.HELD_ALPHA if waiting(effect) else 1.0)
 	troubles = column_of(find_troubles(), at)
 	var present: Dictionary = {}
 	for trouble: Dictionary in troubles:
@@ -645,7 +622,7 @@ func refresh() -> void:
 			trouble_marks[key] = made
 		var cell: Button = trouble_cells[key]
 		paint(cell, trouble_colour(key))
-		dress(trouble_marks[key], str(trouble["picture"]), "" if terse else shown_word(trouble), false, false, false, true, int(trouble.get("count", 1)))
+		dress(trouble_marks[key], str(trouble["picture"]), "" if terse else shown_word(trouble), false, false, true, int(trouble.get("count", 1)))
 		time(trouble_marks[key], str(trouble.get("effect", "")))
 		KeyHints.set_hint(cell, str(trouble["hint"]))
 		(cell as HudStyle.LiveTip).say(about_words(key))

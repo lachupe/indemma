@@ -27,6 +27,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/order_bar_smoke.gd
 
+const Answers = preload("res://tests/command_answer_support.gd")
 var failed: bool = false
 var sent: Array[String] = []
 ## Everything that went to MUME in the whole run.
@@ -52,6 +53,7 @@ func _initialize() -> void:
 func record(text: String) -> bool:
 	if accept:
 		sent.append(text)
+		Answers.enrol(text)
 		everything.append(text)
 	return accept
 
@@ -66,7 +68,7 @@ func click(key: String, keep: bool = false) -> Array[String]:
 	(bar.buttons[key] as Button).pressed.emit()
 	var went: Array[String] = sent.duplicate()
 	if not keep:
-		bar.pending.clear()
+		Answers.answer(bar)
 		bar.refresh()
 	return went
 
@@ -86,7 +88,7 @@ func disabled_keys() -> Array[String]:
 	return keys
 
 static func faded(control: Control) -> bool:
-	return control.modulate.a < 0.6
+	return control.modulate.a <= HudStyle.HELD_ALPHA + 0.01
 
 static func npc(id: int, name: String, extra: Dictionary = {}) -> Dictionary:
 	var member: Dictionary = {"id": id, "name": name, "type": "npc", "mapid": 100, "hp": 100, "hp-string": "fine", "position": "standing"}
@@ -249,7 +251,7 @@ func to_all() -> void:
 		"while MUME has not named the character Rescue me sends nothing; a bar with no bindings says no keys: %s" % [sent])
 	bare_chars.name_source = func() -> String: return "Woland"
 	check(alone.command_of("rescue") == "order followers rescue woland", "Char.Name is enough: %s" % alone.command_of("rescue"))
-	alone.pending.clear()
+	Answers.answer(alone)
 	alone.next_one()
 	check(alone.picked_id() == 30 and alone.command_of("rest") == "order one rest", "alone it keeps the one itself")
 	alone.next_one()
@@ -320,10 +322,12 @@ func label_it() -> void:
 	check(bar.label_command().is_empty() and click("assist").is_empty(), "in another room it cannot be labelled")
 	say("Group.Update", {"id": 31, "mapid": 100})
 	# The wait for the label, and its answer.
-	check(click("assist", true) == ["label wolf two"] and bar.waiting(OrderBar.LABEL_KEY) and not bar.waiting("assist") and faded(first) and first.disabled,
+	check(click("assist", true) == ["label wolf two"] and bar.waiting(OrderBar.LABEL_KEY) and faded(first) and first.disabled,
 		"Label it pressed: it waits, faded")
 	check(click("assist", true).is_empty(), "and takes no second press")
 	say("Group.Update", {"id": 31, "label": "two"})
+	Answers.answer(bar)
+	bar.refresh()
 	check(not bar.waiting(OrderBar.LABEL_KEY) and first.text == "Assist" and not faded(first) and bar.mode.text == "only two" and disabled_keys().is_empty(),
 		"the label arrives: the button is Assist again, the pill says only two")
 	check(click("rest") == ["order two rest"] and click("hit") == ["order two hit 1.orc"], "and the orders go to two")
@@ -331,6 +335,8 @@ func label_it() -> void:
 	say("Group.Update", {"id": 31, "label": ""})
 	check(bar.needs_label() and click("assist", true) == ["label wolf two"], "without it again: Label it")
 	say("Room.Chars.Update", {"id": 44, "labels": ["two"]})
+	Answers.answer(bar)
+	bar.refresh()
 	check(not bar.waiting(OrderBar.LABEL_KEY) and not bar.needs_label() and click("wake") == ["order two wake"],
 		"Room.Chars' label for the only wolf here answers too")
 	say("Group.Update", {"id": 31, "label": "two"})
@@ -348,59 +354,35 @@ func the_waits() -> void:
 		"Assist pressed: it waits, faded")
 	check(click("assist", true).is_empty() and not bar.press("assist"), "and takes no second press")
 	check(click("stand", true) == ["order followers stand"] and not faded(bar.buttons["rest"]), "another button is pressed meanwhile; a third is untouched")
-	say("MMapper.Combat.Event", {"kind": "assist", "actor": "Gandalf", "target": "Tester"})
 	say("MMapper.Combat.Event", {"kind": "assist", "actor": "you", "target": "Gandalf"})
-	check(bar.waiting("assist"), "an assist by anyone else is no answer")
 	say("MMapper.Combat.Event", {"kind": "assist", "actor": "A mother eagle", "target": "Tester"})
-	check(not bar.waiting("assist") and not faded(assist) and not assist.disabled and bar.waiting("stand"), "a follower's assist answers Assist, and only it")
-	# Positions.
-	say("Room.Chars.Update", {"id": 7, "position": "resting"})
-	say("Group.Update", {"id": 2, "position": "resting"})
-	check(bar.waiting("stand"), "an orc's position, or a player's, is no answer")
+	check(bar.waiting("assist"), "an assist by anyone, a follower's too, is no answer")
 	say("Room.Chars.Update", {"id": 41, "position": "resting"})
-	check(not bar.waiting("stand") and not faded(bar.buttons["stand"]), "a follower's position in Room.Chars answers Stand")
-	for key: String in ["rest", "sleep", "wake"]:
-		click(key, true)
-	check(bar.waiting("rest") and bar.waiting("sleep") and bar.waiting("wake"), "Rest, Sleep and Wake wait")
 	say("Group.Update", {"id": 31, "position": "sleeping"})
-	check(not bar.waiting("rest") and not bar.waiting("sleep") and not bar.waiting("wake"), "a follower's position in Group answers them")
-	# The target's fighting, or a follower's.
-	check(click("hit", true) == ["order followers hit 2.orc"] and int(bar.pending["hit"]["target"]) == 8, "Hit waits, remembering its target")
-	say("Room.Chars.Update", {"id": 7, "fighting": 21})
-	check(bar.waiting("hit"), "another orc's fight is no answer")
+	check(bar.waiting("stand"), "nor is a follower's position")
+	Answers.answer(assist)
+	bar.refresh()
+	check(not bar.waiting("assist") and not faded(assist) and not assist.disabled and bar.waiting("stand"), "the answer to its own order frees Assist, and only it")
+	Answers.answer(bar)
+	check(click("hit", true) == ["order followers hit 2.orc"], "Hit waits")
 	say("Room.Chars.Update", {"id": 8, "fighting": 41})
-	check(not bar.waiting("hit"), "the target fighting answers Hit")
-	click("kill", true)
-	say("Room.Chars.Update", {"id": 41, "fighting": 8})
-	check(not bar.waiting("kill"), "a follower fighting answers Kill")
-	# A follower's bash, rescue and flight.
-	for key: String in ["bash", "rescue", "flee"]:
-		click(key, true)
-	say("MMapper.Combat.Event", {"kind": "bash", "actor": "Gandalf", "target": "a big orc"})
-	say("MMapper.Combat.Event", {"kind": "rescue", "actor": "Gandalf", "target": "Tester"})
-	say("MMapper.Combat.Event", {"kind": "flee", "phase": "escaped", "actor": "a big orc"})
-	check(bar.waiting("bash") and bar.waiting("rescue") and bar.waiting("flee"), "what others do is no answer")
 	say("MMapper.Combat.Event", {"kind": "bash", "actor": "a black wolf", "target": "a big orc"})
-	check(not bar.waiting("bash") and bar.waiting("rescue"), "a follower's bash answers Bash")
-	say("MMapper.Combat.Event", {"kind": "rescue", "actor": "A mother eagle", "target": "Tester"})
-	check(not bar.waiting("rescue") and bar.waiting("flee"), "a follower's rescue answers Rescue me")
-	say("MMapper.Combat.Event", {"kind": "flee", "phase": "escaped", "actor": "a black wolf"})
-	check(not bar.waiting("flee") and bar.pending.is_empty(), "a follower's flight answers Flee")
-	# Five seconds, by the bar's own clock.
+	check(bar.waiting("hit"), "the fight going on is no answer")
+	Answers.answer(bar)
+	check(click("flee", true) == ["order followers flee"] and click("flee", true) == ["order followers flee"], "Flee is never held")
+	Answers.answer(bar)
 	var rest: Button = bar.buttons["rest"]
-	check(click("rest", true) == ["order followers rest"] and faded(rest), "Rest pressed, and nothing answers")
-	time += OrderBar.AWAIT_SECONDS - 0.2
+	check(click("rest", true) == ["order followers rest"] and faded(rest), "Rest pressed")
+	Answers.answer(bar, CommandLine.UNCLEAR)
 	bar.refresh()
-	check(bar.waiting("rest") and faded(rest) and click("rest", true).is_empty(), "just under five seconds it still waits")
-	time += 0.4
-	bar.refresh()
-	check(not bar.waiting("rest") and not faded(rest) and not rest.disabled, "after five seconds it is free again")
+	check(not bar.waiting("rest") and not faded(rest) and not rest.disabled, "with no clear answer it is free again")
 	check(click("rest") == ["order followers rest"], "and sends again")
 	# Gone with the followers.
 	click("flee", true)
 	say("Group.Set", [TESTER, GANDALF])
-	check(not bar.visible and bar.pending.is_empty(), "the followers gone: the bar is, and nothing waits")
-	check(not group.following.has_package and bar.notice.is_empty(), "all of that without MMapper's followers package: the five seconds are the only end of a wait MUME does not answer")
+	check(not bar.visible, "the followers gone: the bar is too")
+	Answers.answer(bar)
+	check(not group.following.has_package and bar.notice.is_empty(), "all of that without MMapper's followers package")
 	say("Group.Set", [TESTER, GANDALF, npc(30, "a mother eagle", {"label": "one"}), npc(31, "a black wolf", {"label": "two"})])
 	director.targets.select(-1)
 	bar.refresh()
@@ -447,9 +429,9 @@ func the_doors() -> void:
 	bar.refresh()
 	check(click("open") == ["order followers open exit"], "MUME's own word where the door has no name of its own")
 	check(click("open", true) == ["order followers open exit"] and bar.waiting("open") and faded(open) and click("open", true).is_empty(), "Open waits as the others")
-	time += OrderBar.AWAIT_SECONDS + 0.1
+	Answers.answer(bar, CommandLine.UNCLEAR)
 	bar.refresh()
-	check(not bar.waiting("open") and not faded(open), "for five seconds")
+	check(not bar.waiting("open") and not faded(open), "until its own answer")
 	word[0] = ""
 	bar.refresh()
 	check(not open.visible and not close.visible and click("open").is_empty(), "a room with no door: the two are gone, and send nothing")
@@ -541,11 +523,13 @@ func the_package() -> void:
 	check(first.text == "Group it" and bar.mode.text == "only pet" and click("assist") == ["group spider"] and click("rest") == ["order pet rest"]
 		and click("kill") == ["order pet kill orc"] and bar.aim.visible, "labelled and not grouped: Group it, and the other orders go by its label")
 	package(three)
-	check(click("assist", true) == ["group spider"] and bar.waiting(OrderBar.GROUP_KEY) and not bar.waiting("assist") and faded(first) and click("assist", true).is_empty(),
+	check(click("assist", true) == ["group spider"] and bar.waiting(OrderBar.GROUP_KEY) and faded(first) and click("assist", true).is_empty(),
 		"Group it pressed: it waits, faded, and takes no second press")
 	say("Group.Add", npc(33, "a hairy spider"))
+	Answers.answer(bar)
+	bar.refresh()
 	check(not bar.waiting(OrderBar.GROUP_KEY) and bar.picked_id() == 33 and column.picked == 33 and first.text == "Label it" and bar.mode.text == "only Hairy spider · no label"
-		and bar.command_of("assist") == "label spider three", "it joins the group: the wait ends, it is still the one, and now wants a label: %s" % bar.command_of("assist"))
+		and bar.command_of("assist") == "label spider three", "it joins the group and the line is answered: the wait ends, it is still the one, and now wants a label: %s" % bar.command_of("assist"))
 	say("Group.Update", {"id": 33, "label": "three"})
 	check(first.text == "Assist" and click("assist") == ["order three assist"], "labelled: Assist again")
 	column.set_picked(0)
@@ -561,17 +545,22 @@ func the_package() -> void:
 	package(three, answer("ok", "sleep", "one"))
 	check(bar.waiting("assist") and bar.waiting("stand"), "the answer to an order typed by hand (order one sleep) is nobody's")
 	package(three, answer("ok", "assist"))
+	check(bar.waiting("assist"), "MMapper's followers reply is a notice, not the end of the wait")
+	Answers.answer(assist)
+	bar.refresh()
 	check(not bar.waiting("assist") and not faded(assist) and not assist.disabled and bar.waiting("stand") and bar.mode.text == "all",
-		"Ok. to `order followers assist`: Assist is free at once, Stand still waits")
+		"its own answer: Assist is free at once, Stand still waits")
 	package([follower("a mother eagle", "one", "refusing", {"lastRefused": "stand"}), follower("a black wolf", "two"), follower("a hairy spider", "three")],
 		answer("failed", "stand", "followers", ["a mother eagle"]))
 	var eagle: GroupFrames.FollowerLine = column.follower_items[30]
-	check(not bar.waiting("stand") and bar.pending.is_empty() and eagle.flashing and eagle.status == "refused" and not (column.follower_items[31] as GroupFrames.FollowerLine).flashing
-		and bar.mode.text == "all", "a refusal: Stand is free, and the refusing follower's line flashes and says refused")
+	check(eagle.flashing and eagle.status == "refused" and not (column.follower_items[31] as GroupFrames.FollowerLine).flashing
+		and bar.mode.text == "all", "a refusal: the refusing follower's line flashes and says refused")
+	Answers.answer(bar)
 	check(click("rest", true) == ["order followers rest"], "Rest pressed")
 	package(three, answer("none-here", "rest"))
 	# Since 2026-10-02 the row goes instead of the pill saying "no followers here" for two seconds.
-	check(not bar.visible and not bar.waiting("rest") and bar.pending.is_empty(), "You have no loyal subjects here: the wait ends and the row goes")
+	check(not bar.visible, "You have no loyal subjects here: the row goes")
+	Answers.answer(bar)
 	time += OrderBar.NOTICE_SECONDS + 30.0
 	package(three)
 	bar.refresh()
@@ -582,7 +571,8 @@ func the_package() -> void:
 	check(bar.visible and bar.followers().size() == 3, "and it stays when that one goes")
 	check(click("sleep", true) == ["order followers sleep"], "Sleep pressed")
 	package(three, answer("asleep", "sleep"))
-	check(not bar.waiting("sleep") and bar.mode.text == "you are asleep", "asleep: free, and the pill says so: %s" % bar.mode.text)
+	check(bar.mode.text == "you are asleep", "asleep: the pill says so: %s" % bar.mode.text)
+	Answers.answer(bar)
 	package(three, answer("syntax", ""))
 	check(bar.mode.text == "order who to do what?", "an order MUME did not understand: %s" % bar.mode.text)
 	column.click_follower(31)
@@ -591,14 +581,13 @@ func the_package() -> void:
 	time += OrderBar.NOTICE_SECONDS + 0.1
 	bar.refresh()
 	check(bar.mode.text == "only two" and click("wake", true) == ["order two wake"], "then: only two")
-	package(three, answer("ok", "wake", "two"))
+	Answers.answer(bar)
 	check(not bar.waiting("wake"), "the answer to an order to one ends its wait")
 	column.set_picked(0)
 	director.targets.select(7)
 	bar.refresh()
 	check(click("hit", true) == ["order followers hit orc"], "Hit pressed")
-	package(three, answer("ok", "Hit  ORC"))
-	check(not bar.waiting("hit"), "the order as MMapper says it is compared without case or doubled spaces")
+	Answers.answer(bar)
 
 	# The package's `here`: every follower addressed lost, nothing is sent.
 	director.targets.select(-1)
@@ -623,4 +612,4 @@ func the_package() -> void:
 	group.clear()
 	say("Group.Set", [TESTER, GANDALF])
 	bar.refresh()
-	check(not bar.visible and bar.pending.is_empty(), "the group cleared: nothing left")
+	check(not bar.visible, "the group cleared: nothing left")

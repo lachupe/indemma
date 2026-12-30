@@ -60,8 +60,7 @@ extends RefCounted
 # they come (followed, leader, players, protecting) and never guessed: `bonds_known` is false until a package
 # carried one of them, `protect_known` until one carried `protect`. bond_offers() is the one place that says what
 # can be asked of a player (Follow, Stop following, Protect, Stop protecting, Abandon) and with which command; asked() notes
-# a command that went, and waiting() holds until the field changes, MMapper reports MUME's refusal (refused()) or
-# BOND_SECONDS pass. Nothing here sends.
+# a command that went, and waiting() holds until the core ends it. Nothing here sends.
 
 ## The list changed: a package, the group, or tick() dropping a follower that left; or what is known of whom the
 ## player follows, who leads and whom the player protects, or a wait for one of those ending.
@@ -98,7 +97,6 @@ const UNFOLLOW: String = "unfollow"
 const PROTECT: String = "protect"
 const UNPROTECT: String = "unprotect"
 const ABANDON: String = "abandon"
-const BOND_SECONDS: float = 5.0
 ## MUME's commands (MMapper's follow-leader notes, "Commands for the client's actions", from the player's logs:
 ## `fol grayelf` -> "You now follow Grayelf." log-2005.09.02-23.20.17.txt:22833; `follow self` -> "You will not
 ## follow anyone else now." log-2005.11.03-21.45.23.txt:5425; `protect b` -> "You will now try to protect X."
@@ -129,8 +127,8 @@ var players: PackedStringArray = []
 var protecting: PackedStringArray = []
 var protect_known: bool = false
 var beckoned_by: String = ""
-## What was asked and is not answered yet: "follow" or "protect:<name, lower case>" -> {"at", "was", "kind", "name"}.
-var _asked: Dictionary[String, Dictionary] = {}
+var _asked: Dictionary[String, CommandPress] = {}
+var _bond_names: Dictionary[String, String] = {}
 ## Whether the package has arrived: until then (and after clear()) the group is all there is.
 var has_package: bool = false
 var group: GroupState
@@ -276,8 +274,6 @@ func next_change_at() -> float:
 	if not _ghosts.is_empty():
 		return at
 	var due: float = INF
-	for key: String in _asked:
-		due = minf(due, float(_asked[key]["at"]) + BOND_SECONDS)
 	for item: Dictionary in _live(at):
 		var id: int = int(item["id"])
 		if _away_since.has(id) and str(item["state"]) != LOST:
@@ -295,10 +291,6 @@ func next_change_at() -> float:
 func tick() -> void:
 	var at: float = now()
 	var different: bool = false
-	for key: String in _asked.keys():
-		if float(_asked[key]["at"]) + BOND_SECONDS <= at:
-			_asked.erase(key)
-			different = true
 	for index: int in range(_ghosts.size() - 1, -1, -1):
 		if float(_ghosts[index]["until"]) <= at:
 			_ghosts.remove_at(index)
@@ -488,12 +480,7 @@ func take_bonds(payload: Dictionary) -> bool:
 		protecting = _names((payload["protect"] as Dictionary).get("protecting"))
 	if follows(beckoned_by):
 		beckoned_by = ""
-	var differ: bool = was != [bonds_known, followed, leader, group_leader, players, protecting, protect_known]
-	for key: String in _asked.keys():
-		if _asked[key]["was"] != _stands(key):
-			_asked.erase(key)
-			differ = true
-	return differ
+	return was != [bonds_known, followed, leader, group_leader, players, protecting, protect_known]
 
 ## Whether the player follows `name`, as far as is known.
 func follows(name: String) -> bool:
@@ -518,14 +505,6 @@ static func _key(kind: String, name: String) -> String:
 	if kind == ABANDON:
 		return "abandon:" + plain(name)
 	return "follow" if kind in [FOLLOW, UNFOLLOW] else "protect:" + plain(name)
-
-## What the field a wait hangs on says now.
-func _stands(key: String) -> Variant:
-	if key == "follow":
-		return plain(followed)
-	if key.begins_with("abandon:"):
-		return followed_by(key.trim_prefix("abandon:"))
-	return protects(key.trim_prefix("protect:"))
 
 ## What can be asked about the player called `name`, each {"kind", "label", "command", "name", "waiting"}: Follow,
 ## or Stop following for the one followed (both while it is not known whom the player follows); Protect or Stop
@@ -591,73 +570,25 @@ func forget_beckon(chars: RoomChars) -> void:
 			return
 	beckoned_by = ""
 
-## A command of an offer went to MUME: it waits for the field to change, a refusal or BOND_SECONDS.
-func asked(kind: String, name: String) -> void:
+func asked(kind: String, name: String, press: CommandPress) -> void:
 	var key: String = _key(kind, name)
-	_asked[key] = {"at": now(), "was": _stands(key), "kind": kind, "name": name}
+	_asked[key] = press
+	_bond_names[key] = name if kind != UNFOLLOW else ""
+	press.changed.connect(changed.emit)
 	changed.emit()
 
-## Whether an offer of this kind for `name` still waits for MUME's word: nothing more is sent meanwhile.
+func press_of(kind: String, name: String) -> CommandPress:
+	return _asked.get(_key(kind, name))
+
 func waiting(kind: String, name: String) -> bool:
-	var wait: Dictionary = _asked.get(_key(kind, name), {})
-	return not wait.is_empty() and now() - float(wait["at"]) < BOND_SECONDS
+	var press: CommandPress = press_of(kind, name)
+	return press != null and press.waits()
 
-## What is being waited for about `name`: FOLLOW (asked to be followed), PROTECT or UNPROTECT; "" for nothing.
 func waiting_word(name: String) -> String:
-	var wanted: String = plain(name)
-	for key: String in _asked:
-		var wait: Dictionary = _asked[key]
-		if plain(str(wait["name"])) == wanted and wait["kind"] != UNFOLLOW and now() - float(wait["at"]) < BOND_SECONDS:
-			return str(wait["kind"])
+	for kind: String in [FOLLOW, PROTECT, UNPROTECT]:
+		if waiting(kind, name) and plain(_bond_names[_key(kind, name)]) == plain(name):
+			return kind
 	return ""
-
-## MMapper.Char.Refused with action follow or protect ends the wait it answers (unwilling, sent-away, loop,
-## not-grouped). Nothing else is read: the state itself is MMapper's to tell.
-func refused(event: Dictionary) -> void:
-	if _asked.is_empty():
-		return
-	var ended: bool = false
-	match str(event.get("action", "")):
-		"follow":
-			ended = _asked.erase("follow")
-		"protect":
-			for key: String in _asked.keys():
-				if key.begins_with("protect:"):
-					_asked.erase(key)
-					ended = true
-		"drop":
-			for key: String in _asked.keys():
-				if key.begins_with("abandon:"):
-					_asked.erase(key)
-					ended = true
-	if ended:
-		changed.emit()
-
-func external_command(line: String) -> void:
-	if _asked.is_empty():
-		return
-	var words: PackedStringArray = line.strip_edges().to_lower().split(" ", false)
-	if words.is_empty():
-		return
-	var head: String = words[0]
-	var ended: bool = false
-	if head == "flee":
-		_asked.clear()
-		ended = true
-	elif head == "drop":
-		for key: String in _asked.keys():
-			if key.begins_with("abandon:"):
-				_asked.erase(key)
-				ended = true
-	elif head in ["follow", "fol", "foll", "follo"]:
-		ended = _asked.erase("follow")
-	elif head in ["protect", "pro", "prot", "prote", "protec"]:
-		for key: String in _asked.keys():
-			if key.begins_with("protect:"):
-				_asked.erase(key)
-				ended = true
-	if ended:
-		changed.emit()
 
 func _find_before(before: Array[Dictionary], from: int, bare: String, label: String) -> int:
 	for index: int in range(from, before.size()):

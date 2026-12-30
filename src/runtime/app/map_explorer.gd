@@ -299,6 +299,10 @@ func _ready() -> void:
 	ui.console = console
 	ui.status.told.connect(func(words: String, colour: String) -> void: readers.comms_feed.on_system(words, colour, ui.status.text_bold))
 	ui.status.told.connect(func(words: String, colour: String) -> void: hud.show_status(words, colour, ui.status.text_bold))
+	CommandStates.of(link).ended.connect(func(press: CommandPress) -> void:
+		var words: String = CommandButton.words_above(press)
+		if not words.is_empty():
+			ui.status.say(words, HudStyle.markup_colour(CommandButton.token_of(press))))
 	ui.host_discovery_enabled = discovery.discovery_enabled
 	ui.host_trade_windows = func() -> Object: return trade_windows
 	ui._add_feature = add_feature

@@ -22,6 +22,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/exact_target_smoke.gd
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const TESTER: Dictionary = {"id": 1, "name": "Tester", "type": "you", "mapid": 100, "hp": 90, "maxhp": 100}
 const VERB: String = TargetState.ATTACK_VERB
 const GUARD: int = 11
@@ -61,6 +62,7 @@ func _initialize() -> void:
 
 func record(text: String) -> bool:
 	sent.append(text)
+	Answers.enrol(text)
 	return true
 
 func say(package: String, payload: Variant) -> void:
@@ -70,8 +72,8 @@ func say(package: String, payload: Variant) -> void:
 
 func tell() -> void:
 	model.update(ActionFacts.gather(vitals, modes, chars, group, sheet.affects))
-	bar.pending.clear()
-	hud.orders.pending.clear()
+	Answers.answer(bar)
+	Answers.answer(hud.orders)
 	bar.refresh()
 	hud.orders.refresh()
 

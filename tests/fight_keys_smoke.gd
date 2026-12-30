@@ -19,6 +19,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/fight_keys_smoke.gd
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const Keys = preload("res://tests/hud_keys_support.gd")
 
 var failed: bool = false
@@ -48,6 +49,7 @@ func _initialize() -> void:
 func record(text: String) -> bool:
 	if accept:
 		sent.append(text)
+		Answers.enrol(text)
 	return accept
 
 ## One package to everything that reads it, as the link would hand it out.
@@ -59,8 +61,8 @@ func say(package: String, payload: Variant) -> void:
 
 ## Nothing waits for MUME any more: the next press is taken.
 func answered() -> void:
-	bar.pending.clear()
-	badges.pending.clear()
+	Answers.answer(bar)
+	Answers.answer(badges)
 	bar.refresh()
 	badges.refresh()
 
@@ -94,7 +96,7 @@ static func assist_off(bar: TargetBar) -> bool:
 	return bar.assist_ally().is_empty() or bar.waiting("assist")
 
 static func faded(control: Control) -> bool:
-	return control.modulate.a < 0.6
+	return control.modulate.a <= HudStyle.HELD_ALPHA + 0.01
 
 ## A left or right press on the mood's pill, as the engine gives it to the button.
 func mood_press(index: MouseButton, double: bool = false) -> InputEventMouseButton:
@@ -280,13 +282,11 @@ func the_assist() -> void:
 	check(by_key == ["assist gandalf"] and bar.waiting("assist") and assist_off(bar) and bar.waiting("assist"),
 		"F4 sends assist for him, and the button waits, faded: %s" % [by_key])
 	check((await key("F4")).is_empty() and act(bar.press_assist).is_empty(), "neither the key nor a click is sent while it waits")
-	say("MMapper.Combat.Event", {"kind": "assist", "actor": "you", "target": "Gandalf"})
+	answered()
 	check(not bar.waiting("assist") and not bar.waiting("assist"), "MUME's answer ends the wait the key began")
 	var by_click: Array[String] = act(bar.press_assist)
 	check(by_click == by_key and bar.waiting("assist"), "the click sends the same, and waits the same: %s" % [by_click])
-	bar.pending["assist"]["at"] = float(bar.pending["assist"]["at"]) - TargetBar.AWAIT_SECONDS - 1.0
-	bar.refresh()
-	check(not bar.waiting("assist") and not bar.waiting("assist"), "five seconds end the wait")
+	answered()
 	director.targets.select(22)
 	await settle(2)
 	by_key = await key("F4")
@@ -317,7 +317,7 @@ func the_rescue() -> void:
 	check(by_key == ["rescue gandalf"] and bar.waiting("rescue") and bar.buffer.disabled and faded(bar.buffer),
 		"F9 rescues the buffer, and the pill waits, faded: %s" % [by_key])
 	check((await key("F9")).is_empty() and click(bar.buffer).is_empty(), "neither the key nor a click is sent while it waits")
-	say("MMapper.Combat.Event", {"kind": "rescue", "actor": "you", "target": "Gandalf"})
+	answered()
 	check(not bar.waiting("rescue") and not faded(bar.buffer), "MUME's answer ends the wait the key began")
 	var by_click: Array[String] = click(bar.buffer)
 	answered()
@@ -407,22 +407,8 @@ func the_mood() -> void:
 	badges.press_mood(1)
 	answered()
 	check(sent == ["change mood prudent"], "and the next goes on: %s" % [sent])
-	# FEAT.413 (the user chose both): MUME's own `change` line, however it went and however short, makes the word wait;
-	# one parser reads it (CharModes.change_of()), the same names serve #change.
-	check(CharModes.change_of("cha mo agg") == ["mood", "aggressive"] and CharModes.change_of("change spellcasting q") == ["spell-effort", "quick"]
-		and CharModes.change_of("change alertness paranoid") == ["alertness", "paranoid"] and CharModes.change_of("chan wi 30") == ["wimpy", "30"],
-		"change lines, abbreviated as MUME takes them: %s" % [CharModes.change_of("cha mo agg")])
-	check(CharModes.change_of("chat hello there").is_empty() and CharModes.change_of("ch mood wimpy").is_empty() and CharModes.change_of("change mood").is_empty(),
-		"no other line is a change")
 	check(CharModes.setting_of("cast") == "spellcasting" and CharModes.setting_of("alert") == "alertness" and CharModes.setting_of("m") == "",
 		"the client's short names for #change")
-	hud.line_sent("cha mo wimpy")
-	hud.line_sent("change spellcasting quick")
-	check(badges.waiting("mood") and faded(badges.mood) and hud.stats.waiting("spell-effort"), "a typed change makes the mood and the effort wait")
-	hud.line_sent("say change mood wimpy")
-	answered()
-	hud.stats.pending.clear()
-	hud.stats.refresh()
 	check(InputBindings.normal(keys.command_for(InputBindings.PLAY, InputBindings.parse_chord("Alt+P").event())) == "#peek stat",
 		"Alt+P is bound to #peek stat (FEAT.479, FEAT.670)")
 	say("Char.Vitals", {"mood": "normal", "opponent": "", "opponent-hits": "", "position": "standing"})

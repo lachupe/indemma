@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const FIRST := preload("res://src/runtime/hud/target_bar.gd")
 
 var failed: bool = false
@@ -383,40 +384,43 @@ func run() -> void:
 	check(not hidden.visible and badges.mood.text == named(ModeBadges.MOOD_NAME, "wimpy") and colour(badges.mood) == HudStyle.ink(null, &"mood_cool")
 		and stats.effort.text == named(StatsBar.EFFORT_NAME, "quick") and colour(stats.effort) == HudStyle.ink(null, &"danger") and places() == before, "Hidden goes again, wimpy is cool blue, and every cell is where it was")
 
-	# -- A click's command, and the wait --
+	link.feed([ProtocolFrames.session_state({"quiet": 0})])
 	var mark: int = link.sent.size()
 	var ride: Button = modes.buttons["R"]
 	await click(ride)
-	check(sent_since(mark) == ["lead"] and modes.waiting("ride") and ride.disabled and ride.modulate.a < 0.5 and ride.text == "R" and colour(ride) == ModeLetters.colour(null, "on"),
+	check(sent_since(mark) == ["lead"] and modes.waiting("R") and ride.disabled and is_equal_approx(ride.modulate.a, HudStyle.HELD_ALPHA) and ride.text == "R" and colour(ride) == ModeLetters.colour(null, "on"),
 		"Ride sends lead while riding, flips nothing, and waits faded: %s" % [sent_since(mark)])
 	await click(ride)
 	check(sent_since(mark) == ["lead"], "a click while it waits sends nothing")
+	Answers.answer(modes)
 	say("Char.Vitals", {"ride": false})
 	check(app.hud.notice().text == "Ride off",
 		"the answer says where the toggle went: %s" % app.hud.notice().text)
 	mark = link.sent.size()
 	await click(ride)
 	check(sent_since(mark) == ["ride"] and ride.text == "R" and colour(ride) == ModeLetters.colour(null, "off"), "down with a mount to take, it sends ride: %s" % [sent_since(mark)])
+	Answers.answer(modes)
 	say("Char.Vitals", {"ride": true})
-	check(not modes.waiting("ride") and app.hud.notice().text == "Ride on",
+	check(not modes.waiting("R") and app.hud.notice().text == "Ride on",
 		"and the answer says it took the mount: %s" % app.hud.notice().text)
 	var unsaid: String = app.hud.notice().text
 	mark = link.sent.size()
 	await click(ride)
-	(modes.pending["ride"] as Dictionary)["at"] = modes.now() - ModeLetters.AWAIT_SECONDS - 1.0
+	Answers.answer(modes, CommandLine.UNCLEAR)
 	modes.refresh()
-	check(not modes.waiting("ride") and not ride.disabled and is_equal_approx(ride.modulate.a, 1.0)
-		and app.hud.notice().text == unsaid, "with no answer the wait ends after AWAIT_SECONDS, and nothing is said")
+	check(not modes.waiting("R") and not ride.disabled and is_equal_approx(ride.modulate.a, 1.0)
+		and app.hud.notice().text == unsaid, "with no clear answer the wait ends, and no state is claimed")
 	mark = link.sent.size()
 	for letter: String in ["C", "W", "S"]:
 		await click(modes.buttons[letter])
-	check(sent_since(mark) == ["climb", "swim", "sneak"] and modes.waiting("climb") and modes.waiting("swim") and modes.waiting("sneak"),
+	check(sent_since(mark) == ["climb", "swim", "sneak"] and modes.waiting("C") and modes.waiting("W") and modes.waiting("S"),
 		"Climb, Swim and Sneak send their own commands: %s" % [sent_since(mark)])
+	Answers.answer(modes)
 	say("Char.Vitals", {"climb": null})
-	check(app.hud.notice().text == "Climb off" and not modes.waiting("climb"),
+	check(app.hud.notice().text == "Climb off" and not modes.waiting("C"),
 		"Climb's answer is said, as Swim's is: %s" % app.hud.notice().text)
 	say("Char.Vitals", {"swim": false})
-	check(app.hud.notice().text == "Swim off" and not modes.waiting("swim"),
+	check(app.hud.notice().text == "Swim off" and not modes.waiting("W"),
 		"Swim's answer, the same way: %s" % app.hud.notice().text)
 	say("Char.Vitals", {"sneak": "S"})
 	check(app.hud.notice().text == "Sneak on" and colour(modes.buttons["S"]) == ModeLetters.colour(null, "on"),
@@ -426,6 +430,7 @@ func run() -> void:
 		and colour(modes.buttons["S"]) == ModeLetters.colour(null, "off"), "and the next Char.Vitals shows where each went")
 	mark = link.sent.size()
 	await click(modes.buttons["S"])
+	Answers.answer(modes)
 	say("Char.Vitals", {"sneak": "s"})
 	check(sent_since(mark) == ["sneak"] and app.hud.notice().text == "Sneak blocked"
 		and colour(modes.buttons["S"]) == ModeLetters.colour(null, "partial"),
@@ -442,9 +447,8 @@ func run() -> void:
 	check(app.hud.status_corner.stat.showing, "a press on the figures shows MUME's stat in the corner (the stat peek)")
 	peek_over()
 	var waiting: bool = stats.waiting(StatsBar.STAT)
-	for cell: Button in [ob, db, pb, arm]:
-		waiting = waiting and cell.disabled and is_equal_approx(cell.modulate.a, StatsBar.ALPHA_WAITING)
-	check(sent_since(mark) == ["stat"] and waiting and stats.figure_text("db") == "DB -24", "a click on DB sends stat, and all four are faded and deaf: %s" % [sent_since(mark)])
+	waiting = waiting and db.disabled and is_equal_approx(db.modulate.a, HudStyle.HELD_ALPHA) and not ob.disabled and not pb.disabled and not arm.disabled
+	check(sent_since(mark) == ["stat"] and waiting and stats.figure_text("db") == "DB -24", "a click on DB sends stat, and DB alone is dimmed: %s" % [sent_since(mark)])
 	await click(ob)
 	peek_over()
 	await click(pb)
@@ -460,17 +464,18 @@ func run() -> void:
 	say("MMapper.Char.Score", {"hp": 43})
 	check(stats.figure_age("ob") >= 15.0, "a pool count leaves bonus ages untouched")
 	check(stats.waiting(StatsBar.STAT), "a concurrent marked read does not acknowledge stat")
+	Answers.answer(stats)
 	say("MMapper.Char.Stat", {"ob": 61, "db": 43, "pb": 56, "armour": 45, "affects": [], "wounds": []})
 	check(not stats.waiting(StatsBar.STAT) and not ob.disabled and stats.figure_text("ob") == "OB 61"
 		and stats.figure_text("armour") == "Arm 45%" and is_equal_approx(ob.modulate.a, StatsBar.ALPHA_FRESH),
-		"the sheet's figures arriving anew end the wait: %s" % stats.figure_text("ob"))
+		"the answer to stat ends the wait: %s" % stats.figure_text("ob"))
 	mark = link.sent.size()
 	await click(arm)
 	peek_over()
 	check(sent_since(mark) == ["stat"] and arm.disabled, "Arm sends stat too")
-	(stats.pending[StatsBar.STAT] as Dictionary)["at"] = stats.now() - StatsBar.AWAIT_SECONDS - 1.0
+	Answers.answer(stats, CommandLine.UNCLEAR)
 	stats.refresh()
-	check(not stats.waiting(StatsBar.STAT) and not arm.disabled and is_equal_approx(arm.modulate.a, StatsBar.ALPHA_FRESH), "and with no answer the wait ends after AWAIT_SECONDS")
+	check(not stats.waiting(StatsBar.STAT) and not arm.disabled and is_equal_approx(arm.modulate.a, StatsBar.ALPHA_FRESH), "and with no clear answer the wait ends")
 	check(stats.badges.model != null and stats.badges.model == modes.model,
 		"the figures ask the action model the mood and the switches ask")
 
@@ -493,7 +498,8 @@ func run() -> void:
 	badges.mood_menu.hide()
 	badges.mood_menu.id_pressed.emit(CharModes.MOODS.find("aggressive"))
 	check(sent_since(mark) == ["change mood aggressive"] and badges.waiting("mood") and badges.mood.disabled and badges.mood.text == named(ModeBadges.MOOD_NAME, "wimpy")
-		and badges.mood.modulate.a < 0.5, "picking aggressive sends it, and the mood waits: %s" % [sent_since(mark)])
+		and is_equal_approx(badges.mood.modulate.a, HudStyle.HELD_ALPHA), "picking aggressive sends it, and the mood waits: %s" % [sent_since(mark)])
+	Answers.answer(app.hud)
 	say("Char.Vitals", {"mood": "aggressive"})
 	var pill := badges.mood.get_theme_stylebox("normal") as StyleBoxFlat
 	var red: Color = HudStyle.ink(null, &"danger")
@@ -506,11 +512,14 @@ func run() -> void:
 	stats.menu.hide()
 	stats.menu.id_pressed.emit(StatsBar.EFFORT_ID + CharModes.SPELL_EFFORTS.find("normal"))
 	check(sent_since(mark) == ["change spellcasting normal"] and stats.waiting("spell-effort") and stats.effort.disabled and stats.effort.text == named(StatsBar.EFFORT_NAME, "quick")
-		and stats.effort.modulate.a < 0.5, "picking normal sends it, and the effort waits: %s" % [sent_since(mark)])
+		and is_equal_approx(stats.effort.modulate.a, HudStyle.HELD_ALPHA), "picking normal sends it, and the effort waits: %s" % [sent_since(mark)])
+	Answers.answer(app.hud)
 	say("Char.Vitals", {"spell-effort": "normal"})
 	check(badges.alertness.visible and badges.alertness.text == "paranoid" and badges.dot.visible, "paranoid alertness stays visible until MUME changes it")
+	Answers.answer(app.hud)
 	say("Char.Vitals", {"alertness": "careful"})
 	check(badges.alertness.visible and badges.alertness.text == "careful", "other alertness words appear as received")
+	Answers.answer(app.hud)
 	say("Char.Vitals", {"alertness": "normal"})
 	check(not badges.alertness.visible and not badges.dot.visible, "normal alertness leaves no cell or separator")
 	check(words() == "C | R | S | W | OB 61 | DB 43 | PB 56 | Arm 45% | " + settings("aggressive", "normal"),
@@ -549,8 +558,10 @@ func run() -> void:
 	mark = link.sent.size()
 	var swim: Button = modes.buttons["W"]
 	await click_at(Vector2(swim.get_global_rect().get_center().x, left.end.y - 0.4))
+	Answers.answer(app.hud)
 	say("Char.Vitals", {"swim": false})
 	await click_at(Vector2((modes.buttons["C"] as Button).get_global_rect().get_center().x, left.position.y + 0.4))
+	Answers.answer(app.hud)
 	say("Char.Vitals", {"climb": null})
 	check(sent_since(mark) == ["swim", "climb"], "a click on a row's last line of pixels hits its cell, and so does one on its first: %s" % [sent_since(mark)])
 	# Just over the switches' row, a click is not a switch.
@@ -559,6 +570,7 @@ func run() -> void:
 	check(sent_since(mark).is_empty(), "a click just over the row sends no switch: %s" % [sent_since(mark)])
 
 	# -- No names (HUD v1 round 3; the user: "No need to write 'mood', 'alert', 'cast'") --
+	Answers.answer(app.hud)
 	say("Char.Vitals", {"alertness": "paranoid"})
 	await settle(2)
 	check_mode_spacing(badges, 2)
@@ -579,6 +591,7 @@ func run() -> void:
 			and rect.position.x >= console.get_rect().end.x and figures.position.x >= console.get_rect().end.x,
 			"at %d wide the settings and purse money are right-aligned, clear of the log: %s, %s; %s, %s" % [int(width),
 				badges.mood.text, stats.effort.text, rect, figures])
+	Answers.answer(app.hud)
 	say("Char.Vitals", {"alertness": "normal"})
 	hud.layout()
 	await settle(3)
@@ -586,6 +599,7 @@ func run() -> void:
 	check(not badges.labelled and places() == before, "back at 1280 every cell is where it was")
 
 	# -- The hints: eight in one row, clear of one another --
+	Answers.answer(app.hud)
 	say("Char.Vitals", {"ride": true, "mount-moves": "tired"})
 	hud.hints.hold_seconds = 0.0
 	await settle(3)
@@ -668,6 +682,7 @@ func asked() -> void:
 		"words": "Not now", "mume": [], "source": "the test's own", "verified": true}]})
 	alone.bind(null, null, null, func(command: String) -> bool:
 		sent.append(command)
+		Answers.enrol(command)
 		return true, SessionGate.playing_when(func() -> bool: return true))
 	alone.badges.bind_actions(model)
 	await settle(2)
@@ -696,12 +711,14 @@ func check_alertness_switch(stats: StatsBar) -> void:
 	say("MMapper.Char.Score", {"reply": "info", "alertness": "careful"})
 	check(badge.visible and badge.text == "careful", "info alone can supply alertness")
 	clock.advance(1.0)
+	Answers.answer(app.hud)
 	say("Char.Vitals", {"alertness": "paranoid"})
 	check(badge.visible and badge.text == "paranoid", "newer vitals replace info")
 	clock.advance(1.0)
 	say("MMapper.Char.Score", {"reply": "info", "alertness": "normal"})
 	check(not badge.visible and not stats.badges.dot.visible, "newer info clears stale paranoid vitals")
 	clock.advance(1.0)
+	Answers.answer(app.hud)
 	say("Char.Vitals", {"alertness": "paranoid"})
 	say("Char.StatusVars", {"name": "Beren"})
 	check(not badge.visible and not stats.badges.dot.visible, "old vitals and info never return for another character")

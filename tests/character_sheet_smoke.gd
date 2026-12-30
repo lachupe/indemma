@@ -551,10 +551,16 @@ func run() -> void:
 		check(not last.contains("> " + command), "and is not echoed")
 	check(feature.sent.slice(1) == asked, "the feature counts them: %s" % str(feature.sent))
 	check(window.status.visible and window.status.text.contains("info MMAB reference"), "the window says what was asked")
-	check(window.button_for("info MMAB reference %B").has_meta(HudStyle.PENDING), "and its button waits for MUME (guide 6.1)")
+	check(CommandButton.awaits(window.button_for("info MMAB reference %B")), "and its button waits for MUME (guide 6.1)")
 	link.receive(SCORE_FRAME)
 	check(not window.status.visible, "until the reply comes")
-	check(not window.button_for("info MMAB reference %B").has_meta(HudStyle.PENDING), "the reply ends the wait")
+	answer_quiet()
+	check(not CommandButton.awaits(window.button_for("info MMAB reference %B")), "the reply ends the wait")
+	link.driving = false
+	feature.ask("info")
+	check(window.status.text == "Not asked: %s" % CommandSink.OBSERVING, "a read that cannot go says the true reason: %s" % window.status.text)
+	link.driving = true
+	window.say("")
 
 	# -- Escape closes; P toggles; the menu toggles --
 	await key(KEY_ESCAPE)

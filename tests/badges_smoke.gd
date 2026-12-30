@@ -25,6 +25,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/badges_smoke.gd
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const Store = preload("res://src/runtime/profile/profile_store.gd")
 
 var failed: bool = false
@@ -53,6 +54,7 @@ func _initialize() -> void:
 func record(text: String) -> bool:
 	if accept:
 		sent.append(text)
+		Answers.enrol(text)
 	return accept
 
 ## What was sent since `from`.
@@ -69,10 +71,6 @@ func refresh_all() -> void:
 	badges.refresh()
 	letters.refresh()
 	bar.refresh()
-
-## Puts a wait's start `seconds` back, as if that long had passed.
-static func age(pending: Dictionary, key: String, seconds: float) -> void:
-	(pending[key] as Dictionary)["at"] = float((pending[key] as Dictionary)["at"]) - seconds
 
 ## A press and release of `button` in the middle of a control, as the mouse would give it.
 func click(control: Control, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
@@ -114,7 +112,7 @@ static func assist_off(bar: TargetBar) -> bool:
 	return bar.assist_ally().is_empty() or bar.waiting("assist")
 
 static func faded(control: Control) -> bool:
-	return control.modulate.a < 0.6
+	return control.modulate.a <= HudStyle.HELD_ALPHA + 0.01
 
 func throwaway(label: String) -> String:
 	var path: String = "user://badges-smoke-%s-%d" % [label, OS.get_process_id()]
@@ -226,6 +224,7 @@ func the_mood() -> void:
 	for index: int in range(CharModes.MOODS.size()):
 		var word: String = CharModes.MOODS[index]
 		for step: int in [1, -1]:
+			Answers.answer(badges)
 			say("Char.Vitals", {"mood": word})
 			check(not badges.waiting("mood") and badges.mood.text == "Mood: " + word.capitalize()
 				and badges.mood.get_theme_color("font_color") == colours[word], "%s in MUME's word and its colour" % word)
@@ -240,6 +239,7 @@ func the_mood() -> void:
 			check(badges.waiting("mood") == (not wanted.is_empty()) and badges.mood.disabled == (not wanted.is_empty())
 				and faded(badges.mood) == (not wanted.is_empty()), "faded and deaf while it waits, as it was where nothing went")
 	# The wait: a second click is not sent; another key's frame does not end it; the mood's does.
+	Answers.answer(badges)
 	say("Char.Vitals", {"mood": "prudent"})
 	mark = sent.size()
 	badges.press_mood(1)
@@ -249,17 +249,17 @@ func the_mood() -> void:
 	say("Char.Vitals", {"hp": 88, "alertness": "normal"})
 	check(badges.waiting("mood") and faded(badges.mood), "a Char.Vitals without the mood does not end the wait")
 	say("Char.Vitals", {"mood": "normal"})
+	check(badges.waiting("mood"), "nor does a frame carrying it: only the answer to its own line")
+	Answers.answer(badges)
+	badges.refresh()
 	check(not badges.waiting("mood") and not badges.mood.disabled and not faded(badges.mood) and badges.mood.text == "Mood: Normal",
-		"the one carrying the mood does, and shows it")
+		"which frees it, and it shows the mood")
 	badges.press_mood(1)
 	check(badges.waiting("mood"), "and it can be stepped again")
-	age(badges.pending, "mood", ModeBadges.AWAIT_SECONDS - 1.0)
-	badges.refresh()
-	check(badges.waiting("mood"), "still waiting after four seconds")
-	age(badges.pending, "mood", 2.0)
+	Answers.answer(badges, CommandLine.UNCLEAR)
 	badges.refresh()
 	check(not badges.waiting("mood") and not faded(badges.mood) and badges.mood.text == "Mood: Normal",
-		"with no answer in five seconds it shows what MUME last said again")
+		"with no clear answer it shows what MUME last said again")
 	# The mouse itself (FEAT.409, 2026-11-29: "one click on the mood opens the list of moods", the old swap gone): a click,
 	# a right click or two clicks open the menu of every mood and send nothing; a choice in it sends that mood.
 	mark = sent.size()
@@ -282,6 +282,7 @@ func the_mood() -> void:
 	check(opened and greyed and since(mark).is_empty(), "so does a double click, with MUME's own mood greyed: %s" % [since(mark)])
 	badges.mood_menu.id_pressed.emit(CharModes.MOODS.find("normal"))
 	check(since(mark) == ["change mood normal"] and badges.waiting("mood"), "a choice in the menu sends that mood and waits: %s" % [since(mark)])
+	Answers.answer(badges)
 	say("Char.Vitals", {"mood": "normal"})
 	# The stat's mood, while Char.Vitals has none.
 	vitals.vitals.erase("mood")
@@ -304,20 +305,22 @@ func the_alertness() -> void:
 	check(since(mark).size() == 1, "a second click while it waits is not sent")
 	say("Char.Vitals", {"mood": "normal"})
 	check(badges.waiting("alertness"), "the mood's frame does not answer for the alertness")
+	Answers.answer(badges)
 	say("Char.Vitals", {"alertness": "paranoid"})
 	check(not badges.waiting("alertness") and badges.alertness.text == "Alert: Paranoid" and not faded(badges.alertness),
 		"MUME's answer shows it")
 	mark = sent.size()
 	badges.press_alertness()
 	check(since(mark) == ["change alertness normal"], "paranoid goes to normal: %s" % [since(mark)])
+	Answers.answer(badges)
 	say("Char.Vitals", {"alertness": "careful"})
 	mark = sent.size()
 	badges.press_alertness()
 	check(since(mark) == ["change alertness normal"] and badges.alertness.text == "Alert: Careful",
 		"a word that is neither goes to normal: %s" % [since(mark)])
-	age(badges.pending, "alertness", ModeBadges.AWAIT_SECONDS + 1.0)
+	Answers.answer(badges, CommandLine.UNCLEAR)
 	badges.refresh()
-	check(not badges.waiting("alertness"), "five seconds end the wait")
+	check(not badges.waiting("alertness"), "no clear answer ends the wait")
 	vitals.vitals.erase("alertness")
 	badges.refresh()
 	check(badges.alertness.text == "Alert: Careful", "the last stat's alertness while Char.Vitals has none: %s" % badges.alertness.text)
@@ -354,14 +357,18 @@ func the_wimpy() -> void:
 	say("Char.Vitals", {"hp": 91})
 	check(badges.waiting("wimpy"), "a Char.Vitals does not answer for the wimpy")
 	say("MMapper.Char.Wimpy", {"wimpy": 30})
+	check(badges.waiting("wimpy"), "nor a wimpy from elsewhere")
+	Answers.answer(badges)
+	badges.refresh()
 	check(vitals.wimpy_serial() == before + 1 and not badges.waiting("wimpy") and not faded(badges.wimpy),
-		"MMapper.Char.Wimpy does, with the same figure too")
+		"its own answer does, with the same figure too")
 	# The maximum grows: the same share is more hit points.
 	say("Char.Vitals", {"hp": 120, "maxhp": 120})
 	check(badges.wimpy.text == "Flee <30→36 · 25%", "after the maximum changed the pill says where a click puts it: %s" % badges.wimpy.text)
 	mark = sent.size()
 	badges.press_wimpy()
 	check(since(mark) == ["change wimpy 36"], "the same share of the new maximum: %s" % [since(mark)])
+	Answers.answer(badges)
 	say("MMapper.Char.Wimpy", {"wimpy": 36})
 	check(not badges.waiting("wimpy") and badges.wimpy.text == "Flee <36 · 30%" and is_equal_approx(badges.wimpy_share, 0.3),
 		"answered, and the share is what it was: %s" % badges.wimpy.text)
@@ -371,16 +378,14 @@ func the_wimpy() -> void:
 	mark = sent.size()
 	badges.press_wimpy()
 	check(since(mark) == ["change wimpy 60"], "which a click asserts again: %s" % [since(mark)])
-	age(badges.pending, "wimpy", ModeBadges.AWAIT_SECONDS + 1.0)
+	Answers.answer(badges, CommandLine.UNCLEAR)
 	badges.refresh()
-	check(not badges.waiting("wimpy") and not faded(badges.wimpy), "with no answer (MMapper sends none yet) the wait ends after five seconds")
-	badges.press_wimpy()
-	say("MMapper.Char.Stat", {"ob": 60, "db": 42, "pb": 55, "wimpy": 60})
-	check(not badges.waiting("wimpy"), "the next stat answers too")
+	check(not badges.waiting("wimpy") and not faded(badges.wimpy), "no clear answer ends the wait")
 	say("MMapper.Char.Stat", {"ob": 60, "db": 42, "pb": 55, "wimpy": 0})
 	mark = sent.size()
 	badges.press_wimpy()
 	check(badges.wimpy.text == "Never flee" and since(mark) == ["change wimpy 0"], "wimpy 0 is never: %s, %s" % [badges.wimpy.text, since(mark)])
+	Answers.answer(badges)
 	say("MMapper.Char.Wimpy", {"wimpy": 30})
 	check(badges.wimpy.text == "Flee <30 · 25%", "and back: %s" % badges.wimpy.text)
 
@@ -427,20 +432,21 @@ func riding() -> void:
 	mark = sent.size()
 	letters.press("R")
 	check(since(mark) == ["lead"] and ride.text == "R" and ride.get_theme_color("font_color") == ModeLetters.colour(null, "on")
-		and letters.waiting("ride") and ride.disabled and faded(ride), "riding, a click sends lead and does not flip it: %s" % [since(mark)])
+		and letters.waiting("R") and ride.disabled and faded(ride), "riding, a click sends lead and does not flip it: %s" % [since(mark)])
 	letters.press("R")
 	check(since(mark).size() == 1, "a second click while it waits is not sent")
+	Answers.answer(letters)
 	say("Char.Vitals", {"ride": false})
-	check(not letters.waiting("ride") and not ride.disabled and ride.get_theme_color("font_color") == ModeLetters.colour(null, "off")
+	check(not letters.waiting("R") and not ride.disabled and ride.get_theme_color("font_color") == ModeLetters.colour(null, "off")
 		and ride.tooltip_text.is_empty() and letters.command_of("R") == "ride",
 		"MUME's answer: down, with the mount to take again by a click: %s" % letters.command_of("R"))
 	mark = sent.size()
 	await click(ride)
-	check(since(mark) == ["ride"] and letters.waiting("ride") and ride.get_theme_color("font_color") == ModeLetters.colour(null, "off"),
+	check(since(mark) == ["ride"] and letters.waiting("R") and ride.get_theme_color("font_color") == ModeLetters.colour(null, "off"),
 		"then a real click sends bare ride, and waits: %s" % [since(mark)])
-	age(letters.pending, "ride", ModeLetters.AWAIT_SECONDS + 1.0)
+	Answers.answer(letters, CommandLine.UNCLEAR)
 	letters.refresh()
-	check(not letters.waiting("ride") and not ride.disabled, "five seconds end the wait")
+	check(not letters.waiting("R") and not ride.disabled, "no clear answer ends the wait")
 	say("Char.Vitals", {"ridden": true})
 	mark = sent.size()
 	letters.press("R")
@@ -491,19 +497,22 @@ func the_buffer() -> void:
 		and bar.buffer.text == "→ Gandalf wounded", "a click sends rescue and waits: %s" % [since(mark)])
 	bar.press_rescue()
 	check(since(mark).size() == 1, "a second click while it waits is not sent")
-	say("MMapper.Combat.Event", {"kind": "rescue", "actor": "you", "target": "Gandalf", "text": "You rescue Gandalf!"})
-	check(not bar.waiting("rescue"), "the player's own rescue event answers")
+	Answers.answer(bar)
+	bar.refresh()
+	check(not bar.waiting("rescue"), "the answer to its own line ends the wait")
 	bar.press_rescue()
-	say("MMapper.Combat.Event", {"kind": "rescue", "phase": "failed", "actor": "you", "target": "Gandalf"})
+	Answers.answer(bar, CommandLine.REFUSED, "You fail the rescue.")
 	check(not bar.waiting("rescue"), "and so does a rescue that failed")
 	bar.press_rescue()
 	say("MMapper.Combat.Event", {"kind": "rescue", "actor": "Sam", "target": "Gandalf"})
-	check(bar.waiting("rescue"), "somebody else's rescue does not")
+	say("MMapper.Combat.Event", {"kind": "rescue", "actor": "you", "target": "Sam"})
+	check(bar.waiting("rescue"), "another rescue does not")
+	Answers.answer(bar)
 	say("Char.Vitals", {"buffer": "Tester", "buffer-hits": "fine"})
 	check(not bar.waiting("rescue") and bar.buffer.text == "→ you" and bar.buffer.disabled
 		and bar.buffer.get_theme_color("font_disabled_color") == HudStyle.ink(bar.buffer, &"danger")
 		and bar.buffer.mouse_filter == Control.MOUSE_FILTER_IGNORE and not faded(bar.buffer),
-		"the buffer changing ends the wait; on the player it is \"→ you\", in the danger colour, nothing to click: %s" % bar.buffer.text)
+		"on the player it is \"→ you\", in the danger colour, nothing to click: %s" % bar.buffer.text)
 	mark = sent.size()
 	bar.press_rescue()
 	check(since(mark).is_empty(), "nobody rescues themselves")
@@ -514,9 +523,9 @@ func the_buffer() -> void:
 	bar.press_rescue()
 	check(bar.buffer.text == "→ Grey wolf hurt" and since(mark) == ["rescue 2.wolf"],
 		"a group member that is no player is rescued by what Room.Chars counts: %s" % [since(mark)])
-	age(bar.pending, "rescue", TargetBar.AWAIT_SECONDS + 1.0)
+	Answers.answer(bar, CommandLine.UNCLEAR)
 	bar.refresh()
-	check(not bar.waiting("rescue"), "five seconds end the wait")
+	check(not bar.waiting("rescue"), "no clear answer ends the wait")
 	say("Char.Vitals", {"buffer": "a black wolf", "buffer-hits": "fine"})
 	mark = sent.size()
 	bar.press_rescue()
@@ -528,10 +537,12 @@ func the_buffer() -> void:
 	say("Char.Vitals", {"buffer": "Bob", "buffer-hits": "fine"})
 	bar.press_rescue()
 	check(since(mark) == ["rescue bob"], "a player who is no enemy can be: %s" % [since(mark)])
+	Answers.answer(bar)
 	say("Char.Vitals", {"buffer": "Merry", "buffer-hits": "bad"})
 	mark = sent.size()
 	bar.press_rescue()
 	check(since(mark) == ["rescue merry"], "a group member Room.Chars does not list goes by name: %s" % [since(mark)])
+	Answers.answer(bar)
 	say("Char.Vitals", {"buffer": "", "buffer-hits": ""})
 	check(not bar.buffer.visible and not bar.waiting("rescue"), "no buffer, no pill")
 
@@ -554,20 +565,19 @@ func the_assist() -> void:
 	say("MMapper.Combat.Event", {"kind": "assist", "actor": "Sam", "target": "Gandalf"})
 	check(bar.waiting("assist"), "somebody else joining does not answer")
 	say("MMapper.Combat.Event", {"kind": "assist", "actor": "you", "target": "Gandalf"})
-	check(not bar.waiting("assist") and not assist_off(bar) and not bar.waiting("assist"), "the player's own assist event does")
+	check(bar.waiting("assist"), "nor an assist event: only the answer to its own line")
+	Answers.answer(bar)
+	bar.refresh()
+	check(not bar.waiting("assist") and not assist_off(bar), "which frees the button")
 	bar.press_assist()
-	say("MMapper.Combat.Event", {"kind": "assist", "phase": "refused", "detail": "no-target"})
+	Answers.answer(bar, CommandLine.REFUSED, "Assist whom?")
 	check(not bar.waiting("assist"), "a refusal does")
 	bar.press_assist()
 	say("Char.Vitals", {"opponent": "a big orc", "opponent-hits": "hurt", "position": "fighting"})
-	check(not bar.waiting("assist"), "getting an opponent does")
-	bar.press_assist()
-	check(bar.waiting("assist"), "in a fight it waits again")
-	say("Char.Vitals", {"opponent-hits": "wounded"})
-	check(bar.waiting("assist"), "and the fight going on does not answer")
-	age(bar.pending, "assist", TargetBar.AWAIT_SECONDS + 1.0)
+	check(bar.waiting("assist"), "getting an opponent does not")
+	Answers.answer(bar, CommandLine.UNCLEAR)
 	bar.refresh()
-	check(not bar.waiting("assist") and not bar.waiting("assist"), "five seconds end the wait")
+	check(not bar.waiting("assist"), "no clear answer ends the wait")
 	say("Char.Vitals", {"opponent": "", "opponent-hits": "", "position": "standing"})
 
 	# The picked ally comes before the leader.
@@ -580,20 +590,20 @@ func the_assist() -> void:
 	mark = sent.size()
 	bar.press_hit()
 	check(bool(bar.hit_about()["friend"]) and since(mark).is_empty(), "and Hit at a member of the group sends nothing: %s" % [since(mark)])
-	say("MMapper.Combat.Event", {"kind": "assist", "actor": "you", "target": "Sam"})
+	Answers.answer(bar)
 	director.targets.select(26)
 	bar.refresh()
 	mark = sent.size()
 	bar.press_assist()
 	check(assist_words(bar) == "Assist Bob" and since(mark) == ["assist bob"],
 		"a picked player who is no enemy too: %s" % [since(mark)])
-	say("MMapper.Combat.Event", {"kind": "assist", "actor": "you", "target": "Bob"})
+	Answers.answer(bar)
 	director.targets.select(24)
 	bar.refresh()
 	mark = sent.size()
 	bar.press_assist()
 	check(assist_words(bar) == "Assist Grey wolf" and since(mark) == ["assist 2.wolf"], "a group member that is no player: %s" % [since(mark)])
-	say("MMapper.Combat.Event", {"kind": "assist", "actor": "you", "target": "a grey wolf"})
+	Answers.answer(bar)
 	for id: int in [25, 23, 8]:
 		director.targets.select(id)
 		bar.refresh()
@@ -653,7 +663,7 @@ func the_frames() -> void:
 		"a double click sends assist, and the button waits with it: %s" % [since(mark)])
 	sam.gui_input.emit(press(MOUSE_BUTTON_LEFT, true))
 	check(since(mark).size() == 1, "another double click while it waits is not sent")
-	say("MMapper.Combat.Event", {"kind": "assist", "actor": "you", "target": "Sam"})
+	Answers.answer(bar)
 	mark = sent.size()
 	merry.gui_input.emit(press(MOUSE_BUTTON_LEFT))
 	merry.gui_input.emit(let_go())
@@ -671,6 +681,7 @@ func the_frames() -> void:
 # -- Out of the game, and a send that refuses ------------------------------------------------------
 
 func refusals() -> void:
+	Answers.answer(root)
 	say("Char.Vitals", {"mood": "normal", "alertness": "normal", "ride": true, "hp": 90, "maxhp": 100,
 		"opponent": "a big orc", "opponent-hits": "hurt", "buffer": "Sam", "buffer-hits": "hurt"})
 	accept = false
@@ -681,7 +692,7 @@ func refusals() -> void:
 	letters.press("R")
 	bar.press_assist()
 	bar.press_rescue()
-	check(since(mark).is_empty() and badges.pending.is_empty() and letters.pending.is_empty() and bar.pending.is_empty(),
+	check(since(mark).is_empty() and not badges.waiting("mood") and not letters.waiting("R") and not bar.waiting("assist") and not bar.waiting("rescue"),
 		"a send that refuses leaves nothing waiting")
 	accept = true
 	playing = false

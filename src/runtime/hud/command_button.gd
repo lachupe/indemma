@@ -12,7 +12,7 @@ var look: Look = Look.LOCKED
 var mark := CommandMark.new()
 
 static func send(control: Control, sender: Callable, how: Look = Look.LOCKED) -> bool:
-	if how == Look.LOCKED and waiting(control):
+	if how == Look.LOCKED and awaits(control):
 		return false
 	return follow(control, CommandPress.during(sender, str(control.name)), how)
 
@@ -21,7 +21,7 @@ static func follow(control: Control, made: CommandPress, how: Look = Look.LOCKED
 		joined(control).take(made, how)
 	return made.went
 
-static func waiting(control: Control) -> bool:
+static func awaits(control: Control) -> bool:
 	var button: CommandButton = control.get_node_or_null(NODE) as CommandButton if control != null else null
 	return button != null and button.press != null and button.press.waits()
 

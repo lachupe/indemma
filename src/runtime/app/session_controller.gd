@@ -1221,10 +1221,7 @@ func install_sink() -> void:
 				readers.skill_intel.note_command(text, from_dialog, query),
 		func(text: String) -> void:
 			note_group_tell_sent(text)
-			note_tell_sent(text),
-		func(text: String) -> void:
-			if ui.hud != null:
-				ui.hud.line_sent(text)]
+			note_tell_sent(text)]
 	sink.on_unechoed = func(said: String) -> void: capture.capture.login_noted.emit(said)
 
 func note_tell_sent(text: String) -> void:
@@ -1340,12 +1337,6 @@ func on_input_echo(_package: String, payload: Variant) -> void:
 		collector.capture.external_command(text)
 	if actions != null:
 		actions.external_command(text)
-	if group != null and group.following != null:
-		group.following.external_command(text)
-	if hud != null and hud.orders != null:
-		hud.orders.external_command(text)
-	if hud != null and not text.is_empty():
-		hud.line_sent(text)
 
 func on_session_state(payload: Dictionary) -> void:
 	var state: SessionState = SessionState.of(payload)
@@ -1421,7 +1412,6 @@ func on_game_package(package: String, payload: Variant) -> void:
 		tutorial_offers.sync_room(hud, TypedRead.int_val(frame.get("id")), ports.session.profile(), ports.session.race_table())
 	if package == Protocol.MMAPPER_CHAR_REFUSED and payload is Dictionary:
 		actions.refused_event(frame)
-		group.following.refused(frame)
 		if str(frame.get("reason", "")) != ActionModel.REASON_QUEUED:
 			navigator.stop_route(str(frame.get("text", "refused")).strip_edges())
 	if package == Protocol.MMAPPER_COMBAT_EVENT and payload is Dictionary:

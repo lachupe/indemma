@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const RESTLESS_CALLS: int = 24
 
 var failed: bool = false
@@ -397,7 +398,7 @@ func clicks(stats: StatsBar) -> void:
 	check(sent.is_empty(), "and sends nothing of its own: %s" % [sent])
 	stats.badges.mood_menu.id_pressed.emit(CharModes.MOODS.find("brave"))
 	check(sent == ["change mood brave"], "a choice there sends it: %s" % [sent])
-	stats.badges.pending.clear()
+	Answers.answer(stats.badges)
 	stats.refresh()
 	sent.clear()
 	press_on(mood, false, MOUSE_BUTTON_RIGHT)
@@ -406,14 +407,14 @@ func clicks(stats: StatsBar) -> void:
 	press_on(stats.effort)
 	await create_timer(HudStyle.DOUBLE_CLICK_SECONDS + 0.15).timeout
 	check(sent == ["change spellcasting quick"], "one click on the effort goes to quick: %s" % [sent])
-	stats.pending.clear()
+	Answers.answer(stats)
 	modes.receive("Char.Vitals", {"spell-effort": "quick"})
 	stats.refresh()
 	sent.clear()
 	press_on(stats.effort)
 	await create_timer(HudStyle.DOUBLE_CLICK_SECONDS + 0.15).timeout
 	check(sent == ["change spellcasting normal"], "and from quick back to normal: %s" % [sent])
-	stats.pending.clear()
+	Answers.answer(stats)
 	stats.refresh()
 	sent.clear()
 	press_on(stats.effort)

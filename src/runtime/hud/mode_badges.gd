@@ -18,8 +18,7 @@ extends HBoxContainer
 #               plain for normal, warm for brave and aggressive, the danger colour for berserk. A click (left or
 #               right) opens every mood to pick from, the one MUME has greyed (FEAT.413: the user, 2026-11-29,
 #               "keep it as is, a list"; the one-click swap of wimpy and aggressive is gone). The keys step along
-#               MUME's order (press_mood(); `#change mood next|prev`) or name one (`#change mood aggressive`, or MUME's
-#               own `change mood aggressive`, which Hud.line_sent() sees); in a fight the fight
+#               MUME's order (press_mood(); `#change mood next|prev`) or name one (`#change mood aggressive`); in a fight the fight
 #               band offers Aggressive and Wimpy (TargetBar).
 #   alertness   MUME's word. A click sends `change alertness paranoid` from normal and `change alertness
 #               normal` from anything else: only those two are certain until the whole list has been seen in
@@ -32,19 +31,13 @@ extends HBoxContainer
 #               wimpy back to where the player had put it; the pill then says "Flee <30→36". With the maximum
 #               unchanged it sends the wimpy as it is.
 #
-# No click changes a pill: the command goes out once, the pill fades and takes no further click until MUME
-# answers -- a Char.Vitals carrying the mood or the alertness (CharModes.serial()), a package stating the
-# wimpy (CharSheet.wimpy_serial: MMapper.Char.Stat, .Score, or .Wimpy once MMapper sends it) -- or
-# AWAIT_SECONDS have passed: meanwhile the pill is pending (HudStyle.pending(): faded, a `partial` line along its foot;
-# docs/current/ui-style.md 6.1). Each pill's tooltip names what its word is ("Mood", "Alertness", "Wimpy"; guide 7.2 b).
+# Each pill's tooltip names what its word is ("Mood", "Alertness", "Wimpy"; guide 7.2 b).
 #
 # Before a command goes the action model is asked, as the fight band asks it (TODO 8.13 step 2c; bind_actions(),
 # allowed()): a block the rules have checked holds the first press and says why on the line over the band (berserk
 # in a fight: "Berserk: no mood change in a fight · press again to send anyway"), and the same press again within
 # a second is sent; anything else is sent at once. The question is asked inside choose_mood(), press_mood() and the
 # two other presses, so the mood's one click (after the double-click window), its menu and its keys all ask it.
-# A refusal MMapper reports for the change just sent (MMapper.Char.Refused, ActionModel.refusal_heard) ends the
-# wait at once, with MUME's words on that line, instead of after AWAIT_SECONDS.
 #
 # The share is kept in the profile by character, with the wimpy it was taken from:
 #
@@ -53,8 +46,6 @@ extends HBoxContainer
 #
 # StatsBar owns the row and refreshes it; it stands alone, as pills, in tests/badges_smoke.gd.
 
-const AWAIT_SECONDS: float = 5.0
-const WAITING_ALPHA: float = 0.45
 ## What each pill's tooltip names it.
 const PILL_NAMES: Dictionary = {"mood": "Mood", "alertness": "Alertness", "wimpy": "Wimpy"}
 const SHARE_FIELD: String = "wimpy_share"
@@ -101,8 +92,6 @@ var show_wimpy: bool = true
 var in_line: bool = false
 ## "·" after the mood where the two stand on the status line.
 var dot: Label = HudStyle.status_dot()
-## What waits for MUME's answer: "mood", "alertness" or "wimpy" -> {"at": seconds, "serial": its serial when sent}.
-var pending: Dictionary = {}
 ## The wimpy as a share of the full hit points when it was last set, and the wimpy that was taken from; -1
 ## while unknown.
 var wimpy_share: float = -1.0
@@ -214,8 +203,8 @@ func open_alert_menu() -> void:
 func choose_alertness(word: String) -> void:
 	if word.is_empty() or word == alertness_now() or waiting("alertness") or not allowed("alertness", alertness):
 		return
-	if dispatch("change alertness " + word):
-		expect("alertness")
+	if send_change("alertness", "change alertness " + word):
+		refresh()
 
 ## Whether a mood is a bold one, drawn warm on the bare row.
 static func bold_mood(word: String) -> bool:
@@ -310,13 +299,8 @@ func bind(character_vitals: CharVitals, character_modes: CharModes, character_sh
 	send = sender
 	refresh()
 
-## The action model: every pill asks it before it sends, and a refusal MMapper reports ends a pill's wait.
 func bind_actions(source: ActionModel) -> void:
-	if model != null and model.refusal_heard.is_connected(on_refusal):
-		model.refusal_heard.disconnect(on_refusal)
 	model = source
-	if model != null:
-		model.refusal_heard.connect(on_refusal)
 
 ## Whether a pill's command goes now: the action model's word (ActionModel.press()), which says the reason on the
 ## line over the band when it holds the press. The pill flashes when it does.
@@ -325,15 +309,6 @@ func allowed(key: String, pill: Button) -> bool:
 		return true
 	ActionNotice.flash(pill)
 	return false
-
-## MUME refused a command (MMapper.Char.Refused): where it was a pill's change, its wait is over now. The model
-## has put MUME's words on the reason line already.
-func on_refusal(event: Dictionary) -> void:
-	var action: String = str(event.get("action", ""))
-	for key: String in ACTIONS:
-		if pending.has(key) and bool(event.get("answered", false)) and action == String(ACTIONS[key]):
-			pending.erase(key)
-			refresh()
 
 # -- What MUME says ----------------------------------------------------------------------------
 
@@ -434,8 +409,8 @@ func open_mood_menu() -> void:
 func choose_mood(word: String) -> void:
 	if word.is_empty() or word == mood_now() or waiting("mood") or not allowed("mood", mood):
 		return
-	if dispatch("change mood " + word):
-		expect("mood")
+	if send_change("mood", "change mood " + word):
+		refresh()
 
 ## A step along MUME's moods, for the keys (FightKeys' mood.next and mood.prev): `change mood <the next>`
 ## (step 1) or the one before (step -1), sent once.
@@ -443,8 +418,8 @@ func press_mood(step: int) -> void:
 	var to: String = mood_after(step)
 	if to.is_empty() or waiting("mood") or not allowed("mood", mood):
 		return
-	if dispatch("change mood " + to):
-		expect("mood")
+	if send_change("mood", "change mood " + to):
+		refresh()
 
 func swap_mood() -> void:
 	var said: String = mood_now()
@@ -455,8 +430,8 @@ func press_alertness() -> void:
 	var to: String = alertness_after()
 	if to.is_empty() or waiting("alertness") or not allowed("alertness", alertness):
 		return
-	if dispatch("change alertness " + to):
-		expect("alertness")
+	if send_change("alertness", "change alertness " + to):
+		refresh()
 
 func press_wimpy() -> void:
 	ask_wimpy(wimpy_after())
@@ -464,8 +439,7 @@ func press_wimpy() -> void:
 func ask_wimpy(to: int) -> bool:
 	if to < 0 or waiting("wimpy") or not allowed("wimpy", wimpy):
 		return false
-	if dispatch("change wimpy %d" % to):
-		expect("wimpy")
+	if send_change("wimpy", "change wimpy %d" % to):
 		return true
 	return false
 
@@ -475,23 +449,17 @@ func dispatch(command: String) -> bool:
 	var went: Variant = send.call(command)
 	return went == null or bool(went)
 
-func serial(key: String) -> int:
-	if key == "wimpy":
-		return vitals.wimpy_serial() if vitals != null else 0
-	return modes.serial(key) if modes != null else 0
+func pill_of(key: String) -> Button:
+	match key:
+		"mood": return mood
+		"alertness": return alertness
+	return wimpy
 
-func expect(key: String) -> void:
-	pending[key] = {"at": now(), "serial": serial(key)}
-	refresh()
+func send_change(key: String, command: String) -> bool:
+	return CommandButton.send(pill_of(key), dispatch.bind(command))
 
 func waiting(key: String) -> bool:
-	return pending.has(key)
-
-func settle_pending() -> void:
-	for key: String in pending.keys():
-		var entry: Dictionary = pending[key]
-		if serial(key) > int(entry["serial"]) or now() - float(entry["at"]) > AWAIT_SECONDS:
-			pending.erase(key)
+	return CommandButton.awaits(pill_of(key))
 
 # -- Showing -----------------------------------------------------------------------------------
 
@@ -503,7 +471,6 @@ func repaint() -> void:
 		refresh()
 
 func refresh() -> void:
-	settle_pending()
 	note_share()
 	var mood_word: String = mood_now()
 	if bare and mood_word.is_empty():
@@ -551,9 +518,8 @@ func show_pill(pill: Button, key: String, text: String, colour: Color) -> void:
 	pill.visible = not text.is_empty()
 	for which: String in ["font_color", "font_disabled_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		pill.add_theme_color_override(which, colour)
-	HudStyle.pending(pill, awaiting)
 	pill.disabled = awaiting
-	pill.modulate = HudStyle.fade(WAITING_ALPHA if awaiting else 1.0)
+	pill.modulate = HudStyle.fade(HudStyle.HELD_ALPHA if awaiting else 1.0)
 	pill.tooltip_text = str(PILL_NAMES.get(key, ""))
 
 # -- The share, kept in the profile ---------------------------------------------------------------
@@ -601,6 +567,3 @@ func note_share() -> void:
 ## Writes what is not yet written, now (the store's: ProfileStore.flush()).
 func flush() -> Error:
 	return store.flush() if store != null else OK
-
-func now() -> float:
-	return Time.get_ticks_msec() / 1000.0

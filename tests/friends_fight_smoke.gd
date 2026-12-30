@@ -24,6 +24,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/friends_fight_smoke.gd
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const Keys = preload("res://tests/hud_keys_support.gd")
 
 var failed: bool = false
@@ -78,6 +79,7 @@ func check(condition: bool, message: String) -> void:
 
 func record(text: String) -> bool:
 	sent.append(text)
+	Answers.enrol(text)
 	return true
 
 func say(package: String, payload: Variant) -> void:
@@ -86,7 +88,7 @@ func say(package: String, payload: Variant) -> void:
 	bar.refresh()
 
 func answered() -> void:
-	bar.pending.clear()
+	Answers.answer(bar)
 	bar.refresh()
 
 ## A chord pressed: the command it is bound to, done; what it sent.

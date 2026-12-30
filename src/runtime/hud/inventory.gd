@@ -149,7 +149,7 @@ func _init() -> void:
 			return
 		if _operation_mutates and command.get_slice(" ", 0) in ["wear", "wield", "hold", "remove"]:
 			_equipment_dirty = true
-		send(command, _operation_echo))
+		operations.follow(CommandPress.during(send.bind(command, _operation_echo), "inventory"), func() -> bool: return window.visible))
 	operations.completed.connect(func(status: String, message: String) -> void:
 		_marked_look = {}
 		_looking_tab = ""
@@ -226,7 +226,7 @@ func drop_for_question() -> void:
 	var asked_for: bool = not _queued_move.is_empty() or (not _queued_look.is_empty() and _queued_look_source.is_empty())
 	if not _queued_move.is_empty():
 		if str(_queued_move["target"].get("role", "")) == "give":
-			window.give_receipt.refused("Not sent: MUME asks a question.")
+			window.give_receipt.dropped("Not sent: MUME asks a question.")
 		_queued_move.clear()
 		model.revert()
 		refresh_if_open()
@@ -780,7 +780,7 @@ func on_trade_operation(op: Dictionary) -> void:
 	var status: String = str(op.get("status", ""))
 	if _selling.is_empty() or str(op.get("id", "")) != _selling or status not in TradeState.FINISHED:
 		return
-	if not bool(op.get("given_up", false)):
+	if not TradeState.may_have_gone_through(op):
 		_selling = ""
 	var outcome: String = "Sold."
 	if TradeState.may_have_gone_through(op):
@@ -1063,7 +1063,7 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 						return {"error": "Destination container is no longer uniquely identifiable. Item remains in Inventory."}
 					destination["tab"] = candidates[0].id
 				return {"command": model.command_for({"role": "inventory", "index": matches[0]}, destination), "verify": reply_matches.bind(original)}
-		], Time.get_ticks_msec())
+		])
 	elif commands.size() > 1:
 		dispatch_all(commands, reply_matches.bind(original) if not original.is_empty() else Callable(), source.get("role") == "inventory")
 	else:
@@ -1285,7 +1285,7 @@ func marked_look(tab_id: String, target: String, by_player: bool, by_press: bool
 	_operation_pressed = by_press or by_player
 	_operation_mutates = false
 	sent.append(command)
-	operations.track_read(command, Time.get_ticks_msec())
+	operations.track_read(command)
 	return true
 
 func container_reply(reply: Dictionary, ticket: Dictionary) -> void:
@@ -1522,7 +1522,7 @@ func dispatch(command: String, echo: bool, mutates: bool = false, verify: Callab
 	_operation_pressed = echo or pressed(command)
 	_operation_mutates = mutates
 	_read_command = "" if mutates else command
-	return operations.start([func() -> Dictionary: return {"command": command, "verify": verify}], Time.get_ticks_msec())
+	return operations.start([func() -> Dictionary: return {"command": command, "verify": verify}])
 
 ## Several commands the player asked for at once (a stack's copies): echoed, each confirmed before the next goes where
 ## the bridge confirms; sent one after another where it does not.
@@ -1544,7 +1544,7 @@ func dispatch_all(commands: Array, verify: Callable = Callable(), carried: bool 
 			if carried and char_items != null and char_items.carried_gains != gains:
 				return {"error": "Something new came into your inventory, so the rest was not moved."}
 			return {"command": text, "verify": verify})
-	return operations.start(steps, Time.get_ticks_msec())
+	return operations.start(steps)
 
 ## The commands that move `amount` copies of the stack a drag started from (`source`: its row, `members` the rows the
 ## window's Stacked view drew as that one row; FEAT.25 decision 30): one command per copy, as MUME counts nothing but
@@ -1771,7 +1771,7 @@ func on_command_observed(event: Dictionary) -> void:
 		_external_item_commands.erase(id)
 	if not owned and event.get("status") == "pending":
 		_external_ground_pending = false
-	operations.observe(event, Time.get_ticks_msec())
+	operations.observe(event)
 	# Typed get/drop commands use the same fast path, but only once their prompt outcome
 	# arrives. An item line alone must not cause a refresh to overlap the command.
 	if not owned and _external_ground_pending and event.get("status") != "pending" and event.get("action") in ["get", "drop"]:
@@ -1868,7 +1868,6 @@ func process_frame_work(_delta: float) -> void:
 		return
 	trace_filled()
 	window.show_operation(operations.active, maxi(0, operations.steps_total - operations.steps_done - 1))
-	operations.tick(Time.get_ticks_msec())
 	if operations.active and not may_send():
 		operations.cancel("Session unavailable; remaining commands cancelled.")
 	elif operations.active and not _operation_mutates and not _operation_pressed and ctx.session.gate.fight_in_room():

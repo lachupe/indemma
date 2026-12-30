@@ -129,8 +129,9 @@ func receipt_for(action: String) -> ActionReceipt:
 	return receipts.get(action, status)
 
 func pending(action: String = "") -> bool:
-	return state != null and state.busy() and mine.has(state.current) \
-		and (action.is_empty() or str(state.operation(state.current)["action"]) == action)
+	return state != null and mine.keys().any(func(id: String) -> bool:
+		var op: Dictionary = state.operation(id)
+		return (id == state.current or TradeState.lines_open(op)) and (action.is_empty() or str(op.get("action", "")) == action))
 
 func awaiting(action: String) -> bool:
 	return asked.has(action) and not str(asked[action].get("status", "")) in TradeState.FINISHED
@@ -159,7 +160,7 @@ func note_asked(op: Dictionary) -> void:
 		show_answer_state()
 
 func show_cancel() -> void:
-	cancel_button.visible = pending() and not bool(state.operation(state.current).get("cancelling", false))
+	cancel_button.visible = state != null and state.busy() and mine.has(state.current) and not bool(state.operation(state.current).get("cancelling", false))
 
 ## What the status line says on opening while MMapper does not trade.
 func say_support() -> void:
@@ -184,14 +185,14 @@ func on_operation(op: Dictionary) -> void:
 	what = what.left(1).to_upper() + what.substr(1)
 	var how: String = str(op.get("status", ""))
 	var over: bool = how in TradeState.FINISHED
-	if over and not bool(op.get("given_up", false)):
+	if over and not TradeState.may_have_gone_through(op) and not TradeState.lines_open(op):
 		mine.erase(id)
 	elif not id.is_empty():
 		mine[id] = true
 	note_asked(op)
 	var receipt: ActionReceipt = receipt_for(action)
 	if bool(op.get("local", false)):
-		(status if receipt.is_pending() else receipt).refused(TradeState.reason_of(op))
+		(status if receipt.is_pending() else receipt).dropped("Not sent: " + TradeState.reason_of(op))
 		update_buttons()
 		return
 	if not op.has("args"):
@@ -212,6 +213,9 @@ func on_operation(op: Dictionary) -> void:
 	update_buttons()
 
 func report(op: Dictionary, receipt: ActionReceipt, what: String) -> void:
+	if str(op["status"]) in TradeState.FINISHED and TradeState.lines_open(op):
+		receipt.pending("%s: stopped. The one already sent may still go through." % what)
+		return
 	var how: String = "unclear" if TradeState.may_have_gone_through(op) else str(op["status"])
 	var step: int = TradeState.whole(op.get("step", -1))
 	var steps: int = TradeState.whole(op.get("steps", -1))
@@ -219,17 +223,17 @@ func report(op: Dictionary, receipt: ActionReceipt, what: String) -> void:
 		"unclear":
 			receipt.unclear(TradeState.unclear_words(op))
 		"waiting":
-			receipt.pending("%s: waiting for a quiet moment to ask…" % what, false)
+			receipt.pending("%s: waiting for a quiet moment to ask…" % what)
 		"sent":
-			receipt.pending("%s: asked MMapper…" % what, false)
+			receipt.pending("%s: asked MMapper…" % what)
 		"running":
-			receipt.pending("%s: running%s…" % [what, (" (step %d of %d)" % [step, steps]) if step > 0 and steps > 1 else ""], false)
+			receipt.pending("%s: running%s…" % [what, (" (step %d of %d)" % [step, steps]) if step > 0 and steps > 1 else ""])
 		"done":
 			report_done(op, receipt, what)
 		"cancelled":
-			receipt.note("%s: cancelled." % what)
+			receipt.dropped("%s: not sent, cancelled." % what)
 		"refused" when TradeState.is_unsupported(op):
-			receipt.refused("%s: not yet — MMapper does not do it yet." % what)
+			receipt.dropped("%s: not yet — MMapper does not do it yet." % what)
 		"failed" when not TradeState.unread_answer(op).is_empty():
 			receipt.refused("%s: %s" % [what, TradeState.unread_answer(op)])
 		_:
@@ -238,8 +242,10 @@ func report(op: Dictionary, receipt: ActionReceipt, what: String) -> void:
 			var went: String = TradeState.partial_words(op)
 			if not went.is_empty():
 				receipt.partial("%s: %s" % [what, went])
-			else:
+			elif TradeState.mume_refused(op):
 				receipt.refused(line)
+			else:
+				receipt.dropped(line)
 
 ## A finished request on its receipt: a quote stays a quote (QUOTES); a window may name what it did (the shop's deal).
 func report_done(op: Dictionary, receipt: ActionReceipt, what: String) -> void:

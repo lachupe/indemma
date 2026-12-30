@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const FIRST := preload("res://src/runtime/hud/target_bar.gd")
 const AffectsFeed = preload("res://tests/affects_feed.gd")
 
@@ -103,7 +104,7 @@ func fresh_strip(width: float = 640.0) -> void:
 	strip.flags.bind(vitals, sheet, group, SessionGate.playing_when(in_game))
 	strip.bind(affects, spells, func(text: String) -> bool:
 		sent.append(text)
-		return true, SessionGate.playing_when(in_game))
+		return Answers.enrol(text), SessionGate.playing_when(in_game))
 	strip.bind_actions(model)
 
 func free_strip() -> void:
@@ -252,7 +253,7 @@ func run() -> void:
 	await settle(2)
 
 	strip.press("armour")
-	check(sent == ["cast 'armour'"] and strip.waiting("armour") and not strip.castable("armour") and cell("armour").modulate.is_equal_approx(ModeLetters.waiting_fade(true)),
+	check(sent == ["cast 'armour'"] and strip.waiting("armour") and not strip.castable("armour") and cell("armour").modulate.is_equal_approx(HudStyle.fade(HudStyle.HELD_ALPHA)),
 		"a click on a word that is on casts it: %s; the word is faded and deaf" % [sent])
 	strip.press("armour")
 	strip.on_cell_input("armour", double_click())
@@ -261,8 +262,11 @@ func run() -> void:
 		"a second cast sends nothing while it waits; a plain click opens the card, which names it: %s" % strip.card_text.text)
 	strip.close_card()
 	line("armour", "refresh")
+	check(strip.waiting("armour"), "MUME's line for the spell, which may be another's cast, does not end the wait")
+	Answers.answer(strip)
+	strip.refresh()
 	check(not strip.waiting("armour") and strip.castable("armour") and cell("armour").modulate == Color.WHITE and strip.state_of("armour") == "bright",
-		"MUME's line for the spell ends the wait: bright, and it takes a click again")
+		"its own answer does: bright, and it takes a click again")
 	cell("sanctuary").pressed.emit()
 	check(sent == ["cast 'armour'"] and strip.card_of == "sanctuary" and strip.card_text.text.ends_with("Double-click to cast it again."),
 		"a plain click casts nothing; the card says how: %s" % strip.card_text.text)
@@ -270,15 +274,13 @@ func run() -> void:
 	strip.on_cell_input("sanctuary", double_click())
 	check(sent == ["cast 'armour'", "cast 'sanctuary'"] and strip.waiting("sanctuary") and strip.state_of("sanctuary") == "off",
 		"a click on a grey word casts it, bare, on the character itself; nothing flips before MUME says so: %s" % [sent])
-	pass_time(ModeLetters.AWAIT_SECONDS + 0.1)
-	check(not strip.waiting("sanctuary") and strip.castable("sanctuary"), "no answer in %.0f s: the wait is over" % ModeLetters.AWAIT_SECONDS)
+	Answers.answer(strip, CommandLine.UNCLEAR)
+	check(not strip.waiting("sanctuary") and strip.castable("sanctuary"), "no clear answer: the wait is over")
 	line("bless", "up")
 	line("bless", "down")
 	strip.press("bless")
 	check(strip.state_of("bless") == "faded" and sent.back() == "cast 'bless'" and strip.waiting("bless"), "a click on a word just faded casts it: %s" % sent.back())
-	strip.on_refusal({"action": "kill"})
-	check(strip.waiting("bless"), "another action refused is not about it")
-	strip.on_refusal({"action": "cast"})
+	Answers.answer(strip, CommandLine.REFUSED, "You lost your concentration!")
 	check(not strip.waiting("bless"), "a cast MUME refuses ends the wait")
 	var before: int = sent.size()
 	stat(["armour", "shield", "strength"])
@@ -288,7 +290,7 @@ func run() -> void:
 	strip.refresh()
 	strip.press("strength")
 	check(sent.back() == "cast 'strength'" and sent.size() == before + 1, "not yet said (a table the pager cut): still pressable, MUME answers")
-	strip.pending.clear()
+	Answers.answer(strip)
 	playing = false
 	strip.press("armour")
 	playing = true
@@ -305,7 +307,7 @@ func run() -> void:
 		"no mana: the model stops the click under the slot's own action name, with MUME's words for the reason line: %s" % [noticed])
 	strip.press("armour")
 	check(sent.size() == before + 1 and sent.back() == "cast 'armour'", "the same click again within a second goes anyway")
-	strip.pending.clear()
+	Answers.answer(strip)
 	facts.mana = 100.0
 	model.update(facts)
 
@@ -512,7 +514,7 @@ func run() -> void:
 		line("shield", "down")
 	check(((profile[EffectsStrip.DURATIONS_FIELD]["Tester"]["shield"]) as Array) == [62, 63, 64, 65, 66, 67], "the last %d only" % EffectsStrip.DURATIONS_KEPT)
 	affects.clear()
-	check(words().is_empty() and strip.places.is_empty() and strip.pending.is_empty() and not strip.unknown.visible,
+	check(words().is_empty() and strip.places.is_empty() and not strip.unknown.visible,
 		"the character leaves the game: every place forgotten")
 	affects.receive(Protocol.MMAPPER_CHAR_AFFECTS, {"affects": [{"name": "armour", "since": unix - 100.0, "source": "line"}, {"name": "bless", "source": "stat"}]})
 	check(words() == ["Armour", "Bless"] and strip.state_of("armour") == "on", "MMapper's list as it first arrives is no news: on, not bright")
@@ -571,13 +573,15 @@ func run() -> void:
 		hud.frame_effects.refresh()
 	check(blinks[0] == 0, "a redraw leaves the icon standing, so its tooltip can open: %d changes" % blinks[0])
 	(icons.cells["good:armour"] as Button).visibility_changed.disconnect(blinked)
+	link.feed([ProtocolFrames.session_state()])
 	var icon_mark: int = link.sent.size()
 	(icons.cells["good:armour"] as Button).pressed.emit()
 	check(link.sent.slice(icon_mark) == ["cast 'armour'"] and effects.waiting("armour")
 		and (icons.cells["good:armour"] as Button).disabled, "the icon uses the lower strip's command and pending state")
+	Answers.answer(effects)
 	link.feed([ProtocolFrames.char_affects([{"name": "armour", "since": 1000.0, "refreshed": 1060.0, "source": "line"}, {"name": "noquit", "source": "stat"}, {"name": "hunger", "source": "stat"}])])
 	icons.refresh()
-	check(not (icons.cells["good:armour"] as Button).disabled, "a confirmed renewal enables both views again")
+	check(not (icons.cells["good:armour"] as Button).disabled, "the answer enables both views again")
 	var console: ConsolePanel = app.console
 	var modes: ModeLetters = hud.modes
 	var at: Rect2 = effects.get_global_rect()

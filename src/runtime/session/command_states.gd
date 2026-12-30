@@ -21,13 +21,16 @@ static func of(link: MumeLink) -> CommandStates:
 		return link.get_meta(META) as CommandStates
 	var states := CommandStates.new()
 	link.set_meta(META, states)
-	states._prefix = "c%x" % randi()
-	states._router = PackageRouter.of(link)
-	states._router.on(Protocol.MMAPPER_COMMAND_STATE, states.receive)
-	states._router.on_session_state(states._on_session_state)
-	states._router.on_link_state(states._on_link_state)
-	states._router.on_error(states._on_error)
+	states.listen(PackageRouter.of(link))
 	return states
+
+func listen(router: PackageRouter) -> void:
+	_prefix = "c%x" % randi()
+	_router = router
+	_router.on(Protocol.MMAPPER_COMMAND_STATE, receive)
+	_router.on_session_state(_on_session_state)
+	_router.on_link_state(_on_link_state)
+	_router.on_error(_on_error)
 
 func enrol(text: String) -> String:
 	_serial += 1

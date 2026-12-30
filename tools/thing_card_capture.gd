@@ -429,8 +429,7 @@ func keepers_pictures(only_selected: bool) -> void:
 	if card.button_of(&"price") != null and not card.button_of(&"price").disabled:
 		card.button_of(&"price").pressed.emit()
 	if trade.busy():
-		trade.operations[trade.current]["heard_at"] = trade.now() - TradeState.FIRST_ANSWER_S - 1.0
-		trade.expire()
+		trade.finish(trade.operations[trade.current], "failed", "No answer from MMapper.")
 	await take("k4-inn-unanswered")
 	# 5, 6. A shopkeeper and a guildmaster, from their rows.
 	await open_row(people, MERCHANT)

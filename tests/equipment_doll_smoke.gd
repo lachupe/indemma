@@ -321,9 +321,9 @@ func run() -> void:
 	info.queue_free()
 
 	var operations: InventoryScript.Operations = InventoryScript.Operations.new()
-	operations.start([func() -> Dictionary: return {"command": "wield claymore 2"}], 0)
-	operations.observe({"id": "b1", "status": "pending", "command": "wield claymore 2"}, 0)
-	operations.observe({"id": "b1", "status": "unknown", "text": ["Your arms are too weak for that."]}, 0)
+	operations.start([func() -> Dictionary: return {"command": "wield claymore 2"}])
+	operations.observe({"id": "b1", "status": "pending", "command": "wield claymore 2"})
+	operations.observe({"id": "b1", "status": "unknown", "text": ["Your arms are too weak for that."]})
 	check(operations.last_command == "wield claymore 2" and operations.last_lines == ["Your arms are too weak for that."],
 		"the game's line after the command is kept with it")
 	var feature := InventoryScript.new()

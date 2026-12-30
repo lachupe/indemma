@@ -299,12 +299,14 @@ func dialog_alone() -> void:
 	dialog.press_all()
 	dialog.show_rows("On the ground", after)
 	dialog.settle()
-	check(dialog.receipt.state == ActionReceipt.REFUSED and not dialog.grab_all.disabled, "nothing taken: refused, Grab all back: %s" % dialog.receipt.text)
-	# No answer at all: given up, nothing resent.
+	check(dialog.receipt.state == ActionReceipt.UNCLEAR and not dialog.grab_all.disabled, "nothing taken: unclear, Grab all back: %s" % dialog.receipt.text)
 	dialog.press_all()
-	dialog.receipt.give_up()
-	check(dialog.receipt.state == ActionReceipt.REFUSED and dialog.receipt.text == ActionReceipt.GIVEN_UP and not dialog.grab_all.disabled
-		and asked.size() == 4, "a take with no answer is given up, Grab all back, nothing resent")
+	var line: CommandLine = CommandLine.of("test", "get all")
+	dialog.taking_press.lines.append(line)
+	line.take({"state": CommandLine.UNCLEAR})
+	dialog.taking_press.changed.emit()
+	check(dialog.receipt.state == ActionReceipt.UNCLEAR and not dialog.grab_all.disabled
+		and asked.size() == 4, "a take with no clear answer says so, Grab all back, nothing resent")
 	dialog.show_rows("On the ground", [])
 	check(dialog.grab_all.disabled and dialog.note.visible and not dialog.scroll.visible,
 		"nothing listed: Grab all off, a short word that nothing is here, no empty frame")

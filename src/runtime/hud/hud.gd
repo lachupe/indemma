@@ -148,14 +148,6 @@ var window_rects: Dictionary = {}
 var unread_banner: Control = null
 var mode_notice := UnreadBanner.new()
 
-func line_sent(text: String) -> void:
-	var change: Array[String] = CharModes.change_of(text)
-	if change.is_empty():
-		return
-	if change[0] == "spell-effort":
-		stats.expect(change[0])
-	elif mode_row != null:
-		mode_row.expect(change[0])
 var notices := EffectNotices.new()
 var highlight_notice := HighlightNotice.new()
 var reaction_places := ReactionPlaces.new()

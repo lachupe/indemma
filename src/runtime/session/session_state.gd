@@ -59,7 +59,7 @@ static func of(payload: Variant) -> SessionState:
 	state.playing = state.game == "playing" and state.upstream != "disconnected"
 	state.in_void = state.game == "void" and state.upstream != "disconnected"
 	state.in_game = state.playing or state.in_void
-	state.echoes = not fields.get("echo") is bool or bool(fields["echo"])
+	state.echoes = TypedRead.flag(fields, "echo", true)
 	for key: String in CAPABILITIES:
 		state.capabilities[key] = whole(fields.get(key))
 	var listed: Variant = fields.get("packages")

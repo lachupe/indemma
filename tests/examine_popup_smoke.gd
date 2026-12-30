@@ -427,6 +427,19 @@ func run() -> void:
 	mud(PROMPT, true)
 	await settle(1)
 	check(popup.consider_line.text == "Consider: …", "an object's text is no verdict")
+	var asked: CommandPress = popup.considering
+	asked.lines[0].state = CommandLine.REFUSED
+	asked.lines[0].answer = ["They aren't here."]
+	asked.changed.emit()
+	check(popup.consider_line.text == "Consider: They aren't here.", "a refused Consider ends with MUME's words: %s" % popup.consider_line.text)
+	consider.pressed.emit()
+	asked = popup.considering
+	asked.lines[0].state = CommandLine.UNCLEAR
+	asked.changed.emit()
+	check(popup.consider_line.text.contains("No clear answer"), "and one without a clear answer says so: %s" % popup.consider_line.text)
+	consider.pressed.emit()
+	mud(PROMPT, true)
+	mud(PROMPT, true)
 	popup.close()
 	check(popup.consider_line.text == "Consider: …" and not popup.up(), "(closed while waiting)")
 

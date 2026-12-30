@@ -13,11 +13,13 @@ extends "res://tests/test_support.gd"
 #     flag as the second source), the frames' words, the minimap's larger dot for the leader alone;
 #   - each entry's exact command, from a frame's menu and for a figure in the room; none for a creature, a follower,
 #     the player, or one the player is fighting; Protect for members of the group only;
-#   - one command a click; the wait, with the entry disabled and nothing more sent, ended by the field changing, by
-#     each of MUME's refusals, and by five seconds of the faked clock; no wait where nothing went;
+#   - one command a click; the wait, with the entry disabled and nothing more sent, ended by what MMapper says of
+#     that command and by nothing else, however long it takes; no wait where nothing went;
 #   - nothing is ever sent without a click.
 #
 #   ./run.sh --headless --script tests/follow_protect_smoke.gd
+
+const Answers = preload("res://tests/command_answer_support.gd")
 
 var failed: bool = false
 var failures: int = 0
@@ -72,7 +74,13 @@ func check(condition: bool, message: String) -> void:
 func record(text: String) -> bool:
 	if sending:
 		sent.append(text)
+		Answers.enrol(text)
 	return sending
+
+func answer(kind: String, name: String, to: String = CommandLine.DONE, said: String = "") -> void:
+	var press: CommandPress = state.press_of(kind, name)
+	press.lines[0].take({"state": to, "ground": "words", "answer": [said] if not said.is_empty() else []})
+	press.changed.emit()
 
 func say(package: String, payload: Variant) -> void:
 	for reader: Node in [vitals, modes, sheet, chars, group, feed]:
@@ -362,39 +370,43 @@ func clicks() -> void:
 	# A package that says nothing new of following leaves the wait.
 	package({"players": ["Budrin"], "protect": {"protecting": []}})
 	check(state.waiting(FollowersState.FOLLOW, "Sam"), "a package in which `following` did not change leaves it waiting")
-	# The field changes.
 	package({"following": "Sam", "leader": {"name": "Sam", "you": false}, "players": ["Budrin"], "protect": {"protecting": []}})
+	check(state.waiting(FollowersState.FOLLOW, "Sam"), "`following` arriving is not the command's own end")
+	answer(FollowersState.FOLLOW, "Sam")
 	check(not state.waiting(FollowersState.FOLLOW, "Sam") and frames.tag_of(M_SAM) == "leads · following",
-		"`following` arriving ends the wait: %s" % frames.tag_of(M_SAM).c_escape())
-	# Stop following, and the five seconds.
+		"its answer ends the wait: %s" % frames.tag_of(M_SAM).c_escape())
 	var stop: Dictionary = offer(frames.member_offers(M_SAM), "unfollow")
 	check(take(stop) == ["follow self"], "Stop following sends exactly `follow self`")
 	check(state.waiting(FollowersState.UNFOLLOW, "Sam") and frames.tag_of(M_SAM) == "leads · following", "and waits; the frame says what is still so")
-	clock_now += 4.9
-	check(state.waiting(FollowersState.UNFOLLOW, "Sam") and take(offer(frames.member_offers(M_SAM), "unfollow")).is_empty(), "still waiting after 4.9 s, nothing more sent")
-	clock_now += 0.2
-	check(not state.waiting(FollowersState.UNFOLLOW, "Sam"), "over after five seconds with no word")
+	clock_now += 60.0
+	check(state.waiting(FollowersState.UNFOLLOW, "Sam") and take(offer(frames.member_offers(M_SAM), "unfollow")).is_empty(), "still waiting after a minute, nothing more sent")
+	answer(FollowersState.UNFOLLOW, "Sam", CommandLine.UNCLEAR)
+	check(not state.waiting(FollowersState.UNFOLLOW, "Sam"), "over when MMapper has no clear answer")
 	await settle(3)
 	check(not frames.is_processing() or state.next_change_at() == INF, "and the frames have nothing left to wait for")
 	check(take(offer(frames.member_offers(M_SAM), "unfollow")) == ["follow self"], "the entry can be clicked again")
+	answer(FollowersState.UNFOLLOW, "Sam")
 	package({"players": ["Budrin"], "protect": {"protecting": []}})
 	check(not state.waiting(FollowersState.UNFOLLOW, "Sam") and frames.tag_of(M_SAM).is_empty() and group.leader_id() == 0,
-		"`following` gone ends that wait, and Sam leads no more")
+		"that wait is over, and Sam leads no more")
 	# Protect, its switch, and the figure's entries.
 	check(take(offer(frames.figure_offers(GANDALF), "protect")) == ["protect gandalf"], "Protect on a member's figure sends exactly `protect gandalf`")
 	check(frames.tag_of(M_GANDALF) == "protect…" and state.waiting(FollowersState.PROTECT, "Gandalf") and not state.waiting(FollowersState.PROTECT, "Sam"),
 		"and waits for Gandalf alone: %s" % frames.tag_of(M_GANDALF))
 	check(take(offer(frames.member_offers(M_SAM), "protect")) == ["protect sam"], "Protect Sam goes meanwhile: a wait each")
 	package({"players": ["Budrin"], "protect": {"protecting": ["Gandalf"]}})
+	answer(FollowersState.PROTECT, "Gandalf")
 	check(not state.waiting(FollowersState.PROTECT, "Gandalf") and state.waiting(FollowersState.PROTECT, "Sam")
-		and frames.tag_of(M_GANDALF) == "protected" and frames.tag_of(M_SAM) == "protect…", "Gandalf in `protecting` ends his wait, not Sam's")
+		and frames.tag_of(M_GANDALF) == "protected" and frames.tag_of(M_SAM) == "protect…", "the answer about Gandalf ends his wait, not Sam's")
 	package({"players": ["Budrin"], "protect": {"protecting": ["Gandalf", "Sam"]}})
+	answer(FollowersState.PROTECT, "Sam")
 	check(not state.waiting(FollowersState.PROTECT, "Sam") and frames.tag_of(M_SAM) == "protected", "several can be protected at once")
 	var unprotect: Dictionary = offer(frames.member_offers(M_GANDALF), "unprotect")
 	check(str(unprotect.get("label", "")) == "Stop protecting Gandalf" and take(unprotect) == ["protect gandalf"],
 		"Stop protecting Gandalf sends `protect gandalf` again (MUME's switch)")
 	check(frames.tag_of(M_GANDALF) == "protected", "the frame says protected until MUME says otherwise")
 	package({"players": ["Budrin"], "protect": {"protecting": ["Sam"]}})
+	answer(FollowersState.UNPROTECT, "Gandalf")
 	check(not state.waiting(FollowersState.UNPROTECT, "Gandalf") and frames.tag_of(M_GANDALF).is_empty(), "and no longer once he is out of `protecting`")
 	# Nothing went: no wait.
 	sending = false
@@ -403,28 +415,23 @@ func clicks() -> void:
 	sending = true
 	check(take(offer(frames.figure_offers(BOROMIR), "follow")) == ["follow boromir"], "Follow on a stranger's figure sends exactly `follow boromir`")
 	package({"following": "Boromir", "leader": {"name": "Boromir", "you": false}, "players": [], "protect": {"protecting": ["Sam"]}})
+	answer(FollowersState.FOLLOW, "Boromir")
 	check(of(frames.figure_offers(BOROMIR), "label") == ["Stop following"], "whose figure then offers Stop following")
 	package({"players": [], "protect": {"protecting": []}})
 
 # -- MUME's refusals ------------------------------------------------------------------------------
 
 func refusals() -> void:
-	for event: Dictionary in [{"reason": "unwilling", "text": "Gandalf doesn't want you to follow him!"},
-			{"reason": "sent-away", "text": "Gandalf doesn't want you to follow him."},
-			{"reason": "loop", "text": "Sorry, but following in 'loops' is not allowed."}]:
+	for said: String in ["Gandalf doesn't want you to follow him!", "Sorry, but following in 'loops' is not allowed."]:
 		check(take(offer(frames.member_offers(M_GANDALF), "follow")) == ["follow gandalf"] and state.waiting(FollowersState.FOLLOW, "Gandalf"), "asked, waiting")
-		state.refused({"action": "rest", "reason": "fighting", "text": "Rest while fighting? Are you MAD?"})
-		check(state.waiting(FollowersState.FOLLOW, "Gandalf"), "another refusal leaves the wait")
-		state.refused(event.merged({"action": "follow"}))
-		check(not state.waiting(FollowersState.FOLLOW, "Gandalf") and frames.tag_of(M_GANDALF).is_empty(), "Refused follow %s ends it" % event["reason"])
-	check(take(offer(frames.member_offers(M_GANDALF), "protect")) == ["protect gandalf"] and state.waiting(FollowersState.PROTECT, "Gandalf"), "protect asked, waiting")
-	state.refused({"action": "follow", "reason": "unwilling", "text": "Gandalf doesn't want you to follow him!"})
+		answer(FollowersState.FOLLOW, "Gandalf", CommandLine.REFUSED, said)
+		check(not state.waiting(FollowersState.FOLLOW, "Gandalf") and frames.tag_of(M_GANDALF).is_empty(), "refused, the wait is over: %s" % said)
+	check(take(offer(frames.member_offers(M_GANDALF), "follow")) == ["follow gandalf"], "following asked again")
+	check(take(offer(frames.member_offers(M_GANDALF), "protect")) == ["protect gandalf"], "protect asked beside it")
+	answer(FollowersState.FOLLOW, "Gandalf", CommandLine.REFUSED)
 	check(state.waiting(FollowersState.PROTECT, "Gandalf"), "a refusal of following is not one of protecting")
-	state.refused({"action": "protect", "reason": "not-grouped", "text": "You can only protect those in your group."})
-	check(not state.waiting(FollowersState.PROTECT, "Gandalf"), "Refused protect not-grouped ends it")
-	sent.clear()
-	state.refused({"action": "follow", "reason": "loop", "text": "Sorry, but following in 'loops' is not allowed."})
-	check(sent.is_empty(), "a refusal with nothing waiting does nothing")
+	answer(FollowersState.PROTECT, "Gandalf", CommandLine.REFUSED, "You can only protect those in your group.")
+	check(not state.waiting(FollowersState.PROTECT, "Gandalf"), "a refused protect ends its own wait")
 
 # -- Not on the one fought ------------------------------------------------------------------------
 
