@@ -32,6 +32,13 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 
 ## Decisions and evidence
 
+The user, 2026-12-30: "About the notification bar. For the notifications and things that stick as effect, we probably can add them as
+notifications and keep in the right lower corner, with the visible timer ticking up vs expected time. Tooltip - name, more timings
+explanations, including community timing values. This, as a ticket i guess for later." Not before the next release.
+Now: icons under the portrait with a ring (MAPEDIT.1798 puts "on for" and "about left" in their tooltip). Known times:
+data/ui/effect_timings.json (community values) and the learned clocks of src/runtime/session/spell_timers.gd. To settle first: whether
+the icons under the portrait stay (the user, 2026-12-29, chose good effects only under the portrait "for now at least").
+
 <Conclusions needed to continue; links to research/logs, not pasted transcripts.
 Mark proposals and name who decided each change.>
 
