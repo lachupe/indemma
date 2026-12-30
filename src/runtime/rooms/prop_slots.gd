@@ -249,6 +249,7 @@ static func clear_scatter(room: MapRoomView, circles: Array[Vector3]) -> void:
 				if Vector2(pose.origin.x, pose.origin.z).distance_to(Vector2(circle.x, circle.y)) < radius + circle.z:
 					placements[i] = Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), pose.origin)
 					if batch.multimesh != null and i < batch.multimesh.instance_count:
+						GpuReadback.touched(batch, "clear")
 						batch.multimesh.set_instance_transform(i, placements[i])
 					if NatureKit.is_tree(kind): WoodCrowns.drop_on(room, pose.origin)
 					break

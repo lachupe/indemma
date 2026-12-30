@@ -70,6 +70,7 @@ static func lay(view: MapRoomView) -> void:
 			var pose: Transform3D = batch.transform * local
 			pose = in_place(pose, s, ground) if at_face(faces, pose.origin) else drawn(pose, s, stand, ground)
 			local = batch.transform.affine_inverse() * pose
+			GpuReadback.touched(batch, "zone")
 			batch.multimesh.set_instance_transform(i, local)
 			moved.append(local)
 		if not poses.is_empty():

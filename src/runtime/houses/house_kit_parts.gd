@@ -170,7 +170,7 @@ class PrimitiveShape:
 		return box
 
 	func arrays() -> Array:
-		return mesh().get_mesh_arrays()
+		return GpuReadback.primitive(mesh())
 
 
 class Bay:

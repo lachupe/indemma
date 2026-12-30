@@ -69,7 +69,7 @@ static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: in
 ## a mound of earth, not a half ball. The same seed gives the same dome.
 static func lumpy_dome(seed: int) -> Mesh:
 	var dome := ShapeLibrary.make_sphere(1.0, 1.0, 14, 5, true)
-	var arrays: Array = dome.get_mesh_arrays()
+	var arrays: Array = GpuReadback.primitive(dome)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var noise := FastNoiseLite.new()
 	noise.seed = seed

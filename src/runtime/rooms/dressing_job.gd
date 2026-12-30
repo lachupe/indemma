@@ -132,6 +132,7 @@ func lay_rows(view: MapRoomView, rows: DressingRows, look: Array, prefix: String
 	batch.material_override = material
 	batch.set_meta("decorative", true)
 	BatchPoses.keep_rows(batch, laid, rows.stride)
+	batch.set_meta(&"trace_whole", true)
 	batch.set_meta(DialRanks.BASE, rows.own)
 	if on: DialRanks.keep(view, batch, rows.custom, rows.starts, rows.feet)
 	if NatureKit.is_rock(kind, site.light):

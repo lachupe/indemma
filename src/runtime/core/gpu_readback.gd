@@ -129,7 +129,7 @@ static func _forget(mesh: Mesh, surface: int) -> void:
 
 static func arrays(mesh: Mesh, surface: int) -> Array:
 	if mesh is PrimitiveMesh and surface == 0:
-		return (mesh as PrimitiveMesh).get_mesh_arrays()
+		return primitive(mesh as PrimitiveMesh)
 	_lock.lock()
 	var mine: Array = _slot(mesh, KEPT, surface)
 	var held: Array = _held_at(mesh, surface) if mine.is_empty() else []
@@ -575,7 +575,7 @@ static func _sizes(mesh: Mesh) -> PackedInt32Array:
 
 static func _cpu_arrays(mesh: Mesh, surface: int) -> Array:
 	if mesh is PrimitiveMesh and surface == 0:
-		return (mesh as PrimitiveMesh).get_mesh_arrays()
+		return primitive(mesh as PrimitiveMesh)
 	var mine: Array = _slot(mesh, KEPT, surface)
 	if _fits(mine, mesh, surface):
 		return mine
@@ -866,3 +866,13 @@ static func charged() -> Dictionary[StringName, int]:
 		result[owner] = _tally[CHARGED[owner]]
 	_lock.unlock()
 	return result
+
+static func primitive(shape: PrimitiveMesh) -> Array:
+	print("TRACE primitive %s main=%s frame=%d" % [shape.get_class(), Threads.main(), Engine.get_process_frames()] + _callers())
+	return shape.get_mesh_arrays()
+
+static func touched(batch: MultiMeshInstance3D, site: String) -> void:
+	if batch.multimesh == null or not batch.has_meta(&"trace_whole") or batch.has_meta(&"trace_touched"):
+		return
+	batch.set_meta(&"trace_touched", true)
+	print("TRACE batch %s %s instances=%d frame=%d" % [site, batch.name, batch.multimesh.instance_count, Engine.get_process_frames()] + _callers())

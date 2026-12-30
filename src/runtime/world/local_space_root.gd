@@ -687,6 +687,7 @@ static func unstretch_by(view: MapRoomView, stretch: Vector2, scale: float = 1.0
 		if patch == null or patch.multimesh == null:
 			continue
 		var source: MultiMesh = patch.multimesh
+		GpuReadback.touched(patch, "unstretch")
 		var plants := MultiMesh.new()
 		plants.transform_format = source.transform_format
 		plants.use_colors = source.use_colors
@@ -1188,7 +1189,7 @@ static func edge_heights(layout: MapLayout, cell: Vector3i, sides: Vector4, targ
 
 static func rim_mesh(heights: PackedFloat32Array) -> ArrayMesh:
 	var plane := ShapeLibrary.make_plane(Vector2.ONE * Grid.SIZE, RIM_STEPS - 1)
-	var arrays: Array = plane.get_mesh_arrays()
+	var arrays: Array = GpuReadback.primitive(plane)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var step: float = Grid.SIZE / RIM_STEPS
