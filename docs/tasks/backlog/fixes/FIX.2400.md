@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Income sorting station"
 verification: {"scenario": "An examined creature is filed and sent with its description alone and its equipment apart; meeting a creature, a new room, room line or flag queues nothing"}
 topic_plan: "self"
 fast_check: "A smoke on the filing and the outbox; tests/test_finds_updates.py for old clients' records"
 deep_check: "Landing gate"
+implementers: ["70cfa538-d356-51e6-ba1b-d249785ce418", "Income sorting station"]
+stage: "in-progress"
+branch: "fix/2400-play-data-1230"
+worktree: "mume3d-fix2400-1230"
+assignment: {"session": "70cfa538-d356-51e6-ba1b-d249785ce418", "name": "Income sorting station", "machine": "archalpha", "worktree": "mume3d-fix2400-1230", "branch": "fix/2400-play-data-1230", "started": "2026-12-30T11:17:10Z"}
 ---
 
 # FIX.2400 — Play data: a creature's description is filed without its condition and equipment, and sightings and flags stay on the player's machine
