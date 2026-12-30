@@ -15,6 +15,7 @@ signal corner_size_kept
 var take_presses: Callable
 
 const RADIUS: int = 8
+const CLEARED: String = "Minimap.forgotten"
 const CORNER_SHARE: float = 0.26
 const CORNER_MIN: float = 140.0
 const DEFAULT_MIN: float = 236.0
@@ -592,8 +593,12 @@ func use_entrances(ways: Array[Dictionary]) -> void:
 
 func invalidate() -> void:
 	stop_preparation()
-	_lines_into.clear()
-	_cells.clear()
+	var cells := _cells
+	var lines_into := _lines_into
+	_cells = {}
+	_lines_into = {}
+	if not cells.is_empty():
+		Workers.let_go(Workers.start(Minimap._clear.bind(cells, lines_into), CLEARED, false, CLEARED))
 	_extent.clear()
 	_entrances.clear()
 	_entrances_near.clear()
@@ -603,6 +608,10 @@ func invalidate() -> void:
 	place_tiles()
 	if _preload_enabled:
 		prepare_map()
+
+static func _clear(cells: Dictionary[String, Dictionary], lines_into: Dictionary[String, PackedStringArray]) -> void:
+	cells.clear()
+	lines_into.clear()
 
 func reveal(ids: Array[String]) -> void:
 	if source == null:

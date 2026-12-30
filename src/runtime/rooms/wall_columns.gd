@@ -3,6 +3,7 @@ extends RefCounted
 
 const SIDES: int = 4
 const UNMADE: int = -1
+const CLEARED: String = "WallColumns.forgotten"
 
 class Records:
 	extends RefCounted
@@ -18,6 +19,10 @@ class Records:
 		held.append(shared)
 		_numbers[shared] = held.size() - 1
 		return held.size() - 1
+
+	func clear() -> void:
+		held.clear()
+		_numbers.clear()
 
 var _ids := PackedInt32Array()
 var _side_at := PackedInt32Array()
@@ -78,9 +83,16 @@ func forget(id: String) -> void:
 
 func forget_all() -> void:
 	_side_at.fill(UNMADE)
+	var gone: Array[Records] = [_sides, _floors, _owns]
 	_sides = Records.new()
 	_floors = Records.new()
 	_owns = Records.new()
+	if gone.any(func(records: Records) -> bool: return not records.held.is_empty()):
+		Workers.let_go(Workers.start(WallColumns._clear.bind(gone), CLEARED, false, CLEARED))
+
+static func _clear(gone: Array[Records]) -> void:
+	for records: Records in gone:
+		records.clear()
 
 func _row_of(id: String) -> int:
 	if not id.is_valid_int():

@@ -25,7 +25,7 @@ func standing(catalogue: MapCatalogue, sockets: Dictionary, kept_from: Callable,
 	var layout := catalogue.layout
 	var edges := BakedEdges.of(catalogue) if BakedEdges.stands(catalogue) else null
 	var basis: Array = [catalogue, layout, layout.version, layout.places.version, sockets, WayRecords.sides(catalogue), edges, kept_from]
-	var indexed := _stands_on(basis)
+	var indexed := same_basis(_basis, basis)
 	if not indexed:
 		_catalogue = catalogue
 		_kept_from = kept_from
@@ -55,8 +55,8 @@ func standing(catalogue: MapCatalogue, sockets: Dictionary, kept_from: Callable,
 	_standing = next
 	return _standing
 
-func _stands_on(basis: Array) -> bool:
-	return _basis.size() == basis.size() and range(basis.size()).all(func(at: int) -> bool: return is_same(_basis[at], basis[at]))
+static func same_basis(one: Array, other: Array) -> bool:
+	return one.size() == other.size() and range(one.size()).all(func(at: int) -> bool: return is_same(one[at], other[at]))
 
 func _index(sockets: Dictionary, edges: BakedEdges) -> void:
 	_doorways.clear()
