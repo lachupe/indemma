@@ -15026,7 +15026,7 @@
 		"vale_gate_shoulder_left": {"path": "res://assets/house_parts/vale_village/gate-shoulder-left.glb", "lod": ["res://assets/house_parts/vale_village/gate-shoulder-left_LOD1.glb", "res://assets/house_parts/vale_village/gate-shoulder-left_LOD2.glb"], "width": 4.342, "depth": 4.1016, "height": 5.4644, "centre": false, "kit": "vale-village-1224", "item": 5, "what": "the end of Ingrove's living wall left of its gate, seen from outside: the wall narrows to the depth of the gate leaf"},
 		"vale_gate_shoulder_right": {"path": "res://assets/house_parts/vale_village/gate-shoulder-right.glb", "lod": ["res://assets/house_parts/vale_village/gate-shoulder-right_LOD1.glb", "res://assets/house_parts/vale_village/gate-shoulder-right_LOD2.glb"], "width": 4.35, "depth": 4.1868, "height": 5.4478, "centre": false, "kit": "vale-village-1224", "item": 6, "what": "the end of Ingrove's living wall right of its gate, seen from outside"},
 		"vale_corner": {"path": "res://assets/house_parts/vale_village/corner.glb", "lod": ["res://assets/house_parts/vale_village/corner_LOD1.glb", "res://assets/house_parts/vale_village/corner_LOD2.glb"], "width": 4.35, "depth": 4.35, "height": 5.8, "centre": false, "kit": "vale-village-1224", "item": 10, "what": "the bend of Ingrove's living wall round a corner of its line: its two ends are the ends of a run"},
-		"vale_fountain_basin": {"path": "res://assets/house_parts/vale_village/fountain-basin.glb", "width": 6.48, "depth": 6.4799, "height": 1.544, "centre": false, "kit": "vale-village-1224", "item": 12, "what": "the granite basin of the Watering Hole (9570) of Ingrove, 6.4 m across, with the water and the block the bear stands on"},
+		"vale_fountain_basin": {"path": "res://assets/house_parts/vale_village/fountain-basin.glb", "width": 6.48, "depth": 6.4799, "height": 1.544, "centre": false, "kit": "vale-village-1224", "item": 12, "water": {"pools": [[0.515, 2.68]]}, "what": "the granite basin of the Watering Hole (9570) of Ingrove, 6.4 m across, with the water and the block the bear stands on"},
 		"vale_bear_cage": {"path": "res://assets/house_parts/vale_village/bear-cage.glb", "width": 3.2439, "depth": 3.16, "height": 2.5775, "centre": false, "kit": "vale-village-1224", "item": 13, "what": "the Bear Trap of Ingrove (9573): ten feet by ten feet of iron bars with stains, old bones on its floor"},
 		"vale_training_ring": {"path": "res://assets/house_parts/vale_village/training-ring.glb", "width": 8.351, "depth": 8.5812, "height": 1.6413, "centre": false, "kit": "vale-village-1224", "item": 14, "what": "the large training ring of Ingrove's yard (9563): posts and rope, 8.6 m across"},
 		"vale_archery_butts": {"path": "res://assets/house_parts/vale_village/archery-butts.glb", "width": 12.4006, "depth": 3.7047, "height": 2.3629, "centre": false, "kit": "vale-village-1224", "item": 15, "what": "the archery range of Ingrove's yard (9563): three thatch targets behind a pole fence 12 m long"},
@@ -15585,13 +15585,14 @@
 		},
 		"lorien_stone_basin": {
 			"path": "res://assets/house_parts/lorien/stone-basin.glb",
-			"width": 1.9,
-			"depth": 1.9,
-			"height": 1.05,
+			"width": 2.6,
+			"depth": 2.6,
+			"height": 1.27,
 			"centre": false,
 			"kit": "lorien-flet-1224",
 			"item": 53,
-			"what": "the white pedestal and silver basin of the mirror"
+			"water": {"still": true, "pools": [[1.16, 0.875]]},
+			"what": "the mirror: a wide shallow silver basin held up by the branches of a white marble tree, on two round steps"
 		},
 		"lorien_stone_bench": {
 			"path": "res://assets/house_parts/lorien/stone-bench.glb",
@@ -15622,6 +15623,7 @@
 			"centre": false,
 			"kit": "lorien-flet-1224",
 			"item": 56,
+			"water": {"pools": [[0.52, 2.9], [1.7, 1.28], [2.84, 0.7]], "falls": [[1.79, 1.46, 0.52, 1.95, 12, 0.17], [2.93, 0.81, 1.7, 1.08, 8, 0.12], [3.5, 0.14, 2.84, 0.42, 6, 0.06]]},
 			"what": "white marble fountain with a small pool, two bowls and silver leaves"
 		},
 		"lorien_tower": {

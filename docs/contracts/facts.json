@@ -21818,6 +21818,25 @@
    "state": "settled"
   },
   {
+   "id": "prop.model_water",
+   "sees": "where a fountain or basin model holds water: the level and width of each pool, where water falls from lip to pool, and whether it lies still; the model itself has no painted water",
+   "stage": "game runtime",
+   "owner": "data/props/imported_pieces.json",
+   "record": "pieces.water: pools [level, radius], falls [lip level, lip radius, foot level, foot radius, strands, half width], still, in the model's local coordinates",
+   "readers": [
+    "src/runtime/rooms/map_props.gd:kit_piece",
+    "src/runtime/rooms/model_water.gd:fill"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_model_water.py"
+   ],
+   "drawn_check": "tests/model_water_smoke.gd (each pool at its level, the falls end inside the pool, water shaders)",
+   "ticket": "MAPEDIT.1817",
+   "state": "settled"
+  },
+  {
    "id": "prop.jewel_fruit",
    "sees": "where cut jewels hang under the boughs of a carved tree, following the model at its own scale and within its existing bounds",
    "stage": "game runtime",
