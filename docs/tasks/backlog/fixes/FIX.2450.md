@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-31
+
+Found by House kit 31 Dec on main dd87acf460 (scratch/hk-main-base-1231, rented; log <storage>/jobs/hk-main-base.log). way_object_rows_smoke: 101335:south|104099:north has no owner for one face. tower_found_doors_smoke: no wall round three doorways (0,-1,-7.75), (0,4.2,-7.75), (-5,2,-7.75); the rule is from 0f29944580. hidden_way_other_room_smoke: 119251 east and 17342 south, two of the five ways FIX.2143 changed (8c79174a27), so look there first. dwarven_hall_smoke: fruit on bmh_stone_jewel_tree. buildings_smoke is FIX.2031 and FIX.2413, not here.
