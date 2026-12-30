@@ -8,7 +8,7 @@ const MapSource = preload("res://tests/map_source.gd")
 const TOLERANCE: float = 0.1
 const COLUMN: float = 0.5
 const REACHED: float = 0.75
-const STANDING: float = 0.5
+const STANDING: float = 0.9
 const WALL_LAYERS: Array[String] = ["wall", "walls"]
 const ROOF_LAYERS: Array[String] = ["roof"]
 
