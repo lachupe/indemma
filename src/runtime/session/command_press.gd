@@ -24,6 +24,7 @@ var request: String = ""
 var lines: Array[CommandLine] = []
 var went: bool = false
 var window_open: Callable = Callable()
+var _queued: CommandLine = null
 
 static func during(sender: Callable, from: String = "") -> CommandPress:
 	var press := CommandPress.new()
@@ -40,6 +41,27 @@ static func during(sender: Callable, from: String = "") -> CommandPress:
 func join(inner: CommandPress) -> void:
 	lines.append_array(inner.lines)
 	inner.changed.connect(changed.emit)
+
+func stand_in_queue(command: String) -> void:
+	_queued = CommandLine.of("", command)
+	_queued.state = CommandLine.WAITING
+	lines.append(_queued)
+
+func leave_queue(sender: Callable) -> bool:
+	lines.erase(_queued)
+	var outer: CommandPress = _under_way
+	_under_way = self
+	var said: bool = bool(sender.call())
+	_under_way = outer
+	if not said:
+		lines.append(_queued)
+		_queued.end(CommandLine.DROPPED, "")
+	changed.emit()
+	return said
+
+func drop_queued(why: String) -> void:
+	_queued.end(CommandLine.DROPPED, why)
+	changed.emit()
 
 static func of_read(command: String) -> CommandPress:
 	var press := CommandPress.new()

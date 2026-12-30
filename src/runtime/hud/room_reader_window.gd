@@ -600,7 +600,7 @@ func _sync_fixture() -> void:
 		shell.set_controls(null, [])
 	_sync_post_tools()
 	var refresh_tip: String = "Read this room's %s" % kind if avail else "No readable board or fixture in this room"
-	shell.set_refresh_state(refresh_tip, avail, false, true)
+	shell.set_refresh_state(refresh_tip, avail, true)
 	write_button.disabled = not avail or kind != "notice board"
 	if not avail:
 		write_button.tooltip_text = "No board in this room to write on"

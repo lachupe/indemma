@@ -20,6 +20,8 @@ enum Outcome {
 
 const MANUAL_COOLDOWN_S: float = 2.0
 const DEFAULT_TIMEOUT_S: float = 8.0
+const CANCELLED: String = "cancelled"
+const SESSION_OVER: String = "session released"
 
 ## Default freshness windows in seconds per dataset kind.
 const FRESHNESS_S: Dictionary[String, float] = {
@@ -323,8 +325,8 @@ func reset_session() -> void:
 	_session_id += 1
 	_fresh_at.clear()
 	_last_dispatch_at.clear()
+	_cancel_deferred_all(SESSION_OVER)
 	_by_key.clear()
-	_deferred.clear()
 	if _active_terminal != null:
 		_active_terminal.state = DialogQuery.State.CANCELLED
 		_active_terminal = null
@@ -386,6 +388,8 @@ func request(query: DialogQuery) -> Dictionary:
 				existing.priority = query.priority
 			if existing.state == DialogQuery.State.DISMISSED:
 				existing.state = DialogQuery.State.PENDING
+			if existing.state == DialogQuery.State.DEFERRED:
+				existing.wait_in_queue()
 			return {"outcome": Outcome.ATTACHED, "query": existing, "reason": ""}
 
 	# Freshness check (bypassed by manual refresh or explicit non-cached queries).
@@ -453,9 +457,10 @@ func _enqueue_deferred(query: DialogQuery, reason: String) -> Dictionary:
 			if prev.window_id == query.window_id and prev.priority <= query.priority:
 				_deferred.remove_at(i)
 				_by_key.erase(prev.key)
-				prev.state = DialogQuery.State.CANCELLED
+				prev.drop_from_queue(DialogQuery.State.CANCELLED, CANCELLED)
 	query.state = DialogQuery.State.DEFERRED
 	query.defer_reason = reason
+	query.wait_in_queue()
 	query.created_at = now()
 	_deferred.append(query)
 	_by_key[query.key] = query
@@ -470,7 +475,7 @@ func _dispatch(query: DialogQuery) -> Dictionary:
 	if query.is_terminal_captured():
 		if not terminal_dispatcher.is_valid():
 			return _refuse(query, "Dialog query sender is unavailable.")
-		sent = TypedRead.flag_of(terminal_dispatcher.call(query), false)
+		sent = query.send_by(terminal_dispatcher)
 	if not sent:
 		return _refuse(query, "Not sent.")
 	var t: float = now()
@@ -501,7 +506,7 @@ func _dispatch(query: DialogQuery) -> Dictionary:
 	return {"outcome": Outcome.DISPATCHED, "query": query, "reason": ""}
 
 func _refuse(query: DialogQuery, reason: String, outcome: Outcome = Outcome.REFUSED) -> Dictionary:
-	query.state = DialogQuery.State.IDLE
+	query.drop_from_queue(DialogQuery.State.IDLE, reason)
 	query.error_reason = reason
 	query_refused.emit(query, reason)
 	if query.on_fail.is_valid():
@@ -601,7 +606,7 @@ func cancel_deferred_window(window_id: String) -> void:
 		if query.window_id == window_id:
 			_deferred.remove_at(i)
 			_by_key.erase(query.key)
-			query.state = DialogQuery.State.CANCELLED
+			query.drop_from_queue(DialogQuery.State.CANCELLED, CANCELLED)
 			changed = true
 	if changed:
 		queue_changed.emit()
@@ -615,7 +620,7 @@ func cancel_window(window_id: String) -> void:
 		if query.window_id == window_id:
 			_deferred.remove_at(i)
 			_by_key.erase(query.key)
-			query.state = DialogQuery.State.CANCELLED
+			query.drop_from_queue(DialogQuery.State.CANCELLED, CANCELLED)
 			changed = true
 	if _active_terminal != null and _active_terminal.window_id == window_id and _active_terminal.is_in_flight():
 		_active_terminal.state = DialogQuery.State.DISMISSED
@@ -630,23 +635,23 @@ func cancel_page(window_id: String, page_id: String) -> void:
 		if query.window_id == window_id and query.page_id == page_id:
 			_deferred.remove_at(i)
 			_by_key.erase(query.key)
-			query.state = DialogQuery.State.CANCELLED
+			query.drop_from_queue(DialogQuery.State.CANCELLED, CANCELLED)
 			changed = true
 	if changed:
 		queue_changed.emit()
 
-func _cancel_deferred_all() -> void:
+func _cancel_deferred_all(why: String = CANCELLED) -> void:
 	if _deferred.is_empty():
 		return
 	for query: DialogQuery in _deferred:
 		_by_key.erase(query.key)
-		query.state = DialogQuery.State.CANCELLED
+		query.drop_from_queue(DialogQuery.State.CANCELLED, why)
 	_deferred.clear()
 	queue_changed.emit()
 
 func drop_deferred(reason: String) -> void:
 	var dropped: Array[DialogQuery] = _deferred.duplicate()
-	_cancel_deferred_all()
+	_cancel_deferred_all(reason)
 	for query: DialogQuery in dropped:
 		query.state = DialogQuery.State.EXPIRED
 		query.error_reason = reason
@@ -680,8 +685,8 @@ func tick(delta: float = 0.0) -> void:
 		if waiting.is_defer_expired(t):
 			_deferred.remove_at(i)
 			_by_key.erase(waiting.key)
-			waiting.state = DialogQuery.State.EXPIRED
 			waiting.error_reason = "MUME has not answered the last question yet."
+			waiting.drop_from_queue(DialogQuery.State.EXPIRED, waiting.error_reason)
 			queue_changed.emit()
 			query_expired.emit(waiting)
 			if waiting.on_fail.is_valid():

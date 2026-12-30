@@ -38,7 +38,7 @@ const IDLE_PAUSE_MS: int = 300000
 const REFRESH_DELAY_MS: int = 1200
 ## The least time between two requests for the same listing.
 const ASK_GAP_MS: int = 3000
-const GIVE_UP_MS: int = 10000
+const REFRESH_KEPT_MS: int = 10000
 ## How long a pickup or drop waits for MUME's answer before another ground move may go (FIX.819): the answer, never a
 ## room listing, frees the Ground list.
 const GROUND_REPLY_MS: int = 5000
@@ -1909,7 +1909,7 @@ func refresh_scheduled(now: int) -> void:
 	if _refresh_due_ms == 0 or now < _refresh_due_ms:
 		return
 	var scheduled_ms: int = _refresh_due_ms - REFRESH_DELAY_MS
-	if now - scheduled_ms >= GIVE_UP_MS:
+	if now - scheduled_ms >= REFRESH_KEPT_MS:
 		_refresh_due_ms = 0
 		return
 	if operations.active:

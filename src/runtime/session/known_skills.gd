@@ -40,8 +40,6 @@ extends Node
 signal changed
 
 const REQUEST: String = "prac"
-## How long a request waits for its table before another may go.
-const ANSWER_SECONDS: float = 10.0
 
 ## A skill improved by use since the last table (MMapper.Char.Improved): its knowledge word may have moved. Name,
 ## lower case -> true; emptied by the next table.
@@ -85,8 +83,7 @@ var playing: bool = false
 var due: bool = false
 ## A room has come since the character came into the game.
 var room_seen: bool = false
-## When the request still unanswered went; -1 for none.
-var asked_at: float = -1.0
+var asked: CommandPress = null
 
 func _init() -> void:
 	name = "KnownSkills"
@@ -137,7 +134,7 @@ func take_table(fields: Dictionary) -> void:
 	take_sessions(fields)
 	received += 1
 	due = false
-	asked_at = -1.0
+	answer_asked({"status": "done"})
 	changed.emit()
 
 ## A skill improved by use: the one MUME named, else the one last used from a slot within IMPROVED_WINDOW.
@@ -171,8 +168,7 @@ func take_practised(fields: Dictionary) -> void:
 ## A teacher's table (MMapper.Guild.Teacher): what it shows sessions taken in, or any knowledge of, is known. It
 ## also answers a request that was made beside the teacher: nothing is outstanding any more.
 func take_teacher(fields: Dictionary) -> void:
-	var waited: bool = asked_at >= 0.0
-	asked_at = -1.0
+	var waited: bool = answer_asked({"status": "done"})
 	take_sessions(fields)
 	var kind: String = {"spells": "spell", "skills": "skill"}.get(str(fields.get("kind", "")), "")
 	var added: bool = false
@@ -272,7 +268,7 @@ func on_session_state(payload: Dictionary) -> void:
 		playing = false
 		due = false
 		room_seen = false
-		asked_at = -1.0
+		answer_asked({"status": "stopped", "reason": "left the game"})
 
 ## The request owed for coming into the game goes once the character's first room has come.
 func ask_if_due() -> void:
@@ -286,9 +282,14 @@ func request() -> bool:
 		changed.emit()
 	return went
 
-## Whether a request is unanswered and still waited for.
 func outstanding() -> bool:
-	return asked_at >= 0.0 and now() - asked_at < ANSWER_SECONDS
+	return asked != null and asked.waits()
+
+func answer_asked(reply: Dictionary) -> bool:
+	if not outstanding():
+		return false
+	asked.reply(reply)
+	return true
 
 ## Sends the quiet `prac` now, if a character is in the game and none is outstanding; false where it did not go.
 ## The one place a request leaves from: through QuietRead, as MMapper.Input.Quiet (the spec's
@@ -297,20 +298,21 @@ func outstanding() -> bool:
 func ask(source: String = "") -> bool:
 	if not playing or reader == null or (outstanding() and not (source.is_empty() and reader.holds(REQUEST))):
 		return false
+	var waited: CommandPress = asked
+	if not outstanding():
+		asked = CommandPress.of_read(REQUEST)
 	if reader.ask_dialog(REQUEST, on_read, source) == QuietRead.Way.NONE:
+		asked = waited
 		return false
 	sent += 1
-	asked_at = now()
 	return true
 
 ## MMapper.Input.Reply for the quiet `prac`: the read is over. The table itself came before it, as
 ## MMapper.Char.Skills or a teacher's (take_table(), take_teacher()); the reply's lines are not read here. Whatever
 ## the status, nothing is outstanding any more, and nothing is sent again by itself.
-func on_read(_reply: Dictionary) -> void:
-	if asked_at < 0.0:
-		return
-	asked_at = -1.0
-	changed.emit()
+func on_read(reply: Dictionary) -> void:
+	if answer_asked(reply):
+		changed.emit()
 
 func now() -> float:
 	return float(clock.call()) if clock.is_valid() else Time.get_ticks_msec() / 1000.0

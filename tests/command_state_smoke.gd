@@ -21,6 +21,9 @@ func run() -> void:
 	await check_operations()
 	await check_trade()
 	check_reads()
+	await check_queue()
+	await check_field()
+	check_skills()
 	if link != null:
 		link.free()
 	end_test(1 if failed else 0)
@@ -288,3 +291,90 @@ func check_reads() -> void:
 	read = CommandPress.of_read("info")
 	read.reply({"status": "done", "lines": ["OB: 60"]})
 	check(read.outcome() == O.DONE, "a read that came is done")
+
+func question(queries: DialogQueries, command: String) -> DialogQuery:
+	var meta: Dictionary = DialogQueries.classify_command(command)
+	return queries.build_query(str(meta["kind"]), command, {"args": str(meta["args"]), "window_id": "test", "page_id": str(meta["page_id"])})
+
+func check_queue() -> void:
+	open_link()
+	var busy: Array[bool] = [true]
+	var clock: Array[float] = [100.0]
+	var queries := DialogQueries.new()
+	root.add_child(queries)
+	queries.clock = func() -> float: return clock[0]
+	queries.terminal_busy_source = func() -> bool: return busy[0]
+	queries.terminal_dispatcher = func(query: DialogQuery) -> bool: return sink.send_dialog_query(query, false)
+	var button: Button = made_button()
+	CommandButton.send(button, raise_question.bind(queries, "who"))
+	check(CommandButton.awaits(button) and link.sent.is_empty(), "a question held behind another waits with its button")
+	busy[0] = false
+	queries.pump_deferred()
+	check(link.sent == ["who"] and CommandButton.awaits(button) and press_of(button).lines.size() == 1, "sent at last, the button follows the line that went")
+	tell(press_of(button), "done", {"ground": "words"})
+	check(not CommandButton.awaits(button) and press_of(button).outcome() == O.DONE, "and is free with its answer")
+	busy[0] = true
+	CommandButton.send(button, raise_question.bind(queries, "quests"))
+	clock[0] += DialogQueries.DEFAULT_TIMEOUT_S + 1.0
+	queries.tick()
+	check(not CommandButton.awaits(button) and press_of(button).words() == "Not sent: MUME has not answered the last question yet.",
+		"one that never left says so: %s" % press_of(button).words())
+	CommandButton.send(button, raise_question.bind(queries, "achievements"))
+	queries.cancel_window("test")
+	check(press_of(button).words() == "Not sent: cancelled.", "nor one taken back: %s" % press_of(button).words())
+	CommandButton.send(button, raise_question.bind(queries, "where"))
+	queries.reset_session()
+	check(press_of(button).outcome() == O.DROPPED, "nor one the session's end took")
+	queries.request(question(queries, "who"))
+	check(queries.deferred_queries().size() == 1 and queries.deferred_queries()[0].queued_press == null, "a question nobody pressed for holds no button")
+	button.free()
+	queries.free()
+	await settle(1)
+
+func check_field() -> void:
+	open_link()
+	var window := SkillIntelWindow.new()
+	root.add_child(window)
+	window.command_requested.connect(func(command: String) -> void: sink.send(command))
+	window.bind(null)
+	window.visible = true
+	window.show_tab("scout")
+	var north: Button = window.scout_buttons["north"]
+	north.pressed.emit()
+	check(link.sent == ["scout north"] and CommandButton.awaits(north) and north.disabled and not window.scout_buttons["east"].disabled,
+		"Scout north waits alone")
+	tell(press_of(north), "refused", {"answer": ["You are too tired."]})
+	check(not north.disabled and mark_of(north).visible and window.shell.status_label.text == "You are too tired.", "refused: the mark, and MUME's words in the foot")
+	window.show_tab("locate")
+	check(window.shell.status_label.text != "You are too tired.", "another tab forgets them")
+	check(window.locate_object_button.disabled, "Locate object wants a name")
+	window.locate_name.text = "ring"
+	window.field_page.sync_locate()
+	window.locate_object_button.pressed.emit()
+	window.field_page.sync_locate()
+	check(link.sent.back() == "cast 'locate' ring" and window.locate_object_button.disabled and not window.locate_life_button.disabled, "Locate object waits alone")
+	window.locate_name.text = ""
+	window.field_page.sync_locate()
+	tell(press_of(window.locate_object_button), "done", {"ground": "words"})
+	check(window.locate_object_button.disabled and not CommandButton.awaits(window.locate_object_button), "answered, it wants a name again")
+	window.show_tab("track")
+	window.track_room_button.pressed.emit()
+	check(CommandButton.awaits(window.track_room_button), "Track room waits")
+	link.set_state("disconnected")
+	check(not CommandButton.awaits(window.track_room_button) and not window.track_room_button.disabled, "a dropped link frees it")
+	window.free()
+	await settle(1)
+
+func check_skills() -> void:
+	var known := KnownSkills.new()
+	known.asked = CommandPress.of_read(KnownSkills.REQUEST)
+	check(known.outstanding(), "a read of the skills is waited for")
+	known.on_read({"status": "refused", "reason": "busy"})
+	check(not known.outstanding() and known.asked.outcome() == O.DROPPED, "its own reply ends it")
+	known.asked = CommandPress.of_read(KnownSkills.REQUEST)
+	known.take_table({"rows": []})
+	check(known.asked.outcome() == O.DONE, "and so does its table")
+	known.free()
+
+func raise_question(queries: DialogQueries, command: String) -> void:
+	queries.request(question(queries, command))

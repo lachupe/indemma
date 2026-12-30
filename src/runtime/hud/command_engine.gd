@@ -169,7 +169,7 @@ var _by_key: Dictionary[String, Dictionary] = {}
 ## Forgotten by rules_edited(): the `changed` signal, a layer set, restack().
 var _built: Array[Dictionary] = []
 var _events: Dictionary[String, Array] = {}
-var _waiting: Array[Dictionary] = []
+var _later_events: Array[Dictionary] = []
 var _in_event: bool = false
 var withheld: String = ""
 var _fresh: bool = false
@@ -484,7 +484,7 @@ func _leave(saved: Array) -> void:
 	_running -= 1
 	by_hand = saved[3]
 	if _running == 0:
-		_run_waiting()
+		_run_later_events()
 		return
 	_commands = saved[0]
 	_text = saved[1]
@@ -1815,19 +1815,19 @@ func hear_event(event: String, payload: Variant) -> int:
 		return 0
 	var context: Dictionary = GmcpValues.flat(EventNames.ROOT, payload)
 	if _running > 0:
-		if _waiting.size() < MAX_COMMANDS:
-			_waiting.append({"event": event, "context": context})
+		if _later_events.size() < MAX_COMMANDS:
+			_later_events.append({"event": event, "context": context})
 		return 0
 	return _run_event(event, context)
 
 func _hears_event(event: String) -> bool:
 	return EventNames.outside_play(event) or bool(listening.call())
 
-func _run_waiting() -> void:
-	if _waiting.is_empty():
+func _run_later_events() -> void:
+	if _later_events.is_empty():
 		return
-	var due: Array[Dictionary] = _waiting
-	_waiting = []
+	var due: Array[Dictionary] = _later_events
+	_later_events = []
 	var own: Array = [_commands, _text, _stopped]
 	for heard: Dictionary in due:
 		var event: String = heard["event"]

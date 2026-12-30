@@ -11,11 +11,14 @@ static func answer(within: Node, state: String = CommandLine.DONE, said: String 
 	for press: CommandPress in presses(within):
 		if not press.waits():
 			continue
-		for line: CommandLine in press.lines:
-			line.take({"state": state, "ground": "words", "answer": [said] if not said.is_empty() else []})
-		press.changed.emit()
+		end(press, state, said)
 		ended += 1
 	return ended
+
+static func end(press: CommandPress, state: String = CommandLine.DONE, said: String = "") -> void:
+	for line: CommandLine in press.lines:
+		line.take({"state": state, "ground": "words", "answer": [said] if not said.is_empty() else []})
+	press.changed.emit()
 
 static func presses(within: Node) -> Array[CommandPress]:
 	var found: Array[CommandPress] = []

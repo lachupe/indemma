@@ -800,13 +800,12 @@ func check_questions_in_turn(app: MapExplorer, dialogs: TextDialogs, link: Offli
 	link.sent.clear()
 	people.pressed.emit()
 	var window: SkillIntelWindow = dialogs.skill_intel
-	check(window.title.text == "People" and window.shell.status_label.text == PeoplePage.ASKING and window.refresh_button.disabled,
+	check(window.title.text == "People" and window.shell.status_label.text == PeoplePage.ASKING and not window.refresh_button.disabled,
 		"Who names its window and says that it asks: %s, %s" % [window.title.text, window.shell.status_label.text])
 	window.press_tab("where")
 	await settle(2)
 	check(dialogs.is_intel_on("where") and link.sent == ["who"], "Where waits for the answer to Who: %s" % [link.sent])
-	check((window.shell.status_label.text == PeoplePage.ASKING or window.shell.status_label.text.begins_with("Waiting"))
-		and window.refresh_button.disabled,
+	check((window.shell.status_label.text == PeoplePage.ASKING or window.shell.status_label.text.begins_with("Waiting")),
 		"and its page says so while it waits: %s" % window.shell.status_label.text)
 	link.terminal_output.emit("o HP:Fine>", "mud", true)
 	await settle(2)
@@ -884,7 +883,7 @@ func check_waiting_edges(app: MapExplorer, dialogs: TextDialogs, link: OfflineLi
 	window.people_page.search_input.text = "Ann"
 	window.people_page.submit_search()
 	await settle(2)
-	check(link.sent == ["who"] and window.refresh_button.disabled and window.people_page.detail_status.text.contains("Ann"),
+	check(link.sent == ["who"] and window.people_page.detail_status.text.contains("Ann"),
 		"a submitted name waits for Who, and Whois says so: %s, %s" % [link.sent, window.people_page.detail_status.text])
 	link.terminal_output.emit(who_reply, "mud", true)
 	await settle(2)
@@ -916,9 +915,12 @@ func check_waiting_edges(app: MapExplorer, dialogs: TextDialogs, link: OfflineLi
 	await settle(2)
 	check(link.sent == ["who"], "a scout refused while Who is awaited is never sent late: %s" % [link.sent])
 	window.scout_buttons["north"].pressed.emit()
-	check(window.scout_buttons["east"].disabled, "no second scout can be pressed meanwhile")
+	window.scout_buttons["east"].pressed.emit()
+	check(link.sent == ["who", "scout north"], "no second scout goes meanwhile: %s" % [link.sent])
 	link.terminal_output.emit("Two riders.\no HP:Fine>", "mud", true)
-	check(not window.scout_buttons["east"].disabled, "and it can again after the reply")
+	window.scout_buttons["east"].pressed.emit()
+	check(link.sent == ["who", "scout north", "scout east"], "and it goes again after the reply: %s" % [link.sent])
+	link.terminal_output.emit("Nobody.\no HP:Fine>", "mud", true)
 
 	begin.call()
 	dialogs.open_news_section("viewed")
@@ -967,8 +969,8 @@ func check_waiting_edges(app: MapExplorer, dialogs: TextDialogs, link: OfflineLi
 
 	begin.call()
 	window.press_tab("where")
-	dialogs.inputs.look(TextDialogs.WAIT_SECONDS + 1.0)
-	check(not window.refresh_button.disabled, "a question given up says so no longer")
+	dialogs.inputs.look(DialogQueries.DEFAULT_TIMEOUT_S + 1.0)
+	check(not app.readers.skill_intel.asking("where"), "a question given up says so no longer")
 	link.terminal_output.emit(who_reply, "mud", true)
 	await settle(2)
 	check(link.sent == ["who"], "and is never sent: %s" % [link.sent])

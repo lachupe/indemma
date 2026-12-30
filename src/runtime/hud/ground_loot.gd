@@ -24,7 +24,6 @@ const RoomContentsScript = preload("res://src/runtime/session/room_contents.gd")
 const REST_SECONDS: float = HoverCard.REST_SECONDS
 const OFFSET := HoverCard.OFFSET
 const EDGE: float = HoverCard.EDGE
-## How long a quiet look after a take waits for the reply of the take itself, in seconds.
 const LOOK_AFTER: float = 0.4
 ## How long after the quiet look's reply the listing it brought is taken as the server's word, where no listing came
 ## after the reply (MMapper may publish the listing before or after the reply), in seconds (FEAT.433).
@@ -47,6 +46,7 @@ var _shown: Node3D = null
 var _rest: float = 0.0
 var _last_pointer := Vector2(-1.0, -1.0)
 var _look_in: float = -1.0
+var _taken: CommandPress = null
 ## Counts down from the quiet look's reply to the dialog's settle(); -1 while no reply is awaited.
 var _settle_in: float = -1.0
 var _room: String = ""
@@ -187,10 +187,17 @@ func send_get(command: String) -> bool:
 		if dialog.visible:
 			dialog.receipt.dropped(ctx.commands.stopped_line())
 		return false
-	if not ctx.commands.send_to_mume(command):
+	var press: CommandPress = CommandPress.during(ctx.commands.send_to_mume.bind(command), "loot")
+	if not press.went:
 		return false
-	_look_in = LOOK_AFTER
+	_taken = press
+	press.changed.connect(look_when_taken)
+	look_when_taken()
 	return true
+
+func look_when_taken() -> void:
+	if not _taken.waits():
+		_look_in = LOOK_AFTER
 
 func look_again() -> void:
 	var reader: QuietRead = ctx.session.quiet if ctx != null else null

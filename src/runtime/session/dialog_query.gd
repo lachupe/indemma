@@ -58,6 +58,7 @@ var manual: bool = false
 var echo_line: bool = true
 var source: String = ""
 var state: State = State.IDLE
+var queued_press: CommandPress = null
 var created_at: float = 0.0
 var dispatched_at: float = -1.0
 var last_activity_at: float = -1.0
@@ -99,6 +100,25 @@ func is_in_flight() -> bool:
 
 func is_terminal_captured() -> bool:
 	return transport == Transport.TERMINAL
+
+func wait_in_queue() -> void:
+	if queued_press == null and CommandPress.under_way() != null:
+		queued_press = CommandPress.under_way()
+		queued_press.stand_in_queue(command)
+
+func send_by(dispatcher: Callable) -> bool:
+	if queued_press == null:
+		return TypedRead.flag_of(dispatcher.call(self), false)
+	var waited: CommandPress = queued_press
+	queued_press = null
+	return waited.leave_queue(func() -> bool: return TypedRead.flag_of(dispatcher.call(self), false))
+
+func drop_from_queue(to: State, why: String) -> void:
+	state = to
+	var waited: CommandPress = queued_press
+	queued_press = null
+	if waited != null:
+		waited.drop_queued(why.trim_prefix("Not sent. ").trim_suffix("."))
 
 func touch(now_s: float) -> void:
 	last_activity_at = now_s

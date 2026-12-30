@@ -16,7 +16,6 @@ const INTEL_GROUPS: Array[Array] = [
 const WAITS: PackedStringArray = ["who", "where", "whois", "quests", "achievements", "weather"]
 const PEOPLE_SECONDS: float = 30.0
 const PEOPLE_BEAT_SECONDS: float = 1.0
-const WAIT_SECONDS: float = DialogQueries.DEFAULT_TIMEOUT_S
 const WIN_INTEL: String = "skill_intel"
 const WIN_GLOBAL: String = "global_reader"
 const WIN_ROOM: String = "room_reader"

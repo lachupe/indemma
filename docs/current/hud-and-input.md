@@ -829,6 +829,15 @@ it: `tests/architecture_smoke.gd` counts such lists as `awaited_answers`.
 - **Unclear** is never called failed. A late answer from the core changes it to done or refused, and the button and
   the words follow. After an unclear purchase the shop's Buy reads "Buy again", with "This may buy a second one."; buying more
   than one piece asks once.
+- **A window's foot.** `WindowShell.send(button, sender)` is the press of the People, Journal, Field and reader windows:
+  Refresh, Track room, the scouts, the locates and the buttons in their rows. Only the button pressed waits; a list the
+  window reads of itself holds none. A failed end stands in the foot in place of the window's own words until the next
+  press or tab. A question held behind another one (`DialogQueries`) keeps its button waiting; one that never
+  leaves ends as "Not sent". Refresh skills follows the reply of its own quiet read, Refresh trophies its request to MMapper.
+- **Labels and loot.** No second label goes while the first waits (`TargetState.label_waiting()`). After a take the
+  floor is looked at again when the take has ended, not a fixed time after the press.
+- **The account menu** is the exception: the core lists none of its lines, so `HudStyle.account_menu_wait()` gives its
+  Refresh back after 8 s where the list does not come.
 - **Free at once.** A line the core never lists (before the game, while typing is hidden) holds nothing. A link that
   drops ends every wait as unclear.
 

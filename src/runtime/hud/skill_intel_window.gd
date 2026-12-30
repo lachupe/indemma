@@ -471,13 +471,7 @@ func _sync_asking() -> void:
 
 func _sync_refresh_button() -> void:
 	var tip: String = REFRESH_TIPS.get(active_tab, "Refresh")
-	var pending: bool = false
-	if state != null:
-		if active_tab == "whois":
-			pending = state.asking("whois") or state.asking(PlayerList.WHO)
-		elif active_tab in [PlayerList.WHO, PlayerList.WHERE, "quests", "achievements"]:
-			pending = state.asking(active_tab)
-	shell.set_refresh_state(tip, true, pending, true)
+	shell.set_refresh_state(tip)
 
 func _sync_shell_status() -> void:
 	match active_module:

@@ -255,8 +255,9 @@ func press_label() -> void:
 	var command: String = targets.label_command()
 	if command.is_empty() or targets.aim_held():
 		return
-	if dispatch(command):
-		targets.label_asked(command)
+	var press: CommandPress = CommandPress.during(dispatch.bind(command), "label")
+	if press.went:
+		targets.label_asked(command, press)
 		refresh()
 
 func has_ff() -> bool:
@@ -269,8 +270,8 @@ func press_label_ff() -> void:
 	var command: String = targets.label_line(targets.target_id(), FF_LABEL)
 	if command.is_empty() or targets.aim_held():
 		return
-	if dispatch(command):
-		targets.label_asked(command)
+	if CommandButton.send(label_ff, dispatch.bind(command), CommandButton.Look.LIGHT):
+		targets.label_asked(command, CommandButton.joined(label_ff).press)
 		refresh()
 
 func press_target(label: String) -> void:
@@ -572,7 +573,7 @@ func target_view_state() -> Variant:
 	return [view.target(), view.casting] if view != null else null
 
 func timed() -> bool:
-	return (targets != null and not targets.label_pending.is_empty()) \
+	return (targets != null and targets.label_press != null) \
 		or (not saving.is_empty() and now() - _saving_since < SAVE_HOLD)
 
 func wait_step(_delta: float) -> bool:

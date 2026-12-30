@@ -270,7 +270,7 @@ func other_senders() -> void:
 	await answer_out()
 	# The player's own "Refresh skills" (KnownSkills.request()) is a click: no line.
 	from = console.lines_of("log").size()
-	app.session_controller.skills.asked_at = -1.0
+	app.session_controller.skills.asked = null
 	app.session_controller.quiet.queue.clear()
 	app.session_controller.skills.request()
 	check(log_since(from).is_empty(), "the player's Refresh skills writes none: %s" % [log_since(from)])

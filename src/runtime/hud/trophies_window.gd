@@ -5,7 +5,7 @@ extends "res://src/runtime/hud/trade_window.gd"
 # a size class List (WindowPlace.fit()) of ListRows under one HudStyle.list_head() (docs/current/ui-style.md 9; the Fable
 # review of 2026-12-03, T1-T4): the name first, the kills, the knowledge as a Meter. A click on a column's head sorts by
 # it (again turns the order round); the search and the Players chip narrow it and ask nobody. Refresh, in the head,
-# asks for `char.trophies` and waits (HudStyle.pending()) while it is asked. Players (MUME's `#` names) are marked "●".
+# asks for `char.trophies` and waits while it is asked. Players (MUME's `#` names) are marked "●".
 # The list is long, so it is the pager's main case: MMapper pages through it, and a list it could not finish says so
 # beside Refresh ("List cut short", `warning`).
 #
@@ -205,9 +205,6 @@ func shown_names() -> PackedStringArray:
 	return names
 
 func update_buttons() -> void:
-	HudStyle.pending(refresh_button, false)
 	enable(refresh_button, "char.trophies")
 	if refresh_button.tooltip_text.is_empty():
 		refresh_button.tooltip_text = "Refresh trophies"
-	if status.is_pending():
-		HudStyle.pending(refresh_button, true)

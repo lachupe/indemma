@@ -1170,8 +1170,9 @@ func label_figure(args: String, context: Dictionary) -> void:
 		return
 	if targets.aim_held(id):
 		return
-	if session_controller.sink.send(line):
-		targets.label_asked(line, id)
+	var press: CommandPress = CommandPress.during(session_controller.sink.send.bind(line), "label")
+	if press.went:
+		targets.label_asked(line, press, id)
 
 ## #card [WORD]: the card of the clicked thing, or of the figure WORD names.
 func card(args: String, context: Dictionary) -> void:

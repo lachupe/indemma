@@ -525,7 +525,7 @@ const LIST_ROW: float = 24.0
 const LIST_ROW_PICTURE: float = 28.0
 const HOVER_ALPHA: float = 0.12
 const RULE_ALPHA: float = 0.45
-const PENDING_SECONDS: float = 8.0
+const MENU_WAIT_SECONDS: float = 8.0
 const PENDING: StringName = &"hud_pending"
 const HELD_ALPHA: float = 0.7
 
@@ -598,22 +598,22 @@ static func tile(name_of: String, figure: String) -> Control:
 	box.add_child(key)
 	return box
 
-static func pending(control: Control, on: bool) -> void:
+static func account_menu_wait(control: Control, on: bool) -> void:
 	hold(control, on)
 	if control == null or not is_instance_valid(control):
 		return
-	var timer: Timer = control.get_node_or_null(^"PendingTimer") as Timer
+	var timer: Timer = control.get_node_or_null(^"MenuWaitTimer") as Timer
 	if not on:
 		if timer != null:
 			timer.stop()
 		return
 	if timer == null:
 		timer = Timer.new()
-		timer.name = "PendingTimer"
+		timer.name = "MenuWaitTimer"
 		timer.one_shot = true
-		timer.timeout.connect(HudStyle.pending.bind(control, false))
+		timer.timeout.connect(HudStyle.account_menu_wait.bind(control, false))
 		control.add_child(timer, false, Node.INTERNAL_MODE_BACK)
-	timer.wait_time = PENDING_SECONDS
+	timer.wait_time = MENU_WAIT_SECONDS
 	timer.autostart = true
 	if timer.is_inside_tree():
 		timer.start()
@@ -636,6 +636,12 @@ static func hold(control: Control, on: bool) -> void:
 	else:
 		button.disabled = bool(control.get_meta(&"hud_pending_was_disabled", false))
 		control.remove_meta(&"hud_pending_was_disabled")
+
+static func allow(button: BaseButton, on: bool) -> void:
+	if button.has_meta(PENDING):
+		button.set_meta(&"hud_pending_was_disabled", not on)
+	else:
+		button.disabled = not on
 
 static func foot_line(control: Control, on: bool) -> void:
 	var line: ColorRect = control.get_node_or_null(^"PendingLine") as ColorRect

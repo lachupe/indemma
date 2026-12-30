@@ -402,7 +402,7 @@ func on_package(package: String, payload: Variant) -> void:
 			build_sorts()
 		Protocol.MMAPPER_ACCOUNT_CHARS:
 			chars = fields
-			HudStyle.pending(refresh_account, false)
+			HudStyle.account_menu_wait(refresh_account, false)
 			build_rows()
 			if _awaiting_create:
 				if paging() and not answer_pager("q", true):
@@ -456,7 +456,7 @@ func _enter_play() -> void:
 	notice.visible = false
 	hide_info()
 	clear_waiting()
-	HudStyle.pending(refresh_account, false)
+	HudStyle.account_menu_wait(refresh_account, false)
 
 func forget() -> void:
 	game = ""
@@ -477,7 +477,7 @@ func forget() -> void:
 	notice.visible = false
 	hide_info()
 	build_sorts()
-	HudStyle.pending(refresh_account, false)
+	HudStyle.account_menu_wait(refresh_account, false)
 	build_rows()
 	update_visible()
 
@@ -487,7 +487,7 @@ func ask_list() -> void:
 	list_sent = bool(send.call("list"))
 	if list_sent:
 		say_auto("list")
-		HudStyle.pending(refresh_account, true)
+		HudStyle.account_menu_wait(refresh_account, true)
 
 func say_auto(said: String) -> void:
 	if note.is_valid():
@@ -531,7 +531,7 @@ func refresh() -> void:
 		send_account()
 	elif not send_line("list"):
 		return
-	HudStyle.pending(refresh_account, true)
+	HudStyle.account_menu_wait(refresh_account, true)
 
 func sort_by(word: String) -> void:
 	if word.is_empty() or viewing or creating:

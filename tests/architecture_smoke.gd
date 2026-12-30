@@ -195,7 +195,7 @@ const KINDS: Dictionary[String, String] = {
 	"map_bake_baking": "\\bBakeFolder\\.baking\\(",
 	"hud_colour_literal": "\\bColor\\.(?:html|from_hsv|from_string|hex)\\(|\\bColor8?\\(\\s*(?:[-+]?\\.?[0-9]|\"#?[0-9A-Fa-f]{3,8}\")|\\bColor\\.[A-Z][A-Z_]*\\b|#[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?\\b",
 	"discovery_reach": "(?<!\\bapp)(?<!\\bexplorer)(?<!\\bedge)\\.discovery\\b(?!\\s*=[^=])|\\.discovery\\s*=\\s*DiscoveryPolicy\\b",
-	"awaited_answers": "\\bHudStyle\\.pending\\(|\\bsettle_pending\\(|\\b(?:const|var)\\s+_?(?:AWAIT|PENDING|WAIT|ANSWER|FIRST_ANSWER|COSTLY_ANSWER|GIVEN?_UP|WAIT_GIVE_UP)_(?:SECONDS|MS|S)\\b|^var\\s+_?(?:pending|waiting|awaiting|awaited|asked|unanswered)\\w*\\s*(?::\\s*(?:Dictionary|Array)\\b(?!\\[String, CommandPress\\])|:?=\\s*[\\[{])",
+	"awaited_answers": "\\bHudStyle\\.account_menu_wait\\(|\\bsettle_pending\\(|\\b(?:const|var)\\s+_?(?:AWAIT|PENDING|WAIT|MENU_WAIT|ANSWER|FIRST_ANSWER|COSTLY_ANSWER|GIVEN?_UP|WAIT_GIVE_UP)_(?:SECONDS|MS|S)\\b|^var\\s+(?!_?asked\\s*:\\s*Dictionary\\[String, bool\\])_?(?:pending|waiting|awaiting|awaited|asked|unanswered)\\w*\\s*(?::\\s*(?:Dictionary|Array)\\b(?!\\[(?:String, CommandPress|Array|Chip)\\])|:?=\\s*[\\[{])",
 	"hud_colour_const": "\\bHudStyle\\.(?:GROUND|DENSE|EDGE|TEXT|DIM|TITLE|WARNING|DANGER|ACCENT|SOFT|FAINT)\\b",
 }
 
@@ -500,9 +500,11 @@ func check_discovery_swap() -> void:
 func check_awaited_answers() -> void:
 	var rx := RegEx.create_from_string(KINDS["awaited_answers"])
 	for line: String in ["var pending: Dictionary = {}", "var _asked: Dictionary[String, Dictionary] = {}", "const AWAIT_SECONDS: float = 5.0",
-			"const PENDING_SECONDS: float = 8.0", "	settle_pending()", "HudStyle.pending(button, true)", "var awaiting: Array[String] = []"]:
+			"const PENDING_SECONDS: float = 8.0", "const MENU_WAIT_SECONDS: float = 8.0", "	settle_pending()", "HudStyle.account_menu_wait(button, true)", "var awaiting: Array[String] = []",
+			"var pending: Dictionary[String, bool] = {}", "var _waiting: Array[Dictionary] = []"]:
 		check(rx.search(line) != null, "awaited_answers counts %s" % line)
 	for line: String in ["var _asked: Dictionary[String, CommandPress] = {}", "CommandButton.awaits(button)", "var _asked: bool = false",
+			"var _asked: Dictionary[String, bool] = {}", "var waiting: Array[Array] = []", "var waiting_chips: Array[Chip] = []",
 			"HudStyle.hold(control, waits)"]:
 		check(rx.search(line) == null, "awaited_answers leaves %s alone" % line)
 

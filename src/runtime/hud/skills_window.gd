@@ -177,14 +177,19 @@ func bind_skills(source: KnownSkills) -> void:
 
 func open() -> void:
 	DialogStack.present(self)
+	if not status.is_pending():
+		status.clear()
 	rebuild()
 
-## Asks MUME for its table again, quietly; the summary says when it could not go.
 func refresh() -> void:
-	if skills == null or not skills.request():
-		say("Not sent: no character in the game, or a request is still out.", HudStyle.ink(null, &"warning"))
-	else:
-		say("Asked MUME for the list…")
+	if CommandButton.awaits(refresh_button):
+		return
+	status.clear()
+	if skills == null or not (skills.request() or skills.outstanding()):
+		status.dropped("Not sent: no character in the game, or another request is still out.")
+		return
+	CommandButton.follow(refresh_button, skills.asked)
+	status.follow(skills.asked, "Asked MUME for the list…", "The list is up to date.")
 
 func _set_role_filter(mode: String) -> void:
 	role_filter = mode
@@ -376,12 +381,9 @@ func rebuild() -> void:
 	list_head.visible = count > 0
 	show_details()
 	summary.text = summary_text(count)
-	if skills != null and skills.known and not skills.outstanding():
+	if skills != null and skills.known and not skills.outstanding() and status.press == null:
 		say("")
-	HudStyle.pending(refresh_button, false)
-	refresh_button.disabled = skills == null
-	if skills != null and skills.outstanding():
-		HudStyle.pending(refresh_button, true)
+	HudStyle.allow(refresh_button, skills != null)
 
 ## One line's row: the name (with a mark when improved by use), the word, the percentage as a meter, mana and casting;
 ## dim while not being trained; its card the hover card (K3).

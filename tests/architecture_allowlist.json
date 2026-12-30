@@ -578,24 +578,13 @@
 		},
 		"awaited_answers": {
 			"res://src/runtime/hud/account_screen.gd": 6,
-			"res://src/runtime/hud/command_engine.gd": 1,
-			"res://src/runtime/hud/config_tree.gd": 1,
-			"res://src/runtime/hud/field_page.gd": 4,
-			"res://src/runtime/hud/group_frames.gd": 1,
-			"res://src/runtime/hud/guide/guide.gd": 1,
 			"res://src/runtime/hud/hud_style.gd": 1,
-			"res://src/runtime/hud/inventory.gd": 1,
 			"res://src/runtime/hud/inventory_model.gd": 2,
 			"res://src/runtime/hud/login_dialog.gd": 1,
 			"res://src/runtime/hud/loot_dialog.gd": 1,
 			"res://src/runtime/hud/shop_window.gd": 2,
-			"res://src/runtime/hud/skills_window.gd": 2,
-			"res://src/runtime/hud/text_dialogs.gd": 1,
 			"res://src/runtime/hud/thing_card.gd": 1,
-			"res://src/runtime/hud/trade_window.gd": 1,
-			"res://src/runtime/hud/trophies_window.gd": 2,
-			"res://src/runtime/hud/window_shell.gd": 1,
-			"res://src/runtime/hud/zone_notice.gd": 1
+			"res://src/runtime/hud/trade_window.gd": 1
 		}
 	},
 	"reasons": {
@@ -917,25 +906,14 @@
 			"res://src/runtime/session/json_store.gd": "write_out(): inside IoQueue.run(), on the writer's thread."
 		},
 		"awaited_answers": {
-			"res://src/runtime/hud/account_screen.gd": "HudStyle.pending()'s 8 s timer, left for a request the core does not list or FEAT.719 did not name; it goes when that request follows a CommandPress.",
-			"res://src/runtime/hud/command_engine.gd": "Not a wait for a command: a name the pattern also finds.",
-			"res://src/runtime/hud/config_tree.gd": "Not a wait for a command: a name the pattern also finds.",
-			"res://src/runtime/hud/field_page.gd": "HudStyle.pending()'s 8 s timer, left for a request the core does not list or FEAT.719 did not name; it goes when that request follows a CommandPress.",
-			"res://src/runtime/hud/group_frames.gd": "Not a wait for a command: a name the pattern also finds.",
-			"res://src/runtime/hud/guide/guide.gd": "Not a wait for a command: a name the pattern also finds.",
-			"res://src/runtime/hud/hud_style.gd": "HudStyle.pending()'s 8 s timer, left for a request the core does not list or FEAT.719 did not name; it goes when that request follows a CommandPress.",
-			"res://src/runtime/hud/inventory.gd": "The list that shows what a move did (an item list, not a command's end); the command itself is followed by its CommandPress.",
+			"res://src/runtime/hud/account_screen.gd": "The account menu before the game: the core lists none of its lines, so HudStyle.account_menu_wait() frees the button after 8 s.",
+			"res://src/runtime/hud/hud_style.gd": "The account menu before the game: the core lists none of its lines, so HudStyle.account_menu_wait() frees the button after 8 s.",
 			"res://src/runtime/hud/inventory_model.gd": "The list that shows what a move did (an item list, not a command's end); the command itself is followed by its CommandPress.",
 			"res://src/runtime/hud/login_dialog.gd": "The login lines carry no id: the core lists nothing before the game.",
 			"res://src/runtime/hud/loot_dialog.gd": "The list that shows what a move did (an item list, not a command's end); the command itself is followed by its CommandPress.",
 			"res://src/runtime/hud/shop_window.gd": "One request to MMapper by its own id, ended by MMapper.Trade.Operation; no clock.",
-			"res://src/runtime/hud/skills_window.gd": "HudStyle.pending()'s 8 s timer, left for a request the core does not list or FEAT.719 did not name; it goes when that request follows a CommandPress.",
-			"res://src/runtime/hud/text_dialogs.gd": "The dialog query's own limit (DialogQueries).",
 			"res://src/runtime/hud/thing_card.gd": "One request to MMapper by its own id, ended by MMapper.Trade.Operation; no clock.",
-			"res://src/runtime/hud/trade_window.gd": "One request to MMapper by its own id, ended by MMapper.Trade.Operation; no clock.",
-			"res://src/runtime/hud/trophies_window.gd": "HudStyle.pending()'s 8 s timer, left for a request the core does not list or FEAT.719 did not name; it goes when that request follows a CommandPress.",
-			"res://src/runtime/hud/window_shell.gd": "HudStyle.pending()'s 8 s timer, left for a request the core does not list or FEAT.719 did not name; it goes when that request follows a CommandPress.",
-			"res://src/runtime/hud/zone_notice.gd": "Not a wait for a command: a name the pattern also finds."
+			"res://src/runtime/hud/trade_window.gd": "One request to MMapper by its own id, ended by MMapper.Trade.Operation; no clock."
 		}
 	},
 	"typing": {

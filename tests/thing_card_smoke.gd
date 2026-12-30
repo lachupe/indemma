@@ -121,17 +121,18 @@ func the_clicks(at: Vector2, what: String) -> void:
 		"the second click of a double %s sends one label, keeps the dialog and examines no more: %s" % [what, link.sent])
 	app.examine_popup.close()
 	link.sent.clear()
+	targets.label_press = CommandPress.of_read("label")
 	await click_at(at)
 	await click_at(at, MOUSE_BUTTON_LEFT, true)
 	check(labels_sent().is_empty(), "a double %s while a label is pending sends no label: %s" % [what, link.sent])
-	targets.label_pending = {}
+	targets.label_press = null
 	app.examine_popup.close()
 	link.sent.clear()
 	await click_at(at)
 	await click_at(at, MOUSE_BUTTON_LEFT, true)
 	var second: PackedStringArray = labels_sent()
 	check(second.size() == 1 and second[0] != first[0], "another double %s gives another word: %s, %s" % [what, first, second])
-	targets.label_pending = {}
+	targets.label_press = null
 	app.examine_popup.close()
 	link.sent.clear()
 	await click_at(at, MOUSE_BUTTON_RIGHT)
@@ -141,7 +142,7 @@ func the_clicks(at: Vector2, what: String) -> void:
 	check(marks.target_ring != null and marks.target_ring.visible, "and the figure wears the target's ring")
 	check(attacks_sent().is_empty(), "no click attacks: %s" % [link.sent])
 	targets.select(selected)
-	targets.label_pending = {}
+	targets.label_press = null
 	quiet.stop()
 	app.examine_popup.close()
 	link.sent.clear()
@@ -149,7 +150,7 @@ func the_clicks(at: Vector2, what: String) -> void:
 
 func press_row_twice(people: RoomList, first: int, between: Array) -> void:
 	app.examine_popup.close()
-	app.combat.targets.label_pending = {}
+	app.combat.targets.label_press = null
 	link.sent.clear()
 	var at: Vector2 = row_point(people, first)
 	await click_at(at)
@@ -158,7 +159,7 @@ func press_row_twice(people: RoomList, first: int, between: Array) -> void:
 	await click_at(at, MOUSE_BUTTON_LEFT, true)
 
 func restore_street(street: Array) -> void:
-	app.combat.targets.label_pending = {}
+	app.combat.targets.label_press = null
 	app.examine_popup.close()
 	link.feed([ProtocolFrames.room_chars_set(street)])
 	await figures_still([ORC, ORC2, KEEPER, GANDALF, BOROMIR], "the street stands as it was")
