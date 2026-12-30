@@ -127,9 +127,13 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- The hedges on the Curving Bridge (105229) are small-leaved greenery, not green balls and not a few big angular leaves; the white blooms read as flowers at the reported camera and up close.
-- "Tree stuff": the bushes that touch the bridge no longer look like dark jagged blobs beside it, or the report says which model they are and why they stay.
-- The bridge stays walkable, its triangles stay within the limit bridge_arch_smoke holds, nothing else in the room moves.
+The user chose “Slim white stone throughout, carved rails on the stairs and arch, flowering hedges on the curve”. This expands the original hedge request to the entire crossing.
+
+- Before construction, reconcile room descriptions with a measured plan and section. Include the two lower rooms, lawn strip, both stair runs, footprint of each deck, all exits and actual sources of ground, greenery and wall geometry.
+- From the High Garden follow 105221 UP to 105228, east to 105229 and DOWN to the Winding Building 105224. Verify the return and ground approaches. Keep the connections and usable landings. Match the white stone at both stair heads and the joint of the narrow arch and curve. Verify support from below.
+- Preserve the leafy 30c9ad9710 hedge and white blooms on the curve alone. Verify both faces, seams, late model loading, shader warm-up and bridge_arch_smoke cost. Reject the spiky version. Identify and resolve the adjacent tree clumps against the room descriptions.
+- Show a long oval High Garden with white seating and statuary, flower-covered climbing frames and a flowered banister. Retain the real Winding Building facade. Finish garden boundaries and account for the strip between them. No extra dry-bed sheet above an occupied floor, floating house panels, abrupt wall ends or new through-exit.
+- Check the original camera, both stair approaches and lower view after the relevant bake. Verify against a dry crossing and a water crossing elsewhere before changing a shared ground rule.
 
 ## Processing and acceptance
 
