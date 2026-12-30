@@ -1,15 +1,19 @@
 from __future__ import annotations
 
 import colorsys
+import gzip
 import itertools
 import json
 import math
 import os
 import random
+import struct
 import unittest
+import zlib
 from unittest import mock
 
 from bake.edges import plots_beside
+from bake.shared import game_file
 from tools.house_lab import bree, bree_crowns, checks, laid_town, plan, plan_audit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -61,7 +65,46 @@ def shared(a, b):
     return min(min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1]))
 
 
+def _load_bree_world(crown_rooms):
+    with gzip.open(laid_town.WORLD / "edges.json.gz", "rb") as handle:
+        edges_doc = json.load(handle)
+    frames = edges_doc.get("frames", {})
+    towns = {frame: frames[frame] for frame in bree_crowns.TOWN_FRAMES if frame in frames}
+    rooms_doc = game_file.read_file(str(laid_town.WORLD / "rooms.var"))
+    rt = rooms_doc["tables"]["rooms"]
+    starts = rt["starts"]
+    raw_bytes = rt["bytes"]
+    base = rooms_doc["defaults"][rt["defaults"]] if rt.get("defaults") else {}
+    rooms = {}
+    for rid in crown_rooms:
+        idx = rt["index"].get(rid)
+        if idx is not None:
+            chunk = raw_bytes[starts[idx]:starts[idx + 1]]
+            if rt.get("packed") == game_file.DEFLATE:
+                size = struct.unpack_from("<I", chunk, 0)[0]
+                chunk = zlib.decompress(chunk[4:])[:size]
+            row = dict(base)
+            row.update(game_file.decode(chunk))
+            rooms[rid] = row
+    town_rooms = {r for town in towns.values() for r in town["rooms"]}
+    ways_doc = game_file.read_file(str(laid_town.WORLD / "ways.var"))
+    sides = {}
+    for key, row in ways_doc.get("sides", {}).get("rows", {}).items():
+        if isinstance(row, dict) and "faces" in row and (town_rooms & {face["room"] for face in row["faces"].values()}):
+            sides[key] = row
+    return towns, sides, rooms
+
+
 class BreeCrownsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        with open(CROWNS_PATH, encoding="utf-8") as handle:
+            cls.doc = json.load(handle)
+        cls.crowns = cls.doc["crowns"]
+        with open(bree_crowns.OUT_PATH.parent / "materials.json", encoding="utf-8") as handle:
+            cls.materials = json.load(handle)["materials"]
+        crown_rooms = {r for c in cls.crowns.values() for r in c["rooms"]}
+        cls.towns, cls.sides, cls.rooms = _load_bree_world(crown_rooms)
     def test_a_way_does_not_merge_neighbouring_houses(self) -> None:
         plots = {str(i): [i, 0, 1, 1, 0, 0.3, 1, "", "roofed"] for i in range(1, 5)}
         plots["3"][8] = "open"
@@ -85,15 +128,11 @@ class BreeCrownsTest(unittest.TestCase):
                 near[0], near[0] + 1, near[1], near[1] + 1), strict=True))))
 
     def test_every_house_is_planned_for_the_room_the_layout_gives_it(self):
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            doc = json.load(handle)
-        towns, sides = laid_town.laid_out(bree_crowns.TOWN_FRAMES)
-        _, issues, _ = plan_audit.inspect_plans(doc, bree_crowns.plan_plots(towns), sides, laid_town.baked("rooms.json.gz")["rooms"])
+        _, issues, _ = plan_audit.inspect_plans(self.doc, bree_crowns.plan_plots(self.towns), self.sides, self.rooms)
         self.assertEqual(issues, [])
 
     def test_the_dainty_home_has_the_four_windows_its_words_tell_of(self) -> None:
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            row = json.load(handle)["crowns"]["117660"]
+        row = self.crowns["117660"]
         pieces = row["miniature_ground"] + row["placements"]
         self.assertEqual(4, sum(piece.get("part") == "blind_glass" for piece in pieces))
         towns = laid_town.baked("edges.json.gz")["frames"].values()
@@ -101,9 +140,8 @@ class BreeCrownsTest(unittest.TestCase):
         self.assertEqual([], list(windows_not_drawn(row, "117660", rooms)))
 
     def test_no_wall_enters_another_houses_space(self):
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            crowns = json.load(handle)["crowns"]
-        rows = bree_crowns.plan_plots(laid_town.laid_out(bree_crowns.TOWN_FRAMES)[0])
+        crowns = self.crowns
+        rows = bree_crowns.plan_plots(self.towns)
         relief = 0.05
 
         def plot(room):
@@ -139,9 +177,8 @@ class BreeCrownsTest(unittest.TestCase):
         self.assertGreater(len({face.paint for face in looks.values()}), 4)
 
     def test_strong_wall_colour_needs_the_rooms_words(self):
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            crowns = json.load(handle)["crowns"]
-        rooms = laid_town.baked("rooms.json.gz")["rooms"]
+        crowns = self.crowns
+        rooms = self.rooms
         hues = ((25, "red"), (70, "yellow"), (170, "green"), (265, "blue"), (361, "red"))
         for anchor, crown in crowns.items():
             colour = crown["finish"]["colour"]
@@ -154,8 +191,7 @@ class BreeCrownsTest(unittest.TestCase):
             self.assertTrue(any(word in rooms[room]["text"].split(" . ", 1)[1] for room in crown["rooms"]), f"{anchor} {colour} {word}")
 
     def test_a_live_side_is_framed_round_the_way_it_has(self):
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            crowns = json.load(handle)["crowns"]
+        crowns = self.crowns
         framed = 0
         for anchor, crown in crowns.items():
             for room, sides in crown.get("frames", {}).items():
@@ -169,9 +205,7 @@ class BreeCrownsTest(unittest.TestCase):
         self.assertGreater(framed, 100)
 
     def test_the_inns_one_board_is_the_streets_and_its_front_hangs_none(self):
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            crowns = json.load(handle)["crowns"]
-        self.assertEqual([anchor for anchor, crown in crowns.items() for p in crown["placements"] + crown["miniature_ground"] if p["part"] == "inn_sign"], [])
+        self.assertEqual([anchor for anchor, crown in self.crowns.items() for p in crown["placements"] + crown["miniature_ground"] if p["part"] == "inn_sign"], [])
 
     def test_exterior_boards_do_not_replace_the_indoor_finish(self) -> None:
         fixture = bree._westhill_house("sample", "Sample", 1, "plank", "warm_cream", "kopfband", "shuttered")
@@ -184,8 +218,7 @@ class BreeCrownsTest(unittest.TestCase):
         self.assertTrue(outside and outside.isdisjoint(inner))
 
     def test_ground_walls_start_at_the_room_floor_or_on_a_base_course(self) -> None:
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            crowns = json.load(handle)["crowns"]
+        crowns = self.crowns
         for anchor, crown in crowns.items():
             ground = crown["miniature_ground"]
             feet = [p for p in ground if p["part"] == "plinth"]
@@ -198,10 +231,8 @@ class BreeCrownsTest(unittest.TestCase):
                 self.assertGreaterEqual(round(wall["origin"][1] - wall["size"][1] / 2, 4), 0, anchor)
 
     def test_linings_belong_to_the_room_and_face(self) -> None:
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            crowns = json.load(handle)["crowns"]
-        with open(bree_crowns.OUT_PATH.parent / "materials.json", encoding="utf-8") as handle:
-            materials = json.load(handle)["materials"]
+        crowns = self.crowns
+        materials = self.materials
         exported = {}
         for plan_row in crowns.values():
             for rid, lining in plan_row.get("linings", {}).items():
@@ -225,10 +256,8 @@ class BreeCrownsTest(unittest.TestCase):
         self.assertEqual(exported["117682"]["faces"]["north"], {"lining": "stone"})
 
     def test_playable_ground_has_one_wall_and_door_owner(self) -> None:
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            doc = json.load(handle)
-        with open(os.path.join(ROOT, "data", "house_kit", "materials.json"), encoding="utf-8") as handle:
-            materials = json.load(handle)["materials"]
+        doc = self.doc
+        materials = self.materials
         for crown in doc["crowns"].values():
             for rid in crown["rooms"]:
                 self.assertNotIn(rid, doc.get("room_groups", {}))
@@ -246,8 +275,7 @@ class BreeCrownsTest(unittest.TestCase):
                 self.assertNotIn(piece["part"], ("door_leaf", "threshold", "plinth"))
 
     def test_crowns_file_has_prancing_pony_and_valid_pieces(self) -> None:
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            doc = json.load(handle)
+        doc = self.doc
         self.assertEqual(doc.get("schema"), "house-kit-crowns-1")
         self.assertEqual(doc.get("space"), bree_crowns.TOWN_FRAMES[0])
         crowns = doc.get("crowns") or {}
