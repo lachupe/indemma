@@ -10,12 +10,13 @@ verification: {"scenario": "A water room's answer is the same whatever room is a
 topic_plan: "self"
 fast_check: "test_room_facts"
 deep_check: "room_sky_smoke"
-stage: "in-progress"
+review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-30", "sha": "0c034a0eb269", "verdict": "land", "check": ["test_room_facts.py", "room_sky_smoke"], "remaining": "a look at room 112397 after the bake", "source": "<storage>/topics/hardening-1230/review-FIX.2254.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "handed-over"
 branch: "fix/2254-water-body-1230"
 worktree: "mume3d-hs-models"
+stage_note: "NEEDS BAKE, next planned bake only. @ 0c034a0eb2. Gate green but found_fresh_smoke, which waits for the package's found refresh; rehearsed: exactly mume:4083034 changes, then fresh and equivalence pass. handover_check refuses: no stored main result for that test."
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-models", "branch": "fix/2254-water-body-1230", "started": "2026-12-30T18:56:40Z"}
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-30", "sha": "0c034a0eb269", "verdict": "land", "check": ["test_room_facts.py", "room_sky_smoke"], "remaining": "a look at room 112397 after the bake", "source": "<storage>/topics/hardening-1230/review-FIX.2254.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2254 — Whether a water room lies under rock depends on which room is asked first, where ways lead one way
