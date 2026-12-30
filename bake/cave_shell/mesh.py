@@ -827,8 +827,9 @@ def by_void(f, px, py):
 
 def open_at(f, px, py):
     """Which outline points lie on a side a way crosses into a built room (fields.openings()): the shell's wall is left out between two of
-    them, the built room's own door and kit walls standing there."""
-    lines = getattr(f, "openings", [])
+    them, the built room's own door and kit walls standing there; not on a side whose way goes through a declared opening (openings.py),
+    which cuts the wall itself."""
+    lines = getattr(f, "unwalled", [])
     return f.near_lines(px, py, lines) < OPEN_NEAR if lines else np.zeros(np.shape(px), bool)
 
 

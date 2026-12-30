@@ -346,18 +346,15 @@ def strip(a, b, far, out):
 
 def feet(points, ids, out, depth, floor):
     """{id: the foot on the side of the line from points[id]}: points that stand within SPIKE of one another across the side (FOOT_SPIKE on
-    the floor, where the wall's foot runs in and out) share it, so that a cut that doubles back on itself over a face running square to the
-    side folds no two sheets onto one edge."""
-    made, at = {}, []
-    for i in ids:
-        foot = points[i] - out * depth[i]
-        within_it = FOOT_SPIKE if points[i][1] - floor < SPIKE else SPIKE
-        near = next((other for other in at if np.abs(foot - other).max() < within_it), None)
-        if near is None:
+    the floor, where the wall's foot runs in and out) share the foot nearest them, so that a cut that doubles back on itself over a face
+    running square to the side folds no two sheets onto one edge."""
+    own = {i: points[i] - out * depth[i] for i in ids}
+    within = {i: FOOT_SPIKE if points[i][1] - floor < SPIKE else SPIKE for i in ids}
+    at = []
+    for i, foot in own.items():
+        if not any(np.abs(foot - other).max() < within[i] for other in at):
             at.append(foot)
-            near = foot
-        made[i] = near
-    return made
+    return {i: min(at, key=lambda other: np.abs(foot - other).max()) for i, foot in own.items()}
 
 
 def lined(o, floor, holes):

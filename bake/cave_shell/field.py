@@ -1129,6 +1129,8 @@ class StoreyField:
         self.mouths = [(r, d, R.across(place, r.id, o, d)) for r, d, _w, o in ways if self.end(r, o, d) == R.OPEN_END]
         self.openings = [s for s in (into_built(place, r.id, o, d) for r, d, _w, o in ways) if s is not None]
         self.openings += [side for k, _other, side, _at in passage_openings(place) if k in ids]
+        holed = [into_built(place, r.id, o, d) for r, d, _w, o in ways if holes_through.covers(isles.of(self), *R.side_point(r, d), d)]
+        self.unwalled = [side for side in self.openings if side not in holed]
         blind = [(r, d) for r, d, _w, o in ways if R.end_of(place, r.id, o, d) == R.OUT_END and not self.beside_shell(r, o, d)]
         self.way_ends = [way_end(r, d) for r, d in blind]
         self.blind_ends = [(R.side_point(r, d), d, end_half(r)) for r, d in blind]

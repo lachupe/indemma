@@ -11,6 +11,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import isles, mesh, openings  # noqa: E402
+from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
 from tests.test_cave_shell import first_hit, heights_over, place, room  # noqa: E402
@@ -85,6 +86,16 @@ class Shape(unittest.TestCase):
         np.testing.assert_array_equal(openings.calm(halls, np.array([INSET, WIDE]), np.array([float(CELL), float(CELL)])), [0.0, 1.0])
 
 
+    def test_a_reveals_foot_line_does_not_double_back_where_the_cut_turns(self):
+        out = np.array((-1.0, 0.0, 0.0))
+        along = (89.0, 88.897, 88.756, 88.863)
+        points = np.array([(-102.0 + k, 0.0, z) for k, z in enumerate(along)])
+        made = openings.feet(points, range(len(points)), out, -points[:, 0] - 104.0, 0.0)
+        self.assertEqual(made[2][2], made[3][2])
+        got = [made[i][2] for i in np.argsort(along)]
+        self.assertEqual(got, sorted(got))
+
+
 class Hall(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -123,6 +134,30 @@ class Hall(unittest.TestCase):
         sill = (np.abs(mid[:, 1] - 8.0) < 0.01) & (-mid[:, 2] < self.y0 + INSET) & (np.abs(mid[:, 0] - self.x0 - CELL) < 4.0)
         self.assertTrue(sill.any())
         self.assertTrue((out[sill, 1] > 0.0).all())
+
+
+class WayThroughAnOpening(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        rooms = [room(i + 1, x, y, dark=DARK) for i, (x, y) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1)))]
+        p = place(rooms, [("1", "2"), ("1", "3"), ("2", "4"), ("3", "4")])
+        for r in p.rooms.values():
+            r.unseen = True
+        p.rooms["5"] = room(5, 0, 2, owner="built")
+        p.stubs.append(("3", R.STEP["north"], "open", "5"))
+        near = WIDE - 0.55
+        line = [LINE[0], LINE[1], LINE[2], (12, LINE[2][1]), (12, near), (4, near), (4, LINE[3][1]), LINE[3]]
+        row = {"rooms": ["1", "2", "3", "4"], "isles": [], "openings": [dict(BAY, at=CELL / 2)], "outline": [[x, y, 0] for x, y in line]}
+        p.isles = isles.isles_of(p.rooms, {}, p.links, {"hall": row})
+        cls.parts = mesh.build(StoreyField(p, 0))
+        cls.x0, cls.y0 = p.isles[0].boxes[0][:2]
+
+    def test_the_recess_behind_a_way_has_its_floor_and_back_all_across(self):
+        for east in np.arange(4.3, 12.0, 0.35):
+            with self.subTest(east=east):
+                start = (self.x0 + east, 2.0, -(self.y0 + WIDE - 4.0))
+                self.assertIsNotNone(first_hit(self.parts, start, (start[0], 2.0, -(self.y0 + WIDE + 12.0))))
+                self.assertTrue(heights_over(self.parts["floor"], self.x0 + east, self.y0 + WIDE + 4.0))
 
 
 if __name__ == "__main__":
