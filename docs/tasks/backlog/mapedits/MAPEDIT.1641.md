@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1641"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit and small map fixes"
+owner: "unassigned"
 request_id: "d7da48428bef72c26bb8a2dfce160c89"
 requested_at: "2026-12-29T14:11:07Z"
 reporter: "86c4c606"
@@ -16,8 +16,8 @@ fast_check: "test_side_stretch.py"
 deep_check: "picture of the reported view on the new bake"
 landed: "42f7335ac9fa 2026-12-30"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "Mapedit and small map fixes", "hardening-swarm"]
-stage: "shots"
-stage_note: "nothing to build: its side was baked away; judged from the picture of the baked world"
+user_word: {"quote": "Yes", "day": "2026-12-30", "source": "answer in the session Mapedit and small map fixes to: Can I close the false house front in Bree (MAPEDIT.1641) as fixed?", "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1641 — this window has nothing behind it, no house of anything
@@ -160,3 +160,9 @@ The landing ba3f8c9c9bf9 names it in a `Fixes:` trailer, but its rooms (117664) 
 ## Note 2026-12-30
 
 Picture of 2026-12-30 (main 595e56391a, storage/topics/mapfix-1230/shots/MAPEDIT.1641/117664-player.png): at the reported camera the window sits in a whole timber house with roof and side walls; no front stands alone. The baked side between 117665 and 117669 holds only plants now. verify_tickets.py refuses the pass because room 117664 itself did not change (its neighbour did), so it waits at shots for the user's word.
+
+## Closed by the user, 2026-12-30
+
+> Yes
+
+Source: answer in the session Mapedit and small map fixes to: Can I close the false house front in Bree (MAPEDIT.1641) as fixed?. Recorded by 2e348d3e-1bd7-53f9-a43e-a98404ee970d.
