@@ -5,6 +5,7 @@ extends "res://tests/test_support.gd"
 const Ceiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const Hall = preload("res://src/runtime/rooms/dwarven_hall.gd")
 const Graded = preload("res://src/runtime/rooms/graded_hall.gd")
+const MeshRays = preload("res://tests/mesh_rays.gd")
 const RAMP := "97313"
 const LEVEL: Array[String] = ["50", "97325", "97327"]
 
@@ -58,5 +59,11 @@ func run() -> void:
 	check(heads.size() == 1 and heads[0][0] == 3, "One beam, over the way south: %s" % [heads])
 	for head: Array in heads:
 		var level := Graded.reach(edge, Graded.at(3, head[1], 8.0), Graded.at(3, head[2], 8.0)).y
-		check(head[3] * TypedRead.num(plan, "scale", 1.0) - level >= 3.59, "The beam leaves the way south clear")
+		var scale := TypedRead.num(plan, "scale", 1.0)
+		var faces := Ceiling.mesh_for(plan).get_faces()
+		for step: int in range(1, 12):
+			for out: float in [0.5, 3.0, 5.5, 6.7, 6.9, 7.3, 7.7, 7.9]:
+				var point := Graded.at(3, lerpf(head[1], head[2], step / 12.0), out)
+				var clear := MeshRays.over(faces, Basis(Vector3.UP, -turn * PI / 2.0) * (point + Vector3.UP * level / scale)) * scale
+				check(clear >= 3.6 and clear < 7.0, "Rib, corbel and beam leave 3.6 m on the way south at %s: %.2f" % [point, clear])
 	end_test()

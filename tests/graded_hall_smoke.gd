@@ -5,6 +5,7 @@ const Ceiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const Hall = preload("res://src/runtime/rooms/dwarven_hall.gd")
 const Graded = preload("res://src/runtime/rooms/graded_hall.gd")
 const SpaceFixture = preload("res://tests/space_fixture.gd")
+const MeshRays = preload("res://tests/mesh_rays.gd")
 
 const ORIGIN := 1.5333
 const ALONG_51 := Vector2(-8.0, -1.6)
@@ -127,20 +128,16 @@ func check_mesh() -> void:
 	for turn: int in [0, 2]:
 		var turned := graded_plan(turn)
 		var faces := Ceiling.mesh_for(turned).get_faces()
-		for out: float in [6.9, 7.3, 7.7, 7.9]:
-			var point := Vector3(4.8, ORIGIN, out)
-			var clear := over(faces, Basis(Vector3.UP, -turn * PI / 2.0) * point)
-			check(clear >= 3.6 and clear < 6.0, "The way to 51 is clear to 3.6 m at %.1f: %.2f" % [out, clear])
-
-
-func over(faces: PackedVector3Array, from: Vector3) -> float:
-	var least := INF
-	for i: int in range(0, faces.size(), 3):
-		var hit: Variant = Geometry3D.ray_intersects_triangle(from, Vector3.UP, faces[i], faces[i + 1], faces[i + 2])
-		if hit is Vector3:
-			var at: Vector3 = hit
-			least = minf(least, at.y - from.y)
-	return least
+		for along: float in [1.9, 2.8, 3.7, 4.0, 4.3, 5.4, 6.6, 7.5]:
+			for out: float in [0.5, 3.0, 5.5, 6.7, 6.9, 7.3, 7.7, 7.9]:
+				var clear := MeshRays.over(faces, Basis(Vector3.UP, -turn * PI / 2.0) * Vector3(along, ORIGIN, out))
+				check(clear >= 3.6 and clear < 7.0, "Rib, corbel and beam leave 3.6 m on the way to 51 at %.1f, %.1f: %.2f" % [along, out, clear])
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		Graded.build(tool, turned, Vector2.ZERO)
+		var stone := tool.commit().get_aabb()
+		check(maxf(absf(stone.position.x), stone.end.x) <= 8.01 and maxf(absf(stone.position.z), stone.end.z) <= 8.01,
+			"The hall's stone keeps out of the rooms behind its walls: %s" % stone)
 
 
 func check_lamps() -> void:

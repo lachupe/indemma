@@ -6,8 +6,8 @@ const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
 const SINK := 0.05
 const LEAST := 0.02
 const STEP := 0.2
-const BODY := 0.52
-const CROWN := 0.81
+const BODY := 0.26
+const CROWN := 0.405
 const CROWN_TALL := 0.44
 const CROWN_DOWN := 0.28
 const HEAD_UNDER := 0.62
@@ -179,7 +179,7 @@ static func build(tool: SurfaceTool, plan: Dictionary, uv: Vector2) -> void:
 		var run: Vector3 = section[1] - section[0] + Vector3.UP * (plinth[4] - plinth[3])
 		tool.set_color(Color(0.9, 0.9, 0.9))
 		HouseKitCrown.append_box(tool, Vector3.ONE, Transform3D(Basis(run, Vector3.UP * PLINTH, section[2] * CROWN),
-			section[0] + run * 0.5 + Vector3.UP * (plinth[3] + PLINTH * 0.5)))
+			section[0] + run * 0.5 - section[2] * CROWN * 0.5 + Vector3.UP * (plinth[3] + PLINTH * 0.5)))
 	for post: Array in TypedRead.arr(grade, "posts"):
 		var section := section_of(plan, post[0], post[1], post[1])
 		DwarvenHall.support(tool, section[0] - section[2] * POST_OUT + Vector3.UP * post[2], post[3] - post[2], POST.x, POST.y, true, -section[2])
@@ -193,5 +193,5 @@ static func section_of(plan: Dictionary, side: int, from: float, to: float) -> A
 
 
 static func course(tool: SurfaceTool, section: Array[Vector3], bottom: float, top: float, depth: float, shade: float) -> void:
-	var centre := (section[0] + section[1]) * 0.5 + Vector3.UP * (bottom + top) * 0.5
+	var centre := (section[0] + section[1]) * 0.5 - section[2] * depth * 0.5 + Vector3.UP * (bottom + top) * 0.5
 	DwarvenHall.block(tool, centre, (section[1] - section[0]).abs() + Vector3.UP * (top - bottom) + section[2].abs() * depth, shade)
