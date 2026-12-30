@@ -1,22 +1,20 @@
 ---
 id: "FIX.1682"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 requests: ["4329683b6fabf8210fca4ba1e028da4f"]
 topic_plan: "self"
 verification: {"visual": "11473 west: the hut stands with its own door in scale; unfound a closed wall"}
 fast_check: "python3 -m unittest tests.test_gem_part_leaves"
 deep_check: "tests/gem_leaves_smoke.gd; shots of 11473 west after the bake"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-stage: "in-progress"
-branch: "fix/hut-door-1682-1225"
-worktree: "mume3d-hut-door-1682"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-hut-door-1682", "branch": "fix/hut-door-1682-1225", "started": "2026-12-25T03:53:32Z"}
 track: "House kit track"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # FIX.1682 — 11794 Brushy Grassland: the hut's door is far too big for the hut
@@ -75,3 +73,9 @@ Found by reading the edge table (data/world/edges.json.gz), not by a picture: th
 ## House kit check 2026-12-30
 
 Fix 16d150221f is on main. The door opening at 11794 east is now 2.0 x 2.7 m beside a hut 3.3 m high; it was 2.75 x 3.4 m. Read from the baked data, no new picture.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
