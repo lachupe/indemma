@@ -59,7 +59,8 @@ func run() -> void:
 		share.process_frame_work(1000.0)
 		share.took_records(200, {"rejected": [{"id": record.id, "reason": "too large"}]})
 		var named: String = "Performance report %s refused by the project's server: too large." % record.id
-		check(share.said.any(func(line: String) -> bool: return named in line) and not "#createticket" in "\n".join(share.said), "a refused report is named, not handed back as a ticket")
+		var told: String = "\n".join(share.said)
+		check(named in told and not "#createticket" in told, "a refused report is named, not handed back as a ticket")
 		IoQueue.flush_shared()
 		share.posted = {}
 		share.process_frame_work(1000.0)
