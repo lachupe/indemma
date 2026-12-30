@@ -366,6 +366,21 @@ func story() -> void:
 	occupants.set_viewer(Vector3(0.0, 0.0, 1.75), NORTH, true, Rect2(-2.8, -2.8, 5.6, 5.6), [Vector3(0.5, -1.0, 0.3)], NORTH, true)
 	seen.append(places(occupants))
 	say("story_places", str(seen))
+	var kept: Array[int] = []
+	for id: int in [710, 711, 712, 713]:
+		chars.apply_add({"id": id, "name": ["a wealthy merchant", "the innkeeper", "a smith's apprentice", "a ranger"][id - 710], "type": "npc", "position": "standing"})
+	occupants.role_spots = {"shopkeeper": Vector3(1.0, 0.0, -1.5), "innkeeper": Vector3(-1.0, 0.0, -1.5), "guildmaster": Vector3(0.0, 0.0, -2.0)}
+	occupants.relayout(false)
+	kept.append(places(occupants))
+	KeeperRoles.remember("an orc", "innkeeper")
+	occupants.relayout(false)
+	kept.append(places(occupants))
+	chars.apply_remove(711)
+	kept.append(places(occupants))
+	KeeperRoles.remember("an orc", "")
+	occupants.relayout(false)
+	kept.append(places(occupants))
+	say("keeper_places", str(kept))
 	await close(occupants)
 
 ## Headless frames: no renderer, so what is left is the scripts' and the animation's work.
