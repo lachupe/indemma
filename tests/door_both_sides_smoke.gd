@@ -66,7 +66,7 @@ func run() -> void:
 		return
 	end_test()
 
-func settle(id: String) -> bool:
+func shown_at(id: String) -> bool:
 	app.navigator.confirm_room(id, true)
 	if not await await_window(app.window):
 		return false
@@ -93,7 +93,7 @@ func a_path_way_takes_the_pointer(map: MapCatalogue) -> bool:
 	for end: Array in ends:
 		policy.visit(end[0])
 	for end: Array in ends:
-		if not await settle(end[0]):
+		if not await shown_at(end[0]):
 			return false
 		var view: MapRoomView = without_lid(end[0], end[1])
 		var camera: Camera3D = view.get_viewport().get_camera_3d()
@@ -108,7 +108,7 @@ func a_path_way_takes_the_pointer(map: MapCatalogue) -> bool:
 	for end: Array in ends:
 		app.discovery.learn_discovery_secret(end[0], end[1], "searched")
 	for end: Array in ends:
-		if not await settle(end[0]):
+		if not await shown_at(end[0]):
 			return false
 		var view: MapRoomView = without_lid(end[0], end[1])
 		var camera: Camera3D = view.get_viewport().get_camera_3d()
