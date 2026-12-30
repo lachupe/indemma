@@ -64,7 +64,7 @@ func crowns(map: MapCatalogue, aside: Vector3, spread: float) -> void:
 	var pose: Transform3D = groups[MALLORN][0]
 	var base: float = natural * pose.basis.y.length() * DressingKeepOuts.CROWN_BASE
 	check(base >= stands + DressingKeepOuts.HEAD_ROOM - 0.01, "A small mallorn's crown is raised over the head of one on the flet (%.2f m)" % base)
-	check_eq(pose.basis.x.length(), spread, "Its trunk stays as thick")
+	check(is_equal_approx(pose.basis.x.length(), spread), "Its trunk stays as thick")
 	check(left_of(map, "1", aside, (stands + 0.5) / natural, MALLORN) == 0, "A mallorn too short for that goes")
 	check(left_of(map, "1", aside, (stands - 0.5) / natural, MALLORN) == 1, "One wholly under the deck stays")
 
