@@ -118,6 +118,7 @@ func wall_by_wall() -> void:
 	var steps := draw.renew_steps(HOME_TILE)
 	check(steps.size() > 1, "the walls of a find are done one at a time")
 	steps.pop_front().call()
+	draw.outdated_tiles.erase(HOME_TILE)
 	draw.take_steps(HOME_TILE, steps)
 	DiscoveryPolicy.of(map).visit("home")
 	draw.follow_discovery()
@@ -138,7 +139,7 @@ func a_storey_not_shown() -> void:
 	draw.draw_under_body(AT_HOME, FrameBudget.new())
 	check_eq(draw.outdated_tiles, [UPSTAIRS] as Array[Vector4i], "a storey not shown is no work of the body's own frame")
 	turns_until_done(draw)
-	check(not draw.work_waits() and not SideKitDraw.outdated(draw.built[UPSTAIRS], map), "it has its turn after what is shown")
+	check(not draw.work_waits() and not SideKitDraw.outdated(draw.built[UPSTAIRS], map), "it has its turn in the slice")
 	draw.free()
 
 func run() -> void:
