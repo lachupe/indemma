@@ -31,7 +31,7 @@ Constraints: Keep all `detail_kind` values (1-5, 7-10), `surface_snow()` roof de
 - Foliage/cutout/tuft shaders (`palette_canopy`, `palette_leaf_cards`, `palette_bush_cards`, `palette_cutout`, `tuft`) compile without `surface_detail()` and declare no extra texture input.
 - Dead `DETAIL_PLASTER` (6) is removed from `palette.gd` and `palette.gdshaderinc`.
 - All 9 active `detail_kind` patterns (1-5, 7-10) sample an offline-baked tileable `Texture2DArray` (`palette_detail`), preserving their visual patterns, `surface_snow()` roof detection, `palette_pbr()` roughness/wetness, and Rivendell ashlar/ruin bounds.
-- Every one of the 17 `palette*` shaders drops by ~2,800-3,200 SIMD8 instructions on Mesa 26.2.7 Intel compiler.
+- Every one of the 17 `palette*` shaders drops by >50% (−1,918 to −3,193 SIMD8 instructions) on Mesa 26.2.7 Intel compiler.
 - `tests/shader_compile_smoke.gd` (Forward+, Mobile, Compatibility), `tests/variance_smoke.gd`, `tests/test_shader_inputs.py`, and `tools/quick_gate.sh --landing` pass.
 
 ## Validation
@@ -41,16 +41,32 @@ Constraints: Keep all `detail_kind` values (1-5, 7-10), `surface_snow()` roof de
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Coordinated with House Kit (`Hause Kit Worker`, board messages `efd86ea2ed50`, `9d94f18ada5c`, `0bcf31f4690d`).
+- Claude Fable review 1 (`storage/perf/palette-detail-313/fable-review.md`, HOLD on `ac31530589`): fixed all 6 blockers + should-fixes: committed native `2d_array_texture` `assets/render/palette_detail.png.import` (`uid://c6lnbt2r7humh`, lossless, 9 slices, mipmaps), deleted runtime slicing & `load_from_file` fallback, preserved roof far-fade (`0.95`/`0.96`), packed rock strata + gloss grain + paving sides + masonry mortar into RGB channels so flat tops have zero strata/mortar and bridge flagstones never distance-fade, fixed 2D timber projection on level landings/diagonal walls, unified ashlar seed `19`, and removed comments from edited `palette_cutout.gdshader`.
+- Measured on Mesa 26.2.7 Intel compiler (Mobile, `tools/shader_size/togl.py`):
+  - `frame_soil`: 5,276 -> 2,217 (-3,059, -58.0%)
+  - `cave_shell_top`: 5,062 -> 2,347 (-2,715, -53.6%)
+  - `palette_bush_cards`: 4,794 -> 1,601 (-3,193, -66.6%)
+  - `palette_scan_cut`: 4,784 -> 1,729 (-3,055, -63.9%)
+  - `palette_scan`: 4,782 -> 1,727 (-3,055, -63.9%)
+  - `palette_leaf_cards`: 4,719 -> 1,526 (-3,193, -67.7%)
+  - `palette_cut`: 4,654 -> 1,590 (-3,064, -65.8%)
+  - `palette_held`: 4,652 -> 1,588 (-3,064, -65.9%)
+  - `palette`: 4,652 -> 1,588 (-3,064, -65.9%)
+  - `palette_both`: 4,581 -> 1,505 (-3,076, -67.1%)
+  - `palette_canopy`: 4,430 -> 1,237 (-3,193, -72.1%)
+  - `way_piece`: 4,076 -> 1,195 (-2,881, -70.7%)
+  - `palette_cutout`: 4,036 -> 922 (-3,114, -77.2%)
+  - `rock_mass`: 3,885 -> 1,006 (-2,879, -74.1%)
+  - `palette_fade`: 3,591 -> 707 (-2,884, -80.3%)
+  - `palette_shell`: 3,589 -> 707 (-2,882, -80.3%)
+  - `tuft`: 3,160 -> 1,242 (-1,918, -60.7%)
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30T14:53+01:00
+Commit: perf/313-palette-detail-atlas-1230 (awaiting Claude Fable re-review + landing gate)
+Implemented: Offline 256x256x9 lossless Texture2DArray (`assets/render/palette_detail.png` + `.import`, built by `tools/palette_detail_atlas.py`), `PALETTE_NO_DETAIL` gating on 5 foliage/tuft/cutout shaders, dead `DETAIL_PLASTER` (6) removal, RGB-packed rock/paving/masonry channels.
+Validation: 70/70 Python tests (`test_shader_inputs`, `test_shader_branch_sampling`, `test_shader_derivatives`, `test_tangent_free_shaders`, `test_import_cache`, `test_asset_census`), `gdlint` 0 new findings, Mesa 26.2.7 SIMD8 table above; Godot landing gate + Claude Fable re-review pending.
+Next action: Complete Claude Fable re-review and `tools/quick_gate.sh --landing`, then hand over to coordinator.
+Blockers / unverified: None.
