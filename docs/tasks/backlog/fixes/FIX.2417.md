@@ -43,3 +43,7 @@ Numbers: <storage>/topics/edhil-1230/c1.md. Whether a player's view shows the ga
 Updated: 2026-12-30
 Next action: decide whether to widen `mesh.jambs()`'s step to rooms of the cave's own storey, with the map's before and after.
 Blockers / unverified: seen only in memory, not in a picture.
+
+## Decisions and evidence
+
+2026-12-30: the same under the floor edge of 13383 seen from the water 13382 (Ost-in-Edhil), today 21 of 27000 looks, with MAPEDIT.1813 1 of 27000. Evidence: <storage>/topics/edhil-1230/c2-rays.md.
