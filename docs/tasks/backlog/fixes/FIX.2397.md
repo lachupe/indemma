@@ -116,7 +116,7 @@ store; nothing went to GitHub.
 3. The user says when: no package, no bake, no model push. Store pushes pause for about an hour.
 4. Take the duplicates out of the newest content, make two commits (the pack versions main names, then the newest), push in parts under 2 GB with
    `world` and `world-prev`. Measure, and pull into an empty checkout from it before anyone switches.
-5. Names: the new repository gets a new name; the old one keeps `indemma-store` and is archived where it is (read-only, private). A forgotten clone can
+5. Names: the new repository is `indemma-release-kit`, private (the user, 2026-12-30: "Repo.. call it indemma-release-kit?"; free on GitHub that day); the old one keeps `indemma-store` and is archived where it is (read-only, private). A forgotten clone can
    then still pull and its push is refused by GitHub. Not the other way round: if the new one took the old name, a push from a forgotten clone would
    rebase its 264 commits onto the new history (`send()`; read in the code, not tried). To change: `REPO_URL`, docs, `tools/rename_repos.py`. The local
    folder keeps its name, so no path changes.
@@ -190,8 +190,9 @@ Validation: independent review "land" for that commit; `tools/quick_gate.sh --la
 (`<storage>/fix2397/logs/gate.log`); handover_check ok. Not sent to the coordinator yet.
 Landing: `tools/landing_kind.py` says "needs bake", only because `bake/recipe.py` names `tools/store_check.py` as code of step 10 (the verify and its stamp).
 Nothing the bake writes changes. Never start a bake for it: it rides with the next one that runs anyway.
-Next action: step 1 lands with the next bake that runs anyway; then ask the user for the new repository's name and the moment of the switch.
-Blockers / unverified: the new repository's name and the moment of the switch; where the bundle of 2026-10-29 is. `test_store_upload` failed once in
+Next action: step 1 is queued for the next bake (the landing session, 2026-12-30 15:34, board 165ebd9909b9; that bake waits for the user's yes); then FEAT.915,
+then ask the user for the hour of the switch and tell the landing session: no package, bake or landing may run in it.
+Blockers / unverified: the hour of the switch; where the bundle of 2026-10-29 is. `test_store_upload` failed once in
 21 runs on a loaded machine, cause not found.
 
 ## Independent review 2026-12-30 · d6f5ca18fb07 · indemma-reviewer (fresh context)

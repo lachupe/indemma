@@ -79,7 +79,8 @@ bundle cut off and one with 8 bytes changed are both refused by git, and no ref 
 7. An ADR replaces the decision of 2026-10-29.
 
 Order: on top of `fix/2397-store-duplicates` (same files), after that landed. Changes `tools/store_check.py`, so its landing asks for a bake
-too: ride with one that runs anyway.
+too: ride with one that runs anyway. The landing session agrees (2026-12-30, board 165ebd9909b9): hand it over like any landing, but not while a
+package is queued or running.
 
 ## Handoff / resume
 
