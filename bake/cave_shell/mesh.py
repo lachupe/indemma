@@ -67,6 +67,7 @@ WALL_REACH = 2.0     # units along a side past the rock's edge within which the 
 BUILT_CEILING = fields.BUILT_CEILING  # units over a built room's floor a jamb rises to, under the storey above (LEVEL)
 LINTEL_LAP = 0.15    # units a jamb's lintel over a way's hollow reaches down past the cave's roof there, so that no seam shows between them
 WAY_AT = fields.WAY_AT
+ROOF_LOOKS = 5
 EDGE_IN, EDGE_OUT = 2.5, fields.EDGE_OUT   # units inside and outside the rock's edge over which its top rolls down
 SHELF_HEIGHT, SHELF_DEPTH = 1.9, 0.42   # the ledges of a natural wall: units from one to the next, and how far they stand out
 FLOOR_GRAIN = 0.2      # how rough the ground is, away from where figures walk
@@ -102,8 +103,16 @@ def over_rock(f):
     return f.kept("over_rock", lambda: slabs_of(f.place, f.storey))
 
 
+def bank_slabs(f):
+    """A closed overhead.Slab for each built room of another storey that stands on this one (rooms.seen_from()), from under its floor up."""
+    banks = [f.place.rooms[k] for k in f.place.banks]
+    return [overhead.Slab(o.west * fields.CELL, o.south * fields.CELL, (o.west + o.width) * fields.CELL, (o.south + o.height) * fields.CELL,
+                          under(o, f.storey)) for o in banks]
+
+
 def open_plane(f, px, py):
-    """The highest the rock's top stands at plan points under the open part of a bridge's cell, its sides included: its ledge beside the water."""
+    """The height of the rock's top at plan points under the open part of a bridge's cell, its sides included: its ledge beside the water;
+    inf elsewhere."""
     top = np.full(np.shape(px), np.inf)
     for slab in over_rock(f)[0]:
         if slab.open:
@@ -189,8 +198,15 @@ def vaulted(f, px, py, ce):
     return ce
 
 
+def deck_lofts(f):
+    """[((x0, y0, x1, y1), height)] the cave's roof stands at least so high over the water under each bridge, and DECK_PAST round it, so that
+    the bridge's open cell (slabs_of()) takes all of it away however low the water's own roof is."""
+    return f.kept("deck_lofts", lambda: [((slab.x0 - DECK_PAST, slab.y0 - DECK_PAST, slab.x1 + DECK_PAST, slab.y1 + DECK_PAST), slab.under)
+                                         for slab in over_rock(f)[0] if slab.open])
+
+
 def lofted(f, px, py, ce):
-    lofts = getattr(f, "lofts", [])
+    lofts = getattr(f, "lofts", []) + deck_lofts(f)
     limit = roof_limit(f, px, py) if lofts else None
     for (x0, y0, x1, y1), least in lofts:
         past = np.maximum(fields.outline_rect(px, py, x0, y0, x1, y1), 0.0)
@@ -200,6 +216,7 @@ def lofted(f, px, py, ce):
 
 CROWN_ROUND = 0.25
 LOFT_SLOPE = 1.0
+DECK_PAST = 2.0 * GRID
 TUNNEL_SPRING, TUNNEL_CURVE = 0.4, 0.6
 
 
@@ -329,6 +346,7 @@ def roof_limit(f, px, py):
         met = (np.abs(np.clip(cx, px.min(), px.max()) - cx) < hx) & (np.abs(np.clip(cy, py.min(), py.max()) - cy) < hy)
         for x, y, half_x, half_y, low in table[:, met].T:
             top[(np.abs(px - x) < half_x) & (np.abs(py - y) < half_y) & (top > low)] = low
+        top[np.isfinite(open_plane(f, px, py))] = np.inf
     return np.minimum(top, under_passed(f, px, py))
 
 
@@ -1038,10 +1056,12 @@ def rock_top(f, X, Y, CF, seed, floor=None, CE=None):
         floor, CE = heights(f, X, Y)
     M = massif(f, X, Y)
     M = np.minimum(M, CF + RIM + MASSIF_GROW) if any(r.reach for r in f.members) else M
-    top = np.minimum(floor + f.place.top, CE) + CAP_OVER + value_noise(X / 3.1 + 2.2, Y / 3.1 + seed) * 0.5
+    ledge = open_plane(f, X, Y)
+    top = np.minimum(floor + f.place.top, CE)
+    top = np.where(np.isfinite(ledge), np.maximum(top, ledge), top) + CAP_OVER + value_noise(X / 3.1 + 2.2, Y / 3.1 + seed) * 0.5
     edge = np.clip((M + EDGE_IN) / (EDGE_IN + EDGE_OUT), 0.0, 1.0)
     top = top + (floor - SINK - top) * edge * edge * (3 - 2 * edge)
-    return np.maximum(np.minimum(np.minimum(top, open_plane(f, X, Y)), under_passed(f, X, Y)), over_passed(f, X, Y)), M, floor, CE
+    return np.maximum(np.minimum(np.minimum(top, ledge), under_passed(f, X, Y)), over_passed(f, X, Y)), M, floor, CE
 
 
 def rock_edge(f, X, Y):
@@ -1369,10 +1389,25 @@ def sides_of(place, deck):
     return out
 
 
-def deck_faces(f, seed, wall):
+def roof_along(roof, line, along):
+    """The lowest the roof (points, triangles) stands over each stretch between the neighbours of the distances `along` `line`, from the line in
+    to where a face of rock stands at its deepest (joins.relief()); inf where there is no roof."""
+    v, tri = roof
+    axis = 0 if line.step[0] else 1
+    upside = v * (1.0, -1.0, 1.0)
+    fine = np.linspace(along[0], along[-1], ROOF_LOOKS * (len(along) - 1) + 1)
+    x, y = line.at(fine, 0.0)
+    low = np.full(len(fine), np.inf)
+    for deep in np.linspace(0.0, JAMB_OFF + joins.RELIEF, ROOF_LOOKS):
+        at = line.at(0.0, deep)[axis]
+        low = np.minimum(low, -open_mouths.crossing_heights(upside, tri, axis, at, y if axis == 0 else x))
+    return np.array([low[max(0, (k - 1) * ROOF_LOOKS):(k + 1) * ROOF_LOOKS + 1].min() for k in range(len(along))])
+
+
+def deck_faces(f, seed, wall, roof):
     """[(points, triangles)] the rock round the room of each bridge over the storey's water, over its ledge (slabs_of()): upright faces up to a
-    built room's ceiling where no room of its storey lies beside it, open where the cave's hollow goes on past the side; and up to the floor of
-    a room beside it."""
+    built room's ceiling where no room of its storey lies beside it, open where the cave's hollow goes on past the side, down to the
+    `roof` built there; and up to the floor of a room beside it."""
     out = []
     for deck in f.place.rooms.values():
         if deck.storey <= f.storey or not rooms.spans_water(f.place, deck, f.storey):
@@ -1402,7 +1437,8 @@ def deck_faces(f, seed, wall):
                     rock = np.minimum(rock_top(f, px, py, here, seed)[0], rock_top(f, deep_x, deep_y, f(deep_x, deep_y), seed)[0])
                     low = np.where(here < 0.0, ledge, np.minimum(rock, ledge) - SINK)
                 else:
-                    low = np.clip(lintel_at(f, px, py, seed), ledge, top)
+                    met = roof_along(roof, line, along) - LINTEL_LAP
+                    low = np.where(np.isfinite(met), np.clip(met, ledge, top), ledge)
                 out.append(rock_face(line, along, low, high, face_rows(low, high), back))
     return out
 
@@ -1429,7 +1465,7 @@ def jambs(f, seed=SEED, wall=None):
             continue
         line = joins.Side(side, step)
         runs, gaps = jamb_runs(f, side, step, wall, ways)
-        gaps = [(a, b) for a, b in gaps if b - a >= 1e-3]
+        gaps, feet = [(a, b) for a, b in gaps if b - a >= 1e-3], []
         over = built.floor + BUILT_CEILING
         framed, thin = framed_side(f, side, built), along_a_deck(f, side, step)
 
@@ -1457,9 +1493,8 @@ def jambs(f, seed=SEED, wall=None):
             if (over > roof).any():
                 high = strip(high, line, along, roof, np.full(len(along), over), LOW_ROWS if framed else rows_to(roof, over), back)
             sills = added(sills, *joins.sill(line, (a, b), ground_at, built.floor, joins.sill_reach(line, (a, b), shafts)))
-            if (np.maximum(ground_at(px, py), heights(f, px, py)[0]) < built.floor - joins.SILL_LEVEL).all():
-                near = ground_at(*line.at(columns(max(a - WALL_REACH, 0.0), min(b + WALL_REACH, line.length)), JAMB_OFF))
-                low = added(low, *step_under(line, float(near.min()) - SINK, built.floor))
+            if built.id in f.place.banks and (np.maximum(ground_at(px, py), heights(f, px, py)[0]) < built.floor - joins.SILL_LEVEL).all():
+                feet.append(float(ground_at(*line.at(columns(max(a - WALL_REACH, 0.0), min(b + WALL_REACH, line.length)), JAMB_OFF)).min()) - SINK)
             if framed:
                 continue
             foot = float(min(built.floor, heights(f, px, py)[0].min())) - joins.LIP_FOOT
@@ -1470,8 +1505,8 @@ def jambs(f, seed=SEED, wall=None):
             cap = rock_top(f, v[:, 0], -v[:, 2], f(v[:, 0], -v[:, 2]), seed)[0] + JAMB_OVER
             covered = (v[tri, 1] <= cap[tri]).all(axis=1)
             low, high = added(low, v, tri[covered]), added(high, v, tri[~covered])
-    for v, tri in deck_faces(f, seed, wall):
-        high = added(high, v, tri)
+        if feet:
+            low = added(low, *step_under(line, min(feet), built.floor))
     empty = (np.zeros((0, 3)), np.zeros((0, 3), int))
     return tuple((np.concatenate(vs), np.concatenate(ts)) if vs else empty for vs, ts, _at in (low, high, sills))
 
@@ -2178,7 +2213,8 @@ def build(f, seed=SEED):
     wall, high, rim, end, end_high, feet, heads, over = walls(f, loops, [ids < coarse for ids in plan_loops], seed, mouths)
     rim = off_built(f, rim)
     used = np.unique(wall[1]) if len(wall[1]) else np.zeros(0, int)
-    (jv, jt), (hv, ht), (sv, st) = jambs(f, seed, np.stack([wall[0][used, 0], -wall[0][used, 2]], axis=1) if len(used) else None)
+    band = np.stack([wall[0][used, 0], -wall[0][used, 2]], axis=1) if len(used) else None
+    (jv, jt), (hv, ht), (sv, st) = jambs(f, seed, band)
     if len(jt):        # the jambs are the rock's face too: drawn with the wall, what stands over the cap with the wall above it
         wall = (np.concatenate([wall[0], jv]), np.concatenate([wall[1], jt + len(wall[0])]))
     if len(ht):
@@ -2197,6 +2233,9 @@ def build(f, seed=SEED):
     if len(roof[1]):
         outdoors = in_open(f, roof[0][:, 0], -roof[0][:, 2], open_mouths.flat(f))[roof[1]].all(axis=1)
         roof, in_dark = (roof[0], roof[1][~outdoors]), in_dark[~outdoors]
+    for face in deck_faces(f, seed, band, roof):
+        v, tri = overhead.pressed({"face": face}, [slab._replace(open=True) for slab in bank_slabs(f)])["face"]
+        high = (np.concatenate([high[0], v]), np.concatenate([high[1], tri + len(high[0])]))
     ceiling, sheet = (roof[0], roof[1][~in_dark]), (roof[0], roof[1][in_dark])
     black = pits.in_black(f, *ground)
     if black.any():
@@ -2407,16 +2446,19 @@ def clear_of_decks(f, part):
     slabs, lids = over_rock(f)
     if not lids and not f.place.banks and not any(slab.open for slab in slabs):
         return part
-    return overhead.pressed({"hill": part}, [slab._replace(open=slab.open or slab in lids) for slab in slabs])["hill"]
+    slabs = [slab._replace(open=slab.open or slab in lids) for slab in slabs] + bank_slabs(f)
+    return overhead.pressed({"hill": part}, slabs)["hill"]
 
 
 TOPS = ("cap", "rim", "bed")
 
 
 def under_built_above(f, parts):
-    """{name: (points, triangles)} of a storey's parts with no rock in a built room of a storey above (overhead.pressed()), and the rock's top
-    laid over the dry part of a bridge's cell."""
+    """{name: (points, triangles)} of a storey's parts with no rock in a built room of a storey above (overhead.pressed()), whether it stands
+    over the cave or beside it as a bank (bank_slabs(): the ground's lap under its floor stays, joins.sill()), and the rock's top laid over
+    the dry part of a bridge's cell."""
     slabs, lids = over_rock(f)
+    parts = overhead.pressed(parts, [slab._replace(under=slab.under + LEVEL - UNDER_ROOM, open=True) for slab in bank_slabs(f)])
     hollows = overhead.pressed({name: part for name, part in parts.items() if name not in TOPS}, slabs)
     tops = overhead.pressed({name: part for name, part in parts.items() if name in TOPS}, slabs, opens=False)
     parts = {name: (hollows if name in hollows else tops)[name] for name in parts}

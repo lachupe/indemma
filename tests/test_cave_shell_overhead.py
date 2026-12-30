@@ -5,6 +5,7 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -14,7 +15,7 @@ from bake.cave_shell import rooms as R
 from bake.cave_shell.distinct import distinct
 from bake.cave_shell.field import StoreyField
 from bake.tiles import pack
-from tests.test_cave_shell import first_hit, place, room, water_room
+from tests.test_cave_shell import first_hit, place, room, segment_hits, water_room
 
 PLACES = ((10, 10), (23, -7), (41, 18))
 HOLLOW = ("floor", "walls", "walls_high", "ceiling", "dark")
@@ -29,10 +30,23 @@ def way(p, k, side, other):
     p.stubs.append((str(k), R.STEP[side], "open", str(other)))
 
 
-def in_room(o, storey, v, tri, off=1e-6):
+def in_cell(o, v, tri, off=1e-6):
     points = v[tri].mean(axis=1)
     (cx, cy), (hx, hy) = o.centre, o.half
-    return (np.abs(points[:, 0] - cx) < hx - off) & (np.abs(-points[:, 2] - cy) < hy - off) & (points[:, 1] > mesh.under(o, storey) + 1.0 / pack.QUANTUM)
+    return (np.abs(points[:, 0] - cx) < hx - off) & (np.abs(-points[:, 2] - cy) < hy - off)
+
+
+def in_room(o, storey, v, tri, off=1e-6):
+    return in_cell(o, v, tri, off) & (v[tri].mean(axis=1)[:, 1] > mesh.under(o, storey) + 1.0 / pack.QUANTUM)
+
+
+def above_floor(o, v, tri):
+    return in_cell(o, v, tri) & (v[tri].mean(axis=1)[:, 1] > R.over_base(o, 0) + 1e-6)
+
+
+def corners(part, only=slice(None)):
+    v, _n, tri = part
+    return {tuple(sorted(map(tuple, face))) for face in np.rint(v[tri[only]] * 1024.0).astype(np.int64).tolist()}
 
 
 def loose_under(parts, o):
@@ -120,10 +134,10 @@ class DryRoofs(unittest.TestCase):
 
 
 class Decks(unittest.TestCase):
-    def rooms(self, x, y, bridge=True):
+    def rooms(self, x, y, bridge=True, floors=(4.0, 4.0, 4.0), ceiling=0.0):
         wet = [water_room(k, x, y + k - 1) for k in (1, 2, 3)]
-        for r in wet:
-            r.floor = 4.0
+        for r, floor in zip(wet, floors, strict=True):
+            r.floor, r.ceiling = floor, ceiling
         return place([*wet, built(9, x, y, bridge=bridge)], [("1", "2"), ("2", "3")])
 
     def test_nothing_stands_between_a_bridge_and_the_water_under_it(self):
@@ -140,6 +154,26 @@ class Decks(unittest.TestCase):
             self.assertTrue(wet.any())
             for px, py in zip(X[wet], Y[wet], strict=True):
                 self.assertEqual(first_hit(parts, (px, 6.0, -py), (px, -3.0, -py)), "floor", (px, py))
+
+    def test_the_water_under_a_bridge_is_open_up_to_it_however_low_its_own_roof(self):
+        for x, y in PLACES:
+            for floor, told in ((0.0, 0.0), (0.0, 1.6), (2.0, 1.0), (-0.8, 2.6)):
+                with self.subTest(at=(x, y), floor=floor, told=told):
+                    p = self.rooms(x, y, floors=(floor,) * 3, ceiling=told)
+                    f, deck = StoreyField(p, 0), p.rooms["9"]
+                    parts = mesh.build(f)
+                    self.assertEqual(len(mesh.loose_edges(f, parts)[0]), 0)
+                    (cx, cy), (hx, hy) = deck.centre, deck.half
+                    for name, (v, _n, tri) in parts.items():
+                        self.assertFalse(in_room(deck, 0, v, tri).any(), name)
+                        self.assertFalse(name in ("ceiling", "dark") and in_cell(deck, v, tri).any(), name)
+                    X, Y = (grid.ravel() for grid in np.meshgrid(np.linspace(cx - hx + 0.1, cx + hx - 0.1, 9), np.linspace(cy - hy + 0.1, cy + hy - 0.1, 9)))
+                    wet = f(X, Y) < -2.5
+                    self.assertTrue(wet.any())
+                    for px, py in zip(X[wet], Y[wet], strict=True):
+                        self.assertEqual(first_hit(parts, (px, 6.0, -py), (px, floor - 9.0, -py)), "floor", (px, py))
+                        up = [name for name, (v, _n, tri) in parts.items() if segment_hits((px, floor + 0.6, -py), (px, 20.0, -py), v, tri).any()]
+                        self.assertEqual(up, [], (px, py))
 
     def test_a_built_room_that_is_no_bridge_keeps_its_rock_over_the_water(self):
         for x, y in PLACES:
@@ -182,6 +216,17 @@ class Decks(unittest.TestCase):
                 lost += not into_room and not seen(parts, eye, look)
             self.assertEqual(lost, 0, (x, y))
 
+    def test_a_look_over_the_water_that_falls_away_past_a_bridge_ends_on_rock(self):
+        for x, y in PLACES:
+            for floors, told in (((4.0, -4.0, -4.0), 0.0), ((4.0, 0.0, 0.0), 0.0), ((0.0, -2.0, -2.0), 1.6), ((0.0, 0.0, 0.0), 0.0)):
+                with self.subTest(at=(x, y), floors=floors, told=told):
+                    p = self.rooms(x, y, floors=floors, ceiling=told)
+                    parts = {name: facing(part) for name, part in mesh.build(StoreyField(p, 0)).items()}
+                    (cx, cy), (hx, hy) = p.rooms["9"].centre, p.rooms["9"].half
+                    lost = [(px, h, drop) for px in np.arange(cx - hx + 0.1, cx + hx, 0.3) for h in np.arange(4.45, 8.8, 0.35) for drop in (0.0, -0.3, -1.0)
+                            if not seen(parts, np.array([px, h, -(cy + hy - 0.4)]), np.array([0.0, drop, -1.0]))]
+                    self.assertEqual(lost, [])
+
     def test_a_room_filled_with_water_keeps_its_roof_under_a_bridge(self):
         full, deck = water_room(1, 10, 10), built(9, 10, 10, bridge=True)
         self.assertTrue(R.deck_over_water(deck, full))
@@ -202,21 +247,72 @@ class Banks(unittest.TestCase):
             self.assertEqual((seen.rooms["2"].storey, round(seen.rooms["2"].floor, 6)), (0, mesh.LEVEL) if joined else (1, 0.0))
             self.assertIs(R.seen_from(p, 1), p)
 
-    def test_a_bank_of_the_next_storey_is_cut_as_one_of_the_waters_own(self):
+    def test_a_level_way_joins_a_bank_for_itself_alone(self):
         for x, y in PLACES:
-            made = []
-            for storey, floor in ((1, 0.0), (0, mesh.LEVEL)):
-                wet, bank = water_room(1, x, y), built(2, x + 1, y, floor, storey)
-                wet.floor = 4.0
-                p = place([wet, bank])
-                way(p, 1, "east", 2)
-                made.append(mesh.build(StoreyField(p, 0)))
-            self.assertTrue(seen({name: facing(part) for name, part in made[0].items()}, np.array([x * 16.0, 4.2, -y * 16.0]), np.array([1.0, 0.0, 0.0]), 8.1),
+            high, low, bank = water_room(1, x, y), water_room(3, x + 2, y), built(2, x + 1, y)
+            high.floor = 4.0
+            p = place([high, low, bank])
+            way(p, 1, "east", 2)
+            way(p, 3, "west", 2)
+            f = StoreyField(p, 0)
+            for q in (p, f.place):
+                self.assertEqual(R.end_of(q, "1", "2", R.STEP["east"]), R.ROOM_END)
+                self.assertEqual(R.end_of(q, "3", "2", R.STEP["west"]), R.OUT_END)
+            self.assertEqual([k for k, _other, _side in mesh.fields.opening_rows(f.place, 0)], ["1"])
+            self.assertEqual(len(mesh.loose_edges(f, mesh.build(f))[0]), 0)
+
+    def bank_parts(self, x, y, floor, storey, water=4.0):
+        wet, bank = water_room(1, x, y), built(2, x + 1, y, floor, storey)
+        wet.floor = water
+        p = place([wet, bank])
+        way(p, 1, "east", 2)
+        return bank, mesh.build(StoreyField(p, 0))
+
+    def test_a_bank_of_the_next_storey_is_cut_as_one_of_the_waters_own_but_for_the_rock_under_its_floor(self):
+        for x, y in PLACES:
+            bank, parts = self.bank_parts(x, y, 0.0, 1)
+            _own, same = self.bank_parts(x, y, mesh.LEVEL, 0)
+            self.assertTrue(seen({name: facing(part) for name, part in parts.items()}, np.array([x * 16.0, 4.2, -y * 16.0]), np.array([1.0, 0.0, 0.0]), 8.1),
                             "rock closes the step between the water and the bank's floor")
-            self.assertEqual(sorted(made[0]), sorted(made[1]))
-            for name in made[0]:
-                for one, other in zip(made[0][name], made[1][name], strict=True):
-                    self.assertTrue(np.array_equal(one, other), name)
+            self.assertEqual(sorted(parts), sorted(same))
+            for name, (v, _n, tri) in parts.items():
+                self.assertFalse(above_floor(bank, v, tri).any(), name)
+                past = v[tri][:, :, 0].max(axis=1) > bank.centre[0] - bank.half[0] - 1.0
+                v0, _n0, tri0 = same[name]
+                past0 = v0[tri0][:, :, 0].max(axis=1) > bank.centre[0] - bank.half[0] - 1.0
+                self.assertEqual(corners(parts[name], ~past), corners(same[name], ~past0), name)
+
+    def test_a_raised_room_of_the_caves_own_storey_gets_no_rock_under_its_floor(self):
+        with mock.patch.object(mesh, "step_under", side_effect=AssertionError("a storey's own room")):
+            for x, y in PLACES:
+                for water in (4.0, 0.0):
+                    self.bank_parts(x, y, mesh.LEVEL, 0, water)
+
+    def test_the_rock_under_a_banks_floor_is_drawn_once_a_side(self):
+        with mock.patch.object(mesh, "jamb_runs", return_value=([(0.0, 3.0), (6.0, 10.0), (13.0, 16.0)], [(3.0, 6.0), (10.0, 13.0)])), \
+                mock.patch.object(mesh, "step_under", side_effect=mesh.step_under) as step:
+            self.bank_parts(10, 10, 0.0, 1)
+        self.assertEqual(step.call_count, 1)
+
+    def test_no_rock_stands_in_a_bank_beside_a_bridge_under_a_hill(self):
+        for x, y in PLACES:
+            for corner in (0, 1):
+                with self.subTest(at=(x, y), corner=corner):
+                    wet = [water_room(k, x, y + k - 1) for k in (1, 2, 3)]
+                    for r in wet:
+                        r.floor = 4.0
+                    bank = built(8, x - 1, y + corner)
+                    field = built(7, x - 1, y + 3 * corner - 1, storey=0)
+                    field.sky = "open"
+                    p = place([*wet, built(9, x, y, bridge=True), bank, field], [("1", "2"), ("2", "3")])
+                    way(p, 1 + corner, "west", 8)
+                    f = StoreyField(p, 0)
+                    self.assertEqual(f.place.banks, ("8",))
+                    parts = mesh.build(f)
+                    self.assertTrue(len(parts["hill"][2]))
+                    for name, (v, _n, tri) in parts.items():
+                        self.assertFalse(above_floor(bank, v, tri).any(), name)
+                    self.assertEqual(len(mesh.loose_edges(f, parts)[0]), 0)
 
 
 if __name__ == "__main__":

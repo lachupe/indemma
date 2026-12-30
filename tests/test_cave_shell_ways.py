@@ -576,7 +576,7 @@ class Cut(unittest.TestCase):
         edges += [{"a": "1", "b": "5", "passage": "level"}, {"a": "1", "b": None, "far": "6", "passage": "vertical"}]
         self.assertEqual(R.open_land(edges, names, looks), ["2", "6", "8"])
 
-    def test_the_skies_come_from_the_baked_rooms_file_or_the_store(self):
+    def test_the_skies_and_the_bridges_come_from_the_baked_rooms_file_or_the_store(self):
         import gzip
         import json
         import tempfile
@@ -586,16 +586,21 @@ class Cut(unittest.TestCase):
             edges, pieces = os.path.join(folder, "edges.json.gz"), os.path.join(folder, "pieces.sqlite")
             self.assertEqual(R.look_skies(edges), {})
             self.assertEqual(R.look_skies(edges, (None,)), {})
+            self.assertEqual(R.bridges(edges), set())
             with tempfile.TemporaryDirectory(dir=folder) as world:
                 with gzip.open(os.path.join(world, "rooms.json.gz"), "wt") as handle:
-                    json.dump({"rooms": {"7": {"look_sky": "roofed", "bridge": True, "undrawn": False}, "8": {"look_sky": "open", "bridge": True, "undrawn": True}}}, handle)
-                self.assertEqual(R.look_skies(os.path.join(world, "edges.json.gz")), {"7": "roofed"})
+                    json.dump({"rooms": {"6": {"look_sky": "roofed", "bridge": False, "undrawn": False},
+                                         "7": {"look_sky": "roofed", "bridge": True, "undrawn": False}, "8": {"look_sky": "open", "bridge": True, "undrawn": True}}}, handle)
+                self.assertEqual(R.look_skies(os.path.join(world, "edges.json.gz")), {"6": "roofed", "7": "roofed"})
+                self.assertEqual(R.bridges(os.path.join(world, "edges.json.gz")), {"7"})
             store = Store(pieces)
             with store.tx() as tx:
                 tx.put("room_fact", "mume:7", {"id": 7, "look_sky": "open", "bridge": False, "undrawn": False}, "test")
                 tx.put("room_fact", "mume:8", {"id": 8, "look_sky": "open", "bridge": True, "undrawn": True}, "test")
+                tx.put("room_fact", "mume:9", {"id": 9, "look_sky": "roofed", "bridge": True, "undrawn": False}, "test")
             store.close()
-            self.assertEqual(R.look_skies(edges, (pieces,)), {"7": "open"})
+            self.assertEqual(R.look_skies(edges, (pieces,)), {"7": "open", "9": "roofed"})
+            self.assertEqual(R.bridges(edges, (pieces,)), {"9"})
 
     def test_an_opening_that_runs_into_a_void_is_lined_to_its_edge(self):
         """A way down that stays at a room's side where a void's column opens (dunland 60838): its cut edge is no loop but a chain from the
@@ -1410,7 +1415,7 @@ class FloorStep(unittest.TestCase):
 
     STEP = 2.0
 
-    def place(self, terrain="CAVERN", hidden=False, **scene):
+    def place(self, terrain="CAVERN", hidden=False, bridges=(), **scene):
         from tests.test_ground_ways import cave_ways
         ways = cave_ways(step=self.STEP, **scene)
         with mock.patch.object(way_lean, "lean"):
@@ -1421,13 +1426,17 @@ class FloorStep(unittest.TestCase):
         both = lambda value: {"1": value, "2": value}
         return R.load_from({"frame": "space:test", "rows": {"1": row(0.0, 0.0, "CAVERN"), "2": row(1.0, -self.STEP, terrain)}, "mine": [edge],
                             "pilot": {}, "doors": {}, "names": both({"name": "Cavern", "desc": ""}), "art": {}, "forms": both("natural"),
-                            "chambers": both(True), "trunks": {}, "tight": {}, "spans": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [], "bridges": [],
+                            "chambers": both(True), "trunks": {}, "tight": {}, "spans": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [], "bridges": list(bridges),
                             "records": {"schema": 1, "ends": ends, "sides": {"rows": {}}}, "index": {}})
 
     def line(self, p):
         (_k, _far, foot, head), = p.passages
         t = np.linspace(0.0, 1.0, 33)
         return foot[0] + (head[0] - foot[0]) * t, foot[1] + (head[1] - foot[1]) * t, foot[2] + (head[2] - foot[2]) * t
+
+    def test_the_bridges_of_the_inputs_are_the_bridges_of_the_place(self):
+        self.assertEqual({k: r.bridge for k, r in self.place(bridges=["2"]).rooms.items()}, {"1": False, "2": True})
+        self.assertFalse(any(r.bridge for r in self.place().rooms.values()))
 
     def test_no_rib_stands_and_the_hollow_is_open_all_along_one_ramp(self):
         for terrain in ("CAVERN", sorted(R.WET_TERRAINS)[0]):

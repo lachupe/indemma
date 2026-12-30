@@ -2562,13 +2562,14 @@
   },
   {
    "id": "cave.deck_over_water",
-   "sees": "from a bridge straight over a cave's open water, a storey up, the water is seen: the rock is open over the water inside the bridge's rectangle, the rest of that rectangle is the rock's flat top, and the sides of the cut are rock, open only where the hollow goes on; a room filled with water to its roof (UNDERWATER) keeps its roof",
+   "sees": "from a bridge straight over a cave's open water, a storey up, the water is seen: the rock is open from the water up to the bridge inside the bridge's rectangle, however low the water's own roof is, the rest of that rectangle is the rock's flat top, and the sides of the cut are rock, open only where the hollow goes on; a room filled with water to its roof (UNDERWATER) keeps its roof",
    "stage": "cave shell",
    "owner": "bake/cave_shell/rooms.py:deck_over_water",
    "record": "data/world/cave_shell.bin (the shell's walls, roof, tops and jambs)",
    "readers": [
     "bake/cave_shell/rooms.py:spans_water",
     "bake/cave_shell/mesh.py:slabs_of",
+    "bake/cave_shell/mesh.py:deck_lofts",
     "bake/cave_shell/mesh.py:deck_faces"
    ],
    "mirrors": [],
@@ -2576,19 +2577,20 @@
    "guards": [
     "tests/test_cave_shell_overhead.py"
    ],
-   "drawn_check": "tests/test_cave_shell_overhead.py (looks straight down and level from a deck end on water or rock, never past it)",
+   "drawn_check": "tests/test_cave_shell_overhead.py (looks straight down and level from a deck end on water or rock, never past it, where the water falls away beyond it too; a low roof over the water is gone)",
    "ticket": "FIX.2401",
    "state": "settled"
   },
   {
    "id": "cave.level_with",
-   "sees": "which built rooms stand beside a cave room: those of its storey, and those of another storey that a level way joins and whose floor lies less than half a storey from the cave's; the cave opens onto such a room's side at that room's own floor, and rock closes the step under the floor's edge; a bridge over the cave's water is over it, never beside it",
+   "sees": "which built rooms stand beside a cave room: those of its storey, and, for each way by itself, those of another storey that a level way joins and whose floor lies less than half a storey from that cave room's; the cave opens onto such a room's side at that room's own floor, rock closes the step under the floor's edge, and no rock or hill stands in it above its floor; a room of the cave's own storey keeps the shape it had; a bridge over the cave's water is over it, never beside it",
    "stage": "cave shell",
    "owner": "bake/cave_shell/rooms.py:level_with",
    "record": "data/world/cave_shell.bin (the shell's walls, roof, tops and jambs)",
    "readers": [
     "bake/cave_shell/rooms.py:end_of",
     "bake/cave_shell/rooms.py:seen_from",
+    "bake/cave_shell/mesh.py:bank_slabs",
     "bake/cave_shell/field.py:StoreyField",
     "bake/cave_shell/step.py"
    ],
@@ -2597,7 +2599,7 @@
    "guards": [
     "tests/test_cave_shell_overhead.py"
    ],
-   "drawn_check": "tests/test_cave_shell_overhead.py (a bank of the next storey joined by a level way is open to the water, and no look passes under its floor)",
+   "drawn_check": "tests/test_cave_shell_overhead.py (a bank of the next storey joined by a level way is open to the water, no look passes under its floor and no rock stands in it; a second way to it from far below ends blind)",
    "ticket": "FIX.2401",
    "state": "settled"
   },

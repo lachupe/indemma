@@ -429,9 +429,10 @@ def spans_water(place, over, storey):
 
 
 def level_with(place, r, o):
-    """Whether a way between shell room `r` and room `o` is walked on one level: they are of one storey, or `o` is a built room whose floor
-    lies less than half a storey from `r`'s, whatever storey the map gives it. A bridge over the water of `r`'s storey is over it, never beside it."""
-    if o.storey == r.storey:
+    """Whether a way between shell room `r` and room `o` is walked on one level: the map gives them one storey, or `o` is a built room whose
+    floor lies less than half a storey from `r`'s, whatever storey the map gives it. Asked of each way: a bank stood on `r`'s storey for
+    another room's way (seen_from()) is no nearer to `r`. A bridge over the water of `r`'s storey is over it, never beside it."""
+    if o.storey == r.storey and o.id not in place.banks:
         return True
     return not o.shell and abs(over_base(o, r.storey) - r.floor) < LEVEL / 2.0 and not spans_water(place, o, r.storey)
 
