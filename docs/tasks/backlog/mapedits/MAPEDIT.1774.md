@@ -59,3 +59,7 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Note 2026-12-30
+
+Found by the corrected census of overlapping buildings (FIX.2333), measured on the world of wide1229b. In each pair the two buildings' drawn rooms reach 0.156 of a cell (2.5 units) into each other at one corner, 8 sides in all, so a wall of one stands inside a room of the other. The fix moves a room slightly; first check which building can give way and write a before and after table. The user decides nothing here unless a room's place changes visibly. Capture rooms: 2247, 2248, 18794, 18795.
