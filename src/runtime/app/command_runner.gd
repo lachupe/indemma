@@ -1093,8 +1093,6 @@ func select(args: String, context: Dictionary) -> void:
 		input_controller.select_figure(id)
 	elif context.has("loot") or context.has("thing"):
 		card("", context)
-	elif context.has("fallen"):
-		examine(str(context["item"]), context)
 	else:
 		engine.said.emit("#select: no such figure here.", true)
 
@@ -1464,12 +1462,8 @@ func thing_under(point: Vector2, camera: Camera3D) -> Dictionary:
 		return {"kind": "item", "at": drawn.global_position, "pictured": loot.has("row"), "context": {"item": str(row.get("target", "")), "loot": row}}
 	var held: int = thing_card.container_at(point)
 	if held >= 0:
-		var target: String = str(thing_card.containers.contents.call("target_for", held)) if thing_card.containers != null else ""
-		return {"kind": "item", "at": thing_card.containers.node_of(held).global_position, "context": {"item": target, "thing": held}}
-	var fallen: Dictionary = thing_card.fallen_at(point)
-	if not fallen.is_empty():
-		var body: Node3D = fallen["node"]
-		return {"kind": "item", "at": body.global_position, "context": {"item": str(fallen["word"]), "fallen": str(fallen["title"])}}
+		var containers: ThingCard.ContainerViewScript = thing_card.containers
+		return {"kind": "item", "at": containers.node_of(held).global_position, "context": {"item": containers.target_of(held), "thing": held}}
 	var door: Dictionary = door_at(point, camera)
 	if not door.is_empty():
 		return {"kind": "door", "at": door["at"], "seen_through": door["seen_through"], "context": {"door": DoorRow.word_of(door), "dir": str(door["dir"])}}

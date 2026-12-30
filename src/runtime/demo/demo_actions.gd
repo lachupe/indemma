@@ -98,7 +98,7 @@ static func capital(name: String) -> String:
 
 ## The corpse MUME leaves of `name`, as a line of the room's contents.
 static func corpse_line(name: String) -> String:
-	return "The corpse of %s is lying here." % name
+	return RoomCorpses.LINE % name
 
 ## MMapper.Room.Contents for a stage, as MMapper publishes the room's objects at a room display: the corpses of
 ## `dead`, newest first as MUME lists what was last left, each a container MMapper names by its keyword

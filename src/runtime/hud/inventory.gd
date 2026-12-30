@@ -98,7 +98,7 @@ var _read_command: String = ""
 var _room_key: String = ""
 ## The targets of the room's containers opened as tabs in this room ("2.corpse", FIX.819): by the Ground drawer's Look
 ## in or Get all, or by any look into them (the room menu's); forgotten when the character moves.
-var _room_targets: Dictionary = {}
+var _room_targets: Dictionary[String, Dictionary] = {}
 var _ground_press: CommandPress = null
 var classifier: ItemClassifier = SessionReaders.bare_classifier()
 var model := Model.new(classifier)
@@ -336,19 +336,33 @@ func press_ground(source: Dictionary, press: InputEventMouseButton) -> void:
 	if world_press.is_valid() and index >= 0 and index < window.ground_items.size():
 		world_press.call(int(window.ground_items[index].get("index", -1)), press)
 
-## The room's containers as tabs (FIX.819): each one opened here (_room_targets) or that RoomContents holds a listing
-## for, with that listing; RoomContents is the one owner of what a container here holds.
+func follow_room_tabs() -> void:
+	var was: Dictionary[String, Dictionary] = _room_targets.duplicate()
+	var renamed: Dictionary[String, String] = {}
+	_room_targets.clear()
+	for word: String in was:
+		var place: int = room_contents.place_of(was[word])
+		var target: String = room_target(place) if place >= 0 else ""
+		if target.is_empty():
+			continue
+		_room_targets[target] = was[word]
+		if target != word:
+			renamed["room|" + word] = "room|" + target
+	if not renamed.is_empty():
+		window.rename_tabs(renamed)
+
 func refresh_room_tabs() -> void:
+	if room_contents != null and room_contents.from_event:
+		follow_room_tabs()
 	var found: Array[Dictionary] = []
 	if room_contents != null:
 		for object: Dictionary in room_contents.containers():
 			var index: int = int(object.get("index", -1))
 			var target: String = room_target(index)
 			var looked: Dictionary = room_contents.looked_into(index)
-			if not looked.is_empty() and not target.is_empty():
-				_room_targets[target] = true
-			if target.is_empty() or not _room_targets.has(target):
+			if target.is_empty() or (looked.is_empty() and not _room_targets.has(target)):
 				continue
+			_room_targets[target] = object
 			var named: String = GroundItems.shown_name(object)
 			var word: Variant = object.get("keyword")
 			found.append({"target": target, "index": index, "name": named, "looked": looked,
@@ -366,11 +380,12 @@ func open_ground_container(source: Dictionary, take_all: bool = false) -> bool:
 	var index: int = int(source.get("index", -1))
 	if index < 0 or index >= window.ground_items.size():
 		return false
-	var target: String = room_target(int(window.ground_items[index].get("index", -1)))
+	var place: int = int(window.ground_items[index].get("index", -1))
+	var target: String = room_target(place)
 	if target.is_empty():
 		window.say("No sure word for it. Type look in with its keyword.")
 		return false
-	_room_targets[target] = true
+	_room_targets[target] = room_contents.object_at(place)
 	refresh_room_tabs()
 	var tab_id: String = "room|" + target
 	if take_all:

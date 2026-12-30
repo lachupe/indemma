@@ -181,7 +181,8 @@ role's verbs first: **Trade** (shop), **Practise** (guild) and **Rent** at an in
 **Rent now**.
 
 The **thing card** stands beside a thing with what is known of it and its verbs as buttons: Examine and Get for a
-thing; Look in, Open, Close, Unlock, Pick the lock, Lock and Get for a container or a corpse. The card closes on
+thing; Look in, Open, Close, Unlock, Pick the lock, Lock and Get for a container or a corpse. A creature that has
+just died is a corpse like any other, with the same card and menu. The card closes on
 Escape, a click elsewhere, the camera moving, the room changing or a fight starting. Resting the pointer on a creature
 shows its hover card.
 

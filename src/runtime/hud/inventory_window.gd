@@ -736,6 +736,22 @@ func refresh_equipment() -> void:
 func refresh_carried() -> void:
 	carried_note.text = "Not known yet" if not model.inventory_known else ""
 
+func rename_tabs(renamed: Dictionary[String, String]) -> void:
+	shown_tab = renamed.get(shown_tab, shown_tab)
+	previous_storage_tab = renamed.get(previous_storage_tab, previous_storage_tab)
+	_bulk_tab = renamed.get(_bulk_tab, _bulk_tab)
+	_tab_ids.assign(_tab_ids.map(func(id: String) -> String: return renamed.get(id, id)))
+	if selected_source.has("tab"):
+		var from: String = str(selected_source["tab"])
+		selected_source["tab"] = renamed.get(from, from)
+	for held: Dictionary in [scroll_positions, tab_states]:
+		var was: Dictionary = held.duplicate()
+		for id: String in renamed:
+			held.erase(id)
+		for id: String in renamed:
+			if was.has(id):
+				held[renamed[id]] = was[id]
+
 func refresh_tabs() -> void:
 	var wanted: String = shown_tab
 	tab_bar.clear_tabs()
