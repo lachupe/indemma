@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-30 — Gruesome Feeding Cave is now part of the spider cave, so rock stands round it instead of sky and horizon. (FIX.1997)
+
 ## 2026-12-30 — The dark behind a waterfall that pours from a hole now follows the rock and no longer stands in the air.
 
 ## 2026-12-30 — The water that pours from a hole in a cliff now falls in front of the rock and meets the pool.
