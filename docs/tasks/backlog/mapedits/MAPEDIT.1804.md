@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Tharbad reshaping"
 verification: {"visual": "Align the yard, guild and shop above the northern street row, keep compact mansion east of yard with west wall bare. Fit internal plots on south bank per \u201cWhy not use the inner space instead?\u201d Keep four pursuit circuits and the south gate."}
 topic_plan: "self"
 fast_check: "Solve layout and check every changed edge, both ways, plus plot fit and spec drift."
 deep_check: "Package bake and inspect full approaches, collision and group placement at the revised streets and river."
+implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
+stage: "in-progress"
+branch: "mapedit/tharbad-south-30"
+worktree: "mume3d-tharbad-south-30"
+assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-south-30", "branch": "mapedit/tharbad-south-30", "started": "2026-12-30T02:10:45Z"}
 ---
 
 # MAPEDIT.1804 — Tharbad aligned Shadows junction and inner building plots
