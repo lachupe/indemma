@@ -85,6 +85,7 @@ var _ground_operation: bool = false
 var _queued_move: Dictionary = {}
 ## The gift waiting for MUME's answer (began_giving()): {what, to, copies}; empty for none.
 var _giving: Dictionary = {}
+var _looking_tab: String = ""
 var _queued_look: String = ""
 ## Who asked for the queued look: AutoCommands.SOURCE_INVENTORY where the window did by itself, "" for Look in.
 var _queued_look_source: String = ""
@@ -153,6 +154,7 @@ func _init() -> void:
 		send(command, _operation_echo))
 	operations.completed.connect(func(status: String, message: String) -> void:
 		_marked_look = {}
+		_looking_tab = ""
 		if _operation_mutates:
 			if status == "observed":
 				model.settle()
@@ -514,8 +516,9 @@ func open() -> void:
 		schedule_recovery("Inventory opened.", false, true)
 		_recovery_retry_ms = 0
 		request_recovery()
-		return
-	request_fresh()
+	else:
+		request_fresh()
+	load_shown_tab()
 
 ## Give mode for the figure `id` of the room (FEAT.58, the details dialog's Give): the window opens titled "Give to
 ## <name>", a click on a carried item sends `give <item> <name>`, coins ask for an amount; Escape or Give again leaves
@@ -1023,7 +1026,9 @@ func look_in(tab_id: String, source: String = "") -> bool:
 		return true
 	if "@containers" not in _recovery_commands:
 		_recovery_commands.clear()
+	_looking_tab = tab_id
 	if marked_look(tab_id, into, source.is_empty()):
+		window.update_storage_note()
 		return true
 	if model.tab_of(tab_id).get("source") != "room":
 		model.expect_look(tab_id)
@@ -1032,10 +1037,19 @@ func look_in(tab_id: String, source: String = "") -> bool:
 		dispatch(query, true)
 	else:
 		ctx.sink().send_auto_by(query, AutoCommands.SOURCE_INVENTORY, func() -> bool: return dispatch(query, true))
+	window.update_storage_note()
 	return true
 
 func waits_to_look(tab_id: String) -> bool:
 	return _queued_look == tab_id and not _queued_look_source.is_empty()
+
+func looks_into(tab_id: String) -> bool:
+	return operations.active and (_looking_tab == tab_id or _queued_look == tab_id)
+
+func load_shown_tab() -> void:
+	var tab_id: String = window.shown_tab
+	if not model.tab_of(tab_id).is_empty() and model.contents_of(tab_id).is_empty():
+		look_in(tab_id, AutoCommands.SOURCE_INVENTORY)
 
 ## Asks for the equipment and the inventory where what is known is stale and a request may go
 ## out. True when anything was asked.
