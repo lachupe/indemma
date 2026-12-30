@@ -138,3 +138,7 @@ Age layer for the Gate trial written: dust with worn lanes along open ways, stai
 ## Note 2026-12-30
 
 The Gate trial's darkness is measured from whoever carries the light, same reach and lamp (architect, 12:52). Branch feat/moria-durins-gate-1229 @ c41f17c095, not run by the engine.
+
+## Note 2026-12-30
+
+The user, 30 December: "Well, make the lantern light stronger or so, so that you see enough of it", then "Propose different strength" and "This us about game play after all!". Three strengths put to the user on paper (floor light x1.7, x2.4, x4 against today; energy/falloff 2.6/0.10, 3.4/0.0, 4.6/-0.15, today 1.8/0.31). Earlier requests: FIX.1379 (28 November, 1 December, 24 December). The choice is the user's; no code changed yet.
