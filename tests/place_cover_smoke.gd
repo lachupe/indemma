@@ -245,7 +245,19 @@ func drawn_frost(cover: Node) -> PackedVector3Array:
 		if one != null and one.visible and one.mesh != null:
 			for point: Vector3 in one.mesh.get_faces():
 				points.append(one.transform * point)
+	for k: int in range(0, points.size(), 3):
+		points.append((points[k] + points[k + 1] + points[k + 2]) / 3.0)
 	return points
+
+class Uneven extends ShapedRooms:
+	var window: MapWindow
+	func surface_room(point: Vector3) -> Dictionary:
+		for view: MapRoomView in window.views.values():
+			var local: Vector3 = view.global_transform.affine_inverse() * point
+			if maxf(absf(local.x), absf(local.z)) <= Grid.SIZE * 0.5:
+				var floor_y: float = view.global_position.y + GroundField.floor_offset(view)
+				return {"y": floor_y + 0.4 * sin(point.x * 1.5) * cos(point.z * 1.2), "room": view}
+		return {}
 
 func frost_lies_on_the_ground() -> void:
 	var map := MapCatalogue.new()
@@ -261,6 +273,9 @@ func frost_lies_on_the_ground() -> void:
 			add_room(map, id, Vector3i(x, y, 0), "HILLS", exits)
 			overlay.set_room_entry(id, {"ground_cover": {"kind": "frost", "family": "frost"}})
 	var window := MapWindow.new()
+	var uneven := Uneven.new()
+	uneven.window = window
+	window.shaped = uneven
 	root.add_child(window)
 	window.configure(map, overlay, "5")
 	await await_frames_until(func() -> bool: return window.drawn_whole())
@@ -281,9 +296,9 @@ func frost_lies_on_the_ground() -> void:
 		worst = maxf(worst, away)
 		if away > 0.08:
 			off += 1
-	print("Frost on hills: %d corners drawn, %d off the ground, worst %.2f" % [read, off, worst])
-	check(read > 100, "Frost is drawn in the hills: %d corners" % read)
-	check(off <= read / 100, "Frost follows the ground, no flat piece cuts through it or hangs over it: %d of %d corners off, worst %.2f" % [off, read, worst])
+	print("Frost on uneven ground: %d points drawn, %d off the ground, worst %.2f" % [read, off, worst])
+	check(read > 100, "Frost is drawn on uneven ground: %d points" % read)
+	check(off <= read / 100, "Frost follows the ground, no flat piece cuts through it or hangs over it: %d of %d points off, worst %.2f" % [off, read, worst])
 	window.queue_free()
 	await frames(2)
 
