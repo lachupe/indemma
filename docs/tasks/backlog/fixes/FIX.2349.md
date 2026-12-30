@@ -6,9 +6,12 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "44cfb23dfbbe", "verdict": "land", "check": ["ceilings_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-174.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+verification: {"scenario": "Things measured against a rough cave ceiling meet the rock as it is drawn"}
+topic_plan: "self"
+fast_check: "ceilings_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2349 — Rock ceilings are told up to a third of a metre away from where they are drawn
