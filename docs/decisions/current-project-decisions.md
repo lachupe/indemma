@@ -152,6 +152,8 @@ Check the ticket and later decisions before reopening an old item.
   an entrance known apart from its interior (0011).
 - Dialogs leave the avatar, Room Info, Log, open left panels, action bar and Stats visible and may cover the minimap (0491).
   Combat does not interrupt a dialog (here).
+- Opening the inventory is the player's own command: nothing automatic holds its reads, and equipment and inventory are read once
+  after login (0606).
 - Room Info defaults to the log column, is dragged freely and stops wrapping at 80 characters (0491).
 - Small restrained labels. Letter keys and Tab are for play; camera, view and interface actions go in menus (here).
 - Tooltips name controls, explain disabled states and show game information; help goes in the guide (0488).
