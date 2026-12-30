@@ -62,3 +62,7 @@ Picture storage/rented/results/fix-black-opening-1229-1229-102808-3380798/pics/e
 ## Decisions and evidence
 
 30 Dec 20:18, correction: the orange posts are the room's own open leaves and by the code a player sees them too; they are FIX.2437. Branch fix/2288-doorway-posts-1230 @ 4b0ba3e222: no corner post over a lower doorway's clear opening (2 posts of 12651 go: 7991 over 111188, 105227 over 8053), for the bake after bake1230e.
+
+## Note 2026-12-30
+
+Ready for the bake after bake1230e: fix/2288-doorway-posts-1230 @ f4a2a0a8f2 (base 975cfdbe98). Review LAND with one medium finding, now mended: the doorway is placed by the gate's own geometry, hill flanks and void ways included. Counted on main's records: 12651 post pieces to 12649; gone are 7991 south (over 111188 north) and 105227 west (over 8053 north). 1121 related Python tests pass, five new. Before landing: merge main, quick_gate --landing. After the bake: a picture of both doorways.
