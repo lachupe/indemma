@@ -6,6 +6,7 @@ func run() -> void:
 	if not await load_world(HeadlessWorld.argument("start", local_reference("1"))):
 		return
 	begin_stats()
+	print("THREADS ", Workers.pool_threads(), " low ", Workers.low_priority_threads())
 	var compare := HeadlessWorld.argument("compare", "") == "yes"
 	var sides: SideDraw = app.window.sides
 	for leg: String in HeadlessWorld.argument("legs", "").split(",", false):
@@ -32,7 +33,7 @@ func run() -> void:
 				if ms >= 40:
 					var top: Array = noted.keys()
 					top.sort_custom(func(a: Variant, b: Variant) -> bool: return int(noted[a]) > int(noted[b]))
-					print("SLOW room=%s after=%d ms=%d waits=%d :: %s" % [path[i], n, ms, sides._mesh_waits, ", ".join(PackedStringArray(top.slice(0, 7).map(func(name: Variant) -> String: return "%s %.0f" % [name, int(noted[name]) / 1000.0])))])
+					print("SLOW room=%s after=%d ms=%d waits=%d :: %s" % [path[i], n, ms, sides._mesh_waits, ", ".join(PackedStringArray(top.slice(0, 16).map(func(name: Variant) -> String: return "%s %.0f" % [name, int(noted[name]) / 1000.0])))])
 				if ms > worst:
 					worst = ms
 					names_at = noted.keys()

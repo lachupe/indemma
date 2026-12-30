@@ -1529,6 +1529,11 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 	return made
 
 func order_frames(pieces: SidePieces, catalogue: MapCatalogue, edge: String, tile: Vector4i) -> void:
+	FrameBudget.begin(&"z.order_frames")
+	x_order_frames(pieces, catalogue, edge, tile)
+	FrameBudget.end(&"z.order_frames")
+
+func x_order_frames(pieces: SidePieces, catalogue: MapCatalogue, edge: String, tile: Vector4i) -> void:
 	var finishes := BuildingIndex.resolved(catalogue, "finishes")
 	var faces := SidePieces.sides_of(edge).filter(func(face: Array) -> bool: return finishes.has(str(face[0])) and int(face[1]) >= 0)
 	if faces.is_empty():
@@ -1536,14 +1541,19 @@ func order_frames(pieces: SidePieces, catalogue: MapCatalogue, edge: String, til
 	var seats := wall_seats(edge, BuildingIndex.resolved(catalogue, "sockets"), tile.y)
 	if seats.is_empty():
 		return
+	FrameBudget.begin(&"z.finishes")
 	finishes = HouseWays.finishes_on(catalogue, edge, finishes)
+	FrameBudget.end(&"z.finishes")
 	for face: Array in faces:
 		var room := str(face[0])
 		var side := int(face[1])
 		var finish := TypedRead.dict(finishes, room)
 		var logs := LogWalls.log_rows(finish, room, side)
 		var shared := faces.size() == 2 and not logs.is_empty()
-		if frame_edge(pieces, catalogue, room, side, shared) != edge:
+		FrameBudget.begin(&"z.edge")
+		var x_edge := frame_edge(pieces, catalogue, room, side, shared)
+		FrameBudget.end(&"z.edge")
+		if x_edge != edge:
 			continue
 		var rows := logs if shared else HouseKitCrown.frame_rows(finish, room, Grid.SIDES[side])
 		var centre := frame_centre(catalogue.layout, room, side, tile) - RectIndex.side_normal(side) * HouseKitCrown.frame_out(finish, room, Grid.SIDES[side])

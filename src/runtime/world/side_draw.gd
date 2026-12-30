@@ -680,6 +680,11 @@ func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 		_near_since = -1
 
 func order_ahead(id: String) -> void:
+	FrameBudget.begin(&"z.order_ahead")
+	x_order_ahead(id)
+	FrameBudget.end(&"z.order_ahead")
+
+func x_order_ahead(id: String) -> void:
 	if pieces == null or catalogue == null or not catalogue.room_table.has(id):
 		return
 	var frame := pieces.frames.find(str(catalogue.layout.frame_of(id)))

@@ -25,6 +25,11 @@ static func draft_of(key: Array, at_hand: bool) -> HouseDraft:
 
 
 func order(finish: Dictionary, rows: Array, centre: Vector3) -> void:
+	FrameBudget.begin(&"z.order")
+	x_order(finish, rows, centre)
+	FrameBudget.end(&"z.order")
+
+func x_order(finish: Dictionary, rows: Array, centre: Vector3) -> void:
 	if rows.is_empty():
 		return
 	var key := key_of(finish, rows, centre)
@@ -32,11 +37,18 @@ func order(finish: Dictionary, rows: Array, centre: Vector3) -> void:
 		return
 	var draft := draft_of(key, false)
 	draft.stock.parts = _shelf.parts.duplicate()
+	FrameBudget.begin(&"z.start")
 	draft.start_from_stock()
+	FrameBudget.end(&"z.start")
 	_drafts[key] = draft
 
 
 func stand(holder: Node3D, finish: Dictionary, rows: Array, centre: Vector3, label: String) -> void:
+	FrameBudget.begin(&"z.stand")
+	x_stand(holder, finish, rows, centre, label)
+	FrameBudget.end(&"z.stand")
+
+func x_stand(holder: Node3D, finish: Dictionary, rows: Array, centre: Vector3, label: String) -> void:
 	var key := key_of(finish, rows, centre)
 	var pour := _pour_for(key)
 	for node: MeshInstance3D in pour.nodes():
@@ -101,6 +113,7 @@ func _pour_for(key: Array) -> HouseKitCrown.Pour:
 		late += 1
 		Workers.let_go(draft.task)
 	made_here += 1
+	print("HERE ", key[0], " ", key[1], " ", (key[2] as Array).size(), " ", (key[2] as Array)[0].get("key", ""))
 	draft = draft_of(key, true)
 	draft.lay()
 	return draft.pour
