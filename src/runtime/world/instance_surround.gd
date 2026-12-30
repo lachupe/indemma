@@ -199,7 +199,9 @@ func follow(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, id:
 		visible = false
 		return
 	var storey: int = window.surround_storey(id)
+	FrameBudget.begin(&"z.key")
 	var wanted: String = key_of(catalogue, window, window.active_frame, storey)
+	FrameBudget.end(&"z.key")
 	if wanted != key:
 		key = wanted
 		var known: Dictionary = _gathered.get(wanted, {})
@@ -304,16 +306,22 @@ static func swatch_colour(family: String) -> Color:
 	if _swatch_colours.has(family):
 		return _swatch_colours[family]
 	var found := Color(0.5, 0.47, 0.43)
+	FrameBudget.begin(&"z.swatch_mesh")
 	var wall: Mesh = CaveKit.mesh("wall", family)
+	FrameBudget.end(&"z.swatch_mesh")
 	if wall != null and wall.get_surface_count() > 0:
 		var source := wall.surface_get_material(0) as StandardMaterial3D
 		if source != null:
 			found = source.albedo_color
 			if source.albedo_texture != null:
+				FrameBudget.begin(&"z.swatch_read")
 				var image: Image = GpuReadback.image(source.albedo_texture)
+				FrameBudget.end(&"z.swatch_read")
 				if image != null and not image.is_empty():
 					if image.is_compressed():
+						FrameBudget.begin(&"z.swatch_decompress")
 						image.decompress()
+						FrameBudget.end(&"z.swatch_decompress")
 					var at: Vector2 = RoomCeiling.swatch(family)
 					var pixel := Vector2i(clampi(int(at.x * image.get_width()), 0, image.get_width() - 1),
 						clampi(int(at.y * image.get_height()), 0, image.get_height() - 1))
@@ -335,8 +343,12 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 		var state: Dictionary = _preparing if not _preparing.is_empty() and _preparing["key"] == key \
 			else gather_begin(catalogue, overlay, window, space, storey, key)
 		_preparing = {}
+		FrameBudget.begin(&"z.some")
 		gather_some(state, -1)
+		FrameBudget.end(&"z.some")
+		FrameBudget.begin(&"z.end")
 		known = gather_end(state)
+		FrameBudget.end(&"z.end")
 		if not known.is_empty():
 			remember(key, known)
 	if known.is_empty():
@@ -350,9 +362,14 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 	job["started"] = started
 	job["gathered"] = (Time.get_ticks_usec() - started) / 1000.0
 	if _made.has(str(job["cache"])):
+		FrameBudget.begin(&"z.take")
 		take({}, job)
+		FrameBudget.end(&"z.take")
 	elif threaded:
-		_jobs.run(JOB_OWNER, _jobs.stamp(JOB_OWNER), SurroundMesh.work_of(known), _take_made.bind(job))
+		FrameBudget.begin(&"z.work_of")
+		var work := SurroundMesh.work_of(known)
+		FrameBudget.end(&"z.work_of")
+		_jobs.run(JOB_OWNER, _jobs.stamp(JOB_OWNER), work, _take_made.bind(job))
 	else:
 		take(SurroundMesh.work_of(known).call(), job)
 	if building:
@@ -457,8 +474,10 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 	var space: StringName = state["space"]
 	var origin: Vector3i = state["origin"]
 	var rooms: Array = state["rooms"]
+	FrameBudget.begin(&"z.index")
 	var sockets := BuildingIndex.resolved(catalogue, "sockets")
 	var houses := BuildingIndex.standing(catalogue)
+	FrameBudget.end(&"z.index")
 	var holes: Array[Dictionary] = state["holes"]
 	var under: Array[String] = state["under"]
 	var wedges: Array[Dictionary] = state["wedges"]
@@ -472,7 +491,9 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 		at += 1
 		var known := catalogue.drawn(id)
 		if known or houses.has(id):
+			FrameBudget.begin(&"z.sky")
 			var sky: String = BakedRooms.look_sky(catalogue, id)
+			FrameBudget.end(&"z.sky")
 			if known:
 				kinds[id] = sky
 				counts[sky] = counts.get(sky, 0) + 1
@@ -512,18 +533,24 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 					hole["socket"] = true
 					hole["storey"] = layout.storey_of(id)
 			if bool(state["land"]):
+				FrameBudget.begin(&"z.relief")
 				var drawn: Array[PackedFloat32Array] = RoomFloor.drawn_relief(catalogue, id)
+				FrameBudget.end(&"z.relief")
 				if not drawn.is_empty():
 					hole["drawn_relief"] = drawn
 			if bool(state["land"]) and known and overlay != null:
+				FrameBudget.begin(&"z.doorways")
 				var doorways: Array[Dictionary] = LandDoorways.of(catalogue, id, rect, floor_y)
+				FrameBudget.end(&"z.doorways")
 				if not doorways.is_empty():
 					hole["doorways"] = doorways
 			if not bool(state["land"]) and BakedRooms.flag(catalogue, id, "open_water"):
 				hole["sea"] = true
 				state["has_sea"] = true
 			holes.append(hole)
+			FrameBudget.begin(&"z.resolve")
 			var resolved: Dictionary = overlay.resolve(catalogue, id) if overlay != null and known else {}
+			FrameBudget.end(&"z.resolve")
 			if known and bool(state["land"]):
 				(state["wells"] as Array[Rect2]).append_array(LandHoles.room_well(catalogue, id, int(state["storey"]), origin, resolved))
 			if overlay != null and known:
@@ -658,7 +685,9 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	var storey: int = state["storey"]
 	var origin: Vector3i = state["origin"]
 	var holes: Array[Dictionary] = state["holes"]
+	FrameBudget.begin(&"z.front_land")
 	var land: Dictionary = front_land(catalogue, overlay, space)
+	FrameBudget.end(&"z.front_land")
 	var claims: Dictionary = SpaceRead.footprints(layout, space)
 	for cell: Vector3i in claims:
 		if cell.z == storey and DiscoveryPolicy.of(catalogue).space_drawn(catalogue, StringName(str(claims[cell]))):
@@ -672,13 +701,21 @@ static func gather_end(state: Dictionary) -> Dictionary:
 				else footprint_cut(cell, [] as Array[Rect2])
 			for cut: Rect2 in cuts:
 				holes.append({"rect": SurroundMesh.window_rect(cut, origin), "floor": RectIndex.units(cell - origin).y, "sky": ""})
+	FrameBudget.begin(&"z.chimney")
 	holes.append_array(ChimneyLevels.holes_for(catalogue, space, storey, origin))
+	FrameBudget.end(&"z.chimney")
 	if holes.is_empty():
 		return {}
+	FrameBudget.begin(&"z.way_tiles")
 	holes.append_array(way_tiles(catalogue, window, space, storey, holes, ways_in_sight(catalogue, window, space, storey)))
+	FrameBudget.end(&"z.way_tiles")
+	FrameBudget.begin(&"z.rock")
 	var rock: Color = rock_of(catalogue, overlay, state["under"])
+	FrameBudget.end(&"z.rock")
 	var look: Dictionary = {"rock": rock, "grounds": land["grounds"], "green": land["green"], "wedges": state["wedges"]}
+	FrameBudget.begin(&"z.works")
 	var works: Dictionary = SurroundMesh.earthworks_of(catalogue, space, storey, origin)
+	FrameBudget.end(&"z.works")
 	if not works.is_empty():
 		look["earthworks"] = works
 	var frame_land: FrameLandFile = FrameLandFile.of(catalogue)
@@ -697,8 +734,10 @@ static func gather_end(state: Dictionary) -> Dictionary:
 					holes.append(seed)
 			look["sea_y"] = level - RectIndex.units(origin).y
 	var seed: int = hash(str(space))
+	FrameBudget.begin(&"z.job")
 	var job := {"cache": "%d|%s|%s" % [seed, look, holes.hash()], "views": views_of(catalogue, window, space, state["wedges"]),
 		"frame_land": state["land"], "grounds": land["grounds"], "storey": storey, "floors": job_floors(state, holes)}
+	FrameBudget.end(&"z.job")
 	if SpaceRead.is_wreck(layout, space):
 		look["green"] = 0.0
 		var level: float = SeaRead.sea_level(catalogue.layout, space, storey)
@@ -708,7 +747,9 @@ static func gather_end(state: Dictionary) -> Dictionary:
 				bounds = hole["rect"] if bounds.size == Vector2.ZERO else bounds.merge(hole["rect"])
 			job["under_sea"] = {"y": level - RectIndex.units(origin).y, "rect": bounds}
 		job["cache"] = "%d|%s|%s" % [seed, look, holes.hash()]
+	FrameBudget.begin(&"z.land_of")
 	var land_values: Dictionary = land_of(state, land["grounds"], job["floors"])
+	FrameBudget.end(&"z.land_of")
 	job["cache"] += "|land %s" % [land_values.get("key", "")]
 	return {"job": job, "frame": space, "level": storey, "kinds": state["kinds"], "counts": state["counts"], "land": land_values,
 		"looking_out": (state["looking_out"] as Dictionary).duplicate(true), "ground": land["grounds"][0], "rock": rock,
