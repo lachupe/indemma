@@ -42,8 +42,8 @@ class Work extends RefCounted:
 		built.data = from
 		stair = TypedRead.dict(from, "stair")
 		bounds = TypedRead.dict(from, "bounds")
-		carver = _Carving.Carver.new(built.root, looks())
 		colours = TypedRead.dict(from, "colours")
+		carver = _Carving.Carver.new(built.root, looks())
 		for entry: Variant in TypedRead.arr(from, "pools"):
 			var held := TypedRead.dict_of(entry)
 			if TypedRead.int_of(held, "room") == room:
