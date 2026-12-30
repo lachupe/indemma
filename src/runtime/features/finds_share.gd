@@ -38,6 +38,11 @@ const BACKOFF: Array[float] = [60.0, 300.0, 1800.0]
 const ANSWER_LIMIT: int = 256 * 1024
 const DIAL_MS: int = 10000
 const REASON_LIMIT: int = 200
+const NOT_SHARED_LEAD: String = ("ticket not sent: tickets go to the Indemma project only while you share them "
+	+ "(Settings, Profiles & Data, Data collection program).")
+const UNCONFIRMED_LEAD: String = ("ticket not confirmed as sent: you stopped sharing tickets while it was on its way, "
+	+ "and the project's server did not confirm it.")
+const REFUSED_LEAD: String = "ticket not sent: the project's server refused it: %s."
 const LETTERS: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 const PICTURE_ASK: String = "ask"
 const PICTURE_ALWAYS: String = "always"
@@ -110,6 +115,8 @@ var _http := HTTPRequest.new()
 var dialer := HttpsDialer.new()
 ## "register", "records" or "picture" while a request is out (the smokes set it to hand took_answer() an answer).
 var busy: String = ""
+var posted: bool = false
+var _taken_back: Dictionary[String, Dictionary] = {}
 ## The outbox files of the batch out (took_records() settles them).
 var batch: Array[String] = []
 ## The ids of the batch's map requests, whose fate the console tells (sent, refused, not yet).
@@ -280,8 +287,6 @@ func set_shares(wanted: Dictionary[String, bool]) -> void:
 	wait = SOON
 	if not shares[TICKETS]:
 		contact = ""
-		asking.clear()
-		picture_dialog.hide()
 	save_config()
 	drop_unshared()
 	consent_changed.emit()
@@ -292,6 +297,7 @@ func set_shares(wanted: Dictionary[String, bool]) -> void:
 		for entry: Dictionary in waiting:
 			route(entry, false)
 	else:
+		drop_asking()
 		drop_held()
 
 func shares_words() -> String:
@@ -307,8 +313,17 @@ func drop_unshared() -> void:
 	IoQueue.flush_shared()
 	var dropped: PackedStringArray = []
 	for path: String in outbox():
-		if not may_go(JsonFile.read(path)):
-			dropped.append(path)
+		var record: Variant = JsonFile.read(path)
+		if may_go(record):
+			continue
+		dropped.append(path)
+		var fields: Dictionary = TypedRead.dict_of(record)
+		if TypedRead.text(fields, "kind") != "request":
+			continue
+		if busy == "records" and posted and path in batch:
+			_taken_back[path] = TypedRead.dict(fields, "payload")
+		else:
+			drop_ticket(TypedRead.dict(fields, "payload"), NOT_SHARED_LEAD)
 	leave(dropped, {})
 	if not shares[TICKETS]:
 		leave(PackedStringArray(pictures()), {})
@@ -331,12 +346,27 @@ func settle_offer() -> void:
 
 func drop_held() -> void:
 	for entry: Dictionary in held:
-		var request: Dictionary = entry["request"]
-		var line: String = "mapedit request not sent: tickets go to the Indemma project only while you share them (Settings, Profiles & Data, Data collection program). To send it, type it again: #createticket %s" % str(request["description"])
-		said.append(line)
-		if ctx != null and ctx.ui.console != null:
-			ctx.ui.console.write_reply(line, "#c4a000")
+		drop_ticket(entry["request"], NOT_SHARED_LEAD)
 	held.clear()
+
+func drop_asking() -> void:
+	for entry: Dictionary in asking:
+		entry["done"] = true
+		entry["image"] = null
+		drop_ticket(entry["request"], NOT_SHARED_LEAD)
+	asking.clear()
+	picture_dialog.hide()
+
+func drop_taken_back() -> void:
+	for request: Dictionary in _taken_back.values():
+		drop_ticket(request, UNCONFIRMED_LEAD)
+	_taken_back.clear()
+
+func drop_ticket(request: Dictionary, lead: String) -> void:
+	var line: String = "%s Its text, to send it again: #createticket %s" % [lead, str(request.get("description", ""))]
+	said.append(line)
+	if ctx != null and ctx.ui.console != null:
+		ctx.ui.console.write_reply(line, "#c4a000")
 
 func tell(text: String) -> void:
 	said.append(text)
@@ -475,7 +505,7 @@ func finish_entry(entry: Dictionary) -> void:
 	entry["done"] = true
 	entry["image"] = null
 	if not shares[TICKETS]:
-		entry["message"] = "mapedit request %s not sent: you no longer share your tickets." % str(entry["request"]["request_id"])
+		drop_ticket(entry["request"], NOT_SHARED_LEAD)
 		return
 	if not picture.is_empty() and not (entry.get("camera", {}) as Dictionary).is_empty():
 		picture["camera"] = entry["camera"]
@@ -781,6 +811,7 @@ func _post(kind: String, path: String, body: Dictionary, headers: PackedStringAr
 		"the request could not be started on this computer")
 
 func _request(url: String, headers: PackedStringArray, method: HTTPClient.Method, bytes: PackedByteArray, failure: String) -> void:
+	posted = false
 	var reporting: bool = not outbox("reports").is_empty()
 	var choice: int = _choice
 	var parts: PackedStringArray = HttpsDialer.split_url(url)
@@ -797,6 +828,7 @@ func _request(url: String, headers: PackedStringArray, method: HTTPClient.Method
 		if route.tls != null:
 			_http.set_tls_options(route.tls)
 		error = _http.request_raw(route.url(parts[3]), headers, method, bytes)
+		posted = error == OK
 	if error != OK:
 		busy = ""
 		batch.clear()
@@ -808,11 +840,13 @@ func _request(url: String, headers: PackedStringArray, method: HTTPClient.Method
 func took_answer(result: int, code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
 	var kind: String = busy
 	busy = ""
+	posted = false
 	var answer: Dictionary = read_answer(result, code, headers, body)
 	if answer.has("problem"):
 		batch.clear()
 		if kind == "look":
 			exchange.took(0, {})
+		drop_taken_back()
 		back_off(str(answer["problem"]))
 		return
 	var fields: Dictionary = answer["fields"]
@@ -910,9 +944,11 @@ func took_registration(code: int, answer: Dictionary) -> void:
 
 func took_records(code: int, answer: Dictionary) -> void:
 	if code == 401:
+		drop_taken_back()
 		forget_install()
 		return
 	if not (code == 200 or code == 429):
+		drop_taken_back()
 		batch.clear()
 		back_off(server_problem(code))
 		return
@@ -934,15 +970,20 @@ func took_records(code: int, answer: Dictionary) -> void:
 		var label: String = "Performance report" if path.get_base_dir() == root.path_join("reports") else "mapedit request"
 		if id in done:
 			dropped.append(path)
+			_taken_back.erase(path)
 			if id in batch_requests:
 				requests.append(id)
 				tell("%s %s sent to the Indemma project." % [label, id])
 		elif refused.has(id):
 			if id in batch_requests:
-				tell("%s %s refused by the project's server: %s." % [label, id, refused[id]])
-			turned_away[path] = refused[id]
+				drop_ticket(sent_request(path), REFUSED_LEAD % refused[id])
+			if _taken_back.erase(path):
+				dropped.append(path)
+			else:
+				turned_away[path] = refused[id]
 		if id in done and not id in batch_requests:
 			updates.append(id)
+	drop_taken_back()
 	var settled: int = dropped.size() + turned_away.size()
 	mark_sent("request", requests)
 	mark_sent("update", updates)
@@ -964,6 +1005,11 @@ func took_records(code: int, answer: Dictionary) -> void:
 		hold_updates()
 	if not outbox("reports").is_empty() or (enabled and (not shared_batch().is_empty() or not pictures().is_empty())):
 		wait = SOON
+
+func sent_request(path: String) -> Dictionary:
+	if _taken_back.has(path):
+		return _taken_back[path]
+	return TypedRead.dict(TypedRead.dict_of(JsonFile.read(path)), "payload")
 
 ## Whether `again` (the ids the Worker asked to have again) names records of the batch, none of them a request.
 func only_updates(again: PackedStringArray) -> bool:
