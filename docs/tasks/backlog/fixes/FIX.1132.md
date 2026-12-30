@@ -1,7 +1,7 @@
 ---
 id: "FIX.1132"
 kind: "fix"
-status: "needs-decision"
+status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
