@@ -13,23 +13,16 @@ track: "Bugfixing"
 # FIX.2382 — thing_card: no check that a card opened with the mark closes when its subject has no place on screen
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: Hardening's review of 2026-12-30, item 3: the rule in stale() has no check.
+Outcome: A check holds the rule that a card without a place on screen closes when the camera moves.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The new check is red when the rule is taken out and green with it.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+thing_card_smoke
 
 ## Decisions and evidence
 

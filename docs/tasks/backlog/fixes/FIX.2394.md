@@ -13,23 +13,17 @@ track: "Bugfixing"
 # FIX.2394 — A control or room view freed before its deferred call logs an engine error: four more places
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: Found with FIX.2380, 2026-12-30, by reading.
+Outcome: A call deferred on a node that is freed first logs no engine error, anywhere in the client.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The four places and UiSounds defer by one shared way.
+- A check forbids the old form in src/.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+ui_sounds_smoke, architecture_smoke
 
 ## Decisions and evidence
 
