@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["032d528dd1c44a8629738e4467224f91"]
+verification: {"scenario": "In 8137 no sky shows above the arch east"}
+topic_plan: "self"
+fast_check: "a check of the rule that fails before the fix"
+deep_check: "landing gate and a picture from the stored camera"
 ---
 
 # FIX.2434 — Handsome Cavern: a strip of sky shows through the rock above the arch east
