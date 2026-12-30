@@ -53,3 +53,7 @@ room | before | after (SW x,y,width,height in space:tharbad; storey unchanged)
 ## Note 2026-12-30
 
 2026-12-30 steering from user: “Add filler fouses in all free spots. Continue with the great work. If needed do API based reviews, comparisons and research.” Survey all remaining inside-wall spaces and fit houses wherever dry and free, keeping PK paving, water and exits. Next track per user “Will you start the sewers redesign after tharbad upper part?” after upper handoff, sewer entry north then down.
+
+## Note 2026-12-30
+
+User 2026-12-30 “Use the house kit worker sessions for all implementations. Give it full and strict execution plans, review its work. You are the architect!” From here the Tharbad session owns the plans and review. House Kit workers own all remaining execution, starting from 33764a8a0d.
