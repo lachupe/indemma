@@ -152,3 +152,7 @@ House kit (board 2b5255a39673) reads the place as the north-west corner of 11371
 ## House kit, 2026-12-24: built, not shown yet, parked
 
 feat/way-station-229-1224 @ d595fa46b3. The L-shaped house is built as parts and looks right in Blender; in the one picture run the game refused the plan (it took the drystone wall's height for the stable door's) and the old house still stood. The cure is written but has not run. First job when the outdoor places' turn comes (the user's order of places): building_fronts_smoke, new pictures, gate frame, boulders, walking through both doors 113720 and 113722; then review and a bake.
+
+## House kit check 2026-12-30
+
+Stays open: d595fa46b3 is not on main.
