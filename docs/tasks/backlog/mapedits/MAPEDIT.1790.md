@@ -10,6 +10,7 @@ request_id: "574f02d22479a81cdf81d35b3c7d4a23"
 requested_at: "2026-12-30T00:13:43Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1790 — the HP number is not very recognisable
