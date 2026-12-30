@@ -257,7 +257,7 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 					ours[shape] = str(row[0])
 					both_rooms[shape] = path.get_file().begins_with("gate")
 					var plan := Rect2(shape.get_aabb().position.x, shape.get_aabb().position.z, shape.get_aabb().size.x, shape.get_aabb().size.z)
-					lone[shape] = plan.grow(-0.2).has_point(Vector2.ZERO)
+					lone[shape] = plan.size.x > 0.4 and plan.size.y > 0.4 and plan.grow(-0.2).has_point(Vector2.ZERO)
 					var own := kits.material_of(shape, str(row[0]), row[1], int(row[2]), facts)
 					for pose: Transform3D in SideKitDraw.poses_of(row[4]):
 						original[[shape, pose]] = own
