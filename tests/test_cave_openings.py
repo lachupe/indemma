@@ -11,11 +11,11 @@ from dataclasses import replace
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import step_folders  # noqa: E402
+from bake import play_zones, step_folders  # noqa: E402
 from bake.cave_shell import isles, mesh, openings  # noqa: E402
 from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
-from bake.inputs import hillside_spec  # noqa: E402
+from bake.inputs import hand_layers, hillside_spec  # noqa: E402
 from bake.shared import overlay_defaults  # noqa: E402
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
@@ -287,6 +287,16 @@ class MouthOnAWay(unittest.TestCase):
         for height in (8.0, 16.0, 30.0):
             with self.subTest(height=height):
                 self.assertIsNotNone(self.north(height, WIDE - 1.0))
+
+
+class FigureOverTheCavern(unittest.TestCase):
+    def test_the_figure_of_an_open_street_room_stands_against_its_open_side(self):
+        rows = [row for row in hand_layers.read("play_zones")["play_zones"] if row["id"] == "PZ.gabil-felak-gallery"]
+        records = play_zones.hand_records(rows)
+        self.assertEqual(len(records), 2)
+        for key, record in records.items():
+            with self.subTest(room=key):
+                self.assertLessEqual(record["stand"][1] + play_zones.HALF, 2.0 * play_zones.FIGURE_ROOM * record["scale"])
 
 
 if __name__ == "__main__":

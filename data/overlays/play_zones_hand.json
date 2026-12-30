@@ -84,12 +84,12 @@
 			"scale": 1.0,
 			"rooms": {
 				"mume:5102650": {
-					"zone": {"rect": {"at": [1.5, -5.6], "size": [9.0, 4.0]}},
-					"stand": [1.5, -7.0]
+					"zone": {"rect": {"at": [1.5, -6.0], "size": [9.0, 4.0]}},
+					"stand": [4.9, -7.65]
 				},
 				"mume:667641": {
-					"zone": {"rect": {"at": [-4.0, -5.6], "size": [8.0, 4.0]}},
-					"stand": [-4.0, -7.0]
+					"zone": {"rect": {"at": [-4.0, -6.0], "size": [8.0, 4.0]}},
+					"stand": [-0.4, -7.65]
 				}
 			},
 			"reason": "FEAT.912: the street is open to the Gabil Felak cavern along its north side; the figure stands by the parapet, before an arch, so the cavern below is seen over it.",
