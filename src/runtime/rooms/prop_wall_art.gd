@@ -642,7 +642,9 @@ static func place_wall_art(group: Node3D, room: MapRoomView, sides: Array[Dictio
 			hang(holder, slot["wall_art"])
 			holder.name = MURAL
 			if catalogue != null and bool(laid["band"]) and GradedHall.stepped(catalogue, room.id):
-				holder.position.y = 0.0
+				var level := Placement.spot(Callable())
+				level.level = 0.0
+				Placement.place(holder, level, Placement.Footing.WALL)
 				GradedHall.follow(holder, GradedHall.edge_of(catalogue, room.id))
 			for meta: Array in [["name", MURAL], ["kind", MURAL], ["appearance", ""], ["index", index], ["item", item["id"]],
 					["origin", item["origin"]], ["evidence", str(item.get("evidence", ""))], ["authored", false], ["pinned", false],

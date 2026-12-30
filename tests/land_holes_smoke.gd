@@ -51,6 +51,9 @@ func run() -> void:
 	check(at_plate.size() == 1 and near(at_plate[0][0], sharp) and float(at_plate[0][1]) == 0.0,
 		"a plate's rectangle, off the cells, is cut sharp beside it: %s" % [at_plate])
 	check(shaded.cuts_at(sharp.end + Vector2(1.0, 1.0)).is_empty(), "past a cut's edge the land stays whole")
+	check_ceiling(land, gathered[0])
+	land.set_cuts(&"ways", plans, true)
+	land.set_cuts(&"plates", plate)
 	var many: Array[Rect2] = []
 	for i: int in range(200):
 		many.append(Rect2(200.0 + (i % 20) * 9.0, 7.0 + (i / 20) * 31.0, 1.0, 1.0))
@@ -155,6 +158,31 @@ func check_shell_well() -> void:
 	var whole: int = land_over(land, beside, none)
 	check(whole > 0, "there is land beside the opening to compare (%d of 25)" % whole)
 	check(land_over(land, beside, open) == whole, "and stays as it was beside it (%d of 25 against %d)" % [land_over(land, beside, open), whole])
+
+func check_ceiling(land: WorldTerrainScript, under: Rect2) -> void:
+	var open: LandCutGrid = land.cuts_for_shader()
+	var no_ceiling: float = PackedFloat32Array([LandCutGrid.NO_CEILING])[0]
+	var packed: int = 0
+	for at: int in range(open.count):
+		var e: int = at * LandCutGrid.ENTRY
+		packed += 1 if open.records[e + 5] == no_ceiling else 0
+	check(open.records.size() == open.count * LandCutGrid.ENTRY and packed == open.count,
+		"a cut given no ceiling is packed with none, after its rectangle and its rounding (%d of %d)" % [packed, open.count])
+	check(open.cuts_at(under.get_center(), 1e6).size() == 1, "and cuts the land at any height")
+	land.position.y = 2.0
+	var rects: Array[Rect2] = [land.plan_of(under)]
+	var ceilings := PackedFloat32Array([9.5])
+	land.set_cuts(&"ways", rects, false, ceilings)
+	land.set_cuts(&"plates", [] as Array[Rect2])
+	var held: LandCutGrid = land.cuts_for_shader()
+	check(held.cuts_at(under.get_center(), 9.0).size() == 1, "below a cut's ceiling the land is cut")
+	check(held.cuts_at(under.get_center(), 10.0).is_empty(), "above it the land is kept")
+	land.position.y = 0.0
+	check(land.cuts_for_shader().cuts_at(under.get_center(), 8.0).is_empty()
+		and land.cuts_for_shader().cuts_at(under.get_center(), 7.0).size() == 1,
+		"the ceiling goes with the land's own height")
+	land.set_cuts(&"ways", [] as Array[Rect2])
+	check_window(held)
 
 func check_window(grid: LandCutGrid) -> void:
 	var side: int = LandWindow.SIDE

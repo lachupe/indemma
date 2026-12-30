@@ -250,7 +250,9 @@ static func follow(node: Node3D, edge: PackedFloat32Array, into: Transform3D = T
 	elif node is MultiMeshInstance3D:
 		shift_instances(node as MultiMeshInstance3D, edge, place)
 	elif node is Light3D:
-		node.position.y += floor_at(edge, place.origin) / into.basis.get_scale().y
+		var raised := Placement.spot(Callable())
+		raised.level = node.position.y + floor_at(edge, place.origin) / into.basis.get_scale().y
+		Placement.place(node as Node3D, raised, Placement.Footing.HANG)
 		return
 	for child: Node in node.get_children():
 		if child is Node3D:

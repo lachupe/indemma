@@ -2,11 +2,12 @@ class_name LandCutGrid
 extends RefCounted
 
 const BUCKET: float = 128.0
-const ENTRY: int = 5
+const ENTRY: int = 6
 const ROW: int = 190
-const RECORDS_A_ROW: int = 38
+const RECORDS_A_ROW: int = 31
 const HELD_BITS: int = 6
 const HELD_MOST: int = 63
+const NO_CEILING: float = 1e30
 
 var box := Vector4(0.0, 0.0, BUCKET, 0.0)
 var wide: int = 0
@@ -42,7 +43,7 @@ static func of(cuts: Array) -> LandCutGrid:
 		made.buckets[bucket] = float(((made.records.size() / ENTRY) << HELD_BITS) | kept)
 		for place: int in range(kept):
 			var rect: Rect2 = cuts[held[bucket][place]][0]
-			made.records.append_array([rect.position.x, rect.position.y, rect.end.x, rect.end.y, float(cuts[held[bucket][place]][1])])
+			made.records.append_array([rect.position.x, rect.position.y, rect.end.x, rect.end.y, float(cuts[held[bucket][place]][1]), float(cuts[held[bucket][place]][2])])
 	return made
 
 func bucket_of(at: Vector2) -> Vector2i:
@@ -69,7 +70,7 @@ func image_at(width: int) -> Image:
 			padded[(below + at / RECORDS_A_ROW) * width + at % RECORDS_A_ROW * ENTRY + part] = records[at * ENTRY + part]
 	return Image.create_from_data(width, rows, false, Image.FORMAT_RF, padded.to_byte_array())
 
-func cuts_at(at: Vector2) -> Array[Array]:
+func cuts_at(at: Vector2, height: float = -INF) -> Array[Array]:
 	var found: Array[Array] = []
 	var bucket: Vector2i = bucket_of(at)
 	if bucket.x < 0 or bucket.y < 0 or bucket.x >= wide or bucket.y >= deep:
@@ -78,6 +79,6 @@ func cuts_at(at: Vector2) -> Array[Array]:
 	var first: int = told >> HELD_BITS
 	for k: int in range(told & HELD_MOST):
 		var e: int = (first + k) * ENTRY
-		if at.x > records[e] and at.y > records[e + 1] and at.x < records[e + 2] and at.y < records[e + 3]:
-			found.append([Rect2(records[e], records[e + 1], records[e + 2] - records[e], records[e + 3] - records[e + 1]), records[e + 4]])
+		if at.x > records[e] and at.y > records[e + 1] and at.x < records[e + 2] and at.y < records[e + 3] and height < records[e + 5]:
+			found.append([Rect2(records[e], records[e + 1], records[e + 2] - records[e], records[e + 3] - records[e + 1]), records[e + 4], records[e + 5]])
 	return found

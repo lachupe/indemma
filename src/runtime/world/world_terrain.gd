@@ -470,17 +470,20 @@ var _floors_drawn: String = ""
 var _floor_cuts_key: Array = []
 var _window: WeakRef = null
 
-func set_cuts(by: StringName, rects: Array[Rect2], rounded: bool = false) -> void:
-	if store_cuts(by, rects, rounded):
+func set_cuts(by: StringName, rects: Array[Rect2], rounded: bool = false, ceilings: PackedFloat32Array = PackedFloat32Array()) -> void:
+	if store_cuts(by, rects, rounded, ceilings):
 		push_cuts()
 
-func store_cuts(by: StringName, rects: Array[Rect2], rounded: bool = false) -> bool:
+func store_cuts(by: StringName, rects: Array[Rect2], rounded: bool = false, ceilings: PackedFloat32Array = PackedFloat32Array()) -> bool:
 	if rects.is_empty():
 		if not _cuts.has(by):
 			return false
 		_cuts.erase(by)
 	else:
-		_cuts[by] = [rects.duplicate(), rounded]
+		var under := PackedFloat32Array()
+		for ceiling: float in ceilings:
+			under.append(ceiling - global_position.y)
+		_cuts[by] = [rects.duplicate(), rounded, under]
 	_cuts_version += 1
 	count("cuts_set_" + str(by))
 	return true
@@ -515,8 +518,11 @@ func cuts_for_shader() -> LandCutGrid:
 	var all: Array = []
 	for by: StringName in _cuts:
 		var rounded: bool = bool(_cuts[by][1])
-		for plan: Rect2 in _cuts[by][0]:
-			all.append([global_of(plan), HOLE_ROUND if rounded else 0.0])
+		var rects: Array[Rect2] = cuts_of(by)
+		var under: PackedFloat32Array = _cuts[by][2]
+		for at: int in rects.size():
+			var ceiling: float = under[at] + global_position.y if at < under.size() else LandCutGrid.NO_CEILING
+			all.append([global_of(rects[at]), HOLE_ROUND if rounded else 0.0, ceiling])
 	return LandCutGrid.of(all)
 
 func push_cuts() -> void:

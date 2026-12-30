@@ -82,9 +82,9 @@ float zone_lattice(vec2 p) {
 	return mix(mix(v.x, v.y, f.x), mix(v.z, v.w, f.x), f.y);
 }
 
-const uint CUT_RECORDS_A_ROW = 38u;
+const uint CUT_RECORDS_A_ROW = 31u;
 const uint CUT_ROW = 190u;
-bool in_land_cut(vec2 p) {
+bool in_land_cut(vec2 p, float height) {
 	ivec2 bucket = ivec2(floor((p - land_cut_box.xy) / land_cut_box.z));
 	if (any(lessThan(bucket, ivec2(0))) || any(greaterThanEqual(bucket, land_cut_shape.xy))) {
 		return false;
@@ -94,9 +94,9 @@ bool in_land_cut(vec2 p) {
 	int first = told >> 6;
 	int held = told & 63;
 	for (int k = first; k < first + held; k++) {
-		ivec2 e = ivec2(int(uint(k) % CUT_RECORDS_A_ROW) * 5, land_cut_shape.w + int(uint(k) / CUT_RECORDS_A_ROW));
+		ivec2 e = ivec2(int(uint(k) % CUT_RECORDS_A_ROW) * 6, land_cut_shape.w + int(uint(k) / CUT_RECORDS_A_ROW));
 		vec4 r = vec4(texelFetch(land_window, e, 0).r, texelFetch(land_window, e + ivec2(1, 0), 0).r, texelFetch(land_window, e + ivec2(2, 0), 0).r, texelFetch(land_window, e + ivec2(3, 0), 0).r);
-		if (p.x <= r.x || p.y <= r.y || p.x >= r.z || p.y >= r.w) {
+		if (p.x <= r.x || p.y <= r.y || p.x >= r.z || p.y >= r.w || height >= texelFetch(land_window, e + ivec2(5, 0), 0).r) {
 			continue;
 		}
 		float round_by = texelFetch(land_window, e + ivec2(4, 0), 0).r;
@@ -174,7 +174,7 @@ bool shell_left_out(vec2 uv, vec3 camera, vec3 camera_dir, vec2 frag, out float 
 	if (inner.z > inner.x && world_xz.x > inner.x && world_xz.x < inner.z && world_xz.y > inner.y && world_xz.y < inner.w) {
 		return true;
 	}
-	if (land_cut_count > 0 && in_land_cut(world_xz)) {
+	if (land_cut_count > 0 && in_land_cut(world_xz, world_at.y)) {
 		return true;
 	}
 	if (room_covers(uv)) {

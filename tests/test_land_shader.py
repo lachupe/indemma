@@ -73,6 +73,22 @@ def turns(loop, values):
     return max(0, span + (1 if compare in ("<=", ">=") else 0))
 
 
+class Cuts(unittest.TestCase):
+    def test_the_shader_reads_the_cut_grid_as_it_is_packed(self):
+        grid = text_of("src/runtime/world/land_cut_grid.gd")
+        shell = text_of(FOLDER + "land_shell.gdshaderinc")
+        packed = {name: int(re.search(r"const %s: int = (\d+)" % name, grid)[1]) for name in ("ENTRY", "ROW", "RECORDS_A_ROW")}
+        self.assertEqual(int(re.search(r"CUT_RECORDS_A_ROW = (\d+)u", shell)[1]), packed["RECORDS_A_ROW"])
+        self.assertEqual(int(re.search(r"CUT_ROW = (\d+)u", shell)[1]), packed["ROW"])
+        self.assertEqual(int(re.search(r"CUT_RECORDS_A_ROW\) \* (\d+),", shell)[1]), packed["ENTRY"])
+        self.assertLessEqual(packed["ENTRY"] * packed["RECORDS_A_ROW"], packed["ROW"])
+
+    def test_a_cut_is_passed_over_at_and_above_its_ceiling(self):
+        shell = text_of(FOLDER + "land_shell.gdshaderinc")
+        self.assertIn("height >= texelFetch(land_window, e + ivec2(5, 0), 0).r", shell)
+        self.assertIn("in_land_cut(world_xz, world_at.y)", shell)
+
+
 class Reads(unittest.TestCase):
     def test_no_texture_call_stands_in_the_near_land(self):
         self.assertEqual(re.findall(r"(?<![A-Za-z_])texture\(", text_of(NEAR[0])), [])
