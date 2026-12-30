@@ -16,7 +16,7 @@ func _init(from: MumeLink, frame_budget: FrameBudget, allowed: Callable) -> void
 	FrameMarks.place(self, FrameMarks.FIRST + 1)
 
 func _process(_delta: float) -> void:
-	if not link.placed:
+	if not is_instance_valid(link) or not link.placed:
 		return
 	link.placed = false
 	var allowed: bool = may_draw.call()
