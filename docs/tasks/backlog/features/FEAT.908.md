@@ -71,3 +71,7 @@ Blockers / unverified: <explicit, or none>
 - check: effects_strip_smoke
 - source: storage/topics/hardening-1230/review-FEAT.908.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Note 2026-12-30
+
+Tests at 49e9378cda: 9 of 9 affected smokes, landing gate passed. The row checks were seen red without the change (43ca02df54); the renewal, own-average and trouble-time checks came later and were not seen red. Open: a look at the picture; many timed rows shorten an open side panel (floor 120 px).
