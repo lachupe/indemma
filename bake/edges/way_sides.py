@@ -209,6 +209,8 @@ def face_of(step, e, f, rid, door, size, scale):
         made["leafless"] = True
     if behind_falls(step, rid, direction):
         made["falls"] = True
+    if edge_way.unseen_face(e) == f:
+        made["unseen"] = True
     return made
 
 

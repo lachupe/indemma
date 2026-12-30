@@ -121,6 +121,7 @@ class Overlay:
 def ways_of(laid, exits, overlay=None):
     w = type("W", (), {})()
     w.catalogue, w.overlay = Catalogue(exits), overlay or Overlay()
+    w.resolve = lambda rid: w.overlay.rooms().get(rid, {})
     ways = type("Ways", (), {})()
     ways.w, ways.laid, ways.shell = w, laid, set()
     return ways

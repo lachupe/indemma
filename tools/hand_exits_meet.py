@@ -95,26 +95,22 @@ def map_rooms(map_path: str | None = None) -> dict[str, Room]:
 
 def space_members() -> dict[str, set[str]]:
     from bake.inputs.space_records import load_spaces
-    spaces = load_spaces()
-    members: dict[str, set[str]] = {}
+    return members_of(load_spaces())
+
+
+def members_of(spaces: dict) -> dict[str, set[str]]:
+    """Each room's space as the bake settles it (bake/layout_py/space_entries.py, layout_spaces.py): a space claims its `rooms` and
+    `add` less its `remove`, and of several that claim a room the smallest holds it."""
+    claimed = {}
     for space, record in spaces.items():
-        for key in record.get("rooms") or []:
-            members.setdefault(str(key), set()).add(space)
-    return {key: innermost(found, spaces) for key, found in members.items()}
-
-
-def ancestors(space: str, spaces: dict) -> set[str]:
-    found = set()
-    parent = (spaces.get(space) or {}).get("parent", "")
-    while parent and parent not in found:
-        found.add(parent)
-        parent = (spaces.get(parent) or {}).get("parent", "")
-    return found
-
-
-def innermost(found: set[str], spaces: dict) -> set[str]:
-    outer = set().union(*(ancestors(space, spaces) for space in found))
-    return found - outer or found
+        if record.get("display") != "group":
+            keys = {str(key) for field in ("rooms", "add") for key in record.get(field) or []}
+            claimed[space] = keys - {str(key) for key in record.get("remove") or []}
+    members: dict[str, set[str]] = {}
+    for space in sorted(claimed, key=lambda each: (len(claimed[each]), each)):
+        for key in claimed[space]:
+            members.setdefault(key, {space})
+    return members
 
 
 def line_of(entry: dict) -> tuple[str, dict] | None:

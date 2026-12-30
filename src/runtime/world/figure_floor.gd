@@ -120,6 +120,8 @@ static func placed_footprints(holder: Node3D) -> Array[Vector3]:
 	var spec: Dictionary = PropNames.kind_row(str(holder.get_meta("kind", ""))).duplicate()
 	if holder.has_meta("footprint"):
 		spec["footprint"] = holder.get_meta("footprint")
+	if str(holder.get_meta("kind", "")) == "statue" and bool(holder.get_meta("exact", false)):
+		spec["length"] = (holder.get_meta("extent", AABB()) as AABB).size.z * holder.scale.z
 	return PropSlots.footprints(spec, {"position": holder.position, "yaw": holder.rotation.y})
 
 static func side_obstacles(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:

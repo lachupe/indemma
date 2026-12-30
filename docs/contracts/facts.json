@@ -2870,6 +2870,26 @@
    "state": "settled"
   },
   {
+   "id": "way.hill_lane",
+   "sees": "the lane a hand's `path_course.up` lays up a town's hillside in place of the arrow at the seam: its line eased at the bends, the ground under both edges of its gravel, each stair's treads, the walk from either end and the floor both rooms keep clear",
+   "stage": "8s ways seated on the final land",
+   "owner": "bake/ways/hill_lane.py:way_of",
+   "record": "data/world/ways.json.gz (the ground way's `profile`, `width`, `stairs` and `gravel`, each end's `lane_kept`; exported by bake/ways/way_export.py)",
+   "readers": [
+    "src/runtime/rooms/hill_lane_builder.gd:build",
+    "src/shared/map/room_spots.gd:route_kept",
+    "bake/ways/way_receipts.py:hill_course"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_hill_lane.py"
+   ],
+   "drawn_check": "tests/hill_lane_smoke.gd",
+   "ticket": "MAPEDIT.1800",
+   "state": "settled"
+  },
+  {
    "id": "way.ground_piece",
    "sees": "which piece draws a way over the ground between two rooms: the hand's kind, a ladder or ledge the pair's words name, else the profile (a face taller than a ladder climbs, ground_piece.ladder_most(), a ledge: the switchback cut up it, never one tall ladder; a sheer face a ladder can climb, or rooms too narrow for a ledge, a ladder; a steep face with room a ledge; no face a path or steps)",
    "stage": "6w ways on the land",
@@ -4010,6 +4030,36 @@
    ],
    "drawn_check": "tests/way_object_smoke.gd check_half_covered_door() (the room that names the door sees its leaf, the other its cover; found, the one leaf stands for both)",
    "ticket": "FIX.1508",
+   "state": "settled"
+  },
+  {
+   "id": "face.unseen",
+   "sees": "a way into a legend home of which nothing is drawn from one side (the portal look unseen): no gate, leaf, frame, label, click target, collision or wall strip there; the exit, its door and the inside face stay",
+   "stage": "4 edges",
+   "owner": "bake/edges/way_sides.py:face_of",
+   "record": "data/world/edges.json.gz#sides rows[].faces.a|b.unseen (the edge row keeps portal.look unseen)",
+   "readers": [
+    "bake/shared/edge_way.py:unseen_face",
+    "bake/side_pieces/side_compose.py:plan_openings",
+    "bake/side_pieces/side_pieces.py:face_walls",
+    "bake/ways/way_records.py:set_walls",
+    "bake/verification/way_rules.py:door_parts",
+    "src/shared/map/way_records.gd:unseen",
+    "src/runtime/rooms/way_object.gd:seats_face",
+    "src/runtime/rooms/way_seat.gd:waits",
+    "src/runtime/rooms/house_door.gd:entry_face",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/side_pieces.gd:window_spot",
+    "src/runtime/world/side_kit_draw.gd:course_spans"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_unseen_portal.py",
+    "tests/unseen_portal_smoke.gd"
+   ],
+   "drawn_check": "tests/unseen_portal_smoke.gd run() (the outer face makes no way object, the inside face keeps its door)",
+   "ticket": "MAPEDIT.1799",
    "state": "settled"
   },
   {
@@ -14616,7 +14666,7 @@
   },
   {
    "id": "side.wall_top_crest",
-   "sees": "what stands on a wall top's closed sides instead of a room-high wall: a battlement room's merlon run (FEAT.322; a kept walk of Men or Dunedain stands the house kit's stone battlement, its worn twin where the room's words call this tower or battlement crumbling (battlements.WORN_OWN); a side the edge bake gave no kit facts takes an elven or silvan builder's elven run, ruined as the room wears it (battlements.people_of()), never the stone of Men; earth walls with spikes/stakes take Breastwork_Timber_Stakes, or, where the words say how far the spikes stand into the air (battlements.stake_height(), kept as `spike_height` and `spike_words`), the town ring's palisade run (city_ring.MODULE) that high over the walk, earth walls without spikes take earth-wall-crest), a watch platform's low timber rail where the room's own words name a rail or tied leather strips (watch_platform from room_fact), an earth wall top's turf crest (Caras Galadhon's green earth wall, the earth-wall-crest model, FIX.212), the balustrade of the place's kit (`rail` in data/props/wall_kits.json) where the room's own words name a balcony, balustrade or railing and no other material for it or a hand sets it on the side (`side_kinds` railing with its `make`, under a roof too: kit_face.crest_of(); `end_gaps` reserves the named distances from the room side's ends on every actual stretch of its railing), the elven low wall on the low town edge of an elven place (side_compose.low_town_walls(); any other people's is the drystone course) (railed(): such a side is no town course and no low ring, FEAT.633), else one plain course of the family's stone (FIX.441); a hand's low parapet on the side (`side_kinds` parapet with `height` low) is that course at the low wall's height under a room's kit too (kit_face.room_face(), FEAT.633). A room of an upper storey (or a deck over the ground) lays none of these on a side where a ring course's gate assembly wall (one with no walk of its own) tops out above its floor: the wall is its barricade, the side held `course_wall` (city_ring.rail_on_course_wall(), FEAT.633). FIX.212: the earth wall tops were drawn as a 1.2 course of grey stone, the walk a stone box",
+   "sees": "what stands on a wall top's closed sides instead of a room-high wall: a battlement room's merlon run (FEAT.322; a kept walk of Men or Dunedain stands the house kit's stone battlement, its worn twin where the room's words call this tower or battlement crumbling (battlements.WORN_OWN); a side the edge bake gave no kit facts takes an elven or silvan builder's elven run, ruined as the room wears it (battlements.people_of()), never the stone of Men; earth walls with spikes/stakes take Breastwork_Timber_Stakes, or, where the words say how far the spikes stand into the air (battlements.stake_height(), kept as `spike_height` and `spike_words`), the town ring's palisade run (city_ring.MODULE) that high over the walk, earth walls without spikes take house_parts/earth_walls/bank-crest), a watch platform's low timber rail where the room's own words name a rail or tied leather strips (watch_platform from room_fact), an earth wall top's turf crest (Caras Galadhon's green earth wall, the bank-crest model, FIX.212), the balustrade of the place's kit (`rail` in data/props/wall_kits.json) where the room's own words name a balcony, balustrade or railing and no other material for it or a hand sets it on the side (`side_kinds` railing with its `make`, under a roof too: kit_face.crest_of(); `end_gaps` reserves the named distances from the room side's ends on every actual stretch of its railing), the elven low wall on the low town edge of an elven place (side_compose.low_town_walls(); any other people's is the drystone course) (railed(): such a side is no town course and no low ring, FEAT.633), else one plain course of the family's stone (FIX.441); a hand's low parapet on the side (`side_kinds` parapet with `height` low) is that course at the low wall's height under a room's kit too (kit_face.room_face(), FEAT.633). A room of an upper storey (or a deck over the ground) lays none of these on a side where a ring course's gate assembly wall (one with no walk of its own) tops out above its floor: the wall is its barricade, the side held `course_wall` (city_ring.rail_on_course_wall(), FEAT.633). FIX.212: the earth wall tops were drawn as a 1.2 course of grey stone, the walk a stone box",
    "stage": "bake: side pieces",
    "owner": "bake/side_pieces/side_kits.py:parapet",
    "record": "data/world/side_pieces.bin (the side's kit pieces)",

@@ -6003,6 +6003,17 @@
 			"what": "a crowned dwarf king with an axe on a base (Meshy latest, 30 credits; asked as a relief)",
 			"job": "feat17-king-relief"
 		},
+		"dwarf_king_statue_b_marble": {
+			"path": "res://assets/murals/models/dwarf_king_statue_b.glb",
+			"width": 0.9552,
+			"depth": 1.6254,
+			"height": 1.9017,
+			"centre": true,
+			"gain": 1.8,
+			"kit": "feat17-murals",
+			"what": "the crowned dwarf king with an axe in a pale stone finish",
+			"job": "feat17-king-relief"
+		},
 		"opening_door_leaf_iron_grate": {
 			"path": "res://assets/props/meshy-openings/Door_Leaf_Iron_Grate.glb",
 			"width": 1.3854,
@@ -15778,7 +15789,7 @@
 			"width": 10.31,
 			"depth": 11.381,
 			"height": 2.4,
-			"whole": {"width": 10.31, "height": 2.4, "depth": 15.824},
+			"whole": {"width": 10.31, "height": 2.512, "depth": 20.725},
 			"centre": false,
 			"kit": "small-towns-fornost-1226",
 			"item": 1,
