@@ -492,21 +492,20 @@ class Table(unittest.TestCase):
             self.skipTest("no assets/ here (the store's models are not installed): the table cannot be measured")
         step = doorway_openings.STEP
         outside = []
-        for pattern in doorway_openings.patterns():
-            for path in sorted(glob.glob(os.path.join(ROOT, "assets", pattern))):
-                got = doorway_openings.measure(path)
-                name = os.path.relpath(path, os.path.join(ROOT, "assets"))[:-4]
-                if not got or got["shape"] == "open" or name in self.UNSEATED:
-                    continue
-                tris = doorway_openings.triangles(path)
-                lo, hi = tris.reshape(-1, 3).min(0), tris.reshape(-1, 3).max(0)
-                middle_x = (lo[0] + hi[0]) / 2.0
-                ys = [lo[1] + got["height"] * share for share in (0.15, 0.25, 0.35, 0.45)]
-                for face in (-1.0, 1.0):
-                    z = face * (got["depth"] / 2.0 - step)
-                    clear = sorted(doorway_openings.across(tris, middle_x, y, z) for y in ys)[1]
-                    if clear > got["width"] + doorway_openings.THROAT_SLACK + step:
-                        outside.append((name, face, round(clear, 2), got["width"]))
+        for path in doorway_openings.pieces(ROOT):
+            got = doorway_openings.measure(path)
+            name = os.path.relpath(path, os.path.join(ROOT, "assets"))[:-4]
+            if not got or got["shape"] == "open" or name in self.UNSEATED:
+                continue
+            tris = doorway_openings.triangles(path)
+            lo, hi = tris.reshape(-1, 3).min(0), tris.reshape(-1, 3).max(0)
+            middle_x = (lo[0] + hi[0]) / 2.0
+            ys = [lo[1] + got["height"] * share for share in (0.15, 0.25, 0.35, 0.45)]
+            for face in (-1.0, 1.0):
+                z = face * (got["depth"] / 2.0 - step)
+                clear = sorted(doorway_openings.across(tris, middle_x, y, z) for y in ys)[1]
+                if clear > got["width"] + doorway_openings.THROAT_SLACK + step:
+                    outside.append((name, face, round(clear, 2), got["width"]))
         self.assertEqual(outside, [], "a leaf hung at the opening's face stands in a splay wider than its jambs (model, face, clear, width)")
 
     def test_troll_gate_depth_origin_and_throat(self):

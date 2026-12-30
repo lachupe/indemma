@@ -35,7 +35,6 @@ func _init() -> void:
 	row.add_child(message_label)
 
 	HudStyle.window_button(open_button, "Open News", &"primary")
-	open_button.tooltip_text = "Read the unread posts"
 	open_button.pressed.connect(func() -> void:
 		_hide_timer.stop()
 		hide()
@@ -51,9 +50,15 @@ func _init() -> void:
 	repaint()
 
 func show_unread(summary: String, section: String = "news") -> void:
-	primary_section = section if not section.is_empty() else "news"
-	message_label.text = summary
-	open_button.text = "Open %s" % str(TextReaderState.GLOBAL_TITLES.get(primary_section, primary_section.capitalize())).split(" ")[0]
+	var shown: String = section if not section.is_empty() else "news"
+	var title: String = str(TextReaderState.GLOBAL_TITLES.get(shown, shown.capitalize())).split(" ")[0]
+	offer(summary, "Open %s" % title, "Read the unread posts", shown)
+
+func offer(words: String, button: String, tip: String, section: String) -> void:
+	primary_section = section
+	message_label.text = words
+	open_button.text = button
+	open_button.tooltip_text = tip
 	visible = true
 	if is_inside_tree():
 		_hide_timer.start(LIFETIME)
@@ -61,7 +66,7 @@ func show_unread(summary: String, section: String = "news") -> void:
 
 func fit_width(max_width: float) -> void:
 	var font: Font = message_label.get_theme_font("font")
-	var text_w: float = font.get_string_size(message_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE).x if font != null else 220.0
+	var text_w: float = font.get_multiline_string_size(message_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE).x if font != null else 220.0
 	var chrome_w: float = 180.0
 	var avail: float = maxf(max_width - chrome_w, 100.0)
 	if ceilf(text_w) + 6.0 > avail:
