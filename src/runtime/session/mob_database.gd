@@ -469,9 +469,12 @@ func save_at_exit() -> bool:
 		QuitClock.mark("%s written" % local_path.get_file())
 	return wrote
 
+func lasting_of(key: String) -> Dictionary:
+	return told(update_of(own_entry(key)))
+
 func touch(key: String, was: Dictionary) -> void:
 	own_entries[key] = own_entry(key)
-	if told(update_of(own_entries[key])) != was:
+	if lasting_of(key) != was:
 		_unsent[key] = true
 	dirty = true
 	if persist:
@@ -788,7 +791,7 @@ func store_seen(key: String, seen: Dictionary, before: Dictionary) -> void:
 			var grew: int = (seen.get(field, []) as Array).size() - (before.get(field, []) as Array).size()
 			if grew > 0:
 				note_update(key, ("%d %s" % [grew, field]) if field == "rooms" else field)
-	var was: Dictionary = update_of(own_entry(key))
+	var was: Dictionary = lasting_of(key)
 	var own: Dictionary = mobs.get(key, {})
 	own["seen"] = seen
 	mobs[key] = own
@@ -813,7 +816,7 @@ func assign(key: String, archetype: String, model: String = "") -> void:
 	var choice: Dictionary = {"by": "hand", "at": JsonStore.today()}
 	if not archetype.is_empty(): choice["archetype"] = archetype
 	if not model.is_empty(): choice["model"] = model
-	var was: Dictionary = told(update_of(own_entry(filed)))
+	var was: Dictionary = lasting_of(filed)
 	var own: Dictionary = mobs.get(filed, {})
 	var before: Dictionary = (mobs.get(filed, {}) as Dictionary).get("model", {}) if (mobs.get(filed, {}) as Dictionary).get("model") is Dictionary else {}
 	own["model"] = choice
@@ -827,7 +830,7 @@ func unassign(key: String) -> void:
 	var filed: String = primary(key)
 	if filed.is_empty() or not (mobs.get(filed, {}) as Dictionary).has("model"):
 		return
-	var was: Dictionary = told(update_of(own_entry(filed)))
+	var was: Dictionary = lasting_of(filed)
 	(mobs[filed] as Dictionary).erase("model")
 	touch(filed, was)
 
@@ -889,7 +892,7 @@ func on_replied(target: Dictionary, command: String, text: String) -> void:
 
 func note_looked(key: String) -> void:
 	var filed: String = filed_under(key)
-	var was: Dictionary = told(update_of(own_entry(filed)))
+	var was: Dictionary = lasting_of(filed)
 	var own: Dictionary = mobs.get(filed, {})
 	var examined: Dictionary = (own.get("examined", {}) as Dictionary).duplicate(true)
 	examined["looked_at"] = int(clock.wall())
@@ -946,7 +949,7 @@ func record_examined(key: String, command: String, word: String, text: String) -
 		note_looked(asked)
 	if filed.is_empty() or description.is_empty():
 		return
-	var was: Dictionary = told(update_of(own_entry(filed)))
+	var was: Dictionary = lasting_of(filed)
 	var own: Dictionary = mobs.get(filed, {})
 	var examined: Dictionary = (own.get("examined", {}) as Dictionary).duplicate(true)
 	var had: String = str(examined.get("description", ""))
