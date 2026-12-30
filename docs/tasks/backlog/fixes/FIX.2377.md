@@ -50,3 +50,7 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-30
 
 click_views_smoke uses the north door instead. Needs a dump of WayRecords.sides_of(catalogue, 1), the row's drawer, faces, leaf.hinge and layout.frame_of(6) to say whether real houses are affected.
+
+## Decisions and evidence
+
+30 Dec: real houses are affected. A house way whose space has no drawn outside gets no seat from bake/ways/way_records.py seat_faces(), so the client hangs no leaf: 98918 north. The cure is a bake input. Dump and plan: storage/topics/bugfixing-1230/2380-findings.md.
