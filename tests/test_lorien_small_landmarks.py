@@ -357,11 +357,23 @@ class LorienMiniatureLandmarks(unittest.TestCase):
             for z in np.arange(small.BRIDGE_FROM + 0.2, small.BRIDGE_TO, 0.5):
                 over = deck[(deck[:, :, 2].min(axis=1) <= z) & (deck[:, :, 2].max(axis=1) >= z)]
                 self.assertGreater(len(over), 0, (lod, z))
-                self.assertGreater(over[:, :, 1].max(), land(0.0, float(z)) - 0.02, (lod, z))
+                self.assertGreater(over[:, :, 1].max(), land(small.bridge_x(float(z)), float(z)) - 0.02, (lod, z))
             foot = tris[np.abs(tris[:, :, 2] - small.BRIDGE_TO) < 0.01][:, 1]
-            self.assertLess(np.abs(foot - land(0.0, small.BRIDGE_TO)).min(), 0.06, lod)
-        self.assertLess(min(land(0.0, float(z)) for z in np.arange(7.5, 17.0, 0.5)), -2.0)
-        self.assertLess(abs(land(0.0, small.BRIDGE_TO)), 0.35)
+            self.assertLess(np.abs(foot - land(small.bridge_x(small.BRIDGE_TO), small.BRIDGE_TO)).min(), 0.06, lod)
+        self.assertLess(min(land(small.bridge_x(float(z)), float(z)) for z in np.arange(7.5, 17.0, 0.5)), -2.0)
+        self.assertLess(abs(land(small.bridge_x(small.BRIDGE_TO), small.BRIDGE_TO)), 0.35)
+
+    @unittest.skipUnless(BAKED, "no baked frame land")
+    def test_the_bridge_runs_straight_through_the_point_where_the_walk_crosses(self):
+        x, z = small.BRIDGE_CROSSING
+        self.assertAlmostEqual(small.bridge_x(small.BRIDGE_FROM), 0.0)
+        self.assertAlmostEqual(small.bridge_x(z), x)
+        for lod in range(3):
+            tris = standing(dict(parts_of(lod))["bridge"]) * small.GROWN
+            for at in (small.BRIDGE_FROM, small.BRIDGE_TO):
+                end = tris.reshape(-1, 3)
+                end = end[np.abs(end[:, 2] - at) < 0.01][:, 0]
+                self.assertAlmostEqual((end.min() + end.max()) / 2, small.bridge_x(at), delta=0.02, msg=(lod, at))
 
     @unittest.skipUnless(BAKED, "no baked frame land")
     def test_path_leads_from_the_gate_over_the_road_rooms(self):

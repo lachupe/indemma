@@ -2,6 +2,7 @@
 
 OPEN_CLASSES = ("land", "city")
 WATER_CLASSES = ("water",)
+UNSEEN_LOOK = "unseen"
 
 
 def is_way(e, face=None):
@@ -11,6 +12,11 @@ def is_way(e, face=None):
     if face is not None:
         return bool(e.get("exit_" + face)) or (bool(e.get("exit_across")) and e.get("kind") in ("opening", "drawn"))
     return bool(e.get("exit_a") or e.get("exit_b") or e.get("exit_across")) or e.get("kind") in ("opening", "drawn")
+
+
+def unseen_face(e):
+    portal = (e or {}).get("portal") or {}
+    return str(portal.get("face", "")) if portal.get("look") == UNSEEN_LOOK else ""
 
 
 def class_of(edge, face):

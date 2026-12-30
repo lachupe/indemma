@@ -284,6 +284,13 @@ crosses where its two end rooms are ROAD terrain and every step of it goes the e
 hand's `path_course` says `{"east": "straight"}` (`crossing_offset()` otherwise). The free cells of a road in line are
 painted at the width of each end room's road, graded between them; every other path at the trail's.
 
+**A lane up a hillside** (`bake/ways/hill_lane.py`, fact `way.hill_lane`): two rooms of a town that meet on its hillside show one arrow at
+the seam. A hand's `path_course.up` on the lower room lays a lane there instead: `points` (cells of the frame, from the foot
+up, no heights), `width` (the clear walk) and `stairs` (the points a stair starts at, each running straight to the next). The
+bake eases the bends, lays both edges on the hill and gives every tread one rise; the way down is the same line reversed.
+Each room keeps the lane's floor clear (`lane_kept`). A course that falls, leaves its two rooms, turns back or puts a stair on
+ground that tilts sideways stops the bake with its reason.
+
 Drawing, behind `MapLayout.paths_drawn`: `MapPresentation.roads()` adds the arms on the floors (a's named side, b's
 `enter_side`, a pivot's two); `GroundModel.path_rows()` and `GroundRaster` paint the free cells with the kind byte
 `PATH_MARK` (no room, a path) and the roads' widths and offsets; `ExitLines` draws no line for a path. Discovery: a's

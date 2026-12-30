@@ -74,8 +74,9 @@ static func set_space_field(ops: GeometryOps, field: String, value: Variant, lab
 		if after.has("display") and said != OverlaySchema.AUTO:
 			after["display"] = SpaceSchema.written_display(said)
 		if said == SpaceSchema.LEGEND_HOME:
-			front["look"] = SpaceSchema.LOOK_DOOR
-		elif str(front.get("look", "")) == SpaceSchema.LOOK_DOOR:
+			if not str(front.get("look", "")) in SpaceSchema.DOOR_ONLY_LOOKS:
+				front["look"] = SpaceSchema.LOOK_DOOR
+		elif str(front.get("look", "")) in SpaceSchema.DOOR_ONLY_LOOKS:
 			front.erase("look")
 		SpaceSchema.put_portal(after, key, front)
 	return ops.written(label, {}, {id: [before, after]}, sel)

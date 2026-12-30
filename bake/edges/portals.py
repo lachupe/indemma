@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 
 from bake.room_rules import model_pool, wall_kits
-from bake.shared import vocab
+from bake.shared import edge_way, vocab
 from bake.edges import accents, doors, portal_look
 from bake.room_rules.room_facts import presentation as p, sky, words
 from bake.room_rules.room_facts.catalogue import SIDES
@@ -81,6 +81,10 @@ def told_of_entered(step, rid, at):
     return {"evil": bool(members) and evil * 3 >= len(members), "region": p.region_around(step, members) if members else "",
             "own_names": " . ".join(str(c.name(member)) for member in members),
             "hobbit_house": str(entered.get("icon", "")) in door_models.HOUSE_ICONS and (p.is_smial(step, members) or p.is_home(step, members))}
+
+
+def drawn_as(look):
+    return "door" if look == edge_way.UNSEEN_LOOK else look
 
 
 def faces_of(edge, paired):
@@ -223,7 +227,7 @@ class Portals:
         facts["inside"] = at >= 0 and bool(layout.portals(rid)[at].get("inside", False))
         facts.update(self.mouth_facts(rid, direction, inside if front_way else into))
         facts.update({"hand": portal_look.hand_mouth(space, rid, direction), "seed": str(entered.get("seed", space)),
-                      "storeys": int(entered.get("storeys", 0)), "look": str(entry.get("look", "")), "by": str(entry.get("by", "")),
+                      "storeys": int(entered.get("storeys", 0)), "look": drawn_as(str(entry.get("look", ""))), "by": str(entry.get("by", "")),
                       "way_icon": str(entry.get("icon", "")), "dug": into in layout.rooms and self.terrain(into, UNPLACED_TERRAIN) in boundary.DUG,
                       "underground": into in c.rooms and step.sky.sky(into) == "underground",
                       "outside_open": rid in c.rooms and step.sky.sky(rid) == "open",

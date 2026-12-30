@@ -512,9 +512,8 @@ func smoke_at(at: Vector3) -> void:
 
 func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -> bool:
 	var drawn := Rect2()
-	for spec: Dictionary in specs:
-		if not stood_on(house, str(spec.get("room", ""))):
-			continue
+	var stood: Array[Dictionary] = specs.filter(func(spec: Dictionary) -> bool: return stood_on(house, str(spec.get("room", ""))))
+	for spec: Dictionary in (specs if stood.is_empty() else stood):
 		var rect: Rect2 = spec["rect"]
 		drawn = rect if drawn.size == Vector2.ZERO else drawn.merge(rect)
 	var area: Rect2 = drawn.grow(Smial.WALL_OUT)

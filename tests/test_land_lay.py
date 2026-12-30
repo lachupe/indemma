@@ -2,11 +2,14 @@
 nothing they do not read."""
 import copy
 import dataclasses
+import json
+import os
 import pickle
 import random
+import tempfile
 import unittest
 
-from bake.land import land_lay
+from bake.land import hand, land_lay
 from bake.land.warp import DEM_LEFT, DEM_TOP
 
 TERRAINS = ("FIELD", "FIELD", "ROAD", "WATER", "CITY", "INDOORS", "MOUNTAINS")
@@ -170,6 +173,37 @@ class TheRecordIsAllTheyRead(unittest.TestCase):
         for i, j in land_lay.cell_texels(4, 4, box, texels):
             self.assertEqual(rooms_height[j * width + i], 11.0)
         self.assertEqual(report["footprints_seated_on_the_land"]["seated"], 0)
+
+    def test_stated_ground_lays_room_and_footprint(self):
+        side, texels = 8, 2
+        rooms = {
+            "101": {"x": 3, "y": 4, "z": 0, "terrain": "CITY", "name": "Gate", "exits": []},
+            "103": {"x": 5, "y": 4, "z": 0, "terrain": "FIELD", "name": "East", "exits": []},
+            "105": {"x": 4, "y": 4, "z": 0, "terrain": "INDOORS", "name": "Inside", "exits": []},
+        }
+        spaces = {"space:town": {"footprint": [(4, 4)], "front": "101", "stands_front": False, "rooms": {"105"}}}
+        width = rows = side * texels
+        box = {"west": 0, "east": side - 1, "south": 0, "north": side - 1}
+        inputs = land_lay.LandInputs(
+            rooms=rooms, body={"101", "103"}, left_out={"105"}, spaces=spaces, spaces_source={}, paths=[],
+            shaping={"CITY", "FIELD", "INDOORS"}, box=box, texels=texels, width=width, rows=rows,
+            prior=[4.0] * (width * rows), blend_rooms=4, follow_rooms=1, follow_share=0.97,
+            grid=Grid(), small=Small(), sea=16, curve=[[0, 0], [40, 14], [90, 54], [240, 294]],
+            grounds={"space:town": ("101", 11.0)})
+        rooms_height, _ = land_lay.laid(inputs, {"101": 4.0, "103": 4.0}, {})
+        for x in (3, 4):
+            for i, j in land_lay.cell_texels(x, 4, box, texels):
+                self.assertEqual(rooms_height[j * width + i], 11.0)
+
+    def test_at_statement_names_the_ground_it_lays(self):
+        rows = [{"id": "HS.1", "kind": "at", "rooms": ["101"], "height": 11.0, "ground": ["space:town"], "reason": "r",
+                 "author": "a", "made": "2026-12-30"},
+                {"id": "HS.2", "kind": "at", "rooms": ["103"], "height": 2.0, "reason": "r", "author": "a", "made": "2026-12-30"}]
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "heights_hand.json")
+            with open(path, "w") as file:
+                json.dump({"statements": rows}, file)
+            self.assertEqual(hand.stated_grounds(path, {"101": {}, "103": {}}), {"space:town": ("101", 11.0)})
 
 
 if __name__ == "__main__":
