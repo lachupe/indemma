@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-30
+
+text_dialogs.refresh_people and ground_loot.try_coins ask behind the gate although the player pressed; trade_state answers 'Not now: the room is not quiet'. Rule: ADR 0606, a press is never held. Also check the first reads of the skills, sheet and spells windows.
