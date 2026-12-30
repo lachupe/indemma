@@ -55,3 +55,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 Same root as part 2 of FIX.2036 (the outside face of an ordinary way into a model place gets no seat): both are cured by one rule on one branch, fix/2036-door-seat-1227. 113321 east and 4598 north have another cause and stay to be explained. See storage/topics/bugfixing-1224b/2055-findings.md.
+
+## Note 2026-12-30
+
+Still so on main dd87acf460: no door or doorway at 105522 north and 108548 east (caves-sheet-0.jpg).
