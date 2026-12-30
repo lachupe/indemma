@@ -154,8 +154,9 @@ has one, by review. *From* 0466, 0472, 0526.
 ## 4. When a kept result counts
 
 **4.1 As long as everything that made it is the same:** the code that ran, the values and files it read, its arguments, its switches, its row in
-the recipe, the versions of Python and numpy, and for a step with Godot the engine.
-*Held by* `test_step_ran_keys.RanKeys`, `test_step_folders.Runner`, `test_step_folders.TryAll`. *From* 0459, 0472.
+the recipe, the versions of Python and numpy, and for a step with Godot the engine. A key or a stamp reads values, never places in memory: an
+array of objects is refused.
+*Held by* `test_bake_speedups.SurfaceResume.test_an_array_of_objects_is_refused_and_its_part_is_named`, `test_step_ran_keys.RanKeys`, `test_step_folders.Runner`, `test_step_folders.TryAll`. *From* 0459, 0472.
 
 **4.2 Nothing else wakes it.** Not a comment, not a file that was only imported, not a row of a table that the unit does not use. Code counts by
 file: a file counts as soon as one of its functions ran. So a file holds one subject, and a helper for many steps stays small. A step's row

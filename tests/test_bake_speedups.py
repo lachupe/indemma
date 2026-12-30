@@ -538,6 +538,12 @@ class SurfaceResume(unittest.TestCase):
         self.assertEqual(surface_resume.parts_of(inputs, "quick", None), surface_resume.parts_of(dict(inputs), "quick", None))
         self.assertNotEqual(surface_resume.parts_of(inputs, "quick", None), surface_resume.parts_of(inputs, "release", None))
 
+    def test_an_array_of_objects_is_refused_and_its_part_is_named(self):
+        import numpy as np
+        for value in (np.array(["a", "b"], dtype=object), np.zeros(2, dtype=[("name", object)])):
+            with self.subTest(str(value.dtype)), self.assertRaisesRegex(TypeError, "surface: value info holds an array of objects"):
+                surface_resume.key_parts("surface", {"info": {"3": [value]}})
+
     def test_a_reordered_restore_gives_the_same_key(self):
         """FIX.341: the miniatures came in `spaces` order, which a snapshot restore changes; an equal dict in another order missed."""
         from bake.shared import surface_resume
