@@ -11,7 +11,6 @@ topic_plan: "self"
 fast_check: "a test over the baked edges, red first"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-blocked_on: "user"
 ---
 
 # FIX.2143 — Five hidden ways are not marked secret, so Discovery mode shows them openly
