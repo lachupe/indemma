@@ -11,13 +11,13 @@ verification: {"scenario": "Room with people, chest, board and loot: at rest, ho
 topic_plan: "self"
 fast_check: "thing_outline_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-stage: "handed-over"
-branch: "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d"
-worktree: "mume3d-hs-key"
-stage_note: "PLEASE LAND: landing gate green on the rented machine, 52 game tests and 29 Python modules"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d", "started": "2026-12-30T04:57:56Z"}
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "independent reviewer (sonnet)", "day": "2026-12-30", "sha": "302e25347fb9", "verdict": "land", "check": ["thing_outline_smoke"], "remaining": "corpses seen from above still look pale (the rim, not the fill); not seen in daylight; no test pins the fill's strength, the pictures are the proof", "source": "storage/tmp/hardening/review-alt-fill-1230.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+stage: "handed-over"
+branch: "fix/alt-fill-1230@d7437e2fd7294eb49238df72a3ce961d5ec2dda5"
+worktree: "mume3d-hs-key"
+stage_note: "PLEASE LAND, no bake: weaker fill for Alt-lit things; landing gate green on the rented machine"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "fix/alt-fill-1230@d7437e2fd7294eb49238df72a3ce961d5ec2dda5", "started": "2026-12-30T05:37:52Z"}
 ---
 
 # FEAT.909 — Ground circles only for selection and target; holding Alt outlines everything usable
