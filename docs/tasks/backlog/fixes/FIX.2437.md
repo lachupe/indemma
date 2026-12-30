@@ -6,30 +6,30 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "door_leaf_fit_smoke: leaves open away from the body's room in both copies", "visual": "before and after pictures of a plank door, a gate and a found hidden door"}
+topic_plan: "self"
+fast_check: "door_leaf_fit_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2437 — Leaves of ordinary room doors open toward the character, not away as the rule says
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the rule in door_state.gd: a door opens away from the character; leaves of room doors open toward the character.
+Outcome: WayObject leaves (doors between two rooms) turn away from the room the character stands in, in every copy of the door, where the leaf has room to swing. Excludes fixed leaves, gem leaves, house-model leaves, hatches.
+Constraints: an unfound hidden door shows nothing new; both copies agree. Client only, no bake.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The room's side door leaves open away from the character, and both copies of one door turn the same way.
+- A leaf with no room to swing keeps its default way; shut leaves look as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Smoke: door_leaf_fit_smoke, way_object_smoke, door_state_smoke, doors_smoke, capture_console_smoke, way_kit_smoke. Pictures before and after.
+
+Capture rooms: 111188
 
 ## Decisions and evidence
 
