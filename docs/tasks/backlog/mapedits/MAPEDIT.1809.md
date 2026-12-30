@@ -6,7 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Not looked at yet: street views after the bake"}
 topic_plan: "self"
 fast_check: "tests/test_town_returns.py"
 deep_check: "street views after the bake"
@@ -16,9 +16,9 @@ deep_check: "street views after the bake"
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
+Request: "Please go on and fix the remaining crude stonework. Check both towns for the same issues." (the user, 2026-12-29/30, to the Grey Havens session)
+Rooms / stable keys: 16 closed remainders of street sides in space:the-grey-havens (keys `rest:...`) and the pier ends 1707 west and 1724 south where the ships lie
+Expected result: no crenellated town stone, dry stone or timber fence between the white walls of Harlond and Forlond
 
 Small compatible requests share one batch owner/worktree and validation report;
 follow the batch workflow in `docs/agent-workflow.md`.
@@ -27,11 +27,14 @@ processing it; expand into a separate design only when the change needs one.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- 14 of the 16 remainders wear the plain white Havens wall; two of them (1758 east by 104478, 1644 north by 1650 south) are a 1.6 m parapet.
+- Two remainders stay open to the water, as the edge table states: Pelargir Quay 1650 north, and between Fish Quay 1660 and Herb Quay 1662.
+- Nothing stands across the pier ends 1707 west and 1724 south, and both ships can still be boarded.
+- Every other side of the town keeps the pieces it had, and no other town changes.
+- Not in this ticket: MAPEDIT.1810 (ship decks 1708 east and 1725 north, the Elven Village entrance 1616 west with 1699).
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
 Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
 
 ## Edit and acceptance
