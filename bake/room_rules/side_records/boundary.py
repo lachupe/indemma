@@ -226,7 +226,7 @@ def open_span(w, rid):
 def own_side(w, rid, t, kind):
     if kind == "none" and open_span(w, rid):
         return {"kind": "none", "open_by": "bridge"}
-    if kind == "none" and w.floors.city_lawn(rid) and not p.earth_wall_top(w, rid):
+    if kind == "none" and w.floors.city_lawn(rid):
         return {"kind": "none", "open_by": "lawn"}
     if kind != "none" or t not in TOWN_SIDE:
         return {}
