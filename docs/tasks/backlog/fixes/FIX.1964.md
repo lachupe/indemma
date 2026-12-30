@@ -170,7 +170,9 @@ The far-parts fault found on the way is FIX.2038. The flicker of the door at 123
 
 28 Dec: measured on the door of 123232 over ten small camera steps. The jittering dark dashes are hairline cracks between the planks (separate boxes, 0.03 to 0.8 pixel wide), not a texture fault and not two surfaces fighting. Closing the cracks removes only 8 % of the changing pixels under the default smoothing; the rest are ordinary edges. MSAA 4x halves them (447 to 199) and draws the cracks as steady faint lines; the game offers no MSAA today. So the cure is a graphics setting: the user's choice. Notes: storage/topics/bugfixing-1224b/1964-findings.md, 1964-crack-frames.png.
 
-## Question for the user
+## Question for the user (answered 2026-12-29)
+
+The user, 2026-12-29: "What is this edge smoothening option? If easy to add, ok". Built as the Anti-aliasing choice MSAA 4x, off by default.
 
 - Add an MSAA choice to the graphics settings (off by default, measured cost first), or accept the faint shimmer?
 
