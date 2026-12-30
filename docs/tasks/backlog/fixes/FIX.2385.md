@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"
 verification: {"visual": "the flat roofs at 11571 and 3855 show stone, no plain slab"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "roof smoke and focused Python tests"
 deep_check: "stills of 11567 and 17860 beside a slate roof"
+implementers: ["bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+stage: "handed-over"
+branch: "fix/stone-roof-surface-1230@d5d6f76ccb"
+worktree: "mume3d"
+stage_note: "Gate --landing passed, no bake. Before and after: <storage>/topics/after-bake2-1230/stone-roofs-before-after.jpg"
+assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/stone-roof-surface-1230@d5d6f76ccb", "started": "2026-12-30T05:51:37Z"}
 ---
 
 # FIX.2385 — Flat stone roofs are a bare beige slab without any stone surface
