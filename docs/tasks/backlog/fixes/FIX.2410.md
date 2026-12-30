@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "7c9c9544-631c-59f0-8b4a-404938212f80"
 verification: {"scenario": "entering 9606 the figure stands on the rock's flat top and 9601 up climbs its steps"}
 topic_plan: "self"
 fast_check: "tests/model_top_smoke.gd"
 deep_check: "rented tests and pictures of rooms 9601 and 9606"
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80"]
+stage: "in-progress"
+branch: "fix/2410-atop-the-carrock-1230"
+worktree: "mume3d-last-mapedits-1229"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "7c9c9544-631c-59f0-8b4a-404938212f80", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "fix/2410-atop-the-carrock-1230", "started": "2026-12-30T13:53:35Z"}
 ---
 
 # FIX.2410 — Atop the Carrock you stand beside the rock, not on its flat top
