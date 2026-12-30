@@ -9,6 +9,7 @@ const FAILED: int = 1
 const FOOT: float = 0.5
 const STRAY: float = 0.1
 const REST_FRAMES: int = 45
+const VIEW_MOST: float = 240.0
 const BEND: float = 30.0
 const BENDS_MOST: int = 4
 const BENDS_APART: float = 4.0
@@ -86,6 +87,11 @@ func run() -> void:
 	if walk.is_empty():
 		print("Placement walk: ready, study %s. Move with the usual keys, #goto ROOM jumps." % study.sha.left(12))
 		return
+	if _drawn():
+		var hidden: String = await HeadlessWorld.await_drawn_view(self, app, VIEW_MOST)
+		if not hidden.is_empty():
+			_refuse("the client does not show its view: " + hidden)
+			return
 	await _arrive("00-arrival-" + start)
 	await _follow(walk, HeadlessWorld.flag("return"))
 	_finish()
@@ -218,10 +224,15 @@ func _rest() -> void:
 	for _frame: int in REST_FRAMES:
 		await process_frame
 
+func _drawn() -> bool:
+	return DisplayServer.get_name() != "headless"
+
 func _picture(name: String, told: Dictionary) -> void:
-	if DisplayServer.get_name() == "headless":
+	if not _drawn():
 		return
 	await RenderingServer.frame_post_draw
+	if app.startup_watch.warmup.holding_view():
+		failures.append("%s: the client hides its view, the picture is empty" % name)
 	if root.get_texture().get_image().save_png(out.path_join(name + ".png")) != OK:
 		failures.append("no picture " + name)
 		return
@@ -238,7 +249,7 @@ func _finish() -> void:
 		"secrets": HeadlessWorld.argument("secrets", "off"),
 		"room": app.body_view.body_room,
 		"camera": {"mode": app.camera_controller.mode(), "tilt": rig.pitch, "size": rig.camera.size, "yaw": rig.yaw, "follows": rig.follow_enabled},
-		"drawn": DisplayServer.get_name() != "headless",
+		"drawn": _drawn(),
 		"offline": {"free_travel": app.navigator.free_travel(), "sent": offline.frames.size(), "opened": offline.opened},
 		"steps": steps,
 		"failures": failures,

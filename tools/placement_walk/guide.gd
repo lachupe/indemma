@@ -5,6 +5,10 @@ const _Stage = preload("res://tools/placement_walk/stage.gd")
 const _StudyWalker = preload("res://tools/placement_walk/study_walker.gd")
 
 const APART: float = 1024.0
+const CAPTION_WIDE: float = 380.0
+const CAPTION_SIZE: int = 13
+const CAPTION_GAP: float = 10.0
+const CAPTION_GROUND: float = 0.88
 const KINDS: Dictionary[String, String] = {
 	"level": "level floor",
 	"step": "test ramp",
@@ -22,7 +26,9 @@ var study: _Study
 var stage := _Stage.new()
 var walker: _StudyWalker
 var note: String = ""
-var _label := Label.new()
+var _caption := PanelContainer.new()
+var _label: Label
+var _legend: Label
 var _room: String = ""
 var _revision: int = -1
 var _walking: bool = false
@@ -77,6 +83,7 @@ func ways_of(id: String) -> String:
 func _process(delta: float) -> void:
 	if app.catalogue == null or app.loading or stage.study == null:
 		return
+	_place_caption()
 	var here: String = app.body_view.body_room
 	var within: bool = inside()
 	stage.visible = within
@@ -102,6 +109,7 @@ func _process(delta: float) -> void:
 		_room = here
 
 func _tell(from: String, here: String) -> void:
+	_legend.visible = study.has(here)
 	if not study.has(here):
 		_label.text = "Outside the study: today's game."
 		return
@@ -121,22 +129,42 @@ func _tell(from: String, here: String) -> void:
 		note = "Jumped, no floor walked" + (": " + jumped.note if jumped != null and not jumped.note.is_empty() and not unknown(from, jumped.way) else "")
 	if not note.is_empty():
 		lines.append(note)
+	lines.append("")
 	lines.append(ways_of(here))
-	lines.append(LEGEND)
 	_label.text = "\n".join(lines)
 
 func _add_caption() -> void:
 	var layer := CanvasLayer.new()
-	layer.layer = 100
+	layer.layer = app.hud.base.layer
 	add_child(layer)
-	_label.position = Vector2(16.0, 60.0)
-	_label.custom_minimum_size = Vector2(560.0, 0.0)
-	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_label.add_theme_font_size_override(&"font_size", 14)
-	_label.add_theme_constant_override(&"outline_size", 6)
-	_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
-	layer.add_child(_label)
+	var ground := HudStyle.panel(HudStyle.ink(null, &"surface_window"), CAPTION_GAP, true, CAPTION_GROUND)
+	ground.border_color = HudStyle.ink(null, &"outline")
+	_caption.add_theme_stylebox_override(&"panel", ground)
+	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_caption.custom_minimum_size.x = CAPTION_WIDE
+	layer.add_child(_caption)
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override(&"separation", int(CAPTION_GAP))
+	_caption.add_child(column)
+	_label = HudStyle.text("", CAPTION_SIZE, &"text")
+	_legend = HudStyle.text(LEGEND, CAPTION_SIZE, &"text_dim")
+	for words: Label in [_label, _legend] as Array[Label]:
+		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		column.add_child(words)
+
+func caption_rect() -> Rect2:
+	return _caption.get_global_rect()
+
+func _place_caption() -> void:
+	var top: float = CAPTION_GAP
+	for ground: Dictionary in app.hud.grounds.shown:
+		if ground["name"] == &"top_left":
+			var taken: Rect2 = ground["rect"]
+			top = taken.end.y + CAPTION_GAP
+	_caption.position = Vector2(CAPTION_GAP, top)
+	_caption.reset_size()
 
 func _land_under(x: float, z: float, feet: float) -> float:
 	return NAN if inside() else app.camera_controller.land_under(x, z, feet)

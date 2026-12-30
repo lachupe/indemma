@@ -24,9 +24,11 @@ class Sheet:
 
 	func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, colour: Color) -> void:
 		var normal: Vector3 = (c - a).cross(b - a).normalized()
+		var corners: PackedVector3Array = [a, b, c, a, c, d]
 		if normal.y < 0.0:
 			normal = -normal
-		for point: Vector3 in [a, b, c, a, c, d]:
+			corners.reverse()
+		for point: Vector3 in corners:
 			points.append(point)
 			normals.append(normal)
 			colours.append(colour)

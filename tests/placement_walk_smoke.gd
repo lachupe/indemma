@@ -5,6 +5,7 @@ const SmallWorld = preload("res://tests/small_world.gd")
 const _Study = preload("res://tools/placement_walk/study.gd")
 const _Guide = preload("res://tools/placement_walk/guide.gd")
 const _StudyWalker = preload("res://tools/placement_walk/study_walker.gd")
+const _Stage = preload("res://tools/placement_walk/stage.gd")
 
 const FOOT: float = 0.45
 const STRAY: float = 0.1
@@ -89,6 +90,8 @@ func run() -> void:
 	await settle()
 	check(app.actor.global_position.is_equal_approx(stop("5")), "a jump stands on the room's stop")
 	check(not app.window.visible and guide.stage.visible, "the study is drawn and today's rooms are not")
+	await caption_checks()
+	face_checks()
 	measure_checks()
 	await walk_checks()
 	await turn_checks()
@@ -123,6 +126,23 @@ func stop(id: String) -> Vector3:
 func go(way: String, to: String) -> void:
 	app.navigator.move_key(way, false)
 	check_eq(app.body_view.body_room, to, "the key %s goes where the map's exit goes" % way)
+
+func caption_checks() -> void:
+	await settle(10)
+	var caption: Rect2 = guide.caption_rect()
+	check(caption.has_area() and root.get_visible_rect().encloses(caption), "the caption is whole on the screen: %s" % caption)
+	check(not caption.intersects(app.hud.info.words_rect()), "the caption %s leaves the room's words readable" % caption)
+	for part: Control in [app.hud.frame, app.hud.top_strip, app.hud.minimap] as Array[Control]:
+		check(not part.is_visible_in_tree() or not caption.intersects(part.get_global_rect()), "the caption %s leaves %s readable" % [caption, part])
+
+func face_checks() -> void:
+	var sheet := _Stage.Sheet.new()
+	var ring: PackedVector3Array = [Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 1), Vector3(0, 0, 1)]
+	sheet.quad(ring[0], ring[1], ring[2], ring[3], Color.WHITE)
+	sheet.quad(ring[3], ring[2], ring[1], ring[0], Color.WHITE)
+	for k: int in range(0, sheet.points.size(), 3):
+		var face: Vector3 = (sheet.points[k + 2] - sheet.points[k]).cross(sheet.points[k + 1] - sheet.points[k])
+		check(face.dot(sheet.normals[k]) > 0.0 and sheet.normals[k].y > 0.0, "a floor faces up whichever way round it was given")
 
 func measure_checks() -> void:
 	var bent: PackedVector3Array = [Vector3.ZERO, Vector3(10, 0, 0), Vector3(10, 0, 0), Vector3(10, 0, 10)]
