@@ -5,12 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"measurement": "rock_door_clear_smoke count of mouths with land over the sill, by replay in memory before and after; no mouth worse"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/door-ground-bake-1231"
+worktree: "mume3d-bf-2300"
+stage_note: "W7: ground at doors, bake branch"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2300", "branch": "fix/door-ground-bake-1231", "started": "2026-12-30T23:25:55Z"}
 ---
 
 # FIX.2331 — The land in front of 16 rock mouths lies higher than their sill and covers the foot of the opening
