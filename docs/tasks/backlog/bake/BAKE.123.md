@@ -97,3 +97,7 @@ Follow-ups filed: FIX.1180 (piece keys must include the producing code: the land
 ## Audit 2026-12-20
 
 Stale stage `gate` and deleted branch `feat/517-mask-needles-1216` cleared: slice `508bbc4cb4` landed 2026-12-16 with follow-ups FIX.1180 and FEAT.643 filed; remaining FEAT.517 scope stays open.
+
+## Audit 2026-12-30
+
+Built and on main: one owner and one write per piece (bake/shared/store.py WrongOwner, SecondWrite) and the change log per kind (bake/bake_store_driver.py, called by bake/release.sh). Open: a one-edit bake compared with a clean bake of the same edit, for the whole bake; only pieces of it were compared (BAKE.109, 2026-12-15).
