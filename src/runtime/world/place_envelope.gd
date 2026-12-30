@@ -48,9 +48,6 @@ const CANOPY_STEP: float = 4.0
 const CANOPY_UNDER: float = 3.0
 const CANOPY_WANDER: float = 9.0
 const CANOPY_HEAVE: float = 1.4
-## The rock over a wall the place keeps (a door, a way out to a room not of it; brows_of()): how far over the floor its
-## ragged foot hangs and how far that wanders, how far in front of the side's line it stands at its foot and leans back
-## at its top, how rough its face is, how far past the side's ends it runs, and the step of its lattice.
 const BROW_FOOT: float = 3.95
 const BROW_FOOT_WANDER: float = 0.4
 const BROW_OUT: float = 1.5
@@ -91,7 +88,6 @@ var glows: Dictionary[String, OmniLight3D] = {}
 var canopies: Dictionary[String, MeshInstance3D] = {}
 var mists: Dictionary[String, MeshInstance3D] = {}
 var tracks: Dictionary[String, MeshInstance3D] = {}
-## By place: the rock over the walls its rooms keep (brows_of()), shown with the ceilings as the canopy is.
 var brows: Dictionary[String, MeshInstance3D] = {}
 var build_count: int = 0
 
@@ -376,12 +372,10 @@ static func gather(catalogue: MapCatalogue, overlay: MapOverlay, entries: Dictio
 			for side: int in range(4):
 				var entry: Variant = sides.get(Grid.SIDES[side])
 				edges[side] = str((entry as Dictionary).get("edge", "")) if entry is Dictionary else ""
-			# The ways out by a side (to any room), for the trodden track.
 			var ways := PackedInt32Array()
 			for side: int in range(4):
 				if KnownWays.shown(catalogue, id, Grid.SIDES[side], DiscoveryPolicy.of(catalogue)):
 					ways.append(side)
-			# The sides the room keeps its wall on (kept_side()), for the rock over them.
 			var kept := PackedInt32Array()
 			for side: int in range(4):
 				if kept_side(catalogue, overlay, id, side, str(envelope["place"])):
@@ -389,7 +383,8 @@ static func gather(catalogue: MapCatalogue, overlay: MapOverlay, entries: Dictio
 			group.append({"id": id, "rect": window_rect, "floor": floor_y,
 				"colour": InstanceSurround.room_ground(catalogue, overlay, id), "dressing": (envelope.get("dressing", []) as Array).duplicate(),
 				"pitch": float(envelope.get("pitch", 8.0)), "reaches": side_reaches(envelope, float(envelope["reach"])),
-				"edges": edges, "recesses": recesses_of(window_rect, envelope), "ways": ways, "kept": kept})
+				"edges": edges, "recesses": recesses_of(window_rect, envelope), "ways": ways, "kept": kept,
+				"roofs": PlaceEnvelopeShell.open_roofs(catalogue, overlay, id, edges, ways, origin, str(envelope["place"]))})
 			under = under and BakedRooms.look_sky(catalogue, id) == BakedRooms.UNDERGROUND
 			var look := overlay.resolve(catalogue, id)
 			unseen = unseen and look.get("ceiling_unseen") == true
@@ -398,7 +393,6 @@ static func gather(catalogue: MapCatalogue, overlay: MapOverlay, entries: Dictio
 				canopy_top = maxf(canopy_top, float(hall.get("clearance", 0.0)))
 				canopy_top = maxf(canopy_top, float(look["ceiling_rise"]))
 			mist = mist or bool(envelope.get("mist", false))
-			# At most one light a place: the first room's glow (the rooms by id).
 			if glow.is_empty() and envelope.get("glow") is Dictionary:
 				glow = (envelope["glow"] as Dictionary).duplicate()
 				glow["room"] = id
@@ -417,7 +411,6 @@ static func gather(catalogue: MapCatalogue, overlay: MapOverlay, entries: Dictio
 						continue
 					seen[other_id] = true
 					holes.append(SurroundMesh.window_rect(layout.rect_of(other_id), origin))
-		# The rooms not of the place: the apron stops short of them (BLEND), so it lies round the place's own rooms only.
 		var others: Array[Rect2] = []
 		var own: Dictionary[String, bool] = {}
 		for member: Dictionary in group:
@@ -877,18 +870,6 @@ static func canopy_height(group: Array[Dictionary], noise: FastNoiseLite, at: Ve
 	var heave: float = CANOPY_HEAVE * noise.get_noise_2d(at.x * 2.1 - 7.0, at.y * 2.1 + 151.0) * away
 	return floor_y + lerpf(top, -CANOPY_UNDER, smoothstep(fall_from, fall_to, out)) + heave
 
-static func brow_continues(group: Array[Dictionary], side: int, joint: Vector2, along: Vector2, floor_y: float) -> bool:
-	var normal := SIDE_NORMALS[side]
-	for member: Dictionary in group:
-		var edges: PackedStringArray = member.get("edges", PackedStringArray())
-		if side >= edges.size() or edges[side] != "wall" or not is_equal_approx(TypedRead.num(member, "floor"), floor_y):
-			continue
-		var rect: Rect2 = member["rect"]
-		var line := rect.get_center() + normal * rect.size * 0.5
-		if is_zero_approx((joint - line).dot(normal)) and rect.has_point(joint + (along - normal) * 0.01):
-			return true
-	return false
-
 static func brows_of(plan: Dictionary, group: Array[Dictionary], noise: FastNoiseLite) -> Dictionary:
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
@@ -905,14 +886,18 @@ static func brows_of(plan: Dictionary, group: Array[Dictionary], noise: FastNois
 			if not wall and side not in kept:
 				continue
 			drawn.append([str(member["id"]), Grid.SIDES[side]])
+			if wall:
+				var rock: Dictionary = PlaceEnvelopeShell.wall_rock(plan, group, member, side, noise)
+				points.append_array(rock["points"] as PackedVector3Array)
+				normals.append_array(rock["normals"] as PackedVector3Array)
+				colours.append_array(rock["colours"] as PackedColorArray)
+				continue
 			var normal: Vector2 = SIDE_NORMALS[side]
 			var tangent := Vector2(-normal.y, normal.x)
 			var middle: Vector2 = rect.get_center() + Vector2(normal.x * rect.size.x, normal.y * rect.size.y) * 0.5
 			var half := (rect.size.y if side % 2 == 0 else rect.size.x) * 0.5
-			var left := wall and brow_continues(group, side, middle - tangent * half, -tangent, floor_y)
-			var right := wall and brow_continues(group, side, middle + tangent * half, tangent, floor_y)
-			var start := -half if left else -half - BROW_PAST
-			var finish := half if right else half + BROW_PAST
+			var start := -half - BROW_PAST
+			var finish := half + BROW_PAST
 			var columns := ceili((finish - start) / BROW_STEP)
 			var top: float = float(plan.get("canopy_top", CANOPY_TOP)) + 1.5
 			var rows: int = ceili((top - BROW_FOOT) / BROW_STEP) + 1
@@ -922,7 +907,7 @@ static func brows_of(plan: Dictionary, group: Array[Dictionary], noise: FastNois
 				for column: int in range(columns + 1):
 					var along := lerpf(start, finish, float(column) / columns)
 					var on: Vector2 = middle + tangent * along
-					var end := smoothstep(half - 0.5, half + BROW_PAST, absf(along)) if not wall else smoothstep(half, half + BROW_PAST, absf(along))
+					var end := smoothstep(half - 0.5, half + BROW_PAST, absf(along))
 					var foot: float = BROW_FOOT + BROW_FOOT_WANDER * noise.get_noise_2d(on.x * 4.0 + 5.0, on.y * 4.0) \
 						- end * (BROW_FOOT + 0.5)
 					var share: float = float(row) / float(rows)

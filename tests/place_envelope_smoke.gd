@@ -83,6 +83,7 @@ func run() -> void:
 	check_surround()
 	check_schema()
 	await check_explorer()
+	await check_gathered_roofs()
 	for path: String in scratch:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	print("Place envelope smoke: %s (%d checks)" % ["FAIL" if failed else "ok", checks_run])
@@ -307,8 +308,6 @@ func check_straight_lines(plan: Dictionary, made: Dictionary) -> void:
 	check(tops.size() >= PlaceEnvelope.BACK_POINTS, "The mouths' dark backs are ragged arches, not rectangles: %d heights over a unit" % tops.size())
 	check(highest_back > 2.4 and highest_back < 4.2, "about a mouth's height: %.2f" % highest_back)
 
-## The rock over a wall the place keeps (PlaceEnvelope.brows_of()), on a made-up room: its foot wanders over the wall's
-## top, it goes dark upward and into the canopy, and it comes down at its ends past the side.
 func check_brows() -> void:
 	var plan: Dictionary = plan_of(true)
 	var group: Array[Dictionary] = []
@@ -337,14 +336,14 @@ func check_brows() -> void:
 		lowest = minf(lowest, feet[lane])
 		highest = maxf(highest, feet[lane])
 	check(lowest > 3.3 and highest < 4.5 and highest - lowest > 0.25,
-		"Its foot hangs ragged over the wall's top (4.05) along the side: %.2f to %.2f" % [lowest, highest])
+		"Guard, the kept side of an unraised place stays as it was: its foot ragged over the wall's top, %.2f to %.2f" % [lowest, highest])
 	check(top > PlaceEnvelope.CANOPY_TOP and top_dark and bright > CaveLight.FADE.r + 0.05,
-		"rock-coloured at its foot, dark into the canopy: to %.1f, brightest %.2f" % [top, bright])
+		"Guard, the rock reaches past the canopy and ends in the fade: to %.1f, brightest %.2f" % [top, bright])
 	var ends: float = INF
 	for point: Vector3 in points:
 		if point.z < -16.0 - 1.5 or point.z > 1.5:
 			ends = minf(ends, point.y)
-	check(ends < 1.0, "and comes down past the side's ends: %.2f" % ends)
+	check(ends < 1.0, "Guard, the kept side of an unraised place stays as it was: down past the side's ends, %.2f" % ends)
 
 	plan["canopy_top"] = PlaceEnvelope.CANOPY_TOP + Grid.LEVEL_HEIGHT
 	var high := PlaceEnvelope.brows_of(plan, group, PlaceEnvelope.noise_of(plan))
@@ -355,7 +354,139 @@ func check_brows() -> void:
 	for point: Vector3 in high["points"]:
 		if point.x < -13.0 and absf(point.z) < 0.01:
 			joint_min = minf(joint_min, point.y)
-	check(joint_min > 3.3 and joint_min < 4.5, "Both spans reach the joint without dropping to the floor")
+	check(joint_min > 3.5 and joint_min < 4.05, "Both spans reach the joint without dropping to the floor")
+	check_wall_rock()
+
+static func raised_plan(roofs: Dictionary = {}) -> Dictionary:
+	var plan: Dictionary = plan_of(true)
+	plan["canopy_top"] = 20.0
+	for member: Dictionary in plan["group"]:
+		member["roofs"] = roofs.get(member["id"], {})
+	return plan
+
+static func rock_of(plan: Dictionary, id: String, side: String) -> Dictionary:
+	var group: Array[Dictionary] = []
+	group.assign(plan["group"])
+	return PlaceEnvelopeShell.wall_rock(plan, group, group[ORDER.find(id)], Grid.SIDES.find(side), PlaceEnvelope.noise_of(plan))
+
+static func along_side(point: Vector3, id: String, side: String) -> Vector2:
+	var rect: Rect2 = group_rects()[ORDER.find(id)]
+	var normal: Vector2 = PlaceEnvelope.SIDE_NORMALS[Grid.SIDES.find(side)]
+	var off: Vector2 = Vector2(point.x, point.z) - rect.get_center() - normal * rect.size * 0.5
+	return Vector2(off.dot(Vector2(-normal.y, normal.x)), off.dot(normal))
+
+func check_wall_rock() -> void:
+	var plan: Dictionary = raised_plan()
+	var group: Array[Dictionary] = []
+	group.assign(plan["group"])
+	var mesh: Dictionary = PlaceEnvelope.brows_of(plan, group, PlaceEnvelope.noise_of(plan))
+	var points: PackedVector3Array = mesh["points"]
+	var colours: PackedColorArray = mesh["colours"]
+	var in_front: int = 0
+	var top: float = -INF
+	var top_dark: bool = true
+	for i: int in range(points.size()):
+		var point: Vector3 = points[i]
+		top = maxf(top, point.y)
+		if point.y > 20.0:
+			top_dark = top_dark and colours[i].r <= CaveLight.FADE.r + 0.01
+		for rect: Rect2 in group_rects():
+			if point.y < 4.0 and rect.grow(-0.001).has_point(Vector2(point.x, point.z)):
+				in_front += 1
+	check(in_front == 0, "Wall rock hides no wall: nothing below 4.0 stands in front of a wall line: %d points" % in_front)
+	check(top > 20.0 and top_dark, "Guard, the wall rock reaches past the canopy and ends in the fade: %.1f" % top)
+	for wall: Array in [["10", "west"], ["10", "north"], ["13", "north"], ["13", "east"], ["11", "west"], ["11", "south"]]:
+		check_wall_side(plan, str(wall[0]), str(wall[1]))
+	for corner: Array in [["10", "west", "north", Vector2(-16.0, -16.0)], ["13", "north", "east", Vector2(16.0, -16.0)], ["11", "west", "south", Vector2(-16.0, 16.0)]]:
+		var joint: Vector2 = corner[3]
+		var first: PackedVector3Array = corner_edge(plan, str(corner[0]), str(corner[1]), str(corner[2]), joint)
+		var second: PackedVector3Array = corner_edge(plan, str(corner[0]), str(corner[2]), str(corner[1]), joint)
+		var gap: float = maxf(widest_gap(first, second), widest_gap(second, first))
+		check(first.size() >= 6 and gap <= 0.05, "Perpendicular walls share their corner edge, no notch: %s of %s, gap %.3f" % [corner[1], corner[0], gap])
+	for end: Array in [["13", "east", 1.0], ["11", "south", -1.0]]:
+		var way: float = end[2]
+		check_free_end(plan, str(end[0]), str(end[1]), way)
+	check_open_span()
+
+func check_wall_side(plan: Dictionary, id: String, side: String) -> void:
+	var rock: Dictionary = rock_of(plan, id, side)
+	var points: PackedVector3Array = rock["points"]
+	var normals: PackedVector3Array = rock["normals"]
+	var feet: Dictionary[int, float] = {}
+	var lowest_y: float = INF
+	var highest_y: float = -INF
+	var astray: int = 0
+	for i: int in range(0, points.size(), 3):
+		var cross: Vector3 = (points[i + 1] - points[i]).cross(points[i + 2] - points[i])
+		for k: int in range(3):
+			var at: Vector2 = along_side(points[i + k], id, side)
+			if absf(at.x) < 6.0:
+				var lane: int = roundi(at.x)
+				feet[lane] = minf(TypedRead.num(feet, lane, INF), points[i + k].y)
+			lowest_y = minf(lowest_y, normals[i + k].y)
+			highest_y = maxf(highest_y, normals[i + k].y)
+			if (-cross.normalized()).dot(normals[i + k]) <= 0.3:
+				astray += 1
+	var highest_foot: float = -INF
+	for lane: int in feet:
+		highest_foot = maxf(highest_foot, feet[lane])
+	check(highest_foot < 4.05, "The wall rock's foot stays under the lowest wall top: %s %s, %.2f" % [id, side, highest_foot])
+	check(astray == 0 and highest_y - lowest_y > 0.08,
+		"Its normals follow its face, for the lamps: %s %s, %d astray, pitch %.2f to %.2f" % [id, side, astray, lowest_y, highest_y])
+
+static func corner_edge(plan: Dictionary, id: String, side: String, other: String, joint: Vector2) -> PackedVector3Array:
+	var normal: Vector2 = PlaceEnvelope.SIDE_NORMALS[Grid.SIDES.find(side)]
+	var beside: Vector2 = PlaceEnvelope.SIDE_NORMALS[Grid.SIDES.find(other)]
+	var found := PackedVector3Array()
+	for point: Vector3 in rock_of(plan, id, side)["points"]:
+		var off: Vector2 = Vector2(point.x, point.z) - joint
+		if absf(off.dot(normal) - off.dot(beside)) < 0.02 and off.dot(normal) > -2.0 and off.dot(normal) < 3.0:
+			found.append(point)
+	return found
+
+static func widest_gap(from: PackedVector3Array, to: PackedVector3Array) -> float:
+	var widest: float = 0.0 if not to.is_empty() else INF
+	for point: Vector3 in from:
+		var least: float = INF
+		for other: Vector3 in to:
+			least = minf(least, point.distance_to(other))
+		widest = maxf(widest, least)
+	return widest
+
+func check_free_end(plan: Dictionary, id: String, side: String, way: float) -> void:
+	var hung: int = 0
+	var back: float = 0.0
+	for point: Vector3 in rock_of(plan, id, side)["points"]:
+		var at: Vector2 = along_side(point, id, side)
+		if at.x * way > 8.01:
+			back = maxf(back, at.y)
+			if point.y < 4.05:
+				hung += 1
+	check(hung == 0 and back >= 2.0, "Past a free end the rock turns back, never down before the opening: %s %s, %d low, %.1f back" % [id, side, hung, back])
+
+func check_open_span() -> void:
+	var plan: Dictionary = raised_plan({"10": {Grid.SIDES.find("north"): 10.4}})
+	var group: Array[Dictionary] = []
+	group.assign(plan["group"])
+	var low: int = 0
+	var head: int = 0
+	for point: Vector3 in PlaceEnvelope.brows_of(plan, group, PlaceEnvelope.noise_of(plan))["points"]:
+		if point.x > -15.9 and point.x < -0.1 and point.z < -15.9:
+			head += 1
+			if point.y < 10.399:
+				low += 1
+	check(head > 0 and low == 0, "Over an open way out of the place the rock starts above that room's roof: %d of %d points under it" % [low, head])
+	var jamb: int = 0
+	for point: Vector3 in rock_of(plan, "13", "north")["points"]:
+		if absf(point.x) < 0.01 and point.y < 10.0 and point.z < -17.5:
+			jamb += 1
+	check(jamb > 0, "and the wall beside it has a jamb of some depth")
+	var head_rock: PackedVector3Array = rock_of(plan, "10", "north")["points"]
+	var closed: Dictionary[int, bool] = {}
+	for point: Vector3 in head_rock:
+		if point.z < -17.5 and absf(point.y - 10.4) < 0.001:
+			closed[roundi(point.x)] = true
+	check(closed.size() >= 15, "The rock over an open way reaches back down to the roof, no slit between them: %d places" % closed.size())
 
 ## The surround round the cavern: its near walls' rock at the rooms' edge, curved and broken, its rim's sunk under
 ## the apron to the reach, rock past it; none over a room.
@@ -510,6 +641,50 @@ func check_explorer() -> void:
 	var baked_folder: String = BakedFixture.folder_for("place_envelope")
 	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder), "", "the made-up map is baked for the game to load")
 	await BakedFixture.within(baked_folder, explore.bind(xml_path, overlay_path))
+
+static func hall_map() -> String:
+	var rooms: PackedStringArray = []
+	rooms.append(LocalSpaces.room_xml("10", "", "Great Hall", Vector3i(50, 51, 0), "CITY", {"north": "20"}) \
+		+ "exit east\n  to 14\n  exitflag DOOR\n")
+	rooms.append(LocalSpaces.room_xml("20", "", "Stair Foot", Vector3i(50, 52, 0), "CITY", {"south": "10", "up": "22"}))
+	rooms.append(LocalSpaces.room_xml("22", "", "Stair Head", Vector3i(50, 52, 1), "CITY", {"down": "20"}))
+	rooms.append(LocalSpaces.room_xml("14", "", "Gate Room", Vector3i(51, 51, 0), "CITY", {}) \
+		+ "exit west\n  to 10\n  exitflag DOOR\n")
+	return SeedMaps.join(rooms)
+
+func check_gathered_roofs() -> void:
+	var xml_path: String = "user://place-roofs-test-%d.xml" % OS.get_process_id()
+	var overlay_path: String = "user://place-roofs-test-%d.json" % OS.get_process_id()
+	scratch.append_array([xml_path, overlay_path])
+	SeedMaps.write(xml_path, hall_map())
+	var wall: Dictionary = {"edge": "wall", "origin": "hand", "evidence": "made up"}
+	var rooms: Dictionary = {
+		"10": {"envelope": {"place": "test-hall", "preset": "cavern", "reach": REACH, "edge": "dark", "dressing": [],
+			"sides": {"north": wall, "east": wall}, "origin": "hand", "evidence": "made up"}, "ceiling_unseen": true, "ceiling_rise": 20.0},
+	}
+	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(SpaceFixture.file({}, rooms))) == OK, "The hall's overlay is written")
+	var baked_folder: String = BakedFixture.folder_for("place_roofs")
+	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder), "", "the hall is baked")
+	await BakedFixture.within(baked_folder, gathered_roofs.bind(xml_path, overlay_path))
+
+func gathered_roofs(xml_path: String, overlay_path: String) -> void:
+	app.startup_watch.begin_load(xml_path, overlay_path)
+	if not await await_until(func() -> bool: return not app.loading, 300.0, "the hall's load"):
+		return
+	var catalogue: MapCatalogue = app.catalogue
+	var window: MapWindow = app.window
+	var overlay: MapOverlay = window.overlay
+	var plans: Dictionary[String, Dictionary] = PlaceEnvelope.gather(catalogue, overlay, PlaceEnvelope.entries_of(catalogue, overlay),
+		catalogue.layout.frame_of("10"), Vector3i.ZERO, -1, 1)
+	var roofs: Dictionary = {}
+	for place: String in plans:
+		for member: Dictionary in plans[place]["group"]:
+			if str(member["id"]) == "10":
+				roofs = member["roofs"]
+	var north: int = Grid.SIDES.find("north")
+	check(TypedRead.num(roofs, north) > Grid.LEVEL_HEIGHT + 3.5,
+		"An open way's rock starts above the whole stair over it, not the room beside alone: %s" % [roofs])
+	check(not roofs.has(Grid.SIDES.find("east")), "and a way with a door keeps its rock over the door: %s" % [roofs])
 
 func check_queued_work(window: MapWindow) -> void:
 	var envelope_node: PlaceEnvelope = window.place_envelope
