@@ -30,6 +30,7 @@ Fact and owner: land.laid_ground (new), bake/planes/laid_ground.py:laid_step.
 ## Validation
 
 Tests: test_laid_ground, test_rivendell_river, test_rivendell_small, test_bake_spaces, test_side_way, test_land_features, test_land_reading_first, test_planes_tiles.
+Capture rooms: 7487, 6969
 After the bake: the four views of storage/topics/rv-valley-1230/valley.views, and a look at the patch's north-west corner, where the trial had steps up to 4.6 that a real solve should ease.
 
 ## Decisions and evidence
