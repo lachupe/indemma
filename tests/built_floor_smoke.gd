@@ -21,11 +21,11 @@ func run() -> void:
 	print("Built floor smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
-func ramped(gap: float, side: int = 2) -> PackedFloat32Array:
+func ramped(gap: float, side: int = 2, longer: int = 0) -> PackedFloat32Array:
 	var relief := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, BUILT,
 		0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
 	relief[ReliefMaths.LIFT_AT + 1 + side] = gap
-	relief.append_array(PackedFloat32Array([float(side) + ReliefMaths.STRAIGHT_CODE + ReliefMaths.RAMP_CODE, -8.0, 8.0, gap, 0.0, 0.0]))
+	relief.append_array(PackedFloat32Array([float(side + ReliefMaths.STRAIGHT_CODE + ReliefMaths.RAMP_CODE + longer * ReliefMaths.LONGER_CODE), -8.0, 8.0, gap, 0.0, 0.0]))
 	return relief
 
 func flat_and_ramp() -> void:
@@ -94,15 +94,17 @@ func steps_where_steep() -> void:
 		for side: int in range(4):
 			for gap: float in [2.75, 4.6, 11.2, 13.0] as Array[float]:
 				one_stair(kit, side, gap)
+			one_stair(kit, side, 4.6, 9)
 
-func one_stair(kit: String, side: int, gap: float) -> void:
-	var what: String = "%s %s %.2f" % [kit, Grid.SIDES[side], gap]
-	var relief: PackedFloat32Array = ramped(gap, side)
+func one_stair(kit: String, side: int, gap: float, longer: int = 0) -> void:
+	var what: String = "%s %s %.2f, %d longer" % [kit, Grid.SIDES[side], gap, longer]
+	var relief: PackedFloat32Array = ramped(gap, side, longer)
 	var flights: Array[BedStair.Flight] = BedStair.flights(relief)
 	check(flights.size() == 1 and flights[0].side == side, "%s: one stair, on its side" % what)
 	if flights.size() != 1:
 		return
 	var flight: BedStair.Flight = flights[0]
+	check(is_equal_approx(flight.reach, ReliefMaths.RAMP_REACH + longer), "%s: the stair runs %.1f" % [what, flight.reach])
 	var count: int = BedStair.steps_of(flight)
 	var rise: float = gap / count
 	var mesh: Mesh = BedStair.mesh_of(kit, flight)

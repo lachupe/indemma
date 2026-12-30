@@ -301,6 +301,30 @@ class TowerRule(unittest.TestCase):
             low, high = ((r[2] - r[0]) * towers.CELL_UNITS + 0.4 for r in (lower, upper))
             self.assertEqual((self.spans(made["1"], 0), self.spans(made["1"], 1)), (round(low, 1), round(high, 1)))
 
+    def test_a_stairwell_two_storeys_high_keeps_its_walls_beside_a_half_deep_upper_floor(self):
+        def well(rise, lower):
+            at = laid(room(1, "Tower Stairwell", 0, roofed=True, rect=lower, rise=rise), room(2, "The Tower's Second Floor", 1, roofed=True, rect=(-0.5, 0.0, 0.5, 0.5)))
+            return towers.plans(at)[0]["1"]
+
+        def south(entry, storey):
+            return max(row["origin"][2] + row["size"][2] / 2 for row in entry["placements"]
+                       if row["part"] == "tower_wall" and row["size"][0] > row["size"][2] and abs(row["origin"][1] - (storey + 0.5) * LEVEL) < LEVEL / 2)
+
+        half = (-0.5, -0.5, 0.5, 0.0)
+        tall, low = well(LEVEL, half), well(0.0, half)
+        self.assertAlmostEqual(south(tall, 1), south(tall, 0), places=2)
+        self.assertLess(south(low, 1), south(low, 0) - towers.CELL_UNITS / 4)
+        self.assertEqual(well(LEVEL, (-0.5, -0.5, 0.0, 0.0)), well(0.0, (-0.5, -0.5, 0.0, 0.0)))
+
+    def test_a_stair_to_the_side_opens_the_wall_at_its_head_and_not_at_its_foot(self):
+        upper = room(2, "The Tower's Second Floor", 1, roofed=True, ways=frozenset({"south"}), rect=(-0.5, 0.0, 0.5, 0.5))
+        foot = room(1, "Tower Stairwell", 0, roofed=True, ways=frozenset({"north"}), rect=(-0.5, -0.5, 0.5, 0.0))
+        self.assertEqual(len(towers.doors_of(foot, None, {"north": upper})), 2)
+        stair = towers.replace(foot, stairs=frozenset({"north"}))
+        self.assertEqual(towers.doors_of(stair, None, {"north": upper}), ())
+        self.assertEqual(len(towers.doors_of(stair, None, {"north": towers.replace(upper, cell=(0, 1, 0))})), 1)
+        self.assertTrue(towers.doors_of(upper, None, {"south": stair}))
+
     def test_no_wall_comes_down_across_another_floor(self):
         at = laid(room(1, "Castle Yard", 0), room(3, "A Storeroom", 0, x=1, roofed=True, key="3"),
                   room(2, "In the Tower", 1, roofed=True, rect=(-0.5, -0.5, 1.0, 0.5)))

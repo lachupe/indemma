@@ -6,29 +6,29 @@
    "room": "map:5588",
    "frame": "space:the-last-bridge-fortress",
    "at": [
-    319.5,
+    319.25,
     -69.0,
     0
    ],
    "size": [
-    2.0,
+    1.5,
     1.0
    ],
-   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Ruined Tower under the Crumbling Stairs (5631) and the west half of The Tower's Second Floor (5630), one cell deep and two wide so the tower's three levels share one south and one west wall; north to the Old Courtyard (5581), east to the Tower Stairwell (5587), down to the Tower Basement (5599); not the four cells called huge in MAPEDIT.1171. Was [320.0, -70.0], 1.0 by 1.0. Undo: drop this line"
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Ruined Tower, the west half of the tower's three by one cells, straight under the Crumbling Stairs (5631); north to the Old Courtyard (5581), east to the Tower Stairwell (5587), down to the Tower Basement (5599); not the four cells called huge in MAPEDIT.1171. Was [320.0, -70.0], 1.0 by 1.0. Undo: drop this line"
   },
   {
    "room": "map:5587",
    "frame": "space:the-last-bridge-fortress",
    "at": [
-    321.0,
-    -69.0,
+    320.75,
+    -69.25,
     0
    ],
    "size": [
-    1.0,
-    1.0
+    1.5,
+    0.5
    ],
-   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Tower Stairwell east of the Ruined Tower (5588), under the east half of The Tower's Second Floor (5630), its stair climbing north inside the cell (MAPEDIT.16: \"5587 should have an actual exit north leading north and up to the room 5630\"). Was [321.0, -70.0], 1.0 by 1.0. Undo: drop this line"
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Tower Stairwell, the south half of the tower's east side, \"built very narrow\", two storeys high; its stair climbs north into The Tower's Second Floor (5630), which lies straight north of it a storey up (MAPEDIT.16: \"5587 should have an actual exit north leading north and up to the room 5630, which should be located accordingly\"). Was [321.0, -70.0], 1.0 by 1.0. Undo: drop this line"
   },
   {
    "room": "map:5581",
@@ -421,6 +421,34 @@
     1.0
    ],
    "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [322.0, -73.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:5630",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    320.75,
+    -68.75,
+    1
+   ],
+   "size": [
+    1.5,
+    0.5
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): The Tower's Second Floor, the north half of the tower's east side a storey up, straight north of the Tower Stairwell (5587) whose stair climbs into it (MAPEDIT.16: \"5587 should have an actual exit north leading north and up to the room 5630, which should be located accordingly\"); east of the Crumbling Stairs (5631). Was [320.5, -69.0], 2.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:5631",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    319.25,
+    -69.0,
+    1
+   ],
+   "size": [
+    1.5,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Crumbling Stairs, the west half of the tower a storey up, straight over the Ruined Tower (5588) and under the Top of the Ruined Tower (5632) its way up leads to, west of The Tower's Second Floor (5630). Was [319.0, -69.0], 1.0 by 1.0. Undo: drop this line"
   }
  ],
  "watch": [
@@ -432,8 +460,6 @@
   5586,
   5589,
   5590,
-  5630,
-  5631,
   5632,
   5633,
   5634,

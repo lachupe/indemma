@@ -2594,9 +2594,11 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.527 (the user, 2026-11-15, acceptance; the size its position's evidence gives (tools/place_by_hand.py, hand-20261109-tharbad-eregion)", "origin": "hand"}
 		},
 		"mume:1141816": {
-			"hand": [{"anchor": "floor", "at": [0.0, 4.2], "evidence": "MAPEDIT.1173 (the user, 2026-11-25, at Tower Stairwell 5587: \"exit north may be a normal stair going north up here\"): a narrow stone flight against the north side, one storey high, rising north to The Tower's Second Floor (5630). The room: \"These stairs lead up towards the second level of the tower. They were built very narrow\". Undo: drop this line", "facing": 180.0, "height": 4.6, "pieces": ["way_rock_cut_steps"], "prop": "slab_stair", "tint": "none"}],
-			"local": {"at": [321.0, -69.0, 0.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Tower Stairwell east of the Ruined Tower (5588), under the east half of The Tower's Second Floor (5630), its stair climbing north inside the cell (MAPEDIT.16: \"5587 should have an actual exit north leading north and up to the room 5630\"). Was [321.0, -70.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -69.0, 0.0]},
-			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
+			"ceiling_rise": 4.6,
+			"local": {"at": [320.75, -69.25, 0.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Tower Stairwell, the south half of the tower's east side, \"built very narrow\", two storeys high; its stair climbs north into The Tower's Second Floor (5630), which lies straight north of it a storey up (MAPEDIT.16: \"5587 should have an actual exit north leading north and up to the room 5630, which should be located accordingly\"). Was [321.0, -70.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -69.0, 0.0]},
+			"note": "MAPEDIT.1642: Tower Stairwell 5587, \"These stairs lead up towards the second level of the tower\": the stair north is a real flight, the well two storeys high",
+			"size": {"cells": [1.5, 0.5], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"},
+			"ways": {"north": "stairs"}
 		},
 		"mume:11420320": {
 			"wall_kit": "havens_wall"
@@ -4172,9 +4174,10 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1304 (the user, 2026-11-28, at On the Ridge 8545; the size its position's evidence gives (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand"}
 		},
 		"mume:12857458": {
-			"note": "Top of the Ruined Tower 5632: \"The partial roof above is what used to be the fourth floor and is made out of planks supported by huge wooden beams some of which are missing and those remaining extremely rotten.\"",
-			"roof_state": "holed",
 			"local": {"at": [319.0, -69.0, 2.0], "evidence": "MAPEDIT.16: the Top of the Ruined Tower (5632) two storeys up, straight over the Crumbling Stairs (5631) its way down leads to; its doorways north onto the Western Battlements (5635) and east onto the Southern Battlements (5633) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -64.0, 1.0]},
+			"note": "Top of the Ruined Tower 5632: \"The partial roof above is what used to be the fourth floor and is made out of planks supported by huge wooden beams some of which are missing and those remaining extremely rotten.\"",
+			"place": {"exit:down": {"at": [4.45, 4.45], "facing": 90.0}},
+			"roof_state": "holed",
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"}
 		},
 		"mume:12858561": {
@@ -8144,6 +8147,7 @@
 		},
 		"mume:16704986": {
 			"local": {"at": [320.0, -69.0, -1.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Tower Basement under the Ruined Tower (5588) its way up leads to. Was [320.0, -72.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -72.0, -1.0]},
+			"place": {"exit:up": {"at": [-4.0, 4.2], "facing": 180.0}},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:16705680": {
@@ -10009,10 +10013,10 @@
 			"looks_out": {"note": "On a High Ledge (Moria), outside the mountain: 'the valley of Hollin, which lies several thousand feet below'; Hollin lies west; its only way is south. A candidate for where an eagle is called, not confirmed by its words.", "side": "west"}
 		},
 		"mume:357989": {
-			"local": {"at": [320.5, -69.0, 1.0], "evidence": "MAPEDIT.16: The Tower's Second Floor (5630) a storey up, its south side one storey over the Tower Stairwell's (5587) north side, the stair between them going north and up; over the Ruined Tower (5588) and the south half of the Old Courtyard (5584); east of the Crumbling Stairs (5631) (the user: \"5587 should have an actual exit north leading north and up to the room 5630, which should be located accordingly. Please, rework the layout of the upper part. If you place the exits above each other, as they should be!\") (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -64.0, 0.0]},
+			"local": {"at": [320.75, -68.75, 1.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): The Tower's Second Floor, the north half of the tower's east side a storey up, straight north of the Tower Stairwell (5587) whose stair climbs into it (MAPEDIT.16: \"5587 should have an actual exit north leading north and up to the room 5630, which should be located accordingly\"); east of the Crumbling Stairs (5631). Was [320.5, -69.0], 2.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -64.0, 0.0]},
 			"note": "The Tower's Second Floor 5630: \"these slits and a rectangular hole in the ceiling are the only ways for sunlight to enter this room\"",
 			"roof_state": "unknown",
-			"size": {"cells": [2.0, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.5, 0.5], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:3581082": {
 			"local": {"at": [602.0, -58.0, -4.0], "evidence": "FEAT.776 room scale: its words: \"A long hallway extending from the east\". today x 601.5 y -58.5 1x1 storey -5. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, nether-route)", "origin": "hand", "space": "space:nether-route", "was": [610.0, -60.0, -4.0]},
@@ -13922,8 +13926,9 @@
 			"position": {"at": [599.0, -79.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Gully in the Forest 111821 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [599.0, -81.0, 0.0]}
 		},
 		"mume:7602400": {
-			"local": {"at": [319.5, -69.0, 0.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Ruined Tower under the Crumbling Stairs (5631) and the west half of The Tower's Second Floor (5630), one cell deep and two wide so the tower's three levels share one south and one west wall; north to the Old Courtyard (5581), east to the Tower Stairwell (5587), down to the Tower Basement (5599); not the four cells called huge in MAPEDIT.1171. Was [320.0, -70.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -69.0, 0.0]},
-			"size": {"cells": [2.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
+			"local": {"at": [319.25, -69.0, 0.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Ruined Tower, the west half of the tower's three by one cells, straight under the Crumbling Stairs (5631); north to the Old Courtyard (5581), east to the Tower Stairwell (5587), down to the Tower Basement (5599); not the four cells called huge in MAPEDIT.1171. Was [320.0, -70.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -69.0, 0.0]},
+			"place": {"exit:down": {"at": [5.333, 4.2], "facing": 180.0}},
+			"size": {"cells": [1.5, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:7609679": {
 			"position": {"at": [396.0, -59.0, 0.0], "evidence": "Trail under the Cliffs (7534) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [397.0, -59.0, 0.0]}
@@ -15675,8 +15680,9 @@
 		},
 		"mume:9276546": {
 			"hand": [{"amount": "few", "evidence": "MAPEDIT.1642: 5631 \"Bits of useless rubble, upon many of the stairs\": few, small bits. Undo: drop this prop", "origin": "hand", "prop": "rubble", "where": "upon the stairs"}],
-			"local": {"at": [319.0, -69.0, 1.0], "evidence": "MAPEDIT.16: the Crumbling Stairs (5631) a storey up in the corner tower over the Ruined Tower (5588), under the Top of the Ruined Tower (5632) its way up leads to, west of The Tower's Second Floor (5630) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -64.0, 0.0]},
-			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"},
+			"local": {"at": [319.25, -69.0, 1.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Crumbling Stairs, the west half of the tower a storey up, straight over the Ruined Tower (5588) and under the Top of the Ruined Tower (5632) its way up leads to, west of The Tower's Second Floor (5630). Was [319.0, -69.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -64.0, 0.0]},
+			"place": {"exit:up": {"at": [0.3, 4.45], "facing": 270.0}},
+			"size": {"cells": [1.5, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"},
 			"suppress": ["rubble"]
 		},
 		"mume:9276787": {

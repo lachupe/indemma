@@ -29,7 +29,7 @@ static func flights(relief: PackedFloat32Array) -> Array[Flight]:
 		var flight := Flight.new()
 		flight.side = int(relief[row]) % ReliefMaths.ABUTMENT_CODE
 		flight.gap = relief[row + 3]
-		flight.reach = ReliefMaths.ramp_reach(flight.gap)
+		flight.reach = ReliefMaths.ramp_reach(int(relief[row]), flight.gap)
 		var length: float = relief[row + 2] - relief[row + 1]
 		flight.wide = length * ReliefMaths.RAMP_LEVEL
 		flight.cheek = length * 0.5 * ReliefMaths.RAMP_CHEEK

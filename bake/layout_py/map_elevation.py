@@ -232,7 +232,7 @@ def street_stairs(view, layout, rid):
         along = [SIZE * ((point - rect[1 - axis]) / rect[3 - axis] - 0.5) for point in span]
         if not axis:
             along = [-along[1], -along[0]]
-        ramps.extend(v32.r(value) for value in (side + rm.STRAIGHT_CODE + rm.RAMP_CODE, *along, gap, 0.0, 0.0))
+        ramps.extend(v32.r(value) for value in (rm.stair_code(side, rect[2 + axis]), *along, gap, 0.0, 0.0))
     return ramps
 
 

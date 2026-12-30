@@ -131,6 +131,8 @@ class Room:
     yard: bool = False
     crowned: bool = False
     opened: bool = False
+    rise: float = 0.0
+    stairs: frozenset[str] = frozenset()
 
 
 def hidden_under(room: Room) -> bool:
@@ -291,6 +293,19 @@ def ground_plan(room: Room) -> tuple[float, float, float, float]:
     return room.cell[0] + west, room.cell[1] + south, room.cell[0] + east, room.cell[1] + north
 
 
+def storey_plan(teller: Room, below: Room | None) -> tuple[float, float, float, float]:
+    plan = ground_plan(teller)
+    if below is None or below.rise < LEVEL_HEIGHT:
+        return plan
+    under = ground_plan(below)
+    both = min(plan[0], under[0]), min(plan[1], under[1]), max(plan[2], under[2]), max(plan[3], under[3])
+    return both if abs(area(both) - area(plan) - area(under)) < 0.01 else plan
+
+
+def area(plan: tuple) -> float:
+    return (plan[2] - plan[0]) * (plan[3] - plan[1])
+
+
 def middle_of(room: Room) -> tuple[float, float]:
     west, south, east, north = ground_plan(room)
     return (west + east) / 2, (south + north) / 2
@@ -309,11 +324,13 @@ def doors_of(room: Room, marks: dict | None = None, beyond: dict | None = None) 
     plan = ground_plan(room)
     found = []
     for side in sorted(room.ways & set(SIDES)):
+        far = (beyond or {}).get(side)
+        if side in room.stairs and far is not None and far.cell[2] > room.cell[2]:
+            continue
         along = SIDES.index(side) % 2
         line = plan[EDGE[side]]
         long = plan[along + 2] - plan[along]
         found.append((along, line, round((plan[along] + plan[along + 2]) / 2 + (marks or {}).get(side, (0.0, 0.0))[along] * long / CELL_UNITS, 3)))
-        far = (beyond or {}).get(side)
         if far is None or far.frame != room.frame or far.cell[2] == room.cell[2]:
             continue
         other = ground_plan(far)
@@ -605,13 +622,13 @@ def body(part: list[Room], stacks: dict[tuple, list[Room]], bases: dict[tuple, i
             laid: dict[int, tuple] = {}
             for storey in {*range(base, high + 1), high}:
                 teller = told[here].get(storey, rooms[high])
-                plan = ground_plan(teller)
-                own = [ground_plan(c.get(storey, c[max(c)])) for other, c in told.items() if other != here]
+                plan = storey_plan(teller, rooms.get(storey - 1))
+                own = [storey_plan(c.get(storey, c[max(c)]), next((r for r in stacks[other] if r.cell[2] == storey - 1), None)) for other, c in told.items() if other != here]
                 wide = plan[2] - plan[0] if side in ("east", "west") else plan[3] - plan[1]
                 grow = (wide - 1) / 2 * CELL_UNITS
                 shift = shift_to(plan, anchor)
                 at_side = (shift[0] + STEPS[side][0] * grow, shift[1] - STEPS[side][1] * grow)
-                beside = [ground_plan(under.get(storey, under[level])) for column, under in near if covered(column, level, storey)]
+                beside = [storey_plan(under.get(storey, under[level]), under.get(storey - 1)) for column, under in near if covered(column, level, storey)]
                 runs = crosses(side, plan, open_runs(side, plan, run_of(side, plan, own + beside), own + beside), floors.get((room.frame, storey), []))
                 laid[storey] = (teller, plan, at_side, runs, gaps_on(doors, room.frame, storey, side, plan))
 
@@ -661,7 +678,7 @@ def body(part: list[Room], stacks: dict[tuple, list[Room]], bases: dict[tuple, i
                             merlons(rows, side, at_side, piece, head + 0.9, stuff)
         if at_top and closed and not hide:
             rows.of = f"{spot[0]},{spot[1]},top"
-            plan = ground_plan(told[here][high])
+            plan = storey_plan(told[here][high], rooms.get(high - 1))
             shift = shift_to(plan, anchor)
             head = (high - level + 1) * LEVEL_HEIGHT
             wide, deep = (plan[2] - plan[0]) * CELL_UNITS, (plan[3] - plan[1]) * CELL_UNITS
@@ -923,7 +940,8 @@ def laid_rooms(world_data: Path) -> dict[tuple[str, int, int, int], Room]:
 
 def with_own_facts(room: Room, facts: dict, floor: str) -> Room:
     own = str(facts.get("wall_kit") or "")
-    return replace(room, kit=own if known_kit(own) else room.kit, hide=(facts.get("materials") or {}).get("roof") == "hide", yard=open_yard(room, floor))
+    return replace(room, kit=own if known_kit(own) else room.kit, hide=(facts.get("materials") or {}).get("roof") == "hide", yard=open_yard(room, floor),
+                   rise=float(facts.get("ceiling_rise") or 0.0), stairs=frozenset(way for way, form in (facts.get("ways") or {}).items() if form == "stairs"))
 
 
 def open_ways(exits: dict) -> frozenset[str]:
