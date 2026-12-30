@@ -54,7 +54,7 @@ func run() -> void:
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var curtain: String = pair(map, overlay, 0, "INDOORS", "INDOORS", "", false, "A heavy curtain hangs in the doorway to the east.")
 	var slab: String = pair(map, overlay, 1, "CAVERN", "CAVERN", "", false, "A great slab of rock blocks the way east.")
-	var bars: String = pair(map, overlay, 2, "INDOORS", "INDOORS", "", false, "Iron bars close the passage east.")
+	var bars: String = pair(map, overlay, 2, "CAVERN", "CAVERN", "", false, "Iron bars close the passage east.")
 	var named: String = pair(map, overlay, 3, "INDOORS", "INDOORS", "oakdoor", false, "A heavy curtain hangs in the doorway to the east.")
 	var other_side: String = pair(map, overlay, 4, "INDOORS", "INDOORS", "", false, "A heavy curtain hangs in the doorway to the north.")
 	var silent: String = pair(map, overlay, 5, "INDOORS", "INDOORS", "", true, "A plain hall.")
