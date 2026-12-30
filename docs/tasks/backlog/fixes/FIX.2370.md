@@ -56,3 +56,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+30 Dec: cure on fix/2370-hinge-frame-1230 @ a3531d8863, no bake. Census in the game of 560 ways, wrong before / after: size 14 / 2, height 7 / 0, place 60 / 18 (up to 1.75 m). Left: boulder 118891 east and thicket 113321 east take the near room's opening. Review 177 under way.
