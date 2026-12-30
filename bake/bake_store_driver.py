@@ -105,10 +105,10 @@ def begin(map_path, work, out, readings=None):
             seq = tx.seq
     finally:
         store.close()
-    os.makedirs(os.path.join(work, ".store"), exist_ok=True)
-    paths.write_json(os.path.join(work, ".store", "begin.json"), {"seq": seq, "map": map_path, "out": out, "store": meta["store_id"]})
     if fresh and meta.get("last_good"):
-        step_folders.inherit(work, meta["last_good"])
+        step_folders.inherit(work, meta["last_good"], meta["store_id"])
+    os.makedirs(os.path.join(work, ".store"), exist_ok=True)
+    paths.write_json(step_folders.begin_record(work), {"seq": seq, "map": map_path, "out": out, "store": meta["store_id"]})
     print("store: bake begins at seq %d (%s)" % (seq, store_path()))
     if dropped:
         print("store: dropped %d kinds no recipe step writes: %s" % (len(dropped), ", ".join(dropped)))

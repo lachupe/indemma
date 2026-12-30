@@ -845,7 +845,7 @@ drop_red_branches() {
 name_wake_culprits() {
   local kept tag woken who wakes_rc
   kept="$(cat "$log_dir/bake-kept" 2>/dev/null)"
-  [[ -f "$kept/failed.json" ]] && grep -qF "$kept" "$log_dir/land.log" || return 0
+  [[ -f "$kept/failed.json" ]] && grep -qF "the failed run is kept in $kept (failed.json)" "$log_dir/land.log" || return 0
   tag="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["tag"])' "$kept/failed.json" 2>> "$log_dir/culprit.log")" || return 0
   woken="$(python3 -m bake.needs "--wakes=$tag" 2>> "$log_dir/culprit.log" | paste -sd,; exit "${PIPESTATUS[0]}")" && wakes_rc=0 || wakes_rc=$?
   if (( wakes_rc != 0 && wakes_rc != 2 && wakes_rc != 3 )); then

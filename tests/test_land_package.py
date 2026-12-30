@@ -1067,13 +1067,14 @@ class LandPackage(unittest.TestCase):
         self.assertFalse((self.wt / "data/overlays/bad.json").exists())
         self.assertFalse((self.wt / "data/overlays/top.json").exists())
 
-    def bake_fails(self, tag, needs):
+    def bake_fails(self, tag, needs, said="the failed run is kept in {kept} (failed.json)"):
         kept = self.tmp / "kept-bake"
+        said = said.format(kept=kept)
         kept.mkdir(exist_ok=True)
         (kept / "failed.json").write_text('{"tag": "%s"}\n' % tag)
         self.put(self.home, "bake/needs.py", needs)
         self.put(self.home, "tools/package_culprit.py", (ROOT / "tools/package_culprit.py").read_text())
-        self.put(self.home, "tools/land.sh", STEP.format(name="land", body=f'echo "{kept}" > "$STUB_STORAGE/packages/pkg/bake-kept"\necho "bake failed: kept in {kept}"\nexit 1'))
+        self.put(self.home, "tools/land.sh", STEP.format(name="land", body=f'echo "{kept}" > "$STUB_STORAGE/packages/pkg/bake-kept"\necho "{said}"\nexit 1'))
         self.commit(self.home, "a landing whose bake fails")
         git(self.home, "push", "-q", "origin", "main")
         self.branch("feat/waker", **{"bake/woken.py": "x = 1\n"})
@@ -1088,6 +1089,9 @@ class LandPackage(unittest.TestCase):
         self.assertEqual(len(notes), 1, notes)
         self.assertIn("feat/waker feat/folder", notes[0])
         self.assertNotIn("feat/quiet", notes[0])
+
+    def test_a_resume_refused_before_any_step_blames_no_branch(self):
+        self.assertEqual(self.bake_fails("8f", 'print("bake/woken.py")\n', said="the kept run {kept} stays as it was"), [])
 
     def test_a_failed_bake_step_without_a_record_says_it_has_no_record_and_names_no_branch(self):
         for tag in ("3y", "9"):

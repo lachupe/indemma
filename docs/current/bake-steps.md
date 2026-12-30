@@ -121,9 +121,9 @@ Three things answer "did this step's code change", and they are not the same:
 - **Stop**: SIGTERM, SIGINT or SIGHUP to `release.sh` is handed to the running step as SIGTERM; the step commits what it
   finished and ends; the run is kept as failed. A second stop kills the step.
 - **Failed run**: kept under `<scratch>/bake-failed/<when>-<target>/` with `failed.json`; the last line prints the resume
-  command. A good run is kept under `<scratch>/bake-kept/` (the newest one). A run refused before the store's begin holds nothing
-  and is removed; a resumed run refused there keeps the `failed.json` it had. A run that never began takes over the last good
-  run's finished steps (`step_folders.begun()`, `inherit()`).
+  command. A good run is kept under `<scratch>/bake-kept/` (the newest one). A new run takes over the last good run's
+  finished steps (`step_folders.inherit()`), then the store's begin writes `.store/begin.json`. A new run that stops before that
+  file holds nothing of its own and is removed; a resumed run that ends with no failed step stays where and as it was.
 - **Resume**: `bake/release.sh --run --resume=DIR` runs every step again, each skipped when done. `--from=TAG` first
   removes TAG's folder and every later one (`forget()`, `:639`); the store keeps their reuse records, so they replay fast.
   `--cold` (on `step_folders forget` and `try-all`) also makes the store forget those steps' transformers. `--manual` with
