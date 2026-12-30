@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1777"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -15,11 +15,7 @@ topic_plan: "self"
 fast_check: "inventory_smoke"
 deep_check: "tools/quick_gate.sh --landing"
 landed: "26101ab7d3fe 2026-12-30"
-landed_work: "9438b8589138"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["inventory_actions_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "26101ab7d3fe 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Open a container tab not yet looked into: it says what it is doing (looking, waiting, empty, closed) and fills"
 ---
 
 # MAPEDIT.1777 — why doesnt content load for the sable pouch?
@@ -159,3 +155,18 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: inventory_actions_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-31: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the tab fills (content.png lists three things, empty.png says Empty), but while it waits it does not say what it is doing. In waiting.png the note is cut to 'Contents not', the start of the same words the player complained about; the part 'waiting to look inside' is not visible. Only the 'Stop waiting' button hints at it.
+
+Look at: waiting.png, the note left of Examine at this window width: the state (waiting, looking, closed) must be readable, e.g. put first or on its own line; then picture waiting, looking and closed too
+
+Pictures:
+- <storage>/topics/hardening-1230/verify/batch2/MAPEDIT.1777/1672-player.png
+- <storage>/topics/hardening-1230/verify/batch2/MAPEDIT.1777/1672-overview.png
+- <storage>/topics/hardening-1230/verify/batch2/MAPEDIT.1777/content.png
+- <storage>/topics/hardening-1230/verify/batch2/MAPEDIT.1777/empty.png
+- <storage>/topics/hardening-1230/verify/batch2/MAPEDIT.1777/waiting.png

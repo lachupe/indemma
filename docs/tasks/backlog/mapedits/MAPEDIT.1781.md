@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1781"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ landed: "0735d6aa66cf 2026-12-30"
 landed_work: "9438b8589138"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["fixture_verbs_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "0735d6aa66cf 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 A person stands in a room with loot: the person is not listed as loot"
+visual_proof: {"landed": "0735d6aa66cf 2026-12-30", "scope": "a5afe23a711c6433c4124d0080e53c8c759fa8c228dceac5de3dcd5b0e28bd40", "cameras": ["1607|328.31:7.7:812.43:114.9:39.5"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1781/9a5b0f995d0e14fd4baf6fe93f99a8619079d58659a972b606471ee85d9f77dc-2026-12-31-1607-player.png", "<keep>/finds/after-pictures/MAPEDIT.1781/9e21cea25727fc13d7942f848059f0f728513bd64b08c3e6f11f7b350ed3a5ef-2026-12-31-1607-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1781/c9df4662522e07f17ced590fd198c04d1052c4bdbb00c55a1baf9f34ecac7b72-2026-12-31-loot-window.png", "<keep>/finds/after-pictures/MAPEDIT.1781/b21c5fc0868efd412477c152970e725229c19c8be54b7e0f4256d49d24c40307-2026-12-31-room-with-person.png"], "condition": "Seen in the game: the person is not listed as loot", "head": "dd87acf460a33d452029f491ba238659a1cd2c9b", "reason": "yes: the room's lines name a gatekeeper and a short sword, and 'On the ground' lists only the short sword, 'Grab all 1' (loot-window.png); no loot parcel stands for the person in room-with-person.png"}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1781 — this is not loot!
@@ -165,3 +165,11 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: fixture_verbs_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1781/9a5b0f995d0e14fd4baf6fe93f99a8619079d58659a972b606471ee85d9f77dc-2026-12-31-1607-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1781/9e21cea25727fc13d7942f848059f0f728513bd64b08c3e6f11f7b350ed3a5ef-2026-12-31-1607-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1781/c9df4662522e07f17ced590fd198c04d1052c4bdbb00c55a1baf9f34ecac7b72-2026-12-31-loot-window.png
+- <keep>/finds/after-pictures/MAPEDIT.1781/b21c5fc0868efd412477c152970e725229c19c8be54b7e0f4256d49d24c40307-2026-12-31-room-with-person.png

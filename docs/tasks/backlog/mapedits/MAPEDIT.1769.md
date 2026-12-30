@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1769"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ landed: "7749ea524e08 2026-12-30"
 landed_work: "81492117f3b2"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["first_person_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "7749ea524e08 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera)"
+visual_proof: {"landed": "7749ea524e08 2026-12-30", "scope": "e65168d434b9340ccc2cfb36a066ffa6a6cd289d82c9bbafdf270fe6e0b8abee", "cameras": ["120219|3536:1.55:1264:92.2:-8.8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1769/c43e77660f29d5700d5519732fce1e629d8d68237cefa0cc3d94e61751cdead4-2026-12-31-120219-player.png", "<keep>/finds/after-pictures/MAPEDIT.1769/20a74c43230a9cc7efd112335e0ee2189dc20bf4946aa51b2d316cb7cfb74bfa-2026-12-31-120219-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1769/3ede38c4d8bba6f59b452c706fdc0339df89e8f57b921f42255f8f2680a3f4ac-2026-12-31-fight-1-high-before.png", "<keep>/finds/after-pictures/MAPEDIT.1769/d1e610162629729dd356bd81eb730baafac694b198badddd20000c8505100e60-2026-12-31-fight-2-first-person.png", "<keep>/finds/after-pictures/MAPEDIT.1769/8e1817d05c6e2b84e27b887f38257fc79f874dae5bd0a1e96567a4cbb9a9ef56-2026-12-31-fight-3-high-after.png", "<keep>/finds/after-pictures/MAPEDIT.1769/2ec2b0c7521257987435ce242d0eddfdbd34d2439c7315b170a4feabfaaa3b43-2026-12-31-floor1-1-high-before.png", "<keep>/finds/after-pictures/MAPEDIT.1769/5f3ffca905ad9188cb6a1779eb9076ccff99f654636a4cad952c184f8fb86a0a-2026-12-31-floor1-2-first-person.png", "<keep>/finds/after-pictures/MAPEDIT.1769/3d8daab4f7986217cbaa586830d5f2001c93586085f029d9a80f579857fe351f-2026-12-31-floor1-3-high-after.png", "<keep>/finds/after-pictures/MAPEDIT.1769/34f8e4389c0ab0361e61c5356639dc2965b691ca1cc634ffe3c6316ac5378a2b-2026-12-31-floor3-1-high-before.png", "<keep>/finds/after-pictures/MAPEDIT.1769/7fcc7aebe2a43192e72c0b8ec19c0e1c7434536d105baf1d5ef741a2d9a8ae49-2026-12-31-floor3-2-first-person.png", "<keep>/finds/after-pictures/MAPEDIT.1769/683c5905fa787b23642cdbc9c87a4e2ac589076847c3db18fd3f9f96c58364d2-2026-12-31-floor3-3-high-after.png"], "condition": "Switch to first person in a room with several people, then in a fight", "head": "dd87acf460a33d452029f491ba238659a1cd2c9b", "reason": "yes: nobody turns or moves on the switch. Cropped 4x, every figure has the same place and facing in 1-high-before and 3-high-after (floor1, floor3); only idle animation differs. In 2-first-person they face you because they already did in 1-high-before. In fight the soldier and the orc keep their places, facing and line, and the soldier keeps his back to you in first person; the dog in 3-high-after is a newcomer."}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1769 — We should fix NPCs, they shouldn't all turn around and to you as soon as you turn on FPS mode
@@ -158,3 +158,18 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: first_person_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1769/c43e77660f29d5700d5519732fce1e629d8d68237cefa0cc3d94e61751cdead4-2026-12-31-120219-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1769/20a74c43230a9cc7efd112335e0ee2189dc20bf4946aa51b2d316cb7cfb74bfa-2026-12-31-120219-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1769/3ede38c4d8bba6f59b452c706fdc0339df89e8f57b921f42255f8f2680a3f4ac-2026-12-31-fight-1-high-before.png
+- <keep>/finds/after-pictures/MAPEDIT.1769/d1e610162629729dd356bd81eb730baafac694b198badddd20000c8505100e60-2026-12-31-fight-2-first-person.png
+- <keep>/finds/after-pictures/MAPEDIT.1769/8e1817d05c6e2b84e27b887f38257fc79f874dae5bd0a1e96567a4cbb9a9ef56-2026-12-31-fight-3-high-after.png
+- <keep>/finds/after-pictures/MAPEDIT.1769/2ec2b0c7521257987435ce242d0eddfdbd34d2439c7315b170a4feabfaaa3b43-2026-12-31-floor1-1-high-before.png
+- <keep>/finds/after-pictures/MAPEDIT.1769/5f3ffca905ad9188cb6a1779eb9076ccff99f654636a4cad952c184f8fb86a0a-2026-12-31-floor1-2-first-person.png
+- <keep>/finds/after-pictures/MAPEDIT.1769/3d8daab4f7986217cbaa586830d5f2001c93586085f029d9a80f579857fe351f-2026-12-31-floor1-3-high-after.png
+- <keep>/finds/after-pictures/MAPEDIT.1769/34f8e4389c0ab0361e61c5356639dc2965b691ca1cc634ffe3c6316ac5378a2b-2026-12-31-floor3-1-high-before.png
+- <keep>/finds/after-pictures/MAPEDIT.1769/7fcc7aebe2a43192e72c0b8ec19c0e1c7434536d105baf1d5ef741a2d9a8ae49-2026-12-31-floor3-2-first-person.png
+- <keep>/finds/after-pictures/MAPEDIT.1769/683c5905fa787b23642cdbc9c87a4e2ac589076847c3db18fd3f9f96c58364d2-2026-12-31-floor3-3-high-after.png

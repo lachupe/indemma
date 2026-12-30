@@ -151,3 +151,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: skills_window_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Retake 2026-12-31
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): The whole list stands at the first opening (1-first-opening-kept-list.png) and after a short answer (2-after-short-answer.png), but no picture shows the player's case: MUME's 'help train' text, whose example row is Cure light, had been read. Picture 2 is a one-skill answer that updated bash, not help.
+Missing view: the skills window beside the transcript with the 'help train' text and its Cure light example: once opened first and then help read, once help read before the first opening with no kept list; the whole list must show, not Cure light alone
+Capture plan: db5bff645919aac5ccb830fb059da90ce769e3ccc1849d9866e832a8c2c00d84

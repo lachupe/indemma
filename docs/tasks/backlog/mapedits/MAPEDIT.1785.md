@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1785"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ landed: "ef58116b7d90 2026-12-30"
 landed_work: "9438b8589138"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["inventory_actions_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "ef58116b7d90 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Pick a growing plant: no timeout message once it is carried"
+visual_proof: {"landed": "ef58116b7d90 2026-12-30", "scope": "e93248a8e525f4b64ceb68b06fb8bad903ba6540863d0e2f2c6c9a897b9be675", "cameras": ["1482|1040:8.73:797:200.7:21.1"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1785/3774464375d928724a66a30b12d2a9685da98fb5505865bcf782ad26e39e0fe9-2026-12-31-1482-player.png", "<keep>/finds/after-pictures/MAPEDIT.1785/7d201e1d755d103fcd3bddcaed5f197f605637c87e50f70daf8de219a1d2ae39-2026-12-31-1482-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1785/0ab9872953920bac5e28f78f44247de31f8bca7f7a0787bfe605eac7864ee37c-2026-12-31-helmet-came.png", "<keep>/finds/after-pictures/MAPEDIT.1785/1e7fe94a19ecb444b4caa16cfd4827cd34e545fc41bafe3ae7e971cff0582931-2026-12-31-nothing-came.png"], "condition": "Seen in the game: no timeout message once it is carried", "head": "dd87acf460a33d452029f491ba238659a1cd2c9b", "reason": "both asks, shown with a helmet given in words the client does not know, in place of a plant"}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1785 — command observation timed out because we do not have a match for "you picked a X". We also do not co
@@ -159,3 +159,11 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: inventory_actions_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1785/3774464375d928724a66a30b12d2a9685da98fb5505865bcf782ad26e39e0fe9-2026-12-31-1482-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1785/7d201e1d755d103fcd3bddcaed5f197f605637c87e50f70daf8de219a1d2ae39-2026-12-31-1482-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1785/0ab9872953920bac5e28f78f44247de31f8bca7f7a0787bfe605eac7864ee37c-2026-12-31-helmet-came.png
+- <keep>/finds/after-pictures/MAPEDIT.1785/1e7fe94a19ecb444b4caa16cfd4827cd34e545fc41bafe3ae7e971cff0582931-2026-12-31-nothing-came.png
