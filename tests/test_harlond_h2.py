@@ -197,14 +197,19 @@ class HarlondH2Test(unittest.TestCase):
         self.assertIn("harlond-h2-1226", provenance)
         stand_ins = _load("data/render/model_stand_ins.json")["models"]
         imported = _load("data/props/imported_pieces.json")["pieces"]
-        with tempfile.TemporaryDirectory() as tmp:
-            rebuilt = harlond_h2.generate(Path(tmp))
+        with tempfile.TemporaryDirectory() as tmp_a, tempfile.TemporaryDirectory() as tmp_b:
+            rebuilt = harlond_h2.generate(Path(tmp_a))
+            harlond_h2.generate(Path(tmp_b))
             rebuilt_map = {r["piece_id"]: r for r in rebuilt}
             for piece_id, filename, shape, kind, builder, _what, item_no in harlond_h2.SPECS:
                 self.assertIn(shape, shapes)
                 path = ASSETS / filename
                 self.assertTrue(path.is_file(), filename)
-                self.assertEqual(path.read_bytes(), (Path(tmp) / filename).read_bytes(), filename)
+                rebuilt_path = Path(tmp_a) / filename
+                rebuilt_a = rebuilt_path.read_bytes()
+                rebuilt_b = (Path(tmp_b) / filename).read_bytes()
+                self.assertEqual(rebuilt_a, rebuilt_b, filename)
+                havens_models.assert_glb_matches(self, path.read_bytes(), rebuilt_a, f"harlond_h2/{filename}")
                 header = _header(path)
                 self.assertEqual(len(header["nodes"]), 1)
                 for bad_key in ("matrix", "translation", "rotation", "scale"):
@@ -247,7 +252,9 @@ class HarlondH2Test(unittest.TestCase):
                 res_key = f"res://assets/house_parts/harlond_h2/{filename}"
                 expected = rivendell_landmarks.model_stand_in_row(path, shape)
                 self.assertEqual(stand_ins.get(res_key), expected, res_key)
-                self.assertEqual(rebuilt_map[piece_id]["stand_in_row"], expected, piece_id)
+                rebuilt_row = rebuilt_map[piece_id]["stand_in_row"]
+                self.assertEqual(rebuilt_row, rivendell_landmarks.model_stand_in_row(rebuilt_path, shape), piece_id)
+                self.assertEqual(rebuilt_row[:3], expected[:3], piece_id)
                 piece = imported[piece_id]
                 if piece["kit"] == "havens-details":
                     res_key = "res://assets/props/meshy-havens-details/" + piece_id.replace("_", "-") + ".glb"

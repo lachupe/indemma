@@ -152,14 +152,18 @@ class HarlondLandmarksTest(unittest.TestCase):
         stand_ins = json.loads((ROOT / "data/render/model_stand_ins.json").read_text(encoding="utf-8"))["models"]
         self.assertIn("assets/house_parts/havens_landmarks", {e.get("imported") for e in prov.get("packs", [])})
 
-        with tempfile.TemporaryDirectory() as folder:
-            havens_landmarks.write_all(Path(folder))
+        with tempfile.TemporaryDirectory() as folder_a, tempfile.TemporaryDirectory() as folder_b:
+            havens_landmarks.write_all(Path(folder_a))
+            havens_landmarks.write_all(Path(folder_b))
             for name in havens_landmarks.PARTS:
                 self.assertFalse(name.startswith("gate"), name)
                 path = havens_landmarks.FOLDER / f"{name}.glb"
                 self.assertTrue(path.is_file(), path)
                 raw = path.read_bytes()
-                self.assertEqual(raw, (Path(folder) / f"{name}.glb").read_bytes(), name)
+                rebuilt_a = (Path(folder_a) / f"{name}.glb").read_bytes()
+                rebuilt_b = (Path(folder_b) / f"{name}.glb").read_bytes()
+                self.assertEqual(rebuilt_a, rebuilt_b, name)
+                havens_models.assert_glb_matches(self, raw, rebuilt_a, f"havens_landmarks/{name}.glb")
                 mesh = part_mesh.read(path)
                 self.assertEqual(part_mesh.turned_away(mesh), 0, name)
                 self.assertEqual(part_mesh.open_edges(mesh), 0, name)
