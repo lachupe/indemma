@@ -41,6 +41,7 @@ test_vocab_parity.py            data,bake
 test_hand_layers.py             overlay,bake
 test_overlay_check.py           overlay,bake
 test_overlay_layer.py           overlay,bake
+test_house_designs_exist.py     overlay,bake
 test_bake_layering.py           bake
 test_bake_needs.py              bake
 test_input_guards.py            bake
