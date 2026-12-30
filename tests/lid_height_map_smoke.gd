@@ -132,18 +132,34 @@ func _most_fit(layout: MapLayout, cluster: Dictionary, plan: Dictionary) -> floa
 	return maxf(SmialModel.named_fit(across, deep, size), SmialModel.named_fit(deep, across, size))
 
 func _roof_gap(plan: Dictionary) -> float:
-	var high: Dictionary[Vector2i, float] = _columns(plan, ROOF_LAYERS, true)
-	var low: Dictionary[Vector2i, float] = _columns(plan, ROOF_LAYERS, false)
-	var walls: Dictionary[Vector2i, float] = _columns(plan, WALL_LAYERS, true)
+	var roof: PackedVector3Array = _faces(plan, ROOF_LAYERS)
+	var over: Dictionary[Vector2i, PackedInt32Array] = _triangles_by_column(roof)
+	var footprint: Dictionary[Vector2i, bool] = {}
+	for point: Vector3 in _samples(roof, COLUMN * 0.5):
+		footprint[_column(point, COLUMN)] = true
+	var tops: Dictionary[Vector2i, Vector3] = {}
+	for point: Vector3 in _samples(_faces(plan, WALL_LAYERS), COLUMN * 0.25):
+		var cell: Vector2i = _column(point, COLUMN * 0.5)
+		if not tops.has(cell) or point.y > tops[cell].y:
+			tops[cell] = point
 	var under: Dictionary[Vector2i, float] = {}
-	for at: Vector2i in walls:
-		if low.has(at) and walls[at] <= high[at]:
-			under[at] = low[at] - walls[at]
+	var through: Dictionary[Vector2i, bool] = {}
+	for top: Vector3 in tops.values():
+		var at: Vector2i = _column(top, COLUMN)
+		var span: Vector2 = _roof_at(roof, over.get(at, PackedInt32Array()), top)
+		if span.x == INF:
+			continue
+		if top.y > span.y:
+			through[at] = true
+		else:
+			under[at] = minf(under.get(at, INF), span.x - top.y)
+	for at: Vector2i in through:
+		under.erase(at)
 	if under.is_empty():
 		return NAN
 	var gaps: Array[float] = []
-	for edge: Vector2i in low:
-		if low.has(edge + Vector2i.LEFT) and low.has(edge + Vector2i.RIGHT) and low.has(edge + Vector2i.UP) and low.has(edge + Vector2i.DOWN):
+	for edge: Vector2i in footprint:
+		if footprint.has(edge + Vector2i.LEFT) and footprint.has(edge + Vector2i.RIGHT) and footprint.has(edge + Vector2i.UP) and footprint.has(edge + Vector2i.DOWN):
 			continue
 		var nearest: float = INF
 		for across: int in range(-EAVE_REACH, EAVE_REACH + 1):
@@ -155,7 +171,10 @@ func _roof_gap(plan: Dictionary) -> float:
 	gaps.sort()
 	return gaps[int((gaps.size() - 1) * 0.5)]
 
-func _columns(plan: Dictionary, layers: Array[String], highest: bool) -> Dictionary[Vector2i, float]:
+func _column(point: Vector3, size: float) -> Vector2i:
+	return Vector2i(floori(point.x / size), floori(point.z / size))
+
+func _faces(plan: Dictionary, layers: Array[String]) -> PackedVector3Array:
 	var part: Dictionary = plan.duplicate()
 	part["placements"] = TypedRead.arr(plan, "placements").filter(func(row: Variant) -> bool:
 		var piece: Dictionary = TypedRead.dict_of(row)
@@ -164,22 +183,45 @@ func _columns(plan: Dictionary, layers: Array[String], highest: bool) -> Diction
 	var body := HouseKitCrown.Pour.new()
 	var ground := HouseKitCrown.Pour.new()
 	HouseKitCrown.append_plan(part, Vector3.ZERO, body, ground, HouseKitCrown.Panes.new("lid", false))
-	var columns: Dictionary[Vector2i, float] = {}
+	var faces := PackedVector3Array()
 	for key: String in body.kinds:
-		var faces: PackedVector3Array = body.mesh_of(key).get_faces()
-		for first: int in range(0, faces.size(), 3):
-			var a: Vector3 = faces[first]
-			var b: Vector3 = faces[first + 1]
-			var c: Vector3 = faces[first + 2]
-			var longest: float = maxf(a.distance_to(b), maxf(b.distance_to(c), c.distance_to(a)))
-			var steps: int = maxi(ceili(longest / (COLUMN * 0.5)), 1)
-			for i: int in steps + 1:
-				for j: int in steps + 1 - i:
-					var point: Vector3 = a + (b - a) * (float(i) / steps) + (c - a) * (float(j) / steps)
-					var at := Vector2i(floori(point.x / COLUMN), floori(point.z / COLUMN))
-					var held: float = columns.get(at, point.y)
-					columns[at] = maxf(held, point.y) if highest else minf(held, point.y)
-	return columns
+		faces.append_array(body.mesh_of(key).get_faces())
+	return faces
+
+func _samples(faces: PackedVector3Array, step: float) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	for first: int in range(0, faces.size(), 3):
+		var a: Vector3 = faces[first]
+		var b: Vector3 = faces[first + 1]
+		var c: Vector3 = faces[first + 2]
+		var longest: float = maxf(a.distance_to(b), maxf(b.distance_to(c), c.distance_to(a)))
+		var steps: int = maxi(ceili(longest / step), 1)
+		for i: int in steps + 1:
+			for j: int in steps + 1 - i:
+				points.append(a + (b - a) * (float(i) / steps) + (c - a) * (float(j) / steps))
+	return points
+
+func _triangles_by_column(faces: PackedVector3Array) -> Dictionary[Vector2i, PackedInt32Array]:
+	var over: Dictionary[Vector2i, PackedInt32Array] = {}
+	for first: int in range(0, faces.size(), 3):
+		var box := AABB(faces[first], Vector3.ZERO).expand(faces[first + 1]).expand(faces[first + 2])
+		var from: Vector2i = _column(box.position, COLUMN)
+		var to: Vector2i = _column(box.end, COLUMN)
+		for x: int in range(from.x, to.x + 1):
+			for z: int in range(from.y, to.y + 1):
+				var held: PackedInt32Array = over.get(Vector2i(x, z), PackedInt32Array())
+				held.append(first)
+				over[Vector2i(x, z)] = held
+	return over
+
+func _roof_at(faces: PackedVector3Array, firsts: PackedInt32Array, point: Vector3) -> Vector2:
+	var span := Vector2(INF, -INF)
+	var from := Vector3(point.x, -100.0, point.z)
+	for first: int in firsts:
+		var hit: Variant = Geometry3D.ray_intersects_triangle(from, Vector3.UP, faces[first], faces[first + 1], faces[first + 2])
+		if hit != null:
+			span = Vector2(minf(span.x, (hit as Vector3).y), maxf(span.y, (hit as Vector3).y))
+	return span
 
 func _lifted(plan: Dictionary, lift: float) -> Dictionary:
 	var raised: Dictionary = plan.duplicate(true)
