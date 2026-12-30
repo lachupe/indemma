@@ -13,6 +13,8 @@ Tags: hud, input, combat   Tickets: FEAT.916
 2. The client says of nobody that he is a friend or not to be angered: not on the fight bar, not on a card, not beside a typed attack.
 3. Which side somebody is on stays, as a fact and not as a judgement (`FightSides.whose()`): the battle line (FEAT.756), the room list's
    colours, the window's palette and ornaments (0489) and whom a help spell is aimed at read it. It holds nothing back.
+   A help spell is aimed at anyone of the player's own side who is picked. Before, one marked "do not anger" (a town's guard, a
+   keeper) was left out and the spell went to the player himself; with the mark gone he is like any other of that side.
 4. The mob database keeps side, race, aggro group and mount; `do_not_anger` is gone from it and from the tool that writes it.
 5. An armed quick action is still never one against a player, a member of the group included. That rule comes from MUME's rules on
    robots, not from friendship.
