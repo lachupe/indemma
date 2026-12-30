@@ -606,12 +606,14 @@ static func stair_hole(view: MapRoomView) -> Rect2:
 static func set_exit_labels_visible(view: MapRoomView, value: bool) -> void:
 	for label: Label3D in view.exit_labels:
 		label.visible = value and (not label.has_meta(SHOWN_WHEN) or bool((label.get_meta(SHOWN_WHEN) as Callable).call()))
+		InsideOnly.look_again(label)
 
 const EXIT_MARKS: StringName = &"exit_marks"
 
 static func set_exit_marks_visible(view: MapRoomView, value: bool) -> void:
 	for marks: Node3D in view.get_meta(EXIT_MARKS, []) as Array:
 		marks.visible = value
+		InsideOnly.look_again(marks)
 
 static func exit_marks_visible(view: MapRoomView) -> bool:
 	for marks: Node3D in view.get_meta(EXIT_MARKS, []) as Array:

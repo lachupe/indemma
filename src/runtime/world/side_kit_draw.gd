@@ -1684,6 +1684,7 @@ static func follow_inside(built: Dictionary, room: String, standing_in: String =
 		for holder: Node in (built[tile] as Node).get_children():
 			if holder.has_meta(InsideOnly.META) or holder.has_meta(InsideOnly.BLIND):
 				(holder as Node3D).visible = inside_shows(holder, room, standing_in, undrawn_by)
+				InsideOnly.look_again(holder)
 
 const FADE_OVER: Dictionary[String, Array] = {"tharbad/gate-tower": [Vector3(0.74, 1.0, 1.0), Vector3(1.0, 0.46, 0.32)]}
 const OPEN_FORMS: Dictionary[String, Dictionary] = {"tharbad/gate-tower": {
