@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Scope 2026-12-30
+
+Request: the user, 2026-12-30: 'Pick up stats, how long do the bakes take? Even the smallest changes' and 'BAKE IS EXPENSIVE. TRY TO SAVE TIME AND NOT REBAKE'. Measured, <storage>/bake-logs/20261230-040339-world/step7s.log: side_first 0 computed, 13636 from the store, side_laid 0 computed, 66 from the store, every other kind read back, and still user 140.7 s, 160 s of wall on about one core. Acceptance: (1) the record names where those seconds go, by function; (2) a run in which no piece is dirty does no whole-map work it can prove unneeded; (3) a run with few dirty pieces costs in proportion to them; (4) the written files are equal byte for byte, shown on a made-up map and by the next normal bake; (5) the step prints its laps, so the next bake shows the gain. Keys never become narrower than what was read (docs/contracts/bake-rules.md).
