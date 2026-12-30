@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 Exact for 23 unlaid ways only: 13 free, 3 covered up to 0.3 m, 7 more. The other 107 are estimates. Bake half goes first; the found look is decided on exact heights from a dry run on the rented machine.
+
+## Note 2026-12-30
+
+Still so on main dd87acf460: the level notch before 2718 west and the banks beside 111814 east are plain to see, pictured found (caves-sheet-0.jpg).
