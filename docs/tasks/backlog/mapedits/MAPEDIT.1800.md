@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1800"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit Rivendell"
+owner: "unassigned"
 request_id: "c42cba5991d78c06741d16bb45b14a95"
 requested_at: "2026-12-30T00:45:44Z"
 reporter: "86c4c606"
@@ -15,10 +15,8 @@ topic_plan: "self"
 fast_check: "Verify reciprocal stair ends, home exits and applied spec"
 deep_check: "Landing gate, baked way continuity and both reported cameras plus approach and return"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-stage: "in-progress"
-branch: "mapedit/rv-vineyard-30"
-worktree: "mume3d-rv-vineyard-30"
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-vineyard-30", "branch": "mapedit/rv-vineyard-30", "started": "2026-12-30T02:42:54Z"}
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1800 — and this one
@@ -168,3 +166,9 @@ Paired eastern vineyard job. Rivendell owns the terrain, lower and upper stairs,
 ## House kit check 2026-12-30
 
 Fixes 97ff795b78, c311655ef6, 8b581c4dd8 and f48cc6f3b6 are on main and in tonight's world: the vineyard lane, its stairs and the benches. The saved cameras were not replayed on the new world.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
