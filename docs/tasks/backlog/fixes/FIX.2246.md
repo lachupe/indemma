@@ -88,3 +88,7 @@ Built: fix/2246-seated-arch-leaf-1230 @ f6841fc6dc, 2 real entrances, four smoke
 ## Note 2026-12-30
 
 HOLD: the leaf was chosen by material and size, not by the rooms' words. 121459 is a rotten hollow trunk full of termites (121458: 'peculiar-looking decayed tree'): a tidy house door does not fit. 113334 is a treehouse twenty feet up, 'quite open', with a terrace, in a large beech; the hollow old tree model itself is to be checked. Both ways are doors in the map.
+
+## Note 2026-12-30
+
+General fallback handed over for landing: fix/2246-seated-arch-leaf-main-1230 @ f3f179c668, landing gate passed, no bake. The two trees themselves: MAPEDIT.1805.
