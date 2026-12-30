@@ -251,3 +251,7 @@ The pictures the verifier passed it on (kept, FIX.791):
 ## Verification 2026-12-28: failed
 
 The landing a3dc2e22eecb names it in a `Fixes:` trailer, but its rooms (9547) printed the same before and after the package (tools/room_changes.py show FIX.1994): an unchanged room cannot pass, so it is open again.
+
+## House kit check 2026-12-30
+
+Fixes 79b03fa24b and f666c90217 are on main. Rooms 9547 and 9569 have log walls, and the pictures of 28 December passed. The 'failed' entry of the same day only said that the room printed the same before and after that one package.
