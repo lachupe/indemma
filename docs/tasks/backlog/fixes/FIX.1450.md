@@ -10,12 +10,13 @@ verification: {"scenario": "A room with a plank or rush floor shows no street se
 topic_plan: "self"
 fast_check: "a reading test of floor_is_street against the floor kinds"
 deep_check: "tools/quick_gate.sh --landing"
-stage: "in-progress"
-branch: "fix/1450-setts-1229"
-worktree: "mume3d-bf-1450"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1450", "branch": "fix/1450-setts-1229", "started": "2026-12-30T02:48:36Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "0fbf84a95a7a", "verdict": "land", "check": ["floor_pictures_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-175.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1230c@20e4c526b1bcc6c35fee3bb14618cc363378d6d1"
+worktree: "mume3d-bf-1450"
+stage_note: "Landing gate green; PLEASE LAND sent 2026-12-30"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1450", "branch": "fix/bugfixing-nobake-1230c@20e4c526b1bcc6c35fee3bb14618cc363378d6d1", "started": "2026-12-30T05:58:55Z"}
 ---
 
 # FIX.1450 — Street setts are painted over planks and rushes in six rooms
