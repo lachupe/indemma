@@ -1,13 +1,15 @@
 ---
 id: "FIX.2416"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "Bugfixing"
+closed: "2026-12-30"
+superseded_by: "FIX.2360"
 ---
 
 # FIX.2416 — Cerin Amroth room 21851 draws no tree of its own with kit trees on (props_smoke red)
@@ -54,3 +56,7 @@ Found by the FIX.2390 fixer (2026-12-30): props_smoke red, room 21851 draws no t
 ## Note 2026-12-30
 
 2026-12-30 cause: the flet keep-out (a943d715f8) removes room 21851's planted trees under flet 21931; the suspect fits() refusal is wrong. FIX.2360 (fix/flet-mallorns-1230 @ f8e4bc1b66) restores the mallorns with openings in the deck and waits for the user to see pictures. Covered there; recheck props_smoke after it lands. Not checked: the real game view.
+
+## Superseded 2026-12-30 by FIX.2360
+
+the same room and cause: the flet's keep-out removes the trees of 21851; FIX.2360 brings them back and names props_smoke as its check
