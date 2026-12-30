@@ -20,23 +20,25 @@ func run() -> void:
 			for side: String in Grid.SIDES:
 				var rows := HouseKitCrown.frame_rows(finish, room, side)
 				if not rows.is_empty():
-					walls.append([finish, rows, "%s %s of %s" % [room, side, anchor]])
-					ahead.order(finish, rows, CENTRE)
+					var centre := CENTRE + Vector3.RIGHT * walls.size()
+					walls.append([finish, rows, "%s %s of %s" % [room, side, anchor], centre])
+					ahead.order(finish, rows, centre)
+	ahead.order({"plaster": true}, [], CENTRE)
 	check(walls.size() > 100, "Bree's houses have framed walls: %d" % walls.size())
 	while ahead.in_work() > 0:
 		await process_frame
 	for wall: Array in walls:
 		same_frame(ahead, wall)
 	var once := ahead.stats()
-	check(int(once["frames_made_here"]) == 0 and int(once["frames_drafted"]) > 100, "every frame came from a worker: %s" % once)
+	check(int(once["frames_made_here"]) == 0 and int(once["frames_drafted"]) == walls.size(), "every frame came from a worker: %s" % once)
 	kept_while_drawn(walls[0])
 	end_test(1 if failed else 0)
 
 func same_frame(ahead: HouseFrames, wall: Array) -> void:
 	var drawn := Node3D.new()
 	var plain := Node3D.new()
-	ahead.stand(drawn, wall[0], wall[1], CENTRE, "GroundFrame")
-	HouseKitCrown.stand_rows(plain, wall[0], wall[1], CENTRE, "GroundFrame")
+	ahead.stand(drawn, wall[0], wall[1], wall[3], "GroundFrame")
+	HouseKitCrown.stand_rows(plain, wall[0], wall[1], wall[3], "GroundFrame")
 	check(plain.get_child_count() > 0 and drawn.get_child_count() == plain.get_child_count(), "%s has the same pieces" % wall[2])
 	for at: int in mini(drawn.get_child_count(), plain.get_child_count()):
 		var one := drawn.get_child(at) as MeshInstance3D
