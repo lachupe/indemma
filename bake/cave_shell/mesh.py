@@ -1504,6 +1504,22 @@ def deck_faces(f, seed, wall, roof):
     return out
 
 
+def hollow_behind(f, line, runs):
+    """[(a, b)] the parts of the jamb's `runs` along a built room's side that the cave's hollow lies against: the cave's wall is left out
+    there (open_at()), and the jamb faces the built room alone."""
+    out = []
+    for a, b in runs:
+        t = np.linspace(a, b, max(2, int(np.ceil((b - a) / JAMB_STEP)) + 1))
+        open_ = f(*line.at(t, OPEN_NEAR)) < OPEN_NEAR
+        edges = np.flatnonzero(np.diff(np.concatenate([[False], open_, [False]]).astype(int)))
+        out += [(max(a, float(t[i]) - OPEN_NEAR), min(b, float(t[j - 1]) + OPEN_NEAR)) for i, j in zip(edges[::2], edges[1::2], strict=True)]
+    return out
+
+
+def flat_back(along, _h):
+    return np.zeros(np.shape(along))
+
+
 def jambs(f, seed=SEED, wall=None, cuts=()):
     from bake.cave_shell.ways import shaft_boxes
     low, high, sills = ([], [], 0), ([], [], 0), ([], [], 0)
@@ -1548,6 +1564,17 @@ def jambs(f, seed=SEED, wall=None, cuts=()):
             crown = np.maximum(over, top + JAMB_OVER)
             if (crown > top + JAMB_OVER + 1e-3).any():
                 high = strip(high, line, along, top + JAMB_OVER, crown, LOW_ROWS if framed else rows_to(top, crown), back)
+        for a, b in hollow_behind(f, line, runs):
+            along = columns(a, b)
+            px, py = line.at(along, OPEN_NEAR)
+            roof = roof_at(px, py) + LINTEL_LAP
+            foot = np.minimum(water_bed(f, px, py, ground_at(px, py)), built.floor) - SINK
+            crown = np.clip(rock_top(f, px, py, f(px, py), seed)[0] + JAMB_OVER, foot, roof)
+            v, tri = rock_face(line, along, foot, crown, LOW_ROWS, flat_back)
+            low = added(low, v, tri[:, ::-1])
+            if (roof > crown + 1e-3).any():
+                v, tri = rock_face(line, along, crown, roof, rows_to(crown, roof), flat_back)
+                high = added(high, v, tri[:, ::-1])
         for a, b in gaps:
             along = columns(a, b)
             px, py = line.at(along, JAMB_OFF)
