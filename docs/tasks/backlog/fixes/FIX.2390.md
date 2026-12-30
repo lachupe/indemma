@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The seven named smokes end green on the baked map"}
+topic_plan: "self"
+fast_check: "the seven named smokes"
+deep_check: "landing gate map tier"
 ---
 
 # FIX.2390 — Map test reds after 0.6.0, no bake: stale tests and warm-up list (instance_cache, stairs, cover_house_floor, entrance_position, face_rows, props, warm_held)
