@@ -50,3 +50,7 @@ Implemented: nothing
 Validation: none
 Next action: the look from the cave's side at the 12 openings
 Blockers / unverified: whether it is seen
+
+## The ceiling's edge at the corners, 2026-12-30
+
+Beside the opening, between its end and the wall's strip to the jamb, the cave's drawn ceiling begins 0.15 to 0.37 off the hall's side at all 63 corners measured (storage/topics/edhil-1230/f2408_ceil.py), and nothing closes the gap up to the jamb; at the four corners built with the old code too it is the same as before FIX.2408. The long way round at 34407 goes up there, across over the lip and down behind the wall at the other jamb (f2408_leak.py). Whether a player sees it is not proved. It belongs to the same join as the lip's head: one fix for the roof along the side.
