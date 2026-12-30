@@ -113,7 +113,8 @@ func _pour_for(key: Array) -> HouseKitCrown.Pour:
 		late += 1
 		Workers.let_go(draft.task)
 	made_here += 1
-	print("HERE ", key[0], " ", key[1], " ", (key[2] as Array).size(), " ", TypedRead.dict_of((key[2] as Array)[0]).get("key", ""))
+	var x_rows: Array = key[2]
+	print("HERE ", key[0], " ", key[1], " ", x_rows.size(), " ", x_rows[0])
 	draft = draft_of(key, true)
 	draft.lay()
 	return draft.pour
