@@ -123,6 +123,22 @@ func upper_walls_stand_where_no_lid_draws_them() -> void:
 	draw.follow_inside("4", "4", ask, window.roofing.walls_state())
 	check(drawn.visible, "a house with no lid built has its walls drawn")
 
-	for node: Node in [holder, framed, outdoor, leaf, modelled, draw, chunk, lid]:
+	var tower := LocalSpaceRoot.new()
+	tower.space = &"space:tower"
+	tower.catalogue = map
+	tower.wanted = ["3"]
+	tower.shell = PortalIcon.new()
+	window.current = "9"
+	window.local_spaces.space_roots[tower.space] = tower
+	window.local_spaces.apply_shells()
+	draw.follow_inside("4", "4", ask, window.roofing.walls_state())
+	check(not drawn.visible, "a model that arrives over the room takes its walls down in the same step")
+	check(not SideKitDraw.inside_shows(drawn, "9", "", ask), "from outside a tower's model the walls of its rooms are not drawn again")
+	window.local_spaces.space_roots.clear()
+	window.local_spaces.apply_shells()
+	draw.follow_inside("4", "4", ask, window.roofing.walls_state())
+	check(drawn.visible, "with the model gone the walls stand again")
+
+	for node: Node in [holder, framed, outdoor, leaf, modelled, draw, chunk, lid, tower.shell, tower]:
 		node.free()
 	window.free()

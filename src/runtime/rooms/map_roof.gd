@@ -241,7 +241,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 			if covering == "elven":
 				build_elven_roof(covered, present, eaves, anchor, ridge_x, look)
 			elif covering == "stone":
-				build_stone_roof(covered, present, eaves, anchor, look)
+				StoneRoof.build(self, covered, present, eaves, anchor, look)
 			else:
 				build_plain_roof(covered, present, eaves, anchor, ridge_x, look)
 			add_domes(covered, anchor, look)
@@ -1281,12 +1281,15 @@ func build_fascia(cells: Array, present: Dictionary[Vector3i, bool],
 			var plane: Vector3 = origin + normal * (half + out)
 			var a: Vector3 = plane - tangent * (half + before)
 			var b: Vector3 = plane + tangent * (half + after)
-			quad(surface, a, b, b + Vector3.UP, a + Vector3.UP)
+			if covering == "stone":
+				StoneRoof.face(surface, a, b, b + Vector3.UP, a + Vector3.UP, normal)
+			else:
+				quad(surface, a, b, b + Vector3.UP, a + Vector3.UP)
 			any = true
 	if not any:
 		return
 	var board: ArrayMesh = GpuReadback.made(surface)
-	add_mesh(board, fascia_material(look), "Fascia")
+	add_mesh(board, StoneRoof.material(self, look, 0.0) if covering == "stone" else fascia_material(look), "Fascia")
 	fascia = pieces.back()
 	fascia_extra = ELVEN_KICK * 0.9 if covering == "elven" and kit.is_empty() else 0.0
 	set_fascia(walls)
@@ -1421,67 +1424,6 @@ static func facing_triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vec
 static func facing_quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, toward: Vector3) -> void:
 	facing_triangle(surface, a, b, c, toward)
 	facing_triangle(surface, a, c, d, toward)
-
-func build_stone_roof(cells: Array, present: Dictionary[Vector3i, bool],
-		eaves: Dictionary[Vector3i, Array], anchor: Vector3i, look: Dictionary) -> void:
-	var sides: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
-	var half: float = Grid.SIZE / 2.0
-	var y_deck: float = base + STONE_DECK_HEIGHT
-	var y_top: float = base + rise
-	var parapet := SurfaceTool.new()
-	parapet.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var deck := SurfaceTool.new()
-	deck.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for cell: Vector3i in cells:
-		var origin: Vector3 = offset(cell - anchor)
-		var reach: Array = eaves.get(cell, [true, true, true, true])
-		var exposed: Array[bool] = []
-		var out_reach: Array[float] = []
-		for side: int in range(4):
-			var is_out: bool = not present.has(cell + Grid.OFFSETS[side])
-			exposed.append(is_out)
-			out_reach.append(STONE_CORNICE if is_out and bool(reach[side]) else 0.0)
-		var x0: float = origin.x - (half + out_reach[0])
-		var x1: float = origin.x + (half + out_reach[2])
-		var z0: float = origin.z - (half + out_reach[1])
-		var z1: float = origin.z + (half + out_reach[3])
-		facing_quad(deck, Vector3(x0, origin.y + y_deck, z0), Vector3(x1, origin.y + y_deck, z0),
-			Vector3(x1, origin.y + y_deck, z1), Vector3(x0, origin.y + y_deck, z1), Vector3.UP)
-		facing_quad(deck, Vector3(x0, origin.y + base, z0), Vector3(x1, origin.y + base, z0),
-			Vector3(x1, origin.y + base, z1), Vector3(x0, origin.y + base, z1), Vector3.DOWN)
-		for side: int in range(4):
-			if not exposed[side]:
-				continue
-			var normal: Vector3 = sides[side]
-			var tangent := Vector3(-normal.z, 0.0, normal.x)
-			var before_side: int = sides.find(-tangent)
-			var after_side: int = sides.find(tangent)
-			var outer_dist: float = half + out_reach[side]
-			var inner_dist: float = outer_dist - STONE_PARAPET_THICK
-			var out_before: float = half + out_reach[before_side]
-			var out_after: float = half + out_reach[after_side]
-			var in_before: float = out_before - (STONE_PARAPET_THICK if exposed[before_side] else 0.0)
-			var in_after: float = out_after - (STONE_PARAPET_THICK if exposed[after_side] else 0.0)
-			var a_out: Vector3 = origin + normal * outer_dist - tangent * out_before
-			var b_out: Vector3 = origin + normal * outer_dist + tangent * out_after
-			var a_in: Vector3 = origin + normal * inner_dist - tangent * in_before
-			var b_in: Vector3 = origin + normal * inner_dist + tangent * in_after
-			facing_quad(parapet, a_out + Vector3.UP * base, b_out + Vector3.UP * base,
-				b_out + Vector3.UP * y_top, a_out + Vector3.UP * y_top, normal)
-			facing_quad(parapet, a_in + Vector3.UP * y_deck, b_in + Vector3.UP * y_deck,
-				b_in + Vector3.UP * y_top, a_in + Vector3.UP * y_top, -normal)
-			facing_quad(parapet, a_out + Vector3.UP * y_top, b_out + Vector3.UP * y_top,
-				b_in + Vector3.UP * y_top, a_in + Vector3.UP * y_top, Vector3.UP)
-			if not exposed[before_side]:
-				facing_quad(parapet, a_out + Vector3.UP * base, a_in + Vector3.UP * base,
-					a_in + Vector3.UP * y_top, a_out + Vector3.UP * y_top, -tangent)
-			if not exposed[after_side]:
-				facing_quad(parapet, b_out + Vector3.UP * base, b_in + Vector3.UP * base,
-					b_in + Vector3.UP * y_top, b_out + Vector3.UP * y_top, tangent)
-	var stone_tint: Color = (look.get("tint", Palette.COUNTRY) as Color).lerp(Color.WHITE, 0.45) * (STONE_COVERING["tint"] as Color) * weathering()
-	add_surface(parapet, Palette.both(Palette.shade(null, stone_tint, 1.0, 0.02, Palette.DETAIL_ROCK)), "StoneRoof")
-	add_surface(deck, Palette.both(Palette.shade(null, stone_tint.darkened(0.14), 1.0, 0.02, Palette.DETAIL_ROCK)), "StoneDeck")
-	build_fascia(cells, present, eaves, anchor, look, STONE_CORNICE)
 
 func build_plain_roof(cells: Array, present: Dictionary[Vector3i, bool],
 		eaves: Dictionary[Vector3i, Array], anchor: Vector3i, ridge_x: bool, look: Dictionary) -> void:

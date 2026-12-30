@@ -3,7 +3,7 @@ extends RefCounted
 
 const HOVER_STRENGTH: float = 1.5
 const REVEAL_STRENGTH: float = 0.9
-const THING_FILL: float = 0.18
+const THING_FILL: float = 0.05
 const PICTURE_LIT: float = 1.25
 
 class Thing extends RefCounted:

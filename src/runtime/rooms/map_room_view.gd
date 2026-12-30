@@ -10,6 +10,7 @@ var play_zone: Dictionary = {}
 var people_floor: Dictionary = {}
 var edge_layer: EdgeLayer = null
 var drawn_view_of: Callable
+var placed_in: StringName = MapLayout.WORLD
 var queue_prop: Callable
 var model_walled: Callable
 var course_stones: Callable

@@ -42,6 +42,8 @@ func part_taken_back(share: FindsShare, one: Dictionary) -> void:
 	check(kinds(share) == PackedStringArray(["update"]) and share.contact.is_empty(), "tickets taken back: the ticket and the contact are deleted, the find still goes")
 	share.set_shares(only([FindsShare.LOOK]))
 	check(share.outbox().is_empty() and share.enabled, "the avatar alone: nothing waits, the program is still on")
+	share.send_next()
+	check(share.busy.is_empty() and share.batch.is_empty(), "the avatar alone: a round of the sender sends nothing and is no error")
 	share.set_shares(DataProgramDialog.all_of(true))
 
 const STORED: Array[Array] = [["rooms", "mume:1", FindsShare.ROOMS], ["exits", "mume:1/north", FindsShare.EXITS], ["items", "engraved broadsword", FindsShare.ITEMS],
