@@ -10,6 +10,7 @@ request_id: "d61705abcaf201eb3df4dfb5e56d9ee8"
 requested_at: "2026-12-30T00:17:39Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1793 — first opening of the skills and spell showed just cure light
