@@ -10,11 +10,12 @@ verification: {"live": "Recorded online walk: arrival to drawn text median under
 topic_plan: "self"
 fast_check: "input_output_delay_smoke, heartbeat_smoke, link_transports_smoke"
 deep_check: "one live walk with all-log and frame recorder, read with the kept scripts"
-implementers: ["8378c501-9248-5fc2-ba5e-bacd848d9b91", "8806b3b9-8c9b-5e86-9527-f2e0cc4c6d2b", "Fast link", "Optimize"]
 stage: "in-progress"
 branch: "perf/307-fast-link-1229"
 worktree: "mume3d-fast-link"
 assignment: {"session": "8378c501-9248-5fc2-ba5e-bacd848d9b91", "name": "Optimize", "machine": "archalpha", "worktree": "mume3d-fast-link", "branch": "perf/307-fast-link-1229", "started": "2026-12-30T08:05:24Z"}
+implementers: ["8378c501-9248-5fc2-ba5e-bacd848d9b91", "8806b3b9-8c9b-5e86-9527-f2e0cc4c6d2b", "Fast link", "Optimize"]
+review: {"reviewer": "indemma-reviewer (fresh agent, third look)", "model": "opus", "day": "2026-12-30", "sha": "2afd43b64b56", "verdict": "land", "check": ["late_step_smoke", "late_people_smoke", "heartbeat_smoke"], "measured": "MUME's bytes to the drawn picture: median 38.2 ms, p95 57.6 ms (arch, full map drawn, VSync, 20 steps); the early picture costs 9.8 ms", "remaining": "the laptop: online walk before and after (acceptance 1, 2) and a look at the picture; a replay comparison (4); 100 ms for doors and things (5)", "source": "<storage>/perf/late-1230/review-307.md, Third look", "topic": {}, "recorded_by": "8378c501-9248-5fc2-ba5e-bacd848d9b91"}
 ---
 
 # PERF.307 — Text, room and avatar first: a key leaves at once and MUME's answer is drawn before the world reacts
@@ -149,3 +150,16 @@ Measured again from what there is, 2026-12-30 (the user: "RTT from the key press
 ## Note 2026-12-30
 
 2026-12-30, review of 0f8bcb8cae: HOLD. Answered on the branch: a left room's waiting people are dropped instead of drawn before the new room's text; client pictures wait for the whole drawing; facts row corrected; tests for two steps read together, the room card in the early picture, the second key look. The second picture under VSync, measured on a virtual 60 Hz screen (arch, Forward+, VSync on, an empty scene): it does not wait for the display, 2.4 ms a draw, a 100 ms frame 103.2 -> 105.7 ms. map_smoke fails on Space stack:119840, which is FIX.2393. Open: the walk on the laptop, before and after, and what the second drawing of a full scene costs its graphics chip.
+
+## Independent review 2026-12-30 · 2afd43b64b56 · indemma-reviewer (fresh agent, third look)
+
+- reviewer: indemma-reviewer (fresh agent, third look)
+- model: opus
+- day: 2026-12-30
+- sha: 2afd43b64b56
+- verdict: land
+- check: late_step_smoke, late_people_smoke, heartbeat_smoke
+- measured: MUME's bytes to the drawn picture: median 38.2 ms, p95 57.6 ms (arch, full map drawn, VSync, 20 steps); the early picture costs 9.8 ms
+- remaining: the laptop: online walk before and after (acceptance 1, 2) and a look at the picture; a replay comparison (4); 100 ms for doors and things (5)
+- source: <storage>/perf/late-1230/review-307.md, Third look
+- recorded_by: 8378c501-9248-5fc2-ba5e-bacd848d9b91
