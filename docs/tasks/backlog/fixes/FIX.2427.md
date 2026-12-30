@@ -13,36 +13,32 @@ requests: ["de48da871a7bbaba548a05805d9c27a8"]
 # FIX.2427 — Path to the Inn: the hidden door east is drawn as a stone wall panel in a timber frame
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30, by #createticket, client 0.6.0. The words verbatim:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> why is this door out of stone
+
+Room 5770 (Path to the Inn), request de48da871a7bbaba548a05805d9c27a8, picture `<keep>/finds/request-pictures/de48da871a7bbaba548a05805d9c27a8.webp`, camera `{"fov_degrees": 40, "heading_degrees": 60.3, "looking_down_degrees": 33.5, "position": [4693.29, 11.14, 791.83]}`.
+
+Outcome: as under Acceptance, cured at the cause for every place of the kind.
+Constraints: a change of bake code or hand layers waits for the next planned bake; say so in the ticket (docs/contracts/bake-rules.md).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The found east door of 5770 reads as a door that fits its timber-framed wall, not as a slab of masonry.
+- The rule holds for every found hidden door in a timber-framed wall, not for this room alone.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A check of the rule that fails on the state of 2026-12-30 where one can be written, then a picture from the stored camera.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read from the picture and the data at filing, not run in the game:
+
+- The picture shows large panels of stone blocks between brown timber posts on the east side, with nothing that reads as a door. The console shows `open exit east` and `close exit east` typed just before.
+- Map seed: 5770 east to 5773 is a door with the flag HIDDEN, no name of its own but `door`. A hidden door may be made to look like its wall on purpose; here the leaf was already found and opened, so the question is which look a found hidden door in a timber house wears.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: nothing yet
+Next action: Bugfixing
