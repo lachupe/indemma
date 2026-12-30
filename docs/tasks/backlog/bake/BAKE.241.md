@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Scope 2026-12-30
 
 Request: as BAKE.240. Measured: 20261230-030323-world/step5.log remade all planes tiles 'for data: data/overlays/land_hand.json'; 20261230-040339-world/step5.log kept all pieces (banks 16/16, mouths 292/292, decks_banks 16/16) and planes_faces_stage still took 132.6 s on one core, the step 320 s. What is left of BAKE.120. Built together with BAKE.153 (rows 5p, 5j) and BAKE.224 (constraints built twice). Acceptance: (1) one changed line of land_hand.json remakes only the tiles it reaches; (2) unchanged inputs skip the half of the step they feed; (3) equal bytes; (4) laps printed.
+
+## Review 2026-12-30
+
+Independent review of e33066cd0d: no stale land found; every list of land_hand.json is in the key of each piece that uses it. One red test, repaired in 1c6b836f84 (the test's scratch lay inside its world folder). Found beside it: BAKE.246, BAKE.247. Only walks and summits were run by the builder; the other lists were judged by reading.
