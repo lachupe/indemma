@@ -62,7 +62,6 @@
    }
   },
   "agile durbuk-hai spear-guard": {
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
@@ -302,7 +301,6 @@
    }
   },
   "althof the shopkeeper": {
-   "do_not_anger": true,
    "model": {
     "archetype": "dwarf",
     "at": "2026-12-22",
@@ -742,7 +740,6 @@
    }
   },
   "angdil the elven smith": {
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-12-22",
@@ -971,7 +968,6 @@
   },
   "archer of the mark": {
    "aggro_group": "rohan-garrison",
-   "do_not_anger": true,
    "names": [
     "An archer of the Mark"
    ],
@@ -994,7 +990,6 @@
    }
   },
   "armourer": {
-   "do_not_anger": true,
    "names": [
     "An armourer",
     "an armourer"
@@ -1739,7 +1734,6 @@
    }
   },
   "barliman butterbur": {
-   "do_not_anger": true,
    "names": [
     "Barliman Butterbur"
    ],
@@ -3563,7 +3557,6 @@
   },
   "bounder": {
    "aggro_group": "shire-watch",
-   "do_not_anger": true,
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
@@ -3623,7 +3616,6 @@
    }
   },
   "bree cityguard": {
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-12-22",
@@ -3702,7 +3694,6 @@
    }
   },
   "bree gateguard": {
-   "do_not_anger": true,
    "names": [
     "a Bree gateguard"
    ],
@@ -3769,7 +3760,6 @@
   },
   "bree gatekeeper": {
    "aggro_group": "bree-guards",
-   "do_not_anger": true,
    "names": [
     "the Bree gatekeeper"
    ],
@@ -3836,7 +3826,6 @@
   },
   "bree guard": {
    "aggro_group": "bree-guards",
-   "do_not_anger": true,
    "names": [
     "a Bree guard"
    ],
@@ -3940,7 +3929,6 @@
   },
   "bree guard's quartermaster": {
    "aggro_group": "bree-guards",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-12-22",
@@ -4968,7 +4956,6 @@
   },
   "burly orc-guard": {
    "aggro_group": "orc-cave-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
@@ -5609,7 +5596,6 @@
   },
   "chief guard of bree": {
    "aggro_group": "bree-guards",
-   "do_not_anger": true,
    "names": [
     "the Chief Guard of Bree"
    ],
@@ -6267,7 +6253,6 @@
   },
   "commandant": {
    "aggro_group": "dunadan-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -6314,7 +6299,6 @@
   },
   "commandant of fornost": {
    "aggro_group": "dunadan-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -6343,7 +6327,6 @@
   },
   "commanding rohir officer presides here": {
    "aggro_group": "rohan-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -7332,7 +7315,6 @@
    }
   },
   "dark orkish archer": {
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-10-28",
@@ -7590,7 +7572,6 @@
   },
   "dark-skinned orkish veteran guard": {
    "aggro_group": "orc-cave-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
@@ -8606,7 +8587,6 @@
   },
   "dunadan gateguard": {
    "aggro_group": "dunadan-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -9011,7 +8991,6 @@
   },
   "dwarven captain": {
    "aggro_group": "dwarven-guard",
-   "do_not_anger": true,
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
@@ -9227,7 +9206,6 @@
   },
   "dwarven cityguard": {
    "aggro_group": "dwarven-guard",
-   "do_not_anger": true,
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
@@ -9530,7 +9508,6 @@
   },
   "dwarven gateguard": {
    "aggro_group": "dwarven-guard",
-   "do_not_anger": true,
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
@@ -9921,7 +9898,6 @@
   },
   "dwarven sergeant": {
    "aggro_group": "dwarven-guard",
-   "do_not_anger": true,
    "model": {
     "archetype": "dwarf",
     "at": "2026-12-22",
@@ -10114,7 +10090,6 @@
   },
   "dwarven soldier": {
    "aggro_group": "dwarven-guard",
-   "do_not_anger": true,
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
@@ -10449,7 +10424,6 @@
   },
   "dúnadan gateguard": {
    "aggro_group": "dunadan-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -10526,7 +10500,6 @@
   },
   "dúnadan soldier": {
    "aggro_group": "dunadan-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -10801,7 +10774,6 @@
    }
   },
   "ecthelion the elven-smith": {
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-12-22",
@@ -10835,7 +10807,6 @@
    }
   },
   "elderly herbalist": {
-   "do_not_anger": true,
    "names": [
     "An elderly herbalist",
     "an elderly herbalist"
@@ -11136,7 +11107,6 @@
   },
   "elite bree guard": {
    "aggro_group": "bree-guards",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -11263,7 +11233,6 @@
    }
   },
   "elite durbuk-hai guard": {
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
@@ -11291,7 +11260,6 @@
   },
   "elite elven guard": {
    "aggro_group": "elven-guard",
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
@@ -11406,7 +11374,6 @@
   },
   "elite orc-guard": {
    "aggro_group": "orc-cave-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
@@ -11610,7 +11577,6 @@
   },
   "elven archer": {
    "aggro_group": "elven-guard",
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
@@ -11639,7 +11605,6 @@
   },
   "elven archer dressed in green": {
    "aggro_group": "elven-guard",
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
@@ -12061,7 +12026,6 @@
    }
   },
   "elven caretaker": {
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-12-22",
@@ -12560,7 +12524,6 @@
   },
   "elven garrison commander": {
    "aggro_group": "elven-guard",
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-12-22",
@@ -12780,7 +12743,6 @@
   },
   "elven guard": {
    "aggro_group": "elven-guard",
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
@@ -12918,7 +12880,6 @@
    }
   },
   "elven herbalist": {
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-12-22",
@@ -13268,7 +13229,6 @@
    }
   },
   "elven innkeeper": {
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-12-22",
@@ -13354,7 +13314,6 @@
   },
   "elven knight": {
    "aggro_group": "elven-guard",
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-10-22",
@@ -13588,7 +13547,6 @@
   },
   "elven lieutenant": {
    "aggro_group": "elven-guard",
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-12-22",
@@ -13770,7 +13728,6 @@
    }
   },
   "elven merchant": {
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-12-22",
@@ -14327,7 +14284,6 @@
    }
   },
   "elven tailor": {
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-12-22",
@@ -14665,7 +14621,6 @@
    }
   },
   "erestor the high mage of rivendell": {
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-12-22",
@@ -14749,7 +14704,6 @@
   },
   "experienced dwarven captain": {
    "aggro_group": "dwarven-guard",
-   "do_not_anger": true,
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
@@ -14779,7 +14733,6 @@
   },
   "experienced dúnadan officer": {
    "aggro_group": "dunadan-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -14991,7 +14944,6 @@
    }
   },
   "faldor the weaponsmith": {
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-12-22",
@@ -16149,7 +16101,6 @@
   },
   "foot-soldier of rohan": {
    "aggro_group": "rohan-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -16716,7 +16667,6 @@
   },
   "gatekeeper of bree": {
    "aggro_group": "bree-guards",
-   "do_not_anger": true,
    "race": "man",
    "side": "free",
    "sources": {
@@ -17461,7 +17411,6 @@
    }
   },
   "gildor the blacksmith": {
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-12-22",
@@ -19345,7 +19294,6 @@
   },
   "guard": {
    "aggro_group": "tharbad-guards",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -19435,7 +19383,6 @@
   },
   "guard of bree": {
    "aggro_group": "bree-guards",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -19536,7 +19483,6 @@
   },
   "haldin": {
    "aggro_group": "rohan-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "man",
     "at": "2026-09-25",
@@ -19565,7 +19511,6 @@
   },
   "haldin the marshal": {
    "aggro_group": "rohan-garrison",
-   "do_not_anger": true,
    "names": [
     "Haldin the Marshal"
    ],
@@ -19709,7 +19654,6 @@
   },
   "harry the bree gatekeeper": {
    "aggro_group": "bree-guards",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -19738,7 +19682,6 @@
   },
   "harry the gatekeeper": {
    "aggro_group": "bree-guards",
-   "do_not_anger": true,
    "names": [
     "Harry the Gatekeeper"
    ],
@@ -20859,7 +20802,6 @@
   },
   "hobbit guard": {
    "aggro_group": "shire-watch",
-   "do_not_anger": true,
    "model": {
     "archetype": "hobbit",
     "at": "2026-12-22",
@@ -20888,7 +20830,6 @@
    }
   },
   "hobbit innkeeper": {
-   "do_not_anger": true,
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
@@ -21104,7 +21045,6 @@
    }
   },
   "hobbit shopkeeper": {
-   "do_not_anger": true,
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
@@ -21729,7 +21669,6 @@
    }
   },
   "huge orc bodyguard": {
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-10-28",
@@ -22349,7 +22288,6 @@
    }
   },
   "huor of dor-lómin": {
-   "do_not_anger": true,
    "model": {
     "archetype": "man",
     "at": "2026-12-22",
@@ -22490,7 +22428,6 @@
    }
   },
   "innkeeper": {
-   "do_not_anger": true,
    "names": [],
    "race": "man",
    "room": [],
@@ -22565,7 +22502,6 @@
   },
   "isengard guard": {
    "aggro_group": "isengard-guards",
-   "do_not_anger": true,
    "names": [
     "An Isengard Guard"
    ],
@@ -22857,7 +22793,6 @@
    }
   },
   "kevlar the elven armourer": {
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-12-22",
@@ -23089,7 +23024,6 @@
    }
   },
   "kormock the orkish armourer": {
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
@@ -23892,7 +23826,6 @@
    }
   },
   "lazrria the orkish commander": {
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-12-22",
@@ -24168,7 +24101,6 @@
   },
   "line:a dwarven gateguard watches over the entranceway": {
    "aggro_group": "dwarven-guard",
-   "do_not_anger": true,
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
@@ -24944,7 +24876,6 @@
    }
   },
   "line:a rather ragtag, dubious-looking man is standing here, trying to sell his wares": {
-   "do_not_anger": true,
    "names": [],
    "race": "man",
    "room": [
@@ -25031,7 +24962,6 @@
   },
   "line:a short, muscular dwarven captain is giving orders to his soldiers": {
    "aggro_group": "dwarven-guard",
-   "do_not_anger": true,
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
@@ -25418,7 +25348,6 @@
   },
   "line:a strong, tall orc-guard is looking for enemies here": {
    "aggro_group": "orc-cave-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-12-22",
@@ -25466,7 +25395,6 @@
    }
   },
   "line:a suspicious innkeeper watches you carefully as you enter, wondering whether to give you a room": {
-   "do_not_anger": true,
    "names": [],
    "race": "man",
    "room": [
@@ -25643,7 +25571,6 @@
   },
   "line:a very strong, orkish patrol-leader is looking for enemies here": {
    "aggro_group": "orc-cave-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-12-22",
@@ -25816,7 +25743,6 @@
   },
   "line:an elite rohir knight appears alert": {
    "aggro_group": "rohan-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -25898,7 +25824,6 @@
   },
   "line:an isengard guard quietly hums an old battle hymn": {
    "aggro_group": "isengard-guards",
-   "do_not_anger": true,
    "names": [],
    "race": "man",
    "room": [
@@ -25951,7 +25876,6 @@
    }
   },
   "line:an old, deaf shopkeeper attends to his shop": {
-   "do_not_anger": true,
    "names": [],
    "race": "man",
    "room": [
@@ -26179,7 +26103,6 @@
    }
   },
   "line:you catch sight of the lithe form of kraksh, the scoutmaster": {
-   "do_not_anger": true,
    "names": [],
    "room": [
     "You catch sight of the lithe form of Kraksh, the Scoutmaster."
@@ -27152,7 +27075,6 @@
    }
   },
   "maheel the elven captain": {
-   "do_not_anger": true,
    "model": {
     "archetype": "elf",
     "at": "2026-12-22",
@@ -27260,7 +27182,6 @@
    }
   },
   "malindon the elven mage": {
-   "do_not_anger": true,
    "names": [
     "Malindon the elven mage"
    ],
@@ -30244,7 +30165,6 @@
    }
   },
   "nordri the shopkeeper": {
-   "do_not_anger": true,
    "sources": {
     "seen": [
      {
@@ -30263,7 +30183,6 @@
    }
   },
   "officer of the uruk-tarkhnarb": {
-   "do_not_anger": true,
    "model": {
     "archetype": "uruk",
     "at": "2026-12-22",
@@ -30291,7 +30210,6 @@
    }
   },
   "ohurk-uai soldier": {
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-10-28",
@@ -30471,7 +30389,6 @@
    }
   },
   "old innkeeper": {
-   "do_not_anger": true,
    "names": [
     "An old innkeeper"
    ],
@@ -30819,7 +30736,6 @@
    }
   },
   "old wise druid": {
-   "do_not_anger": true,
    "model": {
     "archetype": "man",
     "at": "2026-12-22",
@@ -31149,7 +31065,6 @@
   },
   "orc sentry": {
    "aggro_group": "orc-cave-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-10-28",
@@ -31203,7 +31118,6 @@
    }
   },
   "orc soldier": {
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-12-22",
@@ -31232,7 +31146,6 @@
   },
   "orc-guard": {
    "aggro_group": "orc-cave-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-10-28",
@@ -31262,7 +31175,6 @@
   },
   "orc-guard of the morgundul": {
    "aggro_group": "orc-cave-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
@@ -31505,7 +31417,6 @@
    }
   },
   "orkish soldier": {
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-12-22",
@@ -33165,7 +33076,6 @@
    }
   },
   "ranger": {
-   "do_not_anger": true,
    "model": {
     "archetype": "man",
     "at": "2026-10-06",
@@ -34027,7 +33937,6 @@
   },
   "rohir cavalier": {
    "aggro_group": "rohan-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -34056,7 +33965,6 @@
   },
   "rohir door-warden": {
    "aggro_group": "rohan-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -34085,7 +33993,6 @@
   },
   "rohir marksman": {
    "aggro_group": "rohan-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -34136,7 +34043,6 @@
   },
   "rohir marksman surveys the landscape": {
    "aggro_group": "rohan-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -34165,7 +34071,6 @@
   },
   "rohir outrider": {
    "aggro_group": "rohan-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -35138,7 +35043,6 @@
   },
   "sergeant of the dwarven guard": {
    "aggro_group": "dwarven-guard",
-   "do_not_anger": true,
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
@@ -35601,7 +35505,6 @@
   },
   "shirriff": {
    "aggro_group": "shire-watch",
-   "do_not_anger": true,
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
@@ -35728,7 +35631,6 @@
    }
   },
   "shopkeeper": {
-   "do_not_anger": true,
    "names": [
     "A shopkeeper"
    ],
@@ -36870,7 +36772,6 @@
    }
   },
   "smiling innkeeper": {
-   "do_not_anger": true,
    "names": [
     "A smiling innkeeper"
    ],
@@ -37009,7 +36910,6 @@
   },
   "soldier of rohan": {
    "aggro_group": "rohan-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -37109,7 +37009,6 @@
    }
   },
   "sorcerer": {
-   "do_not_anger": true,
    "model": {
     "archetype": "wizard",
     "at": "2026-12-22",
@@ -37700,7 +37599,6 @@
   },
   "stocky bounder": {
    "aggro_group": "shire-watch",
-   "do_not_anger": true,
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
@@ -37991,7 +37889,6 @@
   },
   "stout rohir lieutenant": {
    "aggro_group": "rohan-garrison",
-   "do_not_anger": true,
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
@@ -38427,7 +38324,6 @@
    }
   },
   "suspicious innkeeper": {
-   "do_not_anger": true,
    "names": [
     "A suspicious innkeeper"
    ],
@@ -38752,7 +38648,6 @@
    }
   },
   "takhr the orkish warden": {
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
@@ -39609,7 +39504,6 @@
    }
   },
   "thief": {
-   "do_not_anger": true,
    "model": {
     "archetype": "brigand",
     "at": "2026-10-28",
@@ -39840,7 +39734,6 @@
    }
   },
   "thrakghash of the mordor flame": {
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-12-22",
@@ -40386,7 +40279,6 @@
   },
   "trim bounder": {
    "aggro_group": "shire-watch",
-   "do_not_anger": true,
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
@@ -41251,7 +41143,6 @@
    }
   },
   "vubur the innkeeper": {
-   "do_not_anger": true,
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
@@ -44179,7 +44070,6 @@
    }
   },
   "zaugurz officer": {
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
@@ -44207,7 +44097,6 @@
    }
   },
   "zaugurz soldier": {
-   "do_not_anger": true,
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",

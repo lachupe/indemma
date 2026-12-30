@@ -202,6 +202,12 @@ class ShippedDataTest(unittest.TestCase):
             if "mount" in entry:
                 self.assertIs(entry["mount"], True, key)
 
+    def test_no_mob_has_a_field_nobody_writes(self):
+        written = {"names", "room", "model", "sources", *mob_sides.FIELDS}
+        for key, entry in self.data["mobs"].items():
+            self.assertLessEqual(set(entry), written, key)
+            self.assertLessEqual(set(entry.get("sources", {}).get("sides", {})), set(mob_sides.FIELDS), key)
+
     def test_the_obvious_mounts_are_mounts(self):
         for key in ("pony", "horse", "pack horse", "mountain mule", "brown donkey", "large warhorse"):
             self.assertIs(self.data["mobs"][key].get("mount"), True, key)
