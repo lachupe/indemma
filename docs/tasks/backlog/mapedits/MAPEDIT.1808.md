@@ -5,18 +5,19 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit and small map fixes"
+owner: "mume-7c"
 verification: {"visual": "From the western approach the masonry courses and mouldings meet above the arch, with the stairs and courtyard clear."}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "tests/test_side_kits.py"
 deep_check: "pictures of 8036, 8037 and 8050 on the baked main"
 landed: "972d1fba14e7 2026-12-30"
-stage: "in-progress"
-branch: "mapedit/1808-front-panels-1230"
-worktree: "mume3d-me-rvfront"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and small map fixes", "machine": "archalpha", "worktree": "mume3d-me-rvfront", "branch": "mapedit/1808-front-panels-1230", "started": "2026-12-30T20:47:09Z"}
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes"]
 review: {"reviewer": "afe52700777f56509", "model": "opus", "day": "2026-12-30", "sha": "8f415ab952de", "verdict": "land", "check": ["test_hillside.py"], "source": "<storage>/topics/mapfix-1230/review-1808.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes", "mume-7c"]
+stage: "handed-over"
+branch: "mapedit/1808-front-panels-1230@8f415ab952de9946beece3f67b33ca3cfc2e9f14"
+worktree: "mume3d-me-rvfront"
+stage_note: "ready for coordinator"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "mume-7c", "machine": "archalpha", "worktree": "mume3d-me-rvfront", "branch": "mapedit/1808-front-panels-1230@8f415ab952de9946beece3f67b33ca3cfc2e9f14", "started": "2026-12-30T21:37:38Z"}
 ---
 
 # MAPEDIT.1808 — Rivendell, match the front stone panels over the entrance arch
