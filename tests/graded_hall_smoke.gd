@@ -89,12 +89,15 @@ func check_sides() -> void:
 					return
 				height += 0.1
 			along += 0.1
-	check(plan["grade"]["fields"].all(func(field: Array) -> bool: return field[0] != 0 or field[1] >= 0.0), "The passage to 97325 stays open")
+	check(plan["grade"]["fields"].all(func(field: Array) -> bool: return field[0] != 0 or field[1] >= -0.31), "The passage to 97325 stays open")
 	var heads: Array = plan["grade"]["heads"]
 	check(heads.size() == 2 and plan["grade"]["posts"].size() == 2, "A beam over the way to 51, one over the way to 97325 and the two posts of the west wall")
 	check(heads[0][0] == 0 and heads[0][3] == OVER_97325 and heads[0][4] >= plan["tops"][0], "The stone over the way to 97325 starts at the vault behind it: %s" % [heads[0]])
-	check(heads[1][0] == 3 and ALONG_51.is_equal_approx(Vector2(heads[1][1], heads[1][2])), "The passage to 51 has a beam over it")
+	check(heads[1][0] == 3 and heads[1][1] == ALONG_51.x and absf(heads[1][2] - ALONG_51.y) < 0.35, "The passage to 51 has a beam over it")
 	check(heads[1][3] - ORIGIN >= 3.62, "The way to 51 keeps its head room: %.2f" % [heads[1][3] - ORIGIN])
+	var kerbs: Array = plan["grade"]["kerbs"]
+	check(kerbs.size() == 1 and kerbs[0][0] == 3 and kerbs[0][3] <= floor_of(1.6) and absf(kerbs[0][4] - ORIGIN) < 0.05,
+		"Stone closes the step from the ramp up to the way to 51: %s" % [kerbs])
 	for post: Array in plan["grade"]["posts"]:
 		check(post[0] == 0 and post[2] <= floor_of(-8.0) and post[2] > floor_of(-8.0) - 0.2, "The west posts stand on the low floor")
 
@@ -135,6 +138,14 @@ func check_vault_height() -> void:
 	check(is_equal_approx(Graded.high_end(map, "ramp", free.merged({"cap": 7.0}, true)), 0.67), "The vault stays under the room above it")
 
 
+func faces_outward(points: PackedVector3Array, normals: PackedVector3Array) -> bool:
+	for i: int in range(0, points.size(), 3):
+		var front := (points[i + 2] - points[i]).cross(points[i + 1] - points[i])
+		if front.length() > 0.0001 and front.dot(normals[i]) <= 0.0:
+			return false
+	return true
+
+
 func check_mesh() -> void:
 	var level := hall_plan()
 	var before := Ceiling.mesh_for(level)
@@ -145,8 +156,8 @@ func check_mesh() -> void:
 	var points: PackedVector3Array = GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_VERTEX]
 	var free := true
 	for point: Vector3 in points:
-		var west := point.x < -7.0 and point.z > 0.1 and point.z < 6.5
-		var south := point.z > 6.7 and point.x > 1.7 and point.x < 7.0
+		var west := point.x < -7.0 and point.z > 0.4 and point.z < 6.5
+		var south := point.z > 6.7 and point.x > 2.0 and point.x < 7.0
 		if point.y < ORIGIN + 3.45 and (west or south or (point.x > 7.0 and absf(point.z) < 6.0)):
 			free = false
 	check(free, "No stone stands in the three passages")
@@ -166,6 +177,8 @@ func check_mesh() -> void:
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		Graded.build(tool, turned, Vector2.ZERO)
 		var stone := tool.commit().get_aabb()
+		var laid := tool.commit().surface_get_arrays(0)
+		check(faces_outward(laid[Mesh.ARRAY_VERTEX], laid[Mesh.ARRAY_NORMAL]), "Every face of the hall's stone is seen from outside the stone")
 		check(maxf(absf(stone.position.x), stone.end.x) <= 8.01 and maxf(absf(stone.position.z), stone.end.z) <= 8.01,
 			"The hall's stone keeps out of the rooms behind its walls: %s" % stone)
 
@@ -223,6 +236,7 @@ func check_window() -> void:
 	check("ramp" in window.window_rooms("low", Grid.SIZE * 5.0), "The landing still sees its ramp")
 	var down := window.window_rooms("ramp", Grid.SIZE * 5.0)
 	check("low" in down and "beside" in down, "The ramp sees the apartments past the landing: %s" % [down])
+	check("low" in window.window_rooms("next", Grid.SIZE * 1.6), "The street looks down its ramp to the landing")
 	check("beside" not in window.window_rooms("head", Grid.SIZE * 0.6), "Nothing is drawn out of sight")
 	map.layout.grounds["ramp"] = {"f": -2.3}
 	map.layout.grounds["low"] = {"f": 0.0}

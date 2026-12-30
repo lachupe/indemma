@@ -6,19 +6,22 @@ const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
 const SINK := 0.05
 const LEAST := 0.02
 const STEP := 0.2
-const BODY := 0.26
-const CROWN := 0.405
+const BODY := 0.38
+const CROWN := 0.48
 const CROWN_TALL := 0.44
 const CROWN_DOWN := 0.28
 const HEAD_UNDER := 0.62
 const HEAD_ROOM := 3.6
 const OVER := 0.05
 const POST := Vector2(0.74, 0.48)
-const POST_IN := 0.61
-const POST_OUT := 0.36
+const POST_IN := 0.75
+const POST_OUT := 0.44
 const POSTED := 2.4
 const BAY := 1.6
 const PLINTH := 0.55
+const JAMB := 0.3
+const KERB := 0.12
+const KERB_LEAST := 0.1
 
 
 static func edge_of(catalogue: MapCatalogue, id: String) -> PackedFloat32Array:
@@ -96,15 +99,28 @@ static func along_side(stretch: Vector2, span: Vector2, side: int) -> Vector2:
 	return placed if side < 2 else Vector2(-placed.y, -placed.x)
 
 
-static func lay(plan: Dictionary, edge: PackedFloat32Array, openings: Array[Array], scale: float) -> Dictionary:
+static func between_jambs(hole: Vector2) -> Vector2:
+	var half := Grid.SIZE * 0.5
+	return Vector2(hole.x + (JAMB if hole.x > -half + LEAST else 0.0), hole.y - (JAMB if hole.y < half - LEAST else 0.0))
+
+
+static func lay(plan: Dictionary, edge: PackedFloat32Array, passages_by_side: Array[Array], scale: float) -> Dictionary:
+	var openings: Array[Array] = []
+	for holes: Array in passages_by_side:
+		openings.append(holes.map(between_jambs))
 	var feet: Dictionary[String, float] = {}
 	var fields: Array[Array] = []
 	var heads: Array[Array] = []
 	var crowns: Array[Array] = []
 	var posts: Array[Array] = []
 	var plinths: Array[Array] = []
+	var kerbs: Array[Array] = []
 	var half := Grid.SIZE * 0.5
 	for side: int in 4:
+		for hole: Vector2 in passages_by_side[side]:
+			var levels := reach(edge, at(side, hole.x, half), at(side, hole.y, half))
+			if levels.y - levels.x > KERB_LEAST:
+				kerbs.append([side, hole.x, hole.y, snappedf(levels.x / scale - SINK, 0.01), snappedf(levels.y / scale, 0.01) - LEAST])
 		var closed := RoomCeiling.runs_less(Vector2(-half, half), openings[side])
 		var local := posmod(side + TypedRead.int_of(plan, "turn"), 4)
 		var bears := local % 2 == 1
@@ -140,7 +156,7 @@ static func lay(plan: Dictionary, edge: PackedFloat32Array, openings: Array[Arra
 				var beam := minf(maxf(springing(plan, local) - HEAD_UNDER, clear), top - CROWN_DOWN - CROWN_TALL * 0.5)
 				under = beam if beyond < 0.0 else minf(beam, beyond)
 			heads.append([side, hole.x, hole.y, snappedf(under, 0.01), top])
-	return {"feet": feet, "fields": fields, "heads": heads, "crowns": crowns, "posts": posts, "plinths": plinths}
+	return {"feet": feet, "fields": fields, "heads": heads, "crowns": crowns, "posts": posts, "plinths": plinths, "kerbs": kerbs}
 
 
 static func foot(edge: PackedFloat32Array, side: int, stretch: Vector2, scale: float) -> float:
@@ -186,6 +202,8 @@ static func build(tool: SurfaceTool, plan: Dictionary, uv: Vector2) -> void:
 	tool.set_uv(uv)
 	for field: Array in TypedRead.arr(grade, "fields"):
 		course(tool, section_of(plan, field[0], field[1], field[2]), field[3], field[4], BODY, 0.82)
+	for kerb: Array in TypedRead.arr(grade, "kerbs"):
+		course(tool, section_of(plan, kerb[0], kerb[1], kerb[2]), kerb[3], kerb[4], KERB, 0.88)
 	for head: Array in TypedRead.arr(grade, "heads"):
 		course(tool, section_of(plan, head[0], head[1], head[2]), head[3], head[4], BODY, 0.88)
 	for crown: Array in TypedRead.arr(grade, "crowns") + TypedRead.arr(grade, "heads"):
@@ -195,7 +213,7 @@ static func build(tool: SurfaceTool, plan: Dictionary, uv: Vector2) -> void:
 		var section := section_of(plan, plinth[0], plinth[1], plinth[2])
 		var run: Vector3 = section[1] - section[0] + Vector3.UP * (plinth[4] - plinth[3])
 		tool.set_color(Color(0.9, 0.9, 0.9))
-		HouseKitCrown.append_box(tool, Vector3.ONE, Transform3D(Basis(run, Vector3.UP * PLINTH, section[2] * CROWN),
+		HouseKitCrown.append_box(tool, Vector3.ONE, Transform3D(Basis(run, Vector3.UP * PLINTH, -section[2] * CROWN),
 			section[0] + run * 0.5 - section[2] * CROWN * 0.5 + Vector3.UP * (plinth[3] + PLINTH * 0.5)))
 	for post: Array in TypedRead.arr(grade, "posts"):
 		var section := section_of(plan, post[0], post[1], post[1])

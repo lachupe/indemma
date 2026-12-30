@@ -55,7 +55,7 @@ func hall_on_a_ramp(room: String, plan: Dictionary, edge: PackedFloat32Array, ma
 			check(is_nan(foot) or foot * scale <= Graded.floor_at(edge, station), "A pier of %s stands on the ramp" % room)
 	for head: Array in TypedRead.arr(grade, "heads"):
 		for step: int in range(1, 12):
-			for out: float in [6.7, 6.9, 7.3, 7.7, 7.9]:
+			for out: float in [6.7, 6.9, 7.3, 7.7, 7.8]:
 				var point := Graded.at(int(head[0]), lerpf(float(head[1]), float(head[2]), step / 12.0), out)
 				var from := point + Vector3.UP * Graded.floor_at(edge, point) / scale
 				var clear := MeshRays.over(faces, Basis(Vector3.UP, -turn * PI / 2.0) * from) * scale

@@ -1560,15 +1560,14 @@ func over_ramps(around: String, reach: float, levels: Array[int], most: int, res
 			edge.append(room)
 			if layout.storey_of(room) not in levels:
 				past[room] = 0 if ground.on_slope(room) else 1
-	var near := Vector2.ONE * reach / Grid.SIZE
-	var sight := Rect2(layout.centre_of(around) - near, near * 2.0)
+	var sight := layout.rect_of(around).grow(reach / Grid.SIZE)
 	while not edge.is_empty():
 		var room: String = edge.pop_front()
 		for side: int in 4:
 			for to: String in catalogue.known_outgoing(room, Grid.SIDES[side]):
 				var ramp := ground.on_slope(room) or ground.on_slope(to)
 				if to in result or past.get(room, 0) >= PAST_RAMP or not (ramp or past.has(room)) or layout.storey_of(to) in levels \
-						or to not in layout.beside(room, side) or layout.undrawn(to) or layout.deathtrap(to) or not sight.intersects(layout.rect_of(to)):
+						or to not in layout.beside(room, side) or layout.undrawn(to) or layout.deathtrap(to) or not (ground.on_slope(room) or sight.intersects(layout.rect_of(to), true)):
 					continue
 				if result.size() >= most:
 					return
