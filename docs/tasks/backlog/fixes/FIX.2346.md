@@ -81,3 +81,7 @@ Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6
 ## Decisions and evidence
 
 30 Dec: the fifth try, both cures together (fix/2346-passage-both-1229 @ 899d6f4ab3), failed on the pictures: still black at 11595 and 1384, and darker than before at 7349 by day. Agreed beforehand with the user: stop here, the openings stay as they are. Never land any fix/2346-* branch: an older commit in them carries an untrue Fixes and Changelog line. Findings: storage/topics/bugfixing-1224b/2346-findings.md, round 5.
+
+## Note 2026-12-30
+
+On main dd87acf460: 11595 north no longer black (a boulder before a stone wall); 1384 north is still a flat black shape (caves-sheet-1.jpg).
