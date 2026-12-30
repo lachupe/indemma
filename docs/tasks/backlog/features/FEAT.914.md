@@ -25,14 +25,15 @@ Asked the same day whether players should share oak sightings with each other: "
 Outcome: trees listed among a room's objects are treated as things that can come and go. The majestic oak is its own kind: easy to
 notice in the room, its sightings remembered on the player's own machine (room, time, whether the branch was on it).
 
-Constraint: a sighting is never sent to the server and never shown to another player (the user, 2026-12-30).
+Constraint: no other player learns of a sighting (the user, 2026-12-30). An examined room object is sent with its rooms and can reach
+the shipped data/items/items.json (item_database.gd record_object()); for the majestic oak that way must be closed too.
 
 ## Acceptance
 
 - A majestic oak in the live room contents is drawn, marked as special and remembered with room, time and branch or no branch.
 - When its line is gone from the room, the tree is gone and its last sighting stays.
 - An ordinary tree line is not marked as special.
-- No sighting enters the outbox.
+- No oak sighting enters the outbox, an examined oak's room included.
 
 ## Validation
 

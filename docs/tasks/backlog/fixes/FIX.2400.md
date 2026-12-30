@@ -30,6 +30,13 @@ Request: the user, 2026-12-30, in chat, on reviewing pushed play data:
 > * sources.seen.flags: ["hidden"]
 > Also this is very dynamic no need to push updates every time for this flag
 
+> * sources.seen.flags: ["opponent"]
+> And this might be side dependent
+
+On the object record of "A graceful and slender tree grows here." (its description, line and rooms):
+
+> This is a much more important info, we may use it
+
 Outcome:
 1. An examine reply is split once, where it is filed: the description; the condition line, not kept; the equipment, kept as its own field.
 2. `sources.seen` (rooms, room lines, flags, labels, names, first day) stays on the player's machine and never enters an update.
@@ -37,7 +44,7 @@ Outcome:
 3. Older clients keep sending the old shape: tools/finds_updates.py drops their sightings and splits their descriptions by the same rule.
 4. The shipped data/mobs/mobs.json is cleaned by the same rule.
 
-Not in this ticket: what is sent of items, objects and exits.
+Unchanged: a room object is still sent with its line, description and rooms. Items and exits are not in this ticket.
 
 ## Acceptance
 
