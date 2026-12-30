@@ -1107,3 +1107,18 @@ func read_the_sign() -> void:
 	check(card.up() and card.key == 1 and second != null and second.text == "Mind the step.",
 		"with two signs in the room the reading stands on the sign whose card is up: %d %s" % [card.key, card.text()])
 	card.close()
+	await marked_with_no_place()
+
+func marked_with_no_place() -> void:
+	contents([thing(0, "A long sword has been left here.", "a long sword")])
+	var pile: Node3D = card.pile
+	card.pile = null
+	await settle(60)
+	check(card.open(ThingCard.THING, 0, false, true) and not card.subject_rect().has_area(),
+		"a thing with no drawn model or pile has its card opened by the mark, with no place on screen: %s" % card.subject_rect())
+	await settle(4)
+	check(card.up(), "and it stays while the view is still")
+	app.rig.yaw += 0.3
+	await settle(4)
+	check(not card.up(), "the camera moving closes it")
+	card.pile = pile
