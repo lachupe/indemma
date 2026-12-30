@@ -8,18 +8,58 @@ const RADIUS := 2.45
 const LENGTH_SCALE := 0.5
 const WALK := 1.52
 const LEAF := 0.56
+const GREEN := "res://assets/house_parts/rivendell_green/green-wall-ivy.glb"
+const GREEN_KEY := "house_parts/rivendell_green/green-wall-ivy"
+const LIGHTER := Color(1.18, 1.18, 1.1)
+const SHEET := 1024.0
+const SPRAY := Vector2(206, 280)
+const SPRAY_AT: Array[Vector2] = [Vector2(5, 295), Vector2(221, 295), Vector2(437, 295), Vector2(653, 295)]
+const BLOSSOM := Vector2(150, 136)
+const BLOSSOM_AT: Array[Vector2] = [Vector2(869, 5), Vector2(869, 295)]
+const OUTLINE: Array[Vector2] = [Vector2(-0.88, 0.2), Vector2(-1.0, 0.45), Vector2(-0.99, 0.74), Vector2(-0.84, 0.96),
+	Vector2(-0.48, 1.09), Vector2(0.0, 1.13), Vector2(0.48, 1.09), Vector2(0.84, 0.96), Vector2(0.99, 0.74),
+	Vector2(1.0, 0.45), Vector2(0.88, 0.2)]
+const STATION := 0.16
+const SPRAYS := 900
+const END_SPRAYS := 22
+const FLOWERS := 46
+const SPRAY_SIZE := Vector2(0.32, 0.42)
+const FLOWER_SIZE := Vector2(0.3, 0.27)
+const SPRAY_LIFT := 0.1
+const SHADE := "4a6636"
+const SUNLIT := "86a55c"
+const GOLDEN := 0.618034
+const PLASTIC := 0.754878
+
+class Growth extends RefCounted:
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colours := PackedColorArray()
+	var places := PackedVector2Array()
+	var indices := PackedInt32Array()
+
+	func face(a: int, b: int, c: int) -> void:
+		var across := (points[b] - points[a]).cross(points[c] - points[a])
+		var outward := normals[a] + normals[b] + normals[c]
+		indices.append_array(PackedInt32Array([a, c, b] if across.dot(outward) > 0.0 else [a, b, c]))
+
+	func arrays() -> Array:
+		var data := Array()
+		data.resize(Mesh.ARRAY_MAX)
+		data[Mesh.ARRAY_VERTEX] = points
+		data[Mesh.ARRAY_NORMAL] = normals
+		if not colours.is_empty():
+			data[Mesh.ARRAY_COLOR] = colours
+		if not places.is_empty():
+			data[Mesh.ARRAY_TEX_UV] = places
+		data[Mesh.ARRAY_INDEX] = indices
+		return data
 
 static func build(deck: Node3D) -> void:
 	var road := SurfaceTool.new()
 	var border := SurfaceTool.new()
-	var foliage := SurfaceTool.new()
-	var shoots := SurfaceTool.new()
-	var blossom := SurfaceTool.new()
-	for tool: SurfaceTool in [road, border, foliage, shoots, blossom]:
+	for tool: SurfaceTool in [road, border]:
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var points := PackedVector3Array()
-	var faces := PackedInt32Array()
-	BarrierRocks.icosphere(points, faces, 0)
 	var path: Array[Vector3] = []
 	var edges: Array[Vector3] = []
 	for i: int in 4:
@@ -48,22 +88,130 @@ static func build(deck: Node3D) -> void:
 			var start := a + (left + u) * side
 			var end := b + (right + v) * side
 			ribbon(border, start, end, u, v, -0.49, 0.22, caps)
-			ribbon(foliage, start, end, u, v, 0.22, 1.16, caps)
-			var tip := start.lerp(end, 0.5)
-			for j: int in 3:
-				var seed := i * 7.3 + j * 2.1 + side
-				var crown := tip + (u + v) * (j - 1) * 0.42
-				crown.y = 1.14 + 0.09 * sin(seed)
-				tuft(shoots if sin(seed * 3.0) > 0 else foliage, crown, 0.32, points, faces)
-				if i >= path.size() - 10:
-					tuft(blossom, crown + Vector3.UP * 0.28, 0.09, points, faces)
 	deck.set_meta(ObjectBridges.WIDTH_META, 1.2)
 	deck.set_meta(ObjectBridges.RECT_META, Rect2(ELBOW * LENGTH_SCALE, -0.6, (LANDING - ELBOW) * LENGTH_SCALE, 1.2))
 	Span.add(deck, Span.ROAD_NODE, road, HouseScans.shared_for("white_stone", "f7f2e3", Palette.HOUSE_WALL))
 	Span.add(deck, "Edging", border, HouseScans.shared_for("pale_ashlar", "d2ccbe", Palette.HOUSE_WALL))
-	Span.add(deck, "Hedges", foliage, Palette.shade(null, Color("386537")))
-	Span.add(deck, "Shoots", shoots, Palette.shade(null, Color("70964b")))
-	Span.add(deck, "Blossom", blossom, Palette.shade(null, Color("ffdbb0")))
+	var body := Growth.new()
+	var leaves := Growth.new()
+	for side: float in [-1.0, 1.0]:
+		var line := PackedVector3Array()
+		var half := PackedVector3Array()
+		for i: int in path.size():
+			var u := edges[i].normalized() * (LEAF * 0.5)
+			line.append(scaled(path[i] + (edges[i] + u) * side))
+			half.append(scaled(u) * side)
+		grow_body(body, line, half)
+		grow_leaves(leaves, line, half)
+	part(deck, "Hedges", body, MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE | MaterialLibrary.CULL_OFF))
+	var green := CaveKit.loaded(GREEN_KEY, GREEN)
+	var painted := green.surface_get_material(0) as StandardMaterial3D if green != null else null
+	if painted != null:
+		var shown := part(deck, "Leaves", leaves, MaterialLibrary.darkened(painted, LIGHTER))
+		DrawReach.none(shown)
+
+static func part(deck: Node3D, label: String, growth: Growth, material: Material) -> MeshInstance3D:
+	var mesh := ArrayMesh.new()
+	GpuReadback.add_surface(mesh, Mesh.PRIMITIVE_TRIANGLES, growth.arrays())
+	var shown := MeshInstance3D.new()
+	shown.name = label
+	shown.mesh = mesh
+	shown.material_override = material
+	deck.add_child(shown)
+	return shown
+
+static func length_of(line: PackedVector3Array) -> float:
+	var length := 0.0
+	for i: int in line.size() - 1:
+		length += line[i].distance_to(line[i + 1])
+	return length
+
+static func along(line: PackedVector3Array, half: PackedVector3Array, distance: float) -> Array[Vector3]:
+	var left := distance
+	for i: int in line.size() - 1:
+		var step := line[i + 1] - line[i]
+		var length := step.length()
+		if left <= length or i == line.size() - 2:
+			var t := clampf(left / length, 0.0, 1.0)
+			return [line[i] + step * t, half[i].lerp(half[i + 1], t), step / length]
+		left -= length
+	return [line[0], half[0], Vector3.RIGHT]
+
+static func skin(spot: Array[Vector3], distance: float, share: float) -> Array[Vector3]:
+	var at := share * (OUTLINE.size() - 1)
+	var knot := mini(floori(at), OUTLINE.size() - 2)
+	var shape := OUTLINE[knot].lerp(OUTLINE[knot + 1], at - knot)
+	var swell := 1.0 + 0.045 * sin(distance * 2.9) + 0.025 * sin(distance * 6.7 + 1.0)
+	var out := spot[1]
+	var point := spot[0] + out * (shape.x * swell)
+	point.y = OUTLINE[0].y + (shape.y - OUTLINE[0].y) * swell
+	var normal := (out.normalized() * shape.x + Vector3.UP * (1.2 * smoothstep(0.55, 1.13, shape.y))).normalized()
+	return [point, normal]
+
+static func grow_body(body: Growth, line: PackedVector3Array, half: PackedVector3Array) -> void:
+	var length := length_of(line)
+	var stations := ceili(length / STATION)
+	var ring := OUTLINE.size()
+	var first := body.points.size()
+	for i: int in stations + 1:
+		var distance := length * i / stations
+		var spot := along(line, half, distance)
+		for k: int in ring:
+			var here := skin(spot, distance, float(k) / (ring - 1))
+			body.points.append(here[0])
+			body.normals.append(here[1])
+			body.colours.append(Color(SHADE).lerp(Color(SUNLIT), smoothstep(0.2, 1.1, here[0].y)))
+			if i > 0 and k > 0:
+				var now := first + i * ring + k
+				body.face(now, now - 1, now - ring)
+				body.face(now - 1, now - ring - 1, now - ring)
+	for end: int in 2:
+		var spot := along(line, half, length * end)
+		var from := body.points.size()
+		for k: int in ring:
+			body.points.append(body.points[first + end * stations * ring + k])
+			body.normals.append(spot[2] * (end * 2.0 - 1.0))
+			body.colours.append(body.colours[first + end * stations * ring + k])
+			if k > 1:
+				body.face(from, from + k - 1, from + k)
+
+static func grow_leaves(leaves: Growth, line: PackedVector3Array, half: PackedVector3Array) -> void:
+	var length := length_of(line)
+	for i: int in SPRAYS:
+		var distance := length * (i + 0.5) / SPRAYS
+		var share := lerpf(0.02, 0.98, fposmod(i * GOLDEN, 1.0))
+		var here := skin(along(line, half, distance), distance, share)
+		var chance := fposmod(i * PLASTIC, 1.0)
+		var turn := (chance - 0.5) * lerpf(0.9, TAU, smoothstep(0.6, 0.95, here[1].y))
+		card(leaves, here[0], here[1], turn, SPRAY_SIZE * lerpf(0.85, 1.15, fposmod(i * PLASTIC * 7.0, 1.0)), SPRAY_AT[i % 4], SPRAY, SPRAY_LIFT)
+	for end: int in 2:
+		var spot := along(line, half, length * end)
+		for i: int in END_SPRAYS:
+			var at := spot[0] + spot[1] * (0.75 * (fposmod(i * GOLDEN, 1.0) * 2.0 - 1.0))
+			at.y = lerpf(0.28, 0.95, (i + 0.5) / END_SPRAYS)
+			card(leaves, at, spot[2] * (end * 2.0 - 1.0), fposmod(i * PLASTIC, 1.0) - 0.5, SPRAY_SIZE, SPRAY_AT[i % 4], SPRAY, SPRAY_LIFT)
+	for i: int in FLOWERS:
+		var spread := fposmod(i * GOLDEN, 1.0)
+		var distance := length * (spread if i % 3 > 0 else 1.0 - 0.18 * spread)
+		var here := skin(along(line, half, distance), distance, lerpf(0.18, 0.82, fposmod(i * PLASTIC, 1.0)))
+		card(leaves, here[0] + here[1] * 0.07, here[1], i * 2.4, FLOWER_SIZE, BLOSSOM_AT[i % 2], BLOSSOM, 0.0)
+
+static func card(leaves: Growth, at: Vector3, normal: Vector3, turn: float, size: Vector2, corner: Vector2, extent: Vector2, lift: float) -> void:
+	var climb := Vector3.UP - normal * normal.y
+	if climb.length() < 0.2:
+		climb = Vector3.RIGHT - normal * normal.x
+	climb = climb.normalized().rotated(normal, turn)
+	var wide := climb.cross(normal) * (size.x * 0.5)
+	var tall := (climb + normal * lift).normalized() * size.y
+	var low := at - tall * 0.45 + normal * 0.03
+	var lit := (normal + Vector3.UP * 0.6).normalized()
+	var first := leaves.points.size()
+	for spot: Vector2 in [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]:
+		leaves.points.append(low + wide * (spot.x * 2.0 - 1.0) + tall * (1.0 - spot.y))
+		leaves.normals.append(lit)
+		leaves.places.append((corner + extent * spot) / SHEET)
+	leaves.face(first, first + 1, first + 2)
+	leaves.face(first, first + 2, first + 3)
 
 static func scaled(point: Vector3) -> Vector3:
 	return Vector3(point.x * LENGTH_SCALE, point.y, point.z)
@@ -82,10 +230,3 @@ static func ribbon(tool: SurfaceTool, a: Vector3, b: Vector3, u: Vector3, v: Vec
 		BridgeAbutment.quad(tool, p, s, s + up, p + up, (s - p).cross(up).normalized())
 	if caps > 0:
 		BridgeAbutment.quad(tool, q, r, r + up, q + up, up.cross(r - q).normalized())
-
-static func tuft(tool: SurfaceTool, center: Vector3, radius: float, points: PackedVector3Array, faces: PackedInt32Array) -> void:
-	var turn := Basis(Vector3.UP, center.x + center.z)
-	for i: int in range(faces.size() - 1, -1, -1):
-		var normal := turn * points[faces[i]]
-		tool.set_normal(Vector3(normal.x / LENGTH_SCALE, normal.y, normal.z).normalized())
-		tool.add_vertex(scaled(center + normal * radius))
