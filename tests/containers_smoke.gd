@@ -392,6 +392,7 @@ func fallen_checks() -> void:
 	var kept: Array[RoomCorpses.Corpse] = app.occupants.corpses.here
 	check(kept.size() == 1 and kept[0].name == "rooster" and kept[0].place.distance_to(where) < 0.05 and kept[0].view == fowl,
 		"the rooster that died is remembered where it fell, with its body")
+	await snap("MAPEDIT.1794-1-fresh-corpse-no-look")
 	var pointed: Dictionary = {}
 	var kind: String = app.commands.object_at(aim(fowl), false, pointed)
 	check(kind == "item" and pointed.get("item") == "corpse" and pointed.get("fallen") == "corpse of Rooster",
@@ -402,6 +403,7 @@ func fallen_checks() -> void:
 	press.position = aim(fowl)
 	link.sent.clear()
 	check(app.commands.mouse(press) and link.sent == ["examine corpse"], "and a left click examines it: %s" % [link.sent])
+	await snap("MAPEDIT.1794-2-after-click")
 	app.camera_controller.third_person()
 	app.camera_controller.set_third_mouse_look(true)
 	await settle()
@@ -427,6 +429,7 @@ func fallen_checks() -> void:
 		"and lies where the rooster fell, %.2f units away" % flat_away(drawn.global_position, where))
 	check(not fowl in app.occupants.views.values() and app.occupants.figure_at(aim(fowl), app.rig.camera) < 0, "and is nobody to be targeted")
 	check(not view.shown[0].has("ring"), "with no ring round it")
+	await snap("MAPEDIT.1794-3-after-look")
 	var plate: Nameplate = view.shown[0].get("label")
 	check(plate != null and plate.title == "corpse of Rooster",
 		"and says whose it is: %s" % (plate.title if plate != null else "nothing"))

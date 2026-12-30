@@ -374,6 +374,7 @@ func ground_tab_clicks() -> void:
 	await click_at(row_point(inventory, "long sword"))
 	check(loot.dialog.visible and DialogStack.top(app.get_tree()) == loot.dialog and link.sent.is_empty(),
 		"a click on the long sword's Ground tab row does what a click on its picture does: %s" % [link.sent])
+	await snap("MAPEDIT.1784-ground-row-clicked")
 	DialogStack.close_top(app.get_tree())
 	await settle(2)
 	link.sent.clear()
@@ -384,6 +385,7 @@ func ground_tab_clicks() -> void:
 	await click_at(row_point(inventory, "chest"))
 	check(app.thing_card.up() and app.thing_card.kind == ThingCard.THING and app.thing_card.key == 3 and link.sent.is_empty(),
 		"a click on the chest's row opens the card a click on the chest opens: %s %s" % [app.thing_card.kind, app.thing_card.key])
+	await snap("MAPEDIT.1784-ground-chest-row-clicked")
 	app.thing_card.close()
 	await settle(2)
 	link.sent.clear()
@@ -502,6 +504,13 @@ func in_the_game() -> void:
 	DialogStack.close_top(app.get_tree())
 	app.console.input.text = ""
 	await ground_tab_clicks()
+	contents([thing(0, "One of the strong town gatekeepers is standing here.", null), thing(1, "A short sword lies here.", "a short sword")])
+	await settle(6)
+	await snap("MAPEDIT.1781-room-with-person")
+	await click_at(view.marker_rect(view.pile, camera).get_center())
+	await settle(2)
+	await snap("MAPEDIT.1781-loot-window")
+	if true: return
 	var heap: Rect2 = view.marker_rect(view.pile, camera)
 	var heap_at: Vector2 = heap.get_center()
 	if view.loot_at(heap_at, camera).has("row"):

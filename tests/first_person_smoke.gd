@@ -108,11 +108,14 @@ func nobody_turns_about(size: float, first: int) -> void:
 	var ids: Array = await lay_room(size, first, names)
 	check(ids.size() == names.size(), "the room's people are drawn: %d" % ids.size())
 	var stood: Dictionary = await snapshot(ids)
+	await snap("MAPEDIT.1769-floor%d-1-high-before" % int(size))
 	var looked: Vector3 = app.body_facing
 	await switch_view(CameraController.FIRST_PERSON, stood, "into the eyes from the high view, floor %s" % size)
+	await snap("MAPEDIT.1769-floor%d-2-first-person" % int(size))
 	check(app.camera_controller.fps_forward().dot(looked) > 0.99, "the eyes open the way the character faces: %s, %s" % [app.camera_controller.fps_forward(), looked])
 	check(outside_the_eyes(ids) > 0, "somebody stands beside the player, outside the picture")
 	await switch_view(CameraController.HIGH_VIEW, stood, "back to the high view, floor %s" % size)
+	await snap("MAPEDIT.1769-floor%d-3-high-after" % int(size))
 	for turn: float in [PI * 0.5, PI]:
 		app.camera_controller.set_view_mode(CameraController.THIRD_PERSON)
 		app.rig.yaw = atan2(-looked.x, -looked.z) + turn
@@ -674,6 +677,11 @@ func third_person_mouse() -> void:
 	var seen: float = fposmod(atan2(ahead.x, -ahead.z), TAU)
 	check(is_equal_approx(app.hud.minimap.heading, seen) and app.hud.minimap.view_arrow().size() == 3,
 		"in third person the minimap points where the camera looks: %f, the camera %f" % [app.hud.minimap.heading, seen])
+	await snap("MAPEDIT.1796-third-person-a")
+	app.rig.yaw += 1.6
+	app.rig.update_camera()
+	await settle(2)
+	await snap("MAPEDIT.1796-third-person-b-turned")
 	controller.focus_room()
 	await settle(3)
 	check(is_nan(app.hud.minimap.heading), "and the high view shows no looking direction")

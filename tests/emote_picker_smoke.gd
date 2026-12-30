@@ -74,6 +74,7 @@ func picker_checks(panel: ConsolePanel) -> void:
 	var picker: EmotePicker = panel.emotes
 	var tall: float = picker.size.y
 	picture_check(picker.hint.text.is_empty(), "no name is shown before one is hovered or chosen: " + picker.hint.text)
+	await snap("MAPEDIT.1771-picker-nothing-pointed-at")
 	picker.buttons[3].mouse_entered.emit()
 	picture_check(picker.hint.text == picker.buttons[3].tooltip_text, "a hovered smiley is named: " + picker.hint.text)
 	picker.buttons[3].mouse_exited.emit()

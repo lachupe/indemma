@@ -305,6 +305,7 @@ func run() -> void:
 	frame.show_vitals(vitals)
 	check(frame.hp.known and frame.hp.figures == "44/44" and not frame.hp.estimated and frame.hp.word == "Healthy"
 		and near(frame.hp.target, 1.0), "hit points written as figures in the bar: %s %s" % [frame.hp.figures, frame.hp.word])
+	await snap("MAPEDIT.1790-full")
 	check(near(frame.hp.level, 1.0), "a first report fills the bar at once rather than draining it")
 	check(frame.mana.figures == "30/60" and frame.mana.word == "Hot" and near(frame.mana.target, 0.5), "mana: %s %s" % [frame.mana.figures, frame.mana.word])
 	check(frame.moves.figures == "20/120" and frame.moves.word == "Slow", "moves are worded by points, as MUME does: %s" % frame.moves.word)
@@ -326,6 +327,7 @@ func run() -> void:
 	check(frame.hp.level < 0.9, "and keeps draining: %f" % frame.hp.level)
 	await create_timer(1.5).timeout
 	check(near(frame.hp.level, frame.hp.target, 0.002) and not frame.hp.is_processing(), "then settles and stops redrawing: %f" % frame.hp.level)
+	await snap("MAPEDIT.1790-low")
 
 	# Dying turns the bar black; a death, and the character back in Mandos at "awful", turns it red.
 	check(not frame.hp.dying, "not dying at bad")

@@ -404,6 +404,10 @@ func _season(args: PackedStringArray) -> String:
 func _graphics(args: PackedStringArray) -> String:
 	if args.size() != 2:
 		return "#graphics needs a row and a value"
+	if args[0] == "anti_aliasing":
+		AntiAliasing.lay(tree.root, args[1])
+		events.mark()
+		return ""
 	var ok: bool = false
 	if args[0] == GraphicsSettings.ATMOSPHERE_KEY:
 		ok = GraphicsSettings.set_live_atmosphere(args[1])

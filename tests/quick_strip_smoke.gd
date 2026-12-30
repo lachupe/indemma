@@ -183,7 +183,7 @@ func run() -> void:
 	await the_room_under_it()
 	await off_again()
 	nothing_by_itself()
-	offers_for_needs()
+	await offers_for_needs()
 	hud.queue_free()
 	await settle(3)
 	await the_menu()
@@ -214,6 +214,7 @@ func offers_for_needs() -> void:
 	var drink: Array = offered.call()
 	check(drink.size() == 1 and str(drink[0]).begins_with("Drink · ") and ran.is_empty(),
 		"a water skin on the belt is offered and nothing is sent: %s %s" % [drink, ran])
+	await snap("MAPEDIT.1792-thirsty-offer")
 	if drink.size() == 1:
 		hud.quick.press(str(drink[0]))
 		check(ran == ["drink equipment." + str(drink[0]).trim_prefix("Drink · ")],

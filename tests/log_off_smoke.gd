@@ -287,11 +287,14 @@ func run() -> void:
 	var windows: TradeWindows = app.contexts.ui.trade_windows() as TradeWindows
 	windows.open_inn("The innkeeper")
 	await settle()
+	await snap("MAPEDIT.1773-inn-window")
+	await settle()
 	windows.inn.quit_button.pressed.emit()
 	await settle()
 	check(windows.inn.quit_button.text == "Quit now" and not windows.inn.visible and dialog.visible and dialog.step == "quit1"
 		and dialog.text.text == LogOffDialog.QUIT_WARNING and typed().is_empty(),
 		"the inn's Quit now asks the first confirmation and sends nothing: '%s' %s" % [dialog.step, link.sent])
+	await snap("MAPEDIT.1773-after-quit-now")
 	dialog.quit_button.pressed.emit()
 	check(dialog.step == "quit1", "a double click does not pass the warning")
 	dialog.cancel_button.pressed.emit()

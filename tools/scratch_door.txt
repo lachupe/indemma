@@ -1,0 +1,15 @@
+#hour 12.5
+#weather clear
+#goto 123232
+#cam pose 1232 15.79 222.65 0 45.8
+#graphics anti_aliasing smaa
+#shot FIX.1964-smaa
+#graphics anti_aliasing msaa
+#shot FIX.1964-msaa
+#cam pose 1232.05 15.79 222.65 0 45.8
+#shot FIX.1964-msaa-step
+#graphics anti_aliasing smaa
+#shot FIX.1964-smaa-step
+#hud show
+#open settings graphics
+#shot FIX.1964-settings

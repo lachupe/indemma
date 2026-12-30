@@ -275,6 +275,8 @@ func click_each(how: String, high: Dictionary, behind_body: bool) -> void:
 			var kind: String = app.commands.object_at(at, app.camera_controller.look.looking, pointed)
 			check(kind == kinds[thing], "%s: it is under the pointer: '%s' %s" % [what, kind, pointed])
 			await press_at(at, button)
+			if how == FIRST and not behind_body and thing in ["person", "corpse", "object on the ground", "door"]:
+				await snap("%s-first-person-%s-%s" % ["MAPEDIT.1783" if button == MOUSE_BUTTON_LEFT else "MAPEDIT.1786", "left" if button == MOUSE_BUTTON_LEFT else "right", thing.replace(" ", "-")])
 			var got: Dictionary = happened()
 			if behind_body:
 				check(app.commands.own_figure_at(at, root.get_camera_3d()), "%s: the body stayed there" % what)

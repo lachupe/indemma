@@ -475,6 +475,7 @@ func check_get_unrecognised(arrived: bool, tracked: bool = false) -> void:
 		await create_timer(0.1).timeout
 	check(window.status.text.begins_with("State refreshed.") and window.status.text.contains("timed out") != arrived,
 		"unrecognised get, %s: %s" % ["the thing came" if arrived else "nothing came", window.status.text])
+	await snap("MAPEDIT.1785-%s" % ("helmet-came" if arrived else "nothing-came"))
 	check(not tracked or read_tracked, "unrecognised get: a tracked read finished before the listing")
 	inventory.close()
 	state(0)
@@ -1057,7 +1058,7 @@ func check_loot() -> void:
 	check_get_all()
 	check_ground_in_fight()
 	check_bounded_containers()
-	check_waiting_look()
+	await check_waiting_look()
 	state(0)
 
 func check_waiting_look() -> void:
@@ -1082,6 +1083,7 @@ func check_waiting_look() -> void:
 	inventory.window.choose_tab(inventory.window.tab_ids().find("carried|sack|1"), true)
 	check(link.sent.size() == before and inventory.window.container_note.text == "Contents not loaded · waiting to look inside",
 		"a tab opened while a read is out says it waits: %s" % inventory.window.container_note.text)
+	await snap("MAPEDIT.1777-waiting")
 	feed("MMapper.Char.Command", {"id": "beforesack", "status": "observed"})
 	inventory.process_frame_work(0.1)
 	check(link.sent.size() > before and str(link.sent.back()).begins_with("examine "), "and looks by itself once it may: %s" % str(link.sent.slice(before)))
@@ -1094,6 +1096,10 @@ func check_waiting_look() -> void:
 	inventory.window.choose_tab(inventory.window.tab_ids().find("carried|sack|1"), true)
 	check(link.sent.size() == before and inventory.window.container_note.text == "Empty",
 		"a container looked into and empty says Empty at once: %s" % inventory.window.container_note.text)
+	await snap("MAPEDIT.1777-empty")
+	inventory.model.set_container({"keyword": "sack", "where": "carried", "items": [thing("a ruby"), thing("a small key"), thing("a white mushroom")], "closed": false, "listingMode": "grouped"})
+	inventory.window.refresh()
+	await snap("MAPEDIT.1777-content")
 	inventory.model.set_container({"keyword": "sack", "where": "carried", "items": [], "closed": true})
 	inventory.window.update_storage_note()
 	check(inventory.window.container_note.text == "Contents not loaded · container is closed",

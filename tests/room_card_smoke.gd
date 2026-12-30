@@ -817,7 +817,7 @@ func in_the_game() -> void:
 		and people.mouse_filter == Control.MOUSE_FILTER_STOP, "the rows carry words only: no tooltip of their own, nor the card's")
 	await undrawn_checks(info)
 	await sighting_checks(app as MapExplorer, info)
-	position_checks(app as MapExplorer, info)
+	await position_checks(app as MapExplorer, info)
 
 func sighting_checks(world: MapExplorer, info: InfoBar) -> void:
 	contents([])
@@ -893,6 +893,8 @@ func position_checks(world: MapExplorer, info: InfoBar) -> void:
 	ui.status.told.disconnect(hear)
 	check(world.body_view.body_room == "2" and told.filter(func(words: String) -> bool: return words.contains("MMapper")).is_empty(),
 		"a position going between tracked and confirmed says nothing: %s" % [told])
+	world.hud.set_view_mode("log", false)
+	await snap("MAPEDIT.1770-log-after-position-changes")
 	rebuilt.clear()
 	session.on_remote_position({"sync": {"how": MapMatch.SEARCHING}})
 	check(rebuilt == ["2"], "a search updates the list before returning: %s" % [rebuilt])

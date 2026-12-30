@@ -134,7 +134,7 @@ func run() -> void:
 	no_door()
 	one_door()
 	a_hidden_door()
-	several_doors()
+	await several_doors()
 	the_states()
 	a_refusal_learnt()
 	the_skills()
@@ -316,6 +316,7 @@ func several_doors() -> void:
 	hud.variables.door_value.remove_meta(&"action_flash")
 	hud.variables.refresh()
 	check(hud.variables.door_value.has_meta(&"action_flash"), "the door chip lights up when the door changes")
+	await snap("MAPEDIT.1795-door-set")
 	check(hud.variables.door_value.text == "door: u · exit" and row.command_of("open") == "open exit up",
 		"an explicit door selection is shared by Stats and the door actions")
 	check(row.next_door() and explicit[0] == "gate east" and row.selection_text() == "e · gate",

@@ -173,6 +173,7 @@ func question_in_game() -> void:
 	check(card.card.visible and card.question_line.text == "Are you sure you want to leave retirement?", "and the card shows it")
 	var labels: Array = card.choice_row.get_children().map(func(button: Node) -> String: return (button as Button).text)
 	check(labels == ["yes", "no"], "with MUME's own answers: %s" % [labels])
+	await snap("MAPEDIT.1651-question-card")
 	check("\n".join(app.console.lines_of("main")).contains("leave retirement"), "the line stays in the Transcript")
 	check(transport.written.is_empty(), "nothing goes to MUME while it waits: %s" % transport.written.get_string_from_ascii())
 	if labels.is_empty():

@@ -355,6 +355,7 @@ func picking_leaves_the_doll() -> void:
 		await process_frame
 	var doll: EquipmentDoll = window.doll
 	var still: Rect2 = doll.get_global_rect()
+	await snap("MAPEDIT.1780-1-before")
 	window.select_item(window.cell_for("inventory", 0))
 	window.feedback.add("You get a loaf of bread from a leather backpack.")
 	window.say("State refreshed. " + "You cannot carry that much weight at the moment. ".repeat(3))
@@ -362,6 +363,7 @@ func picking_leaves_the_doll() -> void:
 		await process_frame
 	check(window.action_bar.visible and doll.get_global_rect() == still,
 		"picking a thing and MUME's answers leave the doll its size: %s, was %s" % [doll.get_global_rect(), still])
+	await snap("MAPEDIT.1780-2-row-chosen-and-messages")
 	window.clear_selection()
 	window.feedback.clear()
 	window.say("")
