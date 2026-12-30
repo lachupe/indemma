@@ -13,48 +13,31 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
-
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+“I guess you can start redesigning.” Prior direction “I really do not like all this uneven connections”
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- Align the yard, guild and shop above the northern street row, keep compact mansion east of yard with west wall bare. Fit internal plots on south bank per “Why not use the inner space instead?” Keep four pursuit circuits and the south gate.
+- Preserve exits, walls, circulation and passage through both river gates.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+Capture rooms: 11520 11517 11502
 
-## Edit and acceptance
+Use the 2026-12-29 Tharbad narrow-street study. The following table gives solved city coordinates. Use tools/place_by_hand.py for the hand layout. Verify both the separate frames and the resulting streets. Undo this batch by reverting its source changes.
 
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
-
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
-
-## Result and handoff
-
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
-
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+```
+room | before | after (SW x,y,width,height in space:tharbad; storey unchanged)
+11502 | [215.5, -196.5, 1.0, 1.0] | [215.75, -196.5, 0.75, 1.0]
+11504 | [214.5, -197.5, 1.0, 1.0] | [214.5, -197.5, 1.0, 0.75]
+11512 | [210.5, -196.5, 1.0, 1.5] | [210.5, -196.5, 1.0, 1.5]
+11515 | [214.5, -195.5, 1.0, 1.0] | [214.5, -195.25, 1.0, 0.75]
+11517 | [210.5, -195.0, 1.0, 0.75] | [210.5, -195.0, 1.0, 0.5]
+11519 | [208.5, -194.5, 1.5, 1.0] | [208.5, -194.5, 1.0, 1.0]
+11520 | [210.0, -194.25, 1.0, 0.75] | [209.5, -194.5, 1.0, 1.0]
+11521 | [211.0, -194.25, 1.5, 0.75] | [210.5, -194.5, 1.0, 1.0]
+11522 | [212.5, -194.5, 1.0, 1.0] | [211.5, -194.5, 2.0, 1.0]
+11555 | [210.5, -193.5, 1.0, 1.0] | [209.5, -193.5, 1.0, 1.0]
+11556 | [211.5, -193.5, 1.0, 1.0] | [210.5, -193.5, 1.0, 1.0]
+11557 | [209.5, -193.5, 1.0, 1.0] | [208.5, -193.5, 1.0, 1.0]
+```
