@@ -122,8 +122,9 @@ func _paint(things: Array[Thing]) -> void:
 				told.append(word)
 	for word: Variant in _told:
 		if is_instance_valid(word) and word not in told:
-			_tell(word, false)
-	for word: Variant in told:
+			var gone: Node = word
+			_tell(gone, false)
+	for word: Node in told:
 		_tell(word, true)
 	_told = told
 
