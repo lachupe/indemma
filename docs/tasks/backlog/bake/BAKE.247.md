@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding 2026-12-30
+
+Review of BAKE.241. bake/shared/surface_resume.py canonical() writes an array as its bytes. For an array of objects these bytes are places in memory, so the key differs in every run and the kept result is never read back, without a word. faf7023c9c and db9b02ebb8 cured one value (the word cliffs' names), not the cause. Wanted: canonical() raises on dtype.hasobject and names the part, after a look at which keys hold such an array today; a test for it.
