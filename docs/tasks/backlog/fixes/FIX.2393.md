@@ -10,9 +10,10 @@ verification: {"scenario": "big_places, map_smoke, hut_frontage, hand_lines_fres
 topic_plan: "self"
 fast_check: "tests.test_place_by_hand"
 deep_check: "map-smokes"
-implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac"]
 landed: "02b6a92d350c 2026-12-30"
 track: "Bugfixing"
+implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-30", "sha": "dd87acf460", "verdict": "land", "check": ["big_places_smoke", "hut_frontage_smoke", "hand_lines_fresh_smoke", "map_smoke", "test_readings_places.py"], "source": "<storage>/topics/bugfixing-1230/review-320.md", "landed": "02b6a92d350c 2026-12-30", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2393 — Map test reds after 0.6.0, next bake: stale layout record 119840, a hut evidence text, a hand line frame, Cold Entryway masonry (big_places, map_smoke, hut_frontage, hand_lines_fresh, readings_places)
@@ -77,3 +78,14 @@ map_smoke and test_readings_places.py are green (run scratch-bf-check-main-1230-
 ## Note 2026-12-30
 
 All five checks of this ticket are green on main dd87acf460: big_places, hut_frontage and hand_lines_fresh (run scratch-bf-check-main-1230-1230-233718-2585453), map_smoke and test_readings_places.py (run ...-230914-2068675). The 'failed' verdict came only from room 119840 printing the same; its fault was a stale layout record, which draws nothing, so no change on screen is expected.
+
+## Independent review 2026-12-30 · dd87acf460 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-30
+- sha: dd87acf460
+- verdict: land
+- check: big_places_smoke, hut_frontage_smoke, hand_lines_fresh_smoke, map_smoke, test_readings_places.py
+- source: <storage>/topics/bugfixing-1230/review-320.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
