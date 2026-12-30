@@ -13,10 +13,9 @@ deep_check: "pictures of 8036, 8037 and 8050 on the baked main"
 landed: "972d1fba14e7 2026-12-30"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes"]
 stage: "in-progress"
-branch: "fix/2238-fallen-stones-1230"
-worktree: "mume3d-me-heap"
-stage_note: "pictures of main 1f7e3df2f8 first: are the front panels over 8037's arch still mismatched?"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and small map fixes", "machine": "archalpha", "worktree": "mume3d-me-heap", "branch": "fix/2238-fallen-stones-1230", "started": "2026-12-30T20:40:02Z"}
+branch: "mapedit/1808-front-panels-1230"
+worktree: "mume3d-me-rvfront"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and small map fixes", "machine": "archalpha", "worktree": "mume3d-me-rvfront", "branch": "mapedit/1808-front-panels-1230", "started": "2026-12-30T20:47:09Z"}
 ---
 
 # MAPEDIT.1808 — Rivendell, match the front stone panels over the entrance arch
