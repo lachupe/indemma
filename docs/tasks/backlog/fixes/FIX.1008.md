@@ -237,3 +237,7 @@ Hobbiton entrance (1414) and the landing of FIX.1200. The pack stays open at P0 
 Rooms that need pictures on main (the coordinator's slot on the test machine; none taken here): 110713 after the bake that
 carries FIX.1200 (the ladder past the pier's west end, no stairs); 118101 (FIX.1233); 6859 (1392); 118096 (1382);
 15690, 9211, 9093 (FIX.1193, before work starts); 106590 (1410); 2423 (1414).
+
+## Note 2026-12-30
+
+Checked on 30 Dec by an independent reader (review-318.md): all 43 map reports, the 9 other listed items and the 13 cause tickets are done or superseded, nothing of the pack is open under no other ticket. So the condition the user set on 11 Dec is met; Bugfixing closes the pack on that condition, the user did not look at it again.
