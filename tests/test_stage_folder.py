@@ -142,10 +142,9 @@ class SameWorld(Worlds):
 
 
 class KeptPass(Worlds):
-    KEEP = {"store": "planes.land"}
-
     def setUp(self):
         super().setUp()
+        self.keep = {"store": "planes.land"}
         patch = mock.patch.dict(os.environ, {STORE_ENV: os.path.join(self.held.name, "store", "pieces.sqlite"), "MUME_BAKE_CALL_CACHE": "",
                                              "SCRATCH": os.path.join(self.held.name, "scratch")})
         patch.start()
@@ -177,7 +176,7 @@ class KeptPass(Worlds):
 
     def kept(self, world, seed, **values):
         said = []
-        answer = kept_pass(self.KEEP, "join", world, {"seed": seed, **values}, self.a_pass(world, seed), said.append)
+        answer = kept_pass(self.keep, "join", world, {"seed": seed, **values}, self.a_pass(world, seed), said.append)
         return answer, said
 
     def bytes_of(self, world):

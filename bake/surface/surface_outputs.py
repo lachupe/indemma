@@ -51,7 +51,7 @@ def plate_rims(C, workers):
     """{plate id: rim_of()} of every plate surface_documents() writes a rim of. C: the fork context, its plates final."""
     beds = getattr(C, "beds", {})
     places = [k for k, p in enumerate(C.plates) if p["kind"] != "bridge" and p["id"] not in beds]
-    return {C.plates[k]["id"]: rim for k, rim in zip(places, ctx.pmap(_rim_chunk, places, workers))}
+    return {C.plates[k]["id"]: rim for k, rim in zip(places, ctx.pmap(_rim_chunk, places, workers), strict=True)}
 
 
 def surface_documents(C, mode, rivers_report, rims):
