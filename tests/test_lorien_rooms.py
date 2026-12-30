@@ -12,11 +12,12 @@ sys.path[:0] = [str(ROOT)]
 
 import numpy as np  # noqa: E402
 
-from tools.house_lab import lorien_grounds, lorien_rooms, part_mesh  # noqa: E402
+from tools.house_lab import lorien_flowers, lorien_grounds, lorien_rooms, part_mesh  # noqa: E402
 from tools.house_lab.rivendell_landmarks import EXACT_PIECE_KEYS, exact_item_world_aabbs, stand_clear_is_free, write_glb  # noqa: E402
 
 KIT, HALF, PATH, REACH_UP = "lorien-rooms-1226", 8.0, 1.3, 2.4
 MADE_SIZE_KITS = (KIT, "lorien-flet-1224")
+FLOWER_KIT, CLUMP_TRIANGLES, ROOM_TRIANGLES = "lorien-flowers-1230", (400, 500), 30000
 LOW, MIDDLE, RAIL, BOLE, OPENING = 0.25, 2.2, 7.6, 4.0, 2.2
 FURNITURE = ("round-table", "flet-table", "flet-bench", "council-chair", "book-case", "reading-table", "rope-rail")
 DECK, WALL_FACE, WALL_TOP, TREE = 0.13, 0.6, 4.15, "trees_1119_mallorn"
@@ -109,6 +110,26 @@ class LorienRooms(unittest.TestCase):
                 self.assertEqual((Path(folder) / f"{name}.glb").read_bytes(), (lorien_rooms.FOLDER / f"{name}.glb").read_bytes(), name)
         for name in lorien_grounds.PARTS:
             self.assertEqual(lorien_grounds.made_part(name)[0], (lorien_grounds.FOLDER / f"{name}.glb").read_bytes(), name)
+
+    def test_every_flower_clump_is_the_one_its_tool_makes_and_is_small(self):
+        flowers = {row["path"].rsplit("/", 1)[1]: row for row in self.imported.values() if row.get("kit") == FLOWER_KIT}
+        self.assertEqual(set(flowers), {f"{name}.glb" for name in lorien_flowers.PARTS})
+        with tempfile.TemporaryDirectory() as folder:
+            for name in lorien_flowers.PARTS:
+                said = write_glb(Path(folder) / f"{name}.glb", lorien_flowers.made(name), name, "indemma-lorien-flowers", roughness=0.85)
+                self.assertEqual((Path(folder) / f"{name}.glb").read_bytes(), (lorien_flowers.FOLDER / f"{name}.glb").read_bytes(), name)
+                self.assertTrue(CLUMP_TRIANGLES[0] <= said["triangles"] <= CLUMP_TRIANGLES[1], (name, said["triangles"]))
+                self.assertAlmostEqual(said["size"][1], flowers[f"{name}.glb"]["height"], delta=0.001, msg=name)
+
+    def test_a_garden_room_stays_within_its_triangles(self):
+        counts = {}
+        for room, row in read("data/overlays/readings.json")["rooms"].items():
+            names = [name for line in row.get("hand", []) for name in line.get("pieces") or []]
+            if any(self.imported.get(name, {}).get("kit") == FLOWER_KIT for name in names):
+                for name in set(names) & set(self.imported):
+                    if name not in counts:
+                        counts[name] = part_mesh.triangles(part_mesh.read(ROOT / self.imported[name]["path"].removeprefix("res://")))
+                self.assertLessEqual(sum(counts.get(name, 0) for name in names), ROOM_TRIANGLES, room)
 
     def test_no_flower_of_a_garden_grows_on_its_paths(self):
         for piece, paths in (("lorien_garden_knot", lorien_grounds.knot_paths()), ("lorien_garden_fields", lorien_grounds.field_paths())):
