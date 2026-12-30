@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit track"
+verification: {"scenario": "Disjoint fractional rooms preserve the outer wall while genuine stacked rooms still suppress it"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_side_city_stacked tests.test_city_ring"
+deep_check: "Landing gate and baked town ring census after integration"
 ---
 
 # FIX.2301 — side_city stacked_town: integer cell check falsely suppresses outer edges on disjoint fractional rooms
