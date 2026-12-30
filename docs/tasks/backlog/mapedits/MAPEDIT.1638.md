@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1638"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 request_id: "dfa533f80b1877afdda694435c98a851"
 requested_at: "2026-12-29T14:06:17Z"
 reporter: "86c4c606"
@@ -14,12 +14,12 @@ verification: {"visual": "In room 117076 every wall face the camera can see has 
 topic_plan: "self"
 fast_check: "test_side_kits.py"
 deep_check: "picture of the reported view on the new bake"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "a9085d8c5e98", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-houses.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-stage: "handed-over"
-branch: "fix/reports-houses-1229@a9085d8c5e986a14640922b90f912626c2f81319"
-worktree: "mume3d-hs-walls"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-walls", "branch": "fix/reports-houses-1229@a9085d8c5e986a14640922b90f912626c2f81319", "started": "2026-12-29T19:31:04Z"}
+landed: "a9085d8c5e98 2026-12-30"
+landed_work: "a9085d8c5e98"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "a9085d8c5e98", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-houses.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "a9085d8c5e98 2026-12-30"}
+stage: "shots"
+stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: pictures after the next bake; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1638 — Am i stil loading or is the house broken?

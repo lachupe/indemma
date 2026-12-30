@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1611"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 request_id: "e212a1ce9adc9695698ec6a17cd10b8c"
 requested_at: "2026-12-29T00:13:50Z"
 reporter: "86c4c606"
@@ -13,13 +13,11 @@ verification: {"visual": "No blue square of ground north of 5944; the house stan
 topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "327227ec57af", "verdict": "land", "check": ["named_house_lid_smoke"], "remaining": "none", "source": "<storage>/tmp/hardening/review-1611b.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "7c9c9544-631c-59f0-8b4a-404938212f80", "85466093-9a85-4a40-b4b0-d794dca78c4d", "Hardening", "House kit partner", "Ten map edits 1227", "hardening-swarm"]
-stage: "handed-over"
-branch: "integration/reports-nextbake-1230@ba4b7dc7b3"
-worktree: "mume3d-hs-1611"
-stage_note: "house half here; the ground half 15ad4862f2 goes with integration/reports-client-1230"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-1611", "branch": "integration/reports-nextbake-1230@ba4b7dc7b3", "started": "2026-12-29T23:35:49Z"}
+landed: "2d52a76ea1d7 2026-12-30"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "327227ec57af", "verdict": "land", "check": ["named_house_lid_smoke"], "remaining": "none", "source": "<storage>/tmp/hardening/review-1611b.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "2d52a76ea1d7 2026-12-30"}
+stage: "shots"
+stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; a review of what landed (3 commit(s) with changes after the judged 327227ec57af); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1611 — the ground is still fucked up, the house is not sitting where it should, like W W S S

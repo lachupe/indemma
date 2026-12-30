@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1741"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 request_id: "861e4320b24607d9e3f9e6119139c3a5"
 requested_at: "2026-12-29T01:14:31Z"
 reporter: "86c4c606"
@@ -14,12 +14,12 @@ verification: {"visual": "The east exit of room 17857 is an opening, not a wall"
 topic_plan: "self"
 fast_check: "test_city_crowns.py"
 deep_check: "picture of the reported view on the new bake"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "e398ef2c61b6", "verdict": "land", "check": ["test_city_crowns.py"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-fornost.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-stage: "handed-over"
-branch: "fix/reports-fornost-1229@e398ef2c61b6f88078e03919436f867cc0f4acb7"
-worktree: "mume3d-hs-fornost"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-fornost", "branch": "fix/reports-fornost-1229@e398ef2c61b6f88078e03919436f867cc0f4acb7", "started": "2026-12-29T20:03:00Z"}
+landed: "67343d8ff4c5 2026-12-30"
+landed_work: "e398ef2c61b6"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "e398ef2c61b6", "verdict": "land", "check": ["test_city_crowns.py"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-fornost.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "67343d8ff4c5 2026-12-30"}
+stage: "shots"
+stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: pictures after the next bake; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1741 — no exit east as well, a wall

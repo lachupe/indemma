@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1739"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 request_id: "7d86ce57a8d328431778cfbe0f5fdb23"
 requested_at: "2026-12-29T01:14:06Z"
 reporter: "86c4c606"
@@ -14,12 +14,12 @@ verification: {"visual": "The gate below room 17857 stays visible from above"}
 topic_plan: "self"
 fast_check: "gate_from_above_smoke"
 deep_check: "picture of the reported view on the new bake"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "e398ef2c61b6", "verdict": "land", "check": ["gate_from_above_smoke"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-fornost.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-stage: "handed-over"
-branch: "fix/reports-fornost-1229@e398ef2c61b6f88078e03919436f867cc0f4acb7"
-worktree: "mume3d-hs-fornost"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-fornost", "branch": "fix/reports-fornost-1229@e398ef2c61b6f88078e03919436f867cc0f4acb7", "started": "2026-12-29T20:03:09Z"}
+landed: "e398ef2c61b6 2026-12-30"
+landed_work: "e398ef2c61b6"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "e398ef2c61b6", "verdict": "land", "check": ["gate_from_above_smoke"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-fornost.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "e398ef2c61b6 2026-12-30"}
+stage: "shots"
+stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: pictures after the next bake; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1739 — there the gate below is not seen anymore

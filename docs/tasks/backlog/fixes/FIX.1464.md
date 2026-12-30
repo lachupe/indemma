@@ -1,23 +1,22 @@
 ---
 id: "FIX.1464"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"visual": "120682 has the walls its own words name and ransacked houses are drawn worn"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "tests/test_readings_materials.py, tests/test_kit_house.py"
 deep_check: "Look at 120682 after the bake"
-stage: "in-progress"
-branch: "main"
-worktree: "mume3d-homes-1444"
-stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:55:24Z"}
 track: "House kit track"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "House kit worker"]
-review: {"reviewer": "closing-reviewer-1229", "day": "2026-12-29", "sha": "73d3f1d8b616", "verdict": "land", "check": ["test_readings_materials.py", "test_kit_house.py"], "source": "storage/topics/house-kit-tickets-1229/closing-review.md", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"}
+landed: "1975294f312c 2026-12-30"
+landed_work: "ba3f8c9c9bf9"
+review: {"reviewer": "closing-reviewer-1229", "day": "2026-12-29", "sha": "73d3f1d8b616", "verdict": "land", "check": ["test_readings_materials.py", "test_kit_house.py"], "source": "storage/topics/house-kit-tickets-1229/closing-review.md", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "landed": "1975294f312c 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (5055 commit(s) with changes after the judged 73d3f1d8b616)"
 ---
 
 # FIX.1464 — The ransacked farmhouse 120682 reads earth walls from the cellar below, and defiled is no worn state

@@ -1,22 +1,20 @@
 ---
 id: "FEAT.843"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "House Kit Grey Havens"
+owner: "unassigned"
 verification: {"visual": "Havens gables and trim fit their roofs and leave doors clear"}
 topic_plan: "self"
 fast_check: "tests/test_elven_dress.py"
 deep_check: "Regenerate roofs and check miniature inputs and street views"
-stage: "handed-over"
-branch: "feat/havens-elven-detail-1228"
-worktree: "mume3d-havens-detail-1228"
-stage_note: "Coordinator accepted dd54b1daab into post-nb4 non-bake queue (437205cda942), merged gate to check fresh world. Rented gate only found_fresh_smoke and small_town_smoke (117690) red. Two Havens views queued."
-assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "House Kit Grey Havens", "machine": "archalpha", "worktree": "mume3d-havens-detail-1228", "branch": "feat/havens-elven-detail-1228", "started": "2026-12-28T01:38:13Z"}
 implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
-review: {"reviewer": "closing-reviewer-1229", "day": "2026-12-29", "sha": "dd54b1daab87", "verdict": "land", "check": ["test_elven_dress.py", "test_havens_small_landmarks.py"], "source": "storage/topics/house-kit-tickets-1229/closing-review.md", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"}
+landed: "1975294f312c 2026-12-30"
+review: {"reviewer": "closing-reviewer-1229", "day": "2026-12-29", "sha": "dd54b1daab87", "verdict": "land", "check": ["test_elven_dress.py", "test_havens_small_landmarks.py"], "source": "storage/topics/house-kit-tickets-1229/closing-review.md", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "landed": "1975294f312c 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1141 commit(s) with changes after the judged dd54b1daab87)"
 ---
 
 # FEAT.843 — Grey Havens houses wear a coastal version of Rivendell's elven ornament

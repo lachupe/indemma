@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1746"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
+owner: "unassigned"
 request_id: "336bfdcf855558000d934f98a4e45dba"
 requested_at: "2026-12-29T15:48:56Z"
 reporter: "86c4c606"
@@ -14,12 +14,12 @@ verification: {"visual": "The reported place is an instance of its own, entered 
 topic_plan: "self"
 fast_check: "test_trunk_hollow.py"
 deep_check: "picture of the reported view on the new bake"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3fb26f34a68f", "verdict": "land", "check": ["test_trunk_hollow.py"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-map2.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
-stage: "handed-over"
-branch: "fix/reports-map-1229@3fb26f34a68f48d5fec0733039758a5251b46dd3"
-worktree: "mume3d-h1639"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-h1639", "branch": "fix/reports-map-1229@3fb26f34a68f48d5fec0733039758a5251b46dd3", "started": "2026-12-29T19:30:55Z"}
+landed: "a57f12f06472 2026-12-30"
+landed_work: "3fb26f34a68f"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3fb26f34a68f", "verdict": "land", "check": ["test_trunk_hollow.py"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-map2.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "a57f12f06472 2026-12-30"}
+stage: "shots"
+stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: pictures after the next bake; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1746 — make this place an instance I guess
