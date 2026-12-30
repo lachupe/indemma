@@ -135,3 +135,7 @@ The user, 2026-12-30 (to the dwarven architect): 'This is nit only about hewn wa
 ## Plan for the loose pieces 2026-12-30
 
 House kit (board f5886da3e592): keep the loose pieces where justified and route them without the wall kit table during the later retirement, no separate bake. Dependency list and plan: storage/topics/loose-fittings-2246/PLAN.md. Nothing draws the shelf; stairs, rubble and pillar have callers. Nothing built yet.
+
+## Loose pieces, first half 2026-12-30
+
+Built on fix/2246-loose-pieces-1230 @ c7785151c8797928ab01cbd5958cfdb9dfa31340 by the Hause Kit Worker: LooseStone chooses rubble, pillar and stairs, the callers moved over, nothing should look different. In review, no Godot run yet. Second half (table rows, piece names, shelf files) waits for the branch that takes the old kits' rows out.
