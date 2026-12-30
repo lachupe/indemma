@@ -118,7 +118,7 @@ const PIECES: Dictionary = {
 	"hut_wall": {"pack": "fantasytown", "file": "wall-wood", "width": 1.00, "height": 1.00},
 	"hut_door": {"pack": "fantasytown", "file": "wall-wood-door", "width": 1.00, "height": 1.00},
 	"hut_roof": {"pack": "fantasytown", "file": "roof-high-point", "width": 1.10, "depth": 1.10, "height": 1.00},
-	"cave_overhang": {"path": "res://assets/cavekit/gate-overhang.glb", "pack": "cavekit", "file": "gate-overhang",
+	"cave_overhang": {"path": "res://assets/house_parts/rock/overhang.glb",
 		"width": 4.00, "depth": 2.05, "height": 0.80},
 	"grindstone": {"pack": "survival", "file": "workbench-grind", "width": 0.33, "height": 0.28},
 	"palisade": {"pack": "survival", "file": "fence-fortified", "width": 0.50, "height": 0.52},
@@ -126,7 +126,7 @@ const PIECES: Dictionary = {
 	"roof_gable": {"pack": "fantasytown", "file": "roof-gable", "width": 1.100, "depth": 1.071, "height": 0.571},
 	"roof_hip": {"pack": "fantasytown", "file": "roof-gable-end", "width": 1.085, "depth": 1.071, "height": 0.571},
 	"roof_pyramid": {"pack": "fantasytown", "file": "roof-point", "width": 1.100, "depth": 1.100, "height": 0.500},
-	"arch": {"path": "res://assets/cavekit/gate-rock.glb", "pack": "cavekit", "file": "gate-rock", "width": 4.00, "height": 4.05},
+	"arch": {"path": "res://assets/house_parts/dwarven/gate-cave-rock.glb", "rock_grain": true, "width": 4.00, "height": 4.05},
 }
 
 const FOREST_TREES: Array[String] = [
