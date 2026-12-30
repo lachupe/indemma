@@ -10,7 +10,8 @@ const EYE_HIGH: float = 1.65
 const BESIDE: Array[float] = [-1.7, -1.2, -0.6, 0.0, 0.6, 1.2, 1.7]
 const HEIGHTS: Array[float] = [0.08, 0.3, 0.55, 0.8]
 const OPEN_FLIGHTS: Array[Array] = [["5425", "5424"], ["5426", "5425"], ["95853", "95860"]]
-const DOORED: Array[String] = ["5424", "5400"]
+const DOORED: Array[Array] = [["5424", "5400"], ["109560", "109557"]]
+const DOORWAY_HIGH: float = 3.4
 
 class Sight:
 	var foot: Vector3
@@ -30,7 +31,8 @@ func run() -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
 	for flight: Array in OPEN_FLIGHTS:
 		in_front_of_the_line(str(flight[0]), str(flight[1]))
-	steps_in_sight(DOORED[0], DOORED[1])
+	for flight: Array in DOORED:
+		steps_in_sight(str(flight[0]), str(flight[1]))
 	map.set_meta(RoomTiles.META, TileStore.new())
 	WayRecords.forget(map)
 	for flight: Array in OPEN_FLIGHTS:
@@ -195,7 +197,7 @@ func open_from_above(lower: String, upper: String) -> void:
 				if hit.is_empty():
 					var toward: Vector3 = (at - eye).normalized()
 					var at_line: Vector3 = eye + toward * ((sight.foot - eye).dot(sight.out) / toward.dot(sight.out))
-					if at_line.y <= sight.foot.y:
+					if at_line.y <= sight.foot.y or at_line.y > sight.foot.y + DOORWAY_HIGH:
 						open.append(spot)
 				elif under(hit["piece"] as Node, "TerrainSurface"):
 					var depth: float = ((hit["at"] as Vector3) - sight.foot).dot(sight.out)
