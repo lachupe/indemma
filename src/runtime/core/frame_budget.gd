@@ -184,6 +184,12 @@ static func shared() -> FrameBudget:
 	var budget: FrameBudget = Engine.get_meta(SHARED)
 	return budget
 
+static func telling() -> bool:
+	if not Engine.has_meta(SHARED):
+		return false
+	var budget: FrameBudget = Engine.get_meta(SHARED)
+	return budget.detail
+
 static func begin(owner: StringName, what: String = "") -> void:
 	Prof.begin(owner, what)
 	if Threads.main() and Engine.has_meta(SHARED):

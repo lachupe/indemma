@@ -54,6 +54,27 @@ func keep(name: String) -> int:
 	moments[name] = entries.duplicate()
 	return entries.size()
 
+static func catch_up(before: Dictionary, now: Dictionary) -> Dictionary:
+	var changed: Dictionary = {}
+	for section: Variant in now:
+		var was: Dictionary = {section: before[section]} if before.has(section) else {}
+		if not was.is_empty() and typeof(was[section]) == typeof(now[section]) and was[section] == now[section]:
+			continue
+		compare("", was, {section: now[section]}, changed)
+		before[section] = copied(now[section])
+	for section: Variant in before.keys():
+		if not now.has(section):
+			note(changed, str(section), before[section], null)
+			before.erase(section)
+	return changed
+
+static func copied(value: Variant) -> Variant:
+	if value is Dictionary:
+		return (value as Dictionary).duplicate(true)
+	if value is Array:
+		return (value as Array).duplicate(true)
+	return value
+
 static func compare(path: String, was: Dictionary, now: Dictionary, changed: Dictionary) -> void:
 	for key: Variant in now:
 		var at: String = named(path, key)

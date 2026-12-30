@@ -128,11 +128,17 @@ func route(package: String, payload: Variant) -> void:
 			_routes[package] = handlers
 	var freed: bool = false
 	_routing += 1
+	var telling: bool = FrameBudget.telling()
 	for handler: Callable in handlers:
-		if handler.is_valid():
-			handler.call(package, payload)
-		else:
+		if not handler.is_valid():
 			freed = true
+		elif telling:
+			var owner: StringName = named(handler, package)
+			FrameBudget.begin(owner)
+			handler.call(package, payload)
+			FrameBudget.end(owner)
+		else:
+			handler.call(package, payload)
 	_routing -= 1
 	if freed:
 		for index: int in range(_entries.size() - 1, -1, -1):
@@ -193,17 +199,30 @@ func observe(handler: Callable) -> void:
 	if observer.is_valid():
 		observer.call(handler)
 
+static func named(handler: Callable, heard: String) -> StringName:
+	var owner: Object = handler.get_object()
+	var script: Script = owner.get_script() as Script if owner != null else null
+	var file: String = script.resource_path.get_file().get_basename() if script != null else ""
+	return StringName("reader %s.%s %s" % [file, handler.get_method(), heard])
+
 func _relay(event: StringName, arguments: Array) -> void:
 	var handlers: Array = _events.get(event, [])
 	if handlers.is_empty():
 		return
 	var freed: bool = false
+	var telling: bool = FrameBudget.telling()
 	for handler: Callable in handlers.duplicate():
-		if handler.is_valid():
-			observe(handler)
-			handler.callv(arguments)
-		else:
+		if not handler.is_valid():
 			freed = true
+			continue
+		observe(handler)
+		if telling:
+			var owner: StringName = named(handler, event)
+			FrameBudget.begin(owner)
+			handler.callv(arguments)
+			FrameBudget.end(owner)
+		else:
+			handler.callv(arguments)
 	if freed:
 		_events[event] = (_events[event] as Array).filter(func(handler: Callable) -> bool: return handler.is_valid())
 
