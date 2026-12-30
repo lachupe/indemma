@@ -967,7 +967,8 @@ func took_records(code: int, answer: Dictionary) -> void:
 	var updates: PackedStringArray = []
 	for path: String in batch:
 		var id: String = path.get_file().get_basename()
-		var label: String = "Performance report" if path.get_base_dir() == root.path_join("reports") else "mapedit request"
+		var report: bool = path.get_base_dir() == root.path_join("reports")
+		var label: String = "Performance report" if report else "mapedit request"
 		if id in done:
 			dropped.append(path)
 			_taken_back.erase(path)
@@ -976,7 +977,10 @@ func took_records(code: int, answer: Dictionary) -> void:
 				tell("%s %s sent to the Indemma project." % [label, id])
 		elif refused.has(id):
 			if id in batch_requests:
-				drop_ticket(sent_request(path), REFUSED_LEAD % refused[id])
+				if report:
+					tell("%s %s refused by the project's server: %s." % [label, id, refused[id]])
+				else:
+					drop_ticket(sent_request(path), REFUSED_LEAD % refused[id])
 			if _taken_back.erase(path):
 				dropped.append(path)
 			else:
