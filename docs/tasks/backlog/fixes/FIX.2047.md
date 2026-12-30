@@ -91,3 +91,7 @@ Blockers / unverified: <explicit, or none>
 - source: storage/topics/bugfixing-1224b/review-independent-178.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+30 Dec: LAND (review 178), taken over as one commit on fix/bugfixing-nobake-1230c. 7918 is not an example of this fault: the dark area there is the closed rock face of room 7916. 8137 east shows real sky and land now.
