@@ -86,3 +86,7 @@ The user, 2026-12-30, about the unused models: 'How comes that we have 87 murals
 - held_by: Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)
 - answers: the hold at fb886824cf: the drawn door's two files are back and the census follows such a door by rule; the marks are true; split from FIX.2208
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Note 2026-12-30
+
+The user, 2026-12-30, asked what should happen to the 176 files nothing draws that still ship (recommended: take out of release, they stay in the library): 'Take out of release'. To do: retire them from the release set, no bake.
