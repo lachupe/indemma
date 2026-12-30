@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 The user, 2026-12-30: align with the original Codex architect before building ('Mark the ticket to align with the original codex architector'; the Codex sessions are back). The wall as read: mume3d-knowledge/readings/lorien-2026-12-24/buildings.md, Build: earth with turf, no stone.
+
+## Note 2026-12-30
+
+Written, not reviewed, not for Bake 2 (the user kept the wall stone in that bake). Branch fix/2369-turf-crest-1230 @ 4ccc3f74db, on b88c3fbfff; it needs bbdafc4e5f, so bring that commit back with it. Cause: city_lawn makes the room's ground FIELD, so own_side gave no closure once the lawn reason was taken away. Real edges step on a copy of the landing tree and store: 30 problems before, 0 after; all 30 sides are closed stone with the earth crest. The check is unchanged. 932 edge and battlement tests pass. Still open: side stage dry run, a review, a picture.
