@@ -5,16 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Orcish caves house kit"
+owner: "Moria Orc Quarters (Claude Sonnet)"
 verification: {"judgement": "an independent review reads each dressed room against its words and matched pictures show throne, forge, barracks and pit"}
 topic_plan: "self"
 fast_check: "tests/test_overlay_check.py"
 deep_check: "independent review and pictures after the bake"
-implementers: ["Orcish caves house kit", "a80945aa-f17b-526d-8a11-8388f20be118"]
+implementers: ["01a2bd47-5ffd-7e30-b947-3a9dff311031", "Moria Orc Quarters (Claude Sonnet)", "Orcish caves house kit", "a80945aa-f17b-526d-8a11-8388f20be118", "e63ceaa6-1f9f-480e-ab2a-da308f886f14"]
 stage: "in-progress"
-branch: "feat/orc-moria-799-1226"
-worktree: "mume3d-orc-moria"
-assignment: {"session": "a80945aa-f17b-526d-8a11-8388f20be118", "name": "Orcish caves house kit", "machine": "archalpha", "worktree": "mume3d-orc-moria", "branch": "feat/orc-moria-799-1226", "started": "2026-12-26T12:49:43Z"}
+branch: "review/moria-orcs-1230"
+worktree: "mume3d-moria-orcs-1230"
+stage_note: "User reassigned the retired Orcish caves kit work to regular Claude workers. Verify the 85-room package at 79f84d8b48 on main and assess dining hall and west outpost. Moria Crossroads coordinates."
+assignment: {"session": "e63ceaa6-1f9f-480e-ab2a-da308f886f14", "name": "Moria Orc Quarters (Claude Sonnet)", "machine": "archalpha", "worktree": "mume3d-moria-orcs-1230", "branch": "review/moria-orcs-1230", "started": "2026-12-30T17:22:27Z"}
 ---
 
 # FEAT.799 — Moria's orc quarters are dressed as their words say: Durghash stronghold, prison, Burzruth, Uruk-Moragog, Black Chasm
