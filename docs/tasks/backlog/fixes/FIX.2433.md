@@ -11,6 +11,7 @@ verification: {"scenario": "9387 north shows one leaf, shut and open"}
 topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
+track: "Bugfixing"
 ---
 
 # FIX.2433 — Goblins' Pass: the door north has two leaves
