@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "Rooms that only mention fields, plains or grass around them get no seeded course"}
+topic_plan: "self"
+fast_check: "test_side_compose.py, red first"
+deep_check: "landing gate and the list of changed rooms with their words"
 ---
 
 # FIX.2119 — Rooms that mention surrounding fields, plains or grass are read as walled-in places
