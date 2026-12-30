@@ -13,8 +13,8 @@ track: "House kit track"
 # FIX.1783 — Lorien 21821 north: the city's white bridge is drawn 8 m east of the road and the gap in the hedge
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: found under FIX.1748; the user, 2026-12-30: "Yes, bend the road, leave the city in place".
+Outcome: the road north of 21821 and the gap in the hedge lead onto the city's white bridge. Caras Galadhon's model is not moved.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -22,8 +22,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From 21821 looking north the road, the hedge gap and the bridge's near end lie on one line; the road bends to them without a step or a jump. Capture rooms: 1 (21821 north, and from above).
+- The city's model and its place are unchanged; no gap leads to open water; the figure walks 21821 north on the road and over the bridge.
 
 ## Validation
 
