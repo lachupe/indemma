@@ -5,12 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "A window closed before its model arrives leaves no script error"}
 topic_plan: "self"
 fast_check: "kit_load_smoke"
 deep_check: "landing gate"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/client-small-1230"
+worktree: "mume3d-bf-2300"
+stage_note: "Built, in test"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2300", "branch": "fix/client-small-1230", "started": "2026-12-30T22:41:42Z"}
 ---
 
 # FIX.2447 — A model that arrives after its window closed prints a script error
