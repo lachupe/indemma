@@ -72,3 +72,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## Verification 2026-12-30: failed
 
 The landing 1f7e3df2f877 names it in a `Fixes:` trailer, but its rooms (8036) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1808): an unchanged room cannot pass, so it is open again.
+
+## Mend 2026-12-30
+
+Branch mapedit/1808-front-panels-1230 @ 11c883e813b4ebce6f623b62a0d9f8cfe8644fc5. 8058's west wall above gallery 8050 was still stepped (bays set back 1 unit, north bay hanging 4.79) after 972d1fba14; cause: on_slope() in side_frames.py read the slope two storeys down. Wakes the side pieces step (bake.needs: data/world, 7 s, side_frames.py). Outputs that change: 10 Rivendell side keys (8058, 8050/105212, 8053/18147, 103727, 105227); all other frames equal in the in-memory lay of the two hillside towns. Not seen in a picture yet.
