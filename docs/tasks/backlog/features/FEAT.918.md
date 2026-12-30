@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "UX & UI"
 ---
 
 # FEAT.918 — War button in the right-hand column: war page, Warlords, Conquerors, Explorers one click away
