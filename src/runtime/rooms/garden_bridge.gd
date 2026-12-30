@@ -12,11 +12,13 @@ const LEAF := 0.56
 const HEDGE := "next_hedgerow_run_laid"
 const CLUMP_TRIANGLES := 20
 const CLUMPS := 370
-const CLUMP_SCALE := 2.1
+const CLUMP_SCALE := 1.85
 const CORE := 0.75
 const CORE_TOP := 1.06
+const CORE_COLOUR := "56703c"
+const SKY_LIGHT := 1.6
 const BLOOMS := 20
-const BLOOM_SIZE := 0.065
+const BLOOM_SIZE := 0.125
 const GOLDEN := 0.618034
 const PLASTIC := 0.754878
 
@@ -59,7 +61,7 @@ static func build(deck: Node3D) -> void:
 	deck.set_meta(ObjectBridges.RECT_META, Rect2(ELBOW * LENGTH_SCALE, -0.6, (LANDING - ELBOW) * LENGTH_SCALE, 1.2))
 	Span.add(deck, Span.ROAD_NODE, road, HouseScans.shared_for("white_stone", "f7f2e3", Palette.HOUSE_WALL))
 	Span.add(deck, "Edging", border, HouseScans.shared_for("pale_ashlar", "d2ccbe", Palette.HOUSE_WALL))
-	Span.add(deck, "Hedges", foliage, Palette.shade(null, Color("32492b")))
+	Span.add(deck, "Hedges", foliage, Palette.shade(null, Color(CORE_COLOUR)))
 	var lines: Array[PackedVector3Array] = []
 	var halves: Array[PackedVector3Array] = []
 	for side: float in [-1.0, 1.0]:
@@ -133,7 +135,7 @@ static func leaves(deck: Node3D, lines: Array[PackedVector3Array], halves: Array
 			for index: int in clump:
 				indices.append(points.size())
 				points.append(at + turn * ((from[index] - centre) * grow))
-				turned.append(turn * normals[index])
+				turned.append((turn * normals[index] + Vector3.UP * SKY_LIGHT).normalized())
 				mapped.append(uvs[index])
 				if not tangents.is_empty():
 					var tangent_at := turn * Vector3(tangents[index * 4], tangents[index * 4 + 1], tangents[index * 4 + 2])
@@ -188,14 +190,14 @@ static func blooms(deck: Node3D, lines: Array[PackedVector3Array], halves: Array
 			var crown: Vector3 = spot[0]
 			var out: Vector3 = spot[1]
 			crown += out * (fposmod(i * PLASTIC, 1.0) * 2.0 - 1.0)
-			crown.y = 1.2 + 0.05 * sin(i * 2.1)
+			crown.y = 1.27 + 0.05 * sin(i * 2.1)
 			flower(level, crown, Vector3.UP)
 			var cluster := floori(i / 4.0)
 			var climb := along(lines[side], halves[side], length * (cluster + 0.3 + side * 0.4) / 5.5 + 0.11 * (i % 4))
 			var low: Vector3 = climb[0]
 			var face: Vector3 = climb[1]
 			var reach := 1.0 if cluster % 2 == 0 else -1.0
-			low += face * (reach * 1.3)
+			low += face * (reach * 1.7)
 			low.y = 0.55 + 0.13 * (i % 4) + 0.07 * (cluster % 3)
 			flower(level, low, (face.normalized() * reach + Vector3.UP * 0.5).normalized())
 	var data := Array()
