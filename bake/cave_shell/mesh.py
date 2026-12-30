@@ -1549,7 +1549,7 @@ def jambs(f, seed=SEED, wall=None, cuts=()):
             sills = added(sills, *joins.sill(line, (a, b), ground_at, built.floor, joins.sill_reach(line, (a, b), shafts)))
             for span, reach in joins.corners(f, line, (a, b), shafts):
                 sills = added(sills, *joins.sill(line, span, ground_at, built.floor, reach, 0.0))
-            if built.id in f.place.banks and (np.maximum(ground_at(px, py), heights(f, px, py)[0]) < built.floor - joins.SILL_LEVEL).all():
+            if (np.maximum(ground_at(px, py), heights(f, px, py)[0]) < built.floor - joins.SILL_LEVEL).all():
                 feet.append(float(ground_at(*line.at(columns(max(a - WALL_REACH, 0.0), min(b + WALL_REACH, line.length)), JAMB_OFF)).min()) - SINK)
             if framed:
                 continue
