@@ -21,8 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- instance_cache, stairs, cover_house_floor, entrance_position, face_rows, props and warm_held smokes end green on the baked map without a bake, or the failing check is deleted as outdated; a real fault is reported instead.
 
 ## Validation
 
