@@ -774,8 +774,11 @@ func is_player(view: EntityView, who: String) -> bool:
 
 func on_element(element: Dictionary) -> void:
 	if XmlStream.tag(element) == "prompt":
-		for facts: Dictionary in landings.take():
-			play_fx(SpellLandings.CUE, facts)
+		play_landings(landings.take())
+
+func play_landings(landing: Array[Dictionary]) -> void:
+	for facts: Dictionary in landing:
+		play_fx(SpellLandings.CUE, facts)
 
 func on_cast(event: Dictionary) -> void:
 	var name: String = str(event.get("actor", ""))
@@ -802,7 +805,7 @@ func on_cast(event: Dictionary) -> void:
 		"done":
 			var words: String = str(event.get("detail", ""))
 			CombatBlows.release(self, view, words.to_lower(), name)
-			landings.owe(view, words.to_lower(), name)
+			play_landings(landings.owe(view, words.to_lower(), name, own))
 			if not words.is_empty():
 				CombatBlows.say(self, view, "'%s'" % words, BYSTANDER)
 			if own:
@@ -839,7 +842,7 @@ func on_unseen_cast(name: String, event: Dictionary) -> void:
 		"done":
 			_casts.erase(name)
 			CombatBlows.release(self, null, str(event.get("detail", "")).to_lower(), name)
-			landings.owe(null, str(event.get("detail", "")).to_lower(), name)
+			play_landings(landings.owe(null, str(event.get("detail", "")).to_lower(), name, yours))
 			if yours:
 				_strained = false
 		"broken":
