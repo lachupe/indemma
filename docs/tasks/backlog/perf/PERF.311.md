@@ -11,12 +11,13 @@ topic_plan: "self"
 fast_check: "prioritize_play cases with the client's own readers, red before"
 deep_check: "stand-in arrivals at laptop frame times, before and after"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "perf/311-quiet-known-1230"
 worktree: "mume3d-bf-964"
 stage_note: "Built, in test"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "perf/311-quiet-known-1230", "started": "2026-12-30T22:46:09Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-30", "sha": "7cdac3d9e1f7", "verdict": "hold", "check": ["frame_budget_smoke"], "remaining": "Reset RoomChars._set_seen/_room_shown/_room_id on SessionReaders.forget() (LEFT_GAME, IN_VOID) and vitals.character_switched, and cover re-entry/character-switch vitals-before-Set in frame_budget_smoke.", "source": "<storage>/topics/bugfixing-1230/review-319.md", "holders": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # PERF.311 — Quiet play counts as unknown, so the 30 fps fill and the claimed turns almost never switch on
@@ -69,3 +70,16 @@ Blockers / unverified:
   `<storage>/perf/fill-ab-1230/run.sh` with KINDS="quiet-mild new-mild oldquiet-mild oldquiet-hard" (the names need `-`, not `_`: change
   `${kind##*_}` to `${kind##*-}`), in a detached worktree at 882021c157 named as in the script, about 6 minutes a kind.
 - The test's frames were about 40 ms while filling, over the 33 ms aimed at: which queue overruns is not known.
+
+## Independent review 2026-12-30 · 7cdac3d9e1f7 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-30
+- sha: 7cdac3d9e1f7
+- verdict: hold
+- check: frame_budget_smoke
+- remaining: Reset RoomChars._set_seen/_room_shown/_room_id on SessionReaders.forget() (LEFT_GAME, IN_VOID) and vitals.character_switched, and cover re-entry/character-switch vitals-before-Set in frame_budget_smoke.
+- source: <storage>/topics/bugfixing-1230/review-319.md
+- holders: Reviews (Antigravity)
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
