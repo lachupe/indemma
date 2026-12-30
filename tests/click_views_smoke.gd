@@ -31,7 +31,8 @@ func run() -> void:
 	if not await SmallWorld.load_into(self, app):
 		return
 	await stand()
-	await compare()
+	if place("plant") != Vector3.INF and place("door") != Vector3.INF:
+		await compare()
 	print("click views smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -72,9 +73,18 @@ func place(thing: String) -> Vector3:
 			var icon: Node3D = app.ground_loot.view.heap_icons.get_child(0)
 			return icon.global_position + icon.global_transform.basis.y * 1.0
 		"plant":
-			return middle_of(app.ground_loot.view.herbs)
+			var herbs: Node3D = app.ground_loot.view.herb_icons
+			check(herbs.get_child_count() > 0, "the herb patch has a picture to click")
+			if herbs.get_child_count() == 0:
+				return Vector3.INF
+			var herb: Node3D = herbs.get_child(0)
+			return herb.global_position + herb.global_transform.basis.y * 1.0
 	var view: MapRoomView = app.window.view_of("1")
-	var leaf: MeshInstance3D = WayLid.door_parts(view, "west")[0]
+	var leaves: Array[MeshInstance3D] = WayLid.door_parts(view, "north")
+	check(not leaves.is_empty(), "the lane's north door has a leaf in the world")
+	if leaves.is_empty():
+		return Vector3.INF
+	var leaf: MeshInstance3D = leaves[0]
 	return leaf.global_transform * leaf.get_aabb().get_center()
 
 func look_from(how: String) -> void:
