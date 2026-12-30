@@ -235,26 +235,41 @@ class Inside(test_store_check.StoreProject, unittest.TestCase):
         self.assertEqual(code, 'stop', out)
         self.assertIn(PICTURE, stop)
 
-    def test_a_replaced_picture_is_kept_only_when_it_is_newer_than_the_store(self):
+    def replaced(self, own=None):
         self.pushed()
         machine = self.other()
         self.pulled(machine)
-        newer = b'\xff\xd8newer' * 12
-        self.put('kit/barrel.glb', model(newer, self.two))
-        self.put(PICTURE, newer)
+        if own:
+            self.put(PICTURE, own, machine)
+            os.utime(os.path.join(machine.root, 'assets/props', PICTURE), (1, 1))
+        self.put('kit/barrel.glb', model(self.one, self.two, body=b'another mesh'))
+        if not own:
+            newer = b'\xff\xd8newer' * 12
+            self.put('kit/barrel.glb', model(newer, self.two))
+            self.put(PICTURE, newer)
         self.pushed()
         machine.write('indemma/data/store.json', self.a.read('indemma/data/store.json'))
-        for path in (PICTURE, 'kit/barrel.glb'):
-            os.utime(os.path.join(machine.root, 'assets/props', path), (1, 1))
+        os.utime(os.path.join(machine.root, 'assets/props/kit/barrel.glb'), (1, 1))
         self.pulled(machine)
         self.same_files(machine)
         with machine.here():
-            self.assertEqual(store_check.kept_sets(), [])
-        self.put(PICTURE, b'own work', machine)
-        os.utime(os.path.join(machine.root, 'assets/props', PICTURE), (4e9, 4e9))
+            return [kept['files'] for kept in store_check.kept_sets()]
+
+    def test_a_picture_the_store_gave_is_replaced_without_a_kept_set(self):
+        self.assertEqual(self.replaced(), [])
+
+    def test_a_picture_edited_here_is_kept_however_old_its_model_is(self):
+        self.assertEqual(self.replaced(own=b'own work'), [['assets/props/' + PICTURE]])
+
+    def test_a_lost_index_does_not_let_a_push_drop_the_picture(self):
+        self.pushed()
+        machine = self.other()
         self.pulled(machine)
-        with machine.here():
-            self.assertEqual([kept['files'] for kept in store_check.kept_sets()], [['assets/props/' + PICTURE]])
+        os.remove(os.path.join(machine.root, 'assets/props', PICTURE))
+        os.remove(os.path.join(machine.beside, INDEX))
+        code, stop, out = machine.call(store_check.push, only=['props'])
+        self.assertEqual(code, 'stop', out)
+        self.assertIn(PICTURE, stop)
 
     def test_odd_but_readable_model_json_stops_nothing(self):
         for doc in ({'images': None}, {'images': [{'bufferView': 0}]}, {'images': [{'bufferView': 0}], 'bufferViews': [{}]}, [],

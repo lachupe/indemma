@@ -69,17 +69,6 @@ def write_index(repo, store, index):
         os.remove(file)
 
 
-def listed(repo, store):
-    paths = []
-    for suffix in (SUFFIX, '.json'):
-        file = os.path.join(repo, store + suffix)
-        if not os.path.isfile(file):
-            return []
-        with open(file, encoding='utf-8') as handle:
-            paths.append(json.load(handle))
-    return [path for path in paths[0] if path in paths[1]['files']]
-
-
 def cut(data, spot):
     return data[spot['at']:spot['at'] + spot['bytes']]
 
@@ -118,10 +107,6 @@ class Inside:
                 commit = self.sc.history_commit(self.repo, path, self.manifest_sha)
                 self._index = index_at(self.repo, commit, self.store) if commit else {}
         return self._index
-
-    def holder(self, path):
-        spot = self.index.get(path)
-        return os.path.join(self.repo, self.store, spot['glb'] if spot else path)
 
     def model(self, name):
         if self._model[0] != name:

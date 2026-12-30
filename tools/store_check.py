@@ -998,6 +998,15 @@ def dropped_files(root, repo, name, files, sums, before=None):
     return taken, left
 
 
+def own_work(repo, name, p, file, src_tree, sums, before):
+    """Whether a pack's file here may be this machine's own work, to be kept before a pull replaces it: newer than the store's
+    copy, or, where the store's tree has no such file (a picture inside its .glb), of bytes no pull placed and no version had."""
+    if os.path.isfile(src_tree):
+        return os.path.getmtime(file) > os.path.getmtime(src_tree)
+    sha = sums.of(file)
+    return sha != ((before or {}).get('files') or {}).get(p) and sha not in store_history(repo, PACKS_DIR + name).get(p, ())
+
+
 def remove_empty_dirs(root, paths, stops):
     """rmdir the folders the removed `paths` leave empty, up to (not including) the pack folders `stops`."""
     stops = {os.path.normpath(os.path.join(root, s)) for s in stops}
@@ -1042,8 +1051,7 @@ def pull_packs(root, repo, record, link_from=None, park=False):
             here = os.path.isfile(file) and not os.path.islink(file)
             if here and os.path.getsize(file) == v['bytes'] and sums.of(file) == v['sha256']: continue
             src_tree = os.path.join(repo, sp)
-            kept_as = inside[name].holder(p) if here and not e.get('branch') and not os.path.isfile(src_tree) else src_tree
-            if here and not e.get('branch') and not (os.path.isfile(kept_as) and os.path.getmtime(file) <= os.path.getmtime(kept_as)):
+            if here and not e.get('branch') and own_work(repo, name, p, file, src_tree, sums, before.get(name)):
                 keep.append(f'{e["folder"]}/{p}')
             changed.append((p, v, file, sp, src_tree))
         if changed and e.get('branch'):
@@ -1457,13 +1465,13 @@ def send_pack(root, repo, pk, prune=False):
     # A file the store holds and this checkout lacks leaves the store only by --prune (ADR 0196: no tool removes a library
     # file). A checkout that is not whole (a pull that stopped, the mode set by hand) must not shrink the library
     # (FEAT.440 review, finding 4): refuse BEFORE anything is copied.
-    gone = []
+    gone, listed = [], store_paths.read_json(os.path.join(repo, pk.store + '.json'), missing_ok=True, default={}).get('files', {})
     if os.path.isdir(base) and not prune:
         for d, _dirs, files in os.walk(base):
             gone += [r for r in (os.path.relpath(os.path.join(d, f), base).replace(os.sep, '/') for f in files)
                      if r not in pk.files]
     if not prune:
-        gone += [p for p in store_inside.listed(repo, pk.store) if p not in pk.files and not os.path.exists(os.path.join(base, p))]
+        gone += [p for p in listed if p not in pk.files and not os.path.exists(os.path.join(base, p))]
     if gone:
         raise Stop(f'pack {pk.name}: {len(gone)} files in the store are not in this checkout ({", ".join(sorted(gone)[:3])}'
                    f'{" ..." if len(gone) > 3 else ""}); this push would remove them from the store and from its manifest. A '
