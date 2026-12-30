@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Align the yard, guild and shop above the northern street row, keep compact mansion east of yard with west wall bare. Fit internal plots on south bank per \u201cWhy not use the inner space instead?\u201d Keep four pursuit circuits and the south gate."}
+topic_plan: "self"
+fast_check: "Solve layout and check every changed edge, both ways, plus plot fit and spec drift."
+deep_check: "Package bake and inspect full approaches, collision and group placement at the revised streets and river."
 ---
 
 # MAPEDIT.1804 — Tharbad aligned Shadows junction and inner building plots
