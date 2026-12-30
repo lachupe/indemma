@@ -5,12 +5,17 @@ status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
 verification: {"test": "From 117943 and 120219 no wall under the tower's model is drawn; inside the tower its walls stand"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "wall_holes_smoke"
 deep_check: "space_shell_smoke"
+implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac"]
+stage: "in-progress"
+branch: "fix/shell-walls-1230"
+worktree: "mume3d-guide-1230"
+assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d-guide-1230", "branch": "fix/shell-walls-1230", "started": "2026-12-30T07:17:11Z"}
 ---
 
 # FIX.2387 — Room walls drawn again outside a tower that stands as one model (Decaying Tower, Bree gate tower)
