@@ -680,6 +680,15 @@ func gathered_roofs(xml_path: String, overlay_path: String) -> void:
 	var overlay: MapOverlay = window.overlay
 	var plans: Dictionary[String, Dictionary] = PlaceEnvelope.gather(catalogue, overlay, PlaceEnvelope.entries_of(catalogue, overlay),
 		catalogue.layout.frame_of("10"), Vector3i.ZERO, -1, 1)
+	for probe: String in ["10", "20", "22", "14"]:
+		print("PROBE room %s frame %s drawn %s rect %s storey %s" % [probe, catalogue.layout.frame_of(probe), catalogue.drawn(probe), catalogue.layout.rect_of(probe), catalogue.layout.storey_of(probe)])
+		for side: int in range(4):
+			var edge: EdgeWay = BakedEdges.of(catalogue).record_at(probe, side) if BakedEdges.of(catalogue) != null else null
+			print("PROBE   %s shown %s closure %s edge %s beside %s" % [Grid.SIDES[side], KnownWays.shown(catalogue, probe, Grid.SIDES[side], DiscoveryPolicy.of(catalogue)),
+				KnownExits.closure_on(catalogue, probe, side), "null" if edge == null else str(edge.kind), catalogue.layout.beside(probe, side)])
+	for place: String in plans:
+		for member: Dictionary in plans[place]["group"]:
+			print("PROBE plan %s %s edges %s ways %s kept %s roofs %s" % [place, member["id"], member["edges"], member["ways"], member["kept"], member["roofs"]])
 	var roofs: Dictionary = {}
 	for place: String in plans:
 		for member: Dictionary in plans[place]["group"]:
