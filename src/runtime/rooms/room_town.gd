@@ -82,7 +82,8 @@ static func build_town_props(view: MapRoomView, rng: RandomNumberGenerator, choi
 
 const PLOT_STEPS: int = 16
 
-static func alley_plot(lane: Vector4, side: int, bend: Vector2 = Vector2.ZERO, units: Vector2 = Vector2.ONE) -> Rect2:
+static func alley_plot(lane: Vector4, side: int, bend: Vector2 = Vector2.ZERO,
+		units: Vector2 = Vector2.ONE, setback_m: float = 0.0) -> Rect2:
 	if lane.y <= 0.0 or side < 0 or side >= Grid.SIDES.size() or side % 2 != int(lane.w):
 		return Rect2()
 	var across_units := units[side % 2]
@@ -96,6 +97,10 @@ static func alley_plot(lane: Vector4, side: int, bend: Vector2 = Vector2.ZERO, u
 		middle = far - half_run
 	elif toward.y > 0.0 and toward.x <= 0.0:
 		middle = half_run - far
+	if setback_m < 0.0 or setback_m >= half_run:
+		return Rect2()
+	half_run -= setback_m
+	far -= setback_m / across_units
 	var edge := lane.y * 0.5
 	for step: int in range(PLOT_STEPS + 1):
 		edge = maxf(edge, StreetDressing.bent_edge(lane, bend, side, middle + half_run * (step * 2.0 / PLOT_STEPS - 1.0), units))
@@ -276,7 +281,7 @@ static func alley_houses(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	group.name = "AlleyHouses"
 	for direction: String in fronts:
 		var side := Grid.SIDES.find(direction)
-		var plot := alley_plot(lane, side, bend, StreetDressing.breadth(catalogue, view.id))
+		var plot := alley_plot(lane, side, bend, StreetDressing.breadth(catalogue, view.id), TypedRead.num(profile, "front_setback_m"))
 		if not plot.has_area() or not catalogue.room_table.leads(view.id, direction).is_empty():
 			continue
 		if view.open_sides[side] or direction in view.doors or bool(view.shell_facts.sides[side][ShellFacts.SEGMENTED]):
