@@ -88,3 +88,7 @@ The user, 2026-12-30: 'My original question and original will came from the hund
 ## Note 2026-12-31
 
 31 Dec, review of the 12 pilot houses @ 2348e5b340: fix first. One repeated thatched house whatever the words say (shed, stable, tiny hut); the ground wall still hangs per room side and can fall back to the old panel. Being mended: ground wall poured from the same plan with no fallback, looks from each room's words, outside equal to inside, a smoke over the 12. Review: storage/topics/one-plan-1230/REVIEW.md.
+
+## Note 2026-12-31
+
+The user, 31 Dec: "Make old an exception. Only in the allowed places. Where they stand right now, and run the list of exceptions to zero". Built on fix/1292-old-kit-exceptions-1231: a list of the places that may still draw old roofs, room-side panels or cut-rock walls; anything else asking for them is an error and stops the release; the list may only shrink; a house with a plan has no old version behind it.
