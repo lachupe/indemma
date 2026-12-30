@@ -35,6 +35,7 @@ SAME = 0.05
 SPIKE, FOOT_SPIKE = 0.04, 0.2
 ON_EDGE = 1e-3
 LIP_BACK, LIP_STATION, LIP_LEVEL = 0.25, 1.0, 0.05
+SIDE_STATION = 0.1
 
 
 class Opening(NamedTuple):
@@ -155,6 +156,29 @@ def within(o, s, rise):
     out = out + ROUGH * value_noise(s / 1.7 + o.at, rise / 1.3)
     if o.sill[0]:
         out = np.minimum(out, rise - sill_at(o, s))
+    return out
+
+
+def fronts(halls, faced):
+    out = []
+    for hall in halls:
+        box = hall.boxes[0]
+        for way in sorted({o.out for o in hall.openings if o.sill[0]}):
+            row = [o for o in hall.openings if o.out == way and o.sill[0]]
+            o = row[0]
+            s = np.arange(0.0, (box[2] - box[0] if o.along[0] else box[3] - box[1]) + SIDE_STATION, SIDE_STATION)
+            deep = rock_depth(o, hall.outline, s)
+            edges = np.flatnonzero(np.diff(np.concatenate([[False], np.isfinite(deep) & (deep > 0.0), [False]]).astype(int)))
+            runs = [(s[a], s[b - 1]) for a, b in edges.reshape(-1, 2)]
+            for side in faced:
+                (sa, da), (sb, db) = placed(o, side[0], side[1]), placed(o, side[2], side[3])
+                if max(abs(da), abs(db)) < LAP:
+                    low, high = min(sa, sb), max(sa, sb)
+                    runs = [(a, b) for left, right in runs for a, b in ((left, min(right, low)), (max(left, high), right)) if b - a > SIDE_STATION]
+            for a, b in runs:
+                if any(a < other.at < b for other in row):
+                    x0, y0, x1, y1 = (float(o.start[k % 2] + o.along[k % 2] * at) for k, at in enumerate((a, a, b, b)))
+                    out.append(((-way[0], -way[1]), (x0, y0, x1, y1)))
     return out
 
 

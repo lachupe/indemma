@@ -14,7 +14,7 @@ from bake.cave_shell import isles, mesh, openings  # noqa: E402
 from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
-from tests.test_cave_shell import first_hit, heights_over, place, room  # noqa: E402
+from tests.test_cave_shell import first_hit, heights_over, place, room, segment_hits  # noqa: E402
 
 DARK = 36.0
 WIDE = 2 * CELL
@@ -133,6 +133,22 @@ class Hall(unittest.TestCase):
         self.assertIsNotNone(first_hit(self.parts, self.at(CELL, 6.0, 8.0), self.at(CELL, 6.0, 0.0)))
         sill = heights_over(self.parts["floor"], self.x0 + CELL, self.y0 + INSET / 2.0)
         self.assertTrue(any(abs(h - 8.0) < 0.01 for h in sill), sill)
+
+    def facing(self, east, height):
+        start = np.array(self.at(east, height, -6.0))
+        d = np.subtract(self.at(east, height, 8.0), start)
+        hits = []
+        for v, _n, tri in self.parts.values():
+            for p, q, r in v[tri[segment_hits(start, start + d, v, tri)]]:
+                normal = np.cross(q - p, r - p)
+                hits.append((float(np.dot(p - start, normal) / np.dot(d, normal)), bool(np.dot(d, normal) > 0.0)))
+        return min(hits, default=(None, None))[1]
+
+    def test_the_rock_round_a_raised_opening_faces_what_looks_at_it(self):
+        for east, height in ((CELL - 7.0, 6.0), (CELL - 7.0, 10.0), (CELL + 7.0, 10.0), (CELL, 20.0), (CELL, 30.0), (CELL, 3.0)):
+            with self.subTest(east=east, height=height):
+                self.assertIs(self.facing(east, height), True)
+        self.assertIsNone(first_hit(self.parts, self.at(CELL, 10.0, -6.0), self.at(CELL, 10.0, 8.0)))
 
     def test_a_parapets_line_runs_on_the_sill_just_inside_its_lip_over_the_hall(self):
         self.assertEqual(openings.lips(self.f.place.isles, 0.0, self.parts["floor"]), [])
