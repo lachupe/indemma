@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 track: "Hardening"
 verification: {"scenario": "Room with people, chest, board and loot: at rest, hover, Alt held: circles only for target and selection; outlines and words on hover or after 0.3 s of Alt"}
 topic_plan: "self"
 fast_check: "thing_outline_smoke"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "integration/nonbake-1230d"
+worktree: "mume3d-hs-key"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d", "started": "2026-12-30T04:45:27Z"}
 ---
 
 # FEAT.909 — Ground circles only for selection and target; holding Alt outlines everything usable
