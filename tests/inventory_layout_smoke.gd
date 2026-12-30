@@ -214,7 +214,7 @@ func sheet_by_task() -> void:
 		"a fresh part hides its dot, a stale one shows it")
 	check(sheet.freshness_line.visible and sheet.freshness_line.text.begins_with("Out of date: Purse"),
 		"the line names what is out of date: %s" % sheet.freshness_line.text)
-	check(sheet.head_actions.is_ancestor_of(sheet.freshness_line), "beside Refresh")
+	check(sheet.foot.is_ancestor_of(sheet.freshness_line) and sheet.foot.visible, "in the foot of the window, which shows for it")
 	# A press that asks waits until the reply (guide 6.1).
 	sheet.waiting(Sheet.REFRESH)
 	check(sheet.refresh_button.disabled and sheet.refresh_button.has_meta(HudStyle.PENDING), "Refresh waits for MUME")
