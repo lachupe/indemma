@@ -32,8 +32,9 @@ Request, the user:
 Outcome: `indemma-store` well under GitHub's strong recommendation of 5 GB, no asset version lost, every checkout with the same
 files as before, and a push that says so before the store grows too large again.
 
-**Not approved yet:** the user has not answered whether to do this. Creating a repository, renaming or archiving the old one,
-and pausing the store pushes each need the user's word first. Building and testing the tool change does not.
+**Approved in general:** the user, 2026-12-30: "I guess we should go with your general plan too", in answer to handing step 1 over for the next bake that
+runs anyway, after the report with the switch plan below. Read as: land step 1, and follow the switch plan. Still asked before it is done, because
+nothing of it was named: the new repository's name, and the moment to create it, pause the pushes and archive the old one.
 
 Constraints: ADR 0457 (the library keeps every asset, no tool removes one, the user curates), ADR 0474 (release packs).
 The baked world stays on the branches `world` and `world-prev` until FEAT.915 (release files, agreed by the user 2026-12-30) is built.
@@ -106,7 +107,7 @@ store; nothing went to GitHub.
 - The independent review found eight faults in three rounds (`<storage>/fix2397/review/findings.md`), all repaired with tests. The worst: a library
   checkout that lacked a left-out picture could push and drop it from the library without `--prune`.
 
-## Switch to the new repository (proposal of 2026-12-30, waits for the user's word)
+## Switch to the new repository (plan of 2026-12-30, agreed in general by the user; name and moment still to ask)
 
 1. Step 1 lands first, on the old repository. It costs nothing there (the pictures are in its history) and stops new duplicates.
 2. Open branches merge main, so that they have the new tool. An older tool finds a left-out picture only where the old history is on disk (the archive ref),
@@ -189,8 +190,8 @@ Validation: independent review "land" for that commit; `tools/quick_gate.sh --la
 (`<storage>/fix2397/logs/gate.log`); handover_check ok. Not sent to the coordinator yet.
 Landing: `tools/landing_kind.py` says "needs bake", only because `bake/recipe.py` names `tools/store_check.py` as code of step 10 (the verify and its stamp).
 Nothing the bake writes changes. Never start a bake for it: it rides with the next one that runs anyway.
-Next action: the user's word on landing step 1 and on the switch above.
-Blockers / unverified: the user's word on the new repository, the rename and the pause; where the bundle of 2026-10-29 is. `test_store_upload` failed once in
+Next action: step 1 lands with the next bake that runs anyway; then ask the user for the new repository's name and the moment of the switch.
+Blockers / unverified: the new repository's name and the moment of the switch; where the bundle of 2026-10-29 is. `test_store_upload` failed once in
 21 runs on a loaded machine, cause not found.
 
 ## Independent review 2026-12-30 · d6f5ca18fb07 · indemma-reviewer (fresh context)

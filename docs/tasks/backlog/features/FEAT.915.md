@@ -53,8 +53,8 @@ pulled back.
 - 156 different bakes landed on main in the 30 days before. Keeping every one is about 80 GB a month. GitHub documents no limit on the total size of
   release files, and at most 1000 files on one release.
 - 3 of the 16 tags `v*` still have their baked world in the store clone on arch; for the other 13 it is gone there.
-- PROPOSAL, not decided by the user: the bakes of published game releases stay for good. Of the others stay those that main or an open branch names,
-  and the last few.
+- Which bakes stay: those of published game releases for good; of the others those that main or an open branch names, and the last few. Proposed by the
+  session "Repository sizes"; the user, 2026-12-30: "I guess we should go with your general plan too" (read as agreement to this as well).
 - Precedent for files on a draft release: `tools/release/native_store.py` (`ci-native`).
 - Code that knows the branches: `tools/store_check.py`, `tools/store_upload.py`, `tools/feed_backfill.py`, `tools/release/macapp/app_data.py`,
   `tools/land.sh` (upload-world, verify-record, world-pending), `tools/publish_pending.sh`.
@@ -63,5 +63,5 @@ pulled back.
 
 Updated: 2026-12-30
 Commit: none; decided and measured, nothing built.
-Next action: the user's answer on which bakes stay, then the plan and the ADR.
-Blockers / unverified: which bakes stay for good.
+Next action: the plan and the ADR, then the build.
+Blockers / unverified: how many "the last few" are; the plan proposes a number.
