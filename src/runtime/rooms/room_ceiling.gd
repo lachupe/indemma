@@ -205,7 +205,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			roofs[side] = seam.y / scale
 			var arch: Vector3 = TileStore.of(catalogue).seam_arch(view.id, side)
 			if arch != Vector3.ZERO:
-				seam_arches[side] = arch / scale
+				seam_arches[side] = Vector3(arch.x, arch.y / scale, arch.z / scale)
 	if (vaulted or beams >= 0) and mapped:
 		for side: int in range(4):
 			if room_through[side] or room_sides[side] != OPEN or side % 2 != (int(outline["axis"]) if vaulted else beams):
@@ -1275,7 +1275,7 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		key += "|crags"
 	var sa: Array = plan.get("seam_arches", [])
 	if sa.any(func(v: Vector3) -> bool: return v != Vector3.ZERO):
-		key += "|sa" + str(sa)
+		key += "|sa%s|%s" % [plan["turn"], sa]
 	if not hole.has_area() and _meshes.has(key):
 		return _meshes[key]
 	var surface := SurfaceTool.new()
@@ -1614,7 +1614,7 @@ static func add_arch_return(surface: SurfaceTool, proud_ends: Array[Vector3], cl
 	var along: Vector3 = (proud_ends[1] - proud_ends[0]) / Grid.SIZE
 	var p_mid: Vector3 = (proud_ends[0] + proud_ends[1]) * 0.5
 	var c_mid: Vector3 = (closed_ends[0] + closed_ends[1]) * 0.5
-	var half_w: float = arch.x
+	var half_w: float = minf(arch.x, Grid.SIZE * 0.5)
 	var crown: float = minf(arch.z, cap_crown)
 	var spring: float = minf(arch.y, crown)
 	if spring > bottom:

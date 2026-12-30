@@ -1,0 +1,7 @@
+{
+  "domes": {
+    "the Handsome Cavern": [
+      {"room": "8137", "side": "east", "to": "8139", "width": 4.0, "spring": 5.93, "height": 7.93}
+    ]
+  }
+}

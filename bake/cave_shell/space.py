@@ -9,7 +9,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from bake.shared import keyed_table, keys
+from bake.shared import cave_arches, keyed_table, keys
 from bake.shared.grid import LEVEL_HEIGHT
 
 PLAN_MOST = 0.95
@@ -111,9 +111,17 @@ def domes_of(rooms, links, told):
                 and min(o.centre[1] + o.half[1], box[3]) > max(o.centre[1] - o.half[1], box[1])]
         if over:
             raise ValueError("dome %s: it rises into %s" % (name, ", ".join(sorted(over))))
+        squareness = float(row.get("squareness", DOME_PLAN_SQUARENESS))
+        fullness = float(row.get("fullness", DOME_SWELL_FULLNESS))
+        inset = float(row.get("inset", 2.0))
+        corner = float(row.get("corner", 5.0))
+        half_span = min(box[2] - box[0], box[3] - box[1]) / 2.0
+        if squareness <= 0.0 or fullness <= 0.0 or not (0.0 <= inset < half_span) or corner < 0.0:
+            raise ValueError("dome %s: invalid shape parameters" % name)
         held_ids = {r.id for r in held}
         arches = []
-        for item in row.get("arch_openings", ()):
+        raw_arches = row["arch_openings"] if "arch_openings" in row else cave_arches.for_dome(name)
+        for item in raw_arches:
             rid, side, to = str(item["room"]), str(item["side"]), str(item["to"])
             width, spring, height = float(item["width"]), float(item["spring"]), float(item["height"])
             if rid not in held_ids or side not in SIDE or width <= 0.0 or not (0.0 < spring < height):
@@ -124,10 +132,10 @@ def domes_of(rooms, links, told):
             box,
             top,
             float(row["hole"]),
-            float(row.get("squareness", DOME_PLAN_SQUARENESS)),
-            float(row.get("fullness", DOME_SWELL_FULLNESS)),
-            float(row.get("inset", 2.0)),
-            float(row.get("corner", 5.0)),
+            squareness,
+            fullness,
+            inset,
+            corner,
             bool(row.get("smooth", False)),
             bool(row.get("snap_openings", False)),
             tuple(arches),

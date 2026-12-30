@@ -4,20 +4,28 @@ import json
 import os
 
 from bake.shared import code_ran
+from bake.shared.common import PROJECT
 
-HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-FILE = os.path.join(HERE, "data", "cave_shell_pilot.json")
+TABLE = "data/house_kit/cave_arches.json"
 OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
 ARCH_DEPTH = 1.1
 
 
-@code_ran.memo(maxsize=4)
-def _read(path, stamp):
-    with open(path, encoding="utf-8") as handle:
-        domes = json.load(handle).get("domes") or {}
+@code_ran.memo()
+def domes(project=PROJECT):
+    with open(os.path.join(project, TABLE), encoding="utf-8") as handle:
+        return dict(json.load(handle).get("domes") or {})
+
+
+def for_dome(name, project=PROJECT):
+    return list(domes(project).get(name) or ())
+
+
+@code_ran.memo()
+def openings(project=PROJECT):
     out = {}
-    for row in domes.values():
-        for item in row.get("arch_openings") or ():
+    for rows in domes(project).values():
+        for item in rows:
             side = str(item["side"])
             room = str(item["room"])
             to = str(item["to"])
@@ -27,12 +35,8 @@ def _read(path, stamp):
     return out
 
 
-def openings():
-    return dict(_read(FILE, os.stat(FILE).st_mtime_ns))
-
-
-def opening_of(record):
+def opening_of(record, project=PROJECT):
     a = "%s:%s" % (record.get("a", ""), record.get("dir_a", ""))
     b = "%s:%s" % (record.get("b", ""), record.get("dir_b", ""))
-    found = openings().get(a + "|" + b)
+    found = openings(project).get(a + "|" + b)
     return dict(found) if found else {}

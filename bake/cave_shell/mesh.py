@@ -162,7 +162,7 @@ def in_smooth_dome(f, px, py):
     for dome in f.place.domes:
         if dome.storey == f.storey and dome.smooth:
             x0, y0, x1, y1 = dome.box
-            inside = (px >= x0 - 0.1) & (px <= x1 + 0.1) & (py >= y0 - 0.1) & (py <= y1 + 0.1)
+            inside = (px >= x0 - 1e-4) & (px <= x1 + 1e-4) & (py >= y0 - 1e-4) & (py <= y1 + 1e-4)
             out = np.where(inside, 1.0, out)
     return out
 
@@ -1273,7 +1273,7 @@ def hill(f, CX, CY, CF, hollows, loops, heads, seed):
     return off_built(f, (np.concatenate(vs), np.concatenate(ts)))
 
 
-def jamb_runs(f, side, step, wall=None, ways=()):
+def jamb_runs(f, side, step, wall=None, ways=(), lap=True):
     """([(a, b)] the stretches (distances along `side` from its start) where the shell stands its jamb, [(a, b)] the way's hollows it leaves
     open): the whole side but the hollows its ways cross (`ways`, fields.crossings(); none, the whole side: rock behind a ruined kit). The
     hollow is where the field is open on the side; a hollow no way crosses is rock too (cut only by the way's opening). A run's end that meets
@@ -1308,10 +1308,11 @@ def jamb_runs(f, side, step, wall=None, ways=()):
             start = i
         elif not solid and start is not None:
             a, b = float(t[start]), float(t[i - 1])
-            if start > 0:
-                a -= reach(a, -1.0) + JAMB_LAP
-            if i < len(rock):
-                b += reach(b, 1.0) + JAMB_LAP
+            if lap:
+                if start > 0:
+                    a -= reach(a, -1.0) + JAMB_LAP
+                if i < len(rock):
+                    b += reach(b, 1.0) + JAMB_LAP
             runs.append((max(0.0, a), min(length, b)))
             start = None
     gaps, at = [], 0.0
@@ -1381,11 +1382,11 @@ def jambs(f, seed=SEED, wall=None):
         if f.window is not None and not (side[0] <= f.window[2] and side[2] >= f.window[0] and side[1] <= f.window[3] and side[3] >= f.window[1]):
             continue
         line = joins.Side(side, step)
-        runs, gaps = jamb_runs(f, side, step, wall, ways)
-        gaps = [(a, b) for a, b in gaps if b - a >= 1e-3]
         over = built.floor + BUILT_CEILING
         framed = framed_side(f, side, built)
         arched = (side, built.id) in arches_by_side
+        runs, gaps = jamb_runs(f, side, step, wall, ways, lap=not arched)
+        gaps = [(a, b) for a, b in gaps if b - a >= 1e-3]
 
         def back(along, h, framed=framed, arched=arched, ways=ways, line=line):
             return np.zeros(np.shape(along)) if framed or arched or not ways else joins.relief(line, along, h, seed, joins.solid_depth(f, line, along))
@@ -1446,8 +1447,11 @@ def seam_roofs(f):
         if side_box in snap_sides:
             high += 0.05
         arch = arches_by_side.get((side_box, built.id))
+        prev = sides.get(side)
         if arch is not None:
             sides[side] = [BUILT_CEILING, round(high, 2), round(arch["half_w"], 3), round(arch["spring"], 3), round(arch["height"], 3)]
+        elif prev is not None and len(prev) >= 5:
+            sides[side] = [BUILT_CEILING, round(high, 2), *prev[2:]]
         else:
             sides[side] = [BUILT_CEILING, round(high, 2)]
     return out

@@ -405,9 +405,6 @@
       "corner": 4.0,
       "smooth": true,
       "snap_openings": true,
-      "arch_openings": [
-        {"room": "8137", "side": "east", "to": "8139", "width": 4.0, "spring": 5.93, "height": 7.93}
-      ],
       "why": "FEAT.897. One smooth polished dome over both halves of the Handsome Cavern, twice the height of the unadorned rounded east arch into 8139, flush with east and west openings with no cheek slabs. Light enters through the east opening and wall shafts, so the crown stays closed. Undo with the ceiling entries for 8136 and 8137."
     },
     "the Chieftain's Throneroom": {

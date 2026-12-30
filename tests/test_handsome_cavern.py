@@ -10,10 +10,11 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake.cave_shell import field, mesh, rooms as R, space  # noqa: E402
+from bake.cave_shell import field, mesh, space  # noqa: E402
+from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.distinct import distinct  # noqa: E402
 from bake.edges import kit_face  # noqa: E402
-from bake.shared import cave_arches  # noqa: E402
+from bake.shared import cave_arches, code_ran, keyed_table  # noqa: E402
 from bake.side_pieces import side_kits  # noqa: E402
 from bake.tiles import pack  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
@@ -77,18 +78,33 @@ class HandsomeCavern(unittest.TestCase):
         self.assertGreaterEqual(float((-east_edge[:, 2]).max()), -1070.0)
 
         mid, count = welded_edges(self.parts)
-        arch_mid = (mid[:, 0] >= 7190.8) & (mid[:, 0] < 7191.95) & (-mid[:, 2] >= -1074.0) & (-mid[:, 2] <= -1070.0)
+        arch_mid = (mid[:, 0] >= 7190.8) & (mid[:, 0] < 7191.999) & (-mid[:, 2] >= -1074.0) & (-mid[:, 2] <= -1070.0)
         shell_mid, shell_count = welded_edges(self.parts, ("walls", "walls_high", "ceiling"))
-        shell_arch = (shell_mid[:, 0] >= 7190.8) & (shell_mid[:, 0] < 7191.95) & (-shell_mid[:, 2] >= -1074.0) & (-shell_mid[:, 2] <= -1070.0) & (shell_mid[:, 1] > FLOOR_H + 0.2)
+        shell_arch = (shell_mid[:, 0] >= 7190.8) & (shell_mid[:, 0] < 7191.999) & (-shell_mid[:, 2] >= -1074.0) & (-shell_mid[:, 2] <= -1070.0) & (shell_mid[:, 1] > FLOOR_H + 0.2)
         self.assertGreater(int(shell_arch.sum()), 100)
         self.assertTrue((shell_count[shell_arch] == 2).all())
         self.assertTrue((count[arch_mid & (mid[:, 1] > FLOOR_H + 0.2)] == 2).all())
+        east_all = (shell_mid[:, 0] >= 7190.8) & (-shell_mid[:, 2] >= -1074.0) & (-shell_mid[:, 2] <= -1070.0) & (shell_mid[:, 1] > FLOOR_H + 0.2)
+        east_open = east_all & (shell_count != 2)
+        self.assertTrue((np.abs(shell_mid[east_open, 0] - 7192.0) < 1e-3).all())
 
-        for h in (5.5, 7.0, 9.0, 11.0, 12.2):
+        for y in np.linspace(-1073.95, -1070.05, 17):
+            for dh in (0.5, 2.0, 3.5, 4.4, 4.6, 5.5, 5.9):
+                h = FLOOR_H + dh
+                for name in ("walls", "walls_high", "ceiling"):
+                    v, _n, tri = self.parts[name]
+                    hit = C.segment_hits((7190.0, h, -float(y)), (7192.5, h, -float(y)), v, tri)
+                    self.assertFalse(bool(hit.any()), "%s at y=%.2f h=%.2f" % (name, float(y), h))
+        for h in (11.0, 12.2):
             for name in ("walls", "walls_high", "ceiling"):
                 v, _n, tri = self.parts[name]
                 hit = C.segment_hits((7190.0, h, 1072.0), (7192.5, h, 1072.0), v, tri)
                 self.assertFalse(bool(hit.any()), "%s at h=%.1f" % (name, h))
+        east_row = next(row for row in mesh.fields.closing_rows(self.f.place, self.f.storey) if row[2].id == "8139")
+        runs, _gaps = mesh.jamb_runs(self.f, east_row[1], east_row[0], None, east_row[3], lap=False)
+        self.assertEqual(len(runs), 2)
+        self.assertLessEqual(runs[0][1], 6.0)
+        self.assertGreaterEqual(runs[1][0], 10.0)
 
     def test_west_opening_closes_slit_connects_faces_has_no_cap_and_keeps_gate(self):
         for name in ("floor", "walls", "walls_high", "ceiling"):
@@ -101,18 +117,17 @@ class HandsomeCavern(unittest.TestCase):
         self.assertGreaterEqual(float(self.seams["8138"]["2"][1]) + FLOOR_H, float(west_edge[:, 1].max()))
 
         mid, count = welded_edges(self.parts, ("walls", "walls_high", "ceiling"))
-        west_mid = (mid[:, 0] > 7176.05) & (mid[:, 0] <= 7177.2) & (-mid[:, 2] >= -1074.0) & (-mid[:, 2] <= -1070.0) & (mid[:, 1] > FLOOR_H + 0.2)
+        west_mid = (mid[:, 0] > 7176.03) & (mid[:, 0] <= 7177.2) & (-mid[:, 2] >= -1074.0) & (-mid[:, 2] <= -1070.0) & (mid[:, 1] > FLOOR_H + 0.2)
         self.assertGreater(int(west_mid.sum()), 10)
-        west_bad = west_mid & (count != 2)
-        if west_bad.any():
-            self.assertTrue((np.abs(mid[west_bad, 1] - (FLOOR_H + 4.5)) < 0.05).all())
-            self.assertTrue((mid[west_bad, 0] < 7176.1).all())
+        self.assertTrue((count[west_mid] == 2).all())
 
-        for h in (6.0, 8.0, 10.0, 12.0):
-            for name in ("walls", "walls_high", "ceiling"):
-                v, _n, tri = self.parts[name]
-                hit = C.segment_hits((7178.0, h, 1072.0), (7175.5, h, 1072.0), v, tri)
-                self.assertFalse(bool(hit.any()), "%s at h=%.1f" % (name, h))
+        for y in np.linspace(-1073.5, -1070.5, 13):
+            for dh in (0.5, 2.0, 3.5, 4.4, 5.5, 7.0):
+                h = FLOOR_H + dh
+                for name in ("walls", "walls_high", "ceiling"):
+                    v, _n, tri = self.parts[name]
+                    hit = C.segment_hits((7178.0, h, -float(y)), (7175.5, h, -float(y)), v, tri)
+                    self.assertFalse(bool(hit.any()), "%s at y=%.2f h=%.2f" % (name, float(y), h))
 
         west_edge_row = dict(self.edge_row("8137:west|8138:east"))
         west_edge_row["doorway"] = dict(west_edge_row["doorway"])
@@ -162,10 +177,20 @@ class HandsomeCavern(unittest.TestCase):
         expected = 5.93 + 2.0 * np.sqrt(np.maximum(1.0 - ((ys + 1072.0) / 2.0) ** 2, 0.0))
         np.testing.assert_allclose(roof - fl, expected, atol=0.08)
 
-        self.assertEqual(
-            cave_arches.opening_of({"a": "8137", "dir_a": "east", "b": "8139", "dir_b": "west"}),
-            {"width": 4.0, "height": 7.93, "depth": 1.1, "shape": "arch"},
-        )
+        ceil_v = self.parts["ceiling"][0]
+        ea = ceil_v[(ceil_v[:, 0] >= 7191.98) & (-ceil_v[:, 2] >= -1074.0) & (-ceil_v[:, 2] <= -1070.0)]
+        self.assertGreaterEqual(len(ea), 16)
+        built_expected = FLOOR_H + 5.93 + 2.0 * np.sqrt(np.maximum(1.0 - ((-ea[:, 2] + 1072.0) / 2.0) ** 2, 0.0))
+        np.testing.assert_allclose(ea[:, 1], built_expected, atol=0.05)
+
+        with code_ran.step("test_cave_arches") as run:
+            self.assertEqual(
+                cave_arches.opening_of({"a": "8137", "dir_a": "east", "b": "8139", "dir_b": "west"}),
+                {"width": 4.0, "height": 7.93, "depth": 1.1, "shape": "arch"},
+            )
+        seen_data = {os.path.relpath(p, ROOT).replace(os.sep, "/") for p in run.data}
+        self.assertIn("data/house_kit/cave_arches.json", seen_data)
+        self.assertNotIn("data/cave_shell_pilot.json", seen_data)
         east_edge_row = dict(self.edge_row("8137:east|8139:west"))
         east_edge_row["doorway"] = dict(east_edge_row["doorway"])
         self.assertEqual(east_edge_row["kind"], "open")
@@ -213,6 +238,38 @@ class HandsomeCavern(unittest.TestCase):
         expected_over = (1.0 - np.minimum(u, 1.0) ** 2) ** space.DOME_SWELL_FULLNESS
         np.testing.assert_allclose(legacy.over(xs, ys), expected_over, atol=1e-12)
         self.assertEqual(field.vault_row(box), (32.0, 32.0, 30.0, 30.0, 5.0))
+
+    def test_8139_invariants_and_shape_validation(self):
+        key = "mume:4293754"
+        layout_row = keyed_table.load("data/overlays/layout_hand.json")["rooms"][key]
+        self.assertEqual(layout_row["masonry"], "worked")
+        self.assertIs(layout_row["dressed"], True)
+        ceiling_row = keyed_table.load("data/overlays/readings_ceilings.json")["rooms"][key]
+        self.assertEqual(ceiling_row["ceiling_hall"], "h8139")
+        self.assertEqual(ceiling_row["ceiling_rise"], 4.0)
+        materials_row = keyed_table.load("data/overlays/readings_materials.json")["rooms"][key]
+        self.assertEqual(materials_row["materials"]["floor_look"], "grand")
+
+        room = R.read_map(R.default_map())["8139"]
+        self.assertIn("carved", room["desc"].lower())
+        self.assertIn("mosaic", room["desc"].lower())
+        with open(os.path.join(ROOT, "data", "map", "rooms", "008.txt"), encoding="utf-8") as handle:
+            block = handle.read().split("room mume:4293754\n", 1)[1].split("\n\n", 1)[0]
+        self.assertIn("light DARK", block.splitlines())
+
+        east_out = self.edge_row("8139:east|119834:west")
+        self.assertEqual(east_out["kind"], "opening")
+        self.assertEqual(east_out["way_kind"], "arch")
+        self.assertNotIn("door", east_out)
+
+        np.testing.assert_array_equal(
+            mesh.in_smooth_dome(self.f, np.array([7175.9, 7184.0, 7184.0]), np.array([-1056.0, -1080.1, -1064.0])),
+            np.array([0.0, 0.0, 1.0]),
+        )
+        base = dict(self.pilot["domes"]["the Handsome Cavern"])
+        for bad in ({"squareness": 0.0}, {"fullness": -0.1}, {"inset": -0.1}, {"inset": 8.0}, {"corner": -0.1}):
+            with self.assertRaises(ValueError, msg=str(bad)):
+                space.domes_of(self.place.rooms, self.place.links, {"the Handsome Cavern": {**base, **bad}})
 
 
 if __name__ == "__main__":
