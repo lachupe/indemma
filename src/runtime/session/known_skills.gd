@@ -113,12 +113,12 @@ func receive(package: String, payload: Variant) -> void:
 			room_seen = true
 			ask_if_due()
 
-## The general table: what is known is replaced by it.
+## The general table: what is known is replaced by it. One cut short changes the lines it has and takes none away.
 func take_table(fields: Dictionary) -> void:
 	if not own_table(fields):
 		return
 	var previous: Dictionary = rows
-	rows = {}
+	rows = rows.duplicate() if Protocol.cut_short(fields) else {}
 	for one: Variant in fields.get("rows", []):
 		if not one is Dictionary:
 			continue

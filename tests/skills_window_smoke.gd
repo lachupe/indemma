@@ -170,6 +170,15 @@ func run() -> void:
 	check(str(shown.get("summary").text).contains("kept from"), "and says it is kept: %s" % shown.get("summary").text)
 	check(not fresh.known and fresh.knows("bash") == ActionFacts.UNSAID, "nothing is known from the file")
 	check(int(fresh.pct.get("bash", -1)) == 68, "the kept figures join KnownSkills'")
+	var cut: Dictionary = {"sessionsLeft": 3, "complete": false, "paged": true, "rows": [{"name": "Bash", "knowledge": "Good"}]}
+	fresh.receive(Protocol.MMAPPER_CHAR_SKILLS, cut)
+	IoQueue.flush_shared()
+	names = shown.call("shown_names")
+	check(names.size() == 5 and shown.call("cell", "bash", 1) == "Good", "a cut table replaces no line of the kept list: %s" % [names])
+	check((JsonFile.read(path) as Dictionary).get("rows", {}).size() == 5, "and is not kept in its place")
+	skills.receive(Protocol.MMAPPER_CHAR_SKILLS, cut)
+	check(skills.rows.size() == 5 and str(skills.rows["bash"]["knowledge"]) == "Good" and not skills.whole,
+		"nor of the list MUME gave before: %s" % [skills.rows.keys()])
 	later.call("close")
 	check(not shown.visible, "close closes it")
 
