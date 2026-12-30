@@ -88,7 +88,7 @@ float dust_at(vec3 place, vec3 facing) {
 	vec2 p = place.xz;
 	float patches = age_noise(p * 0.35) * 0.6 + age_noise(p * 1.7) * 0.4;
 	float lies = clamp(base + corner(p) * heap + (patches - 0.5) * patchy, 0.0, 1.0);
-	float bare = mix(1.0, nose_dust, step_edge(p.x));
+	float bare = mix(1.0, nose_dust, step_edge(p.x + 0.01));
 	float holds = max(smoothstep(0.35, 0.85, facing.y), settle * on_climb(p.x));
 	return holds * mix(worn, 1.0, untrodden(p)) * lies * bare;
 }
