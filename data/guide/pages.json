@@ -125,7 +125,7 @@
       "footer": "It is a new way to walk MUME. Try it.",
       "body": [
         "In first person and from behind, W goes forward, S back, A and D step sideways, E and Q climb and descend",
-        "There is no north key",
+        "No letter key means north",
         "Letters on the ground name the ways out, and the minimap's arrow shows where you face"
       ],
       "picture": "res://assets/guide/walking.webp"
