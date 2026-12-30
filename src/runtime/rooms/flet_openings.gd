@@ -4,6 +4,7 @@ extends RefCounted
 const TRUNKS: StringName = &"flet_trunks"
 const DECKS: StringName = &"flet_decks"
 const SIDES: int = 8
+const FELLED: float = 0.001
 
 static func trunks_of(catalogue: MapCatalogue, room: String, site: DressingSite, laid: Array[DressingRows]) -> PackedVector4Array:
 	var out := PackedVector4Array()
@@ -34,6 +35,28 @@ static func note(catalogue: MapCatalogue, room: String, trunks: PackedVector4Arr
 	var decks: Dictionary = catalogue.get_meta(DECKS, {})
 	for flet: String in decks:
 		cut_again(catalogue, flet)
+
+static func fell(catalogue: MapCatalogue, view: MapRoomView) -> void:
+	var known: Dictionary = catalogue.get_meta(TRUNKS, {})
+	if not known.has(view.id):
+		return
+	var layout: MapLayout = catalogue.layout
+	var middle: Vector2 = layout.centre_of(view.id)
+	var drawn: Vector2 = layout.dims_of(view.id) * layout.ground.relief_scale(view.id)
+	var gone := PackedVector2Array()
+	for node: Node in view.get_children():
+		var batch := node as MultiMeshInstance3D
+		if batch == null or not str(batch.name).contains(DressingKeepOuts.THROUGH_DECKS):
+			continue
+		for pose: Transform3D in BatchPoses.of(batch):
+			if pose.basis.get_scale().x < FELLED:
+				gone.append(middle + Vector2(pose.origin.x, -pose.origin.z) / Grid.SIZE * drawn)
+	var standing := PackedVector4Array()
+	for trunk: Vector4 in known[view.id]:
+		var at := Vector2(trunk.x, trunk.y)
+		if not Array(gone).any(func(foot: Vector2) -> bool: return foot.is_equal_approx(at)):
+			standing.append(trunk)
+	note(catalogue, view.id, standing)
 
 static func keep(catalogue: MapCatalogue, view: MapRoomView, holes: Array[PackedVector3Array]) -> void:
 	var deck := view.get_node_or_null("Deck") as MeshInstance3D

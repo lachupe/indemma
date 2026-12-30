@@ -37,6 +37,7 @@ func run() -> void:
 	check(left_of(wood("Lorien", deck, false), "1", Vector3.ZERO) == 1, "A room on the ground above is no flet")
 	mallorns(deck)
 	openings()
+	felled(deck)
 	end_test(0)
 
 func mallorns(deck: float) -> void:
@@ -61,3 +62,29 @@ func openings() -> void:
 		return Array(hole).all(func(bound: Vector3) -> bool: return point.x * bound.x + point.y * bound.y > bound.z)
 	check(inside.call(at) and inside.call(at + Vector2(0.95, 0.0)), "The deck is open round a trunk")
 	check(not inside.call(at + Vector2(1.2, 0.0)), "And whole a little way off")
+
+func felled(deck: float) -> void:
+	var map := wood("Lorien", deck)
+	var view := MapRoomView.new()
+	view.id = "1"
+	var poses: Array[Transform3D] = [Transform3D(Basis.IDENTITY, Vector3(5.5, 0.0, 5.5)), Transform3D(Basis.IDENTITY, Vector3(-5.5, 0.0, 5.5))]
+	var batch := MultiMeshInstance3D.new()
+	batch.name = "Terrain_" + MALLORN
+	batch.multimesh = MultiMesh.new()
+	batch.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	batch.multimesh.instance_count = poses.size()
+	for i: int in poses.size():
+		batch.multimesh.set_instance_transform(i, poses[i])
+	BatchPoses.keep(batch, poses)
+	view.add_child(batch)
+	var trunks := PackedVector4Array()
+	for pose: Transform3D in poses:
+		var at: Vector2 = map.layout.centre_of("1") + Vector2(pose.origin.x, -pose.origin.z) / Grid.SIZE * map.layout.dims_of("1")
+		trunks.append(Vector4(at.x, at.y, 0.8, deck + 5.0))
+	FletOpenings.note(map, "1", trunks)
+	check_eq(FletOpenings.holes_of(map, "2").size(), 2, "Each standing trunk opens the deck")
+	batch.set_meta("decorative", true)
+	PropSlots.clear_scatter(view, [Vector3(5.5, 5.5, 0.5)])
+	FletOpenings.fell(map, view)
+	check_eq(FletOpenings.holes_of(map, "2").size(), 1, "A tree a prop took leaves no opening")
+	view.free()

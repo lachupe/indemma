@@ -441,6 +441,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	group.set_meta("shared", shared)
 	group.set_meta("carried", carried_names)
 	group.set_meta("cleared_for_art", cleared_for_art)
+	FletOpenings.fell(catalogue, room)
 	return records
 
 static func top_slot(host: Node3D, on_top: Dictionary) -> Dictionary:
