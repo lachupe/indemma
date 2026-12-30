@@ -1,0 +1,188 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const SmallWorld = preload("res://tests/small_world.gd")
+const _Study = preload("res://tools/placement_walk/study.gd")
+const _Guide = preload("res://tools/placement_walk/guide.gd")
+
+const FOOT: float = 0.45
+const QUICK: float = 40.0
+const SLOW: float = 6.0
+
+var app: MapExplorer
+var guide: _Guide
+var study := _Study.new()
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func room(at: Vector3) -> Dictionary:
+	return {"name": "Drawn", "z": at.z, "stand": [at.x, at.y, at.z], "floor": [[at.x - 8.0, at.x + 8.0, at.y - 8.0, at.y + 8.0]], "edges": []}
+
+func level(from: Vector3, to: Vector3) -> Array:
+	return [[[from.x, from.y, from.z], [to.x, to.y, to.z]]]
+
+func made() -> Dictionary:
+	var at: Dictionary[String, Vector3] = {"1": Vector3(0, 0, 0), "3": Vector3(0, 16, 0), "5": Vector3(16, 0, 0), "6": Vector3(-40, 0, 0), "70": Vector3(-40, -200, 6)}
+	var rooms: Dictionary = {}
+	for id: String in at:
+		rooms[id] = room(at[id])
+	var first: Array = [[-40, 0, 0], [-40, -6, 0], [-40, -16, 3], [-40, -22, 3]]
+	var second: Array = [[-40, -178, 3], [-40, -184, 3], [-40, -194, 6], [-40, -200, 6]]
+	var strips: Array = []
+	for leg: Array in [first, second]:
+		strips.append(leg.map(func(point: Array) -> Array: return point + [2.0]))
+	var back: Array = [second.duplicate(), first.duplicate()]
+	for leg: Array in back:
+		leg.reverse()
+	return {
+		"format": _Study.FORMAT, "placement": {"name": "made", "sha256": "0123456789abcdef", "rooms": rooms.size()}, "paths": [], "origin": [0, 0, 0], "counts": {},
+		"rooms": rooms,
+		"routes": [{"ends": ["6", "70"], "kind": "proposed", "title": "Folded stair", "source": "made", "broken": "", "holds": [], "strips": strips}],
+		"links": [
+			["1", "north", "3", "level", -1, "", level(at["1"], at["3"])], ["3", "south", "1", "level", -1, "", level(at["3"], at["1"])],
+			["1", "east", "5", "level", -1, "", level(at["1"], at["5"])], ["5", "west", "1", "level", -1, "", level(at["5"], at["1"])],
+			["1", "west", "6", "incomplete", -1, "24 m apart", []], ["6", "east", "1", "incomplete", -1, "24 m apart", []],
+			["6", "up", "70", "proposed", 0, "", [first, second]], ["70", "down", "6", "proposed", 0, "", back],
+			["1", "up", "69", "outside", -1, "", []], ["3", "north", "9", "outside", -1, "", []],
+			["5", "east", "7", "outside", -1, "", []], ["5", "south", "8", "outside", -1, "", []],
+		],
+		"shut": [{"room": "1", "secret": [["1", "north"], ["3", "south"]], "edges": [[1, 8, -8, 8]], "lid": []}],
+	}
+
+func run() -> void:
+	study.take(made())
+	check(study.error.is_empty(), "the made-up stage reads: " + study.error)
+	app = load("res://scenes/world.tscn").instantiate() as MapExplorer
+	app.auto_load = false
+	app.persist_settings = false
+	app.link.free()
+	app.link = OfflineLink.new()
+	guide = _Guide.new(app, study)
+	root.add_child(app)
+	await settle()
+	if not await SmallWorld.load_into(self, app):
+		return
+	root.add_child(guide)
+	refusal_checks()
+	check_eq(guide.begin(), "", "the stage opens on the map it was made for")
+	arrive("5")
+	await settle()
+	check(app.actor.global_position.is_equal_approx(stop("5")), "a jump stands on the room's stop")
+	check(not app.window.visible and guide.stage.visible, "the study is drawn and today's rooms are not")
+	await walk_checks()
+	await turn_checks()
+	await fold_checks()
+	await leave_checks()
+	await secret_checks()
+	end_test()
+
+func refusal_checks() -> void:
+	for change: Callable in [
+		func(data: Dictionary) -> void: TypedRead.arr(data, "links").pop_back(),
+		func(data: Dictionary) -> void: TypedRead.arr(data, "links").append(["5", "north", "3", "level", -1, "", []]),
+	] as Array[Callable]:
+		var data: Dictionary = made()
+		change.call(data)
+		var other := _Study.new()
+		other.take(data)
+		check(not other.mismatch(app.catalogue).is_empty(), "a stage with other exits than the map's is refused")
+	var old: Dictionary = made()
+	old["format"] = _Study.FORMAT + 1
+	var newer := _Study.new()
+	newer.take(old)
+	check(not newer.error.is_empty(), "a stage of another format is refused")
+
+func arrive(id: String) -> void:
+	app.navigator.goto_command(id)
+
+func stop(id: String) -> Vector3:
+	return guide.walker.base + study.rooms[id].stand
+
+func go(way: String, to: String) -> void:
+	app.navigator.move_key(way, false)
+	check_eq(app.body_view.body_room, to, "the key %s goes where the map's exit goes" % way)
+
+func follow(what: String, links: Array[_Study.Link], leaps: int = 0) -> void:
+	check(app.actor.moving(), what + ": the way is walked")
+	var worst: float = 0.0
+	var leapt: int = 0
+	var was: Vector3 = app.actor.global_position
+	var until: int = Time.get_ticks_msec() + 30000
+	while app.actor.moving() and Time.get_ticks_msec() < until:
+		await process_frame
+		var at: Vector3 = app.actor.global_position
+		leapt += 1 if at.distance_to(was) > guide.walker.pace * root.get_process_delta_time() * 2.0 + 0.5 else 0
+		was = at
+		var least: float = INF
+		for link: _Study.Link in links:
+			least = minf(least, study.floor_gap(link, at - guide.walker.base))
+		worst = maxf(worst, least)
+	check(worst <= FOOT, "%s: the feet stay on a floor, worst %.2f m" % [what, worst])
+	check_eq(leapt, leaps, what + ": the walk leaps only at its fold")
+	check(app.actor.global_position.distance_to(stop(app.body_view.body_room)) < 0.05, what + ": the walk ends on the room's stop")
+
+func walk_checks() -> void:
+	guide.walker.pace = QUICK
+	go("west", "1")
+	await follow("west", [study.link_of("5", "1", "west")])
+	go("west", "6")
+	check(not app.actor.moving(), "a way without a floor is a jump, not a walk")
+	await settle()
+	check(app.actor.global_position.distance_to(stop("6")) < 0.05, "and it ends on the room's stop")
+	go("east", "1")
+	await settle()
+
+func turn_checks() -> void:
+	guide.walker.pace = SLOW
+	go("east", "5")
+	await await_until(func() -> bool: return app.actor.global_position.distance_to(stop("1")) > 3.0, 10.0, "three metres east")
+	go("west", "1")
+	await follow("turned back", [study.link_of("5", "1", "west")])
+	guide.walker.pace = QUICK
+	go("east", "5")
+	await follow("east again", [study.link_of("1", "5", "east")])
+	go("west", "1")
+	go("north", "3")
+	await follow("two steps at once", [study.link_of("5", "1", "west"), study.link_of("1", "3", "north")])
+	go("south", "1")
+	await follow("back south", [study.link_of("3", "1", "south")])
+
+func fold_checks() -> void:
+	go("west", "6")
+	await settle()
+	go("up", "70")
+	await follow("up the folded stair", [study.link_of("6", "70", "up")], 1)
+	go("down", "6")
+	await follow("down the folded stair", [study.link_of("70", "6", "down")], 1)
+	check(app.rig.focus.distance_to(app.actor.global_position) < Grid.SIZE, "the camera came through the fold")
+	go("east", "1")
+	await settle()
+
+func leave_checks() -> void:
+	var plain := Walker.new(app.contexts)
+	plain.camera_controller = app.camera_controller
+	for id: String in app.catalogue.room_table.ids():
+		if study.has(id):
+			continue
+		check(guide.walker.player_spot(id, "").is_equal_approx(plain.player_spot(id, "")), "room %s outside the study stands where today's game has it" % id)
+		for direction: String in app.catalogue.room_table.exits(id):
+			for to: String in app.catalogue.room_table.leads(id, direction):
+				if not study.has(to):
+					check_eq(guide.walker.step_way(id, to, direction), plain.step_way(id, to, direction), "the way %s from %s is today's" % [direction, id])
+	go("up", "69")
+	await settle()
+	check(app.window.visible and not guide.stage.visible, "outside the study today's rooms are drawn")
+	go("down", "1")
+	await settle()
+	check(app.actor.global_position.distance_to(stop("1")) < 0.05 and guide.stage.visible, "and the way back leads into the study")
+
+func secret_checks() -> void:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(app.catalogue)
+	check(not guide.stage.closed(0) and guide.ways_of("1").contains("north"), "a known secret way is open and told")
+	policy.configure(app.catalogue, {}, true)
+	await settle()
+	check(guide.stage.closed(0) and not guide.ways_of("1").contains("north"), "a secret way not found is closed and not told")
+	policy.configure(app.catalogue, {}, false)
+	await settle()
+	check(not guide.stage.closed(0), "and opens once known")
