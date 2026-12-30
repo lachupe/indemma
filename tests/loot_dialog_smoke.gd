@@ -472,9 +472,17 @@ func in_the_game() -> void:
 		thing(2, "A wooden chest stands in the corner.", null, 1, "chest"), thing(3, "Some athelas grows here.", "some athelas")])
 	await await_until(func() -> bool: return not loot.dialog.receipt.is_pending(), 5.0, "the take settled")
 	check(loot.dialog.receipt.state == ActionReceipt.DONE, "the take is settled by the next listing: %s" % loot.dialog.receipt.text)
+	var router: PackageRouter = PackageRouter.of(link)
+	var plain: SessionState = router.session
+	router.session = SessionState.of({"role": "driving", "upstream": "connected", "game": "playing", "commandState": 1})
 	loot.dialog.press_all()
 	check(link.sent.has("get all"), "then Grab all sends `get all`: %s" % [link.sent])
 	contents([thing(0, "A torch lies here.", null, 2)])
+	for _second: int in range(20):
+		loot.process_frame_work(1.0)
+	check(loot.dialog.receipt.is_pending(), "however long the take runs, the floor is judged only after it")
+	link.feed([ProtocolFrames.command_state(loot.dialog.taking_press.lines[0].id, "done", {"ground": "order"})])
+	router.session = plain
 	await await_until(func() -> bool: return not loot.dialog.receipt.is_pending(), 5.0, "Grab all settled")
 	check(loot.dialog.receipt.state == ActionReceipt.PARTIAL, "the torches left: a partial result: %s" % loot.dialog.receipt.text)
 	# Everything back on the ground for the clicks below.
