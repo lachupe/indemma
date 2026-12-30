@@ -193,7 +193,10 @@ func open_from_above(lower: String, upper: String) -> void:
 				var hit: Dictionary = first_hit(sight, eye, eye + (at - eye).normalized() * 40.0)
 				var spot: String = "%.1f in, %.1f beside, from %.1f away" % [share * RUN, beside, away]
 				if hit.is_empty():
-					open.append(spot)
+					var toward: Vector3 = (at - eye).normalized()
+					var at_line: Vector3 = eye + toward * ((sight.foot - eye).dot(sight.out) / toward.dot(sight.out))
+					if at_line.y <= sight.foot.y:
+						open.append(spot)
 				elif under(hit["piece"] as Node, "TerrainSurface"):
 					var depth: float = ((hit["at"] as Vector3) - sight.foot).dot(sight.out)
 					if depth > 0.0:
