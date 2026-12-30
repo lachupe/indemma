@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1776"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 request_id: "d7a043acc01bc6f8802a17fe47992ed5"
 requested_at: "2026-12-29T23:48:29Z"
 reporter: "86c4c606"
@@ -14,13 +14,12 @@ verification: {"scenario": "Press I right after a command, in a fight, and first
 topic_plan: "self"
 fast_check: "inventory_smoke quiet_read_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-stage: "handed-over"
-branch: "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d"
-worktree: "mume3d-hs-key"
-stage_note: "PLEASE LAND: landing gate green on the rented machine, 52 game tests and 29 Python modules"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d", "started": "2026-12-30T04:56:45Z"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-review: {"reviewer": "fable", "day": "2026-12-30", "sha": "1eb4c18dc8a6", "verdict": "land", "check": ["inventory_smoke", "quiet_read_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-inventory3-fable.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+landed: "43af39e8c709 2026-12-30"
+landed_work: "9438b8589138"
+review: {"reviewer": "fable", "day": "2026-12-30", "sha": "1eb4c18dc8a6", "verdict": "land", "check": ["inventory_smoke", "quiet_read_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-inventory3-fable.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "43af39e8c709 2026-12-30"}
+stage: "shots"
+stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; a review of what landed (6 commit(s) with changes after the judged 1eb4c18dc8a6); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Press I right after a command, in a fight, and first after login: equipment is asked in the frame of the press, inventory and ground on each reply; known contents stay shown"
 ---
 
 # MAPEDIT.1776 — very long pause for the first time you open inventory. like 5 seconds at least

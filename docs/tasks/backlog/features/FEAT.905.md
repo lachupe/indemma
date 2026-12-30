@@ -1,21 +1,19 @@
 ---
 id: "FEAT.905"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "UX & UI track"
+owner: "unassigned"
 verification: {"scenario": "dialog queries auto-refresh when stale, defer in combat, and produce zero visible Log lines"}
 topic_plan: "self"
 fast_check: "dialog_queries_smoke.gd and wave4_dialogs_smoke.gd"
 deep_check: "landing gate (8/8 Godot smokes, 12/12 Python) + live check with People/News/RoomReader"
 implementers: ["92f36bc5-a2f5-4678-a4f7-544817fe9a28", "UX & UI track"]
-stage: "handed-over"
-branch: "feat/dialog-query-contract-1229"
-worktree: "mume3d"
-stage_note: "Ready to land @ 3b49fdf309faa89fce7b7ce266ff64f97e208eef (no-bake)."
-assignment: {"session": "92f36bc5-a2f5-4678-a4f7-544817fe9a28", "name": "UX & UI track", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/dialog-query-contract-1229", "started": "2026-12-29T23:17:04Z"}
+landed: "9312b34ae716 2026-12-30"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 dialog queries auto-refresh when stale, defer in combat, and produce zero visible Log lines"
 ---
 
 # FEAT.905 — Unified dialog query contract: automatic refresh, freshness/dedup, combat safety, and zero Log leakage

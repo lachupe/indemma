@@ -1,25 +1,24 @@
 ---
 id: "FIX.1964"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1542"]
-owner: "Hardening"
+owner: "unassigned"
 request_id: "93ed7dcc56b684fcb4857097427fdb10"
 requested_at: "2026-12-26T21:39:42Z"
 verification: {"scenario": "The reported north door is drawn right in the room"}
 topic_plan: "self"
 fast_check: "rented smoke"
 deep_check: "quick_gate --landing"
-stage: "handed-over"
-branch: "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d"
-worktree: "mume3d-h1964"
-stage_note: "PLEASE LAND: landing gate green on the rented machine, 52 game tests and 29 Python modules"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h1964", "branch": "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d", "started": "2026-12-30T04:57:59Z"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "740882d6-588e-4702-9566-9050322204ac", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "doors session", "hardening-swarm"]
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "1ada1afa6cc2", "verdict": "land", "check": ["graphics_settings_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1230-b.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+landed: "8ad2b77709a3 2026-12-30"
+landed_work: "9438b8589138"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "1ada1afa6cc2", "verdict": "land", "check": ["graphics_settings_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1230-b.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "8ad2b77709a3 2026-12-30"}
+stage: "shots"
+stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the answer to its open question; the rest of the work: none; a review of what landed (63 commit(s) with changes after the judged 1ada1afa6cc2); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 The reported north door is drawn right in the room"
 ---
 
 # FIX.1964 — door flickers

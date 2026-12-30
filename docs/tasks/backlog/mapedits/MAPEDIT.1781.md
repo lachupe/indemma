@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1781"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 request_id: "67c23aa10ebe24720fc6e2bd84e5b7d1"
 requested_at: "2026-12-30T00:03:52Z"
 reporter: "86c4c606"
@@ -14,13 +14,12 @@ verification: {"scenario": "A person stands in a room with loot: the person is n
 topic_plan: "self"
 fast_check: "loot_dialog_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-stage: "handed-over"
-branch: "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d"
-worktree: "mume3d-hs-key"
-stage_note: "PLEASE LAND: landing gate green on the rented machine, 52 game tests and 29 Python modules"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d", "started": "2026-12-30T04:57:02Z"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "87eac4041ff0", "verdict": "land", "check": ["fixture_verbs_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1230-a.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+landed: "0735d6aa66cf 2026-12-30"
+landed_work: "9438b8589138"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "87eac4041ff0", "verdict": "land", "check": ["fixture_verbs_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1230-a.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "0735d6aa66cf 2026-12-30"}
+stage: "shots"
+stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; a review of what landed (55 commit(s) with changes after the judged 87eac4041ff0); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 A person stands in a room with loot: the person is not listed as loot"
 ---
 
 # MAPEDIT.1781 — this is not loot!

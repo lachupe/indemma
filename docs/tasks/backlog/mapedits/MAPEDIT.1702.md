@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1702"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit Rivendell"
+owner: "unassigned"
 request_id: "093a14c24c590f9bfd41216b2f4fe992"
 requested_at: "2026-12-29T00:45:20Z"
 reporter: "86c4c606"
@@ -14,11 +14,10 @@ topic_plan: "self"
 fast_check: "tests/test_tharbad_small.py"
 deep_check: "Regenerate Tharbad miniature on fresh world, check test_tharbad_small_baked.py and compare both reported cameras"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-stage: "in-progress"
-branch: "fix/rv-tharbad-floor-29"
-worktree: "mume3d-rv-tharbad-floor-29"
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-tharbad-floor-29", "branch": "fix/rv-tharbad-floor-29", "started": "2026-12-29T18:51:55Z"}
 track: "House kit track"
+landed: "ebc5a13ce769 2026-12-30"
+stage: "shots"
+stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1702 — this room is still kinda off

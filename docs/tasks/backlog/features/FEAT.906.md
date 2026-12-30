@@ -1,21 +1,19 @@
 ---
 id: "FEAT.906"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "UX & UI track"
+owner: "unassigned"
 verification: {"scenario": "People opens large with focused filter box, live-filters players, displays master-detail Whois card; Journal and Field share WindowShell with header-only Refresh"}
 topic_plan: "self"
 fast_check: "window_shell_smoke.gd and people_lookup_smoke.gd"
 deep_check: "landing gate (12/12 Godot smokes, 12/12 Python) + live check of People/Whois/Journal/Field"
 implementers: ["92f36bc5-a2f5-4678-a4f7-544817fe9a28", "UX & UI track"]
-stage: "handed-over"
-branch: "feat/window-shell-people-1229"
-worktree: "mume3d"
-stage_note: "Ready to land @ d44e2fd37aa25fccd26d00fc506a8e445cfdbe4c (no-bake; includes FEAT.905)."
-assignment: {"session": "92f36bc5-a2f5-4678-a4f7-544817fe9a28", "name": "UX & UI track", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/window-shell-people-1229", "started": "2026-12-30T00:03:09Z"}
+landed: "9312b34ae716 2026-12-30"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 People opens large with focused filter box, live-filters players, displays master-detail Whois card; Journal and Field share WindowShell with header-only Refresh"
 ---
 
 # FEAT.906 — Unified WindowShell anatomy and flagship People/Whois, Journal, Field redesign

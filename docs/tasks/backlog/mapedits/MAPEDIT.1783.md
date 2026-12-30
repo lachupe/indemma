@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1783"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 request_id: "a5d268e4ee7611ab00b9c4b711709628"
 requested_at: "2026-12-30T00:07:30Z"
 reporter: "86c4c606"
@@ -14,13 +14,12 @@ verification: {"scenario": "Left click a person, corpse, loot, door and plant in
 topic_plan: "self"
 fast_check: "click_views_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-stage: "handed-over"
-branch: "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d"
-worktree: "mume3d-hs-key"
-stage_note: "PLEASE LAND: landing gate green on the rented machine, 52 game tests and 29 Python modules"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d", "started": "2026-12-30T04:57:06Z"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "87eac4041ff0", "verdict": "land", "check": ["click_views_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1230-a.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+landed: "cc36373570c6 2026-12-30"
+landed_work: "9438b8589138"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "87eac4041ff0", "verdict": "land", "check": ["click_views_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1230-a.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "cc36373570c6 2026-12-30"}
+stage: "shots"
+stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; a review of what landed (55 commit(s) with changes after the judged 87eac4041ff0); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Left click a person, corpse, loot, door and plant in first and third person: each does what it does from the high view"
 ---
 
 # MAPEDIT.1783 — i got to be able to click things in FPS too!

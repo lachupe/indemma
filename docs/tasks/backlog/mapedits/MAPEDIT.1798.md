@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1798"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 request_id: "dfe58a78c4ce498b3feeb1f65489cd76"
 requested_at: "2026-12-30T00:27:00Z"
 reporter: "86c4c606"
@@ -14,13 +14,12 @@ verification: {"scenario": "Hover an effect's icon: the tooltip says how long it
 topic_plan: "self"
 fast_check: "effects_strip_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-stage: "handed-over"
-branch: "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d"
-worktree: "mume3d-hs-key"
-stage_note: "PLEASE LAND: landing gate green on the rented machine, 52 game tests and 29 Python modules"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d", "started": "2026-12-30T04:57:47Z"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "9438b8589138", "verdict": "land", "check": ["effects_strip_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1230-c.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+landed: "8314b275b6e3 2026-12-30"
+landed_work: "9438b8589138"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "9438b8589138", "verdict": "land", "check": ["effects_strip_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1230-c.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "8314b275b6e3 2026-12-30"}
+stage: "shots"
+stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Hover an effect's icon: the tooltip says how long it has been on and about how long is left"
 ---
 
 # MAPEDIT.1798 — dont we have spells timers? Why dont we show them in the tooltip at least?

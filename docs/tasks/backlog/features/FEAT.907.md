@@ -1,21 +1,19 @@
 ---
 id: "FEAT.907"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "UX & UI track"
+owner: "unassigned"
 verification: {"scenario": "all 8 utility and reader windows share WindowShell anatomy with neutral header Refresh beside Close, zero body Refresh, and DialogQueries freshness"}
 topic_plan: "self"
 fast_check: "unified_windows_smoke.gd across all 8 migrated windows"
 deep_check: "landing gate (16/16 Godot smokes, 12/12 Python) + visual check of People/Whois and News"
 implementers: ["92f36bc5-a2f5-4678-a4f7-544817fe9a28", "UX & UI track"]
-stage: "handed-over"
-branch: "feat/unified-reader-and-utility-windows-1229"
-worktree: "mume3d"
-stage_note: "Ready to land @ 921f30d98c748296b8067c8696fd675d5f95da0c (no-bake; includes FEAT.905 + FEAT.906)."
-assignment: {"session": "92f36bc5-a2f5-4678-a4f7-544817fe9a28", "name": "UX & UI track", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/unified-reader-and-utility-windows-1229", "started": "2026-12-30T00:37:06Z"}
+landed: "9312b34ae716 2026-12-30"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 all 8 utility and reader windows share WindowShell anatomy with neutral header Refresh beside Close, zero body Refresh, and DialogQueries freshness"
 ---
 
 # FEAT.907 — Align sibling reader and utility windows to unified WindowShell
