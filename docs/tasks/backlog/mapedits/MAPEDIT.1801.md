@@ -10,6 +10,7 @@ request_id: "ee4794dea2492bcf341e6d80f74bc21b"
 requested_at: "2026-12-30T00:47:11Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1801 — the bridge needs better models for the balls and tree stuff
