@@ -10,12 +10,13 @@ verification: {"scenario": "An effect whose start was seen stands as a row in th
 topic_plan: "self"
 fast_check: "tests/effects_strip_smoke.gd"
 deep_check: "tests/hud_lower_right_smoke.gd"
-stage: "in-progress"
-branch: "feat/effect-timers-1230"
-worktree: "mume3d-hs-models"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-models", "branch": "feat/effect-timers-1230", "started": "2026-12-30T11:57:21Z"}
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 review: {"reviewer": "independent reviewer agent (fresh context)", "model": "opus", "day": "2026-12-30", "sha": "2ae25db0a3fb", "verdict": "land", "check": ["effects_strip_smoke"], "source": "storage/topics/hardening-1230/review-FEAT.908.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "handed-over"
+branch: "feat/effect-timers-1230@2ae25db0a3"
+worktree: "mume3d-hs-models"
+stage_note: "No bake. Gate passed, review says land, picture seen."
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-models", "branch": "feat/effect-timers-1230@2ae25db0a3", "started": "2026-12-30T13:05:59Z"}
 ---
 
 # FEAT.908 — Effects that last stand as notifications in the lower right corner with a timer ticking up against the expected time
