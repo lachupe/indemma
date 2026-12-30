@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "The rooms' pictures after the next bake"}
+topic_plan: "self"
+fast_check: "tests/test_side_kits.py"
+deep_check: "landing gate"
 ---
 
 # FIX.2258 — Dark four-cornered patches on the rock slope beside room 580, and a black pit beside 2016
