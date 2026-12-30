@@ -95,7 +95,7 @@ func run() -> void:
 	comms.send_command = func(cmd: String) -> bool:
 		comms_sent.append(cmd)
 		return true
-	var feed := CommsFeed.new()
+	var feed := CommsFeed.new(null)
 	root.add_child(feed)
 	comms.bind(feed)
 	feed.record("tell", "Elrond", "Meet at the ford")
