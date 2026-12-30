@@ -113,7 +113,9 @@ func a_drag_outlives_old_lines() -> void:
 	move.relative = Vector2(60.0, 0.0)
 	move.button_mask = MOUSE_BUTTON_MASK_LEFT
 	Input.parse_input_event(move)
-	await settle(2)
+	var until: int = Time.get_ticks_msec() + 3000
+	while label.get_selected_text().is_empty() and Time.get_ticks_msec() < until:
+		await process_frame
 	check(waiting > 0 and held >= waiting - 1, "no old line goes while the button is held: %d waited, then %d" % [waiting, held])
 	check(not label.get_selected_text().is_empty(), "a drag begun while old lines wait selects: %s" % JSON.stringify(label.get_selected_text()))
 	press(move.position, false)
