@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c42cba5991d78c06741d16bb45b14a95"
 requested_at: "2026-12-30T00:45:44Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "House kit track"
+verification: {"visual": "Both captured homes retain their exits. The vineyard stairs read as UP and DOWN at opposite ends with a separate lower cottage walk and no upper exterior obstruction."}
+topic_plan: "self"
+fast_check: "Verify reciprocal stair ends, home exits and applied spec"
+deep_check: "Landing gate, baked way continuity and both reported cameras plus approach and return"
 ---
 
 # MAPEDIT.1800 — and this one
