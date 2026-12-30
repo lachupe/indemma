@@ -10,12 +10,13 @@ verification: {"test": "command_state_smoke: each state gives its button, mark a
 topic_plan: "self"
 fast_check: "command_state_smoke"
 deep_check: "wave4_dialogs_smoke, menu_smoke, architecture_smoke in quick_gate"
-implementers: ["MUME Cockpit", "f50c2f20-4afb-5db1-b857-cac41e9b5c54"]
 stage: "in-progress"
 branch: "feat/719-command-marks-1230"
 worktree: "mume3d-command-marks-1230"
 stage_note: "user 2026-12-30: looks good, with four marks"
 assignment: {"session": "f50c2f20-4afb-5db1-b857-cac41e9b5c54", "name": "MUME Cockpit", "machine": "archalpha", "worktree": "mume3d-command-marks-1230", "branch": "feat/719-command-marks-1230", "started": "2026-12-30T11:32:00Z"}
+implementers: ["MUME Cockpit", "f50c2f20-4afb-5db1-b857-cac41e9b5c54"]
+review: {"reviewer": "independent reviewer (fresh context)", "day": "2026-12-30", "sha": "24c04deb1b0f", "verdict": "land", "check": ["command_state_smoke", "architecture_smoke"], "source": "reviews-719/review-3.md in storage", "topic": {}, "recorded_by": "f50c2f20-4afb-5db1-b857-cac41e9b5c54"}
 ---
 
 # FEAT.719 — Buttons and windows show the state of their own command (HUD half of the one queue, FEAT.715)
@@ -101,3 +102,13 @@ doors get a mark only when they failed.
 A command that is `done` only by `order` was answered, but nobody knows whether it worked: the button comes free without any mark or words.
 
 Still first: a reader of `MMapper.Command.State` in the client (spec section 38), since no script under src/ reads it.
+
+## Independent review 2026-12-30 · 24c04deb1b0f · independent reviewer (fresh context)
+
+- reviewer: independent reviewer (fresh context)
+- day: 2026-12-30
+- sha: 24c04deb1b0f
+- verdict: land
+- check: command_state_smoke, architecture_smoke
+- source: reviews-719/review-3.md in storage
+- recorded_by: f50c2f20-4afb-5db1-b857-cac41e9b5c54
