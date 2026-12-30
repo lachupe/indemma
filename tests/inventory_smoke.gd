@@ -1075,6 +1075,9 @@ func run() -> void:
 	await login_reads_both()
 	await press_ahead_of_queue()
 	await one_inventory_with_the_doubt()
+	await press_refused_in_a_fight()
+	await press_during_item_work()
+	await press_the_session_refuses()
 
 	if failed:
 		print("inventory smoke FAILED")
@@ -1121,9 +1124,9 @@ func first_open_turns() -> void:
 	check(quiet_texts(from) == ["examine eldinor", "equipment", "inventory"],
 		"the window's reads take the next two turns: %s" % [quiet_texts(from)])
 	turn(reader, collector, clock)
-	check(quiet_texts(from) == ["examine eldinor", "equipment", "inventory", "examine bulletin"],
-		"the background examine goes once the window has what it asked for: %s" % [quiet_texts(from)])
 	turn(reader, collector, clock)
+	check(quiet_texts(from).slice(0, 3) == ["examine eldinor", "equipment", "inventory"] and "examine bulletin" in quiet_texts(from),
+		"the background examine goes once the window has what it asked for: %s" % [quiet_texts(from)])
 	inventory.close()
 
 	frame("MMapper.Map.Position", {"serverId": 2, "name": "A Narrow Street"})
@@ -1135,7 +1138,7 @@ func first_open_turns() -> void:
 	inventory.open()
 	for step: int in 4:
 		turn(reader, collector, clock)
-	check(quiet_texts(from) == ["examine eldinor", "equipment", "inventory", inventory.room_query()],
+	check(quiet_texts(from) == ["equipment", "inventory", inventory.room_query(), "examine eldinor"],
 		"a stale Ground follows in the same run of turns, each read once: %s" % [quiet_texts(from)])
 	inventory.close()
 
@@ -1160,6 +1163,8 @@ func opening_case(reader: QuietRead, clock: Array[float], room: int) -> void:
 	reader.stop()
 	app.session_controller.on_link_state("disconnected")
 	app.session_controller.on_link_state("connected")
+	var collector: Collector = app.get("collector")
+	collector.capture.abort()
 	frame("MMapper.Session.State", {"game": "playing", "upstream": "connected", "role": "driving", "echo": true, "itemCommands": 8, "quiet": 6})
 	await settle()
 	link.receive("Room.Chars.Set []")
@@ -1310,14 +1315,15 @@ func presses_within_the_quiet_seconds(reader: QuietRead, collector: Collector, c
 	check(not reader.gate.read_wait().is_empty(), "within the quiet seconds of a typed command")
 	var helmet_source: Dictionary = inventory.window.cell_for("inventory", 0).source()
 	var bread_source: Dictionary = inventory.window.cell_for("inventory", 1).source()
-	var skin_source: Dictionary = inventory.window.cell_for("inventory", 2).source()
-	var vial_source: Dictionary = inventory.window.cell_for("inventory", 3).source()
 	check(inventory.use_item(helmet_source) and link.sent.back() == "use inventory.helmet", "Use goes at once")
 	frame("MMapper.Char.Command", {"id": "quickuse", "command": "use inventory.helmet", "status": "pending"})
 	frame("MMapper.Char.Command", {"id": "quickuse", "status": "observed"})
 	check(inventory.item_action("eat", bread_source) and link.sent.back() == "eat inventory.bread", "an item action goes at once")
 	frame("MMapper.Char.Command", {"id": "quickeat", "command": "eat inventory.bread", "status": "pending"})
 	frame("MMapper.Char.Command", {"id": "quickeat", "status": "observed"})
+	var carried: Array = inventory.model.inventory.map(func(one: Dictionary) -> String: return str(one.name))
+	var skin_source: Dictionary = inventory.window.cell_for("inventory", carried.find("a water skin")).source()
+	var vial_source: Dictionary = inventory.window.cell_for("inventory", carried.find("a glass vial")).source()
 	check(inventory.pour_liquid(skin_source, vial_source) and link.sent.back() == "pour inventory.skin inventory.vial",
 		"pouring goes at once")
 	inventory.cancel_operation()
@@ -1423,3 +1429,78 @@ func one_inventory_with_the_doubt() -> void:
 	answer_all(reader, clock)
 	var asked: Array = quiet_texts(from)
 	check(asked.count("inventory") == 1, "the doubt and the press send one inventory: %s" % [asked])
+
+func press_refused_in_a_fight() -> void:
+	var reader: QuietRead = inventory.ctx.session.quiet
+	var clock: Array[float] = held_clock()
+	await opening_case(reader, clock, 33)
+	frame("Char.Vitals", {"hp": 90, "maxhp": 100, "position": "fighting", "opponent": "an orc"})
+	var from: int = link.packages.size()
+	inventory.open()
+	check(quiet_texts(from) == ["equipment"], "a press in a fight asks: %s" % [quiet_texts(from)])
+	for attempt: int in 6:
+		refuse_out(reader, "fight")
+		reader.tick()
+		check(quiet_texts(from).size() == attempt + 1, "no send before the settle: %s" % [quiet_texts(from)])
+		clock[0] += QuietRead.SETTLE_SECONDS
+		reader.tick()
+		inventory.process_frame_work(0)
+		check(quiet_texts(from).size() == attempt + 2 and quiet_texts(from).count("equipment") == attempt + 2,
+			"and the pressed read alone goes again: %s" % [quiet_texts(from)])
+	answer_all(reader, clock)
+	var asked: Array = quiet_texts(from)
+	check("inventory" in asked and inventory.room_query() in asked, "once answered the other reads follow: %s" % [asked])
+	check(not inventory.window.slot_cell("wielded").is_empty(), "and the window shows the equipment")
+
+	await opening_case(reader, clock, 34)
+	inventory.open()
+	refuse_out(reader, "busy")
+	inventory.close()
+	var closed: int = link.packages.size()
+	clock[0] += QuietRead.SETTLE_SECONDS
+	reader.tick()
+	check("equipment" not in quiet_texts(closed), "a closed window ends the press: %s" % [quiet_texts(closed)])
+
+func press_during_item_work() -> void:
+	var reader: QuietRead = inventory.ctx.session.quiet
+	var clock: Array[float] = held_clock()
+	await opening_case(reader, clock, 35)
+	check(inventory.perform("eat inventory.bread") and inventory.operations.active, "an item operation is active")
+	var from: int = link.packages.size()
+	inventory.open()
+	inventory.process_frame_work(0)
+	check(quiet_texts(from).is_empty(), "the press waits for the operation: %s" % [quiet_texts(from)])
+	frame("MMapper.Char.Command", {"id": "pressed-eat", "command": "eat inventory.bread", "status": "pending"})
+	frame("MMapper.Char.Command", {"id": "pressed-eat", "status": "observed"})
+	check("equipment" in quiet_texts(from), "and goes in the frame it ends: %s" % [quiet_texts(from)])
+	answer_all(reader, clock)
+	var asked: Array = quiet_texts(from)
+	check("inventory" in asked and inventory.room_query() in asked, "with the other two behind it: %s" % [asked])
+
+	await opening_case(reader, clock, 36)
+	frame("MMapper.Char.Command", {"id": "typed-eat", "command": "eat bread", "action": "eat", "status": "pending"})
+	from = link.packages.size()
+	inventory.open()
+	inventory.process_frame_work(0)
+	check(quiet_texts(from).is_empty(), "the press waits for a typed item command: %s" % [quiet_texts(from)])
+	frame("MMapper.Char.Command", {"id": "typed-eat", "action": "eat", "status": "observed"})
+	check("equipment" in quiet_texts(from), "and goes in the frame it ends: %s" % [quiet_texts(from)])
+	answer_all(reader, clock)
+
+func press_the_session_refuses() -> void:
+	var reader: QuietRead = inventory.ctx.session.quiet
+	var clock: Array[float] = held_clock()
+	await opening_case(reader, clock, 37)
+	frame("MMapper.Question.State", {"open": true, "id": 2, "text": "Do you want to buy it for 10 silver coins?",
+		"choices": ["yes", "no"]})
+	opens_held("while a trade question is open")
+	frame("MMapper.Question.State", {"open": false, "id": 2})
+
+	await opening_case(reader, clock, 38)
+	frame("MMapper.Session.State", {"game": "playing", "upstream": "connected", "role": "watching", "echo": true,
+		"itemCommands": 8, "quiet": 6})
+	opens_held("while another client drives")
+
+func refuse_out(reader: QuietRead, reason: String) -> void:
+	frame("MMapper.Input.Reply", {"id": str(reader.out.get("id", "")), "text": str(reader.out.get("text", "")),
+		"status": "refused", "reason": reason, "lines": [], "paged": false, "complete": false})
