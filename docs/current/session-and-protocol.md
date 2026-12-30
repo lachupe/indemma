@@ -100,9 +100,11 @@ One link, two ways to MMapper's packages (ADR 0170; `LinkTransport`). The parse,
   written to MUME's socket, stamped by the link's thread (`Told.SENT`); the WebSocket ends it as `CommandSink`'s send returns.
   The game looks for input up to three times a frame (`KeyLook`, `src/runtime/core/key_look.gd`, PERF.307): the engine as the frame begins,
   again right after the early picture and as the last node's work ends, so a key pressed during a long frame's world work leaves before
-  that frame is drawn. A key found there runs its action in that call, as one found by the engine does. On native Wayland the game looks
-  once a frame only: where Godot 4.7.2 imitates VSync itself (always in Compatibility, else on desktops without the fifo protocol), each
-  `DisplayServer.process_events()` waits up to 1 s for the compositor's next frame, which cannot come before this frame is drawn.
+  that frame is drawn. A key found there runs its action in that call, as one found by the engine does. Only on X11 (XWayland too)
+  does the game look again; elsewhere `DisplayServer.process_events()` can hold the frame (Godot 4.7.2). On native Wayland, where the
+  engine imitates VSync itself (VSync on, and Compatibility or a desktop without the fifo protocol), it waits up to 1 s for the
+  compositor's next frame, which cannot come before this one is drawn. On Windows and macOS it keeps control while the window is dragged
+  or resized, and the engine draws during that only outside its own iteration.
   **MUME's bytes to screen**: from the link thread's read of the socket, before the core parses (the package's hand-in, on the
   WebSocket), to `RenderingServer.frame_post_draw`, for anything read, the first text and the first position apart (`show_*`,
   `text_*`, `room_*`). The last 512 samples' median, 95th and worst go into the minute line of `user://logs/frames.jsonl` and

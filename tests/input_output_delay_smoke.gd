@@ -190,8 +190,15 @@ func play_windows() -> void:
 		"a quiet second has no invented latency and taking it preserves the longer series")
 
 	rolling_figures()
-	check(not KeyLook.may_look("Wayland") and KeyLook.may_look("X11") and KeyLook.may_look("Windows") and KeyLook.may_look("macOS"),
-		"keys are looked for again only where looking never waits for the screen")
+	check(KeyLook.may_look("X11") and not KeyLook.may_look("Wayland") and not KeyLook.may_look("Windows") and not KeyLook.may_look("macOS"),
+		"keys are looked for again only where a look can never hold the frame")
+	var drawn_by: String = DisplayServer.get_name()
+	var looks := DelayMeter.of_frame()
+	if looks != null and not KeyLook.may_look(drawn_by):
+		looks.looked_again(1)
+		KeyLook.look()
+		looks.input(5, 0)
+		check(looks.leaving(0) == 1, "on %s a look does nothing" % drawn_by)
 
 	measured.drawn(2040000)
 	check(measured.take_recent()["text_us"] == 90000, "sampling preserves undrawn text across the interval boundary")

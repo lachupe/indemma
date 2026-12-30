@@ -2,7 +2,7 @@ class_name KeyLook
 extends Node
 
 const SCOPE: StringName = &"input.look"
-const WAITS_FOR_THE_SCREEN: PackedStringArray = ["Wayland"]
+const NEVER_HELD: String = "X11"
 
 func _init() -> void:
 	name = "KeyLook"
@@ -12,7 +12,7 @@ func _process(_delta: float) -> void:
 	look()
 
 static func may_look(display: String) -> bool:
-	return display not in WAITS_FOR_THE_SCREEN
+	return display == NEVER_HELD
 
 static func look() -> void:
 	if not may_look(DisplayServer.get_name()):
