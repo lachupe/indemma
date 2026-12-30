@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1679"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,13 +14,12 @@ verification: {"visual": "The reported room is drawn as a cave, with no built wa
 topic_plan: "self"
 fast_check: "masonry_rule_smoke"
 deep_check: "picture of the reported view on the new bake"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
 landed: "f1b9edd9ca61 2026-12-30"
 landed_work: "3fb26f34a68f"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3fb26f34a68f", "verdict": "land", "check": ["masonry_rule_smoke"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-map2.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "f1b9edd9ca61 2026-12-30"}
 visual_proof: {"landed": "f1b9edd9ca61 2026-12-30", "scope": "6afcb9ea2d9515c25a351310eed9c2feb28a9ce1c34f523b6018f9a3b42641c2", "cameras": ["5102|3851.42:14.92:977.23:349.3:15.2"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1679/e3d2cac91daff8502c9e3ec5065f358e9f090f289515447f915b592f15c8a042-2026-12-30-5102-player.png", "<keep>/finds/after-pictures/MAPEDIT.1679/6b83ebcb99d7aa3cbbd144ed00804d83b2742e14804118a699a3d46abc1fe8b3-2026-12-30-5102-overview.png"], "condition": "The reported room is drawn as a cave, with no built wall kit", "head": "595e56391ad38c7927d240093df0c8828e7e6869", "reason": "5102-player: rock floor and rock walls all round, the brown wall pieces are gone. The masonry at the south opening is the crawlway 5103, whose text names stone cladding."}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures after the next bake"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3fb26f34a68f", "verdict": "land", "check": ["masonry_rule_smoke"], "source": "storage/tmp/hardening/review-map2.md", "landed": "f1b9edd9ca61 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1679 — and this should be a cave. But it uses the old cave wall kit, which should be retired
@@ -159,3 +158,13 @@ Outcome / batch / undo / visual acceptance: pending.
 The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1679/e3d2cac91daff8502c9e3ec5065f358e9f090f289515447f915b592f15c8a042-2026-12-30-5102-player.png
 - <keep>/finds/after-pictures/MAPEDIT.1679/6b83ebcb99d7aa3cbbd144ed00804d83b2742e14804118a699a3d46abc1fe8b3-2026-12-30-5102-overview.png
+
+## Independent review 2026-12-29 · 3fb26f34a68f · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: 3fb26f34a68f
+- verdict: land
+- check: masonry_rule_smoke
+- source: storage/tmp/hardening/review-map2.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
