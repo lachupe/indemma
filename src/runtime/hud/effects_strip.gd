@@ -428,6 +428,10 @@ func row_words(trouble: Dictionary) -> String:
 	var parts: PackedStringArray = [shown_word(trouble), ticking(str(trouble.get("effect", ""))) if timed else ""]
 	return "  ".join(Array(parts).filter(func(part: String) -> bool: return not part.is_empty()))
 
+func lasting_word(effect: String) -> String:
+	var words: String = _lasting_words.get(effect, "")
+	return words if Mark.width_for(cells[effect], words) <= size.x else ""
+
 func find_lasting() -> PackedStringArray:
 	var rows: Array[Dictionary] = []
 	if affects != null and playing():
@@ -681,7 +685,7 @@ func refresh() -> void:
 		var button: Button = cells[effect]
 		paint(button, good_colour(effect))
 		var state: String = state_of(effect)
-		dress(marks[effect], effect, "" if terse else _lasting_words.get(effect, ""), state in ["faded", "off"], state == "faded", waiting(effect), false, 0)
+		dress(marks[effect], effect, lasting_word(effect), state in ["faded", "off"], state == "faded", waiting(effect), false, 0)
 		time(marks[effect], effect if state in ["on", "bright"] else "")
 		KeyHints.set_hint(button, hint_of(effect))
 		(button as HudStyle.LiveTip).say(about_words(effect))
@@ -770,9 +774,6 @@ func arrange(resizing: bool = false) -> void:
 	for trouble: Dictionary in troubles:
 		if Mark.width_for(trouble_cells[trouble["key"]], str(trouble["said"])) > size.x:
 			terse = true
-	for effect: String in lasting:
-		if Mark.width_for(cells[effect], _lasting_words[effect]) > size.x:
-			terse = true
 	var row: int = 0
 	for index: int in range(count - 1, count - 1 - fit, -1):
 		var trouble: Dictionary = troubles[index]
@@ -800,7 +801,7 @@ func arrange(resizing: bool = false) -> void:
 	for index: int in range(drawn.size() - 1, -1, -1):
 		var effect: String = drawn[index]
 		var mark: Mark = marks[effect]
-		mark.word = "" if terse else _lasting_words[effect]
+		mark.word = lasting_word(effect)
 		mark.queue_redraw()
 		place_row(cells[effect], row, Mark.width_for(cells[effect], mark.word), resizing)
 		row += 1

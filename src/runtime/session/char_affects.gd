@@ -188,6 +188,8 @@ func timing_of(entry: Dictionary, timer: Dictionary) -> PackedStringArray:
 		return lines
 	var began: float = began_at(entry)
 	lines.append("On for %s" % span(maxf(now() - began, 0.0)) if began >= 0.0 else START_UNSEEN)
+	if began >= 0.0 and last_told(entry) > began:
+		lines.append("Renewed %s ago" % span(maxf(now() - last_told(entry), 0.0)))
 	var left: String = left_words(timer)
 	if not left.is_empty():
 		lines.append(left.left(1).to_upper() + left.substr(1))
