@@ -187,6 +187,8 @@ func play_windows() -> void:
 		and FrameStats.play_tip(idle).contains("—") and measured.count(DelayMeter.SHOW) == 2,
 		"a quiet second has no invented latency and taking it preserves the longer series")
 
+	rolling_figures()
+
 	measured.drawn(2040000)
 	check(measured.take_recent()["text_us"] == 90000, "sampling preserves undrawn text across the interval boundary")
 	measured.terminal_output("private text", "mud", true)
@@ -195,6 +197,27 @@ func play_windows() -> void:
 	var hidden: Dictionary = measured.take_recent()
 	check(hidden["text_us"] == -1 and hidden["output_chars"] == 12 and not str(hidden).contains("private text"),
 		"an unseen frame has no text timing and the sample contains only counts and timings")
+
+func rolling_figures() -> void:
+	var meter := DelayMeter.new()
+	check(DelayField.section(meter, 0).count("none yet") == 4, "the section says when nothing was measured: %s" % DelayField.section(meter, 0))
+	meter.add(DelayMeter.SEND, 1000000, 0)
+	var began: int = DelayMeter.ROLLING_USEC
+	for ms: int in range(1, 101):
+		meter.add(DelayMeter.SEND, ms * 1000, began + ms)
+	meter.take_recent()
+	var now: int = began + 200
+	var recent: DelayMeter.Figures = meter.recent(DelayMeter.SEND, now)
+	check(recent.count == 100 and is_equal_approx(recent.mean, 50.5) and recent.p50 == 50.0 and recent.p95 == 95.0 and recent.p99 == 99.0,
+		"the rolling window holds the last minute alone: %s" % DelayField.figures_line(recent))
+	check(meter.kept(DelayMeter.SEND).count == 101, "the kept samples hold the older one too")
+	check(meter.recent(DelayMeter.SEND, now + DelayMeter.ROLLING_USEC).count == 0, "a quiet minute empties the rolling window")
+	for extra: int in range(DelayMeter.WINDOW):
+		meter.add(DelayMeter.SEND, 7000, now)
+	check(meter.kept(DelayMeter.SEND).count == DelayMeter.WINDOW and meter.recent(DelayMeter.SEND, now).p99 == 7.0,
+		"a new sample takes the oldest one's place and time")
+	meter.clear()
+	check(meter.recent(DelayMeter.SEND, now).count == 0, "clearing forgets both")
 
 func typed_line_goes_in_its_frame() -> void:
 	var sink := CommandSink.over(link)

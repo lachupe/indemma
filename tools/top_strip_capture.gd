@@ -33,6 +33,10 @@ func run() -> void:
 		if child is FrameStats or child is CollectorPill:
 			(child as Control).visible = true
 	hud.minimap.visible = true
+	var stats: FrameStats = null
+	for child: Node in hud.top_strip.status.get_children():
+		if child is FrameStats:
+			stats = child as FrameStats
 	var clock: WorldClock = app.world_clock
 	var ping: PingField = hud.ping_field
 	hud.link.quality.set_process(false)
@@ -54,6 +58,16 @@ func run() -> void:
 			var explained: bool = night and size == SIZES[0]
 			if explained:
 				ping.toggle_card()
+			var figures: bool = not night
+			if figures:
+				var delays: DelayMeter = DelayMeter.of_frame()
+				var now: int = Time.get_ticks_usec()
+				for sample: int in range(1, 61):
+					delays.add(DelayMeter.SEND, 400 * sample, now)
+					delays.add(DelayMeter.TEXT, 25000 + 550 * sample, now)
+				stats.delay_field.show_delays(delays, now)
+				stats.explain()
+				stats.toggle_card()
 			for frame: int in range(4):
 				await process_frame
 			var path: String = "%s/top-strip-%dx%d-%s.png" % [out, size.x, size.y, shot]
@@ -61,4 +75,6 @@ func run() -> void:
 			print("top strip capture: ", path)
 			if explained:
 				ping.toggle_card()
+			if figures:
+				stats.toggle_card()
 	quit(0)

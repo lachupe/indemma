@@ -13,12 +13,19 @@ var _frames: Array[Vector2] = []
 var _last_usec: int = 0
 var _written_ms: int = 0
 var _play: Dictionary
+var delay_field := DelayField.new()
 
 static func attach(hud: Hud) -> FrameStats:
 	var made := FrameStats.new()
 	made.visible = made.saved_shown()
 	hud.attach_capture_mark(made, TopStrip.Mark.FPS)
+	hud.attach_capture_mark(made.delay_field, TopStrip.Mark.DELAY)
+	made.visibility_changed.connect(made.show_delay_field)
+	made.show_delay_field()
 	return made
+
+func show_delay_field() -> void:
+	delay_field.visible = visible
 
 func _init() -> void:
 	super()
@@ -58,6 +65,7 @@ func process_frame_work(_delta: float) -> void:
 		return
 	_written_ms = now
 	var budget: FrameBudget = FrameBudget.shared()
+	delay_field.show_delays(DelayMeter.of_frame(), at_usec)
 	show_frames(_frames, budget.recent_play if budget != null else {})
 
 func show_frames(frames: Array[Vector2], play: Dictionary) -> void:
@@ -76,7 +84,7 @@ func widest_texts() -> PackedStringArray:
 	return PackedStringArray(["999 fps", "999 ms", "— fps", "— ms"])
 
 func words() -> String:
-	return explanation(_frames, _play)
+	return "%s\n%s" % [explanation(_frames, _play), delay_field.words()]
 
 static func sorted_times(frames: Array[Vector2]) -> Array[float]:
 	var times: Array[float] = []

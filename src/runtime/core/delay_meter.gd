@@ -3,6 +3,7 @@ extends RefCounted
 
 const LIMIT_USEC: int = 33333
 const WINDOW: int = 512
+const ROLLING_USEC: int = 60000000
 const SEND: String = "send"
 const SHOW: String = "show"
 const TEXT: String = "text"
@@ -11,9 +12,32 @@ const PATHS: PackedStringArray = [SEND, SHOW, TEXT, ROOM]
 const SAID: Dictionary[String, String] = {SEND: "button to wire", SHOW: "MUME's bytes to screen", TEXT: "text to screen",
 	ROOM: "room to screen"}
 
+class Figures:
+	var count: int = 0
+	var mean: float = 0.0
+	var p50: float = 0.0
+	var p95: float = 0.0
+	var p99: float = 0.0
+
+	func _init(samples: PackedInt64Array) -> void:
+		count = samples.size()
+		if count == 0:
+			return
+		var sorted: PackedInt64Array = samples.duplicate()
+		sorted.sort()
+		var total: int = 0
+		for usec: int in sorted:
+			total += usec
+		mean = total / 1000.0 / count
+		p50 = HeldMeter.ms_at(sorted, 0.5)
+		p95 = HeldMeter.ms_at(sorted, 0.95)
+		p99 = HeldMeter.ms_at(sorted, 0.99)
+
 var late: int = 0
 var skipped: int = 0
 var _samples: Dictionary[String, PackedInt64Array] = {SEND: PackedInt64Array(), SHOW: PackedInt64Array(),
+	TEXT: PackedInt64Array(), ROOM: PackedInt64Array()}
+var _taken_at: Dictionary[String, PackedInt64Array] = {SEND: PackedInt64Array(), SHOW: PackedInt64Array(),
 	TEXT: PackedInt64Array(), ROOM: PackedInt64Array()}
 var _next: Dictionary[String, int] = {SEND: 0, SHOW: 0, TEXT: 0, ROOM: 0}
 var _peaks: Dictionary[String, int] = {SEND: -1, SHOW: -1, TEXT: -1, ROOM: -1}
@@ -57,7 +81,7 @@ static func note_leaving() -> int:
 static func note_left(pressed_usec: int, wrote_usec: int) -> void:
 	var meter: DelayMeter = of_frame()
 	if meter != null:
-		meter.add(SEND, wrote_usec - pressed_usec)
+		meter.add(SEND, wrote_usec - pressed_usec, wrote_usec)
 
 static func note_looked() -> void:
 	var meter: DelayMeter = of_frame()
@@ -120,7 +144,7 @@ func sent(now_usec: int, frame: int) -> void:
 		late += frames_apart
 		_handle_peak = maxi(_handle_peak, now_usec - _input_at)
 		if not _leaving:
-			add(SEND, now_usec - _pressed_at)
+			add(SEND, now_usec - _pressed_at, now_usec)
 	elif frames_apart > 1:
 		skipped += 1
 		_unmatched += 1
@@ -164,16 +188,16 @@ func waits() -> void:
 
 func drawn(now_usec: int) -> void:
 	if _text_at >= 0:
-		add(TEXT, now_usec - _text_at)
+		add(TEXT, now_usec - _text_at, now_usec)
 		_text_at = -1
 	if _room_at >= 0:
-		add(ROOM, now_usec - _room_at)
+		add(ROOM, now_usec - _room_at, now_usec)
 		_room_at = -1
 	if _arrived_at < 0:
 		return
 	if now_usec - _arrived_at > LIMIT_USEC:
 		activity_at = now_usec
-	add(SHOW, now_usec - _arrived_at)
+	add(SHOW, now_usec - _arrived_at, now_usec)
 	if not _backlog:
 		_arrived_at = -1
 	_backlog = false
@@ -184,15 +208,29 @@ func unseen() -> void:
 	_arrived_at = -1
 	_backlog = false
 
-func add(path: String, usec: int) -> void:
+func add(path: String, usec: int, at_usec: int) -> void:
 	_peaks[path] = maxi(_peaks[path], usec)
 	var samples: PackedInt64Array = _samples[path]
+	var taken_at: PackedInt64Array = _taken_at[path]
 	if samples.size() < WINDOW:
 		samples.append(usec)
+		taken_at.append(at_usec)
 	else:
 		samples[_next[path]] = usec
+		taken_at[_next[path]] = at_usec
 	_samples[path] = samples
+	_taken_at[path] = taken_at
 	_next[path] = (_next[path] + 1) % WINDOW
+
+func kept(path: String) -> Figures:
+	return Figures.new(_samples[path])
+
+func recent(path: String, now_usec: int) -> Figures:
+	var inside := PackedInt64Array()
+	for index: int in _samples[path].size():
+		if _taken_at[path][index] >= now_usec - ROLLING_USEC:
+			inside.append(_samples[path][index])
+	return Figures.new(inside)
 
 func count(path: String) -> int:
 	return _samples[path].size()
@@ -223,6 +261,7 @@ func clear() -> void:
 	_looked_frame = -1
 	for path: String in PATHS:
 		_samples[path] = PackedInt64Array()
+		_taken_at[path] = PackedInt64Array()
 		_next[path] = 0
 	late = 0
 	skipped = 0
