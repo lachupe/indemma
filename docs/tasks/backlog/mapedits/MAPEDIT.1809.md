@@ -61,3 +61,7 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Verification
+
+Capture rooms: 1642, 1669, 1685, 1758, 1707
