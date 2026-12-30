@@ -106,3 +106,7 @@ The survey in buildings_smoke measured things in small rooms at full size; it no
 - source: storage/topics/bugfixing-1224b/review-independent-185.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+30 Dec, reviews 184 and 185: the checks are strict again and 21 lines are left (33 before): 10 belong to FIX.2084 (2474 into 2480 and 17722), 8 need a bake (citadel 102835 102838 102843 102850, streets 102796 102806 102816 102823), 1 lists towers whose walls are wider than their rooms (1494 4975 101422 117249, cause not proven), 1 is a rock face through a ceiling at 13226, 1 is the slot check's own fault (113316 takes a rope rail for a wall). Rails of flights now take the room's scale: 5 rooms with wood (982 117057 118093 120176 120177), 1 carved (123230). Left as they are: the cheek tracery of 101440 and 105221 is 1.02 high in rooms of half and 0.7 scale, on cheek stones that take no scale either; and leaf_post's neck and tip offsets take no scale.
