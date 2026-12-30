@@ -160,3 +160,7 @@ The note "The user's shape" read the sketch as left and right; that was this ses
 ## The user's texture 2026-12-30
 
 The user, 2026-12-30: "Would be great to also apply the same texture as surrounding mountain!" Acceptance: the rock of the gate wears the rock of the mountain round it, same scale and tone; the masonry, steps and door keep their own look.
+
+## Built 2026-12-30: leaned and smaller
+
+Built on mapedit/1814-wolf-gate-1230 at c1e44be8024df48adb6e9bf4a39955f77a85aa19; not baked, not seen in Godot. Outline |-\ from the north, door still on 8345; the rock faces wear the land's rock. Offline figures against today's land: | | Before | After | |---|---|---| | Width x height x depth, m | 11.77 x 8.93 x 11.80 | 10.35 x 7.71 x 11.80 | | Door height, m | 2.65 | 2.65 | | Back outside the rock, m2 | 21.9 of 117.5 | 11.9 of 62.4 | | North side outside the rock, m2 | 117.5 of 123.0 | 59.4 of 108.1 | | Base over a drop of more than 1 m, m2 | 6.5 | 0 | | Deepest drop under the base, m | 9.4 | 0.6 | | Pixels from the request camera, 960x540 | 23,912 | 6,418 | | Pixels from 8345 | 33,648 | 29,711 | Undo: in data/overlays/gems_hand.json set gem.goblin-town's piece back to `icons_goblin_town_wolfs_gate`, then bake. Unverified: the look after a bake, and the tone against the cliff (about 15% lighter in an offline drawing). The model file is not in the store yet.
