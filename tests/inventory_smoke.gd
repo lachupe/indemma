@@ -1094,6 +1094,7 @@ func first_open_turns() -> void:
 	collector.interval_ms = 0
 	collector.player_quiet_ms = 0
 	reader.gate.clock = reader.clock
+	collector.capture.abort()
 	link.receive("Room.Chars.Set []")
 	frame("Char.Vitals", {"hp": 90, "maxhp": 100, "position": "standing", "opponent": null})
 	clock[0] += reader.gate.quiet_seconds
