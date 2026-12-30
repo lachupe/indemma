@@ -52,3 +52,7 @@ Read from the picture and the data at filing, not run in the game:
 
 Implemented: nothing yet
 Next action: Bugfixing
+
+## Cause 2026-12-30
+
+The land is baked rightly (0 to 0.2 m under the path). The client digs it away: InstanceSurround.gather_end (src/runtime/world/instance_surround.gd) digs every legend home's claimed cell to the bare storey height (-9.2) though the home stands at 4.6 to 6.4; the pine path lies in the same cells, so 14 to 15.5 m open under 101330, 101331, 101333, 101334, 101336. Not the plan of 24 December. Cure: dig to the height the claiming space stands at; client only, no bake. 28 spaces stand off their storey: Rivendell 17, Bree 10, Valinor 1. Findings: <storage>/topics/mapfix-1230/rivendell-hang-2431.md
