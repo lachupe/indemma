@@ -255,6 +255,9 @@ def vertical_leaf(family, name, direction, by):
         if "altar" in lowered:
             by["leaf"] = "a way under an altar"
             return "altar"
+    if words.rx("ground_ways.PATH_NAMES").search(lowered):
+        by["leaf"] = "a way up or down the door calls a path: the way itself, no lid over it"
+        return "none"
     by["leaf"] = "the plank lid between rails over a way %s" % direction
     return "hatch" if direction == "up" else "trapdoor"
 

@@ -380,6 +380,8 @@ static func arch_leaf_of_lid(lid: Dictionary, arch: Node) -> Dictionary:
 			shown["leaf"] = "thicket"
 		"boulder":
 			shown["leaf"] = "boulder"
+		"none":
+			shown["leaf"] = "none"
 		"":
 			shown["leaf"] = ""
 		_:

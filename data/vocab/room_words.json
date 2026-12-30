@@ -87,6 +87,7 @@
 	"ground_edges.POND_WORDS": "\\b(?:ponds?|pools?|tarns?|meres?|lakes?|lagoons?)\\b",
 	"ground_edges.STREAM_WORDS": "\\b(?:streams?|streambed|rivulets?|rills?|brooks?|creeks?|rivers?|riverbed|fords?|fosse|channel|torrent|shallow river|beck|burn)\\b",
 	"ground_ways.LADDER_WORDS": "(?i)\\b(?:ladders?|rungs?|ropes?|hand-?holds?|foot-?holds?|sheer|difficult climbs?|climb\\w*(?: [\\w,]+){0,12} difficult|(?:climb|clamber|scale)(?:s|ing|ed)? (?:up |down )?(?:the |a |an )?(?:\\w+ )?(?:walls?|cliffs?|faces?|rock ?faces?|precipices?))\\b",
+	"ground_ways.PATH_NAMES": "(?i)(?:path|pathway|trail|track)s?\\b",
 	"ground_ways.LEDGE_WORDS": "(?i)\\b(?:ledges?|scrambles?|(?:winding|narrow|steep|rocky|twisting|zig-?zag(?:ging)?|switchback) (?:path|trail|track|way)s?|(?:path|trail|track)s? (?:\\w+ )?(?:climbs?|winds?|zig-?zags?|rises?|descends?|leads? (?:up|down))|climb(?:s|ing)? (?:up |down )?(?:the |a )?(?:\\w+ )?slopes?)\\b",
 	"ground_ways.LOOK_BOULDER_WORDS": "(?i)\\b(?:boulders?|rock to rock|stone to stone|clamber\\w*|fallen (?:rocks?|stones?)|rockfall)\\b",
 	"ground_ways.LOOK_CRACK_WORDS": "(?i)\\b(?:cracks?|crevices?|fissures?|chimneys?|clefts?)\\b",
