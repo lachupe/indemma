@@ -387,7 +387,7 @@ static func aligned(rect: Rect2, other: Rect2, side: int) -> bool:
 	return along.y - along.x >= (rect.size.y if side % 2 == 0 else rect.size.x) - 0.01
 
 static func lifted(mesh: ArrayMesh, relief: PackedFloat32Array, turn: int, scale: float = 1.0) -> ArrayMesh:
-	if mesh == null or not rises(relief):
+	if mesh == null or not relief_lifts(relief):
 		return mesh
 	var result := ArrayMesh.new()
 	for surface: int in range(mesh.get_surface_count()):
@@ -395,7 +395,7 @@ static func lifted(mesh: ArrayMesh, relief: PackedFloat32Array, turn: int, scale
 		GpuReadback.add_held(result, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return result
 
-static func rises(relief: PackedFloat32Array) -> bool:
+static func relief_lifts(relief: PackedFloat32Array) -> bool:
 	if relief.size() < ReliefMaths.LIFT_AT + 9:
 		return false
 	for k: int in range(9):
@@ -2066,7 +2066,7 @@ static func rock_drawn(view: MapRoomView, plan: Dictionary, point: Vector3) -> f
 	return rock_height(plan, at.x, at.y)
 
 static func lifted_height(relief: PackedFloat32Array, plan: Dictionary, face: PackedVector3Array, at: Vector2, flat: float) -> float:
-	if not rises(relief):
+	if not relief_lifts(relief):
 		return flat
 	var turn: int = TypedRead.int_of(plan, "turn")
 	var scale: float = TypedRead.num(plan, "scale")
