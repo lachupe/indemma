@@ -3,8 +3,8 @@ extends RefCounted
 
 const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
 const NEEDS: Array[Dictionary] = [
-	{"need": "thirsty", "category": "drink", "label": "Drink · %s", "command": "drink %s"},
-	{"need": "hungry", "category": "food", "label": "Eat · %s", "command": "eat %s"},
+	{"need": "thirsty", "category": "drink", "label": "Drink · %s", "command": "drink %s.%s"},
+	{"need": "hungry", "category": "food", "label": "Eat · %s", "command": "eat %s.%s"},
 ]
 
 var quick: QuickButtons
@@ -23,9 +23,9 @@ func sync() -> void:
 	var told: Dictionary = flags.current()
 	var wanted: Dictionary = {}
 	for row: Dictionary in NEEDS:
-		var word: String = word_for(str(row["category"])) if told.has(row["need"]) else ""
-		if not word.is_empty():
-			wanted[str(row["label"]) % word] = str(row["command"]) % word
+		var found: Dictionary = first_of(str(row["category"])) if told.has(row["need"]) else {}
+		if not found.is_empty():
+			wanted[str(row["label"]) % found["keyword"]] = str(row["command"]) % [found["place"], found["word"]]
 	for label: String in _offered.keys():
 		if not wanted.has(label):
 			if quick.entry_of(label) == _offered[label]:
@@ -41,14 +41,17 @@ func sync() -> void:
 		quick.put(label, str(wanted[label]), QuickButtons.PRIORITY_SPARE)
 		_offered[label] = quick.entry_of(label)
 
-func word_for(category: String) -> String:
+func first_of(category: String) -> Dictionary:
 	if items.classifier == null:
-		return ""
-	for listing: Array in [items.inventory, items.equipment]:
+		return {}
+	var places: Dictionary = {"inventory": items.inventory, "equipment": items.equipment}
+	for place: String in places:
+		var listing: Array = places[place]
 		for index: int in range(listing.size()):
-			if str(items.classifier.classify(str(listing[index].get("name", ""))).get("category", "")) != category:
+			var named: String = str(listing[index].get("name", ""))
+			if str(items.classifier.classify(named).get("category", "")) != category:
 				continue
 			var word: String = items.carried_word(listing, index)
 			if not word.is_empty():
-				return word
-	return ""
+				return {"place": place, "word": word, "keyword": items.classifier.keyword(named)}
+	return {}

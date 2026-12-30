@@ -114,7 +114,7 @@ give their place first; a hidden door gets none. A remembered "locked" is droppe
 door command, typed or pressed (`ActionModel.note_door_dealt_with`, `tests/door_row_smoke.gd`).
 
 While the character is thirsty and a drink container is known to be carried or worn, "Drink · WORD" stands on the bar and a
-click sends `drink WORD`; hunger does the same with "Eat · WORD" for carried food (`NeedOffers`, `need_offers.gd`,
+click sends `drink inventory.WORD`, or `drink equipment.WORD` for a worn one; hunger does the same with "Eat · WORD" for carried food (`NeedOffers`, `need_offers.gd`,
 MAPEDIT.1792). Both take only a free place below every `#quick` button, send nothing by themselves and leave when the need
 ends or nothing carried answers it.
 
