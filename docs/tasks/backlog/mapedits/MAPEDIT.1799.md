@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f35a7a7e243b62a4efae8e8a70f72a21"
 requested_at: "2026-12-30T00:45:30Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "House kit track"
+verification: {"visual": "Both captured homes retain their exits. The vineyard stairs read as UP and DOWN at opposite ends with a separate lower cottage walk and no upper exterior obstruction."}
+topic_plan: "self"
+fast_check: "Verify reciprocal stair ends, home exits and applied spec"
+deep_check: "Landing gate, baked way continuity and both reported cameras plus approach and return"
 ---
 
 # MAPEDIT.1799 — idea, lets just delete this fucking legendhome
