@@ -87,11 +87,13 @@ func check_stand() -> void:
 
 
 func check_making() -> void:
+	var bodies: PackedStringArray = Avatars.new().bodies()
 	var unread: Array[String] = []
-	for body: String in Avatars.new().bodies():
-		if body.contains("/players/") and ResourceLoader.exists(body) and not RetargetedBody.has_contact(body):
+	for body: String in bodies:
+		if body.contains("/players/") and not RetargetedBody.has_contact(body):
 			unread.append(body)
-	check(unread.size() >= 3, "three models whose skin is not read yet")
+	check(unread.size() >= 3, "three models whose skin is not read yet: %d of %d, the first %s" % [unread.size(), bodies.size(),
+		bodies[0] if not bodies.is_empty() else "none"])
 	if unread.size() < 3:
 		return
 	var holder := Node3D.new()
