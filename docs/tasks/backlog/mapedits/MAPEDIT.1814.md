@@ -179,3 +179,7 @@ Built on mapedit/1814-wolf-gate-1230 at c1e44be8024df48adb6e9bf4a39955f77a85aa19
 Undo: in data/overlays/gems_hand.json set gem.goblin-town's piece back to `icons_goblin_town_wolfs_gate`, then bake.
 
 Unverified: the look after a bake, and the tone against the cliff (about 15% lighter in an offline drawing). The model file is not in the store yet.
+
+## User's word 2026-12-30 on the picture
+
+Shown the before and after drawing (wolf-gate-1814-new.png) and asked about the store and the handover, the user: "Land new wolf gate".
