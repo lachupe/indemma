@@ -380,5 +380,14 @@ class RanKeys(unittest.TestCase):
         self.assertTrue(self.ran())
 
 
+class AskedArgs(unittest.TestCase):
+    def test_the_record_of_a_question_spells_neither_the_checkout_nor_the_work_folder(self):
+        work = tempfile.gettempdir()
+        args = [os.path.join(manifest.PROJECT, "data", "map"), os.path.join(work, "in")]
+        kept = step_folders._asked_args(args, work)
+        self.assertEqual(kept, [os.path.join("<project>", "data", "map"), os.path.join("<work>", "in")])
+        self.assertEqual(step_folders._placed_args(kept, work), args)
+
+
 if __name__ == "__main__":
     unittest.main()
