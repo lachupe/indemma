@@ -330,9 +330,13 @@ func settle_offer() -> void:
 	drop_held()
 
 func drop_held() -> void:
-	if not held.is_empty():
-		tell("%d mapedit request(s) not sent: tickets go to the Indemma project only while you share them (Settings, Profiles & Data, Data collection program)." % held.size())
-		held.clear()
+	for entry: Dictionary in held:
+		var request: Dictionary = entry["request"]
+		var line: String = "mapedit request not sent: tickets go to the Indemma project only while you share them (Settings, Profiles & Data, Data collection program). To send it, type it again: #createticket %s" % str(request["description"])
+		said.append(line)
+		if ctx != null and ctx.ui.console != null:
+			ctx.ui.console.write_reply(line, "#c4a000")
+	held.clear()
 
 func tell(text: String) -> void:
 	said.append(text)
