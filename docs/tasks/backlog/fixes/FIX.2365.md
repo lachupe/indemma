@@ -8,6 +8,8 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "House kit track"
+implementers: ["Hardening"]
+review: {"reviewer": "House kit", "day": "2026-12-30", "sha": "6144614066", "verdict": "land", "check": ["named_house_lid_smoke"], "source": "storage/jobs/hk-after2.log", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"}
 ---
 
 # FIX.2365 — Standing in the caravanserai's cellar, its house model is drawn at no size
@@ -58,3 +60,13 @@ The user, 2026-12-30: "Tickets and send to corresponding sessions". Goes to the 
 ## Note 2026-12-30
 
 Reviewed by House kit by reading (builder: Hardening). On branch house-kit/after-bake2-1230 @ c8214242b8, for the bake after Bake 2. The change does for a lid with no stood-on room what every other named house does already. Only one record in the data says house_stands (6164), so no other house changes. Waits for named_house_lid_smoke, asked on the rented machine as hk-after2.
+
+## Independent review 2026-12-30 · 6144614066 · House kit
+
+- reviewer: House kit
+- day: 2026-12-30
+- sha: 6144614066
+- verdict: land
+- check: named_house_lid_smoke
+- source: storage/jobs/hk-after2.log
+- recorded_by: bc410bdf-7d74-5f6b-bc84-caa0fd7f992c
