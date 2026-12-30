@@ -322,20 +322,20 @@ func run() -> void:
 	var ring: CharacterEffects.StateMark = icon.get_node("StateMark")
 	pass_time(70.0)
 	hero_icons.refresh()
-	check(icon.tooltip_text.ends_with("\nUp 1 min\nAbout 24 min left (~ community-observed)"),
-		"the avatar's tooltip says how long it has been up and about how long it lasts: %s" % icon.tooltip_text)
-	var open_tip := icon._make_custom_tooltip(icon.tooltip_text) as Label
+	check(icon.tooltip_text.ends_with("\nOn for 1 min\nAbout 24 min left (~ community-observed)"),
+		"the avatar's tooltip says how long it has been on and about how long it lasts: %s" % icon.tooltip_text)
+	var open_tip := icon.card_of(icon.tooltip_text)
 	pass_time(120.0)
 	hero_icons.refresh()
-	check(open_tip.text.ends_with("\nUp 3 min\nAbout 22 min left (~ community-observed)"), "an open tooltip counts on: %s" % open_tip.text)
+	check(open_tip.text.ends_with("\nOn for 3 min\nAbout 22 min left (~ community-observed)"), "an open tooltip counts on: %s" % open_tip.text)
 	open_tip.free()
 	check(strip.cells["shield"].tooltip_text == icon.tooltip_text, "the strip's cell says the same")
 	line("armour", "up")
 	line("dark aura", "up")
 	strip.refresh()
 	pass_time(120.0)
-	check(strip.about_words("dark aura").ends_with("\nUp 2 min"),
-		"no known length: only how long it has been up: %s" % strip.about_words("dark aura"))
+	check(strip.about_words("dark aura").ends_with("\nOn for 2 min"),
+		"no known length: only how long it has been on: %s" % strip.about_words("dark aura"))
 	strip.open_card("armour")
 	var first_card: String = strip.card_text.text
 	pass_time(120.0)
@@ -358,6 +358,8 @@ func run() -> void:
 	line("shield", "refresh")
 	strip.refresh()
 	check(not shield_mark.overrun and is_equal_approx(shield_mark.left, 1.0), "MUME's renew line wins and starts it again")
+	check(strip.about_words("shield").ends_with("\nOn for 0 s\nAbout 26 min left (~ community-observed)"),
+		"the tooltip counts from the refresh, as the ring does: %s" % strip.about_words("shield"))
 	vitals.character = "Tester"
 	strip.profile = {"durations": {ProfileStore.tidy_name("Tester"): {"shield": [1000, 1200]}}}
 	pass_time(550.0)
@@ -365,11 +367,15 @@ func run() -> void:
 		"this character's own lengths (1000 and 1200 s) win over the cited one: a solid ring, half gone: %s" % strip.countdown_words("shield"))
 	hero_icons.refresh()
 	check(ring.timer.measured and absf(ring.timer.left - 0.5) < 0.01, "avatar uses the same measured duration")
+	check(strip.about_words("shield").ends_with("\nOn for 9 min\nAbout 9 min left (measured)"),
+		"the tooltip says the measured time left, not the table's: %s" % strip.about_words("shield"))
 	hero_icons.free()
 	strip.profile = {}
 	vitals.character = ""
 	stat(["armour", "shield", "strength"])
 	check(strip.countdown("strength").is_empty() and strip.marks["strength"].left < 0.0, "only stat listed it: no ring")
+	check(strip.about_words("strength").ends_with("\n" + CharAffects.START_UNSEEN),
+		"its start was not seen: said so, with no time: %s" % strip.about_words("strength"))
 	line("shield", "down")
 	strip.refresh()
 	check(shield_mark.left < 0.0, "faded: no ring")

@@ -71,7 +71,7 @@ func current() -> Dictionary:
 			for word: String in EFFECTS[key][1]:
 				if word in stat_words:
 					said = 1
-					aged = " (from your last stat, %s ago)" % StatsBar.span(stat_age)
+					aged = " (from your last stat, %s ago)" % CharAffects.span(stat_age)
 					break
 		if said == 1:
 			found[key] = "%s%s" % [EFFECTS[key][0], aged]
