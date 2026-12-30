@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 requests: ["de48da871a7bbaba548a05805d9c27a8"]
 verification: {"scenario": "In 5770 the found door east reads as a door of its wall"}
 topic_plan: "self"
@@ -13,6 +13,11 @@ fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
 track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/words-bake-1231"
+worktree: "mume3d-bf-words"
+stage_note: "W5: cause and rule, red first, no bake"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-words", "branch": "fix/words-bake-1231", "started": "2026-12-30T23:22:17Z"}
 ---
 
 # FIX.2427 — Path to the Inn: the hidden door east is drawn as a stone wall panel in a timber frame
