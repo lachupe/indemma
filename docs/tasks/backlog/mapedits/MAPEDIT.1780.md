@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "fe15adf50061b22e17be1bb9d8b13b7a"
 requested_at: "2026-12-29T23:59:21Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"scenario": "Drag an item in the inventory: the equipment figure keeps its size", "visual": "Seen in the game: the equipment figure keeps its size"}
+topic_plan: "self"
+fast_check: "equipment_doll_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # MAPEDIT.1780 — the dialog sometimes zooms in on drag and drop
