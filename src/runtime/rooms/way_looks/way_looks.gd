@@ -537,7 +537,7 @@ static func fitted(bounds: AABB, turn: Basis, size: Vector3) -> Transform3D:
 	result.origin = -Vector3(placed.get_center().x, placed.position.y, placed.get_center().z)
 	return result
 
-static func cloth_wall_faces(view: MapRoomView, seen: WayLookSide, kit_family: String, opening_depth: float = 0.0, catalogue: MapCatalogue = null) -> Vector2:
+static func cloth_wall_faces(seen: WayLookSide, kit_family: String, opening_depth: float = 0.0, catalogue: MapCatalogue = null) -> Vector2:
 	if catalogue != null and seen.normal != Vector3.ZERO:
 		var ways: BakedEdges = BakedEdges.of(catalogue)
 		var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
@@ -605,7 +605,7 @@ static func spin_thread(image: Image, from: Vector2, to: Vector2, radius: float)
 static func hang_cloth_leaf(view: MapRoomView, holder: Node3D, frame: Node3D, turn: Transform3D, side: int, kit_family: String, size: Vector2,
 		make: String = "folded", carved: Dictionary = {}, opening_depth: float = 0.0, catalogue: MapCatalogue = null) -> void:
 	var seen: WayLookSide = WayLookSide.of(view, holder, side)
-	var near_faces: Vector2 = cloth_wall_faces(view, seen, kit_family, opening_depth, catalogue)
+	var near_faces: Vector2 = cloth_wall_faces(seen, kit_family, opening_depth, catalogue)
 	var width: float = size.x + (0.1 if not kit_family.is_empty() else 0.2)
 	var top: float = size.y + 0.1
 	var height: float = top - 0.05
