@@ -13,3 +13,4 @@ DEFAULTS = (FOUND, "data/overlays/regions.json", "data/overlays/pandora_seed.jso
             "data/overlays/places_envelopes.json", "data/overlays/readings_climbs.json", "data/overlays/readings.json",
             "data/overlays/house_census.json", "data/overlays/layout_hand.json", "data/overlays/readings_places_over.json")
 GROUPS = ("terrain", "regions", "areas", "rooms")
+EDGE_ONLY_FIELDS = ("door_leaves", "door_sizes", "doorway_kits", "one_sided_doors")
