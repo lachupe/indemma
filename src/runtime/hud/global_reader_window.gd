@@ -4,7 +4,7 @@ extends PanelContainer
 signal closed
 signal command_requested(command: String)
 
-const SECTIONS: PackedStringArray = ["news", "justice", "faq", "help", "maps", "weather", "viewed"]
+const SECTIONS: PackedStringArray = ["news", "justice", "faq", "help", "maps", "weather", "war", "viewed"]
 const SECTION_LABELS: Dictionary[String, String] = {
 	"news": "News",
 	"justice": "Justice",
@@ -12,6 +12,7 @@ const SECTION_LABELS: Dictionary[String, String] = {
 	"help": "Help",
 	"maps": "Maps",
 	"weather": "Weather",
+	"war": "War",
 	"viewed": "Viewed",
 }
 
@@ -27,10 +28,10 @@ const WEATHER_ACTIONS: Array = [
 	["World", "weather global", "Show global weather map"],
 	["Fog", "weather fog", "Show the areas of light and thick fog"],
 ]
-const VIEWED_QUICK_ACTIONS: Array = [
+const WAR_ACTIONS: Array = [
 	["War", "view war", "Show current War of the Ring page"],
-	["Conquerors", "view conquerors", "Show Conquerors honour roll"],
 	["Warlords", "view warlords", "Show Warlords honour roll"],
+	["Conquerors", "view conquerors", "Show Conquerors honour roll"],
 	["Explorers", "view explorers", "Show Explorers honour roll"],
 ]
 
@@ -51,7 +52,7 @@ var help_go := Button.new()
 var help_subjects_button := Button.new()
 var maps_row := HBoxContainer.new()
 var weather_row := HBoxContainer.new()
-var viewed_row := HBoxContainer.new()
+var war_row := HBoxContainer.new()
 var split := BoxContainer.new()
 var index_col := VBoxContainer.new()
 var index_head := HBoxContainer.new()
@@ -71,6 +72,7 @@ var newest_first: bool = true
 var _scroll_to_selected: bool = false
 var _last_map_cmd: String = "map"
 var _last_weather_cmd: String = "weather local"
+var _last_war_cmd: String = "view war"
 
 func _init() -> void:
 	name = "GlobalReaderWindow"
@@ -154,9 +156,9 @@ func _init() -> void:
 	weather_row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	_populate_quick_row(weather_row, WEATHER_ACTIONS, &"weather")
 
-	viewed_row.name = "ViewedQuickRow"
-	viewed_row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	_populate_quick_row(viewed_row, VIEWED_QUICK_ACTIONS, &"viewed")
+	war_row.name = "WarQuickRow"
+	war_row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	_populate_quick_row(war_row, WAR_ACTIONS, &"war")
 
 	split.name = "SplitBody"
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -203,7 +205,7 @@ func _init() -> void:
 func _exit_tree() -> void:
 	for control: Control in [board_query, board_go, mode_unread_button, mode_recent_button, mode_all_button,
 			next_unread_button, catchup_button, help_input, help_viewer_button, help_go, help_subjects_button,
-			maps_row, weather_row, viewed_row]:
+			maps_row, weather_row, war_row]:
 		if is_instance_valid(control) and control.get_parent() == null:
 			control.free()
 	state = null
@@ -223,6 +225,8 @@ func _on_quick_action(group: StringName, cmd: String) -> void:
 		_last_map_cmd = cmd
 	elif group == &"weather":
 		_last_weather_cmd = cmd
+	elif group == &"war":
+		_last_war_cmd = cmd
 	command_requested.emit(cmd)
 
 func _on_reset_position() -> void:
@@ -339,6 +343,8 @@ static func section_for_doc(doc: Dictionary, current_section: String) -> String:
 	return "viewed"
 
 func open_section(section: String = "") -> void:
+	if section.is_empty() and active_section == "war":
+		section = "news"
 	if section != active_section and section in SECTIONS:
 		DialogStack.present(self)
 		select_section(section)
@@ -453,6 +459,9 @@ func _load_default_for_section() -> void:
 		if has_weather and (queries == null or _is_command_fresh(_last_weather_cmd, "viewed")):
 			return
 		command_requested.emit(_last_weather_cmd)
+	elif active_section == "war":
+		if _docs_for_active_section().is_empty():
+			command_requested.emit(_last_war_cmd)
 
 func refresh_section() -> void:
 	if active_section in TextReaderState.GLOBAL_BOARDS:
@@ -471,6 +480,8 @@ func refresh_section() -> void:
 		command_requested.emit(_last_map_cmd)
 	elif active_section == "weather":
 		command_requested.emit(_last_weather_cmd)
+	elif active_section == "war":
+		command_requested.emit(_last_war_cmd)
 	else:
 		rebuild_index()
 
@@ -704,8 +715,10 @@ func _sync_section_controls() -> void:
 		shell.set_controls(null, [maps_row] as Array[Control])
 	elif active_section == "weather":
 		shell.set_controls(null, [weather_row] as Array[Control])
+	elif active_section == "war":
+		shell.set_controls(null, [war_row] as Array[Control])
 	else:
-		shell.set_controls(null, [viewed_row] as Array[Control])
+		shell.set_controls(null, [] as Array[Control])
 
 	var tip: String = "Rebuild %s list" % SECTION_LABELS[active_section] if active_section == "viewed" \
 		else "Refresh %s" % SECTION_LABELS[active_section]

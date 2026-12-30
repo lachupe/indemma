@@ -163,6 +163,7 @@ static var player_tree: PackedStringArray = [
 	"HUD › Characters…",
 	"HUD › Profile…",
 	"HUD › News & global boards",
+	"HUD › War",
 	"HUD › Room board & reader",
 	"HUD › Communications",
 	"HUD › Who, where, track & scout",
@@ -720,14 +721,13 @@ func control_checks(registry: MenuRegistry) -> void:
 	check(runs(registry, &"character.skills", func() -> void: (hud.system.get_node("Skills") as Button).pressed.emit()),
 		"Skills and spells has its system button")
 	hud.system.refresh()
-	var side_count: int = 0
 	for group: Array in SideColumn.GROUPS:
 		for pair: Array in group:
-			side_count += 1
 			var tool: Button = hud.toolbox.button_of(pair[1])
 			check(registry.find(pair[1]) != null and tool != null and tool.icon != null and tool.tooltip_text.begins_with(str(pair[0])),
 				"Toolbox %s has its menu entry, icon and name even when disabled" % pair[0])
-	check(side_count == 6, "SideColumn shows 6 window-level buttons: %d" % side_count)
+	var war: Button = hud.toolbox.button_of(&"game.war")
+	check(war != null and war.tooltip_text == "War (War of the Ring, Warlords, Conquerors, Explorers)", "War has its button in the column of tools")
 	var group_opener: Button = hud.toolbox.button_of(&"toolbox.group")
 	check(group_opener != null, "Group has its button in the column of tools")
 	if group_opener != null:

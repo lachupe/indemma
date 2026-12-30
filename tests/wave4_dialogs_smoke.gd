@@ -242,16 +242,18 @@ func check_dialogs_and_layouts() -> void:
 		await settle(1)
 		check(global_reader.weather_row.visible and global_reader.weather_row.get_child_count() == 3,
 			"Weather section reveals Local, World, Fog buttons")
-		global_reader.select_section("viewed", {}, false)
+		global_reader.select_section("war", {}, false)
 		await settle(1)
-		check(global_reader.viewed_row.visible and global_reader.viewed_row.get_child_count() >= 4,
-			"Viewed section reveals quick command bar")
-		for pair: Array in [["Warlords", "view warlords"], ["Explorers", "view explorers"]]:
+		check(global_reader.war_row.visible, "War section reveals its quick command bar")
+		for pair: Array in [["War", "view war"], ["Warlords", "view warlords"], ["Conquerors", "view conquerors"], ["Explorers", "view explorers"]]:
 			var btn: Button = _viewed_button(global_reader, str(pair[0]))
-			check(btn != null, "Viewed quick actions include %s" % pair[0])
+			check(btn != null, "War quick actions include %s" % pair[0])
 			if btn != null:
 				btn.pressed.emit()
-				check(sent[-1] == pair[1], "Viewed quick %s button emits %s: %s" % [pair[0], pair[1], sent[-1]])
+				check(sent[-1] == pair[1], "War quick %s button emits %s: %s" % [pair[0], pair[1], sent[-1]])
+		global_reader.select_section("viewed", {}, false)
+		await settle(1)
+		check(not global_reader.war_row.is_visible_in_tree(), "Viewed holds no second copy of the war actions")
 
 		global_reader.select_section("news")
 		global_reader.board_query.text = "ranger"
@@ -658,7 +660,7 @@ func _viewed_button(window: GlobalReaderWindow, label: String) -> Button:
 		for child: Node in target_row.get_children():
 			if child is Button and (child as Button).text == wanted:
 				return child as Button
-	for child: Node in window.viewed_row.get_children():
+	for child: Node in window.war_row.get_children():
 		if child is Button and (child as Button).text == label:
 			return child as Button
 	return null
@@ -724,6 +726,7 @@ func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) ->
 	check(not dialogs.is_intel_open(), "pressing Journal while on Achievements closes the window")
 
 	await check_viewed_tools(app, dialogs, link)
+	check_war_section(app, dialogs, link)
 
 	link.sent.clear()
 	app.commands.run_typed("who")
@@ -1059,7 +1062,7 @@ func check_viewed_tools(app: MapExplorer, dialogs: TextDialogs, link: OfflineLin
 	if app.readers.text_reader.awaiting_reply():
 		link.terminal_output.emit("No new messages.\no HP:Fine>", "mud", true)
 	window.select_section("viewed", {}, false)
-	check(window.visible and window.active_section == "viewed" and window.viewed_row.visible, "News window opens Viewed")
+	check(window.visible and window.active_section == "viewed", "News window opens Viewed")
 	var asks: Dictionary[String, String] = {
 		"Map": "map",
 		"World map": "map global",
@@ -1115,6 +1118,44 @@ func check_viewed_tools(app: MapExplorer, dialogs: TextDialogs, link: OfflineLin
 	link.terminal_output.emit("News of Arda\n901 : Live item (Elrond)\no HP:Fine>", "mud", true)
 	check(int(app.readers.text_reader.global_unread["news"]) == 1 and not dialogs.is_news_open(),
 		"silent unread sync updates count without auto-opening GlobalReaderWindow: %d" % int(app.readers.text_reader.global_unread["news"]))
+
+func check_war_section(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
+	var war: Button = app.hud.toolbox.button_of(&"game.war")
+	var news: Button = app.hud.toolbox.button_of(&"game.news")
+	var windows: WindowRegistry = app.hud.menu.windows
+	var reader: TextReaderState = app.readers.text_reader
+	if dialogs.global_reader != null:
+		dialogs.global_reader.close()
+	reader.forget()
+	link.sent.clear()
+	war.pressed.emit()
+	var window: GlobalReaderWindow = dialogs.global_reader
+	check(windows.is_open("war") and not windows.is_open("news") and window.active_section == "war" and link.sent == ["view war"],
+		"War opens its own section and asks for the war page: %s %s" % [window.active_section, link.sent])
+	link.terminal_output.emit("The war goes on.\no HP:Fine>", "mud", true)
+	link.sent.clear()
+	_viewed_button(window, "Warlords").pressed.emit()
+	link.terminal_output.emit("1. Alder the Wanderer\no HP:Fine>", "mud", true)
+	check(window.active_section == "war" and window.pane.current_doc.get("body") == "1. Alder the Wanderer",
+		"the Warlords reply stands in War: %s %s" % [window.active_section, window.pane.current_doc.get("body")])
+	reader.note_command("view conquerors")
+	reader.on_viewed("Conquerors", "1. Birch the Smith")
+	check(window.active_section == "war", "a war page from the viewer stands in War: %s" % window.active_section)
+	check(reader.docs_for(TextReaderState.SCOPE_GLOBAL, "war").size() == 3
+		and reader.docs_for(TextReaderState.SCOPE_GLOBAL, "viewed").is_empty(), "war pages are not filed under Viewed")
+	reader.on_viewed("A tale", "Once.")
+	check(window.active_section == "viewed", "a later text nobody asked of War stands in Viewed: %s" % window.active_section)
+	news.pressed.emit()
+	war.pressed.emit()
+	link.sent.clear()
+	news.pressed.emit()
+	check(windows.is_open("news") and not windows.is_open("war"), "News pressed on War turns to the News board")
+	if reader.awaiting_reply():
+		link.terminal_output.emit("No new messages.\no HP:Fine>", "mud", true)
+	war.pressed.emit()
+	link.sent.clear()
+	war.pressed.emit()
+	check(not dialogs.is_news_open() and link.sent.is_empty(), "War pressed again closes without sending: %s" % [link.sent])
 
 func check_toolbox_placement(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
 	link.feed([ProtocolFrames.session_state(), ProtocolFrames.char_vitals({"hp": 70, "maxhp": 100, "position": "standing"})])

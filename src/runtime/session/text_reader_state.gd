@@ -17,11 +17,13 @@ signal unread_sync_needed(section: String)
 signal taken(scope: String, lines: PackedStringArray)
 
 const GLOBAL_BOARDS: PackedStringArray = ["news", "justice", "faq"]
+const WAR_TOPICS: PackedStringArray = ["war", "warlords", "conquerors", "explorers"]
 const GLOBAL_TITLES: Dictionary = {
 	"news": "News of Arda",
 	"justice": "Justice",
 	"faq": "FAQ",
 	"help": "Help",
+	"war": "War",
 	"viewed": "Viewed & Maps",
 }
 const SCOPE_GLOBAL: String = "global"
@@ -516,7 +518,7 @@ func note_command(raw_command: String, from_dialog: bool = false, query: DialogQ
 		if pager_active:
 			_end_pager()
 		_pending_scope = SCOPE_GLOBAL
-		_pending_section = "viewed"
+		_pending_section = "war" if words[1] in WAR_TOPICS else "viewed"
 		_pending_post_number = -1
 		_pending_title = rest.capitalize()
 		_pending_force_mono = lower.contains("conquer") or lower.contains("wiz") or lower.contains("explor")
@@ -1276,6 +1278,8 @@ func _infer_viewed_section(clean_title: String, scope: String) -> String:
 			return board
 	if lower.begins_with("help") or _pending_section == "help":
 		return "help"
+	if _capturing_mode == "doc" and _pending_section == "war":
+		return "war"
 	return "viewed"
 
 static func _is_global_title(clean_title: String) -> bool:

@@ -2,11 +2,12 @@ class_name SideColumn
 extends VBoxContainer
 
 const GROUPS: Array[Array] = [
-	[["Comms", &"game.comms"], ["Group", &"toolbox.group"], ["News", &"game.news"]],
+	[["Comms", &"game.comms"], ["Group", &"toolbox.group"], ["News", &"game.news"], ["War", &"game.war"]],
 	[["People", &"toolbox.people"], ["Journal", &"toolbox.journal"], ["Field", &"toolbox.field"]],
 ]
 const NAMES: Dictionary[String, String] = {
 	"News": "News, Help & Maps",
+	"War": "War (War of the Ring, Warlords, Conquerors, Explorers)",
 	"People": "People (Who, Where, Whois)",
 	"Journal": "Journal (Quests, Achievements)",
 	"Field": "Field (Track, Locate, Scout, Custom)",

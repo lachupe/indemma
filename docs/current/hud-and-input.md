@@ -171,10 +171,13 @@ tab), "Live" or "N lines behind", and Return to live (as Escape: the split close
 three lines keep no header. The command row stays at the bottom in both modes.
 
 **The toolbox column (FEAT.832, FEAT.801, FEAT.899, ADR 0595).** `SideColumn` stands on the right edge above the system
-buttons with six window-level buttons in two groups: People (Who, Where, Whois), Journal (Quests, Achievements) and Field
-(Track, Locate, Scout, Custom); Comms, Group and News (News, Justice, FAQ, Help, Viewed & Maps). Inside `GlobalReaderWindow`,
-the Viewed & Maps tab provides quick actions for `map`, `map global`, `map global darkness`, `weather local`,
-`weather global`, `view war` and `view conquerors`. A typed `map` or `weather` is read into that section too
+buttons with seven window-level buttons in two groups: People (Who, Where, Whois), Journal (Quests, Achievements) and Field
+(Track, Locate, Scout, Custom); Comms, Group, News (News, Justice, FAQ, Help, Viewed & Maps) and War (FEAT.918). Inside
+`GlobalReaderWindow`, the Maps and Weather sections have quick actions for `map`, `map global`, `map global darkness`,
+`weather local`, `weather global` and `weather fog`. The War section has `view war`, `view warlords`, `view conquerors`
+and `view explorers`; their replies, typed ones too, are filed there and not under Viewed. War opens that section, asks
+`view war` while it holds nothing yet, and Refresh repeats the last of the four pressed. News pressed while War shows
+turns to the News board. `#window war` does what the button does. A typed `map` or `weather` is read into that section too
 (`TextReaderState`): as MUME wrote it, with its colours, monospaced and unwrapped. A read ends at the first prompt that
 follows some text of the reply; one with no text after 5 seconds (`REPLY_WAIT`) is dropped (emitting `reply_expired` so
 "Asking MUME…" clears), so the next button can ask. Closing a reader window during an active pager sends `q` so later
