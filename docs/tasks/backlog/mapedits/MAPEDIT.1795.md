@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ac2a07267e63be5b1398a0c8b9b2e285"
 requested_at: "2026-12-30T00:20:24Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"scenario": "Set a target or a door: its button lights up briefly", "visual": "Seen in the game: its button lights up briefly"}
+topic_plan: "self"
+fast_check: "door_row_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # MAPEDIT.1795 — we need s sort of message for the moment when we set target or set door, or the variable blinking
