@@ -9,6 +9,7 @@ const PAST: float = 0.2
 const ALONG: Array[float] = [-6.0, -4.0, -2.0, -0.5, 0.5, 2.0, 4.0, 6.0]
 const ABOVE: Array[float] = [0.03, 0.08, 0.14]
 const EYE: float = 1.6
+const SKY: float = 40.0
 
 var app: MapExplorer
 var window: MapWindow
@@ -89,12 +90,12 @@ func measure(shells: TileStore, id: String) -> void:
 			for aside: float in [-HALF - 0.5, HALF + 0.5]:
 				for height: float in [0.5, seam.y + 1.0]:
 					box = box.expand(view.global_position + out * (HALF + reach) + along * aside + Vector3.UP * height)
-		var faces := PackedVector3Array()
-		gather(view, box, faces)
-		var under: int = faces.size()
-		gather(draw, box, faces)
-		if faces.size() == under:
+		var shell := PackedVector3Array()
+		gather(draw, box, shell)
+		if shell.is_empty():
 			continue
+		var faces := PackedVector3Array()
+		gather(app, box.grow(SKY), faces)
 		var solid := TriangleMesh.new()
 		if not solid.create_from_faces(faces):
 			continue
@@ -106,13 +107,15 @@ func measure(shells: TileStore, id: String) -> void:
 				for reach: float in FROM:
 					var eye: Vector3 = mid + out * reach + along * at
 					eye.y = floor_y + EYE
-					if solid.intersect_segment(eye, target).is_empty():
+					var under_rock: bool = not solid.intersect_segment(eye, eye + Vector3.UP * SKY).is_empty()
+					var beyond: Vector3 = eye + (target - eye).normalized() * SKY
+					if under_rock and solid.intersect_segment(eye, beyond).is_empty():
 						open += 1
 		seen[key] = open
 
 func gather(node: Node, box: AABB, faces: PackedVector3Array) -> void:
 	var mesh := node as MeshInstance3D
-	if mesh != null and mesh.mesh != null:
+	if mesh != null and mesh.mesh != null and mesh.is_visible_in_tree():
 		var placed: Transform3D = mesh.global_transform
 		if (placed * mesh.mesh.get_aabb()).intersects(box):
 			var held: PackedVector3Array = mesh.mesh.get_faces()
