@@ -6,42 +6,40 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No look down beside an opening into a built room falls into nothing"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_cave_shell"
+deep_check: "the same looks at every such opening of the map, in memory"
 ---
 
 # FIX.2408 — At the corners of every cave opening into a built room a strip of the floor is missing
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Found 2026-12-30 while proving FIX.2401, not asked by the user. Where a cave opens into a built room, a narrow strip of the cave's
+floor is missing at both ends of the opening, in the corner of the jamb: about one look in twenty straight down beside the side
+(20 of 384 in the made-up rooms) falls into nothing. It is so with water and without, and the same before FIX.2401.
+Outcome: the floor reaches the jamb at the corners of every opening into a built room.
+Depends on: none.
+Constraints: the walked way and its sill stay as they are.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `cave.built_footprint` (bake/cave_shell/field.py:built_beside).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Straight looks down in the hollow beside such an opening all end on the shell, wet and dry, at every height of the built floor.
+- The hollow stays closed (0 loose edges) and the opening's width does not change.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: a test in tests/test_cave_shell.py on made-up rooms at several places of the grid. Deep: the same looks at every such
+opening of the map, in memory. No bake for the proof.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Whether the figure or the camera ever sees the strip in the game is not checked; it is a few tenths of a unit wide.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30
+Next action: find which part should reach the corner, the floor's rim or the sill.
+Blockers / unverified: seen only in memory, not in a picture.
