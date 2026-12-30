@@ -556,11 +556,7 @@ func drawn_dark(catalogue: MapCatalogue, overlay: MapOverlay, doorways: Dictiona
 			var side: int = doorway[0]
 			var opening: Vector3 = doorway[1]
 			if view == null or not dark_behind(catalogue, window, view, side, opening):
-				var darks: Array[String] = []
-				for node: Node in window.find_children("*", "MeshInstance3D", true, false):
-					if node.has_meta(RoomFaces.BLIND) and view != null:
-						darks.append("%s %s %s" % [view.to_local((node as Node3D).global_position), node.get_meta(RoomFaces.BLIND), (node as Node3D).is_visible_in_tree()])
-				empty.append("%s %s (opening %s, step %s, darks %s)" % [id, Grid.SIDES[side], opening, view.side_steps[side] if view != null else {}, darks])
+				empty.append("%s %s" % [id, Grid.SIDES[side]])
 		window.free()
 	check(empty.is_empty() and not doorways.is_empty(), "the built room draws the dark behind each such doorway: %s" % ", ".join(empty))
 
@@ -577,7 +573,8 @@ func dark_behind(catalogue: MapCatalogue, window: MapWindow, view: MapRoomView, 
 			continue
 		var at: Vector3 = view.to_local(dark.global_position)
 		var deep: float = (at - normal * Grid.SIZE / 2).dot(into)
-		if deep > framed and deep < maxf(1.0, framed + RoomFaces.BLIND_THICK) and absf(at.dot(along) - opening.x) < 0.5:
+		var across: float = at.dot(along) * view.scale.dot(along)
+		if deep > framed and deep < maxf(1.0, framed + RoomFaces.BLIND_THICK) and absf(across - opening.x) < 0.5:
 			return true
 	return false
 

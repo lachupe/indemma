@@ -12,6 +12,8 @@ static func build_face(view: MapRoomView, surface: Node3D, side: int, plane: Vec
 	if rows == null:
 		rows = face_rows(view.face_input(RoomGroundFrame.ground_segment(view)), side, plane, step)
 	attach(view, surface, side, plane, rows)
+	if rows.nothing:
+		return
 	stand_blind(view, surface, side, plane, step)
 
 static func stand_blind(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, step: Dictionary) -> void:
