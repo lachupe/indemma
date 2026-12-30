@@ -12,11 +12,11 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
 from bake.shared import mapxml  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
 from tools.placement_walk import floors  # noqa: E402
 
 ROOT = store_paths.ROOT
 FORMAT = 2
-CELL = 16.0
 STEP = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 FLAT = 14.0
 STEEP = 30.0
