@@ -5,12 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Optimize"
 verification: {"live": "Recorded online walk: arrival to drawn text median under 33 ms, 95th under 66 ms"}
 topic_plan: "self"
 fast_check: "input_output_delay_smoke, heartbeat_smoke, link_transports_smoke"
 deep_check: "one live walk with all-log and frame recorder, read with the kept scripts"
-implementers: ["8806b3b9-8c9b-5e86-9527-f2e0cc4c6d2b", "Fast link"]
+implementers: ["8378c501-9248-5fc2-ba5e-bacd848d9b91", "8806b3b9-8c9b-5e86-9527-f2e0cc4c6d2b", "Fast link", "Optimize"]
+stage: "in-progress"
+branch: "perf/307-fast-link-1229"
+worktree: "mume3d-fast-link"
+assignment: {"session": "8378c501-9248-5fc2-ba5e-bacd848d9b91", "name": "Optimize", "machine": "archalpha", "worktree": "mume3d-fast-link", "branch": "perf/307-fast-link-1229", "started": "2026-12-30T08:05:24Z"}
 ---
 
 # PERF.307 — Text, room and avatar first: a key leaves at once and MUME's answer is drawn before the world reacts
