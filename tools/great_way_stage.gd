@@ -31,19 +31,24 @@ func _place(name: String, out: String) -> void:
 	var data := _Place.read(name)
 	var built: _Place.Built = null
 	var seen_from := 0
+	var carrier := Vector2.INF
 	for entry: Variant in TypedRead.arr(data, "pictures"):
 		var picture := TypedRead.dict_of(entry)
+		var stand := TypedRead.arr(picture, "stand")
+		var holds := Vector2(TypedRead.num_of(stand[0]), TypedRead.num_of(stand[1]))
 		if built == null:
 			await console.run("#goto %d" % TypedRead.int_of(data, "room"))
 			seen_from = TypedRead.int_of(picture, "from")
-			built = _Gate.build(data, seen_from) if name == "gate" else _Place.build(data)
+			carrier = holds
+			built = _Gate.build(data, seen_from, carrier) if name == "gate" else _Place.build(data)
 			built.root.position = app.actor.global_position - built.origin()
 			root.add_child(built.root)
 			app.window.visible = false
 			print("%s: %d triangles" % [name, built.triangles()])
-		elif name == "gate" and TypedRead.int_of(picture, "from") != seen_from:
+		elif name == "gate" and (TypedRead.int_of(picture, "from") != seen_from or holds != carrier):
+			carrier = holds
 			seen_from = TypedRead.int_of(picture, "from")
-			var next := _Gate.build(data, seen_from)
+			var next := _Gate.build(data, seen_from, carrier)
 			next.root.position = built.root.position
 			built.root.free()
 			built = next

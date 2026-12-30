@@ -31,10 +31,11 @@ class Work extends RefCounted:
 	var carver: _Carving.Carver
 	var night := GreatWay.Sheet.new()
 	var pool_at := 0.0
+	var pool_north := 0.0
 	var pool_west := Vector2.ZERO
 	var pool_east := Vector2.ZERO
 
-	func _init(from: Dictionary, room: int) -> void:
+	func _init(from: Dictionary, room: int, carrier: Vector2) -> void:
 		data = from
 		built.data = from
 		stair = TypedRead.dict(from, "stair")
@@ -47,6 +48,9 @@ class Work extends RefCounted:
 				pool_at = TypedRead.num(held, "at")
 				pool_west = reach_of(TypedRead.arr(held, "west"))
 				pool_east = reach_of(TypedRead.arr(held, "east"))
+		if carrier.is_finite():
+			pool_at = carrier.x
+			pool_north = carrier.y
 
 	func reach_of(values: Array) -> Vector2:
 		return Vector2(TypedRead.num_of(values[0]), TypedRead.num_of(values[1]))
@@ -69,7 +73,7 @@ class Work extends RefCounted:
 
 	func dim(spot: Vector3) -> float:
 		var across := TypedRead.arr(data, "across")
-		return pool(spot.x) * (1.0 - smoothstep(TypedRead.num_of(across[0]), TypedRead.num_of(across[1]), absf(spot.z)))
+		return pool(spot.x) * (1.0 - smoothstep(TypedRead.num_of(across[0]), TypedRead.num_of(across[1]), absf(spot.z + pool_north)))
 
 	func top_height() -> float:
 		return TypedRead.num(stair, "rise") * TypedRead.num(stair, "steps") * 2.0
@@ -322,7 +326,7 @@ class Work extends RefCounted:
 		var run: Vector2 = wall["run"]
 		var here := from + run * along
 		if run.x == 0.0:
-			return 1.0 - smoothstep(10.0, 26.0, absf(here.y))
+			return 1.0 - smoothstep(10.0, 26.0, absf(here.y - pool_north))
 		return pool(here.x)
 
 	func toward_room(wall: Dictionary[String, Vector2]) -> Vector3:
@@ -626,8 +630,7 @@ class Work extends RefCounted:
 			var far := 0.11 * lit * (1.0 - (i + 1) / 4.0)
 			var tones := Vector4(near, near, far, far)
 			if name == "throat":
-				even(built.paving, [at(x - wide, n0, y), at(x + wide, n0, y), at(x + wide, n1, y), at(x - wide, n1, y)], Vector3.UP,
-					colour("hall"), 0.0)
+				patch(built.paving, x - wide, x + wide, n1, n0, y, colour("hall"), 1.0 - (i + 1) / 4.0)
 			face(built.dressed, [at(x - wide, n0, high), at(x + wide, n0, high), at(x + wide, n1, high), at(x - wide, n1, high)],
 				Vector3.DOWN, paint, tones)
 			for hand: float in [-1.0, 1.0]:
@@ -907,8 +910,8 @@ static func lintel_shown(data: Dictionary, eye: Vector3, stand: Vector3) -> bool
 	return eye.z < wall and stand.z < wall
 
 
-static func build(data: Dictionary, room: int) -> _Place.Built:
-	var work := Work.new(data, room)
+static func build(data: Dictionary, room: int, carrier: Vector2 = Vector2.INF) -> _Place.Built:
+	var work := Work.new(data, room, carrier)
 	work.stair_floor()
 	work.hall_floor()
 	work.hall_slabs()

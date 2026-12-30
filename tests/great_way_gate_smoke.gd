@@ -103,6 +103,7 @@ func run() -> void:
 	_check_mouth(soup)
 	_check_lintel(built)
 	_check_lanes(data)
+	_check_carrier(data)
 	_check_pictures(built, soup, cut)
 	_check_dark(built, "stair", 0.06, 27.0)
 	_check_seen(data, 34357, "hall", -32.0, 11.0, Vector2(1.0, 5.0))
@@ -251,6 +252,27 @@ func _check_lanes(data: Dictionary) -> void:
 			if not goes:
 				blind.append("%v" % spot)
 	_none(blind, "every worn lane ends at an open way or in another lane, never at a blank wall")
+
+
+func _check_carrier(data: Dictionary) -> void:
+	var held := Vector2(STOPS[2].x, -29.0)
+	var built := _Gate.build(data, 34355, held)
+	var laid := (built.root.get_node(^"plaza") as MeshInstance3D).mesh as ArrayMesh
+	var faces := laid.surface_get_arrays(0)
+	var points: PackedVector3Array = faces[Mesh.ARRAY_VERTEX]
+	var colours: PackedColorArray = faces[Mesh.ARRAY_COLOR]
+	var black := PackedStringArray()
+	var far := PackedStringArray()
+	for i: int in points.size():
+		var off := Vector2(points[i].x, -points[i].z) - held
+		var level := colours[i].get_luminance()
+		if off.length() < 3.0 and level < LIT:
+			black.append("%v %.3f" % [points[i], level])
+		if absf(off.y) > 30.0 and level > BLACK:
+			far.append("%v %.3f" % [points[i], level])
+	_none(black, "whoever carries the light to the south threshold does not stand on black floor")
+	_none(far, "the dark still closes in 30 from the carrier")
+	built.root.free()
 
 
 func _check_lintel(built: _Place.Built) -> void:
