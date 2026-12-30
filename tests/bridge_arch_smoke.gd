@@ -272,7 +272,7 @@ func white_bridge() -> void:
 	check(bool(PropLooks.bridge_fit(key).get(BridgeModel.FIT_ARCH, false)), "The Graceful Bridge rises between its banks")
 
 	var piece: String = PropLooks.bridge_model(key)
-	check(BridgeModel.stands(BridgeModel.LOOK + piece, {}) or NatureMeshes.mesh(piece) == null, "The Graceful Bridge has a model that stands: %s" % piece)
+	check(BridgeModel.stands(BridgeModel.LOOK + piece, {}), "The Graceful Bridge has a model that stands: %s" % piece)
 	if NatureMeshes.mesh(piece) == null:
 		return
 	var deck: Node3D = BridgeModel.make(piece, 1.0, 0.0, true)
