@@ -21008,12 +21008,13 @@
   },
   {
    "id": "performance.run_report",
-   "sees": "the summary and slowest frames offered for this run",
+   "sees": "the summary and slowest frames offered for this run, with the frame records of this run and the last ones",
    "stage": "game runtime",
    "owner": "src/runtime/core/run_report.gd:observe",
    "record": "",
    "readers": [
     "src/runtime/core/frame_budget.gd",
+    "src/runtime/core/run_telemetry.gd",
     "src/runtime/features/finds_share.gd",
     "tools/finds.py"
    ],
