@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "From 5944 at noon the Caravanserai's house casts a shadow on the grass, as the trees and fences near it do"}
+topic_plan: "self"
+fast_check: "a smoke that a house model standing in the open casts"
+deep_check: "picture from the camera of MAPEDIT.1611 at noon"
 ---
 
 # FIX.2399 — The Caravanserai's house casts no shadow on the grass
