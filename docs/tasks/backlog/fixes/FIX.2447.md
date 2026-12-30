@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "A window closed before its model arrives leaves no script error"}
+topic_plan: "self"
+fast_check: "kit_load_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2447 — A model that arrives after its window closed prints a script error
@@ -22,8 +25,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A window closed before its model arrives leaves no script error, and the late model is given to nobody.
+- A window still open gets its model in place of the stand-in.
 
 ## Validation
 
