@@ -159,7 +159,7 @@ def town_gate(step, edge):
 
 
 def on_course_gate(step, edge):
-    return any(course_gate(step, str(edge[face]), edge.get("dir_" + face)) for face in ("a", "b") if edge.get(face))
+    return not edge.get("portal") and any(course_gate(step, str(edge[face]), edge.get("dir_" + face)) for face in ("a", "b") if edge.get(face))
 
 
 def leafless(step, edge, face):
