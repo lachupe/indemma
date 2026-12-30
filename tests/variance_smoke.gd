@@ -759,8 +759,12 @@ func check_lid(key: String, roof: MapRoof) -> bool:
 	if NatureMeshes.mesh("roof_gable") != null:
 		var material := lid.material_override as ShaderMaterial
 		var grain: int = Palette.DETAIL_NONE if cloth else int(roof.covering_kind()["detail"])
-		check(material != null and int(material.get_shader_parameter("detail_kind")) == grain,
-			"The lid is drawn with its covering's grain (%s)" % roof.covering)
+		if roof.covering == "stone" and not cloth:
+			check(material != null and material.shader == HouseScans.RELIEF_SHADER,
+				"The stone lid of %s is drawn with the scanned stone" % key)
+		else:
+			check(material != null and int(material.get_shader_parameter("detail_kind")) == grain,
+				"The lid is drawn with its covering's grain (%s)" % roof.covering)
 		var parts: Array[String] = []
 		for piece: MeshInstance3D in roof.pieces:
 			parts.append(str(piece.name))
