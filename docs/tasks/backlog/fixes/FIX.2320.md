@@ -1,7 +1,7 @@
 ---
 id: "FIX.2320"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "9a363c3ad90e 2026-12-30"
 landed_work: "9f91290b0a37"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "7f6fee6dc7df", "verdict": "land", "check": ["connected_profile_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-173.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "9a363c3ad90e 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (11 commit(s) with changes after the judged 7f6fee6dc7df) \u00b7 planned: scenario \u00b7 the acceptance points hold in a test that is red before the cure"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2320 — First real room after login stays Undiscovered until a typed look
@@ -70,3 +70,9 @@ Found in laptop live test 2026-12-29 (board ba18de5198b0 + correction 03cfb95585
 - check: connected_profile_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-173.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

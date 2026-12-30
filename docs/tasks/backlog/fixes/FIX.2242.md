@@ -1,7 +1,7 @@
 ---
 id: "FIX.2242"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Compare cutout foliage at base and near residency on Minimum and La
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "5a4430a2439e 2026-12-30"
 landed_work: "9f91290b0a37"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Small foliage keeps recognizable gaps and coverage through texture and geometry level changes without raising the preset budget"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2242 — Keep heather and clover visible when Minimum streams small foliage textures
@@ -51,3 +51,9 @@ On 29 December 2026 the audit was complete. No runtime change or in-game verific
 - check: texture_stream_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-174.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
