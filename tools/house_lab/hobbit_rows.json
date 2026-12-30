@@ -39,8 +39,8 @@
 			"space": "space:house-110144",
 			"way": "1881:south|110144:north",
 			"way_opening": [
-				2.95,
-				3.5
+				2.0,
+				2.7
 			],
 			"leaf_kind": "plank",
 			"evidence": "110144 Pawn Shop, a small shop of its own at the street"
@@ -58,11 +58,30 @@
 			"space": "space:house-2841",
 			"way": "2840:east|2841:west",
 			"way_opening": [
-				2.95,
-				3.5
+				2.0,
+				2.7
 			],
 			"leaf_kind": "plank",
 			"evidence": "2841 the taproom of the Tipsy Cat Tavern: \"Though quite small, this bar seems to be one well patronised by the local folk\""
+		},
+		"lomeks-smial": {
+			"plan": "burrow",
+			"rooms": [
+				"114942"
+			],
+			"door": {
+				"room": "114942",
+				"side": "south",
+				"to": "114941"
+			},
+			"space": "space:house-114942",
+			"way": "114941:north|114942:south",
+			"way_opening": [
+				2.0,
+				2.7
+			],
+			"leaf_kind": "plank",
+			"evidence": "114942 Lomek's Warm And Cozy Smial: \"a desk facing the window\""
 		}
 	},
 	"rows": {

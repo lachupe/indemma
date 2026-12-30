@@ -542,7 +542,7 @@ func run() -> void:
 			check_seat(roof, building)
 		var walled := wall_covering(laid.catalogue, building)
 		var slated: bool = roof.covering == "elven" and not walled.is_empty() and not roof.covered_cells.is_empty() \
-				and HouseKitRoofs.over(roof).is_empty()
+				and HouseKitRoofs.over(roof).is_empty() and HouseKitCrown.crowns_on(roof, roof.anchor_id).is_empty()
 		if slated or roof.covering not in ["elven", "turf", walled]:
 			wrong.append("%s (anchor %s %s, area %s): %s" % [key, building["anchor"],
 				laid.catalogue.room_table.name_of(str(building["anchor"])), laid.catalogue.field(str(building["anchor"]), "area", ""), roof.covering])

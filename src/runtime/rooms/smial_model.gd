@@ -89,9 +89,12 @@ static func own_floor_area(catalogue: MapCatalogue, id: String, file_bounds: Dic
 	var covered: Array[Vector3i] = []
 	var present: Dictionary[Vector3i, bool] = {}
 	var drawn := Rect2()
-	for cell: Vector3i in cells:
+	for at: int in cells.size():
+		var cell: Vector3i = cells[at]
 		covered.append(cell)
 		present[cell] = true
+		if not MapRoof.stood_on(TypedRead.dict(roof, "house"), str(rooms[at])):
+			continue
 		var middle := Vector2(cell.x - anchor.x, anchor.y - cell.y) * Grid.SIZE
 		var area: Rect2 = named_area(named, catalogue, rooms, cells, cell, anchor, Rect2(middle - Vector2.ONE * Grid.SIZE * 0.5, Vector2.ONE * Grid.SIZE))
 		drawn = area if drawn.size == Vector2.ZERO else drawn.merge(area)

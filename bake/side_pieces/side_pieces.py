@@ -1605,7 +1605,8 @@ def flat(result):
             "h": np.array([p.h for p in ps]), "bhi": np.array([min(p.bhi, SINK_MOST.get(p.mesh, p.bhi)) for p in ps]), "lift": np.array([p.lift for p in ps]),
             "hero": np.array([p.role == "hero" for p in ps], bool), "edge": np.array(ek, np.int64), "yaw": np.array([p.yaw for p in ps]),
             "mesh": sk.mesh_index(ps, MESHES), "role": np.array([ROLES.index(p.role) for p in ps], np.uint8), "closes": np.array([census.far(sys.modules[__name__], p) for p in ps], bool),
-            "tint": np.array([p.tint for p in ps], np.int64), "deep": np.array([p.deep for p in ps])}
+            "tint": np.array([p.tint for p in ps], np.int64), "deep": np.array([p.deep for p in ps]),
+            "thin": np.array([sk.thin_of(p) for p in ps])}
     return keys, ps, cols
 
 
@@ -1675,7 +1676,7 @@ def verify(result, world, edges, doc, ground, support=None, beside=()):
             seen = way_clear.corridor_hits(c["x"][idx], c["y"][idx], c["wr"][idx], c["h"][idx], c["z"][idx], way_clear.ANY_GROUND, w["cx"], w["cy"], w["ax"], w["ay"],
                                      w["hw"], w["hl"], w.get("h", way_clear.CLEAR_H))
             low = set(idx[way_clear.corridor_hits(c["x"][idx], c["y"][idx], c["wr"][idx], c["h"][idx], c["z"][idx], ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"],
-                                            w["hl"], w.get("h", way_clear.CLEAR_H))].tolist())
+                                            w["hl"], w.get("h", way_clear.CLEAR_H), (c["yaw"][idx], c["thin"][idx]))].tolist())
             hits = []
             for i in idx[seen].tolist():
                 if ps[i].role in NONBLOCK_ROLES:
@@ -2604,6 +2605,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     ground.drawn = piece_footing.rooms_at({rid: sf.world_row(r, 0) for rid, r in world["rooms"].items() if rid not in off}, 0)
     result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(folder), sb.steps_of(out_dir), memo), world, edges, doc, ground)
     framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (folder, frames_to or out_dir), ground, memo, shell, reliefs)
+    result["failures"].setdefault("T10", []).extend(sf.laid_by_two(result, framed))
     result["way_through"] = through
     framed_in = {rid: fid for fid, f in (table.get("frames") or {}).items() for rid in f["rooms"]}
     told = {rid: {"frame": framed_in.get(rid, ""), "watery": r["watery"], "sky": r["sky"]} for rid, r in (facts or {}).items()}

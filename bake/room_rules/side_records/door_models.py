@@ -311,6 +311,10 @@ def fit(model, front, ways, seed, kin, storeys=0):
     return {"model": "", "front": front, "by": "no model offers a doorway on %s" % ", ".join(sides)}
 
 
+def stand_rooms(w, rooms):
+    return [str(rid) for rid in rooms if rid in w.catalogue.rooms and w.resolve(rid).get("house_stands")]
+
+
 def standing(w, rid):
     return standing_for(w, w.layout.house(rid) or [rid], w.layout.house_facing(rid))
 
@@ -349,8 +353,9 @@ def standing_for(w, rooms, front):
         return fitted(w, rooms, front)
     if bool(w.resolve(room).get(overlay.HOUSE_MODEL_BY_HAND, False)) and str(w.resolve(room).get("house_model", "")) == model:
         return {"model": model, "front": front, "by": "hand"}
-    ways = kit_house.exit_ways(w, rooms)
-    ground = kit_house.ground_rooms(w, rooms, ways)
+    stands = stand_rooms(w, rooms) or rooms
+    ways = [way for way in kit_house.exit_ways(w, rooms) if way[0] in stands]
+    ground = kit_house.ground_rooms(w, stands, ways)
     ways = [way for way in ways if way[0] in ground]
     choice = fit(model, front, ways, room, family(model), storey_span(w, rooms))
     if not choice["model"]:
