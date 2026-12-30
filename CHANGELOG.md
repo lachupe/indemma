@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-30 — The arched doors of the two tree homes now wear plank door leaves.
+
 ## 2026-12-30 — After changing character, the first room you stand in is discovered for the new character, never for the one that left.
 
 ## 2026-12-30 — Things measured against a rough rock ceiling now meet the rock as it is drawn.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — Caves, dens and earth cellars are rough rock now, and only walls the story calls cut or dug are hewn.
 
 ## 2026-12-29 — none, no visible change.
-
-## 2026-12-29 — In Moria the pillars are of the new dwarven make and the carved stairs stay.

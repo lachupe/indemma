@@ -379,7 +379,6 @@ func ground_tab_clicks() -> void:
 	link.sent.clear()
 	await click_at(row_point(inventory, "long sword"), MOUSE_BUTTON_LEFT, true)
 	check(link.sent == ["get 2.sword"], "a double click on the row sends what one on the picture sends: %s" % [link.sent])
-	DialogStack.close_top(app.get_tree())
 	await settle(2)
 	link.sent.clear()
 	await click_at(row_point(inventory, "chest"))
@@ -495,6 +494,7 @@ func in_the_game() -> void:
 	link.sent.clear()
 	await click_at(long_at, MOUSE_BUTTON_LEFT, true)
 	check(link.sent == ["get 2.sword"], "a double click on the long sword's picture sends `get 2.sword`: %s" % [link.sent])
+	DialogStack.close_top(app.get_tree())
 	link.sent.clear()
 	await click_at(torch_at, MOUSE_BUTTON_LEFT, true)
 	check(link.sent.is_empty() and app.console.input.text == "get torch",
