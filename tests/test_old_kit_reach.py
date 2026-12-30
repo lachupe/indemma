@@ -70,6 +70,15 @@ class OldKitReach(unittest.TestCase):
         old = {name for name in table()["stepped_heads"]["files"] if "wallkits" in name}
         self.assertEqual(set(), old - MEASURED_TILL_THE_MODELS_GO)
 
+    def test_every_painted_house_has_an_arch_and_a_leaf_of_house_parts(self):
+        with open(os.path.join(ROOT, "data", "house_kit", "elven_roofs.json"), encoding="utf-8") as handle:
+            painted = {house["family"] for house in json.load(handle)["houses"].values() if house.get("painted")}
+        self.assertTrue(painted)
+        kits = table()["kits"]
+        for family in painted:
+            for held in (kits[family]["files"]["gate_open"], kits[family]["own_leaf"]["file"]):
+                self.assertTrue(held.startswith("../house_parts/"), (family, held))
+
 
 if __name__ == "__main__":
     unittest.main()

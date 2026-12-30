@@ -989,7 +989,9 @@
 			"own_colour": true,
 			"leaf": "none",
 			"beside_roof": "elven_house",
-			"files": {}
+			"even": true,
+			"files": {"gate_open": "../house_parts/rivendell/gate"},
+			"own_leaf": {"file": "../house_parts/rivendell/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}
 		},
 		"elven_house": {
 			"people": "elven",

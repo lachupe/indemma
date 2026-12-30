@@ -75,14 +75,14 @@ func leaf_backs(holder: Node3D) -> Dictionary:
 	return backs
 
 func run() -> void:
-	var mannish_wall: Mesh = CaveKit.mesh("wall", "worked", "mannish")
-	check(mannish_wall != null, "mannish wall kit mesh is installed")
+	var mannish_wall: Mesh = CaveKit.mesh("wall", "worked", "bree_stone_blind")
+	check(mannish_wall != null, "the stone house wall mesh is installed")
 	if mannish_wall == null:
 		end_test(1)
 		return
 	var mannish_face: float = -mannish_wall.get_aabb().position.z * CaveKit.FACE_DEPTH
 
-	var view := make_view("1", "mannish")
+	var view := make_view("1", "bree_stone_blind")
 	var carved: Dictionary = {"named": "curtain", "file": CURTAIN_MODEL} if ResourceLoader.exists(CURTAIN_MODEL) else {}
 
 	var kit_holder := Node3D.new()
