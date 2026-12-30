@@ -14,6 +14,12 @@ from tools.house_lab import bree, bree_crowns, checks, framing, plan
 from tools.house_lab import parts as P
 
 PIECES = json.loads((bree_crowns.ROOT / "data" / "house_kit" / "parts.json").read_text(encoding="utf-8"))["pieces"]
+HIDES_BACK = {part for spec in PIECES.values() for part in spec.get("hides", {}).get("back", [])}
+HIDES_ENDS = {part for spec in PIECES.values() for part in spec.get("hides", {}).get("ends", [])}
+_BOX_SIGNS = np.array(list(itertools.product((-1, 1), repeat=3)), dtype=np.float64)
+_BOX_WAYS = np.concatenate([np.eye(3), -np.eye(3)])
+_BACK_XY = np.array([(x, y) for x in np.linspace(-0.9, 0.9, 7) for y in (-0.8, 0.0, 0.8)], dtype=np.float64)
+_END_VZ = np.array([(v, z) for v in (-0.9, 0.0, 0.9) for z in (-0.9, 0.0, 0.9)], dtype=np.float64)
 
 
 def faults(fixture: plan.Fixture) -> list[str]:
@@ -71,11 +77,11 @@ def drawn(p: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return turn, origin, np.array([size[0], size[1], deep]) / 2
 
 
-def solid_of(p: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    turn, origin, half = drawn(p)
+def solid_of(p: dict, geom: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    turn, origin, half = drawn(p) if geom is None else geom
     if p["shape"] == "box":
-        ways = np.concatenate([np.eye(3), -np.eye(3)]) @ turn.T
-        corners = np.array(list(itertools.product((-1, 1), repeat=3))) * half @ turn.T + origin
+        ways = _BOX_WAYS @ turn.T
+        corners = _BOX_SIGNS * half @ turn.T + origin
         return corners, ways, ways @ origin + np.tile(half, 2)
     corners = np.array(p["points"]) @ turn.T + origin
     ways = [np.cross(corners[f[1]] - corners[f[0]], corners[f[2]] - corners[f[0]]) for f in p["faces"]]
@@ -83,18 +89,28 @@ def solid_of(p: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return corners, ways, np.array([w @ corners[f[0]] for w, f in zip(ways, p["faces"], strict=False)])
 
 
-def hidden_spots(p: dict) -> list[np.ndarray]:
-    turn, origin, half = drawn(p)
+def hidden_spots(p: dict, geom: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None) -> list[np.ndarray]:
+    part = p["part"]
+    has_back = part in HIDES_BACK
+    has_ends = part in HIDES_ENDS
+    if not (has_back or has_ends):
+        return []
+    turn, origin, half = drawn(p) if geom is None else geom
     along = 0 if half[0] >= half[1] else 1
     found = []
-    for spec in PIECES.values():
-        hides = spec.get("hides", {})
-        if p["part"] in hides.get("back", []):
-            found.append(np.array([(x * half[0], y * half[1], -half[2] - 0.01) for x in np.linspace(-0.9, 0.9, 7) for y in (-0.8, 0.0, 0.8)]))
-        if p["part"] in hides.get("ends", []):
-            for end in (-1, 1):
-                spots = np.array([(end * (half[along] + 0.01), v * half[1 - along], z * half[2]) for v in (-0.9, 0.0, 0.9) for z in (-0.9, 0.0, 0.9)])
-                found.append(spots if along == 0 else spots[:, [1, 0, 2]])
+    if has_back:
+        pts = np.empty((len(_BACK_XY), 3), dtype=np.float64)
+        pts[:, 0] = _BACK_XY[:, 0] * half[0]
+        pts[:, 1] = _BACK_XY[:, 1] * half[1]
+        pts[:, 2] = -half[2] - 0.01
+        found.append(pts)
+    if has_ends:
+        for end in (-1, 1):
+            spots = np.empty((len(_END_VZ), 3), dtype=np.float64)
+            spots[:, 0] = end * (half[along] + 0.01)
+            spots[:, 1] = _END_VZ[:, 0] * half[1 - along]
+            spots[:, 2] = _END_VZ[:, 1] * half[2]
+            found.append(spots if along == 0 else spots[:, [1, 0, 2]])
     return [spots @ turn.T + origin for spots in found]
 
 
@@ -128,11 +144,13 @@ class ExportedFraming(unittest.TestCase):
 
     def test_a_hidden_face_has_something_solid_behind_it(self) -> None:
         for anchor, crown in self.crowns.items():
-            rows = crown["miniature_ground"] + crown["placements"]
-            solids = [solid_of(p) for p in rows if p["shape"] in ("box", "hull") and p.get("material") != "glass"]
-            low, high = (np.array([edge(s[0], axis=0) for s in solids]) for edge in (np.min, np.max))
-            for at, p in enumerate(q for q in rows if q["shape"] in ("box", "hull") and q.get("material") != "glass"):
-                for spots in hidden_spots(p):
+            rows = [q for q in crown["miniature_ground"] + crown["placements"] if q["shape"] in ("box", "hull") and q.get("material") != "glass"]
+            geoms = [drawn(p) for p in rows]
+            solids = [solid_of(p, g) for p, g in zip(rows, geoms, strict=True)]
+            low = np.array([s[0].min(axis=0) for s in solids])
+            high = np.array([s[0].max(axis=0) for s in solids])
+            for at, (p, g) in enumerate(zip(rows, geoms, strict=True)):
+                for spots in hidden_spots(p, g):
                     near = np.nonzero(((low <= spots.max(axis=0) + 0.05) & (high >= spots.min(axis=0) - 0.05)).all(axis=1))[0]
                     held = [np.all(spots @ solids[i][1].T <= solids[i][2] + 0.02, axis=1) for i in near if i != at]
                     self.assertTrue(held and np.any(held, axis=0).all(), f"{anchor} {p['key']}")

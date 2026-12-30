@@ -74,20 +74,20 @@ class NoBytes(unittest.TestCase):
     code graph holds it (manifest.NO_BYTES): an edit of it starts no stage and misses no cache. The verify is a bake tool
     (bake/tools/verify.py): no graph reaches it and its edit is no bake trigger."""
 
-    # what a file of the keys' graphs may take from the manifest: records of the bake, never a value a byte is made of
     ALLOWED = {"manifest": {"NO_BYTES", "code_files", "code_key", "source_bytes", "knobs", "PROJECT", "file_sha", "kernels",
                             "CODE_STOP", "CODE", "step_code", "code_and_kernels", "static_code", "step_data", "gd_files", "code_sha"},
                "bake_inputs": {"ARGUMENT_INPUTS", "input_sums", "write"}}
 
-    def graphs(self):
+    @classmethod
+    def setUpClass(cls):
         graphs = {step: manifest.code_files(*entries, stop=manifest.CODE_STOP[step]) for step, entries in manifest.CODE.items()}
         for name, entries in (("surface", ("bake.surface.surface_bake", "bake.water.water_bake", "bake.land.fine_stage")), ("mountain", ("bake.mountain.field",)),
                               ("arda", ("bake.land.arda", "bake.land.arda_cache")), ("tile", ("bake.surface.surface_tile",))):
             graphs[name] = manifest.code_files(*entries, stop=manifest.NO_BYTES)
-        return graphs
+        cls.graphs = graphs
 
     def test_no_key_graph_holds_the_record_or_the_verifier(self):
-        for name, files in self.graphs().items():
+        for name, files in self.graphs.items():
             held = {os.path.basename(f) for f in files}
             self.assertFalse({"manifest.py", "bake_inputs.py", "verify.py", "needs.py"} & held, name)
 
@@ -96,20 +96,25 @@ class NoBytes(unittest.TestCase):
         self.assertTrue({"bake.shared.manifest", "bake.bake_inputs"} <= set(manifest.NO_BYTES))
         for step in manifest.CODE:
             self.assertTrue(set(manifest.NO_BYTES) <= set(manifest.CODE_STOP[step]), step)
-        self.assertIn("bake/shared/manifest.py", bake_inputs.trigger_paths())
-        self.assertNotIn("bake/tools/verify.py", bake_inputs.trigger_paths())
+        triggers = bake_inputs.trigger_paths()
+        self.assertIn("bake/shared/manifest.py", triggers)
+        self.assertNotIn("bake/tools/verify.py", triggers)
 
     def test_the_code_in_the_keys_takes_only_records_from_them(self):
         import ast
         used = set()
-        for files in self.graphs().values():
-            for path in files:
-                for node in ast.walk(ast.parse(open(path, encoding="utf-8").read())):
-                    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id in self.ALLOWED:
-                        if node.attr != "get":              # room_reading.py's own `manifest` dict, not the module
-                            used.add((node.value.id, node.attr, os.path.basename(path)))
-                    elif isinstance(node, ast.ImportFrom) and node.module in ("bake.shared.manifest", "bake.bake_inputs"):
-                        used.update((node.module.rpartition(".")[2], a.name, os.path.basename(path)) for a in node.names)
+        paths = sorted({path for files in self.graphs.values() for path in files})
+        for path in paths:
+            with open(path, encoding="utf-8") as handle:
+                source = handle.read()
+            if "manifest" not in source and "bake_inputs" not in source:
+                continue
+            for node in ast.walk(ast.parse(source)):
+                if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id in self.ALLOWED:
+                    if node.attr != "get":
+                        used.add((node.value.id, node.attr, os.path.basename(path)))
+                elif isinstance(node, ast.ImportFrom) and node.module in ("bake.shared.manifest", "bake.bake_inputs"):
+                    used.update((node.module.rpartition(".")[2], a.name, os.path.basename(path)) for a in node.names)
         for module, name, path in sorted(used):
             self.assertIn(name, self.ALLOWED[module], "%s takes %s.%s: if it shapes a baked byte it belongs in the keys" % (path, module, name))
 

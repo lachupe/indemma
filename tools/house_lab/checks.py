@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 import math
 
+import numpy as np
+
 from tools.house_lab import climb as climb_mod
 from tools.house_lab import far as far_mod
 from tools.house_lab import framing
@@ -1303,18 +1305,38 @@ def _timber_axes(p: dict) -> tuple[tuple, tuple, tuple]:
 
 def timber_faults(doc: dict) -> list[str]:
     held = [(p, _timber_axes(p)) for p in doc["placements"] if p["shape"] == "box" and (p["part"] in framing.TIMBERS or p["material"] == "timber")]
+    if not held:
+        return []
+    origins = np.array([p["local"]["origin"] for p, _ in held], dtype=np.float64)
+    axes = np.array([ax for _, ax in held], dtype=np.float64)
+    limits = np.array([p["size"] for p, _ in held], dtype=np.float64) * 0.5 + np.array([0.03, 0.03, 0.05])
+    half = np.einsum("nk,nkj->nj", limits, np.abs(axes)) + 1e-9
+    low = origins - half
+    high = origins + half
     out = []
-    for p, axes in held:
+    post_half = framing.POST / 2
+    for i, (p, _) in enumerate(held):
         if p["part"] not in framing.TIMBERS:
             continue
         long = 0 if p["size"][0] >= p["size"][1] else 1
+        size_l = p["size"][long] * 0.5
+        size_c = p["size"][1 - long] * 0.5
+        origin_i = origins[i]
+        ax_l = axes[i, long]
+        ax_c = axes[i, 1 - long]
         for hand in (-1, 1):
-            ends = [[o + hand * (p["size"][long] / 2 - back) * a + face * p["size"][1 - long] / 2 * c
-                     for o, a, c in zip(p["local"]["origin"], axes[long], axes[1 - long], strict=False)]
-                    for back, face in ((0.0, 0), (framing.POST / 2, -1), (framing.POST / 2, 1))]
-            if not any(q is not p and all(abs(sum((e - o) * a for e, o, a in zip(end, q["local"]["origin"], axis, strict=False))) <= size / 2 + room
-                       for axis, size, room in zip(frame, q["size"], (0.03, 0.03, 0.05), strict=False)) for end in ends for q, frame in held):
-                out.append(f"{p['key']}: its end at ({', '.join(f'{v:.2f}' for v in ends[0])}) meets no timber")
+            e0 = origin_i + hand * size_l * ax_l
+            base = origin_i + hand * (size_l - post_half) * ax_l
+            pts = np.stack((e0, base - size_c * ax_c, base + size_c * ax_c))
+            near = np.nonzero(((low <= pts.max(axis=0)) & (high >= pts.min(axis=0))).all(axis=1))[0]
+            near = near[near != i]
+            hit = False
+            if near.size:
+                diff = pts[:, None, :] - origins[near][None, :, :]
+                proj = np.abs(np.einsum("pkj,kmj->pkm", diff, axes[near]))
+                hit = bool(np.any(np.all(proj <= limits[near][None, :, :], axis=2)))
+            if not hit:
+                out.append(f"{p['key']}: its end at ({', '.join(f'{v:.2f}' for v in e0)}) meets no timber")
     return out
 
 
