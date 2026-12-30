@@ -58,3 +58,7 @@ Fix on branch fix/one-roof-keys-1230 (54aa465792): the keys are bound in `overla
 - 1361 keeps its kit roof
 - five groups whose words are doubtful are judged (list in storage/topics/angmar-roads-1230/ONE-ROOF.md)
 - found.json is refreshed
+
+## Note 2026-12-30
+
+Farmhouse design built and 1361 keeps its roof on fix/one-roof-keys-1230 @ c2dca63d2d; last round: Dwaling's inn rule and one tower pair. Then review and gate, for the bake after 12-30's 14:30 one
