@@ -182,3 +182,7 @@ Durin's Gate trial, first engine run 30 December @ 936712b534: great_way_gate_sm
 ## Note 2026-12-30
 
 The architect, 30 December (523ef59e6987): the Gate passes for massing and legible approach, still a lighting and material trial. All four fixes adopted, the dust also in the First Hall: traffic polish a narrow broken path, heavier dust pockets at pier feet and recesses, darkness beyond the lantern kept. Check reverse views for the high doors' silhouettes and clipped pier tops. First Hall slot free; report completion.
+
+## Note 2026-12-30
+
+Second review of both halls, 30 December (storage/moria-walls-1230/review-first-2.md): ready for the engine run, nothing blocking. Its two small findings (a pier without a stump, no check of the swap) mended after it. Running both smokes, then one picture run for both halls.
