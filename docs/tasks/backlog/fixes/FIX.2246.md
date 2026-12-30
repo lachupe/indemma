@@ -116,3 +116,7 @@ Study of the 326 hewn wall rooms outside Moria done (storage/topics/hewn-out-123
 ## Note 2026-12-30
 
 Slice 1 built: fix/2246-hewn-vote-1230 @ 1f6791cc28, no bake yet. A hewn kit is never lent by a vote; 67 rooms change (56 Fornost stone, 4 Bree stone, 3 old stone, 4 cave face), table storage/topics/hewn-out-1230/VOTE.md. Not to land alone: 5118, 5121-5123, 12817, 12819 are rock by their words and would become masonry until slice 2 (cave shell, in work on the same branch). test_side_kits still to run where the models are.
+
+## Loose fittings leave the wall kit table, 2026-12-30
+
+Decision of the Dwarven Kit architect (board 87ad89b4d31b, 21:11), after the user's order on the hewn walls (board cdb8ef7ab0d9): the loose pieces pillar, rubble, shelf and stairs stay as assets, but dwarven_cavern and old_stone no longer choose them through data/props/wall_kits.json. This goes with the later FIX.2246 replacement of the hewn walls, together with House kit; bake1230e, which holds the pieces (aeba1b6ee9), is left as it is. No more wall kit extensions. To check before and after: walking the stairs, supports, missing or doubled fittings. The pieces came in with 45239407fb; they are chosen in src/runtime/rooms/cave_kit.gd path_of and src/shared/map/wall_kits.gd.
