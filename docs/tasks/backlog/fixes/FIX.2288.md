@@ -58,3 +58,7 @@ Picture storage/rented/results/fix-black-opening-1229-1229-102808-3380798/pics/e
 ## Decisions and evidence
 
 30 Dec 19:36, House kit: the fault a player sees is the cream block at the top of the arch: the foot of the Bakery's (7991) corner post, one storey up, over the middle of the opening (main's records). The two orange posts of the picture are 111188's own leaves swung toward the camera by the picture tool, not by the game. Tonight's bake does not cure the block. Decided by House kit: no corner post over the clear opening of a lower doorway, for the next bake; the picture tool swings leaves as the game does. Branch fix/2288-doorway-posts-1230. Two thin lines: unexplained.
+
+## Decisions and evidence
+
+30 Dec 20:18, correction: the orange posts are the room's own open leaves and by the code a player sees them too; they are FIX.2437. Branch fix/2288-doorway-posts-1230 @ 4b0ba3e222: no corner post over a lower doorway's clear opening (2 posts of 12651 go: 7991 over 111188, 105227 over 8053), for the bake after bake1230e.
