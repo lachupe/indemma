@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+Seen in pictures of 4020 for FIX.2366: with nothing found, 4020 shows a small down arrow on a whole floor, no grate and no opening. The way down from 4020 to 3852 is an ordinary door that anyone in 4020 sees; only the way up from 3852 is hidden. The baked floor cut is keyed 3852:up, and CaveSecretFaces.known() asks for that key alone, so the floor opens only once the way up is found from below. Wanted: the cut also opens when the player has been in the upper room and its own way down is not hidden; it must give nothing away to a player who has only been in 3852.
