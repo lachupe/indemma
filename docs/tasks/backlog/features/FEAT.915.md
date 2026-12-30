@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Repository sizes"
 verification: {"scenario": "A pull into an empty checkout gives the baked world data/store.json names from its release file, every sha256 right, and a second push leaves the first file unchanged"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_store_check tests.test_store_upload tests.test_release_app_data"
 deep_check: "An already baked world packed, pushed to a local stand-in and pulled into an empty checkout, sha256 compared"
+implementers: ["Repository sizes", "afbcd126-1744-5fc6-b9a8-1d68f64c9df8"]
+stage: "in-progress"
+branch: "feat/915-world-files"
+worktree: "mume3d-feat-915"
+stage_note: "Built on top of fix/2397-store-duplicates; land after it. Independent review and gate next."
+assignment: {"session": "afbcd126-1744-5fc6-b9a8-1d68f64c9df8", "name": "Repository sizes", "machine": "archalpha", "worktree": "mume3d-feat-915", "branch": "feat/915-world-files", "started": "2026-12-30T16:02:37Z"}
 ---
 
 # FEAT.915 — Keep every released baked world as a GitHub release file, not on the store branches world and world-prev
