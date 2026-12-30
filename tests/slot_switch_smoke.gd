@@ -269,6 +269,12 @@ func another_character() -> void:
 	check(str(skills.entry_at(0).get("name", "")) == "Shoot", "the first has it again: %s" % [skills.entry_at(0)])
 	var saved: String = JSON.stringify(skills.record(false))
 	check("Rest" in saved and not "Shoot" in saved and not "Sit" in saved, "over its own saved cell: %s" % saved)
+	vitals.clear()
+	skills.update()
+	check(vitals.character.is_empty(), "a character that has left is named no more")
+	check(str(skills.entry_at(0).get("name", "")) == "Shoot", "and its cells stay on the bar: %s" % [skills.entry_at(0)])
+	vitals.character = first
+	skills.update()
 	typed("#slot 1 Rest=rest")
 	typed("#unslot 1")
 
