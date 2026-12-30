@@ -63,3 +63,7 @@ Blockers / unverified: <explicit, or none>
 - check: test_architecture_scan.py
 - source: storage/topics/bugfixing-1224b/review-independent-182.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+Review 182 (30 Dec): LAND. The scan sees only var declarations; a return of the same form in src/runtime/hud/key_presses.gd is not covered and not proven to fail. Taken into fix/bugfixing-nobake-1230d as c2c7dd5efc.
