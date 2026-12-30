@@ -126,3 +126,7 @@ Order of 10:55 built on feat/moria-durins-gate-1229 @ 414dc5ed69: plaza south mo
 ## Note 2026-12-30
 
 Lintel over the plaza's south mouth checked on paper both ways: as built it hid the figure for 5 m of the walk looking north, a closer one still 2.75 m, so it is cut when camera or figure is beyond the wall line. Picture-only light removed. Branch feat/moria-durins-gate-1229 @ b3bee13d74, not run by the engine; test and captures on hold by the architect (Crossroads first).
+
+## Note 2026-12-30
+
+The user, 30 December, on the Gate and Crossroads pictures: "You have brand new halls, yellowish (is this correct?) and lights in the walls, working and functional. But moria is abandoned orc inhabited place. Who does the lights? Who fixes the things? It should be dirty, dark, covered with dust and may be a little cobwebs. (very little, dust is better) I mean figuratively, not extactly do this". Then: "What you do right now is the brand new look, and it looks great." Section 'Age over the good work' in docs/plan/moria-design.md.
