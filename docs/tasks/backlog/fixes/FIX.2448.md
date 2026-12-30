@@ -6,23 +6,29 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "room_steps_smoke: letting go at the east and south ways, at a brink and in the live game stays and sends nothing", "live": "the user walks to a way out with Shift and lets go"}
+topic_plan: "self"
+fast_check: "room_steps_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2448 — Letting go of Shift after walking about never leaves the room
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30: "Oooooh, it works, but remove, remove, remove going to the NEXT room, when releasing shift+W
+I have no idea how many people will use it to come to the edge of the death trap". This replaces their wish of 2026-12-27
+(FEAT.846: "When you enter close enough to the border and let shift go, you leave into the desired next room").
+Outcome: a walk about ends where the figure stands; letting go of Shift or a letter never takes a step and sends nothing.
+Constraints: with the switch off nothing changes.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new; `src/runtime/app/room_steps.gd` loses the way out, its letter and all that chose it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Walked up to a side with a way, letting go stays in the room, in the live game too, and nothing is sent.
+- The same at the brink of a death trap.
+- No letter marks a way out while walking about.
+- A walk that cannot start says why though arrival notices are switched off.
 
 ## Validation
 
