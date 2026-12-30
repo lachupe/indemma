@@ -90,3 +90,7 @@ Landing gate passed on mapedit/next-1230 @ 443d021697 (2 Godot tests, 25 python 
 ## Note 2026-12-30
 
 Reviewed (land with notes) and handed over for the next bake: mapedit/next-1230 @ 443d021697. The found refresh dry run on the final positions has 0 open entries. After the bake: place_walls_census --miniatures without overlap_sides for the four rooms, pictures of 2237 and 18258 with the yard's cart, the camp's props and the houses' doors.
+
+## Note 2026-12-30
+
+The user, 2026-12-30: "Land everything, orga decides when it goes in, i will take a look later". The coordinator sets the time; the ticket stays open for the user's look.
