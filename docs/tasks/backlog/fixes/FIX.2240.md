@@ -76,3 +76,7 @@ Seen on main 53af619a02, 2026-12-28 pictures x741a (5424 east, found), x741b (54
 ## Note 2026-12-30
 
 Branch fix/2240-2258-stairs-patches-1230 @ 33e1fe9bfa. Second review (review-2240-round2.md) FIX FIRST on small points: tier line, mirror reasons, 109560 north (up to 109557) loses its dark today too, smoke's loose spot; all done in 33e1fe9bfa. The next bake opens the floor over the stair in 5424, 5425 and 95860. Walking there is untested. The doored twin 5424 east loses the dark but rock of 5400's cave passage still hides most of its steps: own ticket.
+
+## Note 2026-12-30
+
+Split off: FIX.2418 (cave rock over the steps behind 5424's east door), FIX.2419 (standing height over the new floor openings).
