@@ -309,8 +309,7 @@ func check_rolled_clear() -> void:
 					_:
 						WayLooks.hang_boulder_leaf(view, holder, turn, 1, Vector2(wide, 2.6), look == "heap")
 				var leaf: MeshInstance3D = leaf_in(holder)
-				if look != "rubble" or WayRubbleLook.model() != null:
-					check(leaf != null, "%s, %.1f wide: a leaf hangs" % [look, wide])
+				check(leaf != null, "%s, %.1f wide: a leaf hangs" % [look, wide])
 				if leaf != null:
 					check_out_of_gap(holder, leaf, wide, look)
 				view.remove_child(holder)
@@ -394,7 +393,7 @@ func check_vine_cover() -> void:
 	view.free()
 
 func check_shell_arch_filled() -> void:
-	if not NatureKit.available() or WayRubbleLook.model() == null:
+	if not NatureKit.available():
 		print("Door leaf fit smoke: no rock kit here, the shell's arch is not checked")
 		return
 	var arch := Vector3(1.4, 5.0, 1.1)
