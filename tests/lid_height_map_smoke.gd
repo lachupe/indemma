@@ -9,6 +9,7 @@ const TOLERANCE: float = 0.1
 const COLUMN: float = 0.5
 const EAVE_REACH: int = 3
 const LIFT: float = 1.0
+const REACHED: float = 0.75
 const WALL_LAYERS: Array[String] = ["wall", "walls"]
 const ROOF_LAYERS: Array[String] = ["roof"]
 
@@ -169,7 +170,7 @@ func _roof_gap(plan: Dictionary) -> float:
 					nearest = minf(nearest, under[at])
 		gaps.append(nearest)
 	gaps.sort()
-	return gaps[int((gaps.size() - 1) * 0.5)]
+	return gaps[int((gaps.size() - 1) * REACHED)]
 
 func _column(point: Vector3, size: float) -> Vector2i:
 	return Vector2i(floori(point.x / size), floori(point.z / size))
