@@ -7,7 +7,7 @@ extends RefCounted
 # applies it before it delivers the package, so a handler of that package sees the state it announces.
 
 ## The versions MMapper may offer, by the payload's key; a missing or non-numeric one is 0 (not offered).
-const CAPABILITIES: PackedStringArray = ["quiet", "hidden", "log", "trade"]
+const CAPABILITIES: PackedStringArray = ["quiet", "hidden", "log", "trade", "commandState"]
 
 ## The least MMapper this client works with (ARCH.8), the versions its session state must offer: the integration branch's
 ## own. The client keeps no text fallback for an older MMapper (ARCH.8: they are deleted), and missing() says what is short.
@@ -42,6 +42,7 @@ var playing: bool = false
 var in_void: bool = false
 ## A character is in the game: playing or in the void. What decides whether the world and the HUD are shown (MapGate).
 var in_game: bool = false
+var echoes: bool = true
 ## capability name -> the version MMapper offers (0 for none).
 var capabilities: Dictionary[String, int] = {}
 ## The names `packages` lists; empty where it is missing (an old MMapper that sends none of them).
@@ -58,6 +59,7 @@ static func of(payload: Variant) -> SessionState:
 	state.playing = state.game == "playing" and state.upstream != "disconnected"
 	state.in_void = state.game == "void" and state.upstream != "disconnected"
 	state.in_game = state.playing or state.in_void
+	state.echoes = not fields.get("echo") is bool or bool(fields["echo"])
 	for key: String in CAPABILITIES:
 		state.capabilities[key] = whole(fields.get(key))
 	var listed: Variant = fields.get("packages")

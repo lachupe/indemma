@@ -99,6 +99,7 @@ const MMAPPER_COMBAT_EVENT: String = "MMapper.Combat.Event"
 ## A message on the group's channel (ARCH.8 slice 6): {speaker ("you" for the player), text (what was said), line (the whole line)} --
 ## an event, never replayed. Read by GroupCalls; Session.State `packages` lists it.
 const MMAPPER_COMM_GROUP: String = "MMapper.Comm.Group"
+const MMAPPER_COMMAND_STATE: String = "MMapper.Command.State"
 
 const MMAPPER_GUILD_PRACTISED: String = "MMapper.Guild.Practised"
 const MMAPPER_GUILD_TEACHER: String = "MMapper.Guild.Teacher"
@@ -204,6 +205,7 @@ const SUBSCRIBE_MMAPPER_ACCOUNT: String = "MMapper.Account 1"
 ## For MMapper.Input.Reply, the answer to a quiet command; sending one needs no subscription.
 const SUBSCRIBE_MMAPPER_INPUT: String = "MMapper.Input 1"
 const SUBSCRIBE_MMAPPER_LOG: String = "MMapper.Log 1"
+const SUBSCRIBE_MMAPPER_COMMAND: String = "MMapper.Command 1"
 const SUBSCRIBE_MMAPPER_COMM: String = "MMapper.Comm 1"
 const SUBSCRIBE_MMAPPER_QUESTION: String = "MMapper.Question 1"
 

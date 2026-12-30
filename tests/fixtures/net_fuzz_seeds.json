@@ -2313,6 +2313,33 @@
     "text": "x"
    }
   ],
+  "MMapper.Command.State": [
+   {
+    "id": "shop-4#1",
+    "text": "buy 3",
+    "sender": "dialog",
+    "source": "shop",
+    "costs": true,
+    "state": "unclear",
+    "reason": "no answer",
+    "mayHaveHappened": true,
+    "ground": "",
+    "answer": [
+     "Ok."
+    ],
+    "ageMs": 5012,
+    "sentMs": 3,
+    "operation": {
+     "id": "shop-4",
+     "action": "shop.buy",
+     "step": 1,
+     "steps": 1,
+     "done": 0,
+     "refused": 0,
+     "unclear": 1
+    }
+   }
+  ],
   "MMapper.Trade.Operation": [
    {
     "id": "t1",

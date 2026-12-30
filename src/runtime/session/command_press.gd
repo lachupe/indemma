@@ -1,0 +1,139 @@
+class_name CommandPress
+extends RefCounted
+
+signal changed
+
+enum Outcome { WAITING, FREE, DONE, REFUSED, DROPPED, UNCLEAR }
+
+const NOT_SENT: Dictionary[String, String] = {
+	"never left": "MUME was busy",
+	"taken back": "taken back",
+	"cancelled": "cancelled",
+	"answered the pager": "MUME was showing a page",
+	"list full": "too many commands are waiting",
+	"disconnected": "the connection is closed",
+	"left the game": "you left the game",
+	"echo changed": "a password is being typed",
+	"session released": "the session was given up",
+}
+
+static var _under_way: CommandPress = null
+
+var source: String = ""
+var request: String = ""
+var lines: Array[CommandLine] = []
+var went: bool = false
+var window_open: Callable = Callable()
+
+static func during(sender: Callable, from: String = "") -> CommandPress:
+	var press := CommandPress.new()
+	press.source = from
+	var outer: CommandPress = _under_way
+	_under_way = press
+	var said: Variant = sender.call()
+	_under_way = outer
+	press.went = said == null or bool(said)
+	if outer != null:
+		outer.join(press)
+	return press
+
+func join(inner: CommandPress) -> void:
+	lines.append_array(inner.lines)
+	inner.changed.connect(changed.emit)
+
+static func of_read(command: String) -> CommandPress:
+	var press := CommandPress.new()
+	press.went = true
+	var line: CommandLine = CommandLine.of("", command)
+	line.state = CommandLine.SENT
+	press.lines.append(line)
+	return press
+
+func reply(fields: Dictionary) -> void:
+	var line: CommandLine = lines[0]
+	line.reason = str(fields.get("reason", ""))
+	for said: Variant in TypedRead.arr(fields, "lines"):
+		line.answer.append(str(said))
+	match str(fields.get("status", "")):
+		"done":
+			line.state = CommandLine.DONE
+			line.ground = "words"
+		"refused":
+			line.state = CommandLine.DROPPED
+		_:
+			line.state = CommandLine.UNCLEAR
+	changed.emit()
+
+static func under_way() -> CommandPress:
+	return _under_way
+
+func outcome() -> Outcome:
+	var found: Outcome = Outcome.FREE
+	for line: CommandLine in lines:
+		if line.open():
+			return Outcome.WAITING
+		found = maxi(found, _outcome_of(line)) as Outcome
+	return found
+
+static func _outcome_of(line: CommandLine) -> Outcome:
+	match line.state:
+		CommandLine.DONE:
+			return Outcome.FREE if line.ground == CommandLine.BY_ORDER else Outcome.DONE
+		CommandLine.REFUSED:
+			return Outcome.REFUSED
+		CommandLine.DROPPED:
+			return Outcome.DROPPED
+		CommandLine.UNCLEAR:
+			return Outcome.UNCLEAR
+	return Outcome.FREE
+
+func waits() -> bool:
+	return outcome() == Outcome.WAITING
+
+func failed() -> bool:
+	return outcome() in [Outcome.REFUSED, Outcome.DROPPED, Outcome.UNCLEAR]
+
+func has_window() -> bool:
+	return not window_open.is_null()
+
+func shown_beside() -> bool:
+	return window_open.is_valid() and bool(window_open.call())
+
+func text() -> String:
+	return lines[0].text if not lines.is_empty() else ""
+
+func costs() -> bool:
+	return lines.any(func(line: CommandLine) -> bool: return line.costs)
+
+func count_of(state: String) -> int:
+	return lines.filter(func(line: CommandLine) -> bool: return line.state == state).size()
+
+func answer() -> String:
+	for index: int in range(lines.size() - 1, -1, -1):
+		if _outcome_of(lines[index]) == outcome():
+			var said: PackedStringArray = lines[index].answer
+			return said[-1].strip_edges() if not said.is_empty() else ""
+	return ""
+
+func reason() -> String:
+	for line: CommandLine in lines:
+		if not line.open() and _outcome_of(line) == outcome():
+			return line.reason
+	return ""
+
+func words() -> String:
+	match outcome():
+		Outcome.DONE:
+			var said: String = answer()
+			return said if not said.is_empty() else "Done."
+		Outcome.REFUSED:
+			var said: String = answer()
+			return said if not said.is_empty() else "MUME refused: %s." % reason()
+		Outcome.DROPPED:
+			return not_sent_words(reason())
+		Outcome.UNCLEAR:
+			return "No clear answer. MUME may have done it."
+	return ""
+
+static func not_sent_words(why: String) -> String:
+	return "Not sent: %s." % NOT_SENT.get(why, why) if not why.is_empty() else "Not sent."

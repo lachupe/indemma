@@ -99,6 +99,7 @@ const MODULES: PackedStringArray = [
 	# The answer to a quiet command, MMapper.Input.Reply (the spec's section 36); src/runtime/session/quiet_read.gd reads it.
 	Protocol.SUBSCRIBE_MMAPPER_INPUT,
 	Protocol.SUBSCRIBE_MMAPPER_LOG,
+	Protocol.SUBSCRIBE_MMAPPER_COMMAND,
 	Protocol.SUBSCRIBE_MMAPPER_COMM,
 	Protocol.SUBSCRIBE_MMAPPER_QUESTION,
 ]
@@ -232,8 +233,8 @@ func target() -> String:
 
 ## Sends one line of player input. MMapper routes it through the same path the built-in
 ## client uses, so mapper commands and movement tracking still apply.
-func send_command(text: String) -> bool:
-	return send_package(Protocol.MMAPPER_INPUT_COMMAND, {"text": text})
+func send_command(text: String, fields: Dictionary = {}) -> bool:
+	return send_package(Protocol.MMAPPER_INPUT_COMMAND, {"text": text}.merged(fields))
 
 func keep_wire(on: bool) -> void:
 	_keeps_wire = on
