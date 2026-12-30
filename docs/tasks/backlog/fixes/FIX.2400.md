@@ -43,8 +43,13 @@ Outcome:
    A change in it alone queues nothing.
 3. Older clients keep sending the old shape: tools/finds_updates.py drops their sightings and splits their descriptions by the same rule.
 4. The shipped data/mobs/mobs.json is cleaned by the same rule.
+5. An object's reply loses what lies on it or fills it ("On the oak table (here):" and all after it, "It is full of a clear liquid."),
+   as "In ... (here):" is cut already (src/runtime/session/thing_words.gd, and its twin in tools/finds_updates.py). Nothing left: nothing filed.
 
-Unchanged: a room object is still sent with its line, description and rooms. Items and exits are not in this ticket.
+The user, 2026-12-30, on starting the work: "start a worker to implement the fixes. So that users stop sending and logging such changes".
+Changing flags (hidden, opponent and the like) are therefore not recorded at all, unless a reader of the local record needs them.
+
+Unchanged: a room object is still sent with its line, description and rooms. Exits are not in this ticket.
 
 ## Acceptance
 
@@ -53,7 +58,8 @@ Unchanged: a room object is still sent with its line, description and rooms. Ite
 - A description whose own prose holds words like "looks" or "is in" keeps every line.
 - A reply with no condition line is not filed as a creature's description.
 - A reply that describes another creature than the one filed is not filed under it (`examine man` answered by the innkeeper).
-- Meeting a creature, in a new room, with a new line or a new flag, queues no update; the local record still grows.
+- Meeting a creature, in a new room, with a new line or a new flag, queues no update; the local record of names, lines and rooms still grows.
+- Examining a table with mugs on it files no description made of its contents.
 - No shipped description holds a condition or an equipment line.
 
 ## Validation
@@ -72,6 +78,9 @@ A smoke on the filing and the outbox; tests/test_finds_updates.py for old client
   AGENTS.md puts MUME text parsing in the shared C++ libraries: decide in refinement where the one splitter lives.
 - No bake code names data/mobs/mobs.json, so no rebake is expected; confirm before hand-over.
 
-## Open question
+## Decided for this ticket
 
-`sources.seen.keeper` (who is a shopkeeper or guildmaster in which room) sits inside the sightings and would stop arriving too.
+- `sources.seen.keeper` (who is a shopkeeper or guildmaster in which room) is still sent, alone, and only when it changes. The session's
+  recommendation; the user was asked twice on 2026-12-30 and has not answered. It must be easy to switch off.
+- One splitter in GDScript, beside ThingWords, serves the filing and the examine window (the session, 2026-12-30: ThingWords already does this
+  for things; the shared C++ libraries are not touched here).
