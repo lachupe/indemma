@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "Bugfixing"
-review: {"reviewer": "Opus reviewer aa1a9a6f6b5e1e003 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "9a70735520aa", "verdict": "land", "check": ["stair_vault_smoke", "ceiling_halls_smoke"], "source": "storage/topics/bugfixing-1230/review-308.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+review: {"reviewer": "bugfixing-review-311", "model": "opus", "day": "2026-12-30", "sha": "f7606b7a04e1", "verdict": "land", "check": ["stair_vault_smoke"], "source": "storage/topics/bugfixing-1230/review-311.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 ---
 
 # FIX.2405 — Dum Khazdul 51: the vault is not drawn, the mine carts of 52 above hang in the air
@@ -46,4 +46,15 @@ Next action: build the room as the running game does (enter 51) and print the ho
 - verdict: land
 - check: stair_vault_smoke, ceiling_halls_smoke
 - source: storage/topics/bugfixing-1230/review-308.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Independent review 2026-12-30 · f7606b7a04e1 · bugfixing-review-311
+
+- reviewer: bugfixing-review-311
+- model: opus
+- day: 2026-12-30
+- sha: f7606b7a04e1
+- verdict: land
+- check: stair_vault_smoke
+- source: storage/topics/bugfixing-1230/review-311.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
