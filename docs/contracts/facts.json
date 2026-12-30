@@ -9342,7 +9342,7 @@
   },
   {
    "id": "way.opening",
-   "sees": "the outline of a way down's opening: the well's lining, the hole the land cuts over a covered way (way.land_hole), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut WayShape.opening_margin() past (the plate fit, the cave shell's cut); a walked way (stairs, slope) with a door in the floor opens it no wider than a lid a hand lifts (`under_door` in data/props/way_shapes.json), and the flight runs on under the floor (FIX.1655)",
+   "sees": "the outline of a way down's opening: the well's lining, the hole the land cuts over a covered way (way.land_hole), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut WayShape.opening_margin() past (the plate fit, the cave shell's cut); a walked way (stairs, slope) with a door in the floor opens it no wider than a lid a hand lifts (`under_door` in data/props/way_shapes.json), and the flight runs on under the floor (FIX.1655); a stair laid behind the side between two rooms (edge.kind) opens the upper room's own floor along its run, StairRun.half() to each side, once the lower room is seen, and the doorway below it then shows the steps with StairPocket's walls round them instead of the dark (FIX.2240)",
    "stage": "shared rule",
    "owner": "src/shared/map/way_shape.gd:hole",
    "record": "data/world/ways.json.gz (the end's `opening`: the outline turned and grown by WayShape.opening_margin(), WayRecords.encode())",
@@ -9357,7 +9357,9 @@
     "src/runtime/world/cave_shell_draw.gd:cut_holes",
     "bake/ways/way_records.py:hole_box",
     "src/runtime/rooms/room_plinths.gd:open_over",
-    "src/runtime/rooms/tree_deck.gd:stair_holes"
+    "src/runtime/rooms/tree_deck.gd:stair_holes",
+    "src/shared/map/stair_run.gd:floor_hole",
+    "src/runtime/rooms/stair_pocket.gd:stand"
    ],
    "mirrors": [],
    "forbid": [
@@ -9375,7 +9377,8 @@
    ],
    "guards": [
     "tests/way_openings_smoke.gd",
-    "tests/opening_record_smoke.gd"
+    "tests/opening_record_smoke.gd",
+    "tests/stairs_in_sight_smoke.gd"
    ],
    "drawn_check": "tests/door_ways_down_smoke.gd (a way down's leaf or hidden cover lies over exactly WayShape.hole(); opened, a covered way down is marked for the land's hole and not painted on the land)",
    "ticket": "FIX.795 step 5 (the leaf, the throat and the record read one outline)",

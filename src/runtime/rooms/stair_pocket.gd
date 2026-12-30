@@ -2,6 +2,7 @@ class_name StairPocket
 extends RefCounted
 
 const NAME: String = "StairPocket"
+const WING: float = 1.0
 
 static func stand(view: MapRoomView, side: int) -> void:
 	if not "up" in view.vertical_exits:
@@ -17,7 +18,7 @@ static func stand(view: MapRoomView, side: int) -> void:
 	var local: PackedVector3Array = WayShape.local_points(catalogue.layout, view.id, StairRun.behind(catalogue, view.id))
 	var mesher := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
 	mesher.shaft_stuff = WayMouth.lining(view)
-	walls(mesher, local[0], local[-1], TypedRead.num(TypedRead.dict(face, "window"), "width") * 0.5 + RoomFaces.BLIND_MARGIN)
+	walls(mesher, local[0], local[-1], TypedRead.num(TypedRead.dict(face, "window"), "width") * 0.5 + WING)
 	var pocket := MeshInstance3D.new()
 	pocket.name = NAME
 	pocket.mesh = mesher.shaft_mesh()
