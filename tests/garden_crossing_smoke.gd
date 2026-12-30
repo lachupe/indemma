@@ -13,6 +13,7 @@ func run() -> void:
 	arch()
 	flight()
 	curve()
+	joins()
 	print("Garden crossing smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -76,13 +77,52 @@ func arch() -> void:
 				blocking += 1
 		check(blocking == 0, "Nothing of the supports stands in the garden between the stair's head and its far edge: %d corners" % blocking)
 		check(absf(lowest + 4.6) < 0.01, "The supports stand on the garden's floor: %.2f" % lowest)
-		var boxes := points_of(deck, metres, ["Boxes"])
-		var inside := 0
-		for point: Vector3 in boxes:
-			inside += int(absf(point.z) < GardenCrossing.half_at(point.x * toward, 6.0) + GardenCrossing.EDGE)
-		check(not boxes.is_empty() and inside == 0, "The clay boxes hang outside the rails")
+		boxes_seated(deck, metres, stone, toward)
 		check(triangles_of(deck) <= 9000, "The arch stays within its triangles: %d" % triangles_of(deck))
 		deck.free()
+
+func boxes_seated(deck: Node3D, metres: Vector3, stone: Array[Array], toward: float) -> void:
+	var rail := GardenCrossing.NARROW * 0.5 + GardenCrossing.EDGE * 0.5
+	var nearest := INF
+	var lowest := INF
+	for point: Vector3 in points_of(deck, metres, ["Boxes"]):
+		nearest = minf(nearest, absf(point.z))
+		lowest = minf(lowest, point.y)
+	var gap := nearest - rail - GardenCrossing.HANDRAIL
+	check(gap <= 0.0 and gap > -0.03, "The clay boxes rest against the outside of the rails: %.3f m clear" % gap)
+	var unheld := 0
+	for i: int in 3:
+		for side: float in [-1.0, 1.0]:
+			var at := GardenCrossing.box_at(i, side, 6.0) * Vector3(toward, 1.0, toward)
+			var held := 0
+			for end: float in [-1.0, 1.0]:
+				var under := Vector3(at.x + GardenCrossing.BOX.x * 0.3 * end, 0.0, at.z)
+				held += int(absf(top_at(stone, under, at.y - 0.3, at.y) - (at.y - GardenCrossing.BOX.y * 0.5)) < 0.03)
+			unheld += int(held != 2)
+	check(lowest > 0.6 and unheld == 0, "Every box stands on two brackets: %d do not" % unheld)
+
+func joins() -> void:
+	var arch_metres: Vector3 = FIT["metres"]
+	var arch_deck := BridgeModel.make(BridgeModel.GARDEN_ARCH, 1.0, 0.0, false, 0.0, [], FIT)
+	var curve_deck := BridgeModel.make(BridgeModel.GARDEN)
+	var arch_road := surfaces(arch_deck, arch_metres, [Bridge.Span.ROAD_NODE])
+	var curve_road := surfaces(curve_deck, Bridge.METRES, [Bridge.Span.ROAD_NODE])
+	var worst := 0.0
+	for i: int in 21:
+		var across := lerpf(-1.0, 1.0, i / 20.0) * (Bridge.WALK * Bridge.UNIT - 0.02)
+		var from := top_at(arch_road, Vector3(2.99, 0.0, across), -0.1, 0.8)
+		var onto := top_at(curve_road, Vector3(Bridge.ELBOW * Bridge.UNIT + across, 0.0, Bridge.WEST * Bridge.UNIT + 0.02), -0.1, 0.8)
+		worst = maxf(worst, absf(from - onto))
+	check(worst < 0.02, "The arch opens onto the whole width of the curve without a step: %.3f" % worst)
+	curve_deck.free()
+	var holder := Node3D.new()
+	GardenCrossing.build_flight(holder, 4.6, Vector2(3.0, 3.0), 1.0, GardenCrossing.NARROW)
+	var steps := surfaces(holder, Vector3.ONE, [GardenCrossing.FLIGHT])
+	for across: float in [-GardenCrossing.NARROW * 0.5 + 0.02, 0.0, GardenCrossing.NARROW * 0.5 - 0.02]:
+		var head := top_at(steps, Vector3(across, 0.0, 1.49), 4.4, 4.8) - 4.6
+		check(absf(head - top_at(arch_road, Vector3(-2.99, 0.0, across), -0.1, 0.8)) < 0.02, "The flight's last step meets the arch at %.2f across" % across)
+	arch_deck.free()
+	holder.free()
 
 func flight() -> void:
 	for shown: Vector3 in [Vector3(3.0, 0.70711, 1.15), Vector3(4.0, 1.0, 1.4)]:

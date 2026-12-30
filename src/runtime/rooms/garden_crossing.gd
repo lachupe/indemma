@@ -4,7 +4,7 @@ extends RefCounted
 const Bridge = preload("res://src/runtime/rooms/garden_bridge.gd")
 const NARROW := 1.15
 const ORDINARY := 1.4
-const HEDGED := 2.28
+const HEDGED := 2.0 * Bridge.WALK * Bridge.UNIT
 const FLARE := 1.0
 const RISE := 0.45
 const SLAB := 0.18
@@ -12,6 +12,7 @@ const EDGE := 0.1
 const COPING := 0.06
 const DEEP := 0.26
 const RAIL := 0.89
+const HANDRAIL := 0.045
 const PANEL := 0.62
 const BAY := 3
 const RISER := 0.23
@@ -25,6 +26,8 @@ const WHITE := "f7f2e3"
 const CLAY := "clay"
 const CLAY_TONE := "b98564"
 const BOX := Vector3(0.6, 0.18, 0.18)
+const BRACKET := 0.022
+const SEATED := 0.01
 const HERBS := 14
 const HERB_SIZE := Vector2(0.16, 0.2)
 const BLOOMS := 4
@@ -103,16 +106,15 @@ static func build_arch(deck: Node3D, fit: Dictionary) -> void:
 	var stone := started()
 	arch_walk(stone, span)
 	arch_supports(stone, span, drop, TypedRead.num(fit, FOOT, span * 0.5 + 1.0))
-	stand(deck, Bridge.Span.ROAD_NODE, stone, shape)
 	var clay := started()
 	var body := Bridge.Growth.new()
 	var leaves := Bridge.Growth.new()
-	var bay := span / 3.0
 	for side: float in [-1.0, 1.0]:
 		for i: int in 3:
-			var x := (i - 1.0) * bay
-			var out := maxf(half_at(x - BOX.x * 0.5, span), half_at(x + BOX.x * 0.5, span)) + EDGE + 0.03 + BOX.z * 0.5
-			flower_box(clay, body, leaves, Vector3(x, lift_at(x, span) + COPING + RAIL - BOX.y * 0.5 - 0.02, out * side), Vector3.RIGHT, i + int(side))
+			var at := box_at(i, side, span)
+			flower_box(clay, body, leaves, at, Vector3.RIGHT, i + int(side))
+			brackets(stone, at, side, span)
+	stand(deck, Bridge.Span.ROAD_NODE, stone, shape)
 	stand(deck, "Boxes", clay, shape, CLAY, CLAY_TONE)
 	Bridge.plant(deck, body, leaves, shape)
 	var profile := PackedFloat32Array()
@@ -122,6 +124,16 @@ static func build_arch(deck: Node3D, fit: Dictionary) -> void:
 	var width := NARROW / metres.z
 	deck.set_meta(ObjectBridges.WIDTH_META, width)
 	deck.set_meta(ObjectBridges.RECT_META, Rect2(-ObjectBridges.DECK_LENGTH * 0.25, -width * 0.5, ObjectBridges.DECK_LENGTH * 0.5, width))
+
+static func box_at(i: int, side: float, span: float) -> Vector3:
+	var x := lerpf(-span * 0.5, span * 0.5 - FLARE, (i + 0.5) / 3.0)
+	return Vector3(x, lift_at(x, span) + COPING + RAIL - BOX.y * 0.5 - 0.02, (NARROW * 0.5 + EDGE * 0.5 + HANDRAIL - SEATED + BOX.z * 0.5) * side)
+
+static func brackets(tool: SurfaceTool, at: Vector3, side: float, span: float) -> void:
+	for end: float in [-1.0, 1.0]:
+		var x := at.x + BOX.x * 0.3 * end
+		var foot := Vector3(x, lift_at(x, span), (NARROW * 0.5 + EDGE * 0.7) * side)
+		bar(tool, foot, Vector3(x, at.y - BOX.y * 0.5 + SEATED, at.z), BRACKET)
 
 static func lift_at(x: float, span: float) -> float:
 	return RISE * DrawnGround.deck_profile(x / span + 0.5)
@@ -224,7 +236,7 @@ static func rail(tool: SurfaceTool, feet: Array[Vector3], axis: Vector3, posted_
 	var widths: Array[float] = []
 	for foot: Vector3 in feet:
 		crowns.append(foot + Vector3.UP * RAIL)
-		widths.append(0.045)
+		widths.append(HANDRAIL)
 	KitStair.moulding(tool, crowns, widths, KitStair.LIGHT_STONE, axis)
 	for i: int in feet.size():
 		if i > 0:
@@ -252,7 +264,7 @@ static func trestle(tool: SurfaceTool, foot: Vector3, across: Vector3, apart: fl
 		for i: int in 9:
 			var angle := PI * 0.5 * i / 8.0
 			var point := top + across * (apart * cos(angle) * side) + Vector3.UP * (minf(apart * 1.35, height * 0.4) * (sin(angle) - 1.0))
-			limb.append(section(point, along * 0.05, -0.1, 0.0))
+			limb.append(section(point, along * 0.05, -0.1, DEEP - SLAB + SEATED))
 		loft(tool, limb)
 
 static func plinth(tool: SurfaceTool, at: Vector3) -> void:
