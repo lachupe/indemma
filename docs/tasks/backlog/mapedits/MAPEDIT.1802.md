@@ -10,12 +10,13 @@ verification: {"visual": "Use the balanced 28 m Knife. Keep hidden entrances, up
 topic_plan: "self"
 fast_check: "Solve layout and check every changed edge, both ways, plus plot fit and spec drift."
 deep_check: "Package bake and inspect full approaches, collision and group placement at the revised streets and river."
-implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
 stage: "handed-over"
 branch: "mapedit/tharbad-city-30"
 worktree: "mume3d-tharbad-city-30"
 stage_note: "Combined Tharbad branch. House Kit completed changes. Coordinator request follows gate on final tip. Shared bake and first looks per storage/topics/tharbad-30/postbake.md remain."
 assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-city-30", "branch": "mapedit/tharbad-city-30", "started": "2026-12-30T09:10:21Z"}
+implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "6f05406a", "Tharbad reshaping"]
+review: {"reviewer": "city_review", "model": "Codex", "day": "2026-12-30", "sha": "c633952e16a9", "verdict": "land", "check": ["test_way_window_clear.py", "test_tharbad_small_baked.py"], "measured": "Golden Knife door 8 m south of the square centre, 11597 centred 4 m off deck.", "remaining": "Shared package bake, first looks and traversal per storage/topics/tharbad-30/postbake.md.", "source": "storage/topics/tharbad-30/review1.md, Opus High review2.md and Codex high fixture-delta.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
 ---
 
 # MAPEDIT.1802 — Tharbad Snake Alley, Golden Knife and the eastward dock
@@ -60,3 +61,16 @@ room | before | after (SW x,y,width,height in space:tharbad; storey unchanged)
 ## West gate fit
 
 The west side of the revised pier was dry at all 16 samples. Keep the outside gate face and extend room 11598 eastward by half a cell to [207.5,-192.5,1.5,1]. Room 11597 becomes [209,-192.5,1,0.5], so the centre is exactly 4 m off the new dock. 11596 stays centred. This supersedes these two rows in the study. All 16 samples now share the river and the north exit meets the pier.
+
+## Independent review 2026-12-30 · c633952e16a9 · city_review
+
+- reviewer: city_review
+- model: Codex
+- day: 2026-12-30
+- sha: c633952e16a9
+- verdict: land
+- check: test_way_window_clear.py, test_tharbad_small_baked.py
+- measured: Golden Knife door 8 m south of the square centre, 11597 centred 4 m off deck.
+- remaining: Shared package bake, first looks and traversal per storage/topics/tharbad-30/postbake.md.
+- source: storage/topics/tharbad-30/review1.md, Opus High review2.md and Codex high fixture-delta.md
+- recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
