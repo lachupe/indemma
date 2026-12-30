@@ -105,7 +105,9 @@ small ones (`<storage>/fix2397/review915/findings.md`), repaired in 8fa749275a. 
 To do with the last stage, both small: a bake that can never be sent keeps one of the two places of every run (do not count failed ones); a landed bake still
 unsent after 14 days loses its ref without a line in the log.
 Landing gate PASSED on the whole (fcff05ebd7, 20 Python modules); A's own gate is running.
-Next action: hand A over, after or together with FIX.2397 step 1; then B. Last stage, at the switch to the new repository: no more branches, and the file is
+A's gate PASSED (19 Python modules), handover_check ok, handed over 2026-12-30 18:05. Orga Small keeps it out of the bake of 2026-12-30 (a fault in publishing the
+world would break the package at its end) and lands it after that package (board 39b215674197). Never start a bake for it.
+Next action: A lands after that package, then B. Last stage, at the switch to the new repository: no more branches, and the file is
 there before main names the bake.
 Blockers / unverified: no file was uploaded to GitHub yet; its time and memory use are not measured. A run sends at most two bakes, main's first; six wait today.
 
