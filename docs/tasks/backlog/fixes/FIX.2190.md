@@ -55,3 +55,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec: needs a bake. 97313 stands indoors on a stated hillside, gets no floor grid and lies flat at -1.533 beside neighbours at 0 (since FEAT.844 in nb5). By reading, FIX.2181 (fix/dum-khazdul-grade-1228 @ dc537ab62a) cures it; not proven by a bake. After that bake: face_opening_smoke green and a look at 97313 south, then close. See storage/topics/bugfixing-1224b/2190-findings.md.
+
+## Note 2026-12-30
+
+Checked on the new map (main dd87acf460, 2026-12-30): face_opening_smoke is green without a changed expectation (run scratch-bf-check-main-1230-1230-220714-1279941), and the picture of 97313 south shows the lit room and its stair behind the opening (storage/topics/bugfixing-1230/caves-sheet-1.jpg). The red came with nb5 (FEAT.844: the room lay flat below its neighbours); the grade of Dum Khazdul (FIX.2181) and the ramp's closed sides (MAPEDIT.1625, d07e44a67f) cured it.
