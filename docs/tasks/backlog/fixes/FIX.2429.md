@@ -13,36 +13,37 @@ requests: ["0d7655fee54af4bd581907386e127c7d"]
 # FIX.2429 — Entrances and stair-hole frames flicker where two surfaces lie on each other (103154 east, 8050 down)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30, by #createticket, client 0.6.0. The words verbatim:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> the entrance  where the colours differ, flickers
+
+Room 103154 (Forest by the Temple Wall), request 0d7655fee54af4bd581907386e127c7d, picture `<keep>/finds/request-pictures/0d7655fee54af4bd581907386e127c7d.webp`, camera `{"fov_degrees": 40, "heading_degrees": 62.8, "looking_down_degrees": 44.1, "position": [4767.44, 17.8, 629.25]}`.
+
+> the exit down frame is also flickering
+
+Room 8050 (Stairway), request c9f0a7a17838f9310feb7894e5b1f93d, picture `<keep>/finds/request-pictures/c9f0a7a17838f9310feb7894e5b1f93d.webp`, camera `{"fov_degrees": 40, "heading_degrees": 181.3, "looking_down_degrees": 57.3, "position": [5824.31, 17.95, -132.17]}`.
+
+Outcome: as under Acceptance, cured at the cause for every place of the kind.
+Constraints: a change of bake code or hand layers waits for the next planned bake; say so in the ticket (docs/contracts/bake-rules.md).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No flicker at 103154's opening east and at 8050's frame down while the camera moves.
+- A check over all openings and hole frames counts pairs of surfaces in one plane; none left of this kind.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A check of the rule that fails on the state of 2026-12-30 where one can be written, then a picture from the stored camera.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read from the picture and the data at filing, not run in the game:
+
+- 103154 east: inside the ruined wall's opening, the floor strip and the left jamb are speckled yellow-brown and black, the look of two surfaces in one plane.
+- 8050 down: the raised frame round the stair hole. The still picture shows no speckle; the user says "also flickering", right after the first report.
+- Both may have one cause or two: find it per place, and split the ticket if they differ. FIX.1964 (a flickering door, landed 2026-12-30) and commit 838cbc568f (frames of planned houses no longer flicker) are later than client 0.6.0; check on today's main first.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: nothing yet
+Next action: Bugfixing
