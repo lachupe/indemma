@@ -201,8 +201,7 @@ def merged(rooms, results, members, story, land_hills):
     """The stage's (height, neighbours, report, solve, story report) from the windows' payloads (bake/land/window_solve.py window_payload()),
     `story` (the stage's own story_begin(), its solve's keys put in place). Reports the windows cannot add up (the rivers', the readings', the story's
     numbers) are kept per window under "by_window"; the counts that can be recounted are. Stops the step where a room of `members`, the rooms the solve
-    stands on the land, was not solved by the window of
-    the block it now belongs to."""
+    stands on the land, was not solved by the window of the block it now belongs to."""
     _all_solved(rooms, results, members)
     owner = _owner(rooms, results)
     height = _per_room(results, "height", owner)

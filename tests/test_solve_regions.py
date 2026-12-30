@@ -2,8 +2,9 @@
 window; each pass of a bake names a step of its own for its windows (tests/test_window_pieces.py: what is kept and read back)."""
 import types
 import unittest
+from unittest import mock
 
-from bake.land import heights_pieces, heights_report, house_solve
+from bake.land import heights_pieces, heights_report, house_solve, solve_prepare, solve_stage
 from bake.land import solve_regions as sr
 
 
@@ -63,6 +64,15 @@ class Merge(unittest.TestCase):
     def test_a_room_that_takes_no_height_does_not_stop_the_step(self):
         rooms, results = self.moved_house()
         sr.merged(rooms, results, {"front", "away"}, None, [])
+
+    def test_the_stage_asks_for_every_room_the_solve_stands_on_the_land(self):
+        ctx = mock.MagicMock(recipe={"heights": {"sea_value": 0, "height_curve": 1, "displaced_cut": 1}}, rooms={}, arda={"small": None})
+        begun = mock.MagicMock(solve_body={"1", "2", "aloft"}, solve_out={"aloft"})
+        with mock.patch.multiple(solve_stage, main_body=mock.Mock(return_value=(set(), 1)), snapshots=mock.DEFAULT, log=mock.DEFAULT), \
+                mock.patch.object(solve_prepare, "begin", return_value=begun), mock.patch.object(sr, "begun"), \
+                mock.patch.object(sr, "merged", side_effect=InterruptedError) as merged, self.assertRaises(InterruptedError):
+            solve_stage.solve_stage(ctx)
+        self.assertEqual(merged.call_args.args[2], {"1", "2"})
 
     def test_each_room_comes_from_its_own_blocks_window(self):
         rooms = {"1": room(10, 10), "3": room(600, 10)}
