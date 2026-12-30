@@ -6,12 +6,12 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "the roof of the Mayor's Office meets its walls"}
-topic_plan: "self"
-fast_check: "lid_height_map_smoke"
-deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 track: "Bugfixing"
+verification: {"scenario": "lid_height_map_smoke measures a named house by its own walls and roof, and a floating one is still red"}
+topic_plan: "self"
+fast_check: "lid_height_map_smoke great_house_group_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2208 — The Mayor's Office 2217: the roof stands 1.44 above its walls
