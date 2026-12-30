@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1746"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,13 +14,12 @@ verification: {"visual": "The reported place is an instance of its own, entered 
 topic_plan: "self"
 fast_check: "test_trunk_hollow.py"
 deep_check: "picture of the reported view on the new bake"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
 landed: "a57f12f06472 2026-12-30"
 landed_work: "3fb26f34a68f"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3fb26f34a68f", "verdict": "land", "check": ["test_trunk_hollow.py"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-map2.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "a57f12f06472 2026-12-30"}
 visual_proof: {"landed": "a57f12f06472 2026-12-30", "scope": "14ab7af7992c235c5c07d0d9dca73af12840023def0d4a7fac5ae079a8b5c091", "cameras": ["2201|1888.85:20.64:818.87:0:45.8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1746/2e07ae8fea1dad58ad061a270a3ffb9600ef43b3eeb4d9005eebb29f4d521094-2026-12-30-2201-player.png", "<keep>/finds/after-pictures/MAPEDIT.1746/d482b3dba24a492d76b60d7190827475c74ffd2a09d80221cee597e6ca78630c-2026-12-30-2201-overview.png"], "condition": "The reported place is an instance of its own, entered from the world", "head": "595e56391ad38c7927d240093df0c8828e7e6869", "reason": "2201-player: Below the Tree is drawn alone as an earthen hollow with its way up to At the Base of a Large Tree, without the land around it."}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures after the next bake"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3fb26f34a68f", "verdict": "land", "check": ["test_trunk_hollow.py"], "source": "storage/tmp/hardening/review-map2.md", "landed": "a57f12f06472 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1746 — make this place an instance I guess
@@ -163,3 +162,13 @@ Outcome / batch / undo / visual acceptance: pending.
 The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1746/2e07ae8fea1dad58ad061a270a3ffb9600ef43b3eeb4d9005eebb29f4d521094-2026-12-30-2201-player.png
 - <keep>/finds/after-pictures/MAPEDIT.1746/d482b3dba24a492d76b60d7190827475c74ffd2a09d80221cee597e6ca78630c-2026-12-30-2201-overview.png
+
+## Independent review 2026-12-29 · 3fb26f34a68f · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: 3fb26f34a68f
+- verdict: land
+- check: test_trunk_hollow.py
+- source: storage/tmp/hardening/review-map2.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
