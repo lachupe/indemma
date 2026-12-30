@@ -818,6 +818,8 @@ func on_trophies(fields: Dictionary) -> void:
 ## Stub: the general `prac` table is kept for the character sheet's "Language and skills" part,
 ## which does not read it yet.
 func on_skills(fields: Dictionary) -> void:
+	if not KnownSkills.own_table(fields):
+		return
 	skills = fields.duplicate(true)
 	skills_changed.emit()
 

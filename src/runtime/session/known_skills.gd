@@ -115,6 +115,8 @@ func receive(package: String, payload: Variant) -> void:
 
 ## The general table: what is known is replaced by it.
 func take_table(fields: Dictionary) -> void:
+	if not own_table(fields):
+		return
 	var previous: Dictionary = rows
 	rows = {}
 	for one: Variant in fields.get("rows", []):
@@ -133,13 +135,19 @@ func take_table(fields: Dictionary) -> void:
 			"kind": str(kept.get("kind", ""))}
 	known = true
 	improved = {}
-	# Cut by the pager with nothing after it: the rest of the table is not known.
-	whole = bool(fields.get("complete", true))
+	var complete: bool = bool(fields.get("complete", true))
+	if not complete and whole:
+		rows = previous.merged(rows, true)
+	whole = whole or complete
 	take_sessions(fields)
 	received += 1
 	due = false
 	asked_at = -1.0
 	changed.emit()
+
+static func own_table(fields: Dictionary) -> bool:
+	var left: Variant = fields.get("sessionsLeft")
+	return left is int or left is float
 
 ## A skill improved by use: the one MUME named, else the one last used from a slot within IMPROVED_WINDOW.
 func take_improved(fields: Dictionary) -> void:
