@@ -132,7 +132,115 @@ def typing_report(root: Path, settings: dict) -> dict:
     limit = ceilings["unsafe_warning_ignores"]
     if len(ignores) > limit:
         problems.append(f"{len(ignores)} strict warning suppressions, at most {limit}: {', '.join(ignores)}")
+    problems.extend(deferred_report(root, settings["roots"]))
     return {"excluded": len(excluded), "ignores": len(ignores), "problems": problems}
+
+
+DEFERRING = re.compile(r"\b(call_deferred|set_deferred|call_deferred_thread_group|set_deferred_thread_group|call_thread_safe|set_thread_safe|call_group_flags)\s*\(")
+TIMER = re.compile(r"\bcreate_timer\s*\(")
+TIMEOUT = re.compile(r"\s*\.\s*timeout\s*\.\s*connect\s*\(")
+LATER = re.compile(r"\bLater\s*\.\s*(after|deferred)\s*\(")
+BIND = re.compile(r"\.\s*bind\s*\(")
+FUNC_LINE = re.compile(r"^[ \t]*(?:static[ \t]+)?func[ \t]+\w+", re.M)
+VALUE_TYPES = {"bool", "int", "float", "String", "StringName", "NodePath", "Vector2", "Vector2i", "Vector3", "Vector3i", "Vector4",
+               "Vector4i", "Rect2", "Rect2i", "Color", "Transform2D", "Transform3D", "Basis", "Quaternion", "AABB", "Plane",
+               "Projection", "Callable", "PackedByteArray", "PackedInt32Array", "PackedInt64Array", "PackedFloat32Array",
+               "PackedFloat64Array", "PackedStringArray", "PackedVector2Array", "PackedVector3Array", "PackedVector4Array",
+               "PackedColorArray"}
+LITERAL = re.compile(r"[&^$%]?|-?[\d_.]+(?:e-?\d+)?|0[xb][\da-fA-F_]+|true|false|null|(?:\w+\.)?[A-Z][A-Z0-9_]+")
+
+
+def arguments(code, opening):
+    depth, first = 0, opening + 1
+    found = []
+    for index in range(opening, len(code)):
+        char = code[index]
+        if char in "([{":
+            depth += 1
+        elif char in ")]}":
+            depth -= 1
+            if not depth:
+                found.append((first, index))
+                return [(start, end) for start, end in found if code[start:end].strip() or end > start], index
+        elif char == "," and depth == 1:
+            found.append((first, index))
+            first = index + 1
+    return [], len(code)
+
+
+def declared_value(source, name, offset):
+    code = source.code
+    functions = [found.start() for found in FUNC_LINE.finditer(code)]
+    at = bisect_right(functions, offset)
+    scope = code[functions[at - 1]:functions[at] if at < len(functions) else len(code)] if at else ""
+    local = rf"(?:\b(?:var|for|const)\s+|[(,]\s*){name}\b(?:[ \t]*:[ \t]*([\w.]+(?:\[[\w.]+\])?))?"
+    declared = [found[1] for found in re.finditer(local, scope) if found[1] or re.match(r"var|for|const", found[0])]
+    if not declared:
+        member = rf"^(?:@\w+(?:\([^)\n]*\))?\s+)*(?:static\s+)?(?:var|const)\s+{name}\b(?:[ \t]*:[ \t]*([\w.]+(?:\[[\w.]+\])?))?"
+        declared = [found[1] for found in re.finditer(member, code, re.M)]
+    values = VALUE_TYPES | set(re.findall(r"^\s*enum\s+(\w+)", code, re.M))
+    values |= {f"Array[{kind}]" for kind in values}
+    return bool(declared) and all(kind in values for kind in declared)
+
+
+def is_value(source, start, end):
+    expression = source.code[start:end].strip()
+    if LITERAL.fullmatch(expression):
+        return True
+    if re.match(r"[A-Za-z_]", expression) and expression.endswith(")"):
+        return True
+    return expression.isidentifier() and declared_value(source, expression, start)
+
+
+def bound(source, start, end):
+    for found in BIND.finditer(source.code, start, end):
+        yield from arguments(source.code, found.end() - 1)[0]
+
+
+def carried(source):
+    code = source.code
+    checked = []
+    for found in DEFERRING.finditer(code):
+        args, _end = arguments(code, found.end() - 1)
+        if found[1] == "call_group_flags":
+            args = args[3:] if args and "DEFERRED" in code[args[0][0]:args[0][1]] else []
+        checked.extend(args)
+        receiver = code[:found.start()].rstrip().removesuffix(".").rstrip()
+        depth = 0
+        for index in range(len(receiver) - 1, -1, -1):
+            depth += (receiver[index] in ")]}") - (receiver[index] in "([{")
+            if not depth and receiver[index] in "\n=:":
+                break
+        else:
+            index = -1
+        checked.extend(bound(source, index + 1, len(receiver)))
+    for found in TIMER.finditer(code):
+        _args, end = arguments(code, found.end() - 1)
+        if connect := TIMEOUT.match(code, end + 1):
+            for start, stop in arguments(code, connect.end() - 1)[0]:
+                checked.extend(bound(source, start, stop))
+    for found in LATER.finditer(code):
+        args, _end = arguments(code, found.end() - 1)
+        at = 2 if found[1] == "after" else 0
+        if len(args) <= at:
+            continue
+        owner = code[args[0][0]:args[0][1]].strip() if found[1] == "after" else None
+        checked.extend((start, stop) for start, stop in bound(source, *args[at]) if code[start:stop].strip() != owner)
+    for start, end in sorted(set(checked)):
+        if source.text[start:end].strip() and not is_value(source, start, end):
+            yield source.line(start + len(code[start:end]) - len(code[start:end].lstrip())), " ".join(source.text[start:end].split())
+
+
+def deferred_report(root, folders):
+    problems = []
+    for folder in folders:
+        if folder != "res://src":
+            continue
+        for path in sorted((root / "src").rglob("*.gd")):
+            text = path.read_text(encoding="utf-8")
+            problems.extend(f"{path.relative_to(root).as_posix()}:{line}: a later call carries `{name}`, not provably a value; "
+                            "defer it on a node with Later.deferred" for line, name in carried(Source(text)))
+    return problems
 
 
 LOAD = re.compile(r"\b(?:(?:pre)?load\s*\(|extends)$")

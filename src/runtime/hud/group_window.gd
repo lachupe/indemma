@@ -171,7 +171,7 @@ func refresh() -> void:
 	if active_tab == "members":
 		var focused: Control = controls.get("member:%d" % focus_id)
 		if focused != null:
-			members_scroll.ensure_control_visible.call_deferred(focused)
+			Later.deferred(members_scroll.ensure_control_visible, [focused])
 
 func fill_greeting() -> void:
 	if not greeting.is_valid():
