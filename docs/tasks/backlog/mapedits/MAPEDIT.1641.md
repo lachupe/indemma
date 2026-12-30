@@ -156,3 +156,7 @@ Hardening, from the picture (the machine reading above misses it): seen from Hil
 ## Verification 2026-12-30: failed
 
 The landing ba3f8c9c9bf9 names it in a `Fixes:` trailer, but its rooms (117664) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1641): an unchanged room cannot pass, so it is open again.
+
+## Note 2026-12-30
+
+Picture of 2026-12-30 (main 595e56391a, storage/topics/mapfix-1230/shots/MAPEDIT.1641/117664-player.png): at the reported camera the window sits in a whole timber house with roof and side walls; no front stands alone. The baked side between 117665 and 117669 holds only plants now. verify_tickets.py refuses the pass because room 117664 itself did not change (its neighbour did), so it waits at shots for the user's word.
