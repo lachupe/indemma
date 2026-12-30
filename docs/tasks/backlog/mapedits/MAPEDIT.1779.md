@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"
 request_id: "174121429584b1c7579e722f68496ba6"
 requested_at: "2026-12-29T23:54:18Z"
 reporter: "86c4c606"
@@ -13,8 +13,12 @@ verification: {"visual": "Check the reported room after the next bake"}
 topic_plan: "self"
 fast_check: "python test of the rule or hand rows"
 deep_check: "look at the baked room"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40"]
 track: "House kit track"
+implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"]
+stage: "in-progress"
+branch: "feat/havens-replacement-review-1229"
+worktree: "mume3d-havens-replacement-1229"
+assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "machine": "archalpha", "worktree": "mume3d-havens-replacement-1229", "branch": "feat/havens-replacement-review-1229", "started": "2026-12-30T02:10:08Z"}
 ---
 
 # MAPEDIT.1779 — What the heck is this patches on the wall to make it this narrow?
