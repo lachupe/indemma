@@ -74,7 +74,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	return [{"piece": fanned}, {"piece": floor_quad}, {"piece": box},
 		{"material": Palette.faded(fan()), "on": [OpeningDarkShader.resource_path]}]
 
-static func arch_fan(base: Vector3, out: Vector3, half: float, high: float, under: Callable = Callable()) -> ArrayMesh:
+static func arch_fan(base: Vector3, out: Vector3, half: float, high: float) -> ArrayMesh:
 	var along := Vector3(-out.z, 0.0, out.x)
 	var shoulder: float = high * 0.55
 	var points := PackedVector3Array([base, base + along * half])
@@ -84,9 +84,6 @@ static func arch_fan(base: Vector3, out: Vector3, half: float, high: float, unde
 		var wander: float = 1.0 + (ValueHash.cell(int(roundf(base.x * 4.0)), int(roundf(base.z * 4.0)), 700 + k) - 0.5) * WANDER
 		points.append(base + along * cos(a) * half * wander + Vector3.UP * (shoulder + sin(a) * (high - shoulder) * wander))
 	points.append(base - along * half)
-	if under.is_valid():
-		for k: int in range(points.size()):
-			points[k].y = under.call(points[k])
 	var indices := PackedInt32Array()
 	for k: int in range(1, steps + 3):
 		indices.append_array([0, k, k + 1])

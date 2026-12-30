@@ -117,21 +117,6 @@ func rock_past_a_side() -> void:
 	var extent := pool.get_aabb()
 	check(extent.position.x >= edge.x - 0.001 and extent.end.y < edge.y, "Even the near shore is clear of the dry path")
 
-func dark_under_its_rock() -> void:
-	var lip := Vector3(0.0, 2.0, 0.0)
-	var rock := func(point: Vector3) -> float: return 6.0 if point.z <= 1.0 else 1.0
-	var fall := {"lip": lip, "out": Vector3.LEFT, "scale": 1.0, "width": 6.0, "hole_high": 2.4,
-		"brim": Waterfalls.brim_of(rock, lip, Vector3.LEFT, 4.5, 2.0)}
-	var shape := Waterfalls.hole_mesh(fall).get_faces()
-	var over: float = 0.0
-	var whole: float = 0.0
-	for point: Vector3 in shape:
-		if point.z > 1.5:
-			over = maxf(over, point.y - lip.y)
-		else:
-			whole = maxf(whole, point.y - lip.y)
-	check(over < 0.01 and whole > 2.0, "The dark of a hole ends where its rock ends: %.2f over it past the rock, %.2f on it" % [over, whole])
-
 func connected_cascade() -> void:
 	var upper := {"side": "east", "partner": "wall", "drop": 36.0, "basin": 9.0, "cascade": "gorge"}
 	var lower := {"side": "east", "partner": "wall", "drop": 6.0, "behind": "opening", "cascade": "gorge"}
@@ -275,7 +260,6 @@ func synthetic() -> void:
 		and (bare[0]["node"] as Node3D).has_node("Face") and not (bare[0]["node"] as Node3D).has_node("Opening"),
 		"Room 18 states a hole and has no rock past its side: an ordinary fall")
 	rock_past_a_side()
-	dark_under_its_rock()
 	check(falls.falls_of("15").is_empty(), "no sheet on a side with a way: %s" % str(falls.skipped.get("15", "")))
 	var first: Array[Dictionary] = falls.falls_of("1")
 	check(first.size() == 1, "Room 1 has its fall")

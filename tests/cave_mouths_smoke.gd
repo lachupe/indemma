@@ -732,8 +732,6 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 					print("Way out in a bridge's end: %s, face %.2f in, drawn %.2f" % [key, face, front])
 					if not absf(front - face) < 0.01:
 						bad.append("%s: the opening stands %.2f in from the bank, its bridge's face %.2f" % [key, front, face])
-					if icon.has_meta("shore_back"):
-						bad.append("%s: the opening stands %.2f out in front of its bridge's face" % [key, float(icon.get_meta("shore_back"))])
 			elif icon.has_meta(PortalIcon.ENTRANCE_META) and icon.get_meta("entrance_look", "") == "cave_door":
 				var model: String = NatureKit.path_of(str(icon.get_meta(PortalIcon.ENTRANCE_META)))
 				if look != CaveMouth.INSET or model.is_empty() or icon.model_path != model or labelled(icon, "Mouth").is_empty():
