@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## State 2026-12-30
+
+Built on perf/bake-241-1230: the planes stage is handed the paired rooms (bake/planes/land_features.py paired_rooms()) and no longer builds all constraints again. Gem beds and active bridges are checked by name in tests/test_socket_bed.py. Left open on purpose: the marked edge table is still parsed a second time (at most 0.7 s, and it would wake step 7s), and three alternating runs were not made.
