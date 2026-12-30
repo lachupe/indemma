@@ -298,7 +298,7 @@ func check_rolled_clear() -> void:
 		view.id = id
 		root.add_child(view)
 		for wide: float in [1.2, 2.0, 2.7, 5.0]:
-			for look: String in ["boulder", "heap", "plug", "rubble"]:
+			for look: String in ["boulder", "heap", "plug", "rubble", "stone"]:
 				var holder: Node3D = Node3D.new()
 				view.add_child(holder)
 				match look:
@@ -306,10 +306,12 @@ func check_rolled_clear() -> void:
 						WayLid.hang_clump_leaf(view, holder, turn, "rock", wide, 2.6, WayLooks.PLUG_DEPTH, WayLooks.PLUG_DEPTH * 0.9, 1)
 					"rubble":
 						WayRubbleLook.hang(view, holder, turn, 1, Vector3(wide * 0.5, 2.6, 0.5), Color.GRAY)
+					"stone":
+						WayRubbleLook.hang(view, holder, turn, 1, Vector3(wide * 0.5, 2.6, 0.5), Color.GRAY, 0, null, true)
 					_:
 						WayLooks.hang_boulder_leaf(view, holder, turn, 1, Vector2(wide, 2.6), look == "heap")
 				var leaf: MeshInstance3D = leaf_in(holder)
-				if look != "rubble" or WayRubbleLook.model() != null:
+				if not look in ["rubble", "stone"] or WayRubbleLook.model() != null:
 					check(leaf != null, "%s, %.1f wide: a leaf hangs" % [look, wide])
 				if leaf != null:
 					check_out_of_gap(holder, leaf, wide, look)

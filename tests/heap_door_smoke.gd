@@ -10,6 +10,8 @@ const FLOOR_SLACK: float = 0.1
 const IN_ROCK: float = 0.3
 const STONE_LEAST: float = 0.6
 const SHUT_SHOWS: int = 5
+const ROLLS_LEAST: float = 0.5
+const LEVEL: float = 0.05
 
 var map: MapCatalogue
 var overlay: MapOverlay
@@ -30,6 +32,7 @@ func run() -> void:
 	var in_way: Array[String] = []
 	var bare: Array[String] = []
 	var few: Array[String] = []
+	var sunk: Array[String] = []
 	var rows := WayRecords.sides(map)
 	for key: String in rows:
 		var row := TypedRead.dict(rows, key)
@@ -56,6 +59,15 @@ func run() -> void:
 			view.build_map_room(map, overlay, room)
 			view.transform = RectIndex.room_transform(map.layout, room, map.layout.frame_of(room))
 			await process_frame
+			if kind == "boulder":
+				WayObject.hold_open(view, true)
+				policy.learn(room, direction)
+				await process_frame
+				WayObject.hold_open(view, true)
+				await process_frame
+				judge_rolled(view, direction, named, sunk)
+				view.free()
+				continue
 			if WayObject.covered(row, f) and laid_stones(view, direction).size() > 0:
 				shown_shut.append(named)
 			policy.learn(room, direction)
@@ -76,6 +88,8 @@ func run() -> void:
 				few.append("%s: %d" % [named, big])
 			view.free()
 	policy.configure(map, {}, false)
+	check(sunk.is_empty(), "a door of one boulder rolls aside, level and clear of the way: %d do not, e.g. %s" % [sunk.size(), sunk.slice(0, 8)])
+	print("heap_door_smoke: boulders that do not roll aside %d" % sunk.size())
 	print("heap_door_smoke: faces by kind %s; shown while shut %d, standing as one piece %d, hovering %d, in rock %d, in the way %d, no stones %d, fewer stones than shut %d"
 		% [tally, shown_shut.size(), standing.size(), hovering.size(), in_rock.size(), in_way.size(), bare.size(), few.size()])
 	check(not tally.is_empty(), "the map has doors made of a heap of stones")
@@ -87,6 +101,27 @@ func run() -> void:
 	check(in_rock.is_empty(), "no stone stands in the wall: %d do, e.g. %s" % [in_rock.size(), in_rock.slice(0, 8)])
 	check(in_way.is_empty(), "the way is free: %d are not, e.g. %s" % [in_way.size(), in_way.slice(0, 8)])
 	end_test(0)
+
+func judge_rolled(view: MapRoomView, direction: String, named: String, sunk: Array[String]) -> void:
+	var seen: int = 0
+	for way: WayObject in WayObject.of_view(view):
+		if way.direction() != direction:
+			continue
+		way.still_leaves()
+		var node := way.get_node_or_null(WayObject.LEAF_NODE) as Node3D
+		for leaf: MeshInstance3D in WayObject.hung_leaves(way):
+			seen += 1
+			var into_way: Transform3D = node.global_transform.affine_inverse()
+			WayLid.turn_leaf(view, 0.0, leaf)
+			var shut: AABB = into_way * leaf.global_transform * leaf.mesh.get_aabb()
+			WayLid.turn_leaf(view, Door.of(leaf).open_angle, leaf)
+			var open: AABB = into_way * leaf.global_transform * leaf.mesh.get_aabb()
+			var moved: Vector3 = open.get_center() - shut.get_center()
+			if not leaf.is_visible_in_tree() or absf(moved.y) > LEVEL or absf(moved.x) < ROLLS_LEAST \
+					or (open.position.x < LANE_LEAST and open.end.x > -LANE_LEAST):
+				sunk.append("%s: moved %s, open from %.2f to %.2f across" % [named, moved, open.position.x, open.end.x])
+	if seen == 0:
+		sunk.append("%s: no leaf" % named)
 
 func laid_stones(view: MapRoomView, direction: String) -> Array[Node]:
 	var out: Array[Node] = []

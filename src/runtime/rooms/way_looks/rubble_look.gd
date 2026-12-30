@@ -25,9 +25,11 @@ const PILE_SPOT: float = 0.3
 const PILE_WIDE: float = 5.0
 const PILE_TOUCH: float = 0.4
 const LANE: float = 0.7
+const ROLL_CLEAR: float = 0.05
+const ROLL_STEP: float = 0.25
 
 static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, clear: Vector3, colour: Color, face: int = 0,
-		catalogue: MapCatalogue = null) -> bool:
+		catalogue: MapCatalogue = null, one_stone: bool = false) -> bool:
 	var mesh: Mesh = model()
 	if mesh == null:
 		return false
@@ -71,8 +73,37 @@ static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int
 	var pivot: Vector3 = WayLid.aside_hinge(clear.x, whole.position.z, whole.end.z)
 	var offset := Transform3D(rot, Vector3(-pivot.x / stretch.x, ground / stretch.y, -pivot.z / stretch.z)) * Transform3D(Basis(), -foot)
 	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, stretch, offset, WayLid.ASIDE)
-	lay(view, holder, turn, leaf, side, clear.x, tall, colour, catalogue)
+	if one_stone:
+		roll_aside(view, holder, turn, leaf, clear.x, whole)
+	else:
+		lay(view, holder, turn, leaf, side, clear.x, tall, colour, catalogue)
 	return true
+
+static func roll_aside(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: MeshInstance3D, half: float, shut: AABB) -> void:
+	var field: CaveRoomField = CaveRoomField.of(view)
+	var whole: Transform3D = to_view(view, holder) * turn
+	var behind: float = maxf(shut.end.z, 0.0)
+	var slide := Vector3.ZERO
+	var roomiest: float = -INF
+	for hand: float in [1.0, -1.0]:
+		var across: float = half + ROLL_CLEAR - shut.position.x if hand > 0.0 else -(half + ROLL_CLEAR + shut.end.x)
+		var middle: Vector3 = shut.get_center() + Vector3(across, 0.0, 0.0)
+		var back: float = 0.0 if field != null else behind
+		var room: float = 0.0
+		if field != null:
+			var at: Vector3 = whole * Vector3(middle.x, 0.0, middle.z)
+			while field.depth_at(at.x, at.z) < 0.0 and back < behind:
+				back = minf(back + ROLL_STEP, behind)
+				at = whole * Vector3(middle.x, 0.0, middle.z - back)
+			room = field.depth_at(at.x, at.z)
+		if room > roomiest:
+			roomiest = room
+			slide = Vector3(across, 0.0, -back)
+	var door: Door = Door.of(leaf)
+	door.open_angle = 1.0
+	door.slide = slide
+	door.fixed = true
+	WayLid.turn_leaf(view, 0.0, leaf)
 
 static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: MeshInstance3D, side: int, half: float, tall: float,
 		colour: Variant = null, catalogue: MapCatalogue = null) -> void:
