@@ -1,0 +1,132 @@
+---
+id: "MAPEDIT.1826"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "203917322bdd92866a198ec64a708f50"
+requested_at: "2026-12-30T21:53:04Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1826 — Is this elven window???
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "21957",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "21957"
+  },
+  "created_at": "2026-12-30T21:53:04Z",
+  "description": "Is this elven window???",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "2981db33a020ea39c8385db547ae6000a53d3fdffe999cb2eb92f01c1fb048fd",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 191338,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 89.6,
+      "looking_down_degrees": -1.1,
+      "position": [
+        6352,
+        1.55,
+        1777.7
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "203917322bdd92866a198ec64a708f50",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          423,
+          -146
+        ],
+        "frame": "space:peleryn-of-the-guards",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:lorien",
+        "position": [
+          423,
+          -146,
+          0
+        ]
+      },
+      "key": "mume:10019152",
+      "map_id": "21957",
+      "mmapper_cell": [
+        423,
+        -146,
+        0
+      ],
+      "name": "Peleryn of the Guards"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-30T21:53:27.916Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands near floor level (height about 1.5) and looks east (heading 89.6, about 90°), tilted very slightly down. The viewed room is 21957, Peleryn of the Guards, the current room. The view is probably a wall or fence on the east side of that room, but only this room is captured, so that is a guess.
+
+**What is drawn:**
+- **Ground (near, bottom):** grey-tan flagstone or cobble paving, with a low dark kerb or ledge at the foot of the wall.
+- **Wall (far, centre, full width):** a tall fence or palisade of vertical pale grey-brown wooden planks, with a light horizontal cap beam along the top. It runs across the whole picture.
+- **Windows (two, in the wall):** rectangular openings with pale, flat, white-grey frames. Through the left one is a yellow-brown tree trunk and green. Through the right one is green foliage and a glimpse of sky.
+- **Sign (centre, mid-height):** a dark brown wooden board hung between two rough log posts set on the paving.
+- **Benches (near, foreground):** two pale stone benches, one left and one right, on the paving.
+- **Right side:** a green grassy slope or bank rising behind a low kerb.
+- **Beyond the wall (top):** yellow-leaved trees and blue sky.
+- **Left edge:** a large pale tree trunk.
+- **Labels:** none in the 3D view. A bug-report text box is open at the bottom with "Is this elven window???".
+
+**What looks wrong against the request:** The two openings in the fence at the centre of the view are plain rectangles with flat pale frames. They are not arched, pointed or ornate, so they do not read as elven windows. The request asks whether this is an elven window, which suggests the player expects a carved or arched elven style. This is what the picture shows, not a confirmed defect.
+
+**Also seen:** The windows are set into a plank fence rather than a stone or timber building wall, so they read as holes cut in a fence. The sign stands in front of the wall, not attached to it.
+
+**Likely target:** Room 21957 (Peleryn of the Guards), the viewed room, with the two window pieces on its east wall as the probable subject. Confidence is high for the room and moderate for the windows, since only one room was captured.
+
+_Read at intake on 2026-12-30 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1826.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

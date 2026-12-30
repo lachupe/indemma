@@ -1,0 +1,129 @@
+---
+id: "MAPEDIT.1828"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "4caf59e915e6968a765e9358a2f0e2fa"
+requested_at: "2026-12-30T21:53:43Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1828 — What is this slab stair? we cannot use this crap model, really
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "21963",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "21963"
+  },
+  "created_at": "2026-12-30T21:53:43Z",
+  "description": "What is this slab stair? we cannot use this crap model, really",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "2981db33a020ea39c8385db547ae6000a53d3fdffe999cb2eb92f01c1fb048fd",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 278328,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 35.8,
+      "looking_down_degrees": 8.7,
+      "position": [
+        6335.55,
+        1.55,
+        1763
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "4caf59e915e6968a765e9358a2f0e2fa",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          422,
+          -145
+        ],
+        "frame": "space:lorien",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:lorien",
+        "position": [
+          422,
+          -145,
+          0
+        ]
+      },
+      "key": "mume:8901556",
+      "map_id": "21963",
+      "mmapper_cell": [
+        422,
+        -145,
+        0
+      ],
+      "name": "Winding Path up the Hill"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-30T21:53:49.218Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands at ground level, about 1.5 units up, and looks north-east (heading about 36°, between north and east), tilted slightly downward (about 9°). The player is in Winding Path up the Hill (map id 21963), the current and viewed room, and the view is inside that room.
+
+**What is drawn:**
+- **Ground:** A grey-brown cobbled or flagged stone floor fills the foreground and lower right. Beyond it, olive-green grass slopes away toward the trees.
+- **Slab stair (centre, slightly below the view):** Three stacked steps of smooth, flat tan/sandy block. The lowest step is widest and the top step is narrowest. The stair sits on a dark, rounded mound or shadowed bank on its left side, and grass tufts crowd its base. A tooltip labelled "Slab Stair" is drawn beside it.
+- **Surroundings:** Tall pale grey trunks with yellow-gold foliage fill the background. Small shrubs and bushes sit between the trunks. Nothing else in the view looks like a wall, door, or building.
+- **Overlays:** A chat/log window (mapedit ticket messages), a minimap showing the Lorien area, and a bug-report box reading "s slab stair? we cannot use this crap model, really".
+
+**What looks wrong against the request:**
+- The slab stair's blocks are plain, untextured boxes with hard edges and no sign of a worn or cobbled finish. They do not match the cobbled path they stand on, so the model reads as a placeholder.
+- The stair appears to sink partly into the dark mound on its left, so its base does not sit cleanly on the ground.
+
+**Also seen:** A dark shadow under the stair's left end and grass overlapping the bottom step look like clipping or a z-fighting artefact.
+
+**Which room:** The request points at the slab stair prop in Winding Path up the Hill (21963). I am fairly sure of the room, since it is the only captured room and the stair is the object in the centre of the view. I am less sure which exact stair model or asset the request names, because the picture shows only the one prop.
+
+_Read at intake on 2026-12-30 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1828.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

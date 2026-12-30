@@ -1,0 +1,129 @@
+---
+id: "MAPEDIT.1820"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "9dcc1ccf28ed6baffaba105bb7a531df"
+requested_at: "2026-12-30T21:50:22Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1820 — Very, very basic model. THis needs an uplift
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "21958",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "21958"
+  },
+  "created_at": "2026-12-30T21:50:22Z",
+  "description": "Very, very basic model. THis needs an uplift",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "2981db33a020ea39c8385db547ae6000a53d3fdffe999cb2eb92f01c1fb048fd",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 140728,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 262.7,
+      "looking_down_degrees": 33.5,
+      "position": [
+        6371,
+        1.55,
+        1776
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "9dcc1ccf28ed6baffaba105bb7a531df",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          424,
+          -146
+        ],
+        "frame": "space:lorien",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:lorien",
+        "position": [
+          424,
+          -146,
+          0
+        ]
+      },
+      "key": "mume:6532217",
+      "map_id": "21958",
+      "mmapper_cell": [
+        424,
+        -146,
+        0
+      ],
+      "name": "Galadriel's Garden"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-30T21:50:28.846Z"
+  }
+}
+```
+
+## What the picture shows
+
+1. **View:** The camera stands at about (6371, 1.55, 1776) in the space:lorien frame, low to the ground. It looks west (heading 262.7°, slightly south of west) and tilts down 33.5°, with a 72° field of view. The player is in Galadriel's Garden (map id 21958), the current and viewed room. The HUD shows exits north and east.
+
+2. **What is drawn:**
+   - **Ground:** Brown, earth-coloured flat terrain forms concentric ring paths. The rings are slightly raised or darker-edged, and they curve around a central circular dais in the middle of the view.
+   - **Centre:** A large round platform of the same brown, with a small dark circular depression near its top-centre (far side).
+   - **Props:** Low, faceted green-grey mounds and bushes sit between the rings, many scattered with orange and cream low-poly leaves or rocks. Orange clusters also appear in the lower right, near the viewer.
+   - **Background:** A grey vertical plank wall with two windows showing green outside, and a tall conifer on the left. A rocky cliff or bank fills the left edge.
+   - **Labels:** No 3D labels. The room name is only in the HUD, top left.
+   - **Figures, water, stairs:** None visible.
+
+3. **What looks wrong against the request:** The request says "very, very basic model, needs an uplift." The picture agrees. The ground is flat geometric rings, the mounds are simple low-poly shapes, and the dais has no detail.
+   - Also seen: a sharp dark wedge-shaped gap cuts into the central dais near the bottom centre, around the lower middle of the view. It looks like a sunken or overlapping piece.
+   - Also seen: the scattered mounds seem to float above the ring paths with no clear base.
+
+4. **Likely target:** Galadriel's Garden, map id 21958. I'm confident about the room, since the HUD name and viewed room agree. The request is about the room model in general rather than a specific piece, so I can't name a single exit or wall it points at. I'm less sure whether the wedge gap is part of the complaint.
+
+_Read at intake on 2026-12-30 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1820.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

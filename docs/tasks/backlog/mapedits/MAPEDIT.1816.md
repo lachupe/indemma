@@ -1,0 +1,130 @@
+---
+id: "MAPEDIT.1816"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "27cd7b5afe0127d87d62374ffd30adb2"
+requested_at: "2026-12-30T21:47:34Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1816 — not the best model, what is also strange, it changes from plasticy look to a bit refined and then ba
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "21999",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "21999"
+  },
+  "created_at": "2026-12-30T21:47:34Z",
+  "description": "not the best model, what is also strange, it changes from plasticy look to a bit refined and then back. All the time",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "2981db33a020ea39c8385db547ae6000a53d3fdffe999cb2eb92f01c1fb048fd",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 215812,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 265.6,
+      "looking_down_degrees": 14.3,
+      "position": [
+        6387,
+        1.55,
+        1680
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "27cd7b5afe0127d87d62374ffd30adb2",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          425,
+          -140
+        ],
+        "frame": "space:lorien",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:lorien",
+        "position": [
+          425,
+          -140,
+          0
+        ]
+      },
+      "key": "mume:15278304",
+      "map_id": "21999",
+      "mmapper_cell": [
+        425,
+        -140,
+        0
+      ],
+      "name": "Clearing"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-30T21:47:40.966Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands in the Clearing (map id 21999), the viewed and current room, looking west (heading 265.6°, almost due west with a slight tilt south). It is about 1.5 units up and tilts down about 14°, so the ground and the campfire fill the lower half of the picture.
+
+**What is drawn:**
+- **Ground:** A large circular flagstone pavement of tan/olive slabs with pale mortar gaps. The slabs form concentric rings around the centre. Olive-green grass and scattered tufts sit beyond the stones.
+- **Centre, near:** A campfire on the paving. It has a dark grey-brown stone or log base, several logs leaning on it, and an orange flame at the back. A tooltip labelled "Campfire" floats over it.
+- **Far, left:** A black iron lamppost with a lantern.
+- **Background:** Tall pale grey-trunked trees with golden-yellow foliage, and a blue sky at the top. A faint dark figure stands among the trees, left of centre; it is unclear whether it is a figure or a shadow.
+- **Overlays:** The top-left panel shows the room name "Clearing" and exits north, east, south and west. The top-right minimap shows the surrounding map with the current room marked. A bug-report text box is open at the bottom centre.
+
+**What looks wrong against the request:**
+- The campfire model, especially the logs and the base stone, reads as smooth, plasticky and low-detail. The request says it is "not the best model".
+- The request says its look keeps changing between plasticky, refined, and back again. Nothing in one still frame shows this, so the swapping is a guess from the request's words. It would most likely come from a level-of-detail or material switch. The fix would be one stable, refined version.
+
+**Also seen:** The paving slabs appear unevenly raised at their edges, and the lamppost seems to stand on the ground without any visible base. Both are minor and may be intended.
+
+**Likely target:** The Campfire prop in Clearing (21999). I am fairly confident (about 80%) about the campfire. The flicker is inferred from the text, not visible in the picture.
+
+_Read at intake on 2026-12-30 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1816.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

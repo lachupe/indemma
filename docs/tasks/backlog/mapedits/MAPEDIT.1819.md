@@ -1,0 +1,129 @@
+---
+id: "MAPEDIT.1819"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "0cdd081d56f00bb7092e51a4a27a12e3"
+requested_at: "2026-12-30T21:50:06Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1819 — terrain under the bridge does not show water. General issue with the bridges, it feel like i have to
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "21959",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "21959"
+  },
+  "created_at": "2026-12-30T21:50:06Z",
+  "description": "terrain under the bridge does not show water. General issue with the bridges, it feel like i have to report every single one of the bridges which do not have an empty room below them. And even then half of them does not need it still",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "2981db33a020ea39c8385db547ae6000a53d3fdffe999cb2eb92f01c1fb048fd",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 234370,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 356.2,
+      "looking_down_degrees": 48.1,
+      "position": [
+        6386.37,
+        40.45,
+        1808.55
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "0cdd081d56f00bb7092e51a4a27a12e3",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          425,
+          -146
+        ],
+        "frame": "space:lorien",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:lorien",
+        "position": [
+          425,
+          -146,
+          0
+        ]
+      },
+      "key": "mume:13599144",
+      "map_id": "21959",
+      "mmapper_cell": [
+        425,
+        -146,
+        0
+      ],
+      "name": "Fountain Stream"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-30T21:50:12.510Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera looks almost due north (heading 356°) and tilts down about 48°, from high above and behind the player's room. The viewed room is Fountain Stream (map id 21959), which is also the current room. Its exits are north, south and west.
+
+**2. What is drawn:**
+- **North (far, top of frame):** a blue water area, a stream or pool, with grey-green banks and bushes. A dark grey block sits on the water near the centre-top.
+- **Centre:** a pale stone bridge with railings runs across the frame, left to right (east-west). Under and south of its lower edge is flat grass, with a tan dirt strip, not water.
+- **Centre-south:** a small brown figure (a creature or player) stands on open grass. A grey "NOT MAPPED" label floats above the bridge area.
+- **Left (west):** a grey-brown building wall with windows, a round brown garden or fountain-like pattern on grass, and yellow autumn trees.
+- **Right (east):** a stone wall, grey tree trunks, and a pale translucent disc floating near a tree.
+- **Near (south, bottom):** grass and bushes. Yellow letters "A" and "S" float on the ground; "S" marks the south exit.
+
+**3. What looks wrong:**
+- The terrain directly beneath the bridge (the strip between the bridge and the grass to its south) shows grass and dirt, not water. This matches the request's complaint.
+- Also seen: the "NOT MAPPED" label floats over the bridge area; the dark block floats on the water; the pale disc floats beside a tree; the "A" and "S" letters stand as exit markers on the ground.
+
+**4. Likely target:** Fountain Stream (21959), the viewed room, most likely the bridge piece over the stream. Confidence is moderate: the room is clearly the viewed one, but I cannot confirm from the picture alone whether the bridge is this room's or a neighbour's.
+
+_Read at intake on 2026-12-30 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1819.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
