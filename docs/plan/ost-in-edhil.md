@@ -14,7 +14,11 @@ The user asked on 29 December to repeat the Moria Claude study, redesign, check,
 
 **B2 delivered** — The in-memory mesh study (storage/topics/edhil-1230/mesh.md) confirms the blocked decks and banks. Its prototype leaves slivers. The ordinary loose-edge test misses the grotto leak.
 
-**Assigned now** — Board d43d12c6fb7a, existing Arch executor dc73de77. C1 is a general shell fix for decks over water and adjoining built banks with level exits. Clip triangles exactly under the floor, preserve the dry seal, test all affected map cases in memory and report the evidence before C2. Require clear sightlines, no projecting rock, no open seam into 13385 and a passable chute. C2 reserves the approved hand entries to the same worker after C1 review. Keep code and placement changes separate, record the decision in an ADR with handover. No Godot, bake, package changes or landing now. The shell and hand changes affect bake inputs and found data. D–H remain held.
+**C1 delivered for independent review** — FIX.2401 opens the cave shell under bridges and at bank exits, with plane clipping under built floors. Arch report 160a2edcdfec, fix/2401-shell-water-under-decks @ fd4d31f10420, ADR 0610, storage/topics/edhil-1230/c1.md. Gate and handover checks passed. The review must account for the lost ray from 13361, edge triangles and dry seals across the affected map. FIX.2407 covers gaps missed by the bake check and FIX.2408 covers missing floor strips. Neither excuses a new regression.
+
+**Assigned now** — FIX.2412, underground visibility, goes before C2. Board 1c285c3a121d to the same Arch worker dc73de77. The runtime currently limits underground views to the occupied storey and excludes underground banks. A hole without visible water would fail the approved outcome. This is a source finding pending execution. Develop separately from the frozen C1 tip. Use the same relationships as the shell. Verify the player sees water from the deck and banks, and the deck and banks from water. Include negative controls for dry caves, unrelated rooms, hidden routes, lighting and fading. Compare map-wide changes before the move. No blanket visibility change.
+
+**C2 held** — The same worker retains placement after both fixes clear review and the visibility checks pass. Record the approved coordinates and offsets separately. No Godot, bake, package changes or landing now. Reuse the gate at the reviewed tip. Coordinate shell steps 5, 6c and 7k and the hand and found changes with the next normal bake. D–H remain held.
 
 ## Evidence and authority
 
