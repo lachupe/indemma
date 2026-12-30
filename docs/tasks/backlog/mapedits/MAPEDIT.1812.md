@@ -73,3 +73,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## Note 2026-12-30
 
 The user, 2026-12-30, on the drawings and on dropping Blue_Mountains_Hold.glb at this entrance: "Yes, replace the gate completelly." and "yes, absolutely. But with a gorgeous gate inside!" So: the open archway in the hill, no leaf, Blue_Mountains_Hold goes from this entrance by the user's word; inside, the great iron doors between the walkway 85 and the Entrance Hall 77 become a showpiece.
+
+## Note 2026-12-30
+
+Slice 1 (rooms and heights) on mapedit/1812-halls-entrance-1230 @ ffaf3bcec1: 86 inside, falls 4.6 m, 85 closed, leafless arch at 87; inner gate 5.0 x 6.2 built and seen in the engine. Now: stair statement, treads, vault. No bake yet; drawing to the user first
