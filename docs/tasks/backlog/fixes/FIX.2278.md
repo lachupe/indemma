@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "80d5682e9d38", "verdict": "land", "check": ["test_family_parts.py"], "source": "storage/topics/bugfixing-1224b/review-independent-174.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2278 — House tools: far walls missing on a stepped building without a roof, hedge end shaded inside out, three lesser faults
@@ -49,3 +50,14 @@ Blockers / unverified: <explicit, or none>
 ## Findings
 
 Found by the House kit partner (proofreader slice 6); details in storage/topics/house-kit-proofread-1229/findings.md, HKP-S6-1 to S6-5. The first two were read in the code and hold; the last three are the partner's reproductions, not repeated. 1) tools/house_lab/far.py far_of(): with no roof record, only rooms marked top get far walls, so a lower wing beside a smaller upper room has no distant block; no shipped house has that shape today. 2) hedge_parts.py skin(): the -X end cap is wound like the +X one; six bree_line hedge models show that end shaded from the wrong side. 3) house_waves.py census_move() drops house_in_place. 4) flight.py rows() uses the unrounded step count. 5) house_census.py extras() fails on an empty world.
+
+## Independent review 2026-12-30 · 80d5682e9d38 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 80d5682e9d38
+- verdict: land
+- check: test_family_parts.py
+- source: storage/topics/bugfixing-1224b/review-independent-174.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
