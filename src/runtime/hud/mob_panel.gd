@@ -249,7 +249,6 @@ func show_selected() -> void:
 	add_fact(lines, "Tags", record.get("tags", []))
 	add_fact(lines, "Keywords", record.get("keywords", []))
 	add_fact(lines, "MUME labels", record.get("labels", []))
-	add_fact(lines, "MUME flags", record.get("flags", []))
 	if bool(record.get("met", false)):
 		lines.append("[color=#8a9bb0]Met in %d rooms; first on %s[/color]" % [(record.get("rooms", []) as Array).size(),
 			str(record.get("first_seen", "?"))])

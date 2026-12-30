@@ -505,32 +505,13 @@ func show_reply(asked: Dictionary, text: String, gear_now: Dictionary) -> void:
 		return
 	if ctx != null and str(asked["room"]) != ctx.body.room():
 		return
-	var lines: PackedStringArray = []
-	for line: String in text.split("\n"):
-		lines.append(line.strip_edges())
-	var owner: String = ""
-	var head: int = lines.size()
-	for index: int in range(lines.size()):
-		if lines[index].ends_with(" is using:"):
-			owner = lines[index].trim_suffix(" is using:").strip_edges()
-			head = index
-			break
-	var condition: String = ""
-	var condition_at: int = -1
-	for index: int in range(head - 1, -1, -1):
-		if not lines[index].is_empty():
-			condition = lines[index]
-			condition_at = index
-			break
-	var described: PackedStringArray = []
-	for index: int in range(maxi(condition_at, 0)):
-		if not lines[index].is_empty():
-			described.append(lines[index])
+	var parts: Dictionary = CreatureWords.split(text)
+	var owner: String = parts["wearer"]
 	var items: Array = gear_now.get(owner.to_lower(), []) if not owner.is_empty() else []
 	if items.is_empty() and not owner.is_empty() and gear_now.size() == 1:
 		items = gear_now.values()[0]
-	show_examined({"id": asked["id"], "name": asked["name"], "condition": condition,
-		"description": " ".join(described), "owner": owner, "items": items}, true)
+	show_examined({"id": asked["id"], "name": asked["name"], "condition": parts["condition"],
+		"description": " ".join(str(parts["description"]).split("\n", false)), "owner": owner, "items": items}, true)
 
 func on_given_up(_target: Dictionary, command: String, _why: String) -> void:
 	var at: int = mine_at(command)

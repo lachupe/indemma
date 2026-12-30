@@ -365,7 +365,7 @@ static func describe(mob: Dictionary, entry: Dictionary, member: Dictionary, fig
 		now.append("holds " + RoomChars.weapon(mob))
 	add(lines, first_up(", ".join(now)), HudStyle.SMALL_SIZE, &"text")
 	add(lines, listed("Labels", merged(mob.get("labels"), entry.get("labels"))), HudStyle.SMALL_SIZE, &"text")
-	add(lines, listed("Flags", merged(mob.get("flags"), entry.get("flags"))), HudStyle.SMALL_SIZE, &"text")
+	add(lines, listed("Flags", merged(mob.get("flags"), [])), HudStyle.SMALL_SIZE, &"text")
 	if not member.is_empty():
 		var pools: PackedStringArray = []
 		for pool: String in GroupState.POOLS:

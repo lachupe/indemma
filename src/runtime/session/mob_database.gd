@@ -14,10 +14,10 @@ extends Node
 #                      mob had on, each piece's key in data/items/item_stats.json (gear_of())
 #   sources.seen       what this client saw of it: the names and room lines it showed up with,
 #                      including those it takes on mid-fight ("a magpie" becoming "an angry
-#                      magpie", which MUME reports as a rename of the same id), MUME's labels and
-#                      flags, the rooms it was met in and the day it was first met
-#   sources.examined   what examining it showed, verbatim, the command that showed it and the
-#                      word it answered to
+#                      magpie", which MUME reports as a rename of the same id), MUME's labels,
+#                      the rooms it was met in and the day it was first met
+#   sources.examined   what examining it showed: the description, the equipment lines, the
+#                      command that showed it and the word it answered to
 #   model              the body a hand chose for it; absent means the creature catalogue's own
 #                      match on its name words, worked out afresh every time rather than frozen
 #                      into the file, so a better catalogue improves every creature nobody has
@@ -32,8 +32,7 @@ extends Node
 # this install learns or sets of its three parts -- seen, examined, model -- is kept in its own file, local_path
 # (user://play/mobs.json, only the creatures it changed, in the file's shape: own_entry()), laid over the shipped file
 # part by part when it is read, written by the stores' one writer (JsonStore.write_out(): one space of indent, keys
-# sorted, whole numbers whole, what another run wrote there since kept), and each saved creature is told once as
-# `learned`, which FindsShare sends as an `update` record for review (tools/finds.py). Nothing that changes on every
+# sorted, whole numbers whole, what another run wrote there since kept). Nothing that changes on every
 # meeting, a count or a last-seen time, is kept.
 #
 # The importer files a line it could not put a name to as "line:<the line>". Once this client has
@@ -54,8 +53,6 @@ signal changed(key: String)
 ## description, 2 rooms", "Model for a stray dog: wolf (was human)", and at each save "Mobs saved: 1 new, 3 updated"
 ## in place of the bare "wrote N entries". The session writes them to the full stream (SessionController).
 signal noted(text: String, kind: String)
-## A creature whose own parts this install changed, once they are saved in local_path: `entry` in the shipped file's
-## shape (own_entry()); FindsShare sends it as an `update` record (FEAT.417).
 signal learned(key: String, entry: Dictionary)
 
 ## What changed since the last save, for its summary: keys new this time, and key -> the fields updated.
@@ -88,8 +85,6 @@ const ROOM_LIMIT: int = 16
 const LINE_LIMIT: int = 8
 const NAME_LIMIT: int = 12
 const DESCRIPTION_LIMIT: int = 4000
-## A reply shorter than this does not replace a longer description.
-const SHORT_REPLY: int = 40
 const ARTICLES: PackedStringArray = ["a ", "an ", "the ", "some "]
 const ABOUT: String = "MUME's mobs, filed by the short name Room.Chars gives (lower case, no article). Each fact stays under the source that gave it: tools/import_mobs.py writes the imported sources, names and room lines; Indemma writes sources.seen, sources.examined and model."
 
@@ -101,7 +96,6 @@ var local_path: String = LOCAL_PATH
 var base_version: String = JsonStore.BASE_DEV
 ## The creatures this install learned or changed, by key, as local_path holds them.
 var own_entries: Dictionary[String, Dictionary] = {}
-## Keys saved since they changed, not yet told as `learned`.
 var _unsent: Dictionary[String, bool] = {}
 ## Creatures a newer shipped file holds: the next save removes them from the own file (JsonStore.write_out()'s `gone`).
 var pruned: PackedStringArray = []
@@ -198,22 +192,21 @@ func load_file(file: String = DEFAULT_PATH) -> bool:
 func own_file() -> String:
 	return ScriptRun.players(local_path)
 
-## This install's own parts, laid over the shipped file's: part by part, this install's standing; a model it
-## cleared (null) goes. With `prune` (on load, over the shipped parts only), a creature whose own parts the shipped file
-## already holds (day stamps aside, JsonStore.same_knowledge()) is dropped instead. How many were dropped.
 func take_in_own(stored: Dictionary, prune: bool = false) -> int:
-	var dropped: int = 0
+	var changed_count: int = 0
 	for key: Variant in stored:
 		if not stored[key] is Dictionary:
 			continue
 		var name: String = str(key)
+		if split_stored(name, stored[key]):
+			changed_count += 1
 		var shipped: Dictionary = mobs.get(name, {})
 		var merged: Dictionary = shipped.duplicate()
 		merged.merge(own_parts(stored[key]), true)
 		if (stored[key] as Dictionary).has("model") and (stored[key] as Dictionary)["model"] == null:
 			merged.erase("model")
 		if prune and JsonStore.same_knowledge(merged, shipped):
-			dropped += 1
+			changed_count += 1
 			pruned.append(name)
 			continue
 		own_entries[name] = stored[key]
@@ -221,7 +214,44 @@ func take_in_own(stored: Dictionary, prune: bool = false) -> int:
 			mobs.erase(name)
 		else:
 			mobs[name] = merged
-	return dropped
+	return changed_count
+
+func split_stored(key: String, stored: Dictionary) -> bool:
+	var own: Dictionary = own_parts(stored)
+	var examined: Dictionary = own.get("examined", {})
+	if not examined.has("description"):
+		return false
+	var parts: Dictionary = CreatureWords.split(str(examined["description"]))
+	var condition: String = parts["condition"]
+	if condition.is_empty() and str(parts["wearer"]).is_empty() and examined.has("equipment"):
+		return false
+	var seen: Dictionary = own.get("seen", {})
+	var description: String = parts["description"]
+	if description.is_empty() or not answers_as(key, str(parts["owner"]), TypedRead.strings(seen, "names")):
+		for field: String in ["description", "equipment", "with", "at"]:
+			examined.erase(field)
+	else:
+		examined["description"] = description
+		examined["equipment"] = parts["equipment"]
+	return true
+
+static func update_of(entry: Dictionary) -> Dictionary:
+	var own: Dictionary = own_parts(entry)
+	var sources: Dictionary = {}
+	var seen: Dictionary = own.get("seen", {})
+	if seen.has("keeper"):
+		sources["seen"] = [{"keeper": seen["keeper"]}]
+	var examined: Dictionary = own.get("examined", {})
+	if examined.has("description") and examined.has("equipment"):
+		var told: Dictionary = examined.duplicate()
+		told.erase("looked_at")
+		sources["examined"] = [told]
+	var update: Dictionary = {}
+	if not sources.is_empty():
+		update["sources"] = sources
+	if entry.has("model"):
+		update["model"] = entry["model"]
+	return update
 
 ## A creature's own parts in the shipped file's shape, as the own file and an update carry them: {"sources": {"seen":
 ## [...], "examined": [...]}, "model": {...}}, each part only where there is one; "model": null where the shipped file
@@ -353,8 +383,9 @@ func finish_save(result: Dictionary, background: bool) -> Error:
 	var keys: Array[String] = _unsent.keys()
 	_unsent.clear()
 	for key: String in keys:
-		if own_entries.has(key):
-			learned.emit(key, own_entries[key])
+		var update: Dictionary = update_of(own_entries.get(key, {}))
+		if not update.is_empty():
+			learned.emit(key, update)
 	return OK
 
 ## A field updated on `key`, for the save's summary; a count ("2 rooms") adds up.
@@ -417,11 +448,10 @@ func save_at_exit() -> bool:
 		QuitClock.mark("%s written" % local_path.get_file())
 	return wrote
 
-## Something about `key` changed. The save is due SAVE_DELAY_MS (a minute) after the first change that is
-## not yet written, not after the last one: in a busy town the changes never stop long enough.
-func touch(key: String) -> void:
+func touch(key: String, was: Dictionary) -> void:
 	own_entries[key] = own_entry(key)
-	_unsent[key] = true
+	if update_of(own_entries[key]) != was:
+		_unsent[key] = true
 	dirty = true
 	if persist:
 		saver.touch()
@@ -548,7 +578,7 @@ func seen_of(key: String) -> Dictionary:
 ##
 ##   tags          every name and room line it has shown up with, from any source
 ##   names, room_lines                   the names and the room lines, apart
-##   labels, flags, rooms, first_seen    what this client saw, where it did
+##   labels, rooms, first_seen           what this client saw, where it did
 ##   description, examined {with, at}    what examining it showed
 ##   keywords      the words it answered to, examined or written down
 ##   model         the body a hand chose
@@ -590,7 +620,7 @@ func entry(key: String) -> Dictionary:
 	view["keywords"] = keywords
 	if not sources.is_empty():
 		view["sources"] = sources
-	for field: String in ["labels", "flags", "rooms", "first_seen"]:
+	for field: String in ["labels", "rooms", "first_seen"]:
 		if seen.has(field):
 			view[field] = seen[field]
 	if examined.has("description"):
@@ -733,25 +763,25 @@ func store_seen(key: String, seen: Dictionary, before: Dictionary) -> void:
 		if not key in _new_keys:
 			_new_keys.append(key)
 	else:
-		for field: String in ["names", "rooms", "room", "labels", "flags"]:
+		for field: String in ["names", "rooms", "room", "labels"]:
 			var grew: int = (seen.get(field, []) as Array).size() - (before.get(field, []) as Array).size()
 			if grew > 0:
 				note_update(key, ("%d %s" % [grew, field]) if field == "rooms" else field)
+	var was: Dictionary = update_of(own_entry(key))
 	var own: Dictionary = mobs.get(key, {})
 	own["seen"] = seen
 	mobs[key] = own
 	index_seen(key)
-	touch(key)
+	touch(key, was)
 
 func absorb_fields(seen: Dictionary, mob: Dictionary) -> void:
 	var line: String = str(mob.get("desc", "")).strip_edges()
 	if not line.is_empty():
 		JsonStore.remember(seen, "room", line, LINE_LIMIT)
-	for field: String in ["labels", "flags"]:
-		var values: Variant = mob.get(field)
-		if values is PackedStringArray or values is Array:
-			for value: Variant in values:
-				JsonStore.remember(seen, field, str(value), 24)
+	var labels: Variant = mob.get("labels")
+	if labels is PackedStringArray or labels is Array:
+		for label: Variant in labels:
+			JsonStore.remember(seen, "labels", str(label), 24)
 
 # -- Choosing a body by hand --------------------------------------------------------------
 
@@ -762,6 +792,7 @@ func assign(key: String, archetype: String, model: String = "") -> void:
 	var choice: Dictionary = {"by": "hand", "at": JsonStore.today()}
 	if not archetype.is_empty(): choice["archetype"] = archetype
 	if not model.is_empty(): choice["model"] = model
+	var was: Dictionary = update_of(own_entry(filed))
 	var own: Dictionary = mobs.get(filed, {})
 	var before: Dictionary = (mobs.get(filed, {}) as Dictionary).get("model", {}) if (mobs.get(filed, {}) as Dictionary).get("model") is Dictionary else {}
 	own["model"] = choice
@@ -769,14 +800,15 @@ func assign(key: String, archetype: String, model: String = "") -> void:
 	noted.emit("Model for %s: %s (was %s)" % [shown_name(filed), str(choice.get("archetype", choice.get("model", "?"))),
 		str(before.get("archetype", before.get("model", "automatic")))], "creature.model")
 	_index[filed] = filed
-	touch(filed)
+	touch(filed, was)
 
 func unassign(key: String) -> void:
 	var filed: String = primary(key)
 	if filed.is_empty() or not (mobs.get(filed, {}) as Dictionary).has("model"):
 		return
+	var was: Dictionary = update_of(own_entry(filed))
 	(mobs[filed] as Dictionary).erase("model")
-	touch(filed)
+	touch(filed, was)
 
 # -- Examining ----------------------------------------------------------------------------
 
@@ -829,8 +861,6 @@ func output_received(text: String, source: String, go_ahead: bool) -> void:
 func examining() -> bool:
 	return capture != null and capture.examining()
 
-## A reply to a look. Only a description is filed: "You do not see that here." and a look in the
-## dark say nothing about the creature.
 func on_replied(target: Dictionary, command: String, text: String) -> void:
 	if str(target.get("kind", "")) != "mob" or not ExamineCapture.reply_kind(text).is_empty():
 		return
@@ -838,41 +868,72 @@ func on_replied(target: Dictionary, command: String, text: String) -> void:
 
 func note_looked(key: String) -> void:
 	var filed: String = filed_under(key)
+	var was: Dictionary = update_of(own_entry(filed))
 	var own: Dictionary = mobs.get(filed, {})
 	var examined: Dictionary = (own.get("examined", {}) as Dictionary).duplicate(true)
 	examined["looked_at"] = int(clock.wall())
 	own["examined"] = examined
 	mobs[filed] = own
 	_index[filed] = filed
-	touch(filed)
+	touch(filed, was)
 
 func looked_recently(key: String) -> bool:
 	var examined: Dictionary = (mobs.get(filed_under(key), {}) as Dictionary).get("examined", {})
 	var at: int = int(examined.get("looked_at", 0))
 	return at > 0 and int(clock.wall()) - at < LOOK_AGAIN_SECONDS
 
+func answers_as(key: String, owner: String, more: PackedStringArray = []) -> bool:
+	var named: String = CreatureWords.owner_key(owner)
+	var names: PackedStringArray = [key]
+	for source: Dictionary in [seen_of(key), imported.get(key, {})]:
+		for shown: Variant in source.get("names", []):
+			names.append(key_of(str(shown)))
+	for shown: String in more:
+		names.append(key_of(shown))
+	var other: String = primary(named)
+	return CreatureWords.names_owner(named, names, not other.is_empty() and other != key)
+
+func standing_as(owner: String) -> String:
+	var named: String = CreatureWords.owner_key(owner)
+	if _chars == null or named.is_empty():
+		return ""
+	var found: Dictionary[String, bool] = {}
+	for mob: Dictionary in _chars.occupants.values():
+		var shown: String = key_of(str(mob.get("name", "")))
+		if not RoomChars.is_player(mob) and shown == named:
+			found[filed_under(shown)] = true
+	return str(found.keys()[0]) if found.size() == 1 else ""
+
 func record_examined(key: String, command: String, word: String, text: String) -> void:
-	var filed: String = filed_under(key)
+	var asked: String = filed_under(key)
+	var parts: Dictionary = CreatureWords.split(text)
+	var owner: String = parts["owner"]
+	var description: String = str(parts["description"]).left(DESCRIPTION_LIMIT)
+	var filed: String = asked if answers_as(asked, owner) else standing_as(owner)
+	if filed != asked or description.is_empty():
+		note_looked(asked)
+	if filed.is_empty() or description.is_empty():
+		return
+	var was: Dictionary = update_of(own_entry(filed))
 	var own: Dictionary = mobs.get(filed, {})
 	var examined: Dictionary = (own.get("examined", {}) as Dictionary).duplicate(true)
 	var had: String = str(examined.get("description", ""))
 	var keywords_before: int = (examined.get("keywords", []) as Array).size()
-	# A short reply does not replace a longer description: a look cut short by a prompt MUME sent
-	# of its own accord keeps only its first lines.
-	if had.length() <= text.length() or text.length() >= SHORT_REPLY:
-		examined["description"] = text.left(DESCRIPTION_LIMIT)
-		examined["with"] = command
-		examined["at"] = JsonStore.today()
+	examined["description"] = description
+	examined["equipment"] = parts["equipment"]
+	examined["with"] = command
+	examined["at"] = JsonStore.today()
 	examined["looked_at"] = int(clock.wall())
-	JsonStore.remember(examined, "keywords", word, 12)
+	if filed == asked:
+		JsonStore.remember(examined, "keywords", word, 12)
 	own["examined"] = examined
 	mobs[filed] = own
 	_index[filed] = filed
 	if had.is_empty():
 		noted.emit("Examined %s (new; %d known)" % [shown_name(filed), mobs.size()], "creature.examined")
 	else:
-		if str(examined.get("description", "")) != had:
+		if description != had:
 			note_update(filed, "description")
 		if (examined.get("keywords", []) as Array).size() > keywords_before:
 			note_update(filed, "keywords")
-	touch(filed)
+	touch(filed, was)

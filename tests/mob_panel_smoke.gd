@@ -150,7 +150,7 @@ func run() -> void:
 	check(facts.contains("Tags:[/color] A renegade uruk, a renegade uruk, A renegade uruk stands here, sneering."),
 		"its tags: every name and room line it shows up with: %s" % facts.get_slice("\n", 1))
 	check(facts.contains("Keywords:[/color] uruk\n") and facts.contains("MUME labels:[/color] uruk\n")
-		and facts.contains("MUME flags:[/color] aggressive\n"), "its keywords, MUME's labels and flags")
+		and not facts.contains("MUME flags:"), "its keywords and MUME's labels, no passing flags")
 	check(facts.contains("Met in 1 rooms; first on %s" % JsonStore.today()) and facts.contains("Not examined yet."),
 		"where and since when it was met, and that no look has been taken")
 	check(facts.contains("Written down by players:") and facts.contains("mobs.yml:[/color] keywords uruk · level 20")
@@ -179,7 +179,7 @@ func run() -> void:
 	check(examined == ["look spider", "look uruk", "look orc"],
 		"Examine asks for a look by the last word of the name, once per press: %s" % [examined])
 	click_row(0)
-	db.record_examined("renegade uruk", "look uruk", "uruk", "A tall uruk in [b]black[/b] mail, with a scar across its snout.")
+	db.record_examined("renegade uruk", "look uruk", "uruk", "A tall uruk in [b]black[/b] mail, with a scar across its snout.\nA renegade uruk is in an excellent condition.")
 	check(panel.facts.text.contains("Examined with \"look uruk\":") and panel.facts.text.contains("A tall uruk in [lb]b]black[lb]/b] mail")
 		and not panel.facts.text.contains("Not examined yet."), "the look's reply shows at once, its brackets as text: %s" % panel.facts.text)
 	check(rows()[0] == "renegade uruk   · here, examined", "and the row is marked examined at once: %s" % rows()[0])

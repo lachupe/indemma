@@ -320,7 +320,13 @@ func may_go(record: Variant) -> bool:
 	var payload: Dictionary = TypedRead.dict(fields, "payload")
 	var store: String = TypedRead.text(payload, "store")
 	var key: String = TypedRead.text(payload, "key")
-	return shares.get(part_of(store, key), false) and not (store == ITEMS and ThingWords.private(key, TypedRead.dict(payload, "entry")))
+	return shares.get(part_of(store, key), false) and not outdated(record) \
+		and not (store == ITEMS and ThingWords.private(key, TypedRead.dict(payload, "entry")))
+
+static func outdated(record: Variant) -> bool:
+	var payload: Dictionary = TypedRead.dict(TypedRead.dict_of(record), "payload")
+	var entry: Dictionary = TypedRead.dict(payload, "entry")
+	return TypedRead.text(payload, "store") == MOBS and MobDatabase.update_of(entry).get("sources") != entry.get("sources")
 
 func settle_offer() -> void:
 	if not asked:
@@ -711,11 +717,16 @@ func shared_batch() -> Array[String]:
 		elif updates_wait <= 0.0:
 			updates.append(path)
 	var files: Array[String] = []
+	var stale: PackedStringArray = []
 	for path: String in requests + updates:
-		if may_go(JsonFile.read(path)):
+		var record: Variant = JsonFile.read(path)
+		if outdated(record):
+			stale.append(path)
+		elif may_go(record):
 			files.append(path)
 			if files.size() == BATCH:
 				break
+	leave(stale, {})
 	return files
 
 func kind_of(path: String) -> String:

@@ -3,7 +3,9 @@ extends RefCounted
 
 static var _somebody: RegEx = RegEx.create_from_string("(?i)\\(linkless\\)|\\bcorpse of\\b")
 static var _no_thing: RegEx = RegEx.create_from_string("(?m)^.+ (is in (an excellent|awful) condition|is in very bad shape|looks pretty hurt|has (a few|several|some)( \\w+)* (scratches|bruises|wounds))\\.|\\bis using:|^OB: +-?\\d+%|^(- )?\\d+#: |messages? \\(out of")
-static var _inside: RegEx = RegEx.create_from_string("(?m)^In .*\\((here|carried|used|worn)\\) ?:")
+static var _inside: RegEx = RegEx.create_from_string("(?m)^(In|On) .*\\((here|carried|used|worn)\\) ?:")
+
+static var _filled: RegEx = RegEx.create_from_string("(?m)^It(?:'s| is)(?: [\\w ]+)? full of [^.\n]*liquid\\.[ \t]*$\n?")
 
 static func of_somebody(line: String) -> bool:
 	return _somebody.search(line) != null
@@ -12,7 +14,8 @@ static func of(line: String, reply: String) -> String:
 	if of_somebody(line) or _no_thing.search(reply) != null:
 		return ""
 	var inside: RegExMatch = _inside.search(reply)
-	return reply if inside == null else reply.left(inside.get_start()).strip_edges()
+	var kept: String = reply if inside == null else reply.left(inside.get_start()).strip_edges()
+	return kept if _filled.search(kept) == null else _filled.sub(kept, "", true).strip_edges()
 
 static func private(key: String, entry: Dictionary) -> bool:
 	var reply: String = TypedRead.text(entry, "description")

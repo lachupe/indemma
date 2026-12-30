@@ -73,8 +73,8 @@ func repeated_sightings() -> void:
 	check(changes == ["willow", "willow", "willow"] and db.described("crooked willow"), "a room and alias change both notify and still resolve the imported line")
 	check(original["rooms"] == ["mume:123"] and saved["sources"]["seen"][0]["names"] == ["a willow"], "earlier save data stays isolated")
 	check(db.seen_of("willow")["rooms"] == ["mume:123", "mume:124"], "both sightings stay in order")
-	db.record_examined("dark wraith", "look wraith", "wraith", "")
-	check(db.described("dark wraith"), "local examination counts even with an empty description")
+	db.record_examined("dark wraith", "look wraith", "wraith", "A shade.\nA dark wraith is in an excellent condition.")
+	check(db.described("dark wraith"), "a local examination counts")
 	var current: Dictionary = db.seen_of("willow")
 	var copy := current.duplicate(true)
 	var started: int = Time.get_ticks_usec()
@@ -148,7 +148,84 @@ func save_takes_in_only_what_is_new() -> void:
 	ours.free()
 	theirs.free()
 
+func splitting() -> void:
+	var rows: Dictionary = JsonFile.read("res://tests/fixtures/examine_replies.json")
+	for row: Dictionary in rows["replies"]:
+		var parts: Dictionary = CreatureWords.split(str(row["reply"]))
+		check(parts["description"] == row["description"] and parts["condition"] == row["condition"] and parts["owner"] == row["owner"]
+			and parts["equipment"] == row["equipment"], "%s splits: %s" % [row["label"], parts])
+	for row: Dictionary in rows["owners"]:
+		check(CreatureWords.names_owner(str(row["owner"]), PackedStringArray(row["names"]), row["another"]) == row["same"],
+			"%s against %s is %s" % [row["owner"], row["names"], row["same"]])
+
+func filing_and_updates() -> void:
+	var path: String = "user://mobs_smoke_filing_%d.json" % OS.get_process_id()
+	var own_path: String = "user://mobs_smoke_filing_own_%d.json" % OS.get_process_id()
+	write(path, {"about": "shipped", "schema": 2, "mobs": {"innkeeper": {"names": ["An innkeeper"]}}})
+	var db := MobDatabase.new()
+	db.persist = false
+	db.local_path = own_path
+	db.made_for = MadeFor.new()
+	check(db.load_file(path), "read the filing base")
+	var chars := RoomChars.new()
+	var told: Array = []
+	db.learned.connect(func(key: String, entry: Dictionary) -> void: told.append([key, entry]))
+	db.room = "mume:1"
+	db.record_seen(1, {"name": "a man", "type": "npc", "desc": "A man stands here.", "flags": ["hidden"], "labels": ["m"]})
+	db.save_file()
+	db.room = "mume:2"
+	db.record_seen(1, {"name": "a man", "type": "npc", "desc": "A man sits here.", "flags": ["opponent"], "labels": ["n"]})
+	db.save_file()
+	check(told.is_empty(), "a meeting, a new room, line, flag or label queues nothing: %s" % [told])
+	check(db.seen_of("man")["rooms"] == ["mume:1", "mume:2"] and db.seen_of("man")["room"].size() == 2
+		and not db.seen_of("man").has("flags") and not db.entry("man").has("flags"), "the local record grows, without flags")
+	var innkeeper: String = "He keeps the inn.\nThe innkeeper is in an excellent condition.\nThe innkeeper is using:\n<worn on body>       a plain shirt"
+	db.record_examined("man", "examine man", "man", innkeeper)
+	db.save_file()
+	check(not db.entry("man").has("description") and not db.entry("innkeeper").has("description") and told.is_empty()
+		and db.looked_recently("man"), "another creature's reply is not filed under the asked one, and queues nothing")
+	chars.occupants[2] = {"name": "the innkeeper", "type": "npc"}
+	db._chars = chars
+	db.record_examined("man", "examine man", "man", innkeeper)
+	db.record_examined("man", "examine man", "man", "The deepening gloom announces another sunset outside.")
+	db.save_file()
+	check(not db.entry("man").has("description") and db.entry("innkeeper").get("description") == "He keeps the inn."
+		and not db.entry("innkeeper").get("keywords", []).has("man"), "it is filed under the creature it names, when that one is here")
+	var sources: Dictionary = told[0][1]["sources"] if told.size() == 1 else {}
+	check(told.size() == 1 and told[0][0] == "innkeeper" and sources.keys() == ["examined"]
+		and sources["examined"][0]["description"] == "He keeps the inn." and not sources["examined"][0].has("looked_at")
+		and sources["examined"][0]["equipment"] == ["<worn on body>       a plain shirt"],
+		"the update holds the description alone and the equipment apart: %s" % [told])
+	told.clear()
+	var before: Dictionary = db.seen_of("innkeeper")
+	var seen: Dictionary = before.duplicate(true)
+	seen["keeper"] = {"provenance": "answered", "roles": {"mume:2": ["rent"]}}
+	seen["rooms"] = ["mume:2"]
+	db.store_seen("innkeeper", seen, before)
+	db.save_file()
+	check(told.size() == 1 and told[0][1]["sources"]["seen"] == [{"keeper": seen["keeper"]}], "a keeper is sent, alone of what was seen: %s" % [told])
+	check(not FindsShare.outdated({"payload": {"store": "mobs", "key": "innkeeper", "entry": told[0][1] if told.size() == 1 else {}}}),
+		"and an update of this shape goes out")
+	check(FindsShare.outdated({"payload": {"store": "mobs", "key": "man", "entry": {"sources": {"seen": [{"rooms": ["mume:1"]}]}}}})
+		and FindsShare.outdated({"payload": {"store": "mobs", "key": "man", "entry": {"sources": {"examined": [{"description": innkeeper}]}}}}),
+		"one queued in the old shape does not")
+	write(own_path, {"mobs": {
+		"man": {"sources": {"examined": [{"description": innkeeper, "with": "examine man"}], "seen": [{"names": ["a man"], "flags": ["hidden"]}]}},
+		"barman": {"sources": {"examined": [{"description": "He tends.\nA barman is in very bad shape.\nA barman is using:\n<held>   a mug"}]}},
+		"cat": {"sources": {"examined": [{"description": "You are hungry."}]}},
+		"dog": {"sources": {"examined": [{"description": "A dog.", "equipment": []}]}}}})
+	check(db.load_file(path), "an own file of the old shape reads")
+	check(not db.entry("man").has("description") and not db.entry("cat").has("description") and db.entry("dog")["description"] == "A dog."
+		and db.entry("barman")["description"] == "He tends." and db.mobs["barman"]["examined"]["equipment"] == ["<held>   a mug"],
+		"its descriptions are split by the same rule")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(own_path))
+	db.free()
+	chars.free()
+
 func run() -> void:
+	splitting()
+	filing_and_updates()
 	repeated_sightings()
 	save_takes_in_only_what_is_new()
 	var path: String = "user://mobs_smoke_%d.json" % OS.get_process_id()
@@ -183,7 +260,7 @@ func run() -> void:
 		"its tags are the strings it shows up with, written down and seen alike: %s" % str(uruk["tags"]))
 	check(str(uruk["sources"]["mobs.yml"][0]["level"]) == "20", "what players wrote is in the same entry, under its source")
 	check("uruk" in uruk["keywords"], "and so are the keywords they noted")
-	check("uruk" in uruk.get("labels", []) and "aggressive" in uruk.get("flags", []), "with MUME's own labels and flags")
+	check("uruk" in uruk.get("labels", []) and not uruk.has("flags"), "with MUME's own labels, and no passing flags")
 	check(uruk.get("rooms", []) == ["mume:123"] and not str(uruk.get("first_seen", "")).is_empty(), "and where and since when it was met")
 	check(db.entry("gandalf").is_empty(), "players are not filed")
 	check(not bool(db.entry("dark wraith").get("met", true)) and db.entry("dark wraith")["sources"].has("wiki"),
@@ -224,10 +301,10 @@ func run() -> void:
 	db.command_sent("look " + typed)
 	check(db.examining(), "a look at the uruk finds the creature")
 	db.output_received("\u001b[1;37mA tall, scarred orc\u001b[0m with a notched blade.\r\n", "mud", false)
-	db.output_received("It is in excellent condition.\n* HP:Fine> ", "mud", true)
+	db.output_received("A renegade uruk is in an excellent condition.\n* HP:Fine> ", "mud", true)
 	uruk = db.entry("renegade uruk")
-	check(str(uruk.get("description", "")) == "A tall, scarred orc with a notched blade.\nIt is in excellent condition.",
-		"the reply, without colour or the prompt, is the description: %s" % str(uruk.get("description", "")))
+	check(str(uruk.get("description", "")) == "A tall, scarred orc with a notched blade.",
+		"the reply, without colour, prompt or condition, is the description: %s" % str(uruk.get("description", "")))
 	check(str(uruk["examined"]["with"]) == "look " + typed, "the command that showed it is kept")
 	check(typed in uruk["keywords"] and not typed in uruk["tags"], "and the word it answered to is a keyword, not a tag")
 	check(not db.examining(), "and the wait is over")

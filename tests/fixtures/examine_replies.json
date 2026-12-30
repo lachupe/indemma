@@ -1,0 +1,43 @@
+{
+ "replies": [
+  {"label": "with equipment",
+   "reply": "A tired looking Bartender who hates trouble in his bar.\nA barman is in an excellent condition.\nA barman is using:\n<worn on body>       a black shirt (worn)\n<worn on finger>     a ring",
+   "description": "A tired looking Bartender who hates trouble in his bar.", "condition": "A barman is in an excellent condition.",
+   "owner": "A barman", "equipment": ["<worn on body>       a black shirt (worn)", "<worn on finger>     a ring"]},
+  {"label": "without equipment",
+   "reply": "This beagle seems perfectly suited for hunting. It seems eager to please.\n\nA beagle is in an excellent condition.\n",
+   "description": "This beagle seems perfectly suited for hunting. It seems eager to please.", "condition": "A beagle is in an excellent condition.",
+   "owner": "A beagle", "equipment": []},
+  {"label": "very bad shape",
+   "reply": "A deer limps here.\nA crippled deer is in very bad shape.",
+   "description": "A deer limps here.", "condition": "A crippled deer is in very bad shape.", "owner": "A crippled deer", "equipment": []},
+  {"label": "a mount",
+   "reply": "Foaled on the plains of Rohan.\nA horse of the Rohirrim seems unwearied and is in an excellent condition.",
+   "description": "Foaled on the plains of Rohan.", "condition": "A horse of the Rohirrim seems unwearied and is in an excellent condition.",
+   "owner": "A horse of the Rohirrim", "equipment": []},
+  {"label": "prose that says looks and is in",
+   "reply": "He looks tired, and his house is in order.\nHe looks pretty hurt by the news, they say, but\nis in good spirits.\nNob is in an excellent condition.",
+   "description": "He looks tired, and his house is in order.\nHe looks pretty hurt by the news, they say, but\nis in good spirits.",
+   "condition": "Nob is in an excellent condition.", "owner": "Nob", "equipment": []},
+  {"label": "a wrapped condition",
+   "reply": "An officer.\nAn experienced Dunadan officer of the northern watch seems unwearied and\nhas some small wounds and bruises.",
+   "description": "An officer.", "condition": "An experienced Dunadan officer of the northern watch seems unwearied and has some small wounds and bruises.",
+   "owner": "An experienced Dunadan officer of the northern watch", "equipment": []},
+  {"label": "no condition line",
+   "reply": "The deepening gloom announces another sunset outside.",
+   "description": "The deepening gloom announces another sunset outside.", "condition": "", "owner": "", "equipment": []}
+ ],
+ "owners": [
+  {"owner": "a beagle", "names": ["beagle"], "another": false, "same": true},
+  {"owner": "barliman", "names": ["barliman butterbur"], "another": false, "same": true},
+  {"owner": "king thorin ii", "names": ["king thorin ii, oakenshield"], "another": false, "same": true},
+  {"owner": "eldinor the bartender", "names": ["eldinor"], "another": true, "same": true},
+  {"owner": "shaggy cow", "names": ["cow"], "another": false, "same": true},
+  {"owner": "aged dwarf", "names": ["dwarf"], "another": false, "same": true},
+  {"owner": "innkeeper", "names": ["man"], "another": true, "same": false},
+  {"owner": "innkeeper", "names": ["vubur the innkeeper"], "another": true, "same": false},
+  {"owner": "man", "names": ["old man"], "another": true, "same": false},
+  {"owner": "bree guard", "names": ["gatekeeper of bree", "bree gatekeeper"], "another": true, "same": false},
+  {"owner": "", "names": ["man"], "another": false, "same": false}
+ ]
+}
