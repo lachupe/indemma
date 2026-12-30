@@ -123,3 +123,7 @@ Slice 1 built: fix/2246-hewn-vote-1230 @ 1f6791cc28, no bake yet. A hewn kit is 
 ## Loose fittings leave the wall kit table, 2026-12-30
 
 Decision of the Dwarven Kit architect (board 87ad89b4d31b, 21:11), after the user's order on the hewn walls (board cdb8ef7ab0d9): the loose pieces pillar, rubble, shelf and stairs stay as assets, but dwarven_cavern and old_stone no longer choose them through data/props/wall_kits.json. This goes with the later FIX.2246 replacement of the hewn walls, together with House kit; bake1230e, which holds the pieces (aeba1b6ee9), is left as it is. No more wall kit extensions. To check before and after: walking the stairs, supports, missing or doubled fittings. The pieces came in with 45239407fb; they are chosen in src/runtime/rooms/cave_kit.gd path_of and src/shared/map/wall_kits.gd.
+
+## Note 2026-12-30
+
+The user, 2026-12-30 (to the dwarven architect): 'This is nit only about hewn walls. Goal of the house kit was to replace city kit. All types of it. Cave system is supposed to replace caves, caverns and similar.' So the audit covers every path that lays city walls: fitted, ruined, cavern (about 171 rooms outside the shell), fallback and shared faces; built neighbours keep their architecture through house parts. The rock's own surface is FEAT.920.
