@@ -31,3 +31,7 @@ Gate at 6577154abb; logs in storage/packages/wide1229b/land.log, notes in storag
 
 Updated: 2026-12-29
 Next action: land the fixes already on integration/bake-1229-1300 (lighting, elven lids, city crowns, Tharbad small, most of entrance models).
+
+## Decisions and evidence
+
+30 Dec, measured on main a4ff71d72f, rented run main-1230-084650-1136930: green: elven_lids_map, entrance_models, lighting, room_materials, side_one_drawer, town_sides, test_city_crowns, test_door_fit, test_hand_wall_kits_baked, test_house_drawers_ratchet. Red: props_smoke, warm_held_smoke. test_tharbad_small_baked: see its own log.
