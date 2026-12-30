@@ -124,3 +124,7 @@ The built part has landed (3f25bb5136 is in main). Left: 37498 east (open shaft 
 ## Decisions and evidence
 
 30 Dec, Bugfixing on pictures (2372-sheet.png): the cure for 111354 on fix/1997-knob-mouth-1230 @ dd8ce867b3 is NOT taken. The mouth stands on the floor now, but alone in a room without walls, with the horizon on both sides. The real fault: this room under the land has no rock on its sides. For the next bake: closed sides, then the mouth in the west wall; the code is a start.
+
+## Decision 2026-12-30 (Bugfixing)
+
+111354 Gruesome Feeding Cave lies in the world's frame, where no kit wall is laid (the user, 2026-11-25: "no kit walls in the open world"), and its FOREST terrain keeps the cave shell off it: so it has no rock on three sides. Its words: cocoons "hang suspended from the ceiling or cling to the walls". By the user's rule of 2026-11-10, "default instance; underground always", it joins the cave of its neighbour 111353, which was done the same way (FEAT.212 step 2). Decided by Bugfixing from those words, not asked anew. Hand layer: a later bake, found refresh first. Branch fix/1997-closed-sides-bake-1230. Study: storage/topics/bugfixing-1230/1997-findings.md; 12931-12933 and 106145 only to be looked at.
