@@ -9,6 +9,7 @@ import math
 import os
 import sys
 import unittest
+from types import SimpleNamespace
 from types import MappingProxyType
 from unittest import mock
 
@@ -166,6 +167,21 @@ class Piece(unittest.TestCase):
         way = self.way([0.0] * 9)
         self.assertEqual(ground_piece.choose(way, "climb"), "ladder")
         self.assertEqual((way["chosen_by"], way["face"]), ("hand", [0, 8]))
+
+    def test_a_way_its_door_calls_a_path_is_the_cut_path_up_a_face_whatever_the_rooms_say(self):
+        way = self.way([0.0, 0.0, 4.0, 4.0])
+        self.assertEqual(ground_piece.choose(way, "", "the sheer drop", wide=False, path=True), "ledge")
+        self.assertEqual((way["chosen_by"], way["faces"]), ("words", [way["face"]]))
+        self.assertEqual(ground_piece.choose(self.way([0.0] * 9), "", path=True), "path")
+        self.assertEqual(ground_piece.choose(self.way([0.0, 0.0, 4.0, 4.0]), "climb", path=True), "ladder")
+
+    def test_the_doors_name_on_either_end_of_the_pair_says_the_way_is_a_path(self):
+        rooms = {"1": {"exits": {"up": {"outgoing": ["2"], "door_name": "path", "flags": ["DOOR"]}}},
+                 "2": {"exits": {"down": {"outgoing": ["1"], "flags": ["DOOR"]}}}}
+        world = SimpleNamespace(catalogue=SimpleNamespace(rooms=rooms))
+        self.assertTrue(ground_plan.mapped_path(world, "2", "1"))
+        rooms["1"]["exits"]["up"]["door_name"] = "hatch"
+        self.assertFalse(ground_plan.mapped_path(world, "1", "2"))
 
     def test_off_the_land_a_short_rise_is_steps_a_tall_one_an_arrow(self):
         self.assertEqual(ground_piece.choose(self.way([0.0, 0.0, 2.0, 2.0], land=False), ""), "steps")
