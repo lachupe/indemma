@@ -118,8 +118,7 @@ var key: int = -1
 var verbs: Array[Dictionary] = []
 var buttons: Array[Button] = []
 
-## A thing's line when its card went up: the same index with another line is another thing.
-var _line: String = ""
+var _row: Dictionary = {}
 ## The body's room when the card went up.
 var _room: String = ""
 ## The camera, its place and its lens when the card went up (view_moved()).
@@ -562,11 +561,11 @@ func showing(id: int) -> bool:
 func disarm() -> void:
 	_armed = false
 
-## A left click on the thing at `index`: on its row, or on a container in the scene.
 func click_thing(index: int, crosshair: bool = false) -> bool:
 	return click(THING, index, crosshair)
 
 func click(wanted: StringName, which: int, crosshair: bool = false) -> bool:
+	follow()
 	if _dismissed == [wanted, which] and _dismissed_frame == Engine.get_process_frames():
 		return false
 	if kind == wanted and key == which:
@@ -574,9 +573,6 @@ func click(wanted: StringName, which: int, crosshair: bool = false) -> bool:
 		return false
 	return open(wanted, which, true, crosshair)
 
-## Puts the card up for a subject, or moves it there, where it may be up (may_open()) and the subject has verbs;
-## puts it away otherwise. `direct` says that a click on the subject itself asked for it (click()). Says whether
-## it is up now.
 func open(wanted: StringName, which: int, direct: bool = false, crosshair: bool = false) -> bool:
 	if not may_open(wanted, crosshair):
 		close()
@@ -591,7 +587,7 @@ func open(wanted: StringName, which: int, direct: bool = false, crosshair: bool 
 		price_on_click(which)
 	kind = wanted
 	key = which
-	_line = str(object_at(which).get("line", "")) if wanted == THING else ""
+	_row = object_at(which) if wanted == THING else {}
 	_room = ctx.body.room()
 	_by_mark = crosshair
 	_shown_from = 0
@@ -599,7 +595,6 @@ func open(wanted: StringName, which: int, direct: bool = false, crosshair: bool 
 	_camera = null
 	view_moved(camera())
 	fill()
-	# Moved to another subject while up: opened now, for Close dialog's order (DialogStack, FIX.233).
 	if visible:
 		DialogStack.raise(self)
 	visible = true
@@ -627,8 +622,16 @@ func close() -> void:
 func container_at(point: Vector2) -> int:
 	return containers.index_at(point) if containers != null and is_instance_valid(containers) else -1
 
-func fallen_at(point: Vector2) -> Dictionary:
-	return containers.fallen_at(point) if containers != null and is_instance_valid(containers) else {}
+func follow() -> void:
+	var held_by: Node = contents() if kind == THING else null
+	var at: int = held_by.place_of(_row) if held_by != null else -1
+	if at < 0:
+		return
+	_row = object_at(at)
+	if at != key:
+		key = at
+		fill()
+		changed.emit(kind, key)
 
 func sign_index() -> int:
 	var held_by: Node = contents()
@@ -687,7 +690,7 @@ func stale() -> String:
 			return "left"
 		if ctx.session.gate.in_fight_self():
 			return "a fight"
-	elif str(object_at(key).get("line", "")) != _line or object_at(key).is_empty():
+	elif object_at(key).is_empty() or object_at(key).get("line") != _row.get("line"):
 		return "left"
 	if ctx.session.gate.in_fight_self() or (_by_mark and _stood.has_area()):
 		# A fight moves the view by itself (a hard blow's jolt, an earthquake, the framing easing in), and a thing's
@@ -711,6 +714,7 @@ func process_frame_work(delta: float) -> void:
 func step(delta: float) -> void:
 	if not up():
 		return
+	follow()
 	if not stale().is_empty():
 		close()
 		return
@@ -910,14 +914,14 @@ static func verb_width(button: Button) -> float:
 	return ceilf(button.get_theme_font("font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, HudStyle.SMALL_SIZE).x) \
 		+ style.get_margin(SIDE_LEFT) + style.get_margin(SIDE_RIGHT)
 
-## A press on the verb at `index` of the card.
 func press(index: int) -> void:
+	follow()
 	if index < 0 or index >= verbs.size() or not up():
 		return
 	if kind == FIGURE:
 		take_figure(key, verbs[index])
 	else:
-		take_thing(key, _line, verbs[index])
+		take_thing(key, str(_row.get("line", "")), verbs[index])
 	if up():
 		# What the press changed (a mark, a wait for MUME's word) shows at once.
 		_refresh = REFRESH_SECONDS

@@ -231,10 +231,6 @@ func on_char_container(payload: Dictionary) -> void:
 	elif not where.is_empty():
 		record_look(index, payload)
 
-## MUME's reply to a get off the ground or a drop (MMapper.Char.Item), applied to `objects` at once (FIX.819, FIX.845):
-## a thing picked up leaves it (one of a stack counts down), one dropped lies first, as MUME lists the newest first.
-## Every object is then numbered by its place again and MMapper's targets are left out, so that each is named by its
-## place in the list as it is now (LootRows.plain_target()). False where the event moved nothing on the floor.
 func apply_item_event(event: Dictionary) -> bool:
 	var action: String = str(event.get("action", ""))
 	var name: String = "" if event.get("item") == null else str(event.get("item"))
@@ -255,13 +251,38 @@ func apply_item_event(event: Dictionary) -> bool:
 	else:
 		objects.insert(0, _object({"index": 0, "line": "", "name": name, "count": 1,
 			"keyword": classifier.keyword(name) if classifier != null else null}))
+	_tell_moved()
+	return true
+
+func leave_corpse(line: String, server: int) -> Dictionary:
+	if not is_for_room(server):
+		objects.clear()
+		looked.clear()
+		server_id = server
+		seen = true
+	var row: Dictionary = _object({"index": 0, "line": line, "count": 1, "container": true, "keyword": "corpse"})
+	objects.insert(0, row)
+	var held: Dictionary = looked.duplicate()
+	looked.clear()
+	for index: int in held:
+		looked[index + 1] = held[index]
+	_tell_moved()
+	return row
+
+func place_of(row: Dictionary) -> int:
+	for place: int in range(objects.size()):
+		if is_same(objects[place], row):
+			return place
+	var index: int = TypedRead.int_of(row, "index", -1)
+	return index if not row.is_empty() and object_at(index).get("line") == row.get("line") else -1
+
+func _tell_moved() -> void:
 	for place: int in range(objects.size()):
 		objects[place]["index"] = place
 		objects[place]["target"] = null
 	from_event = true
 	contents_changed.emit(server_id, objects)
 	from_event = false
-	return true
 
 func take_from_holds(name: String, from: String) -> bool:
 	var index: int = index_for("", _bare(from))

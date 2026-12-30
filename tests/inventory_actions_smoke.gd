@@ -1478,9 +1478,24 @@ func check_corpse() -> void:
 	check(drag(corpse_row(1), {"role": "inventory", "index": -1}) == ["get 2.ring corpse"],
 		"a row dragged to the carried list is taken from the corpse, numbered as MUME counts")
 	inventory.operations.cancel()
-	# A get clears what RoomContents knows of the corpse; the tab stays, with what it was last seen to hold.
 	feed("MMapper.Char.Item", {"action": "get", "item": "a silver ring", "container": "the corpse of an orc"})
 	check(not inventory.model.tab_of(CORPSE_TAB).is_empty(), "the corpse's tab stays after a get from it")
+	check_corpse_renumbered()
+
+func check_corpse_renumbered() -> void:
+	corpse_listing()
+	await_deferred()
+	var held: Array = inventory.model.contents_of(CORPSE_TAB).get("items", [])
+	var sent_before: Array[String] = fresh()
+	inventory.room_contents.leave_corpse("The corpse of a wolf is lying here.", inventory.room_contents.server_id)
+	await_deferred()
+	check(inventory.window.shown_tab == "room|2.corpse", "the open tab stays with its corpse as another falls first: %s" % inventory.window.shown_tab)
+	check(held.size() == 2 and inventory.model.contents_of("room|2.corpse").get("items", []).size() == 2, "and still shows what lies in it")
+	check(inventory.model.tab_of(CORPSE_TAB).is_empty(), "the new corpse has no tab of its own unasked")
+	check(fresh().is_empty() and sent_before.is_empty(), "and nothing is asked of MUME for it")
+	room()
+	await_deferred()
+	inventory.window.shown_tab = CORPSE_TAB
 
 func window_status() -> String:
 	return inventory.window.status.text
