@@ -14,12 +14,13 @@ verification: {"scenario": "Press I right after a command, in a fight, and first
 topic_plan: "self"
 fast_check: "inventory_smoke quiet_read_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "handed-over"
 branch: "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d"
 worktree: "mume3d-hs-key"
 stage_note: "PLEASE LAND: landing gate green on the rented machine, 52 game tests and 29 Python modules"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d", "started": "2026-12-30T04:56:45Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "fable", "day": "2026-12-30", "sha": "1eb4c18dc8a6", "verdict": "land", "check": ["inventory_smoke", "quiet_read_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-inventory3-fable.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1776 — very long pause for the first time you open inventory. like 5 seconds at least
@@ -149,3 +150,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-30
 
 Decision recorded in ADR 0606: opening the inventory is the player's own command and both lists are read once after login. Code on branch fix/reports-red-1230, not yet run in Godot.
+
+## Independent review 2026-12-30 · 1eb4c18dc8a6 · fable
+
+- reviewer: fable
+- day: 2026-12-30
+- sha: 1eb4c18dc8a6
+- verdict: land
+- check: inventory_smoke, quiet_read_smoke
+- remaining: none
+- source: storage/tmp/hardening/review-inventory3-fable.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
