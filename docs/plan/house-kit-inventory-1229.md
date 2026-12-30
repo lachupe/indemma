@@ -4,6 +4,19 @@
 
 The user asked on 29 December, “Add this report to the house kit track, we need to continue with this mundaine task and switch all sides.”
 
+## Published world, 30 December 2026
+
+The first recount after wide1229b used the Git objects of world-b57018b5 at store 0cd24f8b41
+as pinned by main df6f5363f5. The shared Arch checkout still pointed to the earlier world at the time.
+All 30,057 rooms were present. The old side count fell from 6,705 to **zero**. Shell-only references
+also fell to zero and there were no unresolved keys. This verifies the baked side table only.
+
+**177 low walls remain** out of 214, including 161 elven low walls and 16 earth crests.
+Of these 39 are in the Rivendell frame and 13 on the Path over the Bruinen.
+Arch House kit owns the low-wall models. Keep checking openings and missing buildings as well.
+See `storage/topics/rv-outdoor-28/dec30/check-b57018b5/` on Arch for counts.json and remaining.tsv.
+The figures below are the earlier comparison baseline.
+
 ## Baseline and next action
 
 Installed client 4d478bd92e, world-f63629d3, before wide1229b. Of 30,057 rooms, 3,056 touch 6,705 legacy sides.
