@@ -11,6 +11,9 @@ requested_at: "2026-12-30T18:41:04Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "10947ad3"
 track: "Bugfixing"
+topic_plan: "self"
+fast_check: "offline measure of the model against the ground and the opening, and the gem tests"
+deep_check: "the request camera and 8345 facing west after the bake"
 ---
 
 # MAPEDIT.1814 — wolfgate needs to be a bit smaller, i would even say, inverted over Y axis, so that it is not that p
@@ -134,3 +137,5 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1814.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+Capture rooms: 8345
