@@ -21994,6 +21994,56 @@
    "state": "settled"
   },
   {
+   "id": "pointer.free",
+   "sees": "whether the mouse is free or held for looking: in first person, or third person with the mouse turning the camera, any window the player must answer (a dialog, a menu, a popup that takes the keyboard) frees it and looking resumes when the last one closes; a window that takes no keyboard (a tooltip) does not",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/dialog_stack.gd:needs_pointer",
+   "record": "",
+   "readers": [
+    "src/runtime/app/camera_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "Input\\.mouse_mode\\s*=[^=]|window is PopupMenu and window\\.visible",
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/runtime/world/mouse_look.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.2426: the camera's own list of popup menus deleted; MouseLook alone sets the mouse's mode",
+     "sample": [
+      "Input.mouse_mode = Input.MOUSE_MODE_CAPTURED",
+      "func(window: Window) -> bool: return window is PopupMenu and window.visible))"
+     ]
+    },
+    {
+     "pattern": "force_native\\s*=\\s*true|gui_embed_subwindows\\s*=\\s*false|embed_subwindows=false|use_native_dialog\\s*=\\s*true",
+     "files": [
+      "project.godot",
+      "src/**/*.gd",
+      "src/**/*.tscn"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.2426: a native window is not among the viewport's embedded ones and would leave the pointer held",
+     "sample": [
+      "window.force_native = true",
+      "window/subwindows/embed_subwindows=false",
+      "dialog.use_native_dialog = true"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/dialog_pointer_smoke.gd"
+   ],
+   "drawn_check": "tests/dialog_pointer_smoke.gd (in the game while looking: the consent and picture dialogs opened and closed, the pointer asked and the look read back)",
+   "ticket": "FIX.2426",
+   "state": "settled"
+  },
+  {
    "id": "player.race",
    "sees": "what race a player is drawn as, and so which body: what a whois or examine answer said (kept per name; whois outranks examine), else a title that is the race or house name, alone or followed by one of MUME's default level words in data/creature_catalogue.json (the room line's, else the one kept from a room line or who), else a race word of the name itself; the body is picked by name among that race's models",
    "stage": "game runtime",
