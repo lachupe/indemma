@@ -1092,7 +1092,8 @@ def rock_edge(f, X, Y):
 
 
 RIM_EVEN = 4         # passes of outline.smooth() over the normals the rim goes out along (walls())
-CAP_IN = 0.4         # units out from the wall's line (the field) where the cap begins, over the rim
+CAP_IN = 0.4
+BELOW = -1e4
 
 
 def onto_line(read, level, px, py, out_is_above):
@@ -1119,21 +1120,28 @@ def onto_line(read, level, px, py, out_is_above):
 
 def cap_mesh(f, CX, CY, CF, top, M, read):
     """(points, triangles) of the rock's cap: its own surface (`top` and `M`, rock_top()'s or hill_top()'s, `read`(x, y) at a point moved) from CAP_IN out from the
-    wall's line to the rock's edge (rock_edge() = EDGE_OUT), not over a built room. Both edges follow their lines (onto_line()): a cell with a corner between them is
-    kept, its corners past either line drawn back onto it."""
+    wall's line to the rock's edge (rock_edge() = EDGE_OUT), not over a built room: it ends on that room's side, cut there exactly. Both edges follow their lines
+    (onto_line()): a cell with a corner between them is kept, its corners past either line drawn back onto it."""
     inside = (M < EDGE_OUT) & (CF > CAP_IN)
     some = inside[:-1, :-1] | inside[1:, :-1] | inside[:-1, 1:] | inside[1:, 1:]
-    near = (M < EDGE_OUT + GRID * 1.5) & (CF > CAP_IN - GRID * 1.5) & (~in_built(f, CX, CY) | np.isfinite(open_plane(f, CX, CY)))
+    sides = [overhead.Slab(o.west * fields.CELL, o.south * fields.CELL, (o.west + o.width) * fields.CELL, (o.south + o.height) * fields.CELL, BELOW, True)
+             for o, _level, passing in f.beside_built if not passing]
+    own = np.zeros(CX.shape, bool)
+    for slab in sides:
+        own |= (CX >= slab.x0) & (CX <= slab.x1) & (CY >= slab.y0) & (CY <= slab.y1)
+    near = (M < EDGE_OUT + GRID * 1.5) & (CF > CAP_IN - GRID * 1.5) & (~in_built(f, CX, CY) | own | np.isfinite(open_plane(f, CX, CY)))
+    some &= ~(own[:-1, :-1] & own[1:, :-1] & own[:-1, 1:] & own[1:, 1:])
     v, tri = grid_mesh(CX, CY, top, near, True, some)
     if not len(tri):
         return v, tri
     px, py = v[:, 0].copy(), -v[:, 2]
     moved = np.zeros(len(px), bool)
-    past = rock_edge(f, px, py) > EDGE_OUT
+    free = ~in_built(f, px, py) | np.isfinite(open_plane(f, px, py))
+    past = free & (rock_edge(f, px, py) > EDGE_OUT)
     if past.any():
         px[past], py[past] = onto_line(lambda x, y: rock_edge(f, x, y), EDGE_OUT, px[past], py[past], True)
         moved |= past
-    short = f(px, py) < CAP_IN
+    short = free & (f(px, py) < CAP_IN)
     if short.any():
         px[short], py[short] = onto_line(f, CAP_IN, px[short], py[short], False)
         moved |= short
@@ -1141,7 +1149,7 @@ def cap_mesh(f, CX, CY, CF, top, M, read):
         v = v.copy()
         v[moved, 0], v[moved, 2] = px[moved], -py[moved]
         v[moved, 1] = read(px[moved], py[moved])
-    return v, tri
+    return overhead.pressed({"cap": (v, tri)}, sides)["cap"]
 
 
 HILL_LEVEL, HILL_FALL = 1.2, 3.5

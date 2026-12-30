@@ -356,6 +356,36 @@ class Banks(unittest.TestCase):
 
 
 
+class Tops(unittest.TestCase):
+    def test_the_rocks_top_runs_to_a_built_rooms_side_and_never_over_its_floor(self):
+        for (x, y), shift in zip(PLACES, (0.0, 0.0, 0.3 / 16.0), strict=True):
+            with self.subTest(at=(x, y), shift=shift):
+                cave = room(1, x, y)
+                cave.owner = "rough"
+                hall = built(2, x + 1 + shift, y, 0.0, 0)
+                p = place([cave, hall, room(3, x - 1, y), room(4, x, y + 1), room(5, x, y - 1)], [("1", "3"), ("1", "4"), ("1", "5")])
+                way(p, 1, "east", 2)
+                f = StoreyField(p, 0)
+                parts = mesh.build(f)
+                top = {name: facing(parts[name]) for name in ("cap", "rim", "bed")}
+                (cx, cy), (hx, hy) = hall.centre, hall.half
+                looked, lost = 0, []
+                for py in np.arange(cy - hy + 0.5, cy + hy - 0.4, 0.5):
+                    for off in (0.05, 0.15, 0.35, 0.6, 0.8, 1.0):
+                        at = np.array([cx - hx - off]), np.array([py])
+                        if f(*at)[0] <= mesh.CAP_IN + 0.05 or mesh.rock_edge(f, *at)[0] >= mesh.EDGE_OUT - 0.1:
+                            continue
+                        looked += 1
+                        if not seen(top, np.array([at[0][0], 40.0, -py]), np.array([0.0, -1.0, 0.0])):
+                            lost.append((round(float(py - cy), 2), off))
+                self.assertGreater(looked, 60)
+                self.assertEqual(lost, [])
+                v, _n, tri = parts["cap"]
+                points = v[tri].reshape(-1, 3)
+                over = (points[:, 0] > cx - hx + 0.001) & (points[:, 0] < cx + hx - 0.001) & (np.abs(-points[:, 2] - cy) < hy - 0.001)
+                self.assertFalse(over.any())
+
+
 class Sights(unittest.TestCase):
     def water(self, x, y, *more, links=(("1", "2"), ("2", "3"))):
         wet = [water_room(k, x, y + k - 1) for k in (1, 2, 3)]
