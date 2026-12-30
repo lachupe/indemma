@@ -68,6 +68,7 @@ func run() -> void:
 			"event": await figures_event()
 			"steps": await figures_steps()
 			"who": await figures_who()
+			"burst": await figures_burst()
 			"limits": await limits()
 			"over": await over()
 			"decks": await decks()
@@ -1205,3 +1206,55 @@ func draws_now() -> String:
 		cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(viewport) + RenderingServer.get_frame_setup_time_cpu())
 		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(viewport))
 	return "%d draws, cpu %.2f ms, gpu %.2f ms" % [int(median(draws)), median(cpu), median(gpu)]
+
+func burst_cost(chars: RoomChars, count: int) -> Array[float]:
+	var add: Array[float] = []
+	var change: Array[float] = []
+	var remove: Array[float] = []
+	for round_index: int in range(8):
+		var at: int = Time.get_ticks_usec()
+		for index: int in range(count):
+			chars.apply_add({"id": 900 + index, "name": "an orc", "type": "npc", "position": "standing"})
+		add.append(float(Time.get_ticks_usec() - at))
+		for frame: int in range(30):
+			await process_frame
+		at = Time.get_ticks_usec()
+		for index: int in range(count):
+			chars.apply_update({"id": 900 + index, "position": "resting" if round_index % 2 == 0 else "sitting"})
+		change.append(float(Time.get_ticks_usec() - at))
+		await process_frame
+		at = Time.get_ticks_usec()
+		for index: int in range(count):
+			chars.apply_remove(900 + index)
+		remove.append(float(Time.get_ticks_usec() - at))
+		for frame: int in range(90):
+			await process_frame
+	return [median(add), median(change), median(remove)] as Array[float]
+
+func figures_burst() -> void:
+	var made: Array = await stage()
+	if made.is_empty():
+		return
+	var app: Node3D = made[0]
+	var studio: DemoStudio = made[1]
+	var list: Array = []
+	for index: int in range(ARRIVALS.size()):
+		list.append({"id": 100 + index, "name": ARRIVALS[index], "type": "npc", "position": "standing"})
+	studio.send([ProtocolFrames.frame(Protocol.ROOM_CHARS_SET, list)], false)
+	await create_timer(6.0).timeout
+	var chars: RoomChars = app.room_chars
+	await burst_cost(chars, 10)
+	for count: int in [1, 5, 10, 20]:
+		say("burst%d_add_update_remove_usec" % count, await burst_cost(chars, count))
+	for source: Signal in [chars.people_changed, chars.occupant_added, app.occupants.drawn_changed, app.occupants.figure_drawn]:
+		for connection: Dictionary in source.get_connections():
+			var listener: Callable = connection["callable"]
+			var owner: Object = listener.get_object()
+			var script: Script = owner.get_script() as Script if owner != null else null
+			var name: String = "%s: %s %s" % [source.get_name(), script.resource_path.get_file() if script != null else str(owner), listener.get_method()]
+			var whole: Array[float] = await burst_cost(chars, 10)
+			source.disconnect(listener)
+			var without: Array[float] = await burst_cost(chars, 10)
+			source.connect(listener, int(connection["flags"]))
+			say("burst10_listener", "%s: add %d of %d, update %d of %d, remove %d of %d" % [name, whole[0] - without[0], whole[0],
+				whole[1] - without[1], whole[1], whole[2] - without[2], whole[2]])
