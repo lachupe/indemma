@@ -5,18 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
 verification: {"scenario": "On Mobile with Enhanced glow, at the smallest window and render scale 0.5, the game and both dev probes log no glow mip, unused-attachment or null-pipeline line"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Rule test in tests/subviewport_jobs_smoke.gd against the engine's mip rule"
 deep_check: "One Mobile start on the test machine at the smallest window and scale 0.5, plus both dev probes on Mobile"
 track: "Bugfixing"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1230c@20e4c526b1bcc6c35fee3bb14618cc363378d6d1"
-worktree: "mume3d-bf-1784"
-stage_note: "Landing gate green; PLEASE LAND sent 2026-12-30"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230c@20e4c526b1bcc6c35fee3bb14618cc363378d6d1", "started": "2026-12-30T05:59:11Z"}
+implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "land/release-060"
+worktree: "indemma-landing"
+assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "indemma-landing", "branch": "land/release-060", "started": "2026-12-30T06:47:33Z"}
 ---
 
 # FIX.1432 — Mobile with Enhanced glow: a game window whose 3D size is under 256 px on its long side reads past the glow buffer's last mip every frame
