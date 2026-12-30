@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "An effect whose start was seen stands as a row in the lower right with its time on it against the usual time; its tooltip says the community time; a trouble never folds for it"}
+topic_plan: "self"
+fast_check: "tests/effects_strip_smoke.gd"
+deep_check: "tests/hud_lower_right_smoke.gd"
 ---
 
 # FEAT.908 — Effects that last stand as notifications in the lower right corner with a timer ticking up against the expected time
