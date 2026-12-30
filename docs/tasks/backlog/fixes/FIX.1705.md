@@ -11,11 +11,12 @@ verification: {"scenario": "the acceptance points hold in a test that is red bef
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1705-gem-slices-1229"
 worktree: "mume3d-bf-1705"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1705", "branch": "fix/1705-gem-slices-1229", "started": "2026-12-29T21:59:29Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "149a2758db4b", "verdict": "land", "check": ["gem_ready_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-176.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1705 — Entering room 117061 holds the main thread 439 ms while its large model is stood
@@ -58,3 +59,14 @@ Blockers / unverified: <explicit, or none>
 ## Evidence and scope
 
 Measured on main on the rented machine, run main-1225-023519: the stage room.gems of room 117061 takes 439 ms in one frame on entry. By reading, not by profile: GemStand.stand() does hang_gates, leaves, floor gems and parts in one go. Outcome wanted: no long frame from room.gems on the first entry; the blocking-call limit is not raised. Way: split the work into slices, or build the pieces ahead on a worker, as the castle's draft does on feat/outside-forts-1224 (land that first and reuse it). Check: batch_captures #view 117061, first entry, several runs before and after.
+
+## Independent review 2026-12-30 · 149a2758db4b · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 149a2758db4b
+- verdict: land
+- check: gem_ready_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-176.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
