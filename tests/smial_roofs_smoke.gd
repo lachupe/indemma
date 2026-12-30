@@ -210,7 +210,15 @@ func model_checks(roof: MapRoof, label: String) -> void:
 			and drawn.size.y >= Smial.EDGE_HEIGHT, "%s: the model covers the rooms and stands over their walls: %s over %s"
 			% [label, drawn, rooms_box])
 	else:
-		var off: Vector3 = drawn.get_center() - rooms_box.get_center()
+		var own := Rect2()
+		for at: int in mini(roof.rooms.size(), roof.cells.size()):
+			var id: String = str(roof.rooms[at])
+			if not roof.cells[at] in roof.covered_cells or not MapRoof.stood_on(roof.house, id):
+				continue
+			var rect: Rect2 = RectIndex.authored_rect(roof.map_catalogue.layout, id)
+			own = rect if own.size == Vector2.ZERO else own.merge(rect)
+		var middle: Vector2 = (own.get_center() - Vector2(anchor.x, anchor.y)) * Grid.SIZE
+		var off := Vector3(drawn.get_center().x - middle.x, 0.0, drawn.get_center().z + middle.y)
 		check(Vector2(off.x, off.z).length() < 0.1 and drawn.size.y >= Smial.EDGE_HEIGHT,
 			"%s: the hand's model stands in the middle of its rooms, over their walls: %s over %s" % [label, drawn, rooms_box])
 	if roof.on_land():
