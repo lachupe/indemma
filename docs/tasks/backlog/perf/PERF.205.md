@@ -261,3 +261,7 @@ First arrival in a town: perf/205-wall-frames-1230 @ 16ef1bb4bf handed over. A k
 ## Note 2026-12-30
 
 Correction to the first-arrival figure of perf/205-wall-frames-1230: 366 to 313 ms was measured with a brand-new explorer (--discovery), who has one room drawn. Repeated with the whole map known, room 117078, headless on the rented machine: arrival frame 275, 277, 297, 307 ms before (median 287), 235, 248, 254 ms after (median 248); walls under the body 187 to 151 ms. Four runs before, three after: the fourth run after ended with signal 11 while the main thread built a cave mesh in the start room (CaveShellMeshes.add_batch, GpuReadback.add_shown), before the walk to Bree and in code the branch does not touch; it looks like the engine's headless fault of FIX.2257, not proven.
+
+## Note 2026-12-30
+
+Arrival surroundings: perf/205-surround-ask-1230@27f4d01483 handed over. The rock and shell questions ask the land file's header: Bree 13.7 -> 0 ms, Grey Havens 23.0 -> 0 ms, way out in sight 5.1 -> 0.1 ms (headless, fast machine). The whole arrival frame shows no gain yet (Bree about 290 ms, Grey Havens 148 ms); left there: doorways, the first sky read, the rooms loop.
