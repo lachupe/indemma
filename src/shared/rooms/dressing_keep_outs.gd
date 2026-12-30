@@ -11,6 +11,9 @@ const DECK_LANE: float = 1.2
 const LADDER_ROOM: float = 0.6
 const TRUNK_SHARE: float = 0.07
 const BARK_GAP: float = 0.1
+const CROWN_BASE: float = 0.45
+const HEAD_ROOM: float = 2.5
+const LIFT_MOST: float = 2.0
 
 var roads: Dictionary = {}
 var kept_clear: Array[Rect2] = []
@@ -171,7 +174,10 @@ func drop_under_roofs(groups: Dictionary[String, Array], light: bool) -> void:
 func standing_under_roofs(group: String, poses: Array, light: bool) -> Array[int]:
 	var out: Array[int] = []
 	var judged: bool = not (roofed.is_empty() and flets.is_empty()) and is_tree(group, light)
+	var through: bool = judged and group.contains(THROUGH_DECKS)
 	for i: int in range(poses.size()):
+		if through:
+			poses[i] = lifted_over_decks(group, poses[i], light)
 		if not judged or not under_a_roof(group, poses[i], light):
 			out.append(i)
 	return out
@@ -191,9 +197,27 @@ func under_a_roof(group: String, at: Transform3D, light: bool) -> bool:
 			if meets(flet["rect"], span, point, crown, rise, top):
 				return true
 		elif top > span.x and rise < span.y \
-				and in_the_way(deck_spot(point, flet["middle"], flet["dims"]), trunk_radius(top - rise), flet["ladder"]):
+				and in_the_way(deck_spot(point, flet["middle"], flet["dims"]), trunk_radius(NatureKit.height_of(group, light) * at.basis.x.length()), flet["ladder"]):
 			return true
-	return false
+	return through and lift_needed(group, at, light) > LIFT_MOST
+
+func lift_needed(group: String, at: Transform3D, light: bool) -> float:
+	var crown: float = PiecePlacer.footprint(group, maxf(at.basis.x.length(), at.basis.z.length()), light)
+	var point := Vector2(middle.x + at.origin.x / Grid.SIZE * drawn.x, middle.y - at.origin.z / Grid.SIZE * drawn.y)
+	var rise: float = floor_height + at.origin.y
+	var tall: float = NatureKit.height_of(group, light) * at.basis.y.length()
+	var out: float = 1.0
+	for flet: Dictionary in flets:
+		var deck: float = (flet["span"] as Vector2).x
+		if rise + tall > deck and rise < deck and on_deck(deck_spot(point, flet["middle"], flet["dims"]), crown):
+			out = maxf(out, (deck + HEAD_ROOM - rise) / (tall * CROWN_BASE))
+	return out
+
+func lifted_over_decks(group: String, at: Transform3D, light: bool) -> Transform3D:
+	var lift: float = lift_needed(group, at, light)
+	if lift > 1.0 and lift <= LIFT_MOST:
+		at.basis.y *= lift
+	return at
 
 func meets(rect: Rect2, span: Vector2, point: Vector2, crown: float, rise: float, top: float) -> bool:
 	if top <= span.x or rise >= span.y:

@@ -22,9 +22,10 @@ static func trunks_of(catalogue: MapCatalogue, room: String, site: DressingSite,
 		for i: int in rows.own:
 			var offset: int = i * rows.stride
 			var tall: float = natural * Vector3(rows.laid[offset + 1], rows.laid[offset + 5], rows.laid[offset + 9]).length()
+			var girth: float = natural * Vector3(rows.laid[offset], rows.laid[offset + 4], rows.laid[offset + 8]).length()
 			var point := middle + Vector2(rows.laid[offset + 3], -rows.laid[offset + 11]) / Grid.SIZE * drawn
 			var top: float = floor_height + rows.laid[offset + 7] + tall
-			out.append(Vector4(point.x, point.y, DressingKeepOuts.trunk_radius(tall), top))
+			out.append(Vector4(point.x, point.y, DressingKeepOuts.trunk_radius(girth), top))
 	return out
 
 static func spared_by(catalogue: MapCatalogue, room: String, kind: String) -> String:
