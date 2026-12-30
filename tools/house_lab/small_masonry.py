@@ -14,10 +14,10 @@ UP = np.array([0.0, 1.0, 0.0])
 MOSS = np.array([0.36, 0.38, 0.25])
 
 
-def worn(tone: np.ndarray, high: float, rng: random.Random, spread: float = 0.13) -> np.ndarray:
+def worn(tone: np.ndarray, high: float, rng: random.Random, spread: float = 0.075) -> np.ndarray:
     held = tone * (1.0 + rng.uniform(-spread, spread * 0.8))
-    if rng.random() < 0.1:
-        held = held * 0.8
+    if rng.random() < 0.07:
+        held = held * 0.87
     foot = max(0.0, 1.0 - high / FOOT_TALL)
     return small_streets.mix(held * (1.0 - (1.0 - FOOT) * foot), MOSS, 0.3 * foot * rng.random())
 
@@ -130,7 +130,7 @@ def stone_house(builder, spot: tuple[float, float], size: tuple[float, float], t
                 if lod == 0 and rng.random() < 0.06:
                     tone = small_streets.mix(tone, MOSS, 0.45)
                 if patched and side == hole[0] and abs(i - hole[1]) <= 1 and j == hole[2]:
-                    tone = look["wood"] * 1.15
+                    tone = small_streets.mix(tone, look["wood"], 0.45)
                 low, high = ridge - fall * c0 + thick, ridge - fall * c1 + thick
                 frame.face(builder, [put(a0, low, side * c0), put(a1, low, side * c0), put(a1, high, side * c1), put(a0, high, side * c1)], tone, (0, 1, 0))
         if lod == 0:
