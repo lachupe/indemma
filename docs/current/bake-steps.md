@@ -507,6 +507,8 @@ for the whole map each run; the log has a line for each part. To see what a tile
   (`Grounds.way_record()`), and `LandLayout.edge()` stops the step if one asks for them. The game's copy, step 8's, keeps them.
   The rooms of the cave shells come from 6c's pieces, as in 8s: such a room keeps its floor level to its sides and the room beside it
   climbs or falls to that floor, so the relief kept here is the one the game draws.
+  A stair to the room beside, through a doorway in the wall they share, begins in that doorway and climbs under the upper room, with
+  a door or without (`ground_plan.behind_side()`); without a door it keeps its place where the lower floor already rises to the upper one.
 - **Writes**: `way_end`, `way_reads`, read by 7k, 8s and 8w; `land.baked_ground`, whose relief 7s reads.
 - **Redo**: per room from `way_reads`; the layout runs whole in Python each time (about 30 s). A changed edge, door or side row does not
   wake it: of the edges it reads the land's answers alone (`BASE_INPUTS`). A change in the code the step ran decides every room again, on
