@@ -511,10 +511,11 @@ func wall_fall(window: MapWindow, field: GroundField, id: String, side: int, ent
 		foot = basin_foot(FrameLandFile.of(window.catalogue), frame, edge, out, basin, window.origin)
 	else:
 		var middle_y: float = placed.origin.y if sheet else ground_y(window, field, id, placed * Vector3.ZERO)
+		var level: bool = sheet or (is_water(window.catalogue, id) and not is_nan(middle_y))
 		var from: float = half - WALL_SINK * scale / (placed.basis * normal).length()
 		while from > half * 0.25:
 			var point: Vector3 = placed * (normal * from + shift)
-			var y: float = middle_y if sheet else ground_y(window, field, id, point)
+			var y: float = middle_y if level else ground_y(window, field, id, point)
 			if not is_nan(y) and (is_nan(middle_y) or absf(y - middle_y) <= WALL_LEVEL * scale):
 				foot = Vector3(point.x, y, point.z)
 				break
@@ -1041,6 +1042,9 @@ static func path_of(fall: Dictionary) -> PackedVector3Array:
 	var out: Vector3 = fall["out"]
 	var drop: float = float(fall["drop"])
 	var push: float = (PUSH + PUSH_PER_DROP * drop) * scale
+	var lean: float = TypedRead.num(fall, "lean")
+	if lean > 0.0:
+		push = maxf(push, lean * (drop + SINK * scale) + (SLOPE_STEP * Grid.SIZE + LIFT) * scale)
 	line.append(lip - out * WaterReachesScript.ROLL_BACK * scale + Vector3.UP * WaterReachesScript.ROLL_OVER)
 	for row: int in range(ROWS + 1):
 		var v: float = float(row) / ROWS
