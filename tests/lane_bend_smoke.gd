@@ -52,6 +52,10 @@ func street_lots() -> void:
 		check(lot.size == Vector2.ONE and lot.get_center() == street.get_center() + delta, "A plot keeps its size and touches a narrow street")
 		check(not RoomTown.adjoining_lot(street, (side + 1) % 4).has_area(), "A short frontage has no full plot")
 
+	var hall := RoomTown.adjoining_lot(Rect2(1, 0, 1, 0.75), Grid.SIDES.find("north"), 0.0, 24.0)
+	var wing := RoomTown.adjoining_lot(Rect2(2.25, 1, 0.75, 1), Grid.SIDES.find("west"), 0.0, 4.0)
+	check(hall == Rect2(1, 0.75, 1, 1.5) and wing == Rect2(hall.end.x, 1, 0.25, 1), "Adjacent lots meet along a shared side")
+
 func verge_clearance() -> void:
 	for side: int in range(4):
 		var axis := side % 2

@@ -218,9 +218,16 @@ class TharbadDetailsTest(unittest.TestCase):
         plot = plots["mume:3061762"]
         self.assertEqual(plot["side"], "north")
         self.assertEqual(plot["design"], "white_house")
-        house = ring[plot["design"]]
-        stretch_xz = 0.85
-        centre_x = -16.0
+        wing = plots[key]
+        self.assertEqual(wing["side"], "west")
+        house = ring[wing["design"]]
+        dims = self.layout[key]["size"]["cells"]
+        edge = -dims[0] * tharbad_details.ROOM_HALF
+        depth = wing.get("depth_m", 16)
+        stretch_z = 1.0 if wing.get("fill") else 0.85
+        stretch_x = stretch_z * depth / 16
+        centre_x = edge - depth / 2
+        gate_x = edge + row["hand"][0]["off"] * dims[0]
         east_walls = [
             p for p in house["placements"]
             if p["key"].startswith("east/")
@@ -228,25 +235,26 @@ class TharbadDetailsTest(unittest.TestCase):
             and float(p["origin"][1]) < 4.15
         ]
         self.assertTrue(east_walls)
-        wall_outer_x = max(centre_x + stretch_xz * (float(p["origin"][0]) + 0.5 * float(p["size"][2])) for p in east_walls)
-        wall_inner_x = min(centre_x + stretch_xz * (float(p["origin"][0]) - 0.5 * float(p["size"][2])) for p in east_walls)
+        wall_outer_x = max(centre_x + stretch_x * (float(p["origin"][0]) + 0.5 * float(p["size"][2])) for p in east_walls)
+        wall_inner_x = min(centre_x + stretch_x * (float(p["origin"][0]) - 0.5 * float(p["size"][2])) for p in east_walls)
         shutters = [p for p in house["placements"] if p["key"] in ("east/6-10/shutter-l", "east/6-10/shutter-r")]
         self.assertEqual(len(shutters), 2)
         raw_shutter_reach = max(abs(float(p["origin"][2])) + 0.5 * float(p["size"][0]) for p in shutters)
-        scaled_shutter_reach = raw_shutter_reach * stretch_xz
+        scaled_shutter_reach = raw_shutter_reach * stretch_z
         window_boxes = [p for p in house["placements"] if p["key"].startswith("east/6-10/") and p["shape"] == "box"]
         self.assertTrue(window_boxes)
-        window_max_x = max(centre_x + stretch_xz * (float(p["origin"][0]) + 0.5 * float(p["size"][2])) for p in window_boxes)
+        window_max_x = max(centre_x + stretch_x * (float(p["origin"][0]) + 0.5 * float(p["size"][2])) for p in window_boxes)
         for item in row["hand"]:
             self.assertEqual(overlay_check.exact_hand_error(item), "")
             self.assertEqual(item["prop"], "wall_relief")
-        boxes = self._world_boxes(key)
+        boxes = self._world_boxes(key, dims)
         self.assertEqual(len(boxes), 1)
         _name, lo, hi = boxes[0]
         self.assertGreater(float(lo[0]), wall_inner_x)
         self.assertLess(float(lo[0]), wall_outer_x)
-        self.assertGreater(float(hi[0]), -8.00)
-        self.assertLess(float(hi[0]), -7.40)
+        self.assertGreater(float(hi[0]), edge)
+        lane = _load("data/house_kit/street_widths.json")["11502"]
+        self.assertLess(float(hi[0]), -lane["centre"] / 2)
         self.assertAlmostEqual(float(lo[1]), 0.0, places=4)
         self.assertLess(float(hi[1]), 4.15)
         mesh = part_mesh.read(ASSETS / "alley-west-gate.glb")
@@ -264,8 +272,8 @@ class TharbadDetailsTest(unittest.TestCase):
         self.assertGreater(min(abs(x) for x in pier_xs), scaled_shutter_reach)
         self.assertLess(max(abs(x) for x in pier_xs), 3.40)
         self.assertTrue(leaf_xs)
-        self.assertGreater(-8.0 + min(leaf_xs), window_max_x + 0.50)
-        for x in (-4.5, -2.5, 0.0, 2.5, 4.5):
+        self.assertGreater(gate_x + min(leaf_xs), window_max_x + 0.50)
+        for x in (-lane["centre"] / 2, -2.5, 0.0, 2.5, lane["centre"] / 2):
             for z in (-7.5, -4.0, 0.0, 4.0, 7.5):
                 self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (x, 0.0, z)), (x, z))
 

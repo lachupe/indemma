@@ -47,7 +47,7 @@
   "3922": {"axis":"ns","centre":3.1,"north":3.6,"south":4.8,"fronts":{"east":"market_house"},"worn_lane":true,"source":"Craftsmen’s Alley past the tailor, opening onto Jester’s Corner, estimated"},
   "11511": {"axis":"ns","south":4.2,"centre":3.8,"north":3.6,"source":"Shadows’ Street beside the mansion along the west wall, estimated"},
   "11518": {"axis":"ns","south":3.6,"centre":3.4,"north":4.2,"source":"Shadows’ Street between the west wall and red marks, opening north to the turn, estimated"},
-  "11502": {"axis":"ns","centre":9.6,"source":"Sharp Knife Alley between the city wall and the west gate, estimated"},
+  "11502": {"axis":"ns","centre":8.0,"source":"Sharp Knife Alley between the city wall and the west gate, estimated"},
   "11515": {"axis":"ew","centre":9.2,"source":"Black Blood Alley between looming houses, opening onto Main Street, estimated"},
   "11548": {"axis":"ew","centre":5.0,"west":5.2,"east":4.4,"fronts":{"north":"alley_house"},"source":"Snake Alley turning from the small square, estimated"},
   "11549": {"axis":"ew","west":4.4,"centre":5.0,"east":5.2,"fronts":{"north":"alley_house"},"source":"Snake Alley turns south outside the bakery, estimated"},

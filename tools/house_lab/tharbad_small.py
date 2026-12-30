@@ -71,16 +71,17 @@ def gem_row() -> dict:
     return next(row for row in hand_layers.gems() if row["id"] == "gem.tharbad")
 
 
-def adjoining_lot(x, y, width, depth, side, inset_m=0):
+def adjoining_lot(x, y, width, depth, side, inset_m=0, depth_m=16):
     dx, dy = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}[side]
     if (depth if dx else width) != 1:
         raise ValueError(f"street plot needs a full frontage on {side}")
-    west = x + (width if dx > 0 else dx)
-    south = y + (depth if dy > 0 else dy)
+    if not 0 <= 2 * inset_m < min(16, depth_m):
+        raise ValueError(f"invalid plot inset {inset_m} or depth {depth_m}")
+    w, h = (depth_m / 16, 1) if dx else (1, depth_m / 16)
+    west = x + (width if dx > 0 else dx * w)
+    south = y + (depth if dy > 0 else dy * h)
     inset = inset_m / 16
-    if not 0 <= inset < 0.5:
-        raise ValueError(f"invalid plot inset {inset_m}")
-    return [west + inset, south + inset, west + 1 - inset, south + 1 - inset]
+    return [west + inset, south + inset, west + w - inset, south + h - inset]
 
 
 def street_buildings(rooms: dict) -> list[dict]:
@@ -97,7 +98,7 @@ def street_buildings(rooms: dict) -> list[dict]:
         side = plot["side"]
         if (level, height) != (0, 0) or any(exit.dir == side and exit.to for exit in owner.exits):
             raise ValueError(f"street plot on ineligible room {key}")
-        rect = adjoining_lot(x, y, width, depth, side, plot.get("inset_m", 0))
+        rect = adjoining_lot(x, y, width, depth, side, plot.get("inset_m", 0), plot.get("depth_m", 16))
         for room in rooms.values():
             rx, ry, rw, rd, level = room[:5]
             if -1 <= level <= 2 and gap(rect, (rx, ry, rx + rw, ry + rd)):

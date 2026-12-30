@@ -799,7 +799,7 @@
    ],
    "origin": "hand",
    "held_by": "house",
-   "evidence": "Tharbad block A: each house is 16x16 m and fills its block, so the house closes the side and no low wall is laid (House kit's answer, board e8a5c0cb4b15, FIX.1632). The side stays closed as a drystone wall for the player and the checks; only the drawing goes."
+   "evidence": "Tharbad block A: MAPEDIT.1804 fits a 16 by 24 m white hall and a 4 by 16 m gate wing inside the block, so the house closes the side and no low wall is laid (House kit's answer, board e8a5c0cb4b15, FIX.1632). The side stays closed as a drystone wall for the player and the checks; only the drawing goes."
   },
   "tharbad-house-fills-block-b": {
    "kind": "wall",
