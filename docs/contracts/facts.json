@@ -7546,7 +7546,7 @@
   },
   {
    "id": "link.late_drawing",
-   "sees": "when the room's people are drawn after MUME speaks: the text, the room card and the player's own step are in the frame that reads them; the figures, where they stand and the things on the floor follow in the next frame, in MUME's order, and a room left again before then is never drawn. A reader that needs a figure sooner (a blow, a social, a click) gets the crowd up to date first, so nobody reads an old one",
+   "sees": "when the room's people are drawn after MUME speaks: the text, the room card and the player's own step are in the first picture of the frame that reads them, drawn before the world runs; the figures, where they stand and the things on the floor follow after that picture (in the next frame when no position came), in MUME's order, and a room left again before then is never drawn. A reader that needs a figure sooner (a blow, a social, a click) gets the crowd up to date first, so nobody reads an old one",
    "stage": "game runtime",
    "owner": "src/runtime/core/late_work.gd:LateWork",
    "record": "",
@@ -10926,7 +10926,7 @@
   },
   {
    "id": "input.send_delay",
-   "sees": "how long the client takes from a button pressed (a key, a mouse button) to the command's bytes written to MUME's socket by the link's thread (the WebSocket: the frame handed to the socket). The press has no time stamp of its own, so it counts from the last time the game looked for input before it: the most it can have been. The part from the game seeing the press to the hand-over is told apart (handle_us). The last 512 sends' median, 95th and worst, how many left a frame after their input (send_late), and how many left more than one frame after their input (send_skipped); at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
+   "sees": "how long the client takes from a button pressed (a key, a mouse button) to the command's bytes written to MUME's socket by the link's thread (the WebSocket: the frame handed to the socket). The press has no time stamp of its own, so it counts from the last time the game looked for input before it (as the frame begins, after its early picture and after its last node's work: KeyLook): the most it can have been. The part from the game seeing the press to the hand-over is told apart (handle_us). The last 512 sends' median, 95th and worst, how many left a frame after their input (send_late), and how many left more than one frame after their input (send_skipped); at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
    "stage": "game runtime",
    "owner": "src/runtime/core/delay_meter.gd:DelayMeter",
    "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns; recent peaks in play records and View > Frame times",

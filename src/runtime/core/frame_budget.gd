@@ -37,6 +37,8 @@ var tells_long: bool = true
 var target_held_usec: int = SLICE_CAP_USEC
 var base_held_usec: int = 0
 var filling: bool = false
+var draws_early: bool = false
+var early_usec: int = -1
 var _slice: int = SLICE_CAP_USEC
 var _frame: int = -1
 var _frame_started: int = 0
@@ -144,7 +146,7 @@ func unwatch() -> void:
 
 func _on_process_frame() -> void:
 	roll()
-	delays.looked(Time.get_ticks_usec())
+	delays.looked(Time.get_ticks_usec(), Engine.get_process_frames())
 	mark_flush_begin.call_deferred()
 	if not RenderingServer.render_loop_enabled:
 		delays.unseen()
@@ -154,9 +156,13 @@ func _on_window_input(event: InputEvent) -> void:
 		delays.input(Time.get_ticks_usec(), Engine.get_process_frames())
 
 func _on_post_draw() -> void:
+	if draws_early:
+		early_usec = Time.get_ticks_usec() - _frame_started
 	delays.drawn(Time.get_ticks_usec())
 
 func _on_pre_draw() -> void:
+	if draws_early:
+		return
 	_now_lock.lock()
 	_drawn_at = Time.get_ticks_usec()
 	_drawn_frame = Engine.get_process_frames()
@@ -613,6 +619,9 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 		"unclosed": _unclosed, "mismatched": _mismatched,
 		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) - _nodes_at_start,
 		"memory": int(Performance.get_monitor(Performance.MEMORY_STATIC)) - _memory_at_start}
+	if early_usec >= 0:
+		last_frame["early_usec"] = early_usec
+	early_usec = -1
 	var draw_clock: int = _ran_at_draw if ran_at_draw == -2 else ran_at_draw
 	var held: int = held_usec(work_usec, draw_clock if work_usec >= 0 else -1, end_clock[0] if end_clock.size() > 0 else -1)
 	last_frame["held_usec"] = held
@@ -818,6 +827,8 @@ func note_long(frame_usec: int, work_usec: int, cap_usec: int, over: bool) -> vo
 		line["pacing"] = pacing.reason
 	if TypedRead.int_of(last_frame, "held_usec", -1) >= 0:
 		line["held_ms"] = snappedf(TypedRead.int_val(last_frame["held_usec"]) / 1000.0, 0.01)
+	if last_frame.has("early_usec"):
+		line["early_ms"] = snappedf(TypedRead.int_val(last_frame["early_usec"]) / 1000.0, 0.01)
 	if cores.core >= 0:
 		line["core"] = cores.core
 		line["core_kind"] = cores.kind_of(cores.core)

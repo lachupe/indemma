@@ -7,6 +7,8 @@ const SERVERS: Dictionary[String, int] = {"1": 701, "2": 702}
 var failed: bool = false
 var app: MapExplorer
 var link: OfflineLink
+var pictures: Array[bool] = []
+var current_turn: int = -1
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -35,7 +37,7 @@ func step_into(room: String, way: String) -> Array[Array]:
 	return [[Protocol.CHAR_VITALS, {"mp": 80 - int(room)}], [Protocol.EVENT_MOVED, {"dir": way}],
 		[Protocol.ROOM_INFO, {"id": SERVERS[room], "name": "Street " + room, "desc": "A street."}],
 		[Protocol.ROOM_CHARS_SET, people_of(room)],
-		[Protocol.MMAPPER_TERMINAL_OUTPUT, {"text": "Street %s\r\n" % room, "source": "mud", "goAhead": false}],
+		[Protocol.MMAPPER_TERMINAL_OUTPUT, {"text": "Street %s, turn %d\r\n" % [room, current_turn], "source": "mud", "goAhead": false}],
 		[Protocol.GROUP_UPDATE, {"id": 1, "mapid": int(room)}],
 		[Protocol.MMAPPER_MAP_POSITION, {"serverId": SERVERS[room]}],
 		[Protocol.CHAR_VITALS, {"mp": 70 - int(room)}],
@@ -53,6 +55,13 @@ func in_a_frame(packages: Array[Array]) -> void:
 func drawn_in(room: String) -> bool:
 	var ids: Array[int] = app.occupants.views.keys()
 	return ids.size() == PEOPLE and ids.all(func(id: int) -> bool: return floori(id / 100.0) == int(room))
+
+func note_picture() -> void:
+	pictures.append(link.late.waiting() and app.window.budget.draws_early and shown_in_log("turn %d" % current_turn))
+
+func shown_in_log(words: String) -> bool:
+	return app.console.find_children("*", "RichTextLabel", true, false).any(func(label: RichTextLabel) -> bool:
+		return label.is_visible_in_tree() and label.get_parsed_text().contains(words))
 
 func run() -> void:
 	root.size = Vector2i(1280, 800)
@@ -81,16 +90,21 @@ func run() -> void:
 	link.feed(step_into("1", "west"))
 	await settle(3)
 	check(drawn_in("1"), "the first room's people are drawn")
+	app.early_picture.may_draw = func() -> bool: return true
+	RenderingServer.frame_post_draw.connect(note_picture)
 	for turn: int in 4:
 		var room: String = "2" if turn % 2 == 0 else "1"
 		await process_frame
 		link.late.forced = 0
+		pictures.clear()
+		current_turn = turn
 		in_a_frame(step_into(room, "east" if room == "2" else "west"))
 		check(link.late.forced == 0, "step %d: nothing in the client asks for the people while MUME's text is being read" % turn)
 		check(link.late.waiting(), "step %d: the people wait for the next frame" % turn)
 		check(app.body_view.body_room == room and app.actor.moving(), "step %d: the player walks in the frame of the text" % turn)
 		await process_frame
-		link.late.catch_up()
-		check(drawn_in(room), "step %d: the next frame draws room %s's people" % [turn, room])
+		check(not pictures.is_empty() and pictures[0], "step %d: a picture with the text comes before the people and the world" % turn)
+		check(drawn_in(room), "step %d: room %s's people stand when the frame ends" % [turn, room])
+	RenderingServer.frame_post_draw.disconnect(note_picture)
 	print("late step smoke " + ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)

@@ -18,6 +18,7 @@ var _samples: Dictionary[String, PackedInt64Array] = {SEND: PackedInt64Array(), 
 var _next: Dictionary[String, int] = {SEND: 0, SHOW: 0, TEXT: 0, ROOM: 0}
 var _peaks: Dictionary[String, int] = {SEND: -1, SHOW: -1, TEXT: -1, ROOM: -1}
 var _looked_at: int = -1
+var _looked_frame: int = -1
 var _pressed_at: int = -1
 var _leaving: bool = false
 var _package_at: int = -1
@@ -58,6 +59,16 @@ static func note_left(pressed_usec: int, wrote_usec: int) -> void:
 	if meter != null:
 		meter.add(SEND, wrote_usec - pressed_usec)
 
+static func note_looked() -> void:
+	var meter: DelayMeter = of_frame()
+	if meter != null:
+		meter.looked(Time.get_ticks_usec(), Engine.get_process_frames())
+
+static func note_looked_again() -> void:
+	var meter: DelayMeter = of_frame()
+	if meter != null:
+		meter.looked_again(Time.get_ticks_usec())
+
 static func note_drain() -> void:
 	var meter: DelayMeter = of_frame()
 	if meter != null:
@@ -79,7 +90,12 @@ static func note_backlog() -> void:
 	if meter != null:
 		meter.waits()
 
-func looked(now_usec: int) -> void:
+func looked(now_usec: int, frame: int) -> void:
+	if frame != _looked_frame:
+		_looked_frame = frame
+		_looked_at = now_usec
+
+func looked_again(now_usec: int) -> void:
 	_looked_at = now_usec
 
 func input(now_usec: int, frame: int) -> void:
@@ -204,6 +220,7 @@ func clear() -> void:
 	backed_up = false
 	_drained_at = -1
 	_looked_at = -1
+	_looked_frame = -1
 	for path: String in PATHS:
 		_samples[path] = PackedInt64Array()
 		_next[path] = 0

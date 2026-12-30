@@ -55,11 +55,8 @@ func heartbeat() -> void:
 	root.add_child(link)
 	PackageRouter.of(link).on_terminal(func(text: String, _source: String, _go_ahead: bool) -> void: shown.append(text))
 	PackageRouter.of(link).on_terminal(budget.delays.terminal_output)
-	check(link.process_priority < 0, "the link runs first in the frame: priority %d" % link.process_priority)
-	for node: Node in processing(root):
-		if node != link and not node is FrameMarks:
-			check(node.process_priority > link.process_priority,
-				"%s runs after the link: %d against %d" % [node.get_path(), node.process_priority, link.process_priority])
+	check(not link.is_processing() and process_frame.get_connections().any(func(entry: Dictionary) -> bool: return (entry["callable"] as Callable).get_object() == link),
+		"the link drains when the frame begins, before any node runs")
 	link.open()
 	if not await await_until(func() -> bool:
 			if mume == null and server.is_connection_available():
@@ -96,6 +93,7 @@ func heartbeat() -> void:
 			if text.contains("The Prancing Pony"):
 				return true
 		return false
+	await process_frame
 	streamer.probe = pony
 	await process_frame
 	check(streamer.saw == [true], "in the next frame the transcript has the room before any other node runs: %s, %s" % [streamer.saw, shown])
@@ -119,11 +117,3 @@ func listen(needle: PackedByteArray) -> bool:
 	if available > 0:
 		heard.append_array(mume.get_data(available)[1] as PackedByteArray)
 	return Bytes.contains_bytes(heard, needle)
-
-func processing(node: Node) -> Array[Node]:
-	var out: Array[Node] = []
-	if node.is_processing():
-		out.append(node)
-	for child: Node in node.get_children():
-		out.append_array(processing(child))
-	return out

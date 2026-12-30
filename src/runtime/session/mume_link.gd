@@ -119,6 +119,7 @@ var map: MapCatalogue = null
 var decoder := ProtocolDecoder.new()
 var origin: Dictionary = {}
 var read_at: int = -1
+var placed: bool = false
 var _keeps_wire: bool = false
 
 var _dialog_reads: Dictionary = {}
@@ -172,11 +173,11 @@ func finish_dialog(id: String, success: bool) -> bool:
 		package_received.emit(key[0], pending.answers[key])
 	return true
 
-func _init() -> void:
-	FrameMarks.place(self, FrameMarks.LINK)
+func _enter_tree() -> void:
+	get_tree().process_frame.connect(_on_process_frame)
 
-func _ready() -> void:
-	set_process(true)
+func _exit_tree() -> void:
+	get_tree().process_frame.disconnect(_on_process_frame)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and transport != null:
@@ -251,10 +252,11 @@ func send_package(package: String, payload: Variant = null) -> bool:
 	package_sent.emit(package, payload)
 	return true
 
-func _process(_delta: float) -> void:
+func _on_process_frame() -> void:
+	DelayMeter.note_looked()
 	FrameBudget.begin(&"session")
 	DelayMeter.note_drain()
-	process_frame_work(_delta)
+	process_frame_work(0.0)
 	FrameBudget.end()
 
 func process_frame_work(_delta: float) -> void:
@@ -302,6 +304,7 @@ func receive_package(package: String, body: String) -> void:
 	FrameBudget.end(&"session.decode")
 	package_judged.emit(package, body, "" if kept else decoder.last_drop)
 	if kept:
+		placed = placed or package == Protocol.MMAPPER_MAP_POSITION
 		dispatch(package, decoder.payload)
 	package_read.emit(package)
 	DelayMeter.note_package_ends()

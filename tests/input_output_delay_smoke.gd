@@ -113,7 +113,7 @@ func arithmetic() -> void:
 
 func both_ends() -> void:
 	var meter := DelayMeter.new()
-	meter.looked(1000)
+	meter.looked(1000, 0)
 	meter.input(41000, 5)
 	check(meter.leaving(5) == 1000, "a press counts from the last time the game looked, so the wait for the look is in it")
 	meter.sent(43000, 5)
@@ -126,7 +126,7 @@ func both_ends() -> void:
 	meter.delivering(false)
 	check(meter.leaving(9) == -1, "nor is a send many frames later")
 	meter.clear()
-	meter.looked(1000)
+	meter.looked(1000, 0)
 	meter.input(41000, 5)
 	meter.sent(43000, 5)
 	check(meter.ms_at(DelayMeter.SEND, 1.0) == 42.0, "a transport that sends in the call is timed from the last look to the call's end")

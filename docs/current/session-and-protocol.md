@@ -81,11 +81,14 @@ One link, two ways to MMapper's packages (ADR 0170; `LinkTransport`). The parse,
 - **Delay** (PERF.64, ADR 0298 decision 7: the client adds at most 33 ms to either path, the aim none). A command is
   handed to MMapper in the call that sends it: `CoreTransport.send()` hands it to the link thread, which writes the
   core's bytes to MUME's socket within a millisecond whatever the frame does, the WebSocket sends its frame at once, and both sockets run without
-  Nagle's delay, as MMapper's own socket to MUME does. Output is drained once a frame in `MumeLink._process`, the first node of every
-  frame (`process_priority` `FrameMarks.FIRST`, `link.heartbeat`, ADR 0313), and its readers set the Log, the room and the
-  bars in that call, before any streaming, so it is drawn with that frame. What the room's people look like is late (`LateWork`,
+  Nagle's delay, as MMapper's own socket to MUME does. Output is drained once a frame as the frame begins
+  (`SceneTree.process_frame`, before any node runs; `link.heartbeat`, ADR 0313), and its readers set the Log, the room and the
+  bars in that call. When the player's position came with it, the frame is drawn twice: `EarlyPicture`
+  (`src/runtime/app/early_picture.gd`, PERF.307), the first node of the frame, draws the text and the room at once
+  (`RenderingServer.force_draw`), and the world then does the step's work for the picture at the frame's end. Without a
+  position the text is drawn with its frame, and not twice either while the world is loading or the window is not drawn. What the room's people look like is late (`LateWork`,
   `link.late_drawing`, PERF.307): `RoomChars` changes at once and its `occupant_*` signals with it, for whoever keeps state;
-  its `late_*` signals, the people's places and the things on the floor run at the start of the next frame, in MUME's order,
+  its `late_*` signals, the people's places and the things on the floor run right after the early picture, or at the start of the next frame where there was none, in MUME's order,
   for whoever draws. A room left again before that is never drawn. Reading `RoomOccupants.views` earlier, as a blow or a
   click does, brings the queue up to date first (`LateWork.forced` counts it), except in the rest of the frame that showed
   the text. Outside the frame's own drain (offline moves, `OfflineLink.feed`) everything runs at once. The minute line's `heartbeat_gap_worst_ms` is
@@ -93,6 +96,9 @@ One link, two ways to MMapper's packages (ADR 0170; `LinkTransport`). The parse,
   (`src/runtime/core/delay_meter.gd`, held by the shared `FrameBudget`) times both ends inside the user's machine. **Button to wire**: from the last time the game
   looked for input before the press (Godot gives a press no time stamp, so this is the most it can have been) to the command's bytes
   written to MUME's socket, stamped by the link's thread (`Told.SENT`); the WebSocket ends it as `CommandSink`'s send returns.
+  The game looks for input up to three times a frame (`KeyLook`, `src/runtime/core/key_look.gd`, PERF.307): the engine as the frame begins,
+  again right after the early picture and as the last node's work ends, so a key pressed during a long frame's world work leaves before
+  that frame is drawn. A key found there runs its action in that call, as one found by the engine does.
   **MUME's bytes to screen**: from the link thread's read of the socket, before the core parses (the package's hand-in, on the
   WebSocket), to `RenderingServer.frame_post_draw`, for anything read, the first text and the first position apart (`show_*`,
   `text_*`, `room_*`). The last 512 samples' median, 95th and worst go into the minute line of `user://logs/frames.jsonl` and

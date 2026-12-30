@@ -79,6 +79,7 @@ var results := OptionButton.new()
 var map_picker := FileDialog.new()
 var hud := Hud.new()
 var link := MumeLink.new()
+var early_picture: EarlyPicture
 var lifecycle := SessionLifecycle.new()
 var console := ConsolePanel.new()
 var room_chars: RoomChars = readers.room_chars
@@ -357,6 +358,9 @@ func _ready() -> void:
 	window.budget.play_turn = prioritize_play
 	combat_feed.blow.connect(window.budget.pacing.blow)
 	PackageRouter.of(link).on_terminal(window.budget.delays.terminal_output)
+	early_picture = EarlyPicture.new(link, window.budget, contexts.map.host_world_ready)
+	add_child(early_picture)
+	add_child(KeyLook.new())
 	add_child(window)
 	add_child(rig)
 	add_child(fps)
