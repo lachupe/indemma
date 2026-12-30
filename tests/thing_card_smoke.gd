@@ -928,6 +928,7 @@ func in_the_game() -> void:
 	app.fps.orient()
 	await settle(6)
 	var middle: Vector2 = root.get_visible_rect().get_center()
+	await pointer(middle)
 	check(card.container_at(middle) == CHEST, "the mark in the middle is on the chest: %d" % card.container_at(middle))
 	check(app.world_hover.pill.visible, "what the mark points at is named, as under the pointer")
 	await click_at(middle)
