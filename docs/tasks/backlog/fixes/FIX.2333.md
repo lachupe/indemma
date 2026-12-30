@@ -94,3 +94,7 @@ ring_inner 4 (18807) in package wide1230: counter fault, not the world. The batt
 ## Note 2026-12-30
 
 Ring counter: review said FIX FIRST (file mode, conditions untested, words read from either face). All fixed on fix/2333-ring-counter-1230 @ e9485857f3; each condition fails a test when broken; ring_inner 0 on wide1230. Gate waits for the new packs on the rented machine.
+
+## Note 2026-12-30
+
+Part 1 looked at on main b144201cd4 (bake wide1230): 14411 north and east at eye level show one clean wall face each, no patches of two walls. Still pictures cannot show flicker in motion. The ring counter fix is on main too. Open: part 2 (fix/2333-end-modules-1230) and the Hobbiton fence.
