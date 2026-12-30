@@ -84,7 +84,7 @@ func widest_texts() -> PackedStringArray:
 	return PackedStringArray(["999 fps", "999 ms", "— fps", "— ms"])
 
 func words() -> String:
-	return "%s\n%s" % [explanation(_frames, _play), delay_field.tooltip_text]
+	return explanation(_frames, _play, delay_field.tooltip_text)
 
 static func sorted_times(frames: Array[Vector2]) -> Array[float]:
 	var times: Array[float] = []
@@ -112,7 +112,7 @@ static func warns(times: Array[float], play: Dictionary) -> bool:
 			return true
 	return false
 
-static func explanation(frames: Array[Vector2], play: Dictionary) -> String:
+static func explanation(frames: Array[Vector2], play: Dictionary, delays: String) -> String:
 	var said: PackedStringArray = []
 	if frames.is_empty():
 		said.append("No frames yet")
@@ -122,6 +122,7 @@ static func explanation(frames: Array[Vector2], play: Dictionary) -> String:
 		said.append("%.0f fps · %d frames, %d s" % [1000.0 / mean if mean > 0.0 else 0.0, times.size(), WINDOW_MS / 1000])
 		said.append("Frame ms: avg %.1f · median %.1f · 99%% %.1f · max %.1f" % [
 			mean, percentile(times, 0.5), percentile(times, SLOW_SHARE), times[times.size() - 1]])
+	said.append(delays)
 	if not play.is_empty():
 		said.append(play_tip(play))
 	return "\n".join(said)
