@@ -58,3 +58,7 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Note 2026-12-30
+
+Found by reading the room texts for FIX.2246 (storage/topics/seated-leaf-1230/PLACES.md, sections 1, 2, 7; textures/sheet-trees.png). 113334 A Breezy Treehouse: small wooden home twenty feet up a large beech, round terrace. Drawn: Single_Tree_Hollow_Old, a dead split trunk with a ground door. Proposed: props/meshy-houses/Treehouse (exists; door at 4.79 m), already planned for 113327/113329/113334/113335 in tools/place_by_hand/house_next_models.json. 121459 Inside a Tree: rotten hollow trunk, termites. Drawn: Tree_Trunk_Giant_Chamber, a living mossy trunk; the hand row (MAPEDIT.890/891, the user: 'north needs a huge tree icon', 'actually a hollow trunk icon') says itself that a dead trunk was wanted and lacking. Proposed: Single_Tree_Hollow_Old enlarged to stay huge. Needs a bake. The doors of FIX.2246 follow from the chosen trunks. No decision yet: architect's review first.
