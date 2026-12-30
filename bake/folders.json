@@ -37,6 +37,7 @@
     "bake.shared.overlay_defaults",
     "bake.shared.grid",
     "bake.shared.ground_reach",
+    "bake.shared.hand_front",
     "bake.shared.hand_layer_files",
     "bake.shared.hand_values",
     "bake.shared.keys",

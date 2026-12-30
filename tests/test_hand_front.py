@@ -53,6 +53,19 @@ class Gap(unittest.TestCase):
         self.assertEqual(shift(made_world(), gated=True), 0.0)
 
 
+    def test_the_gap_moves_the_same_way_as_the_window_on_every_side(self):
+        for side, k, across in (("north", 0, 8.0), ("south", 0, -8.0), ("east", 1, 8.0), ("west", 1, -8.0)):
+            for step in (3.0, -3.0):
+                world = made_world()
+                at = [across, across]
+                at[k] = step
+                world["way_sides"]["way"]["faces"]["a"]["window"]["at"] = at
+                p, q = pw.corners_of(world["rooms"]["a"], side)
+                middle = tuple((p[i] + q[i]) / 2.0 * grid.CELL_UNITS for i in (0, 1))
+                edge = {"a": "a", "b": "b", "dir_a": side, "key": "way", "door": False, "portal": {"face": "a", "hand_front": {"along": step}}}
+                self.assertAlmostEqual(sc.front_shift(world, edge, middle, grid.CELL_UNITS, WIDTH), step, msg="%s %s" % (side, step))
+
+
 class Road(unittest.TestCase):
     def laid(self, entered="space:town", door=False, **portal):
         layout = mock.Mock()
