@@ -725,11 +725,11 @@ static func gather_end(state: Dictionary) -> Dictionary:
 		look["earthworks"] = works
 	FrameBudget.begin(&"z.land_file")
 	var frame_land: FrameLandFile = FrameLandFile.of(catalogue)
-	FrameBudget.begin(&"z.land_file")
 	if bool(state["land"]):
 		look["land_cap"] = {"file": frame_land, "frame": str(space), "origin": origin, "storey": storey}
 	if SurroundMesh.shelled(frame_land, space, storey):
 		look["shell_plane"] = {"file": frame_land, "frame": str(space), "storey": storey, "origin": origin}
+	FrameBudget.end(&"z.land_file")
 	if bool(state["has_sea"]) and not bool(state["land"]):
 		var level: float = SeaRead.sea_level(catalogue.layout, space, storey)
 		if not is_nan(level):
