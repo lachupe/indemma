@@ -86,3 +86,7 @@ Planned, nothing built. The walks round the rock are FIX.2409 (client only) and 
 ## Note 2026-12-30
 
 The walk round the rock (FIX.2409) is handed over for landing, no bake. Next: FIX.2410, standing on the top; branch fix/2410-atop-the-carrock-1230.
+
+## Note 2026-12-30
+
+The top with its climb (FIX.2410) and the walk round the rock (FIX.2409) are handed over, no bake. Left on this ticket: the cave mouth of 22617 in the rock (new bake code) and the old plate of 9606.
