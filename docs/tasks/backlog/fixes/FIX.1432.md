@@ -10,9 +10,9 @@ verification: {"scenario": "On Mobile with Enhanced glow, at the smallest window
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Rule test in tests/subviewport_jobs_smoke.gd against the engine's mip rule"
 deep_check: "One Mobile start on the test machine at the smallest window and scale 0.5, plus both dev probes on Mobile"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "fresh reviewer 1225", "model": "opus", "day": "2026-12-25", "sha": "af9597be845a", "verdict": "land", "check": ["subviewport_jobs_smoke"], "source": "storage/verify-queue/reviews-1225.md", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
 track: "Bugfixing"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "087a21bd6e49", "verdict": "land", "check": ["subviewport_jobs_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-176.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1432 — Mobile with Enhanced glow: a game window whose 3D size is under 256 px on its long side reads past the glow buffer's last mip every frame
@@ -73,3 +73,14 @@ af9597be84, pushed, not landed. Chosen: draw no glow level the 3D size cannot ho
 - check: subviewport_jobs_smoke
 - source: storage/verify-queue/reviews-1225.md
 - recorded_by: 927ad807-151c-5fc8-8bcf-b5815dc2ebac
+
+## Independent review 2026-12-30 · 087a21bd6e49 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 087a21bd6e49
+- verdict: land
+- check: subviewport_jobs_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-176.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
