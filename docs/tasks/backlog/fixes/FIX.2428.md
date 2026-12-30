@@ -11,6 +11,7 @@ verification: {"scenario": "The ladder down from 5549 touches the bridge"}
 topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
+track: "Bugfixing"
 ---
 
 # FIX.2428 — The Last Bridge: the ladder down hangs free, away from the bridge
