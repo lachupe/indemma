@@ -31,7 +31,6 @@ class Work extends RefCounted:
 	var carver: _Carving.Carver
 	var night := GreatWay.Sheet.new()
 	var pool_at := 0.0
-	var pool_north := 0.0
 	var pool_west := Vector2.ZERO
 	var pool_east := Vector2.ZERO
 
@@ -46,7 +45,6 @@ class Work extends RefCounted:
 			var held := TypedRead.dict_of(entry)
 			if TypedRead.int_of(held, "room") == room:
 				pool_at = TypedRead.num(held, "at")
-				pool_north = TypedRead.num(held, "north", 0.0)
 				pool_west = reach_of(TypedRead.arr(held, "west"))
 				pool_east = reach_of(TypedRead.arr(held, "east"))
 
@@ -71,7 +69,7 @@ class Work extends RefCounted:
 
 	func dim(spot: Vector3) -> float:
 		var across := TypedRead.arr(data, "across")
-		return pool(spot.x) * (1.0 - smoothstep(TypedRead.num_of(across[0]), TypedRead.num_of(across[1]), absf(spot.z + pool_north)))
+		return pool(spot.x) * (1.0 - smoothstep(TypedRead.num_of(across[0]), TypedRead.num_of(across[1]), absf(spot.z)))
 
 	func top_height() -> float:
 		return TypedRead.num(stair, "rise") * TypedRead.num(stair, "steps") * 2.0
@@ -600,7 +598,11 @@ class Work extends RefCounted:
 		carver.light = colonnade_light
 		for hand: float in [-1.0, 1.0]:
 			carver.pier(x + off * hand, back + wide * 0.5, top_height(), top, size, grow)
-		carver.solid("body", Vector3(x - reach, back, top - 0.05), Vector3(x + reach, back + wide, top + TypedRead.num(mouth, "lintel")), 0.12)
+		var over := _Carving.Carver.new(built.root, carver.materials)
+		over.light = colonnade_light
+		over.solid("body", Vector3(x - reach, back, top - 0.05), Vector3(x + reach, back + wide, top + TypedRead.num(mouth, "lintel")), 0.12)
+		hang(over.sheets["body"], carver.materials["body"], "lintel")
+		built.own_count += over.sheets["body"].count()
 
 	func throat(name: String) -> void:
 		var door := TypedRead.dict(data, name)
@@ -842,7 +844,12 @@ class Work extends RefCounted:
 		built.own_count += night.count() + plaza.count() + cheek.count() + lines.count() + carver.triangles
 
 
-static func build(data: Dictionary, room: int, bare: bool = false) -> _Place.Built:
+static func lintel_shown(data: Dictionary, eye: Vector3, stand: Vector3) -> bool:
+	var wall := TypedRead.num(TypedRead.dict(data, "bounds"), "half")
+	return eye.z < wall and stand.z < wall
+
+
+static func build(data: Dictionary, room: int) -> _Place.Built:
 	var work := Work.new(data, room)
 	work.stair_floor()
 	work.hall_floor()
@@ -850,8 +857,7 @@ static func build(data: Dictionary, room: int, bare: bool = false) -> _Place.Bui
 	work.plaza_floor()
 	work.walls()
 	work.vault()
-	if not bare:
-		work.colonnade()
+	work.colonnade()
 	work.throat("throat")
 	work.throat("mouth")
 	work.load_piers()

@@ -31,23 +31,19 @@ func _place(name: String, out: String) -> void:
 	var data := _Place.read(name)
 	var built: _Place.Built = null
 	var seen_from := 0
-	var bare := false
 	for entry: Variant in TypedRead.arr(data, "pictures"):
 		var picture := TypedRead.dict_of(entry)
-		var wanted := TypedRead.flag(picture, "bare")
 		if built == null:
-			bare = wanted
 			await console.run("#goto %d" % TypedRead.int_of(data, "room"))
 			seen_from = TypedRead.int_of(picture, "from")
-			built = _Gate.build(data, seen_from, bare) if name == "gate" else _Place.build(data)
+			built = _Gate.build(data, seen_from) if name == "gate" else _Place.build(data)
 			built.root.position = app.actor.global_position - built.origin()
 			root.add_child(built.root)
 			app.window.visible = false
 			print("%s: %d triangles" % [name, built.triangles()])
-		elif name == "gate" and (TypedRead.int_of(picture, "from") != seen_from or wanted != bare):
-			bare = wanted
+		elif name == "gate" and TypedRead.int_of(picture, "from") != seen_from:
 			seen_from = TypedRead.int_of(picture, "from")
-			var next := _Gate.build(data, seen_from, bare)
+			var next := _Gate.build(data, seen_from)
 			next.root.position = built.root.position
 			built.root.free()
 			built = next
@@ -86,6 +82,9 @@ func _shot(built: _Place.Built, picture: Dictionary, path: String) -> void:
 		camera.look_at(look, Vector3.UP)
 		camera.make_current()
 	var whole: Dictionary[MeshInstance3D, Material] = {}
+	var lintel := built.root.get_node_or_null(^"lintel") as MeshInstance3D
+	if lintel != null:
+		lintel.visible = kind != "game" or _Gate.lintel_shown(built.data, app.rig.camera.global_position - shift, stand - shift)
 	var cut: _Place.Built = null
 	if picture.has("stop"):
 		cut = _Place.cutaway(built, _Place.stop_road(built.data, TypedRead.int_of(picture, "stop")), stand - shift, app.rig.camera.global_position - shift)

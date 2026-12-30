@@ -82,10 +82,13 @@ func run() -> void:
 	var data := _Place.read("gate")
 	var built := _Gate.build(data, 34356)
 	var soup := Soup.new()
+	var cut := Soup.new()
 	for child: Node in built.root.get_children():
 		var instance := child as MeshInstance3D
 		if instance != null:
 			_pour(soup, instance.mesh as ArrayMesh, instance.transform)
+			if instance.name != &"lintel":
+				_pour(cut, instance.mesh as ArrayMesh, instance.transform)
 	check(soup.points.size() / 3 == built.triangles(), "%d triangles built, %d drawn" % [built.triangles(), soup.points.size() / 3])
 	_check_stops(soup)
 	var floors := Soup.new()
@@ -98,7 +101,8 @@ func run() -> void:
 	_check_walks(soup)
 	_check_grooves(soup)
 	_check_mouth(soup)
-	_check_pictures(built, soup)
+	_check_lintel(built)
+	_check_pictures(built, soup, cut)
 	_check_dark(built, "stair", 0.06, 27.0)
 	_check_seen(data, 34357, "hall", -32.0, 11.0, Vector2(1.0, 5.0))
 	_check_seen(data, 34355, "plaza", 10.0, 64.0, Vector2(16.0, 31.0))
@@ -225,7 +229,25 @@ func _check_mouth(soup: Soup) -> void:
 	_none(flush, "the dark courses lie flush in the plaza")
 
 
-func _check_pictures(built: _Place.Built, soup: Soup) -> void:
+func _check_lintel(built: _Place.Built) -> void:
+	var instance := built.root.get_node(^"lintel") as MeshInstance3D
+	var lintel := Soup.new()
+	_pour(lintel, instance.mesh as ArrayMesh, instance.transform)
+	var hidden := PackedStringArray()
+	for hand: float in [-1.0, 1.0]:
+		for i: int in 79:
+			var stand := STOPS[2] + Vector3(0.0, 0.0, 0.5 * i)
+			var eye := stand + OrbitRig.FOLLOW_OFFSET + Vector3(0.0, sin(PITCH), cos(PITCH) * hand) * _away()
+			if not _Gate.lintel_shown(built.data, eye, stand):
+				continue
+			for high: float in [0.3, 1.0, 1.8]:
+				if lintel.blocked(eye, stand + Vector3.UP * high):
+					hidden.append("z %.1f height %.1f" % [stand.z, high])
+	_none(hidden, "the lintel never hides the figure from the game camera on the way through the mouth")
+	check(_Gate.lintel_shown(built.data, STOPS[2] + Vector3(0.0, 20.0, -20.0), STOPS[2]), "the lintel stands seen from the plaza")
+
+
+func _check_pictures(built: _Place.Built, soup: Soup, cut: Soup) -> void:
 	var off := PackedStringArray()
 	var hidden := PackedStringArray()
 	for entry: Variant in TypedRead.arr(built.data, "pictures"):
@@ -239,13 +261,14 @@ func _check_pictures(built: _Place.Built, soup: Soup) -> void:
 		var ahead := built.point(TypedRead.arr(picture, "look")) - stand
 		ahead.y = 0.0
 		var eye := stand + OrbitRig.FOLLOW_OFFSET - ahead.normalized() * _away() * cos(PITCH) + Vector3.UP * _away() * sin(PITCH)
+		var seen := soup if _Gate.lintel_shown(built.data, eye, stand) else cut
 		print("great_way_gate_smoke: %s camera at x %.1f north %.1f height %.1f" % [tag, eye.x, -eye.z, eye.y])
 		for way: Vector3 in [Vector3.UP, Vector3.DOWN, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
-			if soup.blocked(eye, eye + way):
+			if seen.blocked(eye, eye + way):
 				hidden.append("%s: stone within 1.0 of the camera" % tag)
 		for target: Vector3 in [Vector3(0.0, 0.3, 0.0), Vector3(0.0, 1.8, 0.0), Vector3(1.0, 1.0, 0.0), Vector3(-1.0, 1.0, 0.0),
 				Vector3(0.0, 1.0, 1.0), Vector3(0.0, 1.0, -1.0)]:
-			if soup.blocked(eye, stand + target):
+			if seen.blocked(eye, stand + target):
 				hidden.append("%s: stone between camera and %v" % [tag, stand + target])
 	_none(off, "every picture stand is on the floor")
 	_none(hidden, "the game camera has a clear way to every stop")
