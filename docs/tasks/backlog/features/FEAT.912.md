@@ -57,3 +57,7 @@ Measured plan and scale drawings: storage/topics/gabil-felak-1230/design-912 (PL
 ## Note 2026-12-30
 
 The user, 2026-12-30, on the street at 9.2 m instead of 4.6 m: "If this is what the descriptions and the layout say - go on". Checked: 63 and 48 both say fifty feet; 9.2 m is what the loop allows. No text names a stair in 97309, and on MAPEDIT.176 the user asked to "slowly drop the elevation going east", so the way back down is proposed as a gentle fall of 97311-97310-97309 (near 1 in 10), not a stair.
+
+## Note 2026-12-30
+
+Job A done: the rock shell with its seven openings, feat/912-gabil-cavern-1230 @ da1a0d95e9. Outline within 1.5 m of the old box line 60 to 11 percent, longest straight stretch 24 to 12 m, black from 36 m over all three peaks, no open edges. Mesh checks only: no Godot, no bake, frame compare still to run. Job B (street heights, slope, drawing, pool water) in work; job C (client) after it.
