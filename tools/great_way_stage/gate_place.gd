@@ -526,13 +526,16 @@ class Work extends RefCounted:
 		var pier := TypedRead.dict(ribs, "pier")
 		var held := TypedRead.dict(data, "colonnade")
 		var off := TypedRead.num(held, "off")
-		carver.light = pier_light
+		carver.light = colonnade_light
 		for along: Variant in TypedRead.arr(held, "along"):
 			for hand: float in [-1.0, 1.0]:
 				carver.pier(TypedRead.num_of(along), off * hand, 0.0, arch_at(off, ribs) - TypedRead.num(ribs, "deep") + 0.1, pier, TypedRead.num(pier, "grow"))
 
 	func pier_light(spot: Vector3) -> float:
 		return minf(1.0, pool(spot.x) * profile(maxf(0.0, spot.y - ground(spot.x))) * colour("wall").r)
+
+	func colonnade_light(spot: Vector3) -> float:
+		return maxf(pier_light(spot), 0.3 * dim(spot) if spot.y < 6.0 else 0.0)
 
 	func throat() -> void:
 		var door := TypedRead.dict(data, "throat")
@@ -731,6 +734,9 @@ class Work extends RefCounted:
 				carved = _Corner.carved(TypedRead.text(held, "model"))
 			_looks = _Corner.looks(stones, {"body": "granite", "dark": "gabbro", "pale": "marble"}, carved)
 			_looks["plaza"] = stones["plaza"]
+			var joint := stones["marble"].duplicate() as StandardMaterial3D
+			joint.albedo_color = Color(0.4, 0.4, 0.4)
+			_looks["joint"] = joint
 		return _looks
 
 	func finish() -> void:

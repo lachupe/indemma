@@ -16,7 +16,7 @@
     "joint": [0.12,0.11,0.1],
     "plaza": [1.0,1.0,1.0]
   },
-  "slabs": {"long":3.2,"wide":1.9,"joint":0.02},
+  "slabs": {"long":3.2,"wide":1.9,"joint":0.06},
   "roughness": {"granite":0.45,"gabbro":0.35,"marble":0.4,"plaza":0.4},
   "bounds": {"west":-32.0,"east":64.0,"half":32.0,"high":46.0},
   "stair": {"foot":0.0,"top":32.0,"rise":0.2,"tread":0.6,"steps":23,"landing":4.4,"width":60.0,"cheek":2.0,"cheek_high":0.6,"wear":0.025,"lane":10.0,"nose":0.05,"edge":0.1,"tread_tone":0.78,"lip":0.05},

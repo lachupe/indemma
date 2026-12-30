@@ -101,7 +101,7 @@ func _shot(built: _Place.Built, picture: Dictionary, path: String) -> void:
 	if kind == "game":
 		var rig := app.rig
 		print("%s: feet %v, eye %v, bearing %.1f, pitch %.3f, size %.2f, fov %.1f, aside %.2f, land lift %.3f share %.3f" % [path.get_file(),
-			app.actor.global_position - shift, rig.camera.global_position - shift, rad_to_deg(-rig.yaw), rig.pitch, rig.camera.size,
+			app.actor.global_position - shift, rig.camera.get_camera_transform().origin - shift, rad_to_deg(-rig.yaw), rig.pitch, rig.camera.size,
 			rig.camera.fov, rig.camera.h_offset, rig.keep_lift, rig.keep_share])
 	if cut != null:
 		cut.root.queue_free()
