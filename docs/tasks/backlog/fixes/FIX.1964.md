@@ -13,13 +13,13 @@ verification: {"scenario": "The reported north door is drawn right in the room"}
 topic_plan: "self"
 fast_check: "rented smoke"
 deep_check: "quick_gate --landing"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "cbc94e9bf552", "verdict": "land", "check": ["graphics_settings_smoke"], "remaining": "gate; a picture of water under MSAA; two small MSAA faults noted: grey single-pixel specks at the hedge of 123232, a thin light line under the storey beams at 117089", "source": "storage/tmp/hardening/review-1964.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "answers": "edge_trial order; the note on stutter; cost measured; the HOLD of 2026-12-27 judged another attempt (e6980df746), not in this branch", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "740882d6-588e-4702-9566-9050322204ac", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "doors session"]
 stage: "handed-over"
 branch: "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d"
 worktree: "mume3d-h1964"
 stage_note: "PLEASE LAND: landing gate green on the rented machine, 52 game tests and 29 Python modules"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h1964", "branch": "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d", "started": "2026-12-30T04:57:59Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "740882d6-588e-4702-9566-9050322204ac", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "doors session", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "1ada1afa6cc2", "verdict": "land", "check": ["graphics_settings_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1230-b.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.1964 — door flickers
@@ -194,4 +194,15 @@ Frame cost, 2026-12-29, RTX 3060 Ti, 1920x1080, Forward+, tip cbc94e9bf5, SMAA a
 - source: storage/tmp/hardening/review-1964.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - answers: edge_trial order; the note on stutter; cost measured; the HOLD of 2026-12-27 judged another attempt (e6980df746), not in this branch
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Independent review 2026-12-30 · 1ada1afa6cc2 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-30
+- sha: 1ada1afa6cc2
+- verdict: land
+- check: graphics_settings_smoke
+- remaining: none
+- source: storage/tmp/hardening/review-1230-b.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
