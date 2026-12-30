@@ -1,20 +1,18 @@
 ---
 id: "FIX.2190"
 kind: "fix"
-status: "parked"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "97313 south shows something behind its doorway"}
 topic_plan: "self"
 fast_check: "face_opening_smoke"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/2190-doorway-void-1228"
-worktree: "mume3d-bf-2035"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2190-doorway-void-1228", "started": "2026-12-28T16:28:46Z"}
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it. Similarly, caves, entrances - check all assigned tickets", "day": "2026-12-30", "source": "chat with the Bugfixing session, about 22:00", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-30"
 ---
 
 # FIX.2190 — An underground doorway opens onto nothing (97313 south), and face_opening_smoke is red on main
@@ -59,3 +57,9 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 Checked on the new map (main dd87acf460, 2026-12-30): face_opening_smoke is green without a changed expectation (run scratch-bf-check-main-1230-1230-220714-1279941), and the picture of 97313 south shows the lit room and its stair behind the opening (storage/topics/bugfixing-1230/caves-sheet-1.jpg). The red came with nb5 (FEAT.844: the room lay flat below its neighbours); the grade of Dum Khazdul (FIX.2181) and the ramp's closed sides (MAPEDIT.1625, d07e44a67f) cured it.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it. Similarly, caves, entrances - check all assigned tickets
+
+Source: chat with the Bugfixing session, about 22:00. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.
