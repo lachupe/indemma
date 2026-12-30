@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from typing import ClassVar
 import unittest
 from unittest import mock
 
@@ -221,7 +222,7 @@ class MapBound(unittest.TestCase):
 
 
 class Concerned(unittest.TestCase):
-    MODULES = {"test_imports.py": "from tools import census\n", "test_names.py": "RUN = 'tools/census.py'\n", "test_dotted.py": "RUN = ['-m', 'tools.census']\n",
+    MODULES: ClassVar = {"test_imports.py": "from tools import census\n", "test_names.py": "RUN = 'tools/census.py'\n", "test_dotted.py": "RUN = ['-m', 'tools.census']\n",
                "test_data.py": "PATH = 'data/roofs.json'\n", "test_other.py": "import json\nCENSUSES = 'my_census.py'\n"}
 
     def concerned(self, *changed):
@@ -301,7 +302,7 @@ class Owed(unittest.TestCase):
                 left = handle.read().splitlines()
         return done.returncode, calls, left, done.stdout + done.stderr
 
-    ALL = ["map-bound", "python test_a.py", "python test_b.py", "rehearsal", "spec one.json", "spec two.json"]
+    ALL: ClassVar = ["map-bound", "python test_a.py", "python test_b.py", "rehearsal", "spec one.json", "spec two.json"]
     FIX = ("--owe=owed", "one.json", "two.json")
 
     def fix(self):
