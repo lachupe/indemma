@@ -696,9 +696,8 @@ static func cluster_of(map_data: MapCatalogue, id: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(held, "clusters"), key)
 
 static func of_one_house(map_data: MapCatalogue, body: String, rooms: Array) -> bool:
-	var own: Array = TypedRead.arr(cluster_of(map_data, body), "rooms")
-	if own.is_empty():
-		return false
+	var own: Array = [body]
+	own.append_array(TypedRead.arr(cluster_of(map_data, body), "rooms"))
 	var space: StringName = map_data.layout.space_of(body)
 	var entry: Dictionary = TypedRead.dict(map_data.layout.space(space), "entry")
 	var said: Variant = entry.get("one_roof", false)
