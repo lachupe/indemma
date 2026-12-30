@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+Capture rooms: 11567 17860. Built on fix/stone-roof-surface-1230 @ 4273a9e73c (House kit), first review by the lead done, second review running; no bake.
