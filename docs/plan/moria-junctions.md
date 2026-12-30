@@ -6,7 +6,16 @@
 
 The user chose junctions first, the eight-room east shift and selective inner instances. The order below is the architectural lead's recommendation. Dimensions are measured starting points for Claude to challenge. Approval of the direction does not make the paper geometry safe to ship. This sequence replaces the earlier bridge-first and Halls-of-Fire-first trials. Keep the remaining [regional work](moria-design.md#order-of-work) in view.
 
-## Current milestone · Joined layout for inspection · 30 December 2026
+## Current milestone · M2 in the client · 30 December 2026
+
+The user asked “Go on with M2. Let Claude work on the 95 misplaced rooms and check the remaining 39 in parallel. I want to get the backbone and difficult junctions landed for checking in the actual game.”
+
+- Two independent Claude passes cover the 95 corner offsets and 39 uncertain rooms. Recheck all positions together with the M1 routes, declared vaults, shaft and district crossings. Keep the 8-cell drift, ramp and landing, gathering floor, Mustering stair and ten-fighter throne.
+- [Client inspection](../tasks/backlog/features/FEAT.919.md) is the first landing. Moria High builds the opt-in tool. The coordinator gates landing after the release. Preserve private inputs separately. A developer view is evidence for placement and never clears a production overlay by itself.
+- The full world change remains held until every new separation, collision and blocked way is addressed. The M1 conservative import would separate 313 directed exits. Require a tested return from each junction, with walls and doors present, before authoring live changes.
+- In parallel the Moria session owns the replacement of the retired wall kits, beginning with Durin’s Gate. Use fitted walls for great halls, continuous dressed rock for dug passages, natural rock for caves and masonry where named. Keep a wall in place through each transition.
+
+## M1 · Joined layout for inspection · 30 December 2026
 
 The user asked “I'd like to get to some milestone. Backbone and difficult parts in general placed and the landed for chrcking or something”. Finish the joined placement before another round of surface work. Codex owns the combined layout and acceptance. Claude joins the trial footprints and builds the inspection view. Moria High checks the ten district links. The landing coordinator owns any package.
 

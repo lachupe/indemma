@@ -12,36 +12,24 @@ verification: {}
 # FEAT.919 — Moria M2 | inspect the joined backbone and difficult junctions in the game client
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user on 30 December asked “Go on with M2. Let Claude work on the 95 misplaced rooms and check the remaining 39 in parallel. I want to get the backbone and difficult junctions landed for checking in the actual game.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Open the joined candidate in the client for offline inspection, with its private data provided explicitly. Follow ADR 0583. Existing room.hand_position remains owned by tools/place_by_hand.py. The development tool must not write map facts.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Inspect the backbone, western fork and Crossroads in one frame at game scale with the normal camera. Follow real exits and return. Distinguish proposed floors, incomplete connections and blocked routes.
+- Preserve the ramp landing, 8-cell drift and existing topology. No invented exits, change to ordinary play, public inclusion of hidden study data or new wall kit use.
+- Fail clearly on invalid or incompatible inputs. Keep the tool outside the exported release. Do not use the running package as a test environment.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Check input handling and route geometry offline. On Arch run the client in a slot against the reviewed branch and the exact joined data. Verify arrivals and returns and check actual logs. Require independent review and the landing gate.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+M1 inspection build a487fb64bb on the private study branch is the baseline. M2 is a separate inspection step before changing production placement. Coordinator requires a base after bake1230e lands.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+30 December. Assigned to Moria High for implementation. Moria Crossroads consolidates the separate placement checks and reviews before handing over.
