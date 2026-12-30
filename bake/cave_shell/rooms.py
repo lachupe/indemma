@@ -171,8 +171,8 @@ def side_index(edges_path, ways=None):
 
 
 def spot_ways(place, doc, hidden, index=None):
-    """Set way_spots, passages, hidden_passages, hidden_landings, windows, plain and framed from the way records."""
-    place.hidden_landings = []
+    """Set way_spots, passages, hidden_passages, hidden_landings, stepped, windows, plain and framed from the way records."""
+    place.hidden_landings, place.stepped = [], []
     if doc is None:
         place.way_spots, place.passages, place.hidden_passages, place.windows, place.plain, place.framed = {}, [], {}, [], [], []
         return
@@ -203,7 +203,9 @@ def spot_ways(place, doc, hidden, index=None):
             place.hidden_landings.append(passage)
         else:
             place.passages.append(passage)
-    place.hidden_passages.update(hidden_flights(place, doc, hidden, records.flight_run))
+    flights = hidden_flights(place, doc, hidden, records.flight_run)
+    place.hidden_passages.update(flights)
+    place.stepped = [row for (k, d), row in flights.items() if records.ground_way(doc["ends"][k][d])["piece"] == "steps"]
 
 
 def hidden_flights(place, doc, hidden, run_of):
@@ -353,6 +355,7 @@ class Place:
     pits: list = field(default_factory=list)
     drawn: set = field(default_factory=set)
     hidden_landings: list = field(default_factory=list)
+    stepped: list = field(default_factory=list)
 
     def open_over(self, storey):
         """The rectangles (x0, y0, x1, y1, in units) where a void on `storey` or above it opens the column down through `storey`: down to the

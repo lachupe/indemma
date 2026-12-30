@@ -3133,6 +3133,31 @@
    "state": "settled"
   },
   {
+   "id": "way.tread_rise",
+   "sees": "how high one tread of a flight of steps on a climbing passage's ground stands over the one before, and so how far the cave's ground lies under the flight's line to leave every tread in sight",
+   "stage": "room building (client)",
+   "owner": "src/runtime/rooms/ground_way_builder.gd:STEP_RISE",
+   "record": "computed each run; the cave shell's floor under a hidden flight, a patch of cave_shell.bin (bake/cave_shell/mesh.py passage_ground())",
+   "readers": [
+    "src/runtime/rooms/ground_way_builder.gd:steps",
+    "bake/cave_shell/mesh.py:passage_ground"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/cave_shell/mesh.py",
+     "of": "src/runtime/rooms/ground_way_builder.gd",
+     "parity": "tests/test_cave_shell_ways.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell_ways.py"
+   ],
+   "drawn_check": "tests/test_cave_shell_ways.py HiddenFlight (every tread's top stands over the floor of the meshed patch, across its width, foot to head)",
+   "ticket": "FIX.2418",
+   "state": "open"
+  },
+  {
    "id": "ground.drawn_relief",
    "sees": "the height a room's ground is drawn at a point of its own frame from its ground record's relief and edge rows (ReliefHeight.drawn_height: the relief's lifts, banks, ways and hills, eased to its edge, on the relief's one-unit grid)",
    "stage": "shared rule",

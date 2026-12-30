@@ -18,7 +18,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from bake.cave_shell import field as fields, mesh, packing, rooms as R, secrets, step, ways  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
-from bake.shared import way_shape  # noqa: E402
+from bake.shared import surface_rank, way_shape  # noqa: E402
 from bake.ways import room_slots, way_columns, way_lean, way_records  # noqa: E402
 
 
@@ -1379,8 +1379,26 @@ class HiddenFlight(unittest.TestCase):
         built = mesh.build(StoreyField(place, 0))
         return {name: [np.asarray(part).tobytes() for part in parts] for name, parts in built.items()}
 
-    def test_found_its_patch_ramps_from_the_foot_to_the_head(self):
+    def test_found_the_ground_lies_under_every_tread_of_its_steps(self):
         p, foot, head = self.pair()
+        f, _box, _far, _sharp = secrets.field_with(p, (("1", "down"),), StoreyField(p, 0))
+        with open(os.path.join(ROOT, "src/runtime/rooms/ground_way_builder.gd"), encoding="utf-8") as handle:
+            self.assertIn("const STEP_RISE: float = %s\n" % mesh.TREAD_RISE, handle.read())
+        count = math.ceil(self.RISE / mesh.TREAD_RISE)
+        share = np.linspace(0.0, 1.0, 40 * count + 1)
+        tread = (np.minimum(np.floor(share * count), count - 1) + 0.5) / count
+        tops = (tread - 1.0) * self.RISE + surface_rank.offset("track")
+        for across in (-1.0, 0.0, 1.0):
+            x, y = foot[0] + (head[0] - foot[0]) * share, np.full(share.shape, foot[1] + across)
+            ground = mesh.floor_field(f, x, y, f(x, y), mesh.SEED)
+            self.assertGreater(float((tops - ground).min()), 0.0, across)
+            self.assertLess(float((tops - ground).max()), mesh.TREAD_RISE + 0.1, across)
+        for x, floor in ((foot[0] - 0.5, -self.RISE), (head[0] + mesh.STEP_OFF, 0.0)):
+            x, y = np.array([x]), np.array([foot[1]])
+            self.assertAlmostEqual(float(mesh.floor_field(f, x, y, f(x, y), mesh.SEED)[0]), floor + mesh.FLOOR_OVER, delta=0.05)
+
+    def test_found_its_patch_ramps_from_the_foot_to_the_head(self):
+        p, foot, head = self.pair(piece="path")
         way = ("1", "down")
         self.assertEqual(secrets.wanted(p, 0), [(way,)])
         main = StoreyField(p, 0)

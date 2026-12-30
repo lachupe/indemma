@@ -390,9 +390,24 @@ def graded(f, px, py, fl, ce):
 PASSAGE_FADE = 2.0     # units past a side passage's hollow over which its ramp eases out to the storey's own floor and roof
 
 
+TREAD_RISE = 0.32
+UNDER_TREADS = TREAD_RISE / 2.0 + 0.02
+STEP_OFF = 0.5
+
+
 def floor_passages(f):
     yield from getattr(f, "passages", ())
     yield from getattr(f, "hidden_landings", ())
+
+
+def passage_ground(f, px, py, foot, head, span):
+    ramp, off = fields.passage_ramp(px, py, foot, head, span)
+    if (foot, head) not in f.stepped:
+        return ramp, off
+    dx, dy = head[0] - foot[0], head[1] - foot[1]
+    past = ((px - head[0]) * dx + (py - head[1]) * dy) / max(np.hypot(dx, dy), 1e-9)
+    drop = UNDER_TREADS * (1.0 - np.clip(past / STEP_OFF, 0.0, 1.0))
+    return np.maximum(ramp - drop, min(foot[2], head[2])), off
 
 
 def ramped(f, px, py, fl, ce):
@@ -400,7 +415,7 @@ def ramped(f, px, py, fl, ce):
     ramp, from the lower room's floor at its foot to the upper room's at its head, and the roof keeps the height it had over it; both ease
     back over PASSAGE_FADE past the hollow. The piece the game lays on the passage's line stands on that ground."""
     for r, foot, head, span in floor_passages(f):
-        ramp, off = fields.passage_ramp(px, py, foot, head, span)
+        ramp, off = passage_ground(f, px, py, foot, head, span)
         reach = f.way_radius(r) + fields.PASSAGE_PAST
         t = np.clip((off - reach) / PASSAGE_FADE, 0.0, 1.0)
         share = 1.0 - t * t * (3.0 - 2.0 * t)
@@ -507,7 +522,7 @@ def out_of_water(f, X, Y, ground):
     """`ground` with each side passage's ramp (FIX.795 step 3) kept over a room of water's bed (water_bed()) where the ramp has risen out of
     the water: the piece climbs out of the pool on the ramp, never over the bed's slump past the bank."""
     for r, foot, head, span in getattr(f, "passages", []):
-        ramp, off = fields.passage_ramp(X, Y, foot, head, span)
+        ramp, off = passage_ground(f, X, Y, foot, head, span)
         dry = (off <= f.way_radius(r)) & (ramp > min(foot[2], head[2]) + 0.05)
         ground = np.where(dry, np.maximum(ground, ramp + FLOOR_OVER), ground)
     return ground
