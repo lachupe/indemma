@@ -16,7 +16,7 @@ worktree: "mume3d-system-tab-1230"
 stage_note: "user 2026-12-30: start with this already"
 assignment: {"session": "f50c2f20-4afb-5db1-b857-cac41e9b5c54", "name": "MUME Cockpit", "machine": "archalpha", "worktree": "mume3d-system-tab-1230", "branch": "feat/770-system-tab-1230", "started": "2026-12-30T10:34:59Z"}
 implementers: ["MUME Cockpit", "f50c2f20-4afb-5db1-b857-cac41e9b5c54"]
-review: {"reviewer": "independent reviewer (fresh context)", "day": "2026-12-30", "sha": "b939d82ef30d", "verdict": "land", "check": ["wave4_text_core_smoke", "log_hookup_smoke", "link_quality_smoke", "top_strip_smoke", "mumecore_godot_smoke"], "source": "reviews-770/review.md in storage", "topic": {}, "recorded_by": "f50c2f20-4afb-5db1-b857-cac41e9b5c54"}
+review: {"reviewer": "independent reviewer (fresh context)", "day": "2026-12-30", "sha": "05413e2d12f6", "verdict": "land", "check": ["wave4_text_core_smoke", "log_hookup_smoke", "link_quality_smoke", "top_strip_smoke", "mumecore_godot_smoke"], "source": "reviews-770/review.md in storage", "topic": {}, "recorded_by": "f50c2f20-4afb-5db1-b857-cac41e9b5c54"}
 ---
 
 # FEAT.770 — A System tab in the Communications window keeps the client's own messages with their times
@@ -58,6 +58,16 @@ The user, 2026-12-24: "But also probably we need some sort of system log? May be
 - reviewer: independent reviewer (fresh context)
 - day: 2026-12-30
 - sha: b939d82ef30d
+- verdict: land
+- check: wave4_text_core_smoke, log_hookup_smoke, link_quality_smoke, top_strip_smoke, mumecore_godot_smoke
+- source: reviews-770/review.md in storage
+- recorded_by: f50c2f20-4afb-5db1-b857-cac41e9b5c54
+
+## Independent review 2026-12-30 · 05413e2d12f6 · independent reviewer (fresh context)
+
+- reviewer: independent reviewer (fresh context)
+- day: 2026-12-30
+- sha: 05413e2d12f6
 - verdict: land
 - check: wave4_text_core_smoke, log_hookup_smoke, link_quality_smoke, top_strip_smoke, mumecore_godot_smoke
 - source: reviews-770/review.md in storage
