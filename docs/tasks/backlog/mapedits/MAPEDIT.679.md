@@ -128,3 +128,7 @@ Picture check 2026-12-30 (main 595e56391a, storage/topics/mapfix-1230/shots2/MAP
 ## Note 2026-12-30
 
 Round 2 at a01bfa1043 on mapedit/679-great-hedge-1230: tall pieces widened, corner steps closed, 104198 north a hedge by a hand line (found.json needs a refresh with the bake). Second review and landing gate running.
+
+## Note 2026-12-30
+
+Review round 2: complaint cured by the reviewer's own calculation (hedge tops at least 2.5 over the higher floor at 104163, 104164, 104165, nothing uncovered). Also changed, beyond the user's words: 104197, 104198, 104199 north and 4628 west (same hedge, same words). Correction: found.json does NOT need a refresh, found_fresh.check() passes on the branch. Pictures after the bake: 104163, 104164 (also from road 3409: gap at the foot), 104165, 104198, 104199 (bump of 4.19 at the corner), 4628.
