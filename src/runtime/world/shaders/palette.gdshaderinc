@@ -327,11 +327,11 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 		far_tone = vec3(0.96);
 	} else if (detail_kind == 5) {
 		layer = 4.0;
-		uv = p.xz / vec2(2.5, 3.6);
+		uv = abs(face.y) > 0.7 ? p.xz / vec2(2.5, 3.6) : rock_uv;
 		fade = 1.0;
 	} else if (detail_kind == 7) {
 		layer = 5.0;
-		uv = (abs(face.y) > 0.7 ? vec2(p.x + p.z, p.z - p.x) : vec2(abs(face.x) > abs(face.z) ? p.z : p.x, p.y)) / 2.0;
+		uv = (abs(face.y) > 0.7 ? vec2(p.x + p.z, p.z - p.x) : vec2(abs(face.x) > abs(face.z) + 0.001 ? p.z : p.x, p.y)) / 2.0;
 		fade = (1.0 - smoothstep(14.0, 50.0, dist)) * (1.0 - smoothstep(0.08, 0.30, pixel));
 	} else if (detail_kind == 8) {
 		layer = 6.0;

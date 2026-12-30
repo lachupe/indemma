@@ -100,7 +100,7 @@ const DETAIL_MASONRY: int = 8
 const DETAIL_ASHLAR: int = 9
 const DETAIL_RUIN_ASHLAR: int = 10
 const DETAIL_ATLAS_PATH: String = "res://assets/render/palette_detail.png"
-static var _detail_array: Texture2DArray = null
+static var _detail_array: TextureLayered = null
 ## The Nature Kit's flat materials that are stone, and the packs whose colour map is stone, which
 ## take the rock grain. Everything else -- bark, leaves, timber, cloth -- takes none.
 const ROCK_MATERIALS: Array[String] = ["dirt", "dirtDark", "stone", "stoneDark"]
@@ -344,8 +344,9 @@ static func detail_of(source: StandardMaterial3D) -> int:
 static func ensure_detail_array() -> void:
 	if _detail_array != null:
 		return
-	var array := ResourceLoader.load(DETAIL_ATLAS_PATH) as Texture2DArray
+	var array := ResourceLoader.load(DETAIL_ATLAS_PATH) as TextureLayered
 	if array == null:
+		push_error("Palette: failed to load detail atlas %s" % DETAIL_ATLAS_PATH)
 		return
 	_detail_array = array
 	RenderingServer.global_shader_parameter_set(&"palette_detail", _detail_array)

@@ -629,6 +629,9 @@ func rock_albedo(mesh: Mesh) -> float:
 		stone.resource_name = "stone"
 		var plain := Palette.shade(stone, Palette.COUNTRY, Palette.SATURATION)
 		check(int(plain.get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK, "The palette adds procedural grain to kit stone")
+		var detail_atlas: Variant = RenderingServer.global_shader_parameter_get(&"palette_detail")
+		check(detail_atlas is TextureLayered and (detail_atlas as TextureLayered).get_layers() == 9 and (detail_atlas as TextureLayered).get_width() == 256,
+			"The palette binds its 9-layer detail texture array")
 		check(int(Palette.faded(plain).get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK,
 			"The palette keeps the kit stone's grain when faded")
 		var rock: ShaderMaterial = RockSkin.material(Palette.COUNTRY)
