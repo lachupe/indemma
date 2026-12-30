@@ -18,23 +18,26 @@ review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)",
 # FIX.1735 — The mouth of the ventilation shaft (17501 south) is drawn on the ground, the words place it up the cliff
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30: "1" (rebuild all four as the text says, next bake; asked in the Bugfixing chat).
+Outcome: each of the four rooms stands where its own words put it, on a face, with the way down over its edge.
+- 17501: "The ventilation shaft ends in a cave, facing north. The caveentrance is located approximately seven yards up a sheer cliff face."
+- 60808: "a narrow cleft high upon the western side of the mountain ... coated in ice ... pushing you down the western side some five meters"
+- 119695 and 119696: "a narrow cleft high upon the northern side of the mountain ... coated in ice", down some five and some eight meters.
+Depends on: none
+Constraints: exits decide passage, readings only the look; one rule for a room whose words put it up a face, not four room lines, unless the study shows the hand layer is the right owner; ADR 0457 and the bake rules page stay true.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: to be named by the fix (`tools/facts.py who`), the room's floor over the land below it.
 
 ## Acceptance
 
-- 17501 south: the mouth stands up the cliff where the words place it.
-- A climb that gets no mouth names its reason in the bake.
+- 17501 is a small cave open to the north; the face below its edge falls about seven yards; no hole in its floor; the way down goes over the edge; the shaft to the south leaves at the room's own level.
+- 60808 is a narrow cleft in ice on the west side of its mountain, about five meters over the room it slides to; 119695 and 119696 on the north side, about five and eight meters over theirs.
+- Every way of the four rooms leads where it led; no other room moves, or the moved ones are counted and named.
+- A climb or cave way that gets no mouth names its reason in the bake.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A Python test of the four rooms' floors and faces over the baked land, red before; the landing gate; after the bake pictures from 17394, 17501, 60181, 13539 and 13538, to the user.
 
 ## Decisions and evidence
 
