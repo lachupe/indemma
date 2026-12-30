@@ -71,7 +71,7 @@ grid_smoke fast
 group_cards_drag_smoke fast
 group_figures_smoke fast
 friends_fight_smoke fast
-friend_guard_smoke fast
+first_press_smoke fast
 exact_target_smoke fast
 group_frames_smoke fast
 group_view_smoke fast
@@ -93,7 +93,7 @@ key_hints_smoke fast
 found_doors_smoke fast
 flee_risk_smoke fast
 live_capture_smoke fast
-friend_sides_smoke fast
+fight_sides_smoke fast
 fight_keys_smoke fast
 follower_frames_smoke fast
 followers_state_smoke fast
