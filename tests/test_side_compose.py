@@ -738,6 +738,18 @@ class BuiltPlaces(unittest.TestCase):
         self.assertTrue(sc.is_place({"text": "A tall stone wall surrounds the yard."}))
         self.assertTrue(sc.is_place({"text": "A six feet high stone wall completes the enclosure."}))
 
+    def test_the_land_about_a_room_is_no_enclosure(self):
+        for text in ("A small dirt road cuts through the surrounding fields.",
+                     "Poor soil is evident in the surroundings.",
+                     "The surrounding lands are quiet.",
+                     "You are surrounded by plains to your east and your west.",
+                     "Tall grasses surround you."):
+            self.assertFalse(sc.is_place({"text": text}), text)
+        for text in ("Lush hedgerows separate these plots from the surrounding countryside.",
+                     "A surrounding stonefence stands here.",
+                     "You are surrounded on all sides by tall tents."):
+            self.assertTrue(sc.is_place({"text": text}), text)
+
     def test_open_country_is_no_place(self):
         recs = self.kinds("The grass waves in the wind. A farm lies far to the north.")
         self.assertFalse(any(r.get("by") == "place" for r in recs))
