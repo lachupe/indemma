@@ -54,3 +54,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, review of FIX.1748: the hedge gap of 21821 leads to open water, the gate lane lies 8 m east. MAPEDIT.1526 records that the white bridge itself is not drawn.
+
+## Note 2026-12-30
+
+The user, 2026-12-30: "Yes, bend the road, leave the city in place". The road and the hedge gap move to the bridge; Caras Galadhon is not moved.
