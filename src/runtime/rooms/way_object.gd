@@ -312,7 +312,7 @@ static func model_face(row_in: Dictionary) -> String:
 	var found := ""
 	for f: String in faces:
 		var side := TypedRead.dict(faces, f)
-		var stands := TypedRead.text(side, "frame") != space if crosses else TypedRead.text(side, "wall").begins_with("model:")
+		var stands := TypedRead.text(side, "frame") != space and not WaySeat.hangs(side) if crosses else TypedRead.text(side, "wall").begins_with("model:")
 		if stands and (found.is_empty() or f == hinge):
 			found = f
 	return found
