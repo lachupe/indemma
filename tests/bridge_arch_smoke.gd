@@ -460,13 +460,13 @@ func elbow_built() -> void:
 	var elbow: Vector2i = DeckElbow.of_model(deck)
 	check_eq(elbow, Vector2i(1, 1), "The room's own deck is built with its turn")
 	elbow_walks(room, deck)
-	elbow_stands(deck)
+	elbow_stands(deck, Vector2i(1, 1))
 	room.free()
 	for turn: Vector2i in [Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)] as Array[Vector2i]:
 		var half: float = WayShape.deck_width() / 2.0
 		var other: Node3D = BridgeModel.make(PIECE, 1.0, 0.0, true, 0.0, [Vector3(-half, half, turn.y * ObjectBridges.DECK_LENGTH / 2.0)], turn)
 		check_eq(DeckElbow.of_model(other), turn, "A deck turns whichever end and side are open")
-		elbow_stands(other)
+		elbow_stands(other, turn)
 		other.free()
 
 func elbow_walks(room: MapRoomView, deck: Node3D) -> void:
@@ -487,8 +487,7 @@ func elbow_walks(room: MapRoomView, deck: Node3D) -> void:
 	for off: Vector2 in [Vector2(-half - 0.1, 0.0), Vector2(0.0, -half - 0.1)] as Array[Vector2]:
 		check(not DeckElbow.holds(Vector2i(1, 1), half * 2.0, off), "The turned walk has no ground on its closed side at %s" % off)
 
-func elbow_stands(deck: Node3D) -> void:
-	var elbow: Vector2i = DeckElbow.of_model(deck)
+func elbow_stands(deck: Node3D, elbow: Vector2i) -> void:
 	var line: float = ObjectBridges.DECK_LENGTH / 2.0
 	var reach := Vector2.ZERO
 	var closed := Vector2.ZERO
