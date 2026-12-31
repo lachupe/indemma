@@ -261,7 +261,12 @@ def bonfire_stones(name):
                 inner = arc(near + inset, a + turn_in, b - turn_in)[::-1] if near else []
                 shapes.append(arc(far - inset, a + turn_out, b - turn_out)[: None if count > 1 else -1] + inner)
             low, high = shapes
-            made.turned([made.vertex((x, top, z), UP, tone, BASE, k + near) for x, z in high], UP)
+            face = [made.vertex((x, top, z), UP, tone, BASE, k + near) for x, z in high]
+            if count > 1:
+                for i in range(cut):
+                    made.turned([face[i], face[i + 1], face[-2 - i], face[-1 - i]], UP)
+            else:
+                made.turned(face, UP)
             heart = np.mean(high, axis=0)
             for i in range(len(low)):
                 j = (i + 1) % len(low)
