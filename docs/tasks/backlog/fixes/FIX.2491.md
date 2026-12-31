@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The side has no hewn piece and stays shut from both rooms"}
+topic_plan: "self"
+fast_check: "tests/test_rock_sides.py with a built room that has no wall facts"
+deep_check: "lines of sight at the side on the baked pieces and shell"
 ---
 
 # FIX.2491 — Certain Death 109782 has no wall of its own: its north side to Slanting Burrow 109790 still stands as a hewn wall panel
