@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from bake.shared import land_mask
 from bake.shared.common import COMPASS
 from bake.shared.grid import FINE, east_cells, north_cells
 
@@ -236,7 +237,8 @@ def wet_own_streams(fine, final, box, plates, doc, per_cell=8):
         if any(((js >= a) & (js < c) & (is_ >= d) & (is_ < e)).any() for a, c, d, e in rooms):
             continue
         final[js, is_] = int(lowest["id"])
-        fine[js, is_] = np.minimum(fine[js, is_], f16_down(np.float32(level - SHEET_BED)))
+        rows, columns = bed.shape
+        land_mask.write(fine, np.minimum(fine[window], f16_down(np.float32(level - SHEET_BED))), bed, (y0, y0 + rows, x0, x0 + columns), np.ones(bed.shape, bool))
         lowest["bbox"] = [int(is_.min()), int(js.min()), int(is_.max()), int(js.max())]
         out[bid] = len(js)
     return out
