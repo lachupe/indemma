@@ -44,7 +44,8 @@ def in_room(o, storey, v, tri, off=1e-6):
 
 
 def above_floor(o, v, tri):
-    return in_cell(o, v, tri, overhead.NEAR) & (v[tri].mean(axis=1)[:, 1] > R.over_base(o, 0) + overhead.NEAR)
+    """The faces inside room `o` over its floor, their places across taken as the shipped file holds them (pack.QUANTUM)."""
+    return in_cell(o, np.rint(v * pack.QUANTUM) / pack.QUANTUM, tri) & (v[tri].mean(axis=1)[:, 1] > R.over_base(o, 0) + 1e-6)
 
 
 def corners(part, only=slice(None)):
@@ -499,6 +500,18 @@ class Banks(unittest.TestCase):
                 mock.patch.object(mesh, "step_under", side_effect=mesh.step_under) as step:
             self.bank_parts(10, 10, 0.0, 1)
         self.assertEqual(step.call_count, 1)
+
+    def test_a_face_a_grid_step_inside_a_bank_or_just_over_its_floor_counts_as_rock_in_it(self):
+        grid, face = 1.0 / pack.QUANTUM, np.array([[0, 1, 2]])
+        for x, y in PLACES:
+            bank = built(8, x, y)
+            (cx, cy), (hx, hy), floor = bank.centre, bank.half, R.over_base(bank, 0)
+            for dx, dy in R.STEP.values():
+                for inside, up, counts in ((grid, 1.0, True), (0.0021, 1.0, False), (0.0, 1.0, False), (-grid, 1.0, False), (grid, 1e-4, True), (grid, -1e-4, False)):
+                    with self.subTest(at=(x, y), side=(dx, dy), inside=inside, up=up):
+                        px, py = cx + dx * (hx - inside), cy + dy * (hy - inside)
+                        upright = np.array([[px + dy * at, floor + up + high, -(py + dx * at)] for at, high in ((-2.0, -0.25), (2.0, -0.25), (0.0, 0.5))])
+                        self.assertEqual(above_floor(bank, upright, face).tolist(), [counts])
 
     def test_no_rock_stands_in_a_bank_beside_a_bridge_under_a_hill(self):
         for x, y in PLACES:
