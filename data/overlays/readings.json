@@ -10372,6 +10372,15 @@
 				{"prop": "shelf:crocks", "origin": "hand", "evidence": "by hand: FEAT.927, A Small Hut (973): \"everything here is in perfect order. All objects are in proper spots\": the few crocks on their shelf. Undo: drop this line"},
 				{"prop": "chest", "origin": "hand", "evidence": "by hand: FEAT.927, A Small Hut (973): \"everything here is in perfect order. All objects are in proper spots\": what they own lies in a chest. Undo: drop this line"}
 			]
+		},
+		"mume:1594453": {
+			"add": [
+				{"prop": "hearth", "origin": "hand", "evidence": "by hand: FEAT.927, Farmer's Hut (4750): \"the humble abode of a small farmer's family\": a family lives, cooks and keeps warm here. Undo: drop this line"},
+				{"prop": "bed", "origin": "hand", "evidence": "by hand: FEAT.927, Farmer's Hut (4750): \"the humble abode of a small farmer's family\": the parents' bed. Undo: drop this line"},
+				{"prop": "bed", "origin": "hand", "evidence": "by hand: FEAT.927, Farmer's Hut (4750): \"The children are all out running around playing\": the children's bed. Undo: drop this line"},
+				{"prop": "table", "origin": "hand", "evidence": "by hand: FEAT.927, Farmer's Hut (4750): \"the humble abode of a small farmer's family\": the table they eat at. Undo: drop this line"},
+				{"prop": "shelf:crocks", "origin": "hand", "evidence": "by hand: FEAT.927, Farmer's Hut (4750): \"the humble abode of a small farmer's family\": what they cook and eat with. Undo: drop this line"}
+			]
 		}
 	},
 	"schema": 2,

@@ -849,6 +849,7 @@
    "ridge": {"is": "along the door", "ours": "as on the home that stands there"},
    "door": {"is": "house", "ours": "a plain doorway"},
    "shutters": {"is": "sage", "ours": "as on the home that stands there"},
+   "hearth": {"is": "north", "drawn": "the room draws a hearth; the wall is our choice"},
    "not_shown": []
   },
   "7360": {
