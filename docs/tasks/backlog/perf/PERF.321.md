@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance tickets"
 verification: {"scenario": "No furniture step over 12 ms in the named rooms"}
 topic_plan: "self"
 fast_check: "hung_rock_smoke, props_placed_smoke"
 deep_check: "landing gate and the piece probe"
+implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
+stage: "in-progress"
+branch: "perf/321-furniture-seats-1231"
+worktree: "mume3d-furniture-seats"
+assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-furniture-seats", "branch": "perf/321-furniture-seats-1231", "started": "2026-12-31T11:01:07Z"}
 ---
 
 # PERF.321 — Single furniture steps that still take longer than 12 ms
