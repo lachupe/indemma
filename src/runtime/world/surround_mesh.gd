@@ -3,6 +3,8 @@ extends RefCounted
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
+const COVER_CELLS: int = 4
+
 static func work_of(known: Dictionary) -> Callable:
 	var holes: Array[Dictionary] = known["holes"]
 	var land := TypedRead.dict(known, "land")
@@ -177,7 +179,10 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 	var tops := PackedFloat32Array()
 	tops.resize(columns * rows)
 	tops.fill(-INF)
-	var cover_tops: PackedFloat32Array = tops.duplicate()
+	var cover_wide: int = columns * COVER_CELLS
+	var cover_tops := PackedFloat32Array()
+	cover_tops.resize(cover_wide * rows * COVER_CELLS)
+	cover_tops.fill(-INF)
 	var steps: Array[float] = [InstanceSurround.FINE, InstanceSurround.MID, InstanceSurround.COARSE]
 	for row: int in range(rows):
 		for column: int in range(columns):
@@ -254,9 +259,9 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 					edges.append(1 if edgy else 0)
 					top = maxf(top, at.y)
 			tops[row * columns + column] = top
-			var cover_top: float = -INF
 			for j: int in range(count):
 				for i: int in range(count):
+					var cover_top: float = -INF
 					var nw: int = j * (count + 1) + i
 					var ne: int = nw + 1
 					var sw: int = nw + count + 1
@@ -285,7 +290,10 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 						cover_top = maxf(cover_top, maxf(points[a].y, maxf(points[b].y, points[c].y)))
 						(rock_faces if stony else ground_faces).triangle(points[a], points[b], points[c],
 							tints[a] * shade, tints[b] * shade, tints[c] * shade, normals[a], normals[b], normals[c])
-			cover_tops[row * columns + column] = cover_top
+					if cover_top > -INF:
+						for v: int in range(corner.y + j * span, corner.y + (j + 1) * span):
+							for u: int in range(corner.x + i * span, corner.x + (i + 1) * span):
+								cover_tops[v * cover_wide + u] = cover_top
 	var tiled_ms: float = (Time.get_ticks_usec() - started) / 1000.0
 	var middle := Vector2(start.x + columns * InstanceSurround.TILE * 0.5, start.y + rows * InstanceSurround.TILE * 0.5)
 	var half := Vector2(columns * InstanceSurround.TILE * 0.5, rows * InstanceSurround.TILE * 0.5)

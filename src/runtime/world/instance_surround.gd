@@ -814,11 +814,12 @@ func hides_a_find(tops: PackedFloat32Array, grid: Vector2, columns: int, since: 
 			continue
 		var over: float = RectIndex.room_transform(layout, id, frame, map_window.origin).origin.y + FIND_COVER
 		var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(id), map_window.origin)
-		var low := Vector2i(((rect.position - grid) / TILE).floor())
-		var high := Vector2i(((rect.end - grid) / TILE).ceil())
-		for row: int in range(maxi(low.y, 0), high.y):
-			for column: int in range(maxi(low.x, 0), mini(high.x, columns)):
-				if row * columns + column < tops.size() and tops[row * columns + column] > over:
+		var low := Vector2i(((rect.position - grid) / FINE).round())
+		var high := Vector2i(((rect.end - grid) / FINE).round())
+		var wide: int = columns * SurroundMesh.COVER_CELLS
+		for v: int in range(maxi(low.y, 0), high.y):
+			for u: int in range(maxi(low.x, 0), mini(high.x, wide)):
+				if v * wide + u < tops.size() and tops[v * wide + u] > over:
 					return true
 	return false
 
