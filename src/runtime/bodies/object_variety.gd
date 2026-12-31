@@ -783,6 +783,12 @@ static func build_rope(view: RoomObjectView, variant: String) -> void:
 		var turn: MeshInstance3D = view.mesh(view.shapes.torus(0.13 - i * 0.015, 0.18 - i * 0.015), coil_at + Vector3(0, 0.025 + i * 0.045, 0), hemp)
 		turn.scale = Vector3(1.0, 0.8, 1.0)
 
+const STOVE_PIPE := Vector3(0.22, 0.0, -0.18)
+const STOVE_PIPE_THICK: float = 0.07
+const STOVE_TOP: float = 0.82
+const STOVE_PIPE_TOP: float = 2.18
+const STOVE_PIPE_NAME: String = "Pipe"
+
 ## An iron stove against the wall behind it (TODO Y.13, the readings' `stove`): a black box on four stub legs, its
 ## door and a plate on top, a flue pipe up the wall.
 static func build_stove(view: RoomObjectView) -> void:
@@ -794,7 +800,14 @@ static func build_stove(view: RoomObjectView) -> void:
 			view.box(Vector3(x, 0.1, z), Vector3(0.07, 0.2, 0.07), black)
 	view.box(Vector3(-0.1, 0.48, 0.305), Vector3(0.36, 0.3, 0.02), view.iron)
 	view.box(Vector3(0.12, 0.48, 0.32), Vector3(0.04, 0.04, 0.03), view.material(Color(0.35, 0.33, 0.3)))
-	view.cylinder(Vector3(0.22, 1.5, -0.18), 0.07, 1.36, black)
+	view.cylinder(STOVE_PIPE + Vector3.UP * (STOVE_TOP + STOVE_PIPE_TOP) * 0.5, STOVE_PIPE_THICK, STOVE_PIPE_TOP - STOVE_TOP, black).name = STOVE_PIPE_NAME
+
+static func raise_stove_pipe(view: RoomObjectView, top: float) -> void:
+	var pipe := view.get_node_or_null(STOVE_PIPE_NAME) as MeshInstance3D
+	if pipe == null or top <= STOVE_PIPE_TOP:
+		return
+	pipe.mesh = view.shapes.cylinder(STOVE_PIPE_THICK, STOVE_PIPE_THICK, top - STOVE_TOP, 16)
+	pipe.position = STOVE_PIPE + Vector3.UP * (STOVE_TOP + top) * 0.5
 
 ## A lever set in the wall behind it (TODO Y.13, the readings' `lever`): an iron plate at waist height with a slot, a
 ## wooden handle standing up out of it and an iron knob on its end.

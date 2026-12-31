@@ -75,6 +75,14 @@ class Sizes(unittest.TestCase):
         empty, barren = self.small([]), self.small([], "tavern")
         self.assertGreater(empty.use, barren.use)
 
+    def test_a_stove_stands_at_the_fire_of_the_plan_where_the_room_has_no_hearth(self):
+        form = {**HOME, "hearth": {"is": "west"}}
+
+        def sides(*props: str) -> list[str]:
+            return [thing.side for thing in whole_size.things_of({"look": {"baked_props": [{"prop": prop} for prop in props]}}, form)]
+        self.assertEqual(sides("stove", "bed"), ["west", ""])
+        self.assertEqual(sides("hearth", "stove"), ["west", ""])
+
     def test_the_size_is_what_walls_or_use_need_and_tiny_words_only_take_less_room_to_walk(self):
         full, tight = self.small([TABLE, BED], "shack"), self.small([TABLE, BED], "shack", "tiny")
         for found in (full, tight):
