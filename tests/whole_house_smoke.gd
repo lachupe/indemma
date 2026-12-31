@@ -278,7 +278,7 @@ func check_poured_once(room: String) -> void:
 				continue
 			var spent: Array[int] = []
 			var seen: Array[Array] = []
-			WholeHouse._poured.clear()
+			map.derived_drop(WholeHouse.POURED)
 			for again: int in 2:
 				var began := Time.get_ticks_usec()
 				var holder := built(key, side)

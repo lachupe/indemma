@@ -26,6 +26,8 @@ func run() -> void:
 	if pieces == null:
 		skip("the checkout has no side_pieces.bin")
 		return
+	pieces.use_shells(TileStore.of(map))
+	check(not pieces.shells().owned.is_empty(), "the walls the cave shell takes over are left to it, as in the game")
 	var plans := HouseKitCrown.wall_plans(map)
 	buildings.configure(map, plans, SideKitDraw.site_facts)
 	DiscoveryPolicy.of(map).configure(map, {}, false)
@@ -33,7 +35,7 @@ func run() -> void:
 	check_walls()
 	await check_roofs()
 	await check_fronts()
-	check(OldKit.refused.is_empty(), UNLISTED % ", ".join(OldKit.refused.keys()))
+	check(OldKit.refused(map).is_empty(), UNLISTED % ", ".join(OldKit.refused(map).keys()))
 	check_refusal()
 	end_test(0)
 
@@ -127,12 +129,12 @@ func check_fronts() -> void:
 
 func check_refusal() -> void:
 	var room: String = WholeHouse.all_rooms().keys()[0]
-	OldKit.refused.clear()
+	map.derived_drop(OldKit.TOLD)
 	check(not OldKit.stands(map, [room], OldKit.ROOFS), "room %s is not on the list: no older roof is drawn" % room)
-	check(OldKit.refused.has(room + ":" + OldKit.ROOFS), "and the refusal is told")
+	check(OldKit.refused(map).has(room + ":" + OldKit.ROOFS), "and the refusal is told")
 	var panel: String = pieces.kit_meshes.keys()[0]
 	for side: int in Grid.SIDES.size():
 		for edge: String in pieces.keys_along(BakedEdges.of(map), map.layout, room, side):
 			check(not OldKit.wall_stands(map, edge, {panel: [panel]}, pieces.kit_meshes), "%s: no older panel stands for a whole house, whatever its neighbour" % edge)
 			check(OldKit.wall_stands(map, edge, {}, pieces.kit_meshes), "%s: a side with no older panel is let be" % edge)
-	OldKit.refused.clear()
+	map.derived_drop(OldKit.TOLD)

@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from unittest.mock import patch
 
@@ -20,6 +21,8 @@ EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")
 
 
 BARE = {"lids": {}, "plain_lids": {"of": {}, "roofs": {}}, "plain_frames": {}, "room_crowns": {}}
+
+BARE_LIDS = {key: BARE[key] for key in ("plain_lids", "plain_frames", "room_crowns")}
 
 
 @unittest.skipUnless(os.path.exists(EDGES), "no baked world")
@@ -243,6 +246,20 @@ class HouseDrawersRules(unittest.TestCase):
                            ("house_parts/town_finish/black-rock-wall.glb", "smooth_rock_walls"), ("house_parts/town_finish/black-stone-wall.glb", "house_walls")):
             with self.subTest(file=file):
                 self.assertEqual(old_kit.family(file), kind)
+
+    def test_a_lower_storey_is_roofed_old_when_the_one_above_is_not_shown(self):
+        rooms = {room: {"look": {}, "culture": "elven", "people": "", "sky": "roofed", "exits": {}} for room in "123"}
+        cells = [(0, 0, 0), (0, 0, 1), (5, 0, 0)]
+        roof = {"smial": False, "culture_around": "elven", "house": {}, "ways": ()}
+        house = {"rooms": ["1", "2"], "cells": cells[:2], "capped": [True, False], "roof": roof}
+        lone = {"rooms": ["3"], "cells": cells[2:], "capped": [False], "roof": roof}
+        modelled = {"rooms": ["3"], "cells": cells[2:], "capped": [False], "roof": dict(roof, house={"model": "a.glb"})}
+        with patch.object(old_kit.house_drawers, "roof_reason", return_value=""):
+            for clusters, towers, lids, want in ((house, {}, {"2": {}}, {"1": "roof_older"}), (house, {}, {"1": {}, "2": {}}, {}), (lone, {}, {}, {"3": "roof_older"}),
+                                                 (lone, {"3": {"placements": [1]}}, {}, {}), (modelled, {}, {}, {})):
+                world = types.SimpleNamespace(rooms=rooms, clusters={"a": clusters}, towers=towers, lids=lids, homes={}, fornost={}, bree={}, plot_rooms=set(), **BARE_LIDS)
+                with self.subTest(rooms=clusters["rooms"], lids=lids, towers=towers):
+                    self.assertEqual(old_kit.old_lids(world), want)
 
 
 if __name__ == "__main__":

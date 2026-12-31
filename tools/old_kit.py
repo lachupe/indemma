@@ -61,6 +61,7 @@ LEFT_OUT = (
     "house_parts/rivendell/trellis", "house_parts/grey_havens/balustrade", "house_parts/lorien/screen-slits",
 )
 BUILT_ICONS = ("house", "hut", "tower", "dark_tower", "town", "village", "chapel")
+ELVEN = {"elven", "silvan"}
 HORIZONTAL = ("west", "north", "east", "south")
 GROUPS = ("houses", "inns", "temples and towers", "cities", "villages", "forts", "halls underground", "Moria", "Blue Mountains", "other")
 FRAMES = {
@@ -175,6 +176,53 @@ def hill_homes(world):
             if crown["rooms"] == [anchor] and anchor in world.rooms and anchor not in clustered and not crown.get("hillside_crown")}
 
 
+def hide_lid(world, rooms):
+    hides = sum((world.rooms[room]["look"].get("materials") or {}).get("roof") == "hide" for room in rooms if room in world.rooms)
+    return hides > 0 and hides * 2 >= len(rooms)
+
+
+def elven_lid(world, rooms, roof):
+    return bool({roof["culture_around"], *(world.rooms[room]["culture"] for room in rooms if room in world.rooms)} & ELVEN)
+
+
+def lid_kind(world, rooms, roof):
+    if roof["smial"]:
+        return "hobbit_hill"
+    return "roof_stays" if house_drawers.roof_reason(world, rooms, roof, roof["culture_around"]) else "roof_older"
+
+
+def storeys(cluster):
+    pairs = list(zip(cluster["rooms"], cluster["cells"], strict=False))
+    for level in sorted({cell[2] for _, cell in pairs}):
+        yield [(room, cell) for room, cell in pairs if cell[2] == level]
+
+
+def old_lids(world):
+    kit = house_drawers.kit_rooms(world)
+    streets = {room for crown in world.fornost.values() if len(crown["rooms"]) > 1 for room in crown["rooms"]}
+    towers = {room for room, body in world.towers.items() if body.get("placements")}
+    elven = world.lids.keys() | world.homes.keys()
+    found = {}
+    for cluster in world.clusters.values():
+        roof = cluster["roof"]
+        if (roof.get("house") or {}).get("model") or roof.get("unwalled") or streets & set(cluster["rooms"]):
+            continue
+        kind = lid_kind(world, [room for room in dict.fromkeys(cluster["rooms"]) if room not in kit] or cluster["rooms"], roof)
+        for storey in storeys(cluster):
+            held = [(room, cell) for room, cell in storey if room not in kit]
+            rooms = list(dict.fromkeys(room for room, _ in held))
+            open_storey = {"rooms": [room for room, _ in held], "cells": [cell for _, cell in held], "capped": [False] * len(held), "roof": roof}
+            if not rooms:
+                continue
+            if not hide_lid(world, open_storey["rooms"]) and not roof["smial"]:
+                if (elven_lid(world, rooms, roof) and house_drawers.lidded(open_storey, elven)) or house_drawers.crowned(open_storey, world) \
+                        or house_drawers.plain_lidded(open_storey, world.plain_lids, world.plain_frames):
+                    continue
+                rooms = [room for room in rooms if room not in towers]
+            found.update(dict.fromkeys(rooms, kind))
+    return found
+
+
 def draws(world, folder, whole):
     found = collections.defaultdict(set)
     walls = Walls(world, folder)
@@ -185,7 +233,9 @@ def draws(world, folder, whole):
     for room in house_drawers.kit_rooms(world) - whole:
         if room in world.rooms and not any(KINDS[kind][0] == WALLS for kind in found.get(room, ())):
             found[room].add("house_walls")
-    for row in house_drawers.roofs(world) + house_drawers.icons(world):
+    for room, kind in old_lids(world).items():
+        found[room].add(kind)
+    for row in house_drawers.icons(world):
         if row["drawer"] in KINDS and row["drawer"] != "legend_home":
             for room in row["rooms"]:
                 found[room].add(row["drawer"])

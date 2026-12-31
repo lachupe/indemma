@@ -21,14 +21,14 @@ const JAMB: float = 0.3
 const BODY_IN: float = 0.6
 const AT_DOOR: float = 0.06
 
-static var _poured: Dictionary[String, Poured] = {}
-static var _pouring := Mutex.new()
+const POURED := &"whole_house_poured"
 
 class Poured:
 	extends RefCounted
 
 	var walls := HouseKitCrown.Pour.new(true)
 	var panes: HouseKitCrown.Panes
+	var pouring := Mutex.new()
 
 static func plans() -> Dictionary:
 	var found := {}
@@ -172,10 +172,10 @@ static func pour(holder: Node3D, catalogue: MapCatalogue, plan: Dictionary, side
 	var rooms := TypedRead.arr(plan, "rooms")
 	var use := WindowLight.use_of(catalogue, rooms)
 	var key := "%s|%s|%s|%s|%s" % [TypedRead.text(plan, "key"), rooms[0], Grid.SIDES[side], window.get("at"), use]
-	_pouring.lock()
-	var poured := poured_side(key, plan, rows, use)
+	var poured := poured_side(catalogue, key, plan, rows, use)
+	poured.pouring.lock()
 	var walls := poured.walls.nodes()
-	_pouring.unlock()
+	poured.pouring.unlock()
 	for node: MeshInstance3D in walls:
 		node.name = "WholeWall"
 		node.position = centre
@@ -189,18 +189,17 @@ static func pour(holder: Node3D, catalogue: MapCatalogue, plan: Dictionary, side
 		glass.set_meta(SideKitDraw.GLASS_META, true)
 		holder.add_child(glass, true)
 
-static func poured_side(key: String, plan: Dictionary, rows: Array, use: WindowLight.Use) -> Poured:
-	if _poured.has(key):
-		return _poured[key]
+static func poured_side(catalogue: MapCatalogue, key: String, plan: Dictionary, rows: Array, use: WindowLight.Use) -> Poured:
+	var kept := catalogue.derived_get(POURED, key) as Poured
+	if kept != null:
+		return kept
 	var rooms := TypedRead.arr(plan, "rooms")
 	var made := Poured.new()
 	made.panes = HouseKitCrown.Panes.new(str(rooms[0]), false)
 	var laid := {"placements": rows, "rooms": rooms, "family": plan.get("family", "")}
 	made.panes.lodge(laid, str(rooms[0]), use)
 	HouseKitCrown.append_plan(laid, Vector3.ZERO, made.walls, made.walls, made.panes)
-	if made.walls.waits.is_empty():
-		_poured[key] = made
-	return made
+	return catalogue.derived_keep(POURED, key, made) as Poured if made.walls.waits.is_empty() else made
 
 static func lay_yard(holder: Node3D, plan: Dictionary, facing: String, centre: Vector3) -> void:
 	var rows := TypedRead.arr(plan, YARD).filter(func(row: Dictionary) -> bool: return TypedRead.text(row, "key").ends_with("/" + facing))
