@@ -101,6 +101,9 @@ func ask_near(frame: String, storeys: Array[int], at: Vector3, fill: RoomFill = 
 		_asked[row[1]] = true
 		_jobs.run(&"cave_shell", _jobs.stamp(&"cave_shell"), CaveShellMeshes.batches_of.bind(file, row[2]), take_up.bind(str(row[1])))
 
+func settled() -> bool:
+	return _asked.is_empty()
+
 static func warm_drawn() -> Array[Dictionary]:
 	var store: TileStore = TileStore.read(BakeFolder.folder().path_join(TileStore.NAME))
 	var shapes: Dictionary[String, bool] = {}

@@ -69,14 +69,17 @@ func arrive(id: String, relocate: bool) -> bool:
 	window.fade_walls(app.rig.camera, app.rig.focus)
 	check(window.current == id and window.view_of(id) != null, "room drawn on arrival " + id)
 	for roof: MapRoof in window.roofing.roofs.values():
-		var opened := window.roofing.over_body(roof) or (window.roofing.stands_in_detail(roof) and roof.holds(id))
+		var opened := window.roofing.over_body(roof) or (window.roofing.stands_in_detail(roof) and lived_under(roof, id))
 		check_state(roof, opened, id)
 	for local: LocalSpaceRoot in window.local_spaces.space_roots.values():
 		if local.shell != null:
 			check(local.shell.visible != local.under_shell(id), "shell of %s at %s" % [local.space, id])
 		for roof: MapRoof in local.roofs.values():
-			check_state(roof, window.roofing.over_body(roof) or roof.holds(id), id)
+			check_state(roof, window.roofing.over_body(roof) or lived_under(roof, id), id)
 	return true
+
+func lived_under(roof: MapRoof, id: String) -> bool:
+	return roof.holds(id) or BuildingIndex.of_one_house(app.catalogue, id, roof.rooms)
 
 func check_state(roof: MapRoof, opened: bool, id: String) -> void:
 	var where := "%s at %s" % [roof.anchor_id, id]
@@ -153,7 +156,7 @@ func check_ceiling(id: String) -> void:
 func next_door(id: String, roof: MapRoof) -> String:
 	for direction: String in Grid.SIDES:
 		for to: String in app.catalogue.room_table.leads(id, direction):
-			if not app.catalogue.drawn(to) or BakedRooms.deathtrap(app.catalogue, to) or roof.holds(to):
+			if not app.catalogue.drawn(to) or BakedRooms.deathtrap(app.catalogue, to) or lived_under(roof, to):
 				continue
 			if app.layout.frame_of(to) == app.layout.frame_of(id) and app.layout.storey_of(to) == app.layout.storey_of(id):
 				return to
@@ -176,6 +179,6 @@ func check_front(space: StringName, record: Dictionary) -> void:
 			local.update_lids(app.rig.camera, app.rig.focus, false, member)
 			check_state(roof, true, member)
 			local.update_lids(app.rig.camera, app.rig.focus, false, window.current)
-			check_state(roof, false, window.current)
+			check_state(roof, lived_under(roof, window.current), window.current)
 		local.update_lids(app.rig.camera, app.rig.focus, window.transparent_walls, window.current, window.wall_fade.over_rooms)
 		fronts += 1

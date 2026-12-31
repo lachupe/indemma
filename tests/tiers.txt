@@ -1056,6 +1056,10 @@ dialog_size_smoke fast
 stair_vault_smoke map
 model_top_smoke fast
 model_top_walk_smoke map
+coplanar_ways_smoke map own
+miniature_outside_smoke map
+one_house_cutaway_smoke map own
+seam_slot_smoke map own
 batch_poses_smoke fast
 hidden_flight_smoke map
 stairs_in_sight_smoke map

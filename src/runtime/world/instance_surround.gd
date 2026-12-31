@@ -594,7 +594,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 static func claimed_cut(layout: MapLayout, frame: StringName, cell: Vector3i, claimed: StringName, inside: StringName,
 		left: Dictionary[String, bool]) -> Array[Rect2]:
 	var record: Dictionary = layout.space(claimed)
-	if LocalSpaceRoot.shelled(record, str(record.get("display", ""))) and not SpaceRead.within(layout, inside, claimed):
+	if LocalSpaceRoot.shelled(layout, record, str(record.get("display", ""))) and not SpaceRead.within(layout, inside, claimed):
 		return [] as Array[Rect2]
 	var plates: Array[Rect2] = []
 	var kept: bool = false
