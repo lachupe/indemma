@@ -6099,7 +6099,9 @@
       "src/*"
      ],
      "allow": [
+      "src/runtime/rooms/miniature_meshes.gd",
       "src/runtime/rooms/nature_meshes.gd",
+      "src/runtime/rooms/outside_draft.gd",
       "src/runtime/rooms/town_kit.gd",
       "src/runtime/rooms/cave_kit.gd",
       "src/runtime/rooms/wall_pieces.gd",
