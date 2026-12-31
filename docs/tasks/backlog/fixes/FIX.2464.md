@@ -3,6 +3,7 @@ id: "FIX.2464"
 kind: "fix"
 status: "open"
 priority: "P2"
+track: "Bugfixing"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
@@ -12,36 +13,33 @@ verification: {}
 # FIX.2464 — way_placement_smoke red on main: a linked stair's two ends no longer share one point of the plan
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Bugfixing track, 2026-12-31: every test red on main gets a cure or a ticket.
+Outcome: way_placement_smoke "Linked ends share one point of the plan" passes on main: the way down of 105228 and the way up of 105221 land within COLUMN_SLACK (0.1) of each other in the plan. The check and its slack stay as they are.
+Depends on: a session that may edit Rivendell's hand layer (the Bugfixing day brief of 2026-12-31 forbids it to its workers).
+Constraints: the two anchors are part of the stair set by MAPEDIT.1595 (user, 2026-12-29); moving one changes what the player sees, so look at it.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: hand placement of ways (data/overlays/layout_hand.json through tools/place_by_hand.py, spec rivendell_mapedit33_step2.json)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- way_placement_smoke reports 0 bad linked ends on the current world.
+- The stair from The High Garden still reads as one flight up to the white span.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+way_placement_smoke (tier parked: no gate runs it unless it is named), elven_lids_map_smoke, test_rivendell_northern_open.py.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Red on plain main 2081f0838b, rented run main-1231-100630-921663: `FAILED CHECK: Linked ends share one point of the plan: 519 checked, 1 bad ["105228 down [-6.0, 0.0] / 105221 up [-5.5, 0.0]"]`. The same line is in every run of the check since 2026-12-29 23:36 (test-newworld-hk-1229-1229-233647-3744123).
+- Likely cause, by reading, not proven by a run before and after: commit e972a80287 (2026-12-29 09:53, MAPEDIT.1595) moved 105228 to [396.9375, -5.25, 1.0] with size [0.375, 0.5] and set its way down at [-6.0, 0.0]; 105221 keeps size [1.0, 0.5] with its way up at [-5.5, 0.0]. Anchor offsets are scaled by the room's size (RectIndex.size_basis), so the two offsets no longer meet.
+- Cure, proposed: set the two anchors so the column is shared, through the spec, not by hand in layout_hand.json.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-31
+Commit: record only
+Implemented: nothing
+Validation: none
+Next action: a session allowed to edit Rivendell's hand layer sets the anchors and runs the three tests
+Blockers / unverified: which of the two anchors is off has not been measured in the engine
