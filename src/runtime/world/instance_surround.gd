@@ -98,6 +98,7 @@ var key: String = "":
 			_gathered.clear()
 			_gathered_order.clear()
 			_preparing = {}
+			_known = {}
 		key = value
 var _gathered: Dictionary[String, Dictionary] = {}
 var _gathered_order: Array[String] = []
@@ -124,6 +125,8 @@ var building: bool:
 	get:
 		return _jobs.busy(JOB_OWNER)
 var _jobs := JobQueue.new()
+var _known: Dictionary = {}
+var _drawn: String = ""
 var _clear_at: int = 0
 var _materials: Dictionary = {}
 var _tops := PackedFloat32Array()
@@ -175,6 +178,9 @@ func _exit_tree() -> void:
 func finish() -> void:
 	_jobs.drain()
 	_jobs.poll(1 << 30)
+	while building:
+		_jobs.drain()
+		_jobs.poll(1 << 30)
 	city.finish()
 
 func abandon() -> void:
@@ -199,8 +205,12 @@ func follow(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, id:
 		visible = false
 		return
 	var storey: int = window.surround_storey(id)
-	var wanted: String = key_of(catalogue, window, window.active_frame, storey)
+	var place: String = place_key(catalogue, window, window.active_frame, storey)
+	var wanted: String = "%s%s" % [place, ways_in_sight(catalogue, window, window.active_frame, storey)]
 	if wanted != key:
+		if not key.begins_with(place):
+			abandon()
+			clear()
 		key = wanted
 		var known: Dictionary = _gathered.get(wanted, {})
 		if not known.is_empty() and _made.has(str(known["job"]["cache"])):
@@ -324,8 +334,6 @@ static func swatch_colour(family: String) -> Color:
 
 func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, space: StringName, storey: int) -> void:
 	var started: int = Time.get_ticks_usec()
-	abandon()
-	clear()
 	map_window = window
 	_catalogue = catalogue
 	frame = space
@@ -340,23 +348,33 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 		if not known.is_empty():
 			remember(key, known)
 	if known.is_empty():
+		abandon()
+		clear()
 		return
+	adopt(known)
+	make_known(started, (Time.get_ticks_usec() - started) / 1000.0)
+	if building:
+		stats = {"rooms_ms": (Time.get_ticks_usec() - started) / 1000.0, "rooms": kinds.size(), "skies": counts.duplicate(), "building": true}
+
+func adopt(known: Dictionary) -> void:
+	_known = known
 	kinds.assign(known["kinds"])
 	counts.assign(known["counts"])
 	looking_out.assign(known["looking_out"])
 	ground_color = known["ground"]
 	rock_color = known["rock"]
-	var job: Dictionary = (known["job"] as Dictionary).duplicate()
+
+func make_known(started: int, gathered: float) -> void:
+	var job: Dictionary = TypedRead.dict(_known, "job").duplicate()
+	job["key"] = key
 	job["started"] = started
-	job["gathered"] = (Time.get_ticks_usec() - started) / 1000.0
+	job["gathered"] = gathered
 	if _made.has(str(job["cache"])):
 		take({}, job)
-	elif threaded:
-		_jobs.run(JOB_OWNER, _jobs.stamp(JOB_OWNER), SurroundMesh.work_of(known), _take_made.bind(job))
-	else:
-		take(SurroundMesh.work_of(known).call(), job)
-	if building:
-		stats = {"rooms_ms": job["gathered"], "rooms": kinds.size(), "skies": counts.duplicate(), "building": true}
+	elif not threaded:
+		take(SurroundMesh.work_of(_known).call(), job)
+	elif not building:
+		_jobs.run(JOB_OWNER, _jobs.stamp(JOB_OWNER), SurroundMesh.work_of(_known), _take_made.bind(job))
 
 static func land_level(window: MapWindow, space: StringName, storey: int) -> int:
 	return maxi(storey, window.hillside_top) if window.active_frame == space else storey
@@ -367,9 +385,12 @@ static func grade_rooms(window: MapWindow, space: StringName, storey: int) -> Ar
 	return [] as Array[String]
 
 static func key_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> String:
-	return "%s|%d|%d|%d|%s|%d|%d|%s|%s|%s|%s" % [space, storey, land_level(window, space, storey), catalogue.layout.version, window.origin,
+	return "%s%s" % [place_key(catalogue, window, space, storey), ways_in_sight(catalogue, window, space, storey)]
+
+static func place_key(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> String:
+	return "%s|%d|%d|%d|%s|%d|%d|%s|%s|%s|" % [space, storey, land_level(window, space, storey), catalogue.layout.version, window.origin,
 		DiscoveryPolicy.of(catalogue).map_revision if DiscoveryPolicy.of(catalogue).enabled else -1, catalogue.get_instance_id(),
-		body_place(catalogue.layout, space, window.current), ",".join(left_to_land(window, space).keys()), ways_in_sight(catalogue, window, space, storey),
+		body_place(catalogue.layout, space, window.current), ",".join(left_to_land(window, space).keys()),
 		",".join(grade_rooms(window, space, storey))]
 
 func remember(name: String, known: Dictionary) -> void:
@@ -717,25 +738,21 @@ static func gather_end(state: Dictionary) -> Dictionary:
 		"holes": holes, "look": look, "seed": seed}
 
 func _take_made(made: Variant, job: Dictionary) -> void:
-	take(made if made is Dictionary else {}, job)
+	var results: Dictionary = made if made is Dictionary else {}
+	if job["key"] == key or body == null:
+		take(results, job)
+	elif not results.is_empty():
+		keep(results, str(job["cache"]))
+	if _drawn != key and not key.is_empty():
+		make_known(Time.get_ticks_usec(), 0.0)
 
 func restore(known: Dictionary, catalogue: MapCatalogue, window: MapWindow) -> void:
-	var started: int = Time.get_ticks_usec()
-	abandon()
-	clear()
 	map_window = window
 	_catalogue = catalogue
 	frame = known["frame"]
 	level = known["level"]
-	kinds.assign(known["kinds"])
-	counts.assign(known["counts"])
-	looking_out.assign(known["looking_out"])
-	ground_color = known["ground"]
-	rock_color = known["rock"]
-	var job: Dictionary = (known["job"] as Dictionary).duplicate()
-	job["started"] = started
-	job["gathered"] = 0.0
-	take({}, job)
+	adopt(known)
+	make_known(Time.get_ticks_usec(), 0.0)
 
 static func ways_in_sight(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> Array:
 	var land: FrameLandFile = FrameLandFile.of(catalogue)
@@ -982,7 +999,21 @@ func update_views() -> void:
 		relief.set_shader_parameter("sun_direction", lighting.dome.sun_direction)
 		relief.set_shader_parameter("daylight", float(lighting.hours.get("daylight", 1.0)))
 
+static func land_made(land_key: String) -> Dictionary:
+	for kept: Dictionary in _made.values():
+		if kept["land_key"] == land_key:
+			return kept["land"]
+	return {}
+
 func clear() -> void:
+	clear_drawn()
+	kinds.clear()
+	counts.clear()
+	looking_out.clear()
+	stats = {}
+
+func clear_drawn() -> void:
+	_drawn = ""
 	for child: Node in get_children():
 		if child == city:
 			continue
@@ -994,10 +1025,6 @@ func clear() -> void:
 	ground = null
 	exposed_soil = null
 	waters.clear()
-	kinds.clear()
-	counts.clear()
-	looking_out.clear()
-	stats = {}
 	_tops = PackedFloat32Array()
 	tufts.clear()
 
@@ -1006,7 +1033,7 @@ static func keep(made: Dictionary, cache: String) -> Dictionary:
 		"tops": made["tops"], "grid_origin": made["grid_origin"], "columns": made["columns"], "rows": made["rows"],
 		"vertices": made["vertices"], "rock_points": made["rock"], "ground_points": made["ground"], "make_ms": made["ms"],
 		"tiles": made["tiles"], "sea": made["meshes"]["sea"], "sea_y": made.get("sea_y", NAN),
-		"field": made.get("field", null), "land": made["meshes"]["land"]}
+		"field": made.get("field", null), "land": made["meshes"]["land"], "land_key": made["land_key"]}
 	_made[cache] = kept
 	_made_order.append(cache)
 	while _made_order.size() > CACHE_MOST:
@@ -1015,6 +1042,8 @@ static func keep(made: Dictionary, cache: String) -> Dictionary:
 
 func take(made: Dictionary, job: Dictionary) -> void:
 	var taking: int = Time.get_ticks_usec()
+	clear_drawn()
+	_drawn = str(job["key"])
 	var cache: String = str(job.get("cache", ""))
 	var kept: Dictionary = _made.get(cache, {})
 	if kept.is_empty():
