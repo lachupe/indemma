@@ -411,6 +411,11 @@ class FloorWalk extends RefCounted:
 	var stops := PackedVector3Array()
 	var rooms := PackedStringArray()
 	var gate: int = -1
+	var entry: int = -1
+
+	func add(stop: Vector3, room: String) -> void:
+		stops.append(stop)
+		rooms.append(room)
 
 	func go_on(walk: FloorWalk, count: int) -> void:
 		gate = stops.size() + walk.gate
@@ -427,28 +432,43 @@ func walk_on_floors(chain: PackedStringArray, start: Vector3, goal: Vector3) -> 
 	for at: int in range(0, chain.size() - 2, 2):
 		var last: bool = at == chain.size() - 3
 		var next: FloorWalk = floor_walk(chain[at], chain[at + 2], chain[at + 1], start, goal)
-		if next != null:
-			found.go_on(next, next.stops.size() if last else next.gate + 1)
-		else:
+		if next == null:
 			next = ordinary_walk(chain[at], chain[at + 2], chain[at + 1], start, goal if last else player_spot(chain[at + 2], BakedRooms.opposite(chain[at + 1])))
-			found.go_on(next, next.stops.size())
+		found.go_on(next, next.stops.size() if last else next.entry + 1)
 		start = found.stops[-1]
 	return found
 
 func ordinary_walk(from: String, to: String, way: String, start: Vector3, goal: Vector3) -> FloorWalk:
 	var found := FloorWalk.new()
-	found.stops = road_stops(from, to, way, start, goal)
-	if found.stops.is_empty():
-		found.stops = doorways(from, to, way, start, goal)
-	if found.stops.is_empty():
-		found.stops.append(start.lerp(goal, side_crossed(from, way, start, goal)))
+	var stops: PackedVector3Array = road_stops(from, to, way, start, goal)
+	if stops.is_empty():
+		stops = doorways(from, to, way, start, goal)
+	if stops.is_empty():
+		var crossed: Vector2 = flat_at(start.lerp(goal, side_crossed(from, way, start, goal)))
+		step_over(found, from, to, crossed, crossed)
+		return found
 	found.gate = 0
-	for k: int in found.stops.size():
-		if in_square(from, found.stops[k]):
+	for k: int in stops.size():
+		if in_square(from, stops[k]):
 			found.gate = k
-	for k: int in found.stops.size():
-		found.rooms.append(from if k <= found.gate else to)
+	for k: int in stops.size():
+		found.add(stops[k], from if k <= found.gate else to)
+	found.entry = stops.size() - 1
 	return found
+
+func step_over(walk: FloorWalk, from: String, to: String, out: Vector2, into: Vector2) -> void:
+	walk.gate = walk.stops.size()
+	walk.add(floor_point(from, out), from)
+	var landed: Vector3 = floor_point(to, into)
+	if landed.distance_to(walk.stops[-1]) > FloorRoute.SAME:
+		walk.add(landed, to)
+	walk.entry = walk.stops.size() - 1
+
+func floor_point(id: String, at: Vector2) -> Vector3:
+	var placed: Transform3D = ports.map.window().placement(id)
+	var point := Vector3(at.x, placed.origin.y, at.y)
+	point.y += ports.map.catalogue().layout.ground.drawn_floor(id, placed.affine_inverse() * point)
+	return on_drawn_ground(point, id)
 
 func stride_at(figure: EntityView, strides: PackedStringArray, into: String) -> int:
 	if strides.is_empty() or strides[-1] != into or not RoomOccupants.mover(figure).moving():
@@ -492,12 +512,11 @@ func floor_walk(from: String, to: String, way: String, start: Vector3, goal: Vec
 			doors.append(ports.map.window().in_room(from, crossing_door(from, side)))
 		crossing = FloorRoute.joined(leaving, entering, flat_at(start), flat_at(goal), flat_at(doors[0]), flat_at(doors[-1]))
 	var found := FloorWalk.new()
-	found.gate = crossing.gate
-	for k: int in crossing.stops.size():
-		var room: String = from if k <= crossing.gate else to
-		var at: Vector2 = crossing.stops[k]
-		found.stops.append(on_drawn_ground(Vector3(at.x, ports.map.window().center(room).y, at.y), room))
-		found.rooms.append(room)
+	for k: int in crossing.gate:
+		found.add(floor_point(from, crossing.stops[k]), from)
+	step_over(found, from, to, crossing.stops[crossing.gate], crossing.stops[crossing.entry])
+	for k: int in range(crossing.entry + 1, crossing.stops.size()):
+		found.add(floor_point(to, crossing.stops[k]), to)
 	return found
 
 func inside_walk(id: String, start: Vector3, goal: Vector3) -> FloorWalk:
@@ -513,7 +532,10 @@ func turns_round(from: String, into: String, floored: FloorWalk, leg: int, start
 	if floored == null:
 		return WalkRound.between(ports.map.window(), from, into, start, stop)
 	var room: String = floored.rooms[leg] if leg < floored.rooms.size() else into
-	return WalkRound.between(ports.map.window(), room, room, start, stop) if open_floor(room).is_empty() else PackedVector3Array()
+	if not open_floor(room).is_empty():
+		return PackedVector3Array()
+	var before: String = floored.rooms[leg - 1] if leg > 0 and open_floor(floored.rooms[leg - 1]).is_empty() else room
+	return WalkRound.between(ports.map.window(), before, room, start, stop)
 
 func floor_drawn_of(id: String, side: int) -> FloorRoute.Floor:
 	var found := FloorRoute.Floor.new()

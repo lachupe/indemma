@@ -10,6 +10,7 @@ const SETTLES: int = 6
 class Crossing extends RefCounted:
 	var stops := PackedVector2Array()
 	var gate: int = 0
+	var entry: int = 0
 
 class Floor extends RefCounted:
 	var zone := PackedVector2Array()
@@ -193,6 +194,7 @@ static func joined(leaving: Floor, entering: Floor, start: Vector2, goal: Vector
 	found.stops.append(out)
 	if into.distance_to(out) > SAME:
 		found.stops.append(into)
+	found.entry = found.stops.size() - 1
 	found.stops.append_array(stops(entering.zone, into, goal))
 	return found
 

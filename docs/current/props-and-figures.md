@@ -231,7 +231,9 @@ A record with `"open": true`, in `people_floors.json` or on a play zone, marks a
 the floor, however small it is and wherever the room's middle lies: there is no fall back to the wide circle, and whoever would stand off it
 stands at the nearest place on it. The walk keeps to it too (`FloorRoute`, `src/shared/rooms/floor_route.gd`): a step goes round the inner corners
 and crosses to the next room where both floors reach the side, and the room's people walk in, out and about the same way. A side the outline
-does not reach is left from the outline's nearest point. Rooms without the mark stand and walk as before. No bake step writes the mark yet.
+does not reach is left from the outline's nearest point. Every stop lies on the floor of its own room; where two floors meet at different
+heights the figure steps from one to the other at the side. Quick steps keep the whole unfinished way, and a step between two ordinary rooms in it
+keeps its road or doorway. Shift from a place off the outline goes only nearer to it. Rooms without the mark stand and walk as before. No bake step writes the mark yet.
 
 The heap comes to be known after the people: MUME's position of a room comes first, its `MMapper.Room.Contents` later.
 The first listing since the room was entered lays the heap under the crowd as if it had lain there all along, so whoever

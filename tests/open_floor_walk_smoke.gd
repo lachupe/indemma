@@ -4,11 +4,27 @@ extends "res://tests/far_ways_smoke.gd"
 const FLOORS: Dictionary[String, Array] = {
 	"10": [[-1.5, 8.0], [1.5, 8.0], [1.5, 1.5], [8.0, 1.5], [8.0, -1.5], [1.5, -1.5], [1.5, -8.0], [-1.5, -8.0]],
 	"11": [[-8.0, 1.5], [5.5, 1.5], [5.5, -8.0], [2.5, -8.0], [2.5, -1.5], [-8.0, -1.5]],
-	"12": [[4.5, 8.0], [7.5, 8.0], [7.5, -6.0], [4.5, -6.0]]}
+	"12": [[4.5, 8.0], [7.5, 8.0], [7.5, -6.0], [4.5, -6.0]],
+	"30": ACROSS, "31": ACROSS, "32": ACROSS}
+const ACROSS: Array = [[-8.0, 1.5], [8.0, 1.5], [8.0, -1.5], [-8.0, -1.5]]
+const RAISED: Dictionary[String, float] = {"31": 2.0, "32": 2.0}
+const OFF_GROUND: float = 0.5
+const BY_THE_SIDE: float = 0.5
+const DOOR: Vector3 = Vector3(-8.0, 0.0, -5.0)
 const STEPS: Array[Array] = [["10", "11", "east"], ["11", "12", "north"], ["12", "11", "south"], ["11", "10", "west"], ["10", "13", "north"], ["13", "10", "south"]]
 const LOOKS: int = 20000
 const SLOWLY: float = 1.5
 const WALKED: int = 600
+
+class Doored extends Walker:
+	var door: Vector3
+
+	func _init(explorer_ports: Contexts, stands: Vector3) -> void:
+		super(explorer_ports)
+		door = stands
+
+	func doorways(from: String, to: String, way: String, start: Vector3, goal: Vector3) -> PackedVector3Array:
+		return PackedVector3Array([door]) if from == "13" and to == "14" else super(from, to, way, start, goal)
 
 func made_up_map() -> MapCatalogue:
 	var map := MapCatalogue.new()
@@ -16,14 +32,20 @@ func made_up_map() -> MapCatalogue:
 	add_room(map, "10", Vector3i(10, 0, 0), {"west": "1", "east": "11", "north": "13"}, "A Bend")
 	add_room(map, "11", Vector3i(11, 0, 0), {"west": "10", "north": "12", "up": "20"}, "A Junction")
 	add_room(map, "12", Vector3i(11, 1, 0), {"south": "11", "west": "13"}, "A Broken End")
-	add_room(map, "13", Vector3i(10, 1, 0), {"south": "10", "east": "12"}, "A Hall")
+	add_room(map, "13", Vector3i(10, 1, 0), {"south": "10", "east": "12", "west": "14"}, "A Hall")
+	add_room(map, "14", Vector3i(9, 1, 0), {"east": "13"}, "A Side Hall")
 	add_room(map, "20", Vector3i(11, 0, 5), {"down": "11"}, "The Seventh Level")
+	add_room(map, "30", Vector3i(10, 5, 0), {"east": "31"}, "A Low Walk")
+	add_room(map, "31", Vector3i(11, 5, 0), {"west": "30", "east": "32"}, "A High Walk")
+	add_room(map, "32", Vector3i(12, 5, 0), {"west": "31"}, "The High Walk's End")
 	var positions: Dictionary = {}
-	var at: Dictionary = {"10": [0, 0, 0], "11": [1, 0, 0], "12": [1, 1, 0], "13": [0, 1, 0], "20": [1, 0, 5]}
+	var at: Dictionary = {"10": [0, 0, 0], "11": [1, 0, 0], "12": [1, 1, 0], "13": [0, 1, 0], "14": [-1, 1, 0], "20": [1, 0, 5],
+		"30": [0, 5, 0], "31": [1, 5, 0], "32": [2, 5, 0]}
 	for id: String in at:
 		positions[id] = {"local": {"space": "cave", "at": at[id], "origin": "hand"}}
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"cave": {"rooms": at.keys(), "front": "1 east",
 		"origin": "hand", "display": "instance", "name": "The Cave"}}), null, positions)
+	LayoutLand.apply_elevation(map.layout, {"heights": RAISED})
 	return map
 
 func run() -> void:
@@ -45,7 +67,7 @@ func run() -> void:
 	app.window.configure(map, overlay, "10")
 	app.navigator.confirm_room("10", true)
 	await settle_scene()
-	for id: String in FLOORS:
+	for id: String in ["10", "11", "12"]:
 		var view: MapRoomView = app.window.view_of(id)
 		check(view != null and not PeopleFloor.opened_here(view).is_empty(), "room %s is built with its open floor" % id)
 	for id: String in ["10", "11", "12"]:
@@ -58,8 +80,10 @@ func run() -> void:
 		await quick_steps(count)
 	await late_prop()
 	await out_of_a_way()
+	await through_ordinary_rooms()
 	await walked_about()
-	check(app.walker.floor_walk("13", "13", "north", Vector3.ZERO, Vector3.ONE) == null, "between ordinary rooms the walk is today's")
+	await walked_from_the_edge()
+	await other_heights()
 	print("open floor walk smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -114,6 +138,39 @@ func quick_steps(count: int) -> void:
 	check(app.walker.strides_of(app.actor).size() == 3, "a way walked to its end is forgotten")
 	app.actor.stop_moving()
 
+func through_ordinary_rooms() -> void:
+	var door: Vector3 = app.window.in_room("13", DOOR)
+	var walker := Doored.new(app.contexts, door)
+	var start: Vector3 = app.walker.player_spot("10", "south")
+	for chain: PackedStringArray in [PackedStringArray(["10", "north", "13", "west", "14"]), PackedStringArray(["10", "north", "13", "west", "14", "east", "13"])]:
+		var walk: Walker.FloorWalk = walker.walk_on_floors(chain, start, app.walker.player_spot(chain[-1], "east"))
+		check(walk != null, "off a walk and on through ordinary rooms, the floor still counts: %s" % chain)
+		if walk == null:
+			continue
+		var at: int = walk.stops.find(door)
+		check(at >= 0 and walk.rooms[at] == "13", "%s: the step between two ordinary rooms goes through its door: %s in %s" % [chain, walk.stops, walk.rooms])
+		check(walk.rooms.size() == walk.stops.size() and walk.rooms[walk.gate] == chain[-3], "%s: each stop has its room, the last side is the last step's" % chain)
+	var goal: Vector3 = app.walker.player_spot("14", "east")
+	check(walker.walk_on_floors(PackedStringArray(["13", "west", "14"]), start, goal) == null, "between ordinary rooms alone the walk is today's")
+	check(app.walker.floor_walk("13", "14", "west", start, goal) == null, "and no floor decides it")
+	var across := Walker.FloorWalk.new()
+	across.add(app.window.in_room("13", Vector3.ZERO), "13")
+	across.add(app.window.in_room("14", Vector3(7.4, 0.0, 0.0)), "14")
+	var hall: MapRoomView = app.window.view_of("13")
+	var kept: Variant = hall.get_meta(StandClear.MODELS) if hall.has_meta(StandClear.MODELS) else null
+	hall.set_meta(StandClear.MODELS, [AABB(Vector3(-5.0, 0.0, -0.5), Vector3.ONE)] as Array[AABB])
+	var turns: PackedVector3Array = app.walker.turns_round("10", "14", across, 1, across.stops[0], across.stops[1])
+	check(not turns.is_empty() and turns == WalkRound.between(app.window, "13", "14", across.stops[0], across.stops[1]),
+		"a step between two ordinary rooms goes round the models of both: %s" % turns)
+	hall.set_meta(StandClear.MODELS, kept)
+	app.actor.stop_moving()
+	app.actor.snap(start)
+	app.walker.walk_into(app.actor, "10", "13", SLOWLY, "north")
+	await process_frame
+	app.walker.walk_into(app.actor, "13", "14", SLOWLY, "west")
+	check(app.actor.target_position.is_equal_approx(goal), "two quick steps into ordinary rooms end where the player stands")
+	await follow(["10", "13", "14"], "off a walk into ordinary rooms")
+
 func late_prop() -> void:
 	app.actor.stop_moving()
 	app.actor.snap(app.walker.player_spot("10", "north"))
@@ -167,3 +224,68 @@ func walked_about() -> void:
 			var at: Vector2 = local_of("10", app.actor.position)
 			check(FloorRoute.nearest(bend, at, 0.0).distance_to(at) < 0.02, "and it walks back round the corner: %s" % at)
 			await process_frame
+
+func walked_from_the_edge() -> void:
+	var steps: RoomSteps = app.input_controller.steps
+	var view: MapRoomView = app.window.view_of("10")
+	var bend: PackedVector2Array = PlayZone.outline_of({"zone": FLOORS["10"]})
+	for from: Vector2 in [Vector2(1.5, -1.5), Vector2(7.0, -1.499), Vector2(7.0, -1.5), Vector2(7.0, -1.501), Vector2(1.501, -7.0), Vector2(7.0, -1.8)]:
+		var off: float = FloorRoute.nearest(bend, from).distance_to(from)
+		var farthest: float = 0.0
+		var inmost: float = 0.0
+		for eighth: int in 8:
+			var way: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, eighth * PI / 4.0)
+			app.actor.stop_moving()
+			app.actor.snap(app.window.in_room("10", Vector3(from.x, 0.0, from.y)))
+			steps.start()
+			for look: int in WALKED:
+				if not steps.go(view, way, RoomSteps.LONGEST_FRAME):
+					break
+				var at: Vector2 = local_of("10", app.actor.position)
+				farthest = maxf(farthest, FloorRoute.edge_point(bend, at).distance_to(at) if not Geometry2D.is_point_in_polygon(at, bend) else 0.0)
+				if Geometry2D.is_point_in_polygon(at, bend):
+					inmost = maxf(inmost, FloorRoute.edge_point(bend, at).distance_to(at))
+			app.input_controller.cancel_holds()
+		check(farthest <= off + FloorRoute.ON_EDGE * 2.0, "Shift from %s never goes farther off the floor: %.3f, %.3f at first" % [from, farthest, off])
+		check(inmost > 1.0, "and it goes back in from there: %.2f from the outline" % inmost)
+	app.actor.stop_moving()
+
+func ground_of(id: String) -> float:
+	var view: MapRoomView = app.window.view_of(id)
+	return view.global_position.y + DrawnGround.in_room(view, view.to_local(app.actor.position))
+
+func other_heights() -> void:
+	app.actor.stop_moving()
+	app.navigator.confirm_room("30", true)
+	await settle_scene()
+	var row: Array[String] = ["30", "31", "32"]
+	for id: String in row:
+		var view: MapRoomView = app.window.view_of(id)
+		check(view != null and not PeopleFloor.opened_here(view).is_empty(), "room %s is built with its open floor" % id)
+		if view == null:
+			return
+	var rise: float = app.window.center("31").y - app.window.center("30").y
+	check(is_equal_approx(rise, RAISED["31"]), "the second walk lies higher than the first: %.2f" % rise)
+	var back: Array[String] = ["32", "31", "30"]
+	for rooms: Array[String] in [row, back]:
+		var way: String = "east" if rooms == row else "west"
+		for count: int in [1, 2]:
+			app.actor.stop_moving()
+			app.actor.snap(app.walker.player_spot(rooms[0], ""))
+			for step: int in count:
+				if step > 0:
+					await process_frame
+					check(app.walker.in_square(rooms[0], app.actor.position), "the next step is given in the first room still")
+				app.walker.walk_into(app.actor, rooms[step], rooms[step + 1], SLOWLY, way)
+			var looked: Dictionary[String, bool] = {}
+			var looks: int = 0
+			while app.actor.moving() and looks < LOOKS:
+				looks += 1
+				for id: String in rooms:
+					var at: Vector2 = local_of(id, app.actor.position)
+					if maxf(absf(at.x), absf(at.y)) < Grid.SIZE * 0.5 - BY_THE_SIDE:
+						looked[id] = true
+						check(absf(app.actor.position.y - ground_of(id)) < OFF_GROUND,
+							"%d steps %s: in %s the feet are on its floor: %.2f, the floor %.2f" % [count, way, id, app.actor.position.y, ground_of(id)])
+				await process_frame
+			check(looked.size() == count + 1, "%d steps %s: each room's floor was looked at: %s" % [count, way, looked.keys()])

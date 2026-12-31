@@ -84,20 +84,21 @@ static func takes(view: MapRoomView, local: Vector3) -> bool:
 	return area.in_zone(local) or area.zone_edge(local) <= EDGE_SLACK
 
 static func hold(view: MapRoomView, local: Vector3, margin: float) -> Vector3:
-	if not opened_here(view).is_empty():
-		return nearest_open(view, local, margin)
+	var zone: PackedVector2Array = opened_here(view)
+	if not zone.is_empty():
+		var at: Vector2 = FloorRoute.nearest(zone, Vector2(local.x, local.z), margin)
+		return Vector3(at.x, local.y, at.y)
 	var area: ActiveArea = measured(view)
 	if area == null or takes(view, local):
 		return local
 	var held: Vector3 = area.clamp_in(local, margin)
 	return held if takes(view, held) else Vector3(area.stand.x, local.y, area.stand.z)
 
-static func nearest_open(view: MapRoomView, local: Vector3, margin: float = 0.0) -> Vector3:
+static func off_open(view: MapRoomView, local: Vector3) -> float:
 	var zone: PackedVector2Array = opened_here(view)
-	if zone.is_empty():
-		return local
-	var at: Vector2 = FloorRoute.nearest(zone, Vector2(local.x, local.z), margin)
-	return Vector3(at.x, local.y, at.y)
+	var at := Vector2(local.x, local.z)
+	return 0.0 if zone.is_empty() else FloorRoute.nearest(zone, at).distance_to(at)
 
 static func stand_in(view: MapRoomView) -> Vector3:
-	return RoomArea.of(view).stand if opened_here(view).is_empty() else measured(view).stand
+	var area: ActiveArea = measured(view)
+	return area.stand if area != null else RoomArea.of(view).stand

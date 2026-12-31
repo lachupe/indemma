@@ -69,6 +69,7 @@ func crossings() -> void:
 		for goal: Vector2 in [Vector2(2.6, 13.0), Vector2(5.4, 20.0), Vector2(4.0, 9.0)]:
 			var found: FloorRoute.Crossing = FloorRoute.cross(leaving, entering, start, goal)
 			var at: Vector2 = found.stops[found.gate]
+			check(found.entry == found.gate, "floors that share a part of the side are crossed in one place")
 			check(at.x >= 2.5 - EPSILON and at.x <= 3.5 + EPSILON and is_equal_approx(at.y, 8.0), "the offset junction is crossed on both floors: %s" % at)
 			var line := PackedVector2Array([start])
 			line.append_array(found.stops)
@@ -263,6 +264,7 @@ func controls() -> void:
 	var far := Vector3(6.0, 0.0, 5.0)
 	check(PeopleFloor.measured(view) == null and PeopleFloor.way(view, Vector3.ZERO, far) == PackedVector3Array([far]), "an ordinary room keeps its area and its straight walk")
 	check(RoomArea.hold_in(view, far).is_equal_approx(today.clamp_in(far, RoomArea.HOLD_MARGIN)), "and holds the player as before")
+	check(PeopleFloor.off_open(view, far) == 0.0 and PeopleFloor.stand_in(view) == today.stand, "nobody is off an ordinary room's floor by the open floor's measure")
 	view.people_floor = {"zone": BEND}
 	view.remove_meta(PeopleFloor.META)
 	check(PeopleFloor.measured(view) != null and PeopleFloor.opened_here(view).is_empty(), "a measured floor that is not open keeps its straight walks")
@@ -286,5 +288,7 @@ func controls() -> void:
 	check(PeopleFloor.measured(view) == null and PeopleFloor.opened_here(view).is_empty(), "and no open floor beside it counts, for the crowd or for the walks")
 	view.play_zone = span.merged({"open": true})
 	check(PeopleFloor.opened_here(view) == outline(span["zone"]), "a hand's zone may say that its floor is open")
+	check(PeopleFloor.stand_in(view) == RoomArea.of(view).stand, "and keeps the hand's standing place")
+	check(is_equal_approx(PeopleFloor.off_open(view, Vector3(0.0, 0.0, 1.45)), 1.0), "off it is off by the way back to it")
 	view.queue_free()
 	await process_frame
