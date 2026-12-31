@@ -13,12 +13,12 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 landed: "7a2dbbc04934 2026-12-31"
 landed_work: "f87690a67edf"
-review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "f87690a67edf", "verdict": "land", "check": ["model_water_smoke", "test_lorien_rooms.py"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "7a2dbbc04934 2026-12-31"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
+review: {"reviewer": "ae609be3bc94e8ec1", "model": "opus", "day": "2026-12-31", "sha": "8bb37d388a04", "verdict": "land", "check": ["test_side_compose.py"], "remaining": "bake, then pictures of 21967 and 112684 north", "source": "<storage>/topics/town-reports-1231/REVIEW-banks.md", "landed": "7a2dbbc04934 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: the look at the baked world; the picture check (the request stores a camera)"
+stage_note: "Missing to close: the rest of the work: bake, then pictures of 21967 and 112684 north; a review of what landed (it judged 8bb37d388a04, the work is f87690a67edf); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1822 — this is THE mirror of galadriel. Could be more serious!
@@ -166,3 +166,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Picture of the baked world, 2026-12-31
 
 21967 on 731735053e: basin on a round white plinth with a path from the bridge. Right as a shape; the reflection from above on web and mobile and the smeared lumps on the lawn are left. (storage/topics/town-reports-1231/pics-main/mirror.png, mirror-eyes.png)
+
+## Independent review 2026-12-31 · 8bb37d388a04 · ae609be3bc94e8ec1
+
+- reviewer: ae609be3bc94e8ec1
+- model: opus
+- day: 2026-12-31
+- sha: 8bb37d388a04
+- verdict: land
+- check: test_side_compose.py
+- remaining: bake, then pictures of 21967 and 112684 north
+- source: <storage>/topics/town-reports-1231/REVIEW-banks.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
