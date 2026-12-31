@@ -76,3 +76,7 @@ Seen: rented pictures of fix/havens-roofs-1229 (slab-south 1683 west, slab-east 
 - remaining: 1635 north was not photographed again; four faint dots at the bay joint are box courses, not carving
 - source: <storage>/topics/specks-1231/review.md (read-only agent with a fresh context, started by the building session High Worker)
 - recorded_by: 4b239d31-938c-5f4c-97ec-74f75b0fed03
+
+## Left after landing 2026-12-31
+
+House kit (3a38b42e0aa9): keep 1635 north open for one look after landing, with the next planned Grey Havens capture, no dedicated run or bake; no expansion into the box courses. High Worker takes it with the street-level views after 1810's stonework is baked (1683, 1635, 1642, 1757, ships from 1707 west and 1724 south).
