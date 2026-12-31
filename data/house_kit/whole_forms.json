@@ -1077,6 +1077,7 @@
    "roof_ends": {"is": "gable", "ours": "boarded gables"},
    "ridge": {"is": "along the door", "ours": "long front faces the north way"},
    "door": {"is": "house", "ours": "heavy wood with a braced hood"},
+   "view": {"is": "crevice", "words": "a great view over the long crevice in the south"},
    "shutters": {"is": "dark_brown", "words": "a small window with shutters"},
    "not_shown": [],
    "windows": {"is": {"south": 1}, "words": "a small window with shutters"}
