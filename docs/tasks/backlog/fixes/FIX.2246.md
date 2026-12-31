@@ -162,3 +162,7 @@ The user, 31 Dec: "Make old an exception. Only in the allowed places. Where they
 ## Loose stone pieces: tested
 
 Branch fix/2246-loose-pieces-1230 @ cc2b0bad8ff269ff3c692c78f870634556724bfe (on fix/2246-old-kit-fallbacks-1230 @ a313432d16). Nine of ten smokes pass: scripts_compile, architecture, place_envelope, region, kit_load, barrier_preload, warm_kinds at 527c924a41; loose_stone (708 checks) and wall_kits (5484) at the tip, after two test-only corrections. warm_kinds.json unchanged. portal_icons_smoke is red: no entrance on the map has the look ruin; feat/764-village-symbol-1231 @ c0ae124587, which shares only main dd87acf460 with this branch, is red with the same list. Not run on main itself. No landing gate yet. Rides the next common bake.
+
+## Shelf kept; the icon test's red explained
+
+Tip 5dfe525e61fc853c2a5c296b47e36c364a46df05: on the House kit lead's order the two shelf models, their maker and records are as on main; no kit or code names them. portal_icons_smoke is red because it asks for an entrance with the look ruin; the only one, 116704:east, went with FIX.2307 (878a4faaf8) in the release bake bb3aa63757, since the gem of the Fornost ruins is that way's front. Outdated test, no change on screen; correction proposed to the lead.
