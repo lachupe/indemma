@@ -82,3 +82,7 @@ Branch fix/door-ground-bake-1231 @ c0da6aa0be, landing gate passed (34 python mo
 ## Note 2026-12-31
 
 2026-12-31: package bake1231b stopped at 7s on 9601 west. The cuts before knobs are written into mouth_seats 'laid', which the side pass reads as a mouth's footprint: 30 sides lost their wall pieces. Cured in the side pass by fix/knob-cut-wall-1231 @ fd09005617. Rest for the next bake: bake/planes/face_kinds.py mouth_sides() gives those 30 sides the mouth's rock tint too; better a key of their own for the cuts in small_seats.seat_knobs().
+
+## Note 2026-12-31
+
+31 Dec: the last rest, the 30 cut sides coloured as cave mouths, is cured on fix/land-bake-b-1231 @ 90393915cb (small_seats.knob_sides, read by the side pass and by face_kinds.mouth_sides); test_mouth_footprints. Next bake.
