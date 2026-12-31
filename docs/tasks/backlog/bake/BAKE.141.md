@@ -50,3 +50,7 @@ One step left: the empty `watch` value is written at bake/layout_py/ground_model
 ## Audit 2026-12-30
 
 Done by 2dbbd2160b (FIX.1625): the watch list is filled and ground_discovery.gd reads it. Do NOT delete the key as the refresh of 2026-12-22 says. <storage>/bake-improve-1230/audit/C.md
+
+## Closing reason 2026-12-31
+
+On main: 2dbbd2160b fills the watch list and the game reads it.
