@@ -75,7 +75,8 @@ func run() -> void:
 			check_side(room, side, TypedRead.dict(finishes, room), walls)
 			check_logs(room, side, TypedRead.dict(finishes, room))
 			check_bounds(room, side, plan, walls)
-		check_roof(room, plan, buildings.building(buildings.key_held(room)))
+		if not TypedRead.flag(plan, BuildingIndex.UNDER):
+			check_roof(room, plan, buildings.building(buildings.key_held(room)))
 		check_poured_once(room)
 		var view := MapRoomView.new()
 		root.add_child(view)
@@ -280,8 +281,9 @@ func check_bounds(room: String, side: int, plan: Dictionary, walls: PackedVector
 	for vertex: Vector3 in walls:
 		flat.append(Vector3(vertex.dot(across), vertex.y, vertex.dot(normal)))
 	var inside := TypedRead.arr(plan, WholeHouse.INSIDE)
-	var low := -BuildingIndex.reach_of(inside, -across) + GRAIN
-	var count := Vector2i(int((BuildingIndex.reach_of(inside, across) - GRAIN - low) / GRAIN) + 1, 4)
+	var bend := maxf(GRAIN, TypedRead.num(plan, "round", 0.0))
+	var low := -BuildingIndex.reach_of(inside, -across) + bend
+	var count := Vector2i(int((BuildingIndex.reach_of(inside, across) - bend - low) / GRAIN) + 1, 4)
 	var near := Array(LogWall.depths(flat, Rect2(low, FLOOR_UP, GRAIN, 0.4), count)).min() as float
 	check(near >= line - STANDS_IN, "%s: the wall stands %.2f inside the floor of the plan" % [where, line - near])
 

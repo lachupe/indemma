@@ -13,13 +13,13 @@ if not __package__:
 from bake.edges.plots_beside import concealed
 from bake.shared import outer_crowns
 from bake.ways import way_records
-from tools.house_lab import laid_town, whole_plan, whole_size
+from tools.house_lab import laid_town, smial_rooms, whole_plan, whole_size
 from tools.house_lab.whole_plan import Seen, Way
 
 KIT = ROOT / "data" / "house_kit"
 OUT = KIT / "whole_houses.json"
 PLANS, OUTSIDES = KIT / "whole", KIT / "whole_outside"
-SCHEMA, OUTSIDE_SCHEMA = "whole-houses-3", "whole-outside-2"
+SCHEMA, OUTSIDE_SCHEMA = "whole-houses-4", "whole-outside-2"
 CLIMBS = ("up", "down")
 STEPS = {"west": (-1, 0), "east": (1, 0), "north": (0, 1), "south": (0, -1)}
 
@@ -160,6 +160,22 @@ class Site:
         if inside != outside:
             raise NoHouse(f"{room} is not one house: its ridge runs along {inside} inside, {outside} on the land")
 
+    def under(self, room: str) -> dict:
+        """The walls of a room that lies in a hill: its floor and ceiling are the room's own, its outside is another model's, its stair the way's."""
+        shown, kept = ways_of(self.sides, room)
+        if kept:
+            raise NoHouse(f"{room} has a way this drawing does not know")
+        ways = {}
+        for way in shown:
+            east, north, wide, tall = way.window
+            ax, az = smial_rooms.ALONG[way.side]
+            ways[way.side] = (east * ax - north * az, wide, tall, way.window)
+        plan = smial_rooms.plan(room, ways)
+        if self.frames[frame_of(self.frames, room)]["rooms"][room][8] != "underground":
+            raise NoHouse(f"{room} does not lie under the ground")
+        ends_held(room, plan, self.ends.get(room, {}))
+        return plan
+
     def files(self) -> dict[Path, str]:
         forms = whole_plan.forms()
         plans = {room: self.inside(room) for room in forms}
@@ -170,7 +186,10 @@ class Site:
                 self.same_ridge(room, space)
         rows = [{"rooms": [room], "key": form["key"], "frame": self.frame[room], "design": room} for room, form in forms.items()]
         names = {space: "-".join(drawn["rooms"]) for space, drawn in outsides.items()}
-        made = {OUT: listed({"schema": SCHEMA, "houses": rows, "outsides": names})}
+        under = {room: self.under(room) for room in smial_rooms.ROOMS}
+        below = [{"rooms": [room], "key": smial_rooms.ROOMS[room].key, "frame": frame_of(self.frames, room), "design": room} for room in under]
+        plans |= under
+        made = {OUT: listed({"schema": SCHEMA, "houses": rows, "under": below, "outsides": names})}
         made |= {OUTSIDES / f"{names[space]}.json": compact(drawn) for space, drawn in outsides.items()}
         return made | {PLANS / f"{room}.json": compact(plan) for room, plan in plans.items()}
 

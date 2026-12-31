@@ -35,6 +35,7 @@ const UP_LATE := Vector2(4.0, 7.0)
 const LATE_SHARE: float = 0.15
 const NIGHT_WINDOW_SHARE: float = 0.2
 const NIGHT_WINDOW: float = 0.35
+const VIEW_MIDDLE: float = 16.0
 const HOUR_UNKNOWN: float = -1.0
 const ROW: int = 16
 const LIT: int = 12
@@ -95,7 +96,14 @@ static func house_name(crown: Dictionary, fallback: String) -> String:
 	return fallback if rooms.is_empty() else str(rooms[0])
 
 
+static func looks_out(row: Dictionary) -> Color:
+	var right := Vector3.LEFT.rotated(Vector3.UP, deg_to_rad(TypedRead.num(row, "yaw")))
+	return Color(0.0, 0.0, VIEW_MIDDLE + HouseKitParts.point(row, "origin").dot(right), 0.0)
+
+
 static func kit_pane(house: String, use: Use, row: Dictionary, glass_rooms: Dictionary[String, String]) -> Color:
+	if TypedRead.flag(row, "looks_out"):
+		return looks_out(row)
 	var window := window_of(row)
 	var room: String = glass_rooms.get(window, room_behind(row))
 	return pane(house, use, floor_of(TypedRead.text(row, "key")), room, window)

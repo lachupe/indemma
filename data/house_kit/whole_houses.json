@@ -1,5 +1,5 @@
 {
- "schema": "whole-houses-3",
+ "schema": "whole-houses-4",
  "houses": [
   {
    "rooms": [
@@ -336,6 +336,24 @@
    "key": "mume:16420778",
    "frame": "space:house-973",
    "design": "973"
+  }
+ ],
+ "under": [
+  {
+   "rooms": [
+    "118124"
+   ],
+   "key": "mume:6762355",
+   "frame": "space:cosy-smial",
+   "design": "118124"
+  },
+  {
+   "rooms": [
+    "118125"
+   ],
+   "key": "mume:13642783",
+   "frame": "space:cosy-smial",
+   "design": "118125"
   }
  ],
  "outsides": {

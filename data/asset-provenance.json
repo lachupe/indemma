@@ -37292,6 +37292,23 @@
 			]
 		},
 		{
+			"id": "smial-1231",
+			"name": "What the cosy smial's cellar holds: casks, wine rack, glasses, blanket",
+			"author": "modelled by the project with tools/house_lab/smial_things.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/smial",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-31",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/smial_things.py."
+			]
+		},
+		{
 			"id": "bree-landmarks-1226",
 			"source": "in-house (tools/house_lab/bree_landmarks.py)",
 			"license": "project",

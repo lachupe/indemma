@@ -42,8 +42,12 @@ func run() -> void:
 func check_whole_plans(plans: Dictionary) -> void:
 	var crowns := BuildingIndex.resolved(map, "crowns")
 	for room: String in WholeHouse.all_rooms():
-		check(crowns.has(room) and WholeHouse.is_whole(TypedRead.dict(plans, room)), "room %s: the game takes the plan of its whole house" % room)
-		for drawer: String in [OldKit.WALLS, OldKit.ROOFS, OldKit.FRONTS]:
+		var plan := TypedRead.dict(plans, room)
+		check(crowns.has(room) and WholeHouse.is_whole(plan), "room %s: the game takes the plan of its whole house" % room)
+		var replaced: Array[String] = [OldKit.WALLS, OldKit.ROOFS]
+		if not TypedRead.flag(plan, BuildingIndex.UNDER):
+			replaced.append(OldKit.FRONTS)
+		for drawer: String in replaced:
 			check(not OldKit.listed(room, drawer), "room %s: a whole house has no older %s behind it" % [room, drawer])
 
 func groups_of(tile: Vector4i) -> Dictionary:

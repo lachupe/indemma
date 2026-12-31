@@ -8,6 +8,7 @@ const TOWERS_PATH: String = "res://data/house_kit/tower_bodies.json"
 const ROOF_GONE: String = "gone"
 const WHOLE_PLAN: String = "whole"
 const SMALL: String = "small"
+const UNDER: String = "under"
 
 var catalogue: MapCatalogue
 var kept_from := Callable()
@@ -244,9 +245,12 @@ func compatible_plans(plans: Dictionary) -> Dictionary:
 		var rooms := TypedRead.arr(plan, "rooms")
 		if rooms.any(func(id: String) -> bool: return counts[id] != 1):
 			continue
-		if fits(anchor, rooms, TypedRead.arr(plan, "offsets"), plot_of(plan), TypedRead.arr(plan, "spans")) and not TypedRead.dict(plan, "finish").is_empty():
+		if fits(anchor, rooms, TypedRead.arr(plan, "offsets"), plot_of(plan), TypedRead.arr(plan, "spans"), sky_of(plan)) and not TypedRead.dict(plan, "finish").is_empty():
 			candidates[anchor] = plan
 	return candidates
+
+static func sky_of(plan: Dictionary) -> String:
+	return BakedRooms.UNDERGROUND if TypedRead.flag(plan, UNDER) else BakedRooms.ROOFED
 
 static func plot_of(plan: Dictionary) -> Vector2:
 	var size := TypedRead.arr(plan, "size")
@@ -272,7 +276,7 @@ static func room_beyond(plan: Dictionary, room: String, side: int) -> bool:
 	var beyond := Rect2(own.position + Vector2(step.x, step.y) * own.size, own.size).grow(-0.01)
 	return TypedRead.arr(plan, "rooms").any(func(other: String) -> bool: return other != room and room_rect(plan, other).intersects(beyond))
 
-func fits(anchor: String, rooms: Array, offsets: Array, plot: Vector2, spans: Array = []) -> bool:
+func fits(anchor: String, rooms: Array, offsets: Array, plot: Vector2, spans: Array = [], sky: String = BakedRooms.ROOFED) -> bool:
 	if catalogue == null or catalogue.layout == null or rooms.is_empty() or rooms.front() != anchor or offsets.size() != rooms.size():
 		return false
 	if not spans.is_empty() and spans.size() != rooms.size():
@@ -281,7 +285,7 @@ func fits(anchor: String, rooms: Array, offsets: Array, plot: Vector2, spans: Ar
 	for i: int in rooms.size():
 		var id: String = rooms[i]
 		var offset := TypedRead.arr_of(offsets[i])
-		if not catalogue.placed(id) or BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED or offset.size() != 2:
+		if not catalogue.placed(id) or BakedRooms.sky(catalogue, id) != sky or offset.size() != 2:
 			return false
 		if layout.frame_of(id) != layout.frame_of(anchor) or layout.cell_of(id).z != layout.cell_of(anchor).z:
 			return false
@@ -355,10 +359,11 @@ func resolve(candidates: Dictionary) -> Dictionary:
 		var plan := TypedRead.dict(candidates, anchor)
 		var members := TypedRead.arr(plan, "rooms")
 		var level := RectIndex.authored_cell(catalogue.layout, anchor).z
-		var cluster := building(key_held(anchor))
-		if cluster.is_empty():
+		var under := TypedRead.flag(plan, UNDER)
+		var cluster := {} if under else building(key_held(anchor))
+		if cluster.is_empty() and not under:
 			continue
-		var part := on_level(cluster, level, level, catalogue.layout)
+		var part := {"anchor": anchor, "rooms": members} if under else on_level(cluster, level, level, catalogue.layout)
 		var rooms := {}
 		for room: String in TypedRead.arr(part, "rooms"):
 			rooms[room] = true
