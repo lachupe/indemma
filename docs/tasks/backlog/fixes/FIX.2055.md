@@ -60,3 +60,7 @@ Same root as part 2 of FIX.2036 (the outside face of an ordinary way into a mode
 ## Note 2026-12-30
 
 Still so on main dd87acf460: no door or doorway at 105522 north and 108548 east (caves-sheet-0.jpg).
+
+## Note 2027-01-01
+
+1 Jan 2027: 113066 west and 99028 west carry their field gate since FIX.2036 landed; 113321 east and 4598 north have no exit there (FIX.2041), 4598 is no lone arch in the data: full wall on both sides. Left: 105522 north, 108548 east, 12343 north use the model's own doorway; whether it is seen from the room needs one picture each, joined into the run of fix/client-bundle-0101 (views: storage/topics/bugfixing-1230/o9-doorways/doorway.views).
