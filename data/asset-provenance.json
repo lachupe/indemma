@@ -37348,6 +37348,13 @@
 			"note": "Washing strung over Short Street in Fornost (3923) with its painted cloth pictures (FIX.2476)"
 		},
 		{
+			"id": "fornost-gatehouse-1231",
+			"source": "in-house (tools/house_lab/fornost_gatehouse.py)",
+			"license": "project",
+			"imported": "assets/house_parts/fornost_gatehouse",
+			"note": "What stands over the gate of Fornost (17857): the oil pot on its axis (FIX.2476)"
+		},
+		{
 			"id": "textured-props-1230",
 			"source": "in-house (tools/house_lab/textured_props.py)",
 			"license": "project",

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://do4p0m36286xi"
-path="res://.godot/imported/oil-winch.glb-640290a08b7216cc0662465aed0c6c1c.scn"
+uid="uid://b4xprvosdwiyd"
+path="res://.godot/imported/oil-pot-on-its-axis.glb-9aa7642adb92c5ae96d86b291afa4ef5.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/fornost_landmarks/oil-winch.glb"
-dest_files=["res://.godot/imported/oil-winch.glb-640290a08b7216cc0662465aed0c6c1c.scn"]
+source_file="res://assets/house_parts/fornost_gatehouse/oil-pot-on-its-axis.glb"
+dest_files=["res://.godot/imported/oil-pot-on-its-axis.glb-9aa7642adb92c5ae96d86b291afa4ef5.scn"]
 
 [params]
 

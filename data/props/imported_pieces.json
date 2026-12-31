@@ -16864,17 +16864,7 @@
 		"fornost_washing_over_road_a": {"stand_in": "block", "path": "res://assets/house_parts/fornost_laundry/washing-over-the-road-a.glb", "width": 15.9169, "depth": 1.5433, "height": 2.1264, "centre": false, "kit": "fornost-laundry-1231", "item": 1, "what": "a rope from house front to house front over Short Street, its sheets, blanket and clothes blown out by the wind (3923)"},
 		"fornost_washing_over_road_b": {"stand_in": "block", "path": "res://assets/house_parts/fornost_laundry/washing-over-the-road-b.glb", "width": 15.9169, "depth": 1.6325, "height": 2.2228, "centre": false, "kit": "fornost-laundry-1231", "item": 2, "what": "a second rope of washing over Short Street: tunics, shirts, a sheet, a striped blanket and hose in the wind (3923)"},
 		"fornost_washing_house_front": {"stand_in": "block", "path": "res://assets/house_parts/fornost_laundry/washing-between-houses.glb", "width": 5.8053, "depth": 1.6222, "height": 1.3892, "centre": false, "kit": "fornost-laundry-1231", "item": 3, "what": "a short rope of washing on two iron stays before a house front of Short Street (3923)"},
-		"fornost_oil_winch": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/oil-winch.glb",
-			"width": 2.3,
-			"depth": 1.2,
-			"height": 2.05,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 6,
-			"what": "timber trunnion winch rig holding a tilting iron oil cauldron in Above the Gate of Fornost (17857)"
-		},
+		"fornost_oil_pot": {"stand_in": "block", "path": "res://assets/house_parts/fornost_gatehouse/oil-pot-on-its-axis.glb", "width": 2.78, "depth": 2.2505, "height": 2.4925, "centre": false, "kit": "fornost-gatehouse-1231", "item": 1, "what": "a great iron oil pot that tips on its axis between two trestles, chained to a winch with cranks and a ratchet, in Above the Gate of Fornost (17857)"},
 		"fornost_murder_grate": {
 			"stand_in": "block",
 			"path": "res://assets/house_parts/fornost_landmarks/murder-grate.glb",

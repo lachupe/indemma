@@ -81,19 +81,6 @@ def arnor_square_pedestal() -> MeshBuilder:
     return mesh
 
 
-def gatehouse_oil_winch() -> MeshBuilder:
-    mesh = MeshBuilder()
-    for sx in (-1.05, 0.91):
-        _box(mesh, sx, 0.0, -0.60, sx + 0.14, 0.14, 0.60, WOOD_DARK)
-        _box(mesh, sx + 0.01, 0.14, -0.10, sx + 0.13, 1.95, 0.10, WOOD)
-    _box(mesh, -1.15, 1.90, -0.12, 1.15, 2.05, 0.12, WOOD_DARK)
-    _frustum(mesh, -0.10, 0.0, 0.45, 1.25, 0.48, 0.58, IRON, 12)
-    _frustum(mesh, -0.10, 0.0, 1.25, 1.32, 0.52, 0.52, WOOD_DARK, 12)
-    _box(mesh, -1.05, 1.00, -0.05, 1.12, 1.10, 0.05, IRON)
-    _box(mesh, 1.05, 0.80, -0.05, 1.15, 1.30, 0.05, IRON)
-    return mesh
-
-
 def gatehouse_murder_grate() -> MeshBuilder:
     mesh = MeshBuilder()
     _box(mesh, -1.20, 0.0, -0.50, 1.20, 0.024, 0.50, STONE_DARK)
@@ -148,7 +135,6 @@ def palace_marble_scaffold() -> MeshBuilder:
 PARTS = {
     "library-portico-steps": library_portico_steps,
     "arnor-square-pedestal": arnor_square_pedestal,
-    "oil-winch": gatehouse_oil_winch,
     "murder-grate": gatehouse_murder_grate,
     "sanctuary-chandelier": sanctuary_chandelier,
     "arcade-materials-stack": arcade_materials_stack,

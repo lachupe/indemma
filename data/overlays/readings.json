@@ -3966,8 +3966,9 @@
 		"mume:4294321": {
 			"environment": "interior",
 			"curated": true,
+			"suppress": ["cauldron"],
 			"hand": [
-				{"prop": "workbench", "pieces": ["fornost_oil_winch"], "anchor": "floor", "at": [-2.8, 2.2], "facing": 0.0, "height": 2.05, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F3, 17857 Above the Gate of Fornost): \"some winches ... large pot containing a thick fluid, probably oil ... mounted on an axis which allows it to be tilted\"."},
+				{"prop": "workbench", "pieces": ["fornost_oil_pot"], "anchor": "floor", "at": [0.0, 2.85], "facing": 0.0, "height": 2.4925, "tint": "none", "evidence": "by hand: FIX.2476 (17857 Above the Gate of Fornost; the user, 2026-12-31: \"real crappy model\"): \"The pot is mounted on an axis which allows it to be tilted, so its contents can be poured down through holes in the floor.\" Its lip stands over the holes; the rule's own cauldron would be a second pot."},
 				{"prop": "rug", "pieces": ["fornost_murder_grate"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.036, "tint": "none", "evidence": "by hand: MAPEDIT.1643, over the ceiling grille in 3855. Undo: north -2.4. FEAT.633 (Fornost F3, 17857 Above the Gate of Fornost): \"poured down through holes in the floor\"."}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Above the Gate of Fornost (17857, fornost), a building: the machinery room above the gate, with a fireplace; roofed and indoors."
