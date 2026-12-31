@@ -10,8 +10,9 @@ verification: {"scenario": "A walked path across a canyon dips a little and is n
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
-implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 track: "Bugfixing"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "33223a8a3a", "verdict": "hold", "source": "<storage>/topics/bugfixing-1230/review-361.md", "holders": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.1400 — A walked path that crosses a canyon drops by the canyon's whole depth
@@ -172,3 +173,14 @@ Blockers / unverified: the heights in a real solve, the banks' look from inside 
 ## Note 2026-12-31
 
 31 Dec: on today's code, fix/1400-canyon-crossing-0101 @ 33223a8a3a (53 Python modules green; no bake). Findings and room table: storage/topics/bugfixing-1230/old2-1400.md. NOT in the next-bake branch: the new check canyon_walks is not proven against a real solve and would stop a package at 7y. Bugfixing's choice from the rooms' words, for Mapedits to confirm: 5869 stays the canyon's lowest point but walkable (2.0 to 2.4 under 5870), 111461 as deep as its walks allow; NC.3, NC.4 and HS.1030 out with it. Greenway itself (120469) already stands at 8.8 on main by those hand lines.
+
+## Independent review 2026-12-31 · 33223a8a3a · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 33223a8a3a
+- verdict: hold
+- source: <storage>/topics/bugfixing-1230/review-361.md
+- holders: Reviews (Antigravity)
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
