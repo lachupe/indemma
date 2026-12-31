@@ -10,12 +10,13 @@ verification: {"test": "Water side passages retain their opening and swim moveme
 topic_plan: "self"
 fast_check: "Exercise underwater side passage, return direction, real stairs and slope controls"
 deep_check: "Verify swimming connections at 119150\u2013119152 and 17671\u201317674, preserving the upper stair to 119151"
-implementers: ["01a2cdfa-5f28-7241-b456-a11daeb1c7a7", "ABR caves"]
 stage: "handed-over"
 branch: "fix/abr-water-0101@54c3a14ec9"
 worktree: "mume3d-abr-water"
 stage_note: "Independent code review passed. Shared refresh and bake needed. Gate pending."
 assignment: {"session": "01a2cdfa-5f28-7241-b456-a11daeb1c7a7", "name": "ABR caves", "machine": "archalpha", "worktree": "mume3d-abr-water", "branch": "fix/abr-water-0101@54c3a14ec9", "started": "2026-12-31T23:32:12Z"}
+implementers: ["01a2cdfa-5f28-7241-b456-a11daeb1c7a7", "ABR caves"]
+review: {"reviewer": "swim_review", "model": "GPT-6.3-Codex", "day": "2027-01-01", "sha": "54c3a14ec9c8", "verdict": "land", "check": ["test_ground_ways.py", "test_cave_shell_ways.py"], "remaining": "Check lighting and movement in the next shared bake.", "source": "storage/readings/abr-design/swim-review.md", "topic": {}, "recorded_by": "01a2cdfa-5f28-7241-b456-a11daeb1c7a7"}
 ---
 
 # FIX.2500 — Keep submerged cave passages free of stair geometry while retaining their openings
@@ -45,3 +46,15 @@ Worktree mume3d-abr-water. Changes to bake code go with the next shared bake.
 ## Note 2027-01-01
 
 Saved-map replay retains all four swim profiles, passages and routes, plus both dry stair anchors. 340 Python tests plus replay passed. Changes wake bake steps 3l, 6e, 6w, 8, 8s. Refresh found once with the ABR layout. Next shared bake and checks cost 30–60 minutes or more. No separate bake. In-game swim movement and lighting remain to check.
+
+## Independent review 2027-01-01 · 54c3a14ec9c8 · swim_review
+
+- reviewer: swim_review
+- model: GPT-6.3-Codex
+- day: 2027-01-01
+- sha: 54c3a14ec9c8
+- verdict: land
+- check: test_ground_ways.py, test_cave_shell_ways.py
+- remaining: Check lighting and movement in the next shared bake.
+- source: storage/readings/abr-design/swim-review.md
+- recorded_by: 01a2cdfa-5f28-7241-b456-a11daeb1c7a7
