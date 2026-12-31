@@ -1,11 +1,13 @@
 ---
 id: "FEAT.390"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "YES", "day": "2026-12-31", "source": "session Performance tickets, answer to: may I close the 20 finished bake tickets?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # FEAT.390 — Profile repeated post-bake test work before changing phase selection
@@ -39,3 +41,9 @@ Profile after collecting the pilot baseline. Any change to gate selection follow
 ## Closing reason 2026-12-31
 
 Overtaken: the test it was to profile was removed (6826788b6d).
+
+## Closed by the user, 2026-12-31
+
+> YES
+
+Source: session Performance tickets, answer to: may I close the 20 finished bake tickets?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

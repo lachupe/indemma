@@ -1,7 +1,7 @@
 ---
 id: "BAKE.225"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
@@ -11,6 +11,8 @@ topic_plan: "self"
 fast_check: "test_layout_ground_records.py, test_layout_layers.py"
 deep_check: "replay of 6w's layout on a real store, 1, 4 and 8 workers"
 implementers: ["af654083-97a6-5dbc-ba28-41be259894a9"]
+user_word: {"quote": "YES", "day": "2026-12-31", "source": "session Performance tickets, answer to: may I close the 20 finished bake tickets?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # BAKE.225 — Ways steps 6w and 8s make every room's ground record on one core
@@ -56,3 +58,9 @@ Done: 683ffb861a, 162cd7f2fe; the pool takes 3.0-4.0 s in the bake of 12-30, 7-9
 ## Closing reason 2026-12-31
 
 On main: 162cd7f2fe. The ground records take 3 to 5 s on the pool.
+
+## Closed by the user, 2026-12-31
+
+> YES
+
+Source: session Performance tickets, answer to: may I close the 20 finished bake tickets?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

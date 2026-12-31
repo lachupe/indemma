@@ -1,7 +1,7 @@
 ---
 id: "BAKE.184"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -12,6 +12,8 @@ fast_check: "the new stale tree test and the room tiles' Python tests"
 deep_check: "replay of the room tiles on a kept world, full and after one height change"
 implementers: ["af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "8ca388a14009 2026-12-27"
+user_word: {"quote": "YES", "day": "2026-12-31", "source": "session Performance tickets, answer to: may I close the 20 finished bake tickets?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # BAKE.184 — Room tiles: a tree's kept stamp samples the land at 5x5 points, its plants ask at their own: a small height change could keep a stale tree
@@ -77,3 +79,9 @@ Done by 8ca388a140: the stamp hashes the exact window that was read. <storage>/b
 ## Closing reason 2026-12-31
 
 On main: 8ca388a140.
+
+## Closed by the user, 2026-12-31
+
+> YES
+
+Source: session Performance tickets, answer to: may I close the 20 finished bake tickets?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

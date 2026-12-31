@@ -1,12 +1,14 @@
 ---
 id: "BAKE.118"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: ["PERF.151"]
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "YES", "day": "2026-12-31", "source": "session Performance tickets, answer to: may I close the 20 finished bake tickets?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # BAKE.118 — Study the bake's single-core steps: where a 12-core bake runs at one core or less, and how to run them in parallel or faster
@@ -95,3 +97,9 @@ Done: the study is written; its proposals became BAKE.165, 166, 167. P1 now cost
 ## Closing reason 2026-12-31
 
 The study is written; its follow-ups BAKE.165, 166 and 167 are done.
+
+## Closed by the user, 2026-12-31
+
+> YES
+
+Source: session Performance tickets, answer to: may I close the 20 finished bake tickets?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

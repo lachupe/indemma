@@ -1,7 +1,7 @@
 ---
 id: "BAKE.226"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
@@ -11,6 +11,8 @@ topic_plan: "self"
 fast_check: "tests/test_cave_shell_blocks.py"
 deep_check: "Every task of Moria and Goblin-town replayed old against new"
 implementers: ["Bake improvements", "af654083-97a6-5dbc-ba28-41be259894a9"]
+user_word: {"quote": "YES", "day": "2026-12-31", "source": "session Performance tickets, answer to: may I close the 20 finished bake tickets?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # BAKE.226 — Step 7k works the cave roof's limit out again for every loft and walks every built room in Python
@@ -63,3 +65,9 @@ Done: bd15cb3bae; 7k 894 to 358 s together with 227 and 228. <storage>/bake-impr
 ## Closing reason 2026-12-31
 
 On main: bd15cb3bae. With BAKE.227 and 228 step 7k went from 894 to 358 s (27 December).
+
+## Closed by the user, 2026-12-31
+
+> YES
+
+Source: session Performance tickets, answer to: may I close the 20 finished bake tickets?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

@@ -1,7 +1,7 @@
 ---
 id: "BAKE.163"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "rehearsal bake"
 implementers: ["Bake Improvements", "ff77d8ed-d1ad-58d4-92e5-1f90847e2494"]
 landed: "a23328f34ddf 2026-12-30"
 landed_work: "a23328f34ddf"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: scenario \u00b7 a module rewritten between import and first run makes its result again"
+user_word: {"quote": "YES", "day": "2026-12-31", "source": "session Performance tickets, answer to: may I close the 20 finished bake tickets?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # BAKE.163 — A source file saved while a bake runs is recorded with its new sum although the old code made the result
@@ -66,3 +66,9 @@ Both commits are on perf/bake-241-1230 only, not on main yet: this ticket closes
 ## Closing reason 2026-12-31
 
 On main: 63361637be and a23328f34d. A window of about 15 ms at the start of a run is left.
+
+## Closed by the user, 2026-12-31
+
+> YES
+
+Source: session Performance tickets, answer to: may I close the 20 finished bake tickets?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

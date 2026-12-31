@@ -1,7 +1,7 @@
 ---
 id: "BAKE.173"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 verification: {}
 implementers: ["Bake workers and the Bake session"]
 review: {"reviewer": "Fresh reader of the look-ahead (Bake workers, laptop)", "day": "2026-12-22", "sha": "057dc7ed04", "verdict": "land", "check": ["test_look_ahead.py"], "measured": "no speed claim; the look-ahead and landing modules green at 057dc7ed04; the box probe on the test machine returned 0", "remaining": "sums of the real store and folder before and after at the first red bake; land.sh --sha with --no-tests or --dry-run asks for the disk floor without stopping a look-ahead", "source": "<storage>/bake-review-1221/checks/bake173/REVIEW.md, Second read", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
+user_word: {"quote": "YES", "day": "2026-12-31", "source": "session Performance tickets, answer to: may I close the 20 finished bake tickets?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # BAKE.173 — A bake goes on past a red check and names every fault in one run: on 22 December one package stopped seven times in seven hours, each time for the next fault
@@ -75,3 +77,9 @@ Done: bake/look_ahead.py; it ran on the red bakes of 12-29 and 12-30 and listed 
 ## Closing reason 2026-12-31
 
 On main (bake/look_ahead.py); it ran on 31 December and named the faults after a red step.
+
+## Closed by the user, 2026-12-31
+
+> YES
+
+Source: session Performance tickets, answer to: may I close the 20 finished bake tickets?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

@@ -1,21 +1,19 @@
 ---
 id: "BAKE.236"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"measurement": "Step 7k wall time and the tiles task's seconds before and after, equal results"}
 topic_plan: "self"
 fast_check: "tests/test_cave_shell_blocks.py"
 deep_check: "replay of the largest spaces old against new, then the next bake"
-stage: "in-progress"
-branch: "perf/7k-tiles-1227"
-worktree: "mume3d-7ktiles"
-assignment: {"session": "29a42101-26b3-5da6-908d-7615aaec9d97", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-7ktiles", "branch": "perf/7k-tiles-1227", "started": "2026-12-27T22:39:15Z"}
 implementers: ["29a42101-26b3-5da6-908d-7615aaec9d97", "Bake"]
 review: {"reviewer": "fresh reviewer", "model": "Claude Sonnet", "day": "2026-12-28", "sha": "f2ccfe4aca", "verdict": "land", "check": ["test_cave_shell_blocks.py"], "measured": "CPU s: Goblin-town 218.3 to 161.2, Moria 166.5 to 137.4", "remaining": "step 7k wall time in the next cave bake", "source": "<storage>/topics/bake-236-1227/review.md", "topic": {}, "recorded_by": "29a42101-26b3-5da6-908d-7615aaec9d97"}
+user_word: {"quote": "YES", "day": "2026-12-31", "source": "session Performance tickets, answer to: may I close the 20 finished bake tickets?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # BAKE.236 — Step 7k: the Goblin-town tiles task takes 112 s and sets the step's length; split or speed it
@@ -75,3 +73,9 @@ Blockers / unverified: <explicit, or none>
 ## Closing reason 2026-12-31
 
 On main: f2ccfe4aca. The Goblin-town task took 83 s on 31 December, 112 s before.
+
+## Closed by the user, 2026-12-31
+
+> YES
+
+Source: session Performance tickets, answer to: may I close the 20 finished bake tickets?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

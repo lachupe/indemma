@@ -1,21 +1,18 @@
 ---
 id: "BAKE.212"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "Performance height reduction"
+owner: "unassigned"
 verification: {"measurement": "Reduce cave outline search CPU and temporary memory without changing any geometry or packed bytes"}
 topic_plan: "self"
 fast_check: "tests/test_cave_shell.py and tests/test_cave_shell_closed.py with tie, zero, signed zero, empty and distant samples"
 deep_check: "Compare real unquantized positions, closed shells and complete cave_shell.bin bytes and measure step 7k and peak worker memory."
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
-stage: "in-progress"
-branch: "perf/213-1226"
-worktree: "mume3d-perf213-1226"
-stage_note: "Coordinator acknowledged withdrawal 5a69a5385cbb. Reapply after the cave owner designates the FEAT.754 openings base and compare packed tiles on that base before handing over again."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf213-1226", "branch": "perf/213-1226", "started": "2026-12-26T11:19:37Z"}
+user_word: {"quote": "YES", "day": "2026-12-31", "source": "session Performance tickets, answer to: may I close the 20 finished bake tickets?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # BAKE.212 — Share and spatially limit nearest outline searches for cave floors and ceilings in step 7k
@@ -82,3 +79,9 @@ On 9ad118704c, reran tiles_task with five saved real storeys (bear cave, Goblin-
 ## Closing reason 2026-12-31
 
 Overtaken by BAKE.236 (f2ccfe4aca), which measures only near the outline. Not done: sharing the search between floor and ceiling.
+
+## Closed by the user, 2026-12-31
+
+> YES
+
+Source: session Performance tickets, answer to: may I close the 20 finished bake tickets?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

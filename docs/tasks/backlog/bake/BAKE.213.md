@@ -1,7 +1,7 @@
 ---
 id: "BAKE.213"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "tests/test_cave_shell.py and tests/test_cave_shell_ways.py includin
 deep_check: "Compare all wall and rim arrays, feet and heads on real inputs. Check cave_shell.bin identity, openings and elapsed time."
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
 landed: "6c18a8594cb5 2026-12-30"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 Less wall construction CPU with identical ordered surfaces, folds and packed geometry"
+user_word: {"quote": "YES", "day": "2026-12-31", "source": "session Performance tickets, answer to: may I close the 20 finished bake tickets?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # BAKE.213 — Reuse the two cave rim measurements when choosing mixed wall normals in step 7k
@@ -82,3 +82,9 @@ On 9ad118704c, reran tiles_task with five saved real storeys (bear cave, Goblin-
 ## Closing reason 2026-12-31
 
 On main: 6c18a8594c.
+
+## Closed by the user, 2026-12-31
+
+> YES
+
+Source: session Performance tickets, answer to: may I close the 20 finished bake tickets?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

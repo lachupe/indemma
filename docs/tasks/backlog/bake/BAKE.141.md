@@ -1,11 +1,13 @@
 ---
 id: "BAKE.141"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: ["FIX.1138"]
 owner: "unassigned"
+user_word: {"quote": "YES", "day": "2026-12-31", "source": "session Performance tickets, answer to: may I close the 20 finished bake tickets?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # BAKE.141 — Ground foot records carry an always-empty watch list (bake/layout_py/ground_model.py)
@@ -54,3 +56,9 @@ Done by 2dbbd2160b (FIX.1625): the watch list is filled and ground_discovery.gd 
 ## Closing reason 2026-12-31
 
 On main: 2dbbd2160b fills the watch list and the game reads it.
+
+## Closed by the user, 2026-12-31
+
+> YES
+
+Source: session Performance tickets, answer to: may I close the 20 finished bake tickets?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

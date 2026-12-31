@@ -1,12 +1,14 @@
 ---
 id: "BAKE.180"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P3"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "YES", "day": "2026-12-31", "source": "session Performance tickets, answer to: may I close the 20 finished bake tickets?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # BAKE.180 — landing_queue hold job ends before its child stops writing
@@ -53,3 +55,9 @@ Cause: tools/landing_queue.py:68-69 RECORDED: the TERM/INT/HUP trap kills the ch
 ## Closing reason 2026-12-31
 
 On main: 22e1f903df, with a test.
+
+## Closed by the user, 2026-12-31
+
+> YES
+
+Source: session Performance tickets, answer to: may I close the 20 finished bake tickets?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

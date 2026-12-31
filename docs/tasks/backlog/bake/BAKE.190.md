@@ -1,7 +1,7 @@
 ---
 id: "BAKE.190"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
@@ -11,6 +11,8 @@ topic_plan: "self"
 fast_check: "tests/room_tiles_smoke.gd, tests/land_hang_measure_smoke.gd"
 deep_check: "every room, foot and dial equal to before over the whole map (done 2026-12-25); next bake"
 implementers: ["29a42101-26b3-5da6-908d-7615aaec9d97", "Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
+user_word: {"quote": "YES", "day": "2026-12-31", "source": "session Performance tickets, answer to: may I close the 20 finished bake tickets?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # BAKE.190 — Room tiles: one global change makes all 70,810 room families again, 327 of the 1,807 seconds of the bake of 12-25
@@ -62,3 +64,9 @@ Part 2 measured 2026-12-27, not built: producer code is the dominant cause of th
 ## Closing reason 2026-12-31
 
 On main: 13c41e777c and 8aa3603c73. Step 8t took 97 s on 31 December, 327 s on 25 December. The narrower key was measured on 27 December and is not worth building.
+
+## Closed by the user, 2026-12-31
+
+> YES
+
+Source: session Performance tickets, answer to: may I close the 20 finished bake tickets?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

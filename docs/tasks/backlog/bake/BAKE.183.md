@@ -1,7 +1,7 @@
 ---
 id: "BAKE.183"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 verification: {}
 implementers: ["worker of Bake session, repair agent ae355d75"]
 review: {"reviewer": "review agent aeb8cdf4; repair by ad986c13", "model": "Opus", "day": "2026-12-23", "sha": "035a4d331c", "verdict": "land", "check": ["test_way_trace.py", "test_way_seat.py"], "measured": "6w+8s 625 s in the kept bake; about 150 s by the author outside a bake with 2 workers, not in a bake", "remaining": "narrowing on a code change is not built; seconds in a real bake", "source": "<storage>/bake-review-1221/checks/morning/REVIEW-183.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
+user_word: {"quote": "YES", "day": "2026-12-31", "source": "session Performance tickets, answer to: may I close the 20 finished bake tickets?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # BAKE.183 — Way ends are decided only for the rooms an edit or a code change touches: steps 6w and 8s decided all 30,057 rooms twice in bake2, 627 s, 0 changed
@@ -80,3 +82,9 @@ Edits are met: 6w and 8s decided 24 of 30057 rooms in the kept wide1230 bake. No
 ## Closing reason 2026-12-31
 
 Met for edits: 24 of 30,057 rooms decided after an edit (audit of wide1230). Narrowing after a code change is dropped: a room wrongly left out would keep an old way unnoticed.
+
+## Closed by the user, 2026-12-31
+
+> YES
+
+Source: session Performance tickets, answer to: may I close the 20 finished bake tickets?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

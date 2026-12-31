@@ -1,11 +1,13 @@
 ---
 id: "BAKE.109"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.79"]
 owner: "unassigned"
+user_word: {"quote": "YES", "day": "2026-12-31", "source": "session Performance tickets, answer to: may I close the 20 finished bake tickets?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # BAKE.109 — A bake with unchanged inputs replays in seconds: stage 1 and stage 2 still take 15 minutes
@@ -352,3 +354,9 @@ The title is met: an unchanged resume of package wide1230 (attempt 5) replayed e
 ## Closing reason 2026-12-31
 
 Met: an unchanged bake replayed in 52 s (wide1230, attempt 5, 30 December). The wish for a one-room edit (the user: "could we only rebake the area that changed AND the input that changed?") goes on in BAKE.115 and BAKE.241.
+
+## Closed by the user, 2026-12-31
+
+> YES
+
+Source: session Performance tickets, answer to: may I close the 20 finished bake tickets?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

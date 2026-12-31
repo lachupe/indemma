@@ -1,11 +1,13 @@
 ---
 id: "FEAT.389"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "YES", "day": "2026-12-31", "source": "session Performance tickets, answer to: may I close the 20 finished bake tickets?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # FEAT.389 — Pilot batch recovery on three ordinary landing packages
@@ -56,3 +58,9 @@ Coordinator selects the first normal package and records three observations befo
 ## Closing reason 2026-12-31
 
 The three observations of the pilot are recorded; the follow-up FEAT.392 is done.
+
+## Closed by the user, 2026-12-31
+
+> YES
+
+Source: session Performance tickets, answer to: may I close the 20 finished bake tickets?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

@@ -1,7 +1,7 @@
 ---
 id: "BAKE.106"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: ["PERF.171"]
@@ -12,6 +12,8 @@ verification: {"measurement": "In the next release bakes edges gets two workers 
 fast_check: "test_piece_runner: a step without a run starts with two workers or one, the largest of the last three full runs counts, a small run lowers nothing, parts never fall, own swapped pages count, a damaged entry stops nothing; test_runner_reads"
 implementers: ["agent adec6f9f"]
 review: {"reviewer": "review agent aed3f3b9, second look", "model": "Opus", "day": "2026-12-23", "sha": "544d8b45af", "verdict": "land", "check": ["test_piece_runner.py"], "measured": "edges workers at 12 GB free 1 before, 2 after, by calculation; no bake measured", "remaining": "pools in a step's own process print no line; seconds in a real bake", "source": "<storage>/bake-review-1221/checks/morning/REVIEW-106.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
+user_word: {"quote": "YES", "day": "2026-12-31", "source": "session Performance tickets, answer to: may I close the 20 finished bake tickets?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # BAKE.106 — The bake pools' memory record only grows and counts memory that is not the worker's own: a pool that got one worker keeps one
@@ -89,3 +91,9 @@ Done: 544d8b45af on main, BAKE.198 built on it. Only FALLING entries fall; that 
 ## Closing reason 2026-12-31
 
 On main: 544d8b45af. Pool numbers can fall; the edges pool ran on 7 to 12 workers on 30 and 31 December.
+
+## Closed by the user, 2026-12-31
+
+> YES
+
+Source: session Performance tickets, answer to: may I close the 20 finished bake tickets?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.
