@@ -58,3 +58,7 @@ Implemented: nothing
 Validation: seen in memory only
 Next action: write the failing test for two halls at a cave's corner
 Blockers / unverified: how it looks in the game; the cause at 119143 and 38949
+
+## W4, 31 Dec 2026
+
+Fixed (25f5b78276, 513bb0226b, 82df152a60): the jamb gets a back where the cave's hollow lies against the side; 8101 and 8103's rays now meet a face. 38949 meets a face on the base too. 119143: not seen, the four rays pass through the corner post and half wall of 119142:north|119143:south. Changes 92 storeys of 60 frames (walls, walls_high). Branch fix/cave-shell-bake-1231. Bake steps woken by the branch: 5, 6c, 7k (and what follows them); nothing baked. Map counts: main's bake without mapedit/edhil-workshops, 807 storeys in memory, loose edges 0 before and after, folds 3 before and after.
