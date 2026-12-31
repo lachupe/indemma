@@ -202,7 +202,9 @@
 			"wall_kit": "bree_board_blind"
 		},
 		"mm:114374": {
-			"wall_kit": "rivendell_wall"
+			"boundaries": {"east": "hedge", "north": "hedge"},
+			"side_kinds": {"east": {"evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): the garden east of it is a \"natural garden where vegetables grow freely\" and has a hedge on this line: a hedge, not a house wall.", "kind": "hedge"}, "north": {"evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): \"a few bushes grow on the northern side of the garden\": a hedge, not a house wall.", "kind": "hedge"}, "west": {"evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): the words name bushes in the north only: a low balustrade, not a house wall.", "kind": "railing", "make": "rivendell_rail"}},
+			"wall_kits_by_side": {"west": "rivendell_wall"}
 		},
 		"mm:114376": {
 			"note": "An Exquisite Sanctuary 114376: \"the ceiling is wood with a skylight just above the pond\"",
@@ -331,6 +333,8 @@
 			"wall_kit": "havens_wall"
 		},
 		"mm:119443": {
+			"boundaries": {"west": "none"},
+			"side_kinds": {"north": {"evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): \"no wall on the western side, not even a rail\": the other open sides have a rail.", "kind": "railing", "make": "rivendell_rail"}, "south": {"evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): \"no wall on the western side, not even a rail\": the other open sides have a rail.", "kind": "railing", "make": "rivendell_rail"}},
 			"wall_kit": "rivendell_wall"
 		},
 		"mm:119444": {
@@ -1087,6 +1091,7 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "8064 Entrance; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
 		},
 		"mm:8066": {
+			"side_kinds": {"east": {"evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): \"from this place you are able to gaze all the nice spots in rivendell\": a balustrade, not a house wall.", "kind": "railing", "make": "rivendell_rail"}, "north": {"evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): \"from this place you are able to gaze all the nice spots in rivendell\": a balustrade, not a house wall.", "kind": "railing", "make": "rivendell_rail"}, "south": {"evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): \"from this place you are able to gaze all the nice spots in rivendell\": a balustrade, not a house wall.", "kind": "railing", "make": "rivendell_rail"}, "west": {"evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): \"from this place you are able to gaze all the nice spots in rivendell\": a balustrade, not a house wall.", "kind": "railing", "make": "rivendell_rail"}},
 			"wall_kit": "rivendell_wall"
 		},
 		"mm:807": {
@@ -6334,7 +6339,7 @@
 			"path_course": {"up": {"points": [[398.125, -25.5], [398.125, -24.75], [398.125, -24.5], [397.8125, -23.75], [398.1875, -22.75], [398.0, -22.0], [397.8125, -21.25], [398.1875, -20.625], [398.0, -20.125], [398.0, -20.0], [398.0, -19.375]], "stairs": [0, 9], "width": 3.2}},
 			"place": {"spot:player": {"at": [0.0, -5.714285714285714]}},
 			"size": {"cells": [1.0, 3.5], "evidence": "8020 Vineyards; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-8-fields-four-cells)", "in": "local", "origin": "hand"},
-			"wall_kits_by_side": {"north": "rivendell_wall"}
+			"wall_kits_by_side": {"north": "havens_timber"}
 		},
 		"mume:14819651": {
 			"local": {"at": [355.0, -189.0, -9.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: A Huge Dislocated Cavern (MMapper 60214): east of that", "origin": "hand", "space": "space:dunland"}
@@ -8150,7 +8155,7 @@
 		},
 		"mume:1647928": {
 			"local": {"at": [390.0, -26.0, -2.0], "evidence": "96845 Warrior Training Yard 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -26.0, -2.0]},
-			"wall_kits_by_side": {"north": "rivendell_wall"}
+			"wall_kits_by_side": {"north": "havens_timber"}
 		},
 		"mume:16481696": {
 			"position": {"at": [197.0, -84.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) A loosely connected Old Forest room that makes way for the bank and the hills of the block, or keeps its neighbour in reach. Every pair of rooms whose exit met on the map still meets. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [197.0, -82.0, 0.0]},
@@ -12420,8 +12425,7 @@
 		},
 		"mume:5714375": {
 			"local": {"at": [388.0, -25.5, -1.0], "evidence": "8003 centre (389, -26.5) to (388, -25.5). Climb west from the northern two cells of 8044. Leave the pavilion on the southern cell. Undo: drop this line and restore the previous local line named in the note. (MAPEDIT.1567, 2026-12-28. The user asked to fix the floating fields. The western trails rise toward the High Moors.) (tools/place_by_hand.py, rivendell-west-trails)", "origin": "hand", "space": "space:rivendell-2", "was": [387.0, -27.0, -1.0]},
-			"size": {"cells": [1.0, 2.0], "evidence": "8003 Track on the Outskirts of a Pine Forest; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"},
-			"wall_kit": "rivendell_wall"
+			"size": {"cells": [1.0, 2.0], "evidence": "8003 Track on the Outskirts of a Pine Forest; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
 		},
 		"mume:5716185": {
 			"local": {"at": [506.0, -169.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Far Corner in a Dragon's Hoard 116214. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [517.0, -135.0, 0.0]}
@@ -14885,6 +14889,7 @@
 			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, branching-tunnels)", "in": "local", "origin": "hand"}
 		},
 		"mume:8156261": {
+			"side_kinds": {"east": {"evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): a humble garden of grass and flowers beside the path, no hedge named: a low balustrade, not a house wall.", "kind": "railing", "make": "rivendell_rail"}, "north": {"evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): a humble garden of grass and flowers beside the path, no hedge named: a low balustrade, not a house wall.", "kind": "railing", "make": "rivendell_rail"}, "south": {"evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): a humble garden of grass and flowers beside the path, no hedge named: a low balustrade, not a house wall.", "kind": "railing", "make": "rivendell_rail"}, "west": {"evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): a humble garden of grass and flowers beside the path, no hedge named: a low balustrade, not a house wall.", "kind": "railing", "make": "rivendell_rail"}},
 			"wall_kit": "rivendell_wall"
 		},
 		"mume:8158212": {
@@ -15667,7 +15672,7 @@
 			"local": {"at": [382.0, -134.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [381.0, -134.0, 0.0]}
 		},
 		"mume:8905389": {
-			"wall_kits_by_side": {"north": "rivendell_wall"}
+			"side_kinds": {"north": {"evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): an open sanctuary of pillars, no hedge named: the low field wall of its other sides, not a house wall.", "kind": "fence"}}
 		},
 		"mume:8908382": {
 			"local": {"at": [176.75, -120.0, 1.0], "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, mapedit-20261225-tom-bombadil)", "origin": "hand", "space": "space:tom-bombadils-house", "was": [177.0, -120.0, 1.0]},
