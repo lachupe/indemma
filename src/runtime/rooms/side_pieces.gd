@@ -53,7 +53,6 @@ var _houses: Dictionary = {}
 var _houses_read: bool = false
 var _away: Dictionary[String, bool] = {}
 var entrances: Dictionary = {}
-var ring_houses: Dictionary = {}
 var ring_faces: Dictionary = {}
 var ring_rows: Dictionary = {}
 var arches: Dictionary = {}
@@ -615,7 +614,6 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	if not _read_index(header["side_index"], header.get("tiles", [])):
 		return false
 	entrances = header.get("entrances", {}) as Dictionary if header.get("entrances", {}) is Dictionary else {}
-	ring_houses = TypedRead.dict(header, "ring_houses")
 	ring_rows = TypedRead.dict(header, "ring")
 	ring_faces = ring_boundaries(ring_rows)
 	arches.clear()

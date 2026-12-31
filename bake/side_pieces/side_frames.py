@@ -454,6 +454,7 @@ def storey_world(base, frame_rooms, rids, models=(), stands=None):
                  town_hedges=base.get("town_hedges") or {},
                  legend_homes=base.get("legend_homes") or {},
                  roof_walks=base.get("roof_walks") or (),
+                 street_plots=base.get("street_plots") or (),
                  open_world=bool(base.get("open_world")),
                  underground=frozenset(rid for rid in rooms if row_sky(frame_rooms, rid) == "underground"))
     if base.get("city_rooms") is None:
@@ -1002,6 +1003,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["town_hedges"] = town_hedge.read(overlays_dir)
     base["legend_homes"] = legend_home_cells(table)
     base["roof_walks"] = sorted(split_way.walked_roofs())
+    base["street_plots"] = city_ring.street_plots(map_path)
     from bake.shared import world_io
     sockets = ((world_io.surface_of(land_dir) or {}).get("sockets") or {}).get("list") or () if land_dir is not None else ()
     base["gem_walls"] = side_city.gem_walls(sockets)
@@ -1721,8 +1723,6 @@ def encode(result, framed=(), memo=None):
                        "edges": edges, "side_index": index, "interface": interface, "land": land, "held": held, "room_drawn": list(hold_proofs.ROOM_DRAWN), "listing": result.get("listing") or {},
                        "ring": dict(sorted((k, v) for _, _, r in parts for k, v in city_ring.header((r.get("ring") or {})).items())),
                        "arches": sorted({k for _, _, r in parts for k in r.get("arches") or () if k in drawn}),
-                       "ring_houses": {k: v["house"] for _, _, r in parts for k, v in (r.get("ring") or {}).get("plan", {}).items()
-                                       if v.get("house") and k in drawn},
                        "ring_towns": dict(sorted((k, v) for _, _, r in parts for k, v in ((r.get("ring") or {}).get("towns") or {}).items())),
                        "over_ways": dict(sorted(((k, v) for _, _, r in parts for k, v in (r.get("over_ways") or {}).items()))),
                        "under_ways": dict(sorted(((k, v) for _, _, r in parts for k, v in (r.get("under_ways") or {}).items()))),

@@ -339,6 +339,9 @@ static func adjoining_lot(street: Rect2, side: int, inset_m: float = 0.0, depth_
 	var middle := street.get_center() + Vector2(step.x, step.y) * (street.size + extent) * 0.5
 	return Rect2(middle - extent * 0.5, extent).grow(-inset_m / Grid.SIZE)
 
+static func plot_lost(view: MapRoomView, direction: String, why: String) -> void:
+	push_warning("RoomTown: the planned house %s of room %s is not built: %s" % [direction, view.id, why])
+
 static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var plots: Dictionary = JsonFile.fixed("res://data/house_kit/street_plots.json")
 	var plot := TypedRead.dict(plots, OverlayKeys.stable_key(catalogue, view.id))
@@ -349,14 +352,17 @@ static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var direction := TypedRead.text(plot, "side")
 	var side := Grid.SIDES.find(direction)
 	if side < 0 or frame != TypedRead.text(plot, "frame") or not StreetDressing.is_street(catalogue, view.id):
+		plot_lost(view, direction, "the room is no street with that side in the frame %s" % TypedRead.text(plot, "frame"))
 		return
 	var street := layout.rect_of(view.id)
 	var lot := adjoining_lot(street, side, TypedRead.num(plot, "inset_m"), TypedRead.num(plot, "depth_m", Grid.SIZE))
 	if not lot.has_area() or not catalogue.room_table.leads(view.id, direction).is_empty():
+		plot_lost(view, direction, "the side is no whole cell long or a way leads through it")
 		return
 	var level := layout.storey_of(view.id)
 	for floor_index: int in range(level - 1, level + 3):
 		if not layout.is_free(lot, frame, floor_index):
+			plot_lost(view, direction, "another room takes the lot on storey %d" % floor_index)
 			return
 	var land := FrameLandFile.of(catalogue)
 	var floor_y := SpaceRead.floor_in_frame(layout, view.id, frame)
@@ -369,6 +375,7 @@ static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 			var sample := lot.position + lot.size * Vector2(x + 0.5, y + 0.5) / samples
 			var ground := land.bed_at(frame, sample)
 			if not is_finite(ground) or not land.body_at(frame, sample).is_empty() or ground > floor_y + 0.35:
+				plot_lost(view, direction, "the ground of the lot is missing, under water or higher than the street")
 				return
 			bottom = minf(bottom, ground)
 			top = maxf(top, ground + PLOT_COVER)

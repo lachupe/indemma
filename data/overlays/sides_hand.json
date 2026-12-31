@@ -1107,6 +1107,17 @@
    ],
    "origin": "hand",
    "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered the yard dedicated to the teaching of warrior skills\". The words name a yard and no planting; a fence closes it toward the main road and the garden to the north. Undo: drop this line."
+  },
+  "tharbad-house-fills-block-e": {
+   "kind": "wall",
+   "sides": [
+    "11507 north",
+    "11517 west",
+    "11520 south"
+   ],
+   "origin": "hand",
+   "held_by": "house",
+   "evidence": "Tharbad, planned houses of MAPEDIT.1635 and MAPEDIT.1804: the shuttered house stands north of 11507, the white house south of 11520 and west of 11517 (“There is a high wall to the west.”), so the house closes the side and no low field wall is laid in front of it. Both houses fill their 16 m lot from end to end, so no side of these places is left open beside them. The side stays closed as a drystone wall for the player and the checks; only the drawing goes. House kit for the user, 2026-12-31 (“properly assigning walls”), FIX.2470. Undo: drop this line."
   }
  }
 }
