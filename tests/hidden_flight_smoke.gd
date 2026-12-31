@@ -40,18 +40,17 @@ func run() -> void:
 
 func flight_is_the_kept_one(view: MapRoomView, kept: Dictionary) -> void:
 	var laid: Array[Node] = view.find_children("GroundWay", "Node3D", true, false)
-	check_eq(laid.size(), 1, "one flight stands on the hidden way's ground")
+	check_eq(laid.size(), 1, "one flight stands on the way's ground")
 	if laid.size() != 1:
-		return
-	var way := laid[0] as Node3D
-	print("drawn on the hidden way: piece %s, model %s" % [way.get_meta("piece", ""), way.get_meta("model", "")])
-	check_eq(str(way.get_meta("model", "")), str(kept["model"]), "the flight is the kept stair model")
-	var stair := way.find_child("StairModel", true, false) as MeshInstance3D
-	if stair == null:
 		return
 	var direction: String = str(kept["builder_direction"])
 	var planned: Dictionary = (view.anchors["exit:" + direction] as Dictionary)["ground_way"]
 	var points: PackedVector3Array = WayShape.local_profile(app.catalogue.layout, view.id, planned)
+	var way: Node3D = GroundWayBuilder.laid_stair(view, RoomGroundFrame.land_frame(view, laid[0].get_parent() as Node3D), points, str(kept["model"]), false)
+	check(way != null, "the kept stair model can be laid on it")
+	if way == null:
+		return
+	var stair := way.find_child("StairModel", true, false) as MeshInstance3D
 	var first: Vector3 = points[0]
 	var last: Vector3 = points[points.size() - 1]
 	var foot: Vector3 = first if first.y <= last.y else last

@@ -1,7 +1,7 @@
 {
- "room": "5400",
+ "room": "5424",
  "direction": "down",
- "builder": "5424",
+ "builder": "5425",
  "builder_direction": "up",
  "model": "way_rock_cut_steps",
  "rise": 3.0,
