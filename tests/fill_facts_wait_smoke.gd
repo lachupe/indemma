@@ -48,6 +48,7 @@ func run() -> void:
 	a_first_visit_with_discovery_off_keeps_the_batch()
 	a_first_visit_with_discovery_on_drops_the_batch()
 	a_halt_waits_for_the_room_being_made()
+	a_full_batch_takes_few_threads_and_stores_every_room()
 	a_find_while_the_faces_task_is_out_makes_the_faces_again()
 	a_find_after_the_faces_are_made_leaves_no_stale_face()
 	a_resized_room_is_not_given_its_old_face()
@@ -378,6 +379,35 @@ func a_halt_waits_for_the_room_being_made() -> void:
 	check_eq(made[0], 1, "a halted batch makes no more rooms")
 	worker.wait_to_finish()
 	releaser.wait_to_finish()
+
+func a_full_batch_takes_few_threads_and_stores_every_room() -> void:
+	var rooms: Array[String] = []
+	for number: int in range(1, RoomFill.CLOSE_THREADS * RoomFill.CLOSE_SHARE + 1):
+		rooms.append(str(number))
+	var walls_for: Callable = func(id: String) -> RoomWalls:
+		var walls := RoomWalls.new()
+		for side: int in 4:
+			walls.sides.append({"side": side, "kind": id.to_int() % 5})
+			walls.toward.append(Vector3(side, 0.0, id.to_int()))
+		walls.floor = {"floor": id.to_int() % 3}
+		return walls
+	var batch := RoomFill.WallBatch.new(rooms, walls_for)
+	check_eq(batch.folded.size(), RoomFill.CLOSE_THREADS, "a full batch has one share for each thread it may take")
+	batch.make(0)
+	FanOut.wait(Workers.start_fan_out(func(share: int) -> void: batch.make_share(share), batch.folded.size(), "full batch"))
+	var columns := WallColumns.new()
+	columns.lay_out(rooms)
+	var wrong: PackedStringArray = []
+	for k: int in rooms.size():
+		batch.store(columns, k)
+		var walls: RoomWalls = walls_for.call(rooms[k])
+		if flat_facts(columns.walls(rooms[k])) != flat_facts(walls):
+			wrong.append(rooms[k])
+	check(wrong.is_empty(), "every room of a full batch is stored with its own facts: wrong %s" % [wrong])
+	var halted := RoomFill.WallBatch.new(rooms, walls_for)
+	halted.halt()
+	halted.make_share(0)
+	check(halted.folded[0] == null, "a halted batch folds nothing")
 
 func land_at(x: int, y: int) -> float:
 	return float(land_by_cell.get(Vector2i(x, y), 0.0))
