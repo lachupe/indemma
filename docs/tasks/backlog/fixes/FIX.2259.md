@@ -11,13 +11,13 @@ verification: {"scenario": "At 1683 at noon from above the leaf and the wave rig
 topic_plan: "self"
 fast_check: "lane_bend_smoke"
 deep_check: "two pictures of 1683 noon: orbit 0:1.1:14 and close"
-stage: "in-progress"
-branch: "fix/havens-carving-1231"
-worktree: "mume3d"
-stage_note: "GO from House kit 486c1604c0b1: 35% normal tilt in _rib(), client only"
-assignment: {"session": "4b239d31-938c-5f4c-97ec-74f75b0fed03", "name": "High Worker", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/havens-carving-1231", "started": "2026-12-31T06:24:45Z"}
-implementers: ["4b239d31-938c-5f4c-97ec-74f75b0fed03", "High Worker"]
 review: {"reviewer": "fresh review agent specks-1231", "day": "2026-12-31", "sha": "f342696f706a", "verdict": "land", "check": ["lane_bend_smoke"], "remaining": "1635 north was not photographed again; four faint dots at the bay joint are box courses, not carving", "source": "<storage>/topics/specks-1231/review.md (read-only agent with a fresh context, started by the building session High Worker)", "topic": {}, "recorded_by": "4b239d31-938c-5f4c-97ec-74f75b0fed03"}
+implementers: ["4b239d31-938c-5f4c-97ec-74f75b0fed03", "High Worker"]
+stage: "handed-over"
+branch: "fix/havens-carving-1231@f342696f70"
+worktree: "mume3d"
+stage_note: "Client only, no bake. Landing gate passed, review CLEAR, pictures of 1683 clean. 1635 north not photographed again."
+assignment: {"session": "4b239d31-938c-5f4c-97ec-74f75b0fed03", "name": "High Worker", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/havens-carving-1231@f342696f70", "started": "2026-12-31T07:12:49Z"}
 ---
 
 # FIX.2259 — Black specks on the Grey Havens low walls (the plain box parapet; 1683 west, 1635 north)
