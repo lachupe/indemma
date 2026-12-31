@@ -14,9 +14,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import field as F
 from bake.cave_shell import joins as J
 from bake.cave_shell import mesh, overhead, secrets, space
-from bake.cave_shell import ways as shell_ways
 from bake.cave_shell import rooms as R
 from bake.cave_shell import step as S
+from bake.cave_shell import ways as shell_ways
 from bake.cave_shell.distinct import distinct
 from bake.cave_shell.field import StoreyField
 from bake.tiles import pack
