@@ -60,3 +60,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 Two checks corrected after the walk of 08:38: on a frame land the surround's own ground is never drawn, so it covers no find; and the land itself never stands above a found room (155 finds measured, highest -0.02 m against the room's floor). Discovery walk Bree+Moria: 0 of 106 changes clear the surroundings for a find (17 before with the 4 m check, 100 of 106 left nothing standing before the ticket); what is left are true changes of place or storey, where the first job takes 0.6 s in Bree and about 2 s in Moria, nearly all of it the land mesh.
+
+## Note 2026-12-31
+
+Correction to the note above: the land does stand over some finds. Of 155 measured, five rooms had the old land over their floor: 38120 (0.85 m), 38125 (4.75), 38126 (2.75), 38127 (6.75) in Moria's storey -3 and 38534 (4.75) at the way in; the highest was misread from a cut list. Two of 106 changes also still cleared for a find (38534, 34343). Review: HOLD until the drawn land counts as cover (review-316.md, F1).
