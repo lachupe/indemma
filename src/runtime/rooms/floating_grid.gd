@@ -1,6 +1,8 @@
 class_name FloatingGrid
 extends RefCounted
 
+const WaterQuads = preload("res://src/runtime/ground/water_quads.gd")
+
 var room: MapRoomView
 var catalogue: MapCatalogue
 var frame: StringName
