@@ -85,3 +85,7 @@ A slit is seen: the cave's wall is left out along a way's opening at every heigh
 - remaining: 98606 (470) and 120948 (30) lost looks above unroofed caves, f2408_lip.py acceptance check, and ceiling corner gap remain open.
 - source: <storage>/topics/bugfixing-1230/review-323.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Note 2026-12-31
+
+Partly cured in fix/bugs-bake-1231 @ 4cc8ce6879 (review 323), waits for the 13:00 bake of 31 December. Stays open for 98606 and 120948.
