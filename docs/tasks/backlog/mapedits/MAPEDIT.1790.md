@@ -16,6 +16,7 @@ fast_check: "hud_smoke"
 deep_check: "tools/quick_gate.sh --landing"
 landed: "7880b9580656 2026-12-30"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer (fresh, ab6bdc2a)", "day": "2026-12-31", "sha": "3d085652f2cc", "verdict": "land", "check": ["fight_prompt_smoke"], "source": "storage/topics/hardening-1230/review-1790.md", "landed": "7880b9580656 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1790 — the HP number is not very recognisable
@@ -173,3 +174,13 @@ Pictures:
 - <storage>/topics/hardening-1230/verify/batch3/MAPEDIT.1790/108250-overview.png
 - <storage>/topics/hardening-1230/verify/batch3/MAPEDIT.1790/fight-strip-full-hits.png
 - <storage>/topics/hardening-1230/verify/batch3/MAPEDIT.1790/fight-strip-half-hits.png
+
+## Independent review 2026-12-31 · 3d085652f2cc · indemma-reviewer (fresh, ab6bdc2a)
+
+- reviewer: indemma-reviewer (fresh, ab6bdc2a)
+- day: 2026-12-31
+- sha: 3d085652f2cc
+- verdict: land
+- check: fight_prompt_smoke
+- source: storage/topics/hardening-1230/review-1790.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
