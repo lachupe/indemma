@@ -5,13 +5,19 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "Captures at 100528 and two more caves, before and after: from inside looking out, from the mouth and from the raised camera, the land outside the way out has no square or straight outline and resembles the land there"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "python3 tools/godot_slot.sh tests/way_land_smoke.gd"
 deep_check: "captures by the ticket's script after the bake"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/land-outside-caves-1231"
+worktree: "mume3d-bf-2377"
+stage_note: "D9: land outside cave ways out; tests and captures wait for the bake"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/land-outside-caves-1231", "started": "2026-12-31T09:57:11Z"}
 ---
 
 # FIX.2308 — A cave's way out opens on flat plain squares, not on the real land round its mouth
