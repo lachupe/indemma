@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["FIX.2240"]
+verification: {"test": "Covering smokes pass and pictures show no panel in a dug passage"}
+topic_plan: "self"
+fast_check: "face_opening_smoke"
+deep_check: "stairs_in_sight_smoke, hidden_flight_smoke, one picture run"
 ---
 
 # FIX.2485 — A dark panel stands across a stair's doorway in a dug passage
@@ -22,14 +25,12 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No dark panel stands where the cave shell digs a stair passage through to the next room.
+- No new hole to the outside, to nothing or into another room; ways not found stay closed.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Test-only checks: `face_opening_smoke` (no dark in a dug passage), `stairs_in_sight_smoke` and `hidden_flight_smoke` (the other side). One picture run of dug and built stairs.
 
 ## Decisions and evidence
 
