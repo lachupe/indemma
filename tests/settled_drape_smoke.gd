@@ -49,6 +49,7 @@ func run() -> void:
 	check(icon.has_meta(Placement.DRAPED), "The model says it is draped")
 	check_cliff()
 	check_steep()
+	check_levels()
 	check_too_steep()
 	check_one_house()
 	check_gentle()
@@ -144,6 +145,31 @@ func check_steep() -> void:
 	check(drawn(icon) == corners, "A second drape stands the houses from the model as built")
 	Placement.drape(icon, icon.pieces, Callable(self, "gentle"), 0.0, true)
 	check(drawn(icon).size() == 36 * 3, "On gentle land again the whole model is back")
+	icon.free()
+
+func mild(at: Vector3) -> float:
+	return 0.2 * at.x
+
+func check_levels() -> void:
+	var icon: PortalIcon = settlement(PackedFloat32Array([-HOUSE_SIDE, HOUSE_SIDE]))
+	var body: MeshInstance3D = icon.pieces[0]
+	var arrays: Array = GpuReadback.arrays(body.mesh, 0)
+	var whole: PackedInt32Array = SettlementHouses.corner_indices(arrays)
+	arrays[Mesh.ARRAY_INDEX] = whole
+	var lighter := whole.slice(0, 18)
+	lighter.append_array(whole.slice(36, 54))
+	lighter.append_array(whole.slice(72, 90))
+	var leveled := ArrayMesh.new()
+	GpuReadback.add_surface(leveled, Mesh.PRIMITIVE_TRIANGLES, arrays, [], {4.0: lighter})
+	body.mesh = leveled
+	var land: PackedFloat32Array = Placement.land_under(Placement.drape_extent(icon, icon.pieces), Callable(self, "mild"))
+	check(Placement.span_of(land) > Placement.STEEP_SPAN and Placement.span_of(land) < 7.0, "The mild slope drops a few units: %.2f" % Placement.span_of(land))
+	Placement.drape(icon, icon.pieces, Callable(self, "mild"), 0.0, true)
+	check(drawn(icon).size() == 60, "On a mild slope both houses stand without their slab and undersides: %d corners" % drawn(icon).size())
+	var held: Dictionary = GpuReadback.held_levels(body.mesh as ArrayMesh, 0)
+	check(held.keys() == [4.0], "The standing houses keep their lighter level: %s" % [held.keys()])
+	var kept: PackedInt32Array = held.get(4.0, PackedInt32Array())
+	check(kept == lighter.slice(18), "The lighter level holds the houses alone: %d corners" % kept.size())
 	icon.free()
 
 func check_too_steep() -> void:

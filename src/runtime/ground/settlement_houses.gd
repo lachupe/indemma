@@ -313,25 +313,50 @@ func moved(built: Mesh, lifts: PackedFloat32Array, up: Vector3) -> ArrayMesh:
 		var indices: PackedInt32Array = corner_indices(arrays)
 		var kept := PackedInt32Array()
 		var spots := PackedVector3Array()
-		var used := PackedByteArray()
+		var held_by := PackedInt32Array()
 		spots.resize(vertices.size())
-		used.resize(vertices.size())
+		held_by.resize(vertices.size())
+		held_by.fill(LEFT_OUT)
 		for i: int in range(indices.size()):
 			var body: int = group_of[before + floori(i / 3.0)]
 			if body == LEFT_OUT or is_nan(lifts[body]):
 				continue
 			var index: int = indices[i]
 			kept.append(index)
-			used[index] = 1
+			held_by[index] = body
 			spots[index] = vertices[index] + back * (up * lifts[body])
 		before += floori(indices.size() / 3.0)
 		if kept.is_empty():
 			continue
 		for i: int in range(spots.size()):
-			if used[i] == 0:
+			if held_by[i] == LEFT_OUT:
 				spots[i] = spots[kept[0]]
 		arrays[Mesh.ARRAY_VERTEX] = spots
 		arrays[Mesh.ARRAY_INDEX] = kept
-		GpuReadback.add_held(stood, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var levels: Dictionary = levels_of(built, surface, held_by, kept.size())
+		if levels.is_empty():
+			GpuReadback.add_held(stood, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		else:
+			GpuReadback.add_surface(stood, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
 		stood.surface_set_material(stood.get_surface_count() - 1, built.surface_get_material(surface))
 	return stood
+
+static func levels_of(built: Mesh, surface: int, held_by: PackedInt32Array, whole: int) -> Dictionary:
+	var found: Dictionary = {}
+	if not built is ArrayMesh:
+		return found
+	var levels: Dictionary = GpuReadback.levels_at(built as ArrayMesh, surface)
+	var keys: Array = levels.keys()
+	keys.sort()
+	var last: int = whole
+	for key: float in keys:
+		var indices: PackedInt32Array = levels[key]
+		var kept := PackedInt32Array()
+		for at: int in range(0, indices.size() - 2, 3):
+			var body: int = held_by[indices[at]]
+			if body != LEFT_OUT and held_by[indices[at + 1]] == body and held_by[indices[at + 2]] == body:
+				kept.append_array(indices.slice(at, at + 3))
+		if not kept.is_empty() and kept.size() < last:
+			found[key] = kept
+			last = kept.size()
+	return found
