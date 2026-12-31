@@ -16,7 +16,7 @@ const WITHOUT: Dictionary[StringName, String] = {
 	&"not_array": "a PrimitiveMesh or another mesh class of the shape library: Godot keeps levels on an ArrayMesh only",
 	&"stand_in": "a stand-in shape drawn while its model file loads (PERF.3): replaced by the model when it comes",
 	&"blend_shapes": "a mesh with blend shapes: a level's triangles would not follow its shapes",
-	&"nothing_won": "a mesh of the memo whose clustering keeps over KEEP_SHARE of its triangles at every level (an even sheet, loose blades)",
+	&"nothing_won": "a mesh of the memo kept without levels: clustering keeps over KEEP_SHARE of its triangles at every level (an even sheet, loose blades), or its maker says levels cost more than they win (a heap of stones, each already simplified)",
 	&"scene": "an imported model drawn as its own scene (houses, smials, ships, bridges, weapons, bodies): it keeps the levels its import gave it",
 	&"built": "geometry built in code and handed straight to the renderer (ground, cliffs, roofs, ceilings, the cave shell, a way's own pieces): its arrays are the GPU's, and reading them back is a long frame",
 }

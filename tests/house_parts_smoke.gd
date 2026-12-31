@@ -36,7 +36,58 @@ func run() -> void:
 	bays_round_ways()
 	hung_signs()
 	shared_shapes()
+	kept_cuts()
+	beam_kinds()
 	end_test()
+
+
+func kept_cuts() -> void:
+	var cuts := HouseKitParts.Cuts.new()
+	var crowns := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.PATH)), "crowns")
+	for anchor: String in crowns:
+		var plan := {"placements": TypedRead.arr(TypedRead.dict(crowns, anchor), "miniature_ground")}
+		var alone := HouseKitParts.fill(plan)
+		var kept := HouseKitParts.fill(plan, HouseKitParts.Stock.new(true, cuts))
+		check(kept.taken == alone.taken and kept.laid.size() == alone.laid.size(), anchor + ": the kept beams fill the same pieces")
+		for at: int in mini(kept.laid.size(), alone.laid.size()):
+			var one := kept.laid[at]
+			var other := alone.laid[at]
+			check(one.vertices == other.vertices and one.normals == other.normals and one.coords == other.coords and one.tones == other.tones, anchor + ": a kept beam has the same points")
+			check(one.index == other.index and one.bold == other.bold and one.far == other.far and one.core == other.core, anchor + ": and the same faces")
+			check(one.material == other.material and one.colour == other.colour, anchor + ": and the same finish")
+
+
+func beam_kinds() -> void:
+	var limits: Array = [[0.0, 0.0, 0.0], [9.0, 9.0, 9.0]]
+	var plain := {"takes": ["beam", "post"], "deep": {"post": 0.5}, "files": ["beam-a"], "made": [1.0, 1.0, 1.0], "hold": [0.0, 0.0, 0.0], "size": limits, "along": true}
+	var kit := {"pieces": {
+		"tailed": plain.merged({"tail": "end", "grow": 0.1}, true),
+		"solid": plain.merged({"roles": ["solid"], "grow": 0.2}, true),
+		"any": plain}}
+	var grown := {"pieces": {"any": plain.merged({"grow": 0.3}, true)}}
+	var first := row("wall/beam", "beam", Vector3.ZERO, Vector3(2.0, 0.2, 0.2), {"role": "detail"})
+	var cases: Array[Array] = [
+		[{}, first, kit],
+		[{}, first.merged({"part": "post"}, true), kit],
+		[{}, first.merged({"role": "solid"}, true), kit],
+		[{}, first.merged({"role": "frame"}, true), kit],
+		[{}, first.merged({"size": [0.2, 2.0, 0.2]}, true), kit],
+		[{}, first.merged({"key": "wall/end"}, true), kit],
+		[{"family": "other"}, first, grown],
+		[{"state": "worn"}, first, grown],
+	]
+	var cuts := HouseKitParts.Cuts.new()
+	var parts := HouseKitParts.shapes("beam-a")
+	check(not parts.is_empty(), "The beam's model is there")
+	for turn: int in 2:
+		for case: Array in cases:
+			var kept := cuts.piece(case[0], case[1], case[2])
+			var fresh := HouseKitParts.Piece.new(case[1], case[2])
+			var cut := kept.cut_from("beam-a", parts)
+			var anew := fresh.cut_from("beam-a", parts)
+			check(kept.spec == fresh.spec and kept.size == fresh.size and kept.posed(case[1]) == fresh.posed(case[1]), "A kept beam answers for its own row: %s of %s" % [case[1], case[0]])
+			check(cut.level == anew.level and cut.shapes == anew.shapes, "And wears its own model: %s of %s" % [case[1], case[0]])
+			check(is_same(cut, cuts.piece(case[0], case[1], case[2]).cut_from("beam-a", parts)), "A beam already worked out is not worked out again")
 
 
 func shared_shapes() -> void:

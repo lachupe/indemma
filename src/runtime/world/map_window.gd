@@ -256,7 +256,7 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 	overlay = visual_data
 	house_fronts.clear()
 	exit_lines.use_map(map_data, visual_data)
-	buildings.configure(map_data, HouseKitCrown.wall_plans(map_data), SideKitDraw.site_facts, HouseDoor.kept_from, DiscoveryPolicy.revealed_since)
+	configure_buildings()
 	var start: Vector3i = catalogue.room_table.coordinate(first)
 	origin = Vector3i(start.x, start.y, 0)
 	cache.drop_all()
@@ -267,6 +267,9 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 		MemoryBudget.apply(cache, MemoryBudget.read())
 		_budget_wait = MemoryBudget.REFRESH_SECONDS
 	refresh(first)
+
+func configure_buildings() -> void:
+	buildings.configure(catalogue, HouseKitCrown.wall_plans(catalogue), SideKitDraw.site_facts, HouseDoor.kept_from, DiscoveryPolicy.revealed_since)
 
 func center(id: String) -> Vector3:
 	return placement(id).origin
@@ -444,8 +447,7 @@ func refresh(id: String) -> void:
 	_refreshed_frame = Engine.get_process_frames()
 	note_building(switched)
 	budget.open(STEP_SPACES)
-	local_spaces.sync_spaces(wanted, not _spaces_at_once)
-	_spaces_at_once = false
+	local_spaces.sync_spaces(wanted, true)
 	budget.close()
 	roofing.order_ceilings()
 	sync_masses(id)
@@ -967,6 +969,7 @@ func show_view(id: String, view: MapRoomView) -> void:
 	if far_galleries.has(id):
 		far_galleries[id].visible = false
 	views_changed()
+	shaped.shaped_changed()
 	house_fronts.let_go(id)
 
 func erase_view(id: String) -> void:
@@ -974,6 +977,7 @@ func erase_view(id: String) -> void:
 	if far_galleries.has(id):
 		far_galleries[id].visible = details_shown
 	views_changed()
+	shaped.shaped_changed()
 	guides.forget(id)
 	_stale.erase(id)
 	_side_stale.erase(id)
@@ -1542,8 +1546,6 @@ func place_name(frame: StringName) -> String:
 			return catalogue.room_table.name_of(room)
 	return "a place"
 
-var _spaces_at_once: bool = false
-
 func window_rooms(around: String, reach: float) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
 	var result: Array[String] = [around]
@@ -1979,10 +1981,12 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 		mass.queue_free()
 	masses.clear()
 	RoomFill.halt_on(catalogue)
-	buildings.configure(catalogue, HouseKitCrown.wall_plans(catalogue), SideKitDraw.site_facts, HouseDoor.kept_from, DiscoveryPolicy.revealed_since)
+	if buildings.stands_on(catalogue):
+		buildings.renew_approaches()
+	else:
+		configure_buildings()
 	surround.key = ""
 	aim_far()
-	_spaces_at_once = true
 	_marked_for = ""
 	refresh(current)
 	if keep_distant:

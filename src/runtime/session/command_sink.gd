@@ -130,7 +130,10 @@ func _send(given: String, echo_line: bool) -> bool:
 	if not guard():
 		return false
 	var text: String = one_line(given)
-	if not link().send_command(text):
+	var states: CommandStates = CommandStates.of(link())
+	var id: String = states.enrol(text)
+	if not link().send_command(text, {"id": id, "sender": sender_of_line(), "source": source_of_line()}):
+		states.withdraw(id)
 		return false
 	var echoing: bool = remote_echo.is_valid() and bool(remote_echo.call())
 	var shower: Callable = echo_auto if (_sending_auto or _sending_dialog) else echo
@@ -144,6 +147,22 @@ func _send(given: String, echo_line: bool) -> bool:
 		on_unechoed.call("")
 	DelayMeter.note_sent()
 	return true
+
+func sender_of_line() -> String:
+	if not sending_rule().is_empty():
+		return "action"
+	if _sending_auto or (_active_query != null and _active_query.is_automatic()):
+		return "read"
+	if _sending_dialog:
+		return "dialog"
+	return "button" if CommandPress.under_way() != null else "typed"
+
+func source_of_line() -> String:
+	if not sending_rule().is_empty():
+		return sending_rule()
+	if _active_query != null and not _active_query.source.is_empty():
+		return _active_query.source
+	return CommandPress.under_way().source if CommandPress.under_way() != null else ""
 
 func entry_refusal() -> String:
 	return str(world_wait.call()) if world_wait.is_valid() else ""

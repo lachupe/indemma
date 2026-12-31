@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const Keys = preload("res://tests/hud_keys_support.gd")
 
 var failed: bool = false
@@ -39,6 +40,7 @@ func _initialize() -> void:
 
 func record(text: String) -> bool:
 	sent.append(text)
+	Answers.enrol(text)
 	return true
 
 func say(package: String, payload: Variant) -> void:
@@ -168,13 +170,13 @@ func asking() -> void:
 	check(sent.is_empty(), "hearing sends nothing: %s" % [sent])
 	check(await click("Rescue Sam · asked") == ["rescue sam"], "one click sends exactly `rescue sam`: %s" % [sent])
 	check((await click("Rescue Sam · asked")).is_empty(), "and waits for MUME's answer: %s" % [sent])
-	bar.pending.clear()
+	Answers.answer(bar)
 	later(GroupCalls.BANNER_SECONDS + 0.1)
 	check(asked().is_empty(), "the pill lasts the banner's seconds: %s" % [labels()])
 	heard("Gandalf says 'resc Tipp'")
 	check(asked() == ["Rescue Tipp · asked"] and calls.banner_text() == "Gandalf: RESCUE Tipp", "resc Tipp from a member: %s, \"%s\"" % [labels(), calls.banner_text()])
 	check(await click("Rescue Tipp · asked") == ["rescue tipp"], "sends `rescue tipp`: %s" % [sent])
-	bar.pending.clear()
+	Answers.answer(bar)
 	later(5.0)
 	heard("Gandalf tells you 'rescue me'", "tell")
 	check(asked() == ["Rescue Gandalf · asked"], "rescue me: %s" % [labels()])
@@ -203,17 +205,17 @@ func hurting() -> void:
 	check(sent.is_empty(), "still nothing sent: %s" % [sent])
 	check(await click("Rescue Sam · hurt") == ["rescue sam"], "the hurt one sends `rescue sam`: %s" % [sent])
 	check((await click("Rescue Gandalf · asked")).is_empty(), "one rescue waits for MUME's answer at a time: %s" % [sent])
-	bar.pending.clear()
+	Answers.answer(bar)
 	say("Group.Update", {"id": M_SAM, "hp-string": "fine"})
 	await settle(2)
 	check(not labels().has("Rescue Sam · hurt"), "gone when nobody is in danger: %s" % [labels()])
 	later(GroupCalls.BANNER_SECONDS + 0.1)
-	bar.pending.clear()
+	Answers.answer(bar)
 	await settle(2)
 	check(labels() == ["Rescue Sam"], "fought but not low: a plain rescue: %s" % [labels()])
 	sent.clear()
 	check(await click("Rescue Sam") == ["rescue sam"], "which sends `rescue sam`: %s" % [sent])
-	bar.pending.clear()
+	Answers.answer(bar)
 	heard("Sam says 'resc'")
 	await settle(2)
 	check(labels() == ["Rescue Sam · asked"], "never a second button for one member: %s" % [labels()])
@@ -282,7 +284,7 @@ func in_numbers() -> bool:
 	return numbers == sorted
 
 func alone() -> void:
-	bar.pending.clear()
+	Answers.answer(bar)
 	say("Group.Update", {"id": M_SAM, "hp-string": "fine"})
 	say("Group.Update", {"id": M_GANDALF, "hp-string": "fine"})
 	say("Room.Chars.Set", room_list())
@@ -318,7 +320,7 @@ func places() -> void:
 	say("Room.Chars.Update", {"id": SAM, "fighting": ORC})
 	say("Room.Chars.Update", {"id": ORC2, "fighting": GANDALF})
 	await settle(2)
-	bar.pending.clear()
+	Answers.answer(bar)
 	var first: String = quick.labels()[0]
 	var second: String = quick.labels()[1]
 	check((await tap(second)).is_empty() and quick.buttons[1].modulate.a < 1.0, "a button just appeared takes no click and looks at rest: %s" % [sent])
@@ -333,7 +335,7 @@ func places() -> void:
 	check(quick.labels() == [second] and quick.buttons[0].get_global_rect().position.x != places_of[0], "%s moved: %s" % [second, quick.labels()])
 	await rest()
 	check(await tap(second) == [word], "after the rest it sends its own member: %s" % [sent])
-	bar.pending.clear()
+	Answers.answer(bar)
 
 	await alone()
 	say("Room.Chars.Update", {"id": SAM, "fighting": ORC})
@@ -364,7 +366,7 @@ func places() -> void:
 	var lines: Array[String] = rescue_lines()
 	check(lines.size() == 2 and lines[0] != lines[1], "two of one first word: two buttons with words of their own: %s" % [quick.listing()])
 	for index: int in range(mini(2, lines.size())):
-		bar.pending.clear()
+		Answers.answer(bar)
 		check(await click(quick.labels()[index]) == [lines[index].trim_prefix("#")], "button %d sends its own member: %s of %s" % [index, sent, lines])
 	say("Group.Remove", 4)
 	root.size = narrow
@@ -432,7 +434,7 @@ func gone() -> void:
 	await settle(2)
 
 func own_numbers() -> void:
-	bar.pending.clear()
+	Answers.answer(bar)
 	quick.clear()
 	await settle(2)
 	var sam: int = number_of("Rescue Sam")
@@ -451,10 +453,10 @@ func own_numbers() -> void:
 	var gandalf: int = number_of("Rescue Gandalf · hurt")
 	check(gandalf > 0 and gandalf != sam and number_of("Rescue Sam") == sam,
 		"Gandalf worse off: a button of his own, Sam keeps his: %s" % [quick.listing()])
-	bar.pending.clear()
+	Answers.answer(bar)
 	check(await click("Rescue Sam") == ["rescue sam"], "Sam's button still sends his word: %s" % [sent])
 	check("#rescue worst" not in rescue_lines() and rescue_lines().size() == 2, "no button sends `#rescue worst`: %s" % [rescue_lines()])
-	bar.pending.clear()
+	Answers.answer(bar)
 	say("Group.Update", {"id": M_SAM, "hp-string": "fine"})
 	say("Room.Chars.Update", {"id": ORC, "fighting": null})
 	say("Room.Chars.Update", {"id": SAM, "fighting": null})
@@ -476,14 +478,14 @@ func own_numbers() -> void:
 	say("Room.Chars.Update", {"id": ORC2, "fighting": GANDALF})
 	calls.offers.tick(hud)
 	await settle(2)
-	bar.pending.clear()
+	Answers.answer(bar)
 	sent.clear()
 	quick.press_number(number_of("Rescue Gandalf"))
 	check(sent.is_empty() and number_of("Rescue Gandalf") == only, "a taken number rests: %s, Sam had %d: %s" % [sent, only, quick.listing()])
 	later(QuickButtons.TAKEOVER_REST)
 	quick.press_number(number_of("Rescue Gandalf"))
 	check(sent == ["rescue gandalf"], "and then presses the new button: %s" % [sent])
-	bar.pending.clear()
+	Answers.answer(bar)
 	quick.clear()
 	say("Room.Chars.Update", {"id": ORC2, "fighting": "you"})
 	say("Room.Chars.Update", {"id": SAM, "fighting": ORC})

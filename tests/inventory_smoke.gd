@@ -158,8 +158,14 @@ func run() -> void:
 	check(inventory.window.present_people()[0].name == "Linn" and inventory.window.present_people()[0].group, "present group is first")
 	# A person's row has the person's card, beside the row, not an item card (FIX.222: a steward was shown
 	# as a bundle, "Miscellany", and the card covered the row's Mob badge).
+	var rows: Variant = inventory.window.room_browser
+	var drawn: int = rows.revision
+	app.group.apply_update({"id": 7, "hp": 40})
 	app.room_chars.apply_set([{"id": 10, "name": "a guard", "type": "npc"}, {"id": 11, "name": "Linn", "type": "ally"},
 		{"id": 12, "name": "a Dwarven steward", "type": "npc"}])
+	await settle()
+	check(not inventory.window.visible and rows.revision == drawn, "a closed inventory draws no rows for the room's people")
+	inventory.window.refresh_people()
 	inventory.window.room_button.button_pressed = true
 	await settle()
 	var steward_row: Control = null
@@ -228,6 +234,15 @@ func run() -> void:
 	check(window.carried_note.text == "Not known yet" and window.equipment_note.text == "Equipment not known yet",
 		"before any listing, the window says it does not know yet")
 	check(window.cell_for("inventory", 0) == null, "and the grid is empty")
+	drawn = rows.revision
+	app.room_chars.apply_add({"id": 10, "name": "a guard", "type": "npc"})
+	app.room_chars.apply_add({"id": 13, "name": "a thief", "type": "npc"})
+	await process_frame
+	check(rows.revision == drawn + 1 and rows.entries.size() == 2, "an open one draws them once for a frame's changes: %d times, %d rows"
+		% [rows.revision - drawn, rows.entries.size()])
+	app.room_chars.apply_set([])
+	await process_frame
+	check(rows.entries.is_empty(), "and none once they have gone")
 
 	# -- Listings fill it --
 	frame("MMapper.Char.Equipment", equipment_payload())
@@ -501,10 +516,17 @@ func run() -> void:
 	window.show()
 	await settle()
 	var pickup_source: Dictionary = window.cell_for("ground", 0).source()
+	var router: PackageRouter = PackageRouter.of(link)
+	var plain: SessionState = router.session
+	router.session = SessionState.of({"role": "driving", "upstream": "connected", "game": "playing", "commandState": 1})
 	check(drag(pickup_source, window.inventory_target) == "get helmet", "Ground to Inventory sends get helmet")
 	check(window.ground_items.size() == 1, "pickup does not optimistically erase ground")
 	check(drag(pickup_source, window.inventory_target).is_empty(), "no duplicate pickup while awaiting observation")
+	check(inventory.pickup_hint(pickup_source).begins_with("Waiting for MUME's answer"), "and the window says what it waits for")
 	check(not inventory.request_ground(), "refresh waits briefly for the operation response")
+	link.feed([ProtocolFrames.command_state(str(link.frames.back()[1]["id"]), "refused", {"answer": ["You can't."]})])
+	check(inventory.command_for(pickup_source, {"role": "inventory"}) == "get helmet", "the answer alone frees the row, without an item line or a clock")
+	router.session = plain
 	frame("MMapper.Char.Item", {"action": "get", "item": "a metal helmet", "text": "You get a metal helmet."})
 	inventory._refresh_due_ms = Time.get_ticks_msec()
 	inventory._asked_ground_ms = -1000000

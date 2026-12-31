@@ -95,10 +95,10 @@ func bind(combat: CombatDirector, char_vitals: CharVitals) -> void:
 			director.feed.you_died.connect(on_you_died)
 			director.feed.special.connect(on_special)
 		if director.chars != null:
-			director.chars.occupant_added.connect(on_arrived)
-			director.chars.occupant_updated.connect(on_occupant)
-			director.chars.occupant_removed.connect(on_left)
-			director.chars.occupants_reset.connect(on_room)
+			director.chars.late_added.connect(on_arrived)
+			director.chars.late_updated.connect(on_occupant)
+			director.chars.late_removed.connect(on_left)
+			director.chars.late_reset.connect(on_room)
 			on_room()
 	if char_vitals != null and char_vitals != vitals:
 		vitals = char_vitals
