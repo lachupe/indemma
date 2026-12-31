@@ -246,7 +246,7 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 						shell = field.s_shell
 						sea_share = field.s_sea
 					var normal: Vector3 = field.normal_at(lattice, span)
-					points.append(at)
+					points.append(at if ways.is_empty() or field.rock_stands(Vector2(at.x, at.z)) else WayLand.sunk(ways, at, seed))
 					normals.append(normal)
 					tints.append(tint * vertex_shade(normal, rockness) * (1.0 - field.s_cavity * rockness))
 					rocky.append(rockness)

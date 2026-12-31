@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+
 var failed: bool = false
 
 static func hill(i: int, j: int) -> float:
@@ -50,7 +52,29 @@ func directions() -> void:
 		var wanted: float = float(way["floor"]) - WayLand.SINK + ground.land_at_point(there.x, there.y) - ground.land_at_point(anchor.x, anchor.y)
 		check(absf(WayLand.height_at(way, ground, at, 0.5) - wanted) < 0.001, "%s %s has the world's heights" % [case[0], case[1]])
 		check((way["tones"][0][0] as Vector2).is_equal_approx(anchor + world_out * 8.0), "%s %s takes its colours from the far room" % [case[0], case[1]])
+	var surface := WorldSurfaceScript.new()
+	surface.water_rooms = {"2": 1}
+	surface.water_levels = PackedFloat32Array([0.0, -2.5])
+	ground.land.surface = surface
+	var onto: Array[Dictionary] = WayLand.of(catalogue, window, &"space:cave", 0, [["1", "north"]])
+	check(onto.size() == 1 and is_equal_approx(float(onto[0].get("level", NAN)), -2.5), "a way onto water carries the level of the far room's water")
 	window.free()
+
+func onto_water(ground: GroundHeight, dry: Dictionary) -> void:
+	var way: Dictionary = dry.duplicate()
+	way["level"] = ground.land_at_point(200.0, -40.0) - 5.0
+	var water_y: float = 3.0 - WayLand.SINK - WayLand.WATER_DROP
+	for at: Vector2 in [Vector2(20.0, 0.0), Vector2(28.0, 9.0), Vector2(44.0, -6.0)]:
+		check(is_equal_approx(WayLand.laid_at(way, ground, at, 0.5).y, water_y), "from a high bank the water still lies a little below the sill at %s" % at)
+	var ahead: Vector2 = WayLand.laid_at(way, ground, Vector2(28.0, 0.0), 0.5)
+	check(ahead.x < ahead.y, "the water is open straight ahead of the mouth")
+	check(WayLand.height_at(way, ground, Vector2(28.0, 9.0), 0.5) <= water_y + WayLand.STEEP * 5.0 + 0.001, "the bank beside it is no cliff")
+	check(WayLand.height_at(way, ground, Vector2(28.0, 25.0), 1.0) < water_y, "the water reaches the rim")
+	check(is_equal_approx(WayLand.height_at(way, ground, Vector2(8.0, 2.0), 0.2), 3.0 - WayLand.SINK), "it still starts at the floor of the mouth")
+	check(not WayLand.covers([way], Vector2(24.0, 0.0), 7), "the old ground is not cut open over water")
+	check(WayLand.sunk([way], Vector3(24.0, 3.0, 0.0), 7).y < water_y - WayLand.RIM_SINK, "it goes under the water, below the bed")
+	check(WayLand.sunk([way], Vector3(0.0, 3.0, 0.0), 7).y == 3.0 and WayLand.sunk([dry], Vector3(24.0, 3.0, 0.0), 7).y == 3.0,
+		"and stays behind the mouth and before dry land")
 
 func _initialize() -> void: call_deferred("run")
 
@@ -97,6 +121,7 @@ func run() -> void:
 	check(furthest > nearest * 1.3 and turns >= 3, "the outline wanders: no square and no straight edge")
 	check(not WayLand.covers([way], Vector2(0.0, 0.0), 7) and WayLand.covers([way], Vector2(24.0, 0.0), 7), "the old ground gives way only in front of the mouth")
 	directions()
+	onto_water(ground, way)
 	var bank: Vector2 = WayLand.lay(3.0, 10.0, 8.0, 9.0, 20.0, 0.5)
 	check(is_equal_approx(bank.x, 1.0) and is_equal_approx(bank.y, 2.0 - WayLand.WATER_DROP), "the bed lies under its water, below the sill")
 	var above: Vector2 = WayLand.lay(3.0, 10.0, 11.0, 12.0, 20.0, 0.5)

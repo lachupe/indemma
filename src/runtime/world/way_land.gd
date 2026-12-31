@@ -48,7 +48,10 @@ static func of(catalogue: MapCatalogue, window: MapWindow, space: StringName, st
 				world_out = -(InstanceSurround.SIDE_FACING[back] as Vector2)
 				break
 		var beyond: Rect2 = SurroundMesh.window_rect(layout.rect_of(far), Vector3i.ZERO)
-		found.append({"mouth": mouth, "out": out, "half": absf(out.cross(rect.size)) * 0.5,
+		var surface: WorldSurfaceScript = layout.ground.land.surface
+		found.append({"level": surface.water_level_of(far) if surface != null else NAN,
+			"reach": int(surface.water_rooms.get(far, 0)) if surface != null else 0,
+			"mouth": mouth, "out": out, "half": absf(out.cross(rect.size)) * 0.5,
 			"floor": RectIndex.room_transform(layout, room, space, window.origin).origin.y,
 			"anchor": beyond.get_center() - world_out * absf(world_out.dot(beyond.size)) * 0.5,
 			"turn": out.angle_to(world_out), "tones": tones_of(catalogue, far), "rooms": rooms})
@@ -88,6 +91,17 @@ static func reach_of(way: Dictionary, angle: float, seed: int) -> float:
 static func apex_of(way: Dictionary) -> Vector2:
 	return (way["mouth"] as Vector2) - (way["out"] as Vector2) * (float(way["half"]) + MOUTH_MARGIN) / tan(SPREAD)
 
+static func is_wet(way: Dictionary) -> bool:
+	return not is_nan(float(way.get("level", NAN)))
+
+static func edge_of(way: Dictionary, at: Vector2, seed: int) -> float:
+	var from: Vector2 = at - apex_of(way)
+	var angle: float = (way["out"] as Vector2).angle_to(from)
+	return maxf(from.length() / reach_of(way, angle, seed), absf(angle) / SPREAD)
+
+static func ahead_of(way: Dictionary, at: Vector2) -> float:
+	return (way["out"] as Vector2).dot(at - (way["mouth"] as Vector2))
+
 static func within(way: Dictionary, at: Vector2, seed: int, share: float, ahead: float) -> bool:
 	var out: Vector2 = way["out"]
 	if out.dot(at - (way["mouth"] as Vector2)) <= ahead:
@@ -98,9 +112,16 @@ static func within(way: Dictionary, at: Vector2, seed: int, share: float, ahead:
 
 static func covers(ways: Array, at: Vector2, seed: int) -> bool:
 	for way: Dictionary in ways:
-		if within(way, at, seed, RIM, CORE_FORWARD):
+		if not is_wet(way) and within(way, at, seed, RIM, CORE_FORWARD):
 			return true
 	return false
+
+static func sunk(ways: Array, at: Vector3, seed: int) -> Vector3:
+	var flat := Vector2(at.x, at.z)
+	for way: Dictionary in ways:
+		if is_wet(way) and ahead_of(way, flat) > 0.0 and edge_of(way, flat, seed) < 1.0:
+			at.y = minf(at.y, float(way["floor"]) - SINK * 2.0 - WATER_DROP - RIM_SINK)
+	return at
 
 static func world_point(way: Dictionary, at: Vector2) -> Vector2:
 	return (way["anchor"] as Vector2) + (at - (way["mouth"] as Vector2)).rotated(float(way["turn"]))
@@ -119,14 +140,27 @@ static func lay(floor_y: float, base: float, land: float, level: float, forward:
 		return Vector2(height, floor_y + minf(level - base, 0.0) - WATER_DROP)
 	return Vector2(lerpf(height, floor_y - RIM_SINK, smoothstep(RIM, 1.0, share)), NAN)
 
-static func laid_at(way: Dictionary, ground: GroundHeight, at: Vector2, share: float) -> Vector2:
-	var there: Vector2 = world_point(way, at)
-	var forward: float = (way["out"] as Vector2).dot(at - (way["mouth"] as Vector2))
-	return lay(float(way["floor"]) - SINK, base_of(way, ground), ground.land_at_point(there.x, there.y),
-		ground.water_over(there.x, there.y), forward, share)
+static func shore(floor_y: float, level: float, land: float, forward: float, wide: float, edge: float) -> Vector2:
+	var water_y: float = floor_y - WATER_DROP
+	var rise: float = clampf(land - level, -RIM_SINK, maxf(STEEP * wide, -RIM_SINK))
+	rise = lerpf(rise, -RIM_SINK, smoothstep(RIM, 1.0, edge))
+	return Vector2(lerpf(floor_y, water_y + rise, smoothstep(0.0, EASE, forward)), water_y)
 
-static func height_at(way: Dictionary, ground: GroundHeight, at: Vector2, share: float) -> float:
-	return laid_at(way, ground, at, share).x
+static func laid_at(way: Dictionary, ground: GroundHeight, at: Vector2, share: float, ways: Array = []) -> Vector2:
+	var there: Vector2 = world_point(way, at)
+	var land: float = ground.land_at_point(there.x, there.y)
+	var forward: float = ahead_of(way, at)
+	var floor_y: float = float(way["floor"]) - SINK
+	if not is_wet(way):
+		return lay(floor_y, base_of(way, ground), land, ground.water_over(there.x, there.y), forward, share)
+	var wide: float = INF
+	for other: Dictionary in [way] + ways:
+		if is_wet(other) and (ahead_of(other, at) > 0.0 or is_same(other, way)):
+			wide = minf(wide, absf((other["out"] as Vector2).cross(at - (other["mouth"] as Vector2))) - float(other["half"]))
+	return shore(floor_y, float(way["level"]), land, forward, wide, share)
+
+static func height_at(way: Dictionary, ground: GroundHeight, at: Vector2, share: float, ways: Array = []) -> float:
+	return laid_at(way, ground, at, share, ways).x
 
 static func colour_at(way: Dictionary, ground: GroundHeight, at: Vector2, slope: float) -> Color:
 	var there: Vector2 = world_point(way, at)
@@ -146,9 +180,11 @@ static func water_look(way: Dictionary, ground: GroundHeight, at: Vector2) -> Ar
 	var surface: WorldSurfaceScript = ground.land.surface
 	var there: Vector2 = world_point(way, at)
 	var spot: Vector2 = ground.quad_index(there.x, there.y)
-	var reach: int = surface.reach_at(floori(spot.x), floori(spot.y))
+	return look_of(surface, surface.reach_at(floori(spot.x), floori(spot.y)), float(way["turn"]))
+
+static func look_of(surface: WorldSurfaceScript, reach: int, turn: float) -> Array:
 	var flow: Vector2 = surface.water_flows[reach] if reach < surface.water_flows.size() else Vector2.ZERO
-	var turned: Vector2 = Vector2(flow.x, -flow.y).rotated(-float(way["turn"]))
+	var turned: Vector2 = Vector2(flow.x, -flow.y).rotated(-turn)
 	var marsh: bool = reach < surface.water_marsh.size() and surface.water_marsh[reach] == 1
 	var sea: bool = reach < surface.water_sea.size() and surface.water_sea[reach] == 1
 	var running: float = 0.0 if marsh or flow.length() <= 0.01 else WaterReachesScript.RUN_BASE
@@ -183,13 +219,13 @@ static func water_mesh(water: Array) -> ArrayMesh:
 
 static func buried(way: Dictionary, field: SurroundField, points: Array[Vector3]) -> bool:
 	var centre: Vector3 = (points[0] + points[1] + points[2]) / 3.0
-	if (way["out"] as Vector2).dot(Vector2(centre.x, centre.z) - (way["mouth"] as Vector2)) < 0.0:
+	if (way["out"] as Vector2).dot(Vector2(centre.x, centre.z) - (way["mouth"] as Vector2)) < -0.001:
 		return true
 	if not field.voids.is_empty() and field.in_void(centre):
 		return true
 	for point: Vector3 in [points[0], points[1], points[2], centre]:
 		var at := Vector2(point.x, point.z)
-		if field.rock_stands(at):
+		if field.rock_stands(at) and (not is_wet(way) or point.y > float(way["floor"])):
 			return true
 		for room: Rect2 in way["rooms"]:
 			if room.grow(-0.2).has_point(at):
@@ -208,17 +244,25 @@ static func make(ways: Array, ground: GroundHeight, field: SurroundField, seed: 
 		var tints: Array[Color] = []
 		var sheet: Array[Vector3] = []
 		var looks: Array = []
+		var wet: bool = is_wet(way)
+		var own_look: Array = look_of(ground.land.surface, int(way["reach"]), float(way["turn"])) if wet else []
 		for ring: int in range(RINGS + 1):
 			var share: float = float(ring) / RINGS
 			for slice: int in range(SLICES + 1):
 				var angle: float = lerpf(-SPREAD, SPREAD, float(slice) / SLICES)
 				var at: Vector2 = apex + out.rotated(angle) * reach_of(way, angle, seed) * share
-				var laid: Vector2 = laid_at(way, ground, at, share)
-				var slope: float = absf(height_at(way, ground, at + out, share) - laid.x)
+				var edge: float = share
+				if wet:
+					at += out * maxf(-ahead_of(way, at), 0.0)
+					for other: Dictionary in ways:
+						if is_wet(other):
+							edge = minf(edge, edge_of(other, at, seed))
+				var laid: Vector2 = laid_at(way, ground, at, edge, ways)
+				var slope: float = absf(height_at(way, ground, at + out, edge, ways) - laid.x)
 				spots.append(Vector3(at.x, laid.x, at.y))
 				tints.append(colour_at(way, ground, at, slope) * (1.0 + 0.04 * RoomCeiling.lattice(seed, ring, slice)))
 				sheet.append(Vector3(at.x, laid.y, at.y))
-				looks.append([] if is_nan(laid.y) else water_look(way, ground, at))
+				looks.append([] if is_nan(laid.y) else own_look if wet else water_look(way, ground, at))
 		for ring: int in range(RINGS):
 			for slice: int in range(SLICES):
 				var near: int = ring * (SLICES + 1) + slice
@@ -226,6 +270,8 @@ static func make(ways: Array, ground: GroundHeight, field: SurroundField, seed: 
 				for corners: Array in [[near, far, far + 1], [near, far + 1, near + 1]]:
 					var points: Array[Vector3] = [spots[corners[0]], spots[corners[1]], spots[corners[2]]]
 					var centre: Vector3 = (points[0] + points[1] + points[2]) / 3.0
+					if (points[1] - points[0]).cross(points[2] - points[0]).length() < 0.01:
+						continue
 					var taken: bool = earlier.any(func(other: Dictionary) -> bool: return within(other, Vector2(centre.x, centre.z), seed, 1.0, 0.0))
 					if not taken and not buried(way, field, points):
 						SurroundMesh.add_face(faces, points, [tints[corners[0]], tints[corners[1]], tints[corners[2]]])
