@@ -104,3 +104,7 @@ Pairs with a FLOW fact that rise: 0. Stretches that must climb: 54 (61 before), 
 ## Note 2026-12-31
 
 31 Dec, measured on main 96c9af9449: still so: 54 uphill stretches, 16 over 1, worst 5.64; step 5h calls room_reaches() without a course. Detail: storage/topics/bugfixing-1230/w12-water.md.
+
+## W13 measurement 2026-12-31
+
+W13 31 Dec (measured on main's final levels, nothing built): planes step_rivers()/cut_course() on water rooms is overwritten by water_verdict.levels() (reach level wins), so the course let-down never reaches the final water; 51 course pairs still rise, 17 unheld and not in course_left (118795->118794). Letting water down along the course by rule: uphill 54->31 but 22 walked land-water exits newly over 4.6 and Sirannon down 14 units although the direction is right by the words (the source 14954 stands low). With diagonals and no cap: low rooms 77->19, 48 such exits. Needs a decision before a build. Detail: storage/topics/bugfixing-1230/w13/w13-findings.md.
