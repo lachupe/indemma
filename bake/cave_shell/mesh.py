@@ -1128,7 +1128,7 @@ def cap_mesh(f, CX, CY, CF, top, M, read):
              for o, _level, passing in f.beside_built if not passing]
     own = np.zeros(CX.shape, bool)
     for slab in sides:
-        own |= (CX >= slab.x0) & (CX <= slab.x1) & (CY >= slab.y0) & (CY <= slab.y1)
+        own |= (slab.x0 <= CX) & (slab.x1 >= CX) & (slab.y0 <= CY) & (slab.y1 >= CY)
     near = (M < EDGE_OUT + GRID * 1.5) & (CF > CAP_IN - GRID * 1.5) & (~in_built(f, CX, CY) | own | np.isfinite(open_plane(f, CX, CY)))
     some &= ~(own[:-1, :-1] & own[1:, :-1] & own[:-1, 1:] & own[1:, 1:])
     v, tri = grid_mesh(CX, CY, top, near, True, some)
