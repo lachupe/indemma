@@ -96,3 +96,7 @@ The user, 31 Dec: "Make old an exception. Only in the allowed places. Where they
 ## Decision 2026-12-31 landing
 
 Asked whether the 41 one-room houses can go into the game now, with the failing elven roof test put off until the next planned bake, the user answered: "Yes".
+
+## Note 2026-12-31
+
+Follow-up, small: 649's stone foot on the side it shares with 650 (0.46 m open at two corners), 650's floor up to that shared line, and the test over both.
