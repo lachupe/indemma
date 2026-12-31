@@ -614,6 +614,33 @@
     "space:within-the-mountain-crevice"
    ],
    "rule": "under_rock"
+  },
+  {
+   "wave": 7,
+   "note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): the frames with rock rooms that no wave held. Rooms of built masonry in them keep their walls; data/cave_shell_pilot.json finish says which rooms are rock and which are held to their kit.",
+   "frames": [
+    "space:a-chamber-hollowed-out-of-the-earth",
+    "space:a-prison-cell",
+    "space:a-small-stone-building",
+    "space:an-old-grave-chamber",
+    "space:angmar",
+    "space:antti-s-summer-cottage-near-warrens",
+    "space:dimly-lit-lounge",
+    "space:durin-s-hall-home",
+    "space:elostirion",
+    "space:fenuln-s-hall-home",
+    "space:foyer",
+    "space:gabildum-home",
+    "space:in-the-rejuvenated-bruinen",
+    "space:large-smooth-cavern-2",
+    "space:savage-garden",
+    "space:secluded-village",
+    "space:stone-cottage",
+    "space:stone-hallway",
+    "space:the-catacombs",
+    "space:the-chamber-of-secrets",
+    "space:the-old-castle"
+   ]
   }
  ]
 }

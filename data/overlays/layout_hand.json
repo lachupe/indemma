@@ -1085,15 +1085,26 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
 		},
 		"mm:9198": {
+			"masonry": "worked",
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a tunnel in the earth\". Undo: drop masonry, materials and this note.",
 			"local": {"at": [489.0, -67.0, -2.0], "evidence": "MAPEDIT.1016 (the user, 2026-11-19 list: \"place all rooms ... below this room, though keep the layout. ie. room down is south and down, the rest follows E N N E W\"): Collapsed Escape Route 9198 west of it, one storey under An Ancient Cellar 9204 (storey -1), the way laid out as the user wrote it. Pack-1119, 2026-11-19. Undo: drop this line (the user, 2026-11-19 (pack-1119 list; MAPEDIT.1012, 1013, 1015, 1016)) (tools/place_by_hand.py, hand-20261119-anduin-vales)", "origin": "hand", "space": "space:an-ancient-cellar", "was": [489.0, -67.0, -1.0]}
 		},
 		"mm:9199": {
+			"masonry": "worked",
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"some of the ceiling caved in\". Undo: drop masonry, materials and this note.",
 			"local": {"at": [490.0, -67.0, -2.0], "evidence": "MAPEDIT.1016 (the user, 2026-11-19 list: \"place all rooms ... below this room, though keep the layout. ie. room down is south and down, the rest follows E N N E W\"): Battered Escape Route 9199 north again, one storey under An Ancient Cellar 9204 (storey -1), the way laid out as the user wrote it. Pack-1119, 2026-11-19. Undo: drop this line (the user, 2026-11-19 (pack-1119 list; MAPEDIT.1012, 1013, 1015, 1016)) (tools/place_by_hand.py, hand-20261119-anduin-vales)", "origin": "hand", "space": "space:an-ancient-cellar", "was": [490.0, -67.0, -1.0]}
 		},
 		"mm:9200": {
+			"masonry": "worked",
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"must once have been a storage chamber\". Undo: drop masonry, materials and this note.",
 			"local": {"at": [491.0, -67.0, -2.0], "evidence": "MAPEDIT.1016 (the user, 2026-11-19 list: \"place all rooms ... below this room, though keep the layout. ie. room down is south and down, the rest follows E N N E W\"): The Storage Chamber 9200 east of it, one storey under An Ancient Cellar 9204 (storey -1), the way laid out as the user wrote it. Pack-1119, 2026-11-19. Undo: drop this line (the user, 2026-11-19 (pack-1119 list; MAPEDIT.1012, 1013, 1015, 1016)) (tools/place_by_hand.py, hand-20261119-anduin-vales)", "origin": "hand", "space": "space:an-ancient-cellar", "was": [491.0, -67.0, -1.0]}
 		},
 		"mm:9201": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"buttressed by heavy beams of some dark wood\". Undo: drop masonry and this note.",
 			"local": {"at": [490.0, -68.0, -2.0], "evidence": "MAPEDIT.1016 (the user, 2026-11-19 list: \"place all rooms ... below this room, though keep the layout. ie. room down is south and down, the rest follows E N N E W\"): An Escape Route 9201 north of it, one storey under An Ancient Cellar 9204 (storey -1), the way laid out as the user wrote it. Pack-1119, 2026-11-19. Undo: drop this line (the user, 2026-11-19 (pack-1119 list; MAPEDIT.1012, 1013, 1015, 1016)) (tools/place_by_hand.py, hand-20261119-anduin-vales)", "origin": "hand", "space": "space:an-ancient-cellar", "was": [490.0, -68.0, -1.0]}
 		},
 		"mm:95177": {
@@ -3411,6 +3422,8 @@
 			"note": "the orc camp's room, by the words of its neighbour 111721: \"trophies hang from crude nails embedded in the arch\" (FEAT.776)"
 		},
 		"mume:1213742": {
+			"masonry": "natural",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open slope, nothing built; the words: \"This steep slope is covered with bushes and small trees\". Undo: drop masonry and this note.",
 			"position": {"at": [39.0, -51.75, 0.0], "evidence": "MAPEDIT.194 (\"the upper room needs to move a bit to the south and squeeze in with its souther room. They both take place U S of current room and sit on the monolite block below them, the one with the entrance in it\"; \"The exit up has to be shifted west or east of the cave to the south. Cave may become just a drawing on the southern wall\"): Above a Mine Entrance 744 the north half of the cell south of Blue Mountains 543, a storey up, on the rock over the mine's entrance (the user, 2026-10-31). Round 2 (the user, on 543's wide view: \"Not sure why there is still this arrow drawn. The room to the north shouldn't be much higher than this room.\"): on storey 0 now (the terrain bake stands them on the land, HS.105/106), so 745 south to Grove of Rowans 554 and 744 down to 543 are plain steps, no exit line. Undo: drop this line (spec hand-20261031-west-lhun) (the user, 2026-10-31 (mapedit batch, west Lhun valley)) (tools/place_by_hand.py, hand-20261031-west-lhun)", "origin": "hand", "was": [36.0, -51.0, 1.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.194 (\"the upper room needs to move a bit to the south and squeeze in with its souther room. They both take place U S of current room and sit on the monolite block below them, the one with the entrance in it\"; \"The exit up has to be shifted west or east of the cave to the south. Cave may become just a drawing on the southern wall\"); the size its position's evidence gives (tools/place_by_hand.py, hand-20261031-west-lhun)", "origin": "hand"}
 		},
@@ -5106,6 +5119,9 @@
 			"local": {"at": [350.0, -34.0, -1.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [357.0, -23.0, -1.0]}
 		},
 		"mume:13822303": {
+			"masonry": "worked",
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): dug earth, not rock; the words: \"dug into the soft earth\". Undo: drop masonry, materials and this note.",
 			"local": {"at": [235.0, -82.0, 0.0], "evidence": "MAPEDIT.725 (the user, 2026-11-14, at Crypts of a Citadel 4599: \"move this room E N, together with rooms E and E N of it\"): Crypts of a Citadel 4599, one cell east and one north (234,-83 to 235,-82), so the cellar 4598 stands right west of it where its east way leads. Undo: drop this line (the user, 2026-11-14 (mapedit request 725 at the Cellar of a Citadel; batch mreq-1114)) (tools/place_by_hand.py, hand-20261114-mreq-citadel-crypts)", "origin": "hand", "space": "space:cellar-of-a-citadel", "was": [234.0, -83.0, 0.0]}
 		},
 		"mume:1382813": {
@@ -10785,6 +10801,8 @@
 			"instance_grade": 0.5
 		},
 		"mume:4326813": {
+			"wall_kits_by_side": {"south": "dwarven_cavern"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open air, so rough rock and not cut stone on the side of the cave; the words: \"Rocks and boulders lie strewn all over the rocky and uneven ground\". Undo: drop this line.",
 			"local": {"at": [386.0, -101.0, 0.0], "evidence": "MAPEDIT.962 (\"N E N\"): Canyon Floor 16154, east of 16158. Undo: drop this line (the user, 2026-11-17 (MAPEDIT.956, 960, 962, 963; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misc-hills)", "origin": "hand", "space": "space:small-cavern-canyon", "was": [386.0, -101.0, 0.0]}
 		},
 		"mume:4328040": {
@@ -16415,6 +16433,250 @@
 			"dressed": true,
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls and ceiling in this corridor are painted all in black\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
+		"mume:10106885": {
+			"wall_kit": "finish_smooth_rock",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): dressed smooth stone; the words: \"The walls are smooth and unblemished\". Undo: drop this line."
+		},
+		"mume:3768683": {
+			"wall_kits_by_side": {"east": "bree_stone_blind"},
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"clay-made coffins\". Undo: drop masonry and this note. FIX.2246: the side shared with the crypt beyond is this room's own built stone too. Undo: drop wall_kits_by_side."
+		},
+		"mume:4133836": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"guest rooms\". Undo: drop masonry and this note."
+		},
+		"mume:14408358": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a simple hobbit study\". Undo: drop masonry and this note."
+		},
+		"mume:7122723": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"To the north, you see the kitchen\". Undo: drop masonry and this note."
+		},
+		"mume:3006807": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"front hall of a hobbit hole\". Undo: drop masonry and this note."
+		},
+		"mume:16138096": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a simple workshop\". Undo: drop masonry and this note."
+		},
+		"mume:13529291": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"small and cosy hobbit hole\". Undo: drop masonry and this note."
+		},
+		"mume:994564": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"extremely comfortable-looking hobbit hole\". Undo: drop masonry and this note."
+		},
+		"mume:7055141": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"an ancient smial\". Undo: drop masonry and this note."
+		},
+		"mume:7824307": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"crates, sacks, and barrels\". Undo: drop masonry and this note."
+		},
+		"mume:16713626": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"kept in fine condition\". Undo: drop masonry and this note."
+		},
+		"mume:6180723": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"A long wooden table\". Undo: drop masonry and this note."
+		},
+		"mume:8106543": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a shelf with all the various tools\". Undo: drop masonry and this note."
+		},
+		"mume:8708490": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"Three beds stand in this room\". Undo: drop masonry and this note."
+		},
+		"mume:9774273": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"pull the curtain aside\". Undo: drop masonry and this note."
+		},
+		"mume:16492140": {
+			"masonry": "worked",
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"dirt and soil occasionally falling\". Undo: drop masonry, materials and this note."
+		},
+		"mume:16696619": {
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"wall_kits_by_side": {"west": "elven_living_wood"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): earth walls, roots on the far side; the words: \"composed of roots and dirt\". Undo: drop materials, wall_kits_by_side and this note."
+		},
+		"mume:10944620": {
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"wall_kits_by_side": {"east": "elven_living_wood"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): earth walls, roots on the far side; the words: \"The roots and tendrils have shaped the room\". Undo: drop materials, wall_kits_by_side and this note."
+		},
+		"mm:113262": {
+			"wall_kits_by_side": {"west": "dwarven_cavern"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): no words of its own; this side keeps the rough rock of its other walls beside the cave. Undo: drop this line."
+		},
+		"mume:8797777": {
+			"wall_kits_by_side": {"south": "dwarven_cavern"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): no words of its own; this side keeps the rough rock of its other walls beside the cave. Undo: drop this line."
+		},
+		"mume:16158379": {
+			"wall_kits_by_side": {"south": "dwarven_cavern"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open air, so rough rock and not cut stone on the side of the cave; the words: \"large pits lined with stones\". Undo: drop this line."
+		},
+		"mume:3918419": {
+			"wall_kits_by_side": {"east": "dwarven_cavern"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open air, so rough rock and not cut stone on the side of the cave; the words: \"Snow is drifting in the wind\". Undo: drop this line."
+		},
+		"mume:6979512": {
+			"wall_kits_by_side": {"west": "dwarven_cavern"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open air, so rough rock and not cut stone on the side of the cave; the words: \"This is a snowfield high up in the Mountains\". Undo: drop this line."
+		},
+		"mume:1191740": {
+			"wall_kits_by_side": {"west": "fornost_blind"},
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"In a Prison Cell\". Undo: drop masonry and this note. FIX.2246: a cell is a \"chamber\": its side shared with the cellar is its own built stone. Undo: drop wall_kits_by_side."
+		},
+		"mume:2180716": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"some sort of dwelling\". Undo: drop masonry and this note."
+		},
+		"mume:14797931": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"this hollowed out slope\". Undo: drop masonry and this note."
+		},
+		"mume:14337055": {
+			"masonry": "worked",
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"the earth around here is hard packed\". Undo: drop masonry, materials and this note."
+		},
+		"mume:2569287": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"walking around this area\". Undo: drop masonry and this note."
+		},
+		"mume:10437956": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"inside the Great Smials\". Undo: drop masonry and this note."
+		},
+		"mume:12521435": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"You are in an antechamber\". Undo: drop masonry and this note."
+		},
+		"mume:1612243": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a game room of sorts\". Undo: drop masonry and this note."
+		},
+		"mume:6125093": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"the office of the Thain\". Undo: drop masonry and this note."
+		},
+		"mume:3291857": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a long hallway leads north\". Undo: drop masonry and this note."
+		},
+		"mume:16035258": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"many bedrooms along the hallway\". Undo: drop masonry and this note."
+		},
+		"mume:14284665": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a large dining hall\". Undo: drop masonry and this note."
+		},
+		"mume:12900111": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a large kitchen\". Undo: drop masonry and this note."
+		},
+		"mume:5456073": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"Beer barrels line the north wall\". Undo: drop masonry and this note."
+		},
+		"mume:12097834": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"This is the Tooks' pantry\". Undo: drop masonry and this note."
+		},
+		"mume:7256890": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a large, neat foyer\". Undo: drop masonry and this note."
+		},
+		"mume:10659385": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"The carvings of battle on the walls stare at you malevolently, sending a shiver straight down to your bones\". Undo: drop masonry and this note."
+		},
+		"mume:2607971": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"The carvings of battle on the walls stare at you malevolently, sending a shiver straight down to your bones\". Undo: drop masonry and this note."
+		},
+		"mume:4631965": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"supported by large wooden pillars\". Undo: drop masonry and this note."
+		},
+		"mume:6255777": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"Earthen walls completely surround\". Undo: drop masonry and this note."
+		},
+		"mume:9909145": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"inside the cairn\". Undo: drop masonry and this note."
+		},
+		"mm:101339": {
+			"wall_kits_by_side": {"north": "bree_stone_blind"},
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"perfectly round\". Undo: drop masonry and this note. FIX.2246: the side shared with the gravel passage beyond is this hall's own built stone too. Undo: drop wall_kits_by_side."
+		},
+		"mume:16363840": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"The hallway comes to an abrupt end\". Undo: drop masonry and this note."
+		},
+		"mume:10755525": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"arrow loops facing into the passage\". Undo: drop masonry and this note."
+		},
+		"mm:103074": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"this cozy hole\". Undo: drop masonry and this note."
+		},
+		"mm:103075": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"this master chamber\". Undo: drop masonry and this note."
+		},
+		"mume:5152600": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"Zarboff family living room\". Undo: drop masonry and this note."
+		},
+		"mume:6501036": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"this cozy bedroom\". Undo: drop masonry and this note."
+		},
+		"mume:12459654": {
+			"masonry": "worked",
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"cold earth cellar dug into the ground\"; the north side is rock: \"The northern wall is of solid rock\". Undo: drop masonry, materials, wall_kits_by_side and this note.",
+			"wall_kits_by_side": {"north": "dwarven_cavern"}
+		},
+		"mume:7471384": {
+			"masonry": "worked",
+			"wall_kit": "bree_stone_blind",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"underground cellar\". Undo: drop masonry, wall_kit and this note."
+		},
+		"mume:15496844": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"moist cellar\". Undo: drop masonry and this note."
+		},
+		"mm:119960": {
+			"masonry": "worked",
+			"wall_kit": "bree_stone_blind",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"well-kept corridor\". Undo: drop masonry, wall_kit and this note."
+		},
+		"mume:9899629": {
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): the door wall towards the side tunnel is the smithy's own, the words: \"Straight walls of hard trusty rock\". Undo: drop wall_kits_by_side and this note.",
+			"wall_kits_by_side": {"east": "dwarven_hall"}
+		},
+		"mume:4271855": {
+			"masonry": "worked",
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): dug earth, not rock; the words: \"The coffin you are standing in\". Undo: drop masonry, materials and this note."
 		}
 	},
 	"schema": 4,
