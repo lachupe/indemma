@@ -180,7 +180,7 @@ class Reaches(unittest.TestCase):
 
     def test_a_bank_never_lets_a_hand_floor_down(self):
         # HS.706: Wet Grasslands 4296, a lone reach of shallows kept by the hand at 2.96, went to 1.97 under its bank (a trail at 2.07,
-        # within BANK_DROP_MOST): the hand's floors, no reach of water takes them down, by its own bank or a reach upstream
+        # 0.89 under it): the hand's floors, no reach of water takes them down, by its own bank or a reach upstream
         links = [("1", "2")]
         floors = {"1": 2.96, "2": 2.96}
         for held, want in ((set(), 1.97), ({"1"}, 2.96)):

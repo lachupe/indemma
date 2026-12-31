@@ -73,7 +73,7 @@ def let_water_down_last(height, solved, story, banks, below, drop, before_water,
         holds += [(upper, lower, -need), (lower, upper, -need)] if kind == "kept_step" else [(upper, lower, need)]
     stood = {i: height[i] for i in banks if i in height}
     water_rules.let_down_last(height, banks, below, drop, {i: max(0.0, before_water[i] - height[i]) for i in stood}, channel, holds)
-    water_rules.cut_channel(solved.get("flows") or [], height)
+    water_rules.cut_channel(solved.get("flows") or [], height, holds=holds)
     first = solved.get("first")
     for i, was in stood.items():
         if first is not None and i in first:

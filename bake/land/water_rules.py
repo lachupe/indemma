@@ -17,7 +17,6 @@ SAME_LEVEL, HELD_SHORT = 0.3, 0.02
 LAKE_SPREAD = 4.0
 LAKE_NAMES = re.compile(r"\b(lakes?|meres?|mirrormere|pools?|ponds?|tarns?|lochs?|lagoons?)\b", re.I)
 BANK_UNDER = 0.1
-BANK_DROP_MOST = 1.0
 BANK_STEP = 2.4
 WALK_CAP = 4.6
 SEA_SHORE_GAP = 0.25
@@ -149,17 +148,23 @@ def channel_pairs(flows, rooms):
     return [(up, down) for up, down in flows if watery_room(rooms[up]) and watery_room(rooms[down])]
 
 
-def cut_channel(flows, height, movable=None):
+def cut_channel(flows, height, movable=None, holds=()):
     """The channel cut down wherever it still rises downstream: from the springs down, no room stands over a room upstream of it
-    (`movable`: only these rooms are cut, an area's own). Nothing below moves a room of the channel, so no FLOW exit rises. In place
-    in `height`; returns the rooms in a ring of FLOW exits."""
+    (`movable`: only these rooms are cut, an area's own). Nothing below moves a room of the channel, so no FLOW exit rises, unless a
+    cut would break one of `holds` [(upper, lower, amount)] that is met: the hold wins. In place in `height`; returns the rooms in a
+    ring of FLOW exits."""
     order, ring = flow_order(flows)
     upstream = collections.defaultdict(list)
     for up, down in flows:
         upstream[down].append(up)
+    over = collections.defaultdict(list)
+    for upper, lower, need in holds:
+        if upper in height and lower in height and height[upper] - height[lower] >= need - 0.01:
+            over[upper].append((lower, need))
     for i in order:
         if movable is None or i in movable:
             for up in upstream[i]:
-                if height[i] > height[up]:
-                    height[i] = height[up]
+                want = max([height[up]] + [height[j] + need for j, need in over.get(i, ())])
+                if height[i] > want:
+                    height[i] = want
     return ring

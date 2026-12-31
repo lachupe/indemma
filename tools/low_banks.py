@@ -7,7 +7,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.land.water_rules import BANK_DROP_MOST, SAME_LEVEL  # noqa: E402
+from bake.land.water_rules import SAME_LEVEL  # noqa: E402
 from bake.shared import paths, world_io  # noqa: E402
 from bake.shared.grid import CELL_UNITS, FINE, side_touch  # noqa: E402
 from bake.side_plan import open_sides  # noqa: E402
@@ -16,6 +16,7 @@ ROOT = paths.ROOT
 BEHIND_FROM, BEHIND_TO = 4.0, 16.0
 ALONG_LEAST = 4.0
 UNDER_LEAST = SAME_LEVEL
+SHALLOW = 1.0
 
 
 def middle(plate):
@@ -87,7 +88,7 @@ def low_rooms(water, plates):
 
 
 def depth_class(under):
-    return "a %.1f-%.1f" % (UNDER_LEAST, BANK_DROP_MOST) if under <= BANK_DROP_MOST else ("b %.1f-3" % BANK_DROP_MOST if under <= 3.0 else "c over 3")
+    return "a %.1f-%.1f" % (UNDER_LEAST, SHALLOW) if under <= SHALLOW else ("b %.1f-3" % SHALLOW if under <= 3.0 else "c over 3")
 
 
 def main(argv=None):
