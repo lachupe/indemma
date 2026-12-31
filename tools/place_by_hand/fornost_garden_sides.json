@@ -7,12 +7,22 @@
 			"frame": "space:a-decorative-garden",
 			"fields": {
 				"boundaries": {
-					"south": "hedge"
+					"south": "hedge",
+					"east": "hedge",
+					"west": "hedge"
 				},
 				"side_kinds": {
 					"south": {
 						"kind": "fence",
 						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". Garden Road says: \"to the north, a small fence lines an entrance of a house\". The garden shows the same fence from inside. Undo: drop this side"
+					},
+					"east": {
+						"kind": "fence",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". Garden Road says: \"a small fence lines an entrance of a house\"; the garden has the same fence on this side, where a house wall belonged to no building. Undo: drop this side"
+					},
+					"west": {
+						"kind": "fence",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". Garden Road says: \"a small fence lines an entrance of a house\"; the garden has the same fence on this side, where a house wall belonged to no building. Undo: drop this side"
 					}
 				}
 			},
@@ -23,12 +33,22 @@
 			"frame": "space:utgbald-s-home",
 			"fields": {
 				"boundaries": {
-					"south": "hedge"
+					"south": "hedge",
+					"east": "hedge",
+					"west": "hedge"
 				},
 				"side_kinds": {
 					"south": {
 						"kind": "fence",
 						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". The garden has the same fence on its other sides. Undo: drop this side"
+					},
+					"east": {
+						"kind": "fence",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". \"Very nice garden with lots of flowers\": a fence closes the garden where a house wall belonged to no building. Undo: drop this side"
+					},
+					"west": {
+						"kind": "fence",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". \"Very nice garden with lots of flowers\": a fence closes the garden where a house wall belonged to no building. Undo: drop this side"
 					}
 				}
 			},
@@ -39,7 +59,14 @@
 			"frame": "space:a-secluded-garden",
 			"fields": {
 				"boundaries": {
-					"west": "hedge"
+					"west": "hedge",
+					"south": "hedge"
+				},
+				"side_kinds": {
+					"south": {
+						"kind": "fence",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". \"A proud garden spreads out here between the buildings\": a fence closes the side where a house wall belonged to no building. Undo: drop this side"
+					}
 				}
 			},
 			"evidence": "A Secluded Garden (\"a proud garden spreads out here between the buildings\"): its west side is a hedge, as from the lane, not a house wall. Undo: drop this line (spec fornost-garden-sides)"
