@@ -335,7 +335,7 @@ class TheRunAcrossAHiddenGapMeetsItsNeighbours(unittest.TestCase):
 
 
 class AHiddenGateStandsNoModel(unittest.TestCase):
-    """FIX.1983 (13964 west, 13228 north): a standing gate at a covered face gives the hidden way away, whether the ring's own rules or a
+    """FIX.1983: a standing gate at a covered face gives the hidden way away, whether the ring's own rules or a
     declared settlement gate put it there."""
 
     KEY = "f1:west|t1:east"

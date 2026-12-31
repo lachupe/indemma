@@ -1976,6 +1976,15 @@ def grown_height(p):
     return min(p.h, piece_height(p.kind, 2.0 * p.wr))
 
 
+def footed(p):
+    """(z, h) of a standing piece over the ground at its middle: the depth it was footed to, else its own bury share."""
+    return (p.z - p.under if p.under is not None else -p.blo * p.h), p.h
+
+
+def top_over(p):
+    return p.h + p.lift if p.lift > 0 or p.under is None else p.z + p.h - p.under
+
+
 def flanks_of(keys, owners, recs, home):
     for k in keys:
         rec, laid = recs.get(k) or {}, home.get(k) or {}
@@ -1987,20 +1996,24 @@ def flanks_of(keys, owners, recs, home):
             return None, False, None
         uc, w = entrance_gap(g, rec)
         lo, hi, reach = uc - w / 2.0, uc + w / 2.0, max(w, FLANK_REACH * min(1.0, g.L / CELL))
-        tops, own_frame, tallest = [0.0, 0.0], False, [None, None]
+        tops, own_frame, tallest, laid_beside = [0.0, 0.0], False, [None, None], {}
         for p in [p for j in list(owners) + list(keys) for p in stood.get(j, ())]:
             u = g.uv(p.x, p.y)[0]
             if p.role in CLOSING_OFF:
                 own_frame = own_frame or lo - reach <= u <= hi + reach
                 continue
-            top = p.h + p.lift
+            top = top_over(p)
             for i, beside in enumerate((u <= lo and u + p.ar >= lo - reach, u >= hi and u - p.ar <= hi + reach)):
                 if not beside:
                     continue
                 tops[i] = max(tops[i], top)
                 if grows(p) and (tallest[i] is None or grown_height(p) > grown_height(tallest[i])):
                     tallest[i] = p
-        return [round(float(t), 2) for t in tops], own_frame, (g, tallest)
+                if p.kind in STRAIGHT_KINDS and not natural(p.kind) and p.role != "small" and p.mesh not in LOOSE_MESHES and p.mesh not in sparse.MESHES and p.lift <= 0:
+                    pair = laid_beside.setdefault(p.kind, [None, None])
+                    if pair[i] is None or sum(footed(p)) > sum(footed(pair[i])):
+                        pair[i] = p
+        return [round(float(t), 2) for t in tops], own_frame, (g, tallest, laid_beside)
     return None, False, None
 
 
@@ -2032,11 +2045,11 @@ def course_tops(faces, laid_at, recs, home):
     return {f: round(low[face.get("frame")] / float(scales[face.get("frame")].get(str(face.get("room", "")), 1.0)), 2) for f, face in faces.items() if face.get("frame") in low}
 
 
-def lower_beside(g, tallest, direction):
+def lower_beside(g, tallest, direction, height=grown_height):
     stood = [i for i in (0, 1) if tallest[i] is not None]
     if not stood:
         return None
-    i = min(stood, key=lambda j: grown_height(tallest[j]))
+    i = min(stood, key=lambda j: height(tallest[j]))
     out = pw.SIDES[direction]
     along = 1 if g.dy * out[0] - g.dx * out[1] > 0 else -1
     return tallest[i], 0 if len(stood) == 2 else along * (1 if i else -1)
@@ -2127,13 +2140,16 @@ def gap_covers(faces, answers, gaps):
     for f, face in faces.items():
         info = gaps.get("%s:%s|" % (face.get("room", ""), face.get("dir", "")))
         own = answers[f].get("cover") or {}
-        if face.get("unseen") or not info or (answers[f]["wall"] != "none" and own.get("of") != "course"):
+        rocks = answers[f]["wall"] != "none" and own == {"of": "leaf", "word": "rocks"}
+        if face.get("unseen") or not info or rocks or own.get("of") in ("shell", "ring"):
             continue
         if concealing(faces) and abs(info["off_middle"]) > 0.05:
             unfit.append("%s:%s: the ring's gap is %.2f off the way's window" % (face.get("room"), face.get("dir"), info["off_middle"]))
             continue
+        window = face.get("window") or {}
+        bay = {f: dict(own, width=window["width"], height=window["height"])} if own.get("of") == "kit" else {}
         run = {f: {"cover": None}}
-        ring_covers(faces, run, {f: info}, {})
+        ring_covers(faces, run, {f: info}, bay)
         cover = run[f]["cover"]
         if not cover:
             continue
@@ -2166,6 +2182,7 @@ def kit_across(rec, key, g, direction, moved):
 
 
 COVER_ROLES = ("core", "hero", "cover")
+LOOSE_MESHES = ("rubble", "tree")
 
 
 def tall_piece(g, width, beside, center=0.0):
@@ -2185,7 +2202,8 @@ def course_stones(kind, width, top, key, f, beside=None, span=None):
     dry-stone wall's lay_stone_wall() to `top`, the course's height beside the window) on a straight side through the window,
     so the cover is the same stones, sizes and tints as the course it closes. A course of growth or rock whose tallest piece `beside` the window
     (lower_beside(): the lower of the two sides') stands over that laying gets one more piece as wide, as high and as deep in the ground as
-    that one (tall_piece(), FIX.1517), and one lower than that laying lowers it: the cover stands out from neither neighbour. Only with `span` (a concealed way's frame gap, covered_span(), FIX.1519) does the cover run across that
+    that one (tall_piece(), FIX.1517), and one lower than that laying lowers it: the cover stands out from neither neighbour. A straight built
+    course's cover is laid at the depth and the height of the lower of the two pieces beside it (footed(), FIX.2179). Only with `span` (a concealed way's frame gap, covered_span(), FIX.1519) does the cover run across that
     span and fill the slits its laying leaves. Rows [mesh, variant, x, z, y, w, h, yaw, rgb] in the window's frame: x along the side from its
     middle, z up from its floor, y across; w the footprint diameter, as the side tiles carry them."""
     from bake.side_pieces import side_variants
@@ -2216,7 +2234,11 @@ def course_stones(kind, width, top, key, f, beside=None, span=None):
                 if ps:
                     q.h = min(q.h, max(p.h for p in ps))
                 ps.append(rubble_of(g, rng, q) if kind in WALL_BOX_KINDS else q)
-    if beside and natural(kind):
+    if beside and kind in STRAIGHT_KINDS:
+        z, h = footed(beside[0])
+        for p in ps:
+            p.z, p.h = z, h
+    elif beside and natural(kind):
         tall = tall_piece(g, width, beside, -left)
         for p in ps:
             p.h = min(p.h, tall.z + tall.h - p.z)
@@ -2479,7 +2501,10 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
                 if flanks is not None and walls[f] not in ("land",) and not walls[f].startswith("model:"):
                     flanked[f] = flanks
                     framed = framed or own_frame
-                    lower[f] = lower_beside(*tallest, face["dir"])
+                    g_beside, grown, laid_beside = tallest
+                    kind = walls[f].split(":", 1)[-1]
+                    lower[f] = lower_beside(g_beside, laid_beside[kind], face["dir"], lambda p: sum(footed(p))) if kind in laid_beside \
+                        else lower_beside(g_beside, grown, face["dir"])
         stands = {}
         for f in faces:
             rec, g = recs.get(own[f] or "") or {}, ((home.get(own[f] or "") or {}).get("geos") or {}).get(own[f])

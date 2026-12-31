@@ -226,18 +226,18 @@ def floors_beside(ground, rids):
     the higher floor its deck's walls stand on past their own rooms (flat_ground(), DECK_PAST) lowered to that room's own floor, so a room of a
     deck below reads its own floor there (FIX.1754: Moria 96979 east saw no drop and got no course under the higher room's wall), and never the
     floor of a hall under it. `ground` itself, the pieces' footing, is as it was."""
-    fine = None
+    floors = None
     for rid in rids:
         at, floor = ground.per_room.get(rid, (None, None))
         if at is not None and ground.covered[at].any():
-            fine = ground.fine.copy() if fine is None else fine
+            floors = ground.fine.copy() if floors is None else floors
             own = np.maximum(ground.beneath[at], floor)
-            fine[at] = np.where(ground.covered[at], np.minimum(fine[at], own), fine[at])
-    if fine is None:
+            floors[at] = np.where(ground.covered[at], np.minimum(floors[at], own), floors[at])
+    if floors is None:
         return ground
     out = copy.copy(ground)
     out.floors = copy.copy(ground)
-    out.floors.fine = fine.astype(np.float32)
+    out.floors.fine = floors.astype(np.float32)
     return out
 
 

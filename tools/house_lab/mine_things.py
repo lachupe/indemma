@@ -4,6 +4,7 @@ import argparse
 import math
 import random
 from collections.abc import Callable
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -61,7 +62,7 @@ def shaft_fence() -> WatertightMesh:
         mesh.add_box(x - half, 0.0, z - half, x + half, tall, z + half, POST * lot.uniform(0.9, 1.1), END)
         mesh.add_box(x - half - 0.012, tall - 0.20, z - half - 0.012, x + half + 0.012, tall - 0.15, z + half + 0.012, IRON)
     for run in runs:
-        for (ax, az), (bx, bz) in zip(run, run[1:], strict=False):
+        for (ax, az), (bx, bz) in pairwise(run):
             for high in (0.30, 0.62, 0.94):
                 one, two = high + lot.uniform(-0.025, 0.025), high + lot.uniform(-0.025, 0.025)
                 log(mesh, (ax, one, az), (bx, two, bz), lot.uniform(0.047, 0.057), TIMBER[lot.randrange(4)])
