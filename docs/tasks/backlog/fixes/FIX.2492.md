@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "The three named Python checks are green or rightly gone"}
 topic_plan: "self"
 fast_check: "the three modules"
 deep_check: "quick_gate --landing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/stale-tables-0101"
+worktree: "mume3d-bf-1784"
+stage_note: "Brief o9-doorways"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/stale-tables-0101", "started": "2026-12-31T21:38:39Z"}
 ---
 
 # FIX.2492 — Three Python checks are red on main since bake1231b: the lid table, the tower table and a retired wall kit file
