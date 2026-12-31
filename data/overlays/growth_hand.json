@@ -1,6 +1,11 @@
 {
 	"schema": 1,
 	"rooms": {
+		"mume:3283327": {"ground": "turf", "reason": "The user, 2026-12-30: \"Fornost looks like childs toy. And the trees and huge tower to the west do not make it any better.\"; 2026-12-31: \"Then scale the hill, scale the city room. Place them both.\" 116671 names no ground; it borrowed gravel, a field of sand under the town's east wall. Undo: delete this row.", "request": "MAPEDIT.1829"},
+		"mume:1685212": {"ground": "turf", "reason": "The user, 2026-12-30: \"Fornost looks like childs toy. And the trees and huge tower to the west do not make it any better.\"; 2026-12-31: \"Then scale the hill, scale the city room. Place them both.\" 3373 names no ground; it borrowed gravel, a field of sand before the town. The road keeps its own surface. Undo: delete this row.", "request": "MAPEDIT.1829"},
+		"mume:3375233": {"trees": "none", "reason": "The user, 2026-12-30: \"Fornost looks like childs toy. And the trees and huge tower to the west do not make it any better.\"; 2026-12-31: \"Then scale the hill, scale the city room. Place them both.\" 116754 Isolated Rocky Hill is bare rock and moss in its words; trees from the forest beside it spilled to the foot of the castle hill. Undo: delete this row.", "request": "MAPEDIT.1829"},
+		"mume:14123094": {"trees": "thick", "reason": "The user, 2026-12-30: \"Fornost looks like childs toy. And the trees and huge tower to the west do not make it any better.\"; 2026-12-31: \"Then scale the hill, scale the city room. Place them both.\" 116753 lies behind the north wall and \"the top of Fornost's stone walls hovers above the treetops\": a thick stand of room height (tops about 4) in place of the closed wood of 9 to 13 that stood over the town. Undo: delete this row.", "request": "MAPEDIT.1829"},
+		"mume:14805664": {"trees": "none", "reason": "The user, 2026-12-30: \"Fornost looks like childs toy. And the trees and huge tower to the west do not make it any better.\"; 2026-12-31: \"Then scale the hill, scale the city room. Place them both.\" 116642 Stony Hill stands before the town and the castle; its words name one tree, \"A single mature pine tree\", which its prop draws (layout_hand.json `place`). No other tree. Undo: delete this row.", "request": "MAPEDIT.1829"},
 		"mume:8848993": {
 			"trees": "thick",
 			"under": "few",
