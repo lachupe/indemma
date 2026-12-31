@@ -7,7 +7,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.land.water_rules import SAME_LEVEL  # noqa: E402
+from bake.land.water_rules import BANK_UNDER, SAME_LEVEL  # noqa: E402
 from bake.shared import paths, world_io  # noqa: E402
 from bake.shared.grid import CELL_UNITS, FINE, side_touch  # noqa: E402
 from bake.side_plan import open_sides  # noqa: E402
@@ -37,7 +37,17 @@ def read(folder):
     return meta["box"], water, plates, fine, wet
 
 
+def behind_crest(height, past, side, level):
+    """Bool: the points with no crest at or over `level` plus BANK_UNDER between the water's side and them, straight out from it."""
+    axis = 1 if side in ("west", "east") else 0
+    out = -1 if side in ("west", "north") else 1
+    crest = np.where(past >= 0.0, height, -np.inf)
+    reached = np.maximum.accumulate(crest[:, ::out] if axis else crest[::out], axis=axis)
+    return (reached[:, ::out] if axis else reached[::out]) < level + BANK_UNDER - 0.01
+
+
 def low_sides(box, water, plates, fine, wet):
+    """The closed sides of rooms of water with low land behind them that no bank holds off the water."""
     levels = {reach["id"]: reach["level"] for reach in water["reaches"]}
     rows, columns = fine.shape
     out = []
@@ -52,7 +62,7 @@ def low_sides(box, water, plates, fine, wet):
         past, lateral, _ = open_sides.side_distances(I, J, rect, side, box, FINE)
         band = (past >= BEHIND_FROM) & (past <= BEHIND_TO) & (lateral <= 0.0) & ~wet[j0:j1, i0:i1]
         depth = np.where(band, level - fine[j0:j1, i0:i1], -np.inf)
-        low = depth > UNDER_LEAST
+        low = (depth > UNDER_LEAST) & behind_crest(np.where(wet[j0:j1, i0:i1], -np.inf, fine[j0:j1, i0:i1]), past, side, level)
         along = J if side in ("west", "east") else I
         width = len(np.unique(along[low])) * CELL_UNITS / FINE
         if width >= ALONG_LEAST:
