@@ -13,6 +13,7 @@ class Carver extends RefCounted:
 	var sheets: Dictionary[String, GreatWay.Sheet] = {}
 	var materials: Dictionary[String, Material]
 	var triangles := 0
+	var wall_line := INF
 
 	func _init(onto: Node3D, looks: Dictionary[String, Material]) -> void:
 		root = onto
@@ -30,6 +31,8 @@ class Carver extends RefCounted:
 		return light.call(spot)
 
 	func tri(role: String, a: Vector3, b: Vector3, c: Vector3, toward: Vector3, shade: float = 1.0) -> void:
+		if minf(absf(a.z), minf(absf(b.z), absf(c.z))) > wall_line:
+			return
 		sheets[role].triangle(a, b, c, toward, Vector3(light_at(a), light_at(b), light_at(c)) * shade)
 
 	func face(role: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, toward: Vector3, shade: float = 1.0) -> void:

@@ -602,7 +602,10 @@ class Work extends RefCounted:
 		over.light = pier_light
 		stumps.light = pier_light
 		for hand: float in [-1.0, 1.0]:
-			(carver if hand > 0.0 else over).pier(x, half * hand, stand, TypedRead.num(ribs, "spring") + 0.5, pier, grow)
+			var side := carver if hand > 0.0 else over
+			side.wall_line = half + 0.01
+			side.pier(x, half * hand, stand, TypedRead.num(ribs, "spring") + 0.5, pier, grow)
+			side.wall_line = INF
 		stumps.pier(x, -half, stand, TypedRead.num(ribs, "spring") + 0.5, pier, grow, STUMP)
 
 	func colonnade() -> void:
