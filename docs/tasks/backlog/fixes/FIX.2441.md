@@ -1,7 +1,7 @@
 ---
 id: "FIX.2441"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -11,12 +11,11 @@ verification: {"scenario": "request_picture_smoke: a waiting ticket is told afte
 topic_plan: "self"
 fast_check: "request_picture_smoke"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "7c799c1621ae 2026-12-31"
 landed_work: "2e3b7bc50798"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "41a4125ce5", "verdict": "land", "check": ["request_picture_smoke"], "source": "<storage>/topics/bugfixing-1230/review-334.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "7c799c1621ae 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 41a4125ce5, the work is 2e3b7bc50798) \u00b7 planned: scenario \u00b7 request_picture_smoke: a waiting ticket is told after a restart, once, never filed"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "2e3b7bc507", "verdict": "land", "check": ["request_picture_smoke"], "source": "<storage>/topics/bugfixing-1230/review-340.md", "landed": "7c799c1621ae 2026-12-31", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+closed: "2026-12-31"
 ---
 
 # FIX.2441 — Quitting the client while a ticket waits for the consent or picture answer loses the ticket without a word
@@ -64,4 +63,15 @@ Found 2026-12-30 in FIX.2426 part 2 (review 313, question 4). Every other way a 
 - verdict: land
 - check: request_picture_smoke
 - source: <storage>/topics/bugfixing-1230/review-334.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-31 · 2e3b7bc507 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 2e3b7bc507
+- verdict: land
+- check: request_picture_smoke
+- source: <storage>/topics/bugfixing-1230/review-340.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
