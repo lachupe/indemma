@@ -388,6 +388,11 @@ static func grade_rooms(window: MapWindow, space: StringName, storey: int) -> Ar
 		return window.grade_doors
 	return [] as Array[String]
 
+static func open_rock(window: MapWindow, space: StringName, storey: int) -> Array[String]:
+	if window.active_frame != space or window.surround_level != storey:
+		return [] as Array[String]
+	return window.sight_rooms.filter(func(id: String) -> bool: return id not in window.grade_doors)
+
 static func key_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int, entered: String = "") -> String:
 	return "%s%s" % [place_key(catalogue, window, space, storey, entered), ways_in_sight(catalogue, window, space, storey, entered)]
 
@@ -395,10 +400,10 @@ static func seen_from(window: MapWindow, entered: String) -> String:
 	return window.current if entered.is_empty() else entered
 
 static func place_key(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int, entered: String = "") -> String:
-	return "%s|%d|%d|%d|%s|%d|%d|%s|%s|%s|" % [space, storey, land_level(window, space, storey), catalogue.layout.version, window.origin,
+	return "%s|%d|%d|%d|%s|%d|%d|%s|%s|%s|%s|" % [space, storey, land_level(window, space, storey), catalogue.layout.version, window.origin,
 		DiscoveryPolicy.of(catalogue).map_revision if DiscoveryPolicy.of(catalogue).enabled else -1, catalogue.get_instance_id(),
 		body_place(catalogue.layout, space, seen_from(window, entered)), ",".join(left_to_land(window, space).keys()),
-		",".join(grade_rooms(window, space, storey))]
+		",".join(grade_rooms(window, space, storey)), ",".join(open_rock(window, space, storey))]
 
 func remember(name: String, known: Dictionary) -> void:
 	if not _gathered.has(name):
@@ -463,6 +468,7 @@ static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: M
 		if id not in rooms:
 			rooms.append(id)
 	state["grade_doors"] = doors
+	state["open_rock"] = open_rock(window, space, storey)
 	state["window"] = window
 	state["entered"] = entered
 	state["sight"] = DiscoveryPolicy.of(catalogue).sight_revision
@@ -517,7 +523,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 					hole["dry_dike"] = axis
 			if bool(state["land"]) and lands.dike_under(space, id):
 				hole["over_dike"] = true
-			if (state["left"] as Dictionary).has(id):
+			if land_lays_floor(state, lands, id, layout.rect_of(id)):
 				hole["left_to_land"] = true
 			var apart: bool = false
 			if layout.has_elevation() and MapLayout.unit_room(layout, id):
@@ -588,7 +594,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 static func claimed_cut(layout: MapLayout, frame: StringName, cell: Vector3i, claimed: StringName, inside: StringName,
 		left: Dictionary[String, bool]) -> Array[Rect2]:
 	var record: Dictionary = layout.space(claimed)
-	if LocalSpaceRoot.shelled(record, str(record.get("display", ""))) and not SpaceRead.within(layout, inside, claimed):
+	if LocalSpaceRoot.shelled(layout, record, str(record.get("display", ""))) and not SpaceRead.within(layout, inside, claimed):
 		return [] as Array[Rect2]
 	var plates: Array[Rect2] = []
 	var kept: bool = false
@@ -612,6 +618,10 @@ static func held_in(window: MapWindow, space: StringName) -> Dictionary[String, 
 		var none: Dictionary[String, bool] = {}
 		return none
 	return inputs.held_in(space)
+
+static func land_lays_floor(state: Dictionary, lands: FrameLandFile, id: String, rect: Rect2) -> bool:
+	var space: StringName = state["space"]
+	return TypedRead.dict(state, "left").has(id) or (TypedRead.flag(state, "land") and lands.banked_room(space, id, rect))
 
 static func left_to_land(window: MapWindow, space: StringName) -> Dictionary[String, bool]:
 	var held: Dictionary[String, bool] = held_in(window, space)
@@ -700,9 +710,13 @@ static func gather_end(state: Dictionary) -> Dictionary:
 				continue
 			var cuts: Array[Rect2] = claimed_cut(layout, space, cell, StringName(str(claims[cell])), state["inside"], state["left"]) if bool(state["land"]) \
 				else footprint_cut(cell, [] as Array[Rect2])
+			var stands: float = RectIndex.footprint_transform(layout, StringName(str(claims[cell]))).origin.y - RectIndex.units(origin).y
 			for cut: Rect2 in cuts:
-				holes.append({"rect": SurroundMesh.window_rect(cut, origin), "floor": RectIndex.units(cell - origin).y, "sky": ""})
+				holes.append({"rect": SurroundMesh.window_rect(cut, origin), "floor": stands, "sky": ""})
 	holes.append_array(ChimneyLevels.holes_for(catalogue, space, storey, origin))
+	for id: String in TypedRead.arr(state, "open_rock"):
+		holes.append({"rect": SurroundMesh.window_rect(layout.rect_of(id), origin), "floor": RectIndex.units(Vector3i(0, 0, storey) - origin).y,
+			"sky": UNDERGROUND, "void": true})
 	if holes.is_empty():
 		return {}
 	var own_holes: int = holes.size()

@@ -141,12 +141,19 @@
    "origin": "hand",
    "evidence": "MAPEDIT.1643, the user, 2026-12-29, “Western wall”. End the Ruined Park in a hedge before the south wall. The park looks out onto that wall but has no southern exit. Undo: drop this line."
   },
+  "mapedit1829-fornost-castle-hill-boulders": {
+   "kind": "rock",
+   "sides": [
+    "116642 north",
+    "116754 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1829 (Claude, 2026-12-31, from the user's words): of the castle hill \"Yes, granite hill\" and \"Yes, make it rock\" (2026-10-30, FIX.308), and \"Then scale the hill, scale the city room. Place them both.\" (2026-12-31): the foot of the hill toward Stony Hill 116642 and Isolated Rocky Hill 116754 is closed by granite boulders, no longer by a slope of stones (drawn as a field wall). Undo: drop this line and put both sides back in fix308-fornost-castle-hill-granite."
+  },
   "fix308-fornost-castle-hill-granite": {
    "kind": "rock_slope",
    "sides": [
-    "116642 north",
-    "3950 east",
-    "116754 south"
+    "3950 east"
    ],
    "origin": "hand",
    "evidence": "FIX.308 (the user, 2026-10-30, on round 2 of Fornost's castle hill, land_hand.json LH.6 on the cell (217,-28) with no room: \"Yes, granite hill\"; then \"Yes, make it rock\"): the hill's faces take the kind of the rooms either side of their edge (tools/bake/face_kinds.py edge_kind()), and its south and west neighbours, 116642 Stony Hill near Fornost and the ruins' 3950 Gallows Hill (HILLS in a dry region), drew them as sandstone, orange and banded; their sides toward the hill, and 116754 Isolated Rocky Hill's to its north, are rock. The words: 3934 \"the castle that lies on the cliff\", 116769 \"Sheer rock faces of smooth granite\", 116756 \"Tall granite cliffs\". The east face toward the town touches 3373 Before the Gates, whose north side is the gate's exit, so no line can say it. Undo: drop this line and run tools/side_kinds.py again"
@@ -259,6 +266,16 @@
    ],
    "origin": "hand",
    "evidence": "FEAT.733 / MAPEDIT.1367 (the user, 2026-12-25: \"Right now its one full cliff sides drop. It should be something softer. ... the drop from high moors to the valley shouldn't be as dramatic as now.\"): the south side of High Moor 119699 and the north side of High Moors 7487 are the land falling to the valley, a grass slope, not a cliff, a hedge or a mound with scrub (the rooms: \"A deep fall blocks your way southward\", \"A sheer precipice opens a few steps to the north, but there is no way to climb down it\"); the two rooms lowered by HS.60 and HS.65, no wall on those sides in layout_hand.json. Undo: drop this line."
+  },
+  "rivendell-open-valley-1230": {
+   "kind": "slope",
+   "sides": [
+    "6945 east",
+    "6945 south",
+    "6977 south"
+   ],
+   "origin": "hand",
+   "evidence": "FEAT.733 (the user, 2026-12-30, of Rivendell's valley: \"The valley still does not fit what we have. Rivendell needs some reshaped valley, esp. connection for the bridge on the other side.\"; of the trials' pictures: \"Much better, but keep improving. The river should be may be smaller and closer height wise\", and of the version before this one: \"Looks much better, keep working!\"; the numbers are the session's, from the trial the user is steering): the ground round Rivendell is the ground of that trial (GP.1 of land_hand.json), so the cliffs the rooms' words put on these sides are not cut into it; asked whether to keep the valley open round the house although the words speak of cliffs, the user answered with \"Looks much better, keep working!\". Undo: drop this line with GP.1."
   },
   "mapedit660-lost-trail-plateau": {
    "kind": "slope",
@@ -799,7 +816,7 @@
    ],
    "origin": "hand",
    "held_by": "house",
-   "evidence": "Tharbad block A: each house is 16x16 m and fills its block, so the house closes the side and no low wall is laid (House kit's answer, board e8a5c0cb4b15, FIX.1632). The side stays closed as a drystone wall for the player and the checks; only the drawing goes."
+   "evidence": "Tharbad block A: MAPEDIT.1804 fits a 16 by 24 m white hall and a 4 by 16 m gate wing inside the block, so the house closes the side and no low wall is laid (House kit's answer, board e8a5c0cb4b15, FIX.1632). The side stays closed as a drystone wall for the player and the checks; only the drawing goes."
   },
   "tharbad-house-fills-block-b": {
    "kind": "wall",
@@ -954,7 +971,7 @@
    "origin": "hand",
    "evidence": "FEAT.660, Hidden Orkish Outpost 114113: thick sharp logs tied with vines form the southern palisade. Keep the latched wooden gate and stand the scorched logs beside it.",
    "model": "orc_palisade_run"
-},
+  },
   "orc-camp-approach-wood": {
    "kind": "growth",
    "sides": [
@@ -1013,6 +1030,14 @@
    ],
    "origin": "hand",
    "evidence": "1796: \"This circular court ... unadorned hedges mark the perimeter\"; exits east and west only. Undo: drop this line."
+   },
+  "fix679-hedge-104198-north": {
+   "kind": "hedge",
+   "sides": [
+    "104198 north"
+   ],
+   "origin": "hand",
+   "evidence": "104198: \"this trail runs along the southern side of the great hedge\"; 3416: \"to the south runs the great hedge\". The composer drew reeds here, from the lake north of 3416. Hand line added by the MAPEDIT.679 editor on the review's finding, 2026-12-30, not the user's words. Undo: drop this line."
   }
  }
 }

@@ -168,15 +168,9 @@ static func from_model(kind: String) -> Array:
 static func kit_mesh(kind: String) -> Mesh:
 	return CaveKit.loaded("cave_formation/" + kind, FOLDER + str(MODELS[kind][0]) + ".glb") if MODELS.has(kind) else null
 
-## The piece a room outside the shell stands where a natural cave grows one (TerrainDressing): the kit's, else the old `pillar`.
-static func or_pillar(pillar: Mesh, room: MapRoomView) -> Mesh:
-	var grown: Mesh = kit_mesh("stalagmite_tall") if room.masonry != "worked" else null
-	return grown if grown != null else pillar
-
-## The mesh of a vast place's dressing batch: "grown" the kit's stalagmite (else the old pillar), else the pillar of a built hall.
-static func or_stand_in(batch: String) -> Mesh:
-	var grown: Mesh = kit_mesh("stalagmite_tall") if batch == "grown" else null
-	return grown if grown != null else CaveKit.mesh("pillar", WallKits.DEFAULT_FAMILY)
+static func stalagmite() -> Mesh:
+	var grown: Mesh = kit_mesh("stalagmite_tall")
+	return grown if grown != null else LooseStone.mesh("pillar", WallKits.DEFAULT_FAMILY)
 
 ## How tall `kind` is planned (bake/cave_shell/formations.py `size`).
 static func planned_height(kind: String) -> float:

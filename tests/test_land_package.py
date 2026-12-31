@@ -30,7 +30,7 @@ STUBS = {
     "tools/godot_slot.sh": ('#!/usr/bin/env bash\nif [[ "$1" == --refusal=* ]]; then printf "tests/x.gd\\tit needs 7.5 GB, 5.8 available\\n"; exit; fi\n'
                             'exec "$@"\n'),
     "run.sh": '#!/usr/bin/env bash\n[[ " $* " != *" run "* ]] || echo found >> "$CALLS"\necho "found: 0 flagged entries"\nexit "${STUB_FOUND:-0}"\n',
-    "tools/preflight.sh": STEP.format(name="preflight", body='printf "%s\\n" "$@" > "$STUB_PREFLIGHT_ARGS"\n[[ -z "${STUB_PREFLIGHT:-}" ]] || exit "$STUB_PREFLIGHT"\n[[ ! -e "$STUB_PREFLIGHT_RED" ]]'),
+    "tools/preflight.sh": STEP.format(name="preflight", body='printf "%s\\n" "$@" > "$STUB_PREFLIGHT_ARGS"\n[[ -z "${STUB_PREFLIGHT_OUT:-}" ]] || printf "%s\\n" "$STUB_PREFLIGHT_OUT"\n[[ -z "${STUB_PREFLIGHT:-}" ]] || exit "$STUB_PREFLIGHT"\n[[ ! -e "$STUB_PREFLIGHT_RED" ]]'),
     "tools/land.sh": STEP.format(name="land", body='printf "%s\\n" "$@" > "$STUB_LAND_ARGS"\n[[ -z "${STUB_LAND_OUT:-}" ]] || printf "%s\\n" "$STUB_LAND_OUT" >&2\n[[ -z "${STUB_LAND:-}" ]] || exit "$STUB_LAND"\n[[ ! -e "$STUB_LAND_RED" ]]'),
     "tools/publish_pending.sh": STEP.format(name="publish", body='echo "publish: nothing to send"'),
     "tools/worktree_setup.sh": "#!/usr/bin/env bash\n",
@@ -250,15 +250,28 @@ class LandPackage(unittest.TestCase):
 
     def test_a_held_probe_and_rehearsal_reach_the_preflight_and_are_recorded_with_their_reason(self):
         self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
-        for flag in ("--sides-probe=warn", "--rehearsal=warn"):
+        for flag in ("--sides-probe=warn", "--checks-probe=warn", "--rehearsal=warn"):
             done, calls = self.run_package("pkg", "--alone", flag, "feat/a")
             self.assertEqual((done.returncode, calls), (5, []), "%s without a reason" % flag)
-        done, _calls = self.run_package("pkg", "--alone", "--sides-probe=warn:new rooms", "--rehearsal=warn:a false red", "feat/a")
+        done, _calls = self.run_package("pkg", "--alone", "--sides-probe=warn:new rooms", "--checks-probe=warn:the land edit", "--rehearsal=warn:a false red", "feat/a")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertLess({"--sides-probe=warn", "--rehearsal=warn"}, set((self.tmp / "preflight-args").read_text().splitlines()))
+        self.assertLess({"--sides-probe=warn", "--checks-probe=warn", "--rehearsal=warn"}, set((self.tmp / "preflight-args").read_text().splitlines()))
         steps = (self.storage / "packages/pkg/steps.log").read_text()
         self.assertIn("(--sides-probe=warn): new rooms", steps)
+        self.assertIn("(--checks-probe=warn): the land edit", steps)
         self.assertIn("(--rehearsal=warn): a false red", steps)
+
+    def test_checks_not_run_reach_the_coordinator_and_an_excused_red_of_either_run_stands_in_the_steps(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        excused = "preflight: checks: WARN: red but excused: pits: a hand layer"
+        self.env["STUB_PREFLIGHT_OUT"] = "preflight: CHECKS PROBE NOT RUN: the world lacks x\n" + excused
+        self.env["STUB_LAND_OUT"] = excused + " after the bake" + "\nfiller" * 6
+        done, _calls = self.run_package("pkg", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("coordinator: package pkg: CHECKS PROBE NOT RUN: the world lacks x", done.stdout)
+        steps = (self.storage / "packages/pkg/steps.log").read_text().splitlines()
+        self.assertIn(excused, steps)
+        self.assertIn(excused + " after the bake", steps)
 
     def test_a_resume_starts_at_the_failed_phase_when_the_merge_brings_nothing(self):
         self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
@@ -308,6 +321,16 @@ class LandPackage(unittest.TestCase):
             self.assertIn(f"--since={passed_at}", self.args("preflight"), "while parts are owed, the last whole pass is what counts")
             self.assertIn(f"--bake-first={passed_at}", self.args("land"))
             self.assertIn(f"--owed-preflight={owed}", self.args("land"))
+
+    def test_the_checks_override_reaches_the_owed_run_before_the_landing_and_is_recorded(self):
+        self.package_with_a_kept_bake()
+        (self.pkg / "preflight-owed.txt").write_text("checks\n")
+        self.branch("fix/one", **{"tools/one.py": "x = 1\n"})
+        done, calls = self.run_package("--resume", "pkg", "--checks-probe=warn:the land edit", "fix/one")
+        self.assertIn("land", calls, done.stdout + done.stderr)
+        self.assertIn("--checks-probe=warn", self.args("land"))
+        self.assertIn("the owed bake checks' red is held as a warning by the coordinator (--checks-probe=warn): the land edit",
+                      (self.pkg / "steps.log").read_text())
 
     def test_a_fix_after_a_finished_bake_asks_what_it_changed_and_owes_the_rest(self):
         passed_at = self.package_with_a_kept_bake()

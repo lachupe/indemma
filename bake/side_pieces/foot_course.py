@@ -53,10 +53,31 @@ def _sides(rooms, under, edges):
     return {(rid, side): (*mine.get((rid, side), of_room[rid]), ways[rid, side]) for rid in of_room for side in pw.SIDES}
 
 
+def _shut(world, g, e, rid, side):
+    """The span (u0, u1) of side frame `g` that way `e` of room `rid`'s `side` leaves unread: its stretch; where no far room shares the line (the
+    stretch is the whole side then), its window at the stretch's middle, where side_compose stands every entrance."""
+    from bake.side_pieces import side_pieces as sp
+    rooms = world["rooms"]
+    line = pw.stretch_of(rooms, e)
+    low, high = _span(g, line)
+    far = e.get("b" if e.get("a") == rid else "a")
+    if far in rooms and not e.get("stretch"):
+        opposite = pw.OPPOSITE[side]
+        face = pw.stretch_of(rooms, {"key": "", "a": far, "dir_a": opposite})
+        if face and meet.on_one_line(_place(face, opposite), _place(line, side)):
+            start, end = _span(g, face)
+            if min(end, g.L) - max(start, 0.0) > NARROW:
+                return low, high
+    elif e.get("stretch"):
+        return low, high
+    middle, half = (low + high) / 2.0, sp.window_width(world.get("way_sides") or {}, e, rid) / 2.0
+    return max(low, middle - half), min(high, middle + half)
+
+
 def gaps(pieces, world, edges):
     """[(room, side, frame, facts, facts key, covering key, u0, u1, foot)]: the stretches [u0, u1] along a lower room's side with no way of its
     own, where every piece on the line starts over the room's floor, the lowest at `foot` under `covering key`, a wall of a higher underground
-    room. A corner post that itself starts over the floor closes nothing under it and is passed over, as standing() reads it."""
+    room. Scattered rock, and a corner post that itself starts over the floor, close nothing under it and are passed over, as standing() reads them."""
     out = []
     rooms, under = world["rooms"], underground(world)
     hidden = {e["key"] for e in edges if (e.get("discovery") or {}).get("secret") or (e.get("door") or {}).get("secret")}
@@ -73,11 +94,11 @@ def gaps(pieces, world, edges):
         for key, p in laid:
             u, v = g.uv(p.x, p.y)
             floating_post = p.role == "kit_post" and p.z > floor + side_stand.FLOOR_AGREE
-            if abs(v) <= across and -p.ar < u < g.L + p.ar and abs(math.cos(p.yaw - g.face_yaw)) >= closer_band.ALONG and not floating_post:
+            if p.role in _FILL_ROLES and abs(v) <= across and -p.ar < u < g.L + p.ar and abs(math.cos(p.yaw - g.face_yaw)) >= closer_band.ALONG and not floating_post:
                 on.append((u - p.ar, u + p.ar, p.z, key, p.role in side_stretches.WAY_ROLES))
         if not on:
             continue
-        shut = [sorted(g.uv(*_world(pt))[0] for pt in pw.stretch_of(rooms, e)) for e in ways if pw.stretch_of(rooms, e)]
+        shut = [_shut(world, g, e, rid, side) for e in ways if pw.stretch_of(rooms, e)]
         cuts = sorted({min(g.L, max(0.0, t)) for span in [(0.0, g.L), *shut, *((a, b) for a, b, *_ in on)] for t in span})
         found, shows = [], False
         for a, b in pairwise(cuts):
@@ -130,7 +151,7 @@ def standing(pieces, world, edges):
                 and min(_span(g, s)[1], g.L) - max(_span(g, s)[0], 0.0) > NARROW]
         if not over or any((e.get("discovery") or {}).get("secret") or (e.get("door") or {}).get("secret") for e, _ in here):
             continue
-        shut = [_span(g, s) for e, s in lines for f in "ab" if e.get(f) == rid and e.get("dir_" + f) == side and edge_way.is_way(e, f)]
+        shut = [_shut(world, g, e, rid, side) for e, _ in lines for f in "ab" if e.get(f) == rid and e.get("dir_" + f) == side and edge_way.is_way(e, f)]
         x0, y0, x1, y1 = pw.drawn_rect(rooms[rid])
         across = min(closer_band.ACROSS, closer_band.ACROSS_SHARE * ((x1 - x0) if side in ("east", "west") else (y1 - y0)) * sc.CELL)
         on = []
@@ -199,11 +220,7 @@ def _world(pt):
     return sp.plan_to_world(pt)
 
 
-def lay(pieces, world, edges):
-    """Adds to `pieces` {key: [Piece]} the courses under every gap (gaps()), as tall as the gap: more than one module high, as many courses as
-    keep each within STRETCH_MOST, the upper ones sunk TIER_SINK into the one below as a lifted tier is. Returns {key: [(face, [Piece])]}: the
-    courses laid and the lower room's face each wears (verify()'s T11 holds each course to that face's kit). The returns() of the steps the
-    courses leave against the walls beside them are laid and listed with them."""
+def lay(pieces, world, edges, together=lambda key, other: False):
     from bake.side_pieces import side_pieces as sp
     laid, under = defaultdict(list), []
     for rid, side, g, facts, facts_key, key, u0, u1, foot in gaps(pieces, world, edges):
@@ -233,17 +250,17 @@ def lay(pieces, world, edges):
         pieces[key] = [*pieces[key], *added]
         laid[key].append((face, added))
         under.append((g, face, facts_key, key, added))
+    near = sk.modules_near(pieces) if under else None
     for g, face, facts_key, key, added in under:
-        closing = returns(pieces, g, added, sk.file_of(sk.HALF, face, facts_key, "a", 0))
+        met = lambda p, key=key: [q for other, q in near(p) if other != key and together(key, other)]
+        closing = returns(pieces, g, added, met, sk.file_of(sk.HALF, face, facts_key, "a", 0))
         if closing:
             pieces[key] = [*pieces[key], *closing]
             laid[key].append((face, closing))
     return dict(laid)
 
 
-def returns(pieces, g, course, file):
-    """The returns (sk.returns(), sized by sk.closed_steps()) at the ends of the modules on the line of `course`, between a course piece and a
-    module beside it that stands in another depth: the side's own returns are made before the course is laid (side_kits.modules())."""
+def returns(pieces, g, course, met, file):
     from bake.side_pieces import side_pieces as sp
     mine = {id(p) for p in course}
     on = []
@@ -263,7 +280,7 @@ def returns(pieces, g, course, file):
         left, right = ([q for lo, hi, _, q in on if lo < u + d < hi] for d in (-NARROW, NARROW))
         here = {id(q) for lo, hi, own, q in on if own}
         backs = [b for b in sk.returns(sp, g, [(u, u, left, file), (u, u, right, file)]) if id(b.joins[0]) in here or id(b.joins[2]) in here]
-        for b in sk.closed_steps([*left, *right, *backs]):
+        for b in sk.closed_steps([*left, *right, *backs], met):
             if all(b is not q for q in (*left, *right)) and not any((o.u, o.v, o.z, o.h) == (b.u, b.v, b.z, b.h) for o in out):
                 out.append(b)
     return out

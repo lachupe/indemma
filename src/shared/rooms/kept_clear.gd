@@ -32,8 +32,10 @@ static func wells(vertical_exits: Array[String], anchors: Dictionary, kept: Arra
 
 const CUT_MARGIN: float = 3.0
 
-static func of(catalogue: MapCatalogue, id: String, miniature: bool, vertical_exits: Array[String], anchors: Dictionary) -> Array[Rect2]:
+static func of(catalogue: MapCatalogue, id: String, miniature: bool, vertical_exits: Array[String], anchors: Dictionary,
+		hand: Array = []) -> Array[Rect2]:
 	var kept: Array[Rect2] = tower_legs(catalogue, id)
+	kept.append_array(hand_flights(hand))
 	if miniature:
 		kept.append_array(of_buildings(catalogue, id))
 		return kept
@@ -68,6 +70,50 @@ static func of(catalogue: MapCatalogue, id: String, miniature: bool, vertical_ex
 			var near := Rect2(Vector2((foot.position.x - home.x) * Grid.SIZE, -(foot.end.y - home.y) * Grid.SIZE), foot.size * Grid.SIZE)
 			kept.append(near.grow(CUT_MARGIN))
 	return kept
+
+const FLIGHT_MARGIN: float = 1.0
+const FLIGHT_CELL: float = 1.0
+
+static func is_flight(piece: String) -> bool:
+	if not ImportedPieces.has(piece):
+		return false
+	if bool(ImportedPieces.value(piece, "flight", false)):
+		return true
+	return str(TypedRead.dict(ImportedPieces.row(piece), "way").get("kind", "")) in ["stairs", "winding"]
+
+static func hand_flights(hand: Array) -> Array[Rect2]:
+	var kept: Array[Rect2] = []
+	for line: Variant in hand:
+		var item: Dictionary = line
+		var at: Array = TypedRead.arr(item, "at")
+		if at.size() < 2:
+			continue
+		for piece: Variant in TypedRead.arr(item, "pieces"):
+			if is_flight(str(piece)):
+				kept.append_array(flight_plate(str(piece), Vector2(float(at[0]), -float(at[1])), item))
+				break
+	return kept
+
+static func flight_plate(piece: String, middle: Vector2, item: Dictionary) -> Array[Rect2]:
+	var row: Dictionary = ImportedPieces.row(piece)
+	var native: float = TypedRead.num(row, "height")
+	var grown: float = TypedRead.num(item, "height", native) / native if native > 0.0 else 1.0
+	var size: Vector2 = Vector2(TypedRead.num(row, "width"), TypedRead.num(row, "depth")) * grown + Vector2.ONE * FLIGHT_MARGIN * 2.0
+	var turned := Basis(Vector3.UP, deg_to_rad(180.0 - TypedRead.num(item, "facing")))
+	var across: int = ceili(size.x / FLIGHT_CELL)
+	var along: int = ceili(size.y / FLIGHT_CELL)
+	var cell := Vector2(size.x / across, size.y / along)
+	var found: Array[Rect2] = []
+	for i: int in range(across):
+		for j: int in range(along):
+			var low: Vector2 = -size * 0.5 + Vector2(i, j) * cell
+			var corner: Vector3 = turned * Vector3(low.x, 0.0, low.y)
+			var rect := Rect2(Vector2(corner.x, corner.z) + middle, Vector2.ZERO)
+			for step: Vector2 in [Vector2(cell.x, 0.0), Vector2(0.0, cell.y), cell]:
+				var next: Vector3 = turned * Vector3(low.x + step.x, 0.0, low.y + step.y)
+				rect = rect.expand(Vector2(next.x, next.z) + middle)
+			found.append(rect)
+	return found
 
 const GATE_TOWER: String = "gate_tower"
 

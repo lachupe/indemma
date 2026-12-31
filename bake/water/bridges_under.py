@@ -15,6 +15,7 @@ from bake.shared.common import COMPASS
 from bake.shared.grid import FINE, east_cells, north_cells
 
 CLEAR_LEAST = 1.0
+OWN_STREAM_REACH = 4
 MIDDLE = 0.5
 CUT_POINTS = 2
 F_ROUND = 1e-4
@@ -24,6 +25,8 @@ BESIDE_GAP = 0.5
 NO_READING = {
     "11603": "The North-South Road: a causeway over the low muddy land, no water or cut in the words, the land under it the flats",
     "21924": "On a Rope Bridge: ropes between two flets in the mallorn branches, the ground far below the trees",
+    "184": "Old Sturdy Bridge: the river of the words runs past the deck's corner, the dry room Beneath the Wooden Bridge (765) lies under its middle",
+    "12138": "Ruined Bridge on the Causeway: the fallen span's debris is a room of its own (95761) under the deck, the river runs north and south of it",
     "119249": "Natural Bridge to Nowhere: a rock jutting out of the mountainside into nothing, no far bank",
 }
 
@@ -179,6 +182,63 @@ def wet_under_decks(fine, final, box, plates, levels, per_cell=8, held=None, she
     if out and held is not None and sheet_of is not None:
         from bake.water import banks
         banks.settle(fine, final, sheet_of(final), held, pieces=pieces)
+    return out
+
+
+def _beside(mask, corners=False):
+    """The points of `mask` with the points beside them (`corners`: those across a corner too)."""
+    grown = mask.copy()
+    grown[1:] |= mask[:-1]
+    grown[:-1] |= mask[1:]
+    across = grown.copy() if corners else mask
+    grown[:, 1:] |= across[:, :-1]
+    grown[:, :-1] |= across[:, 1:]
+    return grown
+
+
+def wet_own_streams(fine, final, box, plates, doc, per_cell=8):
+    """120627 Old Thickets ("a small walkway emerges, crossing over a gushing stream"): the river planned in a bridge's own cut (the courses
+    `GB.<bridge>`, water_bake.gorge_rivers()) and lost whole on the way stands in its bed again, at the lowest level planned for it, over all
+    of the closed bed. Not where the bed runs out of its window, meets other water or lies in another room. Returns {bridge: points}."""
+    from bake.shared.common import f16_down
+    from bake.water.water_verdict import SHEET_BED, step_of
+    planned = {}
+    for r in doc["reaches"]:
+        if str(r.get("course") or "").startswith("GB."):
+            planned.setdefault(r["course"][3:], []).append(r)
+    rooms = [_cell_points(b, box, per_cell, fine.shape) for b in plates.values() if b.get("kind") != "bridge" and b.get("c")] if planned else []
+    out = {}
+    for bid, reaches in sorted(planned.items(), key=lambda kv: int(kv[0])):
+        b = plates.get(bid)
+        if b is None or b.get("kind") != "bridge" or np.isin(final, [int(r["id"]) for r in reaches]).any():
+            continue
+        j0, j1, i0, i1 = _cell_points(b, box, per_cell, fine.shape)
+        if j0 >= j1 or i0 >= i1 or (final[j0:j1, i0:i1] > 0).any():
+            continue
+        lowest = min(reaches, key=lambda r: float(r["level"]))
+        level = np.float32(lowest["level"])
+        reach = OWN_STREAM_REACH * per_cell
+        y0, x0 = max(j0 - reach, 0), max(i0 - reach, 0)
+        window = (slice(y0, j1 + reach), slice(x0, i1 + reach))
+        low = fine[window].astype(np.float32) < level - step_of(level)
+        bed = np.zeros(low.shape, bool)
+        bed[j0 - y0:j1 - y0, i0 - x0:i1 - x0] = low[j0 - y0:j1 - y0, i0 - x0:i1 - x0]
+        size = 0
+        while size != int(bed.sum()):
+            size = int(bed.sum())
+            bed = _beside(bed) & low
+        if not bed.any() or bed[0].any() or bed[-1].any() or bed[:, 0].any() or bed[:, -1].any():
+            continue
+        if (final[window][_beside(bed, corners=True)] > 0).any():
+            continue
+        js, is_ = np.nonzero(bed)
+        js, is_ = js + y0, is_ + x0
+        if any(((js >= a) & (js < c) & (is_ >= d) & (is_ < e)).any() for a, c, d, e in rooms):
+            continue
+        final[js, is_] = int(lowest["id"])
+        fine[js, is_] = np.minimum(fine[js, is_], f16_down(np.float32(level - SHEET_BED)))
+        lowest["bbox"] = [int(is_.min()), int(js.min()), int(is_.max()), int(js.max())]
+        out[bid] = len(js)
     return out
 
 

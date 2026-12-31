@@ -1,0 +1,254 @@
+{
+ "name": "feat912-gabil-street",
+ "who": "the user, 2026-12-30, FEAT.912, the street over the great cavern",
+ "rooms": [
+  {
+   "room": "map:97310",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    25.75,
+    -42.0,
+    -1.0
+   ],
+   "size": [
+    2.5,
+    1.0
+   ],
+   "evidence": "FEAT.912, the user, 2026-12-30, \"If this is what the descriptions and the layout say - go on\": 97310 is long enough to look down through the openings in the cavern's south wall; its \"elevation\" goes, the hillside holds its floor"
+  }
+ ],
+ "spaces": {
+  "space:the-dwarven-halls-of-the-blue-mountains": {
+   "hillside": {
+    "storey": -1,
+    "area": [
+     21.0,
+     -44.5,
+     23.5,
+     -42.5
+    ],
+    "lines": [
+     {
+      "x": 21.0,
+      "points": [
+       [
+        -44.5,
+        -4.6
+       ],
+       [
+        -42.5,
+        -4.6
+       ]
+      ]
+     },
+     {
+      "x": 22.875,
+      "points": [
+       [
+        -44.5,
+        0.0
+       ],
+       [
+        -42.5,
+        0.0
+       ]
+      ]
+     },
+     {
+      "x": 23.5,
+      "points": [
+       [
+        -44.5,
+        0.0
+       ],
+       [
+        -42.5,
+        0.0
+       ]
+      ]
+     }
+    ],
+    "rooms": [
+     "map:97313"
+    ],
+    "evidence": "FEAT.844, the user, 2026-12-28, “some kind of ramp going down slowly to a lower level”. The homes street floor drops 4.6 m west over 30 m to the grand hall. Its eastern 10 m stay level at the doors to 50 and 51. Undo: drop this hillside with the six moves. FEAT.912: the street east of the grand hall's ramp lies 9.2 m over the cavern floor at 48 and Dum Khazdul 97311 and falls gently east, south and west, ending in the east half of 50.",
+    "ramps": {
+     "map:48": [
+      [
+       -42.5,
+       4.6
+      ],
+      [
+       -41.5,
+       4.6
+      ]
+     ],
+     "map:97311": [
+      {
+       "x": 23.5,
+       "points": [
+        [
+         -42.5,
+         4.6
+        ],
+        [
+         -41.5,
+         4.6
+        ]
+       ]
+      },
+      {
+       "x": 24.5,
+       "points": [
+        [
+         -42.5,
+         2.55
+        ],
+        [
+         -41.75,
+         4.6
+        ]
+       ]
+      }
+     ],
+     "map:97310": [
+      {
+       "x": 24.5,
+       "points": [
+        [
+         -42.5,
+         2.55
+        ],
+        [
+         -41.75,
+         4.6
+        ]
+       ]
+      },
+      {
+       "x": 25.0,
+       "points": [
+        [
+         -42.5,
+         3.05
+        ],
+        [
+         -41.75,
+         4.5
+        ]
+       ]
+      },
+      {
+       "x": 25.5,
+       "points": [
+        [
+         -42.5,
+         3.05
+        ],
+        [
+         -41.75,
+         4.4
+        ]
+       ]
+      },
+      {
+       "x": 26.25,
+       "points": [
+        [
+         -42.5,
+         4.31
+        ],
+        [
+         -41.75,
+         4.31
+        ]
+       ]
+      },
+      {
+       "x": 27.0,
+       "points": [
+        [
+         -42.5,
+         4.2
+        ],
+        [
+         -41.75,
+         4.2
+        ]
+       ]
+      }
+     ],
+     "map:97309": [
+      {
+       "x": 24.5,
+       "points": [
+        [
+         -43.0,
+         1.2
+        ],
+        [
+         -42.5,
+         2.55
+        ]
+       ]
+      },
+      {
+       "x": 25.0,
+       "points": [
+        [
+         -43.0,
+         2.1
+        ],
+        [
+         -42.5,
+         3.05
+        ]
+       ]
+      }
+     ],
+     "map:50": [
+      {
+       "x": 23.5,
+       "points": [
+        [
+         -43.5,
+         0.0
+        ],
+        [
+         -42.5,
+         0.0
+        ]
+       ]
+      },
+      {
+       "x": 24.5,
+       "points": [
+        [
+         -43.5,
+         0.0
+        ],
+        [
+         -43.0,
+         1.2
+        ],
+        [
+         -42.5,
+         2.55
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "evidence": "FEAT.912, 2026-12-30. The street over the cavern on the hillside statement of FEAT.844. Undo: drop the five ramps of 48, 97311, 97310, 97309 and 50 and give 97310 back its size and elevation."
+  }
+ },
+ "watch": [
+  48,
+  97311,
+  97309,
+  97313,
+  18057,
+  18059
+ ]
+}

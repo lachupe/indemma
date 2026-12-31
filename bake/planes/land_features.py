@@ -105,9 +105,9 @@ def closed_sides(room):
     return [letter for letter in "nesw" if letter not in exs]
 
 
-def build(map_path, features_path=None, side_facts=None, mm=None, read=None, use_candidates=True, canyons=None):
+def build(map_path, features_path=None, side_facts=None, mm=None, read=None, use_candidates=True, canyons=None, slopes=None):
     """{"walls": {room id str: {letter: fact}}, "shapes": {room id str: [shape]}, "report"}. `side_facts`: the stage's SIDE_FACTS
-    (tools/side_facts.py): its sides are left alone. `canyons`: the canyon members (landform_field.canyon_rooms() of the world folder's land objects), whose clefts are their body's walls (bake/planes/canyon_planes.py, FEAT.227 R2), never a catalogue cleft. A wall fact has side_facts.py's fields (way, height, angle, kind, source, basis,
+    (tools/side_facts.py): its sides are left alone, and so are the hand's `slopes` (side_hand.slopes()). `canyons`: the canyon members (landform_field.canyon_rooms() of the world folder's land objects), whose clefts are their body's walls (bake/planes/canyon_planes.py, FEAT.227 R2), never a catalogue cleft. A wall fact has side_facts.py's fields (way, height, angle, kind, source, basis,
     quote, sentence, height_why; walked for an order down a walked side) and `land_feature`, `trust`."""
     from bake.inputs import pandora_survey
     from bake.side_plan import side_facts as sf
@@ -143,7 +143,7 @@ def build(map_path, features_path=None, side_facts=None, mm=None, read=None, use
         rid = str(i)
         walked = sf.walked_sides(mm[i], mm)
         deaths = sf.death_sides(mm[i], mm)
-        have = side_facts.get(rid, {})
+        have = {**((slopes or {}).get(rid) or {}), **side_facts.get(rid, {})}
         desc = mm[i].get("desc", "")
         clefts = set() if rid in canyons else {e.get("side") for e in room["features"]
                                                if e.get("layer") == "land" and e["kind"] == "cleft" and e.get("trust") == "sure"}
@@ -666,17 +666,23 @@ def sides_read_ids(mm, map_path):
 def catalogue(map_path, side_facts, features_path=None, canyons=None):
     """bake.planes.land_features.build() with the map's sides readings (what the stage asks)."""
     from bake.inputs import pandora_survey
+    from bake.shared import hand_layer_files
+    from bake.side_plan import side_hand
     mm = pandora_survey.load_mmapper(map_path)
-    return build(map_path, features_path, side_facts, mm=mm, read=sides_read_ids(mm, map_path), canyons=canyons)
+    return build(map_path, features_path, side_facts, mm=mm, read=sides_read_ids(mm, map_path), canyons=canyons,
+                 slopes=side_hand.slopes(side_hand.hand_sides(hand_layer_files.OVERLAYS)))
 
 
 def stage_rooms(pf, inputs):
-    """The rooms the stage pairs (room_planes.solve: surface_bake.build_constraints over the whole inputs, the bridges' decks
-    with them): ({id: {"rect", "exits"}}, the bridge ids), for bake.planes.land_features.fit_to_bake(). Rebuilds the constraints."""
-    # in BAKE_WORKERS processes: pmap() keeps the rooms' order, the same constraints as one (FEAT.107)
+    """paired_rooms() of the constraints built here over the whole inputs: for a stage nobody handed them."""
     from bake.surface import constraint_pieces, surface_bake as sb
-    C = constraint_pieces.constraints(inputs, sb.ctx.machine_workers(), lambda m: None, "land_features")
+    return paired_rooms(constraint_pieces.constraints(inputs, sb.ctx.machine_workers(), lambda m: None, "land_features"))
+
+
+def paired_rooms(C):
+    """The rooms the stage pairs of the surface's whole constraints `C` (surface_bake.build_constraints()), the bridges' decks and the gems' beds
+    with them, for fit_to_bake(): ({id: {"rect", "exits"}}, the bridge ids)."""
     rooms = dict(C.rooms)
     rooms.update({b: C.bridges[b] for b in C.bridges if b in C.plate_by_id})
-    rooms.update({b: r for b, r in getattr(C, "beds", {}).items() if b in C.plate_by_id})     # FEAT.349: the AWAY gems' beds, paired as the stage pairs them
-    return rooms, set(C.bridges)
+    rooms.update({b: r for b, r in getattr(C, "beds", {}).items() if b in C.plate_by_id})
+    return {i: {"rect": r["rect"], "exits": r.get("exits")} for i, r in rooms.items()}, sorted(C.bridges)

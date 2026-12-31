@@ -51,6 +51,8 @@ static func of(facts: DressingSite, groups: Dictionary[String, Array], colour_se
 			placements = settle(raw, facts.relief, kind, facts.edge, facts.relief_scale, heights, facts.light)
 			if rock:
 				hidden = buried(placements, facts.relief, kind, facts.edge, facts.relief_scale, heights, facts.light)
+		if kind.contains(DressingKeepOuts.THROUGH_DECKS):
+			placements = placements.map(DressingKeepOuts.raised_mallorn)
 		var kept: Array[int] = facts.keep_outs.standing_under_roofs(kind, placements, facts.light)
 		var seen: Array[int] = kept.filter(func(i: int) -> bool: return not hidden.has(i))
 		var own_kept: int = seen.filter(func(i: int) -> bool: return i < base).size()

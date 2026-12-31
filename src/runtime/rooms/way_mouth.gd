@@ -295,7 +295,7 @@ static func opening(m: RoomWaysBuilder.Mesher, kind: String, material: String, l
 		m.frame(cut, 0.13, "wood")
 		m.edges += 1
 		return
-	var open_through: bool = arrow_down and anchor.has("column")
+	var open_through: bool = anchor.has("column") and (arrow_down or (kind == "winding" and WayShape.grand_stands_free(WayShape.size_of(anchor), m.height)))
 	if not round_opening(anchor):
 		if WayShape.round_hole(anchor):
 			var circle: PackedVector2Array = circle_ring(cut)

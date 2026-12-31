@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from bake.layout_py import overlay_check
+from tests import havens_models
 from tools.house_lab import bree_details, part_mesh, rivendell_landmarks
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,7 +25,6 @@ PARTS = (
     ("bree_pond_pier", "pond-pier.glb", "block", 2),
     ("bree_wild_horse_statue", "wild-horse-statue.glb", "post", 3),
     ("bree_lane_plank_border", "lane-plank-border.glb", "block", 3),
-    ("bree_road_oak_tree", "road-oak-tree.glb", "broadleaf", 3),
     ("bree_walking_stick_statue", "walking-stick-statue.glb", "post", 3),
     ("bree_hitching_post", "hitching-post.glb", "fence", 3),
     ("bree_training_wooden_horse", "training-wooden-horse.glb", "block", 4),
@@ -43,6 +43,60 @@ def _header(path: Path) -> dict:
 
 def _load(rel: str) -> dict:
     return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+
+
+def _tree_parts(item: dict, imported: dict) -> dict:
+    """A placed tree from its GLB: the box of its trunk and root flare under 2 m, its top and its lowest leaf."""
+    row = imported[item["pieces"][0]]
+    _raw, doc, _start = havens_models.glb(row)
+    points = havens_models.vertices(row)
+    wooden, leafy, first = [], [], 0
+    for mesh in doc["meshes"]:
+        for primitive in mesh["primitives"]:
+            count = doc["accessors"][primitive["attributes"]["POSITION"]]["count"]
+            name = doc["materials"][primitive["material"]]["name"]
+            (leafy if name == "leaves" else wooden).append(points[first:first + count])
+            first += count
+    scale = float(item["height"]) / float(np.ptp(points[:, 1]))
+    turn = math.radians(180.0 - float(item["facing"]))
+    c, s = math.cos(turn), math.sin(turn)
+
+    def placed(local: np.ndarray) -> np.ndarray:
+        x, y, z = (local * scale).T
+        return np.stack([c * x + s * z + float(item["at"][0]), y, -s * x + c * z - float(item["at"][1])], axis=1)
+
+    wood, leaves = placed(np.vstack(wooden)), placed(np.vstack(leafy))
+    low = wood[wood[:, 1] < 2.0]
+    cards, first = [], 0
+    for mesh in doc["meshes"]:
+        for primitive in mesh["primitives"]:
+            count = doc["accessors"][primitive["attributes"]["POSITION"]]["count"]
+            if doc["materials"][primitive["material"]]["name"] == "leaves":
+                index = doc["accessors"][primitive["indices"]]
+                view = doc["bufferViews"][index["bufferView"]]
+                kind = {5123: "<u2", 5125: "<u4"}[index["componentType"]]
+                offset = _start + view.get("byteOffset", 0) + index.get("byteOffset", 0)
+                triangles = np.frombuffer(_raw, kind, index["count"], offset).reshape(-1, 3).astype(int)
+                cards.append(placed(points[first:first + count])[triangles])
+            first += count
+    return {
+        "roots": (low.min(axis=0), low.max(axis=0)), "top": float(leaves[:, 1].max()), "crown_foot": float(leaves[:, 1].min()),
+        "leaves": leaves, "cards": np.concatenate(cards),
+    }
+
+
+def _crowns_apart(first: np.ndarray, second: np.ndarray) -> float:
+    """The widest clear strip seen from above between two leaf crowns; below zero when they interlock."""
+    ways = np.array([(math.cos(a), math.sin(a)) for a in np.linspace(0.0, math.tau, 360, endpoint=False)])
+    return float(((second[:, [0, 2]] @ ways.T).min(axis=0) - (first[:, [0, 2]] @ ways.T).max(axis=0)).max())
+
+
+def _lowest_over_roads(cards: np.ndarray, half_width: float = 2.0) -> float:
+    """The lowest point of the leaf cards that lies over the north-south or the east-west road."""
+    weights = np.array([(i / 8, j / 8, 1 - (i + j) / 8) for i in range(9) for j in range(9 - i)])
+    spots = np.einsum("kj,tjc->tkc", weights, cards).reshape(-1, 3)
+    over = (np.abs(spots[:, 0]) < half_width) | (np.abs(spots[:, 2]) < half_width)
+    return float(spots[over, 1].min()) if over.any() else math.inf
 
 
 def _mesh_triangles(path: Path) -> list[tuple[np.ndarray, np.ndarray, np.ndarray]]:
@@ -160,6 +214,14 @@ class BreeDetailsTest(unittest.TestCase):
                 )
             )
         return boxes
+
+    def _world_boxes_of(self, row: dict, piece: str) -> list[tuple[str, object, object]]:
+        return [
+            box
+            for item in row["hand"]
+            if item["pieces"] == [piece]
+            for box in bree_details.room_item_world_aabbs(item, [1.0, 1.0], self.bounds, self.rules_kinds, self.imported)
+        ]
 
     def test_glbs_are_deterministic_watertight_single_node_with_zero_floor_clear(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -367,21 +429,30 @@ class BreeDetailsTest(unittest.TestCase):
         for item in row["hand"]:
             self.assertEqual(overlay_check.exact_hand_error(item), "")
             self.assertEqual(item["prop"], "wall_relief")
-        boxes = self._world_boxes(key)
-        oaks = sorted([b for b in boxes if b[0] == "bree_road_oak_tree"], key=lambda b: float(b[1][0]))
-        statues = [b for b in boxes if b[0] == "bree_walking_stick_statue"]
-        self.assertEqual((len(oaks), len(statues)), (2, 1))
-        west_oak_lo, west_oak_hi = oaks[0][1], oaks[0][2]
-        east_oak_lo, east_oak_hi = oaks[1][1], oaks[1][2]
+        trees = [_tree_parts(item, self.imported) for item in row["hand"] if self.imported.get(item["pieces"][0], {}).get("tree")]
+        trees.sort(key=lambda parts: float(parts["roots"][0][0]))
+        statues = [b for b in self._world_boxes_of(row, "bree_walking_stick_statue")]
+        self.assertEqual((len(trees), len(statues)), (2, 1))
         statue_lo, statue_hi = statues[0][1], statues[0][2]
-        self.assertGreaterEqual(float(west_oak_hi[1]), 5.8)
-        self.assertGreaterEqual(float(east_oak_hi[1]), 5.8)
         self.assertGreaterEqual(float(statue_hi[1]), 1.4)
         self.assertLessEqual(float(statue_hi[1]), 1.85)
-        self.assertLess(float(west_oak_hi[0]), float(statue_lo[0]))
-        self.assertLess(float(statue_hi[0]), float(east_oak_lo[0]))
-        self.assertGreater(float(west_oak_lo[0]), -7.5)
-        self.assertLess(float(east_oak_hi[0]), 7.40)
+        west, east = trees
+        self.assertGreater(float(statue_lo[0] - west["roots"][1][0]), 0.2)
+        self.assertGreater(float(east["roots"][0][0] - statue_hi[0]), 0.2)
+        for parts in trees:
+            self.assertGreaterEqual(parts["top"], 8.0, "a humongous oak")
+            self.assertGreater(parts["crown_foot"], float(statue_hi[1]) + 0.3, "the crown swallows the statue")
+        self.assertGreater(float(west["roots"][0][0]), -7.5)
+        self.assertLess(float(east["roots"][1][0]), 7.40)
+        self.assertGreater(_crowns_apart(west["leaves"], east["leaves"]), 0.1, "the two crowns interlock")
+        for parts in trees:
+            self.assertGreaterEqual(_lowest_over_roads(parts["cards"]), 2.5, "leaves hang low over a road")
+            leaves = parts["leaves"]
+            self.assertLess(float(np.abs(leaves[:, [0, 2]]).max()), 8.25, "the crown reaches into a neighbouring room")
+            for out, across in ((0, 2), (2, 0)):
+                beyond = leaves[(np.abs(leaves[:, out]) > 8.0) & (np.abs(leaves[:, across]) < 2.0)]
+                self.assertEqual(len(beyond), 0, "the crown stands in a neighbour's road")
+        boxes = [("light_oak", parts["roots"][0], parts["roots"][1]) for parts in trees] + statues
         self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
         self.assertTrue(_way_corridor_is_free(boxes, (0.0, -8.0), (0.0, 8.0)))
         self.assertTrue(_way_corridor_is_free(boxes, (-8.0, 4.0), (8.0, 4.0)))

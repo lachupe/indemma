@@ -78,6 +78,7 @@
 		{"m":"res://src/runtime/world/shaders/far_tree_pictures.gdshader","f":23,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/fire.gdshader","f":23,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/fire_held.gdshader","f":23,"p":3,"i":false,"s":"catalogue"},
+		{"m":"res://src/runtime/world/shaders/fountain_fall.gdshader","f":63,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/frame_soil.gdshader","f":31,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/fx_beam.gdshader","f":17,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/fx_glow.gdshader","f":23,"p":3,"i":false,"s":"catalogue"},

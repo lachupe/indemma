@@ -390,7 +390,7 @@ func _lay_item(index: int, until: int) -> bool:
 			var cleared: Dictionary = PropAmounts.room_for(room, sides, spec, firm, rng, side, toward, item, key, spaced_memo)
 			if not cleared.is_empty() and (slot.is_empty() or PropSlots.on_named_side(cleared, toward)):
 				slot = cleared
-				PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
+				PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot), FletOpenings.spared_by(catalogue, room.id, kind))
 	var flank: Dictionary = stand.awaited(items, item) if on_host.is_empty() and not floats and place_kind in PropAmounts.STREWN_PLACES and not measured else {}
 	if not flank.is_empty():
 		slot = stand.between(slot, spec, toward, flank, taken, firm)
@@ -552,6 +552,7 @@ func _finish() -> void:
 	group.set_meta(&"shared", shared)
 	group.set_meta(&"carried", carried_names)
 	group.set_meta(&"cleared_for_art", cleared_for_art)
+	FletOpenings.fell(catalogue, room)
 	group.name = "Props"
 	group.visible = true
 	var furniture := room.get_node_or_null("HouseFurniture") as Node3D

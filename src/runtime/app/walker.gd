@@ -580,6 +580,12 @@ func doorways(from: String, to: String, way: String, start: Vector3, goal: Vecto
 			return doors
 		var point := Vector3((crossing.x - ports.map.window().origin.x) * Grid.SIZE, (start.y + goal.y) * 0.5,
 			-(crossing.y - ports.map.window().origin.y) * Grid.SIZE)
+		var catalogue := ports.map.catalogue()
+		if WayRecords.ours(catalogue) and TypedRead.flag(WayRecords.side_row(catalogue, from, way), "on_bank"):
+			var bank := ports.map.window().in_room(from, SidePieces.opened_door(catalogue, from, side))
+			bank.y = point.y
+			doors.append(bank)
+			return doors
 		var line: Vector3 = RectIndex.flat(goal - start, false)
 		var along: float = clampf(RectIndex.flat(point - start, false).dot(line) / maxf(line.length_squared(), 0.0001), 0.0, 1.0)
 		if RectIndex.flat(point - (start + line * along), false).length() > DOORS_IN_LINE:
@@ -816,6 +822,10 @@ func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 		var opened: float = cave.opened_at(local.x, local.z)
 		var level: float = view.global_transform.origin.y
 		point.y = maxf(point.y, level) if is_nan(opened) else level + opened
+		return point
+	var steps: float = StairPocket.in_floor(view, point) if cave == null else NAN
+	if not is_nan(steps):
+		point.y = steps
 		return point
 	if view != null and view.ground_facts.has_relief():
 		point.y = view.global_transform.origin.y + DrawnGround.in_room(view, view.to_local(point))

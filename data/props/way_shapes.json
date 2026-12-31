@@ -36,6 +36,8 @@
 		"hole_rim": 0.6,
 		"winding_steps": 18,
 		"grand_winding_steps": 32,
+		"grand_step_off": 3,
+		"grand_post": 0.14,
 		"ladder_lean": 0.35,
 		"width": 1.6,
 		"lane_edge": 0.4,

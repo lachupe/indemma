@@ -1,1 +1,1 @@
-FREE, BED, WALL, LIP = 0, 1, 2, 3
+FREE, BED, WALL, LIP, LAID = 0, 1, 2, 3, 4

@@ -18,7 +18,7 @@ from bake.room_rules import wall_kits  # noqa: E402
 from bake.side_pieces import side_kits, side_pieces, side_variants  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 
-KIT_REC = {"blocker": "kit", "family": "worked", "faces": {"a": {"kit": "mannish"}, "b": {"kit": "dwarven"}}}
+KIT_REC = {"blocker": "kit", "family": "worked", "faces": {"a": {"kit": "bree_stone_blind"}, "b": {"kit": "dwarven_hall"}}}
 
 
 WIDTH = 2.95
@@ -64,7 +64,7 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
 
     def test_a_kit_wall_is_continued_by_the_stretch_owners_own_kit(self):
         self.assertEqual(side_pieces.cover_of(face(), "b", "kit", "worked", KIT_REC, set(), reach=[0.15, 0.5]),
-                         {"of": "kit", "family": "worked", "kit": "dwarven", "reach": [0.15, 0.5]})
+                         {"of": "kit", "family": "worked", "kit": "dwarven_hall", "reach": [0.15, 0.5]})
 
     def test_a_kit_cover_carries_the_look_of_the_wall_it_continues(self):
         look = ["", -1.0, "", [1.06, 1.06, 1.04]]
