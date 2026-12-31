@@ -6,10 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "Drop beneath the tunnel, swim east, rise to the hovel and leave south without a false return or a leak to the crumbling cavewall."}
 topic_plan: "self"
 fast_check: "Check directed contacts, clearance, storeys and overlap for 118708 119357 119328 119329"
 deep_check: "Inspect hidden drop, flooded ceiling, beach approach and closed sides after shared bake"
+verification: {"visual": "The shore ascent reaches the hovel, the hovel leads south to the table cave, and the wall against the low passage remains closed."}
 ---
 
 # MAPEDIT.1849 — Ancient Broken Road: reconstruct the submerged lake and south way out of the hovel
