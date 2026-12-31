@@ -284,6 +284,12 @@ def knob_rows(edges, drawn, plates, fine, box, wet, cores, corridors, sites, lai
     return rows
 
 
+def knob_sides(doc):
+    letters = vocab.letters(4)
+    sides = (key.rsplit(":", 1) for key, row in (doc.get("markers") or {}).items() if row.get("piece") in KNOBS)
+    return {(room, letters.get(word, word)) for room, word in sides}
+
+
 def seat_knobs(world, edges, plates, fine, box, wet, cores, corridors, sites, say):
     doc = world.load(ml.SEATS)
     rows = knob_rows(edges, doc["drawn"], plates, fine, box, wet, cores, corridors, sites, doc.get("laid"))
