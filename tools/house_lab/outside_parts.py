@@ -23,6 +23,7 @@ HUTS = ((-0.3, 1.9, 2.7, 2.5, 1.0, 1.35), (-2.7, -0.2, 2.6, 2.3, 0.9, 1.2), (0.1
         (1.4, -3.0, 2.2, 1.9, 0.8, 1.05), (-1.8, -2.8, 2.1, 2.0, 0.75, 1.0))
 WALL_RADIUS = 6.55
 GATE_HALF = 0.24
+GATES = (0.0, math.pi)
 SIGN_WORDS = ("JASPER'S", "TAVERN")
 
 
@@ -173,7 +174,7 @@ def thorn_wall(made: Shape, rng: random.Random) -> None:
 
     for k in range(pieces):
         turn = (k + 0.5) * math.tau / pieces
-        if abs(math.remainder(turn, math.tau)) < GATE_HALF:
+        if any(abs(math.remainder(turn - gate, math.tau)) < GATE_HALF for gate in GATES):
             continue
         out = np.array((math.sin(turn), 0.0, math.cos(turn)))
         tall, next_tall = lumps[k][1], lumps[(k + 1) % pieces][1]

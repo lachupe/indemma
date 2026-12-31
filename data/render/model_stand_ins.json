@@ -706,7 +706,7 @@
     "res://assets/house_parts/orc_camp/stockade-b.glb": ["block",[-4.0,0.0,-0.6],[8.0,6.1,2.4],"99026ff4059de813"],
     "res://assets/house_parts/orc_camp/stockade-corner.glb": ["block",[-1.2,0.0,-1.2],[2.4,6.2,2.4],"61c057499bfe0d7a"],
     "res://assets/house_parts/orc_camp/stockade-patched.glb": ["block",[-4.0,0.0,-0.6],[8.0,6.1,2.4],"cfdf2f0c1d7f9bba"],
-    "res://assets/house_parts/outsides/hidden-village.glb": ["house",[-6.9213,-0.0072,-6.929],[13.8498,3.3126,13.5348],"d40d3748df49a044"],
+    "res://assets/house_parts/outsides/hidden-village.glb": ["house",[-6.9304,-0.0072,-6.8466],[13.8588,3.3126,13.4524],"3ef5d453b0b80da6"],
     "res://assets/house_parts/outsides/reed-well.glb": ["block",[-1.51,0.0,-1.51],[3.02,3.3,3.02],"3f3e064975015453"],
     "res://assets/house_parts/outsides/tavern-sign.glb": ["post",[-1.55,0.0,-0.11],[3.1,2.91,0.22],"975c460b11706981"],
     "res://assets/house_parts/post.glb": ["post",[-0.25,-2.075,-0.25],[0.5,4.15,0.5],"ff8bd54938795459"],

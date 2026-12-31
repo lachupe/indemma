@@ -238,6 +238,11 @@ its kit houses come on top, and a kit house's door opens on free ground.
 A fence piece is narrower than it is tall or about square. A model of the fence family far longer than that would be pressed
 into a smear on it, so `data/render/fence_stand_ins.json` names what the client draws in its place (`SideDraw.model_of()`).
 The baked variant index does not change, and `tests/test_fence_stand_ins.py` holds every model of the family.
+A village draws all its own sides. A row's `sides` says who draws them: `pieces` (the row's pieces marked `edge`, all round, of the kind
+of the place's ring and words), `model` (the installed model carries its own), `open` (the place's words give it no edge, and its ways
+in read by gate posts and a path) or `none` (one house). `ways` lists the spot on the edge of each way the game shows openly: the edge is
+open there, nothing stands in it, and a path leads in. A way that is not shown openly is never listed. `tests/test_camp_outsides.py` holds this
+for the rows; the spots themselves are written by hand against the rooms' exits.
 
 ## Closed sides of open country
 

@@ -237,5 +237,65 @@ class CampOutsideTest(unittest.TestCase):
         self.assertEqual(len(set(layouts)), len(layouts))
 
 
+OPENING_HALF = 0.5
+OPENING_DEEP = 1.0
+EDGE_STEP = 0.25
+EDGE_REACH = 0.4
+CORNER = 0.6
+STANDS = 0.3
+
+
+class OutsideEdgeTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.rows = read_json("data", "render", "camp_outsides.json")
+
+    def boxes(self, pieces: list[dict]) -> list[tuple[float, float, float, float]]:
+        return [turned_box(*piece["at"], piece["size"][0], piece["size"][2], math.radians(piece["turn"])) for piece in pieces]
+
+    def test_every_outside_says_who_draws_its_sides_and_where_it_is_entered(self) -> None:
+        for space, row in self.rows.items():
+            with self.subTest(space):
+                self.assertIn(row.get("sides"), ("pieces", "model", "open", "none"))
+                self.assertIsInstance(row.get("ways"), list)
+                self.assertEqual(row["sides"] == "pieces", any(piece.get("edge") for piece in row["pieces"]))
+
+    def test_an_edge_goes_all_round_and_opens_at_every_way_and_nowhere_else(self) -> None:
+        for space, row in self.rows.items():
+            if row["sides"] != "pieces":
+                continue
+            boxes = self.boxes([piece for piece in row["pieces"] if piece.get("edge")])
+            west, south = min(box[0] for box in boxes), min(box[1] for box in boxes)
+            east, north = max(box[2] for box in boxes), max(box[3] for box in boxes)
+            corners = [(west, south), (east, south), (east, north), (west, north)]
+            for side, (start, end) in enumerate(zip(corners, corners[1:] + corners[:1], strict=True)):
+                along = side % 2
+                across = 1 - along
+                steps = int((end[along] - start[along]) / EDGE_STEP)
+                for step in range(int(CORNER / EDGE_STEP) + 1, abs(steps) - int(CORNER / EDGE_STEP)):
+                    spot = list(start)
+                    spot[along] += math.copysign(step * EDGE_STEP, steps)
+                    held = any(box[0] - EDGE_REACH <= spot[0] <= box[2] + EDGE_REACH and box[1] - EDGE_REACH <= spot[1] <= box[3] + EDGE_REACH
+                               for box in boxes)
+                    opened = any(abs(way[across] - spot[across]) < 1.0 and abs(way[along] - spot[along]) < 1.3 for way in row["ways"])
+                    with self.subTest(space=space, side=side, spot=spot):
+                        self.assertTrue(held or opened, "a gap in the edge where no way is")
+            for x, z in row["ways"]:
+                with self.subTest(space=space, way=(x, z)):
+                    self.assertFalse(any(box[0] < x < box[2] and box[1] < z < box[3] for box in boxes), "the edge closes a way")
+
+    def test_nothing_stands_in_an_opening(self) -> None:
+        for space, row in self.rows.items():
+            if row["sides"] == "model":
+                continue
+            standing = [piece for piece in row["pieces"] if piece["size"][1] > STANDS]
+            for x, z in row["ways"]:
+                deep_x = abs(x) > abs(z)
+                half_x, half_z = (OPENING_DEEP, OPENING_HALF) if deep_x else (OPENING_HALF, OPENING_DEEP)
+                opening = (x - half_x, z - half_z, x + half_x, z + half_z)
+                for piece, box in zip(standing, self.boxes(standing), strict=True):
+                    with self.subTest(space=space, way=(x, z), piece=piece):
+                        self.assertFalse(overlap(opening, box) and not piece["piece"].startswith(("m1121_gate", "opening_gate")))
+
+
 if __name__ == "__main__":
     unittest.main()

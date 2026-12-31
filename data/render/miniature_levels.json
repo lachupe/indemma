@@ -6,9 +6,25 @@
 			"164": 0.06716
 		}
 	},
+	"bree_gate_apron": {
+		"body": {
+			"1336": 0.0,
+			"668": 0.01727,
+			"200": 0.215,
+			"34": 0.215,
+			"16": 0.215
+		}
+	},
 	"desolation_models_dry_stone_field_wall_broken": {
 		"body": {
 			"6189": 0.0
+		}
+	},
+	"house_gate_post": {
+		"body": {
+			"60": 0.0,
+			"30": 0.00695,
+			"14": 0.02599
 		}
 	},
 	"houses_barn": {
@@ -225,6 +241,12 @@
 			"990": 0.05861
 		}
 	},
+	"m1121l_fence_split_rail": {
+		"body": {
+			"118": 0.0,
+			"56": 0.28901
+		}
+	},
 	"next_dunland_granary_raised": {
 		"body": {
 			"6108": 0.0,
@@ -244,6 +266,31 @@
 		"body": {
 			"3056": 0.0,
 			"1346": 0.09253
+		}
+	},
+	"outside_hidden_village": {
+		"body": {
+			"10870": 0.0,
+			"2380": 0.3381,
+			"1042": 0.39384,
+			"374": 1.49734
+		}
+	},
+	"outside_reed_well": {
+		"body": {
+			"248": 0.0,
+			"104": 1.90669
+		}
+	},
+	"outside_tavern_sign": {
+		"body": {
+			"48": 0.0
+		}
+	},
+	"rustic_fence_rail_three_post": {
+		"body": {
+			"2827": 0.0,
+			"1413": 0.00486
 		}
 	},
 	"urgent_dry_stone_field_wall_run": {
