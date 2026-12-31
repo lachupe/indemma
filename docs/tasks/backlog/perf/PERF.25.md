@@ -45,3 +45,7 @@ Implemented: nothing yet
 Validation: none
 Next action: the per-pack table
 Blockers / unverified: none
+
+## Closing reason 2026-12-31
+
+Overtaken: the game loads all shipped models at the start by decision (ADR 0404). The table per kit was never made. Open a new ticket for unused models if the load list proves costly.
