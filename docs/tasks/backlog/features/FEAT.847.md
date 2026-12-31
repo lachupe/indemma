@@ -11,13 +11,13 @@ topic_plan: "self"
 fast_check: "test_guide_keys"
 deep_check: "landing gate"
 track: "UX & UI"
-stage: "in-progress"
-branch: "feat/847-guide-column-1230"
-worktree: "mume3d-guide-column-1230"
-stage_note: "remaining: a page for the right-hand column, fact check; texts and pictures landed 12-30 in 4ce98f2719"
-assignment: {"session": "46d34696-f2b1-5ba7-8bc7-c8618efef713", "name": "UX/UI improvements", "machine": "archalpha", "worktree": "mume3d-guide-column-1230", "branch": "feat/847-guide-column-1230", "started": "2026-12-30T20:17:43Z"}
-implementers: ["46d34696-f2b1-5ba7-8bc7-c8618efef713", "UX/UI improvements"]
 review: {"reviewer": "independent reviewer (fresh context)", "day": "2026-12-31", "sha": "af4cecf806bc", "verdict": "land", "check": ["test_guide_keys.py", "guide_smoke"], "source": "<storage>/topics/guide-column-1230/review.md", "topic": {}, "recorded_by": "46d34696-f2b1-5ba7-8bc7-c8618efef713"}
+implementers: ["46d34696-f2b1-5ba7-8bc7-c8618efef713", "UX/UI improvements"]
+stage: "handed-over"
+branch: "feat/847-guide-column-1230@af4cecf806bc"
+worktree: "mume3d-guide-column-1230"
+stage_note: "review land, landing gate passed; contains FEAT.918, lands with or after it"
+assignment: {"session": "46d34696-f2b1-5ba7-8bc7-c8618efef713", "name": "UX/UI improvements", "machine": "archalpha", "worktree": "mume3d-guide-column-1230", "branch": "feat/847-guide-column-1230@af4cecf806bc", "started": "2026-12-31T00:10:30Z"}
 ---
 
 # FEAT.847 — Bring the first-run wizard in line with the game: texts, keys, aliases, clicks and pictures
