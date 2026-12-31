@@ -239,10 +239,16 @@ class CampOutsideTest(unittest.TestCase):
 
 OPENING_HALF = 0.5
 OPENING_DEEP = 1.0
-EDGE_STEP = 0.25
-EDGE_REACH = 0.4
-CORNER = 0.6
 STANDS = 0.3
+WIDEST_GAP = 0.2
+GRID = 0.05
+OUTSIDE_ALL = 10.0
+INWARD = 1.5
+GATE_OVER_EDGE = 1.3
+AT_THE_WAY = 0.3
+FRAMES = ("opening_gate_frame", "orc_camp_gate_frame")
+BARE_POSTS = "house_gate_post"
+PAVING = "bree_gate_apron"
 
 
 class OutsideEdgeTest(unittest.TestCase):
@@ -252,49 +258,95 @@ class OutsideEdgeTest(unittest.TestCase):
     def boxes(self, pieces: list[dict]) -> list[tuple[float, float, float, float]]:
         return [turned_box(*piece["at"], piece["size"][0], piece["size"][2], math.radians(piece["turn"])) for piece in pieces]
 
+    def leaks(self, solid: list[tuple[float, float, float, float]], core: tuple[float, float, float, float]) -> list[tuple[float, float]]:
+        cells = round(2 * OUTSIDE_ALL / GRID) + 1
+
+        def index(value: float) -> int:
+            return min(max(round((value + OUTSIDE_ALL) / GRID), 0), cells - 1)
+
+        seen = bytearray(cells * cells)
+        for west, south, east, north in solid:
+            left, right = index(west - WIDEST_GAP / 2), index(east + WIDEST_GAP / 2)
+            for row in range(index(south - WIDEST_GAP / 2), index(north + WIDEST_GAP / 2) + 1):
+                seen[row * cells + left:row * cells + right + 1] = b"\1" * (right - left + 1)
+        open_cells, inside = [0], []
+        seen[0] = 1
+        while open_cells:
+            row, column = divmod(open_cells.pop(), cells)
+            x, z = column * GRID - OUTSIDE_ALL, row * GRID - OUTSIDE_ALL
+            if core[0] < x < core[2] and core[1] < z < core[3]:
+                inside.append((round(x, 2), round(z, 2)))
+                break
+            for next_row, next_column in ((row - 1, column), (row + 1, column), (row, column - 1), (row, column + 1)):
+                if 0 <= next_row < cells and 0 <= next_column < cells and not seen[next_row * cells + next_column]:
+                    seen[next_row * cells + next_column] = 1
+                    open_cells.append(next_row * cells + next_column)
+        return inside
+
     def test_every_outside_says_who_draws_its_sides_and_where_it_is_entered(self) -> None:
         for space, row in self.rows.items():
             with self.subTest(space):
-                self.assertIn(row.get("sides"), ("pieces", "model", "open", "none"))
+                self.assertIn(row.get("sides"), ("pieces", "model", "none"))
                 self.assertIsInstance(row.get("ways"), list)
                 self.assertEqual(row["sides"] == "pieces", any(piece.get("edge") for piece in row["pieces"]))
 
-    def test_an_edge_goes_all_round_and_opens_at_every_way_and_nowhere_else(self) -> None:
+    def test_an_edge_goes_all_round_and_opens_only_at_a_gate(self) -> None:
         for space, row in self.rows.items():
             if row["sides"] != "pieces":
                 continue
-            boxes = self.boxes([piece for piece in row["pieces"] if piece.get("edge")])
-            west, south = min(box[0] for box in boxes), min(box[1] for box in boxes)
-            east, north = max(box[2] for box in boxes), max(box[3] for box in boxes)
-            corners = [(west, south), (east, south), (east, north), (west, north)]
-            for side, (start, end) in enumerate(zip(corners, corners[1:] + corners[:1], strict=True)):
-                along = side % 2
-                across = 1 - along
-                steps = int((end[along] - start[along]) / EDGE_STEP)
-                for step in range(int(CORNER / EDGE_STEP) + 1, abs(steps) - int(CORNER / EDGE_STEP)):
-                    spot = list(start)
-                    spot[along] += math.copysign(step * EDGE_STEP, steps)
-                    held = any(box[0] - EDGE_REACH <= spot[0] <= box[2] + EDGE_REACH and box[1] - EDGE_REACH <= spot[1] <= box[3] + EDGE_REACH
-                               for box in boxes)
-                    opened = any(abs(way[across] - spot[across]) < 1.0 and abs(way[along] - spot[along]) < 1.3 for way in row["ways"])
-                    with self.subTest(space=space, side=side, spot=spot):
-                        self.assertTrue(held or opened, "a gap in the edge where no way is")
+            edge = self.boxes([piece for piece in row["pieces"] if piece.get("edge")])
+            gates = self.boxes([piece for piece in row["pieces"] if piece["piece"].startswith(FRAMES)])
+            core = (min(box[0] for box in edge) + INWARD, min(box[1] for box in edge) + INWARD,
+                    max(box[2] for box in edge) - INWARD, max(box[3] for box in edge) - INWARD)
+            with self.subTest(space):
+                self.assertEqual(self.leaks(edge + gates, core), [], "walking round the edge finds an opening")
             for x, z in row["ways"]:
                 with self.subTest(space=space, way=(x, z)):
-                    self.assertFalse(any(box[0] < x < box[2] and box[1] < z < box[3] for box in boxes), "the edge closes a way")
+                    self.assertFalse(any(box[0] < x < box[2] and box[1] < z < box[3] for box in edge), "the edge closes a way")
+
+    def test_every_way_has_a_gate_taller_than_the_edge_and_joined_to_it_on_both_sides(self) -> None:
+        for space, row in self.rows.items():
+            if row["sides"] == "model":
+                continue
+            edge = [piece for piece in row["pieces"] if piece.get("edge")]
+            frames = [piece for piece in row["pieces"] if piece["piece"].startswith(FRAMES)]
+            for way in row["ways"]:
+                with self.subTest(space=space, way=way):
+                    here = [frame for frame in frames if math.dist(frame["at"], way) <= AT_THE_WAY]
+                    self.assertEqual(len(here), 1, "one gate at each way")
+                    along = 0 if abs(way[1]) >= abs(way[0]) else 1
+                    west, south, east, north = self.boxes(here)[0]
+                    joined = [piece for piece, box in zip(edge, self.boxes(edge), strict=True)
+                              if box[0] <= east + CLOSE and box[2] >= west - CLOSE and box[1] <= north + CLOSE and box[3] >= south - CLOSE]
+                    self.assertTrue(any(piece["at"][along] < way[along] for piece in joined), "a gap before the gate")
+                    self.assertTrue(any(piece["at"][along] > way[along] for piece in joined), "a gap after the gate")
+                    self.assertGreaterEqual(here[0]["size"][1], GATE_OVER_EDGE * max(piece["size"][1] for piece in joined))
+
+    def test_no_gate_stands_where_no_way_is(self) -> None:
+        for space, row in self.rows.items():
+            for piece in row["pieces"]:
+                if "gate" not in piece["piece"] or piece["piece"] == PAVING:
+                    continue
+                with self.subTest(space=space, piece=piece):
+                    self.assertTrue(any(math.dist(piece["at"], way) <= piece["size"][0] + OPENING_DEEP for way in row["ways"]))
+
+    def test_no_way_is_marked_by_bare_posts(self) -> None:
+        for space, row in self.rows.items():
+            with self.subTest(space):
+                self.assertNotIn(BARE_POSTS, [piece["piece"] for piece in row["pieces"]])
 
     def test_nothing_stands_in_an_opening(self) -> None:
         for space, row in self.rows.items():
             if row["sides"] == "model":
                 continue
-            standing = [piece for piece in row["pieces"] if piece["size"][1] > STANDS]
+            standing = [piece for piece in row["pieces"] if piece["size"][1] > STANDS and not piece["piece"].startswith(FRAMES)]
             for x, z in row["ways"]:
                 deep_x = abs(x) > abs(z)
                 half_x, half_z = (OPENING_DEEP, OPENING_HALF) if deep_x else (OPENING_HALF, OPENING_DEEP)
                 opening = (x - half_x, z - half_z, x + half_x, z + half_z)
                 for piece, box in zip(standing, self.boxes(standing), strict=True):
                     with self.subTest(space=space, way=(x, z), piece=piece):
-                        self.assertFalse(overlap(opening, box) and not piece["piece"].startswith(("m1121_gate", "opening_gate")))
+                        self.assertFalse(overlap(opening, box))
 
 
 if __name__ == "__main__":

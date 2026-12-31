@@ -20,13 +20,6 @@
 			"6189": 0.0
 		}
 	},
-	"house_gate_post": {
-		"body": {
-			"60": 0.0,
-			"30": 0.00695,
-			"14": 0.02599
-		}
-	},
 	"houses_barn": {
 		"body": {
 			"15041": 0.0,
@@ -235,16 +228,17 @@
 			"760": 0.09966
 		}
 	},
-	"m1121_gate_palisade": {
-		"body": {
-			"3084": 0.0,
-			"990": 0.05861
-		}
-	},
 	"m1121l_fence_split_rail": {
 		"body": {
 			"118": 0.0,
 			"56": 0.28901
+		}
+	},
+	"m1121l_gate_field": {
+		"body": {
+			"292": 0.0,
+			"138": 0.07555,
+			"16": 0.97676
 		}
 	},
 	"next_dunland_granary_raised": {
@@ -285,6 +279,12 @@
 	"outside_tavern_sign": {
 		"body": {
 			"48": 0.0
+		}
+	},
+	"rustic_fence_rail": {
+		"body": {
+			"2183": 0.0,
+			"1091": 0.00533
 		}
 	},
 	"urgent_dry_stone_field_wall_run": {
