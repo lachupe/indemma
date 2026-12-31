@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-31
+
+Found by the Performance session. On main 2081f0838b gate_unknown_beyond_smoke fails twice, in house_doors_seen_from_the_street: 110582:east|110583:west from the street 110582, the house learnt: leaves per frame [1, 0], and no way hangs the leaves afterwards (got 0, expected 1). So with Discovery on, a door seen from the street loses its leaves the moment its house becomes known. The last run seen passing was on 30 December at 22:26 (branch perf/205-surround-ask-1230). Not yet bisected. Commits on main between them that touch doors: 2d858b2bbe (side door's leaves turn away from the character), 145464c75a (one-stone door), 683837adb7 (a frame repeats less work). perf/317-renew-beside-1231, which rebuilds rooms beside the old ones, fails with the same two lines, so it neither causes nor cures it. Logs: storage/rented/results/probe-gate-main-1231-1231-084433-3772291/tests.
