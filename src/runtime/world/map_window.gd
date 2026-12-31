@@ -1938,6 +1938,22 @@ func rebuild_rooms(ids: Array[String]) -> void:
 		welcome_body()
 		update_boundaries_near(ids)
 
+func renew_rooms(ids: Array[String]) -> void:
+	resting_pool.soil_near = {}
+	resting_pool.retire_resting(ids)
+	var hidden: Array[String] = []
+	for id: String in ids:
+		ladder.restart(id)
+		if not views.has(id):
+			hidden.append(id)
+			continue
+		mark_stale(id)
+		if not id in pending:
+			pending.append(id)
+	if not hidden.is_empty():
+		cache.mark_rooms(hidden)
+	nearest_first()
+
 func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_frames: Array[StringName] = ALL_FRAMES) -> void:
 	RoomFill.halt_on(catalogue)
 	revision += 1

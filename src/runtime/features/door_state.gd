@@ -612,7 +612,7 @@ func update_openings() -> void:
 	openings = wanted
 	var window: MapWindow = ctx.map.window() if ctx != null else null
 	if window != null and not rooms.is_empty():
-		window.rebuild_rooms(rooms)
+		window.renew_rooms(rooms)
 
 func refresh_panel(server_id: String = "") -> void:
 	var catalogue: MapCatalogue = ctx.map.catalogue() if ctx != null else null
