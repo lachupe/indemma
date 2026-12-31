@@ -21,6 +21,26 @@ class Piecework:
 class Tail:
 	extends Node
 	var ladder: RoomLadder
+	var floor_of: String = ""
+	var floor_from: int = 0
+	var floor_frame: int = 0
+
+	func watch_floor(window: MapWindow) -> void:
+		if window.catalogue == null:
+			return
+		var now: int = Time.get_ticks_msec()
+		if window.current != floor_of:
+			if floor_frame >= 0 and not floor_of.is_empty():
+				print("FLOOR %s never ms=%d frames=%d" % [floor_of, now - floor_from, Engine.get_process_frames() - floor_frame])
+			floor_of = window.current
+			floor_from = now
+			floor_frame = Engine.get_process_frames()
+		if floor_frame < 0:
+			return
+		var view: MapRoomView = window.views.get(floor_of)
+		if view != null and view.rung >= RoomRung.SHELL and not view.plan_pending:
+			print("FLOOR %s laid ms=%d frames=%d" % [floor_of, now - floor_from, Engine.get_process_frames() - floor_frame])
+			floor_frame = -1
 
 	func _init() -> void:
 		name = "LadderTail"
@@ -28,6 +48,7 @@ class Tail:
 
 	func _process(_delta: float) -> void:
 		var window: MapWindow = ladder.window
+		watch_floor(window)
 		if window.layout_pending or window.catalogue == null or window.stepped_now():
 			return
 		var started: int = Time.get_ticks_usec()
