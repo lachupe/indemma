@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b3c1h7piccf4v"
-path="res://.godot/imported/ulmo-floor-mosaic.glb-9b90f48f8a9320f37b2e859328b4122b.scn"
+uid="uid://d4u1q8afd68ew"
+path="res://.godot/imported/ulmo-floor-mosaic.glb-a85b75d2ed8067d0c95eafb77aac2c46.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/fornost_landmarks/ulmo-floor-mosaic.glb"
-dest_files=["res://.godot/imported/ulmo-floor-mosaic.glb-9b90f48f8a9320f37b2e859328b4122b.scn"]
+source_file="res://assets/house_parts/fornost_inlays/ulmo-floor-mosaic.glb"
+dest_files=["res://.godot/imported/ulmo-floor-mosaic.glb-a85b75d2ed8067d0c95eafb77aac2c46.scn"]
 
 [params]
 

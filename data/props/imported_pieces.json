@@ -16853,17 +16853,7 @@
 			"item": 4,
 			"what": "massive rectangular pale stone pedestal bearing a bronze plaque in Arnor Square (3894)"
 		},
-		"fornost_ulmo_floor_mosaic": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/ulmo-floor-mosaic.glb",
-			"width": 3.8,
-			"depth": 3.8,
-			"height": 0.05,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 5,
-			"what": "flat inlaid stone floor mosaic of Ulmo with waves and golden trident in Entrance to the Thermal Baths (3914)"
-		},
+		"fornost_ulmo_floor": {"stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/ulmo-floor-mosaic.glb", "width": 11.6, "depth": 11.6, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 1, "what": "the floor of the thermal baths' entrance, a worn mosaic of small stones: Ulmo with helm and horn among waves, fish and shells, flat in the floor (3914)"},
 		"fornost_oil_winch": {
 			"stand_in": "block",
 			"path": "res://assets/house_parts/fornost_landmarks/oil-winch.glb",

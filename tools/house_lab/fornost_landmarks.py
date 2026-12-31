@@ -83,19 +83,6 @@ def arnor_square_pedestal() -> MeshBuilder:
     return mesh
 
 
-def ulmo_floor_mosaic() -> MeshBuilder:
-    mesh = MeshBuilder()
-    _box(mesh, -1.90, 0.0, -1.90, 1.90, 0.024, 1.90, STONE_LIGHT)
-    _frustum(mesh, 0.0, 0.0, 0.024, 0.032, 1.72, 1.72, WATER_DEEP, 16)
-    _frustum(mesh, 0.0, 0.0, 0.032, 0.038, 1.28, 1.28, WATER_MID, 16)
-    _frustum(mesh, 0.0, 0.0, 0.038, 0.044, 0.76, 0.76, FOAM, 16)
-    _box(mesh, -0.08, 0.044, -1.05, 0.08, 0.050, 1.05, GOLD)
-    _box(mesh, -0.52, 0.044, 0.24, 0.52, 0.050, 0.38, GOLD)
-    _box(mesh, -0.52, 0.044, 0.38, -0.38, 0.050, 0.96, GOLD)
-    _box(mesh, 0.38, 0.044, 0.38, 0.52, 0.050, 0.96, GOLD)
-    return mesh
-
-
 def gatehouse_oil_winch() -> MeshBuilder:
     mesh = MeshBuilder()
     for sx in (-1.05, 0.91):
@@ -209,7 +196,6 @@ def palace_marble_scaffold() -> MeshBuilder:
 PARTS = {
     "library-portico-steps": library_portico_steps,
     "arnor-square-pedestal": arnor_square_pedestal,
-    "ulmo-floor-mosaic": ulmo_floor_mosaic,
     "oil-winch": gatehouse_oil_winch,
     "murder-grate": gatehouse_murder_grate,
     "sanctuary-chandelier": sanctuary_chandelier,

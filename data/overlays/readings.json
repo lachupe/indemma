@@ -4679,7 +4679,7 @@
 			"curated": true,
 			"suppress": ["rug"],
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_ulmo_floor_mosaic"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.05, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F2, 3914 Entrance to the Thermal Baths): \"A mosaic picture of Ulmo, lord of the waters, covers the floor\"."}
+				{"prop": "rug", "pieces": ["fornost_ulmo_floor"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.024, "tint": "none", "evidence": "by hand: FEAT.633, FIX.2476 (Fornost F2, 3914 Entrance to the Thermal Baths): \"A mosaic picture of Ulmo, lord of the waters, covers the floor\"."}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Entrance to the Thermal Baths (3914, fornost), a building: the reception area of the thermal baths; roofed and indoors."
 		},

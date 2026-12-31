@@ -93,7 +93,7 @@ class FornostLandmarksTest(unittest.TestCase):
                 np.testing.assert_allclose(si[1], low, atol=0.001, err_msg=name)
                 np.testing.assert_allclose(si[2], high - low, atol=0.001, err_msg=name)
                 self.assertEqual(si[3], hashlib.sha256(raw).hexdigest()[:16], name)
-                if name.startswith("arnor-crest-") or name in ("ulmo-floor-mosaic", "murder-grate"):
+                if name.startswith("arnor-crest-") or name == "murder-grate":
                     ys = sorted({round(float(y), 4) for y in mesh[0]["vertices"][:, 1] if y > 0.001})
                     self.assertGreaterEqual(ys[0], 0.022, (name, ys))
                 if name.startswith("arnor-crest-"):
