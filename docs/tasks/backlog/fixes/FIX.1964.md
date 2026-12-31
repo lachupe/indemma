@@ -256,3 +256,7 @@ The user, 2026-12-31: "Msas atays an option. Can we improve the flickering in ot
 ## Calmer without MSAA 2026-12-31
 
 Branch fix/1964-plank-slits-1231 @ aba9da3d1d: the grooves of Bree's door leaf are painted in its wood picture instead of cut, and the see-through slits of the house kit's plank leaves are closed. Door pixels that jump away and back in the same eight-step move at 123232: SMAA 138 to 18, MSAA 25 to 7. Gate passed, no bake, reviewed LAND (storage/topics/hardening-1230/review-1964.md). Waits for the user's yes before the hand-over.
+
+## Decision 2026-12-31, painted grooves
+
+The user chose the painted grooves over cut ones (wider grooves, or a second near model) and said: Land.
