@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-31
+
+2026-12-31, main 2081f0838b, rented machine, headless, a walk of 83 steps in Bree and 90 in Moria with Discovery on (tools/long_frames_probe.gd --live --discovery): MapWindow.rebuild_rooms() ran on 76 steps, median 16 to 21 ms, p90 41, most 92 ms, all in the step's frame; the laptop is several times slower. Branch perf/317-renew-beside-1231: the rooms are marked stale and built in steps by the ladder, the old ones stand meanwhile. Logs: storage/topics/discovery-rebuild-1231/.
