@@ -123,7 +123,7 @@ func run() -> void:
 		print("Built in steps: %d rooms handed to a worker, %d laid from its plan, %d finished at once, the main thread's part %.2f ms a room" % [
 			plans.started, plans.laid, plans.finished_at_once, main_usec / 1000.0 / maxi(prints.size(), 1)])
 	prints[FORMAT_KEY] = FORMAT
-	var out: String = HeadlessWorld.argument("out")
+	var out: String = OS.get_environment("OUT") + "/prints.json"
 	if not out.is_empty():
 		var file := FileAccess.open(out, FileAccess.WRITE)
 		file.store_string(JSON.stringify(prints, "\t", true))
