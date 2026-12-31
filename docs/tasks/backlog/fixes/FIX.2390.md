@@ -10,11 +10,12 @@ verification: {"scenario": "The seven named smokes end green on the baked map"}
 topic_plan: "self"
 fast_check: "the seven named smokes"
 deep_check: "landing gate map tier"
-implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac"]
 landed: "9b8aab167d1d 2026-12-30"
 landed_work: "e8766e741776"
+implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "hold", "check": ["warm_held_smoke"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "9b8aab167d1d 2026-12-30", "holders": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 The seven named smokes end green on the baked map"
+stage_note: "Missing to close: a closing verdict (the review of 2026-12-31 by Reviews (Antigravity) says hold) \u00b7 planned: scenario \u00b7 The seven named smokes end green on the baked map"
 ---
 
 # FIX.2390 — Map test reds after 0.6.0, no bake: stale tests and warm-up list (instance_cache, stairs, cover_house_floor, entrance_position, face_rows, props, warm_held)
@@ -52,3 +53,15 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-31 · 7905a77fa8 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 7905a77fa8
+- verdict: hold
+- check: warm_held_smoke
+- source: <storage>/topics/bugfixing-1230/review-357.md
+- holders: Reviews (Antigravity)
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
