@@ -339,7 +339,14 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 	level = storey
 	var known: Dictionary = _gathered.get(key, {})
 	if known.is_empty() and not _known.is_empty() and not TypedRead.dict(_known, "job").has("under_sea"):
+		var began: int = Time.get_ticks_usec()
 		known = other_ways(_known, catalogue, window)
+		var derived: int = Time.get_ticks_usec()
+		var whole: Dictionary = gather_begin(catalogue, overlay, window, space, storey, key)
+		gather_some(whole, -1)
+		var full: Dictionary = gather_end(whole)
+		print("SURROUND ways %s same=%s derived=%.2f full=%.2f" % [space, full["job"]["cache"] == known["job"]["cache"] and full["holes"] == known["holes"],
+			(derived - began) / 1000.0, (Time.get_ticks_usec() - derived) / 1000.0])
 		remember(key, known)
 	if known.is_empty() or not known.has("holes"):
 		var state: Dictionary = _preparing if not _preparing.is_empty() and _preparing["key"] == key \
