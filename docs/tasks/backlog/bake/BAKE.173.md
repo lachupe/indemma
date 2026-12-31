@@ -71,3 +71,7 @@ The user, 2026-12-22 about 18:30: 'If we let it run to the end, it will make res
 ## Audit 2026-12-30
 
 Done: bake/look_ahead.py; it ran on the red bakes of 12-29 and 12-30 and listed their faults. <storage>/bake-improve-1230/audit/A.md
+
+## Closing reason 2026-12-31
+
+On main (bake/look_ahead.py); it ran on 31 December and named the faults after a red step.
