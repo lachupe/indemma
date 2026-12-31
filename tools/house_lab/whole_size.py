@@ -19,6 +19,7 @@ NUMBER = r"([0-9.]+)"
 OWNED = {
     "arranged_most": ("src/runtime/rooms/prop_arrangement.gd", r"const MOST: int = ([0-9]+)"),
     "figure_wide": ("src/runtime/bodies/entity_view.gd", rf"const BODY_WIDTH: float = {NUMBER}"),
+    "flat": ("src/runtime/houses/whole_house.gd", rf"const FLAT: float = {NUMBER}"),
     "figure_high": ("src/runtime/ground/settlement_houses.gd", rf"const FIGURE_HEIGHT: float = {NUMBER}"),
     "entry_reach": ("src/runtime/world/room_occupants.gd", rf"const ENTRY_RADIUS: float = {NUMBER}"),
     "at_door": ("src/runtime/houses/whole_house.gd", rf"const AT_DOOR: float = {NUMBER}"),
@@ -114,6 +115,15 @@ def shown_in(record: dict, stated: dict) -> list[dict]:
     return props_shown.shown_items("", look)
 
 
+def clears_floor(item: dict, name: str) -> bool:
+    """Exact wall pieces hang from their base. Keep anything within reach of the player in the fit."""
+    if not item.get("pieces"):
+        return False
+    if item.get("anchor") == "wall":
+        return float(item.get("up", 0.0)) >= numbers()["figure_high"]
+    return item.get("anchor") == "floor" and name == "rug" and 0.0 < float(item.get("height", 0.0)) <= numbers()["flat"]
+
+
 def things_of(record: dict, form: dict) -> list[Thing]:
     found = []
     shown = shown_in(record, hand_rooms().get(form.get("key", ""), {}))
@@ -121,7 +131,7 @@ def things_of(record: dict, form: dict) -> list[Thing]:
     for item in shown:
         name, _, side = item["prop"].partition("@")
         name = name.split(":")[0]
-        if name in OFF_FLOOR or ("at" in item and "size" not in form):
+        if name in OFF_FLOOR or clears_floor(item, name) or ("at" in item and "size" not in form):
             continue
         spec = catalogue().get(name, {})
         pieces = spec.get("pieces", [])

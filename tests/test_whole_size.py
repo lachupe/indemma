@@ -103,6 +103,18 @@ class Sizes(unittest.TestCase):
         self.assertEqual([thing.name for thing in whole_size.things_of(record, BARE)], ["bed"])
         self.assertEqual([thing.name for thing in whole_size.things_of(record, HOME)], ["trough", "bed"])
 
+    def test_exact_wall_pieces_overhead_and_flat_rugs_take_no_floor(self):
+        height, flat = whole_size.numbers()["figure_high"], whole_size.numbers()["flat"]
+        jar = {"prop": "pot", "anchor": "wall", "side": "east", "along": 0.4, "up": height, "pieces": ["jar"], "height": 0.25}
+        rug = {"prop": "rug", "anchor": "floor", "at": [0.0, 0.0], "pieces": ["woven"], "height": flat}
+
+        def counted(*items):
+            return [thing.name for thing in whole_size.things_of({"look": {"hand": list(items)}}, HOME)]
+
+        self.assertEqual(counted(jar, rug, {"prop": "stove@east"}), ["stove"])
+        self.assertEqual(counted(dict(jar, up=height - 0.1), dict(rug, height=flat + 0.1)), ["pot", "rug"])
+        self.assertEqual(counted(dict(jar, pieces=[]), dict(rug, pieces=[])), ["pot", "rug"])
+
     def test_a_sized_home_makes_room_for_every_counted_bed_on_its_wall(self):
         def furniture(count: int, **extra) -> list[Thing]:
             return whole_size.things_of({"look": {"baked_props": [{"prop": "bed@west", "n": count, **extra}, {"prop": "table@west"}]}}, HOME)
