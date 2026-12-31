@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "The doored stair is planned as steps, not as a ladder"}
+topic_plan: "self"
+fast_check: "Python tests of ground_placed"
+deep_check: "quick_gate --landing"
 ---
 
 # FIX.2469 — A stair behind a door between two rock rooms on one storey becomes a ladder
