@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "A figure over the floor opening above an open flight stands on the step there; beside the opening it stands on the floor"}
+topic_plan: "self"
+fast_check: "stairs_in_sight_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2419 — Figures crossing the open stair in the floor of 5424, 5425 and 95860 hover at floor height
@@ -22,8 +25,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A figure over the floor opening above an open flight stands on the step there, and stays there when grounded again.
+- Beside the opening it stands on the floor.
 
 ## Validation
 
