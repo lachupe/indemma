@@ -37,3 +37,7 @@ Implemented: nothing yet
 Validation: none
 Next action: wait for the bake split to finish, then take it in the track's order
 Blockers / unverified: the bake split (docs/plan/bake-track.md)
+
+## Closing reason 2026-12-31
+
+Overtaken: seen on release 0.2.0 on 12 December, before the loading was rebuilt. The cause was never found. The user's slowdown on Windows after Noc (30 December) is looked at separately with new frame records; open a new ticket if a current release still loads slowly there.
