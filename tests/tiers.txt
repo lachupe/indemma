@@ -1065,3 +1065,4 @@ batch_poses_smoke fast
 hidden_flight_smoke map
 stairs_in_sight_smoke map
 stair_trunks_smoke map
+cave_cap_ways_smoke fast
