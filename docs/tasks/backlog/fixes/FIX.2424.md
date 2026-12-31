@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "Observed outcome"}
+topic_plan: "self"
+fast_check: "ceiling_halls_smoke"
+deep_check: "shape count over all rooms"
 ---
 
 # FIX.2424 — A room read into a great hall keeps the hall's height though another room stands over it: its vault can be cut away as in 51 of Dum Khazdul
@@ -22,8 +25,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A room read into a shared vault with a room over it has its ceiling under that floor (ceiling_halls_smoke).
+- A room with no room over it keeps its shape; the changed rooms are counted before and after.
 
 ## Validation
 
