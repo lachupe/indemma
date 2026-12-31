@@ -12,36 +12,39 @@ verification: {}
 # FIX.2470 — Tharbad: field walls stand before planned houses, and a planned house can vanish without a word
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-31, House kit track: "So, how do we fix all of this? [...] b) properly assigning walls? c) fixing the 5 cities?"; on closed sides: "some humaine side blocking entrance visually, if ther eis none". This ticket is the city Tharbad.
+Outcome: where a planned house stands on a closed side of a Tharbad street, no low field wall is laid in front of it; a planned house whose lot is lost says so in the log.
+Not here: the town wall on the planned houses at 11499 east, 11523 west and 11527 east (bake/side_pieces/city_ring.py); the crown of the inn 11532 and 11533 (bake/layout_py/map_buildings.py describe()); the wall owner rule (FIX.2463, FIX.2468).
+Depends on: none
+Constraints: `held_by` "house" of data/overlays/sides_hand.json (FIX.1632): the side stays closed, only the drawing goes.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: planned houses are data/house_kit/street_plots.json; no row in docs/contracts/facts.json.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After a bake, 11520 south, 11517 west and 11507 north carry no low wall piece and stay closed.
+- No other side of Tharbad changes and no way is closed.
+- A planned house that is not built gives a warning with room, side and reason.
+- A test fails when a room or a way takes the lot of a planned house.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- tests/test_street_plots.py: the lot, storeys and ways of every planned house, from committed data.
+- tests/test_side_houses_held.py: the held sides of block E.
+- Visual: 11520, 11517 and 11507 after a bake.
+- Open: ground and water of a lot are only known in the game; a game smoke over the ten plots would cover them.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Side by side decisions: storage/topics/bree-check-1231/tharbad/DECISIONS.tsv.
+- In memory with the bake's own side pass (side_frames.lay): only the three sides changed of 242, no failures.
+- The houses are drawn 13.6 m wide on 16 m, so 1.2 m stays free at each end, as at the blocks held before.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-31
+Commit: branch fix/walls-tharbad-1231
+Implemented: hand line tharbad-house-fills-block-e, warning in street_plot(), tests/test_street_plots.py
+Validation: Python tests, ruff and gdlint; no bake, no Godot run
+Next action: gate and bake, then look at the three rooms
+Blockers / unverified: the warning and the picture in the game
