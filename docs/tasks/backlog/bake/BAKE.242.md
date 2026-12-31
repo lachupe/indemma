@@ -53,3 +53,7 @@ Found while building BAKE.240, by reading: side_kits.bounds() is a memo that swa
 ## Note 2026-12-31
 
 The user, 31 December 2026, on this ticket ("A model change can go unnoticed"): "I'd implement this as a warning, max". So a piece whose stored list of model sizes differs never stops a package or bake; the rehearsal says it as a warning, and no bake is run for it.
+
+## Note 2026-12-31
+
+Checked: the warning the user allows at most is there already. Since 48760d0895 (22 December) the preflight only warns when the rehearsal's results differ; only a step that fails stops it. In bake1231b the preflight stopped at 11:35 for the bake checks frame_water and bridge_water and two Python tests, not for this difference. So nothing is to be built for the warning. The cause (side_kits.bounds() is a memo, a hit skips READ.add) stays open at P3: mend it only when step 7s is changed anyway, never with a bake of its own.
