@@ -12,7 +12,7 @@ topic_plan: "self"
 fast_check: "face_opening_smoke"
 deep_check: "stairs_in_sight_smoke, hidden_flight_smoke, one picture run"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/2485-stair-dark-0101"
 worktree: "mume3d-bf-2426"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/2485-stair-dark-0101", "started": "2026-12-31T18:27:39Z"}
