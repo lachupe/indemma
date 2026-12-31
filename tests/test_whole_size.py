@@ -55,23 +55,48 @@ class Sizes(unittest.TestCase):
     def test_a_size_without_its_words_or_a_reason_is_refused(self):
         for said in ({"size": {"is": "small"}}, {"body": {"is": whole_size.square(9.0)._asdict()}}):
             with self.subTest(said=said), self.assertRaisesRegex(whole_plan.NoPlan, "needs the words"):
-                whole_size.sized({**BARE, **said}, CELL, [DOOR], [], [], "")
+                whole_size.sized({**BARE, **said}, CELL, [DOOR], [], [], {})
 
-    def test_a_stated_size_below_the_least_is_refused_and_one_far_from_its_like_is_flagged(self):
-        def stated(side: float, things: list[Thing]) -> whole_size.Sized:
-            return whole_size.sized({**BARE, "body": {"is": whole_size.square(side)._asdict(), "ours": "made up"}}, CELL, [DOOR], [], things, "")
-
+    def test_a_stated_size_below_the_least_is_refused(self):
         with self.assertRaisesRegex(whole_plan.NoPlan, "below the least"):
-            stated(4.0, [TABLE, BED])
-        self.assertTrue(stated(13.0, []).far)
-        self.assertFalse(stated(8.4, []).far)
+            whole_size.sized({**BARE, "body": {"is": whole_size.square(4.0)._asdict(), "ours": "made up"}}, CELL, [DOOR], [], [TABLE, BED], {})
 
-    def test_a_small_house_is_never_below_the_least_and_a_plain_one_keeps_its_cell(self):
-        small = {**BARE, "size": {"is": "small", "ours": "made up"}}
-        self.assertEqual(whole_size.sized(small, CELL, [DOOR], [], [], "").side, 8.4)
-        crowded = [Thing(f"heap{i}", 1.6, 0.0, "wall") for i in range(7)]
-        self.assertGreater(whole_size.sized(small, CELL, [DOOR], [], crowded, "").side, 8.4)
-        self.assertIsNone(whole_size.sized(BARE, CELL, [DOOR], [], [TABLE], "").body)
+    def small(self, things: list[Thing], kind: str = "hut", word: str = "small") -> whole_size.Sized:
+        return whole_size.sized({**HOME, "kind": {"is": kind}, "size": {"is": word, "ours": "made up"}}, CELL, [DOOR], [], things, {})
+
+    def test_houses_of_one_class_that_hold_unlike_things_differ_in_size(self):
+        crowd = [TABLE, BED, *[Thing(f"heap{i}", 1.4, 0.0, "wall") for i in range(5)]]
+        self.assertGreater(self.small(crowd, "tavern").side, self.small([BED], "tavern").side)
+
+    def test_an_empty_house_is_sized_for_what_its_kind_is_for(self):
+        self.assertEqual({thing.name for thing in whole_size.of_its_kind([], "hut")}, {"bed", "table"})
+        self.assertEqual([thing.name for thing in whole_size.of_its_kind([BED], "hut")], ["bed", "table"])
+        self.assertEqual({thing.name for thing in whole_size.of_its_kind([], "shop")}, {"counter", "shelf"})
+        empty, barren = self.small([]), self.small([], "tavern")
+        self.assertGreater(empty.use, barren.use)
+
+    def test_the_size_is_what_walls_or_use_need_and_tiny_words_only_take_less_room_to_walk(self):
+        full, tight = self.small([TABLE, BED], "shack"), self.small([TABLE, BED], "shack", "tiny")
+        for found in (full, tight):
+            self.assertGreaterEqual(found.side, found.walls)
+            self.assertGreaterEqual(found.side, found.use + 2 * found.allowance - 1e-6)
+        self.assertLess(tight.allowance, full.allowance)
+        self.assertLessEqual(tight.side, full.side)
+
+    def test_a_plain_house_keeps_its_cell(self):
+        self.assertIsNone(whole_size.sized(BARE, CELL, [DOOR], [], [TABLE], {}).body)
+
+    def test_a_house_far_from_the_others_of_its_words_is_flagged(self):
+        found = {str(side): whole_size.Sized(whole_size.square(side), side, "small", side, side, 1.2) for side in (8.4, 8.6, 13.0)}
+        self.assertEqual(whole_size.far(found), ["13.0"])
+
+    def test_no_finished_size_is_typed_in_the_rules(self):
+        rules = whole_plan.words()["rules"]
+        self.assertNotIn("sizes", rules)
+        self.assertEqual(set(rules["allowance"]["is"]), set(rules["small sizes"]["is"]))
+        self.assertTrue(all(value < 2.0 for value in rules["allowance"]["is"].values()))
+        for row in rules["function"]["is"].values():
+            self.assertTrue(all(name in whole_size.catalogue() for slot in row["holds"] for name in slot))
 
 
 if __name__ == "__main__":

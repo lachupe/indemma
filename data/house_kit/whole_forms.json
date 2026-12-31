@@ -1,8 +1,9 @@
 {
  "schema": "whole-forms-2",
  "rules": {
-  "small sizes": {"is": ["tiny", "small"], "ours": "the words that make a house less than its whole room"},
-  "sizes": {"is": {"tiny": 8.4, "small": 8.4, "plain": 0, "large": 0}, "ours": "metres inside, never below the least; 0 is the whole room, as every other room of the game is; tiny words get the common small floor too, an inside being a place of its own with no reason to be tight"},
+  "small sizes": {"is": ["tiny", "small"], "ours": "a house of these is sized by what it holds and its walls, never one size for all; every other keeps its whole room"},
+  "allowance": {"is": {"tiny": 0.9, "small": 1.2}, "ours": "metres kept free along each wall beyond what the things need, a walk of its own round them: a figure and as much again to turn and pass, three quarters of that where the words say tiny"},
+  "function": {"is": {"dwelling": {"kinds": ["farmhouse", "cabin", "cottage", "home", "house", "hut", "shack", "hideaway", "shelter", "building"], "holds": [["bed", "bedroll", "hay"], ["table"]]}, "shop": {"kinds": ["shop"], "holds": [["counter"], ["shelf", "bread_shelf"], ["shelf", "bread_shelf"]]}, "store": {"kinds": ["barn", "shed"], "holds": [["hay"], ["tool_rack", "stall"]]}}, "ours": "a house is sized for what its kind is for, also where its room has little: each row is met by any one of its things, hay being a bed in a dwelling; only the size counts them, nothing is drawn that the room does not have"},
   "windows": {"is": {"kinds": ["farmhouse", "cabin", "cottage", "home", "house", "hut", "shop", "shelter", "tavern"], "under the eaves": 2, "gable end": 1}, "ours": "one rule for every house: people live behind windows, beasts and tools do not; a wall under the eaves has two, a gable end one; in a small house they keep clear of the middle of the wall, where a doorway and its frame stand, the two at one distance from it and a single one to the right hand of whoever looks from outside; the wall of the hearth, the wall of the shelves and a wall shared with the next room have none; where the words count the windows, the house has what they say"}
  },
  "houses": {

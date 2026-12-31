@@ -5,6 +5,7 @@ import functools
 import json
 import math
 import re
+import statistics
 from collections import deque
 from pathlib import Path
 from typing import NamedTuple
@@ -349,43 +350,85 @@ def least(form: dict, ways: list[Way], kept: list[Way], things: list[Thing], fur
     return searched(json.dumps(form, sort_keys=True), tuple(ways), tuple(kept), tuple(things), furniture, solids)
 
 
+def of_its_kind(things: list[Thing], kind: str) -> list[Thing]:
+    """What the sizing counts in a house: what the room has, and what its kind is for where the room lacks it. Nothing here is drawn."""
+    wanted = next((row["holds"] for row in whole_plan.rule("function").values() if kind in row["kinds"]), [])
+    left, made = [thing.name for thing in things], list(things)
+    for slot in wanted:
+        held = next((name for name in slot if name in left), None)
+        if held:
+            left.remove(held)
+        else:
+            made += things_of({"look": {"baked_props": [{"prop": slot[0]}]}}, {})
+    return made
+
+
+def walls_of(form: dict, ways: list[Way], kept: list[Way]) -> float:
+    """The least side whose walls carry their doorways and windows with a pier beside them."""
+    side = FIRST
+    while side <= LAST + 1e-6:
+        try:
+            Room(form, square(side), ways, kept)
+            return round(side, 1)
+        except whole_plan.NoPlan:
+            side += STEP
+    raise whole_plan.NoPlan(f"no wall up to {LAST} m carries its doorways and windows")
+
+
 class Sized(NamedTuple):
     body: Body | None
     side: float
     word: str
-    far: bool
+    walls: float = 0.0
+    use: float = 0.0
+    allowance: float = 0.0
 
 
-def sized(form: dict, cell: tuple[float, float], ways: list[Way], kept: list[Way], things: list[Thing], furniture: str, solids: tuple[Block, ...] = ()) -> Sized:
-    """The body of a room: the place its words take among its comparables, never below the least; None is the whole cell."""
+def sized(form: dict, cell: tuple[float, float], ways: list[Way], kept: list[Way], things: list[Thing], record: dict, solids: tuple[Block, ...] = ()) -> Sized:
+    """The body of a room. A small one is as large as its walls need or its use does, with room to walk round what it holds; None is the whole cell."""
     stated, word = form.get("body"), whole_plan.choice(form, "size", "plain")
     said = form.get("body" if stated else "size", {})
     if (stated or "size" in form) and not any(said.get(how) for how in ("words", "ours", "elsewhere")):
         raise whole_plan.NoPlan("a size that is not the plain one needs the words that give it, or a reason")
-    ladder = whole_plan.rule("sizes")
-    if word not in ladder:
+    if word not in ("plain", "large", *whole_plan.rule("small sizes")):
         raise whole_plan.NoPlan(f"no size is called {word}")
+    kind = form["kind"]["is"]
 
-    def failed(body: Body) -> str:
-        return fault(form, body, ways, kept, things, furniture, solids)
+    def failed(body: Body, held: list[Thing]) -> str:
+        return fault(form, body, ways, kept, held, furniture_of(record, kind, held), solids)
 
     if stated:
         body = Body(**stated["is"])
-        found = failed(body)
+        found = failed(body, things)
         if found:
             raise whole_plan.NoPlan(f"the stated size is below the least: {found}")
-        side = round(min(body.size) - 2 * whole_plan.WALL, 2)
-        usual = ladder[word] or ladder["small"]
-        return Sized(body, side, word, abs(side - usual) > FAR * usual)
-    if not ladder[word]:
+        return Sized(body, round(min(body.size) - 2 * whole_plan.WALL, 2), word)
+    if word not in whole_plan.rule("small sizes"):
         side = round(min(cell) * whole_plan.CELL + 2 * (whole_plan.STANDS_OUT - whole_plan.WALL), 2)
-        found = failed(square(side))
+        found = failed(square(side), things)
         if found:
             raise whole_plan.NoPlan(f"the room is too small for what it holds: {found}")
-        return Sized(None, side, word, False)
-    side = ladder[word]
-    while found := failed(square(side)):
+        return Sized(None, side, word)
+    held = of_its_kind(things, kind)
+    walls, allowance = walls_of(form, ways, kept), whole_plan.rule("allowance")[word]
+    use = least({**form, "windows": {"is": {}}}, ways, kept, held, furniture_of(record, kind, held), solids).side
+    side = round(max(walls, use + 2 * allowance), 1)
+    while found := failed(square(side), held):
         if side >= LAST:
             raise whole_plan.NoPlan(f"no inside size up to {LAST} m holds it: {found}")
         side = round(side + STEP, 1)
-    return Sized(square(side), side, word, side > ladder[word] * (1 + FAR))
+    return Sized(square(side), side, word, walls, use, allowance)
+
+
+def far(found: dict[str, Sized]) -> list[str]:
+    """The rooms far from the middle size of the small houses called as they are."""
+    small = whole_plan.rule("small sizes")
+    computed = {word: [row.side for row in found.values() if row.body and row.walls and row.word == word] for word in small}
+    every = [side for sides in computed.values() for side in sides]
+    flagged = []
+    for room, row in found.items():
+        if row.body and every:
+            usual = statistics.median(computed.get(row.word) or every)
+            if abs(row.side - usual) > FAR * usual:
+                flagged.append(room)
+    return flagged

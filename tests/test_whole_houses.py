@@ -162,12 +162,6 @@ class WholeHouses(unittest.TestCase):
                 self.assertIsNotNone(said, words)
                 self.assertEqual(sum(form["windows"]["is"].values()), COUNT_OF[said[1]])
 
-    def test_the_homes_made_smaller_are_all_made_smaller_alike(self):
-        forms = whole_plan.forms()
-        homes = [room for room, form in forms.items() if "size" in form and any(row["part"] == "blind_glass" for row in self.plans[room]["miniature_ground"])]
-        self.assertGreater(len(homes), 1)
-        self.assertEqual(len({tuple(self.plans[room]["body"]) for room in homes}), 1)
-
     def test_the_tiny_shack_at_its_old_floor_is_refused(self):
         site, room = whole_houses.from_bake(), "14358"
         with self.assertRaisesRegex(whole_houses.NoHouse, "below the least"):

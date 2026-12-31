@@ -111,9 +111,9 @@ class Site:
         return shown, kept, things, whole_size.furniture_of(self.records[room], form["kind"]["is"], things), solids_of(self.size(room), self.ends.get(room, {}))
 
     def size_of(self, room: str, form: dict) -> whole_size.Sized:
-        shown, kept, things, furniture, solids = self.demands(room, form)
+        shown, kept, things, _, solids = self.demands(room, form)
         try:
-            return whole_size.sized(form, self.size(room), shown, kept, things, furniture, solids)
+            return whole_size.sized(form, self.size(room), shown, kept, things, self.records[room], solids)
         except whole_plan.NoPlan as found:
             raise NoHouse(f"{room}: {found}") from None
 
@@ -215,9 +215,8 @@ def main() -> None:
     laid_town.WORLD = given.world
     site = from_bake()
     files = site.files()
-    for room, found in site.sized.items():
-        if found.far:
-            print(f"far from its comparables: {room} is {found.side} m inside, called {found.word}")
+    for room in whole_size.far(site.sized):
+        print(f"far from its comparables: {room} is {site.sized[room].side} m inside")
     wrong = stale(files)
     if given.check:
         if wrong:
