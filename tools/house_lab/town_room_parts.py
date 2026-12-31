@@ -4,7 +4,7 @@ import argparse
 import json
 import math
 from collections.abc import Callable
-from itertools import pairwise
+from itertools import combinations, pairwise
 from pathlib import Path
 
 import numpy as np
@@ -1205,6 +1205,251 @@ SEEPAGES = {
         name, ROW_STONES, ((((9.62, 2.83), (9.88, 2.73), (10.27, 2.8), (10.63, 2.7), (10.86, 2.73)), 0.01), (((9.88, 2.73), (9.83, 2.5)), 0.007)),
         ((9.83, 2.52, 1.62, 0.08), (10.28, 2.79, 1.2, 0.12), (10.68, 2.7, 1.96, 0.07)))}
 PARTS |= {**DAMPS, **SEEPAGES}
+
+
+def hull(points) -> list:
+    spots, faces = np.asarray(points, float), []
+    for ids in combinations(range(len(spots)), 3):
+        a, b, c = spots[list(ids)]
+        out = np.cross(b - a, c - a)
+        long = np.linalg.norm(out)
+        if long < 1e-9:
+            continue
+        sides = (spots - a) @ (out / long)
+        if sides.max() < 1e-7:
+            faces.append((spots[list(ids)], out))
+        elif sides.min() > -1e-7:
+            faces.append((spots[list(ids)], -out))
+    return faces
+
+
+def stepped(tone, by: float) -> tuple:
+    return tuple(c * round(by * 16) / 16 for c in tone)
+
+
+def rock(made: Maker, at, size, tone, turn=0.0, lean=0.0, broken=0.28) -> None:
+    corners = [np.array((x, y, z)) * [1.0 - made.rng.uniform(0.0, broken) for _ in range(3)] for x in (-0.5, 0.5) for y in (-0.5, 0.5) for z in (-0.5, 0.5)]
+    bulges = [np.eye(3)[axis] * way * made.rng.uniform(0.5, 0.56) + [made.rng.uniform(-0.12, 0.12) for _ in range(3)] for axis in range(3) for way in (-1, 1)]
+    spots = np.array([*corners, *bulges]) * np.asarray(size, float)
+    cos, sin = math.cos(lean), math.sin(lean)
+    spots = spots @ np.array(((cos, sin, 0.0), (-sin, cos, 0.0), (0.0, 0.0, 1.0)))
+    cos, sin = math.cos(turn), math.sin(turn)
+    spots = spots @ np.array(((cos, 0.0, -sin), (0.0, 1.0, 0.0), (sin, 0.0, cos))) + np.asarray(at, float)
+    for face, out in hull(spots):
+        made.patch(face, out, stepped(tone, made.rng.uniform(0.8, 1.05) + 0.16 * float(unit(out)[1])))
+
+
+def broken_beam(made: Maker, a, b, wide, tone=WEATHERED) -> None:
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    made.beam(a, b, wide, tone, 4)
+    way = unit(b - a)
+    side = unit(np.cross(way, (0.0, 1.0, 0.0) if abs(way[1]) < 0.9 else (1.0, 0.0, 0.0)))
+    lift = np.cross(way, side)
+    for _ in range(5):
+        foot = b + (side * made.rng.uniform(-0.6, 0.6) + lift * made.rng.uniform(-0.6, 0.6)) * wide
+        made.beam(foot - way * 0.05, foot + way * made.rng.uniform(0.12, 0.34), wide * made.rng.uniform(0.14, 0.26), SPLINTERED, 3)
+
+
+SPLINTERED, PACKED, FALLEN = (0.3, 0.215, 0.13), (0.125, 0.092, 0.06), (0.25, 0.24, 0.22)
+SHAFT, CHUTE_FALL, CHUTE_DEEP, THROAT = 0.69, 2.3, 4.0, 0.09
+CHUTE_WATER, CHUTE_FOAM, CHUTE_DARK = (0.07, 0.1, 0.095), (0.42, 0.46, 0.43), (0.006, 0.009, 0.009)
+SPRING, END_WIDE, END_OVER = 4.15, 7.7, 0.12
+
+
+def chute_water(name: str) -> Maker:
+    made = Maker(name)
+    turns, shares = np.linspace(0.0, math.tau, 65), np.linspace(0.0, 1.0, 11)
+
+    def spot(turn, share):
+        reach = SHAFT / max(abs(math.cos(turn)), abs(math.sin(turn)))
+        r = THROAT + (reach - THROAT) * share
+        ripple = 0.03 * math.sin(5.0 * turn + 9.0 * share) * math.sin(math.pi * share)
+        return np.array((r * math.cos(turn), -CHUTE_FALL * turn / math.tau - 0.35 * (1.0 - share) ** 2 + ripple, -r * math.sin(turn)))
+
+    def look(turn, share):
+        crest = max(0.0, math.sin(3.0 * turn + 7.0 * share)) ** 2
+        foam = round(4.0 * crest * share ** 0.5 * (1.0 - 0.45 * turn / math.tau)) / 4.0
+        dark = round(6.0 * max(0.0, 1.0 - 1.5 * share) + 1.5 * turn / math.tau) / 7.5
+        return mixed(mixed(CHUTE_WATER, CHUTE_FOAM, 0.8 * foam), CHUTE_DARK, dark)
+
+    def out(turn, share):
+        along, across = spot(turn + 0.01, share) - spot(turn - 0.01, share), spot(turn, share + 0.01) - spot(turn, share - 0.01)
+        way = np.cross(along, across)
+        return way if way[1] > 0.0 else -way
+
+    for a, b in pairwise(turns):
+        for s, t in pairwise(shares):
+            ring = [(a, s), (b, s), (b, t), (a, t)]
+            made.smooth([spot(*each) for each in ring], [out(*each) for each in ring], [look(*each) for each in ring])
+        way = (-math.cos((a + b) / 2), 0.0, math.sin((a + b) / 2))
+        high, low = spot(a, 0.0), spot(b, 0.0)
+        made.patch([high, low, (low[0], -CHUTE_DEEP, low[2]), (high[0], -CHUTE_DEEP, high[2])], way, CHUTE_DARK)
+    for s, t in pairwise(shares):
+        marks = np.linspace(0.0, 1.0, 5)
+        for u, v in pairwise(marks):
+            ring = [mixed(spot(0.0, share), spot(math.tau, share), fall) for share, fall in ((s, u), (t, u), (t, v), (s, v))]
+            strand = CHUTE_FOAM if made.rng.random() < 0.35 * t else CHUTE_WATER
+            made.patch(ring, (0.0, 0.0, 1.0), mixed(strand, CHUTE_DARK, 0.25 * round(4 * max(0.0, 0.8 * u + 0.5 - s))))
+    return made
+
+
+def chute_lip(name: str) -> Maker:
+    made = Maker(name)
+    rng = made.rng
+    for side in ("north", "west", "south"):
+        for k in range(4):
+            along, deep = -0.93 + 0.62 * k + rng.uniform(-0.07, 0.07), rng.uniform(0.42, 0.85)
+            back = {"north": 0.22, "west": 0.3, "south": 0.06}[side]
+            high = 0.24 + back * rng.uniform(0.2, 1.0) + (0.2 if side != "south" and k == 1 else 0.0)
+            middle = SHAFT - 0.06 + deep / 2
+            at = {"north": (along, -middle), "south": (along, middle), "west": (-middle, along)}[side]
+            turn = (0.0 if side != "west" else math.pi / 2) + rng.uniform(-0.12, 0.12)
+            rock(made, (at[0], high / 2 - 0.03, at[1]), (0.84, high, deep), stepped(FALLEN, rng.choice((0.82, 0.94, 1.06))), turn, rng.uniform(-0.12, 0.12), 0.34)
+    for k in range(5):
+        z = -0.92 + 0.46 * k + rng.uniform(-0.05, 0.05)
+        rock(made, (SHAFT + 0.24 + rng.uniform(-0.02, 0.06), 0.03, z), (rng.uniform(0.42, 0.56), 0.14, 0.6), stepped(FALLEN, rng.choice((0.82, 0.94, 1.06))), rng.uniform(-0.2, 0.2), 0.0, 0.34)
+    for k in range(9):
+        turn = -1.35 + k * 0.34 + rng.uniform(-0.1, 0.1)
+        marks = [np.array((r * math.cos(turn + bend), 0.012, -r * math.sin(turn + bend))) for r, bend in ((1.05, 0.0), (1.4, rng.uniform(-0.1, 0.1)), (1.75, rng.uniform(-0.1, 0.1)), (rng.uniform(1.95, 2.4), 0.0))]
+        across = np.array((math.sin(turn), 0.0, math.cos(turn)))
+        for (p, wide), (q, thin) in pairwise(zip(marks, (0.035, 0.026, 0.016, 0.003), strict=True)):
+            made.patch([p - across * wide, q - across * thin, q + across * thin, p + across * wide], (0.0, 1.0, 0.0), CHUTE_DARK)
+    return made
+
+
+def snagged_rocks(name: str) -> Maker:
+    made = Maker(name)
+    rng = made.rng
+    tips = []
+    for x, z, wide, high, lean in ((0.0, -0.1, 0.5, 0.86, 0.16), (-0.42, 0.06, 0.46, 0.58, -0.22), (0.4, 0.1, 0.42, 0.66, 0.26), (0.08, 0.38, 0.4, 0.34, 0.1), (-0.22, -0.36, 0.46, 0.44, -0.1), (0.52, -0.28, 0.34, 0.3, 0.0)):
+        ring = [(x + wide * (0.42 + rng.uniform(0.0, 0.14)) * math.cos(math.tau * k / 6), rng.uniform(-0.03, 0.0), z + wide * (0.42 + rng.uniform(0.0, 0.14)) * math.sin(math.tau * k / 6)) for k in range(6)]
+        waist = [(x + lean * high * 0.5 + wide * rng.uniform(0.24, 0.4) * math.cos(math.tau * (k + 0.4) / 5), high * rng.uniform(0.4, 0.62), z + wide * rng.uniform(0.24, 0.4) * math.sin(math.tau * (k + 0.4) / 5)) for k in range(5)]
+        tip = np.array((x + lean * high, high, z))
+        tips.append(tip)
+        for face, out in hull([*ring, *waist, tip, tip + (0.05, -0.05, 0.03)]):
+            made.patch(face, out, stepped(FALLEN, rng.uniform(0.78, 1.05) + 0.14 * float(unit(out)[1])))
+    for tip, tone, wide, long, turn in ((tips[0], FADED, 0.17, 0.52, 0.5), (tips[1], (0.12, 0.13, 0.16), 0.13, 0.36, 2.2), (tips[2], (0.2, 0.085, 0.06), 0.15, 0.42, 1.2)):
+        way, side = np.array((math.cos(turn), 0.0, math.sin(turn))), np.array((-math.sin(turn), 0.0, math.cos(turn)))
+        lines = []
+        for k, share in enumerate(np.linspace(-0.3, 1.0, 9)):
+            heart = tip + way * (0.06 + 0.3 * share if share > 0.0 else 0.2 * share) + np.array((0.0, 0.035 - (long * share ** 1.4 if share > 0.0 else 0.35 * -share), 0.0))
+            heart = heart + way * 0.025 * math.sin(4.0 * k)
+            reach = wide * (0.62 + 0.38 * math.sin(math.pi * (k + 1) / 10)) * rng.uniform(0.8, 1.1)
+            lines.append((heart - side * reach / 2, heart + side * reach / 2))
+        for (a, b), (c, d) in pairwise(lines):
+            shade = stepped(tone, rng.uniform(0.85, 1.12))
+            out = np.cross(b - a, c - a)
+            out = out if out @ (way + (0.0, 0.6, 0.0)) > 0.0 else -out
+            made.patch([a, b, d, c], out, shade)
+            made.patch([(a - unit(out) * 0.006), (b - unit(out) * 0.006), (d - unit(out) * 0.006), (c - unit(out) * 0.006)], -out, shade)
+        a, b = lines[-1]
+        for start, end, drop in ((0.0, 0.3, 0.12), (0.38, 0.6, 0.06), (0.68, 1.0, 0.16)):
+            p, q = a + (b - a) * start, a + (b - a) * end
+            low = (p + q) / 2 + np.array((0.0, -drop, 0.0)) + way * 0.015
+            low[1] = max(low[1], 0.02)
+            for look in (way, -way):
+                made.patch([p, q, low], look + (0.0, 0.01, 0.0), tone)
+    return made
+
+
+def under_vault(x: float, rise: float) -> float:
+    return SPRING + rise * math.cos(min(abs(x) / 8.0, 1.0) * math.pi / 2) ** 0.55 + END_OVER
+
+
+def sealed(made: Maker, rise: float, foot: float, head: float, rough: float, tones) -> Callable:
+    across, up = np.linspace(-END_WIDE, END_WIDE, 34), np.linspace(0.0, 1.0, 14)
+    grid = [[(x, under_vault(x, rise) * s, foot + (head - foot) * s ** 0.75 + made.rng.uniform(-rough, rough)) for s in up] for x in across]
+    for i, j in ((i, j) for i in range(len(across) - 1) for j in range(len(up) - 1)):
+        a, b, c, d = grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]
+        for face in ((a, b, c), (a, c, d)) if (i + j) % 2 else ((a, b, d), (b, c, d)):
+            out = np.cross(np.subtract(face[1], face[0]), np.subtract(face[2], face[0]))
+            made.patch(face, out if out[2] > 0.0 else -out, stepped(made.rng.choice(tones), made.rng.uniform(0.84, 1.1)))
+    for p, q in pairwise([line[-1] for line in grid]):
+        made.patch([p, q, (q[0], q[1], 0.0), (p[0], p[1], 0.0)], (0.0, 1.0, 0.0), tones[0])
+        made.patch([(p[0], 0.0, 0.0), (q[0], 0.0, 0.0), (q[0], q[1], 0.0), (p[0], p[1], 0.0)], (0.0, 0.0, -1.0), tones[0])
+    for line, way in ((grid[0], -1.0), (grid[-1], 1.0)):
+        for p, q in pairwise(line):
+            made.patch([(p[0], p[1], 0.0), p, q, (q[0], q[1], 0.0)], (way, 0.0, 0.0), tones[0])
+
+    def surface(x, share):
+        return np.array((x, under_vault(x, rise) * share, foot + (head - foot) * share ** 0.75))
+
+    return surface
+
+
+def packed_fall(name: str) -> Maker:
+    made = Maker(name)
+    rng = made.rng
+    surface = sealed(made, 1.3, 2.1, 0.75, 0.1, (PACKED, PACKED, EARTH, (0.16, 0.122, 0.082)))
+    for k in range(120):
+        x, share = -7.2 + 14.4 * ((k * 0.618) % 1.0), min(0.96, 0.03 + 0.95 * ((k + 0.5) / 120) ** 1.25)
+        size = rng.uniform(0.35, 1.15) * (1.15 - 0.45 * share)
+        shape = (size * rng.uniform(0.9, 1.5), size * rng.uniform(0.55, 0.9), min(size * rng.uniform(0.7, 1.0), 0.8))
+        at = surface(x, share)
+        at[1] = min(max(at[1], shape[1] * 0.35), under_vault(x, 1.3) - 0.2)
+        rock(made, at, shape, FALLEN, rng.uniform(-0.7, 0.7), rng.uniform(-0.4, 0.4))
+    for x, share, dx, dy, long, wide in ((-5.4, 0.62, 0.55, -0.55, 1.9, 0.13), (-3.1, 0.3, -0.5, 0.42, 1.7, 0.12), (-1.5, 0.75, 0.35, -0.75, 2.3, 0.15), (0.9, 0.42, 0.8, 0.2, 2.0, 0.14),
+                                         (2.4, 0.8, -0.6, -0.6, 2.2, 0.13), (4.1, 0.28, 0.45, 0.5, 1.8, 0.14), (5.7, 0.66, -0.45, -0.5, 1.9, 0.12)):
+        way = unit((dx, dy, 0.5))
+        start = surface(x, share) - way * 0.5
+        broken_beam(made, start, start + way * long, wide)
+    for a, b in (((-6.4, 4.3, 0.75), (-2.2, 2.5, 1.75)), ((6.6, 4.4, 0.7), (1.9, 3.1, 1.65)), ((-0.9, 0.6, 2.15), (2.9, 2.0, 1.85))):
+        broken_beam(made, a, b, 0.16)
+    return made
+
+
+def blocked_end(name: str) -> Maker:
+    made = Maker(name)
+    rng = made.rng
+    sealed(made, 1.0, 0.62, 0.42, 0.03, ((0.045, 0.043, 0.04),))
+    low = 0.0
+    for course, high in enumerate((1.55, 1.4, 1.3, 1.25)):
+        marks = [-END_WIDE]
+        while marks[-1] < END_WIDE - 0.1:
+            step = rng.uniform(1.7, 2.7) * (0.75 if course == 0 and len(marks) == 1 else 1.0)
+            marks.append(END_WIDE if marks[-1] + step > END_WIDE - 1.1 else marks[-1] + step)
+        for a, b in pairwise(marks):
+            x, top = (a + b) / 2, under_vault((a + b) / 2, 1.0)
+            if low + 0.2 > top:
+                continue
+            deep = 1.5 - 0.17 * course + rng.uniform(-0.12, 0.12)
+            tall = min(high, top - low) + 0.12
+            grown, set_back = rng.uniform(1.02, 1.32), rng.uniform(-0.18, 0.22)
+            shape = ((b - a) * rng.uniform(1.0, 1.22), tall * grown, deep)
+            middle = max(low + tall / 2 + rng.uniform(-0.22, 0.22), shape[1] * 0.42)
+            x = math.copysign(min(abs(x), 7.8 - shape[0] * 0.54), x)
+            rock(made, (x, middle, max(0.2 + set_back, 0.12) + deep / 2), shape, stepped(FALLEN, rng.choice((0.75, 0.88, 1.0, 1.0, 1.12))), rng.uniform(-0.24, 0.24), rng.uniform(-0.17, 0.17), 0.26)
+        low += high
+    for k in range(16):
+        x, size = -7.0 + 14.0 * k / 15 + rng.uniform(-0.3, 0.3), rng.uniform(0.2, 0.42)
+        rock(made, (x, size * 0.3, rng.uniform(1.6, 1.85)), (size * 1.3, size * 0.8, size), FALLEN, rng.uniform(0.0, 3.0))
+    return made
+
+
+def blood_pool(name: str) -> Maker:
+    made = Maker(name)
+    rng, high = made.rng, 0.03
+    rims = [1.0 + 0.14 * math.sin(3.0 * turn + 0.7) + 0.08 * math.sin(5.0 * turn) for turn in np.linspace(0.0, math.tau, 29)[:-1]]
+    rings = []
+    for share, tall in ((0.45, high), (0.86, high * 0.9), (1.0, 0.0)):
+        rings.append([np.array((0.62 * share * rim * math.cos(math.tau * k / 28), tall, 0.52 * share * rim * math.sin(math.tau * k / 28))) for k, rim in enumerate(rims)])
+    for k in range(28):
+        n = (k + 1) % 28
+        made.patch([(0.0, high, 0.0), rings[0][k], rings[0][n]], (0.0, 1.0, 0.0), POOLED[0])
+        for ring, (inner, outer) in enumerate(pairwise(rings)):
+            made.patch([inner[k], outer[k], outer[n], inner[n]], (0.0, 1.0, 0.0), POOLED[ring])
+    for z, end, bend, wide in ((-0.22, -0.62, 0.05, 0.07), (0.02, 0.1, -0.06, 0.1), (0.26, 0.7, 0.04, 0.055)):
+        marks = [(0.4 + 1.25 * s, z + (end - z) * s + bend * math.sin(math.tau * s), wide * (1.0 - 0.55 * s) * rng.uniform(0.85, 1.1)) for s in np.linspace(0.0, 1.0, 8)]
+        for (x0, z0, w0), (x1, z1, w1) in pairwise(marks):
+            for side in (-1, 1):
+                made.patch([(x0, high * 0.8, z0), (x1, high * 0.8, z1), (x1, 0.0, z1 + side * w1), (x0, 0.0, z0 + side * w0)], (0.0, 1.0, 0.0), POOLED[1])
+    return made
+
+
+POOLED = ((0.13, 0.014, 0.012), (0.105, 0.013, 0.011))
+CHUTES = {"tharbad-chute-water": chute_water, "tharbad-blood-pool": blood_pool}
+WATERS |= CHUTES
+PARTS |= {**CHUTES, "tharbad-chute-lip": chute_lip, "tharbad-snagged-rocks": snagged_rocks, "tharbad-packed-fall": packed_fall, "tharbad-blocked-end": blocked_end}
 
 
 def main() -> None:
