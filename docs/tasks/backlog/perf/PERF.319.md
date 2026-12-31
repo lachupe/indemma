@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 The land's soil colours are worked out once for each corner within one making, and level or equal ground is passed over early. FrameLand.make, headless on the rented machine: Moria 1.3 to 1.7 s before, 0.76 to 0.86 s now; Bree about 0.50 s before, 0.40 s now. The made points, normals, colours, water and trees are the same (equal hashes over Bree and three storeys of Moria). Keeping the colours between makings saved only another 0.1 s and was taken out. Review: ACCEPT WITH FIXES, no fault in the code. The acceptance of 0.4 s after a find in Moria is not met: next is making the land in blocks, so that a find makes only the blocks it touches.
+
+## Note 2026-12-31
+
+Sent to land after the bake: perf/319-land-parts-1231 @ aff8c7c03756406ecddb0b04b4028b05be195b13, merged with integration/bake-1231; 13 of 13 tests pass on the merged code with main's store list. The landing gate on this tip is left to the landing.
