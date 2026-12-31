@@ -585,7 +585,7 @@ static func lowest_ceiling(holder: Node3D, extent: AABB, room: MapRoomView, cata
 	var lowest: float = INF
 	var plan: Dictionary = RoomCeiling.plan_for(room, catalogue, overlay)
 	for point: Vector3 in footprint_points(holder, extent):
-		lowest = minf(lowest, RoomCeiling.height_in(room, plan, point))
+		lowest = minf(lowest, RoomCeiling.height_of_plan(room, plan, point))
 	return lowest
 
 static func lowest_drawn(field: CaveRoomField, points: Array[Vector3]) -> float:
