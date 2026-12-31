@@ -25,6 +25,8 @@ Constraints: no rule for a single room; a post that stands on a floor, a wall to
 - No other visible side of the world changes. 17950 south changes too, behind the post of the room below that already stands there.
 - 99002 east stays: the post of the room below already carries its foot, so it did not hang.
 
+Capture rooms: 103763, 18146, 22046
+
 ## Validation
 
 `python3 -m unittest tests.test_post_foot tests.test_side_kits tests.test_side_frames tests.test_side_pieces tests.test_open_world_kits`

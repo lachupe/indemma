@@ -25,6 +25,8 @@ and this fix changes no side of the world without its wall rows.
 - A copied face stays wherever the other room lays no kit wall there, lays a low run, covers only part of the stretch, or its wall reaches less
   than 1.8 above this room's floor.
 
+Capture rooms: 8003
+
 ## Validation
 
 `python3 -m unittest tests.test_side_kits tests.test_side_frames tests.test_side_pieces`; with MAPEDIT.1834 also `tests.test_rivendell_wall_sides`.
