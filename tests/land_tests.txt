@@ -16,6 +16,7 @@ test_tiers_declared.py          gd
 test_made_things.py             made,assets
 test_place_reading.py           data,bake
 test_bake_folders.py            bake
+test_hewn_pieces_ratchet.py     hewn
 test_bake_call_arity.py         bake
 test_place_by_hand.py           hand
 test_godot_slot.py              slot

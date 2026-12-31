@@ -13,7 +13,7 @@ LAND_LIST = "tests/land_tests.txt"
 VALID_SCOPES = frozenset({
     "any", "gd", "data", "overlay", "props", "assets", "warm_kinds",
     "py", "bake", "workflows", "rules", "overlay_merge",
-    "slot", "landing", "gates", "hand", "readings", "made", "shader",
+    "slot", "landing", "gates", "hand", "readings", "made", "shader", "hewn",
 })
 # What the text hash is made of (room_reading.text_hash): the readings test wakes when one of them changes.
 READINGS_CODE = ("bake/inputs/room_reading.py", "bake/shared/exit_rule.py", "bake/shared/mapxml.py")
@@ -22,6 +22,7 @@ SCOPE_FILES = {
     "landing": ("tools/land.sh", "tools/sync_checkout.sh", "tools/changelog_*.py"),
     "gates": ("tools/quick_gate.sh", "tools/verifier.sh", "tools/test_cache.py", "tools/lib/gate_tokens.sh", "tests/run_all.sh"),
     "hand": ("tools/place_by_hand.py",),
+    "hewn": ("bake/side_pieces/*", "bake/cave_shell/*", "data/world/*", "tools/hewn_census.py"),
     "made": ("data/things/*", "data/mobs/*", "data/release/*", "data/props/meshy_kits/*", "data/asset-provenance.json",
              "tools/thingsdb/*", "tools/images/*.py", "tools/asset_list.py", "tools/made_for.py", "tools/plain_words.py", "tools/player_bodies.py"),
 }
