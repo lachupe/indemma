@@ -823,7 +823,7 @@ func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 		var level: float = view.global_transform.origin.y
 		point.y = maxf(point.y, level) if is_nan(opened) else level + opened
 		return point
-	var steps: float = StairRun.in_floor(view, point) if cave == null else NAN
+	var steps: float = StairPocket.in_floor(view, point) if cave == null else NAN
 	if not is_nan(steps):
 		point.y = steps
 		return point
