@@ -1,7 +1,7 @@
 ---
 id: "FIX.2449"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -11,12 +11,11 @@ verification: {"scenario": "A rock in a wide room keeps others off only the grou
 topic_plan: "self"
 fast_check: "stretched_footprint_smoke"
 deep_check: "none: the rule is one pure reader of a room view, held by the fast smoke"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "7fd82d8be390 2026-12-31"
 landed_work: "2e3b7bc50798"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7fd82d8be3", "verdict": "land", "check": ["stretched_footprint_smoke"], "source": "<storage>/topics/bugfixing-1230/review-330.md", "held_by": ["Reviews (Antigravity)"], "answers": "Review 326 HOLD resolved: FigureFloor.circle() scales spot.z by max horizontal axis length, stretched_footprint_smoke verifies FigureFloor.taken()/allows() for both 3x1 and 1x3 rooms (red at 0381b31a76); side effect on N-S stretched rooms is benign (exact 1.0x for scatter/Props, parity with E-W for firm/side pieces, fixes half-sized obstacles in 0.5x1 rooms).", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "7fd82d8be390 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (4 commit(s) with changes after the judged 7fd82d8be3) \u00b7 planned: scenario \u00b7 A rock in a wide room keeps others off only the ground it covers as drawn"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "2e3b7bc507", "verdict": "land", "check": ["stretched_footprint_smoke"], "source": "<storage>/topics/bugfixing-1230/review-340.md", "landed": "7fd82d8be390 2026-12-31", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+closed: "2026-12-31"
 ---
 
 # FIX.2449 — In a room drawn wider than one cell, a rock or plant keeps figures and props off more ground than it covers
@@ -79,4 +78,15 @@ Blockers / unverified: <explicit, or none>
 - source: <storage>/topics/bugfixing-1230/review-330.md
 - held_by: Reviews (Antigravity)
 - answers: Review 326 HOLD resolved: FigureFloor.circle() scales spot.z by max horizontal axis length, stretched_footprint_smoke verifies FigureFloor.taken()/allows() for both 3x1 and 1x3 rooms (red at 0381b31a76); side effect on N-S stretched rooms is benign (exact 1.0x for scatter/Props, parity with E-W for firm/side pieces, fixes half-sized obstacles in 0.5x1 rooms).
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-31 · 2e3b7bc507 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 2e3b7bc507
+- verdict: land
+- check: stretched_footprint_smoke
+- source: <storage>/topics/bugfixing-1230/review-340.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
