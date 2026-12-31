@@ -6,46 +6,50 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "On the world of the shared city bake test_house_drawers_ratchet and test_havens_small_landmarks pass"}
+topic_plan: "self"
+fast_check: "tests/test_house_drawers_ratchet.py"
+deep_check: "elven_roofs.py planned again on the baked world gives the same list"
 track: "House kit track"
 ---
 
 # FIX.2414 — Regenerate the elven roofs for the joined elven houses, and the Havens miniatures with them
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-31: "And fix the test" (`test_the_elven_roofs_are_planned_on_this_map`). Found when the one_roof keys of FIX.2406 began to bind: 17 rooms of elven houses stand in one building with their neighbours, but their roofs were planned before.
+Outcome: `data/house_kit/elven_roofs.json` is planned again on the sides of the shared city bake, and the Havens miniatures are built from that list. Not in it: new roof shapes, other towns.
+Depends on: FIX.2406 (landed, baked in bake1231b); the shared city bake of `integration/cities-0101`
+Constraints: the list is a bake input (step 3l) and lies in the fingerprint of the miniatures, so list, miniatures and bake go together
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the list is written by `tools/house_lab/elven_roofs.py` only, never by hand
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 17 roofs of the list change: no inner gable is left between rooms of one house. Homes and houses stay as they were.
+- 1361 (the farmhouse's entranceway) has no elven roof of its own beside the farmhouse's lid.
+- The elven roofs planned on the baked world of the shared city bake are the same as the list, byte for byte.
+- `havens_harlond*` and `havens_forlond*` are built from this list and `tests/test_havens_small_landmarks.py` passes.
+- Postponed: `test_the_elven_roofs_are_planned_on_this_map` and `test_no_known_room_comes_to_an_old_drawer` compare with the baked world in the checkout. They stay red until the shared city bake is in, and must pass on it; only then is this ticket closed.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/test_house_drawers_ratchet.py`, `tests/test_havens_small_landmarks.py`
+Capture rooms: 1502 1592 1692 1734 1958, after the bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The list was planned on the world of bake1231b, and planned again on the sides laid in memory from the shared branch: the same bytes.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-31
+Commit: `integration/cities-0101`: list 4635807d9b, Havens miniatures 7e70393d42
+Implemented: the list and the Havens miniatures (six model files)
+Validation: `test_havens_small_landmarks` passes; the two tests named under Acceptance wait for the bake
+Next action: after the shared city bake run `tests/test_house_drawers_ratchet.py` on its world
+Blockers / unverified: the bake; no picture
+
+## The task as first written
 
 Depends on FIX.2406 (one_roof keys bind) being baked.
 

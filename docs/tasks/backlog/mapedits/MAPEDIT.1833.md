@@ -30,7 +30,7 @@ Expected result: no house on the slope above the mine entrance; "This steep slop
 ## Acceptance
 
 - No timbered house stands over 744.
-- 744 has brush east and west and a row of low boulders north (about 1.3 to 1.5 high, one can look over it); the side stays closed. The way south stays open.
+- 744 has brush east and west and a row of low boulders north (about 1.3 to 1.5 high, one can look over it), with a gap where the way down goes into the mine; the side stays closed. The way south stays open.
 - The mine's mouth below (543, 545) stays as it is.
 
 ## Validation

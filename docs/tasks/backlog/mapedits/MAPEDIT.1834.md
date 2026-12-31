@@ -18,7 +18,7 @@ stage_note: "test of one canvas at 8003 south; lands together with fix/bedroom-p
 assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-rivendell", "branch": "fix/walls-rivendell-1231", "started": "2026-12-31T16:04:11Z"}
 ---
 
-# MAPEDIT.1834 — Rivendell: railings, hedges, a field wall and timber fronts where house walls belong to no building
+# MAPEDIT.1834 — Rivendell: railings, fences, a field wall and timber fronts where house walls belong to no building
 
 ## Request
 
@@ -31,7 +31,7 @@ Expected result: loose stone house walls that belong to no building become what 
 - Magnolia's House 8066 has a balustrade on all four sides.
 - A Terrace 119443 has a balustrade north and south and nothing west ("no wall on the western side, not even a rail"); the ordinary one-way exit west goes down to The Courtyard 8014.
 - Earile's Garden of Meditation 99000 has a balustrade north, east and west; south the Rivendell wall with its open gate stays, because no rail is laid beside a doorway.
-- Mangkubumi's Garden 114374 has hedges north and east and a balustrade west; the way east stays open; the hut's house front faces the garden and its panelling the room.
+- Mangkubumi's Garden 114374 has a balustrade north and west and a fence east beside its way (no railing is laid beside a doorway); the way east stays open; the hut's house front faces the garden and its panelling the room.
 - Tindomiel's Garden of Twilight 115658 has the field wall of its other sides north too; the way north stays open; no field wall stands over another.
 - 8003 south shows the cloth wall of the pavilion 18155, not a stone wall. Open: the cloth lies twice in one plane there, as it did before.
 - 8020 north and 96845 north show timber fronts (cottage 95144 "made of wooden beams", 96846 A Small Wooden Building); their ways stay.
@@ -63,4 +63,4 @@ Lands together with fix/bedroom-post-103763-1231 (FIX.2483): there the canvas at
 
 ## Note 2026-12-31
 
-Mangkubumi's Garden 114374 north is a low balustrade that runs on from its west side, no longer a hedge alone (2026-12-31). Its east side keeps the hedge beside its way.
+Mangkubumi's Garden 114374 north is a low balustrade that runs on from its west side, no longer a hedge alone (2026-12-31). Its east side has a fence beside its way.
