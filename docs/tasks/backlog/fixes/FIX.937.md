@@ -145,3 +145,7 @@ Branch fix/937-room-keys-1224 @ 4840719e13 (pushed, not landed, not gated). Done
 - remaining: slices F3, F4, F5 and the rest of F6b
 - source: storage/topics/bugfixing-1224b/review-independent-937.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Note 2026-12-31
+
+By reading on integration/bake-1231: F4, F6a, F7, F3a cured. Open: F3 = tools/pandora_place.py compares the map sha1 (place-reading runs only); F5 = derive()/adopt_found_ids() reachable, profile_knowledge matches by room fingerprint (needs a decision); F6b = heights_hand.json names rooms by bare ids (needs a bake). Detail: storage/topics/bugfixing-1230/d8-findings.md section 4.
