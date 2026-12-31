@@ -70,3 +70,7 @@ Blockers / unverified: <explicit, or none>
 ## Request link 2026-12-31
 
 The earlier homes are implementation precedent only. This request is for the four additional homes and their own captures. (requests none. dropped FEAT.927, which held requests of its own that are not settled there)
+
+## Note 2026-12-31
+
+Four trial homes implemented, pushed and independently reviewed for integration at feat/hk-four-0101 @ a2a7613889 on 6de107af38. House Kit New accepted for its shared branch. See storage/topics/buildings-study-1231/install20/INSTALLATION.md and AFTER-BAKE.md. All 16 staged outdoor sites measured, no live conversions. First candidates 110528 and 104817. The shared build owns old kit recount (exactly these four), view_country warm list, found refresh and combined game tests. No separate bake. Keep open for paired captain art (Tripo request 418028654fec), final checks and requested pictures.
