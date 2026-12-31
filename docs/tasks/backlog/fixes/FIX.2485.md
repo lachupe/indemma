@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-31
+
+Seen by Bugfixing on 31 Dec in room 5426 looking east: the dark that stands behind an opened stair (FIX.2240) stands free across the doorway where the cave shell digs the passage on to the next room. No user report. Client only, no bake. Accept: no such panel in a dug passage, no hole opened elsewhere, unfound ways stay closed.
