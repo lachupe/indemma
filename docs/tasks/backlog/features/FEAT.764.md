@@ -70,3 +70,7 @@ Two parts. (1) This place gets its own model, since its words are no village of 
 ## Note 2026-12-31
 
 Branch feat/764-village-symbol-1231 pushed at c0ae1245872d. Not gated: no Godot run by order. Next: import, smokes, shots.sh, landing gate, review. See storage/topics/toy-miniatures-1231/BUILT.md.
+
+## Decision 2026-12-31
+
+Asked whether the new villages can go into the game once their full check passes, with Dwaling's castle walls staying until the shared bake, the user answered: "Yes".
