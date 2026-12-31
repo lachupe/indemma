@@ -77,15 +77,8 @@ static func standing_hill(layout: MapLayout, id: String) -> Dictionary:
 
 const SEEN_TOGETHER: String = "res://data/seen_together.json"
 
-static var _seen_places: Array = []
-static var _seen_read: bool = false
-
 static func seen_places() -> Array:
-	if not _seen_read:
-		_seen_read = true
-		var file: Variant = JSON.parse_string(FileAccess.get_file_as_string(SEEN_TOGETHER))
-		_seen_places = TypedRead.arr_of(TypedRead.dict_of(file).get("places", []))
-	return _seen_places
+	return TypedRead.arr_of(TypedRead.dict_of(JsonFile.fixed(SEEN_TOGETHER)).get("places", []))
 
 static func seen_with(layout: MapLayout, id: String, places: Array = seen_places()) -> Array[String]:
 	var found: Array[String] = []
