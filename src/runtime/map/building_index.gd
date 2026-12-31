@@ -608,7 +608,7 @@ static func join_planned_rooms(members: Array, keys: Dictionary, clusters: Dicti
 		var own_site: Vector3i = sites[at]
 		for i: int in held.size():
 			var site: Vector3i = sites[i]
-			if site.z == own_site.z and (held[i] not in members or held.find(held[i]) != i):
+			if site.z == own_site.z and held[i] not in members:
 				return {}
 		var edges := TypedRead.arr(cluster, "eaves")
 		var caps := TypedRead.arr(cluster, "capped")
