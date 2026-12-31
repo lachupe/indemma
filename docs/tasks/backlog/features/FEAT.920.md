@@ -53,3 +53,7 @@ Next action: the review, then the user's choice on natural caves
 ## Note 2026-12-30
 
 The user, 2026-12-30 (to the dwarven architect): 'This is nit only about hewn walls. Goal of the house kit was to replace city kit. All types of it. Cave system is supposed to replace caves, caverns and similar.' 'We need the same surface for the cave system. Swuarish, but still irregular. With walls, but may be big or smaller.' Outcome: the rock of the cave shell itself carries a relief of squarish, irregular blocks and faces, large and small, in one continuous surface: no panels, no repeated width, no evenly spaced ledges (today a shelf every 1.9 m, bake/cave_shell/mesh.py SHELF_HEIGHT, reads as stacked slabs). Source of the look: tools/house_lab/hewn_parts.py cleft() and the hewn wall of dwarven_parts.py. First pictures: a small cut passage and a big cavern. Branch feat/cave-cut-surface-1230, worktree mume3d-hk-cavecut. Goes with a planned bake.
+
+## The user on the previews, 2026-12-31
+
+The user, 2026-12-31, on the plain previews of the tool-cut passage and the orc cave (branch at 546055ed7d): 'The hewn walls look great'. The look of rough and tool-cut walls is accepted. Still open: whether natural caves take the softer larger faces or stay as today.
