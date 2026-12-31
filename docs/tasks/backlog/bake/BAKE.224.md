@@ -1,12 +1,14 @@
 ---
 id: "BAKE.224"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "Close", "day": "2026-12-31", "source": "chat, session Performance tickets; the question was: May I close the bake tickets BAKE.137, BAKE.159, BAKE.224 and BAKE.247?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # BAKE.224 — Step 5 builds the same rooms, bridges and constraints twice, and parses the marked edge table once more just before deleting it
@@ -52,3 +54,9 @@ Blockers / unverified: <explicit, or none>
 ## State 2026-12-30
 
 Built on perf/bake-241-1230: the planes stage is handed the paired rooms (bake/planes/land_features.py paired_rooms()) and no longer builds all constraints again. Gem beds and active bridges are checked by name in tests/test_socket_bed.py. Left open on purpose: the marked edge table is still parsed a second time (at most 0.7 s, and it would wake step 7s), and three alternating runs were not made.
+
+## Closed by the user, 2026-12-31
+
+> Close
+
+Source: chat, session Performance tickets; the question was: May I close the bake tickets BAKE.137, BAKE.159, BAKE.224 and BAKE.247?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

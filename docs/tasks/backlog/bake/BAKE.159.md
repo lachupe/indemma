@@ -1,7 +1,7 @@
 ---
 id: "BAKE.159"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P3"
 area: "bake"
 renamed_from: []
@@ -12,6 +12,8 @@ fast_check: "tests/test_bake_rules_page.py"
 deep_check: "next normal bake"
 implementers: ["ff77d8ed-d1ad-58d4-92e5-1f90847e2494"]
 review: {"reviewer": "fresh-reviewer-1230", "model": "Claude Opus", "day": "2026-12-30", "sha": "92a259760f", "verdict": "land", "check": ["test_bake_speedups.py", "test_bake_rules_page.py"], "source": "<storage>/bake-improve-1230/review/VERDICT-KEPT.md", "topic": {}, "recorded_by": "ff77d8ed-d1ad-58d4-92e5-1f90847e2494"}
+user_word: {"quote": "Close", "day": "2026-12-31", "source": "chat, session Performance tickets; the question was: May I close the bake tickets BAKE.137, BAKE.159, BAKE.224 and BAKE.247?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # BAKE.159 — The kept pictures of the far land record their making in a way of their own, without the files read at an import
@@ -68,3 +70,9 @@ Blockers / unverified: none
 - check: test_bake_speedups.py, test_bake_rules_page.py
 - source: <storage>/bake-improve-1230/review/VERDICT-KEPT.md
 - recorded_by: ff77d8ed-d1ad-58d4-92e5-1f90847e2494
+
+## Closed by the user, 2026-12-31
+
+> Close
+
+Source: chat, session Performance tickets; the question was: May I close the bake tickets BAKE.137, BAKE.159, BAKE.224 and BAKE.247?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.
