@@ -5,13 +5,19 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "d3a74ae3a3", "verdict": "land", "check": ["test_side_small.py"], "source": "<storage>/topics/bugfixing-1230/review-336.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 verification: {"scenario": "No rock spur stands past the end of the 13 short cave sides"}
 topic_plan: "self"
 fast_check: "cave shell smoke"
 deep_check: "quick_gate --landing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "handed-over"
+branch: "fix/client-bundle-1231@e86bed2c3f"
+worktree: "mume3d-bf-2300"
+stage_note: "Gate green 31 Dec 20:57, handed over"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2300", "branch": "fix/client-bundle-1231@e86bed2c3f", "started": "2026-12-31T19:58:17Z"}
 ---
 
 # FIX.2153 — 13 short cave sides get rock spurs that stand about 2 past their end
