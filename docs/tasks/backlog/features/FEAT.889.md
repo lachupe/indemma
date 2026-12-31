@@ -198,3 +198,7 @@ Both hall smokes pass in the engine @ fa5dbef53e (First Hall 33 checks, 35,664 t
 ## Note 2026-12-31
 
 The user, 2026-12-31, after the second pictures of Durin's Gate and the First Hall (9e75b3a049): 'Now this gives a good vibe!' A first look at the mood, not yet a closing acceptance.
+
+## Note 2026-12-31
+
+31 Dec: final trial pictures (30 of 30) @ 15bbc48d42, judged in storage/moria-walls-1230/run-1231/look.md. Daylight, wall stains, brackets, passage frame met; stair fronts from below, black sides of near stones not met; new hard edge on First Hall piers. Sent to the architect. Not closing acceptance.
