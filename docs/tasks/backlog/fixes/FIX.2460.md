@@ -12,10 +12,9 @@ fast_check: "gate_unknown_beyond_smoke"
 deep_check: "landing gate"
 track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/house-door-leaf-0101"
 worktree: "mume3d-bf-964"
-stage_note: "In work since 31 Dec evening, brief in storage/topics/bugfixing-1230/o1-doors"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/house-door-leaf-0101", "started": "2026-12-31T19:45:42Z"}
 ---
 
