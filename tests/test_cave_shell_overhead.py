@@ -13,8 +13,9 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import field as F
 from bake.cave_shell import joins as J
-from bake.cave_shell import mesh, overhead, secrets, space, step
+from bake.cave_shell import mesh, overhead, secrets, space
 from bake.cave_shell import rooms as R
+from bake.cave_shell import step as S
 from bake.cave_shell.distinct import distinct
 from bake.cave_shell.field import StoreyField
 from bake.tiles import pack
@@ -472,7 +473,7 @@ class SmokeHoles(unittest.TestCase):
                 way(p, 1, "north", 2)
                 east, side = 16.0 * x, 16.0 * y + 8.0
                 p.domes = [space.Dome(0, (east - 5.0, side - off - 5.0, east + 5.0, side - off + 5.0), 8.0, 2.8)]
-                parts = step.built_parts(StoreyField(p, 0), p, 0)
+                parts = S.built_parts(StoreyField(p, 0), p, 0)
                 drawn = {name: part for name, part in parts.items() if name != "sky"}
                 high = float(parts["lid"][0][:, 1].max()) - 1.5
                 for along in np.arange(-1.2, 1.21, 0.3):
