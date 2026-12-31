@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1790"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,9 +18,8 @@ landed: "307ca5c54e8c 2026-12-31"
 landed_work: "3d085652f2cc"
 visual_proof: {"landed": "307ca5c54e8c 2026-12-31", "scope": "13a9cce756ca3c45b434a94f1838dea7a0caeeed526f5d2153d16c4addde89d1", "cameras": ["108250|1422.18:13.34:854.73:25.6:24.9"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1790/de18284e982f7410a730e10f2c77068248b14dd015b10f127c04ff070feedb30-2026-12-31-108250-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1790/75a87a7dad21a773a79d7184dead496101a4181d5a38d4fdfb84731f678221af-2026-12-31-108250-player.png", "<keep>/finds/after-pictures/MAPEDIT.1790/682df42d21d198173b1f07f390c5bca41c1b6c186db509871bace5fc950b63fb-2026-12-31-fight-strip-full-hits.png", "<keep>/finds/after-pictures/MAPEDIT.1790/a571755a7283060498b530794de518a053f4b745d445f90f48bd3fa25633746a-2026-12-31-fight-strip-half-hits.png", "<keep>/finds/after-pictures/MAPEDIT.1790/61d81554d2502cd6da2617d3723c1a683cbdb2616123b00b55bdeb55553ee886-2026-12-31-fight-strip-low-hits-a-friend-tanks-log-open.png"], "condition": "Seen in the game: the numbers are easy to read", "head": "2081f0838bebe5462b09e41f7d1f18cd788ba0b0", "reason": "yes: in the fight strip the hits number now stands left of the bar, light on the dark strip, no longer pale on the pale bar: 394 (fight-strip-full-hits), 212 (fight-strip-half-hits), 89 (fight-strip-low-hits-a-friend-tanks-log-open), each read at once at normal size. At the top left 394/394, 212/394 and 89/394 stand on a dark plate and are clear too. The strip no longer shows the maximum; the top left does. Test map with made-up data, not room 108250."}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-review: {"reviewer": "indemma-reviewer (fresh, ab6bdc2a)", "day": "2026-12-31", "sha": "3d085652f2cc", "verdict": "land", "check": ["fight_prompt_smoke"], "remaining": "none", "source": "storage/topics/hardening-1230/review-1790.md", "landed": "307ca5c54e8c 2026-12-31", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: none \u00b7 planned: scenario \u00b7 Read hits, mana and moves on their bars at night: the numbers are easy to read"
+review: {"reviewer": "indemma-reviewer (fresh, ab6bdc2a)", "day": "2026-12-31", "sha": "3d085652f2cc", "verdict": "land", "check": ["fight_prompt_smoke"], "source": "storage/topics/hardening-1230/review-1790.md", "landed": "307ca5c54e8c 2026-12-31", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1790 — the HP number is not very recognisable
@@ -206,5 +205,15 @@ The pictures the verifier passed it on (kept, FIX.791):
 - verdict: land
 - check: fight_prompt_smoke
 - remaining: none
+- source: storage/topics/hardening-1230/review-1790.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Independent review 2026-12-31 · 3d085652f2cc · indemma-reviewer (fresh, ab6bdc2a)
+
+- reviewer: indemma-reviewer (fresh, ab6bdc2a)
+- day: 2026-12-31
+- sha: 3d085652f2cc
+- verdict: land
+- check: fight_prompt_smoke
 - source: storage/topics/hardening-1230/review-1790.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
