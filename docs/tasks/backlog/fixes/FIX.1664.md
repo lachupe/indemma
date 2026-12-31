@@ -11,7 +11,8 @@ topic_plan: "self"
 fast_check: "a shipped-file-equals-tool-output test per layer"
 deep_check: "bake and look at changed water, mist, climbs, skies"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification"]
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "96c9af9449", "verdict": "land", "check": ["test_readings_shipped_plain_run.py"], "source": "<storage>/topics/bugfixing-1230/review-331.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.1664 — Five reading layers are older than the readings they are made from (materials, water, mist, climbs, skies)
