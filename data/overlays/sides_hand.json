@@ -1158,14 +1158,6 @@
    "origin": "hand",
    "evidence": "Twisted Path says: \"Layer upon layer of thorny branches line both sides of the almost invisible path. Shifting gaps in the thorny tangle to the north reveal snippets of a small, black tower\". Undo: drop this line."
   },
-  "blue-mountains-mine-slope-north": {
-   "kind": "rock",
-   "sides": [
-    "744 north"
-   ],
-   "origin": "hand",
-   "evidence": "Above a Mine Entrance is a steep slope with the mine under it: its north is rock, and the rocks of the mine entrance below (543 south) stand on that line and close it. The low boulders on the rim are props of the room (tools/place_by_hand/blue_mountains_mine_slope.json). Undo: drop this line."
-  },
   "fix2471-havens-park-fence": {
    "kind": "fence",
    "sides": [
