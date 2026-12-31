@@ -702,11 +702,11 @@ static func hall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 			overlay.set_meta(&"ceiling_halls", kept)
 			_outlines.clear()
 			reaching.clear()
-			var joined: Dictionary = kept["joined"]
-			for other: String in joined:
+			var of_room: Dictionary = kept["of_room"]
+			for other: String in of_room:
 				if reaches_floor_over(catalogue, overlay, other):
 					reaching.append(other)
-					barred["%s %s" % [joined[other], other]] = true
+					barred["%s %s" % [of_room[other], other]] = true
 	var hall: Dictionary = (kept["halls"] as Dictionary).get((kept["of_room"] as Dictionary).get(id, ""), {})
 	return hall if int(hall.get("rooms", 0)) > 1 else {}
 
@@ -722,6 +722,8 @@ static func gathered_halls(catalogue: MapCatalogue, overlay: MapOverlay, barred:
 		var rise: Variant = (entry as Dictionary).get("ceiling_rise")
 		if (entry as Dictionary).get("ceiling_unseen") == true and not (rise is float or rise is int):
 			name += "|unseen"
+		if barred.has("%s %s" % [name, key]):
+			continue
 		var rect: Rect2 = catalogue.layout.rect_of(str(key))
 		var one: Dictionary = halls.get(name, {})
 		if one.is_empty():
