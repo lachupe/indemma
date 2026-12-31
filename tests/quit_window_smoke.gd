@@ -131,12 +131,27 @@ func protects_caches() -> void:
 	file.store_string("whole")
 	file.close()
 	SecondStart.keep_caches(dir, true)
-	check(FileAccess.open(at, FileAccess.READ_WRITE) == null, "a start that only waited cannot write over the whole cache")
+	if OS.get_name() == "Windows":
+		check(FileAccess.get_read_only_attribute(at), "a start that only waited leaves the whole cache read-only")
+	else:
+		check_eq(FileAccess.get_unix_permissions(at) & FileAccess.UNIX_WRITE_OWNER, 0,
+			"a start that only waited leaves the whole cache read-only")
+	if not _is_root():
+		check(FileAccess.open(at, FileAccess.READ_WRITE) == null, "and cannot write over it")
 	SecondStart.keep_caches(dir, false)
 	var again: FileAccess = FileAccess.open(at, FileAccess.READ_WRITE)
 	check(again != null, "the next start can")
 	if again != null:
 		again.close()
+
+
+func _is_root() -> bool:
+	var status: FileAccess = FileAccess.open("/proc/self/status", FileAccess.READ)
+	while status != null and not status.eof_reached():
+		var line: String = status.get_line()
+		if line.begins_with("Uid:"):
+			return line.get_slice("\t", 2) == "0"
+	return false
 
 
 func quits(hidden: bool) -> void:
