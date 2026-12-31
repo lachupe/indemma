@@ -1,21 +1,18 @@
 ---
 id: "PERF.296"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Performance neighbours"
+owner: "unassigned"
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "wave5_ux_smoke, emote_picker_smoke and tell_echo_smoke"
 deep_check: "Compare the same long lines and repeated message bursts with and without automatic links on the same client."
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-stage: "in-progress"
-branch: "perf/alpha-296-1228"
-worktree: "mume3d-alpha-296-1228"
-stage_note: "User approved three independent alpha optimizations. Console link detection, no tests or bakes on Arch."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-alpha-296-1228", "branch": "perf/alpha-296-1228", "started": "2026-12-28T01:42:47Z"}
 verification: {"measurement": "Compare long plain and tagged transcript bursts before and after with identical link and echo output."}
+user_word: {"quote": "Close all, then", "day": "2026-12-31", "source": "session Performance tickets, answer to the question whether these fourteen may be closed", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # PERF.296 — Avoid copying the remaining transcript at each character during link detection
@@ -49,3 +46,9 @@ Sent perf/alpha-post-nb4-1228 @ d28f36fa37 for landing after nb4, board 889a625c
 ## Closing reason 2026-12-31
 
 In the game since 8a94353854: link detection no longer copies the transcript. No timing after the change was recorded.
+
+## Closed by the user, 2026-12-31
+
+> Close all, then
+
+Source: session Performance tickets, answer to the question whether these fourteen may be closed. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

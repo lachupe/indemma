@@ -1,7 +1,7 @@
 ---
 id: "PERF.203"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P3"
 area: "perf"
 renamed_from: []
@@ -10,6 +10,8 @@ verification: {}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_compile_smoke on the three renderers; tests/rock_floor_detail_smoke.gd"
 deep_check: "weak-chip and RTX ns per pixel of the rock floor before and after (glbench, the audit's scripts); the 5615 picture pair for the user's look"
+user_word: {"quote": "Close all, then", "day": "2026-12-31", "source": "session Performance tickets, answer to the question whether these fourteen may be closed", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # PERF.203 — Rock floor plates: the 3x3 Voronoi search is the rock's next cost on weak chips; measure, then make it cheaper
@@ -47,3 +49,9 @@ Blockers / unverified: none
 ## Closing reason 2026-12-31
 
 Overtaken: 57efbfa3a1 removed the shader of the rock floor plates.
+
+## Closed by the user, 2026-12-31
+
+> Close all, then
+
+Source: session Performance tickets, answer to the question whether these fourteen may be closed. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

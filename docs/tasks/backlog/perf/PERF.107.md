@@ -1,11 +1,13 @@
 ---
 id: "PERF.107"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close all, then", "day": "2026-12-31", "source": "session Performance tickets, answer to the question whether these fourteen may be closed", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # PERF.107 — Why the Windows machine fills 4x slower than the test machine: CPU, graphics settings, background threads
@@ -41,3 +43,9 @@ Blockers / unverified: the bake split (docs/plan/bake-track.md)
 ## Closing reason 2026-12-31
 
 Overtaken: seen on release 0.2.0 on 12 December, before the loading was rebuilt. The cause was never found. The user's slowdown on Windows after Noc (30 December) is looked at separately with new frame records; open a new ticket if a current release still loads slowly there.
+
+## Closed by the user, 2026-12-31
+
+> Close all, then
+
+Source: session Performance tickets, answer to the question whether these fourteen may be closed. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

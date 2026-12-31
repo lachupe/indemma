@@ -1,21 +1,19 @@
 ---
 id: "PERF.186"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "mume-14"
+owner: "unassigned"
 verification: {"measurement": "ns per pixel before and after on the weak stand-in and the RTX (the audit's glbench) for props, a rock mass and a cave wall; before/after pictures of a prop close and at play distance, one cave and one cliff near, for the user's look"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_compile_smoke on the three renderers; count_ref.py --compare"
 deep_check: "glbench and the before/after pictures"
 worker_size: "medium"
 implementers: ["a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
-stage: "in-progress"
-branch: "perf/186-props-rocks-1223"
-worktree: "mume3d-props-186"
-assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "mume-14", "machine": "archalpha", "worktree": "mume3d-props-186", "branch": "perf/186-props-rocks-1223", "started": "2026-12-23T08:36:01Z"}
+user_word: {"quote": "Close all, then", "day": "2026-12-31", "source": "session Performance tickets, answer to the question whether these fourteen may be closed", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # PERF.186 — Props and rocks pay for noise they do not need: gloss noise at any distance, and the old rock noise laid over the scanned rock
@@ -64,3 +62,9 @@ Landed on main 4b3e586670, 2026-12-23. Ticket stays open: PERF.18 for its GPU ba
 ## Closing reason 2026-12-31
 
 In the game since 4b3e586670: cave rock 6.29 to 1.94 ns a pixel on a weak chip. The user's separate look at it was not recorded.
+
+## Closed by the user, 2026-12-31
+
+> Close all, then
+
+Source: session Performance tickets, answer to the question whether these fourteen may be closed. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

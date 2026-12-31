@@ -1,7 +1,7 @@
 ---
 id: "PERF.182"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -10,6 +10,8 @@ verification: {"scenario": "see the ticket's acceptance"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "see the ticket"
 deep_check: "the Shaders track's laptop batch"
+user_word: {"quote": "Close all, then", "day": "2026-12-31", "source": "session Performance tickets, answer to the question whether these fourteen may be closed", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # PERF.182 — Lean and full versions of a shader where the numbers earn them: one source, a define, chosen by the preset, only the chosen one warmed
@@ -50,3 +52,9 @@ Fast: warm_pick_smoke, shader_compile_smoke. Deep: the laptop batch with both ve
 ## Closing reason 2026-12-31
 
 Overtaken: the audit of 22 December found that one lean version serves both; no more versions needed.
+
+## Closed by the user, 2026-12-31
+
+> Close all, then
+
+Source: session Performance tickets, answer to the question whether these fourteen may be closed. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

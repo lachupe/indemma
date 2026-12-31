@@ -1,12 +1,14 @@
 ---
 id: "PERF.159"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "Close all, then", "day": "2026-12-31", "source": "session Performance tickets, answer to the question whether these fourteen may be closed", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # PERF.159 — Shader warm-up at start floods the log with ~125k render errors (mip 5 out of bounds, null framebuffer)
@@ -51,3 +53,9 @@ Proof run, main 6ae8089e0b, rented machine, GeForce RTX 5070 Ti: perf_tour.sh --
 ## Closing reason 2026-12-31
 
 Proven 2026-12-30: a cold Mobile start with glow, 0 engine errors (storage/perf/warm-159-1230).
+
+## Closed by the user, 2026-12-31
+
+> Close all, then
+
+Source: session Performance tickets, answer to the question whether these fourteen may be closed. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

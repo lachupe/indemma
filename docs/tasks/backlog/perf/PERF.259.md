@@ -1,7 +1,7 @@
 ---
 id: "PERF.259"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -12,6 +12,8 @@ fast_check: "door_state_smoke with changed rooms and shared openings."
 deep_check: "Compare exclusive door reader time on the same laptop route."
 review: {"reviewer": "review259", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "4ffc75f05471", "verdict": "land", "check": ["door_state_smoke", "doors_smoke"], "measured": "3 open directions on first entry took 3 leaf lookups, formerly 6 by control flow. Arrival and door tests passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review259.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+user_word: {"quote": "Close all, then", "day": "2026-12-31", "source": "session Performance tickets, answer to the question whether these fourteen may be closed", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # PERF.259 — Resolve open door views once per Room.Info transition
@@ -66,3 +68,9 @@ Checked against git: 4ffc75f054 (perf/259-doors-1227) is part of origin/main da3
 ## Closing reason 2026-12-31
 
 In the game since 4ffc75f054: door views resolved once. Its effect on the laptop was not measured.
+
+## Closed by the user, 2026-12-31
+
+> Close all, then
+
+Source: session Performance tickets, answer to the question whether these fourteen may be closed. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

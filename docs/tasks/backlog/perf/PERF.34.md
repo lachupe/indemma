@@ -1,11 +1,13 @@
 ---
 id: "PERF.34"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close all, then", "day": "2026-12-31", "source": "session Performance tickets, answer to the question whether these fourteen may be closed", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # PERF.34 — PERF overview: the performance programme, findings, decisions and the ticket map
@@ -170,3 +172,9 @@ Blockers / unverified: none
 ## Closing reason 2026-12-31
 
 Overtaken: its rules were carried into docs/plan/performance-track.md.
+
+## Closed by the user, 2026-12-31
+
+> Close all, then
+
+Source: session Performance tickets, answer to the question whether these fourteen may be closed. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

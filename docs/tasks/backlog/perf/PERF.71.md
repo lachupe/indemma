@@ -1,11 +1,13 @@
 ---
 id: "PERF.71"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P3"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close all, then", "day": "2026-12-31", "source": "session Performance tickets, answer to the question whether these fourteen may be closed", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # PERF.71 — Sound files are never read in a frame (every path outside the pack)
@@ -45,3 +47,9 @@ Note 2026-12-17 (audit): still open. The only `load_from_file` of a sound in src
 ## Closing reason 2026-12-31
 
 In the game since 56a24744b5; the contract sound.file forbids file reads elsewhere in the audio code.
+
+## Closed by the user, 2026-12-31
+
+> Close all, then
+
+Source: session Performance tickets, answer to the question whether these fourteen may be closed. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.

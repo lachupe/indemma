@@ -1,12 +1,14 @@
 ---
 id: "PERF.197"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P3"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "Close all, then", "day": "2026-12-31", "source": "session Performance tickets, answer to the question whether these fourteen may be closed", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # PERF.197 — The cave shell's top_two scans the 16 stone weights twice for every pixel
@@ -45,3 +47,9 @@ Blockers / unverified: none
 ## Closing reason 2026-12-31
 
 In the game since fdda8e7aea: one pass over the stone weights.
+
+## Closed by the user, 2026-12-31
+
+> Close all, then
+
+Source: session Performance tickets, answer to the question whether these fourteen may be closed. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.
