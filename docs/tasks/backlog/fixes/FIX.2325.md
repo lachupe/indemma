@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "found leaf in the tone of the walls, no slit at its top corners; rock leaves with the fault counted"}
 topic_plan: "self"
 fast_check: "count over the baked edge table"
 deep_check: "pictures found and unfound"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/hidden-looks-1231"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/hidden-looks-1231", "started": "2026-12-31T08:51:57Z"}
 ---
 
 # FIX.2325 — The found crack at 60185 west is a brown slab that does not match the rock, with dark slits above it
