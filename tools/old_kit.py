@@ -16,6 +16,7 @@ import house_drawers  # noqa: E402
 
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared import side_key  # noqa: E402
+from bake.side_pieces.side_stretches import KIT_ROLES  # noqa: E402
 from bake.tools import place_walls_census  # noqa: E402
 
 ROOT = store_paths.ROOT
@@ -103,7 +104,7 @@ class Walls:
         meshes = head["kits"]["meshes"]
         self.files = [piece_file(name, meshes.get(name, {})) if name.startswith("kit:") else "" for name in head["meshes"]]
         self.edges, roles = head["edges"], head["roles"]
-        kit_role = [role.startswith("kit") for role in roles]
+        kit_role = [role in KIT_ROLES for role in roles]
         self.laid = collections.defaultdict(set)
         for edge, mesh, role in set(zip(record["edge"].tolist(), record["mesh"].tolist(), (record["role"] & 0x7F).tolist(), strict=True)):
             if not self.files[mesh]:
