@@ -1,5 +1,6 @@
 class_name RoomLifts
 extends RefCounted
+const LapSpy_room_lifts = preload("res://tools/lap_spy.gd")
 
 # How high the rooms of the miniatures stand off their storeys, as one state object (ARCH.16): MapLayout holds one
 # (`lifted`); MapLayout.realise() and Storeys write it, GroundHeight, RectIndex and the questions of MapLayout
@@ -16,5 +17,7 @@ var subs: Dictionary[String, int] = {}
 
 ## What realise() starts from, and unrealise() leaves: no floor, lift or storey.
 func reset() -> void:
+	LapSpy_room_lifts.lap("room_lifts:19")
 	lifts.clear()
+	LapSpy_room_lifts.lap("room_lifts:20")
 	subs.clear()

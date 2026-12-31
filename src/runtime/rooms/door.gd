@@ -1,5 +1,6 @@
 class_name Door
 extends RefCounted
+const LapSpy_door = preload("res://tools/lap_spy.gd")
 
 ## How a door's leaf is hung and where it stands: what MapRoomView.hang_leaf() gives it and what
 ## set_door_open() and turn_leaf() keep up as it swings. One per leaf, kept on the leaf under the meta
@@ -58,23 +59,35 @@ var tween: Tween = null
 
 ## The Door a leaf was hung with, or null for a node that is not a hung leaf.
 static func of(node: Node) -> Door:
+	LapSpy_door.lap("door:61")
 	if node == null or not node.has_meta(META):
+		LapSpy_door.lap("door:62")
 		return null
+	LapSpy_door.lap("door:63")
 	return node.get_meta(META) as Door
 
 ## Where the leaf lies shut, in the frame, before the frame: its mesh carried to the hinge and stretched.
 func shut_transform() -> Transform3D:
+	LapSpy_door.lap("door:67")
 	return Transform3D(Basis.from_scale(stretch), hinge) * offset
 
 ## The leaf's transform turned `at` from shut, about its hinge or, swung away, about `away_hinge` the other way.
 func transform_at(at: float) -> Transform3D:
+	LapSpy_door.lap("door:71")
 	if aside == Vector3.ZERO:
+		LapSpy_door.lap("door:72")
 		return swung_at(at)
+	LapSpy_door.lap("door:73")
 	return Transform3D(Basis(), aside * (at / open_angle)) * swung_at(at)
 
 func swung_at(at: float) -> Transform3D:
+	LapSpy_door.lap("door:76")
 	if slide != Vector3.ZERO:
+		LapSpy_door.lap("door:77")
 		return frame * Transform3D(Basis(), slide * (at / open_angle)) * shut_transform()
+	LapSpy_door.lap("door:78")
 	if away:
+		LapSpy_door.lap("door:79")
 		return frame * Transform3D(Basis(-axis, at), away_hinge) * Transform3D(Basis(), -away_hinge) * shut_transform()
+	LapSpy_door.lap("door:80")
 	return frame * Transform3D(Basis(axis, at) * Basis.from_scale(stretch), hinge) * offset

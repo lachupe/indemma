@@ -1,5 +1,6 @@
 class_name TownKit
 extends RefCounted
+const LapSpy_town_kit = preload("res://tools/lap_spy.gd")
 
 # Semantic access to the built world: houses, fences, town walls and the things a
 # settlement leaves standing in the street.
@@ -94,33 +95,44 @@ static var _source: StandardMaterial3D = null
 ## it is not in the repository and a checkout without it must still build a town -- as
 ## dressed stone, the way one was built before this kit existed.
 static func available() -> bool:
+	LapSpy_town_kit.lap("town_kit:97")
 	return ResourceLoader.exists(path_of("cottage")) and ResourceLoader.exists(PALETTE_TEXTURE)
 
 static func has(piece: String) -> bool:
+	LapSpy_town_kit.lap("town_kit:100")
 	return PIECES.has(piece)
 
 static func path_of(piece: String) -> String:
+	LapSpy_town_kit.lap("town_kit:103")
 	var entry: Dictionary = PIECES.get(piece, {})
+	LapSpy_town_kit.lap("town_kit:104")
 	if entry.has("path"):
+		LapSpy_town_kit.lap("town_kit:105")
 		return str(entry["path"])
+	LapSpy_town_kit.lap("town_kit:106")
 	return "" if entry.is_empty() else ROOT % entry["file"]
 
 ## True for a piece drawn with its own texture rather than through the pack's palette (a piece of our own, "own").
 static func own_material(piece: String) -> bool:
+	LapSpy_town_kit.lap("town_kit:110")
 	return bool(PIECES.get(piece, {}).get("own", false))
 
 
 static func width_of(piece: String) -> float:
+	LapSpy_town_kit.lap("town_kit:114")
 	return float(PIECES.get(piece, {}).get("width", 1.0))
 
 static func depth_of(piece: String) -> float:
+	LapSpy_town_kit.lap("town_kit:117")
 	return float(PIECES.get(piece, {}).get("depth", 1.0))
 
 static func height_of(piece: String) -> float:
+	LapSpy_town_kit.lap("town_kit:120")
 	return float(PIECES.get(piece, {}).get("height", 1.0))
 
 ## How far below its own origin a piece reaches, so it can be set on the ground.
 static func base_of(piece: String) -> float:
+	LapSpy_town_kit.lap("town_kit:124")
 	return float(PIECES.get(piece, {}).get("base", 0.0))
 
 ## The yaw that turns a piece so its front looks along +Z and its width runs along X.
@@ -128,42 +140,69 @@ static func base_of(piece: String) -> float:
 ## Recorded per piece because the models disagree: `width` and `depth` above are already
 ## stated in those turned axes, so everything a room places can be treated the same way.
 static func facing(piece: String) -> float:
+	LapSpy_town_kit.lap("town_kit:131")
 	var entry: Dictionary = PIECES.get(piece, {})
+	LapSpy_town_kit.lap("town_kit:132")
 	if entry.has("face"):
+		LapSpy_town_kit.lap("town_kit:133")
 		return deg_to_rad(float(entry["face"]))
+	LapSpy_town_kit.lap("town_kit:134")
 	return PI / 2.0 if bool(entry.get("turned", false)) else 0.0
 
 static func cached(piece: String) -> bool:
+	LapSpy_town_kit.lap("town_kit:137")
 	return ModelMeshes.has(MESH_KEY + piece)
 
 static func mesh(piece: String) -> Mesh:
+	LapSpy_town_kit.lap("town_kit:140")
 	var found: Mesh = ModelMeshes.found(MESH_KEY + piece)
+	LapSpy_town_kit.lap("town_kit:141")
 	if found != null:
+		LapSpy_town_kit.lap("town_kit:142")
 		return found
+	LapSpy_town_kit.lap("town_kit:143")
 	var path: String = path_of(piece)
+	LapSpy_town_kit.lap("town_kit:144")
 	if path.is_empty() or not ResourceLoader.exists(path):
+		LapSpy_town_kit.lap("town_kit:145")
 		return null
+	LapSpy_town_kit.lap("town_kit:146")
 	return ModelMeshes.of(MESH_KEY + piece, _make_mesh.bind(piece, path))
 
 static func from_scene(scene: PackedScene, piece: String) -> Mesh:
+	LapSpy_town_kit.lap("town_kit:149")
 	if scene == null:
+		LapSpy_town_kit.lap("town_kit:150")
 		return null
+	LapSpy_town_kit.lap("town_kit:151")
 	var node: Node3D = scene.instantiate()
+	LapSpy_town_kit.lap("town_kit:152")
 	var found: Mesh = null
+	LapSpy_town_kit.lap("town_kit:153")
 	var wanted: String = "*" if PIECES[piece].has("path") else "*_" + DETAIL
+	LapSpy_town_kit.lap("town_kit:154")
 	for child: Node in node.find_children(wanted, "MeshInstance3D", true, false):
+		LapSpy_town_kit.lap("town_kit:155")
 		found = (child as MeshInstance3D).mesh
+		LapSpy_town_kit.lap("town_kit:156")
 		break
+	LapSpy_town_kit.lap("town_kit:157")
 	node.free()
+	LapSpy_town_kit.lap("town_kit:158")
 	return found
 
 static func _make_mesh(piece: String, path: String) -> Mesh:
+	LapSpy_town_kit.lap("town_kit:161")
 	return from_scene(KitLoad.scene(path), piece)
 
 static func adopt(meshes: Dictionary) -> int:
+	LapSpy_town_kit.lap("town_kit:164")
 	var taken: int = 0
+	LapSpy_town_kit.lap("town_kit:165")
 	for piece: String in meshes:
+		LapSpy_town_kit.lap("town_kit:166")
 		taken += 1 if ModelMeshes.adopt(MESH_KEY + piece, meshes[piece]) else 0
+	LapSpy_town_kit.lap("town_kit:167")
 	return taken
 
 ## The material every piece is drawn from, before the room's palette is applied to it.
@@ -172,12 +211,19 @@ static func adopt(meshes: Dictionary) -> int:
 ## not ship, so their imported materials are flat white and carry no texture at all. The
 ## one sheet it does ship is what every object's UVs were laid out against.
 static func source_material() -> StandardMaterial3D:
+	LapSpy_town_kit.lap("town_kit:175")
 	if _source != null:
+		LapSpy_town_kit.lap("town_kit:176")
 		return _source
+	LapSpy_town_kit.lap("town_kit:177")
 	_source = StandardMaterial3D.new()
+	LapSpy_town_kit.lap("town_kit:178")
 	_source.albedo_texture = load(PALETTE_TEXTURE)
+	LapSpy_town_kit.lap("town_kit:179")
 	_source.roughness = 0.92
+	LapSpy_town_kit.lap("town_kit:180")
 	_source.metallic_specular = 0.15
+	LapSpy_town_kit.lap("town_kit:181")
 	return _source
 
 ## What a settlement leaves standing in the street, and what is found in a room indoors.
