@@ -241,7 +241,7 @@ func climbs_checks(cases: Array) -> void:
 		way["b"] = vec3(way["b"])
 		var box: Array = TypedRead.arr(case, "box")
 		var rect := Rect2(float(box[0]), float(box[1]), float(box[2]), float(box[3]))
-		check_eq(WayRules.climbs_through(way, rect, TypedRead.num(case, "floor")), bool(case["through"]),
+		check_eq(WayRules.climbs_through(way, rect, TypedRead.num(case, "floor"), TypedRead.num(case, "radius")), bool(case["through"]),
 			TypedRead.text(case, "name") + ": the passage climbs through it")
 
 func run() -> void:
