@@ -13,48 +13,24 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
+User “And push sewers work more” and “Take over more style designing please. Do some design, architecture and well, building blocks design instead of opus please”. Earlier “Use the house kit worker sessions for all implementations. Give it full and strict execution plans, review its work. You are the architect!”
 
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+Architecture by Tharbad reshaping. House Kit New implements only. Drawing and dimensions in storage/topics/tharbad-30/architect/timber.svg. All dimensions below in metres. Inspect the latest actual placements first. Reuse existing props and avoid duplicates.
+
+|Cell|Study baseline|Target|
+|---|---|---|
+|11653|Plank landing, small boats, count two landing props requested by the bake. Actual placement unresolved.|Check both pier instances and their transforms first. Two transverse-planked fingers along the north approach, at lateral offsets ±4 from the route where possible, 2.2 wide and up to 4.4 into water. Fit to actual shore and stay inside the room. Keep 4.6 free in middle and through east turn. Moor boats outboard, no post in lane. If two existing piers already work, retain and document. No new crossing.|
+|11655|Open cargo passage|Two low iron-bound casks and a single straw-coloured lashed bale in northeast against stone, group at most 3.2 by 1.5, below 1.25 high. No new wall recess. Keep the west to south path clear.|
+|11686|Hanging rope and downward way, support unverified|Use one dark old oak beam at the existing rope head, three narrow hemp wraps immediately above descent. Align within 0.05 of actual rope, short axis across ceiling into sound rock on both sides. Beam depth 0.32–0.42, width 0.24–0.32, clear underside at least 2.5. No second rope, movement or lid change. Verify after the planned lower room move.|
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- Render the two timber fingers joined flush to dry planks, not floating off the bank. Verify the west water edge and north swim transition. Preserve water level, existing route widths if wider, all room bounds, doors, hazards and figures.
+- Maintain dry warm timber edges and dark soaked ends at water, iron in dull charcoal, restrained pale hemp. No new lamps, signs, collisions, legacy wall kits or global rules.
+- Keep cargo and support out of camera paths and preserve all movement. If existing models cannot fit, report dimensions for redesign before changing silhouette.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+Capture rooms: 11653, 11655, 11686
 
-## Edit and acceptance
-
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
-
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
-
-## Result and handoff
-
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
-
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+Check from north approach and east turn, from west through cargo and from beneath the beam. Return transform, overlap and clearance proof against matching main, delta and inverse. Review before Godot, shared verification only.
