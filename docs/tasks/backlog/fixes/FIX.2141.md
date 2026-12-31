@@ -55,3 +55,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 Branch fix/2141-urgent-wake-1231 @ 9df424cfc0 (2026-12-31). Cause: the engine gives an urgent task's one wake to a thread that has just taken a background task and still looks idle. Fix in Workers only (no bake input): a background group runs as lanes, each lane first posts an empty urgent engine task. Race probe (probe/2141-urgent-race-1231, two runs, 32 threads): a raw group left the urgent task stuck in 80 of 101 rounds, the lanes in 0 of 202; these runs were on 345cc51b5b, before the last commit, which changes only how a label's first group is told. fan_out_smoke now repeats its check up to 10 times: red on the old code, green on the branch. Left as it is: a single long low priority task (wall_columns.gd, minimap.gd, shader_warmup.gd, inspector.gd) posts no wake and can still swallow one; unlikely, not measured. How often the fault paused the game in play was never measured. With the next bake: remove FanOut.start()'s first parameter and _behind_first, unused now; fan_out.gd is an input of the far tiles, so not before.
+
+## Note 2026-12-31
+
+Handed over 2026-12-31. The third race run agrees: in all three a raw group left the urgent task stuck in 120 of 156 rounds, the lanes in 0 of 312. On 9df424cfc0 itself: landing gate passed and 6 of 6 further thread smokes, side_fill_smoke included (the first version aborted there at exit, 134).
