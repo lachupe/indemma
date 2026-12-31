@@ -213,15 +213,19 @@ SILVER, SILVER_DARK = ("d2d1c8", "c6c6be", "dcdad0"), ("a3a5a0", "989b97", "adae
 
 
 def eketta():
-    d, _, _, (light, dark) = arms(("41607f", "3a5875", "4a6a89"), GOLD, GOLD_DARK)
-    for turn, reach in ((0, 1.2), (math.pi / 2, 1.08), (math.pi, 1.45), (-math.pi / 2, 1.08)):
-        c, s = math.cos(turn), math.sin(turn)
-        put = lambda x, y, c=c, s=s: (x * c + y * s, 0.42 - x * s + y * c)
-        half = [(0.0, 0.0), (0.17, 0.17), (0.12, reach * 0.62), (0.36, reach * 0.72), (0.2, reach * 0.84), (0.0, reach)]
-        d.shape([put(*p) for p in half], dark)
-        d.shape([put(*p) for p in mirrored(half)], light)
-    for x, y in ((-0.78, 1.18), (0.78, 1.18), (-0.7, -0.4), (0.7, -0.4)):
-        facets(d, star(4, 0.3, 0.1, x, y), x, y, light, dark)
+    d, dark, _, (gold, shade, light, steel) = arms(("41607f", "3a5875", "4a6a89"), GOLD, GOLD_DARK, SILVER, SILVER_DARK)
+    blade = [(0.0, -0.62), *curve([(0.25, -0.62), (0.17, 0.1), (0.36, 0.72), (0.0, 1.62)], 14)]
+    d.shape(blade, steel)
+    d.shape(mirrored(blade), light)
+    d.shape([(-0.075, -1.42), (0.075, -1.42), (0.095, -0.7), (-0.095, -0.7)], dark)
+    guard = [*curve([(0.0, -0.76), (0.3, -0.76), (0.52, -0.62), (0.66, -0.3)], 10), *curve([(0.5, -0.34), (0.36, -0.5), (0.2, -0.56), (0.0, -0.56)], 10)]
+    d.shape(guard, shade)
+    d.shape(mirrored(guard), gold)
+    d.disc(0.0, -1.5, 0.15, 0.15, gold)
+    for k in range(-3, 4):
+        if k:
+            x, y = 1.02 * math.sin(k * 0.62), 0.46 + 1.02 * math.cos(k * 0.62)
+            facets(d, star(5, 0.23, 0.095, x, y), x, y, light, steel)
     return d, worn(104201, fade=0.38)
 
 
@@ -245,7 +249,7 @@ def tarma():
     for x, y in ((-0.18, 0.62), (0.2, 0.62)):
         d.shape([(x - 0.06, y - 0.17), (x + 0.06, y - 0.17), (x + 0.06, y + 0.12), (x, y + 0.2), (x - 0.06, y + 0.12)], dark)
     for side in (-1, 1):
-        facets(d, star(4, 0.26, 0.09, side * 1.03, 0.35), side * 1.03, 0.35, light, shade)
+        facets(d, star(5, 0.26, 0.105, side * 1.03, 0.35), side * 1.03, 0.35, light, shade)
     return d, worn(104207, lost=0.008, fade=0.12)
 
 
@@ -253,7 +257,8 @@ def orros():
     d, _, _, (blue, deep, light, dark) = arms(("b8934c", "ab8743", "c29e58"), ("456f8e", "3d6683", "4e7a99"), ("2f4f69", "294861"), SILVER, SILVER_DARK)
     facets(d, [(0, 1.75), (0.98, 0.35), (0, -1.35), (-0.98, 0.35)], 0, 0.35, blue, deep)
     d.shape([(0, 1.2), (0.62, 0.35), (0, -0.72), (-0.62, 0.35)], dark)
-    facets(d, [(0, 1.05), (0.52, 0.35), (0, -0.57), (-0.52, 0.35)], 0, 0.35, light, dark)
+    d.shape([(0, 1.05), (0.52, 0.35), (0, -0.57), (-0.52, 0.35)], light)
+    facets(d, star(5, 0.36, 0.15, 0, 0.35), 0, 0.35, blue, deep)
     for x, y in ((-1.02, 1.36), (1.02, 1.36), (-0.88, -0.62), (0.88, -0.62)):
         facets(d, [(x, y + 0.3), (x + 0.19, y), (x, y - 0.3), (x - 0.19, y)], x, y, blue, deep)
     return d, worn(104228, lost=0.012, fade=0.05, dirt=0.14)
@@ -261,16 +266,17 @@ def orros():
 
 def hyarrs():
     d, _, _, (light, dark, gold) = arms(("65516f", "5c4966", "6f5b79"), SILVER, SILVER_DARK, GOLD)
-    band = 0.24
-    for side in (-1, 1):
-        d.shape([(side * -1.38 - band, 1.9), (side * -1.38 + band, 1.9), (side * 1.12 + band, -0.98), (side * 1.12 - band, -0.98)], light)
-        d.shape([(side * -1.38, 1.9), (side * -1.38 + band, 1.9), (side * 1.12 + band, -0.98), (side * 1.12, -0.98)], dark)
-    d.disc(-0.13, 0.46, 0.46, 0.46, dark)
-    facets(d, star(6, 0.4, 0.2, -0.13, 0.46), -0.13, 0.46, gold, light)
-    outer = Drawing(1024, ARMS_WIDE, ARMS_DEEP)
-    outer.shape(shield(0.33), 1)
-    whole, _, _, _ = arms(("65516f",), SILVER, SILVER_DARK, GOLD)
-    d.image.paste(whole.image, mask=outer.image.convert("L").point(lambda v: 0 if v else 255))
+    far = [*curve([(0.1, 0.36), (0.3, 1.0), (0.62, 1.36), (1.2, 1.66)], 14), *curve([(1.02, 1.12), (0.86, 0.72), (0.6, 0.36), (0.34, 0.08)], 14)]
+    near = [*curve([(-0.22, 0.42), (-0.34, 1.02), (-0.68, 1.42), (-1.2, 1.7)], 14), *curve([(-1.1, 1.1), (-0.88, 0.62), (-0.4, 0.2), (0.1, 0.0)], 14)]
+    body = [*curve([(-0.78, 0.36), (-0.6, 0.56), (-0.34, 0.5), (0.1, 0.4)], 12), *curve([(0.4, 0.3), (0.66, 0.16), (0.8, 0.1), (1.14, 0.12)], 12),
+            (1.0, -0.02), (1.1, -0.18), *curve([(0.66, -0.12), (0.2, -0.16), (-0.36, -0.06), (-0.62, 0.24)], 14)]
+    d.shape(far, dark)
+    d.shape(body, light)
+    d.shape(near, light)
+    d.shape([(-0.76, 0.42), (-1.06, 0.24), (-0.66, 0.24)], gold)
+    for y, reach in ((-0.62, 1.22), (-1.02, 0.94), (-1.42, 0.58)):
+        crest = [(reach * (k / 24 - 1), y + 0.13 * math.cos(math.pi * reach * (k / 24 - 1) / 0.32)) for k in range(49)]
+        d.shape([*crest, *[(x, low - 0.17) for x, low in crest[::-1]]], light if y > -1.0 else dark)
     return d, worn(108501, fade=0.45)
 
 
