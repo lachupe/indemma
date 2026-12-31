@@ -11,11 +11,12 @@ verification: {"scenario": "Each late or repeated answer is told once in the rig
 topic_plan: "self"
 fast_check: "command_state_smoke examine_popup_smoke loot_dialog_smoke"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "handed-over"
 branch: "fix/late-answers-1231"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/late-answers-1231", "started": "2026-12-31T01:35:58Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "514d6a50e0", "verdict": "land", "check": ["command_state_smoke", "examine_popup_smoke", "loot_dialog_smoke", "effects_strip_smoke", "character_sheet_smoke"], "source": "<storage>/topics/bugfixing-1230/review-332.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2420 — Late or repeated answers after an unclear command are shown in the wrong place or twice
@@ -42,3 +43,14 @@ None of these blocks FEAT.719; all are rare. Builds on feat/719-command-marks-12
 ## Findings of the third review of FEAT.719 (24c04deb1b)
 
 5. effects_strip.gd:274: a good effect's row is greyed while a recast waits for MUME, so its card cannot be opened by a click until the answer comes. 6. character_sheet.gd:147: a sheet closed during its read can show a question mark on Refresh when opened again within 3 s. Correction to the message of 24c04deb1b: quiet_looks_smoke was seen red on the feat/770 base; that main itself is red is read from a61ac58a9e, not run.
+
+## Independent review 2026-12-31 · 514d6a50e0 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 514d6a50e0
+- verdict: land
+- check: command_state_smoke, examine_popup_smoke, loot_dialog_smoke, effects_strip_smoke, character_sheet_smoke
+- source: <storage>/topics/bugfixing-1230/review-332.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
