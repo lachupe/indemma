@@ -59,3 +59,7 @@ Main 2081f0838b, rented machine, headless walk with Discovery on: side_draw.shel
 ## Note 2026-12-31
 
 Handed over: perf/318-known-cells-1231 @ 0e70f6c5b6. Review: accept. Gate passed. Measured only together with PERF.316 and 317 (Moria steps: side_draw.shell median 45 ms before, no longer among the listed spans after); not measured alone.
+
+## Note 2026-12-31
+
+Merged with integration/bake-1231 at the coordinator's request: perf/318-known-cells-1231 @ a8e77b4fc1ead2e008b11f4c1915f519a8d0b40d replaces 0e70f6c5b6. The first merged tip fa1bf6689b was wrong (with Discovery on, the call failed on an untyped empty list and the old picture stayed); open_rock_sights_smoke found it, fixed in the next commit. 6 of 6 tests pass on the merged code with main's store list; the landing gate on the merged tip is left to the landing.
