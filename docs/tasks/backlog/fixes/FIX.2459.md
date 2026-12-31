@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "From 103155 the ground beside the guard room has the field's look, without bare patches or holes"}
 topic_plan: "self"
 fast_check: "a count over the baked world of places with bare ground beside them, that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/2459-bare-ground-1231"
+worktree: "mume3d-bf-2426"
+stage_note: "One worker looks for the cause first"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/2459-bare-ground-1231", "started": "2026-12-31T06:42:41Z"}
 ---
 
 
