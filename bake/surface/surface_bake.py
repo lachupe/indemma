@@ -652,6 +652,9 @@ def solved_surface(inputs, mode, workers, say, tiles, cache, keep=None):
     (`resume`, FEAT.107), so it holds no clock and no count of what this run read back; those are in `timing` and `cpu`."""
     pieces = surface_pieces.Pieces(keep.get("store"), calculation=__file__) if keep and mode == "release" else None
     C = constraint_pieces.constraints(inputs, workers, say, "surface", pieces)
+    t = time.time()
+    C.handed_parts = constraint_pieces.handed_parts(C)
+    C.timing["constraints summed"] = round(time.time() - t, 1)
     pairs = C.pairs
     C.cache_dir = cache
     laps = CpuLaps(getattr(C, "cpu", None))
@@ -790,7 +793,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
             mode, timing["total"], len(solved_tiles), timing["tiles_cached"], timing["tile_seconds_sum"],
             "; conjugate gradient %.1f iterations a tile, residual at most %g" % (timing["cg_iterations_mean"], timing["cg_residual_max"])
             if mode == "release" else ""))
-    shown = ("read_back",) if read_back else ("key", "context", "plates", "features", "corridors", "cuts", "solve", "borders", "rivers", "water",
+    shown = ("read_back",) if read_back else ("key", "constraints summed", "context", "plates", "features", "corridors", "cuts", "solve", "borders", "rivers", "water",
                                               "crags, unblade", "pieces put", "rims", "kept")
     say(durations_line("surface (%s; %s)" % (mode, "read back" if read_back else "%d of %d tiles solved" % (len(solved_tiles) - timing["tiles_cached"], len(C.active))), {
         k: timing.get(k) for k in shown + ("outputs", "paint")}, timing["total"], laps.cpu, None))
