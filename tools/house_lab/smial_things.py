@@ -20,6 +20,7 @@ BOTTLES = tuple(srgb_hex(tone) for tone in ("#23331f", "#2c3a24", "#3a2a1c"))
 SCARLET = srgb_hex("#a3161d")
 ROUND, HOOP = 16, 0.012
 STEPS, CLIMB, STAIR_OUT = 18, 4.6, 1.5
+GUARD_OPEN = 26.0
 Turn = Callable[[float, float, float], np.ndarray]
 
 
@@ -168,8 +169,8 @@ def lozenge(mesh: WatertightMesh, middle: np.ndarray, along: np.ndarray, up: np.
     mesh.add_solid([side for k in range(4) for side in ((rim[k], rim[(k + 1) % 4], peak, tone), (rim[(k + 1) % 4], rim[k], back, tone))])
 
 
-def turned_post(mesh: WatertightMesh, degrees: float, foot: float, line: list[tuple[float, float]], sides: int, tone: np.ndarray) -> None:
-    middle = spoke(degrees, 1.455, 0.0)
+def turned_post(mesh: WatertightMesh, degrees: float, foot: float, line: list[tuple[float, float]], sides: int, tone: np.ndarray, radius: float = 1.455) -> None:
+    middle = spoke(degrees, radius, 0.0)
 
     def place(u: float, v: float, w: float) -> np.ndarray:
         return middle + np.array([u, foot + w, v])
@@ -234,12 +235,39 @@ def carved_stair() -> WatertightMesh:
     return mesh
 
 
+def arc_loft(mesh: WatertightMesh, start: float, end: float, steps: int, profile: tuple[tuple[float, float], ...], tone: Callable[[int, int], np.ndarray]) -> None:
+    mesh.add_loft([[spoke(start + (end - start) * k / steps, r, y) for r, y in profile] for k in range(steps + 1)], tone)
+
+
+def stair_guard() -> WatertightMesh:
+    mesh = WatertightMesh()
+    start, end, ring = GUARD_OPEN, 360.0 - GUARD_OPEN, 1.665
+    arc_loft(mesh, start, end, 44, ((1.55, 0.0), (1.78, 0.0), (1.78, 0.15), (1.765, 0.19), (1.565, 0.19), (1.55, 0.15)), lambda _ring, j: HEAD if j in (2, 4) else OAK)
+    arc_loft(mesh, start, end, 44, ((ring - 0.035, 0.81), (ring + 0.035, 0.81), (ring + 0.05, 0.845), (ring + 0.03, 0.88), (ring - 0.03, 0.88), (ring - 0.05, 0.845)), lambda _ring, j: HEAD if j == 3 else OAK)
+    posts, between = 6, 9
+    apart = (end - start) / (posts * between)
+    baluster = [(0.021, 0.17), (0.021, 0.25), (0.012, 0.29), (0.024, 0.42), (0.012, 0.62), (0.020, 0.68), (0.016, 0.83)]
+    post = [(0.05, 0.004), (0.05, 0.36), (0.032, 0.40), (0.048, 0.55), (0.032, 0.72), (0.052, 0.77), (0.052, 0.91), (0.024, 0.93), (0.046, 0.97), (0.020, 1.01)]
+    for k in range(posts * between + 1):
+        at = start + k * apart
+        if k % between:
+            turned_post(mesh, at, 0.0, baluster, 5, HEAD, ring)
+        else:
+            turned_post(mesh, at, 0.0, post, 8, OAK_DARK, ring)
+    for k in range(18):
+        middle = start + (end - start) * (k + 0.5) / 18
+        for r, way in ((1.776, 1.0), (1.554, -1.0)):
+            lozenge(mesh, spoke(middle, r, 0.078), spoke(middle + 90.0, 1.0, 0.0), np.array([0.0, 1.0, 0.0]), spoke(middle, way, 0.0), (0.15, 0.05, 0.018), HEAD)
+    return mesh
+
+
 SPECS: tuple[tuple[str, str, str, Callable[[], WatertightMesh]], ...] = (
     ("smial_cask_stack", "cask-stack.glb", "block", cask_stack),
     ("smial_wine_rack", "wine-rack.glb", "block", wine_rack),
     ("smial_wine_glasses", "wine-glasses.glb", "block", wine_glasses),
     ("smial_scarlet_blanket", "scarlet-blanket.glb", "block", scarlet_blanket),
     ("winding_wood_carved", "winding-carved.glb", "block", carved_stair),
+    ("smial_stair_guard", "stair-guard.glb", "block", stair_guard),
 )
 
 

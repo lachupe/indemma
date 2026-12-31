@@ -9,13 +9,16 @@ from pathlib import Path
 import numpy as np
 
 from bake.shared import way_shape
-from bake.ways import room_slots
+from bake.ways import ground_placed, placed_ways, way_encode
+from tests import test_ground_ways
 from tests.test_bree_details import _coplanar_overlaps, _mesh_triangles
 from tools.house_lab import bree_details, part_mesh, rivendell_landmarks, smial_rooms, smial_things, whole_houses
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME, CELLAR = "118124", "118125"
-BODY = 0.45
+WORDS = {HOME: "A carved spiral staircase descends downwards in the back corner of the smial.", CELLAR: ""}
+BODY, CLEAR, EYES = 0.45, 2.8, 1.4
+CAMERA_ON, LOWEST_CAMERA = 0.7, 0.25
 DEPTHS = (7.48, 7.6, 7.75, 7.9)
 
 
@@ -81,15 +84,44 @@ def covers(outline: np.ndarray, spots: np.ndarray) -> np.ndarray:
     return held
 
 
-def slot(direction: str, facing: float) -> dict:
-    deep = [way_shape.number("wall_kit")] * 4
-    return room_slots.place_in_slot("winding", "up", "ne", deep, [False] * 4) | {"way": "winding", "facing": facing}
+def ways_of(overlay: dict[str, dict]) -> placed_ways.Ways:
+    laid = test_ground_ways.laid_out({HOME: {"cell": (0, 0, 0)}, CELLAR: {"cell": (0, 0, -1)}}, floors={HOME: 0.0, CELLAR: 0.0})
+    world = test_ground_ways.cave_ways().w
+    world.catalogue = test_ground_ways.CaveCatalogue({HOME: {"down": [CELLAR]}, CELLAR: {"up": [HOME]}})
+    for room, row in world.catalogue.rooms.items():
+        row["fields"].update(terrain=["INDOORS"], description=[WORDS[room]])
+    world.resolve = overlay.__getitem__
+    ways = placed_ways.Ways(world, laid.land, laid, {}, ground_placed.Ground())
+    ways.depths = lambda _room: [way_shape.number("wall_kit")] * 4
+    return ways
 
 
 def doorstep(direction: str, anchor: dict, away: float = 0.0) -> tuple[float, float]:
     x, y, z = way_shape.mouth(anchor)
     east, _up, south = way_shape.in_room(direction, anchor, (x, y, z - away))
     return float(east), float(south)
+
+
+def seen(one: tuple[float, float, float], two: tuple[float, float, float], low: np.ndarray, high: np.ndarray) -> bool:
+    start, end = np.array(one), np.array(two)
+    for part in np.linspace(0.0, 1.0, 200):
+        at = start + (end - start) * part
+        if ((at > low) & (at < high)).all():
+            return False
+    return True
+
+
+def crossed(tris: np.ndarray, middle: np.ndarray, turn: float, near: float, far: float) -> bool:
+    way = np.array([math.cos(turn), 0.0, math.sin(turn)])
+    a, one, two = tris[:, 0], tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
+    across = np.cross(way, two)
+    size = (one * across).sum(1)
+    flat = abs(size) > 1e-12
+    off, across, one, two, size = middle - a[flat], across[flat], one[flat], two[flat], size[flat]
+    u = (off * across).sum(1) / size
+    side = np.cross(off, one)
+    v, reach = (side @ way) / size, (two * side).sum(1) / size
+    return bool(((u >= 0) & (v >= 0) & (u + v <= 1) & (reach > near) & (reach < far)).any())
 
 
 def tread_under(tris: np.ndarray, x: float, z: float, top: float) -> float:
@@ -110,11 +142,17 @@ class SmialRooms(unittest.TestCase):
         cls.kinds = load("data/props/rules.json")["kinds"]
         cls.pieces = load("data/props/imported_pieces.json")["pieces"]
         cls.stand_ins = load("data/render/model_stand_ins.json")["models"]
-        readings = load("data/overlays/readings.json")["rooms"]
-        cls.rooms = {room: readings[smial_rooms.ROOMS[room].key] for room in (HOME, CELLAR)}
+        layers = [load(f"data/overlays/{name}.json")["rooms"] for name in ("readings", "layout_hand")]
+        keys = {room: smial_rooms.ROOMS[room].key for room in (HOME, CELLAR)}
+        cls.rooms = {room: {field: row for layer in layers for field, row in layer.get(key, {}).items()} for room, key in keys.items()}
         cls.ways = {room: cls.doorways(plan) for room, plan in cls.plans.items()}
-        cls.stairs = {HOME: ("down", slot("down", 90.0)), CELLAR: ("up", slot("up", 270.0))}
-        cls.things = {room: [cls.box(item) for item in cls.rooms[room]["hand"]] for room in (HOME, CELLAR)}
+        cls.lay()
+
+    @classmethod
+    def lay(cls) -> None:
+        ways = ways_of(cls.rooms)
+        cls.stairs = {room: (direction, ways.placed_own(room)[direction]) for room, direction in ((HOME, "down"), (CELLAR, "up"))}
+        cls.things = {room: [cls.box(item) for item in cls.rooms[room]["hand"] if item["prop"] != "stair_rail"] for room in (HOME, CELLAR)}
 
     @staticmethod
     def doorways(plan: dict) -> dict[str, tuple[float, float, float]]:
@@ -125,8 +163,23 @@ class SmialRooms(unittest.TestCase):
                 found[side] = (east * ax - north * az, wide, tall)
         return found
 
+    def arrival(self, room: str) -> tuple[float, float]:
+        direction, anchor = self.stairs[room]
+        off = way_encode.arrive_off(direction, anchor)
+        return float(anchor["at"][0]) + off[0], -float(anchor["at"][1]) - off[1]
+
+    def guard(self) -> np.ndarray:
+        (item,) = [row for row in self.rooms[HOME]["hand"] if row["prop"] == "stair_rail"]
+        piece = self.pieces[item["pieces"][0]]
+        tris = np.array(_mesh_triangles(ROOT / piece["path"].removeprefix("res://")), float) * item["height"] / piece["height"]
+        yaw = math.radians(180.0 - item["facing"])
+        x, z = tris[..., 0].copy(), tris[..., 2].copy()
+        tris[..., 0] = math.cos(yaw) * x + math.sin(yaw) * z + item["at"][0]
+        tris[..., 2] = -math.sin(yaw) * x + math.cos(yaw) * z - item["at"][1]
+        return tris
+
     def walk(self, room: str) -> list[tuple[float, float]]:
-        line = [(0.0, 0.0), doorstep(*self.stairs[room], away=1.0), doorstep(*self.stairs[room])]
+        line = [(0.0, 0.0), self.arrival(room), doorstep(*self.stairs[room], away=1.0), doorstep(*self.stairs[room])]
         for side, (at, _wide, _tall) in self.ways[room].items():
             (ax, az), (ox, oz) = smial_rooms.ALONG[side], smial_rooms.OUT[side]
             line.insert(0, (at * ax + 7.3 * ox, at * az + 7.3 * oz))
@@ -220,7 +273,7 @@ class SmialRooms(unittest.TestCase):
                     x, z = ax + (bx - ax) * part, az + (bz - az) * part
                     for name, low, high in self.things[room]:
                         away = math.hypot(max(low[0] - x, 0.0, x - high[0]), max(low[2] - z, 0.0, z - high[2]))
-                        self.assertTrue(away > BODY or high[1] < 0.1, (room, name, round(float(x), 2), round(float(z), 2)))
+                        self.assertTrue(away > CLEAR or high[1] < 0.1, (room, name, round(float(x), 2), round(float(z), 2)))
             boxes = self.things[room]
             self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (line[-2][0], 0.0, line[-2][1])), room)
 
@@ -230,7 +283,7 @@ class SmialRooms(unittest.TestCase):
             east, south = west + wide, north + deep
             for name, low, high in things:
                 away = max(low[0] - east, west - high[0], low[2] - south, north - high[2])
-                self.assertGreater(away, 0.6, (room, name))
+                self.assertGreater(away, CLEAR, (room, name))
 
     def test_things_stand_on_the_floor_inside_the_walls_and_not_in_each_other(self) -> None:
         for room, things in self.things.items():
@@ -334,6 +387,85 @@ class SmialRooms(unittest.TestCase):
                 angle, height = (i + 0.5) * math.tau / steps, (i + 1) * reach / steps
                 east, high = (math.sin(angle), height) if up else (-math.sin(angle), -height)
                 self.assertAlmostEqual(tread_under(tris, east * radius, -math.cos(angle) * radius, high + 1.0), high, 3, (direction, i))
+
+    def test_the_stair_stands_where_its_line_says_in_the_corner_away_from_the_door(self) -> None:
+        for room, (direction, anchor) in self.stairs.items():
+            line = self.rooms[room]["place"][f"exit:{direction}"]
+            self.assertEqual((list(anchor["at"]), anchor["facing"], anchor["way"]), (line["at"], line["facing"], "winding"), room)
+            self.assertFalse(way_shape.arrow_only(anchor), room)
+            self.assertFalse(ways_of(self.rooms).on_doorway(room, direction, anchor), room)
+        ((ox, oz),) = [smial_rooms.OUT[side] for side in self.ways[HOME]]
+        for direction, anchor in self.stairs.values():
+            west, north, wide, deep = (float(v) for v in way_shape.stairwell_rect(direction, anchor))
+            self.assertLess(max(x * ox + z * oz for x in (west, west + wide) for z in (north, north + deep)), -2.0)
+            self.assertGreater(min(abs(west), abs(west + wide)), 2.0)
+
+    def test_the_two_openings_lie_one_over_the_other(self) -> None:
+        (down, above), (up, below) = self.stairs[HOME], self.stairs[CELLAR]
+        self.assertTrue(np.allclose(way_shape.stairwell_rect(down, above), way_shape.stairwell_rect(up, below), atol=1e-4))
+        self.assertTrue(np.allclose(way_shape.hole_rect(above), way_shape.stairwell_rect(up, below), atol=1e-4))
+        self.assertTrue(np.allclose(doorstep(down, above), doorstep(up, below), atol=1e-4))
+
+    def test_the_guard_is_closed_but_for_the_landing(self) -> None:
+        guard, (direction, anchor) = self.guard(), self.stairs[HOME]
+        x, z = float(anchor["at"][0]), -float(anchor["at"][1])
+        foot = np.array(doorstep(direction, anchor)) - (x, z)
+        landing, hole = math.atan2(foot[1], foot[0]), min(anchor["size"]) / 2
+        self.assertAlmostEqual(guard[..., 1].min(), 0.0, 3)
+        self.assertGreater(guard[..., 1].max(), 0.9)
+        self.assertLess(abs(guard[..., (0, 2)]).max(), smial_rooms.STAND - 2 * BODY)
+        turns = np.radians(np.arange(0.0, 360.0, 0.5))
+        for height in (0.1, 0.5, 0.85):
+            shut = np.array([crossed(guard, np.array([x, height, z]), landing + turn, hole - 0.1, hole + 0.25) for turn in turns])
+            aside = np.minimum(turns, math.tau - turns)
+            self.assertFalse(shut[aside < math.radians(24)].any(), height)
+            free = np.degrees(turns[~shut & (aside > math.radians(29))])
+            runs = np.split(free, np.where(np.diff(free) > 0.6)[0] + 1)
+            widest = max((run[-1] - run[0] + 0.5 for run in runs if len(run)), default=0.0)
+            self.assertLess(math.radians(widest) * hole, 0.2 if height == 0.5 else 0.01, height)
+
+    def test_one_steps_off_the_stair_between_the_posts_of_the_guard(self) -> None:
+        direction, anchor = self.stairs[HOME]
+        x, z = float(anchor["at"][0]), -float(anchor["at"][1])
+        tread = np.array((x, z)) + (np.array(doorstep(direction, anchor)) - (x, z)) * 0.5
+        ends = np.array([tread, doorstep(direction, anchor), doorstep(direction, anchor, away=1.0)])
+        points = self.guard().reshape(-1, 3)[:, (0, 2)]
+        for one, two in zip(ends, ends[1:], strict=False):
+            for part in np.linspace(0.0, 1.0, 20):
+                self.assertGreater(np.hypot(*(points - (one + (two - one) * part)).T).min(), BODY)
+
+    def test_a_head_passes_the_opening(self) -> None:
+        steps, radius = int(way_shape.number("winding_steps")), way_shape.rows("routes")["winding_radius"]
+        room_top = self.plans[CELLAR]["wall_top"]
+        guard = self.guard().reshape(-1, 3)
+        direction, anchor = self.stairs[CELLAR]
+        piece = self.pieces[self.rooms[CELLAR]["way_models"][direction]]
+        tris = np.array(_mesh_triangles(ROOT / piece["path"].removeprefix("res://")), float)
+        x, z = float(anchor["at"][0]), -float(anchor["at"][1])
+        inner = np.hypot(guard[:, 0] - x, guard[:, 2] - z).min()
+        for i in range(steps):
+            angle, tread = (i + 0.5) * math.tau / steps, (i + 1) * piece["height"] / steps
+            if tread + 1.8 > room_top:
+                self.assertLess(radius + BODY, min(inner, min(anchor["size"]) / 2))
+            head = tread_under(tris, math.sin(angle) * radius, -math.cos(angle) * radius, tread + 1.8)
+            self.assertAlmostEqual(head, tread, 3, i)
+
+    def test_door_and_stair_see_each_other(self) -> None:
+        for room, things in self.things.items():
+            foot, line = doorstep(*self.stairs[room]), self.walk(room)
+            for x, z in line[:-1]:
+                for eye, mark in (((x, EYES, z), (foot[0], 0.1, foot[1])), ((foot[0], EYES, foot[1]), (x, 0.1, z))):
+                    for name, low, high in things:
+                        self.assertTrue(seen(eye, mark, low, high), (room, name, eye, mark))
+
+    def test_no_thing_stands_between_the_lowest_camera_and_a_player_at_either_landing(self) -> None:
+        for room, things in self.things.items():
+            for x, z in (doorstep(*self.stairs[room]), self.arrival(room)):
+                for turn in np.arange(0.0, math.tau, math.tau / 32):
+                    away = 12.0
+                    eye = (x + away * math.cos(turn), CAMERA_ON + away * math.tan(LOWEST_CAMERA), z + away * math.sin(turn))
+                    for name, low, high in things:
+                        self.assertTrue(seen(eye, (x, CAMERA_ON, z), low, high), (room, name))
 
 
 if __name__ == "__main__":

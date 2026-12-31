@@ -863,6 +863,7 @@
     "res://assets/house_parts/small_towns/vale_ingrove_LOD2.glb": ["block",[-7.3084,-0.0693,-7.3084],[24.325,2.2479,14.6168],"ffbd02ae86339566"],
     "res://assets/house_parts/smial/cask-stack.glb": ["block",[-1.35,0.0,-0.6],[2.7,1.6141,1.09],"51580463dcd752bc"],
     "res://assets/house_parts/smial/scarlet-blanket.glb": ["block",[-0.8212,0.0,-0.6518],[1.7008,0.1208,1.2809],"80681e162cd107ab"],
+    "res://assets/house_parts/smial/stair-guard.glb": ["block",[-1.7894,0.0,-1.5999],[3.5788,1.01,3.3799],"567792d2fc0b1655"],
     "res://assets/house_parts/smial/winding-carved.glb": ["block",[-1.5,0.0,-1.5],[3.0,4.6,3.0],"3f41c5c71e81ce03"],
     "res://assets/house_parts/smial/wine-glasses.glb": ["block",[-0.4624,0.0,-0.3166],[0.9652,0.1781,0.6031],"44061c7c331219e5"],
     "res://assets/house_parts/smial/wine-rack.glb": ["block",[-0.89,0.0,-0.23],[1.78,1.71,0.46],"53dc4999aa6fc91c"],

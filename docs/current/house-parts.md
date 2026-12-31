@@ -557,7 +557,8 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   command writes its plan and lists it under `under` in `whole_houses.json`. It has walls only: its floor, ceiling and stair are the room's own, its outside
   stays the model on the land, and the game lays neither roof nor land for it. No land lies behind its wall, so a round window of such a room names the drawn
   view it has (`view`, for example `archet`): the shader `view_` and that name (`src/runtime/houses/shaders/view_archet.gdshader`), listed in `WindowLight.VIEWS`, day and night. A name
-  without a shader stops the command. `tests/test_smial_rooms.py` holds it.
+  without a shader stops the command. Its stair goes where the ways' rules put it, unless the two rooms' hand lines say (`place`, `exit:down` and `exit:up`, one
+  over the other); the guard round the opening is a hand prop (`stair_rail`). `tests/test_smial_rooms.py` holds it.
 
 A miniature whose shape its rooms' square walls cannot make is a **shell plan** (`data/house_kit/shells/`, named by the space's `model`): the house from
 outside as one body at its own size (`PortalIcon.place_shell()`), off while the player is in one of its rooms. The plans are Bree's East Gate tower and Tharbad's Old Tower (`tools/house_lab/old_tower.py`: stone body, brick drum, corbel and brick cone of the tower from the street to the roof 11586, whose walk (`RoofWalk`) draws only the plank disc). At town scale, `tharbad_small` uses three levels of detail and leaves the bridge arches open for the river. Bree's East Gate tower:
