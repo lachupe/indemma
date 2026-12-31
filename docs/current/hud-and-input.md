@@ -713,7 +713,7 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
 **The logo screen and the newcomer guide** (ADR 0209, FEAT.442). `MapGate`'s veil is the logo screen
 (`LogoScreen`): until a character is in, it stands behind the start window, the login and the character select. The
 guide (`Guide`, `src/runtime/hud/guide/`) stands on it. Its pages are data, `data/guide/pages.json`, in the order
-there; every page has a picture under `assets/guide/` (drawn by code over the game's captures, `<storage>/guide-final/render3.py`);
+there; every page has a picture under `assets/guide/` (drawn by `tools/guide_render.py` over the captures of `tools/guide_capture.gd`);
 a page with its own lines too shows the picture left and the lines right in the walk, the picture alone in the slide show.
 - **First start**: the guide walks every page in the data's order before the start window opens (`StartController`
   holds it until `walk_ended`); Next, Enter and the right arrow go on, Back and the left arrow go back. A page's settings
