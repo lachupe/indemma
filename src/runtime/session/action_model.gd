@@ -36,9 +36,6 @@ extends RefCounted
 #     sent; walking and flee are sent always (the file's `always_send`). A held block (bashed, a delayed command)
 #     is sent: MUME keeps the command and runs it when the state ends, and the player may want to press ahead. A
 #     useless answer is sent too, with its quiet reason: only a verified block that is not held stops a press;
-#   - the deliberate pause (step 2b; a row's `"override": "pause"`: an attack on a friend, or on one not to be
-#     angered): a press sooner than pause_min after the last press of that action at that target only begins the
-#     wait again, a press between pause_min and pause_max after it is sent. Mashing the key never gets through;
 #   - press(): the one question a button or a key asks before it sends. It answers may_send(), remembers the press
 #     (a refusal MUME words within `answer_seconds` is then learnt as that action's, heard()), and emits `noticed`
 #     with the words to show when the press was stopped, overridden, held by MUME, useless, or sent against an
@@ -84,7 +81,7 @@ const RULES_PATH: String = "res://data/ui/action_rules.json"
 const RANKING_PATH: String = "res://data/ui/smart_panel.json"
 ## Why arm() refused.
 const NEVER_PLAYERS: String = "never against players"
-const NEVER_FRIENDS: String = "never against a friend"
+const PLAYER_KINDS: PackedStringArray = ["player", "ally"]
 const ARMED_FULL: String = "three are armed already"
 const ARMED_ALREADY: String = "armed already"
 const POSSIBLE_NOW: String = "possible now: press it"
@@ -103,9 +100,6 @@ const ANYWAY_WORDS: String = " · sent anyway"
 const UNVERIFIED_WORDS: String = " · not verified, sent"
 ## What follows the short words of a held block, where its row says nothing of its own (`held_words`).
 const HELD_WORDS: String = "MUME runs it when that ends"
-## A row's `override` that asks for the deliberate pause, and what follows the words of a press it stopped.
-const PAUSE: String = "pause"
-const PAUSE_WORDS: String = " · pause, then press again"
 ## MMapper.Char.Refused's `action` for a door's refusal is the door command; the rules know it as the door row's.
 const EVENT_ACTIONS: Dictionary[String, String] = {"open": "door.open", "close": "door.close", "lock": "door.lock",
 	"unlock": "door.unlock", "pick": "door.pick"}
@@ -131,10 +125,6 @@ var reports: PackedStringArray = []
 var contradictions: Array[Dictionary] = []
 
 var override_seconds: float = 1.0
-## The deliberate pause: the second press is sent when it comes no sooner than pause_min and no later than
-## pause_max after the press before it.
-var pause_min: float = 0.4
-var pause_max: float = 1.2
 var refusal_seconds: float = 30.0
 ## How long after a press a line of MUME's that a row of the pressed action has is taken as its answer.
 var answer_seconds: float = 3.0
@@ -177,8 +167,6 @@ var _watched: Dictionary = {}
 var _answers: Dictionary = {}
 ## Action -> when it was last pressed against a block.
 var _pressed: Dictionary = {}
-## Action -> {at, whom}: its last press against a block that asks for the deliberate pause.
-var _paused: Dictionary = {}
 ## The last press that was sent: {action, target, at}; empty for none.
 var _last_press: Dictionary = {}
 ## The refusal counted last: {key, at, via ("reply" or "event")}.
@@ -198,7 +186,6 @@ func forget() -> void:
 	_active.clear()
 	_refusals.clear()
 	_pressed.clear()
-	_paused.clear()
 	_last_press = {}
 	_counted = {}
 	_last_walk = {}
@@ -240,10 +227,6 @@ func load_data(data: Dictionary) -> void:
 	override_seconds = float(model.get("override_seconds", override_seconds))
 	refusal_seconds = float(model.get("refusal_seconds", refusal_seconds))
 	answer_seconds = float(model.get("answer_seconds", answer_seconds))
-	var pause: Variant = model.get("pause_seconds")
-	if pause is Array and (pause as Array).size() == 2:
-		pause_min = float(pause[0])
-		pause_max = float(pause[1])
 	_always_send = PackedStringArray(model.get("always_send", []) as Array)
 	var report: Dictionary = model.get("report", {}) as Dictionary
 	report_prefix = str(report.get("prefix", report_prefix))
@@ -317,18 +300,12 @@ func state_of(action: StringName, facts: ActionFacts = null, target: Dictionary 
 	var ahead: PackedStringArray = ahead_of(action, given, about)
 	for row: Dictionary in state_rows(id):
 		if holds(row.get("when", {}) as Dictionary, given, about, ahead):
-			var found: Dictionary = answer(str(row["status"]), words_about(row, about), row)
+			var found: Dictionary = answer(str(row["status"]), str(row.get("words", "")), row)
 			found["seconds_left"] = seconds_left(row.get("when", {}) as Dictionary)
 			return found
 	# Nothing said blocks nothing; and the model has verified nothing either.
 	return answer(AVAILABLE, "", {"source": "unverified: no rule" if not _named.has(id) else "unverified: no rule holds",
 		"verified": false, "rule": ""})
-
-## A row's short words; with `names_target`, the target's name after them: "Friend: Gandalf".
-static func words_about(row: Dictionary, target: Dictionary) -> String:
-	var words: String = str(row.get("words", ""))
-	var title: String = str(target.get("title", ""))
-	return "%s: %s" % [words, title] if bool(row.get("names_target", false)) and not title.is_empty() else words
 
 func answer(status: String, reason: String, row: Dictionary) -> Dictionary:
 	var lines: Array = row.get("mume", []) as Array
@@ -340,7 +317,6 @@ func answer(status: String, reason: String, row: Dictionary) -> Dictionary:
 		"verified": bool(row.get("verified", false)),
 		"held": bool(row.get("held", false)),
 		"held_words": str(row.get("held_words", "")),
-		"override": str(row.get("override", "")),
 		"rule": str(row.get("id", row.get("rule", ""))),
 		"until": str(row.get("until", "")),
 		"seconds_left": -1.0,
@@ -777,17 +753,7 @@ func may_send(action: StringName, at: float = -1.0, target: Dictionary = {}, fac
 	var found: Dictionary = state_of(action, facts, target)
 	if str(found["status"]) != BLOCKED or bool(found["held"]) or not bool(found["verified"]) or always_sent(action, target):
 		_pressed.erase(action)
-		_paused.erase(action)
 		return true
-	if str(found.get("override", "")) == PAUSE:
-		# The deliberate pause: too soon only begins the wait again, and so does another target.
-		var last: Dictionary = _paused.get(action, {}) as Dictionary
-		var gap: float = when - float(last.get("at", -INF)) if str(last.get("whom", "")) == whom(target) else INF
-		if gap >= pause_min and gap <= pause_max:
-			_paused.erase(action)
-			return true
-		_paused[action] = {"at": when, "whom": whom(target)}
-		return false
 	var before: float = float(_pressed.get(action, -INF))
 	_pressed[action] = when
 	return when - before <= override_seconds
@@ -824,7 +790,7 @@ func press(action: StringName, target: Dictionary = {}, at: float = -1.0) -> boo
 ## alone), or sent by the second press.
 static func line_of(found: Dictionary, sent: bool) -> String:
 	if not sent:
-		return words_of(found) + (PAUSE_WORDS if str(found.get("override", "")) == PAUSE else AGAIN_WORDS)
+		return words_of(found) + AGAIN_WORDS
 	if not bool(found["verified"]):
 		return words_of(found) + UNVERIFIED_WORDS
 	if str(found["status"]) != BLOCKED:
@@ -958,11 +924,9 @@ func flat_offer(facts: ActionFacts = null) -> Dictionary:
 ##
 ## An offer: {row, do, action, words, short (the verb alone, for a cell too narrow for whom it is at: the row's
 ## `short`, else its words), why, state, must, alt, now, open (now, and the model calls the action
-## available), inert (a click sends nothing), aggressive, held_back (a friend, one not to be angered, or a player:
+## available), inert (a click sends nothing), aggressive, held_back (violence against a player:
 ## never lit), about, answer (state_of()), name, figure, key, arm_key ("" where it cannot be armed now)}.
-## A row whose action a checked rule blocks now is left out. A row whose own target is the one attacked (`victim`)
-## is left out altogether, watched or not, while that target is a friend or one not to be angered; the friends'
-## block of a row that is no attack at its target is shown with its reason.
+## A row whose action a checked rule blocks now is left out.
 func ranked(facts: ActionFacts = null, context: Dictionary = {}) -> Array[Dictionary]:
 	var given: ActionFacts = facts if facts != null else _facts
 	var words: Dictionary = context.duplicate()
@@ -985,21 +949,13 @@ func ranked(facts: ActionFacts = null, context: Dictionary = {}) -> Array[Dictio
 		var action := StringName(str(offer["action"]))
 		var about: Dictionary = offer["about"]
 		var blocked: bool = str(answer.get("status", AVAILABLE)) == BLOCKED
-		var friends: bool = str(answer.get("override", "")) == PAUSE
 		var always: bool = not str(offer["action"]).is_empty() and always_sent(action, about)
-		# An attack on a friend or on one not to be angered is never offered, large or small, dim or lit, and so
-		# never armed either (the user, 2026-10-02: "Bash Innkeeper..." beside "Do not anger: Innkeeper"). It
-		# exists only as the deliberate second press on the fight row, its slots and their keys.
-		if bool(offer["victim"]) and (friends or spared(about)):
-			continue
-		if holds and blocked and bool(answer["verified"]) and not bool(answer["held"]) and not friends and not always:
+		if holds and blocked and bool(answer["verified"]) and not bool(answer["held"]) and not always:
 			continue
 		offer["open"] = holds and not bool(offer["state"]) and not bool(offer["inert"]) \
 			and (str(answer.get("status", AVAILABLE)) == AVAILABLE or always)
 		offer["held_back"] = bool(offer["aggressive"]) and (bool(context.get(str(row.get("about", "")) + "_versus_player", false))
-			or (bool(offer["victim"]) and (friends or str(about.get("kind", "")) == "player" or spared(about))))
-		if holds and friends:
-			offer["why"] = str(answer["reason"])
+			or (bool(offer["victim"]) and str(about.get("kind", "")) in PLAYER_KINDS))
 		offer["arm_key"] = str(offer["key"]) if bool(row.get("arm", false)) and not bool(offer["open"]) else ""
 		if holds:
 			found.append(offer)
@@ -1051,10 +1007,6 @@ func offer_of(row: Dictionary, facts: ActionFacts, context: Dictionary, words: D
 		"key": arm_key(str(row["id"]), name, figure),
 		"answer": state_of(StringName(action), facts, about) if not action.is_empty() else {}}
 
-## Whether an action's target is a friend or one not to be angered (ActionFacts.about()).
-static func spared(about: Dictionary) -> bool:
-	return bool(about.get("friend", false)) or bool(about.get("anger", false))
-
 static func arm_key(row: String, name: String, figure: int) -> String:
 	return "%s|%s" % [row, str(figure) if figure >= 0 else name]
 
@@ -1089,8 +1041,8 @@ static func same_as(offer: Dictionary) -> String:
 # -- Armed actions (step 5): a highlight, never a send ---------------------------------------------------------
 
 ## Arms an offer of ranked(): the panel lights it when its moment comes. "" when it is armed, else why not: it is
-## possible now, it cannot be armed, it is armed already, three are, or it is violence against a player, a friend
-## or one not to be angered. Nothing is sent, now or later.
+## possible now, it cannot be armed, it is armed already, three are, or it is violence against a player.
+## Nothing is sent, now or later.
 func arm(offer: Dictionary) -> String:
 	var wanted: Dictionary = offer.get("arm_offer", offer) as Dictionary
 	var key: String = str(offer.get("arm_key", ""))
@@ -1100,9 +1052,7 @@ func arm(offer: Dictionary) -> String:
 		return ARMED_ALREADY
 	if bool(wanted.get("aggressive", false)):
 		var about: Dictionary = wanted.get("about", {}) as Dictionary
-		if bool(wanted.get("victim", false)) and spared(about):
-			return NEVER_FRIENDS
-		if bool(wanted.get("held_back", false)) or (bool(wanted.get("victim", false)) and str(about.get("kind", "")) == "player"):
+		if bool(wanted.get("held_back", false)) or (bool(wanted.get("victim", false)) and str(about.get("kind", "")) in PLAYER_KINDS):
 			return NEVER_PLAYERS
 	if _armed.size() >= armed_most:
 		return ARMED_FULL

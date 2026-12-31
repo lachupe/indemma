@@ -40,9 +40,8 @@ static func project(holder: Node3D, middle_local: Vector3, size: Vector2, textur
 	if prepared.is_empty():
 		decal.texture_albedo = texture
 		return true
-	KitLoad.late(prepared, func(rock: Resource) -> void:
-		if is_instance_valid(decal):
-			decal.texture_albedo = rock as Texture2D if rock is Texture2D else texture)
+	KitLoad.late_for(decal, prepared, func(held: Decal, rock: Resource) -> void:
+		held.texture_albedo = rock as Texture2D if rock is Texture2D else texture)
 	return true
 
 static func pictures() -> PackedStringArray:

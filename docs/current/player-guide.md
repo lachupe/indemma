@@ -27,7 +27,9 @@ The keys below are the ones the game ships with. You can change every one of the
    can play now; a click shows the rest (race, profile, where, rent) with Info, and **Play [name]** plays it. Create
    character… at the list's head is its own step. Each character plays its own profile; one without a profile gets one
    made first. Opened while playing, the window names the character in the game and only shows.
-4. If the connection closes, the start window shows the reason.
+4. If the connection closes, the start window shows the reason, and it stays in Communications under **System**. If the
+   network stops answering while you are connected, after about 20 seconds the ping reads **no reply** in red, the link mark
+   breaks and turns red, and a line above the bars and under **System** says so.
 
 An online **profile** uses the MUME character's name. It stores sex, side, race and subrace, class (warrior, ranger,
 scout, healer, mage), a body chosen in a turning preview, and the map mode. A click on the portrait top left opens
@@ -61,10 +63,17 @@ timestamps, or the Log’s own and automatic commands on or off. Choose **More s
 and scrollback. Gags, levels and marks are at the bottom of that window. A right click on a Log line offers to
 Gag it, Highlight it or rank it in MMapper.
 
-**Communications** (O) lists what is said: tells, group, room, tales and the rest, one button each. **Pin** keeps it on
-screen while you play. Its gear opens the settings: whether the pinned window is transparent and has its border, title and
-ornaments, and when the lines show their time: always, while Ctrl is held, or never. With the title off, point at the
-window to get it back.
+**Communications** (O) lists what is said: tells, group, room, tales and the rest, one button each. **System** there
+holds the client's own messages (something failed, was saved or sent, your position is unknown), which also show for a
+moment above the bars. The dot on the button is yellow for something said, News included, and grey when only the
+client has something to tell. The answer to a `#` command you type stays in the Log. **Pin** keeps the window on
+screen while you play. Its gear opens the settings: whether the pinned window is transparent and has its border, title
+and ornaments, and when the lines show their time: always, while Ctrl is held, or never. With the title off, point at
+the window to get it back.
+
+**War**, in the column of buttons on the right edge, opens the War window on **Warlords**: the Armies of the West on the
+left and the Forces of the Dark Lord on the right. The other tabs are the **Joint list** over all armies, **Conquerors**,
+**Explorers** and **War**, the balance of power. A tab asks MUME the first time; **Refresh** asks again.
 
 ## Moving
 
@@ -109,7 +118,7 @@ the keys still play while it is open.
 | Left click on a figure, or its row on the room card | Examine it: the details dialog with its condition, equipment and verbs. The figure is selected, the target stays |
 | Right click on a figure, or its row | Make it your target; nothing is sent |
 | Double click on a figure, or its row | Give it a new random label |
-| Tab / Shift+Tab | Next / previous target in MUME's order (1.orc, 2.orc …, then the next kind); anyone in the room, friends too |
+| Tab / Shift+Tab | Next / previous target in MUME's order (1.orc, 2.orc …, then the next kind); anyone in the room |
 | Ctrl+Tab | Next ally |
 | F11 | Report a bug: say what went wrong and press Enter |
 | F1 to F10, F12 | Press the action bar slot of the same number (Slot 1 defaults to `kill $target`, Slots 5–8 to `open`/`close`/`unlock`/`lock $door`) |
@@ -141,9 +150,8 @@ and a press turns it. The commands row's cells are slots 13 to 24, and take a ke
 Your followers take orders on Ctrl with a function key: **Ctrl+F1** assist, **F2** hit your target, **F3** kill it,
 **F4** bash it, **F9** rescue you, **F12** stand.
 
-The cells are filled from the character's own `prac` table; a right click on a cell opens the picker. An attack on
-a friend or a keeper waits for a second, deliberate press. Each blow plays as an exchange, and the camera closes in
-on a fight. A pick sends nothing.
+The cells are filled from the character's own `prac` table; a right click on a cell opens the picker. An attack goes
+at the first press, whoever is picked. Each blow plays as an exchange, and the camera closes in on a fight. A pick sends nothing.
 
 Under the minimap three **quick action** cells can offer the next right thing to do (**Settings › Interface & HUD ›
 Quick actions**; off as shipped). A press that MUME's rules would refuse says why in a line over the cells.
@@ -199,10 +207,29 @@ answer. A press sends that answer as written. The card closes when the question 
 nothing; you can still type the answer. Nothing is answered for you: while the question is open the game sends nothing
 by itself, your actions, timers and scripts do not send, and a #travel walk stops.
 
+## Whether a command went
+
+A button or window that sent something to MUME shows how that very command ended. While it waits the button is dimmed with a gold
+line along its foot; you can still walk, flee and type. Then a mark says what came of it, in a window with the words beside it:
+
+| Mark | Meaning |
+|---|---|
+| Green check | MUME did it |
+| Red cross | MUME refused; its words say why |
+| Grey cross | Not sent: it never reached MUME, and the words say why |
+| Gold question mark | It was sent, but no clear answer came: MUME may have done it |
+
+After an unclear purchase the button reads **Buy again**: look at your purse first, a second press may buy a second one. Buying more
+than one asks you to press again. Hit, skills, doors and Flee take every press; they show a mark only when it failed. Where a
+button has no room for words, a refusal or an unclear end is said on the line above the bars and under System.
+
 ## Typing commands
 
-Enter reaches the command line, Escape leaves it. Up and Down walk back through the lines sent, kept between runs,
-never a line typed while MUME hides echo. Ctrl+U clears the line, Ctrl+W deletes a word, Ctrl+C copies selected
+Enter reaches the command line, Escape leaves it. On an empty line Up and Down walk back through the lines sent, kept between
+runs, never a line typed while MUME hides echo. **Type any part of a line and press Up** to search them, or press **Ctrl+R**
+and type: the matches stand over the command line, newest nearest. Up or Ctrl+R again goes to an older one, Down to a newer
+one and past the newest back to your line; with no match Up walks through them all. Enter sends the chosen line;
+Tab, Right, End or a click puts it on the command line to change; Escape gives back what you had typed. Ctrl+U clears the line, Ctrl+W deletes a word, Ctrl+C copies selected
 transcript text, Ctrl+V pastes. In the command line Tab completes the word.
 
 - `;` separates commands: `kill orc;bash`.
@@ -324,8 +351,11 @@ The game asks once what you want to share. Everything is off until you tick it. 
 
 ### Slow or uneven play
 
-Open **Settings › Profiles & Data › Send report about this run…** before exiting.
-Confirm to send frame statistics so far, timings for up to 12 slow frames, graphics settings, system details and versions.
+Open **Settings › Profiles & Data › Send performance report…**. You can send it before exiting or after the next start.
+Confirm to send your system details (operating system, processor, memory, graphics card, driver, screen and window size),
+graphics settings, versions, and the game's frame records.
+The frame records cover this run and the last ones: how long frames took, what slow frames spent the time on, memory use,
+dates and times, the numbers of the rooms you were in, where the camera was and whether there was a fight. They are sent compressed, at most 1 MB, the newest kept.
 You need not share anything else. The project receives the report under the installation ID. Chat, commands, character names and screenshots stay out.
 Offline reports retry automatically. Sending a report leaves your sharing choices unchanged.
 

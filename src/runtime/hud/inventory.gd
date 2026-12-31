@@ -38,10 +38,7 @@ const IDLE_PAUSE_MS: int = 300000
 const REFRESH_DELAY_MS: int = 1200
 ## The least time between two requests for the same listing.
 const ASK_GAP_MS: int = 3000
-const GIVE_UP_MS: int = 10000
-## How long a pickup or drop waits for MUME's answer before another ground move may go (FIX.819): the answer, never a
-## room listing, frees the Ground list.
-const GROUND_REPLY_MS: int = 5000
+const REFRESH_KEPT_MS: int = 10000
 const OBSERVING: String = "Observing: another client drives this session, so nothing is moved from here."
 const OFFLINE: String = "Not connected to MMapper."
 
@@ -99,12 +96,14 @@ var _press_waits: bool = false
 var _automatic_refresh_failed: bool = false
 var _read_command: String = ""
 var _room_key: String = ""
+## The targets of the room's containers opened as tabs in this room ("2.corpse", FIX.819): by the Ground drawer's Look
+## in or Get all, or by any look into them (the room menu's); forgotten when the character moves.
 var _room_targets: Dictionary[String, Dictionary] = {}
-## When the last ground move went whose answer has not come, -1 for none: no second pickup of the same row meanwhile.
-var _ground_move_ms: int = -1
+var _ground_press: CommandPress = null
 var classifier: ItemClassifier = SessionReaders.bare_classifier()
 var model := Model.new(classifier)
 var window := InventoryWindowScript.new(classifier, model)
+var _people_rows := LayoutOnce.new(window.refresh_people, "inventory people")
 ## Examining a set of lock picks on pointing (FEAT.56): one quiet examine per listed row, its words on the row's card.
 var examine := ItemExamine.new()
 ## The bag in the skills bar.
@@ -147,7 +146,7 @@ func _init() -> void:
 			return
 		if _operation_mutates and command.get_slice(" ", 0) in ["wear", "wield", "hold", "remove"]:
 			_equipment_dirty = true
-		send(command, _operation_echo))
+		operations.follow(CommandPress.during(send.bind(command, _operation_echo), "inventory"), func() -> bool: return window.visible))
 	operations.completed.connect(func(status: String, message: String) -> void:
 		_marked_look = {}
 		_looking_tab = ""
@@ -225,7 +224,7 @@ func drop_for_question() -> void:
 	var asked_for: bool = not _queued_move.is_empty() or (not _queued_look.is_empty() and _queued_look_source.is_empty())
 	if not _queued_move.is_empty():
 		if str(_queued_move["target"].get("role", "")) == "give":
-			window.give_receipt.refused("Not sent: MUME asks a question.")
+			window.give_receipt.dropped("Not sent: MUME asks a question.")
 		_queued_move.clear()
 		model.revert()
 		refresh_if_open()
@@ -301,7 +300,7 @@ func bind_room() -> void:
 			_room_key = key
 			_room_targets.clear()
 			refresh_room_tabs()
-			_ground_move_ms = -1
+			_ground_press = null
 			_ground_dirty = true
 			_asked_ground_ms = Time.get_ticks_msec() # Allow the move’s own room display to arrive.
 			window.ground_items.clear()
@@ -314,7 +313,6 @@ func bind_room() -> void:
 func refresh_room_ground(_server_id: int, objects: Array) -> void:
 	if room_contents == null or not room_contents.from_event:
 		_ground_ms = Time.get_ticks_msec()
-		_ground_move_ms = -1
 		_ground_dirty = false
 	window.ground_items.clear()
 	if room_contents != null and room_contents.seen:
@@ -409,7 +407,8 @@ func refresh_room_people() -> void:
 		window.people.append({"id": str(id), "name": str(mob.get("name", "Someone")), "present": true,
 			"group": RoomChars.bare_name(mob).to_lower() in member_names,
 			"kind": "mob" if RoomChars.kind(mob) == RoomChars.TYPE_NPC else "player"})
-	window.refresh_people()
+	if window.visible:
+		_people_rows.request()
 
 ## The lines of the card of one of the room's people, by Room.Chars id, as the 3D hover card has them
 ## (HoverCard.describe()): name, what they are doing or fighting, what mobs.json says (not in Discovery mode),
@@ -794,7 +793,7 @@ func on_trade_operation(op: Dictionary) -> void:
 	var status: String = str(op.get("status", ""))
 	if _selling.is_empty() or str(op.get("id", "")) != _selling or status not in TradeState.FINISHED:
 		return
-	if not bool(op.get("given_up", false)):
+	if not TradeState.may_have_gone_through(op):
 		_selling = ""
 	var outcome: String = "Sold."
 	if TradeState.may_have_gone_through(op):
@@ -867,7 +866,7 @@ func forget() -> void:
 	window.ground_note.text = "Waiting for room observations…"
 	_room_key = ""
 	_ground_dirty = true
-	_ground_move_ms = -1
+	_ground_press = null
 	_room_targets.clear()
 	_ground_ms = -1000000
 	_asked_ground_ms = -1000000
@@ -952,7 +951,7 @@ func command_for(source: Dictionary, target: Dictionary, preview: bool = false) 
 	# the get is the first step of the move (perform_all()), the wear, wield or hold its last.
 	if target.get("role") != "inventory" and not (confirmed_mode and target.get("role") == "equipment"):
 		return ""
-	if _ground_move_ms >= 0 and Time.get_ticks_msec() - _ground_move_ms < GROUND_REPLY_MS:
+	if ground_move_waits():
 		return ""
 	var index: int = int(source.get("index", -1))
 	if index < 0 or index >= window.ground_items.size():
@@ -972,8 +971,11 @@ func ground_target(index: int) -> String:
 			"count": int(item.get("count", 1))})
 	return LootRows.plain_target(objects, index, classifier)
 
+func ground_move_waits() -> bool:
+	return (_ground_press != null and _ground_press.waits()) or (_ground_operation and _operation_mutates and operations.active)
+
 func pickup_hint(source: Dictionary) -> String:
-	if _ground_move_ms >= 0 and Time.get_ticks_msec() - _ground_move_ms < GROUND_REPLY_MS:
+	if ground_move_waits():
 		return "Waiting for MUME's answer to the last pickup."
 	if command_for(source, {"role": "inventory"}).is_empty():
 		return "Ground target is unclear. Use get with an explicit keyword in the command line."
@@ -1057,6 +1059,20 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 	_equipment_dirty = _equipment_dirty or source.get("role") == "equipment" or target.get("role") == "equipment"
 	var original: Dictionary = ground_item(source) if source.get("role") == "ground" else model.item_at(source).duplicate(true)
 	_get_carried = carried_count() if command.begins_with("get ") and model.inventory_known else -1
+	var press: CommandPress = CommandPress.during(send_move.bind(commands, source, target, original), "inventory")
+	press.window_open = func() -> bool: return window.visible
+	if confirmed_mode and model.predict(source, target, commands.size()):
+		refresh_if_open()
+	if source.get("role") == "ground" or target.get("role") in ["ground", "drop"]:
+		_ground_dirty = true
+		_ground_press = press
+	_last_command_ms = Time.get_ticks_msec()
+	_refresh_due_ms = _last_command_ms + REFRESH_DELAY_MS
+	window.say("Waiting for MUME…" if confirmed_mode else "")
+	return true
+
+func send_move(commands: Array, source: Dictionary, target: Dictionary, original: Dictionary) -> void:
+	var command: String = str(commands[0])
 	if confirmed_mode and source.get("role") in ["container", "equipment", "ground"] and target.get("role") in ["container", "equipment"]:
 		var destination: Dictionary = target.duplicate(true)
 		var destination_container: Dictionary = model.tab_of(str(target.get("tab", ""))).duplicate(true)
@@ -1082,20 +1098,11 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 						return {"error": "Destination container is no longer uniquely identifiable. Item remains in Inventory."}
 					destination["tab"] = candidates[0].id
 				return {"command": model.command_for({"role": "inventory", "index": matches[0]}, destination), "verify": reply_matches.bind(original)}
-		], Time.get_ticks_msec())
+		])
 	elif commands.size() > 1:
 		dispatch_all(commands, reply_matches.bind(original) if not original.is_empty() else Callable(), source.get("role") == "inventory")
 	else:
 		dispatch(command, true, true, reply_matches.bind(original) if not original.is_empty() and not command.begins_with("get all ") and not command.begins_with("get all.") else Callable())
-	if confirmed_mode and model.predict(source, target, commands.size()):
-		refresh_if_open()
-	if source.get("role") == "ground" or target.get("role") in ["ground", "drop"]:
-		_ground_dirty = true
-		_ground_move_ms = Time.get_ticks_msec()
-	_last_command_ms = Time.get_ticks_msec()
-	_refresh_due_ms = _last_command_ms + REFRESH_DELAY_MS
-	window.say("Waiting for MUME…" if confirmed_mode else "")
-	return true
 
 func room_query() -> String:
 	return RoomContentsScript.READ_COMMAND if separate_room_queries else "look"
@@ -1304,7 +1311,7 @@ func marked_look(tab_id: String, target: String, by_player: bool, by_press: bool
 	_operation_pressed = by_press or by_player
 	_operation_mutates = false
 	sent.append(command)
-	operations.track_read(command, Time.get_ticks_msec())
+	operations.track_read(command)
 	return true
 
 func container_reply(reply: Dictionary, ticket: Dictionary) -> void:
@@ -1541,7 +1548,7 @@ func dispatch(command: String, echo: bool, mutates: bool = false, verify: Callab
 	_operation_pressed = echo or pressed(command)
 	_operation_mutates = mutates
 	_read_command = "" if mutates else command
-	return operations.start([func() -> Dictionary: return {"command": command, "verify": verify}], Time.get_ticks_msec())
+	return operations.start([func() -> Dictionary: return {"command": command, "verify": verify}])
 
 ## Several commands the player asked for at once (a stack's copies): echoed, each confirmed before the next goes where
 ## the bridge confirms; sent one after another where it does not.
@@ -1563,7 +1570,7 @@ func dispatch_all(commands: Array, verify: Callable = Callable(), carried: bool 
 			if carried and char_items != null and char_items.carried_gains != gains:
 				return {"error": "Something new came into your inventory, so the rest was not moved."}
 			return {"command": text, "verify": verify})
-	return operations.start(steps, Time.get_ticks_msec())
+	return operations.start(steps)
 
 ## The commands that move `amount` copies of the stack a drag started from (`source`: its row, `members` the rows the
 ## window's Stacked view drew as that one row; FEAT.25 decision 30): one command per copy, as MUME counts nothing but
@@ -1790,7 +1797,7 @@ func on_command_observed(event: Dictionary) -> void:
 		_external_item_commands.erase(id)
 	if not owned and event.get("status") == "pending":
 		_external_ground_pending = false
-	operations.observe(event, Time.get_ticks_msec())
+	operations.observe(event)
 	# Typed get/drop commands use the same fast path, but only once their prompt outcome
 	# arrives. An item line alone must not cause a refresh to overlap the command.
 	if not owned and _external_ground_pending and event.get("status") != "pending" and event.get("action") in ["get", "drop"]:
@@ -1824,8 +1831,6 @@ func on_item_event(event: Dictionary) -> void:
 		model.confirm(event)
 		refresh_if_open()
 		return
-	if action in ["get", "drop", "refused"]:
-		_ground_move_ms = -1
 	var ground_change: bool = action == "drop" or (action == "get" and str(event.get("container", "") if event.get("container") != null else "").is_empty())
 	if confirmed_mode and ground_change and not operations.active:
 		_external_ground_pending = true
@@ -1887,7 +1892,6 @@ func process_frame_work(_delta: float) -> void:
 		return
 	trace_filled()
 	window.show_operation(operations.active, maxi(0, operations.steps_total - operations.steps_done - 1))
-	operations.tick(Time.get_ticks_msec())
 	if operations.active and not may_send():
 		operations.cancel("Session unavailable; remaining commands cancelled.")
 	elif operations.active and not _operation_mutates and not _operation_pressed and ctx.session.gate.fight_in_room():
@@ -1933,7 +1937,7 @@ func refresh_scheduled(now: int) -> void:
 	if _refresh_due_ms == 0 or now < _refresh_due_ms:
 		return
 	var scheduled_ms: int = _refresh_due_ms - REFRESH_DELAY_MS
-	if now - scheduled_ms >= GIVE_UP_MS:
+	if now - scheduled_ms >= REFRESH_KEPT_MS:
 		_refresh_due_ms = 0
 		return
 	if operations.active:

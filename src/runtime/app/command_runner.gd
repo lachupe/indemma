@@ -99,7 +99,7 @@ func _init(explorer_ports: Contexts) -> void:
 	add("whois", "#whois [NAME]: open People to look up a player, or look up NAME at once", func(args: String, _c: Dictionary) -> void:
 		whois_command(args), "Windows", "Whois")
 	add("comms", "#comms [CHANNEL|all|only CHANNEL|pin|transparent|border|title|ornament|times WHEN|settings]: bare, open or close Communications; CHANNEL (tell, group, room, tales, songs,"
-		+ " yells, prayers, watched) shows or hides its lines, all shows every channel, only CHANNEL that one alone;"
+		+ " yells, prayers, watched, system) shows or hides its lines, all shows every channel, only CHANNEL that one alone;"
 		+ " pin [on|off] keeps it on screen; transparent, border, title or ornament [on|off] is how it looks pinned;"
 		+ " times always|ctrl|never is when the lines show their time (ctrl: while Ctrl is held); settings opens its settings bar",
 		func(args: String, _c: Dictionary) -> void:
@@ -143,16 +143,20 @@ func _init(explorer_ports: Contexts) -> void:
 			engine.said.emit("#pointer: bind it to a held key (hold:Ctrl=#pointer)", true)
 		else:
 			input_controller.camera_controller.hold_pointer_free(holding), "Camera", "Free pointer")
-	add("edit", "#edit earlier|later|clear|word|backspace|copy|paste|page-up|page-down: edit the command line or scroll the transcript",
+	add("edit", "#edit earlier|later|search|clear|word|backspace|copy|paste|page-up|page-down: edit the command line, search the lines sent"
+		+ " or scroll the transcript",
 		func(args: String, _c: Dictionary) -> void:
 			if args.strip_edges() not in EDITS:
 				engine.said.emit("#edit: %s." % ", ".join(EDITS), true)
 				return
-			ports.ui.console.edit_command(args.strip_edges()), "Text", "Edit line")
+			if args.strip_edges() == "search":
+				ReverseSearch.press(ports.ui.viewport().gui_get_focus_owner())
+			else:
+				ports.ui.console.edit_command(args.strip_edges()), "Text", "Edit line")
 	add("complete", "#complete: complete the word being typed in the command line; in a prompt's name box, take the highlighted name", func(_a: String, _c: Dictionary) -> void:
 		if prompt.visible and prompt.pick.has_focus():
 			prompt.confirm_pick()
-		elif ports.ui.console.is_typing():
+		elif not ReverseSearch.accept(ports.ui.viewport().gui_get_focus_owner()) and ports.ui.console.is_typing():
 			ports.ui.console.complete(), "Text", "Complete")
 	add("cycle", "#cycle LIST: a #list's options on a key (Ctrl+L=#cycle view): a tap toggles the last two; with the"
 		+ " modifier held each tap steps, its release commits; typed, it toggles", cycle, "Things", "Cycle")
@@ -170,7 +174,7 @@ func _init(explorer_ports: Contexts) -> void:
 		if not why.is_empty():
 			engine.said.emit("#turn: " + why, true), "Camera", "Turn")
 	add("select", "#select [WORD]: what cards and dialogs show: the figure WORD names (the clicked one), examined, its details up; the target stays", select, "Things", "Select")
-	add("target", "#target WORD|next|prev|ally|friend|kind|label|a|b|c|clear: whom fight commands hit, and $target (Tab: next); a, b, c: the figure with that label", target, "Things", "Target")
+	add("target", "#target WORD|next|prev|ally|kind|label|a|b|c|clear: whom fight commands hit, and $target (Tab: next); a, b, c: the figure with that label", target, "Things", "Target")
 	add("assist", "#assist: assist the ally picked", func(_a: String, _c: Dictionary) -> void: input_controller.assist(), "Things", "Assist")
 	add("change", "#change mood|cast|alert|wimpy VALUE|next|prev|swap: a mode through the HUD (its word waits, faded, for MUME;"
 		+ " the fight's rules are asked as for a click); next and prev step along MUME's order; swap (mood and cast) goes"
@@ -261,7 +265,7 @@ func _init(explorer_ports: Contexts) -> void:
 	add("inspect", InspectCommand.ABOUT, func(args: String, _c: Dictionary) -> void: inspect(args), "Developer", "Inspect")
 	add("drive", GameHands.ABOUT, func(args: String, _c: Dictionary) -> void: hands.run_command(args), "Developer", "Drive")
 
-const EDITS: PackedStringArray = ["earlier", "later", "clear", "word", "backspace", "copy", "paste", "page-up", "page-down"]
+const EDITS: PackedStringArray = ["earlier", "later", "search", "clear", "word", "backspace", "copy", "paste", "page-up", "page-down"]
 var audio: AudioCommand
 var scripts := ClientScripts.new()
 var places := QuickPlaces.new()
@@ -1152,7 +1156,7 @@ func target(args: String, context: Dictionary) -> void:
 		engine.said.emit("#target: " + why, true)
 	_begin()
 
-const TARGET_WORDS: Array[String] = ["next", "prev", "previous", "ally", "friend", "kind", "label", "a", "b", "c", "clear"]
+const TARGET_WORDS: Array[String] = ["next", "prev", "previous", "ally", "kind", "label", "a", "b", "c", "clear"]
 
 func label_figure(args: String, context: Dictionary) -> void:
 	var id: int = figure_of(args, context)
@@ -1168,8 +1172,9 @@ func label_figure(args: String, context: Dictionary) -> void:
 		return
 	if targets.aim_held(id):
 		return
-	if session_controller.sink.send(line):
-		targets.label_asked(line, id)
+	var press: CommandPress = CommandPress.during(session_controller.sink.send.bind(line), "label")
+	if press.went:
+		targets.label_asked(line, press, id)
 
 ## #card [WORD]: the card of the clicked thing, or of the figure WORD names.
 func card(args: String, context: Dictionary) -> void:

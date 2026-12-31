@@ -646,10 +646,7 @@ func about(entry: Dictionary) -> Dictionary:
 	var facts: Dictionary = {"kind": "none"}
 	if targets != null and bool(entry.get("target", false)):
 		var against: int = opponent()
-		facts = ActionFacts.about(targets.chars, targets.group, targets.target_id(), against, targets.friends)
-		if bool(entry.get("friendly", false)):
-			facts["friend"] = false
-			facts["anger"] = false
+		facts = ActionFacts.about(targets.chars, targets.group, targets.target_id(), against)
 	facts["action"] = "cast" if is_spell(entry) else str(entry["name"])
 	if lacking(entry):
 		facts["known"] = false
@@ -840,13 +837,14 @@ func describe(entry: Dictionary) -> String:
 func aim_of(entry: Dictionary) -> String:
 	if targets == null or not bool(entry.get("target", false)):
 		return ""
-	if str(entry.get("aim", "")) == "ally" and not friend_picked():
+	if str(entry.get("aim", "")) == "ally" and not ally_picked():
 		return ""
 	return targets.target_word()
 
-func friend_picked() -> bool:
-	var facts: Dictionary = ActionFacts.about(targets.chars, targets.group, targets.target_id(), opponent(), targets.friends)
-	return bool(facts.get("friend", false)) or str(facts.get("kind", "")) in ["ally", "follower", "self"]
+func ally_picked() -> bool:
+	var id: int = targets.target_id()
+	return ActionFacts.about(targets.chars, targets.group, id, opponent())["kind"] in ["ally", "follower", "self"] \
+		or (targets.sides != null and targets.sides.with_us(targets.chars, targets.group, id, opponent()))
 
 func command_for(entry: Dictionary, aim: String) -> String:
 	var verb: String = "cast '%s'" % str(entry["name"]) if is_spell(entry) else str(entry["name"])
@@ -877,13 +875,19 @@ func use(entry: Dictionary) -> void:
 		return
 	if model != null and not model.press(action_of(entry), about(entry)):
 		return
-	var went: Variant = send.call(command_for(entry, aim_of(entry)))
-	if went == null or bool(went):
+	if send_from(entry, send.bind(command_for(entry, aim_of(entry)))):
 		if known != null:
 			known.note_used(str(entry["name"]))
 		light(place_of(entry))
 		used.emit(place_of(entry))
 		refresh()
+
+func send_from(entry: Dictionary, sender: Callable) -> bool:
+	var press: CommandPress = CommandPress.during(sender, "skills")
+	var button: Button = buttons.get(place_of(entry))
+	if press.went and button != null:
+		CommandButton.follow(button, press, CommandButton.Look.LIGHT)
+	return press.went
 
 static func is_command(entry: Dictionary) -> bool:
 	return bool(entry.get("custom", false))
@@ -893,11 +897,11 @@ func use_command(entry: Dictionary) -> void:
 	if line.is_empty():
 		return
 	if run_cell.is_valid():
-		run_cell.call(line, str(entry.get("ask", "")), entry.get("values", {}))
+		send_from(entry, func() -> void: run_cell.call(line, str(entry.get("ask", "")), entry.get("values", {})))
 	elif run.is_valid():
-		run.call(line)
+		send_from(entry, run.bind(line))
 	elif send.is_valid() and playing():
-		send.call(line)
+		send_from(entry, send.bind(line))
 	else:
 		return
 	light(place_of(entry))
@@ -1029,7 +1033,7 @@ func default_names() -> Array:
 func entry_of(skill: String) -> Dictionary:
 	var info: Dictionary = table.get(skill, {})
 	var aim: String = str(info.get("target", "none"))
-	var entry: Dictionary = {"name": skill, "target": aim != "none", "aim": aim, "friendly": aim in ["ally", "any"]}
+	var entry: Dictionary = {"name": skill, "target": aim != "none", "aim": aim}
 	for field: String in ["short", "command"]:
 		if not str(info.get(field, "")).is_empty():
 			entry[field] = str(info[field])
@@ -1048,7 +1052,7 @@ func entry_of_item(item: Variant) -> Dictionary:
 			return {}
 		if label.is_empty():
 			label = command_label(command)
-		var entry: Dictionary = {"name": label, "custom": true, "command": command, "short": label, "target": false, "aim": "none", "friendly": false}
+		var entry: Dictionary = {"name": label, "custom": true, "command": command, "short": label, "target": false, "aim": "none"}
 		if not str((item as Dictionary).get("icon", "")).is_empty():
 			entry["icon"] = str((item as Dictionary)["icon"])
 		if not str((item as Dictionary).get("ask", "")).strip_edges().is_empty():
