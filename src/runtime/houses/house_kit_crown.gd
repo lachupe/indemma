@@ -1441,6 +1441,8 @@ static func warm_drawn() -> Array[Dictionary]:
 			draw_plans(roof, anchor, [{"crown": TypedRead.dict(crowns, anchor), "shift": Vector3.ZERO}])
 		for design: String in designs:
 			stand_house(holder, design, Vector3.ZERO, design)
+		for row: String in TypedRead.dict_of(JsonFile.fixed(StreetRow.ROWS)):
+			StreetRow.stand(holder, row, Vector3.ZERO)
 		for node: Node in holder.find_children("*", "Node3D", true, false):
 			if node is MapRoof:
 				(node as MapRoof).set_faded(faded)
