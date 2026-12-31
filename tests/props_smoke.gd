@@ -179,7 +179,7 @@ func run() -> void:
 					"Kind %s names town piece %s, with a pack piece or a built shape beside it" % [kind, piece["town"]])
 			if piece.has("piece"):
 				check(NatureKit.has(str(piece["piece"])), "Kind %s names unknown piece %s" % [kind, piece["piece"]])
-				if NatureKit.available() and released(str(piece["piece"])):
+				if NatureKit.available() and model_released(str(piece["piece"])):
 					check(NatureMeshes.mesh(str(piece["piece"])) != null, "Piece %s has a mesh" % piece["piece"])
 				for entry: Variant in piece.get("any", []):
 					check(NatureKit.has(PropLooks.model_name(entry)) and NatureMeshes.mesh(PropLooks.model_name(entry)) != null,

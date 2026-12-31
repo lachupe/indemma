@@ -284,7 +284,7 @@ static func floor_mesh_of_view(view: MapRoomView, map: MapCatalogue, overlay: Ma
 	return RoomFill.make_floor(batches[0]) if not batches.is_empty() else null
 
 ## Whether the release holds the model of an imported piece (data/release/*.txt, FIX.964).
-func released(piece: String) -> bool:
+func model_released(piece: String) -> bool:
 	var file: String = str(TypedRead.dict(ImportedPieces.rows(), piece).get("path", "")).trim_prefix("res://assets/")
 	var list: String = "res://data/release/%s.txt" % file.get_slice("/", 0)
 	return not FileAccess.file_exists(list) or file.trim_prefix(file.get_slice("/", 0) + "/") in FileAccess.get_file_as_string(list).split("\n")

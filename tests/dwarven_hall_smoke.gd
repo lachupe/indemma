@@ -314,7 +314,7 @@ func check_jewel_fruit() -> void:
 	first.free()
 	second.free()
 	for piece: String in ImportedPieces.column("jewel_sockets"):
-		if not released(piece):
+		if not model_released(piece):
 			continue
 		var model := MapProps.kit_piece({"piece": piece}, null)
 		check(model != null and model.get_child_count() > 0, "Mount fruit on the installed carving " + piece)
