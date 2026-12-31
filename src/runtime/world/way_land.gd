@@ -55,8 +55,6 @@ static func of(catalogue: MapCatalogue, window: MapWindow, space: StringName, st
 	return found
 
 static func world_beyond(catalogue: MapCatalogue, room: String, side: String) -> String:
-	if WayRecords.side_concealed(catalogue, room, side):
-		return ""
 	for target: String in catalogue.known_targets(room, side):
 		if catalogue.room_table.has(target) and catalogue.layout.frame_of(target) == MapLayout.WORLD:
 			return target
