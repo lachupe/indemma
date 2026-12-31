@@ -209,6 +209,7 @@ func follow(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, id:
 		if not key.begins_with(place):
 			abandon()
 			clear()
+			_known = {}
 		key = wanted
 		var known: Dictionary = _gathered.get(wanted, {})
 		if not known.is_empty() and _made.has(str(known["job"]["cache"])):
@@ -337,6 +338,9 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 	frame = space
 	level = storey
 	var known: Dictionary = _gathered.get(key, {})
+	if known.is_empty() and not _known.is_empty() and not TypedRead.dict(_known, "job").has("under_sea"):
+		known = other_ways(_known, catalogue, window)
+		remember(key, known)
 	if known.is_empty() or not known.has("holes"):
 		var state: Dictionary = _preparing if not _preparing.is_empty() and _preparing["key"] == key \
 			else gather_begin(catalogue, overlay, window, space, storey, key)
@@ -698,7 +702,9 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	holes.append_array(ChimneyLevels.holes_for(catalogue, space, storey, origin))
 	if holes.is_empty():
 		return {}
+	var own_holes: int = holes.size()
 	holes.append_array(way_tiles(catalogue, window, space, storey, holes, ways_in_sight(catalogue, window, space, storey, str(state["entered"]))))
+	var way_holes: int = holes.size() - own_holes
 	var rock: Color = rock_of(catalogue, overlay, state["under"])
 	var look: Dictionary = {"rock": rock, "grounds": land["grounds"], "green": land["green"], "wedges": state["wedges"]}
 	var works: Dictionary = SurroundMesh.earthworks_of(catalogue, space, storey, origin)
@@ -722,7 +728,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 					holes.append(seed)
 			look["sea_y"] = level - RectIndex.units(origin).y
 	var seed: int = hash(str(space))
-	var job := {"cache": "%d|%s|%s" % [seed, look, holes.hash()], "views": views_of(catalogue, window, space, state["wedges"]),
+	var job := {"views": views_of(catalogue, window, space, state["wedges"]),
 		"frame_land": state["land"], "grounds": land["grounds"], "storey": storey, "floors": job_floors(state, holes)}
 	if SpaceRead.is_wreck(layout, space):
 		look["green"] = 0.0
@@ -732,12 +738,31 @@ static func gather_end(state: Dictionary) -> Dictionary:
 			for hole: Dictionary in holes:
 				bounds = hole["rect"] if bounds.size == Vector2.ZERO else bounds.merge(hole["rect"])
 			job["under_sea"] = {"y": level - RectIndex.units(origin).y, "rect": bounds}
-		job["cache"] = "%d|%s|%s" % [seed, look, holes.hash()]
 	var land_values: Dictionary = land_of(state, land["grounds"], job["floors"])
-	job["cache"] += "|land %s" % [land_values.get("key", "")]
+	job["cache"] = cache_of(seed, look, holes, land_values)
 	return {"job": job, "frame": space, "level": storey, "kinds": state["kinds"], "counts": state["counts"], "land": land_values,
 		"looking_out": (state["looking_out"] as Dictionary).duplicate(true), "ground": land["grounds"][0], "rock": rock,
-		"holes": holes, "look": look, "seed": seed}
+		"holes": holes, "own_holes": own_holes, "way_holes": way_holes, "look": look, "seed": seed}
+
+static func cache_of(seed: int, look: Dictionary, holes: Array[Dictionary], land: Dictionary) -> String:
+	return "%d|%s|%s|land %s" % [seed, look, holes.hash(), land.get("key", "")]
+
+static func other_ways(known: Dictionary, catalogue: MapCatalogue, window: MapWindow) -> Dictionary:
+	var theirs: Array[Dictionary] = known["holes"]
+	var own: int = known["own_holes"]
+	var holes: Array[Dictionary] = theirs.slice(0, own)
+	var space: StringName = known["frame"]
+	var storey: int = known["level"]
+	holes.append_array(way_tiles(catalogue, window, space, storey, holes, ways_in_sight(catalogue, window, space, storey)))
+	var way_holes: int = holes.size() - own
+	holes.append_array(theirs.slice(own + int(known["way_holes"])))
+	var other: Dictionary = known.duplicate()
+	other["holes"] = holes
+	other["way_holes"] = way_holes
+	var job: Dictionary = (known["job"] as Dictionary).duplicate()
+	job["cache"] = cache_of(int(known["seed"]), known["look"], holes, known["land"])
+	other["job"] = job
+	return other
 
 func _take_made(made: Variant, job: Dictionary) -> void:
 	var results: Dictionary = made if made is Dictionary else {}

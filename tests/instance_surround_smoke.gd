@@ -451,6 +451,10 @@ func check_ways_in_sight(window: MapWindow, surround: InstanceSurround) -> void:
 	ways_seen(land, "north")
 	surround.follow(app.catalogue, app.overlay, window, "61")
 	check(not surround.building and surround.body != null and surround.body != last, "The one made on the way was kept and is taken up at once")
+	var holes: Array = surround.current_holes()
+	surround.key = ""
+	surround.follow(app.catalogue, app.overlay, window, "61")
+	check(not surround.building and surround.current_holes() == holes, "Its rooms gathered afresh ask for the very same one")
 	know_only("60")
 	ways_seen(land, "north", "60")
 	surround.follow(app.catalogue, app.overlay, window, "60")

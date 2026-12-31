@@ -319,7 +319,8 @@ and coarse far out, with a skirt to `SKIRT` = 3,000 units.
   `surround`) and taken up one result a frame. A new storey moves the stamp, so a mesh for a storey left is dropped,
   never waited for.
 - Where only the ways out in sight changed (`place_key()` is the same), the surround drawn stands until the new one is
-  ready. One mesh is made at a time, and one made for ways no longer in sight is kept, not dropped. The land inside the
+  ready. One mesh is made at a time, and one made for ways no longer in sight is kept, not dropped.
+  The rooms are not gathered again: `other_ways()` changes the way tiles alone. The land inside the
   place does not depend on those ways: `SurroundMesh.land_key()` names it, and a land already made is used again.
 - Made meshes are kept by `key_of()`, least lately used out, up to `CACHE_MOST` = 16. The cache forgets a frame's
   entry when `FrameCache` releases it.
