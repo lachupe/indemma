@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-31
+
+Request: found 31 Dec 2026 while proving FIX.2144; storage/topics/bugfixing-1230/w5-heights.md. The borders' own reading (bake/coarse_plan/coarse_bodies.py side_words()) takes only north and northern. With -ward read too, 58 rooms change: right at 18465 to 18467, 18537, 18538, 18540 (a mountain wall northwards or westwards) and 118197, 118198, 118234 (cliffs); the cliffs beside thirteen open grassland rooms (100210 and on) go, which is right, but a wood takes their place, which is not. Wrong everywhere a heading says where a river, a path or a slope runs. Wanted: a rule that tells a thing standing on that side from a thing running that way. Needs a bake; look at the 58 rooms again and at the walk peaks.
