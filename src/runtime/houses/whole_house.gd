@@ -52,6 +52,9 @@ static func plan_of(catalogue: MapCatalogue, room: String) -> Dictionary:
 	var plan := TypedRead.dict(TypedRead.dict(BuildingIndex.resolved(catalogue, "finishes"), room), "plan")
 	return plan if is_whole(plan) else {}
 
+static func is_small(catalogue: MapCatalogue, room: String) -> bool:
+	return TypedRead.flag(plan_of(catalogue, room), SMALL)
+
 static func inside_of(plan: Dictionary) -> Rect2:
 	var lines := TypedRead.arr(plan, INSIDE)
 	if lines.size() != 4:

@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const LogWall = preload("res://tests/log_wall.gd")
+const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
 const OLD_NODES: Array[String] = ["Side_", "GroundFrame", "HouseFrame", "CornerPost", "Foundation", "HousePanels"]
 const GRAIN: float = 0.25
 const CORNER_IN: float = 0.35
@@ -307,6 +308,13 @@ func check_things(room: String, plan: Dictionary, view: MapRoomView) -> void:
 		var at: Vector3 = record["position"]
 		check(inside.has_point(Vector2(at.x, at.z)), "room %s: %s stands outside the walls, at %s" % [room, record["name"], at])
 		check(not WholeHouse.before_glass(view, {"position": at}, 0.0), "room %s: %s stands before a window, at %s" % [room, record["name"], at])
+	for layout: Node in view.get_children():
+		if not layout is HouseFurniture.Layout:
+			continue
+		for mesh: MeshInstance3D in layout.find_children("*", "MeshInstance3D", true, false):
+			var box := (mesh.get_parent() as Node3D).transform * mesh.transform * mesh.get_aabb()
+			check(inside.encloses(Rect2(box.position.x, box.position.z, box.size.x, box.size.z)),
+				"room %s: house furniture %s reaches outside the walls, at %s" % [room, mesh.get_parent().name, box])
 
 func check_ground_around(room: String, plan: Dictionary, view: MapRoomView) -> void:
 	HouseInside.lay_around(view, map)

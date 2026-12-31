@@ -149,7 +149,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var carried_names: Array[String] = []
 	var hay_piles := 0
 	for index: int in order:
-		if not after_the_furniture.is_empty() and index == after_the_furniture[0] and not furnishing.is_empty():
+		if not after_the_furniture.is_empty() and index == after_the_furniture[0] and not furnishing.is_empty() and not WholeHouse.is_small(catalogue, room.id):
 			var before := taken.size()
 			HouseFurniture.build(room, group, furnishing, taken, catalogue, overlay)
 			firm.append_array(taken.slice(before))
@@ -435,8 +435,10 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if item.has(PropAmounts.DIAL_END) and DialRanks.on_dial(room, catalogue):
 			DialRanks.thin(room, holder, float(item[PropAmounts.DIAL_END]))
 		stood.append(PropAmounts.stood(holder, item))
-	HouseFurniture.build(room, group, furnishing, taken, catalogue, overlay)
 	WholeHouse.gather(catalogue, room.id, group, records)
+	if WholeHouse.is_small(catalogue, room.id):
+		taken = WholeHouse.held_for(catalogue, room.id, items)
+	HouseFurniture.build(room, group, furnishing, taken, catalogue, overlay)
 	if had_columns or not room.loose_hall_columns.is_empty():
 		RoomCeiling.refresh_columns(room, catalogue, overlay)
 	DialRanks.mark_landmark(room, DialRanks.landmark_of(DistanceDial.numbers(catalogue), stood) if DialRanks.on_dial(room, catalogue) else null)
