@@ -89,8 +89,10 @@ static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land
 		land_meshes = FrameLand.meshes_of(FrameLand.make(land["file"], StringName(land["frame"]), land["origin"], land["grounds"], int(land["storey"]),
 			land.get("floors", []), voids_of(holes, land)), reaches)
 	made["land_key"] = land_key(holes, land)
+	var ways: Array = look.get("way_land", [])
+	var way_land: Array = [[], []] if ways.is_empty() else WayLand.make(ways, look["relief"], SurroundField.new(holes, look, seed), seed)
 	made["meshes"] = {"rock": mesh_of(made["rock_arrays"]), "ground": mesh_of(made["ground_arrays"]),
-		"sea": mesh_of(made.get("sea_arrays", [])), "land": land_meshes}
+		"sea": mesh_of(made.get("sea_arrays", [])), "land": land_meshes, "way_land": mesh_of(way_land[0]), "way_water": WayLand.water_mesh(way_land[1])}
 	return made
 
 static func mesh_of(arrays: Array) -> ArrayMesh:
@@ -143,6 +145,7 @@ static func signed_distance(point: Vector2, rect: Rect2) -> float:
 static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dictionary:
 	var started: int = Time.get_ticks_usec()
 	var field := SurroundField.new(holes, look, seed)
+	var ways: Array = look.get("way_land", [])
 	var bounds: Rect2 = field.bounds.grow(InstanceSurround.MARGIN)
 	if field.has_cap:
 		bounds = bounds.merge(field.cap_box.grow(InstanceSurround.MARGIN))
@@ -243,7 +246,7 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 						shell = field.s_shell
 						sea_share = field.s_sea
 					var normal: Vector3 = field.normal_at(lattice, span)
-					points.append(at)
+					points.append(at if ways.is_empty() or field.rock_stands(Vector2(at.x, at.z)) else WayLand.sunk(ways, at, seed))
 					normals.append(normal)
 					tints.append(tint * vertex_shade(normal, rockness) * (1.0 - field.s_cavity * rockness))
 					rocky.append(rockness)
@@ -272,6 +275,8 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 							if field.covered(Vector2(centre.x, centre.z)):
 								continue
 						if opens[a] > 0.9 and opens[b] > 0.9 and opens[c] > 0.9:
+							continue
+						if not ways.is_empty() and WayLand.covers(ways, Vector2(points[a].x + points[b].x + points[c].x, points[a].z + points[b].z + points[c].z) / 3.0, seed):
 							continue
 						if shelly[a] + shelly[b] + shelly[c] > 0:
 							continue
