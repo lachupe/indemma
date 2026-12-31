@@ -11,10 +11,11 @@ topic_plan: "docs/plan/bake-track.md"
 fast_check: "tests/fill_facts_wait_smoke.gd, tests/test_bake_recipe.py"
 deep_check: "parity over the whole map; next bake; one laptop start"
 implementers: ["Bake", "Bake Improvements", "af654083-97a6-5dbc-ba28-41be259894a9", "ff77d8ed-d1ad-58d4-92e5-1f90847e2494"]
-stage: "in-progress"
-branch: "perf/wall-facts-1230"
+stage: "handed-over"
+branch: "perf/wall-facts-1230@2989da84fd"
 worktree: "mume3d-wallfacts"
-assignment: {"session": "ff77d8ed-d1ad-58d4-92e5-1f90847e2494", "name": "Bake Improvements", "machine": "archalpha", "worktree": "mume3d-wallfacts", "branch": "perf/wall-facts-1230", "started": "2026-12-30T21:44:31Z"}
+stage_note: "ready for the next shared bake; contains perf/bake-241-1230"
+assignment: {"session": "ff77d8ed-d1ad-58d4-92e5-1f90847e2494", "name": "Bake Improvements", "machine": "archalpha", "worktree": "mume3d-wallfacts", "branch": "perf/wall-facts-1230@2989da84fd", "started": "2026-12-31T00:55:04Z"}
 ---
 
 # BAKE.207 — The bake writes every room's wall facts, the game reads them at Loading instead of working out 30,000 rooms
