@@ -17,10 +17,10 @@ deep_check: "the request camera and 8345 facing west after the bake"
 review: {"reviewer": "a9e353125b4e8cc32", "model": "opus", "day": "2026-12-30", "sha": "cd9a44e47621", "verdict": "land", "check": ["test_land_rock_surfaces.py"], "source": "<storage>/topics/mapfix-1230/review-1814.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Mapedit and small map fixes"]
 stage: "handed-over"
-branch: "mapedit/1814-wolf-gate-1230@cd9a44e476214ea107e23e95b3daccd735d2383d"
+branch: "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617"
 worktree: "mume3d-me-wolfgate"
-stage_note: "ready for coordinator"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-wolfgate", "branch": "mapedit/1814-wolf-gate-1230@cd9a44e476214ea107e23e95b3daccd735d2383d", "started": "2026-12-30T22:04:42Z"}
+stage_note: "ready for coordinator; one joined bake branch"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-wolfgate", "branch": "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617", "started": "2026-12-31T03:34:49Z"}
 ---
 
 # MAPEDIT.1814 — wolfgate needs to be a bit smaller, i would even say, inverted over Y axis, so that it is not that p
