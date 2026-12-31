@@ -2691,10 +2691,16 @@ def loose_edges(f, parts, names=HOLLOW):
     return mid[past & once], mid[past & ~once]
 
 
+def stacked(a, b):
+    """Whether two rooms' rectangles share ground in plan, more than a side."""
+    return all(abs(a.centre[i] - b.centre[i]) < a.half[i] + b.half[i] for i in (0, 1))
+
+
 def declared(f, px, py):
     """Whether plan points lie on a declared opening of the storey, within DECLARED_NEAR: a side a way crosses into a built room
     (fields.openings()) and the jambs along it (fields.closing_rows()), a void's column (rooms.Place.open_over()), a built room of the storey
-    (in_built()), the open part of a bridge over its water (slabs_of()), an open room a mouth opens into (in_open()), a window's border (a hidden way's patch, cropped there)."""
+    (in_built()), a built room of a storey above that stands over no cave room of it (the wall beside it ends on its column, under_built_above()),
+    the open part of a bridge over its water (slabs_of()), an open room a mouth opens into (in_open()), a window's border (a hidden way's patch, cropped there)."""
     out = np.zeros(np.shape(px), bool)
     lines = list(getattr(f, "openings", []))
     lines += [side for _step, side, _built, _ways in fields.closing_rows(f.place, f.storey)]
@@ -2707,8 +2713,9 @@ def declared(f, px, py):
               for _r, _d, o in getattr(f, "mouths", [])]
     out |= f.shaft(px, py) < DECLARED_NEAR
     rects = [(x0 - wide, y0 - wide, x1 + wide, y1 + wide) for x0, y0, x1, y1 in opened]
+    cave = [o for o in f.place.rooms.values() if o.storey == f.storey and o.shell]
     rects += [(o.centre[0] - o.half[0], o.centre[1] - o.half[1], o.centre[0] + o.half[0], o.centre[1] + o.half[1]) for o in f.place.rooms.values()
-              if o.storey == f.storey and not o.shell and o not in f.place.voids]
+              if not o.shell and o not in f.place.voids and (o.storey == f.storey or o.storey > f.storey and not any(stacked(o, c) for c in cave))]
     rects += [(slab.x0, slab.y0, slab.x1, slab.y1) for slab in over_rock(f)[0] if slab.open]
     for x0, y0, x1, y1 in rects:
         out |= (px > min(x0, x1) - DECLARED_NEAR) & (px < max(x0, x1) + DECLARED_NEAR) \
