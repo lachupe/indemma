@@ -1038,6 +1038,41 @@
    ],
    "origin": "hand",
    "evidence": "104198: \"this trail runs along the southern side of the great hedge\"; 3416: \"to the south runs the great hedge\". The composer drew reeds here, from the lake north of 3416. Hand line added by the MAPEDIT.679 editor on the review's finding, 2026-12-30, not the user's words. Undo: drop this line."
+  },
+  "fornost-decorative-garden": {
+   "kind": "fence",
+   "sides": [
+    "102594 east",
+    "102594 west"
+   ],
+   "origin": "hand",
+   "evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". A Decorative Garden: Garden Road says \"a small fence lines an entrance of a house\"; a fence closes the garden where a house wall belonged to no building. Undo: drop this line."
+  },
+  "fornost-nice-garden": {
+   "kind": "fence",
+   "sides": [
+    "102596 east",
+    "102596 west"
+   ],
+   "origin": "hand",
+   "evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". A Nice Garden, \"very nice garden with lots of flowers\": a fence closes the garden where a house wall belonged to no building. Undo: drop this line."
+  },
+  "fornost-secluded-garden": {
+   "kind": "fence",
+   "sides": [
+    "108508 south"
+   ],
+   "origin": "hand",
+   "evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". A Secluded Garden, \"a proud garden spreads out here between the buildings\": a fence closes the side where a house wall belonged to no building. Undo: drop this line."
+  },
+  "fornost-road-twisted-path": {
+   "kind": "thorns",
+   "sides": [
+    "116673 north",
+    "116673 south"
+   ],
+   "origin": "hand",
+   "evidence": "Twisted Path says: \"Layer upon layer of thorny branches line both sides of the almost invisible path. Shifting gaps in the thorny tangle to the north reveal snippets of a small, black tower\". Undo: drop this line."
   }
  }
 }
