@@ -1580,6 +1580,10 @@ def jambs(f, seed=SEED, wall=None, cuts=()):
             roof = np.minimum(roof_at(px, py), over)
             if (over > roof).any():
                 high = strip(high, line, along, roof, np.full(len(along), over), LOW_ROWS if framed else rows_to(roof, over), back)
+            vault = np.maximum(roof_at(*line.at(along, OPEN_NEAR)) + LINTEL_LAP, over)
+            if (vault > over + 1e-3).any():
+                v, tri = rock_face(line, along, np.full(len(along), over), vault, rows_to(over, vault), lambda along, _h: np.full(np.shape(along), JAMB_OFF))
+                high = added(high, v, tri[:, ::-1])
             sills = added(sills, *joins.sill(line, (a, b), ground_at, built.floor, joins.sill_reach(line, (a, b), shafts)))
             for span, reach in joins.corners(f, line, (a, b), shafts):
                 sills = added(sills, *joins.sill(line, span, ground_at, built.floor, reach, 0.0))
