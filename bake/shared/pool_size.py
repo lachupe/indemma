@@ -56,6 +56,7 @@ FLOOR_MB = {
     "planes_windows": 1000,
     "surface_tiles": 1500,
     "way_ends": 700,
+    "land_sides": 1700,
 }
 FALLING = frozenset(("edges", "rooms", "side_first", "side_laid", "frame_land", "frame_storeys", "surface_tiles", "mountain", "mouth_land",
                      "word_cliffs", "planes_records", "solve_regions", "cover_field", "paint_tiles"))

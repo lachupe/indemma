@@ -55,7 +55,7 @@ import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
-from bake.shared import dry_ground, reads  # noqa: E402
+from bake.shared import beside, dry_ground, reads  # noqa: E402
 if __name__ == "__main__":
     reads.start_process()
 from bake.land import aloft_deck, house_solve
@@ -289,19 +289,24 @@ def run_stages(ctx, stages, run):
     hands the later steps their pieces (hand_over()); every other bake writes its twins and its manifest."""
     if run is not None:
         log(f"  snapshot run: {run.path}")
-    snapshots.ACTIVE = run
+    snapshots.ACTIVE, ctx.beside = run, beside.Beside(log)
     try:
         for stage in stages:
             began = time.monotonic()
             code = stage(ctx)
             if code is not None:
+                if code == 0:
+                    ctx.beside.settle()
                 return code
             name = snapshots.stage_name(stage)
             if run is not None:
+                ctx.beside.settle()
                 summary = run.stage(ctx, name, time.monotonic() - began)
                 log("  snapshot %s (%.0fs)" % (name, summary["snapshot_seconds"]))
+        ctx.beside.settle()
     finally:
         snapshots.ACTIVE = None
+        ctx.beside.stop()
     if (write_stage in stages or planes_stage in stages) and os.path.isdir(ctx.args.out):
         if ctx.args.tile_pieces:
             return hand_over(ctx)
@@ -423,10 +428,10 @@ def fine_field_stage(ctx):
         hill, dry = landform_field.hill_and_dry(args.out)
         ctx.side_ground = side_ground.ground_of(drawn_floors(side_rows, spaces_source.get("levels"), fine_extra["fixed"]), {k: v["landform"] for k, v in solve["landform"].items()},
                                                 hill, off_land(side_rows, spaces_source.get("levels")), dry)
-        stage_clocks.timed(log, "fine_field_stage", "land_sides", ask_land_sides if args.tile_pieces else plan_baseline_sides, ctx)
+        stage_clocks.timed(log, "fine_field_stage", "side ground put" if args.tile_pieces else "side plan", ask_land_sides if args.tile_pieces else plan_baseline_sides, ctx)
     height_report["story"]["checked"] = finished["summary"]
     log("  the story: %s" % json.dumps(finished["summary"]))
-    clock.lap("story_finish, land_sides"); log(clock.line("fine_field_stage parts")); mark("story")  # noqa: E702
+    clock.lap("story_finish, side ground"); log(clock.line("fine_field_stage parts")); mark("story")  # noqa: E702
     (ctx.fine, ctx.fine_rooms, ctx.fine_overlaps, ctx.fine_report, ctx.fine_extra, ctx.finished) = (
         fine, fine_rooms, fine_overlaps, fine_report, fine_extra, finished)
 
@@ -562,7 +567,9 @@ def write_stage(ctx):
 
 def ask_land_sides(ctx):
     """Release step 5's side plan: the ground and the coarse marks put for it and for step 7's, then the question what the land takes of the plan
-    (bake/side_pieces/land_sides.py), whose code is not the land's own (step_record.asked()). No kind it reads is written after it."""
+    (bake/side_pieces/land_sides.py), whose code is not the land's own (step_record.asked()). No kind it reads is written after it. It reads the store
+    and committed files alone and writes only its answer, which the join reads: it runs beside the write stage, the sites and the room floors, and
+    planes_stage() waits for it before its process, whose kept passes are keyed by what stands in the folder."""
     from bake.shared import step_record, world_io
     from bake.shared.store import Store
     ctx.coarse_marks = coarse_bodies.marks_of(world_io.edge_table(os.path.join(ctx.args.out, world_io.EDGES))["edges"])
@@ -573,7 +580,8 @@ def ask_land_sides(ctx):
         store.close()
     sys.stdout.flush()
     sys.stderr.flush()
-    subprocess.run(step_record.asked("bake.side_pieces.land_sides", os.path.join(ctx.args.out, side_land.TAKEN), ctx.args.map), check=True, cwd=PROJECT)
+    ctx.beside.start("land_sides", lambda **more: subprocess.Popen(
+        step_record.asked("bake.side_pieces.land_sides", os.path.join(ctx.args.out, side_land.TAKEN), ctx.args.map), cwd=PROJECT, **more))
 
 
 def plan_baseline_sides(ctx):
@@ -601,6 +609,8 @@ def planes_stage(ctx):
         play_zones.write(args.out, log, map_path=args.map)
     with planes_clock.part("room floors"):
         room_floors.write(args.map, shell_rooms.floor_rooms(edges_data, args.map), args.out, log)
+    with planes_clock.part("waiting for what ran beside"):
+        ctx.beside.settle()
     if args.planes_faces != "off" and planes_dump:
         from bake.planes import land_features, planes_faces_stage
         from bake.shared import ctx as surface_context
