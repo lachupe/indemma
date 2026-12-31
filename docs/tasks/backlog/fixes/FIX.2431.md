@@ -5,20 +5,20 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Mapedit and small map fixes"
+owner: "Mapedit and map fixes"
 requests: ["9e048af6701b227dae6806e7811365ef"]
 verification: {"scenario": "Round 101331 no room hangs above the ground"}
 topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
 track: "Bugfixing"
-stage: "in-progress"
-branch: "fix/2431-rivendell-ground-1230"
-worktree: "mume3d-me-rvground"
-stage_note: "cause first; the valley itself is FEAT.733's"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and small map fixes", "machine": "archalpha", "worktree": "mume3d-me-rvground", "branch": "fix/2431-rivendell-ground-1230", "started": "2026-12-30T20:49:59Z"}
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes"]
 review: {"reviewer": "aabe538af1c0a36e9", "model": "opus", "day": "2026-12-30", "sha": "336cabbc3997", "verdict": "land", "check": ["instance_floors_smoke"], "source": "<storage>/topics/mapfix-1230/review-2431.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Mapedit and small map fixes"]
+stage: "handed-over"
+branch: "fix/2431-rivendell-ground-1230@336cabbc3997864770715796d433a08c76b9594b"
+worktree: "mume3d-me-rvground"
+stage_note: "ready for coordinator"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-rvground", "branch": "fix/2431-rivendell-ground-1230@336cabbc3997864770715796d433a08c76b9594b", "started": "2026-12-31T00:18:45Z"}
 ---
 
 # FIX.2431 — Rivendell: rooms round the Path Bordered by Pine Trees hang in the air with no terrain under them
