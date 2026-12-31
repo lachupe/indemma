@@ -35,3 +35,7 @@ Compare MAPEDIT.1801 frames 04–06 and 17 on 9bf286db2f and the main garden vie
 ## Capture rooms
 
 Capture rooms: 105221, 105224
+
+## Cause measured, patch ready for review
+
+Not MapWindow.levels_drawn: 105228 and 105229 have the storey cell of the rooms under them (z 0). Both are lifted rooms of the miniature Northern Entrance (RoomLifts.subs 1, floor +4.60; 105221 and 105224 have 0), and StoreyRead.drawn_with leaves out every sub above the body's in MapWindow.refresh and look_far. Census of the pack: 39 rooms have a deck_over; only these two pairs stand on different subs. Patch, fix/2457-raised-decks-1231 @ 6d656f5c1f4dd9454d71ce3f81ef5656f15c1b66: StoreyRead.raised_deck, read by MapWindow.on_drawn_storey in the EYES view only. Test raised_deck_smoke; its first commit 2eb09e08d8 has the test without the rule and must be red. No Godot run yet.
