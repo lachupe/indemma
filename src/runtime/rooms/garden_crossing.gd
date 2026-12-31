@@ -21,6 +21,8 @@ const LEG := 0.07
 const SPRING := 2.35
 const INSET := 0.3
 const RIB := Vector2(0.06, 0.15)
+const SPROUT := 0.045
+const GROWN := 0.7
 const STONE := "white_stone"
 const WHITE := "f7f2e3"
 const CLAY := "clay"
@@ -298,13 +300,20 @@ static func bar(tool: SurfaceTool, from: Vector3, to: Vector3, radius: float) ->
 
 static func rib(tool: SurfaceTool, line: PackedVector3Array) -> void:
 	var rings: Array[PackedVector3Array] = []
+	var reach := 0.0
 	for i: int in line.size():
+		reach += line[i].distance_to(line[maxi(i - 1, 0)])
 		var along := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
 		var out := along.cross(Vector3.UP)
 		out = out.normalized() if out.length() > 0.01 else Vector3.BACK
 		var over := out.cross(along).normalized()
 		over = over if over.y >= 0.0 else -over
-		rings.append(PackedVector3Array([line[i] - out * RIB.x, line[i] + out * RIB.x, line[i] + out * RIB.x * 0.45 - over * RIB.y, line[i] - out * RIB.x * 0.45 - over * RIB.y]))
+		var grown := smoothstep(0.0, GROWN, reach)
+		var top := line[i] + over * lerpf(SPROUT, 0.0, grown)
+		var foot := line[i] - over * lerpf(SPROUT, RIB.y, grown)
+		var wide := out * lerpf(SPROUT, RIB.x, grown)
+		var narrow := out * lerpf(SPROUT, RIB.x * 0.45, grown)
+		rings.append(PackedVector3Array([top - wide, top + wide, foot + narrow, foot - narrow]))
 	loft(tool, rings)
 
 static func section(at: Vector3, out: Vector3, low: float, high: float) -> PackedVector3Array:

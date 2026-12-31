@@ -79,6 +79,11 @@ func arch() -> void:
 		check(blocking == 0, "Nothing of the supports stands in the garden between the stair's head and its far edge: %d corners" % blocking)
 		check(absf(lowest + 4.6) < 0.01, "The supports stand on the garden's floor: %.2f" % lowest)
 		boxes_seated(deck, metres, stone, toward)
+		var legs: Array[Vector2] = []
+		for side: float in [-1.0, 1.0]:
+			legs.append(Vector2(-3.1, (GardenCrossing.NARROW + GardenCrossing.EDGE) * 0.5 * side) * toward)
+			legs.append(Vector2(8.7, (GardenCrossing.HEDGED + GardenCrossing.EDGE) * 0.5 * side) * toward)
+		ribs_sprout(points_of(deck, metres, [Bridge.Span.ROAD_NODE]), legs)
 		caps_whole(deck, metres, toward)
 		for i: int in GardenCrossing.post_bays(6.0):
 			for side: float in [-1.0, 1.0]:
@@ -113,6 +118,19 @@ func caps_whole(deck: Node3D, metres: Vector3, toward: float) -> void:
 				out = maxf(out, absf(absf(point.z) - line))
 				seen += 1
 	check(seen > 0 and out < 0.085, "Nothing stands out of the posts' caps: %.3f from their middle" % out)
+
+func ribs_sprout(points: PackedVector3Array, legs: Array[Vector2]) -> void:
+	var out := 0.0
+	var seen := 0
+	for point: Vector3 in points:
+		if absf(point.y - GardenCrossing.SPRING + 4.6) > 0.03:
+			continue
+		var nearest := INF
+		for leg: Vector2 in legs:
+			nearest = minf(nearest, leg.distance_to(Vector2(point.x, point.z)))
+		out = maxf(out, nearest)
+		seen += 1
+	check(seen > 0 and out < GardenCrossing.LEG + 0.005, "Every rib starts inside its leg: %.3f from the leg's middle" % out)
 
 func boxes_seated(deck: Node3D, metres: Vector3, stone: Array[Array], toward: float) -> void:
 	var rail := GardenCrossing.NARROW * 0.5 + GardenCrossing.EDGE * 0.5
@@ -232,6 +250,11 @@ func curve() -> void:
 		if over_garden and point.y < HEADROOM - 4.6:
 			blocking += 1
 	check(absf(lowest + 4.6) < 0.01, "The curve's supports reach the ground: %.2f" % lowest)
+	var legs: Array[Vector2] = []
+	for at: float in Bridge.TRESTLES:
+		for side: float in [-1.0, 1.0]:
+			legs.append(Vector2(at, Bridge.bend_at(at / Bridge.UNIT) * Bridge.UNIT + Bridge.edge_line(at / Bridge.UNIT) * side))
+	ribs_sprout(points, legs)
 	check(blocking == 0, "None of them stands in the garden below: %d corners" % blocking)
 	var edge := surfaces(deck, Bridge.METRES, ["Edging"])
 	var outer := Bridge.WALK + Bridge.LEAF
