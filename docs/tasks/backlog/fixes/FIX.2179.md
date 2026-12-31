@@ -11,11 +11,12 @@ verification: {"scenario": "a straight course's cover has the sink and top of th
 topic_plan: "self"
 fast_check: "tests.test_face_cover"
 deep_check: "count over the baked world's straight covers before and after"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/rims-covers-bake-1231"
 worktree: "mume3d-bf-2426"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/rims-covers-bake-1231", "started": "2026-12-31T09:02:11Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "82f81553d2", "verdict": "land", "check": ["test_face_cover.py"], "source": "<storage>/topics/bugfixing-1230/review-347.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2179 — The cover of a hidden way in a low wall stands prouder or lower than the wall beside it (9191 south, 13964 west)
@@ -55,3 +56,14 @@ Blockers / unverified: <explicit, or none>
 ## Cause and count, 2026-12-31
 
 Not built: needs a bake of side pieces (7s). Three causes: course_stones() passes the flanking piece's top only to wall-box kinds, so fences get their own heights; cover pieces are laid at z 0 while footed neighbours are sunk; flanks_of() ignores p.z (drystone cover 0.17 proud). 637 course covers, 98 of them straight kinds (drystone 50, ruined wall 4, fence 43, field fence 1), none sunk. Estimates: 29 of 37 fence covers with flank data differ by more than 0.15 m; 42 of 54 drystone and ruined covers are laid to an unsunk height. Proposal: pass the lower flanking piece for straight kinds and give cover pieces its z and height; flanks_of() counts p.z; red test first in tests/test_face_cover.py.
+
+## Independent review 2026-12-31 · 82f81553d2 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 82f81553d2
+- verdict: land
+- check: test_face_cover.py
+- source: <storage>/topics/bugfixing-1230/review-347.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
