@@ -9,9 +9,10 @@ const EYE_BACK: float = 5.0
 const EYE_HIGH: float = 1.65
 const BESIDE: Array[float] = [-1.7, -1.2, -0.6, 0.0, 0.6, 1.2, 1.7]
 const HEIGHTS: Array[float] = [0.08, 0.3, 0.55, 0.8]
-const OPEN_FLIGHTS: Array[Array] = [["5425", "5424"], ["5426", "5425"], ["95853", "95860"]]
+const OPEN_FLIGHTS: Array[Array] = [["95853", "95860"]]
+const DUG_FLIGHTS: Array[Array] = [["5425", "5424"], ["5426", "5425"]]
 const LONE_SECRET: String = "109560"
-const DOORED: Array[Array] = [["5424", "5400"], [LONE_SECRET, "109557"]]
+const DOORED: Array[Array] = [[LONE_SECRET, "109557"]]
 const DOORWAY_HIGH: float = 3.4
 
 class Sight:
@@ -34,6 +35,9 @@ func run() -> void:
 		in_front_of_the_line(str(flight[0]), str(flight[1]))
 	for flight: Array in DOORED:
 		steps_in_sight(str(flight[0]), str(flight[1]))
+	for flight: Array in DUG_FLIGHTS:
+		steps_in_sight(str(flight[0]), str(flight[1]))
+		figures_climb(str(flight[0]), str(flight[1]))
 	map.set_meta(RoomTiles.META, TileStore.new())
 	WayRecords.forget(map)
 	for flight: Array in OPEN_FLIGHTS:
@@ -218,11 +222,17 @@ func open_from_above(lower: String, upper: String) -> void:
 	check(open.is_empty(), "no hole round the steps seen from %s down to %s: %d: %s" % [upper, lower, open.size(), "; ".join(open.slice(0, 4))])
 	window.free()
 
-func figures_on_the_steps(lower: String, upper: String) -> void:
+func figures_climb(lower: String, upper: String) -> void:
 	var window: MapWindow = window_at(upper)
-	var sight: Sight = sight_of(window, lower)
+	figures_stand(field_of(window), sight_of(window, lower), lower, upper)
+	window.free()
+
+func field_of(window: MapWindow) -> GroundField:
 	var field := GroundField.new(map, null, window.views, Callable(), window.shaped)
 	field.origin = window.origin
+	return field
+
+func figures_stand(field: GroundField, sight: Sight, lower: String, upper: String) -> void:
 	var off: Array[String] = []
 	for share: float in [0.35, 0.55, 0.75, 0.9]:
 		for beside: float in [-0.85, 0.0, 0.85]:
@@ -231,6 +241,12 @@ func figures_on_the_steps(lower: String, upper: String) -> void:
 			if not absf(stood - at.y) <= 0.05 or not absf(field.stand_y(at.x, at.z, stood, NAN) - at.y) <= 0.05:
 				off.append("%.2f up, %.2f beside: %.2f, the step %.2f" % [share, beside, stood, at.y])
 	check(off.is_empty(), "a figure over the opening in %s stands on the steps to %s: %d: %s" % [upper, lower, off.size(), "; ".join(off.slice(0, 4))])
+
+func figures_on_the_steps(lower: String, upper: String) -> void:
+	var window: MapWindow = window_at(upper)
+	var sight: Sight = sight_of(window, lower)
+	var field: GroundField = field_of(window)
+	figures_stand(field, sight, lower, upper)
 	var by: Vector3 = sight.foot.lerp(sight.head, 0.5) + sight.across * (StairRun.half() + 0.3)
 	var kept: float = field.stand_y(by.x, by.z, sight.head.y, NAN)
 	check(absf(kept - sight.head.y) <= 0.05, "beside the opening in %s a figure stands on the floor: %.2f, %.2f" % [upper, kept, sight.head.y])

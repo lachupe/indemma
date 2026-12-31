@@ -3319,7 +3319,7 @@
     "tests/test_cave_shell_ways.py",
     "tests/hidden_flight_smoke.gd"
    ],
-   "drawn_check": "tests/hidden_flight_smoke.gd (the stair drawn on 5424's hidden way up on the real map is the kept model, its treads at the heights kept in tests/fixtures/hidden_flight.json); tests/test_cave_shell_ways.py HiddenFlight (the ground of a hidden flight lies under those treads and under plain steps')",
+   "drawn_check": "tests/hidden_flight_smoke.gd (the kept stair model laid on the flight between 5424 and 5425 on the real map, its treads at the heights kept in tests/fixtures/hidden_flight.json); tests/test_cave_shell_ways.py HiddenFlight (the ground of a hidden flight lies under those treads and under plain steps')",
    "ticket": "FIX.2418",
    "state": "open"
   },
@@ -3345,7 +3345,7 @@
     "tests/test_cave_shell_ways.py",
     "tests/hidden_flight_smoke.gd"
    ],
-   "drawn_check": "tests/hidden_flight_smoke.gd (the stair drawn on 5424's hidden way up on the real map is the kept model, its treads at the heights kept in tests/fixtures/hidden_flight.json); tests/test_cave_shell_ways.py HiddenFlight (the ground of a hidden flight lies under those treads and under plain steps')",
+   "drawn_check": "tests/hidden_flight_smoke.gd (the kept stair model laid on the flight between 5424 and 5425 on the real map, its treads at the heights kept in tests/fixtures/hidden_flight.json); tests/test_cave_shell_ways.py HiddenFlight (the ground of a hidden flight lies under those treads and under plain steps')",
    "ticket": "FIX.2418",
    "state": "open"
   },

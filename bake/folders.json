@@ -1417,6 +1417,7 @@
     "bake.planes.mouth_frames": "the frames' table and the bare opening's height: how wide and high a mouth's drawn opening is, as the planes seat it",
     "bake.planes.mouth_choice": "which drawn model a cave mouth stands (DRAWN_KEY): the one rule of the mouths' choice, owned by the planes",
     "bake.planes.mouth_land": "the mouths' land (SEATS, SIDES, laid_of): a side the mouth's own land stands on is held to it",
+    "bake.planes.small_seats": "the cuts the land got before knobs of rock (KNOBS): a mouth's laid footprint leaves them out, because no mouth stands there",
     "bake.rooms.drawn_sides": "the rooms' one drawn-side rule (across): a side two drawn rooms share is one side",
     "bake.surface.desolation": "the sides of desolate places are laid by the surface step's one desolation rule",
     "bake.land.water_course": "which way a water runs by its rooms' exits and words (water_course, words): a stream inside a place flows by the open land's rule",

@@ -13,7 +13,7 @@ const TRUNK_SHARE: float = 0.07
 const BARK_GAP: float = 0.1
 const CROWN_BASE: float = 0.45
 const HEAD_ROOM: float = 2.5
-const LIFT_MOST: float = 2.0
+const CROWN_RISE_MOST: float = 2.0
 const MALLORN_RAISE: float = 1.15
 
 var roads: Dictionary = {}
@@ -200,7 +200,7 @@ func under_a_roof(group: String, at: Transform3D, light: bool) -> bool:
 		elif top > span.x and rise < span.y \
 				and in_the_way(deck_spot(point, flet["middle"], flet["dims"]), trunk_radius(NatureKit.height_of(group, light) * at.basis.x.length()), flet["ladder"]):
 			return true
-	return through and lift_needed(group, at, light) > LIFT_MOST
+	return through and lift_needed(group, at, light) > CROWN_RISE_MOST
 
 static func raised_mallorn(at: Transform3D) -> Transform3D:
 	at.basis.y *= MALLORN_RAISE
@@ -220,7 +220,7 @@ func lift_needed(group: String, at: Transform3D, light: bool) -> float:
 
 func lifted_over_decks(group: String, at: Transform3D, light: bool) -> Transform3D:
 	var lift: float = lift_needed(group, at, light)
-	if lift > 1.0 and lift <= LIFT_MOST:
+	if lift > 1.0 and lift <= CROWN_RISE_MOST:
 		at.basis.y *= lift
 	return at
 
