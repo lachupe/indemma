@@ -327,6 +327,7 @@
 			"local": {"at": [242.0, -101.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Gilgamel's Sanctuary, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [242.0, -100.0, 0.0]}
 		},
 		"mm:119419": {
+			"boundaries": {"north": "hedge", "south": "hedge", "west": "hedge"},
 			"wall_kit": "havens_wall"
 		},
 		"mm:119443": {
@@ -1720,6 +1721,7 @@
 			"size": {"cells": [3.0, 3.0], "evidence": "the user, 2026-11-24; the size its position's evidence gives (tools/place_by_hand.py, cavern-117968)", "in": "local", "origin": "hand"}
 		},
 		"mume:10514579": {
+			"boundaries": {"south": "hedge"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:10535814": {
@@ -2694,6 +2696,7 @@
 			"ways": {"north": "stairs"}
 		},
 		"mume:11420320": {
+			"boundaries": {"east": "hedge", "west": "hedge"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:11421812": {
@@ -2841,6 +2844,7 @@
 			"wall_kit": "bree_blind"
 		},
 		"mume:11537900": {
+			"boundaries": {"south": "hedge"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:11541253": {
@@ -3696,6 +3700,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
 		"mume:12302039": {
+			"boundaries": {"south": "hedge"},
 			"local": {"at": [43.75, -85, 0.0], "evidence": "FIX.78: Starlight Garden, east of Starlight Square (1679), in the west half of the Small Library's cell (44,-85) against the square, so the garden and its house stand in the town (the user: \"This has to be part of the city, not some separate block.\"); MMapper drew it six cells north of the square at 44,-79, across the sea north of the Fishing Pier (the user, 2026-10-04) (tools/place_by_hand.py, grey-havens-city)", "origin": "hand", "space": "space:the-grey-havens", "was": [44.0, -79.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.78; the size its position's evidence gives (tools/place_by_hand.py, grey-havens-city)", "in": "local", "origin": "hand"},
 			"wall_kit": "havens_wall"
@@ -7812,6 +7817,7 @@
 			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open air, so rough rock and not cut stone on the side of the cave; the words: \"large pits lined with stones\". Undo: drop this line."
 		},
 		"mume:16159699": {
+			"boundaries": {"north": "hedge"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:16159990": {
@@ -7905,6 +7911,7 @@
 			"local": {"at": [354.0, -23.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -11.0, -3.0]}
 		},
 		"mume:16254241": {
+			"boundaries": {"north": "hedge"},
 			"local": {"at": [23.0, -76.25, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Let the orchard’s trees reach south to shade the bend in Shaded Lane. Keep the way through to the elven homes. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [23.0, -76.0, 0.0]},
 			"size": {"cells": [1.0, 1.5], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Let the orchard’s trees reach south to shade the bend in Shaded Lane. Keep the way through to the elven homes. Undo; the size its position's evidence gives (tools/place_by_hand.py, havens-streets)", "in": "local", "origin": "hand"},
 			"wall_kit": "havens_wall"
@@ -8298,6 +8305,7 @@
 			"size": {"cells": [3.0, 3.0], "evidence": "FEAT.776 goblin-town layout fix 6 (the user, 2026-12-25, on letting the quarry grow; the size its position's evidence gives (tools/place_by_hand.py, goblin-town)", "in": "local", "origin": "hand"}
 		},
 		"mume:1665314": {
+			"boundaries": {"west": "hedge"},
 			"local": {"at": [23.0, -77.25, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Narrow the quiet bend of Shaded Lane between the orchard and the elven homes. Retain the north and south ways and the lane east. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [23.0, -77.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Narrow the quiet bend of Shaded Lane between the orchard and the elven homes. Retain the north and south ways and the lane east. Undo; the size its position's evidence gives (tools/place_by_hand.py, havens-streets)", "in": "local", "origin": "hand"},
@@ -9315,6 +9323,7 @@
 			"wall_kit": "old_stone_ruined"
 		},
 		"mume:2636163": {
+			"boundaries": {"west": "hedge"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:2637475": {
@@ -15389,6 +15398,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
 		"mume:8640173": {
+			"boundaries": {"south": "hedge"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:8643428": {
