@@ -12,11 +12,11 @@ topic_plan: "self"
 fast_check: "covering smoke"
 deep_check: "integration check"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
-branch: "fix/cave-shell-c-1231"
+stage: "handed-over"
+branch: "fix/cave-shell-c-1231@3d030a695d"
 worktree: "mume3d-bf-2143"
-stage_note: "worker D4: cure on the branch, tests on the rented machine"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-shell-c-1231", "started": "2026-12-31T09:06:36Z"}
+stage_note: "Cure pushed, not landed; needs FIX.2412 on main (in integration/bake-1231). open_rock_sights_smoke red then green on a rented probe. Owed: gate --landing on the real branch, a view with Discovery on. Runtime only."
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-shell-c-1231@3d030a695d", "started": "2026-12-31T09:54:24Z"}
 ---
 
 # FIX.2423 — With Discovery on, the cave shell's mask uses one cell for a room bigger than a cell or off the grid
