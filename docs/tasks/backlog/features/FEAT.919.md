@@ -5,17 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Moria High"
+owner: "01a2bd47-5ffd-7e30-b947-3a9dff311031"
 verification: {"scenario": "Inspect the joined layout and return through the western fork and Crossroads in the game client"}
 topic_plan: "docs/plan/moria-junctions.md"
 fast_check: "Validate input, endpoints, ordinary play isolation and route geometry"
 deep_check: "Arch game-client run against the reviewed placement and normal camera plus independent review"
 implementers: ["01a2bd47-5ffd-7e30-b947-3a9dff311031", "Moria High", "fbdfa4e3-8abc-564f-85d9-4c97289bfa3b"]
-stage: "in-progress"
-branch: "trial/moria-m2-game"
+stage: "handed-over"
+branch: "trial/moria-m2-game@bc57159289dd81894219624c249e12b0ca670d9d"
 worktree: "mume3d-moria-m2-game"
-stage_note: "Picked up on the board b5ca33f3c015. Dev-only client inspection of external M2 placement."
-assignment: {"session": "fbdfa4e3-8abc-564f-85d9-4c97289bfa3b", "name": "Moria High", "machine": "archalpha", "worktree": "mume3d-moria-m2-game", "branch": "trial/moria-m2-game", "started": "2026-12-30T19:52:54Z"}
+stage_note: "Offline placement trial. 156 steps, 162 normal camera views, secret found/unfound, landing gate passed. No shipped layout change or bake."
+assignment: {"session": "01a2bd47-5ffd-7e30-b947-3a9dff311031", "name": "01a2bd47-5ffd-7e30-b947-3a9dff311031", "machine": "archalpha", "worktree": "mume3d-moria-m2-game", "branch": "trial/moria-m2-game@bc57159289dd81894219624c249e12b0ca670d9d", "started": "2026-12-31T00:37:14Z"}
 ---
 
 # FEAT.919 — Moria M2 | inspect the joined backbone and difficult junctions in the game client
