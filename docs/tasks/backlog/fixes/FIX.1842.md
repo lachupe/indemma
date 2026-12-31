@@ -5,13 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"test": "test_water_bake.py"}
 topic_plan: "self"
 fast_check: "tests/test_water_bake.py"
 deep_check: "whole-map count of low banks before and after"
 track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing laptop", "FIX.1845/1842 session", "a7ee910a-777f-44de-a4ca-93f747924e99"]
+stage: "in-progress"
+branch: "fix/water-one-level-0101"
+worktree: "mume3d-bf-1400"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1400", "branch": "fix/water-one-level-0101", "started": "2026-12-31T21:42:25Z"}
 ---
 
 # FIX.1842 — A dry room near the water but diagonal or offset to it gets a floor under the water level
