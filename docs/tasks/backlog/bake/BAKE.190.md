@@ -58,3 +58,7 @@ Measured in nb1225 (<storage>/bake-logs/20261225-081519-world/step8t.log): 'prod
 ## Note 2026-12-27
 
 Part 2 measured 2026-12-27, not built: producer code is the dominant cause of the global run. 9 of 14 release-bake pairs changed the 8t GDScript closure (all 5 since 12-24); none changed a step table without code, and a code change drops every stamp. World files alone already keep stamps. Part 1: 95 and 102 s against 327 s. Evidence: <storage>/topics/bake-190b-1227/findings.md
+
+## Closing reason 2026-12-31
+
+On main: 13c41e777c and 8aa3603c73. Step 8t took 97 s on 31 December, 327 s on 25 December. The narrower key was measured on 27 December and is not worth building.
