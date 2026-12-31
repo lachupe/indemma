@@ -6316,12 +6316,14 @@
   },
   {
    "id": "mesh.arrays",
-   "sees": "that building rooms never waits for the GPU to give a mesh's vertices or a batch's rows back (a long frame; on a Mac with a GPU watchdog a lost device): every mesh the game makes in code is born through GpuReadback, which says what is kept of its arrays: made() / add_held() hold the arrays it was made from until first read (then what the renderer would give back, or the arrays as made where that cannot be worked out: custom channels, Compatibility), commit() / add_surface() keep them as given with their levels, shown() / add_shown() keep none for a sheet nothing reads (land, water, the far ground: a read of one is an error in a debug build). A copy (copy()) is made from the kept arrays. A batch's rows are read from BatchPoses, never from the MultiMesh",
+   "sees": "that building rooms never waits for the GPU to give a mesh's vertices or a batch's rows back (a long frame; on a Mac with a GPU watchdog a lost device): every mesh the game makes in code is born through GpuReadback, which says what is kept of its arrays: made() / add_held() hold the arrays it was made from until first read (then what the renderer would give back, or the arrays as made where that cannot be worked out: custom channels, Compatibility), commit() / add_surface() keep them as given with their levels, shown() / add_shown() keep none for a sheet nothing reads (land, water, the far ground: a read of one is an error in a debug build). A copy (copy()) is made from the kept arrays. The points of a basic shape (box, cylinder, sphere, plane, prism, capsule, torus) are worked out by ShapePoints, not read back. A batch filled whole is read, moved and turned through BatchPoses (of(), move(), turn()), which keeps its rows and gives them whole again: reading or writing one piece of it on the MultiMesh makes the renderer read the batch back first",
    "stage": "game runtime",
    "owner": "src/runtime/core/gpu_readback.gd:made",
    "record": "",
    "readers": [
     "src/runtime/core/batch_poses.gd",
+    "src/runtime/core/shape_points.gd",
+    "src/runtime/houses/window_light.gd",
     "src/runtime/render/model_meshes.gd",
     "src/runtime/rooms/floor_clear.gd"
    ],
@@ -6354,22 +6356,53 @@
      "paths": [
       "src/*"
      ],
-     "allow": [],
-     "known": [
-      "src/runtime/world/local_space_root.gd",
+     "allow": [
+      "src/runtime/core/batch_poses.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.314",
+     "sample": [
+      "\t\t\tvar placed: Transform3D = source.get_instance_transform(i)",
+      "\tvar data: PackedFloat32Array = batch.buffer"
+     ]
+    },
+    {
+     "pattern": "^[^#]*\\.(get_mesh_arrays|surface_get_arrays|mesh_get_surface)\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/core/gpu_readback.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.314"
+    },
+    {
+     "pattern": "^[^#]*\\.multimesh\\.set_instance_(transform|color|custom_data)\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/core/batch_poses.gd",
+      "src/runtime/world/map_filler.gd",
       "src/runtime/world/map_horizon.gd"
      ],
-     "removed_by": "FIX.1001 (a batch keeping its colours and custom data beside its poses; the far map's level keeping its buffer)"
+     "known": [],
+     "removed_by": "PERF.314 (the far map and the filler's shadow layers fill their own batches piece by piece, which keeps the renderer's copy on the CPU)",
+     "sample": [
+      "\t\t\tbatch.multimesh.set_instance_transform(i, local)"
+     ]
     }
    ],
    "guards": [
+    "tests/batch_poses_smoke.gd",
     "tests/gpu_readback_smoke.gd",
     "tests/room_build_readback_smoke.gd",
     "tests/architecture_smoke.gd"
    ],
    "drawn_check": "tests/room_build_readback_smoke.gd run() (the rooms of a made-up map built through the game's own window: the count of meshes read back from the GPU does not move)",
-   "ticket": "FIX.1001",
-   "state": "open"
+   "ticket": "PERF.314",
+   "state": "settled"
   },
   {
    "id": "far.reach",
@@ -8373,7 +8406,7 @@
   },
   {
    "id": "way.kit_stair",
-   "sees": "whether a finished room's straight stone stair uses its people's step, cheek and newel. The table's kits apply except where a hand names a model, words_keep_model keeps a model the room asks for or the climb is too steep. Where the foot stands under open sky on a town hillside and the way has room, ledge.kits use the specified parts and solid sides up to a level balustrade at both ends of the way. The spot, footprint, climb and walk stay the way's record. A stair laid so asks for no installed model (way.pick)",
+   "sees": "whether a finished room's straight stone stair uses its people's step, cheek and newel. The table's kits apply except where a hand names a model, words_keep_model keeps a model the room asks for (not where the way's own sentence calls its stair fine) or the climb is too steep. returns.rows names the broad flights up that end in a covered return. Where the foot stands under open sky on a town hillside and the way has room, ledge.kits use the specified parts and solid sides up to a level balustrade at both ends of the way. The spot, footprint, climb and walk stay the way's record. A stair laid so asks for no installed model (way.pick)",
    "stage": "runtime: rooms",
    "owner": "src/runtime/rooms/kit_stair.gd:draws",
    "record": "data/house_kit/dwarven_stairs.json",
@@ -10350,16 +10383,29 @@
   },
   {
    "id": "figure.stage",
-   "sees": "the stage a figure preview draws on (the profile editor's body, the equipment doll's figure): a world of its own, its light and ambient, no multisampling (the warm-up's sample count), and when a newly chosen figure is shown: once its pipelines are through, the figure before it staying until then (PERF.52)",
+   "sees": "the stage a figure preview draws on (the profile editor's body, the roster's, the equipment doll's figure) and how its figure is made: the body in steps (BodyStage.stand() with BodyMaking: the file on the reader thread, the head's ties and the skin's contact on workers), never in the frame that asks for it (PERF.205); a world of its own, its light and ambient, no multisampling (the warm-up's sample count), and when a newly chosen figure is shown: once its pipelines are through, the figure before it staying until then (PERF.52)",
    "stage": "game runtime",
    "owner": "src/runtime/render/figure_stage.gd:present",
    "record": "",
    "readers": [
+    "src/runtime/bodies/body_stage.gd",
     "src/runtime/hud/equipment_doll.gd",
-    "src/runtime/hud/profile_screen.gd"
+    "src/runtime/hud/profile_screen.gd",
+    "src/runtime/hud/roster_preview.gd"
    ],
    "mirrors": [],
    "forbid": [
+    {
+     "pattern": "high_quality_preview\\s*=\\s*true",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/bodies/body_stage.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.205: the equipment doll, the profile editor and the roster each built their figure whole in the frame that asked for it"
+    },
     {
      "pattern": "own_world_3d\\s*=\\s*true|msaa_3d\\s*=\\s*Viewport\\.MSAA_(2X|4X|8X)",
      "paths": [
@@ -10376,7 +10422,7 @@
     "tests/inventory_smoke.gd",
     "tests/profiles_smoke.gd"
    ],
-   "drawn_check": "tests/figure_stage_smoke.gd (both previews stand on a FigureStage with no MSAA; a presented figure stays hidden while its pipelines compile and the one shown stays until it is through; every player body the portraits give (AvatarCatalogue.bodies()) draws only kinds in the warm-up's held set) and tools/figure_preview_probe.gd (pipelines and the longest frame per body in the editor's own preview, cold and warmed)",
+   "drawn_check": "tests/figure_stage_smoke.gd (check_stand(): a figure stands some frames after it was asked for, no head tied and no vertices read on the main thread, one overtaken never stands; both previews stand on a FigureStage with no MSAA; a presented figure stays hidden while its pipelines compile and the one shown stays until it is through; every player body the portraits give (AvatarCatalogue.bodies()) draws only kinds in the warm-up's held set) and tools/figure_preview_probe.gd (pipelines and the longest frame per body in the editor's own preview, cold and warmed)",
    "ticket": "PERF.52",
    "state": "settled"
   },
@@ -10569,13 +10615,13 @@
   },
   {
    "id": "model.kept",
-   "sees": "a model of the preload list, once read in the Loading step, stays in memory for the whole session: KitLoad never releases it, so a room never waits for its file again; RigPool takes its bodies from KitLoad, never reading one itself (FIX.1198); any model file read after the step ended, by KitLoad or anyone else, is counted once (after_ready, KitLoad.watch_reads), warned of, written to the startup log (models_late) and fails a tour (ADR 0404)",
+   "sees": "a model of the preload list, once read in the Loading step, stays in memory for the whole session: KitLoad never releases it, so a room never waits for its file again; a body made in steps (BodyMaking, for RigPool and BodyStage) takes its file from KitLoad, never reading one itself (FIX.1198); any model file read after the step ended, by KitLoad or anyone else, is counted once (after_ready, KitLoad.watch_reads), warned of, written to the startup log (models_late) and fails a tour (ADR 0404)",
    "stage": "game runtime",
    "owner": "src/runtime/render/kit_load.gd:keep",
    "record": "",
    "readers": [
     "src/runtime/render/model_preload.gd",
-    "src/runtime/bodies/rig_pool.gd",
+    "src/runtime/bodies/body_making.gd",
     "tools/perf_tour.gd"
    ],
    "mirrors": [],
@@ -13846,7 +13892,7 @@
    "record": "",
    "readers": [
     "src/runtime/bodies/retargeted_body.gd",
-    "src/runtime/bodies/rig_pool.gd"
+    "src/runtime/bodies/body_making.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -21989,25 +22035,6 @@
    ],
    "drawn_check": "tests/exact_hand_smoke.gd check_overhang() (the surface of the drawn ledge is the land's rock skin)",
    "ticket": "MAPEDIT.1342",
-   "state": "settled"
-  },
-  {
-   "id": "prop.jewel_fruit",
-   "sees": "where cut jewels hang under the boughs of a carved tree, following the model at its own scale and within its existing bounds",
-   "stage": "game runtime",
-   "owner": "data/props/imported_pieces.json",
-   "record": "pieces.jewel_sockets holds attachment points in the centred model's local coordinates",
-   "readers": [
-    "src/runtime/rooms/map_props.gd:kit_piece",
-    "src/runtime/rooms/jewel_fruit.gd:hang"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/dwarven_hall_smoke.gd"
-   ],
-   "drawn_check": "tests/dwarven_hall_smoke.gd check_jewel_fruit() checks each pendant against its own bough and the carving's bounds",
-   "ticket": "FEAT.844",
    "state": "settled"
   },
   {

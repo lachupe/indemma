@@ -98,6 +98,10 @@ func run() -> void:
 	for row: Dictionary in rows:
 		var piece: String = str(row["piece"])
 		var look: String = str(row["look"])
+		if piece == HillLaneBuilder.PIECE:
+			if not look.is_empty():
+				wrong_kind.append("%s %s %s" % [row["pair"], piece, look])
+			continue
 		if (piece == "ladder") != (look in CLIMB_LOOKS) or not (look in CLIMB_LOOKS or look in WALK_LOOKS):
 			wrong_kind.append("%s %s %s" % [row["pair"], piece, look])
 		var allowed: Array = ["words", "hand", "seed"] if str(row["planned"]) == "rope" else ["words", "hand"]

@@ -107,6 +107,7 @@ func run() -> void:
 		link.late.forced = 0
 		pictures.clear()
 		current_turn = turn
+		app.timing.last_received_ms = -1
 		in_a_frame(step_into(room, "east" if room == "2" else "west"))
 		check(link.late.forced == 0, "step %d: nothing in the client asks for the people while MUME's text is being read" % turn)
 		check(link.late.waiting(), "step %d: the people wait for the next frame" % turn)

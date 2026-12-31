@@ -234,6 +234,16 @@ func body_checks() -> void:
 	check(townsman.motion != null and townsman.motion.is_running()
 		and townsman.target_position.distance_to(occupants.stand_point(4, chars.occupants[4])) < 0.05,
 		"and then it walks in")
+	occupants.bodies_per_frame = 0
+	link.receive('Room.Chars.Add {"id":5,"name":"shepherd","position":"standing","type":"npc"}')
+	say(link, "A shepherd has arrived from the east.")
+	var shepherd: EntityView = occupants.views[5]
+	check(not shepherd.has_body() and is_equal_approx(shepherd.fade, 1.0), "a shepherd waits unseen for a body")
+	RoomOccupantsBodies.refresh_appearance(occupants, MobDatabase.key_of("shepherd"))
+	check(shepherd.has_body(), "a look refreshed meanwhile gives the body")
+	check(shepherd.motion != null and shepherd.motion.is_running(), "and the shepherd walks in")
+	await create_timer(RoomOccupants.FADE_SECONDS + 0.5).timeout
+	check(is_zero_approx(shepherd.fade), "and is seen: %.2f" % shepherd.fade)
 	await free_room(made)
 
 ## Until a figure has finished walking, or has been freed at the end of its walk.

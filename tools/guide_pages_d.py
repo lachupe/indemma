@@ -172,7 +172,7 @@ def walking(shots_dir, by_cmd):
     g.note(s, (kx + 90, ky - 38), "forward", 24, 1.5, anchor="ma")
     g.note(s, (kx - 4, ky + 130), "left    back   right", 22, -1.0)
     g.note(s, (56, 434), f"{k_e} up · {k_q} down:\nstairs & ladders", 24, 1.2)
-    g.note(s, (996, 376), "no north key:\nyou walk where\nyou look", 26, -1.2)
+    g.note(s, (996, 376), "no letter means north:\nyou walk where\nyou look", 26, -1.2)
     g.note(s, (356, 514), "letters on the ground name the ways out", 25, 0.5)
     return s
 

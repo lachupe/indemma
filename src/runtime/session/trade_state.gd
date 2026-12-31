@@ -374,7 +374,7 @@ func on_operation(fields: Dictionary) -> void:
 			CommandStates.of(_link).forget_request(id)
 		if current == id:
 			current = ""
-	operation_changed.emit(op)
+	tell_operation(op)
 
 func on_lines(id: String) -> void:
 	var op: Dictionary = operations.get(id, {})
@@ -382,7 +382,17 @@ func on_lines(id: String) -> void:
 		return
 	if may_have_gone_through(op) or (op["status"] == "done" and turned_down(op["press"])):
 		correct(op)
+	if op.get("told") != told_of(op):
+		tell_operation(op)
+
+func tell_operation(op: Dictionary) -> void:
+	op["told"] = told_of(op)
 	operation_changed.emit(op)
+
+static func told_of(op: Dictionary) -> Array:
+	var press: CommandPress = op.get("press")
+	var states: Array = press.lines.map(func(line: CommandLine) -> String: return line.state) if press != null else []
+	return [op.get("status"), op.get("step"), states]
 
 func correct(op: Dictionary) -> void:
 	var press: CommandPress = op["press"]
@@ -472,10 +482,13 @@ static func last_line(op: Dictionary) -> String:
 static func partial_words(op: Dictionary) -> String:
 	var step: int = whole(op.get("step", -1))
 	var steps: int = whole(op.get("steps", -1))
-	if step <= 1 or steps <= 1:
+	var press: CommandPress = op.get("press")
+	var asked_again: int = press.lines.filter(func(line: CommandLine) -> bool: return line.asks_to_repeat()).size() if press != null else 0
+	var went: int = step - 1 - asked_again
+	if went <= 0 or steps <= 1:
 		return ""
 	var reason: String = why(op)
-	return "%d of %d went; stopped%s" % [step - 1, steps, (" — " + reason) if not reason.is_empty() else "."]
+	return "%d of %d went; stopped%s" % [went, steps - asked_again, (" — " + reason) if not reason.is_empty() else "."]
 
 static func mume_refused(op: Dictionary) -> bool:
 	var press: CommandPress = op.get("press")
@@ -514,7 +527,7 @@ func finish(op: Dictionary, status: String, reason: String) -> void:
 		_link.finish_dialog(op.id, false)
 	if current == str(op.get("id", "")):
 		current = ""
-	operation_changed.emit(op)
+	tell_operation(op)
 
 func _trim_operations() -> void:
 	while operations.size() > OPERATIONS_KEPT:

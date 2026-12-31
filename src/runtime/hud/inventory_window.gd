@@ -527,12 +527,11 @@ func build_info_side() -> Control:
 		_prefs.set_value("storage", "stack", storage.stack_mode)
 		_prefs.save("user://inventory_ui.cfg"))
 	toolbar.add_child(stack_button)
-	var tools := HFlowContainer.new()
-	side.add_child(tools)
 	container_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	container_note.clip_text = true
-	container_note.custom_minimum_size.x = 40
-	tools.add_child(container_note)
+	side.add_child(container_note)
+	var tools := HFlowContainer.new()
+	side.add_child(tools)
 	look_button.text = "Look in"
 	look_button.pressed.connect(func() -> void:
 		if controller != null and not shown_tab.is_empty():
@@ -582,7 +581,7 @@ func build_info_side() -> Control:
 	# which closes the window (FEAT.434).
 	HudStyle.tint(cancel_button, &"warning")
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	HudStyle.shrinkable(split, 404)
+	HudStyle.shrinkable(split, 384)
 	split.drag_ended.connect(keep_split)
 	split.add_theme_constant_override("separation", 10)
 	split.dragger_visibility = SplitContainer.DRAGGER_VISIBLE

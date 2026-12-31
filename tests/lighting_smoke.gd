@@ -308,6 +308,15 @@ func night_light_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay:
 	lighting.apply_lamps(1.0)
 	check(lamps[0].visible and lighting.night_glow() > 0.98 and is_equal_approx(lamps[0].light_energy, lamps[1].light_energy * lighting.night_glow()),
 		"and at night it burns as any other")
+	lighting.carry(Vector3.RIGHT * (MapLighting.LAMP_FAR + 1.0))
+	lighting.apply_lamps(1.0)
+	check(not lamps[0].visible and not lamps[1].visible, "Walked out of reach, both lamps go out")
+	lamps[1].set_meta("whole_place", true)
+	lighting.apply_lamps(1.0)
+	check(not lamps[0].visible and lamps[1].visible, "and one that lights its whole place burns from any distance")
+	lighting.carry(Vector3.ZERO)
+	lighting.apply_lamps(1.0)
+	check(lamps[0].visible and lamps[1].visible, "Back beside them, a lamp that was out burns again")
 	lighting.clock = held_clock
 	lighting.hours = held_hours
 	lighting.snap(BakedRooms.OPEN)

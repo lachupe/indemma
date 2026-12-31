@@ -29,6 +29,7 @@ var _radius_set: int = 0
 var _radius_seen: int = 0
 const EYES_REACH: int = 5
 const EYES_REACH_INSIDE: int = 2
+const HALL_HELD: int = 16
 var regime: StringName = ViewRegime.MAP
 var limit: int = 289
 const BESIDE_CELLS: float = 1.5
@@ -145,6 +146,7 @@ var _labelled: String = ""
 var _marked: Dictionary[String, bool] = {}
 var _marked_for: String = ""
 
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const ExitLinesScript = preload("res://src/runtime/world/exit_lines.gd")
 var exit_lines: ExitLinesScript = ExitLinesScript.new()
 
@@ -797,7 +799,7 @@ func stream(delta: float) -> void:
 			left = budget.take(ReachPreload.SURROUND_AHEAD)
 			if not surround.preparing():
 				var next: Array = reach_preload.next_surround()
-				surround.prepare(catalogue, overlay, self, next[0], int(next[1]))
+				surround.prepare(catalogue, overlay, self, next[0], int(next[1]), str(next[2]))
 			surround.prepare_some(at + left)
 			at = charge_split(ReachPreload.SURROUND_AHEAD, at, left)
 		if local_spaces.ahead_waiting() and local_spaces.spaces_waiting.is_empty() and pending.is_empty():
@@ -1554,7 +1556,27 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 				result.append(candidate)
 	if regime == ViewRegime.EYES and layout.frame_of(around) != MapLayout.WORLD:
 		over_ramps(around, reach, levels, most, result)
+	if regime == ViewRegime.EYES:
+		hold_halls(around, most, result)
 	return result
+
+func hold_halls(around: String, most: int, result: Array[String]) -> void:
+	var layout: MapLayout = catalogue.layout
+	var stand: Array[String] = [around]
+	for side: int in 4:
+		for to: String in catalogue.known_outgoing(around, Grid.SIDES[side]):
+			if to in layout.beside(around, side):
+				stand.append(to)
+	var far: Array[String] = []
+	for room: String in stand:
+		for member: String in RoomCeiling.hall_of(catalogue, overlay, room).get("members", []):
+			if member not in result and member not in far and not layout.undrawn(member) and not layout.deathtrap(member):
+				far.append(member)
+	var eye: Vector2 = layout.centre_of(around)
+	far.sort_custom(func(a: String, b: String) -> bool:
+		return layout.centre_of(a).distance_squared_to(eye) < layout.centre_of(b).distance_squared_to(eye))
+	for at: int in mini(mini(far.size(), HALL_HELD), most - result.size()):
+		result.append(far[at])
 
 const PAST_RAMP: int = 2
 

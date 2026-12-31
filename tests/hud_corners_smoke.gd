@@ -147,7 +147,18 @@ func room_drag(hud: Hud) -> void:
 	root.size = Vector2i(SIZES[0])
 	await settle(3)
 
+func written_checks() -> void:
+	for told: Array in [["", false], ["a", true], ["\n", true], ["a\nb", true], ["[b][/b]", false]]:
+		var label := RichTextLabel.new()
+		label.bbcode_enabled = true
+		root.add_child(label)
+		label.append_text(told[0])
+		check(PassingText.is_written(label) == bool(told[1]) and PassingText.is_written(label) == (label.get_total_character_count() > 0),
+			"a label holding %s is told as written or not as its whole count says" % JSON.stringify(told[0]))
+		label.free()
+
 func run() -> void:
+	written_checks()
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	root.content_scale_factor = 1.0
 	root.size = Vector2i(1280, 800)

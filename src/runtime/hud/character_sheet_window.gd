@@ -853,6 +853,10 @@ func follow(command: String, press: CommandPress) -> void:
 	for button: Button in buttons.get(command, []):
 		CommandButton.follow(button, press)
 
+func unfollow(command: String, press: CommandPress) -> void:
+	for button: Button in buttons.get(command, []):
+		CommandButton.leave(button, press)
+
 func button_for(command: String) -> Button:
 	var found: Array = buttons.get(command, [])
 	return found[0] if not found.is_empty() else null

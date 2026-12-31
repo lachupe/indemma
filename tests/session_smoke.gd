@@ -261,10 +261,12 @@ func selection_checks(console: ConsolePanel) -> void:
 		"and Comms' is still there after reading Main, with what came meanwhile added")
 	console.show_channel("main")
 
-	# Let go of, the lines kept above the scrollback go with the next output.
 	console.transcript.deselect()
 	console.write("after\n")
-	await process_frame
+	for frame: int in ConsoleLines.SPARE + 10:
+		await process_frame
+		if console.overdue_lines() == 0 and frame > 0:
+			break
 	check(console.transcript.get_paragraph_count() == ConsolePanel.SCROLLBACK_LINES,
 		"once the selection is let go of, the label is back to the scrollback: %d paragraphs" % console.transcript.get_paragraph_count())
 	check(console.transcript.get_parsed_text().begins_with(console.all_lines()[0]),
