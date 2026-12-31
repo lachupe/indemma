@@ -408,8 +408,10 @@ void fragment() {
 #ifdef HOUSE_WALL
 	if (UV2.x < -1.5 && UV2.x > -1.9) {
 		// A looking glass, not a window: smooth dark glass whose vertex colour is the reflection painted into it.
-		ALBEDO = COLOR.rgb * 0.35;
-		EMISSION = COLOR.rgb * mix(0.75, 0.4, night_glow);
+		// After dark it gives back the lamp-lit room, not the day outside.
+		vec3 seen = mix(COLOR.rgb, dot(COLOR.rgb, vec3(0.3, 0.59, 0.11)) * vec3(1.35, 0.95, 0.55), night_glow);
+		ALBEDO = seen * 0.35;
+		EMISSION = seen * mix(0.75, 0.25, night_glow);
 		AO = 1.0;
 		ROUGHNESS = 0.08;
 		NORMAL = normalize((VIEW_MATRIX * vec4(own * n, 0.0)).xyz);
