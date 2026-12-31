@@ -5,13 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "At 11781 west and 2162 east the room's floor holds its level up to the side's line"}
 topic_plan: "self"
 fast_check: "A made-up rule test of the land rule that lowers the land inside the room"
 deep_check: "11781 west and 2162 east after a bake and on pictures"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Rim level 1455", "Tickets Verification"]
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Rim level 1455", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/rims-covers-bake-1231"
+worktree: "mume3d-bf-2426"
+stage_note: "D7"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/rims-covers-bake-1231", "started": "2026-12-31T08:57:46Z"}
 ---
 
 # FIX.1455 — The land falls away inside the room before the side's line at 11781 west and 2162 east
