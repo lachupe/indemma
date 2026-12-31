@@ -5,6 +5,7 @@ const META: StringName = &"people_floor"
 const TABLE: StringName = &"people_floor_rooms"
 const EDGE_SLACK: float = 0.001
 const LEAST_AREA: float = 6.0
+const OPEN: String = "open"
 
 static func measured(view: MapRoomView) -> ActiveArea:
 	var today: ActiveArea = RoomArea.of(view)
@@ -13,12 +14,43 @@ static func measured(view: MapRoomView) -> ActiveArea:
 		return kept[2]
 	var record: Dictionary = view.people_floor
 	var found: ActiveArea = null
-	if today.zone.is_empty() and not record.is_empty():
+	if today.zone.is_empty() and not opened({}, record).is_empty():
+		found = opened_area(record, today.stand)
+	elif today.zone.is_empty() and not record.is_empty():
 		var area := ActiveArea.zoned(PlayZone.outline_of(record), today.stand, 1.0, [])
 		if area.in_zone(today.stand) and drawn_area(view, area.zone) >= LEAST_AREA:
 			found = area
 	view.set_meta(META, [view.id, today, found])
 	return found
+
+static func opened(play_zone: Dictionary, record: Dictionary) -> PackedVector2Array:
+	var owner: Dictionary = record if play_zone.is_empty() else play_zone
+	var outline: PackedVector2Array = PlayZone.outline_of(owner) if TypedRead.flag(owner, OPEN) else PackedVector2Array()
+	return outline if outline.size() >= 3 else PackedVector2Array()
+
+static func opened_area(record: Dictionary, stand: Vector3) -> ActiveArea:
+	var zone: PackedVector2Array = PlayZone.outline_of(record)
+	var at: Vector2 = FloorRoute.nearest(zone, Vector2(stand.x, stand.z), RoomArea.HOLD_MARGIN)
+	return ActiveArea.zoned(zone, Vector3(at.x, 0.0, at.y), 1.0, [])
+
+static func opened_here(view: MapRoomView) -> PackedVector2Array:
+	if view == null or (view.play_zone.is_empty() and FigureFloor.deck_of(view) != null):
+		return PackedVector2Array()
+	return opened(view.play_zone, view.people_floor)
+
+static func opened_in(catalogue: MapCatalogue, id: String, view: MapRoomView) -> PackedVector2Array:
+	return opened_here(view) if view != null else opened(PlayZone.of(catalogue, id), of(catalogue, id))
+
+static func way(view: MapRoomView, from: Vector3, to: Vector3) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	var zone: PackedVector2Array = opened_here(view)
+	if not zone.is_empty() and view.is_inside_tree():
+		var start: Vector3 = view.to_local(from)
+		var goal: Vector3 = view.to_local(to)
+		for stop: Vector2 in FloorRoute.stops(zone, Vector2(start.x, start.z), Vector2(goal.x, goal.z)):
+			points.append(view.to_global(Vector3(stop.x, goal.y, stop.y)))
+	points.append(to)
+	return points
 
 static func drawn_area(view: MapRoomView, zone: PackedVector2Array) -> float:
 	var twice: float = 0.0
@@ -50,6 +82,10 @@ static func takes(view: MapRoomView, local: Vector3) -> bool:
 	return area.in_zone(local) or area.zone_edge(local) <= EDGE_SLACK
 
 static func hold(view: MapRoomView, local: Vector3, margin: float) -> Vector3:
+	var zone: PackedVector2Array = opened_here(view)
+	if not zone.is_empty():
+		var at: Vector2 = FloorRoute.nearest(zone, Vector2(local.x, local.z), margin)
+		return Vector3(at.x, local.y, at.y)
 	var area: ActiveArea = measured(view)
 	if area == null or takes(view, local):
 		return local

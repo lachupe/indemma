@@ -17,6 +17,7 @@ The ground they stand on is in [ground-and-ways.md](ground-and-ways.md).
 | `src/shared/map/map_overlay.gd` | `room_props()`, `room_items()`, `collect_items()`, `stale_edits()`: the layers merged into items |
 | `src/runtime/rooms/room_seeding.gd` | `RoomSeeding.seeded_items()`: the region's accents, drawn from the terrain's generator |
 | `src/runtime/rooms/people_floor.gd` | `PeopleFloor`: the floor the room's people stand on, from the bake's record |
+| `src/shared/rooms/floor_route.gd` | `FloorRoute`: the shortest way on a floor that ends in a drop, and over to the next room |
 | `src/runtime/rooms/map_props.gd` | `MapProps.build()`: slots, footprints and building each prop in the room |
 | `src/runtime/bodies/object_view.gd` | `RoomObjectView`: the procedural shapes no pack supplies (well, hearth, bed, bridge decks, mine cart ...) |
 | `src/runtime/ground/placement.gd` | `Placement.place(node, spot, footing)`: the one placement for everything on the land |
@@ -225,6 +226,12 @@ ways. `FigureFloor.in_middle()` stays today's area, on that floor, and
 `RoomArea.hold_in()` keeps the player in today's area and then on the floor. Bystanders fill today's area and its ways
 first; the rest of a measured floor is taken at full size and spacing only when they do not all fit there, before anyone
 stands closer or smaller. A fight may use the whole measured floor from the start.
+
+A record with `"open": true`, in `people_floors.json` or on a play zone, marks a floor that ends in a drop (FEAT.924). Its outline is always
+the floor, however small it is and wherever the room's middle lies: there is no fall back to the wide circle, and whoever would stand off it
+stands at the nearest place on it. The walk keeps to it too (`FloorRoute`, `src/shared/rooms/floor_route.gd`): a step goes round the inner corners
+and crosses to the next room where both floors reach the side, and the room's people walk in, out and about the same way. A side the outline
+does not reach is left from the outline's nearest point. Rooms without the mark stand and walk as before. No bake step writes the mark yet.
 
 The heap comes to be known after the people: MUME's position of a room comes first, its `MMapper.Room.Contents` later.
 The first listing since the room was entered lays the heap under the crowd as if it had lain there all along, so whoever

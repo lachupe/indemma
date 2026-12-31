@@ -609,6 +609,8 @@ gem_leaves_smoke fast
 gem_panel_smoke fast
 house_door_smoke fast
 play_zone_smoke fast
+open_floor_smoke fast
+open_floor_walk_smoke fast
 capture_console_smoke fast
 keys_capture_smoke fast
 request_picture_smoke fast

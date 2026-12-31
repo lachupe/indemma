@@ -651,7 +651,7 @@ func step_out_of_camera() -> void:
 		_overflow.erase(id)
 		_spot_of[id] = spot
 		_stayed[id] = spot
-		mover(view).move_to(grounded(spot), WALK_SECONDS)
+		RoomOccupantsFloor.walk(self, mover(view), grounded(spot), WALK_SECONDS)
 
 func keep_stayed(laid: Array[int], taken: Array[Vector3]) -> Dictionary[int, bool]:
 	var held: Dictionary[int, bool] = {}
@@ -1376,7 +1376,7 @@ func walk_to(view: EntityView, spot: Vector3, seconds: float = WALK_SECONDS) -> 
 	var figure: EntityView = view
 	view = mover(view)
 	face(view, spot - view.position)
-	view.move_to(spot, seconds)
+	RoomOccupantsFloor.walk(self, view, spot, seconds)
 	if view.motion != null and view.motion.is_running():
 		view.motion.finished.connect(func() -> void:
 			if is_instance_valid(view) and is_instance_valid(figure):
@@ -1594,7 +1594,7 @@ func arrive(id: int, direction: String = "") -> void:
 		return
 	view.snap(way_point(direction))
 	face(view, spot - view.position)
-	view.move_to(spot, entrance_seconds(view.position, spot))
+	RoomOccupantsFloor.walk(self, view, spot, entrance_seconds(view.position, spot))
 	# It steps through the door into sight.
 	view.fader.fade_to(1.0, 0.0)
 	view.fader.fade_to(0.0, FADE_SECONDS)

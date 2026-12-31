@@ -175,9 +175,12 @@ func back_in_line() -> void:
 	_strayed = ""
 	var actor: EntityView = ports.body.actor
 	var figure: EntityView = RoomOccupants.mover(actor)
-	var at: Vector3 = RoomOccupants.parent_space(figure, ports.session.occupants.to_global(ports.session.occupants.viewer))
-	if RoomOccupants.flat_distance(at, figure.position) > 0.1:
-		actor.move_to(at, RoomOccupants.WALK_SECONDS)
+	var at: Vector3 = ports.session.occupants.to_global(ports.session.occupants.viewer)
+	if RoomOccupants.flat_distance(at, feet()) > 0.1:
+		var path := PackedVector3Array()
+		for stop: Vector3 in walker.path_on_floor(ports.body_view.body_room, feet(), at):
+			path.append(RoomOccupants.parent_space(figure, stop))
+		actor.move_path(path, RoomOccupants.WALK_SECONDS)
 
 func heading() -> Vector3:
 	var pushed := Vector2.ZERO
