@@ -43,10 +43,11 @@ Runtime code only, no bake. The tickets stay open. On main since 92e33e9391: all
 | `perf/315-surround-ways-1231` | PERF.315 | another way out in sight: the old surroundings stand meanwhile; main thread in Bree 28 to 0.3 ms, worker 1.26 to 0.29 s |
 | `perf/270-wall-facts-1231` (waits) | PERF.270 | the start's step "Room floors": about 80 to 60 s headless; wall facts take four threads |
 | `perf/270-first-view-1231` (waits) | PERF.270 | the first view's long frame: 3.5 to about 1 s headless; it no longer goes through the whole map |
+| `fix/2141-urgent-wake-1231` (waits) | FIX.2141 | an urgent job posted while a background group starts: stuck until the group ended in 120 of 156 rounds of a race test, now 0 of 312 |
 
 PERF.159 has its proof (a cold start with the enhanced atmosphere, no engine error); closing it waits for the user.
 Next: single rooms built whole in a frame (PERF.300), what is left of the building ahead (PERF.206), PERF.245.
-Owed by all eleven: a play check on the laptop.
+Owed by all in the table: a play check on the laptop.
 
 ## The pause of 28 Dec 2026: what stood then
 
