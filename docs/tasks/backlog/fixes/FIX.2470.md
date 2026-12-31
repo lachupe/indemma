@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit"
 ---
 
 # FIX.2470 — Tharbad: field walls stand before planned houses, and a planned house can vanish without a word
