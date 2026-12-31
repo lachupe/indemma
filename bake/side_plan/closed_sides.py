@@ -234,6 +234,12 @@ def face(fine, cuts, box, blocks, owners):
     return {key: (int(stepped[k]), float(part[k].max())) for k, key in enumerate(keys)}
 
 
+def open_seats(doc):
+    """mouth_seats.json `doc`'s `seats` less the mouths hidden on their face (`hidden`): no side is read from an unfound mouth's seat."""
+    hidden = set(doc.get("hidden") or ())
+    return {name: seat for name, seat in (doc.get("seats") or {}).items() if name not in hidden}
+
+
 def seat_shifts(seats, owners=None):
     """{(room, side letter): units} of the sides a cave mouth is seated past (mouth_seats.json `seats` {"room:side word": [out, along]},
     out > 0: the mouth's seat at the cliff's foot, 5533 W 2.3). With `owners` {(room, side): the (room, side) the edge is read from}
@@ -537,7 +543,7 @@ def stage(rooms, world, map_path, canyons=None):
     census = apply(rooms, np.asarray(fine), cuts, box, kinds, curated, exits_of, terrain_of, listing, levels=levels, barriers=barriers,
                    indoors=indoors, cliffs=cliffs, touching=touching, terrains=terrains, no_land=no_land, steep=steep, talk=talk,
                    canyon_walls=canyon_wall_sides(rooms, canyons, cells), built=built,
-                   seats=world.load("mouth_seats.json").get("seats") if world.exists("mouth_seats.json") else None)
+                   seats=open_seats(world.load("mouth_seats.json")) if world.exists("mouth_seats.json") else None)
     path = os.environ.get("SIDE_CLOSURE_LIST")
     if path:
         with open(path, "w", encoding="utf-8") as handle:

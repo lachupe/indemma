@@ -38,6 +38,7 @@ from bake.room_rules.side_records.split_way import WAY_KINDS, apart, far_jump, f
 from bake.room_rules.side_records.city_way import ACROSS
 from bake.side_pieces import side_city
 from bake.side_pieces import side_wall_openings
+from bake.shared.secret_faces import covered_on
 
 PAIRED = ("dir", "closure", "exit", "kit", "outdoors")
 
@@ -130,11 +131,6 @@ def one_hidden(e):
     `secret_b` differ, EdgeWays.face_secret())."""
     disc = e.get("discovery") or {}
     return bool(e.get("b")) and e.get("dir_a") in pw.SIDES and "secret_a" in disc and bool(disc["secret_a"]) != bool(disc.get("secret_b"))
-
-
-def covered_on(e, k):
-    disc = e.get("discovery") or {}
-    return bool(disc.get("covered_" + k, disc.get("secret_" + k, disc.get("secret"))))
 
 
 def half_covered(e):
