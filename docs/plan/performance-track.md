@@ -47,6 +47,7 @@ Runtime code only, no bake. The tickets stay open. On main since 92e33e9391: all
 | `perf/318-known-cells-1231` (waits, after the bake) | PERF.318 | Discovery: the cave picture is made from the known cells only |
 | `perf/317-renew-beside-1231` (waits) | PERF.317 | Discovery: rooms changed by a find are built in pieces beside the standing ones, not whole within the step |
 | `perf/319-land-parts-1231` (waits, after the bake) | PERF.316, PERF.319 | Discovery: the surroundings stand while new ones are made (nothing standing after 100 of 106 changes, now 50; longest gap 17.4 to 3.8 s); a frame's land in Moria 1.5 to 0.8 s |
+| `perf/102-props-steps-1231` (waits, after the bake) | PERF.102 | a room's furniture is laid in steps between frames: pieces over 15 ms 348 to about 110, over 60 ms 18 to about 10 (headless); same furniture in 1,115 rooms |
 
 PERF.159 has its proof (a cold start with the enhanced atmosphere, no engine error); closing it waits for the user.
 Next: single rooms built whole in a frame (PERF.300), what is left of the building ahead (PERF.206), PERF.245. Later: a frame's land made in blocks, so that a find makes only what it touches (PERF.319).
