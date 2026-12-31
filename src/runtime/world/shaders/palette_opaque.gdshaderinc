@@ -143,7 +143,7 @@ void fragment() {
 	surface = clamp(surface * scan.colour * mix(1.0, scan.occlusion, 0.55), vec3(0.0), vec3(1.0));
 #endif
 #ifdef FRAME_SOIL
-	surface = frame_surface(surface, world, face, away, UV);
+	surface = frame_surface(surface, world, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), away, UV);
 #endif
 	float pbr_rough = 0.94;
 	float pbr_spec = 0.15;

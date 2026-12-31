@@ -67,6 +67,10 @@ func run() -> void:
 	check_treads()
 	check_still_shore()
 	check_beach_treads()
+	check_meeting_waters()
+	check_smooth_bank()
+	check_shallow_bend()
+	check_own_ground()
 	end_test()
 
 func check_falls() -> void:
@@ -95,6 +99,75 @@ func check_falls() -> void:
 	check(lip > 0 and foot > 0, "The sheet of the upper reach comes down to the lower one")
 	for point: Vector3 in made["water"][2][0]:
 		check(is_equal_approx(point.y, -3.0), "The lower reach stays at its own level")
+
+func check_meeting_waters() -> void:
+	var made := FrameLand.make(stepped_course(), &"river", Vector3i(4, -4, 0), [Color.GRAY], 0)
+	var turned := Vector2(-8.0, -8.0)
+	for id: int in [1, 2]:
+		for point: Vector3 in made["water"][id][0]:
+			check(not Vector2(point.x, point.z).is_equal_approx(turned), "The bank stays round where two waters of one stream meet: %d %s" % [id, point])
+
+func check_smooth_bank() -> void:
+	var made := FrameLand.make(river(FrameLand.OPEN), &"river", Vector3i(4, -4, 0), [Color.GRAY], 0)
+	var points: PackedVector3Array = made["ground"][0]
+	var normals: PackedVector3Array = made["ground"][1]
+	var met: Dictionary[Vector3, Vector3] = {}
+	for i: int in points.size():
+		if not is_zero_approx(points[i].y) or absf(points[i].z + 8.0) > 12.0 or absf(points[i].x + 8.0) > 12.0:
+			continue
+		var at := points[i].snapped(Vector3.ONE * 0.01)
+		var known: Vector3 = met.get(at, normals[i])
+		check(known.is_equal_approx(normals[i]), "The faces of the bank share one normal at %s" % at)
+		check(normals[i].x < -0.05, "The bank leans to the water at %s: %s" % [at, normals[i]])
+		met[at] = normals[i]
+	check(met.size() > 4, "The bank's own points are compared")
+
+func check_shallow_bend() -> void:
+	var wide := 14
+	var deep := 12
+	var waters := PackedByteArray()
+	var kinds := PackedByteArray()
+	var heights := PackedFloat32Array()
+	var corners := PackedFloat32Array()
+	var gradients := PackedVector3Array()
+	corners.resize((wide + 1) * (deep + 1))
+	corners.fill(NAN)
+	gradients.resize(corners.size())
+	for j: int in deep:
+		for i: int in wide:
+			var wet := i < 4 + (j >> 1)
+			waters.append(1 if wet else 0)
+			kinds.append(FrameLand.WATER if wet else FrameLand.OPEN)
+			heights.append(-1.0 if wet else 0.2)
+	var offsets := Shore.contour(corners, heights, kinds, waters, wide, deep, 1.0, {1: 0.0}, gradients)
+	var line: Array[Vector2] = []
+	for j: int in range(4, 9):
+		for i: int in range(1, wide):
+			var at := j * (wide + 1) + i
+			if offsets.has(at):
+				var shift: Vector3 = offsets[at]
+				line.append(Vector2(i + shift.x, j + shift.z))
+	check(line.size() > 5, "The shore is followed")
+	for n: int in range(1, line.size() - 1):
+		var turn := absf((line[n] - line[n - 1]).angle_to(line[n + 1] - line[n]))
+		check(turn < deg_to_rad(25.0), "A slanting bank has no steps at %s: %.0f degrees" % [line[n], rad_to_deg(turn)])
+
+func check_own_ground() -> void:
+	var own := [[Rect2(8.0, -32.0, 16.0, 64.0), Color(0.4, 0.4, 0.3)]]
+	var made := FrameLand.make(river(FrameLand.OPEN), &"river", Vector3i(4, -4, 0), [Color.RED], 0, [], [], own)
+	var plain := FrameLand.make(river(FrameLand.OPEN), &"river", Vector3i(4, -4, 0), [Color.RED], 0)
+	var laid := Color(0.4 / Shore.GRASS_PIGMENT.r, 0.4 / Shore.GRASS_PIGMENT.g, 0.3 / Shore.GRASS_PIGMENT.b)
+	var points: PackedVector3Array = made["ground"][0]
+	var near := 0
+	for i: int in points.size():
+		var shade: Color = made["ground"][2][i]
+		var before: Color = plain["ground"][2][i]
+		if before.a < 1.0:
+			check_eq(shade, before, "The bed keeps its colour at %s" % points[i])
+		elif points[i].x > 2.0 and points[i].x < 24.0 and absf(points[i].z) < 30.0:
+			near += 1
+			check(shade.is_equal_approx(laid), "The bank has the ground of the room beside it at %s: %s" % [points[i], shade])
+	check(near > 0, "The bank beside the room is compared")
 
 func stepped_course() -> FrameLandFile:
 	var file := river(FrameLand.OPEN)
