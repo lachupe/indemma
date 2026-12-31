@@ -2583,7 +2583,7 @@
   },
   {
    "id": "cave.water_past",
-   "sees": "from a bridge over a cave's open water one looks out over that water where it goes on past the bridge's side into another room of open water joined to it there by a way with no door: the rock is open along the whole stretch of the side that room lies along, but for the rock at its ends, from the water up to the ceiling of the bridge's room, to the middle of that room; its roof is closed and meets the bridge's ceiling, a dry cave under the bridge beside the water stays shut from it, with an upright bank under the bridge's edge; no other side opens (no such water past it, a door or a hidden way, a room filled to its roof, a room of the bridge's own storey beside it)",
+   "sees": "from a bridge over a cave's open water one looks out over that water where it goes on past the bridge's side into another room of open water joined to it there by a way with no door: the rock is open along the whole stretch of the side that room lies along, but for the rock at its ends, from the water up to the edge of the bridge's ceiling, to the middle of that room; its roof is closed and ends at the side just over that edge, behind the face with which a ceiling of every finish closes an open side, so that nobody on the water looks in over the ceiling, a dry cave under the bridge beside the water stays shut from it, with an upright bank under the bridge's edge; no other side opens (no such water past it, a door or a hidden way, a room filled to its roof, a room of the bridge's own storey beside it)",
    "stage": "cave shell",
    "owner": "bake/cave_shell/rooms.py:water_past",
    "record": "data/world/cave_shell.bin (the shell's walls, roof, tops and jambs)",
@@ -2598,7 +2598,8 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_cave_shell_overhead.py"
+    "tests/test_cave_shell_overhead.py",
+    "tests/ceiling_opening_smoke.gd"
    ],
    "drawn_check": "tests/test_cave_shell_overhead.py (looks out of the bridge go on over the water on each of its four sides and end on rock, never on nothing; the dry cave beside it keeps its roof and its rock)",
    "ticket": "FIX.2486",

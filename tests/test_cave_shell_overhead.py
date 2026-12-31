@@ -298,6 +298,29 @@ class Mouths(unittest.TestCase):
                         lost.append((aim.round(2).tolist(), look.round(2).tolist()))
                 self.assertEqual(lost, [], (x, y))
 
+    def test_no_look_from_the_water_passes_over_the_ceiling_the_client_draws_over_a_bridge(self):
+        """The ceiling as RoomCeiling draws it whatever its finish (tests/ceiling_open_side_smoke.gd): flat boards at 3.93 over the floor, the
+        lowest there are, and on an open side a face from there up, 0.35 high."""
+        rng = np.random.default_rng(7)
+        for x, y in PLACES:
+            for side, (dx, dy) in R.STEP.items():
+                p = self.rooms(x, y, side)
+                parts = {name: facing(part) for name, part in mesh.build(StoreyField(p, 0)).items()}
+                (cx, cy), (hx, _hy) = p.rooms["9"].centre, p.rooms["9"].half
+                boards = mesh.LEVEL + 3.93
+                at = lambda along, h, out, cx=cx, cy=cy, dx=dx, dy=dy: [cx + dx * out + dy * along, h, -(cy + dy * out + dx * along)]
+                flat = [at(-hx, boards, -hx), at(hx, boards, -hx), at(hx, boards, hx), at(-hx, boards, hx)]
+                trim = [at(-hx, boards, hx), at(hx, boards, hx), at(hx, boards + 0.35, hx), at(-hx, boards + 0.35, hx)]
+                v, tri = np.array(flat + trim), np.array([[0, 1, 2], [0, 2, 3], [4, 5, 6], [4, 6, 7]])
+                parts["client"] = facing((v, None, np.concatenate([tri, tri[:, ::-1]])))
+                lost = []
+                for _ in range(80):
+                    eye = np.array(at(rng.uniform(-5.0, 5.0), rng.uniform(4.4, 5.7), hx + rng.uniform(2.0, 14.0)))
+                    aim = np.array(at(rng.uniform(-6.5, 6.5), mesh.LEVEL + rng.uniform(3.6, 4.6), hx))
+                    if not seen(parts, eye, (aim - eye) / np.linalg.norm(aim - eye)):
+                        lost.append(round(float(aim[1]) - mesh.LEVEL, 2))
+                self.assertEqual(lost, [], (x, y, side))
+
     def test_a_bridge_offset_from_its_water_looks_out_along_the_stretch_they_share(self):
         for along, shared in ((0.5, 8.0), (0.75, 4.0), (0.875, None), (0.95, None)):
             with self.subTest(along=along):
