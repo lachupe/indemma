@@ -716,7 +716,8 @@ def seed_of(f):
 def roof_field(f, X, Y, F, base, seed, at=None):
     """The cave's rough ceiling over `base`: the plain roof, and in rock cut by tools the flat faces it climbs in over that (roofs.rise()), read
     at the plan points `at` where the roof of (X, Y) stands elsewhere. What hangs from it reads this same height."""
-    roof, limit = plain_roof(f, X, Y, F, base, seed), roof_limit(f, X, Y)
+    limit = roof_limit(f, X, Y)
+    roof = np.minimum(plain_roof(f, X, Y, F, base, seed), limit)
     x, y, off = (X, Y, F) if at is None else (*at, f(*at))
     return under_limit(f, X, Y, base, roof + roofs.rise(f, x, y, off, limit - roof), limit)
 

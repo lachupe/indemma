@@ -37,6 +37,12 @@ def strength(room):
     return fields.FINISHES[room.form].block
 
 
+def roof_strength(room):
+    """How deep the faces of a room's roof are cut: as its walls' (strength()), only that none but words of its ceiling make that smooth
+    (tone.smooth_ceiling())."""
+    return 0.0 if tone.surface_of(room) not in BARE or tone.smooth_ceiling(room.desc) else fields.FINISHES[room.form].block
+
+
 def off_openings(f, px, py):
     """Units from plan points to the nearest opening, way's end, shaft or pit, whose edges other pieces meet."""
     lines = [*getattr(f, "openings", []), *getattr(f, "unwalled", []), *getattr(f, "way_ends", [])]
@@ -55,6 +61,8 @@ def depth_at(f, px, py, deep=None, over=OWN_OVER):
     """How deep faces may be cut at plan points: the nearest rooms' strength(), blended over a few units, and none where a room without faces
     lies as near as one with them, coming in `over` units from there. `deep`: other depths, a number a room."""
     deep = np.array([strength(r) for r in f.members]) if deep is None else deep
+    if not (deep > 0.0).any():
+        return np.zeros(np.shape(px))
 
     def share(x, y):
         apart = f.apart(x, y)

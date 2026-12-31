@@ -15,7 +15,7 @@ from bake.cave_shell.field import StoreyField  # noqa: E402
 from tests import test_cave_shell_ways  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
 
-SMOOTH = "The walls of this tunnel are perfectly smooth."
+SMOOTH = "The walls and ceiling of this tunnel are perfectly smooth."
 
 
 def row_of(*owners, **texts):

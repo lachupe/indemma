@@ -12,7 +12,7 @@ import numpy as np
 
 from bake.cave_shell import mesh, outline, packing, roofs
 from bake.cave_shell.distinct import distinct
-from bake.cave_shell.relief import Blocks, calm, depth_at, strength
+from bake.cave_shell.relief import Blocks, calm, depth_at, roof_strength, strength
 
 WALLS = ("walls", "walls_high")
 SHORT = 0.16              # units an edge stays whole under
@@ -30,6 +30,7 @@ BLUNT = (0.97, 0.9, 0.8, 0.6, -1.0)   # cosine of the turn between a face and th
                           # first, or in a storey whose tiles would hold too many points the next that fits; the shape stays the same
 MOST = 0xFFFF             # points a tile's batch holds
 DEEP_LIT = 0.2            # units deep faces may be cut from which they are lit whole
+SPECK = 0.06              # square units of a face under which it is lit as the rock round it: alone it showed as a black or white speck
 FLAT_FROM = 0.4           # share of its depth from which a face is lit flat, its edges sharp
 
 
@@ -290,7 +291,7 @@ def ceiling(f, at, tri, on, level):
 def cut(f, parts):
     """`parts`, the finished mesh of a storey {name: (points, normals, triangles)}, with the faces cut into its walls."""
     held = [name for name in parts if len(parts[name][2])]
-    if f.place.plain_walls or not any(strength(r) for r in f.members) or not any(name in WALLS for name in held):
+    if f.place.plain_walls or not any(strength(r) or roof_strength(r) for r in f.members) or not any(name in WALLS for name in held):
         return parts
     from bake.tiles import pack
     points = np.concatenate([parts[name][0] for name in held])
@@ -303,8 +304,6 @@ def cut(f, parts):
     on_wall = np.array([name in WALLS for name in held])
     deep = depth_at(f, at[:, 0], at[:, 1]) * calm(f, at[:, 0], at[:, 1])
     cuttable = on_wall[part] & (deep[whole] > 0.0).any(axis=1)
-    if not cuttable.any():
-        return parts
     floored = part == (held.index("floor") if "floor" in held else -1)
     level = f.storey * mesh.LEVEL
     at[:, 2] += level
@@ -322,6 +321,8 @@ def cut(f, parts):
     laid = (tri != plain).any(axis=1)
     sky = ceiling(f, at, tri, part[of] == (held.index("ceiling") if "ceiling" in held else -1), level)
     at, tri, laid, of = sky.at, sky.tri, sky.laid | laid[sky.of], of[sky.of]
+    if not (cuttable.any() or sky.faced.any()):
+        return parts
     middles = at[tri].mean(axis=1)
     on = np.unique(tri[cuttable[of]])
     way, most = held_back(f, at, tri, part[of], held, on)
@@ -342,6 +343,7 @@ def cut(f, parts):
     changed |= moved[tri].any(axis=1) | laid | sky.faced
     area, walled = areas(v, tri), on_wall[part[of]]
     face = np.unique(np.where(sky.faced, 2 * sky.face + 1, 2 * rock.faces(middles)[0]), return_inverse=True)[1].reshape(-1)
+    speck = (np.bincount(face, np.linalg.norm(area, axis=1) / 2.0) < SPECK)[face]
     normals, weld = np.concatenate([parts[name][1] for name in held]), weld.reshape(-1)
     owner = np.repeat(np.arange(len(held)), [len(parts[name][0]) for name in held])
 
@@ -359,7 +361,7 @@ def cut(f, parts):
             sharp, fixed = (kept, ~moved) if on_wall[k] else (sky.kept, ~moved & (sky.kept == 0.0))
             if on_wall[k] or name == "ceiling":
                 flat = unit(summed(np.stack([tri[group], np.repeat(face[group][:, None], 3, axis=1)], axis=2).reshape(-1, 2) @ [len(tri), 1], area[group]))
-                flat = np.where(((flat * smooth).sum(axis=1) > blunt)[:, None], smooth, flat)
+                flat = np.where(((flat * smooth).sum(axis=1) > blunt)[:, None] | np.repeat(speck[group], 3)[:, None], smooth, flat)
                 smooth = unit(smooth + (flat - smooth) * np.clip(sharp[tri[group]].ravel() / FLAT_FROM, 0.0, 1.0)[:, None])
             still = fixed[tri[group]].ravel() & (np.linalg.norm(were[tri[group]].reshape(-1, 3), axis=1) > 0.1)
             smooth[still] = unit(were[tri[group]].reshape(-1, 3)[still])

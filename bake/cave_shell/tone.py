@@ -394,8 +394,15 @@ MARK_HOLDERS = re.compile(
 MARK_FLOOR = {"floor", "floors", "ground", "underfoot"}
 
 
-def _mark_on_wall(sentence, words):
-    holders = [(m.start(), m.end(), m.group(1) not in MARK_FLOOR) for m in MARK_HOLDERS.finditer(sentence)]
+MARK_CEILING = re.compile(r"\b(?:ceilings?|roofs?)\b")
+MARK_LIST = re.compile(r"\b(?:(?:walls?|floors?|sides?)(?:, and |, | and )(?:the )?)+(?=(?:ceilings?|roofs?)\b)|(?<=\bceiling)(?: and (?:the )?(?:walls?|floors?))+")
+MARK_OF = re.compile(r"\bof (?:the|this|these) (?:\w+ ){0,2}?(?:tunnels?|passages?|passageways?|corridors?|rooms?|caves?|caverns?|chambers?|halls?)\b")
+MARK_OVERHEAD = re.compile(r"ceilings?|roofs?|arch(?:es)?")
+
+
+def _mark_on_wall(sentence, words, holds=lambda noun: noun not in MARK_FLOOR):
+    """Whether one of `words` in `sentence` tells of a noun that `holds`: of the nearest one in its clause, or in the sentence if it has none."""
+    holders = [(m.start(), m.end(), holds(m.group(1))) for m in MARK_HOLDERS.finditer(sentence)]
     if not holders:
         return False
     spans, start = [], 0
@@ -417,6 +424,12 @@ def _mark_on_wall(sentence, words):
             if best[2]:
                 return True
     return False
+
+
+def smooth_ceiling(desc):
+    """Whether a room's words make its ceiling smooth; smooth walls or a smooth floor alone tell nothing of it."""
+    sentences = [MARK_NOT_SMOOTH.sub(" ", s) for s in re.split(r"[.!?]+", " ".join((desc or "").lower().split())) if MARK_CEILING.search(s)]
+    return any(_mark_on_wall(MARK_LIST.sub("", MARK_OF.sub("", s)), MARK_SMOOTH, MARK_OVERHEAD.fullmatch) for s in sentences)
 
 
 def mark_of_text(name, desc):

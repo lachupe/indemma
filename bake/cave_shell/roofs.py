@@ -1,8 +1,8 @@
 """The roof of rock cut by tools: it climbs from the walls in broad planes, here steep and there slow, to an uneven crown of flat faces, large
 and small. The mesh's roof_field() adds rise() to the plain roof, so all that hangs from it or closes under it stands at the same height, and
 blocks.cut() lays the edges of the ceiling along the same faces (Roof). It climbs over the plain roof; only where a room above leaves it no
-rock to climb into does it come down toward the walls instead, by DOWN at most. Rock that is natural, or smooth by its words, and the roof by an
-opening stay as they were."""
+rock to climb into does it come down toward the walls instead, by DOWN at most. Rock that is natural, a ceiling smooth by its
+words, a vault and the roof by an opening stay as they were."""
 from __future__ import annotations
 
 import numpy as np
@@ -12,7 +12,7 @@ from bake.cave_shell import relief
 from bake.shared.grid import LEVEL_HEIGHT
 from bake.shared.noise import value_noise
 
-FULL = 0.6                # the depth of faces (relief.strength()) at which the roof climbs its whole height
+FULL = 0.6                # the depth of faces (relief.roof_strength()) at which the roof climbs its whole height
 CLIMB = 1.1               # units a roof climbs from its walls to its crown
 SHOULDER = (0.9, 3.6)     # units in from the wall over which it does, the steepest place and the slowest
 SHOULDER_SIZE = 5.5       # units from a steep place to a slow one
@@ -24,18 +24,18 @@ SWELL_IN = (3.0, 7.0)     # units in from the walls where the swell begins, and 
 SIZES = (np.array([4.6, 4.6, 4.6]), np.array([2.3, 2.3, 2.3]))   # as relief.SIZES
 STANDS = (1.0, 0.3)       # as relief.STANDS
 OPENING_OVER, OWN_OVER = 3.0, 5.0   # as relief.OPENING_OVER and OWN_OVER: the roof comes down slowly to a plain one
-THROAT_OVER = 3.0         # units from an arch over a way (by_throats()) at which the roof climbs whole
+ARCH_OVER = 3.0         # units from an arch over a way or a vault (by_arches()) at which the roof climbs whole
 LOW, LEAST = (2.6, 3.5), 0.12   # units from floor to roof under which a room is a low place, the lowest and a plain passage's; what it keeps
 PAST = 2.0                # units past the hollow the roof is read at
 
 
 def climbs(f):
-    """How deep the faces of each of the storey's rooms' roofs are cut, a number a room: the walls' (relief.strength()), less in a room lower
+    """How deep the faces of each of the storey's rooms' roofs are cut, a number a room: as its words tell (relief.roof_strength()), less in a room lower
     than LOW, which keeps its LEAST share so that it stays the low place it is."""
     def make():
         from bake.cave_shell import mesh
         tall = np.array([mesh.room_height(f.place, r) for r in f.members])
-        return np.array([relief.strength(r) for r in f.members]) * np.clip((tall - LOW[0]) / (LOW[1] - LOW[0]), LEAST, 1.0)
+        return np.array([relief.roof_strength(r) for r in f.members]) * np.clip((tall - LOW[0]) / (LOW[1] - LOW[0]), LEAST, 1.0)
 
     return f.kept("roof_climbs", make)
 
@@ -43,23 +43,24 @@ def climbs(f):
 def shares(f, x, y, depth):
     """How much of its climb the roof keeps at plan points `depth` units in from the walls, 0 to 1."""
     out = np.zeros(len(x))
-    if f.place.plain_walls or not any(relief.strength(r) for r in f.members):
+    if f.place.plain_walls or not any(relief.roof_strength(r) for r in f.members):
         return out
     near = np.flatnonzero(depth > -PAST)
     if len(near):
         out[near] = np.clip(relief.depth_at(f, x[near], y[near], climbs(f), OWN_OVER) / FULL, 0.0, 1.0)
         near = near[out[near] > 0.0]
     if len(near):
-        out[near] *= relief.calm(f, x[near], y[near], OPENING_OVER) * by_throats(f, x[near], y[near])
+        out[near] *= relief.calm(f, x[near], y[near], OPENING_OVER) * by_arches(f, x[near], y[near])
     return out
 
 
-def by_throats(f, x, y):
-    """0 where the walls themselves close to an arch over a way from room to room (fields.throats()), 1 from THROAT_OVER units off it: a roof
-    climbing there stood as a slit over the arch."""
-    boxes = f.kept("throats", lambda: fields.throats(f.place, f.storey))
-    off = np.min([fields.outline_rect(x, y, *box) for _across, box in boxes], axis=0) if boxes else np.full(len(x), np.inf)
-    return np.clip(off / THROAT_OVER, 0.0, 1.0)
+def by_arches(f, x, y):
+    """0 where the walls themselves close to an arch over a way from room to room (fields.throats()): a roof climbing there
+    stood as a slit over the arch; and under a vault, a roof of its own (space.Dome). 1 from ARCH_OVER units off them."""
+    boxes = [box for _across, box in f.kept("throats", lambda: fields.throats(f.place, f.storey))]
+    boxes += [dome.box for dome in f.place.domes if dome.storey == f.storey]
+    off = np.min([fields.outline_rect(x, y, *box) for box in boxes], axis=0) if boxes else np.full(len(x), np.inf)
+    return np.clip(off / ARCH_OVER, 0.0, 1.0)
 
 
 def climbed(x, y, depth):
