@@ -12,10 +12,10 @@ fast_check: "tests/test_havens_open_walls.py"
 deep_check: "bake in memory of the changed sides, then a walk through 1677, 1635, 1690, 1770 and 1679 on the baked world"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
 stage: "handed-over"
-branch: "fix/walls-havens-1231@8ce8fab81d"
+branch: "fix/walls-havens-1231@076e03dd16"
 worktree: "mume3d-hk-havens"
-stage_note: "Review, landing gate, bake and picture are open"
-assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-havens", "branch": "fix/walls-havens-1231@8ce8fab81d", "started": "2026-12-31T14:07:09Z"}
+stage_note: "Review of the two new commits, landing gate, bake and picture are open"
+assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-havens", "branch": "fix/walls-havens-1231@076e03dd16", "started": "2026-12-31T14:34:06Z"}
 ---
 
 # FIX.2471 — Grey Havens: loose house walls around gardens, yards and streets that belong to no house
