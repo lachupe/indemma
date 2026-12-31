@@ -736,7 +736,7 @@ def on_side(points, rect):
     return off <= mesh.DECLARED_NEAR
 
 
-def rect_of(room):
+def plan_box(room):
     (cx, cy), (hx, hy) = room.centre, room.half
     return cx - hx, cy - hy, cx + hx, cy + hy
 
@@ -773,7 +773,7 @@ def opened(whole, place, storey):
     skies = {i for i, (k, _box) in enumerate(shown) if shows_sky(place, k)}
     ups = [box for _k, box in shown] + [d.hole_box() for d in place.domes if d.storey == storey and d.hole]
     voids = place.open_over(storey)
-    stops = [rect_of(o) for o in place.rooms.values() if o.storey == storey and not o.shell] + voids
+    stops = [plan_box(o) for o in place.rooms.values() if o.storey == storey and not o.shell] + voids
     parts = cut_shafts(cut_shafts(whole, downs, stops=stops), ups, CEILING_PARTS, stops)
     return without_flaps(lined(lined(parts, parts, whole, downs, "down", voids=voids), parts, whole, ups, "up", skies))
 
