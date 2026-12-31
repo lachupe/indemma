@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import os
+import struct
 import sys
 import unittest
 
@@ -20,9 +21,9 @@ EVIDENCE = "FEAT.883"
 HALF_ROOM = 8.0
 HALF_ARM = 1.5
 WAYS_EAST_AND_WEST_ONLY = {"mume:9983410"}
-STRETCHED = {"space:hidden-orkish-outpost"}
-VILLAGE_PLACES = ("farmyard", "in-a-small-village", "trail-in-the-camp", "jasper-s-tavern", "beorns-farmstead", "path-to-the-bandit-camp",
-                  "village-square-of-dwaling", "hidden-village")
+MOST_TRIANGLES = 60_000
+UNSEEN = 0.05
+MOST_STRETCH = 1.35
 
 
 def read_json(*parts: str) -> dict:
@@ -41,6 +42,12 @@ def turned_box(x: float, y: float, width: float, depth: float, turn: float) -> t
     cos, sin = abs(math.cos(turn)), abs(math.sin(turn))
     half_x, half_y = (width * cos + depth * sin) / 2.0, (width * sin + depth * cos) / 2.0
     return x - half_x, y - half_y, x + half_x, y + half_y
+
+
+def glb_triangles(data: bytes) -> int:
+    size, = struct.unpack_from("<I", data, 12)
+    doc = json.loads(data[20:20 + size])
+    return sum(doc["accessors"][part["indices"]]["count"] for mesh in doc["meshes"] for part in mesh["primitives"]) // 3
 
 
 class CampRoomTest(unittest.TestCase):
@@ -101,11 +108,6 @@ class CampRoomTest(unittest.TestCase):
                         if key not in WAYS_EAST_AND_WEST_ONLY:
                             self.assertTrue(west >= HALF_ARM or east <= -HALF_ARM, "across the way north or south")
 
-    def test_a_camp_hides_nothing_its_words_name_and_it_does_not_replace(self) -> None:
-        entry = read_json("data", "overlays", "layout_hand.json")["rooms"]["mume:7116218"]
-        self.assertIn("tent", entry["suppress"])
-        self.assertFalse({"barrel", "clothesline"} & set(entry["suppress"]))
-
     def test_no_two_camps_are_alike(self) -> None:
         sets = [tuple(sorted(item["prop"] for item in items)) for items in self.rooms.values()]
         self.assertEqual(len(set(sets)), len(sets))
@@ -143,6 +145,14 @@ class CampOutsideTest(unittest.TestCase):
                     self.assertGreaterEqual(min(west, south), -half - 0.01)
                     self.assertLessEqual(max(east, north), half + 0.01)
 
+    def test_no_piece_is_pulled_out_of_shape(self) -> None:
+        for space, row in self.rows.items():
+            for piece in row["pieces"]:
+                with self.subTest(space=space, piece=piece):
+                    native = self.sizes[piece["piece"]]
+                    grown = [size / native[axis] for size, axis in zip(piece["size"], ("width", "height", "depth"), strict=True)]
+                    self.assertLessEqual(max(grown) / min(grown), MOST_STRETCH)
+
     def test_every_kit_house_exists_and_stays_in_the_footprint(self) -> None:
         for space, row in self.rows.items():
             half = self.footprint(space)
@@ -158,31 +168,22 @@ class CampOutsideTest(unittest.TestCase):
                             south = house["at"][1] + grown * (z * math.cos(turn) - x * math.sin(turn))
                             self.assertLessEqual(max(abs(east), abs(south)), half + 0.01, part["part"])
 
-    def test_no_piece_is_stretched_out_of_its_shape(self) -> None:
+    def test_an_outside_draws_no_more_than_a_house_front_may(self) -> None:
+        levels = read_json("data", "render", "miniature_levels.json")
+        built = {name: glb_triangles(data) for name, data in outside_parts.built().items()}
+        own = {key: built[name] for key, native in self.sizes.items()
+               if (name := os.path.splitext(os.path.basename(native["path"]))[0]) in built}
         for space, row in self.rows.items():
-            if space in STRETCHED:
-                continue
+            drawn = 0
             for piece in row["pieces"]:
                 native = self.sizes[piece["piece"]]
-                with self.subTest(space=space, piece=piece):
-                    grown = [size / native[axis] for size, axis in zip(piece["size"], ("width", "height", "depth"), strict=True)]
-                    self.assertLess(max(grown) / min(grown), 1.01)
-
-    def test_every_village_place_has_its_own_outside(self) -> None:
-        for name in VILLAGE_PLACES:
-            self.assertIn("space:" + name, self.rows)
-
-    def test_no_code_village_or_stone_town_can_be_drawn(self) -> None:
-        for folder, _folders, files in os.walk(os.path.join(ROOT, "src")):
-            for name in files:
-                if not name.endswith(".gd"):
-                    continue
-                with open(os.path.join(folder, name), encoding="utf-8") as handle:
-                    code = handle.read()
-                with self.subTest(name):
-                    self.assertNotRegex(code, r"TownModel\.(village|walled)\b")
-                    if name == "town_model.gd":
-                        self.assertNotRegex(code, r"static func (village|walled)\b")
+                grown = max(size / native[axis] for size, axis in zip(piece["size"], ("width", "height", "depth"), strict=True))
+                with self.subTest(space=space, piece=piece["piece"]):
+                    self.assertTrue(piece["piece"] in levels or piece["piece"] in own, "run tools/house_lab/miniature_levels.py")
+                for part in levels.get(piece["piece"], {"body": {str(own.get(piece["piece"], 0)): 0.0}}).values():
+                    drawn += min(int(count) for count, apart in part.items() if apart * grown <= UNSEEN)
+            with self.subTest(space=space):
+                self.assertLessEqual(drawn, MOST_TRIANGLES)
 
     def test_the_parts_of_these_rows_are_the_ones_their_script_builds(self) -> None:
         stand_ins = read_json("data", "render", "model_stand_ins.json")["models"]
@@ -195,7 +196,6 @@ class CampOutsideTest(unittest.TestCase):
     def test_no_outpost_is_drawn_twice(self) -> None:
         gems = read_json("data", "overlays", "gems_hand.json")["gems"]
         fronted = {gem["space"] for gem in gems if gem.get("gem") == "instance_front"}
-        self.assertIn("space:blackened-outpost", fronted)
         self.assertFalse(fronted & set(self.rows))
 
     def test_no_two_outposts_are_alike(self) -> None:

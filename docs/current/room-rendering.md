@@ -225,7 +225,12 @@ A village or camp seen from outside is composed per space in `data/render/camp_o
 (FEAT.764): `pieces` (installed models, scaled evenly) and `houses` (designs of `data/house_kit/plain`), each with its spot and
 turn on the footprint, -Z towards the way in. A row holds while the space's icon is the one it names. A `village` or `town`
 way with no model and no row is one quiet kit house (`CampOutside.quiet_house()`), a hobbit hole in the Shire. The parts only
-these rows use are built by `tools/house_lab/outside_parts.py`.
+these rows use are built by `tools/house_lab/outside_parts.py`. The pieces of a row are one mesh per material (`MiniatureMeshes`).
+Each is drawn from the coarsest of its own levels that lies within `MiniatureMeshes.UNSEEN` metres of the full mesh at the
+miniature's size, and the coarser levels stay for the distance. The measured distances are in `data/render/miniature_levels.json`,
+written by `python3 tools/house_lab/miniature_levels.py` after a piece or a row changes. A house of a row picks its level the same way.
+Bending an outside to the land keeps its levels (`Placement.drape()`). The installed pieces of a row draw at most 60,000 triangles,
+its kit houses come on top, and a kit house's door opens on free ground.
 
 ## Closed sides of open country
 

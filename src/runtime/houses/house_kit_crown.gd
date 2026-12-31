@@ -629,6 +629,7 @@ class Pour:
 	var lanterns := PackedVector3Array()
 	var only_shown: bool = false
 	var lod_scale: float = 1.0
+	var unseen: float = 0.0
 	var beside: bool = false
 
 	func _init(shown: bool = false) -> void:
@@ -814,9 +815,13 @@ class Sheet:
 		var under := drawable(near).size()
 		for level: Array in [[middle_error * lod, drawable(middle)], [far_error * lod, drawable(far)]]:
 			var index: PackedInt32Array = level[1]
-			if index.size() < under:
+			if index.size() >= under:
+				continue
+			under = index.size()
+			if level[0] <= pour.unseen:
+				arrays[Mesh.ARRAY_INDEX] = index
+			else:
 				levels[level[0]] = index
-				under = index.size()
 
 
 class Panes:
