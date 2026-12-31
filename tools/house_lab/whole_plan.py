@@ -2,20 +2,21 @@ from __future__ import annotations
 
 import functools
 import json
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 from typing import NamedTuple
 
-from tools.house_lab import bree_crowns, broken_roof, homes, plan
+from tools.house_lab import bree_crowns, broken_roof, homes, plan, whole_openings
 from tools.house_lab import parts as P
+from tools.house_lab.whole_openings import SIDES, WALL, box, on_side
 
 ROOT = Path(__file__).resolve().parents[2]
 FORMS = ROOT / "data" / "house_kit" / "whole_forms.json"
 SCHEMA = "whole-house-2"
 CELL = float(P.CELL)
 STANDS_OUT = 0.46
-WALL, SKIN, PARTY_BACK = 1.0, 0.3, 0.2
-SIDES = {"north": ("z", -1.0, 180.0), "south": ("z", 1.0, 0.0), "east": ("x", 1.0, 90.0), "west": ("x", -1.0, 270.0)}
+SKIN, PARTY_BACK = 0.3, 0.2
 ROOM = "0.0"
 STACK_IN = 1.1
 HEARTH_IN = 1.3
@@ -119,7 +120,8 @@ def windows_on(form: dict, side: str, front: str, touch: tuple[str, ...]) -> int
         return form["windows"]["is"].get(side, 0)
     if choice(form, "kind") not in asked["kinds"]:
         return 0
-    return asked["under the eaves" if SIDES[side][0] != ridge_of(form, front) else "gable end"]
+    count = asked["under the eaves" if SIDES[side][0] != ridge_of(form, front) else "gable end"]
+    return min(count, choice(form, "window_limits", {}).get(side, count))
 
 
 def beside_middle(count: int, side: str, low: float, high: float, glass: Glass) -> list[float]:
@@ -216,21 +218,6 @@ def side_of(key: str, body: Body) -> str:
             if abs(z - body.size[1]) < 1e-3:
                 return "south"
     raise NoPlan(f"{key} stands on no side of its house")
-
-
-def on_side(side: str, along: float, up: float, out: float) -> list[float]:
-    axis, sign, _ = SIDES[side]
-    return [round(v, 4) for v in ((along, up, sign * out) if axis == "z" else (sign * out, up, along))]
-
-
-def box(side: str, key: str, part: str, along: float, up: float, out: float, size: tuple[float, float, float], material: str, colour: str = "", roll: float = 0.0, role: str = "detail") -> dict:
-    row = {"key": f"{side}/{key}", "part": part, "shape": "box", "role": role, "layer": "walls", "origin": on_side(side, along, up, out), "size": [round(v, 4) for v in size],
-           "yaw": SIDES[side][2], "pitch": 0.0, "material": material, "ground": True}
-    if colour:
-        row["colour"] = colour
-    if roll:
-        row["roll"] = round(roll, 2)
-    return row
 
 
 def door_rows(form: dict, side: str, way: Way, face: float) -> list[dict]:
@@ -360,6 +347,25 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
     for way in ways:
         if way.side not in touch:
             ground[way.side] += door_rows(form, way.side, way, body.line(way.side))
+    if choice(form, "window_shape") == "round":
+        ground = {side: whole_openings.round_lights(rows, side, body.line(side), window.wide, window.head - window.foot) for side, rows in ground.items()}
+    if bay := choice(form, "work_bay"):
+        if bay != choice(form, "hearth") or bay in touch or any(way.side == bay for way in (*ways, *kept)):
+            raise NoPlan("a workshop bay needs a stove on an outside wall without a way")
+        low, high = body.reach(bay)
+        face = body.line(bay)
+        span = high - low - 2 * POST_WIDE
+        half = min(0.82, span * 0.18)
+        if half < 0.4 or tall < 2.4:
+            raise NoPlan("the bay needs room for a through-wall stove and a hanging hide")
+        middle = (low + high) / 2
+        long = span / 2 - half
+        rows = [row for row in ground[bay] if row["key"].startswith("post/") or row["part"] == "plinth"]
+        for within, skin, thick, at in ((False, wall, SKIN, face - SKIN / 2), (True, lining, WALL - SKIN, face - (WALL + SKIN) / 2)):
+            row = box(bay, "bay/lining" if within else "bay/wall", "wall", middle - half - long / 2, tall / 2, at,
+                      (long, tall, thick), board_of(skin["material"]), skin["colour"], role="interior" if within else "exterior")
+            rows.extend(logged(row, bay, within, True) if skin["material"] == "log" else [row])
+        ground[bay] = rows + whole_openings.workshop(bay, face, middle, tall, half, long, outside=window == OUTSIDE_WINDOW)
     roof = [row for row in outer if not row.get("ground")]
     for row in roof:
         if row["part"] in ("gable", "mono_wall", "dormer_wall"):
@@ -408,6 +414,11 @@ def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way
              "wall_top": tall, "body": [round(v, 4) for v in body], "inside": [inner_line(side, body, touch) for side in Body._fields], "finish": {"lining": board_of(lining["material"]), "inside_colour": lining["colour"], "material": board_of(wall["material"]),
                                                                                 "colour": wall["colour"], "framing": []},
              **crown, "frames": {ROOM: sides}, "miniature_ground": ground}
+    if view := choice(form, "view"):
+        for row in ground:
+            if row["part"] in ("blind_glass", "bay_light"):
+                row["view"] = view
+                row["plains"] = choice(form, "plains", False)
     if "hearth" in form:
         found["hearth"] = {"side": form["hearth"]["is"], "at": [round(v, 2) for v in hearth_at(form, body, HEARTH_IN + WALL - STANDS_OUT)]}
     if "shelves" in form:
@@ -439,6 +450,9 @@ def share(members: list[Seen], along: str, whole: float) -> list[tuple[Seen, flo
 def outside(home: dict, members: list[Seen]) -> dict:
     """The house as the land shows it: the forms of its rooms, laid at the size of its site, with the door where its way is."""
     look, front = homes.Look.from_saved(home["look"]), home["door_side"]
+    if look.extra_doors:
+        openings = tuple((word, 0.0) for word in look.extra_doors if word not in dict(look.doorways))
+        look = replace(look, doorways=(*look.doorways, *openings), extra_doors=())
     long = look.length if (look.front == "long") == (front in ("north", "south")) else look.depth
     deep = look.depth if long == look.length else look.length
     own = homes.laid(look, home["look"]["seed"], front)["placements"]

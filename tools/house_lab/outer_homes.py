@@ -56,6 +56,7 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
 )
 
 OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
+    ("space:house-99026", "cabin", {"porch": False, "chimney": "", "note": "a small house used to rest from field work, with ways to the south and east yards"}),
     ("space:a-farmer-s-hut", "hut", {}),
     ("space:house-13125", "cabin", {}),
     ("space:an-abandoned-mountain-cabin", "cabin", {}),

@@ -19,7 +19,7 @@ from tools.house_lab import checks, homes, laid_town, whole_houses, whole_plan, 
 
 STEP, JOINT = 0.1, 0.02
 SIDES = {"north": (0, -1), "south": (0, 1), "east": (1, 1), "west": (1, -1)}
-CLOSING = {"wall", "wall_half", "plain_end", "window", "blind_glass", "window_pane", "post_outside", "post", "door", "gate", "plinth", "sill_beam"}
+CLOSING = {"bay_recess", "wall", "wall_half", "plain_end", "window", "blind_glass", "window_pane", "post_outside", "post", "door", "gate", "plinth", "sill_beam"}
 ROOFING = {"roof_plane", "gable", "thatch_eave", "mono_wall"}
 GLASS = "glass"
 CENTIMETRE = 0.01
@@ -339,6 +339,7 @@ class WholeHouses(unittest.TestCase):
                 rows = side_rows(plan, side)
                 eaves = SIDES[side][0] == (0 if plan_ridge(form, room, self.sides) == "x" else 1)
                 usual = asked["under the eaves" if eaves else "gable end"] if form["kind"]["is"] in asked["kinds"] else 0
+                usual = min(usual, form.get("window_limits", {}).get("is", {}).get(side, usual))
                 count = 0 if side in held | shared else form["windows"]["is"].get(side, 0) if "windows" in form else usual
                 with self.subTest(room=room, side=side):
                     self.assertEqual(len(windows_of(rows, side)), count)

@@ -942,6 +942,54 @@
    "not_shown": [
     {"words": "next to a polished set of metal utensils", "why": "no model of them; the shelf has crocks and odds"}
    ]
+  },
+  "18767": {
+   "key": "mume:16760879",
+   "kind": {"is": "hut", "ours": "a small house in the ring at the village well, with a large shared work area"},
+   "state": {"is": "kept", "ours": "the building study's choice"},
+   "wall_material": {"is": "log", "elsewhere": {"room": "18768", "words": "large flat stones and split logs"}},
+   "wall_colour": {"is": "7a614a", "ours": "the building study's choice"},
+   "wall_pattern": {"is": "logs", "ours": "the building study's choice"},
+   "lining_material": {"is": "log", "ours": "the building study's choice"},
+   "lining_colour": {"is": "665140", "ours": "the building study's choice"},
+   "tall": {"is": 3.2, "ours": "the building study's choice"},
+   "size": {"is": "small", "ours": "the building study's choice"},
+   "roof_form": {"is": "gable", "ours": "the building study's choice"},
+   "roof_cover": {"is": "thatch", "elsewhere": {"room": "18768", "words": "thatched roof"}},
+   "roof_pitch": {"is": 50, "ours": "the building study's choice"},
+   "roof_ends": {"is": "gable", "ours": "the building study's choice"},
+   "ridge": {"is": "along the door", "ours": "the building study's choice"},
+   "door": {"is": "empty", "ours": "the north entrance is open, the hanging hide covers the workshop bay"},
+   "shutters": {"is": "sage", "ours": "the building study's choice"},
+   "hearth": {"is": "east", "drawn": "stove on east, with the through-wall firebox beside the hanging hide"},
+   "window_limits": {"is": {"north": 1}, "ours": "the narrow frontage holds one light beside the entrance without passing the measured corner"},
+   "view": {"is": "country", "ours": "the homestead looks out on grassland"},
+   "plains": {"is": true, "elsewhere": {"room": "18768", "words": "contested plains, a rohir homestead"}},
+   "work_bay": {"is": "east", "words": "eastern wall half open"},
+   "not_shown": [{"words": "pile of filthy clothes", "why": "no separate heap of clothing on the beds"}]
+  },
+  "99026": {
+   "key": "mume:12342787",
+   "kind": {"is": "house", "ours": "the building study's choice"},
+   "state": {"is": "old", "ours": "a poor little work house with worn boards"},
+   "wall_material": {"is": "plank", "ours": "the building study's choice"},
+   "wall_colour": {"is": "8b7960", "ours": "the building study's choice"},
+   "wall_pattern": {"is": "boards", "ours": "the building study's choice"},
+   "lining_material": {"is": "plank", "ours": "the building study's choice"},
+   "lining_colour": {"is": "b89f78", "ours": "the building study's choice"},
+   "tall": {"is": 3.4, "ours": "the building study's choice"},
+   "size": {"is": "small", "words": "small house"},
+   "roof_form": {"is": "gable", "ours": "the building study's choice"},
+   "roof_cover": {"is": "shingle", "ours": "the building study's choice"},
+   "roof_pitch": {"is": 38, "ours": "the building study's choice"},
+   "roof_ends": {"is": "half", "ours": "the building study's choice"},
+   "ridge": {"is": "along the door", "ours": "the building study's choice"},
+   "door": {"is": "house", "ours": "the yard and the field each have a working leaf in the ways"},
+   "shutters": {"is": "", "ours": "the building study's choice"},
+   "window_limits": {"is": {"east": 0}, "ours": "no space for a light between the yard gate and the corner of the short gable"},
+   "view": {"is": "country", "words": "you can see the fields"},
+   "window_shape": {"is": "round", "words": "small, round windows"},
+   "not_shown": []
   }
  }
 }
