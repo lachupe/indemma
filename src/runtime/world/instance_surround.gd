@@ -744,6 +744,8 @@ static func gather_end(state: Dictionary) -> Dictionary:
 				if free:
 					holes.append(seed)
 			look["sea_y"] = level - RectIndex.units(origin).y
+	look["relief"] = layout.ground
+	look["way_land"] = WayLand.of(catalogue, window, space, storey, ways_in_sight(catalogue, window, space, storey, str(state["entered"])))
 	var seed: int = hash(str(space))
 	var job := {"views": views_of(catalogue, window, space, state["wedges"]),
 		"frame_land": state["land"], "grounds": land["grounds"], "storey": storey, "floors": job_floors(state, holes)}
@@ -781,7 +783,10 @@ static func other_ways(known: Dictionary, catalogue: MapCatalogue, window: MapWi
 	other["holes"] = holes
 	other["way_holes"] = way_holes
 	var job: Dictionary = (known["job"] as Dictionary).duplicate()
-	job["cache"] = cache_of(int(known["seed"]), known["look"], holes, known["land"])
+	var look: Dictionary = (known["look"] as Dictionary).duplicate()
+	look["way_land"] = WayLand.of(catalogue, window, space, storey, ways_in_sight(catalogue, window, space, storey))
+	other["look"] = look
+	job["cache"] = cache_of(int(known["seed"]), look, holes, known["land"])
 	other["job"] = job
 	return other
 
@@ -1082,7 +1087,8 @@ static func keep(made: Dictionary, cache: String) -> Dictionary:
 		"tops": made["tops"], "grid_origin": made["grid_origin"], "columns": made["columns"], "rows": made["rows"],
 		"vertices": made["vertices"], "rock_points": made["rock"], "ground_points": made["ground"], "make_ms": made["ms"],
 		"tiles": made["tiles"], "sea": made["meshes"]["sea"], "sea_y": made.get("sea_y", NAN),
-		"field": made.get("field", null), "land": made["meshes"]["land"], "land_key": made["land_key"]}
+		"field": made.get("field", null), "land": made["meshes"]["land"], "land_key": made["land_key"],
+		"way_land": made["meshes"]["way_land"]}
 	_made[cache] = kept
 	_made_order.erase(cache)
 	_made_order.append(cache)
@@ -1129,6 +1135,14 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		DrawReach.none(ground)
 		ground.layers = RenderLayers.OUTSIDE_LAYER
 		body.add_child(ground)
+	if kept["way_land"] != null:
+		var beyond := MeshInstance3D.new()
+		beyond.name = "WayLand"
+		beyond.mesh = kept["way_land"]
+		beyond.material_override = frame_material(looks["ground"])
+		DrawReach.none(beyond)
+		beyond.layers = RenderLayers.OUTSIDE_LAYER
+		body.add_child(beyond)
 	city.follow(frame, map_window.origin, _catalogue, threaded)
 	waters.take(kept, job)
 	tufts.add_cover({} if bool(job.get("frame_land", false)) else kept["cover"])
