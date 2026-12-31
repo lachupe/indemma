@@ -10453,6 +10453,18 @@
 				{"prop": "trough", "pieces": ["decor_trough_wooden"], "anchor": "floor", "at": [5.93, 1.65], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"each and every one with their own water trough\": the trough of a box in the east row. Undo: drop this line"},
 				{"prop": "trough", "pieces": ["decor_trough_wooden"], "anchor": "floor", "at": [5.93, 3.69], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"each and every one with their own water trough\": the trough of a box in the east row. Undo: drop this line"}
 			]
+		},
+		"mume:8488284": {
+			"sky": "roofed",
+			"environment": "interior",
+			"curated": true,
+			"note": "by hand: FEAT.927 (2026-12-31): Humble Home stands under its own roof, not under the sky: \"This simple abode exemplifies the typical Beorning home\", \"nothing in this home is without its proper place\". Its sun flag alone had opened it. Undo: drop `sky` and `environment` and run the found refresh",
+			"add": [
+				{"prop": "stove@east", "origin": "hand", "evidence": "by hand: FEAT.927, Humble Home (9547): \"In the oven, the smell of a pork-pie wafts onto the plantation\": the one stove and its oven (contents: \"A stove stands against one wall here.\"), against the wall across from the doorway. Undo: drop this line"},
+				{"prop": "shelf:crocks", "origin": "hand", "evidence": "by hand: FEAT.927, Humble Home (9547): \"A simple set of dishes is displayed on a shelf next to a polished set of metal utensils\": the shelf of dishes. Undo: drop this line"},
+				{"prop": "table", "origin": "hand", "evidence": "by hand: FEAT.927, Humble Home (9547): \"this simple abode exemplifies the typical Beorning home\": the table (contents: \"A small oaken table has been set here.\"). Undo: drop this line"},
+				{"prop": "bed", "origin": "hand", "evidence": "by hand: FEAT.927, Humble Home (9547): \"this simple abode exemplifies the typical Beorning home\": ours: whoever lives in the one room sleeps in it. Undo: drop this line"}
+			]
 		}
 	},
 	"schema": 2,

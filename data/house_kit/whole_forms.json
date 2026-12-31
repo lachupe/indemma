@@ -917,6 +917,28 @@
    "shutters": {"is": "sage", "ours": "as on the home that stands there"},
    "hearth": {"is": "south", "drawn": "the room draws a hearth; the wall is our choice"},
    "not_shown": []
+  },
+  "9547": {
+   "key": "mume:8488284",
+   "kind": {"is": "home", "words": "this simple abode exemplifies the typical beorning home"},
+   "state": {"is": "kept", "ours": "simple, functional and in order"},
+   "wall_material": {"is": "log", "ours": "a typical Beorning home: the logs of the Beorning homes in the village near by"},
+   "wall_colour": {"is": "b08c68", "ours": "the logs of the Beorning homes in the village near by"},
+   "wall_pattern": {"is": "logs", "ours": "the logs of the Beorning homes in the village near by"},
+   "lining_material": {"is": "log", "ours": "the wall seen outside is the wall inside"},
+   "lining_colour": {"is": "9f7d5b", "ours": "the colour of the wall, a little darker"},
+   "tall": {"is": 3.1, "ours": "the lowest wall that holds the doorway: a low house"},
+   "size": {"is": "small", "ours": "a humble home of one room"},
+   "roof_form": {"is": "gable", "ours": "as on the home that stands there"},
+   "roof_cover": {"is": "thatch", "ours": "as on the home that stands there and on the Beorning homes"},
+   "roof_pitch": {"is": 50, "ours": "straw lies steep"},
+   "roof_ends": {"is": "half", "ours": "half hipped, as on the Beorning homes in the village near by"},
+   "ridge": {"is": "along the door", "ours": "as on the home that stands there"},
+   "door": {"is": "house", "ours": "a plain doorway"},
+   "shutters": {"is": "walnut", "ours": "plain brown wood, nothing fancy"},
+   "hearth": {"is": "east", "drawn": "the room draws a stove, which needs a chimney; the far wall from the door is our choice"},
+   "shelves": {"is": "north", "words": "a simple set of dishes is displayed on a shelf", "ours": "the words name the shelf, not its wall"},
+   "not_shown": []
   }
  }
 }

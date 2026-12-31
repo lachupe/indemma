@@ -336,6 +336,14 @@
    "key": "mume:16420778",
    "frame": "space:house-973",
    "design": "973"
+  },
+  {
+   "rooms": [
+    "9547"
+   ],
+   "key": "mume:8488284",
+   "frame": "space:humble-home",
+   "design": "9547"
   }
  ],
  "outsides": {
@@ -379,6 +387,7 @@
   "space:house-4750": "4750",
   "space:house-5514": "5514",
   "space:house-7360": "7360",
-  "space:house-973": "973"
+  "space:house-973": "973",
+  "space:humble-home": "9547"
  }
 }

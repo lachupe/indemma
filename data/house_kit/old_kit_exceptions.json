@@ -1149,7 +1149,6 @@
   "9478": {"group": "halls underground", "draws": ["hewn_walls"]},
   "9479": {"group": "halls underground", "draws": ["hewn_walls"]},
   "9484": {"group": "halls underground", "draws": ["cave_walls"]},
-  "9547": {"group": "houses", "draws": ["street_walls"]},
   "9548": {"group": "villages", "draws": ["street_walls"]},
   "9549": {"group": "villages", "draws": ["house_walls"]},
   "9551": {"group": "villages", "draws": ["street_walls"]},
