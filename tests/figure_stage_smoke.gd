@@ -1,4 +1,4 @@
-# tier: fast
+# tier: fast own
 extends "res://tests/test_support.gd"
 
 const Screen = preload("res://src/runtime/hud/profile_screen.gd")
