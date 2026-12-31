@@ -742,7 +742,7 @@ def _exact(g, run):
 def _settle(g, run):
     """The water under its banks, as far as the constraints allow."""
     anywhere, at_cell, channel, height, prior_of, rooms, settings, silent, spread = g.anywhere, g.at_cell, g.channel, g.height, g.prior_of, g.rooms, g.settings, g.silent, g.spread
-    free, free_set, infinity, inside, inside_set, options, over, relief, under = run.free, run.free_set, run.infinity, run.inside, run.inside_set, run.options, run.over, run.relief, run.under
+    free, free_set, infinity, inside, options, over, relief, under = run.free, run.free_set, run.infinity, run.inside, run.options, run.over, run.relief, run.under
     below, drop = settings.get("water_below", 0.6), settings.get("water_drop", 8.0)
     banks = water_rules.water_banks(inside, rooms, at_cell, anywhere, prior_of, channel, silent, spread)
     let_down = {}
