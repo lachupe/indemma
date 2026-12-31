@@ -14,7 +14,7 @@ track: "Bugfixing"
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: a way up or down whose words name rock or rubble is drawn as a rock face with holds or a rubble slope; ropes, ladders and pitons the words name stay.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -22,8 +22,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 119134 shows a pile of rubble one can climb, no rope.
+- Every way whose words name rock or rubble is counted before and after; no way whose words name a rope, ladder or pitons changes.
+- The user has seen the new pieces in the game's own pictures before they are laid over the map.
 
 ## Validation
 
