@@ -29,20 +29,20 @@ ICON_PLAN = KIT / "fornost_small.json"
 MATERIAL_FILE = KIT / "materials.json"
 PIECES = ROOT / "data/props/imported_pieces.json"
 LEAF_PIECE = "opening_door_leaf_studded_gate"
-SCALE = 1.05
+SCALE = (1.38, 1.07)
 SOUTH = 7.05
-GATE_X = -2.625
+GATE_X = -3.47
 BED = 7.5
 GROUND_LIFT = 0.025
-WALL_HEIGHT = 2.0
-WALL_THICK = 0.34
-PALISADE_HEIGHT = 1.25
-TOWER_HEIGHT = 2.95
-TOWER_RADIUS = 0.42
-TOWER_APART = 5.2
-GATE_TOWER = (3.4, 0.46)
-GATE_HOUSE = 2.75
-LEAF_SCALE = 0.4
+WALL_HEIGHT = 2.4
+WALL_THICK = 0.4
+PALISADE_HEIGHT = 1.5
+TOWER_HEIGHT = 3.5
+TOWER_RADIUS = 0.5
+TOWER_APART = 5.6
+GATE_TOWER = (4.2, 0.56)
+GATE_HOUSE = 3.4
+LEAF_SCALE = 0.5
 LEAF_RECORD = json.loads(PIECES.read_text(encoding="utf-8"))["pieces"][LEAF_PIECE]
 LEAF_WIDTH = LEAF_RECORD["width"] * LEAF_SCALE
 LEAF_DEPTH = LEAF_RECORD["depth"] * LEAF_SCALE
@@ -52,7 +52,7 @@ GATE_HALF = LEAF_WIDTH + LEAF_DEPTH / 2 + GATE_CLEARANCE
 GATE_WIDTH = 2 * GATE_HALF
 GATE_SWEEP = (GATE_X - GATE_HALF, SOUTH - math.hypot(LEAF_WIDTH, LEAF_DEPTH / 2) - GATE_CLEARANCE,
               GATE_X + GATE_HALF, SOUTH + LEAF_DEPTH / 2 + GATE_CLEARANCE)
-GATE_LINTEL = 1.42
+GATE_LINTEL = 1.77
 STONE = srgb_hex("a1a3a8")
 WALL_STONE = srgb_hex("9c9fa5")
 CAP = srgb_hex("b4b6ba")
@@ -70,13 +70,13 @@ LEAF = srgb_hex("56683a")
 BLOSSOM = (srgb_hex("c9a24c"), srgb_hex("b7707a"), srgb_hex("d8d2c0"))
 CLOTH = (srgb_hex("9e4a3a"), srgb_hex("c2a45a"), srgb_hex("5d7480"), srgb_hex("b9ad93"))
 LUSH = 0.9
-GROUND_STEP = (0.44, 0.9)
-FAR_RIDGE = 2.3
-STREET_HALF = 0.3
+GROUND_STEP = (0.56, 1.2)
+FAR_RIDGE = 2.95
+STREET_HALF = 0.36
 LEVEL_BACK = 0.02
 GEM = "gem.fornost-town"
-APPROACH = ((2.79, 16.6, 2.16), (2.6, 15.05, 1.75), (2.2, 13.5, 1.35), (-0.8, 11.2, 1.05), (GATE_X, 9.9, 0.85),
-            (GATE_X, 8.8, 0.8), (GATE_X, 7.95, 0.76))
+APPROACH = ((0.54, 16.6, 2.16), (0.35, 15.05, 1.8), (-0.1, 13.5, 1.5), (-2.0, 11.4, 1.25), (GATE_X, 9.9, 1.05),
+            (GATE_X, 8.8, 1.0), (GATE_X, 7.95, 0.95))
 POND = "3852"
 TOWERS = ("116183", "116184")
 SQUARES = ("3894", "3919", "3885", "108514", "3881", "3920", "119803", "3890", "116913", "3857", "3856", "3854")
@@ -206,7 +206,7 @@ def load_town(world: Path, *, planned: bool = False) -> dict:
 
 
 def point(town: dict, xy: tuple) -> tuple[float, float]:
-    return GATE_X + (xy[0] - town["entry"][0]) * SCALE, SOUTH - (xy[1] - town["entry"][1]) * SCALE
+    return GATE_X + (xy[0] - town["entry"][0]) * SCALE[0], SOUTH - (xy[1] - town["entry"][1]) * SCALE[1]
 
 
 def bounds(town: dict, rid: str) -> tuple[float, float, float, float]:
@@ -296,10 +296,10 @@ def add_greenery(builder: MeshBuilder, town: dict, lod: int) -> None:
         x0, z0, x1, z1 = small_streets.grown(bounds(town, rid), -0.2)
         wild = rid in WILD
         x, z = rng.uniform(x0, x1), rng.uniform(z0, z1)
-        small_streets.tree(builder, x, z, rng.uniform(1.05, 1.6) if wild else rng.uniform(0.8, 1.05), LEAF * rng.uniform(0.85, 1.05), WOOD * 0.8, f"{rid}-0", lod)
+        small_streets.tree(builder, x, z, rng.uniform(1.35, 2.0) if wild else rng.uniform(1.0, 1.35), LEAF * rng.uniform(0.85, 1.05), WOOD * 0.8, f"{rid}-0", lod)
     for rid in RUINS:
         if rid in town["rooms"]:
-            small_streets.ruin(builder, small_streets.grown(bounds(town, rid), -0.1), STONE * 0.86, 0.95, 0.12, f"fornost-ruin-{rid}", lod)
+            small_streets.ruin(builder, small_streets.grown(bounds(town, rid), -0.1), STONE * 0.86, 1.2, 0.15, f"fornost-ruin-{rid}", lod)
 
 
 def add_market(builder: MeshBuilder, town: dict, lod: int) -> None:
@@ -379,8 +379,10 @@ def add_ring(builder: MeshBuilder, town: dict, lod: int) -> None:
                     begin = end + 2 * GATE_TOWER[1] - 0.04
                     add_gate(builder, lod)
             run(begin, high)
-            if wall["kind"] == "stone" and high - low > 1.6 * TOWER_APART and fixed != SOUTH:
-                stood.append(at(middle))
+            if wall["kind"] == "stone":
+                first = GATE_X + GATE_HALF + 2 * GATE_TOWER[1] if fixed == SOUTH else low
+                bays = max(1, round((high - first) / TOWER_APART))
+                stood.extend(at(first + (high - first) * k / bays) for k in range(1, bays))
         for corner in ring_course.corners(course):
             if corner.outer and "stone" in (corner.before["kind"], corner.after["kind"]):
                 stood.append(point(town, corner.at))
@@ -432,7 +434,7 @@ def add_houses(builder: MeshBuilder, town: dict, lod: int) -> None:
         rng = random.Random(name)
         if row.get("ruin"):
             wide, deep = (v / 2 for v in row["size"])
-            small_streets.ruin(builder, (spot[0] - wide, spot[1] - deep, spot[0] + wide, spot[1] + deep), HOUSE_STONE[k % 4] * 0.88, row["ridge"], 0.13, name, lod)
+            small_streets.ruin(builder, (spot[0] - wide, spot[1] - deep, spot[0] + wide, spot[1] + deep), HOUSE_STONE[k % 4] * 0.88, row["ridge"], 0.16, name, lod)
             continue
         look = {"eave": row["eave"], "ridge": row["ridge"], "along": row.get("along", "x"), "front": tuple(row.get("front", (0, 1))), "door": 0.5 + rng.uniform(-0.12, 0.12),
                 "wall": HOUSE_STONE[k % 4] * rng.uniform(0.95, 1.05), "roof": SLATE[(k * 3 + k // 4) % 4] * rng.uniform(0.92, 1.06), "wood": WOOD * 0.72, "glass": DARK * 0.8,
@@ -442,13 +444,13 @@ def add_houses(builder: MeshBuilder, town: dict, lod: int) -> None:
 
 def add_landmarks(builder: MeshBuilder, town: dict, lod: int) -> None:
     x, z = point(town, centre(town["rooms"]["116184"]))
-    small_masonry.round_tower(builder, x - 0.15, z, 3.3, 0.5, STONE, CAP, lod, "fornost-glade-tower", SLATE[0], 1.0)
+    small_masonry.round_tower(builder, x - 0.15, z, 3.7, 0.58, STONE, CAP, lod, "fornost-glade-tower", SLATE[0], 1.05)
     x, z = point(town, centre(town["rooms"]["3892"]))
-    small_masonry.round_tower(builder, x, z, 1.55, 0.72, HOUSE_STONE[2], CAP, lod, "fornost-temple", SLATE[1], 0.85)
+    small_masonry.round_tower(builder, x, z, 1.95, 0.85, HOUSE_STONE[2], CAP, lod, "fornost-temple", SLATE[1], 1.0)
     if lod == 2:
         return
     x, z = point(town, centre(town["rooms"]["3890"]))
-    count, radius = (10, 6)[lod], 0.24
+    count, radius = (10, 6)[lod], 0.28
     ring = [(math.cos(math.tau * k / count), math.sin(math.tau * k / count)) for k in range(count + 1)]
     for (c0, s0), (c1, s1) in pairwise(ring):
         small_streets.facing(builder, [(x + radius * c, y, z + radius * s) for c, s, y in ((c0, s0, 0.0), (c1, s1, 0.0), (c1, s1, 0.24), (c0, s0, 0.24))], STONE * 0.9, (c0 + c1, 0.0, s0 + s1))

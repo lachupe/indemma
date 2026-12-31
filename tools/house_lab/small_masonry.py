@@ -8,8 +8,8 @@ import numpy as np
 
 from tools.house_lab import small_streets
 
-COURSE, BLOCK = 0.24, 0.5
-FOOT, FOOT_TALL = 0.62, 0.5
+COURSE, BLOCK = 0.31, 0.68
+FOOT, FOOT_TALL = 0.62, 0.6
 UP = np.array([0.0, 1.0, 0.0])
 MOSS = np.array([0.36, 0.38, 0.25])
 
@@ -115,9 +115,9 @@ def stone_house(builder, spot: tuple[float, float], size: tuple[float, float], t
             for s, t in parts:
                 corners = [put(end * run, y0, c0 * s), put(end * run, y0, c0 * t), put(end * run, y1, c1 * t), put(end * run, y1, c1 * s)]
                 frame.face(builder, corners[:3] if c1 < 1e-6 else corners, worn(wall, y0, rng) if lod == 0 else wall, put(end, 0, 0))
-    over, thick = (0.075, 0.05) if lod == 0 else (0.03, 0.0)
+    over, thick = (0.095, 0.06) if lod == 0 else (0.03, 0.0)
     fall = (ridge - eave) / half
-    rows, cols = (max(3, round(math.hypot(half, ridge - eave) / 0.2)), max(2, round(2 * run / 0.52))) if lod == 0 else (1, 1)
+    rows, cols = (max(3, round(math.hypot(half, ridge - eave) / 0.27)), max(2, round(2 * run / 0.72))) if lod == 0 else (1, 1)
     span, foot = run + over, half + over
     patched = rng.random() < look.get("patched", 0.0)
     hole = (rng.choice((-1, 1)), rng.randrange(rows), rng.randrange(cols))
@@ -151,24 +151,24 @@ def stone_house(builder, spot: tuple[float, float], size: tuple[float, float], t
     door = look.get("door", 0.5)
     for side in ((0, 1), (0, -1), (1, 0), (-1, 0)):
         length = deep if side[0] else wide
-        count = max(1, round(length / 0.52))
+        count = max(1, round(length / 0.62))
         for storey in range(storeys):
             for k in range(count):
                 share = (k + 0.5) / count
-                if side == front and storey == 0 and abs(share - door) * length < 0.34:
+                if side == front and storey == 0 and abs(share - door) * length < 0.4:
                     continue
                 if rng.random() < 0.16:
                     continue
-                opening(builder, frame, side, (hu, hv), share, 0.12 + tall * storey + tall * 0.36, 0.13, min(0.24, tall * 0.42), look, "window")
+                opening(builder, frame, side, (hu, hv), share, 0.12 + tall * storey + tall * 0.36, 0.17, min(0.31, tall * 0.42), look, "window")
         if side == front:
-            opening(builder, frame, side, (hu, hv), door, 0.0, 0.24, 0.46, look, "door")
+            opening(builder, frame, side, (hu, hv), door, 0.0, 0.31, 0.58, look, "door")
     for k in range(look.get("chimneys", 1)):
         at = put(run * (0.62, -0.55)[k], 0, half * 0.25)
-        frame.box(builder, (at[0] - 0.075, ridge - 0.35, at[2] - 0.075), (at[0] + 0.075, ridge + 0.24, at[2] + 0.075), wall * 0.82, look["glass"])
-        frame.box(builder, (at[0] - 0.095, ridge + 0.17, at[2] - 0.095), (at[0] + 0.095, ridge + 0.21, at[2] + 0.095), look["trim"])
+        frame.box(builder, (at[0] - 0.095, ridge - 0.42, at[2] - 0.095), (at[0] + 0.095, ridge + 0.3, at[2] + 0.095), wall * 0.82, look["glass"])
+        frame.box(builder, (at[0] - 0.12, ridge + 0.21, at[2] - 0.12), (at[0] + 0.12, ridge + 0.26, at[2] + 0.12), look["trim"])
 
 
-def merlons(builder, frame: Frame, long: float, off: float, low: float, tone: np.ndarray, rng: random.Random, thick: float = 0.11, pitch: float = 0.43, rise: float = 0.21) -> None:
+def merlons(builder, frame: Frame, long: float, off: float, low: float, tone: np.ndarray, rng: random.Random, thick: float = 0.13, pitch: float = 0.54, rise: float = 0.26) -> None:
     count = max(1, round(long / pitch))
     for k in range(count):
         if rng.random() < 0.05:
@@ -187,7 +187,7 @@ def curtain(builder, a: tuple, b: tuple, out: tuple, tall: float, thick: float, 
     turn = math.degrees(math.atan2(-(b[1] - a[1]), b[0] - a[0]))
     frame = Frame((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, turn)
     face = 1.0 if np.dot(frame.way(0, 1), out) > 0 else -1.0
-    walk, half = tall - 0.21, thick / 2
+    walk, half = tall - 0.26, thick / 2
     if lod == 2:
         frame.face(builder, [(-long / 2, tall, -half), (long / 2, tall, -half), (long / 2, tall, half), (-long / 2, tall, half)], cap, (0, 1, 0))
         for side in (-1, 1):
@@ -195,14 +195,14 @@ def curtain(builder, a: tuple, b: tuple, out: tuple, tall: float, thick: float, 
         return
     for side in (-1, 1):
         coursed(builder, frame.flat(-long / 2, side * half), frame.flat(long / 2, side * half), 0.0, walk, frame.way(0, side), stone, rng, lod,
-                *((0.25, 0.62) if side == face else (0.45, 1.2)))
+                *((0.32, 0.82) if side == face else (0.6, 1.7)))
         frame.face(builder, [(side * long / 2, 0.0, -half), (side * long / 2, 0.0, half), (side * long / 2, walk, half), (side * long / 2, walk, -half)], stone * 0.9, (side, 0, 0))
     frame.face(builder, [(-long / 2, walk, -half), (long / 2, walk, -half), (long / 2, walk, half), (-long / 2, walk, half)], cap * 0.86, (0, 1, 0))
     if lod == 0:
         frame.box(builder, (-long / 2, walk - 0.05, face * half - 0.02), (long / 2, walk, face * half + 0.035), cap * 0.8, cap)
         merlons(builder, frame, long, face * (half - 0.05), walk, cap, rng)
     else:
-        merlons(builder, frame, long, face * (half - 0.05), walk, cap, rng, pitch=0.8)
+        merlons(builder, frame, long, face * (half - 0.05), walk, cap, rng, pitch=1.0)
 
 
 def round_tower(builder, x: float, z: float, tall: float, radius: float, stone: np.ndarray, cap: np.ndarray, lod: int, name: str, slate: np.ndarray | None = None, spire: float = 0.0) -> None:
@@ -211,13 +211,13 @@ def round_tower(builder, x: float, z: float, tall: float, radius: float, stone: 
         Frame(x, z, 0.0).box(builder, (-radius, 0.0, -radius), (radius, tall + spire * 0.6, radius), stone, cap if slate is None else slate)
         return
     sides = (12, 8)[lod]
-    walk = tall if slate is not None else tall - 0.24
+    walk = tall if slate is not None else tall - 0.28
 
     def ring(r: float) -> list:
         return [(x + r * math.cos(math.tau * k / sides), z + r * math.sin(math.tau * k / sides)) for k in range(sides + 1)]
 
     batter = radius * 1.1
-    rows = (max(3, round(walk / 0.3)), 2)[lod]
+    rows = (max(3, round(walk / 0.38)), 2)[lod]
     for row in range(rows):
         low, high = walk * row / rows, walk * (row + 1) / rows
         inner, outer = (radius + (batter - radius) * max(0.0, 1.0 - y / (walk * 0.4)) for y in (high, low))
@@ -240,7 +240,7 @@ def round_tower(builder, x: float, z: float, tall: float, radius: float, stone: 
             turn = 360.0 * k / count
             frame = Frame(x + (lip - 0.06) * math.sin(math.radians(turn)), z + (lip - 0.06) * math.cos(math.radians(turn)), turn)
             half = math.pi * lip / count * 0.58
-            frame.box(builder, (-half, walk, -0.05), (half, walk + 0.24 * rng.uniform(0.85, 1.0), 0.05), cap * rng.uniform(0.92, 1.05), cap * 1.1)
+            frame.box(builder, (-half, walk, -0.05), (half, walk + 0.28 * rng.uniform(0.85, 1.0), 0.05), cap * rng.uniform(0.92, 1.05), cap * 1.1)
     if lod == 0:
         for k, y in enumerate((0.42, 0.68)):
             turn = 360.0 * (0.13 + 0.37 * k)
@@ -251,16 +251,16 @@ def round_tower(builder, x: float, z: float, tall: float, radius: float, stone: 
 
 def square_tower(builder, x: float, z: float, tall: float, half: float, stone: np.ndarray, cap: np.ndarray, lod: int, name: str) -> None:
     rng = random.Random(name)
-    frame, walk = Frame(x, z, 0.0), tall - 0.26
+    frame, walk = Frame(x, z, 0.0), tall - 0.32
     if lod == 2:
         frame.box(builder, (-half, 0.0, -half), (half, tall, half), stone, cap)
         return
     for a, b, out in (((-half, half), (half, half), (0, 1)), ((half, -half), (-half, -half), (0, -1)), ((half, half), (half, -half), (1, 0)), ((-half, -half), (-half, half), (-1, 0))):
-        coursed(builder, frame.flat(*a), frame.flat(*b), 0.0, walk, out, stone, rng, lod, 0.23, 0.45)
+        coursed(builder, frame.flat(*a), frame.flat(*b), 0.0, walk, out, stone, rng, lod, 0.3, 0.6)
     lip = half + 0.05
     frame.box(builder, (-lip, walk - 0.2, -lip), (lip, walk, lip), cap * 0.9, cap * 0.86)
     for turn in (0, 90, 180, 270):
-        merlons(builder, Frame(x, z, turn), 2 * lip, lip - 0.06, walk, cap, rng, 0.11, 0.36, 0.26)
+        merlons(builder, Frame(x, z, turn), 2 * lip, lip - 0.06, walk, cap, rng, 0.13, 0.44, 0.32)
     if lod == 0:
         for turn in (0, 90, 180, 270):
             own = Frame(x, z, turn)

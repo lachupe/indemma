@@ -15797,17 +15797,17 @@
 				"res://assets/house_parts/small_towns/fornost_LOD1.glb",
 				"res://assets/house_parts/small_towns/fornost_LOD2.glb"
 			],
-			"width": 13.558,
-			"depth": 14.608,
-			"height": 4.3,
-			"whole": {"width": 13.558, "height": 4.412, "depth": 23.926},
+			"width": 17.700,
+			"depth": 15.050,
+			"height": 4.8,
+			"whole": {"width": 17.700, "height": 4.862, "depth": 24.277},
 			"centre": false,
 			"kit": "small-towns-fornost-1226",
 			"item": 1,
-			"what": "Fornost Erain miniature: 26 houses and ruins of its named places along the real main streets and the hand ring course, with stone walls and flanking towers, a two-towered gatehouse, the west palisade, the market square, the well and the glade tower",
+			"what": "Fornost Erain miniature: 30 houses and ruins of its named places along the real main streets and the hand ring course, with stone walls and flanking towers, a two-towered gatehouse, the west palisade, the market square, the well and the glade tower",
 			"gem": {
 				"size": [
-					13.6,
+					17.8,
 					15.0
 				],
 				"floor": 0.0,
@@ -15815,8 +15815,8 @@
 				"doors": [
 					{
 						"bearing": 270.0,
-						"at": -2.625,
-						"width": 1.56988,
+						"at": -3.47,
+						"width": 1.95235,
 						"leaf": "double"
 					}
 				]
