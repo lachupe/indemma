@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "From 103155 the ground beside the guard room has the field's look, without bare patches or holes"}
+topic_plan: "self"
+fast_check: "a count over the baked world of places with bare ground beside them, that fails before the fix"
+deep_check: "landing gate and a picture from the stored camera"
 ---
 
 
