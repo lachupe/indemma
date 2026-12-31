@@ -50,3 +50,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 31 Dec, D6: InstanceSurround draws flat ground coloured by front_land(), no baked heights or ground kinds. Proposal: take them from the world land round the front room; ask the user first (flat plain at exits). Not built.
+
+## Note 2026-12-31
+
+The user, 31 Dec, asked: 'Should I build that trial, with the real land outside the exits of three caves?' Answer verbatim: 'Yes. I would be happy even with just non square piece of "land" outside resembling the terrain outside. But see what you can achieve'. So the look out of an exit may change (this answers the constraint 'ask before the look out changes'); the least that satisfies: a piece of land that is not square and resembles the terrain outside; the aim: the real land. Trial on three caves, pictures to the user before anything lands.
