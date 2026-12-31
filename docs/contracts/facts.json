@@ -3407,7 +3407,9 @@
    "owner": "tools/readings_place.py:stands_on",
    "record": "data/overlays/readings_place.json rooms.stands_on {on, evidence}, in each room_fact's `look`",
    "readers": [
-    "bake/side_pieces/battlements.py"
+    "bake/side_pieces/battlements.py",
+    "src/runtime/houses/street_dressing.gd",
+    "src/runtime/rooms/map_room_view.gd"
    ],
    "mirrors": [],
    "forbid": [],

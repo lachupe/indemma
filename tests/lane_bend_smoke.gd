@@ -30,7 +30,18 @@ func run() -> void:
 	havens_fronts()
 	verge_clearance()
 	street_lots()
+	upper_floors()
 	end_test()
+
+func upper_floors() -> void:
+	var ground := town(0.0)
+	check(StreetDressing.is_street(ground, LANE) and paves(ground), "A lane on the ground has its pavement")
+	for under: String in ["building", "tree"]:
+		var raised := town(0.0, {"stands_on": {"on": under, "evidence": "made up"}})
+		check(not StreetDressing.is_street(raised, LANE) and not paves(raised), "An open floor on a %s has no street pavement laid on it" % under)
+
+func paves(map: MapCatalogue) -> bool:
+	return RoomAttach.paved(map, LANE).any(func(runs: Array) -> bool: return not runs.is_empty())
 
 func street_lots() -> void:
 	var profile := Vector4(5.2, 5.0, 4.4, 1.0)
@@ -187,7 +198,7 @@ func way(key: String, a: Dictionary, b: Dictionary) -> Dictionary:
 	return {"key": key, "kind": "open", "states": ["open"], "drawer": WayObject.DRAWER, "frame": {"kind": "none", "file": "", "piece": ""},
 		"leaf": {"kind": "none"}, "opening": {}, "faces": {"a": a, "b": b}}
 
-func town(offset: float) -> MapCatalogue:
+func town(offset: float, look: Dictionary = {}) -> MapCatalogue:
 	var map := MapCatalogue.new()
 	var exits: Dictionary = {LANE: {"north": "square", "south": "court"}, "square": {"south": LANE}, "court": {"north": LANE}}
 	var north := {"square": 1, LANE: 0, "court": -1}
@@ -199,7 +210,7 @@ func town(offset: float) -> MapCatalogue:
 			ways[dir] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [exits[id][dir]]}
 		map.index_room({"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [1, north[id], 0],
 			"fields": {"terrain": ["CITY"]}, "exits": ways})
-		skies[id] = {"sky": BakedRooms.OPEN}
+		skies[id] = {"sky": BakedRooms.OPEN, "look": look if id == LANE else {}}
 		grounds[id] = {"f": 0.0}
 	BakedFixture.room_rows(map, skies)
 	map.layout.take_grounds(grounds)
