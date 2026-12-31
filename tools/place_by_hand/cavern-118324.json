@@ -1,0 +1,20 @@
+{
+ "name": "cavern-118324",
+ "who": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\"",
+ "rooms": [
+  {
+   "room": "map:118324",
+   "frame": "space:abandoned-mine-workings",
+   "at": [
+    358.0,
+    -104.5,
+    -1.0
+   ],
+   "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": Abandoned Mine Workings grown to 1 x 2 cells into the free rock beside it: its words make it about 25 m wide (FEAT.925)",
+   "size": [
+    1,
+    2
+   ]
+  }
+ ]
+}

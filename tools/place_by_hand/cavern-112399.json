@@ -1,0 +1,20 @@
+{
+ "name": "cavern-112399",
+ "who": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\"",
+ "rooms": [
+  {
+   "room": "map:112399",
+   "frame": "space:emyn-foul-swamp",
+   "at": [
+    599.5,
+    -49.5,
+    0.0
+   ],
+   "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": Muggy Cavern grown to 2 x 2 cells into the free rock beside it: its words make it about 32 m wide (FEAT.925)",
+   "size": [
+    2,
+    2
+   ]
+  }
+ ]
+}

@@ -15,16 +15,6 @@
     2,
     2
    ]
-  },
-  {
-   "room": "map:112672",
-   "frame": "space:old-mine-tunnel",
-   "at": [
-    101.0,
-    -55.0,
-    0.0
-   ],
-   "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": moved out of the way of 112674, its direction from every room kept"
   }
  ]
 }
