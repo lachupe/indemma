@@ -20,12 +20,12 @@ assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Perform
 # PERF.317 — With Discovery on, the rooms beside a room found are built again whole in the step's frame
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the Performance track (the user, 2026-12-30: "pick the most important and work on them one by one"); found by the Discovery walk of 2026-12-31
+Outcome: With Discovery on, a room that a find changes is built in pieces beside the one that stands and replaces it furnished, its doors as they stand, instead of being built whole within the step. Not in it: what else a step does.
+Depends on: none
+Constraints: no bake input is touched
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: fact unchanged: MapWindow owns the rooms drawn
 
 ## Acceptance
 

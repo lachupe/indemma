@@ -20,12 +20,12 @@ assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Perform
 # PERF.318 — With Discovery on, every room found in a cave paints the picture of all its cells again
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the Performance track (the user, 2026-12-30: "pick the most important and work on them one by one"); found by the Discovery walk of 2026-12-31
+Outcome: The cave shell's picture of the known rooms is painted from the known rooms instead of asked cell by cell. The picture itself does not change.
+Depends on: none
+Constraints: no bake input is touched
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: fact unchanged: CaveShellCells owns the picture
 
 ## Acceptance
 

@@ -20,12 +20,12 @@ assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Perform
 # PERF.316 — With Discovery on, the surroundings of a town or cave are gone for seconds after every room found
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the Performance track (the user, 2026-12-30: "pick the most important and work on them one by one"); found by the Discovery walk of 2026-12-31
+Outcome: With Discovery on, a room found no longer takes the surroundings of a town or cave away; the drawn ones stand until the new ones are made. Not in it: how long the making takes (PERF.319).
+Depends on: none
+Constraints: no bake input is touched
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: fact unchanged: InstanceSurround owns the surroundings drawn
 
 ## Acceptance
 

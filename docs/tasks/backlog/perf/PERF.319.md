@@ -12,28 +12,28 @@ verification: {}
 # PERF.319 — Every room found makes the whole land of the frame anew: 0.4 s in Bree, 2 s in Moria on a worker
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the Performance track (the user, 2026-12-30: "pick the most important and work on them one by one"); found by the Discovery walk of 2026-12-31
+Outcome: A room found makes only the part of the frame's land that it changes, so that the surroundings follow a find within a few frames. The land's look does not change; runtime only, no bake.
+Depends on: none
+Constraints: no bake input is touched
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: fact unchanged: FrameLand draws the land, FrameLandFile owns its heights
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On the Discovery walk in Moria the new surroundings are up within 0.4 s of a found room (now about 2 s; Bree 0.6 s).
+- The land's mesh is the one made whole today, point for point, whatever the order of finds.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+frame_land_made_up_smoke (a land patched after a find equals the land made whole); tools/long_frames_probe.gd --live --discovery before and after.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+2026-12-31, rented machine, worker time of one job after one found room: Bree 0.2-0.45 s for the rock and 0.35-0.7 s for the
+land; Moria 0.08-0.25 s for the rock and 1.5-2.8 s for the land. SurroundMesh.land_key() holds the floors of the known rooms,
+so each find misses the kept land and FrameLand.make() goes over every point of the frame. Proposal: keep the heights and the
+mesh in blocks and make only the blocks a new floor touches.
 
 ## Handoff / resume
 
