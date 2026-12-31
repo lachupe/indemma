@@ -12,7 +12,7 @@ topic_plan: "self"
 fast_check: "tests of the size layer and the cave shell on made-up caves"
 deep_check: "every changed cave built in memory before and after, hidden patches included: the cave shell census finds no new fault"
 implementers: ["54e154a7-3081-5c03-b42b-fff125ad7225", "mume-08"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/cavern-sizes-1231"
 worktree: "mume3d-cavern-sizes"
 assignment: {"session": "54e154a7-3081-5c03-b42b-fff125ad7225", "name": "mume-08", "machine": "archalpha", "worktree": "mume3d-cavern-sizes", "branch": "feat/cavern-sizes-1231", "started": "2026-12-31T15:09:16Z"}
