@@ -5,11 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "a heading raises land only where its clause says a thing stands there"}
 topic_plan: "self"
 fast_check: "tests/test_coarse_bodies.py"
 deep_check: "in-memory coarse pass old against new over all rooms; walk peaks at the next planned bake"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/words-b-1231"
+worktree: "mume3d-bf-2377"
+stage_note: "W5: for the bake after 31 Dec 13:00"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/words-b-1231", "started": "2026-12-31T03:18:44Z"}
 ---
 
 # FIX.2455 — Raised land does not read northward and the like: three mountain walls missing, thirteen cliffs in flat grassland wrong
