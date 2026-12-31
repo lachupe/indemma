@@ -377,11 +377,6 @@ func run() -> void:
 	print("PASS: props from the map's own words, and their placement" if not failed else "FAIL: props")
 	end_test(1 if failed else 0)
 
-func released(piece: String) -> bool:
-	var file: String = str(TypedRead.dict(ImportedPieces.rows(), piece).get("path", "")).trim_prefix("res://assets/")
-	var list: String = "res://data/release/%s.txt" % file.get_slice("/", 0)
-	return not FileAccess.file_exists(list) or file.trim_prefix(file.get_slice("/", 0) + "/") in FileAccess.get_file_as_string(list).split("\n")
-
 func check_overlay(map: MapCatalogue) -> void:
 	var overlay := MapOverlay.new()
 	var shop_variants: Dictionary = {

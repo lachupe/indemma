@@ -12886,7 +12886,6 @@
    }
   },
   "elven gatekeeper": {
-   "do_not_anger": true,
    "race": "elf",
    "side": "free",
    "sources": {
@@ -12911,7 +12910,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
