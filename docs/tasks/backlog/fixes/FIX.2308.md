@@ -18,7 +18,7 @@ worktree: "mume3d-bf-2377"
 stage_note: "D9: land outside cave ways out; tests and captures wait for the bake"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/land-outside-caves-1231", "started": "2026-12-31T09:57:11Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "9c9bb6c1b1", "verdict": "land", "check": ["way_land_smoke"], "source": "<storage>/topics/bugfixing-1230/review-352.md", "held_by": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "0c54885bb3", "verdict": "land", "source": "<storage>/topics/bugfixing-1230/review-354.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2308 — A cave's way out opens on flat plain squares, not on the real land round its mouth
@@ -93,3 +93,13 @@ The user, 31 Dec, asked: 'Should I build that trial, with the real land outside 
 ## Note 2026-12-31
 
 2026-12-31, the user, on the before/after sheet of four exits (forest, mountain, two water; branch @ 0c54885bb3): "Yeah this is already much better, land it". They were told of what is still weak: no trees, the mountain like a pale lawn, pale water, black rock with ragged holes under the sill at the water exits. This replaces the earlier "keep today's flat plain at the exits". Rock and trees are a second step in their own ticket.
+
+## Independent review 2026-12-31 · 0c54885bb3 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 0c54885bb3
+- verdict: land
+- source: <storage>/topics/bugfixing-1230/review-354.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
