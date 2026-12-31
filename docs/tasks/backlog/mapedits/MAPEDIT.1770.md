@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1770"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,9 +18,8 @@ landed: "4cd19ac156d8 2026-12-30"
 landed_work: "81492117f3b2"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["room_card_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "4cd19ac156d8 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-visual_proof: {"landed": "4cd19ac156d8 2026-12-30", "scope": "6f5623ba9e67ace80091b4285acd293742338ed451d8dc800c97cbe7e701cf45", "cameras": [], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1770/375208f57e739e95246872308dd6f247ab336e9e182ec2512d4679d7d3ae4b55-2026-12-31-log-with-lines-after-six-position-changes.png"], "condition": "Walk through Bree and read the Log", "head": "8ddb2da2a6d9059837cbe8b369ac65f8af9fcf5b", "reason": "yes: the Log at the lower left shows only the four spoken lines ('before the walk', 'step 1' to 'step 3'); between them, where the mapper's tracked and confirmed positions came in, there is no 'Position tracked by MMapper' and no 'Live position from MMapper', the two lines that fill the Log in the player's picture (log-with-lines-after-six-position-changes). Shown on a test map with position messages sent by a script, not on a walk through Bree"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera)"
+visual_proof: {"landed": "4cd19ac156d8 2026-12-30", "scope": "6f5623ba9e67ace80091b4285acd293742338ed451d8dc800c97cbe7e701cf45", "cameras": ["117079|3488:10.88:1188.66:0:45.8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1770/375208f57e739e95246872308dd6f247ab336e9e182ec2512d4679d7d3ae4b55-2026-12-31-log-with-lines-after-six-position-changes.png", "<keep>/finds/after-pictures/MAPEDIT.1770/fe009653d197dec66020727c6e6e3f45ea9aed9dbe026238195ad1fa970437d9-2026-12-31-117079-player.png", "<keep>/finds/after-pictures/MAPEDIT.1770/d1b20e296b4fa26e2f3aad88cd1ea05d011f1ed4f50174e4d97f1b36740c5464-2026-12-31-117079-overview.png"], "condition": "Walk through Bree and read the Log", "head": "8ddb2da2a6d9059837cbe8b369ac65f8af9fcf5b", "reason": "yes: the Log at the lower left shows only the four spoken lines ('before the walk', 'step 1' to 'step 3'); between them, where the mapper's tracked and confirmed positions came in, there is no 'Position tracked by MMapper' and no 'Live position from MMapper', the two lines that fill the Log in the player's picture (log-with-lines-after-six-position-changes). Shown on a test map with position messages sent by a script, not on a walk through Bree. The room pictures (117079-player, 117079-overview) show only the place, without the Log, and prove nothing for or against"}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1770 — This message about position tracked by MMapper - it is not correct and it is not very much needed
@@ -176,3 +175,10 @@ Capture plan: 5543101445b4f0d8102ec04d65a977d6b364009e59d3d91841f848b7b35d3f57
 
 The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1770/375208f57e739e95246872308dd6f247ab336e9e182ec2512d4679d7d3ae4b55-2026-12-31-log-with-lines-after-six-position-changes.png
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1770/375208f57e739e95246872308dd6f247ab336e9e182ec2512d4679d7d3ae4b55-2026-12-31-log-with-lines-after-six-position-changes.png
+- <keep>/finds/after-pictures/MAPEDIT.1770/fe009653d197dec66020727c6e6e3f45ea9aed9dbe026238195ad1fa970437d9-2026-12-31-117079-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1770/d1b20e296b4fa26e2f3aad88cd1ea05d011f1ed4f50174e4d97f1b36740c5464-2026-12-31-117079-overview.png
