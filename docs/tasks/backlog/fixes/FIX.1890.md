@@ -99,3 +99,7 @@ Eye level in the water room toward the side, and one view from above: 7722 south
 ## Note 2026-12-31
 
 31 Dec, measured on main 96c9af9449: 61 of 1134 closed sides low, only 1 with a hanging point: not worth a bake of its own, rides along. Detail: storage/topics/bugfixing-1230/w12-water.md.
+
+## The user's rule for land, banks and rivers, 2026-12-31
+
+The user, 31 Dec 2026, asked whether the walked land should come down together with a lowered river: "In theory, not? Do you mean the banks - then they might raise and there would be a valley for the river. The land in the valley either stays the same or goes down. The banks may do as they like, but not go below water level + epsilon". Reading of it, by the Bugfixing session: storage/topics/bugfixing-1230/o5-water/PLAN.md, last part.
