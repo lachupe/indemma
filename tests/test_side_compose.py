@@ -865,6 +865,13 @@ class Entrances(unittest.TestCase):
         joined = [j for j in neighbour.get("joins", []) if j["opening"] == "a:east|b:west"]
         self.assertEqual(bool(joined), not sc.closes_corner(neighbour["blocker"]) or taken not in sc.JOIN_COURSES or taken == "hedgerow")
 
+    def test_a_buildings_back_does_not_run_on_round_the_corner(self):
+        rooms = {"a": room(0, 0, "CITY"), "b": room(1, 0, "FIELD"), "c": room(0, 1, "CITY")}
+        way = dict(opening("a", "east", "b", "west", way="gate"), closure_a={"kind": "stone"}, door={"name": "door"})
+        with unittest.mock.patch.object(sc.small, "join_kind", return_value="building_back"):
+            _, result = run(rooms, [way, closed("a", "north", "c", "south"), closed("b", "north")])
+        self.assertFalse([j for s in result["sides"].values() for j in s.get("joins", []) if j["kind"] == "building_back"])
+
     def test_a_secret_is_drawn_as_its_enclosure_with_a_leaf_secret(self):
         world, result = self.setup(way="door", discovery={"secret": True, "hidden": True})
         rec = result["sides"]["a:east|b:west"]
@@ -943,7 +950,8 @@ class EntranceRules(unittest.TestCase):
 
     def test_r2_a_named_arch_gets_walls_of_its_words_material_unless_it_stands_free_or_in_a_course(self):
         flank = lambda said, family="wood", by="terrain": sc.entrance_rule("archway", "none", family, said, {}, (), by)[3]
-        self.assertEqual(flank("an archway leads south")["kind"], "town_wall")
+        self.assertEqual(flank("an archway leads south")["kind"], sc.FIELD_WALL)
+        self.assertEqual(flank("a great archway formed from stooped trees")["kind"], "forest_edge")
         self.assertEqual(flank("a carved, wooden arch")["kind"], "palisade")
         self.assertEqual(flank("a crumbling archway")["kind"], "ruined_wall")
         self.assertIsNone(flank("a free-standing archway"))
@@ -1217,7 +1225,8 @@ class FieldRules(unittest.TestCase):
         self.assertEqual(family(model), ("front", "closure"))
         self.assertEqual(family(dict(way, home={"face": "b"}, portal={"look": "door"})), ("front", "closure"))
         self.assertEqual(family(plate), ("fence", "town_edge"))
-        self.assertEqual(family(dict(plate, kit_a={"built": True})), ("front", "closure"))
+        self.assertEqual(family(dict(plate, kit_a={"built": True, "roofed": True})), ("front", "closure"))
+        self.assertEqual(family(dict(plate, kit_a={"built": True})), ("fence", "town_edge"))
         self.assertEqual(family(way, over={"a": "house"}), ("front", "closure"))
         self.assertEqual(family(way, open_world=False), ("fence", "town_edge"))
         self.assertEqual(family(dict(way, kit_a={"roofed": True}), open_world=False), ("front", "closure"))
@@ -1262,6 +1271,30 @@ class FieldRules(unittest.TestCase):
         for facts in ({"door": {"name": "door"}}, {"way_kind": "arch"}, {"kit_across": {"roofed": True}}):
             for edge in ("", "hedge"):
                 self.assertEqual(self.bare_street(edge, ("Green Park", "Street"), **facts)[0], "building_back", (facts, edge))
+
+    def test_a_seam_a_yard_or_a_bare_kit_wall_is_no_building(self):
+        shared = {"b": "b", "dir_b": "south", "key": "a:north|b:south"}
+        for facts in ({"way_kind": "portal"}, {"way_kind": "portal", **shared}, {"way_kind": "portal", "across": "b"}, {"kit_across": {"built": True}}):
+            for edge, kind in (("", sc.FIELD_WALL), ("hedge", "hedgerow")):
+                self.assertEqual(self.bare_street(edge, **facts), (kind, "town_edge"), (facts, edge))
+
+    def test_an_indoors_yard_needs_a_roof_to_be_a_building(self):
+        rooms = {"a": dict(room(0, 0, "INDOORS"), name="Yard")}
+        world = dict(pw.make_world(rooms), plates={}, town_edge=({}, {}))
+        for roofs, want in ((set(), False), ({"a"}, True)):
+            self.assertEqual(sc.building_behind(dict(world, roofs=roofs), closed("a", "north")), want)
+
+    def test_a_home_drawn_as_open_land_is_no_house(self):
+        side = dict(closed("a", "north"), home={"face": "b"})
+        self.assertTrue(sc.house_ahead(dict(side, class_pair="city>indoors/into-space")))
+        self.assertFalse(sc.house_ahead(dict(side, class_pair="city>land/into-space")))
+        self.assertTrue(sc.house_ahead(dict(side, home={"face": "b", "house": "model"}, class_pair="city>land/into-space")))
+
+    def test_a_door_to_a_mapped_room_past_a_seam_is_not_an_unmapped_house(self):
+        world = dict(pw.make_world({"a": room(0, 0, "CITY")}), plates={})
+        door = dict(closed("a", "north"), door={"name": "door"})
+        self.assertTrue(sc.building_behind(world, door))
+        self.assertFalse(sc.building_behind(world, dict(door, across="b")))
 
     def test_every_side_without_an_exit_carries_a_blocker(self):
         """FIX.546 (the user, 2026-11-17 22:45: "The mounds were used in places where there should be an exit blocked"): a closed side that

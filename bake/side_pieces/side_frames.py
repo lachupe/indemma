@@ -552,8 +552,7 @@ def rest_edge(key, line, low, high, faces_left, town=None, here=None):
     faces a and b. An open room's face that is the front of the house it shares its edge with ends with that house (MAPEDIT.1641);
     its people stay (`culture_a`, `culture_b`), by which side_compose.low_town_walls() knows whose low wall stands there, and so does the
     railing a hand set on the side, on a rest of that room alone. Where no face has a kit, each wears the `town`'s own wall (town_face(),
-    MAPEDIT.1809), but a stretch the edge bake states open (stated_open()) stays open, a park of `here` keeps its hedge, a palisade its logs (side_compose.unbuilt_front())
-    and one open place (one_open_place()) has no wall across it."""
+    MAPEDIT.1809), but a stretch the edge bake states open (stated_open()) or one open place shares stays open."""
     (k, place), rest = line, {"key": key, "kind": "closed", "kind_by": "the room's own wall past its ways (FIX.417)"}
     rest["stretch"] = [[low, place], [high, place]] if k == 1 else [[place, low], [place, high]]
     for to, (room, side, face) in zip("ab", faces_left, strict=False):
@@ -609,6 +608,19 @@ PLAIN_FIELDS = ("kit", "face_kit", "family", "built", "cause", "roofed", "tint",
 
 def plain_face(source):
     return {k: source[k] for k in PLAIN_FIELDS if k in source}
+
+
+def roofed_way(world, e, edges):
+    """Way `e` past a border of the frame, cut in the built wall of its roofed room as that room's other open way is, where it has no kit."""
+    room = e.get("a")
+    if e.get("way_kind") != "portal" or not e.get("across") or room not in world["roofs"] or any(e.get(k) for k in ("kit_a", "kit_across", "door", "doorway")):
+        return e
+    for other in edges:
+        for face in ("kit_a", "kit_b"):
+            worn, doorway = other.get(face) or {}, other.get("doorway") or {}
+            if other.get(face[-1]) == room and worn.get("roofed") and worn.get("built") and doorway.get("opening") and not other.get("door"):
+                return dict(e, doorway=doorway, side_kit=doorway.get("kit"), kit_a=plain_face(worn))
+    return e
 
 
 def town_face(place, edges):
@@ -836,6 +848,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     seen, chosen, course, kit, client, ways, planks = set(), [], set(), set(), set(), set(), {}
     open_ways = frozenset(wall_kits.return_row([place]).get("open", ()))
     own = [sc.void_way(e) for rid in sorted(here) for e in edges_of.get(rid, ())]
+    own = [roofed_way(world, e, own) for e in own]
     remaining = side_open.left_to_tower(
         frame_rooms, rests(here, {rid: rect_of(frame_rooms[rid]) for rid in rids}, own, deck, city, town_face(place, own)), own)
     own = [hill_front(here, e) for e in own]

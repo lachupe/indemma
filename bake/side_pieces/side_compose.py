@@ -241,7 +241,8 @@ DOORWAY_SAID = re.compile(r"\b(?:door\w*|portals?)\b")
 FREE_SAID = re.compile(r"\b(?:free-?\s?standing|stands? (?:alone|free|by itself|on its own)|alone|by itself|on its own)\b")
 RUIN_SAID = re.compile(r"\b(?:ruin\w*|broken|crumbl\w*|collapsed|fallen|shattered|tumbled)\b")
 WOOD_SAID = re.compile(r"\b(?:wooden|timber|wood|log|carved wood\w*)\s+(?:[a-z-]+\s+)?(?:arch|archway|gateway|gate)\b")
-ARCH_WALLS = (("ruined_wall", RUIN_SAID), ("palisade", WOOD_SAID))
+GROWN_SAID = re.compile(r"\b(?:arch\w*|gateway)\s+(?:formed|made|woven|grown)\s+(?:from|of|by|out of)\s+(?:[a-z-]+\s+){0,3}(?:trees?|branches|boughs|vines?|roots)\b")
+ARCH_WALLS = (("ruined_wall", RUIN_SAID), ("palisade", WOOD_SAID), ("forest_edge", GROWN_SAID))
 OPENING_TERRAIN_FAMILY = {"FIELD": "fence", "ROAD": "fence", "FOREST": "wood", "BRUSH": "hedge", "HILLS": "rock", "MOUNTAINS": "rock",
                           "CITY": "front", "BUILDING": "front", "INDOORS": "front", "TUNNEL": "rock", "CAVERN": "rock", "SHALLOW": "water", "WATER": "water",
                           "RAPIDS": "water", "UNDERWATER": "water"}
@@ -540,8 +541,7 @@ def low_town_walls(world, edges):
 
 
 def own_low_walls(world, edges, sides):
-    """`edges` with each side the composition closed with its town's low edge (`sides`, by "town_edge") given the crest low_town_walls() gives, in a
-    town whose stated edge is that low wall: a side with no wall kit and no other people's culture, known only once it is composed."""
+    """`edges` with each kitless side the composition closed with its town's stated low wall (`sides`) given low_town_walls()'s crest."""
     area_of, stated = world.get("town_edge") or ({}, {})
     course, high = TOWN_EDGE_KINDS["low_wall"][1], sk.CRESTS[sk.ELVEN_LOW][1]
     own, out = {"cause": "stone", "family": "worked", "culture": "elven", "crest": sk.ELVEN_LOW, "low": high}, []
@@ -1185,17 +1185,26 @@ def grassed(kind):
     return side_pieces.SPEC[kind][7] == "tuft"
 
 
+def home_in_the_open(e):
+    home = e.get("home") or {}
+    return home.get("house") != "model" and edge_way.class_of(e, home.get("face")) in ("land", "water")
+
+
 def house_ahead(e):
-    return bool(e.get("home")) or ((e.get("portal") or {}).get("look") == "model" and any((e.get(k) or {}).get("roofed") for k in ("kit_a", "kit_b", "kit_across")))
+    if e.get("home") and not home_in_the_open(e):
+        return True
+    return (e.get("portal") or {}).get("look") == "model" and any((e.get(k) or {}).get("roofed") for k in ("kit_a", "kit_b", "kit_across"))
 
 
 def building_behind(world, e):
-    """Whether something built stands behind a side of edge `e`: a house or a model on it, a room a building walls (the kit facts' `built`), a roof
-    or rock over a face's room, a portal's or an arch's own front, or a door no mapped room lies behind. Only there is a side drawn as a building's back."""
-    if sk.model_inside(world, e) or house_ahead(e) or e.get("way_kind") in ("portal", "arch") or (e.get("door") and not e.get("b")):
+    """Whether something built stands behind a side of edge `e`. Neither a portal (a seam between two frames) nor an INDOORS yard without a
+    roof is; a world that lists no roofs goes by the terrain."""
+    unmapped = e.get("door") and not (e.get("b") or e.get("across"))
+    if sk.model_inside(world, e) or house_ahead(e) or e.get("way_kind") == "arch" or unmapped:
         return True
-    return any((e.get(k) or {}).get(said) for k in ("kit_a", "kit_b", "kit_across") for said in ("built", "roofed")) or \
-        any(rid in world.get("roofs", ()) or room.get("terrain") in ("BUILDING", "INDOORS") for rid, room, _ in faces_of(world, e))
+    indoors = ("BUILDING",) if "roofs" in world else ("BUILDING", "INDOORS")
+    return any((e.get(k) or {}).get("roofed") for k in ("kit_a", "kit_b", "kit_across")) or \
+        any(rid in world.get("roofs", ()) or room.get("terrain") in indoors for rid, room, _ in faces_of(world, e))
 
 
 def bare_town_edge(world, e):
@@ -1217,9 +1226,8 @@ def named_front(room):
 
 
 def unbuilt_front(world, e):
-    """The course of a side the terrain or its closure would give a building's back where none stands (building_behind()): what its room's name
-    puts there (named_front()), its town's stated low edge, else a fence on the rest of a side two rooms share, whose ends stand free beside
-    their ways, and the low field wall elsewhere. None where a building does stand, or a door or a portal is the front itself."""
+    """The course of a street side no building stands behind: what its room's name puts there, its town's stated low edge, else a fence on a
+    rest two rooms share and the low field wall elsewhere. None where a building or a door is the front."""
     named = next(filter(None, (named_front(room) for _, room, _ in faces_of(world, e))), None)
     if named and not building_behind(world, e) and not e.get("door"):
         return named
@@ -1284,7 +1292,7 @@ def entrance_rule(etype, state, family, said, words, closure_kinds=(), by=""):
         return etype, state, family, None
     enclosed = family in ARCH_ENCLOSED or family in ARCH_NAMED_COURSE and by in ("words", "closure")
     if etype in ARCH_TYPES and not enclosed and ARCH_SAID.search(said) and not FREE_SAID.search(said):
-        kind = next((k for k, rx in ARCH_WALLS if rx.search(said)), "town_wall")
+        kind = next((k for k, rx in ARCH_WALLS if rx.search(said)), FIELD_WALL)
         return etype, state, family, {"kind": kind, "units": ARCH_FLANK}
     return etype, state, family, None
 
@@ -1491,7 +1499,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                     joined = {"edge": k, "end": name, "kind": sm.kind(world, faces_of(world, e), family, FAMILY_KIND), "units": JOIN_UNITS}
                     joins.append(joined)
                     taken = small.join_kind(n["blocker"], sm.kind(world, faces_of(world, e), family, FAMILY_KIND), JOIN_COURSES)
-                    if taken in JOIN_COURSES and taken != "hedgerow" and closes_corner(n["blocker"]):
+                    if taken == "building_back" or (taken in JOIN_COURSES and taken != "hedgerow" and closes_corner(n["blocker"])):
                         continue
                     n.setdefault("joins", []).append({"opening": e["key"], "corner": list(c), "kind": taken, "units": JOIN_UNITS})
                 else:
