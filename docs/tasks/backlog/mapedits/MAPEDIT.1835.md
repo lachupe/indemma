@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit New"
 verification: {"visual": "11514 north shows the painted house, 11524 south the burned ruin, no seam from above"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_burned_back tests.test_street_plots"
 deep_check: "game run and pictures of 11514, 11524 and from above"
 track: "House kit"
+implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
+stage: "in-progress"
+branch: "feat/tharbad-burned-back-1231"
+worktree: "mume3d-hk-burned"
+assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-burned", "branch": "feat/tharbad-burned-back-1231", "started": "2026-12-31T15:14:40Z"}
 ---
 
 # MAPEDIT.1835 — Tharbad 11514 north and 11524 south: painted front, burned-out back
