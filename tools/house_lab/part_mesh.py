@@ -72,6 +72,23 @@ def open_edges(surfaces: list[dict]) -> int:
     return len(edges_left(surfaces))
 
 
+def slits(surfaces: list[dict], step: float, margin: float = 0.03) -> list[float]:
+    """Where along x one sees through the part from the front, at heights spread over it, away from its outline."""
+    corners = np.concatenate([each["vertices"][each["triangles"]] for each in surfaces]).astype(float)[:, :, :2]
+    (left, low), (right, high) = corners.min(axis=(0, 1)) + margin, corners.max(axis=(0, 1)) - margin
+    columns = np.arange(left, right, step)
+    seen = np.zeros(len(columns), bool)
+    for height in np.linspace(low, high, 41):
+        covered = np.zeros(len(columns), bool)
+        for triangle in corners[(corners[:, :, 1].min(axis=1) < height) & (corners[:, :, 1].max(axis=1) > height)]:
+            crossed = [a[0] + (b[0] - a[0]) * (height - a[1]) / (b[1] - a[1])
+                       for a, b in zip(triangle, np.roll(triangle, -1, axis=0), strict=True) if (a[1] - height) * (b[1] - height) < 0]
+            if crossed:
+                covered |= (columns >= min(crossed)) & (columns <= max(crossed))
+        seen |= ~covered
+    return [round(float(x), 4) for x in columns[seen]]
+
+
 def turned_away(surfaces: list[dict]) -> int:
     wrong = 0
     for each in surfaces:
