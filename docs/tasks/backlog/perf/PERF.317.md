@@ -6,7 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "no neighbour of a found room is built in the step's own frame"}
+topic_plan: "docs/plan/performance-track.md"
+fast_check: "found_doors_smoke"
+deep_check: "tools/long_frames_probe.gd with --live --discovery, before and after"
 ---
 
 # PERF.317 — With Discovery on, the rooms beside a room found are built again whole in the step's frame
