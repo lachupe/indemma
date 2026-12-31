@@ -15,13 +15,13 @@ topic_plan: "self"
 fast_check: "inventory_smoke"
 deep_check: "tools/quick_gate.sh --landing"
 landed: "26101ab7d3fe 2026-12-30"
-stage: "handed-over"
-branch: "fix/pouch-note-1231@d9cde331561e008b5d082f21fef20b77ba00f94b"
-worktree: "mume3d-hs-models"
-stage_note: "reviewed LAND, 11 of 11 smokes and gate green, note pictures judged; runtime only, no bake"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-models", "branch": "fix/pouch-note-1231@d9cde331561e008b5d082f21fef20b77ba00f94b", "started": "2026-12-31T01:31:12Z"}
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, ab6bdc2a)", "day": "2026-12-31", "sha": "0beb86e13670", "verdict": "land", "check": ["inventory_actions_smoke", "equipment_doll_smoke", "shop_window_smoke"], "source": "storage/topics/hardening-1230/review-1777.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+stage: "handed-over"
+branch: "fix/pouch-note-1231@0beb86e13670ea50c8faabe0c3cf8383cb7a962f"
+worktree: "mume3d-hs-models"
+stage_note: "reviewed LAND; gate PASSED; 10 of 11 smokes, the eleventh (startup_in_game) is red on main too"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-models", "branch": "fix/pouch-note-1231@0beb86e13670ea50c8faabe0c3cf8383cb7a962f", "started": "2026-12-31T02:15:11Z"}
 ---
 
 # MAPEDIT.1777 — why doesnt content load for the sable pouch?
