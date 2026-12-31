@@ -1,7 +1,7 @@
 ---
 id: "FIX.2421"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,10 @@ verification: {"scenario": "The five smokes pass on main, each red explained as 
 topic_plan: "self"
 fast_check: "door_words_smoke way_markers_smoke edge_kinds_smoke unclaimed_strips_smoke quiet_room_smoke"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
 landed: "9a70735520aa 2026-12-30"
-review: {"reviewer": "Opus reviewer a1da8298dc96295d8 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "1622d181ccba", "verdict": "land", "check": ["door_words_smoke", "way_markers_smoke", "edge_kinds_smoke", "quiet_room_smoke", "unclaimed_strips_smoke"], "source": "storage/topics/bugfixing-1230/review-307.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "9a70735520aa 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 1622d181ccba) \u00b7 planned: scenario \u00b7 The five smokes pass on main, each red explained as a fault of the game or a stale test"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "land", "check": ["door_words_smoke", "way_markers_smoke", "edge_kinds_smoke", "quiet_room_smoke", "unclaimed_strips_smoke"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "9a70735520aa 2026-12-30", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+closed: "2026-12-31"
 ---
 
 # FIX.2421 — Five smokes are red on main: barred leaf not hung, no lid over a found way down, cave mouth's kit, unused strip, inventory read
@@ -73,3 +72,14 @@ Run on main 6e3ff35f04 on the rented machine (storage/rented/results/main-1230-1
 ## Note 2026-12-30
 
 The five are green except stairs_smoke, red for new places (run scratch-bf-check-main-1230-1230-230914-2068675 on main dd87acf460, 2026-12-30): 101440 stairs up (top 3.47, far end 2.30) and 105225 winding up (top 5.53, far end 4.60).
+
+## Independent review 2026-12-31 · 7905a77fa8 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 7905a77fa8
+- verdict: land
+- check: door_words_smoke, way_markers_smoke, edge_kinds_smoke, quiet_room_smoke, unclaimed_strips_smoke
+- source: <storage>/topics/bugfixing-1230/review-357.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
