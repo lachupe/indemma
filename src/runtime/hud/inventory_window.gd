@@ -581,7 +581,7 @@ func build_info_side() -> Control:
 	# which closes the window (FEAT.434).
 	HudStyle.tint(cancel_button, &"warning")
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	HudStyle.shrinkable(split, 404)
+	HudStyle.shrinkable(split, 384)
 	split.drag_ended.connect(keep_split)
 	split.add_theme_constant_override("separation", 10)
 	split.dragger_visibility = SplitContainer.DRAGGER_VISIBLE
