@@ -62,3 +62,7 @@ Already fixed on main's side of the joined branch by 63361637be and a23328f34d; 
 ## Correction 2026-12-30
 
 Both commits are on perf/bake-241-1230 only, not on main yet: this ticket closes when that branch has landed.
+
+## Closing reason 2026-12-31
+
+On main: 63361637be and a23328f34d. A window of about 15 ms at the start of a run is left.
