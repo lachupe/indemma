@@ -298,8 +298,6 @@ func spot_at(frame: StringName, middle: Vector2) -> Dictionary:
 	var body := body_at(frame, middle)
 	return {"wet": not body.is_empty(), "y": height_at_index(frame, index) if body.is_empty() else float(body["level"])}
 
-## The highest storey from `least` to `most` with open ground of its own: a room under the open sky the land takes its height from. `least`
-## where there is none (a wall walk over a town's ground has none: FIX.71).
 func ground_storey(layout: MapLayout, frame: StringName, least: int, most: int) -> int:
 	var highest: int = least
 	for storey: int in open_grounds(layout, frame):
