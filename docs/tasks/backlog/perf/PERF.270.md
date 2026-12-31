@@ -68,3 +68,7 @@ Laptop 2026-12-28: warm first fill 5.2 s is main-thread work (side_draw.fill 2.3
 ## Note 2026-12-31
 
 Performance tickets takes the next look at Room floors (the owner's last note is of 28 Dec, its branches are gone). Laptop, five starts on 29 Dec: the stage took 73 to 99 s, of it 24 to 37 s on the main thread (facts 9, pieces 5 to 13, props 7 to 12, looks 1.5 to 4 s). The walls' facts end last but for some seconds (63 to 82 s): about 234 batches of 128 rooms, one computing while the last is stored, each picked up at the next frame at the earliest. Being measured: how much of that is computing and how much is waiting (branch probe/start-facts-1231, not for landing).
+
+## Note 2026-12-31
+
+Fix on perf/270-wall-facts-1231: a start's wall facts take four threads and shares of 128 rooms (GDScript on shared objects gets slower with more threads). Full-map headless starts on the rented machine: Room floors 80-81 s to 59-65 s, settled 97-100 s to 77-83 s, facts 49-50 s to 24-33 s, main-thread keep 4-6 s to under 0.5 s, record counts equal. Seen beside it, not fixed: place_cover reads 3,368 rooms on the main thread in the first-view frame only to ask for water (0.5-0.7 s, more on a loaded machine).
