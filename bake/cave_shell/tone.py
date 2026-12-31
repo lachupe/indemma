@@ -399,6 +399,7 @@ MARK_ROUGH = re.compile(
 MARK_HANDHOLD = re.compile(
     r"\bhandholds?\b[^.;]{0,50}?\b(?:carved|cut|hacked|chisell?ed)\b"
     r"|\b(?:carved|cut|hacked|chisell?ed)\b[^.;]{0,30}?\bhandholds?\b")
+MARK_TRUE = re.compile(MARK_SMOOTH.pattern + r"|\bperfectly (?:square|flat|even|level)\b|\bplumb\b")   # what makes a ceiling smooth
 MARK_NOT_SMOOTH = re.compile(
     r"\b(?:lack|lacks|lacking|lacked|no|not|never|without|far from)\b[^.;,]{0,30}?\b(?:smooth|polished|slick)\w*")
 MARK_HOLDERS = re.compile(
@@ -408,7 +409,7 @@ MARK_FLOOR = {"floor", "floors", "ground", "underfoot"}
 
 
 MARK_CEILING = re.compile(r"\b(?:ceilings?|roofs?)\b")
-MARK_LIST = re.compile(r"\b(?:(?:walls?|floors?|sides?)(?:, and |, | and )(?:the )?)+(?=(?:ceilings?|roofs?)\b)|(?<=\bceiling)(?: and (?:the )?(?:walls?|floors?))+")
+MARK_LIST = re.compile(r"\b(?:(?:walls?|floors?|sides?)(?:, and |, | and )(?:the )?)+(?=(?:ceilings?|roofs?)\b)|(?:(?<=\bceiling)|(?<=\bceilings))(?: and (?:the )?(?:walls?|floors?))+")
 MARK_OF = re.compile(r"\bof (?:the|this|these) (?:\w+ ){0,2}?(?:tunnels?|passages?|passageways?|corridors?|rooms?|caves?|caverns?|chambers?|halls?)\b")
 MARK_OVERHEAD = re.compile(r"ceilings?|roofs?|arch(?:es)?")
 
@@ -442,7 +443,7 @@ def _mark_on_wall(sentence, words, holds=lambda noun: noun not in MARK_FLOOR):
 def smooth_ceiling(desc):
     """Whether a room's words make its ceiling smooth; smooth walls or a smooth floor alone tell nothing of it."""
     sentences = [MARK_NOT_SMOOTH.sub(" ", s) for s in re.split(r"[.!?]+", " ".join((desc or "").lower().split())) if MARK_CEILING.search(s)]
-    return any(_mark_on_wall(MARK_LIST.sub("", MARK_OF.sub("", s)), MARK_SMOOTH, MARK_OVERHEAD.fullmatch) for s in sentences)
+    return any(_mark_on_wall(MARK_LIST.sub("", MARK_OF.sub("", s)), MARK_TRUE, MARK_OVERHEAD.fullmatch) for s in sentences)
 
 
 def mark_of_text(name, desc):

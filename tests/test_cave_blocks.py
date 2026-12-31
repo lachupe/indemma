@@ -162,6 +162,10 @@ class Blocks(unittest.TestCase):
                 self.assertLess(float(lost[deep < 0.05].max()), most * 0.05)
                 x, y = np.array([r.centre for r in f.members]).T
                 self.assertFalse(blocks.recessed(f, x, mesh.heights(f, x, y)[1], y).any())
+                cap = parts["cap"][0]
+                far = f(cap[:, 0], -cap[:, 2]) > blocks.WALL_BACK[1]
+                self.assertTrue(far.any())
+                self.assertFalse(blocks.recessed(f, cap[far, 0], cap[far, 1], -cap[far, 2]).any())
 
     def test_thin_rock_shows_no_dark_where_it_has_no_recess(self):
         f, _before, parts = built(row_of("finished", "finished"))

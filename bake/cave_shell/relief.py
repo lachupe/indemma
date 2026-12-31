@@ -76,12 +76,17 @@ def depth_at(f, px, py, deep=None, over=OWN_OVER):
 class Faced:
     """A surface of faces, read at points (x, y, height) by faces(): (the face each lies on, how deep it lies there, 0 to 1)."""
 
+    def between(self, _p, _q):
+        """The face that points `at` lie on, each a share `mid` of the way from one of `p` to one of `q`: asked for as (at, mid)."""
+        return lambda at, _mid: self.faces(at)[0]
+
     def crossing(self, p, q, own):
         """Units from `p` toward `q` at which the face `own` of `p` ends."""
         lo, hi = np.zeros(len(p)), np.ones(len(p))
+        lies = self.between(p, q)
         for _ in range(6):
             mid = (lo + hi) / 2.0
-            still = self.faces(p + (q - p) * mid[:, None])[0] == own
+            still = lies(p + (q - p) * mid[:, None], mid) == own
             lo, hi = np.where(still, mid, lo), np.where(still, hi, mid)
         return (lo + hi) / 2.0 * np.linalg.norm(q - p, axis=1)
 

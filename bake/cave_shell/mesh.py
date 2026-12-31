@@ -751,11 +751,13 @@ def under_limit(f, X, Y, base, roof, limit):
     return np.maximum(rough, np.minimum(lofted(f, X, Y, rough), base))
 
 
-def risen(f, x, y):
-    """Units the faces lift the roof at plan points, or let it down (roofs.rise())."""
-    F, base = f(x, y), heights(f, x, y)[1]
-    plain = under_limit(f, x, y, base, plain_roof(f, x, y, F, base, seed_of(f)), roof_limit(f, x, y))
-    return roof_field(f, x, y, F, base, seed_of(f)) - plain
+def risen(f, x, y, way=None):
+    """Units the faces lift the roof at plan points, or let it down (roofs.rise()); `way` as heights() takes it."""
+    F, (floor, base) = f(x, y), heights(f, x, y, way)
+    limit = roof_limit(f, x, y)
+    plain = np.minimum(plain_roof(f, x, y, F, base, seed_of(f)), limit)
+    up = roofs.rise(f, x, y, F, plain, limit, floor)
+    return under_limit(f, x, y, base, plain + up, limit) - under_limit(f, x, y, base, plain, limit)
 
 
 def tunnel_section(f, X, Y, F):
@@ -2203,12 +2205,13 @@ def walls(f, loops, own, seed, mouths, cuts=None):
         under_brows, rise, foot = standing(f, unparted_line(f, px, py, nx, ny), seed)
         line = under_brows
         fl, ce = (level + rise for level in heights(f, px, py, way))
-        let_down = np.minimum(risen(f, px, py), 0.0)    # a roof that comes down for want of rock over it does so from the walls' heads on
+        let_down = np.minimum(risen(f, px, py, way), 0.0)    # a roof that comes down for want of rock over it does so from the walls' heads on
         ce = ce + let_down
         # the wall rises to the rock's top, never past its cap (rock_top()): where the rock rolls down at its edge (a way leaving the shell
         # near it, a hidden way's patch at its far end) the wall and its rim stood at full height over nothing (FIX.655: flaps at 110035)
         top = np.minimum(np.minimum(fl + f.place.top, ce), rock_top(f, px, py, f(px, py), seed, fl, ce)[0])
-        under = {c: float(heights(f, px[[c]], py[[c]], np.array([k]))[1][0] + rise[c] + let_down[c]) for c, k in ends}
+        under = {c: float(heights(f, px[[c]], py[[c]], np.array([k]))[1][0] + rise[c] + min(risen(f, px[[c]], py[[c]], np.array([k]))[0], 0.0))
+                 for c, k in ends}
         for c, roof in under.items():
             top[c] = min(top[c], roof)
         fl = water_bed(f, px, py, fl)     # by a room of water the wall goes down to its bed, so the water's face meets its rough middle, not its foot

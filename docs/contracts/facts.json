@@ -13588,7 +13588,7 @@
   },
   {
    "id": "shell.roof_faces",
-   "sees": "how the roof of a cave shell room of rock cut by tools climbs from its walls to an uneven crown of flat faces: as far as its form's Finish.climb, 0 where its rock is not bare or words of its ceiling itself make that smooth (smooth walls alone do not); little in a room lower than a plain passage; none by an opening, over an arched way, by a shaft or under a vault; never into the rock a room above leaves, where it comes down at its walls by at most 0.9 instead",
+   "sees": "how the roof of a cave shell room of rock cut by tools climbs from its walls to an uneven crown of flat faces: as far as its form's Finish.climb, 0 where its rock is not bare or words of its ceiling itself make that smooth (smooth walls alone do not); little in a room lower than a plain passage; none by an opening, over an arched way, by a shaft or under a vault; never into the rock a room above leaves, where it comes down at its walls by at most 0.9 instead; under a height the words or a hand give, the height of its crown, it comes down toward the walls by up to a quarter of that; it leaves 3.0 over the floor; a hall with one crown of its own keeps it",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/roofs.py:rise",
    "record": "cave_shell.bin: the points of the part ceiling and the heads of the walls",

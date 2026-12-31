@@ -25,6 +25,7 @@ FOOT, FOOT_OVER = 0.05, 0.45   # units over the ground where the faces begin, an
 SPOT = 0.25               # units from one spot the rock behind the walls is read at to the next
 BEHIND, LOOK = 1.6, 0.2   # units behind a wall its rock is looked at, and between the looks
 WALL_IN = 1.0             # units into the hollow over which a wall's recesses lose their dark (recessed()): a floor's and a roof's middle has none
+WALL_BACK = (0.8, 1.2)     # units into the rock over which that dark ends: past the deepest face, before the rim and the cap
 WHOLE_ROCK = 0.73         # units of rock left behind a face from which it lies as deep as any (SOLID)
 SOLID = 0.45              # share of the rock behind a wall its faces may take
 PASSES = 5
@@ -181,7 +182,7 @@ def turned_edges(rock, at, tri, part, lying=False):
             flat &= np.min([over_plan(at, np.stack(t, axis=1)) * side for t in ((d, c, a), (c, d, b))], axis=0) > 0.0
         gain = np.zeros(len(a))
         on = np.flatnonzero(fresh & flat)
-        gain[on] = [0.0] * len(on) if not len(on) else (
+        gain[on] = (
             np.abs(rock.faces((at[a[on]] + at[b[on]]) / 2.0)[1] - (deep[a[on]] + deep[b[on]]) / 2.0)
             - np.abs(rock.faces((at[c[on]] + at[d[on]]) / 2.0)[1] - (deep[c[on]] + deep[d[on]]) / 2.0))
         taken, laid, turn = np.zeros(len(tri), bool), set(), []
@@ -268,18 +269,21 @@ def held_back(f, at, tri, part, held, on):
 
 def recessed(f, px, h, py):
     """What share of its light the rock loses at shell points (their height over the storey's own level): none on the faces farthest out, a
-    finish's Finish.recess on the deepest, less where the rock behind is thin and the faces lie shallower for it; the walls' alone."""
+    finish's Finish.recess on the deepest, less where the rock behind is thin and the faces lie shallower for it; none away from the walls, in the
+    floor's and the roof's middle and on the rock's top."""
     out = np.zeros(len(px))
     dark = np.array([fields.FINISHES[r.form].recess if strength(r) else 0.0 for r in f.members])
-    if f.place.plain_walls or not dark.any():
+    if not dark.any() or f.place.plain_walls:
         return out
-    on = np.flatnonzero(f(px, py) > -WALL_IN)
+    off = f(px, py)
+    on = np.flatnonzero((off > -WALL_IN) & (off < WALL_BACK[1]))
     share = depth_at(f, px[on], py[on], dark)
     on, share = on[share > 0.0], share[share > 0.0]
     if not len(on):
         return out
     x, y, up = px[on], py[on], h[on] - mesh.heights(f, px[on], py[on])[0]
-    share = share * calm(f, x, y) * np.clip((up - FOOT) / FOOT_OVER, 0.0, 1.0) * np.clip(1.0 + f(x, y) / WALL_IN, 0.0, 1.0)
+    share = share * calm(f, x, y) * np.clip((up - FOOT) / FOOT_OVER, 0.0, 1.0) * np.clip(1.0 + off[on] / WALL_IN, 0.0, 1.0)
+    share = share * np.clip((WALL_BACK[1] - off[on]) / (WALL_BACK[1] - WALL_BACK[0]), 0.0, 1.0)
     share = share * np.clip(solid(f, x, y, outward(f, x, y)) / WHOLE_ROCK, 0.0, 1.0)
     at = np.stack([x, y, h[on] + f.storey * mesh.LEVEL], axis=1)
     out[on] = share * Blocks(at).faces(at)[1]
@@ -298,7 +302,7 @@ class Ceiling(NamedTuple):
     kept: np.ndarray
 
 
-def ceiling(f, at, tri, on, level):
+def ceiling(f, at, tri, on):
     """The storey's mesh with the edges of its ceiling, the triangles `on`, split along the faces of the roof (roofs.Roof), every new point at
     the roof's height there. The ceiling's outer edge and the rims of its openings, which other pieces meet, stay as they are."""
     none = np.zeros(len(tri), bool)
@@ -366,7 +370,7 @@ def cut(f, parts):
     plain = tri
     tri = turned_edges(rock, at, tri, np.where(cuttable[of], part[of], -1))
     laid = (tri != plain).any(axis=1)
-    sky = ceiling(f, at, tri, part[of] == (held.index("ceiling") if "ceiling" in held else -1), level)
+    sky = ceiling(f, at, tri, part[of] == (held.index("ceiling") if "ceiling" in held else -1))
     at, tri, laid, of = sky.at, sky.tri, sky.laid | laid[sky.of], of[sky.of]
     if not (cuttable.any() or sky.faced.any()):
         return parts

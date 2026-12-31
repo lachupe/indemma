@@ -105,6 +105,12 @@ class Roof(relief.Faced):
         face, up = self.read(at[:, 0], at[:, 1], -self.f(at[:, 0], at[:, 1]))
         return face, up / FACE
 
+    def between(self, p, q):
+        """As Faced.between(); how far in from the walls a point lies is read at the two ends alone, along so short an edge it runs even."""
+        start, end = (-self.f(row[:, 0], row[:, 1]) for row in (p, q))
+        ends = np.maximum(shares(self.f, p[:, 0], p[:, 1], start), shares(self.f, q[:, 0], q[:, 1], end))
+        return lambda at, mid: self.read(at[:, 0], at[:, 1], start + (end - start) * mid, ends)[0]
+
 
 def fitted(up, share, room, down):
     """The climbs `up` of a roof that keeps `share` of its own under `room` units of rock: flatter where they are fewer, and come down as far
@@ -114,9 +120,9 @@ def fitted(up, share, room, down):
     return up * less - np.maximum(most * less - rock, 0.0)
 
 
-def rise(f, px, py, F, roof, limit):
+def rise(f, px, py, F, roof, limit, floor=None):
     """Units the roof stands over the plain one, `roof`, at plan points of any shape, `F` the hollow there (negative inside), `limit` the
-    height the rock over it ends at (mesh.roof_limit())."""
+    height the rock over it ends at (mesh.roof_limit()), `floor` the ground's there, if it is known."""
     from bake.cave_shell import mesh
     px, py, F, roof, limit = np.broadcast_arrays(*(np.asarray(row, float) for row in (px, py, F, roof, limit)))
     x, y, depth, out = px.ravel(), py.ravel(), -F.ravel(), np.zeros(px.size)
@@ -129,7 +135,8 @@ def rise(f, px, py, F, roof, limit):
         down = DOWN * share + np.maximum(most - DOWN * share, 0.0) * told
         tight = np.flatnonzero(room < most)
         if len(tight):
-            over = plain[tight] - mesh.heights(f, x[tight], y[tight])[0]
+            ground = mesh.heights(f, x[tight], y[tight])[0] if floor is None else np.broadcast_to(floor, px.shape).ravel()[on][tight]
+            over = plain[tight] - ground
             down[tight] = np.clip(over - CLEAR, 0.0, np.minimum(down[tight], np.maximum(over * TOLD_DOWN, DOWN * share[tight])))
         out[on] = fitted(Roof(f, x, y).read(x, y, depth[on], share)[1], share, room, down)
     return out.reshape(px.shape)

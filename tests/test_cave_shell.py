@@ -12,7 +12,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import play_zones  # noqa: E402
-from bake.cave_shell import checks, formations, mesh, outline, packing, rooms as R, secrets, space, tone, zones  # noqa: E402, packing
+from bake.cave_shell import checks, formations, mesh, outline, packing, rooms as R, secrets, space, step as step_of, tone, zones  # noqa: E402, packing
 from bake.cave_shell.field import BUILT_CEILING, STUB_PAST, StoreyField  # noqa: E402
 from bake.tiles import pack  # noqa: E402
 from bake.cave_shell.query import STAND, CaveQuery  # noqa: E402
@@ -1607,7 +1607,7 @@ class Rules(unittest.TestCase):
                     p.secrets = [("1", R.STEP["south"], "south", other)]
                     if other == "4":
                         p.secrets.append(("4", R.STEP["north"], "north", "1"))
-                    built = mesh.build(StoreyField(p, 0))
+                    built = step_of.built_parts(StoreyField(p, 0), p, 0)
                     tiles = C.from_parts(built)
                     patches = []
                     for key, row, raw in secrets.patches(p, 0):

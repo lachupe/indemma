@@ -21,7 +21,7 @@ SIDE = 8.0
 
 
 def room(centre, stone, tint):
-    return SimpleNamespace(centre=centre, half=HALF, stone=stone, tint=tint, tone="", owner="natural", name="", folk="",
+    return SimpleNamespace(centre=centre, half=HALF, stone=stone, tint=tint, tone="", owner="natural", form="natural", name="", desc="", folk="",
                            overlays={})
 
 

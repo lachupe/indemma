@@ -8,7 +8,7 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import brows, mesh, outline, rooms, secrets, step, ways  # noqa: E402
+from bake.cave_shell import brows, mesh, outline, roofs, rooms, secrets, step, ways  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
@@ -174,7 +174,9 @@ class Brows(unittest.TestCase):
                         without = min(clear(plain, x + off, line + d + by) for by in (-0.25, 0.0, 0.25))
                         mine = clear(parts, x + off, line + d)
                         at = "%s, room of %s: %.2f, without a brow %.2f at %s, %s" % (said, low, mine, without, off, d)
-                        self.assertGreater(mine, min(without, low) - 0.1, at)
+                        # the roof of cut rock comes down from a told height toward the walls (roofs.TOLD_DOWN)
+                        least = min(without, low if "natural" in said else max(low * (1.0 - roofs.TOLD_DOWN), roofs.CLEAR))
+                        self.assertGreater(mine, least - 0.1, at)
 
     def test_a_bare_passage_is_no_higher_than_the_lower_rooms_own_ceiling_on_either_side_of_its_crossing(self):
         """Over the whole way through, but for the lumps of the rock (a natural cave's are the largest) and the climb of a cut roof (roofs.rise())."""

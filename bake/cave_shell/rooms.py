@@ -356,7 +356,7 @@ class Place:
     secrets: list = field(default_factory=list)   # (room, (dx, dy), its direction, other room): an end of a hidden level exit, solid rock here (secrets.py)
     doors: dict = field(default_factory=dict)     # "room:side" -> {leaf, other, clear}: a door of the cave's own rock
     top: float = 2.6                              # how high the rock's top stands over the floor in the map view
-    plain_walls: bool = False                     # its tool-cut walls keep their plain form (blocks.cut())
+    plain_walls: bool = False                     # its tool-cut walls and roofs keep their plain form (blocks.cut())
     voids: list = field(default_factory=list)     # the deathtraps nobody draws (a fall into a shaft): their cells stay open below them
     closings: list = field(default_factory=list)  # (built room, side, (x0, y0, x1, y1), (dx, dy)): rock the shell closes behind a ruined kit (closing_sides())
     outside: dict = field(default_factory=dict)

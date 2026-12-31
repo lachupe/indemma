@@ -31,7 +31,7 @@ def shell(p):
 
 
 def flat_shell(p):
-    with mock.patch.object(roofs, "rise", lambda f, px, py, F, roof, limit: np.zeros(np.shape(px))):
+    with mock.patch.object(roofs, "rise", lambda f, px, py, F, roof, limit, floor=None: np.zeros(np.shape(px))):
         return shell(p)
 
 
@@ -187,7 +187,7 @@ class Roofs(unittest.TestCase):
         f, _parts = shell(p)
         x, y = spots(f, 0.5)
         was = mesh.risen(f, x, y)
-        with mock.patch.dict(fields.FINISHES, finished=dataclasses.replace(fields.FINISHES["finished"], block=0.6)):
+        with mock.patch.dict(fields.FINISHES, finished=dataclasses.replace(fields.FINISHES["finished"], block=0.3)):
             np.testing.assert_array_equal(mesh.risen(StoreyField(p, 0), x, y), was)
 
     def test_a_ceilings_faces_can_be_read_anywhere_on_the_storey(self):
@@ -231,7 +231,10 @@ class Roofs(unittest.TestCase):
             ("The walls, floor, and ceiling are quite smooth.", True),
             ("Polished smooth, the walls, floor, and ceiling are perfectly even.", True),
             ("Dust lies beneath a crack in the otherwise polished ceiling.", True),
+            ("The walls, floor, and ceiling are perfectly square and plumb.", True),
+            ("The ceilings and walls are smooth.", True),
             ("The walls are smooth.", False),
+            ("The square room has a cracked ceiling.", False),
             ("The floor is worn smooth, and the ceiling is cracked.", False),
             ("Here are smooth walls and a high ceiling.", False),
             ("The ceiling arches high overhead, and the walls are extremely smooth.", False),
