@@ -60,3 +60,7 @@ Implemented: nothing
 Validation: seen in made-up rooms at 0eb78f6dbb; the strip is there with and without FIX.2408
 Next action: write the failing test, then end the cap on the side's line
 Blockers / unverified: how it looks in the game
+
+## W4, 31 Dec 2026
+
+Fixed in 98643e7065: the rock's top is cut on the built room's side exactly. Cumulative with 2417: 110 storeys of 75 frames change (cap, hill, walls). Branch fix/cave-shell-bake-1231. Bake steps woken by the branch: 5, 6c, 7k (and what follows them); nothing baked. Map counts: main's bake without mapedit/edhil-workshops, 807 storeys in memory, loose edges 0 before and after, folds 3 before and after.
