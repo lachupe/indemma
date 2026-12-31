@@ -10,12 +10,13 @@ verification: {"scenario": "No opening beside a shut lid, open leaves at the ope
 topic_plan: "self"
 fast_check: "tests/shell_lid_smoke.gd"
 deep_check: "pictures of 782 up and 105261 north"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/lid-covers-hole-1231"
 worktree: "mume3d-bf-2368"
 stage_note: "doors worker, follow-up"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2368", "branch": "fix/lid-covers-hole-1231", "started": "2026-12-31T00:31:16Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "8f3505739b", "verdict": "land", "check": ["shell_lid_smoke"], "source": "<storage>/topics/bugfixing-1230/review-339.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2452 — A lid in a round hole in a cave roof covers only half of it (782 up), and the open stone leaves of 105261 north stand in front of the rock
@@ -57,3 +58,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 31 Dec: the lid part is on fix/lid-alone-1231 @ 8f3505739b (Refs only), gate passed, for the 13:00 bake because way_shape.gd is a bake input. Left: open leaves of 105261 north stand out before the rock (a smoke said 0 out, the picture says otherwise); 19 ways whose opening is shallower than the leaf need a deeper cut (bake); the ladder at 782 runs into the shut lid; the boulder at 8150 looks like a pale flat slab. Never land fix/lid-covers-hole-1231.
+
+## Independent review 2026-12-31 · 8f3505739b · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 8f3505739b
+- verdict: land
+- check: shell_lid_smoke
+- source: <storage>/topics/bugfixing-1230/review-339.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
