@@ -1674,6 +1674,24 @@
    "state": "settled"
   },
   {
+   "id": "land.rim_level",
+   "sees": "on a side where a hand line stands something on a drop's edge, the room's floor holds its level up to the side's line and the land falls beyond it (the user, 2026-12-24, FIX.1455)",
+   "stage": "3 bake Python",
+   "owner": "bake/planes/rim_level.py:held",
+   "record": "data/world/height_fine.bin",
+   "readers": [
+    "bake/planes/planes_region.py",
+    "bake/planes/canyon_planes.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "drawn_check": "bake/verification/checks.py verify_rim_level() (in every bake with the record planes_faces.json rim_level: no dry pit at a point the rule held on the fresh height_fine.bin; points later passes moved are counted)", "guards": [
+    "tests/test_rim_level.py"
+   ],
+   "ticket": "FIX.1455",
+   "state": "settled"
+  },
+  {
    "id": "exit.is_exit",
    "sees": "whether a face of the map is an exit and which rooms it leads to: every <exit> MMapper does not flag NO_EXIT, NO_MATCH (MUME's exits line leaves the way out: a hint) one like any other (FIX.925; the user: \"in general the game supports \\\"no exits\\\" movement ... usually i just did not map the connection\"); its rooms the <to> rooms of the map in the file's order. The side letters of heights.json, the edges, the client's ways and every bake and tool reader ask it; the door of a side from its two faces (FIX.928) sits beside it",
    "stage": "shared rule",
@@ -4082,7 +4100,7 @@
   },
   {
    "id": "face.cover",
-   "sees": "what closes an unfound secret way's window with Discovery on (ADR 0297): the face's own wall continued across the doorway, as the side stage's stretch owner lays it: a course's own pieces laid across the window by the course's own laying to the height of the course beside it (a dry-stone wall's field wall model modules, or its short pieces (field_wall_short) on a run too short for one, rubble only where not even one short piece fits, each with its tint, a hedge's thicket, and in a course of growth or rock one more piece as wide, as high and as deep in the ground as the tallest one beside the window, of the two sides the lower one's, a tree not counted and a rock grown tall on a slope only as high as its width gives: lower_beside(), tall_piece(), FIX.1517; across the gap between the course's standing pieces either side of a hidden way's frame, as wide as that gap past the window where posts stood, its ends filled to the edge: covered_span(), FIX.1519; carried as the cover's `stones` and drawn by SideDraw's own pose and material, FIX.1199 2026-12-19: the stretched block per column of 2026-12-17 read as \"a row of pale cream upright panels\"), a town ring course's own wall model at the wall's one scale, cut to the opening and as deep as the wall or the gate's model, standing from both faces while either is unfound (ring_covers(), FEAT.633), with the room's own kit bay behind it where that room's own kit wall has a gap at the way and the ring's wall does not fill that face's half (the cover's `bay`: own_bays(), WayObject.own_bay()), the owner's kit wall cut to the doorway piece's opening (the window: never the whole piece, never widened or heightened, over no jamb or lintel; pressed flatter in depth where the kit is deeper than its space) and laid in the face's own half of the laid doorway piece (fact doorway.reach), front toward its room, stopping before another face's shown leaf; a course's pieces in the face's own half of the course's drawn depth, so two covered faces make the course's whole depth, the cave shell's rock (the shell holds the hidden way closed itself: nothing drawn over it), else the leaf drawn as a secret's, the `leaf` cover carrying the `word` that screens it: the leaf's own rocks or curtain, else rocks for a made leaf (a door or board someone built) on bare land, decided by the face's own leaf (FIX.1983); nothing where that look is not there, never a stretched kit piece or a plain block (MAPEDIT.1385, 1391, 1410, 1429: \"wtf is this quare block again?\"); a town ring's palisade gap with no gate is closed on the face in the ring's frame by one run of the neighbours' module, stretched along the wall (FIX.1983); on a face with a course of its own the same run stands behind that course (the course cover's `behind`: gap_covers()), and a covered gate side of the ring stands no gate model (city_ring.gate_model_of()), its gap closed like any other; a miniature's own ring stands closed where the gate's face is secret and covered and its way unfound, then shows the gate and its leaf; a secret gate its own room's words name stands as any other (PalisadeRing.hidden_gate(), of_row(), UnfoundGate; GemStand.hang_gates() asks the same)",
+   "sees": "what closes an unfound secret way's window with Discovery on (ADR 0297): the face's own wall continued across the doorway, as the side stage's stretch owner lays it: a course's own pieces laid across the window by the course's own laying to the height of the course beside it (a dry-stone wall's field wall model modules, or its short pieces (field_wall_short) on a run too short for one, rubble only where not even one short piece fits, each with its tint, a hedge's thicket, and in a course of growth or rock one more piece as wide, as high and as deep in the ground as the tallest one beside the window, of the two sides the lower one's, a tree not counted and a rock grown tall on a slope only as high as its width gives: lower_beside(), tall_piece(), FIX.1517; across the gap between the course's standing pieces either side of a hidden way's frame, as wide as that gap past the window where posts stood, its ends filled to the edge: covered_span(), FIX.1519; carried as the cover's `stones` and drawn by SideDraw's own pose and material, FIX.1199 2026-12-19: the stretched block per column of 2026-12-17 read as \"a row of pale cream upright panels\"), a town ring course's own wall model at the wall's one scale, cut to the opening and as deep as the wall or the gate's model, standing from both faces while either is unfound (ring_covers(), FEAT.633), with the room's own kit bay behind it where that room's own kit wall has a gap at the way and the ring's wall does not fill that face's half (the cover's `bay`: own_bays(), WayObject.own_bay()), the owner's kit wall cut to the doorway piece's opening (the window: never the whole piece, never widened or heightened, over no jamb or lintel; pressed flatter in depth where the kit is deeper than its space) and laid in the face's own half of the laid doorway piece (fact doorway.reach), front toward its room, stopping before another face's shown leaf; a course's pieces in the face's own half of the course's drawn depth, so two covered faces make the course's whole depth, the cave shell's rock (the shell holds the hidden way closed itself: nothing drawn over it), else the leaf drawn as a secret's, the `leaf` cover carrying the `word` that screens it: the leaf's own rocks or curtain, else rocks for a made leaf (a door or board someone built) on bare land, decided by the face's own leaf (FIX.1983); nothing where that look is not there, never a stretched kit piece or a plain block (MAPEDIT.1385, 1391, 1410, 1429: \"wtf is this quare block again?\"); a hidden face that cuts a gap in a town ring with no gate standing in it is closed by one run of the neighbours' module, stretched along the wall, whatever wall or leaf the face would otherwise have had (no other cover counts as closing the gap; only the cave shell's own rock stands instead, and a heap of rock (the `rocks` leaf) in a face with a wall of its own stays, being drawn and filling the gap); on a face with a course of its own the same run stands behind that course (the course cover's `behind`), and a kit wall of its own stays in front of the run (the run's `bay`) unless the run fills the face's half; a run that does not fit the way's window is listed in the step's report and not laid (gap_covers(), FIX.1983); and a covered gate side of the ring stands no gate model (city_ring.gate_model_of()), its gap closed like any other; a miniature's own ring stands closed where the gate's face is secret and covered and its way unfound, then shows the gate and its leaf; a secret gate its own room's words name stands as any other (PalisadeRing.hidden_gate(), of_row(), UnfoundGate; GemStand.hang_gates() asks the same)",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_pieces.py:cover_of",
    "record": "data/world/ways.json.gz#sides (faces.*.cover, written with faces.*.wall by bake/ways/way_records.py:set_walls, which refuses a cover that is not the face's wall or a covered face without one; the edge step writes only faces.*.covered)",
@@ -14007,6 +14025,29 @@
    "state": "open"
   },
   {
+   "id": "land.canyon_floor",
+   "sees": "how deep a canyon's room lies: as deep as its words under its rim, but a room where a walked path crosses goes down some only (one unit under the path's lower room, CROSSING_DIP, to be seen by the user), is never the canyon's deepest room, and has a bank of a storey beside it where the land across is lower",
+   "stage": "3 bake Python",
+   "owner": "bake/land/landform_field.py:canyon_sinks",
+   "record": "landform_groups.json trench[].rooms[].crossing (the path's rooms outside, bake/surface/land_trench.py crossings()) and depth; world.json heights.canyons walks_broken; heights.json rooms[].floor",
+   "readers": [
+    "bake/land/room_heights.py:room_heights",
+    "bake/planes/canyon_planes.py:canyon_step",
+    "bake/side_plan/closed_sides.py:canyon_wall_sides",
+    "bake/verification/checks.py:verify_canyon_walks"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_canyon_body.py",
+    "tests/test_canyon_walls.py",
+    "tests/test_closed_sides.py"
+   ],
+   "drawn_check": "bake/verification/checks.py canyon_walks reports, and does not stop the bake on, each walk of a crossed canyon over its limit that was within it before the sink. After baking look at 120469 and at 6246 with 6247.",
+   "ticket": "FIX.1400; ADR 0451 (the user, 2026-12-21: \"drop the height by some, but not awfully much\")",
+   "state": "open"
+  },
+  {
    "id": "world.gzip",
    "sees": "the same world JSON text gives the same gzip bytes from a given writer. The header has zero modification time and no filename. Python writers use the shared gzip writer. Godot's gzip compression already uses zlib's zero-time, nameless header.",
    "stage": "world files",
@@ -23303,6 +23344,27 @@
    ],
    "drawn_check": "tests/command_state_smoke.gd (each state's button, mark and words)",
    "ticket": "FEAT.719",
+   "state": "settled"
+  },
+  {
+   "id": "cave.door_tone",
+   "sees": "the tone of the stone filling a rock door's arch in a cave: the tone of the wall round it",
+   "stage": "bake: cave shell",
+   "owner": "bake/cave_shell/secrets.py:door_tone",
+   "record": "cave_shell.bin doors[\"room:direction\"].tone",
+   "readers": [
+    "src/shared/map/tile_store.gd",
+    "src/runtime/rooms/rock_mass.gd",
+    "src/runtime/rooms/way_looks/way_looks.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell_blocks.py",
+    "tests/heap_door_smoke.gd"
+   ],
+   "drawn_check": "tests/heap_door_smoke.gd (a leaf's tint is its room's wall tint times the door's tone)",
+   "ticket": "FIX.2325",
    "state": "settled"
   }
  ],

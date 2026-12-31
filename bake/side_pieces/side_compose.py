@@ -137,6 +137,13 @@ HOLLOW_GROUND = (
     r"|\s+(?:of|in|on|to|at|for|from|by|with|within|between|amongst|among|under|underneath|beneath|near|behind|below|here|there|as|where|which"
     r"|that|while|and|or|but|a|is|are|was|has|have|itself|far|completely|make|contains|gives|seems?|lie|lies|lying|sits|offers|provides|suggests"
     r"|continues|stretches|covered|surrounded|hidden|close|affording|tangling|trickling|northwards|stands|opens|the|north|south|east|west)\b)")
+NATURAL_GROUND = r"(?:rock(?:s|y)?|cliffs?(?:[- ]walls?)?|bluffs?|banks?|ledges?|limestone|sandstone|granite|shale|bedrock|earth|soil|dirt|ground|hills?|scarp)"
+BUILT_THING = (r"(?:walls?|stonework|masonry|battlements?|buildings?|house|dwellings?|towers?|castles?|stairs?|stairway|staircase|steps|arch(?:es|way)?"
+               r"|bridges?|ruins?|remains|remnants|columns?|pillars?|gates?|fences?|bricks?)")
+CRUMBLING_GROUND = re.compile(r"\bcrumbl\w+(?=,?\s+(?:(?:dark|black|grey|gray|red-brown|brown|white|dry|steep|sheer|bare|exposed|solid|formerly|old|the|and)[\s,-]+){0,3}"
+                              r"(?:%s|stone)\b(?![\s-]+%s\b))" % (NATURAL_GROUND, BUILT_THING))
+GROUND_CRUMBLING = re.compile(r"\b(%s(?:\s+(?:edges?|faces?|sides?))?,?\s+(?:(?:is|are|was|were|has|have|been|seems?|appears?|looks?|mostly|partly|partially|to|be|also|now|which"
+                              r"|broken|cracked|loose|dry|tan|and)\s+){0,4})crumbl\w+(?![\s,]+%s\b)" % (NATURAL_GROUND, BUILT_THING))
 WORD_KINDS = [
     ("crevice", r"crevices?|chasms?|ravines?|fissures?|gorges?|canyons?|crevasses?"),
     ("cliff_face", r"cliffs?|precipices?|escarpments?|sheer"),
@@ -302,6 +309,10 @@ def built_enclosing(text):
     return False
 
 
+def built_said(text):
+    return GROUND_CRUMBLING.sub(r"\1", CRUMBLING_GROUND.sub("", text))
+
+
 def is_place(room):
     text = side_words.without_clauses(room.get("text"), words.ELSEWHERE)
     return bool(BUILT_PLACE.search(text) or (built_enclosing(text) and built_enclosing((room.get("text") or "").lower())))
@@ -324,7 +335,7 @@ def place_courses(rooms):
             r = rooms[rid]
             todo.extend(at[c] for c in ((r["x"] + dx, r["y"] + dy, r.get("z", 0)) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) if c in at)
         text = " ".join(side_words.without_clauses(rooms[r].get("text"), words.ELSEWHERE) for r in sorted(group))
-        named = next((k for k, rx in WORD_RES if k in BUILT and rx.search(text)), "")
+        named = next((k for k, rx in WORD_RES if k in BUILT and rx.search(built_said(text))), "")
         course = (named, "words") if named else (pick(PLACE_KINDS, min(group), "place"), "place")
         out.update({rid: course for rid in group})
     return out
@@ -334,7 +345,7 @@ def sentences_for(room, side, without=None):
     """The room's words about `side`, lower case (cb.side_sentences(): of a sentence naming it, only the clauses that do), and the sentences that
     say what encloses the whole place ("A six feet high stone wall completes the enclosure", 110450's court): they name every side (a farm court
     is one walled place, not a side of each kind). `without` leaves out the clauses it matches."""
-    return side_words.side_sentences(room.get("text"), side, ENCLOSING, without)
+    return built_said(side_words.side_sentences(room.get("text"), side, ENCLOSING, without))
 
 
 def opposite(side):

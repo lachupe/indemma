@@ -31,6 +31,20 @@ def small_kind(finish, door=False):
     return {"way": SMALL_KIND, "size": ws.size(SMALL_KIND)}
 
 
+def worded_slope(placed):
+    return str(placed.get("way", "")) == "slope" and str(placed.get("way_origin", "")) == "words" and not placed.get("way_door", False)
+
+
+def small_slope(run):
+    return {"way": "slope", "size": (F(ws.hole_row(SMALL_KIND)["width"]), F(run + float(ws.hole_row("slope")["front"])))}
+
+
+def slope_runs():
+    shortest = float(ws.hole_row(SMALL_KIND)["depth"])
+    longest = float(ws.size("slope")[1]) - float(ws.hole_row("slope")["front"])
+    return [round(shortest + HOLE_STEP * k, 2) for k in range(int((longest - shortest) / HOLE_STEP + 0.001), -1, -1)]
+
+
 def small_plate_reach():
     most = 0.0
     for small in (small_kind(ws.FINISH_NATURAL), small_kind(ws.FINISHED)):
@@ -164,6 +178,18 @@ def fit_on(plate, placed, small_way=None, own=None, dry=None, frame=rs.UNIT):
     return shrunk
 
 
+def fit_slope(plate, placed, own, dry=None, frame=rs.UNIT):
+    longest = None
+    for run in slope_runs():
+        fitted = fit_on(plate, placed, small_slope(run), own, dry, frame)
+        if str(fitted["plate_fit"]) == NOWHERE:
+            continue
+        if clear_at(fitted, tuple(F(v) for v in frame.in_plan(fitted["at"])), frame):
+            return fitted
+        longest = longest or fitted
+    return longest or own
+
+
 def channel_of(layout, rid):
     entry = layout.plate(rid)
     return entry.get("channel") if isinstance(entry, dict) else None
@@ -201,4 +227,8 @@ def fit_on_plate(layout, rid, placed, finish, walls=None, keep=None):
     fitted = fit_once(plate, placed, dry, frame)
     if str(fitted["plate_fit"]) != NOWHERE:
         return fitted
+    if worded_slope(placed):
+        sloped = fit_slope(plate, placed, fitted, dry, frame)
+        if str(sloped["plate_fit"]) != NOWHERE:
+            return sloped
     return fit_on(plate, placed, small_kind(finish, bool(placed.get("way_door", False))), fitted, dry, frame)

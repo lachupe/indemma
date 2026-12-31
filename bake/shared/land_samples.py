@@ -160,3 +160,9 @@ def sampled_at(sampler, x, z):
 
 def _lerp(a, b, t):
     return a + (b - a) * t
+
+
+def canyon_rim(across, bed, depth, crossing):
+    if across is None:
+        return bed + depth
+    return np.maximum(across, bed + np.minimum(depth, grid.STEEP_MIN)) if crossing else across

@@ -21,7 +21,6 @@ Reads the world's own files (ways.json.gz, edges.json.gz, cave_shell.bin) and th
 The census is the gate (FIX.795 step 7): the three classes' room counts and the rooms whose plate holds the opening nowhere are held against
 the ceilings in tests/way_plate_ratchet.json ("most": opening_off_plate, arrow_buried, piece_into_neighbour, plate_nowhere), which only fall
 (a ceiling rises only by the user's word); the command exits 1 above one, and tests/test_vertical_ways_census.py runs it over data/world.
-The report-only band lines of data/count_bands.json (vertical_ways_*) stay as the landed record.
 """
 from __future__ import annotations
 
@@ -229,15 +228,6 @@ def over(out, held):
     return [(k, counts[k], held[k]) for k in GATED if counts[k] > held[k]]
 
 
-def bands(counts):
-    """The report-only band lines of data/count_bands.json, one a class: never a failure."""
-    from bake.shared import count_bands
-    say = "vertical ways %s: %d rooms"
-    return [count_bands.check("vertical_ways_opening_off_plate", counts["opening_off_plate"], say % ("opening_off_plate", counts["opening_off_plate"]))[1],
-            count_bands.check("vertical_ways_arrow_buried", counts["arrow_buried"], say % ("arrow_buried", counts["arrow_buried"]))[1],
-            count_bands.check("vertical_ways_piece_into_neighbour", counts["piece_into_neighbour"], say % ("piece_into_neighbour", counts["piece_into_neighbour"]))[1]]
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--world", default=os.path.join(ROOT, "data", "world"), help="the folder of ways.json.gz, cave_shell.bin and edges.json.gz")
@@ -252,8 +242,8 @@ def main(argv=None):
         print(json.dumps(out, indent=1))
         return 1 if any(args.gate or k in failing() for k, _n, _m in over(out, ceilings())) else 0
     print("vertical ways census: %d ends (%d in shell rooms, %d in plated rooms), %.1f s" % (out["ends"], out["shell_ends"], out["plated_ends"], out["seconds"]))
-    for line in bands(out["counts"]):
-        print("  " + line)
+    for c in CLASSES:
+        print("  vertical ways %s: %d rooms" % (c, out["counts"][c]))
     print("  opening_off_plate of which the plate holds the opening nowhere: %d rooms" % out["holds_nowhere"])
     for c in CLASSES:
         ids = sorted({r["room"] for r in out["rows"] if r["class"] == c}, key=lambda s: (len(s), s))

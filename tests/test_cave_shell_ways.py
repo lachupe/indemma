@@ -399,6 +399,21 @@ class Found(unittest.TestCase):
         rows = {key: row for key, (row, _parts) in got.items()}
         self.assertEqual(set(secrets.drawn(rows, lambda _key: True)), {"2:west+1:up"})
 
+    def test_two_level_ways_of_a_room_have_a_joint_patch_that_holds_neither_shut(self):
+        p = self.passage("", (0.0, 0.0))
+        p.links = []
+        p.secrets = [("1", R.STEP["east"], "east", "2"), ("1", R.STEP["north"], "north", "9")]
+        r = p.rooms["1"]
+        self.assertIn((("1", "east"), ("1", "north")), secrets.wanted(p, 0))
+        got = patches_of(p, StoreyField(p, 0))
+        rows = {key: row for key, (row, _parts) in got.items()}
+        self.assertEqual(set(secrets.drawn(rows, lambda _key: True)), {"1:east+1:north"})
+        eye = np.array([r.centre[0], r.floor + 1.2, -r.centre[1]])
+        for word in ("east", "north"):
+            x, y = R.side_point(r, R.STEP[word])
+            past = np.array([x, r.floor + 1.2, -y])
+            self.assertFalse(self.crossed(got["1:east+1:north"][1], eye, past), word)
+
     def test_a_joint_patch_of_two_rooms_keeps_a_way_not_found_shut(self):
         p = self.passage("up", (5.5, 5.0), keep=True, chamber=True)
         p.links = []
