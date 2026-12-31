@@ -68,3 +68,7 @@ Correction to the note above: the land does stand over some finds. Of 155 measur
 ## Note 2026-12-31
 
 Second look of the review at 226107b5d5: ACCEPT, F1 to F6 closed. Landing gate passed on 226107b5d5. Final measurement (finds-5.log, walks with a step each 0.4 s): nothing standing after 56 of 106 changes, 100 before; longest gap 15.0 s (17.4 before), median of the timed gaps 3.5 s over 6 (1.6 s over 12 before). The 48 of 106 noted earlier was measured before drawn land counted as cover. On Moria's storey -3 finished work is refused one after another because its land lies over a newer find, so the surroundings stay away for up to 15 s there; that needs the land made faster (PERF.319). The floor of the room entered is not later than before: Moria median 82 ms before, 47 ms now, over 79 steps (floor-before.log, floor-after.log). Lands together with PERF.319 on perf/319-land-parts-1231, merged with integration/bake-1231, because both files conflict with the bake branch.
+
+## Note 2026-12-31
+
+Sent to land after the bake: perf/319-land-parts-1231 @ aff8c7c03756406ecddb0b04b4028b05be195b13, merged with integration/bake-1231; 13 of 13 tests pass on the merged code with main's store list. The landing gate on this tip is left to the landing.
