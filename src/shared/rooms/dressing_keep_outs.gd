@@ -14,6 +14,7 @@ const BARK_GAP: float = 0.1
 const CROWN_BASE: float = 0.45
 const HEAD_ROOM: float = 2.5
 const LIFT_MOST: float = 2.0
+const MALLORN_RAISE: float = 1.15
 
 var roads: Dictionary = {}
 var kept_clear: Array[Rect2] = []
@@ -200,6 +201,10 @@ func under_a_roof(group: String, at: Transform3D, light: bool) -> bool:
 				and in_the_way(deck_spot(point, flet["middle"], flet["dims"]), trunk_radius(NatureKit.height_of(group, light) * at.basis.x.length()), flet["ladder"]):
 			return true
 	return through and lift_needed(group, at, light) > LIFT_MOST
+
+static func raised_mallorn(at: Transform3D) -> Transform3D:
+	at.basis.y *= MALLORN_RAISE
+	return at
 
 func lift_needed(group: String, at: Transform3D, light: bool) -> float:
 	var crown: float = PiecePlacer.footprint(group, maxf(at.basis.x.length(), at.basis.z.length()), light)
