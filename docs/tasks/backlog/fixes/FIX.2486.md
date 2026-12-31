@@ -12,36 +12,37 @@ verification: {}
 # FIX.2486 — A bridge over a cave's open water stands between full walls: its long sides hide the water (13361, 13367)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-31, asked "may I start on the bridge walls, on a separate branch and without an extra bake?" answered "Continue".
+Outcome: from the decks of 13361 and 13367 the water of 13386 is seen as one stretch. Silverwork, chains, lamps and the panel are not in it.
+Depends on: MAPEDIT.1813 (landed, its visual acceptance waits on this).
+Constraints: ADR 0610 (the sides of the cut are rock, open only where the hollow goes on); FIX.1700 (a roofed span keeps its walls); the next planned bake only.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the side's closure, bake/room_rules/side_records/boundary.py open_span(); the rock beside the deck, cave.deck_over_water
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From 13361 looking north and from 13367 looking south the water of 13386 is seen past the rail, with no wall across it.
+- From 13386 looking north and south no flat wall stands across the channel over the decks.
+- No look from the decks ends on nothing, and none reaches the grotto 13385 or a hidden way.
+- Every other bridge keeps its sides (112622 over a flooded corridor among them).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests.test_open_span_sides; tests.test_cave_shell_corners and open_rock_sights_smoke once the rock changes; a look in the baked game.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The decks get the walls of an ordinary closed room side: open_span() opens a bridge's long sides only under the open sky.
+- Taking the walls off is not enough. Rays from both decks through the landed rock (storage/topics/edhil-1230/decks_sides_rays2.py, 700 a side):
+  82 to 98% end within 1 unit past the side, at most 2% meet the water, 1.1 to 2.7% end on nothing, nearly all in the top 0.2 units.
+- Reach of the wall rule on the landed world: 13361 and 13367 only.
+- OPEN, the architect's: whether the rock beside a deck opens where the water goes on. It changes ADR 0610, decision 2.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-31
+Commit: fix/edhil-deck-sides-1231 @ 2cd39a6153, WIP
+Implemented: the wall half, open_span() over open water underground
+Validation: test_open_span_sides (9) and seven neighbouring edge and room fact modules pass; no gate, no bake, no picture
+Next action: the architect decides on the rock
+Blockers / unverified: the wall half alone shows rock instead of masonry; do not land it alone
