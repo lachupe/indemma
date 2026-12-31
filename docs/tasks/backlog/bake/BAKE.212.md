@@ -78,3 +78,7 @@ In study/drag-real.py and drag-real.log the original production chunk of 4096 to
 ## Packed replay on the combined branch, 2026-12-26
 
 On 9ad118704c, reran tiles_task with five saved real storeys (bear cave, Goblin-town, Moria, Old-mine and Troll Caves). All 49 packed tiles matched the reference cave_shell.bin and cached task results exactly, including triangle counts, folds and loose edges. Five resume and per-room tests also passed. Arch evidence in ~/mume/storage/topics/performance-laptop-1226/build/{cave-replay.run,resume.log,checkrim.log,outline.log}. Coordinator request 6c9d4393c446. The complete file, openings and whole-step time and memory remain package checks.
+
+## Closing reason 2026-12-31
+
+Overtaken by BAKE.236 (f2ccfe4aca), which measures only near the outline. Not done: sharing the search between floor and ceiling.
