@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedit and map fixes"
 verification: {"visual": "Standing on the bridge in 5110 the fissure under it is dark and deep, with no floor"}
 topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures of 5110"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
+stage: "in-progress"
+branch: "fix/fissure-floor-0101"
+worktree: "mume3d-me-greathedge"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-greathedge", "branch": "fix/fissure-floor-0101", "started": "2026-12-31T23:16:46Z"}
 ---
 
 # FIX.2499 — A flat land floor lies under the Fissure bridge 5110 where the room has a chasm
