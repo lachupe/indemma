@@ -82,7 +82,7 @@ func drawn_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		var placed: Dictionary = RoomLayout.placed_ways(catalogue, overlay, room, [], cache)
 		for direction: String in ["up", "down"]:
 			var planned: Dictionary = (placed.get(direction, {}) as Dictionary).get("ground_way", {})
-			if not planned.is_empty():
+			if not planned.is_empty() and not ModelTop.way_in_room(catalogue, room, direction).is_finite():
 				todo.append([str(planned.get("builder", "")), planned, "exit|%s|%s" % [planned["lo"], planned["hi"]]])
 		for piece: Dictionary in PathClimbPieces.pieces(catalogue, overlay, room):
 			todo.append([room, piece["way"], "path|%s|%d" % [room, int(piece["side"])]])
