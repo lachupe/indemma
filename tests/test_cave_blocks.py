@@ -137,6 +137,14 @@ class Blocks(unittest.TestCase):
         way = np.array([[1.0, 0.0]])
         self.assertLessEqual(float(blocks.solid(hollow, np.array([0.0]), np.array([0.0]), way)[0]), 0.25)
 
+    def test_new_points_keep_apart_however_many_meet(self):
+        made = np.random.default_rng(5).uniform(0.0, 0.6, (400, 3))
+        kept = made[blocks.apart(np.array([[0.3, 0.3, 0.3]]), made)]
+        far = np.linalg.norm(kept[:, None] - kept[None], axis=2) + np.eye(len(kept))
+        self.assertGreater(len(kept), 10)
+        self.assertGreaterEqual(float(far.min()), blocks.CLOSE)
+        self.assertGreaterEqual(float(np.linalg.norm(kept - 0.3, axis=1).min()), blocks.CLOSE)
+
     def test_faces_are_the_same_whatever_is_asked_with_them(self):
         at = np.random.default_rng(3).uniform(0.0, 20.0, (400, 3))
         whole = blocks.Blocks(at).faces(at)[1]

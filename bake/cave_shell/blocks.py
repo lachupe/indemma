@@ -159,13 +159,11 @@ def snapped(rock, at, tri, on, free, still):
 
 def apart(at, made):
     """Which of the points `made` lie farther than CLOSE from the points of `at` and from those of `made` before them: any two so close share
-    a cell of one of eight grids shifted by half a cell, and each is held against the first point of its cells."""
+    a cell of one of eight grids shifted by half a cell, and only the first point of a cell is taken."""
     whole, kept = np.concatenate([at, made]), np.ones(len(made), bool)
     for shift in np.ndindex(2, 2, 2):
         _cells, first, which, _count = distinct(np.floor(whole / (2.0 * CLOSE) + np.array(shift) / 2.0).astype(np.int64))
-        head = first[which]
-        near = (head != np.arange(len(whole))) & (np.linalg.norm(whole - whole[head], axis=1) < CLOSE)
-        kept &= ~near[len(at):]
+        kept &= first[which][len(at):] == np.arange(len(at), len(whole))
     return kept
 
 
@@ -234,11 +232,12 @@ def turned_edges(rock, at, tri, part):
         gain[on] = [0.0] * len(on) if not len(on) else (
             np.abs(rock.faces((at[a[on]] + at[b[on]]) / 2.0)[1] - (deep[a[on]] + deep[b[on]]) / 2.0)
             - np.abs(rock.faces((at[c[on]] + at[d[on]]) / 2.0)[1] - (deep[c[on]] + deep[d[on]]) / 2.0))
-        taken, turn = np.zeros(len(tri), bool), []
+        taken, laid, turn = np.zeros(len(tri), bool), set(), []
         for k in np.argsort(-gain, kind="stable"):
             if gain[k] <= TURN_GAIN:
                 break
-            if not (taken[of[one[k]]] or taken[of[other[k]]]):
+            if not (taken[of[one[k]]] or taken[of[other[k]]] or tuple(spread[k]) in laid):
+                laid.add(tuple(spread[k]))
                 taken[of[one[k]]] = taken[of[other[k]]] = True
                 turn.append(k)
         if not turn:
