@@ -123,3 +123,7 @@ The version that decided the levels in step 8t is not landed: it reached into th
 ## Decisions and evidence
 
 2026-12-29, Bugfixing: HELD OUT of the 13:00 bake; work kept on fix/1937-wall-holds-drop-1229. A trial bake showed: (1) 116587 west, the side this ticket was opened for, is not levelled (lift 4.6 before and after), cause not looked at; (2) 34378 west is levelled although a stair from 34341 climbs there, and the stair then ends under a ceiling (storage/topics/bugfixing-1224b/1228j-trial-sheet.png). 37 sides are levelled over the map, all joined to a neighbour at another height, so "no way through" cannot be the rule. Proposal: keep the bank where the room has no exit of its own over that side but a way comes in (exactly 34378 west and 113711 west). Dry count: joint-1228b-findings.md.
+
+## Note 2026-12-31
+
+31 Dec, D6: nothing built. Bank half is bake side; reviewed build on fix/1937-wall-cover-1227 conflicts with bake-1231 and is still held (34378 stair; 116587 west not levelled, lead: edge 96672:east|116587:west). Bridge end stays with FIX.2043.
