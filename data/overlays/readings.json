@@ -9384,8 +9384,9 @@
 		},
 		"mume:10803936": {
 			"curated": true,
-			"suppress": ["bench"],
+			"suppress": ["bench", "notice"],
 			"hand": [
+				{"prop": "notice", "pieces": ["made_notice_board"], "anchor": "floor", "at": [-6.0, 0.0], "facing": 90.0, "height": 1.8, "tint": "none", "evidence": "FIX.2458, Outdoor Meeting Grounds 1757. Keep the Board of the Free Peoples facing the benches on the west paving, clear of the parapet at -6.7 m."},
 				{"prop": "bench", "pieces": ["forlond_meeting_bench"], "anchor": "floor", "at": [0.0, 4.4], "facing": 180.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1757 Outdoor Meeting Grounds, 2026-12-26): \"Benches are arranged here in a circle for the townspeople so they can discuss important issues.\""},
 				{"prop": "bench", "pieces": ["forlond_meeting_bench"], "anchor": "floor", "at": [-3.5, 3.1], "facing": 135.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1757 Outdoor Meeting Grounds, 2026-12-26): \"Benches are arranged here in a circle for the townspeople so they can discuss important issues.\""},
 				{"prop": "bench", "pieces": ["forlond_meeting_bench"], "anchor": "floor", "at": [-4.4, -0.4], "facing": 90.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1757 Outdoor Meeting Grounds, 2026-12-26): \"Benches are arranged here in a circle for the townspeople so they can discuss important issues.\""},
