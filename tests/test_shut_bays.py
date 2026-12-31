@@ -175,6 +175,21 @@ class ShutBays(unittest.TestCase):
                 self.assertTrue(any(abs(joist["origin"][0] - at) < 0.01 for at in studs), f"{name}: {joist['key']} over no stud")
         self.assertGreater(seen, 40)
 
+    def test_a_shut_homes_front_rail_runs_past_where_the_door_stood(self):
+        seen = 0
+        for name, house in kit_houses().items():
+            if "shut" not in house or "rooms" not in house:
+                continue
+            dropped = {key for twin in house["shut"] for key in twin.get("drops", [])}
+            for leaf in (p for p in house["placements"] if p["part"] == "door_leaf" and p["key"] in dropped):
+                for rail in (p for p in swapped(house) if p["part"] == "home_timber" and p["size"][0] > p["size"][1] and p["origin"][1] < leaf["size"][1]):
+                    beside, out = shut_bays.aside(leaf, rail)
+                    if abs(out) > 0.5 or rail.get("roll"):
+                        continue
+                    seen += 1
+                    self.assertLess(abs(beside) + leaf["size"][0] / 2, rail["size"][0] / 2, f"{name}: {rail['key']} stops at the doorway")
+        self.assertGreater(seen, 0)
+
     def test_every_design_without_a_shut_wall_says_why(self):
         bare = {path.stem for path in (KIT / "plain").glob("*.json") if "shut" not in json.loads(path.read_text(encoding="utf-8"))}
         self.assertEqual(sorted(bare), sorted(NO_SHUT_WALL))

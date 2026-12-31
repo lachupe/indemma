@@ -633,12 +633,15 @@ class Build:
             self.beam(f"strut{hand}", side, (hand * half * 0.55, look.high + 0.05), (hand * half * 0.3, look.high + self.rise * 0.62), 0.15, 0.14)
         self.beam("collar", side, (-half * 0.42, look.high + self.rise * 0.58), (half * 0.42, look.high + self.rise * 0.58), 0.17, 0.18)
         if side == self.front:
-            self.beam("rail-l", side, (-half + 0.1, 1.35), (-1.6, 1.35), 0.15, 0.13)
-            self.beam("rail-r", side, (1.6, 1.35), (half - 0.1, 1.35), 0.15, 0.13)
+            self.front_rail("rail-l", -half + 0.1, -1.6)
+            self.front_rail("rail-r", 1.6, half - 0.1)
             return
         for hand in (-1, 1):
             self.beam(f"post{hand}", side, (hand * half * 0.36, 0.4), (hand * half * 0.36, look.high), 0.2, 0.15)
             self.beam(f"brace{hand}", side, (hand * (half - 0.1), look.high - 1.1), (hand * half * 0.4, look.high - 0.1), 0.15, 0.13)
+
+    def front_rail(self, name: str, start: float, end: float) -> None:
+        self.beam(name, self.front, (start, 1.35), (end, 1.35), 0.15, 0.13)
 
     def long_frame(self) -> None:
         look = self.look
@@ -924,6 +927,10 @@ def shut_front(build: Build, way: list[str], rows: list[dict]) -> list[dict]:
         stands = {row["key"] for row in flanked.rows}
         drops = [row["key"] for row in opened.rows if row["key"] not in stands]
         drops += [row["key"] for row in rows if "/door/" in row["key"] and not row["key"].startswith(f"{seed}/door/")]
+        halves = [row["key"] for row in rows if row["key"].rpartition("/")[2] in ("rail-l", "rail-r")]
+        if halves:
+            shut.front_rail("rail", -look.depth / 2 + 0.1, look.depth / 2 - 0.1)
+            drops += halves
     held = {row["key"] for row in rows}
     drops = [key for key in drops if key in held]
     first = f"{seed}/door/shut"
