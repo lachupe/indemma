@@ -348,3 +348,7 @@ Unchanged inputs in a release: package win1300-1220 ran the steps 2, 3, 5, 6e, 6
 ## Audit 2026-12-30
 
 The title is met: an unchanged resume of package wide1230 (attempt 5) replayed every step in 52 s. Not met is the target carried over from FEAT.163 and FEAT.223, that a one-room hand edit costs about 6 to 8 minutes: attempt 8 took 1200 s after a hand layout change. BAKE.241 cuts step 5 for a changed land_hand.json line; the whole-map passes of 3l, 5h, 7s and 8 remain.
+
+## Closing reason 2026-12-31
+
+Met: an unchanged bake replayed in 52 s (wide1230, attempt 5, 30 December). The wish for a one-room edit (the user: "could we only rebake the area that changed AND the input that changed?") goes on in BAKE.115 and BAKE.241.
