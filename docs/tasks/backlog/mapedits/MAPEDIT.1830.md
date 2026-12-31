@@ -6,7 +6,10 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Patchy damp cellar, mottled mortar laboratory and seeping cracks in the hall. Preserve exits and beams."}
+topic_plan: "self"
+fast_check: "Compare wall and opening coverage, hidden links, collision and materials for all three rooms."
+deep_check: "Check whole rooms and approaches on matching world data after review."
 ---
 
 # MAPEDIT.1830 — Tharbad sewers — damp and cracked walls in the Muddy Cellar, laboratory and assassins’ hall
