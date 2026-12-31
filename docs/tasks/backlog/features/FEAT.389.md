@@ -52,3 +52,7 @@ One session owns a coherent batch and resumes the same named package. A clean te
 ## Handoff / resume
 
 Coordinator selects the first normal package and records three observations before handing off the skill ticket.
+
+## Closing reason 2026-12-31
+
+The three observations of the pilot are recorded; the follow-up FEAT.392 is done.
