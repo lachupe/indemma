@@ -74,6 +74,7 @@ static func strewn_slot(room: MapRoomView, spec: Dictionary, taken: Array[Vector
 	if not memo.has(memo_key) and not on_sides.is_empty() and not on_sides.has(true):
 		memo[memo_key] = [[], 0]
 	if not memo.has(memo_key):
+		var t0: int = Time.get_ticks_usec()
 		var foot: float = float(spec.get("footprint", 0.5))
 		var half: float = Grid.SIZE / 2 - foot
 		var seed: int = seed_of(key, {"id": base})
@@ -84,6 +85,7 @@ static func strewn_slot(room: MapRoomView, spec: Dictionary, taken: Array[Vector
 			(func(p: Vector2) -> float: return 1.0 if field.depth_at(p.x, p.y) >= foot else 0.0) if field != null else Callable())
 		var clear: Array = [] if field != null or area.indoor else [PiecePlacer.clear_of(area, Vector2.ZERO)]
 		var poses: Array = PiecePlacer.place(surface, clear, row, PiecePlacer.amount(PiecePlacer.LITTERED), seed)
+		print("LAP strewn poses %s %d %.1f" % [base, poses.size(), (Time.get_ticks_usec() - t0) / 1000.0])
 		memo[memo_key] = [hash_order(poses, seed + 9), 0]
 	var held: Array = memo[memo_key]
 	var poses: Array = held[0]
@@ -115,7 +117,10 @@ static func hash_order(poses: Array, salt: int) -> Array:
 
 static func room_for(room: MapRoomView, sides: Array[Dictionary], spec: Dictionary, firm: Array[Vector3], rng: RandomNumberGenerator,
 		side: int, toward: String, item: Dictionary, key: String, memo: Dictionary) -> Dictionary:
+	var t0: int = Time.get_ticks_usec()
 	var slot: Dictionary = PropSlots.find_slot(room, sides, spec, firm, rng, side, toward)
+	if Time.get_ticks_usec() - t0 > 3000:
+		print("LAP room_for find_slot %s %.1f" % [item["id"], (Time.get_ticks_usec() - t0) / 1000.0])
 	var cave_floor: bool = CaveRoomField.of(room) != null and strews(spec)
 	if slot.is_empty() and (item.has("counted") or bool(of(item)["stated"]) or cave_floor) and str(spec.get("place", "edge")) != "water":
 		if PropSlots.hangs(spec) and not bool(spec.get("holds", false)):

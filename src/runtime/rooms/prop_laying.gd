@@ -362,6 +362,7 @@ func _lay_item(index: int, until: int) -> bool:
 		if not slot.is_empty():
 			spec = NamedTrees.standing_at(spec, TreeStand.PAIR)
 			PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
+	var t1: int = Time.get_ticks_usec()
 	if slot.is_empty():
 		var rng := RandomNumberGenerator.new()
 		rng.seed = PropPlan.slot_seed(key, item)
@@ -383,6 +384,8 @@ func _lay_item(index: int, until: int) -> bool:
 				FrameBudget.end(&"props.slot")
 				return false
 			slot = PropSlots.spaced_slot(room.id, catalogue, overlay, room, sides, kind, spec, stand.around(taken, spec), rng, PropPlan.slot_seed(key, item), side, toward, spaced_memo)
+		if Time.get_ticks_usec() - t1 > 5000:
+			print("LAP first search %s %.1f" % [item["id"], (Time.get_ticks_usec() - t1) / 1000.0])
 		if centred and not slot.is_empty():
 			PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
 		if tree and slot.is_empty():
@@ -397,6 +400,8 @@ func _lay_item(index: int, until: int) -> bool:
 			if not cleared.is_empty() and (slot.is_empty() or PropSlots.on_named_side(cleared, toward)):
 				slot = cleared
 				PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
+	if Time.get_ticks_usec() - t1 > 5000:
+		print("LAP slot in all %s %.1f" % [item["id"], (Time.get_ticks_usec() - t1) / 1000.0])
 	var flank: Dictionary = stand.awaited(items, item) if on_host.is_empty() and not floats and place_kind in PropAmounts.STREWN_PLACES and not measured else {}
 	if not flank.is_empty():
 		slot = stand.between(slot, spec, toward, flank, taken, firm)
