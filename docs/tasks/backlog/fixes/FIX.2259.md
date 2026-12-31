@@ -6,24 +6,28 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit track"
+verification: {"scenario": "At 1683 at noon from above the leaf and the wave right of the pillar show no dark dots, and from near the ornament still reads"}
+topic_plan: "self"
+fast_check: "lane_bend_smoke"
+deep_check: "two pictures of 1683 noon: orbit 0:1.1:14 and close"
 ---
 
 # FIX.2259 — Black specks on the Grey Havens low walls (the plain box parapet; 1683 west, 1635 north)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: dark specks on the Grey Havens low walls, 1683 west and 1635 north (title). House kit's order 486c1604c0b1, 31 Dec: "Implement the tested 35% normal tilt in Havens _rib() only. Keep geometry, shader, shadows, kit and bake inputs unchanged."
+Outcome: the carved lines on sunlit walls no longer break into dark dots. The blocky dots on the plain box are gone since world 1230e.
+Depends on: none
+Constraints: client only; the prop at 1757 is FIX.2458.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 1683 at noon, clear, orbit 0:1.1:14: the leaf ornament and the wave right of the pillar show no dark dots.
+- 1683 from near: the ornament still reads as carved lines.
+- If the wave keeps its dots, its source is traced before the ticket closes.
 
 ## Validation
 
