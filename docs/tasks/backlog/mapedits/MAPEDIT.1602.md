@@ -19,7 +19,7 @@ worktree: "mume3d-me-cavecut"
 stage_note: "not fixed before; picture of main 2081f0838b 2026-12-31 still shows the deck running to the closed south side"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-cavecut", "branch": "mapedit/1602-bridge-end-1231", "started": "2026-12-31T09:25:06Z"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-404938212f80", "Mapedit and map fixes", "Ten map edits 1227"]
-review: {"reviewer": "independent reviewer a2b12de4c90013d2c", "model": "opus", "day": "2026-12-31", "sha": "3e72f95a1e8f", "verdict": "hold", "check": ["bridge_arch_smoke"], "remaining": "no landing on a stub (37835); the shelf's foot in 37442 hangs; no test run at this SHA", "source": "<storage>/topics/mapedits-1231/REVIEW-1602.md", "holders": ["independent reviewer a2b12de4c90013d2c"], "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+review: {"reviewer": "independent reviewer a2b12de4c90013d2c", "model": "opus", "day": "2026-12-31", "sha": "cf5fd72be076", "verdict": "land", "check": ["bridge_arch_smoke"], "remaining": "the changed smoke has never run: run it and four bridge smokes at this SHA, and picture 5110, after the bake", "source": "<storage>/topics/mapedits-1231/REVIEW-1602.md", "held_by": ["independent reviewer a2b12de4c90013d2c"], "answers": "Moria rooms are out of the rule on the user's word, so no stub and no hanging foot in 37442; the smoke run follows after the bake", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1602 — there is no exit s
@@ -158,4 +158,18 @@ Pictures of main 2081f0838b, 2026-12-31 (<storage>/rented/results/main-1231-0956
 - remaining: no landing on a stub (37835); the shelf's foot in 37442 hangs; no test run at this SHA
 - source: <storage>/topics/mapedits-1231/REVIEW-1602.md
 - holders: independent reviewer a2b12de4c90013d2c
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Independent review 2026-12-31 · cf5fd72be076 · independent reviewer a2b12de4c90013d2c
+
+- reviewer: independent reviewer a2b12de4c90013d2c
+- model: opus
+- day: 2026-12-31
+- sha: cf5fd72be076
+- verdict: land
+- check: bridge_arch_smoke
+- remaining: the changed smoke has never run: run it and four bridge smokes at this SHA, and picture 5110, after the bake
+- source: <storage>/topics/mapedits-1231/REVIEW-1602.md
+- held_by: independent reviewer a2b12de4c90013d2c
+- answers: Moria rooms are out of the rule on the user's word, so no stub and no hanging foot in 37442; the smoke run follows after the bake
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
