@@ -6,7 +6,10 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Two quay fingers, compact cargo and one attached rope support, all approaches clear."}
+topic_plan: "self"
+fast_check: "Compare prop transforms, counts, lane clearance, wet edge and beam height."
+deep_check: "Verify party and camera from each approach on matching shared world."
 ---
 
 # MAPEDIT.1848 — Tharbad — twin landing piers, warehouse cargo and rope support
