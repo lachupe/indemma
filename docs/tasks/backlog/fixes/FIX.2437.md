@@ -60,3 +60,7 @@ Blockers / unverified: <explicit, or none>
 ## Cause and way to fix
 
 Picture tool (#doors open): a first try is commit 4b0ba3e222, taken back out of fix/2288-doorway-posts-1230; its check in capture_console_smoke fails (the door does not swing away). Redo it with the doors themselves.
+
+## Note 2026-12-31
+
+31 Dec: partly cured on fix/door-leaves-b-1231 @ 41a4125ce5: 1468 shutting side doors whose two faces share a frame open away from the character. Left: 456 rows with faces in two frames, 111188 north among them (two leaves taller than the arch stand before it; turned away, a trial showed no leaf at all). Stays open. Pictures: storage/topics/bugfixing-1230/w2-leaves.jpg.
