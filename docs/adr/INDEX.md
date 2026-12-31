@@ -248,6 +248,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0548 — Rivendell wears weathered shingles, patina and open gables](0548-rivendell-wears-weathered-shingles-patina-and-open-gables.md) · accepted · cities, roofs, kits, houses, elven
 - [0560 — Detailed tree crowns keep the original wood and align across distance levels](0560-detailed-tree-crowns-keep-the-original-wood-and-align-across-distance.md) · accepted, revised in part by 0587 · trees, models, graphics
 - [0587 — Light uses the approved oak, beech, wattle and thicket at two levels](0587-light-uses-the-approved-oak-beech-wattle-and-thicket-at-two-levels.md) · accepted · trees, models, graphics
+- [0616 — Old building systems are exceptions on a list that only shrinks to zero](0616-old-building-systems-are-exceptions-on-a-list-that-only-shrinks-to-zer.md) · accepted · houses, walls, roofs, kits
 
 ## Look, view and interface
 
@@ -410,7 +411,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **hand**: 0210, 0332, 0487
 - **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471, 0543, 0586
 - **hills**: 0443, 0499
-- **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568, 0570
+- **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568, 0570, 0616
 - **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577, 0579, 0580, 0581, 0584, 0592, 0593, 0595, 0598, 0606, 0608, 0609, 0612, 0613
 - **icons**: 0158, 0167, 0171
 - **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564, 0574, 0579, 0582, 0598, 0611, 0612, 0613
@@ -418,7 +419,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **interface**: 0546, 0577
 - **items**: 0606
 - **keys**: 0255
-- **kits**: 0095, 0150, 0174, 0208, 0384, 0386, 0456, 0490, 0505, 0530, 0531, 0548
+- **kits**: 0095, 0150, 0174, 0208, 0384, 0386, 0456, 0490, 0505, 0530, 0531, 0548, 0616
 - **ladders**: 0506
 - **lamps**: 0395
 - **land**: 0003, 0005, 0017, 0018, 0033, 0062, 0144, 0151, 0167, 0168, 0171, 0180, 0187, 0281, 0414, 0443, 0451, 0467, 0492, 0494, 0495, 0496, 0499, 0523, 0543, 0552, 0553, 0555
@@ -468,7 +469,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **requests**: 0438
 - **review**: 0437
 - **roads**: 0076, 0385
-- **roofs**: 0174, 0259, 0384, 0501, 0530, 0548
+- **roofs**: 0174, 0259, 0384, 0501, 0530, 0548, 0616
 - **room-info**: 0491
 - **rooms**: 0108, 0144, 0186, 0190, 0360, 0374, 0375, 0428, 0449, 0476, 0492, 0501, 0508, 0532, 0566
 - **runtime**: 0566, 0615
@@ -510,7 +511,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **verification**: 0417
 - **verifier**: 0513
 - **verify**: 0216, 0220, 0222, 0332, 0511, 0521
-- **walls**: 0134, 0135, 0136, 0382, 0415, 0439, 0482, 0490, 0496, 0505, 0531, 0591, 0597
+- **walls**: 0134, 0135, 0136, 0382, 0415, 0439, 0482, 0490, 0496, 0505, 0531, 0591, 0597, 0616
 - **water**: 0033, 0050, 0108, 0171, 0414, 0494, 0542, 0591, 0610
 - **ways**: 0330, 0497, 0504, 0506, 0523, 0551, 0558, 0570, 0586
 - **windows**: 0433, 0491, 0593, 0595, 0608
