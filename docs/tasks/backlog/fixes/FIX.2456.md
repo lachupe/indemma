@@ -11,6 +11,8 @@ fast_check: "creature_entrances_smoke"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40"]
 review: {"reviewer": "indemma-reviewer (fresh, ab6bdc2a)", "day": "2026-12-31", "sha": "6ef85413dc14", "verdict": "land", "check": ["creature_entrances_smoke"], "source": "storage/topics/hardening-1230/review-2456.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+requests: []
+dropped_requests: ["MAPEDIT.1791"]
 ---
 
 # FIX.2456 — A newcomer whose look is refreshed while its body still loads stays invisible
@@ -54,3 +56,7 @@ Blockers / unverified: none
 - check: creature_entrances_smoke
 - source: storage/topics/hardening-1230/review-2456.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Request link 2026-12-31
+
+only quoted: the fault was seen in its pictures (requests none. dropped MAPEDIT.1791, which held camera in room 108250 at 1420.3:9.8:851.22:55:10.9)
