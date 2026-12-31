@@ -36,6 +36,13 @@ static func has_kit(kit: String) -> bool:
 static func words_keep_model(kit: String) -> bool:
 	return TypedRead.flag(set_of(people_of(kit)), "words_keep_model", true)
 
+static func called_fine(anchor: Dictionary) -> bool:
+	if anchor.get("way_origin") != "words":
+		return false
+	var fine := TypedRead.dict(table(), "fine")
+	var pattern := "\\b(%s)( [\\w-]+){0,%d} %s\\b" % ["|".join(TypedRead.strings(fine, "words")), TypedRead.int_of(fine, "between"), TypedRead.text(fine, "stair")]
+	return WordLists.compiled(pattern).search(TypedRead.text(anchor, "way_evidence").to_lower()) != null
+
 static func files(kit: String) -> Array[String]:
 	var people := people_of(kit)
 	var found: Array[String] = []
@@ -137,8 +144,11 @@ static func room_for_sides(size: Vector2) -> bool:
 static func engraved_edges(kit: String, size: Vector2) -> bool:
 	return kit == OWN and size.x - 2.0 * number("cheek", "wide") >= 2.0 * number("in_rooms", "least_clear")
 
-static func has_return(kit: String, size: Vector2, direction: String, anchor: Dictionary, words: String) -> bool:
-	return direction == "up" and engraved_edges(kit, size) and anchor.get("placed_by") == "hand" and words.contains("marble staircase")
+static func returns_at(id: String, direction: String) -> bool:
+	return TypedRead.dict(TypedRead.dict(table(), "returns"), "rows").has("%s %s" % [id, direction])
+
+static func has_return(kit: String, size: Vector2, id: String, direction: String, anchor: Dictionary) -> bool:
+	return direction == "up" and engraved_edges(kit, size) and anchor.get("placed_by") == "hand" and returns_at(id, direction)
 
 static func return_landing(m: RoomWaysBuilder.Mesher, size: Vector2) -> void:
 	var half := size.x * 0.5
