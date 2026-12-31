@@ -199,3 +199,7 @@ Shown the before and after drawing (wolf-gate-1814-new.png) and asked about the 
 ## After the bake
 
 Pictures: the request camera, 8345 facing west, and from the south (an old open wedge in the flat side wall now ends about 1.1 m higher; does the mountain cover it?); the tone of the rock against the cliff. Then retire the old model Goblin_Town_Wolfs_Gate from the release list only: its .glb must stay in the store, because the new gate's picture is taken out of it (FIX.2397).
+
+## Picture of the baked world, 2026-12-31
+
+8345 on 731735053e: the gate is smaller, flat-topped and in the rock of the mountain, as the user approved ("Land new wolf gate"). Sent to the user. (storage/topics/town-reports-1231/pics-main/wolfgate-west.png)
