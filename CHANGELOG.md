@@ -6,6 +6,47 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-31 — The innkeeper of the Crown of Arnor in Fornost now shows what he looks like and wears.
+
+## 2026-12-31 — The game's window closes at once when you quit; the saving finishes in the background, and a new start waits for it.
+
+## 2026-12-31 — A cave drawn in place shows its open way in instead of solid rock.
+
+## 2026-12-31 — A cave drawn in place now shows its way in as an opening in the rock, also when it is entered from another cave.
+
+## 2026-12-31 — The planks of Bree's inner doors no longer flicker while the view moves.
+
+## 2026-12-31 — Plank doors no longer show flickering light slits between their boards.
+
+## 2026-12-31 — In Discovery mode the surroundings of a town or cave no longer vanish for seconds after each new room.
+
+## 2026-12-31 — The carved lines on Grey Havens walls no longer break up into dark dots from above.
+
+## 2026-12-31 — Lórien made anew, real streams and pools in places, a new Tharbad, a larger Fornost, a leaning Wolf's Gate (MAPEDIT.1815, MAPEDIT.1816, MAPEDIT.1817, MAPEDIT.1818, MAPEDIT.1819, MAPEDIT.1820, MAPEDIT.1821, MAPEDIT.1822, MAPEDIT.1823, MAPEDIT.1824, MAPEDIT.1825, MAPEDIT.1826, MAPEDIT.1827, MAPEDIT.1828, MAPEDIT.1808, MAPEDIT.1814, MAPEDIT.679, FIX.2240, FIX.2258, FIX.2418, MAPEDIT.1802, MAPEDIT.1813, MAPEDIT.1829, MAPEDIT.1830, FIX.2246, FIX.2360, FIX.2419, FEAT.733, FEAT.922)
+
+Streams inside places such as Lórien wind between banks, flow somewhere and end naturally. Pools are round instead of square, and streams fall over cliffs to the water below. Bridges that tell of water have it below them.
+In Lórien the Graceful Bridge is carved white stone and stands on grass, and a pale walk leads from it to the Mirror of Galadriel, a silver basin with dark, still water. The garden, its flowers, the marble steps and the bonfire clearing have new models.
+Fountains hold moving water that falls in thin threads. Elven roofs can be seen from below, their eaves are no longer black bands, and the platforms of the flets no longer flicker.
+Peleryn of the Guards is an open place under a mallorn with a table, a chair and weapon racks, no longer a room of planks; its ladder leans on the city's green wall. The wooden pavilion beside the fountain has one roof.
+Models in view no longer switch back and forth between a sharp and a blurred look.
+In Rivendell the panels above the entrance's gallery stand in one line, and the stream under the graceful bridge runs down to the Bruinen.
+The Wolf's Gate is a little smaller, slopes back into its mountain and is made of the same rock. The great hedge along the Trail along the Hedge stands unbroken and about nine feet high.
+Stairs that lead through a wall into the next room show one clear doorway without rock in front of it, and rock no longer covers steps in caves. Slopes beside houses built into a hillside have no dark square holes.
+The walkway at Old Thickets crosses its gushing stream again, and the bushes above the rapids of Ost-in-Edhil no longer hang in the air.
+Tharbad has a new shape: its dock lies further east with water on three sides, houses line a straighter Shadows' Street, the Thirsty Ranger is larger, and every house shows on the city seen from far away. Damp and mould mark three sewer rooms.
+Fornost and Rivendell look larger and truer from outside; Fornost's town, hill and castle share one scale, and nothing stands on the steps of its Great Library.
+The mirrors in Rivendell's Hall of Mirrors look like glass, its arched windows and the old library's bookcases have real stone and wood, and the path to the private homes stands on the ground.
+Caras Galadhon is less crowded with mallorns, and the flets stand higher.
+The workshops of Ost-in-Edhil stand on both banks of one stretch of water.
+The caravanserai south of A Wide Clearing is one old station with both its doors, its rooms inside it, a yard with stake walls.
+Grey Havens' streets are closed by the town's own white walls, the piers are open where the ships lie, and three houses have painted arches in the Havens' own style.
+Many rock-cut rooms and mine passages are real caves now, and halls, cellars and smials wear built walls instead of hewn stone panels. Many gaps where the void showed between caves and built halls are closed.
+In the Blue Mountains, from the street over the great cavern of Gabil Felak you see the cavern below, and from the cavern the street above: a grand winding stair joins them, with a parapet and rail along the edge.
+Zaram Durinul has water again.
+Open fields and plains are no longer closed in by a hedge or wall only because a room's description says surrounding, and a hedge or wall seen far off no longer stands next to you.
+A hidden door in a timber-framed wall is a wooden door once found, and a shut trapdoor or boulder covers its whole opening. In a place that is one building, every roof comes off together when you are inside.
+Figures standing over an open stair stand on its steps, and the view is ready sooner after the game is opened.
+
 ## 2026-12-31 — Dwarven rooms no longer show a black gap above the wall beside a stair, and ornate stairs in ruined halls are drawn as dwarven stairs.
 
 ## 2026-12-31 — Trapdoors and hatches in cave and rock floors and ceilings are drawn again, so a shut way up or down no longer looks like an open hole.
@@ -255,45 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-30 — A door hung from the far side of a doorway keeps its shape in rooms drawn stretched or small.
 
 ## 2026-12-30 — The first visit to a room with a large landmark prepares its models in small steps instead of all at once.
-
-## 2026-12-30 — A door hung from the far side of a doorway now stands on the right floor in places with more than one height.
-
-## 2026-12-30 — The great gates of two elder places now look and stand the same before you have been through them.
-
-## 2026-12-30 — In a cave one room in from an opening, a way out seen through the next room now shows the real sky instead of black.
-
-## 2026-12-30 — Flat stone roofs show their stone slabs instead of a plain beige surface.
-
-## 2026-12-30 — Chests and other things lit by Alt or the pointer show more of their own colours in the dark.
-
-## 2026-12-30 — The guide shown to new players has new pictures from today's game and corrected wording.
-
-## 2026-12-30 — The Who and Where window is redesigned: search players as you type and see a player's details beside the list.
-
-## 2026-12-30 — News, help, skills, trophies, group, character and messages windows share one new window layout.
-
-## 2026-12-30 — The inventory and equipment are read after login, open filled at once, and their buttons work at once, also in a fight.
-
-## 2026-12-30 — Hold Alt to outline everything you can use in the room; names of loot and corpses show only on hover or with Alt.
-
-## 2026-12-30 — In first and third person, left and right clicks act just as they do from the high view, and a fresh corpse can be clicked at once.
-
-## 2026-12-30 — In Equipment & inventory, clicking a thing on the Ground tab works like clicking it in the world.
-
-## 2026-12-30 — Only your target and selection have bright circles; chests, boards, fountains and other things no longer stand on a glowing ring.
-
-## 2026-12-30 — When you are thirsty or hungry, a quick button offers to drink or eat what you carry, from the worn container when it matters.
-
-## 2026-12-30 — A bash that misses makes you stagger instead of dropping you to the ground.
-
-## 2026-12-30 — An effect's tooltip says how long it has been on and about how long it has left.
-
-## 2026-12-30 — A spell's landing sounds once, breath of briskness can be heard, and strength and shroud sound as they wear off.
-
-## 2026-12-30 — The numbers on your health, mana and moves bars are easier to read.
-
-## 2026-12-30 — The minimap shows which way you are looking in third person as well.
-
-## 2026-12-30 — Graphics has a new Anti-aliasing choice, MSAA 4x: thin edges shimmer less, at the most cost to the graphics card.
-
-## 2026-12-30 — Grass no longer covers a cave's stairs down once they are found, or lies inside a stair cut.

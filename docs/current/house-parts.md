@@ -43,6 +43,19 @@ The rows of `kit_portal` stand in `data/house_kit/outer_crowns.json` and in one 
 Caves, mines and ships are in no row. The wall kits under the older lids keep their dwarven, elven, Numenorean and orcish meshes. Their
 placement moves to the plan. `--json=FILE` writes every place with its rooms, people, building type and frame.
 
+## Inside and outside are two sizes
+
+The user, 2026-12-31: "The sizes of the inside do not match one to one the sizes of the outside. We can use the space". And: "it is about the
+concepts of how this is done". For every house, new or redrawn:
+
+- **Outside** a house is as big as its street, its land and the lore allow.
+- **Inside** an instance is a space of its own, sized by its use: all furnishings, also those the game adds, a clear place to arrive, a clear walk to
+  every way, stair and hatch, the figure in sight of the normal camera, and real wall beside doors and windows. It may be larger than the outside shows.
+- They stay one house: the same walls, roof, kind of windows, door and chimney, and the ways join where they should.
+- **No fixed ratio and no one size for all.** Words such as "tiny" or "large" place a room among comparable rooms, never below what its use needs.
+- An unusual size needs evidence: the words quoted, or a reason. What fails is flagged before a batch is approved.
+- Rooms that share one physical space, and buildings of several rooms, are designed as a whole: shared walls, thresholds and stairs line up.
+
 ## The parts table
 
 `data/house_kit/parts.json` says which mesh stands where. `HouseKitParts.fill()` is its one reader, for Bree, Fornost, the street
@@ -158,23 +171,26 @@ Crowns change at 48 m (`mallorn-crown-mid`) and 250 m (`-far`). A tree of the fo
 The second table is the short one: `frames` names each map frame the city is drawn round, where its middle lies, how far down the lawn is and which land it replaces; `flets` gives each room on a platform its bole's corner and its rail, with the room's words that call for one.
 In the same table `laid` names the rooms whose floor, walls and rails are parts of the city: the game draws no floor, side or prop of their own and the bake no side piece. `gates` hangs a way's own door in a gate of the city (`WayObject` draws it, open or shut as the door is), `walks` gives the stops of one who walks between two rooms. `clear` lists the ground of the room behind the gate that the lane's inner end takes: no prop, bush or tree stands there. The wall's line, the gate and the bridge follow from the middles of the rooms 21954 and 21955 (`BRIDGE_ROOM`, `GATE_ROOM`): a room's middle lies at its whole coordinate.
 `MallornCity` (a child of `InstanceSurround`) draws the city for those frames, `MallornFlet` the deck, arms and rail of a room; `CityBatches` reads the table on a thread. No bake is needed for any of the three.
-`tools/house_lab/lorien_rooms.py` builds the single pieces that a room of the city names, in `assets/house_parts/lorien_rooms/` (kit `lorien-rooms-1226`); the hand lines of `data/overlays/readings.json` place them:
+`tools/house_lab/lorien_rooms.py` builds the single pieces that a room of the city names, in `assets/house_parts/lorien_rooms/` (kit `lorien-rooms-1226`); the hand lines of `data/overlays/readings.json` place them.
+`tools/house_lab/lorien_grounds.py` builds the steps, the garden walks, the pavement of the bonfire and the weapon rack in the scanned materials of the city:
 
 | Piece | Where |
 |---|---|
 | `lorien_harp_statue` | the middle of A Vibrant Clearing 21975: the harp of Rivendell without its herb boxes, on a stepped plinth |
 | `lorien_marble_harp` | off the paths of Golden Forest 22011 |
 | `lorien_bronze_bells` | Below the Bronze Bells 21970: a tree of its own, since no tree of the forest stands at that room; its bough reaches for the path |
-| `lorien_bonfire_stones` | the middle of Clearing 21999, under the fire: a ring pavement 6 cm high, so one walks over it. The height of a fire on a hand line counts its flame: 1.8 makes logs of 1.9 m |
+| `lorien_bonfire_stones` | the middle of Clearing 21999, under the fire: a round pavement of worn flags 6 cm high, so one walks over it; the fire is `outpost_campfire_logs`, its flame part of the model |
 | `lorien_twin_thrones` | the middle of the Hall of Celeborn 22021: the trunk, the living bough and both thrones are one piece, so the words' own `column` and `throne` are suppressed; its kind is `tree`, whose footprint keeps figures out of the trunk and off the dais |
 | `lorien_instrument_screen` | north and west side of the Flet of the Bards 22528; an open flet has no wall to hang them on |
 | `lorien_armour_shelf` | south and east edge of the Flet of the Armourers 21983 |
 | `lorien_dye_buckets` | the back of the Tailors' Flet 22028, away from the ladder |
-| `lorien_garden_knot`, `lorien_garden_fields` | the whole floor of Galadriel's Garden, 21958 and 21965: paths 3.5 cm high in a knot and in winding arms, with beds of elanor and niphredil between them. The words' own `flowers` are suppressed, since they would lie on the paths |
-| `lorien_hill_stair` | The Winding Path 21969: a marble stair in a rise of turf of its own, because the ground inside the ring is level |
+| `lorien_garden_knot`, `lorien_garden_fields` | the whole floor of Galadriel's Garden, 21958 and 21965: gravel walks edged in marble in a knot, and trodden walks in winding arms. Clumps of elanor and niphredil stand between them (`tools/house_lab/lorien_flowers.py`, kit `lorien-flowers-1230`: cupped stars, nodding bells, buds and leaves, under 500 triangles a clump), each a hand line of the kind `bush` (`flowers` shifts its model aside); `flower_spots()` finds their places. The words' own `flowers` are suppressed, since they would lie on the paths |
+| `lorien_mirror_walk` | At the Mirror of Galadriel 21967: a gravel walk edged in marble, from the foot of the bridge 21966 on its line, into a ring around the basin |
+| `lorien_hill_stair` | The Winding Path 21969: six marble steps up to a railed landing, because the ground inside the ring is level |
 | `lorien_hill_steps` | twice beside Winding Path up the Hill 21963 |
-| `lorien_round_table`, `lorien_council_chair` | the Talan of the Council 22019; each chair has a line of its own, so each keeps its floor. The table also in 22030 and 22033 |
-| `lorien_book_case`, `lorien_reading_table` | the Great Library 22020: four ranks of two cases with books on both faces, and three tables |
+| `lorien_weapon_rack` | twice by the table of Peleryn of the Guards 21957 |
+| `lorien_round_table` | the Talan of the Council 22019, with eight `m3_elven_chair`; each chair has a line of its own, so each keeps its floor. The table also in 22030 and 22033 |
+| `lorien_reading_table` | the Great Library 22020: three tables among four ranks of `forlond_lore_bookcase`, two cases back to back so books show on both faces |
 | `lorien_flet_table`, `lorien_flet_bench` | the homes 22029 to 22032, with `m3_elven_chair` |
 | `lorien_rope_planks`, `lorien_rope_rail` | A Flet 22031, at its east, south and west way: planks and a rail on either side, each a line of its own, so a figure can stand between the rails. The decks of neighbouring platforms touch, so the bridge lies over the seam |
 | `lorien_silver_inlay` | the boards of On a Great Talan 22023 |
@@ -208,6 +224,10 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 ## The inside walls of Bree
 
 `assets/house_parts/bree/` holds the walls Bree's plaster and timber houses wear inside: warm lime plaster in an oak frame, its posts, braces and plates as wide as those of the outsides (`tools/house_lab/framing.py`), in the same scans. `blender -b --factory-startup -P tools/blender/bree_wall_parts.py -- --out assets/house_parts/bree` models a wall, a half wall, a wall with a shuttered window, a corner pier, a square doorway (2.0 wide, 2.7 high, 1.28 deep, so it covers the ends of the walls beside it) and one plank leaf of its pair. The same five wall pieces stand there as `board-*` with upright planks in place of the plaster (`wall` 480 triangles, `gate` 1,432). `data/props/wall_kits.json` names them as `bree_house` and `bree_board` (now and then a window), `bree_blind` and `bree_board_blind` (none). `python3 -m tools.house_lab.bree_stone_parts --out assets/house_parts/bree` models three more in the same measures, with the same door leaf: `stone-*` (coursed grey-brown stone, `bree_stone` with a small high window, `bree_stone_blind`), `footed-*` (stone 1.52 high under a lime and timber frame, `bree_footed`, no window) and `brick-*` (the red brick scan over a stone foot, `bree_brick`). A house gets one by a hand `wall_kit` on a room of it, where its words fit; `tools/place_by_hand/bree_house_walls.json` lists every house with its words: 18 in plaster, 12 in boards (the other rooms of the Prancing Pony among them), the guard tower, the Shaded Stone Building, the City Barracks and Harpstone Haven in stone, the Sorcerer's Stone Tower on its stone foot, the weaponsmith's in brick. A house whose words name no wall gets plaster. Rooms whose words name a finish wear one of `assets/house_parts/town_finish/` (below); rooms of logs or dwarven halls and hobbit holes keep their own walls.
+
+## Hand props in the scanned materials
+
+`python3 -m tools.house_lab.textured_props` models the Rivendell arcade window and mirror arcade of the Hall of Mirrors and the library bookcase of Fornost in `assets/house_parts/textured_props/`, each wearing one finish of `data/house_kit/materials.json`. The mirrors are the one part no scan wears: `UV2.x` -1.75 has the wall shader draw smooth dark glass that gives back the vertex colour as a painted reflection. The bookcase's shelves open on its +Z side, so a placement's `facing` is the bearing its books look at.
 
 ## The oak post
 
@@ -260,6 +280,9 @@ What a kit cannot say, because it dresses all walls alike and shares its corner 
 | `town_knife_wall` | the north wall of the Humble Workshop 11580 |
 | `town_blue_tapestry` | the east wall of the Waiting Room 11568 |
 | `town_blood_streaks` | the walls of the Black Blood Alley 11515 and 11500: streaks without a backing |
+| `town_damp_cracked_low`, `_tall`, `_wide` | the Muddy Cellar 93650: broken patches of damp with fine cracks and a little mould, without a backing. Each patch is parted at the joints of the wall stones behind it and starts from their own colours, so it fits only its place on the wall |
+| `town_mould_spread`, `_climbing`, `_scattered` | the Small Laboratory 93834: scattered patches of discoloured mould on the mortar, without a backing. Made like the damp, only weaker and slightly greener: parted at the joints and coloured from the wall stones behind, so each fits only its place on the wall |
+| `town_seepage_forked`, `_single`, `_row` | the Hall of the Assassins 11639: hairline cracks with narrow trickles of water below them, without a backing, parted and coloured like the damp. All nine are modelled once each, since a hand line can neither mirror nor turn a piece on its wall |
 | `town_weapon_heap` | the north-east corner of a Small Yard 11555 |
 | `town_armour_wall` | the wall behind the counter of the Armoury 11497 |
 | `town_drain_pipe` | the south wall of the channel under Tharbad's East Gate 11590, sewage falling from it to the water |

@@ -594,15 +594,18 @@ def planes_stage(ctx):
     room_floors.write(args.map, shell_rooms.floor_rooms(edges_data, args.map), args.out, log)
     planes_clock = stage_clocks.Parts()
     if args.planes_faces != "off" and planes_dump:
-        from bake.planes import planes_faces_stage
+        from bake.planes import land_features, planes_faces_stage
+        from bake.shared import ctx as surface_context
         footprints = {(int(c[0]), int(c[1])) for space_id, space in spaces.items() if space_id not in land_spaces(ctx.spaces_source)
                       for c in (space.get("footprint") or [])}
+        constraints = surface_context.fork_context()
+        paired = land_features.paired_rooms(constraints) if hasattr(constraints, "plate_by_id") else None
         with planes_clock.part("planes_faces_stage"):
             if os.environ.get("MUME_PLANES_IN_PROCESS") == "1":
                 report = planes_faces_stage.run(args.out, planes_dump, args.map, planes_faces_stage.MISTY_BLOCK if args.planes_faces == "misty" else None,
-                                                say=log, readings="store", keep=tile_keep.planes_keep_of(args), footprints=footprints)
+                                                say=log, readings="store", keep=tile_keep.planes_keep_of(args), footprints=footprints, paired=paired)
             else:
-                report = planes_faces_stage.in_a_process(args, planes_dump, footprints)
+                report = planes_faces_stage.in_a_process(args, planes_dump, footprints, paired)
         from bake.planes.planes_guard import failures
         message = failures(report)
         if message:

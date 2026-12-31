@@ -21,7 +21,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 from bake.shared import call_cache, code_ran, fault
-from bake.cave_shell import formations, mesh, packing, ways, rooms as room_data, secrets, shaft_edge, surface, tone, zones
+from bake.cave_shell import formations, isles, mesh, openings, packing, pits, ways, rooms as room_data, secrets, shaft_edge, surface, tone, zones
 from bake.tiles import pack
 from bake.cave_shell.field import StoreyField
 from bake.cave_shell.frame_rule import shell_takes
@@ -132,9 +132,19 @@ def frame_prep(inputs):
     info = {"rock": rock, "rooms": sorted(r.id for r in place.rooms.values() if r.shell),
             "forms": {r.id: r.owner for r in place.rooms.values() if r.shell},
             "surfaces": {r.id: tone.surface_of(r) for r in place.rooms.values() if r.shell}}
+    stood = sorted(k for held in place.isles for k in held.isles)
+    if stood:
+        info["isles"] = stood
+    if place.open_faces:
+        info["open"] = place.open_faces
+    if place.under_open:
+        info["under_open"] = place.under_open
     shafts = shaft_edge.lines(place)
     if shafts:
         info["shafts"] = shafts
+    seen = room_data.sights(place)
+    if seen:
+        info["sights"] = seen
     doors = copy.deepcopy(place.doors)
     ways.seat({storey: StoreyField(place, storey) for storey in place.storeys()}, place)
     ways.floor_rises(place)
@@ -149,6 +159,7 @@ def frame_prep(inputs):
 
 def hidden_sets(place, storey):
     """The hidden ways of each patch of the storey (secrets.wanted()); the storey's field is made only where a level way's reach may bear on them."""
+    place = room_data.seen_from(place, storey)
     both = secrets.hidden_ways(place, storey) and any(place.rooms[row[0]].storey == storey for row in place.secrets)
     return secrets.wanted(place, storey, StoreyField(place, storey) if both else None)
 
@@ -183,6 +194,8 @@ def tiles_task(place_bytes, spots, storey, cuts, aprons):
     holes, folds = mesh.loose_edges(f, parts)
     out["loose"] = [[round(float(c), 1) for c in m] for m in holes]
     out["folds"] = len(folds)
+    out["parapets"] = openings.lips(isles.of(f), isles.floor_of(f), parts.get("floor"))
+    out["pools"] = pits.waters(f, mesh.FLOOR_OVER)
     for (tx, tz), batches in sorted(packing.tiles_of(parts).items()):
         raw = packing.pack_tile(batches, lambda v: surface.at(f, v), lambda v, floor: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out["tiles"].append(("%d,%d" % (tx, tz), pack.compress(raw), len(raw)))
@@ -190,8 +203,8 @@ def tiles_task(place_bytes, spots, storey, cuts, aprons):
 
 
 def openings_task(place_bytes, spots, storey, cuts, aprons):
-    place = placed(place_bytes, spots)
-    f = storey_field(place, storey, cuts, aprons)
+    f = storey_field(placed(place_bytes, spots), storey, cuts, aprons)
+    place = f.place
     out = {"halls": mesh.hearts(f), "clears": {}, "windows": mesh.plain_widths(f, place, storey), "seams": mesh.seam_roofs(f)}
     for key, door in place.doors.items():
         room = place.rooms[key.split(":")[0]]
@@ -223,8 +236,8 @@ def joined_rooms(parts, grown):
 
 
 def secret_task(place_bytes, spots, storey, some, cuts, aprons):
-    place = placed(place_bytes, spots)
-    main = storey_field(place, storey, cuts, aprons)
+    main = storey_field(placed(place_bytes, spots), storey, cuts, aprons)
+    place = main.place
     before = {k for k, door in place.doors.items() if "clear" in door}
     rows = [(key, patch, pack.compress(raw), len(raw)) for key, patch, raw in secrets.patches(place, storey, aprons, main, which=[some])]
     return rows, {k: door["clear"] for k, door in place.doors.items() if "clear" in door and k not in before}
@@ -429,6 +442,10 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
             widths.update(part.get("windows", {}))
             for room, sides in part["seams"].items():
                 row["seams"].setdefault(room, {}).update(sides)
+            if part.get("parapets"):
+                row.setdefault("parapets", {})[str(storey)] = part["parapets"]
+            if part.get("pools"):
+                row.setdefault("pools", {})[str(storey)] = part["pools"]
             triangles += part["triangles"]
             folds += part.get("folds", 0)
             if part.get("loose"):

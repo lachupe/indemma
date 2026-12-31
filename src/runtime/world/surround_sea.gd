@@ -5,6 +5,7 @@
 class_name SurroundSea
 extends RefCounted
 
+const Shore = preload("res://src/runtime/world/frame_shore.gd")
 const SEA_BED := Color(0.36, 0.38, 0.34)
 const SEA_SHADER: Shader = preload("res://src/runtime/world/shaders/sea_surround.gdshader")
 
@@ -14,6 +15,7 @@ var surround: InstanceSurround
 var sea: MeshInstance3D
 var sea_y: float = NAN
 var _sea_field: SurroundField = null
+var _treads: Dictionary = {}
 
 func _init(owner: InstanceSurround) -> void:
 	surround = owner
@@ -22,11 +24,13 @@ func clear() -> void:
 	sea = null
 	sea_y = NAN
 	_sea_field = null
+	_treads = {}
 
 ## Takes up the sea of a mesh made (or kept): its level, its field, its sheet, and a wreck's surface over its hold.
 func take(kept: Dictionary, job: Dictionary) -> void:
 	sea_y = float(kept.get("sea_y", NAN))
 	_sea_field = kept.get("field", null) as SurroundField
+	_treads = TypedRead.dict(TypedRead.dict(kept, "land"), "treads")
 	if kept.get("sea", null) != null:
 		sea = MeshInstance3D.new()
 		sea.name = "Sea"
@@ -127,3 +131,14 @@ func land_water_at(x: float, z: float) -> Dictionary:
 		return {}
 	var water: float = (surround.body.global_transform * Vector3(local.x, height, local.z)).y
 	return {"ground_y": water - float(file.header.get("bed", GroundKinds.SEA_FLOOR)), "water_y": water}
+
+func bank_at_world(frame: StringName, x: float, z: float) -> Dictionary:
+	if _treads.is_empty() or surround.frame != frame or surround.body == null or not surround.is_inside_tree() or not surround.visible:
+		return {}
+	var placed: Transform3D = surround.body.global_transform
+	var local: Vector3 = placed.affine_inverse() * Vector3(x, 0.0, z)
+	var found := Shore.tread_at(_treads, Vector2(local.x, local.z))
+	if found.is_empty():
+		return {}
+	var height: float = found["y"]
+	return {"y": (placed * Vector3(local.x, height, local.z)).y, "wet": found["wet"]}

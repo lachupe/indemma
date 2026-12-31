@@ -946,14 +946,16 @@ def doored_flight(w, rid, neighbours):
     return {mine: direction for mine, direction, doored, _ in ends if doored}
 
 
-def flight_door_side(w, rid, far):
-    for side in range(4):
-        if far not in w.layout.beside(rid, side) or not doored_flight(w, rid, [far]):
+def flight_side(w, rid, far):
+    for side in (side for side in range(4) if far in w.layout.beside(rid, side)):
+        doored = bool(doored_flight(w, rid, [far]))
+        if not doored and not open_flight(w, rid, [far]):
+            return -1
+        back = (side + 2) % 4
+        if far in exit_entry(w, rid, side).get("outgoing", ()) or rid in exit_entry(w, far, back).get("outgoing", ()):
             continue
-        if far in exit_entry(w, rid, side).get("outgoing", ()) or rid in exit_entry(w, far, (side + 2) % 4).get("outgoing", ()):
-            continue
-        opened = boundary(w, rid, side)
-        if opened["opening"] and opened["door"]:
+        faces = [boundary(w, rid, side), boundary(w, far, back)]
+        if all(face["opening"] and bool(face["door"]) == doored and face["kind"] != "none" for face in faces):
             return side
     return -1
 

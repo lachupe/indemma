@@ -1144,12 +1144,13 @@ class Mesher:
 		hexa(corners, stuff, shade)
 
 	func grand_winding(up: bool, radius: float) -> void:
-		var rise: float = height / WayShape.grand_steps()
+		var count: int = WayShape.grand_steps(height)
+		var rise: float = height / count
 		var inner: float = radius * 0.21
 		var outer: float = radius - 0.08
 		var low: float = 0.0 if up else -height
 		tube(Vector3.UP * low, Vector3.UP * (low + height), inner, inner, "onyx", 16)
-		for i: int in range(WayShape.grand_steps()):
+		for i: int in range(count):
 			var a := WayShape.grand_spoke(i, up)
 			var b := WayShape.grand_spoke(i + 1, up)
 			var top: float = WayShape.grand_height(i, up, rise)
@@ -1166,6 +1167,14 @@ class Mesher:
 			var slope: Vector3 = Vector3.UP * rise * (0.5 if up else -0.5)
 			tube(a * (inner + 0.1) + rail - slope, b * (inner + 0.1) + rail + slope, 0.07, 0.07, "brass", 8)
 			steps += 1
+		if not up:
+			well_rail(WayShape.grand_well_posts(Vector2.ONE * radius * 2.0, height))
+
+	func well_rail(posts: PackedVector3Array) -> void:
+		for i: int in range(posts.size()):
+			box(posts[i] + Vector3.UP * 0.45, Vector3(WayShape.grand_post(), 0.9, WayShape.grand_post()), "onyx")
+			if i > 0:
+				tube(posts[i - 1] + Vector3.UP * 0.9, posts[i] + Vector3.UP * 0.9, 0.07, 0.07, "brass", 8)
 
 	func winding(up: bool, stuff: String, outer: float = 1.5, inner: float = 0.16, post: bool = true) -> void:
 		var h: float = height

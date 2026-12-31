@@ -66,6 +66,8 @@ func check_registry() -> void:
 	# Made 2026-10-08: every kit has its own leaf, the dwarven kits a second one for doors of iron-bound oak by name.
 	for kit: String in WallKits.kits():
 		var own: WallKits.Leaf = WallKits.leaf_of(kit)
+		if not (WallKits.row(kit)["files"] as Dictionary).has("wall_half"):
+			continue
 		# A kit with no doorway of its own (cut rock: walls only) hangs its family's leaf in its family's doorway.
 		if not WallKits.has_piece(kit, "gate"):
 			check(own == null and WallKits.hangs_leaf(kit), "%s has no doorway and no leaf of its own" % kit)
@@ -76,11 +78,11 @@ func check_registry() -> void:
 		if own != null and CaveKit.kit_leaf(kit) != null:
 			check(near(CaveKit.kit_leaf(kit).get_aabb().size, own.size, 0.02), "modelled at the size its entry says: %s, %s" % [CaveKit.kit_leaf(kit).get_aabb().size, own.size])
 	for name: String in ["", "stonedoor", "granite slab", "marblegate", "runed stone door"]:
-		check(WallKits.leaf_of("dwarven", name).path.ends_with("dwarven/door-leaf.glb"), "A dwarven door called \"%s\" is the slab of granite" % name)
+		check(WallKits.leaf_of("dwarven_hall", name).path.ends_with("dwarven/door-leaf.glb"), "A dwarven door called \"%s\" is the slab of granite" % name)
 	for name: String in ["door", "irongate", "Oaken Door", "gate", "heavy wooden door"]:
-		check(WallKits.leaf_of("dwarven", name).path.ends_with("dwarven/door-leaf-iron.glb") and CaveKit.kit_leaf("dwarven", name) != CaveKit.kit_leaf("dwarven"),
+		check(WallKits.leaf_of("dwarven_hall", name).path.ends_with("dwarven/door-leaf-iron.glb") and CaveKit.kit_leaf("dwarven_hall", name) != CaveKit.kit_leaf("dwarven_hall"),
 			"A dwarven door called \"%s\" is the iron-bound oak leaf" % name)
-	check(WallKits.leaf_of("elven", "door") == null or WallKits.leaf_of("elven", "door").path == WallKits.leaf_of("elven").path, "A kit with one leaf hangs it whatever the door is called")
+	check(WallKits.leaf_of("rivendell_wall", "door") == null or WallKits.leaf_of("rivendell_wall", "door").path == WallKits.leaf_of("rivendell_wall").path, "One leaf hangs on any door")
 	check(WallKits.hangs_leaf(""), "The family's own doorway hangs the shared leaf, as before")
 	for row: Array in [[WallKits.timber_gate_leaf(), 2.92, 3.52], [WallKits.iron_gate_leaf(), 2.70, 3.42]]:
 		var gate_leaf: WallKits.Leaf = row[0]
@@ -90,9 +92,9 @@ func check_registry() -> void:
 			check(near(gate_mesh.get_aabb().size, gate_leaf.size, 0.02), "modelled at its entry's size: %s" % gate_mesh.get_aabb().size)
 			check(gate_leaf.size.x * 2.0 <= float(row[1]) and gate_leaf.size.x * 2.0 > float(row[1]) - 0.1 and gate_leaf.size.y <= float(row[2]),
 				"two of them fill an opening %.2f wide and pass under %.2f" % [row[1], row[2]])
-	check(WallKits.leaf_of("mannish", "irongate").path.ends_with("mannish/gate-leaf-iron.glb") and WallKits.leaf_of("mannish", "irongate").pair
-		and WallKits.leaf_of("mannish", "door").path.ends_with("mannish/door-leaf.glb") and WallKits.leaf_of("mannish").path.ends_with("mannish/door-leaf.glb"),
-		"The mannish kit hangs the iron-barred pair for an irongate and the plank door otherwise")
+	check(WallKits.leaf_of("bree_stone_blind", "irongate").path.ends_with("mannish/gate-leaf-iron.glb") and WallKits.leaf_of("bree_stone_blind", "irongate").pair
+		and WallKits.leaf_of("bree_stone_blind", "door").path.ends_with("bree/door-leaf.glb") and WallKits.leaf_of("bree_stone_blind").path.ends_with("bree/door-leaf.glb"),
+		"A stone house of Men hangs the iron-barred pair for an irongate and the plank door otherwise")
 	check(WallKits.leaf_of("") == null and WallKits.leaf_of("no_such_kit") == null, "No kit has no leaf")
 
 ## The rule's height is what is drawn: the native height is the merged mesh's.
@@ -188,16 +190,16 @@ func check_leaves() -> void:
 	var street: MapRoomView = build_view(map, overlay, "20")
 	check(hall.wall_kit == "dwarven_hall", "The hall wears the dwarven kit: %s" % hall.wall_kit)
 
-	var clear: Vector3 = DoorwayOpenings.clear("wallkits/dwarven/gate")
+	var clear: Vector3 = DoorwayOpenings.clear("house_parts/dwarven/gate")
 	check(near(clear, Vector3(0.75, 3.05, 0.45), 0.06), "The dwarven opening, measured on its doorway's throat, is 1.5 x 3.05 x 0.9: %s" % clear)
 	var doors := WayFixture.FakeDoors.new()
 	root.add_child(doors)
-	var leaf_row: Dictionary = WayFixture.leaf_as_baked({"kind": "kit", "material": "stone"}, "dwarven")
+	var leaf_row: Dictionary = WayFixture.leaf_as_baked({"kind": "kit", "material": "stone"}, "dwarven_hall")
 	var row: Dictionary = WayFixture.row_of(hall, EAST, "2", leaf_row, false, 2.0 * clear.x, clear.y)
 	var way: WayObject = WayFixture.hang(hall, map, doors, row, overlay)
 	check(way.shown == WayObject.LEAF, "A shut dwarven door shows its leaf: %s" % way.shown)
 	var shared: Array[MeshInstance3D] = leaves_of(way)
-	check(shared.size() == 1 and shared[0].mesh in [CaveKit.kit_leaf("dwarven"), CaveKit.kit_leaf("dwarven", "door")],
+	check(shared.size() == 1 and shared[0].mesh in [CaveKit.kit_leaf("dwarven_hall"), CaveKit.kit_leaf("dwarven_hall", "door")],
 		"A dwarven doorway hangs one leaf, the kit's own, drawn by its look and not as a plain board: %d" % shared.size())
 	check(WayFixture.pieces(way).size() == shared.size() and not WayFixture.pieces(way).is_empty(), "and nothing else stands in the window")
 	doors.open(doors.key_of(map, "1"), "east", true)

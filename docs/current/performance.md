@@ -115,10 +115,23 @@ the peak streaming frame. A queue length alone cannot establish what appeared on
 
 The room ladder can yield between items, gem stands, zone dressing, occupants,
 surfaces and material retention. The completion callback has its own `room.dressed`
-scope. Within `room.props`, `props.items` covers item selection, `props.slot` covers
+scope. `PropLaying` lays the furniture itself in steps: one item, one arranged set or one
+hung piece at a time. A turn takes further steps until about 2 ms are spent (`RoomLadder.LAYING_USEC`); a single step can take longer. A search over the neighbours
+or the water goes on where it stopped. The view holds the half-laid furniture in `laying`; it stays
+hidden and the room keeps the rung SHELL until all is laid. `MapProps.build()` runs the same
+steps to the end. Within `room.props`, `props.items` covers item selection, `props.slot` covers
 ordinary placement checks and fallback search, and `props.nodes` covers holder
 creation and dressing, and `props.settle` the settling of a whole house's things. Nested costs are subtracted from the parent. Each reported
 owner is a total for the frame and can include multiple rooms.
+
+## Script work on many threads
+
+Script that asks the shared map, its rows and its policy does not get faster with every thread: each use of a shared object
+counts in one place all threads wait for. One room's wall facts (`ShellFacts.of()`), 1,536 rooms on 32 processors: 1 thread 645 ms,
+2 threads 411, 4 threads 309, 8 threads 342, 16 threads 877, 31 threads 1,157 (PERF.270). So `RoomFill` makes a batch of wall facts in
+`CLOSE_THREADS` = 4 shares of `CLOSE_SHARE` = 128 rooms. Each share folds its equal records into one on the worker
+(`WallColumns.Folded`), and the main thread files each different record once. Time such a job at several thread counts before
+giving it the whole pool.
 
 ## Reading the play trace
 

@@ -29486,6 +29486,7 @@
 				"Trail_In_The_Camp: task 01a203a9-0045-7340-986b-3a8d924ce21b, 18,972 triangles kept whole; tools/blender/meshy_finish.py --smooth --texture 2048 --height 4.94 (uniform scale 15.73: 12.97 x 14.92 m).",
 				"Troll_Caves_Mouth: task 01a203a9-0031-718b-9347-af2b7d283dad, 14,192 triangles kept whole; meshy_finish.py --smooth --texture 2048 --height 10.7 (uniform scale 15.05: 13.52 x 14.42 m).",
 				"Goblin_Town_Wolfs_Gate: task 01a203ad-5361-70e1-816e-450fe68d57d4, 14,355 triangles kept whole; meshy_finish.py --smooth --texture 2048 --height 11.35 (14.95 x 14.99 m); picture by Meshy nano-banana-pro from the study prompt.",
+				"Goblin_Town_Wolfs_Gate_Leaned (2026-12-30, MAPEDIT.1814): Goblin_Town_Wolfs_Gate_Leaves.glb with its vertices moved and its rock faces split off, 14,849 triangles as before, no generation: tools/meshy_kit/lean_top.py --relief 0.35 --top=-7.5:4.5,-2.5:9.4,7.6:9.7 --hold=-2.4:4.4:-1.1:7.4 --sides 4.5:0.9 --front=1.5:6.6:7.53,2.5:6.6:7.0,4.4:6.6:6.72,5.5:4.5:6.4,6.6:4:5.7,7.5:4:5.5 --split land_rock --keep=-2.3:4.4,1.6:7.6,-4:0.6 --keep=-1.95:4.3,-1:1.9,0:6.6 --keep=3.4:4.4,1.6:5.5,0.5:1.3 (13.15 x 15.00 x 9.79 m); the picture unchanged.",
 				"Ancient_Black_Altar: from keep/meshy/places-1/black-altar.glb, 7,216 triangles kept whole; meshy_finish.py --smooth --texture 1024 --height 0.771 (2.20 x 0.98 x 0.77 m).",
 				"Orc_Guard_Tower_Stairs: from keep/meshy/places-1/stair-tower.glb, 11,386 triangles kept whole; meshy_finish.py --smooth --texture 1024 --height 9 (5.94 x 5.61 x 9.00 m).",
 				"Old_Castle_Lone_Lands: from keep/meshy/places-2/old-castle/old-castle.raw.glb, 19,614 triangles kept whole; meshy_finish.py --smooth --texture 2048 --height 27.9 (59.88 x 94.78 x 27.90 m); then tools/blender/cut_box.py took out its own melted gate, 1,108 faces (19,614 -> 18,506), where the gatehouse part stands (the user, 2026-11-24: \"Try\"); uncut file kept as keep/meshy/places-2/old-castle/Old_Castle_Lone_Lands.before-gate-cut.glb. Then its bent walls, its melted tower and its keep, where the curtain kit, the tower and the new keep stand (2026-11-24): 18,506 -> 10,310 faces; boxes in keep/meshy/places-2/old-castle/cut-walls-boxes.json and cut-keep-boxes.json.",
@@ -29525,6 +29526,16 @@
 				},
 				{
 					"path": "assets/props/meshy-icons/Goblin_Town_Wolfs_Gate_Image_0.jpg",
+					"bytes": 408538,
+					"sha256": "96b4b0e39dc1e3a55a27cb983529093116888a21f5ad75252c36b5a206388a19"
+				},
+				{
+					"path": "assets/props/meshy-icons/Goblin_Town_Wolfs_Gate_Leaned.glb",
+					"bytes": 1064328,
+					"sha256": "c77f70da3372c47fb0e50ac4fb01f579e0245eb2e68aee812082a128149cd27c"
+				},
+				{
+					"path": "assets/props/meshy-icons/Goblin_Town_Wolfs_Gate_Leaned_Image_0.jpg",
 					"bytes": 408538,
 					"sha256": "96b4b0e39dc1e3a55a27cb983529093116888a21f5ad75252c36b5a206388a19"
 				},
@@ -33765,7 +33776,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Post, brace and plate widths are those of the outsides (tools/house_lab/framing.py). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/bree_wall_parts.py -- --out assets/house_parts/bree (never over an existing file). Triangles: wall 200, half wall 120, window wall 612, corner 348, gate 616 (an opening 2.0 wide and 2.7 high), door leaf 420; planked: wall 480, half wall 280, window wall 1,052, corner 828, gate 1,432. The stone-*, footed-* and brick-* pieces are modelled in Python by tools/house_lab/bree_stone_parts.py (python3 -m tools.house_lab.bree_stone_parts --out assets/house_parts/bree) and take medieval_red_brick (Poly Haven, CC0 1.0) besides: stone wall 906, half 510, window wall 1,226, corner 1,350, gate 1,448; stone-footed wall 552, half 364, corner 764, gate 828; brick wall 102, half 78, window wall 434, corner 102, gate 308. The *_stone.jpg files are the pictures of the models, as Godot takes them out of them.",
+				"Post, brace and plate widths are those of the outsides (tools/house_lab/framing.py). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/bree_wall_parts.py -- --out assets/house_parts/bree (never over an existing file). Triangles: wall 200, half wall 120, window wall 612, corner 348, gate 616 (an opening 2.0 wide and 2.7 high), door leaf 308; planked: wall 480, half wall 280, window wall 1,052, corner 828, gate 1,432. The stone-*, footed-* and brick-* pieces are modelled in Python by tools/house_lab/bree_stone_parts.py (python3 -m tools.house_lab.bree_stone_parts --out assets/house_parts/bree) and take medieval_red_brick (Poly Haven, CC0 1.0) besides: stone wall 906, half 510, window wall 1,226, corner 1,350, gate 1,448; stone-footed wall 552, half 364, corner 764, gate 828; brick wall 102, half 78, window wall 434, corner 102, gate 308. The *_stone.jpg files are the pictures of the models, as Godot takes them out of them.",
 				"post-foot, post-shaft and post-head are the project's own work (tools/house_lab/post_parts.py), carry no picture and wear the scans of data/house_kit/materials.json. Remake: python3 -m tools.house_lab.post_parts --out assets/house_parts/bree"
 			]
 		},
@@ -33802,7 +33813,7 @@
 			"added": "2026-12-26",
 			"notes": [
 				"118 pieces, 83,628 triangles, 10 to 2,976 each. Remake: python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish.",
-				"Thirty-five single pieces of rooms (marble curve, canvas corner, red pattern, hammock stand; for Tharbad a coach shed, pigeon holes, a wall of knives, a pipe, a window, a dock, a canoe, two gobelins, a withered and a blue tapestry, blood streaks, a heap of weapons, a wall of armour, a padlocked back door, four door leaves, ten sheets of sewage and a plank landing), 16,566 triangles, colours baked into an embedded palette picture; no picture of another pack. Remake: python3 -m tools.house_lab.town_room_parts."
+				"Forty-four single pieces of rooms (marble curve, canvas corner, red pattern, hammock stand; for Tharbad a coach shed, pigeon holes, a wall of knives, a pipe, a window, a dock, a canoe, two gobelins, a withered and a blue tapestry, blood streaks, a heap of weapons, a wall of armour, a padlocked back door, four door leaves, ten sheets of sewage, a plank landing, three patches of cracked damp, three of mould and three trickles from cracks), 20,705 triangles, colours baked into an embedded palette picture; no picture of another pack. Remake: python3 -m tools.house_lab.town_room_parts."
 			]
 		},
 		{
@@ -37237,7 +37248,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Vertex-coloured GLBs without pictures. Remake: python3 -m tools.house_lab.lorien_rooms"
+				"Vertex-coloured GLBs without pictures. Remake: python3 -m tools.house_lab.lorien_rooms; the walks, steps and pavement: python3 -m tools.house_lab.lorien_grounds; the flower clumps flowers-*.glb: python3 -m tools.house_lab.lorien_flowers"
 			]
 		},
 		{
@@ -37321,6 +37332,13 @@
 			"license": "project",
 			"imported": "assets/house_parts/fornost_round2",
 			"note": "Fornost street and civic landmark props (FEAT.633), passage buttresses and tower foot (MAPEDIT.1643)"
+		},
+		{
+			"id": "textured-props-1230",
+			"source": "in-house (tools/house_lab/textured_props.py)",
+			"license": "project",
+			"imported": "assets/house_parts/textured_props",
+			"note": "Rivendell arcade window and mirror arcade, Fornost library bookcase, worn in the house kit's scanned materials (FEAT.922)"
 		},
 		{
 			"id": "havens-landmarks-1226",

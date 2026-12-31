@@ -75,6 +75,26 @@ static func standing_hill(layout: MapLayout, id: String) -> Dictionary:
 			return hill
 	return {}
 
+const SEEN_TOGETHER: String = "res://data/seen_together.json"
+
+static func seen_places() -> Array:
+	return TypedRead.arr_of(TypedRead.dict_of(JsonFile.fixed(SEEN_TOGETHER)).get("places", []))
+
+static func seen_with(layout: MapLayout, id: String, places: Array = seen_places()) -> Array[String]:
+	var found: Array[String] = []
+	var catalogue: MapCatalogue = layout.catalogue()
+	var keys: PackedStringArray = RoomKey.every_key(catalogue, id)
+	var frame: StringName = layout.frame_of(id)
+	for place: Variant in places:
+		var rooms: Array = TypedRead.arr_of(TypedRead.dict_of(place).get("rooms", []))
+		if not Array(keys).any(func(key: String) -> bool: return key in rooms):
+			continue
+		for key: Variant in rooms:
+			var other: String = OverlayKeys.found_room(str(key), catalogue)
+			if other != id and other not in found and catalogue.room_table.has(other) and layout.frame_of(other) == frame:
+				found.append(other)
+	return found
+
 static func open_above(layout: MapLayout, id: String) -> bool:
 	var frame: StringName = layout.frame_of(id)
 	if not below_shown(layout, frame):
@@ -90,6 +110,9 @@ static func open_above(layout: MapLayout, id: String) -> bool:
 		if falls == 0:
 			return false
 	return true
+
+static func open_overhead(catalogue: MapCatalogue, id: String) -> bool:
+	return open_above(catalogue.layout, id) or TileStore.of(catalogue).stands_under_open(id)
 
 static func shaft_cells(layout: MapLayout, frame: StringName, storey: int) -> Array[Vector2i]:
 	if not below_shown(layout, frame):

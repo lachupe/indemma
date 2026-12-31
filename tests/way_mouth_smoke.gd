@@ -140,7 +140,8 @@ func shell_checks() -> void:
 func grand_stair_checks() -> void:
 	var anchor: Dictionary = anchor_of("winding", 0, WayMouth.FINISHED)
 	anchor["size"] = [12.0, 12.0]
-	var count: int = WayShape.grand_steps()
+	var count: int = WayShape.grand_turn_steps()
+	grand_height_checks()
 	for side: String in ["up", "down"]:
 		var up: bool = side == "up"
 		var m := built("winding", side, anchor)
@@ -152,6 +153,52 @@ func grand_stair_checks() -> void:
 			var at: Vector3 = route[-3 - i]
 			check(is_equal_approx(Vector2(at.x, at.z).length(), 4.32), "walk between core and edge " + side)
 			check(is_equal_approx(at.y, (i + 1 if up else -i) * WayShape.reach("up") / count), "walk on tread " + side)
+
+func grand_height_checks() -> void:
+	var per_turn: int = WayShape.grand_turn_steps()
+	var tread: float = Grid.LEVEL_HEIGHT / per_turn
+	for reach: float in [2.3, WayShape.reach("up"), Grid.LEVEL_HEIGHT]:
+		check(WayShape.grand_steps(reach) == per_turn, "a grand stair no taller than a storey is one turn at %.2f m" % reach)
+	var tall: float = Grid.LEVEL_HEIGHT * 2.0
+	check(WayShape.grand_steps(tall) == per_turn * 2 and is_equal_approx(tall / WayShape.grand_steps(tall), tread),
+		"two storeys are two turns on the same tread height")
+	for side: String in ["up", "down"]:
+		var anchor: Dictionary = anchor_of("winding", 0, WayMouth.FINISHED)
+		anchor.merge({"size": [12.0, 12.0], WayShape.REACH: tall, "column": "below"}, true)
+		var m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+		RoomWaysBuilder.shape(m, "winding", side, WayShape.size_of(anchor), "stone", "stone", false, anchor)
+		var route := WayShape.route(anchor, side)
+		check(m.steps == per_turn * 2, "tall flight has a tread for each step " + side)
+		check(route.size() == per_turn + 2 and is_equal_approx(route[0].y, tread * (per_turn if side == "up" else 1 - per_turn)),
+			"tall route walks one turn to the middle " + side)
+		check(route[-1] == WayShape.mouth(anchor), "tall route reaches the same rim " + side)
+		if side == "down":
+			check(m.dark_mesh() == null, "a tall grand stair's well has no dark bottom")
+			for p: Vector3 in points_of(m.shaft_mesh()):
+				check(p.y > -WayMouth.COLUMN_COLLAR - 0.01, "a tall grand stair stands free below the well's collar")
+			anchor[WayShape.REACH] = Grid.LEVEL_HEIGHT
+			var short := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+			RoomWaysBuilder.shape(short, "winding", side, WayShape.size_of(anchor), "stone", "stone", false, anchor)
+			check(short.dark_mesh() != null, "a one-storey grand stair keeps its lined well")
+	grand_well_rail_checks()
+
+func grand_well_rail_checks() -> void:
+	var whole := Vector2(12.0, 12.0)
+	var reach: float = Grid.LEVEL_HEIGHT * 2.0
+	check(WayShape.grand_well_posts(whole, Grid.LEVEL_HEIGHT).is_empty(), "a one-turn grand stair has no well rail")
+	var posts: PackedVector3Array = WayShape.grand_well_posts(whole, reach)
+	var edge: float = whole.x / 2.0 + WayShape.opening_margin()
+	var step: float = TAU / WayShape.grand_turn_steps()
+	var off: float = fposmod(atan2(posts[0].x, -posts[0].z), TAU)
+	check(off > step and is_equal_approx(fposmod(atan2(posts[-1].x, -posts[-1].z) + step, TAU), step),
+		"the well rail runs from past the step-off round to the top tread")
+	for i: int in range(posts.size()):
+		check(Vector2(posts[i].x, posts[i].z).length() > edge, "a well rail post stands on the floor past the well's lip")
+		if i > 0:
+			check(posts[i].distance_to(posts[i - 1]) < edge * step * 1.05, "the well rail has no other gap")
+	for p: Vector3 in [WayShape.grand_spoke(0.5, false), Vector3.FORWARD]:
+		var at: float = atan2(p.x, -p.z)
+		check(at >= 0.0 and at < off, "the walk onto the stair crosses the lip where no rail stands")
 
 func round_stairwell_checks() -> void:
 	check(WayShape.round_hole({"way": "winding"}), "winding stairwell down exit has a round hole")

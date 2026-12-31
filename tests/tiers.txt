@@ -3,6 +3,7 @@ client_bindings_smoke fast
 config_include_smoke fast
 client_verbs_smoke fast
 command_sink_smoke fast
+model_water_smoke fast
 unclaimed_strips_smoke fast
 look_sky_smoke fast
 badges_smoke fast
@@ -64,6 +65,7 @@ editor_move_layout_smoke fast
 io_queue_smoke fast
 saved_store_smoke fast
 closing_panel_smoke fast
+quit_window_smoke fast
 frame_cache_smoke fast
 frame_state_smoke fast
 window_seen_smoke fast
@@ -646,6 +648,7 @@ user_data_migration_smoke fast
 rock_door_leaves_smoke map timeout=900
 shell_lid_smoke map timeout=900
 shell_open_smoke fast
+cave_shell_cells_smoke fast timeout=60
 exact_hand_smoke map
 way_records_smoke fast
 way_openings_smoke fast
@@ -1039,6 +1042,7 @@ dialog_queries_smoke fast
 people_lookup_smoke fast
 window_shell_smoke fast
 unified_windows_smoke fast
+open_rock_sights_smoke fast
 ceiling_opening_smoke fast
 command_state_smoke fast
 model_leaf_smoke fast
@@ -1056,4 +1060,13 @@ dialog_size_smoke fast
 stair_vault_smoke map
 model_top_smoke fast
 model_top_walk_smoke map
+loose_stone_smoke fast
+coplanar_ways_smoke map own
+miniature_outside_smoke map
+one_house_cutaway_smoke map own
+seam_slot_smoke map own
 batch_poses_smoke fast
+hidden_flight_smoke map
+stairs_in_sight_smoke map
+stair_trunks_smoke map
+cave_cap_ways_smoke fast

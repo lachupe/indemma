@@ -147,6 +147,18 @@ func check_cut_into_hill() -> void:
 	var clay: Color = FrameLand.FAMILY_COLOURS[FrameLand.FAMILY_DEFAULT]
 	check(is_equal_approx(none.r / none.b, clay.r / clay.b), "a face cut into land that states no kind takes the default (%s)" % none)
 
+func check_over_a_find() -> void:
+	var land := FrameLandFile.new()
+	check(land.from_raw(hill_file(0)), "the hill file decodes (%s)" % land.reason)
+	var room := Rect2(8.0, -8.0, 16.0, 16.0)
+	var hill: Dictionary = FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0)["drawn"]
+	check(FrameLand.stands_over(hill, room, 2.9) and not FrameLand.stands_over(hill, room, 3.1), "Land drawn at 3 stands over a room found at its foot")
+	check(not FrameLand.stands_over(hill, Rect2(200.0, 200.0, 16.0, 16.0), 0.0), "and over none beyond its edge")
+	var cut: Dictionary = FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0, [{"rect": room, "floor": 0.0}])["drawn"]
+	check(not FrameLand.stands_over(cut, room, 0.3), "The land made for the room leaves it free")
+	var voids: Array[Rect2] = [room]
+	check(not FrameLand.stands_over(FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0, [], voids)["drawn"], room, 0.3), "and so does a hole in it")
+
 func check_step_seam() -> void:
 	for axis: Vector3 in [Vector3.RIGHT, Vector3.BACK]:
 		for shared: int in 4:
@@ -742,6 +754,7 @@ func run() -> void:
 	check_dry_dike()
 	check_over_dike()
 	check_cut_into_hill()
+	check_over_a_find()
 	var land := FrameLandFile.new()
 	check(land.from_raw(made_up()), "the made-up file decodes (%s)" % land.reason)
 	check(land.has_frame(&"f") and not land.has_frame(&"g"), "a frame has a land by the file")
@@ -777,6 +790,7 @@ func run() -> void:
 		"the land's sheet is the water under a deck in a body, so the deck lays none of its own; a deck on the land is over no body")
 	if root_node != null:
 		root_node.free()
+	check_banked(land)
 	check_body_surface()
 	check_cut(land)
 	check_floors(land)
@@ -1037,6 +1051,21 @@ func check_cut(land: FrameLandFile) -> void:
 ## FIX.504: the land never stands over the floor of a room drawn with the storey shown (FrameLand.make()'s `floors`): a room of storey 0
 ## in the east cell under the land of storey 1, at its own floor or under the cut, has no vertex of the land inside its rectangle over its
 ## floor, at every storey shown and every floor; the west cell's land is untouched.
+func check_banked(land: FrameLandFile) -> void:
+	var plate := Rect2(-0.5, -0.5, 1.0, 1.0)
+	check(not land.banked_room(&"f", "a", plate), "A room of still water without a course keeps its level floor")
+	var body: Dictionary = land.entry(&"f")["bodies"][0]
+	body["course"] = 1
+	check(land.banked_room(&"f", "a", plate), "A room of a course is laid by the land")
+	check(not land.banked_room(&"f", "b", plate), "A room over another room's course is not")
+	check(not land.banked_room(&"f", "a", Rect2(0.5, -0.5, 1.0, 1.0)) and not land.banked_room(&"g", "a", plate), "Dry land and a frame without a land have no banked room")
+	body.erase("course")
+	var water := land.spot_at(&"f", Vector2.ZERO)
+	check(water.get("wet") == true and is_zero_approx(TypedRead.num(water, "y", NAN)), "In the body the spot is wet at its level: %s" % water)
+	var bank := land.spot_at(&"f", Vector2(1.0, 0.0))
+	check(bank.get("wet") == false and is_equal_approx(TypedRead.num(bank, "y", NAN), 3.0), "Beside it the spot is the dry land's height: %s" % bank)
+	check(land.spot_at(&"f", Vector2(9.0, 0.0)).is_empty(), "Off the land there is no spot")
+
 func check_floors(land: FrameLandFile) -> void:
 	var rect := Rect2(0.5 * Grid.SIZE, -0.5 * Grid.SIZE, Grid.SIZE, Grid.SIZE)
 	var inner: Rect2 = rect.grow(-0.01)

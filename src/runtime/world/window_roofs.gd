@@ -545,7 +545,7 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 			open_lid(roof, false, false, window.transparent_walls, eye, focus, covers_figure(roof, eye, focus))
 			follow_way_lids(window.views, roof, false, window.catalogue)
 			continue
-		var inside: bool = roof.holds(window.current)
+		var inside: bool = roof.holds(window.current) or BuildingIndex.of_one_house(window.catalogue, window.current, roof.rooms)
 		open_lid(roof, false, inside, window.transparent_walls, eye, focus, not inside and covers_figure(roof, eye, focus))
 		follow_turf_walls(window, roof, inside)
 		follow_way_lids(window.views, roof, inside, window.catalogue)

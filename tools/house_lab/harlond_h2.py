@@ -310,26 +310,6 @@ def build_cirdan_tapestry() -> WatertightMesh:
     return mesh
 
 
-def build_seagull_bar_counter() -> WatertightMesh:
-    mesh = WatertightMesh()
-    mesh.add_box(-1.62, 0.0, -0.44, 1.62, 0.11, 0.44, OAK_DARK)
-    mesh.add_box(-1.58, 0.09, -0.22, 1.58, 1.04, 0.38, WHITE_PAINT, WHITE_SHADE, OAK_DARK)
-    for px in (-1.20, -0.40, 0.40, 1.20):
-        mesh.add_box(px - 0.055, 0.13, 0.34, px + 0.055, 1.00, 0.43, WHITE_SHADE)
-    mesh.add_box(-0.32, 0.56, 0.36, 0.32, 0.78, 0.45, MARBLE_WHITE)
-    mesh.add_box(-0.12, 0.52, 0.41, 0.12, 0.68, 0.49, SEA_DEEP)
-    _add_rod(mesh, (-1.52, 0.18, 0.49), (1.52, 0.18, 0.49), 0.032, BRASS, 8)
-    for fx in (-1.20, 0.0, 1.20):
-        mesh.add_box(fx - 0.03, 0.15, 0.35, fx + 0.03, 0.21, 0.51, BRONZE_DARK)
-    mesh.add_box(-1.52, 0.12, -0.42, 1.52, 0.22, -0.18, OAK_MID)
-    for cx in (-0.82, 0.82):
-        mesh.add_box(cx - 0.34, 0.20, -0.44, cx + 0.34, 0.78, -0.14, OAK_DARK)
-        for hy in (0.34, 0.62):
-            mesh.add_box(cx - 0.355, hy, -0.455, cx + 0.355, hy + 0.045, -0.125, BRASS)
-    mesh.add_box(-1.70, 1.02, -0.525, 1.70, 1.12, 0.525, OAK_PALE, OAK_MID, OAK_DARK)
-    return mesh
-
-
 def build_seagull_tall_clock() -> WatertightMesh:
     mesh = WatertightMesh()
     mesh.add_box(-0.52, 0.0, -0.31, 0.52, 0.20, 0.31, OAK_DARK)
@@ -543,14 +523,6 @@ SPECS = (
         build_cirdan_tapestry,
         "colourful woven Havens swan-ship tapestry on bronze rod for Cirdan's Home (1691)",
         9,
-    ),
-    _spec_single(
-        "harlond_seagull_bar_counter",
-        "seagull-bar-counter.glb",
-        "block",
-        build_seagull_bar_counter,
-        "white-painted maritime tavern bar counter with brass footrail and rear casks for Seagull Inn (1672)",
-        10,
     ),
     _spec_single(
         "harlond_seagull_tall_clock",

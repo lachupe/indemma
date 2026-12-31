@@ -1,4 +1,5 @@
 """tools/pipeline_cache_check.py: the verdicts on Godot's pipeline cache files, and --mend."""
+import json
 import os
 import re
 import struct
@@ -7,6 +8,7 @@ import tempfile
 import threading
 import time
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import pipeline_cache_check as check  # noqa: E402
@@ -179,6 +181,33 @@ class PipelineCacheCheckTest(unittest.TestCase):
             writer.join()
         self.assertEqual(left, [growing])
 
+    def test_waits_for_a_game_that_is_still_saving(self) -> None:
+        with tempfile.TemporaryDirectory() as home:
+            vulkan = os.path.join(home, "vulkan")
+            marks = os.path.join(home, "still-saving")
+            self.assertEqual(check.games_saving(vulkan), [])
+            os.makedirs(marks)
+            mark = os.path.join(marks, "1-2.json")
+
+            def beat(at: float) -> None:
+                with open(mark, "w") as file:
+                    json.dump({"beat": at}, file)
+
+            beat(time.time() - 60.0)
+            self.assertEqual(check.games_saving(vulkan), [], "an old mark holds nobody up, its process alive or not")
+            beat(time.time() + 3600.0)
+            self.assertEqual(check.games_saving(vulkan), [], "nor does one from a clock set back")
+            with open(mark, "w") as file:
+                file.write("{")
+            self.assertEqual(check.games_saving(vulkan), [])
+            beat(time.time())
+            self.assertEqual(check.games_saving(vulkan), [mark])
+            self.assertFalse(check.wait_for_games(vulkan, most_s=0.05, poll_s=0.01))
+            ending = threading.Timer(0.1, os.remove, [mark])
+            ending.start()
+            self.assertTrue(check.wait_for_games(vulkan, most_s=5.0, poll_s=0.01))
+            ending.join()
+
     def test_run_sh_waits_only_on_game_starts(self) -> None:
         run_sh = os.path.join(os.path.dirname(__file__), "..", "run.sh")
         with open(run_sh) as file:
@@ -188,12 +217,26 @@ class PipelineCacheCheckTest(unittest.TestCase):
         self.assertGreater(non_game, 0)
         game_body = text[text.find("\nfi\n", non_game):]
         launches = [m.start() for m in re.finditer(r'"\$engine" --path "\$PWD" "\$@"', game_body)]
-        waits = [m.start() for m in re.finditer(r"(?m)^wait_pipeline_cache$", game_body)]
-        self.assertEqual(len(launches), 2)
-        self.assertEqual(len(waits), 2)
+        waits = [m.start() for m in re.finditer(r"(?m)^ +INDEMMA_SAVE_WAITED_S=\$waited wait_pipeline_cache$", game_body)]
+        self.assertEqual(len(launches), 1)
+        self.assertEqual(len(waits), 1)
+        self.assertLess(game_body.index("while :; do"), waits[0])
         self.assertLess(waits[0], launches[0])
-        self.assertLess(launches[0], waits[1])
-        self.assertLess(waits[1], launches[1])
+
+    def test_the_mark_is_the_games(self) -> None:
+        source = os.path.join(os.path.dirname(__file__), "..", "src/runtime/core/saving_mark.gd")
+        with open(source) as file:
+            consts = dict(re.findall(r"(?m)^const (\w+): \w+ = (.+)$", file.read()))
+        self.assertEqual(json.loads(consts["DIR"]), "user://" + check.SAVING_FOLDER)
+        self.assertEqual(float(consts["FRESH_S"]), check.SAVING_FRESH_S)
+        self.assertEqual(float(consts["WAIT_MOST_S"]), check.SAVING_WAIT_MOST_S)
+        self.assertEqual(json.loads(consts["WORDS"]), check.SAVING_WORDS)
+        self.assertEqual(json.loads(consts["WAITED_ENV"]), check.SAVING_WAITED_ENV)
+
+    def test_waits_do_not_add_up(self) -> None:
+        for waited, left in (("", 150.0), ("0", 150.0), ("100", 50.0), ("400", 0.0), ("-5", 150.0)):
+            with unittest.mock.patch.dict(os.environ, {check.SAVING_WAITED_ENV: waited}):
+                self.assertEqual(check.wait_left_s(), left, waited)
 
 
 if __name__ == "__main__":

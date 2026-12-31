@@ -51,6 +51,7 @@ SPACING, REACH = 2.0, 176.0
 TILE = 88.0
 SLOPE_FROM, SLOPE_TO, FOREST_FLOOR = 112.0, 176.0, -30.0
 INSIDE = 2
+GROVE_APART = 24.0
 NEAR_TO, MID_TO, WALL_NEAR, BLADES_TO, LAWN_TO = 48.0, 250.0, 75.0, 42.0, 46.0
 FOREST_FROM, FOREST_TO, PICTURES_TO, FOREST_GAP, OUTER = 122.0, 190.0, 1080.0, 15.0, 9000.0
 RIVER = ((-3600.0, 760.0), (-2000.0, 900.0), (-1000.0, 590.0), (-430.0, 440.0), (-60.0, 520.0), (300.0, 560.0), (560.0, 780.0), (900.0, 1400.0), (1700.0, 2300.0), (3400.0, 3600.0))
@@ -256,13 +257,13 @@ def rooms_of(space, whole=False):
 
 
 def kept_cells(ground, rooms):
-    """Cells whose baked land stays: wholly inside the wall's foot."""
+    waters = {tuple(int(v // CELL) for v in at) for at in ground.wet}
     out = []
     for i in range(-9, 9):
         for j in range(-9, 9):
             x, z = np.meshgrid(np.linspace(i * CELL, (i + 1) * CELL, 9), np.linspace(j * CELL, (j + 1) * CELL, 9))
             here, _ = off_line(x, z, ground.line)
-            if np.all(around(x, z, ground.line) < 0.0) and np.all(np.abs(here) > -parts.EDGE_IN):
+            if np.all(around(x, z, ground.line) < 0.0) and ((i, j) in waters or np.all(np.abs(here) > -parts.EDGE_IN)):
                 out.append((i, j))
     return out
 
@@ -419,8 +420,12 @@ def grove(rng, ground, rooms):
             continue
         if in_room(x, z, held, 1.2) or any(math.hypot(x - t[0], z - t[1]) < 11.0 for t in trunks) or any(math.hypot(x - row[0], z - row[1]) < 8.5 for row in out):
             continue
-        out.append((x, z, level - 0.15, rng.uniform(0, math.tau), rng.uniform(0.32, 0.55) if ring > 0 else rng.uniform(0.45, 0.8)))
-    return [[round(float(v), 3) for v in row] for row in out]
+        out.append((x, z, level - 0.15, rng.uniform(0, math.tau), rng.uniform(0.32, 0.55) if ring > 0 else rng.uniform(0.45, 0.8), ring < 0))
+    inside = []
+    for row in out:
+        if row[5] and all(math.hypot(row[0] - other[0], row[1] - other[1]) >= GROVE_APART for other in inside):
+            inside.append(row)
+    return [[round(float(v), 3) for v in row[:5]] for row in out if not row[5] or row in inside]
 
 
 def lawn(rng, ground, rooms):

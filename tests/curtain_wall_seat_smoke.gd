@@ -39,7 +39,7 @@ func make_piece_record(mesh_idx: int, role_idx: int, yaw: float, edge_idx: int) 
 func make_baked_pieces(key: String) -> SidePieces:
 	var pieces := SidePieces.new()
 	pieces.loaded = true
-	pieces.meshes = PackedStringArray(["kit:wallkits/mannish/wall-half", "kit:wallkits/mannish/wall-half:lining"])
+	pieces.meshes = PackedStringArray(["kit:house_parts/bree/stone-wall-half", "kit:house_parts/bree/stone-wall-half:lining"])
 	pieces.roles = PackedStringArray(["kit_wall", "kit_lining"])
 	pieces.edges = PackedStringArray([key])
 	pieces.edge_index = {key: 0}
@@ -50,8 +50,8 @@ func make_baked_pieces(key: String) -> SidePieces:
 	pieces.room_a = PackedStringArray(["1"])
 	pieces.room_b = PackedStringArray(["2"])
 	pieces.kit_meshes = {
-		"kit:wallkits/mannish/wall-half": {"path": "res://assets/wallkits/mannish/wall-half.glb", "width": 2.0, "height": 4.15, "depth": 0.5, "mirror": false},
-		"kit:wallkits/mannish/wall-half:lining": {"path": "res://assets/wallkits/mannish/wall-half.glb", "width": 2.0, "height": 4.15, "depth": 1.0, "mirror": false, "flat": 0.15},
+		"kit:house_parts/bree/stone-wall-half": {"path": "res://assets/house_parts/bree/stone-wall-half.glb", "width": 2.0, "height": 4.15, "depth": 0.5, "mirror": false},
+		"kit:house_parts/bree/stone-wall-half:lining": {"path": "res://assets/house_parts/bree/stone-wall-half.glb", "width": 2.0, "height": 4.15, "depth": 1.0, "mirror": false, "flat": 0.15},
 	}
 	var raw := PackedByteArray()
 	raw.append_array(make_piece_record(0, 0, PI * 0.5, 0))
@@ -75,14 +75,14 @@ func leaf_backs(holder: Node3D) -> Dictionary:
 	return backs
 
 func run() -> void:
-	var mannish_wall: Mesh = CaveKit.mesh("wall", "worked", "mannish")
-	check(mannish_wall != null, "mannish wall kit mesh is installed")
-	if mannish_wall == null:
+	var stone_wall: Mesh = CaveKit.mesh("wall", "worked", "bree_stone_blind")
+	check(stone_wall != null, "the stone house wall mesh is installed")
+	if stone_wall == null:
 		end_test(1)
 		return
-	var mannish_face: float = -mannish_wall.get_aabb().position.z * CaveKit.FACE_DEPTH
+	var stone_face: float = -stone_wall.get_aabb().position.z * CaveKit.FACE_DEPTH
 
-	var view := make_view("1", "mannish")
+	var view := make_view("1", "bree_stone_blind")
 	var carved: Dictionary = {"named": "curtain", "file": CURTAIN_MODEL} if ResourceLoader.exists(CURTAIN_MODEL) else {}
 
 	var kit_holder := Node3D.new()
@@ -90,11 +90,11 @@ func run() -> void:
 	var kit_backs: Dictionary = leaf_backs(kit_holder)
 	check(kit_backs.has(1) and kit_backs.has(2), "kit wall curtain hangs on both faces")
 	if kit_backs.has(1):
-		var gap_1: float = absf(absf(float(kit_backs[1])) - mannish_face)
-		check(gap_1 <= TOLERANCE, "kit wall curtain face 1 back %.3f lies on wall face %.3f (gap %.3f <= %.2f)" % [float(kit_backs[1]), -mannish_face, gap_1, TOLERANCE])
+		var gap_1: float = absf(absf(float(kit_backs[1])) - stone_face)
+		check(gap_1 <= TOLERANCE, "kit wall curtain face 1 back %.3f lies on wall face %.3f (gap %.3f <= %.2f)" % [float(kit_backs[1]), -stone_face, gap_1, TOLERANCE])
 	if kit_backs.has(2):
-		var gap_2: float = absf(absf(float(kit_backs[2])) - mannish_face)
-		check(gap_2 <= TOLERANCE, "kit wall curtain face 2 back %.3f lies on wall face %.3f (gap %.3f <= %.2f)" % [float(kit_backs[2]), mannish_face, gap_2, TOLERANCE])
+		var gap_2: float = absf(absf(float(kit_backs[2])) - stone_face)
+		check(gap_2 <= TOLERANCE, "kit wall curtain face 2 back %.3f lies on wall face %.3f (gap %.3f <= %.2f)" % [float(kit_backs[2]), stone_face, gap_2, TOLERANCE])
 	kit_holder.free()
 
 	var map := MapCatalogue.new()
@@ -113,8 +113,8 @@ func run() -> void:
 	var baked_backs: Dictionary = leaf_backs(baked_holder)
 	check(baked_backs.has(1) and baked_backs.has(2), "baked wall curtain hangs on both faces")
 	if baked_backs.has(1):
-		var gap_own: float = absf(absf(float(baked_backs[1])) - mannish_face)
-		check(gap_own <= TOLERANCE, "baked owning wall curtain back %.3f lies on wall face %.3f (gap %.3f <= %.2f)" % [float(baked_backs[1]), -mannish_face, gap_own, TOLERANCE])
+		var gap_own: float = absf(absf(float(baked_backs[1])) - stone_face)
+		check(gap_own <= TOLERANCE, "baked owning wall curtain back %.3f lies on wall face %.3f (gap %.3f <= %.2f)" % [float(baked_backs[1]), -stone_face, gap_own, TOLERANCE])
 	if baked_backs.has(2):
 		var lining_face: float = 0.15
 		var gap_lining: float = absf(absf(float(baked_backs[2])) - lining_face)
@@ -131,5 +131,5 @@ func run() -> void:
 	course_holder.free()
 	view.free()
 	if not failed:
-		print("PASS: curtains seat flush against kit, baked wall+lining, and course wall faces (mannish=%.2f)" % mannish_face)
+		print("PASS: curtains seat flush against kit, baked wall+lining, and course wall faces (stone=%.2f)" % stone_face)
 	end_test(1 if failed else 0)

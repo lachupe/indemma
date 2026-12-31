@@ -13,7 +13,7 @@ import numpy as np
 from bake.layout_py import overlay_check
 from bake.side_pieces import side_kits
 from tests.test_forlond_details import _boxes_overlap_3d, _coplanar_overlaps, _mesh_triangles, _way_corridor_is_free
-from tools.house_lab import bree_details, part_mesh, rivendell_landmarks, rivendell_residual_c
+from tools.house_lab import bree_details, part_mesh, rivendell_landmarks, rivendell_residual_c, textured_props
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets" / "house_parts" / "rivendell_residual_c"
@@ -31,6 +31,10 @@ PARTS = (
     ("rivendell_ranger_bed", "ranger-bed.glb", "block", "C3"),
     ("rivendell_ranger_foot_chest", "ranger-foot-chest.glb", "block", "C3"),
 )
+
+
+def _model(fname: str) -> Path:
+    return (textured_props.OUT_DIR if Path(fname).stem in textured_props.PARTS else ASSETS) / fname
 
 
 def _header(path: Path) -> dict:
@@ -115,7 +119,7 @@ class RivendellResidualCTest(unittest.TestCase):
         cls.imported = _load("data/props/imported_pieces.json")["pieces"]
         cls.stand_ins = _load("data/render/model_stand_ins.json")["models"]
         cls.provenance = _load("data/asset-provenance.json")["packs"]
-        cls.bounds = {key: part_mesh.bounds(part_mesh.read(ASSETS / fname)) for key, fname, _shape, _batch in PARTS}
+        cls.bounds = {key: part_mesh.bounds(part_mesh.read(_model(fname))) for key, fname, _shape, _batch in PARTS}
 
     def _check_indoor_room(self, rid: int, patch: dict) -> None:
         source = (ROOT / "data/map/rooms" / f"{rid // 1000:03d}.txt").read_text()
@@ -163,6 +167,8 @@ class RivendellResidualCTest(unittest.TestCase):
             out_dir = Path(tmp)
             rivendell_residual_c.generate(out_dir)
             for _key, fname, _shape, _batch in PARTS:
+                if Path(fname).stem in textured_props.PARTS:
+                    continue
                 path = ASSETS / fname
                 self.assertEqual((out_dir / fname).read_bytes(), path.read_bytes(), fname)
                 mesh = part_mesh.read(path)
@@ -189,8 +195,8 @@ class RivendellResidualCTest(unittest.TestCase):
     def test_catalogue_stand_ins_and_provenance_match_glbs(self) -> None:
         valid_shapes = _stand_in_shapes()
         for key, fname, shape, _batch in PARTS:
-            path = ASSETS / fname
-            res_path = f"res://assets/house_parts/rivendell_residual_c/{fname}"
+            path = _model(fname)
+            res_path = f"res://{path.relative_to(ROOT).as_posix()}"
             lo, hi = part_mesh.bounds(part_mesh.read(path))
             size = hi - lo
             row = self.imported[key]
@@ -258,8 +264,8 @@ class RivendellResidualCTest(unittest.TestCase):
         self.assertAlmostEqual(stone_depth, 0.275, delta=0.002)
         self.assertAlmostEqual(trim_depth, 0.300, delta=0.002)
         face_depths = {
-            "rivendell_mirror_arcade": _wall_piece_face_depths(ASSETS / "mirror-arcade.glb"),
-            "rivendell_arcade_window": _wall_piece_face_depths(ASSETS / "arcade-window.glb"),
+            "rivendell_mirror_arcade": _wall_piece_face_depths(_model("mirror-arcade.glb")),
+            "rivendell_arcade_window": _wall_piece_face_depths(_model("arcade-window.glb")),
             "rivendell_victory_painting": _wall_piece_face_depths(ASSETS / "victory-painting.glb"),
         }
 

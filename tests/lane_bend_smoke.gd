@@ -29,7 +29,41 @@ func run() -> void:
 	bay_footing()
 	havens_fronts()
 	verge_clearance()
+	street_lots()
 	end_test()
+
+func street_lots() -> void:
+	var profile := Vector4(5.2, 5.0, 4.4, 1.0)
+	var units := Vector2(1.0, 0.75)
+	var front := RoomTown.alley_plot(profile, 1, Vector2.ZERO, units)
+	check(front.has_area() and is_equal_approx(front.position.y * units.y, -6.0), "North house backs onto the narrow street boundary")
+	for x: float in [front.position.x, 0.0, front.end.x]:
+		var curb := StreetDressing.bent_edge(profile, Vector2.ZERO, 1, x, units) + StreetDressing.CURB_WIDTH
+		check(-front.end.y * units.y > curb, "House front clears the full curb on shortened ground")
+	check(not RoomTown.alley_plot(profile, 1, Vector2.ZERO, Vector2(1.0, 0.5)).has_area(), "No frontage on a shoulder that cannot take it")
+	var turn := Vector4(5.0, 5.0, 5.0, 1.0)
+	var bend := Vector2(2.0, 0.0)
+	var corner := RoomTown.alley_plot(turn, 3, bend, Vector2.ONE, 0.8)
+	check(corner.has_area() and corner.end.is_equal_approx(Vector2(7.2, 7.2)), "The house leaves both edges of a bent street clear")
+	for x: float in [corner.position.x, 0.0, corner.end.x]:
+		var curb := StreetDressing.bent_edge(turn, bend, 3, x) + StreetDressing.CURB_WIDTH
+		check(corner.position.y > curb, "The recessed house clears the bend")
+	var shallow := RoomTown.alley_plot(profile, 1, Vector2.ZERO, units, 0.5)
+	check(not shallow.has_area(), "A setback cannot leave a shallow sliver")
+	for side: int in range(4):
+		var street := Rect2(2.375, 5.0, 1.0, 1.0)
+		street.size[side % 2] = 0.625
+		var lot := RoomTown.adjoining_lot(street, side)
+		var inset := RoomTown.adjoining_lot(street, side, 2.0)
+		check(inset.get_center() == lot.get_center() and inset.size == Vector2(0.75, 0.75), "An inset shrinks the foundation around its centre")
+		var step := Grid.OFFSETS[side]
+		var delta := Vector2(step.x, step.y) * 0.8125
+		check(lot.size == Vector2.ONE and lot.get_center() == street.get_center() + delta, "A plot keeps its size and touches a narrow street")
+		check(not RoomTown.adjoining_lot(street, (side + 1) % 4).has_area(), "A short frontage has no full plot")
+
+	var hall := RoomTown.adjoining_lot(Rect2(1, 0, 1, 0.75), Grid.SIDES.find("north"), 0.0, 24.0)
+	var wing := RoomTown.adjoining_lot(Rect2(2.25, 1, 0.75, 1), Grid.SIDES.find("west"), 0.0, 4.0)
+	check(hall == Rect2(1, 0.75, 1, 1.5) and wing == Rect2(hall.end.x, 1, 0.25, 1), "Adjacent lots meet along a shared side")
 
 func verge_clearance() -> void:
 	for side: int in range(4):
@@ -45,6 +79,15 @@ func verge_clearance() -> void:
 			check(PropSlots.fits_floor(at, radius), "The trunk stays inside its room")
 			check(not StreetDressing.in_lane(lane, Vector2.ZERO, at, radius * units[axis], units), "Trunk clears the lane in physical metres")
 		check(TreeStand.verge_points(lane, Vector2.ZERO, units, side, 3.0).is_empty(), "A tree too broad for the verge keeps its regular slot")
+
+func ribs_shaded_softly(ribs: Mesh) -> void:
+	var least := 1.0
+	var most := 0.0
+	for normal: Vector3 in GpuReadback.arrays(ribs, 0)[Mesh.ARRAY_NORMAL] as PackedVector3Array:
+		least = minf(least, normal.dot(Vector3.FORWARD))
+		most = maxf(most, normal.dot(Vector3.FORWARD))
+	check(least > 0.85, "No face of a carved line is lit as if it stood away from its wall: %.2f" % least)
+	check(least < 0.99, "and its two faces are still told apart: %.2f to %.2f" % [least, most])
 
 func havens_fronts() -> void:
 	var map := MapCatalogue.new()
@@ -70,6 +113,7 @@ func havens_fronts() -> void:
 	var pick := HavensCarving.variant("house", "lane", false)
 	check(pick == HavensCarving.variant("house", "quay", false), "A house keeps its ornament round the corner")
 	check(pick != HavensCarving.variant("house", "lane", true), "Mirrored bays vary the carving")
+	ribs_shaded_softly(HavensCarving.new().well_window())
 	for choice: int in range(HavensCarving.PATINA.size()):
 		var gate := kit.carving_of("gate", choice, 1.0)
 		var lantern := kit.carving_of("bay-lantern", choice, 1.0)
