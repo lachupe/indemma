@@ -1102,10 +1102,11 @@
   "fix2471-havens-warriors-yard-fence": {
    "kind": "fence",
    "sides": [
-    "1635 east"
+    "1635 east",
+    "1636 south"
    ],
    "origin": "hand",
-   "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered the yard dedicated to the teaching of warrior skills\". The yard shares this edge with the Starlight Garden, whose trees close it; a fence closes the yard toward the main road. Undo: drop this line."
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered the yard dedicated to the teaching of warrior skills\". The words name a yard and no planting; a fence closes it toward the main road and the garden to the north. Undo: drop this line."
   }
  }
 }

@@ -2701,6 +2701,7 @@
 		},
 		"mume:11420320": {
 			"boundaries": {"west": "hedge"},
+			"side_kinds": {"east": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"there are no buildings around here, only trees with thick, brushy undergrowth\". A low railing closes this side instead of a house front with no house behind it; the door of the home beside it stays as it is. Undo: drop this line (spec havens-open-sides-1231-railings).", "kind": "railing", "make": "havens_rail"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:11421812": {
@@ -3706,6 +3707,7 @@
 		"mume:12302039": {
 			"boundaries": {"south": "hedge"},
 			"local": {"at": [43.75, -85, 0.0], "evidence": "FIX.78: Starlight Garden, east of Starlight Square (1679), in the west half of the Small Library's cell (44,-85) against the square, so the garden and its house stand in the town (the user: \"This has to be part of the city, not some separate block.\"); MMapper drew it six cells north of the square at 44,-79, across the sea north of the Fishing Pier (the user, 2026-10-04) (tools/place_by_hand.py, grey-havens-city)", "origin": "hand", "space": "space:the-grey-havens", "was": [44.0, -79.0, 0.0]},
+			"side_kinds": {"south": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this is a large pretty garden\". The garden shares this edge with the yard of the guild (1635), and a fence closes the yard. Undo: drop this line (spec havens-open-sides-1231-hedges).", "kind": "fence"}},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.78; the size its position's evidence gives (tools/place_by_hand.py, grey-havens-city)", "in": "local", "origin": "hand"},
 			"wall_kit": "havens_wall"
 		},
@@ -7826,7 +7828,7 @@
 		},
 		"mume:16159699": {
 			"boundaries": {"east": "hedge", "north": "hedge"},
-			"side_kinds": {"east": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered the yard dedicated to the teaching of warrior skills\". The yard shares this edge with the Starlight Garden, whose trees close it; a fence closes the yard toward the main road. Undo: drop this line (spec havens-open-sides-1231-hedges).", "kind": "fence"}},
+			"side_kinds": {"east": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered the yard dedicated to the teaching of warrior skills\". The words name a yard and no planting; a fence closes it toward the main road and the garden to the north. Undo: drop this line (spec havens-open-sides-1231-hedges).", "kind": "fence"}, "north": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered the yard dedicated to the teaching of warrior skills\". The words name a yard and no planting; a fence closes it toward the main road and the garden to the north. Undo: drop this line (spec havens-open-sides-1231-hedges).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:16159990": {
@@ -7922,6 +7924,7 @@
 		"mume:16254241": {
 			"boundaries": {"north": "hedge"},
 			"local": {"at": [23.0, -76.25, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Let the orchard’s trees reach south to shade the bend in Shaded Lane. Keep the way through to the elven homes. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [23.0, -76.0, 0.0]},
+			"side_kinds": {"west": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this is really just an extension of the park further east\". A low railing closes the part of the side past the gate instead of a house front with no house behind it; the gate stays as it is. Undo: drop this line (spec havens-open-sides-1231-railings).", "kind": "railing", "make": "havens_rail"}},
 			"size": {"cells": [1.0, 1.5], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Let the orchard’s trees reach south to shade the bend in Shaded Lane. Keep the way through to the elven homes. Undo; the size its position's evidence gives (tools/place_by_hand.py, havens-streets)", "in": "local", "origin": "hand"},
 			"wall_kit": "havens_wall"
 		},
@@ -9334,7 +9337,7 @@
 			"wall_kit": "old_stone_ruined"
 		},
 		"mume:2636163": {
-			"boundaries": {"west": "hedge"},
+			"boundaries": {"south": "hedge", "west": "hedge"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:2637475": {
@@ -10344,6 +10347,7 @@
 			"place": {"exit:down": {"at": [6.1, 4.0], "facing": 90}}
 		},
 		"mume:3640729": {
+			"boundaries": {"north": "hedge"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:3642064": {
