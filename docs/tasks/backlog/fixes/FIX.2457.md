@@ -10,12 +10,13 @@ verification: {"visual": "Both raised spans and supports remain visible from 105
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "raised_deck_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-stage: "in-progress"
-branch: "fix/2457-raised-decks-1231"
-worktree: "mume3d-raised-decks-2457"
-assignment: {"session": "6f05406a-8f1e-50de-9ca7-a08a71901553", "name": "Hause Kit Worker", "machine": "archalpha", "worktree": "mume3d-raised-decks-2457", "branch": "fix/2457-raised-decks-1231", "started": "2026-12-31T05:15:03Z"}
-implementers: ["6f05406a-8f1e-50de-9ca7-a08a71901553", "Hause Kit Worker"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "9b90297ea0", "verdict": "land", "check": ["raised_deck_smoke"], "source": "<storage>/reviews-1230/review-2457-raised-decks.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+implementers: ["6f05406a-8f1e-50de-9ca7-a08a71901553", "Hause Kit Worker"]
+stage: "handed-over"
+branch: "fix/2457-raised-decks-1231@ac892437033c583090b0ee1d6345976a3c669697"
+worktree: "mume3d-raised-decks-2457"
+stage_note: "Approved by the House kit lead for joint integration with MAPEDIT.1801 via bc410bdf; no separate landing gate or captures. Open: the garden views from below, seen in a picture (105221 and 105224 in first person); script ready, not run: storage/topics/raised-decks-2457/shots.sh."
+assignment: {"session": "6f05406a-8f1e-50de-9ca7-a08a71901553", "name": "Hause Kit Worker", "machine": "archalpha", "worktree": "mume3d-raised-decks-2457", "branch": "fix/2457-raised-decks-1231@ac892437033c583090b0ee1d6345976a3c669697", "started": "2026-12-31T07:21:11Z"}
 ---
 
 # FIX.2457 — Rivendell crossing disappears when viewed from the High Garden
