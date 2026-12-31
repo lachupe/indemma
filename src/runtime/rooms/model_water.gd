@@ -8,7 +8,7 @@ const ROWS := 6
 const SPREAD := 1.35
 const FALL_LOOK: Dictionary = {"speed": 2.2, "opacity": 0.72, "lip_band": 0.12}
 const POOL_LOOK: Dictionary = {"wave_gain": Vector2(0.09, 0.06), "caustics": 0.2}
-const STILL_LOOK: Dictionary = {"wave_gain": Vector2(0.012, 0.008), "tint": Vector3(0.10, 0.15, 0.18)}
+const STILL_LOOK: Dictionary = {"wave_gain": Vector2(0.012, 0.008), "tint": Vector3(0.035, 0.055, 0.07), "stillness": 1.0}
 
 
 static func fill(model: Node3D, key: String, water: Dictionary) -> void:

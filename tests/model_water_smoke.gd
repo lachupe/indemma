@@ -9,6 +9,7 @@ func run() -> void:
 	ModelWater.fill(model, "smoke", FALL)
 	check(model.get_child_count() == 2, "a fountain has its pools and its falling water")
 	var pools := model.get_child(0) as MeshInstance3D
+	var running := pools.material_override as ShaderMaterial
 	var falls := model.get_child(1) as MeshInstance3D
 	check(pools.is_in_group(WaterShaders.SURFACE_GROUP), "the pools follow the player's water setting")
 	check(WaterShaders.is_surface_shader((pools.material_override as ShaderMaterial).shader), "the pools are water, not paint")
@@ -25,4 +26,9 @@ func run() -> void:
 	var still := MeshInstance3D.new()
 	ModelWater.fill(still, "smoke_still", {"still": true, "pools": [[1.0, 1.0]]})
 	check(still.get_child_count() == 1, "still water falls nowhere")
+	var mirror := (still.get_child(0) as MeshInstance3D).material_override as ShaderMaterial
+	check(mirror.get_shader_parameter(&"stillness") == 1.0, "still water holds the sky")
+	var tint: Vector3 = mirror.get_shader_parameter(&"tint")
+	check(tint.length() < 0.12, "still water is dark")
+	check(running.get_shader_parameter(&"stillness") == null, "running water keeps its look")
 	still.free()

@@ -184,6 +184,18 @@ def field_paths():
     return Paths([*arms, (bend(4.4, 4.4, 0.0, math.tau, 40), 0.55), (bend(1.0, 1.0, 0.0, math.tau, 24), 1.1)])
 
 
+def mirror_paths():
+    return Paths([([(-7.8, 0.0), (-1.7, 0.0)], 1.2), (bend(1.7, 1.7, 0.0, math.tau, 40), 1.0)])
+
+
+def mirror_walk(name):
+    """A pale gravel walk edged in white marble, from the bridge at the west to a ring around the basin of the Mirror."""
+    made, paths = Fine(name), mirror_paths()
+    gravel(made, paths, GRAVEL, 0.022)
+    kerbs(made, paths, KERB_WIDE, KERB_HIGH, lambda rng: pale(rng, 0.96, 0.03))
+    return made
+
+
 def garden_knot(name):
     """Pale gravel walks edged in white marble: a six-leaved knot between two rings, open to the north and east."""
     made, paths = Fine(name), knot_paths()
@@ -303,7 +315,7 @@ def weapon_rack(name):
     return made
 
 
-PARTS = {"hill-steps": (hill_steps, STONE), "hill-stair": (hill_stair, STONE), "garden-knot": (garden_knot, STONE), "garden-fields": (garden_fields, STONE), "bonfire-stones": (bonfire_stones, STONE), "weapon-rack": (weapon_rack, WOOD)}
+PARTS = {"hill-steps": (hill_steps, STONE), "hill-stair": (hill_stair, STONE), "garden-knot": (garden_knot, STONE), "garden-fields": (garden_fields, STONE), "mirror-walk": (mirror_walk, STONE), "bonfire-stones": (bonfire_stones, STONE), "weapon-rack": (weapon_rack, WOOD)}
 
 
 def made_part(name):

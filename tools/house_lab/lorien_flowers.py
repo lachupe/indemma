@@ -105,32 +105,32 @@ class Bed:
     def elanor(self, at: np.ndarray, tall: float) -> None:
         lean = np.array((at[0], 0.0, at[2])) * 0.9 + np.array((self.rng.uniform(-0.1, 0.1), 0.0, self.rng.uniform(-0.1, 0.1)))
         head = at * 1.12 + UP * tall
-        self.stem(at * 0.55, head, 0.006, STEM)
+        self.stem(at * 0.55, head, 0.0045, STEM)
         axis = unit(UP + lean)
-        self.petals(head, axis, 6, self.rng.uniform(0.056, 0.07), 0.016, 0.5, ELANOR_INNER, ELANOR_TIP, self.rng.uniform(0, math.tau))
+        self.petals(head, axis, 6, self.rng.uniform(0.038, 0.05), 0.0115, 0.5, ELANOR_INNER, ELANOR_TIP, self.rng.uniform(0, math.tau))
         first = unit(np.cross(axis, (0.31, 0.12, 0.94)))
         second = np.cross(axis, first)
-        ring = [head + (first * math.cos(math.tau * k / 3) + second * math.sin(math.tau * k / 3)) * 0.014 + axis * 0.004 for k in range(3)]
+        ring = [head + (first * math.cos(math.tau * k / 3) + second * math.sin(math.tau * k / 3)) * 0.01 + axis * 0.003 for k in range(3)]
         for a, b in pairwise([*ring, ring[0]]):
-            self.face((head + axis * 0.016, a, b), (ELANOR_INNER, ELANOR_HEART, ELANOR_HEART), axis)
+            self.face((head + axis * 0.012, a, b), (ELANOR_INNER, ELANOR_HEART, ELANOR_HEART), axis)
 
     def niphredil(self, at: np.ndarray, tall: float) -> None:
         turn = self.rng.uniform(0, math.tau)
         nod = np.array((math.cos(turn), 0.0, math.sin(turn)))
         crest = at * 1.05 + UP * tall
-        neck = crest + nod * 0.035 - UP * 0.016
-        self.stem(at * 0.6, crest, 0.0048, STEM)
+        neck = crest + nod * 0.028 - UP * 0.013
+        self.stem(at * 0.6, crest, 0.0038, STEM)
         self.stem(crest, neck, 0.0035, STEM)
-        self.bud(neck + UP * 0.006, -UP, 0.022, 0.011, NIPHREDIL_GREEN, NIPHREDIL_GREEN)
-        heart, axis = neck - UP * 0.012, unit(-UP + nod * 0.25)
+        self.bud(neck + UP * 0.006, -UP, 0.016, 0.008, NIPHREDIL_GREEN, NIPHREDIL_GREEN)
+        heart, axis = neck - UP * 0.009, unit(-UP + nod * 0.25)
         start = self.rng.uniform(0, math.tau)
-        self.petals(heart, axis, 3, 0.064, 0.019, 0.85, NIPHREDIL_INNER, NIPHREDIL_TIP, start, True)
-        self.petals(heart, axis, 3, 0.046, 0.013, 0.9, NIPHREDIL_GREEN, NIPHREDIL_TIP, start + math.pi / 3, True)
+        self.petals(heart, axis, 3, 0.046, 0.0135, 0.85, NIPHREDIL_INNER, NIPHREDIL_TIP, start, True)
+        self.petals(heart, axis, 3, 0.033, 0.0095, 0.9, NIPHREDIL_GREEN, NIPHREDIL_TIP, start + math.pi / 3, True)
 
     def closed(self, at: np.ndarray, tall: float, low: np.ndarray, high: np.ndarray) -> None:
         head = at * 1.1 + UP * tall
         self.stem(at * 0.6, head, 0.0045, STEM)
-        self.bud(head, UP + at, 0.046, 0.013, low, high)
+        self.bud(head, UP + at, 0.034, 0.0095, low, high)
 
 
 def clump(name: str, wide: float, deep: float, tall: float, elanor: int, niphredil: int, buds: int, leaves: int) -> WatertightMesh:
@@ -149,7 +149,7 @@ def clump(name: str, wide: float, deep: float, tall: float, elanor: int, niphred
     for k in range(leaves):
         foot = bed.spot(k, leaves, spread * 0.55)
         turn = math.atan2(foot[2], foot[0]) + rng.uniform(-1.9, 1.9)
-        bed.leaf(foot, turn, spread * rng.uniform(0.4, 0.62), tall * rng.uniform(0.28, 0.6), rng.uniform(0.028, 0.042))
+        bed.leaf(foot, turn, spread * rng.uniform(0.4, 0.62), tall * rng.uniform(0.28, 0.6), rng.uniform(0.017, 0.027))
     spots = np.array(bed.mesh.verts)
     low, high = spots.min(axis=0), spots.max(axis=0)
     scale = np.array((wide, tall, deep)) / (high - low)
@@ -158,7 +158,7 @@ def clump(name: str, wide: float, deep: float, tall: float, elanor: int, niphred
     return bed.mesh
 
 
-PARTS = {"flowers-elanor": (0.80, 0.76, 0.40, 9, 0, 3, 18), "flowers-niphredil": (0.60, 0.58, 0.35, 0, 7, 2, 19), "flowers-mixed": (1.22, 1.17, 0.35, 6, 4, 2, 13)}
+PARTS = {"flowers-elanor": (0.80, 0.76, 0.40, 11, 0, 2, 13), "flowers-niphredil": (0.60, 0.58, 0.35, 0, 8, 1, 17), "flowers-mixed": (1.22, 1.17, 0.35, 7, 5, 1, 5)}
 
 
 def made(name: str) -> WatertightMesh:

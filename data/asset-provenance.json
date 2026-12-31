@@ -37237,7 +37237,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Vertex-coloured GLBs without pictures. Remake: python3 -m tools.house_lab.lorien_rooms; the flower clumps flowers-*.glb: python3 -m tools.house_lab.lorien_flowers"
+				"Vertex-coloured GLBs without pictures. Remake: python3 -m tools.house_lab.lorien_rooms; the walks, steps and pavement: python3 -m tools.house_lab.lorien_grounds; the flower clumps flowers-*.glb: python3 -m tools.house_lab.lorien_flowers"
 			]
 		},
 		{

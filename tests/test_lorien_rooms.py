@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 import tempfile
@@ -138,6 +139,24 @@ class LorienRooms(unittest.TestCase):
                 self.assertTrue(beds, room)
                 for line in beds:
                     self.assertGreater(paths.off(line["at"][0], -line["at"][1]), 0.2, (room, line["at"]))
+
+    def test_the_walk_of_the_mirror_runs_from_the_bridge_and_closes_around_the_basin(self):
+        (line,) = self.rooms["mume:13325595"]
+        spots, paths = self.placed(line), lorien_grounds.mirror_paths()
+        west = spots[spots[:, 0] < -HALF + 0.21]
+        self.assertAlmostEqual(west[:, 1].min(), -west[:, 1].max(), delta=0.02)
+        self.assertGreater(np.ptp(west[:, 1]), 1.2)
+        self.assertLess(np.ptp(west[:, 1]), self.imported["br1219_elven_ornate"]["walk"]["width"])
+        for x in np.arange(-HALF + 0.2, -1.25, 0.1):
+            self.assertLess(paths.off(x, 0.0), 0.0, x)
+        basin = self.vertices("lorien_stone_basin")
+        step = np.hypot(basin[:, 0], basin[:, 2])[basin[:, 1] < 0.06].max()
+        kerb = spots[spots[:, 2] > lorien_grounds.KERB_HIGH - 0.001]
+        turns = np.arctan2(kerb[:, 1], kerb[:, 0])[np.hypot(kerb[:, 0], kerb[:, 1]) > 2.1]
+        for turn in np.arange(0.0, math.tau, math.tau / 36):
+            self.assertLess(paths.off(step * math.cos(turn), step * math.sin(turn)), 0.0, turn)
+            if abs(turn - math.pi) > 0.5:
+                self.assertLess(np.abs(np.angle(np.exp(1j * (turns - turn)))).min(), 0.12, turn)
 
     def test_every_part_of_a_piece_of_furniture_is_joined_to_the_rest(self):
         for name in FURNITURE:

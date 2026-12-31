@@ -7268,7 +7268,8 @@
 			"curated": true,
 			"suppress": ["fountain", "trough"],
 			"hand": [
-				{"prop": "fountain", "pieces": ["lorien_stone_basin"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 1.27, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"In the centre of the low green hollow stands a single white basin\""}
+				{"prop": "fountain", "pieces": ["lorien_stone_basin"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 1.27, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"In the centre of the low green hollow stands a single white basin\""},
+				{"prop": "rug", "pieces": ["lorien_mirror_walk"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 0.095, "tint": "none", "evidence": "by hand: MAPEDIT.1822 (the walk starts at the foot of the bridge, on its line, and closes in a ring around the basin); the words: \"In the centre of the low green hollow stands a single white basin\". The walk itself is our own design. Undo: drop this line"}
 			],
 			"note": "hand entry, 2026-12-24: At the Mirror of Galadriel (21967) has its basin; FEAT.633 (2026-12-26) also suppresses duplicate baked trough. Undo: drop this row."
 		},
