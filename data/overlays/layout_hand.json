@@ -3422,6 +3422,8 @@
 			"note": "the orc camp's room, by the words of its neighbour 111721: \"trophies hang from crude nails embedded in the arch\" (FEAT.776)"
 		},
 		"mume:1213742": {
+			"masonry": "natural",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open slope, nothing built; the words: \"This steep slope is covered with bushes and small trees\". Undo: drop masonry and this note.",
 			"position": {"at": [39.0, -51.75, 0.0], "evidence": "MAPEDIT.194 (\"the upper room needs to move a bit to the south and squeeze in with its souther room. They both take place U S of current room and sit on the monolite block below them, the one with the entrance in it\"; \"The exit up has to be shifted west or east of the cave to the south. Cave may become just a drawing on the southern wall\"): Above a Mine Entrance 744 the north half of the cell south of Blue Mountains 543, a storey up, on the rock over the mine's entrance (the user, 2026-10-31). Round 2 (the user, on 543's wide view: \"Not sure why there is still this arrow drawn. The room to the north shouldn't be much higher than this room.\"): on storey 0 now (the terrain bake stands them on the land, HS.105/106), so 745 south to Grove of Rowans 554 and 744 down to 543 are plain steps, no exit line. Undo: drop this line (spec hand-20261031-west-lhun) (the user, 2026-10-31 (mapedit batch, west Lhun valley)) (tools/place_by_hand.py, hand-20261031-west-lhun)", "origin": "hand", "was": [36.0, -51.0, 1.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.194 (\"the upper room needs to move a bit to the south and squeeze in with its souther room. They both take place U S of current room and sit on the monolite block below them, the one with the entrance in it\"; \"The exit up has to be shifted west or east of the cave to the south. Cave may become just a drawing on the southern wall\"); the size its position's evidence gives (tools/place_by_hand.py, hand-20261031-west-lhun)", "origin": "hand"}
 		},
@@ -10799,6 +10801,8 @@
 			"instance_grade": 0.5
 		},
 		"mume:4326813": {
+			"wall_kits_by_side": {"south": "dwarven_cavern"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open air, so rough rock and not cut stone on the side of the cave; the words: \"Rocks and boulders lie strewn all over the rocky and uneven ground\". Undo: drop this line.",
 			"local": {"at": [386.0, -101.0, 0.0], "evidence": "MAPEDIT.962 (\"N E N\"): Canyon Floor 16154, east of 16158. Undo: drop this line (the user, 2026-11-17 (MAPEDIT.956, 960, 962, 963; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misc-hills)", "origin": "hand", "space": "space:small-cavern-canyon", "was": [386.0, -101.0, 0.0]}
 		},
 		"mume:4328040": {
@@ -16499,6 +16503,36 @@
 			"masonry": "worked",
 			"materials": {"walls": "earth", "how": {"walls": "stated"}},
 			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"dirt and soil occasionally falling\". Undo: drop masonry, materials and this note."
+		},
+		"mume:16696619": {
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"wall_kits_by_side": {"west": "elven_living_wood"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): earth walls, roots on the far side; the words: \"composed of roots and dirt\". Undo: drop materials, wall_kits_by_side and this note."
+		},
+		"mume:10944620": {
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"wall_kits_by_side": {"east": "elven_living_wood"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): earth walls, roots on the far side; the words: \"The roots and tendrils have shaped the room\". Undo: drop materials, wall_kits_by_side and this note."
+		},
+		"mm:113262": {
+			"wall_kits_by_side": {"west": "dwarven_cavern"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): no words of its own; this side keeps the rough rock of its other walls beside the cave. Undo: drop this line."
+		},
+		"mume:8797777": {
+			"wall_kits_by_side": {"south": "dwarven_cavern"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): no words of its own; this side keeps the rough rock of its other walls beside the cave. Undo: drop this line."
+		},
+		"mume:16158379": {
+			"wall_kits_by_side": {"south": "dwarven_cavern"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open air, so rough rock and not cut stone on the side of the cave; the words: \"large pits lined with stones\". Undo: drop this line."
+		},
+		"mume:3918419": {
+			"wall_kits_by_side": {"east": "dwarven_cavern"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open air, so rough rock and not cut stone on the side of the cave; the words: \"Snow is drifting in the wind\". Undo: drop this line."
+		},
+		"mume:6979512": {
+			"wall_kits_by_side": {"west": "dwarven_cavern"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open air, so rough rock and not cut stone on the side of the cave; the words: \"This is a snowfield high up in the Mountains\". Undo: drop this line."
 		},
 		"mume:1191740": {
 			"wall_kits_by_side": {"west": "fornost_blind"},

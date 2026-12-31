@@ -76,7 +76,8 @@
       "119183",
       "119254",
       "119256",
-      "12815"
+      "12815",
+      "113261"
     ],
     "finished": [
       "101110",
@@ -146,7 +147,10 @@
       "103011",
       "4016",
       "4017",
-      "17648"
+      "17648",
+      "113249",
+      "113260",
+      "113264"
     ]
   },
   "finish_why": {
@@ -260,7 +264,11 @@
     "4016": "FIX.2246; held to its kit: black gaps would show from the quay (the shell built and measured). Undo: drop 4016 from finish.built and this line.",
     "4017": "FIX.2246; held to its kit: black gaps would show from the quay (the shell built and measured). Undo: drop 4017 from finish.built and this line.",
     "113781": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); the words: \"carved from the bedrock of the surrounding stone\". Undo: drop 113781 from finish.finished and this line.",
-    "12815": "FIX.2246; a cave by its name, rough rather than natural: natural walls leave a slit beside the way south (measured 0.61). Undo: drop 12815 from finish.rough and this line."
+    "12815": "FIX.2246; a cave by its name, rough rather than natural: natural walls leave a slit beside the way south (measured 0.61). Undo: drop 12815 from finish.rough and this line.",
+    "113261": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Trolls, the words: \"for whom this cavern was dug\". Undo: drop 113261 from finish.rough and this line.",
+    "113249": "FIX.2246; held to its kit: its frame is in a wave for 113261 alone. Undo: drop 113249 from finish.built and this line.",
+    "113260": "FIX.2246; held to its kit: its frame is in a wave for 113261 alone. Undo: drop 113260 from finish.built and this line.",
+    "113264": "FIX.2246; held to its kit: its frame is in a wave for 113261 alone. Undo: drop 113264 from finish.built and this line."
   },
   "shape": {
     "111213": "circle",
