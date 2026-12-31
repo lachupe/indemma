@@ -178,7 +178,37 @@ func check_too_steep() -> void:
 	var icon: PortalIcon = settlement(PackedFloat32Array([-HOUSE_SIDE, HOUSE_SIDE]))
 	Placement.drape(icon, icon.pieces, Callable(self, "too_steep"), 0.0, true)
 	var corners: PackedVector3Array = drawn(icon)
-	check(corners.size() >= 30 and corners.size() <= 36, "One house stands where the land is too steep for all: %d corners" % corners.size())
+	check(corners.size() == 36 * 2, "No house is left out where the land is too steep: %d corners" % corners.size())
+	for side: float in [-HOUSE_SIDE, HOUSE_SIDE]:
+		var middle: Vector3 = icon.transform * Vector3(side, 0.0, side * 0.5)
+		var box := AABB()
+		var count: int = 0
+		for corner: Vector3 in corners:
+			if Vector2(corner.x - middle.x, corner.z - middle.z).length() > HOUSE.x:
+				continue
+			box = box.expand(corner) if count > 0 else AABB(corner, Vector3.ZERO)
+			count += 1
+		check((box.size - HOUSE).length() < 0.01, "The house at %.0f is neither bent nor shrunk where shrinking gains nothing: %s" % [side, box.size])
+		var highest: float = too_steep(box.end)
+		check(absf(box.position.y - highest + SettlementHouses.HIDES * HOUSE.y + Placement.DRAPE_SINK) < 0.01,
+			"The house at %.0f shows over the high side of its land: %.3f" % [side, box.position.y])
+	icon.free()
+	check_squeezed()
+
+func shelf(at: Vector3) -> float:
+	return 4.0 * maxf(at.z - 0.5, 0.0)
+
+func check_squeezed() -> void:
+	var icon: PortalIcon = settlement(PackedFloat32Array([-HOUSE_SIDE, HOUSE_SIDE]))
+	Placement.drape(icon, icon.pieces, Callable(self, "shelf"), 0.0, true)
+	var corners: PackedVector3Array = drawn(icon)
+	check(corners.size() == 36 * 2, "Both houses stand in the part of the room that holds them: %d corners" % corners.size())
+	var box := AABB(corners[0], Vector3.ZERO)
+	for corner: Vector3 in corners:
+		box = box.expand(corner)
+	var least: float = SettlementHouses.DOOR_OF_FIGURE * EntityView.HEIGHT / (SettlementHouses.DOOR_OF_HOUSE * HOUSE.y)
+	check(absf(box.size.y - HOUSE.y * least) < 0.01, "The village shrinks, both houses alike and upright on flat land: %s" % box.size)
+	check(box.end.z <= 0.5, "The village moved off the steep land: %.2f" % box.end.z)
 	icon.free()
 
 func check_one_house() -> void:

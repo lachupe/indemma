@@ -18,6 +18,10 @@ const WALLED: float = 0.5
 const LEAST_HOUSES: int = 2
 const HIDES: float = 0.9
 const LEFT_OUT: int = -1
+const SHRINK_STEP: float = 0.1
+const SHIFTS: Array[float] = [0.0, -0.5, 0.5, -1.0, 1.0]
+const DOOR_OF_HOUSE: float = 0.5
+const DOOR_OF_FIGURE: float = 0.5
 
 var pose: Transform3D
 var bounds := AABB()
@@ -42,8 +46,9 @@ static func stand(node: Node3D, pieces: Array[MeshInstance3D], ground: Callable)
 	var split: SettlementHouses = of(built, body.transform)
 	if split.houses < LEAST_HOUSES:
 		return NAN
-	var lifts: PackedFloat32Array = split.rises(node.transform, ground)
-	var stood: ArrayMesh = split.moved(built, lifts, node.basis.inverse() * Vector3.UP)
+	var squeeze: Transform3D = split.fitting(node.transform, ground)
+	var lifts: PackedFloat32Array = split.rises(node.transform, ground, squeeze)
+	var stood: ArrayMesh = split.moved(built, lifts, node.basis.inverse() * Vector3.UP, squeeze)
 	body.set_meta(Placement.DRAPED, built)
 	body.mesh = stood
 	var most: float = 0.0
@@ -278,34 +283,66 @@ static func land_across(box: AABB, placed: Transform3D, ground: Callable) -> Vec
 				high = maxf(high, land)
 	return Vector2(low, high)
 
-func rises(placed: Transform3D, ground: Callable) -> PackedFloat32Array:
-	var found := PackedFloat32Array()
-	var best: int = -1
+func least_size(placed: Transform3D) -> float:
+	var heights := PackedFloat32Array()
+	for i: int in range(houses):
+		heights.append(boxes[i].size.y * placed.basis.y.length())
+	heights.sort()
+	var door: float = DOOR_OF_HOUSE * heights[floori(heights.size() / 2.0)]
+	return minf(DOOR_OF_FIGURE * EntityView.HEIGHT / maxf(door, 0.001), 1.0)
+
+func squeezed(size: float, aside: float) -> Transform3D:
+	var front := Vector3(bounds.get_center().x, bounds.position.y, bounds.position.z)
+	var across := Vector3(aside * (1.0 - size) * bounds.size.x * 0.5, 0.0, 0.0)
+	return Transform3D(Basis.from_scale(Vector3.ONE * size), front * (1.0 - size) + across)
+
+func steepest(placed: Transform3D, ground: Callable, squeeze: Transform3D) -> float:
+	var worst: float = 0.0
+	for i: int in range(houses):
+		var box: AABB = squeeze * boxes[i]
+		var land: Vector2 = land_across(box, placed, ground)
+		if is_finite(land.x):
+			worst = maxf(worst, (land.y - land.x) / maxf(box.size.y * placed.basis.y.length(), 0.001))
+	return worst
+
+func fitting(placed: Transform3D, ground: Callable) -> Transform3D:
+	var least: float = least_size(placed)
+	var sizes: Array[float] = []
+	var size: float = 1.0
+	while size > least:
+		sizes.append(size)
+		size -= SHRINK_STEP
+	sizes.append(least)
+	var best := Transform3D.IDENTITY
 	var best_share: float = INF
-	var best_rise: float = 0.0
-	var stands: bool = false
-	for i: int in range(boxes.size()):
-		var land: Vector2 = land_across(boxes[i], placed, ground)
+	for tried: float in sizes:
+		for aside: float in SHIFTS:
+			var squeeze: Transform3D = squeezed(tried, aside)
+			var share: float = steepest(placed, ground, squeeze)
+			if share <= HIDES:
+				return squeeze
+			if share < best_share:
+				best = squeeze
+				best_share = share
+	push_warning("SettlementHouses: no size down to %.2f stands every house on this land: %.2f of a house's height under one" % [least, best_share])
+	return best
+
+func rises(placed: Transform3D, ground: Callable, squeeze: Transform3D) -> PackedFloat32Array:
+	var found := PackedFloat32Array()
+	for whole: AABB in boxes:
+		var box: AABB = squeeze * whole
+		var land: Vector2 = land_across(box, placed, ground)
 		if not is_finite(land.x):
 			found.append(NAN)
 			continue
-		var share: float = (land.y - land.x) / maxf(boxes[i].size.y * placed.basis.y.length(), 0.001)
-		var rise: float = land.x - Placement.DRAPE_SINK - (placed * boxes[i].position).y
-		found.append(rise if share <= HIDES else NAN)
-		if i >= houses:
-			continue
-		stands = stands or share <= HIDES
-		if share < best_share:
-			best = i
-			best_share = share
-			best_rise = rise
-	if not stands and best >= 0:
-		found[best] = best_rise
+		var foot: float = maxf(land.x, land.y - HIDES * box.size.y * placed.basis.y.length())
+		found.append(foot - Placement.DRAPE_SINK - (placed * box.position).y)
 	return found
 
-func moved(built: Mesh, lifts: PackedFloat32Array, up: Vector3) -> ArrayMesh:
+func moved(built: Mesh, lifts: PackedFloat32Array, up: Vector3, squeeze: Transform3D) -> ArrayMesh:
 	var stood := ArrayMesh.new()
 	var back: Basis = pose.basis.inverse()
+	var shrunk: Transform3D = pose.affine_inverse() * squeeze * pose
 	var before: int = 0
 	for surface: int in range(built.get_surface_count()):
 		var arrays: Array = GpuReadback.arrays(built, surface)
@@ -324,7 +361,7 @@ func moved(built: Mesh, lifts: PackedFloat32Array, up: Vector3) -> ArrayMesh:
 			var index: int = indices[i]
 			kept.append(index)
 			held_by[index] = body
-			spots[index] = vertices[index] + back * (up * lifts[body])
+			spots[index] = shrunk * vertices[index] + back * (up * lifts[body])
 		before += floori(indices.size() / 3.0)
 		if kept.is_empty():
 			continue
