@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "11514 north shows the painted house, 11524 south the burned ruin, no seam from above"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_burned_back tests.test_street_plots"
+deep_check: "game run and pictures of 11514, 11524 and from above"
 ---
 
 # MAPEDIT.1835 — Tharbad 11514 north and 11524 south: painted front, burned-out back
