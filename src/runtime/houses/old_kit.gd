@@ -40,7 +40,7 @@ static func wall_stands(catalogue: MapCatalogue, edge: String, groups: Dictionar
 		return true
 	if whole.is_empty():
 		whole = WholeHouse.all_rooms()
-	var planned := SidePieces.sides_of(edge).filter(func(face: Array) -> bool: return int(face[1]) >= 0 and whole.has(str(face[0])))
+	var planned := SidePieces.sides_of(edge).filter(func(face: Array) -> bool: return TypedRead.int_val(face[1]) >= 0 and whole.has(str(face[0])))
 	if not planned.is_empty():
 		return refuse(planned.map(func(face: Array) -> String: return str(face[0])), WALLS)
 	var rooms := Array(SidePieces.rooms_of(edge)).filter(func(room: String) -> bool: return not room.is_empty())
