@@ -111,3 +111,7 @@ W13 31 Dec (measured on main's final levels, nothing built): planes step_rivers(
 ## Note 2026-12-31
 
 31 Dec: counted again on main (storage/topics/bugfixing-1230/o5-water/water-state.md); plan in two steps (PLAN.md there), reviewed. Step A (one direction, one level, let-down last) is being built on fix/water-one-level-0101. Step B (wider bank, land follows the river) waits for the user's answer.
+
+## Note 2026-12-31
+
+31 Dec: step A on fix/water-one-level-0101 @ d8e4f71b95, review 368 LAND. Levels only: uphill stretches 54 to 49, rising course pairs 51 to 43. The rest waits for step B on the same branch (the user's rule of 2026-12-31, noted on FIX.1845); both ride in one bake after the shared one.
