@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-31
+
+31 Dec: found by Bugfixing on a picture of main 2081f0838b taken for FIX.2433 (storage/topics/bugfixing-1230/t2433-zoom.jpg, camera of that ticket). Whether it was there in client 0.6.0 is open: the player's picture shows only the slab's left edge, if at all. Cause being looked for by D4.
