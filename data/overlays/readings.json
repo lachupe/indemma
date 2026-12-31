@@ -10396,8 +10396,15 @@
 			]
 		},
 		"mm:1389": {
-			"add": [
-				{"prop": "hay:loose", "origin": "hand", "n": 3, "evidence": "by hand: FEAT.927, Hay Storage (1389): \"The entire enclosure is filled with loose hay\": three heaps of loose hay. Undo: drop this line"}
+			"suppress": ["hay"],
+			"hand": [
+				{"prop": "hay", "pieces": ["lcplants_haycock_a"], "anchor": "floor", "at": [-6.2, 6.2], "facing": 20.0, "height": 1.8, "tint": "#f3d98f", "evidence": "by hand: FEAT.927, Hay Storage (1389): \"The entire enclosure is filled with loose hay\": one of seven heaps of different sizes along the walls. Undo: drop this line"},
+				{"prop": "hay", "pieces": ["lcplants_haycock_b"], "anchor": "floor", "at": [6.2, 6.1], "facing": 140.0, "height": 1.3, "tint": "#f3d98f", "evidence": "by hand: FEAT.927, Hay Storage (1389): \"The entire enclosure is filled with loose hay\": one of seven heaps of different sizes along the walls. Undo: drop this line"},
+				{"prop": "hay", "pieces": ["lcplants_haycock_b"], "anchor": "floor", "at": [-6.1, -6.1], "facing": 250.0, "height": 1.5, "tint": "#f3d98f", "evidence": "by hand: FEAT.927, Hay Storage (1389): \"The entire enclosure is filled with loose hay\": one of seven heaps of different sizes along the walls. Undo: drop this line"},
+				{"prop": "hay", "pieces": ["lcplants_haycock_a"], "anchor": "floor", "at": [6.1, -6.1], "facing": 75.0, "height": 2.0, "tint": "#f3d98f", "evidence": "by hand: FEAT.927, Hay Storage (1389): \"The entire enclosure is filled with loose hay\": one of seven heaps of different sizes along the walls. Undo: drop this line"},
+				{"prop": "hay", "pieces": ["lcplants_haycock_b"], "anchor": "floor", "at": [-6.4, 3.7], "facing": 200.0, "height": 0.9, "tint": "#f3d98f", "evidence": "by hand: FEAT.927, Hay Storage (1389): \"The entire enclosure is filled with loose hay\": one of seven heaps of different sizes along the walls. Undo: drop this line"},
+				{"prop": "hay", "pieces": ["lcplants_haycock_b"], "anchor": "floor", "at": [3.6, -6.5], "facing": 310.0, "height": 1.0, "tint": "#f3d98f", "evidence": "by hand: FEAT.927, Hay Storage (1389): \"The entire enclosure is filled with loose hay\": one of seven heaps of different sizes along the walls. Undo: drop this line"},
+				{"prop": "hay", "pieces": ["lcplants_haycock_a"], "anchor": "floor", "at": [6.5, -3.6], "facing": 165.0, "height": 1.2, "tint": "#f3d98f", "evidence": "by hand: FEAT.927, Hay Storage (1389): \"The entire enclosure is filled with loose hay\": one of seven heaps of different sizes along the walls. Undo: drop this line"}
 			]
 		},
 		"mume:953": {
