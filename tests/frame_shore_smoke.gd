@@ -65,6 +65,8 @@ func run() -> void:
 	check_land_taken_away()
 	check_falls()
 	check_treads()
+	check_still_shore()
+	check_beach_treads()
 	end_test()
 
 func check_falls() -> void:
@@ -104,6 +106,36 @@ func stepped_course() -> FrameLandFile:
 			file.body[4 * 256 + k] = 2
 			file.body.encode_s16(k * 2, -450)
 	return file
+
+func still_water(kind: String, course: bool, beach: bool) -> FrameLandFile:
+	var file := river(FrameLand.OPEN)
+	var entry: Dictionary = file.header["frames"]["river"]
+	entry["bodies"][0]["kind"] = kind
+	if course:
+		entry["bodies"][0]["course"] = 1
+	if beach:
+		entry["beaches"] = ["7"]
+		entry["cover_offset"] = file.body.size()
+		var cover := PackedByteArray()
+		cover.resize(256)
+		for row: int in range(3, 6):
+			cover[row * 16 + 10] = CoverCodecs.LAYER_SAND
+		file.body.append_array(cover)
+	return file
+
+func check_still_shore() -> void:
+	var bend := Vector3(-8.0, 0.0, -8.0)
+	for case: Array in [["lake", false, false, false], ["lake", true, false, true], ["sea", false, false, false], ["sea", false, true, true]]:
+		var made := FrameLand.make(still_water(str(case[0]), case[1] == true, case[2] == true), &"river", Vector3i(4, -4, 0), [Color.GRAY], 0)
+		var water: PackedVector3Array = made["water"][1][0]
+		check_eq(not water.has(bend), case[3], "A pond in a bed and a sea by a beach round their shore, others keep it: %s" % [case])
+
+func check_beach_treads() -> void:
+	var made := FrameLand.make(still_water("sea", false, true), &"river", Vector3i(4, -4, 0), [Color.GRAY], 0)
+	var laid := TypedRead.dict(made, "treads")
+	var sand := Shore.tread_at(laid, Vector2(12.0, -36.0))
+	check(sand.get("wet") == false and is_equal_approx(TypedRead.num(sand, "y", NAN), 0.2), "The foot is on the sand as it is drawn: %s" % sand)
+	check(Shore.tread_at(laid, Vector2(12.0, 40.0)).is_empty(), "Land away from the sand is left to the rooms")
 
 func check_treads() -> void:
 	var origin := Vector3i(4, -4, 0)

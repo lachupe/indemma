@@ -621,7 +621,7 @@ static func held_in(window: MapWindow, space: StringName) -> Dictionary[String, 
 
 static func land_lays_floor(state: Dictionary, lands: FrameLandFile, id: String, rect: Rect2) -> bool:
 	var space: StringName = state["space"]
-	return TypedRead.dict(state, "left").has(id) or (TypedRead.flag(state, "land") and lands.banked_room(space, id, rect))
+	return TypedRead.dict(state, "left").has(id) or (TypedRead.flag(state, "land") and (lands.banked_room(space, id, rect) or lands.beach_room(space, id)))
 
 static func left_to_land(window: MapWindow, space: StringName) -> Dictionary[String, bool]:
 	var held: Dictionary[String, bool] = held_in(window, space)
@@ -1197,6 +1197,7 @@ func frame_material(fallback: ShaderMaterial) -> ShaderMaterial:
 		"frame_cover": cover, "cover_scale": scale_uv, "cover_corner": corner,
 		"gravel_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_GRAVEL),
 		"rock_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_ROCK),
+		"sand_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_SAND),
 		"use_texture": false, "gs_albedo_map": maps["gs_albedo_map"],
 		"grass_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_GRASS_SHORT),
 		"soil_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_WORN_GROUND),

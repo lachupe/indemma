@@ -3407,7 +3407,9 @@
    "owner": "tools/readings_place.py:stands_on",
    "record": "data/overlays/readings_place.json rooms.stands_on {on, evidence}, in each room_fact's `look`",
    "readers": [
-    "bake/side_pieces/battlements.py"
+    "bake/side_pieces/battlements.py",
+    "src/runtime/houses/street_dressing.gd",
+    "src/runtime/rooms/map_room_view.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -6868,7 +6870,7 @@
   },
   {
    "id": "figure.spot",
-   "sees": "where a mob or person stands on a room's floor (on a bridge without a measured zone, its whole deck; in an outdoor room with a measured floor, that floor, fact people.floor), and a keeper at its counter (S6)",
+   "sees": "where a mob or person stands on a room's floor (on a bridge without a measured zone, its whole deck; in an outdoor room with a measured floor, that floor, fact people.floor; on a beach never in its drawn water), and a keeper at its counter (S6)",
    "stage": "game runtime",
    "owner": "src/runtime/world/figure_floor.gd:allows",
    "record": "",
@@ -6918,7 +6920,7 @@
   },
   {
    "id": "people.floor",
-   "sees": "the ground the room's people and the player stand on where the room has no play zone and no deck: in an outdoor land room the floor the bake measured (ground a person can walk to from the room's middle or the hand's spot, not under water deeper than people wade, a margin in from its edge), else today's active area; scenery keeps the active area",
+   "sees": "the ground the room's people and the player stand on where the room has no play zone and no deck: in an outdoor land room the floor the bake measured (ground a person can walk to from the room's middle or the hand's spot, not under water deeper than people wade, a margin in from its edge), else today's active area; who arrives on a beach is held off its drawn water; scenery keeps the active area",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/people_floor.gd:takes",
    "record": "data/world/people_floors.json rooms[].zone (bake/people_floor.py, step 8p, from the fine land heights; in the drawn room's own units, 16 across)",
@@ -11765,7 +11767,7 @@
   },
   {
    "id": "frame.coast",
-   "sees": "where the sea, the shore, the cliffs, the rocks in the water and the streams of a space lie whose coast a hand states (the Grey Havens): land is the default, the sea stands in the stated gulf, before a waterfront's water side and under the decks that touch them, never where only the world's sea mask says it; a pond stands at its rooms' own floor behind a bank over the sea; a space without a stated coast keeps the sea of its own rooms and fronts (`frame.water_body`)",
+   "sees": "where the sea, the shore, the cliffs, the rocks in the water and the streams of a space lie whose coast a hand states (the Grey Havens): land is the default, the sea stands in the stated gulf, before a waterfront's water side and under the decks that touch them, never where only the world's sea mask says it; a pond stands at its rooms' own floor behind a bank over the sea; a room the hand states as a beach has its floor as sand on the land, the water coming in over it in a curve, and no plate of its own; a space without a stated coast keeps the sea of its own rooms and fronts (`frame.water_body`)",
    "stage": "1 the hand",
    "owner": "bake/side_pieces/frame_coast.py",
    "record": "data/overlays/frame_sides_hand.json#spaces",
@@ -11773,7 +11775,8 @@
     "bake/side_pieces/frame_land.py:make_all",
     "bake/side_pieces/frame_land.py:coast_sea",
     "bake/side_pieces/frame_land.py:finish_coast",
-    "bake/side_pieces/frame_land.py:lay_streams"
+    "bake/side_pieces/frame_land.py:lay_streams",
+    "bake/side_pieces/frame_land.py:make"
    ],
    "mirrors": [],
    "forbid": [

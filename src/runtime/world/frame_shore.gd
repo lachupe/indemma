@@ -62,21 +62,21 @@ static func falls(waters: PackedByteArray, kinds: PackedByteArray, wide: int, de
 				"body": here if levels[here] > levels[beside] else beside, "from": levels[here], "to": levels[beside]})
 	return found
 
-static func treads(verts: PackedVector3Array, waters: PackedByteArray, wide: int, start: Vector2, spacing: float, bodies: Array, levels: Dictionary) -> Dictionary:
+static func treads(verts: PackedVector3Array, waters: PackedByteArray, wide: int, start: Vector2, spacing: float, bodies: Array, levels: Dictionary,
+		sands := PackedInt32Array()) -> Dictionary:
 	var courses: Dictionary[int, bool] = {}
 	for info: Dictionary in bodies:
 		if info.has("course"):
 			courses[TypedRead.int_of(info, "id")] = true
-	if courses.is_empty():
+	if courses.is_empty() and sands.is_empty():
 		return {}
 	var cells: Dictionary[Vector2i, PackedInt32Array] = {}
 	for k: int in range(waters.size()):
 		if not courses.has(waters[k]):
 			continue
-		var wet := Vector2i(k % wide, floori(float(k) / wide))
-		for dj: int in range(-TREAD_REACH, TREAD_REACH + 1):
-			for di: int in range(-TREAD_REACH, TREAD_REACH + 1):
-				cells[wet + Vector2i(di, dj)] = PackedInt32Array()
+		reach_round(cells, Vector2i(k % wide, floori(float(k) / wide)))
+	for k: int in sands:
+		reach_round(cells, Vector2i(k % wide, floori(float(k) / wide)))
 	var points := PackedVector3Array()
 	var sheets := PackedFloat32Array()
 	for n: int in range(0, verts.size(), 3):
@@ -100,6 +100,11 @@ static func treads(verts: PackedVector3Array, waters: PackedByteArray, wide: int
 				among.append(held)
 				cells[cell] = among
 	return {"points": points, "sheets": sheets, "cells": cells, "start": start, "spacing": spacing}
+
+static func reach_round(cells: Dictionary[Vector2i, PackedInt32Array], middle: Vector2i) -> void:
+	for dj: int in range(-TREAD_REACH, TREAD_REACH + 1):
+		for di: int in range(-TREAD_REACH, TREAD_REACH + 1):
+			cells[middle + Vector2i(di, dj)] = PackedInt32Array()
 
 static func tread_at(laid: Dictionary, at: Vector2) -> Dictionary:
 	if laid.is_empty():

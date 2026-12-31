@@ -105,6 +105,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			join_banks(corners, heights, kinds, waters, cut_floor["banks"], e, per, origin)
 	var levels := {}
 	var sheet_levels := {}
+	var rounded := {}
 	for body_info: Dictionary in e.get("bodies", []):
 		var id := int(body_info["id"])
 		if not sheet_shown(e, id, shown, cut + lift):
@@ -112,9 +113,11 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 		sheet_levels[id] = water_level(e, id) - lift
 		if water_kind(e, id) == "river":
 			levels[id] = sheet_levels[id]
+		if water_kind(e, id) == "river" or body_info.has("course") or (e.has("beaches") and water_kind(e, id) == "sea"):
+			rounded[id] = sheet_levels[id]
 	var cover := land.cover_plane(frame)
 	var masonry: Dictionary[int, Vector2] = {}
-	var shore := Shore.contour(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per, levels)
+	var shore := Shore.contour(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per, rounded)
 	var start := Vector2(window_x(e, per, origin, 0), window_z(e, per, origin, 0))
 	var doorways := doorway_lines(floors, start, Grid.SIZE / per)
 	var unmarked := kinds.duplicate()
@@ -161,7 +164,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 					Shore.bank(verts, norms, cols, points, shades, center, bed if w != 0 else soil_at(center, grounds, origin, noise))
 					if w != 0:
 						for m: int in 4:
-							points[m].y = levels[w]
+							points[m].y = rounded[w]
 						sheet_patch(sheets, w, points[0], points[1], points[2], points[3])
 					i += 1
 					continue
@@ -185,7 +188,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if w != 0 and sheet_shown(e, w, shown, cut + lift):
 				sheet_quad(sheets, w, water_level(e, w) - lift, x0, x1, z0, z1)
 			i = run
-	var treads := Shore.treads(verts, waters, wide, start, Grid.SIZE / per, TypedRead.arr(e, "bodies"), sheet_levels)
+	var treads := Shore.treads(verts, waters, wide, start, Grid.SIZE / per, TypedRead.arr(e, "bodies"), sheet_levels,
+			beach_points(cover) if e.has("beaches") else PackedInt32Array())
 	for j: int in range(deep):
 		for i: int in range(wide - 1):
 			var k: int = j * wide + i
@@ -625,6 +629,13 @@ static func floors_of(holes: Array[Dictionary]) -> Array:
 			plot["behind"] = true
 		out.append(plot)
 	return out
+
+static func beach_points(cover: PackedByteArray) -> PackedInt32Array:
+	var found := PackedInt32Array()
+	for k: int in range(cover.size()):
+		if cover[k] == CoverCodecs.LAYER_SAND:
+			found.append(k)
+	return found
 
 static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector3i, shown: int, floors: Array = [], plots := PackedByteArray(),
 		sockets := PackedByteArray()) -> PackedFloat32Array:

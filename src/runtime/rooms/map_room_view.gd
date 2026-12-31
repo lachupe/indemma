@@ -8,6 +8,7 @@ const SIZE: float = Grid.SIZE
 var id: String = ""
 var play_zone: Dictionary = {}
 var people_floor: Dictionary = {}
+var on_building: bool = false
 var edge_layer: EdgeLayer = null
 var drawn_view_of: Callable
 var placed_in: StringName = MapLayout.WORLD
@@ -57,6 +58,7 @@ var deck_front: Dictionary = {}
 var roof_walk: RoofWalk = null:
 	set(value):
 		roof_walk = value
+		remove_meta(DrawnGround.WET_FLOOR)
 		if value == null:
 			remove_meta(DrawnGround.WALKED_FLOOR)
 		else:
@@ -228,6 +230,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	_catalogue = catalogue
 	play_zone = PlayZone.of(catalogue, id)
 	people_floor = PeopleFloor.of(catalogue, id)
+	on_building = TypedRead.text(TypedRead.dict(BakedRooms.record(catalogue, id, "look"), "stands_on"), "on") == "building"
 	roof_walk = RoofWalk.of(catalogue, id)
 	_side_records.clear()
 	side_standing = SidePieces.standing_in(catalogue, id)
@@ -242,6 +245,9 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	terrain = BakedRooms.word(catalogue, id, "floor_terrain")
 	indoor = BakedRooms.indoor(catalogue, id)
 	surfaced = catalogue.layout.ground.surfaced(id)
+	if roof_walk == null and FrameLandFile.beach_floor(catalogue.layout, id):
+		set_meta(DrawnGround.WALKED_FLOOR, DrawnGround.beach_height.bind(catalogue.layout, id))
+		set_meta(DrawnGround.WET_FLOOR, DrawnGround.beach_wet.bind(catalogue.layout, id))
 	if surfaced:
 		Placement.keep_land(self, catalogue.layout)
 	sky = BakedRooms.look_sky(catalogue, id)

@@ -2,6 +2,7 @@ class_name DrawnGround
 extends RefCounted
 
 const WALKED_FLOOR: StringName = &"walked_floor"
+const WET_FLOOR: StringName = &"wet_floor"
 
 static func in_room(room: Node, local: Vector3) -> float:
 	if room.has_meta(WALKED_FLOOR):
@@ -14,6 +15,33 @@ static func in_room(room: Node, local: Vector3) -> float:
 	var drawn: float = drawn_in_room(room, local)
 	var swum: float = swum_level(room, local)
 	return maxf(drawn, swum) if not is_nan(swum) else drawn
+
+static func beach_height(local: Vector3, layout: MapLayout, id: String) -> float:
+	var frame: StringName = layout.frame_of(id)
+	var placed: Transform3D = RectIndex.room_transform(layout, id, frame)
+	var y: float = FrameLandFile.of(layout.catalogue()).slope_at(frame, beach_middle(local, layout, id))
+	return 0.0 if is_nan(y) else (y - placed.origin.y) / placed.basis.get_scale().y
+
+static func beach_wet(local: Vector3, layout: MapLayout, id: String) -> bool:
+	return TypedRead.flag(FrameLandFile.of(layout.catalogue()).spot_at(layout.frame_of(id), beach_middle(local, layout, id)), "wet")
+
+static func beach_middle(local: Vector3, layout: MapLayout, id: String) -> Vector2:
+	var across: Vector3 = RectIndex.room_transform(layout, id, layout.frame_of(id)).basis * local
+	return layout.rect_of(id).get_center() + Vector2(across.x, -across.z) / Grid.SIZE
+
+static func wet_in_room(room: Node, local: Vector3) -> bool:
+	if room == null or not room.has_meta(WET_FLOOR):
+		return false
+	var wet: Callable = room.get_meta(WET_FLOOR)
+	return bool(wet.call(local))
+
+static func ashore(room: Node, local: Vector3, stand: Vector3) -> Vector3:
+	var spot: Vector3 = local
+	for step: int in range(8):
+		if not wet_in_room(room, spot):
+			return spot
+		spot = spot.lerp(Vector3(stand.x, spot.y, stand.z), 0.3)
+	return Vector3(stand.x, local.y, stand.z)
 
 static func drawn_in_room(room: Node, local: Vector3) -> float:
 	if room == null:
