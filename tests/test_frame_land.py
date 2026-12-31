@@ -153,6 +153,18 @@ class UnderRoom(unittest.TestCase):
 
 class WalkedRoof(unittest.TestCase):
 
+    def test_a_tunnel_under_the_lands_storey_leaves_the_column_open(self):
+        for storey, want in ((-1, fl.OPEN), (0, fl.ROCK)):
+            rows = {"1": row(0, 0, 0), "2": row(3, 0, storey, sky="underground", terrain="CAVERN")}
+            land = fl.make(rows)
+            self.assertEqual(set(land.kind[mask(land, rows["2"])].tolist()), {want}, "tunnel on storey %d" % storey)
+
+    def test_a_cellar_running_out_from_under_a_room_leaves_both_columns_alone(self):
+        rows = {"1": row(0, 0, 0), "2": row(0, 0, -1, sky="underground", terrain="CAVERN", w=2.0)}
+        land = fl.make(rows)
+        self.assertTrue(np.all(land.kind[mask(land, rows["1"])] == fl.ROOM))
+        self.assertTrue(np.all(land.kind[mask(land, rows["2"]) & ~mask(land, rows["1"])] == fl.OPEN))
+
     def test_no_earth_stands_under_a_walked_roof(self):
         rows = {"1": row(0, 0, 0), "2": row(3, 0, 3)}
         with mock.patch("bake.room_rules.side_records.split_way.walked_roofs", return_value=frozenset({"2"})):
