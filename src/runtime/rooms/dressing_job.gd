@@ -57,6 +57,10 @@ func lay(view: MapRoomView, _shift: int) -> int:
 		for k: int in feature_plan.rows.size():
 			lay_rows(view, feature_plan.rows[k], feature_looks[k], FeatureDressing.BATCH_PREFIX, false)
 	mark(view)
+	var trees: Array[DressingRows] = plan.rows.duplicate()
+	if feature_plan != null:
+		trees.append_array(feature_plan.rows)
+	FletOpenings.note(catalogue, view.id, FletOpenings.trunks_of(catalogue, view.id, site, trees))
 	FrameBudget.begin(&"dress.close")
 	var rng: RandomNumberGenerator = site.closers_rng()
 	if site.canopy_tier != Canopy.NONE:
