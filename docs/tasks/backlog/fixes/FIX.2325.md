@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "found leaf in the tone of the walls, no slit at its top corners; rock leaves with the fault counted"}
+topic_plan: "self"
+fast_check: "count over the baked edge table"
+deep_check: "pictures found and unfound"
 ---
 
 # FIX.2325 — The found crack at 60185 west is a brown slab that does not match the rock, with dark slits above it
