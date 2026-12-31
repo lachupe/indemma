@@ -44,6 +44,7 @@ func run() -> void:
 		steps_in_sight(lower, upper)
 		closed_round_the_run(lower, upper)
 		open_from_above(lower, upper)
+		figures_on_the_steps(lower, upper)
 		policy.configure(map, {}, true)
 		policy.visit(lower)
 		policy.seen.erase(upper)
@@ -215,6 +216,24 @@ func open_from_above(lower: String, upper: String) -> void:
 	check(bare.is_empty(), "the land under the floor of %s is open over the steps too, but not %s in: %s" % [upper, bare, cut])
 	check(covered.is_empty(), "the floor of %s is open over the steps down to %s: %d: %s" % [upper, lower, covered.size(), "; ".join(covered.slice(0, 4))])
 	check(open.is_empty(), "no hole round the steps seen from %s down to %s: %d: %s" % [upper, lower, open.size(), "; ".join(open.slice(0, 4))])
+	window.free()
+
+func figures_on_the_steps(lower: String, upper: String) -> void:
+	var window: MapWindow = window_at(upper)
+	var sight: Sight = sight_of(window, lower)
+	var field := GroundField.new(map, null, window.views, Callable(), window.shaped)
+	field.origin = window.origin
+	var off: Array[String] = []
+	for share: float in [0.35, 0.55, 0.75, 0.9]:
+		for beside: float in [-0.85, 0.0, 0.85]:
+			var at: Vector3 = sight.foot.lerp(sight.head, share) + sight.across * beside
+			var stood: float = field.stand_y(at.x, at.z, sight.head.y, NAN)
+			if not absf(stood - at.y) <= 0.05 or not absf(field.stand_y(at.x, at.z, stood, NAN) - at.y) <= 0.05:
+				off.append("%.2f up, %.2f beside: %.2f, the step %.2f" % [share, beside, stood, at.y])
+	check(off.is_empty(), "a figure over the opening in %s stands on the steps to %s: %d: %s" % [upper, lower, off.size(), "; ".join(off.slice(0, 4))])
+	var by: Vector3 = sight.foot.lerp(sight.head, 0.5) + sight.across * (StairRun.half() + 0.3)
+	var kept: float = field.stand_y(by.x, by.z, sight.head.y, NAN)
+	check(absf(kept - sight.head.y) <= 0.05, "beside the opening in %s a figure stands on the floor: %.2f, %.2f" % [upper, kept, sight.head.y])
 	window.free()
 
 func dark_before_the_steps(lower: String, upper: String) -> void:
