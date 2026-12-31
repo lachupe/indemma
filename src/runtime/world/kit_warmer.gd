@@ -31,6 +31,7 @@ var hot_reads: int = 0
 var _kind_pieces: Dictionary[String, Array] = {}
 var space_files: Dictionary[StringName, PackedStringArray] = {}
 var shell_drafts: Dictionary[StringName, HouseDraft] = {}
+var outside_drafts: Dictionary[StringName, OutsideDraft] = {}
 
 var requested: int = 0
 var scanned: int = 0
@@ -268,18 +269,42 @@ func space_read(space: StringName) -> bool:
 func shell_ready(space: StringName) -> bool:
 	if not enabled or _catalogue == null:
 		return true
+	var until: int = Time.get_ticks_usec() + SHELL_STEP_USEC
+	var outside: bool = outside_ready(space, until)
+	return shell_step(space, until) and outside
+
+func outside_ready(key: StringName, until: int) -> bool:
+	var space: StringName = key if LocalSpaces.side_door_room(key).is_empty() else StringName(str(key).get_slice("|", 0))
+	if not outside_drafts.has(space):
+		var record: Dictionary = _catalogue.layout.space(space)
+		if str(record.get("display", "")) != "portal":
+			return true
+		var row: Dictionary = CampOutside.row_of(record)
+		if row.is_empty():
+			return true
+		outside_drafts[space] = OutsideDraft.new(str(space), row)
+	return outside_drafts[space].step(until)
+
+func outside_houses(space: StringName) -> Array[OutsideHouse]:
+	var none: Array[OutsideHouse] = []
+	return outside_drafts[space].houses if outside_drafts.has(space) else none
+
+func shell_step(space: StringName, until: int) -> bool:
 	if not shell_drafts.has(space):
 		var path: String = LocalSpaceRoot.shell_plan(_catalogue, space)
 		if path.is_empty():
 			return true
 		shell_drafts[space] = HouseDraft.of_shell(path, str(space))
-	return shell_drafts[space].step(Time.get_ticks_usec() + SHELL_STEP_USEC)
+	return shell_drafts[space].step(until)
 
 func drop_shells() -> void:
 	for draft: HouseDraft in shell_drafts.values():
 		if draft.task >= 0:
 			draft.finish_task()
 	shell_drafts.clear()
+	for outside: OutsideDraft in outside_drafts.values():
+		outside.let_go()
+	outside_drafts.clear()
 
 static func gather(value: Variant, into: Dictionary[String, bool], depth: int) -> void:
 	if depth > 6:

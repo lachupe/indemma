@@ -200,6 +200,8 @@ func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) 
 
 func add_icon(shown: Dictionary) -> void:
 	icon = PortalIcon.new()
+	if window != null:
+		icon.houses_ahead = window.warmer.outside_houses(StringName(str(shown.get("id", ""))))
 	add_child(icon)
 	icon.build(BuildingFront.with_entrance(catalogue, shown, EntranceModels.way_of(catalogue, record, entry)), look())
 	WayCover.hang(icon, catalogue, TypedRead.text(entry, "room"), TypedRead.text(entry, "dir"))

@@ -61,6 +61,7 @@ var space: StringName = &""
 var origin: String = ""
 var pieces: Array[MeshInstance3D] = []
 var glows: Array[GeometryInstance3D] = []
+var houses_ahead: Array[OutsideHouse] = []
 var faded: bool = false
 var unlit: bool = false
 var extent := AABB()

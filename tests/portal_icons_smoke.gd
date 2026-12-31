@@ -84,7 +84,7 @@ func check_glows_fade(kind: String, more: Dictionary, windows: bool) -> void:
 	check(not icon.find_children("LampGlow*", "MeshInstance3D", true, false).is_empty(), "A lived-in %s has a lit porch lantern" % kind)
 	var lit: Array[GeometryInstance3D] = []
 	for node: Node in icon.find_children("*", "GeometryInstance3D", true, false):
-		if not node in icon.pieces:
+		if not (node is MeshInstance3D and icon.pieces.has(node as MeshInstance3D)):
 			lit.append(node as GeometryInstance3D)
 	check(not windows or lit.any(func(glow: GeometryInstance3D) -> bool: return glow is MultiMeshInstance3D), "The inn's model has lit windows")
 	icon.set_faded(true)
@@ -540,16 +540,22 @@ func place_models(map: MapCatalogue) -> void:
 		var icon := PortalIcon.new()
 		icon.space = id
 		root.add_child(icon)
+		var row: Dictionary = CampOutside.row_of(record)
+		var asked: int = Time.get_ticks_usec()
+		var parts: Array[MiniatureMeshes.Part] = CampOutside.parts_in(row)
+		var loaded: int = Time.get_ticks_usec()
+		if not parts.is_empty():
+			CampOutside.outside_meshes(str(id), row)
 		var began: int = Time.get_ticks_usec()
 		icon.build(record, {})
 		var made: int = Time.get_ticks_usec()
 		Placement.drape(icon, icon.pieces, func(at: Vector3) -> float: return at.x * 0.1, 0.0, true)
-		spent.append("%s %.1f + %.1f" % [id, (made - began) / 1000.0, (Time.get_ticks_usec() - made) / 1000.0])
+		spent.append("%s %.1f + %.1f + %.1f + %.1f" % [id, (loaded - asked) / 1000.0, (began - loaded) / 1000.0, (made - began) / 1000.0, (Time.get_ticks_usec() - made) / 1000.0])
 		if not icon.pieces.any(func(piece: MeshInstance3D) -> bool: return str(piece.get_meta("label", "")) == "Camp"):
 			bare.append("%s %s" % [id, icon.pieces.map(func(piece: MeshInstance3D) -> String: return str(piece.get_meta("label", "")))])
 		icon.free()
 	print("ways of towns and villages with a model of their own: %d" % stood)
-	print("small outsides, ms to build + to lay on the land: %s" % ", ".join(spent))
+	print("small outsides, ms to load + to merge + to pour the houses and build + to lay on the land: %s" % ", ".join(spent))
 	check(stood > 0, "The layout has ways of towns and villages with a model of their own")
 	check(strayed.is_empty(), "Every way with a town's or village's icon draws the model its space has: %s" % [strayed])
 	check(bare.is_empty(), "Every town or village without a model is a small outside or a kit house: %s" % [bare])
