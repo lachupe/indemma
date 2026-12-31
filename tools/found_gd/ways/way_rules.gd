@@ -190,6 +190,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		if fit_pending:
 			anchor["way"] = kind
 			anchor["way_door"] = way["door"]
+			anchor["way_origin"] = way["origin"]
 			anchor = fit_on_plate(catalogue, overlay, layout, id, anchor)
 			kind = str(anchor["way"])
 		anchor["way"] = kind
@@ -1187,6 +1188,10 @@ static func fit_on_plate(catalogue: MapCatalogue, overlay: MapOverlay, layout: M
 	var fitted: Dictionary = _fit_on(plate, placed)
 	if str(fitted["plate_fit"]) != NOWHERE:
 		return fitted
+	if worded_slope(placed):
+		var sloped: Dictionary = fit_slope(plate, placed, fitted)
+		if str(sloped["plate_fit"]) != NOWHERE:
+			return sloped
 	return fit_on(plate, placed, small_kind(RoomWays.finish_of_room(catalogue, overlay, id) if catalogue != null and catalogue.room_table.has(id) \
 		else WayShape.FINISHED, bool(placed.get("way_door", false))), fitted)
 
@@ -1201,6 +1206,33 @@ static func small_kind(finish: String, door: bool = false) -> Dictionary:
 	if finish == WayShape.FINISH_NATURAL and not door:
 		return {"way": SMALL_NATURAL, "size": small_hole()}
 	return {"way": SMALL_KIND, "size": WayShape.size(SMALL_KIND)}
+
+static func worded_slope(placed: Dictionary) -> bool:
+	return str(placed.get("way", "")) == "slope" and str(placed.get("way_origin", "")) == "words" and not bool(placed.get("way_door", false))
+
+static func small_slope(run: float) -> Dictionary:
+	return {"way": "slope", "size": Vector2(float(WayShape.hole_row(SMALL_KIND)["width"]), run + float(WayShape.hole_row("slope")["front"]))}
+
+static func slope_runs() -> Array[float]:
+	var shortest: float = float(WayShape.hole_row(SMALL_KIND)["depth"])
+	var longest: float = WayShape.size("slope").y - float(WayShape.hole_row("slope")["front"])
+	var runs: Array[float] = []
+	for k: int in range(int((longest - shortest) / HOLE_STEP + 0.001), -1, -1):
+		runs.append(snappedf(shortest + HOLE_STEP * k, 0.01))
+	return runs
+
+static func fit_slope(plate: Dictionary, placed: Dictionary, own: Dictionary) -> Dictionary:
+	var longest: Dictionary = {}
+	for run: float in slope_runs():
+		var fitted: Dictionary = fit_on(plate, placed, small_slope(run), own)
+		if str(fitted["plate_fit"]) == NOWHERE:
+			continue
+		var at: Array = fitted["at"]
+		if clear_at(fitted, Vector2(float(at[0]), float(at[1]))):
+			return fitted
+		if longest.is_empty():
+			longest = fitted
+	return own if longest.is_empty() else longest
 
 static func small_plate_reach() -> float:
 	var most: float = 0.0
