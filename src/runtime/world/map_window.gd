@@ -1955,7 +1955,8 @@ func renew_rooms(ids: Array[String]) -> void:
 			pending.append(id)
 	if not hidden.is_empty():
 		cache.mark_rooms(hidden)
-	nearest_first()
+	if not pending.is_empty():
+		nearest_first()
 
 func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_frames: Array[StringName] = ALL_FRAMES) -> void:
 	RoomFill.halt_on(catalogue)

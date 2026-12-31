@@ -157,13 +157,17 @@ func check_renewal(window: MapWindow) -> void:
 	window.view_shown.disconnect(note)
 	check(shown == [RoomRung.PROPS], "the old room stands until the new one has its furniture: %s" % [shown])
 	window.settle_now()
-	var beyond: String = at(Vector2i(6, 6))
+	var beyond: String = room_to_build_ahead(window)
+	check(not beyond.is_empty(), "the made-up map still has a room to build ahead")
 	var made: Array[MapRoomView] = []
 	ladder.build_ahead(beyond, window.active_frame, func(view: MapRoomView) -> void: made.append(view))
-	for round: int in range(3):
-		ladder.step_background(Time.get_ticks_usec() + 1)
+	var room_pieces: int = ladder.pieces_run - ladder.spaces_built
+	for round: int in range(10000):
+		if ladder.pieces_run - ladder.spaces_built > room_pieces:
+			break
+		ladder.step_background(Time.get_ticks_usec() + 20)
 	stopped = ladder.cancelled
-	var begun: bool = made.is_empty()
+	var begun: bool = made.is_empty() and ladder.pieces_run - ladder.spaces_built > room_pieces
 	window.renew_rooms([beyond])
 	check(begun and ladder.cancelled == stopped + 1, "a room being built ahead is begun again too")
 	for round: int in range(10000):
