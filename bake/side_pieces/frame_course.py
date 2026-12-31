@@ -208,7 +208,7 @@ def sway(points):
 def curve(a, b, ta, tb, ease_ends=True):
     count = max(int(math.ceil(math.dist(a, b) * PER * 1.3 / SAMPLE)), 4)
     t = np.linspace(0.0, 1.0, count + 1)
-    points = water_bake._hermite(np.asarray(a), np.asarray(b), np.asarray(ta), np.asarray(tb), t)
+    points = water_bake.hermite(np.asarray(a), np.asarray(b), np.asarray(ta), np.asarray(tb), t)
     way = np.gradient(points, axis=0)
     normal = np.stack([-way[:, 1], way[:, 0]], 1) / np.maximum(np.hypot(way[:, 0], way[:, 1]), 1e-9)[:, None]
     share = np.sin(np.pi * t) ** 0.5 if ease_ends else np.minimum(1.0, t * 3.0)
