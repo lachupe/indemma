@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Compare room-specific bounds, opening clearance, ways and dressing with baseline."
 deep_check: "Check both cameras from each approach on matching shared world after review."
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "mapedit/1839-sewer-stonework-0101"
 worktree: "mume3d-hk-sewer2"
+stage_note: "Built at 8e2f8c2762, not seen in the game. Holds the four rooms and the review fixes of MAPEDIT.1838. Unmet: the lower walls of 93833 stay plain, kept clear of the doors; overhead camera has 0.60 m of 0.7 m at the far corner of the trapdoor in 102444. No gate, Godot run or bake done."
 assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-sewer2", "branch": "mapedit/1839-sewer-stonework-0101", "started": "2026-12-31T16:25:50Z"}
 ---
 
