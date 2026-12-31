@@ -229,7 +229,7 @@ def _walked(room):
 
 
 def _dry(room):
-    return room.terrain not in WATER_TERRAINS and not _deathtrap(room)
+    return room.terrain not in WATER_TERRAINS and not verdict(room, 'deathtrap')
 
 
 def crossings(chain, falls, rooms, surface=None):

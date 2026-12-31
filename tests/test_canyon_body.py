@@ -318,7 +318,7 @@ class CrossingWays(unittest.TestCase):
     def test_a_river_member_is_no_crossing_and_a_stated_dry_one_is(self):
         rooms = self.path({2: {'terrain': 'SHALLOW'}})
         self.assertEqual(self.rows(rooms, 2), {'2': None})
-        laid, record = land_compile.dry_laid(rooms, {'natural': {'2': 'FIELD'}, 'dry_beds': ['2']})
+        laid, record = land_compile.dry_laid(rooms, {'natural': {'2': 'FIELD'}, 'dry': {'2': 'bed'}})
         self.assertIn('2', record)
         self.assertEqual(self.rows(laid, 2), {'2': [1, 3]})
 
