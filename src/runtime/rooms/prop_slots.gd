@@ -15,6 +15,19 @@ const ACCENT_ASIDE: float = 0.9
 
 static func tucked_slot(room: MapRoomView, sides: Array[Dictionary], at: Array, radius: float,
 		taken: Array[Vector3]) -> Dictionary:
+	for candidate: Vector3 in tucked_places(room, sides, at, radius):
+		var point: Vector3 = CaveRoomField.clear_of_rock(room, candidate, radius)
+		if point == Vector3.INF or point != candidate and not RoomArea.of(room).keeps_clear(point, radius):
+			continue
+		if in_stairwell(room, point, radius) or not unoccupied(point, radius, taken):
+			continue
+		return {"position": point, "yaw": facing(-point), "side": -1, "lane_ok": true}
+	return {}
+
+static func tucked_in_rock(room: MapRoomView, sides: Array[Dictionary], at: Array, radius: float) -> bool:
+	return CaveRoomField.in_rock(room, tucked_places(room, sides, at, radius)[0], radius)
+
+static func tucked_places(room: MapRoomView, sides: Array[Dictionary], at: Array, radius: float) -> Array[Vector3]:
 	var drawn: Vector3 = pinned_slot(at)["position"]
 	var sign_x: float = 1.0 if drawn.x >= 0.0 else -1.0
 	var sign_z: float = 1.0 if drawn.z >= 0.0 else -1.0
@@ -41,14 +54,7 @@ static func tucked_slot(room: MapRoomView, sides: Array[Dictionary], at: Array, 
 		candidates = [against_x, against_z, corner]
 	else:
 		candidates = [against_z, against_x, corner]
-	for candidate: Vector3 in candidates:
-		var point: Vector3 = CaveRoomField.clear_of_rock(room, candidate, radius)
-		if point == Vector3.INF or point != candidate and not RoomArea.of(room).keeps_clear(point, radius):
-			continue
-		if in_stairwell(room, point, radius) or not unoccupied(point, radius, taken):
-			continue
-		return {"position": point, "yaw": facing(-point), "side": -1, "lane_ok": true}
-	return {}
+	return candidates
 
 static func side_towards(room: MapRoomView, direction: Vector3) -> int:
 	for side: int in range(room.normals.size()):
