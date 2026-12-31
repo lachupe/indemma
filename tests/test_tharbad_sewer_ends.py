@@ -43,31 +43,35 @@ def heights(faces: np.ndarray, spots: np.ndarray, axes: tuple[int, int, int]) ->
     return top
 
 
+def placed(line: dict, pieces: dict) -> np.ndarray:
+    row = pieces[line["pieces"][0]]
+    model = Model((ROOT / row["path"].removeprefix("res://")).read_bytes())
+    found = []
+    for each in model.primitives():
+        spots = np.asarray(model.read(each["attributes"]["POSITION"]), float)
+        order = np.asarray(model.read(each["indices"])).reshape(-1) if "indices" in each else np.arange(len(spots))
+        found.append(spots[order].reshape(-1, 3, 3))
+    faces = np.concatenate(found)
+    flat = faces.reshape(-1, 3)
+    flat = (flat - (0.0, flat[:, 1].min(), 0.0)) * line["height"] / np.ptp(flat[:, 1])
+    if line["anchor"] == "wall":
+        run, out = (line["along"] - 0.5) * 16.0, 8.0 - line["off"]
+        east, north, facing = {"north": (run, out, 180.0), "south": (run, -out, 0.0), "east": (out, -run, 270.0), "west": (-out, -run, 90.0)}[line["side"]]
+        facing += line["facing"]
+    else:
+        (east, north), facing = line["at"], line["facing"]
+    turn = math.radians(180.0 - facing)
+    x, z = flat[:, 0], flat[:, 2]
+    return np.column_stack((east + x * math.cos(turn) + z * math.sin(turn), north + x * math.sin(turn) - z * math.cos(turn), flat[:, 1] + line.get("up", 0.0))).reshape(-1, 3, 3)
+
+
 class TharbadSewerEnds(unittest.TestCase):
     def setUp(self) -> None:
         self.rooms = read("data/overlays/readings.json")["rooms"]
         self.pieces = read("data/props/imported_pieces.json")["pieces"]
 
     def faces(self, line: dict) -> np.ndarray:
-        row = self.pieces[line["pieces"][0]]
-        model = Model((ROOT / row["path"].removeprefix("res://")).read_bytes())
-        found = []
-        for each in model.primitives():
-            spots = np.asarray(model.read(each["attributes"]["POSITION"]), float)
-            order = np.asarray(model.read(each["indices"])).reshape(-1) if "indices" in each else np.arange(len(spots))
-            found.append(spots[order].reshape(-1, 3, 3))
-        faces = np.concatenate(found)
-        flat = faces.reshape(-1, 3)
-        flat = (flat - (0.0, flat[:, 1].min(), 0.0)) * line["height"] / np.ptp(flat[:, 1])
-        if line["anchor"] == "wall":
-            run, out = (line["along"] - 0.5) * 16.0, 8.0 - line["off"]
-            east, north, facing = {"north": (run, out, 180.0), "south": (run, -out, 0.0), "east": (out, -run, 270.0), "west": (-out, -run, 90.0)}[line["side"]]
-            facing += line["facing"]
-        else:
-            (east, north), facing = line["at"], line["facing"]
-        turn = math.radians(180.0 - facing)
-        x, z = flat[:, 0], flat[:, 2]
-        return np.column_stack((east + x * math.cos(turn) + z * math.sin(turn), north + x * math.sin(turn) - z * math.cos(turn), flat[:, 1] + line.get("up", 0.0))).reshape(-1, 3, 3)
+        return placed(line, self.pieces)
 
     def drawn(self, room: str, *names: str) -> list[np.ndarray]:
         found = [self.faces(line) for line in self.rooms[room]["hand"] if not names or line["pieces"][0] in names]
