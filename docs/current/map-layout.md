@@ -323,7 +323,7 @@ says more: `seen` draws its lower storeys under a see-through floor from outside
 `LocalSpaceRoot` is a child of the window for each space of the drawn frame whose anchor the window holds. A portal is
 its `PortalIcon` on the footprint (`RectIndex.footprint_transform()`). A miniature's rooms are built by the window as
 its own rooms; the root keeps, in the miniature's own frame, the lids of its buildings, the rock over a cave drawn in
-place (`build_cap()`, a door cut where its way in is a door), the closed masses in its holes and the footprint's
+place (`build_cap()`, cut open at each known way out where it has no mouth to the sky), the closed masses in its holes and the footprint's
 ground, which meets the land along a wandering line. What is over the room the body is in comes off (`update_lids()`).
 A space entered by a way up or down is marked at the anchor's stairwell by the head of a stair or the rim of a shaft,
 by the room's own kind of way. A head that is only its landing, over the room's floor, hangs at that height with
