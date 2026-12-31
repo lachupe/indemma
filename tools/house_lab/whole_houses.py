@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import sys
 from pathlib import Path
@@ -92,7 +93,7 @@ def solids_of(size: tuple[float, float], ends: dict) -> tuple[whole_size.Block, 
 def one_row(rooms: dict, members: list[str]) -> None:
     """The rooms of one house stand side by side from west to east, centred on one line: nothing else is drawn yet."""
     row = sorted(members, key=lambda room: rooms[room][0])
-    for west, east in zip(row, row[1:]):
+    for west, east in itertools.pairwise(row):
         x, y, wide, deep = rooms[west][:4]
         other_x, other_y, other_wide, other_deep = rooms[east][:4]
         if abs(y - other_y) > 0.01 or abs(deep - other_deep) > 0.01 or abs(other_x - x - (wide + other_wide) / 2) > 0.01:
