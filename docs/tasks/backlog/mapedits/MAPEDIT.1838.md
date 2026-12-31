@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Inspect each target in the acceptance table for correct silhouette, finish and clear approaches."}
+topic_plan: "self"
+fast_check: "Compare room-specific bounds, opening clearance, ways and dressing with baseline."
+deep_check: "Check both cameras from each approach on matching shared world after review."
 ---
 
 # MAPEDIT.1838 — Tharbad sewers — water chute and collapsed tunnel ends
