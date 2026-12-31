@@ -3,7 +3,7 @@ import json
 import os
 import unittest
 
-from bake.side_pieces import side_kits, wall_owners
+from bake.side_pieces import side_frames, side_kits, wall_owners
 from bake.side_pieces.wall_owners import HOUSE, NO_OWNER, OWNED, PLANNED, RING, TOO_LONG, TWO_OWNERS, WORDS
 from bake.tools import house_walls_census
 
@@ -80,6 +80,18 @@ class Fronts(unittest.TestCase):
         self.assertIsNone(side_kits.front_sill(world, {"a": "1"}))
 
 
+class Rests(unittest.TestCase):
+    def rest(self, town=None):
+        face = {"a": "1", "dir_a": "west", "b": "", "kit_a": {"face_kit": "grey_havens", "fronts": "2"}, "kit_across": {"roofed": True}}
+        return side_frames.rest_edge("rest:west/1#0", (1, 0), 0.0, 4.0, [("1", "west", face)], town)
+
+    def test_past_the_house_a_side_wears_the_land(self):
+        self.assertNotIn("kit_a", self.rest())
+
+    def test_a_town_that_walls_the_stretch_keeps_the_wall_that_stands(self):
+        self.assertEqual(self.rest({"face": {"face_kit": "plain"}, "low": {}})["kit_a"]["face_kit"], "grey_havens")
+
+
 class Owners(unittest.TestCase):
     def judged(self, made, walls, side="west"):
         return wall_owners.WallOwners(made).judge("1", side, walls)
@@ -136,14 +148,19 @@ class Level(unittest.TestCase):
 
 class Ratchet(unittest.TestCase):
     def test_a_new_fault_is_named_and_a_mended_one_leaves(self):
-        record = {"too_long": ["1 west", "2 east"]}
-        self.assertEqual(house_walls_census.joined({"too_long": ["1 west", "3 north"]}, record), {"too_long": ["3 north"]})
-        self.assertEqual(house_walls_census.lowered({"too_long": ["1 west", "3 north"]}, record), {"too_long": ["1 west"]})
+        known = {"too_long": ["1 west", "2 east"]}
+        self.assertEqual(house_walls_census.joined({"too_long": ["1 west", "3 north"]}, {"sides": known, "kept": {}}), {"too_long": ["3 north"]})
+        self.assertEqual(house_walls_census.lowered({"too_long": ["1 west", "3 north"]}, known), {"too_long": ["1 west"]})
+
+    def test_a_wall_its_words_own_is_no_fault_but_may_not_run_past_a_house(self):
+        record = {"sides": {}, "kept": {"5 north": "its words name a wall"}}
+        self.assertEqual(house_walls_census.joined({"no_owner": ["5 north"]}, record), {})
+        self.assertEqual(house_walls_census.joined({"too_long": ["5 north"]}, record), {"too_long": ["5 north"]})
 
     @unittest.skipUnless(os.path.exists(os.path.join(WORLD, "side_pieces.bin")), "no baked world here")
     def test_no_side_joins_the_walls_without_a_fitting_owner(self):
         with open(RECORD, encoding="utf-8") as handle:
-            record = json.load(handle)["sides"]
+            record = json.load(handle)
         now = house_walls_census.faults(house_walls_census.census(WORLD))
         self.assertEqual(house_walls_census.joined(now, record), {}, "these house walls had a fitting owner when the record was written: python3 -m bake.tools.house_walls_census --list FAULT")
 

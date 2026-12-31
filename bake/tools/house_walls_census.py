@@ -71,7 +71,9 @@ def faults(rows):
 
 
 def joined(now, record):
-    return {fault: more for fault, sides in now.items() if (more := sorted(set(sides) - set(record.get(fault, ()))))}
+    known = record["sides"]
+    return {fault: more for fault, sides in now.items()
+            if (more := sorted(set(sides) - set(known.get(fault, ())) - set(record["kept"] if fault == wall_owners.NO_OWNER else ())))}
 
 
 def lowered(now, record):

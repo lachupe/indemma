@@ -509,9 +509,9 @@ def keep_own_inside(rest):
             rest["kit_" + built] = dict(rest["kit_" + built], inner=True)
 
 
-def wears_the_houses_wall(edge, f, held):
+def wears_the_houses_wall(edge, f, held, town=None):
     face, across = edge.get("kit_" + f) or {}, edge.get("kit_" + ("b" if f == "a" else "a")) or edge.get("kit_across") or {}
-    house = face.get("of") or face.get("fronts")
+    house = face.get("of") or (not town and face.get("fronts"))
     return bool(across.get("roofed")) and not face.get("roofed") and bool(house) and house not in held
 
 
@@ -539,7 +539,7 @@ def rest_edge(key, line, low, high, faces_left, town=None):
         f = "a" if face.get("a") == room and face.get("dir_a") == side else "b"
         rest.update({to: room, "dir_" + to: side})
         names = ("kit", "closure", "outdoors")
-        if wears_the_houses_wall(face, f, [room for room, _, _ in faces_left]):
+        if wears_the_houses_wall(face, f, [room for room, _, _ in faces_left], town):
             names = ("closure", "outdoors")
             if (face.get("kit_" + f) or {}).get("culture"):
                 rest["culture_" + to] = face["kit_" + f]["culture"]
