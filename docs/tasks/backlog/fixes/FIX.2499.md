@@ -53,3 +53,7 @@ The land round the frame (data/world/frame_land.bin) is drawn by the client acro
 ## Views
 
 Capture rooms: 5110
+
+## Acceptance
+
+- At eye level on the bridge in 5110 no floor is seen below the deck. - Every other room looks as before, the Moria bridges included. - No bake step wakes.
