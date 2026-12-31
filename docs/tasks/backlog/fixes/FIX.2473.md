@@ -6,8 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "House Kit New"
-verification: {"visual": "After the bake the nine named Fornost sides show one wall and one door, and the three gardens show their fence or hedge to the street"}
-topic_plan: "self"
 fast_check: "tests/test_side_small.py"
 deep_check: "legend_home_smoke, then the landing gate"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
@@ -15,6 +13,8 @@ stage: "in-progress"
 branch: "fix/plot-home-face-1231"
 worktree: "mume3d-hk-plotface"
 assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-plotface", "branch": "fix/plot-home-face-1231", "started": "2026-12-31T14:52:20Z"}
+verification: {"visual": "After the bake the ten named Fornost sides show one wall and one door, and the three gardens show their fence or hedge to the street"}
+topic_plan: "self"
 ---
 
 # FIX.2473 — Fornost: a home on the street line stands behind a second stone wall, and gardens show house walls to the street
