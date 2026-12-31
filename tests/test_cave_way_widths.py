@@ -167,6 +167,48 @@ class Widths(unittest.TestCase):
             self.assertEqual([len(edges) for edges in mesh.loose_edges(f, step.storey_parts(f, p, 0))], [0, 0], size)
 
 
+class WideHalls(unittest.TestCase):
+    def test_a_wide_room_fills_its_cell_and_keeps_rock_at_its_sides(self):
+        for owner in ("natural", "rough", "finished"):
+            wide, plain = (sized(1, 10.0, 1.0, owner, chamber=True, wide=wide) for wide in ("h", ""))
+            _round, _x, _y, across, along, _corner = StoreyField(place([wide]), 0).shape(wide)
+            self.assertEqual((across, along), (wide.half[0] - fields.WAY_ROOM_IN, wide.half[1] - fields.WAY_ROOM_IN), owner)
+            self.assertLess(min(StoreyField(place([plain]), 0).shape(plain)[3:5]), across, owner)
+
+    def test_only_two_rooms_of_one_hall_share_a_halls_way(self):
+        plain = [sized(k, 9.0 + k, 1.0, chamber=True) for k in (1, 2)]
+        before = fields.link_radius(*plain)[0]
+        for names, more in ((("h", "h"), True), (("h", "g"), False), (("h", ""), False)):
+            rooms = [sized(k, 9.0 + k, 1.0, chamber=True, wide=name) for k, name in zip((1, 2), names, strict=True)]
+            (self.assertGreater if more else self.assertEqual)(fields.link_radius(*rooms)[0], before, names)
+
+    def test_a_halls_way_stays_inside_the_side_the_rooms_share(self):
+        for size in SIZES:
+            a, b = sized(1, 10.0, size, chamber=True, wide="h"), sized(2, 10.0 + size, 1.0, chamber=True, wide="h")
+            side = R.shared_side(a, b)
+            along = side[3] - side[1]
+            self.assertLessEqual(fields.hall_way(a, b), max(along / 2.0 - fields.HALL_POST, 0.0), size)
+            self.assertLessEqual(fields.hall_way(a, b), fields.HALL_WAY, size)
+
+    def test_a_tunnel_beside_a_wide_hall_is_as_wide_as_beside_any_chamber(self):
+        for more in ({}, {"tight": True}):
+            wide = []
+            for name in ("h", ""):
+                hall, tunnel = sized(1, 10.0, 1.0, chamber=True, wide=name), sized(2, 11.0, 1.0, **more)
+                f = StoreyField(place([hall, tunnel], [("1", "2")]), 0)
+                wide.append(width(f, *tunnel.centre))
+            self.assertAlmostEqual(*wide, delta=0.1, msg=more)
+
+    def test_a_wide_hall_is_closed_rock_all_round(self):
+        for owner in ("natural", "rough", "finished"):
+            rooms = [sized(1, 9.0, 1.0, owner), sized(2, 10.0, 1.0, owner, chamber=True, wide="h"), sized(3, 11.0, 1.0, owner, chamber=True, wide="h"),
+                     sized(4, 12.0, 1.0, owner, chamber=True)]
+            p = place(rooms, [("1", "2"), ("2", "3")])
+            f = StoreyField(p, 0)
+            self.assertEqual([len(edges) for edges in mesh.loose_edges(f, step.storey_parts(f, p, 0))], [0, 0], owner)
+            self.assertGreater(float(f(np.array([12.0 * 16.0]), np.array([160.0]))[0]), 0.0, owner)
+
+
 class WaysUpAndDown(unittest.TestCase):
     SPOTS = ((0.0, 6.0), (6.0, 6.0), (-6.0, -5.0), (0.0, 0.0))
 
@@ -238,7 +280,7 @@ class WaysUpAndDown(unittest.TestCase):
         row = lambda west: [west, 0.0, 1.0, 1.0, 0, 0.0, 1.0, "", "", "CAVERN"]
         inputs = {"frame": "space:test", "rows": {"1": row(0.0), "2": row(1.0)}, "mine": [], "pilot": {}, "doors": {},
                   "names": both({"name": "", "desc": ""}), "art": {}, "forms": both("natural"), "chambers": {"1": True, "2": False}, "trunks": {},
-                  "tight": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [], "bridges": [], "records": None, "index": {}}
+                  "tight": {}, "shown": False, "ceilings": {}, "envelopes": {}, "wide": {}, "floor_rows": [], "open_land": [], "bridges": [], "records": None, "index": {}}
         for said, want in (("small", [(True, False), (False, False)]), ("broad", [(False, False), (False, True)])):
             rooms = R.load_from(dict(inputs, spans=both(said))).rooms
             self.assertEqual([(rooms[k].small, rooms[k].broad) for k in "12"], want, said)

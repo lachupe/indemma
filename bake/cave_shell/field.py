@@ -100,6 +100,8 @@ FINISHES = {"natural": Finish(0.55, 1.10, 0.80, 0.68, 0.44, 1.00, 2.0, 1.00),
 ROUND_FORMS = ("natural", "burrow", "tree", "columnar", "water-worn", "collapsed")
 WAY_CHAMBERS = 4.0              # radius of a way between two natural chambers
 MELT_WIDE = 3.5
+HALL_WAY = 6.0
+HALL_POST = 2.0
 BLOCK_RADIUS = 5.5              # the hollow at the middle of four rooms joined all round
 RIB_HALF = 0.8                  # half a rock rib's thickness
 WAY_ROOM_IN = 0.5      # units a room with a way up or down keeps its hollow in from its sides
@@ -601,6 +603,16 @@ def own_share(r, f):
     return f.chamber if r.chamber else f.passage
 
 
+def one_hall(ra, rb):
+    return bool(ra.wide) and ra.wide == rb.wide
+
+
+def hall_way(ra, rb):
+    side = R.shared_side(ra, rb)
+    along = max(side[2] - side[0], side[3] - side[1]) if side else 0.0
+    return min(HALL_WAY, along / 2.0 - HALL_POST)
+
+
 def link_radius(ra, rb):
     """(radius, melt, square) of the way between two shell rooms: a wide one between two natural rooms that open wide (opens_wide())."""
     bored = ra.bore > 0 and rb.bore > 0
@@ -608,6 +620,8 @@ def link_radius(ra, rb):
     wide = natural and opens_wide(ra) and opens_wide(rb)
     radius = WAY_CHAMBERS * max(ra.size.way, rb.size.way) if wide else level_radius(ra, rb)
     melt = MELT_WIDE if wide else min(FINISHES[ra.form].melt, FINISHES[rb.form].melt) + (0.0 if natural else 0.3)
+    if one_hall(ra, rb) and not bored:
+        radius = max(radius, hall_way(ra, rb))
     if bored:
         return min(ra.bore, rb.bore) / 2, melt, False
     return radius, melt, ra.form not in ROUND_FORMS and rb.form not in ROUND_FORMS
@@ -1274,7 +1288,7 @@ class StoreyField:
         wide = hx - END_MARGIN * (1 - share) if hx > hy * 1.2 else hx * share * grow
         tall = hy - END_MARGIN * (1 - share) if hy > hx * 1.2 else hy * share * grow
         wide, tall = max(wide, across), max(tall, across)
-        if holds_its_ways(r) and r.id in self.way_rooms:
+        if r.wide or (holds_its_ways(r) and r.id in self.way_rooms):
             wide, tall = max(wide, hx - WAY_ROOM_IN), max(tall, hy - WAY_ROOM_IN)
             across = min(wide, tall)
         return False, cx + ox, cy + oy, wide, tall, across * f.corner
