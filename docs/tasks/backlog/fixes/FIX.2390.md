@@ -65,3 +65,7 @@ Blockers / unverified: <explicit, or none>
 - source: <storage>/topics/bugfixing-1230/review-357.md
 - holders: Reviews (Antigravity)
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Note 2026-12-31
+
+Of the seven smokes only props_smoke may still be red, by one check, room 21851 without a tree of its own; that fault has its own ticket, FIX.2360 (FIX.2416 was folded into it). What is left here is the other six.
