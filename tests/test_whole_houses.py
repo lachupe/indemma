@@ -313,6 +313,20 @@ class WholeHouses(unittest.TestCase):
                 for alike in seen.values():
                     self.assertTrue(all(max(abs(a - b) for a, b in zip(sorted(map(abs, one)), sorted(map(abs, alike[0])), strict=True)) < 0.05 for one in alike))
 
+    def test_every_small_house_keeps_the_middle_of_its_walls_clear_of_windows(self):
+        glass = whole_plan.INSIDE_WINDOW
+        off = round((whole_plan.DOOR_SPANS[1] + glass.span) / 2 + whole_plan.APART, 2)
+        seen = 0
+        for room, plan in self.plans.items():
+            if not plan.get("small"):
+                continue
+            for side in SIDES:
+                found = [along for along, _ in windows_of(side_rows(plan, side), side)]
+                seen += bool(found)
+                with self.subTest(room=room, side=side):
+                    self.assertIn(found, ([], [off], [-off, off]))
+        self.assertGreater(seen, 1)
+
     def test_a_way_found_leaves_the_windows_of_its_wall_where_they_were(self):
         for room, plan in self.plans.items():
             for part in plan.get("doors", ()):
@@ -336,7 +350,7 @@ class WholeHouses(unittest.TestCase):
             logged = {row["key"].rsplit("/", 1)[0] for row in rows if row["part"] == "vale_log"}
             if not logged or not plan.get("small"):
                 continue
-            found = [row for row in rows if row["part"] == "plain_end" and row["role"] == "interior" and row["size"][0] >= whole_plan.UPRIGHT_FROM and not row["key"].startswith("post/")]
+            found = [row for row in rows if row["part"] != "vale_log" and ((row["part"] == "plain_end" and row["role"] == "interior") or "/reveal-" in row["key"]) and row["size"][0] >= whole_plan.UPRIGHT_FROM and not row["key"].startswith("post/")]
             piers += sum(row["size"][0] < 0.6 for row in found)
             with self.subTest(room=room):
                 self.assertEqual([row["key"] for row in found if row["key"] not in logged], [])

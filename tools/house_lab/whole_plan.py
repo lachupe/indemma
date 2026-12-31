@@ -115,10 +115,17 @@ def windows_on(form: dict, side: str, front: str, touch: tuple[str, ...]) -> int
     return asked["under the eaves" if SIDES[side][0] != ridge_of(form, front) else "gable end"]
 
 
-def spots(count: int, body: Body, side: str, ways: list[Way], kept: list[Way], glass: Glass) -> list[float]:
-    """Evenly along the wall as if it had no doorway; beside the doorway a player sees where the two would meet, never beside one kept back."""
+def beside_middle(count: int, side: str, low: float, high: float, glass: Glass) -> list[float]:
+    """The places of a small house's windows: clear of the middle of the wall, a single one to the right hand of who looks from outside."""
+    off = round(min((DOOR_SPANS[1] + glass.span) / 2 + APART, min(-low, high) - glass.span / 2), 2)
+    axis, sign, _ = SIDES[side]
+    return [-off, off] if count == 2 else [off * (sign if axis == "z" else -sign)]
+
+
+def spots(count: int, body: Body, side: str, ways: list[Way], kept: list[Way], glass: Glass, small: bool = False) -> list[float]:
+    """In a small house beside the middle, in another evenly along the wall, as if it had no doorway; beside the doorway a player sees where the two would meet, never beside one kept back."""
     low, high = (end - sign * (POST_WIDE + 0.05) for end, sign in zip(body.reach(side), (-1, 1), strict=True))
-    found = [round(low + (high - low) * (at + 0.5) / count, 2) for at in range(count)]
+    found = beside_middle(count, side, low, high, glass) if small else [round(low + (high - low) * (at + 0.5) / count, 2) for at in range(count)]
     if clear_of([way for way in ways if way.side == side], found, glass):
         if not clear_of([way for way in kept if way.side == side], found, glass):
             raise NoPlan(f"a window of the {side} wall stands where a doorway of the world is: this wall needs another ridge")
@@ -165,7 +172,7 @@ def fixture_of(name: str, form: dict, body: Body, front: str, ways: list[Way], k
     openings = [plan.Opening("h", way.side, exact(way.at - body.reach(way.side)[0]), "door", exact(span_of(way)), f"way:{way.side}", opening=P.Opening(exact(way.width), P.q(0), exact(way.height))) for way in ways]
     glass = P.Opening(*(exact(v) for v in window[:3]))
     openings += [plan.Opening("h", side, exact(at - body.reach(side)[0]), "window", exact(window.span), f"win:{side}-{i}", opening=glass)
-                 for side in SIDES if (count := windows_on(form, side, front, touch)) for i, at in enumerate(spots(count, body, side, ways, kept, window))]
+                 for side in SIDES if (count := windows_on(form, side, front, touch)) for i, at in enumerate(spots(count, body, side, ways, kept, window, "body" in form))]
     hearth = choice(form, "hearth", "")
     chimney = None
     if hearth:
@@ -243,7 +250,7 @@ def logged(row: dict, side: str, within: bool, small: bool) -> list[dict]:
     step = high / count
     wide = row["size"][0]
     short = wide < 1.2 * step
-    if short and not (small and row["part"] == "plain_end" and wide >= UPRIGHT_FROM):
+    if short and not (small and (row["part"] == "plain_end" or "/reveal-" in row["key"]) and wide >= UPRIGHT_FROM):
         return [row]
     axis, sign, _ = SIDES[side]
     back = LOG_BACK_INSIDE if within else LOG_BACK
