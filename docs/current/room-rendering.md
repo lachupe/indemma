@@ -261,6 +261,12 @@ the place's inside shows), `model` (the installed model carries its own) or `non
 `orc_camp_gate_frame`) stands at each way in the map shows, taller than the edge and joined to it on both sides, with a leaf
 standing open inward and a path leading in. The edge has no other opening. `tests/test_camp_outsides.py` compares the gated
 sides of every row with the exits of the space's rooms; the spots themselves are written by hand.
+A way the map does not show at first has no gate in the row. Once the player has found it (`DiscoveryPolicy`, the space's ways
+in), a `pieces` outside is drawn with its edge cut on that side and the gate of the edge's family set in
+(`OutsideGate.opened()`, `data/render/outside_gates.json`), and the way's own stand at the village is not drawn beside it
+(`LocalSpaceRoot.configure_portal()`). Its meshes are kept under a key of the opened sides, and the standing outside is
+replaced once the warmer's draft for that key is ready (`LocalSpaces`). A `model` or `none` outside is not changed. With
+Discovery off every way counts as found. `tests/outside_gate_smoke.gd` holds the cut.
 
 ## Closed sides of open country
 

@@ -1,0 +1,5 @@
+{
+	"note": "The gate OutsideGate sets into a composed outside's edge, by the edge piece of that side; size is the frame's smallest [width, height, depth], a leaf's along, inward and size are shares of the frame's width.",
+	"default": {"piece": "opening_gate_frame_timber", "size": [1.8, 1.2, 0.2], "leaf": {"piece": "m1121l_gate_field", "along": 0.321, "inward": 0.375, "size": [0.639, 0.472, 0.072]}},
+	"orc_palisade_run": {"piece": "orc_camp_gate_frame", "size": [4.38, 3.12, 0.9]}
+}

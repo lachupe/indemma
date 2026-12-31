@@ -260,6 +260,9 @@ func add_icon(shown: Dictionary) -> void:
 	if window != null:
 		icon.houses_ahead = window.warmer.outside_houses(StringName(str(shown.get("id", ""))))
 	add_child(icon)
+	var opened: int = OutsideGate.of(catalogue, StringName(str(shown.get("id", ""))))
+	if opened != 0:
+		shown = shown.merged({OutsideGate.OPENED: opened}, true)
 	icon.build(BuildingFront.with_entrance(catalogue, shown, EntranceModels.way_of(catalogue, record, entry)), look())
 	WayCover.hang(icon, catalogue, TypedRead.text(entry, "room"), TypedRead.text(entry, "dir"))
 
@@ -354,7 +357,9 @@ func configure_portal(map: MapCatalogue, visuals: MapOverlay, way: Dictionary, i
 	shown.merge({"inside": inside, "footprint_by": "hand" if bool(stands.get("hand", false)) else "side"}, true)
 	shown["front_fit"] = SpaceSchema.spot_fit(at, Vector2.ONE * (float(way["sized"]) if way.has("sized") else Grid.SIZE if not inside else SIDE_DOOR_SPOT), facing)
 	var piece: String = GemStand.way_piece(layout, BakedEdges.portal_on(map, room, str(way["dir"]), str(space)), str(space), room)
-	if piece == GemStand.FRONTED or WayRecords.side_hangs_own_gate(map, room, str(way["dir"])): return
+	if piece == GemStand.FRONTED or WayRecords.side_hangs_own_gate(map, room, str(way["dir"])) \
+			or (not inside and OutsideGate.replaces(map, space, room, str(way["dir"]))):
+		return
 	shown["icon"] = "cave" if piece in CaveMouth.SET_IN_PIECES or way.has(BankMouth.SILL) else "hut"
 	shown["smial_rooms"] = [member]
 	if piece == PortalIcon.WAYMARK:

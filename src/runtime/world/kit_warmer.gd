@@ -278,15 +278,17 @@ func shell_ready(space: StringName) -> bool:
 
 func outside_ready(key: StringName, until: int) -> bool:
 	var space: StringName = key if LocalSpaces.side_door_room(key).is_empty() else StringName(str(key).get_slice("|", 0))
-	if not outside_drafts.has(space):
+	var opened: int = OutsideGate.of(_catalogue, space)
+	var drafted := StringName(CampOutside.mesh_key(str(space), opened))
+	if not outside_drafts.has(drafted):
 		var record: Dictionary = _catalogue.layout.space(space)
 		if str(record.get("display", "")) != "portal":
 			return true
-		var row: Dictionary = CampOutside.row_of(record)
+		var row: Dictionary = CampOutside.row_of(record.merged({OutsideGate.OPENED: opened}, true))
 		if row.is_empty():
 			return split_ready(space, record)
-		outside_drafts[space] = OutsideDraft.new(str(space), row)
-	return outside_drafts[space].step(until)
+		outside_drafts[drafted] = OutsideDraft.new(str(space), row, opened)
+	return outside_drafts[drafted].step(until)
 
 func split_ready(space: StringName, record: Dictionary) -> bool:
 	if split_tasks.has(space):
@@ -326,7 +328,8 @@ func adopt_split(space: StringName) -> void:
 
 func outside_houses(space: StringName) -> Array[OutsideHouse]:
 	var none: Array[OutsideHouse] = []
-	return outside_drafts[space].houses if outside_drafts.has(space) else none
+	var drafted := StringName(CampOutside.mesh_key(str(space), OutsideGate.of(_catalogue, space)))
+	return outside_drafts[drafted].houses if outside_drafts.has(drafted) else none
 
 func shell_step(space: StringName, until: int) -> bool:
 	if not shell_drafts.has(space):

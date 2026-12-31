@@ -36,6 +36,10 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 		var signature: int = space_signature(space, miniature, policy)
 		var rebuilt: bool = false
 		if root != null and root.drawn_signature != signature:
+			if OutsideGate.of(window.catalogue, space) != 0 and not window.warmer.shell_ready(space):
+				spaces_waiting.append(space)
+				root.follow(window.current)
+				continue
 			window.remove_child(root)
 			root.queue_free()
 			space_roots.erase(space)
@@ -342,7 +346,7 @@ func build_waiting_spaces() -> void:
 		return
 	while not spaces_waiting.is_empty():
 		var space: StringName = spaces_waiting.pop_front()
-		if not space_roots.has(space):
+		if awaits_root(space):
 			_build_waiting(space)
 	settle_spaces()
 
@@ -351,7 +355,7 @@ func next_space() -> StringName:
 			or _none_ready_frame == Engine.get_process_frames():
 		return &""
 	for space: StringName in spaces_waiting:
-		if not space_roots.has(space) and window.warmer.space_read(space):
+		if awaits_root(space) and window.warmer.space_read(space):
 			return space
 	_none_ready_frame = Engine.get_process_frames()
 	return &""
@@ -361,8 +365,16 @@ func build_next(space: StringName) -> void:
 	_build_waiting(space)
 	settle_spaces()
 
+func awaits_root(space: StringName) -> bool:
+	var root: LocalSpaceRoot = space_roots.get(space)
+	return root == null or root.drawn_signature != space_signature(space, window.catalogue.layout.miniature_space(space), DiscoveryPolicy.of(window.catalogue))
+
 func _build_waiting(space: StringName) -> void:
 	var miniature: bool = window.catalogue.layout.miniature_space(space)
+	var old: LocalSpaceRoot = space_roots.get(space)
+	if old != null:
+		window.remove_child(old)
+		old.queue_free()
 	var root: LocalSpaceRoot = build_space(space, space_signature(space, miniature, DiscoveryPolicy.of(window.catalogue)))
 	root.follow(window.current)
 
@@ -458,7 +470,7 @@ func held_spaces(holding: Dictionary[String, bool], frame: StringName = window.a
 
 func space_signature(space: StringName, miniature: bool, policy: DiscoveryPolicy) -> int:
 	var legend: bool = SpaceSchema.legend_house(window.catalogue.layout.space(space))
-	return drawn_signature(space) if policy.enabled and (miniature or legend) else 0
+	return (drawn_signature(space) if policy.enabled and (miniature or legend) else 0) ^ OutsideGate.of(window.catalogue, space)
 
 
 func drawn_signature(space: StringName) -> int:

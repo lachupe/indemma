@@ -59,8 +59,8 @@ var _sheets: Array[MiniatureMeshes.Sheet] = []
 var _at: int = 0
 var _split: SettlementHouses = null
 
-func _init(space: String, row: Dictionary) -> void:
-	id = space
+func _init(space: String, row: Dictionary, opened: int = 0) -> void:
+	id = CampOutside.mesh_key(space, opened)
 	for entry: Variant in TypedRead.arr(row, "houses"):
 		var spec: Dictionary = TypedRead.dict_of(entry)
 		houses.append(OutsideHouse.of_plan(CampOutside.plan_path(TypedRead.text(spec, "design")), space,

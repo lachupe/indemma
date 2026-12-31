@@ -6,7 +6,13 @@ const QUIET_HOUSE_PLOT := Vector2(16.4, 12.0)
 
 static func row_of(record: Dictionary) -> Dictionary:
 	var row: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PATH)), str(record.get("id", "")))
-	return row if str(record.get("icon", "")) == TypedRead.text(row, "icon") else {}
+	if str(record.get("icon", "")) != TypedRead.text(row, "icon"):
+		return {}
+	var opened: int = int(record.get(OutsideGate.OPENED, 0))
+	return row if opened == 0 else OutsideGate.opened(row, opened)
+
+static func mesh_key(id: String, opened: int) -> String:
+	return id if opened == 0 else "%s#%d" % [id, opened]
 
 static func plan_path(design: String) -> String:
 	return HouseKitCrown.PLAIN_FOLDER + design + ".json"
@@ -24,7 +30,7 @@ static func stand(icon: PortalIcon, record: Dictionary) -> bool:
 		house(icon, TypedRead.text(spec, "design"), Vector2(TypedRead.num_of(at[0]), TypedRead.num_of(at[1])), TypedRead.num(spec, "turn"), TypedRead.num(spec, "scale"), MiniatureMeshes.UNSEEN, ahead)
 		for added: int in range(before, icon.pieces.size()):
 			icon.pieces[added].set_meta(SettlementHouses.BODY, TypedRead.arr(row, "pieces").size() + index)
-	for mesh: Mesh in outside_meshes(str(record.get("id", "")), row):
+	for mesh: Mesh in outside_meshes(mesh_key(str(record.get("id", "")), int(record.get(OutsideGate.OPENED, 0))), row):
 		var source: Material = mesh.surface_get_material(0)
 		var view: MeshInstance3D = icon.add_piece(mesh, Transform3D.IDENTITY, icon.model_material(source), "Camp")
 		view.set_meta("faded_material", MaterialLibrary.faded_model(source, PortalIcon.FADE_OPACITY))
