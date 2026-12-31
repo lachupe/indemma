@@ -7,41 +7,36 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit"
 ---
 
 # FIX.2482 — A wall post at a floor's corner hangs in the air
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the coordinator of the House kit session, 2026-12-31, after the world measurement: "A post reaches the ground when its room is not
+underground and the drop is at most one map level (4.6)."
+Outcome: a corner post that seating leaves in the air is drawn down to what lies under it, its top kept. Underground rooms, deeper drops and
+storeys of no frame stay as they are.
+Constraints: no rule for a single room; a post that stands on a floor, a wall top or a wall that carries it is left.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The post at the corner of 103763 north stands on the land, and so do those of 18146 west and 22046 east.
+- No other visible side of the world changes. 17950 south changes too, behind the post of the room below that already stands there.
+- 99002 east stays: the post of the room below already carries its foot, so it did not hang.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`python3 -m unittest tests.test_post_foot tests.test_side_kits tests.test_side_frames tests.test_side_pieces tests.test_open_world_kits`
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+All 1774 frame passes (23572 sides) laid in memory before and after, on the landed world of 2026-12-31: four sides change, one post each:
+22046 east 11.5 to 9.2, 103763 north 1.95 to 0.006, 17950 south -1.737 to -3.85, 18146 west -1.502 to -4.612. The request expected five; the
+fifth is 99002 east, see the acceptance.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: `bake/side_pieces/piece_footing.py` reach_ground(), called by side_pieces.run().
+Next action: review, gate, then the shared bake.
+Blockers / unverified: not baked, not seen in the game. Storeys of no frame are left out by the rule and were not laid.
