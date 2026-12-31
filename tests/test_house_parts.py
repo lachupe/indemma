@@ -112,6 +112,11 @@ class HouseParts(unittest.TestCase):
                if abs(normal[0]) > 0.3 and low[0] + 0.05 < spot[0] < high[0] - 0.05}
         self.assertEqual(cut, set())
 
+    def test_a_picture_beside_a_model_is_the_one_the_model_holds(self):
+        stale = [str(beside.relative_to(FOLDER)) for path in sorted(FOLDER.rglob("*.glb")) for name, picture in part_mesh.pictures(path)
+                 for beside in path.parent.glob(f"{path.stem}_{name}.*") if beside.suffix in (".jpg", ".png") and beside.read_bytes() != picture]
+        self.assertEqual(stale, [])
+
     def test_openings_leave_their_clear_middle_free(self):
         slot = TABLE["bays"]["slots"]["door"]
         for each in self.meshes[slot["files"][0]]:

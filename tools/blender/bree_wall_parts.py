@@ -87,9 +87,8 @@ def sheet_of(scans, wide=C.WIDE, plaster=True, window=False, leaf=False, planked
         sheet.put("plaster", patch(scans["plaster"], PLASTER_METRES, LIME, PLASTER_MARKS, wide, C.HIGH))
         sheet.put("plaster-shade", R.shade(tuple(v * 0.96 for v in LIME)))
     sheet.put("oak", patch(scans["wood"], WOOD_METRES, OAK, WOOD_MARKS, STRIP, C.HIGH))
-    if window or leaf:
-        sheet.put("board", patch(scans["boards"], BOARD_METRES, PAINT if window else LEAF, BOARD_MARKS, STRIP, C.HIGH))
     if window:
+        sheet.put("board", patch(scans["boards"], BOARD_METRES, PAINT, BOARD_MARKS, STRIP, C.HIGH))
         sheet.put("pane", R.shade((0.1, 0.12, 0.14), 64, 64))
     if leaf:
         sheet.put("planks", grooved(patch(scans["boards"], BOARD_METRES, LEAF, BOARD_MARKS, STRIP, C.HIGH), LEAF_PLANKS, LEAF_WIDE, C.HIGH))

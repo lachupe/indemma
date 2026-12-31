@@ -42,6 +42,20 @@ def read(path: Path) -> list[dict]:
     return surfaces
 
 
+def pictures(path: Path) -> list[tuple[str, bytes]]:
+    """The name and the file of each picture held inside a model."""
+    data = Path(path).read_bytes()
+    size = struct.unpack_from("<I", data, 12)[0]
+    doc, held = json.loads(data[20:20 + size]), data[28 + size:]
+    out = []
+    for image in doc.get("images", []):
+        if "bufferView" in image:
+            view = doc["bufferViews"][image["bufferView"]]
+            start = view.get("byteOffset", 0)
+            out.append((image.get("name", ""), held[start:start + view["byteLength"]]))
+    return out
+
+
 def bounds(surfaces: list[dict]) -> tuple[np.ndarray, np.ndarray]:
     points = np.concatenate([each["vertices"] for each in surfaces])
     return points.min(axis=0), points.max(axis=0)
