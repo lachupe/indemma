@@ -658,7 +658,7 @@ func step_out_of_camera() -> void:
 		_overflow.erase(id)
 		_spot_of[id] = spot
 		_stayed[id] = spot
-		mover(view).move_to(grounded(spot), WALK_SECONDS)
+		RoomOccupantsFloor.walk(self, mover(view), grounded(spot), WALK_SECONDS)
 
 func keep_stayed(laid: Array[int], taken: Array[Vector3]) -> Dictionary[int, bool]:
 	var held: Dictionary[int, bool] = {}
@@ -1130,7 +1130,7 @@ func seat_player(mount: EntityView) -> void:
 	_own_mount_name = who(mob_of(id_of(mount)))
 	if walking:
 		# Seated half way through a step: the mount finishes it.
-		mount.move_to(to_local(going_world) if is_inside_tree() else going, 0.2)
+		RoomOccupantsFloor.walk(self, mount, to_local(going_world) if is_inside_tree() else going, 0.2)
 
 ## A point in the world, in the space `node` is placed in: its parent's, or the world's where its
 ## parent is no 3D node.
@@ -1409,7 +1409,7 @@ func walk_to(view: EntityView, spot: Vector3, seconds: float = WALK_SECONDS) -> 
 	var figure: EntityView = view
 	view = mover(view)
 	face(view, spot - view.position)
-	view.move_to(spot, seconds)
+	RoomOccupantsFloor.walk(self, view, spot, seconds)
 	if view.motion != null and view.motion.is_running():
 		view.motion.finished.connect(func() -> void:
 			if is_instance_valid(view) and is_instance_valid(figure):
@@ -1627,7 +1627,7 @@ func arrive(id: int, direction: String = "") -> void:
 		return
 	view.snap(way_point(direction))
 	face(view, spot - view.position)
-	view.move_to(spot, entrance_seconds(view.position, spot))
+	RoomOccupantsFloor.walk(self, view, spot, entrance_seconds(view.position, spot))
 	# It steps through the door into sight.
 	view.fader.fade_to(1.0, 0.0)
 	view.fader.fade_to(0.0, FADE_SECONDS)

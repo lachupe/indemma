@@ -19,6 +19,8 @@ const STAY_SECONDS: float = 0.7
 const FALL_DELAY: float = 0.25
 const OWN_PATIENCE: float = 3.0
 const LATE_SECONDS: float = 1.5
+const ROUND_STEP: float = 0.175
+const ROUND_SAME: float = 0.05
 const SNEAK_OFF_SECONDS: float = 2.0
 const STAB_WEIGHT: float = 0.9
 const STAB_STOP: float = 0.12
@@ -166,7 +168,7 @@ func can_travel(view: EntityView) -> bool:
 
 func travel(view: EntityView, points: PackedVector3Array, seconds: float, then_face: Callable, hold_in: bool = true) -> void:
 	var path := PackedVector3Array()
-	for point: Vector3 in points:
+	for point: Vector3 in kept_on_floor(view.global_position, points):
 		var spot: Vector3 = dir.occupants.to_local(point)
 		spot = dir.occupants.grounded(dir.occupants.inside(spot) if hold_in else spot)
 		path.append(RoomOccupants.parent_space(view, dir.occupants.to_global(spot)))
@@ -177,6 +179,22 @@ func travel(view: EntityView, points: PackedVector3Array, seconds: float, then_f
 				_face(view, then_face))
 	else:
 		_face(view, then_face)
+
+func open_room() -> MapRoomView:
+	var room: MapRoomView = RoomOccupantsFloor.built_view(dir.occupants) if dir.occupants != null else null
+	return room if not PeopleFloor.opened_here(room).is_empty() else null
+
+func kept_on_floor(from: Vector3, points: PackedVector3Array) -> PackedVector3Array:
+	var room: MapRoomView = open_room()
+	if room == null:
+		return points
+	var kept := PackedVector3Array()
+	var last: Vector3 = from
+	for point: Vector3 in points:
+		var held: Vector3 = room.to_global(PeopleFloor.hold(room, room.to_local(point), 0.0))
+		kept.append_array(PeopleFloor.way(room, last, held))
+		last = held
+	return kept
 
 static func _face(view: EntityView, towards: Callable) -> void:
 	var way: Vector3 = towards.call()
@@ -298,7 +316,7 @@ func on_stalk(attacker_name: String, target_name: String) -> void:
 		return
 	act.away = true
 	attacker.set_stalking(true)
-	travel(attacker, behind(attacker, victim), TypedRead.num(row_of(BACKSTAB), "seconds") * STALK_SHARE, _towards(attacker, victim))
+	travel(attacker, round_behind(attacker, victim), TypedRead.num(row_of(BACKSTAB), "seconds") * STALK_SHARE, _towards(attacker, victim))
 
 static func _towards(from: EntityView, to: EntityView) -> Callable:
 	var from_ref: WeakRef = weakref(from)
@@ -312,10 +330,50 @@ static func _towards(from: EntityView, to: EntityView) -> Callable:
 static func behind(attacker: EntityView, victim: EntityView) -> PackedVector3Array:
 	return arc_behind(attacker.global_position, victim.global_position, FxShow.forward_of(victim), EntityView.REACH * scale_of(victim))
 
-static func arc_behind(from: Vector3, victim: Vector3, ahead: Vector3, reach: float) -> PackedVector3Array:
+func round_behind(attacker: EntityView, victim: EntityView) -> PackedVector3Array:
+	var room: MapRoomView = open_room()
+	if room == null:
+		return behind(attacker, victim)
+	var at: Vector3 = victim.global_position
+	var reach: float = EntityView.REACH * scale_of(victim)
+	var ahead: Vector3 = stood_ahead(room, at, FxShow.forward_of(victim), reach)
+	if ahead == Vector3.ZERO:
+		return PackedVector3Array([attacker.global_position])
+	var best := PackedVector3Array()
+	var widest: float = -INF
+	for other_way: bool in [false, true]:
+		var path: PackedVector3Array = kept_on_floor(attacker.global_position, arc_behind(attacker.global_position, at, ahead, reach, other_way))
+		var least: float = passes(attacker.global_position, path, at)
+		if least > widest + ROUND_SAME:
+			widest = least
+			best = path
+	return best
+
+static func stood_ahead(room: MapRoomView, victim: Vector3, ahead: Vector3, reach: float) -> Vector3:
+	for step: int in range(ceili(PI / ROUND_STEP) + 1):
+		for side: float in [1.0, -1.0]:
+			var turned: Vector3 = ahead.rotated(Vector3.UP, minf(step * ROUND_STEP, PI) * side)
+			var spot := Vector3(victim.x - turned.x * reach, victim.y, victim.z - turned.z * reach)
+			if PeopleFloor.takes(room, room.to_local(spot)):
+				return turned
+	return Vector3.ZERO
+
+static func passes(from: Vector3, path: PackedVector3Array, victim: Vector3) -> float:
+	var least: float = INF
+	var last := Vector2(from.x, from.z)
+	for point: Vector3 in path:
+		var next := Vector2(point.x, point.z)
+		var at := Vector2(victim.x, victim.z)
+		least = minf(least, Geometry2D.get_closest_point_to_segment(at, last, next).distance_to(at))
+		last = next
+	return least
+
+static func arc_behind(from: Vector3, victim: Vector3, ahead: Vector3, reach: float, other_way: bool = false) -> PackedVector3Array:
 	var flat := Vector3(from.x - victim.x, 0.0, from.z - victim.z)
 	var start: float = atan2(flat.x, flat.z) if flat.length() > 0.01 else atan2(ahead.x, ahead.z)
 	var turn: float = wrapf(atan2(-ahead.x, -ahead.z) - start, -PI, PI)
+	if other_way:
+		turn -= TAU if turn > 0.0 else -TAU
 	var radius: float = maxf(flat.length(), reach)
 	var steps: int = maxi(1, ceili(absf(turn) / ARC_STEP))
 	var points := PackedVector3Array()
@@ -346,7 +404,7 @@ func on_stab(attacker: EntityView, victim: EntityView, attacker_id: int, unhurt:
 	var act: Act = hold_victim(attacker, victim)
 	if act != null:
 		if can_travel(attacker):
-			var path: PackedVector3Array = behind(attacker, victim)
+			var path: PackedVector3Array = round_behind(attacker, victim)
 			if RoomOccupants.flat_distance(attacker.global_position, path[-1]) > CLOSE * scale_of(attacker):
 				act.away = true
 				attacker.set_stalking(false)

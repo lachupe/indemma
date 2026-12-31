@@ -7026,12 +7026,13 @@
   },
   {
    "id": "people.floor",
-   "sees": "the ground the room's people and the player stand on where the room has no play zone and no deck: in an outdoor land room the floor the bake measured (ground a person can walk to from the room's middle or the hand's spot, not under water deeper than people wade, a margin in from its edge), else today's active area; scenery keeps the active area",
+   "sees": "the ground the room's people and the player stand on where the room has no play zone and no deck: in an outdoor land room the floor the bake measured (ground a person can walk to from the room's middle or the hand's spot, not under water deeper than people wade, a margin in from its edge), in a room whose record says `open` (its floor ends in a drop) that outline always, for standing, walking in and out and steps between rooms, else today's active area; scenery keeps the active area",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/people_floor.gd:takes",
    "record": "data/world/people_floors.json rooms[].zone (bake/people_floor.py, step 8p, from the fine land heights; in the drawn room's own units, 16 across)",
    "readers": [
     "src/runtime/world/figure_floor.gd",
+    "src/runtime/app/walker.gd",
     "src/runtime/rooms/room_area.gd",
     "src/runtime/world/room_occupants_floor.gd",
     "src/runtime/world/room_occupants_fight.gd"
@@ -7056,6 +7057,8 @@
    ],
    "guards": [
     "tests/crowd_smoke.gd",
+    "tests/open_floor_smoke.gd",
+    "tests/open_floor_walk_smoke.gd",
     "tests/bridge_deck_rooms_smoke.gd",
     "tests/test_people_floor.py"
    ],
