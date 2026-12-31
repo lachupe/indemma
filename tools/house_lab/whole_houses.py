@@ -149,6 +149,7 @@ class Site:
         if not shown and not kept:
             raise NoHouse(f"{room} has no doorway")
         plan = whole_plan.inside(room, self.size(room), shown, kept, touching(self.rooms(room), room))
+        views_held(room, plan)
         ends_held(room, plan, self.ends.get(room, {}))
         return plan
 

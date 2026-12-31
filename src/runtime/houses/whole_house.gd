@@ -301,9 +301,11 @@ static func gather(catalogue: MapCatalogue, room: String, group: Node3D, records
 	if not TypedRead.flag(plan, BuildingIndex.SMALL):
 		return
 	for piece: Node in group.get_children():
-		if piece is Node3D:
+		if piece is Node3D and not piece.has_meta("art"):
 			(piece as Node3D).position = drawn_in(plan, (piece as Node3D).position)
 	for record: Dictionary in records:
+		if record.has("art"):
+			continue
 		var at: Vector3 = record["position"]
 		record["position"] = drawn_in(plan, at)
 
@@ -329,6 +331,9 @@ static func settle(catalogue: MapCatalogue, room: MapRoomView, group: Node3D, re
 	var began := Time.get_ticks_usec()
 	FrameBudget.begin(&"props.settle", room.id)
 	settle_things(catalogue, room, group, records, furniture)
+	var plan := TypedRead.dict(RoomBuild.side(room, 0), SMALL_PLAN)
+	if plan.has("bare_earth"):
+		HouseInside.expose_earth(room, catalogue, plan, records)
 	FrameBudget.end(&"props.settle")
 	group.set_meta("settled_usec", Time.get_ticks_usec() - began)
 
@@ -410,7 +415,7 @@ static func standing(room: MapRoomView, group: Node3D, dims: Vector2, fitted: bo
 			guests_of[on].append(guest)
 	for child: Node in group.get_children():
 		var holder := child as Node3D
-		if holder == null or holder.has_meta("hung") or holder.has_meta("on"):
+		if holder == null or holder.has_meta("hung") or holder.has_meta("on") or holder.has_meta("art"):
 			continue
 		var meshes := holder.find_children("*", "MeshInstance3D", true, false)
 		if holder is MeshInstance3D:

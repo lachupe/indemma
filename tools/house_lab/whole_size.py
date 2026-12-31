@@ -17,6 +17,7 @@ from tools.house_lab.whole_plan import INSIDE_WINDOW, SIDES, Body, Way
 ROOT = Path(__file__).resolve().parents[2]
 NUMBER = r"([0-9.]+)"
 OWNED = {
+    "arranged_most": ("src/runtime/rooms/prop_arrangement.gd", r"const MOST: int = ([0-9]+)"),
     "figure_wide": ("src/runtime/bodies/entity_view.gd", rf"const BODY_WIDTH: float = {NUMBER}"),
     "figure_high": ("src/runtime/ground/settlement_houses.gd", rf"const FIGURE_HEIGHT: float = {NUMBER}"),
     "entry_reach": ("src/runtime/world/room_occupants.gd", rf"const ENTRY_RADIUS: float = {NUMBER}"),
@@ -125,7 +126,13 @@ def things_of(record: dict, form: dict) -> list[Thing]:
         spec = catalogue().get(name, {})
         pieces = spec.get("pieces", [])
         high = max((piece.get("height", 0.0) for piece in pieces), default=0.0)
-        found.append(Thing(name, float(spec.get("footprint", 0.5)), float(high), spec.get("place", "wall"), side if side in SIDES else form.get(set_by.get(name, ""), {}).get("is", "")))
+        thing = Thing(name, float(spec.get("footprint", 0.5)), float(high), spec.get("place", "wall"), side if side in SIDES else form.get(set_by.get(name, ""), {}).get("is", ""))
+        count = 1
+        if whole_plan.small(form) and "at" not in item and item.get("origin") != "seeded":
+            count = max(1, int(item.get("stand", item.get("n", 1))))
+            if "stand" not in item and (isinstance(spec.get("arranged"), dict) or spec.get("arranged")):
+                count = min(count, int(numbers()["arranged_most"]))
+        found.extend([thing] * count)
     return found
 
 
