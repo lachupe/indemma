@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "No two faces of one door leaf overlap in one plane in any model with leaves"}
 topic_plan: "self"
 fast_check: "count over the models"
 deep_check: "quick_gate --landing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/2451-leaf-planes-0101"
+worktree: "mume3d-bf-1784"
+stage_note: "In work since 31 Dec evening, brief in storage/topics/bugfixing-1230/o3-leaves"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/2451-leaf-planes-0101", "started": "2026-12-31T19:46:33Z"}
 ---
 
 # FIX.2451 — The door leaf of the ruined temple at 103154 flickers: faces of the leaf model lie in one plane
