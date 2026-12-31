@@ -56,3 +56,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 2026-12-31, main 2081f0838b, the same walk as PERF.317 at one step per 0.4 s with the worker on: after a room is found the surroundings (InstanceSurround) are gone for 1.6 s in the median and 17.4 s at most, since the key holds DiscoveryPolicy.map_revision: every find clears them and drops the unfinished job, and the job takes about 0.6 s. 100 of 106 key changes left nothing standing. Gathering is cheap (median 5 ms). Older than PERF.315, which cured only the ways out in sight. Direction: the old body stands until the new one is ready, one job at a time, the newest state next; the room found must not stay covered by the old rock or ground meanwhile. Needs pictures before and after.
+
+## Note 2026-12-31
+
+Two checks corrected after the walk of 08:38: on a frame land the surround's own ground is never drawn, so it covers no find; and the land itself never stands above a found room (155 finds measured, highest -0.02 m against the room's floor). Discovery walk Bree+Moria: 0 of 106 changes clear the surroundings for a find (17 before with the 4 m check, 100 of 106 left nothing standing before the ticket); what is left are true changes of place or storey, where the first job takes 0.6 s in Bree and about 2 s in Moria, nearly all of it the land mesh.
