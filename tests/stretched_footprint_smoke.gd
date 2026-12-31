@@ -18,6 +18,10 @@ func rock_room(back: Basis) -> MapRoomView:
 func free_at(taken: Array[Vector3], x: float, z: float) -> bool:
 	return PropSlots.unoccupied(Vector3(x, 0.0, z), 0.0, taken)
 
+func figure_stands(room: MapRoomView, x: float, z: float) -> bool:
+	var point := Vector3(x, 0.0, z)
+	return FigureFloor.allows(room, point, 0.0, FigureFloor.taken(room), [], room.transform.affine_inverse())
+
 func run() -> void:
 	var near: float = 0.9
 	var past: float = 1.0 + PropSlots.MARGIN + 0.05
@@ -30,6 +34,10 @@ func run() -> void:
 		check(not free_at(taken, 0.0, near / wide.y) and not free_at(taken, 0.0, -near / wide.y), "A rock keeps its ground along z in a room %s" % wide)
 		check(free_at(taken, clear_x, 0.0) and free_at(taken, -clear_x, 0.0), "Ground past the rock is free along x in a room %s" % wide)
 		check(free_at(taken, 0.0, clear_z) and free_at(taken, 0.0, -clear_z), "Ground past the rock is free along z in a room %s" % wide)
+		room.transform = Transform3D(Basis.from_scale(Vector3(wide.x, 1.0, wide.y)))
+		check(not figure_stands(room, near, 0.0) and not figure_stands(room, -near, 0.0), "No figure stands in the rock along x in a room %s" % wide)
+		check(not figure_stands(room, 0.0, near) and not figure_stands(room, 0.0, -near), "No figure stands in the rock along z in a room %s" % wide)
+		check(figure_stands(room, ACROSS, 0.0) and figure_stands(room, 0.0, ACROSS), "A figure stands clear of the rock in a room %s" % wide)
 		room.free()
 	var single := rock_room(Basis.IDENTITY)
 	var kept := PropSlots.occupied(single)
