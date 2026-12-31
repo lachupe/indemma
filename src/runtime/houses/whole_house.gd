@@ -365,7 +365,8 @@ static func standing(room: MapRoomView, group: Node3D) -> Array[Dictionary]:
 		if not boxes.is_empty():
 			var guests: Array[Node3D] = []
 			if holder.has_meta("name"):
-				guests.assign(guests_of.get(str(holder.get_meta("name")), []))
+				var theirs: Array = guests_of.get(str(holder.get_meta("name")), [])
+				guests.assign(theirs)
 			found.append({"holder": holder, "boxes": boxes, "guests": guests})
 	return found
 
