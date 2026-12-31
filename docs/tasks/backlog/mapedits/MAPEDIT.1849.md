@@ -22,7 +22,8 @@ The Ancient Broken Road study in knowledge, proposals/abr-design-2026-12-31/audi
 
 ## Acceptance
 
-The hidden drop from 118674 reaches 119328, the shore 119329 lies east and the ascent reaches the hovel 119357. South leads to 118688 without a return command. The ceiling band in 118708 remains accessible from west and east. Keep its rock closed against 119357. Preserve discovery and hold all outside neighbours fixed.
+- The hidden drop from 118674 reaches 119328, the shore 119329 lies east and the ascent reaches the hovel 119357. South leads to 118688 without a return command.
+- The ceiling band in 118708 remains accessible from west and east. Keep its rock closed against 119357. Preserve discovery and hold all outside neighbours fixed.
 
 ## Validation
 
