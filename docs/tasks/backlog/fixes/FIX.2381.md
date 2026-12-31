@@ -5,13 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "In 4020 the floor is open over the way down with nothing found; 3852 alone shows nothing"}
 topic_plan: "self"
 fast_check: "a smoke on CaveSecretFaces for 4020 down"
 deep_check: "pictures of 4020, nothing found and all found"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "mume-7c"]
 track: "Bugfixing"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "mume-7c"]
+stage: "in-progress"
+branch: "fix/ways-next-0101"
+worktree: "mume3d-bf-1983"
+stage_note: "In work since 31 Dec evening, brief in storage/topics/bugfixing-1230/o2-ways"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1983", "branch": "fix/ways-next-0101", "started": "2026-12-31T19:45:56Z"}
 ---
 
 # FIX.2381 — A cave floor stays whole over a way down that is open to see from above
