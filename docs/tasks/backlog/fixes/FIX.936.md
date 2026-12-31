@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "3f5e7b1a462e", "verdict": "land", "check": ["test_stored_input_stamps.py"], "source": "<storage>/topics/bugfixing-1230/review-356.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.936 — No input stamps on stored results: place readings' bundle_hash, the readings layers' input sums, people.json inputs, props digest (a pure key rename made each look stale)
@@ -92,3 +93,14 @@ Slice 2 (bundle_hash), fix/936-input-stamps-1224 @ f70f471a02, not landed, not r
 ## Note 2026-12-31
 
 By reading on integration/bake-1231: bundle_hash is gone (f70f471a02). Open: found.json rule_inputs/layout_inputs (a pure key rename still stales found.json), map.sha1 16 in drafts, map_sha256 3 write-only, manifest/relief/room_sounds inputs, world.json map.sha256 (store_check uses it). Ratchet ceilings lowered to the counts on fix/red-tests-1231, not run. Detail: storage/topics/bugfixing-1230/d8-findings.md section 3.
+
+## Independent review 2026-12-31 · 3f5e7b1a462e · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 3f5e7b1a462e
+- verdict: land
+- check: test_stored_input_stamps.py
+- source: <storage>/topics/bugfixing-1230/review-356.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
