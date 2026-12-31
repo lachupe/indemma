@@ -63,3 +63,7 @@ Measured 27 Dec on main 049c22b380 (every cave shell room's drawn props): about 
 ## Note 2026-12-27
 
 2026-12-27: likely the same: black sickles on the floor of 109840 and 8610 are separate objects mostly sunk in the floor, not holes; not identified. In 8610 loose stones are planned 0.10 to 0.15 under the drawn floor while only 0.12 to 0.22 high. See storage/topics/goblin-shape/STREAKS-1227.md (laptop).
+
+## Done 2026-12-31 (D2)
+
+fix/loose-things-1231 @ c2d438d0c5. Seeded things deeper than 0.5 in rock over all cave shell rooms: 212 before, 0 after. No item the words name lost. 39 seeded accents no longer placed (34 had been unseen in rock). prop_amounts_smoke passed; props_smoke fails one tree check, the same on main code. Not done: pictures, independent review.
