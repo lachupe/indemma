@@ -1229,7 +1229,7 @@ func show_support(now: String) -> void:
 		return
 	var stands: bool = now != WALLED and now != COVER
 	if stands and support_kept:
-		support.set_meta(InsideOnly.STANDING, true)
+		InsideOnly.note(support, InsideOnly.STANDING, true)
 		InsideOnly.tag(support, PackedStringArray([own_room()]))
 		return
 	InsideOnly.untag(support)

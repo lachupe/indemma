@@ -1648,13 +1648,13 @@ static func gem_draft(kept: Dictionary, space_id: String) -> HouseDraft:
 	return kept[space_id]
 
 
-static func warm_gems(kept: Dictionary, until: int) -> bool:
-	var ready := true
-	for space_id: String in gem_ids():
+static func warm_gems(kept: Dictionary, spaces: Array[String], until: int) -> Array[String]:
+	var left: Array[String] = []
+	for space_id: String in spaces:
 		var draft := gem_draft(kept, space_id)
 		if draft != null and not draft.step(until):
-			ready = false
-	return ready
+			left.append(space_id)
+	return left
 
 
 static func gem_ids() -> Array[String]:

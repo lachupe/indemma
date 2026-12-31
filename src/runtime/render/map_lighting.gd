@@ -1307,6 +1307,12 @@ func lamp_share(point: Vector3) -> float:
 	var offset := Vector2(point.x - _bearer.x, point.z - _bearer.z)
 	return 1.0 - smoothstep(LAMP_NEAR, LAMP_FAR, offset.length())
 
+func stays_dark(lamp: Light3D) -> bool:
+	if lamp.visible or lamp.light_energy != 0.0 or lamp.has_meta("whole_place"):
+		return false
+	var at: Vector3 = lamp.global_position
+	return Vector2(at.x - _bearer.x, at.z - _bearer.z).length_squared() >= LAMP_FAR * LAMP_FAR
+
 const CARRIED_FILL_REACH: Vector2 = Vector2(12.0, 21.0)
 const CARRIED_FILL_FULL: float = 0.6
 
@@ -1327,7 +1333,7 @@ func apply_lamps(weight: float) -> void:
 	_lamps_seen = lamps.size()
 	for node: Node in lamps:
 		var lamp := node as Light3D
-		if lamp == null or not lamp.is_inside_tree():
+		if lamp == null or not lamp.is_inside_tree() or stays_dark(lamp):
 			continue
 		var wanted: float = float(lamp.get_meta("energy", 0.0)) * (1.0 if bool(lamp.get_meta("whole_place", false)) else lamp_share(lamp.global_position))
 		if bool(lamp.get_meta("prop_lamp", false)) and not prop_lights_on:

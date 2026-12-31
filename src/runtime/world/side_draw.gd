@@ -89,6 +89,7 @@ var _trees_seen: String = "-"
 var _looks: Dictionary = {}
 var _material: Material = null
 var _room_now: String = ""
+var _place: InsideOnly.Place = null
 var _lids: int = 0
 
 func _init() -> void:
@@ -412,7 +413,7 @@ func follow_body(body: String) -> void:
 func follow_inside(room: String, standing: String = "", undrawn: Callable = Callable(), lids: int = 0) -> void:
 	_room_now = room if standing.is_empty() else standing
 	if is_inside_tree():
-		InsideOnly.follow(get_tree(), room, _room_now, undrawn)
+		InsideOnly.follow(get_tree(), room, _room_now, undrawn, place_of(room))
 	_kits.undrawn = undrawn
 	if room == _kits.here and _room_now == _kits.standing and lids == _lids:
 		return
@@ -421,6 +422,14 @@ func follow_inside(room: String, standing: String = "", undrawn: Callable = Call
 	_kits.standing = _room_now
 	_fade_key = []
 	SideKitDraw.follow_inside(built, room, _room_now, undrawn)
+
+func place_of(room: String) -> InsideOnly.Place:
+	if catalogue == null or catalogue.layout == null:
+		return null
+	var revision: int = catalogue.room_table.revision
+	if _place == null or not _place.same(room, _room_now, catalogue.layout, revision):
+		_place = InsideOnly.Place.new(room, _room_now, catalogue.layout, revision)
+	return _place
 
 func shows(edge: int) -> bool:
 	return pieces.stands(edge, catalogue) and pieces.drawn_with(edge, catalogue, _body)
@@ -836,7 +845,7 @@ func _add_layer(tile: Vector4i, node: Node3D, key: String, layer_facts: Dictiona
 			holder = Node3D.new()
 			holder.name = frame_holder_name(edge)
 			holder.set_meta(FRAME_EDGE_META, edge)
-			holder.set_meta(InsideOnly.STANDING, true)
+			InsideOnly.note(holder, InsideOnly.STANDING, true)
 			parent.add_child(holder)
 			style_frame_holder(holder)
 		holder.add_child(layer)

@@ -1313,13 +1313,13 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta(EDGE_META, int(locals[edge]))
 		if pieces.frame_ways.has(edge):
 			holder.set_meta(SideDraw.FRAME_EDGE_META, str(pieces.frame_ways[edge]))
-			holder.set_meta(InsideOnly.STANDING, true)
+			InsideOnly.note(holder, InsideOnly.STANDING, true)
 		var edge_rooms := PackedStringArray(SidePieces.sides_of(edge).map(func(face: Array) -> String: return str(face[0])))
 		var hall := DwarvenHall.fitted_edge(catalogue, edge_rooms)
 		holder.set_meta("rooms", edge_rooms)
 		var kit_rooms := pieces.inside_rooms(catalogue, edge)
 		if not kit_rooms.is_empty():
-			holder.set_meta(InsideOnly.META, kit_rooms)
+			InsideOnly.note(holder, InsideOnly.META, kit_rooms)
 			mark_wall(holder, edge_rooms)
 			holder.visible = inside_shows(holder, here, "", undrawn)
 		if lines.has(edge):
@@ -1346,7 +1346,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var finishes := HouseWays.finishes_on(catalogue, edge, house_finishes)
 		var upper_rooms := upper_inside(edge_rooms, finishes) if kit_rooms.is_empty() else PackedStringArray()
 		if not upper_rooms.is_empty():
-			holder.set_meta(InsideOnly.META, upper_rooms)
+			InsideOnly.note(holder, InsideOnly.META, upper_rooms)
 			mark_wall(holder, edge_rooms)
 			holder.visible = inside_shows(holder, here, "", undrawn)
 		var finish: ShaderMaterial = wall_finish(edge, finishes) if kit_rooms.is_empty() else null
@@ -1506,7 +1506,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 				for name_part: String in FADE_OVER:
 					if str(row[0]).contains(name_part):
-						layer.set_meta("fades_over", FADE_OVER[name_part])
+						mark_over(holder, layer, FADE_OVER[name_part])
 						BatchPoses.keep(layer, poses_of(rows))
 				holder.add_child(layer, true)
 				made += Vector2i(count, 1)
@@ -1648,7 +1648,7 @@ static func poses_of(rows: PackedFloat32Array) -> Array:
 
 static func mark_wall(holder: Node, edge_rooms: PackedStringArray) -> void:
 	if not holder.has_meta(SideDraw.FRAME_EDGE_META):
-		holder.set_meta(InsideOnly.WALL, edge_rooms)
+		InsideOnly.note(holder, InsideOnly.WALL, edge_rooms)
 
 static func inside_shows(holder: Node, room: String, standing_in: String = "", undrawn_by: Callable = Callable()) -> bool:
 	return InsideOnly.shows(holder, room, standing_in, undrawn_by)
@@ -1691,12 +1691,20 @@ static func eye_of(camera: Camera3D, body: Vector3) -> Vector3:
 		return Vector3.INF
 	return body + camera.global_basis.z * FADE_ORTHO if camera.projection == Camera3D.PROJECTION_ORTHOGONAL else camera.global_position
 
+const OVER_HOLDER: StringName = &"fades_over_inside"
+
+static func mark_over(holder: Node3D, layer: Node3D, parts: Array) -> void:
+	layer.set_meta("fades_over", parts)
+	holder.set_meta(OVER_HOLDER, true)
+
 static func fade_over(built: Dictionary, subject: Vector3, camera: Camera3D = null) -> void:
 	var body := subject + Vector3.UP * FADE_BODY
 	var eye := eye_of(camera, body)
 	for tile: Variant in built:
 		var node: Node3D = built[tile]
 		for holder: Node in node.get_children():
+			if not holder.has_meta(OVER_HOLDER):
+				continue
 			var shown: bool = node.visible and (holder as Node3D).visible
 			for child: Node in holder.get_children():
 				if not child.has_meta("fades_over"):
@@ -1739,6 +1747,8 @@ static func lift_lid(whole: MultiMeshInstance3D, open: Array, under: bool, sight
 				between = between or under and box.intersects_segment(sight[0], sight[1]) != null
 		PieceSurfaces.fade(piece, PieceSurfaces.IN_WAY, between)
 
+const FADE_MARKS: StringName = &"fade_marks"
+
 static func count_faded(holder: Node, faded: bool, rooms: Dictionary) -> bool:
 	var changed: bool = false
 	for id: String in holder.get_meta("rooms", PackedStringArray()):
@@ -1761,7 +1771,12 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 				continue
 			var masked: bool = bool(holder.get_meta(MASKED_META, false))
 			var drawn: bool = node.visible and holder.visible and not masked
-			if not drawn and not marked(holder):
+			var was_marked: bool = holder.has_meta(FADE_MARKS)
+			var near: bool = drawn and camera != null and holder.has_meta("plane_span")
+			if near:
+				var at: Vector3 = holder.to_global(holder.get_meta("plane_center"))
+				near = Vector2(at.x - subject.x, at.z - subject.z).length() <= FADE_REACH
+			if not near and not was_marked and (not drawn or (over_rooms.is_empty() and cut_rooms.is_empty())):
 				continue
 			var holder_rooms: PackedStringArray = holder.get_meta("rooms", PackedStringArray())
 			var over: bool = false
@@ -1775,17 +1790,15 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 				for id: String in holder_rooms:
 					if cut_rooms.has(id):
 						cut_y = minf(cut_y, float(cut_rooms[id]))
-			var was_cut: float = float(holder.get_meta("storey_cut_y", WallFade.STOREY_UNCUT))
+			var was_cut: float = float(holder.get_meta("storey_cut_y", WallFade.STOREY_UNCUT)) if was_marked else WallFade.STOREY_UNCUT
 			var cut_changed: bool = not is_equal_approx(cut_y, was_cut)
-			var was: bool = bool(holder.get_meta("faded", false))
-			var was_over: bool = bool(holder.get_meta("over_deck", false))
+			var was: bool = was_marked and bool(holder.get_meta("faded", false))
+			var was_over: bool = was_marked and bool(holder.get_meta("over_deck", false))
 			var faded: bool = false
-			if drawn and camera != null and holder.has_meta("plane_span"):
-				var at: Vector3 = holder.to_global(holder.get_meta("plane_center"))
-				if Vector2(at.x - subject.x, at.z - subject.z).length() <= FADE_REACH:
-					var span: Array = holder.get_meta("plane_span")
-					faded = SightCone.Wall.fades(camera, holder.to_global(span[0]), holder.to_global(span[1]), holder.get_meta("plane_normal"), subject,
-						transparent, drawn_scale(holder, layout)) and not SightCone.under_feet(side_top(holder), subject, drawn_scale(holder, layout))
+			if near:
+				var span: Array = holder.get_meta("plane_span")
+				faded = SightCone.Wall.fades(camera, holder.to_global(span[0]), holder.to_global(span[1]), holder.get_meta("plane_normal"), subject,
+					transparent, drawn_scale(holder, layout)) and not SightCone.under_feet(side_top(holder), subject, drawn_scale(holder, layout))
 			var doubled: bool = faded and not over and crowned_once(holder_rooms, crowned)
 			var was_doubled: bool = holder.has_meta("crown_owns")
 			if faded == was and over == was_over and doubled == was_doubled and not cut_changed:
@@ -1802,6 +1815,10 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 			if over != was_over:
 				holder.set_meta("over_deck", over)
 			var cut_active: bool = cut_y < WallFade.STOREY_UNCUT * 0.5
+			if faded or over or doubled or cut_active:
+				holder.set_meta(FADE_MARKS, true)
+			elif was_marked:
+				holder.remove_meta(FADE_MARKS)
 			for layer: Node in holder.get_children():
 				var mesh := layer as GeometryInstance3D
 				if mesh != null and fades_itself(mesh):
@@ -1820,10 +1837,6 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 				PieceSurfaces.fade(mesh, PieceSurfaces.IN_WAY, faded)
 				PieceSurfaces.claim(mesh, PieceSurfaces.CUT_AT, cut_y if cuts else null)
 	return changed
-
-static func marked(holder: Node) -> bool:
-	return bool(holder.get_meta("faded", false)) or bool(holder.get_meta("over_deck", false)) or holder.has_meta("crown_owns") \
-		or float(holder.get_meta("storey_cut_y", WallFade.STOREY_UNCUT)) < WallFade.STOREY_UNCUT * 0.5
 
 static func crowned_once(holder_rooms: PackedStringArray, crowned: Dictionary) -> bool:
 	var found: int = 0

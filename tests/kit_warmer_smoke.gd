@@ -71,7 +71,7 @@ func draft_gems(reader: OrderReader) -> void:
 	reader.done = true
 	var ready: bool = await await_frames_until(func() -> bool:
 		KitLoad.poll()
-		return HouseKitCrown.warm_gems(gem_drafts, Time.get_ticks_usec()))
+		return HouseKitCrown.warm_gems(gem_drafts, HouseKitCrown.gem_ids(), Time.get_ticks_usec()).is_empty())
 	check(ready, "the gem drafts, which the warmer steps beside its queues, are whole")
 	KitLoad.settle(false)
 	reader.done = false
