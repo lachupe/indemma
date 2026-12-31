@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-31
+
+Second step of FIX.2308 (the user, 2026-12-31: "Yeah this is already much better, land it"). Seen in storage/topics/bugfixing-1230/way-land-2.jpg: mountain exit has the right colours but no rock texture; no trees outside the forest cave; water pale; at water exits the cave shell's black underside with ragged holes shows under the sill. The last was there before the new land, more of it is exposed now.
