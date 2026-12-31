@@ -308,7 +308,8 @@ func split_ready(space: StringName, record: Dictionary) -> bool:
 	var pose: Transform3D = found[0][1]
 	var made: Array = [mesh]
 	_splits[space] = made
-	var job: Callable = func() -> void: made.append(SettlementHouses.split_of(mesh, pose))
+	var read: Array[Dictionary] = SettlementHouses.read_of(mesh)
+	var job: Callable = func() -> void: made.append(SettlementHouses.split(read, pose))
 	if DisplayServer.get_name() == "headless":
 		job.call()
 		adopt_split(space)

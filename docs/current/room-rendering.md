@@ -242,7 +242,10 @@ gains nothing is not done. Where no size fits, the houses show over the high sid
 Standing reads the land and the taken room once each, on a grid over the footprint (`SettlementHouses.Footprint`, nodes
 `BEND_CELL` apart), and judges every size and shift from it, so water or a room thinner than that may pass between nodes.
 The boxes of the bodies are found where the sheets are laid (`MiniatureMeshes`), and a mesh of one body is split into its
-houses off the main thread before the room is stood (`OutsideDraft`, `KitWarmer.split_ready()`). The
+houses off the main thread before the room is stood (`OutsideDraft`, `KitWarmer.split_ready()`, which reads the arrays on
+the main thread first). While playing, a village or town is draped over frames (`LocalSpaceRoot.lay_later()`): the reading is
+stepped a few milliseconds a frame, the work runs on `Workers`, and the outside stays hidden until it is applied; then its
+doors are adopted and its opening and dial mark recorded. Headless and scripted runs drape at once. The
 installed pieces of a row draw at most 60,000 triangles,
 its kit houses come on top, and a kit house's door opens on free ground.
 

@@ -52,6 +52,7 @@ func run() -> void:
 	check_levels()
 	check_too_steep()
 	check_one_house()
+	check_stepped()
 	check_gentle()
 	time_standing()
 	end_test(1 if failed else 0)
@@ -361,6 +362,20 @@ func time_standing() -> void:
 			name, most[composed_of], (split_done - began) / 1000.0, (Time.get_ticks_usec() - split_done) / 1000.0])
 	for name: String in icons:
 		icons[name].free()
+
+func check_stepped() -> void:
+	for land: String in ["steep", "gentle"]:
+		var at_once: PortalIcon = settlement(PackedFloat32Array([-HOUSE_SIDE, HOUSE_SIDE]))
+		var stepped: PortalIcon = settlement(PackedFloat32Array([-HOUSE_SIDE, HOUSE_SIDE]))
+		Placement.drape(at_once, at_once.pieces, Callable(self, land), 0.0, true, false, Callable(self, "beside"))
+		var job := DrapeJob.new(stepped, stepped.pieces, Callable(self, land), 0.0, true, false, Callable(self, "beside"))
+		var frames: int = 0
+		while frames < 2000 and not job.step(0):
+			frames += 1
+			OS.delay_msec(1)
+		check(frames > 3 and drawn(stepped) == drawn(at_once), "Laid over %d steps on a worker the %s village is the one laid at once" % [frames, land])
+		at_once.free()
+		stepped.free()
 
 func shelf(at: Vector3) -> float:
 	return 4.0 * maxf(at.z - 0.5, 0.0)

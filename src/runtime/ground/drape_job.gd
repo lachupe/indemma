@@ -18,6 +18,7 @@ var land := PackedFloat32Array()
 var marked := PackedByteArray()
 var parts: Array[SettlementHouses.Part] = []
 var most: float = 0.0
+var task: int = -1
 var rows_read: int = 0
 var rows_marked: int = 0
 var pieces_read: int = 0
@@ -43,10 +44,32 @@ func _init(of: Node3D, of_pieces: Array[MeshInstance3D], land_of: Callable, leve
 		var count: Vector2i = Placement.bend_columns(under)
 		land.resize(count.x * count.y)
 
+static func runs_later() -> bool:
+	var loop: MainLoop = Engine.get_main_loop()
+	return DisplayServer.get_name() != "headless" and loop != null and loop.get_script() == null
+
 func now() -> float:
 	read()
 	work()
 	return apply()
+
+func step(until: int) -> bool:
+	if task < 0:
+		if not read(until):
+			return false
+		var held: DrapeJob = self
+		task = Workers.start(func() -> void: held.work(), null, true, "Settlement lay")
+		return false
+	if not Workers.is_done(task):
+		return false
+	Workers.wait_and_forget(task)
+	task = -1
+	apply()
+	return true
+
+func cancel() -> void:
+	Workers.let_go(task)
+	task = -1
 
 func read(until: int = -1) -> bool:
 	var count: Vector2i = Placement.bend_columns(under)

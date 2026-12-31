@@ -878,7 +878,11 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 	if settled:
 		var taken: Callable = taken_round(root, origin) if icon.kind in SETTLED else Callable()
 		icon.set_meta(SettlementHouses.PLACE, "%s at room %s" % [root.space, root.entry.get("room", "")])
-		Placement.drape(icon, icon.pieces, where.ground, middle, icon.kind not in DRAPED_MARKERS, icon.kind == "town", taken)
+		var lay := DrapeJob.new(icon, icon.pieces, where.ground, middle, icon.kind not in DRAPED_MARKERS, icon.kind == "town", taken)
+		if icon.kind in SETTLED and DrapeJob.runs_later():
+			root.lay_later(lay)
+		else:
+			lay.now()
 	var foot: float = float(placed["foot"])
 	# A front the bake stood raises no foot: the bake owns the land under it (a hole is the bake's to fill, not a grey crag of the game's).
 	# A way-in model, seated or not, raises none either (`entrance`: its base is already at the lowest land, Placement no_foot).

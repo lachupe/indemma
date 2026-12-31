@@ -18,6 +18,11 @@ var roofs: Dictionary[String, MapRoof] = {}
 var masses: Array[Node3D] = []
 var natural: bool = false
 var icon: PortalIcon
+var lay: DrapeJob
+var _after_lay: Array[Callable] = []
+static var _lay_frame: int = -1
+static var _lay_until: int = 0
+const LAY_STEP_USEC: int = 2000
 var ground: Node3D
 var cap: MeshInstance3D
 var cap_faded: bool = false
@@ -181,8 +186,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) -> void:
 	if BuildingFront.in_course(self):
 		if BuildingFront.stand_front(self, BuildingFront.course_shown(shown), origin, ground_too):
-			BuildingFront.record_opening(self, origin)
-			BuildingFront.mark_structure(self)
+			once_laid(mark_opening.bind(origin))
 		return
 	if not BuildingFront.stand_front(self, shown, origin, ground_too):
 		add_icon(shown)
@@ -193,10 +197,56 @@ func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) 
 		CaveMouth.knob_stood(icon)
 		if icon != null and not icon.earthen:
 			var way: Dictionary = EntranceModels.way_of(catalogue, record, entry)
-			HouseDoor.adopt(catalogue, icon, str(way.get("room", entry.get("room", ""))), str(way.get("dir", entry.get("dir", ""))), icon.drop_piece)
+			once_laid(HouseDoor.adopt.bind(catalogue, icon, str(way.get("room", entry.get("room", ""))), str(way.get("dir", entry.get("dir", ""))),
+				icon.drop_piece))
+	once_laid(finish_standing.bind(origin))
+
+func finish_standing(origin: Vector3i) -> void:
 	ModelFooting.submerge(self, origin)
+	mark_opening(origin)
+
+func mark_opening(origin: Vector3i) -> void:
 	BuildingFront.record_opening(self, origin)
 	BuildingFront.mark_structure(self)
+
+func lay_later(job: DrapeJob) -> void:
+	if lay != null:
+		lay.cancel()
+	lay = job
+	icon.visible = false
+	set_process(true)
+
+func once_laid(then: Callable) -> void:
+	if lay == null:
+		then.call()
+	else:
+		_after_lay.append(then)
+
+func _ready() -> void:
+	set_process(lay != null)
+
+func _process(_delta: float) -> void:
+	if lay == null:
+		set_process(false)
+		return
+	if _lay_frame != Engine.get_process_frames():
+		_lay_frame = Engine.get_process_frames()
+		_lay_until = Time.get_ticks_usec() + LAY_STEP_USEC
+	FrameBudget.begin(&"settlement.lay")
+	var laid: bool = lay.step(_lay_until)
+	FrameBudget.end(&"settlement.lay")
+	if not laid:
+		return
+	lay = null
+	set_process(false)
+	for then: Callable in _after_lay:
+		then.call()
+	_after_lay.clear()
+	icon.visible = true
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and lay != null:
+		lay.cancel()
 
 func add_icon(shown: Dictionary) -> void:
 	icon = PortalIcon.new()
