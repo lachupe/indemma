@@ -231,7 +231,7 @@ const CAVE_STONES: Dictionary[String, String] = {
 	"stone_normals": "res://assets/mountain/cave_stones_normals.png",
 }
 const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud", "wood", "bark", "web", "granite", "marble", "basalt",
-	"limestone", "chalk", "sandstone", "slate", "obsidian"]
+	"limestone", "chalk", "sandstone", "slate", "obsidian", "rust"]
 static func loaded(path: String) -> Resource:
 	return load(path) if ResourceLoader.exists(path) else null
 

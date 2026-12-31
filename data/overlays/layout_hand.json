@@ -1218,12 +1218,21 @@
 			"place": {"exit:up": {"at": [0.0, -5.9], "facing": 0.0}},
 			"note": "MAPEDIT.1825 (the user, 2026-12-30, at Peleryn of the Guards 21957: \"Are we using stupid city wall kit here as well?\"): an open place under a mallorn, no building. North the hedge of 21964 (\"a thick hedge, preventing passage both east and south\"); south no side piece, because the city's own green wall stands there: the turf rampart of data/house_kit/lorien_city.json rises inside this cell from the grass to the walk of 22040 at 4.5, along the whole side; east and west nothing is said of a wall. The ladder (\"A ladder stands against the wall that towers south of here, providing easy access to the top.\") is set by hand before the foot of that turf, since the rules would set it at the cell's edge, inside the wall. Undo: drop this entry."
 		},
+		"mume:10019201": {
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"sky": "underground",
+			"wall_kit": "fornost_blind"
+		},
 		"mume:10020295": {
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:1002193": {
 			"hand": [{"evidence": "MAPEDIT.198 (\"The room description literally says- LITTERED with decaying corpses of animals and bones etc.\"): bones littered over the floor of Bear Hideaway. Undo: drop this prop", "n": 9, "origin": "hand", "prop": "bones:heap"}]
+		},
+		"mume:1002271": {
+			"note": "MAPEDIT.1836 (Tharbad 11666, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"wall_kit": "fornost_blind"
 		},
 		"mume:10026491": {
 			"region": "goblin_caves"
@@ -1233,6 +1242,11 @@
 			"scale": 1.0,
 			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
 			"wall_kit": "old_stone_blind"
+		},
+		"mume:10030546": {
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"sky": "underground",
+			"wall_kit": "fornost_blind"
 		},
 		"mume:10031127": {
 			"wall_kit": "fornost_blind",
@@ -1765,6 +1779,11 @@
 			"elevation": 2.3,
 			"local": {"at": [90.0, -196.0, 0.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (90, -196) at -9.2 to (90, -196) at +2.3, units over the main floor; Pandora's line: pandora:mume2015:22190]", "origin": "reading", "space": "space:moria", "was": [90.0, -196.0, -2.0]},
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:10549680": {
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"sky": "underground",
+			"wall_kit": "fornost_blind"
 		},
 		"mume:10551016": {
 			"position": {"at": [383, -155.25, 0.0], "evidence": "MAPEDIT.58 L15 (the user, 2026-10-17, K15/round 4 item 5): \"16346 into the south half of 16255's cell [383,-155] (16255 the north half); 16256's cave portal in the hollow's east wall beside 16346; the old cell [383,-156] land\": Precipitous Gathering of Moraine 16346 squeezed into the south half of 16255's cell; the cave 16256 is entered by its east side, in the hollow's east wall; its old cell (383,-156) is land (the user, 2026-10-17 (the layout batch of the height-field walk)) (tools/place_by_hand.py, layout-batch)", "origin": "hand", "was": [383.0, -156.0, 0.0]},
@@ -3355,8 +3374,8 @@
 			"position": {"at": [467.0, -60.0, -1.0], "evidence": "MAPEDIT.75 round 2 (the user, 2026-10-20: \"8349 really bad place, at least one west one south would be great. 8429 - not a miniature, just a room with storey room below. Or instance room, if needed. 8290 may pretty well be placed like north of 8298. 8346 should probably be an instance ... a small hovel with rock in the mountain leading to some shallow path etc. Just 8346 and one room to the south of it.\"): A Pit (95121), the storey straight under Rocky Plains (8429), its way up", "origin": "hand", "was": [467.0, -59.0, -1.0]}
 		},
 		"mume:1198024": {
-			"note": "FEAT.633 (Tharbad 11698, 2026-12-26): 'The dark side of this cylinder loom up', the same rusted tube. Undo: drop wall_kit.",
-			"wall_kit": "finish_rust_tube"
+			"boundaries": {"south": "none"},
+			"note": "MAPEDIT.1837 (the Tube under Tharbad 11698, 2026-12-31): 'about six feet in diameter ... The dark side of this cylinder loom up as the tube bends south and west here'. A round bore of rusted metal the cave shell hollows (data/cave_shell_pilot.json `tunnels`, \"the Tube\"), no walls of a square room. Undo: wall_kit finish_rust_tube again and drop the room from the tunnel."
 		},
 		"mume:1198635": {
 			"position": {"at": [404.0, -50.0, 0.0], "evidence": "Windswept Heights (17779) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [405.0, -50.0, 0.0]}
@@ -3450,8 +3469,7 @@
 			"size": {"cells": [4.0, 4.0], "evidence": "the user, 2026-11-24; the size its position's evidence gives (tools/place_by_hand.py, abr-troll-caverns)", "in": "local", "origin": "hand"}
 		},
 		"mume:12088402": {
-			"note": "FEAT.633 (Tharbad 11677, 2026-12-26): 'The walls of the tube are all rusted'. Undo: drop wall_kit.",
-			"wall_kit": "finish_rust_tube"
+			"note": "MAPEDIT.1837 (the Tube under Tharbad 11677, 2026-12-31): 'The walls of the tube are all rusted'. A round bore of rusted metal the cave shell hollows (data/cave_shell_pilot.json `tunnels`, \"the Tube\"), no walls of a square room. Undo: wall_kit finish_rust_tube again and drop the room from the tunnel."
 		},
 		"mume:12092701": {
 			"position": {"at": [200.0, -86.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The path up from the turf runs one or two cells further east than the block's own move, to leave room for the forest maze west of it. Every exit that met still meets. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [176.0, -113.0, 0.0]},
@@ -3618,6 +3636,11 @@
 			"elevation": 4.6,
 			"local": {"at": [439.333, -64, 0.0], "evidence": "MAPEDIT.127 (the user, 2026-10-26: \"we could place this western branch, where the exit into the goblin cave is, just a layer below the upper branch and use cliff drops\"; \"The steep slope is actually even 3-4 levels piece [...] reuse the peak for the highest rooms\"; the plan taken the same day): moved so the Eyrie chain stands at the foot of the peak and Hidden Perch on it (MAPEDIT.127, mapedit127-steep-slope)", "origin": "hand", "space": "space:a-steep-slope", "was": [437.0, -65.0, 1.0]},
 			"note": "from Pandora 2015 (pandora.json, retired 2026-10-24): elevation; elevation 4.6: MAPEDIT.124 (the user, 2026-10-25, at 8173 An Eagle's Eyrie: \"Exit up from this one is at exactly the same height as this room\"; \"I like the idea of placing this strange area this way, but it breaks up&down exits\"): MAPEDIT.50 stood every room of A Steep Slope on storey 0, so Pandora's one raise of 2.3 left each way up level; the storeys Pandora had (8188-8190 on 0, 8191 8192 8173 on 1, 8171 8172 8193 on 2) are given back as raises a storey (4.6) apart from 0 (the most a hand raises is two storeys), the placement kept. Was 2.3 (undo: set elevation back to 2.3) || MAPEDIT.127 (the user, 2026-10-26: \"we could place this western branch, where the exit into the goblin cave is, just a layer below the upper branch and use cliff drops\"; \"The steep slope is actually even 3-4 levels piece [...] reuse the peak for the highest rooms\"; the plan taken the same day): elevation 4.6: L2, On Top of a Mountain and the Eyrie; was 4.6 (MAPEDIT.124) (MAPEDIT.127, mapedit127-steep-slope)"
+		},
+		"mume:12204574": {
+			"materials": {"evidence": "MAPEDIT.1836 (Tharbad 11657, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('This room has been well furnished by its owners'). Undo: drop materials.", "family": "worked", "how": {"roof": "building"}, "roof": "stone"},
+			"note": "MAPEDIT.1836 (Tharbad 11657, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"wall_kit": "fornost_blind"
 		},
 		"mume:12206087": {
 			"position": {"at": [397.0, -54.0, 0.0], "evidence": "Strange-looking Hill (7589) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [398.0, -54.0, 0.0]}
@@ -4077,6 +4100,11 @@
 		"mume:12634163": {
 			"local": {"at": [216.0, -195.0, 0.0], "evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -196.0, 0.0]}
 		},
+		"mume:12637483": {
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"sky": "underground",
+			"wall_kit": "fornost_blind"
+		},
 		"mume:12638969": {
 			"boundaries": {"north": "none", "south": "none"},
 			"elevation": 6.1333,
@@ -4451,8 +4479,7 @@
 			"wall_kit": "finish_mould"
 		},
 		"mume:12949829": {
-			"note": "FEAT.633 (Tharbad 11678, 2026-12-26): 'bits of the sewer walls and ceiling flake off', in the rusted tube of 11677 and 11679. Undo: drop wall_kit.",
-			"wall_kit": "finish_rust_tube"
+			"note": "MAPEDIT.1837 (the Tube under Tharbad 11678, 2026-12-31): 'the sludge at your feet ... winds its way down'. A round bore of rusted metal the cave shell hollows (data/cave_shell_pilot.json `tunnels`, \"the Tube\"), no walls of a square room. Undo: wall_kit finish_rust_tube again and drop the room from the tunnel."
 		},
 		"mume:12954557": {
 			"dressed": true,
@@ -4884,8 +4911,8 @@
 			"local": {"at": [353.0, -49.0, 1.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): keeps its place in the passage south of Cave 6900 (its way north), stated so that the whole passage holds together: its older places are the Pandora layer's. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [358.0, -46.0, 0.0]}
 		},
 		"mume:13357194": {
-			"note": "FEAT.633 (Tharbad 11618, 2026-12-26): 'Its smooth, curved walls are almost covered by a thick coating of green-grey mould'. By side, for a room's kit is its whole group's (11606 is cut rock). Undo: drop wall_kits_by_side.",
-			"wall_kits_by_side": {"north": "finish_mould", "east": "finish_mould", "south": "finish_mould", "west": "finish_mould"}
+			"note": "MAPEDIT.1836 (Tharbad 11618, 2026-12-31): 'Its smooth, curved walls are almost covered by a thick coating of green-grey mould'. The room's own kit, as 11617's: by side the walls stayed the bare rock of its group. Undo: drop wall_kit.",
+			"wall_kit": "finish_mould"
 		},
 		"mume:13362606": {
 			"position": {"at": [204.0, -91.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [182.0, -120.0, 0.0]},
@@ -5308,6 +5335,11 @@
 		"mume:1383819": {
 			"position": {"at": [573.25, -82.0, 0.0], "evidence": "arrow census A060 (2026-10-10): 112485 squashed into the west half of 111339's cell [573, -82, 0] (as 7515/7516 share (398,-62)) [arrow:A060, squash; removes 2 arrows (106242 east->112485, 112485 west->106242); undo: take the lines tagged arrow:A060 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [573.0, -82.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "arrow census A060 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
+		},
+		"mume:13842349": {
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"sky": "underground",
+			"wall_kit": "fornost_blind"
 		},
 		"mume:13843827": {
 			"local": {"at": [396.0, -9.25, 0.0], "evidence": "123230 A Small House: 391.5, -23.5, 1x1 -> 391.5, -23.5, 1x0.5 (cells x, y south-west corner, width x depth). Half as deep, makes room for the northern part (\"The only window is draped\"). \"The only window is draped\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:private-stair", "was": [396.0, -8.0, 0.0]},
@@ -6508,6 +6540,11 @@
 		"mume:1494420": {
 			"position": {"at": [230.0, -61.0, 0.0], "evidence": "MAPEDIT.28 (\"117815 and its adjacent rooms\"): Cedar Brake north of Thicketed Hills (117821), reachable only through Creek Gap; its cave below (117954) follows; undo: remove this line from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again (the user, 2026-10-11, MAPEDIT.28: \"117950 is a tower, some small, decayed tower and it should be squeezed into 117943. rooms from 117803 to 117935 should be a miniature. 117815 and its adjacent rooms, up to 117818 should be just moved where they belong on the map, without the arrow. Then everything should fit.\"; reading C, the camp, chosen by the user) (tools/place_by_hand.py, mapedit28-decaying-tower)", "origin": "hand", "was": [236.0, -51.0, 0.0]}
 		},
+		"mume:14947063": {
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"sky": "underground",
+			"wall_kit": "fornost_blind"
+		},
 		"mume:14949508": {
 			"elevation": 2.3,
 			"local": {"at": [98.0, -192.5, 1.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (98, -192.5) at -4.6 to (98, -192.5) at +6.9, units over the main floor; Pandora's line: pandora:mume2015:16263]", "origin": "reading", "space": "space:moria", "was": [98.0, -192.5, -1.0]},
@@ -7101,6 +7138,11 @@
 			"local": {"at": [380.0, -129.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [379.0, -129.0, 0.0]},
 			"masonry": "hewn"
 		},
+		"mume:15464877": {
+			"materials": {"evidence": "MAPEDIT.1836 (Tharbad 11655, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('The passage widens a bit here'). Undo: drop materials.", "family": "worked", "how": {"roof": "building"}, "roof": "stone"},
+			"note": "MAPEDIT.1836 (Tharbad 11655, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"wall_kit": "fornost_blind"
+		},
 		"mume:15465705": {
 			"local": {"at": [27.875, -77.0, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Elm Garden extends west to Salmon Run Road. Keep its east way and leave Fountain Court on the far side of the road unchanged. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [28.0, -77.0, 0.0]},
 			"size": {"cells": [1.25, 1.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Elm Garden extends west to Salmon Run Road. Keep its east way and leave Fountain Court on the far side of the road unchanged. Undo; the size its position's evidence gives (tools/place_by_hand.py, havens-streets)", "in": "local", "origin": "hand"}
@@ -7141,6 +7183,9 @@
 		},
 		"mume:15496063": {
 			"elevation": 2.0
+		},
+		"mume:154961": {
+			"materials": {"evidence": "MAPEDIT.1836 (Tharbad 11721, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('Big blocks of rock are blocking your way further west'). Undo: drop materials.", "family": "worked", "how": {"roof": "building"}, "roof": "stone"}
 		},
 		"mume:15496844": {
 			"masonry": "worked",
@@ -9556,6 +9601,11 @@
 			"by": "the user",
 			"house_model": "res://data/house_kit/plain/barn-plank-kept-0.0.front.json"
 		},
+		"mume:2856013": {
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"sky": "underground",
+			"wall_kit": "fornost_blind"
+		},
 		"mume:2860372": {
 			"elevation": -0.35,
 			"note": "1712: the water from the Gulf often runs into this area. One still water with its bank 0.35 over it (1714: \"a pond... calm unlike the water to the south in the Gulf\") (FEAT.258). Undo: drop this entry"
@@ -10802,8 +10852,7 @@
 			"local": {"at": [348.0, -193.0, -1.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Cavern (MMapper 60203): south of the opening's inner end", "origin": "hand", "space": "space:dunland"}
 		},
 		"mume:4018282": {
-			"note": "FEAT.633 (Tharbad 11680, 2026-12-26): 'This part of the tube has been destroyed', the same rusted tube. Undo: drop wall_kit.",
-			"wall_kit": "finish_rust_tube"
+			"note": "MAPEDIT.1837 (the Tube under Tharbad 11680, 2026-12-31): 'This part of the tube has been destroyed by an earthquake or a cave-in'. A round bore of rusted metal the cave shell hollows (data/cave_shell_pilot.json `tunnels`, \"the Tube\"), no walls of a square room. Undo: wall_kit finish_rust_tube again and drop the room from the tunnel."
 		},
 		"mume:4022231": {
 			"local": {"at": [0.0, 1.0, 0.0], "evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16): the Hut's rooms in its own frame, entered through a door west of End of the Path 8344, so that they claim no cells of the slope (drawn there as two flying houses) (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "space": "space:inside-the-hut", "was": [460.0, -58.0, 0.0]},
@@ -10878,6 +10927,10 @@
 		},
 		"mume:4072443": {
 			"position": {"at": [454.0, -59.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): In a Deep Gully (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75: the gully under the High Pass one cell south with it; at 1 north the High Pass island's 8273 and 8338 stood in the cells of 8764 and 8762)", "origin": "hand", "was": [453.0, -61.0, 0.0]}
+		},
+		"mume:4072801": {
+			"note": "MAPEDIT.1836 (Tharbad 11621, 2026-12-31): the same long, low-roofed tunnel as 11617 and 11618, whose words say 'slimy mould grows everywhere'. Undo: drop wall_kit.",
+			"wall_kit": "finish_mould"
 		},
 		"mume:4076730": {
 			"elevation": 0.0,
@@ -12023,6 +12076,11 @@
 			"local": {"at": [381.0, -135.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [380.0, -135.0, -2.0]},
 			"masonry": "natural"
 		},
+		"mume:5238397": {
+			"materials": {"evidence": "MAPEDIT.1836 (Tharbad 11665, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('This room is quite lavishly furnished'). Undo: drop materials.", "family": "worked", "how": {"roof": "building"}, "roof": "stone"},
+			"note": "MAPEDIT.1836 (Tharbad 11665, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"wall_kit": "fornost_blind"
+		},
 		"mume:5238751": {
 			"elevation": 1.25,
 			"note": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): T Junction 37923 between the raised corridor (2.5) to the south and the damp passage (0) to the north; from 38219 west of it: \"To the east, after a short but steep ascent, you can see another intersection\" Undo: drop this line"
@@ -12109,6 +12167,11 @@
 		"mume:5314061": {
 			"local": {"at": [106.0, -209.0, 14.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Dark Tunnel climbs a storey over the Dark Sloping Passage (36324): its ways 37347 south and 37342 north both rise to the Dark Tunnel (37343) above the passage, across the passage's north and south walls, which have no exit (over_ways 36324:north over 37347:south, 36324:south over 37342:north). The passage drawn a quarter cell deep across the middle of its cell (y -209.125..-208.875): its ways east (36323) and west (37317) kept, still under 37343; the tunnel's two stairs now climb over the free strips either side. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-3)", "origin": "hand", "space": "space:moria", "was": [104.0, -164.0, 0.0]},
 			"size": {"cells": [1.0, 0.25], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-3)", "in": "local", "origin": "hand"}
+		},
+		"mume:5315302": {
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"sky": "underground",
+			"wall_kit": "fornost_blind"
 		},
 		"mume:5316867": {
 			"position": {"at": [52.0, -86.75, 0.0], "evidence": "MAPEDIT.568: River Mouth (110714) the north half of its cell, Broad Pier (110637) the south half where it reaches into the river mouth, so that the river mouth's way south meets the pier across the half's line; its ways north (110684), east (Estuary 110685) and west (Shallow Shoreline 110704) still meet across their sides (the user, 2026-10-04) (tools/place_by_hand.py, lhun-village-bridge)", "origin": "hand", "was": [52.0, -87.0, 0.0]},
@@ -12723,6 +12786,11 @@
 			"local": {"at": [96.0, -203.0, 2.0], "evidence": "from ways reading U004 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U004 (mume:3011816 up mume:2993687), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Move The Mines of Khulakal (2993687) from Pandora (299,-76,-96) to about (300,-75,-94), a cell north-east of the working face and two storeys up; its south and west ways (to Mines rooms 7403562 and 5938334) come along or stretch. [from (95, -204) at +4.6 to (96, -203) at +9.2, units over the main floor; Pandora's line: pandora:mume2015:4144]", "origin": "reading", "space": "space:moria", "was": [95.0, -204.0, 1.0]},
 			"note": "from ways reading U004 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:5942546": {
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"sky": "underground",
+			"wall_kit": "fornost_blind"
+		},
 		"mume:594587": {
 			"local": {"at": [463.0, -86.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"The walls are oppressively close\". today x 462.5 y -86.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [463.0, -86.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, goblin-town)", "in": "local", "origin": "hand"}
@@ -12757,6 +12825,11 @@
 			"position": {"at": [196.0, -89.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [173.0, -116.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
+		"mume:5970187": {
+			"materials": {"evidence": "MAPEDIT.1836 (Tharbad 11654, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('This passage is well lit'). Undo: drop materials.", "family": "worked", "how": {"roof": "building"}, "roof": "stone"},
+			"note": "MAPEDIT.1836 (Tharbad 11654, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"wall_kit": "fornost_blind"
+		},
 		"mume:5978498": {
 			"local": {"at": [382.0, -129.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [381.0, -129.0, 0.0]}
 		},
@@ -12768,6 +12841,10 @@
 		},
 		"mume:5988992": {
 			"wall_kit": "finish_black_rock"
+		},
+		"mume:5991349": {
+			"note": "MAPEDIT.1836 (Tharbad 11653, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"wall_kit": "fornost_blind"
 		},
 		"mume:5992956": {
 			"hand": [
@@ -12880,8 +12957,8 @@
 			"position": {"at": [246.0, -78.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The High Path 4634 one north (246,-79) to (246,-78), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [246.0, -79.0, 0.0]}
 		},
 		"mume:6097906": {
-			"note": "FEAT.633 (Tharbad 11699, 2026-12-26): 'You are at the end of the tube'; the south side: 'finished by a wall of bricks'. Undo: drop wall_kit.",
-			"wall_kit": "finish_rust_tube", "wall_kits_by_side": {"south": "finish_old_brick"}
+			"boundaries": {"north": "none"},
+			"note": "MAPEDIT.1837 (the Tube under Tharbad 11699, 2026-12-31): 'You are at the end of the tube'. A round bore of rusted metal the cave shell hollows (data/cave_shell_pilot.json `tunnels`, \"the Tube\"), no walls of a square room. Undo: wall_kit finish_rust_tube again and drop the room from the tunnel."
 		},
 		"mume:6100945": {
 			"local": {"at": [366.0, -138.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [367.0, -138.0, -1.0]}
@@ -13722,8 +13799,7 @@
 			"position": {"at": [593.0, -66.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Forested Valley 111486 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [611.0, -70.0, 0.0]}
 		},
 		"mume:6917912": {
-			"note": "FEAT.633 (Tharbad 11679, 2026-12-26): 'made of some metal that has rusted away long ago'. Undo: drop wall_kit.",
-			"wall_kit": "finish_rust_tube"
+			"note": "MAPEDIT.1837 (the Tube under Tharbad 11679, 2026-12-31): 'a large, cylindrical tube ... almost perfectly smooth and made of some metal that has rusted away long ago'. A round bore of rusted metal the cave shell hollows (data/cave_shell_pilot.json `tunnels`, \"the Tube\"), no walls of a square room. Undo: wall_kit finish_rust_tube again and drop the room from the tunnel."
 		},
 		"mume:6928159": {
 			"local": {"at": [20.5, -40.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Gabil Felak 60 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [22.0, -41.0, -1.0]},
@@ -14378,6 +14454,11 @@
 			"place": {"exit:down": {"at": [5.333, 4.2], "facing": 180.0}},
 			"size": {"cells": [1.5, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
+		"mume:7606722": {
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"sky": "underground",
+			"wall_kit": "fornost_blind"
+		},
 		"mume:7609679": {
 			"position": {"at": [396.0, -59.0, 0.0], "evidence": "Trail under the Cliffs (7534) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [397.0, -59.0, 0.0]}
 		},
@@ -14875,6 +14956,11 @@
 		"mume:8072871": {
 			"position": {"at": [511.0, -154.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Craggy Hillside 115149 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [509.0, -159.0, 0.0]}
 		},
+		"mume:8085904": {
+			"materials": {"evidence": "MAPEDIT.1836 (Tharbad 11662, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('This is a small room with a large table in the centre of it'). Undo: drop materials.", "family": "worked", "how": {"roof": "building"}, "roof": "stone"},
+			"note": "MAPEDIT.1836 (Tharbad 11662, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"wall_kit": "fornost_blind"
+		},
 		"mume:8086606": {
 			"local": {"at": [504.0, -172.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Watchful Hall 116193. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [515.0, -138.0, 0.0]}
 		},
@@ -15184,6 +15270,11 @@
 		"mume:8403915": {
 			"position": {"at": [400.0, -55.0, 0.0], "evidence": "Cold Plain (7563) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [401.0, -55.0, 0.0]}
 		},
+		"mume:8412231": {
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"sky": "underground",
+			"wall_kit": "fornost_blind"
+		},
 		"mume:8414000": {
 			"wall_kit": "finish_wool",
 			"elevation": 4.1,
@@ -15423,6 +15514,11 @@
 			"door_sizes": {"west": 0.5},
 			"position": {"at": [83.25, -70.0, 0.0], "evidence": "MAPEDIT.226 (the user, 2026-10-31, of Natural Chimney 113725: \"this room should be an instance with \\\"drawing on the wall\\\" type of entrance\") + MAPEDIT.227: Rocky Deadend 113001 keeps the east half of its cell for the Small Shelf (113726) on the hill's western side; its hidden west way into the chimney is a door drawn as a picture on the smooth rock face (door_looks west inlay, as MAPEDIT.77 c), no model at the way (the chimney's front Portal look none; the model is FEAT.168). Review round 2 (the user, 2026-10-31: \"The entrances are way too massive.\"): the face drawn at half size (door_sizes west 0.5, src/runtime/rooms/inlay_door.gd). Undo: drop this line (tools/place_by_hand/tower_hills_chimney.json) (the user, 2026-10-17 (MAPEDIT.48) and 2026-10-31 (MAPEDIT.226, 227)) (tools/place_by_hand.py, tower-hills-chimney)", "origin": "hand", "was": [83.0, -70.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.226 (the user, 2026-10-31, of Natural Chimney 113725; the size its position's evidence gives (tools/place_by_hand.py, tower-hills-chimney)", "origin": "hand"}
+		},
+		"mume:8616455": {
+			"materials": {"evidence": "MAPEDIT.1836 (Tharbad 11656, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('All around you lies death and decay'). Undo: drop materials.", "family": "worked", "how": {"roof": "building"}, "roof": "stone"},
+			"note": "MAPEDIT.1836 (Tharbad 11656, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"wall_kit": "fornost_blind"
 		},
 		"mume:8616851": {
 			"position": {"at": [192.0, -88.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [169.0, -115.0, 0.0]},
@@ -16283,6 +16379,11 @@
 		},
 		"mume:9383659": {
 			"local": {"at": [505.0, -172.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Dusty Chamber 116210. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [516.0, -138.0, 0.0]}
+		},
+		"mume:9384214": {
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+			"sky": "underground",
+			"wall_kit": "fornost_blind"
 		},
 		"mume:9384560": {
 			"local": {"at": [393.0, -27.0, -1.0], "evidence": "8052 Grand Hallway 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [397.0, -27.0, -1.0]}
