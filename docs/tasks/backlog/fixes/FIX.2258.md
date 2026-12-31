@@ -10,10 +10,11 @@ verification: {"visual": "The rooms' pictures after the next bake"}
 topic_plan: "self"
 fast_check: "tests/test_side_kits.py"
 deep_check: "landing gate"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Mapedit and small map fixes"]
 landed: "bfc1280a2243 2026-12-31"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Mapedit and small map fixes"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "hold", "check": ["test_side_kits.py"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "bfc1280a2243 2026-12-31", "holders": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+stage_note: "Missing to close: a closing verdict (the review of 2026-12-31 by Reviews (Antigravity) says hold)"
 ---
 
 # FIX.2258 — Dark four-cornered patches on the rock slope beside room 580, and a black pit beside 2016
@@ -62,3 +63,15 @@ On main's nb10 world: standing in room 580 and looking south, dark hard-edged fo
 ## Note 2026-12-30
 
 2026-12-30: split. The 580 half (dark notch in the slope) is cured on fix/2240-2258-stairs-patches-1230; the 2016 half is now FIX.2398.
+
+## Independent review 2026-12-31 · 7905a77fa8 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 7905a77fa8
+- verdict: hold
+- check: test_side_kits.py
+- source: <storage>/topics/bugfixing-1230/review-357.md
+- holders: Reviews (Antigravity)
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
