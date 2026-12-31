@@ -5,14 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-implementers: ["Bugfixing laptop", "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "session fix-1895-1890"]
-review: {"reviewer": "independent subagent a08ee442", "model": "claude-opus", "day": "2026-12-26", "sha": "f65812f71236", "verdict": "land", "check": ["test_mountain_banks.py", "test_mountain_native.py"], "remaining": "Part only, no Fixes line: shallow streams have banks and banks no longer fill the ground round lower rooms. Most of the 36 listed sides stay; the whole-map count and 264 W / 266 S need the next bake. No test asserts that _window() passes rooms= or fine_stamp() uses banked_rivers(); bake/folders.json's reason for land importing bake.water.marsh omits the new use.", "source": "LAND as part, nothing blocking: no other storey caps (rooms are those stamped on storey 0, no decks or aloft); the water's edge holds, land behind it toward a lower room can lie under the water. Landing gate on this SHA red only on the two known from 1226d (props_smoke 7 trees_1119, test_look_ahead 9).", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"}
+owner: "Bugfixing"
 verification: {"scenario": "each closed water side over an empty cell has its ground at or over the water, or a reason from the words"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_mountain_banks"
 deep_check: "python3 tools/low_banks.py on the next kept bake"
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing laptop", "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "session fix-1895-1890"]
+stage: "in-progress"
+branch: "fix/water-one-level-0101"
+worktree: "mume3d-bf-1400"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1400", "branch": "fix/water-one-level-0101", "started": "2026-12-31T21:42:37Z"}
 ---
 
 # FIX.1890 — Empty land beside a river stands under the water (closed sides over empty cells)
