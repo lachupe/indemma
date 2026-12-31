@@ -15,7 +15,7 @@ step to), fall cells by their cells. At o units off the axis (bake/planes/abrupt
 A body with no members, a gorge under a deck (bake/surface/canyon_gorge.py, placed by the surface: C.gorges), is the same sweep across its own
 axis, the deck's span: its bed at the gorge's level, its walls up to the land as it stands (ctx.B), nothing held past the axis's ends.
 The member's stand is narrowed to its bed on its walled sides (a crevice is a slot, not a room-wide floor; its core box shrinks to
-the points it keeps, at least 2 x 2: _shrink_cores(), ADR 0168), a bridge's plate over a body
+the points it keeps, at least 2 x 2: shrink_cores(), ADR 0168), a bridge's plate over a body
 is no dam (the bed under it is held, its abutments stay the deck's). Every BED, WALL and LIP point is held (abrupt_face.hold(): out of
 the membrane and the style blend; the join's passes put them back, abrupt_face.Guard). Exits stay walkable: a walk between two members
 keeps its whole tube as bed (a bed is never narrower than a walk tube across it), a walk out of the body is a notch through the wall
@@ -267,7 +267,7 @@ def _take(ctx, jj, ii, v, p, walled, known, part, value, deck):
         if cr is not None:
             cr[jj[narrow], ii[narrow]] = False
     if narrow.any():
-        _shrink_cores(ctx, known)
+        shrink_cores(ctx, known)
     take = p > abrupt_face.FREE
     take &= (part[jj, ii] == abrupt_face.FREE) | (v < value[jj, ii])
     part[jj[take], ii[take]] = p[take]
@@ -275,7 +275,7 @@ def _take(ctx, jj, ii, v, p, walled, known, part, value, deck):
     deck[jj[take & is_deck], ii[take & is_deck]] = True
 
 
-def _shrink_cores(ctx, known):
+def shrink_cores(ctx, known):
     """B7 step 4 (ADR 0168): each member whose core box the narrowing cut into keeps the core it still holds (core_claims.narrowed():
     heights.json `core`, and its plate with it, bake/planes/planes_faces.py); one that would keep less than 2 x 2 stays whole and is listed
     (ctx.core_narrowed["whole"])."""
@@ -374,7 +374,7 @@ def settle(ctx):
                 part[wall] = abrupt_face.FREE
             exits |= tube
     held = (part > abrupt_face.FREE) & ~ctx.abut
-    rep["crossing"] = abrupt_face.crossings(held & (part != abrupt_face.BED), exits)
+    rep["crossing"] = abrupt_face.crossings(abrupt_face.wall_points(part, held), exits)
     rep["held"] = int(held.sum())
     for name, code in (("bed", abrupt_face.BED), ("wall", abrupt_face.WALL), ("lip", abrupt_face.LIP)):
         rep[name] = int((held & (part == code)).sum())

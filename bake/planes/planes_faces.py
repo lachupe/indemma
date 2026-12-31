@@ -35,7 +35,7 @@ import time
 
 import numpy as np
 
-from bake.planes import abrupt_face, canyon_planes
+from bake.planes import abrupt_face, canyon_planes, laid_ground
 from bake.planes.channel_meander import bend_share, closing_pairs, meander_points, shore_level, specks
 from bake.sockets import waterway
 from bake.surface import surface_window
@@ -759,7 +759,7 @@ def course_levels(pts, win, runs_today, levels_today, fine_today, water_near, ce
     return np.minimum.accumulate(np.minimum(vals, ceiling))
 
 
-def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_bridge, C, descs, today_land, fine_today, runs_today, levels_today, box, keep_off=(None, None), waded=(), walls=None, waterways=()):
+def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_bridge, C, descs, today_land, fine_today, runs_today, levels_today, box, keep_off=(None, None), waded=(), walls=None, waterways=(), laid=None):
     (j0, j1, i0, i1), (H, W) = win, h.shape
     walls = np.zeros((H, W), bool) if walls is None else np.asarray(walls, bool)
     water_ids = [i for i in win_ids if klass[i] == "water"]
@@ -1010,6 +1010,8 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         for b in water_ids:
             if int(a) < int(b) and abs(lvl[a] - lvl[b]) < 0.01 and rects_meet(rooms[a]["rect"], rooms[b]["rect"]):
                 union.join(a, b)
+    if laid is not None:
+        wet, channel = laid_ground.water(laid, lvl, canon, (wet, channel, channel_key, lev, out))
     pid_room = {C.plate_index[i]: i for i in water_ids}
     keys, key_idx = [], {}
     label = np.zeros((H, W), np.int64)

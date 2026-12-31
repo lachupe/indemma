@@ -21253,6 +21253,27 @@
    "state": "open"
   },
   {
+   "id": "land.laid_ground",
+   "sees": "a patch of ground from a trial a person is steering (Rivendell's open green valley, FEAT.733) stands after every bake as the patch gives it: its heights, and which of its points are water of which room; the water's levels stay the rooms' hand heights",
+   "stage": "3 bake Python",
+   "owner": "bake/planes/laid_ground.py:laid_step",
+   "record": "data/overlays/land_hand.json ground_patches (GP.n), read by bake/inputs/hand_readers.py read_ground_patches(); written into height_fine.bin and water.bin",
+   "readers": [
+    "bake/planes/planes_faces_stage.py:run_in",
+    "bake/planes/planes_region.py",
+    "bake/planes/planes_faces.py:carve_and_fill",
+    "bake/planes/planes_join.py:join_tiles"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_laid_ground.py"
+   ],
+   "drawn_check": "tests/test_laid_ground.py test_the_baked_land_is_the_patch compares the shipped land and water with the patch",
+   "ticket": "FEAT.733",
+   "state": "open"
+  },
+  {
    "id": "figure.mannequin_height",
    "sees": "the library mannequin's height in metres, one body length: what the gaits' speeds and the pool of the carried light under rock are measured in",
    "stage": "game runtime",
