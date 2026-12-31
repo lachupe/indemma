@@ -694,7 +694,7 @@ def describe(layout, record, site_type=""):
         record["model_shift"] = gm.v2(float(entry["model_shift"][0]), float(entry["model_shift"][1]))
     else:
         record.pop("model_shift", None)
-    for key in ("footing", "model_rim", "model_ruins", "town_gate"):
+    for key in ("footing", "model_rim", "model_ruins"):
         if key in entry:
             record[key] = entry[key]
         else:

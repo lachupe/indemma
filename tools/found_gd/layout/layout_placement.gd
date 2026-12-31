@@ -513,7 +513,7 @@ static func describe(layout: MapLayout, record: Dictionary) -> void:
 		record["model_shift"] = Vector2(float(entry["model_shift"][0]), float(entry["model_shift"][1]))
 	else:
 		record.erase("model_shift")
-	for key: String in ["footing", "model_rim", "model_ruins", "town_gate"]:
+	for key: String in ["footing", "model_rim", "model_ruins"]:
 		if entry.has(key):
 			record[key] = entry[key]
 		else:

@@ -60,7 +60,7 @@ SPACE_FIELDS = {
     "heights": "heights", "layout": "layout", "kind": "space_kind", "taken_by": "space_ids", "model": "model", "below": "below",
     "model_height": "model_height", "model_scale": "model_scale", "model_shift": "model_shift", "stairwell_model": "model",
     "footing": "space_footing", "model_rim": "model_rim", "model_ruins": "space_flag", "house_model": "space_flag",
-    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "one_roof", "town_gate": "town_gate", "earthworks": "earthworks", "hillside": "hillside", "ring_course": "ring_course", "wood_round": "wood_round", "frame": "frame",
+    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "one_roof", "earthworks": "earthworks", "hillside": "hillside", "ring_course": "ring_course", "wood_round": "wood_round", "frame": "frame",
     "parent": "space_parent", "number": "space_number", "aliases": "aliases", "walls": "space_walls", "members": "keys",
     "land": "space_land",
 }
@@ -104,7 +104,6 @@ SIDE_ALONG = ("west half", "east half", "north half", "south half", "west end", 
 SLOTS = ("floor_nw", "floor_ne", "floor_sw", "floor_se", "floor_center", "edge_north", "edge_south", "edge_east", "edge_west")
 HEIGHTS = ("stated",)
 FOOTINGS = ("cut", "draped")
-TOWN_GATES = ("great",)
 ENVELOPE_PARTS = ("place", "preset", "reach", "edge", "dressing", "glow", "pitch", "mist", "sides", "origin", "evidence")
 ENVELOPE_PRESETS = ("cavern", "hall", "chasm")
 ENVELOPE_EDGES = ("dark", "rock", "drop")
@@ -385,8 +384,6 @@ def valid_space_value(kind, value):
         return among(value, ("rooms", "seat"))
     if kind == "space_footing":
         return among(value, FOOTINGS)
-    if kind == "town_gate":
-        return among(value, TOWN_GATES)
     if kind == "space_flag":
         return isinstance(value, bool)
     if kind == "one_roof":
