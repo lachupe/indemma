@@ -311,6 +311,9 @@ func _read_shell(index: int) -> void:
 func shell_meshes(key: String) -> Array:
 	return _shell_meshes.get(key, [])
 
+func probe_read_done() -> bool:
+	return FanOut.finished(_task) and FanOut.finished(_shell_task)
+
 func _join_reads() -> void:
 	FanOut.wait(_task)
 	_task = -1
@@ -559,6 +562,8 @@ func _start_facts(catalogue: MapCatalogue) -> WallBatch:
 	var overlay: MapOverlay = _batch_overlay()
 	var buildings: BuildingIndex = held_buildings()
 	facts_batches += 1
+	if facts_batches == 1:
+		print("WAIT first batch at_ms=%d" % (Time.get_ticks_msec() - started_ms))
 	if facts_from_ms < 0:
 		facts_from_ms = Time.get_ticks_msec()
 	var batch := WallBatch.new(ids, func(id: String) -> RoomWalls: return ShellFacts.of(catalogue, overlay, id, buildings))

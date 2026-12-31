@@ -527,6 +527,8 @@ func _process(delta: float) -> void:
 
 const FILL_ROOMS: StringName = &"fill.room_tiles"
 
+var _probe_was: String = ""
+
 func follow_fill(until: int) -> void:
 	if catalogue == null or layout_pending:
 		return
@@ -539,6 +541,11 @@ func follow_fill(until: int) -> void:
 		var shared: bool = MemoryBudget.shares_memory(RenderingServer.get_video_adapter_type())
 		tiles.start(catalogue, overlay, current, buildings, available >> 20, shared)
 	tiles.rooms_waiting = not drawn_whole()
+	var probe_now: String = "stage=%d read_done=%s waiting=%s pending=%d shells=%d waking=%d spaces=%d lids=%s models=%s starting=%s" % [tiles.stage, tiles.probe_read_done(), tiles.rooms_waiting,
+		mini(pending.size(), 1), mini(ladder.shells_waiting(), 1), mini(resting_pool.waking.size(), 1), mini(local_spaces.spaces_waiting.size(), 1), roofing.lids_missing(), KitLoad.models_awaited(), starting]
+	if probe_now != _probe_was:
+		_probe_was = probe_now
+		print("WAIT at_ms=%d %s pending_rooms=%d" % [Time.get_ticks_msec() - tiles.started_ms, probe_now, pending.size()])
 	tiles.step(until)
 	FrameBudget.end(FILL_ROOMS)
 
