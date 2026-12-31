@@ -11,12 +11,13 @@ verification: {"scenario": "No bare strip between the rock's top and a built roo
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell_overhead"
 deep_check: "every shell storey before and after, in memory"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/cave-shell-bake-1231"
 worktree: "mume3d-bf-2143"
 stage_note: "W4 cave shell"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-shell-bake-1231", "started": "2026-12-30T23:28:31Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "f9813b70cd", "verdict": "land", "check": ["test_cave_shell_overhead.py"], "source": "<storage>/topics/bugfixing-1230/review-323.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2425 — From the raised camera the rock's top stops up to one unit short of a built room's side, a bare strip along the whole side
@@ -64,3 +65,14 @@ Blockers / unverified: how it looks in the game
 ## W4, 31 Dec 2026
 
 Fixed in 98643e7065: the rock's top is cut on the built room's side exactly. Cumulative with 2417: 110 storeys of 75 frames change (cap, hill, walls). Branch fix/cave-shell-bake-1231. Bake steps woken by the branch: 5, 6c, 7k (and what follows them); nothing baked. Map counts: main's bake without mapedit/edhil-workshops, 807 storeys in memory, loose edges 0 before and after, folds 3 before and after.
+
+## Independent review 2026-12-31 · f9813b70cd · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: f9813b70cd
+- verdict: land
+- check: test_cave_shell_overhead.py
+- source: <storage>/topics/bugfixing-1230/review-323.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
