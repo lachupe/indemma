@@ -1150,7 +1150,9 @@
 			"local": {"at": [354.0, -19.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -7.0, -4.0]}
 		},
 		"mume:10019152": {
-			"wall_kit": "lorien_guard"
+			"boundaries": {"north": "hedge", "east": "none", "south": "none", "west": "none"},
+			"place": {"exit:up": {"at": [0.0, -5.9], "facing": 0.0}},
+			"note": "MAPEDIT.1825 (the user, 2026-12-30, at Peleryn of the Guards 21957: \"Are we using stupid city wall kit here as well?\"): an open place under a mallorn, no building. North the hedge of 21964 (\"a thick hedge, preventing passage both east and south\"); south no side piece, because the city's own green wall stands there: the turf rampart of data/house_kit/lorien_city.json rises inside this cell from the grass to the walk of 22040 at 4.5, along the whole side; east and west nothing is said of a wall. The ladder (\"A ladder stands against the wall that towers south of here, providing easy access to the top.\") is set by hand before the foot of that turf, since the rules would set it at the cell's edge, inside the wall. Undo: drop this entry."
 		},
 		"mume:10020295": {
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
@@ -2515,6 +2517,9 @@
 			"elevation": -9.2,
 			"local": {"at": [102.0, -217.0, -2.0], "evidence": "from ways reading R014 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R014 (wrong way today): \"twisting this way and that as it descends\" (implied: down gentle, mume:12718401 east mume:6988293) [from (102, -217) at -9.2 to (102, -217) at -18.4, units over the main floor; Pandora's line: pandora:mume2015:~none:east; no Pandora room; a cell east of mume:2687156]", "origin": "reading", "space": "space:moria", "was": [102.0, -217.0, -2.0]},
 			"note": "from ways reading R014 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:1133092": {
+			"building": false
 		},
 		"mume:11333496": {
 			"local": {"at": [349.0, -33.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [352.0, -18.0, -3.0]}
@@ -5468,6 +5473,10 @@
 		"mume:14232660": {
 			"position": {"at": [392.0, -51.0, 0.0], "evidence": "MAPEDIT.78 (the user, 2026-10-20: \"7573 - really, just use a village size for the instance, or actually just draw it as is - all fits on the map here.\"): Stables (116009), east of the yard, in its own cell: the village drawn in place, its six rooms in their own cells, no portal block. One cell west of its MMapper cell, as 7573 and the trail beside it (the Bruinen shift, the user, 2026-10-08: \"the whole area up to hillman village all the west and north. All this rooms move west by 1 room\"), so the village keeps its place north of 7573. (the user, 2026-10-20) (tools/place_by_hand.py, mapedit78-hillmen-village)", "origin": "hand", "was": [393.0, -51.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.78 (the user, 2026-10-20; the size its position's evidence gives (tools/place_by_hand.py, mapedit78-hillmen-village)", "origin": "hand"}
+		},
+		"mume:14236101": {
+			"elevation": -1.4,
+			"local": {"at": [425.0, -145.0, 0.0], "evidence": "MAPEDIT.1818 (the user, 2026-12-30, of the stream below the Fountain: \"two water rooms are full square, and then there is one real silly terrain water\"): In the Shadow of a Bridge 22531 is the reach of the stream under Arched Bridge 21966 and stood a storey down, over the column of 21972 west of its way, so that with its own storey shown the land and the stream above were cut. It lies in the bridge's own cell (424.5,-145.5) on the ground storey, 1.4 m under the deck (over the 1.2 m from which the runtime knows a bridge as a deck over a room): its exit north meets 21973 straight north and its exit south 21959 straight south, as the map says. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1818)) (tools/place_by_hand.py, lorien-shadow-of-a-bridge-1231)", "origin": "hand", "space": "space:lorien", "was": [424.0, -144.0, -1.0]}
 		},
 		"mume:14241667": {
 			"wall_kit": "havens_wall",

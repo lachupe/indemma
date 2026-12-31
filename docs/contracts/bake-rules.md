@@ -300,12 +300,12 @@ reads ways or secrets, so no window tells of a hidden one. The one window that l
 *From* FIX.1638.
 
 **5.16 The ground inside a town slopes only where its space states a hillside.** The `hillside` of a space in `data/overlays/layout_hand.json` gives the height of the town's ground at every point: lines from south to north with a height at each point, straight between the points
-and from line to line, in metres over the floor of the storey it names. `bake/inputs/hillside_spec.py` is its one reader. The rooms it names stand on it and their floors slope with it; a room in `ramps` has a sloping floor of its own; under a room in `over` the ground runs on. Open ground takes the higher of the slope and the town's own land; where the slope lies below its storey's floor, a ledge under the town, it takes the slope. A named room states no height of its
+and from line to line, in metres over the floor of the storey it names. `bake/inputs/hillside_spec.py` is its one reader. The rooms it names stand on it and their floors slope with it; a room in `ramps` has a sloping floor of its own; under a room in `over` the ground runs on. Open ground takes the higher of the slope and the town's own land; where the slope lies below its storey's floor, a ledge under the town, it takes the slope. A wall over a room of a lower storey stands level where the slope beside it lies a storey or more down: that ground is the lower room's. Ground nearer to a floor of the wall's storey with no room under it keeps the slope. A named room states no height of its
 own (`elevation`, `instance_grade`): the layout stops on both. The town's land, the floors, the homes' doors, the walls' feet and the storey shown to a walker all follow from the one statement: on a ledge below the storey the slope is measured from, that storey is shown, for the ground is its land. Where one of two rooms stands on the hillside they meet across a side where their
 floors do, within `FLOORS_MEET`, whatever their storeys and the word of their exit, and the way between them is the ground itself, no stair; a way up or down over a greater rise, a storey at most, is a stair between them (`bake/layout_py/town_hill.py` `beside`, the ground record's `hb`, which the game reads). A town that states none keeps every byte of its land. No code names a town, a room or a height of one.
 Ordinary hillside lanes keep a maximum grade of 17.5%. On a paired up/down climb where both ramp rooms touch one cell north and one storey down, the trail may descend 8 m per 16 m cell. The floor edges must meet along that trail. Terrain profiles can rise to 184 m while room ramps retain their 46 m height limit.
 *Held by* `tests/test_hillside.py`, `tests/test_way_placement.py`, `tests/test_hand_exits_meet.py`, `tests/test_overlay_check.py`, `tests/town_hillside_smoke.gd`.
-*From* FEAT.763, MAPEDIT.1527.
+*From* FEAT.763, MAPEDIT.1527, MAPEDIT.1808.
 
 **5.17 The words name the way, never the view.** The kind of a way up or down is read from the rooms' sentences. A shape the land has as well (a slope, a climb) does not count in a clause about the distance or the horizon. A walked way with a door in the floor opens
 the floor only as wide as its lid (`under_door` in `data/props/way_shapes.json`), in the bake and in the game alike. A hidden lid of planks stays planks when it is found; it is a face of rock only where the room above it is natural rock underground.
@@ -353,6 +353,22 @@ land down, so a room's floor carries it only where a room of a lower storey lies
 (`piece_footing.over_lower()`).
 *Held by* `tests/test_side_kits.py`.
 *From* MAPEDIT.1567, MAPEDIT.1808.
+
+**5.26 A stream in a place is a stream, and its bank is the ground beside it.** Water rooms of a town, a wood or another place get a winding
+course with a bed, a level under the floors beside it and a drawn bank, never a full square of water (`frame_course.py`). A bridge whose words
+ask for a stream has one under its deck. The course ends rounded before dry ground; at a cliff it falls only where lower water lies in reach.
+What stands on a stream's side has its foot on the drawn bank, and past the brink of a storey's drop on the ground below, never in the air.
+Level ground that a wall or a house of a hillside needs wins over the bank, and the bank never falls onto the floor of a room below. A
+bridge's own stream in the open land that lost every point under the deck is laid again in its closed bed (`bridges_under.py`).
+*Held by* `tests/test_frame_course.py`, `tests/test_hillside.py`, `tests/test_frame_water_baked.py`, `tests/test_bridges_under.py`, and the
+checks `frame_water` and `bridge_water` in the bake.
+*From* MAPEDIT.1818, MAPEDIT.1819, MAPEDIT.1823.
+
+**5.27 A side a hand leaves open gets no guessed course.** A side set to "none" under `boundaries` in `data/overlays/layout_hand.json` is open
+(`side_hand.hand_open()`): a way there gets no course that only the terrain or the neighbouring sides suggest. A covered way, a way with a
+door, a side whose words name a course and a way through a kit wall keep theirs.
+*Held by* `tests/test_side_compose.py`, `tests/test_side_kits.py`.
+*From* MAPEDIT.1825, MAPEDIT.1827.
 
 ## 6. Edits made by hand
 
@@ -434,7 +450,7 @@ takes the whole map.
 | `7c` | decides ground cover and the bounds of planted rows in shared cells | tile |
 | `7y` | judges the finished land and stops the bake on a fault | check |
 | `7s` | places every wall, fence, front and cliff side | side |
-| `7sy` | judges the sides and what stands on the land, and stops the bake on a fault | check |
+| `7sy` | judges the sides and what stands on the land, and stops the bake on a fault; `bridge_water` stops it where a bridge in a place has lost the stream its words ask for, and only names a bridge over a dry ravine | check |
 | `7k` | makes the cave shells and the play zones | cave |
 | `7ky` | judges the cave shells and stops the bake on a fault | check |
 | `8s` | seats every way on the finished land and fixes its heights | room |

@@ -155,21 +155,24 @@ Crowns change at 48 m (`mallorn-crown-mid`) and 250 m (`-far`). A tree of the fo
 The second table is the short one: `frames` names each map frame the city is drawn round, where its middle lies, how far down the lawn is and which land it replaces; `flets` gives each room on a platform its bole's corner and its rail, with the room's words that call for one.
 In the same table `laid` names the rooms whose floor, walls and rails are parts of the city: the game draws no floor, side or prop of their own and the bake no side piece. `gates` hangs a way's own door in a gate of the city (`WayObject` draws it, open or shut as the door is), `walks` gives the stops of one who walks between two rooms. `clear` lists the ground of the room behind the gate that the lane's inner end takes: no prop, bush or tree stands there. The wall's line, the gate and the bridge follow from the middles of the rooms 21954 and 21955 (`BRIDGE_ROOM`, `GATE_ROOM`): a room's middle lies at its whole coordinate.
 `MallornCity` (a child of `InstanceSurround`) draws the city for those frames, `MallornFlet` the deck, arms and rail of a room; `CityBatches` reads the table on a thread. No bake is needed for any of the three.
-`tools/house_lab/lorien_rooms.py` builds the single pieces that a room of the city names, in `assets/house_parts/lorien_rooms/` (kit `lorien-rooms-1226`); the hand lines of `data/overlays/readings.json` place them:
+`tools/house_lab/lorien_rooms.py` builds the single pieces that a room of the city names, in `assets/house_parts/lorien_rooms/` (kit `lorien-rooms-1226`); the hand lines of `data/overlays/readings.json` place them.
+`tools/house_lab/lorien_grounds.py` builds the steps, the garden walks, the pavement of the bonfire and the weapon rack in the scanned materials of the city:
 
 | Piece | Where |
 |---|---|
 | `lorien_harp_statue` | the middle of A Vibrant Clearing 21975: the harp of Rivendell without its herb boxes, on a stepped plinth |
 | `lorien_marble_harp` | off the paths of Golden Forest 22011 |
 | `lorien_bronze_bells` | Below the Bronze Bells 21970: a tree of its own, since no tree of the forest stands at that room; its bough reaches for the path |
-| `lorien_bonfire_stones` | the middle of Clearing 21999, under the fire: a ring pavement 6 cm high, so one walks over it. The height of a fire on a hand line counts its flame: 1.8 makes logs of 1.9 m |
+| `lorien_bonfire_stones` | the middle of Clearing 21999, under the fire: a round pavement of worn flags 6 cm high, so one walks over it; the fire is `outpost_campfire_logs`, its flame part of the model |
 | `lorien_twin_thrones` | the middle of the Hall of Celeborn 22021: the trunk, the living bough and both thrones are one piece, so the words' own `column` and `throne` are suppressed; its kind is `tree`, whose footprint keeps figures out of the trunk and off the dais |
 | `lorien_instrument_screen` | north and west side of the Flet of the Bards 22528; an open flet has no wall to hang them on |
 | `lorien_armour_shelf` | south and east edge of the Flet of the Armourers 21983 |
 | `lorien_dye_buckets` | the back of the Tailors' Flet 22028, away from the ladder |
-| `lorien_garden_knot`, `lorien_garden_fields` | the whole floor of Galadriel's Garden, 21958 and 21965: paths 3.5 cm high in a knot and in winding arms, with beds of elanor and niphredil between them. The words' own `flowers` are suppressed, since they would lie on the paths |
-| `lorien_hill_stair` | The Winding Path 21969: a marble stair in a rise of turf of its own, because the ground inside the ring is level |
+| `lorien_garden_knot`, `lorien_garden_fields` | the whole floor of Galadriel's Garden, 21958 and 21965: gravel walks edged in marble in a knot, and trodden walks in winding arms. Clumps of elanor and niphredil stand between them (`tools/house_lab/lorien_flowers.py`, kit `lorien-flowers-1230`: cupped stars, nodding bells, buds and leaves, under 500 triangles a clump), each a hand line of the kind `bush` (`flowers` shifts its model aside); `flower_spots()` finds their places. The words' own `flowers` are suppressed, since they would lie on the paths |
+| `lorien_mirror_walk` | At the Mirror of Galadriel 21967: a gravel walk edged in marble, from the foot of the bridge 21966 on its line, into a ring around the basin |
+| `lorien_hill_stair` | The Winding Path 21969: six marble steps up to a railed landing, because the ground inside the ring is level |
 | `lorien_hill_steps` | twice beside Winding Path up the Hill 21963 |
+| `lorien_weapon_rack` | twice by the table of Peleryn of the Guards 21957 |
 | `lorien_round_table`, `lorien_council_chair` | the Talan of the Council 22019; each chair has a line of its own, so each keeps its floor. The table also in 22030 and 22033 |
 | `lorien_book_case`, `lorien_reading_table` | the Great Library 22020: four ranks of two cases with books on both faces, and three tables |
 | `lorien_flet_table`, `lorien_flet_bench` | the homes 22029 to 22032, with `m3_elven_chair` |

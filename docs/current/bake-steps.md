@@ -513,6 +513,8 @@ for the whole map each run; the log has a line for each part. To see what a tile
   (`Grounds.way_record()`), and `LandLayout.edge()` stops the step if one asks for them. The game's copy, step 8's, keeps them.
   The rooms of the cave shells come from 6c's pieces, as in 8s: such a room keeps its floor level to its sides and the room beside it
   climbs or falls to that floor, so the relief kept here is the one the game draws.
+  A stair to the room beside, through a doorway in the wall they share, begins in that doorway and climbs under the upper room, with
+  a door or without (`ground_plan.behind_side()`); without a door it keeps its place where the lower floor already rises to the upper one.
 - **Writes**: `way_end`, `way_reads`, read by 7k, 8s and 8w; `land.baked_ground`, whose relief 7s reads.
 - **Redo**: per room from `way_reads`; the layout runs whole in Python each time (about 30 s). A changed edge, door or side row does not
   wake it: of the edges it reads the land's answers alone (`BASE_INPUTS`). Nor does a change of a room's hand line in `door_leaves`,
@@ -566,6 +568,8 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   Step 5 and 7s share front selection, requested dimensions and rock doors in
   `bake/planes/front_rules.py`. Step 5 fits the model and terrain in `building_fronts.py`. The sides read the resulting
   footprints from `mouth_seats.json` and the land from step 5, so a change to the fit code alone leaves their code keys intact.
+  Beside a front's footprint a cut deeper than one land point (2 units) is at least three points long both ways, else the land
+  stays as it was (`building_fronts.without_notches()`), so no narrow notch is left in the slope.
   It also reads `data/props/hand_gatehouse.json`: the gap the ring's wall leaves for a hand-made gatehouse
   (Tharbad's south gate), by the way's edge key; that way gets no kit gate piece and no lintel wall.
   A doorway between two rooms of one frame stands at the height the walk crosses its line, read from the relief in 6w's `land.baked_ground`

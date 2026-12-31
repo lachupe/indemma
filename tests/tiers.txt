@@ -3,6 +3,7 @@ client_bindings_smoke fast
 config_include_smoke fast
 client_verbs_smoke fast
 command_sink_smoke fast
+model_water_smoke fast
 unclaimed_strips_smoke fast
 look_sky_smoke fast
 badges_smoke fast
@@ -1055,3 +1056,5 @@ stair_vault_smoke map
 model_top_smoke fast
 model_top_walk_smoke map
 batch_poses_smoke fast
+hidden_flight_smoke map
+stairs_in_sight_smoke map

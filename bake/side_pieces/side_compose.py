@@ -41,7 +41,7 @@ from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_fallen, side_frame as fr, side_canopy as cn, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals
 from bake.planes import front_rules as bf
 from bake.shared import lexicon
-from bake.side_plan.side_hand import FACE_KINDS, MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs
+from bake.side_plan.side_hand import FACE_KINDS, MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, hand_open, strip_unfounded, sea_cliffs
 from bake.side_pieces import side_houses as sh, side_miniature
 from bake.side_pieces.hold_proofs import OPEN_HELD
 from bake.water import fall_cliff as fc
@@ -1379,7 +1379,8 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
             kind = fr.PALISADE
         holed = dug_front(e) and family in WALL_COURSE_FAMILIES and by != "words"
         bare = walled != "lay" and not said_wall and not hand and not secret and (holed or (not door and side_miniature.open_out(world, e) and not is_land(kind)))
-        if bare:
+        stated = walled != "lay" and not secret and not door and by in ("terrain", "neighbours") and any((r, d) in world.get("hand_open", ()) for r, _, d in faces)
+        if bare or stated:
             flank, free = None, True
         width = small.front_width(world, e, width, length)
         mx, my = (p[0] + q[0]) / 2.0 * CELL, (p[1] + q[1]) / 2.0 * CELL
@@ -1498,6 +1499,7 @@ def land_world(map_path, ground, overlays_dir, table):
     world["way_sides"] = way_records.sides(table)
     world["plates"], world["stands"] = load_plates(map_path, world), side_city.stands_of(table)
     world["town_edge"] = side_city.town_edges(map_path, overlays_dir)
+    world["hand_open"] = hand_open(map_path, overlays_dir)
     world["hand_sides"], world["sea_cliffs"] = hand_sides(overlays_dir), sea_cliffs(map_path, overlays_dir); sh.prepare(world, map_path, overlays_dir, table)
     world["open_world"], world["over"], world["kit_ways"] = True, small.table_over(table), sk.named_ways()
     world["buildings"] = small.table_buildings(table)

@@ -19,6 +19,7 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 from bake.rooms import transform_rooms
 from bake.inputs import transform  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod, reads  # noqa: E402
+from bake.room_rules.room_facts import presentation  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.room_facts.layout import Layout  # noqa: E402
 from bake.room_rules.room_facts.overlay import Overlay  # noqa: E402
@@ -583,6 +584,21 @@ class Rules(unittest.TestCase):
         facts.room_of(self.w, "1")
         again = reads.end()
         self.assertEqual(first, again)
+
+
+class WaterByWords(unittest.TestCase):
+    def over(self, text, bridge=True):
+        world = SimpleNamespace(catalogue=None, floors=SimpleNamespace(water_terrain=lambda rid: "FIELD"), layout=SimpleNamespace(beside=lambda rid, side: []))
+        with mock.patch.object(presentation, "is_bridge", return_value=bridge), \
+                mock.patch.object(presentation.words, "room_words", return_value={"name": "Plank", "description": text}):
+            return presentation.over_water(world, "1")
+
+    def test_a_bridge_whose_words_cross_water_has_it_below_whatever_its_name(self):
+        self.assertTrue(self.over("You can hear water running through below the plank."))
+        self.assertFalse(self.over("The plank lies over a dry ditch."))
+
+    def test_a_room_that_is_no_bridge_takes_no_water_from_its_words(self):
+        self.assertFalse(self.over("A stream runs below the window.", bridge=False))
 
 
 class SpaceRooms(unittest.TestCase):

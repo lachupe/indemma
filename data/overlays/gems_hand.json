@@ -207,7 +207,7 @@
 			"socket": "land",
 			"gem": "instance_front",
 			"model": "building:goblin-town-wolfs-gate-gem",
-			"piece": "icons_goblin_town_wolfs_gate",
+			"piece": "icons_goblin_town_wolfs_gate_leaned",
 			"space": "space:goblin-town",
 			"rooms": {"mume:15758418": "away"},
 			"cells": [[461, -53]],
@@ -220,7 +220,7 @@
 			"exits": [
 				{"key": "8345 west", "side": "E", "way": "gate", "size": "cart", "leaf": "double", "main": true}
 			],
-			"reason": "Goblin-town's main way in, the Wolf's Gate (tickets 939 and 940, study docs/gem-studies/goblin-town.md), entered from At the Wolf Gate 8345 by its west door. The user, 2026-11-22: \"Wolfsgate is a gate leading into a cave\": the generated model is a shoulder of mountain rock with one cave mouth, rock-cut steps and a shut studded double gate inside it, the other three faces closed rock; in place of the cave icon",
+			"reason": "Goblin-town's main way in, the Wolf's Gate (tickets 939 and 940, study docs/gem-studies/goblin-town.md), entered from At the Wolf Gate 8345 by its west door. The user, 2026-11-22: \"Wolfsgate is a gate leading into a cave\": the generated model is a shoulder of mountain rock with one cave mouth, rock-cut steps and a shut studded double gate inside it, the other three faces closed rock; in place of the cave icon. The user, 2026-12-30 (MAPEDIT.1814): \"wolfgate needs to be a bit smaller, i would even say, inverted over Y axis, so that it is not that peaky on this side\", \"Right now wolf gate entrance is like /-|\", \"It could be |-\\\", and \"Would be great to also apply the same texture as surrounding mountain!\": the same gate leaned back, its rock in the land's; undo: piece icons_goblin_town_wolfs_gate",
 			"author": "the user",
 			"made": "2026-11-22",
 			"request": "939"

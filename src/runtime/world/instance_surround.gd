@@ -517,7 +517,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 					hole["dry_dike"] = axis
 			if bool(state["land"]) and lands.dike_under(space, id):
 				hole["over_dike"] = true
-			if (state["left"] as Dictionary).has(id):
+			if land_lays_floor(state, lands, id, layout.rect_of(id)):
 				hole["left_to_land"] = true
 			var apart: bool = false
 			if layout.has_elevation() and MapLayout.unit_room(layout, id):
@@ -612,6 +612,10 @@ static func held_in(window: MapWindow, space: StringName) -> Dictionary[String, 
 		var none: Dictionary[String, bool] = {}
 		return none
 	return inputs.held_in(space)
+
+static func land_lays_floor(state: Dictionary, lands: FrameLandFile, id: String, rect: Rect2) -> bool:
+	var space: StringName = state["space"]
+	return TypedRead.dict(state, "left").has(id) or (TypedRead.flag(state, "land") and lands.banked_room(space, id, rect))
 
 static func left_to_land(window: MapWindow, space: StringName) -> Dictionary[String, bool]:
 	var held: Dictionary[String, bool] = held_in(window, space)

@@ -82,6 +82,7 @@ LAID = (COURSE, ALOFT)
 FULL = 0.999
 PER = grid.FINE
 MARGIN = 2
+BORNE_SPREAD = 3
 SPREAD = 2 * PER
 DECK_PAST = 0.25
 STOREY_SIDES = COURSE * 4
@@ -121,7 +122,11 @@ def spread_floors(grid, steps):
     return pad[1:-1, 1:-1].copy()
 
 
-def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
+def room_points(rect, px, py):
+    return np.ix_((py >= rect[1]) & (py <= rect[3]), (px >= rect[0]) & (px <= rect[2]))
+
+
+def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset(), under=()):
     """The storey's ground as side_pieces.Ground: each room's floor under its rectangle, spreading SPREAD points past it (the lower floor where
     two reach), beyond that the frame's own land (`land`, bake/side_pieces/frame_land.py's Land of a frame with storeys, FEAT.231: off storey `storey`'s
     level), the lowest floor where the frame has none. Rooms stacked in one cell (coarse_bodies.decks_of()): the floor of deck `deck`'s room wins under its
@@ -131,7 +136,7 @@ def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
     keep a frame's pieces dry and off the drop. `over`: rooms that lie over what is laid on this ground (side_grounds()): neither their floor nor
     their marks. A town's fosse (Land.dug_points()) is such a drop, under a bridge's room too, whose
     floor stays its deck: a house's wall beside the bridge stands level. The ground's `land` is that land alone, without the floors' spread: a
-    town's hedge stands on it, a cellar's floor beside it notwithstanding."""
+    town's hedge stands on it, a cellar's floor beside it notwithstanding. `under`: the rooms of the lower storeys (on_slope())."""
     from bake.side_pieces import side_pieces as sp
     from bake.side_pieces import side_water as sw
     xs = [r["rect"][0] for r in rooms.values()] + [r["rect"][2] for r in rooms.values()]
@@ -164,11 +169,29 @@ def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
             grid[np.ix_((py >= y0) & (py <= y1), (px >= x0) & (px <= x1))] = rooms[rid]["floor"]
     spread = grid.copy()
     roomed = ~np.isnan(grid)
+    level = np.zeros(grid.shape, bool)
     if land is not None and land.hillside is not None:
-        on_slope(grid, rooms, deck, land, storey, px, py, west, north)
+        level = on_slope(grid, rooms, deck, land, storey, px, py, west, north, under)
+    lies = land.at_points(west, north, grid.shape) - storey * LEVEL_HEIGHT if land is not None else None
+    wet = land.water_points(west, north, grid.shape) if land is not None else None
+    course = land.course_points(west, north, grid.shape) if land is not None else np.zeros(grid.shape, bool)
+    banked, beside = np.zeros(grid.shape, bool), np.zeros(grid.shape, bool)
+    for rid in sorted(land.course_rooms().intersection(rooms) if land is not None else ()):
+        at, floor = room_points(rooms[rid]["rect"], px, py), rooms[rid]["floor"]
+        own = grid[at] == floor
+        above = lies[at] - floor
+        near = own & (above < LEVEL_HEIGHT / 2.0) & (course[at] | (above > -LEVEL_HEIGHT / 2.0))
+        banked[at] |= near
+        closed[at] = np.where(near, np.where(wet[at], sw.WATER, 0), closed[at])
+        x0, y0, x1, y1 = rooms[rid]["rect"]
+        beside[room_points((x0 - 1.0, y0 - 1.0, x1 + 1.0, y1 + 1.0), px, py)] = True
     grid = spread_floors(grid, SPREAD)
     if land is not None:
-        lies = land.at_points(west, north, grid.shape) - storey * LEVEL_HEIGHT
+        bare = ~roomed & ~level & ~land.floor_points(west, north, grid.shape)
+        open_bank = course & bare
+        brink = beside & bare & (grid - lies > LEVEL_HEIGHT / 2.0)
+        grid = np.where(banked | open_bank | brink, lies, grid)
+        closed[(open_bank | brink) & wet] = sw.WATER
         grid = np.where(np.isnan(grid), lies, grid)
         dug = land.dug_points(west, north, grid.shape) & (grid >= lies)
         grid = np.where(dug & ~roomed, lies, grid)
@@ -178,8 +201,8 @@ def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
     ground.closed = closed if closed.any() else None
     ground.beneath = beneath
     ground.covered = (grid == spread) & ~np.isnan(beneath) & (spread > beneath)
-    ground.per_room = {rid: (np.ix_((py >= r["rect"][1]) & (py <= r["rect"][3]), (px >= r["rect"][0]) & (px <= r["rect"][2])), r["floor"]) for rid, r in rooms.items()}
-    ground.land_wet = land.water_points(west, north, grid.shape) if land is not None else None
+    ground.per_room = {rid: (room_points(r["rect"], px, py), r["floor"]) for rid, r in rooms.items()}
+    ground.land_wet = wet
     ground.land = sp.Ground(lies.astype(np.float32), west, north, wide, deep, PER) if land is not None else ground
     return ground
 
@@ -210,7 +233,7 @@ def side_grounds(rooms, deck=0, land=None, storey=0, support=None, borne=None, u
 
     def on(over):
         if over not in made:
-            ground = flat_ground(rooms, deck, land, storey, over)
+            ground = flat_ground(rooms, deck, land, storey, over, under)
             ground.under = under
             made[over] = (ground, None if support is None else on_land.lower(ground, support))
         return made[over]
@@ -241,8 +264,11 @@ def slope_of(land, storey):
     return (hillside_spec.Hillside(land.hillside), storey) if land is not None and land.hillside is not None else None
 
 
-def on_slope(grid, rooms, deck, land, storey, px, py, west, north):
-    """The rooms of a town's hillside (Land.hillside) on their own sloping floors, and the open ground of the slope as it lies, in place."""
+def on_slope(grid, rooms, deck, land, storey, px, py, west, north, under=()):
+    """The rooms of a town's hillside (Land.hillside) on their own sloping floors, and the open ground of the slope as it lies, in place. Beside a floor
+    that stands on a room of a lower storey (`under`, piece_footing.rooms_under()) the slope a storey or more down is that lower room's ground: the
+    floor reaches BORNE_SPREAD points past its edge there, so the wall over the lower room stands level (MAPEDIT.1808). A point nearer to a floor of
+    this storey with no room under it is that floor's ground and keeps the slope: a lane beside the house has no bank to hold."""
     from bake.inputs import hillside_spec
     from bake.side_pieces import frame_hill
     hill = hillside_spec.Hillside(land.hillside)
@@ -250,8 +276,16 @@ def on_slope(grid, rooms, deck, land, storey, px, py, west, north):
         x0, y0, x1, y1 = rooms[rid]["rect"]
         cols, rows = (px >= x0) & (px <= x1), (py >= y0) & (py <= y1)
         grid[np.ix_(rows, cols)] = frame_hill.floors(hill, rid, px[cols], py[rows]) - storey * LEVEL_HEIGHT
+    lies = land.at_points(west, north, grid.shape) - storey * LEVEL_HEIGHT
     bare = np.isnan(grid) & land.slope_points(west, north, grid.shape)
-    grid[bare] = land.at_points(west, north, grid.shape)[bare] - storey * LEVEL_HEIGHT
+    borne = np.where(np.isnan(grid), np.nan, -np.inf)
+    for x0, y0, x1, y1, *_ in under:
+        at = np.ix_((py >= y0) & (py <= y1), (px >= x0) & (px <= x1))
+        borne[at] = grid[at]
+    borne = spread_floors(borne, BORNE_SPREAD)
+    level = bare & (borne - lies >= LEVEL_HEIGHT)
+    grid[bare] = np.where(level, borne, lies)[bare]
+    return level
 
 
 def letters(frame_rooms, rid):
@@ -414,6 +448,7 @@ def storey_world(base, frame_rooms, rids, models=(), stands=None):
     world["placed"] = base.get("placed") or {}
     world["city_rooms"] = base["city_rooms"]
     world["hand_sides"] = base.get("hand_sides") or {}
+    world["hand_open"] = base.get("hand_open") or frozenset()
     world["hand_parapets"] = base.get("hand_parapets") or frozenset()
     world["places"] = base.get("places") or {}
     world["sea_cliffs"] = base.get("sea_cliffs") or set()
@@ -885,6 +920,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["shells"] = table.get("shells") or {}
     base["way_sides"] = way_records.sides(table)
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)
+    base["hand_open"] = side_hand.hand_open(map_path, overlays_dir)
     base["hand_parapets"] = side_hand.hand_parapets(map_path, overlays_dir)
     base["places"] = places or {}
     base["fillers"] = city_fillers.load(overlays_dir, table)
@@ -1174,7 +1210,7 @@ def table_rooms(world, table, map_path, overlays_dir):
                  model_paths=table.get("models") or {},
                  model_off=side_small.model_off(table),
                  shells=table.get("shells") or {},
-                 hand_sides=side_hand.hand_sides(overlays_dir), hand_faces=side_rim.face_ways(overlays_dir))
+                 hand_sides=side_hand.hand_sides(overlays_dir), hand_open=side_hand.hand_open(map_path, overlays_dir), hand_faces=side_rim.face_ways(overlays_dir))
     world["ring"] = town_ring.towns(table, dict(world.get("plates") or {}, **world["rooms"]), world["town_edge"])
     for rid in world["scales"]:
         if rid in (world.get("plates") or {}) and "rect" not in world["plates"][rid]:
