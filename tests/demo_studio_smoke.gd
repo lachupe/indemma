@@ -194,7 +194,8 @@ func mob_checks(app: Node3D, studio: DemoStudio) -> void:
 	check(other.target() == "bashed" and view.target() != "bashed", "Broghha bashes the orc: %s, %s" % [view.target(), other.target()])
 	studio.act_on("get_up", orc)
 	if not OS.get_environment("SNAP_DIR").is_empty():
-		app.hud.visible = false
+		for layer: Node in app.hud.find_children("*", "CanvasLayer", true, false):
+			(layer as CanvasLayer).visible = false
 		await create_timer(15.0).timeout
 		app.rig.follow_enabled = false
 		app.rig.pitch = 0.12

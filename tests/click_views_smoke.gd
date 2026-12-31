@@ -55,8 +55,11 @@ func double_at(at: Vector2) -> void:
 			await settle(1)
 	await settle(4)
 
+var lines_said: int = 0
+
 func log_line(words: String) -> void:
-	link.package_received.emit("MMapper.Log.Line", {"about": "other", "plain": words, "text": words, "priority": 4.0, "route": "log", "rule": "comm.say", "count": 1, "time": 1767100000})
+	lines_said += 1
+	link.package_received.emit("MMapper.Log.Line", {"seq": lines_said, "plain": words, "text": words, "priority": 10, "tags": ["comm", "comm.say"], "rule": "d.tag.comm.say"})
 
 func extras() -> void:
 	await create_timer(5.0).timeout
@@ -69,6 +72,8 @@ func extras() -> void:
 		log_line("Kili says 'step %d'" % (lap + 1))
 	await settle(10)
 	await snap("MAPEDIT.1770-log-with-lines-after-six-position-changes")
+	if OS.get_environment("SNAP_ONLY") == "log":
+		return
 	await look_from(FIRST)
 	await clear_up()
 	app.occupants.process_mode = Node.PROCESS_MODE_DISABLED
