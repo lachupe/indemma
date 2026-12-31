@@ -38,8 +38,11 @@ func check_families() -> void:
 			continue
 		for at: int in range(models.size()):
 			var drawn: String = str(swaps.get(models[at], models[at]))
-			check(SideDraw.model_of(SideDraw.drawn_of(mesh_name, at)) == drawn,
-				"a %s piece of variant %d draws %s, the bake's model %d or its stand-in" % [mesh_name, at, drawn, at])
+			var baked: String = SideDraw.drawn_of(mesh_name, at)
+			check(SideDraw.model_of(baked) == models[at], "a %s piece of variant %d draws %s, the bake's model" % [mesh_name, at, models[at]])
+			check(SideDraw.model_of(SideDraw.stand_in_of(baked, "7:east|8:west", {"8": true})) == drawn,
+				"beside such a room it draws %s" % drawn)
+			check(SideDraw.stand_in_of(baked, "7:east|9:west", {"8": true}) == baked, "elsewhere it draws the bake's")
 
 func check_fence_depth() -> void:
 	var layer: Dictionary = {"fit": Vector2(0.5, 1.0), "own": false, "foot": 0.0}

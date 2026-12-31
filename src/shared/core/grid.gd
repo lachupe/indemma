@@ -12,7 +12,6 @@ extends RefCounted
 const SIZE: float = 16.0
 ## The height of one map level in world units.
 const LEVEL_HEIGHT: float = 4.6
-const FIGURE_HEIGHT: float = 1.7
 ## The four sides, in the order of every per-side array.
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 ## The grid step to the neighbour on each side, in the order of SIDES (MMapper's y points north).

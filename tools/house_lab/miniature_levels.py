@@ -19,6 +19,7 @@ from tools.stale_imports import scene_bytes
 OUTSIDES = "data/render/camp_outsides.json"
 PIECES = "data/props/imported_pieces.json"
 RUNTIME_PIECES = "src/shared/rooms/nature_kit.gd"
+OUTSIDE_PIECES = "data/render/outside_pieces.json"
 LEVELS = "data/render/miniature_levels.json"
 BODY = "body"
 WITHIN = 0.95
@@ -176,6 +177,8 @@ def piece_rows(root: Path) -> dict:
     for name, row in re.findall(r'^\t"([a-z0-9_]+)": (\{.*\}),$', table, re.M):
         if '"path": "res://' in row:
             rows[name] = json.loads(row)
+    outside = json.loads((root / OUTSIDE_PIECES).read_text())
+    rows.update({name: row for name, row in outside.items() if name != "note"})
     return rows
 
 

@@ -21,6 +21,7 @@ const LEFT_OUT: int = -1
 const SHRINK_STEP: float = 0.1
 const SHIFTS: Array[float] = [0.0, -0.5, 0.5, -1.0, 1.0]
 const DOOR_OF_HOUSE: float = 0.5
+const FIGURE_HEIGHT: float = 1.7
 const DOOR_OF_FIGURE: float = 0.5
 const GAIN: float = 0.05
 const FLAT_HIGH: float = 0.3
@@ -161,9 +162,14 @@ class Part:
 		if built.has_meta(SettlementHouses.SPLIT):
 			known = built.get_meta(SettlementHouses.SPLIT)
 
+	func read_surface() -> bool:
+		if surfaces.size() < built.get_surface_count():
+			surfaces.append(SettlementHouses.arrays_of(built, surfaces.size()))
+		return surfaces.size() >= built.get_surface_count()
+
 	func read_surfaces() -> void:
-		if surfaces.is_empty():
-			surfaces = SettlementHouses.read_of(built)
+		while not read_surface():
+			pass
 
 var surfaces: Array[Dictionary] = []
 var judged: Array[AABB] = []
@@ -326,10 +332,13 @@ func laid(part: Part, order: Dictionary[int, int], lifts: PackedFloat32Array,
 static func read_of(built: Mesh) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for surface: int in range(built.get_surface_count()):
-		var levels: Dictionary = GpuReadback.levels_at(built as ArrayMesh, surface) if built is ArrayMesh else {}
-		found.append({"primitive": GpuReadback.surface_primitive(built, surface), "arrays": GpuReadback.arrays(built, surface),
-			"levels": levels, "material": built.surface_get_material(surface)})
+		found.append(arrays_of(built, surface))
 	return found
+
+static func arrays_of(built: Mesh, surface: int) -> Dictionary:
+	var levels: Dictionary = GpuReadback.levels_at(built as ArrayMesh, surface) if built is ArrayMesh else {}
+	return {"primitive": GpuReadback.surface_primitive(built, surface), "arrays": GpuReadback.arrays(built, surface),
+		"levels": levels, "material": built.surface_get_material(surface)}
 
 func posed_as(to_node: Transform3D) -> bool:
 	return pose.basis.orthonormalized().is_equal_approx(to_node.basis.orthonormalized())
@@ -619,7 +628,7 @@ func least_size(placed: Transform3D) -> float:
 	var heights: PackedFloat32Array = building_highs.duplicate()
 	heights.sort()
 	var door: float = DOOR_OF_HOUSE * heights[floori(heights.size() / 2.0)] * placed.basis.y.length()
-	return minf(DOOR_OF_FIGURE * Grid.FIGURE_HEIGHT / maxf(door, 0.001), 1.0)
+	return minf(DOOR_OF_FIGURE * FIGURE_HEIGHT / maxf(door, 0.001), 1.0)
 
 func squeezed(size: float, aside: float) -> Transform3D:
 	var front := Vector3(bounds.get_center().x, bounds.position.y, bounds.position.z)

@@ -3,6 +3,8 @@ extends "res://tests/test_support.gd"
 
 
 const TOLERANCE: float = 0.1
+const STEP_LIMIT_MS: float = 4.0
+const TIMING_TURNS: int = 3
 var failed: bool = false
 const SLOPE := Vector2(0.3, -0.15)
 
@@ -485,28 +487,36 @@ func check_later_light() -> void:
 	made.free()
 
 func time_steps(icons: Dictionary[String, PortalIcon]) -> void:
-	var worst := Vector2.ZERO
-	var read_of := "none"
-	var apply_of := "none"
-	for name: String in icons:
-		var icon: PortalIcon = icons[name]
-		var job := DrapeJob.new(icon, icon.pieces, Callable(self, "hill"), 0.0, true, false, Callable(self, "beside"))
-		var here := Vector2(longest_step(job.read), 0.0)
-		job.work()
-		if job.waiting:
-			here.x = maxf(here.x, longest_step(job.read_wanted))
-			job.bend()
-		var applying: int = Time.get_ticks_usec()
-		job.apply()
-		here.y = (Time.get_ticks_usec() - applying) / 1000.0
-		print("SETTLEMENT_COST steps %s: longest read %.2f ms, apply %.2f ms" % [name, here.x, here.y])
-		if here.x > worst.x:
-			worst.x = here.x
-			read_of = name
-		if here.y > worst.y:
-			worst.y = here.y
-			apply_of = name
-	print("SETTLEMENT_COST longest read step %.2f ms, %s; longest apply step %.2f ms, %s" % [worst.x, read_of, worst.y, apply_of])
+	for land: String in ["hill", "gentle"]:
+		var worst := Vector2.ZERO
+		var read_of := "none"
+		var apply_of := "none"
+		for name: String in icons:
+			var here := Vector2(INF, INF)
+			for turn: int in range(TIMING_TURNS):
+				here = here.min(steps_of(icons[name], land))
+			print("SETTLEMENT_COST steps on %s, %s: longest read %.2f ms, apply %.2f ms" % [land, name, here.x, here.y])
+			if here.x > worst.x:
+				worst.x = here.x
+				read_of = name
+			if here.y > worst.y:
+				worst.y = here.y
+				apply_of = name
+		print("SETTLEMENT_COST on %s longest read step %.2f ms, %s; longest apply step %.2f ms, %s" % [land, worst.x, read_of, worst.y, apply_of])
+		check(worst.x <= STEP_LIMIT_MS, "No read step on %s land takes over %.0f ms: %.2f ms, %s" % [land, STEP_LIMIT_MS, worst.x, read_of])
+		check(worst.y <= STEP_LIMIT_MS, "No apply step on %s land takes over %.0f ms: %.2f ms, %s" % [land, STEP_LIMIT_MS, worst.y, apply_of])
+
+func steps_of(icon: PortalIcon, land: String) -> Vector2:
+	var job := DrapeJob.new(icon, icon.pieces, Callable(self, land), 0.0, true, false, Callable(self, "beside"))
+	var found := Vector2(longest_step(job.read), 0.0)
+	job.work()
+	if job.waiting:
+		found.x = maxf(found.x, longest_step(job.read_wanted))
+		job.bend()
+	var applying: int = Time.get_ticks_usec()
+	job.apply()
+	found.y = (Time.get_ticks_usec() - applying) / 1000.0
+	return found
 
 func longest_step(step: Callable) -> float:
 	var longest: float = 0.0
@@ -528,7 +538,7 @@ func check_squeezed() -> void:
 	var box := AABB(corners[0], Vector3.ZERO)
 	for corner: Vector3 in corners:
 		box = box.expand(corner)
-	var least: float = SettlementHouses.DOOR_OF_FIGURE * Grid.FIGURE_HEIGHT / (SettlementHouses.DOOR_OF_HOUSE * HOUSE.y)
+	var least: float = SettlementHouses.DOOR_OF_FIGURE * SettlementHouses.FIGURE_HEIGHT / (SettlementHouses.DOOR_OF_HOUSE * HOUSE.y)
 	check(absf(box.size.y - HOUSE.y * least) < 0.01, "The village shrinks, both houses alike and upright on flat land: %s" % box.size)
 	check(box.end.z <= 0.5, "The village moved off the steep land: %.2f" % box.end.z)
 	icon.free()

@@ -29,7 +29,7 @@ var wanted: Array[Vector2i] = []
 var wanted_read: int = 0
 var waiting: bool = false
 
-func _init(of: Node3D, of_pieces: Array[MeshInstance3D], land_of: Callable, level: float, bounded: bool = false,
+func _init(of: Node3D, of_pieces: Array[MeshInstance3D], land_of: Callable, level: float, bounded_to_land: bool = false,
 		paved: bool = false, taken_of: Callable = Callable()) -> void:
 	SettlementHouses.unstand(of_pieces)
 	node = of
@@ -38,7 +38,7 @@ func _init(of: Node3D, of_pieces: Array[MeshInstance3D], land_of: Callable, leve
 			pieces.append(piece)
 	ground = land_of
 	middle = level
-	limited = bounded
+	limited = bounded_to_land
 	joined = paved
 	if limited and not joined:
 		taken = taken_of
@@ -103,11 +103,11 @@ func read(until: int = -1) -> bool:
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			return false
 	while pieces_read < pieces.size():
-		var part := SettlementHouses.Part.new(pieces[pieces_read])
-		if not GpuReadback.at_hand(part.built):
-			part.read_surfaces()
-		parts.append(part)
-		pieces_read += 1
+		if parts.size() == pieces_read:
+			parts.append(SettlementHouses.Part.new(pieces[pieces_read]))
+		var part: SettlementHouses.Part = parts[pieces_read]
+		if GpuReadback.at_hand(part.built) or part.read_surface():
+			pieces_read += 1
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			return false
 	return true

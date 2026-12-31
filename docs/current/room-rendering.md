@@ -237,7 +237,7 @@ from do not count), is not bent (`SettlementHouses`). An installed village of on
 upright. A composed row stands every piece and poured house as built, rigid, its edge and gates with them; only its flat
 pieces, the paths, lie on the land. No house is left out: where the land under one is higher than `HIDES` of it, or one stands
 in taken room, the whole village shrinks toward its front and slides along it to the part of the footprint that holds them
-all, and never so small that a door half a house high is under half a figure (`Grid.FIGURE_HEIGHT`). Shrinking or sliding that
+all, and never so small that a door half a house high is under half a figure (`SettlementHouses.FIGURE_HEIGHT`). Shrinking or sliding that
 gains nothing is not done. Where no size fits, the houses show over the high side of their land and a warning says so.
 Standing reads the land and the taken room once each, on a grid over the footprint (`SettlementHouses.Footprint`, nodes
 `BEND_CELL` apart), and judges every size and shift from it, so water or a room thinner than that may pass between nodes.
@@ -253,7 +253,8 @@ installed pieces of a row draw at most 60,000 triangles,
 its kit houses come on top, and a kit house's door opens on free ground.
 
 A fence piece is narrower than it is tall or about square. A model of the fence family far longer than that would be pressed
-into a smear on it, so `data/render/fence_stand_ins.json` names what the client draws in its place (`SideDraw.model_of()`).
+into a smear on it, so `data/render/fence_stand_ins.json` names what the client draws in its place, for now only on sides in or
+beside the places its `near_found_icons` names as the found layer has them (`SideDraw.stand_in_of()`).
 The baked variant index does not change, and `tests/test_fence_stand_ins.py` holds every model of the family.
 A village draws all its own sides. A row's `sides` says who draws them: `pieces` (the row's pieces marked `edge`, all round, of the kind
 the place's inside shows), `model` (the installed model carries its own) or `none` (one house). A gate frame with a lintel (`opening_gate_frame_*`,
