@@ -44,7 +44,7 @@ def in_room(o, storey, v, tri, off=1e-6):
 
 
 def above_floor(o, v, tri):
-    return in_cell(o, v, tri) & (v[tri].mean(axis=1)[:, 1] > R.over_base(o, 0) + 1e-6)
+    return in_cell(o, v, tri, overhead.NEAR) & (v[tri].mean(axis=1)[:, 1] > R.over_base(o, 0) + overhead.NEAR)
 
 
 def corners(part, only=slice(None)):
@@ -236,6 +236,94 @@ class Decks(unittest.TestCase):
         full.terrain = "UNDERWATER"
         self.assertFalse(R.deck_over_water(deck, full))
         self.assertEqual(len(loose_under(mesh.build(StoreyField(place([full, deck]), 0)), deck)), 0)
+
+
+class Mouths(unittest.TestCase):
+    def rooms(self, x, y, side="north", way="open"):
+        dx, dy = R.STEP[side]
+        wet, past = water_room(1, x, y), water_room(2, x + dx, y + dy)
+        wet.floor = past.floor = 4.0
+        p = place([wet, past, built(9, x, y, bridge=True)], [("1", "2")])
+        p.links = [(a, b, way, path) for a, b, _way, path in p.links]
+        p.ribs = [row for row in p.ribs if "9" not in row[:2]]
+        return p
+
+    def split(self, x, y):
+        wet, dry, past = water_room(1, x, y), room(2, x, y), water_room(3, x, y + 1)
+        wet.width = dry.width = 0.5
+        dry.west = x
+        wet.floor = past.floor = 4.0
+        p = place([wet, dry, past, built(9, x, y, bridge=True)], [("1", "3")])
+        p.ribs = [row for row in p.ribs if "9" not in row[:2]]
+        return p
+
+    def test_a_bridge_looks_out_over_the_water_that_goes_on_past_its_side(self):
+        for x, y in PLACES:
+            for side, (dx, dy) in R.STEP.items():
+                for split in (False, True) if side == "north" else (False,):
+                    with self.subTest(at=(x, y), side=side, split=split):
+                        p = self.split(x, y) if split else self.rooms(x, y, side)
+                        f = StoreyField(p, 0)
+                        made = mesh.build(f)
+                        self.assertEqual(len(mesh.loose_edges(f, made)[0]), 0)
+                        parts = {name: facing(part) for name, part in made.items()}
+                        (cx, cy), (hx, hy) = p.rooms["9"].centre, p.rooms["9"].half
+                        for along in np.linspace(-hx + 4.0, hx - 4.0, 9):
+                            for h in (4.9, 5.5, 6.0, 6.5):
+                                eye = np.array([cx + dx * (hx - 1.0) + abs(dy) * along, h, -(cy + dy * (hy - 1.0) + abs(dx) * along)])
+                                self.assertFalse(seen(parts, eye, np.array([dx, 0.0, -dy], float), 5.0), (along, h))
+
+    def test_no_look_out_of_a_bridge_over_its_water_ends_on_nothing(self):
+        for x, y in PLACES:
+            for p in (self.rooms(x, y), self.split(x, y)):
+                parts = {name: facing(part) for name, part in mesh.build(StoreyField(p, 0)).items()}
+                (cx, cy), (hx, hy) = p.rooms["9"].centre, p.rooms["9"].half
+                lost = [(px, h, up) for px in np.linspace(cx - hx + 0.3, cx + hx - 0.3, 25) for h in np.arange(4.6, 8.9, 0.6) for up in (0.0, 0.1, 0.3)
+                        if not seen(parts, np.array([px, h, -(cy + hy - 0.4)]), np.array([0.0, up, -1.0]))]
+                self.assertEqual(lost, [], (x, y))
+
+    def test_the_dry_cave_beside_that_water_stays_closed(self):
+        for x, y in PLACES:
+            p = self.split(x, y)
+            f = StoreyField(p, 0)
+            parts = {name: facing(part) for name, part in mesh.build(f).items() if name in HOLLOW}
+            (cx, cy), (hx, hy) = p.rooms["2"].centre, p.rooms["2"].half
+            line = np.linspace(cx - hx + 0.1, cx + hx - 0.1, 40)
+            depths = cy + hy - np.arange(0.0, hy, 0.1)
+            self.assertTrue((np.max([f(line, np.full(40, d)) for d in depths], axis=0) > 0.0).all(), (x, y))
+            X, Y = (grid.ravel() for grid in np.meshgrid(line, np.linspace(cy - hy + 0.5, cy + hy - 4.5, 12)))
+            inside = f(X, Y) < -1.0
+            self.assertTrue(inside.any())
+            for px, py in zip(X[inside], Y[inside], strict=True):
+                self.assertTrue(seen(parts, np.array([px, 1.2, -py]), np.array([0.0, 1.0, 0.0]), 4.0), (px, py))
+
+    def test_the_rock_under_a_bridge_beside_its_water_stands_upright_from_the_ground_to_the_bridge(self):
+        for x, y in PLACES:
+            p = self.split(x, y)
+            deck, dry = p.rooms["9"], p.rooms["2"]
+            parts = {name: facing(part) for name, part in mesh.build(StoreyField(p, 0)).items()}
+            (cx, cy), (hx, hy) = dry.centre, dry.half
+            for px in np.linspace(cx - hx + 0.3, cx + hx - 1.5, 9):
+                for h in np.arange(3.6, mesh.under(deck, 0), 0.2):
+                    self.assertTrue(seen(parts, np.array([px, h, -(cy + hy + 0.3)]), np.array([0.0, 0.0, 1.0]), 0.5), (px, h))
+
+    def test_only_open_water_joined_across_a_side_past_which_nothing_stands_is_a_mouth(self):
+        def past(change=None, **how):
+            p = self.rooms(10, 10, **how)
+            if change is not None:
+                change(p)
+            return [(deck, step, room) for deck, step, _side, room in R.water_past(p, 0)]
+
+        self.assertEqual(past(), [("9", (0, 1), "2")])
+        for way in sorted(R.SHUT_WAYS):
+            self.assertEqual(past(way=way), [], way)
+        for k in ("1", "2"):
+            for terrain in ("UNDERWATER", "CAVERN"):
+                self.assertEqual(past(lambda p, k=k, terrain=terrain: setattr(p.rooms[k], "terrain", terrain)), [], (k, terrain))
+        self.assertEqual(past(lambda p: p.links.clear()), [])
+        self.assertEqual(past(lambda p: setattr(p.rooms["9"], "bridge", False)), [])
+        self.assertEqual(past(lambda p: setattr(p.rooms["9"], "height", 2.0)), [])
+        self.assertEqual(past(lambda p: p.rooms.update({"8": built(8, 10, 11)})), [])
 
 
 class Banks(unittest.TestCase):

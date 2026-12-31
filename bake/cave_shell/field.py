@@ -103,7 +103,7 @@ WAY_CHAMBERS = 4.0              # radius of a way between two natural chambers
 MELT_WIDE = 3.5
 BLOCK_RADIUS = 5.5              # the hollow at the middle of four rooms joined all round
 RIB_HALF = 0.8                  # half a rock rib's thickness
-MOUTH_IN = 2.4                  # units in under a bridge its water's mouth starts (water_mouths())
+MOUTH_IN = 1.0                  # units in under a bridge its water's mouth starts (water_mouths())
 WAY_ROOM_IN = 0.5      # units a room with a way up or down keeps its hollow in from its sides
 CLEAR_FROM, CLEAR_TO = 0.8, 3.6  # units off a walking line: no wander at the first, the whole at the second
 CUT_BLEND = 2.0                 # units in from a hidden way's patch's edges over which its cut eases out to the tiles' field (StoreyField)
@@ -933,19 +933,27 @@ def water_mouths(place, storey):
     return out
 
 
+def mouth_back(step, side):
+    """The line `side` of a mouth (water_mouths()) moved in to where its hollow ends under the bridge."""
+    in_x, in_y = -step[0] * MOUTH_IN, -step[1] * MOUTH_IN
+    return side[0] + in_x, side[1] + in_y, side[2] + in_x, side[3] + in_y
+
+
 def mouths_under(place, deck, storey):
-    """[(x0, y0, x1, y1)] the strips of `deck`'s cell the mouths of the water under it (water_mouths()) start in."""
+    """[(x0, y0, x1, y1)] the strips of `deck`'s cell the mouths of the water under it (water_mouths()) start in, as far as the middle of the
+    rock behind them (ribs_at_mouths())."""
     out = []
     for own, step, (x0, y0, x1, y1), _room in R.water_past(place, storey):
         if own == deck.id:
-            in_x, in_y = -step[0] * MOUTH_IN, -step[1] * MOUTH_IN
+            in_x, in_y = -step[0] * (MOUTH_IN + RIB_HALF), -step[1] * (MOUTH_IN + RIB_HALF)
             out.append((min(x0, x0 + in_x), min(y0, y0 + in_y), max(x1, x1 + in_x), max(y1, y1 + in_y)))
     return out
 
 
 def ribs_at_mouths(ribs, mouths):
     """`ribs` with those on the side of a mouth (water_mouths()) moved in under the bridge, and those that end on it cut as far back, clear of
-    the mouth: a dry cave under the bridge stays shut from the water past it, and the bridge looks out over the rock between them."""
+    the mouth: a dry cave under the bridge stays shut from the water past it, and the bridge looks out over the rock between them. A rib so
+    moved runs straight, without its rock's wander, which would carry it back to the side."""
     return [(a, b, functools.reduce(rib_past_mouth, mouths, line)) for a, b, line in ribs]
 
 
@@ -1100,8 +1108,10 @@ class Shapes:
         self.windows = rects([outline_row(*window) for _side, windows, _half in f.necks for window in windows])
         self.window_of = groups([i for i, (_side, windows, _half) in enumerate(f.necks) for _window in windows])
         opened = {frozenset((r.id, str(o))) for r, _d, _w, o in f.cuts}
-        self.ribs = segments([side for _a, _b, side in f.ribs])
-        self.ribs_cut = segments([side for a, b, side in f.ribs if frozenset((a, b)) not in opened])
+        self.ribs = segments([side for _a, _b, side in f.ribs if side not in f.mouth_ribs])
+        self.ribs_cut = segments([side for a, b, side in f.ribs if frozenset((a, b)) not in opened and side not in f.mouth_ribs])
+        self.mouth_ribs = segments([side for _a, _b, side in f.ribs if side in f.mouth_ribs])
+        self.mouth_ribs_cut = segments([side for a, b, side in f.ribs if frozenset((a, b)) not in opened and side in f.mouth_ribs])
         self.hidden = self.ways_out(f, f.cuts, f.cut_paths)
         ends = [frozenset((r.id, str(o))) for r, _d, _w, o in f.cuts] + [frozenset((a.id, b.id)) for a, b, _path in f.cut_paths]
         self.held = [(side, [i for i, end in enumerate(ends) if end == pair], segments([line for a, b, line in f.ribs if frozenset((a, b)) == pair]))
@@ -1154,7 +1164,9 @@ class StoreyField:
         self.links = [row for row in place.links if row[0] in ids]
         self.stubs = [(place.rooms[k], d, w, o) for k, d, w, o in place.stubs if k in ids]
         self.water_mouths = water_mouths(place, storey)
-        self.ribs = ribs_at_mouths([(a, b, s) for a, b, s in place.ribs if a in ids], self.water_mouths)
+        ribs = [(a, b, s) for a, b, s in place.ribs if a in ids]
+        self.ribs = ribs_at_mouths(ribs, self.water_mouths)
+        self.mouth_ribs = {moved for (_a, _b, line), (_c, _d, moved) in zip(ribs, self.ribs, strict=True) if moved != line}
         self.blocks = blocks(place, self.members)
         self.lines = [tuple(p[i]) + tuple(p[i + 1]) for _, _, _, p in self.links for i in range(len(p) - 1)]
         self._guarded = None
@@ -1199,6 +1211,7 @@ class StoreyField:
         self.shaft = shaft_edge.ShaftEdge(place.open_over(storey))
         self.void_ledges = void_ledges(self)
         self.lofts = lofts(self, ways)
+        self.mouth_lines = [line for step, side, _box, _height in self.water_mouths for line in (side, mouth_back(step, side))]
 
     def end(self, r, other, direction):
         return R.end_of(self.place, r.id, other, direction)
@@ -1402,7 +1415,7 @@ class StoreyField:
         d = melted_near(d, [*ring_rows(shapes.pits, x, y), *(hollow(x, y) for hollow in shapes.ovals)], MELT_WIDE)
         d = melted_near(d, [*rect_rows(shapes.joins, qx, qy), *(hollow(qx, qy) for hollow in shapes.chasms)], MELT_WIDE)
         d = np.minimum(d, nearest(rect_rows, shapes.over, x, y))
-        d = melted_near(d, rect_rows(shapes.mouths, x, y), MELT_WIDE)
+        d = np.minimum(d, nearest(rect_rows, shapes.mouths, x, y))
         if self.shaft:
             d = np.minimum(d, self.shaft.read(x, y))
         d = np.minimum(d, nearest(rect_rows, shapes.vaults, qx, qy))
@@ -1443,7 +1456,7 @@ class StoreyField:
         qx, qy, d = base
         shapes = self.shapes
         open_ways = [shapes.stubs(x, y), shapes.passages(x, y)]
-        ribs = shapes.ribs
+        ribs, straight = shapes.ribs, shapes.mouth_ribs
         if cut:
             hidden, melts = shapes.hidden
             rows = np.array(hidden(x, y))
@@ -1451,9 +1464,10 @@ class StoreyField:
                 rows[own] = np.where((y if axis else x) * sign >= at * sign - HELD_EPS, FAR, rows[own])
             open_ways.append(rows)
             d = melted(d, open_ways[-1], melts)
-            ribs = shapes.ribs_cut
+            ribs, straight = shapes.ribs_cut, shapes.mouth_ribs_cut
         d = np.maximum(d, RIB_HALF - nearest(segment_rows, ribs, qx, qy))
         d = np.maximum(d, RIB_HALF * 0.6 - nearest(segment_rows, ribs, x, y))
+        d = np.maximum(d, RIB_HALF - nearest(segment_rows, straight, x, y))
         for (axis, at, sign), _own, kept in shapes.held if cut else ():
             rib = np.maximum(RIB_HALF - nearest(segment_rows, kept, qx, qy), RIB_HALF * 0.6 - nearest(segment_rows, kept, x, y))
             d = np.where((y if axis else x) * sign >= at * sign - HELD_EPS, np.maximum(d, rib), d)
