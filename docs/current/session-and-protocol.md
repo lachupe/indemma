@@ -30,14 +30,14 @@ not copy them. See ADRs [0213](../adr/0213-one-line-engine-recognise-the-player-
 | `src/runtime/features/collector.gd`, `examine_capture.gd`, `exit_database.gd`, `item_database.gd` | The collector, the shared reply capture, the exit and item stores |
 | `src/runtime/session/social_matcher.gd`, `social_feed.gd`, `social_director.gd`, `src/runtime/bodies/social_billboard.gd` | Socials: the package, who and at whom, the stamp |
 | `src/runtime/session/trade_state.gd`, `src/hud/trade_window*.gd`, `shop_window.gd`, `guild_window.gd`, `inn_dialog.gd`, `trophies_window.gd`, `skills_window.gd` | Trade requests and MMapper's answers; the keepers' windows |
-| `src/runtime/session/action_model.gd`, `action_facts.gd`, `friend_rules.gd`, `door_state.gd`, `place_actions.gd` | The action rules, their facts, the friend guard, the doors' states, place actions |
+| `src/runtime/session/action_model.gd`, `action_facts.gd`, `fight_sides.gd`, `door_state.gd`, `place_actions.gd` | The action rules, their facts, who is on which side, the doors' states, place actions |
 | `src/runtime/hud/live_capture.gd`, `tools/capture_review.py` | Capture mode and its reader |
 | `src/runtime/session/item_stats.gd`, `tools/import_item_stats.py`, `merge_mumedb.py`, `mob_sides.py` | Item numbers for the card and their importers; the mobs' sides |
-| `data/ui/action_rules.json`, `smart_panel.json`, `friends.json`, `group_calls.json`, `capture_wishlist.json` | Rules, quick-action ranking, friend words, calls, the wishlist |
+| `data/ui/action_rules.json`, `smart_panel.json`, `name_sides.json`, `group_calls.json`, `capture_wishlist.json` | Rules, quick-action ranking, words that tell a side, calls, the wishlist |
 | `data/place_actions.json`, `data/socials/socials.json`, `data/socials/glyphs.json` | Shipped place actions; MUME's 148 socials; their OpenMoji glyphs |
 | `data/world/exits.json`, `data/items/items.json`, `data/items/item_stats.json` | Collector output as reviewed into main (exits, items; read-only to the client, ADR 0175); players' item numbers |
 | `user://play/rooms.json` | The rooms whose name, description, area or terrain MUME gives otherwise than the loaded map (`ChangedRooms`, FEAT.867): only what differs, by server id; accents, typographic marks, white space and line breaks are no difference, a room seen without name or description is not compared, and exits are only kept for a room the map lacks. Only with the player's consent; sent as `rooms` updates, reviewed by `tools/finds.py updates` into the map seed |
-| `user://play/items.json`, `exits.json`, `mobs.json` | What this install learned in play, over the shipped files; each saved entry goes as an `update` record in the data program (FEAT.417) |
+| `user://play/items.json`, `exits.json`, `mobs.json` | What this install learned in play, over the shipped files; each saved entry goes as an `update` record in the data program (FEAT.417). Of a creature only the examine (its description, and the equipment lines apart; `CreatureWords`), the hand's `model` and, of what was seen, `keeper` are sent, and only when one changes: equipment as first learned, without its wear words, and a description that differs only in line breaks or spacing is no change; names, room lines, rooms and labels stay here, and flags are not recorded |
 | `user://unknown_rooms.json` | The rooms MUME named by id that the loaded map did not hold when met in play (id, name, first day); it stays on this machine, is never sent, and is a history: a row stays after a later map gains the room |
 | `user://play/players.json` | The race of each player MUME has given one for (a title that is the race or house name, alone or followed by one of MUME's default level words such as `Adventurer` or `Warden`, in the room line, a `who` or an `examine` answer, or the race of a `whois` answer) and which of these said it (`whois` outranks `examine`, which outranks a title), by name, so that the player keeps a body of that race after a restart; it stays on this machine and is never sent |
 | `user://play/looks.json` | The avatar each player introduced themselves with (FEAT.866): "Introduce myself" in the Group window sends one group tell, `My pleasure! A dwarf at your service. [dwarf warrior female 01]`, only when the player clicks it; Indemma reads that line from any group member and draws their portrait and body so (`PlayerLooks`), unless the race known of that player cannot have the avatar; what was heard stays on this machine and is never sent |
@@ -81,17 +81,36 @@ One link, two ways to MMapper's packages (ADR 0170; `LinkTransport`). The parse,
 - **Delay** (PERF.64, ADR 0298 decision 7: the client adds at most 33 ms to either path, the aim none). A command is
   handed to MMapper in the call that sends it: `CoreTransport.send()` hands it to the link thread, which writes the
   core's bytes to MUME's socket within a millisecond whatever the frame does, the WebSocket sends its frame at once, and both sockets run without
-  Nagle's delay, as MMapper's own socket to MUME does. Output is drained once a frame in `MumeLink._process`, the first node of every
-  frame (`process_priority` `FrameMarks.FIRST`, `link.heartbeat`, ADR 0313), and its readers set the Log, the room and the
-  bars in that call, before any streaming, so it is drawn with that frame. The minute line's `heartbeat_gap_worst_ms` is
+  Nagle's delay, as MMapper's own socket to MUME does. Output is drained once a frame as the frame begins
+  (`SceneTree.process_frame`, before any node runs; `link.heartbeat`, ADR 0313), and its readers set the Log, the room and the
+  bars in that call. When the player's position came with it, the frame is drawn twice: `EarlyPicture`
+  (`src/runtime/app/early_picture.gd`, PERF.307), the first node of the frame, draws the text and the room at once
+  (`RenderingServer.force_draw`), and the world then does the step's work for the picture at the frame's end: `Navigator.take_room` changes the
+  body's room, the room card and the minimap in the call that reads the position, and leaves `step_in_world` (the rooms, the light, the land,
+  the walking figure) as the first job of `LateWork` (ADR 0611). Without a
+  position the text is drawn with its frame, and not twice either while the world is loading or the window is not drawn. What the room's people look like is late (`LateWork`,
+  `link.late_drawing`, PERF.307): `RoomChars` changes at once and its `occupant_*` signals with it, for whoever keeps state;
+  its `late_*` signals, the people's places and the things on the floor run right after the early picture, or at the start of the next frame where there was none, in MUME's order,
+  for whoever draws. A room left again before that is never drawn. Reading `RoomOccupants.views` earlier, as a blow or a
+  click does, brings the queue up to date first (`LateWork.forced` counts it), except in the rest of the frame that showed
+  the text. Outside the frame's own drain (offline moves, `OfflineLink.feed`) everything runs at once. The minute line's `heartbeat_gap_worst_ms` is
   the longest gap between two drains. `DelayMeter`
-  (`src/runtime/core/delay_meter.gd`, held by the shared `FrameBudget`) times both: from the window's input event to
-  `CommandSink`'s send returning, and from the link thread's arrival stamp (or the package's hand-in, on the WebSocket) to `RenderingServer.frame_post_draw`. The last 512 samples' median,
-  95th and worst go into the minute line of `user://logs/frames.jsonl` (`send_*`, `show_*`, `send_late`) and the perf
-  tour's columns of the same names; a 95th over 33 ms, or a send that left a frame after its input, prints a `WARNING`
-  line and fails nothing. Not in the figures: the wait before the game looks (a key or a package that arrives while a frame
-  runs or sleeps at its cap waits for the next frame's input pump and drain: at most one frame, the tour's frame
-  times; MUME's bytes themselves never wait for a frame on the embedded link), and what MMapper holds inside itself.
+  (`src/runtime/core/delay_meter.gd`, held by the shared `FrameBudget`) times both ends inside the user's machine. **Button to wire**: from the last time the game
+  looked for input before the press (Godot gives a press no time stamp, so this is the most it can have been) to the command's bytes
+  written to MUME's socket, stamped by the link's thread (`Told.SENT`); the WebSocket ends it as `CommandSink`'s send returns.
+  The game looks for input up to three times a frame (`KeyLook`, `src/runtime/core/key_look.gd`, PERF.307): the engine as the frame begins,
+  again right after the early picture and as the last node's work ends, so a key pressed during a long frame's world work leaves before
+  that frame is drawn. A key found there runs its action in that call, as one found by the engine does. Only on X11 (XWayland too)
+  does the game look again; elsewhere `DisplayServer.process_events()` can hold the frame (Godot 4.7.2). On native Wayland, where the
+  engine imitates VSync itself (VSync on, and Compatibility or a desktop without the fifo protocol), it waits up to 1 s for the
+  compositor's next frame, which cannot come before this one is drawn. On Windows and macOS it keeps control while the window is dragged
+  or resized, and the engine draws during that only outside its own iteration.
+  **MUME's bytes to screen**: from the link thread's read of the socket, before the core parses (the package's hand-in, on the
+  WebSocket), to `RenderingServer.frame_post_draw`, for anything read, the first text and the first position apart (`show_*`,
+  `text_*`, `room_*`). The last 512 samples' median, 95th and worst go into the minute line of `user://logs/frames.jsonl` and
+  the perf tour's line; a 95th over 33 ms, or a send that left a frame after its input, prints a `WARNING` line and fails
+  nothing. Not in the figures: the display's own refresh after the draw, up to a millisecond before the link's thread looks at
+  the socket, and what a separate MMapper holds inside itself.
 - **Choosing** (`LinkChoice`, once at start): the user argument `--link=embedded|websocket` (after `--`), else the
   setting `"link"` in `user://map-loader.json` (kept as written, never set by the flag), else `websocket`. The web
   export always takes the WebSocket. One start-log line says which and why, e.g.
@@ -560,7 +579,7 @@ Whose a figure is: `GroupState.figures()` (by label, name, or place), never one 
   FEAT.681); frames say leads, following, protected. While nobody is known to lead, nothing guesses one from the list's
   order: Assist with nobody picked names nobody (`GroupState.leader_member()` is empty) and sends nothing. `FollowersState.bond_offers()` offers `follow <name>`,
   `follow self`, `protect <name>` (a switch), never on a creature or one fighting the player; each waits for the
-  package's change, MUME's refusal line or five seconds.
+  end of its own command.
 - **Group commands** (FEAT.482, `GroupState.group_offers()`): a member's frame menu offers Remove from group
   (`group <word> remove`) and Make leader (`group <word> transfer`) while the player leads or nobody is known to;
   the player's own frame offers Leave group (`group me`) unless the player leads, and Disband group
@@ -571,8 +590,7 @@ Whose a figure is: `GroupState.figures()` (by label, name, or place), never one 
   carries its member's id and kind;
   the choice, and the dialog's Disband, is checked again against the group as it stands (`GroupState.fresh_offer()`)
   and sends nothing where the leader, the members or the target changed meanwhile (the dialog closes when they do).
-  Each waits five seconds or until the group's members or leader change (`GroupState.revision`, raised at every such
-  change, so a change and back still ends the wait). Every `group ...` command is built by `GroupState`; a forbid on
+  Each waits for the end of its own command. Every `group ...` command is built by `GroupState`; a forbid on
   the `group.commands` row keeps any other file from writing one.
 - **Group ask** (FEAT.42, `GroupAsks`). The user, 2026-10-15, reviewing their Powwow setup: "We need a button for
   group tell in Indemma", and instead of Powwow's auto-grouping "Add a button 'group' when someone raises his hand in
@@ -604,11 +622,12 @@ player would want (a pool's word, room, position, affects), never for raw pool f
 Followers (charmed, tamed, summoned, a led mount) are `FollowersState`'s one list: `Group` members of type `npc`,
 merged with `MMapper.Char.Followers` where MMapper sends it; paired by label, then name. States: `following`,
 `refusing` (6 s; a count kept 5 min), `lost` (out of the room 1.5 s), `left`, `dead` (fading 3 s); an order's `reply`
-(ok, failed, none-here, syntax, asleep) ends its wait.
+(ok, failed, none-here, syntax, asleep) is said on the order row and ends no wait.
 
 - **Order bar** (`OrderBar`): Assist, Hit, Kill, Bash, Rescue me, Stand, Rest, Sleep, Wake, Flee, Open/Close at a
   door; `order followers <cmd>`, or `order <label> <cmd>` to the one picked ("Label it" and "Group it" where it lacks
-  a label or a group). A button waits for the answer or five seconds; nothing goes to followers all elsewhere.
+  a label or a group). A button waits for the end of its own command, which says
+  that MUME took the order, not what a follower did; nothing goes to followers all elsewhere.
 - **Keys** (Bindings in `data/config/system/keys.txt`): Ctrl+F1 assist, Ctrl+F2 hit, Ctrl+F3 kill, Ctrl+F4 bash, Ctrl+F9 rescue me, Ctrl+F12 stand;
   rest, sleep, wake and flee have none. Followers stand beside the player (`RoomOccupants` `PARTY_*`)
   in a thin, faint green bond ring, gold for the one orders go to (the circle rules: hud-and-input.md, "Circles on the
@@ -686,6 +705,20 @@ While a question is open nothing leaves that the player did not type or press. `
 timers and scripts and says so. `question_asked` drops what an earlier press had still to send: later steps and queued
 moves of the inventory, a waiting window command, Load all, a queued quiet read and a #travel walk.
 
+## The state of a command
+
+`MMapper.Command.State` ([spec §38](../specs/mmapper_frontend_protocol_spec.md)) says what the core's one queue made of
+each line: `waiting`, `sent`, then `done`, `refused`, `dropped` or `unclear`, with its `ground` (`words`, `state` or `order`).
+
+- `CommandSink` gives every line it sends an id, and says who sent it (`sender`) and from where (`source`).
+- `CommandStates.of(link)` is the one reader: it hands each state to the `CommandPress` that sent the line, and `ended` tells of
+  each press that is over. A trade request's lines are found by `operation.id` (`follow_request()`).
+- It has no clock. A line is free from the start where the core lists none: no `commandState` in `Session.State`, no character in the game,
+  hidden typing, an empty line. A line the core has not named is free when it names a later one, or when the session turns to such a
+  state. A dropped link ends what is open as `unclear`.
+- After `unclear` the core may still say `done` or `refused`; after any other end nothing changes.
+- A quiet read (`QuietRead`) has its own reply; `CommandPress.of_read()` shows it the same way.
+
 ## Shops and guilds
 
 ### The protocol
@@ -697,13 +730,13 @@ answers with `MMapper.Trade.Operation` (running, done, refused, stopped, failed,
 packages: `Shop.List`, `Shop.Deal`, `Guild.Teacher`, `Guild.Practised`, `Inn.Offer`, `Char.Skills`,
 `Char.Trophies`. MUME's viewer (`View.Text`, spec 34.5) is not TradeState's: ViewedTexts
 (`src/runtime/session/viewed_texts.gd`, FIX.847) writes each viewed text whole into the Transcript under its title. Nothing is asked until `MMapper.Session.State` says `trade`; an
-action refused `unsupported` disables its button. A costly action (`TradeState.COSTLY`) is given up 6 s after its last
-status: MMapper ends a step 5 s after its command left (ADR 0520). Any other request is given up after 10 s without a
-first answer, or 60 s quiet (360 s for a paged list). A final status that comes later replaces the client's own words.
+action refused `unsupported` disables its button. The client has no limit of its own: MMapper ends a step 5 s after its command
+left (ADR 0520), and the request's lines are followed by `MMapper.Command.State` (`operation.id`), so a late answer corrects an
+unclear end (`TradeState.correct()`).
 **No clear answer**: `TradeState.may_have_gone_through()` alone says whether a buy, sale, mend, resize, practice, rent
 or retirement that ended may still have gone through (spec 34.4, `unanswered`); the windows show
 `TradeState.unclear_words()`. Only the button pressed stays locked while the request runs; another says what is waited for. After an unclear purchase the shop's Buy
-reads "Buy again" for that piece until a clear answer comes or the room is left (`TradeState.unclear_buy`), also after the window was closed and opened again; nothing is sent by itself.
+reads "Buy again" for that piece until a clear answer comes or the room is left (`TradeState.buy_unclear()`), also after the window was closed and opened again; nothing is sent by itself.
 **The window** (`TradeWindow`): the sheet's panel, the keeper's last words, a status line with Cancel; a window never
 sends a MUME command or answers a pager itself.
 
@@ -770,20 +803,23 @@ restated (`apply_restated()`). It is another room's when a `Room.Info` since the
 when that id is 0, when it is the first Set, or after the link was lost; names and people do not count, so a like room is still another. In every
 other case, a `look` included, whoever is no longer listed leaves, whoever is new arrives, whoever changed is updated,
 and nobody else moves or is rebuilt; `order` becomes the Set's and `occupants_restated` closes it.
-The dead stay: `RoomCorpses` keeps each fallen figure as its own corpse until MUME's list of the room leaves it out, and lays the
+A corpse is one of the room's things from the death on: `RoomCorpses.left` has `ContainerView` write it at the head of
+`RoomContents.objects` (`leave_corpse()`), where MUME's next room display finds it, and card, menu and tabs follow their thing's row by `place_of()`.
+Only a room display replaces a list the client has changed: contents with `entered` false then bring container states and
+new rows, and a `Room.Container` index is translated to the client's row.
+The dead stay: `RoomCorpses` keeps each fallen figure as its own corpse until a room display leaves it out, and lays the
 same body again on a return; a corpse nobody saw die gets the body of the living one its line names. A body at rest no longer processes; `RoomCorpses.hold_resting()` alone sizes it far off (`ReadableSize`), listed or not, and only when the view or the dial changed. `people_changed` is said once after each Set, arrival, change or
 departure, when all of it is known, and also where only the order changed: a reader that shows or counts the whole room
 hears that one alone. `mount_pairs()` is worked out once per change of who is there, their names, their order or their mount words.
 
-### Friend guard and exact targets
+### Sides and exact targets
 
-`FriendRules.judge()`: the one fighting the player is neither; the group,
-followers and own mount are friends; players by MUME's `type`; NPCs by `data/mobs/mobs.json` `side`, `aggro_group`,
-`do_not_anger` and keeper flags, then by name words (`data/ui/friends.json`). Attacks on a friend or one not to be
-angered take the deliberate pause (`pause_seconds` 0.4-1.2: only a second press in that window sends). Tab
-(`TargetState.cycle()`) skips both. The pick is a figure; `target_word()` types its label, an unshared keyword, or
+An attack goes at the first press, whoever is picked; nothing is held back or warned of for whom it hits (ADR 0612).
+`FightSides.whose()` only says whose side somebody is on, for the battle line, the room list's colours and help spells:
+the group, followers and own mount are ours; players by MUME's `type`; NPCs by `data/mobs/mobs.json` `side`, then by the
+words of the name (`data/ui/name_sides.json`). Tab (`TargetState.cycle()`) reaches everyone. The pick is a figure; `target_word()` types its label, an unshared keyword, or
 `N.keyword` in `Room.Chars` order. For `RoomChars.SETTLE_SECONDS` 0.5 after the room changed under a pick, presses send
-nothing. A lost pick is not silently retargeted. Typed attacks on a friend's word warn and are sent.
+nothing. A lost pick is not silently retargeted.
 
 ### Quick actions and armed actions
 
@@ -891,7 +927,7 @@ part 2), `ExaminePopup`'s own `_gear` store.
 Fast tier (`tests/tiers.txt`; `tools/verifier.sh` and gates): `protocol_smoke`, `xml_stream_smoke`,
 `transcript_filter_smoke`, `char_affects_smoke`, `quiet_read_smoke`, `important_log_smoke`, `line_fates_smoke`, `client_actions_smoke`,
 `log_settings_smoke`, `collector_smoke`, `mob_gatherer_smoke`, `socials_smoke`,
-`friends_fight_smoke`, `friend_guard_smoke`, `friend_sides_smoke`, `exact_target_smoke`, `fight_tethers_smoke`,
+`friends_fight_smoke`, `first_press_smoke`, `fight_sides_smoke`, `exact_target_smoke`, `fight_tethers_smoke`,
 `follow_protect_smoke`, `group_sync_smoke`, `group_minimap_smoke`, `followers_state_smoke`, `order_bar_smoke`,
 `trade_windows_smoke`, `shop_window_smoke`, `item_stats_smoke`, `action_rules_smoke`, `action_model_smoke`,
 `action_cutover_smoke`, `smart_panel_smoke`, `armed_actions_smoke`, `door_row_smoke`, `place_actions_smoke`,

@@ -107,7 +107,7 @@ func load_seeds() -> void:
 func build() -> void:
 	link = MumeLink.new()
 	root.add_child(link)
-	link.set_process(false)
+	link.held = true
 	readers = SessionReaders.build(ReactionRules.shipped())
 	var quiet: QuietRead = readers.quiet
 	quiet.may_send = func() -> bool: return false
@@ -363,7 +363,7 @@ func upload_rounds(rounds: int) -> int:
 		var whole: bool = json
 		match rng.randi_range(0, 19):
 			0:
-				body = body.slice(0, rng.randi_range(0, body.size()))
+				body = body.slice(0, rng.randi_range(0, body.size() - 1))
 				whole = false
 			1:
 				body = random_bytes(rng.randi_range(0, 64))
