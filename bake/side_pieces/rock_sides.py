@@ -1,12 +1,16 @@
 """A side between a room the cave shell draws and a built room of the same frame, where the cave's face wears a kit of hewn stone, has two makers: the shell's rock
 on the cave's side, the built room's own wall, arch, gate and lining on its own (fact side.rock_side, FIX.2246). A cave's face of any other kit stays: the game
-draws the bare rock ones in the cave's own rock already (SideKitDraw.cave_faces(), WallKits.bare_rock(), which leaves hewn stone out). settle() writes it into the edge table once the shell's rooms are known (release step 7): the
+draws the bare rock ones in the cave's own rock already (SideKitDraw.cave_faces(), WallKits.bare_rock(), which leaves hewn stone out), and so does one of a room whose words tell of worked walls (worked()): it keeps the
+worked stone it shows. settle() writes it into the edge table once the shell's rooms are known (release step 7): the
 edge's `rock_face` (the face the rock draws: side_kits.record() lays no kit there), the wall's owner, and, where the arch was of hewn rock, the built room's gate
 with its way row. The shell closes its rock round that gate (cave_shell/mesh.py jambs())."""
 from __future__ import annotations
 
+import re
+
 import numpy as np
 
+from bake.cave_shell import tone
 from bake.edges import door_look, doorway_openings, kit_face, way_opening
 from bake.room_rules import wall_kits
 from bake.ways import way_records
@@ -15,15 +19,32 @@ FIELD = "rock_face"
 BY = "rock"
 HEWN = "hewn"
 SIDES = ("north", "east", "south", "west")
+FLOOR_OF = re.compile(r"\b(floors?|ground) of (?:the|this|a|an) \w+")
+ORNAMENT = re.compile(r"\b(?:ornament|decorat)\w*[^.;]{0,40}?\bwalls?\b|\bwalls?\b[^.;]{0,40}?\b(?:ornament|decorat)\w*")
 
 
-def marked(e, rooms, watery):
+def worked(fact):
+    """Whether the baked `fact` of a cave room tells of worked walls: its words make them smooth (tone.mark_of_text(); a smooth floor of the cavern is the floor's), or,
+    where they do not call them rough, dwarves built it and its words state what the walls are of or put ornament on them."""
+    text = FLOOR_OF.sub(r"\1", str(fact.get("text", "")))
+    mark = tone.mark_of_text("", text)
+    if mark:
+        return mark == "smooth"
+    made = (fact.get("look") or {}).get("materials") or {}
+    return made.get("culture") == "dwarven" and ((made.get("how") or {}).get("walls") == "stated" or bool(ORNAMENT.search(text)))
+
+
+def worked_of(facts):
+    return frozenset(str(rid) for rid, fact in (facts or {}).items() if worked(fact))
+
+
+def marked(e, rooms, watery, made):
     """`e`, with `rock_face` where one of its two walled rooms alone is of `rooms`, the shell's, and wears hewn stone there, and the other stands on no water
-    (`watery`)."""
+    (`watery`). A cave room of `made` (worked_of()) keeps its face."""
     mine = [f for f in ("a", "b") if e.get(f) and str(e[f]) in rooms]
     if len(mine) != 1 or not e.get("b") or e.get("dir_a") not in SIDES or not (e.get("kit_a") and e.get("kit_b")):
         return e
-    if not hewn(kit_of(e["kit_" + mine[0]])):
+    if str(e[mine[0]]) in made or not hewn(kit_of(e["kit_" + mine[0]])):
         return e
     built = "b" if mine[0] == "a" else "a"
     return e if str(e[built]) in watery else {**e, FIELD: mine[0]}
@@ -98,13 +119,14 @@ def rehung(door, face):
 
 
 def settle(table, rooms, told):
-    """Gives every such side of the edge `table` its two makers: `rooms` the shell's, `told` {room: {"frame", "watery", "sky"}}, side_pieces.shell_take()
+    """Gives every such side of the edge `table` its two makers: `rooms` the shell's, `told` {room: {"frame", "watery", "sky", "worked"}}, side_pieces.shell_take()
     the decision. The number of sides."""
     from bake.side_pieces import side_pieces
     take, rows, found = side_pieces.shell_take(rooms, told), way_records.sides(table), 0
+    made = frozenset(rid for rid, said in told.items() if said.get("worked"))
     for e in table["edges"]:
         e.pop(FIELD, None)
-        cave = marked(e, rooms, ()).get(FIELD)
+        cave = marked(e, rooms, (), made).get(FIELD)
         if not cave or take(e["key"], True, e.get("kind") not in ("closed", "void")) != side_pieces.TAKEN_ROCK_WALL:
             continue
         found += 1

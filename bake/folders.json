@@ -1436,6 +1436,7 @@
     "bake.ways.way_records": "the ways' interface (sides, window_of, depth_of): the side pieces read the ways' records",
     "bake.ways.wall_pieces": "the ways step's pieces: the side stage puts its face walls as its own kind (one writer a kind)",
     "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of, read): the frames' land lays the shell's frames by release step 6c's pieces",
+    "bake.cave_shell.tone": "whether a room's words make its walls smooth or rough (mark_of_text): the shell's tool marks and the worked walls a cave room keeps are one reading",
     "bake.layout.baked_layout": "the layout step's interface: the ground record of step 6w, whose relief says at what height the walk crosses a side's line (fact floor.joined_side)"
    },
    "rows": {

@@ -844,8 +844,8 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     own = [sc.void_way(e) for rid in sorted(here) for e in edges_of.get(rid, ())]
     remaining = side_open.left_to_tower(
         frame_rooms, rests(here, {rid: rect_of(frame_rooms[rid]) for rid in rids}, own, deck, city, town_face(place, own)), own)
-    cave, watery = (frozenset((base.get("rock") or {}).get(name) or ()) for name in ("rooms", "watery"))
-    remaining = [rock_sides.marked(e, cave, watery) for e in remaining]
+    cave, watery, made = (frozenset((base.get("rock") or {}).get(name) or ()) for name in ("rooms", "watery", "worked"))
+    remaining = [rock_sides.marked(e, cave, watery, made) for e in remaining]
     own = [hill_front(here, e) for e in own]
     world["ring_edges"] = [e for e in own if edge_deck(here, e) == deck]
     world["storey_edges"] = own

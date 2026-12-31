@@ -2286,9 +2286,9 @@ def shell_take(shell_rooms, told):
 
 
 def told_of(table, facts):
-    """{room: {"frame", "watery", "sky"}} shell_take() reads, of the baked `facts` {room: record}."""
+    """{room: {"frame", "watery", "sky", "worked"}} shell_take() and rock_sides.settle() read, of the baked `facts` {room: record}."""
     framed_in = {rid: fid for fid, f in (table.get("frames") or {}).items() for rid in f["rooms"]}
-    return {rid: {"frame": framed_in.get(rid, ""), "watery": r["watery"], "sky": r["sky"]} for rid, r in (facts or {}).items()}
+    return {rid: {"frame": framed_in.get(rid, ""), "watery": r["watery"], "sky": r["sky"], "worked": rock_sides.worked(r)} for rid, r in (facts or {}).items()}
 
 
 def room_mark(fact):
@@ -2653,7 +2653,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     result = verify(laid, world, edges, doc, ground)
     clock.lap("rules")
     shelled = {str(r) for name in ("rooms", "isles") for r in (shell or {}).get(name) or ()}
-    rock = {"rooms": sorted(shelled), "watery": sorted(rid for rid, r in (facts or {}).items() if r["watery"])}
+    rock = {"rooms": sorted(shelled), "watery": sorted(rid for rid, r in (facts or {}).items() if r["watery"]), "worked": sorted(rock_sides.worked_of(facts))}
     framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (folder, frames_to or out_dir), ground, memo, shell, reliefs, rock)
     clock.lap("frames and storeys")
     result["failures"].setdefault("T10", []).extend(sf.laid_by_two(result, framed))

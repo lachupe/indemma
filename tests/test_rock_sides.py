@@ -15,15 +15,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(HERE), HERE]
 from bake.cave_shell import mesh, rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
+from bake.coarse_plan import plan_world  # noqa: E402
 from bake.edges import doorway_openings, kit_face  # noqa: E402
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
-from bake.side_pieces import rock_sides  # noqa: E402
+from bake.side_pieces import rock_sides, side_frames, side_pieces  # noqa: E402
 from bake.side_pieces import side_kits as sk  # noqa: E402
 from bake.tools import cave_shell_census as census  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 from tools import door_fit  # noqa: E402
 from test_cave_shell import place, room  # noqa: E402
+from tests import test_side_frames as frame_maps  # noqa: E402
 from tests import test_side_kits as side_kit_maps  # noqa: E402
 
 HEWN_FILES = "house_parts/hewn/"
@@ -179,6 +181,77 @@ class TheOwner(unittest.TestCase):
         keys = sorted(self.many())
         _counts, edges, rows = self.settle_in(keys)
         self.assertEqual((sorted(edges), sorted(rows)), (keys, keys))
+
+
+def fact(text, culture="", walls="", **more):
+    """The baked fact of a room of these words, by a reading of who built it and how it tells what the walls are of."""
+    return {"text": text, "watery": False, "sky": "underground", "look": {"materials": {"culture": culture, "how": {"walls": walls}}}, **more}
+
+
+MADE = {"smooth words, no maker": fact("a passage . the walls are perfectly smooth."),
+        "a dwarven wall that is told": fact("a hall . the walls are of plain grey granite.", "dwarven", "stated"),
+        "ornament on a dwarven wall": fact("a home . a band is carved as an ornament along the walls.", "dwarven"),
+        "smooth walls and a rough floor": fact("a hall . polished walls rise over a rough floor.", "dwarven", "stated")}
+NOT_MADE = {"rough words of a dwarven wall": fact("a tunnel . the walls are only rough and jagged rock.", "dwarven", "stated"),
+            "no word on the walls": fact("a tunnel . it is dark here.", "dwarven", "building"),
+            "a told wall no dwarf built": fact("a cave . the walls are of black stone.", "", "stated"),
+            "ornament with no maker": fact("a cave . someone hung an ornament on the wall."),
+            "only the floor is smooth": fact("a tunnel . the walls are pocked, yet the floor of the cavern is smooth and even."),
+            "no reading": {"text": "", "watery": False, "sky": "underground"}}
+
+
+class TheWorkedRooms(unittest.TestCase):
+    """A cave room whose words tell of worked walls keeps the stone it shows."""
+
+    def facts(self, cave):
+        return {"c": cave, "h": fact("a hall .")}
+
+    def settled_by(self, cave, kind="open", face="a", times=1):
+        table = table_of(edge(face, kind))
+        told = side_pieces.told_of(table, self.facts(cave))
+        return [rock_sides.settle(table, {"c"}, told) for _ in range(times)], table["edges"][0]
+
+    def test_a_worked_room_is_left_as_it_is_and_every_other_changes(self):
+        for face in KEYS:
+            for kind in ("closed", "open"):
+                for why, said in MADE.items():
+                    self.assertEqual(self.settled_by(said, kind, face), ([0], edge(face, kind)), (why, face, kind))
+                for why, said in NOT_MADE.items():
+                    counts, e = self.settled_by(said, kind, face)
+                    self.assertEqual((counts, e[rock_sides.FIELD]), ([1], face), (why, face, kind))
+
+    def test_the_words_of_the_built_room_do_not_count(self):
+        table = table_of(edge("a"))
+        self.assertEqual(rock_sides.settle(table, {"c"}, side_pieces.told_of(table, {"c": NOT_MADE["no reading"], "h": MADE["smooth words, no maker"]})), 1)
+
+    def test_settled_twice_is_settled_once(self):
+        for said in (*MADE.values(), *NOT_MADE.values()):
+            (once,), first = self.settled_by(said)
+            counts, second = self.settled_by(said, times=2)
+            self.assertEqual((counts, second), ([once, once], first))
+
+    def test_the_storey_marks_the_sides_the_edge_table_marks(self):
+        """side_frames.lay_storey() marks the edges it leaves to others anew, by the rooms the side stage hands it (base["rock"])."""
+        for face in KEYS:
+            for why, said in {**MADE, **NOT_MADE}.items():
+                asked = []
+                rock = {"rooms": ["c"], "watery": [], "worked": sorted(rock_sides.worked_of(self.facts(said)))}
+
+                def mark(e, rooms, watery, made, asked=asked, to=rock_sides.marked):
+                    asked.append(to(edge(face), rooms, watery, made).get(rock_sides.FIELD))
+                    return e
+
+                with mock.patch.object(rock_sides, "marked", mark), mock.patch.object(side_frames.side_open, "left_to_tower", lambda *_args: [edge(face)]):
+                    self.lay(rock)
+                self.assertEqual(asked, [self.settled_by(said, "closed", face)[1].get(rock_sides.FIELD)], (why, face))
+
+    def lay(self, rock):
+        table, facts = frame_maps.frame_table(2, (0, 1))
+        edges_of = {}
+        for e in table["edges"]:
+            edges_of.setdefault(e["a"], []).append(e)
+        base = dict(plan_world.make_world(facts), rock=rock)
+        side_frames.lay_storey(base, table["frames"][frame_maps.FRAME]["rooms"], ["s1r0", "s1r1"], edges_of)
 
 
 class ThePieces(unittest.TestCase):
