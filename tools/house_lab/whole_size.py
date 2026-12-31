@@ -118,7 +118,7 @@ def things_of(record: dict, form: dict) -> list[Thing]:
     for item in shown_in(record, hand_rooms().get(form.get("key", ""), {})):
         name, _, side = item["prop"].partition("@")
         name = name.split(":")[0]
-        if name in OFF_FLOOR:
+        if name in OFF_FLOOR or ("at" in item and "size" not in form):
             continue
         spec = catalogue().get(name, {})
         pieces = spec.get("pieces", [])

@@ -83,6 +83,11 @@ class Sizes(unittest.TestCase):
         self.assertEqual(names, ["cobweb", "table", "bed", "bed"])
         self.assertEqual(names, [item["prop"] for item in whole_size.shown_in(after, said)])
 
+    def test_a_thing_the_hand_puts_on_its_spot_is_not_sought_a_place_in_a_whole_cell(self):
+        record = {"look": {"hand": [{"prop": "trough", "anchor": "floor", "at": [3.0, 2.0]}, {"prop": "bed"}]}}
+        self.assertEqual([thing.name for thing in whole_size.things_of(record, BARE)], ["bed"])
+        self.assertEqual([thing.name for thing in whole_size.things_of(record, HOME)], ["trough", "bed"])
+
     def test_the_size_is_what_walls_or_use_need_and_tiny_words_only_take_less_room_to_walk(self):
         full, tight = self.small([TABLE, BED], "shack"), self.small([TABLE, BED], "shack", "tiny")
         for found in (full, tight):
