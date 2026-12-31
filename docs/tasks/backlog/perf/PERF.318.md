@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance tickets"
 verification: {"measurement": "side_draw.shell on a step in Moria costs a few ms"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "cave_shell_cells_smoke"
 deep_check: "tools/long_frames_probe.gd with --live --discovery, before and after"
+implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
+stage: "in-progress"
+branch: "perf/318-known-cells-1231"
+worktree: "mume3d-under-body"
+assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-under-body", "branch": "perf/318-known-cells-1231", "started": "2026-12-31T07:26:36Z"}
 ---
 
 # PERF.318 — With Discovery on, every room found in a cave paints the picture of all its cells again
