@@ -30,7 +30,7 @@ Expected result: loose house walls that belong to no building become what the ro
 ## Acceptance
 
 - A Decorative Garden 102594 has a fence east, west and south; the way south stays.
-- A Nice Garden 102596 has a fence east and west and a hedge south.
+- A Nice Garden 102596 has a fence east, west and south.
 - A Secluded Garden 108508 has a fence south and a hedge west; the way west stays.
 - Tower Balcony 113516 has a wooden rail east, south and west; Flowery Terrace 119736 a pale rail north, south and west.
 - Twisted Path 116673 has thorns north and south.
