@@ -15,36 +15,19 @@ deep_check: "Verify swimming connections at 119150\u2013119152 and 17671\u201317
 # FIX.2500 — Keep submerged cave passages free of stair geometry while retaining their openings
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+> Start with major layout reconstruction where needed and then continue with fixes
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The Ancient Broken Road study (knowledge proposals/abr-design-2026-12-31/solutions.md) found that both ends of a submerged side passage request steps. Preserve shell openings, commands, discovery and the upper stair. Use the existing shared passage and rendering owners, with no room exceptions.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
-
-## Validation
-
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Both halves of a water-classified side passage retain the opening and swimming movement without requesting visible treads.
+- Explicit dry stairs and slopes keep their geometry. Check the stair above the Swirling Pool separately from the swim below.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The local way records request steps on the swim from 119150 to 119152 and also from 17671 to 17674. The control route goes from 119150 up to 119151. Keep its stairs.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Worktree mume3d-abr-water. Changes to bake code go with the next shared bake.
