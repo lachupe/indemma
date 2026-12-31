@@ -1586,6 +1586,18 @@ def hollow_behind(f, line, runs):
     return out
 
 
+def unwalled_over(hollow, a, b):
+    """The way's hollow (a, b) along a built room's side with the parts of the jamb beside it that the cave's wall is left out behind
+    (hollow_behind()): over the built room's ceiling, where the jamb ends, only the face over the way closes these."""
+    for start, end in sorted(hollow, reverse=True):
+        if start < a <= end:
+            a = start
+    for start, end in sorted(hollow):
+        if start <= b < end:
+            b = end
+    return a, b
+
+
 def jambs(f, seed=SEED, wall=None, cuts=(), rows=None):
     from bake.cave_shell.ways import shaft_boxes
     low, high, sills = ([], [], 0), ([], [], 0), ([], [], 0)
@@ -1663,9 +1675,10 @@ def jambs(f, seed=SEED, wall=None, cuts=(), rows=None):
                     low, high = added(low, v, tri[covered]), added(high, v, tri[~covered])
             elif (over > roof).any():
                 high = strip(high, line, along, roof, np.full(len(along), over), LOW_ROWS if framed else rows_to(roof, over), back)
-            vault = np.maximum(roof_at(*line.at(along, OPEN_NEAR)) + LINTEL_LAP, over)
+            wide = columns(*unwalled_over(hollow, a, b))
+            vault = np.maximum(np.max([roof_at(*line.at(np.clip(wide, a, b), deep)) for deep in ARCH_LOOKS], axis=0) + 2.0 * LINTEL_LAP, over)
             if not closed and crest is None and (vault > over + 1e-3).any():
-                v, tri = rock_face(line, along, np.full(len(along), over), vault, rows_to(over, vault), lambda along, _h: np.full(np.shape(along), JAMB_OFF))
+                v, tri = rock_face(line, wide, np.full(len(wide), over), vault, rows_to(over, vault), lambda along, _h: np.full(np.shape(along), JAMB_OFF))
                 high = added(high, v, tri[:, ::-1])
             sills = added(sills, *joins.sill(line, (a, b), ground_at, ground, joins.sill_reach(line, (a, b), shafts)))
             for span, reach in joins.corners(f, line, (a, b), shafts):
