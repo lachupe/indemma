@@ -13,48 +13,29 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
-
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+Request: planned houses follow the room's words (House kit repair, 2026-12-31).
+Rooms / stable keys: 744 Above a Mine Entrance.
+Expected result: no house on the slope above the mine entrance; "This steep slope is covered with bushes and small trees".
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- No timbered house stands over 744.
+- 744 has brush east and west and rock north; the way south stays open.
+- The mine's mouth below (543, 545) stays as it is.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+`python3 -m unittest tests.test_specs_apply tests.test_house_model_owner tests.test_house_walls tests.test_one_building_rule`
+Capture rooms: 744, 745, 543, after a bake.
 
 ## Edit and acceptance
 
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
-
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
+Fact and owner: spec `tools/place_by_hand/blue_mountains_mine_slope.json` (tools/place_by_hand.py); the row of 744 dropped from `data/overlays/house_census.json` (tools/house_waves.py)
+Undo: revert the commit on `fix/walls-fornost-1231`, or drop the entries named above one by one (each says its own undo).
+Dependencies / unresolved choices: the branch needs a bake; shares no row with MAPEDIT.1829 (same file `sides_hand.json`, other entries).
 
 ## Result and handoff
 
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
-
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+Geometry acceptance: shown in memory with the bake's own functions over all 8,824 faces of Fornost, the Blue Mountains, the Lhun Valley and the Road to Fornost: 17 faces change, no way opens or closes.
+Not checked: the Godot placement guard, the gate, any picture, the pieces after a real bake, the land pad the house left under 744.
+Visual acceptance: not inspected.

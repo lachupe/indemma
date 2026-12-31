@@ -13,48 +13,33 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
-
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+Request: the user, 2026-12-31, of closed sides: "There should be either fence, palisade or city wall - some humaine side blocking entrance visually, if ther eis none. Thats it". Part of the House kit repair of walls and planned houses.
+Rooms / stable keys: 102594, 102596, 108508 (gardens), 113516 (Tower Balcony), 119736 (Flowery Terrace), 116673 (Twisted Path).
+Expected result: loose house walls that belong to no building become what the room's words name.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- A Decorative Garden 102594 has a fence east, west and south; the way south stays.
+- A Nice Garden 102596 has a fence east and west and a hedge south.
+- A Secluded Garden 108508 has a fence south and a hedge west; the way west stays.
+- Tower Balcony 113516 has a wooden rail east, south and west; Flowery Terrace 119736 a pale rail north, south and west.
+- Twisted Path 116673 has thorns north and south.
+- Every other side of Fornost stays as it is.
+- Known limit: seen from the street the three gardens keep their kit walls, drawn by `garden_house` in `src/runtime/rooms/legend_house.gd`.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+`python3 -m unittest tests.test_specs_apply tests.test_side_kinds tests.test_side_hand tests.test_small_places_walls`
+Capture rooms: 102594, 102596, 108508, 113516, 119736, 116673, after a bake.
 
 ## Edit and acceptance
 
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
-
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
+Fact and owner: spec `tools/place_by_hand/fornost_garden_sides.json` (tools/place_by_hand.py) and four `fornost-` entries in `data/overlays/sides_hand.json` (tools/side_kinds.py --add-line)
+Undo: revert the commit on `fix/walls-fornost-1231`, or drop the entries named above one by one (each says its own undo).
+Dependencies / unresolved choices: the branch needs a bake; shares no row with MAPEDIT.1829 (same file `sides_hand.json`, other entries).
 
 ## Result and handoff
 
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
-
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+Geometry acceptance: shown in memory with the bake's own functions over all 8,824 faces of Fornost, the Blue Mountains, the Lhun Valley and the Road to Fornost: 17 faces change, no way opens or closes.
+Not checked: the Godot placement guard, the gate, any picture, the pieces after a real bake, ivy and silver on the terrace rail (a stand-in).
+Visual acceptance: not inspected.
