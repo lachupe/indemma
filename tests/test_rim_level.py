@@ -40,6 +40,21 @@ class RimLevel(unittest.TestCase):
         self.assertFalse(held(4.0, neighbour=10.0)[0].any())
 
 
+class DrawnRim(unittest.TestCase):
+    def faults(self, inside, exempt=False):
+        fine = np.full((8, 20), 4.0)
+        fine[:, 8:16] = 10.0
+        fine[3, 10] = inside
+        return rim_level.low_inside({"1": "w"}, {"1": (8, 16, 0, 8)}, {"1": 10.0}, fine, np.full(fine.shape, exempt))
+
+    def test_a_point_inside_the_line_far_under_the_floor_is_a_fault(self):
+        self.assertEqual(self.faults(5.0), [("1", "w", 1)])
+
+    def test_a_level_side_and_an_exempt_point_are_none(self):
+        self.assertEqual(self.faults(9.0), [])
+        self.assertEqual(self.faults(5.0, True), [])
+
+
 class RimSides(unittest.TestCase):
     def test_only_a_hand_line_that_stands_something_on_the_edge_or_falls_beyond_is_a_rim(self):
         lines = {"rocks": {"kind": "rock", "sides": ["1 east"]}, "down": {"kind": "cliff", "way": "down", "sides": ["2 west"]},

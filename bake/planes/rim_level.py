@@ -64,6 +64,26 @@ def held(sides, blocks, plane, base, takes, beyond):
     return mask, value
 
 
+def low_inside(sides, blocks, floors, fine, exempt):
+    faults = []
+    for rid, letters in sorted(sides.items()):
+        if rid not in blocks or rid not in floors:
+            continue
+        for letter in letters:
+            inner, outer = rows_of(blocks[rid], letter)
+            fit = within(inner, fine.shape) & within(outer, fine.shape)
+            if not fit.any() or not inner[0].size:
+                continue
+            inner, outer = (inner[0][fit], inner[1][fit]), (outer[0][fit], outer[1][fit])
+            across = fine[outer].astype(np.float64).min(axis=1)
+            if float(np.median(floors[rid] - across)) < side_hand.RIM_FALL:
+                continue
+            low = (floors[rid] - fine[inner] > side_hand.RIM_FALL) & ~exempt[inner]
+            if low.any():
+                faults.append((rid, letter, int(low.sum())))
+    return faults
+
+
 def of_tile(ctx, free):
     C, i0, j0, klass = ctx.C, ctx.i0, ctx.j0, ctx.klass
     blocks = {}

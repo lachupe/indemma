@@ -1685,7 +1685,7 @@
    ],
    "mirrors": [],
    "forbid": [],
-   "guards": [
+   "drawn_check": "bake/verification/checks.py verify_rim_level() (in every bake, on the fresh height_fine.bin: inside a hand rim side, walks, water and cores apart, no point over side_hand.RIM_FALL under the room's floor)", "guards": [
     "tests/test_rim_level.py"
    ],
    "ticket": "FIX.1455",

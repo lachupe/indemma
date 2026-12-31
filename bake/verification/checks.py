@@ -61,7 +61,7 @@ STAGES = {
         "fine_file", "doors", "surface_floors", "pits", "held", "straight_faces", "open_sides", "mouth_land", "water_verdict",
         "planes_tiles", "canyon_exits", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage", "deck_headroom", "aloft_decks",
         "gem_thresholds", "house_faults", "house_pads", "dry_plates_sea", "gem_rims", "landmarks", "edge_table", "side_letters", "footprint_levels",
-        "way_in_words", "water_spikes", "places", "storey_seats")),
+        "way_in_words", "water_spikes", "rim_level", "places", "storey_seats")),
     SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "bridge_water", "secret_faces", "art_walls", "own_walls", "side_rows", "support")),
     CAVES: Stage("7ky", "verify_caves_verdict", "verify.caves", ("masonry",)),
     PIECES: Stage("8y", "verify_pieces_verdict", "verify.pieces", ("ground_ways", "layout_pieces", "way_records", "way_sides", "hand_receipts", "door_parts", "standing_houses")),
@@ -1061,6 +1061,31 @@ def verify_water_spikes(w, expect):
     expect.count("water_spikes", len(found), told("water points a step over the water they run into", found))
 
 
+def verify_rim_level(w, expect):
+    """On a side a hand line stands something on, the land inside the line holds the room's floor (bake/planes/rim_level.py, FIX.1455):
+    walks, water and the other rooms' cores apart."""
+    from bake.edges import doorways
+    from bake.planes import planes_faces as pf, rim_level
+    from bake.shared import hand_layer_files
+    from bake.shared.grid import fine_points
+    from bake.side_plan import side_hand
+    from bake.verification import way_rules
+    box, fine, rooms, heights = w.world()["box"], w.fine(), w.rooms(), w.heights()["rooms"]
+    ground = {r.id for r in rooms if r.z == 0 and r.terrain not in pf.WATER_TERRAINS + ("CITY", "INDOORS")}
+    rects = way_rules.rects_of(w.edges(), {r.id: (r.x, r.y) for r in rooms})
+    blocks = {i: fine_points(tuple(rects[i][:4]), box) for i in ground}
+    floors = {i: float(row["floor"]) for i, row in heights.items() if "floor" in row}
+    cores = {i: tuple(row["core"]) for i, row in heights.items() if i in ground and row.get("core")}
+    walks = pf.dilate(doorways.map_mask(fine.shape, cores, way_rules.exits_of(rooms), rects), 2)
+    for x0, x1, y0, y1 in (tuple(row["core"]) for row in heights.values() if row.get("core")):
+        walks[max(y0, 0):max(y1, 0), max(x0, 0):max(x1, 0)] = True
+    wet = w.wet()
+    if wet is not None:
+        walks |= pf.dilate(wet, 2)
+    faults = rim_level.low_inside(side_hand.rim_sides(hand_layer_files.OVERLAYS), blocks, floors, fine, walks)
+    expect(not faults, told("a hand rim side's land inside the line holds the room's level", faults), "rim_level", len(faults))
+
+
 EDGE_FILE, WAY_FILE = "edges.json.gz", way_records.NAME
 SHIPPED = (
     ("way_records", (WAY_FILE, EDGE_FILE, "heights.json", "water.json"), verify_way_records), ("way_sides", (WAY_FILE, EDGE_FILE, "cave_shell.bin"), verify_way_sides),
@@ -1071,7 +1096,7 @@ SHIPPED = (
     ("side_rows", ("side_pieces.bin", EDGE_FILE), verify_side_rows), ("door_parts", (WAY_FILE,), verify_door_parts),
     ("art_walls", ("side_pieces.bin", EDGE_FILE), verify_art_walls), ("own_walls", ("side_pieces.bin", EDGE_FILE), verify_own_walls),
     ("masonry", ("cave_shell.bin", EDGE_FILE), verify_masonry), ("way_in_words", ("mouth_seats.json", EDGE_FILE), verify_way_in_words),
-    ("water_spikes", ("water_sheet.bin", "water.json"), verify_water_spikes))
+    ("water_spikes", ("water_sheet.bin", "water.json"), verify_water_spikes), ("rim_level", ("heights.json", EDGE_FILE), verify_rim_level))
 
 
 def verify_gem_thresholds(folder, expect):
