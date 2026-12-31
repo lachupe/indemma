@@ -9,7 +9,7 @@ owner: "unassigned"
 verification: {}
 track: "Bugfixing"
 landed: "9a70735520aa 2026-12-30"
-review: {"reviewer": "bugfixing-review-311", "model": "opus", "day": "2026-12-30", "sha": "f7606b7a04e1", "verdict": "land", "check": ["stair_vault_smoke"], "source": "storage/topics/bugfixing-1230/review-311.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "9a70735520aa 2026-12-30"}
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "land", "check": ["stair_vault_smoke"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "9a70735520aa 2026-12-30", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.2405 --session=NAME); camera unclear: the text of FIX.2405 names MAPEDIT.1626; say whose request it is with task_index.py set FIX.2405 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
@@ -61,3 +61,14 @@ Next action: build the room as the running game does (enter 51) and print the ho
 - check: stair_vault_smoke
 - source: storage/topics/bugfixing-1230/review-311.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Independent review 2026-12-31 · 7905a77fa8 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 7905a77fa8
+- verdict: land
+- check: stair_vault_smoke
+- source: <storage>/topics/bugfixing-1230/review-357.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
