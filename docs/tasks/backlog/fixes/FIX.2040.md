@@ -85,3 +85,7 @@ Pictures of 96000|96001 and 34061|34062: a found secret door already stands on t
 ## Result 2026-12-27: secret doors are no fault
 
 Pictures of 96000|96001 and 34061|34062, unfound and found: a found secret door stands on the floor its ramp or stairs reach; nothing is to be lifted, no code changed. 34061 west unfound shows an open doorway and the upper door: given to FIX.2083. Not pictured: 37597|37598, 34374|38534, 34276|38018, 37316|37756. What is left of this ticket: 7989|7990, where the words name steps (1.93), and 8020|99001 (0.31) and 8044|18155 (0.45), not seen in a picture.
+
+## Worker W7, 31 Dec
+
+Three pairs left, all in frame rivendell-2. 7989|7990: real, seen in a picture from 7989 - a stone wall about 1.9 high fills the lower half of the doorway (floors -1.93 and 0; walk_line.crossing() gives no line above 0.3). The room words say steps ascend to the house, so the step is true and steps at the doorway are what is missing: needs the user's decision. 8044|18155 (0.43/0): level as seen from 18155, the view from 8044 was filled by a bush. 8020|99001 (0.31/0): shut doors on both sides, no step or wall seen. Nothing built.
