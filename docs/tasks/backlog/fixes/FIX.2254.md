@@ -1,7 +1,7 @@
 ---
 id: "FIX.2254"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,8 @@ deep_check: "room_sky_smoke"
 landed: "d9cd85f0bf33 2026-12-31"
 landed_work: "0c034a0eb269"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-30", "sha": "0c034a0eb269", "verdict": "land", "check": ["test_room_facts.py", "room_sky_smoke"], "remaining": "none", "source": "storage/topics/hardening-1230/review-FIX.2254.md; the look at 112397 was done 2026-12-31, see the note", "landed": "d9cd85f0bf33 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: none \u00b7 planned: scenario \u00b7 A water room's answer is the same whatever room is asked first; 112397 and 112394, one open swamp, are both open"
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-30", "sha": "0c034a0eb269", "verdict": "land", "check": ["test_room_facts.py", "room_sky_smoke"], "source": "storage/topics/hardening-1230/review-FIX.2254.md; the look at 112397 was done 2026-12-31, see the note", "landed": "d9cd85f0bf33 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+closed: "2026-12-31"
 ---
 
 # FIX.2254 — Whether a water room lies under rock depends on which room is asked first, where ways lead one way
@@ -94,5 +93,16 @@ Pictures of 112397 on main with bake 45f5fd1905 (eyes and raised): open swamp wa
 - verdict: land
 - check: test_room_facts.py, room_sky_smoke
 - remaining: none
+- source: storage/topics/hardening-1230/review-FIX.2254.md; the look at 112397 was done 2026-12-31, see the note
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Independent review 2026-12-30 · 0c034a0eb269 · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- model: opus
+- day: 2026-12-30
+- sha: 0c034a0eb269
+- verdict: land
+- check: test_room_facts.py, room_sky_smoke
 - source: storage/topics/hardening-1230/review-FIX.2254.md; the look at 112397 was done 2026-12-31, see the note
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
