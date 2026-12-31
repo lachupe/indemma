@@ -67,3 +67,7 @@ fix/2462-storeys-above-1231 @ f73d77eed5 on fix/2457-raised-decks-1231 (it repla
 - verdict: land
 - source: <storage>/reviews-1230/review-2462-storeys-above.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## First Godot run
+
+fix/2462-storeys-above-1231 @ a92d457ea1. Reviews: proceed to Godot (<storage>/reviews-1230/review-2462-storeys-above.md); two of its three notes fixed, the third (a cave body on a stated hillside) is as it was before. Green: storeys_above_smoke 41, storeys_above_map_smoke 1525 (222 places of several storeys, at most 95 rooms chosen at once of 289), unknown_house, town_hillside, village_lids, lids_ahead, storeys_below, bank_storey, local_spaces_synthetic, side_draw, elven_lids_map, hall_eyes, variance, scripts_compile. Red and the same without the change (ac89243703): local_spaces_smoke, two checks of reach_preload_smoke. Dol Guldur is all under rock and unchanged. Waiting for the running package: pictures (14 views) and first person frame time at Weathertop 5123 and Lorien 22001 against the base.
