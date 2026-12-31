@@ -38,6 +38,13 @@ const PILE_SPOT: float = 0.3
 const PILE_WIDE: float = 5.0
 const PILE_TOUCH: float = 0.4
 const LANE: float = 0.7
+const ROLL_CLEAR: float = 0.05
+const ROLL_STEP: float = 0.25
+const REST_BACK: float = 3.0
+const REST_ROUND: int = 8
+const REST_SLACK: float = 0.25
+const LONE_WIDE := Vector2(1.2, 1.15)
+const LONE_BACK: float = 0.2
 
 class WholeStone:
 	extends ArrayMesh
@@ -45,7 +52,7 @@ class WholeStone:
 	var core: float = INF
 
 static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, clear: Vector3, colour: Color, face: int = 0,
-		catalogue: MapCatalogue = null) -> bool:
+		catalogue: MapCatalogue = null, one_stone: bool = false) -> bool:
 	var pool: Array[String] = stone_pool()
 	if pool.is_empty():
 		return false
@@ -53,8 +60,9 @@ static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int
 	var half: float = clear.x + LIP + WIDEN * maxf(clear.y - TALL, 0.0)
 	var ground: float = lowest_floor(view, holder, turn, half) - SINK
 	var tall: float = clear.y + LIP - ground
-	var key: String = "%s%s|%.3f|%.3f|%d|%s" % [PILED_KEY, edge, half, tall, int(face != 0), colour.to_html()]
-	var heap := ModelMeshes.of(key, heaped.bind(pool, half, tall, face != 0, colour, edge)) as ArrayMesh
+	var key: String = "%s%s|%.3f|%.3f|%d|%s|%d" % [PILED_KEY, edge, half, tall, int(face != 0), colour.to_html(), int(one_stone)]
+	var made: Callable = lone.bind(pool[0], half, tall, face != 0, colour) if one_stone else heaped.bind(pool, half, tall, face != 0, colour, edge)
+	var heap := ModelMeshes.of(key, made) as ArrayMesh
 	if heap == null:
 		return false
 	var leaf := MeshInstance3D.new()
@@ -69,8 +77,117 @@ static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int
 	var pivot: Vector3 = WayLid.aside_hinge(clear.x, whole.position.z, whole.end.z)
 	var offset := Transform3D(rot, Vector3(-pivot.x, ground, -pivot.z))
 	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, Vector3.ONE, offset, WayLid.ASIDE)
-	lay(view, holder, turn, leaf, side, clear.x, tall, colour, catalogue)
+	if one_stone:
+		roll_aside(view, holder, turn, leaf, side, clear.x, whole,
+				catalogue if catalogue != null or view.room_build == null else view.room_build.catalogue)
+	else:
+		lay(view, holder, turn, leaf, side, clear.x, tall, colour, catalogue)
 	return true
+
+static func roll_aside(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: MeshInstance3D, side: int, half: float, shut: AABB,
+		catalogue: MapCatalogue) -> void:
+	var seen: WayLookSide = WayLookSide.of(view, holder, side)
+	var rest := Vector2(1.0, 0.0)
+	if catalogue != null and catalogue.room_table.has(seen.room):
+		rest = resting(catalogue, WayRecords.side_row(catalogue, seen.room, Grid.SIDES[seen.side]))
+	var whole: Transform3D = to_view(view, holder) * turn
+	var hand: float = rest.x * (-1.0 if whole.basis.x.dot(along_of(seen.side)) < 0.0 else 1.0)
+	var across: float = half + ROLL_CLEAR - shut.position.x if hand > 0.0 else -(half + ROLL_CLEAR + shut.end.x)
+	var door: Door = Door.of(leaf)
+	door.open_angle = 1.0
+	door.slide = Vector3(across, 0.0, -rest.y - shut.get_center().z)
+	door.fixed = true
+	WayLid.turn_leaf(view, 0.0, leaf)
+	var middle: Vector3 = whole * (shut.get_center() + door.slide)
+	var wide: Vector2 = Vector2(shut.size.x, shut.size.z)
+	if absf(along_of(seen.side).z) > 0.5:
+		wide = Vector2(wide.y, wide.x)
+	PropSlots.keep_off(view, Rect2(Vector2(middle.x, middle.z) - wide * 0.5, wide))
+
+static func along_of(side: int) -> Vector3:
+	return Vector3.RIGHT if absf(RectIndex.side_normal(side).z) > 0.5 else Vector3.FORWARD
+
+static func resting(catalogue: MapCatalogue, row: Dictionary) -> Vector2:
+	var places: Array[Dictionary] = rest_places(catalogue, row)
+	var best := Vector2(1.0, 0.0)
+	var most: float = -1.0
+	var back: float = 0.0
+	while back <= REST_BACK and most < 1.0:
+		for hand: float in [1.0, -1.0]:
+			var share: float = 1.0
+			for place: Dictionary in places:
+				share = minf(share, free_share(place, hand, back))
+			if share > most:
+				most = share
+				best = Vector2(hand, back)
+		back += ROLL_STEP
+	return best
+
+static func rest_places(catalogue: MapCatalogue, row: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var faces: Dictionary = TypedRead.dict(row, "faces")
+	var names: Array = faces.keys()
+	names.sort()
+	var one: bool = str(row.get("drawer", "")) == WayObject.DRAWER and names.size() == 2 \
+			and TypedRead.dict(faces, names[0]).get("frame") == TypedRead.dict(faces, names[1]).get("frame") \
+			and not names.any(func(f: Variant) -> bool: return TypedRead.flag(TypedRead.dict(faces, str(f)), "secret"))
+	var shell: TileStore = TileStore.of(catalogue)
+	var clear := Vector3.ZERO
+	for f: Variant in names:
+		var face: Dictionary = TypedRead.dict(faces, str(f))
+		if clear.x <= 0.0:
+			clear = shell.door_clear(TypedRead.text(face, "room"), TypedRead.text(face, "dir"))
+	for f: Variant in names:
+		var face: Dictionary = TypedRead.dict(faces, str(f))
+		var room: String = TypedRead.text(face, "room")
+		var direction: String = TypedRead.text(face, "dir")
+		var side: int = Grid.SIDES.find(direction)
+		if side < 0 or clear.x <= 0.0 or not catalogue.room_table.has(room) or not WayObject.hangs_leaf(row, str(f)) \
+				or one and str(f) != WayObject.hinge_of(row):
+			continue
+		var ways: Array[Vector3] = []
+		for named: String in catalogue.exits_of(room):
+			var other: int = Grid.SIDES.find(named)
+			if other >= 0 and other != side:
+				ways.append(RectIndex.side_normal(other))
+		var field: CaveRoomField = CaveRoomField.of_room(catalogue, room)
+		var through: float = 1.0 if CaveSecretFaces.face_of(catalogue, room, side) == 0 else 0.5
+		out.append({
+			"at": WayObject.window_transform(face).origin,
+			"into": -RectIndex.side_normal(side),
+			"along": along_of(side),
+			"arch": clear.x,
+			"half": (clear.x + LIP + WIDEN * maxf(clear.y - TALL, 0.0)) * LONE_WIDE.x,
+			"deep": through * (1.0 if through == 1.0 else 1.0 + LONE_BACK) * clampf((clear.y + LIP + SINK) * DEPTH_RATIO, DEPTH, MAX_DEPTH),
+			"field": field,
+			"ways": ways,
+			"solid": CaveFormations.footprints_of(field, shell.formation_kinds),
+		})
+	return out
+
+static func free_share(place: Dictionary, hand: float, back: float) -> float:
+	var field: CaveRoomField = place["field"] as CaveRoomField
+	var at: Vector3 = place["at"]
+	var into: Vector3 = place["into"]
+	var along: Vector3 = place["along"]
+	var half: float = place["half"]
+	var deep: float = place["deep"]
+	var middle: float = hand * (float(place["arch"]) + ROLL_CLEAR + half)
+	var free: int = 0
+	for index: int in range(REST_ROUND * 2 + 1):
+		var reach: float = 0.0 if index == 0 else (1.0 if index <= REST_ROUND else 0.5)
+		var angle: float = TAU * index / REST_ROUND
+		var out: float = back + sin(angle) * reach * deep
+		var point: Vector3 = at + along * (middle + cos(angle) * reach * half) + into * out
+		var barred: bool = field.depth_at(point.x, point.z) < -REST_SLACK if field != null else out < -REST_SLACK
+		var flat := Vector3(point.x, 0.0, point.z)
+		for way: Vector3 in place["ways"]:
+			barred = barred or flat.dot(way) > 0.0 and flat.cross(way).length() < LANE
+		for circle: Vector3 in place["solid"]:
+			barred = barred or Vector2(point.x - circle.x, point.z - circle.y).length() < circle.z
+		if not barred:
+			free += 1
+	return float(free) / (REST_ROUND * 2 + 1)
 
 static func stone_pool() -> Array[String]:
 	var pool: Array[String] = NatureKit.present(HEAP_STONES)
@@ -118,6 +235,27 @@ static func heaped(pool: Array[String], half: float, tall: float, one_sided: boo
 			GpuReadback.append(tool, stones[kind], 0, at)
 		GpuReadback.add_surface(out, Mesh.PRIMITIVE_TRIANGLES, tool.commit_to_arrays())
 		out.surface_set_material(out.get_surface_count() - 1, tinted(stones[kind], colour))
+	out.set_meta(FarLevels.MADE, false)
+	return out
+
+static func lone(piece: String, half: float, tall: float, one_sided: bool, colour: Color) -> ArrayMesh:
+	var stone: Mesh = whole_stone(piece)
+	if stone == null:
+		return null
+	var depth: float = clampf(tall * DEPTH_RATIO, DEPTH, MAX_DEPTH)
+	var thick: float = depth * (1.0 + LONE_BACK) if one_sided else 2.0 * depth
+	var at := Transform3D(Basis(Vector3.RIGHT, PI * 0.5))
+	var box: AABB = at * stone.get_aabb()
+	at = Transform3D(Basis.from_scale(Vector3(2.0 * half * LONE_WIDE.x / box.size.x, tall * LONE_WIDE.y / box.size.y, thick / box.size.z))) * at
+	box = at * stone.get_aabb()
+	var middle := Vector3(0.0, tall * 0.5, thick * 0.5 if one_sided else 0.0)
+	at.origin = middle - box.get_center()
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	GpuReadback.append(tool, stone, 0, at)
+	var out := ArrayMesh.new()
+	GpuReadback.add_surface(out, Mesh.PRIMITIVE_TRIANGLES, tool.commit_to_arrays())
+	out.surface_set_material(0, tinted(stone, colour))
 	out.set_meta(FarLevels.MADE, false)
 	return out
 
@@ -387,7 +525,6 @@ static func largest_part(points: PackedVector3Array, index: PackedInt32Array) ->
 		if part.size() > best.size():
 			best = part
 	return best
-
 static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: MeshInstance3D, side: int, half: float, tall: float,
 		colour: Variant = null, catalogue: MapCatalogue = null) -> void:
 	var stones: Array[String] = NatureKit.present(NatureKit.BANK_ROCKS)

@@ -271,7 +271,9 @@ func press(effect: String) -> void:
 	if model != null and not model.press(spells.action_of(entry), spells.about(entry)):
 		ActionNotice.flash(cells.get(effect) as Button)
 		return
-	if CommandButton.send(cells.get(effect) as Button, send.bind(spells.command_for(entry, ""))):
+	var cell := cells.get(effect) as Button
+	if CommandButton.send(cell, send.bind(spells.command_for(entry, ""))):
+		cell.disabled = false
 		refresh()
 
 func take_list(at: float) -> void:
