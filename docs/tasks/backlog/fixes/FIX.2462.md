@@ -6,9 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "f73d77eed58d", "verdict": "land", "source": "<storage>/reviews-1230/review-2462-storeys-above.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+verification: {"scenario": "In first person under stair 105221 looking up, the rooms above stand with their roofs; storeys_above_smoke and storeys_above_map_smoke pass"}
+topic_plan: "self"
+fast_check: "tests/storeys_above_smoke.gd"
+deep_check: "tests/storeys_above_map_smoke.gd"
 ---
 
 # FIX.2462 — In first person every solid storey above is drawn, in miniatures and in towns
