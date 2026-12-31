@@ -10,11 +10,11 @@ verification: {"live": "Recorded online walk: arrival to drawn text median under
 topic_plan: "self"
 fast_check: "input_output_delay_smoke, heartbeat_smoke, link_transports_smoke"
 deep_check: "one live walk with all-log and frame recorder, read with the kept scripts"
-implementers: ["8378c501-9248-5fc2-ba5e-bacd848d9b91", "8806b3b9-8c9b-5e86-9527-f2e0cc4c6d2b", "Fast link", "Optimize"]
 landed: "a668eabe4544 2026-12-31"
-review: {"reviewer": "indemma-reviewer (fresh agent, third look)", "model": "opus", "day": "2026-12-30", "sha": "2afd43b64b56", "verdict": "land", "check": ["late_step_smoke", "late_people_smoke", "heartbeat_smoke"], "measured": "MUME's bytes to the drawn picture: median 38.2 ms, p95 57.6 ms (arch, full map drawn, VSync, 20 steps); the early picture costs 9.8 ms", "remaining": "the laptop: online walk before and after (acceptance 1, 2) and a look at the picture; a replay comparison (4); 100 ms for doors and things (5)", "source": "<storage>/perf/late-1230/review-307.md, Third look", "topic": {}, "recorded_by": "8378c501-9248-5fc2-ba5e-bacd848d9b91", "landed": "a668eabe4544 2026-12-31"}
+implementers: ["8378c501-9248-5fc2-ba5e-bacd848d9b91", "8806b3b9-8c9b-5e86-9527-f2e0cc4c6d2b", "Fast link", "Optimize"]
+review: {"reviewer": "indemma-reviewer (fresh agent, three looks)", "model": "opus", "day": "2026-12-31", "sha": "d38341e38d", "verdict": "land", "check": ["frame_budget_smoke", "kit_warmer_smoke", "lighting_smoke", "test_frame_scopes.py"], "measured": "main-thread instructions a frame: standing 34.0 -> 32.0 M, walking 55.3 -> 47.2 M", "remaining": "the laptop walk after landing: median under 33 ms, 95 % under 66 ms", "source": "storage/perf/hud-first-1230/review-idle.md", "landed": "a668eabe4544 2026-12-31", "topic": {}, "recorded_by": "8378c501-9248-5fc2-ba5e-bacd848d9b91"}
 stage: "live"
-stage_note: "Missing to close: the rest of the work: the laptop: online walk before and after (acceptance 1, 2) and a look at the picture; a replay comparison (4); 100 ms for doors and things (5); a review of what landed (14 commit(s) with changes after the judged 2afd43b64b56) \u00b7 planned: live \u00b7 Recorded online walk: arrival to drawn text median under 33 ms, 95th under 66 ms"
+stage_note: "Missing to close: the rest of the work: the laptop walk after landing: median under 33 ms, 95 % under 66 ms; a review of what landed (it judged d38341e38d, the work is a668eabe4544) \u00b7 planned: live \u00b7 Recorded online walk: arrival to drawn text median under 33 ms, 95th under 66 ms"
 ---
 
 # PERF.307 — Text, room and avatar first: a key leaves at once and MUME's answer is drawn before the world reacts
@@ -206,3 +206,16 @@ Trial only, not built. The world is drawn into a hidden picture of its own, and 
 ## Less repeated work in every frame
 
 Branch perf/307-idle-frame-1231 @ d38341e38d, contains perf/307-full-log-1230. No bake, nothing changes on screen. Measured on the test machine with the stand-in MUME, main thread, this branch's own changes against the code before it (main's rule for the wall faces, PERF.206, is in neither side). Processor instructions per frame, two rounds each: standing 34.0 M -> 32.0 M (-6 %), walking 55.3 M -> 47.2 M (-15 %). Repeats agree within 3 %; milliseconds on that machine swing by a third with what else runs, so instructions are the number to compare. What went: walls out of reach are passed over before their rooms are read; only holders with a piece that fades over the figure are searched; lamps that are out and out of reach are left alone; special houses that are whole are not asked again; the costliest owners of a long frame are picked without sorting all; the early picture and the second key look name their time. How it was found: Godot's own script profiler over --remote-debug (function table and queue limits raised in project settings) for calls and time per function; perf with a Godot built with function names for the engine's share. Of the main thread's processor work while standing, 65 % is our scripts and 16 % drawing. Still open: the laptop walk (median under 33 ms, 95 % under 66 ms) after both branches land.
+
+## Independent review 2026-12-31 · d38341e38d · indemma-reviewer (fresh agent, three looks)
+
+- reviewer: indemma-reviewer (fresh agent, three looks)
+- model: opus
+- day: 2026-12-31
+- sha: d38341e38d
+- verdict: land
+- check: frame_budget_smoke, kit_warmer_smoke, lighting_smoke, test_frame_scopes.py
+- measured: main-thread instructions a frame: standing 34.0 -> 32.0 M, walking 55.3 -> 47.2 M
+- remaining: the laptop walk after landing: median under 33 ms, 95 % under 66 ms
+- source: storage/perf/hud-first-1230/review-idle.md
+- recorded_by: 8378c501-9248-5fc2-ba5e-bacd848d9b91
