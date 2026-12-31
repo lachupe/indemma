@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 Found while building BAKE.240, by reading: side_kits.bounds() is a memo that swallows READ.add, so a piece's list depends on the worker's earlier pieces. About 25 side_first pieces showed such a list difference after a recompute. Evidence: storage/bake-improve-1230/w240/FINDINGS.md.
+
+## Note 2026-12-31
+
+The user, 31 December 2026, on this ticket ("A model change can go unnoticed"): "I'd implement this as a warning, max". So a piece whose stored list of model sizes differs never stops a package or bake; the rehearsal says it as a warning, and no bake is run for it.
