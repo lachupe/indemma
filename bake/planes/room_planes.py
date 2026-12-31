@@ -42,7 +42,7 @@ from bake.land import landform_field as lf
 from bake.shared import solver
 from bake.planes import word_cliffs
 from bake.land.water_course import map_course
-from bake.land.water_rules import BANK_STEP
+from bake.land.water_rules import BANK_STEP, WALK_CAP
 from bake.shared.grid import TUNING
 
 FACE_DROP = pf.FACE_DROP
@@ -89,8 +89,6 @@ BANK_WEIGHT_MOST = 1e3
 LOW_SPOT = 0.3
 BANK_WEIGHT_KEPT = 1e4
 KEPT_ORDERS = ("bank kept", "walk kept", "order kept")
-WALK_CAP = 4.6                  # a walked step's rise at most (relief_read's rough_step_max, Grid.LEVEL_HEIGHT), unless the story solve's
-                                # floors already step more there: the plane solve never makes a walked step steeper than both (redhorn_pass_smoke)
 WAY_IN_CAP = "way-in walk cap"  # a compass way into a miniature's land room steps WALK_CAP at most (FIX.798 step 4), an agreed wall's upper
                                 # room's too: the agreed wall frees its sides' walk caps (WALL_WALK), not its doorway (105535 into 119914)
 SET_IN_LEAST = 0.05             # cells: a set_in orders only the rooms sharing its side over this length (16291 touches 16350's

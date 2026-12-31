@@ -124,6 +124,11 @@ class Falls(unittest.TestCase):
         rooms[1]["exits"].append(("north", ["9"], []))
         self.assertEqual(reach_levels(rooms)["2"], 29.0)
 
+    def test_a_walk_already_over_a_bank_step_is_not_made_a_cliff(self):
+        rooms = stream([24.0, 29.0], "The stream flows east.") + [room("9", 8, 9, 32.0, "FIELD")]
+        rooms[1]["exits"].append(("north", ["9"], []))
+        self.assertEqual(reach_levels(rooms)["2"], 29.0)
+
     def test_a_way_down_from_the_water_is_not_turned_up(self):
         rooms = stream([24.0, 29.0], "The stream flows east.") + [room("9", 8, 9, 26.0, "FIELD")]
         rooms[1]["exits"].append(("down", ["9"], []))

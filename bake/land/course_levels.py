@@ -2,7 +2,7 @@ import collections
 
 import numpy as np
 
-from bake.land.water_rules import BANK_STEP
+from bake.land.water_rules import BANK_STEP, WALK_CAP
 from bake.shared.common import CLIMB_RISE_LEAST, COMPASS
 
 
@@ -80,10 +80,10 @@ def run_down_course(reaches, reach_of, rooms, course, banks, land, held):
             for j in map(str, targets):
                 if j in reach_of:
                     if reach_of[j] != k:
-                        holds += [(k, reach_of[j], -BANK_STEP), (reach_of[j], k, -BANK_STEP)]
+                        holds += [(x, y, -most) for most in (BANK_STEP, WALK_CAP) for x, y in ((k, reach_of[j]), (reach_of[j], k))]
                 elif j in land:
                     floors[("land", j)] = land[j]["f"]
-                    holds.append((k, ("land", j), -BANK_STEP))
+                    holds += [(k, ("land", j), -BANK_STEP), (k, ("land", j), -WALK_CAP)]
     lowered, left = cut_course({k: r["level"] for k, r in enumerate(reaches)},
                                {k: [banks[i] for i in r["rooms"] if i in banks] for k, r in enumerate(reaches)}, down,
                                keep={k for k, r in enumerate(reaches) if set(r["rooms"]) & (held or set())}, floors=floors, holds=holds)
