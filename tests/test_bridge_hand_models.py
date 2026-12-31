@@ -24,7 +24,7 @@ class BridgeHandModels(unittest.TestCase):
         bad = [k for k, v in self.rows.items() if v.get("model_origin") and not v.get("model") and not v.get("dropped_by_user")]
         self.assertEqual(bad, [], "a bridge row records a model_origin but has no model")
 
-    def test_the_white_bridge_of_lorien_stands_in_its_one_room(self):
+    def test_the_ornate_elven_bridge_stands_in_three_rooms_and_the_white_bridge_in_none(self):
         rooms = lambda model: {v["map_id"] for v in self.rows.values() if v.get("model") == model}
         self.assertEqual(rooms("br1219_elven_ornate"), {21954, 21966, 105228})
         self.assertEqual(rooms("lorien_stone_bridge"), set())

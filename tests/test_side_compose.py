@@ -654,6 +654,18 @@ class RoofRooms(unittest.TestCase):
         self.assertTrue(runs[0]["to_corner"] and runs[0]["left"] > 0.0)
         self.assertEqual(runs[1], runs[0])
 
+    def test_a_side_left_open_keeps_its_course_at_a_door_and_where_the_words_name_it(self):
+        for text, more in (("", {"door": {"names": ["", ""], "flags": []}}), ("A thick hedge stands to the west.", {})):
+            rooms = {"w": room(0, 0, "FOREST"), "c": room(1, 0, "CITY", text=text)}
+            way = opening("w", "east", "c", "west", **more)
+            runs = []
+            for stated in (frozenset(), frozenset({("c", "west")})):
+                world = pw.make_world(rooms)
+                world.update(plates={}, hand_open=stated)
+                runs.append(sc.compose(world, [way])["sides"][way["key"]]["enclosure"])
+            self.assertTrue(runs[0]["run"]["to_corner"] and runs[0]["run"]["left"] > 0.0, text)
+            self.assertEqual(runs[1], runs[0], text)
+
     def test_a_wood_seen_far_off_does_not_make_a_bare_field_an_enclosure(self):
         text = ("At low points in the landscape the horizon is limited to the surrounding grasses; on the high points one could see little\n"
                 "to break the unchanging plains other than the hazy shadow of a large forest far\nto the northwest.")

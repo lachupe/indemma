@@ -1458,6 +1458,19 @@ class WayIn(unittest.TestCase):
         self.assertTrue(all(p.u + p.ar <= g.L / 2.0 - 1.0 or p.u - p.ar >= g.L / 2.0 + 1.0 for p in walls))     # the middle stays open
         self.assertIn(self.KEY, result["entrances"])
 
+    def test_a_side_the_hand_leaves_open_keeps_the_way_through_a_kits_wall_where_the_hand_moved_it(self):
+        rooms, edges = way_in_map(piece="", file="")
+        way = {k: v for k, v in edges[0].items() if k != "door"}
+        way.update(closure_a={"kind": "none"}, portal=dict(way["portal"], face="a", hand_front={"along": 3.0}))
+        faces = {"a": {"room": "f", "frame": "world", "window": {"at": [0.0, 0.2], "width": 4.0}}, "b": {"room": "s", "frame": "space:s"}}
+        sides = []
+        for stated in (frozenset(), frozenset({("f", "east")})):
+            world = pw.make_world(rooms)
+            world.update(plates={}, hand_open=stated, way_sides={self.KEY: {"faces": faces}})
+            sides.append(sc.compose(world, [way, *edges[1:]])["sides"][self.KEY])
+        self.assertEqual((sides[0]["blocker"], sides[0]["entrance"]["at"]), (sk.KIT, [16.0, 8.2]))
+        self.assertEqual(sides[1], sides[0])
+
     def test_a_model_or_a_secret_keeps_the_field_wall(self):
         world = {"rooms": {"f": room(0, 0)}}
         self.assertEqual(sk.decide(world, way_in_map()[1][0]), "lay")
