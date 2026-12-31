@@ -1912,6 +1912,25 @@
    "state": "open"
   },
   {
+   "id": "side.house_wall_owner",
+   "sees": "which house, planned house, street plot, town's outer wall or wall named in words an outdoor side's house wall belongs to (a room built under the open sky and a side on the town ground alone are classes apart), and which stretch of the side it explains: a front into a house of another space is as long as that house's outer width (stated by hand, else its inside, never over one room; under a wall of the storey above that stands on it the house wall runs on beside it), stands on one level at its door's floor, and the rest of the side is closed by a fence or what the words name",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/wall_owners.py:WallOwners",
+   "record": "none (asked of data/world/edges.json.gz; the front's stretch and floor are in data/world/side_pieces.bin)",
+   "readers": [
+    "bake/side_pieces/side_portals.py",
+    "bake/tools/house_walls_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_wall_owners.py"
+   ],
+   "drawn_check": "bake/tools/house_walls_census.py reads the laid pieces of every outdoor side: walls past their house, two houses on one stretch, no owner, built under the open sky, town ground alone, steps along a house; built sides outside every place are only counted; tests/house_walls_ratchet.json names the sides that may stay, none may join",
+   "ticket": "FIX.2463",
+   "state": "open"
+  },
+  {
    "id": "side.variant",
    "sees": "which model of its mesh's family (data/props/side_families.json) a side piece draws: a fence by its rooms' desolation, then their people, then its course kind. Closed forest edges use one profile per edge key. Thorn styles select the thorn profile for closed forest and bramble courses. A hand line's model wins (ADR 0331)",
    "stage": "3 bake Python",

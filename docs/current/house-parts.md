@@ -855,3 +855,31 @@ wall's crest 1.2 m high, stone faces under a turfed top. Neither comes from `ass
 
 Every house part's triangles agree with their own normals (`tests/test_house_parts_winding.py` lists what remains), and the way through every gate
 `wall_kits.json` names is closed to both sides and above (`tests/test_gate_reveals.py`).
+
+## The house's wall on an open side
+
+A door in an open room's side, into a house of another space, stands in that house's own wall and no further
+(`bake/side_pieces/wall_owners.py`, FIX.2463). The wall is as long as the house's outer width: the width a hand states for the
+front, else the house's inside, never more than one room, as an inside may be larger than what stands on the street. It is laid
+only where the side already had a wall, holds its door, and stands level at the floor of the lane at that door, its foot down
+to the ground at both ends. Where the storey above has a house wall on the same line, standing on the front, the
+house's plain wall runs on beside the front as far as that wall does (`front_under()`, the rest's `bears`): nothing upstairs stands on
+air, and the doorway stays in the middle of its front, at its door. The rest of the side
+is closed by something people built (the user, 2026-12-31: "either fence, palisade or city wall - some humaine side"): what the
+room's words or `data/overlays/sides_hand.json` name, else a fence, never growth alone (`beside_front`, side_compose.py). Water, a
+drop that closes the side and rock or a bank the words name stay the barrier (`closed_already()`), a side stated open stays open, and
+no low town wall stands beside that fence;
+in a town that walls its open sides the wall that stands there stays as it is, windows too.
+A town's street beside a place with no roof (an arch beside a pavilion) wears no house wall past the line they share: the side is
+closed there as the town closes a side with nobody across, in Rivendell with its low garden wall (`past_an_open_neighbour()`, side_frames.py).
+
+`WallOwners.claims(room, side)` answers who owns a wall on any side in a place, with the stretch each owner explains;
+`judge(room, side, walls)` compares that with the walls laid: `owned`, `too_long`, `two_owners`, `no_owner`, or one of two
+classes apart (FIX.2468). `built_open` is a wall nobody claims that a room under the open sky raises by being a building itself, by
+its look or by a style a hand gave a garden or terrace; it is never right by rule and counts as a side without an owner in the ratchet.
+`town_ground` is a side that rests on the town ground alone. Two more owners are named: `ring`, the outer wall of a town that has one
+(a city street's closed side with no room and no longer run of the ring beyond it, on the main storey or where the room's words name
+the city wall, and never a wall the room raises by being a building itself), and `street_plot`, a house planned in `data/house_kit/street_plots.json`, which owns the width
+`RoomTown.street_plot()` draws it with on the side it stands on: the lot less `inset_m` at each end, 85 percent of that unless the plot says `fill`. `python3 -m bake.tools.house_walls_census --list too_long` lists the sides of a
+baked world; the census also counts the built sides under the open sky outside every place, as a report and not in the ratchet. `tests/house_walls_ratchet.json` names the sides that stood wrong when it was written; a side may leave it and none
+may join; its `kept` lists the walls the room texts own. A side without an owner is a finding, never opened by rule. Fences, rails, garden walls and earth banks do not count.

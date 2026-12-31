@@ -1775,11 +1775,11 @@ def covered_on(g, towers, v=0.0, past=0.0):
 def own_course(kind, own_stones, before):
     """Whether a side's own candidates `own_stones` are its town's course already, so a ring of `kind` (`before`, its stones) is not laid beside it:
     mostly the ring's own mesh, or for a low wall the drystone course of a people without a low wall of their own make
-    (side_compose.low_town_walls())."""
+    (side_compose.low_town_walls()) or a fence."""
     from bake.side_pieces.side_compose import TOWN_EDGE_KINDS
     own = Counter(str(p.mesh) for p in own_stones if not str(p.mesh).startswith("kit:")).most_common(1)
     return bool(own) and own[0][0] in {str(p.mesh) for p in before} \
-        or kind == LOW_WALL and any(p.kind == TOWN_EDGE_KINDS[LOW_WALL][1] for p in own_stones)
+        or kind == LOW_WALL and any(p.kind in (TOWN_EDGE_KINDS[LOW_WALL][1], "fence") for p in own_stones)
 
 
 def place_rings(P, R, stones_of, world, city, held, why, counts, extra=None):
@@ -1808,7 +1808,7 @@ def place_rings(P, R, stones_of, world, city, held, why, counts, extra=None):
         if not before and (row.get("wet") or row["kind"] in YIELDING and not row["gate"]):
             row["why"] = "water" if row.get("wet") else "bridge" if row.get("bridge_held") else "no ground"
             continue
-        if before and row["kind"] in YIELDING and not row["gate"] and own_course(row["kind"], own_stones, before):
+        if before and row["kind"] in YIELDING and not row["gate"] and (e.get("bears") or own_course(row["kind"], own_stones, before)):
             result["laid"].append(key)
             continue
         if row["kind"] in YIELDING and row["gate"] and key not in city:

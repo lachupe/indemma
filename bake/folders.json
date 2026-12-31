@@ -1394,6 +1394,7 @@
     "bake.side_pieces.tree_heights",
     "bake.side_pieces.walk_line",
     "bake.side_pieces.walk_step",
+    "bake.side_pieces.wall_owners",
     "bake.side_pieces.way_clear",
     "bake.side_pieces.way_mouths",
     "bake.side_pieces.yard_kinds"
@@ -2096,6 +2097,7 @@
   "bake.verification.way_rules",
   "bake.verification.world_rules",
   "bake.tools.vertical_ways_census",
+  "bake.tools.house_walls_census",
   "bake.tools.walk_depth",
   "bake.tools.wall_owners_census",
   "bake.tools.water_moves",

@@ -35,6 +35,7 @@ import os
 import struct
 import sys
 from collections import Counter, defaultdict
+from itertools import pairwise
 
 import numpy as np
 
@@ -509,9 +510,30 @@ def keep_own_inside(rest):
             rest["kit_" + built] = dict(rest["kit_" + built], inner=True)
 
 
-def wears_the_houses_wall(edge, f, held):
-    face, across = edge.get("kit_" + f) or {}, edge.get("kit_" + ("b" if f == "a" else "a")) or {}
-    return bool(across.get("roofed")) and not face.get("roofed") and bool(face.get("of")) and face["of"] not in held
+def both_kits(edge, f):
+    return edge.get("kit_" + f) or {}, edge.get("kit_" + ("b" if f == "a" else "a")) or edge.get("kit_across") or {}
+
+
+def wears_the_houses_wall(edge, f, held, town=None):
+    face, across = both_kits(edge, f)
+    house = face.get("of") or (not town and face.get("fronts"))
+    return bool(across.get("roofed")) and not face.get("roofed") and bool(house) and house not in held
+
+
+def carries(edge, k):
+    return sorted(corner[1 - k] for corner in edge.get("carries") or ())
+
+
+def cut_at(low, high, ends):
+    at = [low, *sorted(end for end in ends if low + REST_LEAST < end < high - REST_LEAST), high]
+    return list(pairwise(at))
+
+
+def past_an_open_neighbour(edge, f):
+    face, across = both_kits(edge, f)
+    alone = (edge.get("runs_" + f) or {}).get("") or {}
+    street = (alone.get("side") or {}).get("place") == "town" and not face.get("roofed")
+    return alone.get("still") if street and face.get("inner") and across and not across.get("roofed") else None
 
 
 def stated_open(faces_left):
@@ -538,8 +560,15 @@ def rest_edge(key, line, low, high, faces_left, town=None):
         f = "a" if face.get("a") == room and face.get("dir_a") == side else "b"
         rest.update({to: room, "dir_" + to: side})
         names = ("kit", "closure", "outdoors")
-        if wears_the_houses_wall(face, f, [room for room, _, _ in faces_left]):
+        alone = past_an_open_neighbour(face, f) if len(faces_left) == 1 else None
+        borne = carries(face, k)
+        under = bool(borne) and borne[0] - REST_LEAST <= low and high <= borne[1] + REST_LEAST
+        if under:
+            rest["bears"] = True
+        if alone or (not under and wears_the_houses_wall(face, f, [room for room, _, _ in faces_left], town)):
             names = ("closure", "outdoors")
+            if face.get("front_door") or face["kit_" + f].get("fronts"):
+                rest["beside_front"] = True
             if (face.get("kit_" + f) or {}).get("culture"):
                 rest["culture_" + to] = face["kit_" + f]["culture"]
             rail = (face.get("kit_" + f) or {}).get("hand_rail")
@@ -547,7 +576,7 @@ def rest_edge(key, line, low, high, faces_left, town=None):
                 rest["kit_" + to] = {"cause": "stone", "family": "worked", **{k: v for k, v in face["kit_" + f].items() if k == "culture"}, **rail}
         for name in names:
             if face.get(name + "_" + f) is not None:
-                rest[name + "_" + to] = face[name + "_" + f]
+                rest[name + "_" + to] = alone if alone and name == "closure" else face[name + "_" + f]
     if town and not (rest.get("kit_a") or rest.get("kit_b")):
         plain, low = town["face"], town["low"].get(key)
         said = stated_open(faces_left)
@@ -634,7 +663,8 @@ def rests(here, rects, edges, deck=0, city=frozenset(), town=None):
             if any(o not in here for x in own for o in (x[2].get("a"), x[2].get("b")) if o in rects):
                 continue
             spans = [(lo, hi) for lo, hi, _ in own] + [(lo, hi) for lo, hi, d, o in lines.get((k, line[k][p[k]]), ()) if d == deck and not under(here, rid, o)]
-            for lo, hi in uncovered(p[1 - k], q[1 - k], spans):
+            ends = [end for x in own for end in carries(x[2], k)]
+            for lo, hi in (part for left in uncovered(p[1 - k], q[1 - k], spans) for part in cut_at(*left, ends)):
                 bare[(k, line[k][p[k]])].append((lo, hi, (rid, side, return_face(mine, rid, side, own[0][2])), p[k]))
     out = []
     for (k, _), left in bare.items():
