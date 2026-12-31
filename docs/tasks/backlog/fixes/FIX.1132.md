@@ -15,6 +15,8 @@ track: "Bugfixing"
 landed: "59f4e269280e 2026-12-31"
 stage: "live"
 stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1132 names FIX.1129; say whose request it is with task_index.py set FIX.1132 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 a room the client cannot find in the map is listed once with its server id"
+requests: []
+dropped_requests: ["FIX.1129"]
 ---
 
 # FIX.1132 — Halls of Mandos (and other rooms added since the community maps) are not in our map; the client falls back to room 1187
@@ -69,3 +71,7 @@ Part one landed 2026-12-24 (9f574f199c): the client lists every room it cannot f
 ## Note 2026-12-30
 
 Review 318 (30 Dec): both acceptance lines are met, may close. The landed commit 9f574f199c names it with Refs only; the next Bugfixing landing carries its Fixes trailer.
+
+## Request link 2026-12-31
+
+The text only says the fault was found during FIX.1129's live test; it is no request of that ticket. (requests none. dropped FIX.1129, which held requests of its own that are not settled there)
