@@ -12,9 +12,10 @@ fast_check: "python3 -m unittest tests.test_rivendell_wall_sides tests.test_spec
 deep_check: "bake and pictures of the named rooms"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
 stage: "handed-over"
-branch: "fix/walls-rivendell-1231@4115760ebc"
+branch: "fix/walls-rivendell-1231"
 worktree: "mume3d-hk-rivendell"
-assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-rivendell", "branch": "fix/walls-rivendell-1231@4115760ebc", "started": "2026-12-31T15:15:55Z"}
+stage_note: "test of one canvas at 8003 south; lands together with fix/bedroom-post-103763-1231"
+assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-rivendell", "branch": "fix/walls-rivendell-1231", "started": "2026-12-31T16:04:11Z"}
 ---
 
 # MAPEDIT.1834 — Rivendell: railings, hedges, a field wall and timber fronts where house walls belong to no building
