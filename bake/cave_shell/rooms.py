@@ -372,6 +372,7 @@ class Place:
     under_open: list = field(default_factory=list)
     stepped: list = field(default_factory=list)
     banks: tuple = ()
+    caves: dict = field(default_factory=dict)   # the banks that are cave rooms of their own storey, as they are there (seen_from())
 
     def open_over(self, storey):
         """The rectangles (x0, y0, x1, y1, in units) where a void on `storey` or above it opens the column down through `storey`: down to the
@@ -436,18 +437,22 @@ def spans_water(place, over, storey):
 
 
 def level_with(place, r, o):
-    """Whether a way between shell room `r` and room `o` is walked on one level: the map gives them one storey, or `o` is a built room whose
-    floor lies less than half a storey from `r`'s, whatever storey the map gives it. Asked of each way: a bank stood on `r`'s storey for
-    another room's way (seen_from()) is no nearer to `r`. A bridge over the water of `r`'s storey is over it, never beside it."""
+    """Whether a way between shell room `r` and room `o` is walked on one level: the map gives them one storey, or `o`'s floor lies less
+    than half a storey from `r`'s, whatever storey the map gives it. Of two cave rooms of different storeys one must be open water: over
+    dry rock neither storey is drawn with the other (sights()). Asked of each way: a bank stood on `r`'s storey for another room's way
+    (seen_from()) is no nearer to `r`. A bridge over the water of `r`'s storey is over it, never beside it."""
     if o.storey == r.storey and o.id not in place.banks:
         return True
-    return not o.shell and abs(over_base(o, r.storey) - r.floor) < LEVEL / 2.0 and not spans_water(place, o, r.storey)
+    cave = place.caves.get(o.id, o)
+    if cave.shell and not (open_water(r) or open_water(cave)):
+        return False
+    return abs(over_base(o, r.storey) - r.floor) < LEVEL / 2.0 and not spans_water(place, o, r.storey)
 
 
 def seen_from(place, storey):
-    """`place` as the rock of `storey` meets it: a built room of another storey that a way of one of the storey's rooms leads into on one level
-    (level_with()) stands on `storey`, its floor as high as it is. A way that ends on its own outside cell (place.outside) leads into none.
-    The place itself where there is none."""
+    """`place` as the rock of `storey` meets it: a room of another storey that a way of one of the storey's rooms leads into on one level
+    (level_with()) stands on `storey`, its floor as high as it is, as a built room does: a cave room's own rock and ways are its own
+    storey's. A way that ends on its own outside cell (place.outside) leads into none. The place itself where there is none."""
     level = [(k, step, other) for k, step, _way, other in place.stubs] + [(k, step, other) for k, step, _side, other in place.secrets]
     beside = {}
     for k, step, other in level:
@@ -455,12 +460,15 @@ def seen_from(place, storey):
         if place.rooms[k].storey != storey or o is None or o.storey == storey or (k, (int(step[0]), int(step[1]))) in place.outside:
             continue
         if end_of(place, k, other, step) != OUT_END:
-            beside[o.id] = replace(o, storey=storey, floor=over_base(o, storey))
+            beside[o.id] = replace(o, storey=storey, floor=over_base(o, storey), owner="built")
     if not beside:
         return place
     seen = copy.copy(place)
     seen.rooms = {k: beside.get(k, room) for k, room in place.rooms.items()}
     seen.banks = tuple(sorted(beside))
+    seen.caves = {k: place.rooms[k] for k in seen.banks if place.rooms[k].shell}
+    seen.stubs = [way for way in place.stubs if way[0] not in beside]
+    seen.secrets = [way for way in place.secrets if way[0] not in beside]
     return seen
 
 
@@ -468,16 +476,16 @@ ROOM_END, OPEN_END, OUT_END = "room", "open", "out"
 
 
 def end_of(place, k, other, step):
-    """What the way out of shell room `k` across its side `step` (dx, dy) to room `other` ends in: ROOM_END a built room across that side,
-    OPEN_END a room under the open sky across it, of the frame or the outside cell of a way out of the frame (place.outside,
-    shell_rock.frame_ways_out()), OUT_END where nothing lies across that side (a void, a room of the frame not across it, a way out
-    whose outside cell a room of the frame holds): the way ends blind past the side."""
+    """What the way out of shell room `k` across its side `step` (dx, dy) to room `other` ends in: ROOM_END a built room or a cave room of
+    another storey across that side, OPEN_END a room under the open sky across it, of the frame or the outside cell of a way out of the
+    frame (place.outside, shell_rock.frame_ways_out()), OUT_END where nothing lies across that side (a void, a room of the frame not across
+    it, a way out whose outside cell a room of the frame holds): the way ends blind past the side."""
     r, o = place.rooms[k], place.rooms.get(str(other))
     if (k, (int(step[0]), int(step[1]))) in place.outside:
         return OPEN_END
     if o is None:
         return OUT_END
-    if o.shell or not level_with(place, r, o) or o in place.voids:
+    if (o.shell and o.storey == r.storey) or not level_with(place, r, o) or o in place.voids:
         return OUT_END
     side = shared_side(r, o)
     if side is None or step_to(r, side) != (int(step[0]), int(step[1])):

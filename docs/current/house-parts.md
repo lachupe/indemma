@@ -264,6 +264,9 @@ What a kit cannot say, because it dresses all walls alike and shares its corner 
 | `town_knife_wall` | the north wall of the Humble Workshop 11580 |
 | `town_blue_tapestry` | the east wall of the Waiting Room 11568 |
 | `town_blood_streaks` | the walls of the Black Blood Alley 11515 and 11500: streaks without a backing |
+| `town_damp_cracked_low`, `_tall`, `_wide` | the Muddy Cellar 93650: broken patches of damp with fine cracks and a little mould, without a backing. Each patch is parted at the joints of the wall stones behind it and starts from their own colours, so it fits only its place on the wall |
+| `town_mould_spread`, `_climbing`, `_scattered` | the Small Laboratory 93834: scattered patches of discoloured mould on the mortar, without a backing. Made like the damp, only weaker and slightly greener: parted at the joints and coloured from the wall stones behind, so each fits only its place on the wall |
+| `town_seepage_forked`, `_single`, `_row` | the Hall of the Assassins 11639: hairline cracks with narrow trickles of water below them, without a backing, parted and coloured like the damp. All nine are modelled once each, since a hand line can neither mirror nor turn a piece on its wall |
 | `town_weapon_heap` | the north-east corner of a Small Yard 11555 |
 | `town_armour_wall` | the wall behind the counter of the Armoury 11497 |
 | `town_drain_pipe` | the south wall of the channel under Tharbad's East Gate 11590, sewage falling from it to the water |

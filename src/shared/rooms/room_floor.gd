@@ -85,6 +85,15 @@ static func cuts_down(map: MapCatalogue, room: String, patch: Dictionary) -> boo
 		return false
 	return not (ImportedPieces.way_head(str((patch.get("way_models", {}) as Dictionary).get("down", ""))) or space_head(map, room, "down"))
 
+func open_run() -> Variant:
+	var patch: Dictionary = overlay.resolve(catalogue, id) if overlay != null else {}
+	if not down_hole_anchor(patch).is_empty():
+		return null
+	var downs: Array[String] = ["down"]
+	var way: Dictionary = TypedRead.dict(TypedRead.dict(RoomAnchors.placed_ways(catalogue, id, downs), "down"), "ground_way")
+	var lower: String = TypedRead.text(way, "lo") if TypedRead.text(way, "hi") == id else TypedRead.text(way, "hi")
+	return WayShape.local_points(catalogue.layout, id, StairRun.run_of(catalogue.layout, lower, way))
+
 func stair_hole(patch: Dictionary) -> Rect2:
 	var anchor: Dictionary = down_hole_anchor(patch)
 	return run_hole(patch) if anchor.is_empty() else RoomSpots.hole_rect(anchor)
@@ -333,6 +342,7 @@ func lay(colour: Color, terrain_type: int, height: float, roads: bool, lift: flo
 					holes.append(water_cut(street, layout.rect_in(below, frame)))
 		if down_hole.has_area():
 			holes.append(down_hole)
+	metas[StairRun.IN_FLOOR] = null if height != 0.0 or not down_hole.has_area() else open_run()
 	if height == 0.0 and not relief.is_empty():
 		input["relief"] = relief
 		input["holes"] = holes
