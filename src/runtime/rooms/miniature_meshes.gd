@@ -13,6 +13,7 @@ class Part:
 	var placed: Transform3D
 	var source: Material
 	var shrink: float = 1.0
+	var body: int = -1
 	var scene: PackedScene = null
 	var entry: Dictionary = {}
 
@@ -42,6 +43,7 @@ class Sheet:
 	var tangents := PackedFloat32Array()
 	var uvs := PackedVector2Array()
 	var rows: Array[Array] = []
+	var bodies := PackedInt32Array()
 	var arrays: Array = []
 	var levels: Dictionary = {}
 
@@ -83,7 +85,7 @@ static func sheets_of(parts: Array[Part]) -> Array[Sheet]:
 		if not sheets.has(key):
 			sheets[key] = Sheet.new()
 			sheets[key].source = part.source
-		lay(sheets[key], arrays, part.placed, steps)
+		lay(sheets[key], arrays, part.placed, steps, part.body)
 	var laid: Array[Sheet] = []
 	for sheet: Sheet in sheets.values():
 		press(sheet)
@@ -144,7 +146,7 @@ static func file_mesh(part: Part) -> ArrayMesh:
 	root.free()
 	return mesh
 
-static func lay(sheet: Sheet, arrays: Array, placed: Transform3D, steps: Array[Step]) -> void:
+static func lay(sheet: Sheet, arrays: Array, placed: Transform3D, steps: Array[Step], body: int) -> void:
 	var points: PackedVector3Array = placed * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
 	var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT] if arrays[Mesh.ARRAY_TANGENT] != null else PackedFloat32Array()
@@ -162,6 +164,7 @@ static func lay(sheet: Sheet, arrays: Array, placed: Transform3D, steps: Array[S
 			if slots[from] < 0:
 				slots[from] = sheet.points.size()
 				sheet.points.append(points[from])
+				sheet.bodies.append(body)
 				if not normals.is_empty():
 					sheet.normals.append((upright * normals[from]).normalized())
 				if not tangents.is_empty():
@@ -197,6 +200,7 @@ static func mesh_of(sheet: Sheet) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	GpuReadback.add_surface(mesh, Mesh.PRIMITIVE_TRIANGLES, sheet.arrays, [], sheet.levels)
 	mesh.surface_set_material(0, sheet.source)
+	mesh.set_meta(SettlementHouses.BODIES, sheet.bodies)
 	return mesh
 
 static func step_keys(sheet: Sheet) -> Array[float]:

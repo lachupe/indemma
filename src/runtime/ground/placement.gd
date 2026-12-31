@@ -167,15 +167,17 @@ const STEEP_SPAN: float = 1.5
 ## land (the Bree icon floated 0.8 over the land round it, rules_build_smoke, 2026-10-29). `node` turns about the vertical only.
 ## Returns the most a vertex was moved. A foot of rock (is_foot()) is left.
 static func drape(node: Node3D, pieces: Array[MeshInstance3D], ground: Callable, middle: float, limited: bool = false,
-		joined: bool = false) -> float:
+		joined: bool = false, taken: Callable = Callable()) -> float:
+	SettlementHouses.unstand(pieces)
 	var most: float = 0.0
 	var readings: Dictionary[Vector2i, float] = {}
 	var down: float = own_ground(node, pieces)
 	var up: Vector3 = node.basis.inverse() * Vector3.UP
 	var under: Rect2 = drape_extent(node, pieces)
 	var land: PackedFloat32Array = land_under(under, ground) if limited else PackedFloat32Array()
-	if not joined and span_of(land) > STEEP_SPAN:
-		var moved: float = SettlementHouses.stand(node, pieces, ground)
+	var steep: bool = span_of(land) > STEEP_SPAN
+	if not joined and (steep or SettlementHouses.tight(under, taken)):
+		var moved: float = SettlementHouses.stand(node, pieces, ground, steep, taken)
 		if is_finite(moved):
 			node.set_meta(DRAPED, moved)
 			return moved

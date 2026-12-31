@@ -229,10 +229,15 @@ these rows use are built by `tools/house_lab/outside_parts.py`. The pieces of a 
 Each is drawn from the coarsest of its own levels that lies within `MiniatureMeshes.UNSEEN` metres of the full mesh at the
 miniature's size, and the coarser levels stay for the distance. The measured distances are in `data/render/miniature_levels.json`,
 written by `python3 tools/house_lab/miniature_levels.py` after a piece or a row changes. A house of a row picks its level the same way.
-Bending an outside to the land keeps its levels (`Placement.drape()`). An installed village of one body whose land is too
-steep to bend (`STEEP_SPAN`) loses its slab and stands its houses upright (`SettlementHouses`). No house is left out: where the land under one is higher than
-`HIDES` of it, the whole village shrinks toward its front and slides along it to the part of the footprint that holds them all, and never so small that a door
-half a house high is under half a figure. Where no size does that, the houses show over the high side of their land and a warning says so. The installed pieces of a row draw at most 60,000 triangles,
+Bending an outside to the land keeps its levels (`Placement.drape()`). A village or camp whose land is too steep to bend
+(`STEEP_SPAN`), or on whose footprint water or another room lies (`ModelFooting.taken_round()`; the rooms its own ways come
+from do not count), is not bent (`SettlementHouses`). An installed village of one body loses its slab and stands its houses
+upright. A composed row stands every piece and poured house as built, rigid, its edge and gates with them; only its flat
+pieces, the paths, lie on the land. No house is left out: where the land under one is higher than `HIDES` of it, or one stands
+in taken room, the whole village shrinks toward its front and slides along it to the part of the footprint that holds them
+all, and never so small that a door half a house high is under half a figure (`Grid.FIGURE_HEIGHT`). Shrinking or sliding that
+gains nothing is not done. Where no size fits, the houses show over the high side of their land and a warning says so. The
+installed pieces of a row draw at most 60,000 triangles,
 its kit houses come on top, and a kit house's door opens on free ground.
 
 A fence piece is narrower than it is tall or about square. A model of the fence family far longer than that would be pressed

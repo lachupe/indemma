@@ -178,7 +178,7 @@ func check_too_steep() -> void:
 	var icon: PortalIcon = settlement(PackedFloat32Array([-HOUSE_SIDE, HOUSE_SIDE]))
 	Placement.drape(icon, icon.pieces, Callable(self, "too_steep"), 0.0, true)
 	var corners: PackedVector3Array = drawn(icon)
-	check(corners.size() == 36 * 2, "No house is left out where the land is too steep: %d corners" % corners.size())
+	check(corners.size() == 30 * 2, "No house is left out where the land is too steep: %d corners" % corners.size())
 	for side: float in [-HOUSE_SIDE, HOUSE_SIDE]:
 		var middle: Vector3 = icon.transform * Vector3(side, 0.0, side * 0.5)
 		var box := AABB()
@@ -194,6 +194,78 @@ func check_too_steep() -> void:
 			"The house at %.0f shows over the high side of its land: %.3f" % [side, box.position.y])
 	icon.free()
 	check_squeezed()
+	check_taken()
+	check_composed()
+
+func beside(at: Vector3) -> bool:
+	return at.z > 0.5
+
+func check_taken() -> void:
+	var icon: PortalIcon = settlement(PackedFloat32Array([-HOUSE_SIDE, HOUSE_SIDE]))
+	Placement.drape(icon, icon.pieces, Callable(self, "gentle"), 0.0, true, false, Callable(self, "beside"))
+	var corners: PackedVector3Array = drawn(icon)
+	var box := AABB(corners[0], Vector3.ZERO)
+	for corner: Vector3 in corners:
+		box = box.expand(corner)
+	check(corners.size() == 30 * 2 and box.end.z <= 0.5, "The village leaves the room a neighbour takes on gentle land: %d corners, %.2f" % [
+		corners.size(), box.end.z])
+	icon.free()
+
+func made_of(boxes: Array[AABB]) -> ArrayMesh:
+	var box := BoxMesh.new()
+	var vertices := PackedVector3Array()
+	var indices := PackedInt32Array()
+	var arrays: Array = []
+	for each: AABB in boxes:
+		box.size = each.size
+		arrays = box.get_mesh_arrays()
+		var first: int = vertices.size()
+		for vertex: Vector3 in arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+			vertices.append(vertex + each.get_center())
+		for index: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
+			indices.append(first + index)
+	var whole: Array = []
+	whole.resize(Mesh.ARRAY_MAX)
+	whole[Mesh.ARRAY_VERTEX] = vertices
+	whole[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	GpuReadback.add_surface(mesh, Mesh.PRIMITIVE_TRIANGLES, whole)
+	return mesh
+
+func composed() -> PortalIcon:
+	var mesh: ArrayMesh = made_of([AABB(Vector3(-HOUSE_SIDE, 0.0, -2.0) - HOUSE * Vector3(0.5, 0.0, 0.5), HOUSE),
+		AABB(Vector3(HOUSE_SIDE, 0.0, 2.0) - HOUSE * Vector3(0.5, 0.0, 0.5), HOUSE)])
+	var each: int = floori((GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 2.0)
+	var ids := PackedInt32Array()
+	for index: int in range(each * 2):
+		ids.append(0 if index < each else 1)
+	mesh.set_meta(SettlementHouses.BODIES, ids)
+	var icon := PortalIcon.new()
+	root.add_child(icon)
+	icon.add_piece(mesh, Transform3D.IDENTITY, StandardMaterial3D.new(), "Camp")
+	var poured: MeshInstance3D = icon.add_piece(made_of([AABB(Vector3(-1.0, 0.0, -1.0), Vector3.ONE * 2.0)]),
+		Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 4.0)), StandardMaterial3D.new(), "Camp")
+	poured.set_meta(SettlementHouses.BODY, 2)
+	return icon
+
+func check_composed() -> void:
+	var icon: PortalIcon = composed()
+	var built: Mesh = icon.pieces[0].mesh
+	var pose: Transform3D = icon.pieces[1].transform
+	Placement.drape(icon, icon.pieces, Callable(self, "steep"), 0.0, true)
+	var stood: PackedVector3Array = GpuReadback.arrays(icon.pieces[0].mesh, 0)[Mesh.ARRAY_VERTEX]
+	var whole: PackedVector3Array = GpuReadback.arrays(built, 0)[Mesh.ARRAY_VERTEX]
+	check(stood.size() == whole.size(), "A composed outside keeps every piece: %d of %d vertices" % [stood.size(), whole.size()])
+	var half: int = floori(whole.size() / 2.0)
+	for start: int in [0, half]:
+		var moved := AABB(stood[start], Vector3.ZERO)
+		for index: int in range(start, start + half):
+			moved = moved.expand(stood[index])
+		var size: float = moved.size.x / HOUSE.x
+		check((moved.size - HOUSE * size).length() < 0.01 and size <= 1.001, "A piece of a composed outside is shrunk alike and not bent: %s" % moved.size)
+	Placement.drape(icon, icon.pieces, Callable(self, "gentle"), 0.0, true)
+	check(icon.pieces[1].transform.is_equal_approx(pose), "On gentle land again a poured house stands where it was poured")
+	icon.free()
 
 func shelf(at: Vector3) -> float:
 	return 4.0 * maxf(at.z - 0.5, 0.0)
@@ -202,11 +274,11 @@ func check_squeezed() -> void:
 	var icon: PortalIcon = settlement(PackedFloat32Array([-HOUSE_SIDE, HOUSE_SIDE]))
 	Placement.drape(icon, icon.pieces, Callable(self, "shelf"), 0.0, true)
 	var corners: PackedVector3Array = drawn(icon)
-	check(corners.size() == 36 * 2, "Both houses stand in the part of the room that holds them: %d corners" % corners.size())
+	check(corners.size() == 30 * 2, "Both houses stand in the part of the room that holds them: %d corners" % corners.size())
 	var box := AABB(corners[0], Vector3.ZERO)
 	for corner: Vector3 in corners:
 		box = box.expand(corner)
-	var least: float = SettlementHouses.DOOR_OF_FIGURE * EntityView.HEIGHT / (SettlementHouses.DOOR_OF_HOUSE * HOUSE.y)
+	var least: float = SettlementHouses.DOOR_OF_FIGURE * Grid.FIGURE_HEIGHT / (SettlementHouses.DOOR_OF_HOUSE * HOUSE.y)
 	check(absf(box.size.y - HOUSE.y * least) < 0.01, "The village shrinks, both houses alike and upright on flat land: %s" % box.size)
 	check(box.end.z <= 0.5, "The village moved off the steep land: %.2f" % box.end.z)
 	icon.free()

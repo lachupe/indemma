@@ -5597,10 +5597,10 @@
     {
      "pattern": "(FIGURE_HEIGHT|DEFAULT_HEIGHT)\\s*(:\\s*\\w+)?\\s*=\\s*1\\.[78]",
      "allow": [
-      "src/runtime/bodies/entity_view.gd"
+      "src/shared/core/grid.gd"
      ],
      "known": [],
-     "removed_by": "FIX.805 (EntityView.HEIGHT the one person height; picking reads the drawn height, FigurePick.drawn_height)"
+     "removed_by": "FIX.805 (Grid.FIGURE_HEIGHT the one person height, which EntityView.HEIGHT reads; picking reads the drawn height, FigurePick.drawn_height)"
     }
    ],
    "guards": [

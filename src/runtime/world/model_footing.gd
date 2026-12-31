@@ -18,6 +18,7 @@ const SETTLED: Array[String] = ["town", "village"]
 const DRAPED_MARKERS: Array[String] = ["path"]
 ## The least air under a model on a room's floor (a rim, a mouth against a side) that gets a foot.
 const FOOT_LEAST: float = 0.5
+const TAKEN_WITHIN: float = 0.5
 ## The farthest a model is moved to get off water.
 const MOVE_LIMIT: float = 8.0
 ## The widest model that is moved off water.
@@ -359,6 +360,29 @@ static func wet_at(layout: MapLayout, at: Vector3, origin: Vector3i) -> bool:
 	if uv.x < 0.0 or uv.y < 0.0 or uv.x >= 1.0 or uv.y >= 1.0:
 		return false
 	return LandClasses.is_water(image.get_pixel(int(uv.x * image.get_width()), int(uv.y * image.get_height())))
+
+static func taken_round(root: LocalSpaceRoot, origin: Vector3i) -> Callable:
+	var layout: MapLayout = root.catalogue.layout
+	var outside: String = root.outside_room()
+	if not may_drop(root) or outside.is_empty() or layout.frame_of(outside) != MapLayout.WORLD:
+		return Callable()
+	var own := PackedStringArray([outside])
+	for way: Dictionary in layout.portals_of(root.space):
+		own.append(str(way["room"]))
+	var level: int = layout.cell_of(outside).z
+	var placed: Transform3D = root.transform
+	return func(local: Vector3) -> bool: return taken_at(layout, placed * local, origin, level, own)
+
+static func taken_at(layout: MapLayout, at: Vector3, origin: Vector3i, level: int, own: PackedStringArray) -> bool:
+	if wet_at(layout, at, origin):
+		return true
+	var spot: Vector2 = Vector2(at.x, -at.z) / Grid.SIZE + Vector2(origin.x, origin.y)
+	for across: int in range(-1, 2):
+		for along: int in range(-1, 2):
+			for id: Variant in layout.rooms_at(MapLayout.WORLD, Vector3i(roundi(spot.x) + across, roundi(spot.y) + along, level)):
+				if not str(id) in own and layout.rect_of(str(id)).grow(-TAKEN_WITHIN / Grid.SIZE).has_point(spot):
+					return true
+	return false
 
 ## Moves the model off water (the user, 2026-10-17: 8278's portal stood on the new river and hid it): to the nearest spot
 ## within MOVE_LIMIT, in ways_off(), where none of its points is wet. Returns the distance moved, 0 where it stood dry
@@ -838,7 +862,8 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 		meta["floor"] = on_floor
 		icon.set_meta(Placement.META, meta)
 	if settled:
-		Placement.drape(icon, icon.pieces, where.ground, middle, icon.kind not in DRAPED_MARKERS, icon.kind == "town")
+		var taken: Callable = taken_round(root, origin) if icon.kind in SETTLED else Callable()
+		Placement.drape(icon, icon.pieces, where.ground, middle, icon.kind not in DRAPED_MARKERS, icon.kind == "town", taken)
 	var foot: float = float(placed["foot"])
 	# A front the bake stood raises no foot: the bake owns the land under it (a hole is the bake's to fill, not a grey crag of the game's).
 	# A way-in model, seated or not, raises none either (`entrance`: its base is already at the lowest land, Placement no_foot).

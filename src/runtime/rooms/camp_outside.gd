@@ -20,7 +20,10 @@ static func stand(icon: PortalIcon, record: Dictionary) -> bool:
 		var spec: Dictionary = TypedRead.dict_of(houses[index])
 		var ahead: OutsideHouse = icon.houses_ahead[index] if index < icon.houses_ahead.size() else null
 		var at: Array = TypedRead.arr(spec, "at")
+		var before: int = icon.pieces.size()
 		house(icon, TypedRead.text(spec, "design"), Vector2(TypedRead.num_of(at[0]), TypedRead.num_of(at[1])), TypedRead.num(spec, "turn"), TypedRead.num(spec, "scale"), MiniatureMeshes.UNSEEN, ahead)
+		for added: int in range(before, icon.pieces.size()):
+			icon.pieces[added].set_meta(SettlementHouses.BODY, TypedRead.arr(row, "pieces").size() + index)
 	for mesh: Mesh in outside_meshes(str(record.get("id", "")), row):
 		var source: Material = mesh.surface_get_material(0)
 		var view: MeshInstance3D = icon.add_piece(mesh, Transform3D.IDENTITY, icon.model_material(source), "Camp")
@@ -77,7 +80,7 @@ static func parts_of(piece: String) -> Array[Array]:
 			found[at][3] = named
 	return found
 
-static func seated(spec: Dictionary) -> Array[MiniatureMeshes.Part]:
+static func seated(spec: Dictionary, body: int) -> Array[MiniatureMeshes.Part]:
 	var piece: String = TypedRead.text(spec, "piece")
 	var found: Array[Array] = parts_of(piece)
 	var parts: Array[MiniatureMeshes.Part] = []
@@ -101,6 +104,7 @@ static func seated(spec: Dictionary) -> Array[MiniatureMeshes.Part]:
 	for each: Array in found:
 		var part := MiniatureMeshes.Part.new(piece, str(each[3]) if each[3] != "" else MiniatureMeshes.BODY, each)
 		part.placed = seat * part.placed
+		part.body = body
 		part.shrink = maxf(stretch.x, maxf(stretch.y, stretch.z))
 		parts.append(part)
 	return parts
@@ -110,8 +114,9 @@ static func outside_meshes(id: String, row: Dictionary) -> Array:
 
 static func parts_in(row: Dictionary) -> Array[MiniatureMeshes.Part]:
 	var parts: Array[MiniatureMeshes.Part] = []
-	for entry: Variant in TypedRead.arr(row, "pieces"):
-		parts.append_array(seated(TypedRead.dict_of(entry)))
+	var pieces: Array = TypedRead.arr(row, "pieces")
+	for index: int in range(pieces.size()):
+		parts.append_array(seated(TypedRead.dict_of(pieces[index]), index))
 	return parts
 
 static func add_meshes(mesh: Mesh, at: Transform3D, found: Array[Array]) -> void:
