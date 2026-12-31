@@ -12,17 +12,18 @@ verification: {}
 # FIX.2474 — A place with a cave shell presses open storey-0 ground to -9 m: stream bed in 13375 has a gap (ground_field_smoke)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-31 16:05, asked whether bake1231b may land with ground_field_smoke postponed to a new ticket and whether the fault may be fixed on its own branch: "Land, continue, work on it".
+Outcome: the ground round an upper open room lies at its own height; game code only, no bake.
+Depends on: bake1231b (the test banks_match and the stream beds).
+Constraints: a wall walk still cuts the land down to its town (FIX.71); banks and stated hillsides keep their level (FEAT.259, MAPEDIT.1567).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: window.storeys
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From 13375 and 13380 the stream's banks are drawn at the rooms' own level, with no dark gap along the water's edge.
+- ground_field_smoke finds the bank of 13375 drawn where the feet stand.
+- A wall walk over a town still shows the town below it.
 
 ## Validation
 
