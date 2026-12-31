@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 requests: ["d4ee85b015b17c52aabe920d231dc164", "064407232fcf6315af70c910860961d6", "04e6db3a5536b7587b4df9065b17f6f2", "01d13ec6e83814be80bd03564ac3c128", "87e4ffdcb8a382b7341576e94d5b5983"]
+review: {"reviewer": "floors reviewer (fresh)", "model": "opus", "day": "2026-12-31", "sha": "875a7cf1d057", "verdict": "land", "check": ["test_fornost_hand_turns.py"], "remaining": "bake, then views 3923 17857 3915 3914 and the seven arms", "source": "<storage>/topics/town-reports-1231/REVIEW-floors.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # FIX.2476 — Fornost: floor mosaics, the bath's pool, the winch and the washing are flat coloured stand-ins
@@ -50,3 +51,15 @@ Blockers / unverified: <explicit, or none>
 ## Request, the user in the game, 2026-12-31
 
 3914: "Oh man, wtf" (a rug where the room says "A mosaic picture of Ulmo, lord of the waters, covers the floor"). 3915: "AND THIS" (a small raised yellow octagon; the room says "this large, shallow pool", "a light-yellowish colour"). 17857: "real crappy model" (the oil pot on its axis). 104201: "WTD" (a cream sheet with four yellow shapes; the room says the coat-of-arms of the Eketta family "has been inlaid into the pavement in coloured stones, faded over time"; look at 104228, the Orros family, too). 3923: "And this ..." (a dark cloth on a frame; the room says "Rows of laundry stretch between the houses and in some cases over the road"). Expected: inlaid mosaics in the floor, a real pool, a believable pot and washing lines. Pictures: keep/finds/request-pictures/REQUEST_ID.webp for each request id above; camera and room context in keep/finds/remote/records.
+
+## Independent review 2026-12-31 · 875a7cf1d057 · floors reviewer (fresh)
+
+- reviewer: floors reviewer (fresh)
+- model: opus
+- day: 2026-12-31
+- sha: 875a7cf1d057
+- verdict: land
+- check: test_fornost_hand_turns.py
+- remaining: bake, then views 3923 17857 3915 3914 and the seven arms
+- source: <storage>/topics/town-reports-1231/REVIEW-floors.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
