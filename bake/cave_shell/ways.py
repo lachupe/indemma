@@ -517,7 +517,7 @@ def cut_shafts(parts, rects, cut=CUT_PARTS, stops=()):
             tri = kept
         if len(tri):
             out[name] = (v, n, tri)
-    return drawn_onto(out, pulled - held, lambda x, y: openings_field(x, y, rects))
+    return drawn_onto(out, pulled, lambda x, y: openings_field(x, y, rects))
 
 
 def open_points(parts, stops):
@@ -714,7 +714,7 @@ def lined(parts, cut, whole, rects, direction, skies=(), voids=()):
     out = dict(parts)
     for i, loops in sorted(rim_loops(whole, cut, RIMMED[direction], rects).items()):
         for loop, closed in loops:
-            shut = closed or direction == "up" or not any(on_side(loop[[0, -1]], o).any() for o in voids)
+            shut = closed or direction == "up"
             for name, (v, tri) in lining(loop, rects[i], direction, shut).items():
                 if name == "walls":
                     name = packing.LINING_PARTS[direction]
