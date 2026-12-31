@@ -287,7 +287,8 @@ class PieceGlass:
 	func _put() -> void:
 		piece.mesh = WindowLight.relit(piece.mesh, rows)
 		if piece.has_meta(Placement.DRAPED):
-			piece.set_meta(Placement.DRAPED, WindowLight.relit(piece.get_meta(Placement.DRAPED) as Mesh, rows))
+			var built: Mesh = piece.get_meta(Placement.DRAPED)
+			piece.set_meta(Placement.DRAPED, WindowLight.relit(built, rows))
 
 
 class Night:
