@@ -84,3 +84,7 @@ Branch fix/1455-rim-level-1224 @ ab11f5d626, pushed, not handed over. Which pass
 ## Note 2026-12-30
 
 On main dd87acf460: at 2162 east the wall stands on its line; at 11781 west the land still falls away inside the room, and a black hole shows in the bank. The branch fix/1455-rim-level-1224 (the user's answer a, 24 Dec) never landed: update it to today's main for the next bake.
+
+## Note 2026-12-31
+
+31 Dec: main 2081f0838b, 11781 west: still so, a black-walled pit in the bank (v1455a.png, same run); 2162 east stands on its line. The user's answer a is being brought to the next bake by D7, fix/rims-covers-bake-1231.
