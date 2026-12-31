@@ -158,14 +158,14 @@ class PlayServer:
             login = os.path.join(self.folder, "login.env")
             with os.fdopen(os.open(login, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as handle:
                 handle.write("account=%s\npassword=%s\n" % (stand_in.ACCOUNT, stand_in.PASSWORD))
-        script = ["--script", "tools/play_driver.gd", "--", "--map=" + os.path.join(ROOT, "data", "map"), "--no-profile", "--link=embedded", "--mume-host=127.0.0.1",
+        script = [*os.environ.get("ENGINE_WORDS", "").split(), "--script", "tools/play_driver.gd", "--", "--map=" + os.path.join(ROOT, "data", "map"), "--no-profile", "--link=embedded", "--mume-host=127.0.0.1",
                   "--mume-port=%d" % self.game_port, "--mume-insecure", "--play-port=%d" % self.drive_port, "--login-file=" + login]
         environment = client_environment(os.environ, self.token)
         limit = self.client_limit() if self.world == "mume" else READY_S + CLIENT_LIMIT_S
         environment["GODOT_SLOT_TIMEOUT"] = environment["INDEMMA_TIMEOUT"] = str(limit)
         environment["GODOT_SLOT_UNCAPPED"] = "1"
         if self.pictures:
-            words = ["tools/headless_gpu_run.sh", "--out=" + os.path.join(self.folder, "gpu"), "--method=forward_plus", "--gpu=auto",
+            words = ["tools/headless_gpu_run.sh", *([f"--data={os.environ['WARM']}/data", f"--cache={os.environ['WARM']}/cache"] if os.environ.get("WARM") else []), "--out=" + os.path.join(self.folder, "gpu"), "--method=forward_plus", "--gpu=auto",
                      "--size=" + self.size, "--timeout=%d" % limit, "--done=^play_driver: stopped", "--"] + script
         else:
             environment["XDG_DATA_HOME"] = os.path.join(self.folder, "data")
