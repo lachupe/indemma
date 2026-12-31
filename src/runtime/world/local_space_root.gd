@@ -316,10 +316,14 @@ func configure_portal(map: MapCatalogue, visuals: MapOverlay, way: Dictionary, i
 		shown["model"] = EntranceModels.BUILT
 	var hand_outside: bool = str(way["by"]) == "hand"
 	if hand_outside:
+		var kept: Dictionary = layout.space(space)
+		var own: String = str(way["model"])
+		if own.is_empty() and str(way["icon"]) == str(kept.get("icon", "")):
+			own = str(kept.get("model", ""))
 		shown["icon"] = str(way["icon"])
 		shown.erase("smial_rooms")
-		if not str(way["model"]).is_empty():
-			shown["model"] = str(way["model"])
+		if not own.is_empty():
+			shown["model"] = own
 	var height: float = 0.0
 	if way.has("sized"):
 		height = -float(way.get("sink", 0.0))
