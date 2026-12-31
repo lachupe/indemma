@@ -89,13 +89,14 @@ def under(o, storey):
 
 def slabs_of(place, storey):
     """(slabs, lids) over the rock of `storey`: an overhead.Slab for each cell of a built room of a storey above; of a bridge straight over a
-    cave's water the part over that water is open, and the rest of its cell, which has no floor of its own, is a lid too: the rock's top there."""
+    cave's water the part over that water and its mouths is open, and the rest of its cell, which has no floor of its own, is a lid too: the rock's top there."""
     slabs, lids = [], []
     for o in place.rooms.values():
         if o.storey <= storey or o.shell or o in place.voids:
             continue
         cell = (o.west * fields.CELL, o.south * fields.CELL, (o.west + o.width) * fields.CELL, (o.south + o.height) * fields.CELL)
         water = [rooms.overlap(o, r) for r in place.rooms.values() if r.storey == storey and rooms.deck_over_water(o, r)]
+        water += [part for strip in (fields.mouths_under(place, o, storey) if water else ()) for part in overhead.without(strip, water)]
         rest = [overhead.Slab(*part, under(o, storey)) for part in overhead.without(cell, water)]
         slabs += [overhead.Slab(*part, under(o, storey), True) for part in water] + rest
         lids += rest if water else []
@@ -208,8 +209,17 @@ def deck_lofts(f):
                                          for slab in over_rock(f)[0] if slab.open])
 
 
+def mouth_lofts(f):
+    """[((x0, y0, x1, y1), height)] the same over the mouths of that water (fields.water_mouths()), up to the bridge's ceiling."""
+    out = []
+    for step, _side, (x0, y0, x1, y1), height in f.water_mouths:
+        in_x, in_y = -step[0] * fields.RIB_HALF, -step[1] * fields.RIB_HALF
+        out.append(((min(x0, x0 + in_x), min(y0, y0 + in_y), max(x1, x1 + in_x), max(y1, y1 + in_y)), height - LINTEL_LAP))
+    return out
+
+
 def lofted(f, px, py, ce):
-    """The ceiling raised over the ways into built rooms (fields.lofts(), deck_lofts()); the patch of level ways alone eases into the tiles' own at
+    """The ceiling raised over the ways into built rooms and over the water under a bridge (fields.lofts(), deck_lofts(), mouth_lofts()); the patch of level ways alone eases into the tiles' own at
     its edges."""
     own = under_lofts(f, px, py, ce)
     if not getattr(f, "level_only", False):
@@ -219,7 +229,7 @@ def lofted(f, px, py, ce):
 
 
 def under_lofts(f, px, py, ce):
-    lofts = getattr(f, "lofts", []) + deck_lofts(f)
+    lofts = getattr(f, "lofts", []) + deck_lofts(f) + mouth_lofts(f)
     limit = roof_limit(f, px, py) if lofts else None
     for (x0, y0, x1, y1), least in lofts:
         past = np.maximum(fields.outline_rect(px, py, x0, y0, x1, y1), 0.0)
@@ -360,9 +370,23 @@ def roof_limit(f, px, py):
         for x, y, half_x, half_y, low in table[:, met].T:
             top[(np.abs(px - x) < half_x) & (np.abs(py - y) < half_y) & (top > low)] = low
         top[np.isfinite(open_plane(f, px, py))] = np.inf
-    top = np.minimum(top, under_passed(f, px, py))
+    mouth = mouth_limit(f, px, py)
+    top = np.minimum(np.minimum(top, mouth), np.where(np.isfinite(mouth), np.inf, under_passed(f, px, py)))
     for box in isles.boxes(f):
         top = np.where(past_box(box, px, py) <= 0.0, np.inf, top)
+    return top
+
+
+def mouth_limit(f, px, py):
+    """The highest the roof stands over the mouth of the water under a bridge (fields.water_mouths()): the bridge's own ceiling at its side, so
+    that no gap shows over that ceiling from across the water, and higher the farther from it; inf elsewhere."""
+    top = np.full(np.shape(px), np.inf)
+    for step, (x0, y0, x1, y1), box, height in f.water_mouths:
+        out = (px - x0) * step[0] + (py - y0) * step[1]
+        deep = max((c - a) * s for a, s, ends in ((x0, step[0], box[::2]), (y0, step[1], box[1::2])) for c in ends if s)
+        along, low, high = (py, y0, y1) if step[0] else (px, x0, x1)
+        near = (out >= -fields.MOUTH_IN - fields.RIB_HALF) & (out <= deep) & (along >= low) & (along <= high)
+        top = np.where(near, np.minimum(top, height + np.maximum(out, 0.0) * LOFT_SLOPE), top)
     return top
 
 
@@ -1029,6 +1053,13 @@ def upright_by_opening(f, px, py):
     return np.clip(1.0 - (f.near_lines(px, py, lines) - OPEN_NEAR) / END_NEAR, 0.0, 1.0) if lines else np.zeros(np.shape(px))
 
 
+def at_mouth_lines(f, px, py):
+    """1 on the side and the back of a water's mouth under a bridge (fields.mouth_back()), falling to 0 END_NEAR past OPEN_NEAR from them: the
+    wall there stands upright, or its head would lean out over the bridge's side, and past the end of the rock that closes it (deck_faces())."""
+    lines = getattr(f, "mouth_lines", [])
+    return np.clip(1.0 - (f.near_lines(px, py, lines) - OPEN_NEAR) / END_NEAR, 0.0, 1.0) if lines else np.zeros(np.shape(px))
+
+
 def rim_off_built(f, px, py, nx, ny, width):
     """`width` of the rim out from the wall's top, narrowed so that its outer edge stays out of a built room of the storey (in_built()):
     whole triangles left out there (off_built()) left it jagged over the side, the void showing through its teeth."""
@@ -1532,15 +1563,15 @@ def sides_of(place, deck):
 
 
 def roof_along(roof, line, along):
-    """The lowest the roof (points, triangles) stands over each stretch between the neighbours of the distances `along` `line`, from the line in
-    to where a face of rock stands at its deepest (joins.relief()); inf where there is no roof."""
+    """The lowest the roof (points, triangles) stands over each stretch between the neighbours of the distances `along` `line`, from where a
+    face of rock stands to where it stands at its deepest (joins.relief()), clear of what lies this side of the line; inf where there is no roof."""
     v, tri = roof
     axis = 0 if line.step[0] else 1
     upside = v * (1.0, -1.0, 1.0)
     fine = np.linspace(along[0], along[-1], ROOF_LOOKS * (len(along) - 1) + 1)
     x, y = line.at(fine, 0.0)
     low = np.full(len(fine), np.inf)
-    for deep in np.linspace(0.0, JAMB_OFF + joins.RELIEF, ROOF_LOOKS):
+    for deep in np.linspace(JAMB_OFF, JAMB_OFF + joins.RELIEF, ROOF_LOOKS):
         at = line.at(0.0, deep)[axis]
         low = np.minimum(low, -open_mouths.crossing_heights(upside, tri, axis, at, y if axis == 0 else x))
     return np.array([low[max(0, (k - 1) * ROOF_LOOKS):(k + 1) * ROOF_LOOKS + 1].min() for k in range(len(along))])
@@ -1551,18 +1582,38 @@ def decks_of(f):
     return [o for o in f.place.rooms.values() if o.storey > f.storey and rooms.spans_water(f.place, o, f.storey)]
 
 
+def mouth_feet(f, deck, ledge, seed):
+    """[(points, triangles)] the rock under the edge of `deck` where a mouth of its water (fields.mouths_under()) runs in over no water of its own:
+    upright, from under the ground of the water beside it to the bridge's `ledge`, on each of its edges that hollow lies past."""
+    water = [rooms.overlap(deck, r) for r in f.place.on(f.storey) if rooms.deck_over_water(deck, r)]
+    out = []
+    for strip in fields.mouths_under(f.place, deck, f.storey):
+        for x0, y0, x1, y1 in overhead.without(strip, water):
+            for side, step in (((x0, y0, x0, y1), (-1, 0)), ((x1, y0, x1, y1), (1, 0)), ((x0, y0, x1, y0), (0, -1)), ((x0, y1, x1, y1), (0, 1))):
+                line = joins.Side(side, step)
+                px, py = line.at(face_columns(0.0, line.length), OPEN_NEAR)
+                here = f(px, py)
+                if (here < 0.0).any():
+                    out.append(step_under(line, float(floor_field(f, px, py, here, seed)[here < 0.0].min()) - SINK, ledge))
+    return out
+
+
 def deck_faces(f, seed, wall, roof):
     """[(points, triangles)] the rock round the room of each bridge over the storey's water, over its ledge (slabs_of()): upright faces up to a
-    built room's ceiling where no room of its storey lies beside it, open where the cave's hollow goes on past the side, down to the
+    built room's ceiling, which they come forward to meet at the side, where no room of its storey lies beside it, open where the cave's hollow goes on past the side, down to the
     `roof` built there; and up to the floor of a room beside it."""
     out = []
     for deck in decks_of(f):
         ledge, over = under(deck, f.storey), rooms.over_base(deck, f.storey) + BUILT_CEILING
+        out += mouth_feet(f, deck, ledge, seed)
         for step, side, beside in sides_of(f.place, deck):
             line = joins.Side(side, step)
 
-            def back(along, h, line=line, flat=beside is not None):
-                return np.full(np.shape(along), -JAMB_OFF) if flat else np.maximum(joins.relief(line, along, h, seed, joins.solid_depth(f, line, along)), 0.0)
+            def back(along, h, line=line, over=over, flat=beside is not None):
+                if flat:
+                    return np.full(np.shape(along), -JAMB_OFF)
+                deep = np.maximum(joins.relief(line, along, h, seed, joins.solid_depth(f, line, along)), 0.0)
+                return (JAMB_OFF + deep) * np.clip((over - h) / HIGH_STEP, 0.0, 1.0) - JAMB_OFF
 
             if beside is not None:
                 stretches, top = [((0.0, line.length), True)], rooms.over_base(beside, f.storey)
@@ -1936,7 +1987,8 @@ def wall_row(f, line, seed, h):
 def wall_line(f, px, py, nx, ny, fl, tall, throats, bounds, room=np.inf):
     """The WallLine of a loop's points, its openings `throats` rounded by the wall itself."""
     natural, fine, notch = f.blends(px, py, ("soft", "fine", "notch"))
-    arched = (1.0 - by_void(f, px, py)) * (1.0 - at_way_ends(f, px, py)) * (1.0 - upright_by_opening(f, px, py))
+    arched = (1.0 - by_void(f, px, py)) * (1.0 - at_way_ends(f, px, py)) * (1.0 - upright_by_opening(f, px, py)) \
+        * (1.0 - at_mouth_lines(f, px, py))
     clear = np.minimum(lean_off_arrows(f, px, py), lean_off_collars(f, px, py))
     tunnel, half, _bowl = f.tunnelled(px, py)
     arch = at_openings(px, py, nx, ny, throats) * arched

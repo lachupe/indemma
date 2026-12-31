@@ -58,7 +58,7 @@ from bake.coarse_plan import plan_world as pw
 from bake.inputs import open_air
 from bake.room_rules import wall_kits
 from bake.room_rules.side_records import frame_rect, split_way
-from bake.shared import code_ran, glb, grid, kit_ways, side_key
+from bake.shared import code_ran, glb, grid, kit_ways, meet, side_key
 from bake.side_pieces import battlements as bl
 from bake.side_pieces import model_floor, walk_line
 from bake.side_pieces import side_compose as sc
@@ -116,7 +116,6 @@ FLOOR_IN = 3.0
 LIFT_IN = 1.0
 KIT_SIDE = "k"
 LETTERED = ("west", "north", "east", "south")
-SAME_LINE = 0.01
 COVERS = 1.8
 ALONG = (-0.45, -0.2, 0.0, 0.2, 0.45)
 
@@ -474,7 +473,7 @@ def wall_across(world, e, k, o, side):
     a, b = frame_rect.lattice_rect(mine), frame_rect.lattice_rect(other)
     axis = 1 if side in ("north", "south") else 0
     far = side in ("north", "east")
-    if abs(a[axis + 2 * far] - b[axis + 2 * (not far)]) > SAME_LINE or b[1 - axis] > a[1 - axis] + SAME_LINE or b[3 - axis] < a[3 - axis] - SAME_LINE:
+    if not meet.on_one_line(a[axis + 2 * far], b[axis + 2 * (not far)]) or b[1 - axis] > a[1 - axis] + meet.MEET_WITHIN or b[3 - axis] < a[3 - axis] - meet.MEET_WITHIN:
         return False
     floor, foot = (row[5] + row[4] * grid.LEVEL_HEIGHT for row in (mine, other))
     return foot <= floor and foot + grid.WALL_HEIGHT * min(other[6], 1.0) >= floor + COVERS

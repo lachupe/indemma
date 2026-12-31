@@ -221,12 +221,14 @@ Its stone and timber walls are open courses of `ring_course` with the assemblies
 Not yet the ring's: the symbols a town or a
 palisaded village is drawn as from outside (`CampOutside`, `PalisadeRing.stand()`).
 A village takes care of its exits (`city_ring.village_ways()`): on a way shown openly into a village's outside, the face outside lays no
-fence, wall or battlement, since the village's symbol draws its own edge, and the face inside a fence or hedge village lays that course
-with the way's opening. A palisade's inner face is the ring's. Secret ways, doors to a room indoors, a building's own wall and a stone
+fence, wall or battlement where the way shows a village symbol that draws its own edge (`city_ring.symbol_draws_edge()`: the row of
+`data/render/camp_outsides.json` for that space and icon, unless its `sides` is `none`). Where no such symbol stands (a hut, a path mark, a
+waymark, a village without a row) the side is laid as any other. The face inside a fence or hedge village lays that course up to the
+way's own width on both sides (`city_ring.village_course()`). A palisade's inner face is the ring's. Secret ways, doors to a room indoors, a building's own wall and a stone
 town's gates stay as they are.
 
-A village or camp seen from outside is composed per space in `data/render/camp_outsides.json`, which the client alone reads
-(FEAT.764): `pieces` (installed models, scaled evenly) and `houses` (designs of `data/house_kit/plain`), each with its spot and
+A village or camp seen from outside is composed per space in `data/render/camp_outsides.json`, which the client draws
+and the side pass reads for the edges (FEAT.764): `pieces` (installed models, scaled evenly) and `houses` (designs of `data/house_kit/plain`), each with its spot and
 turn on the footprint, -Z towards the way in. A row holds while the space's icon is the one it names. A `village` or `town`
 way with no model and no row is one quiet kit house (`CampOutside.quiet_house()`), a hobbit hole in the Shire. The parts only
 these rows use are built by `tools/house_lab/outside_parts.py`. The pieces of a row are one mesh per material (`MiniatureMeshes`).

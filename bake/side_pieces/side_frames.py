@@ -455,7 +455,7 @@ def storey_world(base, frame_rooms, rids, models=(), stands=None):
                  town_hedges=base.get("town_hedges") or {},
                  legend_homes=base.get("legend_homes") or {},
                  roof_walks=base.get("roof_walks") or (),
-                 street_plots=base.get("street_plots") or (),
+                 street_plots=base.get("street_plots") or (), camp_symbols=base.get("camp_symbols") or {},
                  open_world=bool(base.get("open_world")),
                  underground=frozenset(rid for rid in rooms if row_sky(frame_rooms, rid) == "underground"))
     if base.get("city_rooms") is None:
@@ -1008,6 +1008,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["legend_homes"] = legend_home_cells(table)
     base["roof_walks"] = sorted(split_way.walked_roofs())
     base["street_plots"] = city_ring.street_plots(map_path)
+    base["camp_symbols"] = city_ring.camp_symbols()
     from bake.shared import world_io
     sockets = ((world_io.surface_of(land_dir) or {}).get("sockets") or {}).get("list") or () if land_dir is not None else ()
     base["gem_walls"] = side_city.gem_walls(sockets)
@@ -1293,7 +1294,7 @@ def table_rooms(world, table, map_path, overlays_dir):
                  model_paths=table.get("models") or {},
                  model_off=side_small.model_off(table),
                  shells=table.get("shells") or {},
-                 hand_sides=side_hand.hand_sides(overlays_dir), hand_open=side_hand.hand_open(map_path, overlays_dir), hand_faces=side_rim.face_ways(overlays_dir))
+                 hand_sides=side_hand.hand_sides(overlays_dir), hand_open=side_hand.hand_open(map_path, overlays_dir), hand_faces=side_rim.face_ways(overlays_dir), camp_symbols=city_ring.camp_symbols())
     world["ring"] = town_ring.towns(table, dict(world.get("plates") or {}, **world["rooms"]), world["town_edge"])
     for rid in world["scales"]:
         if rid in (world.get("plates") or {}) and "rect" not in world["plates"][rid]:

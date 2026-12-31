@@ -11,7 +11,7 @@ from bake.ways import way_records
 STOREY, FLOOR, SKY, TERRAIN = 4, 5, 8, 9
 ROOFED, OPEN, CITY = "roofed", "open", "CITY"
 OWN, HOUSE, PLANNED, LOT = "own", "house", "planned", "street_plot"
-RING, WORDS, GROUND = "ring", "words", "town_ground"
+RING, WORDS, GROUND, COVERED = "ring", "words", "town_ground", "covered"
 HOUSES = (OWN, HOUSE, PLANNED, LOT)
 OWNED, TOO_LONG, TWO_OWNERS, NO_OWNER = "owned", "too_long", "two_owners", "no_owner"
 BUILT_OPEN, TOWN_GROUND = "built_open", "town_ground"
@@ -232,6 +232,8 @@ class WallOwners:
             if street_front(e, k, self.rows, self.frame_of):
                 low, high = (corner[along] for corner in front_under(e, k, self.rows, self.ways, self.edges, self.frame_of))
                 out.append(self.claim(e["b" if k == "a" else "a"], p[along], low, high))
+                if covered_on(e, k):
+                    out.append(Claim(COVERED, rid, 0.0, self.length(rid, side)))
         return out
 
     def claim(self, house, start, low, high):

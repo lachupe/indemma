@@ -223,6 +223,27 @@ class Owners(unittest.TestCase):
         found = self.judged(table(), [(0.0, 80.0)])
         self.assertEqual((found["verdict"], found["unowned"]), (TOO_LONG, 64.0))
 
+    def test_a_wide_side_covered_on_one_face_owns_its_whole_length_there(self):
+        for face, verdict, owners in (("a", OWNED, {HOUSE, wall_owners.COVERED}), ("b", TOO_LONG, {HOUSE})):
+            with self.subTest(covered=face):
+                made = table(edges=[door(discovery={"covered_a": face == "a", "covered_b": face == "b"})])
+                found = self.judged(made, [(0.0, 80.0)])
+                self.assertEqual((found["verdict"], {c.owner for c in found["claims"]}), (verdict, owners))
+                self.assertEqual([(c.low, c.high) for c in found["claims"] if c.owner == HOUSE], [(32.0, 48.0)])
+
+    def test_a_side_covered_on_one_face_is_as_long_as_the_wall_laid_there(self):
+        for face in "ab":
+            with self.subTest(covered=face):
+                e = door(kind="drawn", way_kind="portal", exit_a=True, exit_b=True, kit_b={"roofed": True},
+                         discovery={"covered_a": face == "a", "covered_b": face == "b"})
+                made = table(edges=[e])
+                laid = {one["key"]: one for one in side_portals.split(pw.make_world({}), made)}["1:west|"]
+                whole = wall_owners.line(made["frames"][LANE]["rooms"]["1"], "west")
+                p, q = laid.get("stretch") or whole
+                along = [tuple((at[1] - whole[0][1]) * 16.0 for at in (p, q))]
+                self.assertEqual(self.judged(made, along)["verdict"], OWNED)
+                self.assertEqual("stretch" in laid, face == "b")
+
     def test_a_side_nothing_claims_has_no_owner(self):
         self.assertEqual(self.judged(table(edges=[]), [(0.0, 80.0)])["verdict"], NO_OWNER)
 
@@ -386,6 +407,20 @@ class Ratchet(unittest.TestCase):
         for part in ("kept", "kept_past_house", "kept_stepped"):
             self.assertEqual([side for side, why in record[part].items() if not why.strip()], [], part)
         self.assertEqual(set(record["kept"]) & set(record["kept_past_house"]), set())
+
+    def test_a_side_kept_for_a_reason_stands_in_no_list_of_known_faults(self):
+        with open(RECORD, encoding="utf-8") as handle:
+            record = json.load(handle)
+        known = {side for sides in record["sides"].values() for side in sides}
+        for part in ("kept", "kept_past_house", "kept_stepped"):
+            self.assertEqual(sorted(known & set(record[part])), [], part)
+
+    def test_no_wall_the_record_keeps_past_its_house_may_lose_its_house(self):
+        with open(RECORD, encoding="utf-8") as handle:
+            record = json.load(handle)
+        kept = sorted(record["kept_past_house"])
+        self.assertEqual(house_walls_census.joined({"too_long": kept}, record), {})
+        self.assertEqual(house_walls_census.joined({"no_owner": kept}, record), {"no_owner": kept})
 
     @unittest.skipUnless(os.path.exists(os.path.join(WORLD, "side_pieces.bin")), "no baked world here")
     def test_no_side_joins_the_walls_without_a_fitting_owner(self):
