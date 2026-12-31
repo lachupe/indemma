@@ -13,48 +13,21 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
+> Work on area layout, check for discrepancies, architecture.
+> Implement required changes, start implementing the changes
 
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+Follow-up to the Necromancer and Dead Knight study, indemma-knowledge readings/necro-dk-2026-12-31 at 9c005ee. Compare its 93 rows with effective placement including hand decisions. Begin the build with connected architecture on both routes.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- Give the research suite and royal hall coherent architectural treatment from their descriptions. Keep the centre heap, east encounter and the nine connected court positions distinct in one hall.
+- Respect the existing tunnel and processional corrections, all doors and directed transitions, instance membership and surface portals. Check both ends of every affected way. No invented puzzle links.
+- Check direction, room contact, clashes and unrelated geometry. Report outstanding reconstruction and visual checks separately.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+Use place_by_hand drift, dry run and check, with offline spec replay and landing gate. Whole-room look after next scheduled bake at 5132, 5133, 80001 and 80003. No camera supplied.
 
 ## Edit and acceptance
 
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
-
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
-
-## Result and handoff
-
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
-
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+The hand placement writer is tools/place_by_hand.py for the Weathertop rooms. Undo through the scoped branch diff. Found refresh belongs to the coordinator. Keep outside the active release.
