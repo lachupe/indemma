@@ -91,3 +91,7 @@ The proposals are filed: B1 is PERF.166 (masked land writes), and the study of 2
 ## Audit 2026-12-30
 
 Done: the study is written; its proposals became BAKE.165, 166, 167. P1 now costs about 4 s wall and P3 about 80 s: both dropped. <storage>/bake-improve-1230/audit/D.md
+
+## Closing reason 2026-12-31
+
+The study is written; its follow-ups BAKE.165, 166 and 167 are done.
