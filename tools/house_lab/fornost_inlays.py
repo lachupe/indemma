@@ -26,7 +26,7 @@ def wave_scroll(d, half, band, back, crest, foam):
     step = 2 * half / count
     for side in range(4):
         c, s = [(1, 0), (0, 1), (-1, 0), (0, -1)][side]
-        put = lambda x, y: (x * c - y * s, x * s + y * c)
+        put = lambda x, y, c=c, s=s: (x * c - y * s, x * s + y * c)
         low = half - band / 2
         for k in range(count):
             x = -half + step * (k + 0.5)
@@ -189,7 +189,7 @@ def star(points, reach, waist, x=0.0, y=0.0, turn=0.0):
 
 def facets(d, points, x, y, light, dark):
     """A pointed shape cut into halves of two tones about its middle, as an inlayer cuts a star."""
-    for k, (a, b) in enumerate(zip(points, [*points[1:], points[0]])):
+    for k, (a, b) in enumerate(zip(points, [*points[1:], points[0]], strict=True)):
         d.shape([(x, y), a, b], light if k % 2 else dark)
 
 
@@ -216,7 +216,7 @@ def eketta():
     d, _, _, (light, dark) = arms(("41607f", "3a5875", "4a6a89"), GOLD, GOLD_DARK)
     for turn, reach in ((0, 1.2), (math.pi / 2, 1.08), (math.pi, 1.45), (-math.pi / 2, 1.08)):
         c, s = math.cos(turn), math.sin(turn)
-        put = lambda x, y: (x * c + y * s, 0.42 - x * s + y * c)
+        put = lambda x, y, c=c, s=s: (x * c + y * s, 0.42 - x * s + y * c)
         half = [(0.0, 0.0), (0.17, 0.17), (0.12, reach * 0.62), (0.36, reach * 0.72), (0.2, reach * 0.84), (0.0, reach)]
         d.shape([put(*p) for p in half], dark)
         d.shape([put(*p) for p in mirrored(half)], light)

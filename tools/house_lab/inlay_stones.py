@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
+from itertools import pairwise
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -58,10 +59,10 @@ def ring(x, y, across, up, turn=0.0, steps=72):
 def curve(points, steps=26):
     line = [points[0], *points, points[-1]]
     made = []
-    for a, b, c, d in zip(line, line[1:], line[2:], line[3:]):
+    for a, b, c, d in zip(line, line[1:], line[2:], line[3:], strict=False):
         for k in range(steps):
             t = k / steps
-            made.append(tuple(0.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - s) * t * t + (3 * q - p - 3 * r + s) * t ** 3) for p, q, r, s in zip(a, b, c, d)))
+            made.append(tuple(0.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - s) * t * t + (3 * q - p - 3 * r + s) * t ** 3) for p, q, r, s in zip(a, b, c, d, strict=True)))
     return [*made, points[-1]]
 
 
@@ -113,7 +114,7 @@ def settle(turns: np.ndarray, distance: np.ndarray, size: float, rounds: int, rn
         best, owner = np.full(turns.shape, AWAY, np.float32), np.zeros(turns.shape, np.int32)
         spots = np.clip(spots, 0, (wide - 1, high - 1))
         ways = turns[spots[:, 1].astype(int), spots[:, 0].astype(int)]
-        for i, ((cx, cy), way) in enumerate(zip(spots, ways)):
+        for i, ((cx, cy), way) in enumerate(zip(spots, ways, strict=False)):
             left, top = max(0, int(cx) - reach), max(0, int(cy) - reach)
             part = np.s_[top:int(cy) + reach + 1, left:int(cx) + reach + 1]
             dx, dy = grid_x[part] - cx, grid_y[part] - cy
@@ -189,11 +190,11 @@ def lay(drawing: Drawing, wear: Wear):
         pen = ImageDraw.Draw(sheet)
         for points, wide in wear.cracks:
             jagged = [points[0]]
-            for (ax, ay), (bx, by) in zip(points, points[1:]):
+            for (ax, ay), (bx, by) in pairwise(points):
                 for k in range(1, 9):
                     jag = rng.normal(0, 0.035, 2) * (k < 8)
                     jagged.append((ax + (bx - ax) * k / 8 + jag[0], ay + (by - ay) * k / 8 + jag[1]))
-            for a, b in zip(jagged, jagged[1:]):
+            for a, b in pairwise(jagged):
                 pen.line([drawing.spot(*a), drawing.spot(*b)], fill=255, width=max(1, round(wide * drawing.scale * rng.uniform(0.6, 1.4))))
         crack = np.where(np.asarray(sheet) > 0, 0.0, AWAY)
         hole |= crack < 1
