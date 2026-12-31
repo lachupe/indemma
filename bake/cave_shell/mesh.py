@@ -717,12 +717,13 @@ def seed_of(f):
 
 def roof_field(f, X, Y, F, base, seed):
     """The cave's rough ceiling over `base`: it rises away from the walls, as much as the rooms' forms let it (Finish.rise), lumpy by their
-    Finish.lump, broken up into fallen-out slabs by their Finish.slab (a collapsed hollow's). What hangs from it reads this same height."""
+    Finish.lump, broken up into fallen-out slabs by their Finish.slab (a collapsed hollow's), or the one crown of a hall that rises (isles.crowned()). What hangs from it reads this same height."""
     soft, rise, lump, slab = f.blends(X, Y, ("soft", "rise", "lump", "slab"))
     away = np.clip(-F, 0, 6)
     roof = base + soft * (away * 0.22 * rise + lump * ((value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
                                                       + (value_noise(X / 2.4, Y / 2.4 + 4.4) - 0.5) * 0.35)) \
         + slab * np.clip(away / SLAB_IN, 0.0, 1.0) * slabs(X, Y, seed)
+    roof = isles.crowned(f, X, Y, -F, base, roof)
     rough = np.minimum(roof, roof_limit(f, X, Y))
     return np.maximum(rough, np.minimum(lofted(f, X, Y, rough), base))
 

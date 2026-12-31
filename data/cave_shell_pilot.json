@@ -25,6 +25,7 @@
       "116452"
     ],
     "rough": [
+      "36",
       "15295",
       "15293",
       "15282",
@@ -163,6 +164,7 @@
     ]
   },
   "finish_why": {
+    "36": "FEAT.912. \"hewn into the solid rock\": cut by tools in a mine, neither natural nor finely finished like the halls. Undo: drop 36 from finish.rough and this line.",
     "60": "FEAT.912 (the user, 2026-12-30: \"Why not use cave code for this?\"); FIX.537, the user's choice for the great cavern's walls: \"Rough natural rock\". Undo: drop the nine from finish.natural, this line, and the frame's rows of only, isles, dark, reach, pits and waves.",
     "61": "FEAT.912 (the user, 2026-12-30: \"Why not use cave code for this?\"); FIX.537, the user's choice for the great cavern's walls: \"Rough natural rock\". Undo: drop the nine from finish.natural, this line, and the frame's rows of only, isles, dark, reach, pits and waves.",
     "62": "FEAT.912 (the user, 2026-12-30: \"Why not use cave code for this?\"); FIX.537, the user's choice for the great cavern's walls: \"Rough natural rock\". Undo: drop the nine from finish.natural, this line, and the frame's rows of only, isles, dark, reach, pits and waves.",
@@ -447,9 +449,11 @@
     "66717": 2.2,
     "101456": 2.2,
     "119254": 2.6,
-    "9634": 2.6
+    "9634": 2.6,
+    "36": 7.0
   },
   "ceiling_why": {
+    "36": "FEAT.912. \"A large cavern hewn into the solid rock\"; its text loses no roof in the dark, so it is seen: ours: 7 m at the walls and, by the roof of its isles row, up to 11 m over the middle. Undo: drop 36 from ceiling and this line.",
     "8136": "FEAT.897. ‘A large domed chamber stretches off to the south.’ Continue the spring of the same vault from 8137 across the northern half. Undo by removing both ceiling entries, their reasons and the Handsome Cavern dome.",
     "8137": "FEAT.897. ‘The arch of the entranceway is only half as tall as the dome above you’. Start the vault at the approximate height of the Grand Entranceway roof, with 4 m of rise above its wall. Undo with 8136.",
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
@@ -706,9 +710,18 @@
     "73": {}
   },
   "only": {
-    "space:the-dwarven-halls-of-the-blue-mountains": ["60", "61", "62", "63", "64", "66", "67", "68", "73"]
+    "space:the-dwarven-halls-of-the-blue-mountains": ["60", "61", "62", "63", "64", "66", "67", "68", "73", "36"]
   },
   "isles": {
+    "Entrance to the Mines": {
+      "rooms": ["36"],
+      "isles": [],
+      "outline": [[-9.0, -3.0, 0.5], [-4.4, -3.6, 0.4], [-4.0, -6.4, 0.5], [3.4, -7.4, 0.5], [3.8, -6.0, 0.4], [11.2, -6.6, 0.5], [11.7, -4.4, 0.4], [15.6, -3.9, 0.5], [17.3, 1.7, 0.4], [16.2, 2.2, 0.3], [16.7, 7.7, 0.3], [18.1, 8.1, 0.4], [17.4, 12.0, 0.5], [13.4, 12.6, 0.4], [12.9, 13.9, 0.5], [3.4, 13.5, 0.4], [3.1, 12.3, 0.4], [-2.6, 13.2, 0.5], [-6.6, 12.0, 0.4], [-7.2, 9.4, 0.4], [-9.8, 8.8, 0.5], [-10.4, 1.9, 0.5], [-8.7, 1.4, 0.3]],
+      "roof": {"rise": 4.6},
+      "openings": [{"name": "37", "side": "north", "at": 8.0, "width": 3.2, "height": 3.65, "head": 0.3, "thickness": 4.0}],
+      "bows": [{"room": "36", "side": "west", "out": 12.0, "past": [10.0, 0.0]}, {"room": "36", "side": "south", "out": 10.0, "past": [0.0, 4.0]}, {"room": "36", "side": "east", "out": 4.0, "past": [10.0, 0.0]}],
+      "why": "FEAT.912 (the user: \"Cave system is supposed to replace caves, caverns and similar.\"): \"A large cavern hewn into the solid rock opens around a large shaft\". The room was one cell of kit walls; the cavern runs out west, south and east into rock nothing is built in, so its floor goes all the way round the shaft, in straight cuts that meet at corners. Undo: drop this row, 36 from only, finish.rough and ceiling, and their reasons."
+    },
     "Gabil Felak": {
       "rooms": ["60", "61", "62", "63", "64", "66", "67", "68", "73"],
       "isles": ["71", "72", "119449"],

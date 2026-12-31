@@ -54,6 +54,7 @@ def laid(pilot):
         if "at" in local and "space" in local:
             stood[key] = (local["space"], local["at"], entry.get("size", {}).get("cells", (1.0, 1.0)))
     out = {}
+    finish = {str(k): form for form in R.FINISHES for k in pilot["finish"].get(form, ())}
     for name, row in pilot["isles"].items():
         cave = {str(k) for k in row["rooms"]}
         frame, (_x, _y, level), _cells = stood[row["rooms"][0]]
@@ -63,7 +64,7 @@ def laid(pilot):
                 continue
             shell = key in cave
             floor = float(hill.floor(key, x, y)) if hill is not None and hill.holds(key) else 0.0
-            rooms[key] = R.Room(key, "Cavern", "CAVERN", x - wide / 2.0, y - deep / 2.0, wide, deep, int(z), floor, "", "natural" if shell else "built", shell)
+            rooms[key] = R.Room(key, "Cavern", "CAVERN", x - wide / 2.0, y - deep / 2.0, wide, deep, int(z), floor, "", finish.get(key, "natural") if shell else "built", shell)
         ways = {(a, b, d) for a in cave for d, far, _flags in names[a]["exits"] if d in R.STEP for b in far if b in rooms}
         p = place(list(rooms.values()), sorted({tuple(sorted((a, b))) for a, b, _d in ways if b in cave}))
         p.stubs.extend((a, R.STEP[d], "open", b) for a, b, d in sorted(ways) if b not in cave)
@@ -183,7 +184,7 @@ class HallAsLaid(unittest.TestCase):
             hall = p.isles[0]
             f = StoreyField(p, hall.storey)
             floor = isles.floor_of(f)
-            dark = min(space.dark_over(p.rooms[k]) for k in hall.rooms)
+            dark = min(isles.overhead(p.rooms[k]) for k in hall.rooms)
             parts = mesh.build(f)
             cls.built[name] = (f, hall, floor, parts, from_the_air(side_rays(f, hall, floor, dark), parts, floor))
 
