@@ -19,7 +19,8 @@
 	"carved": {
 		"wood": {
 			"model": "res://assets/doors/carved-oak-leaf.glb",
-			"why": "FIX.2477: 3773 south is a \"large oakdoor, covered with detailed carvings\". A plank door that a room calls carved and of wood hangs this leaf in place of plain boards (doors.carved_model(), door_look.carving_of(), the way row's leaf.carving), one to each half of a pair, both faces carved. Made by tools/blender/carved_oak_leaf.py."
+			"cultures": ["mannish", "numenorean"],
+			"why": "FIX.2477: 3773 south is a \"large oakdoor, covered with detailed carvings\". In a room of Men (`cultures`, the kit culture of the room's people) a plank door that a room calls carved and of wood hangs this leaf in place of plain boards (doors.carved_model(), door_look.carving_of(), the way row's leaf.carving), one to each half of a pair, both faces carved. Made by tools/blender/carved_oak_leaf.py."
 		}
 	}
 }

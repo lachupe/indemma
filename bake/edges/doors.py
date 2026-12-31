@@ -443,8 +443,9 @@ def door_models(project=PROJECT):
     return door_model_table(project).get("doors", {})
 
 
-def carved_model(stuff):
-    return str(door_model_table().get("carved", {}).get(stuff, {}).get("model", ""))
+def carved_model(stuff, culture):
+    entry = door_model_table().get("carved", {}).get(stuff, {})
+    return str(entry.get("model", "")) if culture in entry.get("cultures", ()) else ""
 
 
 def door_model(name):
@@ -660,7 +661,7 @@ class Doors:
                 "palisade": boundary.palisade_gate(step, rid, side),
                 "hedge_gate": kind == "hedge" and bool(boundary.side_style(step, rid, side, beside, kind, step.land).get("gate", False)),
                 "plug": boundary.boulder_door(step, rid, side, beside), "log_big": log_big(step, rid, beside),
-                "faces": door_faces(step, rid, side, named), "model": door_model(named), "reading": reading,
+                "faces": door_faces(step, rid, side, named), "model": door_model(named), "culture": step.people.kit_culture(rid), "reading": reading,
                 "words": self.door_words(rid, direction, far), "far_door": self.plain_door(far, OPPOSITE[direction], rid), "seen_gate": seen_gate(step.resolve(rid), side),
                 "city_gate": edge is not None and into_city(edge) and rid != edge.get(town_face(edge)) and not inside_fence, "own_gate": own_gate,
                 "inside_fence": inside_fence, "gem_palisade": inside_fence and gem_palisade(step, rid),

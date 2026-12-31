@@ -707,6 +707,10 @@ static func carved_detail(leaf: MeshInstance3D, width: float, height: float, lef
 	leaf.add_child(model)
 	return true
 
+## A plank leaf `gap` wide and `tall` (the row's leaf.size and a rebate), between the posts the bake draws.
+##
+## `rustic`: the door stands in a bank of boulders or a thicket, not in a wall (build_side()), and its frame is
+## dark timber, a shade darker than its leaf, rather than the dressed stone's pale trim.
 static func build_box_doorway(view: MapRoomView, frame: Node3D, turn: Transform3D, rustic: bool, gap: float, tall: float,
 		depth: float = 0.0, detailed := false, carving: String = "") -> void:
 	var half: float = gap * 0.5 - 0.03
@@ -768,6 +772,10 @@ static func carved_face(entry: Dictionary) -> int:
 		return 2
 	return 1
 
+## A secret from one side only (MapPresentation.one_sided_face()): the slab of the wall (hang_slab_leaf()), seamless
+## from the room it is hidden from, and on the face towards the room it is an ordinary door from (`face`, 1 this
+## room's, 2 the room across's) a plank leaf in a frame of oak, laid on the slab and turning with it:
+## from one side a wall, from the other a door.
 static func dress_one_sided(view: MapRoomView, leaf: Slab, face: int, carving: String = "") -> void:
 	var out: float = -1.0 if face == 1 else 1.0
 	var skin: float = leaf.near if face == 1 else leaf.far
