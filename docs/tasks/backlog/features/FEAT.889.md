@@ -202,3 +202,7 @@ The user, 2026-12-31, after the second pictures of Durin's Gate and the First Ha
 ## Note 2026-12-31
 
 31 Dec: final trial pictures (30 of 30) @ 15bbc48d42, judged in storage/moria-walls-1230/run-1231/look.md. Daylight, wall stains, brackets, passage frame met; stair fronts from below, black sides of near stones not met; new hard edge on First Hall piers. Sent to the architect. Not closing acceptance.
+
+## Note 2026-12-31
+
+31 Dec: trial tip 827e71159e. Stair fronts, near stones, pier edge mended (not yet seen in pictures). Gate 69,434 -> 62,206 triangles, at most 59,422 shown at once (cut stumps and full south piers alternate), aim 60,000. Both hall checks pass.
