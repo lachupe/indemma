@@ -135,6 +135,7 @@ func run() -> void:
 	check_behind_falls(rows)
 	check_covers()
 	check_half_covered_door()
+	check_only_made_things_are_prepared()
 	check_hand_open_face()
 	check_model_keeps_cover()
 	check_kit_fronts()
@@ -832,6 +833,24 @@ func covered_row(cover: Dictionary, flanks: Array = []) -> Dictionary:
 	if not flanks.is_empty():
 		row["faces"]["a"]["flanks"] = flanks
 	return row
+
+func check_only_made_things_are_prepared() -> void:
+	var plain: Dictionary = WayFixture.row_between("21", 1, "22", {"kind": "plank"})
+	check(not WayObject.makes_meshes(plain), "a plank door in a plain wall needs nothing made ahead")
+	check(not WayObject.makes_meshes({}) and not WayObject.makes_meshes({"faces": {"a": null}, "leaf": null}), "a row with nothing in it needs nothing made ahead")
+	var hung: Dictionary = own_gate_row("res://assets/props/meshy-fornost-gate/Gate_Leaf.glb", "res://assets/props/meshy-fornost-gate/Gate_Palisade.glb", false)
+	hung["leaf"]["kind"] = "plank"
+	var made: Dictionary[String, Dictionary] = {
+		"a kit cover": WayFixture.row_between("21", 1, "22", {"kind": "plank"}, true),
+		"a course cover": covered_row(stone_cover()),
+		"a ring cover": ring_row(true, 3.0, 3.2, [[0.0, 1.0], [-1.0, 0.0]], 1.0, "res://assets/props/meshy-fornost-gate/Gate_Palisade.glb"),
+		"a gate of its own": hung,
+		"a curtain on one face": WayFixture.row_between("21", 1, "22", {"kind": "plank", "per_face": {"b": {"kind": "curtain"}}}),
+	}
+	for kind: String in WayObject.PREPARED_LEAVES:
+		made["a %s" % kind] = WayFixture.row_between("21", 1, "22", {"kind": kind})
+	for said: String in made:
+		check(WayObject.makes_meshes(made[said]), "%s is made ahead of the first look at it" % said)
 
 func check_half_covered_door() -> void:
 	for open_face: String in ["a", "b"]:
