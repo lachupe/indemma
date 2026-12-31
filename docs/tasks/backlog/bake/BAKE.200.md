@@ -71,3 +71,7 @@ Blockers / unverified: the full comparison needs a free machine
 > Yes
 
 Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
+
+## Note 2026-12-31
+
+31 December: BAKE_STEPS=2 is set in arch's machine.conf without the trial this ticket asked for. The user, 2026-12-31: "No trials, do and see how it performs in the next bake." The scheduler's tests pass on main 7905a77fa8 (188 with the folder and recipe tests). To look at after the next full bake: wall time against 2,252 s (bake1231b), the peak memory, every verify step. Back to one step at once: remove the line BAKE_STEPS=2.
