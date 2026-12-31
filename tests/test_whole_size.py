@@ -88,6 +88,15 @@ class Sizes(unittest.TestCase):
         self.assertEqual([thing.name for thing in whole_size.things_of(record, BARE)], ["bed"])
         self.assertEqual([thing.name for thing in whole_size.things_of(record, HOME)], ["trough", "bed"])
 
+    def test_a_sized_home_makes_room_for_every_counted_bed_on_its_wall(self):
+        def furniture(count: int, **extra) -> list[Thing]:
+            return whole_size.things_of({"look": {"baked_props": [{"prop": "bed@west", "n": count, **extra}, {"prop": "table@west"}]}}, HOME)
+
+        self.assertEqual([(t.name, t.side) for t in furniture(2)], [("bed", "west"), ("bed", "west"), ("table", "west")])
+        self.assertGreater(self.small(furniture(2)).side, self.small(furniture(1)).side)
+        self.assertEqual(furniture(2, at=[0, 0]), furniture(1))
+        self.assertEqual(furniture(2, stand=1), furniture(1))
+
     def test_a_stove_stands_at_the_fire_of_the_plan_where_the_room_has_no_hearth(self):
         form = {**HOME, "hearth": {"is": "west"}}
 

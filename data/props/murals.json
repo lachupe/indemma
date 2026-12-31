@@ -2924,13 +2924,14 @@
 			"room": "3079 Old Captain's Home (the Shire)",
 			"pieces": [
 				{
-					"medium": "framed_painting",
-					"cover": "small",
+					"medium": "painting",
+					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
 					"picture": "man-centre-ship-in-storm",
 					"sides": [
-						"any"
+						"north",
+						"south"
 					],
 					"quote": "Hanging on the walls of this small home, there are many magnificent paintings of a mighty ship being tossed about by raging waves"
 				}

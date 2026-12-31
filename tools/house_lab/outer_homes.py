@@ -19,6 +19,7 @@ from tools.house_lab import home_site, homes
 OUT_PATH = ROOT / "data" / "house_kit" / "outer" / "homes.json"
 
 OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
+    ("space:house-3079", "cottage", {"wall": "board", "porch": False, "chimney": "", "note": "old shanty-like home to the west of the road, plain boards and no porch are our choice, no fire is mentioned"}),
     ("space:house-11110", "farmhouse", {}),
     ("space:house-113698", "farmhouse", {}),
     ("space:house-113702", "farmhouse", {}),
@@ -56,6 +57,7 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
 )
 
 OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
+    ("space:house-99026", "cabin", {"porch": False, "chimney": "", "note": "a small house used to rest from field work, with ways to the south and east yards"}),
     ("space:a-farmer-s-hut", "hut", {}),
     ("space:house-13125", "cabin", {}),
     ("space:an-abandoned-mountain-cabin", "cabin", {}),

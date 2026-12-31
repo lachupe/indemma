@@ -2,6 +2,7 @@ class_name HouseInside
 extends RefCounted
 
 const FLOOR: String = "HouseFloor"
+const EARTH: String = "BareEarth"
 const EARTH_INSIDE: Array[String] = ["FOREST", "CAVERN", "TUNNEL"]
 const WALL_HALF: float = 0.12
 const FOOTING: String = "HouseFooting"
@@ -28,6 +29,42 @@ static func floor_within(catalogue: MapCatalogue, id: String) -> ArrayMesh:
 		return null
 	var dims: Vector2 = layout.dims_of(id)
 	return flat_mesh([Rect2(house.position / dims, house.size / dims)])
+
+static func bare_patches(plan: Dictionary, dims: Vector2, records: Array) -> Array[Rect2]:
+	var soil := TypedRead.dict(plan, "bare_earth")
+	var around := TypedRead.dict(soil, "around")
+	var bounds := WholeHouse.inside_of(plan)
+	var patches: Array[Rect2] = []
+	for row: Array in TypedRead.arr(soil, "thresholds"):
+		patches.append(Rect2(TypedRead.num_of(row[0]), TypedRead.num_of(row[1]), TypedRead.num_of(row[2]), TypedRead.num_of(row[3])))
+	for record: Dictionary in records:
+		var radius := TypedRead.num(around, TypedRead.text(record, "kind"))
+		if radius > 0.0:
+			var at: Vector3 = record["position"]
+			patches.append(Rect2(Vector2(at.x, at.z) * dims, Vector2.ZERO).grow(radius))
+	var clipped: Array[Rect2] = []
+	for patch: Rect2 in patches:
+		var cut := patch.intersection(bounds)
+		if cut.has_area():
+			clipped.append(Rect2(cut.position / dims, cut.size / dims))
+	return clipped
+
+static func expose_earth(view: MapRoomView, catalogue: MapCatalogue, plan: Dictionary, records: Array) -> void:
+	var boards := RoomGroundFrame.ground_node(view).get_node_or_null(RoomAttach.GROUND_NODE) as MeshInstance3D
+	if boards == null:
+		return
+	var patches := bare_patches(plan, catalogue.layout.dims_of(view.id), records)
+	var earth := boards.get_node_or_null(EARTH) as MeshInstance3D
+	if earth == null:
+		earth = MeshInstance3D.new()
+		earth.name = EARTH
+		var facts := params(catalogue, view.id)
+		facts["floor_kind"] = FloorLook.kind_of_floor("earth")
+		earth.material_override = RoomAttach.ground_material(catalogue, facts)
+		earth.position.y = SurfaceRank.STEP
+		DrawReach.none(earth)
+		boards.add_child(earth)
+	earth.mesh = flat_mesh(patches)
 
 static func follow(view: MapRoomView, catalogue: MapCatalogue, inside: bool) -> void:
 	var ground: Node3D = RoomGroundFrame.ground_node(view)
