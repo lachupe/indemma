@@ -270,6 +270,7 @@
    "name": "side_plan",
    "modules": [
     "bake.side_plan",
+    "bake.side_plan.canyon_rim",
     "bake.side_plan.closed_sides",
     "bake.side_plan.open_sides",
     "bake.side_plan.side_facts",
