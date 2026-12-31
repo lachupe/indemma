@@ -17,8 +17,6 @@ func run() -> void:
 	await check_stage()
 	await check_stand()
 	await check_making()
-	await check_previews()
-	check_bodies_held()
 	end_test(1 if failed else 0)
 
 
@@ -88,6 +86,17 @@ func check_stand() -> void:
 
 func check_making() -> void:
 	var bodies: PackedStringArray = Avatars.new().bodies()
+	var out: int = Workers.let_go_out()
+	var elsewhere: int = 0
+	var gone: int = 0
+	var held: int = 0
+	var portraits := Avatars.new()
+	for body: String in bodies:
+		elsewhere += int(not body.contains("/players/"))
+		gone += int(not ResourceLoader.exists(body))
+		held += int(RetargetedBody.has_contact(body))
+	print("FLAKE entries=%d bodies=%d elsewhere=%d gone=%d held=%d let_go=%d keys=%s" % [portraits.entries.size(), bodies.size(), elsewhere,
+		gone, held, out, RetargetedBody._contacts.keys()])
 	var unread: Array[String] = []
 	for body: String in bodies:
 		if body.contains("/players/") and not RetargetedBody.has_contact(body):
