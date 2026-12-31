@@ -1234,6 +1234,19 @@ class FieldRules(unittest.TestCase):
         self.assertEqual(kinds["fence"], ("fence", "town_edge"))
         self.assertEqual(kinds["town_wall"][0], "building_back")
 
+    def test_a_hand_fence_on_a_town_edge_stands_there_and_not_the_plate_wall(self):
+        rooms = {"a": room(0, 0, "CITY")}
+        side = closed("a", "north")
+        plates = {}
+        for name, course in (("edge", {side["key"]: "hedgerow"}), ("inside", {})):
+            world = dict(pw.make_world(rooms), plates={}, hand_sides={("a", "north"): ("fence", "line")})
+            with mock.patch.object(sc, "compose_closed", return_value=({"fence": 9.0}, {"fence": sc.HAND_BY}, 4.0, 0.0, True)), \
+                    mock.patch.object(sc, "town_courses", return_value=course):
+                rec = sc.compose(world, [side])["sides"][side["key"]]
+            self.assertEqual((rec["blocker"], rec["by"]), ("fence", sc.HAND_BY))
+            plates[name] = rec["plate"]
+        self.assertEqual(plates, {"edge": False, "inside": True})
+
     def test_every_side_without_an_exit_carries_a_blocker(self):
         """FIX.546 (the user, 2026-11-17 22:45: "The mounds were used in places where there should be an exit blocked"): a closed side that
         loses its mound gets another blocker, never nothing, whatever the terrain, landform, hill land or step across it."""

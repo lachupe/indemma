@@ -373,6 +373,11 @@ door, a side whose words name a course and a way through a kit wall keep theirs.
 *Held by* `tests/test_side_compose.py`, `tests/test_side_kits.py`.
 *From* MAPEDIT.1825, MAPEDIT.1827.
 
+**5.28 A line of the hand on a town's edge is what stands there.** Where a line of `data/overlays/sides_hand.json` names a closed side of a
+town's outer edge, that course is laid on the whole side, also on the part past the room across, where the town would else lay its own wall.
+*Held by* `tests/test_side_compose.py`.
+*From* FIX.2471.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,

@@ -1075,7 +1075,7 @@ def compose(world, edges):
             if aloft:
                 kind, back, by, plate = cn.CANOPY, False, "aloft", False
             elif hand_kind:
-                plate = plate and e["key"] not in enclosures
+                plate = plate and e["key"] not in enclosures and e["key"] not in town
                 tries = [hand_kind] + [k for k in stand_ins(hand_kind) if k != hand_kind]
                 kind = next((k for k in tries if fits(k, avail, drop, plate)), None)
                 if kind is None:
