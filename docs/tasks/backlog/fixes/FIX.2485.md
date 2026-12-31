@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+requests: ["FIX.2240"]
 ---
 
 # FIX.2485 — A dark panel stands across a stair's doorway in a dug passage
