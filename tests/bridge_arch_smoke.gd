@@ -414,10 +414,9 @@ func closed_ends() -> void:
 		var deck: Node3D = BridgeModel.make(PIECE, 1.0, 0.0, true, 0.0, [], [end])
 		var span := deck.get_node("BridgeModel") as MeshInstance3D
 		var reach := Vector2.ZERO
-		for surface: int in range(span.mesh.get_surface_count()):
-			for point: Vector3 in GpuReadback.arrays(span.mesh, surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
-				var x: float = (span.transform * point).x * end
-				reach = Vector2(minf(reach.x, x), maxf(reach.y, x))
+		for point: Vector3 in GpuReadback.triangles(span.mesh).get_faces():
+			var x: float = (span.transform * point).x * end
+			reach = Vector2(minf(reach.x, x), maxf(reach.y, x))
 		check(reach.y < line - DeckLanding.CUT + 0.01 and reach.x < -line * 0.95, "The bridge ends inside the room at its closed end alone: %s" % reach)
 		var profile: PackedFloat32Array = deck.get_meta(BridgeModel.PROFILE)
 		var half: float = TypedRead.num_of(deck.get_meta(ObjectBridges.WIDTH_META)) / 2.0
@@ -426,13 +425,15 @@ func closed_ends() -> void:
 		var box: AABB = rock.mesh.get_aabb()
 		check(is_equal_approx(maxf(absf(box.position.x), absf(box.end.x)), line) and is_equal_approx(box.position.y, -RoomFloor.CHASM_DROP), "Its landing joins the closed wall and stands on the bed: %s" % box)
 		check(is_equal_approx(box.size.z, Grid.SIZE), "and fills the side: %s" % box)
-		var pieces: Array[Array] = drawn_pieces(rock)
+		deck.add_child(rock)
+		deck.remove_child(span)
+		span.free()
+		var pieces: Array[Array] = drawn_pieces(deck)
 		for into: float in [0.2, 0.8, 1.4, DeckLanding.CUT - 0.05] as Array[float]:
 			for z: float in [-half * 0.6, 0.0, half * 0.6] as Array[float]:
 				var x: float = end * (line - into)
 				var gap: float = drawn_top(pieces, Vector3(x, 0, z)) - DrawnGround.road_lift(profile, x / ObjectBridges.DECK_LENGTH + 0.5)
 				check(absf(gap) < 0.08, "Feet stand on the landing at %.2f, %.2f: %.3f" % [x, z, gap])
-		rock.free()
 		deck.free()
 
 func side_ways() -> void:
