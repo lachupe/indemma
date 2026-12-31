@@ -95,3 +95,7 @@ Eye level in the water room toward the side, and one view from above: 7722 south
 ## Closer views of 8512 and 14958 (main e741f3eda2, 2026-12-27)
 
 8512 west from the ground: rock wall with a dark cave mouth, no hole seen; turned by 90 degrees from above the black strip is gone, so it reads as the unlit back or top of the tall wall (cause not proven). 14958 east: a tall snowy cliff with the trail's steps up it, no fault. 8553 south: a bank rises from the water. Open part: the 64 low sides counted above, FIX.1939 on hold. Pictures: storage/bugfix-1226/after-nb3-pics2.
+
+## Note 2026-12-31
+
+31 Dec, measured on main 96c9af9449: 61 of 1134 closed sides low, only 1 with a hanging point: not worth a bake of its own, rides along. Detail: storage/topics/bugfixing-1230/w12-water.md.
