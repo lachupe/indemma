@@ -17,7 +17,7 @@ worktree: "mume3d-rv-vineyard-30"
 stage_note: "For the bake AFTER bake1231; run tests.test_wall_owners on bake1231's finished world before landing."
 assignment: {"session": "6f05406a-8f1e-50de-9ca7-a08a71901553", "name": "6f05406a-8f1e-50de-9ca7-a08a71901553", "machine": "archalpha", "worktree": "mume3d-rv-vineyard-30", "branch": "fix/2463-garden-path-1231@06155d8c082c028faefcb654471ee659775998fe", "started": "2026-12-31T11:16:39Z"}
 implementers: ["6f05406a-8f1e-50de-9ca7-a08a71901553"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "905fdcffb1d5", "verdict": "land", "source": "<storage>/reviews-1230/review-2463-garden-path.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "f0d799a23bcf", "verdict": "land", "source": "<storage>/reviews-1230/review-2463-garden-path.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2463 — House walls stepping down Rivendell's garden path belong to no house
@@ -107,6 +107,16 @@ Branch at 905fdcffb1. The front at 8045 south carries the house wall of balcony 
 - model: Neon
 - day: 2026-12-31
 - sha: 905fdcffb1d5
+- verdict: land
+- source: <storage>/reviews-1230/review-2463-garden-path.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-31 · f0d799a23bcf · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: f0d799a23bcf
 - verdict: land
 - source: <storage>/reviews-1230/review-2463-garden-path.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
