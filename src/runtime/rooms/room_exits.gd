@@ -505,13 +505,12 @@ static func close_opening(view: MapRoomView, catalogue: MapCatalogue, hatch: Nod
 	var back: Basis = WayShape.back_of(anchor)
 	var size: Vector2 = Vector2(cut.size.y, cut.size.x) if posmod(quarters, 2) == 1 else cut.size
 	var scale: float = 1.0 if catalogue == null else clampf(catalogue.layout.scale_of(view.id), 0.01, 1.0)
-	size += Vector2.ONE * 2.0 * minf(OPENING_WOBBLE / scale, minf(size.x, size.y) / 2.0 * WOBBLE_SHARE)
 	var ground: Transform3D = RoomGroundFrame.ground_node(view).transform
 	var spot: Vector3 = WayShape.point(anchor)
 	var off: Vector3 = back * Vector3(cut.get_center().x - spot.x, 0.0, cut.get_center().y - spot.z)
 	var at := Vector3(spot.x + off.x, (ground.affine_inverse() * hatch.transform).origin.y, spot.z + off.z)
 	hatch.transform = ground * Transform3D(back * Basis(Vector3.UP, quarters * PI / 2.0), at)
-	return {"center": Vector3(0.0, (place["center"] as Vector3).y, 0.0), "size": size}
+	return WayShape.whole_hatch(size, (place["center"] as Vector3).y, scale)
 
 static func back_the_lid(view: MapRoomView, leaf: MeshInstance3D, rest: Transform3D, made: String, center: Vector3, opening: Vector2) -> void:
 	var material: Material = WayMaterial.plain(view.kit_tint, WayMaterial.TIMBER) if made == "growth" else view.stone[0]
@@ -549,10 +548,6 @@ static func lid_of_stone(lid: Dictionary, found: bool, seamless: bool) -> bool:
 const STONE_LIDS: Array[String] = ["stone", "marble", "granite", "rock"]
 
 const CARPET_SWING: float = PI - 0.12
-
-const OPENING_WOBBLE: float = 0.22
-
-const WOBBLE_SHARE: float = 0.3
 
 const LID_MADE: Dictionary = {"growth": "growth", "boulder": "rock", "coffin": "furniture", "altar": "furniture", "carpet": "cloth"}
 

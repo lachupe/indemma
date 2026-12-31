@@ -263,6 +263,8 @@ static func arrive(anchor: Dictionary) -> Vector3:
 	return mouth(anchor)
 
 const BACK: String = "back"
+const OPENING_WOBBLE: float = 0.22
+const WOBBLE_SHARE: float = 0.3
 
 static func back_of(anchor: Dictionary) -> Basis:
 	var back: Array = anchor.get(BACK, [1.0, 1.0])
@@ -360,6 +362,10 @@ static func hatch(anchor: Dictionary, direction: String) -> Dictionary:
 		return {"center": Vector3(0.0, top, along), "size": wide}
 	var cut: Rect2 = hole(anchor).grow(opening_margin())
 	return {"center": Vector3(cut.get_center().x, float(lids["down_y"]), cut.get_center().y), "size": cut.size}
+
+static func whole_hatch(size: Vector2, top: float, scale: float) -> Dictionary:
+	var wobble: float = minf(OPENING_WOBBLE / scale, minf(size.x, size.y) / 2.0 * WOBBLE_SHARE)
+	return {"center": Vector3(0.0, top, 0.0), "size": size + Vector2.ONE * 2.0 * wobble}
 
 static func finish(hewn: bool, masonry: String, in_rock: bool, natural_ground: bool) -> String:
 	if hewn:
