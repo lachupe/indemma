@@ -15,36 +15,26 @@ deep_check: "Confirm signed rise and terrain on both sides, concealed fronts bef
 # FIX.2496 — Keep country house eaves above the entrance walk without revealing hidden doors
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user asked “You concentrate on the architecture and building blocks, and have them implement your first two designs.” House Kit Rivendell found low eaves during the follow-up audit of the registered outside plans. The issue is the roof over the actual approach. A visual obstruction and a collision are separate findings.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner — house.whole_house, tools/house_lab/whole_plan.py. Coordinate with Arch House Kit and the concealed-front work before regenerating. No edits to the running package.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Prove clearance by clipping roof planes against the approach, including both edges of the usable opening. Cover the full width of wider gates, secondary approaches, actual signed ground rise and camera in the final check. Do not infer this from wall height alone.
+- Preserve the threshold, exit owner, leaf size, window count, foundation, interior size and roof footprint. Continue the wall and lining to the roof without gaps or floating trim. Keep existing roof damage, cover and pitch. Check multiple rooms and shared ridges together.
+- No local cut or gable at an undiscovered exit. Recheck concealment at 13125, 2044 and 7360 from both sides. Preserve the existing short eave at 110528 and the entrance hood at 104817.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+At 15326f9d2e, run PYTHONPATH=.:tools python3 -B ../storage/topics/buildings-study-1231/pasture/next/headroom.py on Arch. The isolated first pass compares the primary roof to a level sill across 0.60 m and 1.10 m strips. It does not evaluate hillside collision. Use the matched scheduled build for the walk and the reverse view.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+At 101801 the underside of the thatch drops to 1.6562 m. Eighteen of 48 primary fronts fall below the 1.70 m figure. Four more are below their 2.10 m door leaf. 104817 is the counterexample to a simple lowest-vertex rule. The hood protects the path even though both outer drips are low. Evidence in storage/topics/buildings-study-1231/pasture/next/clearance.csv.
+
+The architect proposes raising the wall plate continuously where necessary. Test a 2.15 m minimum on a level approach as a design study, with extra clearance for taller openings or raised ground. Avoid a special hood revealing a concealed entrance. Do not raise a separate roof mesh off its walls.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated 2026-12-31 CET. Design study only. The game has no fix for this ticket yet. Recheck with the next joined plans and regenerate through the owning house builder. Continue under the House kit track.
