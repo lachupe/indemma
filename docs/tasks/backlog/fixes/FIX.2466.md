@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-31
+
+31 Dec, found by D7 for FIX.1455 in the baked world of main (height_fine.bin), count by data, not seen in pictures but one: 11781 west. First in the planes tile solve. How many are meant (gullies, ditches, steps beside houses) is not sorted. Black: likely the uncapped normal in the lit land shader (land_light.gdshaderinc), not proven; a picture with the cap and one with SSAO off decide. FIX.2398 may be the same black. Details: storage/topics/bugfixing-1230/d7-findings.md
