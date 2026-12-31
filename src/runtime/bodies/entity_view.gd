@@ -746,6 +746,8 @@ signal saddle_wanted
 
 signal placed
 
+signal halted
+
 ## Takes MUME's position word. Applied once the figure stops if it is walking, and through the
 ## transition between the two where the model has one: sitting down, standing up, getting off
 ## the floor.
@@ -1081,7 +1083,8 @@ func _carry() -> void:
 ## comes next itself (the next walk's gait, a fall's pose). FIX.867: the gait outlived the walk where a walk was cut
 ## another way. No other code kills `motion` (docs/contracts/facts.json, figure.gait).
 func stop_moving(resume_pose: bool = true) -> void:
-	if motion != null and motion.is_valid():
+	var walked: bool = motion != null
+	if walked and motion.is_valid():
 		motion.kill()
 	motion = null
 	strolling = false
@@ -1089,6 +1092,8 @@ func stop_moving(resume_pose: bool = true) -> void:
 	gait_scale = 1.0
 	if resume_pose:
 		actions.resume()
+	if walked:
+		halted.emit()
 
 ## The gait for going `speed` room units a second: the walk, the jog or the sprint whose own pace,
 ## scaled to this body and the world's (natural_speed()), is nearest, the boundaries lying halfway

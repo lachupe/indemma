@@ -99,7 +99,17 @@ static func bridge_bed(map: MapCatalogue, room: String) -> Bed:
 		return Bed.EXISTING
 	if BakedRooms.flag(map, room, "over_water") or not BakedRooms.record(map, room, "waterfront_deck").is_empty() or not is_nan(map.layout.deck_water(room)):
 		return Bed.WATER
-	return Bed.DRY
+	return Bed.EXISTING if stands_over_room(map.layout, room) else Bed.DRY
+
+static func stands_over_room(layout: MapLayout, room: String) -> bool:
+	return not room_under(layout, room).is_empty()
+
+static func room_under(layout: MapLayout, deck: String) -> String:
+	for storey: int in [layout.storey_of(deck), layout.storey_of(deck) - 1]:
+		for under: String in layout.taken_by(layout.rect_of(deck), layout.frame_of(deck), storey, [deck]):
+			if layout.ground.deck_over(under) == deck:
+				return under
+	return ""
 
 func hollow_below() -> bool:
 	return indoor and sky == BakedRooms.UNDERGROUND and str(BridgeCatalogue.room(OverlayKeys.stable_key(catalogue, id)).get("below", "")).is_empty()
