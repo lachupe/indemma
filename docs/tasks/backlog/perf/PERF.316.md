@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "with Discovery on the surroundings stand from one found room to the next"}
+topic_plan: "docs/plan/performance-track.md"
+fast_check: "instance_surround_smoke"
+deep_check: "tools/long_frames_probe.gd with --live --discovery, before and after"
 ---
 
 # PERF.316 — With Discovery on, the surroundings of a town or cave are gone for seconds after every room found
