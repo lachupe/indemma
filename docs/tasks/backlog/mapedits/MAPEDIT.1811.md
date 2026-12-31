@@ -56,3 +56,7 @@ Architecture preflight at c633952e16. See storage/topics/tharbad-30/sewer-entry/
 ## Note 2026-12-31
 
 31 Dec: back from Bugfixing to House kit. The executor stays session 6f05406a (House kit worker), who accepted it on the board (61df847b6d27); it waits for the baked ways of the upper city. MAPEDIT.1830 (walls) is a separate ticket.
+
+## Handover 2026-12-31
+
+Not started; waits until Tharbad's upper city (c633952e16) is on main. Handover in <storage>/topics/raised-decks-2457/HANDOVER-1231.md.
