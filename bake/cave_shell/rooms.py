@@ -439,8 +439,8 @@ def spans_water(place, over, storey):
 def water_past(place, storey):
     """[(bridge, step, (x0, y0, x1, y1), room)] the stretches of the sides of the bridges over the open water of `storey` past which that water
     goes on: `room` is open water no part of the bridge covers, joined to the water under the bridge by a way with no door across that side,
-    `step` the way out of the bridge. The stretch is all of the side `room` lies along, over a dry cave beside that water too. None where a
-    room of the bridge's own storey stands beside it."""
+    `step` the way out of the bridge. The stretch is all of the side `room` lies along, over a dry cave beside that water too. None where the
+    two share no side (shared_side()), or a room of the bridge's own storey stands beside it."""
     out = []
     decks = [o for o in place.rooms.values() if o.storey == storey + 1 and spans_water(place, o, storey)]
     for a, b, way, _path in place.links if decks else ():
@@ -455,8 +455,8 @@ def water_past(place, storey):
                 if overlap(deck, r) is None or overlap(deck, o) is not None or on_side(deck, step, side) is None:
                     continue
                 part = shared_side(deck, o)
-                if not any(other is not deck and other.storey == deck.storey and other not in place.voids
-                           and on_side(other, (-step[0], -step[1]), part) for other in place.rooms.values()):
+                if part is not None and not any(other is not deck and other.storey == deck.storey and other not in place.voids
+                                                and on_side(other, (-step[0], -step[1]), part) for other in place.rooms.values()):
                     out.append((deck, step, part, o))
     return sorted(set((deck.id, step, part, o.id) for deck, step, part, o in out))
 

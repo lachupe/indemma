@@ -2562,7 +2562,7 @@
   },
   {
    "id": "cave.deck_over_water",
-   "sees": "from a bridge straight over a cave's open water, a storey up, the water is seen: the rock is open from the water up to the bridge inside the bridge's rectangle, however low the water's own roof is, the rest of that rectangle is the rock's flat top, and the sides of the cut are rock, open only where the hollow goes on; a room filled with water to its roof (UNDERWATER) keeps its roof",
+   "sees": "from a bridge straight over a cave's open water, a storey up, the water is seen: the rock is open from the water up to the bridge inside the bridge's rectangle, however low the water's own roof is, the rest of that rectangle is the rock's flat top, and the sides of the cut are rock, open where that water goes on past them (cave.water_past) and where a hollow of the cave does; a room filled with water to its roof (UNDERWATER) keeps its roof",
    "stage": "cave shell",
    "owner": "bake/cave_shell/rooms.py:deck_over_water",
    "record": "data/world/cave_shell.bin (the shell's walls, roof, tops and jambs)",
@@ -2579,6 +2579,29 @@
    ],
    "drawn_check": "tests/test_cave_shell_overhead.py (looks straight down and level from a deck end on water or rock, never past it, where the water falls away beyond it too; a low roof over the water is gone)",
    "ticket": "FIX.2401",
+   "state": "settled"
+  },
+  {
+   "id": "cave.water_past",
+   "sees": "from a bridge over a cave's open water one looks out over that water where it goes on past the bridge's side into another room of open water joined to it there by a way with no door: the rock is open along the whole stretch of the side that room lies along, but for the rock at its ends, from the water up to the ceiling of the bridge's room, to the middle of that room; its roof is closed and meets the bridge's ceiling, a dry cave under the bridge beside the water stays shut from it, with an upright bank under the bridge's edge; no other side opens (no such water past it, a door or a hidden way, a room filled to its roof, a room of the bridge's own storey beside it)",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/rooms.py:water_past",
+   "record": "data/world/cave_shell.bin (the shell's walls, roof, tops and jambs)",
+   "readers": [
+    "bake/cave_shell/field.py:water_mouths",
+    "bake/cave_shell/field.py:mouths_under",
+    "bake/cave_shell/mesh.py:slabs_of",
+    "bake/cave_shell/mesh.py:mouth_lofts",
+    "bake/cave_shell/mesh.py:mouth_limit",
+    "bake/cave_shell/mesh.py:mouth_feet"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell_overhead.py"
+   ],
+   "drawn_check": "tests/test_cave_shell_overhead.py (looks out of the bridge go on over the water on each of its four sides and end on rock, never on nothing; the dry cave beside it keeps its roof and its rock)",
+   "ticket": "FIX.2486",
    "state": "settled"
   },
   {

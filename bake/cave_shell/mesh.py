@@ -1539,7 +1539,7 @@ def mouth_feet(f, deck, ledge, seed):
 
 def deck_faces(f, seed, wall, roof):
     """[(points, triangles)] the rock round the room of each bridge over the storey's water, over its ledge (slabs_of()): upright faces up to a
-    built room's ceiling where no room of its storey lies beside it, open where the cave's hollow goes on past the side, down to the
+    built room's ceiling, which they come forward to meet at the side, where no room of its storey lies beside it, open where the cave's hollow goes on past the side, down to the
     `roof` built there; and up to the floor of a room beside it."""
     out = []
     for deck in f.place.rooms.values():
@@ -1550,8 +1550,11 @@ def deck_faces(f, seed, wall, roof):
         for step, side, beside in sides_of(f.place, deck):
             line = joins.Side(side, step)
 
-            def back(along, h, line=line, flat=beside is not None):
-                return np.full(np.shape(along), -JAMB_OFF) if flat else np.maximum(joins.relief(line, along, h, seed, joins.solid_depth(f, line, along)), 0.0)
+            def back(along, h, line=line, over=over, flat=beside is not None):
+                if flat:
+                    return np.full(np.shape(along), -JAMB_OFF)
+                deep = np.maximum(joins.relief(line, along, h, seed, joins.solid_depth(f, line, along)), 0.0)
+                return (JAMB_OFF + deep) * np.clip((over - h) / HIGH_STEP, 0.0, 1.0) - JAMB_OFF
 
             if beside is not None:
                 stretches, top = [((0.0, line.length), True)], rooms.over_base(beside, f.storey)

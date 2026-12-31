@@ -282,6 +282,31 @@ class Mouths(unittest.TestCase):
                         if not seen(parts, np.array([px, h, -(cy + hy - 0.4)]), np.array([0.0, up, -1.0]))]
                 self.assertEqual(lost, [], (x, y))
 
+    def test_a_look_up_past_the_closed_side_of_a_bridge_ends_on_rock_below_its_ceiling(self):
+        rng = np.random.default_rng(7)
+        for x, y in PLACES:
+            for p in (self.rooms(x, y), self.split(x, y)):
+                parts = {name: facing(part) for name, part in mesh.build(StoreyField(p, 0)).items()}
+                (cx, cy), (_hx, hy) = p.rooms["9"].centre, p.rooms["9"].half
+                lost, top = [], mesh.LEVEL + mesh.BUILT_CEILING
+                for _ in range(120):
+                    eye = np.array([cx + rng.uniform(-6.0, 6.0), mesh.LEVEL + 1.7, -(cy + rng.uniform(-7.0, 6.0))])
+                    aim = np.array([cx + rng.uniform(-7.0, 7.0), rng.uniform(mesh.LEVEL, top - 0.05), -(cy - hy)])
+                    look = (aim - eye) / np.linalg.norm(aim - eye)
+                    if not seen(parts, aim - look * 0.01, look):
+                        lost.append((aim.round(2).tolist(), look.round(2).tolist()))
+                self.assertEqual(lost, [], (x, y))
+
+    def test_a_bridge_offset_from_its_water_looks_out_along_the_stretch_they_share(self):
+        for along, shared in ((0.5, 8.0), (0.75, 4.0), (0.875, None), (0.95, None)):
+            with self.subTest(along=along):
+                p = self.rooms(10, 10)
+                p.rooms["9"].west += along
+                p.rooms["4"] = built(4, 13, 13)
+                found = R.water_past(p, 0)
+                self.assertEqual([round(side[2] - side[0], 6) for _deck, _step, side, _room in found], [] if shared is None else [shared])
+                self.assertEqual(len(mesh.loose_edges(StoreyField(p, 0), mesh.build(StoreyField(p, 0)))[0]), 0)
+
     def test_the_dry_cave_beside_that_water_stays_closed(self):
         for x, y in PLACES:
             p = self.split(x, y)

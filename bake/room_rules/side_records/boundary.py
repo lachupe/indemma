@@ -225,7 +225,7 @@ def over_open_water(w, rid):
 
 def open_span(w, rid):
     sky = look_sky(w, rid)
-    return (sky == "open" or sky == "underground" and over_open_water(w, rid)) and town_open(w, rid) == "bridge"
+    return (sky == "open" or (sky == "underground" and over_open_water(w, rid))) and town_open(w, rid) == "bridge"
 
 
 def own_side(w, rid, t, kind):
