@@ -446,6 +446,7 @@
     "101457": 6.1,
     "66717": 2.2,
     "101456": 2.2,
+    "119254": 2.6,
     "9634": 2.6
   },
   "ceiling_why": {
@@ -593,6 +594,7 @@
     "101457": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): the stated height, never under the lowest ceiling the shell is told (2.2, over a 1.8 figure); the words: \"the ceiling reaches about twenty feet up\". Undo: drop 101457 from ceiling and this line.",
     "66717": "FIX.2246; the words: \"about two yards in height\". Undo: drop 66717 from ceiling and this line.",
     "101456": "FIX.2246; the words: \"The roof is low\". Undo: drop 101456 from ceiling and this line.",
+    "119254": "FEAT.897; Low-ceilinged Tunnel, the words: \"The ceiling here is low\"; as high as 118881, \"quite low\". Undo: drop 119254 from ceiling and tone, and this line.",
     "9634": "FIX.2246; the words: \"with a low, rocky ceiling\". Undo: drop 9634 from ceiling and this line."
   },
   "tunnels": {
@@ -726,5 +728,5 @@
     }
   },
   "dark": {"60": 36.0, "61": 36.0, "62": 36.0, "63": 36.0, "64": 36.0, "66": 36.0, "67": 36.0, "68": 36.0, "73": 36.0},
-  "tone": {"8147": "soot", "8148": "soot", "8149": "soot", "8150": "soot"}
+  "tone": {"8147": "soot", "8148": "soot", "8149": "soot", "8150": "soot", "119254": ""}
 }
