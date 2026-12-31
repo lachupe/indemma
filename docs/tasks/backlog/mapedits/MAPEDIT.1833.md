@@ -6,8 +6,12 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit"
+verification: {"visual": "After a bake no house stands over 744 and brush closes it east and west"}
+worker_size: "small"
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_specs_apply tests.test_house_model_owner"
+deep_check: "bake and pictures of 744, 745 and 543"
 ---
 
 # MAPEDIT.1833 — Blue Mountains: no house on the slope above the mine entrance
