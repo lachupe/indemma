@@ -1,7 +1,7 @@
 ---
 id: "FIX.2447"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -11,12 +11,11 @@ verification: {"scenario": "A window closed before its model arrives leaves no s
 topic_plan: "self"
 fast_check: "kit_load_smoke"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "c6f6974a5cec 2026-12-31"
 landed_work: "ce0862e640fb"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-30", "sha": "c6f6974a5cec", "verdict": "land", "check": ["kit_load_smoke"], "source": "<storage>/topics/bugfixing-1230/review-317.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "c6f6974a5cec 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged c6f6974a5cec) \u00b7 planned: scenario \u00b7 A window closed before its model arrives leaves no script error"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "96c9af9449", "verdict": "land", "check": ["kit_load_smoke"], "source": "<storage>/topics/bugfixing-1230/review-325.md", "landed": "c6f6974a5cec 2026-12-31", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+closed: "2026-12-31"
 ---
 
 # FIX.2447 — A model that arrives after its window closed prints a script error
@@ -69,4 +68,15 @@ In a run with real drawing (inventory_actions and equipment_doll smokes, origin/
 - verdict: land
 - check: kit_load_smoke
 - source: <storage>/topics/bugfixing-1230/review-317.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-31 · 96c9af9449 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 96c9af9449
+- verdict: land
+- check: kit_load_smoke
+- source: <storage>/topics/bugfixing-1230/review-325.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
