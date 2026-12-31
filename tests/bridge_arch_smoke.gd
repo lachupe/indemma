@@ -26,6 +26,7 @@ func run() -> void:
 	high_span()
 	open_marble_span()
 	side_ways()
+	closed_ends()
 	natural_checks()
 	print("Bridge arch smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -395,6 +396,44 @@ func open_marble_span() -> void:
 			var at := Vector3(x, 0, z)
 			check(absf(drawn_top(pieces, at) - DrawnGround.road_lift(profile, t)) < 0.001, "Feet follow the visible deck at %s" % at)
 	holder.free()
+
+func closed_ends() -> void:
+	const PIECE: String = "br1219_stone_arch"
+	var line: float = ObjectBridges.DECK_LENGTH / 2.0
+	var view := MapRoomView.new()
+	view.open_sides = [true, true, true, false]
+	view.sky = BakedRooms.UNDERGROUND
+	root.add_child(view)
+	var south: Array[int] = DeckLanding.ends(view, PI / 2.0)
+	check(south.size() == 1 and (Basis(Vector3.UP, PI / 2.0) * Vector3(south[0], 0, 0)).dot(view.normals[3]) > 0.9, "A deck underground lands at its closed end alone: %s" % [south])
+	check(DeckLanding.ends(view, 0.0).is_empty(), "and nowhere with a way at both ends")
+	view.sky = BakedRooms.OPEN
+	check(DeckLanding.ends(view, PI / 2.0).is_empty(), "A deck in the open has no cave rock to land on")
+	view.free()
+	for end: int in [-1, 1] as Array[int]:
+		var deck: Node3D = BridgeModel.make(PIECE, 1.0, 0.0, true, 0.0, [], [end])
+		var span := deck.get_node("BridgeModel") as MeshInstance3D
+		var reach := Vector2.ZERO
+		for surface: int in range(span.mesh.get_surface_count()):
+			for point: Vector3 in GpuReadback.arrays(span.mesh, surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+				var x: float = (span.transform * point).x * end
+				reach = Vector2(minf(reach.x, x), maxf(reach.y, x))
+		check(reach.y < line - DeckLanding.CUT + 0.01 and reach.x < -line * 0.95, "The bridge ends inside the room at its closed end alone: %s" % reach)
+		var profile: PackedFloat32Array = deck.get_meta(BridgeModel.PROFILE)
+		var half: float = TypedRead.num_of(deck.get_meta(ObjectBridges.WIDTH_META)) / 2.0
+		var rock := MeshInstance3D.new()
+		rock.mesh = DeckLanding.shape([end], half, profile, DeckLanding.SHOULDER, RoomFloor.CHASM_DROP, Vector3i.ZERO)
+		var box: AABB = rock.mesh.get_aabb()
+		check(is_equal_approx(maxf(absf(box.position.x), absf(box.end.x)), line) and is_equal_approx(box.position.y, -RoomFloor.CHASM_DROP), "Its landing joins the closed wall and stands on the bed: %s" % box)
+		check(is_equal_approx(box.size.z, Grid.SIZE), "and fills the side: %s" % box)
+		var pieces: Array[Array] = drawn_pieces(rock)
+		for into: float in [0.2, 0.8, 1.4, DeckLanding.CUT - 0.05] as Array[float]:
+			for z: float in [-half * 0.6, 0.0, half * 0.6] as Array[float]:
+				var x: float = end * (line - into)
+				var gap: float = drawn_top(pieces, Vector3(x, 0, z)) - DrawnGround.road_lift(profile, x / ObjectBridges.DECK_LENGTH + 0.5)
+				check(absf(gap) < 0.08, "Feet stand on the landing at %.2f, %.2f: %.3f" % [x, z, gap])
+		rock.free()
+		deck.free()
 
 func side_ways() -> void:
 	const PIECE: String = "br1219_stone_arch"

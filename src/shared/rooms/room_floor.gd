@@ -102,7 +102,10 @@ static func bridge_bed(map: MapCatalogue, room: String) -> Bed:
 	return Bed.DRY
 
 func hollow_below() -> bool:
-	return indoor and sky == BakedRooms.UNDERGROUND and str(BridgeCatalogue.room(OverlayKeys.stable_key(catalogue, id)).get("below", "")).is_empty()
+	return indoor and sky == BakedRooms.UNDERGROUND and no_bed_named(catalogue, id)
+
+static func no_bed_named(map: MapCatalogue, room: String) -> bool:
+	return str(BridgeCatalogue.room(OverlayKeys.stable_key(map, room)).get("below", "")).is_empty()
 
 static func straight_span(sides: Array[int]) -> Vector2:
 	if sides.size() != 2 or absi(sides[0] - sides[1]) != 2:

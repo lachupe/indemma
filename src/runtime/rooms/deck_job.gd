@@ -16,12 +16,14 @@ var key: Array = []
 var made: Array[Mesh] = []
 var carved := Vector2i.ZERO
 
-static func of(source: Mesh, walk: Dictionary, grown: float, yaw: float, arch: bool, openings: Array) -> DeckJob:
+static func of(source: Mesh, walk: Dictionary, grown: float, yaw: float, arch: bool, openings: Array, landings: Array = []) -> DeckJob:
 	var job := DeckJob.new()
 	job.mesh = source
 	job.take_seat(walk, grown, yaw, arch)
 	job.cut_for(openings)
-	job.key = [PackedVector3Array(openings), job.width, job.placed, job.profile]
+	for end: int in landings:
+		job.mouths.append(DeckLanding.cut_off(end))
+	job.key = [PackedVector3Array(openings), PackedInt32Array(landings), job.width, job.placed, job.profile]
 	return job
 
 static func plan(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
@@ -34,7 +36,7 @@ static func plan(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay
 	if PropNames.kind_of(name) != DeckArms.DECK:
 		return
 	var slot: Dictionary = PropSlots.span_slot(view, Grid.SIDES.find(PropNames.side_of(name)))
-	if slot.has("turn") or TypedRead.arr(slot, "openings").is_empty():
+	if slot.has("turn") or (TypedRead.arr(slot, "openings").is_empty() and TypedRead.arr(slot, DeckLanding.FIT).is_empty()):
 		return
 	var piece: String = BridgeModel.piece_of(PropLooks.bridge_look(catalogue, view.id, stable, DeckArms.DECK, PropNames.appearance_of(name), slot))
 	if piece.is_empty() or piece in BridgeModel.BUILT or piece in BridgeModel.CORNER_PIECES:
@@ -45,7 +47,7 @@ static func plan(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay
 		return
 	var fit: Dictionary = TypedRead.dict_of(slot.get(BridgeModel.FIT_SLOT, {}))
 	var job := DeckJob.of(source, walk, float(fit.get(BridgeModel.FIT_SCALE, 1.0)), deg_to_rad(float(fit.get(BridgeModel.FIT_YAW, 0.0))),
-		bool(fit.get(BridgeModel.FIT_ARCH, false)), TypedRead.arr(fit, "openings"))
+		bool(fit.get(BridgeModel.FIT_ARCH, false)), TypedRead.arr(fit, "openings"), TypedRead.arr(fit, DeckLanding.FIT))
 	if job.mouths.is_empty() or not job.kept().is_empty():
 		return
 	RoomPlans.plan(view, job)
