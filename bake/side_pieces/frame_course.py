@@ -8,7 +8,7 @@ import numpy as np
 
 from bake.land.water_course import WAYS, water_course, words
 from bake.land.water_rules import LAKE_NAMES
-from bake.shared import crossing_words, grid
+from bake.shared import crossing_words, grid, surface_rank
 from bake.shared import words as word_lists
 from bake.shared.common import WATER_TERRAINS
 from bake.shared.noise import value_noise
@@ -579,7 +579,9 @@ def carve(field, bodies, line, index, levels):
         depth = np.maximum(DEPTH_LEAST, DEPTH[kind] * np.minimum(1.0, -signed / DEPTH_RUN[kind]))
         field.height[here] = (level - depth)[here]
     field.water[wet] = near[wet]
-    field.kind[wet & ~deck] = field.water_kind
+    field.height[deck & ~wet] += np.where(field.kind[deck & ~wet] == field.open_kind, 0.0, surface_rank.offset("frame_land"))
+    field.kind[deck & (field.water == 0)] = field.open_kind
+    field.kind[wet] = field.water_kind
     bank = (own | deck | free) & ~wet & (field.water == 0) & (signed < BANK_RUN) & (field.height > level)
     share = np.clip((signed + UNIT / 2.0) / (BANK_RUN + UNIT / 2.0), 0.0, 1.0)
     field.height[bank] = (level + (field.height - level) * share)[bank]
