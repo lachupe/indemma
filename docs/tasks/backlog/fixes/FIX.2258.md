@@ -1,7 +1,7 @@
 ---
 id: "FIX.2258"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,8 @@ fast_check: "tests/test_side_kits.py"
 deep_check: "landing gate"
 landed: "bfc1280a2243 2026-12-31"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Mapedit and small map fixes"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "hold", "check": ["test_side_kits.py"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "bfc1280a2243 2026-12-31", "holders": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
-stage: "live"
-stage_note: "Missing to close: a closing verdict (the review of 2026-12-31 by Reviews (Antigravity) says hold)"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "land", "check": ["test_side_kits.py"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "bfc1280a2243 2026-12-31", "held_by": ["Reviews (Antigravity)"], "answers": "Closing review 357 LAND/CLOSE on main 7905a77fa8 for room 580 notch cure (7d18687df9 / without_notches in building_fronts.py); room 2016 black pit is split to open ticket FIX.2398 and noted on FIX.2258.", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+closed: "2026-12-31"
 ---
 
 # FIX.2258 — Dark four-cornered patches on the rock slope beside room 580, and a black pit beside 2016
@@ -79,3 +78,16 @@ On main's nb10 world: standing in room 580 and looking south, dark hard-edged fo
 ## Note 2026-12-31
 
 The title held two faults; the black pit beside 2016 is its own ticket since 2026-12-30, FIX.2398, open there. What is left here is room 580 alone, and that has landed.
+
+## Independent review 2026-12-31 · 7905a77fa8 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 7905a77fa8
+- verdict: land
+- check: test_side_kits.py
+- source: <storage>/topics/bugfixing-1230/review-357.md
+- held_by: Reviews (Antigravity)
+- answers: Closing review 357 LAND/CLOSE on main 7905a77fa8 for room 580 notch cure (7d18687df9 / without_notches in building_fronts.py); room 2016 black pit is split to open ticket FIX.2398 and noted on FIX.2258.
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
