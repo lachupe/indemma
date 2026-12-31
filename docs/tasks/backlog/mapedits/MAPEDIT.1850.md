@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "ABR caves"
 verification: {"visual": "The north wall carries the waterfall clear of both approaches. A single prominent black altar faces east under the three bands of inscriptions."}
 topic_plan: "self"
 fast_check: "Resolve north wall and inspect altar sources"
 deep_check: "Inspect both approaches to waterfall and view from shrine entrance"
+implementers: ["01a2cdfa-5f28-7241-b456-a11daeb1c7a7", "ABR caves"]
+stage: "in-progress"
+branch: "mapedit/abr-landmarks-0101"
+worktree: "mume3d-abr-landmarks"
+assignment: {"session": "01a2cdfa-5f28-7241-b456-a11daeb1c7a7", "name": "ABR caves", "machine": "archalpha", "worktree": "mume3d-abr-landmarks", "branch": "mapedit/abr-landmarks-0101", "started": "2026-12-31T23:28:48Z"}
 ---
 
 # MAPEDIT.1850 — Ancient Broken Road caves — put Dark Waterfall against its north wall and reconcile the Black Altar
