@@ -56,3 +56,7 @@ GPU trace, 2026-12-30. Main dd87acf460, headless on the rented machine, login an
 ## Note 2026-12-31
 
 Handed over 2026-12-31: perf/batch-readback-1230 @ 1659193976 (reviewed LAND at d4b04210f7, same code; gate passed on the tip; runtime only, no bake). dwarven_hall_smoke, props_smoke and buildings_smoke are red with the same checks on main dd87acf460. Stays open: a laptop play log must show props.nodes frames without a wait for the card.
+
+## Note 2026-12-31
+
+2026-12-31, the same walk (login, Bree, Fornost, Moria; headless on the rented machine) on the handed-over code 1659193976: a basic shape's points were asked of the graphics card 0 times, before 6,269 times (probe ac2bc88a95 on dd87acf460). No mesh, picture or screen was read back either: the 847 lines the log gave are held or decoded copies, no card reads. Rooms dressed 1,135, before 1,154. The walk does not show the other half, writes into plant batches (before 1,102): the landed code prints no line for them; the tests on the branch hold that part. Still owed: a play log from the laptop, since headless has no card to wait for.
