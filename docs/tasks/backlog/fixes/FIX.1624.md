@@ -5,13 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"test": "way_rules_smoke and tests/test_bridge_one_owner.py answer a climb beside a side passage as the bake does, one refused and one kept"}
 topic_plan: "self"
 fast_check: "tests/way_rules_smoke.gd and tests/test_bridge_one_owner.py"
 deep_check: "none: only the --rules path without baked way records changes"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/climbs-bake-1231"
+worktree: "mume3d-bf-2368"
+stage_note: "worker D5, bake after 12-31"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2368", "branch": "fix/climbs-bake-1231", "started": "2026-12-31T08:49:13Z"}
 ---
 
 # FIX.1624 — The found tool's own way rules let a climb lean inside a side passage
