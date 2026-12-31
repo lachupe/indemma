@@ -25,3 +25,5 @@ The Ancient Broken Road study in knowledge, proposals/abr-design-2026-12-31/audi
 ## Validation
 
 Check the effective readings and the route ends. Inspect after the shared bake from both waterfall approaches and from the east entrance to the shrine. Undo only the changed room entries in readings.json by reversing the corresponding diff. No placement or exit edits.
+
+Capture rooms: 118899, 118460
