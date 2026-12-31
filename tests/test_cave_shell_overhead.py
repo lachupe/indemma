@@ -13,7 +13,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import field as F
 from bake.cave_shell import joins as J
-from bake.cave_shell import mesh, overhead, secrets, space
+from bake.cave_shell import mesh, overhead, secrets, space, ways
 from bake.cave_shell import rooms as R
 from bake.cave_shell import step as S
 from bake.cave_shell.distinct import distinct
@@ -537,6 +537,30 @@ class Sights(unittest.TestCase):
             self.assertEqual(R.sights(p), {})
             p = place([room(1, x, y), built(9, x, y, bridge=True)])
             self.assertEqual(R.sights(p), {})
+
+class BesideAndUnderTheBuilt(unittest.TestCase):
+    def test_a_way_down_reaching_a_side_keeps_the_floor_on_it_and_lines_the_shaft_all_round(self):
+        for past in (0.1, 0.3, 0.45):
+            X, Y = np.meshgrid(np.linspace(-6.0, 0.0, 13), np.linspace(-4.0, 4.0, 17))
+            v, tri = mesh.grid_mesh(X, Y, np.zeros(X.shape), np.ones(X.shape, bool), True)
+            whole = {"floor": (v, mesh.normals(v, tri), tri)}
+            box = (-2.6, -1.0, -past, 1.0)
+            cut = ways.cut_shafts(whole, [box])
+            side = np.abs(v[:, 0]) < 1e-9
+            self.assertTrue(np.allclose(cut["floor"][0][side], v[side]), "%s short of the side" % past)
+            parts = ways.lined(cut, cut, whole, [box], "down")
+            below = loose_under(parts, built(9, 0, 0))
+            wall = below[(below[:, 1] < -0.5) & (below[:, 1] > -4.5)]
+            self.assertEqual(len(wall), 0, "%s short of the side" % past)
+
+    def test_the_hole_check_looks_under_a_room_built_over_a_dry_cave(self):
+        for x, y in PLACES:
+            p = place([room(1, x, y), built(9, x, y)])
+            (cx, cy) = p.rooms["9"].centre
+            self.assertFalse(mesh.declared(StoreyField(p, 0), np.array([cx]), np.array([cy]))[0])
+            p = place([water_room(1, x, y), built(9, x, y, bridge=True)])
+            self.assertTrue(mesh.declared(StoreyField(p, 0), np.array([cx]), np.array([cy]))[0])
+
 
 if __name__ == "__main__":
     unittest.main()
