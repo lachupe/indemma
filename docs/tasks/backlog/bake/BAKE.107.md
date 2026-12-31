@@ -168,3 +168,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Note 2026-12-31
 
 Measured on bake1231b (31 December), where nearly every step ran anew: 43 steps, 2,252 s. The target of this ticket, a full release bake in at most 1,200 s, is NOT met; the start was 2,260 s (s1201i, 1 December). The fastest nearly full one in the kept logs: 1,981 s (nb5-1228, 45 steps, 28 December). 1,120 s (wide1230, attempt 8, 30 December) kept results: step 3 took 12 s, 7k 39 s, 8f 38 s. Gained since 1 December: the cave shell about 820 to 255 s, the edges about 205 to 128 s. Processor seconds over seconds on 12 cores: step 5 1,295 over 502 (2.6 cores), 5h 440 over 150 (2.9), 6w 272 over 91 (3.0), 7s 541 over 141 (3.8), 3 526 over 128 (4.1), 7k 1,798 over 255 (7.0), 8f 1,822 over 263 (6.9). The review of the same day first proposed to close this ticket; that was wrong, it stays open.
+
+## Note 2026-12-31
+
+Study of the land step, 31 December 2026 (asked for by the user, no bake): <storage>/topics/land-step-1231/STUDY.md. Step 5: about 350 of 502 s run on about one core (estimate from the log's clocks); the longest such stretches are the join 65 s, crags and blades 28 s, room planes 27 s, land_sides 25 s, coarse_bodies 23 s. New steps since 1 December take about 720 s and used up the gains. Estimated reach: 5 and 5h from 652 to 510-590 s; with BAKE_STEPS=2 (BAKE.200, built, its trial with 1 and 2 never made, arch runs 1) the whole bake 2,252 to about 1,800-2,000 s. 1,200 s needs another 600-800 s from 8f, 7k, 7s, 3 and 6w. No code changed yet.
