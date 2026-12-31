@@ -17,6 +17,8 @@ landed_work: "2e3b7bc50798"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "514d6a50e0", "verdict": "land", "check": ["inventory_actions_smoke"], "source": "<storage>/topics/bugfixing-1230/review-332.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "71f6910d8be0 2026-12-31"}
 stage: "live"
 stage_note: "Missing to close: camera unclear: the text of FIX.2445 names MAPEDIT.1784; say whose request it is with task_index.py set FIX.2445 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 A gift given during a read goes once or is told as not sent"
+requests: []
+dropped_requests: ["MAPEDIT.1784"]
 ---
 
 # FIX.2445 — A single gift given while the inventory window reads says Sent and never goes
@@ -73,3 +75,7 @@ Waits for the ground-tab change of MAPEDIT.1784 (dc54541a9a, not on main), which
 - check: inventory_actions_smoke
 - source: <storage>/topics/bugfixing-1230/review-332.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Request link 2026-12-31
+
+only the name of the worktree mume3d-bf-1784, no request (requests none. dropped MAPEDIT.1784, which held camera in room 1482 at 1040:8.73:797:200.7:21.1)
