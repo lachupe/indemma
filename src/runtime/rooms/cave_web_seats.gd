@@ -50,8 +50,9 @@ const TILES_KEPT: int = 8
 const ROCK_KEPT: int = 16
 const CAST_AHEAD: float = 2.5
 const CAST_BEHIND: float = 3.0
-const ROCK_CELL: float = 1.0
+const ROCK_CELL := Vector3(1.0, 0.25, 1.0)
 const ROCK_GROWN: float = 0.25
+const ROCK_LEVEL: float = 0.001
 
 class Desk:
 	extends RefCounted
@@ -778,7 +779,7 @@ func _slice(height: float, key: int) -> PackedFloat32Array:
 	return lines
 
 func _bin_rock() -> void:
-	var grown := Vector3.ONE * ROCK_GROWN
+	var grown := Vector3(ROCK_GROWN, ROCK_LEVEL, ROCK_GROWN)
 	for index: int in range(_facing.size()):
 		var a: Vector3 = _points[index * 3]
 		var b: Vector3 = _points[index * 3 + 1]
