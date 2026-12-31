@@ -228,6 +228,7 @@
 	"door_look.LEAF_STONE": "\\b(?:stone|rock|marble|granite|slate|obsidian|sandstone)\\b",
 	"door_look.LEAF_WOOD": "\\b(?:wood|wooden|oak|pine|timber|planks?|beech|cedar|mahogany)\\b",
 	"door_look.LIKE_THE_WALL": "\\bwall|\\bdisguis|\\bhidden\\b|\\bmatch|\\bblend",
+	"door_look.OF_BARS": "\\bcages?\\b|\\bbars\\b|\\bgrat(?:e|ing)s?\\b|\\bgrilles?\\b",
 	"door_look.RUNED": "\\brun(?:e|ic)",
 	"door_look.SILVERY": "\\bsilver(?:y|ed)?\\b|\\bmithril\\b|\\bilthinaur\\b",
 	"door_look.WOOD_BOARD": "wood|timber|plank|board|lumber|slat",

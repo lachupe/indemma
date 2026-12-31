@@ -739,7 +739,20 @@ class Doors:
         rid = edge["b"] if face_b else edge["a"]
         door = dict(edge["door"], face="b" if face_b else "a")
         door.update(self.look_of_face(rid, edge["dir_a"] if rid == edge["a"] else edge["dir_b"]))
+        door.update(self.found_behind(edge, door))
         return door
+
+    def found_behind(self, edge, door):
+        """The found look of a way hidden from the other face only: the hung door that face knows, where this face's leaf is of other stuff."""
+        from bake.edges import door_look
+        mine, other = door["face"], "a" if door["face"] == "b" else "b"
+        said = edge["discovery"]
+        if not edge[other] or said.get("secret_" + mine, False) or not said.get("secret_" + other, False):
+            return {}
+        look = self.look_of_face(edge[other], edge["dir_" + other])
+        if look.get("found_leaf", "") not in door_look.HUNG_FOUND or look["found_material"] == door.get("material", ""):
+            return {}
+        return {key: look.get(key, "") for key in ("found_leaf", "found_material", "carving")}
 
     def home_way(self, edge, rid, side):
         step = self.step
