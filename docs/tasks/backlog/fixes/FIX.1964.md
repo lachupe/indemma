@@ -248,3 +248,7 @@ Pictures:
 - <storage>/topics/hardening-1230/verify/batch3/FIX.1964/move-smaa-6.png
 - <storage>/topics/hardening-1230/verify/batch3/FIX.1964/move-smaa-7.png
 - <storage>/topics/hardening-1230/verify/batch3/FIX.1964/settings-msaa.png
+
+## Decision 2026-12-31
+
+The user, 2026-12-31: "Msas atays an option. Can we improve the flickering in other way?" So MSAA 4x stays a choice and the default stays Auto (SMAA). The other way: the plank doors (assets/house_parts/door-leaf*, tools/blender/house_parts.py door_leaf()) have slits of 3 to 5 mm right through between the boards; they show as dark dashes that come and go with the camera. Close them in the model.
