@@ -238,3 +238,7 @@ Inner sides of the great halls checked against words and M2 levels: storage/mori
 ## Note 2026-12-31
 
 Four hall placement exceptions filed for the next district pass: storage/moria-dug-1231/placement.md (Lowly-Lit Hall step, Blackened Hall headroom, Salon length, Trolls' hall size). Geometry unchanged, paper only.
+
+## Note 2026-12-31
+
+Session Moria (8d4accec) hands over: <storage>/durins-gate-1229/HANDOVER-2026-12-31.md. Working branch is feat/moria-first-hall-1230 @ 827e71159e, pushed; both halls wait for the M2 production placement.
