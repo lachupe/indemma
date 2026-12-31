@@ -41,3 +41,7 @@ Next action: build as one ticket in its own session
 Blockers / unverified: the audit read code only; estimates are not measures
 
 Note 2026-12-17 (audit): still open. The only `load_from_file` of a sound in src/runtime is src/runtime/audio/loop_voices.gd `read_file`, run on a worker (commit 56a24744b5); the rule in tests/main_thread_waits_smoke.gd that the acceptance asks for does not exist yet.
+
+## Closing reason 2026-12-31
+
+In the game since 56a24744b5; the contract sound.file forbids file reads elsewhere in the audio code.
