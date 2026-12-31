@@ -1,7 +1,7 @@
 ---
 id: "FIX.2435"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -16,9 +16,8 @@ landed: "d84d84f1edb4 2026-12-31"
 landed_work: "2e3b7bc50798"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "2e3b7bc507", "verdict": "land", "check": ["heap_door_smoke", "door_leaf_fit_smoke"], "source": "<storage>/topics/bugfixing-1230/review-340.md", "landed": "d84d84f1edb4 2026-12-31", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-visual_proof: {"landed": "d84d84f1edb4 2026-12-31", "scope": "d8938135899943236eaadbd0181e0b4eb9379f579b8f93c194df8db166c02d15", "cameras": [], "pictures": ["<keep>/finds/after-pictures/FIX.2435/49d81dc640bd1fd30de461ef308e104c07b9b95d86da6ee3cfbb378797ab8bf6-2026-12-31-own-camera.png", "<keep>/finds/after-pictures/FIX.2435/a5945df7e7ed9eca079ad9b85f6bbc15c038fe90d130841b88a40d92f6f5dc7d-2026-12-31-down.png", "<keep>/finds/after-pictures/FIX.2435/7abaef4d9d9b110c26d6975e53cb78106522e16241e1691006f6785b59c51b92-2026-12-31-open.png"], "condition": null, "head": "cf91cbf3ad17567dfcf8eee134f8f8fe5f6df548", "reason": "yes: room 8150 east, shut the boulder fills the arch (own-camera), open the arch is clear and a full-height rock stands to its left at floor level (open); the open picture is from the fix's branch and its rock is textured and shaped unlike the landed shut boulder"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Opening 8150 east slides the boulder sideways"
+visual_proof: {"landed": "d84d84f1edb4 2026-12-31", "scope": "d8938135899943236eaadbd0181e0b4eb9379f579b8f93c194df8db166c02d15", "cameras": ["8150|6752:-7.65:547:70:-0.1"], "pictures": ["<keep>/finds/after-pictures/FIX.2435/49d81dc640bd1fd30de461ef308e104c07b9b95d86da6ee3cfbb378797ab8bf6-2026-12-31-own-camera.png", "<keep>/finds/after-pictures/FIX.2435/a5945df7e7ed9eca079ad9b85f6bbc15c038fe90d130841b88a40d92f6f5dc7d-2026-12-31-down.png", "<keep>/finds/after-pictures/FIX.2435/7abaef4d9d9b110c26d6975e53cb78106522e16241e1691006f6785b59c51b92-2026-12-31-open.png"], "condition": null, "head": "cf91cbf3ad17567dfcf8eee134f8f8fe5f6df548", "reason": "yes: room 8150 east, shut the boulder fills the arch (own-camera), open the arch is clear and a full-height rock stands to its left at floor level (open); the open picture is from the fix's branch and its rock is textured and shaped unlike the landed shut boulder"}
+closed: "2026-12-31"
 ---
 
 # FIX.2435 — Vast Cavern: the boulder door slides down into the floor; it should slide left or right

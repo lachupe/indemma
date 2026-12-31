@@ -1,7 +1,7 @@
 ---
 id: "FIX.2432"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -16,9 +16,8 @@ landed: "b82134a8ccd1 2026-12-31"
 landed_work: "2e3b7bc50798"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "2e3b7bc507", "verdict": "land", "check": ["shell_lid_smoke"], "source": "<storage>/topics/bugfixing-1230/review-340.md", "landed": "b82134a8ccd1 2026-12-31", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-visual_proof: {"landed": "b82134a8ccd1 2026-12-31", "scope": "b60a5bc4d9e5c25e62255d60860476bca9a7eb4b37228ed6b05a0ea80b1f13d0", "cameras": [], "pictures": ["<keep>/finds/after-pictures/FIX.2432/3e96a02a6fbd405af19b5b285b6d10951b5469089000661db79dbfaa5b15042c-2026-12-31-own-camera.png", "<keep>/finds/after-pictures/FIX.2432/4a8b9302aa75310210457f83a8ca71739cc10e1fd9fb59dd65ce8bad381d2c8c-2026-12-31-landed-main-sheet.jpg"], "condition": null, "head": "cf91cbf3ad17567dfcf8eee134f8f8fe5f6df548", "reason": "yes: room 9321, a shut wooden plank trapdoor with iron straps and ring covers the way down (own-camera, and tile 1 of landed-main-sheet); a small dark sliver shows at its upper-left edge"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 In 9321 the shut way down shows a door"
+visual_proof: {"landed": "b82134a8ccd1 2026-12-31", "scope": "b60a5bc4d9e5c25e62255d60860476bca9a7eb4b37228ed6b05a0ea80b1f13d0", "cameras": ["9321|6755.48:28.3:916.05:319.7:73.8"], "pictures": ["<keep>/finds/after-pictures/FIX.2432/3e96a02a6fbd405af19b5b285b6d10951b5469089000661db79dbfaa5b15042c-2026-12-31-own-camera.png", "<keep>/finds/after-pictures/FIX.2432/4a8b9302aa75310210457f83a8ca71739cc10e1fd9fb59dd65ce8bad381d2c8c-2026-12-31-landed-main-sheet.jpg"], "condition": null, "head": "cf91cbf3ad17567dfcf8eee134f8f8fe5f6df548", "reason": "yes: room 9321, a shut wooden plank trapdoor with iron straps and ring covers the way down (own-camera, and tile 1 of landed-main-sheet); a small dark sliver shows at its upper-left edge"}
+closed: "2026-12-31"
 ---
 
 # FIX.2432 — Goblin-town, the Great Hall: the way down has a door in the game but is drawn as an open hole

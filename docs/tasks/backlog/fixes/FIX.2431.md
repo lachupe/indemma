@@ -1,7 +1,7 @@
 ---
 id: "FIX.2431"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -16,9 +16,8 @@ implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", 
 landed: "336cabbc3997 2026-12-31"
 landed_work: "336cabbc3997"
 review: {"reviewer": "aabe538af1c0a36e9", "model": "opus", "day": "2026-12-30", "sha": "336cabbc3997", "verdict": "land", "check": ["instance_floors_smoke"], "source": "<storage>/topics/mapfix-1230/review-2431.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "336cabbc3997 2026-12-31"}
-visual_proof: {"landed": "336cabbc3997 2026-12-31", "scope": "204e3162af645558d9911af8c259fe5f50e36eff011644ff3e2635f32c11ac30", "cameras": [], "pictures": ["<keep>/finds/after-pictures/FIX.2431/ddca1ee8a332803852a0dc9194c548dca7bf929f8c40b83269f1585c54cf5112-2026-12-31-own-camera.png"], "condition": null, "head": "cf91cbf3ad17567dfcf8eee134f8f8fe5f6df548", "reason": "yes: around room 101331 the walls and buildings now stand on green ground and path, and the deep brown drops of the player's picture are gone (FIX.2431/own-camera)"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Round 101331 no room hangs above the ground"
+visual_proof: {"landed": "336cabbc3997 2026-12-31", "scope": "204e3162af645558d9911af8c259fe5f50e36eff011644ff3e2635f32c11ac30", "cameras": ["101331|5895.4:51.07:-268.22:242.7:51.8"], "pictures": ["<keep>/finds/after-pictures/FIX.2431/ddca1ee8a332803852a0dc9194c548dca7bf929f8c40b83269f1585c54cf5112-2026-12-31-own-camera.png"], "condition": null, "head": "cf91cbf3ad17567dfcf8eee134f8f8fe5f6df548", "reason": "yes: around room 101331 the walls and buildings now stand on green ground and path, and the deep brown drops of the player's picture are gone (FIX.2431/own-camera)"}
+closed: "2026-12-31"
 ---
 
 # FIX.2431 — Rivendell: rooms round the Path Bordered by Pine Trees hang in the air with no terrain under them

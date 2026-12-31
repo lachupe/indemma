@@ -1,7 +1,7 @@
 ---
 id: "FIX.2434"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -16,9 +16,8 @@ implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "mume-bc"]
 landed: "70b5559d5a42 2026-12-31"
 landed_work: "b5a4bc435ed5"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "ea87550717", "verdict": "land", "check": ["seam_slot_smoke"], "source": "<storage>/topics/bugfixing-1230/review-337.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "70b5559d5a42 2026-12-31"}
-visual_proof: {"landed": "70b5559d5a42 2026-12-31", "scope": "db2883987e90f0551aabd4cf3baf64e6f57a4e1a8619b63202fce9f77d3d838b", "cameras": [], "pictures": ["<keep>/finds/after-pictures/FIX.2434/edc1537d3edf7e36647027186aebd210e1930340b27191339b9545d8983b2867-2026-12-31-own-camera.png", "<keep>/finds/after-pictures/FIX.2434/fc11d08c87878b2cdf110623c8e2587a9b045b304dbf40827643ddddbaed51e0-2026-12-31-side-east.png"], "condition": null, "head": "cf91cbf3ad17567dfcf8eee134f8f8fe5f6df548", "reason": "yes: room 8137 above the arch east is closed rock with no sky strip, where the player's picture has a blue line (own-camera, side-east); only faint grey glints high on the right"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 In 8137 no sky shows above the arch east"
+visual_proof: {"landed": "70b5559d5a42 2026-12-31", "scope": "db2883987e90f0551aabd4cf3baf64e6f57a4e1a8619b63202fce9f77d3d838b", "cameras": ["8137|6765:1.55:512:92.7:-25.2"], "pictures": ["<keep>/finds/after-pictures/FIX.2434/edc1537d3edf7e36647027186aebd210e1930340b27191339b9545d8983b2867-2026-12-31-own-camera.png", "<keep>/finds/after-pictures/FIX.2434/fc11d08c87878b2cdf110623c8e2587a9b045b304dbf40827643ddddbaed51e0-2026-12-31-side-east.png"], "condition": null, "head": "cf91cbf3ad17567dfcf8eee134f8f8fe5f6df548", "reason": "yes: room 8137 above the arch east is closed rock with no sky strip, where the player's picture has a blue line (own-camera, side-east); only faint grey glints high on the right"}
+closed: "2026-12-31"
 ---
 
 # FIX.2434 — Handsome Cavern: a strip of sky shows through the rock above the arch east
