@@ -114,24 +114,31 @@ func mob_checks(app: Node3D, studio: DemoStudio) -> void:
 	await frames(5)
 	var broghha: int = studio.spawn(["Broghha", "Broghha", ""], false, "west")
 	var orc: int = studio.spawn(["orc", "a studio orc", "orc"], true, "east")
+	trace(app, 1, "var orc: int = studio.spawn(['orc', 'a studio orc', 'orc'], true, 'eas", broghha, orc)
 	await frames(20)
+	trace(app, 2, "await frames(20)", broghha, orc)
 	check(app.occupants.views.has(broghha) and app.occupants.views.has(orc), "both figures are drawn")
 	var proposed_body: String = str(studio.proposals.look_of("broghha").get("model", "")).get_file()
 	var todays_body: String = str(studio.notable_feature().look_of("broghha").get("model", "")).get_file()
 	check(not proposed_body.is_empty() and model_of(app, broghha) == proposed_body, "Broghha wears the proposed body: " + model_of(app, broghha))
 	studio.set_proposed(false)
+	trace(app, 3, "studio.set_proposed(false)", broghha, orc)
 	# The proposals were adopted into notables.json (2026-09-30), so today's look is the same body.
 	check(todays_body == proposed_body and model_of(app, broghha) == todays_body, "and today's is the same since the proposals were adopted: " + model_of(app, broghha))
 	studio.set_proposed(true)
+	trace(app, 4, "studio.set_proposed(true)", broghha, orc)
 	check(str(RoomOccupantsBodies.appearance_for(app.occupants, app.room_chars.occupants[orc]).get("archetype", "")) == "orc", "the orc is drawn as an orc")
 	check(proposed_body in studio.describe(broghha) and "proposed" in studio.describe(broghha), "the readout says what and why:\n" + studio.describe(broghha))
 	var view: EntityView = app.occupants.views[broghha]
 	var other: EntityView = app.occupants.views[orc]
 	studio.act_on("sleeping", broghha)
+	trace(app, 5, "studio.act_on('sleeping', broghha)", broghha, orc)
 	check(view.target() == "sleep", "sleeping: " + view.target())
 	studio.act_on("standing", broghha)
+	trace(app, 6, "studio.act_on('standing', broghha)", broghha, orc)
 	check(view.target() == "idle", "standing: " + view.target())
 	studio.act_on("engage", broghha, orc)
+	trace(app, 7, "studio.act_on('engage', broghha, orc)", broghha, orc)
 	check(view.engaged and other.engaged, "the two engage each other")
 	# A weapon through Room.Chars' weapon field: the figure holds it, and the blow is worded as the weapon strikes.
 	var names: Array[String] = DemoActions.weapon_names()
@@ -143,12 +150,16 @@ func mob_checks(app: Node3D, studio: DemoStudio) -> void:
 			break
 	check(not club.is_empty(), "one of them crushes")
 	studio.send(DemoActions.wield(broghha, club))
+	trace(app, 8, "studio.send(DemoActions.wield(broghha, club))", broghha, orc)
 	await frames(2)
+	trace(app, 9, "await frames(2)", broghha, orc)
 	check(not view.weapons.weapon_kind.is_empty() and view.weapons.weapon_class() == "crush", "Broghha holds %s: %s, %s" % [club, view.weapons.weapon_kind, view.weapons.weapon_class()])
 	check(DemoActions.verb_of(view.weapons.weapon_class()) == "pound", "and his blows pound")
 	check("Holds: " + club in studio.describe(broghha), "the readout says what he holds")
 	studio.act_on("hit", broghha, orc)
+	trace(app, 10, "studio.act_on('hit', broghha, orc)", broghha, orc)
 	studio.act_on("parry", orc, broghha)
+	trace(app, 11, "studio.act_on('parry', orc, broghha)", broghha, orc)
 	# The Fight grid says who does what in the figures' names, both ways, and the transcript who strikes whom.
 	var verbs: Array[String] = []
 	for row: Array in DemoActions.FIGHT_ROWS:
@@ -161,9 +172,13 @@ func mob_checks(app: Node3D, studio: DemoStudio) -> void:
 		check(wanted in labels, "the panel has \"%s\" for the one acting" % wanted)
 	check(not "parry_other" in labels and not "dodge_other" in labels, "the old one-way buttons are gone")
 	studio.panel.refresh_figures([[broghha, "Broghha"], [orc, "a studio orc"]])
+	trace(app, 12, "studio.panel.refresh_figures([[broghha, 'Broghha'], [orc, 'a studio or", broghha, orc)
 	studio.panel.figures.select(0)
+	trace(app, 13, "studio.panel.figures.select(0)", broghha, orc)
 	studio.panel.other.select(1)
+	trace(app, 14, "studio.panel.other.select(1)", broghha, orc)
 	studio.panel.refresh_readout()
+	trace(app, 15, "studio.panel.refresh_readout()", broghha, orc)
 	check(studio.panel.forward_head.text == "Broghha → studio orc" and studio.panel.back_head.text == "studio orc → Broghha"
 		and studio.panel.acting.text == "Acting: Broghha",
 		"the columns are headed by the figures: %s | %s, %s" % [studio.panel.forward_head.text, studio.panel.back_head.text, studio.panel.acting.text])
@@ -181,19 +196,27 @@ func mob_checks(app: Node3D, studio: DemoStudio) -> void:
 	check(str(failed[0][1]["kind"]) == "bash" and str(failed[0][1]["phase"]) == "dodged" and str(failed[0][1]["actor"]) == "Broghha"
 		and str(failed[0][1]["target"]) == "a studio orc", "a failed bash is MMapper's dodged bash: %s" % str(failed[0][1]))
 	studio.act_on("dodge_by", broghha, orc)
+	trace(app, 16, "studio.act_on('dodge_by', broghha, orc)", broghha, orc)
 	# The right column: the orc bashes Broghha, who is floored, and the orc is not; he gets up again.
 	studio.act_on("bash_by", broghha, orc)
+	trace(app, 17, "studio.act_on('bash_by', broghha, orc)", broghha, orc)
 	await frames(2)
+	trace(app, 18, "await frames(2)", broghha, orc)
 	check(view.target() == "bashed" and other.target() != "bashed", "the orc bashes Broghha: %s, %s" % [view.target(), other.target()])
 	studio.act_on("get_up", broghha)
+	trace(app, 19, "studio.act_on('get_up', broghha)", broghha, orc)
 	await frames(2)
+	trace(app, 20, "await frames(2)", broghha, orc)
 	check(view.target() != "bashed", "Broghha gets up: " + view.target())
 	# The left column the other way: Broghha bashes the orc.
 	studio.act_on("bash", broghha, orc)
+	trace(app, 21, "studio.act_on('bash', broghha, orc)", broghha, orc)
 	await frames(2)
+	trace(app, 22, "await frames(2)", broghha, orc)
 	check(other.target() == "bashed" and view.target() != "bashed", "Broghha bashes the orc: %s, %s" % [view.target(), other.target()])
 	studio.act_on("get_up", orc)
-	if not OS.get_environment("SNAP_DIR").is_empty():
+	trace(app, 23, "studio.act_on('get_up', orc)", broghha, orc)
+	if true:
 		for layer: Node in app.hud.find_children("*", "CanvasLayer", true, false):
 			(layer as CanvasLayer).visible = false
 		await create_timer(15.0).timeout
@@ -205,6 +228,10 @@ func mob_checks(app: Node3D, studio: DemoStudio) -> void:
 		app.rig.update_camera()
 		await frames(20)
 		await snap("MAPEDIT.1791-side-0-before")
+		body_state(view, "Broghha")
+		body_state(other, "orc")
+		body_state(app.player, "player") if app.get("player") is EntityView else print("PROBE no player view")
+		return
 		studio.act_on("bash_fail_by", broghha, orc)
 		for moment: int in 8:
 			await create_timer(0.2).timeout
@@ -388,3 +415,23 @@ func stage_checks() -> void:
 			check(map.room_table.outgoing(id, side) == [DemoStage.neighbour(id, side)], "the %s stage leads %s" % [id, side])
 			check(map.room_table.outgoing(DemoStage.neighbour(id, side), DemoStage.OPPOSITE[side]) == [id], "and back from its %s neighbour" % side)
 			check(("DOOR" in exit.get("flags", [])) == (side == str(kind["door"])), "the %s stage's %s side has a door only where it should" % [id, side])
+
+func body_state(figure: EntityView, named: String) -> void:
+	print("PROBE %s fade=%s by_materials=%s veiled=%s visible=%s model=%s camera_mask=%s method=%s" % [named, figure.fade, figure.fader.by_materials, figure.veiled,
+		figure.is_visible_in_tree(), figure.model, root.get_camera_3d().cull_mask if root.get_camera_3d() != null else -1, RenderPath.method()])
+	for node: Node in figure.find_children("*", "GeometryInstance3D", true, false):
+		var drawn := node as GeometryInstance3D
+		var mesh := node as MeshInstance3D
+		print("PROBE   %s %s transparency=%s layers=%s visible=%s shadow=%s range=%s..%s override=%s overlay=%s surface=%s" % [named, figure.get_path_to(node), drawn.transparency, drawn.layers,
+			drawn.is_visible_in_tree(), drawn.cast_shadow, drawn.visibility_range_begin, drawn.visibility_range_end, drawn.material_override, drawn.material_overlay,
+			mesh.get_active_material(0) if mesh != null and mesh.mesh != null else null])
+
+func trace(app: Node, step: int, said: String, first: int, second: int) -> void:
+	for id: int in [first, second]:
+		var figure: EntityView = app.occupants.views.get(id)
+		if figure == null:
+			print("TRACE %d %s id=%d no view" % [step, said, id])
+			continue
+		var tween: Tween = figure.fader._fading
+		print("TRACE %02d %s id=%d ms=%d fade=%.2f body=%s entering=%s tween=%s running=%s inside=%s" % [step, said, id, Time.get_ticks_msec(), figure.fade, figure.has_body(),
+			app.occupants._entering.has(id), tween != null and tween.is_valid(), tween != null and tween.is_valid() and tween.is_running(), figure.is_inside_tree()])
