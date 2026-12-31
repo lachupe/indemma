@@ -1,7 +1,7 @@
 ---
 id: "FIX.2436"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -16,8 +16,8 @@ implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "mume-bc"]
 landed: "f7e769d42c0d 2026-12-31"
 landed_work: "b5a4bc435ed5"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "ea87550717", "verdict": "land", "check": ["miniature_outside_smoke"], "source": "<storage>/topics/bugfixing-1230/review-337.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "f7e769d42c0d 2026-12-31"}
-stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 From 8206 the small camp is open and reads as a camp"
+visual_proof: {"landed": "f7e769d42c0d 2026-12-31", "scope": "e9086530ff85346c22c3513dc852b7795b5c2c88905e590a9c94c5552bcc2b0d", "cameras": ["8206|6736:127.21:275:166.2:-8.1"], "pictures": ["<keep>/finds/after-pictures/FIX.2436/846c62e7cfc2f8535ef50a02e8b2eea6163e5680c428b24100403ea358e928c9-2026-12-31-own-camera.png", "<keep>/finds/after-pictures/FIX.2436/d66eddc7f2920fbbfc565f6bc4a951ac4c59f0f2b2e3a776cc016cf763b04faa-2026-12-31-t2436-near.png", "<keep>/finds/after-pictures/FIX.2436/7a755fcddeaf613a8f7b8d0c8f770ce6292ec5c19a719b42a6b0f7a017a1e4aa-2026-12-31-t2436-near-high.png"], "condition": null, "head": "cf91cbf3ad17567dfcf8eee134f8f8fe5f6df548", "reason": "yes: FIX.2436/own-camera.png, the big dark block is gone from the player's view, a low stone-walled hut under a plank lean-to roof stands there; FIX.2436/t2436-near.png and t2436-near-high.png show its front open, with floor and fire ring"}
+closed: "2026-12-31"
 ---
 
 # FIX.2436 — Misty Mountains: the small camp by the Source of the River is a solid block covered in dark rock
@@ -63,3 +63,10 @@ Next action: Bugfixing
 - check: miniature_outside_smoke
 - source: <storage>/topics/bugfixing-1230/review-337.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.2436/846c62e7cfc2f8535ef50a02e8b2eea6163e5680c428b24100403ea358e928c9-2026-12-31-own-camera.png
+- <keep>/finds/after-pictures/FIX.2436/d66eddc7f2920fbbfc565f6bc4a951ac4c59f0f2b2e3a776cc016cf763b04faa-2026-12-31-t2436-near.png
+- <keep>/finds/after-pictures/FIX.2436/7a755fcddeaf613a8f7b8d0c8f770ce6292ec5c19a719b42a6b0f7a017a1e4aa-2026-12-31-t2436-near-high.png
