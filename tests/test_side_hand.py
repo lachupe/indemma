@@ -155,6 +155,17 @@ class StandIns(unittest.TestCase):
         self.assertIsNone(rec.get("reason"))
         self.assertIsNone(rec.get("moved"))
 
+    def test_a_hand_mountain_line_takes_the_place_of_a_caves_wall_beside_an_open_road(self):
+        rooms = {"5": {"x": 10, "y": 10, "z": 0, "terrain": "ROAD", "floor": 0.0, "name": "Road", "text": ""}}
+        edge = {"key": "5:north|", "a": "5", "dir_a": "north", "kind": "closed", "closure_a": {"kind": "rock"},
+                "kit_a": {"built": False, "cause": "cave", "family": "natural", "hewn": False, "pack": "cavekit", "plain": True, "roofed": False}}
+        world = pw.make_world(rooms)
+        self.assertEqual(sc.compose(world, [dict(edge)])["sides"][edge["key"]].get("by"), "kit")
+        world = dict(pw.make_world(rooms), hand_sides={("5", "north"): ("crag", "road-rock")})
+        rec = sc.compose(world, [dict(edge)])["sides"][edge["key"]]
+        self.assertEqual((rec.get("blocker"), rec.get("by"), rec.get("family")), ("crag", sc.HAND_BY, "rock"))
+        self.assertTrue(rec.get("closing"))
+
 
 class OverWall(unittest.TestCase):
     def test_a_hand_closed_face_under_a_one_way_stands(self):
