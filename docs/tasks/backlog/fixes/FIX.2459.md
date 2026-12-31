@@ -9,39 +9,26 @@ owner: "unassigned"
 verification: {}
 ---
 
+
 # FIX.2459 — Last Bridge Fortress: beside the guard room the ground lies as bare pale patches with holes, not as the field round it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by Bugfixing on 2026-12-31 in the pictures for FIX.2430, not reported by a player.
+Outcome: the ground beside a place seen from inside it is drawn as the land round it is, with no bare patch and no hole, whatever the bake lays there.
+Constraints: a change of bake code or hand layers waits for a planned bake; the cause is found at the rule, not for this room.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
-
-## Validation
-
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- From 103155, camera `103155:pose:4849.25:56.02:587.34:0:45.8`, the ground west and south-west of the guard room carries the field's own look, without dark holes.
+- Counted: how many places show ground without its look beside them, before and after.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Pictures: storage/topics/bugfixing-1230/p30-repeat.jpg and p30-main-ours.jpg. The same in repeated pictures, so it is not loading.
+- Main 0fc22a6308 (baked world 237857c2) shows a small patch, main 1f7e3df2f8 (baked world dbe85e8a) a much larger one. Between them: src/runtime/world/frame_land.gd (e5652af203, FIX.2392, a frame land's chord along a shaped floor), the Last Bridge stairwell (d3c19e9902, 3c16fdaf46) and the bake. Which of these widened it is not known.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-31 (CET)
+Implemented: nothing
+Next action: find what draws the bare patch
