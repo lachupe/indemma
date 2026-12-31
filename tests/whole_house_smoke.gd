@@ -34,6 +34,7 @@ var overlay: MapOverlay
 var pieces: SidePieces
 var settle_worst: int = 0
 var settle_worst_room: String = ""
+var wide_rooms: PackedStringArray = []
 
 func _initialize() -> void: call_deferred("run")
 
@@ -83,11 +84,14 @@ func run() -> void:
 		view.build_map_room(map, overlay, room)
 		check_things(room, plan, view)
 		check_fire_under_chimney(room, plan, view)
-		check_layout(room, plan, view)
 		check_ground_around(room, plan, view)
 		check_states(room, view)
+		stand_as_drawn(room, view)
+		check_layout(room, plan, view)
 		view.free()
 		await process_frame
+	check(not wide_rooms.is_empty(), "a house in a room wider than one cell is measured")
+	print("wide: %s" % ", ".join(wide_rooms))
 	timing_check(settle_worst <= RoomLadder.PIECE_WARN_USEC, "the worst settling of a house, room %s, took %.1f ms of a room piece's %.1f" % [settle_worst_room, settle_worst / 1000.0, RoomLadder.PIECE_WARN_USEC / 1000.0])
 	end_test(1 if failed else 0)
 
@@ -316,6 +320,7 @@ func check_poured_once(room: String) -> void:
 
 func check_things(room: String, plan: Dictionary, view: MapRoomView) -> void:
 	var inside := WholeHouse.inside_of(plan).grow(CENTIMETRE)
+	var dims := map.layout.dims_of(room)
 	var began := Time.get_ticks_usec()
 	var records := MapProps.build(view, map, overlay)
 	var whole := Time.get_ticks_usec() - began
@@ -330,14 +335,14 @@ func check_things(room: String, plan: Dictionary, view: MapRoomView) -> void:
 		if TypedRead.flag(record, "exact"):
 			continue
 		var at: Vector3 = record["position"]
-		check(inside.has_point(Vector2(at.x, at.z)), "room %s: %s stands outside the walls, at %s" % [room, record["name"], at])
+		check(inside.has_point(Vector2(at.x, at.z) * dims), "room %s: %s stands outside the walls, at %s of %s" % [room, record["name"], Vector2(at.x, at.z) * dims, inside])
 		check(not WholeHouse.before_glass(view, {"position": at}, 0.0), "room %s: %s stands before a window, at %s" % [room, record["name"], at])
 	for layout: Node in view.get_children():
 		if not layout is HouseFurniture.Layout:
 			continue
 		for mesh: MeshInstance3D in layout.find_children("*", "MeshInstance3D", true, false):
 			var box := (mesh.get_parent() as Node3D).transform * mesh.transform * mesh.get_aabb()
-			check(inside.encloses(Rect2(box.position.x, box.position.z, box.size.x, box.size.z)),
+			check(inside.encloses(Rect2(Vector2(box.position.x, box.position.z) * dims, Vector2(box.size.x, box.size.z) * dims)),
 				"room %s: house furniture %s reaches outside the walls, at %s" % [room, mesh.get_parent().name, box])
 
 func check_fire_under_chimney(room: String, plan: Dictionary, view: MapRoomView) -> void:
@@ -386,6 +391,14 @@ func check_walk_can_fail() -> void:
 	check(narrowest(inside, open, spots, none) >= EntityView.BODY_WIDTH, "a bare made-up room is walked")
 	check(narrowest(inside, shut, spots, none) == 0.0, "a made-up room with a bar across it is not walked")
 
+func stand_as_drawn(room: String, view: MapRoomView) -> void:
+	var dims := map.layout.dims_of(room)
+	if dims.is_equal_approx(Vector2.ONE):
+		return
+	wide_rooms.append(room)
+	LocalSpaceRoot.unstretch_by(view, dims, MapLayout.room_scale(map.layout, room))
+	view.basis = Basis.from_scale(Vector3(dims.x, 1.0, dims.y))
+
 ## The floor each thing really takes, from its drawn meshes: {"name": String, "hull": PackedVector2Array} for every mesh
 ## that neither lies flat nor hangs over the figure.
 func footprints(view: MapRoomView) -> Array[Dictionary]:
@@ -402,7 +415,7 @@ func footprints(view: MapRoomView) -> Array[Dictionary]:
 			var mesh := node as MeshInstance3D
 			if mesh.mesh == null or not mesh.is_visible_in_tree():
 				continue
-			var pose := view.global_transform.affine_inverse() * mesh.global_transform
+			var pose := Transform3D(Basis.IDENTITY, -view.global_position) * mesh.global_transform
 			var spots := PackedVector2Array()
 			var low := INF
 			var high := -INF
@@ -413,7 +426,7 @@ func footprints(view: MapRoomView) -> Array[Dictionary]:
 			if spots.size() < 3:
 				continue
 			var middle := pose * mesh.get_aabb().get_center()
-			var floor_height := DrawnGround.in_room(view, middle)
+			var floor_height := DrawnGround.in_room(view, view.basis.inverse() * middle)
 			if high - floor_height <= FLAT or low - floor_height >= OVERHEAD:
 				continue
 			found.append({"name": str(holder.get_meta("name", holder.name)), "hull": Geometry2D.convex_hull(spots)})
@@ -503,9 +516,13 @@ func walks(clear: PackedFloat32Array, wide: int, cells: Array[int], needed: floa
 
 func check_layout(room: String, plan: Dictionary, view: MapRoomView) -> void:
 	var inside := WholeHouse.inside_of(plan)
+	var dims := map.layout.dims_of(room)
 	var things := footprints(view)
+	var spare := INF
 	for thing: Dictionary in things:
 		var hull: PackedVector2Array = thing["hull"]
+		for point: Vector2 in hull:
+			spare = minf(spare, minf(minf(point.x - inside.position.x, inside.end.x - point.x), minf(point.y - inside.position.y, inside.end.y - point.y)))
 		check(Array(hull).all(func(point: Vector2) -> bool: return inside.grow(STANDS_IN).has_point(point)), "room %s: %s reaches outside the walls" % [room, thing["name"]])
 	var spots := PackedVector2Array([Vector2.ZERO])
 	for pair: Array in WayRecords.sides_of(map, room):
@@ -524,7 +541,7 @@ func check_layout(room: String, plan: Dictionary, view: MapRoomView) -> void:
 			doorway.append(Vector2(point.x, point.z))
 		for thing: Dictionary in things:
 			check(Geometry2D.intersect_polygons(thing["hull"], doorway).is_empty(), "room %s: %s stands in a doorway" % [room, thing["name"]])
-		var arrival := across * middle + normal * WholeHouse.entry_reach(map, room, side, RoomOccupants.ENTRY_RADIUS)
+		var arrival := across * middle + normal * WholeHouse.entry_reach(map, room, side, RoomOccupants.ENTRY_RADIUS * (dims.x if absf(normal.x) > 0.5 else dims.y))
 		var spot := Vector2(arrival.x, arrival.z)
 		for thing: Dictionary in things:
 			check(away(spot, thing["hull"]) >= EntityView.BODY_WIDTH * 0.5, "room %s: %s covers an arrival spot" % [room, thing["name"]])
@@ -532,9 +549,11 @@ func check_layout(room: String, plan: Dictionary, view: MapRoomView) -> void:
 	var hulls: Array[PackedVector2Array] = []
 	for thing: Dictionary in things:
 		hulls.append(thing["hull"])
-	var wells := RoomExits.stairwells(view)
+	var wells: Array[Rect2] = []
+	for hole: Rect2 in RoomExits.stairwells(view):
+		wells.append(Rect2(hole.position * dims, hole.size * dims))
 	var width := narrowest(inside, hulls, spots, wells)
-	print("walk: room %s, %d meshes of things, %d ways and wells, narrowest %.1f m" % [room, hulls.size(), spots.size() - 1 + wells.size(), width])
+	print("walk: room %s, %d meshes of things, %d ways and wells, narrowest %.1f m, nearest thing %.2f m inside the walls" % [room, hulls.size(), spots.size() - 1 + wells.size(), width, spare])
 	if width > 0.0:
 		return
 	var shutting := PackedStringArray()
