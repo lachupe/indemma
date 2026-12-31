@@ -7,7 +7,10 @@ track: "Bugfixing"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "way_placement_smoke reports 0 bad linked ends"}
+topic_plan: "self"
+fast_check: "way_placement_smoke"
+deep_check: "quick_gate --landing"
 ---
 
 # FIX.2464 — way_placement_smoke red on main: a linked stair's two ends no longer share one point of the plan
