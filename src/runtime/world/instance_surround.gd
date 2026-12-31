@@ -176,9 +176,7 @@ func _exit_tree() -> void:
 	_jobs.drain()
 
 func finish() -> void:
-	_jobs.drain()
-	_jobs.poll(1 << 30)
-	while building:
+	while _jobs.pending() > 0:
 		_jobs.drain()
 		_jobs.poll(1 << 30)
 	city.finish()
@@ -1040,6 +1038,7 @@ static func keep(made: Dictionary, cache: String) -> Dictionary:
 		"tiles": made["tiles"], "sea": made["meshes"]["sea"], "sea_y": made.get("sea_y", NAN),
 		"field": made.get("field", null), "land": made["meshes"]["land"], "land_key": made["land_key"]}
 	_made[cache] = kept
+	_made_order.erase(cache)
 	_made_order.append(cache)
 	while _made_order.size() > CACHE_MOST:
 		_made.erase(_made_order.pop_front())
