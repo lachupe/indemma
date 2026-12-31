@@ -76,6 +76,9 @@ func surface(x: float, z: float, y_hint: float, water: bool = true) -> Dictionar
 			ground = (room.global_transform * Vector3(on.x, DrawnGround.in_room(room, on), on.z)).y
 		elif room != null:
 			ground = room.global_position.y + floor_offset(room) + (DrawnGround.deck_lift(room, point) if room.bridge else 0.0)
+	var steps: float = StairRun.in_floor(room, point) if room != null and CaveRoomField.of(room) == null else NAN
+	if not is_nan(steps):
+		return {"ground_y": steps, "water_y": NAN, "kind": LAND, "room": room.id}
 	if room == null:
 		var at_sea: Dictionary = sea_at(x, z)
 		if not at_sea.is_empty():
@@ -713,6 +716,9 @@ func level_room(point: Vector3) -> MapRoomView:
 		# figure standing on it found no room and swam on the bank's top.
 		if (view.roof_walk != null or view.surfaced or CaveRoomField.of(view) != null) and not view.bridge:
 			off = minf(off, absf(view.global_position.y + DrawnGround.in_room(view, view.to_local(point)) - point.y))
+		var steps: float = StairRun.in_floor(view, point)
+		if not is_nan(steps):
+			off = minf(off, absf(steps - point.y))
 		if view.bridge and view.has_meta(DrawnGround.DECK_ARCH):
 			# An arched deck (BridgeArch) is stood on anywhere from its level up to the arch there.
 			var lift: float = DrawnGround.deck_lift(view, point)
