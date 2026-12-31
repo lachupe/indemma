@@ -218,3 +218,7 @@ The user, 2026-12-31, after the second pictures of Durin's Gate and the First Ha
 ## Note 2026-12-31
 
 31 Dec: the approved stone pictures (gabbro, granite, marble, plaza) saved with script and checksums in keep/moria/2026-12-31/hall-stones-f897a55f876e; the only copy was on the rented machine, given up today.
+
+## Note 2026-12-31
+
+31 Dec: took over the open work of FEAT.451, FEAT.671, FEAT.755, FIX.1407 and FIX.1937, closed as superseded. Listed in docs/plan/moria-design.md, section 'Taken over from closed Moria tickets, 31 December', with branches and first steps. This ticket must not close as if that work were done.
