@@ -483,6 +483,10 @@ def stone_leaf(kit):
     return str(row(kit).get("leaf", "base")) == "stone"
 
 
+def timber_leaf(kit):
+    return bool(row(kit).get("own_leaf", {}).get("timber", False))
+
+
 def leaf_from(entry):
     if not isinstance(entry, dict):
         return None

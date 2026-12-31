@@ -388,6 +388,11 @@ static func grade_rooms(window: MapWindow, space: StringName, storey: int) -> Ar
 		return window.grade_doors
 	return [] as Array[String]
 
+static func open_rock(window: MapWindow, space: StringName, storey: int) -> Array[String]:
+	if window.active_frame != space or window.surround_level != storey:
+		return [] as Array[String]
+	return window.sight_rooms.filter(func(id: String) -> bool: return id not in window.grade_doors)
+
 static func key_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int, entered: String = "") -> String:
 	return "%s%s" % [place_key(catalogue, window, space, storey, entered), ways_in_sight(catalogue, window, space, storey, entered)]
 
@@ -395,10 +400,10 @@ static func seen_from(window: MapWindow, entered: String) -> String:
 	return window.current if entered.is_empty() else entered
 
 static func place_key(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int, entered: String = "") -> String:
-	return "%s|%d|%d|%d|%s|%d|%d|%s|%s|%s|" % [space, storey, land_level(window, space, storey), catalogue.layout.version, window.origin,
+	return "%s|%d|%d|%d|%s|%d|%d|%s|%s|%s|%s|" % [space, storey, land_level(window, space, storey), catalogue.layout.version, window.origin,
 		DiscoveryPolicy.of(catalogue).map_revision if DiscoveryPolicy.of(catalogue).enabled else -1, catalogue.get_instance_id(),
 		body_place(catalogue.layout, space, seen_from(window, entered)), ",".join(left_to_land(window, space).keys()),
-		",".join(grade_rooms(window, space, storey))]
+		",".join(grade_rooms(window, space, storey)), ",".join(open_rock(window, space, storey))]
 
 func remember(name: String, known: Dictionary) -> void:
 	if not _gathered.has(name):
@@ -463,6 +468,7 @@ static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: M
 		if id not in rooms:
 			rooms.append(id)
 	state["grade_doors"] = doors
+	state["open_rock"] = open_rock(window, space, storey)
 	state["window"] = window
 	state["entered"] = entered
 	state["sight"] = DiscoveryPolicy.of(catalogue).sight_revision
@@ -708,6 +714,9 @@ static func gather_end(state: Dictionary) -> Dictionary:
 			for cut: Rect2 in cuts:
 				holes.append({"rect": SurroundMesh.window_rect(cut, origin), "floor": stands, "sky": ""})
 	holes.append_array(ChimneyLevels.holes_for(catalogue, space, storey, origin))
+	for id: String in TypedRead.arr(state, "open_rock"):
+		holes.append({"rect": SurroundMesh.window_rect(layout.rect_of(id), origin), "floor": RectIndex.units(Vector3i(0, 0, storey) - origin).y,
+			"sky": UNDERGROUND, "void": true})
 	if holes.is_empty():
 		return {}
 	var own_holes: int = holes.size()

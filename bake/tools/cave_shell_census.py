@@ -347,7 +347,7 @@ def walked(place, r):
 
 def no_hollow(place, r, view):
     """The shares of room `r`'s walked points (walked()) with a floor under them and a roof over them (the shell's ceiling, or a built
-    room's floor right above, whose own kit closes it: mesh.under_built_above() leaves the shell no ceiling there): (both, floor, roof)."""
+    room's floor right above, which closes it where the shell has none: under a bridge over water, mesh.slabs_of()): (both, floor, roof)."""
     (cx, cy), (hx, hy) = r.centre, r.half
     p = walked(place, r)
     px, pz = p[:, 0], -p[:, 1]

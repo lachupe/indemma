@@ -210,6 +210,17 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary) 
 		"fields": {"terrain": ["CITY"], "description": [""]}, "exits": built})
 
 
+func sight(map: MapCatalogue, from: String, to: String) -> void:
+	var shells := TileStore.new()
+	shells.frames = {str(map.layout.frame_of(from)): {"sights": {from: [to]}}}
+	map.set_meta(TileStore.SHELL_META, shells)
+
+
+func follow(window: MapWindow, id: String) -> void:
+	window.desired = window.window_rooms(id, Grid.SIZE * 5.0)
+	window.follow_linked(id, window.routed_rooms(id, Grid.SIZE * 5.0))
+
+
 func check_window() -> void:
 	var map := MapCatalogue.new()
 	var cells := {"beside": [0, 1, -2], "low": [0, 0, -2], "ramp": [1, 0, -1], "head": [2, 0, -1], "next": [3, 0, -1], "far": [4, 0, -1], "over": [0, 1, -1]}
@@ -241,6 +252,26 @@ func check_window() -> void:
 	map.layout.grounds["ramp"] = {"f": -2.3}
 	map.layout.grounds["low"] = {"f": 0.0}
 	check("ramp" not in window.window_rooms("beside", Grid.SIZE * 5.0), "A stair between storeys opens no view")
+	map.layout.grounds["far"] = {"f": 0.0, "hb": [[], [], [], ["next"]]}
+	sight(map, "beside", "far")
+	var through := window.window_rooms("beside", Grid.SIZE * 5.0)
+	check("far" in through and "next" not in through, "A room seen through open rock shows itself, not the rooms past it: %s" % [through])
+	follow(window, "beside")
+	check(window.grade_doors.is_empty() and window.sight_rooms == (["far"] as Array[String]), "It is no door across a slope: %s" % [window.grade_doors])
+	map.layout.grounds["ramp"] = {"f": -2.3, "ed": ramp(), "hb": [["low"], [], ["head"], []]}
+	map.layout.grounds["low"] = {"f": 0.0, "hb": [[], ["beside"], ["ramp"], []]}
+	sight(map, "beside", "ramp")
+	var both := window.window_rooms("beside", Grid.SIZE * 5.0)
+	check("ramp" in both and "head" in both and "next" in both and "far" not in both, "A ramp also seen through open rock is still looked over: %s" % [both])
+	follow(window, "beside")
+	check("ramp" in window.grade_doors and "head" in window.grade_doors and "next" in window.grade_doors, "and its rooms stay doors across it: %s" % [window.grade_doors])
+	sight(map, "low", "far")
+	follow(window, "low")
+	check("far" in window.desired and "ramp" in window.grade_doors and "far" not in window.grade_doors,
+		"From a landing on a slope a room seen only through open rock is no door across it: %s" % [window.grade_doors])
+	window.active_frame = map.layout.frame_of("low")
+	window.surround_level = map.layout.storey_of("low")
+	check(InstanceSurround.open_rock(window, window.active_frame, window.surround_level) == (["far"] as Array[String]), "and the rock over it stays open")
 	window.free()
 
 

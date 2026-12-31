@@ -72,12 +72,15 @@ CHALK = re.compile(r"\b(?:chalk\w*|limestone|white (?:cliffs?|rocks?|bluffs?|ban
 # The words of a sentence that make a wall natural rock (side_facts: a town's or a garden's wall is the boundary layers' business).
 NATURAL_WALL = pattern("rock|rocky|stone|cliffs?|mountains?|mountainside|granite|sheer|crags?|natural|cave|cliffside", group=True)
 
+STUFF_WALL = re.compile(r"\bwalls?\s+(?:made\s+(?:up\s+)?)?of\s+(?:(?:solid|flowing|falling|rushing|roaring|raging|swirling|living|dense|thick|sheer|pure)\s+)*"
+                        r"(?:water|fire|flames?|mist|fog|smoke|ice|trees|thorns?)\b", re.I)
+
 _PLACE_SEEN = r"(?:shack|hut|cottage|farmhouse|house|barn|building|village|settlement|city|castle|tower|manor|fort)s?"
 _RUIN_SEEN = r"(?:ruined|crumbling|crumbled|tumbled)\s+(?:[a-z-]+\s+){0,2}?" + _PLACE_SEEN
 ELSEWHERE = re.compile(r"\b(?:in\s+the\s+(?:far\s+)?distance|in\s+the\s+distant\s+(?:north|south|east|west)\w*|(?:on|to|below)\s+the\s+horizon|"
-                       r"below\s+you|far\s+(?:below|away)|beyond\s+(?:this|that)\s+(?:slope|rise|hill|ridge)|"
+                       r"below\s+you|(?<!not\s)(?<!not\stoo\s)(?<!see\s)far\s+(?:below|away)|beyond\s+(?:this|that)\s+(?:slope|rise|hill|ridge)|"
                        r"(?:across|on\s+the\s+other\s+side\s+of)\s+(?:the|a)\s+(?:valley|river|tributary|crevice|chasm|gorge)|"
-                       r"(?<!going\s)(?<!goes\s)(?<!travels\s)(?<!extends\s)(?<!continues\s)(?<!stretches\s)(?<!runs\s)(?<!reaches\s)(?<!and\s)"
+                       r"(?<!going\s)(?<!goes\s)(?<!travels\s)(?<!extends\s)(?<!continues\s)(?<!stretches\s)(?<!runs\s)(?<!reaches\s)(?<!and\s)(?<!not\s)(?<!not\stoo\s)"
                        r"far\s+(?:to\s+the\s+)?(?:north|south|east|west)\w*\b(?!\s+(?:corner|side|end|part|wall|edge)\b)|"
                        r"you\s+see\s+(?:(?!of\b)[a-z-]+\s+){0,4}?" + _RUIN_SEEN + "|" +
                        _RUIN_SEEN + r"\s+(?:[a-z-]+\s+){0,3}?can\s+be\s+seen|"
@@ -123,8 +126,8 @@ def home_named(name):
     return bool(re.compile(vocab.table("room_words")["smial.HOME_WORDS"], re.ASCII).search(str(name or "")))
 
 
-_SIDE = r"(?:north|south|east|west)(?:ern)?"
-CLAUSE_SPLIT = re.compile(r";|,\s*(?:and|but|while)\b|\swhile\s", re.I)
+_SIDE = r"(?:north|south|east|west)(?:ern|wards?)?"
+CLAUSE_SPLIT = re.compile(r";|,\s*(?:and|but|while|whilst)\b|\s(?:while|whilst)\s", re.I)
 _FRONTED = re.compile(r"^(?:(?:further|far|just|also)\s+)*(?:(?:to|in|on|at|towards?)\s+the\s+(?:far\s+)?%s\b|%s\s+of\b|%s,)" % (_SIDE, _SIDE, _SIDE), re.I)
 _AND_TO_SIDE = re.compile(r"\s+and\s+(?=(?:to|on|in|at|along|from|towards?|beyond|across)\s+the\s+(?:far\s+)?%s\b)" % _SIDE, re.I)
 _SIDE_PHRASE = re.compile(r"^(?:(?:further|far|just|also|both)\s+)*(?:(?:to|in|on|at|towards?|from)\s+the\s+(?:far\s+)?%s(?:[- ](?:west|east))?"
