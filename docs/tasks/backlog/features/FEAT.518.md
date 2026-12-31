@@ -56,3 +56,7 @@ Blockers / unverified: the final heights do not hold the margin inside a bank ed
 tie flip on a one-step difference of the first solve); mountain edits reach 34-35 cells (over the 32-cell margin); the stored first
 solve and planes state live in a snapshot / solve.state, not yet store pieces. The stages after the solve (land, fine field, planes, surface) on gridded heights are judged in the combined
 proof bake.
+
+## Closing reason 2026-12-31
+
+The grid and the stops per part are on main; ADR 0466 drops the local re-solve.
