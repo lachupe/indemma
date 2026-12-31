@@ -28,3 +28,7 @@ Capture rooms: 2016 2005 2004
 ## Evidence
 
 - <storage>/topics/mapfix-1230/2240-2258.md, part "2016", and work/blades.py there.
+
+## Note 2026-12-31
+
+31 Dec: main 2081f0838b, from 2016 toward the south-west: no black face or pit in this view (v2398.png, same run); the ticket's own camera (FIX.2258) is still owed before it can close.
