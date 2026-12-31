@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Scope
 
 Follows FIX.2463; source: House Kit New's list of 31 December 2026, message a6338db197a3, reports <storage>/topics/bree-check-1231/{world,lorien,vale,dol-guldur}/REPORT.md. Measured on the world of the bake1231b bake (45f5fd1905): 1154 judged sides, 268 without an owner. 1. A town's own outer wall is an owner (26 sides, 24 in Tharbad). 2. A room that is itself built under the open sky is its own class, reported apart and never called right by the rule: the face says cause building, built, by the room itself (about 121 sides). A garden or terrace walled by a hand style falls in the same class, so its walls stay a finding. 3. The planned houses of data/house_kit/street_plots.json are owners on the side they stand on (11499 east, 11523 west, 11527 east). 4. Sides that rest on the town ground alone are their own class (42). 5. The census also counts built sides of rooms outside town frames (2916), as a report, not as a ratchet. No wall is opened, removed or moved by this ticket; the laid pieces stay the same. Not here: hand rows and planned houses in the cities (House Kit New); room_town.gd street_plot() dropping a planned house silently.
+
+## Validation
+
+Test only: tests.test_wall_owners (one case per new class), the census on one world before and after (every side keeps its place in the count, none disappears), and a lay in memory of Rivendell, Tharbad and the Grey Havens with 0 pieces changed.
