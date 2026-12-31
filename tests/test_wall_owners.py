@@ -223,6 +223,27 @@ class Owners(unittest.TestCase):
         found = self.judged(table(), [(0.0, 80.0)])
         self.assertEqual((found["verdict"], found["unowned"]), (TOO_LONG, 64.0))
 
+    def test_a_wide_side_covered_on_one_face_owns_its_whole_length_there(self):
+        for face, verdict, owners in (("a", OWNED, {HOUSE, wall_owners.COVERED}), ("b", TOO_LONG, {HOUSE})):
+            with self.subTest(covered=face):
+                made = table(edges=[door(discovery={"covered_a": face == "a", "covered_b": face == "b"})])
+                found = self.judged(made, [(0.0, 80.0)])
+                self.assertEqual((found["verdict"], {c.owner for c in found["claims"]}), (verdict, owners))
+                self.assertEqual([(c.low, c.high) for c in found["claims"] if c.owner == HOUSE], [(32.0, 48.0)])
+
+    def test_a_side_covered_on_one_face_is_as_long_as_the_wall_laid_there(self):
+        for face in "ab":
+            with self.subTest(covered=face):
+                e = door(kind="drawn", way_kind="portal", exit_a=True, exit_b=True, kit_b={"roofed": True},
+                         discovery={"covered_a": face == "a", "covered_b": face == "b"})
+                made = table(edges=[e])
+                laid = {one["key"]: one for one in side_portals.split(pw.make_world({}), made)}["1:west|"]
+                whole = wall_owners.line(made["frames"][LANE]["rooms"]["1"], "west")
+                p, q = laid.get("stretch") or whole
+                along = [tuple((at[1] - whole[0][1]) * 16.0 for at in (p, q))]
+                self.assertEqual(self.judged(made, along)["verdict"], OWNED)
+                self.assertEqual("stretch" in laid, face == "b")
+
     def test_a_side_nothing_claims_has_no_owner(self):
         self.assertEqual(self.judged(table(edges=[]), [(0.0, 80.0)])["verdict"], NO_OWNER)
 
