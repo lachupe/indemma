@@ -1853,7 +1853,7 @@ func finish_shell(view: MapRoomView, queue_props: bool = true) -> void:
 	if queue_props:
 		ladder.add_props(view)
 
-func props_piece(view: MapRoomView, stage: StringName, until: int = PropLaying.AT_ONCE) -> bool:
+func props_piece(view: MapRoomView, stage: StringName, until: int = FrameBudget.AT_ONCE) -> bool:
 	var id: String = view.id
 	var more: bool = false
 	var timer: RoomPhases = view.phases

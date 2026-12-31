@@ -939,7 +939,7 @@ static func floating_slot(grid: FloatingGrid, sides: Array[Dictionary], spec: Di
 	if not pinned.is_empty():
 		return float_on_water(grid, spec, pinned_slot(pinned))
 	var radius: float = float(spec.get("footprint", 0.5))
-	grid.sample(spec, PropLaying.AT_ONCE)
+	grid.sample(spec, FrameBudget.AT_ONCE)
 	if grid.wet.is_empty():
 		return {}
 	var wet: Array[Dictionary] = grid.wet.duplicate()
