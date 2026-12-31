@@ -226,3 +226,7 @@ The user, 2026-12-31, after the second pictures of Durin's Gate and the First Ha
 ## Note 2026-12-31
 
 Dug-room wall classification and cut-rock proposal written (paper only): storage/moria-dug-1231/proposal.md. 1,365 rooms: 877 dressed, 192 natural, 151 rough, 119 open works, 23 masonry, 3 special; 211 weak. Waits for the architect's answer on three questions.
+
+## Note 2026-12-31
+
+Architect accepted the finished cave shell as base for dressed rock, side-by-side look before rollout (bb357d450bb1). Second pass, paper only: storage/moria-dug-1231/secrets.md, halls.md (33 fitted, 5 cavern halls), marks.md. A secret side never shows a change of finish.
