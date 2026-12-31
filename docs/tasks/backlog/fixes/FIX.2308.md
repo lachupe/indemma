@@ -12,12 +12,13 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "python3 tools/godot_slot.sh tests/way_land_smoke.gd"
 deep_check: "captures by the ticket's script after the bake"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/land-outside-caves-1231"
 worktree: "mume3d-bf-2377"
 stage_note: "D9: land outside cave ways out; tests and captures wait for the bake"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/land-outside-caves-1231", "started": "2026-12-31T09:57:11Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "06518f670e", "verdict": "hold", "check": ["way_land_smoke"], "source": "<storage>/topics/bugfixing-1230/review-349.md", "holders": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2308 — A cave's way out opens on flat plain squares, not on the real land round its mouth
@@ -64,3 +65,15 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 The user, 31 Dec, asked: 'Should I build that trial, with the real land outside the exits of three caves?' Answer verbatim: 'Yes. I would be happy even with just non square piece of "land" outside resembling the terrain outside. But see what you can achieve'. So the look out of an exit may change (this answers the constraint 'ask before the look out changes'); the least that satisfies: a piece of land that is not square and resembles the terrain outside; the aim: the real land. Trial on three caves, pictures to the user before anything lands.
+
+## Independent review 2026-12-31 · 06518f670e · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 06518f670e
+- verdict: hold
+- check: way_land_smoke
+- source: <storage>/topics/bugfixing-1230/review-349.md
+- holders: Reviews (Antigravity)
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
