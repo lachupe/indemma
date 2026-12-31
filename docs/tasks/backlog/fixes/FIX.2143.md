@@ -85,3 +85,7 @@ Asked: 'May I hide those five ways until they are found, and leave 4599 east ope
 ## Note 2026-12-31
 
 31 Dec: the pictures of caves-2 used '#discovery on', which clears nothing; the right command is '#discovery unfound' / '#discovery found'. Both ordered for the five ways, log <storage>/topics/bugfixing-1230/hidden-ways.log. The red case of hidden_way_other_room_smoke is about a way that stands OPEN and is not learnt (work(one, true, true) empty), not about the closed unfound way.
+
+## Note 2026-12-31
+
+31 Dec, pictures on main dd87acf460 with '#discovery unfound' beside '#discovery found' (<storage>/topics/bugfixing-1230/hidden-ways-sheet.jpg, run scratch-bf-check-main-1230-1231-003607-3393768): unfound, all five faces show plain wall, ground or wood, no arch, no leaf. Found, 105442 west, 113385 north and 119251 east open as arches without a leaf; 17342 south (among trees) and 17860 down show hardly a difference from this view. So nothing is given away on main while the ways are shut. Still open: the state 'standing open, not yet found' (FIX.2450, W8), and what a player sees of 17342 south and 17860 down once found. Seen from the covering rooms only, not from the far ends.
