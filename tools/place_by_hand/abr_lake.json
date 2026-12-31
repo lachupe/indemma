@@ -1,0 +1,32 @@
+{
+	"name": "abr-lake",
+	"who": "Codex, 2027-01-01, Ancient Broken Road layout study for MAPEDIT.1849",
+	"rooms": [
+		{
+			"room": "map:118708",
+			"frame": "space:the-ancient-broken-road-2",
+			"at": [344, -139.75, -3],
+			"size": [1, 0.5],
+			"evidence": "Keep the low east-west cave in the north half, with 8 m of shared edge at each end for its 5.2 m way. Solid rock separates it from the hovel. Undo: drop this line."
+		},
+		{
+			"room": "map:119357",
+			"frame": "space:the-ancient-broken-road-2",
+			"at": [344, -140.25, -3],
+			"size": [1, 0.5],
+			"evidence": "Set the hovel over the southern half of the shore so its one-way special south exit meets 118688 on the same storey. Keep the north wall for the scratched stone. Undo: drop this line."
+		},
+		{
+			"room": "map:119328",
+			"frame": "space:the-ancient-broken-road-2",
+			"at": [343, -140, -4],
+			"evidence": "Align the flooded chamber with the hidden floor of 118674 one storey above. The only way out is east to the beach. Undo: drop this line."
+		},
+		{
+			"room": "map:119329",
+			"frame": "space:the-ancient-broken-road-2",
+			"at": [344, -140, -4],
+			"evidence": "Keep the beach directly east of the submerged cave and put its rising wet path under the hovel. Undo: drop this line."
+		}
+	]
+}
