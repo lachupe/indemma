@@ -16,6 +16,13 @@ const LOG: String = "vale_log"
 const CASING: float = 0.3
 const STANDS_IN: float = 0.05
 const FAR_OUT: float = 40.0
+## A mesh lower than this over the floor is walked over.
+const FLAT: float = 0.15
+## A mesh whose foot is over this hangs clear of the figure.
+const OVERHEAD: float = EntityView.HEIGHT
+const DOORWAY_DEEP: float = 1.2
+const STEP_WALKED: float = 0.1
+const WIDEST: float = 2.0
 
 enum Told { DISCOVERY_OFF, NOTHING, ROOM_VISITED, BEYOND_VISITED, FOUND, WALKED, WALKED_FROM_BEYOND, WALKED_BEFORE }
 
@@ -47,6 +54,7 @@ func run() -> void:
 	var finishes := BuildingIndex.resolved(map, "finishes")
 	var rooms := WholeHouse.all_rooms()
 	check(rooms.size() > 0, "whole houses are shipped")
+	check_walk_can_fail()
 	for room: String in rooms:
 		if not map.room_table.has(room):
 			check(false, "room %s of a whole house is on the map" % room)
@@ -71,6 +79,7 @@ func run() -> void:
 		root.add_child(view)
 		view.build_map_room(map, overlay, room)
 		check_things(room, plan, view)
+		check_layout(room, plan, view)
 		check_ground_around(room, plan, view)
 		check_states(room, view)
 		view.free()
@@ -315,6 +324,178 @@ func check_things(room: String, plan: Dictionary, view: MapRoomView) -> void:
 			var box := (mesh.get_parent() as Node3D).transform * mesh.transform * mesh.get_aabb()
 			check(inside.encloses(Rect2(box.position.x, box.position.z, box.size.x, box.size.z)),
 				"room %s: house furniture %s reaches outside the walls, at %s" % [room, mesh.get_parent().name, box])
+
+## The walk measure itself: a bar made up across a room, between its middle and a spot by its wall, must shut the way.
+func check_walk_can_fail() -> void:
+	var inside := Rect2(-4.0, -4.0, 8.0, 8.0)
+	var spots := PackedVector2Array([Vector2.ZERO, Vector2(3.7, 0.0)])
+	var bar := PackedVector2Array([Vector2(1.9, -4.0), Vector2(2.1, -4.0), Vector2(2.1, 4.0), Vector2(1.9, 4.0)])
+	var none: Array[Rect2] = []
+	var open: Array[PackedVector2Array] = []
+	var shut: Array[PackedVector2Array] = [bar]
+	check(narrowest(inside, open, spots, none) >= EntityView.BODY_WIDTH, "a bare made-up room is walked")
+	check(narrowest(inside, shut, spots, none) == 0.0, "a made-up room with a bar across it is not walked")
+
+## The floor each thing really takes, from its drawn meshes: {"name": String, "hull": PackedVector2Array} for every mesh
+## that neither lies flat nor hangs over the figure.
+func footprints(view: MapRoomView) -> Array[Dictionary]:
+	var holders: Array[Node] = []
+	for group: Node in view.get_children():
+		if group.name == "Props" or group is HouseFurniture.Layout:
+			holders.append_array(group.get_children())
+	var found: Array[Dictionary] = []
+	for holder: Node in holders:
+		var meshes := holder.find_children("*", "MeshInstance3D", true, false)
+		if holder is MeshInstance3D:
+			meshes.append(holder)
+		for node: Node in meshes:
+			var mesh := node as MeshInstance3D
+			if mesh.mesh == null or not mesh.is_visible_in_tree():
+				continue
+			var pose := view.global_transform.affine_inverse() * mesh.global_transform
+			var spots := PackedVector2Array()
+			var low := INF
+			var high := -INF
+			for corner: Vector3 in pose * mesh.mesh.get_faces():
+				spots.append(Vector2(corner.x, corner.z))
+				low = minf(low, corner.y)
+				high = maxf(high, corner.y)
+			if spots.size() < 3:
+				continue
+			var middle := pose * mesh.get_aabb().get_center()
+			var floor_height := DrawnGround.in_room(view, middle)
+			if high - floor_height <= FLAT or low - floor_height >= OVERHEAD:
+				continue
+			found.append({"name": str(holder.get_meta("name", holder.name)), "hull": Geometry2D.convex_hull(spots)})
+	return found
+
+func away(point: Vector2, hull: PackedVector2Array) -> float:
+	if Geometry2D.is_point_in_polygon(point, hull):
+		return 0.0
+	var least := INF
+	for at: int in hull.size():
+		least = minf(least, point.distance_to(Geometry2D.get_closest_point_to_segment(point, hull[at], hull[(at + 1) % hull.size()])))
+	return least
+
+## The narrowest place of the best walk from the first of `spots` to all the others and to the side of every stair well,
+## 0 where a figure does not get through.
+func narrowest(inside: Rect2, hulls: Array[PackedVector2Array], spots: PackedVector2Array, wells: Array[Rect2]) -> float:
+	var half := EntityView.BODY_WIDTH * 0.5
+	var wide := int((inside.size.x - 2.0 * half) / STEP_WALKED) + 1
+	var deep := int((inside.size.y - 2.0 * half) / STEP_WALKED) + 1
+	var first := inside.position + Vector2(half, half)
+	var clear := PackedFloat32Array()
+	clear.resize(wide * deep)
+	for i: int in wide:
+		for j: int in deep:
+			var at := first + Vector2(i, j) * STEP_WALKED
+			clear[j * wide + i] = minf(WIDEST * 0.5, minf(minf(at.x - inside.position.x, inside.end.x - at.x), minf(at.y - inside.position.y, inside.end.y - at.y)))
+	var blockers := hulls.duplicate()
+	for well: Rect2 in wells:
+		blockers.append(PackedVector2Array([well.position, Vector2(well.end.x, well.position.y), well.end, Vector2(well.position.x, well.end.y)]))
+	for hull: PackedVector2Array in blockers:
+		var box := Rect2(hull[0], Vector2.ZERO)
+		for point: Vector2 in hull:
+			box = box.expand(point)
+		box = box.grow(WIDEST * 0.5)
+		for i: int in range(maxi(0, int((box.position.x - first.x) / STEP_WALKED)), mini(wide, int((box.end.x - first.x) / STEP_WALKED) + 2)):
+			for j: int in range(maxi(0, int((box.position.y - first.y) / STEP_WALKED)), mini(deep, int((box.end.y - first.y) / STEP_WALKED) + 2)):
+				clear[j * wide + i] = minf(clear[j * wide + i], away(first + Vector2(i, j) * STEP_WALKED, hull))
+	var cells: Array[int] = []
+	for spot: Vector2 in spots:
+		var cell := ((spot - first) / STEP_WALKED).round()
+		cells.append(clampi(int(cell.y), 0, deep - 1) * wide + clampi(int(cell.x), 0, wide - 1))
+	var best := 0.0
+	var low := roundi(half * 20.0)
+	var high := roundi(WIDEST * 10.0)
+	while low <= high:
+		var middle := floori((low + high) / 2.0)
+		if walks(clear, wide, cells, middle * 0.05 - 0.001, first, wells):
+			best = middle * 0.1
+			low = middle + 1
+		else:
+			high = middle - 1
+	return best
+
+## Every spot is reached with `needed` of room on each side; close by a spot, which lies against its wall, the figure's own half is enough.
+func walks(clear: PackedFloat32Array, wide: int, cells: Array[int], needed: float, first: Vector2, wells: Array[Rect2]) -> bool:
+	var half := EntityView.BODY_WIDTH * 0.5 - 0.001
+	if cells.any(func(cell: int) -> bool: return clear[cell] < half):
+		return false
+	var close := PackedByteArray()
+	close.resize(clear.size())
+	var near := int(WIDEST * 0.5 / STEP_WALKED)
+	for cell: int in cells:
+		for i: int in range(-near, near + 1):
+			for j: int in range(-near, near + 1):
+				var at := cell + j * wide + i
+				if at >= 0 and at < close.size() and absi(at % wide - cell % wide) <= near and Vector2(i, j).length() <= near:
+					close[at] = 1
+	var seen := PackedByteArray()
+	seen.resize(clear.size())
+	seen[cells[0]] = 1
+	var queue: Array[int] = [cells[0]]
+	var head := 0
+	while head < queue.size():
+		var at := queue[head]
+		head += 1
+		for next: int in [at - 1, at + 1, at - wide, at + wide]:
+			if next < 0 or next >= clear.size() or seen[next] == 1 or absi(next % wide - at % wide) > 1:
+				continue
+			if clear[next] < needed and (clear[next] < half or close[next] == 0):
+				continue
+			seen[next] = 1
+			queue.append(next)
+	if cells.any(func(cell: int) -> bool: return seen[cell] == 0):
+		return false
+	return wells.all(func(well: Rect2) -> bool:
+		return queue.any(func(at: int) -> bool: return well.grow(half + 0.25).has_point(first + Vector2(at % wide, floori(float(at) / wide)) * STEP_WALKED)))
+
+func check_layout(room: String, plan: Dictionary, view: MapRoomView) -> void:
+	var inside := WholeHouse.inside_of(plan)
+	var things := footprints(view)
+	for thing: Dictionary in things:
+		var hull: PackedVector2Array = thing["hull"]
+		check(Array(hull).all(func(point: Vector2) -> bool: return inside.grow(STANDS_IN).has_point(point)), "room %s: %s reaches outside the walls" % [room, thing["name"]])
+	var spots := PackedVector2Array([Vector2.ZERO])
+	for pair: Array in WayRecords.sides_of(map, room):
+		var own := TypedRead.dict(TypedRead.dict(TypedRead.dict(WayRecords.sides(map), str(pair[0])), "faces"), str(pair[1]))
+		var side: int = Grid.SIDES.find(TypedRead.text(own, "dir"))
+		if side < 0 or not own.has("window"):
+			continue
+		var window := TypedRead.dict(own, "window")
+		var normal := RectIndex.side_normal(side)
+		var across := Vector3.UP.cross(normal)
+		var middle := WayObject.window_transform({"window": window, "dir": Grid.SIDES[side]}).origin.dot(across)
+		var out := WholeHouse.reach_of(TypedRead.arr(plan, WholeHouse.INSIDE), normal)
+		var doorway := PackedVector2Array()
+		for corner: Vector2 in [Vector2(-0.5, 0.0), Vector2(0.5, 0.0), Vector2(0.5, 1.0), Vector2(-0.5, 1.0)]:
+			var point := across * (middle + corner.x * TypedRead.num(window, "width")) + normal * (out - corner.y * DOORWAY_DEEP)
+			doorway.append(Vector2(point.x, point.z))
+		for thing: Dictionary in things:
+			check(Geometry2D.intersect_polygons(thing["hull"], doorway).is_empty(), "room %s: %s stands in a doorway" % [room, thing["name"]])
+		var arrival := across * middle + normal * WholeHouse.entry_reach(map, room, side, RoomOccupants.ENTRY_RADIUS)
+		var spot := Vector2(arrival.x, arrival.z)
+		for thing: Dictionary in things:
+			check(away(spot, thing["hull"]) >= EntityView.BODY_WIDTH * 0.5, "room %s: %s covers an arrival spot" % [room, thing["name"]])
+		spots.append(spot)
+	var hulls: Array[PackedVector2Array] = []
+	for thing: Dictionary in things:
+		hulls.append(thing["hull"])
+	var wells := RoomExits.stairwells(view)
+	var width := narrowest(inside, hulls, spots, wells)
+	print("walk: room %s, %d meshes of things, %d ways and wells, narrowest %.1f m" % [room, hulls.size(), spots.size() - 1 + wells.size(), width])
+	if width > 0.0:
+		return
+	var shutting := PackedStringArray()
+	for thing: Dictionary in things:
+		var others: Array[PackedVector2Array] = []
+		for other: Dictionary in things:
+			if other["name"] != thing["name"]:
+				others.append(other["hull"])
+		if not shutting.has(thing["name"]) and narrowest(inside, others, spots, wells) > 0.0:
+			shutting.append(thing["name"])
+	check(false, "room %s: no clear walk through it; shut by %s" % [room, ", ".join(shutting) if not shutting.is_empty() else "more than one thing"])
 
 func check_ground_around(room: String, plan: Dictionary, view: MapRoomView) -> void:
 	HouseInside.lay_around(view, map)
