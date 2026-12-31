@@ -13451,6 +13451,25 @@
    "state": "open"
   },
   {
+   "id": "shell.faces",
+   "sees": "how deep the flat, squarish faces of rock cut by tools are set back into a cave shell room's walls: its form's Finish.block (rough 0.6, finished 0.35, every other form 0), 0 where its walls are no bare rock or its words make them smooth; none by an opening, a way's end, a shaft, a pit and the floor, never out into the hollow",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/blocks.py:strength",
+   "record": "cave_shell.bin: the points of the parts walls and walls_high",
+   "readers": [
+    "bake/cave_shell/step.py",
+    "bake/cave_shell/secrets.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_blocks.py"
+   ],
+   "drawn_check": "tests/test_cave_blocks.py test_cut_walls_stay_closed_and_go_back_into_the_rock_only and test_a_smooth_room_beside_a_rough_one_keeps_its_walls",
+   "ticket": "FEAT.920",
+   "state": "open"
+  },
+  {
    "id": "shell.granite",
    "sees": "how the granite picture is drawn: its source picture's light and dark kept at reduced contrast, its colour taken out, laid on a dark neutral grey near #5a5b5e, and repeated 2 x 2 in its slice with height and normals so its grain is half as large; its row states colour, repeats and contrast as the ground rows do",
    "stage": "tools",
@@ -23151,9 +23170,9 @@
    ],
    "drawn_check": "tests/town_hillside_smoke.gd: a made-up two-storey place, its rooms in the window from either storey and the shell's storeys",
    "ticket": "FEAT.912",
-    "state": "settled"
-   },
-   {
+   "state": "settled"
+  },
+  {
    "id": "command.state",
    "sees": "the state of a command: whether a button's own line still waits, and whether MUME did it, refused it, never got it or gave no clear answer (decided by the core's one queue, MMapper.Command.State, spec 38; the client only reads it)",
    "stage": "game runtime",
