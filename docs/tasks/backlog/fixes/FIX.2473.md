@@ -55,3 +55,7 @@ Implemented: both parts, tests and docs
 Validation: tests/test_side_small.py and its neighbours pass; the wider side tests fail in the same places as on the same base without this change (mostly model files missing in worktrees). No landing gate, no Godot, no bake, no picture
 Next action: gate with legend_home_smoke, review, then the bake and pictures
 Blockers / unverified: all of the GDScript is unrun; 104206 east still shows two doors
+
+## Note 2026-12-31
+
+Not ready to land yet: review first, then the shared city bake with MAPEDIT.1832/1833.
