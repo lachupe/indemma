@@ -16,48 +16,35 @@ deep_check: "bake and pictures of the named rooms"
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
-
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+Request: the user, 2026-12-31, of closed sides: "There should be either fence, palisade or city wall - some humaine side blocking entrance visually, if ther eis none. Thats it". Part of the House kit repair of walls and planned houses.
+Rooms / stable keys: 8003 mume:5714375, 8020 mume:14818248, 8066 mm:8066, 96845 mume:1647928, 99000 mume:8156261, 114374 mm:114374, 115658 mume:8905389, 119443 mm:119443.
+Expected result: loose stone house walls that belong to no building become what the room's words name.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- Magnolia's House 8066 has a balustrade on all four sides.
+- A Terrace 119443 has a balustrade north and south and nothing west ("no wall on the western side, not even a rail").
+- Earile's Garden of Meditation 99000 has hedges on all four sides; the way south stays open between two posts.
+- Mangkubumi's Garden 114374 has hedges north, east and west; the way east stays open; the hut's house front faces the garden and its panelling the room.
+- Tindomiel's Garden of Twilight 115658 has a hedge north; the way north stays open.
+- 8003 south shows the cloth wall of the pavilion 18155, not a stone wall.
+- 8020 north and 96845 north show timber fronts (cottage 95144 "made of wooden beams", 96846 A Small Wooden Building); their ways stay.
+- Every other side of these six spaces stays, but for corner posts of 18155 and 96845 and the thicket of 115658 east and west.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+`python3 -m unittest tests.test_specs_apply tests.test_side_kinds tests.test_side_hand tests.test_small_places_walls`
+Capture rooms: 8003, 8020, 8066, 96845, 99000, 114374, 115658, 119443, after a bake.
 
 ## Edit and acceptance
 
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
-
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
+Fact and owner: spec `tools/place_by_hand/rivendell_wall_sides.json` (tools/place_by_hand.py), written to `data/overlays/layout_hand.json`.
+Undo: revert the commit on `fix/walls-rivendell-1231`, or drop a line of the spec (each says its own undo).
+Dependencies / unresolved choices: takes back the stone that MAPEDIT.1596 set on 2026-12-29 at 8020 north, 96845 north and 115658 north, because the words name wood or a garden. Shares no row with MAPEDIT.1801 or FIX.2333.
 
 ## Result and handoff
 
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
-
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+Geometry acceptance: shown in memory with the bake's own functions over the six spaces: 24 sides change, 397 stay, no way opens or closes.
+Not checked: the Godot placement guard (the spec was applied without it), the gate, any picture, the pieces after a real bake, the outer timber of 96846.
+Found refresh: pending; `data/overlays/found.json` is not on the branch.
+Visual acceptance: not inspected.
