@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 Still so on main dd87acf460: a dark slit at each top corner of the found leaf (caves-sheet-1.jpg).
+
+## Cause and state, 2026-12-31
+
+Not done, not to land yet. Cause: a found rock leaf in a cave shell arch wore the nature stone's own tinted texture instead of the wall's rock. Branch fix/hidden-looks-1231 @ 40e048e3eb gives it the wall's material; gate and both smokes passed, but the pictures show the leaf paler than the wall. Likely (not run): the leaf meshes lack the per-vertex tones of the shell. Also open: whether the wall itself draws lighter on this branch, and the dark slits at the top corners (unchanged). Count: 169 hidden ways with a shell arch, plus 15 openly known boulders that change too.
