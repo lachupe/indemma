@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"test": "store.canon refuses Infinity and NaN and an unset footprint centre is absent"}
+topic_plan: "self"
+fast_check: "tests/test_piece_store.py, tests/test_layout_py_placement.py"
+deep_check: "landing gate, then the bake with no nonfinite piece"
 ---
 
 # FIX.2021 — The piece store accepts Infinity and NaN: give the unset footprint_centre a real value, then refuse them
