@@ -32,6 +32,15 @@ class PastureHouses(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "road"):
             home_site.chosen(site, "hut", "", home_site.World(lambda x, y: 0, lambda x, y: -1), body=(5.8, 4.4))
 
+    def test_fixed_body_checks_obstacles_to_both_drip_edges(self):
+        site = home_site.Site("test", (0, 0), "north", 0)
+        for out in (0.7, -5.3):
+            world = home_site.World(lambda x, y: 0, lambda x, y: 100, [("fence", 2, out, 0.05)])
+            with self.assertRaisesRegex(ValueError, "fence"):
+                home_site.chosen(site, "cabin", "", world, body=(5.8, 4.6))
+            if out > 0:
+                home_site.chosen(site, "hut", "", world, body=(5.8, 4.4), drip=0.32)
+
     def test_north_slope_is_partitioned_once_at_both_valleys(self):
         for house, wall, tall in zip(self.lodge, (2.3, 5.2), (2.55, 3.4), strict=True):
             planes = [p for p in house.roof if p["part"] == "roof_plane"]
