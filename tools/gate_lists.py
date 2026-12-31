@@ -22,7 +22,7 @@ SCOPE_FILES = {
     "landing": ("tools/land.sh", "tools/sync_checkout.sh", "tools/changelog_*.py"),
     "gates": ("tools/quick_gate.sh", "tools/verifier.sh", "tools/test_cache.py", "tools/lib/gate_tokens.sh", "tests/run_all.sh"),
     "hand": ("tools/place_by_hand.py",),
-    "hewn": ("bake/side_pieces/*", "bake/cave_shell/*", "data/world/*", "tools/hewn_census.py"),
+    "hewn": ("bake/side_pieces/*", "bake/cave_shell/*", "bake/ways/*", "data/props/wall_kits.json", "data/world/*", "tools/hewn_census.py"),
     "made": ("data/things/*", "data/mobs/*", "data/release/*", "data/props/meshy_kits/*", "data/asset-provenance.json",
              "tools/thingsdb/*", "tools/images/*.py", "tools/asset_list.py", "tools/made_for.py", "tools/plain_words.py", "tools/player_bodies.py"),
 }

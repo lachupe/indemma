@@ -67,7 +67,7 @@ class HewnPiecesRule(unittest.TestCase):
     def test_kinds_have_their_own_lines_and_other_pieces_do_not_count(self):
         out = count([(WALL, "8:north|9:south", "", AS_WALL), (HALF, "8:north|9:south", "", AS_WALL), (CORNER, "8:east|", "", AS_WALL), (GATE, "8:west|", "", AS_DOOR),
                      (OTHER, "8:south|", "", AS_WALL)])["drawn"]["outside Moria"]
-        self.assertEqual(out, {"sides with panels": 1, "panels": 2, "corner posts": 1, "arches": 1, "orphan corner posts": 0})
+        self.assertEqual({name: count for name, count in out.items() if count}, {"sides with panels": 1, "panels": 2, "corner posts": 1, "arches": 1})
 
     def test_a_side_given_to_the_cave_shell_is_generated_and_not_drawn(self):
         rows = [(WALL, "1:north|9:south", "space:made", AS_WALL), (GATE, "1:north|9:south", "space:made", AS_DOOR), (WALL, "1:east|9:west", "", AS_WALL)]
@@ -101,6 +101,66 @@ class HewnPiecesRule(unittest.TestCase):
         after = count([(CORNER, "8:east|", "", AS_WALL)])
         self.assertEqual(after["drawn"]["outside Moria"]["orphan corner posts"], 1)
         self.assertEqual(hewn_census.risen(after, hewn_census.ceilings_of(before)), [])
+
+
+KITS = frozenset({"old"})
+ROOMS = {"1": {"kit": "old"}, "2": {"kit": "new"}, "3": {"kit": "new"}}
+
+
+def face(room, frame="", **more):
+    return {"room": room, "frame": frame, "wall": "kit", **more}
+
+
+def way(leaf, faces, states=("closed",)):
+    return {"leaf": leaf, "faces": faces, "states": list(states)}
+
+
+def slab_count(rows, rooms=ROOMS):
+    return hewn_census.counts(hewn_census.slabs(rows, rooms, KITS))
+
+
+def numbers(out, measure="drawn", scope="outside Moria"):
+    held = out[measure][scope]
+    return tuple(held[name] for name in ("moving slabs", "ways with moving slabs", "named moving slabs", "ways with named moving slabs"))
+
+
+class MovingSlabsRule(unittest.TestCase):
+    def test_each_face_that_names_an_old_wall_counts_and_moria_stands_apart(self):
+        leaf = {"kind": "slab", "hinge": "a", "per_face": {"a": {"slab": {"kit": "old"}}, "b": {"slab": {"kit": "old"}}}}
+        out = slab_count({"x": way(leaf, {"a": face("2"), "b": face("3")}), "y": way(leaf, {"a": face("2", "space:moria")})})
+        self.assertEqual(numbers(out), (2, 1, 2, 1))
+        self.assertEqual(numbers(out, scope="Moria"), (1, 1, 1, 1))
+
+    def test_a_leaf_that_names_no_wall_takes_the_wall_of_its_side(self):
+        leaf = {"kind": "slab", "hinge": "a"}
+        sides = {"a": face("2"), "b": face("3")}
+        self.assertEqual(numbers(slab_count({"x": way(leaf, sides)})), (0, 0, 0, 0))
+        older = {**ROOMS, "2": {"kit": "old"}, "3": {"kit": "old"}}
+        self.assertEqual(numbers(slab_count({"x": way(leaf, sides)}, older)), (2, 1, 0, 0))
+        self.assertEqual(numbers(slab_count({"x": way({"kind": "slab"}, {"a": face("1", wall="none")})})), (0, 0, 0, 0))
+
+    def test_furniture_takes_the_wall_of_its_side_and_other_leaves_do_not_count(self):
+        rows = {"x": way({"kind": "furniture", "slab": {"kit": "new"}}, {"a": face("1")}), "y": way({"kind": "plank"}, {"a": face("1")})}
+        self.assertEqual(numbers(slab_count(rows)), (1, 1, 0, 0))
+
+    def test_a_way_that_never_shuts_is_generated_and_not_drawn(self):
+        out = slab_count({"x": way({"kind": "slab", "slab": {"kit": "old"}}, {"a": face("2")}, states=("open",))})
+        self.assertEqual(numbers(out), (0, 0, 0, 0))
+        self.assertEqual(numbers(out, "generated"), (1, 1, 1, 1))
+
+    def test_a_face_piece_of_an_old_wall_counts_among_the_moving_slabs(self):
+        out = slab_count({"x": way({"kind": "none"}, {"a": face("2", cover={"of": "kit", "kit": "old"}), "b": face("3")})})
+        self.assertEqual(numbers(out), (1, 1, 0, 0))
+
+    def test_a_rise_in_moving_slabs_is_named(self):
+        one = slab_count({"x": way({"kind": "slab", "slab": {"kit": "old"}}, {"a": face("2")})})
+        rose = hewn_census.risen(one, hewn_census.ceilings_of(slab_count({})))
+        self.assertIn("drawn moving slabs, outside Moria: 1, over the ceiling of 0", rose)
+
+    def test_the_old_wall_kits_are_read_from_the_kit_table(self):
+        kits = hewn_census.hewn_kits()
+        self.assertIn("cut_rock", kits)
+        self.assertNotIn("dwarven_cavern", kits)
 
 
 def lower():

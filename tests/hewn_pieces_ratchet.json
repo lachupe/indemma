@@ -1,17 +1,21 @@
 {
- "_what": "tests/test_hewn_pieces_ratchet.py (FEAT.932): old hewn kit pieces in the baked side pieces, those the client draws and those the data holds (tools/hewn_census.py). A ceiling that may only fall, to 0; python3 tests/test_hewn_pieces_ratchet.py --lower-ratchet. It rises only by the user's word.",
+ "_what": "tests/test_hewn_pieces_ratchet.py (FEAT.932): old hewn kit pieces and moving slabs in the baked world, those the client draws and those the data holds (tools/hewn_census.py). A ceiling that may only fall, to 0; python3 tests/test_hewn_pieces_ratchet.py --lower-ratchet. It rises only by the user's word.",
  "drawn": {
   "outside Moria": {
    "sides with panels": 126,
    "panels": 568,
    "corner posts": 59,
-   "arches": 18
+   "arches": 18,
+   "moving slabs": 45,
+   "ways with moving slabs": 30
   },
   "Moria": {
    "sides with panels": 2273,
    "panels": 11845,
    "corner posts": 0,
-   "arches": 372
+   "arches": 372,
+   "moving slabs": 120,
+   "ways with moving slabs": 72
   }
  },
  "generated": {
@@ -19,13 +23,17 @@
    "sides with panels": 2829,
    "panels": 12387,
    "corner posts": 2679,
-   "arches": 294
+   "arches": 294,
+   "moving slabs": 45,
+   "ways with moving slabs": 30
   },
   "Moria": {
    "sides with panels": 2511,
    "panels": 13010,
    "corner posts": 10,
-   "arches": 386
+   "arches": 386,
+   "moving slabs": 120,
+   "ways with moving slabs": 72
   }
  }
 }

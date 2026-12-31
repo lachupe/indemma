@@ -4,16 +4,19 @@ from __future__ import annotations
 import argparse
 import collections
 import os
+import posixpath
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import numpy as np  # noqa: E402
 
+from bake.room_rules import wall_kits  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared import side_key  # noqa: E402
 from bake.side_pieces import side_pieces_file  # noqa: E402
 from bake.tiles import pack  # noqa: E402
+from bake.ways import way_records  # noqa: E402
 
 ROOT = store_paths.ROOT
 HEWN = ("house_parts/hewn/", "house_parts/dwarven/hewn", "house_parts/dwarven/gate-hewn")
@@ -21,7 +24,10 @@ MORIA = "space:moria"
 SCOPES = ("outside Moria", "Moria")
 MEASURES = ("drawn", "generated")
 SIDES, PANELS, POSTS, ARCHES, ORPHANS = "sides with panels", "panels", "corner posts", "arches", "orphan corner posts"
-HELD = (SIDES, PANELS, POSTS, ARCHES)
+SLABS, SLAB_WAYS, NAMED, NAMED_WAYS = "moving slabs", "ways with moving slabs", "named moving slabs", "ways with named moving slabs"
+HELD = (SIDES, PANELS, POSTS, ARCHES, SLABS, SLAB_WAYS)
+SHOWN = (ORPHANS, NAMED, NAMED_WAYS)
+SLAB_LEAVES = ("slab", "furniture")
 TAKEN_SHELL, KIT_FLAG, ROLE_MASK = 1, 4, 0x7F
 
 
@@ -31,6 +37,52 @@ def kind_of(name, facts):
         return ""
     base = name.rpartition("/")[2]
     return ARCHES if "gate" in base else POSTS if "corner" in base else PANELS
+
+
+def hewn_kits():
+    files = {kit: row.get("files", {}).get("wall", "") for kit, row in wall_kits.kits().items()}
+    return frozenset(kit for kit, file in files.items() if file and posixpath.normpath(posixpath.join("wallkits", file)).startswith(HEWN))
+
+
+def side_kit(rooms, face, far):
+    own, other = rooms.get(str(face.get("room")), {}), rooms.get(str(far.get("room")), {})
+    return wall_kits.side_kit(own.get("kit", ""), bool(own.get("kit_roofed")), other.get("kit", ""), bool(other.get("kit_roofed")))
+
+
+def hangs(row, name, leaf):
+    face = row["faces"][name]
+    return "closed" in row.get("states", ()) and not (face.get("leafless") or face.get("unseen") or face.get("falls")
+                                                      or leaf.get("file") or name in leaf.get("hung", {}).get("stands", ()))
+
+
+def face_slabs(row, name, rooms, hewn):
+    face = row["faces"][name]
+    shared = row.get("leaf") or {}
+    per_face = shared.get("per_face") or {}
+    leaf = {**shared, **per_face.get(name if name in per_face else shared.get("hinge"), {})}
+    named = (leaf.get("slab") or {}).get("kit", "")
+    if named in hewn or leaf.get("kind") in SLAB_LEAVES:
+        kit = named if leaf.get("kind") != "furniture" else ""
+        if not kit and face.get("wall", "none") != "none":
+            kit = side_kit(rooms, face, next((other for key, other in row["faces"].items() if key != name), {}))
+        if kit in hewn:
+            yield kit == named, hangs(row, name, leaf)
+    piece = face.get("cover") or {}
+    if hewn & {piece.get("kit") if piece.get("of") == "kit" else None, (piece.get("bay") or {}).get("kit")}:
+        yield False, not (face.get("unseen") or face.get("falls"))
+
+
+def slabs(ways, rooms, hewn):
+    held = {measure: collections.Counter() for measure in MEASURES}
+    for key, row in ways.items():
+        for name, face in row.get("faces", {}).items():
+            frame = face.get("frame", "")
+            for named, drawn in face_slabs(row, name, rooms, hewn):
+                for measure in MEASURES:
+                    if drawn or measure == "generated":
+                        for kind in (SLABS, NAMED) if named else (SLABS,):
+                            held[measure][(SCOPES[frame == MORIA], frame, key, kind)] += 1
+    return held
 
 
 def shell_frames(path):
@@ -70,6 +122,9 @@ def totals(rows):
         out[scope] = {SIDES: len({key for key, kind, _count in here if kind == PANELS})}
         for name in (PANELS, POSTS, ARCHES):
             out[scope][name] = sum(count for _key, kind, count in here if kind == name)
+        for name, ways in ((SLABS, SLAB_WAYS), (NAMED, NAMED_WAYS)):
+            out[scope][name] = sum(count for _key, kind, count in here if kind == name)
+            out[scope][ways] = len({key for key, kind, _count in here if kind == name})
         out[scope][ORPHANS] = sum(count for key, kind, count in here if kind == POSTS and panelled.isdisjoint(side_key.rooms_of(key)))
     return out
 
@@ -89,24 +144,29 @@ def ceilings_of(now):
 
 def read(world):
     head, rec = side_pieces_file.read(os.path.join(world, "side_pieces.bin"))
-    return census(head, rec, shell_frames(os.path.join(world, "cave_shell.bin")))
+    held = census(head, rec, shell_frames(os.path.join(world, "cave_shell.bin")))
+    ways = way_records.read_sides(os.path.join(world, way_records.NAME))
+    rooms = store_paths.read_json(os.path.join(world, "rooms.json.gz"))["rooms"]
+    for measure, rows in slabs(ways, rooms, hewn_kits()).items():
+        held[measure].update(rows)
+    return held
 
 
 def report(now):
     lines = []
     for measure in MEASURES:
         for scope in SCOPES:
-            lines += ["%s, %s, %s: %d" % (measure, scope, name, now[measure][scope][name]) for name in (*HELD, ORPHANS)]
+            lines += ["%s, %s, %s: %d" % (measure, scope, name, now[measure][scope][name]) for name in (*HELD, *SHOWN)]
     return "\n".join(lines)
 
 
 def listing(rows):
-    return "\n".join("%s\t%s\t%s\t%s\t%d" % (scope, frame or "world", key, kind, count) for (scope, frame, key, kind), count in sorted(rows.items()))
+    return "\n".join("%s\t%s\t%s\t%s\t%d" % (scope, frame or "world", key, kind, count) for (scope, frame, key, kind), count in sorted(rows.items()) if kind not in SHOWN)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="The old hewn kit pieces in the baked side pieces, drawn and generated")
-    parser.add_argument("--world", default=os.path.join(ROOT, "data", "world"), help="the folder with side_pieces.bin and cave_shell.bin")
+    parser = argparse.ArgumentParser(description="The old hewn kit pieces in the baked world, drawn and generated")
+    parser.add_argument("--world", default=os.path.join(ROOT, "data", "world"), help="the folder with the baked side pieces, cave shell, ways and rooms")
     parser.add_argument("--rooms", choices=MEASURES, help="list the rooms and sides of this count")
     args = parser.parse_args()
     held = read(args.world)
