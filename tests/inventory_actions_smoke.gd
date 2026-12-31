@@ -1148,6 +1148,7 @@ func check_waiting_look() -> void:
 	check(link.sent.size() == before and inventory.window.container_note.text == "Contents not loaded · waiting to look inside",
 		"a tab opened while a read is out says it waits: %s" % inventory.window.container_note.text)
 	await note_reads_whole("waiting")
+	await snap("MAPEDIT.1777-waiting")
 	for words: String in [CharItemsScript.READING, CharItemsScript.ASKING, CharItemsScript.PARTLY, CharItemsScript.UNRECOGNISED, CharItemsScript.UNANSWERED]:
 		check(width_of(words) <= inventory.window.CARRIED_LEAST, "a note about what you carry fits the narrowest list: '%s' %.0f" % [words, width_of(words)])
 	feed("MMapper.Char.Command", {"id": "beforesack", "status": "observed"})
@@ -1156,21 +1157,32 @@ func check_waiting_look() -> void:
 	check(inventory.window.container_note.text == "Contents not loaded · looking inside…",
 		"a look on its way says so: %s" % inventory.window.container_note.text)
 	await note_reads_whole("looking")
+<<<<<<< ours
 	answer(str(link.sent.back()), "unknown", [], ["MMapper: command observation timed out; refresh before retrying."])
+=======
+	await snap("MAPEDIT.1777-looking")
+	inventory.operations.tick(inventory.operations.deadline + 1)
+>>>>>>> theirs
 	check(not inventory.operations.active and inventory.window.container_note.text == "Not looked inside yet",
 		"a look that is never answered no longer says it looks: %s" % inventory.window.container_note.text)
 	await note_reads_whole("unanswered")
+	await snap("MAPEDIT.1777-unanswered")
 	inventory.window.choose_tab(0, false)
 	inventory.model.set_container({"keyword": "sack", "where": "carried", "items": [], "closed": false, "listingMode": "grouped"})
 	before = link.sent.size()
 	inventory.window.choose_tab(inventory.window.tab_ids().find("carried|sack|1"), true)
 	check(link.sent.size() == before and inventory.window.container_note.text == "Empty",
 		"a container looked into and empty says Empty at once: %s" % inventory.window.container_note.text)
+	await snap("MAPEDIT.1777-empty")
+	inventory.model.set_container({"keyword": "sack", "where": "carried", "items": [thing("a ruby"), thing("a small key"), thing("a white mushroom")], "closed": false, "listingMode": "grouped"})
+	inventory.window.refresh()
+	await snap("MAPEDIT.1777-content")
 	inventory.model.set_container({"keyword": "sack", "where": "carried", "items": [], "closed": true})
 	inventory.window.update_storage_note()
 	check(inventory.window.container_note.text == "Contents not loaded · container is closed",
 		"a closed one says that is why: %s" % inventory.window.container_note.text)
 	await note_reads_whole("closed")
+	await snap("MAPEDIT.1777-closed")
 	inventory.model.invalidate_contents("carried|sack|1")
 	inventory.window.update_storage_note()
 	check(inventory.window.container_note.text == "Not looked inside yet", "with no look out it claims none: %s" % inventory.window.container_note.text)

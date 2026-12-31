@@ -564,3 +564,13 @@ static func first_level_box(mesh: Mesh) -> AABB:
 			box = box.expand(point) if started else AABB(point, Vector3.ZERO)
 			started = true
 	return box
+
+func snap(label: String) -> void:
+	var folder: String = OS.get_environment("SNAP_DIR")
+	if folder.is_empty():
+		return
+	for frame: int in 4:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(folder.path_join(label + ".png"))
+	print("SNAP " + label)
