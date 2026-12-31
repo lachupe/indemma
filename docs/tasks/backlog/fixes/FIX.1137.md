@@ -7,11 +7,12 @@ area: "fix"
 renamed_from: []
 owner: "Bugfixing"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "handed-over"
 branch: "fix/geo-baked-1231"
 worktree: "mume3d-bf-2143"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/geo-baked-1231", "started": "2026-12-31T02:33:04Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "2b9dd581a1", "verdict": "land", "check": ["geo_tool_smoke"], "source": "<storage>/topics/bugfixing-1230/review-338.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.1137 — geo_tool's live layout (laid_live) goes with the GD layout stack (bake split batch 4/5)
@@ -47,3 +48,14 @@ Implemented: geo_tool.gd reads the baked world through HeadlessWorld.load and la
 Validation: on 2b9dd581a1, landing gate passed (4 of 4 tests, 21 Python modules); 8 of 8 named smokes passed (2 cached). Shipped-map runs of main's and the branch's geo_tool.gd on the rented machine. Time, wall seconds with Godot start on a crowded machine (not a clean benchmark): branch 18 to 29 s for the quiet runs (verify, lost, box, space), main 81 to 356 s across its runs. Differences in facts: built rooms' sizes (1x1 before, 2x2 baked: the bake's words-size rule) and three Shire spaces' kind (house before, village baked), with the counts and relax box that follow them; the old live stack lacked both bake rules.
 Next action: one independent review, then PLEASE LAND.
 Blockers / unverified: no review yet. After `geo apply`, places and frames stay the last bake's until the next bake (geo warns). A real apply on the shipped map was refused by the tool's own rule in both versions, so writing is covered by geo_tool_smoke only.
+
+## Independent review 2026-12-31 · 2b9dd581a1 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 2b9dd581a1
+- verdict: land
+- check: geo_tool_smoke
+- source: <storage>/topics/bugfixing-1230/review-338.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
