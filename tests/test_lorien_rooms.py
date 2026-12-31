@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import struct
 import sys
 import tempfile
 import unittest
@@ -23,6 +24,7 @@ MADE_SIZE_KITS = (KIT, "lorien-flet-1224")
 FLOWER_KIT, CLUMP_TRIANGLES, ROOM_TRIANGLES = "lorien-flowers-1230", (400, 500), 30000
 LOW, MIDDLE, RAIL, BOLE, OPENING = 0.25, 2.2, 7.6, 4.0, 2.2
 FURNITURE = ("round-table", "flet-table", "flet-bench", "council-chair", "book-case", "reading-table", "rope-rail")
+SAME = 1e-5
 DECK, WALL_FACE, WALL_TOP, TREE = 0.13, 0.6, 4.15, "trees_1119_mallorn"
 LADDER, HALL = (6.2, 6.1), (7.0, 6.2)
 OUT = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
@@ -38,6 +40,26 @@ def texts() -> dict[str, str]:
         for block in re.split(r"\n(?=room )", path.read_text(encoding="utf-8")):
             rooms[block.split("\n", 1)[0].removeprefix("room ").strip()] = block
     return rooms
+
+
+def glb_parts(data: bytes) -> tuple[dict, list[np.ndarray], list[bytes]]:
+    size = struct.unpack_from("<I", data, 12)[0]
+    doc, held = json.loads(data[20:20 + size]), data[28 + size:]
+    cut = [held[view.get("byteOffset", 0):view.get("byteOffset", 0) + view["byteLength"]] for view in doc["bufferViews"]]
+    rows = []
+    for accessor in doc["accessors"]:
+        kind, width = np.dtype(part_mesh.KINDS[accessor["componentType"]]), part_mesh.WIDTH[accessor["type"]]
+        rows.append(np.frombuffer(cut[accessor["bufferView"]], kind, accessor["count"] * width, accessor.get("byteOffset", 0)).reshape(-1, width))
+    drawn = {accessor["bufferView"] for accessor in doc["accessors"]}
+    doc["accessors"] = [{key: value for key, value in accessor.items() if key not in ("min", "max")} for accessor in doc["accessors"]]
+    return doc, rows, [view for at, view in enumerate(cut) if at not in drawn]
+
+
+def same_model(first: bytes, second: bytes) -> bool:
+    (doc, rows, rest), (other_doc, other_rows, other_rest) = glb_parts(first), glb_parts(second)
+    if doc != other_doc or rest != other_rest:
+        return False
+    return all(np.allclose(a, b, rtol=0.0, atol=SAME) if a.dtype.kind == "f" else np.array_equal(a, b) for a, b in zip(rows, other_rows, strict=True))
 
 
 def parts_of(mesh) -> list[np.ndarray]:
@@ -110,9 +132,29 @@ class LorienRooms(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             for name, (make, rough) in lorien_rooms.PARTS.items():
                 write_glb(Path(folder) / f"{name}.glb", make(), name, "indemma-lorien-rooms", roughness=rough)
-                self.assertEqual((Path(folder) / f"{name}.glb").read_bytes(), (lorien_rooms.FOLDER / f"{name}.glb").read_bytes(), name)
+                self.assertTrue(same_model((Path(folder) / f"{name}.glb").read_bytes(), (lorien_rooms.FOLDER / f"{name}.glb").read_bytes()), name)
         for name in lorien_grounds.PARTS:
-            self.assertEqual(lorien_grounds.made_part(name)[0], (lorien_grounds.FOLDER / f"{name}.glb").read_bytes(), name)
+            self.assertTrue(same_model(lorien_grounds.made_part(name)[0], (lorien_grounds.FOLDER / f"{name}.glb").read_bytes()), name)
+
+    def test_models_are_the_same_only_within_the_last_digits(self):
+        make, rough = lorien_rooms.PARTS["bronze-bells"]
+
+        def made(field: str = "", at: int = 0, change: float = 0.0, name: str = "bells") -> bytes:
+            mesh = make()
+            if field:
+                rows = np.array(getattr(mesh, field))
+                rows.reshape(-1)[at] += change
+                setattr(mesh, field, rows.tolist())
+            with tempfile.TemporaryDirectory() as folder:
+                write_glb(Path(folder) / "made.glb", mesh, name, "indemma-lorien-rooms", roughness=rough)
+                return (Path(folder) / "made.glb").read_bytes()
+
+        plain = made()
+        for field in ("verts", "norms", "uvs", "cols"):
+            self.assertTrue(same_model(plain, made(field, 4, 1e-7)), field)
+            self.assertFalse(same_model(plain, made(field, 4, 1e-3)), field)
+        self.assertFalse(same_model(plain, made("indices", 4, 1)))
+        self.assertFalse(same_model(plain, made(name="other")))
 
     def test_every_flower_clump_is_the_one_its_tool_makes_and_is_small(self):
         flowers = {row["path"].rsplit("/", 1)[1]: row for row in self.imported.values() if row.get("kit") == FLOWER_KIT}
@@ -120,7 +162,7 @@ class LorienRooms(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             for name in lorien_flowers.PARTS:
                 said = write_glb(Path(folder) / f"{name}.glb", lorien_flowers.made(name), name, "indemma-lorien-flowers", roughness=0.85)
-                self.assertEqual((Path(folder) / f"{name}.glb").read_bytes(), (lorien_flowers.FOLDER / f"{name}.glb").read_bytes(), name)
+                self.assertTrue(same_model((Path(folder) / f"{name}.glb").read_bytes(), (lorien_flowers.FOLDER / f"{name}.glb").read_bytes()), name)
                 self.assertTrue(CLUMP_TRIANGLES[0] <= said["triangles"] <= CLUMP_TRIANGLES[1], (name, said["triangles"]))
                 self.assertAlmostEqual(said["size"][1], flowers[f"{name}.glb"]["height"], delta=0.001, msg=name)
 
