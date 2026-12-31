@@ -23,7 +23,7 @@
    "shows": "ruined round stone temple with mossy dome, small bell tower and rubble side",
    "source": "meshy/east-priest-temple",
    "verdict": "accepted",
-   "why": "installed file is temple_open.glb (door opened); model.glb is the closed original"
+   "why": "replaced as the installed file by the model of tools/blender/ruined_temple.py (MAPEDIT.1610: smeared, no south door)"
   },
   {
    "judged_by": "render",
@@ -40,7 +40,7 @@
    "source": "meshy/m75-east-priest-temple",
    "take_of": "meshy/east-priest-temple",
    "verdict": "candidate",
-   "why": "another take; installed East_Priest_Temple comes from meshy/east-priest-temple/temple_open.glb. Entrance much less open than in the source picture"
+   "why": "another take; the installed East_Priest_Temple is built by tools/blender/ruined_temple.py. Entrance much less open than in the source picture"
   }
  ],
  "pictures": [],
