@@ -62,7 +62,7 @@ func run() -> void:
 	KitLoad.settle(false)
 	reader.done = false
 	reader.asked.clear()
-	outside_off_the_main_thread(reader)
+	await outside_off_the_main_thread(reader)
 	reader.done = true
 	KitLoad.settle(false)
 	reader.done = false
@@ -195,7 +195,7 @@ func outside_off_the_main_thread(reader: OrderReader) -> void:
 	reader.done = true
 	var jobs: int = 0
 	var ready: bool = false
-	for turn: int in range(20000):
+	for turn: int in range(3000):
 		if draft.task < 0:
 			KitLoad.poll()
 		var before: int = draft.task
@@ -205,7 +205,7 @@ func outside_off_the_main_thread(reader: OrderReader) -> void:
 		if draft.task >= 0 and draft.task != before:
 			jobs += 1
 			check(not MiniatureMeshes.has(id), "while a job is out the outside is not said to be ready")
-		OS.delay_msec(1)
+		await process_frame
 	check(ready, "the small outside is ready once its files and jobs are in")
 	check(jobs >= 2, "its meshes are shaped and laid by jobs (%d)" % jobs)
 	if not ready:
@@ -216,6 +216,10 @@ func outside_off_the_main_thread(reader: OrderReader) -> void:
 	warmer.shell_ready(StringName(id))
 	check(warmer.outside_drafts.has(StringName(id)), "asking for the portal again drafts its small outside")
 	warmer.drop_shells()
+	var ended: bool = await await_frames_until(func() -> bool:
+		Workers.collect_let_go()
+		return Workers.let_go_out() == 0)
+	check(ended, "the jobs of a dropped draft end")
 
 func same_as_at_once(id: String, row: Dictionary, draft: OutsideDraft) -> void:
 	var laid: Array = CampOutside.outside_meshes(id, row)
