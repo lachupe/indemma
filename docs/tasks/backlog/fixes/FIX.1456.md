@@ -59,3 +59,7 @@ From REVIEW-16.md on FIX.1350: the prop step does not read the side courses. All
 ## Parked 2026-12-24 (decided by the Bugfixing session)
 
 Built but not run: fix/1456-props-off-side-courses-1224 @ f46a3dacd1. Rule: made things (make built or carved) stand in no hedge, rock or fence piece; natural ones only not through a fence; hangers, trees and hand-placed props are left; a prop with no free place takes the least deep one. 53 props in 51 rooms, 29 deeper than 0.6 (listed in storage/topics/bugfixing-1223/b6-1456-findings.md). Why parked: step 8t would read side_pieces.bin as its 29th file of other steps (bake rule 2.6 holds 28) and be made whole, about 215 s, at each change of a side. Ways: a store piece per room (over 100 lines), closing rows inside frame_land.bin (about 80 lines and every reader), or the bake's lead raises the number. Take it up when the sides reach 8t per room for another reason, or on the bake lead's or the user's word. Open then: the test must fail on old code by a prop in the hedge; the game's own search (prop_slots.gd) does not know the courses when a saved pose is dropped; see review-1456.md.
+
+## Note 2026-12-31
+
+31 Dec: main 2081f0838b, 120839 east: no prop stands in the hedge in this view (v1456.png, same run). A recount over all places is with D2.
