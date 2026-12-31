@@ -168,8 +168,7 @@ def over_water(w, rid):
         return True
     if any(water_terrain(w, n) in WATERY for side in range(4) for n in w.layout.beside(rid, side)):
         return True
-    said = words.room_words(w.catalogue, rid)
-    return is_bridge(w, rid) and crossing_words.on_a_bridge(said["name"]) and crossing_words.crosses_water(said["description"])
+    return is_bridge(w, rid) and crossing_words.crosses_water(words.room_words(w.catalogue, rid)["description"])
 
 
 def water_kind(w, rid):

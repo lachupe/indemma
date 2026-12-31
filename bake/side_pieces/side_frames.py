@@ -121,17 +121,11 @@ def spread_floors(grid, steps):
     return pad[1:-1, 1:-1].copy()
 
 
+def room_points(rect, px, py):
+    return np.ix_((py >= rect[1]) & (py <= rect[3]), (px >= rect[0]) & (px <= rect[2]))
+
+
 def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
-    """The storey's ground as side_pieces.Ground: each room's floor under its rectangle, spreading SPREAD points past it (the lower floor where
-    two reach), beyond that the frame's own land (`land`, bake/side_pieces/frame_land.py's Land of a frame with storeys, FEAT.231: off storey `storey`'s
-    level), the lowest floor where the frame has none. Rooms stacked in one cell (coarse_bodies.decks_of()): the floor of deck `deck`'s room wins under its
-    rectangle, so that deck's walls stand on their own floor (FEAT.67 S3.4 C1b: 110120's walls over 119851 in Rivendell stood on the lower floor).
-    Its `closed` (side_water.WATER, PIT; FIX.418) marks, under the room that wins there, a water room (SURFACE_WATER) and an undrawn deathtrap
-    (death_kind.undrawn(): a hole with no floor, the falls among them): the map's facts, as the land's water sheet and chasms are, so T9 and the footing
-    keep a frame's pieces dry and off the drop. `over`: rooms that lie over what is laid on this ground (side_grounds()): neither their floor nor
-    their marks. A town's fosse (Land.dug_points()) is such a drop, under a bridge's room too, whose
-    floor stays its deck: a house's wall beside the bridge stands level. The ground's `land` is that land alone, without the floors' spread: a
-    town's hedge stands on it, a cellar's floor beside it notwithstanding."""
     from bake.side_pieces import side_pieces as sp
     from bake.side_pieces import side_water as sw
     xs = [r["rect"][0] for r in rooms.values()] + [r["rect"][2] for r in rooms.values()]
@@ -166,9 +160,22 @@ def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
     roomed = ~np.isnan(grid)
     if land is not None and land.hillside is not None:
         on_slope(grid, rooms, deck, land, storey, px, py, west, north)
+    lies = land.at_points(west, north, grid.shape) - storey * LEVEL_HEIGHT if land is not None else None
+    wet = land.water_points(west, north, grid.shape) if land is not None else None
+    course = land.course_points(west, north, grid.shape) if land is not None else np.zeros(grid.shape, bool)
+    banked = np.zeros(grid.shape, bool)
+    for rid in sorted(land.course_rooms().intersection(rooms) if land is not None else ()):
+        at, floor = room_points(rooms[rid]["rect"], px, py), rooms[rid]["floor"]
+        own = grid[at] == floor
+        above = lies[at] - floor
+        near = own & (above < LEVEL_HEIGHT / 2.0) & (course[at] | (above > -LEVEL_HEIGHT / 2.0))
+        banked[at] |= near
+        closed[at] = np.where(near, np.where(wet[at], sw.WATER, 0), closed[at])
     grid = spread_floors(grid, SPREAD)
     if land is not None:
-        lies = land.at_points(west, north, grid.shape) - storey * LEVEL_HEIGHT
+        open_bank = course & ~roomed
+        grid = np.where(banked | open_bank, lies, grid)
+        closed[open_bank & wet] = sw.WATER
         grid = np.where(np.isnan(grid), lies, grid)
         dug = land.dug_points(west, north, grid.shape) & (grid >= lies)
         grid = np.where(dug & ~roomed, lies, grid)
@@ -178,8 +185,8 @@ def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
     ground.closed = closed if closed.any() else None
     ground.beneath = beneath
     ground.covered = (grid == spread) & ~np.isnan(beneath) & (spread > beneath)
-    ground.per_room = {rid: (np.ix_((py >= r["rect"][1]) & (py <= r["rect"][3]), (px >= r["rect"][0]) & (px <= r["rect"][2])), r["floor"]) for rid, r in rooms.items()}
-    ground.land_wet = land.water_points(west, north, grid.shape) if land is not None else None
+    ground.per_room = {rid: (room_points(r["rect"], px, py), r["floor"]) for rid, r in rooms.items()}
+    ground.land_wet = wet
     ground.land = sp.Ground(lies.astype(np.float32), west, north, wide, deep, PER) if land is not None else ground
     return ground
 

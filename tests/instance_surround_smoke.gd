@@ -51,6 +51,7 @@ func run() -> void:
 	check_schema()
 	check_way_roads()
 	check_ground_between_rooms()
+	check_banked_room()
 	await check_explorer()
 	for path: String in scratch:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -249,6 +250,24 @@ func check_nearest_land() -> void:
 			if absf(field.s_rockness - wanted) > 0.01 and wrong.size() < 6:
 				wrong.append("%s rock %.2f, wanted %.0f" % [at, field.s_rockness, wanted])
 	check(asked > 200 and wrong.is_empty(), "Past a footprint on a town's edge the land is the nearer of rock and ground, never rock for want of a ground hole near (FIX.1065): %d points, wrong at %s" % [asked, wrong])
+
+func check_banked_room() -> void:
+	var land := FrameLandFile.new()
+	var body := {"id": 1, "level": -0.5, "storey": 0, "kind": "river", "rooms": ["7"], "course": 1}
+	land.loaded = true
+	land.header = {"per": 2, "frames": {"inst:brook": {"west": 0, "north": 0, "wide": 1, "deep": 1, "offset": 0, "count": 4, "bodies": [body]}}}
+	land.body.resize(24)
+	for k: int in 4:
+		land.body[2 * 4 + k] = FrameLandFile.WATER
+		land.body[4 * 4 + k] = 1
+	var plate := Rect2(-0.5, -0.5, 1.0, 1.0)
+	var state := {"space": &"inst:brook", "land": true, "left": {}}
+	check(InstanceSurround.land_lays_floor(state, land, "7", plate), "A room of a stream in its bed has its floor from the land")
+	check(not InstanceSurround.land_lays_floor(state, land, "8", plate), "A room the stream does not count among its own keeps its floor")
+	check(not InstanceSurround.land_lays_floor({"space": &"inst:brook", "land": false, "left": {}}, land, "7", plate), "Without a land every room keeps its floor")
+	check(InstanceSurround.land_lays_floor({"space": &"inst:brook", "land": true, "left": {"8": true}}, land, "8", plate), "A held room stays left to the land")
+	body.erase("course")
+	check(not InstanceSurround.land_lays_floor(state, land, "7", plate), "A lake without a bed of its own leaves the room its floor")
 
 static func faces_over(faces: PackedVector3Array, rects: Array) -> int:
 	var over: int = 0

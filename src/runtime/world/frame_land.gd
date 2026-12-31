@@ -105,10 +105,14 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 		if cut_floor.has("banks"):
 			join_banks(corners, heights, kinds, waters, cut_floor["banks"], e, per, origin)
 	var levels := {}
+	var sheet_levels := {}
 	for body_info: Dictionary in e.get("bodies", []):
 		var id := int(body_info["id"])
-		if water_kind(e, id) == "river" and sheet_shown(e, id, shown, cut + lift):
-			levels[id] = water_level(e, id) - lift
+		if not sheet_shown(e, id, shown, cut + lift):
+			continue
+		sheet_levels[id] = water_level(e, id) - lift
+		if water_kind(e, id) == "river":
+			levels[id] = sheet_levels[id]
 	var cover := land.cover_plane(frame)
 	var masonry: Dictionary[int, Vector2] = {}
 	var shore := Shore.contour(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per, levels)
@@ -182,6 +186,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if w != 0 and sheet_shown(e, w, shown, cut + lift):
 				sheet_quad(sheets, w, water_level(e, w) - lift, x0, x1, z0, z1)
 			i = run
+	var treads := Shore.treads(verts, waters, wide, start, Grid.SIZE / per, TypedRead.arr(e, "bodies"), sheet_levels)
 	for j: int in range(deep):
 		for i: int in range(wide - 1):
 			var k: int = j * wide + i
@@ -283,7 +288,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	for id: Variant in sheets:
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
 	var trees := grove_roots(e, per, origin, shown, land, frame, kinds, heights, beside)
-	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE, "trees": trees}
+	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE, "trees": trees,
+		"treads": treads}
 
 static func grove_roots(e: Dictionary, per: int, origin: Vector3i, shown: int, land: FrameLandFile, frame: StringName,
 		kinds: PackedByteArray, heights: PackedFloat32Array, corners: PackedFloat32Array) -> Dictionary[String, Array]:
@@ -1360,7 +1366,8 @@ static func meshes_of(made: Dictionary, reaches: Dictionary[int, Dictionary] = {
 		if reaches.has(id):
 			river.assign(reaches[id])
 		meshes[id] = mesh_of(made["water"][id], {}, river)
-	return {"ground": mesh_of(made["ground"], made["masonry"]), "water": meshes, "map_origin": made["map_origin"], "trees": TypedRead.dict(made, "trees")}
+	return {"ground": mesh_of(made["ground"], made["masonry"]), "water": meshes, "map_origin": made["map_origin"], "trees": TypedRead.dict(made, "trees"),
+		"treads": TypedRead.dict(made, "treads")}
 
 ## build_from()'s node under `parent`, where there is a land.
 static func add_to(parent: Node3D, made: Dictionary, file: FrameLandFile, frame: StringName, ground_material: Material) -> void:

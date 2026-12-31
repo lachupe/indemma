@@ -1,6 +1,8 @@
 extends RefCounted
 
 const ROUNDING := 0.24
+const TREAD_REACH: int = 3
+const TREAD_EDGE: float = 0.0001
 
 static func contour(corners: PackedFloat32Array, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
 		wide: int, deep: int, spacing: float, levels: Dictionary) -> Dictionary:
@@ -58,6 +60,79 @@ static func falls(waters: PackedByteArray, kinds: PackedByteArray, wide: int, de
 				continue
 			found.append({"cell": Vector2i(k % wide, floori(float(k) / wide)), "down": step != 1,
 				"body": here if levels[here] > levels[beside] else beside, "from": levels[here], "to": levels[beside]})
+	return found
+
+static func treads(verts: PackedVector3Array, waters: PackedByteArray, wide: int, start: Vector2, spacing: float, bodies: Array, levels: Dictionary) -> Dictionary:
+	var courses: Dictionary[int, bool] = {}
+	for info: Dictionary in bodies:
+		if info.has("course"):
+			courses[TypedRead.int_of(info, "id")] = true
+	if courses.is_empty():
+		return {}
+	var cells: Dictionary[Vector2i, PackedInt32Array] = {}
+	for k: int in range(waters.size()):
+		if not courses.has(waters[k]):
+			continue
+		var wet := Vector2i(k % wide, floori(float(k) / wide))
+		for dj: int in range(-TREAD_REACH, TREAD_REACH + 1):
+			for di: int in range(-TREAD_REACH, TREAD_REACH + 1):
+				cells[wet + Vector2i(di, dj)] = PackedInt32Array()
+	var points := PackedVector3Array()
+	var sheets := PackedFloat32Array()
+	for n: int in range(0, verts.size(), 3):
+		var a := (Vector2(verts[n].x, verts[n].z) - start) / spacing
+		var b := (Vector2(verts[n + 1].x, verts[n + 1].z) - start) / spacing
+		var c := (Vector2(verts[n + 2].x, verts[n + 2].z) - start) / spacing
+		var first := Vector2i((a.min(b).min(c) + Vector2.ONE * TREAD_EDGE).floor())
+		var last := Vector2i((a.max(b).max(c) - Vector2.ONE * TREAD_EDGE).floor())
+		var held: int = -1
+		for j: int in range(first.y, last.y + 1):
+			for i: int in range(first.x, last.x + 1):
+				var cell := Vector2i(i, j)
+				if not cells.has(cell):
+					continue
+				if held < 0:
+					held = sheets.size()
+					var middle := Vector2i(((a + b + c) / 3.0).floor())
+					points.append_array(PackedVector3Array([verts[n], verts[n + 1], verts[n + 2]]))
+					sheets.append(TypedRead.num(levels, waters[middle.y * wide + middle.x], NAN))
+				var among := cells[cell]
+				among.append(held)
+				cells[cell] = among
+	return {"points": points, "sheets": sheets, "cells": cells, "start": start, "spacing": spacing}
+
+static func tread_at(laid: Dictionary, at: Vector2) -> Dictionary:
+	if laid.is_empty():
+		return {}
+	var start: Vector2 = laid["start"]
+	var spacing: float = laid["spacing"]
+	var cells: Dictionary[Vector2i, PackedInt32Array] = laid["cells"]
+	var points: PackedVector3Array = laid["points"]
+	var sheets: PackedFloat32Array = laid["sheets"]
+	var found: Dictionary = {}
+	var highest: float = -INF
+	var cell := Vector2i(((at - start) / spacing).floor())
+	if not cells.has(cell):
+		return {}
+	for held: int in cells[cell]:
+		var a := points[held * 3]
+		var b := points[held * 3 + 1]
+		var c := points[held * 3 + 2]
+		var ab := Vector2(b.x - a.x, b.z - a.z)
+		var ac := Vector2(c.x - a.x, c.z - a.z)
+		var span := ab.cross(ac)
+		if is_zero_approx(span):
+			continue
+		var from_a := at - Vector2(a.x, a.z)
+		var u := from_a.cross(ac) / span
+		var v := ab.cross(from_a) / span
+		if u < -TREAD_EDGE or v < -TREAD_EDGE or u + v > 1.0 + TREAD_EDGE:
+			continue
+		var wet := not is_nan(sheets[held])
+		var y := sheets[held] if wet else a.y + u * (b.y - a.y) + v * (c.y - a.y)
+		if y > highest:
+			highest = y
+			found = {"y": y, "wet": wet}
 	return found
 
 static func bank(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray, points: Array[Vector3],
