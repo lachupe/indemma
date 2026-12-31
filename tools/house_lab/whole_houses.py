@@ -235,7 +235,7 @@ def outsides() -> dict[str, dict]:
 
 
 def from_bake() -> Site:
-    return Site(laid_town.baked("edges.json.gz")["frames"], list(way_records.read_sides(way_records.path_in(laid_town.WORLD)).values()), laid_town.baked("ways.json.gz")["ends"], laid_town.baked("rooms.json.gz")["rooms"])
+    return Site(laid_town.baked("edges.json.gz")["frames"], list(way_records.read_sides(way_records.path_in(laid_town.WORLD)).values()), way_records.read(way_records.path_in(laid_town.WORLD))["ends"], laid_town.baked("rooms.json.gz")["rooms"])
 
 
 def standing() -> list[Path]:

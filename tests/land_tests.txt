@@ -49,5 +49,5 @@ test_step_record_contract.py    bake
 test_way_records_contract.py    bake
 test_bake_inputs_contract.py    bake
 test_bake_manifest.py           bake
-test_old_kit_list.py            data,bake,py
+test_old_kit_list.py            old_kit
 test_fact_owners.py             gd,data,bake,py,shader
