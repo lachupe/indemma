@@ -50,7 +50,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if deck.has_meta(BridgeModel.PROFILE):
 		profile = deck.get_meta(BridgeModel.PROFILE)
 	var width: float = TypedRead.num_of(deck.get_meta(ObjectBridges.WIDTH_META, WayShape.deck_width()))
-	var deep: bool = (view.indoor and RoomFloor.bridge_bed(catalogue, view.id) == RoomFloor.Bed.DRY and RoomFloor.no_bed_named(catalogue, view.id)) or BridgeCatalogue.over_chasm(catalogue, view.id)
+	var deep: bool = (view.indoor and RoomFloor.bridge_bed(catalogue, view.id) == RoomFloor.Bed.DRY and no_bed_named(catalogue, view.id)) or BridgeCatalogue.over_chasm(catalogue, view.id)
 	var drop: float = RoomFloor.CHASM_DROP if deep else RoomFloor.DRY_BRIDGE_DROP + BridgeAbutment.FOOT
 	var rock := MeshInstance3D.new()
 	rock.name = NODE
@@ -58,6 +58,9 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	rock.material_override = ChasmWell.cave_rock(view, catalogue)
 	DrawReach.none(rock)
 	deck.add_child(rock)
+
+static func no_bed_named(catalogue: MapCatalogue, room: String) -> bool:
+	return str(BridgeCatalogue.room(OverlayKeys.stable_key(catalogue, room)).get("below", "")).is_empty()
 
 static func shape(found: Array[int], half: float, profile: PackedFloat32Array, shoulder: float, drop: float, cell: Vector3i) -> ArrayMesh:
 	var tool := SurfaceTool.new()
