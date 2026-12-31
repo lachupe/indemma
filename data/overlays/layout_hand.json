@@ -16430,9 +16430,14 @@
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls and ceiling in this corridor are painted all in black\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
+		"mume:10106885": {
+			"wall_kit": "finish_smooth_rock",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): dressed smooth stone; the words: \"The walls are smooth and unblemished\". Undo: drop this line."
+		},
 		"mume:3768683": {
+			"wall_kits_by_side": {"east": "bree_stone_blind"},
 			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"clay-made coffins\". Undo: drop masonry and this note."
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"clay-made coffins\". Undo: drop masonry and this note. FIX.2246: the side shared with the crypt beyond is this room's own built stone too. Undo: drop wall_kits_by_side."
 		},
 		"mume:4133836": {
 			"masonry": "worked",
@@ -16496,8 +16501,9 @@
 			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"dirt and soil occasionally falling\". Undo: drop masonry, materials and this note."
 		},
 		"mume:1191740": {
+			"wall_kits_by_side": {"west": "fornost_blind"},
 			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"In a Prison Cell\". Undo: drop masonry and this note."
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"In a Prison Cell\". Undo: drop masonry and this note. FIX.2246: a cell is a \"chamber\": its side shared with the cellar is its own built stone. Undo: drop wall_kits_by_side."
 		},
 		"mume:2180716": {
 			"masonry": "worked",
@@ -16581,8 +16587,9 @@
 			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"inside the cairn\". Undo: drop masonry and this note."
 		},
 		"mm:101339": {
+			"wall_kits_by_side": {"north": "bree_stone_blind"},
 			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"perfectly round\". Undo: drop masonry and this note."
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"perfectly round\". Undo: drop masonry and this note. FIX.2246: the side shared with the gravel passage beyond is this hall's own built stone too. Undo: drop wall_kits_by_side."
 		},
 		"mume:16363840": {
 			"masonry": "worked",
