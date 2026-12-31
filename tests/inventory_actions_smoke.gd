@@ -1157,12 +1157,8 @@ func check_waiting_look() -> void:
 	check(inventory.window.container_note.text == "Contents not loaded · looking inside…",
 		"a look on its way says so: %s" % inventory.window.container_note.text)
 	await note_reads_whole("looking")
-<<<<<<< ours
-	answer(str(link.sent.back()), "unknown", [], ["MMapper: command observation timed out; refresh before retrying."])
-=======
 	await snap("MAPEDIT.1777-looking")
-	inventory.operations.tick(inventory.operations.deadline + 1)
->>>>>>> theirs
+	answer(str(link.sent.back()), "unknown", [], ["MMapper: command observation timed out; refresh before retrying."])
 	check(not inventory.operations.active and inventory.window.container_note.text == "Not looked inside yet",
 		"a look that is never answered no longer says it looks: %s" % inventory.window.container_note.text)
 	await note_reads_whole("unanswered")
