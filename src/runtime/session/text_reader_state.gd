@@ -17,11 +17,13 @@ signal unread_sync_needed(section: String)
 signal taken(scope: String, lines: PackedStringArray)
 
 const GLOBAL_BOARDS: PackedStringArray = ["news", "justice", "faq"]
+const WAR_TOPICS: PackedStringArray = ["war", "warlords", "warshared", "conquerors", "explorers"]
 const GLOBAL_TITLES: Dictionary = {
 	"news": "News of Arda",
 	"justice": "Justice",
 	"faq": "FAQ",
 	"help": "Help",
+	"war": "War",
 	"viewed": "Viewed & Maps",
 }
 const SCOPE_GLOBAL: String = "global"
@@ -69,6 +71,7 @@ var _pending_post_number: int = -1
 var _pending_list_mode: String = "unread"
 var _pending_list_label: String = "Unread"
 var _pending_force_mono: bool = false
+var _pending_war_topic: String = ""
 var _pending_was_next: bool = false
 var _capturing_mode: String = ""
 var _doc_asked_at: float = 0.0
@@ -516,9 +519,10 @@ func note_command(raw_command: String, from_dialog: bool = false, query: DialogQ
 		if pager_active:
 			_end_pager()
 		_pending_scope = SCOPE_GLOBAL
-		_pending_section = "viewed"
+		_pending_section = "war" if words[1] in WAR_TOPICS else "viewed"
 		_pending_post_number = -1
-		_pending_title = rest.capitalize()
+		_pending_war_topic = words[1]
+		_pending_title = "Joint list" if words[1] == "warshared" else rest.capitalize()
 		_pending_force_mono = lower.contains("conquer") or lower.contains("wiz") or lower.contains("explor")
 		_await_doc()
 		_clear_captures()
@@ -1200,7 +1204,7 @@ func _resolve_post_title(scope: String, section: String, post_ref: String) -> St
 
 func _make_doc(scope: String, section: String, title: String, body: String, source: String, paged: bool, post_number: int = -1, raw_ansi: String = "", force_mono: bool = false) -> Dictionary:
 	_serial += 1
-	return {
+	var doc: Dictionary = {
 		"id": "doc-%d" % _serial,
 		"scope": scope,
 		"section": section,
@@ -1214,6 +1218,14 @@ func _make_doc(scope: String, section: String, title: String, body: String, sour
 		"post_number": post_number,
 		"received": float(clock.call()) if clock.is_valid() else 0.0,
 	}
+	if section == "war":
+		doc["topic"] = _pending_war_topic
+		_split_armies(doc)
+	return doc
+
+static func _split_armies(doc: Dictionary) -> void:
+	if str(doc.get("topic", "")) == "warlords":
+		doc["armies"] = WarPage.armies(str(doc.get("body", "")))
 
 static func _default_list_meta(mode: String, label: String) -> Dictionary:
 	return {"mode": mode, "label": label, "paging": false, "empty_note": ""}
@@ -1251,6 +1263,7 @@ func _append_to_doc(scope: String, doc_id: String, chunk: String, still_paging: 
 			doc["mono"] = bool(doc.get("mono", false)) or is_monospace_text(merged)
 			doc["see_also"] = extract_see_also(merged)
 			doc["paged"] = still_paging
+			_split_armies(doc)
 			target_list[index] = doc
 			return doc
 	return {}
@@ -1276,6 +1289,8 @@ func _infer_viewed_section(clean_title: String, scope: String) -> String:
 			return board
 	if lower.begins_with("help") or _pending_section == "help":
 		return "help"
+	if _capturing_mode == "doc" and _pending_section == "war":
+		return "war"
 	return "viewed"
 
 static func _is_global_title(clean_title: String) -> bool:

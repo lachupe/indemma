@@ -1,7 +1,9 @@
 class_name TopStrip
 extends HBoxContainer
 
-enum Mark { PK, EXAMINE, FPS }
+enum Mark { PK, EXAMINE, FPS, DELAY }
+
+const FIGURES: Array[Mark] = [Mark.FPS, Mark.DELAY]
 
 const TOP: float = 2.0
 const GAP: float = 1.0
@@ -45,9 +47,9 @@ func add_mark(mark: Control, rank: Mark) -> void:
 	else:
 		status.add_child(mark)
 	mark.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	var at: int = (fps_rule if rank == Mark.FPS else marks_rule).get_index()
+	var at: int = (fps_rule if rank in FIGURES else marks_rule).get_index()
 	for other: Control in _ranks:
-		if other != mark and is_instance_valid(other) and _ranks[other] > int(rank) and (_ranks[other] == Mark.FPS) == (rank == Mark.FPS):
+		if other != mark and is_instance_valid(other) and _ranks[other] > int(rank) and (_ranks[other] in FIGURES) == (rank in FIGURES):
 			at = mini(at, other.get_index())
 	_ranks[mark] = int(rank)
 	status.move_child(mark, at)
@@ -60,7 +62,7 @@ func rule_off() -> void:
 	for mark: Control in _ranks:
 		if not is_instance_valid(mark) or not mark.visible:
 			continue
-		if _ranks[mark] == Mark.FPS:
+		if _ranks[mark] in FIGURES:
 			figures = true
 		else:
 			marks = true

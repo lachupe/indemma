@@ -79,7 +79,7 @@ func run() -> void:
 	var idwar: Dictionary = store.create({"name": "Idwar", "race": "elf", "side": "free", "class": "ranger", "mode": "explorer",
 		"discovery": {"minimap": "everything", "signs_early": true}})
 	idwar["prefs"]["view_mode"] = "first"
-	idwar["friends"] = ["Lindir"]
+	idwar["group_view"] = {"core_places": 2}
 	idwar["slots"] = {"Idwar": {"skills": ["track"], "migrated": ["Flee"]}}
 	idwar["xp_floors"] = {"10": 1234}
 	store.save_profile(idwar)
@@ -126,7 +126,7 @@ func run() -> void:
 	screen.validate()
 	screen.create_profile()
 	var plain: Dictionary = store.load_profile("plain")
-	check(made.size() == 1 and not plain.is_empty() and str(plain["mode"]) == "cartographer" and not plain.has("friends")
+	check(made.size() == 1 and not plain.is_empty() and str(plain["mode"]) == "cartographer" and not plain.has("group_view")
 		and DiscoveryOptions.of(plain) == DiscoveryOptions.DEFAULTS and not (plain["prefs"] as Dictionary).has("view_mode"),
 		"Built-in templates: the shipped profile, no other profile copied: %s" % [plain])
 	var plain_class: String = str(plain["class"])
@@ -176,7 +176,7 @@ func run() -> void:
 	var gorbag: Dictionary = store.load_profile("gorbag")
 	check(made.size() == 2 and DiscoveryOptions.enabled_in(gorbag) and DiscoveryOptions.of(gorbag)["minimap"] == "everything",
 		"Discovery options copied: %s" % [gorbag.get("prefs", {})])
-	check(str(gorbag["prefs"]["view_mode"]) == "first" and gorbag.get("friends", []) == ["Lindir"], "other settings copied")
+	check(str(gorbag["prefs"]["view_mode"]) == "first" and gorbag.get("group_view", {}) == {"core_places": 2}, "other settings copied")
 	check(gorbag.get("slots", {}) == {"Gorbag": {"skills": ["track"], "migrated": ["Flee"]}}, "the action bar's cells, for the new character: %s" % [gorbag.get("slots")])
 	check(not gorbag.has("xp_floors"), "nothing observed of Idwar goes with it")
 	var gorbag_file: String = read(ConfigTree.character_path(rules, "Gorbag"))

@@ -85,6 +85,15 @@ the whole list, so the server is never asked about a player somebody met. The li
 names per install, `MAX_LOOK_CHANGES_PER_DAY` changes. Anybody can claim any name; `POST /v1/admin/block` takes an
 install's looks out of the list.
 
+## Frame records of a performance report
+
+A performance report (a record of kind `request` whose `payload.kind` is `run_report`) may carry the client's frame
+records: gzip bytes on the same route, bucket, size cap and counts as a picture, deleted with the record. The Worker takes
+only gzip for such a report and only WebP for a map request; it answers 415 otherwise. No migration is needed, only a
+deploy. Until then the client's upload is refused with 415 and the report arrives without its frame records.
+`tools/finds.py pull` stores them as `run-reports/telemetry/<id>.jsonl.gz` before it deletes the report, and leaves a
+report whose frame records are still on their way on the Worker for up to a day.
+
 ## Pictures (FEAT.363)
 
 A map request may carry one picture of the player's view, kept in the R2 bucket `mume3d-request-pictures` (binding

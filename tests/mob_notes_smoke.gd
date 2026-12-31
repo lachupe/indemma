@@ -18,7 +18,7 @@ func run() -> void:
 	db.record_seen(3, {"name": "a woman", "type": "npc"})
 	db.room = "102"
 	db.record_seen(4, {"name": "a woman", "type": "npc"})
-	db.record_examined(MobDatabase.key_of("a stray dog"), "examine dog", "dog", "A thin dog with a matted coat sniffs about.")
+	db.record_examined(MobDatabase.key_of("a stray dog"), "examine dog", "dog", "A thin dog with a matted coat sniffs about.\nA stray dog is in an excellent condition.")
 	check(said == ["Examined a stray dog (new; 2 known)"], "a first examine says so at once: %s" % [said])
 	said.clear()
 	db.flush_notes()
@@ -51,7 +51,7 @@ func places() -> void:
 	db.room = "101"
 	db.record_seen(2, {"name": "a dwarven sergeant", "type": "npc"})
 	db.flush_notes()
-	db.record_examined(MobDatabase.key_of("a dwarven sergeant"), "examine sergeant", "sergeant", "A stout dwarf in polished mail.")
+	db.record_examined(MobDatabase.key_of("a dwarven sergeant"), "examine sergeant", "sergeant", "A stout dwarf in polished mail.\nA dwarven sergeant is in an excellent condition.")
 	IoQueue.flush_shared()
 	var system_log: String = IoQueue.read_text(IoQueue.PLAY_LOG)
 	for report: String in ["Seen a dwarven sergeant (new; 1 known)", "Mobs saved: 1 new, 0 updated", "Updated a dwarven sergeant: 1 rooms",

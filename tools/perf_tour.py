@@ -60,7 +60,7 @@ Columns:
 - `step_median`, `step_worst`: from a step until the window is quiet for 3 frames, or the next step; `late_steps`: the
   next step came first.
 - `over50`, `over250`: frames over that many ms; `owners`: the frames over 50 ms summed by their top owner.
-- `held_*`: how long each frame held the main thread in the walk and the stay. `send_*`, `show_*`: input and output delay.
+- `held_*`: how long each frame held the main thread in the walk and the stay. `send_*`: button to wire; `show_*`: MUME's bytes to screen.
 - `gpu_ms`, `draws`, `prims`: 0 in a headless run. `kit_ms`, `pipelines`, `rss_mb`, `swap_mb`, `majflt`,
   `main_cpu_s`, `worker_cpu_s`, `io_wait_s`: the run's costs. A throttled run (see `stamp`) is thrown away.
 - `requested`, `start`, `end`: the room asked for, the room the leg began in and the room its walk ended in.

@@ -2,10 +2,13 @@ class_name RoomCorpses
 extends RefCounted
 
 signal changed(corpse: Corpse)
+signal left(corpse: Corpse, line: String)
 
 const ROOMS_KEPT: int = 8
 const REST_FRAMES: int = 3
 const OF: String = "corpse of "
+const LINE: String = "The corpse of %s is lying here."
+const ARTICLES: PackedStringArray = ["A ", "An ", "The "]
 const AFTER_NAME: PackedStringArray = [" is ", " lies ", " lays ", " hangs ", " has been "]
 const GUESSED_WIDTH: float = 0.4
 const LABEL_COLOUR := Color(0.76, 0.73, 0.65)
@@ -23,6 +26,8 @@ class Corpse extends RefCounted:
 	var view: EntityView = null
 	var box := AABB()
 	var fell_at: int = -1
+	var laid_at: int = -1
+	var row: Dictionary = {}
 	var listed: bool = false
 	var going: bool = false
 	var settled: int = 0
@@ -79,6 +84,33 @@ func fell(view: EntityView, mob: Dictionary) -> void:
 	show_as_thing(view, corpse.title)
 	changed.emit(corpse)
 
+func leaves(view: EntityView, name: String) -> void:
+	var corpse: Corpse = of_view(view)
+	if corpse != null and not corpse.listed:
+		left.emit(corpse, line_for(name))
+
+func enlist(corpse: Corpse, row: Dictionary) -> void:
+	corpse.row = row
+	corpse.listed = true
+	corpse.going = false
+
+func take_stand_in(corpse: Corpse) -> bool:
+	if corpse.body() == null or not corpse.view.has_meta(RoomOccupantsDeparture.LEFT_AT):
+		return false
+	var left_at: int = corpse.view.get_meta(RoomOccupantsDeparture.LEFT_AT)
+	for other: Corpse in here:
+		if other.listed and other.fell_at < 0 and other.laid_at >= left_at and (other.name == corpse.name or alike(corpse.name, other.name, "")):
+			enlist(corpse, other.row)
+			here.erase(other)
+			var body: EntityView = other.body()
+			wake(other)
+			_awake.erase(other)
+			other.view = null
+			if body != null:
+				body.retire()
+			return true
+	return false
+
 func player_fell(view: EntityView, name: String) -> void:
 	var corpse := Corpse.new()
 	corpse.fell_at = Time.get_ticks_msec()
@@ -111,14 +143,24 @@ func release(view: EntityView) -> void:
 		wake(corpse)
 		corpse.view = null
 		_awake.erase(corpse)
-		here.erase(corpse)
+		if not corpse.listed:
+			here.erase(corpse)
 		view.plate.tell(true)
 		changed.emit(corpse)
 
 func listed(objects: Array[Dictionary], displayed: bool) -> Dictionary[int, Corpse]:
 	var spare: Array[Corpse] = here.filter(func(corpse: Corpse) -> bool: return corpse.listed)
-	spare.append_array(here.filter(func(corpse: Corpse) -> bool: return not corpse.listed))
+	spare.sort_custom(func(one: Corpse, other: Corpse) -> bool: return row_place(one) < row_place(other))
+	var unlisted: Array[Corpse] = here.filter(func(corpse: Corpse) -> bool: return not corpse.listed)
+	unlisted.reverse()
+	spare.append_array(unlisted)
 	var found: Dictionary[int, Corpse] = {}
+	for object: Dictionary in objects:
+		for corpse: Corpse in spare:
+			if corpse.listed and is_same(corpse.row, object):
+				found[TypedRead.int_of(object, "index", -1)] = corpse
+				spare.erase(corpse)
+				break
 	for exact: bool in [true, false]:
 		for object: Dictionary in objects:
 			var index: int = TypedRead.int_of(object, "index", -1)
@@ -128,11 +170,11 @@ func listed(objects: Array[Dictionary], displayed: bool) -> Dictionary[int, Corp
 			for corpse: Corpse in spare:
 				if (corpse.name == named if exact else alike(corpse.name, named, TypedRead.text(object, "line"))):
 					found[index] = corpse
+					corpse.row = object
 					spare.erase(corpse)
 					break
 	for corpse: Corpse in found.values():
-		corpse.listed = true
-		corpse.going = false
+		enlist(corpse, corpse.row)
 		if corpse.body() != null:
 			_stand(corpse, corpse.view)
 	for corpse: Corpse in spare:
@@ -142,9 +184,10 @@ func listed(objects: Array[Dictionary], displayed: bool) -> Dictionary[int, Corp
 
 func _let_go(corpse: Corpse) -> void:
 	var wait: float = RoomOccupants.DEAD_LINGER_SECONDS - (Time.get_ticks_msec() - corpse.fell_at) / 1000.0
-	if corpse.listed or corpse.body() == null or wait <= 0.0:
+	if corpse.fell_at < 0 or corpse.body() == null or wait <= 0.0:
 		remove(corpse)
 		return
+	corpse.listed = false
 	corpse.going = true
 	Later.after(occ, wait, func() -> void:
 		if corpse.going and corpse in here:
@@ -162,9 +205,20 @@ func from_listing(object: Dictionary) -> Corpse:
 	corpse.name = RoomOccupants.who(corpse.mob)
 	corpse.title = RoomChars.plate_title(corpse.mob)
 	corpse.scale = occ.figure_scale()
-	corpse.listed = true
+	corpse.laid_at = Time.get_ticks_msec()
+	enlist(corpse, object)
 	here.append(corpse)
 	return corpse
+
+static func row_place(corpse: Corpse) -> int:
+	return TypedRead.int_of(corpse.row, "index", -1)
+
+static func line_for(name: String) -> String:
+	var bare: String = name.strip_edges().trim_prefix("*").trim_suffix("*").strip_edges()
+	for article: String in ARTICLES:
+		if bare.begins_with(article):
+			bare = bare.left(1).to_lower() + bare.substr(1)
+	return LINE % bare
 
 func lay(corpse: Corpse, place: Vector3, yaw: float) -> void:
 	corpse.place = place
@@ -306,6 +360,7 @@ func hold_resting() -> void:
 func _measure(corpse: Corpse) -> void:
 	if corpse.body() != null:
 		corpse.box = corpse.view.fader.lying_box()
+		changed.emit(corpse)
 
 func _rest(corpse: Corpse) -> void:
 	if not corpse.box.has_volume():

@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const Answers = preload("res://tests/command_answer_support.gd")
 var failed: bool = false
 var sent: Array[String] = []
 var clock_now: float = 100.0
@@ -12,7 +13,12 @@ func _initialize() -> void:
 
 func record(text: String) -> bool:
 	sent.append(text)
-	return true
+	return Answers.enrol(text)
+
+func answer_asked(kind: String, word: String) -> void:
+	var press: CommandPress = group.press_of(kind, word)
+	press.lines[0].take({"state": CommandLine.DONE, "ground": "words"})
+	press.changed.emit()
 
 func package(fields: Dictionary) -> void:
 	var payload: Dictionary = {"followers": []}
@@ -92,19 +98,21 @@ func run() -> void:
 	check(disabled("Remove from group"), "and waits: reopened, the entry is disabled")
 	check(press("Remove from group").is_empty(), "and nothing more is sent")
 	group.receive("Group.Remove", 3)
-	check(not group.group_waiting(GroupState.REMOVE, "sam"), "the group's change ends the wait")
+	check(group.group_waiting(GroupState.REMOVE, "sam"), "the group's change does not end the wait")
+	answer_asked(GroupState.REMOVE, "sam")
+	check(not group.group_waiting(GroupState.REMOVE, "sam"), "the answer to the line does")
 
 	lead()
 	check(pick(2, "Make leader") == ["group gandalf transfer"], "choosing Make leader sends exactly `group gandalf transfer`: %s" % [sent])
 	group.receive("Group.Remove", 2)
 	group.receive("Group.Add", {"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100})
+	answer_asked(GroupState.TRANSFER, "gandalf")
 	check(not group.group_waiting(GroupState.TRANSFER, "gandalf"),
-		"a change and back again (Gandalf leaves and rejoins) still ends the wait, with no look in between")
+		"Gandalf leaves and rejoins, and the line is answered: the wait is over")
 	check(pick(2, "Make leader") == ["group gandalf transfer"], "so it may be sent again: %s" % [sent])
-	clock_now += GroupState.ASK_SECONDS - 0.1
-	check(group.group_waiting(GroupState.TRANSFER, "gandalf"), "still waiting before five seconds")
-	clock_now += 0.2
-	check(not group.group_waiting(GroupState.TRANSFER, "gandalf"), "over after five seconds with no word")
+	check(group.group_waiting(GroupState.TRANSFER, "gandalf"), "it waits for its own answer")
+	answer_asked(GroupState.TRANSFER, "gandalf")
+	check(not group.group_waiting(GroupState.TRANSFER, "gandalf"), "and ends with it")
 
 	column.open_menu(3, Vector2(40, 40))
 	package({"following": "Gandalf", "leader": {"name": "Gandalf", "you": false}, "players": []})
@@ -130,6 +138,7 @@ func run() -> void:
 	press_disband()
 	column.confirm.get_ok_button().pressed.emit()
 	check(sent == ["group tester"], "confirmed, exactly `group <own name>` is sent: %s" % [sent])
+	answer_asked(GroupState.DISBAND, "")
 	group.receive("Group.Add", {"id": 4, "name": "Pippin", "type": "ally", "mapid": 100})
 	press_disband()
 	package({"following": "Gandalf", "leader": {"name": "Gandalf", "you": false}, "players": []})

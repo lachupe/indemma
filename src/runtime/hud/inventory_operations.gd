@@ -1,25 +1,22 @@
 extends RefCounted
 
-## One serialized operation. Resolvers run immediately before dispatch, against fresh state.
-## Only bridge outcomes advance it; neither a timer nor terminal prose proves success.
 signal command_requested(command: String)
 signal completed(status: String, message: String)
-const TIMEOUT_MS: int = 17000
 var active: bool = false
 var command: String = ""
 var bridge_id: String = ""
-var deadline: int = 0
+var press: CommandPress = null
+var _heard: bool = false
 var _steps: Array = []
 var _current: Dictionary = {}
-## The command whose outcome was not `observed`, and the game's lines the bridge sent with it (its `text`): what an
-## unknown outcome shows, and what the inventory keeps for teaching MMapper.
+
 var last_command: String = ""
 var last_lines: Array = []
-## The steps of the operation and how many MUME confirmed: a stop after some is a partial result (FEAT.433).
+
 var steps_total: int = 0
 var steps_done: int = 0
 
-func track_read(text: String, now: int) -> void:
+func track_read(text: String) -> void:
 	active = true
 	command = text
 	bridge_id = ""
@@ -27,9 +24,8 @@ func track_read(text: String, now: int) -> void:
 	steps_done = 0
 	last_command = ""
 	last_lines.clear()
-	deadline = now + TIMEOUT_MS
 
-func start(steps: Array, now: int) -> bool:
+func start(steps: Array) -> bool:
 	if active or steps.is_empty():
 		return false
 	_steps = steps.duplicate()
@@ -38,10 +34,10 @@ func start(steps: Array, now: int) -> bool:
 	active = true
 	last_command = ""
 	last_lines.clear()
-	_next(now)
+	_next()
 	return true
 
-func _next(now: int) -> void:
+func _next() -> void:
 	if _steps.is_empty():
 		finish("observed", "Move confirmed by MUME.")
 		return
@@ -52,16 +48,21 @@ func _next(now: int) -> void:
 		finish("unknown", str(_current.get("error", "The item or destination changed; refresh before trying again.")))
 		return
 	bridge_id = ""
-	deadline = now + TIMEOUT_MS
+	_heard = false
+	_leave_press()
 	command_requested.emit(command)
 
-func observe(event: Dictionary, now: int) -> void:
+func observe(event: Dictionary) -> void:
 	if not active:
 		return
 	var status: String = str(event.get("status", ""))
 	if status == "pending":
+		if not bridge_id.is_empty() and str(event.get("id", "")) == bridge_id:
+			_heard = true
+			return
 		if bridge_id.is_empty() and str(event.get("command", "")).strip_edges().to_lower() == command.to_lower():
 			bridge_id = str(event.get("id", ""))
+			_heard = true
 		else:
 			finish("ambiguous", "Another command overlapped this move. Refreshing; no further steps sent.")
 		return
@@ -84,14 +85,32 @@ func observe(event: Dictionary, now: int) -> void:
 		finish("unknown", "MUME's reply did not identify the expected item. Refreshing; no further steps sent.")
 		return
 	steps_done += 1
-	_next(now)
+	_next()
 
 func has_more() -> bool:
 	return active and not _steps.is_empty()
 
-func tick(now: int) -> void:
-	if active and now >= deadline:
-		finish("unknown", "No confirmed response from MUME. Refresh before retrying; nothing was resent.")
+func follow(made: CommandPress, window_open: Callable) -> void:
+	press = made
+	press.window_open = window_open
+	if not made.waits():
+		return
+	bridge_id = made.lines[0].id
+	press.changed.connect(settle_press)
+
+func settle_press() -> void:
+	if press.waits():
+		return
+	match press.outcome():
+		CommandPress.Outcome.DROPPED, CommandPress.Outcome.UNCLEAR:
+			finish("unknown", press.words() + " No further steps sent.")
+		CommandPress.Outcome.REFUSED:
+			last_command = command
+			last_lines = Array(press.lines[0].answer)
+			finish("refused", press.words())
+		_:
+			if not _heard:
+				finish("unknown", "No confirmed response from MUME. Refresh before retrying; nothing was resent.")
 
 func cancel(message: String = "Cancelled remaining steps. Commands already sent may still complete.") -> void:
 	if active:
@@ -99,8 +118,14 @@ func cancel(message: String = "Cancelled remaining steps. Commands already sent 
 
 func finish(status: String, message: String) -> void:
 	active = false
+	_leave_press()
 	_steps.clear()
 	_current.clear()
 	command = ""
 	bridge_id = ""
 	completed.emit(status, message)
+
+func _leave_press() -> void:
+	if press != null and press.changed.is_connected(settle_press):
+		press.changed.disconnect(settle_press)
+	press = null

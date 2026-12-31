@@ -34,8 +34,8 @@ func run() -> void:
 
 	# Specific behavioral checks on each migrated window.
 	var global_reader: GlobalReaderWindow = windows[1][1] as GlobalReaderWindow
-	check(global_reader.shell.tab_bar.tab_count == 7,
-		"GlobalReaderWindow TabBar has 7 sections: %d" % global_reader.shell.tab_bar.tab_count)
+	check(global_reader.shell.tab_bar.tab_count == GlobalReaderWindow.SECTIONS.size(),
+		"GlobalReaderWindow TabBar has a tab for every section: %d" % global_reader.shell.tab_bar.tab_count)
 	check(not global_reader.shell.head_row.is_ancestor_of(global_reader.next_unread_button)
 		and not global_reader.shell.head_row.is_ancestor_of(global_reader.catchup_button),
 		"GlobalReaderWindow Next unread and Catch up are out of the title bar")
