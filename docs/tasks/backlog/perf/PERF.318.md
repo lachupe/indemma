@@ -55,3 +55,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 Main 2081f0838b, rented machine, headless walk with Discovery on: side_draw.shell 45 ms in the median and up to 146 on 89 steps in Moria, nothing in Bree. Cause: CaveShellCells.make() asked nine cells for each cell of the whole grid on every storey at every room found. Branch perf/318-known-cells-1231 @ 0e70f6c5b6 paints outward from the known rooms.
+
+## Note 2026-12-31
+
+Handed over: perf/318-known-cells-1231 @ 0e70f6c5b6. Review: accept. Gate passed. Measured only together with PERF.316 and 317 (Moria steps: side_draw.shell median 45 ms before, no longer among the listed spans after); not measured alone.
