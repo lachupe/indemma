@@ -88,3 +88,7 @@ On main dd87acf460 lid_height_map, lamp_spacing, place_people_drawn and instance
 ## Note 2026-12-31
 
 2026-12-31, no code change. Left: floats 8228 E 1.92, 1191 N 6.60, 110813 S 9.17, 14400 N 1.53 and the Guardroom by the Covered Bridge on water. No full-size seat at any of the four (the earlier try cured none). Proposals, a user decision: a stone plinth under each (low at 8228 E and 14400 N, tall at 1191 N and 110813 S), or a smaller or moved outside. Guardroom: the bake would state on_water for a house its words call pontooned; proof only on a bake.
+
+## Note 2026-12-31
+
+31 Dec: pictures of the five from their rooms (<storage>/topics/bugfixing-1230/floating-sheet.jpg, main dd87acf460): from there none looks wrong; the gap is on the far side (8228 E 1.92, 14400 N 1.53, 1191 N 6.60, 110813 S 9.17). Views from the far side ordered (floating2.log); then the user chooses, recommendation: a stone footing down to the land. Guardroom 118836 E stands beside the pontoon bridge, its words say pontooned: on water is right there, the record should say so (no choice for the user).
