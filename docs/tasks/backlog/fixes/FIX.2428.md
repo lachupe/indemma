@@ -14,10 +14,10 @@ deep_check: "landing gate and a picture from the stored camera"
 track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "mume-bc"]
 stage: "in-progress"
-branch: "fix/seen-1230-new"
-worktree: "mume3d-bf-2426"
-stage_note: "With the tickets on things drawn wrongly of 30 Dec, one worker"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/seen-1230-new", "started": "2026-12-30T20:20:34Z"}
+branch: "fix/climbs-bake-1231"
+worktree: "mume3d-bf-2368"
+stage_note: "worker D5, bake after 12-31"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2368", "branch": "fix/climbs-bake-1231", "started": "2026-12-31T08:49:08Z"}
 ---
 
 # FIX.2428 — The Last Bridge: the ladder down hangs free, away from the bridge
