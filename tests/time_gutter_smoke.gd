@@ -43,8 +43,11 @@ func run() -> void:
 	await settle(2)
 	store_keeps_times()
 	await settle(2)
+	waiting_lines_keep_their_times()
+	await text_waits_for_no_old_line()
 	await gutter_blends()
 	await short_label()
+	await a_drag_outlives_old_lines()
 	setting_round_trip()
 	holder.queue_free()
 	await settle(1)
@@ -80,6 +83,101 @@ func store_keeps_times() -> void:
 	check_eq(console.transcript.get_paragraph_count(), console.lines_of("main").size() + (0 if console.shown_pending().is_empty() else 1),
 		"the label shows exactly the lines the store keeps")
 	check(stamp.search(console.transcript.get_parsed_text()) == null, "no time in the label's text")
+
+func waiting_lines_keep_their_times() -> void:
+	var store := ConsoleLines.new()
+	var wrong: int = 0
+	for n: int in 2200:
+		store.add("line %d" % n, BASE + float(n))
+		store.trim(500)
+		for number: int in range(maxi(store.dropped - ConsoleLines.SPARE, 0), store.dropped):
+			wrong += 0 if is_equal_approx(store.time_of(number), BASE + float(number)) else 1
+	check(wrong == 0, "the last %d lines trimmed keep their times whenever the store is packed: %d wrong" % [ConsoleLines.SPARE, wrong])
+	check(store.size() == 500 and store.lines.size() == 500 and store.line_at(0) == "line 1700", "and the store holds what it should")
+
+func a_drag_outlives_old_lines() -> void:
+	var label: RichTextLabel = console.transcript
+	var window_before: Vector2i = root.size
+	root.size = Vector2i(1280, 800)
+	await settle(ConsoleLines.SPARE + 10)
+	for n: int in range(3000, 3060):
+		now = BASE + float(n)
+		console.write("line %d\n" % n)
+	await settle(3)
+	var waiting: int = console.overdue_lines()
+	var at: Vector2 = label.get_global_rect().position + Vector2(6.0, label.size.y - 12.0)
+	var pressed: Array[InputEvent] = []
+	var hear := func(event: InputEvent) -> void: pressed.append(event)
+	label.gui_input.connect(hear)
+	press(at, true)
+	await settle(4)
+	label.gui_input.disconnect(hear)
+	check(not pressed.is_empty(), "the press lands on a line of the log")
+	var held: int = console.overdue_lines()
+	var move := InputEventMouseMotion.new()
+	move.position = at + Vector2(60.0, 0.0)
+	move.global_position = move.position
+	move.relative = Vector2(60.0, 0.0)
+	move.button_mask = MOUSE_BUTTON_MASK_LEFT
+	Input.parse_input_event(move)
+	var until: int = Time.get_ticks_msec() + 3000
+	while label.get_selected_text().is_empty() and Time.get_ticks_msec() < until:
+		await process_frame
+	check(waiting > 0 and held >= waiting - 1, "no old line goes while the button is held: %d waited, then %d" % [waiting, held])
+	check(not label.get_selected_text().is_empty(), "a drag begun while old lines wait selects: %s" % JSON.stringify(label.get_selected_text()))
+	press(move.position, false)
+	await settle(2)
+	label.deselect()
+	await settle(ConsoleLines.SPARE + 10)
+	check_eq(console.overdue_lines(), 0, "let go of, they leave")
+	root.size = window_before
+
+func press(at: Vector2, down: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = down
+	event.position = at
+	event.global_position = at
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	Input.parse_input_event(event)
+
+func text_waits_for_no_old_line() -> void:
+	var label: RichTextLabel = console.transcript
+	await settle(3)
+	var full: int = label.get_paragraph_count()
+	check_eq(full, console.lines_of("main").size(), "the log is full and at rest")
+	for n: int in range(1200, 1206):
+		now = BASE + float(n)
+		console.write("line %d\n" % n)
+	console.flush_render()
+	check_eq(label.get_paragraph_count(), full + 6, "new lines are in the label before any old one is taken out")
+	check_eq(console.lines_of("main").size(), full, "while the store keeps to its length")
+	var times: PackedFloat64Array = console.paragraph_times(label, 0, full + 6)
+	var own: bool = true
+	var words: PackedStringArray = label.get_parsed_text().split("\n")
+	for at: int in times.size():
+		own = own and is_equal_approx(times[at], BASE + float(number_of(words[at])))
+	check(own, "a line still shown past the store's length has its own time")
+	await process_frame
+	label.get_content_height()
+	var newest: float = label.get_paragraph_offset(label.get_paragraph_count() - 1) - label.get_v_scroll_bar().value
+	check(console.overdue_lines() > 0 and str(console.main_entry_at(Vector2(4.0, newest + 2.0)).get("plain", "")) == "line 1205",
+		"a line under the pointer is that line while old ones wait: %s with %d waiting" % [console.main_entry_at(Vector2(4.0, newest + 2.0)), console.overdue_lines()])
+	var most: int = 0
+	var last: int = label.get_paragraph_count()
+	for frame: int in 12:
+		await process_frame
+		most = maxi(most, last - label.get_paragraph_count())
+		last = label.get_paragraph_count()
+	check(last == full and most == 1, "the old lines go one a frame once no text comes: %d left, %d at most in a frame" % [last, most])
+	check(not console.inputs.animating(console.leave_behind), "and then nothing is asked every frame")
+	check(number_of(label.get_parsed_text().split("\n")[0]) == number_of(console.lines_of("main")[0]), "the oldest line shown is the oldest kept")
+	console.show_channel("log")
+	for n: int in range(1206, 1206 + ConsoleLines.SPARE + 50):
+		now = BASE + float(n)
+		console.write("line %d\n" % n)
+	console.show_channel("main")
+	check_eq(label.get_paragraph_count(), full, "a tab left for long is written anew and not line by line")
 
 func gutter_blends() -> void:
 	var gutter: TimeGutter = console.gutter

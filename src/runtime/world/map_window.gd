@@ -799,7 +799,7 @@ func stream(delta: float) -> void:
 			left = budget.take(ReachPreload.SURROUND_AHEAD)
 			if not surround.preparing():
 				var next: Array = reach_preload.next_surround()
-				surround.prepare(catalogue, overlay, self, next[0], int(next[1]))
+				surround.prepare(catalogue, overlay, self, next[0], int(next[1]), str(next[2]))
 			surround.prepare_some(at + left)
 			at = charge_split(ReachPreload.SURROUND_AHEAD, at, left)
 		if local_spaces.ahead_waiting() and local_spaces.spaces_waiting.is_empty() and pending.is_empty():

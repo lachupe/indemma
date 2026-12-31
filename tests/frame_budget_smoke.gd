@@ -36,6 +36,7 @@ func _initialize() -> void:
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	await check_slice()
+	check_top_owners()
 	check_turns()
 	check_overrun_turn()
 	check_ground_cover_turns()
@@ -177,6 +178,15 @@ func check_machine_memory(record: Dictionary) -> void:
 	var made: Dictionary = MachineMemory.megabytes("MemTotal: 8388608 kB\nMemAvailable: 2097152 kB\nSwapTotal: 4194304 kB\nSwapFree: 1048576 kB\n")
 	check(made == {"machine_available_mb": 2048, "machine_swap_used_mb": 3072}, "MemAvailable and swap used from the text: %s" % str(made))
 	check(MachineMemory.megabytes("") == {"machine_available_mb": -1, "machine_swap_used_mb": -1}, "-1 where it cannot be read")
+
+func check_top_owners() -> void:
+	var budget: FrameBudget = fresh()
+	for at: int in 20:
+		budget.note(StringName("owner %d" % at), ((at * 7) % 20) * 1000)
+	budget.spent(&"spent", 18500)
+	var names: Array = budget.top_owners({"draw": 17500, "other": 0}).map(func(row: Array) -> String: return str(row[0]))
+	check(names == ["owner 17", "spent", "owner 14", "draw", "owner 11", "owner 8"], "the costliest owners of a frame, costliest first: %s" % [names])
+	check(fresh().top_owners({}).is_empty(), "a frame nobody claimed has no owners")
 
 func check_turns() -> void:
 	var turns := StreamTurns.new()

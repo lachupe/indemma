@@ -165,7 +165,7 @@ class Stock:
 			if not live:
 				solids_short[key] = shape
 				return []
-			solids[key] = shape.arrays()
+			solids[key] = GpuReadback.arrays(shape.mesh(), 0)
 		return solids[key]
 
 	func fetch(file: String) -> void:
@@ -205,7 +205,7 @@ class Stock:
 			return true
 		if not solids_short.is_empty():
 			var key: Array = solids_short.keys()[0]
-			solids[key] = solids_short[key].arrays()
+			solids[key] = GpuReadback.arrays(solids_short[key].mesh(), 0)
 			solids_short.erase(key)
 			return true
 		return false
@@ -237,9 +237,6 @@ class PrimitiveShape:
 		var box := BoxMesh.new()
 		box.size = size
 		return box
-
-	func arrays() -> Array:
-		return mesh().get_mesh_arrays()
 
 
 class Bay:

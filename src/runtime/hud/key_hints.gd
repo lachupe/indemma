@@ -426,7 +426,7 @@ static func words_at(control: Control) -> Array[Rect2]:
 
 static func speaks(control: Control) -> bool:
 	if control is RichTextLabel:
-		return (control as RichTextLabel).get_total_character_count() > 0
+		return PassingText.is_written(control as RichTextLabel)
 	if control is Label:
 		return not (control as Label).text.is_empty()
 	if control is Range:
