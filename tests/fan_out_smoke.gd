@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 const HELD_MOST_MS: int = 20000
 const OTHERS_BEGIN_MS: int = 300
+const ROUNDS: int = 10
 
 var failed: bool = false
 
@@ -11,7 +12,9 @@ func _initialize() -> void:
 
 func run() -> void:
 	if FanOut.may_fan_out():
-		check_the_draw_passes_background_groups()
+		for _round: int in ROUNDS:
+			if not failed:
+				check_the_draw_passes_background_groups()
 		check_a_first_group_holds_its_later_items()
 		check_a_warm_label_is_not_held()
 	print("Fan out smoke: %s" % ("FAIL" if failed else "ok"))

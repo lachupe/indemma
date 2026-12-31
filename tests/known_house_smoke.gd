@@ -71,7 +71,7 @@ func an_unknown_house_stands(map: MapCatalogue) -> void:
 	check_eq(window.roofing.roofs[window.buildings.key_of("5")].get_instance_id(), before, "the visit changes nothing on the known house beside it")
 
 func pier_name() -> String:
-	return ClosedBays.KIT + WallKits.kit_file(TypedRead.text(TypedRead.dict(WallKits.row("elven_house"), "files"), "corner"))
+	return ClosedBays.KIT + WallKits.kit_file(TypedRead.text(TypedRead.dict(WallKits.row("rivendell_house"), "files"), "corner"))
 
 func wall_groups(map: MapCatalogue) -> Dictionary:
 	var line := SideKitDraw.wall_line(sides, INNER, {"1": true}, map.layout, HOME_TILE)
@@ -107,8 +107,9 @@ func shows(map: MapCatalogue, whole: bool, changed: bool, said: String) -> void:
 	await settle(4)
 	roofs_follow(app.window, said)
 	walls.follow_discovery()
-	check_eq(walls.built.has(HOME_TILE), not changed, SAID % [said, "whether its walls are built again"])
-	if not walls.built.has(HOME_TILE):
+	check_eq(walls.outdated_tiles.has(HOME_TILE), changed, SAID % [said, "whether its walls are built again"])
+	if walls.outdated_tiles.has(HOME_TILE):
+		walls.release(HOME_TILE)
 		stand_walls(map)
 	check_eq(HouseKitRoofs.known_plan(map, "1").get("block"), "one ridge" if whole else "1", SAID % [said, "the roof"])
 	check_eq(wall_holds(JoinedWalls.DETAIL), not whole, SAID % [said, "windows in the wall between the rooms"])
@@ -153,7 +154,7 @@ func run() -> void:
 	join_pair(map)
 	part_houses(map)
 	sides.kit_meshes = facts()
-	sides.kit_meshes[pier_name()] = {"path": WallKits.kit_path(TypedRead.text(TypedRead.dict(WallKits.row("elven_house"), "files"), "corner")), "width": 1.2, "height": 4.15, "depth": 1.0}
+	sides.kit_meshes[pier_name()] = {"path": WallKits.kit_path(TypedRead.text(TypedRead.dict(WallKits.row("rivendell_house"), "files"), "corner")), "width": 1.2, "height": 4.15, "depth": 1.0}
 	app.startup_watch.finish_load(StartupWatch.load_result(map, overlay, "synthetic.xml", ""))
 	await settle(4)
 	app.vitals.character = "Seeker"

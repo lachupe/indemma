@@ -33,6 +33,7 @@ var _match_count: int = 0
 var _blocked_reason: String = ""
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "JournalPage"
 
 	search_input.name = "JournalSearch"
@@ -145,14 +146,6 @@ func status_text() -> String:
 func repaint() -> void:
 	view.add_theme_color_override("default_color", HudStyle.ink(view, &"text"))
 	_rebuild()
-
-func _exit_tree() -> void:
-	dispose()
-
-func dispose() -> void:
-	for node: Control in [search_input, body_pane, copy_button]:
-		if is_instance_valid(node) and node.get_parent() == null:
-			node.queue_free()
 
 func _save_tab_state() -> void:
 	_queries[active_tab] = search_input.text

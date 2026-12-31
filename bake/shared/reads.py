@@ -152,7 +152,7 @@ class Recording:
 
     def moved(self, kind, path, now):
         """Whether the file changed since it was read: `now` (digest()) is not what it summed to at the reading, or an opened one has another stamp."""
-        held = self.data.get(path) if kind in ("f", "v") else None
+        held = self.data.get(path) if kind in ("f", "v", "l") else None
         if held is not None and _data_kind(path, held) == kind and now != ("none" if held == "missing" else held):
             return True
         return kind == "f" and (kind, path) in self._reads and self._reads[(kind, path)] != _stamp(path)
@@ -165,7 +165,7 @@ class Recording:
         name_of = _namer({os.path.abspath(p): n for p, n in (names or {}).items()}, os.path.abspath(paths.scratch(create=False)))
         out = []
         for kind, path in self.rows([os.path.abspath(p) for p in leave]):
-            now = digest(kind, path)
+            now = _sees(kind, path, self.data.get(path))
             out.append([kind, name_of(path), REWRITTEN if self.moved(kind, path, now) else now])
         return sorted(out)
 
@@ -343,6 +343,14 @@ def _stat(path, *a, **k):
     return _REAL_STAT(path, *a, **k)
 
 
+def unhanded(rec, data):
+    """The (kind, path) reads of `rec` that `data` ({path: sum}, a code record's) does not name: files looked for and not found, folders
+    listed, files only stat'ed. A memo keeps them of its fill and touches them at every hit; rows() drops those that are no input."""
+    return tuple((kind, path) for (kind, path), stamp in rec.reads.items()
+                 if (kind in ("s", "l") or stamp is None or path not in data)
+                 and not (path.endswith(IGNORED_SUFFIXES) or "__pycache__" in path or path.startswith(SYSTEM)))
+
+
 def start():
     """A Recording of every read from now until stop() (nested recordings each hold the inner reads too)."""
     if not _HOOKED:
@@ -384,11 +392,16 @@ def merged(*recordings):
 
 
 def data_fingerprint(*recordings):
-    """The fingerprint of the files the code read itself: the reads of `recordings` (Recording objects, None skipped) and of the
-    process's own recording, without the scratch folder (a run's handed files, keyed by value where they are read) and without what
-    ignored() names. A path of the checkout or a fixed folder goes by its path; in a bake step a path of the step's own folder goes by
-    STEP (step_names()), so a later step checks its own in/ and out/, and the folders above the step's are left out."""
-    rows = merged(process(), *recordings).fingerprint(names=step_names(), leave=[paths.scratch(create=False)])
+    """making_fingerprint() of `recordings` and the process's own recording: for a result whose key does not hold every value it was handed."""
+    return making_fingerprint(process(), *recordings)
+
+
+def making_fingerprint(*recordings):
+    """The fingerprint of the files `recordings` read (Recording objects, None skipped), without the scratch folder (a run's handed files,
+    keyed by value where they are read) and without what ignored() names. A path of the checkout or a fixed folder goes by its path; in a
+    bake step a path of the step's own folder goes by STEP (step_names()), so a later step checks its own in/ and out/, and the folders above
+    the step's are left out."""
+    rows = merged(*recordings).fingerprint(names=step_names(), leave=[paths.scratch(create=False)])
     return [row for row in rows if row[1] != STEP + "/.." and not row[1].startswith(STEP + "/../")]
 
 
@@ -527,7 +540,17 @@ def _path_of(name, paths):
 
 
 def _data_kind(path, sha):
+    if sha.startswith("list:"):
+        return "l"
     return "v" if parted(path) or sha.startswith(("read:", "folder:")) else "f"
+
+
+def _sees(kind, path, seen):
+    """What the read sees now, in the form of `seen`: a listing that data handed on is held by data_sums.list_sha(), any other read by digest()."""
+    if kind == "l" and (seen or "").startswith("list:"):
+        from bake.shared.data_sums import list_sha
+        return list_sha(path)
+    return digest(kind, path)
 
 
 def hand_on(fingerprint_, paths=None):
@@ -538,7 +561,7 @@ def hand_on(fingerprint_, paths=None):
     for kind, name, seen in fingerprint_:
         path = os.path.abspath(_path_of(name, paths))
         touch(path, kind)
-        if kind in ("f", "v"):
+        if kind in ("f", "v") or seen.startswith("list:"):
             data[path] = "missing" if seen == "none" else seen
     code_ran._handed(data)
 
@@ -550,6 +573,6 @@ def unchanged(fingerprint_, paths=None):
         if foreign(name):
             return False
         path = _path_of(name, paths)
-        if seen == REWRITTEN or path is None or digest(kind, os.path.abspath(path)) != seen:
+        if seen == REWRITTEN or path is None or _sees(kind, os.path.abspath(path), seen) != seen:
             return False
     return True

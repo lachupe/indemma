@@ -815,35 +815,6 @@ static func settle_corners(record: Dictionary, policy: DiscoveryPolicy) -> void:
 		record["minimum"] = record["low"]
 		record["maximum"] = record["high"]
 
-func grow_level(record: Dictionary, catalogue: MapCatalogue, count: int, drawn: bool) -> void:
-	var batch: MultiMesh = record["multimesh"]
-	var old: int = batch.instance_count
-	var stride: int = 12 + (4 if batch.use_colors else 0) + (4 if batch.use_custom_data else 0)
-	var data: PackedFloat32Array = batch.buffer
-	batch.instance_count = count
-	if old > 0 and data.size() == old * stride:
-		data.resize(count * stride)
-		batch.buffer = data
-		return
-	var indices: Dictionary = record["indices"]
-	var poses: Array = record["transforms"]
-	var colours: PackedColorArray = record["colours"]
-	var roads: PackedColorArray = record["roads"]
-	var secret: Dictionary = record["secret_roads"]
-	var hidden: Dictionary = record["fogged"]
-	var none := Basis.from_scale(Vector3.ONE * 0.000001)
-	for id: String in indices:
-		var slot: int = indices[id]
-		var pose: Transform3D = poses[slot]
-		if hidden.has(id) or (drawn and hidden_ids.has(id)):
-			pose.basis = none
-		batch.set_instance_transform(slot, pose)
-		batch.set_instance_color(slot, colours[slot])
-		batch.set_instance_custom_data(slot, known_roads(catalogue, id, roads[slot]) if secret.has(id) else roads[slot])
-	count_grow += 1
-
-var count_grow: int = 0
-
 func draws(id: String) -> bool:
 	return indices.has(id) and not hidden_ids.has(id) and not fogged.has(id)
 

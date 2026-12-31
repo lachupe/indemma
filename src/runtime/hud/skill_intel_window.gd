@@ -101,6 +101,7 @@ var _prior_focus: WeakRef = null
 var _state_signals_connected: bool = false
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "SkillIntelWindow"
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
 	set_meta(WindowFrame.ABOVE_BARS, true)
@@ -137,8 +138,6 @@ func _init() -> void:
 
 func _exit_tree() -> void:
 	_prior_focus = null
-	state = null
-	track_state = null
 
 func bind(source: SkillIntelState) -> void:
 	state = source
@@ -471,13 +470,7 @@ func _sync_asking() -> void:
 
 func _sync_refresh_button() -> void:
 	var tip: String = REFRESH_TIPS.get(active_tab, "Refresh")
-	var pending: bool = false
-	if state != null:
-		if active_tab == "whois":
-			pending = state.asking("whois") or state.asking(PlayerList.WHO)
-		elif active_tab in [PlayerList.WHO, PlayerList.WHERE, "quests", "achievements"]:
-			pending = state.asking(active_tab)
-	shell.set_refresh_state(tip, true, pending, true)
+	shell.set_refresh_state(tip)
 
 func _sync_shell_status() -> void:
 	match active_module:

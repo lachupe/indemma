@@ -9,6 +9,10 @@
   "elven": {"people": "elven", "carved_houses": ["rivendell_house"], "stone_of_theirs": ["old_stone", "old_stone_blind", "old_stone_ruined"], "words_keep_model": false, "core": {"side": 1024, "metre": 256, "patches": [[8, 77, 376, 120]]}, "kits": ["elven", "elven_house", "elven_ruined", "elven_house_ruined", "rivendell_wall", "rivendell_house"], "folder": "elven", "parts": {"step": "stair-step", "cheek": "stair-cheek", "newel": "stair-newel"}},
   "ledge": {"kits": ["elven", "rivendell_house", "rivendell_wall"], "parts": "elven", "balustrade": 0.9, "body": 0.24},
   "in_rooms": {"least_tread": 0.15, "most_rise": 0.37, "least_clear": 1.1, "nose": 0.02},
+  "fine": {"words": ["ornate"], "stair": "(stair|staircase|stairway)s?", "between": 2},
+  "returns": {
+    "rows": {"18058 up": {"words": "18058", "quote": "This broad staircase connects the lower levels of these halls"}, "119144 up": {"words": "119144", "quote": "an ornate stone stairway runs upward and to the south"}}
+  },
   "broken": {
     "rows": {"14194 up": {"words": "14194", "quote": "A small, broken staircase runs along the western wall."}, "14193 down": {"words": "14194", "quote": "A small, broken staircase runs along the western wall."}},
     "every": 4,

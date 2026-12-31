@@ -18,6 +18,8 @@ const HOLDER: String = "Ways"
 const LEAF_DEPTH: float = 0.12
 const DRAWER: String = "way_object"
 const GATE_LEAVES: Array[String] = ["field_gate", "timber_gate", "palisade_gate"]
+const SHEET_LEAVES: Array[String] = ["cloth", "curtain"]
+const PREPARED_LEAVES: Array[String] = GATE_LEAVES + SHEET_LEAVES
 const SOFT_LEAVES: Array[String] = ["cloth", "curtain", "growth", "thicket"]
 const GROWTH_LEAVES: Array[String] = ["thicket", "branches", "burrow"]
 const TIMBER: Color = Color(0.36, 0.24, 0.14)
@@ -32,6 +34,7 @@ var shown: String = ""
 var made: int = 0
 var label: Label3D = null
 var held_open: bool = false
+var held_from: String = ""
 var over_wall: String = ""
 var kept_back: bool = false
 var support_kept: bool = false
@@ -726,6 +729,7 @@ func draw_state(open: bool, found: bool) -> void:
 		child.queue_free()
 	if label != null:
 		label.visible = not now in [COVER, WALLED]
+		InsideOnly.look_again(label)
 	var frame: Node3D = get_node_or_null(FRAME_NODE) as Node3D
 	if frame != null:
 		frame.visible = now != WALLED
@@ -909,8 +913,24 @@ func swing(open: bool, animate: bool) -> void:
 			(shape as CollisionShape3D).disabled = open
 	if leaves.is_empty():
 		node.visible = not open
+		InsideOnly.look_again(node)
 		return
-	WayLid.swing_leaves(view, leaves, open, animate and view != null and is_inside_tree())
+	WayLid.swing_leaves(view, leaves, open, animate and view != null and is_inside_tree(), open and turns_away())
+
+func turns_away() -> bool:
+	var seat := hinge_of(row) if standing_in else face
+	var sides := TypedRead.dict(row, "faces")
+	var here := TypedRead.dict(sides, seat)
+	var frame := TypedRead.text(here, "frame")
+	if CaveMouth.knob_of(self, own_face()) != null or not sides.keys().any(func(other: String) -> bool: return other != seat and TypedRead.text(TypedRead.dict(sides, other), "frame") == frame):
+		return false
+	return TypedRead.text(here, "room") == held_from or open_from(here)
+
+func open_from(side: Dictionary) -> bool:
+	if _doors == null or not _doors.has_method(&"is_open") or not _doors.has_method(&"key_of"):
+		return false
+	var key: String = str(_doors.call(&"key_of", _catalogue, TypedRead.text(side, "room")))
+	return bool(_doors.call(&"is_open", key, WayRecords.exit_of(side)))
 
 static func hung_leaves(node: Node) -> Array[MeshInstance3D]:
 	var out: Array[MeshInstance3D] = []
@@ -1295,9 +1315,10 @@ func refresh() -> void:
 		labelled(room_view())
 	draw_state(held_open or is_open(), is_found())
 
-static func hold_open(view: Node3D, open: bool) -> void:
+static func hold_open(view: Node3D, open: bool, from: String = "") -> void:
 	for way: WayObject in of_view(view):
 		way.held_open = open
+		way.held_from = from if open else ""
 		way.refresh()
 
 static func open_at(view: Node3D, direction: String) -> bool:
@@ -1309,13 +1330,7 @@ static func open_at(view: Node3D, direction: String) -> bool:
 func is_open() -> bool:
 	if not WayRecords.shuts(row):
 		return true
-	if _doors == null or not _doors.has_method(&"is_open") or not _doors.has_method(&"key_of"):
-		return false
-	for side: Dictionary in door_sides():
-		var key: String = str(_doors.call(&"key_of", _catalogue, TypedRead.text(side, "room")))
-		if bool(_doors.call(&"is_open", key, WayRecords.exit_of(side))):
-			return true
-	return false
+	return door_sides().any(open_from)
 
 func is_found() -> bool:
 	return _discovery != null and _discovery.row_shown(row, func() -> bool: return HouseDoor.in_whole_wall(_catalogue, row, own_room()))
@@ -1342,9 +1357,12 @@ func leaf_kind() -> String:
 
 func leaf_material() -> String:
 	var leaf: Dictionary = seated_leaf(row, face)
-	if leaf_kind() != str(leaf.get("kind", "")) and not str(leaf.get("found_material", "")).is_empty():
+	if (leaf_kind() != str(leaf.get("kind", "")) or wears_timber_leaf()) and not str(leaf.get("found_material", "")).is_empty():
 		return str(leaf["found_material"])
 	return str(leaf.get("material", ""))
+
+func wears_timber_leaf() -> bool:
+	return str(seated_leaf(row, face).get("found_leaf", "")) == "kit" and secret_way() and is_found()
 
 func secret_way() -> bool:
 	for f: String in faces():
@@ -1522,8 +1540,9 @@ static func gate_leaf(kind: String, leaf: Dictionary, board: Vector3) -> Mesh:
 
 static func prepare(catalogue: MapCatalogue) -> Array[Callable]:
 	var out: Array[Callable] = [func() -> void: woven_source(), func() -> void: web_material()]
+	out.append_array(WayRubbleLook.warm_pieces())
 	for row_in: Variant in WayRecords.sides(catalogue).values():
-		if not row_in is Dictionary:
+		if not row_in is Dictionary or not makes_meshes(row_in as Dictionary):
 			continue
 		var row_dict: Dictionary = placed(catalogue, row_in as Dictionary)
 		var faces_of: Dictionary = row_dict.get("faces", {}) if row_dict.get("faces") is Dictionary else {}
@@ -1531,6 +1550,18 @@ static func prepare(catalogue: MapCatalogue) -> Array[Callable]:
 			if draws_face(row_dict, f) and refusal(row_dict, f).is_empty():
 				out.append(prepare_face.bind(row_dict, f))
 	return out
+
+static func makes_meshes(row_in: Dictionary) -> bool:
+	for face: Variant in TypedRead.dict(row_in, "faces").values():
+		if TypedRead.dict_of(face).get("cover") is Dictionary:
+			return true
+	var leaf := TypedRead.dict(row_in, "leaf")
+	if leaf.has("hung") or makes_leaf(leaf):
+		return true
+	return TypedRead.dict(leaf, "per_face").values().any(func(seat: Variant) -> bool: return makes_leaf(TypedRead.dict_of(seat)))
+
+static func makes_leaf(leaf: Dictionary) -> bool:
+	return TypedRead.text(leaf, "kind") in PREPARED_LEAVES
 
 static func prepare_face(row_in: Dictionary, f: String) -> void:
 	var face_row: Dictionary = row_in["faces"][f]
@@ -1557,7 +1588,7 @@ static func prepare_face(row_in: Dictionary, f: String) -> void:
 	var board: Vector3 = board_of(row_in, f)
 	if kind in GATE_LEAVES:
 		gate_leaf(kind, leaf, board)
-	elif kind in ["cloth", "curtain"]:
+	elif kind in SHEET_LEAVES:
 		hanging_sheet(board.x, board.y, "folded")
 
 static func cover_span(row_in: Dictionary, f: String, half: float) -> Vector2:
@@ -1776,6 +1807,8 @@ func leaf_node(found: bool = false) -> Node3D:
 	var size: Vector3 = window_size(seat)
 	var leaf: Dictionary = seated_leaf(row, seat)
 	var kind: String = leaf_kind()
+	if wears_timber_leaf() and TypedRead.text(TypedRead.dict(leaf, "model"), "kit").is_empty():
+		leaf.erase("model")
 	var window := TypedRead.dict(TypedRead.dict(TypedRead.dict(row, "faces"), seat), "window")
 	seat_near(leaf, window, mouth_of(_catalogue, TypedRead.dict(TypedRead.dict(row, "faces"), seat)),
 			window.has("near") and in_planned_wall(_catalogue, face_rooms(row)))
@@ -1829,7 +1862,7 @@ func leaf_node(found: bool = false) -> Node3D:
 	var mesh: Mesh = CaveKit.loaded("way_leaf/" + file, "res://assets/%s.glb" % file) if not file.is_empty() else null
 	var view: MapRoomView = room_view()
 	if mesh == null and view != null and WayLooks.build(view, node, Grid.SIDES.find(direction()), leaf, kind, leaf_material(),
-			Vector2(board.x, board.y), hung_from.family if hung_from != null else wall_family(view), secret_way(), _catalogue, found):
+			Vector2(board.x, board.y), hung_from.family if hung_from != null else wall_family(view), secret_way() and not wears_timber_leaf(), _catalogue, found):
 		pass
 	elif mesh != null:
 		var box: AABB = mesh.get_aabb()
@@ -1857,7 +1890,7 @@ func leaf_node(found: bool = false) -> Node3D:
 		piece.transform = Transform3D(Basis.from_scale(Vector3(board.x / maxf(box_bars.size.x, 0.01), board.y / maxf(box_bars.size.y, 0.01), 1.0)),
 				middle) * Transform3D(Basis(), -box_bars.get_center())
 		node.add_child(piece)
-	elif kind in ["cloth", "curtain"]:
+	elif kind in SHEET_LEAVES:
 		var sheet := MeshInstance3D.new()
 		sheet.name = "LeafPiece"
 		sheet.mesh = hanging_sheet(board.x, board.y, "folded")

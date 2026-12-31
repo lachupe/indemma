@@ -35,7 +35,7 @@
    {"rooms": ["mume:2111468", "mm:3932"], "room": "3898, 3932", "source": "House kit's decision, 2026-12-22, under the user's 'IF it works, sure, join them'.", "why": "The Guild of Warriors and its entrance hall (3932): the hall's only outside way is the hidden door east into the guild, where 'A staircase leads up to a room'. They fill one cell on one floor."},
    {"rooms": ["mume:4289277", "mume:93037"], "room": "11532, 11533",
     "source": "The user, 2026-12-22: 'IF it works, sure, join them. Unless the house will look too big'; chosen by House kit.",
-    "why": "The Thirsty Ranger's Inn and its entrance: 'a poorly lit passage. To the west you can hear voices and music'. Together one cell."}
+    "why": "The Thirsty Ranger's Inn and its entrance: 'a poorly lit passage. To the west you can hear voices and music'. Together 22 m across under the plank roof (MAPEDIT.1803)."}
   ]
  },
  "walked": {

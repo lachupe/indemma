@@ -51,6 +51,7 @@ func run() -> void:
 	check_schema()
 	check_way_roads()
 	check_ground_between_rooms()
+	check_banked_room()
 	await check_explorer()
 	for path: String in scratch:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -250,6 +251,24 @@ func check_nearest_land() -> void:
 				wrong.append("%s rock %.2f, wanted %.0f" % [at, field.s_rockness, wanted])
 	check(asked > 200 and wrong.is_empty(), "Past a footprint on a town's edge the land is the nearer of rock and ground, never rock for want of a ground hole near (FIX.1065): %d points, wrong at %s" % [asked, wrong])
 
+func check_banked_room() -> void:
+	var land := FrameLandFile.new()
+	var body := {"id": 1, "level": -0.5, "storey": 0, "kind": "river", "rooms": ["7"], "course": 1}
+	land.loaded = true
+	land.header = {"per": 2, "frames": {"inst:brook": {"west": 0, "north": 0, "wide": 1, "deep": 1, "offset": 0, "count": 4, "bodies": [body]}}}
+	land.body.resize(24)
+	for k: int in 4:
+		land.body[2 * 4 + k] = FrameLandFile.WATER
+		land.body[4 * 4 + k] = 1
+	var plate := Rect2(-0.5, -0.5, 1.0, 1.0)
+	var state := {"space": &"inst:brook", "land": true, "left": {}}
+	check(InstanceSurround.land_lays_floor(state, land, "7", plate), "A room of a stream in its bed has its floor from the land")
+	check(not InstanceSurround.land_lays_floor(state, land, "8", plate), "A room the stream does not count among its own keeps its floor")
+	check(not InstanceSurround.land_lays_floor({"space": &"inst:brook", "land": false, "left": {}}, land, "7", plate), "Without a land every room keeps its floor")
+	check(InstanceSurround.land_lays_floor({"space": &"inst:brook", "land": true, "left": {"8": true}}, land, "8", plate), "A held room stays left to the land")
+	body.erase("course")
+	check(not InstanceSurround.land_lays_floor(state, land, "7", plate), "A lake without a bed of its own leaves the room its floor")
+
 static func faces_over(faces: PackedVector3Array, rects: Array) -> int:
 	var over: int = 0
 	for i: int in range(0, faces.size(), 3):
@@ -352,6 +371,51 @@ func know_only(room: String) -> void:
 	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, true)
 	DiscoveryPolicy.of(app.catalogue).visit(room)
 
+class WatchedLand:
+	extends FrameLandFile
+	var asked_here: Array[String] = []
+
+	func _init(space: StringName) -> void:
+		var count: int = 128
+		header = {"per": 4, "frames": {str(space): {"west": 48, "north": 51, "wide": 4, "deep": 2, "offset": 0, "count": count,
+			"base": 0.0, "storeys": [0, 0], "bodies": []}},
+			"shells": {str(space): {"west": 48, "north": 51, "wide": 4, "deep": 2, "count": count, "storeys": {"0": 6 * count}}}, "ways_out": {str(space): [["60", "south"]]}}
+		body.resize(6 * count + 16)
+		for k: int in count:
+			body[2 * count + k] = ROOM
+		loaded = true
+
+	func cap_of(space: StringName, shown: int = 127) -> Dictionary:
+		if Threads.main():
+			asked_here.append("cap")
+		return super(space, shown)
+
+	func shell_plane(space: StringName, storey: int) -> Dictionary:
+		if Threads.main():
+			asked_here.append("shell")
+		return super(space, storey)
+
+func check_planes_on_worker(window: MapWindow, surround: InstanceSurround) -> void:
+	var kept_land := FrameLandFile.of(app.catalogue)
+	var land := WatchedLand.new(surround.frame)
+	app.catalogue.set_meta(FrameLandFile.HELD, land)
+	InstanceSurround.threaded = true
+	know_only("60")
+	surround.key = ""
+	surround.follow(app.catalogue, app.overlay, window, "60")
+	check(surround.building, "A town with a land and a shell is made on a worker")
+	surround.finish()
+	surround.process_frame_work(0.0)
+	check(surround.body != null and not surround.current_land().is_empty(), "and stands with its land")
+	check(land.asked_here.is_empty(), "the rock's cap and the shell's plane are worked out by the worker alone, never by the step in: %s" % [land.asked_here])
+	for storey: int in [-1, 0, 1]:
+		check_eq(SurroundMesh.shelled(land, surround.frame, storey), not land.shell_plane(surround.frame, storey).is_empty(),
+			"the header alone says whether storey %d has a shell" % storey)
+	InstanceSurround.threaded = false
+	app.catalogue.set_meta(FrameLandFile.HELD, kept_land)
+	surround.key = ""
+	surround.follow(app.catalogue, app.overlay, window, "60")
+
 func check_worker_path(window: MapWindow, surround: InstanceSurround) -> void:
 	InstanceSurround.threaded = true
 	know_only("60")
@@ -379,6 +443,57 @@ func check_worker_path(window: MapWindow, surround: InstanceSurround) -> void:
 	surround.finish()
 	check(not surround.building and surround.body != null and not bool(surround.stats.get("kept", true)) and surround.counts.get(SkyRule.OPEN, 0) == 1,
 		"and taken up when it is done: %s" % [surround.stats])
+	InstanceSurround.threaded = false
+
+func ways_seen(land: FrameLandFile, side: String, room: String = "61") -> void:
+	land.header = land.header.merged({"ways_out": {"inst:test": [[room, side]]}}, true)
+
+func check_ways_in_sight(window: MapWindow, surround: InstanceSurround) -> void:
+	InstanceSurround.threaded = true
+	var land := FrameLandFile.of(app.catalogue)
+	var header: Dictionary = land.header
+	var loaded: bool = land.loaded
+	land.loaded = true
+	var standing: Node3D = surround.body
+	var first_key: String = surround.key
+	check(standing != null and not surround.building, "A surround stands before a way out comes into sight")
+	ways_seen(land, "north")
+	surround.follow(app.catalogue, app.overlay, window, "61")
+	check(surround.key != first_key and surround.building, "Another way out in sight has the surround made again")
+	check(surround.body == standing, "and the one drawn stands until the new one is there")
+	ways_seen(land, "south")
+	surround.follow(app.catalogue, app.overlay, window, "61")
+	check(surround.body == standing, "It stands through a second change while the first is made")
+	surround.finish()
+	var last: Node3D = surround.body
+	check(not surround.building and last != null and last != standing, "Then the new one takes its place")
+	ways_seen(land, "north")
+	surround.follow(app.catalogue, app.overlay, window, "61")
+	check(not surround.building and surround.body != null and surround.body != last, "The one made on the way was kept and is taken up at once")
+	var holes: Array = surround.current_holes()
+	surround.key = ""
+	surround.follow(app.catalogue, app.overlay, window, "61")
+	check(not surround.building and surround.current_holes() == holes, "Its rooms gathered afresh ask for the very same one")
+	know_only("60")
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(app.catalogue)
+	policy.seen["61"] = true
+	ways_seen(land, "north", "60")
+	surround.key = ""
+	surround.follow(app.catalogue, app.overlay, window, "60")
+	surround.finish()
+	check(surround.kinds.has("61"), "A room not entered but in sight has its place in the surround")
+	check(policy.look(app.catalogue, "60", false, func(_id: String, _way: String) -> bool: return false), "It goes out of sight")
+	ways_seen(land, "south", "60")
+	surround.follow(app.catalogue, app.overlay, window, "60")
+	surround.finish()
+	check(not surround.kinds.has("61"), "and the surround made for other ways has no place for it")
+	know_only("60")
+	ways_seen(land, "north", "60")
+	surround.follow(app.catalogue, app.overlay, window, "60")
+	check(surround.building and surround.body == null, "Other rooms known leave nothing of the old one standing")
+	surround.finish()
+	land.header = header
+	land.loaded = loaded
 	InstanceSurround.threaded = false
 
 func check_held_floor(window: MapWindow, surround: InstanceSurround) -> void:
@@ -536,6 +651,8 @@ func explore(xml_path: String, overlay_path: String) -> void:
 	check(not surround.building and bool(surround.stats.get("kept", false)), "Made again from what was kept: %s" % [surround.stats])
 	check_held_floor(window, surround)
 	check_worker_path(window, surround)
+	check_ways_in_sight(window, surround)
+	check_planes_on_worker(window, surround)
 	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, true)
 	DiscoveryPolicy.of(app.catalogue).visit("60")
 	DiscoveryPolicy.of(app.catalogue).visit("2")

@@ -38,7 +38,68 @@ class DiskProbe extends GpuReadback:
 
 var failed: bool = false
 
+func shapes() -> Array[PrimitiveMesh]:
+	var box := BoxMesh.new()
+	box.size = Vector3(1.2, 0.4, 3.0)
+	var cut := box.duplicate() as BoxMesh
+	cut.subdivide_width = 2
+	cut.subdivide_height = 1
+	cut.subdivide_depth = 3
+	var prism := PrismMesh.new()
+	prism.size = Vector3(2.0, 1.5, 0.7)
+	prism.left_to_right = 0.3
+	var steps := prism.duplicate() as PrismMesh
+	steps.subdivide_width = 1
+	steps.subdivide_height = 2
+	steps.subdivide_depth = 1
+	var plane := ShapeLibrary.make_plane(Vector2(4.0, 6.0), 3)
+	plane.center_offset = Vector3(0.1, 0.2, 0.3)
+	var side := plane.duplicate() as PlaneMesh
+	side.orientation = PlaneMesh.FACE_X
+	var open_tube := ShapeLibrary.make_cylinder(0.5, 0.2, 2.0, 7, 0)
+	open_tube.cap_top = false
+	return [box, cut, prism, steps, plane, side, open_tube, ShapeLibrary.make_quad(Vector2(2.0, 1.0), Vector3.UP), ShapeLibrary.make_cylinder(0.5, 0.0, 2.0, 12),
+		ShapeLibrary.make_cylinder(0.5, 0.4, 2.0), ShapeLibrary.make_sphere(1.5, 2.0), ShapeLibrary.make_sphere(1.0, 1.0, 14, 5, true),
+		ShapeLibrary.make_capsule(0.4, 2.0), ShapeLibrary.make_torus(0.6, 1.0)]
+
+func shapes_laid() -> void:
+	var before: Dictionary = GpuReadback.count()
+	for shape: PrimitiveMesh in shapes():
+		var laid: Array = GpuReadback.arrays(shape, 0)
+		var engine: Array = shape.get_mesh_arrays()
+		var name := "%s %s" % [shape.get_class(), ShapePoints.numbers_of(shape)]
+		check(laid[Mesh.ARRAY_INDEX] == engine[Mesh.ARRAY_INDEX], name + ": the same triangles in the same order as the engine's")
+		var worst: float = 0.0
+		for kind: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL]:
+			var ours: PackedVector3Array = laid[kind]
+			var theirs: PackedVector3Array = engine[kind]
+			check_eq(ours.size(), theirs.size(), name + ": as many points as the engine's")
+			for index: int in mini(ours.size(), theirs.size()):
+				worst = maxf(worst, ours[index].distance_to(theirs[index]))
+		var turns: PackedFloat32Array = laid[Mesh.ARRAY_TANGENT]
+		var engine_turns: PackedFloat32Array = engine[Mesh.ARRAY_TANGENT]
+		check_eq(turns.size(), engine_turns.size(), name + ": as many tangents as the engine's")
+		for index: int in mini(turns.size(), engine_turns.size()):
+			worst = maxf(worst, absf(turns[index] - engine_turns[index]))
+		var spots: PackedVector2Array = laid[Mesh.ARRAY_TEX_UV]
+		var engine_spots: PackedVector2Array = engine[Mesh.ARRAY_TEX_UV]
+		check_eq(spots.size(), engine_spots.size(), name + ": as many texture places as the engine's")
+		for index: int in mini(spots.size(), engine_spots.size()):
+			worst = maxf(worst, spots[index].distance_to(engine_spots[index]))
+		check(worst < 0.0005, name + ": the engine's points, normals, tangents and texture places (%.6f off)" % worst)
+	check(GpuReadback.count()["meshes"] == before["meshes"], "the points of a basic shape are worked out, never read back")
+	var box := BoxMesh.new()
+	GpuReadback.arrays(box, 0)
+	box.size = Vector3(4.0, 1.0, 1.0)
+	var grown: PackedVector3Array = GpuReadback.arrays(box, 0)[Mesh.ARRAY_VERTEX]
+	check(is_equal_approx(absf(grown[0].x), 2.0), "a shape given another size has that size's points")
+	box.flip_faces = true
+	before = GpuReadback.count()
+	GpuReadback.arrays(box, 0)
+	check(GpuReadback.count()["meshes"] == before["meshes"] + 1, "a shape we do not work out is read back and counted")
+
 func run() -> void:
+	shapes_laid()
 	var sphere: Array = SphereMesh.new().get_mesh_arrays()
 	var made := ArrayMesh.new()
 	var before: Dictionary = GpuReadback.count()

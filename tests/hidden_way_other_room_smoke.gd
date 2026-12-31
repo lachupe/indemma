@@ -196,6 +196,14 @@ func covered_sides(policy: DiscoveryPolicy) -> void:
 			if not WayObject.draws_face(one[6], one[7]):
 				continue
 			own_work += 1
+			var face: Dictionary = one[6]["faces"][one[7]]
+			if not WayObject.hangs_leaf(one[6], one[7]):
+				if face["cover"]["of"] == "shell":
+					if not held_by_shell(one[0], one[1]):
+						bare_when_open.append(named)
+					continue
+				if face["cover"]["of"] == "leaf" and face["cover"]["word"] == "" and face["wall"] == "none":
+					continue
 			if work(one, true, true).is_empty():
 				bare_when_open.append(named)
 	check(drawn > 0, "a third room sees the way another room has shown")
@@ -208,6 +216,12 @@ func covered_sides(policy: DiscoveryPolicy) -> void:
 	check_eq(marked.size(), 0, "no exit mark of the other room shows in a covering room, %d, first: %s" % [marked.size(), str(marked.slice(0, 8))])
 	check_eq(bare_when_open.size(), 0, "an open way not yet learnt never leaves the covering room a bare doorway, %d, first: %s" % [bare_when_open.size(), str(bare_when_open)])
 	print("hidden_way_other_room_smoke: %d covered sides outside a whole wall, %d changed by a visit next door, %d in another frame, %d with work of their own, %d with the other room's work showing, %d bare when open, %d seen from a third room, %d with the other room's exit mark showing (%d from a third room)" % [closing.size(), changed.size(), other_frame, own_work, through.size(), bare_when_open.size(), drawn, marked.size(), third_marked])
+
+func held_by_shell(room: String, direction: String) -> bool:
+	var store: TileStore = TileStore.of(map)
+	var key := "%s:%s" % [room, direction]
+	var rows: Dictionary = (store.frames[store.frame_of[room]] as Dictionary).get("secrets", {})
+	return rows.has(key) and not CaveSecretFaces.known(map, key)
 
 func work(one: Array, open: bool, both: bool) -> Array:
 	var views: Array[MapRoomView] = []

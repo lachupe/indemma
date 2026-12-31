@@ -2,6 +2,9 @@
 
     python3 -m unittest tests.test_post_foot
 """
+import json
+import os
+import tempfile
 import unittest
 import unittest.mock
 from types import SimpleNamespace
@@ -9,9 +12,10 @@ from types import SimpleNamespace
 import numpy as np
 
 from bake.coarse_plan import plan_world as pw
-from bake.shared import grid
+from bake.shared import grid, world_io
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import piece_footing
+from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frames as sf
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
@@ -136,7 +140,7 @@ class PostOverLowerRoom(unittest.TestCase):
     def test_a_laid_post_carries_its_own_floor(self):
         flat = tk.Buildings("test_one_post_per_corner_stood_by_its_middle")
         flat.setUp()
-        _, result = flat.flat(tk.house_map("dwarven"))
+        _, result = flat.flat(tk.house_map("dwarven_hall"))
         posts = [p for ps in result["pieces"].values() for p in ps if p.role == "kit_post"]
         self.assertTrue(posts)
         for p in posts:
@@ -155,6 +159,145 @@ class PostOverLowerRoom(unittest.TestCase):
             sf.lay_storey(base, rows, ["s1r0", "s1r1"], edges_of)
         self.assertEqual(len(seen), 1)
         self.assertEqual(sorted(t[5] for t in seen[0] or ()), [WALL_TOP, WALL_TOP])
+
+
+LOW = 7.0
+OPENING = {"width": 1.7, "height": 3.6, "depth": 1.2}
+
+
+def doored(a, side, b="", dir_b="", **more):
+    way = tk.closed(a, side, b, dir_b)
+    way.update(dict({"kind": "opening", "exit_a": True, "doorway": {"piece": "gate", "file": "dungeonkit/gate", "family": "worked", "opening": OPENING}},
+                    **more))
+    return way
+
+
+def lower(rects, *ways):
+    facts = {rid: dict(tk.room(0, 0, floor=LOW), rect=rect) for rid, rect in rects.items()}
+    edges_of = {}
+    for e in ways:
+        for face in (e["a"], e["b"]):
+            edges_of.setdefault(face, []).append(e)
+    return sf.lower_doorways({"rooms": facts}, {rid: sf.world_row(room, -1) for rid, room in facts.items()}, edges_of, 0)
+
+
+class PostOverLowerDoorway(unittest.TestCase):
+    def setUp(self):
+        sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
+
+    def tearDown(self):
+        sk.use({"edges": []})
+
+    def laid(self, west=0.0, door=True, wide=1.0, across=False):
+        rooms, edges = tk.house_map("dwarven_hall")
+        low = {"low": dict(tk.room(0, 0, floor=LOW), rect=(west + 0.5, 0.0, west + 0.5 + wide, 1.0))}
+        if across:
+            low["next"] = dict(tk.room(0, 1, floor=LOW), rect=(west + 0.5, 1.0, west + 2.0, 2.0))
+        way = doored("low", "north", *(("next", "south") if across else ())) if door else tk.closed("low", "north")
+        world = pw.make_world(dict(rooms, **low))
+        framed = sf.world_storeys(world, {"f": 1, "h": 1}, edges + [way], tf.level_support(10.0))
+        result = framed[0]["result"]
+        posts = {(round(p.x), round(p.y)) for ps in result["pieces"].values() for p in ps if p.role == "kit_post"}
+        return posts, result
+
+    def test_a_post_in_the_opening_of_a_doorway_below_is_not_laid(self):
+        walled, _ = self.laid(door=False)
+        posts, result = self.laid()
+        self.assertEqual(len(walled), 4)
+        self.assertEqual(len(posts), 3)
+        self.assertEqual(result["counts"]["kit_posts_left_for_lower_doors"], 1)
+
+    def test_a_post_beside_the_opening_stays(self):
+        posts, _ = self.laid(west=-0.25)
+        self.assertEqual(len(posts), 4)
+
+    def test_a_post_over_a_wall_without_a_door_stays(self):
+        posts, result = self.laid(door=False)
+        self.assertEqual(len(posts), 4)
+        self.assertEqual(result["counts"].get("kit_posts_left_for_lower_doors", 0), 0)
+
+    def test_a_doorway_stands_where_the_two_rooms_meet_and_not_mid_side(self):
+        alone, _ = self.laid(west=-0.25, wide=3.0)
+        posts, _ = self.laid(west=-0.25, wide=3.0, across=True)
+        self.assertEqual(len(alone), 4)
+        self.assertEqual(len(posts), 3)
+
+    def test_a_void_side_that_is_a_way_out_has_its_doorway(self):
+        self.assertEqual(len(lower({"low": (0.0, 0.0, 1.0, 1.0)}, doored("low", "north", kind="void"))), 1)
+
+    def test_a_hill_front_doorway_stands_on_its_flank_part(self):
+        rects = {"low": (0.0, 0.0, 1.0, 1.0)}
+        mid, = lower(rects, doored("low", "north"))
+        flank, = lower(rects, doored("low", "north", across=True, portal={"hill_flank": [0.0, 0.5], "face": "a"}))
+        self.assertAlmostEqual(abs(flank["cx"] - mid["cx"]), CELL / 4.0, 3)
+        self.assertAlmostEqual(flank["cy"], mid["cy"], 3)
+
+
+class PostAndSill(unittest.TestCase):
+    def hit(self, z):
+        way = {"key": "way", "cx": 0.0, "cy": 0.0, "ax": 0.0, "ay": 1.0, "hw": 1.0, "hl": 1.0, "sill": 0.0, "head": 3.6}
+        plan = SimpleNamespace(corridors_near=lambda index, *box: [way])
+        g = SimpleNamespace(L=CELL, px=0.0, py=0.0, key="wall", xy=lambda u, v: (CELL, 0.0))
+        p = SimpleNamespace(role="kit_post", x=0.0, y=0.0, yaw=0.0, wr=0.6, r=0.01, z=z, h=5.0)
+        return sk.ways_hit(plan, g, [p], None, None)
+
+    def test_a_post_reaching_into_the_opening_is_in_the_way(self):
+        self.assertEqual(len(self.hit(-4.0)), 1)
+
+    def test_a_post_wholly_below_the_sill_is_not(self):
+        self.assertEqual(self.hit(-6.0), [])
+
+
+class Laid(Exception):
+    pass
+
+
+class LandPass(unittest.TestCase):
+    def test_the_land_pass_knows_the_doorways_of_the_storeys_below(self):
+        world = {"rooms": {"low": dict(tk.room(0, 0, floor=LOW), rect=(0.0, 0.0, 1.0, 1.0))}}
+        way = doored("low", "north")
+        seen = []
+
+        def run(_world, _edges, _doc, ground, *rest):
+            seen.append(ground.doorways)
+            raise Laid
+
+        def stub(**values):
+            return {name: unittest.mock.Mock(return_value=value) for name, value in values.items()}
+
+        stubs = [(sp, dict(stub(flat_of=set(), plan_of={"off": [], "sides": {}}, bridges_of={}, free_laid_rock=None), run=run)),
+                 (world_io, stub(parse_edges={"edges": [way]}, surface_of={})),
+                 (world_io.WorldFolder, stub(read_bytes=b"")),
+                 (pw, stub(load_world=world)),
+                 (sk, stub(use=None, slab_floors={}, named_ways={})),
+                 (sc, stub(load_plates={})),
+                 (sp.portals, stub(split=[way])),
+                 (sp.side_miniature, dict(load=unittest.mock.Mock(), unbodied=lambda _world, edges: edges)),
+                 (sp.sc_city, stub(footprints=None)),
+                 (sp.support, stub(of_folder=tf.level_support(10.0))),
+                 (sp.rim, stub(open_sides=[])),
+                 (sp.sm, stub(mouth_laid_of={}, building_laid_of={}, course_faces_of={}, mouth_knobs_of={})),
+                 (sp.st, stub(boxes_of=[])),
+                 (sp.mouth_opening, stub(openings_of={})),
+                 (sp.sb, stub(lips_of=[], steps_of=[])),
+                 (sp.landform_field, stub(hill_and_dry=())),
+                 (sp.way_records, stub(sides={})),
+                 (sp.side_hand, stub(check_housed_rooms=None)),
+                 (sf, stub(table_rooms=None))]
+        for module, names in stubs:
+            patch = unittest.mock.patch.multiple(module, **names)
+            patch.start()
+            self.addCleanup(patch.stop)
+        for name in ("bake.sockets.gem_fronts.after_fit", "bake.side_pieces.side_variants.places_of"):
+            patch = unittest.mock.patch(name, return_value={"housed": {}})
+            patch.start()
+            self.addCleanup(patch.stop)
+        with tempfile.TemporaryDirectory() as out:
+            with open(os.path.join(out, "heights.json"), "w", encoding="utf-8") as handle:
+                json.dump({"rooms": {"low": {"floor": LOW, "storey": -1}}}, handle)
+            with self.assertRaises(Laid):
+                sp.stage("map", out, "overlays", None)
+        self.assertEqual([len(d) for d in seen], [1])
 
 
 if __name__ == "__main__":

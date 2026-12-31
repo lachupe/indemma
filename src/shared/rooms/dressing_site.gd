@@ -107,7 +107,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 	site.relief_scale = facts.relief_scale
 	var vertical: Array[String] = []
 	var anchors: Dictionary = anchors_of(catalogue, overlay, room, vertical)
-	site.kept_clear = KeptClear.of(catalogue, room, site.miniature, vertical, anchors)
+	site.kept_clear = KeptClear.of(catalogue, room, site.miniature, vertical, anchors, TypedRead.arr(site.patch, "hand"))
 	site.wells = KeptClear.wells(vertical, anchors, site.kept_clear)
 	var zone: Dictionary = PlayZone.of(catalogue, room)
 	site.play_area = play_area_of(catalogue, room, zone, anchors, site.roads, site.terrain, all_sides)

@@ -32,6 +32,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	check_first_run_alone()
+	check_let_go_ends_first_run()
 	check_no_key_not_held()
 	check_key_of()
 	check_thread()
@@ -70,6 +71,25 @@ func check_first_run_alone() -> void:
 	done.semaphore.post()
 	WorkerThreadPool.wait_for_task_completion(task)
 	WorkerThreadPool.wait_for_task_completion(after)
+
+func check_let_go_ends_first_run() -> void:
+	var key: String = "workers_smoke:let_go"
+	for collect: Callable in [Workers.collect_let_go, Workers.end_all]:
+		var held := Held.new()
+		held.semaphore.post()
+		var task: int = Workers.start(held.work.bind(20), key)
+		check(task >= 0, "a first run to let go starts under %s" % key)
+		Workers.let_go(task)
+		while not WorkerThreadPool.is_task_completed(task):
+			OS.delay_msec(2)
+		collect.call()
+		check(Workers.is_warm(key), "a first run let go and collected leaves its key warm, not on a task the pool forgot")
+		held.semaphore.post()
+		var again: int = Workers.start(held.work.bind(21), key)
+		check(again >= 0, "and the key's next start goes to the pool: %d" % again)
+		if again >= 0:
+			Workers.wait_and_forget(again, key)
+		key += ":end"
 
 func check_no_key_not_held() -> void:
 	var held := Held.new()

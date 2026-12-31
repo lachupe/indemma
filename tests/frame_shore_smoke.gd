@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const Shore = preload("res://src/runtime/world/frame_shore.gd")
+
 func _initialize() -> void: call_deferred("run")
 
 func river(kind: int, rise: int = 20) -> FrameLandFile:
@@ -61,7 +63,77 @@ func run() -> void:
 	check_swift_channel()
 	check_quay()
 	check_land_taken_away()
+	check_falls()
+	check_treads()
 	end_test()
+
+func check_falls() -> void:
+	var waters := PackedByteArray([1, 1, 2, 2, 1, 1, 2, 2])
+	var kinds := PackedByteArray()
+	kinds.resize(8)
+	kinds.fill(FrameLand.WATER)
+	var found := Shore.falls(waters, kinds, 4, 2, {1: 0.0, 2: -3.0})
+	check_eq(found.size(), 2, "Every point along the lip between two levels falls")
+	for drop: Dictionary in found:
+		check(drop["body"] == 1 and drop["from"] == 0.0 and drop["to"] == -3.0 and drop["down"] == false, "The higher water falls to the lower: %s" % drop)
+	var climbing := Shore.falls(waters, kinds, 4, 2, {1: -3.0, 2: 0.0})
+	check(climbing.size() == 2 and climbing[0]["body"] == 2, "The higher body falls whichever side it lies on")
+	check(Shore.falls(waters, kinds, 4, 2, {1: 0.0, 2: 0.0}).is_empty(), "Two bodies at one level have no fall")
+	check(Shore.falls(waters, kinds, 4, 2, {1: 0.0}).is_empty(), "Water beside a body that is not shown does not fall")
+	kinds.fill(FrameLand.ROCK)
+	check(Shore.falls(waters, kinds, 4, 2, {1: 0.0, 2: -3.0}).is_empty(), "Water inside the rock draws no fall")
+	var made := FrameLand.make(stepped_course(), &"river", Vector3i(4, -4, 0), [Color.GRAY], 0)
+	var seam: float = -8.0
+	var lip := 0
+	var foot := 0
+	for point: Vector3 in made["water"][1][0]:
+		if is_equal_approx(point.z, seam):
+			lip += 1 if is_zero_approx(point.y) else 0
+			foot += 1 if is_equal_approx(point.y, -3.0) else 0
+	check(lip > 0 and foot > 0, "The sheet of the upper reach comes down to the lower one")
+	for point: Vector3 in made["water"][2][0]:
+		check(is_equal_approx(point.y, -3.0), "The lower reach stays at its own level")
+
+func stepped_course() -> FrameLandFile:
+	var file := river(FrameLand.OPEN)
+	var upper := {"id": 1, "level": 0.0, "storey": 0, "kind": "river", "course": 1}
+	var lower := {"id": 2, "level": -3.0, "storey": 0, "kind": "river", "course": 1}
+	file.header["frames"]["river"]["bodies"] = [upper, lower]
+	for k: int in range(128, 256):
+		if file.body[4 * 256 + k] == 1:
+			file.body[4 * 256 + k] = 2
+			file.body.encode_s16(k * 2, -450)
+	return file
+
+func check_treads() -> void:
+	var origin := Vector3i(4, -4, 0)
+	var still := FrameLand.make(river(FrameLand.OPEN), &"river", origin, [Color.GRAY], 0)
+	check(TypedRead.dict(still, "treads").is_empty(), "Water that is no course keeps no treads")
+	var file := river(FrameLand.OPEN)
+	file.header["frames"]["river"]["bodies"] = [{"id": 1, "level": -0.5, "storey": 0, "kind": "river", "course": 1}]
+	var made := FrameLand.make(file, &"river", origin, [Color.GRAY], 0)
+	var laid := TypedRead.dict(made, "treads")
+	var ground: ArrayMesh = FrameLand.meshes_of(made)["ground"]
+	var solid := GpuReadback.triangles(ground)
+	var sloped := 0
+	for i: int in 24:
+		for j: int in 9:
+			var at := Vector2(-24.3 + 1.7 * i, -31.1 + 7.3 * j)
+			var found := Shore.tread_at(laid, at)
+			check(not found.is_empty(), "The bank is known at %s" % at)
+			if found.is_empty():
+				continue
+			if at.x < -10.0 or at.x > 2.0:
+				check_eq(found["wet"], at.x < 0.0, "Water and bank are told apart at %s" % at)
+			var y: float = found["y"]
+			if found["wet"]:
+				check(is_equal_approx(y, -0.5), "In the water the sheet is the level at %s: %.3f" % [at, y])
+				continue
+			var hit := solid.intersect_segment(Vector3(at.x, 50.0, at.y), Vector3(at.x, -50.0, at.y))
+			check(not hit.is_empty() and absf((hit["position"] as Vector3).y - y) < 0.005, "The foot is on the drawn bank at %s: %.3f, drawn %s" % [at, y, hit])
+			sloped += 1 if absf(y - 0.2) > 0.02 else 0
+	check(sloped > 0, "Points on the slope itself are compared")
+	check(Shore.tread_at(laid, Vector2(60.0, 0.0)).is_empty(), "Land away from the course is left to the rooms")
 
 func check_swift_channel() -> void:
 	var channel: Dictionary[Rect2, Vector2] = {}

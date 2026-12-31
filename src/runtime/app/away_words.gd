@@ -12,7 +12,7 @@ const WORDS: Dictionary = {
 	"rented": ["Rented", "The character has rented and left the game. MUME is at its account menu."],
 	"quit": ["Quit", "The character has quit the game. MUME is at its account menu."],
 	"menu": ["At the menu", "No character is in the game. MUME is at its account menu."],
-	"gone": ["Disconnected", "MUME has closed the connection. No character is in the game."],
+	"gone": ["Disconnected", "The connection to MUME is closed. No character is in the game."],
 	# Idle too long (FEAT.195): out of its room, still in the game; the next command brings it back.
 	"void": ["In the void", "Idle too long. Any command brings you back."],
 }
@@ -20,6 +20,10 @@ const WORDS: Dictionary = {
 ## [title, line] for `why`; an unknown one is its own word, capitalised, with no line.
 static func of(why: String) -> Array:
 	return WORDS.get(why, [why.capitalize(), ""])
+
+static func closed(why: String) -> String:
+	var said: String = why.trim_suffix(".") if not why.is_empty() else "MUME closed the connection"
+	return said.left(1).to_upper() + said.substr(1) + "."
 
 ## The status pill's word for MMapper's `game`: "" while playing or unsaid, else the title in lower case ("in the void").
 static func pill(game: String) -> String:

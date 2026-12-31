@@ -15,7 +15,7 @@ import numpy as np
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from bake.shared import vocab
+from bake.shared import grid, vocab
 from tools.house_lab import lorien_parts as parts
 
 FOLDER = "house_parts/lorien/"
@@ -39,6 +39,8 @@ GATE_WAY = "21954:east|21955:west"
 LAID = {"21954": "stretches across the deep, shadowed fosse in a graceful arch ... no pillars ... The low railings are meticulously carved", "21955": "In the deep lane formed between the green walls, the Great Gates of Caras Galadhon are set"}
 LIVING_WALL = {"22020": "Much of the great tree is used to create the walls and the ceiling"}
 STANDS = {"22021": "hall-celeborn"}
+CLEARED = {"22020": 3.6, "22021": 9.4}
+CLEAR_HALF, CLEAR_FOOT = 8.0, 0.1
 CHIMES = {"22015": "west"}
 DRAPES = {"22017": True}
 DIVIDERS = {"22032": True, "22035": True}
@@ -249,18 +251,18 @@ def rooms_of(space, whole=False):
             if found:
                 names[name] = found[0]
     if whole:
-        return [((row[0] + 0.5, round(2 * row[1]) / 2 + 0.5), {"id": names.get(key, key)}) for key, row in held.items()]
+        return [((row[0] + 0.5, round(2 * row[1]) / 2 + 0.5), {"id": names.get(key, key), "floor": row[4] * grid.LEVEL_HEIGHT + row[5]}) for key, row in held.items()]
     return {(row[0] + 0.5, round(2 * row[1]) / 2 + 0.5): {"id": names.get(key, key), "terrain": row[9]} for key, row in held.items() if row[4] == 0 and row[5] == 0}
 
 
 def kept_cells(ground, rooms):
-    """Cells whose baked land stays: wholly inside the wall's foot."""
+    waters = {tuple(int(v // CELL) for v in at) for at in ground.wet}
     out = []
     for i in range(-9, 9):
         for j in range(-9, 9):
             x, z = np.meshgrid(np.linspace(i * CELL, (i + 1) * CELL, 9), np.linspace(j * CELL, (j + 1) * CELL, 9))
             here, _ = off_line(x, z, ground.line)
-            if np.all(around(x, z, ground.line) < 0.0) and np.all(np.abs(here) > -parts.EDGE_IN):
+            if np.all(around(x, z, ground.line) < 0.0) and ((i, j) in waters or np.all(np.abs(here) > -parts.EDGE_IN)):
                 out.append((i, j))
     return out
 
@@ -478,6 +480,32 @@ def clear():
     return {"21956": strips}
 
 
+def clearings():
+    """The room over each flet that the trunk tree's leaves are kept out of, in the city's metres, with the tree at its corner."""
+    out = []
+    for name, (centre, down) in FRAMES.items():
+        for cell, row in rooms_of(name, whole=True):
+            if row["id"] not in CLEARED:
+                continue
+            x, z = (cell[0] - centre[0]) * CELL, -(cell[1] - centre[1]) * CELL
+            floor = down + row["floor"]
+            box = (x - CLEAR_HALF, floor - CLEAR_FOOT, z - CLEAR_HALF, x + CLEAR_HALF, floor + CLEARED[row["id"]], z + CLEAR_HALF)
+            out.append((np.array((x, z)), [round(float(v), 2) for v in box]))
+    return out
+
+
+def tree_rows():
+    boxes = clearings()
+    rows = []
+    for at, size, turn, stair in TREES:
+        row = {"at": [round(float(v), 2) for v in spot(at)], "size": size, "turn": round(math.radians(turn), 4), "stair": stair}
+        held = sorted(box for corner, box in boxes if np.allclose(np.abs(spot(at) - corner), CELL / 2))
+        if held:
+            row["clear"] = held
+        rows.append(row)
+    return rows
+
+
 def frames_table(ground, rooms):
     """What the game asks before it draws: which land is cut away in each frame, and the flet each room stands on."""
     kept = kept_cells(ground, rooms)
@@ -509,7 +537,7 @@ def scene():
     return {"_what": "The dressing of Caras Galadhon round its rooms (FEAT.751), written by tools/house_lab/lorien_city.py; metres from the middle of the ring, x east, z south.",
             "land": land(ground, kept), "wall": wall(rng), "lamps": [[round(float(v), 2) for v in (*on_gate(x, z), y)] for x, y, z in parts.LAMPS], "wall_near": WALL_NEAR, "blades_to": BLADES_TO,
             "water": {"level": parts.WATER_LEVEL, "half": parts.STREAM_HALF, "lines": stream(ground)},
-            "trees": [{"at": [round(float(v), 2) for v in spot(at)], "size": size, "turn": round(math.radians(turn), 4), "stair": stair} for at, size, turn, stair in TREES],
+            "trees": tree_rows(),
             "stair": {"high": parts.HIGH, "steps": parts.STAIR_STEPS, "rise": parts.STEP_RISE, "turn": round(parts.STEP_TURN, 6)},
             "grown": parts.TREE_SCALE, "near_to": NEAR_TO, "mid_to": MID_TO, "grove": grove(rng, ground, rooms), "lawn": lawn(rng, ground, rooms),
             "forest": {**forest(line, ground), "sheet": sheet(line), "river": ribbon(line)}}

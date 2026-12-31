@@ -4,6 +4,7 @@ numbers.
 
     python3 -m pytest tests/test_cave_shell_ways.py
 """
+import json
 import math
 import os
 import sys
@@ -18,7 +19,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from bake.cave_shell import field as fields, mesh, packing, rooms as R, secrets, step, ways  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
-from bake.shared import way_shape  # noqa: E402
+from bake.shared import surface_rank, way_shape  # noqa: E402
 from bake.ways import room_slots, way_columns, way_lean, way_records  # noqa: E402
 
 
@@ -576,7 +577,7 @@ class Cut(unittest.TestCase):
         edges += [{"a": "1", "b": "5", "passage": "level"}, {"a": "1", "b": None, "far": "6", "passage": "vertical"}]
         self.assertEqual(R.open_land(edges, names, looks), ["2", "6", "8"])
 
-    def test_the_skies_come_from_the_baked_rooms_file_or_the_store(self):
+    def test_the_skies_and_the_bridges_come_from_the_baked_rooms_file_or_the_store(self):
         import gzip
         import json
         import tempfile
@@ -586,16 +587,21 @@ class Cut(unittest.TestCase):
             edges, pieces = os.path.join(folder, "edges.json.gz"), os.path.join(folder, "pieces.sqlite")
             self.assertEqual(R.look_skies(edges), {})
             self.assertEqual(R.look_skies(edges, (None,)), {})
+            self.assertEqual(R.bridges(edges), set())
             with tempfile.TemporaryDirectory(dir=folder) as world:
                 with gzip.open(os.path.join(world, "rooms.json.gz"), "wt") as handle:
-                    json.dump({"rooms": {"7": {"look_sky": "roofed", "undrawn": False}, "8": {"look_sky": "open", "undrawn": True}}}, handle)
-                self.assertEqual(R.look_skies(os.path.join(world, "edges.json.gz")), {"7": "roofed"})
+                    json.dump({"rooms": {"6": {"look_sky": "roofed", "bridge": False, "undrawn": False},
+                                         "7": {"look_sky": "roofed", "bridge": True, "undrawn": False}, "8": {"look_sky": "open", "bridge": True, "undrawn": True}}}, handle)
+                self.assertEqual(R.look_skies(os.path.join(world, "edges.json.gz")), {"6": "roofed", "7": "roofed"})
+                self.assertEqual(R.bridges(os.path.join(world, "edges.json.gz")), {"7"})
             store = Store(pieces)
             with store.tx() as tx:
-                tx.put("room_fact", "mume:7", {"id": 7, "look_sky": "open", "undrawn": False}, "test")
-                tx.put("room_fact", "mume:8", {"id": 8, "look_sky": "open", "undrawn": True}, "test")
+                tx.put("room_fact", "mume:7", {"id": 7, "look_sky": "open", "bridge": False, "undrawn": False}, "test")
+                tx.put("room_fact", "mume:8", {"id": 8, "look_sky": "open", "bridge": True, "undrawn": True}, "test")
+                tx.put("room_fact", "mume:9", {"id": 9, "look_sky": "roofed", "bridge": True, "undrawn": False}, "test")
             store.close()
-            self.assertEqual(R.look_skies(edges, (pieces,)), {"7": "open"})
+            self.assertEqual(R.look_skies(edges, (pieces,)), {"7": "open", "9": "roofed"})
+            self.assertEqual(R.bridges(edges, (pieces,)), {"9"})
 
     def test_an_opening_that_runs_into_a_void_is_lined_to_its_edge(self):
         """A way down that stays at a room's side where a void's column opens (dunland 60838): its cut edge is no loop but a chain from the
@@ -1354,6 +1360,7 @@ class SidePassage(unittest.TestCase):
 
 class HiddenFlight(unittest.TestCase):
     RISE = 3.0
+    FOOT = 0.55
 
     def pair(self, hidden=True, storey=0, piece="steps"):
         upper = R.Room("1", "Cavern", "CAVERN", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
@@ -1379,8 +1386,45 @@ class HiddenFlight(unittest.TestCase):
         built = mesh.build(StoreyField(place, 0))
         return {name: [np.asarray(part).tobytes() for part in parts] for name, parts in built.items()}
 
+    def ground_of(self, piece="steps"):
+        p, foot, head = self.pair(piece=piece)
+        f, _box, _far, _sharp = secrets.field_with(p, (("1", "down"),), StoreyField(p, 0))
+        return lambda along, across: mesh.floor_field(f, foot[0] + along, foot[1] + across, f(foot[0] + along, foot[1] + across), mesh.SEED)
+
+    def test_the_depth_is_the_laid_stairs_own(self):
+        with open(os.path.join(ROOT, "src/runtime/rooms/ground_way_builder.gd"), encoding="utf-8") as handle:
+            source = handle.read()
+        self.assertIn("const MODEL_BED: float = %s\n" % mesh.MODEL_BED, source)
+        self.assertIn("const STEP_RISE: float = %s\n" % mesh.TREAD_RISE, source)
+
+    def test_found_the_ground_lies_under_the_treads_of_the_stair_the_game_lays(self):
+        with open(os.path.join(ROOT, "tests/fixtures/hidden_flight.json"), encoding="utf-8") as handle:
+            kept = json.load(handle)
+        self.assertEqual(kept["rise"], self.RISE)
+        ground = self.ground_of()
+        for across, row in zip(kept["across"], kept["treads"], strict=True):
+            along = (np.arange(len(row)) + 0.5) / len(row) * kept["run"]
+            over = np.array(row) - self.RISE - ground(along, np.full(along.shape, -across))
+            clear = over[along > self.FOOT]
+            self.assertGreater(float(clear.min()), -0.05, across)
+            self.assertGreater(float((clear > 0.0).mean()), 0.95, across)
+
+    def test_found_the_ground_lies_under_the_treads_of_plain_steps(self):
+        ground = self.ground_of()
+        count = math.ceil(self.RISE / mesh.TREAD_RISE)
+        share = np.linspace(0.0, 1.0, 40 * count + 1)
+        tread = (np.minimum(np.floor(share * count), count - 1) + 0.5) / count
+        tops = (tread - 1.0) * self.RISE + surface_rank.offset("track")
+        for across in (-1.0, 0.0, 1.0):
+            self.assertGreater(float((tops - ground(share * 6.0, np.full(share.shape, across))).min()), 0.0, across)
+
+    def test_found_the_ground_meets_both_rooms_floors(self):
+        ground = self.ground_of()
+        for along, floor in ((-0.5, -self.RISE), (6.0 + mesh.STEP_OFF, 0.0)):
+            self.assertAlmostEqual(float(ground(np.array([along]), np.zeros(1))[0]), floor + mesh.FLOOR_OVER, delta=0.05)
+
     def test_found_its_patch_ramps_from_the_foot_to_the_head(self):
-        p, foot, head = self.pair()
+        p, foot, head = self.pair(piece="path")
         way = ("1", "down")
         self.assertEqual(secrets.wanted(p, 0), [(way,)])
         main = StoreyField(p, 0)
@@ -1410,7 +1454,7 @@ class FloorStep(unittest.TestCase):
 
     STEP = 2.0
 
-    def place(self, terrain="CAVERN", hidden=False, **scene):
+    def place(self, terrain="CAVERN", hidden=False, bridges=(), **scene):
         from tests.test_ground_ways import cave_ways
         ways = cave_ways(step=self.STEP, **scene)
         with mock.patch.object(way_lean, "lean"):
@@ -1421,13 +1465,17 @@ class FloorStep(unittest.TestCase):
         both = lambda value: {"1": value, "2": value}
         return R.load_from({"frame": "space:test", "rows": {"1": row(0.0, 0.0, "CAVERN"), "2": row(1.0, -self.STEP, terrain)}, "mine": [edge],
                             "pilot": {}, "doors": {}, "names": both({"name": "Cavern", "desc": ""}), "art": {}, "forms": both("natural"),
-                            "chambers": both(True), "trunks": {}, "tight": {}, "spans": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [],
+                            "chambers": both(True), "trunks": {}, "tight": {}, "spans": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [], "bridges": list(bridges),
                             "records": {"schema": 1, "ends": ends, "sides": {"rows": {}}}, "index": {}})
 
     def line(self, p):
         (_k, _far, foot, head), = p.passages
         t = np.linspace(0.0, 1.0, 33)
         return foot[0] + (head[0] - foot[0]) * t, foot[1] + (head[1] - foot[1]) * t, foot[2] + (head[2] - foot[2]) * t
+
+    def test_the_bridges_of_the_inputs_are_the_bridges_of_the_place(self):
+        self.assertEqual({k: r.bridge for k, r in self.place(bridges=["2"]).rooms.items()}, {"1": False, "2": True})
+        self.assertFalse(any(r.bridge for r in self.place().rooms.values()))
 
     def test_no_rib_stands_and_the_hollow_is_open_all_along_one_ramp(self):
         for terrain in ("CAVERN", sorted(R.WET_TERRAINS)[0]):

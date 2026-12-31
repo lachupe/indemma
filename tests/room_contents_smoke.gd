@@ -47,6 +47,7 @@ func run() -> void:
 	protocol_checks()
 	accessor_checks()
 	looked_checks()
+	resend_checks()
 	await feature_checks()
 	if failed:
 		print("room contents smoke FAILED")
@@ -217,6 +218,74 @@ func looked_checks() -> void:
 		+ '{"name":"torch","count":1,"text":"torch"}]}]}')
 	check((contents.looked_into(0).get("items", []) as Array).size() == 1,
 		"a state change that is no new display does not bring back what was taken")
+	contents.free()
+	link.free()
+
+func room_row(line: String, keyword: Variant, index: int, state: Dictionary = {}, name: Variant = null) -> Dictionary:
+	return {"index": index, "line": line, "name": name, "count": 1, "container": keyword != null, "keyword": keyword, "target": keyword, "state": state}
+
+func lines_in(contents: Node) -> Array[String]:
+	var result: Array[String] = []
+	for object: Dictionary in contents.objects:
+		result.append(str(object["name"]) if str(object["line"]).is_empty() else str(object["line"]))
+	return result
+
+func resend_checks() -> void:
+	const CHEST := "A wooden chest stands in the corner."
+	const TORCH := "A large torch lies here."
+	const WOLF := "The corpse of a wild wolf is lying here."
+	const BALL := "A bright ball of light is floating here."
+	var link := detached_link()
+	var contents: Node = RoomContents.new()
+	contents.classifier = ItemClassifier.new()
+	contents.listen(link)
+	var events: Array[Dictionary] = []
+	contents.container_event.connect(func(event: Dictionary) -> void: events.append(event))
+	var chest: Dictionary = room_row(CHEST, "chest", 0)
+	var torch: Dictionary = room_row(TORCH, null, 1, {}, "a large torch")
+	var opened: Dictionary = room_row(CHEST, "chest", 0, {"open": true})
+	contents.on_contents({"serverId": 7, "entered": true, "objects": [chest, torch]})
+	var body: Dictionary = contents.leave_corpse(WOLF, 7)
+	contents.on_container({"action": "look", "index": 0, "target": "chest", "result": "contents", "items": [{"name": "a gold ring", "count": 1}]})
+	check(events[-1].get("index") == 1 and contents.last_event.get("index") == 1, "a reply about the chest names the chest's place under the corpse: %s" % [events[-1]])
+	check(contents.looked_into(0).is_empty() and (contents.looked_into(1).get("items", []) as Array).size() == 1, "its contents are the chest's: %s" % [contents.looked])
+	contents.on_contents({"serverId": 7, "entered": false, "objects": [opened, torch]})
+	check(lines_in(contents) == [WOLF, CHEST, TORCH], "a state sent again takes no corpse away: %s" % [lines_in(contents)])
+	check(is_same(contents.objects[0], body) and contents.is_state(1, "open") and not contents.is_state(0, "open"), "the chest is the open one, not the corpse")
+	check((contents.looked_into(1).get("items", []) as Array).size() == 1, "and what it holds is still known")
+	contents.on_container({"action": "close", "index": 0, "target": null, "result": "ok"})
+	check(events[-1].get("index") == 1, "with no word, MMapper's row says which: %s" % [events[-1]])
+	contents.on_container({"action": "look", "index": null, "target": "corpse", "result": "contents", "items": [{"name": "a pelt", "count": 1}]})
+	check(events[-1].get("index") == 0 and str(contents.looked_into(0).get("items", [{}])[0].get("name")) == "a pelt", "a corpse MMapper has no row for is found by its word: %s" % [contents.looked])
+
+	contents.on_contents({"serverId": 7, "entered": true, "objects": [chest, torch]})
+	contents.apply_item_event({"action": "get", "item": "a large torch"})
+	contents.apply_item_event({"action": "drop", "item": "a silver ring"})
+	contents.on_contents({"serverId": 7, "entered": false, "objects": [opened, torch, room_row(BALL, null, 2)]})
+	check(lines_in(contents) == ["a silver ring", CHEST, BALL], "a dropped thing stays, a got one stays away, a new one comes: %s" % [lines_in(contents)])
+	check(contents.objects.size() == 3 and int(contents.objects[2]["index"]) == 2, "each at its own place")
+	contents.on_contents({"serverId": 7, "entered": false, "objects": [opened, torch, room_row(BALL, null, 2)]})
+	check(lines_in(contents) == ["a silver ring", CHEST, BALL], "and the same again changes nothing: %s" % [lines_in(contents)])
+	contents.on_container({"action": "look", "index": 1, "target": null, "result": "empty", "items": []})
+	check(events[-1].get("index") == null and contents.looked.is_empty(), "a row that is gone has no place: %s" % [events[-1]])
+
+	contents.on_contents({"serverId": 7, "entered": true, "objects": [room_row(WOLF, "corpse", 0)]})
+	contents.leave_corpse(WOLF, 7)
+	contents.on_container({"action": "look", "index": 0, "target": "corpse", "result": "empty", "items": []})
+	check(contents.looked.has(0) and not contents.looked.has(1), "of two of a kind the word names the one that just died: %s" % [contents.looked])
+	contents.on_contents({"serverId": 7, "entered": false, "objects": [room_row(WOLF, "corpse", 0, {"empty": true})]})
+	check(contents.objects.size() == 2 and contents.is_state(0, "empty") and not contents.is_state(1, "empty"), "and the state that follows is its own: %s" % [contents.objects])
+	contents.on_container({"action": "look", "index": -1, "target": "2.corpse", "result": "contents", "items": [{"name": "a pelt", "count": 1}]})
+	check(contents.looked.has(1), "the older one is the second: %s" % [contents.looked])
+
+	contents.on_contents({"serverId": 7, "entered": true, "objects": [chest]})
+	check(lines_in(contents) == [CHEST] and contents.looked.is_empty(), "a room display replaces everything: %s" % [lines_in(contents)])
+	contents.leave_corpse(WOLF, 7)
+	contents.on_contents({"serverId": 7, "entered": false, "objects": [torch]})
+	check(lines_in(contents) == [TORCH], "so do rows that are not the known ones: %s" % [lines_in(contents)])
+	contents.leave_corpse(WOLF, 7)
+	contents.on_contents({"serverId": 8, "entered": false, "objects": [torch]})
+	check(lines_in(contents) == [TORCH], "and another room's: %s" % [lines_in(contents)])
 	contents.free()
 	link.free()
 

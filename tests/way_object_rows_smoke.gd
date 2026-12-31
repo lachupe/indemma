@@ -22,6 +22,7 @@ func run() -> void:
 		return
 	var catalogue: MapCatalogue = opened.catalogue
 	var records: WayRecords = WayRecords.of(catalogue)
+	check_grand_stairs(records)
 	if records.side_rows.is_empty():
 		skip("data/world/ways.json.gz has no \"sides\" rows (a bake before FIX.794)")
 		return
@@ -58,7 +59,7 @@ func run() -> void:
 		if faces.values().any(func(face: Dictionary) -> bool: return TypedRead.flag(face, "falls")):
 			continue
 		for f: String in faces:
-			if WayObject.leafless(row, f):
+			if WayObject.leafless(row, f) or WayRecords.unseen(TypedRead.dict(faces, f)):
 				continue
 			var owners := owners_seen(catalogue, row, f)
 			if owners.is_empty():
@@ -124,6 +125,24 @@ func run() -> void:
 	built_sides_close(catalogue, records)
 	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, false)
 	end_test(0)
+
+func check_grand_stairs(records: WayRecords) -> void:
+	var seen: Array[String] = []
+	var changed: Array[String] = []
+	var tread: float = Grid.LEVEL_HEIGHT / WayShape.grand_turn_steps()
+	for id: String in records.rooms:
+		for direction: String in ["up", "down"]:
+			var anchor: Dictionary = records.anchor_of(id, direction)
+			if str(anchor.get("way", "")) != "winding" or not anchor.has(WayShape.REACH) or not WayShape.grand_winding(WayShape.size_of(anchor)):
+				continue
+			var reach: float = WayShape.reach_of(anchor, direction)
+			var steps: int = WayShape.grand_steps(reach)
+			seen.append("%s %s reach %.2f steps %d" % [id, direction, reach, steps])
+			if reach <= Grid.LEVEL_HEIGHT and steps != WayShape.grand_turn_steps() or reach / steps > tread * 1.5:
+				changed.append(seen[-1])
+	print("way_object_rows_smoke: grand stair ends: %s" % ", ".join(seen))
+	check(not seen.is_empty(), "the map has grand stairs")
+	check(changed.is_empty(), "a grand stair within one storey keeps one turn and a taller one adds turns: %s" % [changed])
 
 func gate_models_hang(catalogue: MapCatalogue, records: WayRecords, holder: Node3D, doors: Node) -> void:
 	var models := TypedRead.dict(JsonFile.fixed(HouseKitCrown.PATH), "gate_models")

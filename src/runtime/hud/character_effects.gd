@@ -92,7 +92,7 @@ func refresh() -> void:
 					(button as HudStyle.LiveTip).say(source.about_words(key))
 		else:
 			button.disabled = source.waiting(key) or not source.can_cast(key)
-			button.modulate = ModeLetters.waiting_fade(source.waiting(key))
+			button.modulate = HudStyle.fade(HudStyle.HELD_ALPHA if source.waiting(key) else 1.0)
 			var hint: String = source.hint_of(key)
 			var remaining: String = source.countdown_words(key)
 			KeyHints.set_hint(button, hint if remaining.is_empty() else hint + " · " + remaining)

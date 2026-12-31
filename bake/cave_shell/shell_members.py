@@ -39,8 +39,8 @@ def reads_change(tx, kind, key, since):
 
 def frame_walk(table, map_path=None):
     """(the map's rooms, [the frames the shell bakes (step.wave_frames()), in the waves' order], an iterator of (frame, {id: Room}) of
-    those with rows, rooms.frame_rooms()) from this bake's edge table."""
-    from bake.cave_shell import masonry, step
+    those with rows, rooms.frame_rooms(), isles.withheld()) from this bake's edge table."""
+    from bake.cave_shell import isles, masonry, step
     from bake.cave_shell import rooms as room_data
     resolved_map = map_path or room_data.default_map()
     names = room_data.read_map(resolved_map)
@@ -53,22 +53,36 @@ def frame_walk(table, map_path=None):
         for frame in frames:
             rows = (table.get("frames", {}).get(frame) or {}).get("rooms")
             if rows:
-                yield frame, room_data.frame_rooms(table, rows, names, pilot, forms, chambers)
+                yield frame, isles.withheld(frame, room_data.frame_rooms(table, rows, names, pilot, forms, chambers), pilot)
 
     return names, frames, walk()
 
 
-def members(table, map_path=None):
-    """({room: {"frame", "way"}} of every room the cave shell draws, [the frames it bakes]) of frame_walk()."""
+def members(table, map_path=None, opened=None):
+    """({room: {"frame", "way"}} of every room the cave shell draws, [the frames it bakes]) of frame_walk(). `opened`: a dict that takes
+    {frame: the faces the shell stands open into} (isles.opened())."""
+    from bake.cave_shell import isles, step
     from bake.cave_shell import rooms as room_data
     from bake.cave_shell import tight_ways
     from bake.shared.cave_way_size import way_radius
     tight = tight_ways.tight_rooms(map_path or room_data.default_map())
     _names, frames, walked = frame_walk(table, map_path)
     out = {}
+    with open(step.PILOT) as handle:
+        pilot = json.load(handle)
     for frame, rooms in walked:
+        faces = isles.opened(rooms, pilot) if opened is not None else []
+        if faces:
+            opened[frame] = faces
         out.update((k, {"frame": frame, "way": way_radius(k in tight)} | ({"way": r.way, "passage": r.passage} if r.passage else {})) for k, r in rooms.items() if r.shell)
     return out, frames
+
+
+def stood(rooms):
+    """{frame: its isle rooms} (isles.stood()) of members()' rooms."""
+    from bake.cave_shell import isles, step
+    with open(step.PILOT) as handle:
+        return isles.stood(rooms, json.load(handle))
 
 
 def ice_floors(table, map_path=None) -> set:
@@ -81,28 +95,41 @@ def ice_floors(table, map_path=None) -> set:
     return out
 
 
-def record(rooms, frames):
+def record(rooms, frames, stood=None, opened=None):
+    """`stood`: stood()'s, or None for a record of none. `opened`: members()'."""
     out = {"rooms": sorted(rooms, key=lambda k: (len(k), k)), "frames": list(frames)}
+    isle = sorted((k for held in (stood or {}).values() for k in held), key=lambda k: (len(k), k))
+    if isle:
+        out["isles"] = isle
+    faces = sorted(face for held in (opened or {}).values() for face in held)
+    if faces:
+        out["open"] = faces
     passages = {k: float(row["passage"]) for k, row in sorted(rooms.items()) if row.get("passage")} if isinstance(rooms, dict) else {}
     return out | ({"passages": passages} if passages else {})
 
 
 def shell_record(edges_path, map_path=None):
-    """{"rooms": the rooms the cave shell draws, sorted, "frames": the frames it bakes in the waves' order} of members()."""
+    """{"rooms": the rooms the cave shell draws, sorted, "frames": the frames it bakes in the waves' order, "isles": the rooms it stands
+    round, where a frame has any, "passages" where told, "open": the faces it stands open into, where any} of members()."""
     from bake.shared import world_io
-    return record(*members(world_io.edge_table(edges_path), map_path))
+    opened = {}
+    rooms, frames = members(world_io.edge_table(edges_path), map_path, opened)
+    return record(rooms, frames, stood(rooms), opened)
 
 
-def put(tx, rooms, frames):
+def put(tx, rooms, frames, stood=None, opened=None):
     from bake.ways import way_records
     way_records.put_kind(tx, ROOM, rooms, BY)
-    return way_records.put_kind(tx, FRAME, {fid: {"order": at} for at, fid in enumerate(frames)}, BY)
+    stood, opened = stood or {}, opened or {}
+    return way_records.put_kind(tx, FRAME, {fid: {"order": at} | ({"isles": stood[fid]} if fid in stood else {}) | ({"open": opened[fid]} if fid in opened else {})
+                                            for at, fid in enumerate(frames)}, BY)
 
 
 def record_of(tx):
     """The shell's record as the pieces hold it: {"rooms", "frames"} as shell_record()."""
     frames = tx.all(FRAME)
-    return record(tx.all(ROOM), sorted(frames, key=lambda fid: frames[fid]["order"]))
+    isle, open_into = ({fid: row[name] for fid, row in frames.items() if name in row} for name in ("isles", "open"))
+    return record(tx.all(ROOM), sorted(frames, key=lambda fid: frames[fid]["order"]), isle, open_into)
 
 
 def rooms_of(tx):
@@ -125,10 +152,11 @@ def read(store_path):
 
 
 def put_step(store, table, map_path=None):
-    rooms, frames = members(table, map_path)
+    opened = {}
+    rooms, frames = members(table, map_path, opened)
     with store.tx() as tx:
         before = dict(tx.puts)
-        after = put(tx, rooms, frames)
+        after = put(tx, rooms, frames, stood(rooms), opened)
     return len(rooms), len(frames), {k: after[k] - before.get(k, 0) for k in after}
 
 

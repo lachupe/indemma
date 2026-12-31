@@ -542,12 +542,6 @@ func jump_to_latest() -> void:
 		bar.value = maxf(bar.min_value, bar.max_value - bar.page)
 	_sync_controls()
 
-func _exit_tree() -> void:
-	send_command = Callable()
-	send_query = Callable()
-	run_command = Callable()
-	feed = null
-
 func _send(command: String) -> bool:
 	return send_command.is_valid() and TypedRead.flag_of(send_command.call(command), false)
 
@@ -605,6 +599,8 @@ func rebuild() -> void:
 		var line: String = prefix + body_bb
 		if bool(entry.get("enemy", false)):
 			line = "[color=%s]%s[/color]" % [enemy_hex, line]
+		elif ch == CommsFeed.SYSTEM:
+			line = "[color=%s]%s[/color]" % [dim_hex, line]
 		formatted.append(line)
 	log_view.scroll_following = not scroll_locked
 	log_view.text = EmoteMarks.pictured("\n".join(formatted), log_view.get_theme_font_size("normal_font_size") + 4)

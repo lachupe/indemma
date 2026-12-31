@@ -1020,6 +1020,8 @@ meshy-icons/Fornost_Citadel.glb
 meshy-icons/Fornost_Citadel_Image_0.jpg
 meshy-icons/Fornost_Square_Well.glb
 meshy-icons/Fornost_Square_Well_Image_0.jpg
+meshy-icons/Goblin_Town_Wolfs_Gate_Leaned.glb
+meshy-icons/Goblin_Town_Wolfs_Gate_Leaned_Image_0.jpg
 meshy-icons/Goblin_Town_Wolfs_Gate_Leaves.glb
 meshy-icons/Goblin_Town_Wolfs_Gate_Leaves_Image_0.jpg
 meshy-icons/Hollow_Oak_Trunk_Fallen_Span.glb
@@ -1872,6 +1874,8 @@ meshy-singles-b/Single_Bones_Heap.glb
 meshy-singles-b/Single_Bones_Heap_Image_0.jpg
 meshy-singles-b/Single_Cart_Weathered.glb
 meshy-singles-b/Single_Cart_Weathered_Image_0.jpg
+meshy-singles-b/Single_Counter_Bar_Timber.glb
+meshy-singles-b/Single_Counter_Bar_Timber_Image_0.jpg
 meshy-singles-b/Single_Driftwood_Bough.glb
 meshy-singles-b/Single_Driftwood_Bough_Image_0.png
 meshy-singles-b/Single_Gate_Ruined_Carved.glb

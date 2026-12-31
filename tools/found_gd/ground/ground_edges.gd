@@ -268,7 +268,7 @@ static func blend_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String)
 		return -1
 	var kind: int = ground_type(catalogue, id)
 	var street: bool = kind == GroundKinds.PAVING and catalogue.field(id, "terrain", "") == "CITY" \
-		and not MapPresentation.is_indoor(catalogue, overlay, id)
+		and not MapPresentation.is_indoor(catalogue, overlay, id) and not catalogue.layout.is_bridge(id)
 	if not (kind in GroundKinds.BLENDED_TYPES or street) or catalogue.layout.undrawn(id) \
 			or SkyRule.on(catalogue, overlay).look_sky(id) != SkyRule.OPEN:
 		return -1
