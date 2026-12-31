@@ -6,7 +6,10 @@ priority: "P3"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No furniture step over 12 ms in the named rooms"}
+topic_plan: "self"
+fast_check: "hung_rock_smoke, props_placed_smoke"
+deep_check: "landing gate and the piece probe"
 ---
 
 # PERF.321 — Single furniture steps that still take longer than 12 ms
