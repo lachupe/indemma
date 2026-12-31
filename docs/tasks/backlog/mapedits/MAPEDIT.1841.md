@@ -10,6 +10,7 @@ request_id: "b978d07a12c8510e8d8ccf674289f0d1"
 requested_at: "2026-12-31T15:27:50Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+review: {"reviewer": "cove reviewer (fresh)", "model": "opus", "day": "2026-12-31", "sha": "bde11ecdcfdb", "verdict": "land", "check": ["test_frame_land.py", "crowd_smoke"], "remaining": "bake; then look at 1714 (sign post, boat seller, arrivals, dropped items), 60181 north, 5406", "source": "<storage>/topics/town-reports-1231/REVIEW-cove.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1841 — this rooms here are too square
@@ -131,3 +132,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1841.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-31 · bde11ecdcfdb · cove reviewer (fresh)
+
+- reviewer: cove reviewer (fresh)
+- model: opus
+- day: 2026-12-31
+- sha: bde11ecdcfdb
+- verdict: land
+- check: test_frame_land.py, crowd_smoke
+- remaining: bake; then look at 1714 (sign post, boat seller, arrivals, dropped items), 60181 north, 5406
+- source: <storage>/topics/town-reports-1231/REVIEW-cove.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
