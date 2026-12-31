@@ -1636,13 +1636,14 @@ def own_treads(piece_key, way_key):
     return piece_key == "steps:" + way_key
 
 
+def laid_together(result, world, by_key):
+    return stretches.edges_of(by_key, result["pieces"]), rim.together(world, result.get("rims") or {}, stretches.drawn_together(world, result.get("inside")))
+
+
 def verify(result, world, edges, doc, ground, support=None, beside=()):
-    """T1, T3, T7, T8, T12 (foot_course.standing()) over the placed pieces; appends to result["failures"] and result["warnings"]. T1 reads `support` where run() was given one.
-    T3 holds `beside` too (run()'s: another pass's corridors on this layer), each row in result["beside_checks"] with the keys it lets stand
-    here (side_frames.ways_doc() joins them to that pass's row)."""
     fails, warn = result["failures"], result.setdefault("warnings", Counter())
     keys, ps, c = flat(result); edge_of = {e["key"]: e for e in edges}
-    laid_by, together = stretches.edges_of(edge_of, result["pieces"]), rim.together(world, result.get("rims") or {}, stretches.drawn_together(world, result.get("inside")))
+    laid_by, together = laid_together(result, world, edge_of)
     for key, spans in sorted(stretches.owners(world["rooms"], laid_by, result["pieces"], together, result.get("joined")).items()):
         fails.setdefault("T10", []).append((key, "doubled:" + ",".join("%.2f-%.2f" % s for s in spans)))
     for key, spots in sorted(stretches.slot_doubles(laid_by, result["pieces"], together).items()):
@@ -1658,11 +1659,12 @@ def verify(result, world, edges, doc, ground, support=None, beside=()):
             fails.setdefault("T11", []).append((key, why))
     if len(ps):
         along = np.array([p.role.startswith("kit_") or p.mesh in ALONG_MESHES for p in ps], bool)
+        tiled = np.array([p.role in sk.TILED for p in ps], bool)
         grounds = [(ground if support is None else support).of(k) for k in keys]
         found = []
         for stands in {id(g): g for g in grounds}.values():
             idx = np.nonzero(np.array([grounds[e] is stands for e in c["edge"]], bool))[0]
-            bad = piece_footing.check_footing(stands, *(c[k][idx] for k in ("x", "y", "z", "r", "h", "bhi", "hero", "lift", "yaw")), along[idx])
+            bad = piece_footing.check_footing(stands, *(c[k][idx] for k in ("x", "y", "z", "r", "h", "bhi", "hero", "lift", "yaw")), along[idx], tiled[idx])
             found += [(int(idx[i]), n, name) for n, name in enumerate(("band", "hero_bury", "overhang")) for i in bad[n]]
         for i, _, name in sorted(found, key=lambda f: (f[1], f[0])):
             fails["T1"].append((keys[c["edge"][i]], name))

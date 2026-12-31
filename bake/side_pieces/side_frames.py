@@ -200,11 +200,23 @@ def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset(), under=()):
     ground = sp.Ground(grid.astype(np.float32), west, north, wide, deep, PER)
     ground.closed = closed if closed.any() else None
     ground.beneath = beneath
+    ground.level = level_floors(rooms, land, px, py)
     ground.covered = (grid == spread) & ~np.isnan(beneath) & (spread > beneath)
     ground.per_room = {rid: (room_points(r["rect"], px, py), r["floor"]) for rid, r in rooms.items()}
     ground.land_wet = wet
     ground.land = sp.Ground(lies.astype(np.float32), west, north, wide, deep, PER) if land is not None else ground
     return ground
+
+
+def level_floors(rooms, land, px, py):
+    from bake.inputs import hillside_spec
+    hill = hillside_spec.Hillside(land.hillside) if land is not None and land.hillside is not None else None
+    level, sloped = (np.zeros((len(py), len(px)), bool) for _ in range(2))
+    for rid, room in rooms.items():
+        x0, y0, x1, y1 = room["rect"]
+        at = np.ix_((py >= y0) & (py <= y1), (px >= x0) & (px <= x1))
+        (sloped if hill is not None and hill.holds(rid) else level)[at] = True
+    return level & ~sloped
 
 
 def floors_beside(ground, rids):
@@ -842,7 +854,9 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     for key, (ps, span, _look) in planks.items():
         result["pieces"][key], result["line_spans"][key] = ps, span
     under = way_mouths.cut(result["pieces"], world, base, frame_rooms, edges_of)
-    result["foot"] = foot_course.lay(result["pieces"], world, [*chosen, *own])
+    laid_by, together = sp.laid_together(result, world, edge_of)
+    result["foot"] = foot_course.lay(result["pieces"], world, [*chosen, *own],
+                                     lambda key, other: key in laid_by and other in laid_by and together(laid_by[key], laid_by[other]))
     result = sp.verify(result, world, [e for e in chosen if result["pieces"].get(e["key"]) or e.get("kind") not in WAY_KINDS + ("open",)], doc, ground, footing, beside)
     result["under_ways"], result["over_ways"] = under, way_mouths.still_across(result.get("over_ways") or {}, under)
     result["entrances"] = {k: v for k, v in (result.get("entrances") or {}).items() if k in kit | ways and result["pieces"].get(k)}
