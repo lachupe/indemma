@@ -28,22 +28,17 @@ Fact and owner: `src/runtime/world/room_occupants_bodies.gd`, redraw_all(). A pr
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+creature_entrances_smoke (its new checks fail without the fix), demo_studio_smoke, riding_smoke, scripts_compile_smoke, architecture_smoke; `tools/quick_gate.sh --landing`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Two throwaway probes on the demo studio traced it step by step; review in storage/topics/hardening-1230/review-2456.md.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-31
+Commit: 6ef85413dc14b2850dc0c12f09bd39dc7c7e1c51 on fix/newcomer-redrawn-1231
+Implemented: redraw_all() tells the room that the body came, as give_bodies() does.
+Validation: 5 of 5 smokes and the landing gate passed at 6ef85413dc; the test alone fails on main. Not seen in a live game.
+Next action: land; no bake
+Blockers / unverified: none
