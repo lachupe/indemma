@@ -1,7 +1,7 @@
 ---
 id: "FIX.2385"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,11 +11,11 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "roof smoke and focused Python tests"
 deep_check: "stills of 11567 and 17860 beside a slate roof"
-implementers: ["bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
 landed: "4273a9e73c41 2026-12-30"
 landed_work: "d5d6f76ccbc6"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+implementers: ["bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "land", "check": ["roof_dome_smoke", "variance_smoke"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "4273a9e73c41 2026-12-30", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+closed: "2026-12-31"
 ---
 
 # FIX.2385 — Flat stone roofs are a bare beige slab without any stone surface
@@ -52,3 +52,14 @@ Capture rooms: 11567 17860. Built on fix/stone-roof-surface-1230 @ 4273a9e73c (H
 ## Note 2026-12-30
 
 Second review: opening one roof cannot open others. After it: the slab edge beside a tower cell closed, test list row added. Known limit, as on kit roofs: no snow and no wet look on this stone. Smokes and pictures running.
+
+## Independent review 2026-12-31 · 7905a77fa8 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 7905a77fa8
+- verdict: land
+- check: roof_dome_smoke, variance_smoke
+- source: <storage>/topics/bugfixing-1230/review-357.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
