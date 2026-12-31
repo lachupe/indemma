@@ -75,3 +75,7 @@ Not done, not to land yet. Cause: a found rock leaf in a cave shell arch wore th
 - source: <storage>/topics/bugfixing-1230/review-351.md
 - holders: Reviews (Antigravity)
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Leaf tone built for the next bake
+
+Code on fix/leaf-tone-bake-1231 (from fix/land-bake-b-1231), not run: no test, Godot or bake. The tone check in tests/heap_door_smoke.gd needs a world baked with tones. Still open, a separate proposal not built: the dark slits above the stone lie above the door's clear height (likely the shell's lintel or reveal); proposed cure is an arch lining closed down to the clear height, after measuring the shell's cross-section.
