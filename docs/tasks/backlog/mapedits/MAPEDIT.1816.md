@@ -13,13 +13,13 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-stage: "handed-over"
-branch: "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617"
-worktree: "mume3d-me-rvfront"
-stage_note: "ready for coordinator; one joined bake branch"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-rvfront", "branch": "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617", "started": "2026-12-31T03:33:59Z"}
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "f87690a67edf", "verdict": "land", "check": ["test_house_parts_winding.py", "test_lorien_rooms.py", "texture_stream_smoke"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
+stage: "handed-over"
+branch: "mapedit/lorien-stones-1231@f87690a67edf840c7a3e3e2d9df80c0d790d215d"
+worktree: "mume3d-me-rvfront"
+stage_note: "ready for coordinator"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-rvfront", "branch": "mapedit/lorien-stones-1231@f87690a67edf840c7a3e3e2d9df80c0d790d215d", "started": "2026-12-31T06:09:55Z"}
 ---
 
 # MAPEDIT.1816 — not the best model, what is also strange, it changes from plasticy look to a bit refined and then ba
