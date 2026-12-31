@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
 request_id: "574f02d22479a81cdf81d35b3c7d4a23"
 requested_at: "2026-12-30T00:13:43Z"
 reporter: "86c4c606"
@@ -16,7 +16,11 @@ fast_check: "hud_smoke"
 deep_check: "tools/quick_gate.sh --landing"
 landed: "7880b9580656 2026-12-30"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-review: {"reviewer": "indemma-reviewer (fresh, ab6bdc2a)", "day": "2026-12-31", "sha": "3d085652f2cc", "verdict": "land", "check": ["fight_prompt_smoke"], "source": "storage/topics/hardening-1230/review-1790.md", "landed": "7880b9580656 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+stage: "handed-over"
+branch: "fix/fight-hp-number-1231"
+worktree: "mume3d-hs-pics"
+stage_note: "reviewed LAND; gate PASSED; 10 of 10 smokes; pictures seen"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-pics", "branch": "fix/fight-hp-number-1231", "started": "2026-12-31T03:50:51Z"}
 ---
 
 # MAPEDIT.1790 — the HP number is not very recognisable
