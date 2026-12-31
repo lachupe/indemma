@@ -168,3 +168,7 @@ Blockers / unverified: the heights in a real solve, the banks' look from inside 
 ## Note 2026-12-31
 
 31 Dec, measured on main 96c9af9449: still so: 9 of 54 listed crossings lie more than 4.6 under the lowest way. Detail: storage/topics/bugfixing-1230/w12-water.md.
+
+## Note 2026-12-31
+
+31 Dec: on today's code, fix/1400-canyon-crossing-0101 @ 33223a8a3a (53 Python modules green; no bake). Findings and room table: storage/topics/bugfixing-1230/old2-1400.md. NOT in the next-bake branch: the new check canyon_walks is not proven against a real solve and would stop a package at 7y. Bugfixing's choice from the rooms' words, for Mapedits to confirm: 5869 stays the canyon's lowest point but walkable (2.0 to 2.4 under 5870), 111461 as deep as its walks allow; NC.3, NC.4 and HS.1030 out with it. Greenway itself (120469) already stands at 8.8 on main by those hand lines.
