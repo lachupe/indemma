@@ -90,8 +90,7 @@ var relayed_unread: Dictionary[String, int] = {}
 
 var actions: ActionModel = null
 var _facts_due: bool = false
-var friends := FriendRules.new()
-var _friends_store: ProfileStore
+var sides := FightSides.new()
 var skills: KnownSkills = null
 var flee_marks := FleeMarks.new()
 var track_marks := TrackMarks.new()
@@ -117,7 +116,7 @@ var _char_items: CharItemsScript
 const LINK_WAIT: String = "The connection to MUME waits until the shaders are ready. It is made by itself."
 const LINE_WAIT: String = "Not sent: logging in to MUME waits until the shaders are ready."
 const DOOR_FLAGS: Dictionary[String, String] = {"NO_PICK": "no_pick", "NO_BASH": "no_bash", "NO_BREAK": "no_break", "NO_BLOCK": "no_block"}
-var _friends_profile: Dictionary = {}
+var _sides_profile: Dictionary = {}
 const ORDER_LINES: Dictionary[String, String] = {"none-here": "You have no loyal subjects here.",
 	"asleep": "In your dreams, or what?"}
 
@@ -241,6 +240,53 @@ func setup_link() -> void:
 				or (readers.text_reader != null and readers.text_reader.holds(entry))
 		readers.skill_intel.people_read.connect(func(list: PlayerList, _source: String) -> void:
 			commands.note_people(list.names()))
+	if readers.dialog_queries != null:
+		ports.ui.add_node(readers.dialog_queries)
+		readers.dialog_queries.gate = ports.session.gate
+		readers.dialog_queries.tracking_source = func() -> bool:
+			return (readers.track != null and readers.track.tracking) \
+				or (readers.skill_intel != null and TypedRead.flag(readers.skill_intel.hunting, "active"))
+		readers.dialog_queries.pager_active_source = func() -> bool:
+			return readers.text_reader != null and readers.text_reader.pager_active
+		readers.dialog_queries.terminal_busy_source = func() -> bool:
+			return (readers.text_reader != null and readers.text_reader.awaiting_reply()) \
+				or (readers.skill_intel != null and readers.skill_intel.awaiting_reply())
+		readers.dialog_queries.terminal_dispatcher = func(query: DialogQuery) -> bool:
+			return sink.send_dialog_query(query, query.echo_line)
+		PackageRouter.of(ports.session.link_now()).on(Protocol.ROOM_INFO, func(_pkg: String, _payload: Variant) -> void:
+			readers.dialog_queries.invalidate_room())
+		if readers.text_reader != null:
+			readers.text_reader.pager_changed.connect(func(active: bool, _p: String, _pct: int, _n: bool) -> void:
+				readers.dialog_queries.on_pager_changed(active))
+			readers.text_reader.reply_completed.connect(func(_s: String, _sec: String, _k: String, owner: DialogQuery) -> void:
+				if owner != null:
+					readers.dialog_queries.complete_for_reader("text_reader", owner, true))
+			readers.text_reader.action_acknowledged.connect(func(_s: String, _sec: String, _text: String) -> void:
+				readers.dialog_queries.complete_for_reader("text_reader", null, true))
+			readers.text_reader.reply_expired.connect(func(_s: String, _sec: String) -> void:
+				readers.dialog_queries.complete_for_reader("text_reader", null, false, "timeout"))
+			readers.text_reader.cleared.connect(func() -> void:
+				readers.dialog_queries.clear_reader("text_reader")
+				for kind: String in ["global_board", "room_board", "help_subjects", "local_map", "local_weather", "world_map", "world_weather"]:
+					readers.dialog_queries.invalidate_kind(kind))
+			readers.text_reader.global_unread_changed.connect(func(_counts: Dictionary) -> void:
+				readers.dialog_queries.invalidate_kind("global_board"))
+			readers.text_reader.room_board_changed.connect(func(_a: bool, _l: String, _t: String, _k: String) -> void:
+				readers.dialog_queries.invalidate_kind("room_board"))
+		if readers.skill_intel != null:
+			readers.skill_intel.reply_finished.connect(func(_mode: String, ok: bool, owner: DialogQuery) -> void:
+				if owner != null:
+					readers.dialog_queries.complete_for_reader("skill_intel", owner, ok, "" if ok else "timeout"))
+			readers.skill_intel.cleared.connect(func() -> void:
+				readers.dialog_queries.clear_reader("skill_intel")
+				for kind: String in ["who", "where", "whois", "quests", "achievements"]:
+					readers.dialog_queries.invalidate_kind(kind))
+		if readers.skills != null:
+			readers.skills.changed.connect(func() -> void:
+				if readers.skills.known:
+					readers.dialog_queries.mark_fresh_kind("skills")
+				else:
+					readers.dialog_queries.invalidate_kind("skills"))
 	if readers.track != null:
 		ports.ui.add_node(readers.track)
 		readers.track.listen(ports.session.link_now())
@@ -274,6 +320,8 @@ func setup_link() -> void:
 	sink.player_sent = auto_gate.player_sent
 	auto_gate.reading_source = quiet.reading
 	quiet.gate = auto_gate
+	auto_gate.question_asked.connect(quiet.drop_waiting)
+	auto_gate.question_asked.connect(navigator.stop_for_question)
 	console.set_source(important_log, &"line_added", "log")
 	important_log.availability_changed.connect(console.use_log)
 	console.use_log(important_log.available())
@@ -309,12 +357,9 @@ func setup_link() -> void:
 		func(id: String) -> MapRoomView: return ports.map.window().view_of(id),
 		func(id: String) -> Vector3: return ports.map.window().center(id),
 		occupants.way_point)
-	hud.info.track_requested.connect(func() -> void:
-		if actions == null or actions.press(&"track"):
-			sink.send("track"))
-	sync_track_affordance()
 	ports.ui.add_node(stat_request)
 	stat_request.reader = quiet
+	stat_request.carried = readers.char_items
 	stat_request.listen(ports.session.link_now())
 	ports.ui.add_node(teleport_look)
 	teleport_look.reader = quiet
@@ -379,6 +424,8 @@ func setup_link() -> void:
 	if readers != null and readers.pk_switch != null:
 		hud.bind_pk(readers.pk_switch)
 		tutorial_offers.bind_pk(readers.pk_switch, hud)
+	if readers != null:
+		hud.bind_items(char_items(), readers.room_contents, readers.room_objects.fixed)
 	PackageRouter.of(ports.session.link_now()).on(Protocol.MMAPPER_COMM_GROUP, on_group_tell)
 	setup_actions(gate)
 	ports.ui.add_node(combat_camera)
@@ -402,11 +449,13 @@ func setup_link() -> void:
 	ports.ui.login_dialog().back_pressed.connect(func() -> void: ports.session.link_now().close())
 	hud.gate.login_form_wanted.connect(back_to_login_form)
 	hud.add_popup(ports.ui.login_dialog())
+	hud.link.quality.silence_changed.connect(on_silence)
 	lifecycle.on_session_state(SessionLifecycle.Stage.LOGIN, on_login_state)
 	ports.ui.set_account_screen(AccountScreenScript.new())
 	ports.ui.account_screen().bind(PackageRouter.of(ports.session.link_now()), sink.send, func() -> bool:
 		return sink.driving() and not account_gated())
 	ports.ui.account_screen().note = sink.note_auto
+	ports.ui.account_screen().asking = ports.session.gate.question_open
 	ports.ui.account_screen().tell = func(words: String) -> void: sink.notice.call(words, CommandSink.AMBER)
 	ports.ui.account_screen().profile_of = profiles_controller.profile_name_for
 	ports.ui.account_screen().last_played = profiles_controller.last_played_character
@@ -434,21 +483,12 @@ func setup_link() -> void:
 		var readable: String = AnsiText.folded(text)
 		var hiding: bool = source in ["mud", "simulated-output"] and readers != null \
 			and ((readers.skill_intel != null and readers.skill_intel.hides_transcript()) \
-				or (readers.text_reader != null and readers.text_reader.hides_transcript()))
+				or (readers.text_reader != null and readers.text_reader.hides_transcript())) \
+			and not (go_ahead and TextReaderState.is_lone_line(text))
 		if hiding:
-			if go_ahead and ExamineCapture.is_prompt(AnsiText.plain(text)):
-				var cut: int = text.rfind("\n")
-				if cut >= 0:
-					var body_part: String = text.substr(0, cut + 1)
-					var prompt_part: String = text.substr(cut + 1)
-					if not body_part.is_empty():
-						console.write(body_part, false, AutoCommands.TAG)
-					if not prompt_part.is_empty():
-						console.write(prompt_part, true, "mud")
-				else:
-					console.write(text, true, "mud")
-			else:
-				console.write(text, go_ahead, AutoCommands.TAG)
+			for part: Dictionary in DialogQueries.split_mixed_terminal_chunk(text, go_ahead):
+				var answers_itself: bool = TypedRead.flag(part, "prompt") and console.ends_at_prompt()
+				console.write(TypedRead.text(part, "text"), TypedRead.flag(part, "go_ahead"), AutoCommands.TAG if answers_itself else TypedRead.text(part, "kind"))
 		else:
 			console.write(text, go_ahead)
 		if source in ["mmapper", "simulated-output"]:
@@ -457,6 +497,8 @@ func setup_link() -> void:
 		hear_text(readable)
 		if source in ["mud", "simulated-output"]:
 			if readers != null:
+				if readers.dialog_queries != null:
+					readers.dialog_queries.note_activity()
 				readers.feed_terminal(readable, go_ahead)
 			if commands != null:
 				commands.engine.hear_output(readable, go_ahead, ports.session.link_now().terminal_places)
@@ -526,8 +568,8 @@ func _on_console_link(kind: String, payload: String) -> void:
 		"reader":
 			for feature: Node in ports.ui.features:
 				var script: Script = feature.get_script()
-				if script != null and script.resource_path.get_file() == "text_dialogs.gd" and feature.has_method("open_news_section"):
-					feature.call("open_news_section", payload)
+				if script != null and script.resource_path.get_file() == "text_dialogs.gd" and feature.has_method("open_reader_link"):
+					feature.call("open_reader_link", payload)
 					return
 		"tell":
 			if not payload.is_empty():
@@ -581,6 +623,8 @@ func setup_log_settings() -> void:
 	log_settings.region = hud.full_dialog_region
 	log_settings.full_screen = func() -> bool: return hud.full_transcript
 	log_settings.set_full_screen = hud.set_full_transcript
+	log_settings.auto_sized = hud.auto_sized
+	log_settings.set_auto_sized = hud.set_auto_sized
 	log_settings.reported.connect(func(text: String) -> void: console.write_notice(text))
 	log_settings.changed.connect(ports.ui.remember_settings)
 	hud.mount(log_settings, Hud.Mount.OVERLAY, log_settings.close)
@@ -610,7 +654,7 @@ func setup_group_window() -> void:
 func setup_actions(gate: SessionGate) -> void:
 	actions.load_rules()
 	actions.load_ranking()
-	setup_friends()
+	setup_sides()
 	hud.bind_actions(actions, gate)
 	hud.stats.badges.bind_actions(actions)
 	hud.modes.bind_actions(actions)
@@ -635,25 +679,19 @@ func setup_actions(gate: SessionGate) -> void:
 	skills.changed.connect(queue_facts)
 	update_facts()
 
-func setup_friends() -> void:
-	friends.load_rules()
-	friends.database = mob_db
-	combat.friends = friends
-	friends.changed.connect(queue_facts)
-	friends.marked.connect(save_friends)
+func setup_sides() -> void:
+	sides.load_rules()
+	sides.database = mob_db
+	combat.sides = sides
+	sides.changed.connect(queue_facts)
 	vitals.status_changed.connect(update_side)
 	profiles_controller.follow_profiles()
-	open_friends(ports.session.profiles(), ports.session.profile())
+	open_sides(ports.session.profiles(), ports.session.profile())
 
-func open_friends(store: ProfileStore, profile: Dictionary) -> void:
-	_friends_store = store
-	_friends_profile = profile
-	friends.hand = ProfileFriends.list_of(profile)
+func open_sides(_store: ProfileStore, profile: Dictionary) -> void:
+	_sides_profile = profile
 	update_side()
 	queue_facts()
-
-func save_friends() -> void:
-	ProfileFriends.save(_friends_store, _friends_profile, friends.hand)
 
 func update_side() -> void:
 	var table: ProfileRaces = ports.session.race_table() as ProfileRaces
@@ -663,22 +701,15 @@ func update_side() -> void:
 			if race.is_empty() and not word.is_empty():
 				race = table.race_for_mume(word)
 	if race.is_empty():
-		race = str(_friends_profile.get("race", ""))
+		race = str(_sides_profile.get("race", ""))
 	var side: String = str(table.race(race).get("side", "")) if table != null and not race.is_empty() else ""
 	if side.is_empty():
-		side = str(_friends_profile.get("side", ""))
-	friends.set_side(side)
+		side = str(_sides_profile.get("side", ""))
+	sides.set_side(side)
 
 func take_beckon(event: Dictionary) -> void:
 	if str(event.get("social", "")) == "beckon" and str(event.get("target", "")) == "you":
 		group.following.beckon(str(event.get("actor", "")))
-
-func warn_typed(text: String) -> void:
-	var words: String = friends.typed_warning(text, room_chars, group, combat.targets.opponent_id())
-	if not words.is_empty():
-		hud.notice().say(words, TYPED_WARNING_SECONDS)
-
-const TYPED_WARNING_SECONDS: float = 4.0
 
 func queue_facts() -> void:
 	if _facts_due:
@@ -834,7 +865,7 @@ func on_combat_event(element: Dictionary) -> void:
 	hud.reaction_places.tell(XmlStream.text(element), Reactions.FIGHT_LINE)
 
 func on_group_changed() -> void:
-	RoomOccupantsParty.party_changed(occupants)
+	occupants.later(LateWork.PARTY, RoomOccupantsParty.party_changed.bind(occupants), true)
 
 const MEMBER_FIGURE_FIELDS: PackedStringArray = ["mapid", "label", "name", "type"]
 
@@ -847,10 +878,6 @@ func feed_minimap_tracks() -> void:
 	if hud == null or hud.minimap == null:
 		return
 	hud.minimap.show_tracks(readers.track.map_snapshot() if readers != null and readers.track != null else {})
-
-func sync_track_affordance() -> void:
-	if hud != null and hud.info != null:
-		hud.info.set_can_track(sink.driving() and ports.session.game_away().is_empty())
 
 func on_member_updated(id: int, member: Dictionary, changed: PackedStringArray) -> void:
 	if "name" in changed or "type" in changed:
@@ -1081,7 +1108,6 @@ func run_line(text: String, echo: bool = true) -> void:
 		verb.run.call(text)
 		return
 	var word: String = text.strip_edges().to_lower()
-	warn_typed(text)
 	if STEP_WORDS.has(word) and ports.session.game_away().is_empty():
 		step_cautions.warn(str(STEP_WORDS[word]), vitals, world_clock)
 	if door_state() != null:
@@ -1180,16 +1206,17 @@ func install_sink() -> void:
 		func(text: String) -> void: walking.move_sent(text),
 		func(text: String) -> void:
 			var from_dialog: bool = sink.sending_dialog()
+			var query: DialogQuery = sink.sending_query()
 			if readers != null and readers.text_reader != null:
-				readers.text_reader.note_command(text, from_dialog)
+				readers.text_reader.note_command(text, from_dialog, query)
 			if readers != null and readers.skill_intel != null:
-				readers.skill_intel.note_command(text, from_dialog),
+				readers.skill_intel.note_command(text, from_dialog, query),
 		func(text: String) -> void:
 			note_group_tell_sent(text)
 			note_tell_sent(text),
 		func(text: String) -> void:
 			if ui.hud != null:
-				ui.hud.line_sent(text)]
+				ui.hud.needs.line_sent(text)]
 	sink.on_unechoed = func(said: String) -> void: capture.capture.login_noted.emit(said)
 
 func note_tell_sent(text: String) -> void:
@@ -1242,6 +1269,8 @@ func on_link_state(state: String) -> void:
 	elif state == "disconnected":
 		var lost: String = ports.session.link_now().last_error
 		hud.reaction_places.tell(lost if not lost.is_empty() else "Disconnected.", Reactions.LINK_LOST)
+		if _session_upstream == "connected":
+			tell_closed(lost, not lost.is_empty())
 		set_remote_echo(true)
 		ports.ui.login_dialog().end()
 		hud.gate.set_terminal_login(false)
@@ -1263,7 +1292,22 @@ func on_link_state(state: String) -> void:
 		if not ports.session.game_away().is_empty():
 			ports.session.set_game_away("")
 			show_body()
-	sync_track_affordance()
+
+func tell_closed(why: String, by_itself: bool) -> void:
+	var words: String = "Disconnected. " + AwayWords.closed(why) if by_itself else "Disconnected."
+	if by_itself and ports.session.game_away() in ["", "void"]:
+		tell_lost(words)
+	else:
+		ports.ui.tell(words)
+
+func tell_lost(words: String) -> void:
+	ports.ui.status.say(words, HudStyle.markup_colour(&"danger"))
+
+func on_silence(silent: bool) -> void:
+	if silent:
+		tell_lost("%s. The connection may be lost." % hud.link.quality.silence_words())
+	else:
+		ports.ui.tell("%s answers again." % hud.link.quality.host)
 
 func forget_features() -> void:
 	tell_receipts.forget()
@@ -1288,12 +1332,8 @@ func on_input_echo(_package: String, payload: Variant) -> void:
 		collector.capture.external_command(text)
 	if actions != null:
 		actions.external_command(text)
-	if group != null and group.following != null:
-		group.following.external_command(text)
-	if hud != null and hud.orders != null:
-		hud.orders.external_command(text)
 	if hud != null and not text.is_empty():
-		hud.line_sent(text)
+		hud.needs.line_sent(text)
 
 func on_session_state(payload: Dictionary) -> void:
 	var state: SessionState = SessionState.of(payload)
@@ -1315,12 +1355,12 @@ func on_session_state(payload: Dictionary) -> void:
 	if upstream == "disconnected":
 		commands.engine.forget_partial()
 		if was == "connected":
+			tell_closed(ports.session.link_now().last_error, true)
 			leave_game("gone")
 	elif game in ["rented", "quit", "menu", "void"]:
 		leave_game(game)
 	elif game == "playing" or (upstream == "connected" and ports.session.game_away() == "gone"):
 		return_to_game()
-	sync_track_affordance()
 
 func leave_game(why: String) -> void:
 	if ports.session.game_away() == why:
@@ -1344,8 +1384,8 @@ func leave_game(why: String) -> void:
 	ports.ui.show_away()
 	var words: Array = AwayWords.of(why)
 	hud.reaction_places.tell("%s. %s" % [words[0], words[1]], Reactions.LINK_AWAY)
-	ports.ui.tell(str(words[0]) + ".")
-	sync_track_affordance()
+	if why != "gone":
+		ports.ui.tell(str(words[0]) + ".")
 
 func return_to_game() -> void:
 	if ports.session.game_away().is_empty():
@@ -1356,7 +1396,6 @@ func return_to_game() -> void:
 	if from_void and not ports.session.last_position().is_empty() and ports.map.catalogue() != null and not ports.map.loading():
 		apply_remote_position()
 	ports.ui.update_room_details()
-	sync_track_affordance()
 
 func show_body() -> void:
 	actor.visible = not ports.body_view.body_room.is_empty()
@@ -1370,7 +1409,6 @@ func on_game_package(package: String, payload: Variant) -> void:
 		tutorial_offers.sync_room(hud, TypedRead.int_val(frame.get("id")), ports.session.profile(), ports.session.race_table())
 	if package == Protocol.MMAPPER_CHAR_REFUSED and payload is Dictionary:
 		actions.refused_event(frame)
-		group.following.refused(frame)
 		if str(frame.get("reason", "")) != ActionModel.REASON_QUEUED:
 			navigator.stop_route(str(frame.get("text", "refused")).strip_edges())
 	if package == Protocol.MMAPPER_COMBAT_EVENT and payload is Dictionary:
@@ -1468,11 +1506,8 @@ func place_remote_position() -> bool:
 	ports.body_view.place_synced(how)
 	update_body_look()
 	var stood: bool = id == ports.body_view.body_room
-	if navigator.confirm_room(id) and was != how:
-		if how == MapMatch.GUESS:
-			ports.ui.tell("Position guessed: %d rooms fit; the likeliest is shown." % TypedRead.int_of(placed, "count"))
-		else:
-			ports.ui.tell("Position tracked by MMapper (no room id)." if how == MapMatch.TRACKED else "Live position from MMapper.")
+	if navigator.confirm_room(id) and was != how and how == MapMatch.GUESS:
+		ports.ui.tell("Position guessed: %d rooms fit; the likeliest is shown." % TypedRead.int_of(placed, "count"))
 	if readers != null and readers.track != null:
 		readers.track.note_room(id)
 	if stood and how == MapMatch.CONFIRMED:

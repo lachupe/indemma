@@ -1,5 +1,5 @@
 """Nothing hangs (FIX.792): count the side pieces of a bake folder that stand neither on the support surface (bake/side_pieces/support.py: the drawn land)
-nor on a piece of their side that does. Read from the files alone, so it holds any bake (the check `support` of release step 7sy).
+nor on a piece of their side, or a kit wall on their line, that does. Read from the files alone, so it holds any bake (the check `support` of release step 7sy).
 
   python3 -m tools.pieces_hang --world=DIR [--over=0.05]     the pieces of DIR/side_pieces.bin that hang (frame 0, storey 0, no canopy)
 """
@@ -16,6 +16,9 @@ from bake.side_pieces import piece_footing  # noqa: E402
 from bake.side_pieces import support  # noqa: E402
 from bake.side_pieces.support import SLACK, STACK_GAP  # noqa: E402
 from tools import side_closers_census as census  # noqa: E402
+
+SAME_LINE = 1.0
+PARALLEL = 0.02
 
 
 def pieces_over(world_dir, over=SLACK):
@@ -37,22 +40,28 @@ def pieces_over(world_dir, over=SLACK):
     return len(keep), keep[air > over], c, air
 
 
+def in_line(c, i, js):
+    cos, sin = np.cos(c["yaw"][i]), np.sin(c["yaw"][i])
+    across = np.abs((c["y"][js] - c["y"][i]) * cos - (c["x"][js] - c["x"][i]) * sin)
+    turned = np.abs(np.sin(c["yaw"][js] - c["yaw"][i]))
+    return (across <= SAME_LINE) & (turned <= PARALLEL)
+
+
 def hanging(world_dir, over=SLACK):
-    """(counted, hanging indices, columns, air): the pieces of DIR/side_pieces.bin of the world frame's storey 0, not a canopy, that stand neither on
-    the support (pieces_over(): within `over` of it under all of their footprint) nor on a piece of their side that does, their footprints
-    overlapping and its top within STACK_GAP of their base (a wall's upper course on its lower one, a block over the joint of two). Nothing hangs: the one rule the files can be held to without the
-    bake's own records (FIX.792)."""
     counted, bad, c, air = pieces_over(world_dir, over)
     keep = np.nonzero((c["frame"] == 0) & (c["storey"] == 0) & ~c["canopy"])[0]
     supported = np.zeros(len(c["x"]), bool)
     supported[keep] = air <= over
     order = np.argsort(c["edge"], kind="stable")
     edges = c["edge"][order]
+    walls = keep[c["kit"][keep]]
     under = {}
     for i in bad:
         lo, hi = np.searchsorted(edges, c["edge"][i], "left"), np.searchsorted(edges, c["edge"][i], "right")
         js = order[lo:hi]
-        near = np.hypot(c["x"][js] - c["x"][i], c["y"][js] - c["y"][i]) < (c["w"][js] + c["w"][i]) / 2.0      # footprints overlap: a block over the joint of two below (a bond)
+        if c["kit"][i]:
+            js = np.union1d(js, walls[in_line(c, i, walls)])
+        near = np.hypot(c["x"][js] - c["x"][i], c["y"][js] - c["y"][i]) < (c["w"][js] + c["w"][i]) / 2.0
         top = c["z"][js] + c["h"][js]
         under[i] = js[(js != i) & near & (top >= c["z"][i] - STACK_GAP) & (c["z"][js] < c["z"][i] - over)]
     changed = True

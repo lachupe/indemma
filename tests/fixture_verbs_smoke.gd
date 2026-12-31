@@ -70,6 +70,12 @@ func check_without() -> void:
 	check(fixed.is_inert({"line": "There is some snow on the ground.", "name": null}) and not fixed.is_inert({"line": "A marble fountain stands here.", "name": "a marble fountain"})
 		and not fixed.is_inert({"line": "A wooden chest stands in the corner.", "name": "a wooden chest", "container": true}), "snow is inert, a fountain is not, a container is not fixed")
 
+	var keeper: Dictionary = {"line": "One of the strong town gatekeepers is standing here.", "name": null}
+	check(fixed.is_fixed(keeper) and fixed.without([keeper]).is_empty() and not fixed.is_inert(keeper),
+		"a person MMapper did not match to Room.Chars is no loot, and stays on the room card")
+	check(not fixed.is_fixed({"line": "A broken spear is lying here.", "name": null}) and not fixed.is_fixed({"line": "A shield is standing here.", "name": "a shield"}),
+		"a thing that lies, or one MUME names as an object, is still loot")
+
 ## A container opens like a chest; a water source is drunk from and fills the drink containers carried (the user, 2026-11-03).
 func check_kinds(fixed: FixedObjects) -> void:
 	var sorter: ItemClassifier = SessionReaders.bare_classifier()
@@ -89,6 +95,9 @@ func check_kinds(fixed: FixedObjects) -> void:
 	check(str(pour.get("command", "")) == "pour well waterskin", "filling is `pour <source> <container>`, as MUME's help says (not `fill`): %s" % [pour.get("command")])
 	carried.on_inventory({"owner": "you", "items": [{"name": "a leather waterskin"}, {"name": "an old waterskin"}]})
 	check(fills(carried, fixed, sorter) == ["pour well waterskin", "pour well 2.waterskin"], "two waterskins are two Fills, each for its own: %s" % [fills(carried, fixed, sorter)])
+	carried.on_equipment({"owner": "you", "items": [{"name": "a water skin", "slot": "belt"}]})
+	check(fills(carried, fixed, sorter) == ["pour well waterskin", "pour well 2.waterskin", "pour well equipment.skin"], "a skin on the belt is filled too: %s" % [fills(carried, fixed, sorter)])
+	carried.on_equipment({"owner": "you", "items": []})
 	carried.on_item({"action": "get", "item": "a short sword"})
 	check(fills(carried, fixed, sorter).is_empty(), "what shares a word is not offered until the inventory was read again: %s" % [fills(carried, fixed, sorter)])
 	var desk: Array[Dictionary] = FixtureVerbs.verbs({"line": "A heavy desk, made of solid oak, stands here.", "name": "a heavy desk"}, "desk", fixed.kind_named("a heavy desk"), nothing, sorter, true)

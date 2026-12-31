@@ -25,6 +25,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	await step_ahead_checks()
 	await cut_walk_checks()
 	await fidget_walk_checks()
 	await spammed_steps_checks()
@@ -60,6 +61,23 @@ func figure(at: Vector3) -> EntityView:
 	view.configure(Color.WHITE, "")
 	view.snap(at)
 	return view
+
+func step_ahead_checks() -> void:
+	var walker: EntityView = figure(Vector3.ZERO)
+	await process_frame
+	check(walker.step_ahead(0.1).is_zero_approx(), "a figure standing still has no step ahead")
+	walker.move_to(Vector3(0, 0, -16), MovementTiming.STEP_SECONDS)
+	var worst: float = 0.0
+	var went: float = 0.0
+	while walker.moving():
+		await process_frame
+		var foreseen: Vector3 = walker.position + walker.step_ahead(root.get_process_delta_time())
+		var was: Vector3 = walker.position
+		await process_frame
+		worst = maxf(worst, foreseen.distance_to(walker.position))
+		went = maxf(went, was.distance_to(walker.position))
+	check(went > 0.0 and worst < 0.01, "a walking figure tells where the next frame has it: off by %.3f, a frame's way %.3f" % [worst, went])
+	walker.queue_free()
 
 ## Each way a walk can end leaves no gait.
 func cut_walk_checks() -> void:

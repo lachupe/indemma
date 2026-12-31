@@ -65,7 +65,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var model: String = "" if arrow_only else chosen_model(view, model_kind(kind, material), direction, model_material(kind, material), anchor)
 	var ledge := KitStair.ledge_kit(view.catalogue_of(), view.id, direction, view.wall_kit, size) if kind == "stairs" and material == "stone" and not arrow_only else ""
 	var stair_kit := view.stair_kit() if ledge.is_empty() else ledge
-	var of_kit: bool = not arrow_only and hand_model(view, direction).is_empty() and not (KitStair.words_keep_model(stair_kit) and asked_for(model, room_words(view))) \
+	var of_kit: bool = not arrow_only and hand_model(view, direction).is_empty() and not (KitStair.words_keep_model(stair_kit) and asked_for(model, room_words(view)) and not KitStair.called_fine(anchor)) \
 		and KitStair.draws(stair_kit, kind, material, WayMouth.finish_of(anchor), reach, size, direction == "up")
 	var carved_rail := not arrow_only and (kind == "winding" or (kind == "stairs" and material == "wood")) \
 		and WayMouth.finish_of(anchor) == WayShape.FINISHED and hand_model(view, direction).is_empty() and str(anchor.get("way_model", "")).is_empty() \
@@ -81,7 +81,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	if not model.is_empty():
 		anchor = anchor.duplicate()
 		anchor["way_model"] = model
-	var returning := of_kit and stair_kit == KitStair.OWN and KitStair.has_return(stair_kit, size, direction, anchor, room_words(view))
+	var returning := of_kit and stair_kit == KitStair.OWN and KitStair.has_return(stair_kit, size, view.id, direction, anchor)
 	var walled: bool = kit and view.in_rock() and not of_kit
 	var walls: String = view.masonry if WallKits.packs().has(view.masonry) else family
 	var key: String = "%s|%s|%s|%s|%s|%s|%s|%.2f,%.2f|%.2f|%s|%s|%s|%s|%s" % [kind, direction, material, lining, family, kit, door, size.x, size.y,
@@ -90,10 +90,12 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		+ ("|%s" % [anchor["lining_skirt_tops"]] if anchor.has("lining_skirt_tops") else "") \
 		+ "|%s|%d|%s|%s|%s|%s" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, ""),
 			anchor.get(WayMouth.SKIRT_TOPS, ""), anchor.get(WayMouth.OPEN_AIR, false)] + "|%s" % [anchor.get(WayMouth.INTO_TREE, false)] \
-		+ "|%s|%s|%s|%s|%s" % [anchor.get(KitStair.KIT, ""), ledge, carved_rail, returning, anchor.get(KitStair.BROKEN, false)]
+		+ "|%s|%s|%s|%s|%s" % [anchor.get(KitStair.KIT, ""), ledge, carved_rail, returning, anchor.get(KitStair.BROKEN, false)] \
+		+ ("|%.2f" % view.wall_scale if carved_rail or (kind == "stairs" and material == "wood") else "")
 	var meshes: Array = ModelMeshes.keep(_meshes, key, func() -> Array:
 		var mesher := Mesher.new(kit, RoomCeiling.swatch(family, view.wall_kit if of_kit else "") if kit else Vector2.ZERO)
 		mesher.own_normals = walled
+		mesher.rail = view.wall_scale
 		shape(mesher, kind, direction, size, material, lining, door, anchor)
 		var parts: ArrayMesh
 		if of_kit:
@@ -101,7 +103,8 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 				KitStair.return_landing(mesher, size)
 			parts = KitStair.laid(stair_kit, direction == "up", reach, size, true, not ledge.is_empty(), bool(anchor[KitStair.BROKEN]))
 		elif carved_rail:
-			parts = KitStair.spiral_balustrade(direction == "up", reach) if kind == "winding" else KitStair.balustrade(direction == "up", reach, size, door)
+			parts = KitStair.spiral_balustrade(direction == "up", reach, view.wall_scale) if kind == "winding" \
+				else KitStair.balustrade(direction == "up", reach, size, door, view.wall_scale)
 		return [mesher.solid_mesh(), mesher.plain_mesh(), mesher.rough_mesh(), mesher.model, mesher.timber_mesh(), mesher.dark_mesh(), mesher.shaft_mesh(),
 			mesher.colour_of(mesher.shaft_stuff), parts])
 	if meshes[2] != null:
@@ -576,6 +579,7 @@ class Mesher:
 	var lit_up: bool = false
 	var own_normals: bool = false
 	var height: float = Grid.LEVEL_HEIGHT
+	var rail: float = 1.0
 
 	func lit(normal: Vector3, lean: float = RoomWaysBuilder.LIT_LEAN) -> Vector3:
 		return normal if own_normals else RoomWaysBuilder.lit_normal(normal, lean)
@@ -939,8 +943,8 @@ class Mesher:
 			return
 		for x: float in [cut.position.x + kerb / 2.0, cut.end.x - kerb / 2.0]:
 			for z: float in [cut.position.y + 0.06, cut.end.y - 0.06]:
-				box(Vector3(x, 0.5, z), Vector3(0.09, 1.0, 0.09), "wood_dark")
-			box(Vector3(x, 0.96, mid.y), Vector3(0.07, 0.06, cut.size.y - 0.1), "wood")
+				box(Vector3(x, rail / 2.0, z), Vector3(0.09, rail, 0.09), "wood_dark")
+			box(Vector3(x, rail - 0.04, mid.y), Vector3(0.07, 0.06, cut.size.y - 0.1), "wood")
 
 	func posts(foot: Vector3, apart: float, height: float) -> void:
 		for side: float in [-apart, apart]:
@@ -1140,12 +1144,13 @@ class Mesher:
 		hexa(corners, stuff, shade)
 
 	func grand_winding(up: bool, radius: float) -> void:
-		var rise: float = height / WayShape.grand_steps()
+		var count: int = WayShape.grand_steps(height)
+		var rise: float = height / count
 		var inner: float = radius * 0.21
 		var outer: float = radius - 0.08
 		var low: float = 0.0 if up else -height
 		tube(Vector3.UP * low, Vector3.UP * (low + height), inner, inner, "onyx", 16)
-		for i: int in range(WayShape.grand_steps()):
+		for i: int in range(count):
 			var a := WayShape.grand_spoke(i, up)
 			var b := WayShape.grand_spoke(i + 1, up)
 			var top: float = WayShape.grand_height(i, up, rise)
@@ -1162,6 +1167,14 @@ class Mesher:
 			var slope: Vector3 = Vector3.UP * rise * (0.5 if up else -0.5)
 			tube(a * (inner + 0.1) + rail - slope, b * (inner + 0.1) + rail + slope, 0.07, 0.07, "brass", 8)
 			steps += 1
+		if not up:
+			well_rail(WayShape.grand_well_posts(Vector2.ONE * radius * 2.0, height))
+
+	func well_rail(posts: PackedVector3Array) -> void:
+		for i: int in range(posts.size()):
+			box(posts[i] + Vector3.UP * 0.45, Vector3(WayShape.grand_post(), 0.9, WayShape.grand_post()), "onyx")
+			if i > 0:
+				tube(posts[i - 1] + Vector3.UP * 0.9, posts[i] + Vector3.UP * 0.9, 0.07, 0.07, "brass", 8)
 
 	func winding(up: bool, stuff: String, outer: float = 1.5, inner: float = 0.16, post: bool = true) -> void:
 		var h: float = height

@@ -40,6 +40,14 @@
   "hobbit/wing-cottage-roof": [
    0.034,
    0.25
+  ],
+  "hobbit/burrow-walls": [
+   0.043,
+   0.214
+  ],
+  "hobbit/burrow-roof": [
+   0.11,
+   0.25
   ]
  }
 }

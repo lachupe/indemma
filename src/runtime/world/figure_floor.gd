@@ -120,6 +120,8 @@ static func placed_footprints(holder: Node3D) -> Array[Vector3]:
 	var spec: Dictionary = PropNames.kind_row(str(holder.get_meta("kind", ""))).duplicate()
 	if holder.has_meta("footprint"):
 		spec["footprint"] = holder.get_meta("footprint")
+	if str(holder.get_meta("kind", "")) == "statue" and bool(holder.get_meta("exact", false)):
+		spec["length"] = (holder.get_meta("extent", AABB()) as AABB).size.z * holder.scale.z
 	return PropSlots.footprints(spec, {"position": holder.position, "yaw": holder.rotation.y})
 
 static func side_obstacles(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
@@ -172,8 +174,8 @@ static func relative(node: Node3D, frame: Node3D) -> Transform3D:
 		return through
 	return frame.global_transform.affine_inverse() * node.global_transform
 
-## A circle on a floor (x, z, radius, MapProps' form) taken through `through`, in the same form.
 static func circle(through: Transform3D, spot: Vector3) -> Vector3:
 	var at: Vector3 = through * Vector3(spot.x, 0.0, spot.y)
-	var across: Vector3 = through.basis * Vector3(spot.z, 0.0, 0.0)
-	return Vector3(at.x, at.z, Vector2(across.x, across.z).length())
+	var east: Vector3 = through.basis.x
+	var south: Vector3 = through.basis.z
+	return Vector3(at.x, at.z, spot.z * maxf(Vector2(east.x, east.z).length(), Vector2(south.x, south.z).length()))

@@ -27,6 +27,8 @@ var _parts: Node3D
 var _awaiting: int = 0
 var _inner: Array[Node3D] = []
 var _looks_down: bool = false
+var _thinned: Dictionary[String, Mesh] = {}
+var _threaded: bool = false
 
 
 func follow(space: StringName, origin: Vector3i, catalogue: MapCatalogue, threaded: bool) -> void:
@@ -107,6 +109,7 @@ func take(made: Variant) -> void:
 
 
 func stand_some(until: int) -> void:
+	_threaded = until >= 0
 	while not _left.is_empty():
 		var next: RefCounted = _left.pop_back()
 		if next is CityBatches.Batch:
@@ -139,8 +142,9 @@ func stand(batch: CityBatches.Batch, under: Node3D) -> void:
 	if batch.wear == "picture":
 		mesh = QuadMesh.new()
 		var drawn := MaterialLibrary.shaded_with(PICTURES, {"span": PICTURE_SIZE})
-		KitLoad.into(drawn, &"shader_parameter/colours", "res://assets/%s.png" % batch.file)
-		KitLoad.into(drawn, &"shader_parameter/facings", "res://assets/%s-normal.png" % batch.file)
+		var files: PackedStringArray = picture_files(batch.file)
+		KitLoad.into(drawn, &"shader_parameter/colours", files[0])
+		KitLoad.into(drawn, &"shader_parameter/facings", files[1])
 		material = hazed(drawn)
 	else:
 		mesh = TreeDeck.mesh_of(MallornFlet.FOLDER + batch.file.get_file())
@@ -153,6 +157,10 @@ func stand(batch: CityBatches.Batch, under: Node3D) -> void:
 			KitLoad.when_in(KitLoad.paths_of(mesh), stand_late.bind(batch, under.get_instance_id()), gave_up.bind(batch, under.get_instance_id()))
 			return
 		material = worn(mesh, batch.wear, batch.curve)
+		if not batch.clear.is_empty():
+			mesh = thinned(mesh, batch, under)
+			if mesh == null:
+				return
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_custom_data = batch.custom
@@ -171,6 +179,25 @@ func stand(batch: CityBatches.Batch, under: Node3D) -> void:
 	if not batch.shadow:
 		DrawReach.none(node)
 	under.add_child(node, true)
+
+
+func thinned(mesh: Mesh, batch: CityBatches.Batch, under: Node3D) -> Mesh:
+	var key := "%s %s" % [batch.file, batch.stood]
+	if _thinned.has(key):
+		return _thinned[key]
+	if not _threaded:
+		_thinned[key] = CityBatches.cleared(mesh, batch.stood, batch.clear)
+		return _thinned[key]
+	var surfaces := CityBatches.surfaces_of(mesh)
+	_jobs.run(OWNER, _jobs.stamp(OWNER), CityBatches.kept_of.bind(surfaces, batch.stood, batch.clear), stand_thinned.bind(key, mesh, surfaces, batch, under.get_instance_id()))
+	return null
+
+
+func stand_thinned(kept: Array[PackedInt32Array], key: String, mesh: Mesh, surfaces: Array[Array], batch: CityBatches.Batch, id: int) -> void:
+	_thinned[key] = CityBatches.thinned(mesh, surfaces, kept)
+	var under := instance_from_id(id) as Node3D
+	if under != null and not under.is_queued_for_deletion():
+		stand(batch, under)
 
 
 func stand_late(batch: CityBatches.Batch, id: int) -> void:
@@ -211,7 +238,7 @@ func lay(sheet: CityBatches.Sheet) -> void:
 			node.material_override = hazed(MaterialLibrary.shaded_with(RIVER, {}))
 		_:
 			var flow := Vector4(0.5, 0.0, 0.5, 0.0)
-			WaterShaders.bind_surface(node, MaterialLibrary.shaded_with(WaterShaders.surface_shader(), FrameLand.BODY_LOOK.merged({"flow_north": flow, "flow_south": flow})))
+			WaterShaders.bind_surface(node, MaterialLibrary.shaded_with(WaterShaders.surface_shader(), WaterShaders.BODY_LOOK.merged({"flow_north": flow, "flow_south": flow})))
 
 
 static func turf(curve: Vector3) -> ShaderMaterial:
@@ -294,15 +321,33 @@ static func arms_of(row: Dictionary) -> CityBatches.Batch:
 	return arms
 
 
-static func worn_models() -> Array[CityBatches.Batch]:
+static func city_files() -> PackedStringArray:
 	var cities: Dictionary[String, bool] = {}
 	for row: Dictionary in TypedRead.dict(MallornFrames.table(), "frames").values():
-		cities[TypedRead.text(row, MallornFrames.CITY)] = true
+		var path: String = TypedRead.text(row, MallornFrames.CITY)
+		if not path.is_empty():
+			cities[path] = true
+	return PackedStringArray(cities.keys())
+
+
+static func picture_files(picture: String) -> PackedStringArray:
+	return PackedStringArray(["res://assets/%s.png" % picture, "res://assets/%s-normal.png" % picture])
+
+
+static func pictures() -> PackedStringArray:
+	var out := PackedStringArray()
+	for path: String in city_files():
+		var forest: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.read(path)), "forest")
+		var picture: String = TypedRead.text(forest, "picture")
+		if not picture.is_empty():
+			out.append_array(picture_files(picture))
+	return out
+
+
+static func worn_models() -> Array[CityBatches.Batch]:
 	var seen: Dictionary[String, bool] = {}
 	var found: Array[CityBatches.Batch] = []
-	for path: String in cities:
-		if path.is_empty():
-			continue
+	for path: String in city_files():
 		for made: RefCounted in CityBatches.make(path):
 			var one := made as CityBatches.Batch
 			if one == null or one.wear == "picture" or seen.has(one.file + "|" + one.wear):

@@ -85,6 +85,15 @@ the whole list, so the server is never asked about a player somebody met. The li
 names per install, `MAX_LOOK_CHANGES_PER_DAY` changes. Anybody can claim any name; `POST /v1/admin/block` takes an
 install's looks out of the list.
 
+## Frame records of a performance report
+
+A performance report (a record of kind `request` whose `payload.kind` is `run_report`) may carry the client's frame
+records: gzip bytes on the same route, bucket, size cap and counts as a picture, deleted with the record. The Worker takes
+only gzip for such a report and only WebP for a map request; it answers 415 otherwise. No migration is needed, only a
+deploy. Until then the client's upload is refused with 415 and the report arrives without its frame records.
+`tools/finds.py pull` stores them as `run-reports/telemetry/<id>.jsonl.gz` before it deletes the report, and leaves a
+report whose frame records are still on their way on the Worker for up to a day.
+
 ## Pictures (FEAT.363)
 
 A map request may carry one picture of the player's view, kept in the R2 bucket `mume3d-request-pictures` (binding
@@ -101,5 +110,7 @@ A map request may carry one picture of the player's view, kept in the R2 bucket 
 - A spamming install: `curl -X POST -H "authorization: Bearer $ADMIN_TOKEN" -d '{"install_id":"..."}' URL/v1/admin/block`
   (`"blocked": false` lifts it).
 - Free-tier headroom: D1 allows 5 GB, 5 million rows read and 100,000 rows written a day. The limits in `wrangler.toml`
-  (60 records an hour and 300 a day per install, 5,000 a day overall; 20 new installs a day per address, 200 overall)
-  keep it well inside that; change them there and redeploy.
+  (per install, each kind counted apart: 200 requests an hour and 1,000 a day, 60 updates an hour and 300 a day; 5,000
+  records a day overall; 20 new installs a day per address, 200 overall) keep it well inside that; change them there and
+  redeploy. A kind at its limit never refuses the other kind in the same upload; the refused records come back as
+  `rejected` with `retry` under a 429.

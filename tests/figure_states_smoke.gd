@@ -124,7 +124,7 @@ func every_setter(figure: EntityView) -> void:
 			var name: String = str(method["name"])
 			if not name.begins_with("set_"):
 				continue
-			var calls: Array[Array] = calls_of(name, TypedRead.arr(method, "args"), figure)
+			var calls: Array[Array] = calls_of(name, TypedRead.arr(method, "args"))
 			check(not calls.is_empty(), "%s.%s sets a state of a figure this test has no value for: add it to calls_of()"
 				% [script.resource_path.get_file(), name])
 			for given: Array in calls:
@@ -135,7 +135,7 @@ func every_setter(figure: EntityView) -> void:
 	figure.marks.set_shell_allowed(true)
 
 
-func calls_of(name: String, args: Array, figure: EntityView) -> Array[Array]:
+func calls_of(name: String, args: Array) -> Array[Array]:
 	match name:
 		"set_pose":
 			return [["sleeping"], ["standing"]]
@@ -148,13 +148,8 @@ func calls_of(name: String, args: Array, figure: EntityView) -> Array[Array]:
 			for light: Dictionary in lights():
 				carried.append([light])
 			return carried
-		"set_ring_tint":
-			return [[Color.RED]]
 		"set_hover":
 			return [[WorldHover.rim()], [null]]
-		"set_prop_overlay":
-			var pieces: Array[Node] = figure.find_children("*", "MeshInstance3D", true, false)
-			return [[pieces[0], WorldHover.rim()], [pieces[0], null]]
 		"set_bond":
 			var bonds: Array[Array] = []
 			for bond: int in EntityView.Bond.values():

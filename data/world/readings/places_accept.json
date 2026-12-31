@@ -3606,6 +3606,12 @@
   {
    "place": "stone-hallway-1264144",
    "key": "mume:8231176",
+   "batch": "FIX.2393",
+   "why": "the masonry row accepted it under rock; no other layer states its sky and the rules found it roofed"
+  },
+  {
+   "place": "stone-hallway-1264144",
+   "key": "mume:8231176",
    "batch": "P1",
    "line": "masonry",
    "over_materials": true

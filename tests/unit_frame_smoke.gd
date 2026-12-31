@@ -76,6 +76,25 @@ func pool_update_check() -> void:
 	frame.free()
 	own.free()
 
+func unseen_hit_check() -> void:
+	var own := CharVitals.new()
+	var frame := UnitFrame.new()
+	var time := SessionClock.frozen_at(100.0)
+	own.clock = time.seconds
+	own.receive("Char.Vitals", {"hp": 393, "maxhp": 394, "hp-string": "fine", "mana": 50, "maxmana": 100})
+	time.advance(5.0)
+	own.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "blow", "actor": "A boar", "target": "you", "outcome": "hit"})
+	frame.show_vitals(own)
+	check(frame.hp.figures.is_empty() and frame.hp.estimated and frame.hp.word == "Fine" and near(frame.hp.target, 0.85),
+		"after a hit MUME gave no count for, the word and its middle: %s %s" % [frame.hp.figures, frame.hp.word])
+	check("393 / 394 at the last count (" in own.describe("hp"), "the tooltip dates the last count: %s" % own.describe("hp"))
+	check(frame.mana.figures == "50/100", "mana keeps its count: %s" % frame.mana.figures)
+	own.receive("MMapper.Char.Score", {"hp": 340, "maxhp": 394})
+	frame.show_vitals(own)
+	check(frame.hp.figures == "340/394" and not frame.hp.estimated, "a score makes it known again: %s" % frame.hp.figures)
+	frame.free()
+	own.free()
+
 func old_count_check() -> void:
 	var own := CharVitals.new()
 	var frame := UnitFrame.new()
@@ -217,6 +236,19 @@ func health_scale_check() -> void:
 	check(not bar.pulsing() and is_zero_approx(bar.pulse), "the pulse stops when health rises")
 	wimpy_mark_check(bar)
 	bar.queue_free()
+	figures_plate_check()
+
+func figures_plate_check() -> void:
+	var frame := UnitFrame.new()
+	root.add_child(frame)
+	for pool: VitalBar in [frame.hp, frame.mana, frame.moves]:
+		check(pool.call("plate_shown") == true, "the figures of %s stand on a plate, not on the fill" % pool.name)
+	for palette: StringName in UiTheme.names():
+		for token: StringName in [&"good", &"partial", &"warning", &"danger", &"hp", &"mana", &"moves"]:
+			var behind: Color = VitalBar.behind_words(UiTheme.colour(palette, token), UiTheme.colour(palette, &"shadow"))
+			var contrast: float = contrast_of(UiTheme.colour(palette, &"text"), behind)
+			check(contrast >= 10.0, "%s: the figures read on a full %s bar: %.1f" % [palette, token, contrast])
+	frame.queue_free()
 
 func wimpy_mark_check(bar: VitalBar) -> void:
 	for palette: StringName in UiTheme.names():
@@ -313,6 +345,7 @@ func run() -> void:
 	check(not frame.hp.dying and frame.hp.danger and frame.hp.fill_colour() != VitalBar.DYING_FILL,
 		"reborn in Mandos at awful: back to red")
 	worded_dying_check()
+	unseen_hit_check()
 	old_count_check()
 	pool_update_check()
 	health_scale_check()

@@ -4,7 +4,7 @@ extends RichTextLabel
 # A scrolled text whose free space is no part of it: the Log's and the transcript's labels (ConsolePanel). The lines
 # drawn are its own -- selected with the left button, a Log line's right-click menu, the wheel while it scrolls --
 # while under the last line there is nothing to take the mouse, so a press there falls through to the world behind
-# as on the open view: a click picks, a right click opens the room menu, the right and middle drags orbit and pan,
+# as on the open view: a click picks, a right click targets, the right and middle drags orbit and pan,
 # the wheel zooms (the user, 2026-10-16: "all mouse events landing on 'free' space in room info and log ... should be
 # passed further to the ... main game rendering view"). A line's own part is its text: past the end of a short line
 # is free space too, a left or right click there reaching the world (FEAT.57, decision 6). A drag begun on a line
@@ -13,6 +13,9 @@ extends RichTextLabel
 ## Room past a line's last letter still counted as the line's, so that a press on its last letter is not lost.
 const END_SLACK: float = 4.0
 const NEWEST: int = 3
+
+static func is_written(label: RichTextLabel) -> bool:
+	return label.get_paragraph_count() > 1 or label.get_total_character_count() > 0
 
 func _has_point(point: Vector2) -> bool:
 	if not Rect2(Vector2.ZERO, size).has_point(point):
@@ -52,7 +55,7 @@ func lines_bottom() -> float:
 
 func kept_clear() -> Array[Rect2]:
 	var words: Array[Rect2] = []
-	if get_total_character_count() == 0:
+	if not is_written(self):
 		return words
 	var top: float = get_theme_stylebox(&"normal").get_margin(SIDE_TOP) + TimeGutter.bottom_shift(self) - float(get_v_scroll_bar().value)
 	var first: float = newest_top()

@@ -545,7 +545,7 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 			open_lid(roof, false, false, window.transparent_walls, eye, focus, covers_figure(roof, eye, focus))
 			follow_way_lids(window.views, roof, false, window.catalogue)
 			continue
-		var inside: bool = roof.holds(window.current)
+		var inside: bool = roof.holds(window.current) or BuildingIndex.of_one_house(window.catalogue, window.current, roof.rooms)
 		open_lid(roof, false, inside, window.transparent_walls, eye, focus, not inside and covers_figure(roof, eye, focus))
 		follow_turf_walls(window, roof, inside)
 		follow_way_lids(window.views, roof, inside, window.catalogue)
@@ -660,6 +660,8 @@ func crowned_rooms() -> Dictionary[String, bool]:
 func undrawn(rooms: PackedStringArray) -> bool:
 	var housed := false
 	for id: String in rooms:
+		if local_spaces.under_shell(id):
+			return false
 		var lid: MapRoof = window.lid_of(id)
 		if lid != null and lid.draws_walls_of(id):
 			return false
@@ -677,6 +679,8 @@ func walls_state() -> int:
 	for lid: MapRoof in lids:
 		if lid.draws_walls() or (not lid.bodied.is_empty() and lid.visible and not lid.taken_inside):
 			state = state * 31 + lid.get_instance_id()
+	for root: LocalSpaceRoot in local_spaces.shelled_roots():
+		state = state * 31 + root.shell.get_instance_id()
 	return state
 
 static func lid_covers(roof: MapRoof, eye: Vector3, focus: Vector3) -> bool:
@@ -721,7 +725,7 @@ static func follow_turf_walls(window: MapWindow, roof: MapRoof, inside: bool) ->
 	if window == null or window.catalogue == null:
 		return
 	var touched: Dictionary[String, bool] = {}
-	for id: String in roof.rooms:
+	for id: String in roof.holding():
 		touched[id] = true
 		for side: int in range(4):
 			for other: Variant in window.catalogue.layout.beside(id, side):
@@ -737,6 +741,7 @@ static func follow_way_lids(views: Dictionary, roof: MapRoof, inside: bool, cata
 		var lid: Node3D = view.get_node_or_null(RoomExits.HATCH + "up") as Node3D if view != null and is_instance_valid(view) else null
 		if lid != null:
 			lid.visible = shown
+			InsideOnly.look_again(lid)
 		# A model replaces the entire interior outside. Its down hatch can
 		# sit beyond the miniature footprint even when the floor is hidden.
 		if is_instance_valid(view) and roof.has_meta("turf_model"):
@@ -746,6 +751,7 @@ static func follow_way_lids(views: Dictionary, roof: MapRoof, inside: bool, cata
 			var hatch := view.get_node_or_null(RoomExits.HATCH + "down") as Node3D
 			if hatch != null:
 				hatch.visible = inside
+				InsideOnly.look_again(hatch)
 
 static func show_ceilings(window: MapWindow, roof: MapRoof, inside: bool) -> void:
 	for id: String in roof.rooms:

@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
-## Which patches of a cave's hidden ways the shell draws (CaveSecretDraw.drawn()), as the bake counts them (bake/cave_shell/secrets.py drawn()).
+## Which patches of a cave's hidden ways the shell draws (CaveSecretDraw.drawn()), as the bake counts them (bake/cave_shell/secrets.py drawn()),
+## and which of its materials are cut open where a patch stands (CaveShellDraw.set_secret_cuts()), those made after the cuts were set too.
 
 const ROWS: Dictionary = {
 	"1:east": {"storey": 0, "other": "2", "back": "west", "end": [1.0, 0.0, 1.0, 2.0, 0.0, 3.0]},
@@ -38,5 +39,34 @@ func run() -> void:
 	check(CaveSecretDraw.standing_for(ROWS, "1:east+1:up+1:down", ready) == ["1:east+1:up", "1:down"], "and so do two that have a joint one")
 	built.append("1:east+1:up+1:down")
 	check(CaveSecretDraw.standing_for(ROWS, "1:east+1:up+1:down", ready) == ["1:east+1:up+1:down"], "The joint patch takes their place once it is built")
+	late_materials()
 	print("cave_secret_patches_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func count_of(material: Material) -> int:
+	var held: Variant = (material as ShaderMaterial).get_shader_parameter("secret_cut_count")
+	return 0 if held == null else int(held)
+
+func rocks(shell: CaveShellDraw, colour: String) -> Array:
+	var out: Array = []
+	for batch: int in [CaveShellMeshes.FLOOR, CaveShellMeshes.TOP, CaveShellMeshes.BED, CaveShellMeshes.END, -1]:
+		out.append(shell.material_for(batch, colour))
+	return out
+
+func late_materials() -> void:
+	var shell := CaveShellDraw.new()
+	var early: Array = rocks(shell, "808080")
+	var cuts := PackedVector4Array([Vector4(1.0, 2.0, 3.0, 4.0), Vector4(5.0, 6.0, 7.0, 8.0)])
+	shell.set_secret_cuts(cuts, PackedFloat32Array([0.0, 1.0]))
+	var late: Array = rocks(shell, "a09080")
+	check(early.map(count_of) == [2, 2, 2, 2, 2], "Every rock material made before the cuts has them: %s" % [early.map(count_of)])
+	check(late.map(count_of) == [2, 2, 2, 2, 2], "Every rock material made after the cuts has them: %s" % [late.map(count_of)])
+	for material: ShaderMaterial in late:
+		var held: Variant = material.get_shader_parameter("secret_cuts")
+		check(held != null and held[0] == cuts[0] and held[1] == cuts[1], "A late material is cut where the early ones are")
+	var patch: Array = rocks(shell, "808080" + CaveShellDraw.UNCUT)
+	check(patch.map(count_of) == [0, 0, 0, 0, 0], "A patch's own materials are never cut: %s" % [patch.map(count_of)])
+	shell.set_secret_cuts(PackedVector4Array(), PackedFloat32Array())
+	check(early.map(count_of) == [0, 0, 0, 0, 0] and late.map(count_of) == [0, 0, 0, 0, 0], "Cleared cuts clear")
+	check(rocks(shell, "606060").map(count_of) == [0, 0, 0, 0, 0], "and a material made after they cleared has none")
+	shell.free()

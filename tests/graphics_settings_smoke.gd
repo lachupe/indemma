@@ -582,22 +582,30 @@ func check_anti_aliasing() -> void:
 	for method: String in ["forward_plus", "mobile"]:
 		for word: String in AntiAliasing.MODES:
 			AntiAliasing.lay(view, word, method)
-			check(int(view.screen_space_aa) == AntiAliasing.MODES[word] and view.use_debanding and AntiAliasing.shown(view) == word,
+			check(int(view.screen_space_aa) == AntiAliasing.MODES[word] and view.msaa_3d == Viewport.MSAA_DISABLED
+				and view.use_debanding and AntiAliasing.shown(view) == word,
 				"%s on %s is drawn as chosen, with debanding" % [word, method])
+		AntiAliasing.lay(view, "msaa", method)
+		check(view.msaa_3d == Viewport.MSAA_4X and view.screen_space_aa == Viewport.SCREEN_SPACE_AA_DISABLED
+			and view.use_debanding and AntiAliasing.shown(view) == "msaa", "MSAA 4x on %s is drawn as chosen, alone" % method)
 		AntiAliasing.lay(view, "auto", method)
-		check(AntiAliasing.shown(view) == AntiAliasing.AUTO[method], "auto on %s draws that renderer's own choice" % method)
+		check(AntiAliasing.shown(view) == AntiAliasing.AUTO[method] and view.msaa_3d == Viewport.MSAA_DISABLED, "auto on %s draws that renderer's own choice" % method)
+	check(not AntiAliasing.AUTO.values().has("msaa") and GraphicsSettings.PRESETS.values().all(func(preset: Dictionary) -> bool:
+		return str(preset["anti_aliasing"]) != "msaa"), "MSAA is only ever the player's own choice (FIX.1964)")
+	AntiAliasing.lay(view, "msaa", "gl_compatibility")
+	check(AntiAliasing.shown(view) == "off" and view.msaa_3d == Viewport.MSAA_DISABLED, "OpenGL draws no MSAA either")
 	AntiAliasing.lay(view, "smaa", "gl_compatibility")
 	check(AntiAliasing.shown(view) == "off" and not view.use_debanding, "OpenGL draws neither, whatever is stored")
-	check(view.msaa_3d == Viewport.MSAA_DISABLED and not view.use_taa, "the row never sets MSAA or TAA (PERF.132)")
+	check(not view.use_taa, "the row never sets TAA (PERF.132)")
 	view.free()
 	GraphicsSettings.forget(GraphicsSettings.ANTI_ALIASING_KEY, PATH)
 	check(GraphicsSettings.anti_aliasing_in(PATH) == "auto", "nothing stored: auto")
 	check(GraphicsSettings.write_anti_aliasing("fxaa", PATH) and GraphicsSettings.anti_aliasing_in(PATH) == "fxaa",
 		"a choice is kept")
-	check(not GraphicsSettings.write_anti_aliasing("msaa", PATH) and GraphicsSettings.anti_aliasing_in(PATH) == "fxaa",
+	check(not GraphicsSettings.write_anti_aliasing("taa", PATH) and GraphicsSettings.anti_aliasing_in(PATH) == "fxaa",
 		"a choice not offered is refused")
 	check(AntiAliasing.for_run(PackedStringArray(["--anti-aliasing=off"])) == "off"
-		and AntiAliasing.for_run(PackedStringArray(["--anti-aliasing=msaa"])) == GraphicsSettings.live_anti_aliasing(),
+		and AntiAliasing.for_run(PackedStringArray(["--anti-aliasing=taa"])) == GraphicsSettings.live_anti_aliasing(),
 		"--anti-aliasing= wins for the run, an unknown word does not")
 
 func check_menu() -> void:

@@ -121,6 +121,58 @@ test("rate limit: records past the hour's allowance are refused with retry", asy
   assert.ok(result.body.rejected.every((r) => r.reason === "rate limit" && r.retry));
 });
 
+const updates = (n) => Array.from({ length: n }, (_, i) => update(`finds ${counter} ${i}`));
+const requests = (n) => Array.from({ length: n }, (_, i) => request(`report ${counter} ${i}`));
+
+test("finds at their limit never refuse a report in the same upload, and the other way round", async () => {
+  const env = freshEnv({ MAX_PER_HOUR: "2", MAX_REQUESTS_PER_HOUR: "3" });
+  const token = await register(env);
+  const first = await call(env, "POST", "/v1/records", { body: { records: [...updates(3), ...requests(2)] }, token });
+  assert.equal(first.status, 429);
+  assert.equal(first.body.accepted.length, 4);
+  assert.equal(first.body.rejected.length, 1);
+  const sent = requests(2);
+  const found = updates(1);
+  const second = await call(env, "POST", "/v1/records", { body: { records: [...sent, ...found] }, token });
+  assert.equal(second.status, 429);
+  assert.deepEqual(second.body.accepted, [sent[0].id]);
+  assert.deepEqual(second.body.rejected, [{ id: sent[1].id, reason: "rate limit", retry: true },
+    { id: found[0].id, reason: "rate limit", retry: true }]);
+
+  const other = await register(env, "10.0.0.2");
+  await call(env, "POST", "/v1/records", { body: { records: requests(3) }, token: other });
+  const third = await call(env, "POST", "/v1/records", { body: { records: [...requests(1), ...updates(2)] }, token: other });
+  assert.equal(third.body.accepted.length, 2);
+  assert.equal(third.body.rejected.length, 1);
+});
+
+test("each kind has its own day's allowance; reports default to 200 an hour and 1000 a day", async () => {
+  const env = freshEnv({ MAX_PER_DAY: "1", MAX_REQUESTS_PER_DAY: "2" });
+  const token = await register(env);
+  const result = await call(env, "POST", "/v1/records", { body: { records: [...updates(2), ...requests(3)] }, token });
+  assert.equal(result.body.accepted.length, 3);
+
+  const usual = freshEnv();
+  delete usual.MAX_PER_HOUR;
+  delete usual.MAX_PER_DAY;
+  const install = await register(usual);
+  const age = async (hours) => usual.DB.prepare("UPDATE records SET received_at = ?")
+    .bind(new Date(Date.now() - hours * 3600e3).toISOString()).run();
+  const send = async (records) => (await call(usual, "POST", "/v1/records", { body: { records }, token: install })).body.accepted.length;
+  let hour = 0;
+  for (let i = 0; i < 9; i++) hour += await send(requests(MAX_BATCH));
+  assert.equal(hour, 200);
+  let day = hour;
+  for (let round = 0; round < 6; round++) {
+    await age(2);
+    for (let i = 0; i < 9; i++) day += await send(requests(MAX_BATCH));
+  }
+  assert.equal(day, 1000);
+  let finds = 0;
+  for (let i = 0; i < 3; i++) finds += await send(updates(MAX_BATCH));
+  assert.equal(finds, 60);
+});
+
 test("registration is limited per address and day", async () => {
   const env = freshEnv({ MAX_REGISTER_PER_DAY: "2" });
   await register(env, "1.2.3.4");
@@ -220,7 +272,7 @@ function webp(size) {
 }
 
 async function putPicture(env, id, bytes, token) {
-  const headers = { "content-type": "image/webp", "cf-connecting-ip": "10.0.0.1" };
+  const headers = { "content-type": bytes[0] === 0x1f ? "application/gzip" : "image/webp", "cf-connecting-ip": "10.0.0.1" };
   if (token) headers.authorization = `Bearer ${token}`;
   const response = await worker.fetch(new Request(`${BASE}/v1/pictures/${id}`, { method: "PUT", headers, body: bytes }), env);
   return { status: response.status, body: await response.json() };
@@ -247,6 +299,38 @@ test("a request's picture: uploaded by its install, exported as its size, fetche
   assert.equal(env.PICTURES.objects.size, 0);
   const gone = await worker.fetch(new Request(BASE + path, { headers: { authorization: "Bearer admin" } }), env);
   assert.equal(gone.status, 404);
+});
+
+function runReport() {
+  const record = request("Performance report");
+  Object.assign(record.payload, { kind: "run_report", summary: {}, slowest: [], telemetry: { format: "gzip", bytes: 64 } });
+  return record;
+}
+
+function gzip(size) {
+  const bytes = new Uint8Array(size);
+  bytes.set([0x1f, 0x8b, 8]);
+  return bytes;
+}
+
+test("a performance report carries gzip frame records, a map request only a WebP picture", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  const [report, asked] = [runReport(), request("look at this wall")];
+  await call(env, "POST", "/v1/records", { body: { records: [report, asked] }, token });
+  assert.equal((await putPicture(env, report.id, webp(64), token)).status, 415);
+  assert.equal((await putPicture(env, asked.id, gzip(64), token)).status, 415);
+  assert.equal(env.PICTURES.objects.size, 0);
+  assert.equal((await putPicture(env, report.id, gzip(MAX_PICTURE + 1), token)).status, 413);
+  const put = await putPicture(env, report.id, gzip(300), token);
+  assert.deepEqual([put.status, put.body.bytes], [200, 300]);
+  assert.equal((await putPicture(env, report.id, gzip(300), token)).body.duplicate, true);
+  const admin = { headers: { authorization: "Bearer admin" } };
+  const got = await worker.fetch(new Request(`${BASE}/v1/admin/pictures/${report.id}`, admin), env);
+  assert.equal(got.headers.get("content-type"), "application/gzip");
+  assert.equal((await got.arrayBuffer()).byteLength, 300);
+  await call(env, "POST", "/v1/admin/done", { body: { ids: [report.id] }, token: "admin" });
+  assert.equal(env.PICTURES.objects.size, 0);
 });
 
 test("pictures: size cap on that route only, WebP only, only for the install's own request", async () => {

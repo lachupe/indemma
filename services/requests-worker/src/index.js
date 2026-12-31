@@ -3,11 +3,12 @@
 //   POST /v1/register              {client_version}            -> {install_id, token}   (daily limits per address and overall)
 //   POST /v1/records               {records: [...]}            -> {accepted, duplicate, rejected}
 //   PUT  /v1/pictures/<id>         WebP bytes (<= MAX_PICTURE)   -> {ok, bytes}           (FEAT.363: the view of a request)
+//        or gzip bytes for a performance report: its frame records
 //        Authorization: Bearer <install_id>.<token>
 //   GET  /v1/export?after=SEQ&limit=N                          -> {records, next_after}  (Claude's fetch)
 //   POST /v1/admin/done            {ids: [...]}                -> {deleted, missing}     (filed or rejected: gone)
 //   POST /v1/admin/block           {install_id, blocked}       -> {ok}
-//   GET  /v1/admin/pictures/<id>                               -> the WebP bytes         (tools/finds.py pull)
+//   GET  /v1/admin/pictures/<id>                               -> the bytes              (tools/finds.py pull)
 //        Authorization: Bearer <ADMIN_TOKEN>
 //   GET  /v1/health                                            -> {ok}
 //
@@ -22,6 +23,10 @@
 // MAX_BODY; the record's limits count the picture too (one per request record, nothing else may carry one).
 
 export const KINDS = ["request", "update"];
+const INSTALL_LIMITS = {  // per install: [per hour, per day], each the variable and its default; counted per kind (FIX.2345)
+  request: [["MAX_REQUESTS_PER_HOUR", 200], ["MAX_REQUESTS_PER_DAY", 1000]],
+  update: [["MAX_PER_HOUR", 60], ["MAX_PER_DAY", 300]],
+};
 export const UPDATE_STORES = ["items", "exits", "mobs", "rooms"];  // FEAT.417, FEAT.867: the data files a play update may change
 export const MAX_KEY = 512;
 export const MAX_BODY = 256 * 1024;      // bytes per upload
@@ -189,11 +194,15 @@ async function upload(request, env) {
 
   const hour = new Date(Date.now() - 3600e3).toISOString();
   const day = new Date(Date.now() - 86400e3).toISOString();
-  const counted = await env.DB.prepare("SELECT SUM(received_at > ?) AS hour, COUNT(*) AS day FROM records " +
-    "WHERE install_id = ? AND received_at > ?").bind(hour, auth.installId, day).first();
+  const { results: counted } = await env.DB.prepare("SELECT kind, SUM(received_at > ?) AS hour, COUNT(*) AS day FROM records " +
+    "WHERE install_id = ? AND received_at > ? GROUP BY kind").bind(hour, auth.installId, day).all();
   const everyone = await env.DB.prepare("SELECT COUNT(*) AS count FROM records WHERE received_at > ?").bind(day).first();
-  let room = Math.min(limit(env, "MAX_PER_HOUR", 60) - (counted?.hour ?? 0), limit(env, "MAX_PER_DAY", 300) - (counted?.day ?? 0),
-    limit(env, "MAX_RECORDS_PER_DAY", 5000) - everyone.count);
+  const room = Object.fromEntries(KINDS.map((kind) => {
+    const used = counted.find((row) => row.kind === kind);
+    const [perHour, perDay] = INSTALL_LIMITS[kind];
+    return [kind, Math.min(limit(env, ...perHour) - (used?.hour ?? 0), limit(env, ...perDay) - (used?.day ?? 0))];
+  }));
+  let overall = limit(env, "MAX_RECORDS_PER_DAY", 5000) - everyone.count;
 
   const accepted = [], duplicate = [], rejected = [];
   // An update the project already took, from any install, is never stored again (FEAT.417: its id is its content's).
@@ -208,7 +217,7 @@ async function upload(request, env) {
   for (const record of records) {
     const reason = checkRecord(record);
     if (reason) { rejected.push({ id: String(record?.id ?? ""), reason }); continue; }
-    if (room <= 0) { rejected.push({ id: record.id, reason: "rate limit", retry: true }); continue; }
+    if (overall <= 0 || room[record.kind] <= 0) { rejected.push({ id: record.id, reason: "rate limit", retry: true }); continue; }
     if (record.kind === "update" && taken.has(record.id)) {
       duplicate.push(record.id);
       continue;
@@ -219,7 +228,7 @@ async function upload(request, env) {
       "received_at, character, client_version, map_sha256, world_key, payload) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
       .bind(record.id, auth.installId, record.kind, hash, record.created_at, now(), record.character ?? "",
         record.client_version ?? "", record.map_sha256 ?? "", record.world_key ?? "", payload).run();
-    if (result.meta.changes) { accepted.push(record.id); room -= 1; } else duplicate.push(record.id);
+    if (result.meta.changes) { accepted.push(record.id); room[record.kind] -= 1; overall -= 1; } else duplicate.push(record.id);
   }
   return json({ accepted, duplicate, rejected }, rejected.some((r) => r.retry) ? 429 : 200);
 }
@@ -274,6 +283,8 @@ function isWebp(bytes) {
   return bytes.length >= 12 && tag(0) === "RIFF" && tag(8) === "WEBP";
 }
 
+const isGzip = (bytes) => bytes.length >= 18 && bytes[0] === 0x1f && bytes[1] === 0x8b && bytes[2] === 8;
+
 async function putPicture(request, env, id) {
   const auth = await authInstall(request, env);
   if (auth.error) return auth.error;
@@ -283,12 +294,13 @@ async function putPicture(request, env, id) {
   if (declared > MAX_PICTURE) return fail(413, "picture too large");
   const bytes = await readBytes(request, MAX_PICTURE);
   if (!bytes) return fail(413, "picture too large");
-  if (!isWebp(bytes)) return fail(415, "a picture must be WebP");
-  const row = await env.DB.prepare("SELECT seq, install_id, kind, picture FROM records WHERE id = ?").bind(id).first();
+  const row = await env.DB.prepare("SELECT seq, install_id, kind, picture, json_extract(payload, '$.kind') AS about FROM records WHERE id = ?").bind(id).first();
   if (!row || row.install_id !== auth.installId || row.kind !== "request") return fail(404, "no request of this install has that id");
+  const report = row.about === "run_report";
+  if (!(report ? isGzip : isWebp)(bytes)) return fail(415, report ? "frame records must be gzip" : "a picture must be WebP");
   if (row.picture) return json({ ok: true, bytes: row.picture, duplicate: true });
   await sweepPictures(env);
-  const key = `pictures/${id}/${crypto.randomUUID()}.webp`;
+  const key = `pictures/${id}/${crypto.randomUUID()}.${report ? "gz" : "webp"}`;
   const maxBytes = limit(env, "MAX_PICTURE_BYTES", 8589934592);
   const maxCount = limit(env, "MAX_PICTURES_PER_DAY", 1000);
   const capacity = "COALESCE((SELECT SUM(picture) FROM records), 0) + ? <= ? AND " +
@@ -298,7 +310,7 @@ async function putPicture(request, env, id) {
   if (!staged.meta.changes) return fail(507, "picture limit reached");
   let attached;
   try {
-    await env.PICTURES.put(key, bytes, { httpMetadata: { contentType: "image/webp" } });
+    await env.PICTURES.put(key, bytes, { httpMetadata: { contentType: report ? "application/gzip" : "image/webp" } });
     attached = await env.DB.prepare("UPDATE records SET picture = ?, picture_key = ? WHERE seq = ? AND picture = 0 " +
       "AND EXISTS (SELECT 1 FROM picture_cleanup WHERE key = ? AND due > unixepoch()) AND " + capacity)
       .bind(bytes.length, key, row.seq, key, bytes.length, maxBytes, maxCount).run();
@@ -323,7 +335,7 @@ async function getPicture(env, id) {
   if (!row?.picture_key) return fail(404, "no picture");
   const object = await env.PICTURES.get(row.picture_key);
   if (!object) return fail(404, "no picture");
-  return new Response(object.body, { headers: { "content-type": "image/webp" } });
+  return new Response(object.body, { headers: { "content-type": row.picture_key.endsWith(".gz") ? "application/gzip" : "image/webp" } });
 }
 
 async function isAdmin(request, env) {

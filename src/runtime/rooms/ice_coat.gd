@@ -83,18 +83,18 @@ static func coat(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if amount <= 0.0:
 		return
 	view.set_meta(META, amount)
-	_coat_under(view, material(amount))
+	coat_under(view, material(amount))
 
 const MOBS_GROUP: String = "Mobs"
 
-static func _coat_under(node: Node, over: ShaderMaterial) -> void:
+static func coat_under(node: Node, over: ShaderMaterial) -> void:
 	for child: Node in node.get_children():
 		if str(child.name) == MOBS_GROUP or child is Label3D or child is SpriteBase3D:
 			continue
 		var shape := child as GeometryInstance3D
-		if shape != null and shape.material_overlay == null:
-			shape.material_overlay = RockHeld.overlay(shape, over)
-		_coat_under(child, over)
+		if shape != null and BodyMarks.prop_overlay(shape) == null:
+			BodyMarks.coat_prop(shape, RockHeld.overlay(shape, over))
+		coat_under(child, over)
 
 static func coated(shape: GeometryInstance3D) -> bool:
 	var over := shape.material_overlay as ShaderMaterial

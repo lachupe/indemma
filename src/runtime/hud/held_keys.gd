@@ -114,3 +114,35 @@ func take_all() -> Array[Hold]:
 
 func is_empty() -> bool:
 	return holds.is_empty()
+
+static func keyboard_turns(chord: InputBindings.Chord) -> Array[InputEventKey]:
+	var wanted: Dictionary[Key, bool] = {KEY_CTRL: chord.ctrl, KEY_SHIFT: chord.shift, KEY_ALT: chord.alt, KEY_META: chord.meta}
+	var modifiers: Array[Key] = []
+	for code: Key in wanted:
+		if wanted[code] and code != chord.keycode:
+			modifiers.append(code)
+	var turns: Array[InputEventKey] = []
+	var down: Array[Key] = []
+	for code: Key in modifiers:
+		down.append(code)
+		turns.append(modifier_turn(code, down))
+	for pressed: bool in [true, false]:
+		var turn: InputEventKey = chord.event()
+		turn.pressed = pressed
+		turns.append(turn)
+	modifiers.reverse()
+	for code: Key in modifiers:
+		down.erase(code)
+		turns.append(modifier_turn(code, down))
+	return turns
+
+static func modifier_turn(code: Key, down: Array[Key]) -> InputEventKey:
+	var turn := InputEventKey.new()
+	turn.keycode = code
+	turn.physical_keycode = code
+	turn.pressed = code in down
+	turn.ctrl_pressed = KEY_CTRL in down
+	turn.shift_pressed = KEY_SHIFT in down
+	turn.alt_pressed = KEY_ALT in down
+	turn.meta_pressed = KEY_META in down
+	return turn

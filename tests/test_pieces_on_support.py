@@ -8,11 +8,13 @@ import os
 import tempfile
 import unittest
 import zlib
+from unittest import mock
 
 import numpy as np
 
 from bake.shared import fineio, land_codecs
 from bake.side_pieces import support
+from tools import pieces_hang
 
 
 class SupportSurface(unittest.TestCase):
@@ -66,6 +68,24 @@ class AFolderWithoutItsLandIsBroken(unittest.TestCase):
                     json.dump(world, handle)
                 with self.assertRaises(KeyError):
                     support.of_folder(folder)
+
+
+class AWallStandsOnTheWallBelowIt(unittest.TestCase):
+    def left(self, **upper):
+        rows = [dict(edge=1, x=0.0, y=0.0, z=10.0, w=4.0, h=5.0, yaw=0.0, kit=True), dict(dict(edge=2, x=1.0, y=0.0, z=14.6, w=4.0, h=4.0, yaw=0.0, kit=True), **upper)]
+        c = {k: np.array([r[k] for r in rows]) for k in rows[0]}
+        c.update(frame=np.zeros(2, int), storey=np.zeros(2, int), canopy=np.zeros(2, bool))
+        with mock.patch.object(pieces_hang, "pieces_over", return_value=(2, np.array([1]), c, np.array([0.0, 4.6]))):
+            return pieces_hang.hanging("folder")[1].tolist()
+
+    def test_a_kit_wall_on_the_line_of_a_standing_one_of_another_room_stands(self):
+        self.assertEqual(self.left(), [])
+        self.assertEqual(self.left(yaw=np.pi), [])
+
+    def test_a_wall_beside_across_or_clear_above_it_hangs_and_so_does_a_loose_piece(self):
+        for upper in (dict(y=2.0), dict(yaw=np.pi / 2.0), dict(z=17.0), dict(x=5.0), dict(kit=False)):
+            with self.subTest(upper):
+                self.assertEqual(self.left(**upper), [1])
 
 
 if __name__ == "__main__":

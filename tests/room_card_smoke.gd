@@ -5,7 +5,7 @@ extends "res://tests/test_support.gd"
 # here, a link that says it is attached and driving and records what would have been sent, fed Room.Chars, the
 # group and MMapper.Room.Contents by hand.
 #
-# That a figure has one row: its bare name in its side's colour (hostile warm, a keeper gold, a friend green,
+# That a figure has one row: its bare name in its side's colour (hostile warm, a keeper gold, one's own company green,
 # anyone else plain), one state by the design's order (fighting you in the danger colour, fighting someone, its
 # position where not standing, riding or ridden, its role, your mount), and at the row's end the word its verbs
 # will use; that alike creatures are separate rows, in MUME's order, the player left out and the group's members
@@ -180,6 +180,7 @@ func run() -> void:
 	await least_height()
 	await in_the_game()
 	await place_mark_alone()
+	place_words()
 	end_test(1 if failed else 0)
 
 ## The place mark left of Details (the user, 2026-10-18): an instance's or a miniature's, none in the world.
@@ -202,6 +203,33 @@ func place_mark_alone() -> void:
 			% [case[0], "shown" if case[1] else "hidden", mark.position.x, info.details_button.position.x])
 	info.queue_free()
 
+func place_words() -> void:
+	var map := MapCatalogue.new()
+	add_room(map, "1", Vector3i(0, 0, 0), "A Gate", {})
+	add_room(map, "2", Vector3i(1, 0, 0), "A Street", {})
+	add_room(map, "3", Vector3i(1, 0, -1), "A Cellar", {})
+	add_room(map, "4", Vector3i(5, 0, 0), "A Road", {})
+	var layout: MapLayout = map.layout
+	layout.frames.spaces[&"space:test"] = {"name": "Bree", "display": "portal", "members": ["1", "2", "3"]}
+	for id: String in ["1", "2", "3"]:
+		layout.frames.frame_of[id] = &"space:test"
+	var been: Dictionary[String, bool] = {"1": true, "2": true}
+	var none: Dictionary[String, bool] = {}
+	check_eq(DrawnPlace.about(layout, "1", been, false), PackedStringArray(["Bree", "3 rooms on 2 storeys", "You have been in 2 of them"]), "an instance by name, its rooms, storeys and visits")
+	check_eq(DrawnPlace.about(layout, "1", none, false), PackedStringArray(["Bree", "3 rooms on 2 storeys"]), "no visit recorded, none told")
+	check_eq(DrawnPlace.about(layout, "1", been, true), PackedStringArray(["Bree", "You have been in 2 of its rooms"]), "while discovering no total is given away")
+	been["3"] = true
+	check_eq(DrawnPlace.about(layout, "1", been, true), PackedStringArray(["Bree", "You have been in 3 of its rooms, on 2 storeys"]), "only the storeys found are counted")
+	check_eq(DrawnPlace.about(layout, "4", been, false), PackedStringArray(), "the world is no place to tell of")
+	var info := InfoBar.new()
+	root.add_child(info)
+	info.show_place("Instance", Vector3i.ZERO, Vector3i.ZERO, "", "", func() -> PackedStringArray: return DrawnPlace.about(layout, "1", none, false))
+	check_eq(info.place_mark.get_tooltip(Vector2.ZERO), "In an instance: Bree\n3 rooms on 2 storeys", "the mark's tooltip")
+	check(info.place_mark.has_method(&"_make_custom_tooltip"), "laid out as the app's help cards are")
+	layout.frames.spaces[&"space:test"]["name"] = "space:test"
+	check_eq(info.place_mark.get_tooltip(Vector2.ZERO), "In an instance\n3 rooms on 2 storeys", "a place without a name keeps the plain words, never its key")
+	info.free()
+
 ## A figure's row from its record alone: the name, the colour, the one state, the word.
 func rows_alone() -> void:
 	var orc: Dictionary = {"id": 5, "name": "a big orc", "type": "npc", "target": "2.orc"}
@@ -216,23 +244,21 @@ func rows_alone() -> void:
 	# The sides.
 	var sides: Dictionary = {
 		"fighting you": [{"name": "a big orc", "type": "npc", "fighting": "you"}, InfoBar.HOSTILE],
-		"of the other side by the mob database": [{"name": "a hungry warg", "type": "npc", "verdict": {"verdict": "", "reason": "other side"}}, InfoBar.HOSTILE],
-		"of the other side by its name": [{"name": "a big orc", "type": "npc", "verdict": {"verdict": "", "reason": ""}, "other_side": true}, InfoBar.HOSTILE],
-		"an enemy's player": [{"name": "*Stolb*", "type": "enemy", "verdict": {"verdict": "", "reason": "enemy"}}, InfoBar.HOSTILE],
+		"the one the player fights": [{"name": "a tall man", "type": "npc", "fought": true}, InfoBar.HOSTILE],
+		"of the other side": [{"name": "a hungry warg", "type": "npc", "other_side": true}, InfoBar.HOSTILE],
+		"an enemy's player": [{"name": "*Stolb*", "type": "enemy"}, InfoBar.HOSTILE],
 		"a player in asterisks MUME gave no type": [{"name": "*Stolb*"}, InfoBar.HOSTILE],
-		"marked a foe by hand": [{"name": "a tall man", "type": "npc", "verdict": {"verdict": "", "reason": "marked"}}, InfoBar.HOSTILE],
-		"a group member": [{"name": "Gandalf", "type": "ally", "verdict": {"verdict": "friend", "reason": "group"}}, InfoBar.FRIEND],
-		"an ally, no verdict given": [{"name": "Gandalf", "type": "ally"}, InfoBar.NEUTRAL],
-		"one of the player's side, not his own (the townsfolk, an allied player)": [{"name": "a Bree-lander", "type": "npc", "verdict": {"verdict": "friend", "reason": "your side"}}, InfoBar.NEUTRAL],
-		"a follower": [{"name": "a black wolf", "type": "npc", "verdict": {"verdict": "friend", "reason": "follower"}}, InfoBar.FRIEND],
-		"the own mount": [{"name": "a pony", "type": "npc", "verdict": {"verdict": "friend", "reason": "your mount"}}, InfoBar.FRIEND],
-		"marked a friend by hand, though an enemy": [{"name": "*Stolb*", "type": "enemy", "verdict": {"verdict": "friend", "reason": "marked"}}, InfoBar.FRIEND],
-		"a keeper": [{"name": "Barliman Butterbur", "type": "npc", "role": "innkeeper", "verdict": {"verdict": "anger", "reason": "innkeeper"}}, InfoBar.KEEPER],
-		"a keeper of the player's side": [{"name": "an elven innkeeper", "type": "npc", "role": "innkeeper", "verdict": {"verdict": "friend", "reason": "your side"}}, InfoBar.KEEPER],
+		"a group member": [{"name": "Gandalf", "type": "ally", "company": true}, InfoBar.COMPANY],
+		"a group member of the other side": [{"name": "*Stolb*", "type": "enemy", "company": true, "other_side": true}, InfoBar.COMPANY],
+		"an ally out of the group": [{"name": "Gandalf", "type": "ally"}, InfoBar.NEUTRAL],
+		"one of the player's side, not his own": [{"name": "a Bree-lander", "type": "npc", "other_side": false}, InfoBar.NEUTRAL],
+		"a follower or the own mount": [{"name": "a black wolf", "type": "npc", "company": true}, InfoBar.COMPANY],
+		"a follower fighting you": [{"name": "a black wolf", "type": "npc", "company": true, "fighting": "you"}, InfoBar.HOSTILE],
+		"a keeper": [{"name": "Barliman Butterbur", "type": "npc", "role": "innkeeper"}, InfoBar.KEEPER],
+		"a keeper in one's own company": [{"name": "Barliman Butterbur", "type": "npc", "role": "innkeeper", "company": true}, InfoBar.KEEPER],
+		"a keeper of the other side": [{"name": "an orkish innkeeper", "type": "npc", "role": "innkeeper", "other_side": true}, InfoBar.HOSTILE],
 		"a keeper fighting you": [{"name": "Barliman Butterbur", "type": "npc", "role": "innkeeper", "fighting": "you"}, InfoBar.HOSTILE],
-		"a guard not to be angered": [{"name": "a watchman", "type": "npc", "verdict": {"verdict": "anger", "reason": "guard"}}, InfoBar.NEUTRAL],
-		"a neutral player": [{"name": "Radagast", "type": "neutral", "verdict": {"verdict": "anger", "reason": "neutral player"}}, InfoBar.NEUTRAL],
-		"of the other side by name, the database saying it is not": [{"name": "an orc", "type": "npc", "verdict": {"verdict": "friend", "reason": "your side"}, "other_side": true}, InfoBar.NEUTRAL],
+		"a neutral player": [{"name": "Radagast", "type": "neutral"}, InfoBar.NEUTRAL],
 	}
 	for said: String in sides:
 		var mob: Dictionary = sides[said][0]
@@ -246,8 +272,8 @@ func rows_alone() -> void:
 		for j: int in range(i + 1, colours.size()):
 			apart = apart and not (colours[i] as Color).is_equal_approx(colours[j])
 	check(apart and InfoBar.SIDE_TOKENS[InfoBar.HOSTILE] == &"warning" and InfoBar.SIDE_TOKENS[InfoBar.KEEPER] == &"title"
-		and InfoBar.SIDE_TOKENS[InfoBar.FRIEND] == &"good" and InfoBar.SIDE_TOKENS[InfoBar.NEUTRAL] == &"text",
-		"four colours: hostile the warning's warm, a keeper the title's gold, a friend the status line's green, the rest plain")
+		and InfoBar.SIDE_TOKENS[InfoBar.COMPANY] == &"good" and InfoBar.SIDE_TOKENS[InfoBar.NEUTRAL] == &"text",
+		"four colours: hostile the warning's warm, a keeper the title's gold, one's own company the status line's green, the rest plain")
 	# The one state, the first that holds; each case adds what the one before it was missing.
 	var all: Dictionary = {"name": "a hungry warg", "type": "npc", "fighting": "you", "position": "resting", "mount_name": "pony",
 		"rider_name": "Stolb", "role": "innkeeper"}
@@ -463,13 +489,13 @@ func in_the_game() -> void:
 	var people: RoomList = info.people_list
 	var things: RoomList = info.things_list
 	var chars: RoomChars = app.room_chars
-	var friends: FriendRules = app.session_controller.friends
+	var fight_sides: FightSides = app.session_controller.sides
 	# A Man: of the free peoples, to whom an orc is of the other side.
 	link.feed([[Protocol.CHAR_NAME, {"name": "Tester"}]])
 	link.feed([[Protocol.CHAR_STATUS_VARS, {"name": "Tester", "level": 10, "race": "Man"}]])
 	link.feed([[Protocol.CHAR_VITALS, {"hp": 90, "maxhp": 100, "mana": 40, "maxmana": 50, "mp": 80, "maxmp": 90}]])
 	await settle(2)
-	check(friends.side == "free" and chars.own_name == "Tester", "the character is a Man, of the free peoples: %s" % friends.side)
+	check(fight_sides.side == "free" and chars.own_name == "Tester", "the character is a Man, of the free peoples: %s" % fight_sides.side)
 	app.navigator.confirm_room("1", true)
 	await settle(3)
 	check(not info.present_shown() and not people.visible and not things.visible and present(info).is_empty(),
@@ -508,7 +534,7 @@ func in_the_game() -> void:
 	check(marks == unexamined and marks.has(true), "an unexamined creature's row carries the mark, the others not: %s" % [marks])
 	var shades: Array = people.rows.map(func(one: Dictionary) -> Color: return one["colour"])
 	check(shades == [HudStyle.ink(null, &"danger"), HudStyle.ink(null, &"warning"), HudStyle.ink(null, &"text"), ModeLetters.colour(null, "on"), HudStyle.ink(null, &"title"), ModeLetters.colour(null, "on"), HudStyle.ink(null, &"text")],
-		"the orc fighting you red, the other warm (of the other side by its name); the Bree-lander plain (the player's side by the friend rules, but not his own); the group's member and the mount green; the innkeeper gold; the dog plain: %s" % [shades])
+		"the orc fighting you red, the other warm (of the other side by its name); the Bree-lander plain (the player's side, but not his own company); the group's member and the mount green; the innkeeper gold; the dog plain: %s" % [shades])
 	check(people.rows[0]["state_colour"] == HudStyle.ink(null, &"danger") and (people.rows[1]["state_colour"] as Color).is_equal_approx(HudStyle.ink(null, &"text_dim")),
 		"\"fighting you\" in the danger colour, \"resting\" dim")
 	# Round 4: lines that start beside the player's frame stop short of it (InfoBar.set_cover()); the others take the
@@ -884,6 +910,15 @@ func position_checks(world: MapExplorer, info: InfoBar) -> void:
 	print("Room card rebuilds on reconfirmation: %d" % rebuilt.size())
 	check(rebuilt == ["2"], "a same-room confirmation refreshes immediately: %s" % [rebuilt])
 	check_current_rows(world, info)
+	var told: Array[String] = []
+	var hear: Callable = func(words: String, _colour: String) -> void: told.append(words)
+	ui.status.told.connect(hear)
+	for room: String in ["1", "2"]:
+		session.on_remote_position({"sync": {"how": MapMatch.TRACKED, "room": room, "count": 1}})
+		session.on_remote_position(position_at(world.catalogue, room))
+	ui.status.told.disconnect(hear)
+	check(world.body_view.body_room == "2" and told.filter(func(words: String) -> bool: return words.contains("MMapper")).is_empty(),
+		"a position going between tracked and confirmed says nothing: %s" % [told])
 	rebuilt.clear()
 	session.on_remote_position({"sync": {"how": MapMatch.SEARCHING}})
 	check(rebuilt == ["2"], "a search updates the list before returning: %s" % [rebuilt])

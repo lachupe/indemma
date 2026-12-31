@@ -13,6 +13,10 @@ MUME_STEP_NAMES (JSON, {path: name}) names the paths the run was handed, so a re
 where the folder is. A Python process the step starts goes through the same launcher (command()): it appends its own record to the file's
 CHILDREN twin, and the step merges them into its record when it ends: their reads (less what the step wrote for them), the files they wrote
 (what the step reads of them is no input), their code and their kinds. The step's last line in its log is seconds_line().
+A process started by asked() is a question the step asks: its answer is one file and all the step takes from it. Its reads, data and kinds join
+the step's record as any child's; its code stands apart in the record's `asked` rows ({entry, args, code, answer: the file's sum}), so a change of
+that code alone lets bake/step_asks.py ask again and compare the answer before the step runs. A kind it read that the step wrote after it asked, or
+an answer it did not write, makes it an ordinary child: its code is the step's.
 The wrapper keeps the file only for a run that ended well."""
 from __future__ import annotations
 
@@ -30,7 +34,9 @@ PARENT = "MUME_STEP_PARENT"
 CHILDREN = ".children"
 SEED = "PYTHONHASHSEED"
 HUGE_PAGES = "NUMPY_MADVISE_HUGEPAGE"
+ASK = "--ask"
 _BEGUN = []
+_ASK = []
 
 
 def input_sums():
@@ -42,6 +48,11 @@ def input_sums():
 def command(entry, *args):
     """The argv of a Python process a step starts: ENTRY through this launcher, so that its reads and code join the step's record."""
     return [sys.executable, "-m", "bake.shared.step_record", entry] + [str(arg) for arg in args]
+
+
+def asked(entry, answer, *args):
+    """The argv of a question the step asks (module doc): ENTRY run as command() runs it, with the file `answer` it writes as its first argument."""
+    return [sys.executable, "-m", "bake.shared.step_record", ASK, entry, str(answer)] + [str(arg) for arg in args]
 
 
 def _append(path, line):
@@ -68,6 +79,26 @@ def _merged_code(code, other):
         else:
             code.setdefault(name, held)
     return code
+
+
+def _seqs(kinds):
+    from bake.shared import paths, store
+    if not os.path.isfile(paths.bake_store()):
+        return {}
+    handle = store.Store(paths.bake_store(), create=False)
+    try:
+        return handle.reader().seqs(sorted(kinds))
+    finally:
+        handle.close()
+
+
+def _ask_row(kinds):
+    """What a child started by asked() says of itself beside its record, or None: a child of the ordinary kind, or no answer written."""
+    from bake.shared import reads
+    if not _ASK or not os.path.isfile(_ASK[0][1]):
+        return None
+    entry, answer, args = _ASK[0]
+    return {"entry": entry, "args": args, "answer": reads.file_sha(answer), "seqs": _seqs(kinds)}
 
 
 def seconds_line():
@@ -106,11 +137,15 @@ def begin():
         if child:
             rows = [[kind, name, list(stamp) if stamp is not None else None] for (kind, name), stamp in reading.reads.items()
                     if not reads.ignored(name, kind)]
-            _append(path + CHILDREN, json.dumps({"reads": rows, "created": sorted(reading.created), "code": code, "data": data, "layers": sorted(layers), "kinds": sorted(kinds), "written": sorted(wrote), "transformers": sorted(ran)}))
+            _append(path + CHILDREN, json.dumps({"reads": rows, "created": sorted(reading.created), "code": code, "data": data, "layers": sorted(layers), "kinds": sorted(kinds), "written": sorted(wrote), "transformers": sorted(ran), "ask": _ask_row(kinds)}))
             return
+        questions = []
         for record in _children(path):
             reading.adopt([(kind, name, tuple(stamp) if stamp is not None else None) for kind, name, stamp in record["reads"]], record["created"])
-            _merged_code(code, record["code"])
+            if record.get("ask"):
+                questions.append((record["ask"], record["code"]))
+            else:
+                _merged_code(code, record["code"])
             _merged_code(data, record["data"])
             layers.update(record["layers"])
             kinds.update(record["kinds"])
@@ -119,15 +154,17 @@ def begin():
         names = json.loads(os.environ.get(NAMES) or "{}")
         scratch = os.path.abspath(paths.scratch(create=False))
         fingerprint = [row for row in reading.fingerprint(names) if not (os.path.isabs(row[1]) and (row[1] + os.sep).startswith(scratch + os.sep))]
-        seqs = {}
-        if os.path.isfile(paths.bake_store()):
-            handle = store.Store(paths.bake_store(), create=False)
-            try:
-                seqs = handle.reader().seqs(sorted(kinds))
-            finally:
-                handle.close()
+        seqs = _seqs(kinds)
+        rows = []
+        for ask, ran_code in questions:
+            if any(seqs.get(kind) != seq for kind, seq in ask.pop("seqs").items()):
+                _merged_code(code, ran_code)
+            else:
+                rows.append(dict(ask, code=ran_code))
         record = {"reads": fingerprint, "code": code, "data": data, "layers": sorted(layers), "kinds": seqs, "written": sorted(wrote), "transformers": sorted(ran),
                   "rewritten": sorted({row[1] for row in fingerprint if row[2] == reads.REWRITTEN})}
+        if rows:
+            record["asked"] = rows
         with open(path + ".part", "w") as handle:
             json.dump(record, handle, sort_keys=True)
         os.replace(path + ".part", path)
@@ -163,6 +200,9 @@ def main(argv=None):
     if os.environ.get(SEED) != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, **{SEED: "0"}))
     os.environ[HUGE_PAGES] = "0"
+    if words[0] == ASK:
+        words = words[1:]
+        _ASK.append((words[0], words[1], words[2:]))
     entry, args = words[0], words[1:]
     from bake.shared import code_ran
     if "." in entry:

@@ -129,6 +129,13 @@ func key_of(entry: Entry) -> String:
 	var command_key: String = bindings.hint(command)
 	return command_key if not command_key.is_empty() else bindings.hint(numbered)
 
+func told(entry: Entry) -> String:
+	if bindings != null and key_of(entry).is_empty():
+		for lost: Dictionary in bindings.taken():
+			if str(lost["from"]) == number_command(entry.number):
+				return "%s · %s is yours: %s" % [shown(entry), lost["input"], lost["by"]]
+	return shown(entry)
+
 func number_for(entry: Entry) -> int:
 	var free: Array[int] = []
 	for number: int in range(1, MOST + 1):
@@ -346,7 +353,7 @@ func rebuild() -> void:
 		var button := Button.new()
 		HudStyle.soft_button(button, KeyHints.worded(key_of(entry), entry.label), HudStyle.TINY_SIZE)
 		button.name = "Quick_%d" % entry.made
-		KeyHints.set_hint(button, KeyHints.worded("", shown(entry)))
+		KeyHints.set_hint(button, KeyHints.worded("", told(entry)))
 		button.pressed.connect(click.bind(entry))
 		dim(button, entry)
 		row.add_child(button)

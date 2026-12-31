@@ -79,7 +79,7 @@ func run() -> void:
 	var idwar: Dictionary = store.create({"name": "Idwar", "race": "elf", "side": "free", "class": "ranger", "mode": "explorer",
 		"discovery": {"minimap": "everything", "signs_early": true}})
 	idwar["prefs"]["view_mode"] = "first"
-	idwar["friends"] = ["Lindir"]
+	idwar["group_view"] = {"core_places": 2}
 	idwar["slots"] = {"Idwar": {"skills": ["track"], "migrated": ["Flee"]}}
 	idwar["xp_floors"] = {"10": 1234}
 	store.save_profile(idwar)
@@ -126,7 +126,7 @@ func run() -> void:
 	screen.validate()
 	screen.create_profile()
 	var plain: Dictionary = store.load_profile("plain")
-	check(made.size() == 1 and not plain.is_empty() and str(plain["mode"]) == "cartographer" and not plain.has("friends")
+	check(made.size() == 1 and not plain.is_empty() and str(plain["mode"]) == "cartographer" and not plain.has("group_view")
 		and DiscoveryOptions.of(plain) == DiscoveryOptions.DEFAULTS and not (plain["prefs"] as Dictionary).has("view_mode"),
 		"Built-in templates: the shipped profile, no other profile copied: %s" % [plain])
 	var plain_class: String = str(plain["class"])
@@ -176,7 +176,7 @@ func run() -> void:
 	var gorbag: Dictionary = store.load_profile("gorbag")
 	check(made.size() == 2 and DiscoveryOptions.enabled_in(gorbag) and DiscoveryOptions.of(gorbag)["minimap"] == "everything",
 		"Discovery options copied: %s" % [gorbag.get("prefs", {})])
-	check(str(gorbag["prefs"]["view_mode"]) == "first" and gorbag.get("friends", []) == ["Lindir"], "other settings copied")
+	check(str(gorbag["prefs"]["view_mode"]) == "first" and gorbag.get("group_view", {}) == {"core_places": 2}, "other settings copied")
 	check(gorbag.get("slots", {}) == {"Gorbag": {"skills": ["track"], "migrated": ["Flee"]}}, "the action bar's cells, for the new character: %s" % [gorbag.get("slots")])
 	check(not gorbag.has("xp_floors"), "nothing observed of Idwar goes with it")
 	var gorbag_file: String = read(ConfigTree.character_path(rules, "Gorbag"))
@@ -222,8 +222,10 @@ func run() -> void:
 	screen.show_creation()
 	check(screen.pose_row.get_child_count() == screen.POSES.size(), "a button for each of the preview's poses")
 	screen.pose_clicked("Sit")
+	check(await await_frames_until(func() -> bool: return not screen.preview_viewport.waiting(), 60.0), "the preview ends its work")
 	check(screen.preview_pose == "Sit" and (screen.preview_body == null or screen.preview_body.target() == "sit"),
-		"the Sit button seats the preview figure")
+		"the Sit button seats the preview figure, also one still being made")
+	check(screen.preview_body != null or not ResourceLoader.exists(screen.chosen_body()), "an installed body stands in the preview")
 	var sit: Button = screen.pose_row.get_node("Sit")
 	var stand: Button = screen.pose_row.get_node("Stand")
 	check(sit.toggle_mode and sit.button_pressed and not stand.button_pressed, "the pose shown is the pressed one (FIX.776 P4)")

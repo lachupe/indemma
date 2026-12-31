@@ -60,7 +60,7 @@ ROOM_FIELD_ANSWERS = {
     "by": ("words", "names who chose the model: applies nothing"),
     "server_id": ("words", "names the room: applies nothing"),
     "fingerprints": ("words", "names the room: applies nothing"),
-    **{field: ("receipt", HOUSE_RECEIPTS) for field in ("house_model", "house_group", "house_inside", "house_in_place", "built_floor", "building",
+    **{field: ("receipt", HOUSE_RECEIPTS) for field in ("house_model", "house_group", "house_stands", "house_inside", "house_in_place", "built_floor", "building",
                                                         "elven_roof", "complex")},
     **{field: ("receipt", LOOK_RECEIPTS) for field in ("door_looks", "door_sizes", "door_leaves", "one_sided_doors", "masonry", "materials",
                                                        "sky", "look_sky", "lamp", "environment", "culture", "region", "biome",

@@ -6,12 +6,15 @@ const LIFT: StringName = &"hud_popup_lift"
 
 const SIZE_CLASS: StringName = &"hud_window_class"
 const MAY_FOLD: StringName = &"hud_window_may_fold"
+const PREFERRED_HEIGHT: StringName = &"hud_window_preferred_height"
 const CLASSES: Dictionary[StringName, Dictionary] = {
-	&"compact": {"least": 320.0, "preferred": 440.0, "most": 520.0, "tall": 0.78},
-	&"list": {"least": 480.0, "preferred": 880.0, "most": 1040.0, "tall": 0.92},
-	&"workspace": {"least": 720.0, "preferred": 1160.0, "most": 1360.0, "tall": 0.94},
+	&"compact": {"least": 320.0, "preferred": 440.0, "most": 520.0, "tall": 0.78, "least_tall": 240.0},
+	&"list": {"least": 480.0, "preferred": 880.0, "most": 1040.0, "tall": 0.92, "least_tall": 360.0},
+	&"workspace": {"least": 720.0, "preferred": 1160.0, "most": 1360.0, "tall": 0.94, "least_tall": 440.0},
 }
 const LEAST_ROWS: int = 6
+const OPENED: StringName = &"hud_window_opened"
+const CASCADE_STEP := Vector2(32.0, 40.0)
 
 const BOTTOM_BAND: StringName = &"hud_bottom_band"
 const TOP_BAND: StringName = &"hud_top_band"
@@ -48,6 +51,7 @@ func take(panel: Control, blocking: bool) -> void:
 	panel.visibility_changed.connect(func() -> void:
 		host.visible = panel.visible
 		if panel.visible:
+			panel.set_meta(OPENED, DialogStack.next())
 			DialogStack.front(panel)
 			place(panel))
 	var placing := LayoutOnce.new(func() -> void:
@@ -62,6 +66,7 @@ func take(panel: Control, blocking: bool) -> void:
 	taken.append(panel)
 	hud.popup_layer.add_child(host)
 	if panel.visible:
+		panel.set_meta(OPENED, DialogStack.next())
 		DialogStack.front(panel)
 		place(panel)
 
@@ -69,22 +74,48 @@ static func ask_again(panel: Control) -> void:
 	if panel.has_meta(&"layout_once"):
 		(panel.get_meta(&"layout_once") as LayoutOnce).request()
 
-static func fit(panel: Control, size_class: StringName, may_fold: bool = false) -> void:
+static func fit(panel: Control, size_class: StringName, may_fold: bool = false, preferred_height: float = 0.0) -> void:
 	assert(CLASSES.has(size_class), "WindowPlace.fit(%s): no size class %s" % [panel.name, size_class])
 	panel.set_meta(SIZE_CLASS, size_class)
 	if may_fold:
 		panel.set_meta(MAY_FOLD, true)
 	else:
 		panel.remove_meta(MAY_FOLD)
+	if preferred_height > 0.0:
+		panel.set_meta(PREFERRED_HEIGHT, preferred_height)
+	else:
+		panel.remove_meta(PREFERRED_HEIGHT)
 	apply_class(panel, Vector2.ZERO)
+
+static func set_preferred_height(panel: Control, height: float) -> void:
+	if height > 0.0:
+		panel.set_meta(PREFERRED_HEIGHT, height)
+	else:
+		panel.remove_meta(PREFERRED_HEIGHT)
+
+static func class_min_height(size_class: StringName) -> float:
+	var row: Dictionary = CLASSES.get(size_class, CLASSES[&"list"])
+	return TypedRead.num(row, "least_tall", 240.0)
+
+static func class_size(size_class: StringName, available: Vector2, preferred_height: float = 0.0, may_fold: bool = false) -> Vector2:
+	var row: Dictionary = CLASSES.get(size_class, CLASSES[&"list"])
+	var preferred_w: float = TypedRead.num(row, "preferred", 880.0)
+	var least_w: float = TypedRead.num(CLASSES[&"compact"], "least", 320.0) if may_fold else TypedRead.num(row, "least", 480.0)
+	var width: float = preferred_w if available.x <= 0.0 else clampf(preferred_w, minf(least_w, available.x), available.x)
+	var least_h: float = TypedRead.num(row, "least_tall", 240.0)
+	var tall_share: float = TypedRead.num(row, "tall", 0.92)
+	var want_h: float = preferred_height if preferred_height > 0.0 else least_h
+	var max_h: float = available.y * tall_share if available.y > 0.0 else want_h
+	var height: float = want_h if available.y <= 0.0 else clampf(want_h, minf(least_h, available.y), maxf(minf(least_h, available.y), max_h))
+	return Vector2(roundf(width), roundf(minf(height, available.y) if available.y > 0.0 else height))
 
 static func apply_class(panel: Control, room_size: Vector2) -> void:
 	if not panel.has_meta(SIZE_CLASS):
 		return
 	var size_class: Dictionary = CLASSES[StringName(panel.get_meta(SIZE_CLASS))]
-	var preferred: float = float(size_class["preferred"])
-	var least: float = float(CLASSES[&"compact"]["least"]) if panel.has_meta(MAY_FOLD) else float(size_class["least"])
-	var width: float = preferred if room_size.x <= 0.0 else clampf(room_size.x, least, preferred)
+	var preferred: float = TypedRead.num(size_class, "preferred", 880.0)
+	var least: float = TypedRead.num(CLASSES[&"compact"], "least", 320.0) if panel.has_meta(MAY_FOLD) else TypedRead.num(size_class, "least", 480.0)
+	var width: float = preferred if room_size.x <= 0.0 else clampf(room_size.x, minf(least, room_size.x), preferred)
 	panel.custom_minimum_size.x = roundf(width)
 
 static func class_width(size_class: StringName, room_size: Vector2) -> float:
@@ -146,12 +177,22 @@ static func popup(window: Window, wanted: Vector2i = Vector2i.ZERO, kept_as: Str
 		window.set_meta(BASE_MIN_SIZE, window.min_size)
 	if not window.has_meta(BASE_WRAP_CONTROLS):
 		window.set_meta(BASE_WRAP_CONTROLS, window.wrap_controls)
+	var board: Hud = hud_of(window)
+	window.popup(_sized_rect(window, wanted, kept_as, board))
+	var placed_rect: Rect2i = _sized_rect(window, wanted, kept_as, board)
+	window.position = placed_rect.position
+	window.size = placed_rect.size
+	if window.is_embedded():
+		WindowFrame.watch_dialog(window, board, kept_as, placed_rect.position)
+		if board != null:
+			WindowFrame.hold_dialog(window, board)
+
+static func _sized_rect(window: Window, wanted: Vector2i, kept_as: String, board: Hud) -> Rect2i:
 	var base_min: Vector2i = window.get_meta(BASE_MIN_SIZE)
 	window.min_size = base_min
 	window.max_size = Vector2i.ZERO
 	window.wrap_controls = bool(window.get_meta(BASE_WRAP_CONTROLS))
 	_restore_autowrap_width(window)
-	var board: Hud = hud_of(window)
 	var viewport_area: Rect2 = window.get_parent().get_viewport().get_visible_rect()
 	var initial_area: Rect2 = board.windows.region(Vector2(wanted)) if board != null else viewport_area
 	var max_w: int = int(floorf(initial_area.size.x))
@@ -166,7 +207,7 @@ static func popup(window: Window, wanted: Vector2i = Vector2i.ZERO, kept_as: Str
 		_fit_autowrap_width(window, target_w)
 		if window.wrap_controls:
 			window.reset_size()
-	var size := Vector2(wanted.max(window.min_size).max(Vector2i(window.get_contents_minimum_size().ceil())))
+	var size := Vector2(wanted.max(window.min_size).max(Vector2i(_laid_out_minimum(window).ceil())))
 	var area: Rect2 = board.windows.region(size) if board != null else viewport_area
 	if wanted.x > 0 and area.size.y > 0.0 and size.y > area.size.y and int(floorf(area.size.x)) > int(ceilf(size.x)):
 		var wide_w: int = int(floorf(area.size.x))
@@ -176,7 +217,7 @@ static func popup(window: Window, wanted: Vector2i = Vector2i.ZERO, kept_as: Str
 		_fit_autowrap_width(window, wide_w)
 		if window.wrap_controls:
 			window.reset_size()
-		size = Vector2(wanted.max(window.min_size).max(Vector2i(window.get_contents_minimum_size().ceil())))
+		size = Vector2(wanted.max(window.min_size).max(Vector2i(_laid_out_minimum(window).ceil())))
 		area = board.windows.region(size) if board != null else viewport_area
 	if area.size.x > 0.0:
 		size.x = minf(size.x, area.size.x)
@@ -191,15 +232,21 @@ static func popup(window: Window, wanted: Vector2i = Vector2i.ZERO, kept_as: Str
 		placed = WindowFrame.dialog_rect(board, kept_as, placed, viewport_area)
 	else:
 		placed = window.get_parent().get_viewport().get_screen_transform() * placed
-	var placed_rect := Rect2i(placed)
-	if window.is_embedded():
-		WindowFrame.watch_dialog(window, board, kept_as, placed_rect.position)
-		if board != null:
-			WindowFrame.hold_dialog(window, board)
-	window.popup(placed_rect)
-	if explicit_both:
-		window.position = placed_rect.position
-		window.size = placed_rect.size
+	return Rect2i(placed)
+
+static func _laid_out_minimum(window: Window) -> Vector2:
+	_lay_out(window)
+	return window.get_contents_minimum_size()
+
+static func _lay_out(node: Node) -> void:
+	for child: Node in node.get_children():
+		if child is Window:
+			continue
+		if child is Control:
+			(child as Control).update_minimum_size()
+		if child is Container:
+			(child as Container).notification(Container.NOTIFICATION_SORT_CHILDREN)
+		_lay_out(child)
 
 static func _fit_autowrap_width(window: Window, target_w: int) -> void:
 	if not window is AcceptDialog:
@@ -302,9 +349,31 @@ func place_default(panel: Control) -> void:
 	if over:
 		area = low_in(area, wanted)
 	var placed: Rect2 = window_rect(area, wanted, float(panel.get_meta(LIFT, 0.0)))
-	placed = hud.above_floor(placed)
+	placed = cascaded(hud.above_floor(placed), opened_before(panel), area.end)
 	panel.position = placed.position
 	panel.size = placed.size
+
+func opened_before(panel: Control) -> Array[Rect2]:
+	var found: Array[Control] = []
+	for other: Control in taken:
+		if is_instance_valid(other) and other != panel and other.visible and int(other.get_meta(OPENED, 0)) < int(panel.get_meta(OPENED, 0)):
+			found.append(other)
+	found.sort_custom(func(one: Control, two: Control) -> bool: return int(one.get_meta(OPENED, 0)) < int(two.get_meta(OPENED, 0)))
+	var rects: Array[Rect2] = []
+	for other: Control in found:
+		rects.append(other.get_rect())
+	return rects
+
+static func cascaded(placed: Rect2, older: Array[Rect2], limit: Vector2) -> Rect2:
+	var out: Rect2 = placed
+	for under: Rect2 in older:
+		var same_left: bool = absf(out.position.x - under.position.x) < CASCADE_STEP.x
+		if same_left and out.position.y < under.position.y + CASCADE_STEP.y and out.end.y > under.position.y:
+			out.position = under.position + CASCADE_STEP
+	if out.position == placed.position:
+		return placed
+	out.position = out.position.min(limit - out.size).floor().max(placed.position)
+	return out
 
 static func set_fill(panel: Control) -> void:
 	panel.set_meta(FILL, true)
@@ -378,7 +447,7 @@ func fill(panel: Control) -> void:
 			panel.call(&"fit_room", over_area.size)
 		wanted = fit_content(panel, over_area.size.y)
 		area = low_in(over_area, wanted)
-	var placed: Rect2 = hud.above_floor(place_in(area, wanted))
+	var placed: Rect2 = cascaded(hud.above_floor(place_in(area, wanted)), opened_before(panel), area.end)
 	panel.position = placed.position
 	panel.size = placed.size
 

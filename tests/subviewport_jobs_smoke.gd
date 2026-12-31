@@ -29,6 +29,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	sizing_pass()
+	await window_size_pass()
 	var before: Variant = ProjectSettings.get_setting(SCALE_SETTING)
 	for scale: float in RendererChoice.SCALE_CHOICES:
 		ProjectSettings.set_setting(SCALE_SETTING, scale)
@@ -144,6 +145,20 @@ func fitted_glow_pass() -> void:
 		for level: int in range(ENGINE_GLOW_LEVELS):
 			check(is_equal_approx(fitted.get_glow_level(level), full.get_glow_level(level)),
 					"%s keeps glow level %d as the atmosphere set it" % [drawn, level])
+
+
+func window_size_pass() -> void:
+	var size_before: Vector2i = root.size
+	var scale_before: float = root.scaling_3d_scale
+	root.size = Vector2i(512, 320)
+	root.scaling_3d_scale = 0.5
+	await process_frame
+	check(root.get_visible_rect().size != Vector2(root.size), "the small window is drawn under the project's stretch")
+	var drawn: Vector2i = MapLighting.drawn_size(root)
+	check(drawn == root.size / 2, "a %s window at 0.5 has a 3D size of half its pixels, not %s" % [root.size, drawn])
+	root.size = size_before
+	root.scaling_3d_scale = scale_before
+	await process_frame
 
 
 func feature_pass(scale: float) -> void:

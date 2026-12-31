@@ -139,7 +139,7 @@ class Plot:
             beside, up = beside_word(self.around[side], self.storeys), higher_word(self.higher.get(side, ()))
             if beside or up:
                 sides.append("%s_%s" % (LETTER[side], ".".join(filter(None, (beside, up)))))
-        return "-".join([self.kind, self.wall, self.state, self.people, ".".join(map(str, self.look)), "s%d" % self.storeys, "%dx%d" % tuple(round(v * 100) for v in self.size),
+        return "-".join([self.kind, self.wall, self.state, self.people, ".".join(map(str, self.look)), "s%d" % self.storeys, "x".join(f"{v * 100:g}" for v in self.size),
                          *([self.roof] if self.roof else []), *cells, *sides])
 
     @classmethod
@@ -165,7 +165,7 @@ class Plot:
             hidden.update({cell: found} if (found := {SIDE[way[1]]: Way.read(way[2:]) for way in ways if way[0] == HIDDEN}) else {})
             hidden_front = next(((cell, SIDE[way[1]], way[2:]) for way in ways if way[0] == HIDDEN_FRONT), hidden_front)
             painted = next(((cell, SIDE[way[1]]) for way in ways if way[0] == PAINTED), painted)
-        return cls(kind, wall, state, people, tuple(map(int, look.split("."))), int(storeys[1:]), tuple(int(v) / 100 for v in size.split("x")),
+        return cls(kind, wall, state, people, tuple(map(int, look.split("."))), int(storeys[1:]), tuple(float(v) / 100 for v in size.split("x")),
                    cells, around, closed, front, spans, hidden, hidden_front, painted, higher, roof, low)
 
 
@@ -252,8 +252,12 @@ def looks(rows, houses):
     for house in sorted(houses, key=lambda one: (bool(one.get("joined")), one["key"])):
         beside = [chosen[other["key"]][1] for other in houses if other["key"] in chosen and neighbours(rows, house["rooms"], other["rooms"])]
         options, best = looks_of(house), None
+        across, along = (side / tile for side, tile in zip(house_row(rows, house["rooms"])[2:4], tile_of(rows, house["rooms"]), strict=True))
+        square = abs(across - along) <= WHOLE_WITHIN and across > 1.0 + WHOLE_WITHIN
         for turn in range(TRIES):
             look = tuple(drawn(house["key"], choice, turn, len(options[choice])) for choice in CHOICES)
+            if square and options["roofs"][look[0]][2] != "gable":
+                continue
             seen = seen_look(house, look)
             cost = (max((alike(seen, other) for other in beside), default=0), sum(alike(seen, other) for other in beside), turn)
             best = min(best or (cost, look, seen), (cost, look, seen), key=lambda found: found[0])
@@ -296,7 +300,14 @@ def painted_side(key, plot, walls):
 
 
 def tile_of(rows, members):
-    return tuple(min(rows[room][axis] for room in members) for axis in (2, 3))
+    def tile(axis):
+        lengths = [rows[room][axis] for room in members]
+        metres = [length * CELL_UNITS for length in lengths]
+        if all(abs(value - round(value)) < WHOLE_WITHIN for value in metres):
+            return math.gcd(*map(round, metres)) / CELL_UNITS
+        return min(lengths)
+
+    return tile(2), tile(3)
 
 
 def spans_in(rows, members, size):

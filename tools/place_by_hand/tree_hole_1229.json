@@ -1,0 +1,31 @@
+{
+	"name": "tree-hole-1229",
+	"who": "the user, 2026-12-29",
+	"rooms": [
+		{
+			"room": "map:2201",
+			"frame": "space:at-the-base-of-a-large-tree",
+			"fields": {
+				"sky": "underground"
+			},
+			"evidence": "MAPEDIT.1746 (the user: \"make this place an instance I guess\"): the chamber below the tree lies under the ground, no sky"
+		}
+	],
+	"spaces": {
+		"space:at-the-base-of-a-large-tree": {
+			"replace": true,
+			"name": "Below the Tree",
+			"rooms": [
+				"map:2201"
+			],
+			"display": "instance",
+			"family": "cave",
+			"front": "map:2202 down",
+			"evidence": "MAPEDIT.1746 (the user, at Below the Tree 2201: \"make this place an instance I guess\"): the chamber inside the tree is an instance of its own, entered down from At the Base of a Large Tree 2202; 2202 is a plain room of the land again, so the flat miniature north of the East Road is gone (MAPEDIT.1745, \"this north terrain is broken\"). Undo: drop this line and put the space back in outside_towns.json"
+		}
+	},
+	"watch": [
+		2202,
+		1891
+	]
+}

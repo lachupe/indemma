@@ -207,6 +207,63 @@ func check_mouth_door_as_hung() -> void:
 	view.free()
 	doors.free()
 
+func hung_side(view: MapRoomView, map: MapCatalogue, doors: Node, row: Dictionary, face: String) -> WayObject:
+	var way: WayObject = WayObject.make(row, face)
+	var holder := Node3D.new()
+	holder.name = WayObject.HOLDER
+	view.add_child(holder)
+	holder.add_child(way)
+	way.stand_on(Placement.view_ground(view))
+	way.labelled(view)
+	way.follow(map, doors, DiscoveryPolicy.of(map))
+	return way
+
+func leaf_middle(way: WayObject) -> Vector3:
+	var leaf: MeshInstance3D = WayObject.hung_leaves(way)[0]
+	var door: Door = Door.of(leaf)
+	if door.tween != null and door.tween.is_valid():
+		door.tween.custom_step(Door.SWING_SECONDS * 2.0)
+	return leaf.global_transform * leaf.mesh.get_aabb().get_center()
+
+func check_leaves_turn_away() -> void:
+	for far_frame: String in ["world", "space:behind"]:
+		var map := MapCatalogue.new()
+		var views: Array[MapRoomView] = []
+		for place: Array in [["90", 0.0], ["91", 4.0]]:
+			map.room_table.add({"room_id": place[0], "map_position_enu": [int(place[0]), 0, 0]})
+			var view := MapRoomView.new()
+			view.id = place[0]
+			view.position.x = place[1]
+			root.add_child(view)
+			views.append(view)
+		bake_made_up(map)
+		var row: Dictionary = WayFixture.row_between("90", Grid.SIDES.find("east"), "91", {})
+		row["faces"]["b"]["frame"] = far_frame
+		var doors := WayFixture.FakeDoors.new()
+		var ways: Array[WayObject] = [hung_side(views[0], map, doors, row, "a"), hung_side(views[1], map, doors, row, "b")]
+		if far_frame == "world":
+			check(WayObject.hung_leaves(ways[1]).is_empty(), "far frame world: the two copies share one leaf")
+			ways.resize(1)
+		var shut: Array[Vector3] = []
+		for way: WayObject in ways:
+			shut.append(leaf_middle(way))
+		for body: Array in [["90", "east", 1.0], ["91", "west", -1.0]]:
+			var key: String = WayFixture.DoorStateScript.key_of(map, body[0])
+			doors.open(key, body[1], true)
+			for index: int in ways.size():
+				var dx: float = leaf_middle(ways[index]).x - shut[index].x
+				var want: float = float(body[2]) if far_frame == "world" else (-1.0 if index == 0 else 1.0)
+				check(dx * want > 0.1, "far frame %s, seen from room %s, copy %d opens toward x %d (%.2f)" % [far_frame, body[0], index, int(want), dx])
+			doors.open(key, body[1], false)
+		if far_frame == "world":
+			for view: MapRoomView in views:
+				WayObject.hold_open(view, true, "91")
+			check(leaf_middle(ways[0]).x < shut[0].x - 0.1, "held open from room 91 the shared leaf opens away from it")
+		for view: MapRoomView in views:
+			root.remove_child(view)
+			view.free()
+		doors.free()
+
 func check_knob_leaves() -> void:
 	for word: String in ["knob", "water_rock", "free_rock"]:
 		var icon := PortalIcon.new()
@@ -298,7 +355,7 @@ func check_rolled_clear() -> void:
 		view.id = id
 		root.add_child(view)
 		for wide: float in [1.2, 2.0, 2.7, 5.0]:
-			for look: String in ["boulder", "heap", "plug", "rubble"]:
+			for look: String in ["boulder", "heap", "plug", "rubble", "stone"]:
 				var holder: Node3D = Node3D.new()
 				view.add_child(holder)
 				match look:
@@ -306,11 +363,12 @@ func check_rolled_clear() -> void:
 						WayLid.hang_clump_leaf(view, holder, turn, "rock", wide, 2.6, WayLooks.PLUG_DEPTH, WayLooks.PLUG_DEPTH * 0.9, 1)
 					"rubble":
 						WayRubbleLook.hang(view, holder, turn, 1, Vector3(wide * 0.5, 2.6, 0.5), Color.GRAY)
+					"stone":
+						WayRubbleLook.hang(view, holder, turn, 1, Vector3(wide * 0.5, 2.6, 0.5), Color.GRAY, 0, null, true)
 					_:
 						WayLooks.hang_boulder_leaf(view, holder, turn, 1, Vector2(wide, 2.6), look == "heap")
 				var leaf: MeshInstance3D = leaf_in(holder)
-				if look != "rubble" or WayRubbleLook.model() != null:
-					check(leaf != null, "%s, %.1f wide: a leaf hangs" % [look, wide])
+				check(leaf != null, "%s, %.1f wide: a leaf hangs" % [look, wide])
 				if leaf != null:
 					check_out_of_gap(holder, leaf, wide, look)
 				view.remove_child(holder)
@@ -394,7 +452,7 @@ func check_vine_cover() -> void:
 	view.free()
 
 func check_shell_arch_filled() -> void:
-	if not NatureKit.available() or WayRubbleLook.model() == null:
+	if not NatureKit.available():
 		print("Door leaf fit smoke: no rock kit here, the shell's arch is not checked")
 		return
 	var arch := Vector3(1.4, 5.0, 1.1)
@@ -518,6 +576,7 @@ func check_field_wall_gate() -> void:
 func run() -> void:
 	check_mouth_openings()
 	check_mouth_door_as_hung()
+	check_leaves_turn_away()
 	check_knob_leaves()
 	check_boulder_fits()
 	check_rolled_clear()

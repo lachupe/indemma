@@ -87,6 +87,26 @@ func run() -> void:
 		quality.take(LinkQuality.BLOCKED)
 	check(link.words() == "Connected · ping blocked · rented" and link.tooltip_text.contains("ping blocked"),
 		"blocked, never 100%% loss: '%s' / '%s'" % [link.words(), link.tooltip_text])
+	check(not quality.silent(), "a network that never let a ping through is no lost connection")
+
+	link.show_state("connected", "connecting", "driving")
+	link.show_state("connected", "connected", "driving")
+	var told: Array[bool] = []
+	quality.silence_changed.connect(func(on: bool) -> void: told.append(on))
+	quality.take(28.0)
+	for sample: float in [LinkQuality.LOST, LinkQuality.BLOCKED]:
+		quality.take(sample)
+	check(told.is_empty() and not link.broken(), "two pings lost: the link still stands")
+	quality.take(LinkQuality.BLOCKED)
+	check(told == [true] and link.broken() and link.words() == "MUME does not answer" and link.colour() == HudStyle.ink(link, &"danger")
+		and link.tooltip_text.contains("the last 3 pings"), "three in a row after an answer: a broken link in red, '%s'" % link.tooltip_text)
+	for i: int in range(LinkQuality.WINDOW):
+		quality.take(LinkQuality.BLOCKED)
+	check(told == [true] and link.broken(), "said once, and it stays while nothing answers")
+	quality.take(28.0)
+	check(told == [true, false] and not link.broken(), "an answer mends it")
+	link.show_state("connected", "disconnected", "driving")
+	check(link.broken(), "MMapper there and MUME not: a broken link")
 	link.show_state("disconnected")
 	link.show_state("connected", "connected", "observing")
 	quality.take(30.0)
@@ -109,7 +129,7 @@ func run() -> void:
 	field.bind(quality)
 	check(field.rows == PackedStringArray(["— ms", "— %"]), "the ping field shows dashes before a sample: %s" % field.rows)
 	quality.take(28.0)
-	check(field.rows == PackedStringArray(["28 ms", "0%"]) and field.inks[0] == &"good" and field.tooltip_text.contains("Average 28 ms"),
+	check(field.rows == PackedStringArray(["28 ms", "0%"]) and field.inks[0] == &"good" and field.tooltip_text.begins_with("28 ms · loss 0%\n") and field.tooltip_text.split("\n").size() == 3,
 		"built-in or MMapper alike, the ping field shows ping and loss: %s / '%s'" % [field.rows, field.tooltip_text])
 	check(link.words() == "Connected" and link.colour() == HudStyle.ink(link, &"good")
 		and link.tooltip_text.contains("ping 28 ms ±0 (min 28, max 28) · loss 0% · mume.org"), "text unchanged, quality in the tooltip: '%s' / '%s'" % [link.words(), link.tooltip_text])

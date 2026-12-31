@@ -8,7 +8,7 @@ launcher's OS.get_user_data_dir() as the game's): the release's override.cfg (to
 
     python3 -m unittest tests.test_launcher_export        (or tests/run_all.sh python_unittests)
 """
-# guards: export_presets.cfg tools/release/build.sh
+# guards: export_presets.cfg tools/release/build.sh src/
 import configparser
 import os
 import re

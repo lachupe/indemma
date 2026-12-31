@@ -20,7 +20,7 @@ LIBRARY = Path("data/animations/library.json")
 INVENTORY = Path("data/animations/inventory.json")
 COVERAGE = Path("data/animations/coverage.json")
 # Clips built at load rather than read from a file (PoseLibrary's held poses).
-BUILT = {"grips:Pose_Sit", "grips:Pose_Rest", "grips:Pose_Lie", "grips:Pose_Kneel", "grips:Pose_Ride"}
+BUILT = {"grips:Pose_Sit", "grips:Pose_Lie", "grips:Pose_Kneel", "grips:Pose_Ride"}
 # Keys of a category that are not pools.
 META = {"title", "kind", "trigger", "note", "gap", "races", "sexes", "mob_kinds", "kinds"}
 

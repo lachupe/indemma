@@ -4,11 +4,14 @@ extends Node
 signal vitals_changed
 signal status_changed
 signal character_switched
+signal character_named
 
 const POOLS: PackedStringArray = ["hp", "mana", "mp"]
 const SCORE_FIGURES: PackedStringArray = ["hp", "maxhp", "mana", "maxmana", "mp", "maxmp"]
-const MOVES_OLD: String = "mp-old"
+const OLD: String = "-old"
+const MOVES_OLD: String = "mp" + OLD
 const MOVES_KEEP_SECONDS: float = 60.0
+const PULSE_SECONDS: float = 0.25
 const XpFloorsScript = preload("res://src/runtime/profile/profile_xp_floors.gd")
 
 ## MUME's prompt words, best first, each with the lowest share of the pool it still describes.
@@ -61,20 +64,19 @@ var sheet: CharSheet = null:
 		sheet = value
 		if sheet != null:
 			sheet.wimpy_changed.connect(_wimpy_changed)
-## Whether this session has named the character (Char.Name, or Char.StatusVars' name): `character`
-## outlives the session, and a floor is recalled or remembered only for the character now playing.
-var _named: bool = false
 var _room_id: float = -1.0
 var _pool_heard_at: Dictionary[String, float] = {}
 var _pool_source: Dictionary[String, String] = {}
 var _pool_time: Dictionary[String, String] = {}
+var _late_counts: Dictionary[String, bool] = {}
 var _moves_heard_at: float = -1.0
 var default_clock := SessionClock.new()
 var clock: Callable = default_clock.seconds
 
 func listen(link: MumeLink) -> void:
 	PackageRouter.of(link).on_each([Protocol.CHAR_VITALS, Protocol.CHAR_STATUS_VARS,
-		Protocol.MMAPPER_CHAR_LEVEL, Protocol.CHAR_NAME, Protocol.MMAPPER_CHAR_SCORE, Protocol.ROOM_INFO], receive)
+		Protocol.MMAPPER_CHAR_LEVEL, Protocol.CHAR_NAME, Protocol.MMAPPER_CHAR_SCORE, Protocol.ROOM_INFO,
+		Protocol.MMAPPER_COMBAT_EVENT], receive)
 
 func now() -> float:
 	return float(clock.call())
@@ -89,7 +91,7 @@ func expire_stale_moves() -> void:
 	if _moves_heard_at < 0.0 or not count_is_stale(_moves_heard_at, now()):
 		return
 	_moves_heard_at = -1.0
-	if outdate(vitals):
+	if outdate(vitals, "mp"):
 		vitals_changed.emit()
 
 func receive(package: String, payload: Variant) -> void:
@@ -116,7 +118,6 @@ func receive(package: String, payload: Variant) -> void:
 				floor_from_mume = false
 				floor_remembered = false
 				floor_seen = int(Time.get_unix_time_from_system())
-			character = str(status.get("name", character))
 			note_floor()
 			status_changed.emit()
 		Protocol.MMAPPER_CHAR_SCORE:
@@ -129,24 +130,33 @@ func receive(package: String, payload: Variant) -> void:
 			_room_id = room
 			if moved:
 				advance_pool("mp")
-				if outdate(vitals):
+				if outdate(vitals, "mp"):
 					vitals_changed.emit()
+		Protocol.MMAPPER_COMBAT_EVENT:
+			if hits_you(fields) and now() - float(_pool_heard_at.get("hp", -INF)) >= PULSE_SECONDS and outdate(vitals, "hp"):
+				vitals_changed.emit()
 		Protocol.MMAPPER_CHAR_LEVEL:
 			level_heard(fields)
 		Protocol.CHAR_NAME:
 			name_heard(str(fields.get("name", "")))
-			character = str(fields.get("name", character))
 			note_floor()
 			status_changed.emit()
+
+static func hits_you(event: Dictionary) -> bool:
+	return event.get("kind") == Protocol.COMBAT_KIND_BLOW and event.get("outcome") == "hit" \
+		and CombatFeed.is_you(str(event.get("target", "")))
 
 func name_heard(name: String) -> void:
 	if name.is_empty():
 		return
-	if _named and not character.is_empty() and name.to_lower() != character.to_lower():
+	var another: bool = name.to_lower() != character.to_lower()
+	if another and not character.is_empty():
 		drop_character()
 		character_switched.emit()
 		vitals_changed.emit()
-	_named = true
+	character = name
+	if another:
+		character_named.emit()
 
 ## MUME's reply to `info MMXP %l %x %X %t %T`, as MMapper.Char.Level: where the next level begins is
 ## xp + neededXp, which is kept (for this session, and in the profile once the character is named)
@@ -165,7 +175,7 @@ func level_heard(fields: Dictionary) -> void:
 	var needed: float = number(fields.get("neededXp"), -1.0)
 	if xp >= 0.0 and needed >= 0.0:
 		level_starts[at + 1] = xp + needed
-		if floors != null and _named and not character.is_empty():
+		if floors != null and not character.is_empty():
 			floors.remember_level_start(character, at + 1, xp + needed)
 	note_floor()
 	vitals_changed.emit()
@@ -174,7 +184,7 @@ func level_heard(fields: Dictionary) -> void:
 ## Where `at` begins, as MUME's figures said it (this session's or the profile's), or -1.
 func level_start(at: int) -> float:
 	var said: float = number(level_starts.get(at), -1.0)
-	if said < 0.0 and floors != null and _named and not character.is_empty():
+	if said < 0.0 and floors != null and not character.is_empty():
 		said = floors.level_start(character, at)
 	return said
 
@@ -284,19 +294,29 @@ func hit_points() -> float:
 func max_hit_points() -> float:
 	return number(vitals.get("maxhp"), -1.0)
 
+func heard_live(pool: String) -> bool:
+	return str(_pool_source.get(pool, "")) == Protocol.CHAR_VITALS and not _late_counts.has(pool)
+
 func advance_pool(pool: String) -> void:
 	pool_updates[pool] = int(pool_updates.get(pool, 0)) + 1
 
+static func says_count(fields: Dictionary, pool: String) -> bool:
+	return number(fields.get(pool), -INF) != -INF
+
+static func says_word(fields: Dictionary, pool: String) -> bool:
+	var said: Variant = fields.get(pool + "-string")
+	return said is String and not str(said).is_empty()
+
 static func reconcile_pool(pools: Dictionary, fields: Dictionary, pool: String) -> void:
 	var label: String = pool + "-string"
-	var counted: bool = fields.has(pool) and number(fields[pool], -INF) != -INF
-	var worded: bool = fields.get(label) is String and not str(fields[label]).is_empty()
+	var counted: bool = says_count(fields, pool)
+	var worded: bool = says_word(fields, pool)
 	if counted and not worded:
 		pools.erase(label)
 	elif worded and not counted:
 		pools.erase(pool)
-	if pool == "mp" and (counted or worded):
-		pools.erase(MOVES_OLD)
+	if counted or worded:
+		pools.erase(pool + OLD)
 
 func note_pools(fields: Dictionary, source: String) -> void:
 	for pool: String in POOLS:
@@ -305,10 +325,14 @@ func note_pools(fields: Dictionary, source: String) -> void:
 				advance_pool(pool)
 			continue
 		advance_pool(pool)
+		if is_old(vitals, pool) and says_count(fields, pool) and not says_word(fields, pool):
+			_late_counts[pool] = true
+		else:
+			_late_counts.erase(pool)
 		reconcile_pool(vitals, fields, pool)
 		_pool_source[pool] = source
 		_pool_time[pool] = Time.get_time_string_from_system()
-		if number(fields.get(pool), -INF) != -INF:
+		if says_count(fields, pool):
 			_pool_heard_at[pool] = now()
 		else:
 			_pool_heard_at.erase(pool)
@@ -355,6 +379,7 @@ func drop_character() -> void:
 	_pool_heard_at.clear()
 	_pool_source.clear()
 	_pool_time.clear()
+	_late_counts.clear()
 	vitals.clear()
 	_room_id = -1.0
 	_moves_heard_at = -1.0
@@ -373,7 +398,7 @@ func drop_character() -> void:
 
 func clear() -> void:
 	drop_character()
-	_named = false
+	character = ""
 	vitals_changed.emit()
 	status_changed.emit()
 
@@ -403,7 +428,7 @@ func note_floor() -> void:
 		floor_from_mume = true
 		floor_remembered = false
 		floor_seen = int(Time.get_unix_time_from_system())
-	if floors == null or not _named or character.is_empty():
+	if floors == null or character.is_empty():
 		return
 	var kept: Dictionary = floors.recall(character)
 	var kept_level: int = int(number(kept.get("level"), -1.0))
@@ -427,10 +452,13 @@ func level() -> int:
 static func count_is_stale(heard_at: float, at: float) -> bool:
 	return at - heard_at >= MOVES_KEEP_SECONDS
 
-static func outdate(pools: Dictionary) -> bool:
-	if pools.has(MOVES_OLD) or not pools.has("mp"):
+static func is_old(pools: Dictionary, pool: String) -> bool:
+	return pools.has(pool + OLD)
+
+static func outdate(pools: Dictionary, pool: String) -> bool:
+	if is_old(pools, pool) or not says_count(pools, pool):
 		return false
-	pools[MOVES_OLD] = true
+	pools[pool + OLD] = true
 	return true
 
 func fraction(pool: String) -> float:
@@ -441,7 +469,7 @@ static func pool_fraction(pools: Dictionary, pool: String) -> float:
 	var maximum: float = number(pools.get("max" + pool), -1.0)
 	var said: String = str(pools.get(pool + "-string", "")).to_lower()
 	if current > -INF and maximum > 0.0:
-		if pool != "mp" or not pools.has(MOVES_OLD):
+		if not is_old(pools, pool):
 			return clampf(current / maximum, 0.0, 1.0)
 		if said.is_empty():
 			said = word_for(pool, current, maximum)
@@ -459,10 +487,13 @@ func word(pool: String) -> String:
 
 ## "94/120" where MUME has given the pool's current figure and its maximum, otherwise "".
 func figures(pool: String) -> String:
-	if pool == "mp" and vitals.has(MOVES_OLD):
+	return pool_figures(vitals, pool)
+
+static func pool_figures(pools: Dictionary, pool: String) -> String:
+	if is_old(pools, pool):
 		return ""
-	var current: float = number(vitals.get(pool), -INF)
-	var maximum: float = number(vitals.get("max" + pool), -1.0)
+	var current: float = number(pools.get(pool), -INF)
+	var maximum: float = number(pools.get("max" + pool), -1.0)
 	if current == -INF or maximum <= 0.0:
 		return ""
 	return "%d/%d" % [roundi(current), roundi(maximum)]
@@ -479,7 +510,7 @@ func describe(pool: String) -> String:
 	var parts: PackedStringArray = [title]
 	if current > -INF and maximum > 0.0:
 		var counted: String = "%d / %d" % [roundi(current), roundi(maximum)]
-		if pool == "mp" and vitals.has(MOVES_OLD):
+		if is_old(vitals, pool):
 			counted += " at the last count (%s)" % str(_pool_time.get(pool, "")).left(5)
 		parts.append(counted)
 	var said: String = word(pool)

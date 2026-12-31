@@ -255,6 +255,9 @@ def vertical_leaf(family, name, direction, by):
         if "altar" in lowered:
             by["leaf"] = "a way under an altar"
             return "altar"
+    if words.rx("ground_ways.PATH_NAMES").search(lowered):
+        by["leaf"] = "a way up or down the door calls a path: the way itself, no lid over it"
+        return "none"
     by["leaf"] = "the plank lid between rails over a way %s" % direction
     return "hatch" if direction == "up" else "trapdoor"
 
@@ -398,6 +401,10 @@ def cloth_of(name):
     return "hide" if lowered.endswith(("hide", "fur")) else "folded"
 
 
+def face_kit_of(facts):
+    return str(facts.get("face_kit", facts.get("kit", {}).get("kit", "")))
+
+
 def material_of(facts, leaf, by):
     door = facts.get("door", {})
     name = str(door.get("named", "")).lower()
@@ -425,7 +432,7 @@ def material_of(facts, leaf, by):
     if leaf in ("slab", "kit", "pair") and (str(kit.get("family", "")) == "natural" or str(door.get("family", "")) == "rock"):
         by["material"] = "a leaf of the wall's natural rock (the face's kit family)"
         return "rock"
-    if leaf == "slab" or (leaf in ("kit", "pair") and (wall_kits.stone_leaf(str(facts.get("face_kit", kit.get("kit", ""))))
+    if leaf == "slab" or (leaf in ("kit", "pair") and (wall_kits.stone_leaf(face_kit_of(facts))
                                                        or str(door.get("family", "")) == "wall")):
         by["material"] = "a leaf of the wall's dressed stone"
         return "stone"
@@ -455,7 +462,7 @@ def described_openly(facts, by):
 
 def found_of(facts, leaf, by):
     door = facts.get("door", {})
-    if not door.get("secret", False) or facts.get("city_gate", False) or facts.get("own_gate", False):
+    if leaf == "none" or not door.get("secret", False) or facts.get("city_gate", False) or facts.get("own_gate", False):
         return {}
     if leaf in OWN_CONCEALING:
         by["found_leaf"] = "D4: a %s leaf is of the room's own stuff: found, it stays itself (OWN_CONCEALING)" % leaf
@@ -466,6 +473,9 @@ def found_of(facts, leaf, by):
     if str(read_of(facts).get("family", "")) in SEEN_FAMILIES:
         by["found_leaf"] = "D4: a door the words name as one anyone sees, drawn as itself once found (FIX.475, FIX.512)"
         return {}
+    if leaf in ("kit", "pair") and wall_kits.timber_leaf(face_kit_of(facts)) and not boundary.stone_door(str(door.get("named", "")).lower()):
+        by["found_leaf"] = "a stone wall's kit whose own leaf is timber: found, it wears that leaf in timber (WallKits.timber_leaf())"
+        return {"leaf": "kit", "material": "timber"}
     if leaf == "slab" and words.rx("door_look.WOOD_BOARD").search(str(door.get("named", "")).lower()):
         by["found_leaf"] = "a slab of the wall named for wood: found, it is a board (door_look.WOOD_BOARD)"
         return {"leaf": "board", "material": "timber"}

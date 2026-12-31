@@ -185,6 +185,8 @@ func leads_next_door(catalogue: MapCatalogue, id: String, side: int, opening: Ve
 		var far: String = str(face.get("far", ""))
 		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not TypedRead.flag(face, "exit") or far.is_empty() or not layout.room_table.has(far):
 			continue
+		if TypedRead.text(face, "stands") == "up" and StairRun.seen(catalogue, id, far):
+			return true
 		if is_equal_approx(float(TypedRead.dict(face, "window").get("width", 0.0)) * 0.5, opening.y) and catalogue.drawn(far) \
 				and (MapRoomView.abuts(layout, id, side, far) and absf(layout.ground.floor_gap(far, id)) <= MapRoomView.OPENING_SLACK \
 					or MapRoomView.passes_under(layout, id, side, far) and MapRoomView.stands_above(layout, id, far)):
@@ -573,7 +575,8 @@ func dark_behind(catalogue: MapCatalogue, window: MapWindow, view: MapRoomView, 
 			continue
 		var at: Vector3 = view.to_local(dark.global_position)
 		var deep: float = (at - normal * Grid.SIZE / 2).dot(into)
-		if deep > framed and deep < maxf(1.0, framed + RoomFaces.BLIND_THICK) and absf(at.dot(along) - opening.x) < 0.5:
+		var across: float = at.dot(along) * view.scale.dot(along)
+		if deep > framed and deep < maxf(1.0, framed + RoomFaces.BLIND_THICK) and absf(across - opening.x) < 0.5:
 			return true
 	return false
 
@@ -626,6 +629,8 @@ func own_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			if absf(point.x - opening.x) < opening.y - 0.1 and point.y > 0.3 and point.y < opening.z - 0.1:
 				held += 1
 		check(rows.drawn() and held == 0, "the face stands beside the doorway and not in it: %d points" % held)
+	var climbed: Dictionary = step_at(catalogue, overlay, "5426", Grid.SIDES.find("east"))
+	check((climbed.get("openings", []) as Array).size() == 1, "a stair without a door to the room beside opens the face it climbs: %s" % [climbed])
 	sloped_doorway("104156:east|104157:west")
 	for door: Array in [["38009", 0]]:
 		var doored: Dictionary = step_at(catalogue, overlay, str(door[0]), int(door[1]))

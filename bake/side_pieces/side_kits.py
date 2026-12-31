@@ -123,8 +123,9 @@ _SHORT: dict = {}
 READ = None
 PROPS: dict = {}
 ELVEN_LOW = "elven_low"
-CRESTS = {"earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
+CRESTS = {"earth": ("../house_parts/earth_walls/bank-crest", 1.2, 1.0),
           "rivendell_rail": ("../house_parts/rivendell/balustrade-run", 1.0, 1.0),
+          "rivendell_trellis": ("../house_parts/rivendell/trellis", 1.05, 1.0),
           "rivendell_dark_rail": ("../house_parts/rivendell/balustrade-dark", 1.0, 1.0),
           "havens_rail": ("../house_parts/grey_havens/balustrade-run", 1.0, 1.0),
           "palisade": ("../house_parts/bree_line/palisade-a", 2.4, 1.0),
@@ -135,7 +136,7 @@ CRESTS = {"earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
           "woodsman_rail": ("../house_parts/woodsman/rail", 0.98, 1.0),
           "lorien_screen": ("../house_parts/lorien/screen-slits", 2.08, 1.0),
           "orc_rail": ("../house_parts/orc_camp/rail", 1.0, 1.0),
-          ELVEN_LOW: ("low_walls/low-wall-elven", 1.0, 1.0)}
+          ELVEN_LOW: ("../house_parts/rivendell/garden-wall", 1.0, 1.0)}
 RAILS = frozenset(CRESTS) - {"earth"}
 PROPS.update({wall_kits.kit_file(file): depth for file, _, depth in list(bl.PIECES.values()) + list(CRESTS.values())})
 
@@ -165,7 +166,8 @@ def box(file):
     """(lo, hi) corners [x, y, z] of model `file`'s first mesh (as CaveKit.loaded() takes it), read from the .glb under assets/."""
     if READ is not None:
         READ.add(("box", file))
-    return glb.measure(os.path.join(HERE, "assets", file + ".glb"), file, _BOXES, _first_mesh_box)
+    _BOXES[file] = glb.measure(os.path.join(HERE, "assets", file + ".glb"), _first_mesh_box)
+    return _BOXES[file]
 
 
 def _first_mesh(doc):
@@ -192,7 +194,8 @@ def stone_short(file):
         return 0.0, 0.0
     if READ is not None:
         READ.add(("short", file))
-    return glb.measure_corners(os.path.join(HERE, "assets", file + ".glb"), file, _SHORT, _first_mesh, short_of_box)
+    _SHORT[file] = glb.measure_corners(os.path.join(HERE, "assets", file + ".glb"), _first_mesh, short_of_box)
+    return _SHORT[file]
 
 
 def short_of_box(triangles):
@@ -621,8 +624,8 @@ def seat(pieces, ground):
         if not ps:
             continue
         x, y, yaw = np.array([p.x for p in ps]), np.array([p.y for p in ps]), np.array([p.yaw for p in ps])
-        t = np.array([max(p.wr, p.r) for p in ps])[:, None] * piece_footing.RING_X[None, :]
-        under = np.asarray(own.at(x[:, None] + t * np.cos(yaw)[:, None], y[:, None] + t * np.sin(yaw)[:, None]), float).min(axis=1)
+        half, tiled = np.array([max(p.wr, p.r) for p in ps]), np.array([p.role in TILED for p in ps], bool)
+        under = piece_footing.line_feet(own, x, y, half, yaw, tiled).min(axis=1)
         lows.extend((p, low, own) for p, low in zip(ps, under))
     if not lows:
         return 0
@@ -648,6 +651,20 @@ def seat(pieces, ground):
         if any(getattr(p, "joins", None) is not None for p in pieces[key]):
             pieces[key] = closed_steps(pieces[key])
     return drawn
+
+
+def modules_near(pieces):
+    from bake.side_pieces import side_stretches as stretches
+    cells = {}
+    for key in sorted(pieces):
+        for p in pieces[key]:
+            if p.role == KIT and getattr(p, "joins", None) is None:
+                cells.setdefault((math.floor(p.x / stretches.SLOT_CELL), math.floor(p.y / stretches.SLOT_CELL)), []).append((key, p))
+
+    def near(p):
+        cx, cy = math.floor(p.x / stretches.SLOT_CELL), math.floor(p.y / stretches.SLOT_CELL)
+        return [row for dx, dy in itertools.product((-1, 0, 1), repeat=2) for row in cells.get((cx + dx, cy + dy), ())]
+    return near
 
 
 def under_lifted(ps):
@@ -858,9 +875,32 @@ def in_ways(P, g, ps, ground, index):
     return bool(ways_hit(P, g, ps, ground, index))
 
 
+def thin_of(p):
+    """How far piece `p` reaches to each side of the line it lies along (way_clear.corridor_hits()'s THIN): a wall's module and a lining their
+    model's depth as drawn, every other piece its visible radius."""
+    if p.role not in (KIT, LINING) or not p.mesh.startswith("kit:"):
+        return p.wr
+    file, _, made = p.mesh[4:].partition(":")
+    if file.startswith(LOOK):
+        deep = LOOK_WALL_DEPTH / 2.0
+    else:
+        lo, hi = box(file)
+        deep = max(abs(lo[2]), abs(hi[2]))
+    return deep * (LINING_DEPTH / depth_of(file) if made == LINED else p.deep)
+
+
+def thins(ps):
+    known = {}
+    for p in ps:
+        of = p.role, p.mesh, p.deep, p.wr
+        if of not in known:
+            known[of] = thin_of(p)
+    return [known[p.role, p.mesh, p.deep, p.wr] for p in ps]
+
+
 def ways_hit(P, g, ps, ground, index, apart=None):
     """The ways of exits near side `g` (side_pieces' corridors) that any of `ps` stands in (way_clear.corridor_hits(), verify()'s T3), none on
-    another storey (`apart`: side_small.storey_apart())."""
+    another storey (`apart`: side_small.storey_apart()); a doorway piece (way_clear.NONBLOCK_ROLES) stands in any way, as T3 lets it."""
     from bake.side_pieces import way_clear
     if not ps:
         return []
@@ -868,15 +908,20 @@ def ways_hit(P, g, ps, ground, index, apart=None):
     xs, ys = [p.x for p in ps] + [g.px, x1], [p.y for p in ps] + [g.py, y1]
     ps = [p for p in ps if p.role != LINING]
     blocking = [p for p in ps if p.role not in way_clear.NONBLOCK_ROLES]
+    if not blocking:
+        return []
+    cols = [np.array([getattr(p, f) for p in blocking]) for f in ("x", "y", "wr", "h", "z")]
     out = []
     for w in P.corridors_near(index, min(xs), min(ys), max(xs), max(ys)):
         if apart is not None and apart(w):
             continue
-        tested = blocking if w["key"] == g.key else ps
-        if not tested:
-            continue
-        cols = [np.array([getattr(p, f) for p in tested]) for f in ("x", "y", "wr", "h", "z")]
-        if len(way_clear.corridor_hits(*cols, ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"])):
+        lying = None if w.get("bridge") else (np.array([p.yaw for p in blocking]), np.array([thin_of(p) for p in blocking]))
+        sill = w.get("sill")
+        at = ground.at if sill is None else lambda X, Y, z=sill: np.full(len(X), z)
+        hit = way_clear.corridor_hits(*cols, at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"], lying=lying, head=w.get("head", way_clear.HEAD_ROOM))
+        if sill is not None:
+            hit = hit[(cols[4] + cols[3])[hit] > sill]
+        if len(hit):
             out.append(w)
     return out
 
@@ -1140,9 +1185,24 @@ def unmet(a, right, b, left):
     for p, others in ((a, right), (b, left)):
         for q in others:
             if q.role == KIT and abs(q.v - p.v) < abs(a.v - b.v) / 2.0:
-                spans = [part for foot, top in spans for part in ((foot, min(top, q.z)), (max(foot, q.z + q.h), top))]
-                spans = [(foot, top) for foot, top in spans if top > foot]
-    return [(foot, top) for foot, top in spans if top - foot > TIER_SINK + 0.01]
+                spans = beyond(spans, q)
+    return spans
+
+
+def beyond(spans, q):
+    parts = [part for foot, top in spans for part in ((foot, min(top, q.z)), (max(foot, q.z + q.h), top))]
+    return [(foot, top) for foot, top in parts if top > foot]
+
+
+def fills_step(q, back, a, b):
+    from bake.side_pieces import side_stretches as stretches
+    cos, sin = math.cos(back.yaw), math.sin(back.yaw)
+    if abs(math.sin(q.yaw - back.yaw)) > stretches.SLOT_PARALLEL or abs((q.y - back.y) * cos - (q.x - back.x) * sin) > stretches.SLOT_ACROSS:
+        return False
+    x, y, half = stone_of(q)
+    middle = x * cos + y * sin
+    ends = [p.x * cos + p.y * sin for p in (a, b)]
+    return middle - half <= min(ends) + FACE_DEPTH / 2.0 and middle + half >= max(ends) - FACE_DEPTH / 2.0
 
 
 def returns(P, g, spans):
@@ -1167,9 +1227,7 @@ def returns(P, g, spans):
     return out
 
 
-def closed_steps(ps):
-    """One key's pieces `ps` with each return (returns(): `joins`) sized from the modules as they now stand: a copy for every height the two
-    segments share and neither covers on the other's line, none where they share none."""
+def closed_steps(ps, others=lambda p: ()):
     kept = {id(p) for p in ps}
     out = []
     for p in ps:
@@ -1180,7 +1238,13 @@ def closed_steps(ps):
         a, left, b, right = joins
         if id(a) not in kept or id(b) not in kept:
             continue
-        for foot, top in unmet(a, [q for q in right if id(q) in kept], b, [q for q in left if id(q) in kept]):
+        spans = unmet(a, [q for q in right if id(q) in kept], b, [q for q in left if id(q) in kept])
+        for q in others(p):
+            if fills_step(q, p, a, b):
+                spans = beyond(spans, q)
+        for foot, top in spans:
+            if top - foot <= TIER_SINK + 0.01:
+                continue
             q = copy.copy(p)
             q.z, q.h, q.lift, q.joins = round(float(foot), 3), float(top - foot), max(a.lift, b.lift), None
             if not any((o.u, o.v, o.z, o.h) == (q.u, q.v, q.z, q.h) for o in out):
@@ -1246,12 +1310,19 @@ def spans_of(g, gaps):
     return spans
 
 
-def rail_seats(key, faces, ground):
+def rail_seats(g, faces, ground, u, half):
+    """The faces (0 a, 1 b) of side `g` whose floor carries the rail module at `u` (`half` its width along): a slab's, or a room's own floor in a
+    frame. An elven town's low wall also stands on open land and follows it down, so a room's floor carries it only where a room of a lower storey
+    lies under that floor beside the module (piece_footing.over_lower(), MAPEDIT.1808)."""
+    from bake.side_pieces import piece_footing
     floors = getattr(ground, "per_room", {})
     supported = set()
-    for i, room in enumerate(side_key.rooms_of(key)):
+    for i, room in enumerate(side_key.rooms_of(g.key)):
         facts = faces.get("ab"[i], {})
-        if railed(facts) and facts["crest"] != ELVEN_LOW and ("slab" in facts or room in floors):
+        if not railed(facts):
+            continue
+        inside = [g.xy(u + t * 2.0 * half, (-FLOOR_IN, FLOOR_IN)[i]) for t in ALONG]
+        if "slab" in facts or room in floors and (facts["crest"] != ELVEN_LOW or piece_footing.over_lower(inside, floors[room][1], ground)):
             supported.add(i)
     return supported
 
@@ -1262,7 +1333,6 @@ def run(P, g, file, high, look, yaw, ground, gaps, seed, faces=None):
     model's length, each stretch the ways leave filled whole, standing on the walk's floor (the higher floor over a drop)."""
     file = wall_kits.kit_file(file)
     length = bounds(file)[0]
-    seats = rail_seats(g.key, faces or {}, ground) if seed == "crest" else set()
     out = []
     for lo, hi in spans_of(g, gaps):
         n = max(1, int(round((hi - lo) / length)))
@@ -1274,7 +1344,7 @@ def run(P, g, file, high, look, yaw, ground, gaps, seed, faces=None):
             floor = max(lows[:2])
             module = piece(P, g, mesh_name(file), KIT, u, 0.0, step, high, yaw + (math.pi if mirror else 0.0), look, 1,
                            floor - PARAPET_SINK, True, PROPS[file])
-            module.held_up = any(lows[i] == floor for i in seats)
+            module.held_up = seed == "crest" and any(lows[i] == floor for i in rail_seats(g, faces or {}, ground, u, step / 2.0))
             out.append(module)
     return out
 
@@ -1465,7 +1535,7 @@ def way_piece(P, g, rec, ground, looks, face_yaw, way, laid, blind=False):
 
 def seams(P, g, ground, looks, face_yaw, laid):
     """A natural wall's spurs: at each join but the middle one's neighbours' (MapRoomView.soften_seams(): 4 units either side of the middle), now
-    and then, on each face, a unit in, small and turned any way, on the ground at its foot."""
+    and then, on each face, a unit in, small and turned any way, on the ground at its foot. A side too short to reach a join has none there."""
     out = []
     for k, (face, sign) in enumerate((("a", -1.0), ("b", 1.0))):
         if face not in laid:
@@ -1475,6 +1545,8 @@ def seams(P, g, ground, looks, face_yaw, laid):
         file = wall_kits.kit_file(files.get("spur") or files.get("corner") or stand_in)
         width, height = bounds(file)[:2]
         for u in (g.L / 2.0 - SEGMENT, g.L / 2.0 + SEGMENT):
+            if u < 0.0 or u > g.L:
+                continue
             rng = random.Random(sc.seed_of(g.key, face, "seam", round(u, 1)))
             if rng.random() > SEAM_SHARE:
                 continue
@@ -1519,13 +1591,10 @@ def meet_runs(sides, geos, pieces):
 
 
 def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, scales=None, given=None):
-    """One post at each corner of the laid kit sides whose side kit has one (MapRoomView.build_end_posts(): the elven pillar, the dwarven pier, the
-    mannish one), once a corner and storey however many sides meet there: the first kit by name of those sides, on the first of them by key.
-    Stood by the post's middle on the lowest ground round the corner, squat to POST_TOP, over a drop on each floor as the walls (tiers()); the
-    kit's variant of it (a ruin's broken pier) by the corner. Appended to that side's pieces; none where it would stand in an exit's way.
-    `scales` {key: scale} (side_small.scale_of()): a corner of a room drawn smaller than its cell has its post at the smallest scale of the sides
-    meeting there, as their walls (FEAT.210). On the support surface as every piece (bake/side_pieces/support.py, FIX.792). A low side (a wall top's parapet, FIX.441) has none: a room-high post would stand over it."""
     scales = scales or {}
+    below = {}
+    for w in ground.doorways:
+        below.setdefault((math.floor(w["cx"] / P.CELL), math.floor(w["cy"] / P.CELL)), []).append(w)
     corners = {}
     for key, ps in pieces.items():
         rec = sides.get(key) or {}
@@ -1565,6 +1634,9 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
             posts.append(p)
         if in_ways(P, g, posts, stands, index):
             counts["kit_posts_left_for_ways"] += 1
+            continue
+        if in_ways(P, g, posts, stands, below):
+            counts["kit_posts_left_for_lower_doors"] += 1
             continue
         pieces[key] = pieces[key] + posts
         by_kind[KIT] += len(posts)

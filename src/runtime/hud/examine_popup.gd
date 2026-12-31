@@ -33,8 +33,6 @@ extends Control
 
 const ItemTooltip = preload("res://src/runtime/hud/item_tooltip.gd")
 
-## How long an examine waits for its reply before it is forgotten; the capture gives a look up after 6 s.
-const WAIT_MS: int = 8000
 const WIDTH: float = 460.0
 const INFO_WIDTH: float = 360.0
 const MARGIN: float = 12.0
@@ -106,7 +104,7 @@ func fill_stats() -> void:
 	for pair: Array in [["Level", " / ".join(levels)], ["Kind", ", ".join(HoverCard.values_of(sources, "kind"))],
 			["Alignment", " / ".join(HoverCard.values_of(sources, "alignment"))], ["Doing", ", ".join(doing)],
 			["Labels", ", ".join(HoverCard.merged(mob.get("labels"), entry.get("labels")))],
-			["Flags", ", ".join(HoverCard.merged(mob.get("flags"), entry.get("flags")))],
+			["Flags", ", ".join(HoverCard.merged(mob.get("flags"), []))],
 			["Known for", ", ".join(HoverCard.values_of(sources, "flags"))],
 			["Attacks", " / ".join(HoverCard.values_of(sources, "attacks"))],
 			["Defences", " / ".join(HoverCard.values_of(sources, "defenses"))]]:
@@ -154,9 +152,13 @@ func consider() -> bool:
 	if word.is_empty():
 		return false
 	var command: String = "consider " + word
-	if not ctx.commands.send_to_mume(command):
+	var press: CommandPress = CommandPress.during(ctx.commands.send_dialog.bind(command), "consider")
+	if not press.went:
 		return false
-	_considering = {"id": figure, "command": command, "at": Time.get_ticks_msec()}
+	press.window_open = consider_line.is_visible_in_tree
+	press.changed.connect(settle_consider)
+	considering = press
+	_considered = word
 	consider_line.text = "Consider: …"
 	consider_line.visible = true
 	card.reset_size()
@@ -175,9 +177,6 @@ func give() -> bool:
 
 ## The figure's verbs on the right, one button each (ThingCard.figure_verbs() less Examine).
 var actions := HFlowContainer.new()
-## The marks (friend, foe, ...), in a row of their own under everything (FEAT.437: "common verbs by the subject, the rest
-## in a foot").
-var foot := HFlowContainer.new()
 var info := VBoxContainer.new()
 ## The card's columns side by side; the info bar and the action column go under the left one where the region is narrow (stack()).
 var body := HBoxContainer.new()
@@ -197,8 +196,10 @@ var description_line := Label.new()
 var stats_box := VBoxContainer.new()
 ## The verdict of a Consider, under the health.
 var consider_line := Label.new()
-## The Consider waiting for MUME's verdict: {id, command, at}; empty when none.
-var _considering: Dictionary = {}
+var considering: CommandPress = null
+var _considered: String = ""
+var _verb_press: CommandPress = null
+var _verb_id: String = ""
 ## What a peek at the figure showed, under the equipment.
 var peek_box := VBoxContainer.new()
 ## The thing card whose verbs the buttons take (ThingCard.take_figure()).
@@ -326,11 +327,6 @@ func _init() -> void:
 	peek_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	peek_box.add_theme_constant_override("separation", 0)
 	column.add_child(peek_box)
-	foot.name = "Foot"
-	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	foot.add_theme_constant_override("h_separation", 4)
-	foot.add_theme_constant_override("v_separation", 3)
-	column.add_child(foot)
 	add_child(card)
 
 func bind_contexts(contexts: Contexts) -> void:
@@ -367,12 +363,13 @@ func watch(capture: ExamineCapture) -> void:
 func send_typed_examine(command: String, id: int, send: Callable) -> bool:
 	var asked: Dictionary = figure_request(id)
 	_sending = command.strip_edges()
-	var went: bool = bool(send.call(command))
+	var press: CommandPress = CommandPress.during(send.bind(command), "examine")
+	var went: bool = press.went
 	_sending = ""
 	if went and not asked.is_empty():
-		expire()
 		asked["command"] = command.strip_edges()
-		asked["at"] = Time.get_ticks_msec()
+		press.changed.connect(forget_failed_examines)
+		asked["press"] = press
 		_latest = asked
 		_mine.append(asked)
 	return went
@@ -432,7 +429,7 @@ func resolve_look(command: String) -> Dictionary:
 
 func on_package(package: String, payload: Variant) -> void:
 	if package == Protocol.MMAPPER_CHAR_CONSIDER and payload is Dictionary:
-		on_consider(str((payload as Dictionary).get("text", "")), str((payload as Dictionary).get("verdict", "")))
+		on_consider(str((payload as Dictionary).get("text", "")), str((payload as Dictionary).get("target", "")))
 		return
 	if package == Protocol.MMAPPER_CHAR_INVENTORY and payload is Dictionary and bool((payload as Dictionary).get("peek", false)):
 		on_peek(AnsiText.strip(str((payload as Dictionary).get("owner", ""))).strip_edges(), (payload as Dictionary).get("items", []))
@@ -479,23 +476,31 @@ func peek_row(item: Dictionary, words: String) -> Control:
 	row.add_child(label)
 	return row
 
-## MUME's verdict on the Consider that waits, as MMapper read it: shown under the health when the dialog is
-## still about that figure. A verdict nobody asked for is not shown.
-func on_consider(text: String, _verdict: String) -> void:
-	if _considering.is_empty() or Time.get_ticks_msec() - int(_considering["at"]) > WAIT_MS:
-		_considering = {}
+func on_consider(text: String, target: String) -> void:
+	if considering == null or text.strip_edges().is_empty():
 		return
-	var asked: Dictionary = _considering
-	_considering = {}
-	if not up() or int(asked["id"]) != figure or text.strip_edges().is_empty():
+	if not target.strip_edges().is_empty() and target.strip_edges().nocasecmp_to(_considered) != 0:
 		return
-	consider_line.text = "Consider: " + text.strip_edges()
+	considering = null
+	if up():
+		say_consider(text.strip_edges())
+
+func settle_consider() -> void:
+	if considering == null or considering.waits():
+		return
+	var words: String = considering.words()
+	if considering.failed():
+		considering = null
+	if up():
+		say_consider(words if not words.is_empty() else "no verdict.")
+
+func say_consider(words: String) -> void:
+	consider_line.text = "Consider: " + words
 	consider_line.visible = true
 	card.reset_size()
 	place()
 
 func on_replied(_target: Dictionary, command: String, text: String) -> void:
-	expire()
 	var at: int = mine_at(command)
 	if at < 0:
 		return
@@ -513,32 +518,13 @@ func show_reply(asked: Dictionary, text: String, gear_now: Dictionary) -> void:
 		return
 	if ctx != null and str(asked["room"]) != ctx.body.room():
 		return
-	var lines: PackedStringArray = []
-	for line: String in text.split("\n"):
-		lines.append(line.strip_edges())
-	var owner: String = ""
-	var head: int = lines.size()
-	for index: int in range(lines.size()):
-		if lines[index].ends_with(" is using:"):
-			owner = lines[index].trim_suffix(" is using:").strip_edges()
-			head = index
-			break
-	var condition: String = ""
-	var condition_at: int = -1
-	for index: int in range(head - 1, -1, -1):
-		if not lines[index].is_empty():
-			condition = lines[index]
-			condition_at = index
-			break
-	var described: PackedStringArray = []
-	for index: int in range(maxi(condition_at, 0)):
-		if not lines[index].is_empty():
-			described.append(lines[index])
+	var parts: Dictionary = CreatureWords.split(text)
+	var owner: String = parts["wearer"]
 	var items: Array = gear_now.get(owner.to_lower(), []) if not owner.is_empty() else []
 	if items.is_empty() and not owner.is_empty() and gear_now.size() == 1:
 		items = gear_now.values()[0]
-	show_examined({"id": asked["id"], "name": asked["name"], "condition": condition,
-		"description": " ".join(described), "owner": owner, "items": items}, true)
+	show_examined({"id": asked["id"], "name": asked["name"], "condition": parts["condition"],
+		"description": " ".join(str(parts["description"]).split("\n", false)), "owner": owner, "items": items}, true)
 
 func on_given_up(_target: Dictionary, command: String, _why: String) -> void:
 	var at: int = mine_at(command)
@@ -553,10 +539,10 @@ func mine_at(command: String) -> int:
 			return index
 	return -1
 
-func expire() -> void:
-	var now: int = Time.get_ticks_msec()
-	while not _mine.is_empty() and now - int(_mine[0]["at"]) > WAIT_MS:
-		_mine.pop_front()
+func forget_failed_examines() -> void:
+	for index: int in range(_mine.size() - 1, -1, -1):
+		if (_mine[index]["press"] as CommandPress).failed():
+			_mine.remove_at(index)
 	if waiting() == 0:
 		_gear = {}
 
@@ -583,7 +569,7 @@ func show_examined(what: Dictionary, reply: bool = false) -> void:
 		as_doll = false
 		consider_line.visible = false
 		consider_line.text = ""
-		_considering = {}
+		considering = null
 	fill_stats()
 	condition_line.text = str(what.get("condition", ""))
 	condition_line.visible = not condition_line.text.is_empty()
@@ -660,7 +646,7 @@ func body_model() -> String:
 	return str(RoomOccupantsBodies.appearance_for(thing_card.occupants, mob).get("model", ""))
 
 func build_actions() -> void:
-	for holder: Container in [keeper_box, actions, foot]:
+	for holder: Container in [keeper_box, actions]:
 		for child: Node in holder.get_children():
 			holder.remove_child(child)
 			child.queue_free()
@@ -678,11 +664,11 @@ func build_actions() -> void:
 	for verb: Dictionary in thing_card.figure_verbs(figure):
 		if verb["id"] == &"examine":
 			continue
-		var own: bool = verb["kind"] == SubjectVerbs.MARK or str(verb["id"]) in ["ask", "tell", "say", "follow", "protect", "abandon", "group"]
+		var own: bool = str(verb["id"]) in ["ask", "tell", "say", "follow", "protect", "abandon", "group"]
 		if own and not consider_added:
 			consider_added = true
 			actions.add_child(special_button("consider", "Consider", "asks MUME how the fight would go; the verdict stands under the health", consider))
-		if (verb["kind"] == SubjectVerbs.MARK or str(verb["id"]) in ["say", "tell", "follow", "protect", "abandon", "group"]) and not give_added:
+		if str(verb["id"]) in ["say", "tell", "follow", "protect", "abandon", "group"] and not give_added:
 			give_added = true
 			actions.add_child(special_button("give", "Give", "opens your inventory to give something to them", give))
 		var button := Button.new()
@@ -694,11 +680,13 @@ func build_actions() -> void:
 		button.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 		HudStyle.keep_keys_away(button)
 		button.pressed.connect(take.bind(verb))
-		(foot if verb["kind"] == SubjectVerbs.MARK else actions).add_child(button)
+		actions.add_child(button)
 	if not consider_added:
 		actions.add_child(special_button("consider", "Consider", "asks MUME how the fight would go; the verdict stands under the health", consider))
 	if not give_added:
 		actions.add_child(special_button("give", "Give", "opens your inventory to give something to them", give))
+	if _verb_press != null and _verb_press.waits() and actions.has_node(NodePath(_verb_id)):
+		CommandButton.follow(actions.get_node(NodePath(_verb_id)) as Button, _verb_press, CommandButton.Look.LIGHT)
 
 ## A button of the column that is not one of the figure's verbs.
 func special_button(id: String, text: String, hint: String, press: Callable) -> Button:
@@ -712,9 +700,6 @@ func special_button(id: String, text: String, hint: String, press: Callable) -> 
 	HudStyle.keep_keys_away(button)
 	button.pressed.connect(func() -> void: press.call())
 	return button
-
-func marks_started() -> bool:
-	return foot.get_child_count() > 0
 
 ## The action column beside the left one, or under it where the region is narrower than both (FEAT.437, "stack when
 ## narrow").
@@ -736,7 +721,9 @@ func stack(narrow: bool) -> void:
 func take(verb: Dictionary) -> void:
 	if thing_card == null or figure < 0:
 		return
-	thing_card.take_figure(figure, verb)
+	var press: CommandPress = CommandPress.during(thing_card.take_figure.bind(figure, verb), "card")
+	_verb_id = str(verb["id"])
+	_verb_press = press if press.went else null
 	if up():
 		build_actions()
 		place()
@@ -851,7 +838,7 @@ func forget() -> void:
 
 func close() -> void:
 	_latest = {}
-	_considering = {}
+	considering = null
 	shown = {}
 	figure = -1
 	visible = false

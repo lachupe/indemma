@@ -17,6 +17,7 @@ var held_back: bool = false:
 var target_value := Button.new()
 var door_value := Button.new()
 var _inputs: HudInputs
+var _said: Dictionary = {}
 
 func _init() -> void:
 	name = "TargetAndDoor"
@@ -86,7 +87,15 @@ func refresh() -> void:
 	door_value.text = DOOR_LABEL + door_now
 	door_value.tooltip_text = "Open door actions" if door_now == NONE else "Door actions (%s)" % door_now
 	door_value.disabled = doors == null or not doors.has_door() or not visible
+	light(target_value, target_now)
+	light(door_value, door_now)
 	refreshed.emit()
+
+func light(value: Button, now: String) -> void:
+	var before: String = str(_said.get(value, ""))
+	_said[value] = now if visible else ""
+	if visible and not before.is_empty() and now != before and now != NONE:
+		ActionNotice.flash(value, HudStyle.LIT_TINT, ActionNotice.LIT_SECONDS)
 
 func button_pad(button: Button) -> float:
 	var box: StyleBox = button.get_theme_stylebox(&"normal")

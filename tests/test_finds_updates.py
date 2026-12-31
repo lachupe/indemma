@@ -102,7 +102,7 @@ class Updates(unittest.TestCase):
         return {p.name: p.read_text() for p in (self.root / "data").rglob("*.json")}
 
     def test_apply_merges_deeply_adds_sorted_and_a_repeat_is_a_no_op(self):
-        rows, _, _ = self.rows(update(1, "mobs", "an orc", {"sources": {"examined": {"r": "An orc."}}, "model": {"m": 1}}),
+        rows, _, _ = self.rows(update(1, "mobs", "an orc", {"sources": {"wiki": {"r": "An orc."}}, "model": {"m": 1}}),
                                update(2, "items", "line:b bow", {"description": "A bow."}))
         decisions = self.decisions(rows)
         lines, _ = fu.apply_decisions(decisions, self.root, write=False)
@@ -112,7 +112,7 @@ class Updates(unittest.TestCase):
         self.assertEqual(self.snapshot(), before)
         fu.apply_decisions(decisions, self.root, write=True)
         mobs = json.loads((self.root / "data/mobs/mobs.json").read_text())["mobs"]["an orc"]
-        self.assertEqual(mobs["sources"], {"seen": {"n": 1}, "examined": {"r": "An orc."}})
+        self.assertEqual(mobs["sources"], {"seen": {"n": 1}, "wiki": {"r": "An orc."}})
         self.assertEqual(mobs["names"], ["An orc"])
         items = json.loads((self.root / "data/items/items.json").read_text())["items"]
         self.assertEqual(list(items), sorted(items))
@@ -132,12 +132,12 @@ class Updates(unittest.TestCase):
         self.assertNotIn("names", orc)
         self.assertIn("sources", orc)
 
-    def test_lists_are_replaced_and_untouched_entries_keep_their_layout(self):
+    def test_lists_are_joined_and_untouched_entries_keep_their_layout(self):
         rows, _, _ = self.rows(update(1, "items", "line:a sword", {"keywords": ["blade"]}))
         fu.apply_decisions(self.decisions(rows), self.root, write=True)
         text = (self.root / "data/items/items.json").read_text()
         data = json.loads(text)
-        self.assertEqual(data["items"]["line:a sword"]["keywords"], ["blade"])
+        self.assertEqual(data["items"]["line:a sword"]["keywords"], ["sword", "blade"])
         self.assertEqual(data["items"]["line:z lamp"], {"description": "A lamp."})
         self.assertEqual(text, fu.dump(data))
         self.assertEqual((self.root / "data/mobs/mobs.json").read_text(), fu.dump(MOBS))
@@ -157,6 +157,103 @@ class Updates(unittest.TestCase):
         lines = [json.loads(line) for f in (self.out / "records").glob("*.jsonl") for line in f.read_text().splitlines()]
         self.assertEqual(sorted((r["verdict"], r.get("reason", "")) for r in lines if r["verdict"] != "stored"),
                          [("dropped", "wrong"), ("taken", "")])
+
+
+HAND = {"mobs": {}, "groups": {}, "rules": [{"words": ["dwarf", "dwarven"], "in_room": True, "race": "dwarf", "side": "free"},
+                                          {"words": ["innkeeper"], "race": "man"}]}
+KEEPER = {"names": ["An innkeeper"], "race": "man",
+          "model": {"archetype": "man_townsman", "at": "2026-12-01", "by": "hand", "height": 1.0},
+          "sources": {"seen": [{"names": ["an innkeeper"], "room": ["An innkeeper stands here."], "rooms": ["mume:1"],
+                                "first_seen": "2026-11-01"}], "sides": {"race": "name"}}}
+JOINED = {"about": "x", "mobs": {"innkeeper": KEEPER, "old butcher": {"names": ["An old butcher"]}}, "schema": 1,
+          "aggro_groups": {}, "sources": {}}
+
+
+def room(n):
+    return f"room mume:{n}\nid {n}\nname Room\ncoord {n} 0 0\n"
+
+
+class Joined(unittest.TestCase):
+    """Several installs' updates of one thing: what each learned is kept beside what main has."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        items = {"items": {"line:a barrel is here": {"description": "Oak.", "rooms": ["mume:1"]}}}
+        exits = {"exits": {}}
+        for name, data in (("items/items.json", items), ("world/exits.json", exits), ("mobs/mobs.json", JOINED),
+                           ("mobs/sides_hand.json", HAND)):
+            path = self.root / "data" / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(fu.dump(data))
+        seed = self.root / "data/map"
+        (seed / "rooms").mkdir(parents=True)
+        (seed / "map.txt").write_text((ROOT / "data/map/map.txt").read_text())
+        (seed / "markers.txt").write_text("")
+        (seed / "rooms/000.txt").write_text("\n".join(room(n) for n in (1, 2, 3)))
+        map_seed.write(seed, map_seed.read(seed))
+
+    def seen(self, n, install, record, **extra):
+        return update(n, "mobs", "innkeeper", {"sources": {"seen": [record]}, **extra}, install=install)
+
+    def apply(self, *records, players=()):
+        named = {"players": players} if players else {}
+        rows, same, _ = fu.build_rows(list(records), self.root, **named)
+        results = [{**{k: r[k] for k in ("id", "store", "key", "entry")}, "verdict": "take"} for r in rows]
+        lines, taken = fu.apply_decisions({"results": results}, self.root, True, **named)
+        return rows, lines, [r["id"] for r in taken]
+
+    def keeper(self):
+        return json.loads((self.root / "data/mobs/mobs.json").read_text())["mobs"]["innkeeper"]
+
+    def test_two_installs_with_different_rooms_for_one_thing_both_stay(self):
+        barrel = lambda n, room_id, install: update(n, "items", "line:a barrel is here", {
+            "description": "Oak.", "rooms": [room_id]}, install=install)
+        rows, _, taken = self.apply(barrel(1, "mume:2", "aa"), barrel(2, "mume:3", "bb"))
+        self.assertEqual(([r["state"] for r in rows], len(taken)), (["changed", "changed"], 2))
+        items = json.loads((self.root / "data/items/items.json").read_text())["items"]
+        self.assertEqual(items["line:a barrel is here"]["rooms"], ["mume:1", "mume:2", "mume:3"])
+
+    def test_keepers_of_two_installs_join_the_one_seen_record(self):
+        first = {"rooms": ["mume:2"], "keeper": {"roles": {"mume:2": ["innkeeper"]}}}
+        second = {"names": ["a keeper"], "keeper": {"roles": {"mume:3": ["innkeeper"]}}}
+        before = self.keeper()["sources"]["seen"][0]
+        rows, _, _ = self.apply(self.seen(1, "aa", first), self.seen(2, "bb", second))
+        self.assertEqual([(r["state"], r["conflicts"]) for r in rows], [("changed", [])] * 2)
+        [seen] = self.keeper()["sources"]["seen"]
+        self.assertEqual(sorted(seen.pop("keeper")["roles"]), ["mume:2", "mume:3"])
+        self.assertEqual(seen, before)
+
+    def test_a_shipped_model_that_comes_back_is_ignored_and_a_newer_choice_is_taken_whole(self):
+        shipped = {"archetype": "man_farmer", "at": "2026-10-01", "by": "hand"}
+        rows, same, _ = fu.build_rows([update(1, "mobs", "innkeeper", {"model": shipped})], self.root)
+        self.assertEqual((rows, same), ([], [f"{1:032x}"]))
+        chosen = {"archetype": "man_smith", "at": "2026-12-20", "by": "hand"}
+        self.apply(update(2, "mobs", "innkeeper", {"model": chosen}))
+        self.assertEqual(self.keeper()["model"], chosen)
+
+    def test_what_is_off_the_map_or_a_players_stays_out(self):
+        record = {"keeper": {"roles": {"mume:9": ["innkeeper"]}}}
+        look = {"description": "He nods at Zzyzx.\nAn innkeeper is in an excellent condition.", "at": "2026-12-20"}
+        self.apply(update(1, "mobs", "innkeeper", {"sources": {"seen": [record], "examined": [look]}}), players=("zzyzx",))
+        sources = self.keeper().get("sources", {})
+        self.assertNotIn("keeper", sources.get("seen", [{}])[0])
+        self.assertNotIn("description", sources.get("examined", [{}])[0])
+
+    def test_an_exit_of_a_room_off_the_map_is_not_written(self):
+        _, lines, taken = self.apply(update(1, "exits", "mume:9", {"west": {"door": "gate"}}))
+        self.assertEqual(taken, [])
+        self.assertIn("NOT WRITTEN", lines[0])
+
+    def test_a_creature_whose_race_would_change_is_shown_and_not_written(self):
+        before = self.keeper()
+        _, lines, taken = self.apply(update(1, "mobs", "innkeeper", {"room": ["A dwarven innkeeper stands here."]}),
+                                     update(2, "mobs", "old butcher", {"model": {"archetype": "man_smith", "at": "2026-12-20"}}))
+        self.assertEqual(taken, [f"{2:032x}"])
+        self.assertIn("HELD", " ".join(lines))
+        self.assertIn("race man -> dwarf", " ".join(lines))
+        self.assertEqual(self.keeper(), before)
 
 
 ROOM = """room mume:77
@@ -220,6 +317,102 @@ class Rooms(unittest.TestCase):
         self.assertIn("NOT WRITTEN", lines[0])
         self.assertEqual((self.seed / "rooms/000.txt").read_text(), ROOM)
 
+
+class Creatures(unittest.TestCase):
+    ROWS = json.loads((ROOT / "tests/fixtures/examine_replies.json").read_text())
+    INNKEEPER = ("He keeps the inn.\nThe innkeeper is in an excellent condition.\nThe innkeeper is using:\n"
+                 "<worn on body>       a plain shirt")
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        (self.root / "data/mobs").mkdir(parents=True)
+        mobs = {"mobs": {"man": {"names": ["A man"]}, "innkeeper": {"names": ["An innkeeper"]}}}
+        (self.root / "data/mobs/mobs.json").write_text(fu.dump(mobs))
+
+    def merged(self, key, sources):
+        rows, same, _ = fu.build_rows([update(1, "mobs", key, {"sources": sources})], self.root)
+        if not rows:
+            return None
+        known = fu.Known(self.root)
+        current = json.loads((self.root / "data/mobs/mobs.json").read_text())["mobs"].get(key, fu.MISSING)
+        return fu.merge_entry(known, "mobs", key, current, rows[0]["entry"])
+
+    def test_the_splitter_is_the_clients(self):
+        for row in self.ROWS["replies"]:
+            parts = fu.split_reply(row["reply"])
+            self.assertEqual({k: parts[k] for k in ("description", "condition", "owner", "equipment")},
+                             {k: row[k] for k in ("description", "condition", "owner", "equipment")}, row["label"])
+        for row in self.ROWS["owners"]:
+            if not row["another"]:
+                self.assertEqual(fu.names_owner(row["owner"], set(row["names"])), row["same"], row)
+
+    def test_an_older_clients_sightings_are_dropped_except_the_keeper(self):
+        seen = {"names": ["a man"], "rooms": ["mume:1"], "room": ["A man is here."], "flags": ["hidden"]}
+        self.assertIsNone(self.merged("man", {"seen": [seen]}))
+        self.assertIsNone(self.merged("a new creature", {"seen": [seen]}))
+        keeper = {"provenance": "answered"}
+        self.assertEqual(self.merged("man", {"seen": [{**seen, "keeper": keeper}]})["sources"]["seen"], [{"keeper": keeper}])
+
+    def test_an_older_clients_whole_reply_is_split(self):
+        made = self.merged("innkeeper", {"examined": [{"description": self.INNKEEPER, "looked_at": 1}]})
+        self.assertEqual(made["sources"]["examined"],
+                         [{"description": "He keeps the inn.", "equipment": ["<worn on body>       a plain shirt"]}])
+
+    def test_another_creatures_reply_and_one_without_a_condition_are_dropped(self):
+        self.assertIsNone(self.merged("man", {"examined": [{"description": self.INNKEEPER}]}))
+        self.assertIsNone(self.merged("man", {"examined": [{"description": "You are hungry."}]}))
+
+    def test_equipment_main_has_is_not_replaced_and_the_first_is_taken(self):
+        known = fu.Known(self.root)
+        entry = {"sources": {"examined": [{"description": "A man.", "equipment": ["<held>  a cup (used)"]}]}}
+        for have, kept in ((["<held>  a mug"], ["<held>  a mug"]), ([], ["<held>  a cup"])):
+            current = {"sources": {"examined": [{"description": "A man.", "equipment": have}]}}
+            merged = fu.merge_entry(known, "mobs", "man", current, entry)
+            self.assertEqual(merged["sources"]["examined"][0]["equipment"], kept)
+
+    def test_line_breaks_clothes_and_the_command_are_already_in_main(self):
+        current = {"description": "A man stands tall.", "equipment": ["<held>  a mug"], "with": "examine man", "at": "2026-01-01"}
+        path = self.root / "data/mobs/mobs.json"
+        path.write_text(fu.dump({"mobs": {"man": {"sources": {"examined": [current]}}}}))
+        record = {"description": "A man\nstands  tall.", "equipment": ["<held>  a cup"], "with": "examine 1.man", "at": "2026-02-02"}
+        self.assertIsNone(self.merged("man", {"examined": [record]}))
+
+    def test_two_installs_with_other_line_breaks_do_not_conflict(self):
+        records = [update(n, "mobs", "cook", {"sources": {"examined": [{"description": text, "equipment": []}]}}, install=str(n) * 8)
+                   for n, text in ((1, "A cook at work."), (2, "A cook at\nwork."))]
+        rows, _, _ = fu.build_rows(records, self.root)
+        self.assertEqual([row["conflicts"] for row in rows], [[], []])
+
+    def test_a_split_record_is_not_split_again(self):
+        record = {"description": "A man.\nThe man looks pretty hurt.", "equipment": []}
+        self.assertEqual(self.merged("man", {"examined": [record]})["sources"]["examined"], [record])
+
+    def test_a_renamed_creature_keeps_the_reply_that_calls_it_by_its_plain_name(self):
+        path = self.root / "data/mobs/mobs.json"
+        path.write_text(fu.dump({"mobs": {"horse": {}}}))
+        made = self.merged("docile horse", {"examined": [{"description": "A tame beast.\nA horse is in an excellent condition."}]})
+        self.assertEqual(made["sources"]["examined"][0]["description"], "A tame beast.")
+
+    def test_the_wear_words_are_the_clients_and_none_is_shipped(self):
+        self.assertEqual(list(fu.WEAR), self.ROWS["wear"])
+        data = json.loads((ROOT / "data/mobs/mobs.json").read_text())
+        for key, mob in data["mobs"].items():
+            for record in mob.get("sources", {}).get("examined", []):
+                self.assertEqual(record.get("equipment", []), fu.unworn(record.get("equipment", [])), key)
+
+    def test_a_table_with_mugs_on_it_is_no_description(self):
+        self.assertEqual(fu.thing_words("line:a table", "On the oak table (here):\na mug"), "")
+        self.assertEqual(fu.thing_words("line:a cup", "It is full of a clear liquid."), "")
+        self.assertEqual(fu.thing_words("line:a cup", "A cup.\nIt is half full of a brown liquid."), "A cup.")
+
+    def test_no_shipped_description_holds_a_condition_or_equipment(self):
+        data = json.loads((ROOT / "data/mobs/mobs.json").read_text())
+        for key, mob in data["mobs"].items():
+            for record in mob.get("sources", {}).get("examined", []):
+                lines = record.get("description", "").split("\n")
+                self.assertFalse([x for x in lines if fu.CONDITION.fullmatch(x) or x.startswith("<") or x.endswith(fu.USING)], key)
 
 if __name__ == "__main__":
     unittest.main()

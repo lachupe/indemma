@@ -629,6 +629,12 @@ func rock_albedo(mesh: Mesh) -> float:
 		stone.resource_name = "stone"
 		var plain := Palette.shade(stone, Palette.COUNTRY, Palette.SATURATION)
 		check(int(plain.get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK, "The palette adds procedural grain to kit stone")
+		const DETAIL_ATLAS: TextureLayered = preload("res://assets/render/palette_detail.png")
+		var detail_setting: Dictionary = ProjectSettings.get_setting("shader_globals/palette_detail", {})
+		var detail_bound: bool = DETAIL_ATLAS != null and DETAIL_ATLAS.get_layers() == 9 and DETAIL_ATLAS.get_width() == 256 \
+			and str(detail_setting.get("type", "")) == "sampler2DArray" \
+			and str(detail_setting.get("value", "")) == "res://assets/render/palette_detail.png"
+		check(detail_bound, "The palette binds its 9-layer detail texture array")
 		check(int(Palette.faded(plain).get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK,
 			"The palette keeps the kit stone's grain when faded")
 		var rock: ShaderMaterial = RockSkin.material(Palette.COUNTRY)
@@ -759,8 +765,12 @@ func check_lid(key: String, roof: MapRoof) -> bool:
 	if NatureMeshes.mesh("roof_gable") != null:
 		var material := lid.material_override as ShaderMaterial
 		var grain: int = Palette.DETAIL_NONE if cloth else int(roof.covering_kind()["detail"])
-		check(material != null and int(material.get_shader_parameter("detail_kind")) == grain,
-			"The lid is drawn with its covering's grain (%s)" % roof.covering)
+		if roof.covering == "stone" and not cloth:
+			check(material != null and material.shader == HouseScans.RELIEF_SHADER,
+				"The stone lid of %s is drawn with the scanned stone" % key)
+		else:
+			check(material != null and int(material.get_shader_parameter("detail_kind")) == grain,
+				"The lid is drawn with its covering's grain (%s)" % roof.covering)
 		var parts: Array[String] = []
 		for piece: MeshInstance3D in roof.pieces:
 			parts.append(str(piece.name))

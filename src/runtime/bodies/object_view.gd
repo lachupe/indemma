@@ -1,6 +1,8 @@
 class_name RoomObjectView
 extends Node3D
 
+const ModelWater = preload("res://src/runtime/render/model_water.gd")
+
 const COMPONENT_SIZE: StringName = &"prop_component_size"
 const DETAIL_PIECE: float = 0.4
 const READ_VARIETY: int = 1
@@ -84,15 +86,23 @@ func sphere(point: Vector3, radius: float, surface: Material) -> MeshInstance3D:
 	return mesh(shapes.sphere(radius, radius * 2), point, surface)
 
 static func warm_drawn() -> Array[Dictionary]:
+	var rows: Dictionary = PropNames.kind_rows()
 	var kinds: Dictionary[String, bool] = {}
-	named_in(PropNames.kind_rows(), kinds)
-	return built(kinds)
+	named_in(rows, kinds)
+	var drawn: Array[Dictionary] = built(kinds)
+	for row: Dictionary in rows.values():
+		var looks: Dictionary = row.get("appearances", {})
+		for look: String in looks:
+			var own: Dictionary[String, bool] = {}
+			named_in(looks[look], own)
+			drawn.append_array(built(own, look))
+	return drawn
 
-static func built(kinds: Dictionary[String, bool]) -> Array[Dictionary]:
+static func built(kinds: Dictionary[String, bool], variant: String = "") -> Array[Dictionary]:
 	var drawn: Array[Dictionary] = []
 	for kind: String in kinds:
 		var view := RoomObjectView.new()
-		view.build(kind)
+		view.build(kind, variant)
 		drawn.append({"piece": view})
 	return drawn
 
@@ -760,25 +770,14 @@ func fountain_crystal() -> Mesh:
 	return GpuReadback.made(cut)
 
 func build_fountain_water() -> void:
-	var falling: StandardMaterial3D = material(Color(0.6, 0.8, 0.84), 0.2)
 	if appearance == "ulmo":
+		var falling: StandardMaterial3D = material(Color(0.6, 0.8, 0.84), 0.2)
 		mesh(shapes.built("ulmo_streams", fountain_streams), Vector3.ZERO, falling)
 		var crystal: StandardMaterial3D = material(Color(0.72, 0.95, 1.0, 0.72), 0.08, MaterialLibrary.ALPHA, 0.0, Color(0.56, 0.9, 1.0), 1.25)
 		mesh(shapes.built("ulmo_crystal", fountain_crystal), Vector3(0, 1.19, 0.74), crystal)
 		return
-	var white: bool = appearance == "white_carved"
-	var pool: Vector2 = Vector2(1.28, 0.7) if white else Vector2(1.18, 0.54)
-	var bowl: Vector2 = Vector2(0.76, 1.88) if white else Vector2(0.52, 1.38)
-	var finial: float = 2.45 if white else 1.74
-	var water: StandardMaterial3D = material(Color(0.22, 0.48, 0.52), 0.15)
-	for level: Vector2 in [pool, bowl]:
-		cylinder(Vector3(0, level.y, 0), level.x, 0.02, water)
-	var reach: float = bowl.x + 0.14
-	var drop: float = bowl.y + 0.05 - pool.y
-	for i: int in range(8):
-		var turn: float = i * PI / 4.0
-		cylinder(Vector3(cos(turn) * reach, pool.y + drop / 2.0, sin(turn) * reach), 0.028, drop, falling, 0.016)
-	cylinder(Vector3(0, finial + 0.15, 0), 0.04, 0.3, falling, 0.015)
+	var piece: String = "ks2_fountain_white_carved" if appearance == "white_carved" else "ks2_fountain_grey_stone_town"
+	ModelWater.fill(self, piece, TypedRead.dict(ImportedPieces.row(piece), "flowing_water"))
 
 func build_windmill_tower() -> void:
 	cylinder(Vector3(0, 1.8, 0), 1.1, 3.6, stone, 0.85)

@@ -311,7 +311,7 @@ func walk(map: MapCatalogue) -> void:
 	transport.clock = SessionClock.frozen_at(50.0)
 	link.use_transport(transport)
 	root.add_child(link)
-	link.set_process(false)
+	link.held = true
 	PackageRouter.of(link).on_position(func(payload: Dictionary) -> void: positions.append(payload))
 	link.use_map(map)
 	check(transport.sync_state == "writing", "the link gives the built-in core the map: %s" % transport.sync_state)

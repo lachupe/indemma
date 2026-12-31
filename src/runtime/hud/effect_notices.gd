@@ -19,6 +19,7 @@ var affects: CharAffects
 var icons: HudIcons
 var needs: CharNeeds
 var moments: CharMoments
+var timer_of: Callable = func(_effect: String) -> Dictionary: return {}
 var combat: CombatFeed
 var gate: SessionGate
 var elsewhere: Callable = Callable()
@@ -353,4 +354,4 @@ func _get_tooltip(at_position: Vector2) -> String:
 	for each: Dictionary in affects.list():
 		if str(each["name"]) == name_of:
 			entry = each
-	return affects.tooltip_of(name_of, entry)
+	return affects.tooltip_of(name_of, entry, timer_of.call(name_of))

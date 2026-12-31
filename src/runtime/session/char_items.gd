@@ -35,6 +35,7 @@ signal equipment_changed(items: Array)
 ## without slot and label.
 signal inventory_changed(items: Array)
 signal inventory_cut
+signal item_used_up(item: String)
 signal carried_doubt_changed
 ## MMapper.Char.Container arrived: `key` is "keyword|where" (see container_key()), and
 ## `listing` has keyword, where (empty when unknown), closed and items.
@@ -72,7 +73,9 @@ const EQUAL_NOUNS: PackedStringArray = ["potion", "scroll"]
 const UNCLEAR: PackedStringArray = ["unknown", "ambiguous"]
 const READING: String = "Reading your inventory again…"
 const ASKING: String = "Asking what you carry…"
-const PARTLY: String = "Only part of what you carry was listed. Type inventory to list it all."
+const PARTLY: String = "Only part of what you carry was listed. Type inventory."
+const UNRECOGNISED: String = "Reply not recognised. Type inventory to refresh."
+const UNANSWERED: String = "Inventory unanswered. Type inventory to try again."
 
 ## The player's equipment, in MUME's order. Repeated slots (two fingers, several things on the
 ## belt) keep that order.
@@ -307,7 +310,7 @@ func follow_command(event: Dictionary) -> void:
 		if _commands.is_empty():
 			_told.clear()
 		if not id.is_empty():
-			_commands[id] = {"action": action, "all": command.contains(" all")}
+			_commands[id] = {"action": action, "all": command.contains(" all"), "command": command}
 		return
 	_commands.erase(id)
 	if status == "refused":
@@ -316,7 +319,9 @@ func follow_command(event: Dictionary) -> void:
 	var took_all: bool = TypedRead.flag(asked, "all")
 	_told[action] = 0 if took_all else maxi(0, told - 1)
 	var unseen: bool = status in UNCLEAR
-	if action in BRINGS_UNNAMED:
+	if action == "eat" and (status == "observed" or TypedRead.int_of(event, "successes", 0) > 0):
+		carried_eaten(TypedRead.text(asked, "command") if command.is_empty() else command)
+	elif action in BRINGS_UNNAMED:
 		carried_unknown()
 	elif unseen and action in GAINS and told == 0:
 		_late[action] = _late.get(action, 0) + 1
@@ -348,6 +353,24 @@ func carried_lost(item: String) -> void:
 			inventory[rows[0]]["count"] = left
 		else:
 			inventory.remove_at(rows[0])
+	doubt_carried()
+
+func carried_eaten(command: String) -> void:
+	var parts: PackedStringArray = command.get_slice(" ", 1).split(".")
+	var word: String = parts[-1]
+	var nth: int = 1
+	if parts.size() > 1 and parts[-2].is_valid_int():
+		nth = int(parts[-2])
+	var place: int = 1
+	for item: Dictionary in inventory:
+		if classifier == null or not classifier.answers(_text(item.get("name")), word):
+			continue
+		place += TypedRead.int_of(item, "count", 1)
+		if nth < place:
+			var named: String = _text(item.get("name"))
+			carried_lost(named)
+			item_used_up.emit(named)
+			return
 	doubt_carried()
 
 func on_recited(event: Dictionary) -> void:
@@ -390,6 +413,22 @@ func carried_word(items: Array, index: int, moving: bool = false) -> String:
 	var word: String = classifier.keyword(named, TypedRead.int_of(item, "count", 1))
 	return word if only_one(items, word, named) and only_one(inventory, word, named) else ""
 
+func carried_of(category: String) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if classifier == null:
+		return found
+	var places: Dictionary[String, Array] = {"inventory": inventory, "equipment": equipment}
+	for place: String in places:
+		var listing: Array = places[place]
+		for index: int in range(listing.size()):
+			var named: String = _text((listing[index] as Dictionary).get("name"))
+			if named.is_empty() or str(classifier.classify(named).get("category", "")) != category:
+				continue
+			var word: String = carried_word(listing, index)
+			if not word.is_empty():
+				found.append({"place": place, "word": word, "keyword": classifier.keyword(named)})
+	return found
+
 func only_one(items: Array, word: String, named: String) -> bool:
 	var rows: Array = items.filter(func(other: Dictionary) -> bool: return classifier.answers(_text(other.get("name")), word))
 	return rows.size() <= 1 or (equal_kind(named) and rows.all(func(other: Dictionary) -> bool: return other.get("name") == named))
@@ -410,9 +449,9 @@ func under_way(actions: PackedStringArray) -> bool:
 
 func carried_note() -> String:
 	if _unrecognised:
-		return "Inventory reply not recognised. Reopen Inventory or type inventory to refresh."
+		return UNRECOGNISED
 	if _misses >= MISSES_ALLOWED:
-		return "Inventory unanswered. Reopen Inventory or type inventory to try again."
+		return UNANSWERED
 	if carried_given_up():
 		return PARTLY
 	if not inventory_known:
@@ -442,13 +481,16 @@ func resume_carried() -> void:
 func carried_given_up() -> bool:
 	return _unrecognised or _cuts >= CUTS_ALLOWED or _misses >= MISSES_ALLOWED
 
-func ask_carried(window: Node = null, bracket: bool = true) -> bool:
-	if _asking or carried_given_up():
+func ask_carried(window: Node = null, bracket: bool = true, pressed: bool = false) -> bool:
+	if (_asking and not (pressed and quiet != null and quiet.holds("inventory"))) or carried_given_up():
 		return false
 	if quiet != null and quiet.quiet >= 1:
-		_asking = quiet.ask("inventory", on_carried_reply, AutoCommands.SOURCE_INVENTORY, "", false, window, Callable(), bracket) != QuietRead.Way.NONE
+		_asking = quiet.ask("inventory", on_carried_reply, AutoCommands.SOURCE_INVENTORY, "", false, window, Callable(), bracket, pressed) != QuietRead.Way.NONE
 	elif sink != null and _commands.is_empty():
-		_asking = sink.send_auto("inventory", AutoCommands.SOURCE_INVENTORY)
+		if pressed:
+			_asking = sink.send_pressed_by("inventory", AutoCommands.SOURCE_INVENTORY, func() -> bool: return sink.send("inventory", false))
+		else:
+			_asking = sink.send_auto("inventory", AutoCommands.SOURCE_INVENTORY)
 	if _asking:
 		_asked_at = _doubts
 		_ask_in = LISTING_WAIT_S

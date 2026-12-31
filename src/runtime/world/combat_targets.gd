@@ -12,7 +12,7 @@ static func sync_plates(dir: CombatDirector) -> void:
 	for id: int in dir.chars.occupants:
 		var mob: Dictionary = dir.chars.occupants[id]
 		var labels: String = ", ".join(RoomChars.labels_of(mob))
-		if labels == str(dir._plates.get(id, "")):
+		if dir.occupants.is_dead(id) or labels == str(dir._plates.get(id, "")):
 			continue
 		var view: EntityView = dir.occupants.view_of(id)
 		if view == null:

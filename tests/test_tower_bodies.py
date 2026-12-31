@@ -1,7 +1,8 @@
 # tier: fast
-# guards: tools/house_lab/tower_bodies.py data/house_kit/tower_bodies.json
+# guards: tools/house_lab/tower_bodies.py data/house_kit/tower_bodies.json src/runtime/houses/tower_ways.gd
 import itertools
 import json
+import re
 import unittest
 
 from tools.house_lab import tower_bodies as towers
@@ -46,6 +47,17 @@ class TowerRule(unittest.TestCase):
         self.assertIn("tower_slit", parts(made["2"]))
         self.assertNotIn("clear_ceiling", made["2"])
 
+    def test_the_side_walls_of_two_towers_side_by_side_meet(self):
+        made = towers.plans(laid(room(1, "A Tower Room", 1, roofed=True), room(2, "A Tower Stair", 1, y=1, roofed=True)))[0]
+        half = towers.CELL_UNITS / 2
+
+        def reach(entry, towards):
+            return max(towards * (row["origin"][2] + towards * row["size"][2] / 2) for row in entry["placements"]
+                       if row["part"] == "tower_wall" and abs(row["origin"][0] - towers.MIDDLE) < 0.01)
+
+        self.assertAlmostEqual(reach(made["1"], -1), half, places=2)
+        self.assertAlmostEqual(reach(made["2"], 1), half, places=2)
+
     def test_a_visible_way_is_left_open(self):
         shut = towers.plans(laid(room(2, "A Tower Room", 1, roofed=True)))[0]["2"]
         open_ = towers.plans(laid(room(2, "A Tower Room", 1, roofed=True, ways=frozenset({"north"}))))[0]["2"]
@@ -58,6 +70,11 @@ class TowerRule(unittest.TestCase):
 
         self.assertTrue(across(shut))
         self.assertEqual(across(open_), [])
+
+    def test_the_client_opens_a_found_way_as_wide_as_the_bake_leaves_a_shown_one(self):
+        with open("src/runtime/houses/tower_ways.gd", encoding="utf-8") as source:
+            held = dict(re.findall(r"const (WIDE|TALL): float = ([0-9.]+)", source.read()))
+        self.assertEqual((float(held["WIDE"]), float(held["TALL"])), (towers.DOOR_WIDE, towers.DOOR_TALL))
 
     def test_an_open_top_gets_a_parapet_only_when_the_words_say_so(self):
         plain = towers.plans(laid(room(2, "A Tower", 1)))[0]["2"]
@@ -290,6 +307,43 @@ class TowerRule(unittest.TestCase):
             low, high = ((r[2] - r[0]) * towers.CELL_UNITS + 0.4 for r in (lower, upper))
             self.assertEqual((self.spans(made["1"], 0), self.spans(made["1"], 1)), (round(low, 1), round(high, 1)))
 
+    def test_a_stairwell_two_storeys_high_keeps_its_walls_beside_a_half_deep_upper_floor(self):
+        def well(rise, lower):
+            at = laid(room(1, "Tower Stairwell", 0, roofed=True, rect=lower, rise=rise), room(2, "The Tower's Second Floor", 1, roofed=True, rect=(-0.5, 0.0, 0.5, 0.5)))
+            return towers.plans(at)[0]["1"]
+
+        def south(entry, storey):
+            return max(row["origin"][2] + row["size"][2] / 2 for row in entry["placements"]
+                       if row["part"] == "tower_wall" and row["size"][0] > row["size"][2] and abs(row["origin"][1] - (storey + 0.5) * LEVEL) < LEVEL / 2)
+
+        half = (-0.5, -0.5, 0.5, 0.0)
+        tall, low = well(LEVEL, half), well(0.0, half)
+        self.assertAlmostEqual(south(tall, 1), south(tall, 0), places=2)
+        self.assertLess(south(low, 1), south(low, 0) - towers.CELL_UNITS / 4)
+        self.assertEqual(well(LEVEL, (-0.5, -0.5, 0.0, 0.0)), well(0.0, (-0.5, -0.5, 0.0, 0.0)))
+
+    def test_the_ground_storey_of_a_tall_stairwell_reaches_under_the_half_deep_floor_over_it(self):
+        def north(rise, storey):
+            at = laid(room(1, "Tower Stairwell", 0, roofed=True, rect=(-0.5, -0.5, 0.5, 0.0), rise=rise),
+                      room(2, "The Tower's Second Floor", 1, roofed=True, rect=(-0.5, 0.0, 0.5, 0.5)))
+            return sorted({round(row["origin"][2], 2) for row in towers.plans(at)[0]["1"]["placements"]
+                           if row["part"] == "tower_wall" and row["size"][0] > row["size"][2]
+                           and abs(row["origin"][1] - (storey + 0.5) * LEVEL) < LEVEL / 2})
+
+        ground = north(LEVEL, 0)
+        self.assertEqual(len(ground), 2)
+        self.assertAlmostEqual(ground[0], min(north(0.0, 1)), places=2)
+        self.assertGreater(min(north(0.0, 0)), ground[0] + towers.CELL_UNITS / 4)
+
+    def test_a_stair_to_the_side_opens_the_wall_at_its_head_and_not_at_its_foot(self):
+        upper = room(2, "The Tower's Second Floor", 1, roofed=True, ways=frozenset({"south"}), rect=(-0.5, 0.0, 0.5, 0.5))
+        foot = room(1, "Tower Stairwell", 0, roofed=True, ways=frozenset({"north"}), rect=(-0.5, -0.5, 0.5, 0.0))
+        self.assertEqual(len(towers.doors_of(foot, None, {"north": upper})), 2)
+        stair = towers.replace(foot, stairs=frozenset({"north"}))
+        self.assertEqual(towers.doors_of(stair, None, {"north": upper}), ())
+        self.assertEqual(len(towers.doors_of(stair, None, {"north": towers.replace(upper, cell=(0, 1, 0))})), 1)
+        self.assertTrue(towers.doors_of(upper, None, {"south": stair}))
+
     def test_no_wall_comes_down_across_another_floor(self):
         at = laid(room(1, "Castle Yard", 0), room(3, "A Storeroom", 0, x=1, roofed=True, key="3"),
                   room(2, "In the Tower", 1, roofed=True, rect=(-0.5, -0.5, 1.0, 0.5)))
@@ -424,6 +478,14 @@ def shut_exits(table, at):
 class TowerTable(unittest.TestCase):
     def setUp(self):
         self.table = json.loads(towers.TABLE_PATH.read_text(encoding="utf-8"))["crowns"]
+
+    def test_the_client_cuts_through_every_wall_piece_and_never_through_a_floor(self):
+        with open("src/runtime/houses/tower_ways.gd", encoding="utf-8") as source:
+            thickest = float(re.search(r"const THICKEST: float = ([0-9.]+)", source.read()).group(1))
+        for anchor, entry in self.table.items():
+            for row in entry.get("placements", []) + entry.get("annex", []):
+                flat = row["part"] in ("tower_deck", "tower_roof")
+                self.assertEqual(min(row["size"][0], row["size"][2]) > thickest, flat, f"{anchor} {row['key']} {row['part']}")
 
     def test_a_half_fallen_roof_keeps_its_ceiling(self):
         self.assertNotIn("116457", json.loads(towers.TABLE_PATH.read_text(encoding="utf-8"))["unceiled"])

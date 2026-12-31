@@ -469,9 +469,11 @@ def extras(rows, world, map_path, found_path):
         ways["no compass way" if not w else "every way in hidden" if all(w) else "some hidden" if any(w) else "none hidden"] += 1
     lines.append("grid buildings' ways in: " + ", ".join("%s %d" % kv for kv in ways.most_common()))
     scales = sorted(table["world"][i][5] for r in grid if r["where"] == "in its room" for i in r["rooms"] if i in table["world"])
-    lines.append("in its room: drawn at scale min %.2f, median %.2f, max %.2f; under 0.25: %d of %d rooms" % (scales[0], scales[len(scales) // 2], scales[-1], sum(v < 0.25 for v in scales), len(scales)))
+    lines.append("in its room: drawn at scale min %.2f, median %.2f, max %.2f; under 0.25: %d of %d rooms" % (scales[0], scales[len(scales) // 2], scales[-1], sum(v < 0.25 for v in scales), len(scales))
+                 if scales else "in its room: no rooms drawn")
     widths = sorted(v["width"] for v in seats.values() if v.get("laid") and v["piece"] in ("house", "hut", "tower", "dark_tower", "chapel"))
-    lines.append("stood building fronts: %d, width median %.2f, max %.2f units of a 16-unit room" % (len(widths), widths[len(widths) // 2], widths[-1]))
+    lines.append("stood building fronts: %d, width median %.2f, max %.2f units of a 16-unit room" % (len(widths), widths[len(widths) // 2], widths[-1])
+                 if widths else "stood building fronts: 0")
     seat_state = collections.Counter("laid beyond the side" if v.get("laid") and not v.get("inside") else "laid inside the room" if v.get("laid") else "unlaid" for v in seats.values())
     lines.append("building seat rows (all, towns too): %d: " % len(seats) + ", ".join("%s %d" % kv for kv in seat_state.most_common()))
     by_way = {}

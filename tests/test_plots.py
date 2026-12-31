@@ -119,6 +119,23 @@ class RoomsOfOneRectangle(unittest.TestCase):
         self.assertEqual(plot.offsets, [(0, 0), (0, 1), (1, 0.5)])
         self.assertEqual(plot.stretches("west"), [((0, 0), 0.5, 1.0), ((0, 1), 0.0, 0.5)])
 
+    def test_unequal_inn_rooms_share_a_two_metre_tile_and_keep_both_door_centres(self):
+        rows = {"bar": [0, 0, .75, 1], "entry": [.75, 0, .625, 1]}
+        size = plots.tile_of(rows, list(rows))
+        cells = plots.cells_in(rows, list(rows), size)
+        spans = plots.spans_in(rows, list(rows), size)
+        self.assertEqual(size, (.125, 1))
+        self.assertEqual(cells, {"bar": (0, 0), "entry": (6, 0)})
+        self.assertEqual(spans, {"bar": (6, 1), "entry": (5, 1)})
+        name = "inn-stone-old-dunedain-1.0.3.2.1-s2-12.5x100-walkplanks-0.0.6x1.n200x300-6.0.5x1.s200x300"
+        plot = plots.Plot.read(name)
+        self.assertEqual((plot.name, plot.outline), (name, (1.375, 1)))
+        made = plot_houses.built(name)
+        self.assertEqual(made["spans"], [[6, 1], [5, 1]])
+        for room, side, x in (("0.0", "north", 0), ("6.0", "south", 11)):
+            (_, door), = trade_front.openings_of(made, room, side, "door")
+            self.assertAlmostEqual(door["origin"][0], x, places=2)
+
     def test_two_halves_look_from_outside_like_one_room_of_their_size(self):
         whole, halves = (made["miniature_ground"] + made["placements"] for made in map(plot_houses.built, (self.WHOLE, self.HALVES)))
         self.assertEqual(*([[p[fact] for fact in ("part", "shape", "size", "yaw", "pitch", "material")] for p in rows] for rows in (whole, halves)))
@@ -336,6 +353,13 @@ class Looks(unittest.TestCase):
             if plots.neighbours(rows, one["rooms"], other["rooms"]):
                 seen = [plots.seen_look(each, found[each["key"]]) for each in (one, other)]
                 self.assertLess(plots.alike(*seen), 3, (one["key"], other["key"], seen))
+
+    def test_a_house_of_several_rooms_as_wide_as_deep_wears_gables_for_it_has_no_ridge_to_hip(self):
+        rows = {str(x + 40 * y): row(x, y) for x, y in itertools.product(range(0, 40, 3), (0, 1))}
+        squares = [house(*(str(x + at) for at in (0, 1, 40, 41)), kind="farmhouse") for x in range(0, 36, 6)]
+        rows.update({room: row(int(room) % 40, int(room) // 40) for one in squares for room in one["rooms"]})
+        found = plots.looks(rows, squares)
+        self.assertEqual({plots.seen_look(one, found[one["key"]])[0][2] for one in squares}, {"gable"})
 
     def test_a_lone_house_keeps_its_look_when_another_village_house_far_off_goes(self):
         rows = {"1": row(0, 0), "2": row(9, 9)}

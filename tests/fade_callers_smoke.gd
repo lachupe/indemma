@@ -23,6 +23,7 @@ func run() -> void:
 	a_late_piece_and_then_rest()
 	a_wall_closed_for_art_takes_no_ghost()
 	a_mob_under_a_deck_keeps_its_look()
+	a_shadow_sheet_over_the_figure_stays_unseen()
 	an_open_shell_is_not_drawn_again()
 	print("fade_callers_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
@@ -167,6 +168,23 @@ func a_wall_closed_for_art_takes_no_ghost() -> void:
 	ask(room, "cut", false)
 	check(wall.material_override == own and window_piece.material_override == own, "Out of the way, both are solid")
 	room.free()
+
+func a_shadow_sheet_over_the_figure_stays_unseen() -> void:
+	var own: StandardMaterial3D = MaterialLibrary.standard(Color.WHITE, 0.9)
+	var above := Node3D.new()
+	var sheet := MeshInstance3D.new()
+	sheet.mesh = PlaneMesh.new()
+	sheet.material_override = own
+	DrawReach.shadow_only(sheet)
+	above.add_child(sheet)
+	for turn: int in 2:
+		WallFade.fade_all(above, true)
+		PieceSurfaces.claim(sheet, PieceSurfaces.CUT_AT, 50.0 if turn == 1 else null)
+		check(is_zero_approx(alpha(sheet)) and sheet.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "A sheet that only shades the room over the figure is not seen, nor its shadow")
+		PieceSurfaces.claim(sheet, PieceSurfaces.CUT_AT, null)
+		WallFade.fade_all(above, false)
+		check(sheet.material_override == own and sheet.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "Gone from over the figure, it shades again")
+	above.free()
 
 func a_mob_under_a_deck_keeps_its_look() -> void:
 	var own: StandardMaterial3D = MaterialLibrary.standard(Color(0.6, 0.5, 0.4), 0.9)

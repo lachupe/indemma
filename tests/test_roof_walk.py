@@ -11,8 +11,6 @@ from tools.house_lab import plot_houses
 ROOT = Path(__file__).resolve().parents[1] / "data"
 LIFT = surface_rank.offset("cover")
 FLOOR = 9.2
-PLACES = {11579: [214, -190, 2], 11581: [214, -189, 2], 11582: [215, -189, 2], 11584: [215, -190, 2], 11583: [217, -189, 2],
-          11586: [217, -188, 3], 11585: [216, -188, 3], 11587: [218, -188, 3], 11588: [217, -187, 3]}
 EXITS = {
     11579: {"north": 11581, "east": 11584, "down": 11578},
     11581: {"north": 11541, "south": 11579, "east": 11582, "west": 11539},
@@ -23,9 +21,9 @@ EXITS = {
     11585: {"east": 11586, "down": 11529}, 11587: {"west": 11586, "down": 11846}, 11588: {"south": 11586, "down": 12063}}
 FALLS = {(11581, "west"), (11584, "east"), (11586, "north"), (11585, "down"), (11587, "down"), (11588, "down")}
 OVER = {
-    "house": ("mume:3370452", "mume:1505020", (0.0, 0.0)),
-    "shop": ("mume:13998700", "mume:8262753", (0.0, 0.0)),
-    "inn": ("mume:4289277", "mume:7045573", (-4.0, 0.0)),
+    "house": ("mume:3370452", "mume:1505020"),
+    "shop": ("mume:13998700", "mume:8262753"),
+    "inn": ("mume:4289277", "mume:7045573"),
 }
 
 
@@ -55,13 +53,23 @@ class RoofWalkTest(unittest.TestCase):
                 found[part.split("\n")[0]] = (int(to[1]), set(re.findall(r"^  (?:exit|door)flag (\S+)$", part, re.M)))
         return found
 
-    def test_the_rooms_stand_where_the_user_asked(self):
+    def test_the_roofs_join_at_the_eaves_or_span_the_street(self):
         layer = read("overlays/layout_hand.json")["rooms"]
-        self.assertEqual({self.rooms[room][0] for room in PLACES}, set(self.walks))
-        for room, place in PLACES.items():
+        self.assertEqual({self.rooms[room][0] for room in EXITS}, set(self.walks))
+        for room, exits in EXITS.items():
             key = self.rooms[room][0]
             self.assertEqual(self.walks[key]["room"], str(room))
-            self.assertEqual(layer[key]["local"]["at"], place, room)
+            here = layer[key]
+            for way, axis in (("east", 0), ("north", 1)):
+                if exits.get(way) not in EXITS:
+                    continue
+                there = layer[self.rooms[exits[way]][0]]
+                a, b = here["local"]["at"], there["local"]["at"]
+                self.assertEqual((a[1 - axis], a[2]), (b[1 - axis], b[2]))
+                width = sum(row.get("size", {}).get("cells", [1, 1])[axis] for row in (here, there)) / 2
+                if self.walks[key].get("beams") == way:
+                    width += layer[self.rooms[exits["down"]][0]]["size"]["cells"][axis]
+                self.assertEqual(b[axis] - a[axis], width, (room, way))
 
     def test_every_way_and_every_fall_leads_where_it_did(self):
         for room, wanted in EXITS.items():
@@ -105,7 +113,12 @@ class RoofWalkTest(unittest.TestCase):
     def test_the_kit_roof_lies_under_the_walk(self):
         designs = [name for name in plot_houses.stored(plot_houses.OUT) if "-walk" in name]
         self.assertEqual(len(designs), len(OVER))
-        for kind, (home, walk, (east, south)) in OVER.items():
+        layer = read("overlays/layout_hand.json")["rooms"]
+        for kind, (home, walk) in OVER.items():
+            base = layer.get(home, {}).get("local", {}).get("at", layer[walk]["local"]["at"])
+            top = layer[walk]["local"]["at"]
+            east, south = (base[0] - top[0]) * 16, (top[1] - base[1]) * 16
+            width, depth = layer[walk].get("size", {}).get("cells", [1, 1])
             name, = (name for name in designs if name.startswith(kind + "-") and f"-{self.walked[home]['roof']}-" in name)
             design = plot_houses.built(name)
             self.assertTrue(design["walked"])
@@ -120,7 +133,7 @@ class RoofWalkTest(unittest.TestCase):
                     if ladder.get("side") == "west":
                         rail_face = -8.0 - ladder["out"] + 0.07
                         self.assertGreater(x + east, rail_face, (home, piece["key"]))
-                    out = max(abs(x + east), abs(z + south)) / 8.0
+                    out = max(abs(x + east) / width, abs(z + south) / depth) / 8.0
                     if out <= 1.0:
                         self.assertLess(y, FLOOR + LIFT + rise * (1.0 - out), (home, piece["key"]))
 

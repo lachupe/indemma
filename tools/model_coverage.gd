@@ -29,7 +29,7 @@ const DEFAULT_OUT: String = "model-coverage.md"  # in <storage>/reports/model-co
 const NotableMobs = preload("res://src/runtime/features/notable_mobs.gd")
 const CLASSES: Array[String] = ["model", "stand-in", "townsfolk", "silhouette", "none"]
 ## The held poses PoseLibrary builds for every body on the library.
-const POSE_CLIPS: Array[String] = ["Pose_Sit", "Pose_Rest", "Pose_Lie", "Pose_Kneel", "Pose_Ride"]
+const POSE_CLIPS: Array[String] = ["Pose_Sit", "Pose_Lie", "Pose_Kneel", "Pose_Ride"]
 ## Room lines are resolved too, but a line-only entry becomes its creature's once it is met, so it
 ## is marked.
 const LINE_PREFIX: String = "line:"
@@ -642,7 +642,7 @@ func model_section(rows: Array[Dictionary]) -> PackedStringArray:
 		by_rig[row["rig"]] = int(by_rig.get(row["rig"], 0)) + 1
 	lines.append("## 2. Models and the main actions")
 	lines.append("")
-	lines.append("Every model the catalogue's scan finds (%d: %s). **library** bodies have a rig RetargetedBody knows and no clips of their own (or the Modular people's, which it prefers the library over); they play the Universal Animation Library (UAL1 and UAL2, %d clips) and the pose library's Pose_Sit, Pose_Rest, Pose_Lie, Pose_Kneel and Pose_Ride. **own clips** bodies are Quaternius's animals and creatures, which keep their own. Clip names are matched as `EntityView.bind_clips()` matches them, with the catalogue's `clips` for the archetypes that use the model." % [
+	lines.append("Every model the catalogue's scan finds (%d: %s). **library** bodies have a rig RetargetedBody knows and no clips of their own (or the Modular people's, which it prefers the library over); they play the Universal Animation Library (UAL1 and UAL2, %d clips) and the pose library's Pose_Sit, Pose_Lie, Pose_Kneel and Pose_Ride. **own clips** bodies are Quaternius's animals and creatures, which keep their own. Clip names are matched as `EntityView.bind_clips()` matches them, with the catalogue's `clips` for the archetypes that use the model." % [
 		rows.size(), ", ".join(PackedStringArray(by_rig.keys().map(func(rig: String) -> String: return "%d %s" % [by_rig[rig], rig]))),
 		library_clips.size()])
 	lines.append("")

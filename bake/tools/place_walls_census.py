@@ -394,7 +394,23 @@ def ring_keys(head, rec):
     return {head["edges"][i] for i in set(rec["edge"][ring[rec["mesh"]]].tolist())} if len(rec) else set()
 
 
-def ring_census(table, head, with_ring, rows, places, of, terrain):
+def spike_parapets(table, head, rec, texts):
+    from bake.side_pieces import battlements, city_ring, side_kits
+    stakes = os.path.splitext(os.path.basename(city_ring.stakes_file()))[0]
+    pieces, laid = ring_meshes(), collections.defaultdict(set)
+    for edge, mesh, high in set(zip(rec["edge"].tolist(), rec["mesh"].tolist(), rec["h"].tolist(), strict=True)):
+        name = str(head["meshes"][mesh])
+        if any(m in name for m in pieces):
+            laid[head["edges"][edge]].add(high if stakes in name else None)
+    out = set()
+    for e in table["edges"]:
+        said = battlements.stake_height(texts.get(e.get("a")))[0]
+        if said and e.get("kind") in battlements.CLOSED_KINDS and laid.get(e["key"]) == {round((said + side_kits.PARAPET_SINK) * 100)}:
+            out.add(e["key"])
+    return out
+
+
+def ring_census(table, head, with_ring, rows, places, of, terrain, parapets=()):
     """({name: count}, {name: [keys]}) of the city ring's rows (the module's words): RING_WRONG and what is printed beside them."""
     ring = head.get("ring") or {}
     bucket = {r["key"]: r["bucket"] for r in rows}
@@ -437,7 +453,7 @@ def ring_census(table, head, with_ring, rows, places, of, terrain):
         elif not kind or not by_town[place][1]:
             hit("town_no_ring", place)
     for key in sorted(with_ring):
-        if key.startswith("ring:"):
+        if key.startswith("ring:") or (key in parapets and key not in ring):
             continue
         e = by_key.get(key) or {}
         both = e.get("a") and e.get("b") and of.get(e["a"]) == of.get(e["b"]) and terrain.get(e["a"]) == CITY and terrain.get(e["b"]) == CITY
@@ -468,9 +484,6 @@ def ring_census(table, head, with_ring, rows, places, of, terrain):
 #                         side pass holds a side by: a side meeting the footprint at a corner is not along it), and an in-place miniature's
 #                         own side counts where a piece of it stands taller than TALLEST times its room's scale (laid at the land's scale,
 #                         a land body's mass on the cell's line: the rock band across Fornost, MAPEDIT.615, FIX.370)
-#   overlap_sides         (B6) the own side of ONE in-place miniature's room standing on ANOTHER miniature's footprint (Hobbiton's road: hobbitonsquare's
-#                         rooms 2427, 2428, 2432 in road-to-the-hill's and a-mill-yard's cells): laid by its own miniature's pass, never the land's, so
-#                         not a land side; two miniatures one on the other, a fault of the layout (found `realised`)
 #   side_no_course        (B6, B5's rule at miniature scale) a closed or void side of a miniature's room with no piece of any kind on its line
 #   door_bare_side        a side of a miniature's room with a way that has a door or an arch (a closure door, or an entrance of kind doorway,
 #                         archway, portal, gate, gateway) and, outside that way's opening and an open floor's stretch, a gap of GAP or more
@@ -595,15 +608,22 @@ def line_on_footprint(cells, rect, side):
     return smi.touches(cells, [(x0 + (x1 - x0) * (i + 0.5) / n, y0 + (y1 - y0) * (i + 0.5) / n) for i in range(n)])
 
 
+ROOM_EDGE = 0.25
+
+
+def line_in_rooms(rooms, rect, side):
+    if rect is None:
+        return False
+    (x0, y0), (x1, y1) = side_line(rect, side)
+    low_x, high_x, low_y, high_y = min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1)
+    for (x, y, w, h), _scale in rooms.values():
+        left, right, bottom, top = x * CELL, (x + w) * CELL, y * CELL, (y + h) * CELL
+        if min(high_x, right - ROOM_EDGE) >= max(low_x, left + ROOM_EDGE) and min(high_y, top - ROOM_EDGE) >= max(low_y, bottom + ROOM_EDGE):
+            return True
+    return False
+
+
 def land_sides(mini, index, by_key=None, rect_of=None, gates=(), others=None):
-    """Rows of a miniature's land_sides and overlap_sides, one per edge key: with a land room's pieces along or inside the footprint (land_sides), or
-    an in-place room's own side laid at the land's scale (land_sides), or the own side of ANOTHER in-place miniature's room standing on this footprint
-    (overlap_sides: that side is its own miniature's, laid by its own pass at its scale: two miniatures one on the other, a layout fault, no land
-    side). `by_key` {key: [Piece]}: every land piece by its key (from `index` when not given). `rect_of(room)`
-    (rects_of()): where a land face's rect is known, its side's LINE must touch the footprint too (line_on_footprint(), FEAT.361: 33 of 35
-    findings of the piece test alone were sides meeting a portal's cell at a corner, their bands' pieces within OFF_LINE of it). `gates`
-    course_gate_keys(): the land course's gates, laid by design. `others` {room: space}: the rooms of every in-place miniature (side_miniature
-    load(), world["mini_rooms"])."""
     if by_key is None:
         by_key = collections.defaultdict(list)
         for ps in index.grid.values():
@@ -624,17 +644,34 @@ def land_sides(mini, index, by_key=None, rect_of=None, gates=(), others=None):
                 most = TALLEST * min(mini["rooms"][r][1] for r in own)
                 if any(q.h > most for q in by_key[p.key]):
                     found_keys[p.key] = ("land_sides", own, "own side laid at the land's scale")
-            elif (foreign or land) and smi.touches(cells, [(q.x, q.y) for q in by_key[p.key]]):
-                rects = [(r, rect_of(r)) for r in (foreign or land) if side_of(p.key, r) in SIDES] if rect_of else []
+            elif land and not foreign and smi.touches(cells, [(q.x, q.y) for q in by_key[p.key]]):
+                rects = [(r, rect_of(r)) for r in land if side_of(p.key, r) in SIDES] if rect_of else []
                 if any(q is not None for _r, q in rects) and not any(q is not None and line_on_footprint(cells, q, side_of(p.key, r))
                                                                      for r, q in rects):
                     continue
-                if foreign:
-                    found_keys[p.key] = ("overlap_sides", foreign, "the own side of %s's room standing on this footprint" % others[foreign[0]])
-                else:
-                    found_keys[p.key] = ("land_sides", land, "land pieces along the footprint")
+                found_keys[p.key] = ("land_sides", land, "land pieces along the footprint")
     return [{"class": cls, "space": mini["id"], "room": ",".join(rooms), "dir": side_of(key, rooms[0]), "key": key, "detail": why}
             for key, (cls, rooms, why) in sorted(found_keys.items())]
+
+
+def overlap_sides(mini, index, rect_of, others):
+    if mini["kind"] != "land":
+        return []
+    found_keys = {}
+    for (x, y, w, h), _scale in mini["rooms"].values():
+        for p in index.near(0, x * CELL - OFF_LINE, y * CELL - OFF_LINE, (x + w) * CELL + OFF_LINE, (y + h) * CELL + OFF_LINE):
+            if p.frame != 0 or not p.closes or p.ring or p.key in found_keys:
+                continue
+            faces = faces_of(p.key)
+            if any(r in mini["rooms"] for r in faces):
+                continue
+            over = [r for r in faces if others.get(r, mini["id"]) != mini["id"] and side_of(p.key, r) in SIDES
+                    and line_in_rooms(mini["rooms"], rect_of(r), side_of(p.key, r))]
+            if over:
+                found_keys[p.key] = over
+    return [{"class": "overlap_sides", "space": mini["id"], "room": ",".join(rooms), "dir": side_of(key, rooms[0]), "key": key,
+             "detail": "the own side of %s's room runs through a room of this miniature" % others[rooms[0]]}
+            for key, rooms in sorted(found_keys.items())]
 
 
 def side_of(key, room):
@@ -1118,7 +1155,7 @@ def miniature_census(table, found, head, rec, cells=None, ways=None):
     others = {r: m["id"] for m in minis if m["kind"] == "land" for r in m["rooms"]}      # the rooms of every in-place miniature (side_miniature.load()'s mini_rooms)
     rows = []
     for m in minis:
-        got = land_sides(m, index, by_key, rect_of, gates, others) + plate_no_room(m) + sides_checks(m, by_face, entrances, index, frames.get(m["frame"], 0) if m["frame"] else 0, rect_of, named, scale_of, ways_of)
+        got = land_sides(m, index, by_key, rect_of, gates, others) + overlap_sides(m, index, rect_of, others) + plate_no_room(m) + sides_checks(m, by_face, entrances, index, frames.get(m["frame"], 0) if m["frame"] else 0, rect_of, named, scale_of, ways_of)
         rows += [dict(r, kind=m["kind"], display=m["display"], family=m["family"], held=r.get("held", "")) for r in got]
     return minis, rows
 
@@ -1163,24 +1200,16 @@ def run_miniatures(world, found_path, map_path=""):
     return miniature_census(table, found, head, rec, cells, read_ways(world))
 
 
-TWO_KEY_CLASSES = ("double", "one_floor", "end_meet", "corner", "own_corner", "apart", "inside_apart", "pseudo")
-# FIX.793 T3, the census of positions with two keys' pieces (`--stretches`). Two closing pieces of two keys, in one frame and storey, whose
-# heights meet and whose centres stand within half the narrower one's footprint, are one position. Its class, by rule (the first that fits;
-# a position's class is its worst pair's):
-#   pseudo        a key that names no face of a room (a ring, a dress, a lip, steps: bake/side_stretches.faces_of()): no side's course
-#   inside_apart  a building's inside walls (the header's `inside_only`) not shown to the other key's rooms: never drawn together
-#   own_corner    the two keys name two sides of one room meeting at its corner (one room's own two lines)
-#   corner        two lines across each other (a north or south side against an east or west one): two courses meeting at a corner
-#   end_meet      two keys on one line whose stretches (side_stretches.line_of(), else their pieces' centres) overlap by no more than
-#                 side_stretches.LEAST: two stretches' end pieces meeting where the stretches meet (owners()'s rule)
-#   apart         two keys the bake never draws together (two storeys of the map; two decks of one cell, side_frames.storey_decks();
-#                 side_stretches.drawn_together():
-#                 one room over the other on one rectangle,
-#                 another storey of one miniature drawn one at a time): two storeys' walls, never one course laid twice
-#   one_floor     two keys the bake draws apart by their floors (one room over the other, not storeys shown one at a time) whose pieces stand on one floor (their bases' medians within FLOOR_AGREE): a
-#                 storey's course laid on another storey's floor (a watchtower's top railed on the ground under it): a fault of where the
-#                 course stands, not of who owns the stretch
-#   double        two keys' courses on one line (or two parallel lines one footprint apart) drawn together: a stretch laid twice (T3: 0)
+TWO_KEY_CLASSES = {
+    "double": "two keys' courses drawn together on one line, or on two whose stone meets: a stretch laid twice, the count held at 0",
+    "one_floor": "two keys drawn apart by their floors whose pieces stand on one floor: a course laid on another storey's floor",
+    "end_meet": "two stretches of one line meeting end to end",
+    "corner": "two courses across each other",
+    "own_corner": "two sides of one room meeting at its corner",
+    "two_lines": "two walls on two parallel lines with open space between their stone: two walls side by side, not counted as double",
+    "apart": "two storeys, decks or drops never drawn together",
+    "inside_apart": "a building's inside wall not shown to the other key's rooms",
+    "pseudo": "a key that names no face of a room: a ring, a dress, a lip, steps"}
 AXIS = {"north": "x", "south": "x", "east": "y", "west": "y"}
 
 
@@ -1190,10 +1219,12 @@ def key_faces(key):
     return side_stretches.faces_of(key)
 
 
+PARALLEL = 0.1
+MEET = 0.01
 FLOOR_AGREE = 0.3       # units: bake/side_stand.FLOOR_AGREE
 
 
-def pair_class(k1, k2, inside, reach=None, world=None, together=None, base=None):
+def pair_class(k1, k2, inside, reach=None, world=None, together=None, base=None, met=True):
     """The class (TWO_KEY_CLASSES) of a position two keys' pieces share (two_key_census()). `reach(key, axis)`: (lo, hi) of the key's piece
     centres along a line of `axis` (world units) in the position's frame and storey; `world`: the bake's world (load_census_world()) whose
     rooms give each key its stretch (side_stretches.line_of()); `together`: side_stretches.drawn_together(world)."""
@@ -1218,6 +1249,8 @@ def pair_class(k1, k2, inside, reach=None, world=None, together=None, base=None)
         (lo1, hi1), (lo2, hi2) = reach(k1, axis), reach(k2, axis)
         if min(hi1, hi2) - max(lo1, lo2) <= ss.LEAST * CELL:
             return "end_meet"
+    if not met and l1 is not None and l2 is not None and l1[0][:2] != l2[0][:2]:
+        return "two_lines"
     from bake.side_pieces import side_small as sm  # noqa: PLC0415
     storeys = (world or {}).get("mini_storeys")
     if sm.twin_unseen(storeys, e1, e2) or sm.twin_unseen(storeys, e2, e1):
@@ -1267,6 +1300,31 @@ def frame_world(world, frame):
     return {"rooms": rooms, "mini_storeys": world.get("mini_storeys"), "plates": {}, "census_edges": world.get("census_edges")}
 
 
+def stone_depth(name, facts):
+    from bake.side_pieces import side_kits as sk  # noqa: PLC0415
+    made = name[4:].partition(":")
+    if made[2] not in ("", "m", sk.LINED):
+        return None
+    if made[0].startswith(sk.LOOK):
+        near, far = -sk.depth_of(made[0]), 0.0
+    else:
+        lo, hi = sk.box(made[0])
+        near, far = lo[2], hi[2]
+    scale = facts["depth"] * facts.get(sk.FLAT, 1.0)
+    return near * scale, far * scale
+
+
+def stones_meet(one, two):
+    (x1, y1, yaw1, depth1), (x2, y2, yaw2, depth2) = one, two
+    if depth1 is None or depth2 is None or abs(math.sin(yaw1 - yaw2)) > PARALLEL:
+        return True
+    ax, ay = math.sin(yaw1), -math.cos(yaw1)
+    turned = math.cos(yaw1 - yaw2)
+    apart = (x2 - x1) * ax + (y2 - y1) * ay
+    lo, hi = sorted(apart + turned * d for d in depth2)
+    return min(hi, depth1[1]) - max(lo, depth1[0]) > MEET
+
+
 def two_key_census(path, examples=12, world=None):
     """{"counts": {class: positions}, "examples": {class: [(key, key, frame, storey, x, y)]}} of side_pieces.bin at `path`: every position
     where closing pieces of two keys stand (TWO_KEY_CLASSES). A way's furniture (OPENING_ROLES) is its door's, never a course. `world`:
@@ -1295,6 +1353,10 @@ def two_key_census(path, examples=12, world=None):
     way = np.array([r in OPENING_ROLES for r in roles], bool)[rec["role"] & 0x7F]
     kit = np.array([str(m).startswith("kit:") for m in head["meshes"]])[rec["mesh"]]
     keep = np.nonzero((((rec["role"] & 0x80) != 0) | kit) & ~way)[0]
+    made = (head.get("kits") or {}).get("meshes") or {}
+    depths = [stone_depth(str(m), made[m]) if m in made else None for m in head["meshes"]]
+    yaw = rec["yaw"] / 65535.0 * math.tau
+    stone = [(x[i], y[i], yaw[i], depths[rec["mesh"][i]]) for i in range(n)]
     keys, inside = head["edges"], head.get("inside_only") or {}
     cells = collections.defaultdict(list)
     for i in keep:
@@ -1310,7 +1372,8 @@ def two_key_census(path, examples=12, world=None):
                     continue
                 k1, k2 = sorted((keys[rec["edge"][i]], keys[rec["edge"][j]]))
                 at = (fr, st, round((x[i] + x[j]) / 2.0), round((y[i] + y[j]) / 2.0))
-                seen.setdefault(at, set()).add((k1, k2))
+                met = seen.setdefault(at, {})
+                met[(k1, k2)] = met.get((k1, k2), False) or stones_meet(stone[i], stone[j])
     spans = {}
     for i in keep:
         for axis, t in (("x", x[i]), ("y", y[i])):
@@ -1323,7 +1386,7 @@ def two_key_census(path, examples=12, world=None):
     medians = {k: float(np.median(v)) for k, v in bases.items()}
     counts, out, pairs_of = collections.Counter(), collections.defaultdict(list), collections.defaultdict(collections.Counter)
     for at, pairs in sorted(seen.items()):
-        classes = {pair_class(k1, k2, inside, lambda k, axis, at=at: spans[(at[0], at[1], index[k], axis)], worlds.get(at[0]), togethers.get(at[0]), lambda k, at=at: medians[(at[0], at[1], index[k])]): (k1, k2) for k1, k2 in sorted(pairs)}
+        classes = {pair_class(k1, k2, inside, lambda k, axis, at=at: spans[(at[0], at[1], index[k], axis)], worlds.get(at[0]), togethers.get(at[0]), lambda k, at=at: medians[(at[0], at[1], index[k])], pairs[(k1, k2)]): (k1, k2) for k1, k2 in sorted(pairs)}
         cls = next(c for c in TWO_KEY_CLASSES if c in classes)        # a position's worst class: a double anywhere in it is a double
         counts[cls] += 1
         pairs_of[cls][classes[cls] + (head["frames"][at[0]], at[1])] += 1
@@ -1337,6 +1400,17 @@ class _Stone:       # a closing piece as side_stretches reads it (along(), cover
 
     def __init__(self, x, y, ar):
         self.x, self.y, self.role, self.ar = x, y, "core", ar
+
+
+def stretches_report(got, examples):
+    out = ["two keys' pieces at one position: %d positions" % got["positions"]]
+    for c, means in TWO_KEY_CLASSES.items():
+        out.append("%-12s %5d  %s" % (c, got["counts"][c], means))
+        if c in ("double", "one_floor", "two_lines"):
+            rows = sorted(got["pairs"].get(c, {}).items(), key=lambda row: (-row[1], str(row[0])))
+            shown = rows if c == "two_lines" else rows[:examples]
+            out += ["   %3d  %s + %s  [%s storey %s]" % ((n,) + k) for k, n in shown]
+    return out
 
 
 def held_shared(path, world, examples=12):
@@ -1407,7 +1481,8 @@ def run(world, map_path, found_path, ring=False, buildings=False):
     if buildings:
         return building_census(table, rows, terrain, {m.id: m.name for m in rooms})
     if ring:
-        return rows, places, ring_census(table, head, ring_keys(head, rec), rows, places, of, terrain) if "ring" in head else None
+        parapets = spike_parapets(table, head, rec, {m.id: m.desc for m in rooms})
+        return rows, places, ring_census(table, head, ring_keys(head, rec), rows, places, of, terrain, parapets) if "ring" in head else None
     return rows, places
 
 
@@ -1436,10 +1511,7 @@ def main(argv=None):
             print(json.dumps({"positions": got["positions"], "counts": got["counts"], "held_shared": shared,
                               "pairs": {c: sorted([list(k) + [n] for k, n in v.items()], key=lambda r: -r[-1]) for c, v in got["pairs"].items()}}, indent=1))
             return 0
-        print("two keys' pieces at one position (FIX.793 T3): %d positions; %s" % (got["positions"], ", ".join("%s %d" % kv for kv in got["counts"].items())))
-        for c in ("double", "one_floor"):
-            for k, n in got["pairs"].get(c, collections.Counter()).most_common(args.examples):
-                print("   %-9s %3d  %s + %s  [%s storey %s]" % ((c, n) + k))
+        print("\n".join(stretches_report(got, args.examples)))
         print("held for a drawer outside the pass, laid by another key too (the owner rule: 0): %s" % (", ".join("%s %d" % kv for kv in sorted(shared["counts"].items())) or "none"))
         for row in shared["examples"]:
             print("   %s (%s) + %s  %.2f cells" % row)

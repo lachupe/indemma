@@ -192,6 +192,23 @@ func real_strip() -> void:
 		steady.append(Vector2(index, 50.0 if index >= 98 else 10.0))
 	stats.show_frames(steady, {})
 	check(stats.rows == PackedStringArray(["93 fps", "50 ms"]), "average FPS, and the time 99 of 100 frames stay under: %s" % stats.rows)
+	var delays: DelayField = stats.delay_field
+	check(delays.visible and delays.get_index() == stats.get_index() + 1, "the delays stand right of the FPS")
+	var delay_width: float = delays.size.x
+	var meter := DelayMeter.new()
+	delays.show_delays(meter, 0)
+	check(delays.rows == PackedStringArray(["↑—", "↓—"]), "nothing measured: dashes: %s" % delays.rows)
+	meter.add(DelayMeter.SEND, 12000, 1000)
+	meter.add(DelayMeter.TEXT, 5000000, 1000)
+	delays.show_delays(meter, 2000)
+	await settle(2)
+	check(delays.rows == PackedStringArray(["↑12", "↓999"]) and is_equal_approx(delays.size.x, delay_width),
+		"key to sent over text to drawn, capped, in one width: %s" % delays.rows)
+	stats.toggle()
+	check(not delays.visible, "the delays hide with the FPS")
+	stats.toggle()
+	check(delays.visible, "and come back with it")
+	await settle(2)
 	var quick: Array[Vector2] = [Vector2(0.0, 0.001)]
 	var stuck: Array[Vector2] = [Vector2(0.0, 5000.0)]
 	for frames: Array[Vector2] in [quick, stuck]:
@@ -206,25 +223,36 @@ func real_strip() -> void:
 	await settle(2)
 	check(ping.rows[0] == "999 ms" and Vector3(stats.size.x, ping.size.x, hud.top_strip.size.x).is_equal_approx(widths),
 		"the ping field is capped and keeps its width: %s" % ping.rows)
+	for lost: int in range(LinkQuality.SILENT_AFTER):
+		quality.take(LinkQuality.BLOCKED)
+	await settle(2)
+	check(ping.rows == PackedStringArray(["no", "reply"]) and ping.inks[0] == &"danger" and ping.tooltip_text.contains("may be lost")
+		and Vector3(stats.size.x, ping.size.x, hud.top_strip.size.x).is_equal_approx(widths),
+		"nothing answers any more: said in red in the same width: %s" % ping.rows)
 	hud.link.show_state("disconnected")
 	await settle(2)
 	check(ping.rows == PackedStringArray(["— ms", "— %"]) and Vector3(stats.size.x, ping.size.x, hud.top_strip.size.x).is_equal_approx(widths),
 		"offline: dashes in the same width: %s" % ping.rows)
 
 	stats.show_frames(steady, {})
-	check(stats.tooltip_text.contains("99th percentile 50.0 ms") and stats.tooltip_text.contains("median 10.0 ms"),
+	check(stats.tooltip_text.contains("99% 50.0") and stats.tooltip_text.contains("median 10.0") and stats.tooltip_text.contains("Key or click → sent"),
 		"hovering explains the frame times: %s" % stats.tooltip_text)
 	press_at(stats.get_global_rect().get_center())
 	await settle(2)
 	check(stats.card.visible and stats.card_words.text == stats.tooltip_text, "a click opens the same words as a panel")
 	stats.show_frames(quick, {})
-	check(stats.card.visible and stats.card_words.text.contains("slowest 0.0 ms"), "the open panel keeps updating: %s" % stats.card_words.text)
+	check(stats.card.visible and stats.card_words.text.contains("max 0.0"), "the open panel keeps updating: %s" % stats.card_words.text)
 	press_at(stats.get_global_rect().get_center())
 	await settle(2)
 	check(not stats.card.visible, "a second click closes it")
+	for card: PinnedCard in [stats.card_layer, hud.map_clock.card]:
+		card.toggle()
+		await settle(2)
+		check(card.panel.visible and DialogStack.close_top(root.get_tree()) and not card.panel.visible,
+			"Close dialog closes the card beside %s" % card.anchor.name)
 	press_at(ping.get_global_rect().get_center())
 	await settle(2)
-	check(ping.card.visible and ping.card_words.text.contains("Packet loss"), "a click on the ping field explains ping and loss")
+	check(ping.card.visible and ping.card_words.text == ping.tooltip_text, "a click on the ping field opens the same figures")
 	press_at(Vector2(screen) * 0.5)
 	await settle(2)
 	check(not ping.card.visible, "a click elsewhere closes it")

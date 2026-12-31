@@ -12,7 +12,7 @@ extends "res://tests/test_support.gd"
 ## The listeners of the link's state, in the order they are called (file of the object that owns each).
 const LINK_ORDER: Array[String] = [
 	"coin_loot.gd", "room_chars.gd", "collector.gd", "quiet_read.gd", "transcript_filter.gd", "important_log.gd", "session_gate.gd", "session_controller.gd", "teleport_look.gd",
-	"account_screen.gd", "session_controller.gd", "live_capture.gd", "profiles_controller.gd", "start_controller.gd",
+	"account_screen.gd", "session_controller.gd", "text_dialogs.gd", "live_capture.gd", "profiles_controller.gd", "start_controller.gd",
 	"log_off_controller.gd",
 ]
 ## The same for MMapper's session state.
@@ -20,7 +20,7 @@ const SESSION_ORDER: Array[String] = [
 	"hold_present", "coin_loot.gd", "collector.gd", "quiet_read.gd", "transcript_filter.gd", "important_log.gd", "session_gate.gd", "char_level_request.gd",
 	"known_skills.gd",
 	"char_stat_request.gd", "teleport_look.gd", "session_controller.gd", "account_screen.gd", "session_controller.gd", "startup_watch.gd", "client_events.gd", "inventory.gd",
-	"trade_state.gd", "door_state.gd", "live_capture.gd", "profiles_controller.gd", "start_controller.gd", "log_off_controller.gd",
+	"text_dialogs.gd", "trade_state.gd", "door_state.gd", "live_capture.gd", "profiles_controller.gd", "start_controller.gd", "log_off_controller.gd",
 	"release_present",
 ]
 

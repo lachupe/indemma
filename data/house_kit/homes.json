@@ -16,7 +16,7 @@
   "byre": {"span": "narrow", "length": [7.4, 8.4, 9.4], "depth": [4.4, 4.8], "high": 3.0, "front": "long", "door": "barn", "shift": [-0.8, 0.8],
    "walls": ["board", "log"], "ends": ["gable", "half"], "porch": [""], "chimney": [""], "windows": {"front": 1, "side": 0, "back": 0}, "frame": true, "extras": ["", "wood_stack"]}
  },
- "doors": {"home": [1.1, 2.1], "barn": [2.7, 2.6]},
+ "doors": {"home": [1.1, 2.1], "barn": [2.7, 2.6], "barn_slim": [2.0, 2.6]},
  "one_leaf": 2.0,
  "kinds": {"farm": "farmhouse", "hut": "hut", "house": "cottage"},
  "named": {"barn": "barn", "cabin": "cabin", "stable": "byre", "byre": "byre", "cottage": "cottage", "farmhouse": "farmhouse"},

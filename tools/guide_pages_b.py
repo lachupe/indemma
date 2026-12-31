@@ -18,8 +18,8 @@ def change_it_later(shots_dir, _by_cmd):
     src = shot_path(shots_dir, "settings-interface.png") or shot_path(shots_dir, "settings-connection.png")
     if src:
         g.pin(s, src, (660, 0, 1920, 960), 336, 36, 650, 495, -0.6, "gear menu > Settings...", 2, true_colour=True)
-    g.note(s, (46, 56), "top right:\ngear menu >\nSettings...", 26, 1.5)
-    g.arrow(s, (242, 92), (966, 54), -26, 3)
+    g.note(s, (1046, 56), "top right:\ngear menu >\nSettings...", 26, 1.5)
+    g.arrow(s, (1040, 116), (1000, 74), 10, 3)
     g.note(s, (46, 286), "every setting\nthese pages show\nlives here", 25, -1.5)
     g.arrow(s, (256, 330), (414, 240), 18, 4)
     g.note(s, (1036, 260), "change your\nmind any time", 26, 1.5)
@@ -33,7 +33,7 @@ def the_built_in_client(shots_dir, _by_cmd):
     if src:
         g.pin(s, src, (660, 120, 1916, 940), 316, 44, 690, 452, 0.7, "Settings > Client Settings", 2, true_colour=True)
     g.note(s, (42, 76), "Bindings, Aliases,\nActions, Gags,\nVars & Slots", 25, 1.5)
-    g.arrow(s, (268, 124), (470, 134), -16, 3)
+    g.arrow(s, (268, 124), (500, 112), -16, 3)
     g.note(s, (42, 340), "shared across\ncharacters, or\nper character", 24, -1.5)
     g.note(s, (1046, 146), "type #help\non the line\nfor every\ncommand", 24, 1.5)
     g.mascot(s, 1136, 550, 0.95, "point", seed=4)
@@ -48,9 +48,9 @@ def where_you_are(shots_dir, _by_cmd):
     g.note(s, (46, 86), "your avatar:\nHP, mana,\nmoves & state", 25, 1.5)
     g.arrow(s, (242, 134), (446, 110), -16, 3)
     g.note(s, (46, 336), "below it:\nthe room name,\nwho & what is here", 24, -1.5)
-    g.arrow(s, (282, 376), (436, 310), 18, 4)
+    g.arrow(s, (282, 376), (402, 300), 14, 4)
     g.note(s, (920, 186), "exits as MUME writes them:\n(east) open\n[east] shut", 25, 1.5)
-    g.arrow(s, (910, 266), (590, 392), 20, 5)
+    g.arrow(s, (910, 266), (628, 392), 20, 5)
     return s
 
 
@@ -58,9 +58,28 @@ def the_stat_panel(shots_dir, _by_cmd):
     s = g.blank(47)
     src = shot_path(shots_dir, "hud-calm.png")
     if src:
-        g.pin(s, src, (0, 860, 640, 1080), 170, 96, 940, 322, -0.5, "bottom left: your modes, as MUME's prompt shows them", 2, true_colour=True)
+        g.pin(s, src, (0, 862, 636, 1080), 170, 96, 940, 322, -0.5, "bottom left: your modes, as MUME's prompt shows them", 2, true_colour=True)
     g.note(s, (66, 492), "click a letter to toggle:  C climb · W swim · S sneak · R ride / lead", 25, 0.8)
-    g.arrow(s, (226, 476), (266, 396), -14, 3)
+    g.arrow(s, (226, 476), (252, 412), -10, 3)
+    return s
+
+
+def the_right_column(shots_dir, _by_cmd):
+    s = g.blank(49)
+    src = shot_path(shots_dir, "column.png")
+    if src:
+        g.pin(s, src, (1700, 772, 1915, 1045), 56, 40, 430, 546, -0.4, "bottom right of the screen", 2, true_colour=True)
+    for i, (label, y) in enumerate((("People", 102), ("Journal", 172), ("Field", 242), ("Comms", 344), ("Group", 414),
+                                    ("News & help", 484), ("War", 554))):
+        g.note(s, (548, y - 16), label, 26, 1.0 if i % 2 == 0 else -1.0)
+        g.arrow(s, (540, y), (494, y), 0, 3 + i)
+
+    war = shot_path(shots_dir, "war-window-crop.png")
+    if war:
+        g.pin(s, war, (0, 0, 720, 250), 728, 252, 552, 192, 0.6, "what War opens", 10, true_colour=True)
+    g.arrow(s, (612, 552), (764, 514), 24, 11)
+    g.note(s, (712, 76), "seven buttons,\neach opens a window;\npress it again to close", 27, -1.2)
+    g.mascot(s, 1150, 636, 0.75, "point", seed=12)
     return s
 
 
@@ -82,7 +101,7 @@ def skills_at_hand(shots_dir, by_cmd):
     g.note(s, (b10[2] + 12, 346), "and", 23, 0)
     b12 = g.key_combo(s, b10[2] + 62, 336, k_s12, size=46, seed=6)
     g.note(s, (b12[2] + 18, 342), f"press their slots ({k_bug} reports a bug)", 24, -0.8)
-    g.arrow(s, (240, 328), (340, 224), -16, 5)
+    g.arrow(s, (128, 328), (374, 238), -16, 5)
 
     g.note(s, (96, 444), "right click any slot to choose what it holds", 25, 1.0)
     g.note(s, (96, 498), "#slot 5 bash   or   #bind 1=#slot 1", 23, -0.5, path=g.MONO)
@@ -97,7 +116,7 @@ def what_you_carry(shots_dir, by_cmd):
     if src:
         g.pin(s, src, (670, 126, 1912, 926), 296, 44, 710, 458, -0.6, "worn, carried, containers and the room", 2, true_colour=True)
     b_i = g.key_combo(s, 56, 62, k_inv, size=50, seed=3)
-    g.note(s, (b_i[2] + 16, 72), "opens inventory", 24, 1.2)
+    g.note(s, (b_i[2] + 16, 72), "opens your\ninventory", 24, 1.2)
     g.note(s, (42, 186), "what you wear:\ndrag onto a slot\nto equip", 24, -1.5)
     g.arrow(s, (240, 240), (430, 240), -18, 4)
     g.note(s, (42, 396), "containers open\nas their own tabs", 24, 1.5)
@@ -111,11 +130,11 @@ def keepers_and_teachers(shots_dir, _by_cmd):
     s = g.blank(65)
     src = shot_path(shots_dir, "shop-keeper.png")
     if src:
-        g.pin(s, src, (670, 126, 1912, 926), 296, 44, 700, 452, 0.7, "a shop window: browse before you buy", 2, true_colour=True)
+        g.pin(s, src, (684, 154, 1868, 770), 296, 64, 700, 364, 0.7, "a shop window: browse before you buy", 2, true_colour=True)
     g.note(s, (42, 92), "click a keeper\nfor Trade,\nPractise or Rent", 25, 1.5)
     g.arrow(s, (246, 160), (390, 190), -14, 3)
     g.note(s, (42, 342), "nothing is bought\nuntil you press\nBuy", 24, -1.5)
-    g.note(s, (1026, 210), "shops, guilds\nand inns all\nopen cleanly", 24, 1.5)
+    g.note(s, (1040, 210), "shops, guilds\nand inns all\nopen cleanly", 24, 1.5)
     g.mascot(s, 1126, 550, 0.95, "wave", seed=4)
     return s
 
@@ -128,11 +147,11 @@ def panels_and_the_map(shots_dir, by_cmd):
         g.pin(s, src, (1480, 0, 1920, 440), 750, 42, 440, 440, 0.8, "minimap, grid, find & top strip", 2, true_colour=True)
         g.pin(s, src, (0, 152, 560, 1080), 72, 42, 320, 526, -0.8, "room card & Log", 3, true_colour=True)
     g.note(s, (434, 96), "panels grow and shrink\nwith what they hold;\ndrag an edge to resize", 24, -1.2)
-    g.arrow(s, (430, 166), (366, 216), 14, 4)
+    g.arrow(s, (428, 150), (300, 176), 10, 4)
     b_m = g.key_combo(s, 456, 304, k_map, size=50, seed=5)
     g.note(s, (b_m[2] + 16, 314), "large map", 25, 1.2)
-    g.note(s, (446, 398), "click rooms on the\nmain map to\ntravel there", 24, -1.0)
-    g.arrow(s, (656, 424), (960, 250), -18, 6)
+    g.note(s, (446, 398), "double click a room\non the map to\ntravel there", 24, -1.0)
+    g.arrow(s, (676, 424), (960, 250), -18, 6)
     return s
 
 
@@ -168,6 +187,7 @@ BATCH_B = {
     "the_built_in_client": the_built_in_client,
     "where_you_are": where_you_are,
     "the_stat_panel": the_stat_panel,
+    "the_right_column": the_right_column,
     "skills_at_hand": skills_at_hand,
     "what_you_carry": what_you_carry,
     "keepers_and_teachers": keepers_and_teachers,

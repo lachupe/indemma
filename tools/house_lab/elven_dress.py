@@ -15,6 +15,8 @@ NEAR = 0.01
 WALKED = 0.5
 CENTRED = 0.5
 LIP = 0.06
+EAVE_LEAST = 1.56
+STRUT_LEAST = 0.9
 CREST_SPAN = 3.4
 
 
@@ -189,6 +191,8 @@ class Dress:
         self.put(key, self.choice("finial"), side, 0.0, self.height(0.0) + high / 2 - 0.05, out, (wide, high, deep), (0.18, high * 0.8, 0.18), (0.0, -high * 0.1, 0.0))
 
     def strut(self, key: str, side: str, along: float, top: float, out: float, deep: float) -> None:
+        if deep < STRUT_LEAST:
+            return
         wide, high, long = self.said["sizes"]["strut"]
         size = (wide, max(high * min(deep / long, 1.0), 1.0), min(long, deep))
         self.put(key, "strut", side, along, top - size[1] / 2, out + size[2] / 2 - 0.04, size, (0.1, 0.12, size[2]), (0.0, size[1] / 2 - 0.08, 0.0))
@@ -336,6 +340,7 @@ def rows_of(cover: B.Cover, profile: B.Profile, look: dict, inner: set[tuple[str
         return B.rows_of(cover, profile, look, inner)
     dress = {**look.get("dress_fit", {}), **look["dress"]}
     look = {**look, "dress": dress, **{key: dress[key] for key in ("root", "stop") if key in dress}}
+    look["root"] = round(max(look["root"], EAVE_LEAST - profile.eave + LIP), B.ROUND)
     deep = round(profile.eave + look["root"] - LIP, B.ROUND)
     sizes = {**look["sizes"], "eave_run": [*look["sizes"]["eave_run"][:2], deep], "eave_corner": [deep, look["sizes"]["eave_corner"][1], deep]}
     own = {**coloured(look, wearer.name), "sizes": sizes}

@@ -1208,6 +1208,66 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
         self.assertIn(f"stub release --run --resume={kept} --from=6e --kept-record={record}", done.stdout + done.stderr)
         self.assertFalse(moved)
 
+    PREFLIGHT = ('#!/usr/bin/env bash\necho "stub preflight $*"\n[[ -z "${STUB_OWED_RED:-}" ]] || exit 1\n'
+                 'for a in "$@"; do [[ "$a" != --owed=* ]] || rm -f "${a#--owed=}"; done\n')
+
+    def bake_first(self, *args, release_exit=0, **extra):
+        kept, self.owed = Path(self.tmp.name, "kept"), Path(self.tmp.name, "owed.txt")
+        self.owed.write_text("rehearsal\n")
+        preflight = self.main.parent / "world-4/tools/preflight.sh"
+        real = self.worktree
+
+        def worktree(name):
+            wt = real(name)
+            preflight.write_text(self.PREFLIGHT)
+            preflight.chmod(0o755)
+            return wt
+        self.worktree = worktree
+        first = git(self.main, "rev-parse", "origin/main").stdout.strip()
+        return self.land_with(4, "--bake", f"--bake-resume={kept}", f"--bake-first={first}", f"--owed-preflight={self.owed}", *args,
+                              release_exit=release_exit, **extra)
+
+    def test_with_bake_first_no_gate_runs_before_the_kept_bake_goes_on(self):
+        done, moved = self.bake_first(release_exit=1)
+        self.assertIn("stub release --run", done.stdout + done.stderr)
+        self.assertFalse(Path(self.tmp.name, "gate-ran").exists(), done.stdout + done.stderr)
+        self.assertTrue(self.owed.exists())
+        self.assertFalse(moved)
+
+    def test_with_bake_first_the_whole_gate_and_then_the_owed_checks_run_before_the_push(self):
+        done, _ = self.bake_first("--dry-run", STUB_OWED_RED="")
+        said = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 0, said)
+        self.assertTrue(Path(self.tmp.name, "gate-ran").exists(), said)
+        records = [json.loads(path.read_text()) for path in self.main.glob(".git/gate-results/*.json")]
+        self.assertEqual([record["phase"] for record in records], [""], "one whole gate, no half")
+        self.assertIn("stub preflight --owed=", said)
+        self.assertFalse(self.owed.exists())
+
+    def test_a_red_gate_after_a_bake_first_pushes_nothing(self):
+        done, moved = self.bake_first(STUB_GATE_STATUS="1")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("tests failed", done.stderr)
+        self.assertTrue(self.owed.exists())
+        self.assertFalse(moved)
+
+    def test_the_checks_override_reaches_the_owed_checks(self):
+        done, _ = self.bake_first("--dry-run", "--checks-probe=warn", STUB_OWED_RED="")
+        said = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 0, said)
+        self.assertRegex(said, r"stub preflight --owed=.* --checks-probe=warn")
+
+    def test_a_red_owed_check_pushes_nothing(self):
+        done, moved = self.bake_first(STUB_OWED_RED="1")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("the owed preflight checks are red", done.stderr)
+        self.assertFalse(moved)
+
+    def test_bake_first_goes_with_a_kept_bake(self):
+        done, moved = self.land_with(4, "--bake", "--bake-first=HEAD")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertFalse(moved)
+
     def test_a_bake_resume_goes_with_bake(self):
         done, moved = self.land_with(4, "--bake-resume=" + str(Path(self.tmp.name, "kept")))
         self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
@@ -1248,6 +1308,51 @@ class FactsCheckScope(LandBase):
         done = self.land(wt, "--gate")
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertIn("facts.py check refused", done.stderr)
+
+
+class AReleaseCheck(LandBase):
+    """FIX.2439: a landing with a bake or a changed release list runs the release closure check and refuses when it skipped.
+    tests/test_release_closure.py is a stub here that skips, passes or fails by STUB_CLOSURE."""
+
+    def setUp(self):
+        super().setUp()
+        other = self.worktree("seed-closure")
+        shutil.copy(ROOT / "tools/release_check.py", other / "tools/release_check.py")
+        self.commit(other, "a closure check", tests__test_release_closure_dot_py=(
+            "import os\nimport unittest\n\n\nclass Closure(unittest.TestCase):\n    def test_closure(self):\n"
+            "        if os.environ.get('STUB_CLOSURE') == 'skip':\n            self.skipTest('no store checkout here')\n"
+            "        self.assertEqual(os.environ.get('STUB_CLOSURE'), 'pass')\n"))
+        git(other, "push", "-q", "origin", "HEAD:main")
+
+    def release_list_landing(self, closure):
+        wt = self.worktree("release-" + closure)
+        self.commit(wt, "a list\n\nChangelog: List (T.11)", data__release__models_dot_txt=closure)
+        return self.land(wt, "--gate", STUB_CLOSURE=closure)
+
+    def test_a_skipped_check_refuses_a_changed_release_list_and_says_what_to_run(self):
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        done = self.release_list_landing("skip")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertIn("tools/store.sh pull", done.stderr)
+        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
+
+    def test_a_skipped_check_refuses_a_carried_bake(self):
+        wt = self.worktree("world")
+        self.commit(wt, "a world\n\nChangelog: World (T.12)", data__world__manifest_dot_json="{}")
+        done = self.land(wt, "--gate", STUB_CLOSURE="skip")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+
+    def test_a_failed_check_stops_and_a_passed_one_lands(self):
+        failed = self.release_list_landing("fail")
+        self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
+        passed = self.release_list_landing("pass")
+        self.assertEqual(passed.returncode, 0, passed.stdout + passed.stderr)
+
+    def test_another_landing_does_not_need_it(self):
+        wt = self.worktree("other")
+        self.commit(wt, "other\n\nChangelog: Other (T.13)", other_dot_txt="o", data__world__bake_pending_dot_json="{}")
+        done = self.land(wt, "--gate", STUB_CLOSURE="skip")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
 
 class MainMovedByABakeInput(LandBase):

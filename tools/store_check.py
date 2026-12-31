@@ -43,6 +43,12 @@ every file of the store by its path there, sha256 and size, and the store commit
                                              where the store holds this checkout's version as its current one)
     tools/store.sh restore [NAME]            the sets a pull kept (none named), or put set NAME's files back
     tools/store.sh gitignore                 print the .gitignore block of the packs (it must stand in .gitignore)
+    tools/store.sh world-files [--send | --prune [--yes]]
+                                             FEAT.915: the baked worlds kept as release files of the store repository, one
+                                             file a bake, and what names each; --send sends those that landed in the last two
+                                             weeks or that a release tag names and that have none yet (land.sh starts it after
+                                             each landing); --prune lists the files that nothing names and that are not among
+                                             the newest few, and with --yes removes them
     tools/store.sh map-warn MAP              (run.sh) warn when MAP is not the map the bake was made from
 
 The store's layout (its README.md says the same):
@@ -55,7 +61,9 @@ The baked world lives on the store's branch `world` (WORLD_BRANCH; the user, 202
 holding packs/world-<id8>/ and its manifest, replaced and force-pushed by each release, so that old land does not pile up
 in the store's history; the release it replaces moves to `world-prev` (WORLD_PREV_BRANCH) in the same push, one more round,
 so a release pushed from a branch that never lands does not leave main without its land. The main branch holds the rest
-(its history keeps the world packs and grids of before).
+(its history keeps the world packs and grids of before). Each landed bake is also kept as a file of its own on the draft
+release `baked-worlds` of the store repository (tools/store_world_files.py, FEAT.915): a git bundle of the same commit.
+A pull whose recorded world is on neither branch takes it from there.
 
 The packs (PACKS; S1 of docs/tasks/optimize/PLAN.md, 2026-10-21): folders of the checkout that Indemma's git no longer
 tracks and that move to the store as a unit, everything in them (models, pictures, .import and .uid files, READMEs
@@ -66,6 +74,8 @@ the bake's manifest data/world/manifest.json); the others keep their name and th
 versions. A pack's manifest (packs/<store name>.json: every file by its path
 in the folder, sha256 and bytes) is its version: data/store.json's "packs" names each pack's folder, store name,
 manifest sha256, file count and bytes, and pull restores exactly that version, from the store's tree or its history.
+A picture that a .glb of the same pack holds byte for byte is in the manifest but not stored as a file (FIX.2397): push
+writes where it is to packs/<store name>.inside.json, and pull takes it out and checks its sha256 (tools/store_inside.py).
 .gitignore names the folders (`tools/store.sh gitignore`). A file in a pack's folder its manifest lacks is "new here":
 push sends the pack again. push sends a pack whole; when the store holds a version of it this checkout's record did
 not have (another branch pushed it), it stops (--take-mine sends this one anyway, --keep-store leaves the pack).
@@ -98,6 +108,8 @@ from bake.shared import manifest; sys.path.append(HERE); import texture_imports 
 import release_set  # noqa: E402
 import house_pack  # noqa: E402
 import store_upload  # noqa: E402
+import store_inside  # noqa: E402
+import store_world_files  # noqa: E402
 
 REPO_URL = 'https://github.com/lachupe/indemma-store'
 RECORD = os.path.join('data', 'store.json')
@@ -322,22 +334,30 @@ def head_files(repo):
     return out
 
 
-def history_blob(repo, path, sha):
-    """The git blob of `path` as some commit of the store holds it with this sha256 (a grid pruned from the tree, a
-    map replaced), or None."""
+def history_find(repo, path, sha):
+    """(commit, git blob) of `path` as some commit of the store holds it with this sha256 (a grid pruned from the tree, a
+    map replaced), or (None, None)."""
     try:
         commits = git(repo, 'log', '--all', '--format=%H', '--', path).stdout.split()
     except subprocess.CalledProcessError:
-        return None
+        return None, None
     hashes = Hashes(repo)
     try:
         for c in commits:
             blob = git(repo, 'rev-parse', '-q', '--verify', f'{c}:{path}', check=False).stdout.strip()
             if blob and hashes.of_blob(blob, lambda: git(repo, 'cat-file', 'blob', blob, text=False).stdout) == sha:
-                return blob
+                return c, blob
     finally:
         hashes.save()
-    return None
+    return None, None
+
+
+def history_blob(repo, path, sha):
+    return history_find(repo, path, sha)[1]
+
+
+def history_commit(repo, path, sha):
+    return history_find(repo, path, sha)[0]
 
 
 def from_history(repo, path, sha):
@@ -987,6 +1007,15 @@ def dropped_files(root, repo, name, files, sums, before=None):
     return taken, left
 
 
+def own_work(repo, name, p, file, src_tree, sums, before):
+    """Whether a pack's file here may be this machine's own work, to be kept before a pull replaces it: newer than the store's
+    copy, or, where the store's tree has no such file (a picture inside its .glb), of bytes no pull placed and no version had."""
+    if os.path.isfile(src_tree):
+        return os.path.getmtime(file) > os.path.getmtime(src_tree)
+    sha = sums.of(file)
+    return sha != ((before or {}).get('files') or {}).get(p) and sha not in store_history(repo, PACKS_DIR + name).get(p, ())
+
+
 def remove_empty_dirs(root, paths, stops):
     """rmdir the folders the removed `paths` leave empty, up to (not including) the pack folders `stops`."""
     stops = {os.path.normpath(os.path.join(root, s)) for s in stops}
@@ -1009,7 +1038,7 @@ def pull_packs(root, repo, record, link_from=None, park=False):
     than the store's copy (this machine's own work). Returns the paths not found."""
     packs, sums = record.get('packs', {}), Sums(root)
     unlink_pack_links(root, [e['folder'] for e in packs.values()])
-    how, lost, writes, keep, outside = {}, [], [], [], {}
+    how, lost, writes, keep, outside, inside = {}, [], [], [], {}, {}
     before, after, dropped, dropped_left = load_placed(root), {}, [], []
     for name, e in sorted(packs.items()):
         files = manifest_of(repo, e)
@@ -1021,6 +1050,7 @@ def pull_packs(root, repo, record, link_from=None, park=False):
             t, l = dropped_files(root, repo, name, files, sums, before.get(name))
             dropped += t; dropped_left += l
         rev = world_rev(repo, e) if e.get('branch') else None
+        inside[name] = store_inside.Inside(sys.modules[__name__], repo, e, files)
         changed = []
         held = release_set.allowed(root, name, files)
         outside[name] = (e, files, held)
@@ -1030,7 +1060,7 @@ def pull_packs(root, repo, record, link_from=None, park=False):
             here = os.path.isfile(file) and not os.path.islink(file)
             if here and os.path.getsize(file) == v['bytes'] and sums.of(file) == v['sha256']: continue
             src_tree = os.path.join(repo, sp)
-            if here and not e.get('branch') and not (os.path.isfile(src_tree) and os.path.getmtime(file) <= os.path.getmtime(src_tree)):
+            if here and not e.get('branch') and own_work(repo, name, p, file, src_tree, sums, before.get(name)):
                 keep.append(f'{e["folder"]}/{p}')
             changed.append((p, v, file, sp, src_tree))
         if changed and e.get('branch'):
@@ -1039,7 +1069,7 @@ def pull_packs(root, repo, record, link_from=None, park=False):
             writes.append((name, e, p, v, file, sp, src_tree, rev))
         if name != 'world':
             after[name] = {'sha256': e['sha256'], 'files': {p: v['sha256'] for p, v in files.items() if p in held}}
-    kept_in = None
+    kept_in, unbuilt = None, []
     if keep or dropped:
         kept_in = keep_previous(root, keep + dropped, 'before-pull')
     for c in dropped:
@@ -1061,10 +1091,15 @@ def pull_packs(root, repo, record, link_from=None, park=False):
             if os.path.isfile(src_tree) and os.path.getsize(src_tree) == v['bytes'] and sums.of(src_tree) == v['sha256']:
                 put(file, src=src_tree); done = 'copied from the store checkout'
             else:
-                data = from_history(repo, sp, v['sha256'])
+                data = None if rev else inside[name].of(p)
+                done = 'taken out of the .glb that holds the same picture'
                 if data is None:
-                    lost.append(f'{e["folder"]}/{p}'); continue
-                put(file, data=data); done = 'from the store\'s history'
+                    data = from_history(repo, sp, v['sha256']); done = 'from the store\'s history'
+                if data is None:
+                    lost.append(f'{e["folder"]}/{p}')
+                    if p in inside[name].index: unbuilt.append((f'{e["folder"]}/{p}', inside[name].index[p]['glb']))
+                    continue
+                put(file, data=data)
         how[done] = how.get(done, 0) + 1
     gone, kept_here = take_away_outside(root, outside, sums, park)
     if park and kept_here:
@@ -1092,12 +1127,13 @@ def pull_packs(root, repo, record, link_from=None, park=False):
                    f'tools/store.sh pull --library holds them all)')
     for c in kept_here[:10]: print(f'left     {c}: not in the release set and not the library\'s copy (this machine\'s own work: '
                                    f'push it, or put it in the release set)')
+    for p, model in unbuilt[:20]: print(f'cannot rebuild {p}: the store keeps it inside {model}, whose bytes there do not give it back')
     for p in lost[:20]: print(f'not in the store: {p} (the machine that has it runs tools/store.sh push)')
     if len(lost) > 20: print(f'... and {len(lost) - 20} more not in the store')
     world = packs.get('world', {})
     if world.get('branch') and world_rev(repo, world) is None:
         print(f'the world branch holds {world_store(repo, world_head(repo)) or "nothing"}, not this record\'s {world["store"]} '
-              f'(commit {(world.get("commit") or "none")[:12]}): a later release replaced it; merge indemma\'s main')
+              f'(commit {(world.get("commit") or "none")[:12]}): a later release replaced it and no release file gave it; merge indemma\'s main')
     return lost
 
 
@@ -1309,6 +1345,9 @@ def pull(root=ROOT, fetch=True, link_from=None, kind=None):
         head = fetch_world(repo)
         print(f'world branch: {world_store(repo, head) + " at " + head[:12] if head else "none on GitHub"}')
     record = load_record(root) or {}
+    world = (record.get('packs') or {}).get('world') or {}
+    if fetch and world.get('branch') and world.get('commit') and world_rev(repo, world) is None:
+        print(f'world    {store_world_files.take(sys.modules[__name__], repo, world["store"], world["commit"])}')
     if record.get('packs'):
         pull_packs(root, repo, record, link_from if link_from is not None else main_checkout(root), park=(kind == 'release'))
     missing, differing, _ = compare([e for e in placed(root) if not e.get('why')], {})
@@ -1432,44 +1471,65 @@ def plan_packs(root, repo, only=None):
 
 def send_pack(root, repo, pk, prune=False):
     """The store's tree of the pack becomes this checkout's (changed and new files copied, files it lacks removed) and its
-    manifest is written only when every file has there the digest it records, read from the bytes (FIX.346). Returns (copied, removed)."""
+    manifest is written only when every file has there the digest it records, read from the bytes (FIX.346). A picture a .glb of the pack holds byte for byte is left out: the index beside the manifest
+    says where it is (store_inside, FIX.2397). Returns (copied, removed, left out)."""
     base, copied, removed, bad = os.path.join(repo, pk.store), 0, 0, []
     # A file the store holds and this checkout lacks leaves the store only by --prune (ADR 0196: no tool removes a library
     # file). A checkout that is not whole (a pull that stopped, the mode set by hand) must not shrink the library
     # (FEAT.440 review, finding 4): refuse BEFORE anything is copied.
-    gone = []
+    gone, listed = [], store_paths.read_json(os.path.join(repo, pk.store + '.json'), missing_ok=True, default={}).get('files', {})
     if os.path.isdir(base) and not prune:
         for d, _dirs, files in os.walk(base):
             gone += [r for r in (os.path.relpath(os.path.join(d, f), base).replace(os.sep, '/') for f in files)
                      if r not in pk.files]
+    if not prune:
+        gone += [p for p in listed if p not in pk.files and not os.path.exists(os.path.join(base, p))]
     if gone:
         raise Stop(f'pack {pk.name}: {len(gone)} files in the store are not in this checkout ({", ".join(sorted(gone)[:3])}'
                    f'{" ..." if len(gone) > 3 else ""}); this push would remove them from the store and from its manifest. A '
                    f'checkout that is not whole does this (a pull that stopped, a mode set by hand): run tools/store.sh pull '
                    f'(--library for a library checkout), or push --prune where removing them is meant. Nothing was sent.')
-    for p, (s, b) in sorted(pk.files.items()):
-        target = os.path.join(base, p)
-        if os.path.isfile(target) and os.path.getsize(target) == b and digest(target) == s: continue
-        os.makedirs(os.path.dirname(target), exist_ok=True)
-        part = part_name(target)
-        if p in pk.library_only:
-            data = from_history(repo, f'{pk.store}/{p}', s)
-            if data is None: bad.append(f'{pk.folder}/{p} (a library file this release checkout lacks; not in the store)'); continue
-            with open(part, 'wb') as f: f.write(data)
-        else:
-            shutil.copy2(os.path.join(root, pk.folder, p), part)
-        if digest(part) != s: os.remove(part); bad.append(f'{pk.folder}/{p}'); continue
-        os.replace(part, target); copied += 1
+    before = None
+    if pk.library_only:
+        entry = load_record(root)['packs'][pk.name]
+        before = store_inside.Inside(sys.modules[__name__], repo, entry, manifest_of(repo, entry))
+
+    def copy_in(paths):
+        done = 0
+        for p in paths:
+            s, b = pk.files[p]
+            target = os.path.join(base, p)
+            if os.path.isfile(target) and os.path.getsize(target) == b and digest(target) == s: continue
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            part = part_name(target)
+            if p in pk.library_only:
+                data = before.of(p)
+                if data is None: data = from_history(repo, f'{pk.store}/{p}', s)
+                if data is None: bad.append(f'{pk.folder}/{p} (a library file this release checkout lacks; not in the store)'); continue
+                with open(part, 'wb') as f: f.write(data)
+            else:
+                shutil.copy2(os.path.join(root, pk.folder, p), part)
+            if digest(part) != s: os.remove(part); bad.append(f'{pk.folder}/{p}'); continue
+            os.replace(part, target); done += 1
+        return done
+
+    models = sorted(p for p in pk.files if p.endswith(store_inside.MODEL))
+    copied += copy_in(models)
+    inside = {} if bad else store_inside.find(base, pk.files)
+    copied += copy_in(sorted(p for p in pk.files if p not in inside and not p.endswith(store_inside.MODEL)))
+    bad += [f'{pk.folder}/{p}' for p in inside if p not in pk.library_only and digest(os.path.join(root, pk.folder, p)) != pk.files[p][0]]
     if bad: raise Stop(f'pack {pk.name}: {len(bad)} files here lack the sha256 the push computed (a stale sum, or changed '
                        f'during the push); nothing was recorded, push again:\n' + '\n'.join(f'  {p}' for p in bad[:20]))
     if os.path.isdir(base):
         for d, dirs, files in os.walk(base, topdown=False):
             for f in files:
                 rel = os.path.relpath(os.path.join(d, f), base).replace(os.sep, '/')
-                if rel not in pk.files: os.remove(os.path.join(d, f)); removed += 1
+                if rel in inside: os.remove(os.path.join(d, f))
+                elif rel not in pk.files: os.remove(os.path.join(d, f)); removed += 1
             if d != base and not os.listdir(d): os.rmdir(d)
-    with open(os.path.join(repo, pk.store + '.json'), 'w') as f: f.write(pk.text)
-    return copied, removed
+    store_inside.write_index(repo, pk.store, inside)
+    put(os.path.join(repo, pk.store + '.json'), data=pk.text.encode())
+    return copied, removed, len(inside)
 
 
 KEEP_RULE = ('meshy, images, tripo and the run-data folders (readings-runs, readings-sides, height-field) are sources: '
@@ -1509,9 +1569,9 @@ def push(root=ROOT, take_mine=False, keep_store=False, big=False, message=None, 
     sent = {}
     for pk in packs:
         if pk.name == 'world': continue
-        c, r = send_pack(root, repo, pk, prune)
+        c, r, held = send_pack(root, repo, pk, prune)
         sent[pk.name] = pk.entry()
-        print(f'pack     {pk.name} -> {pk.store}: {len(pk.files)} files, {c} copied in, {r} removed')
+        print(f'pack     {pk.name} -> {pk.store}: {len(pk.files)} files, {c} copied in, {r} removed, {held} left out (inside a .glb)')
     for src, path in copies:
         target = os.path.join(repo, path)
         os.makedirs(os.path.dirname(target), exist_ok=True)
@@ -1539,7 +1599,7 @@ def push(root=ROOT, take_mine=False, keep_store=False, big=False, message=None, 
         tops = {}
         for p in changed:
             top = '/'.join(p.split('/')[:2]) if p.startswith(PACKS_DIR) else p.split('/', 1)[0]
-            top = top[:-5] if top.endswith('.json') else top
+            top = top.removesuffix(store_inside.SUFFIX).removesuffix('.json')
             tops[top] = tops.get(top, 0) + 1
         subject = message or f'store: {len(changed)} files from {socket.gethostname()} (' + \
             ', '.join(f'{t} {n}' for t, n in sorted(tops.items())) + ')'
@@ -1947,6 +2007,11 @@ def main(argv=None):
     elif command == 'verified':
         ap.add_argument('folder', nargs='?', default=os.path.join(ROOT, 'data/world'))
         ap.add_argument('--out', default=None, help='write verified.json into this folder, not FOLDER')
+    elif command == 'world-files':
+        does = ap.add_mutually_exclusive_group()
+        does.add_argument('--send', action='store_true', help='send the landed and released bakes that have no file yet')
+        does.add_argument('--prune', action='store_true', help='list the files nothing names; with --yes remove them')
+        ap.add_argument('--yes', action='store_true')
     elif command == 'verify-record':
         ap.add_argument('--strict-world', action='store_true')
         ap.add_argument('--quiet', action='store_true')
@@ -1964,6 +2029,8 @@ def main(argv=None):
                                              everything=a.everything, only=a.only.split(',') if a.only else None,
                                              add_maps=a.add_map, prune=a.prune, stage_only=a.stage_only)
             if command == 'upload-world': return store_upload.upload_world(sys.modules[__name__])
+            if command == 'world-files':
+                return store_world_files.command(sys.modules[__name__], ROOT, need_repo(), a.send, a.prune, a.yes)
             if command == 'verify-record': return store_upload.verify_record(sys.modules[__name__], strict_world=a.strict_world, quiet=a.quiet)
             if command == 'record': write_record(); return 0
             if command == 'world-ready':

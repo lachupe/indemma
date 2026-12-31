@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 
+const Answers = preload("res://tests/command_answer_support.gd")
 var failed: bool = false
 var app: Node3D
 var link: OfflineLink
@@ -148,17 +149,19 @@ func run() -> void:
 		and absf(badges.get_global_rect().size.y - Hud.STATUS_HEIGHT) < 0.5,
 		"the settings' cells inside their own one-line row: %s" % badges.get_global_rect())
 
+	link.feed([ProtocolFrames.session_state({"quiet": 0})])
 	var mark: int = link.sent.size()
 	await click(stats.figure_cells["ob"])
 	check(sent_since(mark) == ["stat"] and stats.waiting(StatsBar.STAT) and not stats.menu.visible,
 		"a click on a figure sends stat and opens no menu: %s" % [sent_since(mark)])
-	stats.pending.clear()
+	Answers.answer(stats)
 	stats.refresh()
 	check(stats.menu.item_count == CharModes.SPELL_EFFORTS.size() + 1, "the menu is spellcasting's alone: %d items" % stats.menu.item_count)
 	mark = link.sent.size()
 	stats.menu.id_pressed.emit(StatsBar.EFFORT_ID + CharModes.SPELL_EFFORTS.find("fast"))
 	check(sent_since(mark) == ["change spellcasting fast"] and stats.waiting("spell-effort"),
 		"a spellcasting choice sends change spellcasting, and waits: %s" % [sent_since(mark)])
+	Answers.answer(hud)
 	link.feed([ProtocolFrames.char_vitals({"spell-effort": "fast"})])
 	stats.refresh()
 	check(stats.effort.text == "fast" and stats.effort.visible and not stats.waiting("spell-effort"), "until MUME says so: %s" % stats.effort.text)
@@ -177,6 +180,7 @@ func run() -> void:
 	badges.mood_menu.id_pressed.emit(CharModes.MOODS.find("wimpy"))
 	check(sent_since(mark) == ["change mood wimpy"] and badges.waiting("mood") and badges.mood.text == "prudent" and badges.mood.modulate.a < 1.0,
 		"a choice in it sends that mood, and waits: %s" % [sent_since(mark)])
+	Answers.answer(hud)
 	link.feed([ProtocolFrames.char_vitals({"mood": "normal"})])
 	stats.refresh()
 	check(badges.mood.text == "normal" and not badges.waiting("mood"), "and the mood follows Char.Vitals")
@@ -187,6 +191,7 @@ func run() -> void:
 	check(mood_menu_shown and sent_since(mark).is_empty(), "a right click opens it too: %s" % [sent_since(mark)])
 	badges.mood_menu.id_pressed.emit(CharModes.MOODS.find("prudent"))
 	check(sent_since(mark) == ["change mood prudent"], "a choice in it sends that mood: %s" % [sent_since(mark)])
+	Answers.answer(hud)
 	link.feed([ProtocolFrames.char_vitals({"mood": "aggressive"})])
 	stats.refresh()
 	check(badges.mood.get_theme_color("font_color") == HudStyle.ink(null, &"danger") and badges.mood.get_theme_stylebox("normal") is StyleBoxFlat,
@@ -195,6 +200,7 @@ func run() -> void:
 	await click(badges.alertness)
 	badges.press_wimpy()
 	check(sent_since(mark) == ["change wimpy 20"], "the hidden alertness takes no click, the wimpy goes by its press: %s" % [sent_since(mark)])
+	Answers.answer(hud)
 	link.feed([ProtocolFrames.char_vitals({"alertness": "normal"})])
 
 	var sneak: Button = modes.buttons["S"]
@@ -211,42 +217,48 @@ func run() -> void:
 	mark = link.sent.size()
 	await click(sneak)
 	check(sent_since(mark) == ["sneak"], "a click on Sneak sends sneak: %s" % [sent_since(mark)])
-	check(sneak.text == "S" and sneak.get_theme_color("font_color") == ModeLetters.colour(null, "") and modes.waiting("sneak") and sneak.disabled and sneak.modulate.a < 1.0,
+	check(sneak.text == "S" and sneak.get_theme_color("font_color") == ModeLetters.colour(null, "") and modes.waiting("S") and sneak.disabled and sneak.modulate.a < 1.0,
 		"and does not flip it: it waits for MUME, faded")
 	mark = link.sent.size()
 	await click(sneak)
 	check(sent_since(mark).is_empty(), "a second click while it waits sends nothing")
+	Answers.answer(hud)
 	link.feed([ProtocolFrames.char_vitals({"sneak": "S", "swim": false, "climb": "c"})])
 	modes.refresh()
-	check(sneak.text == "S" and sneak.get_theme_color("font_color") == ModeLetters.colour(null, "on") and not modes.waiting("sneak") and not sneak.disabled,
+	check(sneak.text == "S" and sneak.get_theme_color("font_color") == ModeLetters.colour(null, "on") and not modes.waiting("S") and not sneak.disabled,
 		"MUME's answer shows it, bright, and it waits no more")
 	check(swim.text == "W" and swim.get_theme_color("font_color") == ModeLetters.colour(null, "off") and climb.text == "C" and climb.get_theme_color("font_color") == ModeLetters.colour(null, "on"),
 		"swim off, grey; any climbing (c here) a plain Climb in the on colour, the modes not told apart (the user, 2026-09-30)")
+	Answers.answer(hud)
 	link.feed([ProtocolFrames.char_vitals({"sneak": "s"})])
 	modes.refresh()
 	check(sneak.text == "S" and sneak.get_theme_color("font_color") == ModeLetters.colour(null, "partial"), "a small s is sneaking that cannot just now")
+	Answers.answer(hud)
 	link.feed([ProtocolFrames.char_vitals({"sneak": null})])
 	modes.refresh()
 	check(sneak.text == "S" and sneak.get_theme_color("font_color") == ModeLetters.colour(null, "off"), "and null is off")
 
 	mark = link.sent.size()
 	await click(swim)
-	check(sent_since(mark) == ["swim"] and modes.waiting("swim"), "Swim sends swim and waits")
-	(modes.pending["swim"] as Dictionary)["at"] = modes.now() - ModeLetters.AWAIT_SECONDS - 1.0
+	check(sent_since(mark) == ["swim"] and modes.waiting("W"), "Swim sends swim and waits")
+	Answers.answer(modes, CommandLine.UNCLEAR)
 	modes.refresh()
-	check(not modes.waiting("swim") and not swim.disabled and swim.get_theme_color("font_color") == ModeLetters.colour(null, "off"),
-		"with no answer in five seconds it shows what MUME last said again")
+	check(not modes.waiting("W") and not swim.disabled and swim.get_theme_color("font_color") == ModeLetters.colour(null, "off"),
+		"with no clear answer it shows what MUME last said again")
 	mark = link.sent.size()
 	await click(climb)
 	check(sent_since(mark) == ["climb"] and climb.text == "C" and climb.get_theme_color("font_color") == ModeLetters.colour(null, "on"), "Climb sends plain climb")
+	Answers.answer(modes)
+	Answers.answer(hud)
 	link.feed([ProtocolFrames.char_vitals({"climb": null})])
 	modes.refresh()
-	check(climb.text == "C" and climb.get_theme_color("font_color") == ModeLetters.colour(null, "off") and not modes.waiting("climb"),
+	check(climb.text == "C" and climb.get_theme_color("font_color") == ModeLetters.colour(null, "off") and not modes.waiting("C"),
 		"and the next Char.Vitals shows where it went: null is off")
 
 	mark = link.sent.size()
 	await click(ride)
 	check(sent_since(mark).is_empty(), "Ride sends nothing while not riding")
+	Answers.answer(hud)
 	link.feed([ProtocolFrames.char_vitals({"ride": true, "mount-moves": "slow", "hidden": true})])
 	modes.refresh()
 	check(ride.get_theme_color("font_color") == ModeLetters.colour(null, "on") and ride.tooltip_text.is_empty()
@@ -254,13 +266,15 @@ func run() -> void:
 		"riding lights Ride, its hint the word and the mount's moves; hiding shows Hidden")
 	mark = link.sent.size()
 	await click(ride)
-	check(sent_since(mark) == ["lead"] and modes.waiting("ride"), "and Ride then sends lead (the user, 2026-10-01): %s" % [sent_since(mark)])
+	check(sent_since(mark) == ["lead"] and modes.waiting("R"), "and Ride then sends lead (the user, 2026-10-01): %s" % [sent_since(mark)])
+	Answers.answer(hud)
 	link.feed([ProtocolFrames.char_vitals({"ride": false})])
 	modes.refresh()
 	mark = link.sent.size()
 	await click(ride)
 	check(sent_since(mark) == ["ride"] and ride.get_theme_color("font_color") == ModeLetters.colour(null, "off"),
 		"down with the mount following, Ride sends bare ride: %s" % [sent_since(mark)])
+	Answers.answer(hud)
 	link.feed([ProtocolFrames.char_vitals({"ride": true})])
 	modes.refresh()
 	await settle(3)
@@ -276,7 +290,7 @@ func run() -> void:
 	await settle(2)
 	var troubles: PackedStringArray = hud.effects.trouble_words()
 	var sources: Dictionary = hud.effects.flags.current()
-	check(hud.effects.visible and "Hungry" in troubles and str(sources.get("hungry", "")).contains("group"), "hungry from the player's own group member")
+	check(hud.effects.visible and "Hungry" in troubles and hud.effects.flags.live("hungry") == [1, "group (GMCP)"], "hungry from the player's own group member")
 	check("Thirsty" in troubles and str(sources.get("thirsty", "")).contains("stat"), "thirsty from the last stat")
 	check(not "Blind" in troubles and not sources.has("blind"), "a false affect has no word")
 	var wounds_cell: Button = hud.effects.trouble_cells["wounds"]
@@ -374,6 +388,24 @@ func run() -> void:
 	check(not hud.cell_row.vertical and hud.extra_buttons.row_count() == 1
 		and is_equal_approx(hud.skill_buttons.cell_side, ActionButtons.CELL_SIZE),
 		"restoring 1600x900 returns action cells to single row at %.1f" % hud.skill_buttons.cell_side)
+	hud.extra_buttons.load_entries([cmds[0]])
+	await settle(2)
+	hud.layout()
+	await settle(2)
+	var spells_at: Rect2 = hud.spell_buttons.get_global_rect()
+	var extras_at: Rect2 = hud.extra_buttons.get_global_rect()
+	check(extras_at.position.x >= spells_at.end.x and absf(extras_at.end.y - spells_at.end.y) < 1.0,
+		"a thirteenth button stands in the same line as the twelve cells while there is room: %s after %s" % [extras_at, spells_at])
+	var usual_log: float = hud.log_width_share
+	hud.log_width_share = 0.4
+	hud.layout(Vector2(1920.0, 1163.0))
+	check(hud.extra_buttons.get_parent() == hud.cell_row
+		and is_equal_approx(hud.skill_buttons.cell_side, ActionButtons.CELL_SIZE),
+		"beside a wide Log on the player's 1920x1163 the bottom line keeps room for the thirteenth button: cells %.0f, Log to %.0f, stats from %.0f" % [
+			hud.skill_buttons.cell_side, console.position.x + console.size.x, hud.status_corner.left()])
+	hud.log_width_share = usual_log
+	hud.layout()
+	await settle(3)
 	hud.extra_buttons.load_entries([])
 	await settle(2)
 	hud.layout()
@@ -388,7 +420,7 @@ func run() -> void:
 		"Assist again and the buffer by a click: %s" % [sent_since(mark)])
 	var column: GroupFrames = hud.group
 	check(column.targets == app.combat.targets and column.item_of(2) != null, "the group's frames know the fight")
-	link.feed([["MMapper.Combat.Event", {"kind": "assist", "actor": "you", "target": "Gandalf"}]])
+	Answers.answer(target)
 	link.feed([ProtocolFrames.char_vitals({"buffer": "", "buffer-hits": ""})])
 	link.feed([ProtocolFrames.group_set([{"id": 1, "name": "Tester", "type": "you", "hungry": true, "blind": false}])])
 	await settle(3)

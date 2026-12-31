@@ -15,7 +15,6 @@ extends SceneTree
 #   set_viewer_usec       set_viewer(): the spots, the layout afresh, and everyone put in their place;
 #   relayout_kept_usec    relayout() with every place kept (what an Update costs when nobody moves);
 #   relayout_fresh_usec   relayout() after forget_places() (every group's spot found again);
-#   relay_view_usec       relay_view(), the map and the eyes in turn;
 #   group_centre_usec, nearest_free_usec   one call of each on the floor as it stands;
 # at 30: add_usec and remove_usec (Room.Chars.Add and Remove, the body left to a later frame), add_body_usec (the
 # same with the body built in the call), fight_on_usec and fight_off_usec (Room.Chars.Update `fighting`); and the
@@ -278,13 +277,6 @@ func layout_costs(count: int, before: String = "", most: int = RoomOccupants.DRA
 	say(tag + "relayout_kept_usec", timed(60, func() -> void: occupants.relayout(false)))
 	say(tag + "relayout_fresh_usec", timed(60, func() -> void: occupants.relayout(false),
 		func() -> void: occupants.forget_places()))
-	var turn: Array[bool] = [false]
-	var east := Vector3(1.0, 0.0, -1.0).normalized()
-	say(tag + "relay_view_usec", timed(30, func() -> void:
-		turn[0] = not turn[0]
-		occupants.relay_view(east if turn[0] else NORTH, east if turn[0] else NORTH, turn[0])))
-	occupants.relay_view(east, east, true)
-	say(tag + "places_eyes", places(occupants))
 	occupants.set_viewer(VIEWER, NORTH, true, FLOOR, [], NORTH, false)
 	say(tag + "places_map", places(occupants))
 	var taken: Array[Vector3] = []
@@ -349,7 +341,7 @@ func places(occupants: RoomOccupants) -> int:
 	return ",".join(text).hash()
 
 ## A room of 30 through what happens in one: newcomers of a kind in the room and of a new one, some leaving, fights
-## begun and ended, the view changed; where everyone stands after each (story_places).
+## begun and ended; where everyone stands after each (story_places).
 func story() -> void:
 	var occupants: RoomOccupants = await room(30, 6)
 	var chars: RoomChars = occupants.chars
@@ -365,8 +357,6 @@ func story() -> void:
 	chars.apply_update({"id": 15, "fighting": 33})
 	chars.apply_update({"id": 33, "fighting": 15})
 	chars.apply_update({"id": 18, "fighting": "you"})
-	seen.append(places(occupants))
-	occupants.relay_view(Vector3(1.0, 0.0, -1.0).normalized(), Vector3(1.0, 0.0, -1.0).normalized(), true)
 	seen.append(places(occupants))
 	chars.apply_update({"id": 15, "fighting": null})
 	chars.apply_update({"id": 33, "fighting": null})
@@ -752,7 +742,7 @@ func figures_parts() -> void:
 func figures_split() -> void:
 	var catalogue: CreatureCatalogue = CreatureCatalogue.load_default()
 	var looks: Dictionary = looks_of(catalogue, _kind)
-	var parts: Dictionary[String, Array] = {"model": [], "measure": [], "clips": [], "mark": [], "plate_in": [], "title": []}
+	var parts: Dictionary[String, Array] = {"model": [], "measure": [], "clips": [], "plate_in": [], "title": []}
 	for index: int in range(8):
 		var view := EntityView.new()
 		root.add_child(view)
@@ -766,9 +756,6 @@ func figures_split() -> void:
 		BodyModel.bind_clips(view)
 		parts["clips"].append(float(Time.get_ticks_usec() - at))
 		at = Time.get_ticks_usec()
-		view.marks.mark(Color.RED)
-		parts["mark"].append(float(Time.get_ticks_usec() - at))
-		at = Time.get_ticks_usec()
 		view.add_child(view.plate)
 		parts["plate_in"].append(float(Time.get_ticks_usec() - at))
 		at = Time.get_ticks_usec()
@@ -781,29 +768,6 @@ func figures_split() -> void:
 		var times: Array[float] = []
 		times.assign(parts[part])
 		say("split_%s_usec" % part, "%d first, %s later" % [int(times[0]), both(times.slice(1))])
-	# The ring at the feet, piece by piece: its mesh made, read (the renderer builds it then), and put in the tree.
-	var ring: Dictionary[String, Array] = {"torus_new": [], "torus_built": [], "instance_in": []}
-	for index: int in range(6):
-		var at: int = Time.get_ticks_usec()
-		var disc := TorusMesh.new()
-		disc.inner_radius = 0.34
-		disc.outer_radius = 0.46
-		disc.rings = 16
-		ring["torus_new"].append(float(Time.get_ticks_usec() - at))
-		at = Time.get_ticks_usec()
-		disc.get_aabb()
-		ring["torus_built"].append(float(Time.get_ticks_usec() - at))
-		var piece := MeshInstance3D.new()
-		piece.mesh = disc
-		at = Time.get_ticks_usec()
-		root.add_child(piece)
-		ring["instance_in"].append(float(Time.get_ticks_usec() - at))
-		await process_frame
-		piece.queue_free()
-	for part: String in ring:
-		var times: Array[float] = []
-		times.assign(ring[part])
-		say("split_ring_%s_usec" % part, both(times))
 
 ## RoomOccupantsBodies.build_view() taken apart in the studio's stage, where what the game keeps is kept (the scenes
 ## pinned, a material of each kind held): each step of a figure's making, timed (`-- --figures=event`, off screen).
@@ -815,7 +779,7 @@ func figures_event() -> void:
 	var occupants: RoomOccupants = app.occupants
 	for kind: String in ["an orc", "a grey wolf", "a soldier"]:
 		var mob: Dictionary = {"id": 990, "name": kind, "type": "npc", "position": "standing"}
-		var parts: Dictionary[String, Array] = {"looks": [], "model": [], "mark": [], "plate": [], "dress": [], "keep": [],
+		var parts: Dictionary[String, Array] = {"looks": [], "model": [], "plate": [], "dress": [], "keep": [],
 			"arm": [], "frame": []}
 		for index: int in range(8):
 			var view := EntityView.new()
@@ -827,9 +791,6 @@ func figures_event() -> void:
 			at = Time.get_ticks_usec()
 			BodyModel.build_model(view, str(looks.get("model", "")), float(looks.get("height", 1.7)))
 			parts["model"].append(float(Time.get_ticks_usec() - at))
-			at = Time.get_ticks_usec()
-			view.marks.mark(looks.get("tint", Color.GRAY))
-			parts["mark"].append(float(Time.get_ticks_usec() - at))
 			at = Time.get_ticks_usec()
 			view.add_child(view.plate)
 			view.plate.set_title("An orc")
@@ -1209,19 +1170,13 @@ func figures_draws() -> void:
 	say("draws_30_unskinned_meshes", props)
 	say("draws_30_shadow_casting_surfaces", casting)
 	say("draws_30_materials", materials.size())
-	# Their plates, then their rings, then their shadows, off in turn (and left off).
 	for view: EntityView in views:
 		view.plate.visible = false
 	say("draws_30_no_plates", await draws_now())
 	for view: EntityView in views:
-		for child: Node in view.get_children():
-			if child is MeshInstance3D and (child as MeshInstance3D).mesh is TorusMesh:
-				(child as MeshInstance3D).visible = false
-	say("draws_30_no_plates_rings", await draws_now())
-	for view: EntityView in views:
 		for node: Node in view.find_children("*", "GeometryInstance3D", true, false):
 			(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	say("draws_30_no_plates_rings_shadows", await draws_now())
+	say("draws_30_no_plates_shadows", await draws_now())
 	for view: EntityView in views:
 		view.visible = false
 	say("draws_30_hidden", await draws_now())

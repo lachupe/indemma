@@ -14,8 +14,9 @@ Play updates (FEAT.417, tools/finds_updates.py): the client sends what its playe
 `updates` keeps the newest per (store, key, install), diffs each against the CURRENT entry of data/items/items.json
 (items), data/world/exits.json (exits) or data/mobs/mobs.json (mobs), skips what main already has, marks installs that
 disagree on a field as conflicts, and serves a review page (Take / Drop / comment); Submit writes
-<storage>/finds-updates/YYYY-MM-DD-HHMM.json. `apply-updates` deep-merges the taken entries (dictionaries merged,
-leaves and lists replaced, a new key added) with the files' own layout; without --write it prints what would change.
+<storage>/finds-updates/YYYY-MM-DD-HHMM.json. `apply-updates` merges the taken entries (dictionaries merged, leaves
+replaced, lists joined, a new key added; what stays out, and tools/mob_sides.py's hold, are in tools/finds_updates.py's
+docstring) with the files' own layout; without --write it prints what would change.
 With --write it refuses unless HEAD is a branch (not main) on the latest origin/main, then logs taken / dropped in
 keep/ (verdict taken, dropped with the reason) and deletes the records on the Worker (they are already gone after a
 pull; a missing one is no error). Applying twice changes nothing. Absorbs FEAT.406.
@@ -394,10 +395,34 @@ def sweep_shots(shots: Path, days: int = SHOT_DAYS, now: float | None = None, wa
     return gone
 
 
+TELEMETRY_DAYS = 1
+
+
 def is_run_report(record: dict) -> bool:
     payload = record.get("payload")
     return (record["kind"] == "request" and isinstance(payload, dict) and payload.get("kind") == "run_report"
             and isinstance(payload.get("summary"), dict) and isinstance(payload.get("slowest"), list))
+
+
+def telemetry_due(record: dict, now: datetime.datetime | None = None) -> bool:
+    """Whether a performance report's frame records are still on their way: they are uploaded after the report itself."""
+    if has_picture(record) or not record["payload"].get("telemetry"):
+        return False
+    received = datetime.datetime.fromisoformat(record["received_at"])
+    return (now or datetime.datetime.now(datetime.UTC)) - received < datetime.timedelta(days=TELEMETRY_DAYS)
+
+
+def fetch_telemetry(worker: Worker, record: dict, folder: Path) -> Path | None:
+    """A performance report's frame records, stored as they came (gzip); None when the Worker has none."""
+    data = worker.picture(record["id"])
+    if not data or data[:3] != b"\x1f\x8b\x08":
+        return None
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{record['id']}.jsonl.gz"
+    temporary = path.with_suffix(".part")
+    temporary.write_bytes(data)
+    temporary.replace(path)
+    return path
 
 
 def pull(worker: Worker, out: Path, root: Path = ROOT, shots: Path | None = None, keep_pictures: bool | None = None,
@@ -406,7 +431,8 @@ def pull(worker: Worker, out: Path, root: Path = ROOT, shots: Path | None = None
     machine that keeps pictures, download those of the requests waiting and delete the ones older than SHOT_DAYS."""
     records = worker.records()
     tickets = filed(root)
-    reports = [record for record in records if is_run_report(record)]
+    reports = [record for record in records if is_run_report(record) and not telemetry_due(record)]
+    telemetry = [fetch_telemetry(worker, record, out / "run-reports" / "telemetry") for record in reports if has_picture(record)]
     log(out / "run-reports", reports, "stored")
     records = [record for record in records if not is_run_report(record)]
     finds = [record for record in records if record["kind"] != "request"]
@@ -431,7 +457,8 @@ def pull(worker: Worker, out: Path, root: Path = ROOT, shots: Path | None = None
             if shot.is_file() and tickets[record["id"]] in rows:
                 keep_picture(root, rows[tickets[record["id"]]], shot, kept or pictures_dir())
         swept = sweep_shots(shots, waiting={record["id"] for record in records if record["id"] not in done})
-    return {"finds": kinds, "run_reports": len(reports), "already_filed": len(already), "deleted": len(deleted),
+    return {"finds": kinds, "run_reports": len(reports), "telemetry": sum(path is not None for path in telemetry),
+            "telemetry_named": sum(bool(record["payload"].get("telemetry")) for record in reports), "already_filed": len(already), "deleted": len(deleted),
             "waiting": len(records) - len(finds) - len(already), "pictures": len(with_pictures),
             "pictures_fetched": fetched, "pictures_swept": swept, "keeps_pictures": keep_pictures}
 
@@ -530,21 +557,28 @@ def main(argv: list[str] | None = None, worker: Worker | None = None, root: Path
     out = args.out or default_out()
     if args.command == "updates":
         import finds_updates  # noqa: PLC0415
-        rows, same, older = finds_updates.build_rows(finds_updates.stored_updates(out), root, args.store)
+
+        from bake.shared import paths  # noqa: PLC0415
+
+        rows, same, older = finds_updates.build_rows(finds_updates.stored_updates(out), root, args.store,
+                                                    finds_updates.player_names(Path(paths.storage())))
         print(f"{len(rows)} updates to review; {len(same)} already in main; {len(older)} replaced by a newer one")
         if rows:
-            from bake.shared import paths  # noqa: PLC0415
             path = finds_updates.serve(rows, same, older, args.port, Path(paths.storage()))
             if path:
                 print(f"Decisions: {path}\nApply on a fresh branch: python3 tools/finds.py apply-updates {path} --write")
         return 0
     if args.command == "apply-updates":
         import finds_updates  # noqa: PLC0415
+
+        from bake.shared import paths  # noqa: PLC0415
+
         decisions = json.loads(args.decisions.read_text())
         if args.write and (why := finds_updates.on_fresh_branch(root)):
             print(why, file=sys.stderr)
             return 1
-        lines, taken = finds_updates.apply_decisions(decisions, root, args.write)
+        lines, taken = finds_updates.apply_decisions(decisions, root, args.write,
+                                                    finds_updates.player_names(Path(paths.storage())))
         print("\n".join(lines) if lines else "Nothing to change (already applied, or nothing taken).")
         if args.write:
             stored = [r for r in finds_updates.stored_updates(out)]
@@ -561,7 +595,8 @@ def main(argv: list[str] | None = None, worker: Worker | None = None, root: Path
     if args.command == "pull":
         summary = pull(worker, out, root)
         if summary["run_reports"]:
-            print(f"Stored {summary['run_reports']} performance reports in {out / 'run-reports' / 'records'}")
+            print(f"Stored {summary['run_reports']} performance reports in {out / 'run-reports' / 'records'}, "
+                  f"{summary['telemetry']} of {summary['telemetry_named']} frame records in {out / 'run-reports' / 'telemetry'}")
         print(f"stored finds {summary['finds']} in {out}; {summary['already_filed']} requests were already tickets; "
               f"{summary['deleted']} deleted on the Worker")
         if summary["keeps_pictures"]:

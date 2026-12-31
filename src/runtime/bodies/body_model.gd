@@ -34,8 +34,10 @@ static func fit_factor(bounds: AABB, height: float) -> float:
 ## origin is at the feet, the hips or the centre of the bounding box.
 static func build_model(view: EntityView, path: String, height: float) -> bool:
 	path = texture_variant(path, view.high_quality_preview)
-	# A body of this model the room's pool kept is taken as it was built, and dressed below like a new one.
-	var body: Node3D = view.rigs.take(path) if view.rigs != null else null
+	var body: Node3D = view.made
+	view.made = null
+	if body == null and view.rigs != null:
+		body = view.rigs.take(path)
 	if body != null:
 		view.add_child(body)
 		if body is RetargetedBody:
@@ -95,7 +97,6 @@ static func build_model(view: EntityView, path: String, height: float) -> bool:
 				RetargetedBody.set_clip_loop(view.animator, clip, true)
 		view.actions.play("idle")
 	add_life(view)
-	view.stylised = true
 	return true
 
 ## Separate scenes let the low setting load only its smaller textures. Profile paths stay
@@ -225,12 +226,15 @@ static func bind_clips(view: EntityView) -> void:
 		var found: String = row_clip(row, available)
 		if not found.is_empty():
 			view.clips[str(row[0])] = found
+	var named: Dictionary[String, String] = view.clips.duplicate()
 	for pose: String in EntityView.POSE_FALLBACK:
+		var lenders: Dictionary[String, String] = named if pose == "bashed" else view.clips
 		var fallback: String = EntityView.POSE_FALLBACK[pose]
 		var tried: Array[String] = [pose]
-		while not view.clips.has(pose) and not fallback.is_empty() and not fallback in tried:
-			if view.clips.has(fallback):
-				view.clips[pose] = view.clips[fallback]
+		while not view.clips.has(pose) and not fallback.is_empty() and not fallback in tried \
+				and (pose != "bashed" or fallback in EntityView.LYING_POSES):
+			if lenders.has(fallback):
+				view.clips[pose] = lenders[fallback]
 			tried.append(fallback)
 			fallback = str(EntityView.POSE_FALLBACK.get(fallback, ""))
 	view.action_clips.clear()

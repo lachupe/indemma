@@ -11,7 +11,8 @@ FOLDER = Path(__file__).resolve().parents[1] / "assets" / "house_parts" / "tharb
 PARTS = {**city_stone.PARTS, **city_towers.PARTS}
 SIZES = {"city-wall-a": (4.0, 6.0, 1.4), "city-wall-b": (4.0, 6.0, 1.4), "low-wall": (4.0, 1.2, 0.6), "low-wall-short": (1.5, 1.2, 0.6)}
 INNER_FACE = ((-2.0, -0.35, -1.6), (2.0, 4.1, 0.0))
-MOST = {"gate-tower": 10000, "corner-tower": 2600, "city-wall-a": 700, "city-wall-b": 700, "inner-face-a": 320, "inner-face-b": 320, "low-wall": 600, "low-wall-short": 300}
+MOST = {"gate-tower": 10000, "gate-tower-front": 2100, "gate-tower-back": 2100, "gate-tower-right": 900, "gate-tower-left": 900, "gate-tower-floor": 8,
+        "corner-tower": 2600, "city-wall-a": 700, "city-wall-b": 700, "inner-face-a": 320, "inner-face-b": 320, "low-wall": 600, "low-wall-short": 300}
 
 
 class CityStone(unittest.TestCase):
@@ -69,10 +70,17 @@ class CityStone(unittest.TestCase):
             self.assertTrue(np.allclose(high - low, size, atol=0.03), name)
 
     def test_the_gates_passage_is_clear(self):
-        mesh = part_mesh.read(FOLDER / "gate-tower.glb")[0]
-        middle = mesh["vertices"][mesh["triangles"]].mean(axis=1)
-        inside = (abs(middle[:, 0]) < 3.1) & (middle[:, 1] > 0.35) & (middle[:, 1] < 7.0) & (abs(middle[:, 2]) < 11.0)
-        self.assertEqual(int(inside.sum()), 0)
+        for name in ("gate-tower", *city_towers.OPEN_PARTS):
+            mesh = part_mesh.read(FOLDER / f"{name}.glb")[0]
+            middle = mesh["vertices"][mesh["triangles"]].mean(axis=1)
+            inside = (abs(middle[:, 0]) < 3.1) & (middle[:, 1] > 0.35) & (middle[:, 1] < 7.0) & (abs(middle[:, 2]) < 11.0)
+            self.assertEqual(int(inside.sum()), 0, name)
+
+    def test_the_open_gate_is_a_small_structure_with_nothing_over_its_cut(self):
+        meshes = [part_mesh.read(FOLDER / f"{name}.glb") for name in city_towers.OPEN_PARTS]
+        self.assertLessEqual(sum(part_mesh.triangles(mesh) for mesh in meshes), 6000)
+        for mesh in meshes:
+            self.assertLessEqual(part_mesh.bounds(mesh)[1][1], city_towers.CUT + city_towers.COPING + 1e-3)
 
     def test_faces_look_out_and_wear_the_scans(self):
         for name in PARTS:

@@ -12,7 +12,7 @@ from bake.edges import records
 from bake.inputs import hand_receipts
 from bake.planes import mouth_choice
 from bake.planes.room_planes import WALK_CAP
-from bake.shared import exit_rule, side_key, vocab
+from bake.shared import crossing_words, exit_rule, side_key, vocab
 from bake.side_pieces import frame_land
 from bake.side_plan import side_record
 
@@ -52,6 +52,11 @@ def secret_door_faults(edges, doors):
             continue
         out += [face for k, face in faces_of(edge) if face in doors and bool(doors[face].get("secret")) != bool(hidden["secret_" + k])]
     return out
+
+
+def open_hidden_faults(key, records):
+    """[`key`] where a record of the edge is flagged hidden by the map and is no secret."""
+    return [key] if any(hidden.get("hidden") and not hidden.get("secret") for hidden in (edge.get("discovery") or {} for edge in records)) else []
 
 
 def secret_piece_faults(key, records, doors):
@@ -131,6 +136,34 @@ def frame_water_faults(head, lands, frames):
         if faults:
             out.append("%s: %s" % (frame, faults))
     return out
+
+
+def tells_of_water(name, text, bridge=False):
+    said = crossing_words.over_water_sentences(text) if bridge or crossing_words.on_a_bridge(name) else []
+    return said[0] if said else ""
+
+
+def dry_bridges(map_rooms, facts, lands, frames):
+    placed = {rid: (frame, row) for frame, table in frames.items() for rid, row in table["rooms"].items()}
+    lost, bare = [], []
+    for room in map_rooms:
+        fact = facts.get(room.id) or {}
+        said = tells_of_water(room.name, room.desc, fact.get("bridge"))
+        if not said or fact.get("watery") or room.id not in placed:
+            continue
+        frame, row = placed[room.id]
+        told, sheet = "%s %s: %s" % (room.id, room.name, said), fact.get("over_water") or fact.get("water_under")
+        if frame not in lands or frame_land.row_field(row, "sky") == frame_land.UNDERGROUND:
+            if not sheet:
+                bare.append(told)
+        elif not (lands[frame].wet_middle(row) or lands[frame].holds_water(fact.get("water_under"))):
+            (lost if sheet or crossing_words.crosses_water(room.desc) else bare).append(told)
+    return lost, bare
+
+
+def dry_decks(map_rooms, under):
+    said = {room.id: tells_of_water(room.name, room.desc, True) for room in map_rooms if under.get(room.id, "water") != "water"}
+    return {rid: words for rid, words in said.items() if words}
 
 
 def receipt_faults(receipts, asked, whole=()):

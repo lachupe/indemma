@@ -9,6 +9,7 @@ import math
 import os
 import sys
 import unittest
+from types import SimpleNamespace
 from types import MappingProxyType
 from unittest import mock
 
@@ -16,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.layout import land_layout  # noqa: E402
 from bake.room_rules.room_facts import reads  # noqa: E402
-from bake.shared import grid, ground_reach, plate_rim  # noqa: E402
+from bake.shared import grid, ground_reach, plate_rim, relief_height  # noqa: E402
 from bake.shared.cave_way_size import WAY_NARROW, WAY_TIGHT  # noqa: E402
 from bake.ways import (  # noqa: E402
     deck_ends,
@@ -121,6 +122,7 @@ class Overlay:
 def ways_of(laid, exits, overlay=None):
     w = type("W", (), {})()
     w.catalogue, w.overlay = Catalogue(exits), overlay or Overlay()
+    w.resolve = lambda rid: w.overlay.rooms().get(rid, {})
     ways = type("Ways", (), {})()
     ways.w, ways.laid, ways.shell = w, laid, set()
     return ways
@@ -166,6 +168,21 @@ class Piece(unittest.TestCase):
         way = self.way([0.0] * 9)
         self.assertEqual(ground_piece.choose(way, "climb"), "ladder")
         self.assertEqual((way["chosen_by"], way["face"]), ("hand", [0, 8]))
+
+    def test_a_way_its_door_calls_a_path_is_the_cut_path_up_a_face_whatever_the_rooms_say(self):
+        way = self.way([0.0, 0.0, 4.0, 4.0])
+        self.assertEqual(ground_piece.choose(way, "", "the sheer drop", wide=False, path=True), "ledge")
+        self.assertEqual((way["chosen_by"], way["faces"]), ("words", [way["face"]]))
+        self.assertEqual(ground_piece.choose(self.way([0.0] * 9), "", path=True), "path")
+        self.assertEqual(ground_piece.choose(self.way([0.0, 0.0, 4.0, 4.0]), "climb", path=True), "ladder")
+
+    def test_the_doors_name_on_either_end_of_the_pair_says_the_way_is_a_path(self):
+        rooms = {"1": {"exits": {"up": {"outgoing": ["2"], "door_name": "path", "flags": ["DOOR"]}}},
+                 "2": {"exits": {"down": {"outgoing": ["1"], "flags": ["DOOR"]}}}}
+        world = SimpleNamespace(catalogue=SimpleNamespace(rooms=rooms))
+        self.assertTrue(ground_plan.mapped_path(world, "2", "1"))
+        rooms["1"]["exits"]["up"]["door_name"] = "hatch"
+        self.assertFalse(ground_plan.mapped_path(world, "1", "2"))
 
     def test_off_the_land_a_short_rise_is_steps_a_tall_one_an_arrow(self):
         self.assertEqual(ground_piece.choose(self.way([0.0, 0.0, 2.0, 2.0], land=False), ""), "steps")
@@ -555,7 +572,7 @@ class Plan(unittest.TestCase):
             self.assertEqual(ground_anchor.walked(way), list(way["profile"]))
 
 
-class BehindTheLeaf(unittest.TestCase):
+class BehindTheSide(unittest.TestCase):
     CELLS = MappingProxyType({0: (-1, 0, 0), 1: (0, 1, 0), 2: (1, 0, 0), 3: (0, -1, 0)})
 
     def placed(self, side, flags=("DOOR",), rise=3.0, found=None):
@@ -566,13 +583,14 @@ class BehindTheLeaf(unittest.TestCase):
                 entry["flags"] += flags
         way = ground_plan.plan(ways, "1", "2")
         before = dict(way)
-        with mock.patch.object(boundary, "flight_door_side", return_value=side if found is None else found):
-            ground_plan.behind_leaf(ways, way, "Stairs lead up.  ")
+        with mock.patch.object(boundary, "flight_side", return_value=side if found is None else found):
+            ground_plan.behind_side(ways, way, "Stairs lead up.  ")
         return laid, before, way
 
     def test_the_flight_climbs_from_the_shared_side_into_the_upper_room(self):
-        for side, (along, index, sign) in enumerate(((0, 0, -1.0), (2, 2, -1.0), (0, 1, 1.0), (2, 3, 1.0))):
-            laid, _before, way = self.placed(side)
+        turns = ((0, 0, -1.0), (2, 2, -1.0), (0, 1, 1.0), (2, 3, 1.0))
+        for (side, (along, index, sign)), flags in itertools.product(enumerate(turns), ((), ("DOOR",))):
+            laid, _before, way = self.placed(side, flags)
             foot, head = way["a"], way["b"]
             plane = ground_ends.bounds(laid, "1", 0.0)[index]
             inside = ground_ends.bounds(laid, "2", ground_ends.EDGE_KEEP)
@@ -595,8 +613,16 @@ class BehindTheLeaf(unittest.TestCase):
                 share = (point[along] - foot[along]) / (head[along] - foot[along])
                 self.assertAlmostEqual(point[1], foot[1] + (head[1] - foot[1]) * share, places=3, msg=side)
 
-    def test_the_flight_keeps_its_place_without_a_door_a_step_or_a_leaf_in_the_side(self):
-        for given in ({"flags": ()}, {"rise": 0.0}, {"found": -1}):
+    def test_an_open_flight_keeps_its_place_where_the_lower_floor_already_rises_to_the_upper_one(self):
+        relief = [0.0] * relief_height.LIFT_AT + [0.0, 0.0, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        with mock.patch.object(land_layout.LandLayout, "relief", lambda _laid, rid: relief if rid == "1" else []):
+            _laid, before, way = self.placed(2, ())
+            self.assertEqual(way, before)
+            _laid, before, way = self.placed(2, ("DOOR",))
+            self.assertNotEqual(way, before)
+
+    def test_the_flight_keeps_its_place_without_a_step_or_an_opening_in_the_side(self):
+        for given in ({"rise": 0.0}, {"found": -1}):
             _laid, before, way = self.placed(2, **given)
             self.assertEqual(way, before, given)
 

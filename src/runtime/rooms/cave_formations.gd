@@ -82,11 +82,12 @@ static func radius_at(kind: String, up: float) -> float:
 	return most
 
 static func footprints(room: MapRoomView, level: float = 0.0) -> Array[Vector3]:
+	return footprints_of(CaveRoomField.of(room), room.built_facts.formation_kinds, level)
+
+static func footprints_of(field: CaveRoomField, kinds: Array, level: float = 0.0) -> Array[Vector3]:
 	var out: Array[Vector3] = []
-	var field: CaveRoomField = CaveRoomField.of(room)
-	if field == null or field.pieces.is_empty() or room.built_facts.formation_kinds.is_empty():
+	if field == null or field.pieces.is_empty() or kinds.is_empty():
 		return out
-	var kinds: Array = room.built_facts.formation_kinds
 	for at: int in range(0, field.pieces.size(), CaveRoomField.PIECE):
 		if field.pieces[at] >= kinds.size():
 			continue
@@ -110,8 +111,9 @@ static func kept(kind: String) -> bool:
 
 static func make(kind: String) -> Array:
 	var model: Array = from_model(kind)
-	if not model.is_empty():
-		return model
+	return model if not model.is_empty() else stand_in(kind)
+
+static func stand_in(kind: String) -> Array:
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var indices := PackedInt32Array()
@@ -166,15 +168,9 @@ static func from_model(kind: String) -> Array:
 static func kit_mesh(kind: String) -> Mesh:
 	return CaveKit.loaded("cave_formation/" + kind, FOLDER + str(MODELS[kind][0]) + ".glb") if MODELS.has(kind) else null
 
-## The piece a room outside the shell stands where a natural cave grows one (TerrainDressing): the kit's, else the old `pillar`.
-static func or_pillar(pillar: Mesh, room: MapRoomView) -> Mesh:
-	var grown: Mesh = kit_mesh("stalagmite_tall") if room.masonry != "worked" else null
-	return grown if grown != null else pillar
-
-## The mesh of a vast place's dressing batch: "grown" the kit's stalagmite (else the old pillar), else the pillar of a built hall.
-static func or_stand_in(batch: String) -> Mesh:
-	var grown: Mesh = kit_mesh("stalagmite_tall") if batch == "grown" else null
-	return grown if grown != null else CaveKit.mesh("pillar", WallKits.DEFAULT_FAMILY)
+static func stalagmite() -> Mesh:
+	var grown: Mesh = kit_mesh("stalagmite_tall")
+	return grown if grown != null else LooseStone.mesh("pillar", WallKits.DEFAULT_FAMILY)
 
 ## How tall `kind` is planned (bake/cave_shell/formations.py `size`).
 static func planned_height(kind: String) -> float:
@@ -225,7 +221,7 @@ static func lump(points: PackedVector3Array, normals: PackedVector3Array, indice
 		for side: int in range(LUMP_SIDES):
 			var a: int = first + ring * LUMP_SIDES + side
 			var b: int = first + ring * LUMP_SIDES + (side + 1) % LUMP_SIDES
-			indices.append_array(PackedInt32Array([a, a + LUMP_SIDES, b, b, a + LUMP_SIDES, b + LUMP_SIDES]))
+			indices.append_array(PackedInt32Array([a, b, a + LUMP_SIDES, b, b + LUMP_SIDES, a + LUMP_SIDES]))
 
 ## A cone from `foot`, `wide` round there and `narrow` at `rise` over (or under) it.
 static func cone(points: PackedVector3Array, normals: PackedVector3Array, indices: PackedInt32Array, foot: Vector3, wide: float, narrow: float, rise: float, flat: float) -> void:
@@ -240,5 +236,5 @@ static func cone(points: PackedVector3Array, normals: PackedVector3Array, indice
 	for side: int in range(SIDES):
 		var low_a: int = first + side * 2
 		var low_b: int = first + (side + 1) % SIDES * 2
-		indices.append_array(PackedInt32Array([low_a, low_a + 1, low_b, low_b, low_a + 1, low_b + 1]) if rise > 0.0 \
+		indices.append_array(PackedInt32Array([low_a, low_a + 1, low_b, low_b, low_a + 1, low_b + 1]) if rise < 0.0 \
 			else PackedInt32Array([low_a, low_b, low_a + 1, low_b, low_b + 1, low_a + 1]))

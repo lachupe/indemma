@@ -280,6 +280,8 @@ func take_picture(rest: String) -> Dictionary:
 		return failed("shot PATH: a new .png file")
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
+	while ports.map.window().budget.draws_early:
+		await RenderingServer.frame_post_draw
 	var picture: Image = GpuReadback.screen(get_tree().root.get_texture())
 	if picture == null:
 		return failed("this client draws no picture")
@@ -313,14 +315,14 @@ func feed(rest: String) -> Dictionary:
 	return {}
 
 func hold(_rest: String) -> Dictionary:
-	ports.session.link_now().set_process(false)
+	ports.session.link_now().held = true
 	_holding = true
 	_held_s = 0.0
 	set_process(true)
 	return {"held": true}
 
 func step_link(rest: String) -> Dictionary:
-	if ports.session.link_now().is_processing():
+	if not ports.session.link_now().held:
 		return failed("the link runs freely: `hold` it first")
 	for turn: int in clampi(int(rest), 1, 1000):
 		ports.session.link_now().process_frame_work(0.0)
@@ -328,7 +330,7 @@ func step_link(rest: String) -> Dictionary:
 	return {"packages_waiting": inspector.engine()["packages_waiting"]}
 
 func go_on(_rest: String) -> Dictionary:
-	ports.session.link_now().set_process(true)
+	ports.session.link_now().held = false
 	_holding = false
 	set_process(_visited)
 	return {"held": false}
@@ -559,10 +561,7 @@ func press_keys(rest: String) -> Dictionary:
 	var chord: InputBindings.Chord = InputBindings.parse_chord(rest)
 	if chord == null:
 		return failed("key [Ctrl+][Shift+][Alt+]KEY: '%s' is no key" % rest)
-	var event: InputEventKey = chord.event()
-	for pressed: bool in [true, false]:
-		var turn: InputEventKey = event.duplicate()
-		turn.pressed = pressed
+	for turn: InputEventKey in HeldKeys.keyboard_turns(chord):
 		Input.parse_input_event(turn)
 		await get_tree().process_frame
 		await get_tree().process_frame
@@ -659,6 +658,8 @@ func walk_to(rest: String) -> Dictionary:
 		var before: String = str(ports.body_view.current)
 		if left(here):
 			return failed("the client left on the way")
+		if ports.session.gate.question_open():
+			return failed("MUME asks a question")
 		if not ports.commands.sink.send(direction):
 			return failed(ports.commands.sink.refusal())
 		if not await until(func() -> bool: return str(ports.body_view.current) != before, WALK_STEP_S):

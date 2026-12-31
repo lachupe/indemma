@@ -65,6 +65,12 @@ static func _entries(mesh: Mesh, key: StringName) -> Array:
 	_lock.unlock()
 	return result
 
+static func marked(mesh: Mesh, key: StringName) -> bool:
+	_lock.lock()
+	var result: bool = mesh.has_meta(key)
+	_lock.unlock()
+	return result
+
 static func shared(mesh: Mesh, key: StringName) -> Array:
 	return _entries(mesh, key)
 
@@ -123,7 +129,7 @@ static func _forget(mesh: Mesh, surface: int) -> void:
 
 static func arrays(mesh: Mesh, surface: int) -> Array:
 	if mesh is PrimitiveMesh and surface == 0:
-		return (mesh as PrimitiveMesh).get_mesh_arrays()
+		return _shape_arrays(mesh as PrimitiveMesh).duplicate(true)
 	_lock.lock()
 	var mine: Array = _slot(mesh, KEPT, surface)
 	var held: Array = _held_at(mesh, surface) if mine.is_empty() else []
@@ -373,6 +379,7 @@ static func _finish_disk(path: String, aside: String, expected: int, result: Err
 	return result
 
 const IMAGE: StringName = &"gpu_readback_image"
+const SHAPE: StringName = &"gpu_readback_shape"
 static func image(texture: Texture2D) -> Image:
 	_lock.lock()
 	var cached: Image = texture.get_meta(IMAGE) if texture.has_meta(IMAGE) else null
@@ -567,9 +574,31 @@ static func _sizes(mesh: Mesh) -> PackedInt32Array:
 			sizes.append((mesh as ArrayMesh).surface_get_array_len(surface))
 	return sizes
 
+static func _shape_arrays(shape: PrimitiveMesh) -> Array:
+	var numbers: Array = ShapePoints.numbers_of(shape)
+	if numbers.is_empty():
+		_counted(0)
+		_note_main_read()
+		if logging():
+			print("READBACK shape %s frame=%d" % [_named(shape), Engine.get_process_frames()] + _callers())
+		FrameBudget.begin(&"gpu.readback")
+		var read: Array = shape.get_mesh_arrays()
+		FrameBudget.end(&"gpu.readback")
+		return read
+	_lock.lock()
+	var kept: Array = shape.get_meta(SHAPE, [])
+	_lock.unlock()
+	if not kept.is_empty() and kept[0] == numbers:
+		return kept[1]
+	var laid: Array = ShapePoints.of(shape)
+	_lock.lock()
+	shape.set_meta(SHAPE, [numbers, laid])
+	_lock.unlock()
+	return laid
+
 static func _cpu_arrays(mesh: Mesh, surface: int) -> Array:
 	if mesh is PrimitiveMesh and surface == 0:
-		return (mesh as PrimitiveMesh).get_mesh_arrays()
+		return _shape_arrays(mesh as PrimitiveMesh)
 	var mine: Array = _slot(mesh, KEPT, surface)
 	if _fits(mine, mesh, surface):
 		return mine

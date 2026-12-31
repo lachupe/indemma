@@ -6,22 +6,34 @@ const HOLLOW: String = "props/meshy-houses/Small_Cabin"
 const TOWER: String = "props/meshy-ks2/Tower_Small_Elven"
 const SUNK: String = "town/meshy-mannish/Stone_Watchtower"
 const FLAT: String = "props/meshy-mapedits/Temple_Ancient_Stone"
-const ARCHED_LEAF: String = "res://assets/wallkits/mannish/door-leaf.glb"
-const SQUARE_LEAF: String = "res://assets/props/meshy-openings/Door_Leaf_Planks.glb"
+const ARCHED_LEAF: String = "res://assets/house_parts/mannish/door-leaf.glb"
+const ARCHED_STONE_LEAF: String = "res://assets/house_parts/mannish/door-leaf-stone.glb"
+const OLD_LEAF: String = "res://assets/wallkits/mannish/door-leaf.glb"
+const HAVENS_LEAF: String = "res://assets/house_parts/grey_havens/door-leaf.glb"
+const PLANKS_LEAF: String = "res://assets/props/meshy-openings/Door_Leaf_Planks.glb"
 const ELVEN_LEAF: String = "res://assets/wallkits/elven/door-leaf.glb"
+const TREES: Array[String] = ["props/meshy-singles-b/Single_Tree_Hollow_Old", "props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber"]
 const CELL: float = 16.0
+const DOORWAY: Vector2 = Vector2(1.6, 2.4)
 
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	var temple := _model(FLAT)
-	_check_shape(FLAT, ELVEN_LEAF, SQUARE_LEAF)
+	_check_shape(FLAT, ELVEN_LEAF, PLANKS_LEAF)
+	_check_shape(FLAT, "", PLANKS_LEAF)
 	_free(temple)
 	var tower := _model(TOWER)
 	_check_front(tower)
 	_check_shape(TOWER, ELVEN_LEAF, ELVEN_LEAF)
+	_check_shape(TOWER, HAVENS_LEAF, HAVENS_LEAF)
 	_check_shape(TOWER, "", ARCHED_LEAF)
-	_check_unframed()
+	_check_shape(TOWER, PLANKS_LEAF, ARCHED_LEAF)
+	_check_shape(TOWER, "res://assets/no-such-leaf.glb", ARCHED_LEAF)
+	_check_shape(TOWER, "", ARCHED_STONE_LEAF, "stone")
+	_check_unframed("", ARCHED_LEAF)
+	_check_unframed(ELVEN_LEAF, ELVEN_LEAF)
+	_check_unframed(OLD_LEAF, OLD_LEAF)
 	_check_line()
 	_check_follows()
 	_check_nothing("open", "a building that already shows a door hangs nothing")
@@ -33,6 +45,10 @@ func run() -> void:
 	var sunk := _model(SUNK)
 	_check_foot(sunk)
 	_free(sunk)
+	for key: String in TREES:
+		var tree := _model(key)
+		_check_shape(key, "", ARCHED_LEAF)
+		_free(tree)
 	end_test(0)
 
 func _model(key: String) -> PortalIcon:
@@ -56,11 +72,13 @@ func _row(seat: String, worn: String = "") -> Dictionary:
 			"faces": {"a": {"room": "1", "dir": "north", "frame": "space:x", "wall": "model:space:x",
 					"window": {"at": [0.0, 0.0], "width": 1.2, "height": 2.2, "depth": 0.2}}, "b": outer}}
 	if worn != "":
-		row["leaf"].merge({"kind": "kit", "per_face": {"b": {"model": {"file": worn, "kit": "x", "pair": false, "size": [0.82, 3.6, 0.12]}}}}, true)
+		row["leaf"].merge({"kind": "kit", "per_face": {"b": {"model": {"file": worn, "kit": worn.get_base_dir().get_file(), "pair": false, "size": [0.82, 3.6, 0.12]}}}}, true)
 	return row
 
-func _way(seat: String, worn: String = "") -> WayObject:
-	var way: WayObject = WayObject.make(_row(seat, worn), "b")
+func _way(seat: String, worn: String = "", material: String = "timber") -> WayObject:
+	var row := _row(seat, worn)
+	row["leaf"]["material"] = material
+	var way: WayObject = WayObject.make(row, "b")
 	if way != null:
 		root.add_child(way)
 		way.settle()
@@ -88,8 +106,8 @@ func _check_front(icon: PortalIcon) -> void:
 	check(way.position.distance_to(at) < 0.05, "settling twice keeps the place")
 	_free(way)
 
-func _check_shape(key: String, worn: String, wanted: String) -> void:
-	var way := _way("front", worn)
+func _check_shape(key: String, worn: String, wanted: String, material: String = "timber") -> void:
+	var way := _way("front", worn, material)
 	if way == null:
 		check(false, "a face seated on %s gets its way object" % key)
 		return
@@ -98,27 +116,42 @@ func _check_shape(key: String, worn: String, wanted: String) -> void:
 	check_eq(TypedRead.text(TypedRead.dict(leaf, "model"), "file"), wanted, "the leaf of the doorway's shape on %s, over %s" % [key, worn])
 	_free(way)
 
-func _check_unframed() -> void:
-	var way := _way("front")
+func _check_unframed(worn: String, hung: String) -> void:
+	var way := _way("front", worn)
 	var model := TypedRead.dict(WayObject.seated_leaf(way.row, "b"), "model")
-	var view := MapRoomView.new()
-	view.id = "1"
-	root.add_child(view)
-	var holder := Node3D.new()
-	view.add_child(holder)
-	check(WayLooks.hang_model(view, model, holder, Transform3D.IDENTITY, false, Vector2(1.6, 2.4), "kit", "timber", 0.2),
-		"the arched leaf is hung in the doorway")
-	var drawn := holder.find_child("DoorLeaf", true, false) as MeshInstance3D
-	check(drawn != null, "and drawn")
-	if drawn != null:
-		var record := TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed("res://data/leaf_skins.json")), "models"),
-				ARCHED_LEAF.trim_prefix("res://assets/").get_basename())
-		@warning_ignore("integer_division")
-		var kept: int = TypedRead.arr(record, "faces").size() / 3
-		check_eq(_triangles(drawn.mesh), kept, "with no surround of its own: the building brings its frame")
-		check(drawn.mesh.surface_get_material(0) != null, "in the leaf model's own material")
-	_free(view)
+	check_eq(TypedRead.text(model, "file"), hung, "the leaf hung over %s" % worn)
+	for turn: Transform3D in [Transform3D.IDENTITY, Transform3D(Basis(Vector3.UP, PI))]:
+		var view := MapRoomView.new()
+		view.id = "1"
+		root.add_child(view)
+		var holder := Node3D.new()
+		view.add_child(holder)
+		check(WayLooks.hang_model(view, model, holder, turn, false, DOORWAY, "kit", "timber", 0.2), "%s is hung in the doorway" % hung)
+		var drawn := holder.find_children("*", "MeshInstance3D", true, false)
+		check(not drawn.is_empty(), "%s is drawn" % hung)
+		if hung == ARCHED_LEAF:
+			check_eq(drawn.size(), 1, "one house leaf fills the doorway")
+		for node: Node in drawn:
+			_check_leaf(node as MeshInstance3D, hung, turn)
+		_free(view)
 	_free(way)
+
+func _check_leaf(leaf: MeshInstance3D, hung: String, turn: Transform3D) -> void:
+	var key: String = hung.trim_prefix("res://assets/").get_basename()
+	var record := TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed("res://data/leaf_skins.json")), "models"), key)
+	@warning_ignore("integer_division")
+	var kept: int = TypedRead.arr(record, "faces").size() / 3 if not record.is_empty() else _triangles(CaveKit.loaded("leaf/%s" % key, hung))
+	check_eq(_triangles(leaf.mesh), kept, "%s with no surround of its own: the building brings its frame" % hung)
+	check(leaf.mesh.surface_get_material(0) != null, "in the leaf model's own material")
+	var shut: AABB = turn.affine_inverse() * leaf.transform * leaf.mesh.get_aabb()
+	check(shut.position.x > -DOORWAY.x * 0.5 - 0.01 and shut.end.x < DOORWAY.x * 0.5 + 0.01, "%s shut stays between the jambs: %s" % [hung, shut])
+	check(shut.position.y > -0.01 and shut.end.y < DOORWAY.y + 0.01, "%s shut stays under the head: %s" % [hung, shut])
+	var door := Door.of(leaf)
+	WayLid.turn_leaf(null, door.open_angle, leaf)
+	var swung: AABB = turn.affine_inverse() * leaf.transform * leaf.mesh.get_aabb()
+	check(not swung.is_equal_approx(shut), "%s swings open" % hung)
+	check(swung.position.y > -0.01 and swung.end.y < DOORWAY.y + 0.01, "%s open stays under the head: %s" % [hung, swung])
+	WayLid.turn_leaf(null, 0.0, leaf)
 
 func _triangles(mesh: Mesh) -> int:
 	var indices: PackedInt32Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]

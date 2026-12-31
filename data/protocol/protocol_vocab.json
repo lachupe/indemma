@@ -357,6 +357,11 @@
    "replay": "event"
   },
   {
+   "name": "MMapper.Question.State",
+   "id": "MMAPPER_QUESTION_STATE",
+   "replay": "whole"
+  },
+  {
    "name": "MMapper.Room.Container",
    "id": "MMAPPER_ROOM_CONTAINER",
    "replay": "event"
@@ -613,6 +618,10 @@
    "id": "MMAPPER_MAP"
   },
   {
+   "name": "MMapper.Question",
+   "id": "MMAPPER_QUESTION"
+  },
+  {
    "name": "MMapper.Room",
    "id": "MMAPPER_ROOM"
   },
@@ -710,12 +719,16 @@
     "wire": "condition"
    },
    {
-    "name": "EXPERIENCE",
-    "wire": "experience"
-   },
-   {
     "name": "DEATH",
     "wire": "death"
+   },
+   {
+    "name": "STORED",
+    "wire": "stored"
+   },
+   {
+    "name": "EXPERIENCE",
+    "wire": "experience"
    },
    {
     "name": "CAST",
@@ -748,10 +761,6 @@
    {
     "name": "RIDE",
     "wire": "ride"
-   },
-   {
-    "name": "STORED",
-    "wire": "stored"
    }
   ],
   "CombatPhaseEnum": [

@@ -299,9 +299,7 @@ const CONTACT_WEIGHT: float = 0.2
 const LOOSE_SKIN: float = 0.2
 ## The most a body sitting upright on the floor is lifted to keep its skin out of it, as a share of
 ## hip height, and twice that the most it is let down onto the floor where it would sit above it;
-## and how upright its trunk must be to count as sitting (the cosine of its lean). A body reclining
-## on its hands, 49 degrees back, does not count: its back must be kept out of the floor as a lying
-## body's is.
+## and how upright its trunk must be to count as sitting (the cosine of its lean).
 const SEAT_GIVE: float = 0.06
 const SEATED_TRUNK: float = 0.7
 
@@ -1104,6 +1102,9 @@ func take_contact(contact: Dictionary) -> void:
 static func has_contact(model_path: String) -> bool:
 	return _contacts.has(model_path)
 
+static func kept_contact(model_path: String) -> Dictionary:
+	return _contacts[model_path]
+
 static func keep_contact(model_path: String, contact: Dictionary) -> void:
 	_contacts[model_path] = contact
 
@@ -1117,37 +1118,36 @@ static func keep_contact(model_path: String, contact: Dictionary) -> void:
 ## and a lying one rests on its back.
 static func contact_of(skeleton: Skeleton3D) -> Dictionary:
 	var scan := ContactScan.new(skeleton)
-	scan.step(-1)
+	scan.run()
 	return scan.result()
 
-## contact_of() in steps: the reading goes through every vertex of the body's skin, 9 to 33 ms for a model
-## (archive: perf/figures-2026-10-02.md (git tag docs-archive-2026-10-21)), which is most of a model's first use; RigPool takes it a frame's share at a
-## time for a model it makes ready ahead. The same reading in the same order whatever the steps.
+class SkinPart extends RefCounted:
+	var bones := PackedInt32Array()
+	var at_rest: Array[Transform3D] = []
+	var binds: Array[Transform3D] = []
+	var surfaces: Array[Array] = []
+
+	func _init(mesh: MeshInstance3D, skeleton: Skeleton3D) -> void:
+		var skin: Skin = mesh.skin
+		for bind: int in range(skin.get_bind_count()):
+			var bone: int = skin.get_bind_bone(bind)
+			if bone < 0:
+				bone = skeleton.find_bone(str(skin.get_bind_name(bind)))
+			bones.append(bone)
+			at_rest.append(skeleton.get_bone_global_rest(maxi(bone, 0)) * skin.get_bind_pose(bind))
+			binds.append(skin.get_bind_pose(bind))
+		for surface: int in range(mesh.mesh.get_surface_count()):
+			surfaces.append(GpuReadback.arrays(mesh.mesh, surface))
+
 class ContactScan extends RefCounted:
 	var skeleton: Skeleton3D
-	var done: bool = false
 	var _directions: Array[Vector3] = []
 	var _neck: int = -1
 	var _floor_y: float = INF
-	## How far from each bone skin may lie and still count (LOOSE_SKIN), in the skeleton's units; none for no limit.
 	var _loose := PackedFloat32Array()
-	## Bone index to the best point found so far along each direction, and how far along it.
 	var _best: Dictionary[int, PackedVector3Array] = {}
 	var _reach: Dictionary[int, PackedFloat32Array] = {}
-	var _meshes: Array[MeshInstance3D] = []
-	var _mesh: int = 0
-	var _surface: int = 0
-	var _vertex: int = 0
-	## The mesh in hand: its binds' bones, where each stands at rest, and its bind poses.
-	var _opened: bool = false
-	var _bones := PackedInt32Array()
-	var _at_rest: Array[Transform3D] = []
-	var _binds: Array[Transform3D] = []
-	## The surface in hand.
-	var _read: bool = false
-	var _vertices := PackedVector3Array()
-	var _weighted := PackedInt32Array()
-	var _weights := PackedFloat32Array()
+	var _parts: Array[SkinPart] = []
 
 	func _init(body: Skeleton3D) -> void:
 		skeleton = body
@@ -1172,103 +1172,62 @@ class ContactScan extends RefCounted:
 			var mesh := node as MeshInstance3D
 			if mesh.skin == null or mesh.mesh == null or mesh.get_node_or_null(mesh.skeleton) != skeleton:
 				continue
-			_meshes.append(mesh)
+			_parts.append(SkinPart.new(mesh, skeleton))
 
-	## Reads on for `budget` microseconds (to the end where it is negative); true once the whole skin is read.
-	func step(budget: int) -> bool:
-		var started: int = Time.get_ticks_usec()
+	func run() -> void:
+		for part: SkinPart in _parts:
+			for arrays: Array in part.surfaces:
+				_read(part, arrays)
+		_parts.clear()
+
+	func _read(part: SkinPart, arrays: Array) -> void:
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var weighted: PackedInt32Array = arrays[Mesh.ARRAY_BONES] if arrays[Mesh.ARRAY_BONES] != null else PackedInt32Array()
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS] if arrays[Mesh.ARRAY_WEIGHTS] != null else PackedFloat32Array()
+		if vertices.is_empty() or weighted.size() != weights.size() or weighted.is_empty():
+			return
 		var directions: Array[Vector3] = _directions
 		var count: int = directions.size()
-		while _mesh < _meshes.size():
-			var mesh: MeshInstance3D = _meshes[_mesh]
-			var skin: Skin = mesh.skin
-			if not _opened:
-				_bones = PackedInt32Array()
-				_at_rest = []
-				_binds = []
-				for bind: int in range(skin.get_bind_count()):
-					var bone: int = skin.get_bind_bone(bind)
-					if bone < 0:
-						bone = skeleton.find_bone(str(skin.get_bind_name(bind)))
-					_bones.append(bone)
-					_at_rest.append(skeleton.get_bone_global_rest(maxi(bone, 0)) * skin.get_bind_pose(bind))
-					# The bind pose takes a vertex into its bone's own space.
-					_binds.append(skin.get_bind_pose(bind))
-				_opened = true
-			while _surface < mesh.mesh.get_surface_count():
-				if not _read:
-					var arrays: Array = GpuReadback.arrays(mesh.mesh, _surface)
-					_vertices = arrays[Mesh.ARRAY_VERTEX]
-					_weighted = arrays[Mesh.ARRAY_BONES] if arrays[Mesh.ARRAY_BONES] != null else PackedInt32Array()
-					_weights = arrays[Mesh.ARRAY_WEIGHTS] if arrays[Mesh.ARRAY_WEIGHTS] != null else PackedFloat32Array()
-					_vertex = 0
-					_read = true
-				var vertices: PackedVector3Array = _vertices
-				var weighted: PackedInt32Array = _weighted
-				var weights: PackedFloat32Array = _weights
-				if vertices.is_empty() or weighted.size() != weights.size() or weighted.is_empty():
-					_surface += 1
-					_read = false
+		var bones: PackedInt32Array = part.bones
+		var per: int = floori(float(weighted.size()) / vertices.size())
+		for vertex: int in range(vertices.size()):
+			var heaviest: int = vertex * per
+			for slot: int in range(vertex * per, vertex * per + per):
+				if weights[slot] > weights[heaviest]:
+					heaviest = slot
+			if weighted[heaviest] < bones.size() and bones[weighted[heaviest]] >= 0:
+				_floor_y = minf(_floor_y, (part.at_rest[weighted[heaviest]] * vertices[vertex]).y)
+			for slot: int in range(vertex * per, vertex * per + per):
+				if weights[slot] < RetargetedBody.CONTACT_WEIGHT and slot != heaviest:
 					continue
-				var bones: PackedInt32Array = _bones
-				var per: int = floori(float(weighted.size()) / vertices.size())
-				var vertex: int = _vertex
-				var floor_y: float = _floor_y
-				while vertex < vertices.size():
-					var heaviest: int = vertex * per
-					for slot: int in range(vertex * per, vertex * per + per):
-						if weights[slot] > weights[heaviest]:
-							heaviest = slot
-					if weighted[heaviest] < bones.size() and bones[weighted[heaviest]] >= 0:
-						floor_y = minf(floor_y, (_at_rest[weighted[heaviest]] * vertices[vertex]).y)
-					for slot: int in range(vertex * per, vertex * per + per):
-						if weights[slot] < RetargetedBody.CONTACT_WEIGHT and slot != heaviest:
-							continue
-						var bind: int = weighted[slot]
-						if bind >= bones.size() or bones[bind] < 0:
-							continue
-						var bone: int = bones[bind]
-						var local: Vector3 = _binds[bind] * vertices[vertex]
-						if not _loose.is_empty() and local.length() > _loose[bone]:
-							continue
-						if not _reach.has(bone):
-							var start := PackedFloat32Array()
-							start.resize(count)
-							start.fill(-INF)
-							_reach[bone] = start
-							var points := PackedVector3Array()
-							points.resize(count)
-							_best[bone] = points
-						var furthest: PackedFloat32Array = _reach[bone]
-						var found: PackedVector3Array = _best[bone]
-						var better: bool = false
-						for index: int in range(count):
-							var along: float = local.dot(directions[index])
-							if along > furthest[index]:
-								furthest[index] = along
-								found[index] = local
-								better = true
-						if better:
-							_reach[bone] = furthest
-							_best[bone] = found
-					vertex += 1
-					if budget >= 0 and (vertex & 127) == 0 and Time.get_ticks_usec() - started >= budget:
-						_vertex = vertex
-						_floor_y = floor_y
-						return false
-				_floor_y = floor_y
-				_surface += 1
-				_read = false
-			_mesh += 1
-			_surface = 0
-			_opened = false
-		_vertices = PackedVector3Array()
-		_weighted = PackedInt32Array()
-		_weights = PackedFloat32Array()
-		done = true
-		return true
+				var bind: int = weighted[slot]
+				if bind >= bones.size() or bones[bind] < 0:
+					continue
+				var bone: int = bones[bind]
+				var local: Vector3 = part.binds[bind] * vertices[vertex]
+				if not _loose.is_empty() and local.length() > _loose[bone]:
+					continue
+				if not _reach.has(bone):
+					var start := PackedFloat32Array()
+					start.resize(count)
+					start.fill(-INF)
+					_reach[bone] = start
+					var points := PackedVector3Array()
+					points.resize(count)
+					_best[bone] = points
+				var furthest: PackedFloat32Array = _reach[bone]
+				var found: PackedVector3Array = _best[bone]
+				var better: bool = false
+				for index: int in range(count):
+					var along: float = local.dot(directions[index])
+					if along > furthest[index]:
+						furthest[index] = along
+						found[index] = local
+						better = true
+				if better:
+					_reach[bone] = furthest
+					_best[bone] = found
 
-	## What contact_of() returns, once step() has said it is done.
 	func result() -> Dictionary:
 		var contact_bones := PackedInt32Array()
 		var contact_points: Array[PackedVector3Array] = []

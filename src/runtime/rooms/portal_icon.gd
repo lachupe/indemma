@@ -242,8 +242,13 @@ func build_entrance(piece: String, record: Dictionary, across: float, deep: floa
 		else float(record.get(ENTRANCE_TALL, EntranceModels.tallest_of(piece)))
 	var aside: float = front_aside(record, across)
 	if look == "cave_door":
+		var before: int = pieces.size()
 		build_cave_mouth(across, deep, model_look, aside)
 		if not place_model(NatureKit.path_of(piece), across, deep, CAVE_DOOR_TALL, aside, true, "Entrance"):
+			for each: MeshInstance3D in pieces.slice(before):
+				remove_child(each)
+				each.queue_free()
+			pieces.resize(before)
 			return false
 		for each: MeshInstance3D in pieces:
 			if str(each.name) == "Entrance":
@@ -602,11 +607,11 @@ func build_door(across: float, deep: float, look: Dictionary) -> void:
 		across / Grid.SIZE)
 
 func build_stair(across: float, deep: float, look: Dictionary) -> void:
-	var mesh: Mesh = CaveKit.mesh("stairs", "worked")
+	var mesh: Mesh = LooseStone.mesh("stairs", "worked")
 	if mesh != null:
-		var stretch := Vector3(minf(across, CaveKit.STAIRS_WIDTH * 1.5) / CaveKit.STAIRS_WIDTH, 0.5,
-			minf(deep, CaveKit.STAIRS_DEPTH) / CaveKit.STAIRS_DEPTH)
-		add_piece(mesh, Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(stretch), Vector3(0.0, -CaveKit.STAIRS_RISE * 0.5, 0.0)),
+		var stretch := Vector3(minf(across, LooseStone.STAIRS_WIDTH * 1.5) / LooseStone.STAIRS_WIDTH, 0.5,
+			minf(deep, LooseStone.STAIRS_DEPTH) / LooseStone.STAIRS_DEPTH)
+		add_piece(mesh, Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(stretch), Vector3(0.0, -LooseStone.STAIRS_RISE * 0.5, 0.0)),
 			kit_material(mesh, look), "Stairs")
 	var hole := ShapeLibrary.make_quad(Vector2(minf(across, 4.0), minf(deep, 6.0)))
 	add_piece(hole, Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0.0, 0.02, 0.0)), OpeningDark.flat(look.get("tint", OpeningDark.ROCK)),

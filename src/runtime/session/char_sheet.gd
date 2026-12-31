@@ -70,6 +70,9 @@ const STALE_S: float = 600.0
 ## names MMapper's JSON has.
 const WHO_WORDS: PackedStringArray = ["name", "title", "sex", "race", "height", "weight", "language"]
 const AGE_PARTS: PackedStringArray = ["years", "months", "days"]
+const AGE_TABLE_SOURCE: String = "https://mume.org/help/age"
+const AGE_STARTS: PackedInt32Array = [18, 24, 32, 40, 50, 65, 90]
+const AGE_ANCIENT: int = 100
 const SENSES: PackedStringArray = ["vision", "hearing", "smell"]
 const PROGRESS_WORDS: PackedStringArray = ["played", "session", "war"]
 
@@ -325,6 +328,44 @@ static func age_words(years: Variant) -> String:
 				var count: int = int((years as Dictionary)[part])
 				parts.append("%d %s" % [count, part.trim_suffix("s") if count == 1 else part])
 	return ", ".join(parts)
+
+static func age_factor(race: String, subrace: String) -> float:
+	var kind: String = race.to_lower()
+	var sort: String = subrace.to_lower()
+	if kind in ["dwarf", "orc", "troll", "half-elf"]:
+		return 2.0
+	if kind == "hobbit" or kind.contains("menor") or kind.contains("menór"):
+		return 1.5
+	if kind == "bear":
+		return 1.0
+	if kind == "man" and not sort.is_empty():
+		return 1.5 if sort.contains("nadan") or sort.contains("menor") or sort.contains("menór") else 1.0
+	if kind == "elf":
+		if sort.contains("silvan"):
+			return 2.5
+		if sort.contains("sinda"):
+			return 3.0
+		if sort.contains("noldo"):
+			return 3.5
+	return 0.0
+
+static func age_stage(age: Variant, race: String, subrace: String) -> Dictionary:
+	var factor: float = age_factor(race, subrace)
+	if factor <= 0.0 or not age is Dictionary or not (age as Dictionary).has("years"):
+		return {}
+	var years: float = float((age as Dictionary)["years"]) + float((age as Dictionary).get("months", 0)) / 12.0
+	var bounds: PackedInt32Array = []
+	for start: int in AGE_STARTS:
+		bounds.append(floori(start * factor))
+	bounds.append(floori(AGE_ANCIENT * factor))
+	var stage: int = 1
+	while stage < bounds.size() and years >= bounds[stage]:
+		stage += 1
+	if stage == bounds.size():
+		return {"stage": stage, "share": 0.0, "from": bounds[stage - 1], "to": -1}
+	var from: int = bounds[stage - 1]
+	var to: int = bounds[stage]
+	return {"stage": stage, "share": clampf((years - from) / float(to - from), 0.0, 1.0), "from": from, "to": to}
 
 ## Time played and the acts of war: `played` and `session` in MUME's words ("4 hours", "10 mins"),
 ## and `war`, the sentence "You are not known for any acts of war." (absent for a character with war

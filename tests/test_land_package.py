@@ -30,8 +30,8 @@ STUBS = {
     "tools/godot_slot.sh": ('#!/usr/bin/env bash\nif [[ "$1" == --refusal=* ]]; then printf "tests/x.gd\\tit needs 7.5 GB, 5.8 available\\n"; exit; fi\n'
                             'exec "$@"\n'),
     "run.sh": '#!/usr/bin/env bash\n[[ " $* " != *" run "* ]] || echo found >> "$CALLS"\necho "found: 0 flagged entries"\nexit "${STUB_FOUND:-0}"\n',
-    "tools/preflight.sh": STEP.format(name="preflight", body='printf "%s\\n" "$@" > "$STUB_PREFLIGHT_ARGS"\n[[ -z "${STUB_PREFLIGHT:-}" ]] || exit "$STUB_PREFLIGHT"\n[[ ! -e "$STUB_PREFLIGHT_RED" ]]'),
-    "tools/land.sh": STEP.format(name="land", body='[[ -z "${STUB_LAND_OUT:-}" ]] || printf "%s\\n" "$STUB_LAND_OUT" >&2\n[[ -z "${STUB_LAND:-}" ]] || exit "$STUB_LAND"\n[[ ! -e "$STUB_LAND_RED" ]]'),
+    "tools/preflight.sh": STEP.format(name="preflight", body='printf "%s\\n" "$@" > "$STUB_PREFLIGHT_ARGS"\n[[ -z "${STUB_PREFLIGHT_OUT:-}" ]] || printf "%s\\n" "$STUB_PREFLIGHT_OUT"\n[[ -z "${STUB_PREFLIGHT:-}" ]] || exit "$STUB_PREFLIGHT"\n[[ ! -e "$STUB_PREFLIGHT_RED" ]]'),
+    "tools/land.sh": STEP.format(name="land", body='printf "%s\\n" "$@" > "$STUB_LAND_ARGS"\n[[ -z "${STUB_LAND_OUT:-}" ]] || printf "%s\\n" "$STUB_LAND_OUT" >&2\n[[ -z "${STUB_LAND:-}" ]] || exit "$STUB_LAND"\n[[ ! -e "$STUB_LAND_RED" ]]'),
     "tools/publish_pending.sh": STEP.format(name="publish", body='echo "publish: nothing to send"'),
     "tools/worktree_setup.sh": "#!/usr/bin/env bash\n",
     "tools/land_stages.py": (
@@ -161,7 +161,7 @@ class LandPackage(unittest.TestCase):
         self.env.update(GODOT_SLOT_PACKAGE="1", ROLE="integrator", MUME_MACHINE_CONF=str(self.tmp / "machine.conf"),
                         JOBS_DIR=str(self.tmp / "jobs"), LAND_WORKTREE=str(self.wt), STUB_STORAGE=str(self.storage),
                         STUB_MAP=str(self.tmp / "map.xml"), CALLS=str(self.calls), STUB_PREFLIGHT_RED=str(self.tmp / "preflight-red"),
-                        STUB_PREFLIGHT_ARGS=str(self.tmp / "preflight-args"), STUB_LAND_RED=str(self.tmp / "land-red"), STUB_ACCEPT_RED=str(self.tmp / "accept-red"),
+                        STUB_PREFLIGHT_ARGS=str(self.tmp / "preflight-args"), STUB_LAND_ARGS=str(self.tmp / "land-args"), STUB_LAND_RED=str(self.tmp / "land-red"), STUB_ACCEPT_RED=str(self.tmp / "accept-red"),
                         STUB_PATHS_RED=str(self.tmp / "paths-red"), STUB_PATHS_EMPTY=str(self.tmp / "paths-empty"),
                         GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t",
                         GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
@@ -250,15 +250,28 @@ class LandPackage(unittest.TestCase):
 
     def test_a_held_probe_and_rehearsal_reach_the_preflight_and_are_recorded_with_their_reason(self):
         self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
-        for flag in ("--sides-probe=warn", "--rehearsal=warn"):
+        for flag in ("--sides-probe=warn", "--checks-probe=warn", "--rehearsal=warn"):
             done, calls = self.run_package("pkg", "--alone", flag, "feat/a")
             self.assertEqual((done.returncode, calls), (5, []), "%s without a reason" % flag)
-        done, _calls = self.run_package("pkg", "--alone", "--sides-probe=warn:new rooms", "--rehearsal=warn:a false red", "feat/a")
+        done, _calls = self.run_package("pkg", "--alone", "--sides-probe=warn:new rooms", "--checks-probe=warn:the land edit", "--rehearsal=warn:a false red", "feat/a")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertLess({"--sides-probe=warn", "--rehearsal=warn"}, set((self.tmp / "preflight-args").read_text().splitlines()))
+        self.assertLess({"--sides-probe=warn", "--checks-probe=warn", "--rehearsal=warn"}, set((self.tmp / "preflight-args").read_text().splitlines()))
         steps = (self.storage / "packages/pkg/steps.log").read_text()
         self.assertIn("(--sides-probe=warn): new rooms", steps)
+        self.assertIn("(--checks-probe=warn): the land edit", steps)
         self.assertIn("(--rehearsal=warn): a false red", steps)
+
+    def test_checks_not_run_reach_the_coordinator_and_an_excused_red_of_either_run_stands_in_the_steps(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        excused = "preflight: checks: WARN: red but excused: pits: a hand layer"
+        self.env["STUB_PREFLIGHT_OUT"] = "preflight: CHECKS PROBE NOT RUN: the world lacks x\n" + excused
+        self.env["STUB_LAND_OUT"] = excused + " after the bake" + "\nfiller" * 6
+        done, _calls = self.run_package("pkg", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("coordinator: package pkg: CHECKS PROBE NOT RUN: the world lacks x", done.stdout)
+        steps = (self.storage / "packages/pkg/steps.log").read_text().splitlines()
+        self.assertIn(excused, steps)
+        self.assertIn(excused + " after the bake", steps)
 
     def test_a_resume_starts_at_the_failed_phase_when_the_merge_brings_nothing(self):
         self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
@@ -272,6 +285,86 @@ class LandPackage(unittest.TestCase):
         done, calls = self.run_package("--resume", "pkg")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(calls, ["preflight", "land"])
+
+    def package_with_a_kept_bake(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        (self.tmp / "land-red").touch()
+        done, _ = self.run_package("pkg", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertFalse([a for a in self.args("preflight") if a.startswith("--since=")])
+        kept = self.tmp / "kept-bake"
+        kept.mkdir()
+        (kept / "failed.json").write_text('{"tag": "7sy"}\n')
+        self.pkg = self.storage / "packages/pkg"
+        (self.pkg / "bake-kept").write_text(f"{kept}\n")
+        return git(self.wt, "rev-parse", "HEAD").strip()
+
+    def args(self, step):
+        return (self.tmp / f"{step}-args").read_text().split("\n")
+
+    def test_a_fix_on_a_kept_failed_bake_asks_what_it_changed_and_owes_the_rest(self):
+        passed_at = self.package_with_a_kept_bake()
+        owed = self.pkg / "preflight-owed.txt"
+        self.branch("fix/one", **{"tools/one.py": "x = 1\n"})
+        (self.tmp / "preflight-red").touch()
+        done, calls = self.run_package("--resume", "pkg", "fix/one")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertNotIn("land", calls)
+        self.assertIn(f"--since={passed_at}", self.args("preflight"))
+        self.assertIn(f"--owe={owed}", self.args("preflight"))
+        (self.tmp / "preflight-red").unlink()
+        owed.write_text("python test_x.py\n")
+        for number in ("two", "three"):
+            self.branch("fix/" + number, **{f"tools/{number}.py": "x = 1\n"})
+            done, calls = self.run_package("--resume", "pkg", "fix/" + number)
+            self.assertIn("land", calls, done.stdout + done.stderr)
+            self.assertIn(f"--since={passed_at}", self.args("preflight"), "while parts are owed, the last whole pass is what counts")
+            self.assertIn(f"--bake-first={passed_at}", self.args("land"))
+            self.assertIn(f"--owed-preflight={owed}", self.args("land"))
+
+    def test_the_checks_override_reaches_the_owed_run_before_the_landing_and_is_recorded(self):
+        self.package_with_a_kept_bake()
+        (self.pkg / "preflight-owed.txt").write_text("checks\n")
+        self.branch("fix/one", **{"tools/one.py": "x = 1\n"})
+        done, calls = self.run_package("--resume", "pkg", "--checks-probe=warn:the land edit", "fix/one")
+        self.assertIn("land", calls, done.stdout + done.stderr)
+        self.assertIn("--checks-probe=warn", self.args("land"))
+        self.assertIn("the owed bake checks' red is held as a warning by the coordinator (--checks-probe=warn): the land edit",
+                      (self.pkg / "steps.log").read_text())
+
+    def test_a_fix_after_a_finished_bake_asks_what_it_changed_and_owes_the_rest(self):
+        passed_at = self.package_with_a_kept_bake()
+        (self.tmp / "kept-bake/failed.json").unlink()
+        self.branch("fix/one", **{"tools/one.py": "x = 1\n"})
+        done, calls = self.run_package("--resume", "pkg", "fix/one")
+        self.assertIn("land", calls, done.stdout + done.stderr)
+        self.assertIn(f"--since={passed_at}", self.args("preflight"))
+        self.assertIn(f"--owe={self.pkg / 'preflight-owed.txt'}", self.args("preflight"))
+        self.assertFalse([a for a in self.args("land") if a.startswith(("--bake-first=", "--bake-resume="))], "a finished bake is taken over, not continued")
+
+    def test_a_kept_failed_bake_whose_preflight_never_passed_gets_the_whole_preflight(self):
+        self.package_with_a_kept_bake()
+        phases = self.pkg / "phases"
+        phases.write_text("sync\nspecs\nfound\n")
+        self.branch("fix/one", **{"tools/one.py": "x = 1\n"})
+        self.run_package("--resume", "pkg", "fix/one")
+        self.assertFalse([a for a in self.args("preflight") if a.startswith("--since=")])
+
+    def test_a_resume_without_a_kept_bake_gets_the_whole_preflight(self):
+        self.package_with_a_kept_bake()
+        (self.pkg / "bake-kept").unlink()
+        self.branch("fix/one", **{"tools/one.py": "x = 1\n"})
+        self.run_package("--resume", "pkg", "fix/one")
+        self.assertFalse([a for a in self.args("preflight") if a.startswith("--since=")])
+        self.assertFalse([a for a in self.args("land") if a.startswith(("--bake-first=", "--owed-preflight="))])
+
+    def test_a_plain_start_owes_nothing_of_the_run_before(self):
+        self.package_with_a_kept_bake()
+        (self.pkg / "preflight-owed.txt").write_text("rehearsal\n")
+        (self.pkg / "preflight-at").write_text("0123\n")
+        self.run_package("pkg", "--alone", "feat/a")
+        self.assertFalse((self.pkg / "preflight-owed.txt").exists())
+        self.assertFalse((self.pkg / "preflight-at").exists())
 
     def test_a_resume_whose_merge_brings_new_commits_runs_the_phases_again(self):
         self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
@@ -997,13 +1090,14 @@ class LandPackage(unittest.TestCase):
         self.assertFalse((self.wt / "data/overlays/bad.json").exists())
         self.assertFalse((self.wt / "data/overlays/top.json").exists())
 
-    def bake_fails(self, tag, needs):
+    def bake_fails(self, tag, needs, said="the failed run is kept in {kept} (failed.json)"):
         kept = self.tmp / "kept-bake"
+        said = said.format(kept=kept)
         kept.mkdir(exist_ok=True)
         (kept / "failed.json").write_text('{"tag": "%s"}\n' % tag)
         self.put(self.home, "bake/needs.py", needs)
         self.put(self.home, "tools/package_culprit.py", (ROOT / "tools/package_culprit.py").read_text())
-        self.put(self.home, "tools/land.sh", STEP.format(name="land", body=f'echo "{kept}" > "$STUB_STORAGE/packages/pkg/bake-kept"\necho "bake failed: kept in {kept}"\nexit 1'))
+        self.put(self.home, "tools/land.sh", STEP.format(name="land", body=f'echo "{kept}" > "$STUB_STORAGE/packages/pkg/bake-kept"\necho "{said}"\nexit 1'))
         self.commit(self.home, "a landing whose bake fails")
         git(self.home, "push", "-q", "origin", "main")
         self.branch("feat/waker", **{"bake/woken.py": "x = 1\n"})
@@ -1018,6 +1112,9 @@ class LandPackage(unittest.TestCase):
         self.assertEqual(len(notes), 1, notes)
         self.assertIn("feat/waker feat/folder", notes[0])
         self.assertNotIn("feat/quiet", notes[0])
+
+    def test_a_resume_refused_before_any_step_blames_no_branch(self):
+        self.assertEqual(self.bake_fails("8f", 'print("bake/woken.py")\n', said="the kept run {kept} stays as it was"), [])
 
     def test_a_failed_bake_step_without_a_record_says_it_has_no_record_and_names_no_branch(self):
         for tag in ("3y", "9"):

@@ -573,6 +573,11 @@ func held_rooms() -> Dictionary[String, bool]:
 		return {}
 	return land_inputs.held_in(MapLayout.WORLD)
 
+func space_has_shell(space: StringName) -> bool:
+	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
+	var root: LocalSpaceRoot = window.space_root(space) as LocalSpaceRoot if window != null else null
+	return root != null and is_instance_valid(root) and root.shell != null
+
 func floor_drawn(id: String) -> bool:
 	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
 	return window != null and window.floor_drawn(id)

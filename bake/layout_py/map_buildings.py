@@ -95,12 +95,13 @@ def front_of(rooms_of, rooms, cells, start):
     return best
 
 
-def house_plan(rooms_of, rooms, cells):
+def house_plan(rooms_of, rooms, cells, stands=()):
     own = []
     for room in rooms:
         if str(room) not in own:
             own.append(str(room))
-    return {"rooms": own, "front": front_of(rooms_of, rooms, cells, cells)}
+    start = [cell for room, cell in zip(rooms, cells, strict=False) if str(room) in stands] if stands else cells
+    return {"rooms": own, "front": front_of(rooms_of, rooms, cells, start)}
 
 
 def domed(w, rid):
@@ -140,6 +141,8 @@ def house_record(w, plan, ways):
         if way is None:
             return {}
     record = {"rooms": rooms, "model": choice["model"], "front": way}
+    if stands := door_models.stand_rooms(w, rooms):
+        record["house_stands"] = stands
     if model_doors.standing_house(choice["model"]):
         record["masonry_foundation"] = True
     return record
@@ -155,7 +158,7 @@ def roof_facts(w, rooms_of, rooms, cells, around):
             near.append(str(room))
     smial = bool(own) and presentation.is_smial(w, own)
     ways = ways_out(rooms_of, rooms, cells, cells)
-    house = house_record(w, house_plan(rooms_of, rooms, cells), ways)
+    house = house_record(w, house_plan(rooms_of, rooms, cells, door_models.stand_rooms(w, own)), ways)
     return {"ways": ways, "smial": smial,
             "elven_roof": presentation.nearest_named(w, near, lambda room: w.sky.stated(room, "elven_roof")),
             "culture_around": presentation.nearest_named(w, near, w.people.kit_culture),
@@ -163,8 +166,8 @@ def roof_facts(w, rooms_of, rooms, cells, around):
             "keeps_inside": keeps_inside(w, own, house), "domes": domes(w, own)}
 
 
-def records(w, layout, rooms, shelled):
-    index = MapBuildings(w, layout, shelled)
+def records(w, layout, rooms, shelled, grouped=True):
+    index = MapBuildings(w, layout, shelled, grouped)
     keys, clusters = {}, {}
     for room in rooms:
         rid = str(room)
@@ -198,9 +201,9 @@ def hole_records(w, layout):
 
 
 class MapBuildings:
-    def __init__(self, w, layout, shelled):
-        self.w, self.layout, self.shelled = w, layout, shelled
-        self.keys, self.buildings, self.rock = {}, {}, {}
+    def __init__(self, w, layout, shelled, grouped=True):
+        self.w, self.layout, self.shelled, self.grouped = w, layout, shelled, grouped
+        self.keys, self.buildings, self.rock, self.street = {}, {}, {}, {}
         self._links = None
         w.sky.forget()
 
@@ -246,7 +249,7 @@ class MapBuildings:
             return ""
         if rid in self.keys:
             return self.keys[rid]
-        if rid not in layout.rooms or not self.housed(rid) or self.lidless(rid) or self.aloft(rid):
+        if rid not in layout.rooms or not self.housed(rid) or self.lidless(rid) or self.aloft(rid) or self.on_street(rid):
             self.keys[rid] = ""
             return ""
         found, queue, seen = [], [rid], {rid: True}
@@ -258,7 +261,7 @@ class MapBuildings:
                 if not w.catalogue.drawn(target) or target in seen:
                     continue
                 seen[target] = True
-                if self.housed(target) and not self.lidless(target) and ml.space_of(layout, target) == frame and not self.aloft(target):
+                if self.housed(target) and not self.lidless(target) and ml.space_of(layout, target) == frame and not self.aloft(target) and not self.on_street(target):
                     queue.append(target)
         found.sort(key=by_id)
         if self.streets(found) and not self.sunk(found) and not self.under_rock(found):
@@ -276,6 +279,26 @@ class MapBuildings:
                 self.keys[room] = ""
         return self.keys[rid]
 
+    def on_street(self, rid):
+        w, layout = self.w, self.layout
+        if not ml.inside_instance(layout, rid):
+            return False
+        if rid not in self.street:
+            frame = ml.space_of(layout, rid)
+            found, seen = [rid], {rid}
+            for room in found:
+                for direction in layout.rooms[room]["exits"]:
+                    for target in exit_rule.of_room(layout.rooms, room, direction):
+                        if target not in seen and target in layout.rooms and w.catalogue.drawn(target) and ml.space_of(layout, target) == frame \
+                                and self.housed(target):
+                            seen.add(target)
+                            found.append(target)
+            streets = self.streets(found)
+            kept = {room for building in self.off_streets(found) for room in building} if streets else set()
+            for room in found:
+                self.street[room] = streets and room not in kept
+        return self.street[rid]
+
     def joined(self, room):
         layout = self.layout
         found = []
@@ -289,7 +312,7 @@ class MapBuildings:
         space = ml.space_of(layout, room)
         for side in range(4):
             for other in ml.beside(layout, room, side):
-                if str(other) in layout.rooms and str(other) not in found and space_nesting.one_roof(layout, space, room, str(other)):
+                if str(other) in layout.rooms and str(other) not in found and space_nesting.one_roof(layout, space, room, str(other), self.grouped):
                     found.append(str(other))
         return found
 
@@ -507,7 +530,7 @@ class MapBuildings:
         over = [[] if held else self.over(room, self.drawn_part(room, cell)) for room, cell, held in zip(each, cells, own, strict=True)]
         eaves = [[self.eave_reaches(gm.add3i(cell, ml.OFFSETS[side]), cells, frame) for side in range(4)] for cell in cells]
         found = {"rooms": each, "cells": cells, "anchor": key, "ridge_x": span[0] >= span[1], "capped": [held or bool(rooms) for held, rooms in zip(own, over, strict=True)],
-                 "eaves": eaves, "house": house_plan(layout.rooms, each, cells)}
+                 "eaves": eaves, "house": house_plan(layout.rooms, each, cells, door_models.stand_rooms(self.w, each))}
         return {**found, "over": over} if any(over) else found
 
     def tower_above(self, room):

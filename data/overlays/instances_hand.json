@@ -65,7 +65,7 @@
     {"name": "the Tube", "type": "underground_hall", "culture": "mannish", "recipe": "in_wall",
      "entrances": [
       {"room": 11493, "side": "e", "kind": "house_door", "set_into": "wall", "door": "hidden", "why": "the hidden way from the Illusionist's House"},
-      {"room": 11532, "side": "n", "kind": "stair_head", "set_into": "building", "door": "leaf", "why": "the inn's cellar stair"},
+      {"room": 116474, "side": "d", "kind": "stair_head", "set_into": "building", "door": "none", "closed_side": false, "why": "the inn's cellar stair (the user, MAPEDIT.1591, 2026-12-29)"},
       {"room": 93651, "side": "d", "kind": "hatch", "set_into": "building", "door": "hidden", "leaf": "trapdoor", "closed_side": false, "why": "the hidden trapdoor in the sentry house by the north gate"},
       {"room": 11700, "side": "d", "inner": true, "kind": "hatch", "set_into": "building", "door": "hidden", "leaf": "trapdoor", "closed_side": false,
        "why": "the hidden trapdoor in the floor of the thieves' Assembly Room (the map on the wall), down a narrow tunnel to the Catacombs"}

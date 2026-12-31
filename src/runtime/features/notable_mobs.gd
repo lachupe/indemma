@@ -116,12 +116,11 @@ func _ready() -> void:
 		return
 	ctx.session.occupants.appearance_hooks.append(appearance)
 	ctx.ui.flag_sources.append(flag_words)
-	# Connected after RoomOccupants, which built the figure by the time these run.
-	ctx.session.room_chars.occupant_added.connect(func(id: int, _mob: Dictionary) -> void: retitle(id))
-	ctx.session.room_chars.occupant_updated.connect(func(id: int, _mob: Dictionary, changed: PackedStringArray) -> void:
+	ctx.session.room_chars.late_added.connect(func(id: int, _mob: Dictionary) -> void: retitle(id))
+	ctx.session.room_chars.late_updated.connect(func(id: int, _mob: Dictionary, changed: PackedStringArray) -> void:
 		if "name" in changed:
 			retitle(id))
-	ctx.session.room_chars.occupants_reset.connect(retitle_all)
+	ctx.session.room_chars.late_reset.connect(retitle_all)
 	ctx.session.occupants.figure_drawn.connect(retitle)
 	remember_keepers(ctx.session.mob_db)
 	learn_keepers(ctx.session.mob_db)
@@ -396,7 +395,7 @@ func keep_spots() -> void:
 	if ctx.map.catalogue() == null or str(ctx.body.room()).is_empty() or not ctx.map.catalogue().room_table.has(ctx.body.room()):
 		return
 	var occupants: RoomOccupants = ctx.session.occupants
-	var laid_for: Array = [ctx.body.room(), occupants.viewer, occupants.look, occupants.eyes, occupants.room_rect, ctx.ui.objects_view.taken()]
+	var laid_for: Array = [ctx.body.room(), occupants.viewer, occupants.room_rect, ctx.ui.objects_view.taken()]
 	if occupants.role_spots == _spots and laid_for == _laid_for:
 		return
 	_laid_for = laid_for

@@ -18,6 +18,7 @@ from bake.edges import plots, plots_beside
 from bake.edges.plots_beside import SIDES, standing, surroundings
 from bake.inputs import hand_gatehouse, open_air
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
+from bake.side_pieces import city_ring
 from tools.house_lab import bree, bree_dome, broken_roof, framing, gate_tower, laid_town, sorcerer_tower
 from tools.house_lab import parts as P
 from tools.house_lab import plan
@@ -35,6 +36,7 @@ q = P.q
 EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway"))
 WALL_FACE = P.q(str(plots_beside.WALL_FACE))
 LANE_SKY = 0.4
+LIFTED_GATE_INSET = 0.25
 BAY, CORNER_BAY, CORNER_LEAST = q(6), q(5), q("3.5")
 WIDEST_RANGE = P.CELL + 2 * (WALL_FACE + P.TIMBER_HOUSE.jetty[0])
 ON_THE_LINE = q(0)
@@ -945,8 +947,12 @@ def build_crowns() -> dict:
         crown["small"] = small_form(crown["miniature_ground"] + crown["placements"])
     return {"schema": "house-kit-crowns-1", "space": TOWN_FRAMES[0], "crowns": crowns,
             "gate_models": {"11507:south|11602:north": {"gatehouse": "south-gatehouse", "leaves": {"left": "south-gate-leaf-left", "right": "south-gate-leaf-right", "half": hand_gatehouse.read()["11507:south|11602:north"]["passage_half"], "at": 1.4, "high": 5.4}},
-                            "3373:north|3855:south": {"lift_frame": "space:fornost-erain", "bars": 7,
+                            "3373:north|3855:south": {"lift_frame": "space:fornost-erain", "bars": 7, "at": lifted_gate_plane(),
                                                       "outer_pair": "opening_door_leaf_studded_gate"}}}
+
+
+def lifted_gate_plane() -> float:
+    return round(city_ring.course_wall(None)[3] - LIFTED_GATE_INSET, 3)
 
 
 def main() -> None:

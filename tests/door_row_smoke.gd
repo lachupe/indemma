@@ -191,6 +191,7 @@ func one_door() -> void:
 	clock_now += 5.0
 
 func quick_offers() -> void:
+	say(Protocol.MMAPPER_CHAR_SKILLS, {"rows": [{"name": "bash", "knowledge": "Fair"}], "complete": true})
 	var quick: QuickButtons = hud.quick
 	quick.set_process(false)
 	quick.clear()
@@ -312,7 +313,9 @@ func several_doors() -> void:
 	var explicit: Array[String] = ["exit u"]
 	row.read_explicit = func() -> String: return explicit[0]
 	row.write_explicit = func(words: String) -> void: explicit[0] = words
+	hud.variables.door_value.remove_meta(&"action_flash")
 	hud.variables.refresh()
+	check(hud.variables.door_value.has_meta(&"action_flash"), "the door chip lights up when the door changes")
 	check(hud.variables.door_value.text == "door: u · exit" and row.command_of("open") == "open exit up",
 		"an explicit door selection is shared by Stats and the door actions")
 	check(row.next_door() and explicit[0] == "gate east" and row.selection_text() == "e · gate",
@@ -393,7 +396,7 @@ func the_skills() -> void:
 	check(shown() == ["Open", "Close", "Unlock", "Lock", "Break", "Pick", "Block", "Knock", "Call"]
 		and lines == ["cast 'break door' gate east", "pick gate east", "cast 'block door' gate east"], "the spells and the pick: %s %s" % [shown(), lines])
 	say(Protocol.MMAPPER_CHAR_SKILLS, {"rows": [{"name": "bash", "knowledge": "Fair"}], "paged": true, "complete": false})
-	check(shown().has("Bash") and shown().has("Pick ?"), "a table the pager cut: what it lacks is not known, not absent: %s" % [shown()])
+	check(shown().has("Bash") and shown().has("Pick"), "a table the pager cut takes no known skill away: %s" % [shown()])
 
 func from_the_stats() -> void:
 	for width: int in [1366, 1600]:

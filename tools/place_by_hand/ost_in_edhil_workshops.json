@@ -1,0 +1,198 @@
+{
+ "name": "ost-in-edhil-workshops",
+ "who": "the user, 2026-12-30",
+ "rooms": [
+  {
+   "room": "map:13359",
+   "frame": "space:ost-in-edhil",
+   "at": [
+    280.0,
+    -202.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Artisan Works five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line"
+  },
+  {
+   "room": "map:13360",
+   "frame": "space:ost-in-edhil",
+   "at": [
+    281.0,
+    -202.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Candescence Hall five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line"
+  },
+  {
+   "room": "map:13361",
+   "frame": "space:ost-in-edhil",
+   "at": [
+    282.0,
+    -202.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Gilded Suspension Bridge five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line"
+  },
+  {
+   "room": "map:13362",
+   "frame": "space:ost-in-edhil",
+   "at": [
+    283.0,
+    -202.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Coruscate Hall five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line"
+  },
+  {
+   "room": "map:13363",
+   "frame": "space:ost-in-edhil",
+   "at": [
+    284.0,
+    -202.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Gemstone Works five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line"
+  },
+  {
+   "room": "map:13364",
+   "frame": "space:ost-in-edhil",
+   "at": [
+    283.0,
+    -201.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Coruscate Hall Steps five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line"
+  },
+  {
+   "room": "map:13365",
+   "frame": "space:ost-in-edhil",
+   "at": [
+    283.0,
+    -200.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Coruscate Hall five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line"
+  },
+  {
+   "room": "map:13366",
+   "frame": "space:ost-in-edhil",
+   "at": [
+    284.0,
+    -200.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Glass Works five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line"
+  },
+  {
+   "room": "map:13367",
+   "frame": "space:ost-in-edhil",
+   "at": [
+    282.0,
+    -200.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Gilded Suspension Bridge five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line"
+  },
+  {
+   "room": "map:13368",
+   "frame": "space:ost-in-edhil",
+   "at": [
+    281.0,
+    -200.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Candescence Hall five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line"
+  },
+  {
+   "room": "map:13369",
+   "frame": "space:ost-in-edhil",
+   "at": [
+    280.0,
+    -200.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Metal Works five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line"
+  },
+  {
+   "room": "map:13370",
+   "frame": "space:ost-in-edhil",
+   "at": [
+    281.0,
+    -201.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Candescence Hall Steps five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line"
+  },
+  {
+   "room": "map:13371",
+   "frame": "space:ost-in-edhil",
+   "at": [
+    281.0,
+    -199.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Stately Concourse five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line"
+  },
+  {
+   "room": "map:13372",
+   "frame": "space:ost-in-edhil",
+   "at": [
+    281.0,
+    -198.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Along a Resplendent Corridor five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line"
+  },
+  {
+   "room": "map:13373",
+   "frame": "space:ost-in-edhil",
+   "at": [
+    280.0,
+    -198.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Regal Repository five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line"
+  },
+  {
+   "room": "map:13374",
+   "frame": "space:ost-in-edhil",
+   "at": [
+    281.0,
+    -197.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Cylindrical Stairwell five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line"
+  },
+  {
+   "room": "map:13386",
+   "frame": "space:ost-in-edhil",
+   "fields": {
+    "elevation": 4.0
+   },
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": the water of Fluvial Aqueduct stands 4.0 over its storey, two steps under the raised banks at 4.6; its place is unchanged. Undo: drop this line"
+  },
+  {
+   "room": "map:13381",
+   "frame": "space:ost-in-edhil",
+   "fields": {
+    "elevation": 4.0
+   },
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": the water of Fluvial Aqueduct stands 4.0 over its storey, two steps under the raised banks at 4.6; its place is unchanged. Undo: drop this line"
+  },
+  {
+   "room": "map:13382",
+   "frame": "space:ost-in-edhil",
+   "fields": {
+    "elevation": 4.0
+   },
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": the water of room 13382 stands 4.0 over its storey, two steps under the raised banks at 4.6; its place is unchanged. Undo: drop this line"
+  },
+  {
+   "room": "map:13383",
+   "frame": "space:ost-in-edhil",
+   "fields": {
+    "elevation": 4.0
+   },
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": the water of room 13383 stands 4.0 over its storey, two steps under the raised banks at 4.6; its place is unchanged. Undo: drop this line"
+  }
+ ]
+}

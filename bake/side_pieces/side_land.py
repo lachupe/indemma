@@ -23,7 +23,7 @@ A way out of a house whose pad is laid on the land (surface.json `house_pads`, F
 door's secret: the pad stays level (pads_mask()) and the slope begins past
 its rim, at the gentlest of DOOR_GRADES the ground before the door has the length for.
 
-Nothing here reads or writes a file but `apply()`, which takes the stage's folder; the rest are pure functions over numpy arrays (tests/test_side_land.py).
+Nothing here reads or writes a file but `apply()`, `ways_of_folder()` and `write_taken()`, which take the stage's folder or a path; the rest are pure functions over numpy arrays (tests/test_side_land.py).
 """
 from __future__ import annotations
 
@@ -100,7 +100,7 @@ def class_reason(edge, pads=None):
 def walked_ways(edges, sides, plates, names=None, stairs=(), walks=None, pads=None):
     """The walked ways and the exempt ones: ([way], Counter of exempt reasons). A way is {key, a, b, cx, cy, ax, ay, water, made}: its centre on
     the side (world units, room centres at cell * CELL), the unit axis from a to b, whether one end is water, whether it is a made way (a ROAD room or
-    words that name a road, trail, path, stair...). `plates`: surface.json's plates (`c` in cells); `sides`: sides.json's sides (an entrance's `at`
+    words that name a road, trail, path, stair...). `plates`: surface.json's plates (`c` in cells); `sides`: the side plan's sides or taken_of() them (an entrance's `at`
     is the way's centre); `names`: room id -> (name, terrain[, words]), for the made test and a flight's reason (CLIMB, BUILT, BLOCKED): the way's
     `climb` (the climb word, "" for none) and `built`; a way the words call sheer or blocked is exempt ("blocked by words"). `stairs`: the
     pairs (a, b) a socket's fit check laid a stair on (surface.json `sockets`, bake/sockets/socket_fit.py stairs(); the user, 2026-11-15, Weathertop's
@@ -649,10 +649,36 @@ def faults(land, ways):
     return [w["key"] for w, breaks in zip(ways, broken.tolist(), strict=True) if breaks]
 
 
+TAKEN = "land_sides.json"
+
+
+def taken_of(sides):
+    """What walked_ways() takes of a side plan's `sides`: {edge key: its secret, its plate frame, its entrance's place and state}, no row for a side it
+    takes nothing of. A field walked_ways() reads of a side stands here too."""
+    out = {}
+    for key, record in sides.items():
+        row, entrance = {}, record.get("entrance")
+        if record.get("secret"):
+            row["secret"] = True
+        if record.get("frame") == "plate":
+            row["frame"] = "plate"
+        if entrance:
+            row["entrance"] = {"at": entrance["at"], "state": entrance.get("state")}
+        if row:
+            out[key] = row
+    return out
+
+
+def write_taken(path, sides):
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump({"sides": taken_of(sides)}, handle, separators=(",", ":"), sort_keys=True)
+
+
 def ways_of_folder(world, map_path=None):
-    """The walked ways of a world folder (edges.json.gz, sides.json, surface.json's plates; the map for the rooms' names and terrains when given)."""
+    """The walked ways of a world folder (edges.json.gz, the side plan's land_sides.json, surface.json's plates; the map for the rooms'
+    names and terrains when given)."""
     edges = world.parsed("edges.json.gz")["edges"]
-    sides = world.load("sides.json")["sides"] if world.exists("sides.json") else {}
+    sides = world.load(TAKEN)["sides"] if world.exists(TAKEN) else {}
     surface = world.load("surface.json")
     names = {}
     if map_path:

@@ -921,22 +921,6 @@ static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogu
 		holder.set_meta("pillar_parts", parts)
 		stand_parts(holder, room, parts, parts[0].get_aabb().end.y + parts[1].get_aabb().end.y + parts[2].get_aabb().end.y)
 		return null
-	if room.wall_kit.is_empty() or WallKits.base(room.wall_kit) != room.masonry or not WallKits.has_piece(room.wall_kit, "pillar"):
-		return null
-	var mesh: Mesh = CaveKit.mesh("pillar", room.masonry, room.wall_kit, OverlayKeys.stable_key(catalogue, room.id))
-	if mesh == null:
-		return null
-	for child: Node in holder.get_children():
-		holder.remove_child(child)
-		child.free()
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	node.material_override = Palette.loose(room.kit_material(mesh))
-	node.scale = Vector3(0.85, 1.0, 0.85)
-	node.position = Vector3(-mesh.get_aabb().get_center().x * 0.85, -mesh.get_aabb().position.y, -mesh.get_aabb().get_center().z * 0.85)
-	holder.add_child(node)
-	holder.set_meta("extent", extent_of(holder))
-	holder.set_meta("bed", BED_STONE)
 	return null
 
 static func pillar_parts_of(room: MapRoomView, catalogue: MapCatalogue) -> Array[Mesh]:
@@ -1434,7 +1418,7 @@ static func redress(room: MapRoomView, id: int, children: Array[int], spec: Dict
 	if room.sky == BakedRooms.UNDERGROUND:
 		RenderLayers.set_rock(holder, true)
 	if room.has_meta(IceCoat.META):
-		IceCoat._coat_under(holder, IceCoat.material(float(room.get_meta(IceCoat.META))))
+		IceCoat.coat_under(holder, IceCoat.material(float(room.get_meta(IceCoat.META))))
 	MaterialLibrary.keep_under(holder)
 	return true
 
@@ -1517,12 +1501,12 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 		var of_walls: bool = bool(piece.get("of_walls", false)) and room.in_rock() and WallKits.packs().has(room.masonry) \
 			and CaveKit.mesh("wall", room.masonry, room.wall_kit) != null
 		var keep_emission: bool = TypedRead.flag(model, "keep_emission")
-		var land_skin: ShaderMaterial = LandRock.skin_of(LandRock.under(room)) if TypedRead.flag(model, "land_rock") else null
+		var land_skin: ShaderMaterial = LandRock.skin_for(model, room)
 		for surface: int in range(mesh.get_surface_count()):
 			var source := mesh.surface_get_material(surface) as StandardMaterial3D
 			if keep_emission and source != null and source.emission_enabled:
 				continue
-			if land_skin != null:
+			if land_skin != null and LandRock.wears(model, source):
 				node.set_surface_override_material(surface, land_skin)
 				continue
 			if of_walls:
@@ -1538,9 +1522,9 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 				var worn := node.get_surface_override_material(surface) as ShaderMaterial
 				if worn != null:
 					node.set_surface_override_material(surface, Palette.loose(worn))
-	if model.has("jewel_sockets") and not ModelMeshes.is_stand_in(mesh):
-		const JewelFruit = preload("res://src/runtime/rooms/jewel_fruit.gd")
-		JewelFruit.hang(node, name, TypedRead.arr(model, "jewel_sockets"))
+	if model.has("water") and not ModelMeshes.is_stand_in(mesh):
+		const ModelWater = preload("res://src/runtime/render/model_water.gd")
+		ModelWater.fill(node, name, TypedRead.dict(model, "water"))
 	var burns: Variant = FIRE_PIECES.get(name, model.get("fire"))
 	if burns is Dictionary and not PropLooks.unlit(item_state):
 		var box: AABB = mesh.get_aabb()

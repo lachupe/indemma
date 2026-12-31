@@ -15,6 +15,8 @@ const RETIRE_WARNING: String = ("Retiring costs thirty days of rent at once and 
 	+ "character from being deleted and allows a reroll, a practice reset or an age reset, which must be taken "
 	+ "before leaving retirement (help retire).")
 
+signal quit_pressed
+
 ## Retiring costs thirty days of rent at once (help retire).
 const RETIRE_DAYS: int = 30
 var keeper: String = ""
@@ -22,6 +24,7 @@ var offer_button := small_button("Offer")
 ## Named for its outcome (FEAT.431): renting ends the session, as Log off's does.
 var rent_button := small_button("Rent and log off", HudStyle.SMALL_SIZE, &"primary")
 var retire_button := small_button("Retire")
+var quit_button := small_button("Quit now", HudStyle.SMALL_SIZE, &"danger")
 var quote := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
 ## The rent per day as coins (FEAT.185), right under the quote's words.
 var rent_money := MoneyView.new()
@@ -61,6 +64,8 @@ func _init() -> void:
 	rent_button.pressed.connect(func() -> void: ask_first("inn.rent"))
 	retire_button.name = "RetireButton"
 	retire_button.pressed.connect(func() -> void: ask_first("inn.retire"))
+	quit_button.name = "QuitButton"
+	quit_button.pressed.connect(func() -> void: quit_pressed.emit())
 	confirm.name = "Confirm"
 	confirm.visible = false
 	confirm_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -73,14 +78,14 @@ func _init() -> void:
 		confirm.visible = false
 		confirming = "")
 	action_foot = add_footer([retire_button, offer_button, rent_button, confirm_no, confirm_yes] as Array[Button],
-		[inn_receipt] as Array[Control])
+		[inn_receipt] as Array[Control], [quit_button] as Array[Button])
 	confirm.visibility_changed.connect(show_foot)
 	show_foot()
 
-## The foot's buttons: the inn's three, or the confirmation's two while it asks (guide 8.6).
 func show_foot() -> void:
 	for button: Button in [retire_button, offer_button, rent_button]:
 		button.visible = not confirm.visible and (state == null or state.supported)
+	quit_button.visible = not confirm.visible
 	confirm_no.visible = confirm.visible
 	confirm_yes.visible = confirm.visible
 

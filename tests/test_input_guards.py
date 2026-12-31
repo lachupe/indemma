@@ -98,6 +98,7 @@ NOT_INPUT_GUARDS = {
     "bake.land.knowledge:load_layer": "reads step 1t's terrain facts and step 1m's masks in the store, made earlier in the release",
     "bake.land.knowledge:load_relief": "reads step 1r's relief piece in the store, made earlier in the release",
     "bake.land.land_stage:land_stage": "the ground and heights pictures of this run disagree, an output check",
+    "bake.land.solve_regions:_all_solved": "a room that its own block's window never solved, an output check",
     "bake.land.heights_step:trial": "the solve stood a room off storey 0, an output check",
     "bake.land.read_stage:settle_of": "reads the settle step's output of this run",
     "bake.land.read_stage:read_stage": "the recipe's sources on this machine: tools/preflight.py map-bound and the store check own them",

@@ -33,11 +33,11 @@ func run() -> void:
 		"the portrait is a square about 97 at 880 high, its circle larger than the old 66: %s" % frame.portrait.size)
 	check(frame.size.y <= 110.0, "the frame stays about 96 high: %.0f" % frame.size.y)
 	check(is_equal_approx(frame.hp.size.y, UnitFrame.HERO_HP) and is_equal_approx(frame.mana.size.y, UnitFrame.HERO_THIN)
-		and is_equal_approx(frame.moves.size.y, UnitFrame.HERO_THIN), "hit points 17 high, mana and moves 9")
+		and is_equal_approx(frame.moves.size.y, UnitFrame.HERO_THIN), "hit points 17 high, mana and moves 13 for their figures")
 	check(frame.hp.size.x >= 220.0 and frame.mana.size.x == frame.hp.size.x and frame.moves.size.x == frame.hp.size.x,
 		"the three tracks are long and as long as one another: %.0f" % frame.hp.size.x)
-	check(frame.hp.centred and frame.hp.show_text and not frame.mana.show_text and not frame.moves.show_text,
-		"the figures stand in the hit-point track only; no written headings")
+	check(frame.hp.centred and frame.hp.show_text and frame.mana.centred and frame.mana.show_text and frame.moves.centred and frame.moves.show_text,
+		"each track has its figures in it; no written headings")
 	check(frame.hp.segments == UnitFrame.SEGMENTS and frame.mana.segments == UnitFrame.SEGMENTS, "the tracks are segmented")
 	var effects: Rect2 = frame.effects_rect()
 	check(effects.position.y >= frame.moves.get_rect().end.y and effects.position.x < frame.hp.position.x

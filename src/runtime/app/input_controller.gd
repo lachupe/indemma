@@ -175,13 +175,13 @@ func presses_of() -> KeyPresses:
 	presses.bindings = bindings()
 	return presses
 
-## Who has the keyboard: the top-most dialog and the text field with the caret, as one word. A change while keys are
-## held ends them (watch_holds()).
 func keyboard_owner() -> String:
 	var top: Control = DialogStack.top(ports.ui.viewport().get_tree())
 	var focused: Control = ports.ui.viewport().gui_get_focus_owner()
 	var field: bool = focused is LineEdit or focused is TextEdit
-	return "%d/%d" % [top.get_instance_id() if top != null else 0, focused.get_instance_id() if field else 0]
+	var window: Window = Window.get_focused_window()
+	return "%d/%d/%d" % [top.get_instance_id() if top != null else 0, focused.get_instance_id() if field else 0,
+		window.get_instance_id() if window != null else 0]
 
 ## Every held key let go as cancelled (FEAT.478): the window lost the keyboard, the link went down. Each Hold's end
 ## runs once, told it was cut off; `release:` bindings run (Alt's: the ghost home); nothing collected fires.
@@ -312,7 +312,6 @@ func developer_window(args: String) -> String:
 		_: return "mobs or collector"
 	return ""
 
-## #target next|prev|ally|friend|kind|label|a|b|c|clear: the fight's pick, in MUME's order; a label's figure.
 func target(args: String) -> String:
 	var targets: TargetState = ports.ui.combat.targets if ports.ui.combat != null else null
 	var bar: TargetBar = ports.ui.hud.target if ports.ui.hud != null else null
@@ -323,7 +322,6 @@ func target(args: String) -> String:
 		"next": targets.cycle()
 		"prev", "previous": targets.cycle(-1)
 		"ally": targets.cycle(1, true)
-		"friend": targets.cycle_friends()
 		"kind": targets.cycle_kind()
 		"clear": targets.select(-1)
 		"label":
@@ -332,7 +330,7 @@ func target(args: String) -> String:
 		"a", "b", "c":
 			if bar != null:
 				bar.press_target(which)
-		_: return "next, prev, ally, friend, kind, label, a, b, c, clear or a figure's word"
+		_: return "next, prev, ally, kind, label, a, b, c, clear or a figure's word"
 	return ""
 
 ## #assist: what the Assist button does, on the ally picked.
@@ -389,8 +387,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not button.pressed:
 		if _context_button == button.button_index:
 			_context_button = MOUSE_BUTTON_NONE
-			if ports.body.first_person() and not ports.body.look.looking and not ports.ui.hud.map_large:
-				room_menu.show_room_context(button.position)
+			if ports.body.first_person() and not ports.ui.hud.map_large:
+				room_menu.click_world(button.position)
 			ports.ui.viewport().set_input_as_handled()
 		return
 	if _aiming and button.button_index == MOUSE_BUTTON_LEFT:
@@ -404,7 +402,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if ports.body.first_person() and ports.ui.hud.map_large:
 			ports.ui.viewport().set_input_as_handled()
 			return
-		if ports.body.first_person() and role == MOUSE_BUTTON_RIGHT and not ports.body.look.looking:
+		if ports.body.first_person() and role == MOUSE_BUTTON_RIGHT:
 			_context_button = button.button_index
 			ports.ui.viewport().set_input_as_handled()
 			return

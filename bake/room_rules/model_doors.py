@@ -91,7 +91,7 @@ class Faces:
         other = e.get("b") if e.get("a") == room else e.get("a")
         for r, s in ((room, side), (other, BACK.get(side, ""))):
             house = self.house.get(r)
-            if r in self.models and house and s in SIDES:
+            if r in self.models and house and s in SIDES and r in house.get("house_stands", house["rooms"]):
                 front = house.get("front") or {}
                 if r == room and other in house["rooms"]:
                     named = "inside"

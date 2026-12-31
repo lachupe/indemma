@@ -353,7 +353,7 @@ func run() -> void:
 	app.thing_card.take_figure(ORC, verb_of(app.thing_card.figure_verbs(ORC), &"examine"))
 	await orc_reply()
 	check(not popup.as_doll and not popup.doll.visible and not popup.gear_head.visible, "another figure opens on the list again; no gear, no Doll button")
-	check(popup.up() and popup.title.text == "A big orc" and popup.condition_line.text == "The big orc is in an excellent condition."
+	check(popup.up() and popup.title.text == "A big orc" and popup.condition_line.text == "The big orc is in an excellent condition." and popup.description_line.text == "A big, ugly orc with yellow teeth."
 		and item_lines().is_empty(), "a creature's card: its name, its condition line, no gear: %s / %s" % [popup.title.text, popup.condition_line.text])
 	# No timer: it stays however long the pointer is away.
 	popup.step(1000.0)
@@ -382,9 +382,7 @@ func run() -> void:
 	check(ask != null, "Ask is among the buttons")
 	var say: Button = popup.actions.get_node_or_null("say") as Button
 	check(say != null and not say.disabled, "Say is a button")
-	var friend: Button = popup.foot.get_node_or_null("mark_friend") as Button
-	check(friend != null and popup.actions.get_node_or_null("mark_friend") == null,
-		"the marks stand in the foot, not by the subject (FEAT.437): %s" % [popup.foot.get_children().map(func(n: Node) -> String: return str(n.name))])
+	check(popup.actions.get_node_or_null("mark_friend") == null, "no friend mark is offered")
 	check(popup.condition_line.get_parent() == popup.column and popup.stats_box.get_parent() == popup.info
 		and popup.stats_box.get_index() < popup.description_line.get_index(),
 		"the condition on the left, the facts then the prose in the info bar")
@@ -396,9 +394,6 @@ func run() -> void:
 	check(not popup.stacked and popup.actions.get_parent() == popup.info and popup.info.get_parent() == popup.body
 		and popup.info.size_flags_horizontal == Control.SIZE_EXPAND_FILL and popup.info.get_index() > popup.column.get_index(),
 		"and beside it again where there is room, the info bar taking the width the card gains")
-	if friend != null:
-		friend.pressed.emit()
-		check(app.thing_card.friends.mark_of("a big orc") == FriendRules.FRIEND, "a mark button does what the menu item did")
 	# FEAT.58 step 2, Consider: a button only, never sent by itself; MUME's verdict stands under the health.
 	var order: PackedStringArray = []
 	for child: Node in popup.actions.get_children():
@@ -432,6 +427,34 @@ func run() -> void:
 	mud(PROMPT, true)
 	await settle(1)
 	check(popup.consider_line.text == "Consider: …", "an object's text is no verdict")
+	var asked: CommandPress = popup.considering
+	asked.lines[0].state = CommandLine.REFUSED
+	asked.lines[0].answer = ["They aren't here."]
+	asked.changed.emit()
+	check(popup.consider_line.text == "Consider: They aren't here.", "a refused Consider ends with MUME's words: %s" % popup.consider_line.text)
+	consider.pressed.emit()
+	asked = popup.considering
+	asked.lines[0].state = CommandLine.UNCLEAR
+	asked.changed.emit()
+	check(popup.consider_line.text.contains("No clear answer"), "and one without a clear answer says so: %s" % popup.consider_line.text)
+	consider.pressed.emit()
+	asked = popup.considering
+	asked.lines[0].state = CommandLine.DONE
+	asked.lines[0].ground = CommandLine.BY_ORDER
+	asked.changed.emit()
+	link.feed([ProtocolFrames.char_consider("some-luck", 5, "You would need some luck!", {"target": "orc"})])
+	check(popup.consider_line.text == "Consider: You would need some luck!", "a verdict just after its command's end is shown: %s" % popup.consider_line.text)
+	consider.pressed.emit()
+	asked = popup.considering
+	asked.lines[0].state = CommandLine.DONE
+	asked.lines[0].ground = CommandLine.BY_ORDER
+	asked.changed.emit()
+	link.feed([ProtocolFrames.char_consider("easy", 1, "A troll is easy.", {"target": "troll"})])
+	check(not popup.consider_line.text.contains("troll"), "a typed consider of another figure is not shown here: %s" % popup.consider_line.text)
+	consider.pressed.emit()
+	mud(PROMPT, true)
+	mud(PROMPT, true)
+	mud(PROMPT, true)
 	popup.close()
 	check(popup.consider_line.text == "Consider: …" and not popup.up(), "(closed while waiting)")
 
@@ -509,7 +532,7 @@ func run() -> void:
 	mud(PROMPT, true)
 	var keeper_first: Array[Dictionary] = SubjectVerbs.keeper(["shopkeeper"] as Array[String])
 	keeper_first.append_array(SubjectVerbs.mount("pony"))
-	var ordered: Array[Dictionary] = SubjectVerbs.figure({"name": "a pony"}, "pony", [], "", "", true, keeper_first)
+	var ordered: Array[Dictionary] = SubjectVerbs.figure({"name": "a pony"}, "pony", [], true, keeper_first)
 	check(ordered[0]["id"] == &"trade" and ordered[1]["id"] == &"lead" and ordered[2]["id"] == &"ride", "after a keeper's verbs: %s" % [ordered.map(func(v: Dictionary) -> String: return str(v["id"]))])
 	check(not bool(SubjectVerbs.mount("pony", false)[0]["enabled"]) and not bool(SubjectVerbs.mount("")[1]["enabled"]),
 		"off while observing, or with no sure word")

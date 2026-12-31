@@ -79,6 +79,10 @@ class SpellSoundsTable(unittest.TestCase):
             self.assertEqual(heard, 'spell.lost.' + effect)
             self.assertTrue(playable(self.sounds, heard))
 
+    def test_the_other_running_ward_spells_sound_when_they_end(self):
+        for effect, sound in (('strength', 'spell.lost.armour'), ('shroud', 'spell.lost.shield')):
+            self.assertEqual(heard_on(self.table, 'effect.spell.lost.' + effect), sound)
+
     def test_the_cure_spells_have_two_takes_each(self):
         for spell in ('cure_light', 'cure_serious', 'cure_critic', 'heal'):
             self.assertEqual(len(self.sounds['spell.' + spell]['files']), 2, spell)

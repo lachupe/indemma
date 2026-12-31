@@ -24,6 +24,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/friends_fight_smoke.gd
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const Keys = preload("res://tests/hud_keys_support.gd")
 
 var failed: bool = false
@@ -78,6 +79,7 @@ func check(condition: bool, message: String) -> void:
 
 func record(text: String) -> bool:
 	sent.append(text)
+	Answers.enrol(text)
 	return true
 
 func say(package: String, payload: Variant) -> void:
@@ -86,7 +88,7 @@ func say(package: String, payload: Variant) -> void:
 	bar.refresh()
 
 func answered() -> void:
-	bar.pending.clear()
+	Answers.answer(bar)
 	bar.refresh()
 
 ## A chord pressed: the command it is bound to, done; what it sent.
@@ -489,7 +491,8 @@ func calling() -> void:
 	check(bar.visible and bar.has_company(), "in a fight with company the list of calls can be opened")
 	await settle(3)
 	var band: float = hud.bars.size.x
-	check(hud.fight_row.get_combined_minimum_size().x <= band, "the fight row fits its band at 1366: %.0f of %.0f" % [hud.fight_row.get_combined_minimum_size().x, band])
+	var needed: float = hud.fight_row.get_combined_minimum_size().x
+	check(needed < band or is_equal_approx(needed, band), "the fight row fits its band at 1366: %.0f of %.0f" % [hud.fight_row.get_combined_minimum_size().x, band])
 	var expected: Dictionary = {"flee": "emote says : FLEE", "rescue": "emote says : RESCUE", "disengage": "emote says : DISENGAGE",
 		"wait": "emote says : wait", "ride": "emote says : ride"}
 	# By the list.

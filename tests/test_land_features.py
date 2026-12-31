@@ -38,7 +38,7 @@ def entry(kind, side, trust='sure', source='reading', **kw):
 
 
 class Synthetic(unittest.TestCase):
-    def build(self, rooms, read=(), use_candidates=True, side_facts=None):
+    def build(self, rooms, read=(), use_candidates=True, side_facts=None, slopes=None):
         """rooms: {id: (exits, [entries], desc)}"""
         cat = {'schema': 1, 'counts': {}, 'rooms': {'k%d' % i: {'id': i, 'name': 'R%d' % i, 'features': es}
                                                     for i, (_x, es, _d) in rooms.items()}}
@@ -46,7 +46,7 @@ class Synthetic(unittest.TestCase):
             json.dump(cat, fh)
         try:
             mm = {i: room(x, d) for i, (x, _e, d) in rooms.items()}
-            return lf.build('unused.xml', fh.name, side_facts, mm=mm, read=set(read), use_candidates=use_candidates, canyons=set())
+            return lf.build('unused.xml', fh.name, side_facts, mm=mm, read=set(read), use_candidates=use_candidates, canyons=set(), slopes=slopes)
         finally:
             os.unlink(fh.name)
 
@@ -77,6 +77,11 @@ class Synthetic(unittest.TestCase):
         sides = {'1': {'e': {'way': 'up', 'height': 6.0}}}
         self.assertEqual(lf.merge_walls(sides, {'1': {'e': {'way': 'down'}, 'w': {'way': 'up'}}}), 1)
         self.assertEqual(sides['1']['e']['way'], 'up')
+
+    def test_a_hand_slope_owns_its_side(self):
+        features = [entry('cliff', 'east', way='up', size={'h': 9.6}), entry('cliff', 'north', way='up', size={'h': 9.6})]
+        out = self.build({1: ({'d': [2]}, features, '')}, slopes={'1': {'e': 'made'}})
+        self.assertEqual(sorted(out['walls']['1']), ['n'])
 
     def test_walk_wins(self):
         out = self.build({1: ({'w': [2]}, [entry('cliff', 'west', way='up', quote='a peak looms')], 'A peak looms west.'),

@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const Keys = preload("res://tests/hud_keys_support.gd")
 
 var failed: bool = false
@@ -38,6 +39,7 @@ func _initialize() -> void:
 
 func record(text: String) -> bool:
 	sent.append(text)
+	Answers.enrol(text)
 	return true
 
 func say(package: String, payload: Variant) -> void:
@@ -69,7 +71,7 @@ func hurt() -> Array[String]:
 
 func run_rescue(args: String) -> Array[String]:
 	sent.clear()
-	bar.pending.clear()
+	Answers.answer(bar)
 	Keys.dispatch(hud, "#rescue" if args.is_empty() else "#rescue " + args)
 	return sent.duplicate()
 

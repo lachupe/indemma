@@ -41,7 +41,7 @@ OBSERVATORY = {
 MAIN_BOX = (-1.15, 0.44, -1.65, 2.65, 2.25, 0.95)
 VERANDA_FRONT = 1.66
 MAIN_ROOFS = (
-    {"room": "103727", "rect": (0.45, -1.65, 2.65, VERANDA_FRONT), "out": 0.25, "eave": 2.22, "ridge": 3.85, "along_x": True, "ends": {"east": ("103727", "north")}},
+    {"room": "103727", "rect": (0.45, -1.65, 2.65, VERANDA_FRONT), "out": 0.25, "eave": 2.22, "ridge": 3.85, "along_x": True, "ends": {"east": ("103727", "east")}},
     {"room": "8047", "rect": (-1.15, -1.65, 0.45, -0.8), "out": 0.13, "eave": 2.22, "ridge": 2.72, "along_x": True, "ends": {"west": ("8047", "west")}},
     {"room": "8047", "rect": (-1.15, 0.8, 0.45, VERANDA_FRONT), "out": 0.13, "eave": 2.22, "ridge": 2.72, "along_x": True, "ends": {"west": ("8047", "west")}},
 )
@@ -86,7 +86,7 @@ WEST_BALCONY = (-3.0, 1.17, -0.62, -2.85, 1.26, 0.14)
 EAST_GARDEN = (2.50, 0.36, 1.15, 5.10, 0.54, 1.72)
 WEST_GARDEN = (-2.85, 0.36, 0.95, -1.05, 0.52, 1.72)
 PARAPETS = ((-2.9, 0.36, 1.72, -2.51, 0.56, 1.98), (-1.49, 0.36, 1.72, 5.2, 0.56, 1.98))
-BRIDGE = {"x": -2.0, "half": 0.44, "z0": 1.85, "z1": 11.55, "end": 0.42, "rise": 1.25, "crown_thick": 0.36, "end_thick": 0.92}
+BRIDGE = {"x": -2.0, "half": 0.44, "z0": 1.85, "z1": 14.4, "end": 0.42, "rise": 1.25, "crown_thick": 0.36, "end_thick": 0.92}
 TREES = (
     {"kind": "pine", "at": (-2.65, -2.05), "foot": 0.36, "low": 0.44, "reach": 0.48, "top": 1.89},
     {"kind": "broad", "at": (-1.45, -2.85), "foot": 0.0, "low": 0.85, "reach": 0.55, "top": 2.50, "tone": halls.OAK},

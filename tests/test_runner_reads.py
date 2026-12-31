@@ -20,7 +20,7 @@ OWN = "its own records, spools and settings"
 MACHINERY = {
     "bake/shared/data_sums.py": {name: "the data sum recorder and cache validation" for name in ("_file_sha", "files_under", "holds", "list_sha", "read_sha")},
     "bake/shared/code_ran.py": dict({name: CODE for name in (
-        "Run._join_spool", "Run.code", "Run.hand_up", "_close", "_differs", "_held", "_parsed", "_spool", "source_stamp", "_sum_of",
+        "Run._join_spool", "Run.code", "_close", "_differs", "_joined", "_load", "_parsed", "_spool", "source_stamp", "_sum_of",
         "_guard_lines", "path_of", "runner_files", "sums")}, source_cache=OWN, _opened="the import data recorder: it looks only at a file its caller opened"),
     "bake/shared/manifest.py": {name: CODE for name in (
         "_accessors", "code_sha", "_gd_autoloads", "_gd_boot", "_gd_classes", "_kernel_names", "_parse",
@@ -37,6 +37,8 @@ MACHINERY = {
         "Recording._take_spool", "Recording.add", "Recording.adopt", "Recording.moved", "Recording.reads", "_append", "_imports_from",
         "digest", "file_sha")},
     "bake/shared/step_record.py": dict({name: OWN for name in ("_append", "_children", "begin.write", "tool_file")},
+                                       _seqs="the step's own bookkeeping: which piece kinds moved, no output follows it",
+                                       _ask_row="a question's own record and its answer's sum: the runner asks it again (bake/step_asks.py)",
                                        **{name: CODE for name in ("entry_file", "main")}),
     "bake/shared/step_rows.py": {"read": "bake/folders.json: which code is whose"},
     "bake/shared/write_claims.py": {name: "the note of what a step's processes write: no output follows it" for name in ("_note", "Claims.__init__")},

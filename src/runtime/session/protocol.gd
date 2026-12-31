@@ -99,6 +99,7 @@ const MMAPPER_COMBAT_EVENT: String = "MMapper.Combat.Event"
 ## A message on the group's channel (ARCH.8 slice 6): {speaker ("you" for the player), text (what was said), line (the whole line)} --
 ## an event, never replayed. Read by GroupCalls; Session.State `packages` lists it.
 const MMAPPER_COMM_GROUP: String = "MMapper.Comm.Group"
+const MMAPPER_COMMAND_STATE: String = "MMapper.Command.State"
 
 const MMAPPER_GUILD_PRACTISED: String = "MMapper.Guild.Practised"
 const MMAPPER_GUILD_TEACHER: String = "MMapper.Guild.Teacher"
@@ -124,6 +125,8 @@ const MMAPPER_LOG_RULE_SAVED: String = "MMapper.Log.RuleSaved"
 const MMAPPER_LOG_EXPLAINED: String = "MMapper.Log.Explained"
 
 const MMAPPER_MAP_POSITION: String = "MMapper.Map.Position"
+
+const MMAPPER_QUESTION_STATE: String = "MMapper.Question.State"
 
 const MMAPPER_ROOM_CONTAINER: String = "MMapper.Room.Container"
 const MMAPPER_ROOM_CONTENTS: String = "MMapper.Room.Contents"
@@ -202,7 +205,9 @@ const SUBSCRIBE_MMAPPER_ACCOUNT: String = "MMapper.Account 1"
 ## For MMapper.Input.Reply, the answer to a quiet command; sending one needs no subscription.
 const SUBSCRIBE_MMAPPER_INPUT: String = "MMapper.Input 1"
 const SUBSCRIBE_MMAPPER_LOG: String = "MMapper.Log 1"
+const SUBSCRIBE_MMAPPER_COMMAND: String = "MMapper.Command 1"
 const SUBSCRIBE_MMAPPER_COMM: String = "MMapper.Comm 1"
+const SUBSCRIBE_MMAPPER_QUESTION: String = "MMapper.Question 1"
 
 # -- Wire words: the strings MMapper's enums go out as (src/frontend/protocol_vocab.json, "enums" and "xml_tags"). --
 # tests/protocol_smoke.gd holds each to the vocabulary file; a word MMapper renames fails there, not in play.
@@ -249,4 +254,4 @@ static func room_id_of(fields: Dictionary) -> String:
 	return str(int(raw)) if raw is float or raw is int else str(raw) if raw is String else ""
 
 static func cut_short(payload: Dictionary) -> bool:
-	return payload.get("complete", true) == false
+	return is_same(payload.get("complete", true), false)

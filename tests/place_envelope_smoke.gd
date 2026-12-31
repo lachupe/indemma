@@ -80,6 +80,7 @@ static func made_up_overlay() -> Dictionary:
 func run() -> void:
 	fast_rooms_off() # a whole explorer load with the band body off.
 	check_builder()
+	check_shell_takes_over()
 	check_surround()
 	check_schema()
 	await check_explorer()
@@ -146,7 +147,8 @@ func check_builder() -> void:
 		up = up and (points[i + 1] - points[i]).cross(points[i + 2] - points[i]).y <= 0.0
 	check(over == 0, "No face of the apron lies over a room's rectangle, the tunnel's or the cavern's: %d do" % over)
 	check(up, "Every face of the apron faces up")
-	check(near_rooms_not_of_it(points, [TUNNEL], group) == 0, "The apron lies round the cavern's own rooms, stopping short of the tunnel's: %d points do not" % near_rooms_not_of_it(points, [TUNNEL], group))
+	var near_tunnel: int = near_rooms_not_of_it(points, [TUNNEL], group)
+	check(near_tunnel == 0, "The apron lies round the cavern's own rooms, stopping short of the tunnel's: %d points do not" % near_tunnel)
 	var brighter: int = 0
 	var at_reach: int = 0
 	var farthest_rim: float = 0.0
@@ -228,6 +230,16 @@ func check_builder() -> void:
 	check_straight_lines(plan, made)
 	check_brows()
 	check(not ((made["track"] as Dictionary)["points"] as PackedVector3Array).is_empty(), "A trodden track across the floor")
+
+func check_shell_takes_over() -> void:
+	var store := TileStore.new()
+	store.owned[ORDER[0]] = true
+	var catalogue := MapCatalogue.new()
+	catalogue.set_meta(TileStore.SHELL_META, store)
+	var made: Dictionary = PlaceEnvelopeShell.make(PlaceEnvelopeShell.fit(plan_of(true), catalogue, "cave", ORDER, Vector3i.ZERO))
+	var sheet: PackedVector3Array = made["points"]
+	check(sheet.is_empty() and (made["canopy"] as Dictionary).is_empty() and (made["brows"] as Dictionary).is_empty()
+		and (made["pieces"] as Dictionary).is_empty(), "A place the shell draws keeps no sheet, canopy, brow or dressing of its own")
 
 func check_tall_canopy(plan: Dictionary) -> void:
 	var spec := {"hand": [{"prop": "statue:dwarven_stalagmite"}]}
@@ -345,6 +357,25 @@ func check_brows() -> void:
 		if point.z < -16.0 - 1.5 or point.z > 1.5:
 			ends = minf(ends, point.y)
 	check(ends < 1.0, "and comes down past the side's ends: %.2f" % ends)
+
+	var kept_rect: Rect2 = group[ORDER.find("13")]["rect"]
+	var beside := Rect2(kept_rect.position - Vector2(0.0, kept_rect.size.y), kept_rect.size)
+	var outside_rooms: Array[Rect2] = [TUNNEL, beside]
+	plan["others"] = outside_rooms
+	var stopped: PackedVector3Array = PlaceEnvelope.brows_of(plan, group, PlaceEnvelope.noise_of(plan))["points"]
+	var within: int = 0
+	var reached: float = INF
+	var open_end: float = INF
+	for point: Vector3 in stopped:
+		if beside.grow(-0.05).has_point(Vector2(point.x, point.z)):
+			within += 1
+		reached = minf(reached, point.z)
+		if point.z > kept_rect.end.y + 1.5:
+			open_end = minf(open_end, point.y)
+	check(within == 0, "The rock never runs past its side's end into a room that is not of the place: %d vertices inside it" % within)
+	check(is_equal_approx(reached, kept_rect.position.y), "and still reaches the side's end: %.2f" % reached)
+	check(open_end < 1.0, "the other end comes down past the side as before: %.2f" % open_end)
+	plan["others"] = [TUNNEL] as Array[Rect2]
 
 	plan["canopy_top"] = PlaceEnvelope.CANOPY_TOP + Grid.LEVEL_HEIGHT
 	var high := PlaceEnvelope.brows_of(plan, group, PlaceEnvelope.noise_of(plan))

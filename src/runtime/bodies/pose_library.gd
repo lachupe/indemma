@@ -3,7 +3,7 @@ extends RefCounted
 # Poses the animation library has no clip for, built once from its own frames.
 #
 # MUME puts a character on the floor far more often than the Universal Animation Library does:
-# sitting, resting, asleep, knocked down, lying hurt, and riding. The library has a chair sit, a
+# sitting, asleep, knocked down, lying hurt, and riding. The library has a chair sit, a
 # figure getting up off its back, and a mechanic kneeling at a job, but no one sitting on the
 # ground, lying still, or astride anything. Each pose here is a single frame of a library clip,
 # some of them with a few bones turned in code, and is written as a one-key looping Animation
@@ -14,23 +14,18 @@ extends RefCounted
 # over the clip, the lean of its trunk; the mannequin faces +Z, its left is +X):
 #
 #     LayToIdle 0.0   hips 0.04, head 0.09, trunk 84 degrees back    flat on its back
-#     LayToIdle 0.4   hips 0.03, head 0.45, trunk 49 degrees back,   reclining on both hands,
-#                     both hands on the floor, knees up              the hips still down
-#     LayToIdle 0.5+  the hips leave the floor (0.09, then 0.19 at 0.6 and 0.29 at 0.7), one
 #                     hand up: it is rising into a crouch, not sitting
 #     Fixing_Kneeling 0.8 to 4.0   one knee on the floor, hips 0.41, trunk 44 degrees forward
 #     Sitting_Idle    hips 0.54, trunk 13 degrees forward, hands in the lap: a chair
 
 ## Names the poses are added under. Each is also the clip name EntityView's rows look for.
 const SIT: String = "Pose_Sit"
-const REST: String = "Pose_Rest"
 const LIE: String = "Pose_Lie"
 const KNEEL: String = "Pose_Kneel"
 const RIDE: String = "Pose_Ride"
 
 ## The frames, as measured above.
 const LIE_FRAME: Array = ["LayToIdle", 0.0]
-const REST_FRAME: Array = ["LayToIdle", 0.4]
 const KNEEL_FRAME: Array = ["Fixing_Kneeling", 2.0]
 const SEATED_FRAME: Array = ["Sitting_Idle", 0.0]
 
@@ -66,8 +61,6 @@ static func add_poses(player: AnimationPlayer, skeleton: Skeleton3D, library: An
 		return
 	if frame(player, LIE_FRAME):
 		library.add_animation(LIE, record(skeleton, template))
-	if frame(player, REST_FRAME):
-		library.add_animation(REST, record(skeleton, template))
 	if frame(player, KNEEL_FRAME):
 		straighten(skeleton)
 		library.add_animation(KNEEL, record(skeleton, template))

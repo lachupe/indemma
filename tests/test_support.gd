@@ -283,6 +283,12 @@ static func floor_mesh_of_view(view: MapRoomView, map: MapCatalogue, overlay: Ma
 	var batches: Array[Dictionary] = sink.of_part(RoomSink.GROUND)
 	return RoomFill.make_floor(batches[0]) if not batches.is_empty() else null
 
+## Whether the release holds the model of an imported piece (data/release/*.txt, FIX.964).
+func model_released(piece: String) -> bool:
+	var file: String = str(TypedRead.dict(ImportedPieces.rows(), piece).get("path", "")).trim_prefix("res://assets/")
+	var list: String = "res://data/release/%s.txt" % file.get_slice("/", 0)
+	return not FileAccess.file_exists(list) or file.trim_prefix(file.get_slice("/", 0) + "/") in FileAccess.get_file_as_string(list).split("\n")
+
 func check(condition: bool, message: String) -> void:
 	checks_run += 1
 	if not condition:
@@ -300,6 +306,22 @@ static func after_the_hold(occupants: RoomOccupants, msec: int = RoomOccupantsLi
 	occupants.line.clock = func() -> int: return int(was.call()) + msec
 	if occupants.line.refresh(occupants):
 		occupants.relayout(true)
+
+func turn_to_mark(rig: OrbitRig, target: Vector3) -> bool:
+	rig.follow_enabled = true
+	await settle(30)
+	var away: Vector3 = target - rig.focus
+	rig.yaw = atan2(-away.x, -away.z)
+	for step: int in range(600):
+		var stood: Transform3D = rig.camera.global_transform
+		await settle(1)
+		var error: Vector2 = rig.camera.unproject_position(target) - root.get_visible_rect().get_center()
+		if not rig.camera.is_position_behind(target) and error.length() < 4.0:
+			if stood.is_equal_approx(rig.camera.global_transform):
+				return true
+			continue
+		rig.turn_by(error.limit_length(200.0) * 0.1)
+	return false
 
 func settle(frames: int = 3) -> void:
 	for i: int in range(frames):

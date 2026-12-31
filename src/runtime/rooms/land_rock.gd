@@ -1,6 +1,8 @@
 class_name LandRock
 extends RefCounted
 
+const KEY: String = "land_rock"
+
 static func under(view: MapRoomView) -> Color:
 	return view.built_facts.land_rock if view != null else Color.TRANSPARENT
 
@@ -25,6 +27,12 @@ static func material(view: MapRoomView, tone: Color, country: bool, family: Stri
 
 static func skin_of(rock: Color) -> ShaderMaterial:
 	return RockSkin.shared(lit(rock, NatureKit.ROCK_TONES["cliff"])) if rock.a > 0.0 else RockSkin.country()
+
+static func skin_for(model: Dictionary, room: MapRoomView) -> ShaderMaterial:
+	return skin_of(under(room)) if TypedRead.flag(model, KEY) or not TypedRead.arr(model, KEY).is_empty() else null
+
+static func wears(model: Dictionary, source: Material) -> bool:
+	return TypedRead.flag(model, KEY) or source != null and source.resource_name in TypedRead.arr(model, KEY)
 
 static func clothe(built: Node3D, skin: ShaderMaterial) -> void:
 	for found: Node in built.find_children("*", "MeshInstance3D", true, false):

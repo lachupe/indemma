@@ -163,6 +163,12 @@ const FPS_FRAMING: float = 12.0
 ## ease, and a little over for the frames it lands on.
 const FIGHT_EASE_MS: int = int(CombatCamera.EASE_SECONDS * 1000.0) + 150
 
+func eyes_yaw(from: StringName) -> float:
+	var facing: Vector3 = ports.body.facing()
+	if from != HIGH_VIEW or Vector2(facing.x, facing.z).length() < 0.01:
+		return ports.body.rig.yaw
+	return atan2(-facing.x, -facing.z)
+
 ## Where the first-person camera looks, flat on the floor.
 func fps_forward() -> Vector3:
 	return Vector3(-sin(ports.body.fps.yaw), 0.0, -cos(ports.body.fps.yaw))
@@ -841,6 +847,8 @@ func pace_zoom(delta: float) -> void:
 	third_keys.walker = walker
 	third_keys.frame(delta)
 	keep_overview()
+	var followed: EntityView = ports.body.rig.follow_target as EntityView
+	ports.body.rig.body_step = followed.step_ahead(delta) if followed != null else Vector3.ZERO
 	ports.body.rig.follow_tighten = mode() == HIGH_VIEW and not ports.body.combat_camera.framing
 	ports.body.rig.pace_smooth_enabled = not reduce_camera_motion and mode() == HIGH_VIEW and not ports.body.combat_camera.framing
 	if ports.body.combat_camera.framing:
@@ -918,7 +926,8 @@ func frame_view() -> void:
 	var height: float = ports.body.rig.camera.size
 	if ports.body.rig.camera.projection == Camera3D.PROJECTION_PERSPECTIVE:
 		height *= maxf(1.0, 1.6 / aspect)
-	ports.body.rig.camera.v_offset = -ports.ui.hud.view_lift() * height
+	var lift: float = 0.0 if mouse_looks() else ports.ui.hud.view_lift()
+	ports.body.rig.camera.v_offset = -lift * height
 
 func set_first_person(on: bool, to: StringName = &"") -> void:
 	if on == ports.body.first_person():
@@ -949,7 +958,7 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 		ports.map.window().transparent_walls = false
 		follow_regime()
 		ports.body.rig.set_map_input(false)
-		ports.body.fps.enable(ports.body.ghost if ports.body_view.peeking else ports.body.actor, ports.body.rig.yaw)
+		ports.body.fps.enable(ports.body.ghost if ports.body_view.peeking else ports.body.actor, eyes_yaw(left))
 		ride_in(ports.body.ghost if ports.body_view.peeking else ports.body.actor)
 		if ports.ui.hud.map_large:
 			_map_took_pointer = true
@@ -984,7 +993,7 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 	if not ports.body_view.peeking and not ports.body_view.body_room.is_empty() and ports.map.catalogue().room_table.has(ports.body_view.body_room):
 		if on:
 			ports.body.set_facing(fps_forward())
-		ports.session.occupants.relay_view(ports.body.facing(), walker.crowd_look(), on)
+		ports.session.occupants.change_view(ports.body.facing(), walker.crowd_look(), on)
 	ports.ui.remember_settings()
 
 ## Opens or closes the large map. It is dragged and clicked, so it needs the pointer, which looking
@@ -1003,10 +1012,6 @@ func set_large_map(on: bool) -> void:
 			ports.body.look.set_looking(true)
 		_map_took_pointer = false
 
-## Each frame: while the large map is up the pointer is its own, whatever took it for looking since; it goes back to the
-## view that took it when the map closes (set_large_map()). The same rule for an open dialog and for the held free key
-## (FIX.677): while any dialog of the DialogStack is open, or the free key is held (#pointer), the pointer is free and the view
-## does not turn; when the last one closes and the key is up, looking resumes, but only if it was looking before.
 func keep_map_pointer(tree: SceneTree = null) -> void:
 	if ports.ui.hud.map_large:
 		if look.looking:
@@ -1021,8 +1026,6 @@ func keep_map_pointer(tree: SceneTree = null) -> void:
 		_free_took_pointer = false
 		look.set_looking(true)
 
-## Whether something needs the pointer free while the view would look (FIX.677): an open dialog (DialogStack), or the
-## free key held.
 func pointer_wanted(tree: SceneTree) -> bool:
 	if _free_hold != null and not _free_hold.ended:
 		return true

@@ -82,11 +82,18 @@ func scale_of(groups: Dictionary) -> float:
 
 func fill_of(mesh_name: String) -> String:
 	var file := mesh_name.trim_prefix(KIT).get_slice(":", 0)
-	for kit: String in kits + WallKits.kits().keys():
-		var front := TypedRead.arr(WallKits.row(kit), "front")
-		if not front.is_empty() and names([TypedRead.text(TypedRead.dict(WallKits.row(kit), "files"), str(front[0]))], file):
-			return mesh_name
+	if kits.any(func(kit: String) -> bool: return leads(kit, file)):
+		return mesh_name
+	if not kits.any(func(kit: String) -> bool: return names(details_of(kit), file)) and WallKits.kits().keys().any(func(kit: String) -> bool: return leads(kit, file)):
+		return mesh_name
 	return plain_of(mesh_name)
+
+static func leads(kit: String, file: String) -> bool:
+	var front := TypedRead.arr(WallKits.row(kit), "front")
+	return not front.is_empty() and names([TypedRead.text(TypedRead.dict(WallKits.row(kit), "files"), str(front[0]))], file)
+
+static func details_of(kit: String) -> Array:
+	return [TypedRead.text(TypedRead.dict(WallKits.row(kit), "files"), DETAIL)] + WallKits.variants_of(kit, DETAIL)
 
 func plain_of(mesh_name: String) -> String:
 	var file := mesh_name.trim_prefix(KIT).get_slice(":", 0)
@@ -96,9 +103,8 @@ func plain_of(mesh_name: String) -> String:
 		return made_as(file.get_slice("-detail", 0), mesh_name)
 	for kit: String in kits + WallKits.kits().keys():
 		var files := TypedRead.dict(WallKits.row(kit), "files")
-		var details := [TypedRead.text(files, DETAIL)] + WallKits.variants_of(kit, DETAIL)
 		var plain := TypedRead.text(files, "wall")
-		if not plain.is_empty() and not WallKits.windows().has(plain) and names(details, file):
+		if not plain.is_empty() and not WallKits.windows().has(plain) and names(details_of(kit), file):
 			return made_as(WallKits.kit_file(plain), mesh_name)
 	return mesh_name
 

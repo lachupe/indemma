@@ -139,8 +139,15 @@ past 10.25 they would leave the vault. The wall ends in the tower's body (`cover
 other side the footprint crosses lays round it; no side piece stands on the gate's side, and a room outside the gate that is no room of the
 town keeps no wall of its own. The timber leaves and the planks and bars round them are the way object's (`WayObject.TowerGate`) and hang on
 the face of the room that holds the tower, so Discovery shows tower and gate together. Props and figures of every room under it keep out of
-its two legs (`KeptClear.tower_legs()`), and it is see-through while the character stands in its body or a stub or behind one for the camera
-(`SideKitDraw.fade_over()`). `GATES` names the room by its stable key; the edge step writes the room into the gate's record (`doorway.holds`)
+its two legs (`KeptClear.tower_legs()`). Seen from outside it is the whole tower, solid, and see-through only while the character stands in a
+stub, the camera is in it, or it stands between the camera and the character. While the character stands in its body (under it) it opens like a
+house (ADR 0600, `SideKitDraw.fade_over()`): the whole tower is not drawn and its open form (`OPEN_FORMS`: front wall, back wall, the two side
+masses with the passage's walls, the floor; `city_towers.OPEN_PARTS`, one GLB each at the tower's origin) stands at the same pose. Those parts
+end at `city_towers.CUT` = 10.55 m, under a coping: above the vault's soffit (9.19) and the arch's ring of stones, so each arch still reads
+whole, below the corbels and ledges, which are lid with the vault, the deck, the breastwork and the hut. A part is see-through only while it
+stands between the camera and the character (the camera's see-through setting, as for house walls); the others stay solid, and the gate's
+leaves and ironwork are the way object's and do not change. The lid is per tower model on a tile, not per tower: the world has one gate
+tower. `GATES` names the room by its stable key; the edge step writes the room into the gate's record (`doorway.holds`)
 and stops the bake when the game's map lacks the room or its door (`checks.gate_problems()`), and a gate in no stone ring is a T0 failure
 of the side stage (`city_ring.towerless()`). The pieces
 are the side's own: an open street's side gets the ring in place of FIX.530's room-high town wall, a building's keeps its wall with the
@@ -148,7 +155,7 @@ ring behind it; a way the city keeps has its flanks under `ring:town/<room>#n`. 
 (`side_frames.ring_pieces()`), the stated town wall as the game's own builders' side (`side_city.own_keys()`'s wall branch,
 `LowWallRun`'s `town_wall` and its tower). A hedge, fence or low-wall town keeps the course `side_compose.town_courses()` lays; the ring
 counts it. A closed side with a balustrade of its kit (`side_kits.railed()`) gets that balustrade instead, no course and no such ring (`why` `rail`).
-The low wall of an elven town (its rooms' people, `culture`) is no course of field stones but its own make, `low-wall-elven`: `side_compose.low_town_walls()` gives those sides that run,
+The low wall of an elven town (its rooms' people, `culture`) is no course of field stones but its own make, `house_parts/rivendell/garden-wall`: `side_compose.low_town_walls()` gives those sides that run,
 and where the ring has a low-wall line of its own it stands the same model. Any other people's low wall is the drystone course. side_pieces.bin's header carries `ring` ({key: [kind, why no ring, gate, laid]}); `bake/tools/place_walls_census.py` holds it
 (`ring_missing`, `ring_inner`, `ring_on_exception`, `gate_missing`, a miniature's `exit_bare`: 0 each, `tests/place_walls_ratchet.json`)
 and `tests/test_city_ring.py` holds the rules and that no other file lays a town's wall. Since FIX.536 (the user, 2026-11-15: "It is in general always a ring, except for exceptions: piers, harbours, ferries, places where
@@ -259,6 +266,12 @@ leaf is sized to its clear opening, hinged on the inside of a jamb, and hung shu
 the body's room's leaves from Room.Info, and the room across's copy with them: a leaf swings `DOOR_SWING` (80°) into the
 room, a DELAYED door slowly. A leaf is a `MeshInstance3D` named `DoorLeaf*` carrying a `Door` (`Door.of()`).
 
+**Which face hangs it.** A way with one hinge hangs its leaf from the hinge face, in that room's view or on the front of
+its unknown house. With Discovery on, while neither stands, the other face of the same frame hangs it, so a door or gate
+never stands open for want of the room behind it, and never twice. The ways decide this among themselves as they enter,
+leave, show and hide (`WayObject.stands_in_for_hinge()`, `reseat()`), not from what is known; a secret way keeps its own
+rules (MAPEDIT.1768).
+
 **A door secret from one room only.** With Discovery on and the way not found, the room it is secret from has the cover and the other room the leaf
 (ADR 0504). Many leaves are built for both rooms (a slab as deep as the wall, a boulder, a bookcase on each face), so while the way is shut
 and unfound `WayObject.keep_to_own_room()` keeps the leaf on its own side of the line between the rooms: it is set back as far as its own wall's
@@ -272,6 +285,10 @@ higher than that cover (measured as drawn, with a tolerance of 0.05: `WayObject.
 (`InsideOnly.tag()`, read against the player's room `MapWindow.current`) and is drawn whole at its own height from its own room, its meshes never
 changed in height. A leaf not higher than its cover is drawn for every room. The leaf's collider stays where it is. Found, open or with Discovery
 off the leaf is as before (FIX.1517).
+
+Whether a tagged, blinded or facing node shows is judged by `InsideOnly.follow()`: all of them when the player's room, the place stood in
+or the roofs' state (`WindowRoofs.walls_state()`) changes, otherwise only those that asked for it. Tagging, blinding and coming back into
+the tree ask by themselves; code that sets `visible` on such a node by other means calls `InsideOnly.look_again()` after it.
 
 An entrance's frame in the side tiles (`side_frame.frame_pieces()`, roles `frame`, `lintel` and `mouth`) carries the way's tag in
 `side_pieces.bin`'s `concealed_frames`: the bake writes each edge with a covered secret face and a frame, with the rooms that may see
@@ -352,7 +369,8 @@ on neighbouring cells meet, a room a hand drew narrower keeping its size while i
 rectangle (`MapLayout.scale_of()`), so one building's rooms stand one height under one lid. The building's key is its lowest room id. Every roofed group has a lid whatever its size, except a group in
 rock (`under_rock()`: its ways lead only to rooms under rock), a group with a room of its own under rock (`sunk()`), a
 town's streets (`streets()`, whose off-street groups are buildings of their own), a room up a tree (its canopy roofs it)
-and `lidless()` rooms. `building` in the overlay puts a room in or out by hand. The index is lazy: only the window's
+and `lidless()` rooms. Inside an instance rooms do not join through their exits, so the streets are looked for over
+the exits (`on_street()`): a street room there has no lid of its own either. `building` in the overlay puts a room in or out by hand. The index is lazy: only the window's
 rooms are asked.
 
 **The lid** (`MapRoof.build()`): one ridge per building the long way, a gable where the ridge reaches the footprint's

@@ -207,7 +207,7 @@ func open_to_footprint(catalogue: MapCatalogue, side: int, cell: Vector3i, bound
 func open_to_unclaimed(catalogue: MapCatalogue, overlay: MapOverlay, side: int, piece: Dictionary, boundary: Dictionary) -> void:
 	if not bool(piece.get("unclaimed", false)) or indoor or bool(boundary[OPENING]) or bool(boundary[DOOR]):
 		return
-	if BakedRooms.on_side(catalogue, id, "stated", side) or bool(boundary.get("town_edge", false)):
+	if BakedRooms.on_side(catalogue, id, "stated", side) or bool(boundary.get("town_edge", false)) or bool(boundary.get("town_side", false)):
 		return
 	if (overlay.resolve(catalogue, id).get("side_kinds", {}) as Dictionary).has(Grid.SIDES[side]):
 		return

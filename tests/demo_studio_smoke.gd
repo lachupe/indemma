@@ -193,10 +193,10 @@ func mob_checks(app: Node3D, studio: DemoStudio) -> void:
 	await frames(2)
 	check(other.target() == "bashed" and view.target() != "bashed", "Broghha bashes the orc: %s, %s" % [view.target(), other.target()])
 	studio.act_on("get_up", orc)
-	# A bash that fails floors the one bashing, a moment after its lunge.
 	studio.act_on("bash_fail_by", broghha, orc)
-	await create_timer(0.7).timeout
-	check(other.target() == "bashed" and view.target() != "bashed", "the orc's bash fails, the orc falls: %s, %s" % [view.target(), other.target()])
+	await create_timer(0.55).timeout
+	check(other.actions.acting == "stagger" and other.target() != "bashed" and view.target() != "bashed",
+		"the orc's bash fails, the orc staggers and stays on its feet: %s, %s" % [other.actions.acting, other.target()])
 	studio.act_on("get_up", orc)
 	await frames(2)
 	# The same entry spawned again gets a name of its own, so that MUME's lines never name two figures alike.

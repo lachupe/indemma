@@ -26,6 +26,9 @@ class ShutDoors extends OfflineDoors:
 func state(game: String, upstream: String = "connected") -> void:
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": upstream, "game": game, "echo": true}]])
 
+func question(open: bool) -> void:
+	link.feed([["MMapper.Question.State", {"open": true, "id": 8, "text": "Are you sure?", "choices": ["yes", "no"]} if open else {"open": false, "id": 8}]])
+
 ## The moves among what was sent since `before`.
 func moves_sent(before: int) -> Array[String]:
 	return link.sent.slice(before).filter(func(text: String) -> bool:
@@ -84,6 +87,32 @@ func travel_checks() -> void:
 	await settle()
 	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.FIGHT, "a fight stops it")
 	link.feed([["Char.Vitals", {"opponent": null}]])
+	await settle()
+	before = await travel(goal)
+	app.contexts.ui.tell("")
+	question(true)
+	await settle()
+	check(not app.navigator.route.active() and app.navigator.route.stopped == "MUME asks a question", "a question stops it")
+	check(app.contexts.ui.notice().contains("Walk stopped: MUME asks a question"), "and says why: %s" % app.contexts.ui.notice())
+	app.session_controller.on_remote_position(position_at(app.catalogue, walk[1][0]))
+	await settle()
+	check_eq(moves_sent(before).size(), 1, "no next step answers the question")
+	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
+	await settle()
+	before = link.sent.size()
+	app.session_controller.submit_typed("#travel " + goal)
+	await settle()
+	check(moves_sent(before).is_empty() and not app.navigator.route.active(), "no walk starts while the question is open: %s" % [link.sent.slice(before)])
+	app.session_controller.submit_typed("n")
+	await settle()
+	check(link.sent.slice(before).has("n"), "a typed step goes")
+	question(false)
+	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
+	await settle()
+	before = await travel(goal)
+	check_eq(moves_sent(before).size(), 1, "the question closed, a walk starts again")
+	app.navigator.stop_route(Navigator.ESCAPE)
+	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
 	await settle()
 	before = await travel(goal)
 	app.navigator.move_key("north", false)

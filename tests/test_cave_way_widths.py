@@ -238,7 +238,7 @@ class WaysUpAndDown(unittest.TestCase):
         row = lambda west: [west, 0.0, 1.0, 1.0, 0, 0.0, 1.0, "", "", "CAVERN"]
         inputs = {"frame": "space:test", "rows": {"1": row(0.0), "2": row(1.0)}, "mine": [], "pilot": {}, "doors": {},
                   "names": both({"name": "", "desc": ""}), "art": {}, "forms": both("natural"), "chambers": {"1": True, "2": False}, "trunks": {},
-                  "tight": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [], "records": None, "index": {}}
+                  "tight": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [], "bridges": [], "records": None, "index": {}}
         for said, want in (("small", [(True, False), (False, False)]), ("broad", [(False, False), (False, True)])):
             rooms = R.load_from(dict(inputs, spans=both(said))).rooms
             self.assertEqual([(rooms[k].small, rooms[k].broad) for k in "12"], want, said)
@@ -251,6 +251,14 @@ class WaysUpAndDown(unittest.TestCase):
                 p = self.cave(direction, at)
                 f = StoreyField(p, 0)
                 self.assertEqual([len(edges) for edges in mesh.loose_edges(f, step.built_parts(f, p, 0))], [0, 0], (at, direction))
+
+
+class TheLandGivesWayAsWideAsThePassage(unittest.TestCase):
+    def test_one_width(self):
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "runtime", "rooms", "land_holes.gd")
+        with open(path, encoding="utf-8") as handle:
+            line = next(row for row in handle if row.startswith("const PASSAGE_HALF"))
+        self.assertEqual(float(line.split("=")[1]), WAY_NARROW)
 
 
 if __name__ == "__main__":

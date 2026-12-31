@@ -19,7 +19,7 @@ class P:
     def __init__(self, t, fixed, axis="x", role="core", ar=0.125):
         w, f = t * CELL - st.SHIFT, fixed * CELL - st.SHIFT
         self.x, self.y = (w, f) if axis == "x" else (f, w)
-        self.role, self.ar, self.z, self.h = role, ar * CELL, 0.0, 1.0
+        self.role, self.ar, self.wr, self.z, self.h = role, ar * CELL, ar * CELL, 0.0, 1.0
 
 
 def row(t0, t1, fixed, axis="x", role="core", step=0.25):
@@ -105,6 +105,19 @@ class Owners(unittest.TestCase):
         rs = {"94": {"rect": (0, 0, 1, 1), "floor": 0.0}, "95": {"rect": (1, 0, 2, 1), "floor": 4.0}}      # a step between two rooms side by side
         self.assertEqual(len(plan(rs, lone("94", "east"), lone("95", "west"), together=st.drawn_together({"rooms": rs}))), 1)
 
+    def floors_apart(self, low, high, **more):
+        rs = {"98": {"rect": (0, 0, 1, 1), "floor": high, "sky": "underground"}, "99": {"rect": (1, 0, 2, 1), "floor": low, "sky": "underground"}}
+        by = {e["key"]: e for e in (lone("98", "east"), dict(lone("99", "west"), kind="opening", exit_a=True))}
+        doorway = lambda k, a, b: k == "99:west|"
+        return st.plan(rs, by, {k: KIT for k in by}, built, None, st.drawn_together({"rooms": rs}), own=doorway, **{k: f({"rooms": rs}) for k, f in more.items()})
+
+    def test_rooms_whose_walls_never_meet_in_height_each_keep_a_wall_beside_a_doorway(self):
+        self.assertEqual(self.floors_apart(-9.0, 2.5), {})
+
+    def test_the_higher_room_owns_a_stretch_the_lower_ones_course_cannot_reach(self):
+        self.assertEqual(list(self.floors_apart(-1.0, 2.5, over=st.drawn_above)), ["99:west|"])  # its doorway takes no wall from the floor above
+        self.assertEqual(list(self.floors_apart(0.5, 2.5, over=st.drawn_above)), ["98:east|"])   # one stretched course reaches both: the doorway's key
+
     def test_the_owner_laying_nothing_on_its_span_is_found_never_mended(self):
         rs = rooms(**{"60": (0, 0, 2, 1), "61": (0, 0, 2, 1)})
         e1, e2 = lone("60", "north"), lone("61", "north")
@@ -167,6 +180,18 @@ class Owners(unittest.TestCase):
         self.assertFalse(sp.own_wall(roofed, COURSE, None, 5.0, 6.0))
         self.assertFalse(sp.own_wall(open_, KIT, (2.7, 3.3), 5.0, 6.0))
         self.assertTrue(sp.own_wall(open_, KIT, (2.7, 3.3), 3.0, 4.0))
+
+    def test_equal_walls_on_one_stretch_leave_it_to_the_one_whose_doorway_stands_there(self):
+        rs = rooms(**{"80": (0, 0, 6, 1), "99": (5, 1, 6, 2)})
+        path, hall = lone("80", "north"), lone("99", "south")
+        by, recs = {e["key"]: e for e in (path, hall)}, {path["key"]: KIT, hall["key"]: KIT}
+        line = st.line_of(rs, hall)[0]
+        stones = {path["key"]: row(0.0, 6.0, 1.0, role="kit_wall"), hall["key"]: [P(4.95, 1.0, role="kit_door")]}
+        own = lambda k, a, b: sp.own_rank(by[k], recs[k], None, line, stones[k], a, b)
+        self.assertEqual(st.plan(rs, by, recs, built, own=own), {path["key"]: [(5.0, 6.0, hall["key"])]})
+        roofed = dict(path, kit_a={"roofed": True})
+        by[path["key"]] = roofed
+        self.assertEqual(st.plan(rs, by, recs, built, own=own), {hall["key"]: [(5.0, 6.0, path["key"])]})
 
     def test_a_door_keeps_the_wall_its_frame_stands_between(self):
         rs = rooms(**{"81": (0, 0, 1, 1), "12": (0.66, 1, 1, 2)})
@@ -364,6 +389,24 @@ class ThinRooms(unittest.TestCase):
         self.assertEqual(st.one_lines(self.rs, whole, {k: heap(0, 1, 1.0 if "north" in k else 0.0, 0.08) for k in whole}), {})
         other = {e["key"]: e for e in (self.n, lone("20", "south"))}       # a thin room in the next cell: another footprint
         self.assertEqual(st.one_lines(self.rs, other, {self.n["key"]: heap(0.2, 0.8, 0.4, 0.08), "20:south|": heap(1.2, 1.8, 0.3, 0.08)}), {})
+
+    def test_a_course_standing_outward_of_its_side_joins_nothing(self):
+        rs = rooms(**{"30": (0.0, 0.0, 1.0, 1.0)})
+        e, w = lone("30", "east"), lone("30", "west")
+        by = {x["key"]: x for x in (e, w)}
+        out = {e["key"]: heap(0.0, 1.0, 2.1, 0.12, axis="y"), w["key"]: heap(0.0, 1.0, 0.0, 0.12, axis="y")}
+        self.assertEqual(st.one_lines(rs, by, out), {})
+        inward = dict(out, **{e["key"]: heap(0.0, 1.0, -0.1, 0.12, axis="y")})
+        self.assertEqual(sorted(st.one_lines(rs, by, inward)), sorted(by))
+
+    def test_one_stone_standing_over_the_other_line_joins_nothing_a_course_does(self):
+        boulder = P(0.3, 0.4, ar=0.05)
+        boulder.wr = 0.15 * CELL
+        ps = {self.n["key"]: heap(0.2, 0.8, 0.4, 0.02) + [boulder], self.s["key"]: heap(0.2, 0.8, 0.3, 0.02)}
+        self.assertEqual(st.one_lines(self.rs, self.by, ps), {})
+        for p in ps[self.n["key"]]:
+            p.wr = 0.15 * CELL
+        self.assertEqual(sorted(st.one_lines(self.rs, self.by, ps)), sorted(self.by))
 
     def test_the_join_is_the_keys_never_their_whole_lines(self):
         """A key elsewhere on a joined line keeps its own: the sides of a room a cell deep further along stay two lines (the first trial

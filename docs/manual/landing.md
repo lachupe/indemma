@@ -120,7 +120,19 @@ minutes of every no-bake package). Its line names the world it ran on; when it c
 predates this code's layout (an output this code's bake writes that the kept world's record lacks, or another edge-table schema), the
 probe says `sides: LAYOUT CHANGED: the kept world predates X` and the preflight passes: the side rules run in the bake (ADR 0323). Any
 other false red of new code on the old world (new rooms, a frame whose land the package brings) has one recorded way out, the
-coordinator's `land_package.sh --sides-probe=warn:REASON` (a WARN in steps.log). When a bake follows, the rehearsal bake
+coordinator's `land_package.sh --sides-probe=warn:REASON` (a WARN in steps.log). When a bake follows, this tree's bake checks
+run on the shipped world as well (BAKE.137; `tools/preflight.py checks`, about 80 s beside the side probe, on a copy made the
+same way, with a scratch piece store): a check the branch tightened and today's world breaks fails the preflight by its name,
+`preflight/checks/check-report.txt` holds the verify's lines. A world that lacks an output this code's bake writes, or of an
+older layout (the edge table, the side plan, the side pieces, the way records), prints `checks: LAYOUT CHANGED` and passes; a
+world that cannot be completed prints `CHECKS PROBE NOT RUN (why)`. A check is not judged, and named with the reason, when it is
+judged against the bake's piece store (`door_secrets`, `layout_pieces`, `far_levels`, `land_place`), is `manifest`, or asks for
+a file the world lacks: `surface_floors` is not judged while the keep lacks `rock.bin`. A red is excused only where the check
+read a bake input that changed since the world's bake (a hand layer, the map, a table), and is then its own line, `checks: WARN:
+red but excused: NAME: why: its first failing line`, in preflight.log and steps.log. What every check holds excuses nothing: the
+limits `data/count_bands.json` and `data/verify_bands.json`, the vocabulary `data/vocab/`, and what loading the world alone
+reads (`data/world/bake.json`). Any other red the package's own change repairs has one recorded way out, `land_package.sh
+--checks-probe=warn:REASON` (a WARN in steps.log). When a bake follows, the rehearsal bake
 (`tools/rehearsal.py`, [what it runs](tests-and-gates.md), three and a half minutes on a calm integrator, up to seven on a busy one, two runs beside each other; seconds when it is held)
 runs the release's own steps on a made-up map. A step that stops or breaks its folder rule fails the preflight; a result that differs
 between its runs, or a step with nothing to make, is a WARN and `REHEARSAL DIFFERS` in the last line, never a red; `REHEARSAL NOT RUN (why)` says it could not run. A false red has the
@@ -152,14 +164,15 @@ finish, means every test again.
 a WIP commit, so the next package cannot reset them). `tools/land_package.sh --resume NAME [BRANCH...]` continues it instead of starting
 from main: `origin/main` (when it moved) is merged first, then the listed branches' new commits (the fixes); the shared lists (`tests/tiers.txt`, the facts table) are regenerated after every merge (FIX.1212), and the run starts at the first phase not done
 (`<storage>/packages/NAME/phases`: sync, specs, found, preflight, props, bands, land; FIX.1074). A merge that brings new commits changed
-the inputs: every phase after it runs again; a specs phase done before applies only the listed branches' new specs, never main's. `--bake-manual` is refused (exit 5) when main brings commits.
+the inputs: each phase after it runs for what they changed, and once a bake was kept, failed or finished, the preflight is narrow ([checks owed](#checks-owed-bake171)); a specs phase done before applies only the listed branches' new specs, never main's. `--bake-manual` is refused (exit 5) when main brings commits.
 `--drop=BRANCH` takes a merged branch out again (FIX.1213): the rest are merged beside `land/NAME`, at the commits they had, and the package switches
 to the result only when it is whole. A conflict (its files are named), a kept branch built on the dropped one, or a kill before the switch leaves the package as it was; a kill
 inside the switch is finished at the start of the next `--resume`. The top of a stack can be dropped alone, its bottom only together with the top. `land.sh` merges `origin/main` again if it moved since, `bake/needs.py`
 decides whether that needs a bake (a test, ticket or docs fix: none; a data or bake-code fix: a release), then the gate and the landing.
 A failed bake is kept: `<storage>/packages/NAME/bake-kept` names its folder (`release.sh --kept-record`), and the resume's bake continues
 it (`land.sh --bake-resume`): every step whose folder still holds (its done.json) is not run again; `--resume NAME --bake-from=TAG`
-runs TAG and every later step from nothing, and `--bake-manual` with it takes the steps before TAG as the kept folder holds them. A plain run never resumes a kept bake (docs/current/bake-pipeline.md, "Resume of a failed bake"). A phase
+runs TAG and every later step from nothing, and `--bake-manual` with it takes the steps before TAG as the kept folder holds them. A plain run never resumes a kept bake (docs/current/bake-pipeline.md, "Resume of a failed bake").
+A bake refused before its first step (found layout out of date) keeps nothing and leaves `bake-kept` as it was, so the next resume goes on from the run before it (BAKE.239). A phase
 that never finished (`<storage>/packages/NAME/failed-phase` names where it stopped) checks the whole package. No `land/NAME`: exit 5. `--dry-run` prints the steps and the
 branch's new commits and changes nothing. A plain run (no `--resume`) starts again from `origin/main`, as before; use it to drop a package.
 A release that verified but whose store push failed (a GitHub timeout; FIX.671) is published before the resume's sync:
@@ -169,8 +182,26 @@ A release that verified but whose store push failed (a GitHub timeout; FIX.671) 
 The fact registry is checked on the merged package (`tools/facts.py check`, FIX.900: two branches can each pass the unchecked-row
 ceiling and fail it together) before found, the preflight and a bake, and land.sh checks it again after each merge of main.
 
+<a id="checks-owed-bake171"></a>
+**Checks owed (BAKE.171, BAKE.239).** A resume with a kept bake whose preflight has passed once asks first only what the fix concerns and
+runs what it left out at the end. After a failed bake it goes back to the failed step first; after a finished one it goes on to the gate, or to a
+bake that takes the finished steps over when the fix needs one. The commit the whole preflight passed at stands in `<storage>/packages/NAME/preflight-at`. When a
+fix is merged, sync, specs and found look only at what the merge changed, and `tools/preflight.sh --since=SHA --owe=FILE` runs the input guards,
+the map-bound check, the applied specs that changed, and the Python modules that changed or that import or name a changed file
+(`tools/preflight.py concerned`). That choice is an early look, never a proof: before it runs, every module, every spec, the
+map-bound check, the bake checks and the rehearsal are written to `<storage>/packages/NAME/preflight-owed.txt`. `land.sh
+--bake-first=SHA` then runs no gate before the bake but, when a `.gd` file changed, the compile test and the changed tests that
+read no baked world; after the bake the whole gate runs once. Last, before the lock and the push, `land.sh
+--owed-preflight=FILE` runs what is owed (`tools/preflight.sh --owed=FILE`). A part that passes is taken off the file; a red
+one, or one without a slot, stays on it and stops the landing. A resume that merges nothing runs only the parts still owed. A
+fix or a drop after that owes the whole list again, also when every part had passed: the emptied file stays and says that this
+package has owed checks, until a whole preflight passes or the package starts anew. The side probe is not owed: the bake runs
+the side rules itself. The bake checks are owed like the rehearsal; their `--checks-probe=warn:REASON` reaches the owed run too.
+A narrowed run does not owe them but runs them before the bake when `bake/verification/`, `data/count_bands.json` or
+`data/verify_bands.json` changed since the pass. A plain run owes nothing: it runs the whole preflight.
+
 <a id="parts-held-bake171"></a>
-**Parts held (BAKE.171).** A new commit makes every phase run again, but a phase asks only the parts that need it. A part is one Python test
+**Parts held (BAKE.171).** A phase that runs again asks only the parts that need it. A part is one Python test
 module, one Godot test, the side probe, the input guards, the map-bound check or the rehearsal, before or after the bake. It is held when it
 passed and nothing it read has moved, and asked otherwise. There is no list kept by hand:
 
@@ -204,6 +235,9 @@ or conflicting branch, the sync also checks the ids when the import is red, and 
 Wait for a package with `tools/wait_for.sh package-NAME` (its job record), never with pgrep. A running package says what it
 waits for (R7): `package_status.py` prints `NOW waiting in the landing queue behind X for N min` and `NOW waiting for slots N min`,
 and `wait_for.sh package-NAME` ends with exit 3 (`WAITING: ...`; the package still runs) once either passes `--wake=S` (300 s).
+
+A landing that carries a bake (`data/world/` but `bake_pending.json`) or changes `data/release/` runs the release closure check itself (`tools/release_check.py`): skipped is refused
+(exit 5: run it in a checkout with the store, `tools/store.sh pull`), failed stops (exit 1).
 
 **Exit**: 0 landed, 1 tests failed (or `tools/facts.py check` refused the merge result), 2 lock not taken, 3 merge conflict
 (resolve in the worktree and run again), 4 push refused or main kept moving, 5 usage, state, a worktree that is not ready, a refused gate record, CHANGELOG.md
@@ -451,3 +485,31 @@ plain gate passes with them when `bake/needs.py` says the branch needs the bake)
 merged into this one). **See** on a fresh worktree: `FAIL: no gate record for HEAD ...: run tools/quick_gate.sh`.
 **Traps**: check the project Git identity, stage named files, put reason, result and the unverified parts in the commit
 body, and never push main yourself.
+
+## A failed package is not lost: recover and continue
+
+Seen in packages wide1229b and wide1230 (2026-12-29/30). **Keep the same package**: fix, commit, push, then
+`rm -f ~/mume/storage/jobs/package-NAME.status` and
+`tools/job.sh start package-NAME -- env TEST_TIMEOUT=1200 tools/land_package.sh --resume NAME [BRANCH]`.
+Logs: `~/mume/storage/packages/NAME/` (`steps.log`, `land.log`, `land.attempt-N.log`).
+
+- **The cheap resume:** merge the fix by hand in the landing checkout (`git merge --no-edit origin/BRANCH`), then resume
+  with no branch listed. "The merge brought nothing new" keeps the passed phases, the ~11 min preflight included.
+- **Preflight red** (nothing baked yet): fix all the failed modules at once, not one per resume.
+- **Rehearsal "not run", too many kept folders:** remove your own old folders in `storage/rehearsal`, nobody else's.
+- **Gate before the bake red** (ruff, a unit test): fix, cheap resume.
+- **A bake step or its verify fails** (step 3: sides closed by nothing; step 7y: a height point): fix the data or take the
+  change out (the user decides if it is visible), resume. It continues the kept failed run at the failed step; do not
+  start a fresh bake.
+- **Found layout out of date** after a hand layer changed: **before** resuming run
+  `tools/found_refresh.sh --map=<landing checkout>/data/map` and commit `data/overlays/found.json` by name. Forgetting it
+  left an empty failed run, the next resume continued that one, and the whole bake ran again (20 min).
+- **Gate after the bake red:** first see what needs no rebake. A generated list is made again and committed
+  (`tools/warm_kinds.sh`). A test or bookkeeping fault goes to the next landing (below). Bake code or hand layers rebake.
+- **Red the user agrees to land with:** `--resume NAME --postpone=TEST:TICKET,...`. Only after a whole gate has finished;
+  only with the user's word; the ticket carries the fix.
+- **A resume replays steps already done**, with what they wrote then. After fixing what a step writes, look at the output
+  itself (a home path stayed in `data/world/manifest.json` this way; never push one).
+- **Only the manifest changed:** all steps replay, about a minute. Do not fear that resume.
+- **To stop a running package:** TERM the whole process tree of `godot_slot.sh --package=NAME`. Never wait with
+  `pgrep -f` on a pattern your own command contains.

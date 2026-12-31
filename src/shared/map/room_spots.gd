@@ -5,6 +5,8 @@ const SPOTS: Array[String] = ["player", "mobs", "group", "loot"]
 
 const ROLES: Array[String] = ["guildmaster", "shopkeeper", "innkeeper"]
 
+const LANE_KEPT: String = "lane_kept"
+
 const KEEPER_NEAREST: float = 2.5
 
 const KEEPER_RADIUS: float = 0.45
@@ -14,9 +16,13 @@ static func is_place(key: String) -> bool:
 
 static func route_kept(anchor: Dictionary) -> Array[Rect2]:
 	var boxes: Array[Rect2] = []
+	if anchor.has(LANE_KEPT):
+		for kept: Array in TypedRead.arr(anchor, LANE_KEPT):
+			boxes.append(WayShape.rect(kept))
+		return boxes
 	var route: PackedVector3Array = anchor.get("ground_route", PackedVector3Array())
 	var half: float = Grid.SIZE * 0.5 + 1.0
-	var wide: float = (WayShape.model_widest() if (anchor.get("ground_way", {}) as Dictionary).has("model") else WayShape.width()) * 0.5 + WAY_KEPT
+	var wide: float = (WayShape.model_widest() if (anchor.get("ground_way", {}) as Dictionary).has("model") else WayShape.width()) * 0.5 + WayShape.way_kept()
 	for i: int in range(route.size() - 1):
 		var a := Vector2(route[i].x, route[i].z)
 		var b := Vector2(route[i + 1].x, route[i + 1].z)
@@ -158,8 +164,6 @@ const FOLDED: Dictionary = {
 const KEEPER_MARGIN: float = 1.6
 
 const KEEPER_VIEW: float = 55.0
-
-const WAY_KEPT: float = 0.6
 
 static func clear(point: Vector3, taken: Array[Vector3]) -> bool:
 	for other: Vector3 in taken:

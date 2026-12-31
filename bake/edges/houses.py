@@ -18,6 +18,8 @@ def record_of(step, rid):
     if not stood["model"]:
         return {}
     record = {"rooms": step.layout.house(rid), "model": stood["model"]}
+    if stands := door_models.stand_rooms(step, record["rooms"]):
+        record["house_stands"] = stands
     front = stood["front"]
     if front:
         record["front"] = {"room": front["room"], "dir": front["dir"], "to": front["to"], "door": front["door"]}

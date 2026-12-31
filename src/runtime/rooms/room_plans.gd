@@ -228,10 +228,17 @@ func poll(most: int = 8) -> void:
 	if queue.pending() > 0:
 		queue.poll(most)
 
-func finish_ready(until: int = -1) -> int:
+func ready_view(index: int) -> MapRoomView:
+	var entry: Dictionary = waiting.get(ready[index], {})
+	return entry["view"] if not entry.is_empty() and is_instance_valid(entry["view"]) else null
+
+func finish_ready(until: int = -1, pick: Callable = Callable()) -> int:
 	var done: int = 0
 	while not ready.is_empty() and (until < 0 or Time.get_ticks_usec() < until):
-		var id: int = ready.pop_front()
+		var index: int = pick.call() if pick.is_valid() else 0
+		if index < 0:
+			break
+		var id: int = ready.pop_at(index)
 		var entry: Dictionary = waiting.get(id, {})
 		if entry.is_empty():
 			continue

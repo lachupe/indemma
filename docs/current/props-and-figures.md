@@ -263,6 +263,11 @@ the camera's look within `KEEPER_MAP_FAR` and `KEEPER_MAP_SIDE`, whichever way t
 and herb patch, which keep off the player as the camera looks (`GroundItemsView.marker_places()`, FIX.347); a keeper
 at his counter stays there anywhere in the picture clear of the bottom bars. A click on the player's own figure
 (`FigurePick`) is picked after the heap's pictures and before the heap and the room, and does nothing.
+`FigurePick` says which standing figure a screen point is on, for the room's people (`RoomOccupants.figure_at()`) and
+the player's own (`CommandRunner.own_figure_at()`). `drawn_height()` is the figure's height before its own scale
+(`EntityView.figure_height()`, the creature catalogue's for its kind and size words; a person's otherwise), and
+`score()` is 0 on the figure's middle line on screen, 1 at the edge of what still counts (`BODY_SHARE` of its height to
+either side, at least `reach` pixels), and `INF` where it is hidden, gone or behind the camera.
 
 A place once given is kept while its holder stays; whoever moves walks.
 
@@ -271,7 +276,7 @@ two things about everybody in it, and `RoomOccupantsFight.fight_places()` only f
 
 - **Side** (`camp_of()`): the player's company is ours. Working outwards along the blows (`settle()`), whoever fights
   the company or is fought by it stands opposite and whoever fights one of those stands with us, whatever
-  `FriendRules.whose()` says of him, so an ungrouped ally's charmed troll fighting an orc stands on our half; where the
+  `FightSides.whose()` says of him, so an ungrouped ally's charmed troll fighting an orc stands on our half; where the
   company is not in the fight, a blow between two of different known sides settles it the same way
   (`by_known_foes()`). Sides settled so stay while the fight lasts, also after that blow has run out (FIX.1728), until two
   on one side trade blows, somebody turns out to be of another known side or the company joins in: then they are worked out

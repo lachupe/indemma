@@ -104,6 +104,19 @@ func run() -> void:
 	check(dialog.command_field.get_line_count() == 3 and dialog.command_field.get_line(1) == "cast 'bless'",
 		"picked again, one step a line: %s" % dialog.command_field.text)
 	check(dialog.detail_title.text == "Edit alias · prep", "the editor is titled for it: %s" % dialog.detail_title.text)
+	dialog.filter.text = "cast shield"
+	dialog.refresh()
+	var found: int = row_named(dialog, "prep")
+	check(found >= 0 and KeysDialog.summary(str(dialog.shown[found][2]), "cast shield") == "3 lines · cast 'shield'",
+		"the filter finds words of the alias's own lines, and shows the line it found")
+	dialog.filter.text = ""
+	dialog.refresh()
+	typed("#bind -core F5=score")
+	dialog.show_tab("bindings")
+	await settle()
+	check(dialog.layers_note.text.begins_with("1 of your keys replaces a built-in one") and not dialog.layers_note.text.contains("score")
+		and dialog.layers_note.tooltip_text.contains("F5: score"), "keys over built-in ones are one line, the list on pointing at it: %s" % dialog.layers_note.text)
+	typed("#unbind -core F5")
 
 	dialog.show_tab("actions")
 	await settle()
@@ -146,6 +159,7 @@ func run() -> void:
 	page.clear_slot()
 	await settle()
 	check(skills.entry_at(2).is_empty(), "Clear slot empties it")
+	await check_slot_editing(dialog, page, skills)
 	check(page.quick_list.get_child_count() > 0, "the quick actions are listed as text, or what makes them")
 	var ai_button: Button = dialog.find_child("AiSetup", true, false) as Button
 	check(ai_button != null and not dialog.foot.open, "AI Setup button is present and fixed-input help starts collapsed")
@@ -241,6 +255,68 @@ func run() -> void:
 	if not failed:
 		print("PASS: Client Settings: six sub-tabs, layer filter, multi-line editor with its syntax check, inline ON/OFF, Slots & Quick in place of the SkillPicker")
 	end_test(1 if failed else 0)
+
+func check_slot_editing(dialog: KeysDialog, page: SlotsPage, skills: ActionButtons) -> void:
+	page.holds.select(page.hold_names.find("bash"))
+	page.holds.item_selected.emit(page.holds.selected)
+	check(page.command_field.editable and page.command_field.text == "bash" and page.icon_picker.disabled,
+		"a skill shows the line it runs, open to editing: '%s'" % page.command_field.text)
+	page.command_field.text = "bash $target"
+	page.command_field.text_changed.emit(page.command_field.text)
+	check(page.holds.selected == SlotsPage.HOLD_COMMAND and not page.icon_picker.disabled and page.command_field.text == "bash $target",
+		"typing in it makes the cell a command: %d '%s'" % [page.holds.selected, page.command_field.text])
+	page.icon_picker.select(page.icon_names.find("rescue"))
+	page.set_slot()
+	await settle()
+	check(str(skills.entry_at(2).get("icon", "")) == "rescue" and skills.buttons[2].icon == AliasButtons.icon_texture("rescue"),
+		"the chosen icon stands on the cell: %s" % [skills.entry_at(2)])
+	skills.put_command(2, "Bash", "bash")
+	await settle()
+	check(skills.buttons[2].icon != null and skills.buttons[2].icon == skills.picture_of("art:bash"),
+		"a command that is a skill's own line wears the skill's picture")
+	skills.put_command(2, "Bash dis", "bash dis $target")
+	await settle()
+	check(skills.buttons[2].icon == null, "a command that says more keeps its word")
+	var number: int = skills.first_slot + 2
+	page.pick(number)
+	typed("#bind -core F11=score")
+	await settle()
+	page.key_button.pressed.emit()
+	check(dialog.capturing, "Set key waits for the key")
+	press_in(dialog, KEY_F11)
+	await settle()
+	check(app.commands.engine.binding("play", "F11") == "score" and page.note.text.contains("score"),
+		"a key that runs a line of yours is named, not taken: %s" % page.note.text)
+	page.key_button.pressed.emit()
+	press_in(dialog, KEY_F11)
+	await settle()
+	check(app.commands.engine.binding("play", "F11") == "#slot %d" % number and page.key_of_slot(number) == "F11" and not dialog.capturing,
+		"pressed again it moves to the slot: %s '%s'" % [app.commands.engine.binding("play", "F11"), page.detail_title.text])
+	for line: String in ["#bind -core global:F10=#slot %d", "#bind -core F10=#slot %d"]:
+		typed(line % number)
+	typed("#bind -core F9=bash dis $target")
+	await settle()
+	page.key_button.pressed.emit()
+	press_in(dialog, KEY_F8)
+	await settle()
+	var engine: CommandEngine = app.commands.engine
+	var slot_line: String = "#slot %d" % number
+	check(engine.binding("play", "F8") == slot_line and engine.binding("play", "F11") != slot_line,
+		"Set key replaces the key the slot showed: F8 '%s', F11 '%s'" % [engine.binding("play", "F8"), engine.binding("play", "F11")])
+	check(engine.binding("play", "F10") == slot_line and engine.binding("global", "F10") == slot_line and page.note.text.contains("F10"),
+		"and keeps the slot's other keys, named: %s" % page.note.text)
+	check(page.key_of_slot(number) != "F9", "the slot's key shows before a key of the cell's command: %s" % page.key_of_slot(number))
+	for key: String in ["play|F8", "play|F9", "play|F10", "play|F11", "global|F10"]:
+		engine.reset_binding(key)
+	skills.put(2, "")
+	await settle()
+
+func press_in(dialog: KeysDialog, code: Key) -> void:
+	var key := InputEventKey.new()
+	key.keycode = code
+	key.physical_keycode = code
+	key.pressed = true
+	dialog.get_viewport().push_input(key)
 
 func check_release(path: String) -> void:
 	var commands: CommandRunner = app.commands

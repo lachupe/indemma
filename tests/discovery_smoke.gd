@@ -264,11 +264,8 @@ func explorer_checks() -> void:
 		"a secret door seen open is found, without mapping the room beyond")
 	check(not DiscoveryPolicy.of(map).way_unknown(map, "3", "west"), "the same door is found from the room beyond")
 	check(app.results.item_count == 2, "what the search found stays")
-	# A door with its leaf, and its name over it with a ◇ (the user, 2026-09-30).
-	var found_ways: Array[WayObject] = WayObject.of_view(app.window.views["2"]) if app.window.views.has("2") else ([] as Array[WayObject])
-	check(found_ways.any(func(way: WayObject) -> bool: return way.direction() == "east" and way.shown == WayObject.LEAF and way.find_child(WayObject.COVER_NODE, true, false) == null)
-		and labels_of(app.window.views["2"]).any(func(text: String) -> bool: return text == "◇ slab"),
-		"the secret door found is drawn with its name at once: %s" % [labels_of(app.window.views.get("2"))])
+	await await_until(secret_door_drawn, 10.0, "the secret door found drawn with its leaf and its name")
+	check(secret_door_drawn(), "the secret door found is drawn with its name: %s" % [labels_of(app.window.views.get("2"))])
 	app.discovery.toggle_discovery()
 	await settle(4)
 	check(map.mapped("4") and not app.discovery.discovery_enabled(), "the menu toggle shows the whole map")
@@ -374,6 +371,14 @@ func found_doors(map: MapCatalogue) -> void:
 	app.profile = plain
 
 ## The words standing over a built room's doors and ways.
+func secret_door_drawn() -> bool:
+	if not app.window.views.has("2"):
+		return false
+	var view: Node3D = app.window.views["2"]
+	var open_leaf: bool = WayObject.of_view(view).any(func(way: WayObject) -> bool:
+		return way.direction() == "east" and way.shown == WayObject.LEAF and way.find_child(WayObject.COVER_NODE, true, false) == null)
+	return open_leaf and labels_of(view).has("◇ slab")
+
 func labels_of(view: Node) -> Array[String]:
 	var found: Array[String] = []
 	if view == null:

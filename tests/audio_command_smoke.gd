@@ -263,24 +263,27 @@ func check_settings() -> void:
 	check(page.stingers.size() == 1 and page.stingers.has("pt.crow"),
 		"the page builds its stinger switches from the bound catalogue")
 	audio.run("{volume} {music} {60}")
-	check(is_equal_approx(engine.settings.level(SoundSettings.MUSIC), 0.6) and is_equal_approx(page.sliders[SoundSettings.MUSIC].value, 0.6),
-		"volume music 60 is the page's music slider at once")
+	check(is_equal_approx(engine.settings.level(SoundSettings.MUSIC), 0.6) and is_equal_approx(page.sliders[SoundSettings.MUSIC].value, 0.6)
+		and is_equal_approx(strip.sliders[SoundSettings.MUSIC].value, 0.6),
+		"volume music 60 is the page's and strip's music slider at once")
 	audio.run("{volume} {master} {30}")
 	check(is_equal_approx(strip.volume_button.fill, 0.3), "volume master moves the strip's volume")
 	audio.run("{volume} {effects} {0}")
-	check(engine.settings.level(SoundSettings.EFFECTS) == 0.0, "effects is the Effects slider")
+	check(engine.settings.level(SoundSettings.EFFECTS) == 0.0 and strip.sliders[SoundSettings.EFFECTS].value == 0.0,
+		"effects is the Effects slider on the strip too")
 	audio.run("{mute} {all}")
 	check(strip.mute_button.on and page.ticks[SoundSettings.MUTE].button_pressed, "mute all shows on the strip and the page")
 	audio.run("{mute} {music}")
-	check(not strip.music_button.on and not page.ticks[SoundSettings.MUSIC_ON].button_pressed, "mute music turns the music off")
+	check(not strip.ticks[SoundSettings.MUSIC_ON].button_pressed and not page.ticks[SoundSettings.MUSIC_ON].button_pressed, "mute music turns the music off")
 	audio.run("{unmute} {all}")
 	audio.run("{unmute} {music}")
 	check(not engine.settings.on(SoundSettings.MUTE) and engine.settings.on(SoundSettings.MUSIC_ON), "unmute turns them on again")
 	audio.run("{mute} {effects}")
 	audio.run("{mute} {notify}")
 	check(not page.ticks[SoundSettings.EFFECTS_ON].button_pressed and not page.ticks[SoundSettings.NOTIFY_ON].button_pressed
+		and not strip.ticks[SoundSettings.EFFECTS_ON].button_pressed and not strip.ticks[SoundSettings.NOTIFY_ON].button_pressed
 		and AudioServer.is_bus_mute(AudioServer.get_bus_index(SoundMix.WORLD)) and AudioServer.is_bus_mute(AudioServer.get_bus_index(SoundMix.NOTIFY)),
-		"mute effects and mute notify silence their buses and show on the page")
+		"mute effects and mute notify silence their buses and show on the page and strip")
 	audio.run("{unmute} {effects}")
 	audio.run("{unmute} {notify}")
 	check(engine.settings.on(SoundSettings.EFFECTS_ON) and engine.settings.on(SoundSettings.NOTIFY_ON), "unmute effects and notify turn them on again")

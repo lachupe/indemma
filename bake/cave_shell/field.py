@@ -23,12 +23,14 @@ from __future__ import annotations
 
 import copy
 from dataclasses import dataclass
+from hashlib import blake2b
 from itertools import pairwise
+from types import SimpleNamespace
 
 import numpy as np
 
 from bake.land import face_line
-from bake.cave_shell import chasms, joins, outline, pits, shaft_edge
+from bake.cave_shell import chasms, isles, joins, openings as holes_through, outline, pits, shaft_edge
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
 from bake.cave_shell import trunk_hollow
@@ -176,6 +178,13 @@ def in_blocks(read, px, py, *more):
     return out.reshape(out.shape[:-1] + px.shape)
 
 
+def block_of(x, y):
+    """What a field keeps the numbers of a block of points by (StoreyField.read(), finishes())."""
+    held = blake2b(x.tobytes(), digest_size=16)
+    held.update(y.tobytes())
+    return held.digest()
+
+
 def columns(rows, width):
     """`rows` of `width` numbers as `width` columns, each to be read against a row of points."""
     held = np.asarray(rows, float).reshape(-1, width)
@@ -195,6 +204,14 @@ def segment_rows(table, x, y):
     dx, dy = x - ax, y - ay
     t = np.minimum(np.maximum((dx * vx + dy * vy) / size, 0.0), 1.0)
     return np.hypot(dx - t * vx, dy - t * vy)
+
+
+def inside_line(table, x, y):
+    """The signed distance to the closed line of the pieces of `table` (segments()) at plan points: negative inside it."""
+    ax, ay, vx, vy, _size = table
+    crossed = ((ay > y) != (ay + vy > y)) & (x < ax + vx * (y - ay) / np.where(vy == 0.0, 1.0, vy))
+    d = np.minimum.reduce(segment_rows(table, x, y), axis=0)
+    return np.where(np.logical_xor.reduce(crossed, axis=0), -d, d)
 
 
 def rects(rows):
@@ -890,6 +907,15 @@ LEDGE_EPS = MEET_WITHIN * CELL
 LEDGE_LAP = 3.6
 
 
+def over_halls(f):
+    """(centre x, centre y, half width, half depth, corner) of each built room of a storey above standing beside a hall of the storey and over
+    no built room of it: the hall keeps out from under it, or its ceiling drops there to that room's floor in one black sheet."""
+    above = [o for o in f.place.rooms.values() if o.storey > f.storey and not o.shell and o not in f.place.voids]
+    taken = [*f.built, *(SimpleNamespace(centre=((x0 + x1) / 2, (y0 + y1) / 2), half=((x1 - x0) / 2, (y1 - y0) / 2)) for x0, y0, x1, y1 in isles.boxes(f))]
+    clear = lambda a, b: any(abs(a.centre[i] - b.centre[i]) >= a.half[i] + b.half[i] - MEET_WITHIN for i in (0, 1))
+    return [(*o.centre, o.half[0] + 1.0, o.half[1] + 1.0, 0.01) for o in above if isles.boxes(f) and all(clear(o, b) for b in taken)]
+
+
 def void_ledges(field_obj):
     place, storey = field_obj.place, field_obj.storey
     rects = list(dict.fromkeys(place.open_over(storey)))
@@ -996,7 +1022,7 @@ class Shapes:
 
     def __init__(self, f):
         rooms, members = f.place.rooms, f.members
-        made = [f.shape(r) for r in members]
+        made = [f.shape(r) for r in isles.shaped(f, members)]
         self.rounds = columns([row[1:4] for row in made if row[0]], 3)
         self.rects = rects([row[1:6] for row in made if not row[0]])
         self.middles = columns([(*r.centre, 0.0) for r in members], 3)
@@ -1006,7 +1032,7 @@ class Shapes:
         links = [(path, *link_radius(rooms[a], rooms[b])) for a, b, _way, path in f.links]
         self.links = Hollows([(path, radius, square, None) for path, radius, _melt, square in links])
         self.link_melts = [melt for _path, _radius, melt, _square in links]
-        self.stubs, self.stub_melts = self.ways_out(f, f.stubs)
+        self.stubs, self.stub_melts = self.ways_out(f, [s for s in f.stubs if not holes_through.covers(isles.of(f), *R.side_point(s[0], s[1]), s[1])])
         self.passages = Hollows([passage_hollow(*row) for row in f.passages])
         self.passage_melts = [FINISHES[row[0].form].melt for row in f.passages]
         self.approaches = Hollows([(points, r.way, False, None) for r, points in f.approaches if len(points) > 1])
@@ -1015,6 +1041,7 @@ class Shapes:
         self.seats = rects([(*seat, SEAT_CLEAR) for seat in f.kept_seats])
         self.collars, self.kept_collars = rects(map(collar_row, f.collars)), rects(map(collar_row, f.kept_collars))
         self.vaults = rects([vault_row(dome.box) for dome in f.place.domes if dome.storey == f.storey])
+        self.halls_within = [segments(sides) for sides in isles.outlines(f)]
         self.over = rects([outline_row(*box) for box in f.void_ledges])
         self.pits, self.ovals = columns(pits.rings(f), 3), pits.ovals(f)
         self.chasms, self.joins = [chasm.hollow for chasm in chasms.on(f)], rects([outline_row(*box) for box in chasms.joins(f)])
@@ -1063,9 +1090,11 @@ class StoreyField:
         vine veil's patch at 110035 stood off the tiles' walls and ran its cap flat past their rolled edge). `window` (x0, y0, x1, y1): grid()
         only round it. `tiles`: the field the tiles are built of, where `place` has a hidden way up or down shown (rooms.Place.found()): what a
         patch's edges ease out to."""
+        place = R.seen_from(place, storey)
         self.place, self.storey, self.seed, self.window, self.tiles = place, storey, seed, window, tiles
         self.members = place.on(storey)
         self._shapes, self._kept = {}, {}
+        self._read, self._finishes = {}, {}
         self.reaching = any(r.reach for r in self.members)
         self.beside_built = built_beside(place, storey)
         self.trunk = not self.beside_built and trunk_hollow.whole(self.members)
@@ -1089,6 +1118,7 @@ class StoreyField:
         self.lines += [line for r, d, _, _ in self.stubs for line in stub_lines(r, d)]
         self.lines += [mouth_line(r, d) for r, d, _w, o in self.stubs if self.end(r, o, d) == R.OPEN_END]
         self.passages = [(place.rooms[k], foot, head, (0.0, 1.0)) for k, _far, foot, head in getattr(place, "passages", []) if k in ids]
+        self.stepped = {(foot, head) for _k, _far, foot, head in getattr(place, "stepped", ())}
         self.hidden_landings = [
             (place.rooms[k], foot, head, (0.0, 1.0))
             for k, far, foot, head in getattr(place, "hidden_landings", ())
@@ -1110,6 +1140,9 @@ class StoreyField:
         self.mouths = [(r, d, R.across(place, r.id, o, d)) for r, d, _w, o in ways if self.end(r, o, d) == R.OPEN_END]
         self.openings = [s for s in (into_built(place, r.id, o, d) for r, d, _w, o in ways) if s is not None]
         self.openings += [side for k, _other, side, _at in passage_openings(place) if k in ids]
+        holed = [(r, d, o) for r, d, _w, o in ways if holes_through.covers(isles.of(self), *R.side_point(r, d), d)]
+        self.unwalled = [side for side in self.openings if side not in [into_built(place, r.id, o, d) for r, d, o in holed]]
+        self.holed_lines = {line for r, d, o in holed for line in [*stub_lines(r, d), *([mouth_line(r, d)] if self.end(r, o, d) == R.OPEN_END else [])]}
         blind = [(r, d) for r, d, _w, o in ways if R.end_of(place, r.id, o, d) == R.OUT_END and not self.beside_shell(r, o, d)]
         self.way_ends = [way_end(r, d) for r, d in blind]
         self.blind_ends = [(R.side_point(r, d), d, end_half(r)) for r, d in blind]
@@ -1168,7 +1201,16 @@ class StoreyField:
         return in_blocks(lambda x, y: self.finishes(x, y, names), px, py)
 
     def finishes(self, x, y, names):
-        """blends() of a block of points."""
+        """blends() of a block of points, each name's row made once a block."""
+        at = block_of(x, y)
+        missing = [name for name in names if (name, at) not in self._finishes]
+        if missing:
+            for name, row in zip(missing, self.made_finishes(x, y, missing), strict=True):
+                self._finishes[name, at] = row
+        return np.stack([self._finishes[name, at] for name in names])
+
+    def made_finishes(self, x, y, names):
+        """finishes() made."""
         weights = 1.0 / (self.apart(x, y) ** 4 + 1.0)
         total = running(weights)
         out = [running(weights * self.kept(("finish", name), lambda name=name: columns([getattr(FINISHES[r.form], name) for r in self.members], 1)[0])) / total
@@ -1176,7 +1218,7 @@ class StoreyField:
         if self.prepared:
             share = np.exp(-(nearest(segment_rows, self.shapes.prepared, x, y) / PREPARED_REACH) ** 2)
             out = [value * (1.0 - share) + share * getattr(FINISHES["finished"], name) for value, name in zip(out, names, strict=True)]
-        return np.stack(out)
+        return out
 
     def tunnelled(self, px, py):
         return in_blocks(self.tunnels, px, py)
@@ -1253,7 +1295,15 @@ class StoreyField:
         return in_blocks(self.read, px, py)
 
     def read(self, x, y):
-        """The field at a block of points. A patch's cut is eased out to the tiles' own field over CUT_BLEND in from its edges, but its far
+        """The field at a block of points, made once a block: a built storey asks for the same points again."""
+        at = block_of(x, y)
+        got = self._read.get(at)
+        if got is None:
+            got = self._read[at] = self.made_read(x, y)
+        return got.copy()
+
+    def made_read(self, x, y):
+        """read() made. A patch's cut is eased out to the tiles' own field over CUT_BLEND in from its edges, but its far
         end, the way's own."""
         base = self.common(x, y)
         own = self.cut_into(x, y, base, False) if self.tiles is None else self.tiles.read(x, y)
@@ -1281,6 +1331,7 @@ class StoreyField:
         """The storey's field with its open shaft left rock."""
         other = copy.copy(self)
         other.shaft, other.tiles = shaft_edge.ShaftEdge([]), None
+        other._read, other._finishes = {}, {}
         return other
 
     def common(self, x, y):
@@ -1304,6 +1355,8 @@ class StoreyField:
         if self.shaft:
             d = np.minimum(d, self.shaft.read(x, y))
         d = np.minimum(d, nearest(rect_rows, shapes.vaults, qx, qy))
+        for sides in shapes.halls_within:
+            d = np.minimum(d, inside_line(sides, qx, qy))
         far = self.vast(x, y, fade)
         if far is not None:
             d = smin(d, far, VAST_MELT)
@@ -1366,6 +1419,7 @@ class StoreyField:
         """Negative where a built room keeps the cave out at plan points (shut_by())."""
         alone = self.kept("shut_alone", lambda: rects([(*b.centre, *b.half, 0.01) for b, _level, passing in self.beside_built if not passing]))
         out = nearest(rect_rows, alone, x, y)
+        out = np.minimum(out, nearest(rect_rows, self.kept("shut_over", lambda: rects(over_halls(self))), x, y))
         for row in self.passed:
             out = np.minimum(out, shut_by(x, y, *row))
         return out
@@ -1375,7 +1429,7 @@ class StoreyField:
         if self._guarded is None:
             self._guarded = []
             ribs = segments([row[2] for row in self.ribs])
-            for line in self.lines:
+            for line in [line for line in self.lines if line not in self.holed_lines]:
                 n = max(2, int(np.hypot(line[2] - line[0], line[3] - line[1]) / 0.5) + 1)
                 x, y = np.linspace(line[0], line[2], n), np.linspace(line[1], line[3], n)
                 near = (nearest(segment_rows, ribs, x, y) < RIB_HALF + WALK_CLEAR).any()

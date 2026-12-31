@@ -67,7 +67,7 @@ func run() -> void:
 		return
 	check(app.rig.pointer != null and app.rig.pointer.camera_button.is_valid(), "the rig reads the buttons through the bindings")
 	app.rig.middle_clicked.connect(func(at: Vector2) -> void: clicks.append(at))
-	app.rig.room_context_requested.connect(func(at: Vector2) -> void: menus.append(at))
+	app.rig.right_clicked.connect(func(at: Vector2) -> void: menus.append(at))
 	var point: Vector2 = aim("5")
 	var held_left: int = MOUSE_BUTTON_MASK_LEFT
 

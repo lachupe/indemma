@@ -13,6 +13,7 @@ const PLACES: int = 4
 const MISSING_ALPHA: float = 0.45
 const ADD_ALPHA: float = 0.6
 const ADD_WORD: String = "+"
+const ART_PREFIX: String = "art:"
 const EMPTY_WORDS: String = "Empty this slot"
 const EMPTY_ID: int = 1000
 const REFRESH_WORDS: String = "Refresh skills"
@@ -128,6 +129,8 @@ var _unkept: Dictionary = {}
 var exchanged: Dictionary = {}
 var _under: Dictionary = {}
 var _shown_for: String = ""
+var _kept_name: String = ""
+var _kept_slug: String = ""
 var inputs: HudInputs
 var add: Button
 var menu: PopupMenu
@@ -295,8 +298,8 @@ func cell_style(button: Button, empty: bool) -> void:
 
 func make_cell(button: Button, entry: Dictionary) -> void:
 	var picture: Texture2D = null
-	if bool(entry.get("custom", false)):
-		picture = AliasButtons.icon_texture(str(entry.get("icon", "")))
+	if is_command(entry):
+		picture = picture_of(str(entry.get("icon", "")) if not str(entry.get("icon", "")).is_empty() else ART_PREFIX + skill_run(entry))
 	elif icons != null:
 		picture = icons.texture(str(entry.get("name", "")), "spell" if kind == "spells" else "skill")
 	button.text = "" if picture != null else short_of(entry) + ("…" if not str(entry.get("ask", "")).is_empty() else "")
@@ -308,6 +311,19 @@ func make_cell(button: Button, entry: Dictionary) -> void:
 	button.clip_text = true
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cell_style(button, false)
+
+func picture_of(icon: String) -> Texture2D:
+	if not icon.begins_with(ART_PREFIX):
+		return AliasButtons.icon_texture(icon)
+	var skill: String = icon.trim_prefix(ART_PREFIX)
+	if icons == null or skill.is_empty():
+		return null
+	return icons.texture(skill, "spell" if is_spell({"name": skill}) else "skill")
+
+func skill_run(entry: Dictionary) -> String:
+	var line: String = str(entry.get("command", "")).strip_edges().to_lower()
+	var named: String = line.trim_prefix("cast '").trim_suffix("'") if line.begins_with("cast '") else line
+	return named if table.has(named) and command_for({"name": named}, "") == line else ""
 
 func place_empties() -> void:
 	for empty: Button in empties:
@@ -630,10 +646,7 @@ func about(entry: Dictionary) -> Dictionary:
 	var facts: Dictionary = {"kind": "none"}
 	if targets != null and bool(entry.get("target", false)):
 		var against: int = opponent()
-		facts = ActionFacts.about(targets.chars, targets.group, targets.target_id(), against, targets.friends)
-		if bool(entry.get("friendly", false)):
-			facts["friend"] = false
-			facts["anger"] = false
+		facts = ActionFacts.about(targets.chars, targets.group, targets.target_id(), against)
 	facts["action"] = "cast" if is_spell(entry) else str(entry["name"])
 	if lacking(entry):
 		facts["known"] = false
@@ -824,13 +837,14 @@ func describe(entry: Dictionary) -> String:
 func aim_of(entry: Dictionary) -> String:
 	if targets == null or not bool(entry.get("target", false)):
 		return ""
-	if str(entry.get("aim", "")) == "ally" and not friend_picked():
+	if str(entry.get("aim", "")) == "ally" and not ally_picked():
 		return ""
 	return targets.target_word()
 
-func friend_picked() -> bool:
-	var facts: Dictionary = ActionFacts.about(targets.chars, targets.group, targets.target_id(), opponent(), targets.friends)
-	return bool(facts.get("friend", false)) or str(facts.get("kind", "")) in ["ally", "follower", "self"]
+func ally_picked() -> bool:
+	var id: int = targets.target_id()
+	return ActionFacts.about(targets.chars, targets.group, id, opponent())["kind"] in ["ally", "follower", "self"] \
+		or (targets.sides != null and targets.sides.with_us(targets.chars, targets.group, id, opponent()))
 
 func command_for(entry: Dictionary, aim: String) -> String:
 	var verb: String = "cast '%s'" % str(entry["name"]) if is_spell(entry) else str(entry["name"])
@@ -861,13 +875,19 @@ func use(entry: Dictionary) -> void:
 		return
 	if model != null and not model.press(action_of(entry), about(entry)):
 		return
-	var went: Variant = send.call(command_for(entry, aim_of(entry)))
-	if went == null or bool(went):
+	if send_from(entry, send.bind(command_for(entry, aim_of(entry)))):
 		if known != null:
 			known.note_used(str(entry["name"]))
 		light(place_of(entry))
 		used.emit(place_of(entry))
 		refresh()
+
+func send_from(entry: Dictionary, sender: Callable) -> bool:
+	var press: CommandPress = CommandPress.during(sender, "skills")
+	var button: Button = buttons.get(place_of(entry))
+	if press.went and button != null:
+		CommandButton.follow(button, press, CommandButton.Look.LIGHT)
+	return press.went
 
 static func is_command(entry: Dictionary) -> bool:
 	return bool(entry.get("custom", false))
@@ -877,11 +897,11 @@ func use_command(entry: Dictionary) -> void:
 	if line.is_empty():
 		return
 	if run_cell.is_valid():
-		run_cell.call(line, str(entry.get("ask", "")), entry.get("values", {}))
+		send_from(entry, func() -> void: run_cell.call(line, str(entry.get("ask", "")), entry.get("values", {})))
 	elif run.is_valid():
-		run.call(line)
+		send_from(entry, run.bind(line))
 	elif send.is_valid() and playing():
-		send.call(line)
+		send_from(entry, send.bind(line))
 	else:
 		return
 	light(place_of(entry))
@@ -924,7 +944,12 @@ func filled_by_table() -> bool:
 	return kind != EXTRAS
 
 func character() -> String:
-	return ProfileStore.tidy_name(targets.vitals.character) if targets != null and targets.vitals != null else ""
+	var named: String = ProfileStore.tidy_name(targets.vitals.character) if targets != null and targets.vitals != null else ""
+	var slug: String = str(profile.get("slug", ""))
+	if not named.is_empty() or slug != _kept_slug:
+		_kept_name = named
+		_kept_slug = slug
+	return _kept_name
 
 func record(create: bool) -> Dictionary:
 	var kept: bool = profile.has("slug")
@@ -1008,7 +1033,7 @@ func default_names() -> Array:
 func entry_of(skill: String) -> Dictionary:
 	var info: Dictionary = table.get(skill, {})
 	var aim: String = str(info.get("target", "none"))
-	var entry: Dictionary = {"name": skill, "target": aim != "none", "aim": aim, "friendly": aim in ["ally", "any"]}
+	var entry: Dictionary = {"name": skill, "target": aim != "none", "aim": aim}
 	for field: String in ["short", "command"]:
 		if not str(info.get(field, "")).is_empty():
 			entry[field] = str(info[field])
@@ -1027,7 +1052,7 @@ func entry_of_item(item: Variant) -> Dictionary:
 			return {}
 		if label.is_empty():
 			label = command_label(command)
-		var entry: Dictionary = {"name": label, "custom": true, "command": command, "short": label, "target": false, "aim": "none", "friendly": false}
+		var entry: Dictionary = {"name": label, "custom": true, "command": command, "short": label, "target": false, "aim": "none"}
 		if not str((item as Dictionary).get("icon", "")).is_empty():
 			entry["icon"] = str((item as Dictionary)["icon"])
 		if not str((item as Dictionary).get("ask", "")).strip_edges().is_empty():

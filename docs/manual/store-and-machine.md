@@ -87,6 +87,22 @@ any file over 95 MB. The tools read them from keep/ (`store_paths.store()`, `fol
 `--all` and a source folder in `--only`; `check` notes a catalogue source missing from this machine's keep/ (it is
 per machine) and fails only on one that differs. The user syncs keep/ by hand; delete nothing there.
 
+**Pictures inside their `.glb`** (FIX.2397): Godot unpacks a `.glb`'s pictures beside it, and every checkout needs them there.
+The store keeps such a picture once. A push leaves it out when a `.glb` of the same pack holds the same bytes and says where in
+`packs/<pack>.inside.json` (`glb`, `at`, `bytes`); a pull takes it out again and checks the recorded sha256. The manifest still
+lists the picture, its `.import` is stored as before, and a picture that differs by one byte is stored as a file. "cannot
+rebuild PATH" in a pull: the `.glb` in the store does not give the picture back; push the pack again from a checkout that has it.
+Whatever reads files straight out of the store's git goes through `tools/store_inside.py at_commit()`.
+
+**Bakes as release files** (FEAT.915, ADR 0614): each landed bake also becomes a file of its own, `world-<id8>-<commit12>.bundle`, on the
+draft release `baked-worlds` of the store repository: a git bundle of the very commit `data/store.json` names. No later bake
+replaces it. `land.sh` starts `tools/store.sh world-files --send` in the background after each landing (log: `world-files-<pid>.log` in
+the main checkout's `.git`; `INDEMMA_WORLD_FILES=off` leaves it out, for tests). It sends the bakes that landed in the last 14 days or that a release tag
+names and that have no file yet, at most two a run, main's first. The store clone holds an unsent bake (`refs/indemma/unsent-worlds/`) until its file
+is there, so the next landing makes a failed upload good and says that the last run had a fault. A pull takes the file when neither branch holds the recorded world; a missing or damaged file is named and the
+pull fails. It needs `gh`, signed in. `tools/store.sh world-files` lists the files and what names each. `--prune` lists those that no
+branch, release tag or local branch names and that are not among the newest five; `--prune --yes` removes them. Nothing else does.
+
 **Traps**: a hard-linked pack file in a worktree must be replaced by writing a new file and renaming it over, never
 written through (it would change the main checkout's); `store.sh check` in the main checkout names such a file and
 `pull` mends it. A worktree whose Godot import rewrote `.import` files may push them (the packs track them for their

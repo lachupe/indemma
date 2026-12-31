@@ -272,8 +272,8 @@ func town_edge_checks() -> void:
 		var east: MapRoomView = app.window.view_of("120219")
 		var kit: String = east.side_kits[EAST] if east != null and EAST < east.side_kits.size() else ""
 		var iron: WallKits.Leaf = WallKits.leaf_of(kit, MapPresentation.leaf_name(map, overlay, "120219", EAST, MapPresentation.door_entry(map, "120219", EAST)))
-		check(kit == "mannish" and iron != null and iron.pair and iron.path.ends_with("mannish/gate-leaf-iron.glb"),
-			"The East Gate's side wears the mannish kit and hangs its iron pair (kit '%s', %s)" % [kit, iron.path if iron != null else "none"])
+		check(kit == "bree_stone_blind" and iron != null and iron.pair and iron.path.ends_with("mannish/gate-leaf-iron.glb"),
+			"The East Gate's side wears the Bree stone kit and hangs its iron pair (kit '%s', %s)" % [kit, iron.path if iron != null else "none"])
 	if map.room_table.has("3896") and map.room_table.has("117084"):
 		check(overlay.town_edge(map, "3896").is_empty() and str(MapPresentation.boundary(map, overlay, "117084", WEST)["kind"]) == "stone",
 			"Fornost states no edge, and Mill Road's side towards a green of Bree's own stays the town's wall")

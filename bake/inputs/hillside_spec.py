@@ -2,7 +2,8 @@
 town's ground has at a point. Heights are metres over the floor of the storey it names, places are cells of the space's frame, x east and
 y north, a cell's middle at its number: `lines` run south to north, each at its own x, straight between their points and straight from one
 line to the next, the outermost lines and points holding past their ends; `area` [west, south, east, north] is where the town's land takes
-it; `rooms` stand on it; `ramps` {room: [[y, height]]} hold a floor of their own over it; `over` are the rooms the ground runs on under."""
+it; `rooms` stand on it; `ramps` {room: [[y, height]] or lines as `lines` states them} hold a floor of
+their own over it, one that falls south to north or one that also turns across; `over` are the rooms the ground runs on under."""
 from __future__ import annotations
 
 import itertools
@@ -37,6 +38,30 @@ def profile_fault(points, highest=HIGHEST):
     return ""
 
 
+def sheet(ramp):
+    return isinstance(ramp, list) and bool(ramp) and isinstance(ramp[0], dict)
+
+
+def lines_fault(lines, highest):
+    for line in lines:
+        if not isinstance(line, dict) or set(line) != {"x", "points"} or not number(line["x"]):
+            return "a line without its x and points"
+        wrong = profile_fault(line["points"], highest)
+        if wrong:
+            return "the line at %s has %s" % (line["x"], wrong)
+    if any(a["x"] >= b["x"] for a, b in itertools.pairwise(lines)):
+        return "lines that do not run from west to east"
+    return ""
+
+
+def ramp_fault(ramp):
+    if not sheet(ramp):
+        return profile_fault(ramp)
+    if len(ramp) < 2:
+        return "fewer than two lines"
+    return lines_fault(ramp, HIGHEST)
+
+
 def fault(value):
     """'' where `value` is a hillside the bake reads, else its first fault."""
     if not isinstance(value, dict):
@@ -54,14 +79,9 @@ def fault(value):
     lines = value.get("lines")
     if not isinstance(lines, list) or not lines:
         return "no lines"
-    for line in lines:
-        if not isinstance(line, dict) or set(line) != {"x", "points"} or not number(line["x"]):
-            return "a line without its x and points"
-        wrong = profile_fault(line["points"], RIDGE_HIGHEST)
-        if wrong:
-            return "the line at %s has %s" % (line["x"], wrong)
-    if any(a["x"] >= b["x"] for a, b in itertools.pairwise(lines)):
-        return "lines that do not run from west to east"
+    wrong = lines_fault(lines, RIDGE_HIGHEST)
+    if wrong:
+        return wrong
     groves = value.get("groves", [])
     if not isinstance(groves, list) or not all(isinstance(row, list) and len(row) == 5 and all(number(v) for v in row[:4])
                                                and min(row[2:4]) > 0 and row[4] in ("oak", "pine", "beech") for row in groves):
@@ -72,8 +92,8 @@ def fault(value):
     said = [key for group in named for key in group]
     if not all(isinstance(key, str) and key for key in said) or len(said) != len(set(said)):
         return "a room named twice or not by its key"
-    for key, points in value.get("ramps", {}).items():
-        wrong = profile_fault(points)
+    for key, ramp in value.get("ramps", {}).items():
+        wrong = ramp_fault(ramp)
         if wrong:
             return "the ramp of %s has %s" % (key, wrong)
     return ""
@@ -81,6 +101,16 @@ def fault(value):
 
 def along(points, y):
     return np.interp(y, [point[0] for point in points], [point[1] for point in points])
+
+
+def across(lines, x, y):
+    x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float))
+    heights = [along(points, y) for _, points in lines]
+    out = np.array(heights[0], float)
+    for (west, _), (east, _), low, high in zip(lines, lines[1:], heights, heights[1:], strict=False):
+        share = np.clip((x - west) / (east - west), 0.0, 1.0)
+        out = np.where(x >= west, low + (high - low) * share, out)
+    return out
 
 
 class Hillside:
@@ -103,17 +133,24 @@ class Hillside:
 
     def height(self, x, y):
         """The ground's height at the points (x, y), numbers or arrays of one shape."""
-        x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float))
-        heights = [along(points, y) for _, points in self.lines]
-        out = np.array(heights[0], float)
-        for (west, _), (east, _), low, high in zip(self.lines, self.lines[1:], heights, heights[1:], strict=False):
-            share = np.clip((x - west) / (east - west), 0.0, 1.0)
-            out = np.where(x >= west, low + (high - low) * share, out)
-        return out
+        return across(self.lines, x, y)
 
     def floor(self, room, x, y):
         """The height of the floor of a room that stands on it, at the points (x, y)."""
-        return along(self.ramps[room], np.asarray(y, float)) if room in self.ramps else self.height(x, y)
+        if room not in self.ramps:
+            return self.height(x, y)
+        ramp = self.ramps[room]
+        if sheet(ramp):
+            return across([(float(line["x"]), line["points"]) for line in ramp], x, y)
+        return along(ramp, np.asarray(y, float))
+
+    def turns(self, room, west, south, east, north):
+        """The places of the rectangle where the floor of a ramp can be highest or lowest: its edges and the stated points in it."""
+        ramp = self.ramps[room]
+        lines = ramp if sheet(ramp) else [{"x": west, "points": ramp}]
+        xs = sorted({west, east, *(line["x"] for line in lines if west < line["x"] < east)})
+        ys = sorted({south, north, *(y for line in lines for y, _ in line["points"] if south < y < north)})
+        return np.meshgrid(xs, ys)
 
     def fallen(self, x, y):
         """The ground's height past the area: its edge's, falling one storey every half cell, the grade of a town's own land."""

@@ -78,6 +78,7 @@ func run() -> void:
 	await group_spot()
 	await fighting()
 	await clicks_and_marks()
+	standing_rings()
 	await leaving()
 	print("group figures smoke " + ("FAILED (%d)" % failures if failed else "OK"))
 	end_test(1 if failed else 0)
@@ -306,11 +307,13 @@ func standing() -> void:
 	# The camera looking back at the player's face.
 	await view(false, -FACING)
 	formation("on the map, the camera in front", false, -FACING, RoomOccupants.PARTY_FOLLOWERS_SIDE)
-	# From the eyes: laid out again for that view, everyone walking (relay_view()).
 	await view(false)
 	before = places()
-	occupants.relay_view(FACING, FACING, true)
-	check(occupants.views[EAGLE].moving() and not at(EAGLE).is_equal_approx(before[EAGLE]), "into the eyes: the party walks to where that view sees it")
+	occupants.change_view(FACING, FACING, true)
+	check(places() == before, "into the eyes: the party stays where it stands")
+	occupants.forget_places()
+	occupants.relayout(true)
+	check(occupants.views[EAGLE].moving() and not at(EAGLE).is_equal_approx(before[EAGLE]), "laid out for the eyes, the party walks to where that view sees it")
 	await view(true)
 	formation("from the eyes", true, FACING, RoomOccupants.PARTY_FOLLOWERS_SIDE)
 	# A room at a miniature's scale: the same, as much smaller.
@@ -338,8 +341,6 @@ func group_spot() -> void:
 	for id: int in FOLLOWERS:
 		moved = moved or not at(id).is_equal_approx(before[id])
 	check(not moved, "the followers stay beside the player")
-	# At a hand's spot they face the player, as the room does (put there at once: just after a change of view the
-	# spots are walked to).
 	occupants.place(GANDALF)
 	var heading: Vector3 = occupants.views[GANDALF].global_transform.basis.z
 	check(Vector3(heading.x, 0.0, heading.z).normalized().dot((VIEWER - spot).normalized()) > 0.99, "and face the player there: %s" % heading)
@@ -441,6 +442,33 @@ func clicks_and_marks() -> void:
 	column.set_picked(0)
 	check(bond(EAGLE) == EntityView.Bond.FOLLOWER, "back to all: no figure shows the pick")
 	camera.queue_free()
+
+func ground_rings(id: int) -> Array[MeshInstance3D]:
+	var found: Array[MeshInstance3D] = []
+	for child: Node in occupants.views[id].get_children():
+		var piece := child as MeshInstance3D
+		if piece != null and piece.visible and piece.mesh is TorusMesh:
+			found.append(piece)
+	return found
+
+func standing_rings() -> void:
+	director.targets.select(ORC)
+	for id: int in [52, 53, 54, 55]:
+		check(ground_rings(id).is_empty(), "a figure that is nobody of the group has no circle: %d has %d" % [id, ground_rings(id).size()])
+	for id: int in [GANDALF, SAM, EAGLE, WOLF]:
+		var rings: Array[MeshInstance3D] = ground_rings(id)
+		check(rings.size() == 1, "one of the group has one circle: %d has %d" % [id, rings.size()])
+		if rings.size() != 1:
+			continue
+		var torus: TorusMesh = rings[0].mesh
+		var drawn := rings[0].material_override as StandardMaterial3D
+		check(torus.outer_radius - torus.inner_radius < 0.03 and drawn != null and drawn.albedo_color.a <= 0.4
+			and drawn.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA, "and it is thin and faint: %d" % id)
+	occupants.views[SAM].marks.set_peril(true)
+	var hurt := ground_rings(SAM)[0].material_override as StandardMaterial3D
+	check(Color(hurt.albedo_color, 1.0).is_equal_approx(EntityView.PERIL_COLOUR) and hurt.albedo_color.a <= 0.4,
+		"close to death the circle is the danger colour, as faint: %s" % hurt.albedo_color)
+	occupants.views[SAM].marks.set_peril(false)
 
 # -- Leaving ------------------------------------------------------------------------------------
 

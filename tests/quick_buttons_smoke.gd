@@ -120,6 +120,12 @@ func run() -> void:
 	check(typed("#quick 1") == ["look a"] and typed("#quick 2") == ["look b"], "#quick N presses button number N")
 	check(text_of("Aa") == "Alt+1 · Aa" and text_of("Bb") == "Alt+2 · Bb", "each button shows its key: %s / %s" % [text_of("Aa"), text_of("Bb")])
 	check(await pressed("Alt+1") == ["look a"] and await pressed("Alt+2") == ["look b"], "Alt with its number presses it")
+	rebind({"play|Alt+1": "search quick"})
+	await settle()
+	check(text_of("Aa") == "Aa" and quick.told(quick.entry_of("Aa")) == "look a · Alt+1 is yours: search quick",
+		"a number's key taken by a line of yours is said on the button: %s" % quick.told(quick.entry_of("Aa")))
+	rebind({"play|Alt+1": "#quick 1"})
+	await settle()
 	rebind({"play|F9": "#quick 2", "play|Alt+2": ""})
 	await settle()
 	check(text_of("Bb") == "F9 · Bb", "a rebound key shows on the button at once: %s" % text_of("Bb"))

@@ -6,7 +6,7 @@ import os
 import re
 from collections import defaultdict
 
-from bake.inputs.side_words import side_sentences
+from bake.inputs.side_words import near_sentences
 from bake.surface import desolation
 from bake.rooms import drawn_sides
 from bake.side_plan import side_stand as sstand
@@ -225,7 +225,7 @@ def both_say_hedge(rooms, a, b, side, kinds=("", "")):
     opp = OPPOSITE.get(side)
     if not (b and opp and a in rooms and b in rooms):
         return False
-    said = [bool(WORDS["hedge"].search(side_sentences(rooms[r].get("text"), d) + " " + (rooms[r].get("name") or "").lower()))
+    said = [bool(WORDS["hedge"].search(near_sentences(rooms[r].get("text"), d) + " " + (rooms[r].get("name") or "").lower()))
             for r, d in ((a, side), (b, opp))]
     return any(said) and all(said[i] or kinds[i] == "hedge" for i in (0, 1))
 def load_world(map_path, floors, overlays_dir, drawn, hill, dry):

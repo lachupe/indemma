@@ -85,13 +85,10 @@ func check_rent_ended(ending: String, words: String, in_game_words: String = "If
 	dialog.cancel_button.pressed.emit()
 	await settle()
 
-func rent_given_up(unclear: String) -> String:
-	var trade: TradeState = log_off.trade_state()
+func rent_unclear(unclear: String) -> String:
 	var id: String = await rent_asked()
-	trade.operation(id)["heard_at"] = trade.now() - TradeState.COSTLY_ANSWER_S - 1.0
-	trade.expire()
-	await settle()
-	check(dialog.step == "elsewhere" and dialog.text.text == unclear, "a rent never answered is given up: '%s' '%s'" % [dialog.step, dialog.text.text])
+	await trade_says(id, "inn.rent", "stopped", "no clear answer", [], {"unanswered": true})
+	check(dialog.step == "elsewhere" and dialog.text.text == unclear, "a rent never answered is unclear: '%s' '%s'" % [dialog.step, dialog.text.text])
 	return id
 
 func rent_endings() -> void:
@@ -115,15 +112,15 @@ func rent_endings() -> void:
 	await trade_says(await rent_asked(), "inn.rent", "failed", "not rented", ["A dwarf has arrived."])
 	await check_rent_ended("failed by an older core", unclear)
 
-	await rent_given_up(unclear)
+	await rent_unclear(unclear)
 	await check_rent_ended("never answered", unclear)
-	var late: String = await rent_given_up(unclear)
+	var late: String = await rent_unclear(unclear)
 	await trade_says(late, "inn.rent", "refused", "refused", ["You can't rent here."], {"unanswered": false})
-	await check_rent_ended("refused after it was given up", "The rent was refused: You can't rent here.", in_game)
-	late = await rent_given_up(unclear)
+	await check_rent_ended("refused after it was unclear", "The rent was refused: You can't rent here.", in_game)
+	late = await rent_unclear(unclear)
 	await trade_says(late, "inn.rent", "done", "", [], {"unanswered": false})
-	check(not dialog.visible, "a rent that is done after it was given up closes the dialog")
-	late = await rent_given_up(unclear)
+	check(not dialog.visible, "a rent that is done after it was unclear closes the dialog")
+	late = await rent_unclear(unclear)
 	dialog.clock_ms = func() -> int: return 0
 	dialog.quit_button.pressed.emit()
 	await trade_says(late, "inn.rent", "refused", "refused", ["You can't rent here."], {"unanswered": false})
@@ -281,6 +278,22 @@ func run() -> void:
 		dialog.quit_button.pressed.emit()
 	await settle()
 	check(typed() == ["quit"] and not dialog.visible, "confirmed twice: `quit` goes: %s" % [link.sent])
+
+	link.sent.clear()
+	now[0] += 500
+	var windows: TradeWindows = app.contexts.ui.trade_windows() as TradeWindows
+	windows.open_inn("The innkeeper")
+	await settle()
+	windows.inn.quit_button.pressed.emit()
+	await settle()
+	check(windows.inn.quit_button.text == "Quit now" and not windows.inn.visible and dialog.visible and dialog.step == "quit1"
+		and dialog.text.text == LogOffDialog.QUIT_WARNING and typed().is_empty(),
+		"the inn's Quit now asks the first confirmation and sends nothing: '%s' %s" % [dialog.step, link.sent])
+	dialog.quit_button.pressed.emit()
+	check(dialog.step == "quit1", "a double click does not pass the warning")
+	dialog.cancel_button.pressed.emit()
+	await settle()
+	check(typed().is_empty(), "and cancelled, nothing is sent")
 
 	# -- Drop the link --
 	link.sent.clear()

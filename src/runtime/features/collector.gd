@@ -58,6 +58,7 @@ signal status_changed(text: String)
 ## The mode or a switch changed, by any means: the explorer keeps the choice.
 signal mode_changed(mode: String)
 
+const RoomContentsScript = preload("res://src/runtime/session/room_contents.gd")
 const DISABLED: String = "disabled"
 const DEVELOPER: String = "developer"
 const CAREFUL: String = "careful"
@@ -974,7 +975,7 @@ func on_contents(fields: Dictionary) -> void:
 		for given: Variant in listed:
 			if not given is Dictionary:
 				continue
-			var entry: Dictionary = given
+			var entry: Dictionary = RoomContentsScript.counted(given, classifier)
 			var object: Dictionary = {"index": int(entry.get("index", objects.size())), "line": str(entry.get("line", "")),
 				"name": entry.get("name"), "count": int(entry.get("count", 1)), "keyword": entry.get("keyword")}
 			if not str(object["line"]).is_empty():

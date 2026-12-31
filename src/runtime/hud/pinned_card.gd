@@ -17,6 +17,8 @@ func _init(beside: Control, named: String, content: Control) -> void:
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	HudStyle.window_ground(panel, 10.0)
 	panel.add_child(content)
+	DialogStack.join(panel, panel.hide)
+	panel.set_meta(DialogStack.KEEPS_LOOK, true)
 	panel.minimum_size_changed.connect(place)
 	add_child(panel)
 	anchor.mouse_filter = Control.MOUSE_FILTER_STOP

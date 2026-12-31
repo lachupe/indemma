@@ -40,6 +40,42 @@ class TharbadSmall(unittest.TestCase):
     def setUpClass(cls):
         cls.gem = small.gem_row()
 
+    def test_lot_touches_the_frontage_and_keeps_a_whole_cell(self):
+        for side, w, h, expected in [
+            ("east", 0.625, 1, [3, 5, 4, 6]),
+            ("west", 0.625, 1, [1.375, 5, 2.375, 6]),
+            ("north", 1, 0.75, [2.375, 5.75, 3.375, 6.75]),
+            ("south", 1, 0.75, [2.375, 4, 3.375, 5]),
+        ]:
+            self.assertEqual(small.adjoining_lot(2.375, 5, w, h, side), expected)
+            inset = small.adjoining_lot(2.375, 5, w, h, side, 2)
+            self.assertEqual(inset, [expected[0] + 0.125, expected[1] + 0.125, expected[2] - 0.125, expected[3] - 0.125])
+            with self.assertRaises(ValueError):
+                small.adjoining_lot(2.375, 5, h, w, side)
+
+    def test_short_and_deep_lots_keep_a_shared_wall(self):
+        hall = small.adjoining_lot(1, 0, 1, 0.75, "north", depth_m=24)
+        wing = small.adjoining_lot(2.25, 1, 0.75, 1, "west", depth_m=4)
+        self.assertEqual(hall, [1, 0.75, 2, 2.25])
+        self.assertEqual(wing, [hall[2], 1, 2.25, 2])
+        with self.assertRaises(ValueError):
+            small.adjoining_lot(2.25, 1, 0.75, 1, "west", inset_m=2, depth_m=4)
+
+    def test_town_ground_leaves_the_sentry_house_floor_to_its_room(self):
+        town = {"bridges": {"11530": [0.0, 6.0, 2.0, 2.0], "11526": [0.0, 2.0, 2.0, 2.0]}}
+        patch = np.zeros((2 * small_ground.REACH + 3, 2 * small_ground.REACH + 3, 3))
+        west, south, east, north = small.SENTRY
+        for lod in range(3):
+            with self.subTest(lod=lod):
+                mesh = small.MeshBuilder()
+                small.add_ground(mesh, town, self.gem, patch, lod)
+                corners = np.asarray(mesh.verts)[np.asarray(mesh.indices).reshape(-1, 3)]
+                middles = corners.mean(axis=1)
+                x, y = -middles[:, 0], middles[:, 2]
+                self.assertFalse(np.any((x > west + 0.2) & (x < east - 0.2) & (y > south + 0.2) & (y < north - 0.2)))
+                if lod < 2:
+                    self.assertTrue(np.any((x > west) & (x < east) & (y > south - 1.0) & (y < south)))
+
     def test_water_arches_are_not_covered_by_ring(self):
         for opening in self.gem["waterway"]["openings"]:
             wall = opening["wall"]
@@ -91,6 +127,30 @@ class TharbadSmall(unittest.TestCase):
                     appearance = next(p["colour"] for p in designs[design]["placements"] if p["part"] == part)
                     self.assertTrue(np.any(np.all(np.isclose(colours, small.srgb_hex(appearance)), axis=1)),
                                     (path.name, design, part, appearance))
+
+    def test_a_distant_roof_is_six_outward_triangles_without_a_base(self):
+        wall, roof = np.array([.4, .3, .2]), np.array([.7, .1, .1])
+        for along_x in (True, False):
+            with self.subTest(along_x=along_x):
+                mesh = small.MeshBuilder()
+                small.add_ridge(mesh, (2.0, 3.0, 5.0, 8.0), 4.0, wall, roof, along_x)
+                points = np.array(mesh.verts, dtype=float) * (-1, 1, -1)
+                faces = points[np.array(mesh.indices).reshape(-1, 3)]
+                self.assertEqual(len(faces), 6)
+                np.testing.assert_allclose(points.min(axis=0), (2, 0, -8))
+                np.testing.assert_allclose(points.max(axis=0), (5, 4, -3))
+                normals = np.cross(faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0])
+                normals /= np.linalg.norm(normals, axis=1)[:, None]
+                self.assertTrue(np.all(np.einsum("ij,ij->i", normals, faces.mean(axis=1) - (3.5, 1.0, -5.5)) > 0))
+                self.assertEqual(np.count_nonzero(np.isclose(normals[:, 1], 0)), 2)
+                self.assertEqual(np.count_nonzero(normals[:, 1] > .1), 4)
+                top = points[np.isclose(points[:, 1], 4)]
+                self.assertEqual(np.ptp(top[:, 0 if along_x else 2]), 3 if along_x else 5)
+                tones = np.array(mesh.cols)[np.array(mesh.indices).reshape(-1, 3)][:, :, :3]
+                for face, normal, seen in zip(faces, normals, tones, strict=True):
+                    for point, tone in zip(face, seen, strict=True):
+                        wanted = wall if abs(normal[1]) < 1e-6 else roof if point[1] > 0 else (0.5142, 0.2583, 0.1762)
+                        np.testing.assert_allclose(tone, wanted, atol=1e-3)
 
     def test_river_frontages_follow_full_size_bank_models_at_near_lods(self):
         gems = hand_layers.gems()

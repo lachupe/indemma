@@ -488,8 +488,18 @@ class Commands extends RefCounted:
 	func send_to_mume(text: String, echo: bool = true) -> bool:
 		return _send_to_mume.is_valid() and bool(_send_to_mume.call(text, echo))
 
+	func can_send_dialog() -> bool:
+		return _send_dialog.is_valid()
+
 	func send_dialog(text: String, echo: bool = true) -> bool:
-		return bool(_send_dialog.call(text, echo)) if _send_dialog.is_valid() else send_to_mume(text, echo)
+		return _send_dialog.is_valid() and bool(_send_dialog.call(text, echo))
+
+	func send_dialog_query(query: DialogQuery, echo: bool = true) -> bool:
+		if query == null:
+			return false
+		if sink != null and _send_dialog.is_valid():
+			return sink.send_dialog_query(query, echo)
+		return send_dialog(query.command, echo)
 
 	func send_auto(text: String, source: String, said: String = "", echo: bool = false) -> bool:
 		return _send_auto.is_valid() and bool(_send_auto.call(text, source, said, echo))

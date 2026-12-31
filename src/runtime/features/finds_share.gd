@@ -10,7 +10,8 @@ extends Node
 # first send registers this install once (its id and token in <root>/install.cfg, beside the switch and whether the
 # banner was shown); nothing leaves the machine while the switch is off. A 2xx answer removes the
 # records taken or already there; a record the Worker refuses moves to <root>/rejected/ with its reason; a 429 or no
-# network keeps them and waits longer (1, 5, 30 minutes), so play offline just grows the outbox.
+# network keeps them and waits longer (1, 5, 30 minutes), so play offline just grows the outbox. Requests go before
+# updates in every batch (FIX.2345); a 429 that refused only updates holds the updates back, not the requests.
 # A record carries the request as saved, the character's name, the client version and the map's hash
 # (docs/tasks/backlog/features/FEAT.125.md, Stage 2 plan). A choice taken back deletes what waited of its kind; a kind not
 # sent is not examined either (Collector.set_allowed()), without any choice the capture (consent_changed, FEAT.865). INDEMMA_FINDS_URL names another Worker (test/local_server.js).
@@ -37,12 +38,23 @@ const BACKOFF: Array[float] = [60.0, 300.0, 1800.0]
 const ANSWER_LIMIT: int = 256 * 1024
 const DIAL_MS: int = 10000
 const REASON_LIMIT: int = 200
+const NOT_SHARED_LEAD: String = ("ticket not sent: tickets go to the Indemma project only while you share them "
+	+ "(Settings, Profiles & Data, Data collection program).")
+const UNCONFIRMED_LEAD: String = ("ticket not confirmed as sent: you stopped sharing tickets while it was on its way, "
+	+ "and the project's server did not confirm it.")
+const REFUSED_LEAD: String = "ticket not sent: the project's server refused it: %s."
+const CLOSED_LEAD: String = "ticket not sent: the game closed while it still waited for your answer."
+## The texts of the tickets still waiting for an answer or a picture, on this computer only, under `root`: a quit
+## loses none, and the next start tells them.
+const WAITING_FILE: String = "waiting.json"
 const LETTERS: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 const PICTURE_ASK: String = "ask"
 const PICTURE_ALWAYS: String = "always"
 const PICTURE_NEVER: String = "never"
 ## A picture in the outbox: its WebP bytes as base64 text, <id>.webp64 beside <id>.json.
 const PICTURE_SUFFIX: String = ".webp64"
+const TELEMETRY_SUFFIX: String = ".gz64"
+const ATTACHED: Array[String] = [PICTURE_SUFFIX, TELEMETRY_SUFFIX]
 const PICTURE_MENU: String = "Picture with map requests"
 const PICTURE_CHOICES: Array[Array] = [["Ask each time", PICTURE_ASK], ["Always add a picture of the screen", PICTURE_ALWAYS],
 	["Never add a picture", PICTURE_NEVER]]
@@ -101,6 +113,10 @@ var grab: Callable = Callable()
 var picture_dialog := RequestPictureDialog.new()
 ## Requests waiting for the picture question, oldest first: {request, image, grabbed, choice, done}.
 var asking: Array[Dictionary] = []
+## Every request entry not yet filed or dropped, held, asking or waiting for its picture.
+var pending: Array[Dictionary] = []
+## Texts an earlier run left waiting, not told yet.
+var left: Array = []
 ## Seconds until the next send; _process() counts it down while the switch is on.
 var wait: float = SOON
 var _world_key: String = ""
@@ -109,11 +125,17 @@ var _http := HTTPRequest.new()
 var dialer := HttpsDialer.new()
 ## "register", "records" or "picture" while a request is out (the smokes set it to hand took_answer() an answer).
 var busy: String = ""
+var on_wire: bool = false
+var _taken_back: Dictionary[String, Dictionary] = {}
 ## The outbox files of the batch out (took_records() settles them).
 var batch: Array[String] = []
 ## The ids of the batch's map requests, whose fate the console tells (sent, refused, not yet).
 var batch_requests: Array[String] = []
 var _failures: int = 0
+## Seconds the learned updates are held back after the Worker refused only them (FIX.2345): requests go on meanwhile.
+var updates_wait: float = 0.0
+var _update_refusals: int = 0
+var _kinds: Dictionary[String, String] = {}
 ## The ids in SENT_FILE, as a set, and the file they were read from ("" before the first read).
 var _sent: Dictionary[String, bool] = {}
 var _sent_from: String = ""
@@ -140,6 +162,7 @@ func _ready() -> void:
 	if not given.is_empty():
 		base_url = given
 	load_config()
+	load_waiting()
 	consent_changed.emit()
 	IoQueue.ask(FindsShare.world_key, "", keep_world_key)
 	_http.timeout = 30.0
@@ -152,7 +175,7 @@ func _ready() -> void:
 		ctx.ui.hud.menu.windows.add("data", DataProgramDialog.TITLE, open_program, dialog.close, func() -> bool: return dialog.visible)
 		ctx.ui.hud.menu.registry.add(&"game.data_program", SettingsWindow.PATH + "/" + SettingsWindow.DATA, DataProgramDialog.MENU_WORDS, ctx.ui.hud.menu.windows.open.bind("data"), 22)
 		ctx.ui.hud.menu.registry.add(&"game.run_report", SettingsWindow.PATH + "/" + SettingsWindow.DATA,
-			"Send report about this run…", ask_run_report, 25)
+			"Send performance report…", ask_run_report, 25)
 		register_picture_settings(ctx.ui.hud.menu.registry)
 		if collector != null:
 			ShareSwitches.register(ctx.ui.hud.menu.registry, self)
@@ -165,9 +188,11 @@ func _ready() -> void:
 func ask_run_report() -> void:
 	if report_dialog == null:
 		report_dialog = ConfirmationDialog.new()
-		report_dialog.title = "Send report about this run?"
-		report_dialog.dialog_text = ("Send frame statistics, timings for up to %d slow frames,\n" % FrameBudget.RunReport.KEEP
-			+ "graphics settings, system details and versions to Indemma?\n"
+		report_dialog.title = "Send a performance report?"
+		report_dialog.dialog_text = ("Send your system details (operating system, processor, memory, graphics card, driver,\n"
+			+ "screen and window size), graphics settings and versions, and the frame records of this\n"
+			+ "run and the last ones: frame times, what slow frames spent them on, memory use, dates\n"
+			+ "and times, room numbers, where the camera was and whether there was a fight?\n"
 			+ "No character name, chat, commands or screenshots are included.\n"
 			+ "The report uses your installation ID and retries if offline.\n"
 			+ "Your sharing preferences stay unchanged.")
@@ -184,11 +209,18 @@ func queue_run_report() -> void:
 	if budget == null or budget.run_report.count == 0:
 		tell("No frames recorded yet. Try again after the game has started.")
 		return
-	var record: Dictionary = budget.run_report.record(get_viewport(), client_version(), world_key())
+	budget.flush_in_background()
+	IoQueue.ask(RunTelemetry.packed.bind(budget.log_path, ErrorRing.redactions()), budget.log_path, file_run_report.bind(budget.run_report))
+
+func file_run_report(telemetry: PackedByteArray, run: FrameBudget.RunReport) -> void:
+	var record: Dictionary = run.record(get_viewport(), client_version(), world_key(), telemetry.size())
 	if record.is_empty():
 		tell("Could not prepare the performance report. Nothing sent.")
 		return
-	put(root.path_join("reports").path_join(str(record["id"]) + ".json"), JsonFile.text(record))
+	var path: String = root.path_join("reports").path_join(str(record["id"]))
+	put(path + ".json", JsonFile.text(record))
+	if not telemetry.is_empty():
+		put(path + TELEMETRY_SUFFIX, Marshalls.raw_to_base64(telemetry))
 	send_soon()
 	tell("Performance report queued for the Indemma project.")
 
@@ -275,8 +307,6 @@ func set_shares(wanted: Dictionary[String, bool]) -> void:
 	wait = SOON
 	if not shares[TICKETS]:
 		contact = ""
-		asking.clear()
-		picture_dialog.hide()
 	save_config()
 	drop_unshared()
 	consent_changed.emit()
@@ -287,6 +317,7 @@ func set_shares(wanted: Dictionary[String, bool]) -> void:
 		for entry: Dictionary in waiting:
 			route(entry, false)
 	else:
+		drop_asking()
 		drop_held()
 
 func shares_words() -> String:
@@ -302,8 +333,17 @@ func drop_unshared() -> void:
 	IoQueue.flush_shared()
 	var dropped: PackedStringArray = []
 	for path: String in outbox():
-		if not may_go(JsonFile.read(path)):
-			dropped.append(path)
+		var record: Variant = JsonFile.read(path)
+		if may_go(record):
+			continue
+		dropped.append(path)
+		var fields: Dictionary = TypedRead.dict_of(record)
+		if TypedRead.text(fields, "kind") != "request":
+			continue
+		if busy == "records" and on_wire and path in batch:
+			_taken_back[path] = TypedRead.dict(fields, "payload")
+		else:
+			drop_ticket(TypedRead.dict(fields, "payload"), NOT_SHARED_LEAD)
 	leave(dropped, {})
 	if not shares[TICKETS]:
 		leave(PackedStringArray(pictures()), {})
@@ -315,7 +355,24 @@ func may_go(record: Variant) -> bool:
 	var payload: Dictionary = TypedRead.dict(fields, "payload")
 	var store: String = TypedRead.text(payload, "store")
 	var key: String = TypedRead.text(payload, "key")
-	return shares.get(part_of(store, key), false) and not (store == ITEMS and ThingWords.private(key, TypedRead.dict(payload, "entry")))
+	return shares.get(part_of(store, key), false) and not spent(record) \
+		and not (store == ITEMS and ThingWords.private(key, TypedRead.dict(payload, "entry")))
+
+static func outdated(record: Variant) -> bool:
+	var payload: Dictionary = TypedRead.dict(TypedRead.dict_of(record), "payload")
+	var entry: Dictionary = TypedRead.dict(payload, "entry")
+	return TypedRead.text(payload, "store") == MOBS and MobDatabase.update_of(entry).get("sources") != entry.get("sources")
+
+static func current(record: Variant) -> Variant:
+	if not outdated(record):
+		return record
+	var made: Dictionary = (record as Dictionary).duplicate(true)
+	var payload: Dictionary = made["payload"]
+	payload["entry"] = MobDatabase.lasting(str(payload.get("key", "")), payload["entry"] as Dictionary)
+	return made
+
+static func spent(record: Variant) -> bool:
+	return outdated(record) and (TypedRead.dict(TypedRead.dict_of(current(record)), "payload").get("entry", {}) as Dictionary).is_empty()
 
 func settle_offer() -> void:
 	if not asked:
@@ -325,9 +382,51 @@ func settle_offer() -> void:
 	drop_held()
 
 func drop_held() -> void:
-	if not held.is_empty():
-		tell("%d mapedit request(s) not sent: tickets go to the Indemma project only while you share them (Settings, Profiles & Data, Data collection program)." % held.size())
-		held.clear()
+	for entry: Dictionary in held:
+		pending.erase(entry)
+		drop_ticket(entry["request"], NOT_SHARED_LEAD)
+	held.clear()
+	keep_waiting()
+
+func drop_asking() -> void:
+	for entry: Dictionary in asking:
+		entry["done"] = true
+		entry["image"] = null
+		pending.erase(entry)
+		drop_ticket(entry["request"], NOT_SHARED_LEAD)
+	asking.clear()
+	keep_waiting()
+	picture_dialog.hide()
+
+func drop_taken_back() -> void:
+	for request: Dictionary in _taken_back.values():
+		drop_ticket(request, UNCONFIRMED_LEAD)
+	_taken_back.clear()
+
+func keep_waiting() -> void:
+	var texts: Array = left + pending.map(func(entry: Dictionary) -> String: return str(entry["request"].get("description", "")))
+	IoQueue.replace(root.path_join(WAITING_FILE), JsonFile.text({"texts": texts}))
+
+func load_waiting() -> void:
+	var path: String = root.path_join(WAITING_FILE)
+	IoQueue.settle(path)
+	if not FileAccess.file_exists(path):
+		return
+	var texts: Variant = TypedRead.dict_of(JsonFile.read(path)).get("texts")
+	left = texts if texts is Array else []
+
+## Tells each ticket an earlier run left waiting, with its text; nothing is filed or sent.
+func tell_waiting() -> void:
+	for text: Variant in left:
+		drop_ticket({"description": text}, CLOSED_LEAD)
+	left.clear()
+	keep_waiting()
+
+func drop_ticket(request: Dictionary, lead: String) -> void:
+	var line: String = "%s Its text, to send it again: #createticket %s" % [lead, str(request.get("description", ""))]
+	said.append(line)
+	if ctx != null and ctx.ui.console != null:
+		ctx.ui.console.write_reply(line, "#c4a000")
 
 func tell(text: String) -> void:
 	said.append(text)
@@ -384,6 +483,8 @@ func forget_looks_given() -> void:
 ## Either way the view is taken now, as the command is typed. What to tell the player: {ok, message}.
 func queue_request(request: Dictionary) -> Dictionary:
 	var entry: Dictionary = new_entry(request)
+	pending.append(entry)
+	keep_waiting()
 	if not shares[TICKETS]:
 		held.append(entry)
 		open_program()
@@ -465,12 +566,15 @@ func finish_entry(entry: Dictionary) -> void:
 		picture = RequestPicture.encode(entry["image"]) if entry["image"] != null else {}
 	entry["done"] = true
 	entry["image"] = null
+	pending.erase(entry)
 	if not shares[TICKETS]:
-		entry["message"] = "mapedit request %s not sent: you no longer share your tickets." % str(entry["request"]["request_id"])
+		keep_waiting()
+		drop_ticket(entry["request"], NOT_SHARED_LEAD)
 		return
 	if not picture.is_empty() and not (entry.get("camera", {}) as Dictionary).is_empty():
 		picture["camera"] = entry["camera"]
 	var answer: Dictionary = file_request(entry["request"], picture)
+	keep_waiting()
 	var message: String = str(answer["message"])
 	if entry["choice"] == RequestPictureDialog.YES and picture.is_empty():
 		message += " (no picture of the screen could be taken)"
@@ -516,7 +620,8 @@ func leave(dropped: PackedStringArray, refused: Dictionary[String, String]) -> v
 		_leaving[path] = true
 	for path: String in refused:
 		_leaving[path] = true
-		_leaving[path.get_basename() + PICTURE_SUFFIX] = true
+		for suffix: String in ATTACHED:
+			_leaving[path.get_basename() + suffix] = true
 	if not (dropped.is_empty() and refused.is_empty()):
 		IoQueue.in_order(FindsShare.clear_out.bind(dropped, refused, root.path_join("rejected")), root)
 
@@ -528,15 +633,16 @@ static func clear_out(dropped: PackedStringArray, refused: Dictionary[String, St
 	DirAccess.make_dir_recursive_absolute(rejected_folder)
 	for path: String in refused:
 		var id: String = path.get_file().get_basename()
-		if path.ends_with(PICTURE_SUFFIX):
-			DirAccess.rename_absolute(path, rejected_folder.path_join(id + PICTURE_SUFFIX))
+		if "." + path.get_extension() in ATTACHED:
+			DirAccess.rename_absolute(path, rejected_folder.path_join(path.get_file()))
 			continue
 		var kept: Variant = JsonFile.read(path)
 		IoQueue.write_replace(rejected_folder.path_join(id + ".json"), JsonFile.text({"reason": refused[path], "record": kept}))
 		DirAccess.remove_absolute(path)
-		var picture: String = path.get_basename() + PICTURE_SUFFIX
-		if FileAccess.file_exists(picture):
-			DirAccess.rename_absolute(picture, rejected_folder.path_join(id + PICTURE_SUFFIX))
+		for suffix: String in ATTACHED:
+			var attached: String = path.get_basename() + suffix
+			if FileAccess.file_exists(attached):
+				DirAccess.rename_absolute(attached, rejected_folder.path_join(id + suffix))
 
 func was_sent(kind: String, id: String) -> bool:
 	read_sent()
@@ -638,17 +744,26 @@ func outbox(directory: String = "outbox") -> Array[String]:
 	return files
 
 func pictures() -> Array[String]:
-	var folder: String = root.path_join("outbox")
+	return attached("outbox", PICTURE_SUFFIX)
+
+func telemetry_files() -> Array[String]:
+	return attached("reports", TELEMETRY_SUFFIX)
+
+func attached(directory: String, suffix: String) -> Array[String]:
+	var folder: String = root.path_join(directory)
 	var files: Array[String] = []
 	if not DirAccess.dir_exists_absolute(folder):
 		return files
 	for name: String in DirAccess.get_files_at(folder):
 		var record: String = folder.path_join(name.get_basename() + ".json")
-		if name.ends_with(PICTURE_SUFFIX) and not _leaving.has(folder.path_join(name)) \
+		if name.ends_with(suffix) and not _leaving.has(folder.path_join(name)) \
 				and (_leaving.has(record) or not FileAccess.file_exists(record)):
 			files.append(folder.path_join(name))
 	files.sort()
 	return files
+
+func report_waits() -> bool:
+	return not outbox("reports").is_empty() or not telemetry_files().is_empty()
 
 ## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
@@ -658,6 +773,12 @@ func _process(delta: float) -> void:
 
 func process_frame_work(delta: float) -> void:
 	offer_when_quiet()
+	if not left.is_empty() and ctx != null and ctx.ui.console != null and ctx.session.gate != null and ctx.session.gate.in_game and not ctx.map.starting():
+		tell_waiting()
+	if updates_wait > 0.0:
+		updates_wait -= delta
+		if updates_wait <= 0.0:
+			send_soon()
 	if not busy.is_empty():
 		return
 	wait -= delta
@@ -669,20 +790,29 @@ func process_frame_work(delta: float) -> void:
 func send_next() -> void:
 	var files: Array[String] = outbox("reports").slice(0, 1)
 	if files.is_empty():
+		var telemetry: Array[String] = telemetry_files()
+		if not telemetry.is_empty():
+			if registered():
+				send_attached(telemetry[0])
+			else:
+				_post("register", "/v1/register", {"client_version": client_version()}, PackedStringArray())
+			return
 		if send_look() or not enabled:
 			return
 		files = shared_batch()
 	if files.is_empty():
-		var waiting: Array[String] = pictures() if shares[TICKETS] else []
+		var waiting: Array[String] = []
+		if shares[TICKETS]:
+			waiting = pictures()
 		if not waiting.is_empty() and not install_id.is_empty() and not token.is_empty():
-			send_picture(waiting[0])
+			send_attached(waiting[0])
 		return
 	batch = files.slice(0, BATCH)
 	batch_requests.clear()
 	var records: Array = []
 	for path: String in batch:
 		var record: Variant = JsonFile.read(path)
-		records.append(record)
+		records.append(current(record))
 		if record is Dictionary and str(record.get("kind", "")) == "request":
 			batch_requests.append(str(record.get("id", "")))
 	if install_id.is_empty() or token.is_empty():
@@ -692,13 +822,35 @@ func send_next() -> void:
 	_post("records", "/v1/records", {"records": records}, PackedStringArray(["authorization: Bearer %s.%s" % [install_id, token]]))
 
 func shared_batch() -> Array[String]:
-	var files: Array[String] = []
+	var requests: Array[String] = []
+	var updates: Array[String] = []
 	for path: String in outbox():
-		if may_go(JsonFile.read(path)):
+		if kind_of(path) == "request":
+			requests.append(path)
+		elif updates_wait <= 0.0:
+			updates.append(path)
+	var files: Array[String] = []
+	var stale: PackedStringArray = []
+	for path: String in requests + updates:
+		var record: Variant = JsonFile.read(path)
+		if spent(record):
+			stale.append(path)
+		elif may_go(record):
 			files.append(path)
 			if files.size() == BATCH:
 				break
+	leave(stale, {})
 	return files
+
+func kind_of(path: String) -> String:
+	if _kinds.has(path):
+		return _kinds[path]
+	var record: Variant = JsonFile.read(path)
+	if not record is Dictionary:
+		return ""
+	var fields: Dictionary = record
+	_kinds[path] = str(fields.get("kind", ""))
+	return _kinds[path]
 
 func send_look() -> bool:
 	var job: Dictionary = exchange.next_job() if exchange != null else {}
@@ -732,15 +884,19 @@ func forget_install() -> void:
 	save_config()
 	back_off("")
 
-## One picture to the Worker, after its record (PUT /v1/pictures/<id>, the raw WebP bytes).
-func send_picture(path: String) -> void:
+func send_attached(path: String) -> void:
 	batch = [path]
 	batch_requests.clear()
 	busy = "picture"
-	var headers := PackedStringArray(["authorization: Bearer %s.%s" % [install_id, token], "content-type: image/webp"])
+	var headers := PackedStringArray(["authorization: Bearer %s.%s" % [install_id, token], "content-type: " + ("application/gzip" if path.ends_with(TELEMETRY_SUFFIX) else "image/webp")])
 	var url: String = base_url.path_join("/v1/pictures/%s" % path.get_file().get_basename())
 	var bytes: PackedByteArray = Marshalls.base64_to_raw(FileAccess.get_file_as_string(path))
-	_request(url, headers, HTTPClient.METHOD_PUT, bytes, "the picture could not be sent from this computer")
+	_request(url, headers, HTTPClient.METHOD_PUT, bytes, "the %s could not be sent from this computer" % ("frame records" if path.ends_with(TELEMETRY_SUFFIX) else "picture"))
+
+static func attached_words(path: String) -> String:
+	if path.ends_with(TELEMETRY_SUFFIX):
+		return "frame records of performance report %s" % path.get_file().get_basename()
+	return "picture of mapedit request %s" % path.get_file().get_basename()
 
 func _post(kind: String, path: String, body: Dictionary, headers: PackedStringArray) -> void:
 	headers.append("content-type: application/json")
@@ -749,7 +905,8 @@ func _post(kind: String, path: String, body: Dictionary, headers: PackedStringAr
 		"the request could not be started on this computer")
 
 func _request(url: String, headers: PackedStringArray, method: HTTPClient.Method, bytes: PackedByteArray, failure: String) -> void:
-	var reporting: bool = not outbox("reports").is_empty()
+	on_wire = false
+	var reporting: bool = report_waits()
 	var choice: int = _choice
 	var parts: PackedStringArray = HttpsDialer.split_url(url)
 	var error: Error = ERR_INVALID_PARAMETER
@@ -765,6 +922,7 @@ func _request(url: String, headers: PackedStringArray, method: HTTPClient.Method
 		if route.tls != null:
 			_http.set_tls_options(route.tls)
 		error = _http.request_raw(route.url(parts[3]), headers, method, bytes)
+		on_wire = error == OK
 	if error != OK:
 		busy = ""
 		batch.clear()
@@ -776,11 +934,13 @@ func _request(url: String, headers: PackedStringArray, method: HTTPClient.Method
 func took_answer(result: int, code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
 	var kind: String = busy
 	busy = ""
+	on_wire = false
 	var answer: Dictionary = read_answer(result, code, headers, body)
 	if answer.has("problem"):
 		batch.clear()
 		if kind == "look":
 			exchange.took(0, {})
+		drop_taken_back()
 		back_off(str(answer["problem"]))
 		return
 	var fields: Dictionary = answer["fields"]
@@ -878,17 +1038,22 @@ func took_registration(code: int, answer: Dictionary) -> void:
 
 func took_records(code: int, answer: Dictionary) -> void:
 	if code == 401:
+		drop_taken_back()
 		forget_install()
 		return
 	if not (code == 200 or code == 429):
+		drop_taken_back()
 		batch.clear()
 		back_off(server_problem(code))
 		return
 	var done: PackedStringArray = TypedRead.strings(answer, "accepted") + TypedRead.strings(answer, "duplicate")
 	var refused: Dictionary[String, String] = {}
+	var again: PackedStringArray = []
 	for entry: Variant in TypedRead.arr(answer, "rejected"):
 		var fields: Dictionary = TypedRead.dict_of(entry)
-		if not fields.is_empty() and not TypedRead.flag(fields, "retry"):
+		if TypedRead.flag(fields, "retry"):
+			again.append(TypedRead.text(fields, "id"))
+		elif not fields.is_empty():
 			refused[TypedRead.text(fields, "id")] = TypedRead.text(fields, "reason").left(REASON_LIMIT)
 	var dropped: PackedStringArray = []
 	var turned_away: Dictionary[String, String] = {}
@@ -896,60 +1061,101 @@ func took_records(code: int, answer: Dictionary) -> void:
 	var updates: PackedStringArray = []
 	for path: String in batch:
 		var id: String = path.get_file().get_basename()
-		var label: String = "Performance report" if path.get_base_dir() == root.path_join("reports") else "mapedit request"
+		var report: bool = path.get_base_dir() == root.path_join("reports")
+		var label: String = "Performance report" if report else "mapedit request"
 		if id in done:
 			dropped.append(path)
+			_taken_back.erase(path)
 			if id in batch_requests:
 				requests.append(id)
 				tell("%s %s sent to the Indemma project." % [label, id])
 		elif refused.has(id):
 			if id in batch_requests:
-				tell("%s %s refused by the project's server: %s." % [label, id, refused[id]])
-			turned_away[path] = refused[id]
+				if report:
+					tell("%s %s refused by the project's server: %s." % [label, id, refused[id]])
+				else:
+					drop_ticket(sent_request(path), REFUSED_LEAD % refused[id])
+			if _taken_back.erase(path):
+				dropped.append(path)
+			else:
+				turned_away[path] = refused[id]
 		if id in done and not id in batch_requests:
 			updates.append(id)
+	drop_taken_back()
 	var settled: int = dropped.size() + turned_away.size()
 	mark_sent("request", requests)
 	mark_sent("update", updates)
 	leave(dropped, turned_away)
+	var limited_updates: bool = code == 429 and only_updates(again)
 	batch.clear()
-	if code == 429:
+	if code == 429 and not limited_updates:
 		back_off(server_problem(code))
 		return
-	if settled == 0:
+	if not limited_updates and not updates.is_empty():
+		updates_wait = 0.0
+		_update_refusals = 0
+	if settled == 0 and not limited_updates:
 		back_off(unreadable(code, "application/json, no word on the records sent"))
 		return
 	var sent_report: bool = not dropped.is_empty() and dropped[0].get_base_dir() == root.path_join("reports")
 	sending_works("performance report" if sent_report else waiting_words(Vector2i(requests.size(), updates.size())))
-	if not outbox("reports").is_empty() or (enabled and (not outbox().is_empty() or not pictures().is_empty())):
+	if limited_updates:
+		hold_updates()
+	if report_waits() or (enabled and (not shared_batch().is_empty() or not pictures().is_empty())):
 		wait = SOON
+
+func sent_request(path: String) -> Dictionary:
+	if _taken_back.has(path):
+		return _taken_back[path]
+	return TypedRead.dict(TypedRead.dict_of(JsonFile.read(path)), "payload")
+
+## Whether `again` (the ids the Worker asked to have again) names records of the batch, none of them a request.
+func only_updates(again: PackedStringArray) -> bool:
+	var found: bool = false
+	for path: String in batch:
+		var id: String = path.get_file().get_basename()
+		if id in again:
+			if kind_of(path) == "request":
+				return false
+			found = true
+	return found
+
+func hold_updates() -> void:
+	updates_wait = BACKOFF[mini(_update_refusals, BACKOFF.size() - 1)]
+	wait = updates_wait
+	_update_refusals += 1
+	if _update_refusals > 1:
+		return
+	var counts: Vector2i = waiting_counts()
+	tell("not sent to the Indemma project yet: %s for automatic finds. Waiting in the outbox: %d find(s), tried again in %d minute(s). Your reports waiting: %d."
+		% [server_problem(429), counts.y, maxi(1, roundi(updates_wait / 60.0)), counts.x])
 
 func took_picture(code: int) -> void:
 	var path: String = batch[0] if not batch.is_empty() else ""
 	batch.clear()
 	if path.is_empty():
 		return
-	var id: String = path.get_file().get_basename()
+	var words: String = attached_words(path)
 	var went: String = ""
 	match code:
 		200:
 			leave(PackedStringArray([path]), {})
-			went = "1 picture"
-			tell("picture of mapedit request %s sent to the Indemma project." % id)
+			went = "1 picture" if path.ends_with(PICTURE_SUFFIX) else "performance report"
+			tell("%s sent to the Indemma project." % words)
 		401:
 			forget_install()
 			return
 		404:
 			leave(PackedStringArray([path]), {})
-			tell("picture of mapedit request %s not sent: the project's server no longer has the request." % id)
+			tell("%s not sent: the project's server no longer has it." % words)
 		413, 415, 507:
 			leave(PackedStringArray(), {path: ""})
-			tell("picture of mapedit request %s refused by the project's server (HTTP %d)." % [id, code])
+			tell("%s refused by the project's server (HTTP %d)." % [words, code])
 		_:
 			back_off(server_problem(code))
 			return
 	sending_works(went)
-	if not outbox("reports").is_empty() or (enabled and (not outbox().is_empty() or not pictures().is_empty())):
+	if report_waits() or (enabled and (not outbox().is_empty() or not pictures().is_empty())):
 		wait = SOON
 
 ## Waits longer before the next try. `reason` says why the send failed (empty for a step that is not a failure the
@@ -960,7 +1166,7 @@ func back_off(reason: String) -> void:
 	_failures += 1
 	if reason.is_empty() or reason == _told_reason:
 		return
-	if not outbox("reports").is_empty():
+	if report_waits():
 		_told_reason = reason
 		tell("Performance report pending (%s). Retrying in %d minute(s)." % [reason, maxi(1, roundi(wait / 60.0))])
 		return
@@ -986,12 +1192,7 @@ func sending_works(went: String) -> void:
 func waiting_counts() -> Vector2i:
 	var counts := Vector2i.ZERO
 	for path: String in outbox():
-		var record: Variant = JsonFile.read(path)
-		var kind: String = ""
-		if record is Dictionary:
-			var fields: Dictionary = record
-			kind = str(fields.get("kind", ""))
-		if kind == "request":
+		if kind_of(path) == "request":
 			counts.x += 1
 		else:
 			counts.y += 1
@@ -1026,7 +1227,7 @@ static func connection_problem(result: int) -> String:
 ## Why the server's answer was not taken, in the player's words.
 static func server_problem(code: int) -> String:
 	if code == 429:
-		return "the project's server is busy (too many records at once)"
+		return "a limit of the project's server was reached"
 	if code >= 500:
 		return "the project's server had an error (HTTP %d)" % code
 	return "the project's server answered HTTP %d" % code

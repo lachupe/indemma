@@ -157,7 +157,7 @@ class Knobs(unittest.TestCase):
                   "portal": {"face": "a", **(portal or {})}}]
         corridors = [] if way is None else [["3", "4", 4.0, 0, 0, 0, 0, 0, [4.4, 3.0, way, 4.4, 5.0, way]]]
         return small_seats.knob_rows(edges, {"1:east": {"drawn": "knob"}}, {"1": plate} if plate else {}, land, BOX,
-                                     np.full(self.SHAPE, wet), corridors, sites, laid)["1:east"]
+                                     np.full(self.SHAPE, wet), [], corridors, sites, laid)["1:east"]
 
     def test_a_knob_on_level_land_keeps_the_side(self):
         self.assertEqual(self.row(), {"piece": "knob", "inside": True, "back": small_seats.BACK})
@@ -180,6 +180,33 @@ class Knobs(unittest.TestCase):
 
     def test_a_way_far_above_passes(self):
         self.assertNotIn("no_place", self.row(way=20.0))
+
+
+class KnobMouth(unittest.TestCase):
+    SHAPE = (9 * small_seats.FINE, 9 * small_seats.FINE)
+
+    def laid(self, rise, at=(-6.0, -4.0)):
+        ex = small_seats.east_cells(BOX, np.arange(self.SHAPE[1]))
+        out = (ex - 4.0) * ml.CELL - ml.CELL / 2.0
+        land = np.tile(np.where((out > at[0]) & (out < at[1]), rise, 0.0), (self.SHAPE[0], 1))
+        edges = [{"kind": "drawn", "way_kind": "portal", "key": "1:east|2:west", "a": "1", "dir_a": "east", "b": "2", "portal": {"face": "a"}}]
+        before = land.copy()
+        row = small_seats.knob_rows(edges, {"1:east": {"drawn": "knob"}}, {"1": PLATE}, land, BOX, np.full(self.SHAPE, False), [], [], None, {})["1:east"]
+        return row, before, land, out
+
+    def test_the_land_before_the_opening_is_cut_to_the_sill(self):
+        row, before, after, out = self.laid(0.8)
+        self.assertEqual(row["back"], small_seats.BACK)
+        self.assertGreater(float((before - after).max()), 0.7)
+        self.assertLessEqual(float((after - before).max()), 0.0)
+        rows = [int(run.split(":")[0]) for run in row["laid"].split()]
+        self.assertTrue(rows)
+        self.assertLess(float(after[min(rows), (out > -6.0) & (out < -4.0)].max()), 0.01)
+
+    def test_level_land_is_left_as_it_is(self):
+        row, before, after, _out = self.laid(0.0)
+        self.assertNotIn("laid", row)
+        np.testing.assert_array_equal(before, after)
 
 
 class Baked(unittest.TestCase):

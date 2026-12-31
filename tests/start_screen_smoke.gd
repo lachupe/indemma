@@ -78,6 +78,11 @@ func run() -> void:
 		and loading.details_button.is_visible_in_tree() and loading.details_button.text == "Details",
 		"Settings dismisses the details and leaves their button on the loading line")
 	app.main_menu.settings.close()
+	app.hud.sound_strip.settings_button.pressed.emit()
+	await settle()
+	check(app.main_menu.settings.is_visible_in_tree() and app.main_menu.settings.current() == SettingsWindow.SOUND,
+		"Sound settings in the sound popup opens Settings > Sound")
+	app.main_menu.settings.close()
 	loading.details_button.pressed.emit()
 	await settle()
 	check(loading.details.is_visible_in_tree(), "the details can be reopened after Settings")

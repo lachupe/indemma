@@ -65,21 +65,6 @@
 				}
 			}
 		},
-		"space:at-the-base-of-a-large-tree": {
-			"name": "At the Base of a Large Tree",
-			"rooms": [
-				"map:2202",
-				"map:2201"
-			],
-			"display": "miniature",
-			"evidence": "FIX.52 V (TODO 2.23, the user's answer of 2026-10-04 on the three honest outdoor rooms): Below the Tree (MMapper: 143,-85) straight under At the Base of a Large Tree (2202, 144,-85) by the East Road it is down from, a storey below in its own cell; the way up into the tree is a view of the terrain and stays as it is",
-			"front": "map:1891 north",
-			"portals": {
-				"map:1891 north": {
-					"own": true
-				}
-			}
-		},
 		"space:hilly-forests-of-the-emyn-nu-fuin": {
 			"name": "Hilly Forests of the Emyn-nu-Fuin",
 			"rooms": [
@@ -100,7 +85,6 @@
 		4724.0,
 		5103.0,
 		113500.0,
-		1891.0,
 		110418.0,
 		111950.0
 	]

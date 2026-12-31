@@ -32,6 +32,8 @@ static func wanted(roof: MapRoof) -> HouseDraft:
 		var house := HouseDraft.new(roof.anchor_id, none, false)
 		house.fitted = roof.named_model
 		house.use = WindowLight.use_of(roof.map_catalogue, HouseKitCrown.house_under(roof, roof.anchor_id))
+		var plan := HouseKitCrown.front_shut(roof.map_catalogue, TypedRead.dict_of(JsonFile.fixed(roof.named_model)), TypedRead.arr(roof.house, "front"))
+		house.targets = used_as(HouseKitCrown.plan_walls(plan), house.use)
 		return house
 	var over := HouseKitCrown.roofs_over(roof, roof.anchor_id)
 	var plans := HouseKitCrown.plans_on(roof, roof.anchor_id, over)

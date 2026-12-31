@@ -18,14 +18,14 @@ static func settle(panel: Control, replace: Callable) -> void:
 	if not kept(panel):
 		return
 	var rect: Rect2 = rect_of(panel)
-	var bounds: Rect2 = bounds_of(panel)
+	var bounds: Rect2 = bounds_of(panel, rect)
 	var least: Vector2 = panel.get_combined_minimum_size().max(LEAST).min(bounds.size)
 	var extent: Vector2 = rect.size.max(least).min(bounds.size)
 	panel.global_position = inside(panel, rect.position, extent)
 	panel.size = extent
 
 static func inside(panel: Control, corner: Vector2, extent: Vector2) -> Vector2:
-	return inside_bounds(bounds_of(panel), corner, extent)
+	return inside_bounds(bounds_of(panel, Rect2(corner, extent)), corner, extent)
 
 static func inside_block(panel: Control, corner: Vector2, extent: Vector2) -> Vector2:
 	var board: Hud = WindowPlace.hud_of(panel)
@@ -109,7 +109,8 @@ static func moving(panel: Control, event: InputEvent) -> void:
 
 static func resize(panel: Control, point: Vector2, axes: Vector2) -> void:
 	var extent: Vector2 = panel.size
-	var edge: Vector2 = point.min(bounds_of(panel).end)
+	var wide: float = point.x - panel.global_position.x if axes.x != 0 else extent.x
+	var edge: Vector2 = point.min(bounds_of(panel, Rect2(panel.global_position, Vector2(maxf(wide, LEAST.x), extent.y))).end)
 	if axes.x != 0:
 		extent.x = edge.x - panel.global_position.x
 	if axes.y != 0:
@@ -154,17 +155,18 @@ static func remember(panel: Control) -> void:
 	if board != null:
 		board.windows_resized.emit()
 
-static func bounds_of(panel: Control) -> Rect2:
+static func bounds_of(panel: Control, over: Rect2 = Rect2()) -> Rect2:
 	var fallback: Rect2 = panel.get_viewport_rect() if panel.is_inside_tree() else Rect2(Vector2.ZERO, Vector2(1600, 900))
-	return bounds_in(WindowPlace.hud_of(panel), fallback, bool(panel.get_meta(ABOVE_BARS, false)))
+	var span: Rect2 = over if over.has_area() else Rect2(panel.global_position, panel.size)
+	return bounds_in(WindowPlace.hud_of(panel), fallback, bool(panel.get_meta(ABOVE_BARS, false)), span.position.x, span.end.x)
 
-static func bounds_in(board: Hud, fallback: Rect2, above_bars: bool = false) -> Rect2:
+static func bounds_in(board: Hud, fallback: Rect2, above_bars: bool = false, from_x: float = -INF, to_x: float = INF) -> Rect2:
 	if board != null and board.screen != Vector2.ZERO:
 		var right: float = floorf(board.window_right())
 		var left: float = minf(ceilf(board.window_left()), right)
 		var bottom: float = board.screen.y
 		if above_bars:
-			bottom = clampf(board.window_floor(), 0.0, board.screen.y)
+			bottom = clampf(board.window_floor(from_x, to_x), 0.0, board.screen.y)
 		return Rect2(left, 0.0, right - left, bottom)
 	return fallback
 

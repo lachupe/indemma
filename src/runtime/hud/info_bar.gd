@@ -8,7 +8,6 @@ signal room_props_toggled(on: bool)
 signal row_clicked(kind: StringName, key: Variant)
 signal row_pressed(kind: StringName, key: Variant, press: InputEventMouseButton)
 signal place_verb_pressed(role: String)
-signal track_requested
 signal details_requested
 signal place_card_requested
 signal mode_toggled(modern: bool)
@@ -23,9 +22,9 @@ const PERSON: StringName = &"person"
 const THING: StringName = &"thing"
 const HOSTILE: String = "hostile"
 const KEEPER: String = "keeper"
-const FRIEND: String = "friend"
+const COMPANY: String = "company"
 const NEUTRAL: String = "neutral"
-const SIDE_TOKENS: Dictionary[String, StringName] = {HOSTILE: &"warning", KEEPER: &"title", FRIEND: &"good", NEUTRAL: &"text"}
+const SIDE_TOKENS: Dictionary[String, StringName] = {HOSTILE: &"warning", KEEPER: &"title", COMPANY: &"good", NEUTRAL: &"text"}
 static func state_colour_of() -> Color:
 	return HudStyle.ink(null, &"text_dim")
 
@@ -33,8 +32,6 @@ static func thing_state_colour() -> Color:
 	return Color(HudStyle.ink(null, &"text_dim"), 0.8)
 const NOT_OBSERVED: String = "Nothing observed here: your body is elsewhere."
 const TOO_DARK: String = "Too dark to see who is here."
-const HOSTILE_REASONS: PackedStringArray = ["fighting you", "other side", "enemy"]
-const FRIEND_REASONS: PackedStringArray = ["group", "follower", "your mount", "marked"]
 const SYMBOLS: Dictionary[String, String] = {"City": "⌂", "lit": "☼", "dark": "◐", "sunlit": "☀", "no sun": "☾"}
 const PROSE_SIZE: int = HudStyle.TINY_SIZE
 const NAME_SIZE: int = HudStyle.TITLE_SIZE
@@ -72,7 +69,7 @@ var art_preview_title := HudStyle.text("", HudStyle.SMALL_SIZE, &"title")
 var art_preview_sub := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var _place_art: Dictionary = {}
 var place_art := PlaceArt.new()
-var place_mark := TextureRect.new()
+var place_mark := PlaceMark.new()
 const PLACE_MARK_PATHS: Dictionary = {
 	"Instance": "res://assets/ui/icons/instance.svg",
 	"Miniature": "res://assets/ui/icons/miniature.svg",
@@ -81,8 +78,6 @@ const PLACE_MARK_PATHS: Dictionary = {
 const PLACE_MARK_TIPS: Dictionary = {"Instance": "In an instance", "Miniature": "In a miniature", "Legend home": "In a legend's home"}
 var controls := HBoxContainer.new()
 var place_verbs := HBoxContainer.new()
-var track_button := Button.new()
-var _can_track: bool = false
 var _place_roles: Array[String] = []
 var description := RichTextLabel.new()
 var people_list := RoomList.new()
@@ -291,16 +286,11 @@ func _init() -> void:
 	controls.name = "RoomControls"
 	controls.add_theme_constant_override("separation", int(ID_GAP))
 	controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	controls.visible = false
 	place_verbs.name = "PlaceVerbs"
 	place_verbs.add_theme_constant_override("separation", 2)
 	place_verbs.visible = false
 	controls.add_child(place_verbs)
-	HudStyle.bare_button(track_button, "Look for tracks", HudStyle.TINY_SIZE)
-	track_button.name = "LookForTracks"
-	track_button.focus_mode = Control.FOCUS_NONE
-	track_button.visible = false
-	track_button.pressed.connect(func() -> void: track_requested.emit())
-	controls.add_child(track_button)
 	room_id_label.visible = false
 	copy_id.visible = false
 	column.add_child(controls)
@@ -708,6 +698,7 @@ func show_place_verbs(roles: Array[String]) -> void:
 		button.pressed.connect(func() -> void: place_verb_pressed.emit(role))
 		place_verbs.add_child(button)
 	place_verbs.visible = not wanted.is_empty()
+	controls.visible = not wanted.is_empty()
 
 func place_verbs_read() -> PackedStringArray:
 	var words: PackedStringArray = []
@@ -730,6 +721,7 @@ func show_room(room_name: String, text: String, map_id: String = "", server_id: 
 		_deadly_left = 0.0
 		people_list.scroll_to(0.0)
 		things_list.scroll_to(0.0)
+		description.get_v_scroll_bar().value = 0.0
 	title.text = room_name
 	_map_id = map_id
 	_server_id = server_id
@@ -758,7 +750,22 @@ func copy_room_id() -> bool:
 func _place_name_line() -> void:
 	RoomNameLine.place(self)
 
-func show_place(kind: String, mmapper: Vector3i, ours: Vector3i, inside: String = "", space: String = "") -> void:
+class PlaceMark extends TextureRect:
+	var about := Callable()
+
+	func _get_tooltip(_at: Vector2) -> String:
+		if not about.is_valid() or tooltip_text.is_empty():
+			return tooltip_text
+		var told: PackedStringArray = about.call()
+		if told.is_empty():
+			return tooltip_text
+		var head: String = tooltip_text if told[0].is_empty() else "%s: %s" % [tooltip_text, told[0]]
+		return "\n".join(PackedStringArray([head]) + told.slice(1))
+
+	func _make_custom_tooltip(for_text: String) -> Object:
+		return HudStyle.help_card(for_text)
+
+func show_place(kind: String, mmapper: Vector3i, ours: Vector3i, inside: String = "", space: String = "", about: Callable = Callable()) -> void:
 	place_labels[0].text = "Type  " + kind
 	var mark_path: String = str(PLACE_MARK_PATHS.get(kind, ""))
 	place_mark.texture = load(mark_path) if not mark_path.is_empty() and ResourceLoader.exists(mark_path) else null
@@ -766,6 +773,7 @@ func show_place(kind: String, mmapper: Vector3i, ours: Vector3i, inside: String 
 		place_mark.visible = place_mark.texture != null
 		_place_name_line()
 	place_mark.tooltip_text = str(PLACE_MARK_TIPS.get(kind, ""))
+	place_mark.about = about
 	for axis: int in range(3):
 		var text: String = "%s  %d" % ["XYZ"[axis], mmapper[axis]]
 		if ours[axis] != mmapper[axis]:
@@ -779,6 +787,7 @@ func show_place(kind: String, mmapper: Vector3i, ours: Vector3i, inside: String 
 	place_column.visible = developer
 
 const PLACE_NAME_CHARS: int = 28
+const DESCRIPTION_LEAST: float = 60.0
 
 func place_text() -> String:
 	if not place_column.visible:
@@ -853,12 +862,30 @@ static func reflow(text: String) -> String:
 		paragraphs.append(current)
 	return "\n".join(paragraphs)
 
+func fit_description(tallest: float) -> void:
+	if not description.visible:
+		return
+	var whole: float = float(description.get_content_height())
+	var others: float = get_combined_minimum_size().y - description.get_combined_minimum_size().y + list_heights()
+	var room: float = floorf(maxf(tallest - others, minf(whole, DESCRIPTION_LEAST)))
+	var folded: bool = whole > room + 1.0
+	description.fit_content = not folded
+	description.scroll_active = folded
+	description.mouse_filter = Control.MOUSE_FILTER_STOP if folded else Control.MOUSE_FILTER_IGNORE
+	description.custom_minimum_size.y = room if folded else 0.0
+
 func wanted_height() -> float:
+	var hidden: float = 0.0
+	if description.visible and description.scroll_active:
+		hidden = maxf(float(description.get_content_height()) - description.custom_minimum_size.y, 0.0)
+	return get_combined_minimum_size().y + list_heights() + hidden
+
+func list_heights() -> float:
 	var rows: float = 0.0
 	for list: RoomList in [people_list, things_list]:
 		if list.visible:
 			rows += list.natural_height() + float(LINE_GAP)
-	return get_combined_minimum_size().y + rows
+	return rows
 
 func words_rect() -> Rect2:
 	if not is_visible_in_tree():
@@ -989,17 +1016,9 @@ func note_hit(actor: String) -> bool:
 			return people_list.pulse(row.get("key"))
 	return first != null and people_list.pulse(first)
 
-func set_can_track(on: bool) -> void:
-	_can_track = on
-	_sync_track_button()
-
-func _sync_track_button() -> void:
-	track_button.visible = _can_track and people_list.rows.is_empty() and people_list.message != NOT_OBSERVED
-
 func _show_lists() -> void:
 	things_list.visible = not things_list.rows.is_empty()
 	people_list.visible = not people_list.rows.is_empty() or not people_list.message.is_empty()
-	_sync_track_button()
 	for list: RoomList in [people_list, things_list]:
 		list.size_flags_stretch_ratio = maxf(list.natural_height(), list.line_height())
 	update_minimum_size()
@@ -1018,18 +1037,17 @@ func rows_shown() -> Dictionary:
 	return {"people": [people_list.rows_in_sight() if people_list.visible else 0, people_list.rows.size()],
 		"things": [things_list.rows_in_sight() if things_list.visible else 0, things_list.rows.size()]}
 
-static func person_entry(chars: RoomChars, id: int, target: String, friends: FriendRules = null, group: GroupState = null, opponent: int = -2,
+static func person_entry(chars: RoomChars, id: int, target: String, sides: FightSides = null, group: GroupState = null, opponent: int = -2,
 		role: String = "") -> Dictionary:
 	var mob: Dictionary = chars.occupants[id]
 	var entry: Dictionary = mob.duplicate()
 	entry["id"] = id
 	entry["target"] = target
 	entry["role"] = role
-	if friends != null:
-		entry["verdict"] = friends.verdict_of(chars, group, id, opponent)
-		if not RoomChars.is_player(mob) and not friends.sides_of(mob).has("side"):
-			entry["other_side"] = FriendRules.sided_of(FriendRules.pieces(str(mob.get("name", ""))),
-				friends.rules.get("side_words", {}) as Dictionary, friends.side) == "other"
+	entry["fought"] = id == opponent
+	if sides != null:
+		entry["company"] = FightSides.in_company(chars, group, id)
+		entry["other_side"] = sides.whose(chars, group, id) == FightSides.Whose.ENEMYS
 	var foe: Variant = mob.get("fighting")
 	if (foe is int or foe is float) and chars.occupants.has(int(foe)):
 		entry["fighting_name"] = RoomChars.bare_name(chars.occupants[int(foe)])
@@ -1065,22 +1083,15 @@ static func person_name(mob: Dictionary) -> String:
 	return AnsiText.strip(str(given)).strip_edges() if given is String else ""
 
 static func person_side(mob: Dictionary) -> String:
-	if RoomChars.fights_you(mob):
+	if RoomChars.fights_you(mob) or TypedRead.flag(mob, "fought", false):
 		return HOSTILE
-	var verdict: Dictionary = mob.get("verdict", {}) if mob.get("verdict") is Dictionary else {}
-	var type: String = RoomChars.kind(mob)
-	if type.is_empty() and RoomChars.is_player(mob):
-		type = RoomChars.TYPE_ENEMY
-	var reason: String = str(verdict.get("reason", ""))
-	var friend: bool = str(verdict.get("verdict", "")) == FriendRules.FRIEND
-	var own: bool = friend and reason in FRIEND_REASONS
-	var foe: bool = reason in HOSTILE_REASONS or (reason == "marked" and str(verdict.get("verdict", "")).is_empty()) \
-		or (reason.is_empty() and bool(mob.get("other_side", false)))
-	if not friend and (foe or type == RoomChars.TYPE_ENEMY):
+	var company: bool = TypedRead.flag(mob, "company", false)
+	var nameless_kind: bool = RoomChars.is_player(mob) and RoomChars.kind(mob).is_empty()
+	if not company and (nameless_kind or RoomChars.kind(mob) == RoomChars.TYPE_ENEMY or TypedRead.flag(mob, "other_side", false)):
 		return HOSTILE
 	if not str(mob.get("role", "")).is_empty():
 		return KEEPER
-	return FRIEND if own else NEUTRAL
+	return COMPANY if company else NEUTRAL
 
 static func person_state(mob: Dictionary) -> Array:
 	if RoomChars.fights_you(mob):

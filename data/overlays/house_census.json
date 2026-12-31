@@ -96,16 +96,6 @@
 			"house_model": "res://assets/props/meshy-houses/Barn.glb",
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Thatched_Cottage here"
 		},
-		"mm:6168": {
-			"house_in_place": {"icon": "house", "with": "mume:10074273"},
-			"house_model": "res://assets/props/meshy-houses/Tudor_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
-		},
-		"mm:6169": {
-			"house_in_place": {"icon": "house", "with": "mume:10074273"},
-			"house_model": "res://assets/props/meshy-houses/Tudor_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
-		},
 		"mm:96165": {
 			"house_in_place": {"icon": "house", "with": "mm:96165"},
 			"house_model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
@@ -126,11 +116,6 @@
 			"house_model": "res://data/house_kit/plain/hut-plank-ramshackle-0.0.front.json",
 			"note": "FEAT.633: poorly constructed small hut at the foot of a cliff; ramshackle hut kit plan (walls not stated: planks are our choice)"
 		},
-		"mume:10074273": {
-			"house_in_place": {"icon": "house", "with": "mume:10074273"},
-			"house_model": "res://assets/props/meshy-houses/Tudor_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
-		},
 		"mume:10106885": {
 			"house_in_place": {"icon": "house", "with": "mume:10106885"},
 			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
@@ -148,8 +133,8 @@
 		},
 		"mume:1017900": {
 			"house_in_place": {"icon": "hut", "with": "mume:1017900"},
-			"house_model": "res://assets/props/meshy-houses/Cosy_Hut.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/plain/cottage-stone-kept-0.0.front-1.0.json",
+			"note": "FEAT.633: \"thatched-roof cottage\", \"a fireplace built of river-rock is to the east\": one thatched cottage over the room and its study; the stone walls follow the walls inside"
 		},
 		"mume:10286269": {
 			"house_in_place": {"icon": "hut", "with": "mume:10286269"},
@@ -194,11 +179,6 @@
 			"house_in_place": {"icon": "house", "with": "mume:10937444"},
 			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
-		},
-		"mume:11039207": {
-			"house_in_place": {"icon": "house", "with": "mume:10074273"},
-			"house_model": "res://assets/props/meshy-houses/Tudor_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
 		},
 		"mume:11075181": {
 			"house_in_place": {"icon": "hut", "with": "mume:11075181"},
@@ -305,11 +285,6 @@
 			"house_in_place": {"icon": "house", "with": "mume:1213742"},
 			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_House here"
-		},
-		"mume:12365694": {
-			"house_in_place": {"icon": "house", "with": "mume:10074273"},
-			"house_model": "res://assets/props/meshy-houses/Tudor_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
 		},
 		"mume:12391595": {
 			"house_in_place": {"icon": "house", "with": "mume:8063356"}
@@ -684,11 +659,6 @@
 			"house_model": "res://assets/props/meshy-houses/Large_Tent.glb",
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
 		},
-		"mume:2778917": {
-			"house_in_place": {"icon": "house", "with": "mume:10074273"},
-			"house_model": "res://assets/props/meshy-houses/Tudor_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
-		},
 		"mume:2839009": {
 			"house_in_place": {"icon": "house", "with": "mume:2839009"},
 			"house_model": "res://data/house_kit/hobbit/white-cottage.json",
@@ -926,8 +896,8 @@
 		},
 		"mume:604175": {
 			"house_in_place": {"icon": "hut", "with": "mume:1017900"},
-			"house_model": "res://assets/props/meshy-houses/Cosy_Hut.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/plain/cottage-stone-kept-0.0.front-1.0.json",
+			"note": "FEAT.633: \"thatched-roof cottage\", \"a fireplace built of river-rock is to the east\": one thatched cottage over the room and its study; the stone walls follow the walls inside"
 		},
 		"mume:6072474": {
 			"house_in_place": {"icon": "house", "with": "mume:6072474"},

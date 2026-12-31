@@ -224,8 +224,8 @@ to a command; the shipped ones are in `config/system/keys.txt` and yours win ove
   A click can name a player, item, door or room too. Its command can read `$mob`, `$player` and similar variables.
 - The contexts are `play` (the default, including mouse buttons), `dialog`, `line` (command line only),
   `text` (any text field) and `global`. Plain typing stays available in text fields.
-- Try `#bind line:Ctrl+K=#edit clear`. Other editing commands use `earlier`, `later`, `word`, `backspace`,
-  `copy`, `paste`, `page-up` or `page-down` in place of `clear`.
+- Try `#bind line:Ctrl+K=#edit clear`. Other editing commands use `earlier`, `later`, `search`, `word`,
+  `backspace`, `copy`, `paste`, `page-up` or `page-down` in place of `clear`.
 - Try `#bind Mouse 4=#camera pan`. Bind `orbit`, `pan` or `primary` (minimap drag) to a mouse button.
   You can bind `#camera zoom-in` and `#camera zoom-out` to keys as well as the wheel.
 - `press:KEY`, `release:KEY` and `hold:KEY` say when it runs. Without a prefix, a key runs on press, or on release
@@ -485,14 +485,16 @@ Nothing: every form this manual names runs. Loops and text substitution are not 
   `#uninclude` `#import` `#export` `#reload` `#rules` `#help` `#if` `#else` `#in` `#at`
 - **Text:** `#print` `#notice` `#banner` `#status` `#tells` `#fight` `#gauge` `#prompt` `#send` `#edit` `#complete` `#socials`
 - **Things:** `#select` `#target` `#card` `#examine` `#label` `#take` `#way` `#assist` `#rescue` `#change` `#cycle` `#stat` `#pk`
+  `#coinloot`
 - **Moving:** `#walk` `#ghost` `#aim` `#goto` `#travel`
 - **Camera:** `#view` `#turn` `#camera` `#pointer`
-- **Windows:** `#window` `#mode` `#comms` `#peek` `#menu` `#place` `#dismiss` `#leave` `#back`
-  - `#place` opens the picture and lore of the place shown in the room panel. Right-click a room or entrance to choose a place from its menu.
+- **Windows:** `#window` `#mode` `#comms` `#peek` `#roommenu` `#place` `#whois` `#dismiss` `#leave` `#back`
+  - `#place` opens the picture and lore of the place shown in the room panel. Right-click a room or entrance on the minimap to choose a place from its menu.
   - `#window NAME` opens or closes a window, `#window NAME on` and `#window NAME off` do one of the two; `#window` alone
     lists every name and which are open. Tab completes the name. `#window line` and `#window grid` are not windows:
     they go to the command line and step the room grid.
-  - `#comms` opens or closes Communications; `#comms tell` (or another channel) shows or hides its lines. `#comms pin`
+  - `#comms` opens or closes Communications; `#comms tell` (or another channel) shows or hides its lines;
+    `#comms system` does so for the client's own messages. `#comms pin`
     keeps it on screen while you play; `#comms transparent`, `border`, `title` and `ornament` switch how it looks pinned,
     each with `on` or `off` or alone to change over. `#comms times always`, `ctrl` or `never` is when the lines show
     their time (`ctrl`: while Ctrl is held). `#comms settings` opens its settings bar.

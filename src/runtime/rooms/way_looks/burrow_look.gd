@@ -16,7 +16,7 @@ const BURROW_ROOT := Color(0.2, 0.15, 0.1)
 ## both rooms building the side build the same.
 static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, _leaf: Vector2) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = (view.edge_key(side) + ":burrow").hash()
+	rng.seed = (WayLookSide.of(view, holder, side).edge + ":burrow").hash()
 	var ground: float = RoomDoors.ground_at(view, holder, turn, Vector3.ZERO)
 	var size := Vector3(rng.randf_range(1.6, 1.9), rng.randf_range(0.75, 0.9), rng.randf_range(0.75, 0.85))
 	var mound := MeshInstance3D.new()
@@ -69,7 +69,7 @@ static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: in
 ## a mound of earth, not a half ball. The same seed gives the same dome.
 static func lumpy_dome(seed: int) -> Mesh:
 	var dome := ShapeLibrary.make_sphere(1.0, 1.0, 14, 5, true)
-	var arrays: Array = dome.get_mesh_arrays()
+	var arrays: Array = GpuReadback.arrays(dome, 0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var noise := FastNoiseLite.new()
 	noise.seed = seed

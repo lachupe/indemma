@@ -109,6 +109,16 @@ class Miniature(unittest.TestCase):
         self.assertEqual(plates["1"]["kind"], "socket")
 
 
+class StoodOnOneRoom(unittest.TestCase):
+    def test_the_land_is_levelled_under_the_room_the_model_stands_on_alone(self):
+        rooms = {"1": {"rect": (3.5, 3.5, 1.0, 1.0), "cx": 4.0, "cy": 4.0, "exits": exits(("north", "3", "DOOR"))},
+                 "2": {"rect": (4.5, 3.5, 1.0, 1.0), "cx": 5.0, "cy": 4.0, "exits": []}, "3": {"exits": []}}
+        plates = {i: {"kind": "blob", "f": 5.0, "tilt": (0.0, 0.0), "reach": 20.0} for i in ("1", "2")}
+        rows = house_pads.lay(rooms, plates, [dict(HOUSE[0], house_stands=["1"])], {"1", "2"}, size_of=lambda _path: SIZE)
+        self.assertEqual((rows[0]["rooms"], rows[0]["centre"]), (["1"], [4.0, 4.0]))
+        self.assertEqual(plates["2"]["kind"], "blob")
+
+
 class Hilltop(unittest.TestCase):
 
     @classmethod

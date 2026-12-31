@@ -34,6 +34,9 @@ const FIGHTING: String = "fighting"
 const UNKNOWN: String = "not known yet"
 const UNANSWERED: String = "command unanswered"
 const TOO_SOON: String = "too soon"
+const QUESTION: String = "question open"
+
+signal question_asked
 
 const QUIET_SECONDS: float = 5.0
 const MIN_QUIET_SECONDS: float = 4.0
@@ -63,6 +66,7 @@ var clock: Callable = default_clock.seconds
 ## MMapper.Session.State says a character is in the game; and, since it came in, a Room.Chars.Set has come.
 var in_game: bool = false
 var chars_known: bool = false
+var question: int = -1
 ## When the quiet began: the latest stir seen (stir(), sample()); -1 for none yet.
 var quiet_from: float = -1.0
 var _input_from: float = -1.0
@@ -79,16 +83,30 @@ static func playing_when(source: Callable) -> SessionGate:
 	gate.playing_source = source
 	return gate
 
-## Hears what starts the quiet clock again from the session: a room shown (a step, a flee, a chase), the room's people
-## told, and the character coming into or leaving the game.
 func listen(link: MumeLink) -> void:
 	var router: PackageRouter = PackageRouter.of(link)
 	router.on_each([Protocol.ROOM_INFO, Protocol.ROOM_CHARS_SET, Protocol.MMAPPER_INPUT_ECHO], receive)
 	router.on_session_state(on_session_state)
+	router.on(Protocol.MMAPPER_QUESTION_STATE, on_question)
 	router.on_link_state(func(state: String) -> void:
 		if state == "disconnected":
+			question = -1
 			in_game = false
 			chars_known = false)
+
+func on_question(_package: String, payload: Variant) -> void:
+	var fields: Dictionary = TypedRead.dict_of(payload)
+	if not TypedRead.flag(fields, "open"):
+		question = -1
+		return
+	var id: int = TypedRead.int_of(fields, "id")
+	if id == question:
+		return
+	question = id
+	question_asked.emit()
+
+func question_open() -> bool:
+	return question >= 0
 
 func receive(package: String, payload: Variant) -> void:
 	if package == Protocol.MMAPPER_INPUT_ECHO:
@@ -102,6 +120,8 @@ func receive(package: String, payload: Variant) -> void:
 
 func on_session_state(payload: Dictionary) -> void:
 	var state: SessionState = SessionState.of(payload)
+	if state.upstream == "disconnected":
+		question = -1
 	if state.playing and not in_game:
 		in_game = true
 		chars_known = false
@@ -163,9 +183,13 @@ func auto_wait() -> String:
 func reading() -> bool:
 	return reading_source.is_valid() and bool(reading_source.call())
 
-func read_wait(instant: bool = false) -> String:
+func read_wait(instant: bool = false, pressed: bool = false) -> String:
 	if in_game:
 		sample()
+	if question_open():
+		return QUESTION
+	if pressed:
+		return why_not(SEND)
 	var combat_read: bool = instant and in_game and fight_in_room()
 	var why: String = why_not(SEND if combat_read else ASK)
 	if not why.is_empty():

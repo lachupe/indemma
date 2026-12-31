@@ -31,7 +31,7 @@ class Tail:
 		if window.layout_pending or window.catalogue == null or window.stepped_now():
 			return
 		var started: int = Time.get_ticks_usec()
-		var left: int = window.budget.take(&"fill.ahead")
+		var left: int = window.budget.take(&"fill.ahead", MapWindow.PRIORITY_PREFETCH if window.budget.pacing.quiet() and ladder.background_waiting() else -1)
 		if left <= 0:
 			return
 		window.budget.open(&"fill.ahead")
@@ -85,6 +85,12 @@ func window_whole() -> bool:
 		if view != null and window.views.get(view.id) == view:
 			return false
 	return true
+
+func rooms_building() -> int:
+	return _building.size()
+
+func background_waiting() -> bool:
+	return not _ahead.is_empty() or props_waiting() > 0
 
 func shells_waiting() -> int:
 	return _building.size() + _ahead.size()
@@ -172,12 +178,29 @@ func step_background(until: int) -> void:
 			return
 
 func _lay(until: int) -> bool:
-	if window.plans.ready.is_empty() and not window.plans.late_ready():
+	if _next_plan() < 0 and not window.plans.late_ready():
 		return false
 	FrameBudget.begin(&"fill.plans")
-	window.plans.finish_ready(until)
+	window.plans.finish_ready(until, _next_plan)
 	FrameBudget.end(&"fill.plans")
 	return true
+
+func _next_plan() -> int:
+	if window.plans.ready.is_empty():
+		return -1
+	var held: MapRoomView = _props_view(false)
+	var most: float = INF if held == null else _ring(held)
+	var best: int = -1
+	var best_ring: float = INF
+	for index: int in range(window.plans.ready.size()):
+		var view: MapRoomView = window.plans.ready_view(index)
+		if view == null:
+			return index
+		var ring: float = _ring(view)
+		if ring <= most and (best < 0 or ring < best_ring):
+			best = index
+			best_ring = ring
+	return best
 
 func settle() -> Array[String]:
 	var woken: Array[String] = []
@@ -190,7 +213,7 @@ func settle() -> Array[String]:
 		_faces.drain()
 		while _faces.pending() > 0:
 			_faces.poll()
-		while _replace_prop(_next_replacement(false)) or _props_piece(false):
+		while _replace_prop(_next_replacement(false)) or props_step(false):
 			pass
 		if window.pending.is_empty() and _building.is_empty() and _ahead.is_empty() and window.plans.pending() == 0:
 			break
@@ -210,6 +233,9 @@ func build_now(id: String, frame: StringName) -> MapRoomView:
 	for stage: StringName in PROP_STAGES:
 		window.props_piece(job.view, stage)
 	window.set_rung(job.view, RoomRung.PROPS)
+	var key: int = job.view.get_instance_id()
+	_props.erase(key)
+	_props_step.erase(key)
 	return job.view
 
 func build_planned(id: String, frame: StringName) -> MapRoomView:
@@ -351,7 +377,8 @@ func _ring(view: MapRoomView) -> float:
 	var layout: MapLayout = window.catalogue.layout
 	var apart: Vector2 = (layout.centre_of(view.id) - layout.centre_of(window.current)).abs()
 	var ring: float = 0.0 if view.id == window.current else maxf(apart.x, apart.y)
-	return ring + (0.0 if window.views.get(view.id) == view else AHEAD_ORDER)
+	var windowed: bool = window.views.get(view.id) == view or (resting_pool.resting.get(view.id) == view and view.id in resting_pool.waking)
+	return ring + (0.0 if windowed else AHEAD_ORDER)
 
 func _build_piece(ahead: bool) -> bool:
 	var job: Piecework = _next_job(ahead)
@@ -409,7 +436,7 @@ func _drop(job: Piecework) -> void:
 		_building.erase(job.id)
 		window.pending.erase(job.id)
 
-func _props_piece(window_only: bool) -> bool:
+func props_step(window_only: bool) -> bool:
 	var view: MapRoomView = _props_view(window_only)
 	if view == null:
 		return false
@@ -441,6 +468,9 @@ func _props_of(view: MapRoomView) -> void:
 	var key: int = view.get_instance_id()
 	var started: int = Time.get_ticks_usec()
 	var piece: int = _props_step[key]
+	if PROP_STAGES[piece] == &"room.gems" and not _gems_ready(view):
+		_note_piece(view.id, RoomRung.PROPS, started)
+		return
 	window.props_piece(view, PROP_STAGES[piece])
 	_note_piece(view.id, RoomRung.PROPS, started)
 	if piece + 1 >= PROP_STAGES.size():
@@ -449,6 +479,12 @@ func _props_of(view: MapRoomView) -> void:
 		_props_step.erase(key)
 	else:
 		_props_step[key] = piece + 1
+
+func _gems_ready(view: MapRoomView) -> bool:
+	FrameBudget.begin(&"room.gems", view.id)
+	var ready: bool = GemReady.step(view, window.catalogue)
+	FrameBudget.end(&"room.gems")
+	return ready
 
 func _note_piece(id: String, rung: int, started: int) -> void:
 	pieces_run += 1

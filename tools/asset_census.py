@@ -66,6 +66,7 @@ ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 from bake.shared import paths  # noqa: E402
 import release_set  # noqa: E402
+from asset_list import CATALOGUE_FILES  # noqa: E402
 
 SCHEMA = 1
 STATUSES = ("used", "listed-only", "unreferenced", "import-sidecar", "licence/readme")
@@ -404,11 +405,8 @@ def missing_manifests(root=ROOT):
     return sorted(n for n, e in packs.items() if store_check.manifest_of(repo, e) is None)
 
 
-def git_files(root, tracked=None):
+def git_files(root, tracked):
     """(code roots, data nodes) of git: the game's code, and the data files the game may read."""
-    if tracked is None:
-        tracked = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, text=True,
-                                 check=True).stdout.split("\0")
     code, data = [], []
     for f in tracked:
         if not f:
@@ -663,9 +661,9 @@ def add_variant_maps(census, root):
 
 def add_piece_aliases(census, root):
     """data/props/imported_pieces.json: a piece's name names its file (as a whole string, never from a rules file)."""
+    import asset_list
     pieces = (json_of(os.path.join(root, PIECES), {}) or {}).get("pieces", {})
     models = (json_of(os.path.join(root, PROP_RULES), {}) or {}).get("model_set", {})
-    pairs = models.get("light_pairs", {})
     for name, row in pieces.items():
         rel = res_rel(str(row.get("path", "")))
         if census.known(rel):
@@ -673,12 +671,10 @@ def add_piece_aliases(census, root):
             census.keys[key].add(rel)
             census.piece_keys.add(key)
             census.whole_only.add(key)
-            full = models.get("replaced", {}).get(name, name)
-            placed = models.get("light_of", {}).get(full, full)
-            target = pairs.get(full, pairs.get(placed))
-            if target in pieces:
-                variant = res_rel(pieces[target]["path"])
-                census.variants[rel].append((variant, "Light pair of piece %s" % name))
+            for target in sorted(asset_list.stand_ins(models, name)):
+                if target in pieces:
+                    variant = res_rel(str(pieces[target].get("path", "")))
+                    census.variants[rel].append((variant, "stands for piece %s" % name))
         lods = row.get("lod")
         if isinstance(lods, dict):
             lods = list(lods.values())
@@ -868,19 +864,25 @@ def chain_of(census, rel, limit=12):
     return out
 
 
-def census_of(root, packs, world=(), not_in=(), tracked=None, asset_list=None, library=None, unread=()):
+def census_of(root, packs, world=(), not_in=(), tracked=None, asset_list=None, library=None, unread=CATALOGUE_FILES):
     """The rows {rel: {pack, path, bytes, status, reason, chain}} of every pack file, and the run's notes. `library`:
     (files, where) of library_files(), the library's files beside this checkout's (a release checkout lacks most).
-    `unread`: data files whose naming of a model does not count (asset_list.CATALOGUE_FILES, for what is really drawn)."""
+    `unread`: data files whose naming of a model does not count (asset_list.CATALOGUE_FILES: lists of all models)."""
     files, where = pack_files(root, packs, not_in), {}
     if library:
         lib_files, where = library
         files = {**lib_files, **files}
+    if tracked is None:
+        tracked = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, text=True,
+                                 check=True).stdout.split("\0")
     code, data = git_files(root, tracked)
     data = [f for f in data if f not in unread]
     c = Census(root, files, data, where)
     pieces = add_piece_aliases(c, root)
     add_variant_maps(c, root)
+    for canonical in sorted(set(c.variants) & set(tracked)):
+        for variant, label in c.variants[canonical]:
+            c.use(variant, canonical, label)
     roots = code + world_roots(root, world)
     for rel in roots:
         c.scan_code(rel)

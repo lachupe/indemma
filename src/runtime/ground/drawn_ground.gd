@@ -62,6 +62,9 @@ static func swum_level(room: Node, local: Vector3 = Vector3.ZERO) -> float:
 			var layout: MapLayout = catalogue.layout
 			ground = layout.ground
 			placed = RectIndex.room_transform(layout, id)
+	return swum_over(ground, id, placed, local)
+
+static func swum_over(ground: GroundHeight, id: String, placed: Transform3D, local: Vector3) -> float:
 	var map: MapLayout = ground.layout() if ground != null else null
 	if map == null or not map.room_table.has(id) or not map.terrain_of(id) in SWUM_TERRAINS:
 		return NAN

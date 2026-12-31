@@ -38,7 +38,8 @@ Link the current ledger plan. Check the latest decision before reviving an old s
 ## Workflow
 
 1. **Read the place** — every room in and one or two exits around it, the user's words, every open ticket in the box;
-   write `README.md`. Detail: [read-and-study.md](references/read-and-study.md).
+   [connect clues across rooms](references/read-and-study.md#connect-facts-before-choosing-assets)
+   during this reading and record them in `README.md`.
 2. **A new layout from the words** — draw it fresh, compare it with the game's; write `layout.md` with numbered,
    quoted fixes. Connect the facts across rooms and scales before choosing assets.
    Detail: [read-and-study.md](references/read-and-study.md).

@@ -53,6 +53,9 @@ static func ask_side(piece: GeometryInstance3D, asker: int, side: int, on: bool)
 		asked[asker] = sides
 	claim(piece, SIDE, null if asked.is_empty() else asked)
 
+static func seen_through(piece: GeometryInstance3D) -> bool:
+	return piece.has_meta(SIDE) or piece.has_meta(IN_WAY) or piece.has_meta(DECK) or piece.has_meta(SHELL)
+
 static func claims(piece: GeometryInstance3D, name: StringName, value: Variant) -> bool:
 	if not piece.has_meta(name):
 		return false
@@ -176,9 +179,10 @@ static func _draw(piece: GeometryInstance3D, held: Held, own: Array[Material]) -
 		next = Held.new()
 		next.own = own
 		next.looks = _looks_of(piece, own)
-		next.put = _picture(piece, own, next.looks)
-	_put_on(piece, next.put if next != null else own)
 	_cast(piece, held, next)
+	if next != null:
+		next.put = _picture(piece, own, next.looks, next.shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+	_put_on(piece, next.put if next != null else own)
 	_show(piece, held, next)
 	if next != null:
 		piece.set_meta(HELD, next)
@@ -187,14 +191,14 @@ static func _draw(piece: GeometryInstance3D, held: Held, own: Array[Material]) -
 		if piece.has_meta(name):
 			piece.remove_meta(name)
 
-static func _picture(piece: GeometryInstance3D, own: Array[Material], looks: Array[Material]) -> Array[Material]:
+static func _picture(piece: GeometryInstance3D, own: Array[Material], looks: Array[Material], only_shadow: bool) -> Array[Material]:
 	var put: Array[Material] = []
 	put.assign(own)
 	if looks.is_empty():
 		return put
 	if own[0] != null or piece.has_meta(SHELL) or piece is MultiMeshInstance3D:
 		if looks[0] != null and (not piece is MultiMeshInstance3D or _one_look(looks)):
-			var whole: Material = _look(piece, looks[0])
+			var whole: Material = _look(piece, looks[0], only_shadow)
 			if whole != looks[0]:
 				put[0] = whole
 		return put
@@ -202,7 +206,7 @@ static func _picture(piece: GeometryInstance3D, own: Array[Material], looks: Arr
 		var look: Material = looks[slot - 1]
 		if look == null:
 			continue
-		var shown: Material = _look(piece, look)
+		var shown: Material = _look(piece, look, only_shadow)
 		if shown != look:
 			put[slot] = shown
 	return put
@@ -242,7 +246,7 @@ static func _hides(piece: GeometryInstance3D, held: Held) -> bool:
 		return false
 	return piece.has_meta(SIDE) or ((piece.has_meta(DECK) or piece.has_meta(IN_WAY)) and not _one_look(held.looks))
 
-static func _look(piece: GeometryInstance3D, look: Material) -> Material:
+static func _look(piece: GeometryInstance3D, look: Material, only_shadow: bool) -> Material:
 	if piece.has_meta(SHELL):
 		var values: Dictionary[StringName, Variant] = piece.get_meta(SHELL)
 		return shell_look(look, values)
@@ -250,7 +254,7 @@ static func _look(piece: GeometryInstance3D, look: Material) -> Material:
 	var thinned: bool = false
 	if piece.has_meta(DECK) and _thins(look):
 		var opacity: float = piece.get_meta(DECK)
-		shown = over_head(look, opacity)
+		shown = over_head(look, 0.0 if only_shadow else opacity)
 		thinned = true
 	elif piece.has_meta(SIDE) or piece.has_meta(IN_WAY):
 		shown = _faint(piece, look)

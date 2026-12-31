@@ -1,5 +1,6 @@
 # tier: fast
 """The inside of a tree's trunk (MAPEDIT.891): which space is one, who draws it, what is over it, and the round wooden hollow, on made-up rooms."""
+import json
 import os
 import sys
 import unittest
@@ -54,6 +55,15 @@ class WhichSpaceIsATrunk(unittest.TestCase):
     def test_a_space_without_a_trunk_says_nothing_of_one(self):
         frame = framed({})
         self.assertFalse({"trunks", "hollow"} & set(frame))
+
+
+class TheChamberByTheEastRoad(unittest.TestCase):
+    def test_the_chamber_inside_the_tree_is_an_instance_of_its_own_under_ground(self):
+        with open(os.path.join(ROOT, "data/overlays/layout_hand.json"), encoding="utf-8") as handle:
+            layer = json.load(handle)
+        space = layer["spaces"]["space:at-the-base-of-a-large-tree"]
+        self.assertEqual(("instance", ["mume:8322764"]), (space["display"], space["rooms"]))
+        self.assertEqual("underground", layer["rooms"]["mume:8322764"]["sky"])
 
 
 class WhoDrawsIt(unittest.TestCase):
@@ -150,7 +160,7 @@ class ItsLoading(unittest.TestCase):
         edge = {"key": "1|north", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "exit_a": True, "exit_b": True, "passage": "level", "kind": "open"}
         return rooms.load_from({"frame": SPACE, "rows": {"1": row(0.0), "2": row(1.0)}, "mine": [edge], "pilot": {}, "doors": {},
                                 "names": both({"name": "", "desc": "A dark place."}), "art": {}, "forms": both("natural"), "chambers": both(True), "trunks": said, "tight": {}, "spans": {},
-                                "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [], "records": None, "index": {}})
+                                "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [], "bridges": [], "records": None, "index": {}})
 
     def test_the_edge_tables_trunk_reaches_the_shells_rooms(self):
         made = self.loaded({rid: {"lying": True, "axis": [0.0, 1.0]} for rid in "12"})

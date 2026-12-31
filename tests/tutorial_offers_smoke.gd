@@ -321,6 +321,11 @@ func test_mandos_and_places() -> void:
 		"black numenorean gets only tharbad: %s" % [quick.labels()])
 
 	app.profile = {"race": "dwarf", "subrace": "longbeard", "name": "Grombald"}
+	feed_room(4489332)
+	await settle()
+	check(quick.entry_of("Pray Tower Hills") == null and quick.entry_of("Pray Bree") == null and layer.quicks.has("-room mume:4489332 Leave") \
+		and layer.quicks["-room mume:4489332 Leave"].command == "leave", "the Halls of Awaiting are left first: no pray buttons, a Leave button: %s" % [quick.labels()])
+	app.profile = {"race": "dwarf", "subrace": "longbeard", "name": "Grombald"}
 	feed_room(10578781)
 	await settle()
 	feed_room(15496063)

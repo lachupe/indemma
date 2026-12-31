@@ -382,7 +382,7 @@ reason. indemma-libs' `TestFrontendFrames` (mumeproto) keeps one frame per build
 `mumeproto/tests/golden/frontend/`, named for its package (`MMapper.Combat.Event.json`); where the host fills a
 package differently it keeps two cases of the same shape, `<package>.gui-host.json` (MMapper's map) and
 `<package>.core-host.json` (no map): `MMapper.Map.Position`, `MMapper.Room.Contents`, `MMapper.Session.State` and
-`MMapper.Weather.Ground`. Each build's `TestFrontend::goldenFramesTest` checks that its own host gives its cases.
+`MMapper.Weather.Ground`. A state with two shapes keeps one case each (`MMapper.Question.State.open.json`, `.closed.json`). Each build's `TestFrontend::goldenFramesTest` checks that its own host gives its cases.
 Indemma replays a copy (`tests/fixtures/protocol_frames/`) through the readers in `tests/protocol_frames_smoke.gd`.
 Rewrite the golden frames with `MM_UPDATE_GOLDEN=1 ctest -R TestFrontendFrames` in indemma-libs, then copy both
 folders.
@@ -2442,8 +2442,8 @@ bounded to 64 pending commands and 4096 replies per command. `text` contains at 
 
 `observed` is evidence, not an atomic transaction guarantee: MUME does not echo IDs. Frontends
 must check the intended item/source/destination against replies, reconcile fresh snapshots,
-and stop on unknown, refused, partial or ambiguous results. If no prompt arrives, time out
-locally and refresh before retrying. The bridge expires observations after 15 seconds and keeps the command window ambiguous until a real prompt drains it; the client has a 17-second fallback. Elapsed time never implies success. `MMapper.Input.Command`
+and stop on unknown, refused, partial or ambiguous results. If no prompt arrives, wait for
+the line's `MMapper.Command.State` (section 38) or the bridge's own end and refresh before retrying. The bridge expires observations after 15 seconds and keeps the command window ambiguous until a real prompt drains it; the client keeps no clock of its own. Elapsed time never implies success. `MMapper.Input.Command`
 does not accept request IDs; the bridge ID identifies the actual outbound command after mapper
 handling. Pending mutations (not read-only queries) and successful item events invalidate cached personal/ground
 observations. Clients must invalidate their copies on these events too. Disconnect clears caches.
@@ -4310,6 +4310,10 @@ package). MMapper never sends `prac` by itself: a frontend that wants the skills
 after login, with `MMapper.Input.Quiet {"text":"prac"}` (section 36), which keeps the table out of the terminal
 and answers MUME's pager. Replayed as last sent; forgotten with the rest of the replay cache.
 
+The page `help train` prints an example table under the same heading, and MMapper publishes it as this package, one
+row and no `sessionsLeft` (the live game, 2026-12-30). MUME's own table follows its sessions line, so Indemma drops a
+package without `sessionsLeft` (`MumeLink.dispatch`).
+
 #### `MMapper.Inn.Offer` (module `MMapper.Inn`), event, not replayed
 
 The innkeeper's quote to `offer` or `rent`: `'It will cost you 12 gold coins, 5 silver pennies, and
@@ -4444,8 +4448,8 @@ What a frontend does with it:
 
 - Only the action asked for stays locked while the operation runs, and nothing is asked again by
   itself.
-- When no status of a costly action comes for a little over 5 seconds (an older core waits 15), it
-  gives the action up and unlocks it. A final status that comes later replaces its words.
+- It keeps no clock of its own: the action unlocks at its final status or, for an answer that comes later,
+  takes the words of the line's corrected `MMapper.Command.State` (section 38).
 - After `unanswered` true on an action that costs or gives something it says that the action may
   have gone through and what to check, and does not give the last line of `text` as the reason.
 - Its own endings (it gave up, it cancelled before an answer, the link went) are unanswered too.
@@ -5190,3 +5194,17 @@ the keeper named money. All others are by order.
 < Command.State   {... "state":"done","ground":"words", ...}
 < Input.Reply     {"id":"q-9","status":"done","lines":[the table], ...}
 ```
+
+## 39. MUME's questions (`MMapper.Question`)
+
+A question of MUME's that lists its choices (`[yes/no]`, `(y/n)`) and now waits for an answer. The frontend subscribes with
+`MMapper.Question 1`. It is a state: a frontend that attaches later gets an open question.
+
+```json
+{"open": true, "id": 3, "text": "Are you sure you want to leave retirement?", "choices": ["yes", "no"]}
+{"open": false, "id": 3}
+```
+`id` counts up. `choices` are as MUME wrote them. The answer is sent as `MMapper.Input.Command`, like any line.
+While the question is open MMapper sends MUME nothing by itself, however long that lasts: automatic reads wait with the reason
+`question open`, and a series (`MMapper.Trade.Request` with several steps) stops with it before its next line. The player's own
+lines, buttons and reads go out.

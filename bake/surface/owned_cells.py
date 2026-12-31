@@ -5,10 +5,19 @@ import numpy as np
 from bake.inputs.rect_points import rect_cells
 
 
+def gem_cells(sockets, entrances):
+    """The cells of the laid gems whose space opens no portal on a cell: no portal's footprint, no plate and no ground of the space's own
+    covers them, so the bed's land is all there is."""
+    opened = {e.get("space") for e in entrances or () if e.get("display") == "portal" and e.get("cells")}
+    return [(int(c[0]), int(c[1])) for row in sockets or () if row.get("laid") and row.get("bed") and row.get("space") and row["space"] not in opened
+            for c in row.get("cells") or ()]
+
+
 def owned_cells(C):
     """A bool array over the box's cells (rows north to south): the cells whose ground is the solved surface: those of the plated rooms, of the
     miniatures' terraces (but over a cellar), of the deathtraps' cells, of the bridges' and of the portals' footprints, and the cells of a miniature's
-    footprint no room of it takes on any storey (FIX.662, C.land_cells: bake/inputs/spaces.py land_cells() of the client's LayoutLand.ground_cells())."""
+    footprint no room of it takes on any storey (FIX.662, C.land_cells: bake/inputs/spaces.py land_cells() of the client's LayoutLand.ground_cells()), and
+    the cells of a laid gem's bed whose space opens no portal on a cell (gem_cells())."""
     rows, cols = C.box["north"] - C.box["south"] + 1, C.box["east"] - C.box["west"] + 1
     owned = np.zeros((rows, cols), bool)
 
@@ -34,7 +43,7 @@ def owned_cells(C):
                         owned[cy, cx] = True
     for r in list(C.traps.values()) + list(C.bridges.values()):
         mark(r)
-    for x, y in getattr(C, "land_cells", ()):
+    for x, y in [*getattr(C, "land_cells", ()), *gem_cells(getattr(C, "sockets", ()), C.entrances)]:
         cx, cy = int(x) - C.box["west"], C.box["north"] - int(y)
         if 0 <= cx < cols and 0 <= cy < rows:
             owned[cy, cx] = True

@@ -77,6 +77,11 @@ class Reader:
 			_abandoned = true
 			_known.erase(_reading)
 			dropped.append(_reading)
+		for finished: Dictionary in [_done, _failed]:
+			for resolved: String in finished.keys():
+				if not keeping.has(resolved):
+					finished.erase(resolved)
+					dropped.append(resolved)
 		_lock.unlock()
 		return dropped
 
@@ -241,10 +246,10 @@ static func threaded() -> bool:
 static func playing() -> bool:
 	return mode == Mode.PLAY and Threads.main()
 
-static func ask(path: String) -> bool:
+static func ask(path: String, preview: bool = false) -> bool:
 	if path.is_empty() or not playing():
 		return false
-	var resolved: String = ModelTextures.resolve(path)
+	var resolved: String = ModelTextures.resolve(path, preview)
 	_s.wanted_msec[resolved] = Time.get_ticks_msec()
 	if _s.flight.has(resolved):
 		_hurry(resolved)
@@ -376,7 +381,7 @@ static func _watch(now: int) -> void:
 	watch_reads(due)
 
 static func _load_here(resolved: String) -> Resource:
-	if Threads.main():
+	if Threads.main() or WorkerThreadPool.get_caller_group_id() != -1:
 		return ResourceLoader.load(resolved)
 	var kept: Resource = ResourceLoader.get_cached_ref(resolved)
 	if kept != null:
@@ -386,21 +391,21 @@ static func _load_here(resolved: String) -> Resource:
 		return ResourceLoader.load(resolved)
 	return helper.wait_to_finish() as Resource
 
-static func loaded(path: String) -> Resource:
+static func loaded(path: String, preview: bool = false) -> Resource:
 	if not playing():
 		if not ResourceLoader.exists(path):
 			return null
 		if Threads.main():
 			_s.counts["read"] += 1
-		return _load_here(ModelTextures.resolve(path))
-	var resolved: String = ModelTextures.resolve(path)
+		return _load_here(ModelTextures.resolve(path, preview))
+	var resolved: String = ModelTextures.resolve(path, preview)
 	var found: Resource = _in_memory(resolved)
 	if found == null:
-		ask(path)
+		ask(path, preview)
 	return found
 
-static func failed(path: String) -> bool:
-	return _s.failed.has(ModelTextures.resolve(path)) or not ResourceLoader.exists(path)
+static func failed(path: String, preview: bool = false) -> bool:
+	return _s.failed.has(ModelTextures.resolve(path, preview)) or not ResourceLoader.exists(path)
 
 static func scene(path: String, label: StringName = &"kit.load") -> PackedScene:
 	if path.is_empty() or not ResourceLoader.exists(path):
@@ -453,6 +458,7 @@ static func late(path: String, call: Callable) -> void:
 	if found != null and not _s.arrived.has(resolved):
 		call.call(found)
 		return
+	ask(path)
 	if _s.failed.has(resolved):
 		call.call(null)
 		return
@@ -460,7 +466,14 @@ static func late(path: String, call: Callable) -> void:
 		_s.late[resolved] = []
 		_s.late_since[resolved] = Time.get_ticks_msec()
 	_s.late[resolved].append(call)
-	ask(path)
+
+static func late_for(holder: Object, path: String, call: Callable) -> void:
+	late(path, KitLoad._to_holder.bind(holder.get_instance_id(), call))
+
+static func _to_holder(real: Resource, id: int, call: Callable) -> void:
+	var holder: Object = instance_from_id(id)
+	if holder != null and call.is_valid():
+		call.call(holder, real)
 
 static func instance(path: String, parent: Node, dress: Callable = Callable()) -> Node:
 	var packed: PackedScene = scene(path)
@@ -471,11 +484,11 @@ static func instance(path: String, parent: Node, dress: Callable = Callable()) -
 	if dress.is_valid():
 		dress.call(made)
 	if is_stand_in(packed):
-		late(path, KitLoad._swap_in.bind(made, dress))
+		late_for(made, path, KitLoad._swap_in.bind(dress))
 	return made
 
-static func _swap_in(real: Resource, standing: Node, dress: Callable) -> void:
-	if not is_instance_valid(standing) or not real is PackedScene:
+static func _swap_in(standing: Node, real: Resource, dress: Callable) -> void:
+	if not real is PackedScene:
 		return
 	var parent: Node = standing.get_parent()
 	if parent == null:
@@ -495,8 +508,11 @@ static func _swap_in(real: Resource, standing: Node, dress: Callable) -> void:
 		dress.call(made)
 
 static func into(target: Object, property: StringName, path: String) -> void:
+	if path.is_empty() or not ResourceLoader.exists(path):
+		target.set(property, null)
+		return
 	if not playing():
-		target.set(property, _load_here(ModelTextures.resolve(path)) if ResourceLoader.exists(path) else null)
+		target.set(property, _load_here(ModelTextures.resolve(path)))
 		return
 	var resolved: String = ModelTextures.resolve(path)
 	var found: Resource = _in_memory(resolved)
@@ -505,9 +521,7 @@ static func into(target: Object, property: StringName, path: String) -> void:
 		return
 	target.set(property, _placeholder())
 	note_stand_in(path)
-	late(path, func(real: Resource) -> void:
-		if is_instance_valid(target):
-			target.set(property, real))
+	late_for(target, path, func(held: Object, real: Resource) -> void: held.set(property, real))
 
 static func _auto_poll() -> void:
 	var budget: FrameBudget = FrameBudget.shared()

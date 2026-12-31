@@ -7,6 +7,7 @@ stretch, never none, never two; the entrance row places the leaf from each room'
 import unittest
 
 from bake.coarse_plan import plan_world as pw
+from bake.room_rules import wall_kits
 from bake.shared import side_key
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import entrance_stretch
@@ -25,13 +26,13 @@ def hall_frame():
     with no way into the hall (its own closed side), nothing under its middle cell; dwarven-walled rooms (KitFace facts on every face)."""
     rows = {"w": [299.5, 89.5, 3.0, 1.0, 0, 0.0, 1.0, "kkkk"], "n": [299.5, 88.5, 1.0, 1.0, 0, 0.0, 1.0, "kkkk"],
             "m": [301.5, 88.5, 1.0, 1.0, 0, 0.0, 1.0, "kkkk"]}
-    face = tk.stone("building", "dwarven", roofed=True)
+    face = tk.stone("building", "dwarven_hall", roofed=True)
     edges = []
     for rid, sides in (("w", ("west", "north", "east")), ("n", ("west", "south", "east")), ("m", ("west", "south", "east", "north"))):
         for side in sides:
-            edges.append(dict(tf.closed(rid, side), kit_a=face, side_kit="dwarven", outside_kit="dwarven"))
-    door = dict(tf.closed("w", "south", "n", "north"), kit_a=face, kit_b=face, side_kit="dwarven", kind="opening", way_kind="door", exit_a=True,
-                exit_b=True, discovery={}, doorway={"piece": "gate", "file": "dungeonkit/gate", "family": "worked", "kit": "dwarven"},
+            edges.append(dict(tf.closed(rid, side), kit_a=face, side_kit="dwarven_hall", outside_kit="dwarven_hall"))
+    door = dict(tf.closed("w", "south", "n", "north"), kit_a=face, kit_b=face, side_kit="dwarven_hall", kind="opening", way_kind="door", exit_a=True,
+                exit_b=True, discovery={}, doorway={"piece": "gate", "file": "dungeonkit/gate", "family": "worked", "kit": "dwarven_hall"},
                 door={"family": "", "flags": [], "secret": False, "size": 1.0})
     edges.append(door)
     return {"frames": {HALL: {"kind": "portal", "rooms": rows}}, "edges": edges}, {r: tf.fact("INDOORS") for r in rows}, door
@@ -164,6 +165,62 @@ class Facing(unittest.TestCase):
             rest = self.left(table)[0]
             self.assertEqual([rest[end] for end in "ab" if rest["kit_" + end].get("inner")], [inner] if inner else [], house)
             self.assertFalse([e["key"] for e in table["edges"] for end in "ab" if (e.get("kit_" + end) or {}).get("inner")], house)
+
+    def beside_a_house(self, roofed):
+        rows = {"park": [299.5, 88.5, 1.5, 1.0, 0, 0.0, 1.0, "-k--"], "house": [299.5, 89.5, 1.0, 1.0, 0, 0.0, 1.0, "kkkk"],
+                "road": [300.5, 89.5, 0.75, 1.0, 0, 0.0, 1.0, "k---"], "lane": [301.0, 88.5, 0.25, 1.0, 0, 0.0, 1.0, "----"]}
+        inside = tk.stone("building", "mannish", roofed=True)
+        front = dict(tk.stone("building", "mannish", roofed=roofed), of="house")
+        shared = dict(tf.closed("park", "north", "house", "south"), kit_a=front, kit_b=inside, side_kit="mannish", outside_kit="mannish",
+                      closure_a={"kind": "stone"}, closure_b={"kind": "stone"})
+        edges = [shared, dict(tf.closed("lane", "west", "park", "east"), kind="open"), dict(tf.closed("lane", "north", "road", "south"), kind="open")]
+        table = {"frames": {HALL: {"kind": "portal", "rooms": rows}}, "edges": edges}
+        return table, {"park": tf.fact("HILLS"), "house": tf.fact("INDOORS"), "road": tf.fact("CITY"), "lane": tf.fact("CITY")}, shared["key"]
+
+    def test_a_house_front_ends_with_its_house(self):
+        for roofed in (False, True):
+            table, facts, shared = self.beside_a_house(roofed)
+            rest, = [e for e in self.left(table) if ("park", "north") in ((e["a"], e["dir_a"]), (e.get("b"), e.get("dir_b")))]
+            self.assertEqual(rest["stretch"], [[301.0, 90.0], [301.5, 90.0]])
+            self.assertEqual([rest[k] for k in "ab" if rest.get("kit_" + k)], ["park"] if roofed else [])
+            pieces = tf.laid(table, facts)[0]["result"]["pieces"]
+            self.assertTrue(any(p.role == "kit_wall" for p in pieces[shared]))
+            self.assertTrue(pieces.get(rest["key"]))
+            if not roofed:
+                self.assertFalse([p.role for p in pieces[rest["key"]] if p.role.startswith("kit_")])
+
+    def test_an_elven_front_that_ends_with_its_house_keeps_its_peoples_low_wall(self):
+        low = wall_kits.kit_file(sk.CRESTS[sk.ELVEN_LOW][0])
+        for culture in ("elven", "mannish"):
+            table, facts, shared = self.beside_a_house(False)
+            for rid in ("road", "lane"):
+                del table["frames"][HALL]["rooms"][rid], facts[rid]
+            table["edges"] = [dict(table["edges"][0], kit_a=dict(table["edges"][0]["kit_a"], culture=culture))]
+            facts["park"] = tf.fact("CITY")
+            base = pw.make_world(facts)
+            base["town_edge"] = ({rid: "Town" for rid in facts}, {"Town": "low_wall"})
+            framed = sf.lay_frames(base, table)
+            rest, = [k for k in framed[0]["result"]["pieces"] if side_key.is_rest(k) and "park" in side_key.rooms_of(k)]
+            pieces = framed[0]["result"]["pieces"][rest]
+            self.assertTrue(pieces, culture)
+            self.assertEqual({low in p.mesh for p in pieces}, {culture == "elven"}, culture)
+            self.assertFalse([p.mesh for p in pieces if p.role.startswith("kit_") and low not in p.mesh], culture)
+            self.assertTrue(any(p.role == "kit_wall" for p in framed[0]["result"]["pieces"][shared]), culture)
+
+    def test_a_hands_railing_stands_past_the_ways_where_a_house_front_ends(self):
+        rail = wall_kits.kit_file(sk.CRESTS["rivendell_trellis"][0])
+        for held in ({"low": 1.0, "crest": "rivendell_trellis"}, None):
+            table, facts, shared = self.beside_a_house(False)
+            if held:
+                table["edges"][0] = dict(table["edges"][0], kit_a=dict(table["edges"][0]["kit_a"], hand_rail=held))
+            for rid in ("road", "lane"):
+                del table["frames"][HALL]["rooms"][rid], facts[rid]
+            table["edges"] = table["edges"][:1]
+            facts["park"] = tf.fact("CITY")
+            pieces = tf.laid(table, facts)[0]["result"]["pieces"]
+            rest, = [e for e in self.left(table) if ("park", "north") in ((e["a"], e["dir_a"]), (e.get("b"), e.get("dir_b")))]
+            self.assertEqual({rail in p.mesh for p in pieces[rest["key"]]}, {bool(held)}, held)
+            self.assertFalse([p for p in pieces[shared] if rail in p.mesh], held)
 
     def test_what_faces_nobody_stays_the_rooms_own(self):
         table, _ = crossing("s")

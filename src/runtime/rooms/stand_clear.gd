@@ -38,7 +38,7 @@ static func clear(view: MapRoomView, point: Vector3, stands_at: Callable = Calla
 		return point
 	for ring: int in range(1, RINGS + 1):
 		for k: int in range(16):
-			var at: Vector3 = point + Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 16.0) * STEP * ring
+			var at: Vector3 = point + Vector3.BACK.rotated(Vector3.UP, TAU * k / 16.0) * STEP * ring
 			var local: Vector3 = view.to_local(at)
 			if is_free(boxes, at) and absf(local.x) <= IN_ROOM and absf(local.z) <= IN_ROOM \
 					and (stands_at.is_null() or stands_at.call(local)):
@@ -77,7 +77,8 @@ static func solids(view: MapRoomView) -> Array[AABB]:
 		elif shape is MeshInstance3D and (shape as MeshInstance3D).mesh != null:
 			keep(boxes, TreeStand.solid_of(shape, shape.global_transform * (shape as MeshInstance3D).get_aabb()))
 	boxes.append_array(models(view))
-	view.set_meta(META, [view.id, boxes])
+	if view.rung >= RoomRung.PROPS:
+		view.set_meta(META, [view.id, boxes])
 	return boxes
 
 static func models(view: MapRoomView) -> Array[AABB]:

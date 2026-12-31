@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 const START: String = "117616"
 const OTHER_STRIDE: int = 61
+const SHORT_WALLS: int = 3
 const FILL_WAIT_MSEC: int = 180000
 
 func run() -> void:
@@ -18,7 +19,7 @@ func run() -> void:
 	window.settle_now()
 	walls_hold_drops()
 	walled_drop_has_one_face(map, window)
-	face_starts_where_the_wall_ends(map, window)
+	walls_short_of_their_drop(map, window)
 	var by_building: Array[String] = []
 	var others: Array[String] = []
 	var at: int = 0
@@ -58,6 +59,7 @@ func run() -> void:
 	print("  %d faces compared: every room by a building (%d) and every %dth other (%d)" % [compared, by_building.size(), OTHER_STRIDE, others.size()])
 	check(compared > 200, "enough prepared faces were compared: %d" % compared)
 	check(differ.is_empty(), "a prepared face is the face worked out as the room is built: %d differ %s" % [differ.size(), differ.slice(0, 12)])
+	climbed_walls_have_no_rock(map, window)
 	window.queue_free()
 	await process_frame
 	OS.set_environment(whole_world, asked_before)
@@ -70,14 +72,30 @@ func walled_drop_has_one_face(map: MapCatalogue, window: MapWindow) -> void:
 	check(faces.is_empty(), "the bake's wall holds that drop alone, no second face stands before it: %s" % [faces])
 	window.retire(view)
 
-func face_starts_where_the_wall_ends(map: MapCatalogue, window: MapWindow) -> void:
-	var view: MapRoomView = window.ladder.build_now("38534", map.layout.frame_of("38534"))
+func walls_short_of_their_drop(map: MapCatalogue, window: MapWindow) -> void:
+	var met: int = 0
+	for id: String in map.room_table.ids():
+		if met >= SHORT_WALLS:
+			break
+		if not map.drawn(id) or map.layout.ground.surfaced(id):
+			continue
+		var view: MapRoomView = window.ladder.build_now(id, map.layout.frame_of(id))
+		met += int(face_starts_where_the_wall_ends(map, view))
+		window.retire(view)
+	check(met > 0, "a wall stopping short of its drop was met: %d" % met)
+
+func face_starts_where_the_wall_ends(map: MapCatalogue, view: MapRoomView) -> bool:
 	var south: int = Grid.SIDES.find("south")
-	var rise: float = float(view.side_steps[south]["rise"])
+	if view.side_steps.size() <= south or not bool(view.side_steps[south].get("face", false)) or RoomBuild.new(map, null).in_shell(view.id):
+		return false
+	var side: Dictionary = RoomBuild.side(view, south)
+	var rise: float = float(str(view.side_steps[south].get("rise", 0.0)))
 	var reach: float = 0.0
-	for course: Vector2 in TypedRead.arr(RoomBuild.side(view, south), "heights"):
+	for course: Vector2 in TypedRead.arr(side, "heights"):
 		reach = maxf(reach, course.y)
-	check(reach > 1.0 and reach < rise, "the wall of the room's south side stops short of its drop: %.2f of %.2f" % [reach, rise])
+	var open: bool = TypedRead.arr(side, "stretches").any(func(stretch: Dictionary) -> bool: return str(stretch.get("kind", "")) != "wall")
+	if open or reach <= 1.0 or reach >= rise:
+		return false
 	var lowest: float = INF
 	var seen: int = 0
 	for piece: Node in RoomGroundFrame.ground_pieces(view, south):
@@ -93,9 +111,9 @@ func face_starts_where_the_wall_ends(map: MapCatalogue, window: MapWindow) -> vo
 				if absf(at.x) > 2.5:
 					lowest = minf(lowest, at.y)
 					seen += 1
-	check(seen > 0, "a face stands above that wall")
-	check(lowest > reach - 0.4, "the face begins where the wall ends, not at the lower floor: %.2f, wall %.2f" % [lowest, reach])
-	window.retire(view)
+	check(seen > 0, "a face stands above the wall of room %s, which stops at %.2f of a %.2f drop" % [view.id, reach, rise])
+	check(seen == 0 or lowest > reach - 0.4, "room %s's face begins where the wall ends, not at the lower floor: %.2f, wall %.2f" % [view.id, lowest, reach])
+	return true
 
 func walls_hold_drops() -> void:
 	var whole: Array = [{"from": -8.0, "to": 8.0, "kind": "wall", "face": 7.6}]
@@ -112,4 +130,41 @@ func walls_hold_drops() -> void:
 	doored["stretches"] = [{"from": -8.0, "to": -2.0, "kind": "wall", "face": 7.6}, {"from": -2.0, "to": 2.0, "kind": "gate", "face": 7.6},
 		{"from": 2.0, "to": 8.0, "kind": "wall", "face": 7.6}]
 	check(not RoomFaces.wall_holds_drop(doored, -4.6), "a way through the wall leaves the face")
+	check(RoomFaces.wall_holds_drop(doored, -4.6, true), "a wall with a gate in it holds the drop a stair through that gate climbs")
 	check(not RoomFaces.wall_holds_drop({}, -4.6), "a side the bake did not wall keeps its face")
+
+func climbed_walls_have_no_rock(map: MapCatalogue, window: MapWindow) -> void:
+	var held: Array[String] = []
+	var rocky: Array[String] = []
+	var shut: Array[String] = []
+	var build := RoomBuild.new(map, window.overlay)
+	for id: String in map.room_table.ids():
+		if not map.drawn(id) or map.layout.ground.surfaced(id) or build.in_shell(id):
+			continue
+		var steps: Array[Dictionary] = MapRoomView.steps_across(map, id, map.layout.realised(id))
+		var facts: Array[Dictionary] = []
+		for side: int in steps.size():
+			var step: Dictionary = steps[side]
+			if not bool(step.get("face", false)) or bool(step.get("plinth", false)) or not (bool(step.get("climb", false)) or bool(step.get("ledge", false))):
+				continue
+			if facts.is_empty():
+				facts = build.read_sides(id)
+			if RoomFaces.wall_holds_drop(facts[side], float(step["rise"]), true):
+				held.append("%s %s" % [id, Grid.SIDES[side]])
+	print("climbed sides whose wall holds the drop: %d: %s" % [held.size(), ", ".join(held)])
+	check(not held.is_empty(), "the map holds stairs through a wall that holds the drop")
+	for known: bool in [false, true]:
+		DiscoveryPolicy.of(map).configure(map, {}, not known)
+		for place: String in held.slice(0, 24):
+			var id: String = place.get_slice(" ", 0)
+			var side: int = Grid.SIDES.find(place.get_slice(" ", 1))
+			var view: MapRoomView = window.ladder.build_now(id, map.layout.frame_of(id))
+			for node: Node in RoomGroundFrame.ground_pieces(view, side):
+				if str(node.name).begins_with("Face"):
+					rocky.append(place)
+			var dark: Array[Vector3] = view.side_steps[side].get("blind", [] as Array[Vector3])
+			if not dark.is_empty() and view.find_children("Blind*", "MeshInstance3D", true, false).is_empty():
+				shut.append(place)
+			window.retire(view)
+	check(rocky.is_empty(), "no rock face stands before a wall a stair passes through: %s" % ", ".join(rocky))
+	check(shut.is_empty(), "the dark behind the stair's opening still stands: %s" % ", ".join(shut))

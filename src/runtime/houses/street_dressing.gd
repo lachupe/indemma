@@ -120,7 +120,7 @@ static func shape(plot: Vector2, lane: Vector4, bend: Vector2, profile: Dictiona
 		if is_equal_approx(absf(at[across]), HALF) and absf(inward[across]) > 0.99:
 			var wide := plot.y if across == 2 else plot.x
 			var side := int(lane.w) + (0 if at[across] < 0.0 else 2)
-			var edge := flank_edge(profile, lane, bend, side, at[2 - across], plot)
+			var edge := flank_edge(profile, lane, bend, side, toe[2 - across], plot)
 			toe[across] = signf(at[across]) * edge / wide
 			lip[across] = signf(at[across]) * (edge + CURB_WIDTH) / wide
 	var at_height: float = ground.call(at)
@@ -431,6 +431,8 @@ static func lamp_edge(profile: Dictionary, lane: Vector4, bend: Vector2, side: i
 
 static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, spec: Dictionary, taken: Array[Vector3], preferred: Dictionary) -> Dictionary:
 	var runs := pavement_runs(id, catalogue, true)
+	if runs.all(func(side: Array) -> bool: return side.is_empty()):
+		return preferred
 	var lane := HouseKitCrown.street_widths(id)
 	var profile := HouseKitCrown.street_profile(id)
 	var bend := lane_bend(catalogue, id)

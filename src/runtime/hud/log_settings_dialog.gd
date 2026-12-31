@@ -19,6 +19,8 @@ var new_rule: Callable
 var region: Callable
 var full_screen: Callable
 var set_full_screen: Callable
+var auto_sized: Callable
+var set_auto_sized: Callable
 
 var title := HudStyle.label(TITLE, HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
@@ -126,6 +128,9 @@ func fill_switches(quick: bool) -> void:
 	if descriptions != null:
 		if full_screen.is_valid():
 			check(quick, "transcript_full", "Full screen transcript", full_screen.call(), set_full_screen)
+		if auto_sized.is_valid():
+			check(quick, "log_autosize", "Auto-resize Log", auto_sized.call(false), func(on: bool) -> void: set_auto_sized.call(false, on))
+			check(quick, "transcript_autosize", "Auto-resize Transcript", auto_sized.call(true), func(on: bool) -> void: set_auto_sized.call(true, on))
 		check(quick, "descriptions", "Room descriptions", descriptions.shown, func(on: bool) -> void:
 			descriptions.set_descriptions_shown(on)
 			changed.emit())

@@ -16,6 +16,8 @@ var _secrets := CaveSecretDraw.new()
 var _cells := CaveShellCells.new()
 var _cells_for: int = -1
 var _zero_for: float = NAN
+var _cuts := PackedVector4Array()
+var _cut_storeys := PackedFloat32Array()
 
 const BED_SHARE: float = 0.6
 const LOAD_REACH: float = 208.0
@@ -26,14 +28,26 @@ const TAKEN_A_FRAME: int = 2
 const GROUND_DUST: Color = Color(0.56, 0.52, 0.47)
 const GROUND_SHARE: float = 0.5
 const GROUND_LIFT: float = 0.05
+const PARAPET_HIGH: float = 0.9
+const PARAPET_BAY: float = 1.4
+const PARAPET_POST: float = 0.25
+const PARAPET_BALUSTER: float = 0.14
+const PARAPET_COPING := Vector2(0.14, 0.3)
+const PARAPET_PARTS: Dictionary[String, String] = {"post": "stair-newel", "coping": "stair-cheek"}
+const PARAPET_FOLDER: String = "res://assets/house_parts/dwarven/"
+const POOL_WATER := Color(0.2, 0.28, 0.3)
+const POOL_GLOSS: float = 0.12
 
 func _init() -> void:
 	name = "CaveShellDraw"
 	add_child(_formations)
 	add_child(_secrets)
 
-func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vector3i, here: Vector3, window: MapWindow) -> void:
+func follow(shells: TileStore, frame: String, own: Array[int], origin: Vector3i, here: Vector3, window: MapWindow) -> void:
 	FrameBudget.begin(&"cave_shell")
+	var storeys: Array[int] = own
+	if window != null and not window.sight_storeys.is_empty():
+		storeys = own + window.sight_storeys
 	regime = window.view_regime() if window != null else ViewRegime.MAP
 	var inside: bool = regime != ViewRegime.MAP
 	_jobs.poll(TAKEN_A_FRAME)
@@ -53,8 +67,10 @@ func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vecto
 	if file != null and file.frames.has(frame):
 		var fill: RoomFill = RoomFill.of(window.catalogue) if window != null and window.catalogue != null else null
 		ask_near(frame, storeys, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), fill if fill != null and fill.shells == file else null)
+		stand_parapets(frame, storeys)
+		stand_pools(frame, storeys)
 	_formations.follow(file, frame, storeys, origin, inside, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), window)
-	_secrets.follow(self, frame, storeys, origin, inside, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), window)
+	_secrets.follow(self, frame, own, origin, inside, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), window)
 	FrameBudget.end()
 
 func place_all() -> void:
@@ -95,6 +111,116 @@ func ask_near(frame: String, storeys: Array[int], at: Vector3, fill: RoomFill = 
 	for row: Array in wanted.slice(0, ASKED_MOST - _asked.size()):
 		_asked[row[1]] = true
 		_jobs.run(&"cave_shell", _jobs.stamp(&"cave_shell"), CaveShellMeshes.batches_of.bind(file, row[2]), take_up.bind(str(row[1])))
+
+func stand_parapets(frame: String, storeys: Array[int]) -> void:
+	var rows: Dictionary = TypedRead.dict(file.frames[frame], "parapets")
+	for storey: int in storeys:
+		var key: String = "%s|%d|parapet" % [frame, storey]
+		if _built.has(key) or not rows.has(str(storey)):
+			continue
+		var post: Mesh = parapet_part("post")
+		var coping: Mesh = parapet_part("coping")
+		if post == null or coping == null or ModelMeshes.is_stand_in(post) or ModelMeshes.is_stand_in(coping):
+			return
+		var stones: Array[Transform3D] = []
+		var copings: Array[Transform3D] = []
+		for line: Variant in TypedRead.arr(rows, str(storey)):
+			var points := PackedVector3Array()
+			for point: Variant in TypedRead.arr_of(line):
+				var at: Array = TypedRead.arr_of(point)
+				points.append(Vector3(TypedRead.num_of(at[0]), TypedRead.num_of(at[1]), TypedRead.num_of(at[2])))
+			parapet_places(points, post.get_aabb(), coping.get_aabb(), stones, copings)
+		var node := Node3D.new()
+		node.name = "Parapet_%d" % storey
+		node.add_child(parapet_run(post, stones))
+		node.add_child(parapet_run(coping, copings))
+		_built[key] = node
+		add_child(node)
+		place(key)
+
+func stand_pools(frame: String, storeys: Array[int]) -> void:
+	var rows: Dictionary = TypedRead.dict(file.frames[frame], "pools")
+	for storey: int in storeys:
+		var key: String = "%s|%d|pool" % [frame, storey]
+		if _built.has(key) or not rows.has(str(storey)):
+			continue
+		var node := Node3D.new()
+		node.name = "Pools_%d" % storey
+		for ring: Array in TypedRead.arr(rows, str(storey)):
+			var points := PackedVector3Array()
+			for point: Array in ring:
+				points.append(Vector3(float(point[0]), float(point[1]), float(point[2])))
+			var face := MeshInstance3D.new()
+			face.mesh = pool_face(points)
+			face.material_override = MaterialLibrary.standard(POOL_WATER, POOL_GLOSS)
+			node.add_child(face)
+		_built[key] = node
+		add_child(node)
+		place(key)
+
+static func pool_face(ring: PackedVector3Array) -> ArrayMesh:
+	var middle := Vector3.ZERO
+	for point: Vector3 in ring:
+		middle += point / ring.size()
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_normal(Vector3.UP)
+	for at: int in ring.size():
+		for point: Vector3 in [middle, ring[(at + 1) % ring.size()], ring[at]]:
+			tool.add_vertex(point)
+	return GpuReadback.shown(tool)
+
+static func parapet_part(part: String) -> Mesh:
+	return CaveKit.loaded("dwarven/" + PARAPET_PARTS[part], PARAPET_FOLDER + PARAPET_PARTS[part] + ".glb")
+
+static func parapet_run(mesh: Mesh, places: Array[Transform3D]) -> MultiMeshInstance3D:
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = mesh
+	many.instance_count = places.size()
+	for at: int in places.size():
+		many.set_instance_transform(at, places[at])
+	return DrawReach.batch(many, FarLevels.bias_of(places))
+
+static func parapet_posts(line: PackedVector3Array) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var length: float = 0.0
+	for at: int in range(1, line.size()):
+		length += line[at - 1].distance_to(line[at])
+	if length <= 0.0:
+		return out
+	var bays: int = maxi(ceili(length / PARAPET_BAY), 1)
+	var passed: float = 0.0
+	var from: int = 1
+	for post: int in bays + 1:
+		var want: float = length * post / bays
+		while from < line.size() - 1 and passed + line[from - 1].distance_to(line[from]) < want:
+			passed += line[from - 1].distance_to(line[from])
+			from += 1
+		var step: float = line[from - 1].distance_to(line[from])
+		out.append(line[from - 1].lerp(line[from], clampf((want - passed) / step, 0.0, 1.0) if step > 0.0 else 0.0))
+	return out
+
+static func parapet_places(line: PackedVector3Array, post: AABB, coping: AABB, stones: Array[Transform3D], copings: Array[Transform3D]) -> void:
+	var posts: PackedVector3Array = parapet_posts(line)
+	var under: float = PARAPET_HIGH - PARAPET_COPING.x
+	for at: int in posts.size() - 1:
+		var run: Vector3 = posts[at + 1] - posts[at]
+		var along: Vector3 = run.normalized()
+		var middle: Vector3 = posts[at].lerp(posts[at + 1], 0.5)
+		if at == 0:
+			stones.append(fitted(post, posts[0], Vector3(PARAPET_POST, PARAPET_HIGH, PARAPET_POST), along))
+		stones.append(fitted(post, posts[at + 1], Vector3(PARAPET_POST, PARAPET_HIGH, PARAPET_POST), along))
+		stones.append(fitted(post, middle, Vector3(PARAPET_BALUSTER, under, PARAPET_BALUSTER), along))
+		copings.append(fitted(coping, middle + Vector3.UP * under, Vector3(run.length(), PARAPET_COPING.x, PARAPET_COPING.y), along))
+
+static func fitted(box: AABB, foot: Vector3, size: Vector3, along: Vector3) -> Transform3D:
+	var side: Vector3 = along.cross(Vector3.UP).normalized()
+	var basis := Basis(along * (size.x / box.size.x), Vector3.UP * (size.y / box.size.y), side * (size.z / box.size.z))
+	return Transform3D(basis, foot - basis * Vector3(box.get_center().x, box.position.y, box.get_center().z))
+
+func settled() -> bool:
+	return _asked.is_empty()
 
 static func warm_drawn() -> Array[Dictionary]:
 	var store: TileStore = TileStore.read(BakeFolder.folder().path_join(TileStore.NAME))
@@ -163,11 +289,11 @@ func attach(meshes: Array, key: String) -> void:
 	place(key)
 	_cells_for = -1
 
-func follow_cells(catalogue: MapCatalogue) -> void:
+func follow_cells(catalogue: MapCatalogue, own: Array[int] = [], seen: Array[String] = []) -> void:
 	var materials: Array = _materials.values() + _tops.values() + [_formations.material()]
 	var origin: Vector3i = _shown[2] if not _shown.is_empty() else Vector3i.ZERO
 	var zero: float = to_global(Vector3(0.0, -origin.z * Grid.LEVEL_HEIGHT, 0.0)).y if is_inside_tree() else -origin.z * Grid.LEVEL_HEIGHT
-	if not _cells.follow(file, str(_shown[0]) if not _shown.is_empty() else "", catalogue, _inside) and materials.size() == _cells_for and zero == _zero_for:
+	if not _cells.follow(file, str(_shown[0]) if not _shown.is_empty() else "", catalogue, _inside, own, seen) and materials.size() == _cells_for and zero == _zero_for:
 		return
 	_cells_for = materials.size()
 	_zero_for = zero
@@ -180,7 +306,7 @@ func follow_cells(catalogue: MapCatalogue) -> void:
 func bed_of(colour: String) -> Material:
 	var key: String = "#bed " + colour
 	if not _materials.has(key):
-		_materials[key] = RockMass.shell_rock(colour_of(colour) * BED_SHARE, stone_layers())
+		keep(_materials, key, RockMass.shell_rock(colour_of(colour) * BED_SHARE, stone_layers()))
 	return _materials[key]
 
 func end_dark_of(colour: String) -> Material:
@@ -188,7 +314,7 @@ func end_dark_of(colour: String) -> Material:
 	if not _materials.has(key):
 		var end: ShaderMaterial = (material_of(colour) as ShaderMaterial).duplicate() as ShaderMaterial
 		CaveLight.lose_face(end)
-		_materials[key] = end
+		keep(_materials, key, end)
 	return _materials[key]
 
 func material_for(batch: int, colour: String) -> Material:
@@ -265,7 +391,7 @@ func ground_of(colour: String) -> Material:
 	if not _materials.has(key):
 		var ground: ShaderMaterial = RockMass.shell_rock(colour_of(colour).lerp(GROUND_DUST, GROUND_SHARE), stone_layers())
 		ground.set_shader_parameter("lift", GROUND_LIFT)
-		_materials[key] = ground
+		keep(_materials, key, ground)
 	return _materials[key]
 
 func stone_layers() -> Array:
@@ -275,24 +401,31 @@ static func pictures() -> PackedStringArray:
 	return PackedStringArray(RockMass.CAVE_STONES.values())
 
 func set_secret_cuts(cuts: PackedVector4Array, storeys: PackedFloat32Array) -> void:
-	var held := PackedVector4Array(cuts)
-	held.resize(CaveSecretDraw.MOST)
-	var on := PackedFloat32Array(storeys)
-	on.resize(CaveSecretDraw.MOST)
-	var cut_materials: Array = []
+	_cuts = cuts.duplicate()
+	_cut_storeys = storeys.duplicate()
 	for held_by: Dictionary in [_materials, _tops]:
 		for key: String in held_by:
-			if not UNCUT in key:
-				cut_materials.append(held_by[key])
-	for material: Material in cut_materials:
-		if material is ShaderMaterial and (material as ShaderMaterial).shader == RockMass.SHELL_SHADER:
-			(material as ShaderMaterial).set_shader_parameter("secret_cuts", held)
-			(material as ShaderMaterial).set_shader_parameter("secret_cut_storeys", on)
-			(material as ShaderMaterial).set_shader_parameter("secret_cut_count", cuts.size())
+			give_cuts(key, held_by[key])
+
+func keep(held_by: Dictionary, key: String, material: Material) -> void:
+	held_by[key] = material
+	give_cuts(key, material)
+
+func give_cuts(key: String, material: Material) -> void:
+	var rock := material as ShaderMaterial
+	if UNCUT in key or rock == null or rock.shader != RockMass.SHELL_SHADER:
+		return
+	var held := _cuts.duplicate()
+	held.resize(CaveSecretDraw.MOST)
+	var on := _cut_storeys.duplicate()
+	on.resize(CaveSecretDraw.MOST)
+	rock.set_shader_parameter("secret_cuts", held)
+	rock.set_shader_parameter("secret_cut_storeys", on)
+	rock.set_shader_parameter("secret_cut_count", _cuts.size())
 
 func dark_material() -> Material:
 	if not _materials.has("#dark"):
-		_materials["#dark"] = CaveLight.lost_ceiling()
+		keep(_materials, "#dark", CaveLight.lost_ceiling())
 	return _materials["#dark"]
 
 static func low_for(seen_from: StringName) -> float:
@@ -323,12 +456,12 @@ func top_of(colour: String) -> ShaderMaterial:
 		top.set_shader_parameter("lift", 0.06)
 		top.set_shader_parameter("cut_radius", SightCone.Cave.RADIUS)
 		top.set_shader_parameter("cut_near_only", false)
-		_tops[colour] = top
+		keep(_tops, colour, top)
 	return _tops[colour]
 
 func material_of(colour: String) -> Material:
 	if not _materials.has(colour):
-		_materials[colour] = RockMass.shell_rock(colour_of(colour), stone_layers())
+		keep(_materials, colour, RockMass.shell_rock(colour_of(colour), stone_layers()))
 	return _materials[colour]
 
 static func colour_of(look: String) -> Color:

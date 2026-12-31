@@ -78,12 +78,12 @@ func tap(canvas_point: Vector2, button: MouseButton) -> void:
 ## FEAT (2026-10-16, the user: "all mouse events landing on 'free' space in room info and log ... should be passed
 ## further to the ... main game rendering view"): at `point` a click, a right click, a right drag, a middle drag and
 ## the wheel each reach the world -- the click takes the caret out of the command line (InputController), the right
-## click asks for the room menu, the drags orbit and pan, the notch zooms -- or, `reaches` false, none of them does.
+## click asks to target, the drags orbit and pan, the notch zooms -- or, `reaches` false, none of them does.
 func world_answers(point: Vector2, reaches: bool, where: String) -> void:
 	var rig: OrbitRig = app.rig
 	var asked: Array[Vector2] = []
 	var on_ask: Callable = func(at: Vector2) -> void: asked.append(at)
-	rig.room_context_requested.connect(on_ask)
+	rig.right_clicked.connect(on_ask)
 	var probe := WorldProbe.new()
 	app.add_child(probe)
 	await tap(point, MOUSE_BUTTON_LEFT)
@@ -99,11 +99,12 @@ func world_answers(point: Vector2, reaches: bool, where: String) -> void:
 	var focus: Vector3 = rig.focus
 	await drag(point, MOUSE_BUTTON_MIDDLE)
 	var pan: bool = not rig.focus.is_equal_approx(focus)
-	var size_was: float = rig.camera.size
+	# The zoom's goal, not the eased size: an earlier notch may still be easing in.
+	var size_was: float = rig.zoom_target()
 	await mouse_button(point, MOUSE_BUTTON_WHEEL_DOWN, true)
 	await mouse_button(point, MOUSE_BUTTON_WHEEL_DOWN, false)
-	var zoom: bool = not is_equal_approx(rig.camera.size, size_was)
-	rig.room_context_requested.disconnect(on_ask)
+	var zoom: bool = not is_equal_approx(rig.zoom_target(), size_was)
+	rig.right_clicked.disconnect(on_ask)
 	var got: Array[bool] = [left, right, orbit, pan, zoom]
 	var hovered: Control = app.get_viewport().gui_get_hovered_control()
 	if reaches:
@@ -112,6 +113,33 @@ func world_answers(point: Vector2, reaches: bool, where: String) -> void:
 	else:
 		check(got == [false, false, false, false, false],
 			"%s: they stay in the panel: %s (over %s)" % [where, got, hovered])
+
+func search_sent_lines() -> void:
+	var console: ConsolePanel = app.console
+	for line: String in ["say older orc", "say newer orc", "say something else"]:
+		typed(line)
+	console.propose("orc")
+	await settle()
+	link.sent.clear()
+	await press("Ctrl+R")
+	check(console.search.running() and console.search.search.chosen() == "say newer orc", "Ctrl+R searches the lines sent for what is typed: '%s'" % console.search.search.chosen())
+	await press("Ctrl+R")
+	check(console.search.search.chosen() == "say older orc", "Ctrl+R again goes to an older one: '%s'" % console.search.search.chosen())
+	await press("Down")
+	check(console.search.search.chosen() == "say newer orc" and console.input.text == "orc", "Down to a newer one, the search as typed: '%s'" % console.input.text)
+	await press("Up")
+	await press("Escape")
+	check(not console.search.running() and console.input.text == "orc" and console.is_typing() and link.sent.is_empty(),
+		"Escape ends the search and gives the line back, still typing: '%s' %s" % [console.input.text, link.sent])
+	await press("Up")
+	check(console.search.running() and console.search.search.chosen() == "say newer orc", "Up with something typed searches for it too: '%s'" % console.search.search.chosen())
+	await press("Tab")
+	check(not console.search.running() and console.input.text == "say newer orc" and link.sent.is_empty(), "Tab takes the line to change: '%s'" % console.input.text)
+	console.propose("older")
+	await press("Ctrl+R")
+	await press("Enter")
+	check(link.sent == ["say older orc"] and console.input.text.is_empty() and not console.search.running(), "Enter sends the line found, once: %s" % [link.sent])
+	app.get_viewport().gui_release_focus()
 
 func rebind_controls() -> void:
 	var console: ConsolePanel = app.console
@@ -141,15 +169,15 @@ func rebind_controls() -> void:
 	check(not rig.focus.is_equal_approx(focus) and is_equal_approx(rig.yaw, yaw), "the right drag pans without orbiting")
 	await drag(point, MOUSE_BUTTON_MIDDLE)
 	check(not is_equal_approx(rig.yaw, yaw), "the middle drag now orbits")
-	var size: float = rig.camera.size
+	var size: float = rig.zoom_target()
 	await mouse_button(point, MOUSE_BUTTON_WHEEL_DOWN, true)
 	await mouse_button(point, MOUSE_BUTTON_WHEEL_DOWN, false)
-	check(is_equal_approx(size, rig.camera.size), "an unbound wheel never zooms")
+	check(is_equal_approx(size, rig.zoom_target()), "an unbound wheel never zooms")
 	for input: String in ["line:Ctrl+U", "line:Ctrl+K", "Mouse Right", "Middle", "Wheel Down"]:
 		app.commands.engine.reset_binding(InputBindings.key_of(input))
 	await mouse_button(point, MOUSE_BUTTON_WHEEL_DOWN, true)
 	await mouse_button(point, MOUSE_BUTTON_WHEEL_DOWN, false)
-	check(not is_equal_approx(size, rig.camera.size), "reset restores the zoom binding")
+	check(not is_equal_approx(size, rig.zoom_target()), "reset restores the zoom binding")
 
 func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
@@ -171,6 +199,7 @@ func run() -> void:
 	# while the Log and the transcript hold a line or two.
 	await panels_pass_the_mouse()
 	await rebind_controls()
+	await search_sent_lines()
 
 	# Typed lines.
 	check(typed("look;exits") == ["look", "exits"], "a typed line is split at ; : %s" % [link.sent])
@@ -542,13 +571,13 @@ func panels_pass_the_mouse() -> void:
 	label = console.transcript
 	var bar: VScrollBar = label.get_v_scroll_bar()
 	var inside: Vector2 = label.get_global_rect().get_center()
-	var size_was: float = app.rig.camera.size
+	var size_was: float = app.rig.zoom_target()
 	var at: float = bar.value
 	await mouse_button(inside, MOUSE_BUTTON_WHEEL_UP, true)
 	await mouse_button(inside, MOUSE_BUTTON_WHEEL_UP, false)
-	check(bar.value < at and is_equal_approx(app.rig.camera.size, size_was), "the wheel scrolls a long Log, not the camera: %f -> %f, %f" % [at, bar.value, app.rig.camera.size])
+	check(bar.value < at and is_equal_approx(app.rig.zoom_target(), size_was), "the wheel scrolls a long Log, not the camera: %f -> %f, %f" % [at, bar.value, app.rig.zoom_target()])
 	bar.value = bar.max_value
 	await settle()
 	await mouse_button(inside, MOUSE_BUTTON_WHEEL_DOWN, true)
 	await mouse_button(inside, MOUSE_BUTTON_WHEEL_DOWN, false)
-	check(is_equal_approx(app.rig.camera.size, size_was), "and at its end the notch zooms nothing behind it: %f" % app.rig.camera.size)
+	check(is_equal_approx(app.rig.zoom_target(), size_was), "and at its end the notch zooms nothing behind it: %f" % app.rig.zoom_target())

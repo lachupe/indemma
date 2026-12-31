@@ -29,6 +29,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/quick_strip_smoke.gd
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const TESTER: Dictionary = {"id": 1, "name": "Tester", "type": "you", "mapid": 100, "hp": 90, "maxhp": 100}
 const GANDALF: Dictionary = {"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100, "leader": true}
 const BASH_LINE: String = "An orc sends you sprawling with a powerful bash."
@@ -61,6 +62,7 @@ func _initialize() -> void:
 
 func record(text: String) -> bool:
 	sent.append(text)
+	Answers.enrol(text)
 	all_sent += 1
 	return true
 
@@ -183,6 +185,8 @@ func run() -> void:
 	await the_room_under_it()
 	await off_again()
 	nothing_by_itself()
+	offers_for_needs()
+	offers_for_water()
 	hud.queue_free()
 	await settle(3)
 	await the_menu()
@@ -191,6 +195,118 @@ func run() -> void:
 		return
 	print("PASS: the quick actions over the action block: on as shipped and nothing when switched off, the minimap's width and three equal cells, no strip with nothing to do, a lone alternative in the second place, the verb alone and whom in the hint, every word whole at 1422 and 1280, the panel's own press and gate, dim and armed and lit, the side panels under the minimap and the log clear of it, hidden under the large map and out of the game, the menu's tick kept and restored")
 	end_test(0)
+
+# -- Thirst and hunger ------------------------------------------------------------------------------
+
+func offers_for_needs() -> void:
+	var carried := NeedOffers.CharItemsScript.new()
+	carried.classifier = ItemClassifier.new()
+	hud.add_child(carried)
+	var room := NeedOffers.RoomContentsScript.new()
+	hud.add_child(room)
+	hud.bind_items(carried, room, FixedObjects.new())
+	var ran: Array[String] = []
+	hud.quick.run = func(command: String, _values: Dictionary) -> void: ran.append(command)
+	var offered: Callable = func() -> Array:
+		hud.effects.refresh()
+		return Array(hud.quick.labels()).filter(func(label: String) -> bool:
+			return label.begins_with("Drink · ") or label.begins_with("Eat · "))
+	say("Char.Vitals", {"thirsty": true, "hungry": false})
+	check(offered.call() == [], "thirsty with nothing known to be carried: no offer: %s" % [hud.quick.labels()])
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": [{"name": "a loaf of bread"}, {"name": "a wolf skin"}]})
+	check(offered.call() == [], "thirsty with no container: nothing, and bread is not offered for thirst: %s" % [hud.quick.labels()])
+	carried.receive(Protocol.MMAPPER_CHAR_EQUIPMENT, {"owner": "you", "items": [{"name": "a water skin", "slot": "belt"}]})
+	var drink: Array = offered.call()
+	check(drink.size() == 1 and str(drink[0]).begins_with("Drink · ") and ran.is_empty(),
+		"a water skin on the belt is offered and nothing is sent: %s %s" % [drink, ran])
+	if drink.size() == 1:
+		hud.quick.press(str(drink[0]))
+		check(ran == ["drink equipment." + str(drink[0]).trim_prefix("Drink · ")],
+			"the click drinks from the worn skin, not from a carried pelt: %s" % [ran])
+	say("Char.Vitals", {"thirsty": false, "hungry": true})
+	var eat: Array = offered.call()
+	check(eat.size() == 1 and str(eat[0]).begins_with("Eat · "), "hunger is treated alike, and the drink offer is gone: %s" % [eat])
+	say("Char.Vitals", {"hungry": false})
+	check(offered.call() == [], "fed and watered: no offer")
+	carried.queue_free()
+
+# -- Water in the room --------------------------------------------------------------------------------
+
+func offers_for_water() -> void:
+	var carried := NeedOffers.CharItemsScript.new()
+	carried.classifier = ItemClassifier.new()
+	hud.add_child(carried)
+	var room := NeedOffers.RoomContentsScript.new()
+	room.classifier = carried.classifier
+	hud.add_child(room)
+	var fixed := FixedObjects.new()
+	hud.bind_items(carried, room, fixed)
+	var ran: Array[String] = []
+	hud.quick.run = func(command: String, _values: Dictionary) -> void: ran.append(command)
+	var offered: Callable = func() -> Array:
+		hud.effects.refresh()
+		return Array(hud.quick.labels()).filter(func(label: String) -> bool: return label.begins_with("Fill · "))
+	var fountain: Dictionary = {"line": "A large fountain, made from grey stone, pours water from its centre.", "name": "a large fountain"}
+	var here: Callable = func(objects: Array) -> void:
+		room.receive(Protocol.MMAPPER_ROOM_CONTENTS, {"seen": true, "entered": true, "objects": objects})
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": [{"name": "a leather waterskin"}]})
+	here.call([{"line": "A wooden bench stands here.", "name": "a wooden bench"}])
+	check(offered.call() == [], "a waterskin where there is no water: no offer: %s" % [hud.quick.labels()])
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": [{"name": "a short sword"}]})
+	here.call([fountain])
+	check(offered.call() == [], "a fountain with nothing known to fill: no offer: %s" % [hud.quick.labels()])
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": [{"name": "a leather waterskin"}]})
+	check(offered.call() == ["Fill · waterskin"] and ran.is_empty(), "at a fountain the waterskin is offered to be filled and nothing is sent: %s %s" % [offered.call(), ran])
+	var card: Array = FixtureVerbs.verbs(fountain, "fountain", fixed.kind_named("a large fountain"), carried, carried.classifier, true).filter(
+		func(verb: Dictionary) -> bool: return verb["id"] == &"fill")
+	hud.quick.press("Fill · waterskin")
+	check(ran == ["pour fountain waterskin"] and card.size() == 1 and card[0]["command"] == ran[0], "the click is the thing card's Fill: %s %s" % [ran, card])
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": []})
+	check(offered.call() == [], "the container gone, the offer is gone")
+	carried.receive(Protocol.MMAPPER_CHAR_EQUIPMENT, {"owner": "you", "items": [{"name": "a water skin", "slot": "belt"}]})
+	ran.clear()
+	check(offered.call() == ["Fill · skin"], "a skin worn on the belt is offered: %s" % [offered.call()])
+	hud.quick.press("Fill · skin")
+	check(ran == ["pour fountain equipment.skin"], "and filled where it hangs: %s" % [ran])
+	here.call([])
+	check(offered.call() == [], "gone from the fountain, no offer")
+	var shown: Callable = func() -> Array:
+		return Array(hud.quick.labels()).filter(func(label: String) -> bool: return label.begins_with("Fill · "))
+	var walk: Callable = func(id: int, objects: Array) -> void:
+		room.receive(Protocol.MMAPPER_ROOM_CONTENTS, {"serverId": id, "seen": true, "entered": true, "objects": objects})
+	carried.receive(Protocol.MMAPPER_CHAR_EQUIPMENT, {"owner": "you", "items": []})
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": [{"name": "a leather waterskin"}]})
+	walk.call(1, [fountain])
+	check(shown.call() == ["Fill · waterskin"], "walking to water offers at once, with no effect or need changing: %s" % [shown.call()])
+	walk.call(2, [])
+	check(shown.call() == [], "and walking away takes it: %s" % [shown.call()])
+	walk.call(1, [fountain])
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": []})
+	check(shown.call() == [], "the carried list changing takes it at once: %s" % [shown.call()])
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": [{"name": "a leather waterskin"}]})
+	check(shown.call() == ["Fill · waterskin"], "and brings it at once")
+	hud.quick.run = func(command: String, _values: Dictionary) -> void: hud.needs.line_sent(command)
+	hud.quick.press("Fill · waterskin")
+	check(shown.call() == [], "once the fill is sent it is not offered again here: %s" % [shown.call()])
+	walk.call(1, [fountain])
+	check(shown.call() == [], "a new look at the same room keeps it withdrawn: %s" % [shown.call()])
+	walk.call(2, [])
+	walk.call(1, [fountain])
+	check(shown.call() == ["Fill · waterskin"], "back after leaving, it is offered again: %s" % [shown.call()])
+	hud.needs.line_sent("pour waterskin out")
+	hud.needs.line_sent("poke fountain waterskin")
+	check(shown.call() == ["Fill · waterskin"], "emptying it or another verb is no fill: %s" % [shown.call()])
+	hud.needs.line_sent("po fount inventory.waterskin")
+	check(shown.call() == [], "a fill typed by hand withdraws it too: %s" % [shown.call()])
+	walk.call(2, [])
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": [{"name": "a leather waterskin"}, {"name": "a silver flagon"}]})
+	walk.call(1, [fountain])
+	hud.needs.line_sent("pour fountain waterskin")
+	check(shown.call() == ["Fill · flagon"], "with a second container that one is next: %s" % [shown.call()])
+	hud.needs.line_sent("pour fountain flagon")
+	check(shown.call() == [], "both filled, nothing offered: %s" % [shown.call()])
+	carried.queue_free()
+	room.queue_free()
 
 # -- On as shipped ----------------------------------------------------------------------------------
 
@@ -285,17 +401,19 @@ func the_chain() -> void:
 	pass_time()
 	await settle(2)
 	check(words()[0] == "Wake" and KeyHints.hint_of(strip.cells[0]) == "Wake · a fight in the room", "asleep while the group fights: Wake: %s" % [words()])
-	check(click(strip.cells[0]) == ["wake"] and panel.sends == before + 1 and not panel.pending.is_empty(),
+	check(click(strip.cells[0]) == ["wake"] and panel.sends == before + 1 and panel.made.waits(),
 		"a click sends `wake`, once, by the panel's press: its counter and its wait")
-	check(is_equal_approx(strip.cells[0].modulate.a, SmartPanel.WAITING_ALPHA) and strip.cells[0].text == "Wake", "while it waits the cell fades, its word whole")
+	check(is_equal_approx(strip.cells[0].modulate.a, HudStyle.HELD_ALPHA) and strip.cells[0].text == "Wake", "while it waits the cell fades, its word whole")
 	var mashed: Array[String] = []
 	for press: int in range(5):
 		clock_now += 0.1
 		mashed.append_array(click(strip.cells[0]))
 	check(mashed.is_empty() and panel.sends == before + 1, "clicks while it waits do nothing: %s" % [mashed])
+	Answers.answer(strip)
 	say("Char.Vitals", {"position": "sitting"})
-	check(panel.pending.is_empty() and words()[0] == "Stand", "MUME answers (sitting): the ranking is taken afresh: %s" % [words()])
+	check(not panel.made.waits() and words()[0] == "Stand", "MUME answers (sitting): the ranking is taken afresh: %s" % [words()])
 	check(click(strip.cells[0]) == ["stand"], "the next click sends `stand`")
+	Answers.answer(strip)
 	say("Char.Vitals", {"position": "standing"})
 	check(words().slice(0, 2) == ["Assist", "Flee"] and KeyHints.hint_of(strip.cells[0]) == "Assist Gandalf",
 		"standing, the leader fighting: the verb alone, whom in the hint: %s, '%s'" % [words(), KeyHints.hint_of(strip.cells[0])])
@@ -306,8 +424,9 @@ func the_chain() -> void:
 	pass_time()
 	check(click(strip.cells[0]) == ["assist gandalf"] and bar.waiting("assist"), "the next click sends `assist gandalf`, through the fight line's own wait")
 	check(click(strip.cells[0]).is_empty() and act(bar.press_assist).is_empty(), "one wait: neither the cell nor the Assist button sends again")
+	Answers.answer(strip)
 	say("Char.Vitals", {"position": "fighting", "opponent": "an orc", "opponent-hits": "fine"})
-	check(not bar.waiting("assist") and panel.pending.is_empty() and panel.sends == before + 3, "MUME answers (an opponent): three clicks, three commands")
+	check(not bar.waiting("assist") and not panel.made.waits() and panel.sends == before + 3, "MUME answers (an opponent): three clicks, three commands")
 
 # -- The fight: an alternative's press, a state that is no action ------------------------------------
 

@@ -15,6 +15,7 @@ import copy
 import hashlib
 import math
 import os
+import sys
 import weakref
 
 from bake.inputs.rect_points import drawn_cell
@@ -196,10 +197,12 @@ def _rows(results, name, owner, pick, at=0):
     return merged
 
 
-def merged(rooms, results, story, land_hills):
+def merged(rooms, results, members, story, land_hills):
     """The stage's (height, neighbours, report, solve, story report) from the windows' payloads (bake/land/window_solve.py window_payload()),
     `story` (the stage's own story_begin(), its solve's keys put in place). Reports the windows cannot add up (the rivers', the readings', the story's
-    numbers) are kept per window under "by_window"; the counts that can be recounted are."""
+    numbers) are kept per window under "by_window"; the counts that can be recounted are. Stops the step where a room of `members`, the rooms the solve
+    stands on the land, was not solved by the window of the block it now belongs to."""
+    _all_solved(rooms, results, members)
     owner = _owner(rooms, results)
     height = _per_room(results, "height", owner)
     rh_height = _per_room(results, "rh_height", owner)
@@ -230,6 +233,14 @@ def merged(rooms, results, story, land_hills):
         capped = [c for b, p in results.items() for c in (p["story_solved"] or {}).get("capped") or () if owner(c["room"]) == b]
         story_solved = {"by_window": rows, "capped": capped}
     return height, rh_height, neighbours, report, solve, story_solved
+
+
+def _all_solved(rooms, results, members):
+    lost = [(i, block_of(room)) for i, room in rooms.items() if i in members and room["z"] == 0
+            and i not in ((results.get(block_of(room)) or {}).get("solve") or {}).get("first_solve", ())]
+    if lost:
+        sys.exit("step 5h: rooms that the window of their own block never solved: %s" % ", ".join(
+            "%s (block %s)" % (i, _name(block)) for i, block in lost[:12]) + (" and %d more" % (len(lost) - 12) if len(lost) > 12 else ""))
 
 
 def recount(report, height, limits, ids, moved=frozenset()):

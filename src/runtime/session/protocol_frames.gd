@@ -96,6 +96,12 @@ static func session_state(fields: Dictionary = {}) -> Array:
 		payload.erase("packages")
 	return frame(Protocol.MMAPPER_SESSION_STATE, payload)
 
+static func command_state(id: String, state: String, fields: Dictionary = {}) -> Array:
+	var payload: Dictionary = {"id": id, "text": "", "sender": "button", "source": "", "costs": false, "state": state, "reason": "",
+		"mayHaveHappened": state in [CommandLine.SENT, CommandLine.DONE, CommandLine.UNCLEAR], "ground": "", "answer": [], "ageMs": 0}
+	payload.merge(fields, true)
+	return frame(Protocol.MMAPPER_COMMAND_STATE, payload)
+
 ## makeCombatEvent(): kind and text always; `outcome` for a blow only; actor, target, phase, verb, part, quality,
 ## severity, effect and detail only where not empty (`fields` by those names).
 static func combat_event(kind: String, text: String, fields: Dictionary = {}) -> Array:
@@ -231,6 +237,12 @@ static func account_chars(account: String, chars: Array, more: bool = false, per
 		if percent >= 0:
 			payload["percent"] = percent
 	return frame(Protocol.MMAPPER_ACCOUNT_CHARS, payload)
+
+static func question_state(id: int, text: String = "", choices: Array = []) -> Array:
+	var payload: Dictionary = {"open": not choices.is_empty(), "id": id}
+	if not choices.is_empty():
+		payload.merge({"text": text, "choices": choices})
+	return frame(Protocol.MMAPPER_QUESTION_STATE, payload)
 
 ## makeAccountReply(): kind and text always; seconds and command only when given.
 static func account_reply(kind: String, text: String, seconds: int = -1, command: String = "") -> Array:

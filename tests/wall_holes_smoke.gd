@@ -15,6 +15,7 @@ func way(to: String) -> Dictionary:
 
 func run() -> void:
 	upper_walls_stand_where_no_lid_draws_them()
+	leaves_are_judged_when_something_changed()
 	print("wall_holes_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -24,6 +25,57 @@ func wall_of(edge_rooms: PackedStringArray, viewers: PackedStringArray) -> Node3
 	holder.set_meta(InsideOnly.META, viewers)
 	SideKitDraw.mark_wall(holder, edge_rooms)
 	return holder
+
+func leaves_are_judged_when_something_changed() -> void:
+	var asked: Array[int] = [0]
+	var ask := func(_rooms: PackedStringArray) -> bool:
+		asked[0] += 1
+		return false
+	var draw := SideDraw.new()
+	root.add_child(draw)
+	draw.set_process(false)
+	var upper := PackedStringArray(["3"])
+	var leaf := Node3D.new()
+	InsideOnly.tag(leaf, upper)
+	InsideOnly.mark_leaf(leaf, upper, upper, upper)
+	draw.add_child(leaf)
+	draw.follow_inside("4", "4", ask, 1)
+	check(not leaf.visible and asked[0] == 1, "a new leaf is judged once")
+	for frame: int in 5:
+		draw.follow_inside("4", "4", ask, 1)
+	check_eq(asked[0], 1, "standing still judges no leaf again")
+	draw.follow_inside("4", "4", ask, 2)
+	check_eq(asked[0], 2, "a lid taken off or laid back judges the leaves again")
+	draw.follow_inside("3", "3", ask, 2)
+	check(leaf.visible, "a step into the leaf's room shows it")
+	draw.remove_child(leaf)
+	draw.follow_inside("4", "4", ask, 2)
+	draw.add_child(leaf)
+	draw.follow_inside("4", "4", ask, 2)
+	check(not leaf.visible, "a leaf brought back after a step is judged for the room stood in now")
+	InsideOnly.tag(leaf, PackedStringArray(["4"]))
+	draw.follow_inside("4", "4", ask, 2)
+	check(leaf.visible, "a leaf given to other rooms is judged without a step")
+	InsideOnly.blind(leaf, PackedStringArray(["4"]), false)
+	draw.follow_inside("4", "4", ask, 2)
+	check(not leaf.visible, "a leaf blinded to this room is judged without a step")
+	var view := MapRoomView.new()
+	view.set_meta(RoomExits.EXIT_MARKS, [leaf])
+	RoomExits.set_exit_marks_visible(view, true)
+	draw.follow_inside("4", "4", ask, 2)
+	check(not leaf.visible, "marks switched on keep to the rooms that may see them")
+	view.free()
+	var chunk := Node3D.new()
+	var framed := Node3D.new()
+	framed.set_meta(InsideOnly.STANDING, true)
+	InsideOnly.tag(framed, PackedStringArray(["4"]))
+	chunk.add_child(framed)
+	draw.add_child(chunk)
+	draw.built[Vector4i.ZERO] = chunk
+	for frame: int in 2:
+		draw.follow_inside("9", "4", ask, 2)
+	check(framed.visible, "a way's frame keeps to the place stood in after the walls beside it are judged")
+	draw.free()
 
 func upper_walls_stand_where_no_lid_draws_them() -> void:
 	var map := MapCatalogue.new()
@@ -123,6 +175,22 @@ func upper_walls_stand_where_no_lid_draws_them() -> void:
 	draw.follow_inside("4", "4", ask, window.roofing.walls_state())
 	check(drawn.visible, "a house with no lid built has its walls drawn")
 
-	for node: Node in [holder, framed, outdoor, leaf, modelled, draw, chunk, lid]:
+	var tower := LocalSpaceRoot.new()
+	tower.space = &"space:tower"
+	tower.catalogue = map
+	tower.wanted = ["3"]
+	tower.shell = PortalIcon.new()
+	window.current = "9"
+	window.local_spaces.space_roots[tower.space] = tower
+	window.local_spaces.apply_shells()
+	draw.follow_inside("4", "4", ask, window.roofing.walls_state())
+	check(not drawn.visible, "a model that arrives over the room takes its walls down in the same step")
+	check(not SideKitDraw.inside_shows(drawn, "9", "", ask), "from outside a tower's model the walls of its rooms are not drawn again")
+	window.local_spaces.space_roots.clear()
+	window.local_spaces.apply_shells()
+	draw.follow_inside("4", "4", ask, window.roofing.walls_state())
+	check(drawn.visible, "with the model gone the walls stand again")
+
+	for node: Node in [holder, framed, outdoor, leaf, modelled, draw, chunk, lid, tower.shell, tower]:
 		node.free()
 	window.free()

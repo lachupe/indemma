@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from bake.inputs import ring_course  # noqa: E402
-from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
+from bake.shared.grid import CITY_WALL_HEIGHT, LEVEL_HEIGHT  # noqa: E402
 from bake.side_pieces import frame_land  # noqa: E402
 from bake.side_pieces.shell_rock import DRAWN_REACH  # noqa: E402
 
@@ -90,7 +90,10 @@ class FornostCliff(unittest.TestCase):
         for room in (POND, PARK):
             self.assertLess(self.heights(self.rows[room]).max(), 0.5, room)
             beside = [self.rows[room][0] - 1, *self.rows[room][1:]]
-            self.assertGreater(self.heights(beside).max(), 80.0, room)
+            self.assertGreater(self.heights(beside).max(), 2 * CITY_WALL_HEIGHT, room)
+
+    def test_the_cliff_keeps_to_the_size_of_the_town(self):
+        self.assertLess(self.land.height.max(), 4 * CITY_WALL_HEIGHT)
 
     def test_no_room_or_home_of_the_town_is_under_the_sewer(self):
         over = {cell(self.rows[room]): room for room in SEWER}
