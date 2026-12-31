@@ -57,3 +57,7 @@ The user, 2026-12-30: "One general remark about caves I think they are too small
 ## Pictures
 
 Capture rooms: 16511 116772 119235 115848 118889 115435 8104 118902 112148 117193 552 116201
+
+## Acceptance
+
+- The halls of data/world/readings/cave_sizes.json have the roof written there, and the wide ones fill their cell (15 of 16 units). - No cave gains an open edge, a blocked way, an uncut exit or a hole in a roof against the bake before. - Tunnels keep their width and height, and a hall's way into a tunnel is as wide as it was. - No stair up ends in mid-air under a raised roof. - The user has looked at the finished pictures of the rooms named under Pictures.
