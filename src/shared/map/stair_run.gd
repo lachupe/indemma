@@ -44,6 +44,11 @@ static func past_line(layout: MapLayout, id: String, side: int, at: Vector3) -> 
 static func seen(catalogue: MapCatalogue, lower: String, upper: String) -> bool:
 	return catalogue.drawn(lower) and catalogue.drawn(upper) and not behind(catalogue, lower).is_empty()
 
+static func in_floor(run: PackedVector3Array, stands: Transform3D, point: Vector3) -> float:
+	var local: Vector3 = stands.affine_inverse() * point
+	var y: float = height_at(run, Vector2(local.x, local.z))
+	return NAN if is_nan(y) else stands.origin.y + y
+
 static func height_at(run: PackedVector3Array, at: Vector2) -> float:
 	var nearest: float = half()
 	var height: float = NAN
