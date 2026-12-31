@@ -516,6 +516,9 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   it reads only `edges.json.gz` and the way records, so it can judge a bake as soon as these two are written.
   `tests/test_whole_houses.py` holds the plans, `tests/whole_house_smoke.gd` what the game builds in every state of a way. `python3 -m tools.house_lab.whole_cost [--sides]` counts the vertices of the walls; the smoke prints the time to pour them. The width of a doorway and its
   leaf stay the bake's: a narrower leaf or a doorway lower than the baked one needs a bake.
+  After furnishing, `WholeHouse.settle` moves any thing that crosses the inner face, a doorway or a stair well to the nearest free place, keeping it by its
+  wall, and clears the lanes from the ways to the middle only when the walk would be shut. Nothing is shrunk. Crops are not drawn in a whole house unless
+  placed by hand.
 
 A miniature whose shape its rooms' square walls cannot make is a **shell plan** (`data/house_kit/shells/`, named by the space's `model`): the house from
 outside as one body at its own size (`PortalIcon.place_shell()`), off while the player is in one of its rooms. The plans are Bree's East Gate tower and Tharbad's Old Tower (`tools/house_lab/old_tower.py`: stone body, brick drum, corbel and brick cone of the tower from the street to the roof 11586, whose walk (`RoofWalk`) draws only the plank disc). At town scale, `tharbad_small` uses three levels of detail and leaves the bridge arches open for the river. Bree's East Gate tower:
