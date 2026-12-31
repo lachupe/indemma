@@ -535,7 +535,14 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   value (wall material, colour, pattern, height, roof form, cover, pitch, ends, door, hearth, shelves, a smaller `body` with its `yard`, kind, state), each
   with its own reason: the room's words (`words`), our choice (`ours`) or a drawn prop (`drawn`). `not_shown` lists what the words say and the plan leaves
   out, and why. `rules` holds what no form decides for itself: the windows, two under the eaves and one in a gable end of a dwelling, none by the hearth, the
-  shelves or a neighbour. A small house is sized by what stands in its room: the baked props with the `add`, `hand` and `suppress` lines of `readings.json`
+  shelves or a neighbour. Where a surveyed site cannot take the usual count, `window_limits` caps the unnamed lights by compass side on both faces.
+  An explicit count from the room text still takes precedence. Check that the corner posts stay on the measured plot.
+  `window_shape` set to `round` fits an annular casing through the wall. A `country` view shows cultivated fields by day or night, or grassland
+  when `plains` is set. Only the interior has a view. The outer house keeps its normal window lights.
+  A `work_bay` belongs on the outside wall with the stove. A hanging hide frames the opening beside the firebox. It never creates a way.
+  A yard gate that already owns its door keeps it. The house has a recessed passage on that side. Check both approaches with the gate open and shut.
+  A small house is sized by what stands in its room. Count every copy of a numbered furnishing on its stated side. A fixed prop with an explicit
+  position only takes one place. Use the baked props with the `add`, `hand` and `suppress` lines of `readings.json`
   and `layout_hand.json` on top, so a plan made before the bake that carries them still holds after it. `python3 -m tools.house_lab.whole_houses [--world DIR]` lays each form twice with the same builder (`whole_plan.py`): inside, on
   the room and its baked ways (`whole/ROOM.json`), and outside, at the size of the home's site (`whole_outside/ROOMS.json`, one file per home, read when that
   home is drawn; it takes the place of the home's own placements, its way and leaf stay). To add a house, write its form and run the command: a new house never comes to the older drawers. It refuses

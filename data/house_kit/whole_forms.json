@@ -962,7 +962,7 @@
    "door": {"is": "empty", "ours": "the north entrance is open, the hanging hide covers the workshop bay"},
    "shutters": {"is": "sage", "ours": "the building study's choice"},
    "hearth": {"is": "east", "drawn": "stove on east, with the through-wall firebox beside the hanging hide"},
-   "window_limits": {"is": {"north": 1}, "ours": "the narrow frontage holds one light beside the entrance without passing the measured corner"},
+   "window_limits": {"is": {"north": 1, "west": 0}, "ours": "one light fits the short frontage, the two beds and table take the dim west wall opposite the open workshop"},
    "view": {"is": "country", "ours": "the homestead looks out on grassland"},
    "plains": {"is": true, "elsewhere": {"room": "18768", "words": "contested plains, a rohir homestead"}},
    "work_bay": {"is": "east", "words": "eastern wall half open"},
