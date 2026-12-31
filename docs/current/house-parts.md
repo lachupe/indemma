@@ -504,7 +504,8 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   value (wall material, colour, pattern, height, roof form, cover, pitch, ends, door, hearth, shelves, a smaller `body` with its `yard`, kind, state), each
   with its own reason: the room's words (`words`), our choice (`ours`) or a drawn prop (`drawn`). `not_shown` lists what the words say and the plan leaves
   out, and why. `rules` holds what no form decides for itself: the windows, two under the eaves and one in a gable end of a dwelling, none by the hearth, the
-  shelves or a neighbour. `python3 -m tools.house_lab.whole_houses [--world DIR]` lays each form twice with the same builder (`whole_plan.py`): inside, on
+  shelves or a neighbour. A small house is sized by what stands in its room: the baked props with the `add`, `hand` and `suppress` lines of `readings.json`
+  and `layout_hand.json` on top, so a plan made before the bake that carries them still holds after it. `python3 -m tools.house_lab.whole_houses [--world DIR]` lays each form twice with the same builder (`whole_plan.py`): inside, on
   the room and its baked ways (`whole/ROOM.json`), and outside, at the size of the home's site (`whole_outside/ROOMS.json`, one file per home, read when that
   home is drawn; it takes the place of the home's own placements, its way and leaf stay). To add a house, write its form and run the command: a new house never comes to the older drawers. It refuses
   what it cannot express and says why: a neighbour without a form, a way up or down, two ways on one wall, a leaf in a doorway the words call empty, a

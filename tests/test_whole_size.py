@@ -75,6 +75,14 @@ class Sizes(unittest.TestCase):
         empty, barren = self.small([]), self.small([], "tavern")
         self.assertGreater(empty.use, barren.use)
 
+    def test_what_the_hand_adds_counts_the_same_before_and_after_its_bake(self):
+        said = {"add": [{"prop": "table", "origin": "hand"}, {"prop": "bed", "origin": "hand"}, {"prop": "bed", "origin": "hand"}]}
+        before = {"look": {"baked_props": [{"prop": "hay", "origin": "reading"}, {"prop": "cobweb", "origin": "words"}]}}
+        after = {"look": {**said, "baked_props": [{"prop": "cobweb", "origin": "words"}]}}
+        names = [item["prop"] for item in whole_size.shown_in(before, said)]
+        self.assertEqual(names, ["cobweb", "table", "bed", "bed"])
+        self.assertEqual(names, [item["prop"] for item in whole_size.shown_in(after, said)])
+
     def test_the_size_is_what_walls_or_use_need_and_tiny_words_only_take_less_room_to_walk(self):
         full, tight = self.small([TABLE, BED], "shack"), self.small([TABLE, BED], "shack", "tiny")
         for found in (full, tight):

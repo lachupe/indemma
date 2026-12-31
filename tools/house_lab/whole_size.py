@@ -10,6 +10,7 @@ from collections import deque
 from pathlib import Path
 from typing import NamedTuple
 
+from bake.room_rules.room_facts import props_shown
 from tools.house_lab import whole_plan
 from tools.house_lab.whole_plan import INSIDE_WINDOW, SIDES, Body, Way
 
@@ -41,6 +42,9 @@ FAR = 0.25
 OFF_FLOOR = ("cobweb", "key_rack", "guild_banner", "sign_trade")
 SET_BY = {"hearth": "hearth", "shelf": "shelves"}
 SEATS = ("chair", "bench", "stool")
+HAND = tuple(ROOT / "data" / "overlays" / name for name in ("readings.json", "layout_hand.json"))
+HAND_REPLACES = ("reading", "flag")
+HAND_FIELDS = ("add", "hand", "suppress")
 
 
 class Thing(NamedTuple):
@@ -90,9 +94,28 @@ def catalogue() -> dict:
     return json.loads((ROOT / "data" / "props" / "rules.json").read_text(encoding="utf-8"))["kinds"]
 
 
+@functools.cache
+def hand_rooms() -> dict[str, dict]:
+    """What the hand layers say of the things of each room, by its key on the map; the later layer wins a field."""
+    found: dict[str, dict] = {}
+    for path in HAND:
+        for key, entry in json.loads(path.read_text(encoding="utf-8"))["rooms"].items():
+            found.setdefault(key, {}).update({field: entry[field] for field in HAND_FIELDS if field in entry})
+    return found
+
+
+def shown_in(record: dict, stated: dict) -> list[dict]:
+    """The things of a room as the game shows them, the hand's included before a bake has carried them into the world:
+    where the hand adds things, the bake leaves the reading's and the flags' out (bake/props/decide.py)."""
+    look = {**(record.get("look") or {}), **stated}
+    if look.get("add"):
+        look["baked_props"] = [item for item in look.get("baked_props") or [] if item.get("origin") not in HAND_REPLACES]
+    return props_shown.shown_items("", look)
+
+
 def things_of(record: dict, form: dict) -> list[Thing]:
     found = []
-    for item in (record.get("look") or {}).get("baked_props") or []:
+    for item in shown_in(record, hand_rooms().get(form.get("key", ""), {})):
         name, _, side = item["prop"].partition("@")
         name = name.split(":")[0]
         if name in OFF_FLOOR:

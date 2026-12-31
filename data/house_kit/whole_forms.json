@@ -913,10 +913,8 @@
    "ridge": {"is": "along the door", "ours": "as on the home that stands there"},
    "door": {"is": "house", "ours": "a plain doorway"},
    "shutters": {"is": "sage", "ours": "as on the home that stands there"},
-   "not_shown": [
-    {"words": "all objects are in proper spots", "why": "the room has no things yet: they come with the props of a bake"},
-    {"words": "there is not a better place to rest your bones", "why": "the bed comes with the props of a bake; the size of the room counts one"}
-   ]
+   "hearth": {"is": "south", "drawn": "the room draws a hearth; the wall is our choice"},
+   "not_shown": []
   }
  }
 }

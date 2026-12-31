@@ -1929,6 +1929,16 @@
 							"height": 2.2
 						}
 					]
+				},
+				"crocks": {
+					"_comment": "By hand (FEAT.927): the shelf of a plain home: crocks and odds on weathered boards, no books and no bottles.",
+					"pieces": [
+						{
+							"piece": "single_shelf_weathered_timber",
+							"height": 1.5,
+							"widest": 1.6
+						}
+					]
 				}
 			}
 		},
