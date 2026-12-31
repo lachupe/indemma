@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Gardens and yards of the Grey Havens are closed by hedges, fences or low railings and no longer by loose house walls"}
+topic_plan: "self"
+fast_check: "tests/test_havens_open_walls.py"
+deep_check: "bake in memory of the changed sides, then a walk through 1677, 1635, 1690, 1770 and 1679 on the baked world"
 ---
 
 # FIX.2471 — Grey Havens: loose house walls around gardens, yards and streets that belong to no house
