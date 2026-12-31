@@ -1030,7 +1030,7 @@
    ],
    "origin": "hand",
    "evidence": "1796: \"This circular court ... unadorned hedges mark the perimeter\"; exits east and west only. Undo: drop this line."
-   },
+  },
   "fix679-hedge-104198-north": {
    "kind": "hedge",
    "sides": [
@@ -1038,6 +1038,17 @@
    ],
    "origin": "hand",
    "evidence": "104198: \"this trail runs along the southern side of the great hedge\"; 3416: \"to the south runs the great hedge\". The composer drew reeds here, from the lake north of 3416. Hand line added by the MAPEDIT.679 editor on the review's finding, 2026-12-30, not the user's words. Undo: drop this line."
+  },
+  "tharbad-house-fills-block-e": {
+   "kind": "wall",
+   "sides": [
+    "11507 north",
+    "11517 west",
+    "11520 south"
+   ],
+   "origin": "hand",
+   "held_by": "house",
+   "evidence": "Tharbad, planned houses of MAPEDIT.1635 and MAPEDIT.1804: the shuttered house stands north of 11507, the white house south of 11520 and west of 11517 (“There is a high wall to the west.”), so the house closes the side and no low field wall is laid in front of it. Each house is drawn 13.6 m wide on its 16 m lot, 1.2 m free at each end, as in blocks b to d. The side stays closed as a drystone wall for the player and the checks; only the drawing goes. House kit for the user, 2026-12-31 (“properly assigning walls”), FIX.2470. Undo: drop this line."
   }
  }
 }
