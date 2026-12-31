@@ -68,12 +68,18 @@ func run() -> void:
 	foot.set_status("Short")
 	check(foot.status_label.tooltip_text.is_empty(), "a status that fits has no tooltip: %s" % foot.status_label.tooltip_text)
 
-	for reader: Control in [global_reader, room_reader]:
+	var loose: Dictionary[Control, Array] = {
+		global_reader: [&"help_go", &"maps_row"],
+		room_reader: [&"fixture_label"],
+	}
+	for reader: Control in loose:
+		for part: StringName in loose[reader]:
+			check((reader.get(part) as Control).get_parent() == null, "%s holds its %s loose" % [reader.name, part])
 		root.remove_child(reader)
 		root.add_child(reader)
 		await settle(1)
-		check(is_instance_valid(reader.get("mode_all_button")), "%s keeps its own buttons when it is shown again" % reader.name)
-		check(reader.get("board_go") != null and is_instance_valid(reader.get("board_go")), "%s keeps its board button" % reader.name)
+		for part: StringName in loose[reader]:
+			check(is_instance_valid(reader.get(part)), "%s keeps its %s when it is shown again" % [reader.name, part])
 	check(room_reader.state == reader_state, "RoomReaderWindow keeps its boards when it is shown again")
 
 	var trophies: Control = windows[3][1]
