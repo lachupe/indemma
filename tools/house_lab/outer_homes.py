@@ -216,6 +216,15 @@ def overridden(look: homes.Look, overrides: dict, space: str, door_side: str) ->
     return look
 
 
+def stamp_floor(outside: dict, fronts: dict, heights: dict) -> float:
+    room = outside["room"]
+    key = f"{room}:{outside['dir']}"
+    seat = fronts.get(key)
+    if not seat or "rise" not in seat:
+        raise ValueError(f"{key}: the stamped house needs its front seat")
+    return heights[room]["floor"] + seat["rise"]
+
+
 def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = frozenset()) -> dict:
     unknown = only - {space for space, _, _ in OPEN_HOMES + OPERABLE_HOMES}
     if unknown:
@@ -228,6 +237,7 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
     rows = way_records.read_sides(way_records.path_in(base / "data" / "world"))
     ground = home_site.read(base / "data" / "world", world.spaces)
     spaces = {}
+    heights = None
     for operable, group in ((False, OPEN_HOMES), (True, OPERABLE_HOMES)):
         for space, kind, overrides in group:
             if only and space not in only:
@@ -241,7 +251,13 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
             door = tuple(at * home_site.CELL_UNITS + toward + along for at, toward, along in zip(fit["at"], fit["toward"], outside["window"]["at"], strict=True))
             middle = tuple(at - off for at, off in zip(door, face["window"]["at"], strict=True))
             ways = tuple((homes.compass_to_local(held["dir"], face["dir"]), *middle, *(at + off for at, off in zip(middle, held["window"]["at"], strict=True))) for held in further)
-            site = home_site.Site(space, door, face["dir"], record["land"], ways)
+            if "body" in overrides:
+                if heights is None:
+                    heights = world.read(str(base / "data" / "world" / "heights.json"))["rooms"]
+                land = stamp_floor(outside, world.fronts, heights)
+            else:
+                land = record["land"]
+            site = home_site.Site(space, door, face["dir"], land, ways)
             texts = {room: world.rooms[room]["text"].partition(" . ") for room in members}
             indoor = [room for room in members if world.rooms[room].get("indoor")] or members
             read = {room: (world.rooms[room]["look"].get("materials") or {}) for room in indoor}

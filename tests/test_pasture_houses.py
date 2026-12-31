@@ -4,7 +4,7 @@ import itertools
 import math
 import unittest
 
-from tools.house_lab import checks, home_site
+from tools.house_lab import checks, home_site, outer_homes
 from tools.house_lab import whole_plan as w
 
 
@@ -26,6 +26,19 @@ class PastureHouses(unittest.TestCase):
     def setUpClass(cls):
         cls.lodge = [example("squared", outside) for outside in (True, False)]
         cls.shack = [example("patched", outside) for outside in (True, False)]
+
+    def test_survey_follows_the_rise_at_the_outside_face(self):
+        outside = {"room": "field", "dir": "south"}
+        heights = {"field": {"floor": 8.0}, "house": {"floor": 0.0}}
+        for rise in (-0.77, 0.15):
+            fronts = {"field:south": {"laid": False, "rise": rise}}
+            level = outer_homes.stamp_floor(outside, fronts, heights)
+            self.assertAlmostEqual(level, 8.0 + rise)
+            site = home_site.Site("test", (0, 0), "north", level)
+            world = home_site.World(lambda x, y, offset=rise: 8.0 + offset, lambda x, y: 100)
+            home_site.chosen(site, "cabin", "", world, body=(5.8, 4.6))
+        with self.assertRaisesRegex(ValueError, "seat"):
+            outer_homes.stamp_floor(outside, {"field:north": {"laid": True}}, heights)
 
     def test_surveyed_footprint_still_has_to_clear_the_road(self):
         site = home_site.Site("test", (0, 0), "north", 0)
