@@ -285,6 +285,16 @@ class WhatASecretShows(unittest.TestCase):
             self.assertEqual(self.shown_from_one_side(**door)["found_leaf"], "", door)
         self.assertEqual(self.shown_from_one_side(flags=("NO_BLOCK", "NO_BREAK", "NO_PICK"))["found_leaf"], "")
 
+    def test_a_door_of_runes_stays_the_stone_they_are_cut_in(self):
+        runes = {"kind": "door", "look": "A remarkable portal covered in unusual Runes and glyphs", "material": "", "said": "stated"}
+        plain = dict(runes, look="A remarkable portal")
+        timbered = dict(KIT, kit="tharbad_house")
+        for kit in (dict(KIT, kit="fornost_blind"), timbered):
+            for named, rows, timber in (("runedoor", [], False), ("door", [{}, runes], False), ("door", [runes, {}], False), ("door", [plain, {}], True)):
+                look = door_look.of(facts({"secret": True, "named": named}, side_kind="stone", kit=kit, built_kit=kit, words=rows,
+                                          entry={"shown_face": 2}))
+                self.assertEqual(look["found_material"] == "timber", timber, (kit["kit"], named, rows))
+
     def test_a_kit_of_stone_leaves_gets_no_plank_door_from_one_side(self):
         self.assertEqual(self.shown_from_one_side(kit="dwarven")["found_leaf"], "")
 

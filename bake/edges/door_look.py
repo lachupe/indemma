@@ -460,11 +460,18 @@ def described_openly(facts, by):
     return False
 
 
+def runed(facts):
+    said = [str(facts.get("door", {}).get("named", ""))] + [str(row.get("look", "")) for row in facts.get("words", [])]
+    return any(words.rx("door_look.RUNED").search(text.lower()) for text in said)
+
+
+def stone_by_words(facts):
+    return boundary.stone_door(str(facts.get("door", {}).get("named", "")).lower()) or runed(facts)
+
+
 def plain_from_one_side(facts):
     entry = facts.get("entry", {})
-    if int(entry.get("shown_face", 0)) == 0 or p.seamless_door(entry) or made_of(facts):
-        return False
-    if boundary.stone_door(str(facts.get("door", {}).get("named", "")).lower()):
+    if int(entry.get("shown_face", 0)) == 0 or p.seamless_door(entry) or made_of(facts) or stone_by_words(facts):
         return False
     kit = face_kit_of(facts)
     return str(facts.get("built_kit", {}).get("family", "")) == "worked" and (wall_kits.timber_leaf(kit) or not wall_kits.stone_leaf(kit))
@@ -483,7 +490,7 @@ def found_of(facts, leaf, by):
     if str(read_of(facts).get("family", "")) in SEEN_FAMILIES:
         by["found_leaf"] = "D4: a door the words name as one anyone sees, drawn as itself once found (FIX.475, FIX.512)"
         return {}
-    if leaf in ("kit", "pair") and wall_kits.timber_leaf(face_kit_of(facts)) and not boundary.stone_door(str(door.get("named", "")).lower()):
+    if leaf in ("kit", "pair") and wall_kits.timber_leaf(face_kit_of(facts)) and not stone_by_words(facts):
         by["found_leaf"] = "a stone wall's kit whose own leaf is timber: found, it wears that leaf in timber (WallKits.timber_leaf())"
         return {"leaf": "kit", "material": "timber"}
     if leaf == "slab" and words.rx("door_look.WOOD_BOARD").search(str(door.get("named", "")).lower()):
