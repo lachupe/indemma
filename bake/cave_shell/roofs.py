@@ -12,25 +12,25 @@ from bake.cave_shell import relief
 from bake.shared.grid import LEVEL_HEIGHT
 from bake.shared.noise import value_noise
 
-FULL = 0.6                # the depth of faces (relief.roof_strength()) at which the roof climbs its whole height
 CLIMB = 1.1               # units a roof climbs from its walls to its crown
 SHOULDER = (0.9, 3.6)     # units in from the wall over which it does, the steepest place and the slowest
 SHOULDER_SIZE = 5.5       # units from a steep place to a slow one
 FACE = 0.7                # units between the deepest face of a roof and the farthest out
 HEAD, HEAD_IN = 0.15, 2.8  # the share of FACE at the walls' heads, and units in from them over which it grows to the whole
 DOWN = 0.9                # units a roof with no rock over it comes down at most
+CLEAR = 2.6               # units it leaves over the floor, where there were so many
 SWELL, SWELL_SIZE = 0.6, 11.0   # units the crown of a wide hall wanders, and from one swell to the next
 SWELL_IN = (3.0, 7.0)     # units in from the walls where the swell begins, and where it is whole
 SIZES = (np.array([4.6, 4.6, 4.6]), np.array([2.3, 2.3, 2.3]))   # as relief.SIZES
 STANDS = (1.0, 0.3)       # as relief.STANDS
 OPENING_OVER, OWN_OVER = 3.0, 5.0   # as relief.OPENING_OVER and OWN_OVER: the roof comes down slowly to a plain one
-ARCH_OVER = 3.0         # units from an arch over a way or a vault (by_arches()) at which the roof climbs whole
+ARCH_NEAR, ARCH_OVER = 1.0, 2.0   # units off an arch over a way or a vault (by_arches()) the roof stays plain, and over which it then climbs whole
 LOW, LEAST = (2.6, 3.5), 0.12   # units from floor to roof under which a room is a low place, the lowest and a plain passage's; what it keeps
 PAST = 2.0                # units past the hollow the roof is read at
 
 
 def climbs(f):
-    """How deep the faces of each of the storey's rooms' roofs are cut, a number a room: as its words tell (relief.roof_strength()), less in a room lower
+    """How much of their climb the roofs of the storey's rooms make, a number a room: as its words tell (relief.roof_strength()), less in a room lower
     than LOW, which keeps its LEAST share so that it stays the low place it is."""
     def make():
         from bake.cave_shell import mesh
@@ -47,7 +47,7 @@ def shares(f, x, y, depth):
         return out
     near = np.flatnonzero(depth > -PAST)
     if len(near):
-        out[near] = np.clip(relief.depth_at(f, x[near], y[near], climbs(f), OWN_OVER) / FULL, 0.0, 1.0)
+        out[near] = np.clip(relief.depth_at(f, x[near], y[near], climbs(f), OWN_OVER), 0.0, 1.0)
         near = near[out[near] > 0.0]
     if len(near):
         out[near] *= relief.calm(f, x[near], y[near], OPENING_OVER) * by_arches(f, x[near], y[near])
@@ -56,11 +56,11 @@ def shares(f, x, y, depth):
 
 def by_arches(f, x, y):
     """0 where the walls themselves close to an arch over a way from room to room (fields.throats()): a roof climbing there
-    stood as a slit over the arch; and under a vault, a roof of its own (space.Dome). 1 from ARCH_OVER units off them."""
+    stood as a slit over the arch; and under a vault, a roof of its own (space.Dome). It begins ARCH_NEAR units off them."""
     boxes = [box for _across, box in f.kept("throats", lambda: fields.throats(f.place, f.storey))]
     boxes += [dome.box for dome in f.place.domes if dome.storey == f.storey]
     off = np.min([fields.outline_rect(x, y, *box) for box in boxes], axis=0) if boxes else np.full(len(x), np.inf)
-    return np.clip(off / ARCH_OVER, 0.0, 1.0)
+    return np.clip((off - ARCH_NEAR) / ARCH_OVER, 0.0, 1.0)
 
 
 def climbed(x, y, depth):
@@ -98,21 +98,28 @@ class Roof(relief.Faced):
         return face, up / FACE
 
 
-def fitted(up, share, room):
+def fitted(up, share, room, down):
     """The climbs `up` of a roof that keeps `share` of its own under `room` units of rock: flatter where they are fewer, and come down as far
-    as they lack, by DOWN at most."""
+    as they lack, by `down` at most."""
     most, rock = np.maximum(share * (CLIMB + SWELL + FACE), 1e-9), np.maximum(room, 0.0)
-    less = np.minimum((rock + DOWN * np.minimum(share, 1.0)) / most, 1.0)
+    less = np.minimum((rock + down) / most, 1.0)
     return up * less - np.maximum(most * less - rock, 0.0)
 
 
-def rise(f, px, py, F, room):
-    """Units the roof stands over the plain one at plan points of any shape, `F` the hollow there (negative inside), `room` the units of rock
-    over the plain one."""
-    px, py, F, room = np.broadcast_arrays(*(np.asarray(row, float) for row in (px, py, F, room)))
+def rise(f, px, py, F, roof, limit):
+    """Units the roof stands over the plain one, `roof`, at plan points of any shape, `F` the hollow there (negative inside), `limit` the
+    height the rock over it ends at (mesh.roof_limit())."""
+    from bake.cave_shell import mesh
+    px, py, F, roof, limit = np.broadcast_arrays(*(np.asarray(row, float) for row in (px, py, F, roof, limit)))
     x, y, depth, out = px.ravel(), py.ravel(), -F.ravel(), np.zeros(px.size)
     share = shares(f, x, y, depth)
     on = np.flatnonzero(share > 0.0)
     if len(on):
-        out[on] = fitted(Roof(f, x[on], y[on]).read(x[on], y[on], depth[on], share[on])[1], share[on], room.ravel()[on])
+        x, y, share, plain = x[on], y[on], share[on], roof.ravel()[on]
+        room, down = limit.ravel()[on] - plain, DOWN * share
+        tight = np.flatnonzero(room < share * (CLIMB + SWELL + FACE))
+        if len(tight):
+            over = plain[tight] - mesh.heights(f, x[tight], y[tight])[0]
+            down[tight] = np.minimum(down[tight], np.maximum(over - CLEAR, 0.0))
+        out[on] = fitted(Roof(f, x, y).read(x, y, depth[on], share)[1], share, room, down)
     return out.reshape(px.shape)

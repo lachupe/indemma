@@ -1,3 +1,4 @@
+import dataclasses
 import os
 import sys
 import unittest
@@ -7,6 +8,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import blocks, mesh, relief, roofs, space, step, tone  # noqa: E402
+from bake.cave_shell import field as fields  # noqa: E402
 from bake.cave_shell import rooms as rooms_of  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from tests.test_cave_blocks import SMOOTH, row_of  # noqa: E402
@@ -29,7 +31,7 @@ def shell(p):
 
 
 def flat_shell(p):
-    with mock.patch.object(roofs, "rise", lambda f, px, py, F, room: np.zeros(np.shape(px))):
+    with mock.patch.object(roofs, "rise", lambda f, px, py, F, roof, limit: np.zeros(np.shape(px))):
         return shell(p)
 
 
@@ -93,8 +95,8 @@ class Roofs(unittest.TestCase):
         f, _parts = shell(p)
         x, y = spots(f, 0.5)
         plain = float(mesh.risen(f, x, y).max())
-        with mock.patch.object(mesh, "room_height", lambda place, r: 2.6):
-            low = float(roofs.rise(StoreyField(p, 0), x, y, f(x, y), np.full(len(x), np.inf)).max())
+        with mock.patch.object(mesh, "room_height", return_value=2.6):
+            low = float(roofs.rise(StoreyField(p, 0), x, y, f(x, y), 3.5, np.inf).max())
         self.assertLess(low, 0.5)
         self.assertLess(low, plain / 2.0)
 
@@ -130,10 +132,33 @@ class Roofs(unittest.TestCase):
         far = relief.off_openings(f, v[:, 0], -v[:, 2]) > relief.OPENING_NEAR + roofs.OPENING_OVER
         self.assertGreater(float(v[far & (deep > 3.0), 1].mean()), float(v[far & (deep < 0.5), 1].mean()) + 0.2)
 
+    def test_a_roof_comes_down_no_farther_than_a_person_needs(self):
+        f, _parts = shell(row_of("rough", "rough"))
+        x, y = spots(f, 0.5)
+        floor, F = mesh.heights(f, x, y)[0], f(x, y)
+        for high, down in ((2.4, 0.0), (2.8, 0.2), (4.3, roofs.DOWN)):
+            up = roofs.rise(f, x, y, F, floor + high, floor + high)
+            self.assertGreaterEqual(float(up.min()), -down - 1e-9)
+            self.assertLessEqual(float(up.max()), 1e-9)
+
+    def test_deeper_walls_leave_the_roof_as_it_is(self):
+        p = row_of("finished", "finished")
+        f, _parts = shell(p)
+        x, y = spots(f, 0.5)
+        was = mesh.risen(f, x, y)
+        with mock.patch.dict(fields.FINISHES, finished=dataclasses.replace(fields.FINISHES["finished"], block=0.6)):
+            np.testing.assert_array_equal(mesh.risen(StoreyField(p, 0), x, y), was)
+
+    def test_a_ceilings_faces_can_be_read_anywhere_on_the_storey(self):
+        f, parts = shell(row_of("rough", "rough", r1=WALLS_ONLY, r2=WALLS_ONLY))
+        v = np.concatenate([part[0] for part in parts.values() if len(part[0])])
+        at = np.stack([v[:, 0], -v[:, 2], v[:, 1]], axis=1)
+        roofs.Roof(f, at[:, 0], at[:, 1]).faces(at)
+
     def test_a_roof_that_fits_its_rock_changes_without_a_jump(self):
         share, up = np.array([0.58]), np.array([0.9])
         room = np.linspace(-1.0, 4.0, 501)
-        fitted = np.array([roofs.fitted(up, share, np.array([r]))[0] for r in room])
+        fitted = np.array([roofs.fitted(up, share, np.array([r]), roofs.DOWN * share)[0] for r in room])
         self.assertLess(float(np.abs(np.diff(fitted)).max()), 0.02)
         self.assertAlmostEqual(float(fitted[-1]), 0.9)
         self.assertTrue((fitted <= np.maximum(room, 0.0) + 1e-9).all())
@@ -146,7 +171,7 @@ class Roofs(unittest.TestCase):
         p.domes = [space.Dome(0, (cx - hx, cy - hy, cx + hx, cy + hy), 9.0, 0.0)]
         f = StoreyField(p, 0)
         x, y = spots(f, 0.5)
-        up = roofs.rise(f, x, y, f(x, y), np.full(len(x), np.inf))
+        up = roofs.rise(f, x, y, f(x, y), 3.5, np.inf)
         under = (np.abs(x - cx) < hx) & (np.abs(y - cy) < hy)
         self.assertFalse(up[under].any())
         self.assertTrue(up[~under].any())

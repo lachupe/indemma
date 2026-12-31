@@ -177,13 +177,14 @@ class Brows(unittest.TestCase):
                         self.assertGreater(mine, min(without, low) - 0.1, at)
 
     def test_a_bare_passage_is_no_higher_than_the_lower_rooms_own_ceiling_on_either_side_of_its_crossing(self):
-        """Over the whole way through, but for the lumps of the rock (a natural cave's are the largest)."""
-        for said, _f, parts, x, line in openings():
+        """Over the whole way through, but for the lumps of the rock (a natural cave's are the largest) and the climb of a cut roof (roofs.rise())."""
+        for said, f, parts, x, line in openings():
             if said.startswith("bare"):
                 lumps = 1.5 if "natural" in said else 0.5
                 for d in np.arange(-1.5, 3.1, 0.25):
                     for off in (-2.0, -0.4, 0.0, 0.4, 2.0):
-                        self.assertLess(clear(parts, x + off, line + d), LOW + lumps, "%s at %s, %s" % (said, off, d))
+                        climb = float(mesh.risen(f, np.array([x + off]), np.array([line + d]))[0])
+                        self.assertLess(clear(parts, x + off, line + d) - climb, LOW + lumps, "%s at %s, %s" % (said, off, d))
 
     def test_the_roof_beside_a_brow_gives_way_and_turns_no_cell_over(self):
         for said, _f, parts, _x, _line in openings():

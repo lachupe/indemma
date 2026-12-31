@@ -719,7 +719,7 @@ def roof_field(f, X, Y, F, base, seed, at=None):
     limit = roof_limit(f, X, Y)
     roof = np.minimum(plain_roof(f, X, Y, F, base, seed), limit)
     x, y, off = (X, Y, F) if at is None else (*at, f(*at))
-    return under_limit(f, X, Y, base, roof + roofs.rise(f, x, y, off, limit - roof), limit)
+    return under_limit(f, X, Y, base, roof + roofs.rise(f, x, y, off, roof, limit), limit)
 
 
 def plain_roof(f, X, Y, F, base, seed):

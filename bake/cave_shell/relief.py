@@ -38,9 +38,9 @@ def strength(room):
 
 
 def roof_strength(room):
-    """How deep the faces of a room's roof are cut: as its walls' (strength()), only that none but words of its ceiling make that smooth
-    (tone.smooth_ceiling())."""
-    return 0.0 if tone.surface_of(room) not in BARE or tone.smooth_ceiling(room.desc) else fields.FINISHES[room.form].block
+    """How much of its climb a room's roof makes (roofs.rise()): its finish's Finish.climb, none where its walls are no bare rock or words of
+    its ceiling make that smooth (tone.smooth_ceiling()); smooth walls alone tell nothing of it."""
+    return 0.0 if tone.surface_of(room) not in BARE or tone.smooth_ceiling(room.desc) else fields.FINISHES[room.form].climb
 
 
 def off_openings(f, px, py):

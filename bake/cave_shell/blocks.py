@@ -266,7 +266,7 @@ def ceiling(f, at, tri, on, level):
     on = on & (share[tri] > 0.0).any(axis=1)
     if not on.any():
         return out
-    roof = roofs.Roof(f, x, y)
+    roof = roofs.Roof(f, at[:, 0], at[:, 1])
     plain[held, 2] -= mesh.risen(f, x, y)
     _rims, still = whole_edges(plain, tri[on])
     free = np.zeros(len(at), bool)
