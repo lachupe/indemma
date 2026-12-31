@@ -332,7 +332,9 @@ func flush_discovery_refresh() -> void:
 ## doors and warnings may say more now, and the rooms of a door found.
 func refresh_discovery(full: bool = false, visited: Array[String] = [], learned: Array[String] = []) -> void:
 	FrameBudget.begin(&"discovery") # Named in the long-frame log.
+	var from: int = Time.get_ticks_usec()
 	refresh_discovery_now(full, visited, learned)
+	print("DISCOVERY frame=%d full=%s visited=%d learned=%d ms=%.1f" % [Engine.get_process_frames(), full, visited.size(), learned.size(), (Time.get_ticks_usec() - from) / 1000.0])
 	FrameBudget.end()
 
 func refresh_discovery_now(full: bool = false, visited: Array[String] = [], learned: Array[String] = []) -> void:
