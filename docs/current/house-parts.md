@@ -120,6 +120,9 @@ in for that too, and the way stays an open arch.
 `assets/house_parts/dwarven/gate-wide.glb` and `gate-wide-ruined.glb` are the wide pieces. They leave 2.8 x 3.4 m clear, no less than the rock arch of a cave. Their joints stand at the
 heights of the wall's courses, their top at the wall's 4.15. `tools/blender/dwarven_gates.py` models them and cuts their stone out of the pictures of the kit's own walls.
 
+`assets/house_parts/dwarven/gate-breach.glb` is no gate but a hole a cave-in left (`tools/house_lab/dwarven_breach.py`, no Blender): 4.4 x 4.4 x 1.4, clear 1.5 x 3.05 m on the walking line and about 2 m between its jambs, 596 triangles.
+Its two faces differ. -Z shows the broken courses of the built wall, +Z raw rock whose sides run back into the cave's own; a doorway piece stands with -Z to the room whose wall it is in. The kit `dwarven_breach` holds it, and only a hand line `doorway_kits` lays it, never a rule: today the east side of Caved-in Tunnel 119190.
+
 `assets/house_parts/elven/gate-wide.glb` is the elven one: 4.4 x 4.15 x 1.4, a pointed arch 2.8 x 3.6 m clear, one closed surface alike on both faces. `tools/blender/elven_gates.py` models it; the ashlar,
 the frieze and the vine round the arch are laid out of the picture of the kit's own `gate-open`.
 `gate-wide-leaf.glb` is its leaf, half of the pointed opening, 1.4 x 3.6 x 0.12, both faces carved: the right one of a pair, hinged on its +X edge and mirrored for the left.
