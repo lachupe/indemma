@@ -5,9 +5,10 @@ from unittest.mock import Mock
 
 from bake.edges import way_sides
 from bake.inputs import spaces
-from bake.land import house_solve
+from bake.land import house_solve, settle
 from bake.layout_py import layout_load
 from bake.planes import building_fronts, house_faults
+from bake.room_rules import settle_input
 from bake.room_rules.room_facts import overlay
 from bake.shared import outer_crowns
 
@@ -48,6 +49,28 @@ class LandPlots(unittest.TestCase):
         self.assertIn(room, surface["plates"])
         house_solve.drop_plates(world, surface)
         self.assertEqual(surface["plates"], {front: {"f": 6}})
+
+    def test_3l_supplies_the_stamp_only_for_the_exact_front(self):
+        for key, site in outer_crowns.land_plots().items():
+            room, front = site["room"], site["front"]
+            x, y, w, h, _ = site["plot"]
+            target = {"room": front, "dir": "south", "to": room}
+            into = {"members": [room], "front": target, "display": "portal", "at": [x + w / 2, y + h / 2], "fit": [7, 7], "facing": 0}
+            door = {"space": key, "dir": "south", "look": "model", "by": "front", "into": into}
+            cell = [x + w / 2, y + 0.5, 0]
+            field = {"frame": "", "cell": cell, "centre": cell[:2], "size": [1, 1], "portals": [door]}
+            home = {"frame": key, "cell": [2, 3, -1], "centre": [2, 3], "size": [1, 1]}
+            rooms = {front: {"x": cell[0], "y": cell[1], "z": 0}, room: {"x": 2, "y": 3, "z": -1}}
+            layout = settle_input.land_rects({front: field, room: home})
+            self.assertEqual(settle.rect_agreement(rooms, {room}, {room: site["plot"]}, layout)["compared"], 2)
+            with self.assertRaises(settle.RectsDisagree):
+                settle.rect_agreement(rooms, {room}, {room: [x, y, w, 1, 0]}, layout)
+            with self.assertRaises(settle_input.NoSettleInput):
+                settle_input.land_rects({front: field, room: dict(home, frame="elsewhere")})
+            for bad in (dict(door, dir="north"), dict(door, into=dict(into, front=dict(target, to="other"))),
+                        dict(door, into=dict(into, fit=[7.00001, 7])), dict(door, into=dict(into, at=[x, y]))):
+                with self.assertRaises(settle_input.NoSettleInput):
+                    settle_input.land_rects({front: dict(field, portals=[bad]), room: home})
 
     def test_single_model(self):
         data = {"rooms": {r: {"house_in_place": {}, "house_model": "old", "props": [1]} for r in ("104817", "110528", "110492")}}
