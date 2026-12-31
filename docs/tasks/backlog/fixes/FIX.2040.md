@@ -89,3 +89,7 @@ Pictures of 96000|96001 and 34061|34062, unfound and found: a found secret door 
 ## Worker W7, 31 Dec
 
 Three pairs left, all in frame rivendell-2. 7989|7990: real, seen in a picture from 7989 - a stone wall about 1.9 high fills the lower half of the doorway (floors -1.93 and 0; walk_line.crossing() gives no line above 0.3). The room words say steps ascend to the house, so the step is true and steps at the doorway are what is missing: needs the user's decision. 8044|18155 (0.43/0): level as seen from 18155, the view from 8044 was filled by a bush. 8020|99001 (0.31/0): shut doors on both sides, no step or wall seen. Nothing built.
+
+## Note 2026-12-31
+
+31 Dec, decided by the Bugfixing session from the room words (no question to the user): at 7989|7990 the words say steps ascend to the house, so the height is right and the doorway needs steps, not another ground. All three pairs left lie in rivendell-2, whose valley is rebuilt on feat/733-open-valley-1230 for the 13:00 bake of 31 Dec: look at the three doorways again on that bake, then build the steps by a rule (a level door between open air and a house whose floors differ by more than one step gets steps), if they are still missing. 8020|99001 (0.31) and 8044|18155 (0.45) show no fault in the pictures of W7.
