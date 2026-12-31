@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "From 2016 at the camera of FIX.2258 no black face and no pit beside the hut"}
+topic_plan: "self"
+fast_check: "picture of 2016"
+deep_check: "quick_gate --landing"
 ---
 
 # FIX.2398 — Black pit at the south-west corner of the dug-in hut of 2005, seen from 2016
