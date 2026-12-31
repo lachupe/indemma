@@ -42,3 +42,7 @@ Dependencies / unresolved choices: FIX.2472 (one source for the width of a plann
 ## Result and handoff
 
 Status / next action / blockers: not begun. First measure the free ground behind each front.
+
+## Note 2026-12-31
+
+Codex architectural decision 31 Dec under “Take over more style designing please. Do some design, architecture and well, building blocks design instead of opus please”. Four candidate residual footprints for six frontages, no overlapping room rectangles on storeys -1 to +2. All six sides have ways. Protect all exits. See indemma-knowledge study/havens-four-plots-1231 @ e4e83e3 studies/grey-havens-2026-12-28/four-plots/ for plot plan, frontage design and execution.md. Plot B first, assigned on board 6794d04d6e6e. Ground, proxy geometry and roof fit subject to verification.
