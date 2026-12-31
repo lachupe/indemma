@@ -57,7 +57,7 @@ import numpy as np
 from bake.coarse_plan import plan_world as pw
 from bake.inputs import open_air
 from bake.room_rules import wall_kits
-from bake.room_rules.side_records import split_way
+from bake.room_rules.side_records import frame_rect, split_way
 from bake.shared import code_ran, glb, grid, kit_ways, side_key
 from bake.side_pieces import battlements as bl
 from bake.side_pieces import model_floor, walk_line
@@ -114,6 +114,10 @@ POST_TOP = 4.4
 ACROSS = (0.0, 0.5, 1.0)
 FLOOR_IN = 3.0
 LIFT_IN = 1.0
+KIT_SIDE = "k"
+LETTERED = ("west", "north", "east", "south")
+SAME_LINE = 0.01
+COVERS = 1.8
 ALONG = (-0.45, -0.2, 0.0, 0.2, 0.45)
 
 LOOKS: list = []
@@ -425,7 +429,8 @@ def lone_face(world, e, way=False):
     room's face alone ("room:dir|", side_frames.face_key()): the room across is drawn smaller than its cell (FEAT.210) or stands in another
     storey or frame, and keeps its own side there. `way`: a way through such a wall too (S4b B11: a house's or a cave's door onto an open room,
     side_compose.plan_openings()), its doorway kept, only where the room across is a full room of `world` (a way to another frame is split into
-    its faces first, bake/side_pieces/side_portals.py, S4c C1)."""
+    its faces first, bake/side_pieces/side_portals.py, S4c C1). None too where the face's look is copied from the room across and that room's
+    own wall closes this side (wall_across()): the two would be one wall twice on one line."""
     crossing_way = way and e.get("kind") in WAY_KINDS and e.get("doorway") and (e.get("doorway") or {}).get("piece") != "client"
     if (e.get("kind") not in ("closed", "void") and not crossing_way) or not e.get("b") or (e.get("through") and not crossing_way) or e.get("dir_a") not in sc.SIDES:
         return None
@@ -443,6 +448,8 @@ def lone_face(world, e, way=False):
         return None
     here = e[k]
     side = e["dir_a"] if k == "a" else (e.get("dir_b") or sc.opposite(e["dir_a"]))
+    if not crossing_way and wall_across(world, e, k, o, side):
+        return None
     key = e["key"] if full[o] else "%s:%s|" % (here, side)
     one = {n: v for n, v in e.items() if n not in ("b", "dir_b", "kit_b", "closure_b") + (() if crossing_way else ("doorway", "door"))}
     one.update(key=key, a=here, dir_a=side, kit_a=f, closure_a=e.get("closure_" + k), edge=e["key"])
@@ -450,6 +457,27 @@ def lone_face(world, e, way=False):
     if st is not None:
         one["stretch"] = [list(st[0]), list(st[1])]
     return one
+
+
+def wall_across(world, e, k, o, side):
+    """Whether face `k` ("a" or "b") of closed edge `e`, its room's `side`, needs no wall of its own: its look is copied from the room across
+    (bake/edges/kit_face.py pair_outside_faces(): `of`), that room `o` is one of the frame's rows but not of `world`'s rooms (another storey or
+    deck of the same frame), and that room lays its wall on this line over the whole stretch: a kit side in its row with a look of its own and
+    no low run, its foot at or under this room's floor and its top COVERS or more over it. False wherever one of these fails: a side is never
+    left open."""
+    f, g, rows = e["kit_" + k], e.get("kit_" + o), world.get("frame_rows") or {}
+    mine, other = rows.get(e[k]), rows.get(e[o])
+    if f.get("of") != e[o] or not g or g.get("of") or g.get("low") or g.get("cause", "cave") == "stone" or not packed(g) or not mine or not other or e[o] in world["rooms"]:
+        return False
+    if other[7][LETTERED.index(pw.OPPOSITE[side])] != KIT_SIDE:
+        return False
+    a, b = frame_rect.lattice_rect(mine), frame_rect.lattice_rect(other)
+    axis = 1 if side in ("north", "south") else 0
+    far = side in ("north", "east")
+    if abs(a[axis + 2 * far] - b[axis + 2 * (not far)]) > SAME_LINE or b[1 - axis] > a[1 - axis] + SAME_LINE or b[3 - axis] < a[3 - axis] - SAME_LINE:
+        return False
+    floor, foot = (row[5] + row[4] * grid.LEVEL_HEIGHT for row in (mine, other))
+    return foot <= floor and foot + grid.WALL_HEIGHT * min(other[6], 1.0) >= floor + COVERS
 
 
 def ruined_of(world, room, kit, razed=""):

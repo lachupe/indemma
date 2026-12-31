@@ -1521,7 +1521,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
         rim.lay_open(sys.modules[__name__], c, key, first[key], standing, given.get(key, ()))
     city_fillers.lay(sys.modules[__name__], world, ground, c.index, counts, pieces, geos)
     sc_city.keep_rings(sys.modules[__name__], world, edges, aloft_tree.walled_rings(), pieces, geos, c.support, [*c.ways.values(), *bridges, *beside], counts)
-    counts["kit_drawn_to_support"] += sk.seat(pieces, c.support)
+    counts["kit_drawn_to_support"] += sk.seat(pieces, c.support) + piece_footing.reach_ground(pieces, c.support, world, foot_course.underground(world))
     shut = {k for k in pieces if by_key.get(k, {}).get("kind") in ("closed", "void") and "entrance" not in (sides.get(k) or {})}
     cn.under_decks(sys.modules[__name__], world, pieces, c.support, geos, shut, [*c.ways.values(), *bridges, *beside])
     plan_edges = stretches.edges_of(by_key, dict(pieces, **{k: () for k in ceded}))
