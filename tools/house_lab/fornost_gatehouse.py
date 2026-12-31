@@ -1,5 +1,6 @@
-"""What stands over the gate of Fornost (17857): the oil pot on its axis, made of plain shapes in the house kit's scanned materials.
-Usage: python3 -m tools.house_lab.fornost_gatehouse [--out FOLDER]"""
+"""What stands over the gate of Fornost (17857): the oil pot on its axis and the barred opening in the floor, made of plain shapes in the house kit's scanned materials, and the sheet with the picture of the passage below.
+Usage: python3 -m tools.house_lab.fornost_gatehouse [--out FOLDER] [--glimpse PICTURE]
+PICTURE is what tools/blender/gate_glimpse.py renders."""
 from __future__ import annotations
 
 import argparse
@@ -8,9 +9,11 @@ from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 from tools.house_lab import ring_parts
-from tools.house_lab.ring_parts import BASE, OUTER, Part, iron_tone, muted, unit
+from tools.house_lab.inlay_stones import pictures, sheet
+from tools.house_lab.ring_parts import BASE, FRAME, OUTER, Part, iron_tone, muted, unit
 from tools.house_lab.textured_props import lathe
 
 OUT_DIR = Path(__file__).resolve().parents[2] / "assets" / "house_parts" / "fornost_gatehouse"
@@ -20,6 +23,9 @@ AXIS, TILT, OIL = 1.4, math.radians(24.0), -0.03
 FRAME_AT, BACK = 0.96, -1.0
 POT = ((-0.74, 0.16), (-0.72, 0.3), (-0.64, 0.45), (-0.5, 0.56), (-0.3, 0.615), (-0.075, 0.615), (-0.07, 0.645), (0.07, 0.645), (0.075, 0.6),
        (0.2, 0.575), (0.27, 0.64), (0.3, 0.655), (0.315, 0.64), (0.3, 0.6), (0.21, 0.535), (0.0, 0.55), (-0.45, 0.5))
+
+GLIMPSE, HOLE = "passage-below", (2.2, 1.0)
+CURB_WIDE, CURB_HIGH, BARS_AT = 0.17, 0.17, 0.115
 
 
 def wood(part, start, end, across, wide, high, light=0.8):
@@ -158,10 +164,39 @@ def oil_pot():
     return part
 
 
-PARTS = {"oil-pot-on-its-axis": (oil_pot, TIMBERED)}
+def curb(part):
+    x, z = HOLE[0] / 2, HOLE[1] / 2
+    for way in (-1.0, 1.0):
+        cuts = [-x - CURB_WIDE, -0.63 + part.rng.uniform(-0.1, 0.1), part.rng.uniform(-0.12, 0.12), 0.66 + part.rng.uniform(-0.1, 0.1), x + CURB_WIDE]
+        for a, b in pairwise(cuts):
+            low, high = sorted((way * z, way * (z + CURB_WIDE + part.rng.uniform(-0.012, 0.012))))
+            part.box((a + 0.004, 0.0, low), (b - 0.004, CURB_HIGH + part.rng.uniform(-0.012, 0.0), high), muted(part.rng, 0.72, 0.12), FRAME, part.rng.uniform(0, 8), 0.02, 0.2)
+        for a, b in ((-z + 0.002, part.rng.uniform(-0.08, 0.08)), (part.rng.uniform(-0.08, 0.08), z - 0.002)):
+            low, high = sorted((way * x, way * (x + CURB_WIDE)))
+            part.box((low, 0.0, a + 0.003), (high, CURB_HIGH + part.rng.uniform(-0.012, 0.0), b - 0.003), muted(part.rng, 0.72, 0.12), FRAME, part.rng.uniform(0, 8), 0.02, 0.2)
+
+
+def barred_opening():
+    part = Part("fornost-barred-opening")
+    curb(part)
+    x, z = HOLE[0] / 2 + 0.03, HOLE[1] / 2 + 0.03
+    along = (-0.26, 0.26)
+    for at in along:
+        part.beam((-x, BARS_AT - 0.021, at), (x, BARS_AT - 0.021, at), SOUTH, UP, 0.026, 0.009, iron_tone(part.rng), OUTER, part.rng.random(), 7, 0.004, 0.0015)
+    for k in range(8):
+        across = (k - 3.5) * 0.275 + part.rng.uniform(-0.006, 0.006)
+        rod(part, [(across, BARS_AT, -z), (across + part.rng.uniform(-0.006, 0.006), BARS_AT, 0.0), (across, BARS_AT, z)], 0.0135, 8)
+        for at in along:
+            bolt(part, (across, BARS_AT + 0.011, at), UP, 0.019)
+    return part
+
+
+PARTS = {"oil-pot-on-its-axis": (oil_pot, TIMBERED), "barred-opening": (barred_opening, TIMBERED)}
 
 
 def build(name):
+    if name == GLIMPSE:
+        return sheet(name, *HOLE)
     make, finish = PARTS[name]
     rows, order = make().arrays()
     rows[:, 1] -= rows[:, 1].min()
@@ -171,9 +206,15 @@ def build(name):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=OUT_DIR)
-    out = parser.parse_args().out
+    parser.add_argument("--glimpse", type=Path)
+    given = parser.parse_args()
+    out = given.out
     out.mkdir(parents=True, exist_ok=True)
-    for name in PARTS:
+    if given.glimpse:
+        with Image.open(given.glimpse) as seen:
+            for file, picture in pictures(GLIMPSE, seen.convert("RGB"), Image.new("RGB", seen.size, (128, 128, 255))).items():
+                picture.save(out / file, optimize=True)
+    for name in (*PARTS, GLIMPSE):
         fresh = out / f"{name}.glb.new"
         fresh.write_bytes(build(name))
         fresh.replace(out / f"{name}.glb")

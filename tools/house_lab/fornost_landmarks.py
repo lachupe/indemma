@@ -81,16 +81,6 @@ def arnor_square_pedestal() -> MeshBuilder:
     return mesh
 
 
-def gatehouse_murder_grate() -> MeshBuilder:
-    mesh = MeshBuilder()
-    _box(mesh, -1.20, 0.0, -0.50, 1.20, 0.024, 0.50, STONE_DARK)
-    for x in (-0.95, -0.48, 0.0, 0.48, 0.95):
-        _box(mesh, x - 0.05, 0.024, -0.44, x + 0.05, 0.036, 0.44, IRON)
-    for z in (-0.42, 0.0, 0.42):
-        _box(mesh, -1.14, 0.024, z - 0.05, 1.14, 0.036, z + 0.05, IRON)
-    return mesh
-
-
 def sanctuary_chandelier() -> MeshBuilder:
     mesh = MeshBuilder()
     _frustum(mesh, 0.0, 0.0, 0.25, 1.54, 0.04, 0.04, GOLD, 8)
@@ -135,7 +125,6 @@ def palace_marble_scaffold() -> MeshBuilder:
 PARTS = {
     "library-portico-steps": library_portico_steps,
     "arnor-square-pedestal": arnor_square_pedestal,
-    "murder-grate": gatehouse_murder_grate,
     "sanctuary-chandelier": sanctuary_chandelier,
     "arcade-materials-stack": arcade_materials_stack,
     "palace-marble-scaffold": palace_marble_scaffold,

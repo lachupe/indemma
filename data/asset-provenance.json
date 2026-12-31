@@ -37352,7 +37352,7 @@
 			"source": "in-house (tools/house_lab/fornost_gatehouse.py)",
 			"license": "project",
 			"imported": "assets/house_parts/fornost_gatehouse",
-			"note": "What stands over the gate of Fornost (17857): the oil pot on its axis (FIX.2476)"
+			"note": "What stands over the gate of Fornost (17857): the oil pot on its axis (FIX.2476) and the barred opening with the picture of the passage below (MAPEDIT.1842; the picture by tools/blender/gate_glimpse.py)"
 		},
 		{
 			"id": "textured-props-1230",

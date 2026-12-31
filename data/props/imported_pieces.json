@@ -16865,17 +16865,8 @@
 		"fornost_washing_over_road_b": {"stand_in": "block", "path": "res://assets/house_parts/fornost_laundry/washing-over-the-road-b.glb", "width": 15.9169, "depth": 1.6325, "height": 2.2228, "centre": false, "kit": "fornost-laundry-1231", "item": 2, "what": "a second rope of washing over Short Street: tunics, shirts, a sheet, a striped blanket and hose in the wind (3923)"},
 		"fornost_washing_house_front": {"stand_in": "block", "path": "res://assets/house_parts/fornost_laundry/washing-between-houses.glb", "width": 5.8053, "depth": 1.6222, "height": 1.3892, "centre": false, "kit": "fornost-laundry-1231", "item": 3, "what": "a short rope of washing on two iron stays before a house front of Short Street (3923)"},
 		"fornost_oil_pot": {"stand_in": "block", "path": "res://assets/house_parts/fornost_gatehouse/oil-pot-on-its-axis.glb", "width": 2.78, "depth": 2.2505, "height": 2.4925, "centre": false, "kit": "fornost-gatehouse-1231", "item": 1, "what": "a great iron oil pot that tips on its axis between two trestles, chained to a winch with cranks and a ratchet, in Above the Gate of Fornost (17857)"},
-		"fornost_murder_grate": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/murder-grate.glb",
-			"width": 2.4,
-			"depth": 1.0,
-			"height": 0.036,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 7,
-			"what": "flat recessed iron murder-hole grate strip in the floor of Above the Gate of Fornost (17857)"
-		},
+		"fornost_barred_opening": {"stand_in": "block", "path": "res://assets/house_parts/fornost_gatehouse/barred-opening.glb", "width": 2.54, "depth": 1.3581, "height": 0.1699, "centre": false, "kit": "fornost-gatehouse-1231", "item": 2, "what": "a barred opening in the floor within a curb of dressed stone, in Above the Gate of Fornost (17857)"},
+		"fornost_passage_below": {"stand_in": "block", "path": "res://assets/house_parts/fornost_gatehouse/passage-below.glb", "width": 2.2, "depth": 1.0, "height": 0.024, "centre": false, "kit": "fornost-gatehouse-1231", "item": 3, "what": "the sheet at the bottom of the barred opening over the gate of Fornost: the cobbled passage between gate and portcullis seen from above by torchlight (17857)"},
 		"fornost_sanctuary_chandelier": {
 			"stand_in": "item",
 			"path": "res://assets/house_parts/fornost_landmarks/sanctuary-chandelier.glb",
