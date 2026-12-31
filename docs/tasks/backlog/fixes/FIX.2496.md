@@ -10,6 +10,7 @@ verification: {"visual": "Player and opening door clear the eave on the approach
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Clip actual exterior roof hulls against each approach. Compare thresholds, openings, plinths and roof extents. Include thatch 101801 and hood 104817."
 deep_check: "Confirm signed rise and terrain on both sides, concealed fronts before and after discovery, full cutaway and roof joins on the matching build."
+track: "House kit"
 ---
 
 # FIX.2496 — Keep country house eaves above the entrance walk without revealing hidden doors
