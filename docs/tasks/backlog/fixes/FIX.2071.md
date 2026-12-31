@@ -5,12 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "loose things of cave rooms stand out of the rock"}
 topic_plan: "self"
 fast_check: "prop_amounts_smoke"
 deep_check: "landing gate"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/loose-things-1231"
+worktree: "mume3d-bf-2377"
+stage_note: "cause in tucked_slot; runs on the rented machine"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/loose-things-1231", "started": "2026-12-31T08:59:04Z"}
 ---
 
 # FIX.2071 — Loose cave furniture (pots, crates, stones, stumps) stands inside the solid rock, unseen
