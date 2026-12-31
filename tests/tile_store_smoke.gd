@@ -58,7 +58,7 @@ static func shell_file(raw: PackedByteArray, fields: PackedByteArray, magic: Str
 	var tile: PackedByteArray = raw.compress(FileAccess.COMPRESSION_ZSTD)
 	var block: PackedByteArray = fields.compress(FileAccess.COMPRESSION_ZSTD)
 	var header: Dictionary = {"tile": 128.0, "materials": ["cave|floor", "cave|walls"], "layers": ["", "ice", "hewn"], "formations": [],
-		"frames": {"space:a": {"rock": "6a6058", "rooms": ["7"], "halls": {}, "doors": {}, "storeys": {"0": {"0,0": [0, tile.size(), raw.size()]}},
+		"frames": {"space:a": {"rock": "6a6058", "rooms": ["7"], "open": ["7:north"], "under_open": ["8"], "halls": {}, "doors": {}, "storeys": {"0": {"0,0": [0, tile.size(), raw.size()]}},
 		"formations": {}, "secrets": {}, "fields": [tile.size(), block.size(), fields.size()]}}}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
 	var out: PackedByteArray = magic.to_ascii_buffer()
@@ -245,7 +245,46 @@ func inline_shell_reads_are_made_once(file: TileStore) -> void:
 	fill.fill_now()
 	check(fill.ready() and fill.shells_made == 1 and fill.shell_meshes("space:a|0|0,0").size() == 2, "inline shell reads also make the tile's meshes")
 
+func parapet_stands_on_its_line() -> void:
+	var line := PackedVector3Array([Vector3(0.0, 9.0, 2.0), Vector3(4.0, 9.0, 2.0), Vector3(7.0, 8.7, 2.0)])
+	var posts: PackedVector3Array = CaveShellDraw.parapet_posts(line)
+	check(posts.size() > 2 and posts[0].is_equal_approx(line[0]) and posts[-1].is_equal_approx(line[2]), "a parapet's posts run from end to end of its line")
+	for at: int in posts.size() - 1:
+		check(posts[at].distance_to(posts[at + 1]) <= CaveShellDraw.PARAPET_BAY + 0.001, "no bay is wider than told")
+	var post := AABB(Vector3(-0.25, 0.0, -0.25), Vector3(0.5, 1.16, 0.5))
+	var coping := AABB(Vector3(-0.5, -0.55, -0.16), Vector3(1.0, 0.68, 0.32))
+	var stones: Array[Transform3D] = []
+	var copings: Array[Transform3D] = []
+	CaveShellDraw.parapet_places(line, post, coping, stones, copings)
+	check(copings.size() == posts.size() - 1 and stones.size() == posts.size() * 2 - 1, "a coping a bay, a post between bays and a baluster in each")
+	var first: AABB = stones[0] * post
+	check(is_equal_approx(first.position.y, 9.0) and is_equal_approx(first.end.y, 9.0 + CaveShellDraw.PARAPET_HIGH), "a post stands on the floor, as high as told")
+	var rail: AABB = copings[0] * coping
+	check(is_equal_approx(rail.end.y, 9.0 + CaveShellDraw.PARAPET_HIGH) and rail.position.y > 9.5, "the coping tops it and the bay under it is open")
+	check(rail.size.x > (stones[2] * post).size.x * 4.0, "the parapet is pierced: its balusters fill little of a bay")
+
+func pool_lies_level_and_faces_up() -> void:
+	var ring := PackedVector3Array([Vector3(2.0, -0.6, 0.0), Vector3(0.0, -0.6, -1.0), Vector3(-2.0, -0.6, 0.0), Vector3(0.0, -0.6, 1.0)])
+	var points: PackedVector3Array = CaveShellDraw.pool_face(ring).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	check_eq(points.size(), ring.size() * 3, "a pool's face is a fan over its ring")
+	for at: int in ring.size():
+		var a: Vector3 = points[at * 3]
+		check(is_equal_approx(a.y, -0.6) and Plane(a, points[at * 3 + 1], points[at * 3 + 2]).normal.y > 0.99, "level, its front up")
+
+func a_pool_stands_at_its_place_on_arrival() -> void:
+	var store := TileStore.new()
+	store.frames = {"space:a": {"storeys": {}, "pools": {"0": [[[2.0, -0.6, 0.0], [0.0, -0.6, -1.0], [-2.0, -0.6, 0.0]]]}}}
+	var draw := CaveShellDraw.new()
+	draw.follow(store, "space:a", [0], Vector3i(3, -2, 1), Vector3.ZERO, null)
+	var water := draw.get_node_or_null("Pools_0") as Node3D
+	check(water != null and water.visible and water.position.is_equal_approx(Vector3(-3.0 * Grid.SIZE, -Grid.LEVEL_HEIGHT, -2.0 * Grid.SIZE)),
+		"a pool stands at its frame's place from the first follow")
+	draw.free()
+
 func run() -> void:
+	parapet_stands_on_its_line()
+	pool_lies_level_and_faces_up()
+	a_pool_stands_at_its_place_on_arrival()
 	var errors := Errors.new()
 	OS.add_logger(errors)
 	var folder: String = ProjectSettings.globalize_path(test_path("tile_store"))
@@ -256,6 +295,9 @@ func run() -> void:
 	var file: TileStore = TileStore.read(path)
 	var row: Array = file.frames["space:a"]["storeys"]["0"]["0,0"]
 	check(file.owns("7"), "the header names its room")
+	check(file.opens_into("7", Grid.SIDES.find("north")) and not file.opens_into("7", Grid.SIDES.find("south")) and not file.opens_into("8", Grid.SIDES.find("north")),
+		"the header names the side of a room that is open to a hall below")
+	check(file.stands_under_open("8") and not file.stands_under_open("7"), "the header names the room under a recess that is open above")
 	check_eq(batches(file, row).size(), 1, "a whole tile reads as its one batch")
 	check(CaveRoomField.in_shell(file, "7") != null, "a 3 by 3 room map reads")
 	check_eq(file.look_of("space:a"), "6a6058", "a frame's look is its rock colour")
@@ -295,6 +337,7 @@ func run() -> void:
 	var walls := MapCatalogue.new()
 	walls.set_meta(&"cave_shells", file)
 	check_eq(CaveRoomField.of_room(walls, "7").stretch, Vector2.ONE, "a shell room of a cell's size has its field at size one")
+	check(StoreyRead.open_overhead(walls, "8") and not StoreyRead.open_overhead(walls, "7"), "a room under a recess that is open above has no ceiling of its own")
 	walls.layout.rects.sizes["7"] = Vector2(0.75, 1.5)
 	check_eq(CaveRoomField.of_room(walls, "7").stretch, Vector2(0.75, 1.5), "a resized room's field has its own size")
 	check(RockMass.shell_face(walls, "8") == null, "a room outside the shell has no shell face")

@@ -107,7 +107,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 	site.relief_scale = facts.relief_scale
 	var vertical: Array[String] = []
 	var anchors: Dictionary = anchors_of(catalogue, overlay, room, vertical)
-	site.kept_clear = KeptClear.of(catalogue, room, site.miniature, vertical, anchors)
+	site.kept_clear = KeptClear.of(catalogue, room, site.miniature, vertical, anchors, TypedRead.arr(site.patch, "hand"))
 	site.wells = KeptClear.wells(vertical, anchors, site.kept_clear)
 	var zone: Dictionary = PlayZone.of(catalogue, room)
 	site.play_area = play_area_of(catalogue, room, zone, anchors, site.roads, site.terrain, all_sides)
@@ -166,6 +166,8 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 		"falloff": side_facts(site.side_edge), "light": kit_light}
 	if site.land or sample_faces:
 		site.input["placed"] = placed
+	if not site.keep_outs.flets.is_empty():
+		site.input["flets"] = site.keep_outs.flets
 	if not site.words.is_empty():
 		site.input["brush"] = [TerrainPlacing.brush_look(site.words), TerrainPlacing.brush_amount(site.words)]
 	return site

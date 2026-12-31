@@ -21,6 +21,10 @@ func run() -> void:
 	check_costs()
 	check_small_request()
 	check_memory()
+	check_slow_round()
+	check_yielding()
+	check_tight_card()
+	check_steady_view()
 	check_whole()
 	var source := Image.create_empty(2048, 1024, true, Image.FORMAT_RGBA8)
 	stream = Stream.new()
@@ -475,6 +479,97 @@ func check_costs() -> void:
 	check(sample.memory.high_extra == (2048 * 1024 + 1024 * 512) * 4, "High counts the actual two mip levels over Medium")
 	sample.advance(5000, 0, Stream.UPLOAD_MOST_USEC)
 	check(sample.memory.high_extra == 0, "expired detail releases the charge")
+
+func check_slow_round() -> void:
+	stream = Stream.new()
+	stream.quality = "high"
+	var shown: ImageTexture = picture(512)
+	stream.watching.append(1)
+	stream.scenery_round.turn(0)
+	stream.request(shown, 100)
+	stream.advance(100, 0, Stream.UPLOAD_MOST_USEC)
+	check(detail_of(shown).promoted, "a picture in view sharpens")
+	stream.advance(9000, 0, Stream.UPLOAD_MOST_USEC)
+	check(detail_of(shown).promoted, "a slow look round the place drops no picture it has not come back to")
+	stream.scenery_round.turn(9000)
+	stream.advance(9001, 0, Stream.UPLOAD_MOST_USEC)
+	check(detail_of(shown).promoted, "the round it was seen in does not count against it")
+	stream.scenery_round.turn(18000)
+	stream.advance(18001, 0, Stream.UPLOAD_MOST_USEC)
+	check(not detail_of(shown).promoted, "a whole round without it lets it go")
+
+func check_yielding() -> void:
+	stream = Stream.new()
+	stream.quality = "high"
+	var kept: ImageTexture = picture(512)
+	var away: ImageTexture = picture(512)
+	stream.request(kept, 100)
+	stream.advance(100, 0, Stream.UPLOAD_MOST_USEC)
+	stream.request(away, 101)
+	stream.advance(101, 0, Stream.UPLOAD_MOST_USEC)
+	stream.request(kept, 6000)
+	stream.advance(6000, stream.memory.target, Stream.UPLOAD_MOST_USEC)
+	check(detail_of(kept).promoted and not detail_of(away).promoted, "what is out of sight makes room before what is shown")
+	stream.advance(6001, stream.memory.target, Stream.UPLOAD_MOST_USEC)
+	check(not detail_of(kept).promoted, "a full card still drops a shown picture")
+	stream.request(kept, 6002)
+	stream.advance(6002, stream.memory.target - (4 << 20), Stream.UPLOAD_MOST_USEC)
+	check(not detail_of(kept).promoted, "it does not come straight back on a sliver of room")
+	stream.advance(6003, stream.memory.target - (256 << 20), Stream.UPLOAD_MOST_USEC)
+	check(detail_of(kept).promoted, "it comes back when there is real room")
+
+func check_tight_card() -> void:
+	stream = Stream.new()
+	stream.quality = "high"
+	var shown: ImageTexture = picture(512)
+	var sliver: int = stream.memory.target - (4 << 20)
+	stream.request(shown, 0)
+	stream.advance(0, 0, Stream.UPLOAD_MOST_USEC)
+	var waits: Array[int] = []
+	var now: int = 0
+	for turn: int in 6:
+		stream.request(shown, now)
+		stream.advance(now, stream.memory.target, Stream.UPLOAD_MOST_USEC)
+		check(not detail_of(shown).promoted, "a full card takes the shown picture down")
+		var left: int = now
+		while not detail_of(shown).promoted and now - left < 600000:
+			now += 250
+			stream.request(shown, now)
+			stream.advance(now, sliver, Stream.UPLOAD_MOST_USEC)
+		waits.append(now - left)
+	check(detail_of(shown).promoted, "a picture in view sharpens again though the card stays tight")
+	check(waits[0] >= 1000 and waits[0] <= 30000, "its first wait is short and still a wait: %d ms" % waits[0])
+	check(waits[5] > waits[0], "a picture that keeps being taken down waits longer, so it does not flicker")
+	check(waits.max() <= 180000, "and never for good: %d ms" % waits.max())
+	stream.advance(now + Stream.HOLD_MS + 1, 0, Stream.UPLOAD_MOST_USEC)
+	check(not detail_of(shown).promoted, "looked away from, it goes")
+	now += Stream.HOLD_MS + 2
+	stream.request(shown, now)
+	stream.advance(now, sliver, Stream.UPLOAD_MOST_USEC)
+	check(detail_of(shown).promoted, "and comes back at once at the next look")
+
+class TimedStream extends Stream:
+	func lapsed(detail: Detail, now: int) -> bool:
+		return now - detail.seen > HOLD_MS
+
+func drops_in_a_steady_view(over: Stream, round_ms: int) -> int:
+	stream = over
+	stream.quality = "high"
+	var shown: Array[ImageTexture] = [picture(512), picture(512), picture(512)]
+	stream.watching.append(1)
+	for now: int in range(0, round_ms * 5, 100):
+		if now % round_ms == 0:
+			stream.scenery_round.turn(now)
+		for index: int in shown.size():
+			if now % round_ms == index * 100:
+				stream.request(shown[index], now)
+		stream.advance(now, 0, Stream.UPLOAD_MOST_USEC)
+	return stream.downgrades
+
+func check_steady_view() -> void:
+	check(drops_in_a_steady_view(TimedStream.new(), 9000) >= 9, "a hold by the clock alone takes every picture down and up at each slow round")
+	for round_ms: int in [1000, 9000, 30000]:
+		check(drops_in_a_steady_view(Stream.new(), round_ms) == 0, "what stays in view keeps its look when a round takes %d ms" % round_ms)
 
 func check_small_request() -> void:
 	for character: bool in [true, false]:

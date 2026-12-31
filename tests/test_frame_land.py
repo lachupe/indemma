@@ -712,7 +712,9 @@ class Rock(unittest.TestCase):
         rows = {"22": row(0, 0, 0, terrain="WATER", water="river"), "23": row(1, 0, 0, 1.2, terrain="CITY")}
         land = fl.make(rows)
         self.assertEqual(len(land.bodies), 1)
-        self.assertTrue(np.all(land.water[mask(land, rows["22"])] != 0))
+        self.assertTrue(land.wet_middle(rows["22"]))
+        self.assertLess(land.bodies[0]["level"], 0.0)
+        self.assertTrue(np.any(land.water[mask(land, rows["22"])] == 0))
         self.assertTrue(np.all(land.water[mask(land, rows["23"])] == 0))
 
     def test_underground_room_is_left_to_rock(self):
@@ -1068,6 +1070,18 @@ class SideGround(unittest.TestCase):
         ground = sf.flat_ground(here, 0, land, 0)
         far = ground.fine[0, -1]
         self.assertAlmostEqual(float(far), float(land.at_points(ground.west, ground.north, ground.fine.shape)[0, -1]), places=3)
+
+    def test_the_sides_of_a_stream_stand_on_its_drawn_bank(self):
+        rows = {"30": row(0, 0, 0, terrain="WATER", water="river"), "31": row(0, 1, 0, terrain="WATER", water="river"), "32": row(1, 0, 0), "33": row(6, 0, 2)}
+        land = fl.make(rows, {rid: {"name": "A Small Stream", "text": ""} for rid in ("30", "31")})
+        here = {rid: {"rect": shell_rock.lattice_rect(rows[rid]), "floor": 0.0} for rid in ("30", "31", "32")}
+        ground = sf.flat_ground(here, 0, land, 0)
+        at, _ = ground.per_room["30"]
+        lies, wet = land.at_points(ground.west, ground.north, ground.fine.shape), land.water_points(ground.west, ground.north, ground.fine.shape)
+        self.assertTrue(np.allclose(ground.fine[at], lies[at], atol=1e-3))
+        self.assertTrue(wet[at].any() and np.array_equal(ground.closed[at] > 0, wet[at]))
+        dry, _ = ground.per_room["32"]
+        self.assertTrue(np.allclose(ground.fine[dry], 0.0, atol=0.05))
 
 
 if __name__ == "__main__":

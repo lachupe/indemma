@@ -6,10 +6,7 @@ extends "res://tests/test_support.gd"
 # folder drawn by nothing.
 #
 # Without a map:
-# - the orcs' wall kit (WallKitRule `orcish`, `orcish_hewn`): its pieces are installed, the hacked wall stands in for
-#   the cave kit's in natural rock, its variants are the Red Eye wall and the shored one, its doorway leaves the
-#   dwarven doorway's opening and its own iron leaf hangs there; a defiled dwarven hall has three more spoiled walls,
-#   a daubed doorway and a pillar wound with chain, and hangs the orcs' leaf on a door named for iron;
+# - the orcs' wall kit is still the rule's answer for what orcs built;
 # - the props: a barricade 3.6 long, the archway of skulls 3.4 high with a way under it a figure passes.
 #
 # With --map, under the shipped layers: how many rooms wear each kit and stand each prop (printed; held to a floor,
@@ -25,6 +22,8 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
 	check_kits()
+	check_orc_pieces()
+	check_bare_backs()
 	check_props()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
@@ -36,52 +35,67 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func check_kits() -> void:
-	var hewn_wall: Mesh = CaveKit.mesh("wall", WallKits.base("orcish_hewn"), "orcish_hewn")
-	var cave_wall: Mesh = CaveKit.mesh("wall", "natural")
-	for kit: String in ["orcish", "orcish_hewn"]:
+	check(WallKitRule.kit_for("orcish", "", "natural", true) == "orcish" and WallKitRule.kit_for("orcish", "", "worked", true, "", "hewn_rock") == "orcish_hewn",
+		"and is worn by what orcs built: natural rock, and worked stone said to be hewn")
+
+func check_orc_pieces() -> void:
+	for kit: String in ["orc_stone", "orc_rock", "orc_logs"]:
 		var family: String = WallKits.base(kit)
 		for piece: String in ["wall", "wall_half", "wall_detail", "gate"]:
 			var own: Mesh = CaveKit.mesh(piece, family, kit)
-			check(own != null and CaveKit.kit_of(own) in ["orcish", "orcish_hewn"], "%s has its own %s" % [kit, piece])
-		var seen: Dictionary = {}
-		for n: int in range(300):
-			seen[WallKits.variant(kit, "wall_detail", "e%d:+:%.1f" % [n, float(n % 4) * 4.0 - 6.0])] = true
-		check(seen.has("orcish/wall-eye") and seen.has("orcish/wall-shored") and seen.has(WallKits.PLAIN),
-			"%s's varied walls: the Red Eye, the shored one, and plain: %s" % [kit, seen.keys()])
+			check(own != null and CaveKit.kit_of(own) == kit, "%s has its own %s" % [kit, piece])
+		check(CaveKit.mesh("wall_detail", family, kit) != CaveKit.mesh("wall", family, kit), "%s's detailed wall is not its plain one" % kit)
 		var leaf: WallKits.Leaf = WallKits.leaf_of(kit, "irondoor")
 		var clear: Vector3 = DoorwayOpenings.clear(WallKits.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
-		check(leaf != null and leaf.path.ends_with("orcish/door-leaf.glb") and CaveKit.kit_leaf(kit) != null, "%s hangs the orcs' iron leaf" % kit)
-		check(leaf != null and leaf.size.x <= clear.x * 2.0 and leaf.size.y <= clear.y, "which passes its doorway's opening: %s in %s" % [leaf.size if leaf != null else Vector3.ZERO, clear])
-	check(CaveKit.mesh("wall", "natural", "orcish") != cave_wall and CaveKit.family_of(CaveKit.mesh("wall", "natural", "orcish")) == "natural",
-		"The hacked wall stands in for the cave kit's boulders")
-	check(CaveKit.kit_of(hewn_wall) == "orcish_hewn" and CaveKit.kit_of(CaveKit.mesh("wall", "natural", "orcish")) == "orcish",
+		check(leaf != null and leaf.path.ends_with("orc_camp/door-leaf.glb") and CaveKit.kit_leaf(kit) != null, "%s hangs the orcs' leaf" % kit)
+		check(leaf != null and leaf.size.x <= clear.x * 2.0 and leaf.size.y <= clear.y,
+			"which passes its doorway's opening: %s in %s" % [leaf.size if leaf != null else Vector3.ZERO, clear])
+	var cave_wall: Mesh = CaveKit.mesh("wall", "natural")
+	var hacked: Mesh = CaveKit.mesh("wall", "natural", "orc_rock")
+	check(hacked != null and hacked != cave_wall and CaveKit.kit_of(hacked) == "orc_rock" and CaveKit.family_of(hacked) == "natural",
+		"The orcs' wall stands in for the cave's in natural rock")
+	check(CaveKit.mesh("wall", "worked", "orc_rock") == hacked and CaveKit.mesh("gate_rock", "natural", "orc_rock") == CaveKit.mesh("gate_rock", "natural"),
+		"and in worked stone, and a cave's mouth stays the cave's")
+	check(CaveKit.kit_of(CaveKit.mesh("wall", "worked", "orc_stone")) == "orc_stone" and CaveKit.kit_of(hacked) == "orc_rock",
 		"one file, two kits: each kit's piece is told as its own, whichever loaded first")
-	check(WallKitRule.kit_for("orcish", "", "natural", true) == "orcish" and WallKitRule.kit_for("orcish", "", "worked", true, "", "hewn_rock") == "orcish_hewn",
-		"and is worn by what orcs built: natural rock, and worked stone said to be hewn")
-	# The defiled dwarven hall.
-	var walls: Dictionary = {}
-	var gates: Dictionary = {}
-	var pillars: Dictionary = {}
-	for n: int in range(300):
-		walls[WallKits.variant("dwarven_defiled", "wall_detail", "e%d:+:%.1f" % [n, float(n % 4) * 4.0 - 6.0])] = true
-		gates[WallKits.variant("dwarven_defiled", "gate", "edge%d" % n)] = true
-		pillars[CaveKit.mesh("pillar", "worked", "dwarven_defiled", "room%d" % n)] = true
-	for file: String in ["dwarven_defiled/wall-frieze", "dwarven_defiled/wall-niche", "dwarven_defiled/wall-chains"]:
-		check(walls.has(file) and ResourceLoader.exists(WallKits.kit_path(file)), "A defiled hall has the wall %s" % file)
-	check(gates.has("dwarven/gate") and gates.has("dwarven_defiled/gate") and gates.size() == 2, "its doorways are whole or daubed: %s" % [gates.keys()])
-	var pillar_files: Dictionary = {}
-	for n: int in range(300):
-		pillar_files[WallKits.variant("dwarven_defiled", "pillar", "room%d" % n)] = true
-	var told: bool = pillars.keys().all(func(found: Mesh) -> bool: return CaveKit.kit_of(found) == "dwarven_defiled" and CaveKit.piece_of(found) == "pillar")
-	check(pillars.size() == 2 and pillar_files.has("dwarven/pillar") and pillar_files.has("dwarven_defiled/pillar") and told,
-		"and its pillars the dwarven one or the one wound with chain, by the room: %d, %s" % [pillars.size(), pillar_files.keys()])
-	var iron: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "irondoor")
-	var stone: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "stonedoor")
-	var plain: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "door")
-	check(iron != null and iron.path.ends_with("orcish/door-leaf.glb") and stone != null and stone.path.ends_with("dwarven/door-leaf.glb")
-		and plain != null and plain.path.ends_with("dwarven/door-leaf-iron.glb"),
-		"A defiled hall's iron door is the orcs' leaf, its stone door the slab, any other the iron-bound oak")
-	check(WallKits.leaf_of("dwarven", "irondoor").path.ends_with("dwarven/door-leaf-iron.glb"), "A kept hall's iron door stays the dwarves'")
+
+func check_bare_backs() -> void:
+	for file: String in ["bay-stone", "bay-stone-half", "bay-stone-slit", "bay-logs", "bay-logs-half", "bay-logs-mended", "bay-hide", "bay-hide-half"]:
+		var scene: Node = (load(WallKits.kit_path("../house_parts/orc_camp/" + file)) as PackedScene).instantiate()
+		var mesh: Mesh = (scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		scene.free()
+		var arrays: Array = mesh.surface_get_arrays(0)
+		var places: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var texels: Dictionary[Vector2, bool] = {}
+		var backs: int = 0
+		for at: int in range(0, indices.size(), 3):
+			var a: Vector3 = places[indices[at]]
+			var normal: Vector3 = (places[indices[at + 2]] - a).cross(places[indices[at + 1]] - a).normalized()
+			if normal.z > 0.9:
+				backs += 1
+				for corner: int in range(3):
+					texels[uvs[indices[at + corner]].snapped(Vector2.ONE * 0.001)] = true
+		check(backs > 0 and texels.size() == 1, "%s's back is bare: %d faces from %d texels" % [file, backs, texels.size()])
+
+func hung_orc_leaves(map_path: String) -> PackedStringArray:
+	var drawn: MapCatalogue = open_baked_map(map_path).catalogue
+	var found: PackedStringArray = []
+	var rows: Dictionary = WayRecords.sides(drawn)
+	for key: String in rows:
+		var row: Dictionary = rows[key]
+		var per_face: Dictionary = TypedRead.dict(TypedRead.dict(row, "leaf"), "per_face")
+		for f: String in per_face:
+			if not TypedRead.text(TypedRead.dict(TypedRead.dict(per_face, f), "model"), "file").ends_with("orc_camp/door-leaf.glb"):
+				continue
+			var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), f)
+			var room: String = TypedRead.text(face, "room")
+			if not TypedRead.text(BakedRooms.kit(drawn, room), "kit") in ORC_WALLS:
+				continue
+			var direction: String = TypedRead.text(face, "dir")
+			found.append("%s %s %s (%s)" % [room, drawn.room_table.name_of(room), direction, MapPresentation.door_name(drawn, room, direction)])
+	return found
 
 func box_of(holder: Node3D) -> AABB:
 	var box := AABB()
@@ -223,6 +237,8 @@ const ORC_LOOKS: Array = [["campfire", ["orc_firepit"], 1.7, 1.6], ["bed", ["orc
 	["chest", ["orc_junk_heap"], 1.6, 0.8], ["table", ["orc_table"], 2.0, 0.9],
 	["bunk", ["orc_bunks"], 2.0, 1.85], ["chair", ["orc_stool"], 0.7, 0.65]]
 
+const ORC_WALLS: Array[String] = ["orc_stone", "orc_rock", "orc_logs", "orc_hides"]
+
 ## The floors under the shipped layers on adra.xml of 2026-10-08, a little under what was counted (the map grows).
 ## 2026-10-09: the place readings say many orc rooms were cut by hand (`masonry: hewn`), which wear the hacked kit:
 ## orcish 162 to about 130, orcish_hewn 26 to about 140.
@@ -238,7 +254,7 @@ func check_map(map_path: String) -> void:
 	var by_region: Dictionary = {}
 	var barricades: PackedStringArray = []
 	var skull_arches: PackedStringArray = []
-	var orc_leaves: PackedStringArray = []
+	var orc_leaves: PackedStringArray = hung_orc_leaves(map_path)
 	var living: int = 0
 	var outer_rooms: Dictionary = {}
 	var looks: Dictionary = {}
@@ -256,12 +272,6 @@ func check_map(map_path: String) -> void:
 			wearing[kit] = int(wearing.get(kit, 0)) + 1
 			var where: String = "%s/%s" % [kit, result.overlay.region_of(map, id)]
 			by_region[where] = int(by_region.get(where, 0)) + 1
-			for direction: String in map.exits_of(id):
-				var called: String = MapPresentation.door_name(map, id, direction)
-				var leaf: WallKits.Leaf = WallKits.leaf_of(kit, called) if not called.is_empty() else null
-				var a_door: bool = direction in ["north", "east", "south", "west"] and (called.contains("door") or called.contains("gate") or called.contains("eye"))
-				if a_door and leaf != null and leaf.path.ends_with("orcish/door-leaf.glb"):
-					orc_leaves.append("%s %s (%s)" % [label, direction, called])
 		var said: Variant = patch.get("materials")
 		if said is Dictionary and str(said.get("culture", "")) == "orcish" and str(said.get("walls", "")) == "living_rock":
 			living += 1
@@ -290,6 +300,7 @@ func check_map(map_path: String) -> void:
 	print("orcish set: %d doors hang the orcs' leaf: %s" % [orc_leaves.size(), orc_leaves])
 	for kit: String in KIT_FLOORS:
 		check(int(wearing.get(kit, 0)) >= int(KIT_FLOORS[kit]), "At least %d rooms wear %s: %d" % [KIT_FLOORS[kit], kit, int(wearing.get(kit, 0))])
-	check(orc_leaves.size() >= 5, "Doors of orc holds hang the orcs' iron leaf: %d" % orc_leaves.size())
+	check(orc_leaves.size() >= 5, "Doors of orc holds hang the orcs' leaf: %d" % orc_leaves.size())
 	for hung: String in orc_leaves:
-		check(not hung.contains("wood") and not hung.contains("board") and not hung.contains("rock"), "but no door said to be of wood or rock: %s" % hung)
+		var called: String = hung.get_slice("(", hung.get_slice_count("(") - 1)
+		check(not called.contains("rock"), "but no door said to be of rock: %s" % hung)

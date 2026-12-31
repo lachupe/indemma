@@ -135,6 +135,50 @@ class BedUnderDeck(unittest.TestCase):
         self.assertTrue((fine == before).all())
 
 
+class OwnStream(unittest.TestCase):
+    """120627 Old Thickets: a bridge "crossing over a gushing stream" whose planned river was lost whole stood over a dry trench."""
+
+    BOX = types.MappingProxyType({"west": 0, "north": 0})
+    PLATES = types.MappingProxyType({"7": {"kind": "bridge", "f": 6.0, "c": [5.0, -5.0], "along": "x"},
+                                     "9": {"kind": "land", "f": 6.0, "c": [6.0, -5.0]}})
+
+    def laid(self, change=None, plates=None):
+        fine = np.full((120, 120), 5.0, np.float16)
+        final = np.zeros(fine.shape, np.int32)
+        j0, j1, i0, i1 = BU._cell_points(self.PLATES["7"], self.BOX, 8, fine.shape)
+        bed = np.zeros(fine.shape, bool)
+        bed[j0:j1 + 10, i0 + 3:i0 + 5] = True
+        fine[bed] = 0.0
+        doc = {"reaches": [{"id": 1, "level": 1.9, "course": "GB.7", "points": 0}, {"id": 2, "level": 0.4, "course": "GB.7", "points": 0},
+                           {"id": 3, "level": 0.4, "course": "RV.1", "points": 0}]}
+        if change:
+            change(fine, final, bed)
+        return BU.wet_own_streams(fine, final, self.BOX, dict(plates or self.PLATES), doc), final, fine, bed, doc
+
+    def test_the_lost_stream_stands_in_the_whole_of_its_bed(self):
+        out, final, fine, bed, doc = self.laid()
+        self.assertEqual(out, {"7": int(bed.sum())})
+        self.assertTrue((final[bed] == 2).all() and not (final[~bed] > 0).any())
+        js, is_ = np.nonzero(bed)
+        self.assertEqual(doc["reaches"][1]["bbox"], [is_.min(), js.min(), is_.max(), js.max()])
+
+    def test_a_stream_that_is_there_is_left(self):
+        out, final, _, _, _ = self.laid(lambda fine, final, bed: final.__setitem__((60, 60), 1))
+        self.assertEqual((out, int((final > 0).sum())), ({}, 1))
+
+    def test_a_bed_that_runs_out_or_meets_other_water_stays_dry(self):
+        def runs_out(fine, final, bed):
+            fine[:, np.nonzero(bed.any(axis=0))[0]] = 0.0
+
+        def meets(fine, final, bed):
+            final[np.nonzero(bed.any(axis=1))[0][-1] + 1, np.nonzero(bed.any(axis=0))[0][0]] = 3
+        self.assertEqual(self.laid(runs_out)[0], {})
+        self.assertEqual(self.laid(meets)[0], {})
+
+    def test_no_other_room_is_flooded(self):
+        self.assertEqual(self.laid(plates={**self.PLATES, "9": {"kind": "land", "f": 0.0, "c": [5.0, -6.0]}})[0], {})
+
+
 class DryPoolUnderDeck(unittest.TestCase):
     BOX = types.MappingProxyType({"west": 0, "north": 0})
     PLATES = types.MappingProxyType({"7": {"kind": "bridge", "f": 4.7, "c": [5.0, -5.0], "part": [16.0, 16.0], "along": "x"},

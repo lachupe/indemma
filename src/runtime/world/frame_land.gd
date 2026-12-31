@@ -40,7 +40,6 @@ const DRY_SHARE: float = 0.4
 ## The soil's noise (soil_at()): its seed, and its frequency a window unit (patches some eight cells across).
 const SOIL_SEED: int = 231
 const SOIL_FREQUENCY: float = 0.008
-const BODY_LOOK: Dictionary = {"daylight": 1.0, "body": 1.0}
 
 ## The window coordinate of a point's left edge (column `i`) and top edge (row `j`).
 static func window_x(land: Dictionary, per: int, origin: Vector3i, i: int) -> float:
@@ -105,10 +104,14 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 		if cut_floor.has("banks"):
 			join_banks(corners, heights, kinds, waters, cut_floor["banks"], e, per, origin)
 	var levels := {}
+	var sheet_levels := {}
 	for body_info: Dictionary in e.get("bodies", []):
 		var id := int(body_info["id"])
-		if water_kind(e, id) == "river" and sheet_shown(e, id, shown, cut + lift):
-			levels[id] = water_level(e, id) - lift
+		if not sheet_shown(e, id, shown, cut + lift):
+			continue
+		sheet_levels[id] = water_level(e, id) - lift
+		if water_kind(e, id) == "river":
+			levels[id] = sheet_levels[id]
 	var cover := land.cover_plane(frame)
 	var masonry: Dictionary[int, Vector2] = {}
 	var shore := Shore.contour(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per, levels)
@@ -182,6 +185,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if w != 0 and sheet_shown(e, w, shown, cut + lift):
 				sheet_quad(sheets, w, water_level(e, w) - lift, x0, x1, z0, z1)
 			i = run
+	var treads := Shore.treads(verts, waters, wide, start, Grid.SIZE / per, TypedRead.arr(e, "bodies"), sheet_levels)
 	for j: int in range(deep):
 		for i: int in range(wide - 1):
 			var k: int = j * wide + i
@@ -266,13 +270,25 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if retaining != 0:
 				mark_masonry(masonry, verts, cols, begun, retaining, levels.get(retaining, lo))
 			i = run
+	for drop: Dictionary in Shore.falls(waters, kinds, wide, deep, levels):
+		var cell: Vector2i = drop["cell"]
+		var body_id: int = drop["body"]
+		var from_y: float = drop["from"]
+		var to_y: float = drop["to"]
+		var near := Vector2(window_x(e, per, origin, cell.x), window_z(e, per, origin, cell.y))
+		var past := Vector2(window_x(e, per, origin, cell.x + 1), window_z(e, per, origin, cell.y + 1))
+		if bool(drop["down"]):
+			sheet_patch(sheets, body_id, Vector3(near.x, from_y, past.y), Vector3(past.x, from_y, past.y), Vector3(past.x, to_y, past.y), Vector3(near.x, to_y, past.y))
+		else:
+			sheet_patch(sheets, body_id, Vector3(past.x, from_y, near.y), Vector3(past.x, to_y, near.y), Vector3(past.x, to_y, past.y), Vector3(past.x, from_y, past.y))
 	add_far(e, per, origin, border_profile(heights, kinds, waters, corners, beside, far, e, per, origin, blocked, floors), ground, bed, [verts, norms, cols],
 		sheets, shown, cut + lift, lift, voids)
 	var water: Dictionary = {}
 	for id: Variant in sheets:
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
 	var trees := grove_roots(e, per, origin, shown, land, frame, kinds, heights, beside)
-	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE, "trees": trees}
+	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE, "trees": trees,
+		"treads": treads}
 
 static func grove_roots(e: Dictionary, per: int, origin: Vector3i, shown: int, land: FrameLandFile, frame: StringName,
 		kinds: PackedByteArray, heights: PackedFloat32Array, corners: PackedFloat32Array) -> Dictionary[String, Array]:
@@ -1070,7 +1086,7 @@ static func water_level(e: Dictionary, id: int) -> float:
 	return 0.0
 
 static func body_look(e: Dictionary, id: int, map_origin: Vector2) -> Dictionary:
-	var look := BODY_LOOK.merged({"map_origin": map_origin})
+	var look := WaterShaders.BODY_LOOK.merged({"map_origin": map_origin})
 	for info: Dictionary in e.get("bodies", []):
 		if int(info["id"]) != id or info.get("kind") != "river" or not info.has("current"):
 			continue
@@ -1349,7 +1365,8 @@ static func meshes_of(made: Dictionary, reaches: Dictionary[int, Dictionary] = {
 		if reaches.has(id):
 			river.assign(reaches[id])
 		meshes[id] = mesh_of(made["water"][id], {}, river)
-	return {"ground": mesh_of(made["ground"], made["masonry"]), "water": meshes, "map_origin": made["map_origin"], "trees": TypedRead.dict(made, "trees")}
+	return {"ground": mesh_of(made["ground"], made["masonry"]), "water": meshes, "map_origin": made["map_origin"], "trees": TypedRead.dict(made, "trees"),
+		"treads": TypedRead.dict(made, "treads")}
 
 ## build_from()'s node under `parent`, where there is a land.
 static func add_to(parent: Node3D, made: Dictionary, file: FrameLandFile, frame: StringName, ground_material: Material) -> void:

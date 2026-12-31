@@ -104,11 +104,11 @@ class Build:
         return self.high + 0.14 * self.noise.at(x * 0.45 + 3, z * 0.45)
 
     def strip(self, side: str, material: str, colour: str, low, high, rough_out: float, deep: float = WALL, proud: float = 0.0, step: float = 0.75, batter: float = 0.0,
-              part: str = "wall", name: str = "", openings: list[Hole] | None = None) -> None:
+              part: str = "wall", name: str = "", openings: list[Hole] | None = None, span: tuple[float, float] | None = None) -> None:
         body, site = self.body, self.site
         length = body.wall(side)[0]
         holes = body.holes[side] if openings is None else openings
-        cuts = sorted({-length, length} | {hole.at + s * hole.wide / 2 for hole in holes for s in (-1, 1)})
+        cuts = sorted(set(span or (-length, length)) | {hole.at + s * hole.wide / 2 for hole in holes for s in (-1, 1)})
         shift = 7.3 * SIDES.index(side)
 
         def face(t: float, y: float) -> float:
@@ -161,17 +161,20 @@ class Build:
         for t in (left, right):
             site.pole(f"window/{side}/frame", body.on(side, t, low, 0.02), body.on(side, t, high, 0.02), 0.065)
 
-    def boards(self, side: str, low: float, head, lean: float = 0.035, name: str = "board", skip=lambda t: False, openings: list[Hole] | None = None) -> None:
+    def boards(self, side: str, low: float, head, lean: float = 0.035, name: str = "board", skip=lambda t: False, openings: list[Hole] | None = None,
+               span: tuple[float, float] | None = None) -> list[tuple[Hole, float, float, list[dict]]]:
         body, site = self.body, self.site
-        length, out = body.wall(side)[0], body.outward(side)
-        t = -length
+        out = body.outward(side)
+        t, end = span or (-body.wall(side)[0], body.wall(side)[0])
         holes = body.holes[side] if openings is None else openings
-        while t < length - 0.05:
-            wide = min(site.rng.uniform(0.2, 0.36), length - t)
+        clipped = []
+        while t < end - 0.05:
+            wide = min(site.rng.uniform(0.2, 0.36), end - t)
             middle = t + wide / 2
             t += wide
             hole = next((h for h in holes if abs(h.at - middle) < (h.wide + wide) / 2 - 0.04), None)
             spans = [(low, None)] if hole is None else [(low, hole.low - 0.05), (hole.high + 0.1, None)]
+            made = len(site.rows)
             for foot, stop in spans:
                 top = head(middle) + site.rng.uniform(-0.16, 0.06) if stop is None else stop
                 if top - foot < 0.15 or skip(middle):
@@ -179,6 +182,9 @@ class Build:
                 tilt = site.rng.uniform(-lean, lean) * min(1.0, top - foot)
                 site.board(f"{name}/{side}", body.on(side, middle - tilt, foot + site.rng.uniform(-0.06, 0.03), site.rng.uniform(0.0, 0.03)),
                            body.on(side, middle + tilt, top, site.rng.uniform(0.0, 0.04)), wide - 0.015, 0.05, out)
+            if hole is not None:
+                clipped.append((hole, t - wide, t, site.rows[made:]))
+        return clipped
 
     def patches(self, side: str, count: int) -> None:
         body, site = self.body, self.site

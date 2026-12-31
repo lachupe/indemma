@@ -41,7 +41,7 @@ from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_fallen, side_frame as fr, side_canopy as cn, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals
 from bake.planes import front_rules as bf
 from bake.shared import lexicon
-from bake.side_plan.side_hand import FACE_KINDS, MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs
+from bake.side_plan.side_hand import FACE_KINDS, MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, hand_open, strip_unfounded, sea_cliffs
 from bake.side_pieces import side_houses as sh, side_miniature
 from bake.side_pieces.hold_proofs import OPEN_HELD
 from bake.water import fall_cliff as fc
@@ -281,14 +281,23 @@ PLACE_KINDS = {"drystone_wall": 3.0, "hedgerow": 2.0, "fence": 2.0}
 
 NATURAL_SURROUND = words.pattern(r"forests?|woods?|woodlands?|trees?|hills?|mountains?|peaks?|cliffs?|crags?|rocks?|ridges?|slopes?|heights?|"
                                  r"valleys?|vale|river|waters?|lakes?|sea", words.MARSH_ALT, r"reeds?|bushes|brush|thickets?|undergrowth|darkness|mists?|fog")
-BUILT_SURROUND = re.compile(r"\b(walls?|walled|fences?|fenced|hedges?|hedged|palisades?|stockades?|ramparts?|railings?|dikes?|dykes?)\b")
+BUILT_SURROUND = re.compile(r"\b(walls?|walled|(?:stone)?fences?|fenced|hedges?|hedgerows?|hedged|palisades?|stockades?|ramparts?|railings?|dikes?|dykes?)\b")
+OPEN_GROUND = words.pattern(r"fields?|plains?|grass\w*|meadows?|pastures?|lands?|landscape|countryside")
+ROUND_ABOUT = ("surround", "encircl", "ringed")
+LAND_ABOUT = "surrounding"
 
 
 def built_enclosing(text):
-    """Whether a sentence of `text` (lower case) says something BUILT encloses the place: an ENCLOSING word in a sentence that names a built
-    thing, or names no natural one ("a six feet high stone wall completes the enclosure" counts; "the great forests that surround it" does not)."""
     for sent in re.split(r"(?<=[.!?])\s+", text):
-        if ENCLOSING.search(sent) and (BUILT_SURROUND.search(sent) or not NATURAL_SURROUND.search(sent)):
+        hits = [hit.group(1) for hit in ENCLOSING.finditer(sent)]
+        if not hits:
+            continue
+        if BUILT_SURROUND.search(sent):
+            return True
+        if NATURAL_SURROUND.search(sent):
+            continue
+        open_ground = OPEN_GROUND.search(sent)
+        if any(not hit.startswith(LAND_ABOUT) and not (open_ground and hit.startswith(ROUND_ABOUT)) for hit in hits):
             return True
     return False
 
@@ -1088,6 +1097,9 @@ def compose(world, edges):
                 kind, back = choose_fit({k: v for k, v in weights.items() if k not in SECONDARY_ONLY}, avail, drop, plate, e["key"], "own",
                                         fallbacks=sm.fallbacks(world, faces_of(world, e), hill_edge(world, e), HILL_FALLBACKS, FALLBACKS))
                 by = why.get(kind, "fallback") if not back else "fallback"
+            edging = bare_town_edge(world, e) if kind == "building_back" and by not in ("words", HAND_BY) else None
+            if edging and fits(edging, avail, drop, plate):
+                kind, back, by = edging, False, "town_edge"
             lo, hi = i * CELL, (i + 1) * CELL
             sec = []
             for st in stretches:
@@ -1156,6 +1168,24 @@ def grassed(kind):
     return side_pieces.SPEC[kind][7] == "tuft"
 
 
+def house_ahead(e):
+    return bool(e.get("home")) or ((e.get("portal") or {}).get("look") == "model" and any((e.get(k) or {}).get("roofed") for k in ("kit_a", "kit_b", "kit_across")))
+
+
+def bare_town_edge(world, e):
+    area_of, stated = world.get("town_edge") or ({}, {})
+    faces = faces_of(world, e)
+    if not world.get("open_world") or not faces or faces[0][0] not in world["rooms"] or sk.model_inside(world, e) or house_ahead(e):
+        return None
+    said = (stated.get(area_of.get(rid)) for rid, room, _ in faces if room.get("terrain") == "CITY")
+    return next((TOWN_EDGE_KINDS[edge][1] for edge in said if edge in TOWN_EDGE_KINDS), None)
+
+
+def front_family(world, e, by):
+    kind = bare_town_edge(world, e)
+    return (CATALOGUE[kind][0], "town_edge") if kind else ("front", by)
+
+
 def enclosure_family(world, e, neighbours):
     """The enclosure family of an opening and what said it: a hand line on either face (above every word, MAPEDIT.1399), words of either room,
     the closure's kind, the neighbouring closed courses, terrain."""
@@ -1174,14 +1204,15 @@ def enclosure_family(world, e, neighbours):
         if kind in CLOSURE_FAMILY:
             terr = terrain_pair(world, e)
             if kind == "stone" and terr and all(t in ("CITY", "BUILDING") for t in terr):
-                return "front", "closure"
+                return front_family(world, e, "closure")
             return CLOSURE_FAMILY[kind], "closure"
     fams = Counter(CATALOGUE[r["blocker"]][0] for r in neighbours if CATALOGUE[r["blocker"]][0] != "bank")
     if fams:
         return sorted(fams.items(), key=lambda kv: (-kv[1], kv[0]))[0][0], "neighbours"
     for t in terrain_pair(world, e):
         if t in OPENING_TERRAIN_FAMILY:
-            return OPENING_TERRAIN_FAMILY[t], "terrain"
+            family = OPENING_TERRAIN_FAMILY[t]
+            return front_family(world, e, "terrain") if family == "front" else (family, "terrain")
     return "wood", "terrain"
 
 
@@ -1379,7 +1410,8 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
             kind = fr.PALISADE
         holed = dug_front(e) and family in WALL_COURSE_FAMILIES and by != "words"
         bare = walled != "lay" and not said_wall and not hand and not secret and (holed or (not door and side_miniature.open_out(world, e) and not is_land(kind)))
-        if bare:
+        stated = walled != "lay" and not secret and not door and by in ("terrain", "neighbours") and any((r, d) in world.get("hand_open", ()) for r, _, d in faces)
+        if bare or stated:
             flank, free = None, True
         width = small.front_width(world, e, width, length)
         mx, my = (p[0] + q[0]) / 2.0 * CELL, (p[1] + q[1]) / 2.0 * CELL
@@ -1498,6 +1530,7 @@ def land_world(map_path, ground, overlays_dir, table):
     world["way_sides"] = way_records.sides(table)
     world["plates"], world["stands"] = load_plates(map_path, world), side_city.stands_of(table)
     world["town_edge"] = side_city.town_edges(map_path, overlays_dir)
+    world["hand_open"] = hand_open(map_path, overlays_dir)
     world["hand_sides"], world["sea_cliffs"] = hand_sides(overlays_dir), sea_cliffs(map_path, overlays_dir); sh.prepare(world, map_path, overlays_dir, table)
     world["open_world"], world["over"], world["kit_ways"] = True, small.table_over(table), sk.named_ways()
     world["buildings"] = small.table_buildings(table)

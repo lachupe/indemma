@@ -24,7 +24,7 @@ Bree's road and plot offsets are in `tools/place_by_hand/bree_hill_1129.json`. I
 Where the floors themselves have to slope, state the ground once on the space instead: `hillside` in the space's line of a spec
 ([rule 5.16](../contracts/bake-rules.md)). `lines` are the ground's heights, each at one x and from south to north
 (`[y, height]`, metres over the floor of `storey`, a cell's middle at its number); `area` is where the slope is the town's land, and
-past it the ground falls away; `rooms` stand on it, `ramps` hold a floor of their own over it, and the ground runs on under the rooms in `over`.
+past it the ground falls away; `rooms` stand on it, `ramps` hold a floor of their own over it (one profile, or two or more lines where the floor also turns across), and the ground runs on under the rooms in `over`.
 Keep a lane to 17 percent, one metre in six. `tools/place_by_hand/rivendell_hillside.json` is the first one.
 
 ## Stone stairs between street levels
