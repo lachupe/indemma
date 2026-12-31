@@ -74,8 +74,7 @@ func skip(reason: String) -> void:
 	print("skipped: " + reason)
 	quit(0)
 
-## What the engine keeps for good in play is let go of, and every loaded script held until the exit has cleared them
-## all, as the game and the tests do (MapExplorer._exit_tree(), FIX.165).
 func _finalize() -> void:
+	Workers.end_all()
 	MaterialLibrary.clear()
 	_Keeper.hold_loaded()

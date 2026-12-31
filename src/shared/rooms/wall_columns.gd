@@ -219,6 +219,7 @@ func forget(id: String) -> void:
 		_side_at[row * SIDES] = UNMADE
 
 func forget_all() -> void:
+	Workers.collect_let_go()
 	_side_at.fill(UNMADE)
 	var gone: Array[Records] = [_sides, _floors, _owns]
 	_sides = Records.new()
