@@ -24,6 +24,7 @@ WAYS_EAST_AND_WEST_ONLY = {"mume:9983410"}
 MOST_TRIANGLES = 60_000
 UNSEEN = 0.05
 MOST_STRETCH = 1.35
+CLOSE = 0.02
 
 
 def read_json(*parts: str) -> dict:
@@ -42,6 +43,10 @@ def turned_box(x: float, y: float, width: float, depth: float, turn: float) -> t
     cos, sin = abs(math.cos(turn)), abs(math.sin(turn))
     half_x, half_y = (width * cos + depth * sin) / 2.0, (width * sin + depth * cos) / 2.0
     return x - half_x, y - half_y, x + half_x, y + half_y
+
+
+def overlap(one: tuple[float, float, float, float], other: tuple[float, float, float, float]) -> bool:
+    return min(one[2], other[2]) - max(one[0], other[0]) > CLOSE and min(one[3], other[3]) - max(one[1], other[1]) > CLOSE
 
 
 def glb_triangles(data: bytes) -> int:
@@ -167,6 +172,35 @@ class CampOutsideTest(unittest.TestCase):
                             east = house["at"][0] + grown * (x * math.cos(turn) + z * math.sin(turn))
                             south = house["at"][1] + grown * (z * math.cos(turn) - x * math.sin(turn))
                             self.assertLessEqual(max(abs(east), abs(south)), half + 0.01, part["part"])
+
+    def boxes_of_houses(self, row: dict) -> list[tuple[tuple[float, float, float, float], tuple[float, float, float, float]]]:
+        found = []
+        for house in row.get("houses", []):
+            plan = read_json("data", "house_kit", "plain", house["design"] + ".json")
+            turn, grown = math.radians(house["turn"]), house["scale"]
+
+            def spread(parts: list[dict], out: float = 0.0, house=house, turn=turn, grown=grown) -> tuple[float, float, float, float]:
+                spots = [(x, z + step) for part in parts for x, _y, z in corners_of(part) for step in {0.0, out}]
+                east = [house["at"][0] + grown * (x * math.cos(turn) + z * math.sin(turn)) for x, z in spots]
+                south = [house["at"][1] + grown * (z * math.cos(turn) - x * math.sin(turn)) for x, z in spots]
+                return min(east), min(south), max(east), max(south)
+
+            solid = [part for part in plan["placements"] if part["shape"] != "anchor" and part["part"] != "plinth"]
+            leaves = [part for part in solid if part["part"] == "door_leaf"]
+            self.assertTrue(leaves, house["design"])
+            found.append((spread(solid), spread(leaves, max(leaf["size"][1] for leaf in leaves))))
+        return found
+
+    def test_a_house_stands_clear_and_its_door_is_free(self) -> None:
+        for space, row in self.rows.items():
+            houses = self.boxes_of_houses(row)
+            pieces = [turned_box(*piece["at"], piece["size"][0], piece["size"][2], math.radians(piece["turn"])) for piece in row["pieces"]]
+            for at, (body, step_out) in enumerate(houses):
+                others = pieces + [other for index, (other, _door) in enumerate(houses) if index != at]
+                for other in others:
+                    with self.subTest(space=space, house=row["houses"][at], other=other):
+                        self.assertFalse(overlap(body, other), "two bodies in one spot")
+                        self.assertFalse(overlap(step_out, other), "the door opens on a wall")
 
     def test_an_outside_draws_no_more_than_a_house_front_may(self) -> None:
         levels = read_json("data", "render", "miniature_levels.json")

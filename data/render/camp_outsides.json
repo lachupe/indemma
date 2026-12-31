@@ -113,7 +113,7 @@
 		"houses": [
 			{"design": "cottage-stone-old-0.0.front", "at": [3.2, -2.4], "turn": 180, "scale": 0.3},
 			{"design": "cottage-stone-old-0.0.front", "at": [3.5, 1.8], "turn": 180, "scale": 0.3},
-			{"design": "cottage-stone-old-0.0.front", "at": [1.9, 4.4], "turn": 180, "scale": 0.25}
+			{"design": "cottage-stone-old-0.0.front", "at": [1.27, 4.4], "turn": 180, "scale": 0.25}
 		],
 		"pieces": [
 			{"piece": "urgent_dry_stone_field_wall_run", "at": [-4.6, -6.0], "turn": 0, "size": [3.091, 0.864, 0.504]},
