@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Ost-in-Edhil worker"
 verification: {"scenario": "From 13375 and 13380 the banks lie at the rooms' own level with no dark gap; ground_field_smoke passes on bake1231b's world"}
 topic_plan: "self"
 fast_check: "bank_storey_smoke, ground_field_smoke"
 deep_check: "town_hillside_smoke, storeys_below_smoke, upper_storey_town_smoke, graded_hall_smoke"
+implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
+stage: "in-progress"
+branch: "fix/edhil-ground-storey-1231"
+worktree: "mume3d-edhil-ground"
+assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-edhil-ground", "branch": "fix/edhil-ground-storey-1231", "started": "2026-12-31T15:30:01Z"}
 ---
 
 # FIX.2474 — A place with a cave shell presses open storey-0 ground to -9 m: stream bed in 13375 has a gap (ground_field_smoke)
