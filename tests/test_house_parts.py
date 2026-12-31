@@ -105,6 +105,13 @@ class HouseParts(unittest.TestCase):
             for file in TABLE["pieces"][name]["files"]:
                 self.assertEqual(part_mesh.slits(self.meshes[file], 0.001), [], file)
 
+    def test_the_grooves_of_the_bree_leaf_are_painted_not_cut(self):
+        mesh = part_mesh.read(FOLDER / "bree" / "door-leaf.glb")
+        low, high = part_mesh.bounds(mesh)
+        cut = {round(float(spot[0]), 3) for each in mesh for spot, normal in zip(each["vertices"], each["normals"], strict=True)
+               if abs(normal[0]) > 0.3 and low[0] + 0.05 < spot[0] < high[0] - 0.05}
+        self.assertEqual(cut, set())
+
     def test_openings_leave_their_clear_middle_free(self):
         slot = TABLE["bays"]["slots"]["door"]
         for each in self.meshes[slot["files"][0]]:
