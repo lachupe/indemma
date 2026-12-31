@@ -61,6 +61,12 @@ class Blocks(unittest.TestCase):
             _f, before, after = built(p)
             self.assertIs(after, before)
 
+    def test_a_place_told_plain_keeps_its_mesh(self):
+        p = row_of("rough", "rough")
+        p.plain_walls = True
+        _f, before, after = built(p)
+        self.assertIs(after, before)
+
     def test_cut_walls_stay_closed_and_go_back_into_the_rock_only(self):
         f, before, after = built(row_of("rough", "rough", "finished"))
         self.assertEqual([len(edges) for edges in mesh.loose_edges(f, after)], [0, 0])

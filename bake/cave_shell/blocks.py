@@ -343,7 +343,7 @@ def held_back(f, at, tri, part, held, on):
 def cut(f, parts):
     """`parts`, the finished mesh of a storey {name: (points, normals, triangles)}, with the faces cut into its walls."""
     held = [name for name in parts if len(parts[name][2])]
-    if not any(strength(r) for r in f.members) or not any(name in WALLS for name in held):
+    if f.place.plain_walls or not any(strength(r) for r in f.members) or not any(name in WALLS for name in held):
         return parts
     from bake.tiles import pack
     points = np.concatenate([parts[name][0] for name in held])
