@@ -160,3 +160,7 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: none in code; the user's look at stairs 21963 and 21969 after the bake
 - source: <storage>/topics/lorien-1230/REVIEW-3.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Picture of the baked world, 2026-12-31
+
+21963 and 21969 on 731735053e: white stone steps with a balustrade in place of the slab stair. Right. (storage/topics/town-reports-1231/pics-main/stairs-21963.png, stairs-21969.png)
