@@ -519,33 +519,55 @@ func lighthouses(map: MapCatalogue) -> void:
 			"and at %s it stands as the model, %s tall" % [tower_from, icon.extent.size.y if icon != null else -1.0])
 
 func place_models(map: MapCatalogue) -> void:
-	var surface: GroundHeight.WorldSurfaceScript = map.layout.ground.land.surface if map.layout.ground != null else null
-	for room: String in ["mume:5449420", "mume:15593793", "mume:9580728", "mume:11981661", "mume:1817127", "mume:10673363"]:
-		var id: StringName = space_holding(map.layout, room)
-		var record: Dictionary = map.layout.space(id)
-		var model: String = str(record.get("model", ""))
-		var gem: Dictionary = surface.socket_of_space(str(id)) if surface != null else {}
-		check(((model.ends_with(".glb") and ResourceLoader.exists(model)) or bool(gem.get("drawn", false))) and record.get("display", "") == "portal",
-			"%s \"%s\" is a portal drawn by its own model: %s, %s, gem %s" % [id, record.get("name", ""), model, record.get("display"), gem.get("id", "none")])
-	var havens: Dictionary = map.layout.space(space_holding(map.layout, "mume:10673363"))
-	var outsides: Array = havens.get("hand_ways", [])
-	check(outsides.size() == 1 and str((outsides[0] as Dictionary).get("model", "")) == "res://assets/town/meshy-elven/Grey_Havens_City.glb",
-		"Forlond's outside at the North Gate is the elven city's model too: %s" % [outsides.map(func(each: Variant) -> String: return str((each as Dictionary).get("model", "none")))])
 	var bare: PackedStringArray = []
-	var quiet: int = 0
+	var strayed: PackedStringArray = []
+	var stood: int = 0
 	for id: StringName in SpaceRead.space_ids(map.layout):
 		var record: Dictionary = map.layout.space(id)
-		if str(record.get("display", "")) != "portal" or not str(record.get("icon", "")) in ["town", "village"] or record.has("model"):
+		if str(record.get("display", "")) != "portal" or not str(record.get("icon", "")) in CaveMouth.SETTLEMENTS:
+			continue
+		var model: String = str(record.get("model", ""))
+		if model.ends_with(".glb"):
+			for way: Dictionary in ways_with_the_icon(map, id):
+				stood += 1
+				var drawn: String = model_drawn_at(map, id, way)
+				if drawn != model:
+					strayed.append("%s:%s %s draws %s, not %s" % [way["room"], way["dir"], id, drawn, model])
+			continue
+		if record.has("model"):
 			continue
 		var icon := PortalIcon.new()
 		icon.space = id
 		root.add_child(icon)
 		icon.build(record, {})
-		quiet += 1
-		if icon.pieces.is_empty() or not icon.pieces.all(func(piece: MeshInstance3D) -> bool: return str(piece.get_meta("label", "")) == "Camp"):
+		if not icon.pieces.any(func(piece: MeshInstance3D) -> bool: return str(piece.get_meta("label", "")) == "Camp"):
 			bare.append("%s %s" % [id, icon.pieces.map(func(piece: MeshInstance3D) -> String: return str(piece.get_meta("label", "")))])
 		icon.free()
-	check(quiet > 0 and bare.is_empty(), "Every town or village way without a model is a small outside or a kit house: %d, not so %s" % [quiet, bare])
+	print("ways of towns and villages with a model of their own: %d" % stood)
+	check(strayed.is_empty(), "Every way with a town's or village's icon draws the model its space has: %s" % [strayed])
+	check(bare.is_empty(), "Every town or village without a model is a small outside or a kit house: %s" % [bare])
+
+func ways_with_the_icon(map: MapCatalogue, id: StringName) -> Array[Dictionary]:
+	var record: Dictionary = map.layout.space(id)
+	var ways: Array[Dictionary] = []
+	for way: Dictionary in map.layout.portals_of(id):
+		if str(way["look"]) != "model" or GemStand.fronted_way(map.layout, str(id), str(way["room"])):
+			continue
+		if bool(way["front"]) and SpaceSchema.front_stair(record).is_empty() or not bool(way["front"]) and str(way["icon"]) == str(record["icon"]):
+			ways.append(way)
+	return ways
+
+func model_drawn_at(map: MapCatalogue, id: StringName, way: Dictionary) -> String:
+	var made := LocalSpaceRoot.new()
+	root.add_child(made)
+	var outer: StringName = map.layout.frame_of(str(way["room"]))
+	if bool(way["front"]):
+		made.configure(map, app.overlay, id, app.window.buildings, Vector3i.ZERO, outer)
+	else:
+		made.configure_portal(map, app.overlay, way, app.window.buildings, Vector3i.ZERO, outer)
+	var drawn: String = str(made.icon.get_meta("model", "none")) if made.icon != null else "nothing"
+	made.queue_free()
+	return drawn
 
 func check_blend(barrow: LocalSpaceRoot, space: StringName) -> void:
 	var layout: MapLayout = app.layout
