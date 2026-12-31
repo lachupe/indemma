@@ -8,6 +8,7 @@ const SIZE: float = Grid.SIZE
 var id: String = ""
 var play_zone: Dictionary = {}
 var people_floor: Dictionary = {}
+var on_building: bool = false
 var edge_layer: EdgeLayer = null
 var drawn_view_of: Callable
 var placed_in: StringName = MapLayout.WORLD
@@ -228,6 +229,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	_catalogue = catalogue
 	play_zone = PlayZone.of(catalogue, id)
 	people_floor = PeopleFloor.of(catalogue, id)
+	on_building = TypedRead.text(TypedRead.dict(BakedRooms.record(catalogue, id, "look"), "stands_on"), "on") == "building"
 	roof_walk = RoofWalk.of(catalogue, id)
 	_side_records.clear()
 	side_standing = SidePieces.standing_in(catalogue, id)
