@@ -327,6 +327,7 @@
 			"local": {"at": [242.0, -101.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Gilgamel's Sanctuary, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [242.0, -100.0, 0.0]}
 		},
 		"mm:119419": {
+			"boundaries": {"north": "hedge", "south": "hedge", "west": "hedge"},
 			"wall_kit": "havens_wall"
 		},
 		"mm:119443": {
@@ -531,9 +532,13 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "arrow census A055 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
 		},
 		"mm:1690": {
+			"boundaries": {"east": "hedge", "north": "hedge", "south": "hedge"},
+			"side_kinds": {"east": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this lovely area surrounded by a tall gate\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}, "north": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this lovely area surrounded by a tall gate\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}, "south": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this lovely area surrounded by a tall gate\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mm:1695": {
+			"boundaries": {"north": "hedge"},
+			"side_kinds": {"north": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered a large fenced in area\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mm:17": {
@@ -1720,6 +1725,7 @@
 			"size": {"cells": [3.0, 3.0], "evidence": "the user, 2026-11-24; the size its position's evidence gives (tools/place_by_hand.py, cavern-117968)", "in": "local", "origin": "hand"}
 		},
 		"mume:10514579": {
+			"boundaries": {"south": "hedge"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:10535814": {
@@ -2694,6 +2700,8 @@
 			"ways": {"north": "stairs"}
 		},
 		"mume:11420320": {
+			"boundaries": {"west": "hedge"},
+			"side_kinds": {"east": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"there are no buildings around here, only trees with thick, brushy undergrowth\". A low railing closes this side instead of a house front with no house behind it; the door of the home beside it stays as it is. Undo: drop this line (spec havens-open-sides-1231-railings).", "kind": "railing", "make": "havens_rail"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:11421812": {
@@ -2841,6 +2849,7 @@
 			"wall_kit": "bree_blind"
 		},
 		"mume:11537900": {
+			"boundaries": {"south": "hedge"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:11541253": {
@@ -3696,7 +3705,9 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
 		"mume:12302039": {
+			"boundaries": {"south": "hedge"},
 			"local": {"at": [43.75, -85, 0.0], "evidence": "FIX.78: Starlight Garden, east of Starlight Square (1679), in the west half of the Small Library's cell (44,-85) against the square, so the garden and its house stand in the town (the user: \"This has to be part of the city, not some separate block.\"); MMapper drew it six cells north of the square at 44,-79, across the sea north of the Fishing Pier (the user, 2026-10-04) (tools/place_by_hand.py, grey-havens-city)", "origin": "hand", "space": "space:the-grey-havens", "was": [44.0, -79.0, 0.0]},
+			"side_kinds": {"south": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this is a large pretty garden\". The garden shares this edge with the yard of the guild (1635), and a fence closes the yard. Undo: drop this line (spec havens-open-sides-1231-hedges).", "kind": "fence"}},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.78; the size its position's evidence gives (tools/place_by_hand.py, grey-havens-city)", "in": "local", "origin": "hand"},
 			"wall_kit": "havens_wall"
 		},
@@ -4086,6 +4097,8 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "arrow census A058 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
 		},
 		"mume:12681340": {
+			"boundaries": {"west": "hedge"},
+			"side_kinds": {"west": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"with a small fountain built directly in the middle of the street\". The words name no house on this side; the square shares the edge with the yard of the guild (1635), and a fence closes it. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:12682641": {
@@ -5205,8 +5218,10 @@
 			"position": {"at": [401.0, -56.0, 0.0], "evidence": "Path to Angmar (7549) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [402.0, -56.0, 0.0]}
 		},
 		"mume:13745925": {
+			"boundaries": {"south": "hedge"},
 			"local": {"at": [40.75, -87.0, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Narrow the tree-lined lane on its east side. Keep the west way to Ossë’s Well and let two people pass under the trees. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [41.0, -87.0, 0.0]},
 			"scale": 1,
+			"side_kinds": {"south": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"there is still room for trees planted at irregular intervals\". The words name no house on this side; a fence takes the place of a house front with no house behind it. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Narrow the tree-lined lane on its east side. Keep the west way to Ossë’s Well and let two people pass under the trees. Undo; the size its position's evidence gives (tools/place_by_hand.py, havens-streets)", "in": "local", "origin": "hand"},
 			"wall_kit": "havens_wall",
 			"wall_kits_by_side": {"east": "havens_house"}
@@ -7812,6 +7827,8 @@
 			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open air, so rough rock and not cut stone on the side of the cave; the words: \"large pits lined with stones\". Undo: drop this line."
 		},
 		"mume:16159699": {
+			"boundaries": {"east": "hedge", "north": "hedge"},
+			"side_kinds": {"east": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered the yard dedicated to the teaching of warrior skills\". The words name a yard and no planting; a fence closes it toward the main road and the garden to the north. Undo: drop this line (spec havens-open-sides-1231-hedges).", "kind": "fence"}, "north": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered the yard dedicated to the teaching of warrior skills\". The words name a yard and no planting; a fence closes it toward the main road and the garden to the north. Undo: drop this line (spec havens-open-sides-1231-hedges).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:16159990": {
@@ -7905,7 +7922,9 @@
 			"local": {"at": [354.0, -23.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -11.0, -3.0]}
 		},
 		"mume:16254241": {
+			"boundaries": {"north": "hedge"},
 			"local": {"at": [23.0, -76.25, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Let the orchard’s trees reach south to shade the bend in Shaded Lane. Keep the way through to the elven homes. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [23.0, -76.0, 0.0]},
+			"side_kinds": {"west": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this is really just an extension of the park further east\". A low railing closes the part of the side past the gate instead of a house front with no house behind it; the gate stays as it is. Undo: drop this line (spec havens-open-sides-1231-railings).", "kind": "railing", "make": "havens_rail"}},
 			"size": {"cells": [1.0, 1.5], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Let the orchard’s trees reach south to shade the bend in Shaded Lane. Keep the way through to the elven homes. Undo; the size its position's evidence gives (tools/place_by_hand.py, havens-streets)", "in": "local", "origin": "hand"},
 			"wall_kit": "havens_wall"
 		},
@@ -8077,6 +8096,8 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
 		},
 		"mume:16419381": {
+			"boundaries": {"east": "hedge", "north": "hedge", "west": "hedge"},
+			"side_kinds": {"east": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this beach is an idyllic setting to relax in and dream\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}, "north": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this beach is an idyllic setting to relax in and dream\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}, "west": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this beach is an idyllic setting to relax in and dream\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:16420778": {
@@ -8298,6 +8319,7 @@
 			"size": {"cells": [3.0, 3.0], "evidence": "FEAT.776 goblin-town layout fix 6 (the user, 2026-12-25, on letting the quarry grow; the size its position's evidence gives (tools/place_by_hand.py, goblin-town)", "in": "local", "origin": "hand"}
 		},
 		"mume:1665314": {
+			"boundaries": {"west": "hedge"},
 			"local": {"at": [23.0, -77.25, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Narrow the quiet bend of Shaded Lane between the orchard and the elven homes. Retain the north and south ways and the lane east. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [23.0, -77.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Narrow the quiet bend of Shaded Lane between the orchard and the elven homes. Retain the north and south ways and the lane east. Undo; the size its position's evidence gives (tools/place_by_hand.py, havens-streets)", "in": "local", "origin": "hand"},
@@ -9315,6 +9337,7 @@
 			"wall_kit": "old_stone_ruined"
 		},
 		"mume:2636163": {
+			"boundaries": {"south": "hedge", "west": "hedge"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:2637475": {
@@ -10324,6 +10347,7 @@
 			"place": {"exit:down": {"at": [6.1, 4.0], "facing": 90}}
 		},
 		"mume:3640729": {
+			"boundaries": {"north": "hedge"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:3642064": {
@@ -11244,6 +11268,9 @@
 			"local": {"at": [429.8125, -84.0, 1.0], "evidence": "FEAT.776 room scale: its words: \"This small, cramped space\". today x 429.5 y -84.5 1x1 storey 1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, well-in-the-cavern)", "origin": "hand", "space": "space:well-in-the-cavern", "was": [430.0, -84.0, 1.0]},
 			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, well-in-the-cavern)", "in": "local", "origin": "hand"}
 		},
+		"mume:4540133": {
+			"side_kinds": {"east": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"many trees shade this road and the air is a bit cool\". A low railing closes the part of the side with no house behind it; the house front beside it stays. Undo: drop this line (spec havens-open-sides-1231-railings).", "kind": "railing", "make": "havens_rail"}}
+		},
 		"mume:4543070": {
 			"local": {"at": [295.0, -198.0, -1.0], "evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Riverbluff Walk row one storey down and one row south of the layer above (13281 down to 13282 a diagonal) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [295.0, -197.0, -1.0]}
 		},
@@ -11334,6 +11361,8 @@
 			"note": "from ways reading S19 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:4634633": {
+			"boundaries": {"west": "hedge"},
+			"side_kinds": {"west": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this open area has all the supplies any fisherman needs\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:4635032": {
@@ -12908,6 +12937,8 @@
 			"wall_kit": "old_stone_ruined"
 		},
 		"mume:6199015": {
+			"boundaries": {"south": "hedge"},
+			"side_kinds": {"south": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this lovely area surrounded by a tall gate\". The park shares this edge with the fenced spring (1690). Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:6208342": {
@@ -13753,6 +13784,7 @@
 			"local": {"at": [244.0, -101.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Oak Hill Road, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [244.0, -100.0, 0.0]}
 		},
 		"mume:707209": {
+			"side_kinds": {"west": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"to the west and east you can see the two parts of a delightful garden\". A low railing leaves the garden in sight. Undo: drop this line (spec havens-open-sides-1231-railings).", "kind": "railing", "make": "havens_rail"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:7077558": {
@@ -15389,6 +15421,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
 		"mume:8640173": {
+			"boundaries": {"south": "hedge"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:8643428": {
@@ -15421,6 +15454,8 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "arrow census A049 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
 		},
 		"mume:868864": {
+			"boundaries": {"south": "hedge"},
+			"side_kinds": {"south": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"the huge door to the north is made of white marble\". The words name no house to the south; a fence takes the place of a house front with no house behind it. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:8691093": {
@@ -16708,6 +16743,8 @@
 			"region": "goblin_caves"
 		},
 		"mume:9923152": {
+			"boundaries": {"south": "hedge"},
+			"side_kinds": {"south": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"some of the elves living near here have joined together to grow a large vegetable garden\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:9927301": {
