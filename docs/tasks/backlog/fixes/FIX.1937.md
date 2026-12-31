@@ -1,7 +1,7 @@
 ---
 id: "FIX.1937"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,6 +13,8 @@ deep_check: "picture of 116587 west"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "69c149908fb0", "verdict": "land", "check": ["test_built_floor.py"], "remaining": "bake with pictures of 116587 west, 96001, 116597 west, 37443; side_draw_smoke and face_rows_smoke green on the bake", "source": "storage/topics/bugfixing-1224b/review-independent-67.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 track: "Bugfixing"
+closed: "2026-12-31"
+superseded_by: "FEAT.889"
 ---
 
 # FIX.1937 — Moria 116587 west: the lava room's own bank stands as a dark panel before the wall, and the end of the bridge sticks through it
@@ -131,3 +133,7 @@ The version that decided the levels in step 8t is not landed: it reached into th
 ## Note 2026-12-31
 
 31 Dec: main 2081f0838b, 116587 west: still so, the bridge's end stands as a board before the wall over the lava (v1937.png, same run).
+
+## Superseded 2026-12-31 by FEAT.889
+
+Closed, not finished: the user, 2026-12-31, "CLose moria tickets, moria worker is on moria now". Moria's work is with session Moria (FEAT.889). The open points and readings above stay valid as input.
