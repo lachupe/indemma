@@ -87,7 +87,10 @@ FIN_CRAG = 1.5              # units of the crags' noise on a fin's held top (no 
 
 
 class Side(ms.State):
-    pass
+    def values(self):
+        """What the side holds, for a key: its window's room names as one text, since the bytes of an array of objects are addresses."""
+        return {name: "\n".join(value.ravel()) if isinstance(value, np.ndarray) and value.dtype.hasobject else value
+                for name, value in vars(self).items()}
 
 
 def strong(f):

@@ -19,6 +19,7 @@ from tests import part_cache_support as support  # noqa: E402
 MODULE = "# reads: data/{name}.txt\nimport os, unittest\nclass T(unittest.TestCase):\n    def test_it(self):\n        self.assertNotIn('PY_TEST_REUSE', os.environ)\n        open(os.environ['RAN_LOG'], 'a').write('{name}\\n')\n        self.assertNotIn('RED', open('data/{name}.txt').read())\n"
 PREFLIGHT = """# reads sides: data/layout.txt
 # reads map-bound: data/map.txt
+# reads checks: data/checks.txt
 import sys
 if sys.argv[1] == "modules":
     print("test_tier.py")
@@ -27,6 +28,10 @@ if sys.argv[1] == "modules":
 elif sys.argv[1] == "map-bound":
     red = "RED" in open("data/map.txt").read()
     print("map-bound: a stale file" if red else "map-bound: ok")
+    sys.exit(int(red))
+elif sys.argv[1] == "checks":
+    red = "RED" in open("data/checks.txt").read()
+    print("checks: FAILED: deck_ends" if red else "checks: 46 checks hold")
     sys.exit(int(red))
 elif sys.argv[1] == "sides":
     import os
@@ -67,7 +72,7 @@ class Scratch(unittest.TestCase):
             shutil.copy2(REAL / name, self.repo / name)
         (self.repo / "bake").mkdir()
         (self.repo / "data").mkdir()
-        for name in ("test_tier", "test_other", "layout", "map", "guards"):
+        for name in ("test_tier", "test_other", "layout", "map", "checks", "guards"):
             (self.repo / f"data/{name}.txt").write_text("first\n")
         for name in ("test_tier", "test_other"):
             (self.repo / "tests" / f"{name}.py").write_text(MODULE.format(name=name))
@@ -124,12 +129,13 @@ class Scratch(unittest.TestCase):
         return sorted(name for name, said in found.items() if said.startswith("asked")), sorted(name for name, said in found.items() if said.startswith("held from "))
 
     def test_after_a_repair_the_preflight_asks_only_what_read_the_changed_file(self):
-        every = ["preflight.input-guards", "preflight.map-bound", "preflight.rehearsal", "preflight.sides", "test_other.py", "test_tier.py"]
+        every = ["preflight.checks", "preflight.input-guards", "preflight.map-bound", "preflight.rehearsal", "preflight.sides", "test_other.py", "test_tier.py"]
         _probed, out = self.preflight(1)
         self.assertEqual(self.parts(out), (every, []))
-        self.assertIn("preflight: parts: 6 asked, 0 held", out)
+        self.assertIn("preflight: parts: 7 asked, 0 held", out)
         said = {"REHEARSAL_SAYS": "rehearsal: passed before, held from 11:09, nothing it copies or runs has changed since: 30 steps"}
         for name, asked in (("nothing", []), ("layout", ["preflight.sides"]), ("map", ["preflight.map-bound"]), ("guards", ["preflight.input-guards"]),
+                            ("checks", ["preflight.checks"]),
                             ("test_tier", ["test_tier.py"])):
             (self.repo / f"data/{name}.txt").write_text("a repair\n")
             self.git("add", "data")
@@ -137,12 +143,12 @@ class Scratch(unittest.TestCase):
             probed, out = self.preflight(1, **said)
             self.assertEqual(self.parts(out), (asked, sorted(set(every) - set(asked))), name)
             self.assertEqual(probed, ["probed"] if name == "layout" else [])
-            self.assertIn(f"preflight: parts: {len(asked)} asked, {6 - len(asked)} held", out)
+            self.assertIn(f"preflight: parts: {len(asked)} asked, {7 - len(asked)} held", out)
             self.assertIn("part: preflight.rehearsal held from 11:09", out)
             self.assertIn("preflight: sides: T0-T10 hold", out)
 
     def test_one_red_preflight_names_every_fault_and_asks_the_red_ones_again(self):
-        for name in ("map", "guards", "test_tier", "test_other"):
+        for name in ("map", "checks", "guards", "test_tier", "test_other"):
             (self.repo / f"data/{name}.txt").write_text("RED\n")
         env = {**self.env, "NEEDS_CODE": "1", "SIDES_CODE": "1", "SIDES_SAYS": "\n".join(f"sides: FAILED: T{n}" for n in range(30)), "REHEARSAL_CODE": "1",
                "REHEARSAL_SAYS": "rehearsal: FAILED: step 5 stopped"}
@@ -150,7 +156,7 @@ class Scratch(unittest.TestCase):
             self.ran.write_text("")
             done = subprocess.run(["tools/preflight.sh", f"--out={self.tmp / 'pre'}"], cwd=self.repo, env=env, capture_output=True, text=True)
             self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
-            for fault in ("a stale file", "a broken input", "test_tier: ", "test_other: ", "step 5 stopped", *(f"FAILED: T{n}\n" for n in range(30))):
+            for fault in ("a stale file", "checks: FAILED: deck_ends", "a broken input", "test_tier: ", "test_other: ", "step 5 stopped", *(f"FAILED: T{n}\n" for n in range(30))):
                 self.assertIn(fault, done.stdout)
             self.assertEqual(sorted(set(self.ran.read_text().split())), ["test_other", "test_tier"])
             self.assertEqual(self.parts(done.stdout)[1], [])

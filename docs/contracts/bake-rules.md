@@ -154,8 +154,9 @@ has one, by review. *From* 0466, 0472, 0526.
 ## 4. When a kept result counts
 
 **4.1 As long as everything that made it is the same:** the code that ran, the values and files it read, its arguments, its switches, its row in
-the recipe, the versions of Python and numpy, and for a step with Godot the engine.
-*Held by* `test_step_ran_keys.RanKeys`, `test_step_folders.Runner`, `test_step_folders.TryAll`. *From* 0459, 0472.
+the recipe, the versions of Python and numpy, and for a step with Godot the engine. A key or a stamp reads values, never places in memory: an
+array of objects is refused.
+*Held by* `test_bake_speedups.SurfaceResume.test_an_array_of_objects_is_refused_and_its_part_is_named`, `test_step_ran_keys.RanKeys`, `test_step_folders.Runner`, `test_step_folders.TryAll`. *From* 0459, 0472.
 
 **4.2 Nothing else wakes it.** Not a comment, not a file that was only imported, not a row of a table that the unit does not use. Code counts by
 file: a file counts as soon as one of its functions ran. So a file holds one subject, and a helper for many steps stays small. A step's row
@@ -200,6 +201,7 @@ imported, one that came from memory, and those of another kept result it took. W
 the value stands in the key (4.1). A result that is read back hands the same files on, as if it had been made here. A result whose list of
 files is missing is not read back. So a making is recorded with `making()` in `bake/shared/surface_resume.py`, and where `reads.unchanged()`
 said yes `reads.hand_on()` follows (`bake/shared/reads.py`). Two callers do all this by themselves: `TaskStore` and `call_cache.kept()`.
+A record that takes code alone (`code_ran.span()` without its data) keeps no result; the test names the three that are the record of a step or of kept pieces.
 The runner compares the files of a whole step (`bake/step_folders.py`) and the verdicts those of a check by their own digest
 (`bake/verification/checks.py`); no kept result lies around either, so they hand nothing on.
 *Held by* `test_bake_rules_page.KeptResults`, `test_bake_replay_keeps.KeyHoldsEveryInput`,
@@ -229,8 +231,9 @@ line used.
 `test_bake_layering.BakeLayering.test_bake_code_leaves_the_search_path_alone`. *From* 0459, 0460.
 
 **5.5 A value kept in memory goes through `code_ran.memo`.** No `lru_cache`, no module global set at its first use, no table of a module that fills while it runs. What is the state of a
-run and no kept value stands in the test by name, with its reason.
-*Held by* `test_code_ran.Memos`. *From* 0459.
+run and no kept value stands in the test by name, with its reason. A memo that is hit hands on what its filling used: its code, its data, and the files
+it looked for and did not find and the folders it listed (4.9).
+*Held by* `test_code_ran.Memos` and `test_code_ran.Record.test_a_memo_hit_hands_on_what_its_fill_did_not_find_and_the_folders_it_listed`. *From* 0459.
 
 **5.6 Python that a step starts goes through `bake/shared/step_record.py`,** so that its reads and its code count for the step.
 *Held by* `test_step_record_contract.Contract`, `test_bake_import_contracts.PythonStarts`. *From* 0459.
@@ -513,7 +516,6 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 4.3 | One index of the store, of the rooms in a space and in a frame, is made again after a change of its code only when somebody raises its `index_version`; the test names it | FEAT.586 |
 | 4.6 | The height data, the floor shifts, the bake calls and the surface state have caches with rules of their own | FEAT.586 |
 | 4.8 | Kinds that nobody writes any more stay in the store | BAKE.139 |
-| 4.9 | The kept ground of Arda (`bake/land/arda_cache.py`) records only the code of its making. The one table it takes stands in its key, so nothing old comes back today | BAKE.159 |
 | 5.1 | The library module `story_cache` imports `bake_inputs`, which belongs to the runner | FEAT.586 |
 | 5.3 | Two modules still import a tool; the test names them | FEAT.586 |
 | 5.4 | Five modules still edit the search path; the test names them | FEAT.586 |
