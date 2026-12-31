@@ -10,9 +10,9 @@ verification: {"scenario": "Each reading layer and data/door_reads.json equals i
 topic_plan: "self"
 fast_check: "a shipped-file-equals-tool-output test per layer"
 deep_check: "bake and look at changed water, mist, climbs, skies"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "77626eca7e", "verdict": "land", "check": ["test_readings_shipped_plain_run.py"], "remaining": "the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1664.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 track: "Bugfixing"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "96c9af9449", "verdict": "land", "check": ["test_readings_shipped_plain_run.py"], "source": "<storage>/topics/bugfixing-1230/review-331.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.1664 — Five reading layers are older than the readings they are made from (materials, water, mist, climbs, skies)
@@ -102,3 +102,14 @@ Review 2026-12-25 of 913345397d, left out of the bake: HOLD. The remade readings
 - source: storage/topics/bugfixing-1224b/review-independent-1664.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-31 · 96c9af9449 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 96c9af9449
+- verdict: land
+- check: test_readings_shipped_plain_run.py
+- source: <storage>/topics/bugfixing-1230/review-331.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
