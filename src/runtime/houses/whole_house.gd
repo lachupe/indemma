@@ -29,8 +29,6 @@ const WALL_PULL: float = 2.0
 
 const POURED := &"whole_house_poured"
 
-static var settled_usec: int = 0
-
 class Poured:
 	extends RefCounted
 
@@ -272,7 +270,7 @@ static func settle(catalogue: MapCatalogue, room: MapRoomView, group: Node3D, re
 	FrameBudget.begin(&"props.settle", room.id)
 	settle_things(catalogue, room, group, records, furniture)
 	FrameBudget.end(&"props.settle")
-	settled_usec = Time.get_ticks_usec() - began
+	group.set_meta("settled_usec", Time.get_ticks_usec() - began)
 
 static func settle_things(catalogue: MapCatalogue, room: MapRoomView, group: Node3D, records: Array, furniture: Array) -> void:
 	var inside := inside_of(plan_of(catalogue, room.id))

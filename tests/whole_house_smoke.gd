@@ -316,9 +316,13 @@ func check_things(room: String, plan: Dictionary, view: MapRoomView) -> void:
 	var inside := WholeHouse.inside_of(plan).grow(CENTIMETRE)
 	var began := Time.get_ticks_usec()
 	var records := MapProps.build(view, map, overlay)
-	print("settle: room %s, %.1f ms of %.1f ms of props" % [room, WholeHouse.settled_usec / 1000.0, (Time.get_ticks_usec() - began) / 1000.0])
-	if WholeHouse.settled_usec > settle_worst:
-		settle_worst = WholeHouse.settled_usec
+	var whole := Time.get_ticks_usec() - began
+	var timed := view.get_children().filter(func(node: Node) -> bool: return node.has_meta("settled_usec"))
+	var settled: int = timed.back().get_meta("settled_usec") if not timed.is_empty() else 0
+	check(not timed.is_empty(), "room %s: the settling of its things is timed" % room)
+	print("settle: room %s, %.1f ms of %.1f ms of props" % [room, settled / 1000.0, whole / 1000.0])
+	if settled > settle_worst:
+		settle_worst = settled
 		settle_worst_room = room
 	for record: Dictionary in records:
 		if TypedRead.flag(record, "exact"):
