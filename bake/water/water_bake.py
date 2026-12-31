@@ -349,9 +349,10 @@ def plan(C, h, say):
         hand.update(m for m in lk.get("rooms", []) if m in rooms)
     falls, drops = fall_pairs(getattr(C, "falls", None) or [], rooms)
     sea = (set(getattr(C, "sea_rooms", None) or ()), float(getattr(C, "sea_level", OS.SEA_LEVEL)))
-    banks = bank_floors(rooms, land_beside(C.rooms, rooms))
+    land = land_beside(C.rooms, rooms)
+    banks = bank_floors(rooms, land)
     held = set(getattr(C, "water_held", None) or ())
-    reaches, reach_of = room_reaches(rooms, floor, links, hand, falls, banks, sea if sea[0] else None, drops, held, map_course(C.rooms)[0])
+    reaches, reach_of = room_reaches(rooms, floor, links, hand, falls, banks, sea if sea[0] else None, drops, held, map_course(C.rooms)[0], land)
     reach_slacks(reaches, reach_of, rooms, floor, links, hand, falls, banks, sea if sea[0] else None, held)
     bodies = []
     for k, r in enumerate(reaches):

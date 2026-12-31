@@ -3,6 +3,7 @@ import collections
 import numpy as np
 
 from bake.land.bank_levels import bank_levels
+from bake.land.course_levels import run_down_course
 from bake.land.lake_bodies import lake_bodies
 from bake.land.sea_rules import sea_reaches
 from bake.land.water_falls import exit_feeds, hand_fall_levels
@@ -15,11 +16,12 @@ def roomed_key(members):
     return "r%s" % min(members, key=int)
 
 
-def room_reaches(rooms, floor, links, hand, falls, banks=None, sea=None, drops=None, held=None, course=()):
+def room_reaches(rooms, floor, links, hand, falls, banks=None, sea=None, drops=None, held=None, course=(), land=None):
     """The reaches of the rooms of water by their floors (one rule for the bake's floors, water_levels(), and the water stage, plan()): every
     lake body (lake_bodies()) one reach at its lowest floor; a river's rooms side by side whose floors all lie within SAME_LEVEL one reach at
     the lowest of them (closest pairs first), never across a fall (`falls`, (top, foot)) nor HELD_SHORT under a hand's floor (`held`, FIX.308);
-    then the falls' levels (hand_fall_levels(), each foot `drops` under its top), the banks (BANK_UNDER) and the sea (`sea`: sea_reaches()).
+    then the falls' levels (hand_fall_levels(), each foot `drops` under its top), the banks (BANK_UNDER), the water run down its
+    `course` (run_down_course(), `land` the land rooms a walked way leads to) and the sea (`sea`: sea_reaches()).
     Returns (reaches [{level, rooms, kind ("shallow_lake" for a lake of shallows), course, flow, sea (the sea's water)}], reach_of)."""
     ids = sorted(rooms, key=int)
     reaches, reach_of = [], {}
@@ -62,6 +64,7 @@ def room_reaches(rooms, floor, links, hand, falls, banks=None, sea=None, drops=N
             reach_of[i] = len(reaches) - 1
     hand_fall_levels(river_falls, reaches, reach_of, links, floor, drops, held=held, feeds=exit_feeds(rooms, reach_of), banks=banks)
     bank_levels(reaches, reach_of, links, banks or {}, floor, held, course)
+    run_down_course(reaches, reach_of, rooms, course, banks or {}, land or {}, held)
     hand_fall_levels(river_falls, reaches, reach_of, links, floor, drops, rise=False, held=held)
     if sea:
         sea_reaches(reaches, reach_of, links, sea[0], sea[1])

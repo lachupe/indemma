@@ -18,6 +18,7 @@ LAKE_SPREAD = 4.0
 LAKE_NAMES = re.compile(r"\b(lakes?|meres?|mirrormere|pools?|ponds?|tarns?|lochs?|lagoons?)\b", re.I)
 BANK_UNDER = 0.1
 BANK_DROP_MOST = 1.0
+BANK_STEP = 2.4
 SEA_SHORE_GAP = 0.25
 WATER_GAP = 0.25
 BRIDGE_GAP = 0.5

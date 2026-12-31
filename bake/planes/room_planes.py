@@ -42,6 +42,7 @@ from bake.land import landform_field as lf
 from bake.shared import solver
 from bake.planes import word_cliffs
 from bake.land.water_course import map_course
+from bake.land.water_rules import BANK_STEP
 from bake.shared.grid import TUNING
 
 FACE_DROP = pf.FACE_DROP
@@ -85,108 +86,7 @@ BANK_OVER = 0.3
 BANK_RAISE_MOST = 4.0
 ## ... a softer rule than a walked shore's cap (1e6): a bank between a high reach and a low one it walks into keeps the walk.
 BANK_WEIGHT_MOST = 1e3
-## Where the land still stands under a river beside it after the solve, the river steps down to lie between its banks (FIX.295, the user's
-## choice at 110836, 2026-10-25: the river steps down its slope rather than the banks being raised): a room of water stands BANK_UNDER under
-## the lowest land room sharing a side with it, and no water downstream of it (joined, at its level or lower before) stands over it: the
-## reach steps down in cascades between rooms (the tiles' steps), never lying on the cell's line over the land. A room of water held by
-## the hand (its fall's top, a lake of the hand) keeps its level.
-RIVER_BANK_UNDER = 0.1
-## A bank deeper than this under the river is a drop the water stays off (a river along a cliff's top, a gorge's floor under it): no step.
-RIVER_STEP_MOST = 6.0
-
-
-def step_rivers(level, land_beside, joined, keep=(), flows=()):
-    """The rooms of water's levels stepped under their banks: `level` {water room: level}, `land_beside` {water room: [floors of the land
-    rooms sharing a side with it]}, `joined` [(a, b)] rooms of water side by side; `keep` rooms never moved; `flows` {(from, to)} the FLOW
-    exits. Returns {room: new level} for the rooms lowered: each no higher than its lowest bank less RIVER_BANK_UNDER, and every room it
-    feeds (joined and lower before, or at its level with a FLOW way to it or no FLOW way either way) no higher than it."""
-    new = dict(level)
-    for w, floors in land_beside.items():
-        if w in keep or w not in new or not floors:
-            continue
-        low = [f for f in floors if f >= level[w] - RIVER_STEP_MOST]
-        if low:
-            new[w] = min(new[w], min(low) - RIVER_BANK_UNDER)
-    nbrs = collections.defaultdict(set)
-    for a, b in joined:
-        if a in new and b in new:
-            nbrs[a].add(b)
-            nbrs[b].add(a)
-    todo = sorted((w for w in new if new[w] < level[w] - 1e-6), key=int)
-    while todo:
-        a = todo.pop()
-        for b in sorted(nbrs[a], key=int):
-            if b in keep or level[b] > level[a] + 1e-6:
-                continue                    # upstream of it: the water falls from there to here
-            if abs(level[b] - level[a]) <= 1e-6 and (b, a) in flows and (a, b) not in flows:
-                continue                    # at its level, but it flows from there: a cascade down to here
-            if new[b] > new[a] + 1e-6:
-                new[b] = new[a]
-                todo.append(b)
-    return {w: float(np.float16(v)) if float(np.float16(v)) <= v else float(np.nextafter(np.float16(v), np.float16(-np.inf)))
-            for w, v in new.items() if v < level[w] - 1e-3}
-
-
-def cut_course(level, land_beside, course, keep=(), floors=None, holds=()):
-    """The water let down along its course so that it rises nowhere downstream (ADR 0033): `level` {water room: level}, `land_beside`
-    {water room: [floors of the land rooms sharing a side with it]}, `course` {(from, to)}, `keep` rooms never moved, `floors` {room:
-    floor} of the rooms that are no water, `holds` [(upper, lower, amount)] the solve's orders, walked steps and guarantees: upper stands at
-    least amount over lower. No course step may come to rise, or rise further (a kept room below a lowered one). A course step whose fall a hold asks keeps it. A stretch of rooms to be let down is left whole as it stands where the land climbs with the water (some
-    room's water within BANK_STEP of its lowest bank would end further than that under it) or a hold that was met would break. Returns ({room: new level} for the rooms lowered, the stretches left [[room]])."""
-    down = collections.defaultdict(set)
-    for a, b in course:
-        if a in level and b in level:
-            down[a].add(b)
-    before = dict(floors or {}, **level)
-    kept = [(u, l, need) for u, l, need in holds if u in before and l in before and before[u] - before[l] >= need - 0.05]
-    kept += [(a, b, 0.0) for a in down for b in sorted(down[a], key=int)]
-    falls = {}
-    for u, l, need in kept:
-        if need > 0 and l in down.get(u, ()):
-            falls[(u, l)] = max(need, falls.get((u, l), 0.0))
-    new = dict(level)
-    todo = sorted(down, key=int)
-    while todo:
-        a = todo.pop()
-        for b in sorted(down[a], key=int):
-            most = new[a] - falls.get((a, b), 0.0)
-            if b not in keep and new[b] > most + 1e-6:
-                new[b] = most
-                todo.append(b)
-    lowered = {w for w in new if new[w] < level[w] - 1e-3}
-    near = {w: set() for w in lowered}
-    for a in lowered:
-        for b in down.get(a, ()):
-            if b in lowered:
-                near[a].add(b)
-                near[b].add(a)
-    seen, stretches = set(), []
-    for start in sorted(lowered, key=int):
-        if start in seen:
-            continue
-        stretch, todo = {start}, [start]
-        while todo:
-            for b in near[todo.pop()] - stretch:
-                stretch.add(b)
-                todo.append(b)
-        seen |= stretch
-        stretches.append(stretch)
-    left = [s for s in stretches
-            if any(land_beside.get(w) and min(land_beside[w]) - level[w] <= BANK_STEP < min(land_beside[w]) - new[w] for w in s)]
-    while True:
-        out = {w: new[w] for s in stretches if s not in left for w in s}
-        after = dict(before, **out)
-        moved = {w for u, l, need in kept if after[u] - after[l] < min(before[u] - before[l], need) - 0.01 for w in (u, l) if w in out}
-        if not moved:
-            break
-        left += [s for s in stretches if s not in left and s & moved]
-    left = sorted((sorted(s, key=int) for s in left), key=lambda s: int(s[0]))
-    return {w: float(np.float16(v)) if float(np.float16(v)) <= v else float(np.nextafter(np.float16(v), np.float16(-np.inf)))
-            for w, v in out.items()}, left
-
-
 LOW_SPOT = 0.3
-BANK_STEP = 2.4
 BANK_WEIGHT_KEPT = 1e4
 KEPT_ORDERS = ("bank kept", "walk kept", "order kept")
 WALK_CAP = 4.6                  # a walked step's rise at most (relief_read's rough_step_max, Grid.LEVEL_HEIGHT), unless the story solve's
@@ -943,42 +843,11 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         return x, rounds
     if n:
         x, rounds = refine(x)
-    def finish(x):
-        """The planes of the solve, the rivers stepped under the land beside them."""
-        planes = {}
-        for i in ids:
-            planes[i] = held[i] if i in held else (float(x[col[i]]), float(x[col[i] + 1]), float(x[col[i] + 2]))
-        # the rivers stepped under the land the solve left beside them (FIX.295, step_rivers())
-        water_ids = [i for i in ids if klass[i] == "water"]
-        beside = collections.defaultdict(list)
-        joined = []
-        for (a, b), pr in pairs.items():
-            for w_, l_ in ((a, b), (b, a)):
-                if klass[w_] == "water" and klass[l_] not in ("water", "bridge", "built"):
-                    beside[w_].append(planes[l_][0])
-            if klass[a] == "water" and klass[b] == "water":
-                joined.append((a, b))
-        flows = {(i, str(t)) for i in water_ids for d, ts, fl in rooms[i]["exits"] if "FLOW" in fl for t in ts}
-        stepped = step_rivers({i: planes[i][0] for i in water_ids}, beside, joined, keep=set(hold), flows=flows)
-        levels = {i: stepped.get(i, planes[i][0]) for i in water_ids}
-        holds = [(q[0], q[1], q[2]) for q in ineq if q[3] not in ("walk kept", "order kept")] + [(q[0], q[1], q[2]) for q in side_ineq] + eqs
-        holds += [(upper, lower, need) for lower, upper, need in orders or ()]
-        now = dict({i: planes[i][0] for i in ids}, **levels)
-        holds += [(hi, lo, min(now[hi] - now[lo], st, max(said.get((hi, lo), st), 0.0))) for hi, lo, st in updown if hi in now and lo in now]
-        for kind, upper, lower, need in bounds:
-            holds += [(upper, lower, -need), (lower, upper, -need)] if kind == "kept_step" else [(upper, lower, need)]
-        for (a, b), pr in pairs.items():
-            if pr["walked"] and not pr["climb"] and "bridge" not in (klass[a], klass[b]):
-                holds += [(a, b, -BANK_STEP), (b, a, -BANK_STEP)]
-        cut, climbing = cut_course(levels, beside, course, keep=set(hold), floors={i: planes[i][0] for i in ids}, holds=holds)
-        stepped.update(cut)
-        rep["course_left"] = climbing
-        for i, v in stepped.items():
-            planes[i] = (v, 0.0, 0.0)
-        return planes, stepped
+    def planes_of(x):
+        return {i: held[i] if i in held else (float(x[col[i]]), float(x[col[i] + 1]), float(x[col[i] + 2])) for i in ids}
     if n and banked:
         solved = dict(zip(seat, np.concatenate([x[0::3], held_at]).tolist(), strict=False))
-        final = {i: plane[0] for i, plane in finish(x)[0].items()}
+        final = {i: plane[0] for i, plane in planes_of(x).items()}
 
         def keep(upper, lower, need, why):
             if upper not in seat or lower not in seat or (upper not in col and lower not in col):
@@ -1016,9 +885,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         if rec["letter"] is not None and (hi, lo) not in pairs:
             rec["letter"] = pf.OPP[rec["letter"]]           # the letter is the upper room's side toward the lower
 
-    planes, stepped = finish(x)
-    rep["rivers_stepped"] = len(stepped)
-    rep["rivers_stepped_most"] = round(max((held[i][0] - v for i, v in stepped.items()), default=0.0), 2)
+    planes = planes_of(x)
     # FIX.366: every room of a miniature at its space's level, built and held alike (bake/inputs/miniature_levels.py), after the planes of the rooms
     # round it, its front room's first; a land room and a room of water on its ground (fine.water_of_the_land()) keep their own floors
     from bake.inputs import miniature_levels
@@ -1040,7 +907,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                 extra[("level", k)] = ({k: 1.0}, v, LEVEL_PIN)
         x, more = refine(x)
         rounds += more
-        planes, stepped = finish(x)
+        planes = planes_of(x)
     clock.lap("re-solve (level pins)")
     unmet = collections.Counter()
     worst = []
@@ -1069,9 +936,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                                  rep["moved"]["p99"], rep["moved"]["max"], time.time() - t0))
     clock.lap("verdicts")
     say(clock.line("room_planes.solve (setup = build_constraints + setup)"))
-    # the planes leave the solve on their grids (ADR 0260, bake/shared/solver.py on_grid()): h on 1/GRID, the slopes on 1/SLOPE_GRID; a river's
-    # stepped floor (float16, step_rivers()) and a miniature's level are already the numbers the game reads and keep their own
-    keep_own = set(stepped) | set(floors)
+    keep_own = set(floors)
     for i, (h, gx, gy) in list(planes.items()):
         if i not in keep_own:
             planes[i] = (solver.grid_value(h), solver.grid_value(gx, solver.SLOPE_GRID), solver.grid_value(gy, solver.SLOPE_GRID))

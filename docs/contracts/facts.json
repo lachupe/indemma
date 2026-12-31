@@ -18196,10 +18196,11 @@
   {
    "id": "water.direction",
    "sees": "which way the water runs between two rooms of water side by side: MMapper's FLOW and FALL exits, else the rooms' words, else the gap or the single line between them; none where two inferences meet or a loop would close, so nothing is moved there",
-   "stage": "planes",
-   "owner": "bake/land/water_course.py:water_course",
+   "stage": "bake: every step that sets a water level",
+   "owner": "bake/land/water_course.py:map_course",
    "record": "",
    "readers": [
+    "bake/land/hand.py:water_floors",
     "bake/planes/room_planes.py:solve",
     "bake/water/water_bake.py:plan"
    ],
@@ -23251,6 +23252,27 @@
    ],
    "drawn_check": "tests/heap_door_smoke.gd (a leaf's tint is its room's wall tint times the door's tone)",
    "ticket": "FIX.2325",
+   "state": "settled"
+  },
+  {
+   "id": "water.level",
+   "sees": "how high a river or a lake stands",
+   "stage": "bake: water stage",
+   "owner": "bake/land/room_reaches.py:room_reaches",
+   "record": "water.json reaches[].level",
+   "readers": [
+    "bake/planes/planes_faces_stage.py",
+    "bake/planes/planes_join.py",
+    "bake/water/water_verdict.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_water_direction.py",
+    "tests/test_water_bake.py"
+   ],
+   "drawn_check": "tests/water_level_agreement_smoke.gd",
+   "ticket": "FIX.1895",
    "state": "settled"
   }
  ],

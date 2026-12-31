@@ -377,6 +377,11 @@ door, a side whose words name a course and a way through a kit wall keep theirs.
 of water of the map: the FLOW and FALL flags, then the words, then the single lines between them.
 *Held by* `tests/test_water_direction.py`. *From* 0033.
 
+**5.29 Water has one level, decided before the planes.** `room_reaches()` sets each reach's level: banks, falls, the sea, and the course run
+down, so that no reach stands over the one upstream of it, unless a walked way, a way down or a bank that holds would break (that stretch is
+left as it stands). The planes read it from water.json and move no water: land and rooms solve beside it.
+*Held by* `tests/test_water_direction.py`. *From* 0033.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,
