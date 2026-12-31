@@ -9,7 +9,6 @@ const TOWER: String = "kit:house_parts/tharbad/gate-tower"
 const TOWER_FILE: String = "res://assets/house_parts/tharbad/gate-tower.glb"
 const BODY_AT: Vector3 = Vector3(100.0, 0.0, -40.0)
 const OPAQUE: StringName = &"opaque_material"
-const FADES: StringName = &"fades_over"
 
 var failed: bool = false
 
@@ -113,7 +112,7 @@ func check_fade() -> void:
 	var stone := StandardMaterial3D.new()
 	layer.material_override = stone
 	layer.set_meta(OPAQUE, stone)
-	layer.set_meta(FADES, SideKitDraw.FADE_OVER["tharbad/gate-tower"])
+	SideKitDraw.mark_over(holder, layer, SideKitDraw.FADE_OVER["tharbad/gate-tower"])
 	BatchPoses.keep_rows(layer, rows, 12)
 	holder.add_child(layer)
 	var form: Dictionary = SideKitDraw.OPEN_FORMS["tharbad/gate-tower"]

@@ -462,6 +462,7 @@ func app_checks() -> void:
 		and screen.chosen_body() == str(screen.avatar_picker.catalogue.entry(screen.avatar_picker.selected_id).get("body", "")),
 		"the portrait's arrow steps on, and the body is the next portrait's")
 	screen.avatar_picker.browse(-1)
+	check(await await_frames_until(func() -> bool: return not screen.preview_viewport.waiting(), 60.0), "the preview ends its work")
 	check(screen.preview_body != null and screen.preview_body.get_parent() == screen.preview_viewport, "the chosen body stands in the preview")
 	screen.create_button.pressed.emit()
 	await settle(3)
@@ -774,6 +775,7 @@ func character_checks(link: OfflineLink) -> void:
 	check((screen.chosen_body().contains("_Female_") or screen.chosen_body().ends_with("/Medieval_Woman.gltf") or screen.chosen_body().ends_with("/Traveller_Female.glb") or screen.chosen_body().ends_with("/Witch.glb")), "a woman healer is offered a woman's body first: " + screen.chosen_body())
 	check(screen.avatar_picker.card_ids().all(func(id: String) -> bool: return str(screen.avatar_picker.catalogue.entry(id).get("sex", "")) == "female"),
 		"a woman is offered women's portraits only, and their bodies")
+	check(await await_frames_until(func() -> bool: return not screen.preview_viewport.waiting(), 60.0), "the Healer's preview ends its work")
 	check(screen.preview_body != null and not shows_cross(screen.preview_body), "the preview's Healer wears no cross")
 	check(not screen.values().has("character"), "a profile has one name: the character's in MUME")
 	screen.create_button.pressed.emit()

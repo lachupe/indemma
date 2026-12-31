@@ -272,7 +272,7 @@ function webp(size) {
 }
 
 async function putPicture(env, id, bytes, token) {
-  const headers = { "content-type": "image/webp", "cf-connecting-ip": "10.0.0.1" };
+  const headers = { "content-type": bytes[0] === 0x1f ? "application/gzip" : "image/webp", "cf-connecting-ip": "10.0.0.1" };
   if (token) headers.authorization = `Bearer ${token}`;
   const response = await worker.fetch(new Request(`${BASE}/v1/pictures/${id}`, { method: "PUT", headers, body: bytes }), env);
   return { status: response.status, body: await response.json() };
@@ -299,6 +299,38 @@ test("a request's picture: uploaded by its install, exported as its size, fetche
   assert.equal(env.PICTURES.objects.size, 0);
   const gone = await worker.fetch(new Request(BASE + path, { headers: { authorization: "Bearer admin" } }), env);
   assert.equal(gone.status, 404);
+});
+
+function runReport() {
+  const record = request("Performance report");
+  Object.assign(record.payload, { kind: "run_report", summary: {}, slowest: [], telemetry: { format: "gzip", bytes: 64 } });
+  return record;
+}
+
+function gzip(size) {
+  const bytes = new Uint8Array(size);
+  bytes.set([0x1f, 0x8b, 8]);
+  return bytes;
+}
+
+test("a performance report carries gzip frame records, a map request only a WebP picture", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  const [report, asked] = [runReport(), request("look at this wall")];
+  await call(env, "POST", "/v1/records", { body: { records: [report, asked] }, token });
+  assert.equal((await putPicture(env, report.id, webp(64), token)).status, 415);
+  assert.equal((await putPicture(env, asked.id, gzip(64), token)).status, 415);
+  assert.equal(env.PICTURES.objects.size, 0);
+  assert.equal((await putPicture(env, report.id, gzip(MAX_PICTURE + 1), token)).status, 413);
+  const put = await putPicture(env, report.id, gzip(300), token);
+  assert.deepEqual([put.status, put.body.bytes], [200, 300]);
+  assert.equal((await putPicture(env, report.id, gzip(300), token)).body.duplicate, true);
+  const admin = { headers: { authorization: "Bearer admin" } };
+  const got = await worker.fetch(new Request(`${BASE}/v1/admin/pictures/${report.id}`, admin), env);
+  assert.equal(got.headers.get("content-type"), "application/gzip");
+  assert.equal((await got.arrayBuffer()).byteLength, 300);
+  await call(env, "POST", "/v1/admin/done", { body: { ids: [report.id] }, token: "admin" });
+  assert.equal(env.PICTURES.objects.size, 0);
 });
 
 test("pictures: size cap on that route only, WebP only, only for the install's own request", async () => {

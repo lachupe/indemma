@@ -193,7 +193,8 @@ static func relit(mesh: Mesh, rows: PackedFloat32Array) -> ArrayMesh:
 
 
 static func follow_night(view: MultiMeshInstance3D, rows: PackedFloat32Array) -> void:
-	_watch(view, Glass.new(view.multimesh, rows))
+	BatchPoses.hold_rows(view, rows, ROW)
+	_watch(view, Glass.new(view, rows))
 
 
 static func follow_night_on(piece: MeshInstance3D, rows: PackedFloat32Array) -> void:
@@ -218,17 +219,15 @@ class Glass:
 
 	const GROUP: StringName = &"window_glass"
 
-	var batch: MultiMesh
+	var panes: MultiMeshInstance3D
 	var evening: PackedFloat32Array
-	var rows: PackedFloat32Array
 	var houses: Dictionary[float, PackedInt32Array] = {}
 	var sleeping: Dictionary[float, bool] = {}
 
-	func _init(drawn: MultiMesh, laid: PackedFloat32Array) -> void:
+	func _init(drawn: MultiMeshInstance3D, laid: PackedFloat32Array) -> void:
 		name = "WindowNight"
-		batch = drawn
+		panes = drawn
 		evening = laid
-		rows = laid.duplicate()
 		for at: int in range(0, laid.size(), ROW):
 			var rest := laid[at + REST]
 			if laid[at + LIT] > 0.0 and not is_zero_approx(rest):
@@ -243,22 +242,28 @@ class Glass:
 			show_hour(night.hour, night.clock.dawn_hour, night.clock.dusk_hour)
 
 	func show_hour(hour: float, dawn: float, dusk: float) -> bool:
-		var changed := false
+		var turned: Array[float] = []
 		for rest: float in houses:
 			var dark := WindowLight.asleep(rest, hour, dawn, dusk)
 			var was: bool = sleeping.get(rest, false)
 			if dark != was:
 				sleeping[rest] = dark
-				_turn(rest, dark)
-				changed = true
-		if changed:
-			_put()
-		return changed
+				turned.append(rest)
+		if turned.is_empty():
+			return false
+		var rows := _drawn()
+		for rest: float in turned:
+			_turn(rows, rest, sleeping[rest])
+		_draw(rows)
+		return true
 
-	func _put() -> void:
-		batch.buffer = rows
+	func _drawn() -> PackedFloat32Array:
+		return BatchPoses.rows_of(panes).duplicate()
 
-	func _turn(rest: float, dark: bool) -> void:
+	func _draw(rows: PackedFloat32Array) -> void:
+		BatchPoses.draw_rows(panes, rows)
+
+	func _turn(rows: PackedFloat32Array, rest: float, dark: bool) -> void:
 		var kept := _night_window(rest) if dark and rest < 0.0 else Vector2(-1.0, -1.0)
 		for at: int in houses[rest]:
 			var light := evening[at + LIT]
@@ -279,16 +284,27 @@ class PieceGlass:
 	extends Glass
 
 	var piece: MeshInstance3D
+	var shown: PackedFloat32Array
 
 	func _init(drawn: MeshInstance3D, laid: PackedFloat32Array) -> void:
 		super(null, laid)
 		piece = drawn
+		shown = laid
 
-	func _put() -> void:
-		piece.mesh = WindowLight.relit(piece.mesh, rows)
+	func relight() -> void:
+		if sleeping.is_empty():
+			return
+		piece.mesh = WindowLight.relit(piece.mesh, shown)
 		if piece.has_meta(Placement.DRAPED):
 			var built: Mesh = piece.get_meta(Placement.DRAPED)
-			piece.set_meta(Placement.DRAPED, WindowLight.relit(built, rows))
+			piece.set_meta(Placement.DRAPED, WindowLight.relit(built, shown))
+
+	func _drawn() -> PackedFloat32Array:
+		return shown.duplicate()
+
+	func _draw(rows: PackedFloat32Array) -> void:
+		shown = rows
+		relight()
 
 
 class Night:

@@ -210,9 +210,16 @@ func mark_opening(origin: Vector3i) -> void:
 func lay_later(job: DrapeJob) -> void:
 	if lay != null:
 		lay.cancel()
+	_after_lay.clear()
 	lay = job
 	icon.visible = false
 	set_process(true)
+
+static func relight_panes(pieces: Array[MeshInstance3D]) -> void:
+	for piece: MeshInstance3D in pieces:
+		for child: Node in piece.get_children():
+			if child is WindowLight.PieceGlass:
+				(child as WindowLight.PieceGlass).relight()
 
 func once_laid(then: Callable) -> void:
 	if lay == null:
@@ -233,6 +240,7 @@ func _process(_delta: float) -> void:
 	FrameBudget.end(&"settlement.lay")
 	if not laid:
 		return
+	relight_panes(lay.pieces)
 	lay = null
 	set_process(false)
 	for then: Callable in _after_lay:
@@ -738,21 +746,7 @@ static func unstretch_by(view: MapRoomView, stretch: Vector2, scale: float = 1.0
 		var patch := child as MultiMeshInstance3D
 		if patch == null or patch.multimesh == null:
 			continue
-		var source: MultiMesh = patch.multimesh
-		var plants := MultiMesh.new()
-		plants.transform_format = source.transform_format
-		plants.use_colors = source.use_colors
-		plants.use_custom_data = source.use_custom_data
-		plants.mesh = source.mesh
-		plants.instance_count = source.instance_count
-		for i: int in range(source.instance_count):
-			var placed: Transform3D = source.get_instance_transform(i)
-			plants.set_instance_transform(i, Transform3D(back * placed.basis, placed.origin))
-			if source.use_colors:
-				plants.set_instance_color(i, source.get_instance_color(i))
-			if source.use_custom_data:
-				plants.set_instance_custom_data(i, source.get_instance_custom_data(i))
-		patch.multimesh = plants
+		BatchPoses.turn(patch, back)
 
 func room_placement(id: String) -> Transform3D:
 	return RectIndex.authored_placement(catalogue.layout, id)
@@ -1240,7 +1234,7 @@ static func edge_heights(layout: MapLayout, cell: Vector3i, sides: Vector4, targ
 
 static func rim_mesh(heights: PackedFloat32Array) -> ArrayMesh:
 	var plane := ShapeLibrary.make_plane(Vector2.ONE * Grid.SIZE, RIM_STEPS - 1)
-	var arrays: Array = plane.get_mesh_arrays()
+	var arrays: Array = GpuReadback.arrays(plane, 0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var step: float = Grid.SIZE / RIM_STEPS

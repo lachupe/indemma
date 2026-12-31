@@ -324,6 +324,10 @@ higher than that cover (measured as drawn, with a tolerance of 0.05: `WayObject.
 changed in height. A leaf not higher than its cover is drawn for every room. The leaf's collider stays where it is. Found, open or with Discovery
 off the leaf is as before (FIX.1517).
 
+Whether a tagged, blinded or facing node shows is judged by `InsideOnly.follow()`: all of them when the player's room, the place stood in
+or the roofs' state (`WindowRoofs.walls_state()`) changes, otherwise only those that asked for it. Tagging, blinding and coming back into
+the tree ask by themselves; code that sets `visible` on such a node by other means calls `InsideOnly.look_again()` after it.
+
 An entrance's frame in the side tiles (`side_frame.frame_pieces()`, roles `frame`, `lintel` and `mouth`) carries the way's tag in
 `side_pieces.bin`'s `concealed_frames`: the bake writes each edge with a covered secret face and a frame, with the rooms that may see
 the way. While Discovery is on and the way is not found (`DiscoveryPolicy.frame_concealed()`), `SideDraw` draws those pieces in a

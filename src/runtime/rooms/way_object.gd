@@ -32,6 +32,7 @@ var shown: String = ""
 var made: int = 0
 var label: Label3D = null
 var held_open: bool = false
+var held_from: String = ""
 var over_wall: String = ""
 var kept_back: bool = false
 var support_kept: bool = false
@@ -726,6 +727,7 @@ func draw_state(open: bool, found: bool) -> void:
 		child.queue_free()
 	if label != null:
 		label.visible = not now in [COVER, WALLED]
+		InsideOnly.look_again(label)
 	var frame: Node3D = get_node_or_null(FRAME_NODE) as Node3D
 	if frame != null:
 		frame.visible = now != WALLED
@@ -909,8 +911,24 @@ func swing(open: bool, animate: bool) -> void:
 			(shape as CollisionShape3D).disabled = open
 	if leaves.is_empty():
 		node.visible = not open
+		InsideOnly.look_again(node)
 		return
-	WayLid.swing_leaves(view, leaves, open, animate and view != null and is_inside_tree())
+	WayLid.swing_leaves(view, leaves, open, animate and view != null and is_inside_tree(), open and turns_away())
+
+func turns_away() -> bool:
+	var seat := hinge_of(row) if standing_in else face
+	var sides := TypedRead.dict(row, "faces")
+	var here := TypedRead.dict(sides, seat)
+	var frame := TypedRead.text(here, "frame")
+	if CaveMouth.knob_of(self, own_face()) != null or not sides.keys().any(func(other: String) -> bool: return other != seat and TypedRead.text(TypedRead.dict(sides, other), "frame") == frame):
+		return false
+	return TypedRead.text(here, "room") == held_from or open_from(here)
+
+func open_from(side: Dictionary) -> bool:
+	if _doors == null or not _doors.has_method(&"is_open") or not _doors.has_method(&"key_of"):
+		return false
+	var key: String = str(_doors.call(&"key_of", _catalogue, TypedRead.text(side, "room")))
+	return bool(_doors.call(&"is_open", key, WayRecords.exit_of(side)))
 
 static func hung_leaves(node: Node) -> Array[MeshInstance3D]:
 	var out: Array[MeshInstance3D] = []
@@ -1295,9 +1313,10 @@ func refresh() -> void:
 		labelled(room_view())
 	draw_state(held_open or is_open(), is_found())
 
-static func hold_open(view: Node3D, open: bool) -> void:
+static func hold_open(view: Node3D, open: bool, from: String = "") -> void:
 	for way: WayObject in of_view(view):
 		way.held_open = open
+		way.held_from = from if open else ""
 		way.refresh()
 
 static func open_at(view: Node3D, direction: String) -> bool:
@@ -1309,13 +1328,7 @@ static func open_at(view: Node3D, direction: String) -> bool:
 func is_open() -> bool:
 	if not WayRecords.shuts(row):
 		return true
-	if _doors == null or not _doors.has_method(&"is_open") or not _doors.has_method(&"key_of"):
-		return false
-	for side: Dictionary in door_sides():
-		var key: String = str(_doors.call(&"key_of", _catalogue, TypedRead.text(side, "room")))
-		if bool(_doors.call(&"is_open", key, WayRecords.exit_of(side))):
-			return true
-	return false
+	return door_sides().any(open_from)
 
 func is_found() -> bool:
 	return _discovery != null and _discovery.row_shown(row, func() -> bool: return HouseDoor.in_whole_wall(_catalogue, row, own_room()))
@@ -1522,6 +1535,7 @@ static func gate_leaf(kind: String, leaf: Dictionary, board: Vector3) -> Mesh:
 
 static func prepare(catalogue: MapCatalogue) -> Array[Callable]:
 	var out: Array[Callable] = [func() -> void: woven_source(), func() -> void: web_material()]
+	out.append_array(WayRubbleLook.warm_pieces())
 	for row_in: Variant in WayRecords.sides(catalogue).values():
 		if not row_in is Dictionary:
 			continue

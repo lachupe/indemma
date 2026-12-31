@@ -62,9 +62,7 @@ const BODY_LEAST: float = 30.0
 const VERB_GAP: int = 4
 ## The most a row of verbs is wide: room for the three marks side by side.
 const VERB_WIDTH: float = 296.0
-## The colour of a verb that is off, and of the marks' row, which is dimmer than the verbs'.
 const OFF_COLOUR := Color(0.62, 0.68, 0.72, 0.4)
-const MARK_TOKEN: StringName = &"text_dim"
 const REFRESH_SECONDS: float = HoverCard.REFRESH_SECONDS
 ## How far its subject may drift on screen under a card that is up in a fight before the card goes, in pixels.
 const DRIFT: float = 24.0
@@ -82,7 +80,6 @@ signal changed(kind: StringName, key: int)
 var ctx: Contexts = null
 var occupants: RoomOccupants = null
 var targets: TargetState = null
-var friends: FriendRules = null
 ## Puts a command on the command line, the caret after it, and gives it the focus (ConsolePanel.propose()).
 var propose: Callable = Callable()
 ## The container view (src/runtime/features/container_view.gd), which knows the room's contents and where a container is
@@ -118,8 +115,7 @@ var key: int = -1
 var verbs: Array[Dictionary] = []
 var buttons: Array[Button] = []
 
-## A thing's line when its card went up: the same index with another line is another thing.
-var _line: String = ""
+var _row: Dictionary = {}
 ## The body's room when the card went up.
 var _room: String = ""
 ## The camera, its place and its lens when the card went up (view_moved()).
@@ -162,14 +158,10 @@ func _init() -> void:
 	card.add_child(column)
 	add_child(card)
 
-## Takes in what the card reads and asks: the typed contexts (the link, Room.Chars, the group, the HUD, the
-## sender and the action model's press), the room's figures, the fight, the friend rules and the way a command is
-## put on the command line.
-func bind(contexts: Contexts, figures: RoomOccupants, fight: TargetState, rules: FriendRules, line: Callable) -> void:
+func bind(contexts: Contexts, figures: RoomOccupants, fight: TargetState, line: Callable) -> void:
 	ctx = contexts
 	occupants = figures
 	targets = fight
-	friends = rules
 	propose = line
 
 ## Takes in what a keeper's card reads and asks: the notables, the trade windows (either may be null) and the way
@@ -220,7 +212,7 @@ func object_at(index: int) -> Dictionary:
 func figure_verbs(id: int) -> Array[Dictionary]:
 	var none: Array[Dictionary] = []
 	var room: RoomChars = chars()
-	if room == null or friends == null or not room.occupants.has(id):
+	if room == null or not room.occupants.has(id):
 		return none
 	var mob: Dictionary = room.occupants[id]
 	var frames: GroupFrames = hud().group if hud() != null else null
@@ -309,7 +301,7 @@ func about(id: int) -> Dictionary:
 	var opponent: int = -1
 	if ctx.session.gate.in_fight_self():
 		opponent = targets.opponent_id() if targets.opponent_id() >= 0 else -2
-	return ActionFacts.about(chars(), ctx.session.group, id, opponent, friends)
+	return ActionFacts.about(chars(), ctx.session.group, id, opponent)
 
 ## A verb of the thing at `index` taken. `line` is the thing's line when the card or the menu was opened: the
 ## command goes only to the same thing.
@@ -414,8 +406,7 @@ func price_on_click(id: int) -> void:
 	sync_visit()
 	if _asked or not _pending.is_empty() or not state.offer_here().is_empty():
 		return
-	_asked = true
-	ask_price(id)
+	_asked = ask_price(id)
 
 func ask_price(id: int, arming: bool = false) -> bool:
 	var state: TradeState = trade_state()
@@ -478,7 +469,7 @@ func on_operation(op: Dictionary) -> void:
 	var arming: bool = bool(asked.get("arm", false))
 	var of: int = int(asked.get("of", -1))
 	_pending = {}
-	_late = asked.merged({"arm": false}, true) if bool(op.get("given_up", false)) else {}
+	_late = asked.merged({"arm": false}, true) if TradeState.may_have_gone_through(op) else {}
 	_note = ""
 	if how != "done":
 		_note = failure_words(op)
@@ -562,11 +553,11 @@ func showing(id: int) -> bool:
 func disarm() -> void:
 	_armed = false
 
-## A left click on the thing at `index`: on its row, or on a container in the scene.
 func click_thing(index: int, crosshair: bool = false) -> bool:
 	return click(THING, index, crosshair)
 
 func click(wanted: StringName, which: int, crosshair: bool = false) -> bool:
+	follow()
 	if _dismissed == [wanted, which] and _dismissed_frame == Engine.get_process_frames():
 		return false
 	if kind == wanted and key == which:
@@ -574,9 +565,6 @@ func click(wanted: StringName, which: int, crosshair: bool = false) -> bool:
 		return false
 	return open(wanted, which, true, crosshair)
 
-## Puts the card up for a subject, or moves it there, where it may be up (may_open()) and the subject has verbs;
-## puts it away otherwise. `direct` says that a click on the subject itself asked for it (click()). Says whether
-## it is up now.
 func open(wanted: StringName, which: int, direct: bool = false, crosshair: bool = false) -> bool:
 	if not may_open(wanted, crosshair):
 		close()
@@ -591,7 +579,7 @@ func open(wanted: StringName, which: int, direct: bool = false, crosshair: bool 
 		price_on_click(which)
 	kind = wanted
 	key = which
-	_line = str(object_at(which).get("line", "")) if wanted == THING else ""
+	_row = object_at(which) if wanted == THING else {}
 	_room = ctx.body.room()
 	_by_mark = crosshair
 	_shown_from = 0
@@ -599,7 +587,6 @@ func open(wanted: StringName, which: int, direct: bool = false, crosshair: bool 
 	_camera = null
 	view_moved(camera())
 	fill()
-	# Moved to another subject while up: opened now, for Close dialog's order (DialogStack, FIX.233).
 	if visible:
 		DialogStack.raise(self)
 	visible = true
@@ -627,8 +614,16 @@ func close() -> void:
 func container_at(point: Vector2) -> int:
 	return containers.index_at(point) if containers != null and is_instance_valid(containers) else -1
 
-func fallen_at(point: Vector2) -> Dictionary:
-	return containers.fallen_at(point) if containers != null and is_instance_valid(containers) else {}
+func follow() -> void:
+	var held_by: Node = contents() if kind == THING else null
+	var at: int = held_by.place_of(_row) if held_by != null else -1
+	if at < 0:
+		return
+	_row = object_at(at)
+	if at != key:
+		key = at
+		fill()
+		changed.emit(kind, key)
 
 func sign_index() -> int:
 	var held_by: Node = contents()
@@ -687,7 +682,7 @@ func stale() -> String:
 			return "left"
 		if ctx.session.gate.in_fight_self():
 			return "a fight"
-	elif str(object_at(key).get("line", "")) != _line or object_at(key).is_empty():
+	elif object_at(key).is_empty() or object_at(key).get("line") != _row.get("line"):
 		return "left"
 	if ctx.session.gate.in_fight_self() or (_by_mark and _stood.has_area()):
 		# A fight moves the view by itself (a hard blow's jolt, an earthquake, the framing easing in), and a thing's
@@ -711,6 +706,7 @@ func process_frame_work(delta: float) -> void:
 func step(delta: float) -> void:
 	if not up():
 		return
+	follow()
 	if not stale().is_empty():
 		close()
 		return
@@ -768,9 +764,6 @@ func lines() -> Array[Dictionary]:
 		# figure is and how it stands, not between them.
 		if not sentence.is_empty():
 			said.append({"text": sentence, "size": HudStyle.SMALL_SIZE, "colour": &"text_dim"})
-		var standing: String = standing_words(key)
-		if not standing.is_empty():
-			said.append({"text": standing, "size": HudStyle.SMALL_SIZE, "colour": MARK_TOKEN})
 		said.append_array(keeper_lines(key))
 		return said
 	var object: Dictionary = object_at(key)
@@ -799,17 +792,10 @@ func lines() -> Array[Dictionary]:
 				HudStyle.SMALL_SIZE, &"text")
 	return said
 
-func standing_words(id: int) -> String:
-	var room: RoomChars = chars()
-	if room == null or friends == null or not room.occupants.has(id):
-		return ""
-	var found: Dictionary = friends.verdict_of(room, ctx.session.group, id)
-	var verdict: String = str(found.get("verdict", ""))
-	if verdict.is_empty():
-		return ""
-	return "%s (%s): an attack by button or key takes a second press" % [FriendRules.WORDS[verdict], found["reason"]]
-
 ## Writes the card's lines and verbs for the subject, when what they are made from has changed.
+var _verb_press: CommandPress = null
+var _verb_id: String = ""
+
 func fill() -> void:
 	var said: Array[Dictionary] = lines()
 	var fresh: Array[Dictionary] = figure_verbs(key) if kind == FIGURE else thing_verbs(key)
@@ -842,6 +828,7 @@ func fill() -> void:
 		KeyHints.set_hint(button, str(verb["hint"]))
 		button.pressed.connect(press.bind(index))
 		buttons.append(button)
+	follow_verb()
 	# The verbs in rows no wider than the card: the first one that may be pressed alone and primary (FEAT.437, "one verb
 	# first"), then a keeper's role's in rows of their own, then the others.
 	var parts: Array = SubjectVerbs.rows(verbs)
@@ -910,14 +897,22 @@ static func verb_width(button: Button) -> float:
 	return ceilf(button.get_theme_font("font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, HudStyle.SMALL_SIZE).x) \
 		+ style.get_margin(SIDE_LEFT) + style.get_margin(SIDE_RIGHT)
 
-## A press on the verb at `index` of the card.
+func follow_verb() -> void:
+	if _verb_press == null or not _verb_press.waits():
+		return
+	for index: int in range(verbs.size()):
+		if str(verbs[index].get("id", "")) == _verb_id:
+			CommandButton.follow(buttons[index], _verb_press, CommandButton.Look.LIGHT)
+
 func press(index: int) -> void:
+	follow()
 	if index < 0 or index >= verbs.size() or not up():
 		return
-	if kind == FIGURE:
-		take_figure(key, verbs[index])
-	else:
-		take_thing(key, _line, verbs[index])
+	var verb: Dictionary = verbs[index]
+	var taken: CommandPress = CommandPress.during(take_figure.bind(key, verb) if kind == FIGURE else take_thing.bind(key, str(_row.get("line", "")), verb), "card")
+	_verb_id = str(verb.get("id", ""))
+	_verb_press = taken if taken.went else null
+	follow_verb()
 	if up():
 		# What the press changed (a mark, a wait for MUME's word) shows at once.
 		_refresh = REFRESH_SECONDS
@@ -933,7 +928,6 @@ func text() -> String:
 			said.append((child as Label).text)
 	return "\n".join(said)
 
-## The card's button for the verb `id` ("examine", "mark.friend"), or null.
 func button_of(id: StringName) -> Button:
 	for index: int in range(verbs.size()):
 		if verbs[index]["id"] == id and index < buttons.size():

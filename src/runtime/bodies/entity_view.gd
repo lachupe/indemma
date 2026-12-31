@@ -838,6 +838,7 @@ func set_casting(on: bool) -> void:
 ## body is taken from there where one of its model is kept, and goes back there (surrender_body()). Null for
 ## every other figure, whose body is built and freed as it always was.
 var rigs: RigPool
+var made: Node3D
 
 ## Takes the figure away for good: its body goes back to the pool, the rest is freed. What RoomOccupants calls
 ## where it used to call queue_free().

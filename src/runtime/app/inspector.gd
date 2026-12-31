@@ -11,6 +11,7 @@ const PAYLOAD_MOST: int = 4000
 const FOUND_MOST: int = 60
 const NODES_A_FRAME: int = 2000
 const SLOW_NOTED_EVERY_MSEC: int = 1000
+const STATE_LOOKED_AT_EVERY_MSEC: int = 250
 const ANSWER_MOST: int = 1 << 23
 const SPELLED: PackedStringArray = ["story", "wire"]
 const PHRASE_LEAST: int = 4
@@ -55,6 +56,10 @@ var _held_frame: Dictionary = {}
 var _held_usec: int = 0
 var _held_since_msec: int = 0
 var _held_lengths: Array[float] = []
+var _delivering: bool = false
+var _settled: bool = false
+var _state_due_msec: int = 0
+var looked_at_state: int = 0
 
 func _init(contexts: Contexts) -> void:
 	ports = contexts
@@ -96,6 +101,8 @@ func keep_private(text: String, secret: bool) -> void:
 func ask(word: String, args: String = "") -> Dictionary:
 	if not words.has(word):
 		return failed("nothing called '%s'; there is: %s" % [word, ", ".join(words.keys())])
+	if recording:
+		settle_between()
 	var told: Dictionary = await words[word].call(args)
 	return told if word in SPELLED else masked(told)
 
@@ -126,6 +133,8 @@ func start_recording(wanted: bool, by: StringName) -> void:
 		else:
 			told.disconnect(heard)
 	ports.session.link_now().keep_wire(on)
+	_delivering = false
+	_settled = false
 	_rest.clear()
 	_frame_usec = 0
 	_worst_usec = 0
@@ -145,7 +154,8 @@ func start_recording(wanted: bool, by: StringName) -> void:
 func listened_to() -> Array[Array]:
 	var link: MumeLink = ports.session.link_now()
 	var hud: Hud = ports.ui.hud
-	return [[link.package_judged, judged], [link.package_read, read_through], [link.package_sent, sent],
+	return [[link.delivery_began, delivery_began], [link.delivery_ended, delivery_ended],
+		[link.package_judged, judged], [link.package_read, read_through], [link.package_sent, sent],
 		[link.wire_read, pass_read], [link.wire_passed, pass_wire],
 		[ports.session.readers.important_log.judged, line_judged],
 		[rules.action_matched, func(rule: String, line: String, captures: Dictionary) -> void: note("matched", {"rule": rule, "line": line, "captures": captures})],
@@ -180,7 +190,7 @@ func line_judged(fields: Dictionary, verdict: Dictionary) -> void:
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"session.inspector")
 	var from: int = Time.get_ticks_usec()
-	settle()
+	settle(state_is_due())
 	if not _rest.is_empty() and not ports.session.link_now().is_open():
 		tell_rest()
 	note_slow_frame()
@@ -191,9 +201,22 @@ func _process(_delta: float) -> void:
 	_frame_usec = 0
 	FrameBudget.end(&"session.inspector")
 
+func delivery_began() -> void:
+	_delivering = true
+	_settled = false
+
+func delivery_ended() -> void:
+	_delivering = false
+
+func settle_between() -> void:
+	if not (_delivering and _settled):
+		settle()
+
 func judged(package: String, body: String, why_dropped: String) -> void:
+	FrameBudget.begin(&"session.inspector")
 	var from: int = Time.get_ticks_usec()
-	settle()
+	settle_between()
+	_settled = false
 	_made = ports.session.link_now().origin
 	_open = {"package": package, "payload": cut(body, PAYLOAD_MOST), "kept": why_dropped.is_empty()}
 	if body.length() > PAYLOAD_MOST:
@@ -203,12 +226,16 @@ func judged(package: String, body: String, why_dropped: String) -> void:
 	if by_hand:
 		_open["by_hand"] = true
 	_frame_usec += Time.get_ticks_usec() - from
+	FrameBudget.end(&"session.inspector")
 
 func read_through(_package: String) -> void:
+	FrameBudget.begin(&"session.inspector")
 	var from: int = Time.get_ticks_usec()
 	settle()
+	_settled = true
 	_made = {}
 	_frame_usec += Time.get_ticks_usec() - from
+	FrameBudget.end(&"session.inspector")
 
 func sent(package: String, payload: Variant) -> void:
 	var from: int = Time.get_ticks_usec()
@@ -231,17 +258,20 @@ func with_origin(told: Dictionary) -> Dictionary:
 	return told
 
 func pass_read(at: int, size: int, on_the_socket: int, came: float) -> void:
+	FrameBudget.begin(&"session.inspector")
 	var from: int = Time.get_ticks_usec()
-	settle()
+	settle_between()
 	if at == 0:
 		tell_rest()
 	var told: Dictionary = {"at": at, "size": size, "raw": on_the_socket, "came": snappedf(came, 0.0001)}
 	wired.emit(record.add(READ, told, JSON.stringify(told).length()))
 	_frame_usec += Time.get_ticks_usec() - from
+	FrameBudget.end(&"session.inspector")
 
 func pass_wire(way: String, at: int, bytes: PackedByteArray) -> void:
+	FrameBudget.begin(&"session.inspector")
 	var from: int = Time.get_ticks_usec()
-	settle()
+	settle_between()
 	if way == MumeLink.FROM_MUME:
 		if not _rest.is_empty() and _rest_at + _rest.size() == at:
 			at = _rest_at
@@ -254,6 +284,7 @@ func pass_wire(way: String, at: int, bytes: PackedByteArray) -> void:
 		bytes = bytes.slice(0, bytes.size() - held)
 	tell_wire(way, at, bytes)
 	_frame_usec += Time.get_ticks_usec() - from
+	FrameBudget.end(&"session.inspector")
 
 func tell_rest() -> void:
 	var rest: PackedByteArray = _rest.duplicate()
@@ -336,14 +367,17 @@ func aside(work: Callable) -> void:
 	Workers.wait(task)
 	Workers.forget(task)
 
-func settle() -> void:
-	var now: Dictionary = state()
-	var changed: Dictionary = {}
-	if now != _before:
-		InspectorRecord.compare("", _before, now, changed)
-		_before = now.duplicate(true)
+func state_is_due() -> bool:
+	return not followed.is_empty() or not _open.is_empty() or Time.get_ticks_msec() >= _state_due_msec
+
+func settle(state_too: bool = true) -> void:
 	var numbers: Dictionary = {}
 	var fresh: Dictionary = shown(numbers)
+	var changed: Dictionary = {}
+	if state_too or not fresh.is_empty():
+		_state_due_msec = Time.get_ticks_msec() + STATE_LOOKED_AT_EVERY_MSEC
+		looked_at_state += 1
+		changed = InspectorRecord.catch_up(_before, state())
 	if _open.is_empty() and changed.is_empty() and fresh.is_empty():
 		return
 	var told: Dictionary = _open

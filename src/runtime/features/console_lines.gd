@@ -2,6 +2,7 @@ class_name ConsoleLines
 extends RefCounted
 
 const COMPACT_MIN: int = 64
+const SPARE: int = 200
 
 var _lines: PackedStringArray = []
 var _times: PackedFloat64Array = []
@@ -105,11 +106,12 @@ func _compact(keep: int) -> void:
 		_times.clear()
 		_kinds.clear()
 		_head = 0
-	elif _head >= maxi(keep, COMPACT_MIN):
-		_lines = _lines.slice(_head)
-		_times = _times.slice(_head)
-		_kinds = _kinds.slice(_head)
-		_head = 0
+	elif _head >= maxi(keep, COMPACT_MIN) + SPARE:
+		var gone: int = _head - SPARE
+		_lines = _lines.slice(gone)
+		_times = _times.slice(gone)
+		_kinds = _kinds.slice(gone)
+		_head = SPARE
 
 func replace(new_lines: PackedStringArray, new_times: PackedFloat64Array, new_kinds: PackedStringArray) -> void:
 	dropped += size()
@@ -121,4 +123,4 @@ func replace(new_lines: PackedStringArray, new_times: PackedFloat64Array, new_ki
 
 func time_of(number: int) -> float:
 	var at: int = number - dropped
-	return _times[_head + at] if at >= 0 and at < size() else 0.0
+	return _times[_head + at] if _head + at >= 0 and at < size() else 0.0

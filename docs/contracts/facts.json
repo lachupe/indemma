@@ -6319,12 +6319,14 @@
   },
   {
    "id": "mesh.arrays",
-   "sees": "that building rooms never waits for the GPU to give a mesh's vertices or a batch's rows back (a long frame; on a Mac with a GPU watchdog a lost device): every mesh the game makes in code is born through GpuReadback, which says what is kept of its arrays: made() / add_held() hold the arrays it was made from until first read (then what the renderer would give back, or the arrays as made where that cannot be worked out: custom channels, Compatibility), commit() / add_surface() keep them as given with their levels, shown() / add_shown() keep none for a sheet nothing reads (land, water, the far ground: a read of one is an error in a debug build). A copy (copy()) is made from the kept arrays. A batch's rows are read from BatchPoses, never from the MultiMesh",
+   "sees": "that building rooms never waits for the GPU to give a mesh's vertices or a batch's rows back (a long frame; on a Mac with a GPU watchdog a lost device): every mesh the game makes in code is born through GpuReadback, which says what is kept of its arrays: made() / add_held() hold the arrays it was made from until first read (then what the renderer would give back, or the arrays as made where that cannot be worked out: custom channels, Compatibility), commit() / add_surface() keep them as given with their levels, shown() / add_shown() keep none for a sheet nothing reads (land, water, the far ground: a read of one is an error in a debug build). A copy (copy()) is made from the kept arrays. The points of a basic shape (box, cylinder, sphere, plane, prism, capsule, torus) are worked out by ShapePoints, not read back. A batch filled whole is read, moved and turned through BatchPoses (of(), move(), turn()), which keeps its rows and gives them whole again: reading or writing one piece of it on the MultiMesh makes the renderer read the batch back first",
    "stage": "game runtime",
    "owner": "src/runtime/core/gpu_readback.gd:made",
    "record": "",
    "readers": [
     "src/runtime/core/batch_poses.gd",
+    "src/runtime/core/shape_points.gd",
+    "src/runtime/houses/window_light.gd",
     "src/runtime/render/model_meshes.gd",
     "src/runtime/rooms/floor_clear.gd"
    ],
@@ -6357,22 +6359,53 @@
      "paths": [
       "src/*"
      ],
-     "allow": [],
-     "known": [
-      "src/runtime/world/local_space_root.gd",
+     "allow": [
+      "src/runtime/core/batch_poses.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.314",
+     "sample": [
+      "\t\t\tvar placed: Transform3D = source.get_instance_transform(i)",
+      "\tvar data: PackedFloat32Array = batch.buffer"
+     ]
+    },
+    {
+     "pattern": "^[^#]*\\.(get_mesh_arrays|surface_get_arrays|mesh_get_surface)\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/core/gpu_readback.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.314"
+    },
+    {
+     "pattern": "^[^#]*\\.multimesh\\.set_instance_(transform|color|custom_data)\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/core/batch_poses.gd",
+      "src/runtime/world/map_filler.gd",
       "src/runtime/world/map_horizon.gd"
      ],
-     "removed_by": "FIX.1001 (a batch keeping its colours and custom data beside its poses; the far map's level keeping its buffer)"
+     "known": [],
+     "removed_by": "PERF.314 (the far map and the filler's shadow layers fill their own batches piece by piece, which keeps the renderer's copy on the CPU)",
+     "sample": [
+      "\t\t\tbatch.multimesh.set_instance_transform(i, local)"
+     ]
     }
    ],
    "guards": [
+    "tests/batch_poses_smoke.gd",
     "tests/gpu_readback_smoke.gd",
     "tests/room_build_readback_smoke.gd",
     "tests/architecture_smoke.gd"
    ],
    "drawn_check": "tests/room_build_readback_smoke.gd run() (the rooms of a made-up map built through the game's own window: the count of meshes read back from the GPU does not move)",
-   "ticket": "FIX.1001",
-   "state": "open"
+   "ticket": "PERF.314",
+   "state": "settled"
   },
   {
    "id": "far.reach",
@@ -7389,6 +7422,38 @@
    "state": "settled"
   },
   {
+   "id": "room.things",
+   "sees": "which things lie in the room and in what order, newest first, so which one 2.corpse names: MUME's listing of the room, kept right between two listings by what is got and dropped and by a creature's death, whose corpse stands first from the death on; everything drawn, clicked, named or opened there reads this one list",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/room_contents.gd:objects",
+   "record": "",
+   "readers": [
+    "src/runtime/features/container_view.gd",
+    "src/runtime/hud/thing_card.gd",
+    "src/runtime/hud/inventory.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bfallen_at\\(|\\bfunc fallen\\(|has\\(\"fallen\"\\)",
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "MAPEDIT.1794",
+     "sample": [
+      "func fallen_at(point: Vector2) -> Dictionary:",
+      "\tif context.has(\"fallen\"):"
+     ]
+    }
+   ],
+   "guards": [],
+   "drawn_check": "tests/containers_smoke.gd (fallen_checks() to other_list_checks(): a death, twins, a listing crossing the death, no corpse, another room)",
+   "ticket": "MAPEDIT.1794",
+   "state": "settled"
+  },
+  {
    "id": "corpse.body",
    "sees": "what a corpse looks like and how it lies: the figure that died, where it fell, the same body again on a return, and for one nobody saw die the living one's body by the name in MUME's line; the human piece only where the line names nobody; at rest its drawn size far off (RoomCorpses.hold_resting())",
    "stage": "game runtime",
@@ -7595,6 +7660,46 @@
    ],
    "drawn_check": "tests/mumecore_godot_smoke.gd (each Log line's places hold its own words)",
    "ticket": "FEAT.747",
+   "state": "settled"
+  },
+  {
+   "id": "link.late_drawing",
+   "sees": "when the room's people are drawn after MUME speaks: the text, the room card and the minimap's place are in the first picture of the frame that reads them, drawn before the world runs; the player's own step, the rooms built for it, the figures, where they stand and the things on the floor follow after that picture (in the next frame when no position came), in MUME's order. The people of a room left again before then are never drawn; the player's step through it is walked. A reader that needs a figure while the packages are read (a blow, a social) gets the crowd up to date first; a click or a key found right after the early picture still meets the figures that picture shows",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/late_work.gd:LateWork",
+   "record": "",
+   "readers": [
+    "src/runtime/session/mume_link.gd",
+    "src/runtime/session/room_chars.gd",
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/world/combat_director.gd",
+    "src/runtime/app/navigator.gd",
+    "src/runtime/app/discovery_controller.gd",
+    "src/runtime/features/container_view.gd",
+    "src/runtime/features/notable_mobs.gd",
+    "src/runtime/audio/fight_sounds.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "LateWork\\.new\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/session/mume_link.gd",
+      "src/runtime/session/room_chars.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.307"
+    }
+   ],
+   "guards": [
+    "tests/late_people_smoke.gd",
+    "tests/late_step_smoke.gd"
+   ],
+   "drawn_check": "tests/late_people_smoke.gd (the figures counted in the frame of the text and in the next, and sixty mixed deliveries against a crowd drawn at once); tests/late_step_smoke.gd (the text and the room card in the early picture, before the player's step, and nothing left waiting when the frame ends)",
+   "ticket": "PERF.307",
    "state": "settled"
   },
   {
@@ -8028,7 +8133,7 @@
     "src/runtime/session/action_facts.gd",
     "src/runtime/features/notable_mobs.gd",
     "src/runtime/world/target_state.gd",
-    "src/runtime/session/friend_rules.gd"
+    "src/runtime/session/fight_sides.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -8304,7 +8409,7 @@
   },
   {
    "id": "way.kit_stair",
-   "sees": "whether a finished room's straight stone stair uses its people's step, cheek and newel. The table's kits apply except where a hand names a model, words_keep_model keeps a model the room asks for or the climb is too steep. Where the foot stands under open sky on a town hillside and the way has room, ledge.kits use the specified parts and solid sides up to a level balustrade at both ends of the way. The spot, footprint, climb and walk stay the way's record. A stair laid so asks for no installed model (way.pick)",
+   "sees": "whether a finished room's straight stone stair uses its people's step, cheek and newel. The table's kits apply except where a hand names a model, words_keep_model keeps a model the room asks for (not where the way's own sentence calls its stair fine) or the climb is too steep. returns.rows names the broad flights up that end in a covered return. Where the foot stands under open sky on a town hillside and the way has room, ledge.kits use the specified parts and solid sides up to a level balustrade at both ends of the way. The spot, footprint, climb and walk stay the way's record. A stair laid so asks for no installed model (way.pick)",
    "stage": "runtime: rooms",
    "owner": "src/runtime/rooms/kit_stair.gd:draws",
    "record": "data/house_kit/dwarven_stairs.json",
@@ -10281,16 +10386,29 @@
   },
   {
    "id": "figure.stage",
-   "sees": "the stage a figure preview draws on (the profile editor's body, the equipment doll's figure): a world of its own, its light and ambient, no multisampling (the warm-up's sample count), and when a newly chosen figure is shown: once its pipelines are through, the figure before it staying until then (PERF.52)",
+   "sees": "the stage a figure preview draws on (the profile editor's body, the roster's, the equipment doll's figure) and how its figure is made: the body in steps (BodyStage.stand() with BodyMaking: the file on the reader thread, the head's ties and the skin's contact on workers), never in the frame that asks for it (PERF.205); a world of its own, its light and ambient, no multisampling (the warm-up's sample count), and when a newly chosen figure is shown: once its pipelines are through, the figure before it staying until then (PERF.52)",
    "stage": "game runtime",
    "owner": "src/runtime/render/figure_stage.gd:present",
    "record": "",
    "readers": [
+    "src/runtime/bodies/body_stage.gd",
     "src/runtime/hud/equipment_doll.gd",
-    "src/runtime/hud/profile_screen.gd"
+    "src/runtime/hud/profile_screen.gd",
+    "src/runtime/hud/roster_preview.gd"
    ],
    "mirrors": [],
    "forbid": [
+    {
+     "pattern": "high_quality_preview\\s*=\\s*true",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/bodies/body_stage.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.205: the equipment doll, the profile editor and the roster each built their figure whole in the frame that asked for it"
+    },
     {
      "pattern": "own_world_3d\\s*=\\s*true|msaa_3d\\s*=\\s*Viewport\\.MSAA_(2X|4X|8X)",
      "paths": [
@@ -10307,7 +10425,7 @@
     "tests/inventory_smoke.gd",
     "tests/profiles_smoke.gd"
    ],
-   "drawn_check": "tests/figure_stage_smoke.gd (both previews stand on a FigureStage with no MSAA; a presented figure stays hidden while its pipelines compile and the one shown stays until it is through; every player body the portraits give (AvatarCatalogue.bodies()) draws only kinds in the warm-up's held set) and tools/figure_preview_probe.gd (pipelines and the longest frame per body in the editor's own preview, cold and warmed)",
+   "drawn_check": "tests/figure_stage_smoke.gd (check_stand(): a figure stands some frames after it was asked for, no head tied and no vertices read on the main thread, one overtaken never stands; both previews stand on a FigureStage with no MSAA; a presented figure stays hidden while its pipelines compile and the one shown stays until it is through; every player body the portraits give (AvatarCatalogue.bodies()) draws only kinds in the warm-up's held set) and tools/figure_preview_probe.gd (pipelines and the longest frame per body in the editor's own preview, cold and warmed)",
    "ticket": "PERF.52",
    "state": "settled"
   },
@@ -10500,13 +10618,13 @@
   },
   {
    "id": "model.kept",
-   "sees": "a model of the preload list, once read in the Loading step, stays in memory for the whole session: KitLoad never releases it, so a room never waits for its file again; RigPool takes its bodies from KitLoad, never reading one itself (FIX.1198); any model file read after the step ended, by KitLoad or anyone else, is counted once (after_ready, KitLoad.watch_reads), warned of, written to the startup log (models_late) and fails a tour (ADR 0404)",
+   "sees": "a model of the preload list, once read in the Loading step, stays in memory for the whole session: KitLoad never releases it, so a room never waits for its file again; a body made in steps (BodyMaking, for RigPool and BodyStage) takes its file from KitLoad, never reading one itself (FIX.1198); any model file read after the step ended, by KitLoad or anyone else, is counted once (after_ready, KitLoad.watch_reads), warned of, written to the startup log (models_late) and fails a tour (ADR 0404)",
    "stage": "game runtime",
    "owner": "src/runtime/render/kit_load.gd:keep",
    "record": "",
    "readers": [
     "src/runtime/render/model_preload.gd",
-    "src/runtime/bodies/rig_pool.gd",
+    "src/runtime/bodies/body_making.gd",
     "tools/perf_tour.gd"
    ],
    "mirrors": [],
@@ -10534,6 +10652,24 @@
     "tests/side_release_smoke.gd"
    ],
    "drawn_check": "tests/side_release_smoke.gd (another storey let go, or every storey, while the frame is drawn: the tiles stay the same nodes; left, they stay until the last storey goes, also when the place is built ahead again at once)",
+   "ticket": "PERF.205",
+   "state": "settled"
+  },
+  {
+   "id": "side.wall_state",
+   "sees": "what a house wall was drawn from that Discovery can change (its own ways, the posts it relies on, the neighbours whose hidden way it reads); out of date, that wall alone is built again while its tile stands",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/side_kit_draw.gd:hold_state",
+   "record": "",
+   "readers": [
+    "src/runtime/world/side_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/wall_renewal_smoke.gd"
+   ],
+   "drawn_check": "tests/wall_renewal_smoke.gd (a door found: its wall and the wall that ended against it are new, every other wall is the same node, and the tile equals one built new)",
    "ticket": "PERF.205",
    "state": "settled"
   },
@@ -10941,12 +11077,13 @@
   },
   {
    "id": "input.send_delay",
-   "sees": "how long the client takes from an input it handled (a key, a mouse button: the window's input event) to the command handed to the link (CommandSink's send returned: the WebSocket frame queued and sent, or the line handed to the link's thread, which writes MUME's socket at once (link.heartbeat)): the last 512 sends' median, 95th and worst, how many left a frame after their input (send_late), and how many left more than one frame after their input (send_skipped); at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
+   "sees": "how long the client takes from a button pressed (a key, a mouse button) to the command's bytes written to MUME's socket by the link's thread (the WebSocket: the frame handed to the socket). The press has no time stamp of its own, so it counts from the last time the game looked for input before it (as the frame begins, and on X11 after its early picture and after its last node's work: KeyLook): the most it can have been. The part from the game seeing the press to the hand-over is told apart (handle_us). The last 512 sends' median, 95th and worst, how many left a frame after their input (send_late), and how many left more than one frame after their input (send_skipped); at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
    "stage": "game runtime",
    "owner": "src/runtime/core/delay_meter.gd:DelayMeter",
-   "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns; recent peaks in play records and View > Frame times",
+   "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns; recent peaks in play records and View > Frame times; beside the FPS (DelayField) the mean of the last 60 s, and in its card mean, P50, P95 and P99 of the last 60 s and of the last 512",
    "readers": [
     "src/runtime/core/frame_budget.gd",
+    "src/runtime/hud/delay_field.gd",
     "src/runtime/hud/frame_stats.gd",
     "tools/perf_tour.gd"
    ],
@@ -10962,13 +11099,14 @@
   },
   {
    "id": "output.show_delay",
-   "sees": "how long the client takes from the game's output read (the moment the link's thread had the core's package, or a package handed to the link) to the frame drawn with it (RenderingServer.frame_post_draw): the last 512 frames' median, 95th and worst; packages left for the next frame by the link's frame budget count from their arrival; not measured while nothing is drawn (headless, the unseen window); at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails. Separately time the first nonempty terminal output signal to post-draw and count terminal characters and package deliveries",
+   "sees": "how long the client takes from MUME's bytes read from the socket by the link's thread (the WebSocket: the package handed to the link) to the frame drawn with them (RenderingServer.frame_post_draw): the last 512 frames' median, 95th and worst, for anything read (show), the first text (text) and the first position (room) of a frame, each from its own read; packages left for the next frame by the link's frame budget count from their read; not measured while nothing is drawn (headless, the unseen window); at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
    "stage": "game runtime",
    "owner": "src/runtime/core/delay_meter.gd:DelayMeter",
-   "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns; recent peaks in play records and View > Frame times",
+   "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns; recent peaks in play records and View > Frame times; beside the FPS (DelayField) the mean of the last 60 s, and in its card mean, P50, P95 and P99 of the last 60 s and of the last 512",
    "readers": [
     "src/runtime/core/frame_budget.gd",
     "src/runtime/app/map_explorer.gd",
+    "src/runtime/hud/delay_field.gd",
     "src/runtime/hud/frame_stats.gd",
     "tools/perf_tour.gd"
    ],
@@ -11526,6 +11664,7 @@
     "bake/tools/cave_owner_census.py",
     "src/shared/map/frame_land_file.gd:shell_plane",
     "src/runtime/world/instance_surround.gd",
+    "src/runtime/world/surround_mesh.gd",
     "src/runtime/world/surround_field.gd"
    ],
    "mirrors": [],
@@ -11980,6 +12119,30 @@
    ],
    "drawn_check": "tests/roof_walk_smoke.gd asks the drawn surface's own points for the height a figure stands at",
    "ticket": "FEAT.692",
+   "state": "settled"
+  },
+  {
+   "id": "room.model_top",
+   "sees": "a room that is the top of a model standing on the room below it: where on the model the player, the crowd and the things on the ground stand and at what height, where its way up and down begins and ends, and the path a figure climbs between the two rooms",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/model_top.gd:height",
+   "record": "data/places/model_tops.json `tops`",
+   "readers": [
+    "src/runtime/app/walker.gd",
+    "src/runtime/app/navigator.gd",
+    "src/runtime/app/room_steps.gd",
+    "src/runtime/rooms/ground_field.gd",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/world/exit_lines.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/model_top_smoke.gd",
+    "tests/model_top_walk_smoke.gd"
+   ],
+   "drawn_check": "tests/model_top_walk_smoke.gd asks the drawn model's own triangles for the height of the top and of the climb",
+   "ticket": "FIX.2410",
    "state": "settled"
   },
   {
@@ -12666,6 +12829,24 @@
    "state": "settled"
   },
   {
+   "id": "walk.round_models",
+   "sees": "the player's figure walking from one room to the next goes round a large model whose footprint the rooms hold, by the shorter side, and keeps its straight line where the two rooms leave no clear way round; other figures walk straight",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/walk_round.gd:between",
+   "record": "",
+   "readers": [
+    "src/runtime/app/walker.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/walk_round_smoke.gd"
+   ],
+   "drawn_check": "tests/walk_round_smoke.gd: a figure walked by the game's own walker between two built rooms with a model across the line never enters the model's footprint, ends at the same spot and takes the same time as the straight step",
+   "ticket": "FIX.2409",
+   "state": "settled"
+  },
+  {
    "id": "way.marks_before_house",
    "sees": "no exit marker, floor mark, warning or road sign, way label or far way stands inside or behind the house its way leads into: it stands just before the house's front; an unfound hidden way stands where it would without a house",
    "stage": "game runtime",
@@ -13042,6 +13223,26 @@
    "drawn_check": "tests/test_cave_stone.py test_granite_row_is_a_dark_neutral_grey_twice_repeated_at_reduced_contrast and test_the_repeat_tiles_colour_height_and_normals_twice (the tone on a made-up picture)",
    "ticket": "FIX.1689",
    "state": "open"
+  },
+  {
+   "id": "render.palette_detail",
+   "sees": "how palette prop/roof/masonry/ashlar/rock surface detail patterns are supplied: baked offline into a lossless 256x256x9 CompressedTexture2DArray (assets/render/palette_detail.png, bound via project.godot shader_globals/palette_detail) rather than procedural detail_noise() in surface_detail(); foliage/tuft/cutout shaders define PALETTE_NO_DETAIL",
+   "stage": "tools",
+   "owner": "tools/palette_detail_atlas.py:build_atlas",
+   "record": "assets/render/palette_detail.png and palette_detail.png.import (documented in assets/render/README.md)",
+   "readers": [
+    "src/runtime/world/shaders/palette.gdshaderinc",
+    "src/runtime/ground/palette.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_palette_detail_atlas.py",
+    "tests/variance_smoke.gd"
+   ],
+   "drawn_check": "tests/variance_smoke.gd rock_albedo (9-layer 256px TextureLayered + shader_globals/palette_detail binding) and tests/test_palette_detail_atlas.py",
+   "ticket": "PERF.313",
+   "state": "settled"
   },
   {
    "id": "cave.outside_from_above",
@@ -13694,7 +13895,7 @@
    "record": "",
    "readers": [
     "src/runtime/bodies/retargeted_body.gd",
-    "src/runtime/bodies/rig_pool.gd"
+    "src/runtime/bodies/body_making.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -16466,7 +16667,6 @@
       "src/runtime/hud/account_screen.gd",
       "src/runtime/hud/action_bar.gd",
       "src/runtime/hud/action_notice.gd",
-      "src/runtime/hud/action_receipt.gd",
       "src/runtime/hud/alias_buttons.gd",
       "src/runtime/hud/character_effects.gd",
       "src/runtime/hud/character_sheet.gd",
@@ -20854,9 +21054,9 @@
   },
   {
    "id": "fight.side",
-   "sees": "which side of a fight a person stands on: the player's company is ours; working outwards along the blows, whoever fights the company or is fought by it stands opposite and whoever fights one of those with us, whatever the database says of him (an ungrouped ally's charmed troll fighting an orc stands on our half); where the company is not in it, a blow between two of different known sides (FriendRules.whose) settles it the same way; sides settled so stay while the fight lasts, until two on one side trade blows, somebody turns out to be of another known side or the company joins in, which works them out anew; somebody whose name is lost keeps his last known side for the fight; with neither, the known sides stand; without the company, of two of one known side who hit each other the lower id keeps his side and the other stands on the flank; somebody of no known side stands opposite whom he fights, and sides given without facts are worked out anew when the company joins in; one who trades blows with both sides on a flank; the same room asked again gives the same answer, whatever the order of the list",
+   "sees": "which side of a fight a person stands on: the player's company is ours; working outwards along the blows, whoever fights the company or is fought by it stands opposite and whoever fights one of those with us, whatever the database says of him (an ungrouped ally's charmed troll fighting an orc stands on our half); where the company is not in it, a blow between two of different known sides (FightSides.whose) settles it the same way; sides settled so stay while the fight lasts, until two on one side trade blows, somebody turns out to be of another known side or the company joins in, which works them out anew; somebody whose name is lost keeps his last known side for the fight; with neither, the known sides stand; without the company, of two of one known side who hit each other the lower id keeps his side and the other stands on the flank; somebody of no known side stands opposite whom he fights, and sides given without facts are worked out anew when the company joins in; one who trades blows with both sides on a flank; the same room asked again gives the same answer, whatever the order of the list",
    "stage": "game runtime",
-   "owner": "src/runtime/session/friend_rules.gd:whose",
+   "owner": "src/runtime/session/fight_sides.gd:whose",
    "record": "RoomOccupantsLine.camps, for the length of the fight",
    "readers": [
     "src/runtime/world/combat_director.gd:whose_side",
@@ -20991,12 +21191,13 @@
   },
   {
    "id": "performance.run_report",
-   "sees": "the summary and slowest frames offered for this run",
+   "sees": "the summary and slowest frames offered for this run, with the frame records of this run and the last ones",
    "stage": "game runtime",
    "owner": "src/runtime/core/run_report.gd:observe",
    "record": "",
    "readers": [
     "src/runtime/core/frame_budget.gd",
+    "src/runtime/core/run_telemetry.gd",
     "src/runtime/features/finds_share.gd",
     "tools/finds.py"
    ],
@@ -21355,6 +21556,25 @@
    ],
    "drawn_check": "tests/mallorn_city_smoke.gd (check_city: every part of the table is drawn and wears its material; check_gate: the leaves hang in the gate)",
    "ticket": "FEAT.751",
+   "state": "settled"
+  },
+  {
+   "id": "city.mallorn_clearings",
+   "sees": "which rooms of a talan keep the great tree's leaves out: the box of the room in which no crown or spray clump of the near forms (within 48 m) of the tree at its corner is drawn",
+   "stage": "committed table",
+   "owner": "tools/house_lab/lorien_city.py:clearings",
+   "record": "data/house_kit/lorien_city.json trees[].clear",
+   "readers": [
+    "src/runtime/world/city_batches.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lorien_flet_dressing.py",
+    "tests/mallorn_city_smoke.gd"
+   ],
+   "drawn_check": "tests/mallorn_city_smoke.gd (check_city: the crown and the sprays of the one trunk tree lose clumps, and only some)",
+   "ticket": "FIX.2388",
    "state": "settled"
   },
   {
@@ -21818,25 +22038,6 @@
    ],
    "drawn_check": "tests/exact_hand_smoke.gd check_overhang() (the surface of the drawn ledge is the land's rock skin)",
    "ticket": "MAPEDIT.1342",
-   "state": "settled"
-  },
-  {
-   "id": "prop.jewel_fruit",
-   "sees": "where cut jewels hang under the boughs of a carved tree, following the model at its own scale and within its existing bounds",
-   "stage": "game runtime",
-   "owner": "data/props/imported_pieces.json",
-   "record": "pieces.jewel_sockets holds attachment points in the centred model's local coordinates",
-   "readers": [
-    "src/runtime/rooms/map_props.gd:kit_piece",
-    "src/runtime/rooms/jewel_fruit.gd:hang"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/dwarven_hall_smoke.gd"
-   ],
-   "drawn_check": "tests/dwarven_hall_smoke.gd check_jewel_fruit() checks each pendant against its own bough and the carving's bounds",
-   "ticket": "FEAT.844",
    "state": "settled"
   },
   {
@@ -22542,6 +22743,44 @@
    ],
    "drawn_check": "tests/character_sheet_smoke.gd",
    "ticket": "MAPEDIT.1647",
+   "state": "settled"
+  },
+  {
+   "id": "command.state",
+   "sees": "the state of a command: whether a button's own line still waits, and whether MUME did it, refused it, never got it or gave no clear answer (decided by the core's one queue, MMapper.Command.State, spec 38; the client only reads it)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/command_states.gd:CommandStates",
+   "record": "",
+   "readers": [
+    "src/runtime/session/command_press.gd",
+    "src/runtime/session/trade_state.gd",
+    "src/runtime/hud/command_button.gd",
+    "src/runtime/hud/command_mark.gd",
+    "src/runtime/hud/action_receipt.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bMMAPPER_COMMAND_STATE\\b",
+     "allow": [
+      "src/runtime/session/protocol.gd",
+      "src/runtime/session/protocol_decoder.gd",
+      "src/runtime/session/protocol_frames.gd",
+      "src/runtime/session/command_states.gd"
+     ],
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.719 (one reader; every button follows its CommandPress)"
+    }
+   ],
+   "guards": [
+    "tests/command_state_smoke.gd",
+    "tests/architecture_smoke.gd"
+   ],
+   "drawn_check": "tests/command_state_smoke.gd (each state's button, mark and words)",
+   "ticket": "FEAT.719",
    "state": "settled"
   }
  ],

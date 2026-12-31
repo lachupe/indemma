@@ -37,6 +37,8 @@ var tells_long: bool = true
 var target_held_usec: int = SLICE_CAP_USEC
 var base_held_usec: int = 0
 var filling: bool = false
+var draws_early: bool = false
+var early_usec: int = -1
 var _slice: int = SLICE_CAP_USEC
 var _frame: int = -1
 var _frame_started: int = 0
@@ -144,6 +146,7 @@ func unwatch() -> void:
 
 func _on_process_frame() -> void:
 	roll()
+	delays.looked(Time.get_ticks_usec(), Engine.get_process_frames())
 	mark_flush_begin.call_deferred()
 	if not RenderingServer.render_loop_enabled:
 		delays.unseen()
@@ -153,9 +156,13 @@ func _on_window_input(event: InputEvent) -> void:
 		delays.input(Time.get_ticks_usec(), Engine.get_process_frames())
 
 func _on_post_draw() -> void:
+	if draws_early:
+		early_usec = Time.get_ticks_usec() - _frame_started
 	delays.drawn(Time.get_ticks_usec())
 
 func _on_pre_draw() -> void:
+	if draws_early:
+		return
 	_now_lock.lock()
 	_drawn_at = Time.get_ticks_usec()
 	_drawn_frame = Engine.get_process_frames()
@@ -183,6 +190,12 @@ static func shared() -> FrameBudget:
 	var budget: FrameBudget = Engine.get_meta(SHARED)
 	return budget
 
+static func telling() -> bool:
+	if not Engine.has_meta(SHARED):
+		return false
+	var budget: FrameBudget = Engine.get_meta(SHARED)
+	return budget.detail
+
 static func begin(owner: StringName, what: String = "") -> void:
 	Prof.begin(owner, what)
 	if Threads.main() and Engine.has_meta(SHARED):
@@ -196,7 +209,8 @@ static func end(owner: StringName = &"") -> void:
 		budget.close(owner)
 
 func open(owner: StringName, what: String = "") -> void:
-	roll()
+	if Engine.get_process_frames() != _frame:
+		roll()
 	_now_lock.lock()
 	_scopes.append(owner)
 	if detail:
@@ -213,17 +227,14 @@ func open(owner: StringName, what: String = "") -> void:
 
 func close(owner: StringName = &"") -> int:
 	_now_lock.lock()
-	var own: int = _close_noted(owner)
-	_now_lock.unlock()
-	return own
-
-func _close_noted(owner: StringName) -> int:
-	if owner != &"" and not _scopes.is_empty() and _scopes[_scopes.size() - 1] != owner:
+	var at: int = _scopes.size() - 1
+	if at < 0:
+		_now_lock.unlock()
+		return 0
+	var closed: StringName = _scopes[at]
+	if closed != owner and owner != &"":
 		_mismatched += 1
 	var own: int = _close(false)
-	if own < 0:
-		return 0
-	var closed: StringName = _closed_owner
 	var noted_so_far: int = _noted.get(closed, 0)
 	_noted[closed] = noted_so_far + own
 	var ran_so_far: int = ran.get(closed, 0)
@@ -231,6 +242,7 @@ func _close_noted(owner: StringName) -> int:
 	attributed += own
 	if detail:
 		count_piece(closed, _closed_what, own)
+	_now_lock.unlock()
 	return own
 
 func close_spent(forced: bool = false) -> int:
@@ -279,12 +291,12 @@ func _close(capped: bool) -> int:
 		_closed_what = _scope_what[at]
 		if not _scope_clock[at].is_empty():
 			clock_scope(_closed_owner, _scope_clock[at], elapsed)
-		_scope_what.remove_at(at)
-		_scope_clock.remove_at(at)
-	_scopes.remove_at(at)
-	_scope_started.remove_at(at)
-	_scope_inside.remove_at(at)
-	_scope_capped.remove_at(at)
+		_scope_what.resize(at)
+		_scope_clock.resize(at)
+	_scopes.resize(at)
+	_scope_started.resize(at)
+	_scope_inside.resize(at)
+	_scope_capped.resize(at)
 	if at > 0:
 		_scope_inside[at - 1] += elapsed
 		_scope_capped[at - 1] += maxi(elapsed, counted) if capped else counted
@@ -606,6 +618,9 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 		"unclosed": _unclosed, "mismatched": _mismatched,
 		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) - _nodes_at_start,
 		"memory": int(Performance.get_monitor(Performance.MEMORY_STATIC)) - _memory_at_start}
+	if early_usec >= 0:
+		last_frame["early_usec"] = early_usec
+	early_usec = -1
 	var draw_clock: int = _ran_at_draw if ran_at_draw == -2 else ran_at_draw
 	var held: int = held_usec(work_usec, draw_clock if work_usec >= 0 else -1, end_clock[0] if end_clock.size() > 0 else -1)
 	last_frame["held_usec"] = held
@@ -755,19 +770,32 @@ func phases(frame_usec: int, work_usec: int) -> Dictionary:
 	return result
 
 func top_owners(frame_phases: Dictionary) -> Array:
-	var all: Array = []
+	var names: Array[String] = []
+	var costs: Array[int] = []
 	for owner: StringName in _spent:
-		all.append([String(owner), _spent[owner]])
+		rank_owner(names, costs, owner, _spent[owner])
 	for owner: StringName in _noted:
-		all.append([String(owner), _noted[owner]])
+		rank_owner(names, costs, owner, _noted[owner])
 	for part: String in ["before.other", "nodes.other", "after.other", "other", "draw"]:
-		if TypedRead.int_val(frame_phases.get(part, 0)) > 0:
-			all.append([part, TypedRead.int_val(frame_phases[part])])
-	all.sort_custom(func(a: Array, b: Array) -> bool: return TypedRead.int_val(a[1]) > TypedRead.int_val(b[1]))
+		var usec: int = TypedRead.int_val(frame_phases.get(part, 0))
+		if usec > 0:
+			rank_owner(names, costs, part, usec)
 	var top: Array = []
-	for entry: Array in all.slice(0, TOP_OWNERS):
-		top.append([entry[0], snappedf(TypedRead.int_val(entry[1]) / 1000.0, 0.01)])
+	for at: int in names.size():
+		top.append([names[at], snappedf(costs[at] / 1000.0, 0.01)])
 	return top
+
+static func rank_owner(names: Array[String], costs: Array[int], owner: String, usec: int) -> void:
+	var at: int = costs.size()
+	if at == TOP_OWNERS and usec <= costs[at - 1]:
+		return
+	while at > 0 and costs[at - 1] < usec:
+		at -= 1
+	names.insert(at, owner)
+	costs.insert(at, usec)
+	if costs.size() > TOP_OWNERS:
+		names.resize(TOP_OWNERS)
+		costs.resize(TOP_OWNERS)
 
 static func long_frame_usec() -> int:
 	if Engine.max_fps <= 0:
@@ -811,6 +839,8 @@ func note_long(frame_usec: int, work_usec: int, cap_usec: int, over: bool) -> vo
 		line["pacing"] = pacing.reason
 	if TypedRead.int_of(last_frame, "held_usec", -1) >= 0:
 		line["held_ms"] = snappedf(TypedRead.int_val(last_frame["held_usec"]) / 1000.0, 0.01)
+	if last_frame.has("early_usec"):
+		line["early_ms"] = snappedf(TypedRead.int_val(last_frame["early_usec"]) / 1000.0, 0.01)
 	if cores.core >= 0:
 		line["core"] = cores.core
 		line["core_kind"] = cores.kind_of(cores.core)

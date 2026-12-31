@@ -477,7 +477,7 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	if str(door_lid.get("leaf", "")).is_empty():
 		WayLid.count(view, WayLid.UNBAKED)
 	var lidless: bool = str(door_lid.get("leaf", "")) == "none"
-	if not lidless and not hang_lid(view, hatch, door_lid, direction, center, opening) and WayMouth.stand_in_lid(anchor):
+	if not lidless and not hang_lid(view, hatch, door_lid, direction, center, opening) and (WayMouth.stand_in_lid(anchor) or not KnownExits.covered(catalogue, view.id, direction)):
 		for edge: float in ([] if seamless else [-1.0, 1.0]):
 			view.box(hatch, center + Vector3.RIGHT * edge * (opening.x / 2.0 + 0.07), Vector3(0.14, 0.16, opening.y), material)
 		var stony: Material = stone_lid(view, catalogue, door_lid, direction, seamless)
@@ -606,12 +606,14 @@ static func stair_hole(view: MapRoomView) -> Rect2:
 static func set_exit_labels_visible(view: MapRoomView, value: bool) -> void:
 	for label: Label3D in view.exit_labels:
 		label.visible = value and (not label.has_meta(SHOWN_WHEN) or bool((label.get_meta(SHOWN_WHEN) as Callable).call()))
+		InsideOnly.look_again(label)
 
 const EXIT_MARKS: StringName = &"exit_marks"
 
 static func set_exit_marks_visible(view: MapRoomView, value: bool) -> void:
 	for marks: Node3D in view.get_meta(EXIT_MARKS, []) as Array:
 		marks.visible = value
+		InsideOnly.look_again(marks)
 
 static func exit_marks_visible(view: MapRoomView) -> bool:
 	for marks: Node3D in view.get_meta(EXIT_MARKS, []) as Array:

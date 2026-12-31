@@ -421,9 +421,12 @@ static func cut_with_dots(label: Label) -> void:
 	label.mouse_filter = Control.MOUSE_FILTER_PASS
 	label.resized.connect(HudStyle.say_what_is_cut.bind(label))
 
-static func say_what_is_cut(label: Label) -> void:
+static func is_cut(label: Label) -> bool:
 	var wanted: float = label.get_theme_font(&"font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
-	label.tooltip_text = label.text if wanted > label.size.x else ""
+	return label.clip_text and wanted > label.size.x
+
+static func say_what_is_cut(label: Label) -> void:
+	label.tooltip_text = label.text if is_cut(label) else ""
 
 static func tint(control: Control, token: StringName) -> void:
 	if control is Button:
@@ -525,8 +528,9 @@ const LIST_ROW: float = 24.0
 const LIST_ROW_PICTURE: float = 28.0
 const HOVER_ALPHA: float = 0.12
 const RULE_ALPHA: float = 0.45
-const PENDING_SECONDS: float = 8.0
+const MENU_WAIT_SECONDS: float = 8.0
 const PENDING: StringName = &"hud_pending"
+const HELD_ALPHA: float = 0.7
 
 static func rule(vertical: bool = false) -> Control:
 	var line := ColorRect.new()
@@ -597,30 +601,54 @@ static func tile(name_of: String, figure: String) -> Control:
 	box.add_child(key)
 	return box
 
-static func pending(control: Control, on: bool) -> void:
+static func account_menu_wait(control: Control, on: bool) -> void:
+	hold(control, on)
 	if control == null or not is_instance_valid(control):
 		return
-	var line: ColorRect = control.get_node_or_null(^"PendingLine") as ColorRect
-	var timer: Timer = control.get_node_or_null(^"PendingTimer") as Timer
+	var timer: Timer = control.get_node_or_null(^"MenuWaitTimer") as Timer
 	if not on:
-		if not control.has_meta(PENDING):
-			return
-		control.remove_meta(PENDING)
-		control.modulate = Color.WHITE
-		if control is BaseButton:
-			(control as BaseButton).disabled = bool(control.get_meta(&"hud_pending_was_disabled", false))
-			control.remove_meta(&"hud_pending_was_disabled")
-		if line != null:
-			line.queue_free()
 		if timer != null:
 			timer.stop()
 		return
-	if not control.has_meta(PENDING) and control is BaseButton:
-		control.set_meta(&"hud_pending_was_disabled", (control as BaseButton).disabled)
-		(control as BaseButton).disabled = true
-	control.set_meta(PENDING, true)
-	control.modulate = Color(1.0, 1.0, 1.0, 0.7)
-	if line == null:
+	if timer == null:
+		timer = Timer.new()
+		timer.name = "MenuWaitTimer"
+		timer.one_shot = true
+		timer.timeout.connect(HudStyle.account_menu_wait.bind(control, false))
+		control.add_child(timer, false, Node.INTERNAL_MODE_BACK)
+	timer.wait_time = MENU_WAIT_SECONDS
+	timer.autostart = true
+	if timer.is_inside_tree():
+		timer.start()
+
+static func hold(control: Control, on: bool) -> void:
+	if control == null or not is_instance_valid(control) or on == control.has_meta(PENDING):
+		return
+	foot_line(control, on)
+	control.modulate = fade(HELD_ALPHA if on else 1.0)
+	if on:
+		control.set_meta(PENDING, true)
+	else:
+		control.remove_meta(PENDING)
+	if not control is BaseButton:
+		return
+	var button := control as BaseButton
+	if on:
+		control.set_meta(&"hud_pending_was_disabled", button.disabled)
+		button.disabled = true
+	else:
+		button.disabled = bool(control.get_meta(&"hud_pending_was_disabled", false))
+		control.remove_meta(&"hud_pending_was_disabled")
+
+static func allow(button: BaseButton, on: bool) -> void:
+	if button.has_meta(PENDING):
+		button.set_meta(&"hud_pending_was_disabled", not on)
+	else:
+		button.disabled = not on
+
+static func foot_line(control: Control, on: bool) -> void:
+	var line: ColorRect = control.get_node_or_null(^"PendingLine") as ColorRect
+	if line == null and on:
 		line = ColorRect.new()
 		line.name = "PendingLine"
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -628,16 +656,8 @@ static func pending(control: Control, on: bool) -> void:
 		line.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 		line.offset_top = -2.0
 		control.add_child(line, false, Node.INTERNAL_MODE_BACK)
-	if timer == null:
-		timer = Timer.new()
-		timer.name = "PendingTimer"
-		timer.one_shot = true
-		timer.timeout.connect(HudStyle.pending.bind(control, false))
-		control.add_child(timer, false, Node.INTERNAL_MODE_BACK)
-	timer.wait_time = PENDING_SECONDS
-	timer.autostart = true
-	if timer.is_inside_tree():
-		timer.start()
+	if line != null:
+		line.visible = on
 
 const PICKED_ALPHA: float = 0.30
 const FLASH_ALPHA: float = 0.45
