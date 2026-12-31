@@ -2274,6 +2274,42 @@
 				}
 			]
 		},
+		"shaft_fence": {
+			"_comment": "A sturdy fence round the shaft of a mine, open where its platform stands (Entrance to the Mines, FEAT.912). By hand lines.",
+			"place": "edge",
+			"footprint": 2.1,
+			"max": 1,
+			"pieces": [
+				{
+					"piece": "mine_shaft_fence",
+					"height": 1.1672
+				}
+			]
+		},
+		"hoist_platform": {
+			"_comment": "A plank platform out over a shaft with a windlass, a rope and a bucket (Entrance to the Mines, FEAT.912). By hand lines.",
+			"place": "edge",
+			"footprint": 1.7,
+			"max": 1,
+			"pieces": [
+				{
+					"piece": "mine_hoist_platform",
+					"height": 2.6737
+				}
+			]
+		},
+		"ore_buckets": {
+			"_comment": "Empty iron buckets for ore, stacked (Entrance to the Mines, FEAT.912). By hand lines.",
+			"place": "wall",
+			"footprint": 0.8,
+			"max": 1,
+			"pieces": [
+				{
+					"piece": "mine_ore_buckets",
+					"height": 0.815
+				}
+			]
+		},
 		"stair_rail": {
 			"_comment": "A carved guard round the opening a winding stair leaves in the floor of a home (the Cosy Smial at Archet, FEAT.927). By hand lines.",
 			"place": "edge",

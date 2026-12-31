@@ -22231,6 +22231,25 @@
    "state": "open"
   },
   {
+   "id": "cave.hall_rise",
+   "sees": "how far the seen ceiling of a cave hall climbs over its told height from the walls to its crown (cave_shell_pilot.json `isles` row `roof`)",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/isles.py:rise_of",
+   "record": "isles.Isles.rise",
+   "readers": [
+    "bake/cave_shell/isles.py:crowned",
+    "bake/cave_shell/mesh.py:roof_field"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_mine_entrance.py"
+   ],
+   "drawn_check": "tests/test_mine_entrance.py (the built ceiling is measured: its height, its spread and that no other hall's moves)",
+   "ticket": "FEAT.912",
+   "state": "open"
+  },
+  {
    "id": "cave.dark_height",
    "sees": "how high over a cave room's floor the black of a ceiling lost to darkness begins",
    "stage": "cave shell",

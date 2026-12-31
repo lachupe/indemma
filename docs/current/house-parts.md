@@ -560,6 +560,8 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   After furnishing, `WholeHouse.settle` moves any thing that crosses the inner face, a doorway or a stair well to the nearest free place, keeping it by its
   wall, and clears the lanes from the ways to the middle only when the walk would be shut. Nothing is shrunk. Crops are not drawn in a whole house unless
   placed by hand.
+- **Things of a mine's head**: `tools/house_lab/mine_things.py` makes the fence round a shaft, the platform with its windlass and the stacked ore buckets, for hand lines
+  (`shaft_fence`, `hoist_platform`, `ore_buckets`); fence and platform share one middle, the shaft's, and leave the walk to its ladder free. `tests/test_mine_entrance.py` holds them.
 - **Whole room under a hill**: a room the map calls underground whose words make it a home. `tools/house_lab/smial_rooms.py` holds its walls; the same
   command writes its plan and lists it under `under` in `whole_houses.json`. It has walls only: its floor, ceiling and stair are the room's own, its outside
   stays the model on the land, and the game lays neither roof nor land for it. No land lies behind its wall, so a round window of such a room names the drawn
