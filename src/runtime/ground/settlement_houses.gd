@@ -29,6 +29,7 @@ const BODY: StringName = &"settlement_body"
 const BODIES: StringName = &"settlement_bodies"
 const BOXES: StringName = &"settlement_boxes"
 const POSE: StringName = &"settlement_pose"
+const PLACE: StringName = &"settlement_place"
 
 class Footprint:
 	extends RefCounted
@@ -159,12 +160,16 @@ static func stand(node: Node3D, pieces: Array[MeshInstance3D], spot: Footprint, 
 	var here: SettlementHouses = split.seated_at(body.transform)
 	if not steep and here.score(node.transform, spot, Transform3D.IDENTITY).x == 0.0:
 		return NAN
-	var squeeze: Transform3D = here.fitting(node.transform, spot)
+	var squeeze: Transform3D = here.fitting(node.transform, spot, place_of(node))
 	var lifts: PackedFloat32Array = here.rises(node.transform, spot, squeeze)
 	var stood: ArrayMesh = split.moved(built, body.transform, lifts, node.basis.inverse() * Vector3.UP, squeeze)
 	body.set_meta(Placement.DRAPED, built)
 	body.mesh = stood
 	return most_of(lifts)
+
+static func place_of(node: Node3D) -> String:
+	var named: String = node.get_meta(PLACE, str(node.name))
+	return named
 
 func seated_at(to_node: Transform3D) -> SettlementHouses:
 	var map: Transform3D = to_node * pose.affine_inverse()
@@ -237,7 +242,7 @@ static func stand_composed(node: Node3D, standing: Array[MeshInstance3D], spot: 
 	var here: SettlementHouses = gathered(standing, order)
 	if here.judged.is_empty() or not steep and here.score(node.transform, spot, Transform3D.IDENTITY).x == 0.0:
 		return NAN
-	var squeeze: Transform3D = here.fitting(node.transform, spot)
+	var squeeze: Transform3D = here.fitting(node.transform, spot, place_of(node))
 	var lifts: PackedFloat32Array = here.rises(node.transform, spot, squeeze)
 	var up: Vector3 = node.basis.inverse() * Vector3.UP
 	for piece: MeshInstance3D in standing:
@@ -585,7 +590,7 @@ func score(placed: Transform3D, spot: Footprint, squeeze: Transform3D, beat: Vec
 			break
 	return Vector2(held, worst)
 
-func fitting(placed: Transform3D, spot: Footprint) -> Transform3D:
+func fitting(placed: Transform3D, spot: Footprint, place: String = "") -> Transform3D:
 	var least: float = least_size(placed)
 	var sizes: Array[float] = []
 	var size: float = 1.0
@@ -606,8 +611,8 @@ func fitting(placed: Transform3D, spot: Footprint) -> Transform3D:
 			if found.x < best_score.x or found.x == best_score.x and found.y < best_score.y - GAIN:
 				best = squeeze
 				best_score = found
-	push_warning("SettlementHouses: no size down to %.2f stands the village here: %d houses in taken room, %.2f of a house's height under one" % [
-		least, int(best_score.x), best_score.y])
+	push_warning("SettlementHouses: no size down to %.2f stands %s: %d houses in taken room, %.2f of a house's height under one" % [
+		least, place, int(best_score.x), best_score.y])
 	return best
 
 func rises(placed: Transform3D, spot: Footprint, squeeze: Transform3D) -> PackedFloat32Array:

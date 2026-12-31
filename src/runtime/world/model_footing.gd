@@ -877,6 +877,7 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 		icon.set_meta(Placement.META, meta)
 	if settled:
 		var taken: Callable = taken_round(root, origin) if icon.kind in SETTLED else Callable()
+		icon.set_meta(SettlementHouses.PLACE, "%s at room %s" % [root.space, root.entry.get("room", "")])
 		Placement.drape(icon, icon.pieces, where.ground, middle, icon.kind not in DRAPED_MARKERS, icon.kind == "town", taken)
 	var foot: float = float(placed["foot"])
 	# A front the bake stood raises no foot: the bake owns the land under it (a hole is the bake's to fill, not a grey crag of the game's).
