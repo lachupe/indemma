@@ -13,9 +13,8 @@ const FF_DONE_TEXT: String = "Labelled ff"
 const ASSIST_TEXT: String = "Assist"
 const SAVE_TEXT: String = "Rescue"
 const SAVE_HOLD: float = 1.0
-const HEALTH_SIZE := Vector2(84, 13)
-const AWAIT_SECONDS: float = 5.0
-const WAITING_ALPHA: float = 0.45
+const HEALTH_SIZE := Vector2(78, 13)
+const COUNT_GAP: int = 4
 
 var targets: TargetState
 var send: Callable
@@ -51,7 +50,6 @@ var _fought_stale: bool = true
 var _fought_inputs: Array[Signal] = []
 var _hud: Hud
 var buffer := Button.new()
-var pending: Dictionary = {}
 var _buffer_pill: StyleBox
 var _buffer_hover: StyleBox
 var _buffer_pressed: StyleBox
@@ -60,6 +58,7 @@ var target := HudStyle.label("", HudStyle.SMALL_SIZE, &"title")
 var health := VitalBar.new()
 var own_count := HudStyle.label("", HudStyle.SMALL_SIZE, &"text")
 var own_health := VitalBar.new()
+var own := HBoxContainer.new()
 var _shown: String = ""
 var _target_id: int = -1
 var inputs: HudInputs
@@ -100,6 +99,7 @@ func _init() -> void:
 	inputs.fact(func() -> int: return model.revision if model != null else -1)
 	inputs.fact(func() -> int: return bindings.laid if bindings != null else -1)
 	inputs.fact(func() -> Variant: return [targets.target_id(), targets.state_words()] if targets != null else null)
+	inputs.fact(func() -> Array: return [waiting("assist"), waiting("rescue")])
 	inputs.fact(pk_active)
 	inputs.fact(has_ff)
 	inputs.fact(target_view_state)
@@ -146,11 +146,15 @@ func _init() -> void:
 	own_health.custom_minimum_size = HEALTH_SIZE
 	own_health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	own_health.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	own_health.visible = false
 	own_count.name = "OwnCount"
 	own_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	own_count.visible = false
-	for part: Control in [flee, save, assist, own_count, own_health, target, health, buffer, look, label_ff]:
+	own.name = "Own"
+	own.add_theme_constant_override("separation", COUNT_GAP)
+	own.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	own.visible = false
+	own.add_child(own_count)
+	own.add_child(own_health)
+	for part: Control in [flee, save, assist, own, target, health, buffer, look, label_ff]:
 		row.add_child(part)
 	visible = false
 
@@ -175,10 +179,6 @@ func bind(source: TargetState, sender: Callable, session_gate: SessionGate, grou
 	group = group_state
 	if targets != null and not targets.aim_refused.is_connected(on_aim_refused):
 		targets.aim_refused.connect(on_aim_refused)
-	var feed: CombatFeed = targets.feed if targets != null else null
-	if feed != null and not feed.assist.is_connected(on_assist):
-		feed.assist.connect(on_assist)
-		feed.rescue.connect(on_rescue)
 
 func bind_actions(source: ActionModel) -> void:
 	if model != null and model.noticed.is_connected(on_noticed):
@@ -214,7 +214,7 @@ func about(id: int) -> Dictionary:
 		opponent = targets.opponent_id()
 		if opponent < 0:
 			opponent = -2
-	return ActionFacts.about(targets.chars, group, id, opponent, targets.friends)
+	return ActionFacts.about(targets.chars, group, id, opponent)
 
 func hit_about() -> Dictionary:
 	return about(targets.target_id()) if targets != null else {"kind": "none"}
@@ -236,20 +236,18 @@ func on_noticed(action: StringName, answer: Dictionary) -> void:
 
 func press_flee() -> void:
 	if allowed(&"flee"):
-		dispatch("flee")
+		CommandButton.send(flee, dispatch.bind("flee"), CommandButton.Look.LIGHT)
 
 func press_look() -> void:
 	if allowed(LOOK):
-		dispatch(COMMANDS[LOOK])
+		CommandButton.send(look, dispatch.bind(COMMANDS[LOOK]), CommandButton.Look.LIGHT)
 
 func press_hit() -> void:
 	if targets == null or targets.aim_held() or targets.target_word().is_empty():
 		return
 	var whom: Dictionary = hit_about()
-	if model == null and (bool(whom.get("friend", false)) or bool(whom.get("anger", false))):
-		return
 	if allowed(&"attack", whom):
-		dispatch(targets.command(TargetState.ATTACK_VERB))
+		CommandButton.send(target, dispatch.bind(targets.command(TargetState.ATTACK_VERB)), CommandButton.Look.LIGHT)
 
 func on_aim_refused(words: String) -> void:
 	held_words = words
@@ -264,8 +262,9 @@ func press_label() -> void:
 	var command: String = targets.label_command()
 	if command.is_empty() or targets.aim_held():
 		return
-	if dispatch(command):
-		targets.label_asked(command)
+	var press: CommandPress = CommandPress.during(dispatch.bind(command), "label")
+	if press.went:
+		targets.label_asked(command, press)
 		refresh()
 
 func has_ff() -> bool:
@@ -278,19 +277,14 @@ func press_label_ff() -> void:
 	var command: String = targets.label_line(targets.target_id(), FF_LABEL)
 	if command.is_empty() or targets.aim_held():
 		return
-	if dispatch(command):
-		targets.label_asked(command)
+	if CommandButton.send(label_ff, dispatch.bind(command), CommandButton.Look.LIGHT):
+		targets.label_asked(command, CommandButton.joined(label_ff).press)
 		refresh()
 
 func press_target(label: String) -> void:
 	if targets != null:
 		targets.select_label(label)
 		refresh()
-
-func verdict_of(id: int) -> Dictionary:
-	if targets == null or targets.friends == null or id < 0:
-		return {}
-	return targets.friends.verdict_of(targets.chars, group, id, targets.opponent_id())
 
 func bind_keys(table: InputBindings) -> void:
 	bindings = table
@@ -334,26 +328,24 @@ func request_assist(word: String) -> void:
 	var facts: Dictionary = about(int(ally.get("id", -1))) if str(ally.get("word", "")) == word else {}
 	if not allowed(&"assist", facts if facts.has("id") else {"kind": "ally"}):
 		return
-	if dispatch("assist " + word):
-		pending["assist"] = {"at": now(), "engaged": in_fight()}
+	if CommandButton.send(assist, dispatch.bind("assist " + word)):
 		refresh()
 
 func press_rescue() -> void:
-	request_rescue(rescue_word(), -1, rescue_about())
+	request_rescue(rescue_word(), rescue_about())
 
 func key_rescue() -> void:
 	var word: String = key_rescue_word()
 	var picked: bool = targets != null and not word.is_empty() and word != rescue_word()
-	request_rescue(word, -1, about(targets.selected) if picked else rescue_about())
+	request_rescue(word, about(targets.selected) if picked else rescue_about())
 
-func request_rescue(word: String, member: int = -1, facts: Dictionary = {}) -> void:
+func request_rescue(word: String, facts: Dictionary = {}) -> void:
 	var playing: bool = gate != null and gate.playing()
 	if word.is_empty() or waiting("rescue") or not playing:
 		return
 	if not allowed(&"rescue", facts if not facts.is_empty() else {"kind": "ally"}):
 		return
-	if dispatch("rescue " + word):
-		pending["rescue"] = {"at": now(), "buffer": buffer_name(), "member": member}
+	if CommandButton.send(rescue_button(), dispatch.bind("rescue " + word)):
 		refresh()
 
 
@@ -422,12 +414,11 @@ func press_save() -> void:
 		return
 	if pk_active():
 		if not waiting("rescue") and allowed(&"rescue", rescue_about()):
-			if dispatch("rescue"):
-				pending["rescue"] = {"at": now(), "buffer": buffer_name(), "member": -1}
+			if CommandButton.send(rescue_button(), dispatch.bind("rescue")):
 				refresh()
 		return
 	var one: Dictionary = save_candidate()
-	request_rescue(str(one.get("word", "")), int(one.get("id", -1)), rescue_about(int(one.get("occupant", -1))))
+	request_rescue(str(one.get("word", "")), rescue_about(int(one.get("occupant", -1))))
 
 func has_company() -> bool:
 	return group != null and group.has_company()
@@ -439,29 +430,11 @@ func key_rescue_word() -> String:
 		return chars.target_for(targets.selected)
 	return rescue_word() if targets != null else ""
 
+func rescue_button() -> Button:
+	return buffer if buffer.visible and not save.visible else save
+
 func waiting(key: String) -> bool:
-	return pending.has(key)
-
-func on_assist(phase: String, helper: String, _ally: String, _event: Dictionary) -> void:
-	if phase == "refused" or CombatFeed.is_you(helper):
-		pending.erase("assist")
-
-func on_rescue(phase: String, rescuer: String, _rescued: String, _event: Dictionary) -> void:
-	if not phase.is_empty() or CombatFeed.is_you(rescuer):
-		pending.erase("rescue")
-
-func settle_pending() -> void:
-	for key: String in pending.keys():
-		var entry: Dictionary = pending[key]
-		var answered: bool = false
-		match key:
-			"assist": answered = in_fight() and not bool(entry["engaged"])
-			"rescue":
-				var member: int = int(entry.get("member", -1))
-				answered = buffer_name() != str(entry["buffer"]) \
-					or (member >= 0 and group != null and group.member_of(member).is_empty())
-		if answered or now() - float(entry["at"]) > AWAIT_SECONDS:
-			pending.erase(key)
+	return CommandButton.awaits(assist) if key == "assist" else CommandButton.awaits(save) or CommandButton.awaits(buffer)
 
 func in_fight() -> bool:
 	return gate != null and gate.in_fight_self()
@@ -602,7 +575,7 @@ func target_view_state() -> Variant:
 	return [view.target(), view.casting] if view != null else null
 
 func timed() -> bool:
-	return not pending.is_empty() or (targets != null and not targets.label_pending.is_empty()) \
+	return (targets != null and targets.label_press != null) \
 		or (not saving.is_empty() and now() - _saving_since < SAVE_HOLD)
 
 func wait_step(_delta: float) -> bool:
@@ -624,7 +597,6 @@ func refresh() -> void:
 		condition = vitals.opponent_condition()
 		if name_text.is_empty():
 			name_text = RoomChars.title({"name": vitals.opponent()})
-	settle_pending()
 	var held: String = buffer_name() if playing and engaged and (id < 0 or id == opponent) else ""
 	var held_self: bool = is_self(held)
 	var held_text: String = ""
@@ -641,9 +613,6 @@ func refresh() -> void:
 	var rescue_key: String = key_of(&"rescue") if rescuable and key_rescue_word() == rescue_word() else ""
 	var ally: Dictionary = assist_ally() if playing else {}
 	var helping: bool = not ally.is_empty() and ally_fighting(ally)
-	var spared: String = FriendRules.words_of(verdict_of(id)) if playing else ""
-	if not spared.is_empty():
-		name_text = spared
 	var offer: Dictionary = assist_offer()
 	var assist_text: String = "%s %s" % [ASSIST_TEXT, offer["title"]] if not offer.is_empty() else ""
 	var assist_key: String = key_of(&"assist") if not offer.is_empty() and offer["word"] == ally.get("word") else ""
@@ -662,7 +631,7 @@ func refresh() -> void:
 	var rescue_alpha: float = ActionNotice.alpha_of(answer_of(&"rescue", rescue_about())) if rescuable else 1.0
 	var save_alpha: float = ActionNotice.alpha_of(answer_of(&"rescue", rescue_about(int(dying.get("occupant", -1))))) if not dying.is_empty() else 1.0
 	var carries: bool = playing and has_ff()
-	var seen: String = "|".join(PackedStringArray([str(carries), str(id), str(playing), name_text, spared, condition, str(engaged), held_text, str(rescuable),
+	var seen: String = "|".join(PackedStringArray([str(carries), str(id), str(playing), name_text, condition, str(engaged), held_text, str(rescuable),
 		str(helping), str(waiting("rescue")), save_text, assist_text, assist_key, str(assist_alpha), str(waiting("assist")), flee_key, save_key, rescue_key, look_key, str(look_alpha),
 		str(flee_alpha), str(rescue_alpha), str(save_alpha), str(own_shown), own_figures, own_word, own_graded, str(own_share),
 		str(vitals.estimated("hp") if own_shown else false)]))
@@ -678,7 +647,7 @@ func refresh() -> void:
 	assist.text = assist_text
 	assist.visible = not assist_text.is_empty()
 	assist.disabled = waiting("assist")
-	assist.modulate.a = WAITING_ALPHA if waiting("assist") else assist_alpha
+	assist.modulate.a = HudStyle.HELD_ALPHA if waiting("assist") else assist_alpha
 	KeyHints.set_hint(buffer, KeyHints.worded(rescue_key, "rescue") if not rescue_key.is_empty() else "")
 	flee.text = FLEE_TEXT
 	flee.modulate.a = flee_alpha
@@ -686,11 +655,11 @@ func refresh() -> void:
 	save.text = save_text
 	save.visible = not save_text.is_empty()
 	save.disabled = waiting("rescue")
-	save.modulate.a = WAITING_ALPHA if waiting("rescue") else save_alpha
+	save.modulate.a = HudStyle.HELD_ALPHA if CommandButton.awaits(save) else save_alpha
 	buffer.text = held_text
 	buffer.visible = not held_text.is_empty()
 	buffer.disabled = not rescuable or waiting("rescue")
-	buffer.modulate.a = WAITING_ALPHA if waiting("rescue") else rescue_alpha
+	buffer.modulate.a = HudStyle.HELD_ALPHA if CommandButton.awaits(buffer) else rescue_alpha
 	buffer.mouse_filter = Control.MOUSE_FILTER_STOP if rescuable else Control.MOUSE_FILTER_IGNORE
 	buffer.add_theme_stylebox_override("normal", _buffer_pill if rescuable else _buffer_plain)
 	buffer.add_theme_stylebox_override("disabled", _buffer_pill if rescuable else _buffer_plain)
@@ -703,15 +672,14 @@ func refresh() -> void:
 	label_ff.text = FF_DONE_TEXT if carries else FF_TEXT
 	label_ff.disabled = carries
 	target.text = name_text
-	HudStyle.tint(target, &"warning" if not spared.is_empty() else &"title")
+	HudStyle.tint(target, &"title")
 	target.visible = not name_text.is_empty()
 	health.visible = not name_text.is_empty()
 	var share: float = TargetMarker.fill_of(condition, maxf(health.size.x, HEALTH_SIZE.x) - 2.0) if not condition.is_empty() else -1.0
 	health.set_state(share, condition.capitalize(), "", false, "")
-	own_count.text = own_figures if not own_figures.is_empty() else own_word
-	own_count.visible = own_shown
+	own_count.text = own_figures.get_slice("/", 0) if not own_figures.is_empty() else own_word
 	own_count.custom_minimum_size.x = maxf(own_count.custom_minimum_size.x, own_count.get_minimum_size().x) if own_shown else 0.0
-	own_health.visible = own_shown
+	own.visible = own_shown
 	own_health.set_state(own_share, own_word, own_figures, own_shown and vitals.estimated("hp"), "")
 	own_health.grade(own_graded, CharVitals.number(vitals.vitals.get("hp"), 1.0) if own_shown else 1.0)
 	add_theme_stylebox_override("panel", _fight_ground if playing and engaged else _ground)
