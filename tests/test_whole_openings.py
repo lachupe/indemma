@@ -19,6 +19,23 @@ class Openings(unittest.TestCase):
         cls.homes = json.loads((whole_houses.KIT / "outer" / "homes.json").read_text())["spaces"]
         cls.rows = {r["rooms"][0]: r for r in whole_houses.stored()}
 
+    def test_all_new_opening_faces_stay_beyond_the_floor_edge_including_the_irons(self):
+        for room, row in self.rows.items():
+            plan = whole_houses.plan_of(row)
+            for piece in plan["miniature_ground"]:
+                if "/bay/" not in piece["key"] and piece["part"] not in ("round_casing", "glazing_bar"):
+                    continue
+                side = piece["key"].split("/", 1)[0]
+                axis, sign, yaw = whole_plan.SIDES[side]
+                edge = plan["inside"][whole_plan.Body._fields.index(side)]
+                with self.subTest(room=room, key=piece["key"]):
+                    self.assertEqual(piece["yaw"], yaw)
+                    self.assertEqual(piece["pitch"], 0.0)
+                    self.assertEqual(piece.get("roll", 0.0), 0.0)
+                    near = min(point[2] for point in piece["points"]) if piece["shape"] == "hull" else -piece["size"][2] / 2
+                    depth = piece["origin"][0 if axis == "x" else 2] * sign + near
+                    self.assertGreaterEqual(depth, edge - 1e-6)
+
     def test_a_work_bay_has_one_stove_reached_from_both_sides_and_no_way(self):
         for room, row in self.rows.items():
             side = whole_plan.choice(whole_plan.forms()[room], "work_bay")
@@ -67,6 +84,11 @@ class Openings(unittest.TestCase):
                             self.assertEqual(p["points"][3], casing[(i + 1) % len(casing)]["points"][0])
                             self.assertEqual(p["points"][7], casing[(i + 1) % len(casing)]["points"][4])
                             self.assertEqual(p["yaw"], glass["yaw"])
+                            axis = 0 if p["yaw"] in (90, 270) else 2
+                            casing_ends = [abs(p["origin"][axis]) + point[2] for point in p["points"]]
+                            pane_centre = abs(glass["origin"][axis])
+                            self.assertLess(min(casing_ends), pane_centre - glass["size"][2] / 2)
+                            self.assertGreater(max(casing_ends), pane_centre + glass["size"][2] / 2)
                         self.assertEqual("view" in glass, face == "room")
 
     def test_the_yard_gate_keeps_its_own_leaf_and_an_open_return(self):
