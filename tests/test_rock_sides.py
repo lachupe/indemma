@@ -22,11 +22,13 @@ from bake.side_pieces import rock_sides  # noqa: E402
 from bake.side_pieces import side_kits as sk  # noqa: E402
 from bake.tools import cave_shell_census as census  # noqa: E402
 from bake.ways import way_records  # noqa: E402
+from tools import door_fit  # noqa: E402
 from test_cave_shell import place, room  # noqa: E402
 from tests import test_side_kits as side_kit_maps  # noqa: E402
 
 HEWN_FILES = "house_parts/hewn/"
 TOLD = {"c": {"frame": "f", "watery": False, "sky": "underground"}, "h": {"frame": "f", "watery": False, "sky": "roofed"}}
+BODY_WIDE = 1.0
 KEYS = {"a": "c:east|h:west", "b": "h:east|c:west"}
 
 
@@ -95,6 +97,39 @@ class TheOwner(unittest.TestCase):
             got, cut = way_records.sides(table)[e["key"]], table["edges"][0]["doorway"]
             self.assertEqual((got["frame"]["file"], got["opening"]), (cut["file"], cut["opening"]))
             self.assertEqual({(face["window"]["width"], face["window"]["height"]) for face in got["faces"].values()}, {(cut["opening"]["width"], cut["opening"]["height"])})
+
+    def hung(self, kit, cave):
+        """(edge, way row) of a door of the cave's hewn rock into a built room of `kit`, once settled."""
+        old = hewn_doorway()["opening"]
+        size = [old["width"], old["height"]]
+        e = edge(cave, "opening", kit=kit, door={"named": "", "leaf": "kit", "material": "rock", "kit": "cut_rock", "family": "", "by": {"material": "the cave's"}})
+        faces = {f: {"window": {"width": size[0], "height": size[1], "depth": 1.0}} for f in "ab"}
+        leaf = {"kind": "kit", "material": "rock", "size": size, "opening": dict(old), "hinge": "b", "per_face": {f: {} for f in "ab"}}
+        table = table_of(e, rows={e["key"]: {"frame": {}, "opening": dict(old), "faces": faces, "leaf": leaf}})
+        rock_sides.settle(table, {"c"}, TOLD)
+        return table["edges"][0], way_records.sides(table)[e["key"]]
+
+    def test_the_leaf_fits_the_gate_it_moves_to_and_is_none_of_the_caves_rock(self):
+        fitted, kept = set(), set()
+        for kit in wall_kits.table()["kits"]:
+            for cave in KEYS:
+                e, row = self.hung(kit, cave)
+                gate = rock_sides.gate_of(e)
+                if not gate:
+                    self.assertEqual((e["doorway"], row["leaf"]["size"]), (hewn_doorway(), [e["doorway"]["opening"][x] for x in ("width", "height")]), kit)
+                    kept.add(kit)
+                    continue
+                self.assertTrue(gate.get("model"), kit)
+                fitted.add(kit)
+                self.assertEqual(door_fit.misfit(row, e), "", (kit, cave))
+                self.assertGreaterEqual(row["opening"]["width"], BODY_WIDE, kit)
+                self.assertNotEqual(row["leaf"]["material"], "rock", kit)
+                self.assertEqual(row["leaf"]["material"], e["door"]["material"], kit)
+        self.assertIn("bree_board_blind", fitted)
+        self.assertIn("bree_stone_blind", fitted)
+        self.assertIn("dwarven_cavern", kept, "a square leaf in an arch")
+        self.assertIn("tharbad_town", kept, "a leaf out of its shape")
+        self.assertFalse(fitted & kept)
 
     def test_every_other_side_is_left_as_it_is(self):
         def told(**more):

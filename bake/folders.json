@@ -1403,6 +1403,8 @@
    "imports": {
     "bake.coarse_plan.plan_world": "the coarse plan's world: the side pieces stand on its cell grid, its stretches and corners, its decks and the words that say what a side is (one rule with the plan)",
     "bake.edges.kit_face": "the parapet's height (PARAPET_LOW): a roof's plain edge is as low as the edge bake's parapet",
+    "bake.edges.door_look": "the material of a door's leaf (material_of): a leaf that moves from an arch of hewn rock to the built room's gate is read for the wall it then hangs in",
+    "bake.edges.way_opening": "whether a leaf fits a doorway (fitted_leaf): an arch of hewn rock gives way only to a gate its leaf fits",
     "bake.edges.doorway_openings": "the table of what the doorway models measure (document): a model that brings its own floor is seated by that floor's measured heights",
     "bake.edges.edge_index": "the edge table's index by room (edges_by_room, edges_of_rows): the edges step's one indexing of its table, used to find a frame's ways out",
     "bake.coarse_plan.coarse_bodies": "the coarse marks' one writer into an edge table (lay_marks): the land's side plan is composed on the table with step 5's marks",
