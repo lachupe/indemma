@@ -42,9 +42,9 @@ Bake reshaping, 2026-12-14: geo stays live in batch 3a; the review of 3a (80ee42
 
 ## Handoff / resume
 
-Updated: 2026-12-14
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: in batch 4/5, move geo onto the baked world and delete `laid_live()`.
-Blockers / unverified: the GD layout stack removal (batch 4/5)
+Updated: 2026-12-31
+Commit: 2b9dd581a1 (branch fix/geo-baked-1231)
+Implemented: geo_tool.gd reads the baked world through HeadlessWorld.load and lays nothing out at load; laid_live() and its LayoutPipeline use are deleted. The GD stack in tools/found_gd stays.
+Validation: on 2b9dd581a1, landing gate passed (4 of 4 tests, 21 Python modules); 8 of 8 named smokes passed (2 cached). Shipped-map runs of main's and the branch's geo_tool.gd on the rented machine. Time, wall seconds with Godot start on a crowded machine (not a clean benchmark): branch 18 to 29 s for the quiet runs (verify, lost, box, space), main 81 to 356 s across its runs. Differences in facts: built rooms' sizes (1x1 before, 2x2 baked: the bake's words-size rule) and three Shire spaces' kind (house before, village baked), with the counts and relax box that follow them; the old live stack lacked both bake rules.
+Next action: one independent review, then PLEASE LAND.
+Blockers / unverified: no review yet. After `geo apply`, places and frames stay the last bake's until the next bake (geo warns). A real apply on the shipped map was refused by the tool's own rule in both versions, so writing is covered by geo_tool_smoke only.
