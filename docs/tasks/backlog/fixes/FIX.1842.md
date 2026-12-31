@@ -97,3 +97,7 @@ Nobody works on it now. The part that landed is described above; open is the res
 ## W13 measurement 2026-12-31
 
 W13 31 Dec (measured on main's final levels, nothing built): planes step_rivers()/cut_course() on water rooms is overwritten by water_verdict.levels() (reach level wins), so the course let-down never reaches the final water; 51 course pairs still rise, 17 unheld and not in course_left (118795->118794). Letting water down along the course by rule: uphill 54->31 but 22 walked land-water exits newly over 4.6 and Sirannon down 14 units although the direction is right by the words (the source 14954 stands low). With diagonals and no cap: low rooms 77->19, 48 such exits. Needs a decision before a build. Detail: storage/topics/bugfixing-1230/w13/w13-findings.md.
+
+## The user's rule for land, banks and rivers, 2026-12-31
+
+The user, 31 Dec 2026, asked whether the walked land should come down together with a lowered river: "In theory, not? Do you mean the banks - then they might raise and there would be a valley for the river. The land in the valley either stays the same or goes down. The banks may do as they like, but not go below water level + epsilon". Reading of it, by the Bugfixing session: storage/topics/bugfixing-1230/o5-water/PLAN.md, last part.
