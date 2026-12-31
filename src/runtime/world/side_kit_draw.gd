@@ -1358,7 +1358,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var whole := WholeHouse.faces_on(edge, house_finishes)
 		if not whole.is_empty():
 			var blind := walled and not (reading[1] as PackedStringArray).is_empty()
-			WholeHouse.stand(holder, pieces, catalogue, edge, tile, whole, house_finishes if blind else finishes, blind)
+			WholeHouse.stand(holder, pieces, catalogue, edge, tile, whole, house_finishes, blind)
 			holder.visible = inside_shows(holder, here, standing, undrawn)
 			node.add_child(holder)
 			made += Vector2i(holder.get_child_count(), holder.get_child_count())

@@ -75,18 +75,30 @@ static func reach_of(body: Array, normal: Vector3) -> float:
 	var at := 0 if normal.x < -0.5 else (1 if normal.x > 0.5 else (2 if normal.z < -0.5 else 3))
 	return TypedRead.num_of(body[at])
 
+static func states_on(finish: Dictionary, side: int) -> Array[Dictionary]:
+	var states: Array[Dictionary] = [finish]
+	var plan := TypedRead.dict(finish, "plan")
+	for part: Dictionary in TypedRead.arr(plan, HouseWays.DOORS):
+		if TypedRead.text(part, "side") == Grid.SIDES[side]:
+			states.append(finish.merged({"plan": HouseWays.opened_by(plan, part)}, true))
+	return states
+
 static func rows_of(finish: Dictionary, room: String, side: int, window: Dictionary) -> Array:
 	var facing := Grid.SIDES[side]
-	var rows := HouseKitCrown.ground_frame(finish, room, facing, window)
-	if not rows.is_empty():
-		return rows
-	var plan := TypedRead.dict(finish, "plan")
-	var frame := HouseKitCrown.frame_of(finish, room, facing)
-	var unfound := TypedRead.arr(frame, "way").is_empty() and TypedRead.arr(plan, HouseWays.DOORS).any(func(part: Dictionary) -> bool: return TypedRead.text(part, "side") == facing)
-	if not unfound:
-		push_error("the whole house of %s has no doorway where the way %s stands" % [room, facing])
-	var ground := TypedRead.arr(plan, "miniature_ground")
-	return TypedRead.arr(frame, "rows").map(func(at: Variant) -> Dictionary: return TypedRead.dict_of(ground[roundi(TypedRead.num_of(at))]))
+	var states := states_on(finish, side)
+	for state: Dictionary in states:
+		var rows := HouseKitCrown.ground_frame(state, room, facing, window)
+		if not rows.is_empty():
+			return rows
+	push_error("the whole house of %s has no doorway where the way %s stands" % [room, facing])
+	for state: Dictionary in states:
+		if TypedRead.arr(HouseKitCrown.frame_of(state, room, facing), "way").is_empty() == window.is_empty():
+			return laid_rows(state, room, facing)
+	return laid_rows(finish, room, facing)
+
+static func laid_rows(finish: Dictionary, room: String, facing: String) -> Array:
+	var ground := TypedRead.arr(TypedRead.dict(finish, "plan"), "miniature_ground")
+	return TypedRead.arr(HouseKitCrown.frame_of(finish, room, facing), "rows").map(func(at: Variant) -> Dictionary: return TypedRead.dict_of(ground[roundi(TypedRead.num_of(at))]))
 
 static func stand(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue, edge: String, tile: Vector4i, faces: Array[Array], finishes: Dictionary, blind: bool) -> void:
 	var sockets := BuildingIndex.resolved(catalogue, "sockets")
