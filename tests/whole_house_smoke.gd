@@ -511,12 +511,33 @@ func check_layout(room: String, plan: Dictionary, view: MapRoomView) -> void:
 	check(false, "room %s: no clear walk through it; shut by %s" % [room, ", ".join(shutting) if not shutting.is_empty() else "more than one thing"])
 
 func check_ground_around(room: String, plan: Dictionary, view: MapRoomView) -> void:
-	HouseInside.lay_around(view, map)
-	var laid := RoomGroundFrame.ground_node(view).get_node_or_null(HouseInside.AROUND) as MeshInstance3D
-	check_eq(laid != null, TypedRead.flag(plan, BuildingIndex.SMALL), "room %s: land is drawn round a house smaller than its room and no other" % room)
-	if laid != null:
-		check(laid.position.y > 0.0, "room %s: the land round the house lies over the room's patch" % room)
-		check_eq(laid.layers, RenderLayers.OUTSIDE_LAYER, "room %s: the land round the house has the light of the open sky" % room)
+	var small: bool = TypedRead.flag(plan, BuildingIndex.SMALL)
+	var ground := RoomGroundFrame.ground_node(view)
+	var laid := ground.get_node_or_null(RoomAttach.GROUND_NODE) as MeshInstance3D
+	if laid == null:
+		check(not small, "room %s: a house smaller than its room has its floor" % room)
+		return
+	var dims: Vector2 = map.layout.dims_of(room)
+	var floored := flat_of(laid, dims)
+	if not small:
+		check(floored.grow(0.01).encloses(Rect2(dims * -Grid.SIZE / 2.0, dims * Grid.SIZE)), "room %s: a house as big as its room is floored to the room's sides" % room)
+		return
+	var house := WholeHouse.stands_on(map, room)
+	check(floored.position.distance_to(house.position) < 0.01 and floored.end.distance_to(house.end) < 0.01,
+		"room %s: the room's floor ends in the walls, at %s, not %s" % [room, house, floored])
+	var frame: StringName = map.layout.drawn_frame(map.layout.frame_of(room))
+	check(FrameLandFile.has(map, frame), "room %s: the frame's own land meets the walls" % room)
+	var look := laid.material_override as ShaderMaterial
+	for child: Node in ground.get_children():
+		var other := child as MeshInstance3D
+		if other == null or other == laid or not other.material_override is ShaderMaterial:
+			continue
+		if (other.material_override as ShaderMaterial).shader == look.shader:
+			check(house.grow(0.01).encloses(flat_of(other, dims)), "room %s: %s is a second ground outside the walls" % [room, other.name])
+
+func flat_of(piece: MeshInstance3D, dims: Vector2) -> Rect2:
+	var box: AABB = piece.transform * piece.mesh.get_aabb()
+	return Rect2(Vector2(box.position.x, box.position.z) * dims, Vector2(box.size.x, box.size.z) * dims)
 
 func check_states(room: String, view: MapRoomView) -> void:
 	var policy := DiscoveryPolicy.of(map)

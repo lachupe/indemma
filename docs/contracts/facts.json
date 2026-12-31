@@ -22794,15 +22794,15 @@
   },
   {
    "id": "house.ground_around",
-   "sees": "what the ground is round a house that stands smaller than its room: the land of the rooms its footprint's baked rim names, the commonest first, plain field where it names none",
+   "sees": "where a room's floor ends round a house smaller than its room: at the house's walls, so that the frame's own land, baked under the whole room, is the one ground up to them",
    "stage": "client",
-   "owner": "src/runtime/rooms/house_inside.gd:lay_around",
-   "record": "layout.var space_grounds rim (bake/layout_py/ground_edges.py)",
+   "owner": "src/runtime/rooms/house_inside.gd:floor_within",
+   "record": "the house plan's body (WholeHouse.stands_on), data/world/frame_land.bin",
    "readers": [],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_whole_houses.py"
+    "tests/whole_house_smoke.gd"
    ],
    "drawn_check": "tests/whole_house_smoke.gd",
    "ticket": "FIX.1292",

@@ -9,8 +9,6 @@ const CUT: StringName = &"land_cut"
 const NEAR: float = 1.25
 const FOOTING_LIP: float = 0.06
 const EDGE_STEPS: int = 32
-const AROUND: String = "AroundHouse"
-const LAND_AROUND: String = "FIELD"
 
 static func floor_name(stated: String, terrain: String) -> String:
 	if not stated.is_empty():
@@ -21,46 +19,15 @@ static func wanted(view: MapRoomView, catalogue: MapCatalogue) -> bool:
 	return view.surfaced and catalogue.layout.house_floor(view.id) \
 		and BakedRooms.look_sky(catalogue, view.id) != BakedRooms.OPEN
 
-static func lay_around(view: MapRoomView, catalogue: MapCatalogue) -> void:
+static func floor_within(catalogue: MapCatalogue, id: String) -> ArrayMesh:
 	if catalogue == null:
-		return
-	var house := WholeHouse.stands_on(catalogue, view.id)
-	if not house.has_area():
-		return
-	var dims: Vector2 = catalogue.layout.dims_of(view.id)
-	var laid := MeshInstance3D.new()
-	laid.name = AROUND
-	laid.mesh = floor_mesh(Rect2(house.position / dims, house.size / dims))
-	laid.material_override = RoomAttach.ground_material(catalogue, around_params(catalogue, view.id))
-	laid.layers = RenderLayers.OUTSIDE_LAYER
-	seat_over_ground(laid)
-	DrawReach.none(laid)
-	RoomGroundFrame.ground_node(view).add_child(laid)
-
-static func around_params(catalogue: MapCatalogue, id: String) -> Dictionary:
-	var beside := land_beside(catalogue, id)
-	var ground: GroundHeight = catalogue.layout.ground
-	var terrain: int = ground.ground_type(beside) if not beside.is_empty() else 0
-	var colour: Color = ground.ground_colour(beside) if not beside.is_empty() else Color(Vocab.ground_colour(LAND_AROUND))
-	return params(catalogue, id).merged({"terrain_type": terrain, "ground_color": colour, "floor_kind": 0, "weathered": true}, true)
-
-static func land_beside(catalogue: MapCatalogue, id: String) -> String:
+		return null
+	var house := WholeHouse.stands_on(catalogue, id)
 	var layout: MapLayout = catalogue.layout
-	var rim: Dictionary = FootRead.record(layout, layout.space_of(id)).get("rim", {})
-	var met: Dictionary = {}
-	var found: String = ""
-	var most: int = 0
-	for cell: Vector3i in rim:
-		for owner: Array in (rim[cell] as Dictionary).get("o", []):
-			var room := str(owner[1])
-			if int(owner[0]) != GroundKinds.ROOM or not FloorLook.weathered(catalogue, room):
-				continue
-			var terrain: int = layout.ground.ground_type(room)
-			met[terrain] = int(met.get(terrain, 0)) + 1
-			if int(met[terrain]) > most:
-				most = met[terrain]
-				found = room
-	return found
+	if not house.has_area() or not FrameLandFile.has(catalogue, layout.drawn_frame(layout.frame_of(id))):
+		return null
+	var dims: Vector2 = layout.dims_of(id)
+	return flat_mesh([Rect2(house.position / dims, house.size / dims)])
 
 static func follow(view: MapRoomView, catalogue: MapCatalogue, inside: bool) -> void:
 	var ground: Node3D = RoomGroundFrame.ground_node(view)
@@ -169,8 +136,11 @@ static func floor_mesh(hole: Rect2) -> ArrayMesh:
 			Rect2(whole.position.x, cut.end.y, whole.size.x, whole.end.y - cut.end.y),
 			Rect2(whole.position.x, cut.position.y, cut.position.x - whole.position.x, cut.size.y),
 			Rect2(cut.end.x, cut.position.y, whole.end.x - cut.end.x, cut.size.y)]
+	return flat_mesh(parts.filter(func(part: Rect2) -> bool: return part.has_area()))
+
+static func flat_mesh(parts: Array) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
-	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, GroundProducer.flat_arrays(parts.filter(func(part: Rect2) -> bool: return part.has_area()), 0.0))
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, GroundProducer.flat_arrays(parts, 0.0))
 	return mesh
 
 static func params(catalogue: MapCatalogue, id: String) -> Dictionary:

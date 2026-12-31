@@ -36,7 +36,6 @@ SAYS = {
 }
 COUNT_OF = {"no": 0, "a": 1, "one": 1, "two": 2, "three": 3, "four": 4}
 WINDOWS_COUNTED = re.compile(r"\b(no|a|one|two|three|four)\b(?: small| large| narrow| little| round)? windows?\b")
-ROOM_OWNER, NOBODY_BESIDE = 1, ["8558"]
 
 
 def boxes(rows: list[dict], parts: set[str]) -> list[tuple]:
@@ -139,8 +138,6 @@ class WholeHouses(unittest.TestCase):
         cls.sides = list(way_records.read_sides(way_records.path_in(laid_town.WORLD)).values())
         cls.world = house_drawers.Baked(str(laid_town.WORLD.parents[1]))
         cls.frames = cls.world.plain_frames
-        tables = house_drawers.game_file.read_file(str(laid_town.WORLD / "layout.var"))["tables"]
-        cls.spaces = house_drawers.dict_rows(tables["fields"], {"layout/space_grounds"})["layout/space_grounds"]["value"]
 
     def test_the_stored_houses_are_what_the_baked_world_and_the_words_ask_for(self):
         self.assertEqual(whole_houses.stale(whole_houses.from_bake().files()), [], "python3 -m tools.house_lab.whole_houses")
@@ -180,19 +177,6 @@ class WholeHouses(unittest.TestCase):
         site, room = whole_houses.from_bake(), "14358"
         with self.assertRaisesRegex(whole_houses.NoHouse, "below the least"):
             site.size_of(room, {**whole_plan.forms()[room], "body": {"is": whole_size.square(4.6)._asdict(), "words": "this tiny shack"}})
-
-    def test_the_land_beside_every_small_house_is_in_the_baked_rim(self):
-        small = [row for row in self.rows if self.plans[row["rooms"][0]].get("small")]
-        self.assertGreater(len(small), 1)
-        nobody = []
-        for row in small:
-            rim = self.spaces[row["frame"]].get("rim", {})
-            beside = [str(name) for cell in rim.values() for kind, name in cell["o"] if kind == ROOM_OWNER]
-            if not beside:
-                nobody.append(row["rooms"][0])
-            with self.subTest(room=row["rooms"][0]):
-                self.assertTrue(all(name in self.world.rooms for name in beside))
-        self.assertEqual(nobody, NOBODY_BESIDE)
 
     def test_what_a_form_leaves_out_is_said_with_its_reason(self):
         for room, form in whole_plan.forms().items():

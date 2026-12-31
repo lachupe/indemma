@@ -512,6 +512,8 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   The accepted plan is the one source in the game (`src/runtime/houses/whole_house.gd`): it pours each side of the ground storey once per state with the
   crown's own pour, so no wall panel, corner post or foundation of the side kit stands in such a house; which state a wall has follows the window of the
   way as it is read for the viewer; and its `inside` rectangle bounds the floor, the entry, the crowd's places and the props. Nothing is put before a window.
+  Round a house smaller than its room the room's floor ends in the walls (`HouseInside.floor_within()`); the frame's own land, which the bake lays
+  under the whole room, is the one ground up to them, and nothing is laid over it.
   The leaf in a doorway is the way's own. A way more than 1 cm off the plan is an error. `--check` says in about 5 s whether the files still fit a world;
   it reads only `edges.json.gz` and the way records, so it can judge a bake as soon as these two are written.
   `tests/test_whole_houses.py` holds the plans, `tests/whole_house_smoke.gd` what the game builds in every state of a way. `python3 -m tools.house_lab.whole_cost [--sides]` counts the vertices of the walls; the smoke prints the time to pour them. The width of a doorway and its

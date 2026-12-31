@@ -366,7 +366,9 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans, picture:
 	var relief: bool = bool(record.get("relief", false))
 	if undrawn and not relief:
 		return
-	var mesh: ArrayMesh = sink.floors[0] if not sink.floors.is_empty() else ground_mesh(batch, plans)
+	var mesh: ArrayMesh = null if relief else HouseInside.floor_within(catalogue, view.id)
+	if mesh == null:
+		mesh = sink.floors[0] if not sink.floors.is_empty() else ground_mesh(batch, plans)
 	if relief:
 		view.set_meta("floor_mesh", mesh)
 	if undrawn:
@@ -381,7 +383,6 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans, picture:
 	for told: Signal in [node.visibility_changed, node.tree_entered, node.tree_exited]:
 		told.connect(view.floor_changed.emit)
 	RoomGroundFrame.ground_node(view).add_child(node)
-	HouseInside.lay_around(view, catalogue)
 
 static func floor_material(view: MapRoomView) -> ShaderMaterial:
 	var surface: MeshInstance3D = view.get_node_or_null("Ground/" + GROUND_NODE) as MeshInstance3D
