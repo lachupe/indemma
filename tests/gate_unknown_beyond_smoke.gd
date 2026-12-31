@@ -185,6 +185,12 @@ func house_doors_seen_from_the_street() -> void:
 		await learn_watching(key, house, false, said + ", the house learnt")
 		await stand_knowing(street)
 		one_set(key, 0, said + ", the house hidden again")
+		await stand_knowing(street, false)
+		one_set(key, 0, said + ", discovery off")
+		await stand_knowing(house, false)
+		one_set(key, 0, "%s from inside %s, discovery off" % [key, house])
+		await stand_knowing(house)
+		one_set(key, 0, "%s from inside %s, the house known" % [key, house])
 		if seen >= 3:
 			break
 	check(seen >= 1, "a house front hangs a door beside a known street: %d of %d tried" % [seen, tried])
@@ -326,9 +332,9 @@ func bounds(key: String) -> AABB:
 			begun = true
 	return out
 
-func stand_knowing(room: String) -> void:
+func stand_knowing(room: String, hiding: bool = true) -> void:
 	var policy := DiscoveryPolicy.of(app.catalogue)
-	policy.configure(app.catalogue, {}, true)
+	policy.configure(app.catalogue, {}, hiding)
 	policy.visit(room)
 	app.navigator.request_room(room, true)
 	window.reload_visuals(true)
