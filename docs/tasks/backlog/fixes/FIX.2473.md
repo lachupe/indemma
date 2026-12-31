@@ -23,11 +23,13 @@ Fact and owner: `house.legend_garden` (garden part); the street face: `legend_ho
 
 - Nine sides of Fornost show one wall and one door, the home's: 3852 N, 3897 N, 102570 N, 102573 N, 104228 W, 108501 N, 108501 W, 108502 N, 108503 N.
 - No other side of Fornost, the Blue Mountains, Bree, Tharbad, the Grey Havens or Rivendell changes.
-- The gardens 102594, 102596 and 108508 show no house wall on their street side: a fence at 102572 N, a hedge at 3895 N and at 108503 E.
+- The gardens 102594, 102596 and 108508 show no house wall on their street side: 102594 a fence, the other two a hedge.
 
 ## Validation
 
 Python: `tests/test_side_small.py` (class LegendHouse). Godot: `legend_home_smoke` (new check: no garden wall on the street side). After the bake: a picture of each side named above.
+
+Capture rooms: 3852, 3897, 102570, 102573, 104228, 108501, 108502, 108503, 102594, 102596, 108508
 
 ## Decisions and evidence
 
