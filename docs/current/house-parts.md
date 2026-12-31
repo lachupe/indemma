@@ -862,7 +862,10 @@ A door in an open room's side, into a house of another space, stands in that hou
 (`bake/side_pieces/wall_owners.py`, FIX.2463). The wall is as long as the house's outer width: the width a hand states for the
 front, else the house's inside, never more than one room, as an inside may be larger than what stands on the street. It is laid
 only where the side already had a wall, holds its door, and stands level at the floor of the lane at that door, its foot down
-to the ground at both ends. The rest of the side wears the land's own edge or what `data/overlays/sides_hand.json` states;
+to the ground at both ends. The rest of the side
+is closed by something people built (the user, 2026-12-31: "either fence, palisade or city wall - some humaine side"): what the
+room's words or `data/overlays/sides_hand.json` name, else a fence, never growth alone (`beside_front`, side_compose.py), and
+no low town wall stands beside that fence;
 in a town that walls its open sides the wall that stands there stays as it is, windows too.
 
 `WallOwners.claims(room, side)` answers who owns a wall on any side in a place, with the stretch each owner explains;

@@ -8,7 +8,7 @@ from unittest import mock
 from bake.coarse_plan import plan_world as pw
 from bake.edges import kit_face
 from bake.room_rules.room_facts import presentation
-from bake.side_pieces import side_frames, side_kits, side_portals, wall_owners
+from bake.side_pieces import side_compose, side_frames, side_kits, side_portals, wall_owners
 from bake.side_pieces.wall_owners import HOUSE, NO_OWNER, OWNED, PLANNED, RING, TOO_LONG, TWO_OWNERS, WORDS
 from bake.tools import house_walls_census
 
@@ -146,8 +146,26 @@ class Rests(unittest.TestCase):
         face = {"a": "1", "dir_a": "west", "b": "", "kit_a": {"face_kit": "grey_havens", "fronts": "2"}, "kit_across": {"roofed": True}}
         return side_frames.rest_edge("rest:west/1#0", (1, 0), 0.0, 4.0, [("1", "west", face)], town)
 
-    def test_past_the_house_a_side_wears_the_land(self):
-        self.assertNotIn("kit_a", self.rest())
+    def test_past_the_house_a_side_wears_no_house_wall_and_is_closed_by_what_people_built(self):
+        rest = self.rest()
+        self.assertNotIn("kit_a", rest)
+        self.assertTrue(rest["beside_front"])
+
+    def composed(self, terrain="FOREST", text="Tall trees all round.", **more):
+        world = pw.make_world({"1": {"x": 0, "y": 0, "z": 0, "floor": 0.0, "terrain": terrain, "name": "A Path", "text": text, "region": ""}})
+        e = {"key": "1:west|", "a": "1", "dir_a": "west", "b": "", "kind": "closed", "closure_a": {"kind": "stone"}, **more}
+        return side_compose.compose(world, [e])["sides"][e["key"]]
+
+    def test_beside_a_house_front_growth_alone_never_closes_a_side(self):
+        self.assertNotIn(self.composed("FOREST")["blocker"], side_compose.BUILT)
+        for terrain in ("FOREST", "FIELD", "ROAD", "HILLS", "BRUSH"):
+            closed = self.composed(terrain, beside_front=True)
+            self.assertIn(closed["blocker"], side_compose.BUILT, terrain)
+            self.assertEqual(closed["secondary"], [], terrain)
+
+    def test_a_wall_its_words_name_stands_there_in_place_of_the_fence(self):
+        closed = self.composed("FIELD", "A low drystone wall runs along the west side of the path.", beside_front=True)
+        self.assertEqual((closed["blocker"], closed["by"]), ("drystone_wall", "words"))
 
     def test_a_town_that_walls_the_stretch_keeps_the_wall_that_stands(self):
         self.assertEqual(self.rest({"face": {"face_kit": "plain"}, "low": {}})["kit_a"]["face_kit"], "grey_havens")

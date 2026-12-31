@@ -541,6 +541,8 @@ def rest_edge(key, line, low, high, faces_left, town=None):
         names = ("kit", "closure", "outdoors")
         if wears_the_houses_wall(face, f, [room for room, _, _ in faces_left], town):
             names = ("closure", "outdoors")
+            if face.get("front_door") or face["kit_" + f].get("fronts"):
+                rest["beside_front"] = True
             if (face.get("kit_" + f) or {}).get("culture"):
                 rest["culture_" + to] = face["kit_" + f]["culture"]
             rail = (face.get("kit_" + f) or {}).get("hand_rail")
