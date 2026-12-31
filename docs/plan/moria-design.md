@@ -278,6 +278,26 @@ seen, west of Roin's Scar. A pebble that falls and is not heard to land. Distant
 
 Walls by the December reading (FIX.1407) run beside this and change more of what one sees than any single step here.
 
+## Taken over from closed Moria tickets, 31 December
+
+On 31 December the session "Mapedit and map fixes" closed five Moria tickets and passed on the user's words: "CLose moria tickets, moria worker is
+on moria now". None was finished. FEAT.889 replaces them, but it is about Durin's Gate, so the open work is listed here.
+
+- **Dwarven hall or cavern, room by room (was FIX.1407).** All 1,247 rooms are read: 841 hall, 157 cavern, 129 cut rock, 119 dwarven works in the
+  open cavern, 1 open air. File: knowledge repository, `readings/moria-hall-or-cavern-2026-12-24/final.jsonl`. Nothing draws by it yet. It is the input for
+  replacing the old wall panels: it says which rooms get fitted walls, cut rock or natural rock. Left: settle the disputed rooms, read
+  121 rooms it skipped (lava pools, Silver Lace Alley). The older branch fix/1407-refix-1224 is out of date.
+- **The broken stair at 37489 (was FEAT.755).** The user: "yes, thought very curious, how it will work in the game with fights and patrols of mobs
+  :)". Built on feat/moria-broken-stair-1224 @ a19f243606, never run in the game, far behind main. First step: new worktree, merge main, run it.
+  Also open there: a study of large stairs that carry exits and rooms.
+- **Walkway kit (was FEAT.671).** The user: "Moria shall have a lot of this, this should be a whole kit". Narrow walkways, crossings, platforms on
+  columns, landings, broken ends; 90 rooms. Together with the bridges with a side way (FEAT.760, still open, also outside Moria).
+- **Four layout rules (was FEAT.451).** A check that names rooms whose exits do not reach their neighbours; stairs span between two floors; a way up
+  or down keeps both rooms in one column; one Durin's Chimney. To compare with the M2 layout before anything is built.
+- **Dark bank before the wall at 116587 west (was FIX.1937).** Reviewed branch fix/1937-wall-cover-1227 @ 69c149908f, later held: a trial bake did not
+  cure this side, and it buried the head of the stair at 34378. It changes 37 sides over the whole map, so it needs a bake.
+- **Bridges at 37442 and 37568.** The deck runs up to a closed wall as if there were a way out. Not a ticket yet.
+
 ## Answered by the user
 
 - **Daylight in rooms the game calls dark** (28 December): yes, by day, wherever there is a window or shaft to the outside. See [Daylight](#daylight).
