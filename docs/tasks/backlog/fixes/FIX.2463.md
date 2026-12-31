@@ -92,3 +92,7 @@ Branch fix/2463-garden-path-1231 @ 28fba1eee5 pushed, out for review (lead, Hous
 - check: test_wall_owners.py
 - source: <storage>/reviews-1230/review-2463-garden-path.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## The user on the sides beside a house
+
+The user, 2026-12-31, to Hause Kit Worker: "There should be either fence, palisade or city wall - some humaine side blocking entrance visually, if ther eis none. Thats it". Done @ 6cf222f3247b21178dbaa6422d9f111617d28048: past a house front the side is closed by what its words or a hand line name, else by a fence, never bushes alone. In Rivendell: 105227 east and west, 101330, 101331, 101332, 101335, 101336, 8045 south. Bree, Grey Havens and the path over the Bruinen: 0 sides changed. Only sides beside a house front; closed sides elsewhere are as before (open: whether the user means every settled place).
