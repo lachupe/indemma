@@ -479,11 +479,9 @@ class Words(unittest.TestCase):
         self.assertIn("rocky cliffs", side_words.side_sentences(said % "northward", "north"))
 
     def test_what_stands_to_a_heading_raises_land(self):
-        for said in ("The mountains rise steeply northwards.", "A flat mountain wall stops the field from growing northwards."):
-            rooms = row(4, terrain="FOREST", text=said)
-            plain = row(4, terrain="FOREST", text=said.replace("northwards", "to the north"))
-            self.assertEqual({c["kind"] for c in run(rooms, closed(rooms, "north"))[1]["chains"]},
-                             {c["kind"] for c in run(plain, closed(plain, "north"))[1]["chains"]}, said)
+        for said in ("The mountain walls rise in sheer cliffs %s.", "The mountains rise in rocky cliffs %s."):
+            rooms = row(4, terrain="FOREST", text=said % "northwards")
+            self.assertEqual({c["kind"] for c in run(rooms, closed(rooms, "north"))[1]["chains"]}, {"escarpment"}, said)
 
     def test_ravine_words_with_a_cliff_stay_the_ravines(self):
         rooms = row(4, terrain="HILLS", text="Sheer cliffs on either side of the gorge.")
