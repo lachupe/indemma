@@ -78,3 +78,7 @@ On 9ad118704c, reran tiles_task with five saved real storeys (bear cave, Goblin-
 ## Note 2026-12-30
 
 2026-12-30: merged on origin/land/bake-improve-1230 (joined branch for the next shared bake); the 11 covering cave and layout test modules pass; no gate and no bake yet.
+
+## Closing reason 2026-12-31
+
+On main: 6c18a8594c.
