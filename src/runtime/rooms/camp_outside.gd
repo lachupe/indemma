@@ -28,14 +28,16 @@ static func house(icon: PortalIcon, design: String, at: Vector2, turn: float, gr
 	var panes := HouseKitCrown.Panes.new(str(icon.space), true)
 	HouseKitCrown.append_plan(plan, Vector3.ZERO, body, HouseKitCrown.Pour.new(), panes)
 	var seat := Transform3D(Basis(Vector3.UP, deg_to_rad(turn)) * Basis.from_scale(Vector3.ONE * grown), Vector3(at.x, 0.0, at.y))
+	var poured: bool = not body.waits.is_empty()
 	for kind: String in body.kinds:
 		var mesh: ArrayMesh = body.mesh_of(kind)
 		if mesh.get_surface_count() > 0:
+			poured = true
 			DrawReach.cast(icon.add_piece(mesh, seat, body.material_of(kind), "Camp"))
 	icon.add_glass(panes, seat)
 	if not body.waits.is_empty():
 		HouseKitCrown.await_parts(icon, body.waits)
-	return true
+	return poured
 
 static func warm_drawn() -> Array[Dictionary]:
 	var drawn: Array[Dictionary] = []
