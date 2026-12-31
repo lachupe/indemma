@@ -3,7 +3,6 @@ extends "res://src/shared/rooms/prop_plan.gd"
 
 const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
-const WaterQuads = preload("res://src/runtime/ground/water_quads.gd")
 const GAP_STEP: float = 0.5
 const CROWN: float = 2.0
 const TREE_SHELVES: StringName = &"tree_shelves"
