@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "test_vertical_ways_census green with ceiling 0"}
 topic_plan: "self"
 fast_check: "test_vertical_ways_census"
 deep_check: "quick_gate --landing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/cave-arrows-0101"
+worktree: "mume3d-bf-1549"
+stage_note: "Brief o11-arrows"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1549", "branch": "fix/cave-arrows-0101", "started": "2026-12-31T22:56:18Z"}
 ---
 
 # FIX.2494 — 95 arrows of ways up in caves stand inside the rock, by the census (test_vertical_ways_census is red on main)
