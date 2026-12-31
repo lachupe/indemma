@@ -307,7 +307,8 @@
    "shutters": {"is": "slate_blue", "ours": "as on the home that stands there"},
    "hearth": {"is": "north", "words": "the fireplace has not been cleaned for a while", "ours": "the words name the fireplace, not its wall"},
    "not_shown": [
-    {"words": "even the planks in the walls are warped and cracked", "why": "the boards of the kit are straight and whole; only their wear is drawn"}
+    {"words": "even the planks in the walls are warped and cracked", "why": "the boards of the kit are straight and whole; only their wear is drawn"},
+    {"words": "bits of rotten food are strewn about the floor", "why": "no model of them"}
    ]
   },
   "11030": {
@@ -763,7 +764,8 @@
    "shutters": {"is": "", "ours": "none at so poor a building"},
    "not_shown": [
     {"words": "there are several holes in the wall, where the wood does not line up", "why": "no wall part of the kit has holes"},
-    {"words": "the floor is made of dirt", "why": "floors are not the plan's"}
+    {"words": "the floor is made of dirt", "why": "floors are not the plan's"},
+    {"words": "with trash piled upon it", "why": "no model of it; the table stands bare"}
    ]
   },
   "2044": {
@@ -937,7 +939,9 @@
    "shutters": {"is": "walnut", "ours": "plain brown wood, nothing fancy"},
    "hearth": {"is": "east", "drawn": "the room draws a stove, which needs a chimney; the far wall from the door is our choice"},
    "shelves": {"is": "north", "words": "a simple set of dishes is displayed on a shelf", "ours": "the words name the shelf, not its wall"},
-   "not_shown": []
+   "not_shown": [
+    {"words": "next to a polished set of metal utensils", "why": "no model of them; the shelf has crocks and odds"}
+   ]
   }
  }
 }
