@@ -1738,7 +1738,7 @@
   },
   {
    "id": "edge.kind",
-   "sees": "what kind a side is (closed, open, opening, drawn, vertical, void) and why (kind_by): the hand layer's border first, then a way up or down, a Portal's way in, no destination, a through-way, a door, named opening or doorway, an exit with nothing on the line, a wall pierced by a way up or down to the room beside, else closed (boundary.flight_beside(): a walked flight, stairs, winding or slope that is not only the terrain's default, between two indoor rooms side by side, no door on it; the wall stands around the opening, MAPEDIT.741/742; with a door on the flight, boundary.doored_flight(), the side is that opening carrying the exit's door: each face with the door stands for its up or down exit, flight_a/flight_b, Doors.flight() makes the leaf, and the way row's face states it as `stands`; the baked stair between the two floors lies behind that leaf, from the shared side into the upper room, in steps: bake/ways/ground_plan.py:behind_leaf, which asks boundary.flight_door_side()); and the checks A1-A11 the step stops on (a kind is one of the kinds, no two records with one key, a through-way or a side a way crosses is never closed, no way across never opening/drawn/vertical but for that flight, open only by a hand layer, a way up or down is vertical or void, a way into a space is drawn, an archway on a level way is not open floor, a town side open with no word, every side of every room a face of some record)",
+   "sees": "what kind a side is (closed, open, opening, drawn, vertical, void) and why (kind_by): the hand layer's border first, then a way up or down, a Portal's way in, no destination, a through-way, a door, named opening or doorway, an exit with nothing on the line, a wall pierced by a way up or down to the room beside, else closed (boundary.flight_beside(): a walked flight, stairs, winding or slope that is not only the terrain's default, between two indoor rooms side by side, no door on it; the wall stands around the opening, MAPEDIT.741/742; with a door on the flight, boundary.doored_flight(), the side is that opening carrying the exit's door: each face with the door stands for its up or down exit, flight_a/flight_b, Doors.flight() makes the leaf, and the way row's face states it as `stands`; with or without a door, the baked stair between the two floors lies behind the opening, from the shared side into the upper room, in steps: bake/ways/ground_plan.py:behind_side, which asks boundary.flight_side(); a stair without a door keeps its place in a cave's side passage and where the lower room's own floor already rises to the upper one); and the checks A1-A11 the step stops on (a kind is one of the kinds, no two records with one key, a through-way or a side a way crosses is never closed, no way across never opening/drawn/vertical but for that flight, open only by a hand layer, a way up or down is vertical or void, a way into a space is drawn, an archway on a level way is not open floor, a town side open with no word, every side of every room a face of some record)",
    "stage": "4 edges",
    "owner": "bake/edges/kinds.py:kind_from",
    "record": "data/world/edges.json.gz#edges (a record's `kind` and `kind_by`)",
@@ -9516,7 +9516,7 @@
   },
   {
    "id": "way.opening",
-   "sees": "the outline of a way down's opening: the well's lining, the hole the land cuts over a covered way (way.land_hole), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut WayShape.opening_margin() past (the plate fit, the cave shell's cut); a walked way (stairs, slope) with a door in the floor opens it no wider than a lid a hand lifts (`under_door` in data/props/way_shapes.json), and the flight runs on under the floor (FIX.1655)",
+   "sees": "the outline of a way down's opening: the well's lining, the hole the land cuts over a covered way (way.land_hole), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut WayShape.opening_margin() past (the plate fit, the cave shell's cut); a walked way (stairs, slope) with a door in the floor opens it no wider than a lid a hand lifts (`under_door` in data/props/way_shapes.json), and the flight runs on under the floor (FIX.1655); a stair laid behind the side between two rooms (edge.kind) opens the upper room's own floor along its run, StairRun.half() to each side, once the lower room is seen, and the doorway below it then shows the steps with StairPocket's walls round them instead of the dark (FIX.2240)",
    "stage": "shared rule",
    "owner": "src/shared/map/way_shape.gd:hole",
    "record": "data/world/ways.json.gz (the end's `opening`: the outline turned and grown by WayShape.opening_margin(), WayRecords.encode())",
@@ -9531,7 +9531,9 @@
     "src/runtime/world/cave_shell_draw.gd:cut_holes",
     "bake/ways/way_records.py:hole_box",
     "src/runtime/rooms/room_plinths.gd:open_over",
-    "src/runtime/rooms/tree_deck.gd:stair_holes"
+    "src/runtime/rooms/tree_deck.gd:stair_holes",
+    "src/shared/map/stair_run.gd:floor_hole",
+    "src/runtime/rooms/stair_pocket.gd:stand"
    ],
    "mirrors": [],
    "forbid": [
@@ -9549,7 +9551,8 @@
    ],
    "guards": [
     "tests/way_openings_smoke.gd",
-    "tests/opening_record_smoke.gd"
+    "tests/opening_record_smoke.gd",
+    "tests/stairs_in_sight_smoke.gd"
    ],
    "drawn_check": "tests/door_ways_down_smoke.gd (a way down's leaf or hidden cover lies over exactly WayShape.hole(); opened, a covered way down is marked for the land's hole and not painted on the land)",
    "ticket": "FIX.795 step 5 (the leaf, the throat and the record read one outline)",
@@ -12923,7 +12926,7 @@
   },
   {
    "id": "way.land_hole",
-   "sees": "a way down in a room whose ground the land draws (a surfaced room) seen through a hole the land cuts at the way's opening: the real well, its lining and its stairs or ladder under it, no painting on the land (ADR 0247); and any other cut of the land by a rectangle (a plate drawn off its cells); and a frame's land cut by the opening of a drawn room's way down on the shown storey, a cave shell room's or a built hall room's (the room cuts its own floor there, so the land draws none under it: the lining, lid and top steps show), cut over whole land points (2 units each at the baked density) that the opening touches, so up to one point wider on each side than the opening (105603: 6 x 4 for its 4.0 x 2.7); a way down laid as steps, a path or a ladder in the ground of a cave shell room cuts the same land: under the whole known floor cut of a hidden way (whichever of its two rooms lays the piece), else, between two rooms of one shell, along the way's course as wide as the shell's passage; made only for a room drawn now, with its way down not secret-and-unfound, and not standing in a water body (the water's sheet stays whole)",
+   "sees": "a way down in a room whose ground the land draws (a surfaced room) seen through a hole the land cuts at the way's opening: the real well, its lining and its stairs or ladder under it, no painting on the land (ADR 0247); and any other cut of the land by a rectangle (a plate drawn off its cells); and a frame's land cut by the opening of a drawn room's way down on the shown storey, a cave shell room's or a built hall room's (the room cuts its own floor there, so the land draws none under it: the lining, lid and top steps show), cut over whole land points (2 units each at the baked density) that the opening touches, so up to one point wider on each side than the opening (105603: 6 x 4 for its 4.0 x 2.7); a way down laid as steps, a path or a ladder in the ground of a cave shell room cuts the same land: under the whole known floor cut of a hidden way (whichever of its two rooms lays the piece), else, between two rooms of one shell, along the way's course as wide as the shell's passage, and under the floor a built room opens over a stair behind its side (StairRun.floor_hole(), way.opening, FIX.2240); made only for a room drawn now, with its way down not secret-and-unfound, and not standing in a water body (the water's sheet stays whole)",
    "stage": "6 game",
    "owner": "src/runtime/world/world_terrain.gd:set_cuts",
    "record": "",
