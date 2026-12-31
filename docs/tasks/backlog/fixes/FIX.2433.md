@@ -18,7 +18,7 @@ worktree: "mume3d-bf-2368"
 stage_note: "With the door tickets of 30 Dec, one worker"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2368", "branch": "fix/doors-1230-new", "started": "2026-12-30T21:02:10Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "cbf9fa7e7813", "verdict": "land", "check": ["rock_door_leaves_smoke", "outdoor_ways_rule_smoke"], "source": "<storage>/topics/bugfixing-1230/review-322.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "145464c75a", "verdict": "land", "check": ["rock_door_leaves_smoke", "outdoor_ways_rule_smoke"], "source": "<storage>/topics/bugfixing-1230/review-327.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2433 — Goblins' Pass: the door north has two leaves
@@ -68,4 +68,15 @@ The door stays a pair of halves that open together, like every rock door of the 
 - verdict: land
 - check: rock_door_leaves_smoke, outdoor_ways_rule_smoke
 - source: <storage>/topics/bugfixing-1230/review-322.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-31 · 145464c75a · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 145464c75a
+- verdict: land
+- check: rock_door_leaves_smoke, outdoor_ways_rule_smoke
+- source: <storage>/topics/bugfixing-1230/review-327.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
