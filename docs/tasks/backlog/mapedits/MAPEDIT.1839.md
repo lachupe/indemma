@@ -16,6 +16,8 @@ verification: {}
 User “What about the rest of the sewer fixes from the API study? Give House Kit New tasks to work on in parallel with High Worker.” “Focus on the walls, shapes, water and all the sewer specialties and details.” “Use the house kit worker sessions for all implementations. Give it full and strict execution plans, review its work. You are the architect!”
 
 ## Acceptance
+- Show a continuous curved chamber and a vaulted nook with accessible openings.
+- Keep corridor brackets empty in 93648 and show mica stone in 93833 without obscuring doors.
 
 House Kit New owns only these cells. Recheck the study against landed main a293b5b009 or successor and its matching world first. Retain anything already correct. No changes to room positions, exits, triggers, secrets, collisions, routes or gameplay. Use supported House Kit assets or local details, no new use of retired wall kits or their code. No global rule changes.
 
