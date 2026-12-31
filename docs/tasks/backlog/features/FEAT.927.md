@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit New"
 verification: {"visual": "Each home is one house inside and out by the words of its room, with windows, clear walks and no older wall or roof beside it"}
 topic_plan: "self"
 fast_check: "tests/test_whole_houses.py, tests/test_whole_size.py and tests/test_old_kit_list.py"
 deep_check: "tests/whole_house_smoke.gd on the shipped world, and views of the approach, the arrival and the way back of each home"
 track: "House kit"
+implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
+stage: "in-progress"
+branch: "feat/first-homes-1231"
+worktree: "mume3d-hk-firsthomes"
+stage_note: "973 first, then review"
+assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-firsthomes", "branch": "feat/first-homes-1231", "started": "2026-12-31T15:36:16Z"}
 ---
 
 # FEAT.927 — First homes of the building study: a small hut, a humble home, a cosy smial
