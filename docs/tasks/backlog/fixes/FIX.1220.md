@@ -76,3 +76,7 @@ Asked: should the water run on along the painted river (recommended) or fade out
 ## Waits for FEAT.197
 
 Design finished 2026-12-25, no code. The user's choice (the water runs on along the painted river) is step 4 of FEAT.197: rivers past the courses drawn as water. The Lhun's course RV.12 is proposed as its first river; this ticket closes with it.
+
+## Note 2026-12-31
+
+31 Dec: picture of main 2081f0838b at 104303 looking north-east (v1220.png, storage/rented/results/probe-main-py-1231-1231-094648-532912/pics): the water meets the banks, no straight cut in this view; the older cut was seen by the painted river farther off, so FEAT.197 still decides. One view only.
