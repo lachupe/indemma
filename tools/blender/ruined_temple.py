@@ -62,7 +62,7 @@ class Temple(Fort):
             return
         look = sum(points, Vector()) / len(points) - away if away is not None else toward
         if normal.dot(look) < 0:
-            points, normal = points[::-1], -normal
+            points, normal = [points[0], *points[:0:-1]], -normal
         self.out.append((points, normal.normalized(), tone))
 
 
@@ -76,7 +76,7 @@ def split(low, high, step=1.15):
     return [(low + (high - low) * i / count, low + (high - low) * (i + 1) / count) for i in range(count)]
 
 
-def core(part, frame, thick, low, high, holes, front, back):
+def core(part, frame, thick, low, high, holes, front, back, sunk=0.0):
     marks = sorted({0.0, frame.long, *(m for h in holes for m in (h.middle - h.half, h.middle + h.half))})
     for a, b in pairwise(marks):
         cuts = [h for h in holes if h.middle - h.half < (a + b) / 2 < h.middle + h.half]
@@ -85,7 +85,7 @@ def core(part, frame, thick, low, high, holes, front, back):
             rows, y = [*rows, (y, hole.low)], hole.high
         for p, q in split(a, b):
             for y0, y1 in ((u, v) for row in (*rows, (y, high)) if row[1] - row[0] > 0.02 for u, v in split(*row)):
-                panel(part, frame, (p, q), (y0, y1), 0.0, front, 1)
+                panel(part, frame, (p, q), (y0, y1), -sunk, front, 1)
                 panel(part, frame, (p, q), (y0, y1), -thick, back, -1)
     for hole in holes:
         for hand in (-1, 1):
@@ -101,6 +101,70 @@ def skin(part, frame, top, holes=(), y0=0.0, rise=0.54, run=1.2, bare=0.0, **mor
     part.faced = False
 
 
+class Leaning(Flat):
+    def lean(self, s, y):
+        belly = math.exp(-((s - 4.55) / 1.15) ** 2 - ((y - 2.1) / 1.15) ** 2) * 0.46
+        return (belly + 0.17 * (max(0.0, y - 1.7) / 2.2) ** 1.5) * min(1.0, max(0.0, self.long - s) / 0.9) * min(1.0, y / 0.5)
+
+    def at(self, s, y, d):
+        return super().at(s, y, d + self.lean(s, y))
+
+
+def failing(part, frame, top, holes, cracks):
+    rng, y = part.rng, 0.0
+    part.faced = True
+    while y < EAVE - 0.35:
+        high = min(0.5 * rng.uniform(0.82, 1.18), EAVE - 0.3 - y)
+        marks, at = [0.0], rng.uniform(0.4, 1.0)
+        while at < frame.long - 0.35:
+            marks.append(at)
+            at += rng.uniform(0.6, 1.3)
+        spans = list(pairwise([*marks, frame.long]))
+        for hole in (*holes, *(Hole(crack(y + high / 2), wide * (0.4 + y / EAVE), low, up) for crack, wide, low, up in cracks)):
+            spans = forts.clear(spans, hole, y, y + high)
+        for p, q in spans:
+            here, belly = top((p + q) / 2), frame.lean((p + q) / 2, y + high / 2)
+            if y + high * 0.4 > here or q - p < 0.1 or (y > 0.5 and p > 2.6 and rng.random() < 0.05 + belly * 0.3):
+                continue
+            slips = rng.random() < 0.1 + belly * 0.9 and p > 2.6
+            out, drop, tilt = (rng.uniform(0.09, 0.2), rng.uniform(0.02, 0.07), rng.uniform(-0.07, 0.07)) if slips else (0.035 * rng.uniform(0.4, 1.8), 0.0, rng.uniform(-0.012, 0.012))
+            tint = forts.stained(part, rng.choice(OLD), rng.uniform(0.56, 0.94), y, 0.6)
+            forts.slab(part, frame, (p + 0.004, q - 0.004), (max(0.0, y + 0.004 - drop), y + high - 0.012 - drop), (-0.35, out), tones=(times(tint, 0.34), tint), inset=0.03, jitter=0.014, tops=(tilt, -tilt))
+        y += high
+    part.faced = False
+
+
+def west_wall(part, iron):
+    rng = part.rng
+    frame = Leaning((WEST, TOWER[3]), (WEST, SOUTH), (-1, 0))
+    core(part, frame, 0.8, 0.0, EAVE - 0.1, [iron], (0.2, 0.19, 0.17), INNER, sunk=0.32)
+    top = forts.ragged(part, EAVE + 0.2, [(2.7, 6.2, 2.55), (0.3, 1.5, 3.2)], 0.5, frame.long, 0.25)
+    cut = Hole(iron.middle, iron.half * 2 + 0.36, 0.0, iron.high + 0.24)
+    cracks = ((lambda y: 2.75 + 0.42 * y + 0.16 * math.sin(y * 7.0), 0.15, 1.5, 4.0), (lambda y: 5.95 - 0.36 * y + 0.14 * math.sin(y * 8.0), 0.2, 0.2, 3.4))
+    failing(part, frame, top, [cut], cracks)
+    part.faced = True
+    forts.band(part, frame, EAVE - 0.3, 0.16, 0.12, 0.8, top=top)
+    forts.band(part, frame, EAVE - 0.14, 0.24, 0.24, 0.9, top=top)
+    part.faced = False
+    part.faced = True
+    for y in (2.4, 2.8, 3.2):
+        for s0, s1 in split(2.75, 6.2, 0.6):
+            if y + 0.36 > min(top(s0), top(s1)) - 0.25 and rng.random() < 0.8:
+                lift = rng.uniform(-0.09, 0.09)
+                forts.slab(part, frame, (s0 + rng.uniform(0.0, 0.12), s1 - rng.uniform(0.0, 0.12)), (y + lift, y + lift + rng.uniform(0.24, 0.36)), (-0.34, rng.uniform(-0.28, -0.16)), tones=(times(EARTH, 0.4), times(rng.choice(OLD), rng.uniform(0.4, 0.6))), inset=0.04, jitter=0.04)
+    part.faced = False
+    for s0, s1 in split(0.2, 6.3, 0.8):
+        forts.slab(part, frame, (s0, s1), (EAVE - 0.24, EAVE - rng.uniform(0.08, 0.14)), (-0.85, -0.3), tones=(EARTH, times(rng.choice(OLD), 0.62)))
+    for i in range(7):
+        s = 3.1 + 0.42 * i + rng.uniform(-0.1, 0.1)
+        part.boulder(tuple(frame.at(s, max(2.7, top(s) - 0.05), -0.02)), rng.uniform(0.28, 0.45), forts.FINE, times(rng.choice(OLD), 0.8))
+    forts.surround(part, frame, iron, 0.24, (-0.2, 0.1), rise=0.4)
+    part.box((WEST - 0.46, 0.0, 4.4), (WEST + 0.05, 0.85, 5.0), tint=(0.66, 0.64, 0.58), rough=0.07)
+    forts.rubble(part, (WEST - 0.75, 4.35), 1.25, 0.6, 24, (0.25, 0.62))
+    for x, z, turn, long, lean in ((-5.55, 3.3, 0.4, 0.95, 0.2), (-5.0, 5.55, 1.3, 1.05, 0.25), (-5.85, 4.6, 2.3, 0.8, 0.3), (-4.75, 2.85, 1.45, 0.7, 0.12)):
+        forts.fallen_block(part, x, z, turn, long, 0.44, 0.5, y=0.02, lean=lean, tint=rng.choice(OLD))
+
+
 def arch(part, frame, hole, wide, d, count, thick):
     curve = hole.arch(count)
     for half, edge in ((curve[:count // 2 + 1], hole.middle - hole.half), (curve[count // 2:], hole.middle + hole.half)):
@@ -110,21 +174,20 @@ def arch(part, frame, hole, wide, d, count, thick):
 
 def hall(part):
     south = Flat((WEST, SOUTH), (EAST, SOUTH), (0, 1))
-    west = Flat((WEST, TOWER[3]), (WEST, SOUTH), (-1, 0))
     east = Flat((EAST, SOUTH), (EAST, NORTH), (1, 0))
     north = Flat((EAST, NORTH), (WEST, NORTH), (0, -1))
     door = Hole(MIDDLE[0] - WEST, 2.5, 0.0, 3.2, 1.95)
     iron = Hole(1.6075 - TOWER[3], 0.877, 0.0, 1.608)
-    for frame, holes, bare in ((south, [door], 0.015), (west, [iron], 0.05), (east, [], 0.03), (north, [], 0.08)):
+    for frame, holes, bare in ((south, [door], 0.0), (east, [], 0.02), (north, [], 0.08)):
         core(part, frame, 0.8, 0.0, EAVE, holes, (0.5, 0.48, 0.43), INNER)
-        cut = [Hole(h.middle, h.half * 2 + (0.5 if h is door else 0.36), 0.0, h.high + (0.0 if h is door else 0.24), h.spring if h is door else None) for h in holes]
-        skin(part, frame, EAVE - 0.3, cut, bare=bare)
+        cut = [Hole(h.middle, h.half * 2 + 0.5, 0.0, h.high, h.spring) for h in holes]
+        skin(part, frame, EAVE - 0.3, cut, run=1.2 if holes else 1.45, bare=bare)
         part.faced = True
         forts.band(part, frame, EAVE - 0.3, 0.16, 0.12, 0.9)
         forts.band(part, frame, EAVE - 0.14, 0.24, 0.24, 1.1)
         part.faced = False
     arch(part, south, door, 0.42, (-0.12, 0.13), 11, 0.8)
-    forts.surround(part, west, iron, 0.24, (-0.1, 0.1), rise=0.4)
+    west_wall(part, iron)
     for at, ways in (((WEST, SOUTH), ((-1, 0), (0, 1))), ((EAST, SOUTH), ((1, 0), (0, 1))), ((EAST, NORTH), ((1, 0), (0, -1)))):
         forts.corner(part, at, ways, EAVE - 0.3, 0.46, 0.95, 0.55, proud=0.09)
     for x in (-3.05, 3.2):
@@ -133,7 +196,6 @@ def hall(part):
     for z in (0.2, 3.6):
         part.box((EAST - 0.05, 0.0, z - 0.4), (EAST + 0.55, 2.2, z + 0.4), tint=(0.72, 0.7, 0.64), rough=0.04)
         part.box((EAST - 0.05, 2.2, z - 0.4), (EAST + 0.28, 2.9, z + 0.4), tint=(0.8, 0.77, 0.69), rough=0.05)
-    part.box((WEST - 0.5, 0.0, 4.35), (WEST + 0.05, 1.7, 5.0), tint=(0.72, 0.7, 0.64), rough=0.05)
     part.box((WEST + 0.1, EAVE - 0.35, NORTH + 0.1), (EAST - 0.1, EAVE - 0.2, SOUTH - 0.1), tint=(0.16, 0.155, 0.145))
     deck(part)
     part.box((WEST + 0.7, 0.0, NORTH + 0.7), (EAST - 0.7, 0.035, SOUTH - 0.02), tint=(0.16, 0.155, 0.145))
@@ -141,15 +203,24 @@ def hall(part):
         for x0, x1 in split(WEST + 0.8, EAST - 0.8):
             tone = 0.3 + 0.35 * max(0.0, (z1 - 2.0) / 4.0) * part.rng.uniform(0.8, 1.1)
             part.box((x0 + 0.015, 0.0, z0 + 0.015), (x1 - 0.015, 0.05, z1 - 0.015), tint=times((0.9, 0.88, 0.84), tone))
-    for x, z, high in ((-1.7, 2.6, 2.6), (1.9, 2.2, 1.2), (-1.8, 0.4, 0.8)):
-        column(part, x, z, 0.36, high, 0.5)
-    forts.rubble(part, (0.4, -0.6), 2.6, 1.7, 26, (0.4, 0.8), tints=[times(t, 0.42) for t in OLD])
+    for x, z, high in ((-1.95, 3.5, 1.35), (2.1, 3.3, 0.8)):
+        column(part, x, z, 0.42, high)
+    for x, z, turn, long in ((0.35, 2.7, 0.3, 1.9), (-1.75, 2.45, -0.35, 1.5), (1.75, 4.3, 1.1, 0.8), (-1.65, 4.35, 2.0, 0.7)):
+        lying(part, x, z, turn, long, 0.4, 1.0)
+    dusty = [times(t, 0.88) for t in OLD]
+    forts.mound(part, (MIDDLE[0], -0.6), 3.3, 1.5, 8, tint=times(EARTH, 1.1), flat=0.75)
+    forts.mound(part, (MIDDLE[0], -0.8), 2.5, 2.75, 8, tint=times(EARTH, 1.1), flat=0.6)
+    forts.rubble(part, (MIDDLE[0], -0.2), 3.1, 3.1, 36, (0.5, 1.0), tints=dusty)
+    forts.rubble(part, (2.3, 2.5), 0.9, 0.5, 8, (0.25, 0.5), tints=dusty)
+    forts.rubble(part, (-0.5, 2.2), 1.2, 0.3, 9, (0.25, 0.5), tints=dusty)
 
 
 def deck(part):
     cells = [(x, z) for x in split(WEST - 0.1, EAST + 0.1, 1.1) for z in split(NORTH - 0.1, SOUTH + 0.1, 1.1)]
     for (x0, x1), (z0, z1) in cells:
         reach = max(math.hypot(x - MIDDLE[0], z - MIDDLE[1]) for x in (x0, x1) for z in (z0, z1))
+        if x0 < WEST and 2.6 < (z0 + z1) / 2 < 5.4:
+            x0 = WEST + part.rng.uniform(0.2, 0.36)
         if reach > 3.7:
             tint = forts.mixed(part.rng.choice(GREY), MOSS, part.rng.uniform(0.0, 0.5))
             part.box((x0 + 0.01, EAVE - 0.1, z0 + 0.01), (x1 - 0.01, EAVE + 0.1, z1 - 0.01), tint=times(tint, 0.8), rough=0.012)
@@ -202,7 +273,7 @@ def drum(part):
     part.faced = True
     forts.band(part, frame, DRUM_TOP - 0.18, 0.2, 0.17, 0.8, deep=0.3)
     part.faced = False
-    dome(part, MIDDLE, DRUM_TOP, 3.78, 2.75, 7, 1.05, 8, 0.06, (3.55, 4.25))
+    dome(part, MIDDLE, DRUM_TOP, 3.78, 2.75, 7, 1.05, 8, 0.0)
 
 
 def column(part, x, z, reach, high, tone=1.0):
@@ -219,7 +290,7 @@ def column(part, x, z, reach, high, tone=1.0):
         y = top
 
 
-def lying(part, x, z, turn, long, reach):
+def lying(part, x, z, turn, long, reach, tone=0.9):
     rng, sides = part.rng, 9
     way, side = Vector((math.cos(turn), 0, math.sin(turn))), Vector((-math.sin(turn), 0, math.cos(turn)))
     at = 0.0
@@ -227,7 +298,7 @@ def lying(part, x, z, turn, long, reach):
         end = min(long, at + rng.uniform(0.6, 0.9))
         shift = side * rng.uniform(-0.08, 0.08)
         points = [Vector((x, reach * 0.85, z)) + shift + way * a + side * math.cos(math.tau * k / sides) * reach + Vector((0, math.sin(math.tau * k / sides) * reach, 0)) for a in (at + 0.02, end - 0.02) for k in range(sides)]
-        part.solid(points, [tuple(range(sides)), tuple(range(sides, 2 * sides)), *((k, (k + 1) % sides, (k + 1) % sides + sides, k + sides) for k in range(sides))], tones=times(rng.choice(GREY), 0.9))
+        part.solid(points, [tuple(range(sides)), tuple(range(sides, 2 * sides)), *((k, (k + 1) % sides, (k + 1) % sides + sides, k + sides) for k in range(sides))], tones=times(rng.choice(GREY), tone))
         at = end
 
 
@@ -242,7 +313,7 @@ def tower(part):
         core(part, frame, 0.42, foot, top, [bell], (0.5, 0.48, 0.43), (0.4, 0.39, 0.36))
         around = [bell_cut(bell), *(Hole(s, 0.98, y - 0.22, y + 1.12) for s, y in dark)]
         skin(part, frame, floor - 0.16, around, y0=foot, bare=0.02)
-        skin(part, frame, top - 0.12, around, y0=floor + 0.06, rise=0.4, run=0.7)
+        skin(part, frame, top - 0.12, around, y0=floor + 0.06, rise=0.4, run=0.9)
         part.faced = True
         forts.band(part, frame, floor - 0.16, 0.22, 0.15, 0.8)
         forts.band(part, frame, top - 0.12, 0.26, 0.2, 0.8, deep=0.3)
@@ -291,7 +362,7 @@ def fallen(part):
     forts.rubble(part, (0.6, -4.0), 3.2, 1.35, 64, (0.35, 0.95))
     forts.rubble(part, (1.6, -6.4), 1.5, 0.4, 16, (0.3, 0.6))
     forts.rubble(part, (5.3, -3.6), 1.4, 0.6, 18, (0.3, 0.7))
-    forts.rubble(part, (-5.4, 0.5), 0.8, 0.25, 9, (0.2, 0.42))
+    forts.rubble(part, (-5.2, 0.15), 0.6, 0.25, 8, (0.2, 0.42))
     forts.rubble(part, (3.6, SOUTH + 0.35), 0.8, 0.25, 9, (0.2, 0.42))
     for x, z, turn, long in ((2.6, -4.9, 0.5, 1.5), (-1.2, -5.1, 2.2, 1.3), (5.5, -2.2, 1.2, 1.1), (5.7, 5.4, 0.3, 0.9)):
         forts.fallen_block(part, x, z, turn, long, 0.5, 0.6, y=rng.uniform(0.0, 0.3), tint=rng.choice(GREY))

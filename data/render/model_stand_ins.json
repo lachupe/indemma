@@ -2094,7 +2094,7 @@
     "res://assets/props/meshy-mapedits-c/Tharbad_Gate_Tower.glb": ["tower",[-15.4148,0.0,-11.9683],[30.8295,17.5,23.9366],"76de313b883a5b72"],
     "res://assets/props/meshy-mapedits/Cairn_Chamber.glb": ["rock",[-0.4272,0.0,-0.4768],[0.8545,0.6284,0.9536],"24c36c9d9afa4aba"],
     "res://assets/props/meshy-mapedits/Dark_Chapel.glb": ["house",[-0.6877,0.0,-0.95],[1.3753,1.8907,1.8999],"35e753fe18e2b6e8"],
-    "res://assets/props/meshy-mapedits/East_Priest_Temple.glb": ["house",[-0.4788,0.0,-0.4417],[0.957,0.5918,0.8813],"7a45c85f1e826f11"],
+    "res://assets/props/meshy-mapedits/East_Priest_Temple.glb": ["house",[-0.4788,0.0,-0.4417],[0.957,0.5918,0.8813],"d6d9029ece7de5dd"],
     "res://assets/props/meshy-mapedits/Farmstead_Mannish.glb": ["block",[-9.113,0.0,-8.1645],[18.2261,6.5,16.3291],"dcf165546b241a18"],
     "res://assets/props/meshy-mapedits/Hanged_Corpse.glb": ["block",[-0.1684,0.0,-0.152],[0.3368,0.8584,0.304],"a4c4e9425982e433"],
     "res://assets/props/meshy-mapedits/Hornet_Nest_Massive.glb": ["block",[-1.6419,0.0,-1.2665],[3.2839,4.0,2.533],"bb6553bb948a2d4c"],
