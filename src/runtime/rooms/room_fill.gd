@@ -60,6 +60,9 @@ class Batch:
 class WallBatch:
 	extends Batch
 	var folded: Array[WallColumns.Folded] = []
+	var began_us: int = 0
+	var done_us: int = 0
+	var fold_us: int = 0
 
 	func _init(rooms: Array[String], make_of: Callable) -> void:
 		super(rooms, make_of)
@@ -74,9 +77,12 @@ class WallBatch:
 			if not made[k] is RoomWalls:
 				return
 			var walls: RoomWalls = made[k]
+			var fold_from: int = Time.get_ticks_usec()
 			out.add(walls)
+			fold_us += Time.get_ticks_usec() - fold_from
 			made[k] = null
 		folded[share] = out
+		done_us = maxi(done_us, Time.get_ticks_usec())
 
 	func store(walls: WallColumns, k: int) -> void:
 		@warning_ignore("integer_division")
@@ -157,6 +163,8 @@ var facts_ms: int = -1
 var facts_batches: int = 0
 var rooms_waiting: bool = false
 var spent_usec: Dictionary[StringName, int] = {}
+var probe_rows: Array[PackedInt64Array] = []
+var probe_keep: int = 0
 var props_ahead: PropsAhead = null
 
 static func of(catalogue: Object) -> RoomFill:
@@ -415,6 +423,21 @@ func step(until: int, block: bool = false) -> void:
 	_sinks.clear()
 	stage = READY
 	took_ms = Time.get_ticks_msec() - started_ms
+	probe_report()
+
+func probe_report() -> void:
+	var sums: Array[int] = [0, 0, 0, 0]
+	for row: PackedInt64Array in probe_rows:
+		sums[0] += row[1] - row[0]
+		sums[1] += row[2] - row[1]
+		sums[2] += row[3]
+		sums[3] += row[4]
+	print("FACTS took_ms=%d facts_ms=%d batches=%d rooms=%d compute_ms=%.0f lying_ms=%.0f fold_ms=%.0f keep_ms=%.0f slices=%d kit_waits=%d spent=%s records=%s" % [
+		took_ms, facts_ms, probe_rows.size(), sums[3], sums[0] / 1000.0, sums[1] / 1000.0, sums[2] / 1000.0, probe_keep / 1000.0, slices, kit_waits,
+		str(spent_usec), str([_walls._sides.held.size(), _walls._floors.held.size(), _walls._owns.held.size()])])
+	for index: int in range(0, probe_rows.size(), 6):
+		print("FACTSBATCH %d at_ms=%.0f compute_us=%d lying_us=%d" % [index, probe_rows[index][0] / 1000.0 - started_ms, probe_rows[index][1] - probe_rows[index][0],
+			probe_rows[index][2] - probe_rows[index][1]])
 
 func _batch_overlay() -> MapOverlay:
 	if _work_overlay == null and _overlay != null:
@@ -529,13 +552,16 @@ func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 				return false
 			FanOut.wait(_facts.group)
 			_closing = _facts
+			probe_rows.append(PackedInt64Array([_facts.began_us, _facts.done_us, Time.get_ticks_usec(), _facts.fold_us, _facts.ids.size()]))
 			_facts = _next_facts(catalogue, block)
 		while _closing.kept < _closing.ids.size():
 			var id: String = _closing.ids[_closing.kept]
+			var keep_from: int = Time.get_ticks_usec()
 			if not _walls.has(id):
 				_closing.store(_walls, _closing.kept)
 				closures_made += 1
 			_closing.kept += 1
+			probe_keep += Time.get_ticks_usec() - keep_from
 			if until >= 0 and Time.get_ticks_usec() >= until:
 				return false
 		_closing = null
@@ -561,6 +587,7 @@ func _start_facts(catalogue: MapCatalogue) -> WallBatch:
 	if facts_from_ms < 0:
 		facts_from_ms = Time.get_ticks_msec()
 	var batch := WallBatch.new(ids, func(id: String) -> RoomWalls: return ShellFacts.of(catalogue, overlay, id, buildings))
+	batch.began_us = Time.get_ticks_usec()
 	batch.make(0)
 	batch.group = Workers.start_fan_out(func(share: int) -> void: batch.make_share(share), batch.folded.size(), "RoomFill.facts")
 	return batch
