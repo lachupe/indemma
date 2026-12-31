@@ -32,7 +32,7 @@ const NAMELESS: String = "Nameless"
 const SAVE_DELAY_MS: int = 3000
 
 ## A profile was opened to be played (open_profile()): whatever keeps something in a profile (the group's pins, the slots'
-## choices, the badges' wimpy, the spells' lengths, the friends' list) takes it in here, saved through `store`.
+## choices, the badges' wimpy, the spells' lengths) takes it in here, saved through `store`.
 signal profile_opened(store: ProfileStore, profile: Dictionary)
 
 ## The profile being played: what profile_opened last said, {} before the first.
@@ -314,7 +314,7 @@ const GROUPS: PackedStringArray = [GROUP_ALIASES, GROUP_BINDINGS, GROUP_VARIABLE
 const GROUP_NAMES: Dictionary[String, String] = {GROUP_ALIASES: "Aliases", GROUP_BINDINGS: "Bindings",
 	GROUP_VARIABLES: "Variables", GROUP_ACTION_BAR: "Action bar cells", GROUP_DISCOVERY: "Discovery options",
 	GROUP_SETTINGS: "Other settings"}
-const SETTINGS_FIELDS: PackedStringArray = ["friends", "group_view", "wimpy_share"]
+const SETTINGS_FIELDS: PackedStringArray = ["group_view", "wimpy_share"]
 ## The action bar's cells, by character (ActionButtons.SLOTS_FIELD).
 const SLOTS_FIELD: String = "slots"
 const KNOWLEDGE_FILE: String = ProfileKnowledge.FILE

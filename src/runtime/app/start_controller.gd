@@ -451,7 +451,7 @@ func on_session_state(payload: Dictionary) -> void:
 		elif upstream == "disconnected" and _mume_seen:
 			var said: String = {"rented": "The character rented. ", "quit": "The character quit. ",
 				"void": "Idle too long. "}.get(_last_game, "")
-			back_to_start(said + "MUME closed the connection.")
+			back_to_start(said + AwayWords.closed(ports.session.link.last_error))
 			return
 	if phase != "connecting":
 		return

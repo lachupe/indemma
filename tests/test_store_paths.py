@@ -81,7 +81,6 @@ EXEMPT = {
     "data/ui/action_rules.json": "provenance: the powwow logs the rules were read from",
     "data/ui/group_calls.json": "provenance: the player's powwow file the calls come from",
     "data/place_actions.json": "provenance: a citation of a line in the user's powwow log",
-    "data/mobs/sides_hand.json": "prose: names the folder a note was read in",
     "data/world/readings/proofreading/rule-judgements.json": "provenance: where the judged runs were kept",
     "data/world/readings/proofreading/zone-flags.json": "provenance: where the zone pass's file was kept",
 }

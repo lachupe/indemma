@@ -17,7 +17,7 @@ func run() -> void:
 	db.persist = false
 	db.path = "user://examine-marks-test-%d.json" % OS.get_process_id()
 	check(not db.described("hungry warg"), "a creature nobody has examined has no description")
-	db.record_examined("hungry warg", "examine warg", "warg", "One of the great race of wargs, this very large wolf is both intelligent and evil.")
+	db.record_examined("hungry warg", "examine warg", "warg", "One of the great race of wargs, this very large wolf is both intelligent and evil.\nA hungry warg is in an excellent condition.")
 	check(db.described("hungry warg"), "an examine filed gives it one")
 
 	var occupants := RoomOccupants.new()

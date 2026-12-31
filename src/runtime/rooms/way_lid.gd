@@ -77,6 +77,7 @@ static func turn_leaf(_view: MapRoomView, angle: float, leaf: MeshInstance3D) ->
 	if door.laid != null:
 		door.laid.visible = not is_zero_approx(angle)
 		leaf.visible = not is_equal_approx(angle, door.open_angle)
+		InsideOnly.look_again(leaf)
 
 ## Where a leaf on a side turns about when it swings away, into the room across (set_door_open()): the hinge's
 ## jamb, on the other face of all the leaf takes up shut -- its own mesh and what stands on it, a bookcase -- so

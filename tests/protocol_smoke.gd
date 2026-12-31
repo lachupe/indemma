@@ -19,6 +19,7 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	check_unique()
 	check_room_id_of()
+	check_cut_short()
 	check_modules()
 	check_dispatch()
 	check_router()
@@ -143,6 +144,12 @@ func reference(fields: Dictionary) -> String:
 	var raw: Variant = fields.get("id")
 	return str(int(raw)) if raw is float or raw is int else str(raw) if raw is String else ""
 
+func check_cut_short() -> void:
+	check(Protocol.cut_short({"complete": false}), "a list that says complete: false is cut short")
+	for whole: Variant in [true, 0.0, 1.0, 0, "no", null, [], {}]:
+		check(not Protocol.cut_short({"complete": whole}), "complete: %s is not cut short" % [whole])
+	check(not Protocol.cut_short({}), "nor is a list without the word")
+
 func check_room_id_of() -> void:
 	# The shapes a Room.Info arrives in: JSON's numbers are floats; a room in the dark or fog has no id; the
 	# others are what a hand-made frame (a test, the demo studio) may carry.
@@ -172,7 +179,7 @@ func check_modules() -> void:
 		"Room.Known 1", "MMapper.Map 1", "MMapper.Session 1", "MMapper.Terminal 1", "MMapper.Time 1",
 		"MMapper.Weather 1", "MMapper.Combat 1", "MMapper.Room 1", "MMapper.Char 1", "MMapper.Xml 1",
 		"MMapper.Shop 1", "MMapper.Guild 1", "MMapper.Inn 1", "MMapper.Trade 1", "MMapper.View 1",
-		"MMapper.Account 1", "MMapper.Input 1", "MMapper.Log 1", "MMapper.Comm 1", "MMapper.Question 1"]
+		"MMapper.Account 1", "MMapper.Input 1", "MMapper.Log 1", "MMapper.Command 1", "MMapper.Comm 1", "MMapper.Question 1"]
 	check(MumeLink.MODULES == before, "MumeLink subscribes to the same %d modules in the same order" % before.size())
 
 ## A package name that arrives as a String still reaches its signal through the constants.

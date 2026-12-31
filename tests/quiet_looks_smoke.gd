@@ -223,6 +223,13 @@ func answer_out() -> void:
 		link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": str(quiet.out["id"]), "text": str(quiet.out["text"]), "status": "done", "lines": []}]])
 	await settle(3)
 
+func answer_all_out() -> void:
+	var quiet: QuietRead = app.session_controller.quiet
+	for _read: int in range(8):
+		if quiet.out.is_empty() and quiet.queue.is_empty():
+			return
+		await answer_out()
+
 func answer_level() -> void:
 	var console: ConsolePanel = app.console
 	var quiet: QuietRead = app.session_controller.quiet
@@ -270,11 +277,11 @@ func other_senders() -> void:
 	await answer_out()
 	# The player's own "Refresh skills" (KnownSkills.request()) is a click: no line.
 	from = console.lines_of("log").size()
-	app.session_controller.skills.asked_at = -1.0
+	app.session_controller.skills.asked = null
 	app.session_controller.quiet.queue.clear()
 	app.session_controller.skills.request()
 	check(log_since(from).is_empty(), "the player's Refresh skills writes none: %s" % [log_since(from)])
-	await answer_out()
+	await answer_all_out()
 
 	# The Inventory window's own listings: its 10 s poll, then repeats within a minute coalesced.
 	var inventory: Node = null

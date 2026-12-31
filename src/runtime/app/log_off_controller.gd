@@ -126,8 +126,7 @@ func on_operation(op: Dictionary) -> void:
 	if not status in TradeState.FINISHED:
 		return
 	if str(op["action"]) == "inn.rent":
-		var given_up: bool = op.get("given_up", false)
-		if not given_up:
+		if not TradeState.may_have_gone_through(op):
 			_asked_id = ""
 		if not dialog.step in ["renting", "elsewhere"]:
 			return

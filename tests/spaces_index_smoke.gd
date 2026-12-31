@@ -11,6 +11,7 @@ const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down
 
 var failed: bool = false
 var app: Node
+var reloads_waiting: int = 0
 
 func _initialize() -> void: call_deferred("run")
 
@@ -61,8 +62,10 @@ func run() -> void:
 			check(bool(app.navigator.request_room(starts[index], true)), "The walk starts at %s" % starts[index])
 			window.build_all_pending()
 		await walk(catalogue, window, int(argument("steps", "30")), windows)
+		await reloaded(window)
 	if "--survey" in OS.get_cmdline_user_args():
 		survey(catalogue, window)
+	check(reloads_waiting > 0, "of the windows drawn again one at least leaves spaces to its frames")
 	discovery_checks(catalogue, window, windows)
 	for room: String in argument("eyes", starts[0] + ",117700").split(",", false):
 		await first_person_checks(window, room)
@@ -133,6 +136,24 @@ func holding_of(window: MapWindow) -> Dictionary[String, bool]:
 	for id: String in window.desired:
 		holding[id] = true
 	return holding
+
+func reloaded(window: MapWindow) -> void:
+	var layout: MapLayout = window.catalogue.layout
+	var stood: Array = window.local_spaces.space_roots.keys()
+	stood.sort()
+	var plans: Dictionary = BuildingIndex.in_use(window.catalogue)
+	window.reload_visuals(true)
+	check(is_same(BuildingIndex.in_use(window.catalogue), plans), "a window drawn again keeps the house plans of its map")
+	reloads_waiting += waiting_of(window).size()
+	for space: StringName in window.local_spaces.space_roots:
+		check(str(space).contains("|") or SpaceSchema.front_room(layout.space(space)) == window.current
+			or SpaceRead.within(layout, layout.space_of(window.current), space),
+			"at %s a window drawn again leaves the space %s to its frames" % [window.current, space])
+	window.build_all_pending()
+	await process_frame
+	var stands: Array = window.local_spaces.space_roots.keys()
+	stands.sort()
+	check(stands == stood, "at %s the window drawn again stands the spaces it stood: %s against %s" % [window.current, stands, stood])
 
 func walk(catalogue: MapCatalogue, window: MapWindow, steps: int, windows: Array[Dictionary]) -> void:
 	var here: String = str(app.get("body_view").current)
