@@ -157,7 +157,7 @@ const DRAPED: StringName = &"undraped_mesh"
 const BEND_LIMIT: float = 1.5
 const BEND_LEAST: float = 0.01
 const BEND_CELL: float = 0.5
-const STEEP_SPAN: float = 7.0
+const STEEP_SPAN: float = 1.5
 
 ## Bends `pieces` of `node` (its children) so that every vertex follows the land under it (FIX.308, the user, 2026-10-28: "The city icon
 ## sits on this bulky thermopaste like glue strip"): a vertex moves up or down by the land under it less the land at `middle` (the

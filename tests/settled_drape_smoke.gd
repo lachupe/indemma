@@ -89,7 +89,7 @@ func too_steep(at: Vector3) -> float:
 	return 1.5 * at.x
 
 func gentle(at: Vector3) -> float:
-	return 0.1 * at.x - 0.05 * at.z
+	return 0.03 * at.x - 0.015 * at.z
 
 func settlement(house_sides: PackedFloat32Array) -> PortalIcon:
 	var tool := SurfaceTool.new()
@@ -102,7 +102,7 @@ func settlement(house_sides: PackedFloat32Array) -> PortalIcon:
 		tool.append_from(house, 0, Transform3D(Basis.IDENTITY, Vector3(side, SLAB.y + HOUSE.y * 0.5, side * 0.5)))
 	var icon := PortalIcon.new()
 	root.add_child(icon)
-	icon.add_piece(tool.commit(), Transform3D.IDENTITY, StandardMaterial3D.new(), "Village")
+	icon.add_piece(GpuReadback.commit(tool), Transform3D.IDENTITY, StandardMaterial3D.new(), "Village")
 	icon.rotation.y = PI * 0.5
 	icon.position = Vector3(5.0, 1.0, -3.0)
 	return icon
