@@ -16841,6 +16841,7 @@
 			"depth": 1.4,
 			"height": 0.2,
 			"centre": false,
+			"flight": true,
 			"kit": "fornost-landmarks-1226",
 			"item": 1,
 			"what": "wide two-riser dressed-stone entry steps outside the Great Library on Guild Street (3895)"
