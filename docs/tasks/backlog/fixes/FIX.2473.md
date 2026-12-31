@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "tests/test_side_small.py"
 deep_check: "legend_home_smoke, then the landing gate"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
-stage: "in-progress"
-branch: "fix/plot-home-face-1231"
+stage: "handed-over"
+branch: "fix/plot-home-face-1231@c590a67fe9"
 worktree: "mume3d-hk-plotface"
-assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-plotface", "branch": "fix/plot-home-face-1231", "started": "2026-12-31T14:51:09Z"}
+stage_note: "ready for the coordinator: gate, Godot smoke, bake and pictures open"
+assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-plotface", "branch": "fix/plot-home-face-1231@c590a67fe9", "started": "2026-12-31T14:51:12Z"}
 ---
 
 # FIX.2473 — Fornost: a home on the street line stands behind a second stone wall, and gardens show house walls to the street
