@@ -113,3 +113,7 @@ Review 2026-12-25 of 913345397d, left out of the bake: HOLD. The remade readings
 - check: test_readings_shipped_plain_run.py
 - source: <storage>/topics/bugfixing-1230/review-331.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Note 2026-12-31
+
+31 Dec: closed after review 331 (Neon, LAND, nothing remaining): on main since 25 Dec, baked last in bake1230e. The 46 door answers without a map door flag are FIX.2454.
