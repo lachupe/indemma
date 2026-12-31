@@ -14,39 +14,38 @@ review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-3
 # FIX.2462 — In first person every solid storey above is drawn, in miniatures and in towns
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-31, with a picture of the stair up from 105221: "The stair goes up in the air, and there is nothing to see. I can understand this in third person and high view, but fps should render all solid storeys above"
+Outcome: in first person every storey above the body stands, with a roof on each part no storey stands on. Rooms under rock stay out; a body in a cellar or a cave sees what it saw. The other views stay as they are.
+Depends on: FIX.2457
+Constraints: replaces the raised deck rule of FIX.2457
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `window.storeys_above`, `src/shared/map/storey_read.gd` (`StoreyRead.Sight`)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In first person under stair 105221, looking up, the rooms above stand.
+- A lower part of a house with no storey on it has its roof.
+- Third person and the high view draw what they drew before.
+- Frame time in first person at Weathertop, Lorien and Dol Guldur is measured before landing.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`storeys_above_smoke` and `storeys_above_map_smoke`, then the smokes of buildings, lids and small places; pictures under 105221.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Rule and readers: `docs/current/map-layout.md`, "Storeys drawn". No Godot test has run yet; review first.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
+Updated: 2026-12-31
+Commit: f73d77eed58d6aa0a9d09290a4346bf67abe08a9 on fix/2462-storeys-above-1231
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: written
+Validation: gdlint and facts clean; no Godot test, parse or picture yet
+Next action: review by Reviews, then Godot tests and pictures
+Blockers / unverified: everything Godot runs; frame time
 
 ## User's words and plan
 

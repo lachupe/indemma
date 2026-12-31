@@ -14,39 +14,37 @@ review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-3
 # FIX.2463 — House walls stepping down Rivendell's garden path belong to no house
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-31, with a picture from the garden path in Rivendell (105227): "And this. We developed house kit to avoid this zigzag walls going down hill. But not in this case, apparently. What is it? Is it a fence out of the city walls? is it a wall? If it is a wall, part of WHICH house is it? If it is a house, WHY does it have a zigzag walls, where is the foundation?"
+Outcome: a door in an open room's side no longer makes that whole side a stone wall. The wall is as long as the house behind the door, level, with its foot in the ground; the rest of the side wears the land. Not in it: planned houses behind the 14 fronts of 101330-101336, and 105212 east.
+Depends on: none
+Constraints: ADR 0505 (who owns a side); no new use of the old wall kits
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `side.house_wall_owner`, `bake/side_pieces/wall_owners.py`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In 105227 and along the garden path, house walls are level and no longer than their house.
+- Every house wall on an outdoor side has an owner, or is listed in `tests/house_walls_ratchet.json`, which may only shrink.
+- The Grey Havens and Bree keep their walls as they are.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/test_wall_owners.py` and `tests/test_side_portals.py`; on the baked world `python3 -m bake.tools.house_walls_census`. After the bake look at 105227, 8045 south, 18146 west, 101331 north and south, 101332.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Measurements, the sides that change and the answers to the review: `<storage>/topics/raised-decks-2457/fronts-2463/` (`SIDES.md`, `REVIEW-ANSWERS.md`). Review: `<storage>/topics/bree-check-1231/REVIEW-2463.md`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
+Updated: 2026-12-31
+Commit: 06155d8c082c028faefcb654471ee659775998fe on fix/2463-garden-path-1231
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: written, reviewed, review fixes in
+Validation: landing gate PASSED in 48 s with --base=446232704f (36 Python modules, 2 of 2 Godot); not baked, no picture
+Next action: the coordinator lands it with the bake after bake1231, after tests.test_wall_owners on the finished bake1231 world
+Blockers / unverified: the look of the new fronts; 101330-101336 have no house behind their fronts
 
 ## What stands there, measured
 
