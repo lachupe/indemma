@@ -207,6 +207,12 @@ func a_tower_top_is_walked_to_its_edge() -> void:
 	check(opening.has_area(), "the tower top has a stair hole")
 	check(not RoomSteps.in_room(view, Vector3(opening.get_center().x, 0.0, opening.get_center().y)), "nor over its stair hole")
 	view.anchors = before
+	view.roof_walk = RoofWalk.read({"form": RoofWalk.CAP}, 1)
+	check(not RoomSteps.in_room(view, Vector3(-6.5, 0.0, -6.5)), "a round roof has no corner to stand on")
+	check(RoomSteps.in_room(view, Vector3(-6.5, 0.0, 0.0)), "and is walked to its rim")
+	view.roof_walk = RoofWalk.read({"form": RoofWalk.AIR}, 1)
+	check(not RoomSteps.in_room(view, Vector3(-6.5, 0.0, 0.0)), "a room with no roof of its own keeps to the middle")
+	view.roof_walk = null
 	await hold(KEY_W, 1)
 	await settle(240)
 	var reached: Vector3 = view.to_local(app.actor.global_position)
