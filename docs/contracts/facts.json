@@ -4364,6 +4364,24 @@
    "state": "settled"
   },
   {
+   "id": "ground.hand_flight_clear",
+   "sees": "no dressing (a tree's trunk, a bush, grass) stands on a stair or steps model placed by a hand line, or on the landing at its head and foot (MAPEDIT.1828)",
+   "stage": "5 runtime",
+   "owner": "src/shared/rooms/kept_clear.gd:hand_flights",
+   "record": "data/props/imported_pieces.json#flight",
+   "readers": [
+    "src/shared/rooms/dressing_site.gd:of"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/stair_trunks_smoke.gd"
+   ],
+   "drawn_check": "tests/stair_trunks_smoke.gd",
+   "ticket": "MAPEDIT.1828",
+   "state": "settled"
+  },
+  {
    "id": "wayin.seat",
    "sees": "where a cave's mouth is cut into the land and at what floor: the pocket's seat (units past the room's side and along it) at its door's floor, a way up out of a river's in its bank side at its sill over the water (FIX.645)",
    "stage": "3 bake Python",
