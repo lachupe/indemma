@@ -58,3 +58,7 @@ The walls come from a hand line, not from MUME's INDOORS flag: data/overlays/lay
 ## Cause, second correction (31 Dec, 11:15)
 
 The hand wall_kit line gives the look and makes 105227 count as a building; the LENGTH comes from boundary.local_boundary: a door in an open room answers stone for the whole side. MAPEDIT.1641 (side_frames.wears_the_houses_wall, a front ends with its house) misses rooms that count as a building and houses in a space of their own. 15 such fronts on the whole map, all in Rivendell. Audit: storage/topics/bree-check-1231/rivendell/REPORT.md.
+
+## Worker state 2026-12-31
+
+Branch fix/2463-garden-path-1231 @ 28fba1eee5 pushed, out for review (lead, House Kit New for 3 same-space sides, Reviews). Rule: bake/side_pieces/wall_owners.py. Not baked, not seen in the game. Separate and open: 105212 east, 28 m stepped wall with no house behind it.
