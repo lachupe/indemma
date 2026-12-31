@@ -1,7 +1,7 @@
 ---
 id: "FIX.2402"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,10 @@ verification: {"scenario": "stairs_smoke passes at 101440 and 105225 and still f
 topic_plan: "self"
 fast_check: "stairs_smoke railed_checks"
 deep_check: "stairs_smoke on the baked map"
-implementers: ["6f05406a-8f1e-50de-9ca7-a08a71901553", "Hause Kit Worker"]
 landed: "c2d39b1417ae 2026-12-31"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 stairs_smoke passes at 101440 and 105225 and still fails a railed stair whose treads are off its climb"
+implementers: ["6f05406a-8f1e-50de-9ca7-a08a71901553", "Hause Kit Worker"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "land", "check": ["stairs_smoke"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "c2d39b1417ae 2026-12-31", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+closed: "2026-12-31"
 ---
 
 # FIX.2402 — stairs_smoke measures a stair's treads, not the leaf rail over them
@@ -67,3 +67,14 @@ stairs_smoke on 9680d3c589 (log storage/jobs/smoke-2402.engine.log): all 645 che
 ## Landing gate 2026-12-30
 
 Green on 2e8e1c5309c6dceab2186dd6aed9f7e5150e786b with tonight's world (bake1230e): quick_gate --landing with stairs_smoke added passed in 1124 s, 4 of 4 Godot tests, 11 python modules. stairs_smoke: 645 checks, 69 real ways, normal end. Two independent reviews came before the run; the last change (the map is handed in instead of read from a built room) is later than review 2 and was judged by this gate only. Test only, no bake.
+
+## Independent review 2026-12-31 · 7905a77fa8 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 7905a77fa8
+- verdict: land
+- check: stairs_smoke
+- source: <storage>/topics/bugfixing-1230/review-357.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
