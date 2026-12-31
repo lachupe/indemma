@@ -393,7 +393,7 @@ class TheGapInTheTownRing(unittest.TestCase):
         worn = [None, {"of": "kit", "family": "stone", "kit": "city", "reach": [0.0, 0.0]}] + [{"of": "leaf", "word": word} for word in words]
         walls = ("none", "kit", "course:city", "model:inn", "land")
         cases = [(wall, own) for wall in walls for own in worn] + [("course:fence", dict(self.COURSE))]
-        faces = {"b": {"room": "2", "dir": "south", "covered": True, "secret": True, "window": {"at": [0.0, -8.0]}}}
+        faces = {"b": {"room": "2", "dir": "south", "covered": True, "secret": True, "window": {"at": [0.0, -8.0], "width": 2.9, "height": 2.4}}}
         open_to_sight = []
         for wall, own in cases:
             answers = {"b": {"wall": wall, "cover": own and dict(own)}}
@@ -408,10 +408,23 @@ class TheGapInTheTownRing(unittest.TestCase):
                 open_to_sight.append((wall, own))
         self.assertEqual(open_to_sight, [])
 
-    def test_a_run_that_does_not_fit_the_window_stops_the_bake(self):
-        for close in (lambda: self.beside_a_course(off_middle=1.0), lambda: self.covers(off_middle=1.0)):
-            with self.assertRaisesRegex(ValueError, "2:south: the ring's gap is 1.00 off the way's window"):
-                close()
+    def test_a_face_with_a_kit_wall_of_its_own_keeps_it_before_the_run(self):
+        own = {"of": "kit", "family": "stone", "kit": "city", "reach": [0.3, 0.15]}
+        faces = {"b": {"room": "2", "dir": "south", "covered": True, "secret": True, "window": {"at": [0.0, -8.0], "width": 2.9, "height": 2.4}}}
+        for span, kept in (((2.0, 2.44), True), ((-0.2, 0.2), True), ((-1.0, 1.0), False)):
+            answers = {"b": {"wall": "kit", "cover": dict(own)}}
+            side_pieces.gap_covers(faces, answers, {"2:south|": {"row": {"cover_wall": dict(self.RUN, span=span)}, "off_middle": 0.0, "geo": self.geo()}})
+            cover = answers["b"]["cover"]
+            self.assertEqual(cover["of"], "ring", span)
+            self.assertEqual(cover.get("bay"), dict(own, width=2.9, height=2.4) if kept else None, span)
+            self.assertTrue(way_records.cover_ok(cover, "kit"), span)
+
+    def test_a_run_that_does_not_fit_the_window_is_listed_and_not_laid(self):
+        faces = {"b": {"room": "2", "dir": "south", "covered": True, "secret": True, "window": {"at": [0.0, -8.0]}}}
+        answers = {"b": {"wall": "course:fence", "cover": dict(self.COURSE)}}
+        info = {"row": {"cover_wall": dict(self.RUN)}, "off_middle": 1.0, "geo": self.geo()}
+        self.assertEqual(side_pieces.gap_covers(faces, answers, {"2:south|": info}), ["2:south: the ring's gap is 1.00 off the way's window"])
+        self.assertEqual(answers["b"]["cover"], self.COURSE)
 
     def test_a_leaning_runs_rise_is_turned_to_the_faces_own_hand(self):
         run = dict(self.RUN, rise=0.3)

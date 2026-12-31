@@ -1888,6 +1888,8 @@ def report_text(result):
             len(result["unseated"]), "  e.g. " + ", ".join("%s %s" % kv for kv in result["unseated"][:6]) if result["unseated"] else "",
             len(result.get("seat_unlaid") or ()), "  " + ", ".join(k for k, _ in result["seat_unlaid"]) if result.get("seat_unlaid") else ""))
     lines.append("rock doors the planes laid no face for, left a rock leaf in the side's stone course (FIX.1522): %d%s" % (len(result.get("rock_unlaid") or ()), "  " + ", ".join(result["rock_unlaid"]) if result.get("rock_unlaid") else ""))
+    unfit = result.get("unfit_covers") or []
+    lines.append("hidden gaps whose run does not fit the way's window, left with the old cover: %d%s" % (len(unfit), "".join("\n  " + line for line in unfit)))
     lines.append("towns' dikes not dug as stated: %d%s" % (len(result.get("dikes") or ()), "".join("\n  " + line for line in result.get("dikes") or ())))
     for t in FAILURES:
         lines.append("%s failures: %d%s" % (t, len(f.get(t, ())), "  e.g. " + ", ".join(str(x) for x in f[t][:6]) if f.get(t) else ""))
@@ -2124,6 +2126,7 @@ def ring_covers(faces, answers, gates, bays):
 
 
 def gap_covers(faces, answers, gaps):
+    unfit = []
     for f, face in faces.items():
         info = gaps.get("%s:%s|" % (face.get("room", ""), face.get("dir", "")))
         own = answers[f].get("cover") or {}
@@ -2131,15 +2134,19 @@ def gap_covers(faces, answers, gaps):
         if face.get("unseen") or not info or rocks or own.get("of") in ("shell", "ring"):
             continue
         if concealing(faces) and abs(info["off_middle"]) > 0.05:
-            raise ValueError("%s:%s: the ring's gap is %.2f off the way's window" % (face.get("room"), face.get("dir"), info["off_middle"]))
+            unfit.append("%s:%s: the ring's gap is %.2f off the way's window" % (face.get("room"), face.get("dir"), info["off_middle"]))
+            continue
+        window = face.get("window") or {}
+        bay = {f: dict(own, width=window["width"], height=window["height"])} if own.get("of") == "kit" else {}
         run = {f: {"cover": None}}
-        ring_covers(faces, run, {f: info}, {})
+        ring_covers(faces, run, {f: info}, bay)
         cover = run[f]["cover"]
         if not cover:
             continue
         if cover.get("rise") and runs_against(face, info["geo"]):
             cover["rise"] = -cover["rise"]
         answers[f]["cover"] = dict(own, behind=cover) if own.get("of") == "course" else cover
+    return unfit
 
 
 def ring_gate(faces, gates):
@@ -2507,7 +2514,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         if ring_faces and str(((row.get("frame") or {}).get("kind")) or "") == "gate_towers":
             answers[key]["frame"] = {"kind": "none", "file": "", "piece": ""}
         ring_covers(faces, answers[key]["faces"], gates, own_bays(key, faces, pieces, recs, home, entrances) if gates else {})
-        gap_covers(faces, answers[key]["faces"], gaps)
+        result.setdefault("unfit_covers", []).extend(gap_covers(faces, answers[key]["faces"], gaps))
         hung_on = ring_course.hung_faces(row, {f: bool(info["row"].get("hung")) for f, info in own_gates.items() if info and f in seen})
         hung = ring_gate(faces, {f: gates[f] for f in hung_on if f in gates}) if hung_on else None
         if hung:
