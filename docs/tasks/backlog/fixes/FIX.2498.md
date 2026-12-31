@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2027-01-01
+
+Capture rooms: 1757 Latest release 7905a77fa8, storage/topics/havens-1810/landed-7905a77fa8/pics/wall-1757-west.png. Dark triangular teeth recur on the right, at the high white wall crest and on vertical joints. Identify the high wall segment owner from the placed pieces. Check mirrored sides in both towns. The centre foreground is the separate FIX.2458 meeting board. Preserve the lighthouse silhouette and tree. Compare under the same sun angle.
