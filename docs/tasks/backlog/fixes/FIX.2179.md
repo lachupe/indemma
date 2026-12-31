@@ -5,12 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "a straight course's cover has the sink and top of the lower wall piece beside it"}
 topic_plan: "self"
 fast_check: "tests.test_face_cover"
 deep_check: "count over the baked world's straight covers before and after"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/rims-covers-bake-1231"
+worktree: "mume3d-bf-2426"
+stage_note: "D7: straight kinds take sink and top from the flanking piece"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/rims-covers-bake-1231", "started": "2026-12-31T09:02:11Z"}
 ---
 
 # FIX.2179 — The cover of a hidden way in a low wall stands prouder or lower than the wall beside it (9191 south, 13964 west)
