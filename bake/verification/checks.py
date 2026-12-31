@@ -59,7 +59,7 @@ STAGES = {
     ROOMS: Stage("3y", "verify_rooms_verdict", "verify.rooms", ("door_secrets",)),
     LAND: Stage("7y", "verify_land_verdict", "verify.land", (
         "fine_file", "doors", "surface_floors", "pits", "held", "straight_faces", "open_sides", "mouth_land", "water_verdict",
-        "planes_tiles", "canyon_exits", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage", "deck_headroom", "aloft_decks",
+        "planes_tiles", "canyon_exits", "canyon_walks", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage", "deck_headroom", "aloft_decks",
         "gem_thresholds", "house_faults", "house_pads", "dry_plates_sea", "gem_rims", "landmarks", "edge_table", "side_letters", "footprint_levels",
         "way_in_words", "water_spikes", "rim_level", "places", "storey_seats")),
     SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "bridge_water", "secret_faces", "art_walls", "own_walls", "side_rows", "support")),
@@ -658,6 +658,7 @@ def _verify_fine(folder, pieces, exported=False):
     run("land_place", lambda: verify_land_place(folder, expect), surface=True)
     run("planes_tiles", lambda: verify_planes_tiles(w, expect))
     run("canyon_exits", lambda: verify_canyon_exits(w, expect))
+    run("canyon_walks", lambda: verify_canyon_walks(w.world(), expect))
     run("ground", lambda: verify_ground(w, expect))
     run("ground_ways", lambda: verify_ground_ways(w, w.fine(), w.world(), expect, w.water()))
     run("seats", lambda: verify_seats(w, expect))
@@ -1575,6 +1576,21 @@ def verify_canyon_exits(folder, expect):
         return
     expect(not canyons.get("crossing"), "canyon walls: %d held wall points on exits' tubes, %d notches cut, %d bodies drawn" % (
         canyons.get("crossing", 0), canyons.get("notches", 0), canyons.get("bodies", 0)), "canyon_exits")
+
+
+def verify_canyon_walks(world, expect):
+    canyons = (world.get("heights") or {}).get("canyons") or {}
+    windows = canyons["by_window"].values() if "by_window" in canyons else [canyons]
+    rows = [row for row in windows if row and "walks_broken" in row]
+    if not rows:
+        return
+    broken = {tuple(walk[:2]): walk for row in rows for walk in row["walks_broken"]}
+    at_crossings = [walk for walk in broken.values() if walk[5]]
+    deepest = sorted({i for row in rows for i in row["crossings_deepest"]}, key=int)
+    expect.note("canyon_walks", "canyon walks: %d in a crossed canyon stand over their limit after the sink and were within it before %s; %d in "
+                "other canyons" % (len(at_crossings), at_crossings, len(broken) - len(at_crossings)), walks=len(at_crossings))
+    if deepest:
+        expect.note("canyon_crossing_deepest", "canyon crossings lower than every other room of their canyon in the solve: %s" % deepest)
 
 
 def verify_water_verdict(folder, expect, sheets=None):
