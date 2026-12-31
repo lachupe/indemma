@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "side_draw.shell on a step in Moria costs a few ms"}
+topic_plan: "docs/plan/performance-track.md"
+fast_check: "cave_shell_cells_smoke"
+deep_check: "tools/long_frames_probe.gd with --live --discovery, before and after"
 ---
 
 # PERF.318 — With Discovery on, every room found in a cave paints the picture of all its cells again
