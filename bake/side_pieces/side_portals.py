@@ -33,12 +33,14 @@ import math
 
 from bake.coarse_plan import plan_world as pw
 from bake.room_rules.side_records.frame_rect import lattice_rect
+from bake.shared import grid, meet
 from bake.ways import way_records
 from bake.room_rules.side_records.split_way import WAY_KINDS, apart, far_jump, from_walked_roof, open_a_storey_apart
 from bake.room_rules.side_records.city_way import ACROSS
 from bake.side_pieces import side_city
 from bake.side_pieces import side_wall_openings
 
+ROW_SKY = 8
 PAIRED = ("dir", "closure", "exit", "kit", "outdoors")
 
 
@@ -183,6 +185,29 @@ def shared(e, doors=None):
     return out
 
 
+def house_front(e, k, rows, frame_of):
+    o = "b" if k == "a" else "a"
+    here, home, portal = rows.get(e.get(k)), rows.get(e.get(o)), e.get("portal") or {}
+    if here is None or home is None or e.get("stretch") or portal.get("face") != k or "hill_flank" in portal:
+        return False
+    return here[ROW_SKY] == "open" and home[ROW_SKY] == "roofed" and frame_of.get(e[k]) != frame_of.get(e[o])
+
+
+def house_stretch(e, k, rows, ways):
+    (rid, side), (home, back) = faces(e) if k == "a" else reversed(faces(e))
+    p, q = (list(c) for c in sorted(pw.corners_of({"rect": lattice_rect(rows[rid])}, side)))
+    r, t = sorted(pw.corners_of({"rect": lattice_rect(rows[home])}, back))
+    along, across = (0 if s in ("north", "south") else 1 for s in (side, back))
+    length, wide = q[along] - p[along], t[across] - r[across]
+    if length - wide <= meet.MEET_WITHIN:
+        return p, q
+    window = ((ways.get(e["key"]) or {}).get("faces") or {}).get(k, {}).get("window") or {}
+    door = p[along] + (0.5 + (window.get("at") or (0.0, 0.0))[along] / grid.CELL_UNITS) * length
+    low = min(max(door - wide / 2.0, p[along]), q[along] - wide)
+    p[along], q[along] = low, low + wide
+    return p, q
+
+
 def split(world, table, edges=None, off=frozenset(), dropped=None, through=None):
     """The edges the side passes lay (the table's `edges`, or `edges`), each way whose faces are laid apart (apart(): two frames, two storeys of a
     frame, a long way through one kit face) as its two faces (one_face()); `world` the land pass's world (its rooms).
@@ -218,7 +243,10 @@ def split(world, table, edges=None, off=frozenset(), dropped=None, through=None)
                     through.setdefault(face_key(*f), face_key(*faces(e)[1 if k == "a" else 0]))
                 continue
             laid.add(f)
-            out.append(one_face(e, k, table.get("doors"), landing=far_jump(e, world, rows, off) or from_walked_roof(e, k)))
+            one = one_face(e, k, table.get("doors"), landing=far_jump(e, world, rows, off) or from_walked_roof(e, k))
+            if house_front(e, k, rows, frame_of) and one.get("portal"):
+                one.update(house_front=True, stretch=house_stretch(e, k, rows, ways))
+            out.append(one)
     return side_wall_openings.mark(world, out)
 
 

@@ -509,6 +509,9 @@ def record(world, e):
         if k not in faces and o in faces:
             outside = e.get("outside_kit") if o == "a" and "outside_kit" in e else (wall_kits.outer_kit(faces[o]["kit"]) or wall_kits.outside_kit(faces[o]["kit"]))
             faces[k] = outer_face(faces[o], outside, bool(e.get("outside_bare")) if o == "a" else False)
+    sill = front_sill(world, e)
+    if sill is not None:
+        faces = {k: dict(f, slab=sill) for k, f in faces.items()}
     deep = round(FACE_DEPTH * 2.2, 2)
     room = world["rooms"].get(e["a"], {})
     front = any((TABLE.get(f["kit"]) or {}).get("front") for f in faces.values()) and not (len(given) == 2 and all(f.get("roofed") for f in given.values()))
@@ -573,6 +576,17 @@ def slabbed(world, e, faces):
     """`faces` with `slab` on each face whose room (`e`'s a or b) stands on a slab (world["slabs"], slab_floors())."""
     slabs = world.get("slabs") or {}
     return dict(faces, **{k: dict(f, slab=slabs[e[k]]) for k, f in faces.items() if e.get(k) in slabs})
+
+
+def front_sill(world, e):
+    from bake.side_pieces import frame_hill
+    if not e.get("house_front") or not world.get("slope"):
+        return None
+    hill, storey = world["slope"]
+    if not hill.holds(e["a"]):
+        return None
+    p, q = pw.stretch_of(world["rooms"], e)
+    return round(frame_hill.floor_at(hill, e["a"], [(m + n) / 2.0 for m, n in zip(p, q, strict=True)], storey), 3)
 
 
 def stand_on_slabs(world, sides, by_key, lone):
