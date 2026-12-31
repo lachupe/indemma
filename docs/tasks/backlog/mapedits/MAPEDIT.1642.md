@@ -77,3 +77,7 @@ Handed over for the next bake: d66f40ff92, gate passed, review LAND. Pictures af
 ## Note 2026-12-30
 
 The user, 2026-12-30: "Land everything, orga decides when it goes in, i will take a look later". The coordinator sets the time; the ticket stays open for the user's look.
+
+## Picture check 2026-12-31
+
+Pictures of main 2081f0838b, 2026-12-31 (<storage>/rented/results/main-1231-095617-814095/pics/) m1642s, m1642e, m1642i, m1642d: the tower is closed to the ground, stair and found door drawn. Waits for the user's own look.
