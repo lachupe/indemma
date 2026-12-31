@@ -66,3 +66,7 @@ Design reviewed 27 Dec (storage/topics/goblin-shape/round-1227-mouths/DESIGN.md)
 ## Note 2026-12-27
 
 Paused by the user, moved to the laptop. feat/cave-mouths-inside-1924-1227 @ 4d1081be7b, unfinished: one red sight-line test in test_cave_hill, the face still a slab, openings lower than today's. Handover on arch: mume/storage/topics/goblin-shape/HANDOVER-LAPTOP-2026-12-27.md
+
+## Note 2026-12-31
+
+31 Dec, D6: still open in code: mouth_choice.ways_in() takes drawn edges only; today's bake does not change it. Unfinished build feat/cave-mouths-inside-1924-1227 @ 4d1081be7b needs its own worker.
