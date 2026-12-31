@@ -60,3 +60,7 @@ Visual acceptance: not inspected.
 ## Note 2026-12-31
 
 Lands together with fix/bedroom-post-103763-1231 (FIX.2483): there the canvas at 8003 south is laid once. tests/test_rivendell_wall_sides.py, now without an expected failure, fails on this branch alone (2 tests) and passes with that one.
+
+## Note 2026-12-31
+
+Mangkubumi's Garden 114374 north is a low balustrade that runs on from its west side, no longer a hedge alone (2026-12-31). Its east side keeps the hedge beside its way.
