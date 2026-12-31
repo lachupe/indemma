@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit Rivendell"
 verification: {"scenario": "Existing homes fit sites and physical contents without changing doors, and the search terminates"}
 topic_plan: "self"
 fast_check: "test_whole_size.py and footprint regressions"
 deep_check: "Review generated plans, furniture and the gate on the joined branch"
 track: "House kit"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House Kit Rivendell"]
+stage: "in-progress"
+branch: "fix/hk-fit-0101"
+worktree: "mume3d-hk-fit-0101"
+stage_note: "User asked parallel review fixes and the two designed pasture homes. No change to a running package."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House Kit Rivendell", "machine": "archalpha", "worktree": "mume3d-hk-fit-0101", "branch": "fix/hk-fit-0101", "started": "2026-12-31T21:49:23Z"}
 ---
 
 # FIX.2493 — Fit existing homes to plots and described use, bound the furniture search
