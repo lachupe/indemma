@@ -1,20 +1,18 @@
 ---
 id: "BAKE.171"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "29a42101-26b3-5da6-908d-7615aaec9d97"
+owner: "unassigned"
 verification: {"measurement": "minutes of a resumed package's preflight, before and after"}
 topic_plan: "self"
 fast_check: "tests/test_preflight.py"
 deep_check: "the next resumed package's steps.log"
 implementers: ["29a42101-26b3-5da6-908d-7615aaec9d97", "fixer agent aa6f1218"]
-stage: "in-progress"
-branch: "perf/bake-171-1229"
-worktree: "mume3d-bake171"
-assignment: {"session": "29a42101-26b3-5da6-908d-7615aaec9d97", "name": "29a42101-26b3-5da6-908d-7615aaec9d97", "machine": "archalpha", "worktree": "mume3d-bake171", "branch": "perf/bake-171-1229", "started": "2026-12-29T21:19:48Z"}
+user_word: {"quote": "close", "day": "2026-12-31", "source": "chat, session Performance tickets; the question was: May I close BAKE.171 and leave the test recording off?", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2026-12-31"
 ---
 
 # BAKE.171 — A merged repair runs the whole preflight again: parts whose inputs did not change are asked once more, 121 of the 300 minutes of the 13:00 package on 22 December
@@ -115,3 +113,9 @@ one-line cures that look asked for, with tests, not looked at again. No landing 
 ## Audit 2026-12-30
 
 On main with ba3f8c9c9b: a fix on a failed bake asks only the checks it concerns. The same after a good bake and a red gate is BAKE.239. Holding parts by their recorded reads stays off (TEST_RECORD): the user decides.
+
+## Closed by the user, 2026-12-31
+
+> close
+
+Source: chat, session Performance tickets; the question was: May I close BAKE.171 and leave the test recording off?. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.
