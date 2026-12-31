@@ -80,3 +80,7 @@ State 2026-12-29 16:15: tip 5ce9636cab07b1e40352424cc6ed7f1aadc515aa (the review
 - remaining: a look at room 112397 after the bake
 - source: <storage>/topics/hardening-1230/review-FIX.2254.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Look after the bake, 2026-12-31
+
+Pictures of 112397 on main with bake 45f5fd1905 (eyes and raised): open swamp water under open sky, natural shore, joined with the open water south of it. The remaining look is done. Pictures: storage/topics/town-reports-1231/pics-main/water-room.png, water-raised.png. Seen beside it, not this ticket: thin dark flat slits in the rock face north of the water.
