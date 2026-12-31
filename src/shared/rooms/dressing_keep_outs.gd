@@ -5,7 +5,7 @@ const ROOF_SEARCH: int = 2
 const TRUNK_ROOM: float = 1.0
 const ALOFT: JSON = preload("res://data/props/aloft_tree.json")
 const THROUGH_DECKS: String = "mallorn"
-const DECK_HALF: float = 8.05
+const FLET_CLEAR_HALF: float = 8.05
 const DECK_MIDDLE: float = 3.0
 const DECK_LANE: float = 1.2
 const LADDER_ROOM: float = 0.6
@@ -118,7 +118,7 @@ static func trunk_radius(height: float) -> float:
 	return height * TRUNK_SHARE + BARK_GAP
 
 static func on_deck(spot: Vector2, radius: float) -> bool:
-	return maxf(absf(spot.x), absf(spot.y)) < DECK_HALF + radius
+	return maxf(absf(spot.x), absf(spot.y)) < FLET_CLEAR_HALF + radius
 
 static func in_the_way(spot: Vector2, radius: float, ladder: Rect2) -> bool:
 	if not on_deck(spot, radius):
