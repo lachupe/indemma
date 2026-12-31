@@ -55,3 +55,7 @@ Checked against git: 7e14542b9d (perf/bake-227-1227) is part of origin/main da3e
 ## Audit 2026-12-30
 
 Done: b4502db79e; 7k 894 to 358 s together with 226 and 228. <storage>/bake-improve-1230/audit/D.md
+
+## Closing reason 2026-12-31
+
+On main: b4502db79e and 7e14542b9d.
