@@ -1,8 +1,8 @@
 """A cave's hidden exits, level ones and ways up and down. The cave's tiles hold them as solid rock, so nothing there can give one away. Each
 end of a hidden way is baked apart, as the rock round it with the way cut: a small patch the game shows, in place of that rock, once the
 character may know the way. A way up or down has its hollow, its hole and its lining in the patch, as one that shows has them in the tiles
-(FIX.1938). Where the patch of a room's way up or down lies over that of another hidden way of the room, neither holds the other's opening:
-each set of them has a joint patch too, drawn in place of its ways' own once all of them are known (wanted(), drawn()).
+(FIX.1938). Where the patches of two hidden ways of a room lie over each other, neither holds the other's opening:
+each set of the room's ways has a joint patch too, drawn in place of its ways' own once all of them are known (wanted(), drawn()).
 The patch is cut from the storey's own field with that one way added (fields.StoreyField's `cut`), so its walls meet the tiles' round it
 and its cap rolls down where theirs does (FIX.655: from a field of its own, worked out from the rooms near it, the vine veil's patch at
 110035 stood off the tiles' walls and ran its cap flat to its far end past their rolled edge)."""
@@ -214,13 +214,13 @@ def boxes_of(place, storey, main=None):
 
 
 def wanted(place, storey, main=None):
-    """[((room, direction), ...)] of every patch of a storey: one a hidden way, and in a room where a way up's or down's lies over another's one
-    for each set of the room's hidden ways that has it, the rooms taken together whose patches lie over each other's. Its ways are seated
+    """[((room, direction), ...)] of every patch of a storey: one a hidden way, and one for each set of a room's hidden ways two of whose
+    patches lie over each other, the rooms taken together whose patches do, where a way up or down is one of the two. Its ways are seated
     (ways.seat())."""
     boxes = boxes_of(place, storey, main)
     out = [(way,) for way in boxes]
     upright = set(hidden_ways(place, storey))
-    touching = [(a, b) for a, b in combinations(boxes, 2) if (a in upright or b in upright) and overlap(boxes[a], boxes[b], 2 if a[0] == b[0] else 1)]
+    touching = [(a, b) for a, b in combinations(boxes, 2) if (a in upright or b in upright or a[0] == b[0]) and overlap(boxes[a], boxes[b], 2 if a[0] == b[0] else 1)]
     together = {way[0]: (way[0],) for way in boxes}
     for (a, _), (b, _) in touching:
         if together[a] is not together[b]:
@@ -229,7 +229,8 @@ def wanted(place, storey, main=None):
     for rooms in dict.fromkeys(together.values()):
         mine = [way for way in boxes if way[0] in rooms]
         if any(a in mine for a, _b in touching):
-            out += [some for n in range(2, len(mine) + 1) for some in combinations(mine, n) if upright.intersection(some)]
+            out += [some for n in range(2, len(mine) + 1) for some in combinations(mine, n)
+                    if upright.intersection(some) or any(a in some and b in some for a, b in touching)]
     return out
 
 
