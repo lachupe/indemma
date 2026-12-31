@@ -270,13 +270,23 @@ class Owners(unittest.TestCase):
         by_another = self.closed(kit_a={"cause": "building", "built": True}, closure_a={"by": "7"})
         self.assertEqual(self.judged(table(edges=[by_another]), [(0.0, 80.0)])["verdict"], NO_OWNER)
 
-    def test_a_house_planned_on_a_street_owns_the_side_it_stands_on(self):
-        made = table(edges=[self.closed()])
-        for frame, wall, verdict in ((LANE, (32.0, 48.0), OWNED), (LANE, (0.0, 80.0), TOO_LONG), (HOME, (32.0, 48.0), NO_OWNER)):
-            owners = wall_owners.WallOwners(made, {("1", "west"): {"frame": frame, "side": "west", "inset_m": 2}})
-            found = owners.judge("1", "west", [wall])
-            self.assertEqual((found["verdict"], [c.owner for c in found["claims"]]), (verdict, [LOT] if frame == LANE else []))
-            self.assertEqual(owners.judge("1", "east", [wall])["verdict"], NO_OWNER)
+    def test_a_house_planned_on_a_street_owns_the_width_it_is_drawn_with(self):
+        for plot, wide in (({}, 13.6), ({"inset_m": 2}, 10.2), ({"fill": True}, 16.0)):
+            owners = self.planned(**plot)
+            found = owners.judge("1", "west", [(0.0, 16.0)])
+            self.assertEqual([c.owner for c in found["claims"]], [LOT])
+            self.assertAlmostEqual(found["unowned"], 16.0 - wide)
+            self.assertEqual(found["verdict"], OWNED if wide == 16.0 else TOO_LONG)
+            self.assertEqual(owners.judge("1", "west", [(8.0 - wide / 2.0, 8.0 + wide / 2.0)])["verdict"], OWNED)
+
+    def test_a_planned_house_owns_no_other_side_place_or_longer_street(self):
+        self.assertEqual(self.planned().judge("1", "east", [(0.0, 16.0)])["verdict"], NO_OWNER)
+        self.assertEqual(self.planned(frame=HOME).judge("1", "west", [(0.0, 16.0)])["verdict"], NO_OWNER)
+        self.assertEqual(self.planned(deep=5.0).judge("1", "west", [(32.0, 48.0)])["verdict"], NO_OWNER)
+
+    def planned(self, frame=LANE, deep=1.0, **plot):
+        made = table(edges=[self.closed()], more={"1": row(10.0, 10.0, 0.5, deep)})
+        return wall_owners.WallOwners(made, {("1", "west"): {"frame": frame, "side": "west", **plot}})
 
     def test_a_planned_house_says_so(self):
         found = self.judged(table(plots=[{"rooms": ["2"], "design": "house"}]), [(32.0, 48.0)])

@@ -879,7 +879,7 @@ classes apart (FIX.2468). `built_open` is a wall nobody claims that a room under
 its look or by a style a hand gave a garden or terrace; it is never right by rule and counts as a side without an owner in the ratchet.
 `town_ground` is a side that rests on the town ground alone. Two more owners are named: `ring`, the outer wall of a town that has one
 (a city street's closed side with no room and no longer run of the ring beyond it, on the main storey or where the room's words name
-the city wall), and `street_plot`, a house planned in `data/house_kit/street_plots.json`, which owns the whole cell of its lot on the
-side it stands on. `python3 -m bake.tools.house_walls_census --list too_long` lists the sides of a
+the city wall), and `street_plot`, a house planned in `data/house_kit/street_plots.json`, which owns the width
+`RoomTown.street_plot()` draws it with on the side it stands on: the lot less `inset_m` at each end, 85 percent of that unless the plot says `fill`. `python3 -m bake.tools.house_walls_census --list too_long` lists the sides of a
 baked world; the census also counts the built sides under the open sky outside every place, as a report and not in the ratchet. `tests/house_walls_ratchet.json` names the sides that stood wrong when it was written; a side may leave it and none
 may join; its `kept` lists the walls the room texts own. A side without an owner is a finding, never opened by rule. Fences, rails, garden walls and earth banks do not count.

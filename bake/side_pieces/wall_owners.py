@@ -17,6 +17,7 @@ OWNED, TOO_LONG, TWO_OWNERS, NO_OWNER = "owned", "too_long", "two_owners", "no_o
 BUILT_OPEN, TOWN_GROUND = "built_open", "town_ground"
 NO_WAY = ("closed", "void")
 SLACK = 1.0
+LOT_HOUSE = 0.85
 
 
 class Claim(NamedTuple):
@@ -172,10 +173,10 @@ class WallOwners:
 
     def house_planned(self, rid, side):
         lot = self.lots.get((rid, side))
-        if not lot or lot["frame"] != self.frame_of[rid]:
+        if not lot or lot["frame"] != self.frame_of[rid] or abs(self.length(rid, side) - grid.CELL_UNITS) > meet.MEET_WITHIN:
             return []
-        middle, half = self.length(rid, side) / 2.0, grid.CELL_UNITS / 2.0
-        return [Claim(LOT, rid, max(0.0, middle - half), min(2.0 * middle, middle + half))]
+        wide = (grid.CELL_UNITS - 2.0 * lot.get("inset_m", 0.0)) * (1.0 if lot.get("fill") else LOT_HOUSE)
+        return [Claim(LOT, rid, (grid.CELL_UNITS - wide) / 2.0, (grid.CELL_UNITS + wide) / 2.0)]
 
     def town_wall(self, rid, side):
         row, frame = self.rows[rid], self.frame_of[rid]
