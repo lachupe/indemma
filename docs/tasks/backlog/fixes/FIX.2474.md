@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "bank_storey_smoke, ground_field_smoke"
 deep_check: "town_hillside_smoke, storeys_below_smoke, upper_storey_town_smoke, graded_hall_smoke"
 implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
-stage: "in-progress"
-branch: "fix/edhil-ground-storey-1231"
+stage: "handed-over"
+branch: "fix/edhil-ground-storey-1231@d90a0ad566"
 worktree: "mume3d-edhil-ground"
-assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-edhil-ground", "branch": "fix/edhil-ground-storey-1231", "started": "2026-12-31T15:30:01Z"}
+stage_note: "Full landing gate with the five ground tests passed on the tip, no bake needed, handover_check ok. The review's HOLD asked for proof only; not reviewed again since. Looked at in pictures of the fix before the merge."
+assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-edhil-ground", "branch": "fix/edhil-ground-storey-1231@d90a0ad566", "started": "2026-12-31T18:23:11Z"}
 ---
 
 # FIX.2474 — A place with a cave shell presses open storey-0 ground to -9 m: stream bed in 13375 has a gap (ground_field_smoke)
