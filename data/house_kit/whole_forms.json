@@ -750,7 +750,7 @@
    "lining_material": {"is": "plank", "words": "pieces of wood in different stages of decay"},
    "lining_colour": {"is": "7c6e59", "ours": "the colour of the wall, a little darker"},
    "tall": {"is": 3.1, "ours": "the lowest wall that holds the doorway"},
-   "body": {"is": {"west": 3.3, "east": 3.3, "north": 3.3, "south": 3.3}, "words": "this tiny shack", "ours": "4.6 by 4.6 m inside, so that the way from the doorway to the middle stays clear of the table and the hay, with room for a visitor or two"},
+   "body": {"is": {"west": 5.2, "east": 5.2, "north": 5.2, "south": 5.2}, "words": "this tiny shack", "ours": "8.4 by 8.4 m inside, one size with the other small houses: a tiny shack, yet roomy enough to walk about in beside the table and the hay"},
    "roof_form": {"is": "gable", "ours": "as on the home that stands there"},
    "roof_cover": {"is": "thatch", "ours": "as on the home that stands there"},
    "roof_pitch": {"is": 50, "ours": "straw lies steep"},
