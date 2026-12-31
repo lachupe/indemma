@@ -21,6 +21,8 @@ class State:
 	var ran_worst: Dictionary[String, int] = {}
 	var let_go: PackedInt64Array = []
 	var owed: Dictionary[int, bool] = {}
+	var wakes_lock := Mutex.new()
+	var wakes: PackedInt64Array = []
 
 static var _s: State = State.new()
 
@@ -102,7 +104,28 @@ static func owe(task: int) -> void:
 	if task >= 0:
 		_s.owed[task] = true
 
+static func wake_a_free_thread() -> void:
+	_s.wakes_lock.lock()
+	var out: PackedInt64Array = []
+	for wake: int in _s.wakes:
+		if WorkerThreadPool.is_task_completed(wake):
+			WorkerThreadPool.wait_for_task_completion(wake)
+		else:
+			out.append(wake)
+	out.append(WorkerThreadPool.add_task(func() -> void: pass, true, "wake a free thread"))
+	_s.wakes = out
+	_s.wakes_lock.unlock()
+
+static func _end_wakes() -> void:
+	_s.wakes_lock.lock()
+	var out: PackedInt64Array = _s.wakes
+	_s.wakes = []
+	_s.wakes_lock.unlock()
+	for wake: int in out:
+		WorkerThreadPool.wait_for_task_completion(wake)
+
 static func end_all() -> void:
+	Workers._end_wakes()
 	var out: PackedInt64Array = _s.let_go
 	_s.let_go = []
 	for task: int in out:
