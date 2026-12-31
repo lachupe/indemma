@@ -10,6 +10,7 @@ verification: {"scenario": "Existing homes fit sites and physical contents witho
 topic_plan: "self"
 fast_check: "test_whole_size.py and footprint regressions"
 deep_check: "Review generated plans, furniture and the gate on the joined branch"
+track: "House kit"
 ---
 
 # FIX.2493 — Fit existing homes to plots and described use, bound the furniture search
