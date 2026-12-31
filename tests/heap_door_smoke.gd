@@ -134,8 +134,11 @@ func run() -> void:
 				few.append("%s: %d" % [named, big])
 			view.free()
 	policy.configure(map, {}, false)
-	check(toned[0] > 0 and off_tone.is_empty(), "rock in a shell's arch wears the room's wall rock in the door's tone: %d of %d leaves do not, e.g. %s"
-			% [off_tone.size(), toned[0], off_tone.slice(0, 8)])
+	if toned[0] == 0:
+		print("heap_door_smoke: this world was baked before the door tones: %d arch leaves not judged" % off_tone.size())
+	else:
+		check(off_tone.is_empty(), "rock in a shell's arch wears the room's wall rock in the door's tone: %d of %d leaves do not, e.g. %s"
+				% [off_tone.size(), toned[0], off_tone.slice(0, 8)])
 	check(sunk.is_empty(), "a door of one boulder rolls aside, level and clear of the way: %d do not, e.g. %s" % [sunk.size(), sunk.slice(0, 8)])
 	print("heap_door_smoke: boulders that do not roll aside %d" % sunk.size())
 	var apart: Array[String] = []
@@ -314,6 +317,7 @@ func stones_of_size(view: MapRoomView, direction: String) -> int:
 func judge_tone(view: MapRoomView, room: String, direction: String, named: String, off_tone: Array[String], toned: Array[int]) -> void:
 	var tone: Array = TileStore.of(map).door_tone(room, direction)
 	if tone.is_empty():
+		off_tone.append(named + ", no tone in its row")
 		return
 	var base: Color = RockMass.shell_face(map, room).get_shader_parameter("tint")
 	var wanted: Color = base * Color(float(tone[0]), float(tone[1]), float(tone[2]))
