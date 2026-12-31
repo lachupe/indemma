@@ -279,6 +279,7 @@ class Build:
     seed: str
     rows: list[dict] = field(default_factory=list)
     opened: bool = False
+    rough: tuple | None = None
 
     def __post_init__(self) -> None:
         self.half = halves(self.look)
@@ -632,12 +633,15 @@ class Build:
             self.beam(f"strut{hand}", side, (hand * half * 0.55, look.high + 0.05), (hand * half * 0.3, look.high + self.rise * 0.62), 0.15, 0.14)
         self.beam("collar", side, (-half * 0.42, look.high + self.rise * 0.58), (half * 0.42, look.high + self.rise * 0.58), 0.17, 0.18)
         if side == self.front:
-            self.beam("rail-l", side, (-half + 0.1, 1.35), (-1.6, 1.35), 0.15, 0.13)
-            self.beam("rail-r", side, (1.6, 1.35), (half - 0.1, 1.35), 0.15, 0.13)
+            self.front_rail("rail-l", -half + 0.1, -1.6)
+            self.front_rail("rail-r", 1.6, half - 0.1)
             return
         for hand in (-1, 1):
             self.beam(f"post{hand}", side, (hand * half * 0.36, 0.4), (hand * half * 0.36, look.high), 0.2, 0.15)
             self.beam(f"brace{hand}", side, (hand * (half - 0.1), look.high - 1.1), (hand * half * 0.4, look.high - 0.1), 0.15, 0.13)
+
+    def front_rail(self, name: str, start: float, end: float) -> None:
+        self.beam(name, self.front, (start, 1.35), (end, 1.35), 0.15, 0.13)
 
     def long_frame(self) -> None:
         look = self.look
@@ -787,13 +791,15 @@ class Build:
             if look.footing:
                 build.strip(side, "rubble", "", lambda t: -rough_houses.DEEP, lambda t: 0.35, 0.05, proud=0.02, part="plinth")
                 build.strip(side, "plank", rough.HOLE, lambda t: 0.35, lambda t, h=head: h(t) - 0.05, 0.0, deep=0.12, proud=-0.02, step=1.6)
-                build.boards(side, 0.3, head, lean=0.04)
+                clipped = build.boards(side, 0.3, head, lean=0.04)
                 build.patches(side, 3)
                 build.footstones(side)
             else:
                 build.strip(side, "plank", rough.HOLE, lambda t: -rough_houses.DEEP, lambda t, h=head: h(t) - 0.05, 0.0, deep=0.14, proud=-0.02, step=1.6)
-                build.boards(side, -0.1, head, lean=0.055)
+                clipped = build.boards(side, -0.1, head, lean=0.055)
                 build.patches(side, 2)
+            if side == front_side:
+                self.rough = (body, front_side, rough_houses.lean_of(body), clipped)
             for hole in body.holes[side]:
                 if hole.door:
                     build.doorway(side, hole)
@@ -841,16 +847,9 @@ class Build:
             chimney_side = word_to_side.get(look.chimney) if look.window_groups else None
             rough_houses.chimney(build, roof, wall_side=chimney_side)
         build.ground()
-        char_tones = ("1c1815", "241f1b", "2d2722", "161311")
         for idx, row in enumerate(site.rows):
             row["key"] = f"{self.seed}/r{idx}/{row['key']}"
-            if "burned" in look.wear:
-                if row["material"] == "earth":
-                    row["colour"] = "3c3a37"
-                elif row["material"] in ("thatch", "home_thatch", "thatch_comb", "straw"):
-                    row["colour"] = "38322b"
-                elif row["part"] != "ceiling":
-                    row["colour"] = pick(list(char_tones), self.seed, "char", idx)
+            self.char(row, idx)
             self.rows.append(row)
         if "burned" in look.wear:
             for k, (ax, az, sw, sd, yaw_a, tone) in enumerate((
@@ -866,16 +865,85 @@ class Build:
         self.hall(front, look.shift, wide, high)
         return self.rows
 
+    def char(self, row: dict, idx: int) -> None:
+        if "burned" not in self.look.wear:
+            return
+        if row["material"] == "earth":
+            row["colour"] = "3c3a37"
+        elif row["material"] in ("thatch", "home_thatch", "thatch_comb", "straw"):
+            row["colour"] = "38322b"
+        elif row["part"] != "ceiling":
+            row["colour"] = pick(["1c1815", "241f1b", "2d2722", "161311"], self.seed, "char", idx)
+
+    def rough_shut(self) -> tuple[list[dict], list[str]]:
+        body, side, lean, clipped = self.rough
+        hole = next(held for held in body.holes[side] if held.door)
+        build = rough_houses.Build(self.seed, body, lean, high=self.look.high)
+        across = [(left, right, rows) for held, left, right, rows in clipped if held is hole]
+        low, high = hole.at - hole.wide / 2, hole.at + hole.wide / 2
+        foot = -rough_houses.DEEP
+        if self.look.footing:
+            foot = 0.35
+            build.strip(side, "rubble", "", lambda t: -rough_houses.DEEP, lambda t: foot, 0.05, proud=0.02, part="plinth", openings=[], span=(low, high))
+        build.strip(side, "plank", rough.HOLE, lambda t: foot, lambda t: hole.high, 0.0, deep=0.12 if self.look.footing else 0.14, proud=-0.02, step=1.6,
+                    openings=[], span=(low, high))
+        build.boards(side, 0.3 if self.look.footing else -0.1, lambda t: build.top(side, t), lean=0.04 if self.look.footing else 0.055, openings=[],
+                     span=(min(left for left, _, _ in across), max(right for _, right, _ in across)))
+        gone, banks = self.bank_across(body, side, lean)
+        walls = build.site.rows + banks
+        for idx, row in enumerate(walls, len(self.rows)):
+            self.char(row, idx)
+        return walls, [row["key"] for _, _, rows in across for row in rows] + gone
+
+    def bank_across(self, body: rough_houses.Body, side: str, lean: tuple) -> tuple[list[str], list[dict]]:
+        walled = replace(body, holes={**body.holes, side: [hole for hole in body.holes[side] if not hole.door]})
+        build = rough_houses.Build(self.seed, walled, lean, high=self.look.high)
+        build.ground()
+        stood = [row for row in self.rows if row["part"] == "bank"]
+        stands = [row for row in build.site.rows if row["part"] == "bank"]
+        shape = lambda row: json.dumps([row["origin"], row["points"]])
+        before, after = {shape(row) for row in stood}, {shape(row) for row in stands}
+        return [row["key"] for row in stood if shape(row) not in after], [row for row in stands if shape(row) not in before]
+
 
 def plan(kind: str, seed: str, side: str, text: str = "", open_sides: tuple[str, ...] = ("back", "left", "right")) -> dict:
     return laid(look_of(kind, seed, text, open_sides, side), seed, side)
 
 
-def laid(look: Look, seed: str, side: str) -> dict:
-    build = Build(look, seed.rpartition(":")[2])
+def shut_front(build: Build, way: list[str], rows: list[dict]) -> list[dict]:
+    look, seed = build.look, build.seed
+    if build.rough:
+        walls, drops = build.rough_shut()
+        drops += [row["key"] for row in rows if "/door/" in row["key"]]
+    else:
+        opened, flanked, shut = (Build(look, seed) for _ in range(3))
+        opened.door()
+        front, at = opened.front, look.shift
+        flanked.opening("door", front, at)
+        half = table()["doors"][look.door][0] / 2 + 0.12
+        shut.wall(front, at - half, at + half)
+        shut.footing(front, at - half - 0.08, at + half + 0.08)
+        walls = shut.rows
+        stands = {row["key"] for row in flanked.rows}
+        drops = [row["key"] for row in opened.rows if row["key"] not in stands]
+        drops += [row["key"] for row in rows if "/door/" in row["key"] and not row["key"].startswith(f"{seed}/door/")]
+        halves = [row["key"] for row in rows if row["key"].rpartition("/")[2] in ("rail-l", "rail-r")]
+        if halves:
+            shut.front_rail("rail", -look.depth / 2 + 0.1, look.depth / 2 - 0.1)
+            drops += halves
+    held = {row["key"] for row in rows}
+    drops = [key for key in drops if key in held]
+    first = f"{seed}/door/shut"
+    return [row | ({"key": f"{first}/{n}"} if n else {"key": first, "way": way, "drops": drops}) for n, row in enumerate(walls)]
+
+
+def laid(look: Look, seed: str, side: str, way: list[str] | None = None) -> dict:
+    name = seed.rpartition(":")[2]
+    build = Build(look, name)
     rows = build.made()
+    shut = shut_front(build, way, rows) if way and not look.blind else []
     yaw = FACING[side] - SIDES[build.front]
-    for row in rows:
+    for row in rows + shut:
         for name in ("origin", "pivot"):
             if name in row:
                 row[name] = [round(v, 4) for v in turned(tuple(row[name]), yaw)]
@@ -889,4 +957,5 @@ def laid(look: Look, seed: str, side: str) -> dict:
     for name in ("elven", "blind", "window_groups", "doorways"):
         if not look_data[name]:
             del look_data[name]
-    return {"key": f"home-{look.kind}", "family": FAMILY, "placements": rows, "door_foot": [round(v, 4) for v in foot], "door_side": side, "look": look_data}
+    made = {"key": f"home-{look.kind}", "family": FAMILY, "placements": rows, "door_foot": [round(v, 4) for v in foot], "door_side": side, "look": look_data}
+    return made | {"shut": shut} if shut else made

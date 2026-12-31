@@ -1,53 +1,68 @@
 class_name CaveShellCells
 extends RefCounted
-## With Discovery mode on, the cave shell shows only the rooms the map would build (DiscoveryPolicy.drawn()): entered, or seen now from the
-## character's eyes. A shell tile is one mesh over many rooms, so the rule goes to its shaders as a picture of the frame's cells
-## (shell_cells.gdshaderinc): 1 a room drawn, 0 one not; a cell with no shell room of its own is 1 beside a drawn one, so the rock round it stands.
-## From the character's own eyes (first person) the whole shell stands: what is seen through a way is seen.
 
-## The cells round the frame's rooms the picture keeps, so that the rock past its outer rooms has a cell to read.
 const MARGIN: int = 1
 
 var _texture: ImageTexture = null
-## What the picture was made for: [frame, the policy, its revision, the file].
 var _made_for: Array = []
 var _on: bool = false
 var _grid := Vector4(0.0, 0.0, 1.0, 1.0)
 var _storeys := Vector2(0.0, 1.0)
 
-## Whether the picture changed since the last call: made again for `frame` of `file` under `catalogue`'s Discovery rule; none `inside`.
-func follow(file: TileStore, frame: String, catalogue: MapCatalogue, inside: bool) -> bool:
+func follow(file: TileStore, frame: String, catalogue: MapCatalogue, inside: bool, own: Array[int] = [], seen: Array[String] = []) -> bool:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue) if catalogue != null else null
-	var on: bool = policy != null and policy.enabled and not inside and file != null and file.frames.has(frame)
+	var discovers: bool = policy != null and policy.enabled
+	var on: bool = catalogue != null and (discovers or not seen.is_empty()) and not inside and file != null and file.frames.has(frame)
 	var state: Array = [frame, policy, policy.revision if policy != null else -1, file, on]
+	if on and not seen.is_empty():
+		state.append_array([own, seen])
 	if state == _made_for:
 		return false
-	_made_for = state
+	_made_for = state.duplicate(true)
 	_on = on
 	if on:
-		make(file.frames[frame]["rooms"] as Array, catalogue, policy)
+		make(file.frames[frame]["rooms"] as Array, catalogue, policy if discovers else null, own, seen)
 	return true
 
-func make(rooms: Array, catalogue: MapCatalogue, policy: DiscoveryPolicy) -> void:
+static func cells_of(rooms: Array, catalogue: MapCatalogue, policy: DiscoveryPolicy, own: Array[int], seen: Array[String]) -> Dictionary[Vector3i, bool]:
+	var layout: MapLayout = catalogue.layout
+	var linked: Dictionary[int, bool] = {}
+	for id: String in seen:
+		var storey: int = layout.storey_of(id)
+		if storey not in own:
+			linked[storey] = true
 	var cells: Dictionary[Vector3i, bool] = {}
-	var low := Vector3i(1 << 30, 1 << 30, 1 << 30)
-	var high := -low
 	for room: Variant in rooms:
 		var id: String = str(room)
 		if not catalogue.room_table.has(id):
 			continue
-		var cell: Vector3i = catalogue.layout.cell_of(id)
-		cells[cell] = bool(cells.get(cell, false)) or policy.drawn(id)
+		var cell: Vector3i = layout.cell_of(id)
+		if linked.has(cell.z):
+			for taken: Vector3i in layout.cells_under(id):
+				cells[taken] = cells.get(taken, false) or id in seen
+		elif seen.is_empty() or cell.z in own:
+			cells[cell] = cells.get(cell, false) or policy == null or policy.drawn(id)
+	return cells
+
+func make(rooms: Array, catalogue: MapCatalogue, policy: DiscoveryPolicy, own: Array[int], seen: Array[String]) -> void:
+	var cells: Dictionary[Vector3i, bool] = cells_of(rooms, catalogue, policy, own, seen)
+	var low := Vector3i(1 << 30, 1 << 30, 1 << 30)
+	var high := -low
+	for cell: Vector3i in cells:
 		low = Vector3i(mini(low.x, cell.x), mini(low.y, cell.y), mini(low.z, cell.z))
 		high = Vector3i(maxi(high.x, cell.x), maxi(high.y, cell.y), maxi(high.z, cell.z))
 	if cells.is_empty():
 		_on = false
 		return
-	_texture = ImageTexture.create_from_image(picture_of(cells, low, high))
+	if not seen.is_empty():
+		for storey: int in own:
+			low.z = mini(low.z, storey)
+			high.z = maxi(high.z, storey)
+	_texture = ImageTexture.create_from_image(picture_of(cells, low, high, own if policy == null else [] as Array[int]))
 	_grid = Vector4(low.x - MARGIN, low.y - MARGIN, high.x - low.x + 1 + MARGIN * 2, high.y - low.y + 1 + MARGIN * 2)
 	_storeys = Vector2(low.z, high.z - low.z + 1)
 
-static func picture_of(cells: Dictionary[Vector3i, bool], low: Vector3i, high: Vector3i) -> Image:
+static func picture_of(cells: Dictionary[Vector3i, bool], low: Vector3i, high: Vector3i, whole: Array[int] = []) -> Image:
 	var columns: int = high.x - low.x + 1 + MARGIN * 2
 	var rows: int = high.y - low.y + 1 + MARGIN * 2
 	var picture := Image.create_empty(columns, rows * (high.z - low.z + 1), false, Image.FORMAT_R8)
@@ -59,9 +74,11 @@ static func picture_of(cells: Dictionary[Vector3i, bool], low: Vector3i, high: V
 				var beside: Vector3i = cell + Vector3i(dx, dy, 0)
 				if bool(cells.get(beside, true)):
 					picture.set_pixel(beside.x - low.x + MARGIN, (beside.z - low.z) * rows + beside.y - low.y + MARGIN, Color.RED)
+	for storey: int in whole:
+		if storey >= low.z and storey <= high.z:
+			picture.fill_rect(Rect2i(0, (storey - low.z) * rows, columns, rows), Color.RED)
 	return picture
 
-## Gives `material` (a shader with shell_cells.gdshaderinc) the rule as it stands.
 func apply(material: Material) -> void:
 	var shader := material as ShaderMaterial
 	if shader == null:

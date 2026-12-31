@@ -19,10 +19,12 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 from bake.rooms import transform_rooms
 from bake.inputs import transform  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod, reads  # noqa: E402
+from bake.room_rules.room_facts import presentation  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.room_facts.layout import Layout  # noqa: E402
 from bake.room_rules.room_facts.overlay import Overlay  # noqa: E402
 from bake.room_rules.room_facts.people import People  # noqa: E402
+from bake.room_rules.room_facts.sky import WATER_ROOMS  # noqa: E402
 from bake.room_rules.room_facts.world import World  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from tests import way_kinds  # noqa: E402
@@ -347,6 +349,44 @@ class Rules(unittest.TestCase):
     def test_water_walled_by_rock_is_sunless(self):
         self.assertEqual(self.w.sky.sky("2"), "underground")
 
+    def test_a_body_of_water_is_one_whichever_way_its_exits_lead(self):
+        with open(os.path.join(ROOT, "tests", "fixtures", "parity", "water_bodies.json"), encoding="utf-8") as handle:
+            rows = json.load(handle)
+        rooms = {int(rid): ["9" + rid, "A Room", "Moria", terrain, (int(rid) % 10, int(rid) // 10, 0),
+                            {way: [int(to) for to in into] for way, into in exits.items()}, {}, "A plain room."]
+                 for rid, (terrain, exits) in rows["rooms"].items()}
+        with tempfile.TemporaryDirectory(prefix="room_facts_bodies_") as tmp:
+            write_map(os.path.join(tmp, "map"), rooms)
+            write_project(os.path.join(tmp, "project"))
+            catalogue = Catalogue.read(os.path.join(tmp, "map"))
+            views = layout_views(catalogue)
+            views.pop("meta")
+            w = World(catalogue, Overlay.load(catalogue, os.path.join(tmp, "project")), People({}), Layout({catalogue.ids[k]: v for k, v in views.items()}))
+            w.prepare()
+            self.assertEqual({rid: w.sky.sunless_water(rid) for rid in rows["sunless"]}, rows["sunless"])
+            for first in rows["sunless"]:
+                w.sky._water = {}
+                for rid in w.sky._fill_water(first):
+                    self.assertEqual(w.sky._water[rid], rows["sunless"][rid], (first, rid))
+
+    def test_a_body_of_water_is_walked_to_its_end(self):
+        last = 40 + WATER_ROOMS + 20
+        rooms = {rid: [str(9000 + rid), "An Underground Lake", "Moria", "WATER", (rid, 0, 0), {"east": [rid + 1]} if rid < last else {}, {},
+                       "The dark water of an underground lake."] for rid in range(40, last + 1)}
+        rooms[39] = ["9039", "A Tunnel", "Moria", "TUNNEL", (39, 0, 0), {"east": [40]}, {}, "A plain tunnel."]
+        with tempfile.TemporaryDirectory(prefix="room_facts_long_water_") as tmp:
+            write_map(os.path.join(tmp, "map"), rooms)
+            write_project(os.path.join(tmp, "project"))
+            catalogue = Catalogue.read(os.path.join(tmp, "map"))
+            views = layout_views(catalogue)
+            views.pop("meta")
+            w = World(catalogue, Overlay.load(catalogue, os.path.join(tmp, "project")), People({}), Layout({catalogue.ids[k]: v for k, v in views.items()}))
+            self.assertGreater(w.sky.water_says(str(last)), 0)
+            for first in ("40", str(last)):
+                w.sky._water = {}
+                self.assertEqual(len(w.sky._fill_water(first)), last - 39, first)
+                self.assertEqual({rid for rid in map(str, range(40, last + 1)) if not w.sky._water[rid]}, set(), first)
+
     def test_a_water_room_whose_sky_is_stated_or_sunlit_starts_no_water_body(self):
         rooms = {
             21: ["121", "A Fast River", "Moria", "WATER", (0, 0, 0), {"east": [22], "north": [23]}, {}, "The river runs fast."],
@@ -544,6 +584,21 @@ class Rules(unittest.TestCase):
         facts.room_of(self.w, "1")
         again = reads.end()
         self.assertEqual(first, again)
+
+
+class WaterByWords(unittest.TestCase):
+    def over(self, text, bridge=True):
+        world = SimpleNamespace(catalogue=None, floors=SimpleNamespace(water_terrain=lambda rid: "FIELD"), layout=SimpleNamespace(beside=lambda rid, side: []))
+        with mock.patch.object(presentation, "is_bridge", return_value=bridge), \
+                mock.patch.object(presentation.words, "room_words", return_value={"name": "Plank", "description": text}):
+            return presentation.over_water(world, "1")
+
+    def test_a_bridge_whose_words_cross_water_has_it_below_whatever_its_name(self):
+        self.assertTrue(self.over("You can hear water running through below the plank."))
+        self.assertFalse(self.over("The plank lies over a dry ditch."))
+
+    def test_a_room_that_is_no_bridge_takes_no_water_from_its_words(self):
+        self.assertFalse(self.over("A stream runs below the window.", bridge=False))
 
 
 class SpaceRooms(unittest.TestCase):

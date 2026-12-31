@@ -730,6 +730,10 @@ func streets_drawn(map: MapCatalogue, overlay: MapOverlay, paving: String, wante
 			check(GroundEdges.blend_kind(map, overlay, id) == int(blends[id]),
 				"and the grounds round it lay it as kind %d: %d" % [int(blends[id]), GroundEdges.blend_kind(map, overlay, id)])
 		view.free()
+	map.layout.set_bridges(["41"])
+	check(GroundEdges.blend_kind(map, overlay, "41") == -1 and GroundEdges.blend_kind(map, overlay, "42") == GroundKinds.PAVING,
+		"A street that is a bridge lays no paving into the ground beside it: %d, %d" % [GroundEdges.blend_kind(map, overlay, "41"), GroundEdges.blend_kind(map, overlay, "42")])
+	map.layout.set_bridges([])
 
 func ground_param(view: MapRoomView, name: String) -> Variant:
 	var surface := view.get_node_or_null("Ground/" + RoomAttach.GROUND_NODE) as MeshInstance3D

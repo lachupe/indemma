@@ -1553,7 +1553,7 @@ def open_shore(P, world, e, row, seg, out, ground):
     if row["gate"] or not harbour(world, ((world.get("ring") or {}).get("town") or {}).get(row["room"])):
         return False
     fact = dict(world.get("plates") or {}, **world["rooms"]).get(row["room"]) or {}
-    if WALL_NAMED.search(side_words.side_sentences(COMPOUND_SIDE.sub("corner", fact.get("text") or ""), row["side"])):
+    if WALL_NAMED.search(side_words.near_sentences(COMPOUND_SIDE.sub("corner", fact.get("text") or ""), row["side"])):
         return False
     k = P.sm.scale_of(world, e)
     far = (OUT + SHORE_BEYOND) * k

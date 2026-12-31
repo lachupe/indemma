@@ -5,7 +5,9 @@ func _initialize() -> void:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 318
 	for share: float in [0.0, 0.1, 0.5, 1.0]:
-		check_picture(cells_of(dice, share), share)
+		var cells: Dictionary[Vector3i, bool] = cells_of(dice, share)
+		check_picture(cells, share)
+		check_picture(cells, share, [0, 5])
 	end_test(0)
 
 func cells_of(dice: RandomNumberGenerator, share: float) -> Dictionary[Vector3i, bool]:
@@ -23,16 +25,16 @@ func shown(cells: Dictionary[Vector3i, bool], cell: Vector3i) -> bool:
 				return true
 	return false
 
-func check_picture(cells: Dictionary[Vector3i, bool], share: float) -> void:
+func check_picture(cells: Dictionary[Vector3i, bool], share: float, whole: Array[int] = []) -> void:
 	var low := Vector3i(-4, 7, -1)
 	var high := Vector3i(9, 16, 1)
-	var picture: Image = CaveShellCells.picture_of(cells, low, high)
+	var picture: Image = CaveShellCells.picture_of(cells, low, high, whole)
 	check_eq(picture.get_size(), Vector2i(16, 36), "one cell of margin round the rooms, a storey under a storey")
 	var wrong: int = 0
 	for storey: int in 3:
 		for row: int in 12:
 			for column: int in 16:
 				var cell := low + Vector3i(column - 1, row - 1, storey)
-				if (picture.get_pixel(column, storey * 12 + row).r > 0.5) != shown(cells, cell):
+				if (picture.get_pixel(column, storey * 12 + row).r > 0.5) != (cell.z in whole or shown(cells, cell)):
 					wrong += 1
-	check_eq(wrong, 0, "with %d%% of the rooms known a cell shows when its room is known, or when it has none and a known one lies beside it" % roundi(share * 100.0))
+	check_eq(wrong, 0, "with %d%% of the rooms known a cell shows when its room is known, or when it has none and a known one lies beside it; the storeys %s show whole" % [roundi(share * 100.0), whole])

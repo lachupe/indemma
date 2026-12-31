@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OLD = re.compile(r"^(wallkits/(?!eaves/)|cavekit/|dungeonkit/)")
 ALLOWED = {"dwarven", "dwarven_ruined", "dwarven_defiled", "dwarven_cut", "numenorean", "mannish", "mannish_ruined", "numenorean_ruined", "orcish",
            "orcish_hewn", "elven", "elven_ruined", "elven_house", "elven_house_ruined"}
-REQUIRED = {"pillar", "rubble", "shelf", "stairs", "wall", "wall_half", "wall_detail", "corner", "gate"}
+REQUIRED = {"wall", "wall_half", "wall_detail", "corner", "gate"}
 
 
 def files_of(value):

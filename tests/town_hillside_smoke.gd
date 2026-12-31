@@ -51,6 +51,7 @@ func run() -> void:
 	check_rooms_beside(map)
 	check_doorways(map)
 	check_descent()
+	check_seen_together()
 	print("town hillside smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -62,6 +63,10 @@ func check_statement() -> void:
 	check(OverlaySchema.valid_hillside(statement()), "a whole statement is read")
 	check(OverlaySchema.valid_hillside(statement({"groves": [[0, 1, 2, 1, "pine"]]})), "pine grove on a hillside")
 	check(OverlaySchema.valid_hillside(statement({"groves": [[0, 1, 2, 1, "beech"]]})) and InstanceSurround.GROVE_MODELS.has("beech"), "Beech groves have a hillside model")
+	var turning: Array = [{"x": 0.0, "points": [[0.0, 4.6], [1.0, 9.2]]}, {"x": 1.0, "points": [[0.0, 4.6], [1.0, 4.6]]}]
+	check(OverlaySchema.valid_hillside(statement({"ramps": {"mume:2": turning}})), "a floor that turns is read")
+	for lines: Array in [turning.slice(0, 1), [turning[1], turning[0]]]:
+		check(not OverlaySchema.valid_hillside(statement({"ramps": {"mume:2": lines}})), "refused: %s" % [lines])
 	var wrong: Array[Dictionary] = [{"groves": [[0, 1, 0, 1, "pine"]]}, {"groves": [[0, 1, 1, 1, "unknown"]]},
 		{"storey": 0.5}, {"evidence": " "}, {"area": [0.0, 0.0, 0.0, 1.0]}, {"lines": []}, {"rooms": []}, {"over": ["mume:1"]},
 		{"slope": 1.0}, {"lines": [{"x": 0.0, "points": [[1.0, 0.0], [0.0, 1.0]]}]}, {"ramps": {"mume:2": [[0.0, 1.0]]}},
@@ -438,6 +443,7 @@ func check_doorways(map: MapCatalogue) -> void:
 	layout.grounds["t-top"] = {"f": 0.0, "hb": [[], [], [], [LOW]], "ed": edge, "rl": flat_relief()}
 	layout.rects.centres["t-top"] = layout.centre_of(LOW) + Vector2(0.25, 3.0)
 	layout.rects.sizes["t-top"] = Vector2(0.5, 5.0)
+	map.set_meta(WayRecords.HELD, WayRecords.new())
 	var window := MapWindow.new()
 	window.catalogue = map
 	window.origin = layout.cell_of(LOW)
@@ -510,3 +516,57 @@ func check_descent() -> void:
 	map.layout.grounds.erase(HIGH)
 	check(LOW not in window.window_rooms(HIGH, Grid.SIZE * 5.0), "A remote exit alone does not join storeys")
 	window.free()
+
+func follow_seen(window: MapWindow, id: String) -> void:
+	window.desired = window.window_rooms(id, Grid.SIZE * 5.0)
+	window.follow_linked(id, window.routed_rooms(id, Grid.SIZE * 5.0))
+
+func check_seen_together() -> void:
+	var map := MapCatalogue.new()
+	add_room(map, HIGH, Vector3i(10, 0, -1), {})
+	add_room(map, LOW, Vector3i(10, 1, -2), {})
+	add_room(map, "far", Vector3i(40, 1, -2), {})
+	add_room(map, "other", Vector3i(11, 1, -2), {})
+	var positions: Dictionary[String, Dictionary] = {}
+	for row: Array in [[HIGH, [0, 0, -1]], [LOW, [0, 1, -2]], ["far", [30, 1, -2]], ["other", [1, 1, -2]]]:
+		positions[row[0]] = {"local": {"space": "hall", "at": row[1], "origin": "hand"}}
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"hall": {"rooms": [HIGH, LOW, "far", "other"], "front": "%s east" % HIGH,
+		"origin": "hand", "display": "instance", "name": "hall"}}), null, positions)
+	map.layout.ground = GroundHeight.new(map.layout)
+	map.set_meta(TileStore.SHELL_META, TileStore.new())
+	var window := MapWindow.new()
+	window.catalogue = map
+	window.seen_places = []
+	var apart := window.window_rooms(HIGH, Grid.SIZE * 5.0)
+	check(LOW not in apart and "far" not in apart, "Without a named place no other storey is drawn")
+	window.seen_places = [{"name": "made up", "rooms": [HIGH, LOW, "far"]}]
+	for here: String in [HIGH, LOW]:
+		var held := window.window_rooms(here, Grid.SIZE * 5.0)
+		check(HIGH in held and LOW in held and "far" in held, "A named place is drawn whole across its storeys: %s" % [held])
+		check(held.count(LOW) == 1 and held.count(HIGH) == 1, "No room is drawn twice: %s" % [held])
+	check("other" not in window.window_rooms(HIGH, Grid.SIZE * 5.0), "The rest of the lower storey stays undrawn")
+	window.current = HIGH
+	window.lowest_storey = -1
+	window.horizon.level = -1
+	follow_seen(window, HIGH)
+	check(window.sight_storeys == ([-2] as Array[int]) and not window.storeys_drawn().has(-2), "The shell of the storey below is drawn from the upper room")
+	var below := window.side_rooms
+	check(LOW in below and "far" in below and "other" not in below, "The walls of the seen rooms below stand with their shell: %s" % [below])
+	var pieces := SidePieces.new()
+	var tile := Vector4i(1, -2, 0, 0)
+	pieces.room_a = PackedStringArray([LOW, "other"])
+	pieces.room_b = PackedStringArray(["", ""])
+	pieces.add_room_tile(LOW, tile)
+	var sides := SideDraw.new()
+	sides.take_pieces(pieces)
+	sides.follow_frame(1, window.storeys_drawn(), below)
+	check(sides.shown_tile(tile) and sides.grade_edge(tile, 0) and not sides.grade_edge(tile, 1), "Of a storey seen across the hall only the seen rooms' walls stand")
+	sides.free()
+	check(window.grade_doors.is_empty(), "A room seen across the hall is no door on a slope")
+	window.seen_places = []
+	follow_seen(window, HIGH)
+	check(window.side_rooms.is_empty(), "Elsewhere no wall of another storey stands")
+	check(window.sight_storeys.is_empty(), "Elsewhere the shell follows the drawn storeys")
+	window.free()
+	for place: Variant in StoreyRead.seen_places():
+		check(not TypedRead.arr_of(TypedRead.dict_of(place).get("rooms", [])).is_empty(), "Every named place lists its rooms")

@@ -256,13 +256,13 @@ def rooms_of(space, whole=False):
 
 
 def kept_cells(ground, rooms):
-    """Cells whose baked land stays: wholly inside the wall's foot."""
+    waters = {tuple(int(v // CELL) for v in at) for at in ground.wet}
     out = []
     for i in range(-9, 9):
         for j in range(-9, 9):
             x, z = np.meshgrid(np.linspace(i * CELL, (i + 1) * CELL, 9), np.linspace(j * CELL, (j + 1) * CELL, 9))
             here, _ = off_line(x, z, ground.line)
-            if np.all(around(x, z, ground.line) < 0.0) and np.all(np.abs(here) > -parts.EDGE_IN):
+            if np.all(around(x, z, ground.line) < 0.0) and ((i, j) in waters or np.all(np.abs(here) > -parts.EDGE_IN)):
                 out.append((i, j))
     return out
 

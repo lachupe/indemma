@@ -120,6 +120,15 @@ ordinary placement checks and fallback search, and `props.nodes` covers holder
 creation and dressing. Nested costs are subtracted from the parent. Each reported
 owner is a total for the frame and can include multiple rooms.
 
+## Script work on many threads
+
+Script that asks the shared map, its rows and its policy does not get faster with every thread: each use of a shared object
+counts in one place all threads wait for. One room's wall facts (`ShellFacts.of()`), 1,536 rooms on 32 processors: 1 thread 645 ms,
+2 threads 411, 4 threads 309, 8 threads 342, 16 threads 877, 31 threads 1,157 (PERF.270). So `RoomFill` makes a batch of wall facts in
+`CLOSE_THREADS` = 4 shares of `CLOSE_SHARE` = 128 rooms. Each share folds its equal records into one on the worker
+(`WallColumns.Folded`), and the main thread files each different record once. Time such a job at several thread counts before
+giving it the whole pool.
+
 ## Reading the play trace
 
 With View → Frame times on, hover or click the FPS field for the last completed interval (about one second), with

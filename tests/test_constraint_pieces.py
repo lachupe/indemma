@@ -246,6 +246,35 @@ class Pieces(unittest.TestCase):
             self.assertLessEqual(built[cp.CUTS], len(ring), "... and only the cuts whose reach holds one of those plates")
             self.assertLess(len(ring), len(C.rooms) * 3 // 4)
 
+    def test_a_hand_walk_builds_its_own_corridor_again_and_the_hands_file_is_no_table_of_the_surface(self):
+        def walked(*rows):
+            return dict(made_up(), walks=[{"rooms": list(pair), "grade": grade} for pair, grade in rows])
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(os.path.join(tmp, "a.sqlite"))
+            self.addCleanup(store.close)
+            plain, _ = self.build(store, walked())
+            C = ctx.fork_context()
+            pairs = [key for key, info in sorted(C.pairs.items()) if not info["climb"]][:2]
+            one, two = [(pair, 0.05) for pair in pairs]
+            for rows, made in (((one,), 1), ((one, two), 1), ((two, one), 0), ((two,), 1), ((), 1)):
+                got, built = self.build(store, walked(*rows))
+                self.assertEqual(sum(built.values()), built.get(cp.CORRIDOR, 0))
+                self.assertEqual(built.get(cp.CORRIDOR, 0), made, rows)
+                fresh = Store(os.path.join(tmp, "fresh%d%d.sqlite" % (len(rows), made)))
+                self.addCleanup(fresh.close)
+                self.assertEqual(got, self.build(fresh, walked(*rows))[0])
+                self.assertEqual(got == plain, not rows)
+            pieces = sp.Pieces(store)
+            self.addCleanup(pieces.d.close)
+            sb.build_constraints(walked(one), 1, lambda m: None, pieces=pieces)
+            self.assertNotIn("data/overlays/land_hand.json", pieces.d.run.tables())
+
+    def test_inputs_without_the_hands_walks_are_refused(self):
+        inputs = made_up()
+        del inputs["walks"]
+        with self.assertRaises(KeyError):
+            sb.build_constraints(inputs, 1, lambda m: None)
+
     def test_the_inputs_of_the_store_stamp_every_object_as_the_inputs_the_land_was_made_of(self):
         with tempfile.TemporaryDirectory() as tmp:
             store = Store(os.path.join(tmp, "a.sqlite"))
@@ -346,7 +375,8 @@ class Pieces(unittest.TestCase):
                 whole = sb.whole_map_of(planes_keep.TileInputs(made))
                 for cells in ((0, 6, 0, 9), (7, 13, 0, 9)):
                     full = planes_keep.TileInputs(made)
-                    C = sb.build_constraints(pf.sub_inputs(full, cells, pf.MARGIN + pf.SUB_EXTRA), 1, lambda m: None, whole=whole)
+                    with mock.patch.dict(planes_keep.TILE_READS, {"in.summits": planes_keep.WHOLE}):
+                        C = sb.build_constraints(pf.sub_inputs(full, cells, pf.MARGIN + pf.SUB_EXTRA), 1, lambda m: None, whole=whole)
                     self.assertTrue(C.Tcell.size and C.cuts and C.lips)
                     self.assertTrue({"portal face", "portal door", "ridge:r1"} <= {a["why"] for a in C.areas})
                     expected = projection(C)
@@ -360,7 +390,7 @@ class Pieces(unittest.TestCase):
                               mock.patch.object(sb, "cut_joins", side_effect=AssertionError),
                               mock.patch.object(sb, "lip_cuts", side_effect=AssertionError)):
                             C = stage.build_window(view, cells, whole, pieces)
-                        self.assertEqual(view.read, full.read)
+                        self.assertEqual(view.read, full.read - {"summits"})
                         self.assertTrue({"Tcell", "cuts", "lips", "active"}.isdisjoint(sb.window_state(C)))
                         self.assertFalse(any(bucket["cuts"] for bucket in C.reg.values()))
                         self.assertEqual(projection(C), expected)

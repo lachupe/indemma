@@ -19,6 +19,7 @@ var _drawn_frame: int = -1
 func walk_field(catalogue: MapCatalogue, window: MapWindow, land: LandHeight) -> GroundField:
 	if _walk_field == null or _walk_field.catalogue != catalogue or not is_same(_walk_field.views, window.views):
 		_walk_field = GroundField.new(catalogue, land, window.views, window.surround.waters.sea_at_world, window.shaped)
+		_walk_field.banks = window.surround.waters.bank_at_world
 	_walk_field.land = land
 	_walk_field.origin = window.origin
 	return _walk_field
@@ -27,6 +28,7 @@ func walk_field(catalogue: MapCatalogue, window: MapWindow, land: LandHeight) ->
 func drawn(catalogue: MapCatalogue, window: MapWindow, land_now: Callable) -> GroundField:
 	if _drawn_field == null or _drawn_field.catalogue != catalogue or not is_same(_drawn_field.views, window.views):
 		_drawn_field = GroundField.new(catalogue, null, window.views, window.surround.waters.sea_at_world, window.shaped)
+		_drawn_field.banks = window.surround.waters.bank_at_world
 		_drawn_frame = -1
 	var frame: int = Engine.get_process_frames()
 	if frame != _drawn_frame:
@@ -37,7 +39,9 @@ func drawn(catalogue: MapCatalogue, window: MapWindow, land_now: Callable) -> Gr
 
 ## A field over the window's built rooms alone, no land and no instance sea (the covers' and the falls' reads).
 static func over_rooms(window: MapWindow) -> GroundField:
-	return GroundField.new(window.catalogue, null, window.views, Callable(), window.shaped)
+	var field := GroundField.new(window.catalogue, null, window.views, Callable(), window.shaped)
+	field.banks = window.surround.waters.bank_at_world
+	return field
 
 ## The crowd's field where the explorer hands none in: no window's shaped rooms (nothing to stand on but the land of the caller).
 static func shaped_only() -> GroundField:
