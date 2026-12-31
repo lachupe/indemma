@@ -624,8 +624,8 @@ def seat(pieces, ground):
         if not ps:
             continue
         x, y, yaw = np.array([p.x for p in ps]), np.array([p.y for p in ps]), np.array([p.yaw for p in ps])
-        t = np.array([max(p.wr, p.r) for p in ps])[:, None] * piece_footing.RING_X[None, :]
-        under = np.asarray(own.at(x[:, None] + t * np.cos(yaw)[:, None], y[:, None] + t * np.sin(yaw)[:, None]), float).min(axis=1)
+        half, tiled = np.array([max(p.wr, p.r) for p in ps]), np.array([p.role in TILED for p in ps], bool)
+        under = piece_footing.line_feet(own, x, y, half, yaw, tiled).min(axis=1)
         lows.extend((p, low, own) for p, low in zip(ps, under))
     if not lows:
         return 0
@@ -651,6 +651,20 @@ def seat(pieces, ground):
         if any(getattr(p, "joins", None) is not None for p in pieces[key]):
             pieces[key] = closed_steps(pieces[key])
     return drawn
+
+
+def modules_near(pieces):
+    from bake.side_pieces import side_stretches as stretches
+    cells = {}
+    for key in sorted(pieces):
+        for p in pieces[key]:
+            if p.role == KIT and getattr(p, "joins", None) is None:
+                cells.setdefault((math.floor(p.x / stretches.SLOT_CELL), math.floor(p.y / stretches.SLOT_CELL)), []).append((key, p))
+
+    def near(p):
+        cx, cy = math.floor(p.x / stretches.SLOT_CELL), math.floor(p.y / stretches.SLOT_CELL)
+        return [row for dx, dy in itertools.product((-1, 0, 1), repeat=2) for row in cells.get((cx + dx, cy + dy), ())]
+    return near
 
 
 def under_lifted(ps):
@@ -885,6 +899,8 @@ def thins(ps):
 
 
 def ways_hit(P, g, ps, ground, index, apart=None):
+    """The ways of exits near side `g` (side_pieces' corridors) that any of `ps` stands in (way_clear.corridor_hits(), verify()'s T3), none on
+    another storey (`apart`: side_small.storey_apart()); a doorway piece (way_clear.NONBLOCK_ROLES) stands in any way, as T3 lets it."""
     from bake.side_pieces import way_clear
     if not ps:
         return []
@@ -892,15 +908,14 @@ def ways_hit(P, g, ps, ground, index, apart=None):
     xs, ys = [p.x for p in ps] + [g.px, x1], [p.y for p in ps] + [g.py, y1]
     ps = [p for p in ps if p.role != LINING]
     blocking = [p for p in ps if p.role not in way_clear.NONBLOCK_ROLES]
+    if not blocking:
+        return []
+    cols = [np.array([getattr(p, f) for p in blocking]) for f in ("x", "y", "wr", "h", "z")]
     out = []
     for w in P.corridors_near(index, min(xs), min(ys), max(xs), max(ys)):
         if apart is not None and apart(w):
             continue
-        tested = blocking if w["key"] == g.key else ps
-        if not tested:
-            continue
-        cols = [np.array([getattr(p, f) for p in tested]) for f in ("x", "y", "wr", "h", "z")]
-        lying = None if w.get("bridge") else (np.array([p.yaw for p in tested]), np.array([thin_of(p) for p in tested]))
+        lying = None if w.get("bridge") else (np.array([p.yaw for p in blocking]), np.array([thin_of(p) for p in blocking]))
         sill = w.get("sill")
         at = ground.at if sill is None else lambda X, Y, z=sill: np.full(len(X), z)
         hit = way_clear.corridor_hits(*cols, at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"], lying=lying, head=w.get("head", way_clear.HEAD_ROOM))
@@ -1170,9 +1185,24 @@ def unmet(a, right, b, left):
     for p, others in ((a, right), (b, left)):
         for q in others:
             if q.role == KIT and abs(q.v - p.v) < abs(a.v - b.v) / 2.0:
-                spans = [part for foot, top in spans for part in ((foot, min(top, q.z)), (max(foot, q.z + q.h), top))]
-                spans = [(foot, top) for foot, top in spans if top > foot]
-    return [(foot, top) for foot, top in spans if top - foot > TIER_SINK + 0.01]
+                spans = beyond(spans, q)
+    return spans
+
+
+def beyond(spans, q):
+    parts = [part for foot, top in spans for part in ((foot, min(top, q.z)), (max(foot, q.z + q.h), top))]
+    return [(foot, top) for foot, top in parts if top > foot]
+
+
+def fills_step(q, back, a, b):
+    from bake.side_pieces import side_stretches as stretches
+    cos, sin = math.cos(back.yaw), math.sin(back.yaw)
+    if abs(math.sin(q.yaw - back.yaw)) > stretches.SLOT_PARALLEL or abs((q.y - back.y) * cos - (q.x - back.x) * sin) > stretches.SLOT_ACROSS:
+        return False
+    x, y, half = stone_of(q)
+    middle = x * cos + y * sin
+    ends = [p.x * cos + p.y * sin for p in (a, b)]
+    return middle - half <= min(ends) + FACE_DEPTH / 2.0 and middle + half >= max(ends) - FACE_DEPTH / 2.0
 
 
 def returns(P, g, spans):
@@ -1197,9 +1227,7 @@ def returns(P, g, spans):
     return out
 
 
-def closed_steps(ps):
-    """One key's pieces `ps` with each return (returns(): `joins`) sized from the modules as they now stand: a copy for every height the two
-    segments share and neither covers on the other's line, none where they share none."""
+def closed_steps(ps, others=lambda p: ()):
     kept = {id(p) for p in ps}
     out = []
     for p in ps:
@@ -1210,7 +1238,13 @@ def closed_steps(ps):
         a, left, b, right = joins
         if id(a) not in kept or id(b) not in kept:
             continue
-        for foot, top in unmet(a, [q for q in right if id(q) in kept], b, [q for q in left if id(q) in kept]):
+        spans = unmet(a, [q for q in right if id(q) in kept], b, [q for q in left if id(q) in kept])
+        for q in others(p):
+            if fills_step(q, p, a, b):
+                spans = beyond(spans, q)
+        for foot, top in spans:
+            if top - foot <= TIER_SINK + 0.01:
+                continue
             q = copy.copy(p)
             q.z, q.h, q.lift, q.joins = round(float(foot), 3), float(top - foot), max(a.lift, b.lift), None
             if not any((o.u, o.v, o.z, o.h) == (q.u, q.v, q.z, q.h) for o in out):

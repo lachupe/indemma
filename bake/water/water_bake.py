@@ -182,7 +182,7 @@ def _room_kind_half(r):
     return STREAM_HALF if STREAM_WORDS.search(name) else BIG_RIVER_HALF if RIVER_WORDS.search(name) else RIVER_HALF
 
 
-def _hermite(A, B, TA, TB, t):
+def hermite(A, B, TA, TB, t):
     t = t[:, None]
     t2, t3 = t * t, t * t * t
     return (2 * t3 - 3 * t2 + 1) * A + (t3 - 2 * t2 + t) * TA + (-2 * t3 + 3 * t2) * B + (t3 - t2) * TB
@@ -417,7 +417,7 @@ def plan(C, h, say):
         chord = float(np.hypot(*(B - A)))
         n = max(int(math.ceil(chord * 1.3 / SAMPLE)), 4)
         t = np.linspace(0.0, 1.0, n + 1)
-        P = _hermite(A, B, TA, TB, t)
+        P = hermite(A, B, TA, TB, t)
         dP = np.gradient(P, axis=0)
         nrm = np.stack([-dP[:, 1], dP[:, 0]], 1) / np.maximum(np.hypot(dP[:, 0], dP[:, 1]), 1e-9)[:, None]
         sway = ((mountain_noise(P[:, 0] / SWAY_SCALE + 31.7, P[:, 1] / SWAY_SCALE + 8.3) - 0.5) * 2.0 * SWAY

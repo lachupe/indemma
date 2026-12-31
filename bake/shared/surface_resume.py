@@ -138,15 +138,21 @@ def miniatures_of(spaces):
     return dict(sorted((room, str(sid)) for sid, e in (spaces or {}).items() for room in e["rooms"]))
 
 
+class ObjectArray(TypeError):
+    """An array of objects in a key or a stamp: its bytes are places in memory, another in every run."""
+
+
 def canonical(value):
     """`value` as the key reads it: a set (or frozenset) as its members sorted, an array as its dtype, shape and C-order bytes, the
     rest as it is (dicts keep their order, which the bake's loops follow). A set's order is its insertion history's, not its value:
     one restored from a pickle (a stage snapshot, world_bake.py --from-stage) iterates otherwise than the one the bake made, and its
-    pickle differs (BAKE.4)."""
+    pickle differs (BAKE.4). An array of objects is refused (ObjectArray): hand it as a list or a text."""
     if isinstance(value, (set, frozenset)):
         items = [canonical(v) for v in value]
         return ("set", sorted(items, key=repr))
     if isinstance(value, np.ndarray):
+        if value.dtype.hasobject:
+            raise ObjectArray("an array of objects (%s, shape %s): its bytes are places in memory" % (value.dtype.str, value.shape))
         return ("array", value.dtype.str, value.shape, np.ascontiguousarray(value).tobytes())
     if isinstance(value, dict):
         return {k: canonical(v) for k, v in value.items()}
@@ -188,7 +194,10 @@ def key_parts(label, values, files=()):
     parts["versions"] = sha(("%s %s" % (sys.version, np.__version__)).encode())
     named = values.items() if isinstance(values, dict) else ((str(i), v) for i, v in enumerate(values))
     for name, value in named:
-        parts["value " + name] = sha(value_bytes(value))
+        try:
+            parts["value " + name] = sha(value_bytes(value))
+        except ObjectArray as refused:
+            raise ObjectArray("%s: value %s holds %s" % (label, name, refused)) from refused
     for i, path in enumerate(files):
         if path and os.path.exists(path):
             with open(path, "rb") as handle:

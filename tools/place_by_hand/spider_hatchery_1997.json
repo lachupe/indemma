@@ -1,0 +1,21 @@
+{
+ "name": "spider-hatchery-1997",
+ "who": "decided by Bugfixing, 2026-12-30",
+ "rooms": [],
+ "spaces": {
+  "space:spider-hatchery-111353": {
+   "rooms": [
+    "map:111353",
+    "map:111354"
+   ],
+   "front": "map:111350 down",
+   "evidence": "FIX.1997: 111354 Gruesome Feeding Cave lay on the world's open land with the sky round it, though its words put a ceiling and walls about it (\"hang suspended from the ceiling or cling to the walls\"), so it is one cave instance with 111353 (the user, 2026-11-10: \"default instance; underground always\"), entered from 111350 (Forest of Cobwebs). Undo: drop this line"
+  }
+ },
+ "watch": [
+  111350,
+  111351,
+  111353,
+  111354
+ ]
+}

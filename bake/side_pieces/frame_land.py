@@ -95,16 +95,17 @@ import numpy as np
 from bake.shared import common, cover_codecs
 from bake.planes import face_kinds as fk
 from bake.side_pieces.shell_rock import OUT_SIDES, frame_ways_out, lattice_rect, outside_box, shell_rock, surface_storeys
-from bake.shared import grid
+from bake.shared import crossing_words, grid
 from bake.shared import sea_cells
 from bake.shared import surface_rank
-from bake.side_pieces import frame_coast, frame_earthworks, frame_hill, frame_land_file
+from bake.side_pieces import frame_coast, frame_course, frame_earthworks, frame_hill, frame_land_file
 from bake.edges import edge_index
 from bake.water.water_verdict import is_deck_room
 from bake.water.shape_over import SHAPE_OVER
 from bake.room_rules.side_records import split_way
 
-WATER_RULES = 1
+WATER_RULES = 2
+STREAM_BANK = int(math.ceil(frame_course.BANK_RUN / grid.UNIT))
 SCHEMA = 5
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 PER = grid.FINE
@@ -165,6 +166,28 @@ class Land:
         rows = np.clip(np.arange(shape[0]) + (self.north - north) * PER, 0, self.water.shape[0] - 1)
         cols = np.clip(np.arange(shape[1]) + (west - self.west) * PER, 0, self.water.shape[1] - 1)
         return self.water[np.ix_(rows, cols)] > 0
+
+    def course_points(self, west, north, shape):
+        ids = [body["id"] for body in self.bodies if "course" in body]
+        if not ids:
+            return np.zeros(shape, bool)
+        near = distance_to(np.isin(self.water, ids), STREAM_BANK) <= STREAM_BANK
+        return on_lattice(near, self, west, north, shape)
+
+    def floor_points(self, west, north, shape):
+        return on_lattice(self.kind == ROOM, self, west, north, shape)
+
+    def wet_middle(self, row):
+        x0, y0, x1, y1 = lattice_rect(row)
+        px, py = point_axes(self.west, self.north, self.wide, self.deep)
+        near = np.ix_(np.abs(py - (y0 + y1) / 2.0) < 1.0 / PER, np.abs(px - (x0 + x1) / 2.0) < 1.0 / PER)
+        return bool((self.water[near] > 0).any())
+
+    def holds_water(self, rid):
+        return any(rid in body["rooms"] for body in self.bodies)
+
+    def course_rooms(self):
+        return {rid for body in self.bodies if "course" in body for rid in body["rooms"]}
 
     def dug_points(self, west, north, shape):
         """Whether the land is dug under its own ground (a town's fosse: frame_earthworks.lay()) on another grid of the same lattice, as at_points()."""
@@ -385,7 +408,7 @@ def ground_layer(terrain):
     return cover_codecs.LAYERS.index("worn_ground")
 
 
-def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(), faces=None, works=None, ways=(), town_courses=(), courses_beyond=(), hill=None, aloft=()):
+def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(), faces=None, works=None, ways=(), town_courses=(), courses_beyond=(), hill=None, aloft=(), parted=()):
     if not needs_land(rows):
         return None
     facts, world_kinds = facts or {}, world_kinds or {}
@@ -393,13 +416,19 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     order = sorted(rows, key=str)
     coast = (fronts or {}).get("coast")
     bodies = bodies_of(rows)
-    body_of = {rid: n + 1 for n, (m, _, _) in enumerate(bodies) for rid in m}
-    beds = under_water(rows, set(body_of))
-    footing = [rid for rid in order if (row_field(rows[rid], "sky") != UNDERGROUND or rid in body_of) and rid not in beds and rid not in aloft]
-    under = [rid for rid in order if row_field(rows[rid], "sky") == UNDERGROUND and rid not in body_of and rid not in beds]
+    waters = {rid for m, _, _ in bodies for rid in m}
+    beds = under_water(rows, waters)
+    footing = [rid for rid in order if (row_field(rows[rid], "sky") != UNDERGROUND or rid in waters) and rid not in beds and rid not in aloft]
+    under = [rid for rid in order if row_field(rows[rid], "sky") == UNDERGROUND and rid not in waters and rid not in beds]
     tops = {rid: int(rows[rid][4]) * LEVEL_HEIGHT + float(rows[rid][5]) for rid in order}
     spreads = {rid: spread_of(rows[rid]) for rid in order}
     rects = {rid: lattice_rect(rows[rid]) for rid in order}
+    plan, dry_sides = frame_course.select(rows, rects, tops, facts, bodies, [body_kind(rows, m, world_kinds) for m, _, _ in bodies], footing, ways,
+                                          set((works or {}).get("spans", ())))
+    footing = [rid for rid in footing if rid not in plan.shaded]
+    bodies = [(m, plan.lowered.get(n, level), storey) for n, (m, level, storey) in enumerate(bodies) if not plan.rooms.union(plan.shaded).intersection(m)]
+    body_of = {rid: n + 1 for n, (m, _, _) in enumerate(bodies) for rid in m}
+    spreads.update({rid: tops[rid] + BANK_RISE for group in plan.groups if frame_course.high_banks(group, facts) for rid in group.water})
     if works:
         spreads.update(frame_earthworks.approach_levels(works, rects, tops, footing))
     described = []
@@ -476,7 +505,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         if rid in body_of:
             water[here], kind[here], height[here] = body_of[rid], WATER, min(tops[rid], described[body_of[rid] - 1]["level"]) - BED
         else:
-            kind[here], height[here] = ROOM, tops[rid]
+            kind[here], height[here] = OPEN if rid in plan.rooms else ROOM, tops[rid]
     for rid in under:
         m = np.zeros(shape, bool)
         m[mask(rid)] = True
@@ -552,7 +581,8 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         decks = [order.index(rid) for rid in footing if rid not in body_of and is_deck_room(facts.get(rid))]
         lay_sea(described, front_rooms, fronts, sea_level, rows, rects, order, source, ring, px, py, kind, water, height, sea_body, decks)
     grounds = lay_streams(coast, described, rects, source, order, px, py, kind, water, height) if coast else []
-    lay_decks(described, footing, body_of, rows, rects, facts, owner, order, water, height)
+    frame_course.lay(plan, dry_sides, described, rows, rects, tops, facts, parted, frame_course.Field(order, owner, px, py, kind, water, height, OPEN, WATER))
+    lay_decks(described, footing, body_of, rows, rects, facts, owner, order, water, height, plan.over)
     lay_bridge_dikes(footing, body_of, rows, rects, facts, owner, order, water, height, tops)
     caves = np.any(list(storey_rock(rows, rects, shell, order, px, py).values()), axis=0) if town_courses and shell else np.zeros(shape, bool)
     filled = [grounded for grounded in (course_ground(course, rows, order, footing, rects, spreads, owner, water, kind, height, source, px, py, caves, ways)
@@ -567,7 +597,8 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         cliffs |= cliff
     fam[cliffs & (fam > 0)] = 1 + fk.ROCK
     storeys = [min(int(r[4]) for r in rows.values()), max(int(r[4]) for r in rows.values())]
-    layers = np.array([ground_layer(row_field(rows[rid], "terrain")) for rid in order] + [ground_layer("")], np.uint8)
+    beside = {rid: frame_course.bed_ground(rows, rects, group, footing) for group in plan.groups for rid in group.water}
+    layers = np.array([ground_layer(beside.get(rid) or row_field(rows[rid], "terrain")) for rid in order] + [ground_layer("")], np.uint8)
     cover = layers[source]
     for here, terrain in grounds:
         cover[here] = ground_layer(terrain)
@@ -788,10 +819,11 @@ def water_faults(land, rows):
     level = lambda rid: int(rows[rid][4]) * LEVEL_HEIGHT + float(rows[rid][5])  # noqa: E731
     body_of = {rid: b["id"] for b in land.bodies for rid in b["rooms"]}
     kind_of = {b["id"]: b["kind"] for b in land.bodies}
+    course_of = {b["id"]: b["course"] for b in land.bodies if "course" in b}
     wet = [rid for rid, r in rows.items() if is_water(r)]
     for group in _touching_groups(wet, rows):
         ids = sorted({body_of[r] for r in group if r in body_of})
-        if len(ids) > 1:
+        if len({course_of.get(i, -i) for i in ids}) > 1:
             out["joined"].append(ids)
     px, py = point_axes(land.west, land.north, land.wide, land.deep)
 
@@ -801,11 +833,17 @@ def water_faults(land, rows):
         m[np.ix_((py >= y0) & (py <= y1), (px >= x0) & (px <= x1))] = True
         return m
 
+    def middles(rid):
+        x0, y0, x1, y1 = lattice_rect(rows[rid])
+        m = np.zeros(land.height.shape, bool)
+        m[np.ix_(np.abs(py - (y0 + y1) / 2.0) < 1.0 / PER, np.abs(px - (x0 + x1) / 2.0) < 1.0 / PER)] = True
+        return m
+
     for rid in wet:
         if row_field(rows[rid], "sky") != "open":
             continue
         b = body_of.get(rid)
-        if b is not None and np.all(land.water[points(rid)] == b):
+        if b is not None and np.all(land.water[middles(rid) if b in course_of else points(rid)] == b):
             continue
         stacked = any(o != rid and o in wet and row_field(rows[o], "sky") == "open" and abs(level(o) - level(rid)) > 1e-3
                       and overlap(lattice_rect(rows[o]), lattice_rect(rows[rid])) for o in rows)
@@ -913,6 +951,16 @@ def ways_out(table):
         if found:
             out[fid] = found
     return out
+
+
+def parted_waters(table):
+    frame_of = {rid: fid for fid, frame in (table.get("frames") or {}).items() for rid, row in frame["rooms"].items() if is_water(row)}
+    out = defaultdict(list)
+    for edge in table.get("edges") or ():
+        a, b = edge.get("a"), edge.get("b")
+        if a in frame_of and frame_of[a] == frame_of.get(b) and edge.get("kind") == "closed" and edge.get("kind_by") == "no exit":
+            out[frame_of[a]].append(tuple(sorted((a, b))))
+    return {fid: tuple(sorted(set(pairs))) for fid, pairs in out.items()}
 
 
 def storey_plane(source, order, rows, lowest):
@@ -1121,14 +1169,10 @@ def lay_streams(coast, described, rects, source, order, px, py, kind, water, hei
     return grounds
 
 
-def lay_decks(described, footing, body_of, rows, rects, facts, owner, order, water, height):
-    """A deck over a river or a lake (the decks rule for every body, not the sea's alone: Tharbad's A Landing 11576 and On the Docks
-    119659 stood on dry land beside the Greyflood): a room the client draws as a deck (water_verdict.is_deck_room()), not itself a
-    room of water, whose rectangle touches a room of a river's or a lake's body has that body's water and bed under its deck (its points
-    keep the room's kind: the deck is the room's floor), the body a storey under it or on its own. Where the sea already lies under it
-    (lay_sea()), the sea stays."""
+def lay_decks(described, footing, body_of, rows, rects, facts, owner, order, water, height, bridges=frozenset()):
     for rid in footing:
-        if rid in body_of or not is_deck_room(facts.get(rid)):
+        spans = rid in bridges and not (water[owner == order.index(rid)] > 0).any()
+        if rid in body_of or not (spans or is_deck_room(facts.get(rid))):
             continue
         a = rects[rid]
         touching = [body_of[w] for w in sorted(body_of, key=str) if described[body_of[w] - 1]["kind"] != "sea" and touches(a, rects[w])]
@@ -1139,10 +1183,6 @@ def lay_decks(described, footing, body_of, rows, rects, facts, owner, order, wat
         if body["level"] > int(rows[rid][4]) * LEVEL_HEIGHT + float(rows[rid][5]) - DECK_OVER_LEAST or not here.any():
             continue
         water[here], height[here] = body["id"], body["level"] - BED
-
-
-UNDER_BRIDGE = re.compile(r"\b(below|under|beneath)\b.*bridge\b", re.I)
-BRIDGE_DECK = re.compile(r"bridge\b", re.I)
 
 
 def lay_bridge_dikes(footing, body_of, rows, rects, facts, owner, order, water, height, tops):
@@ -1161,14 +1201,12 @@ def lay_bridge_dikes(footing, body_of, rows, rects, facts, owner, order, water, 
 
 
 def decks_over_dikes(footing, body_of, rects, facts, tops):
-    """{deck room: [the rooms under it]} of lay_bridge_dikes(): a room named for a bridge whose rectangle touches a room named below or under
-    a bridge on a storey under it (DECK_OVER_LEAST), in `footing`'s order."""
     name = lambda rid: str((facts.get(rid) or {}).get("name") or "")
     out = {}
     for rid in footing:
-        if rid in body_of or UNDER_BRIDGE.search(name(rid)) or not BRIDGE_DECK.search(name(rid)):
+        if rid in body_of or not crossing_words.on_a_bridge(name(rid)):
             continue
-        below = [u for u in footing if u not in body_of and UNDER_BRIDGE.search(name(u)) and touches(rects[rid], rects[u])
+        below = [u for u in footing if u not in body_of and crossing_words.under_a_bridge(name(u)) and touches(rects[rid], rects[u])
                  and tops[u] <= tops[rid] - DECK_OVER_LEAST]
         if below:
             out[rid] = below
@@ -1460,6 +1498,7 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
     frames = sorted(fid for fid, frame in (table.get("frames") or {}).items() if not frame.get("vessel"))
     args = {}
     walked = split_way.walked_roofs()
+    parted = parted_waters(table)
 
     def fronts_of(fid, rows):
         coast = coasts.get(fid)
@@ -1474,7 +1513,7 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
         mouths_here = ways.get(fid, ()) if fid in waves else ()
         faces = faces_of_frame(lines, rows)
         args[fid] = (rows, facts, world_kind, fronts_of(fid, rows) if needs_land(rows) else None, shell_here, mouths_here, faces, works.get(fid), ways.get(fid, ()), courses.get(fid) or (),
-                     [found for _, own in sorted(courses.items()) for course in own if (found := ring_course.segments_beyond(course, fid))], hills.get(fid), tuple(sorted(walked.intersection(rows))))
+                     [found for _, own in sorted(courses.items()) for course in own if (found := ring_course.segments_beyond(course, fid))], hills.get(fid), tuple(sorted(walked.intersection(rows))), parted.get(fid, ()))
         return args[fid]
 
     def one(fid):
@@ -1486,11 +1525,11 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
         from bake.side_pieces import side_keys
 
         def view(fid):
-            rows, _, _, fronts, shell, mouths_here, faces, stated, _, own_courses, beyond, hill, aloft = inputs(fid)
+            rows, _, _, fronts, shell, mouths_here, faces, stated, _, own_courses, beyond, hill, aloft, apart = inputs(fid)
             opens = {str(row_field(r, "opens")).split(":", 1)[-1] for r in rows.values() if row_field(r, "opens")}
             return side_keys.canon({"rows": rows, "facts": {rid: facts.get(rid) for rid in sorted(rows)}, "kinds": {r: world_kind.get(r) for r in sorted(opens)},
                                     "fronts": fronts, "shell": shell, "mouths": mouths_here, "faces": faces, "works": stated, "plane": shells is not None,
-                                    "ways": ways.get(fid, ()), "courses": own_courses, "beyond": beyond, "openings": gate_openings(own_courses), **({"hillside": hill.stated()} if hill is not None else {}), **({"aloft": aloft} if aloft else {})})
+                                    "ways": ways.get(fid, ()), "courses": own_courses, "beyond": beyond, "openings": gate_openings(own_courses), **({"hillside": hill.stated()} if hill is not None else {}), **({"aloft": aloft} if aloft else {}), **({"parted": apart} if apart else {})})
         made = memo.by_view("frame_land", frames, lambda fids: {fid: one(fid) for fid in fids}, view=view)
     else:
         made = {fid: one(fid) for fid in frames}

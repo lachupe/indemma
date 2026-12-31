@@ -777,6 +777,7 @@ func run() -> void:
 		"the land's sheet is the water under a deck in a body, so the deck lays none of its own; a deck on the land is over no body")
 	if root_node != null:
 		root_node.free()
+	check_banked(land)
 	check_body_surface()
 	check_cut(land)
 	check_floors(land)
@@ -1037,6 +1038,21 @@ func check_cut(land: FrameLandFile) -> void:
 ## FIX.504: the land never stands over the floor of a room drawn with the storey shown (FrameLand.make()'s `floors`): a room of storey 0
 ## in the east cell under the land of storey 1, at its own floor or under the cut, has no vertex of the land inside its rectangle over its
 ## floor, at every storey shown and every floor; the west cell's land is untouched.
+func check_banked(land: FrameLandFile) -> void:
+	var plate := Rect2(-0.5, -0.5, 1.0, 1.0)
+	check(not land.banked_room(&"f", "a", plate), "A room of still water without a course keeps its level floor")
+	var body: Dictionary = land.entry(&"f")["bodies"][0]
+	body["course"] = 1
+	check(land.banked_room(&"f", "a", plate), "A room of a course is laid by the land")
+	check(not land.banked_room(&"f", "b", plate), "A room over another room's course is not")
+	check(not land.banked_room(&"f", "a", Rect2(0.5, -0.5, 1.0, 1.0)) and not land.banked_room(&"g", "a", plate), "Dry land and a frame without a land have no banked room")
+	body.erase("course")
+	var water := land.spot_at(&"f", Vector2.ZERO)
+	check(water.get("wet") == true and is_zero_approx(TypedRead.num(water, "y", NAN)), "In the body the spot is wet at its level: %s" % water)
+	var bank := land.spot_at(&"f", Vector2(1.0, 0.0))
+	check(bank.get("wet") == false and is_equal_approx(TypedRead.num(bank, "y", NAN), 3.0), "Beside it the spot is the dry land's height: %s" % bank)
+	check(land.spot_at(&"f", Vector2(9.0, 0.0)).is_empty(), "Off the land there is no spot")
+
 func check_floors(land: FrameLandFile) -> void:
 	var rect := Rect2(0.5 * Grid.SIZE, -0.5 * Grid.SIZE, Grid.SIZE, Grid.SIZE)
 	var inner: Rect2 = rect.grow(-0.01)

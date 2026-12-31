@@ -8,6 +8,7 @@ const REACH_SSR: Shader = preload("res://src/runtime/world/shaders/water_reach_s
 const WAVES: Texture2D = preload("res://assets/noise/wave_tile.png")
 const SURFACE_GROUP: StringName = &"water_surface_meshes"
 const REACH_GROUP: StringName = &"water_reach_nodes"
+const BODY_LOOK: Dictionary = {"daylight": 1.0, "body": 1.0}
 
 static func ssr_active() -> bool:
 	return GraphicsSettings.water_ssr_steps(GraphicsSettings.live_water(), RenderPath.method()) > 0
@@ -20,6 +21,18 @@ static func reach_shader() -> Shader:
 
 static func is_surface_shader(shader: Shader) -> bool:
 	return shader == SURFACE_PLAIN or shader == SURFACE_SSR
+
+static func level_sheet(faces: PackedVector3Array) -> ArrayMesh:
+	var normals := PackedVector3Array()
+	normals.resize(faces.size())
+	normals.fill(Vector3.UP)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = faces
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	var made := ArrayMesh.new()
+	GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return made
 
 static func apply_inputs(material: ShaderMaterial, inputs: Dictionary) -> void:
 	for name: Variant in inputs:

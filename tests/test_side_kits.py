@@ -859,6 +859,41 @@ class LowWallSeat(unittest.TestCase):
                 self.assert_kept(wall)
 
 
+class AWallKeepsToItsOwnRoomsFloor(unittest.TestCase):
+    FLOOR, BELOW = 4.6, 0.0
+
+    def ground(self, **more):
+        from bake.side_pieces import side_frames as sf
+        return sf.flat_ground({"upper": {"rect": [0.5, 0.5, 1.5, 1.5], "floor": self.FLOOR},
+                               "lower": {"rect": [1.5, 0.5, 2.5, 1.5], "floor": self.BELOW}}, **more)
+
+    def module(self, x, half=2.04):
+        return SimpleNamespace(role=sk.KIT, u=0.0, x=x, y=1.45 * CELL - CELL / 2.0, yaw=0.0, wr=half, r=half, z=self.FLOOR, h=4.0, lift=0.0)
+
+    def failures(self, ground, p):
+        from bake.side_pieces import piece_footing
+        row = [np.array([v]) for v in (p.x, p.y, p.z, p.r, p.h, 0.1, False, p.lift, p.yaw)]
+        return [len(bad) for bad in piece_footing.check_footing(ground, *row, np.array([True]), np.array([True]))]
+
+    def test_the_end_module_of_a_side_stays_on_its_floor_beside_a_lower_room(self):
+        ground, end = self.ground(), CELL
+        module = self.module(end - 2.0)
+        sk.seat({"upper:north|": [module]}, ground)
+        self.assertAlmostEqual(module.z, self.FLOOR, 3)
+        self.assertAlmostEqual(module.h, 4.0, 3)
+        self.assertEqual(self.failures(ground, module), [0, 0, 0])
+
+    def test_a_module_lying_across_the_step_goes_down_to_the_lower_floor(self):
+        ground = self.ground()
+        module = self.module(CELL)
+        sk.seat({"upper:north|": [module]}, ground)
+        self.assertLess(module.z, self.BELOW + 0.1)
+        self.assertAlmostEqual(module.z + module.h, self.FLOOR + 4.0, 3)
+
+    def test_a_module_hanging_over_the_lower_floor_is_named(self):
+        self.assertNotEqual(self.failures(self.ground(), self.module(CELL + 2.0)), [0, 0, 0])
+
+
 class Drops(unittest.TestCase):
     def test_a_small_drop_stretches_the_wall_from_the_lower_floor(self):
         lows = [10.0, 11.0, 10.0]
@@ -1133,6 +1168,20 @@ class InAWay(unittest.TestCase):
         self.assertEqual([h["key"] for h in sk.ways_hit(sp, self.g, [gate, post], self.ground, index)], [self.KEY])
         self.assertTrue(sk.in_ways(sp, self.g, [post], self.ground, index))
         self.assertTrue(len(self.hits([post], w)))
+
+    def test_a_doorway_stands_where_another_rooms_way_runs_through_its_opening(self):
+        """T3 lets a doorway piece stand in every way (way_clear.NONBLOCK_ROLES), so the guard does too: the wall beside it is not laid as
+        nothing because another room's way goes through the same opening."""
+        from bake.side_pieces import way_clear
+        rec = dict(self.rec, doorway={"piece": "gate", "file": "dungeonkit/gate", "arch": "dungeonkit/gate", "of": "gate",
+                                       "family": self.rec["family"], "kit": ""})
+        w = corridor(self.g, self.g.L / 2.0)
+        index = {(int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))): [w]}
+        ps = sk.lay(sp, self.g, rec, self.ground, index, over=(over := {}))
+        self.assertTrue([p for p in ps if p.role in way_clear.NONBLOCK_ROLES])
+        self.assertTrue([p for p in ps if p.role == "kit_wall"])
+        self.assertEqual(len(self.hits([p for p in ps if p.role not in way_clear.NONBLOCK_ROLES], w)), 0)
+        self.assertEqual(over, {})
 
     def test_stands_is_the_predicate_lay_lays_by(self):
         """FIX.793 S4b: side_kits.stands() answers before laying what lay() lays (a wall a way runs along lays nothing), and writes nothing."""
@@ -1454,6 +1503,19 @@ class WayIn(unittest.TestCase):
         self.assertTrue([p for p in walls if p.u < g.L / 2.0] and [p for p in walls if p.u > g.L / 2.0])
         self.assertTrue(all(p.u + p.ar <= g.L / 2.0 - 1.0 or p.u - p.ar >= g.L / 2.0 + 1.0 for p in walls))     # the middle stays open
         self.assertIn(self.KEY, result["entrances"])
+
+    def test_a_side_the_hand_leaves_open_keeps_the_way_through_a_kits_wall_where_the_hand_moved_it(self):
+        rooms, edges = way_in_map(piece="", file="")
+        way = {k: v for k, v in edges[0].items() if k != "door"}
+        way.update(closure_a={"kind": "none"}, portal=dict(way["portal"], face="a", hand_front={"along": 3.0}))
+        faces = {"a": {"room": "f", "frame": "world", "window": {"at": [0.0, 0.2], "width": 4.0}}, "b": {"room": "s", "frame": "space:s"}}
+        sides = []
+        for stated in (frozenset(), frozenset({("f", "east")})):
+            world = pw.make_world(rooms)
+            world.update(plates={}, hand_open=stated, way_sides={self.KEY: {"faces": faces}})
+            sides.append(sc.compose(world, [way, *edges[1:]])["sides"][self.KEY])
+        self.assertEqual((sides[0]["blocker"], sides[0]["entrance"]["at"]), (sk.KIT, [16.0, 8.2]))
+        self.assertEqual(sides[1], sides[0])
 
     def test_a_model_or_a_secret_keeps_the_field_wall(self):
         world = {"rooms": {"f": room(0, 0)}}

@@ -51,6 +51,7 @@ var views: Dictionary = {}
 ## the surround stands sea there, {} elsewhere. Outside every room such a point is OPEN water at its level; an empty
 ## Callable leaves the land's answer.
 var sea: Callable = Callable()
+var banks: Callable = Callable()
 ## The window's shaped rooms (MapWindow.shaped), which the floors of the rooms are looked up in; null: no room is shaped.
 var shaped: ShapedRooms = null
 var top: ModelTop = null
@@ -85,20 +86,60 @@ func surface(x: float, z: float, y_hint: float, water: bool = true) -> Dictionar
 	if bool(found.get("deck", false)) or room.bridge:
 		result["kind"] = DECK
 		return result
+	var local: Vector3 = room.global_transform.affine_inverse() * point
+	var sheet := sheet_ground(room, local)
+	if not sheet.is_empty():
+		result["ground_y"] = sheet["y"]
 	if not water:
 		return result
-	var local: Vector3 = room.global_transform.affine_inverse() * point
 	var at := Vector2(local.x, local.z)
 	var stream := CaveStream.water_y(room, at)
 	if not is_nan(stream):
 		result["kind"] = SHALLOW
 		result["water_y"] = (room.global_transform * Vector3(at.x, stream, at.y)).y
 		return result
+	if not sheet.is_empty():
+		result["kind"] = sheet["kind"]
+		if bool(sheet["wet"]):
+			result["water_y"] = sheet["y"]
+		return result
 	var kind := _floor_water_at(room, at * RoomGroundFacts.of(room).relief_scale)
 	result["kind"] = kind
 	if kind in [SHALLOW, OPEN, UNDER_DECK]:
 		result["water_y"] = ground
 	return result
+
+func sheet_ground(room: MapRoomView, at: Vector3) -> Dictionary:
+	if catalogue == null or catalogue.layout == null or not catalogue.room_table.has(room.id):
+		return {}
+	var terrain: String = BakedRooms.water_terrain(catalogue, room.id)
+	var layout: MapLayout = catalogue.layout
+	var frame: StringName = layout.frame_of(room.id)
+	var file := FrameLandFile.of(layout.catalogue())
+	if not terrain in Vocab.terrain("water") or not file.banked_room(frame, room.id, layout.rect_of(room.id)):
+		return {}
+	var world: Vector3 = room.global_transform * at
+	var drawn: Dictionary = banks.call(frame, world.x, world.z) if banks.is_valid() else {}
+	var spot: Dictionary = drawn if not drawn.is_empty() else nearest_spot(room, at, file)
+	if spot.is_empty():
+		return {}
+	var wet: bool = spot["wet"]
+	var y: float = spot["y"]
+	var kind: String = BANK
+	if wet:
+		kind = UNDER_DECK if room.has_meta("deck") else SHALLOW if terrain == "SHALLOW" else OPEN
+	return {"y": y, "wet": wet, "kind": kind}
+
+func nearest_spot(room: MapRoomView, at: Vector3, file: FrameLandFile) -> Dictionary:
+	var layout: MapLayout = catalogue.layout
+	var frame: StringName = layout.frame_of(room.id)
+	var placed: Transform3D = RectIndex.room_transform(layout, room.id, frame)
+	var across: Vector3 = placed.basis * at
+	var spot := file.spot_at(frame, layout.rect_of(room.id).get_center() + Vector2(across.x, -across.z) / Grid.SIZE)
+	if not spot.is_empty():
+		var level: float = spot["y"]
+		spot["y"] = room.global_position.y + level - placed.origin.y
+	return spot
 
 ## The ground GroundHeight gives at (x, z) where the land as drawn is none, the world's frame only: NAN in an instance's or a
 ## patch's frame, which stands on no land (the frame of the rooms the window draws says which), and without a ground (a

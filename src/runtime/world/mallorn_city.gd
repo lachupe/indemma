@@ -238,7 +238,7 @@ func lay(sheet: CityBatches.Sheet) -> void:
 			node.material_override = hazed(MaterialLibrary.shaded_with(RIVER, {}))
 		_:
 			var flow := Vector4(0.5, 0.0, 0.5, 0.0)
-			WaterShaders.bind_surface(node, MaterialLibrary.shaded_with(WaterShaders.surface_shader(), FrameLand.BODY_LOOK.merged({"flow_north": flow, "flow_south": flow})))
+			WaterShaders.bind_surface(node, MaterialLibrary.shaded_with(WaterShaders.surface_shader(), WaterShaders.BODY_LOOK.merged({"flow_north": flow, "flow_south": flow})))
 
 
 static func turf(curve: Vector3) -> ShaderMaterial:

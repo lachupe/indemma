@@ -37,6 +37,7 @@ static func on(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout =
 
 static func forget(catalogue: MapCatalogue) -> void:
 	catalogue.derived_drop(KEPT)
+	catalogue.derived_drop(OnLayout.LEADING_IN)
 
 const OUTSIDE: int = 0
 const POCKET: int = 1
@@ -88,6 +89,9 @@ func every_way(_room: Variant) -> Array:
 	return []
 
 func above(_room: Variant) -> Array:
+	return []
+
+func water_ways(_room: Variant) -> Array:
 	return []
 
 
@@ -306,10 +310,10 @@ func sunless_water(room: Variant) -> bool:
 	var ground: int = 0
 	var sunlit: bool = water_says(room) < 0
 	var head: int = 0
-	while head < queue.size() and body.size() <= WATER_ROOMS:
+	while head < queue.size():
 		var at: Variant = queue[head]
 		head += 1
-		for other: Variant in ways(at):
+		for other: Variant in water_ways(at):
 			if seen.has(other):
 				continue
 			seen[other] = true
@@ -358,6 +362,7 @@ func says_sunless(room: Variant) -> bool:
 
 
 class OnLayout extends SkyRule:
+	const LEADING_IN: StringName = &"sky_rule_leading_in"
 	var _map: WeakRef = null
 	var catalogue: MapCatalogue:
 		get:
@@ -445,6 +450,24 @@ class OnLayout extends SkyRule:
 
 	func above(room: Variant) -> Array:
 		return catalogue.room_table.leads(str(room), "up")
+
+	func water_ways(room: Variant) -> Array:
+		var into: Variant = catalogue.derived_get(LEADING_IN, "")
+		if into == null:
+			into = catalogue.derived_keep(LEADING_IN, "", leading_in())
+		var found: Array = ways(room)
+		found.append_array((into as Dictionary).get(str(room), []))
+		return found
+
+	func leading_in() -> Dictionary:
+		var into: Dictionary = {}
+		for id: String in catalogue.room_table.ids():
+			for to: Variant in ways(id):
+				if not into.has(to):
+					into[to] = []
+				if not id in into[to]:
+					(into[to] as Array).append(id)
+		return into
 
 	func every_way(room: Variant) -> Array:
 		var id: String = str(room)

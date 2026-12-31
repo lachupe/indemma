@@ -7091,6 +7091,7 @@
 			"depth": 2.9891,
 			"height": 1.749,
 			"centre": true,
+			"flowing_water": {"pools": [[0.55, 1.18], [1.39, 0.52]], "falls": [[1.42, 0.62, 0.55, 0.86, 8, 0.1], [2.0, 0.02, 1.39, 0.3, 4, 0.05]]},
 			"kit": "kits-study2-props",
 			"item": 3,
 			"what": "a grey stone town fountain: wide low round basin, stepped pedestal and upper bowl, dark water; 3.0 m across"
@@ -7101,6 +7102,7 @@
 			"depth": 2.9994,
 			"height": 2.457,
 			"centre": true,
+			"flowing_water": {"pools": [[0.71, 1.28], [1.89, 0.76]], "falls": [[1.92, 0.86, 0.71, 1.12, 8, 0.12], [2.75, 0.02, 1.89, 0.4, 4, 0.06]]},
 			"kit": "kits-study2-props",
 			"item": 4,
 			"what": "a white carved marble fountain, Elven in tone: scalloped basin, leaf-carved column, upper bowl; 3.0 m across"
@@ -7974,6 +7976,75 @@
 			"kit": "places-1122",
 			"item": 3,
 			"what": "Goblin-town's Wolf's Gate as one outside model, 15 x 15 m: a shoulder of grey mountain rock 11.4 m high with one natural cave mouth in its front, rock-cut steps climbing inside it to a shut double gate of dark studded timber in a wall of rough stone; the other three faces closed rock"
+		},
+		"icons_goblin_town_wolfs_gate_leaned": {
+			"path": "res://assets/props/meshy-icons/Goblin_Town_Wolfs_Gate_Leaned.glb",
+			"width": 13.15,
+			"depth": 15.0,
+			"height": 9.79,
+			"land_rock": [
+				"land_rock"
+			],
+			"gem": {
+				"size": [
+					13.15,
+					15.0
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 15.0,
+				"doors": [
+					{
+						"bearing": 90,
+						"at": -0.55,
+						"width": 3.37,
+						"height": 3.37,
+						"sill": 1.68,
+						"size": "cart",
+						"leaf": "double",
+						"name": "Wolf's Gate",
+						"cut": {
+							"back": true,
+							"reveal": 0.7
+						}
+					}
+				],
+				"measured": "2026-11-22: the shut gate's leaves from the front elevation (3.37 m wide and high, 0.55 m right of the middle, its sill 1.68 m up at the head of the rock-cut steps, set back under the cave's overhang); left, right and back walls closed rock; 2026-12-30: the rock leaned back over the same door, leaves and hinges (MAPEDIT.1814)",
+				"leaves": {
+					"source": "res://assets/props/meshy-icons/Goblin_Town_Wolfs_Gate.glb",
+					"openings": {
+						"Wolf's Gate": {
+							"kind": "from_wall_double",
+							"nodes": [
+								{
+									"node": "leaf_west_8345_l",
+									"opening": "leaf_west_8345",
+									"hinge": [
+										-1.135,
+										1.68,
+										-0.4961
+									],
+									"turn": -80.0
+								},
+								{
+									"node": "leaf_west_8345_r",
+									"opening": "leaf_west_8345",
+									"hinge": [
+										2.235,
+										1.68,
+										-0.4961
+									],
+									"turn": 80.0
+								}
+							]
+						}
+					}
+				}
+			},
+			"centre": true,
+			"kit": "places-1122",
+			"item": 3,
+			"what": "Goblin-town's Wolf's Gate leaned back into its mountain (MAPEDIT.1814, the user: \"It could be |-\\\"): icons_goblin_town_wolfs_gate with the same cave mouth, steps, masonry and shut double gate, 13.2 x 15 m and 9.8 m high: an upright rock face over the door, a flat stretch of top, then a fall to the back; its bare rock is a surface of its own and wears the land's rock (tools/meshy_kit/lean_top.py on the _Leaves file, its arguments in data/asset-provenance.json)"
 		},
 		"icons_orc_guard_tower_stairs": {
 			"path": "res://assets/props/meshy-icons/Orc_Guard_Tower_Stairs.glb",
@@ -15026,7 +15097,7 @@
 		"vale_gate_shoulder_left": {"path": "res://assets/house_parts/vale_village/gate-shoulder-left.glb", "lod": ["res://assets/house_parts/vale_village/gate-shoulder-left_LOD1.glb", "res://assets/house_parts/vale_village/gate-shoulder-left_LOD2.glb"], "width": 4.342, "depth": 4.1016, "height": 5.4644, "centre": false, "kit": "vale-village-1224", "item": 5, "what": "the end of Ingrove's living wall left of its gate, seen from outside: the wall narrows to the depth of the gate leaf"},
 		"vale_gate_shoulder_right": {"path": "res://assets/house_parts/vale_village/gate-shoulder-right.glb", "lod": ["res://assets/house_parts/vale_village/gate-shoulder-right_LOD1.glb", "res://assets/house_parts/vale_village/gate-shoulder-right_LOD2.glb"], "width": 4.35, "depth": 4.1868, "height": 5.4478, "centre": false, "kit": "vale-village-1224", "item": 6, "what": "the end of Ingrove's living wall right of its gate, seen from outside"},
 		"vale_corner": {"path": "res://assets/house_parts/vale_village/corner.glb", "lod": ["res://assets/house_parts/vale_village/corner_LOD1.glb", "res://assets/house_parts/vale_village/corner_LOD2.glb"], "width": 4.35, "depth": 4.35, "height": 5.8, "centre": false, "kit": "vale-village-1224", "item": 10, "what": "the bend of Ingrove's living wall round a corner of its line: its two ends are the ends of a run"},
-		"vale_fountain_basin": {"path": "res://assets/house_parts/vale_village/fountain-basin.glb", "width": 6.48, "depth": 6.4799, "height": 1.544, "centre": false, "kit": "vale-village-1224", "item": 12, "what": "the granite basin of the Watering Hole (9570) of Ingrove, 6.4 m across, with the water and the block the bear stands on"},
+		"vale_fountain_basin": {"path": "res://assets/house_parts/vale_village/fountain-basin.glb", "width": 6.48, "depth": 6.4799, "height": 1.544, "centre": false, "kit": "vale-village-1224", "item": 12, "water": {"pools": [[0.515, 2.68]]}, "what": "the granite basin of the Watering Hole (9570) of Ingrove, 6.4 m across, with the water and the block the bear stands on"},
 		"vale_bear_cage": {"path": "res://assets/house_parts/vale_village/bear-cage.glb", "width": 3.2439, "depth": 3.16, "height": 2.5775, "centre": false, "kit": "vale-village-1224", "item": 13, "what": "the Bear Trap of Ingrove (9573): ten feet by ten feet of iron bars with stains, old bones on its floor"},
 		"vale_training_ring": {"path": "res://assets/house_parts/vale_village/training-ring.glb", "width": 8.351, "depth": 8.5812, "height": 1.6413, "centre": false, "kit": "vale-village-1224", "item": 14, "what": "the large training ring of Ingrove's yard (9563): posts and rope, 8.6 m across"},
 		"vale_archery_butts": {"path": "res://assets/house_parts/vale_village/archery-butts.glb", "width": 12.4006, "depth": 3.7047, "height": 2.3629, "centre": false, "kit": "vale-village-1224", "item": 15, "what": "the archery range of Ingrove's yard (9563): three thatch targets behind a pole fence 12 m long"},
@@ -15074,7 +15145,7 @@
 		"lorien_marble_harp": {"stand_in": "post", "path": "res://assets/house_parts/lorien_rooms/marble-harp.glb", "width": 0.8096, "depth": 0.34, "height": 2.6, "centre": false, "kit": "lorien-rooms-1226", "item": 1, "what": "large white marble harp with silver strings and gilt finials (Golden Forest 22011)"},
 		"lorien_harp_statue": {"stand_in": "post", "path": "res://assets/house_parts/lorien_rooms/harp-statue.glb", "width": 1.9, "depth": 1.9, "height": 2.92, "centre": false, "kit": "lorien-rooms-1226", "item": 2, "what": "polished marble harp on a round stepped plinth (A Vibrant Clearing 21975)"},
 		"lorien_bronze_bells": {"stand_in": "broadleaf", "path": "res://assets/house_parts/lorien_rooms/bronze-bells.glb", "width": 4.7039, "depth": 2.5728, "height": 5.6341, "centre": false, "kit": "lorien-rooms-1226", "item": 3, "what": "slender grey tree with three bronze bells hung from its lowest bough, toward +X (Below the Bronze Bells 21970)"},
-		"lorien_bonfire_stones": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/bonfire-stones.glb", "width": 6.532, "depth": 6.5858, "height": 0.06, "centre": false, "kit": "lorien-rooms-1226", "item": 4, "what": "low round pavement of fitted stones, blackened in the middle, for the feast bonfires (Clearing 21999)"},
+		"lorien_bonfire_stones": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/bonfire-stones.glb", "width": 6.5, "depth": 6.5, "height": 0.06, "centre": false, "kit": "lorien-rooms-1226", "item": 4, "what": "round pavement of close-fitted worn flags, sooted in the middle, for the feast bonfires (Clearing 21999)"},
 		"lorien_twin_thrones": {"stand_in": "post", "path": "res://assets/house_parts/lorien_rooms/twin-thrones.glb", "width": 4.0244, "depth": 3.5796, "height": 7.75, "centre": false, "kit": "lorien-rooms-1226", "item": 5, "what": "tapering mallorn trunk with two silver and white thrones on a low dais before it, toward +Z, under a living bough (Hall of Celeborn 22021)"},
 		"lorien_instrument_screen": {"stand_in": "fence", "path": "res://assets/house_parts/lorien_rooms/instrument-screen.glb", "width": 3.52, "depth": 0.6, "height": 2.45, "centre": false, "kit": "lorien-rooms-1226", "item": 6, "what": "open lattice screen hung with lutes, small harps, flutes, a drum and a horn, toward +Z (Flet of the Bards 22528)"},
 		"lorien_armour_shelf": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/armour-shelf.glb", "width": 2.3, "depth": 0.5, "height": 1.96, "centre": false, "kit": "lorien-rooms-1226", "item": 7, "what": "shelves with helms, swords, shields, a cuirass, greaves and gauntlets, back at z = 0, toward +Z (Flet of the Armourers 21983)"},
@@ -15083,10 +15154,45 @@
 		"town_blood_streaks": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-blood-streaks.glb", "width": 2.547, "depth": 0.0075, "height": 2.2, "centre": false, "kit": "town-rooms-1226", "item": 28, "what": "streaks and drops of blackened blood on a wall, 2.6 x 2.2 m, no backing; the back is at -Z (the Black Blood Alley 11515, 11500)"},
 		"town_weapon_heap": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-weapon-heap.glb", "width": 1.4936, "depth": 1.5996, "height": 0.6454, "centre": false, "kit": "town-rooms-1226", "item": 29, "what": "small pile of rusty and broken weapons, 1.5 m (a Small Yard 11555)"},
 		"town_armour_wall": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-armour-wall.glb", "width": 4.4, "depth": 0.362, "height": 2.2, "centre": false, "kit": "town-rooms-1226", "item": 30, "what": "two mail shirts, six helmets and three shields on boards, 4.4 x 2.2 m, to hang on a wall; the back is at -Z (the Armoury 11497)"},
-		"lorien_garden_knot": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/garden-knot.glb", "width": 14.5619, "depth": 14.203, "height": 0.28, "centre": false, "kit": "lorien-rooms-1226", "item": 9, "what": "narrow paths laid as a six-leaved knot in three rings, with beds of gold, white and pale green flowers between them; openings north and east (Galadriel's Garden 21958)"},
-		"lorien_garden_fields": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/garden-fields.glb", "width": 15.1241, "depth": 15.1241, "height": 0.2798, "centre": false, "kit": "lorien-rooms-1226", "item": 10, "what": "eight winding paths and a ring that part the flowers into fields of gold, white and pale green (Galadriel's Garden 21965)"},
-		"lorien_hill_stair": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/hill-stair.glb", "width": 5.5063, "depth": 5.7633, "height": 1.35, "centre": false, "kit": "lorien-rooms-1226", "item": 11, "what": "seven steps of white marble up a turf knoll to a flat stone, toward +Z (The Winding Path 21969)"},
-		"lorien_hill_steps": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/hill-steps.glb", "width": 3.4035, "depth": 3.5933, "height": 0.54, "centre": false, "kit": "lorien-rooms-1226", "item": 12, "what": "three steps of white marble in a low rise of turf, toward +Z (Winding Path up the Hill 21963)"},
+		"lorien_garden_knot": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/garden-knot.glb", "width": 14.5, "depth": 14.5, "height": 0.125, "centre": false, "kit": "lorien-rooms-1226", "item": 9, "what": "gravel walks edged in white marble, a six-leaved knot between two rings, open to the north and east (Galadriel's Garden 21958)"},
+		"lorien_garden_fields": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/garden-fields.glb", "width": 15.6, "depth": 15.6, "height": 0.065, "centre": false, "kit": "lorien-rooms-1226", "item": 10, "what": "eight winding trodden walks and a ring that part the flowers into fields (Galadriel's Garden 21965)"},
+		"lorien_hill_stair": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/hill-stair.glb", "width": 2.615, "depth": 3.911, "height": 1.35, "centre": false, "kit": "lorien-rooms-1226", "item": 11, "what": "six steps of white polished marble up to a railed landing, toward +Z (The Winding Path 21969)"},
+		"lorien_hill_steps": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/hill-steps.glb", "width": 2.715, "depth": 2.4195, "height": 0.5438, "centre": false, "kit": "lorien-rooms-1226", "item": 12, "what": "three worn steps of white marble between low walls, up to a small landing, toward +Z (Winding Path up the Hill 21963)"},
+		"lorien_mirror_walk": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/mirror-walk.glb", "width": 10.088, "depth": 4.58, "height": 0.095, "centre": false, "kit": "lorien-rooms-1226", "item": 24, "what": "a straight gravel walk edged in white marble from the west into a ring around the basin (At the Mirror of Galadriel 21967)"},
+		"lorien_flowers_elanor": {
+			"path": "res://assets/house_parts/lorien_rooms/flowers-elanor.glb",
+			"width": 0.8,
+			"depth": 0.76,
+			"height": 0.4,
+			"centre": true,
+			"kit": "lorien-flowers-1230",
+			"item": 1,
+			"what": "a clump of golden elanor: cupped six-petalled stars on thin stems over blade leaves, with buds",
+			"sink": 0.02
+		},
+		"lorien_flowers_niphredil": {
+			"path": "res://assets/house_parts/lorien_rooms/flowers-niphredil.glb",
+			"width": 0.6,
+			"depth": 0.58,
+			"height": 0.35,
+			"centre": true,
+			"kit": "lorien-flowers-1230",
+			"item": 2,
+			"what": "a clump of white niphredil: nodding bells on arched stems over narrow leaves, with buds",
+			"sink": 0.02
+		},
+		"lorien_flowers_mixed": {
+			"path": "res://assets/house_parts/lorien_rooms/flowers-mixed.glb",
+			"width": 1.22,
+			"depth": 1.17,
+			"height": 0.35,
+			"centre": true,
+			"kit": "lorien-flowers-1230",
+			"item": 3,
+			"what": "a low bed of elanor and niphredil mixed",
+			"sink": 0.02
+		},
+		"lorien_weapon_rack": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/weapon-rack.glb", "width": 2.2029, "depth": 0.7652, "height": 2.41, "centre": false, "kit": "lorien-rooms-1226", "item": 23, "what": "a rack of the Galadhrim: two carved mallorn posts, four long spears and three slim swords, facing +Z (Peleryn of the Guards 21957)"},
 		"lorien_round_table": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/round-table.glb", "width": 2.5, "depth": 2.5, "height": 0.8288, "centre": false, "kit": "lorien-rooms-1226", "item": 13, "what": "round table 2.5 m wide with a thin silver line, on a turned foot with six arms (Talan of the Council 22019)"},
 		"lorien_flet_table": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/flet-table.glb", "width": 1.24, "depth": 1.24, "height": 0.7397, "centre": false, "kit": "lorien-rooms-1226", "item": 14, "what": "small round table on three bowed legs, 1.24 m wide, for the homes on the platforms"},
 		"lorien_flet_bench": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/flet-bench.glb", "width": 1.5, "depth": 0.3913, "height": 0.4644, "centre": false, "kit": "lorien-rooms-1226", "item": 15, "what": "pale wooden bench without a back, 1.5 m, for the homes on the platforms"},
@@ -15583,13 +15689,14 @@
 		},
 		"lorien_stone_basin": {
 			"path": "res://assets/house_parts/lorien/stone-basin.glb",
-			"width": 1.9,
-			"depth": 1.9,
-			"height": 1.05,
+			"width": 2.6,
+			"depth": 2.6,
+			"height": 1.27,
 			"centre": false,
 			"kit": "lorien-flet-1224",
 			"item": 53,
-			"what": "the white pedestal and silver basin of the mirror"
+			"water": {"still": true, "pools": [[1.16, 0.875]]},
+			"what": "the mirror: a wide shallow silver basin held up by the branches of a white marble tree, on two round steps"
 		},
 		"lorien_stone_bench": {
 			"path": "res://assets/house_parts/lorien/stone-bench.glb",
@@ -15620,6 +15727,7 @@
 			"centre": false,
 			"kit": "lorien-flet-1224",
 			"item": 56,
+			"water": {"pools": [[0.52, 2.9], [1.7, 1.28], [2.84, 0.7]], "falls": [[1.79, 1.46, 0.52, 1.95, 12, 0.17], [2.93, 0.81, 1.7, 1.08, 8, 0.12], [3.5, 0.14, 2.84, 0.42, 6, 0.06]]},
 			"what": "white marble fountain with a small pool, two bowls and silver leaves"
 		},
 		"lorien_tower": {
@@ -15828,7 +15936,7 @@
 				"res://assets/house_parts/small_towns/rivendell_LOD2.glb"
 			],
 			"width": 15.09,
-			"depth": 15.09,
+			"depth": 17.94,
 			"height": 5.3322,
 			"centre": false,
 			"kit": "small-towns-rivendell-1225",

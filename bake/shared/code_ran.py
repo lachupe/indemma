@@ -1451,6 +1451,24 @@ def _close(files, root, codes=()):
 CacheInfo = collections.namedtuple("CacheInfo", "hits misses maxsize currsize")
 
 
+def _reads():
+    """bake/shared/reads.py, which imports this module; None while it is being imported (a memo filled by a module it imports) and where it cannot
+    be (a tool on the standard library alone, as tools/layout_editor/export.py), so nothing records there."""
+    held = sys.modules.get("bake.shared.reads")
+    if held is None:
+        try:
+            from bake.shared import reads as held
+        except ImportError:
+            return None
+    return held if hasattr(held, "recording") else None
+
+
+def _looked_again(rows):
+    from bake.shared import reads
+    for kind, path in rows:
+        reads.touch(path, kind)
+
+
 class _Memo:
     def __init__(self, fn, maxsize, key):
         self.fn, self.maxsize, self.key = fn, maxsize, key
@@ -1469,9 +1487,13 @@ class _Memo:
             self.hits += 1
             saw(entry[2], once=True)
             _handed(entry[3], entry[4])
+            if entry[5]:
+                _looked_again(entry[5])
             return entry[1]
         self.misses += 1
-        with Run(self.__name__, sum((run.root for run in _STACK), ()) or ROOTS, spooled=False, callers=False, data=True) as fill:
+        reads = _reads()
+        with (reads.recording() if reads else contextlib.nullcontext()) as looked, Run(
+                self.__name__, sum((run.root for run in _STACK), ()) or ROOTS, spooled=False, callers=False, data=True) as fill:
             value = self.fn(*args, **kwargs)
         files = frozenset(fill.hand_up())
         data = fill.data_sums()
@@ -1481,7 +1503,7 @@ class _Memo:
         else:
             parts = ()
         if CHANGED not in data.values():
-            self.entries[key] = ((args, kwargs), value, files, data, parts)
+            self.entries[key] = ((args, kwargs), value, files, data, parts, reads.unhanded(looked, data) if reads else ())
         saw(files, once=True)
         _handed(data, parts)
         if self.maxsize is not None:
@@ -1502,7 +1524,8 @@ _MEMOS = []
 
 def memo(maxsize=None, key=None):
     """A memo of a function's values by its arguments (or by `key(*args)`; the entry holds the arguments, so an id() key stays valid):
-    the files its fill ran are kept with the entry and handed to the running record on every hit. The one memo of the bake: a bare
+    the files its fill ran are kept with the entry and handed to the running record on every hit, and what its fill looked for and did not
+    open (reads.unhanded()) to the reads recordings running. The one memo of the bake: a bare
     functools.lru_cache or a module-level dict filled by a function hides code from the record of a later piece. maxsize: entries
     kept, the oldest used leaves first (None: all)."""
     def wrap(fn):

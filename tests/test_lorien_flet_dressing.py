@@ -127,7 +127,7 @@ class LorienFletDressingTest(unittest.TestCase):
                 self.assertFalse(cutting(stood(points, other), triangles, kept_clear).any(), "a separate tree never reached either room: " + name)
 
 
-HELD = {"lorien_book_case": (1.6, 2.26, 0.72), "lorien_reading_table": (1.9, 0.95, 0.9), "m3_elven_chair": (0.8, 1.2, 0.8)}
+HELD = {"forlond_lore_bookcase": (1.59, 2.26, 0.43), "lorien_reading_table": (1.9, 0.95, 0.9), "m3_elven_chair": (0.8, 1.2, 0.8)}
 
 
 def furnished(at, size):
