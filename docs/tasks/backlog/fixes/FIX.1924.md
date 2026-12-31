@@ -86,3 +86,6 @@ Replay of the rule over the baked edge table (not read back from the meshes): of
 
 Handover section 3 (HANDOVER-LAPTOP-2026-12-27.md) today: seven commits "not ready" no (merged); slab and mouths.porch()/face() no (both functions are gone, the front follows the hill's cut edge); openings lower than today no by 76721255b4's rule, not measured again; red sight-line test: see the test run named in d7-findings.md. Still true: necks not built (field.necks() takes a framed window at a way out whatever natural_mouth() says; four of the 14 name a kit doorway); hidden ways and the land side of the world-land ways not built; the patch at 112157 and the strip at 7912 not looked into unless the pictures of 31 Dec show them gone.
 
+## Note 2026-12-31
+
+31 Dec, pictures of main 2081f0838b looked at by Bugfixing (storage/topics/bugfixing-1230/mouths-main.jpg): 7912, 8595 and 112157 have a natural mouth in a rounded hill, from both sides. Left: 116197 keeps a straight kit neck (next slice), a lighter flat patch over the opening at 112157 from inside, dark upright panels to both sides behind the hill at 7912, 112161 a slab door in a flat-topped block.
