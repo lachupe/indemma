@@ -30,6 +30,7 @@ LOG_HIGH, LOG_THICK, LOG_LAP = 0.5, 0.56, 1.0
 LOG_BACK, LOG_BACK_INSIDE = 0.27, 0.33
 UPRIGHT_FROM, LOG_LEAST = 0.3, 0.45
 TIMBER, IRON = "timber", "rust_iron"
+FITTED: dict[str, dict[str, float]] = {}
 FRONTS = {"along the door": lambda side: "x" if side in ("north", "south") else "z", "through the door": lambda side: "z" if side in ("north", "south") else "x"}
 
 
@@ -103,6 +104,11 @@ def span_of(way: Way) -> float:
     return next(span for span in DOOR_SPANS if way.width + JAMBS <= span)
 
 
+def small(form: dict) -> bool:
+    """A house that is not the whole of its cell: it states its own body, or its words take a small size."""
+    return "body" in form or choice(form, "size") in rule("small sizes")
+
+
 def windows_on(form: dict, side: str, front: str, touch: tuple[str, ...]) -> int:
     """How many windows a wall has, by the one rule for every house: neither a doorway nor a way kept back has a say in it."""
     asked = rule("windows")
@@ -172,7 +178,7 @@ def fixture_of(name: str, form: dict, body: Body, front: str, ways: list[Way], k
     openings = [plan.Opening("h", way.side, exact(way.at - body.reach(way.side)[0]), "door", exact(span_of(way)), f"way:{way.side}", opening=P.Opening(exact(way.width), P.q(0), exact(way.height))) for way in ways]
     glass = P.Opening(*(exact(v) for v in window[:3]))
     openings += [plan.Opening("h", side, exact(at - body.reach(side)[0]), "window", exact(window.span), f"win:{side}-{i}", opening=glass)
-                 for side in SIDES if (count := windows_on(form, side, front, touch)) for i, at in enumerate(spots(count, body, side, ways, kept, window, "body" in form))]
+                 for side in SIDES if (count := windows_on(form, side, front, touch)) for i, at in enumerate(spots(count, body, side, ways, kept, window, small(form)))]
     hearth = choice(form, "hearth", "")
     chimney = None
     if hearth:
@@ -324,7 +330,7 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
         within = row["role"] == "interior" or "/reveal-" in row["key"]
         skin = lining if within else wall
         skinned = skin["material"] == "log" and side not in touch and (row["part"] in ("wall", "wall_half", "plain_end") or "/reveal-" in row["key"]) and not row["key"].startswith("post/")
-        ground[side] += logged(row, side, within, "body" in form) if skinned else [row]
+        ground[side] += logged(row, side, within, small(form)) if skinned else [row]
     for way in ways:
         if way.side not in touch:
             ground[way.side] += door_rows(form, way.side, way, body.line(way.side))
@@ -336,7 +342,7 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
 
 
 def body_of(form: dict, size: tuple[float, float], touch: tuple[str, ...]) -> Body:
-    said = choice(form, "body")
+    said = choice(form, "body") or FITTED.get(form["key"])
     half = {"west": size[0] * CELL / 2, "east": size[0] * CELL / 2, "north": size[1] * CELL / 2, "south": size[1] * CELL / 2}
     if said:
         return Body(**said)
@@ -367,7 +373,7 @@ def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way
     form = forms()[room]
     body, tall = body_of(form, size, touch), float(choice(form, "tall"))
     front = (ways or kept)[0].side
-    whole = "body" not in form
+    whole = not small(form)
     made = laid(room, form, body, front, ways, kept, tall, INSIDE_WINDOW, touch, whole)
     ground, sides = seated(made.ground, ways)
     lining, wall = group(form, "lining"), group(form, "wall")

@@ -12,7 +12,7 @@ if not __package__:
 from bake.edges.plots_beside import concealed
 from bake.shared import outer_crowns
 from bake.ways import way_records
-from tools.house_lab import laid_town, whole_plan
+from tools.house_lab import laid_town, whole_plan, whole_size
 from tools.house_lab.whole_plan import Seen, Way
 
 KIT = ROOT / "data" / "house_kit"
@@ -77,14 +77,45 @@ def touching(rooms: dict, room: str) -> tuple[str, ...]:
     return tuple(found)
 
 
+def solids_of(size: tuple[float, float], ends: dict) -> tuple[whole_size.Block, ...]:
+    """What the stairs and climbs of a room take of its floor."""
+    frame = way_records.RoomFrame((0.0, 0.0), size)
+    found = []
+    for way, end in ends.items():
+        boxes = [way_records.piece_box(way, end, frame), way_records.hole_box(end, frame) if way == "down" else None]
+        if any(boxes):
+            x0, y0, x1, y1 = (pick(box[at] for box in boxes if box) for at, pick in enumerate((min, min, max, max)))
+            found.append(whole_size.Block((x0 + x1) / 2, -(y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2, False, 0.0))
+    return tuple(found)
+
+
 class Site:
-    def __init__(self, frames: dict, sides: list[dict], ends: dict) -> None:
-        self.frames, self.sides, self.ends = frames, sides, ends
+    def __init__(self, frames: dict, sides: list[dict], ends: dict, records: dict) -> None:
+        self.frames, self.sides, self.ends, self.records = frames, sides, ends, records
         self.frame = {room: frame_of(frames, room) for room in whole_plan.forms()}
         for space in sorted(set(self.frame.values())):
             strangers = sorted(set(frames[space]["rooms"]) - set(self.frame))
             if strangers:
                 raise NoHouse(f"{space} also holds {', '.join(strangers)}: write a form for every room of a house, or for none")
+        self.sized = {}
+        for room, form in whole_plan.forms().items():
+            whole_plan.FITTED.pop(form["key"], None)
+            found = self.sized[room] = self.size_of(room, form)
+            if found.body and "body" not in form:
+                whole_plan.FITTED[form["key"]] = found.body._asdict()
+
+    def demands(self, room: str, form: dict) -> tuple:
+        """What the size of a room is computed from: its ways, what stands in it, what the client adds, and its stairs."""
+        shown, kept = ways_of(self.sides, room)
+        things = whole_size.things_of(self.records[room], form)
+        return shown, kept, things, whole_size.furniture_of(self.records[room], form["kind"]["is"], things), solids_of(self.size(room), self.ends.get(room, {}))
+
+    def size_of(self, room: str, form: dict) -> whole_size.Sized:
+        shown, kept, things, furniture, solids = self.demands(room, form)
+        try:
+            return whole_size.sized(form, self.size(room), shown, kept, things, furniture, solids)
+        except whole_plan.NoPlan as found:
+            raise NoHouse(f"{room}: {found}") from None
 
     def rooms(self, room: str) -> dict:
         return self.frames[self.frame[room]]["rooms"]
@@ -164,7 +195,7 @@ def outsides() -> dict[str, dict]:
 
 
 def from_bake() -> Site:
-    return Site(laid_town.baked("edges.json.gz")["frames"], list(way_records.read_sides(way_records.path_in(laid_town.WORLD)).values()), laid_town.baked("ways.json.gz")["ends"])
+    return Site(laid_town.baked("edges.json.gz")["frames"], list(way_records.read_sides(way_records.path_in(laid_town.WORLD)).values()), laid_town.baked("ways.json.gz")["ends"], laid_town.baked("rooms.json.gz")["rooms"])
 
 
 def standing() -> list[Path]:
@@ -182,7 +213,11 @@ def main() -> None:
     ask.add_argument("--check", action="store_true", help="exit 1 where the stored houses are not what this world and these words ask for")
     given = ask.parse_args()
     laid_town.WORLD = given.world
-    files = from_bake().files()
+    site = from_bake()
+    files = site.files()
+    for room, found in site.sized.items():
+        if found.far:
+            print(f"far from its comparables: {room} is {found.side} m inside, called {found.word}")
     wrong = stale(files)
     if given.check:
         if wrong:

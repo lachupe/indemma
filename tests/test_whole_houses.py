@@ -15,7 +15,7 @@ from bake.shared import outer_crowns  # noqa: E402
 from bake.tools import place_walls_census  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 from tools import house_drawers  # noqa: E402
-from tools.house_lab import checks, laid_town, whole_houses, whole_plan  # noqa: E402
+from tools.house_lab import checks, laid_town, whole_houses, whole_plan, whole_size  # noqa: E402
 
 STEP, JOINT = 0.1, 0.02
 SIDES = {"north": (0, -1), "south": (0, 1), "east": (1, 1), "west": (1, -1)}
@@ -32,7 +32,7 @@ SAYS = {
     "wall_colour": r"white|grey|brown|paint|\bred\b", "lining_colour": r"white|grey|brown|paint", "wall_pattern": r"plank|board|log|post|beam", "tall": r"small|low|high|large|claustrophobic",
     "state": r"kept|clean|tidy|neat|comfortabl|worn|\bold\b|sagging|crumbled|disrepair|chewed|\bdirty\b|\brot(ted)?\b|abandoned|run-down|dilapidated|\bdecay\b|\bdusty\b|\bcracks\b|\bcracked\b",
     "hearth": r"fireplace|hearth|chimney", "shelves": r"shel(f|ves)|cabinet|pantry", "beams": r"\bbeams?\b|\brafters\b|\broof timbers\b",
-    "body": r"\bsmall\b|\blength\b|\bnarrow\b|\btiny\b|\blittle\b", "door": r"door", "shutters": r"shutter|simple|sparse", "roof_broken": r"roof.*damaged|\bholes?\b",
+    "body": r"\bsmall\b|\blength\b|\bnarrow\b|\btiny\b|\blittle\b", "size": r"\bsmall\b|\blength\b|\btiny\b|\blittle\b", "door": r"door", "shutters": r"shutter|simple|sparse", "roof_broken": r"roof.*damaged|\bholes?\b",
 }
 COUNT_OF = {"no": 0, "a": 1, "one": 1, "two": 2, "three": 3, "four": 4}
 WINDOWS_COUNTED = re.compile(r"\b(no|a|one|two|three|four)\b(?: small| large| narrow| little| round)? windows?\b")
@@ -95,7 +95,7 @@ class Refusals(unittest.TestCase):
         rooms = {room: {"rooms": {room: []}} for room in whole_plan.forms()}
         rooms[self.ROOM]["rooms"]["a stranger"] = []
         with self.assertRaisesRegex(whole_houses.NoHouse, "a stranger"):
-            whole_houses.Site(rooms, [], {})
+            whole_houses.Site(rooms, [], {}, {})
 
     def test_a_leaf_in_a_doorway_said_to_be_empty_is_refused(self):
         with self.assertRaisesRegex(whole_plan.NoPlan, "nothing hangs"):
@@ -163,10 +163,15 @@ class WholeHouses(unittest.TestCase):
                 self.assertEqual(sum(form["windows"]["is"].values()), COUNT_OF[said[1]])
 
     def test_the_homes_made_smaller_are_all_made_smaller_alike(self):
-        kinds = whole_plan.rule("windows")["kinds"]
-        homes = [form for form in whole_plan.forms().values() if "body" in form and form["kind"]["is"] in kinds and form.get("windows", {}).get("is") != {}]
+        forms = whole_plan.forms()
+        homes = [room for room, form in forms.items() if "size" in form and any(row["part"] == "blind_glass" for row in self.plans[room]["miniature_ground"])]
         self.assertGreater(len(homes), 1)
-        self.assertEqual(len({(json.dumps(form["body"]["is"], sort_keys=True), form["body"].get("ours")) for form in homes}), 1)
+        self.assertEqual(len({tuple(self.plans[room]["body"]) for room in homes}), 1)
+
+    def test_the_tiny_shack_at_its_old_floor_is_refused(self):
+        site, room = whole_houses.from_bake(), "14358"
+        with self.assertRaisesRegex(whole_houses.NoHouse, "below the least"):
+            site.size_of(room, {**whole_plan.forms()[room], "body": {"is": whole_size.square(4.6)._asdict(), "words": "this tiny shack"}})
 
     def test_the_land_beside_every_small_house_is_in_the_baked_rim(self):
         small = [row for row in self.rows if self.plans[row["rooms"][0]].get("small")]
@@ -440,7 +445,7 @@ class WholeHouses(unittest.TestCase):
         forms = whole_plan.forms()
         looks = {}
         for form in forms.values():
-            looks.setdefault(form["kind"]["is"], set()).add((whole_plan.choice(form, "roof_form"), whole_plan.choice(form, "door"), "body" in form, CELL_EDGE in whole_plan.choice(form, "body", {}).values()))
+            looks.setdefault(form["kind"]["is"], set()).add((whole_plan.choice(form, "roof_form"), whole_plan.choice(form, "door"), whole_plan.small(form), CELL_EDGE in whole_plan.choice(form, "body", {}).values()))
         for kind in ("shed", "shack", "stable", "barn", "farmhouse"):
             others = set().union(*(looks[other] for other in looks if other != kind))
             with self.subTest(kind=kind):
