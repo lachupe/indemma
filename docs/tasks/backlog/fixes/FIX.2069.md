@@ -14,7 +14,7 @@ implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "aa55e664-a0
 stage: "in-progress"
 branch: "fix/hidden-mouth-land-0101"
 worktree: "mume3d-bf-1549"
-stage_note: "Counted again first; brief o7-hidden"
+stage_note: "Plan (a) approved in review 372; bake half being built, brief o12-mouthland; the client half must land with it"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1549", "branch": "fix/hidden-mouth-land-0101", "started": "2026-12-31T21:10:43Z"}
 ---
 
