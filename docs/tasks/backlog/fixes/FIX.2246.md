@@ -5,7 +5,7 @@ status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"
+owner: "unassigned"
 verification: {"scenario": "The recount on the baked map finds no visible wall side, door or corner of an old kit"}
 topic_plan: "self"
 fast_check: "tests/test_retired_kits.py"
@@ -13,10 +13,6 @@ deep_check: "storage/topics/old-kits-1229/census.py on the baked world"
 track: "House kit track"
 landed: "a47be53f51d9 2026-12-30"
 implementers: ["bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
-stage: "in-progress"
-branch: "fix/2246-hewn-vote-1230"
-worktree: "mume3d-hk-hewn"
-assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "machine": "archalpha", "worktree": "mume3d-hk-hewn", "branch": "fix/2246-hewn-vote-1230", "started": "2026-12-31T00:02:54Z"}
 ---
 
 # FIX.2246 — Retire the old wall kits where a kit is chosen: every people and material resolves to house parts, no place falls back to assets/wallkits
