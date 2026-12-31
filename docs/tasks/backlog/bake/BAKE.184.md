@@ -73,3 +73,7 @@ The landing e741f3eda2f3 names it in a `Fixes:` trailer, but its rooms (106063) 
 ## Audit 2026-12-30
 
 Done by 8ca388a140: the stamp hashes the exact window that was read. <storage>/bake-improve-1230/audit/E.md
+
+## Closing reason 2026-12-31
+
+On main: 8ca388a140.
