@@ -545,7 +545,7 @@ class BesideAndUnderTheBuilt(unittest.TestCase):
             v, tri = mesh.grid_mesh(X, Y, np.zeros(X.shape), np.ones(X.shape, bool), True)
             whole = {"floor": (v, mesh.normals(v, tri), tri)}
             box = (-2.6, -1.0, -past, 1.0)
-            cut = ways.cut_shafts(whole, [box])
+            cut = ways.cut_shafts(whole, [box], stops=[built(9, 0, 0)])
             side = np.abs(v[:, 0]) < 1e-9
             self.assertTrue(np.allclose(cut["floor"][0][side], v[side]), "%s short of the side" % past)
             parts = ways.lined(cut, cut, whole, [box], "down")

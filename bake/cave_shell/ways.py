@@ -486,16 +486,17 @@ def reaches_in(corners_x, corners_y, rects):
     return out
 
 
-def cut_shafts(parts, rects, cut=CUT_PARTS):
+def cut_shafts(parts, rects, cut=CUT_PARTS, stops=()):
     """`parts` with `cut` (CUT_PARTS: a way down's) opened over each of `rects`' openings (opening_field() < 0): every triangle with a corner
     inside, or any point of it (reaches_in()), goes, and every corner the opening's new edge runs through in PULLED_PARTS is drawn onto its
     outline (mesh.onto_line()), so the hole's edge seen from inside is the opening's own round line, never the grid's; the rim and the cap
     over the rock keep their cut triangles whole, never dragged across the hollow onto a line at the floor. A triangle over an opening's
     middle goes too, so the middle is always bare: no part keeps a triangle over any of the opening. A point moves as one: every part's
-    copy of a drawn corner (the same point on the file's grid, pack.QUANTUM) moves with it, so a seam between two parts never opens."""
+    copy of a drawn corner (the same point on the file's grid, pack.QUANTUM) moves with it, so a seam between two parts never opens. No corner
+    on the shell's edge at one of `stops` is drawn (open_points())."""
     if not rects:
         return parts
-    out, pulled, held = {}, set(), open_points(parts)
+    out, pulled, held = {}, set(), open_points(parts, stops)
     for name, (v, n, tri) in parts.items():
         if name in cut and len(tri):
             px, py = v[:, 0], -v[:, 2]
@@ -519,12 +520,12 @@ def cut_shafts(parts, rects, cut=CUT_PARTS):
     return drawn_onto(out, pulled - held, lambda x, y: openings_field(x, y, rects))
 
 
-def open_points(parts):
-    """The points (point_keys()) on the edges of `parts`, welded on the file's grid, that one triangle alone uses: where the shell ends on a
-    built room's side or a void's column. No cut draws such a point off the side it ends on."""
+def open_points(parts, stops):
+    """The points (point_keys()) on the edges of `parts`, welded on the file's grid, that one triangle alone uses and that stand on the
+    rectangle of one of `stops` (rooms the shell stops at: built ones and voids): no cut draws such a point off the side it ends on."""
     from bake.tiles import pack
     some = [(v, np.asarray(tri).reshape(-1, 3)) for v, _n, tri in parts.values() if len(tri)]
-    if not some:
+    if not some or not stops:
         return set()
     v = np.concatenate([v for v, _t in some])
     at = np.cumsum([0] + [len(v) for v, _t in some])
@@ -533,7 +534,8 @@ def open_points(parts):
     t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 2] != t[:, 0])]
     edges = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), axis=1)
     lone, _first, _back, count = distinct(edges)
-    return point_keys(v[first[np.unique(lone[count == 1])]])
+    ends = v[first[np.unique(lone[count == 1])]]
+    return point_keys(ends[np.logical_or.reduce([on_side(ends, o) for o in stops])])
 
 
 def point_keys(points):
@@ -712,7 +714,7 @@ def lined(parts, cut, whole, rects, direction, skies=(), voids=()):
     out = dict(parts)
     for i, loops in sorted(rim_loops(whole, cut, RIMMED[direction], rects).items()):
         for loop, closed in loops:
-            shut = closed or direction == "up" or not any(on_side(loop[[0, -1]], o) for o in voids)
+            shut = closed or direction == "up" or not any(on_side(loop[[0, -1]], o).any() for o in voids)
             for name, (v, tri) in lining(loop, rects[i], direction, shut).items():
                 if name == "walls":
                     name = packing.LINING_PARTS[direction]
@@ -726,11 +728,11 @@ def lined(parts, cut, whole, rects, direction, skies=(), voids=()):
 
 
 def on_side(points, room):
-    """Whether any of `points` ((N, 3)) stands within mesh.DECLARED_NEAR of `room`'s rectangle."""
+    """Which of `points` ((N, 3)) stand within mesh.DECLARED_NEAR of `room`'s rectangle."""
     from bake.cave_shell import mesh
     (cx, cy), (hx, hy) = room.centre, room.half
     off = np.maximum(np.abs(points[:, 0] - cx) - hx, np.abs(-points[:, 2] - cy) - hy)
-    return bool((off <= mesh.DECLARED_NEAR).any())
+    return off <= mesh.DECLARED_NEAR
 
 
 def without_flaps(parts):
@@ -764,7 +766,8 @@ def opened(whole, place, storey):
     shown = up_boxes(place, storey)
     skies = {i for i, (k, _box) in enumerate(shown) if shows_sky(place, k)}
     ups = [box for _k, box in shown] + [d.hole_box() for d in place.domes if d.storey == storey and d.hole]
-    parts = cut_shafts(cut_shafts(whole, downs), ups, CEILING_PARTS)
+    stops = [o for o in place.rooms.values() if o.storey == storey and not o.shell] + list(place.voids)
+    parts = cut_shafts(cut_shafts(whole, downs, stops=stops), ups, CEILING_PARTS, stops)
     return without_flaps(lined(lined(parts, parts, whole, downs, "down", voids=place.voids), parts, whole, ups, "up", skies))
 
 
