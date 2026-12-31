@@ -63,3 +63,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: stand-in row for the carved leaf before landing; bake edges; then look at 3769 north and 3773 south
 - source: <storage>/topics/town-reports-1231/REVIEW-doors.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Stand-in rows in
+
+Both leaves' rows are on integration/town-bake-1231 @ 0f26462076e90a62c9f84feaf513248907f6929a, which joins the Fornost objects, the found doors and Small Cove for the next planned bake. 467 Python tests pass there; the smokes have not run.
