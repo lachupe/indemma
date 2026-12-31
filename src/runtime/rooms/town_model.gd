@@ -1,16 +1,28 @@
 class_name TownModel
 extends RefCounted
 
+# The ruins round a model on one footprint (PortalIcon, a hand's `model_ruins`): a broken ring of wall, a few roofless
+# houses and rubble. Everything comes from the space's seed, so a ruin keeps its breaks in every build.
+
+## How far in from the footprint's edge the wall stands, how tall it is and how thick.
 const WALL_INSET: float = 1.0
 const WALL_HIGH: float = 1.7
 const WALL_THICK: float = 0.5
+## A ruin's ring (ruins()): the share of its stretches still standing, and how many roofless houses stand in it.
 const RUIN_STANDING: float = 0.6
 const RUIN_HOUSES: int = 3
+## A house: its walls' height, and the least and most a house is across.
 const HOUSE_HIGH: float = 1.25
 const HOUSE_SIZE := Vector2(1.5, 2.5)
+## What the walls and the houses are, before the palette of the room it stands by.
 const WALL_STONE := Color(0.74, 0.72, 0.67)
 const PLASTER: Array[Color] = [Color(0.86, 0.82, 0.72), Color(0.78, 0.72, 0.62), Color(0.7, 0.62, 0.5), Color(0.83, 0.8, 0.74)]
 
+## The parts of a ruin round a model on a footprint `across` wide and `deep` deep (PortalIcon, a hand's `model_ruins`):
+## the broken ring of an old curtain wall a little in from the footprint's edge, standing to a share of its height in
+## stretches with gaps between, a few roofless house shells inside it and rubble at their feet; the middle left clear
+## for the model. Fornost's Old Castle on its hill with the ruins round it (the user, 2026-10-30: "granite hill, ruined
+## castle on it, ruins around"). Its seed keeps the same breaks in every build. [mesh, material, label] each.
 static func ruins(across: float, deep: float, look: Dictionary, seed: String, clear: float) -> Array[Array]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = ("ruins:" + seed).hash()
@@ -36,6 +48,7 @@ static func ruins(across: float, deep: float, look: Dictionary, seed: String, cl
 			else:
 				rubble(stone, out * out_by + along * (x + length * 0.5), length, rng)
 			x += length + rng.randf_range(0.0, 0.6)
+	# Roofless houses between the ring and the clear middle.
 	var placed: int = 0
 	var tries: int = 0
 	while placed < RUIN_HOUSES and tries < 40:
