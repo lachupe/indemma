@@ -415,6 +415,8 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
   in a patch takes its level from `heights_hand.json`; a dry room's stand there shrinks to the points the patch
   does not hold, and a bridge, a gem's bed and the core of a front stair keep their own plates. A gem's bed that stands on a
   patch needs room to its neighbour's: where the drop to the next bed is steeper than `socket_fit.CUT_GRADE`, its rim is cut as a cliff.
+  A doorway's threshold and a waymark's pad on a patch are laid after it and win: the patch must already lie as they leave it
+  (`tests/test_laid_ground.py` Doorways runs both over every patch before a bake).
 - **Peaks**: the land without a room round a room named as a peak is let down below that room, first on the coarse land (5h, about 1 s),
   then on the mountain's crags (5, about 1 s on every run, over the whole mid grid because a cut crosses the blocks); at most 12 units
   together (`bake/shared/summit_land.py`, MAPEDIT.1159).
