@@ -565,6 +565,7 @@ func run() -> void:
 		reached_path(label, FISSURE)
 	app.navigator.confirm_room(BRIDGE)
 	await walk_low()
+	await settle_scene()
 	await rebuilt_deck(BRIDGE, deck)
 	print("PASS: under the Nen-i-Sul bridge: the deck seen through without shadows, the swimmer floating, the way up onto the deck and the road across it" if not failed else "FAIL: under the bridge")
 	end_test(1 if failed else 0)
