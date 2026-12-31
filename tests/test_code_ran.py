@@ -781,8 +781,6 @@ STATE_NOT_MEMOS = {
     ("bake/surface/cover_field.py", "SOLVING"): "the window handed to the tile jobs",
     ("bake/side_pieces/side_kits.py", "LOOKS"): "the look rows of one run",
     ("bake/side_pieces/side_kits.py", "TABLE"): "the kit table of the edge file in hand",
-    ("bake/layout_py/map_layout.py", "WATER_TERRAIN"): "the names of the water terrains; the module's body reads the same table at import, so every record holds it",
-    ("bake/floor_pictures/produce.py", "_PICTURES"): "the drawer of the floor pictures; filled only in a worker forked for step 8u, so its record holds all it read",
     ("bake/side_pieces/side_kits.py", "_BOXES"): "the boxes this run read, for side_keys.Memo.finish(); no reader answers from it",
     ("bake/side_pieces/side_kits.py", "_SHORT"): "the shortfalls this run read, for side_keys.Memo.finish(); no reader answers from it",
     ("bake/planes/building_size.py", "BOUNDS"): "the sizes this run read, for side_keys.Memo.finish(); no reader answers from it",
