@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "From 13375 and 13380 the banks lie at the rooms' own level with no dark gap; ground_field_smoke passes on bake1231b's world"}
+topic_plan: "self"
+fast_check: "bank_storey_smoke, ground_field_smoke"
+deep_check: "town_hillside_smoke, storeys_below_smoke, upper_storey_town_smoke, graded_hall_smoke"
 ---
 
 # FIX.2475 — Ost-in-Edhil: the ground round an open upper room is drawn at the lowest storey, 9 m too low
