@@ -79,3 +79,7 @@ Branch fix/door-ground-bake-1231 @ c0da6aa0be, landing gate passed (34 python mo
 - check: test_small_seats.py
 - source: <storage>/topics/bugfixing-1230/review-329.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Note 2026-12-31
+
+2026-12-31: package bake1231b stopped at 7s on 9601 west. The cuts before knobs are written into mouth_seats 'laid', which the side pass reads as a mouth's footprint: 30 sides lost their wall pieces. Cured in the side pass by fix/knob-cut-wall-1231 @ fd09005617. Rest for the next bake: bake/planes/face_kinds.py mouth_sides() gives those 30 sides the mouth's rock tint too; better a key of their own for the cuts in small_seats.seat_knobs().
