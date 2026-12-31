@@ -21,6 +21,7 @@ const BLOSSOM_AT: Array[Vector2] = [Vector2(869, 5), Vector2(869, 295)]
 const OUTLINE: Array[Vector2] = [Vector2(-0.88, 0.2), Vector2(-1.0, 0.45), Vector2(-0.99, 0.74), Vector2(-0.84, 0.96),
 	Vector2(-0.48, 1.09), Vector2(0.0, 1.13), Vector2(0.48, 1.09), Vector2(0.84, 0.96), Vector2(0.99, 0.74),
 	Vector2(1.0, 0.45), Vector2(0.88, 0.2)]
+const FOOT := Vector2(0.78, 0.28)
 const STATION := 0.16
 const SPRAYS := 900
 const END_SPRAYS := 22
@@ -59,9 +60,7 @@ class Growth extends RefCounted:
 
 static func build(deck: Node3D, drop: float = Grid.LEVEL_HEIGHT) -> void:
 	var road := SurfaceTool.new()
-	var border := SurfaceTool.new()
-	for tool: SurfaceTool in [road, border]:
-		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	road.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var path: Array[Vector3] = []
 	var edges: Array[Vector3] = []
 	for i: int in 4:
@@ -79,20 +78,15 @@ static func build(deck: Node3D, drop: float = Grid.LEVEL_HEIGHT) -> void:
 	for i: int in path.size() - 1:
 		var a := path[i]
 		var b := path[i + 1]
-		var left := edges[i]
-		var right := edges[i + 1]
+		var under := LEAF - GardenCrossing.EDGE * 0.5 / UNIT
+		var left := edges[i] + edges[i].normalized() * under
+		var right := edges[i + 1] + edges[i + 1].normalized() * under
 		var caps := int(i == path.size() - 2) - int(i == 0)
 		ribbon(road, a, b, left, right, -GardenCrossing.SLAB / UNIT, 0.0, caps)
-		for side: float in [-1.0, 1.0]:
-			var u := left.normalized() * (LEAF * 0.5)
-			var v := right.normalized() * (LEAF * 0.5)
-			var start := a + (left + u) * side
-			var end := b + (right + v) * side
-			ribbon(border, start, end, u, v, -GardenCrossing.DEEP / UNIT, 0.22, caps)
 	deck.set_meta(ObjectBridges.WIDTH_META, 1.2)
 	deck.set_meta(ObjectBridges.RECT_META, Rect2(ELBOW * LENGTH_SCALE, -0.6, (LANDING - ELBOW) * LENGTH_SCALE, 1.2))
 	Span.add(deck, Span.ROAD_NODE, road, HouseScans.shared_for(GardenCrossing.STONE, GardenCrossing.WHITE, Palette.HOUSE_WALL))
-	Span.add(deck, "Edging", border, HouseScans.shared_for(GardenCrossing.STONE, GardenCrossing.WHITE, Palette.HOUSE_WALL))
+	edge_with_coping(deck, path, edges)
 	carry(deck, drop)
 	var body := Growth.new()
 	var leaves := Growth.new()
@@ -104,8 +98,28 @@ static func build(deck: Node3D, drop: float = Grid.LEVEL_HEIGHT) -> void:
 			line.append(scaled(path[i] + (edges[i] + u) * side))
 			half.append(scaled(u) * side)
 		grow_body(body, line, half)
+		grow_foot(body, line, half)
 		grow_leaves(leaves, line, half)
 	plant(deck, body, leaves)
+
+static func edge_with_coping(deck: Node3D, path: Array[Vector3], edges: Array[Vector3]) -> void:
+	var tool := GardenCrossing.started()
+	var inset := GardenCrossing.EDGE * 0.5
+	for side: float in [-1.0, 1.0]:
+		var line: Array[PackedVector3Array] = []
+		for i: int in path.size():
+			var out := edges[i].normalized()
+			line.append(GardenCrossing.coping((path[i] + edges[i] * side) * UNIT + out * side * (LEAF * UNIT - inset), out, -GardenCrossing.DEEP, GardenCrossing.COPING))
+		GardenCrossing.loft(tool, line)
+		for end: int in 2:
+			var out := edges[-end].normalized()
+			var along := (path[1] - path[0] if end == 0 else path[-2] - path[-1]).normalized()
+			var brim := (path[-end] + edges[-end] * side) * UNIT + along * inset
+			var across: Array[PackedVector3Array] = []
+			for reach: float in [0.0, LEAF * UNIT - GardenCrossing.EDGE]:
+				across.append(GardenCrossing.coping(brim + out * side * reach, along, -GardenCrossing.DEEP, GardenCrossing.COPING))
+			GardenCrossing.loft(tool, across)
+	GardenCrossing.stand(deck, "Edging", tool, GardenCrossing.shape_of(METRES))
 
 static func bend_at(x: float) -> float:
 	var t := inverse_lerp(ELBOW + RADIUS, LANDING, x)
@@ -221,6 +235,19 @@ static func grow_body(body: Growth, line: PackedVector3Array, half: PackedVector
 			body.colours.append(body.colours[first + end * stations * ring + k])
 			if k > 1:
 				body.face(from, from + k - 1, from + k)
+
+static func grow_foot(body: Growth, line: PackedVector3Array, half: PackedVector3Array) -> void:
+	for face_: float in [-1.0, 1.0]:
+		var first := body.points.size()
+		for i: int in line.size():
+			for height: float in [0.0, FOOT.y]:
+				body.points.append(line[i] + half[i] * (FOOT.x * face_) + Vector3.UP * height)
+				body.normals.append(half[i].normalized() * face_)
+				body.colours.append(Color(SHADE))
+			if i > 0:
+				var now := first + i * 2
+				body.face(now - 2, now, now + 1)
+				body.face(now - 2, now + 1, now - 1)
 
 static func grow_leaves(leaves: Growth, line: PackedVector3Array, half: PackedVector3Array) -> void:
 	var length := length_of(line)

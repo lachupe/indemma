@@ -340,7 +340,7 @@ static func face(tool: SurfaceTool, corners: Array[Vector3], toward: Vector3) ->
 		tool.set_normal(normal)
 		tool.add_vertex(corners[index])
 
-static func flower_box(clay: SurfaceTool, body: Bridge.Growth, leaves: Bridge.Growth, at: Vector3, along: Vector3, seed: int) -> void:
+static func flower_box(clay: SurfaceTool, body: Bridge.Growth, leaves: Bridge.Growth, at: Vector3, along: Vector3, lot: int) -> void:
 	var across := along.cross(Vector3.UP)
 	var ends: Array[PackedVector3Array] = []
 	for end: float in [-1.0, 1.0]:
@@ -365,8 +365,8 @@ static func flower_box(clay: SurfaceTool, body: Bridge.Growth, leaves: Bridge.Gr
 			body.face(first + end * 5, first + end * 5 + k, first + end * 5 + k + 1)
 	for i: int in HERBS + BLOOMS:
 		var bloom := i >= HERBS
-		var spread := fposmod((i + seed * 5) * Bridge.GOLDEN, 1.0) - 0.5
-		var chance := fposmod((i + seed * 3) * Bridge.PLASTIC, 1.0) * 2.0 - 1.0
+		var spread := fposmod((i + lot * 5) * Bridge.GOLDEN, 1.0) - 0.5
+		var chance := fposmod((i + lot * 3) * Bridge.PLASTIC, 1.0) * 2.0 - 1.0
 		var normal := (Vector3.UP * 0.8 + across * chance + along * spread * 0.5).normalized()
 		var spot := top + along * (BOX.x * 0.9 * spread) + across * (BOX.z * 0.42 * chance) + Vector3.UP * (0.08 * (1.0 - absf(chance)))
 		if bloom:

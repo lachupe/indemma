@@ -168,6 +168,16 @@ func curve() -> void:
 			blocking += 1
 	check(absf(lowest + 4.6) < 0.01, "The curve's supports reach the ground: %.2f" % lowest)
 	check(blocking == 0, "None of them stands in the garden below: %d corners" % blocking)
+	var edge := surfaces(deck, Bridge.METRES, ["Edging"])
+	var outer := Bridge.WALK + Bridge.LEAF
+	for side: float in [-1.0, 1.0]:
+		for i: int in 5:
+			var z := lerpf(Bridge.WEST * Bridge.UNIT + 0.2, -Bridge.RADIUS * Bridge.UNIT, i / 4.0)
+			var at := Vector3((Bridge.ELBOW + outer * side) * Bridge.UNIT, 0.0, z)
+			var brim := top_at(edge, at - Vector3.RIGHT * side * GardenCrossing.EDGE * 0.5, -0.5, 1.0)
+			check(absf(brim - GardenCrossing.COPING) < 0.005, "The curve has the arch's coping, no higher: %.3f" % brim)
+			check(top_at(edge, at - Vector3.RIGHT * side * (GardenCrossing.EDGE + 0.02), -0.5, 1.0) == -INF, "and no wider, at %.2f" % z)
+	check(triangles_of(deck) <= 11400, "The curve stays within its triangles: %d" % triangles_of(deck))
 	var walked := surfaces(deck, Bridge.METRES, ["Supports"])
 	for i: int in 30:
 		var x := lerpf(Bridge.ELBOW + Bridge.RADIUS, Bridge.LANDING, i / 29.0)
