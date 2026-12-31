@@ -5,12 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"test": "tests/test_code_ran.py holds that neither module global is left"}
 topic_plan: "self"
 fast_check: "tests/test_code_ran.py"
 deep_check: "landing gate, then the bake writes the same bytes"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/store-finite-bake-1231"
+worktree: "mume3d-bf-964"
+stage_note: "D3: built on integration/bake-1231, for the bake after today's"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/store-finite-bake-1231", "started": "2026-12-31T08:49:33Z"}
 ---
 
 # FIX.2395 — Two values the bake keeps in module globals become memos when their files change anyway (map_layout WATER_TERRAIN, produce _PICTURES)
