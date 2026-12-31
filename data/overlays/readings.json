@@ -10696,6 +10696,18 @@
 				{"prop": "trough", "pieces": ["decor_trough_wooden"], "anchor": "floor", "at": [5.93, 3.69], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"each and every one with their own water trough\": the trough of a box in the east row. Undo: drop this line"}
 			]
 		},
+		"mume:7891355": {
+			"sky": "roofed",
+			"environment": "interior",
+			"curated": true,
+			"note": "by hand: FEAT.930 (2026-12-31), A Farmer's Hut (101801): the field in front of this cabin and the rack close to its ceiling describe a roofed hut. Its north door still opens to the potato patch. Undo: drop this entry and refresh found",
+			"add": [
+				{"prop": "bread_oven@west", "origin": "hand", "evidence": "by hand: FEAT.930 (101801): \"the crude stone oven that sits in one of the corners. There is no fire in the oven right now\". The western side is our choice. Undo: drop this line"},
+				{"prop": "table@south", "origin": "hand", "evidence": "by hand: FEAT.930 (101801): \"A wooden table and a pair of benches, carved out of huge logs, stands near the back wall.\" South faces the way in. The house places both benches by this table. Undo: drop this line"},
+				{"prop": "torch@south", "origin": "hand", "evidence": "by hand: FEAT.930 (101801): \"A piece of bark attached to a metal holder is burning above the table\". A wall torch represents the burning bark. Undo: drop this line"},
+				{"prop": "shelf@east", "origin": "hand", "evidence": "by hand: FEAT.930 (101801): \"There is a rack close to the ceiling, possibly meant to store food or supplies.\" A storage shelf on the east wall is our choice. Undo: drop this line"}
+			]
+		},
 		"mume:8488284": {
 			"sky": "roofed",
 			"environment": "interior",

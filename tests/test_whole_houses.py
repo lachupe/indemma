@@ -11,7 +11,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
-from bake.shared import outer_crowns  # noqa: E402
+from bake.shared import manifest, outer_crowns  # noqa: E402
 from bake.tools import place_walls_census  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 from tools import house_drawers  # noqa: E402
@@ -79,8 +79,19 @@ def plan_ridge(form: dict, room: str, sides: list[dict]) -> str:
     return whole_plan.ridge_of(form, (shown or kept)[0].side)
 
 
+def roof_pending(asked: str | None, seen: str, baked: str, current: str) -> bool:
+    return asked == "roofed" and seen in ("open", "underground") and bool(re.fullmatch("[0-9a-f]{64}", baked)) and baked != current
+
+
 class Refusals(unittest.TestCase):
     ROOM = next(iter(whole_plan.forms()))
+
+    def test_a_roof_waits_only_for_a_world_baked_before_the_reading(self):
+        for seen in ("open", "underground"):
+            self.assertTrue(roof_pending("roofed", seen, "a" * 64, "b" * 64))
+            self.assertFalse(roof_pending("roofed", seen, "b" * 64, "b" * 64))
+            self.assertFalse(roof_pending("roofed", seen, "", "b" * 64))
+            self.assertFalse(roof_pending(None, seen, "a" * 64, "b" * 64))
 
     def way(self, side: str, **more) -> dict:
         return {"faces": {"a": {"room": self.ROOM, "dir": side, "exit": True, "window": {"at": [0.0, 8.0], "width": 2.0, "height": 2.7}} | more}, "leaf": {"kind": "none"}}
@@ -138,6 +149,10 @@ class WholeHouses(unittest.TestCase):
         cls.sides = list(way_records.read_sides(way_records.path_in(laid_town.WORLD)).values())
         cls.world = house_drawers.Baked(str(laid_town.WORLD.parents[1]))
         cls.frames = cls.world.plain_frames
+        readings = "data/overlays/readings.json"
+        cls.stated = json.loads((ROOT / readings).read_text(encoding="utf-8"))["rooms"]
+        cls.baked_readings = json.loads((laid_town.WORLD / "manifest.json").read_text(encoding="utf-8"))["inputs"].get(readings, "")
+        cls.current_readings = manifest.file_sha(ROOT / readings)
 
     def test_the_stored_houses_are_what_the_baked_world_and_the_words_ask_for(self):
         self.assertEqual(whole_houses.stale(whole_houses.from_bake().files()), [], "python3 -m tools.house_lab.whole_houses")
@@ -189,9 +204,8 @@ class WholeHouses(unittest.TestCase):
                 self.assertTrue(made["is"] and made["ours"])
 
     def roof_to_come(self, room: str) -> bool:
-        stated = json.loads((ROOT / "data" / "overlays" / "readings.json").read_text(encoding="utf-8"))["rooms"]
-        said = stated.get(whole_plan.forms()[room]["key"], {}).get("sky")
-        return said == "roofed" and self.world.rooms[room]["sky"] == "open"
+        said = self.stated.get(whole_plan.forms()[room]["key"], {}).get("sky")
+        return roof_pending(said, self.world.rooms[room]["sky"], self.baked_readings, self.current_readings)
 
     def test_a_house_fills_one_roofed_room_and_nothing_else_draws_it(self):
         others = [self.world.bree, self.world.fornost, self.world.room_crowns, self.world.towers]
