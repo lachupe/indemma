@@ -118,7 +118,6 @@ class Baked:
         self.lanes = self.read(os.path.join(kit, "street_widths.json"))
         self.standing = self.read(os.path.join(kit, "standing.json"))
         head, record = walls.read_pieces(os.path.join(world, "side_pieces.bin"))
-        self.ring = head["ring_houses"]
         self.pieces = collections.Counter(str(head["meshes"][at]) for at in record["mesh"])
 
     @functools.cached_property
@@ -402,7 +401,7 @@ def stay_reason(world, icon, rooms, people):
 
 
 def streets(world):
-    found = [{"drawer": "kit_street", "place": key} for key in list(world.ring) + list(world.plots)]
+    found = [{"drawer": "kit_street", "place": key} for key in world.plots]
     found += [{"drawer": "kit_street", "place": room + ":" + side} for room, lane in world.lanes.items() for side in lane.get("fronts") or {}]
     found += [{"drawer": "standing", "place": path} for path in world.standing]
     for room, facts in world.rooms.items():

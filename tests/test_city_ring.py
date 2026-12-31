@@ -9,6 +9,7 @@ import math
 import os
 import re
 import struct
+import tempfile
 import unittest
 from collections import Counter
 from itertools import pairwise
@@ -20,7 +21,7 @@ import numpy as np
 
 from bake.edges.step import kit_table
 from bake.inputs import gate_assembly, town_ring
-from bake.shared import surface_rank
+from bake.shared import paths, surface_rank
 from bake.side_pieces import city_ring as ring
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -140,10 +141,27 @@ class RingHouses(unittest.TestCase):
     def test_the_planned_houses_of_a_town_come_from_the_plots(self):
         with open(os.path.join(ROOT, ring.STREET_PLOTS), encoding="utf-8") as handle:
             plots = json.load(handle)
-        shallow = [plot for plot in plots.values() if plot["frame"] == "space:tharbad" and plot.get("depth_m", ring.CELL) == ring.CELL]
-        houses = ring.planned_houses({"ring": {"town": {"any": "space:tharbad"}}})
-        self.assertEqual(sorted(side for _, side in houses), sorted(plot["side"] for plot in shallow))
-        self.assertEqual(ring.planned_houses({"ring": {"town": {"any": "space:nowhere"}}}), [])
+        table = ring.street_plots(paths.map_path())
+        shallow = [(plot["side"], plot["frame"]) for plot in plots.values() if plot.get("depth_m", ring.CELL) == ring.CELL]
+        self.assertEqual(sorted((side, frame) for _, side, frame in table), sorted(shallow))
+        world = {"street_plots": table, "ring": {"town": {"any": "space:tharbad"}}}
+        self.assertEqual(ring.planned_houses(world), [(room, side) for room, side, frame in table if frame == "space:tharbad"])
+        self.assertTrue(ring.planned_houses(world))
+        self.assertEqual(ring.planned_houses({**world, "ring": {"town": {"any": "space:nowhere"}}}), [])
+
+    def test_how_a_planned_house_looks_changes_nothing_the_sides_are_laid_from(self):
+        with open(os.path.join(ROOT, ring.STREET_PLOTS), encoding="utf-8") as handle:
+            plots = json.load(handle)
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "plots.json")
+
+            def table(change):
+                with open(path, "w", encoding="utf-8") as handle:
+                    json.dump({key: {**plot, **change} for key, plot in plots.items()}, handle)
+                return ring.street_plots(paths.map_path(), path)
+            self.assertEqual(table({}), ring.street_plots(paths.map_path()))
+            self.assertEqual(table({"design": "another", "fill": True, "request": "X.1"}), table({}))
+            self.assertNotEqual(table({"side": "up"}), table({}))
 
 
 class Outline(unittest.TestCase):

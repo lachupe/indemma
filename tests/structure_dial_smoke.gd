@@ -614,7 +614,7 @@ func paving_under_stone_only() -> void:
 	var holder := Node3D.new()
 	for kind: String in ["", "stone", "palisade", "fence", "low_wall"]:
 		pieces.set(&"ring_rows", {} if kind.is_empty() else {RingSide.EDGE: [kind, "", false, true, "", ""]})
-		var apron := SideKitDraw.new().pave_wall(town, RingSide.EDGE, Vector4i(1, 0, 0, 0), run, holder, "", [], pieces)
+		var apron := SideKitDraw.new().pave_wall(town, RingSide.EDGE, Vector4i(1, 0, 0, 0), run, holder, [], pieces)
 		check_eq(apron.has_volume(), kind in ["", "stone"], "Only masonry standing out of a room is paved up to, not a ring side of kind '%s'" % kind)
 	holder.free()
 
