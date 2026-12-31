@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 31 Dec: found by Bugfixing on a picture of main 2081f0838b taken for FIX.2433 (storage/topics/bugfixing-1230/t2433-zoom.jpg, camera of that ticket). Whether it was there in client 0.6.0 is open: the player's picture shows only the slab's left edge, if at all. Cause being looked for by D4.
+
+## Note 2026-12-31
+
+31 Dec: cause and cure by D4, 7c7f6d72e2 on fix/cave-shell-c-1231: the patches of two closed ways overlap and wall each other off; 49 joint patches in their place, 18 such ways before, 0 after. Needs the bake after today's (7k). Review 348 asked.
