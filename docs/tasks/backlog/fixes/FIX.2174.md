@@ -5,14 +5,20 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"test": "the patch of a hidden level way has the tiles' own ceiling at its edges"}
 worker_size: "small"
 topic_plan: "self"
-fast_check: "test_cave_shell_ways.py"
+fast_check: "test_cave_shell_overhead.py"
 deep_check: "compare the ceilings along every patch's edge over the whole map"
 requests: ["FIX.1938"]
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/cave-shell-b-1231"
+worktree: "mume3d-bf-1784"
+stage_note: "W4b"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/cave-shell-b-1231", "started": "2026-12-31T03:25:52Z"}
 ---
 
 # FIX.2174 — The patch of a hidden level cave way meets the tiles' ceiling at its edge
@@ -33,9 +39,7 @@ Fact and owner: cave.hidden_way_rock, bake/cave_shell/secrets.py
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/test_cave_shell_overhead.py`
 
 ## Decisions and evidence
 
