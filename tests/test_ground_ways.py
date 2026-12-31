@@ -418,8 +418,8 @@ class Decks(unittest.TestCase):
         self.assertTrue(ladder["pier"])
         self.assertEqual(ladder["foot"][1], 0.0)
 
-    def test_a_ladder_beside_a_bridge_model_hangs_at_the_edge_of_its_drawn_walk(self):
-        for deck, edge in (("deck", 3.5), ("116166", 0.72), ("11216", 1.28)):
+    def test_a_ladder_beside_a_bridge_model_hangs_at_the_outer_face_of_its_drawn_deck(self):
+        for deck, edge in (("deck", 3.5), ("116166", 0.72), ("11216", 1.285)):
             laid = laid_out({deck: {"cell": (0, 0, 0)}, "river": {"cell": (0, 0, 0), "under": [deck, "n", "s"]}}, height=lambda x, z: -5.0,
                             held=("river",), floors={deck: 3.0}, water={"river": 1}, levels=[float("nan"), -1.0])
             w = type("W", (), {"catalogue": Catalogue({deck: {}, "river": {}})})()
@@ -429,12 +429,12 @@ class Decks(unittest.TestCase):
             flight = deck_ends.beside_ends(laid, deck, "river", 1)
             self.assertAlmostEqual(abs(flight[0][0]), edge + 0.5 * ws.number("width"), places=5, msg=deck)
 
-    def test_the_walk_edge_of_a_turned_bridge_model_follows_its_turn(self):
+    def test_the_outer_edge_of_a_turned_bridge_model_follows_its_turn(self):
         along, out = (-1.0, 0.0, 0.0), (0.0, 0.0, -1.0)
-        near, middle, far = (deck_ends.walk_edge("5549", along, out, u) for u in (6.4, 0.0, -6.4))
-        self.assertAlmostEqual(middle, 1.72, places=2)
-        self.assertAlmostEqual(near, 1.16, places=2)
-        self.assertAlmostEqual(far, 2.28, places=2)
+        near, middle, far = (deck_ends.outer_edge("5549", along, out, u) for u in (6.4, 0.0, -6.4))
+        self.assertAlmostEqual(middle, 1.76, places=2)
+        self.assertAlmostEqual(near, 1.20, places=2)
+        self.assertAlmostEqual(far, 2.32, places=2)
 
     def test_a_deck_ladders_down_record_arrives_on_the_deck_never_in_the_air_outside_it(self):
         from bake.shared import way_shape as ws

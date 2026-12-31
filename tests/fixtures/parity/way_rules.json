@@ -1426,12 +1426,12 @@
     "head": [
      9.600000381469727,
      4.0,
-     -10.163741111755371
+     -10.197484970092773
     ],
     "foot": [
      9.600000381469727,
      0.4720001220703125,
-     -10.163741111755371
+     -10.197484970092773
     ],
     "pier": false,
     "out": [
@@ -1442,7 +1442,7 @@
     "deck": "5549"
    },
    "level": 0.5,
-   "name": "ladder beside a turned bridge model, at its walk edge",
+   "name": "ladder beside a turned bridge model, at its outer face",
    "rects": {
     "5549": [
      0,
