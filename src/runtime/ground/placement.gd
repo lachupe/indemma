@@ -168,54 +168,7 @@ const STEEP_SPAN: float = 1.5
 ## Returns the most a vertex was moved. A foot of rock (is_foot()) is left.
 static func drape(node: Node3D, pieces: Array[MeshInstance3D], ground: Callable, middle: float, limited: bool = false,
 		joined: bool = false, taken: Callable = Callable()) -> float:
-	SettlementHouses.unstand(pieces)
-	var most: float = 0.0
-	var readings: Dictionary[Vector2i, float] = {}
-	var up: Vector3 = node.basis.inverse() * Vector3.UP
-	var under: Rect2 = drape_extent(node, pieces)
-	var land: PackedFloat32Array = land_under(under, ground) if limited else PackedFloat32Array()
-	var steep: bool = span_of(land) > STEEP_SPAN
-	if not joined and limited and (steep or taken.is_valid()):
-		var spot := SettlementHouses.Footprint.new(under, land, taken)
-		var moved: float = SettlementHouses.stand(node, pieces, spot, steep) if steep or not spot.taken.is_empty() else NAN
-		if is_finite(moved):
-			node.set_meta(DRAPED, moved)
-			return moved
-	var down: float = own_ground(node, pieces)
-	var bounded: PackedFloat32Array = bounded_land(land, bend_columns(under)) if limited else PackedFloat32Array()
-	for piece: MeshInstance3D in pieces:
-		if is_foot(piece) or piece.mesh == null:
-			continue
-		var built: Mesh = piece.get_meta(DRAPED, piece.mesh)
-		piece.set_meta(DRAPED, built)
-		var to_node: Transform3D = piece.transform
-		var back: Transform3D = to_node.affine_inverse()
-		var bent := ArrayMesh.new()
-		for surface: int in range(built.get_surface_count()):
-			var arrays: Array = GpuReadback.arrays(built, surface)
-			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			for i: int in range(vertices.size()):
-				var in_node: Vector3 = to_node * vertices[i]
-				var in_parent: Vector3 = node.transform * in_node
-				var key := Vector2i(roundi(in_parent.x / DRAPE_STEP), roundi(in_parent.z / DRAPE_STEP))
-				if not readings.has(key):
-					var spot: Vector2 = Vector2(key) * DRAPE_STEP
-					var read_at: float = ground.call(Vector3(spot.x, 0.0, spot.y)) if bounded.is_empty() else bounded_at(bounded, under, spot)
-					readings[key] = read_at
-				var rise: float = readings[key] - middle - DRAPE_SINK - down
-				most = maxf(most, absf(rise))
-				vertices[i] = back * (in_node + up * rise)
-			arrays[Mesh.ARRAY_VERTEX] = vertices
-			var primitive := GpuReadback.surface_primitive(built, surface) as Mesh.PrimitiveType
-			var levels: Dictionary = GpuReadback.levels_at(built as ArrayMesh, surface) if built is ArrayMesh else {}
-			if levels.is_empty():
-				GpuReadback.add_held(bent, primitive, arrays)
-			else:
-				GpuReadback.add_surface(bent, primitive, arrays, [], levels)
-			bent.surface_set_material(surface, built.surface_get_material(surface))
-		piece.mesh = bent
-	node.set_meta(DRAPED, most)
-	return most
+	return DrapeJob.new(node, pieces, ground, middle, limited, joined, taken).now()
 
 static func drape_extent(node: Node3D, pieces: Array[MeshInstance3D]) -> Rect2:
 	var extent := Rect2()
@@ -238,10 +191,14 @@ static func land_under(under: Rect2, ground: Callable) -> PackedFloat32Array:
 	var land := PackedFloat32Array()
 	land.resize(count.x * count.y)
 	for row: int in range(count.y):
-		for column: int in range(count.x):
-			var height: float = ground.call(Vector3(under.position.x + column * BEND_CELL, 0.0, under.position.y + row * BEND_CELL))
-			land[row * count.x + column] = height
+		read_land(land, under, ground, row)
 	return land
+
+static func read_land(land: PackedFloat32Array, under: Rect2, ground: Callable, row: int) -> void:
+	var wide: int = bend_columns(under).x
+	for column: int in range(wide):
+		var height: float = ground.call(Vector3(under.position.x + column * BEND_CELL, 0.0, under.position.y + row * BEND_CELL))
+		land[row * wide + column] = height
 
 static func span_of(land: PackedFloat32Array) -> float:
 	var low: float = INF
@@ -300,15 +257,12 @@ const OWN_GROUND_SHARE: float = 0.2
 ## drape() never bends twice) in each OWN_GROUND_CELL of its footprint, and of those the one OWN_GROUND_SHARE up from the lowest, over
 ## the lowest. 0 for a model built on a flat base (a yard, a village's green); 1.1 for the Meshy Bree_Village.glb, whose plate
 ## stands over a skirt that reaches its bottom only along its back.
-static func own_ground(node: Node3D, pieces: Array[MeshInstance3D]) -> float:
+static func own_ground(placed: Transform3D, parts: Array[SettlementHouses.Part]) -> float:
 	var cells: Dictionary[Vector2i, float] = {}
-	for piece: MeshInstance3D in pieces:
-		if is_foot(piece) or piece.mesh == null:
-			continue
-		var built: Mesh = piece.get_meta(DRAPED, piece.mesh)
-		var to_parent: Transform3D = node.transform * piece.transform
-		for surface: int in range(built.get_surface_count()):
-			var surface_arrays: Array = GpuReadback.arrays(built, surface)
+	for part: SettlementHouses.Part in parts:
+		var to_parent: Transform3D = placed * part.to_node
+		for surface: Dictionary in part.surfaces:
+			var surface_arrays: Array = surface["arrays"]
 			var surface_vertices: PackedVector3Array = surface_arrays[Mesh.ARRAY_VERTEX]
 			for vertex: Vector3 in surface_vertices:
 				var at: Vector3 = to_parent * vertex

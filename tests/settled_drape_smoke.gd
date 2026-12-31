@@ -328,10 +328,11 @@ func time_standing() -> void:
 	for name: String in icons:
 		var icon: PortalIcon = icons[name]
 		var under: Rect2 = Placement.drape_extent(icon, icon.pieces)
-		var spot := SettlementHouses.Footprint.new(under, Placement.land_under(under, Callable(self, "hill")), Callable(self, "beside"))
-		var standing: Array[MeshInstance3D] = icon.pieces
+		var count: Vector2i = Placement.bend_columns(under)
+		var spot := SettlementHouses.Footprint.new(under, Placement.land_under(under, Callable(self, "hill")),
+			beside(SettlementHouses.Footprint.nodes_of(under, 0, count.y)))
 		var order: Dictionary[int, int] = {}
-		var here: SettlementHouses = SettlementHouses.gathered(standing, order)
+		var here: SettlementHouses = SettlementHouses.gathered(SettlementHouses.parts_of(icon.pieces), order)
 		if TypedRead.arr(TypedRead.dict(rows, name), "pieces").size() <= 1:
 			if icon.pieces.size() != 1:
 				continue

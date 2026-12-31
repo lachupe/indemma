@@ -229,7 +229,9 @@ these rows use are built by `tools/house_lab/outside_parts.py`. The pieces of a 
 Each is drawn from the coarsest of its own levels that lies within `MiniatureMeshes.UNSEEN` metres of the full mesh at the
 miniature's size, and the coarser levels stay for the distance. The measured distances are in `data/render/miniature_levels.json`,
 written by `python3 tools/house_lab/miniature_levels.py` after a piece or a row changes. A house of a row picks its level the same way.
-Bending an outside to the land keeps its levels (`Placement.drape()`). A village or camp whose land is too steep to bend
+Bending an outside to the land keeps its levels (`Placement.drape()`). It runs as a `DrapeJob`: the land, the taken room and
+the mesh arrays are read, the new meshes are worked out from those alone, and applying hands them to the pieces. A settlement's
+vertices take their height from the land grid (`BEND_CELL` apart); a marker or a stone ring reads the land under each. A village or camp whose land is too steep to bend
 (`STEEP_SPAN`), or on whose footprint water or another room lies (`ModelFooting.taken_round()`; the rooms its own ways come
 from do not count), is not bent (`SettlementHouses`). An installed village of one body loses its slab and stands its houses
 upright. A composed row stands every piece and poured house as built, rigid, its edge and gates with them; only its flat

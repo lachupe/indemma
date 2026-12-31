@@ -40,18 +40,22 @@ class Footprint:
 	var taken := PackedByteArray()
 	var sums := PackedInt32Array()
 
-	func _init(over: Rect2, heights: PackedFloat32Array, taken_of: Callable) -> void:
+	static func nodes_of(over: Rect2, first_row: int, rows: int) -> PackedVector3Array:
+		var wide: int = Placement.bend_columns(over).x
+		var nodes := PackedVector3Array()
+		nodes.resize(wide * rows)
+		for row: int in range(rows):
+			for column: int in range(wide):
+				nodes[row * wide + column] = Vector3(over.position.x + column * Placement.BEND_CELL, 0.0, over.position.y + (first_row + row) * Placement.BEND_CELL)
+		return nodes
+
+	func _init(over: Rect2, heights: PackedFloat32Array, marked: PackedByteArray = PackedByteArray()) -> void:
 		under = over
 		count = Placement.bend_columns(over)
 		land = heights
-		if not taken_of.is_valid():
+		if marked.is_empty():
 			return
-		var nodes := PackedVector3Array()
-		nodes.resize(count.x * count.y)
-		for row: int in range(count.y):
-			for column: int in range(count.x):
-				nodes[row * count.x + column] = Vector3(over.position.x + column * Placement.BEND_CELL, 0.0, over.position.y + row * Placement.BEND_CELL)
-		taken = taken_of.call(nodes)
+		taken = marked.duplicate()
 		sums.resize((count.x + 1) * (count.y + 1))
 		var some: bool = false
 		for row: int in range(count.y):
@@ -127,6 +131,37 @@ class Footprint:
 		return sums[inside.end.y * wide + inside.end.x] - sums[inside.position.y * wide + inside.end.x] \
 			- sums[inside.end.y * wide + inside.position.x] + sums[inside.position.y * wide + inside.position.x] > 0
 
+class Part:
+	extends RefCounted
+
+	var piece: MeshInstance3D
+	var built: Mesh
+	var to_node: Transform3D
+	var body: int = LEFT_OUT
+	var boxes_of: Dictionary = {}
+	var ranges := PackedInt32Array()
+	var box: AABB
+	var surfaces: Array[Dictionary] = []
+	var known: SettlementHouses
+	var mesh: ArrayMesh
+	var turned: bool = false
+	var turn: Transform3D
+
+	func _init(of_piece: MeshInstance3D) -> void:
+		piece = of_piece
+		built = piece.get_meta(Placement.DRAPED, piece.mesh)
+		to_node = piece.transform
+		box = built.get_aabb()
+		if piece.has_meta(SettlementHouses.BODY):
+			body = piece.get_meta(SettlementHouses.BODY)
+		if built.has_meta(SettlementHouses.BOXES):
+			boxes_of = built.get_meta(SettlementHouses.BOXES)
+		if built.has_meta(SettlementHouses.BODIES):
+			ranges = built.get_meta(SettlementHouses.BODIES)
+		if built.has_meta(SettlementHouses.SPLIT):
+			known = built.get_meta(SettlementHouses.SPLIT)
+		surfaces = SettlementHouses.read_of(built)
+
 var surfaces: Array[Dictionary] = []
 var judged: Array[AABB] = []
 var building_highs := PackedFloat32Array()
@@ -139,32 +174,27 @@ var group_of := PackedInt32Array()
 var boxes: Array[AABB] = []
 var houses: int = 0
 
-static func stand(node: Node3D, pieces: Array[MeshInstance3D], spot: Footprint, steep: bool) -> float:
-	var standing: Array[MeshInstance3D] = []
+static func stand(parts: Array[Part], placed: Transform3D, up: Vector3, spot: Footprint, steep: bool, place: String) -> float:
 	var seen: Dictionary[int, bool] = {}
-	for piece: MeshInstance3D in pieces:
-		if Placement.is_foot(piece) or piece.mesh == null:
-			continue
-		standing.append(piece)
-		for id: int in bodies_in(piece):
+	for part: Part in parts:
+		for id: int in bodies_in(part):
 			seen[id] = true
 	if seen.size() > 1:
-		return stand_composed(node, standing, spot, steep)
-	if standing.size() != 1:
+		return stand_composed(parts, placed, up, spot, steep, place)
+	if parts.size() != 1:
 		return NAN
-	var body: MeshInstance3D = standing[0]
-	var built: Mesh = body.get_meta(Placement.DRAPED, body.mesh)
-	var split: SettlementHouses = of(built, body.transform)
-	if split.houses < LEAST_HOUSES:
+	var body: Part = parts[0]
+	if body.known == null or not body.known.posed_as(body.to_node):
+		body.known = split(body.surfaces, body.to_node)
+	var found: SettlementHouses = body.known
+	if found.houses < LEAST_HOUSES:
 		return NAN
-	var here: SettlementHouses = split.seated_at(body.transform)
-	if not steep and here.score(node.transform, spot, Transform3D.IDENTITY).x == 0.0:
+	var here: SettlementHouses = found.seated_at(body.to_node)
+	if not steep and here.score(placed, spot, Transform3D.IDENTITY).x == 0.0:
 		return NAN
-	var squeeze: Transform3D = here.fitting(node.transform, spot, place_of(node))
-	var lifts: PackedFloat32Array = here.rises(node.transform, spot, squeeze)
-	var stood: ArrayMesh = split.moved(built, body.transform, lifts, node.basis.inverse() * Vector3.UP, squeeze)
-	body.set_meta(Placement.DRAPED, built)
-	body.mesh = stood
+	var squeeze: Transform3D = here.fitting(placed, spot, place)
+	var lifts: PackedFloat32Array = here.rises(placed, spot, squeeze)
+	body.mesh = found.moved(body.surfaces, body.to_node, lifts, up, squeeze)
 	return most_of(lifts)
 
 static func place_of(node: Node3D) -> String:
@@ -190,16 +220,12 @@ static func most_of(lifts: PackedFloat32Array) -> float:
 			most = maxf(most, absf(lift))
 	return most
 
-static func bodies_in(piece: MeshInstance3D) -> PackedInt32Array:
+static func bodies_in(part: Part) -> PackedInt32Array:
 	var found := PackedInt32Array()
-	if piece.has_meta(BODY):
-		var id: int = piece.get_meta(BODY)
-		found.append(id)
+	if part.body != LEFT_OUT:
+		found.append(part.body)
 		return found
-	var built: Mesh = piece.get_meta(Placement.DRAPED, piece.mesh)
-	if built.has_meta(BOXES):
-		var boxes_of: Dictionary = built.get_meta(BOXES)
-		found.append_array(PackedInt32Array(boxes_of.keys()))
+	found.append_array(PackedInt32Array(part.boxes_of.keys()))
 	return found
 
 static func unstand(pieces: Array[MeshInstance3D]) -> void:
@@ -208,18 +234,24 @@ static func unstand(pieces: Array[MeshInstance3D]) -> void:
 			piece.transform = piece.get_meta(POSE)
 			piece.remove_meta(POSE)
 
-static func gathered(standing: Array[MeshInstance3D], order: Dictionary[int, int]) -> SettlementHouses:
+static func parts_of(pieces: Array[MeshInstance3D]) -> Array[Part]:
+	var found: Array[Part] = []
+	for piece: MeshInstance3D in pieces:
+		if not Placement.is_foot(piece) and piece.mesh != null:
+			found.append(Part.new(piece))
+	return found
+
+static func gathered(standing: Array[Part], order: Dictionary[int, int]) -> SettlementHouses:
 	var held: Dictionary[int, AABB] = {}
-	for piece: MeshInstance3D in standing:
-		var built: Mesh = piece.get_meta(Placement.DRAPED, piece.mesh)
+	for part: Part in standing:
 		var found: Dictionary = {}
-		if piece.has_meta(BODY):
-			found[piece.get_meta(BODY)] = built.get_aabb()
-		elif built.has_meta(BOXES):
-			found = built.get_meta(BOXES)
+		if part.body != LEFT_OUT:
+			found[part.body] = part.box
+		else:
+			found = part.boxes_of
 		for id: int in found:
 			var own: AABB = found[id]
-			var box: AABB = piece.transform * own
+			var box: AABB = part.to_node * own
 			var known: AABB = held.get(id, box)
 			held[id] = box.merge(known)
 	var here := SettlementHouses.new()
@@ -237,82 +269,96 @@ static func gathered(standing: Array[MeshInstance3D], order: Dictionary[int, int
 			here.building_highs.append(box.size.y)
 	return here
 
-static func stand_composed(node: Node3D, standing: Array[MeshInstance3D], spot: Footprint, steep: bool) -> float:
+static func stand_composed(standing: Array[Part], placed: Transform3D, up: Vector3, spot: Footprint, steep: bool, place: String) -> float:
 	var order: Dictionary[int, int] = {}
 	var here: SettlementHouses = gathered(standing, order)
-	if here.judged.is_empty() or not steep and here.score(node.transform, spot, Transform3D.IDENTITY).x == 0.0:
+	if here.judged.is_empty() or not steep and here.score(placed, spot, Transform3D.IDENTITY).x == 0.0:
 		return NAN
-	var squeeze: Transform3D = here.fitting(node.transform, spot, place_of(node))
-	var lifts: PackedFloat32Array = here.rises(node.transform, spot, squeeze)
-	var up: Vector3 = node.basis.inverse() * Vector3.UP
-	for piece: MeshInstance3D in standing:
-		var built: Mesh = piece.get_meta(Placement.DRAPED, piece.mesh)
-		if piece.has_meta(BODY):
-			var id: int = piece.get_meta(BODY)
-			var lift: float = lifts[order[id]]
-			piece.set_meta(Placement.DRAPED, built)
-			piece.set_meta(POSE, piece.transform)
-			piece.transform = Transform3D(Basis.IDENTITY, up * (lift if is_finite(lift) else 0.0)) * squeeze * piece.transform
-		elif built.has_meta(BODIES):
-			piece.set_meta(Placement.DRAPED, built)
-			piece.mesh = here.laid(built, piece.transform, order, lifts, node.transform, spot, squeeze, up)
+	var squeeze: Transform3D = here.fitting(placed, spot, place)
+	var lifts: PackedFloat32Array = here.rises(placed, spot, squeeze)
+	for part: Part in standing:
+		if part.body != LEFT_OUT:
+			var lift: float = lifts[order[part.body]]
+			part.turned = true
+			part.turn = Transform3D(Basis.IDENTITY, up * (lift if is_finite(lift) else 0.0)) * squeeze * part.to_node
+		elif not part.ranges.is_empty():
+			part.mesh = here.laid(part, order, lifts, placed, spot, squeeze, up)
 	return most_of(lifts)
 
-func laid(built: Mesh, to_node: Transform3D, order: Dictionary[int, int], lifts: PackedFloat32Array,
+func laid(part: Part, order: Dictionary[int, int], lifts: PackedFloat32Array,
 		placed: Transform3D, spot: Footprint, squeeze: Transform3D, up: Vector3) -> ArrayMesh:
 	var stood := ArrayMesh.new()
+	var to_node: Transform3D = part.to_node
 	var back: Transform3D = to_node.affine_inverse()
-	var ranges: PackedInt32Array = built.get_meta(BODIES)
-	var arrays: Array = GpuReadback.arrays(built, 0)
+	var ranges: PackedInt32Array = part.ranges
+	var surface: Dictionary = part.surfaces[0]
+	var read: Array = surface["arrays"]
+	var arrays: Array = read.duplicate()
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var moved_to := PackedVector3Array()
 	for at: int in range(0, ranges.size(), 3):
 		var body: int = order[ranges[at]]
-		var part: PackedVector3Array = vertices.slice(ranges[at + 1], ranges[at + 1] + ranges[at + 2])
+		var run: PackedVector3Array = vertices.slice(ranges[at + 1], ranges[at + 1] + ranges[at + 2])
 		var lift: float = lifts[body]
 		if boxes[body].size.y >= FLAT_HIGH:
 			var rigid := Transform3D(Basis.IDENTITY, up * (lift if is_finite(lift) else 0.0))
-			moved_to.append_array((back * rigid * squeeze * to_node) * part)
+			moved_to.append_array((back * rigid * squeeze * to_node) * run)
 			continue
 		var base: float = (placed * (squeeze * boxes[body]).position).y
-		for index: int in range(part.size()):
-			var shrunk: Vector3 = squeeze * (to_node * part[index])
+		for index: int in range(run.size()):
+			var shrunk: Vector3 = squeeze * (to_node * run[index])
 			var rise: float = spot.land_at(placed * shrunk) - Placement.DRAPE_SINK - base
-			part[index] = back * (shrunk + up * (rise if is_finite(rise) else 0.0))
-		moved_to.append_array(part)
+			run[index] = back * (shrunk + up * (rise if is_finite(rise) else 0.0))
+		moved_to.append_array(run)
 	arrays[Mesh.ARRAY_VERTEX] = moved_to
-	var levels: Dictionary = GpuReadback.levels_at(built as ArrayMesh, 0) if built is ArrayMesh else {}
+	var levels: Dictionary = surface["levels"]
 	if levels.is_empty():
 		GpuReadback.add_held(stood, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	else:
 		GpuReadback.add_surface(stood, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
-	stood.surface_set_material(0, built.surface_get_material(0))
+	var material: Material = surface["material"]
+	stood.surface_set_material(0, material)
 	return stood
+
+static func read_of(built: Mesh) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for surface: int in range(built.get_surface_count()):
+		var levels: Dictionary = GpuReadback.levels_at(built as ArrayMesh, surface) if built is ArrayMesh else {}
+		found.append({"primitive": GpuReadback.surface_primitive(built, surface), "arrays": GpuReadback.arrays(built, surface),
+			"levels": levels, "material": built.surface_get_material(surface)})
+	return found
+
+func posed_as(to_node: Transform3D) -> bool:
+	return pose.basis.orthonormalized().is_equal_approx(to_node.basis.orthonormalized())
 
 static func of(built: Mesh, to_node: Transform3D) -> SettlementHouses:
 	var known: SettlementHouses = built.get_meta(SPLIT) if built.has_meta(SPLIT) else null
-	if known != null and known.pose.basis.orthonormalized().is_equal_approx(to_node.basis.orthonormalized()):
+	if known != null and known.posed_as(to_node):
 		return known
 	var made: SettlementHouses = split_of(built, to_node)
 	built.set_meta(SPLIT, made)
 	return made
 
 static func split_of(built: Mesh, to_node: Transform3D) -> SettlementHouses:
+	return split(read_of(built), to_node)
+
+static func split(read: Array[Dictionary], to_node: Transform3D) -> SettlementHouses:
 	var made := SettlementHouses.new()
 	made.pose = to_node
-	made.divide(built)
+	made.divide(read)
 	if made.houses >= LEAST_HOUSES:
-		made.regroup(built)
+		made.regroup(read)
 	made.corners = PackedVector3Array()
 	made.welded = PackedInt32Array()
 	made.tops = PackedInt32Array()
 	made.group_of = PackedInt32Array()
 	return made
 
-func regroup(built: Mesh) -> void:
+func regroup(read: Array[Dictionary]) -> void:
 	var before: int = 0
-	for surface: int in range(built.get_surface_count()):
-		var arrays: Array = GpuReadback.arrays(built, surface)
+	for surface: int in range(read.size()):
+		var source: Array = read[surface]["arrays"]
+		var arrays: Array = source.duplicate()
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var indices: PackedInt32Array = corner_indices(arrays)
 		var held_by := PackedInt32Array()
@@ -349,7 +395,8 @@ func regroup(built: Mesh) -> void:
 		before += floori(indices.size() / 3.0)
 		if kept.is_empty():
 			continue
-		var levels: Dictionary = levels_of(built, surface, held_by, new_of, kept.size())
+		var lighter: Dictionary = read[surface]["levels"]
+		var levels: Dictionary = levels_of(lighter, held_by, new_of, kept.size())
 		for slot: int in range(arrays.size()):
 			if slot != Mesh.ARRAY_INDEX and arrays[slot] != null:
 				arrays[slot] = picked(arrays[slot], olds, floori(float(len(arrays[slot])) / vertices.size()))
@@ -377,11 +424,12 @@ static func corner_indices(arrays: Array) -> PackedInt32Array:
 			indices[i] = i
 	return indices
 
-func divide(built: Mesh) -> void:
-	for surface: int in range(built.get_surface_count()):
-		if GpuReadback.surface_primitive(built, surface) != Mesh.PRIMITIVE_TRIANGLES:
+func divide(read: Array[Dictionary]) -> void:
+	for surface: Dictionary in read:
+		var primitive: int = surface["primitive"]
+		if primitive != Mesh.PRIMITIVE_TRIANGLES:
 			return
-		var arrays: Array = GpuReadback.arrays(built, surface)
+		var arrays: Array = surface["arrays"]
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		for index: int in corner_indices(arrays):
 			corners.append(pose * vertices[index])
@@ -627,7 +675,7 @@ func rises(placed: Transform3D, spot: Footprint, squeeze: Transform3D) -> Packed
 		found.append(foot - Placement.DRAPE_SINK - (placed * box.position).y)
 	return found
 
-func moved(built: Mesh, to_node: Transform3D, lifts: PackedFloat32Array, up: Vector3, squeeze: Transform3D) -> ArrayMesh:
+func moved(read: Array[Dictionary], to_node: Transform3D, lifts: PackedFloat32Array, up: Vector3, squeeze: Transform3D) -> ArrayMesh:
 	var stood := ArrayMesh.new()
 	var back: Transform3D = to_node.affine_inverse()
 	for prepared: Dictionary in surfaces:
@@ -647,14 +695,12 @@ func moved(built: Mesh, to_node: Transform3D, lifts: PackedFloat32Array, up: Vec
 		else:
 			GpuReadback.add_surface(stood, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
 		var surface: int = prepared["surface"]
-		stood.surface_set_material(stood.get_surface_count() - 1, built.surface_get_material(surface))
+		var material: Material = read[surface]["material"]
+		stood.surface_set_material(stood.get_surface_count() - 1, material)
 	return stood
 
-static func levels_of(built: Mesh, surface: int, held_by: PackedInt32Array, new_of: PackedInt32Array, whole: int) -> Dictionary:
+static func levels_of(levels: Dictionary, held_by: PackedInt32Array, new_of: PackedInt32Array, whole: int) -> Dictionary:
 	var found: Dictionary = {}
-	if not built is ArrayMesh:
-		return found
-	var levels: Dictionary = GpuReadback.levels_at(built as ArrayMesh, surface)
 	var keys: Array = levels.keys()
 	keys.sort()
 	var last: int = whole
