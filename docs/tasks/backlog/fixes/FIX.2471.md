@@ -28,7 +28,9 @@ Fact and owner: `side.house_wall_owner`, `bake/side_pieces/wall_owners.py` (not 
 
 ## Validation
 
-`tests/test_havens_open_walls.py`, `tests/test_havens_child_walls.py`. After the bake look at 1677, 1635, 1690, 1770, 1679.
+`tests/test_havens_open_walls.py`, `tests/test_havens_child_walls.py`.
+
+Capture rooms: 1677 1635 1690 1770 1679
 
 ## Decisions and evidence
 
