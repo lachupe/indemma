@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 Found 31 Dec by Bugfixing: tests.test_land_mask on main a293b5b009 counts raw writes over the ceiling 0 in bake/side_pieces/side_frames.py:233 (since 26 Dec), bake/water/bank_backs.py:187 and :203, bake/water/bridges_under.py:239. The fourth, bake/planes/small_seats.py, is cured on fix/land-bake-b-1231 @ e311c84bb1. Each should go through bake/shared/land_mask.py write(); bake code, so for the next planned bake; the ceiling is not to be raised. Nothing seen by the player is known.
+
+## Note 2026-12-31
+
+Cured on the next-bake branch fix/land-bake-b-1231 @ d0fce6ff33; same land as before on 600 made pieces; review 363 asked.
