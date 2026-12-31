@@ -172,7 +172,7 @@ def main():
     if args.lower:
         with open(args.lower, encoding="utf-8") as handle:
             record = json.load(handle)
-        record["sides"] = lowered(faults(rows), record["sides"])
+        record = dict(record, sides=lowered(faults(rows), record["sides"]))
         with open(args.lower, "w", encoding="utf-8") as handle:
             handle.write(json.dumps(record, indent=1) + "\n")
 
