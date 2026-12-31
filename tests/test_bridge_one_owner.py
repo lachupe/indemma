@@ -108,7 +108,7 @@ class BridgeOneOwnerTest(unittest.TestCase):
         self.assertEqual(bad, [], "a catalogue model names no installed piece, or a deck that is not a straight span (a corner piece: a junction)")
 
     def test_model_fit_is_a_slight_fit_with_its_reason(self):
-        # MAPEDIT.1147: a room's model may be fitted to its crossing (BridgeModel.FIT_SCALE, FIT_YAW): a uniform scale near its
+        # MAPEDIT.1147: a room's model may be fitted to its crossing (BridgeCatalogue.FIT_SCALE, FIT_YAW): a uniform scale near its
         # installed size and a small turn off the crossing, never a corner piece's, always with the reason (`model_fit`).
         bad = []
         for key, room in self.catalogue.items():

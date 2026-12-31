@@ -336,11 +336,11 @@ static func outer_edge(deck: String, along: Vector3, out: Vector3, u: float) -> 
 		var room: Dictionary = TypedRead.dict_of(raw)
 		if str(int(TypedRead.num(room, "map_id", -1))) != deck or TypedRead.text(room, "role") != "span":
 			continue
-		var walk: Dictionary = BridgeModel.walk_of(TypedRead.text(room, "model"))
+		var walk: Dictionary = BridgeCatalogue.walk_of(TypedRead.text(room, "model"))
 		if walk.is_empty():
 			break
-		half = TypedRead.num(walk, "outer") * TypedRead.num(room, BridgeModel.FIT_SCALE, 1.0) * 0.5
-		yaw = deg_to_rad(TypedRead.num(room, BridgeModel.FIT_YAW, 0.0))
+		half = TypedRead.num(walk, "outer") * TypedRead.num(room, BridgeCatalogue.FIT_SCALE, 1.0) * 0.5
+		yaw = deg_to_rad(TypedRead.num(room, BridgeCatalogue.FIT_YAW, 0.0))
 		break
 	var turned: Vector3 = along.rotated(Vector3.UP, yaw)
 	return (u * turned.dot(out) + half) / cos(yaw)
