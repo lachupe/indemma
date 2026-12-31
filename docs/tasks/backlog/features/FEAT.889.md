@@ -210,3 +210,11 @@ The user, 2026-12-31, after the second pictures of Durin's Gate and the First Ha
 ## Note 2026-12-31
 
 31 Dec, architect 3ccc33fa9aa9: neighbours begin at the hall wall at all openings; the Bend in the Underground Road's own road descends 1.6 m from the Ruined Plaza over 5.7 m, eased; hall owns door frames, the game leaf and state; closed eastern doors look broken but block, and stay secret from the east side. Trial mends are checked in the integration pictures. Waits for the M2 production placement, no date yet. Plan: storage/moria-walls-1230/integration-plan.md.
+
+## Note 2026-12-31
+
+31 Dec: the approved stone pictures (gabbro, granite, marble, plaza) saved with script and checksums in keep/moria/2026-12-31/hall-stones-f897a55f876e; the only copy was on the rented machine, given up today.
+
+## Note 2026-12-31
+
+31 Dec: the approved stone pictures (gabbro, granite, marble, plaza) saved with script and checksums in keep/moria/2026-12-31/hall-stones-f897a55f876e; the only copy was on the rented machine, given up today.
