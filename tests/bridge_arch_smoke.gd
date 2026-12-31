@@ -444,7 +444,7 @@ func closed_ends() -> void:
 func landings_built() -> void:
 	const PIECE: String = "br1219_stone_arch"
 	var map: MapCatalogue = made_up_catalogue({"1": {}})
-	map.layout = MapLayout.new(map)
+	bake_made_up(map)
 	var rows: Dictionary = TypedRead.dict_of(TypedRead.dict_of(JSON.parse_string(FileAccess.get_file_as_string(BridgeCatalogue.PATH))).get("rooms", {}))
 	for modelled: bool in [true, false] as Array[bool]:
 		var named: String = PIECE if modelled else ""
