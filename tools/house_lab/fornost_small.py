@@ -36,7 +36,7 @@ BED = 7.5
 GROUND_LIFT = 0.025
 WALL_HEIGHT = 2.4
 WALL_THICK = 0.4
-PALISADE_HEIGHT = 1.5
+MINI_PALISADE_HEIGHT = 1.5
 TOWER_HEIGHT = 3.5
 TOWER_RADIUS = 0.5
 TOWER_APART = 5.6
@@ -322,12 +322,12 @@ def add_palisade(builder: MeshBuilder, a: tuple, b: tuple, lod: int) -> None:
     if long <= 0.01:
         return
     if lod == 2:
-        frame.box(builder, (-long / 2, 0.0, -0.08), (long / 2, PALISADE_HEIGHT, 0.08), WOOD * 0.8)
+        frame.box(builder, (-long / 2, 0.0, -0.08), (long / 2, MINI_PALISADE_HEIGHT, 0.08), WOOD * 0.8)
         return
     rng, count = random.Random(f"fornost-stakes-{a}-{b}"), max(1, round(long / (0.17, 0.5)[lod]))
     half = long / count / 2
     for k in range(count):
-        u, tall, tone = long * ((k + 0.5) / count - 0.5), PALISADE_HEIGHT * rng.uniform(0.9, 1.04), WOOD * rng.uniform(0.66, 0.96)
+        u, tall, tone = long * ((k + 0.5) / count - 0.5), MINI_PALISADE_HEIGHT * rng.uniform(0.9, 1.04), WOOD * rng.uniform(0.66, 0.96)
         for side in (-1, 1):
             deep = side * 0.07
             frame.face(builder, [(u - half, 0.0, deep), (u + half, 0.0, deep), (u + half, tall - 0.12, deep), (u, tall, 0.0), (u - half, tall - 0.12, deep)], tone, (0, 0, side))

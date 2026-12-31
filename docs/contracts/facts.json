@@ -2137,7 +2137,7 @@
   },
   {
    "id": "side.taker_spans",
-   "sees": "which stretch of a closed side a model on the land closes (an instance's house or icon, a gem, a building model); the land's fence, hedge or wall closes the rest",
+   "sees": "which stretch of a closed side a model on the land closes (an instance's house or icon, a gem, a building model); the land's fence, hedge or wall closes the rest, or the kind a hand line of closed sides names (sides_hand.json, MAPEDIT.1829)",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_takers.py:spans_on",
    "record": "data/world/side_pieces.bin#held",
@@ -21231,7 +21231,7 @@
   },
   {
    "id": "land.laid_ground",
-   "sees": "a patch of ground from a trial a person is steering (Rivendell's open green valley, FEAT.733) stands after every bake as the patch gives it: its heights, and which of its points are water of which room; the water's levels stay the rooms' hand heights",
+   "sees": "a patch of ground from a trial a person is steering (Rivendell's open green valley, FEAT.733; Fornost's castle hill, MAPEDIT.1829) stands after every bake as the patch gives it: its heights, and which of its points are water of which room; the water's levels stay the rooms' hand heights",
    "stage": "3 bake Python",
    "owner": "bake/planes/laid_ground.py:laid_step",
    "record": "data/overlays/land_hand.json ground_patches (GP.n), read by bake/inputs/hand_readers.py read_ground_patches(); written into height_fine.bin and water.bin",

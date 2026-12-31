@@ -413,7 +413,8 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
 - **Laid ground**: a patch of `ground_patches` in `data/overlays/land_hand.json` (GP.n) keeps the heights and the water of a trial a
   person is steering. `bake/planes/laid_ground.py` holds its points as a canyon's walls are held, in the tiles and through the join. A room of water
   in a patch takes its level from `heights_hand.json`; a dry room's stand there shrinks to the points the patch
-  does not hold, and a bridge, a gem's bed and the core of a front stair keep their own plates.
+  does not hold, and a bridge, a gem's bed and the core of a front stair keep their own plates. A gem's bed that stands on a
+  patch needs room to its neighbour's: where the drop to the next bed is steeper than `socket_fit.CUT_GRADE`, its rim is cut as a cliff.
 - **Peaks**: the land without a room round a room named as a peak is let down below that room, first on the coarse land (5h, about 1 s),
   then on the mountain's crags (5, about 1 s on every run, over the whole mid grid because a cut crosses the blocks); at most 12 units
   together (`bake/shared/summit_land.py`, MAPEDIT.1159).

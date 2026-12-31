@@ -162,22 +162,23 @@ class SolvedLand(unittest.TestCase):
         self.assertEqual({k: v[:8] for k, v in got.items()}, {"height": [], "water": [], "level": []}, {k: len(v) for k, v in got.items()})
 
 
+HILL_BOX = {"west": 208, "east": 228, "south": -38, "north": -18}
+HILL_CELLS = (212, 223, -33, -23)
+
+
 class SolvedTownHill(unittest.TestCase):
     """The castle hill beside Fornost through the whole surface and planes stage, with the gem beds that stand on and beside it, the
     rooms round it at the floors they have, and today's land under them: a bed's rim and a hill's closed side are what could mark or
     cut a slope a person laid."""
     maxDiff = None
-    BOX = {"west": 208, "east": 228, "south": -38, "north": -18}
-    CELLS = (212, 223, -33, -23)
-    ROOMS = (212, 223, -33, -23)
 
     def inputs(self):
         path = paths.map_path()
         if not os.path.exists(path) or not (WORLD / "height_fine.bin").exists():
             self.skipTest("no map or no baked land")
-        world, box = WorldFolder(str(WORLD)), self.BOX
+        world, box = WorldFolder(str(WORLD)), HILL_BOX
         whole, floors, plates = world.load("world.json")["box"], world.load("heights.json")["rooms"], world.load("surface.json")["plates"]
-        west, east, south, north = self.ROOMS
+        west, east, south, north = HILL_CELLS
         near = {i: r for i, r in rooms_near(path, lambda x, y: west <= x <= east and south <= y <= north).items()
                 if i in plates and [round(c) for c in plates[i]["c"]] == list(r["at"][:2])}
         keys, _ = room_reading.by_key(room_reading.load(path))
@@ -203,23 +204,23 @@ class SolvedTownHill(unittest.TestCase):
                    "made": "2026-12-31", "request": "t"} for r in rooms]
         with tempfile.TemporaryDirectory() as root:
             folder = Path(root) / "hill"
-            report, log = test_planes_tiles.TileReport().run_stage(folder, 1.0, 1, rooms=rooms, size=12, cells=self.CELLS, box=self.BOX,
+            report, log = test_planes_tiles.TileReport().run_stage(folder, 1.0, 1, rooms=rooms, size=12, cells=HILL_CELLS, box=HILL_BOX,
                                                                    extras=extras, stated=stated)
             self.assertEqual(json.loads(report)["failed"], [], log[-5:])
-            got, world = differences(folder, patch, self.BOX), WorldFolder(str(folder))
+            got, world = differences(folder, patch, HILL_BOX), WorldFolder(str(folder))
             fine = np.asarray(load_fine(world), np.float64)
             cuts = world.raster("cuts").reshape(fine.shape)
             beds = {row["id"]: row for row in world.load("surface.json")["sockets"]["list"]}
         self.assertEqual({k: v[:8] for k, v in got.items()}, {"height": [], "water": [], "level": []}, {k: len(v) for k, v in got.items()})
         self.assertEqual({i: (b["laid"], b["drawn"]) for i, b in beds.items() if not (b["laid"] and b["drawn"])}, {})
         self.assertEqual(json.loads(report)["abrupt_face_sides"]["rims"], {})
-        laid = laid_ground.window(laid_ground.by_cell([patch]), self.BOX, (0, fine.shape[0], 0, fine.shape[1]))
+        laid = laid_ground.window(laid_ground.by_cell([patch]), HILL_BOX, (0, fine.shape[0], 0, fine.shape[1]))
         self.assertEqual(np.argwhere(laid.held & (cuts & 3 > 0)).tolist(), [])
         beside = [r for r in rooms if any(abs(r["x"] - x) <= 1 and abs(r["y"] - y) <= 1 for x, y in laid_ground.by_cell([patch]))
                   and r["terrain"] not in WATER_TERRAINS]
         self.assertTrue(beside)
         for r in beside:
-            row, column = (self.BOX["north"] - r["y"]) * FINE + FINE // 2, (r["x"] - self.BOX["west"]) * FINE + FINE // 2
+            row, column = (HILL_BOX["north"] - r["y"]) * FINE + FINE // 2, (r["x"] - HILL_BOX["west"]) * FINE + FINE // 2
             self.assertAlmostEqual(float(fine[row, column]), r["f"], delta=0.1, msg=r["id"])
 
 
@@ -235,7 +236,7 @@ class ShippedLand(unittest.TestCase):
             with self.subTest(patch["id"]):
                 stated = [r for r in patch["rooms"] if r in levels]
                 behind = [r for r in stated if abs(rooms[r]["floor"] - levels[r]) > 0.05]
-                if behind or older and not stated:
+                if behind or (older and not stated):
                     self.skipTest("the shipped land is older than %s: it waits for the next bake %s" % (patch["id"], ", ".join(behind)))
                 got = differences(WORLD, patch, box)
                 self.assertEqual({k: v[:8] for k, v in got.items()}, {"height": [], "water": [], "level": []}, {k: len(v) for k, v in got.items()})
