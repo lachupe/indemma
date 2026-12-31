@@ -443,6 +443,7 @@ func check_doorways(map: MapCatalogue) -> void:
 	layout.grounds["t-top"] = {"f": 0.0, "hb": [[], [], [], [LOW]], "ed": edge, "rl": flat_relief()}
 	layout.rects.centres["t-top"] = layout.centre_of(LOW) + Vector2(0.25, 3.0)
 	layout.rects.sizes["t-top"] = Vector2(0.5, 5.0)
+	map.set_meta(WayRecords.HELD, WayRecords.new())
 	var window := MapWindow.new()
 	window.catalogue = map
 	window.origin = layout.cell_of(LOW)
