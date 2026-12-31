@@ -1524,7 +1524,7 @@ static func box() -> Mesh:
 	return lifted(shape)
 
 static func lifted(shape: PrimitiveMesh) -> Mesh:
-	var arrays: Array = shape.get_mesh_arrays()
+	var arrays: Array = GpuReadback.arrays(shape, 0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	for i: int in range(vertices.size()):
 		vertices[i].y += 0.5

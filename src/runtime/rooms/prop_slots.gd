@@ -267,6 +267,7 @@ static func clear_scatter(room: MapRoomView, circles: Array[Vector3]) -> void:
 		var kind: String = scatter_kind(batch)
 		var reach: float = NatureMeshes.drawn_radius_of(kind) if NatureKit.has(kind) else 1.0
 		var placements: Array = BatchPoses.of(batch)
+		var cleared: Dictionary[int, Transform3D] = {}
 		for i: int in range(placements.size()):
 			var pose: Transform3D = placements[i]
 			var radius: float = reach * pose.basis.get_scale().x * DialRanks.floor_share(room, kind, pose.origin)
@@ -274,11 +275,10 @@ static func clear_scatter(room: MapRoomView, circles: Array[Vector3]) -> void:
 				continue
 			for circle: Vector3 in circles:
 				if Vector2(pose.origin.x, pose.origin.z).distance_to(Vector2(circle.x, circle.y)) < radius + circle.z:
-					placements[i] = Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), pose.origin)
-					if batch.multimesh != null and i < batch.multimesh.instance_count:
-						batch.multimesh.set_instance_transform(i, placements[i])
+					cleared[i] = Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), pose.origin)
 					if NatureKit.is_tree(kind): WoodCrowns.drop_on(room, pose.origin)
 					break
+		BatchPoses.move(batch, cleared)
 
 static func rect_footprints(rect: Rect2) -> Array[Vector3]:
 	var result: Array[Vector3] = []
