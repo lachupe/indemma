@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1777"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
+owner: "unassigned"
 request_id: "681df299b764915b49a358f79b441820"
 requested_at: "2026-12-29T23:49:17Z"
 reporter: "86c4c606"
@@ -14,14 +14,12 @@ verification: {"scenario": "Open a container tab not yet looked into: it says wh
 topic_plan: "self"
 fast_check: "inventory_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-landed: "26101ab7d3fe 2026-12-30"
-review: {"reviewer": "indemma-reviewer (fresh, ab6bdc2a)", "day": "2026-12-31", "sha": "0beb86e13670", "verdict": "land", "check": ["inventory_actions_smoke", "equipment_doll_smoke", "shop_window_smoke"], "source": "storage/topics/hardening-1230/review-1777.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-stage: "handed-over"
-branch: "fix/pouch-note-1231@0beb86e13670ea50c8faabe0c3cf8383cb7a962f"
-worktree: "mume3d-hs-models"
-stage_note: "reviewed LAND; gate PASSED; 10 of 11 smokes, the eleventh (startup_in_game) is red on main too"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-models", "branch": "fix/pouch-note-1231@0beb86e13670ea50c8faabe0c3cf8383cb7a962f", "started": "2026-12-31T02:15:11Z"}
+landed: "c006f4051817 2026-12-31"
+landed_work: "0beb86e13670"
+review: {"reviewer": "indemma-reviewer (fresh, ab6bdc2a)", "day": "2026-12-31", "sha": "0beb86e13670", "verdict": "land", "check": ["inventory_actions_smoke", "equipment_doll_smoke", "shop_window_smoke"], "source": "storage/topics/hardening-1230/review-1777.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "c006f4051817 2026-12-31"}
+stage: "shots"
+stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Open a container tab not yet looked into: it says what it is doing (looking, waiting, empty, closed) and fills"
 ---
 
 # MAPEDIT.1777 — why doesnt content load for the sable pouch?

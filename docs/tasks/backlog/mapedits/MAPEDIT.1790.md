@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1790"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
+owner: "unassigned"
 request_id: "574f02d22479a81cdf81d35b3c7d4a23"
 requested_at: "2026-12-30T00:13:43Z"
 reporter: "86c4c606"
@@ -14,13 +14,11 @@ verification: {"scenario": "Read hits, mana and moves on their bars at night: th
 topic_plan: "self"
 fast_check: "hud_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-landed: "7880b9580656 2026-12-30"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-stage: "handed-over"
-branch: "fix/fight-hp-number-1231"
-worktree: "mume3d-hs-pics"
-stage_note: "reviewed LAND; gate PASSED; 10 of 10 smokes; pictures seen"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-pics", "branch": "fix/fight-hp-number-1231", "started": "2026-12-31T03:50:51Z"}
+landed: "307ca5c54e8c 2026-12-31"
+landed_work: "3d085652f2cc"
+stage: "shots"
+stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera); an answer to the failed check of 2026-12-31 \u00b7 planned: scenario \u00b7 Read hits, mana and moves on their bars at night: the numbers are easy to read"
 ---
 
 # MAPEDIT.1790 — the HP number is not very recognisable

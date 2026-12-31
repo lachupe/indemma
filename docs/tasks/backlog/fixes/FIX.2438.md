@@ -1,23 +1,22 @@
 ---
 id: "FIX.2438"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "From 42132 looking east in first person the hall's vault reaches its east end; a map smoke holds every room of a hall from every eye in it, within a counted budget"}
 topic_plan: "self"
 fast_check: "hall_eyes_smoke"
 deep_check: "ceiling_halls_smoke elven_lids_map_smoke and before/after picture of 42132"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7fd82d8be3", "verdict": "land", "check": ["hall_eyes_smoke"], "source": "<storage>/topics/bugfixing-1230/review-330.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "handed-over"
-branch: "fix/bugs-client-1231"
-worktree: "mume3d-bf-1784"
-stage_note: "In the client bundle fix/bugs-client-1231 @ 2e3b7bc507, tests green, reviewed LAND; waits for the landing."
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugs-client-1231", "started": "2026-12-31T03:39:53Z"}
+landed: "bc0e6703b7ba 2026-12-31"
+landed_work: "2e3b7bc50798"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7fd82d8be3", "verdict": "land", "check": ["hall_eyes_smoke"], "source": "<storage>/topics/bugfixing-1230/review-330.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "bc0e6703b7ba 2026-12-31"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (4 commit(s) with changes after the judged 7fd82d8be3) \u00b7 planned: scenario \u00b7 From 42132 looking east in first person the hall's vault reaches its east end; a map smoke holds every room of a hall from every eye in it, within a counted budget"
 ---
 
 # FIX.2438 — In first person inside, the far end of a great hall has no ceiling: a black opening high over the far wall (seen from 42132 looking east, hall h41099)

@@ -1,23 +1,21 @@
 ---
 id: "FEAT.847"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "UX/UI improvements"
+owner: "unassigned"
 verification: {"scenario": "Every wizard page names only keys, commands and clicks that work as written, and its picture shows the game of today"}
 topic_plan: "self"
 fast_check: "test_guide_keys"
 deep_check: "landing gate"
 track: "UX & UI"
-review: {"reviewer": "independent reviewer (fresh context)", "day": "2026-12-31", "sha": "af4cecf806bc", "verdict": "land", "check": ["test_guide_keys.py", "guide_smoke"], "source": "<storage>/topics/guide-column-1230/review.md", "topic": {}, "recorded_by": "46d34696-f2b1-5ba7-8bc7-c8618efef713"}
 implementers: ["46d34696-f2b1-5ba7-8bc7-c8618efef713", "UX/UI improvements"]
-stage: "handed-over"
-branch: "feat/847-guide-column-1230@af4cecf806bc"
-worktree: "mume3d-guide-column-1230"
-stage_note: "review land, landing gate passed; contains FEAT.918, lands with or after it"
-assignment: {"session": "46d34696-f2b1-5ba7-8bc7-c8618efef713", "name": "UX/UI improvements", "machine": "archalpha", "worktree": "mume3d-guide-column-1230", "branch": "feat/847-guide-column-1230@af4cecf806bc", "started": "2026-12-31T00:10:30Z"}
+landed: "af4cecf806bc 2026-12-31"
+landed_work: "af4cecf806bc"
+review: {"reviewer": "independent reviewer (fresh context)", "day": "2026-12-31", "sha": "af4cecf806bc", "verdict": "land", "check": ["test_guide_keys.py", "guide_smoke"], "source": "<storage>/topics/guide-column-1230/review.md", "topic": {}, "recorded_by": "46d34696-f2b1-5ba7-8bc7-c8618efef713", "landed": "af4cecf806bc 2026-12-31"}
+closed: "2026-12-31"
 ---
 
 # FEAT.847 — Bring the first-run wizard in line with the game: texts, keys, aliases, clicks and pictures

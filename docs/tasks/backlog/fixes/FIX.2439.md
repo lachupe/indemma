@@ -1,23 +1,24 @@
 ---
 id: "FIX.2439"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"test": "tests/test_landing.py: a skipped or failed release closure check stops the landing"}
 topic_plan: "self"
 fast_check: "tests/test_landing.py"
 deep_check: "landing gate"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "a4a8de42fd", "verdict": "land", "check": ["test_landing.py"], "source": "<storage>/topics/bugfixing-1230/review-321.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "handed-over"
-branch: "fix/bugs-client-1231"
-worktree: "mume3d-bf-964"
-stage_note: "In the client bundle fix/bugs-client-1231 @ 2e3b7bc507, tests green, reviewed LAND; waits for the landing."
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/bugs-client-1231", "started": "2026-12-31T03:40:14Z"}
+landed: "a4a8de42fd70 2026-12-31"
+landed_work: "2e3b7bc50798"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "a4a8de42fd", "verdict": "land", "check": ["test_landing.py"], "source": "<storage>/topics/bugfixing-1230/review-321.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "a4a8de42fd70 2026-12-31"}
+proven: "705c49c800ee 2026-12-31 test_landing.py"
+proof_landing: "a4a8de42fd70 2026-12-31"
+stage: "live"
+stage_note: "Missing to close: a review of what landed (5 commit(s) with changes after the judged a4a8de42fd)"
 ---
 
 # FIX.2439 — A bake or a change of the release lists can land although the check that every used model is in the release was skipped (test_release_closure without a store checkout)

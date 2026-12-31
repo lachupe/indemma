@@ -1,22 +1,20 @@
 ---
 id: "FEAT.919"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "01a2bd47-5ffd-7e30-b947-3a9dff311031"
+owner: "unassigned"
 verification: {"scenario": "Inspect the joined layout and return through the western fork and Crossroads in the game client"}
 topic_plan: "docs/plan/moria-junctions.md"
 fast_check: "Validate input, endpoints, ordinary play isolation and route geometry"
 deep_check: "Arch game-client run against the reviewed placement and normal camera plus independent review"
-stage: "handed-over"
-branch: "trial/moria-m2-game@169d2ba9eada94432b8a6a2392016b786b07b9ce"
-worktree: "mume3d-moria-m2-game"
-stage_note: "Added required ticket trailer only, identical tree to reviewed bc57159289. New gate pending."
-assignment: {"session": "01a2bd47-5ffd-7e30-b947-3a9dff311031", "name": "01a2bd47-5ffd-7e30-b947-3a9dff311031", "machine": "archalpha", "worktree": "mume3d-moria-m2-game", "branch": "trial/moria-m2-game@169d2ba9eada94432b8a6a2392016b786b07b9ce", "started": "2026-12-31T00:39:07Z"}
 implementers: ["01a2bd47-5ffd-7e30-b947-3a9dff311031", "Moria High", "fbdfa4e3-8abc-564f-85d9-4c97289bfa3b"]
-review: {"reviewer": "rv2f-FEAT.919-bc57159289", "model": "claude-opus-5-6", "day": "2026-12-31", "sha": "169d2ba9eada", "verdict": "land", "check": ["test_placement_walk.py", "placement_walk_smoke"], "source": "storage/moria-m2/review/rv2f.md on identical tree bc57159289, trailer-only tip. Conditions in game/{camera-review.md,camera.log,gate3.log,handover4.log}, earlier rv2e and rv1g", "topic": {}, "recorded_by": "01a2bd47-5ffd-7e30-b947-3a9dff311031"}
+landed: "169d2ba9eada 2026-12-31"
+landed_work: "169d2ba9eada"
+review: {"reviewer": "rv2f-FEAT.919-bc57159289", "model": "claude-opus-5-6", "day": "2026-12-31", "sha": "169d2ba9eada", "verdict": "land", "check": ["test_placement_walk.py", "placement_walk_smoke"], "source": "storage/moria-m2/review/rv2f.md on identical tree bc57159289, trailer-only tip. Conditions in game/{camera-review.md,camera.log,gate3.log,handover4.log}, earlier rv2e and rv1g", "topic": {}, "recorded_by": "01a2bd47-5ffd-7e30-b947-3a9dff311031", "landed": "169d2ba9eada 2026-12-31"}
+closed: "2026-12-31"
 ---
 
 # FEAT.919 — Moria M2 | inspect the joined backbone and difficult junctions in the game client

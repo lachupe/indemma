@@ -1,24 +1,23 @@
 ---
 id: "FIX.2435"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 requests: ["7dfe95c7dbb1a48cd5a42652f820394a"]
 verification: {"scenario": "Opening 8150 east slides the boulder sideways"}
 topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
 track: "Bugfixing"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "145464c75a", "verdict": "land", "check": ["heap_door_smoke", "door_leaf_fit_smoke"], "source": "<storage>/topics/bugfixing-1230/review-327.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "handed-over"
-branch: "fix/bugs-client-1231"
-worktree: "mume3d-bf-2368"
-stage_note: "In the client bundle fix/bugs-client-1231 @ 2e3b7bc507, tests green, reviewed LAND; waits for the landing."
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2368", "branch": "fix/bugs-client-1231", "started": "2026-12-31T03:39:48Z"}
+landed: "d84d84f1edb4 2026-12-31"
+landed_work: "2e3b7bc50798"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "145464c75a", "verdict": "land", "check": ["heap_door_smoke", "door_leaf_fit_smoke"], "source": "<storage>/topics/bugfixing-1230/review-327.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "d84d84f1edb4 2026-12-31"}
+stage: "shots"
+stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (4 commit(s) with changes after the judged 145464c75a); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Opening 8150 east slides the boulder sideways"
 ---
 
 # FIX.2435 — Vast Cavern: the boulder door slides down into the floor; it should slide left or right

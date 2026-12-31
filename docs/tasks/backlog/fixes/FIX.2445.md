@@ -1,23 +1,22 @@
 ---
 id: "FIX.2445"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "A gift given during a read goes once or is told as not sent"}
 topic_plan: "self"
 fast_check: "inventory_actions_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "514d6a50e0", "verdict": "land", "check": ["inventory_actions_smoke"], "source": "<storage>/topics/bugfixing-1230/review-332.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "handed-over"
-branch: "fix/bugs-client-1231"
-worktree: "mume3d-bf-1784"
-stage_note: "In the client bundle fix/bugs-client-1231 @ 2e3b7bc507, tests green, reviewed LAND; waits for the landing."
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugs-client-1231", "started": "2026-12-31T03:40:03Z"}
+landed: "71f6910d8be0 2026-12-31"
+landed_work: "2e3b7bc50798"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "514d6a50e0", "verdict": "land", "check": ["inventory_actions_smoke"], "source": "<storage>/topics/bugfixing-1230/review-332.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "71f6910d8be0 2026-12-31"}
+stage: "live"
+stage_note: "Missing to close: camera unclear: the text of FIX.2445 names MAPEDIT.1784; say whose request it is with task_index.py set FIX.2445 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 A gift given during a read goes once or is told as not sent"
 ---
 
 # FIX.2445 — A single gift given while the inventory window reads says Sent and never goes
