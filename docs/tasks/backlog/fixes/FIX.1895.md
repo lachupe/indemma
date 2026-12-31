@@ -96,3 +96,7 @@ The review held e35ffc3ac7: a hand-kept room below a lowered one got a new rise;
 ## Counted after nb3 (main e741f3eda2, 2026-12-27)
 
 Pairs with a FLOW fact that rise: 0. Stretches that must climb: 54 (61 before), 15 of them by more than 1. The acceptance asks for a cause beside each one left; that is not done. Open part, nobody on it. Log arch storage/rented/after-nb3-uphill_water.log.
+
+## Note 2026-12-31
+
+31 Dec, measured on main 96c9af9449: still so: 54 uphill stretches, 16 over 1, worst 5.64; step 5h calls room_reaches() without a course. Detail: storage/topics/bugfixing-1230/w12-water.md.
