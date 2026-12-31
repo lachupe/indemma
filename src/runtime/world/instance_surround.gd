@@ -338,9 +338,11 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 	frame = space
 	level = storey
 	var known: Dictionary = _gathered.get(key, {})
-	if known.is_empty() and not _known.is_empty() and not TypedRead.dict(_known, "job").has("under_sea"):
+	if known.is_empty() and ways_alone_differ(catalogue):
 		known = other_ways(_known, catalogue, window)
 		remember(key, known)
+		if _preparing.get("key", "") == key:
+			_preparing = {}
 	if known.is_empty() or not known.has("holes"):
 		var state: Dictionary = _preparing if not _preparing.is_empty() and _preparing["key"] == key \
 			else gather_begin(catalogue, overlay, window, space, storey, key)
@@ -463,6 +465,7 @@ static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: M
 	state["grade_doors"] = doors
 	state["window"] = window
 	state["entered"] = entered
+	state["sight"] = DiscoveryPolicy.of(catalogue).sight_revision
 	state["land_level"] = land_level(window, space, storey)
 	return state
 
@@ -742,10 +745,14 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	job["cache"] = cache_of(seed, look, holes, land_values)
 	return {"job": job, "frame": space, "level": storey, "kinds": state["kinds"], "counts": state["counts"], "land": land_values,
 		"looking_out": (state["looking_out"] as Dictionary).duplicate(true), "ground": land["grounds"][0], "rock": rock,
-		"holes": holes, "own_holes": own_holes, "way_holes": way_holes, "look": look, "seed": seed}
+		"holes": holes, "own_holes": own_holes, "way_holes": way_holes, "look": look, "seed": seed, "sight": state["sight"]}
 
 static func cache_of(seed: int, look: Dictionary, holes: Array[Dictionary], land: Dictionary) -> String:
 	return "%d|%s|%s|land %s" % [seed, look, holes.hash(), land.get("key", "")]
+
+func ways_alone_differ(catalogue: MapCatalogue) -> bool:
+	return not _known.is_empty() and _known["sight"] == DiscoveryPolicy.of(catalogue).sight_revision \
+		and not TypedRead.dict(_known, "job").has("under_sea")
 
 static func other_ways(known: Dictionary, catalogue: MapCatalogue, window: MapWindow) -> Dictionary:
 	var theirs: Array[Dictionary] = known["holes"]
