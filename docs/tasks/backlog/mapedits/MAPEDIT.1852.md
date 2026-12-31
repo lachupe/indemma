@@ -30,7 +30,7 @@ Rooms and outcome: first pass on the Dol Guldur cave interior. Bring the displac
 ## Acceptance
 
 - Place the 17 cells below in space:dol-guldur, using local centre coordinates. Preserve all horizontal vectors, previous vertical alignments and unrelated rooms. No duplicate occupancy.
-- Of 61 internal descents, bring 48 to 55 coincident in plan. Two pairs still skip an index. Do not cut through intermediate rock by hand. Keep 115714 south of the occupied cave-in cell at 115739. No false return from 116021 or 115797.
+- Of 61 internal descents, increase overlapping footprints from 48 to 55 (exact centres from 46 to 53). Two of those 55 skip an index. The offset 115930 to 115929 also skips an index. Do not cut through intermediate rock by hand. Keep 115714 south of the occupied cave-in cell at 115739. No false return from 116021 or 115797.
 - Check every end and the room above and below each new crossing, including the pond balcony. No change to camp, sizing rules, world inputs beyond these hand rows or generated outputs.
 
 ## Edit and acceptance
