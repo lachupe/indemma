@@ -64,6 +64,8 @@ func run() -> void:
 	var kept: Array[float] = []
 	var guarded: bool = false
 	var open_through: Array[String] = []
+	var off_tone: Array[String] = []
+	var toned: Array[int] = [0]
 	var rows := WayRecords.sides(map)
 	for key: String in rows:
 		var row := TypedRead.dict(rows, key)
@@ -95,6 +97,8 @@ func run() -> void:
 				WayObject.hold_open(view, true)
 				policy.learn(room, direction)
 				await process_frame
+				if shelled:
+					judge_tone(view, room, direction, named, off_tone, toned)
 				WayObject.hold_open(view, true)
 				MapProps.build(view, map, overlay)
 				await process_frame
@@ -111,6 +115,7 @@ func run() -> void:
 				var clear: Vector3 = shell.door_clear(room, direction)
 				judge_shut(view, direction, clear, named, walled, open_through, spread, triangles)
 				judge_one_sided(view, direction, clear, named, open_through)
+				judge_tone(view, room, direction, named, off_tone, toned)
 				if not guarded and NatureKit.available():
 					guarded = true
 					check_made_once(view, direction, clear)
@@ -129,6 +134,8 @@ func run() -> void:
 				few.append("%s: %d" % [named, big])
 			view.free()
 	policy.configure(map, {}, false)
+	check(toned[0] > 0 and off_tone.is_empty(), "rock in a shell's arch wears the room's own wall rock: %d of %d leaves do not, e.g. %s"
+			% [off_tone.size(), toned[0], off_tone.slice(0, 8)])
 	check(sunk.is_empty(), "a door of one boulder rolls aside, level and clear of the way: %d do not, e.g. %s" % [sunk.size(), sunk.slice(0, 8)])
 	print("heap_door_smoke: boulders that do not roll aside %d" % sunk.size())
 	var apart: Array[String] = []
@@ -303,6 +310,18 @@ func stones_of_size(view: MapRoomView, direction: String) -> int:
 		if maxf(box.size.x, box.size.z) >= STONE_LEAST:
 			count += 1
 	return count
+
+func judge_tone(view: MapRoomView, room: String, direction: String, named: String, off_tone: Array[String], toned: Array[int]) -> void:
+	var wall: Material = RockMass.shell_face(map, room)
+	for way: WayObject in WayObject.of_view(view):
+		if way.direction() != direction:
+			continue
+		for leaf: MeshInstance3D in WayObject.hung_leaves(way):
+			toned[0] += 1
+			for surface: int in range(leaf.mesh.get_surface_count()):
+				if leaf.get_active_material(surface) != wall:
+					off_tone.append(named)
+					break
 
 func judge_shut(view: MapRoomView, direction: String, clear: Vector3, named: String, walled: Array[String],
 		open_through: Array[String], spread: Array[float], triangles: Array[int]) -> void:
