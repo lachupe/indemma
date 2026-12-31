@@ -36,12 +36,12 @@ static func cells_of(rooms: Array, catalogue: MapCatalogue, policy: DiscoveryPol
 		var id: String = str(room)
 		if not catalogue.room_table.has(id):
 			continue
-		var cell: Vector3i = layout.cell_of(id)
-		if linked.has(cell.z):
-			for taken: Vector3i in layout.cells_under(id):
-				cells[taken] = cells.get(taken, false) or id in seen
-		elif seen.is_empty() or cell.z in own:
-			cells[cell] = cells.get(cell, false) or policy == null or policy.drawn(id)
+		var storey: int = layout.storey_of(id)
+		if not (seen.is_empty() or linked.has(storey) or storey in own):
+			continue
+		var shown: bool = id in seen if linked.has(storey) else policy == null or policy.drawn(id)
+		for taken: Vector3i in layout.cells_under(id):
+			cells[taken] = cells.get(taken, false) or shown
 	return cells
 
 func make(rooms: Array, catalogue: MapCatalogue, policy: DiscoveryPolicy, own: Array[int], seen: Array[String]) -> void:
