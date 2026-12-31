@@ -49,6 +49,7 @@ Runtime code only, no bake. The tickets stay open. On main since 92e33e9391: all
 | `perf/319-land-parts-1231` (waits, after the bake) | PERF.316, PERF.319 | Discovery: the surroundings stand while new ones are made (nothing standing after 100 of 106 changes, now 50; longest gap 17.4 to 3.8 s); a frame's land in Moria 1.5 to 0.8 s |
 | `perf/102-props-steps-1231` (waits, after the bake) | PERF.102 | a room's furniture is laid in steps between frames: pieces over 15 ms 348 to about 110, over 60 ms 18 to about 10 (headless); same furniture in 1,115 rooms |
 | `perf/321-furniture-seats-1231` (waits, after PERF.102) | PERF.321 | the last long furniture steps: torches 91 to 151 ms, now under 8; twenty pillars 95 ms, now under 5 (headless, warm); same furniture in 1,116 rooms |
+| `perf/320-quit-window-1231` (waits) | PERF.320 | the window closes at once at quit (0.04 to 0.08 s in the real game on Xvfb), the saving finishes behind it; a new start waits for it |
 
 PERF.159 has its proof (a cold start with the enhanced atmosphere, no engine error); closing it waits for the user.
 Next: single rooms built whole in a frame (PERF.300), what is left of the building ahead (PERF.206), PERF.245. Later: a frame's land made in blocks, so that a find makes only what it touches (PERF.319).
