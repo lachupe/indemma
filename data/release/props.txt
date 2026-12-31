@@ -306,8 +306,6 @@ meshy-bm-halls/Dwarven_Stone_Bowl_Lamp.glb
 meshy-bm-halls/Dwarven_Stone_Bowl_Lamp_Image_0.jpg
 meshy-bm-halls/Dwarven_Stone_Bread_Shelf.glb
 meshy-bm-halls/Dwarven_Stone_Bread_Shelf_Image_0.jpg
-meshy-bm-halls/Dwarven_Stone_Jewel_Tree.glb  # reserved: tests/dwarven_hall_smoke.gd loads it (ADR 0457 rule 4); nothing draws it
-meshy-bm-halls/Dwarven_Stone_Jewel_Tree_Image_0.jpg  # reserved: tests/dwarven_hall_smoke.gd loads it (ADR 0457 rule 4); nothing draws it
 meshy-bm-halls/Dwarven_Stone_Well.glb
 meshy-bm-halls/Dwarven_Stone_Well_Image_0.jpg
 meshy-bm-halls/Dwarven_Tool_Board.glb
