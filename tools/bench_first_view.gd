@@ -1,6 +1,7 @@
 extends SceneTree
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+const PlaceCover = preload("res://src/runtime/world/place_cover.gd")
 const MADE_LEAVES: Array[String] = ["field_gate", "timber_gate", "palisade_gate", "cloth", "curtain"]
 
 func _initialize() -> void:
