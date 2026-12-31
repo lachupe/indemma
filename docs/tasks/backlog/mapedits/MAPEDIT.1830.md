@@ -13,48 +13,22 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
-
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+User “So how is sewers work going? Send tasks to the House Kit New and High Worker. High worker is running on high effort.” Earlier wall question relayed on the board ba0cfbff85b6 “Do we have clothing for the walls - it is a sewers after all? New walls? new other features?” User “Use the house kit worker sessions for all implementations. Give it full and strict execution plans, review its work. You are the architect!”
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+House Kit New owns only this wall pass. Read the actual room descriptions and the corrected survey in storage/topics/tharbad-30/sewer-walls/census.md. Use current approved House Kit surfaces and details. Follow the ban on adding legacy city or hewn wall kits in board alert cdb8ef7ab0d9. No new use of the old wall kit code, no whole-room generic mould substitution. Confirm exact before values against the retirement work before authoring. Never leave a wall uncovered.
+
+| Room | Before survey | After | Unchanged southwest x y level, 1 × 1 |
+|---|---|---|---|
+|93650 Muddy Cellar|plain old stone|patchy damp, cracks and local mould on existing masonry|229.5 −186.5 2|
+|93834 Small Laboratory|plain Fornost stone|scattered discoloured mould patches on mortar, southern shelf clear|228.5 −188.5 2|
+|11639 Hall of the Assassins|plain Fornost stone|narrow damp trails from hairline cracks, preserve oak beams, no mould coating on walls|230.5 −189.5 0|
+
+Keep the Muddy Cellar's south route and hidden ceiling link, the laboratory's concealed east doorway, and the hall's three horizontal ways and both vertical ways clear. Do not mark the locations of hidden exits. No room moves, altered exits, collisions, lighting or changes to walking space. Keep existing treatments of 11617, 11618, 11673 north, 11674 south and 11620 intact. Coordinate with the wall retirement owners. Do not touch the city branch or cellar 116475. Defer any new shared mechanism or asset needing a design decision and report its precise gap.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+Capture rooms: 93650, 93834, 11639
 
-## Edit and acceptance
-
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
-
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
-
-## Result and handoff
-
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
-
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+In a dedicated worktree from origin/main (96c9af944921865f65922f6c7868a0ac50fb631a at assignment), inspect existing and queued wall replacements first. If safe, implement only the three room finishes through supported House Kit inputs. Compare exact sides before/after, fixture clearance, concealed flags, count, scope and material coverage. Test that the surface is present and does not invade any opening. Keep rollback isolated to this ticket. Share a pushed SHA, diff summary, named fast checks and any conflicts with Tharbad reshaping for architect and independent review before Godot. No package changes, independent bake or captures. Later use one combined set of whole-room and approach views on matching data. Search only inside ~/mume, never whole home or disk.
