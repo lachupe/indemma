@@ -13,7 +13,7 @@ verification: {}
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: the three checks are green on main or gone with the thing they tested, and nothing on screen changes unasked.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- test_plain_lids and test_tower_bodies are green, the right value of each difference named with its cause.
+- test_wall_inside_partner is green, or deleted because its kit is gone for good.
+- It is said whether the tables wake a bake step.
 
 ## Validation
 
