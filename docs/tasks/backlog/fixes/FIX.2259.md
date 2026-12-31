@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "High Worker"
 track: "House kit track"
 verification: {"scenario": "At 1683 at noon from above the leaf and the wave right of the pillar show no dark dots, and from near the ornament still reads"}
 topic_plan: "self"
 fast_check: "lane_bend_smoke"
 deep_check: "two pictures of 1683 noon: orbit 0:1.1:14 and close"
+implementers: ["4b239d31-938c-5f4c-97ec-74f75b0fed03", "High Worker"]
+stage: "in-progress"
+branch: "fix/havens-carving-1231"
+worktree: "mume3d"
+stage_note: "GO from House kit 486c1604c0b1: 35% normal tilt in _rib(), client only"
+assignment: {"session": "4b239d31-938c-5f4c-97ec-74f75b0fed03", "name": "High Worker", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/havens-carving-1231", "started": "2026-12-31T06:24:45Z"}
 ---
 
 # FIX.2259 — Black specks on the Grey Havens low walls (the plain box parapet; 1683 west, 1635 north)
