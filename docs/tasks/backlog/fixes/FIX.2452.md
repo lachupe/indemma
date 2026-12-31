@@ -53,3 +53,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-31
+
+31 Dec: the lid part is on fix/lid-alone-1231 @ 8f3505739b (Refs only), gate passed, for the 13:00 bake because way_shape.gd is a bake input. Left: open leaves of 105261 north stand out before the rock (a smoke said 0 out, the picture says otherwise); 19 ways whose opening is shallower than the leaf need a deeper cut (bake); the ladder at 782 runs into the shut lid; the boulder at 8150 looks like a pale flat slab. Never land fix/lid-covers-hole-1231.
