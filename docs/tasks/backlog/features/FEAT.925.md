@@ -42,3 +42,7 @@ test_cave_way_widths.py, test_readings_ceilings.py; every changed cave built in 
 ## Pictures
 
 Capture rooms: 16511 116772 119235 115848 118889 115435 8104 118902 112148 117193 552 116201
+
+## State 2026-12-31 evening
+
+Branch feat/cavern-sizes-1231 @ 871cf2b77a. Done: 50 roofs, 72 halls filling their cell, 15 growth specs (tools/place_by_hand/cavern-*.json, not applied yet). Waits for package bake1231b (Godot slot held): place_by_hand apply and check, census of the 42 newly widened halls (knowledge repository before_after.py), then found refresh, review, pictures, quick_gate, hand-over for the NEXT bake. Waits for fix/cave-shell-c-1231: the roofs over a stair up and the halls 16516 16520 115826 115797 111477 107351 115135. Small census findings to look at in the pictures: 105915 119213 109661 109703 rim_step +1..3, 116570 seams 3, 552 and 18784 seams, 116211 lid_hole 3 lines, 119235 one shard.
