@@ -25,7 +25,7 @@ kinds. `tools/old_kit.py` makes it from the baked world. Kinds marked `stays` (s
 dugouts) are on it too, marked apart. Hedges, fences, field walls, ruins, rocks and palisades on open land are no buildings;
 `left_out` names their pieces.
 
-**The gate.** A test fails when a room is drawn old and not listed, and when a listed room is no longer drawn old. The
+**The gate.** Two tests of the landing check hold it: `tests/test_old_kit_list.py` and `tests/old_kit_smoke.gd`. The first fails when a room is drawn old and not listed, and when a listed room is no longer drawn old. The
 command takes rooms off and refuses to add one. A listed room may change from one wall kind to another, not gain a new class
 of old drawing.
 
@@ -41,7 +41,8 @@ A fallback hides the fault it covers, and an old system that anything may use ne
 ## Consequences
 Whoever adds a building gives it a plan or a whole model. A bake that would make a new room come out old fails the test until
 that room has one. Natural caves and hewn rock are on the list, but the order above names only built halls: how the natural
-rock leaves the list is still to be decided.
+rock leaves the list is still to be decided. The plain block with an old lid over a hole between houses
+(`src/runtime/world/vacated_mass.gd`) belongs to no room, so the list does not count it: it goes with the last old roofs.
 
 ## Sources
-FIX.1292; FIX.2246; `tests/test_house_drawers_ratchet.py`; `tests/old_kit_smoke.gd`; `docs/current/house-parts.md`.
+FIX.1292; FIX.2246; `tests/test_old_kit_list.py`; `tests/old_kit_smoke.gd`; `docs/current/house-parts.md`.
