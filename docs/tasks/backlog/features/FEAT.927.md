@@ -10,6 +10,7 @@ verification: {"visual": "Each home is one house inside and out by the words of 
 topic_plan: "self"
 fast_check: "tests/test_whole_houses.py, tests/test_whole_size.py and tests/test_old_kit_list.py"
 deep_check: "tests/whole_house_smoke.gd on the shipped world, and views of the approach, the arrival and the way back of each home"
+track: "House kit"
 ---
 
 # FEAT.927 — First homes of the building study: a small hut, a humble home, a cosy smial
