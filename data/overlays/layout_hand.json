@@ -8853,9 +8853,6 @@
 		"mume:2367488": {
 			"local": {"at": [352.0, -25.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [359.0, -13.0, -2.0]}
 		},
-		"mume:2372724": {
-			"position": {"at": [577.0, -85.0, -1.0], "evidence": "MAPEDIT.63 item 9 (the user, 2026-10-18: \"116267 and its 2 x 4 zone fits well into the map, no need to shift it away\"): Gruesome Feeding Cave a storey under 111351, its up, east of 111353 on its storey (the user, 2026-10-18 (MAPEDIT.63, the Mirkwood batch)) (tools/place_by_hand.py, mapedit63-mirkwood)", "origin": "hand", "was": [577.0, -86.0, 0.0]}
-		},
 		"mume:2374170": {
 			"position": {"at": [197.0, -86.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) A loosely connected Old Forest room that makes way for the bank and the hills of the block, or keeps its neighbour in reach. Every pair of rooms whose exit met on the map still meets. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [197.0, -84.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -24620,14 +24617,14 @@
 		},
 		"space:spider-hatchery-111353": {
 			"display": "instance",
-			"evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 111353 Spider Hatchery laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 111354 (Gruesome Feeding Cave), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line (the user, 2026-11-25 (via the Coordinator: no kit walls in the open world; FEAT.212 step 2, A)) (tools/place_by_hand.py, world-caves)",
-			"front": "mume:2372724 west",
+			"evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 111353 Spider Hatchery laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 111354 (Gruesome Feeding Cave), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line (the user, 2026-11-25 (via the Coordinator: no kit walls in the open world; FEAT.212 step 2, A)) (tools/place_by_hand.py, world-caves); FIX.1997: 111354 Gruesome Feeding Cave lay on the world's open land with the sky round it, though its words put a ceiling and walls about it (\"hang suspended from the ceiling or cling to the walls\"), so it is one cave instance with 111353 (the user, 2026-11-10: \"default instance; underground always\"), entered from 111350 (Forest of Cobwebs). Undo: drop this line (decided by Bugfixing, 2026-12-30) (tools/place_by_hand.py, spider-hatchery-1997)",
+			"front": "mume:36809 down",
 			"icon": "cave",
 			"kind": "cave",
 			"name": "Spider Hatchery",
 			"number": 1722,
 			"origin": "hand",
-			"rooms": ["mume:7973067"]
+			"rooms": ["mume:7973067", "mume:2372724"]
 		},
 		"space:stagnant-swamp-in-a-forest": {
 			"evidence": "Southern Mirkwood (114042 Muddy Hole, 69 rooms): not an instance; the rule's enclosed space turned down by hand (MAPEDIT unspace). The user, 2026-10-18, standing at 114042: \"Mmmm This whole piece doesn't have to be an instance. it fits well into the map as is, i think\"",
