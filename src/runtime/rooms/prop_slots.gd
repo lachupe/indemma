@@ -73,15 +73,21 @@ static func spaced_slot(id: String, catalogue: MapCatalogue, overlay: MapOverlay
 		memo: Dictionary) -> Dictionary:
 	if float(spec.get("spacing", 0.0)) <= 0.0:
 		return find_slot(room, sides, spec, taken, rng, side, toward)
+	var from: int = Time.get_ticks_usec()
 	var apart: Array[Vector3] = spaced_from(id, catalogue, overlay, kind, spec, memo)
+	SpacedProps.lap("%s spaced_from %s" % [id, kind], from)
+	from = Time.get_ticks_usec()
 	if apart.is_empty():
 		return find_slot(room, sides, spec, taken, rng, side, toward)
 	var kept: Array[Vector3] = taken.duplicate()
 	kept.append_array(apart)
 	var slot: Dictionary = find_slot(room, sides, spec, kept, rng, side, toward)
+	SpacedProps.lap("%s find kept %s got %s apart %d" % [id, kind, not slot.is_empty(), apart.size()], from)
+	from = Time.get_ticks_usec()
 	if slot.is_empty():
 		rng.seed = seeded_with
 		slot = find_slot(room, sides, spec, taken, rng, side, toward)
+		SpacedProps.lap("%s find again %s" % [id, kind], from)
 	return slot
 
 static func street_lamp_slot(id: String, catalogue: MapCatalogue, overlay: MapOverlay, room: MapRoomView, spec: Dictionary,
@@ -381,6 +387,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 	if side >= 0 and bool(sides[side]["opening"]):
 		return portal_slot(room, side)
 	var clock: int = BuildClock.now()
+	var clock_lap: int = Time.get_ticks_usec()
 	var candidates: Array[Dictionary] = []
 	var radius: float = float(spec.get("footprint", 0.5))
 	if room != null and not room.prop_plan.is_empty() and toward.is_empty() and not walled and not room.bridge:
@@ -405,6 +412,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 		var preferred: Array[Dictionary] = toward_slots(room, sides, toward, place, radius, rng, room_backs(room, spec))
 		preferred.append_array(nearest_first(candidates, toward_direction(toward)))
 		candidates = preferred
+	SpacedProps.lap("candidates %s %d" % [place, candidates.size()], clock_lap)
 	var deck: Dictionary = span_slot(room) if room != null and room.bridge and room.deck_front.is_empty() else {}
 	for candidate: Dictionary in candidates:
 		if unchecked and not NamedTrees.stands_clear(RoomArea.dressing_of(room), sides, candidate["position"], radius):

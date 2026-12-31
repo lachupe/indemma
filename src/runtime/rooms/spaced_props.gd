@@ -15,9 +15,19 @@ func _init(id: String, map: MapCatalogue, layers: MapOverlay, of_kind: String, s
 	memo = spots
 	waiting = neighbours(map.layout, id)
 
+static var lap_at: int = 0
+
+static func lap(what: String, from: int, least: float = 3.0) -> void:
+	var took: float = (Time.get_ticks_usec() - from) / 1000.0
+	if took > least:
+		print("LAP %s %.1f" % [what, took])
+
 func run(until: int) -> bool:
 	while not waiting.is_empty():
-		_step(waiting[-1])
+		var from: int = Time.get_ticks_usec()
+		var one: String = waiting[-1]
+		_step(one)
+		lap("spaced %s of %s, %s waiting" % [kind, one, waiting.size()], from)
 		if Time.get_ticks_usec() >= until:
 			break
 	return waiting.is_empty()

@@ -64,13 +64,23 @@ static func _seat(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) ->
 	var job: CaveWebSeats = CaveWebSeats.of(room)
 	if job == null:
 		return
+	var from: int = Time.get_ticks_usec()
 	job.wait_done()
+	SpacedProps.lap("hang wait", from)
+	from = Time.get_ticks_usec()
 	var children: Array[Node] = holder.get_children()
 	var stood: Array[Vector3] = _stood(children)
-	if not _fits(job, holder, hung, room, catalogue) and not _beside(job, holder, hung, room, catalogue, children, stood):
+	var fitted: bool = _fits(job, holder, hung, room, catalogue)
+	SpacedProps.lap("hang fits %s %s parts %d" % [holder.name, fitted, hung.size()], from)
+	from = Time.get_ticks_usec()
+	if not fitted and not _beside(job, holder, hung, room, catalogue, children, stood):
+		SpacedProps.lap("hang beside failed", from)
 		_put(children, stood)
 		_fits(job, holder, hung, room, catalogue)
+	SpacedProps.lap("hang till mounts", from)
+	from = Time.get_ticks_usec()
 	_mounts(job, holder, holder.basis.z.normalized())
+	SpacedProps.lap("hang mounts", from)
 	holder.set_meta("extent", MapProps.extent_of(holder))
 
 static func _stand_off(holder: Node3D, room: MapRoomView) -> void:
