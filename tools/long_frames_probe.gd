@@ -552,8 +552,12 @@ func go(id: String, relocate: bool = false) -> bool:
 func step(place: String, leg: String, id: String) -> void:
 	stats["steps"] = int(stats["steps"]) + 1
 	go(id)
+	var folder: String = HeadlessWorld.argument("pics", "")
 	for index: int in range(pace):
 		await frame(place, leg, id)
+		if not folder.is_empty() and leg == "inside" and index in [3, pace - 1]:
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("%s/%s-%02d-%s-%d.png" % [folder, place, int(stats["steps"]), id, 0 if index == 3 else 1])
 	land_inputs(id)
 
 var _revision: int = -1
