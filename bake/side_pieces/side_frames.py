@@ -509,10 +509,21 @@ def keep_own_inside(rest):
             rest["kit_" + built] = dict(rest["kit_" + built], inner=True)
 
 
+def both_kits(edge, f):
+    return edge.get("kit_" + f) or {}, edge.get("kit_" + ("b" if f == "a" else "a")) or edge.get("kit_across") or {}
+
+
 def wears_the_houses_wall(edge, f, held, town=None):
-    face, across = edge.get("kit_" + f) or {}, edge.get("kit_" + ("b" if f == "a" else "a")) or edge.get("kit_across") or {}
+    face, across = both_kits(edge, f)
     house = face.get("of") or (not town and face.get("fronts"))
     return bool(across.get("roofed")) and not face.get("roofed") and bool(house) and house not in held
+
+
+def past_an_open_neighbour(edge, f):
+    face, across = both_kits(edge, f)
+    alone = (edge.get("runs_" + f) or {}).get("") or {}
+    street = (alone.get("side") or {}).get("place") == "town" and not face.get("roofed")
+    return alone.get("still") if street and face.get("inner") and across and not across.get("roofed") else None
 
 
 def stated_open(faces_left):
@@ -539,7 +550,8 @@ def rest_edge(key, line, low, high, faces_left, town=None):
         f = "a" if face.get("a") == room and face.get("dir_a") == side else "b"
         rest.update({to: room, "dir_" + to: side})
         names = ("kit", "closure", "outdoors")
-        if wears_the_houses_wall(face, f, [room for room, _, _ in faces_left], town):
+        alone = past_an_open_neighbour(face, f) if len(faces_left) == 1 else None
+        if alone or wears_the_houses_wall(face, f, [room for room, _, _ in faces_left], town):
             names = ("closure", "outdoors")
             if face.get("front_door") or face["kit_" + f].get("fronts"):
                 rest["beside_front"] = True
@@ -550,7 +562,7 @@ def rest_edge(key, line, low, high, faces_left, town=None):
                 rest["kit_" + to] = {"cause": "stone", "family": "worked", **{k: v for k, v in face["kit_" + f].items() if k == "culture"}, **rail}
         for name in names:
             if face.get(name + "_" + f) is not None:
-                rest[name + "_" + to] = face[name + "_" + f]
+                rest[name + "_" + to] = alone if alone and name == "closure" else face[name + "_" + f]
     if town and not (rest.get("kit_a") or rest.get("kit_b")):
         plain, low = town["face"], town["low"].get(key)
         said = stated_open(faces_left)

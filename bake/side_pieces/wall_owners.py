@@ -58,6 +58,44 @@ def door_at(e, k, rows, ways):
     return p
 
 
+def covered_on(e, k):
+    disc = e.get("discovery") or {}
+    return bool(disc.get("covered_" + k, disc.get("secret_" + k, disc.get("secret"))))
+
+
+def level(row):
+    return row[STOREY] * grid.LEVEL_HEIGHT + row[FLOOR]
+
+
+def houses_above(rid, side, edges, rows, frame_of, ways):
+    row, along = rows[rid], axis(side)
+    p, _ = line(row, side)
+    out = []
+    for e in edges:
+        for k, (over, across) in zip("ab", faces(e), strict=True) if e.get("dir_a") in pw.SIDES else ():
+            kit, up = e.get("kit_" + k) or {}, rows.get(over)
+            if up is None or not (kit.get("of") or kit.get("roofed")) or axis(across) != along or frame_of.get(over) != frame_of.get(rid):
+                continue
+            if up[STOREY] != row[STOREY] + 1 or abs(level(up) - level(row) - grid.LEVEL_HEIGHT) > meet.MEET_WITHIN:
+                continue
+            r, t = line(up, across)
+            if meet.on_one_line(p[1 - along], r[1 - along]):
+                r, t = front_stretch(e, k, rows, ways) if street_front(e, k, rows, frame_of) and not covered_on(e, k) else (r, t)
+                out.append((r[along], t[along]))
+    return out
+
+
+def front_under(e, k, rows, ways, edges, frame_of):
+    rid, side = faces(e)["ab".index(k)]
+    (p, q), (r, t) = line(rows[rid], side), front_stretch(e, k, rows, ways)
+    along = axis(side)
+    if (q[along] - p[along]) - (t[along] - r[along]) > meet.MEET_WITHIN:
+        for low, high in merged(houses_above(rid, side, edges, rows, frame_of, ways)):
+            if min(high, t[along]) - max(low, r[along]) > meet.MEET_WITHIN:
+                r[along], t[along] = max(p[along], min(low, r[along])), min(q[along], max(high, t[along]))
+    return r, t
+
+
 def front_stretch(e, k, rows, ways):
     (rid, side), (home, back) = faces(e) if k == "a" else reversed(faces(e))
     p, q = line(rows[rid], side)
@@ -92,6 +130,7 @@ class WallOwners:
         self.frame_of = {rid: name for name, f in table["frames"].items() for rid in f["rooms"]}
         self.ways = way_records.sides(table)
         self.planned = {rid for part in ("plots", "houses") for house in table.get(part) or () for rid in house["rooms"]}
+        self.edges = table["edges"]
         self.on, self.storeys = defaultdict(list), defaultdict(list)
         for e in table["edges"]:
             for k, (rid, side) in zip("ab", faces(e), strict=True) if e.get("dir_a") in pw.SIDES else ():
@@ -137,7 +176,7 @@ class WallOwners:
         out = []
         for e, k in self.on[(rid, side)]:
             if street_front(e, k, self.rows, self.frame_of):
-                low, high = (corner[along] for corner in front_stretch(e, k, self.rows, self.ways))
+                low, high = (corner[along] for corner in front_under(e, k, self.rows, self.ways, self.edges, self.frame_of))
                 out.append(self.claim(e["b" if k == "a" else "a"], p[along], low, high))
         return out
 

@@ -862,11 +862,15 @@ A door in an open room's side, into a house of another space, stands in that hou
 (`bake/side_pieces/wall_owners.py`, FIX.2463). The wall is as long as the house's outer width: the width a hand states for the
 front, else the house's inside, never more than one room, as an inside may be larger than what stands on the street. It is laid
 only where the side already had a wall, holds its door, and stands level at the floor of the lane at that door, its foot down
-to the ground at both ends. The rest of the side
+to the ground at both ends. Where the storey above has a house wall on the same line, standing on the front, the front is as long
+as that wall: nothing upstairs stands on air. The rest of the side
 is closed by something people built (the user, 2026-12-31: "either fence, palisade or city wall - some humaine side"): what the
-room's words or `data/overlays/sides_hand.json` name, else a fence, never growth alone (`beside_front`, side_compose.py), and
+room's words or `data/overlays/sides_hand.json` name, else a fence, never growth alone (`beside_front`, side_compose.py). Water, a
+drop that closes the side and rock or a bank the words name stay the barrier (`closed_already()`), a side stated open stays open, and
 no low town wall stands beside that fence;
 in a town that walls its open sides the wall that stands there stays as it is, windows too.
+A town's street beside a place with no roof (an arch beside a pavilion) wears no house wall past the line they share: the side is
+closed there as the town closes a side with nobody across, in Rivendell with its low garden wall (`past_an_open_neighbour()`, side_frames.py).
 
 `WallOwners.claims(room, side)` answers who owns a wall on any side in a place, with the stretch each owner explains;
 `judge(room, side, walls)` compares that with the walls laid: `owned`, `too_long`, `two_owners` or

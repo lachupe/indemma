@@ -650,6 +650,12 @@ def candidates(world, e, touch=(), drop=None):
     return sm.adjust(world, faces_of(world, e), w, why, ROCK_WORDS), why
 
 
+def closed_already(terrains, why, weights, named, drop):
+    stated = named | {k for k, v in why.items() if v == "closure" and weights.get(k, 0) >= 5}
+    land = any(CATALOGUE[k][0] in LAND_FAMILIES for k in stated)
+    return bool(land or named & set(BUILT)) or drop >= pw.DROP_CLOSES or any(t in WATER for t in terrains)
+
+
 def fits(kind, avail, drop, plate):
     if plate:
         return True
@@ -1081,7 +1087,7 @@ def compose(world, edges):
                 kind, back, by, plate = town.get(e["key"]) or rock, False, "town_edge" if e["key"] in town else "words", False
             elif plate_course(world, e):
                 kind, back, by, plate = plate_course(world, e), False, "plate_course", False
-            elif e.get("beside_front") and not named & set(BUILT):
+            elif e.get("beside_front") and not closed_already(terrain_pair(world, e), why, weights, named, drop):
                 kind, back, by = "fence", False, "beside_front"
             elif rock == "field" and fits(FIELD_WALL, avail, drop, plate):
                 kind, back, by = FIELD_WALL, False, "stone_side"

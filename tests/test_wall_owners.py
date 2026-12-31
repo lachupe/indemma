@@ -61,6 +61,23 @@ class Fronts(unittest.TestCase):
             self.assertTrue(p[1] <= low <= place <= high <= q[1], at)
             self.assertAlmostEqual(high - low, 1.0)
 
+    def under(self, above, **kit):
+        upper = {"key": "3:west|", "a": "3", "dir_a": "west", "b": "", "kit_a": {"of": "4", **kit}}
+        made = table(edges=[door(), upper], more={"3": above})
+        rows = {rid: r for f in made["frames"].values() for rid, r in f["rooms"].items()}
+        frames = {rid: name for name, f in made["frames"].items() for rid in f["rooms"]}
+        p, q = wall_owners.front_under(made["edges"][0], "a", rows, {}, made["edges"], frames)
+        return q[1] - p[1]
+
+    def test_a_house_wall_a_storey_up_stands_on_the_front_under_it(self):
+        self.assertAlmostEqual(self.under(row(10.0, 11.0, 1.0, 3.0, storey=1)), 3.0)
+
+    def test_a_wall_above_that_does_not_stand_on_the_front_leaves_it_alone(self):
+        for above in (row(10.0, 14.0, 1.0, 1.0, storey=1), row(11.0, 11.0, 1.0, 3.0, storey=1), row(10.0, 11.0, 1.0, 3.0, storey=2),
+                      row(10.0, 11.0, 1.0, 3.0)):
+            self.assertAlmostEqual(self.under(above), 1.0)
+        self.assertAlmostEqual(self.under(row(10.0, 11.0, 1.0, 3.0, storey=1), of=""), 1.0)
+
     def test_no_front_where_no_wall_was_laid(self):
         made = table()
         rows = {rid: r for f in made["frames"].values() for rid, r in f["rooms"].items()}
@@ -166,6 +183,19 @@ class Rests(unittest.TestCase):
     def test_a_wall_its_words_name_stands_there_in_place_of_the_fence(self):
         closed = self.composed("FIELD", "A low drystone wall runs along the west side of the path.", beside_front=True)
         self.assertEqual((closed["blocker"], closed["by"]), ("drystone_wall", "words"))
+
+    def test_what_already_closes_the_side_stands_in_place_of_the_fence(self):
+        for terrain, text in (("FIELD", "A sheer cliff rises on the west side of the path."), ("WATER", "The river is wide here.")):
+            closed = self.composed(terrain, text, beside_front=True)
+            self.assertIn(side_compose.CATALOGUE[closed["blocker"]][0], side_compose.LAND_FAMILIES, text)
+        self.assertTrue(side_compose.closed_already(["FIELD"], {}, {}, set(), pw.DROP_CLOSES))
+
+    def test_a_street_past_a_neighbour_with_no_roof_wears_no_house_wall(self):
+        for roofed, place, bare in ((False, "town", True), (True, "town", False), (False, "", False)):
+            face = {"a": "1", "dir_a": "west", "b": "2", "kit_a": {"face_kit": "own", "inner": True, "culture": "elven"}, "kit_across": {"face_kit": "other", "roofed": roofed},
+                    "closure_a": {"kind": "none"}, "runs_a": {"": {"side": {"place": place}, "still": {"kind": "stone"}}}}
+            rest = side_frames.rest_edge("rest:west/1#0", (1, 0), 0.0, 4.0, [("1", "west", face)])
+            self.assertEqual(("kit_a" not in rest, rest["closure_a"]["kind"]), (bare, "stone" if bare else "none"))
 
     def test_a_town_that_walls_the_stretch_keeps_the_wall_that_stands(self):
         self.assertEqual(self.rest({"face": {"face_kit": "plain"}, "low": {}})["kit_a"]["face_kit"], "grey_havens")
