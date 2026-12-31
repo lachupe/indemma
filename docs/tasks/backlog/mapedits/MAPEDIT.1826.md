@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedit and map fixes"
 request_id: "203917322bdd92866a198ec64a708f50"
 requested_at: "2026-12-30T21:53:04Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
@@ -13,6 +13,12 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
+stage: "in-progress"
+branch: "mapedit/lorien-models-1230"
+worktree: "mume3d-hk-lorien2"
+stage_note: "taken over from House kit 31 Dec; mends, second review and gate"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-hk-lorien2", "branch": "mapedit/lorien-models-1230", "started": "2026-12-31T01:21:11Z"}
 ---
 
 # MAPEDIT.1826 — Is this elven window???
