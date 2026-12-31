@@ -685,6 +685,16 @@ class LonePool(Rules, unittest.TestCase):
         land = fl.make(self.rows)
         self.assertTrue(any(b["rooms"] == ["33"] for b in land.bodies))
 
+    def test_a_pond_under_level_ground_cuts_no_ditch_past_its_bank(self):
+        rows = {"%d,%d" % (x, y): row(x, y, 0) for x in range(-2, 3) for y in (-1, 0) if (x, y) != (0, 0)}
+        rows.update({"pond": row(0, 0, -1, terrain="WATER", water="lake"), "far": row(2, 10, 0)})
+        land = fl.make(rows)
+        self.assertTrue(land.wet_middle(rows["pond"]))
+        _, py = game_axes(land)
+        level = top(rows["far"]) - UNDER_ROOM
+        beyond = land.height[(py > 3.5) & (py < 9.5)]
+        self.assertTrue(np.all(np.abs(beyond - level) < 0.02), "the ground past the bank lies %.2f under its rooms" % (level - beyond.min()))
+
 
 class Rock(unittest.TestCase):
     def test_underground_frame_has_no_land(self):

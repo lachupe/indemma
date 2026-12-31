@@ -562,7 +562,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     reach = np.where(source >= 0, spreads_of[np.clip(source, 0, None)], SPREAD)
     grade = np.maximum(ring - reach, 0) / TERRACE
     fall = np.where(reach == 0, np.ceil(grade), grade) * LEVEL_HEIGHT
-    dry = [order.index(rid) for rid in footing if rid not in body_of]
+    dry = [order.index(rid) for rid in footing if rid not in body_of and rid not in plan.still]
     near = ring <= reach
     if shell:
         kind[~held & (kind == OPEN) & inside_rock(rows, order, source) & ~outside(rects, mouths, px, py)] = ROCK
