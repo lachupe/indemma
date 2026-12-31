@@ -66,3 +66,7 @@ Two parts. (1) This place gets its own model, since its words are no village of 
 ## Note 2026-12-31
 
 31 Dec: House kit starts it on feat/764-village-symbol-1231. The ring of toy huts is the code symbol TownModel.village(), drawn at 7 places (Jasper's Tavern 11969 east, the farm 104576 east, Beorn's farmstead 115027 east, Hidden Village 12112 south, the small village 14094 east, the bandit camp 117013 south, Dwaling 17242 north), and a stone town symbol at the orc camp 115247 north. Plan: approved models or kit houses by each place's words, no bake. The field wall through Jasper's Tavern and the fence through the farm at 117418 east need the next bake. Study: storage/topics/toy-miniatures-1231/FINDINGS.md.
+
+## Note 2026-12-31
+
+Branch feat/764-village-symbol-1231 pushed at c0ae1245872d. Not gated: no Godot run by order. Next: import, smokes, shots.sh, landing gate, review. See storage/topics/toy-miniatures-1231/BUILT.md.
