@@ -1342,9 +1342,12 @@ func leaf_kind() -> String:
 
 func leaf_material() -> String:
 	var leaf: Dictionary = seated_leaf(row, face)
-	if leaf_kind() != str(leaf.get("kind", "")) and not str(leaf.get("found_material", "")).is_empty():
+	if (leaf_kind() != str(leaf.get("kind", "")) or wears_timber_leaf()) and not str(leaf.get("found_material", "")).is_empty():
 		return str(leaf["found_material"])
 	return str(leaf.get("material", ""))
+
+func wears_timber_leaf() -> bool:
+	return str(seated_leaf(row, face).get("found_leaf", "")) == "kit" and secret_way() and is_found()
 
 func secret_way() -> bool:
 	for f: String in faces():
@@ -1776,6 +1779,8 @@ func leaf_node(found: bool = false) -> Node3D:
 	var size: Vector3 = window_size(seat)
 	var leaf: Dictionary = seated_leaf(row, seat)
 	var kind: String = leaf_kind()
+	if wears_timber_leaf() and TypedRead.text(TypedRead.dict(leaf, "model"), "kit").is_empty():
+		leaf.erase("model")
 	var window := TypedRead.dict(TypedRead.dict(TypedRead.dict(row, "faces"), seat), "window")
 	seat_near(leaf, window, mouth_of(_catalogue, TypedRead.dict(TypedRead.dict(row, "faces"), seat)),
 			window.has("near") and in_planned_wall(_catalogue, face_rooms(row)))
@@ -1829,7 +1834,7 @@ func leaf_node(found: bool = false) -> Node3D:
 	var mesh: Mesh = CaveKit.loaded("way_leaf/" + file, "res://assets/%s.glb" % file) if not file.is_empty() else null
 	var view: MapRoomView = room_view()
 	if mesh == null and view != null and WayLooks.build(view, node, Grid.SIDES.find(direction()), leaf, kind, leaf_material(),
-			Vector2(board.x, board.y), hung_from.family if hung_from != null else wall_family(view), secret_way(), _catalogue, found):
+			Vector2(board.x, board.y), hung_from.family if hung_from != null else wall_family(view), secret_way() and not wears_timber_leaf(), _catalogue, found):
 		pass
 	elif mesh != null:
 		var box: AABB = mesh.get_aabb()

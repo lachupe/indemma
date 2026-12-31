@@ -25,6 +25,32 @@ def leaf(given):
     return door_look.of(given)["leaf"]
 
 
+class TheFoundDoorOfATimberFramedStoneWall(unittest.TestCase):
+    TIMBERED = ("old_stone", "old_stone_blind", "old_stone_ruined")
+
+    def of(self, kit, secret=True, **door):
+        return door_look.of(facts(dict({"secret": secret}, **door), side_kind="stone", kit=dict(KIT, kit=kit), built_kit=dict(KIT, kit=kit)))
+
+    def test_once_found_it_wears_the_kits_own_leaf_in_timber(self):
+        for kit in self.TIMBERED:
+            look = self.of(kit)
+            self.assertEqual((look["found_leaf"], look["found_material"]), ("kit", "timber"), kit)
+
+    def test_unfound_it_is_the_same_door_as_the_stone_one_beside_it(self):
+        for kit in self.TIMBERED:
+            found, look = self.of(kit), self.of(kit, secret=False)
+            self.assertEqual((found["leaf"], found["material"], found["cover"], found["walled"]), (look["leaf"], "stone", "", True), kit)
+            self.assertEqual((look["found_leaf"], look["found_material"]), ("", ""), kit)
+
+    def test_a_door_named_stone_stays_stone_once_found(self):
+        for kit in self.TIMBERED:
+            self.assertEqual(self.of(kit, named="stonedoor", called="stonedoor")["found_leaf"], "", kit)
+
+    def test_a_kit_of_stone_leaves_is_left_alone(self):
+        for kit in ("dwarven", "dwarven_hewn", "numenorean"):
+            self.assertEqual(self.of(kit)["found_leaf"], "", kit)
+
+
 class TheLidOfAWayUpOrDown(unittest.TestCase):
     def test_a_way_the_door_calls_a_path_has_no_lid_over_it(self):
         for name in ("path", "Path", "hiddenpath", "goat trail", "footpath"):
