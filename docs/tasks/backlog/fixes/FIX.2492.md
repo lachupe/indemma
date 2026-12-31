@@ -59,3 +59,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 Found 2026-12-31 in the wide Python tier of perf/wall-facts-1230 with main 7905a77fa8 merged; no words of the user. 1. test_plain_lids: data/house_kit/plain_lids.json is not what tools/house_lab/plain_lids.py writes today. 2. test_tower_bodies: data/house_kit/tower_bodies.json is not what its rule makes today (first difference: a colour, 948c7e stored against b4b1a9 made, tower at 208,-11,3). 3. test_wall_inside_partner: 11 errors, it opens assets/wallkits/mannish/wall-course.glb, which the kit no longer has. An outdated test is deleted, not repaired, if the old kits are gone for good. Proof that they are main's: of the files each module opens, that branch changes only bake/folders.json (a row for a new bake folder). Before writing the two tables again: say whether that wakes a bake step, and look at what changes on screen. Not among them: test_fornost_small (MAPEDIT.1829) and test_laid_ground (FEAT.733) are red by agreement. Logs: <storage>/bake-improve-1230/py212/.
+
+## Note 2027-01-01
+
+1 Jan 2027: the wall kit tests are on fix/client-bundle-0101 (c200a3c126). The lid and tower tables follow the laid map: they are written again once the shared bake has landed (it changes Fornost), not before: fix/doorway-sides-0101 @ 66a778bd40 shows how. Writing them wakes no bake step but changes the stone of seven Fornost towers and one Tharbad lid.
