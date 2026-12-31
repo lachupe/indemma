@@ -280,11 +280,11 @@ const PASSAGE_NARROW: float = 2.6
 const ARROW_HALF: float = 0.35
 const PASSAGE_SAMPLES: int = 64
 
-static func lift_reach() -> float:
-	return PASSAGE_NARROW + WayShape.mouth_past() + ARROW_HALF
+static func lift_reach(radius: float) -> float:
+	return radius + WayShape.mouth_past() + ARROW_HALF
 
-static func climbs_through(way: Dictionary, box: Rect2, ground: float) -> bool:
-	var near: Rect2 = box.grow(lift_reach())
+static func climbs_through(way: Dictionary, box: Rect2, ground: float, radius: float) -> bool:
+	var near: Rect2 = box.grow(lift_reach(radius))
 	var a: Vector3 = way["a"]
 	var b: Vector3 = way["b"]
 	for i: int in range(PASSAGE_SAMPLES + 1):
@@ -304,7 +304,7 @@ static func in_passage(catalogue: MapCatalogue, overlay: MapOverlay, layout: Map
 		if way.is_empty():
 			continue
 		var cells: Rect2 = piece_rect(layout, id, direction, anchor)
-		if climbs_through(way, Rect2(cells.position * Grid.SIZE, cells.size * Grid.SIZE), layout.ground.stand_height(pair[0])):
+		if climbs_through(way, Rect2(cells.position * Grid.SIZE, cells.size * Grid.SIZE), layout.ground.stand_height(pair[0]), PASSAGE_NARROW):
 			return pair[0]
 	return ""
 

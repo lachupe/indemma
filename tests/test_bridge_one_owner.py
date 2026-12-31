@@ -289,11 +289,12 @@ class WayRulesParity(unittest.TestCase):
         self.assertTrue(any(not case["deck"] for case in decks.values()))
 
     def test_a_side_passage_climbs_through_a_piece(self):
-        self.assertEqual(sorted(case["through"] for case in self.cases["climbs"]), [False, True])
+        self.assertEqual(sorted(case["through"] for case in self.cases["climbs"]), [False, False, True])
         for case in self.cases["climbs"]:
             with self.subTest(case["name"]):
                 way = {key: tuple(value) for key, value in case["way"].items()}
-                self.assertEqual(ground_passage.climbs_through(way, tuple(case["box"]), case["floor"]), case["through"])
+                self.assertEqual(ground_passage.climbs_through(way, tuple(case["box"]), case["floor"], case["radius"]),
+                                 case["through"])
 
     def test_the_side_a_waterfront_deck_runs_out_to(self):
         for case in self.cases["run_out"]:
