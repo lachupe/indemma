@@ -789,7 +789,7 @@ units. Its `parts` do the same for wall meshes that hold their chimney, the hobb
 the like, or its name a crypt, a shed, a barn or a cellar. A smithy, by its service (weapon shop, armour shop, but no tailor) or its name (forge, smithy),
 smokes thicker and darker, always has a chimney where its roof can carry one, and else smokes from the ridge. The plume is one shared mesh of soft puffs
 moved by its shader, one draw call and no script work per house. It goes with the roof when the roof is opened, and ends at 150 units from the camera.
-The small model of a whole village (`TownModel`) does not smoke.
+The small outside of a whole village or camp (`CampOutside`) does not smoke.
 
 ## Homes of Men in the open land
 
