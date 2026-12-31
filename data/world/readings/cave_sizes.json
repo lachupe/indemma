@@ -340,15 +340,6 @@
    "wide": true,
    "evidence": "115467 In a Hidden Pit beneath Barad-dur: \"mighty vaults and caverns\""
   },
-  "cave112050": {
-   "frame": "space:dry-cave",
-   "rooms": [
-    "mm:112050"
-   ],
-   "roof": 8,
-   "wide": true,
-   "evidence": "112050 Under the Mountains: \"this cavern drowned in darkness\""
-  },
   "cave60213": {
    "frame": "space:dunland",
    "rooms": [
@@ -407,15 +398,6 @@
    ],
    "wide": true,
    "evidence": "9256 Cavern: \"cavernous\"; 9256 Cavern: \"in this cavernous underground\""
-  },
-  "cave9216": {
-   "frame": "space:goblin-town",
-   "rooms": [
-    "mume:758267"
-   ],
-   "roof": 6,
-   "wide": true,
-   "evidence": "9216 Underground Junction: \"An underground cavern splits off into smaller branches\""
   },
   "cave119234": {
    "frame": "space:hall-of-ice-119232",
@@ -516,14 +498,6 @@
    "roof": 10,
    "wide": true,
    "evidence": "112674 Rich Mine: \"vast, circular cavern\""
-  },
-  "cave13369": {
-   "frame": "space:ost-in-edhil",
-   "rooms": [
-    "mume:12169501"
-   ],
-   "wide": true,
-   "evidence": "13369 Metal Works: \"a massive forge embedded into the western wall\"; 13369 Metal Works: \"hollowed out workshop\""
   },
   "cave107995": {
    "frame": "space:shady-rocky-cavern",
@@ -769,14 +743,13 @@
    "wide": true,
    "evidence": "115135 Vast Underground Cavern: \"The cavern is vast and expansive\"; 115135 Vast Underground Cavern: \"vast and expansive\"; 115136 Wide Open Cavern: \"ceiling of the cavern rises up high\"; 115136 Wide Open Cavern: \"opens up into a huge space\"; 115137 Vast Underground Cavern: \"vast, open cavern\""
   },
-  "cave17268": {
+  "cave17269": {
    "frame": "space:watery-chamber",
    "rooms": [
-    "mume:10032279",
     "mume:14752090"
    ],
    "roof": 14,
-   "evidence": "17268 Small Cavern: \"Small Cavern\"; 17269 Large Cavern: \"covered with stalactites high above\"; 17269 Large Cavern: \"huge natural cavern\""
+   "evidence": "17269 Large Cavern: \"covered with stalactites high above\"; 17269 Large Cavern: \"huge natural cavern\""
   },
   "cave17266": {
    "frame": "space:watery-chamber",
@@ -792,7 +765,7 @@
    "rooms": [
     "mume:6002795"
    ],
-   "roof": "unseen",
+   "roof": 14,
    "evidence": "5114 Limestone Cave: \"a slab of rock as tall as a tower\"; 5114 Limestone Cave: \"there is a slab of rock as tall as a tower\""
   },
   "cave118522": {

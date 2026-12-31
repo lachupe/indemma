@@ -22073,10 +22073,10 @@
    "sees": "how high and how wide a cave's great hall stands: the roof its words give it, and a hollow that fills its cells, with thicker rock left toward a room of another hall",
    "stage": "cave shell",
    "owner": "data/world/readings/cave_sizes.json",
-   "record": "rooms.Room.wide, data/overlays/readings_ceilings.json ceiling_rise and ceiling_unseen",
+   "record": "rooms.Room.wide, rooms.Room.roofed, data/overlays/readings_ceilings.json ceiling_rise and ceiling_unseen",
    "readers": [
     "tools/readings_ceilings.py",
-    "bake/cave_shell/space.py:read_wide",
+    "bake/cave_shell/space.py:read_halls",
     "bake/cave_shell/field.py:hall_box"
    ],
    "mirrors": [],
@@ -22087,7 +22087,7 @@
    ],
    "drawn_check": "tests/test_cave_way_widths.py WideHalls (the hollow of a wide hall, its ways and the tunnel beside it, in the built mesh)",
    "ticket": "FEAT.925",
-   "state": "settled"
+   "state": "open"
   },
   {
    "id": "cave.pit",

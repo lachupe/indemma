@@ -182,6 +182,13 @@ class WideHalls(unittest.TestCase):
         self.assertEqual((x0 - 160.0, 176.0 - x1), (fields.HALL_ROCK, fields.HALL_IN))
         self.assertEqual((y0 - 152.0, 168.0 - y1), (fields.HALL_IN, fields.HALL_IN))
 
+    def test_every_room_of_a_roofed_hall_stands_as_high_as_its_roof(self):
+        roof = 12.0
+        for more in ({}, {"chamber": True}, {"folk": "troll"}, {"folk": "troll", "chamber": True}, {"tight": True}):
+            r = sized(1, 10.0, 1.0, **more)
+            r.ceiling, r.roofed = -(roof - mesh.HEIGHT["chamber"]), True
+            self.assertAlmostEqual(mesh.room_height(place([r]), r), roof, msg=more)
+
     def test_only_two_rooms_of_one_hall_share_a_halls_way(self):
         plain = [sized(k, 9.0 + k, 1.0, chamber=True) for k in (1, 2)]
         before = fields.link_radius(*plain)[0]
@@ -287,7 +294,7 @@ class WaysUpAndDown(unittest.TestCase):
         row = lambda west: [west, 0.0, 1.0, 1.0, 0, 0.0, 1.0, "", "", "CAVERN"]
         inputs = {"frame": "space:test", "rows": {"1": row(0.0), "2": row(1.0)}, "mine": [], "pilot": {}, "doors": {},
                   "names": both({"name": "", "desc": ""}), "art": {}, "forms": both("natural"), "chambers": {"1": True, "2": False}, "trunks": {},
-                  "tight": {}, "shown": False, "ceilings": {}, "envelopes": {}, "wide": {}, "floor_rows": [], "open_land": [], "bridges": [], "records": None, "index": {}}
+                  "tight": {}, "shown": False, "ceilings": {}, "envelopes": {}, "halls": {}, "floor_rows": [], "open_land": [], "bridges": [], "records": None, "index": {}}
         for said, want in (("small", [(True, False), (False, False)]), ("broad", [(False, False), (False, True)])):
             rooms = R.load_from(dict(inputs, spans=both(said))).rooms
             self.assertEqual([(rooms[k].small, rooms[k].broad) for k in "12"], want, said)

@@ -151,7 +151,7 @@ def own_height(place, r):
     if r.ceiling > 0:
         return r.ceiling
     tall = HEIGHT["high"] if r.name.lower().startswith(HIGH) or (r.big and r.folk) else HEIGHT["chamber" if r.chamber else "passage"]
-    tall = tall * r.size.height - min(r.ceiling, 0.0)
+    tall = (HEIGHT["chamber"] if r.roofed else tall * r.size.height) - min(r.ceiling, 0.0)
     for o in place.rooms.values():
         if o.storey == r.storey + 1 and not rooms.deck_over_water(o, r) and min(o.west + o.width, r.west + r.width) > max(o.west, r.west) \
                 and min(o.south + o.height, r.south + r.height) > max(o.south, r.south):

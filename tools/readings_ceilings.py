@@ -71,16 +71,17 @@ def with_cave_roofs(rooms, counts, halls):
         hall = halls[name]
         if 'roof' not in hall:
             continue
-        unseen = hall['roof'] == 'unseen'
-        rise = None if unseen else round(hall['roof'] - CAVE_KIND, 1)
-        for key in hall['rooms']:
-            old = out.get(key, {})
-            if old.get('ceiling_unseen') or (not unseen and old.get('ceiling_rise', 0.0) >= rise):
+        held = [out.get(key, {}) for key in hall['rooms']]
+        unseen = hall['roof'] == 'unseen' or any(old.get('ceiling_unseen') for old in held)
+        rise = None if unseen else max([round(hall['roof'] - CAVE_KIND, 1)] + [old.get('ceiling_rise', 0.0) for old in held])
+        for key, old in zip(hall['rooms'], held, strict=True):
+            if (unseen and old.get('ceiling_unseen')) or (not unseen and old.get('ceiling_rise') == rise):
                 counts['cave roof as high already'] += 1
                 continue
+            told = 'out_of_sight' if unseen else '%g m' % round(rise + CAVE_KIND, 1)
             out[key] = {('ceiling_unseen' if unseen else 'ceiling_rise'): (True if unseen else rise),
                         'ceiling_hall': old.get('ceiling_hall') or name,
-                        'note': '%s: %s%s, hall %s; %s' % (SIZE_NOTE, 'roof ', 'out_of_sight' if unseen else '%g m' % hall['roof'], name, hall['evidence'])}
+                        'note': '%s: roof %s, hall %s; %s' % (SIZE_NOTE, told, name, hall['evidence'])}
             counts['written: cave roof'] += 1
     return dict(sorted(out.items())), counts
 

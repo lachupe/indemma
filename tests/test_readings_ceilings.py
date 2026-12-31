@@ -34,21 +34,24 @@ class Plan(unittest.TestCase):
         self.assertEqual(counts['left out, no number: low'], 1)
         self.assertEqual(counts['left out, a rise outside 0 to 20'], 1)
 
-    def test_a_cave_roof_raises_a_hall_and_never_lowers_one(self):
-        rooms = {'mume:1': {'ceiling_rise': 2.0, 'ceiling_hall': 'h1', 'note': 'n'}, 'mume:2': {'ceiling_rise': 9.0, 'ceiling_hall': 'h1', 'note': 'n'},
-                 'mume:3': {'ceiling_unseen': True, 'ceiling_hall': 'h2', 'note': 'n'}}
-        halls = {'cave1': {'rooms': ['mume:1', 'mume:2', 'mume:3', 'mume:4'], 'roof': 10, 'evidence': '"lofty"'},
-                 'cave2': {'rooms': ['mume:5'], 'roof': 'unseen', 'evidence': '"lost in the dark"'},
-                 'cave3': {'rooms': ['mume:6'], 'wide': True, 'evidence': '"wide"'}}
-        out, counts = rc.with_cave_roofs(rooms, collections.Counter(), halls)
-        rise = round(10 - rc.CAVE_KIND, 1)
-        self.assertEqual((out['mume:1']['ceiling_rise'], out['mume:1']['ceiling_hall']), (rise, 'h1'))
-        self.assertEqual((out['mume:4']['ceiling_rise'], out['mume:4']['ceiling_hall']), (rise, 'cave1'))
-        self.assertEqual((out['mume:2'], out['mume:3']), (rooms['mume:2'], rooms['mume:3']))
-        self.assertIs(out['mume:5']['ceiling_unseen'], True)
-        self.assertNotIn('ceiling_rise', out['mume:5'])
-        self.assertNotIn('mume:6', out)
-        self.assertEqual(counts['cave roof as high already'], 2)
+    def test_a_cave_hall_takes_one_roof_the_highest_any_of_its_rooms_has(self):
+        def rise(value):
+            return {'ceiling_rise': value, 'ceiling_hall': 'h1', 'note': 'n'}
+        dark = {'ceiling_unseen': True, 'ceiling_hall': 'h2', 'note': 'n'}
+        told = round(10 - rc.CAVE_KIND, 1)
+        for held, want in (([rise(2.0), None], told), ([rise(9.0), None], 9.0), ([None, None], told), ([dark, None], None)):
+            keys = ['mume:%d' % i for i in range(len(held))]
+            rooms = {key: row for key, row in zip(keys, held, strict=True) if row}
+            out, _counts = rc.with_cave_roofs(rooms, collections.Counter(), {'cave1': {'rooms': keys, 'roof': 10, 'evidence': '"lofty"'}})
+            for key in keys:
+                self.assertEqual(out[key].get('ceiling_rise'), want, held)
+                self.assertEqual(bool(out[key].get('ceiling_unseen')), want is None, held)
+                self.assertEqual(out[key]['ceiling_hall'], rooms.get(key, {}).get('ceiling_hall', 'cave1'))
+            self.assertEqual({key: row for key, row in rooms.items() if row is dark}, {key: out[key] for key in rooms if rooms[key] is dark})
+
+    def test_a_hall_that_is_only_wide_gets_no_roof(self):
+        out, _counts = rc.with_cave_roofs({}, collections.Counter(), {'cave1': {'rooms': ['mume:1'], 'wide': True, 'evidence': '"wide"'}})
+        self.assertEqual(out, {})
 
     def test_shipped_layer(self):
         with open(rc.PROPOSALS, encoding='utf-8') as handle:

@@ -41,10 +41,10 @@ def read_envelopes():
     return keyed_table.columns(keyed_table.load(ENVELOPE_LAYER)["rooms"], "ceiling_unseen", "envelope")
 
 
-def read_wide():
+def read_halls():
     with open(os.path.join(ROOT, SIZES), encoding="utf-8") as handle:
         halls = json.load(handle)["halls"]
-    return {key: name for name, hall in halls.items() if hall.get("wide") for key in hall["rooms"]}
+    return {key: (name if hall.get("wide") else "", "roof" in hall) for name, hall in halls.items() for key in hall["rooms"]}
 
 
 def apply_ceiling(room, value):
@@ -160,17 +160,17 @@ def reach_of(room, envelope, place):
     return out
 
 
-def fill(place, names, pilot, ceilings=None, envelopes=None, wide=None):
+def fill(place, names, pilot, ceilings=None, envelopes=None, halls=None):
     """Sets each shell room's ceiling, unseen, hall and reach."""
     ceilings = read_ceilings() if ceilings is None else ceilings
     envelopes = read_envelopes() if envelopes is None else envelopes
-    wide = read_wide() if wide is None else wide
+    halls = read_halls() if halls is None else halls
     hand = pilot.get("ceiling", {})
     held = {}
     for room in place.rooms.values():
         server = names.get(room.id, {}).get("server", "")
         key = keys.room_key(room.id, server)
-        room.wide = wide.get(key, "") if room.shell else ""
+        room.wide, room.roofed = halls.get(key, ("", False)) if room.shell else ("", False)
         said = ceilings.get(key, {})
         if said.get("ceiling_unseen"):
             room.unseen = True
