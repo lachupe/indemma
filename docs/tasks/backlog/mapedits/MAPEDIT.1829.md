@@ -7,6 +7,8 @@ area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+implementers: ["MAPEDIT.1829 session's worker"]
+review: {"reviewer": "fresh reviewer (subagent)", "model": "opus", "day": "2026-12-31", "sha": "22fbeba30d3b", "verdict": "land", "check": ["test_laid_ground.py", "test_side_takers.py", "test_fornost_small.py"], "source": "storage/topics/fornost-balance-1230/REVIEW-bake.md", "topic": {}, "recorded_by": "e4b69b55-4dc7-5f60-b18e-8d2b4be949ba"}
 ---
 
 # MAPEDIT.1829 — Fornost from outside: hill, tower and town rebalanced into one picture
@@ -77,3 +79,14 @@ Branch feat/fornost-balance-1230 @ 3177f08878, contains feat/733-open-valley-123
 Hand rows: the three gems of Fornost (gems_hand.json), GP.2 and LH.6 (land_hand.json), sides, growth and layout rows; each says how to undo it. One bake rule changed: a side whose kind a hand line states keeps it where a model stands on the line (side_takers.yard()). It also reaches 2162 east and 117328 south, which lose their field wall.
 One fresh review of 22fbeba30d: LAND after one test fix (storage/topics/fornost-balance-1230/REVIEW-bake.md). After it: the test fix, ten more held points behind the north wall, a docstring. These were not reviewed again; the four covering test modules and the gate passed.
 After the bake: test_fornost_small and test_laid_ground must run, not skip; the views of 3373 and 116642 again; look at 2162 east and 117328 south; rebuild the town model for its ground tint (`python3 -m tools.house_lab.fornost_small --world data/world`), then its import and stand-in hashes.
+
+## Independent review 2026-12-31 · 22fbeba30d3b · fresh reviewer (subagent)
+
+- reviewer: fresh reviewer (subagent)
+- model: opus
+- day: 2026-12-31
+- sha: 22fbeba30d3b
+- verdict: land
+- check: test_laid_ground.py, test_side_takers.py, test_fornost_small.py
+- source: storage/topics/fornost-balance-1230/REVIEW-bake.md
+- recorded_by: e4b69b55-4dc7-5f60-b18e-8d2b4be949ba
