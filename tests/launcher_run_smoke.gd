@@ -369,7 +369,6 @@ func waits_for_the_last_game(install: String) -> void:
 	var shown: LauncherWindow = window(install)
 	shown.run.saving_dir = marks
 	shown.run.pipeline_cache_dir = test_path("launcher-run-no-vulkan")
-	root.add_child(shown)
 	var starts: Array[bool] = []
 	shown.run.start_process = func(_path: String, _arguments: PackedStringArray, _folder: String) -> int:
 		starts.append(SavingMark.saving(marks) > 0)
