@@ -60,3 +60,7 @@ Seen while working on FIX.2057. is_place takes 'surrounding fields', 'surroundin
 ## Note 2026-12-31
 
 fix/words-bake-1231: built and green, but 2253, 17770, 101423, 96672, 108508, 117309, 14423 (described as enclosed) lose the one place course and are not patched; 825 rooms change course, more than the ticket's 150-420. List in storage/topics/bugfixing-1230/w5-rooms.md.
+
+## Note 2026-12-31
+
+31 Dec, decided by the Bugfixing session (not the user): the count of 825 rooms stands instead of 150 to 420; the two old counts were each narrower than the same wording ('surrounding land, area, countryside'), and a random sample of 45 of the 825 read right. Seven rooms with some enclosure in their words lose the one seeded course: 2253, 17770, 14423, 117309 (outdoors; walls their words name on a side still draw there, 117309's fences name no side), 108508 (a garden between buildings), 101423 and 96672 (indoors). Accepted: a rule that keeps them would need the word 'wall' or 'fence' anywhere in the text, which brings back the open rooms. A hand line can give one of them its course if it is missed.
