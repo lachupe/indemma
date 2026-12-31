@@ -94,3 +94,7 @@ so lower them in the branch of a bake that confirms the count). Then measure the
 ## Note 2026-12-31
 
 31 Dec: the table is written (77 counting rows with today's count, band, kind and one proposal each): storage/topics/bugfixing-1230/w11-limits.md. Proposals: lower 13, drop 16, keep 48, no widening. The 16 drops need the user's word. Counts of 41 rows not found: 40 belong to censuses that no bake runs.
+
+## Note 2026-12-31
+
+31 Dec: the user, asked whether the 16 limits that guard nothing may be deleted (13 two_surfaces rows never given a number, 3 vertical_ways rows replaced by tests/way_plate_ratchet.json), answered: "yes". They go out with their checks on the next-bake branch fix/land-bake-b-1231; no bake is run for it.
