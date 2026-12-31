@@ -15,6 +15,7 @@ const STANDING_HEIGHT: float = 0.35
 const STANDING_RADIUS: float = 0.2
 const STANDING_WIDEST: float = 1.5
 const STANDING_VERTICAL: float = 2.5
+const GLASS_META: StringName = &"side_kit_glass"
 
 var loaded: bool = false
 var meshes: PackedStringArray = []
@@ -163,6 +164,9 @@ static func sides_of(key: String) -> Array[Array]:
 	for face: String in key.trim_prefix(REST).split("|", false):
 		found.append([face.get_slice(":", 0), Grid.SIDES.find(face.get_slice(":", 1))])
 	return found
+
+static func row_facts(row: Array, meshes: Dictionary) -> Dictionary:
+	return row[8] if row.size() > 8 else meshes.get(str(row[0]), {})
 
 static func rooms_of(key: String) -> PackedStringArray:
 	if is_lip(key) or is_ring(key) or is_lone_rest(key):

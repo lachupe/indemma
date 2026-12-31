@@ -6,6 +6,7 @@ const PLANS := &"building_plans"
 const CROWNS_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const TOWERS_PATH: String = "res://data/house_kit/tower_bodies.json"
 const ROOF_GONE: String = "gone"
+const WHOLE_PLAN: String = "whole"
 
 var catalogue: MapCatalogue
 var kept_from := Callable()
@@ -87,7 +88,7 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 		var plans_in_use := resolve(candidates)
 		for anchor: String in refused(map_data, plans, plans_in_use):
 			var why := "the planned house of %s does not fit its rooms and is not drawn" % anchor
-			if WholeHouse.is_whole(TypedRead.dict(plans, anchor)):
+			if TypedRead.flag(TypedRead.dict(plans, anchor), WHOLE_PLAN):
 				push_error(why)
 			else:
 				push_warning(why)

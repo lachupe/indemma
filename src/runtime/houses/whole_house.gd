@@ -6,7 +6,6 @@ const HOUSES := "res://data/house_kit/whole_houses.json"
 const OUTSIDE_FOLDER := "res://data/house_kit/whole_outside/"
 const OUTSIDES := "outsides"
 const FOLDER := "res://data/house_kit/whole/"
-const WHOLE := "whole"
 const HEARTH := "hearth"
 const SHELF := "shelf"
 const SHELVES := "shelves"
@@ -47,7 +46,7 @@ static func drawn_outside(space: String, row: Dictionary) -> Dictionary:
 	return row.merged({"key": drawn["key"], "placements": drawn["placements"], "old": drawn["old"]}, true)
 
 static func is_whole(plan: Dictionary) -> bool:
-	return TypedRead.flag(plan, WHOLE)
+	return TypedRead.flag(plan, BuildingIndex.WHOLE_PLAN)
 
 static func plan_of(catalogue: MapCatalogue, room: String) -> Dictionary:
 	var plan := TypedRead.dict(TypedRead.dict(BuildingIndex.resolved(catalogue, "finishes"), room), "plan")
@@ -142,32 +141,6 @@ static func laid_rows(finish: Dictionary, room: String, facing: String) -> Array
 	var ground := TypedRead.arr(TypedRead.dict(finish, "plan"), "miniature_ground")
 	return TypedRead.arr(HouseKitCrown.frame_of(finish, room, facing), "rows").map(func(at: Variant) -> Dictionary: return TypedRead.dict_of(ground[roundi(TypedRead.num_of(at))]))
 
-static func stand(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue, edge: String, tile: Vector4i, faces: Array[Array], finishes: Dictionary, blind: bool) -> void:
-	var sockets := BuildingIndex.resolved(catalogue, "sockets")
-	var marked := false
-	holder.set_meta(SideKitDraw.CLOSED_META, [edge, SideKitDraw.side_state(catalogue, edge), PackedStringArray()])
-	for face: Array in faces:
-		var room := str(face[0])
-		var side := TypedRead.int_val(face[1])
-		var normal := RectIndex.side_normal(side)
-		var seat: Vector2 = sockets[room]
-		var line := SideKitDraw.wall_line(pieces, edge, sockets, catalogue.layout, tile)
-		if not SideKitDraw.along_tile(Vector3(line.x, line.y, line.z), normal) or SideKitDraw.frame_edge(pieces, catalogue, room, side, true) != edge:
-			continue
-		var finish := TypedRead.dict(finishes, room)
-		var plan := TypedRead.dict(finish, "plan")
-		var middle := SideKitDraw.frame_centre(catalogue.layout, room, side, tile) - normal * HouseKitCrown.PROUD
-		var centre := Vector3(middle.x, seat.x - tile.y * Grid.LEVEL_HEIGHT, middle.z)
-		var window := {} if blind else TypedRead.dict(HouseDoor.drawn_face(catalogue, room, Grid.SIDES[side]), "window")
-		pour(holder, catalogue, plan, side, window, rows_of(finish, room, side, window), centre)
-		lay_yard(holder, plan, Grid.SIDES[side], centre)
-		if not marked:
-			marked = true
-			var span := span_of(TypedRead.arr(plan, "body"), side, centre)
-			holder.set_meta("plane_center", (span[0] + span[1]) * 0.5 + Vector3.UP * seat.y * 0.5)
-			holder.set_meta("plane_span", span)
-			holder.set_meta("plane_normal", normal)
-
 static func pour(holder: Node3D, catalogue: MapCatalogue, plan: Dictionary, side: int, window: Dictionary, rows: Array, centre: Vector3) -> void:
 	var rooms := TypedRead.arr(plan, "rooms")
 	var use := WindowLight.use_of(catalogue, rooms)
@@ -186,7 +159,7 @@ static func pour(holder: Node3D, catalogue: MapCatalogue, plan: Dictionary, side
 	if not poured.panes.poses.is_empty():
 		var glass := poured.panes.node()
 		glass.position = centre
-		glass.set_meta(SideKitDraw.GLASS_META, true)
+		glass.set_meta(SidePieces.GLASS_META, true)
 		holder.add_child(glass, true)
 
 static func poured_side(catalogue: MapCatalogue, key: String, plan: Dictionary, rows: Array, use: WindowLight.Use) -> Poured:

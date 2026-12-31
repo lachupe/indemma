@@ -14,7 +14,6 @@ const CORNER_WALL: float = 0.7
 const POST_SHORT: float = 0.05
 const WALL_DEEP: float = 1.0
 const CLOSED_META: StringName = &"side_kit_closed"
-const GLASS_META: StringName = &"side_kit_glass"
 const MASKED_META: StringName = &"side_kit_masked"
 const NATURAL_STONE: String = "natural"
 
@@ -256,7 +255,7 @@ static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, she
 	var out: Dictionary = {}
 	for group: String in groups:
 		var row: Array = groups[group]
-		var path: String = TypedRead.text(row_facts(row, meshes), "path")
+		var path: String = TypedRead.text(SidePieces.row_facts(row, meshes), "path")
 		var file: String = path.trim_prefix("res://assets/").get_basename()
 		if not WallKits.bare_rock(file):
 			out[group] = row
@@ -280,9 +279,6 @@ static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, she
 
 static func body_back(pose: Transform3D, path: String) -> Vector3:
 	return pose.basis.z + pose.basis.x if path.get_file().contains("corner") else pose.basis.z
-
-static func row_facts(row: Array, meshes: Dictionary) -> Dictionary:
-	return row[8] if row.size() > 8 else meshes.get(str(row[0]), {})
 
 static func lining_of(finish: Dictionary, side: String) -> Dictionary:
 	return TypedRead.dict(finish, "faces").get(side, finish)
@@ -1307,6 +1303,32 @@ func add_carving(holder: Node3D, part: String, pick: int, flat: float, rows: Pac
 	holder.add_child(layer)
 	return Vector2i(multi.instance_count, 1)
 
+static func stand_whole(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue, edge: String, tile: Vector4i, faces: Array[Array], finishes: Dictionary, blind: bool) -> void:
+	var sockets := BuildingIndex.resolved(catalogue, "sockets")
+	var marked := false
+	holder.set_meta(CLOSED_META, [edge, side_state(catalogue, edge), PackedStringArray()])
+	for face: Array in faces:
+		var room := str(face[0])
+		var side := TypedRead.int_val(face[1])
+		var normal := RectIndex.side_normal(side)
+		var seat: Vector2 = sockets[room]
+		var line := wall_line(pieces, edge, sockets, catalogue.layout, tile)
+		if not along_tile(Vector3(line.x, line.y, line.z), normal) or frame_edge(pieces, catalogue, room, side, true) != edge:
+			continue
+		var finish := TypedRead.dict(finishes, room)
+		var plan := TypedRead.dict(finish, "plan")
+		var middle := frame_centre(catalogue.layout, room, side, tile) - normal * HouseKitCrown.PROUD
+		var centre := Vector3(middle.x, seat.x - tile.y * Grid.LEVEL_HEIGHT, middle.z)
+		var window := {} if blind else TypedRead.dict(HouseDoor.drawn_face(catalogue, room, Grid.SIDES[side]), "window")
+		WholeHouse.pour(holder, catalogue, plan, side, window, WholeHouse.rows_of(finish, room, side, window), centre)
+		WholeHouse.lay_yard(holder, plan, Grid.SIDES[side], centre)
+		if not marked:
+			marked = true
+			var span := WholeHouse.span_of(TypedRead.arr(plan, "body"), side, centre)
+			holder.set_meta("plane_center", (span[0] + span[1]) * 0.5 + Vector3.UP * seat.y * 0.5)
+			holder.set_meta("plane_span", span)
+			holder.set_meta("plane_normal", normal)
+
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: MapCatalogue) -> Vector2i:
 	var house_finishes := BuildingIndex.resolved(catalogue, "finishes")
 	var sockets := BuildingIndex.resolved(catalogue, "sockets")
@@ -1358,7 +1380,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var whole := WholeHouse.faces_on(edge, house_finishes)
 		if not whole.is_empty():
 			var blind := walled and not (reading[1] as PackedStringArray).is_empty()
-			WholeHouse.stand(holder, pieces, catalogue, edge, tile, whole, house_finishes, blind)
+			stand_whole(holder, pieces, catalogue, edge, tile, whole, house_finishes, blind)
 			holder.visible = inside_shows(holder, here, standing, undrawn)
 			node.add_child(holder)
 			made += Vector2i(holder.get_child_count(), holder.get_child_count())
@@ -1482,7 +1504,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			groups = cave_faces(groups, pieces.kit_meshes, edge, shells, cave_rock, Vector3(run.x, run.y, run.z))
 		for group: String in groups:
 			var row: Array = groups[group]
-			var facts: Dictionary = row_facts(row, pieces.kit_meshes)
+			var facts: Dictionary = SidePieces.row_facts(row, pieces.kit_meshes)
 			if not spans.is_empty():
 				continue
 			if paired and str(row[0]).ends_with(":lining"):
@@ -1828,7 +1850,7 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 				var mesh := layer as GeometryInstance3D
 				if mesh != null and fades_itself(mesh):
 					continue
-				if mesh != null and mesh.has_meta(GLASS_META):
+				if mesh != null and mesh.has_meta(SidePieces.GLASS_META):
 					mesh.visible = not (faded or over or doubled or masked)
 					continue
 				var opaque: Material = Chamber.opaque_of(mesh) if mesh != null else null

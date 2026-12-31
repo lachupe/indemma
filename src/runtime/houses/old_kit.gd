@@ -59,7 +59,7 @@ static func wall_stands(catalogue: MapCatalogue, edge: String, groups: Dictionar
 	return stands(catalogue, rooms, WALLS)
 
 static func free_standing(row: Array, meshes: Dictionary) -> bool:
-	var file := TypedRead.text(SideKitDraw.row_facts(row, meshes), "path").trim_prefix("res://assets/")
+	var file := TypedRead.text(SidePieces.row_facts(row, meshes), "path").trim_prefix("res://assets/")
 	return TypedRead.arr(TypedRead.dict_of(JsonFile.fixed(LIST)), "left_out").any(func(start: String) -> bool: return file.begins_with(start))
 
 static func front_stands(catalogue: MapCatalogue, space: StringName) -> bool:
