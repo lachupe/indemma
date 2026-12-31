@@ -3153,6 +3153,58 @@
    "state": "settled"
   },
   {
+   "id": "way.model_bed",
+   "sees": "how far the foot of a stair model laid on a climbing passage's ground is sunk under that ground: its top stays at the flight's head, so its treads lie this much under the flight's line at the foot and nothing at the head, and the cave's ground under a hidden flight lies lower by the same",
+   "stage": "room building (client)",
+   "owner": "src/runtime/rooms/ground_way_builder.gd:MODEL_BED",
+   "record": "computed each run; the cave shell's floor under a hidden flight, a patch of cave_shell.bin (bake/cave_shell/mesh.py passage_ground())",
+   "readers": [
+    "src/runtime/rooms/ground_way_builder.gd:laid_stair",
+    "bake/cave_shell/mesh.py:passage_ground"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/cave_shell/mesh.py",
+     "of": "src/runtime/rooms/ground_way_builder.gd",
+     "parity": "tests/test_cave_shell_ways.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell_ways.py",
+    "tests/hidden_flight_smoke.gd"
+   ],
+   "drawn_check": "tests/hidden_flight_smoke.gd (the stair drawn on 5424's hidden way up on the real map is the kept model, its treads at the heights kept in tests/fixtures/hidden_flight.json); tests/test_cave_shell_ways.py HiddenFlight (the ground of a hidden flight lies under those treads and under plain steps')",
+   "ticket": "FIX.2418",
+   "state": "open"
+  },
+  {
+   "id": "way.tread_rise",
+   "sees": "how high one tread of a flight of steps on a climbing passage's ground stands over the one before; the back of each tread of a laid stair model lies about as far under the flight's line, so the cave's ground under a hidden flight lies this much under the line, besides the model's bed (way.model_bed)",
+   "stage": "room building (client)",
+   "owner": "src/runtime/rooms/ground_way_builder.gd:STEP_RISE",
+   "record": "computed each run; the cave shell's floor under a hidden flight, a patch of cave_shell.bin (bake/cave_shell/mesh.py passage_ground())",
+   "readers": [
+    "src/runtime/rooms/ground_way_builder.gd:steps",
+    "bake/cave_shell/mesh.py:passage_ground"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/cave_shell/mesh.py",
+     "of": "src/runtime/rooms/ground_way_builder.gd",
+     "parity": "tests/test_cave_shell_ways.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell_ways.py",
+    "tests/hidden_flight_smoke.gd"
+   ],
+   "drawn_check": "tests/hidden_flight_smoke.gd (the stair drawn on 5424's hidden way up on the real map is the kept model, its treads at the heights kept in tests/fixtures/hidden_flight.json); tests/test_cave_shell_ways.py HiddenFlight (the ground of a hidden flight lies under those treads and under plain steps')",
+   "ticket": "FIX.2418",
+   "state": "open"
+  },
+  {
    "id": "ground.drawn_relief",
    "sees": "the height a room's ground is drawn at a point of its own frame from its ground record's relief and edge rows (ReliefHeight.drawn_height: the relief's lifts, banks, ways and hills, eased to its edge, on the relief's one-unit grid)",
    "stage": "shared rule",
