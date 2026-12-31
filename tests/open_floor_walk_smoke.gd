@@ -7,6 +7,9 @@ const FLOORS: Dictionary[String, Array] = {
 	"12": [[4.5, 8.0], [7.5, 8.0], [7.5, -6.0], [4.5, -6.0]],
 	"30": ACROSS, "31": ACROSS, "32": ACROSS}
 const ACROSS: Array = [[-8.0, 1.5], [8.0, 1.5], [8.0, -1.5], [-8.0, -1.5]]
+const LANDING: String = "40"
+const LANDING_FLOOR: Array[Vector2] = [Vector2(-0.25, 0.25), Vector2(0.25, 0.25), Vector2(0.25, -1.0), Vector2(5.0, -1.0), Vector2(5.0, -3.0), Vector2(-0.25, -3.0)]
+const LANDING_STAND: Vector2 = Vector2(4.0, -2.0)
 const RAISED: Dictionary[String, float] = {"31": 2.0, "32": 2.0}
 const OFF_GROUND: float = 0.5
 const BY_THE_SIDE: float = 0.5
@@ -15,6 +18,8 @@ const STEPS: Array[Array] = [["10", "11", "east"], ["11", "12", "north"], ["12",
 const LOOKS: int = 20000
 const SLOWLY: float = 1.5
 const WALKED: int = 600
+
+var landing: Array = []
 
 class Doored extends Walker:
 	var door: Vector3
@@ -30,16 +35,17 @@ func made_up_map() -> MapCatalogue:
 	var map := MapCatalogue.new()
 	add_room(map, "1", Vector3i(0, 0, 0), {"east": "10"}, "The Road", {"terrain": ["ROAD"]})
 	add_room(map, "10", Vector3i(10, 0, 0), {"west": "1", "east": "11", "north": "13"}, "A Bend")
-	add_room(map, "11", Vector3i(11, 0, 0), {"west": "10", "north": "12", "up": "20"}, "A Junction")
+	add_room(map, "11", Vector3i(11, 0, 0), {"west": "10", "north": "12"}, "A Junction")
 	add_room(map, "12", Vector3i(11, 1, 0), {"south": "11", "west": "13"}, "A Broken End")
 	add_room(map, "13", Vector3i(10, 1, 0), {"south": "10", "east": "12", "west": "14"}, "A Hall")
 	add_room(map, "14", Vector3i(9, 1, 0), {"east": "13"}, "A Side Hall")
-	add_room(map, "20", Vector3i(11, 0, 5), {"down": "11"}, "The Seventh Level")
+	add_room(map, "20", Vector3i(15, 0, 5), {"down": LANDING}, "The Seventh Level")
 	add_room(map, "30", Vector3i(10, 5, 0), {"east": "31"}, "A Low Walk")
 	add_room(map, "31", Vector3i(11, 5, 0), {"west": "30", "east": "32"}, "A High Walk")
 	add_room(map, "32", Vector3i(12, 5, 0), {"west": "31"}, "The High Walk's End")
+	add_room(map, LANDING, Vector3i(15, 0, 0), {"up": "20"}, "A Stair's Foot")
 	var positions: Dictionary = {}
-	var at: Dictionary = {"10": [0, 0, 0], "11": [1, 0, 0], "12": [1, 1, 0], "13": [0, 1, 0], "14": [-1, 1, 0], "20": [1, 0, 5],
+	var at: Dictionary = {"10": [0, 0, 0], "11": [1, 0, 0], "12": [1, 1, 0], "13": [0, 1, 0], "14": [-1, 1, 0], "20": [5, 0, 5], LANDING: [5, 0, 0],
 		"30": [0, 5, 0], "31": [1, 5, 0], "32": [2, 5, 0]}
 	for id: String in at:
 		positions[id] = {"local": {"space": "cave", "at": at[id], "origin": "hand"}}
@@ -56,6 +62,8 @@ func run() -> void:
 	var records: Dictionary = {}
 	for id: String in FLOORS:
 		records[id] = {"zone": FLOORS[id], "open": true}
+	landing = floor_round_a_way(RoomAnchors.placed_ways(map, LANDING, ["up"])["up"])
+	records[LANDING] = {"zone": landing, "open": true}
 	map.derived_set(PeopleFloor.TABLE, map.bake_folder, records)
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -79,11 +87,11 @@ func run() -> void:
 	for count: int in [2, 3, 4]:
 		await quick_steps(count)
 	await late_prop()
-	await out_of_a_way()
 	await through_ordinary_rooms()
 	await walked_about()
 	await walked_from_the_edge()
 	await other_heights()
+	await out_of_a_way()
 	print("open floor walk smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -91,14 +99,31 @@ func local_of(id: String, point: Vector3) -> Vector2:
 	var local: Vector3 = app.window.placement(id).affine_inverse() * point
 	return Vector2(local.x, local.z)
 
+func by_the_way(anchor: Dictionary, at: Vector2) -> Vector2:
+	var half: Vector2 = WayShape.size_of(anchor) * 0.5
+	var inward: float = 1.0 if (WayShape.frame("up", anchor).affine_inverse() * Vector3.ZERO).x >= 0.0 else -1.0
+	var across: float = (at.x + signf(at.x) * half.x) * inward
+	var point: Vector3 = WayShape.walk_in_room("up", anchor, Vector3(across, 0.0, at.y + signf(at.y) * half.y))
+	return Vector2(point.x, point.z)
+
+func floor_round_a_way(anchor: Dictionary) -> Array:
+	var outline: Array = []
+	for corner: Vector2 in LANDING_FLOOR:
+		var at: Vector2 = by_the_way(anchor, corner)
+		outline.append([at.x, at.y])
+	return outline
+
+func floor_drawn(id: String) -> PackedVector2Array:
+	return PlayZone.outline_of({"zone": landing if id == LANDING else FLOORS.get(id, [])})
+
 func on_floors(ids: Array[String], point: Vector3) -> bool:
 	for id: String in ids:
 		var local: Vector2 = local_of(id, point)
-		if FLOORS.has(id) and FloorRoute.edge_point(PlayZone.outline_of({"zone": FLOORS[id]}), local).distance_to(local) < 0.02:
-			return true
-		if FLOORS.has(id) and FloorRoute.holds(PlayZone.outline_of({"zone": FLOORS[id]}), local):
-			return true
-		if not FLOORS.has(id) and maxf(absf(local.x), absf(local.y)) <= Grid.SIZE * 0.5 + 0.02:
+		var zone: PackedVector2Array = floor_drawn(id)
+		if zone.is_empty():
+			if maxf(absf(local.x), absf(local.y)) <= Grid.SIZE * 0.5 + 0.02:
+				return true
+		elif FloorRoute.holds(zone, local) or FloorRoute.edge_point(zone, local).distance_to(local) < 0.02:
 			return true
 	return false
 
@@ -184,18 +209,24 @@ func late_prop() -> void:
 
 func out_of_a_way() -> void:
 	app.actor.stop_moving()
-	var goal: Vector3 = app.walker.player_spot("11", "north")
-	app.walker.come_out_of_way(app.actor, "11", "up", goal, 0.4)
+	app.navigator.confirm_room(LANDING, true)
+	await settle_scene()
+	var view: MapRoomView = app.window.view_of(LANDING)
+	check(view != null and not PeopleFloor.opened_here(view).is_empty(), "the room at the stair's foot is built with its open floor")
+	if view == null:
+		return
+	for side: String in ["", "up"]:
+		var spot: Vector3 = app.walker.player_spot(LANDING, side)
+		check(on_floors([LANDING], spot), "at the stair's foot from \"%s\" the player stands on its floor: %s" % [side, local_of(LANDING, spot)])
+	var foot: Vector3 = app.walker.stair_point(LANDING, "up")
+	var stand: Vector2 = by_the_way(app.window.places(LANDING)["exit:up"], LANDING_STAND)
+	var goal: Vector3 = app.walker.on_drawn_ground(app.window.in_room(LANDING, Vector3(stand.x, 0.0, stand.y)), LANDING)
+	check(on_floors([LANDING], foot), "the way up has its foot on the floor: %s" % local_of(LANDING, foot))
+	check(FloorRoute.between(floor_drawn(LANDING), local_of(LANDING, foot), stand).size() == 1, "a corner of the floor lies between the way's foot and the place")
+	app.walker.come_out_of_way(app.actor, LANDING, "up", goal, 0.4)
 	check(app.actor.target_position.is_equal_approx(goal), "out of the way up it goes to its place")
-	var on: bool = false
-	var looks: int = 0
-	while app.actor.moving() and looks < LOOKS:
-		looks += 1
-		var here: bool = on_floors(["11"], app.actor.position)
-		check(here or not on, "out of the way up, once on the floor the feet stay on it: %s" % local_of("11", app.actor.position))
-		on = on or here
-		await process_frame
-	check(on, "and it comes onto the floor")
+	check(app.actor.position.y > foot.y + 1.0, "it starts up on the flight: %.2f, the foot %.2f" % [app.actor.position.y, foot.y])
+	await follow([LANDING], "out of the way up, from the flight to its place")
 
 func walked_about() -> void:
 	app.actor.stop_moving()
