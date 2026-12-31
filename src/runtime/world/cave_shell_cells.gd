@@ -43,27 +43,23 @@ func make(rooms: Array, catalogue: MapCatalogue, policy: DiscoveryPolicy) -> voi
 	if cells.is_empty():
 		_on = false
 		return
+	_texture = ImageTexture.create_from_image(picture_of(cells, low, high))
+	_grid = Vector4(low.x - MARGIN, low.y - MARGIN, high.x - low.x + 1 + MARGIN * 2, high.y - low.y + 1 + MARGIN * 2)
+	_storeys = Vector2(low.z, high.z - low.z + 1)
+
+static func picture_of(cells: Dictionary[Vector3i, bool], low: Vector3i, high: Vector3i) -> Image:
 	var columns: int = high.x - low.x + 1 + MARGIN * 2
 	var rows: int = high.y - low.y + 1 + MARGIN * 2
-	var storeys: int = high.z - low.z + 1
-	var picture := Image.create_empty(columns, rows * storeys, false, Image.FORMAT_R8)
-	for storey: int in range(storeys):
-		for row: int in range(rows):
-			for column: int in range(columns):
-				var cell := Vector3i(low.x - MARGIN + column, low.y - MARGIN + row, low.z + storey)
-				var shown: bool = bool(cells[cell]) if cells.has(cell) else beside_drawn(cells, cell)
-				picture.set_pixel(column, storey * rows + row, Color(1.0 if shown else 0.0, 0.0, 0.0))
-	_texture = ImageTexture.create_from_image(picture)
-	_grid = Vector4(low.x - MARGIN, low.y - MARGIN, columns, rows)
-	_storeys = Vector2(low.z, storeys)
-
-## Whether a cell holding no shell room lies beside one drawn, on its storey.
-static func beside_drawn(cells: Dictionary[Vector3i, bool], cell: Vector3i) -> bool:
-	for dx: int in range(-1, 2):
-		for dy: int in range(-1, 2):
-			if bool(cells.get(cell + Vector3i(dx, dy, 0), false)):
-				return true
-	return false
+	var picture := Image.create_empty(columns, rows * (high.z - low.z + 1), false, Image.FORMAT_R8)
+	for cell: Vector3i in cells:
+		if not cells[cell]:
+			continue
+		for dx: int in range(-1, 2):
+			for dy: int in range(-1, 2):
+				var beside: Vector3i = cell + Vector3i(dx, dy, 0)
+				if bool(cells.get(beside, true)):
+					picture.set_pixel(beside.x - low.x + MARGIN, (beside.z - low.z) * rows + beside.y - low.y + MARGIN, Color.RED)
+	return picture
 
 ## Gives `material` (a shader with shell_cells.gdshaderinc) the rule as it stands.
 func apply(material: Material) -> void:
