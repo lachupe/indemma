@@ -5,18 +5,13 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"test": "test_water_bake.py"}
 topic_plan: "self"
 fast_check: "tests/test_water_bake.py"
 deep_check: "whole-map count of low banks before and after"
 track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing laptop", "a7ee910a-777f-44de-a4ca-93f747924e99"]
-stage: "in-progress"
-branch: "fix/water-levels-1231"
-worktree: "mume3d-bf-words"
-stage_note: "W13: measure water_course at uphill stretches, then levels rule"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-words", "branch": "fix/water-levels-1231", "started": "2026-12-31T03:20:52Z"}
 ---
 
 # FIX.1845 — Plain 118814 lies 8 under the stream 118771 that shares its side
