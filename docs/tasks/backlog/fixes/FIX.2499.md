@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At eye level on the bridge in 5110 no floor is seen below the deck.
+- Every other room looks as before, the Moria bridges included.
+- No bake step wakes.
 
 ## Validation
 
@@ -53,7 +54,3 @@ The land round the frame (data/world/frame_land.bin) is drawn by the client acro
 ## Views
 
 Capture rooms: 5110
-
-## Acceptance
-
-- At eye level on the bridge in 5110 no floor is seen below the deck. - Every other room looks as before, the Moria bridges included. - No bake step wakes.
