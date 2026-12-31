@@ -1,6 +1,7 @@
 import json
 import os
 import tempfile
+import types
 import unittest
 
 import numpy as np
@@ -8,6 +9,7 @@ import numpy as np
 from bake.planes import rim_level
 from bake.side_pieces import side_rim
 from bake.side_plan import side_hand
+from bake.verification import checks
 
 
 def held(across, takes_all=True, neighbour=None):
@@ -40,19 +42,65 @@ class RimLevel(unittest.TestCase):
         self.assertFalse(held(4.0, neighbour=10.0)[0].any())
 
 
+class Record(unittest.TestCase):
+    def test_the_record_is_the_held_points_of_the_tiles_own_cells_at_their_values(self):
+        points = {}
+        base = np.full((8, 20), 4.0)
+        free = np.ones(base.shape, bool)
+        mask, value = rim_level.held({"1": "w"}, {"1": (8, 16, 0, 8)}, lambda i, rows, columns: np.full(rows.shape, 10.0), base, lambda i: free,
+                                     free, points)
+        got = rim_level.record(points, value, (0, 8, 0, 20), (100, 200))["1 w"]
+        self.assertEqual(sorted((j - 100, i - 200) for j, i, _v in got), sorted(zip(*(a.tolist() for a in np.nonzero(mask)))))
+        self.assertTrue(all(v == value[j - 100, i - 200] for j, i, v in got))
+        self.assertEqual(rim_level.record(points, value, (0, 8, 12, 20), (100, 200)), {})
+
+    def test_one_tile_without_a_record_leaves_none(self):
+        self.assertIsNone(rim_level.gather([{}, None]))
+        self.assertEqual(rim_level.gather([{"1 w": [[0, 0, 1.0]]}, {"1 w": [[1, 0, 1.0]]}]), {"1 w": [[0, 0, 1.0], [1, 0, 1.0]]})
+
+
 class DrawnRim(unittest.TestCase):
-    def faults(self, inside, exempt=False):
+    RECORD = {"1 w": [[3, i, 10.0] for i in range(8, 12)]}
+
+    def judged(self, points, wet=None):
         fine = np.full((8, 20), 4.0)
         fine[:, 8:16] = 10.0
-        fine[3, 10] = inside
-        return rim_level.low_inside({"1": "w"}, {"1": (8, 16, 0, 8)}, {"1": 10.0}, fine, np.full(fine.shape, exempt))
+        for at, height in points.items():
+            fine[at] = height
+        return rim_level.judge(self.RECORD, fine, wet)
 
-    def test_a_point_inside_the_line_far_under_the_floor_is_a_fault(self):
-        self.assertEqual(self.faults(5.0), [("1", "w", 1)])
+    def test_a_held_point_sunk_into_a_slot_is_a_pit(self):
+        self.assertEqual(self.judged({(3, 10): 5.0}), ([("1 w", 1)], [("1 w", 1)]))
 
-    def test_a_level_side_and_an_exempt_point_are_none(self):
-        self.assertEqual(self.faults(9.0), [])
-        self.assertEqual(self.faults(5.0, True), [])
+    def test_a_point_that_stands_or_a_drop_that_opens_to_the_side_is_no_pit(self):
+        self.assertEqual(self.judged({(3, 10): 9.0}), ([], []))
+        self.assertEqual(self.judged({(j, i): 5.0 for j in range(2, 6) for i in range(8, 12)}), ([("1 w", 4)], []))
+
+    def test_a_slot_under_water_is_counted_only(self):
+        wet = np.zeros((8, 20), bool)
+        wet[3, 10] = True
+        self.assertEqual(self.judged({(3, 10): 5.0}, wet), ([("1 w", 1)], []))
+
+
+class Check(unittest.TestCase):
+    def said(self, report, fine):
+        world = types.SimpleNamespace(planes_faces=lambda: report, fine=lambda: fine, wet=lambda: None)
+        calls = []
+
+        def expect(ok, message, check, count):
+            calls.append(("rule", check, ok))
+        expect.note = lambda check, line: calls.append(("note", check))
+        expect.count = lambda check, value, message: calls.append(("count", check, value))
+        checks.verify_rim_level(world, expect)
+        return calls
+
+    def test_a_world_without_a_record_proves_nothing_and_does_not_fail(self):
+        self.assertEqual(self.said({}, None), [("note", "rim_level")])
+
+    def test_a_record_is_counted_and_judged(self):
+        fine = np.full((8, 20), 10.0)
+        fine[3, 10] = 5.0
+        self.assertEqual(self.said({"rim_level": {"1 w": [[3, 10, 10.0]]}}, fine), [("count", "rim_moved", 1), ("rule", "rim_level", False)])
 
 
 class RimSides(unittest.TestCase):

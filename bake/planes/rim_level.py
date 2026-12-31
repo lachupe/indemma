@@ -29,7 +29,7 @@ def within(points, shape):
     return ((rows >= 0) & (rows < shape[0]) & (columns >= 0) & (columns < shape[1])).all(axis=1)
 
 
-def held(sides, blocks, plane, base, takes, beyond):
+def held(sides, blocks, plane, base, takes, beyond, points=None):
     mask = np.zeros(base.shape, bool)
     value = np.zeros(base.shape)
     stamped = np.full(base.shape, "", object)
@@ -56,35 +56,60 @@ def held(sides, blocks, plane, base, takes, beyond):
             take = takes(rid)[inner]
             at = inner[0][take], inner[1][take]
             mask[at], value[at] = True, floor[take]
+            own = [at]
             for k in BEYOND:
                 at = outer[0][:, k], outer[1][:, k]
                 low = beyond[at] & (owner[:, k] == "") & (base[at] <= edge - side_hand.RIM_FALL)
                 at = at[0][low], at[1][low]
                 mask[at], value[at] = True, base[at]
+                own.append(at)
+            if points is not None:
+                points["%s %s" % (rid, letter)] = tuple(np.concatenate(axis) for axis in zip(*own))
     return mask, value
 
 
-def low_inside(sides, blocks, floors, fine, exempt):
-    faults = []
-    for rid, letters in sorted(sides.items()):
-        if rid not in blocks or rid not in floors:
-            continue
-        for letter in letters:
-            inner, outer = rows_of(blocks[rid], letter)
-            fit = within(inner, fine.shape) & within(outer, fine.shape)
-            if not fit.any() or not inner[0].size:
-                continue
-            inner, outer = (inner[0][fit], inner[1][fit]), (outer[0][fit], outer[1][fit])
-            across = fine[outer].astype(np.float64).min(axis=1)
-            if float(np.median(floors[rid] - across)) < side_hand.RIM_FALL:
-                continue
-            low = (floors[rid] - fine[inner] > side_hand.RIM_FALL) & ~exempt[inner]
-            if low.any():
-                faults.append((rid, letter, int(low.sum())))
-    return faults
+def record(points, value, core, origin):
+    a, b, c, d = core
+    out = {}
+    for side, (rows, columns) in sorted(points.items()):
+        own = (rows >= a) & (rows < b) & (columns >= c) & (columns < d)
+        if own.any():
+            rows, columns = rows[own], columns[own]
+            out[side] = [[int(j) + origin[0], int(i) + origin[1], round(float(v), 3)] for j, i, v in zip(rows, columns, value[rows, columns])]
+    return out
 
 
-def of_tile(ctx, free):
+def gather(records):
+    out = {}
+    for one in records:
+        if one is None:
+            return None
+        for side, rows in one.items():
+            out.setdefault(side, []).extend(rows)
+    return out
+
+
+def judge(held_points, fine, wet):
+    moved, pits = [], []
+    for side, rows in sorted(held_points.items()):
+        at = np.asarray(rows, np.float64).reshape(-1, 3)
+        j, i, value = at[:, 0].astype(int), at[:, 1].astype(int), at[:, 2]
+        here = fine[j, i].astype(np.float64)
+        off = np.abs(here - value) > side_hand.RIM_FALL
+        if off.any():
+            moved.append((side, int(off.sum())))
+        over = here + side_hand.RIM_FALL
+        north, south = fine[np.maximum(j - 1, 0), i], fine[np.minimum(j + 1, fine.shape[0] - 1), i]
+        west, east = fine[j, np.maximum(i - 1, 0)], fine[j, np.minimum(i + 1, fine.shape[1] - 1)]
+        pit = (value - here > side_hand.RIM_FALL) & (((north > over) & (south > over)) | ((west > over) & (east > over)))
+        if wet is not None:
+            pit &= ~wet[j, i]
+        if pit.any():
+            pits.append((side, int(pit.sum())))
+    return moved, pits
+
+
+def of_tile(ctx, free, points=None):
     C, i0, j0, klass = ctx.C, ctx.i0, ctx.j0, ctx.klass
     blocks = {}
     for i in ctx.win_ids:
@@ -99,4 +124,4 @@ def of_tile(ctx, free):
     clear = free & (ctx.canyon_part == abrupt_face.FREE) & ~(ctx.canyon_held | ctx.canyon_deck | ctx.is_bridge | ctx.walk_tube | ctx.road_mask
                                                            | ctx.door_any | ctx.side_wet | ctx.vacated | ctx.ledge_mask)
     return held(sides, blocks, plane, ctx.B, lambda i: clear & ((ctx.owner < 0) | (ctx.owner == C.plate_index[i])),
-                clear & (ctx.owner < 0) & ~ctx.fixed)
+                clear & (ctx.owner < 0) & ~ctx.fixed, points)

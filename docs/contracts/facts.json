@@ -1685,7 +1685,7 @@
    ],
    "mirrors": [],
    "forbid": [],
-   "drawn_check": "bake/verification/checks.py verify_rim_level() (in every bake, on the fresh height_fine.bin: inside a hand rim side, walks, water and cores apart, no point over side_hand.RIM_FALL under the room's floor)", "guards": [
+   "drawn_check": "bake/verification/checks.py verify_rim_level() (in every bake with the record planes_faces.json rim_level: no dry pit at a point the rule held on the fresh height_fine.bin; points later passes moved are counted)", "guards": [
     "tests/test_rim_level.py"
    ],
    "ticket": "FIX.1455",

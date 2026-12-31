@@ -101,6 +101,8 @@ class RegionContext:
     fp_list: list
     hill_held: np.ndarray
     rim_held: np.ndarray
+    rim_value: np.ndarray
+    rim_points: dict
     canyon_part: np.ndarray; canyon_v: np.ndarray; canyon_deck: np.ndarray; canyon_held: np.ndarray; crest_part: np.ndarray; crest_v: np.ndarray; crest_report: dict  # noqa: E702
     core_narrowed: dict
     laid: object
@@ -1359,8 +1361,9 @@ def held_points_step(ctx):
     hill = abrupt_face.hill_points(ctx, pf.W_BAND)
     abrupt_face.hold(fixed, rfix, B, hill, ctx.band_t)
     ctx.hill_held = hill
-    ctx.rim_held, rim_v = rim_level.of_tile(ctx, free=~edge & ~abut & ~door)
-    abrupt_face.hold(fixed, rfix, B, ctx.rim_held, rim_v)
+    ctx.rim_points = {}
+    ctx.rim_held, ctx.rim_value = rim_level.of_tile(ctx, free=~edge & ~abut & ~door, points=ctx.rim_points)
+    abrupt_face.hold(fixed, rfix, B, ctx.rim_held, ctx.rim_value)
 
 
 def membrane_step(ctx):
@@ -1549,6 +1552,7 @@ def outputs_step(ctx):
     ctx.result = {"held_faces": held_faces, "win": ctx.win, "core": (int(rj.min()), int(rj.max()) + 1, int(ri.min()), int(ri.max()) + 1),
                   "land": ctx.h_style.astype(np.float32), "wet": ctx.wet_new, "door": ctx.door_any,
                   "kept": ctx.walk_tube | ctx.cor | ctx.wet_new | ctx.door_any, "game": game}
+    ctx.result["rim_level"] = rim_level.record(ctx.rim_points, ctx.rim_value, ctx.result["core"], (ctx.win[0], ctx.win[2]))
 
 
 STEPS = (window_step, classes_and_words_step, planes_step, side_kinds_step, stand_areas_step, face_bands_step, crest_planes.crest_step,

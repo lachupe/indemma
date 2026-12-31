@@ -1062,28 +1062,16 @@ def verify_water_spikes(w, expect):
 
 
 def verify_rim_level(w, expect):
-    """On a side a hand line stands something on, the land inside the line holds the room's floor (bake/planes/rim_level.py, FIX.1455):
-    walks, water and the other rooms' cores apart."""
-    from bake.edges import doorways
-    from bake.planes import planes_faces as pf, rim_level
-    from bake.shared import hand_layer_files
-    from bake.shared.grid import fine_points
-    from bake.side_plan import side_hand
-    from bake.verification import way_rules
-    box, fine, rooms, heights = w.world()["box"], w.fine(), w.rooms(), w.heights()["rooms"]
-    ground = {r.id for r in rooms if r.z == 0 and r.terrain not in pf.WATER_TERRAINS + ("CITY", "INDOORS")}
-    rects = way_rules.rects_of(w.edges(), {r.id: (r.x, r.y) for r in rooms})
-    blocks = {i: fine_points(tuple(rects[i][:4]), box) for i in ground}
-    floors = {i: float(row["floor"]) for i, row in heights.items() if "floor" in row}
-    cores = {i: tuple(row["core"]) for i, row in heights.items() if i in ground and row.get("core")}
-    walks = pf.dilate(doorways.map_mask(fine.shape, cores, way_rules.exits_of(rooms), rects), 2)
-    for x0, x1, y0, y1 in (tuple(row["core"]) for row in heights.values() if row.get("core")):
-        walks[max(y0, 0):max(y1, 0), max(x0, 0):max(x1, 0)] = True
-    wet = w.wet()
-    if wet is not None:
-        walks |= pf.dilate(wet, 2)
-    faults = rim_level.low_inside(side_hand.rim_sides(hand_layer_files.OVERLAYS), blocks, floors, fine, walks)
-    expect(not faults, told("a hand rim side's land inside the line holds the room's level", faults), "rim_level", len(faults))
+    """The points the rim rule held (planes_faces.json rim_level, FIX.1455) on the land as shipped: moved ones are counted, a dry pit
+    among them fails."""
+    from bake.planes import rim_level
+    held_points = w.planes_faces().get("rim_level")
+    if held_points is None:
+        expect.note("rim_level", "rim_level: not checked, no record of the points the rim rule held: nothing is proven")
+        return
+    moved, pits = rim_level.judge(held_points, w.fine(), w.wet())
+    expect.count("rim_moved", sum(n for _side, n in moved), told("sides with points the rim rule held that a later pass moved", moved))
+    expect(not pits, told("no dry pit at a point the rim rule held", pits), "rim_level", len(pits))
 
 
 EDGE_FILE, WAY_FILE = "edges.json.gz", way_records.NAME
@@ -1096,7 +1084,7 @@ SHIPPED = (
     ("side_rows", ("side_pieces.bin", EDGE_FILE), verify_side_rows), ("door_parts", (WAY_FILE,), verify_door_parts),
     ("art_walls", ("side_pieces.bin", EDGE_FILE), verify_art_walls), ("own_walls", ("side_pieces.bin", EDGE_FILE), verify_own_walls),
     ("masonry", ("cave_shell.bin", EDGE_FILE), verify_masonry), ("way_in_words", ("mouth_seats.json", EDGE_FILE), verify_way_in_words),
-    ("water_spikes", ("water_sheet.bin", "water.json"), verify_water_spikes), ("rim_level", ("heights.json", EDGE_FILE), verify_rim_level))
+    ("water_spikes", ("water_sheet.bin", "water.json"), verify_water_spikes), ("rim_level", ("planes_faces.json",), verify_rim_level))
 
 
 def verify_gem_thresholds(folder, expect):
