@@ -32,6 +32,8 @@ var _kind_pieces: Dictionary[String, Array] = {}
 var space_files: Dictionary[StringName, PackedStringArray] = {}
 var shell_drafts: Dictionary[StringName, HouseDraft] = {}
 var outside_drafts: Dictionary[StringName, OutsideDraft] = {}
+var split_tasks: Dictionary[StringName, int] = {}
+var _splits: Dictionary[StringName, Array] = {}
 
 var requested: int = 0
 var scanned: int = 0
@@ -281,9 +283,44 @@ func outside_ready(key: StringName, until: int) -> bool:
 			return true
 		var row: Dictionary = CampOutside.row_of(record)
 		if row.is_empty():
-			return true
+			return split_ready(space, record)
 		outside_drafts[space] = OutsideDraft.new(str(space), row)
 	return outside_drafts[space].step(until)
+
+func split_ready(space: StringName, record: Dictionary) -> bool:
+	if split_tasks.has(space):
+		var task: int = split_tasks[space]
+		if task < 0:
+			return true
+		if not Workers.is_done(task):
+			return false
+		Workers.wait_and_forget(task)
+		adopt_split(space)
+		return true
+	var path: String = str(record.get("model", ""))
+	if str(record.get("icon", "")) != "village" or not path.ends_with(".glb") or not KitLoad.has(path):
+		return true
+	var found: Array[Array] = PortalIcon.model_parts(path)
+	split_tasks[space] = -1
+	if found.size() != 1 or (found[0][0] as Mesh).has_meta(SettlementHouses.SPLIT):
+		return true
+	var mesh: Mesh = found[0][0]
+	var pose: Transform3D = found[0][1]
+	var made: Array = [mesh]
+	_splits[space] = made
+	var job: Callable = func() -> void: made.append(SettlementHouses.split_of(mesh, pose))
+	if DisplayServer.get_name() == "headless":
+		job.call()
+		adopt_split(space)
+		return true
+	split_tasks[space] = Workers.start(job, null, true, "Village split")
+	return false
+
+func adopt_split(space: StringName) -> void:
+	var made: Array = _splits[space]
+	(made[0] as Mesh).set_meta(SettlementHouses.SPLIT, made[1])
+	_splits.erase(space)
+	split_tasks[space] = -1
 
 func outside_houses(space: StringName) -> Array[OutsideHouse]:
 	var none: Array[OutsideHouse] = []
@@ -305,6 +342,10 @@ func drop_shells() -> void:
 	for outside: OutsideDraft in outside_drafts.values():
 		outside.let_go()
 	outside_drafts.clear()
+	for task: int in split_tasks.values():
+		Workers.let_go(task)
+	split_tasks.clear()
+	_splits.clear()
 
 static func gather(value: Variant, into: Dictionary[String, bool], depth: int) -> void:
 	if depth > 6:

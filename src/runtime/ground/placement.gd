@@ -171,16 +171,17 @@ static func drape(node: Node3D, pieces: Array[MeshInstance3D], ground: Callable,
 	SettlementHouses.unstand(pieces)
 	var most: float = 0.0
 	var readings: Dictionary[Vector2i, float] = {}
-	var down: float = own_ground(node, pieces)
 	var up: Vector3 = node.basis.inverse() * Vector3.UP
 	var under: Rect2 = drape_extent(node, pieces)
 	var land: PackedFloat32Array = land_under(under, ground) if limited else PackedFloat32Array()
 	var steep: bool = span_of(land) > STEEP_SPAN
-	if not joined and (steep or SettlementHouses.tight(under, taken)):
-		var moved: float = SettlementHouses.stand(node, pieces, ground, steep, taken)
+	if not joined and limited and (steep or taken.is_valid()):
+		var spot := SettlementHouses.Footprint.new(under, land, taken)
+		var moved: float = SettlementHouses.stand(node, pieces, spot, steep) if steep or not spot.taken.is_empty() else NAN
 		if is_finite(moved):
 			node.set_meta(DRAPED, moved)
 			return moved
+	var down: float = own_ground(node, pieces)
 	var bounded: PackedFloat32Array = bounded_land(land, bend_columns(under)) if limited else PackedFloat32Array()
 	for piece: MeshInstance3D in pieces:
 		if is_foot(piece) or piece.mesh == null:

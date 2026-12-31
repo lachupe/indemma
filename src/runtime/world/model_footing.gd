@@ -371,18 +371,32 @@ static func taken_round(root: LocalSpaceRoot, origin: Vector3i) -> Callable:
 		own.append(str(way["room"]))
 	var level: int = layout.cell_of(outside).z
 	var placed: Transform3D = root.transform
-	return func(local: Vector3) -> bool: return ModelFooting.taken_at(layout, placed * local, origin, level, own)
+	return func(nodes: PackedVector3Array) -> PackedByteArray: return ModelFooting.taken_among(layout, placed, nodes, origin, level, own)
 
-static func taken_at(layout: MapLayout, at: Vector3, origin: Vector3i, level: int, own: PackedStringArray) -> bool:
-	if wet_at(layout, at, origin):
-		return true
-	var spot: Vector2 = Vector2(at.x, -at.z) / Grid.SIZE + Vector2(origin.x, origin.y)
-	for across: int in range(-1, 2):
-		for along: int in range(-1, 2):
-			for id: Variant in layout.rooms_at(MapLayout.WORLD, Vector3i(roundi(spot.x) + across, roundi(spot.y) + along, level)):
-				if not str(id) in own and layout.rect_of(str(id)).grow(-TAKEN_WITHIN / Grid.SIZE).has_point(spot):
-					return true
-	return false
+static func taken_among(layout: MapLayout, placed: Transform3D, nodes: PackedVector3Array, origin: Vector3i, level: int,
+		own: PackedStringArray) -> PackedByteArray:
+	var spots := PackedVector2Array()
+	spots.resize(nodes.size())
+	var over := Rect2()
+	for index: int in range(nodes.size()):
+		var at: Vector3 = placed * nodes[index]
+		spots[index] = Vector2(at.x, -at.z) / Grid.SIZE + Vector2(origin.x, origin.y)
+		over = over.expand(spots[index]) if index > 0 else Rect2(spots[index], Vector2.ZERO)
+	var others: Array[Rect2] = []
+	for column: int in range(roundi(over.position.x) - 1, roundi(over.end.x) + 2):
+		for row: int in range(roundi(over.position.y) - 1, roundi(over.end.y) + 2):
+			for id: Variant in layout.rooms_at(MapLayout.WORLD, Vector3i(column, row, level)):
+				var rect: Rect2 = layout.rect_of(str(id)).grow(-TAKEN_WITHIN / Grid.SIZE)
+				if not str(id) in own and rect.intersects(over, true):
+					others.append(rect)
+	var taken := PackedByteArray()
+	taken.resize(nodes.size())
+	for index: int in range(nodes.size()):
+		var held: bool = wet_at(layout, placed * nodes[index], origin)
+		for rect: Rect2 in others:
+			held = held or rect.has_point(spots[index])
+		taken[index] = 1 if held else 0
+	return taken
 
 ## Moves the model off water (the user, 2026-10-17: 8278's portal stood on the new river and hid it): to the nearest spot
 ## within MOVE_LIMIT, in ways_off(), where none of its points is wet. Returns the distance moved, 0 where it stood dry

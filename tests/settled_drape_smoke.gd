@@ -53,6 +53,7 @@ func run() -> void:
 	check_too_steep()
 	check_one_house()
 	check_gentle()
+	time_standing()
 	end_test(1 if failed else 0)
 
 func cliff(at: Vector3) -> float:
@@ -169,7 +170,14 @@ func check_levels() -> void:
 	var held: Dictionary = GpuReadback.held_levels(body.mesh as ArrayMesh, 0)
 	check(held.keys() == [4.0], "The standing houses keep their lighter level: %s" % [held.keys()])
 	var kept: PackedInt32Array = held.get(4.0, PackedInt32Array())
-	check(kept == lighter.slice(18), "The lighter level holds the houses alone: %d corners" % kept.size())
+	var stood: PackedVector3Array = GpuReadback.arrays(body.mesh, 0)[Mesh.ARRAY_VERTEX]
+	var whole_at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var expected: PackedInt32Array = lighter.slice(18)
+	var alike: bool = kept.size() == expected.size()
+	for at: int in range(kept.size() if alike else 0):
+		var first: int = at - at % 3
+		alike = alike and (stood[kept[at]] - stood[kept[first]]).is_equal_approx(whole_at[expected[at]] - whole_at[expected[first]])
+	check(alike, "The lighter level holds the houses alone: %d corners" % kept.size())
 	Placement.drape(icon, icon.pieces, Callable(self, "mild"), 0.0, true, true)
 	check(drawn(icon).size() == 36 * 3, "A town, joined by its paving, keeps its ground on the same slope")
 	icon.free()
@@ -197,8 +205,11 @@ func check_too_steep() -> void:
 	check_taken()
 	check_composed()
 
-func beside(at: Vector3) -> bool:
-	return at.z > 0.5
+func beside(nodes: PackedVector3Array) -> PackedByteArray:
+	var taken := PackedByteArray()
+	for at: Vector3 in nodes:
+		taken.append(1 if at.z > 0.5 else 0)
+	return taken
 
 func check_taken() -> void:
 	var icon: PortalIcon = settlement(PackedFloat32Array([-HOUSE_SIDE, HOUSE_SIDE]))
@@ -235,11 +246,15 @@ func made_of(boxes: Array[AABB]) -> ArrayMesh:
 func composed() -> PortalIcon:
 	var mesh: ArrayMesh = made_of([AABB(Vector3(-HOUSE_SIDE, 0.0, -2.0) - HOUSE * Vector3(0.5, 0.0, 0.5), HOUSE),
 		AABB(Vector3(HOUSE_SIDE, 0.0, 2.0) - HOUSE * Vector3(0.5, 0.0, 0.5), HOUSE)])
-	var each: int = floori((GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 2.0)
-	var ids := PackedInt32Array()
-	for index: int in range(each * 2):
-		ids.append(0 if index < each else 1)
-	mesh.set_meta(SettlementHouses.BODIES, ids)
+	var vertices: PackedVector3Array = GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_VERTEX]
+	var each: int = floori(vertices.size() / 2.0)
+	var held: Dictionary[int, AABB] = {}
+	for index: int in range(vertices.size()):
+		var id: int = 0 if index < each else 1
+		var box: AABB = held.get(id, AABB(vertices[index], Vector3.ZERO))
+		held[id] = box.expand(vertices[index])
+	mesh.set_meta(SettlementHouses.BODIES, PackedInt32Array([0, 0, each, 1, each, each]))
+	mesh.set_meta(SettlementHouses.BOXES, held)
 	var icon := PortalIcon.new()
 	root.add_child(icon)
 	icon.add_piece(mesh, Transform3D.IDENTITY, StandardMaterial3D.new(), "Camp")
@@ -266,6 +281,85 @@ func check_composed() -> void:
 	Placement.drape(icon, icon.pieces, Callable(self, "gentle"), 0.0, true)
 	check(icon.pieces[1].transform.is_equal_approx(pose), "On gentle land again a poured house stands where it was poured")
 	icon.free()
+
+func hill(at: Vector3) -> float:
+	return 0.6 * at.x + 0.25 * at.z
+
+func row_icon(id: String, row: Dictionary) -> PortalIcon:
+	var icon := PortalIcon.new()
+	root.add_child(icon)
+	CampOutside.stand(icon, {"id": id, "icon": row.get("icon", "")})
+	return icon
+
+func model_icon(path: String) -> PortalIcon:
+	var icon := PortalIcon.new()
+	root.add_child(icon)
+	icon.build_model(path, Grid.SIZE, Grid.SIZE)
+	return icon
+
+func vertex_count(icon: PortalIcon) -> int:
+	var count: int = 0
+	for piece: MeshInstance3D in icon.pieces:
+		count += (GpuReadback.arrays(piece.mesh, 0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	return count
+
+func time_standing() -> void:
+	var rows: Dictionary = TypedRead.dict_of(JsonFile.fixed(CampOutside.PATH))
+	var icons: Dictionary[String, PortalIcon] = {}
+	for id: String in rows:
+		icons[id] = row_icon(id, TypedRead.dict(rows, id))
+	for model: String in ["meshy-mapedits/Farmstead_Mannish", "meshy-mapedits/Village_Small_Cluster_Mannish", "meshy-mapedits/Ruined_Village_Mannish",
+			"meshy-icons/Caras_Galadhon_City", "meshy-icons/Tent_Camp_Eregion"]:
+		var path: String = "res://assets/props/%s.glb" % model
+		if ResourceLoader.exists(path):
+			icons[path] = model_icon(path)
+	var heaviest: Dictionary[bool, String] = {}
+	var most: Dictionary[bool, int] = {}
+	for name: String in icons:
+		var composed_of: bool = TypedRead.arr(TypedRead.dict(rows, name), "pieces").size() > 1
+		if not composed_of and icons[name].pieces.size() != 1:
+			continue
+		var count: int = vertex_count(icons[name])
+		if count > int(most.get(composed_of, 0)):
+			most[composed_of] = count
+			heaviest[composed_of] = name
+	var worst: float = 0.0
+	var worst_of: String = "none"
+	for name: String in icons:
+		var icon: PortalIcon = icons[name]
+		var under: Rect2 = Placement.drape_extent(icon, icon.pieces)
+		var spot := SettlementHouses.Footprint.new(under, Placement.land_under(under, Callable(self, "hill")), Callable(self, "beside"))
+		var standing: Array[MeshInstance3D] = icon.pieces
+		var order: Dictionary[int, int] = {}
+		var here: SettlementHouses = SettlementHouses.gathered(standing, order)
+		if TypedRead.arr(TypedRead.dict(rows, name), "pieces").size() <= 1:
+			if icon.pieces.size() != 1:
+				continue
+			var split: SettlementHouses = SettlementHouses.of(icon.pieces[0].mesh, icon.pieces[0].transform)
+			if split.houses < SettlementHouses.LEAST_HOUSES:
+				continue
+			here = split.seated_at(icon.pieces[0].transform)
+		if here.judged.is_empty():
+			continue
+		var began: int = Time.get_ticks_usec()
+		here.fitting(icon.transform, spot)
+		var took: float = (Time.get_ticks_usec() - began) / 1000.0
+		if took > worst:
+			worst = took
+			worst_of = name
+	print("SETTLEMENT_COST worst fitting alone: %.2f ms, %s" % [worst, worst_of])
+	for composed_of: bool in heaviest:
+		var name: String = heaviest[composed_of]
+		var icon: PortalIcon = icons[name]
+		var began: int = Time.get_ticks_usec()
+		if not composed_of:
+			SettlementHouses.split_of(icon.pieces[0].mesh, icon.pieces[0].transform)
+		var split_done: int = Time.get_ticks_usec()
+		Placement.drape(icon, icon.pieces, Callable(self, "hill"), 0.0, true, false, Callable(self, "beside"))
+		print("SETTLEMENT_COST heaviest %s %s, %d vertices: split %.2f ms, standing %.2f ms" % ["composed row" if composed_of else "one-body village",
+			name, most[composed_of], (split_done - began) / 1000.0, (Time.get_ticks_usec() - split_done) / 1000.0])
+	for name: String in icons:
+		icons[name].free()
 
 func shelf(at: Vector3) -> float:
 	return 4.0 * maxf(at.z - 0.5, 0.0)

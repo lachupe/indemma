@@ -400,6 +400,15 @@ static func warm_drawn() -> Array[Dictionary]:
 	drawn.append({"material": MaterialLibrary.front_depth(BaseMaterial3D.CULL_BACK, SeeThroughOrder.MODEL_DEPTH), "on": Palette.fade_sources()})
 	return drawn
 
+static func model_parts(path: String) -> Array[Array]:
+	var found: Array[Array] = []
+	var scene: PackedScene = KitLoad.scene(path)
+	if scene != null:
+		var root: Node = scene.instantiate()
+		model_meshes(root, Transform3D(Basis(Vector3.UP, PI)), found)
+		root.free()
+	return found
+
 static func model_meshes(node: Node, frame: Transform3D, found: Array[Array]) -> void:
 	var here: Transform3D = frame * (node as Node3D).transform if node is Node3D else frame
 	var view := node as MeshInstance3D

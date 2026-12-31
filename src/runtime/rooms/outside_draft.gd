@@ -1,7 +1,7 @@
 class_name OutsideDraft
 extends RefCounted
 
-enum Stage { READ, SHAPE, SEAT, LAY, MAKE, LEVEL, HOUSES, DONE }
+enum Stage { READ, SHAPE, SEAT, LAY, MAKE, LEVEL, SPLIT, HOUSES, DONE }
 
 class Shape:
 	extends RefCounted
@@ -57,6 +57,7 @@ var _shapes: Array[Shape] = []
 var _parts: Array[MiniatureMeshes.Part] = []
 var _sheets: Array[MiniatureMeshes.Sheet] = []
 var _at: int = 0
+var _split: SettlementHouses = null
 
 func _init(space: String, row: Dictionary) -> void:
 	id = space
@@ -108,6 +109,8 @@ func turn_to_next() -> void:
 		_parts.clear()
 		_sheets.clear()
 		_shapes.clear()
+	elif stage == Stage.SPLIT and _split != null:
+		meshes[0].set_meta(SettlementHouses.SPLIT, _split)
 	stage = (stage + 1) as Stage
 	_at = 0
 
@@ -131,6 +134,11 @@ func advance(until: int) -> bool:
 			return true
 		Stage.LEVEL:
 			return work(func() -> void: own.level_meshes())
+		Stage.SPLIT:
+			if _specs.size() != 1 or not houses.is_empty() or meshes.size() != 1:
+				turn_to_next()
+				return true
+			return work(func() -> void: own.split_mesh())
 		_:
 			return pour_houses(until)
 
@@ -194,6 +202,9 @@ func shape_pieces() -> void:
 
 func lay_sheets() -> void:
 	_sheets = MiniatureMeshes.sheets_of(_parts)
+
+func split_mesh() -> void:
+	_split = SettlementHouses.split_of(meshes[0], Transform3D.IDENTITY)
 
 func level_meshes() -> void:
 	for at: int in range(meshes.size()):

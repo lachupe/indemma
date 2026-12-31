@@ -44,6 +44,7 @@ class Sheet:
 	var uvs := PackedVector2Array()
 	var rows: Array[Array] = []
 	var bodies := PackedInt32Array()
+	var boxes: Dictionary[int, AABB] = {}
 	var arrays: Array = []
 	var levels: Dictionary = {}
 
@@ -155,6 +156,7 @@ static func lay(sheet: Sheet, arrays: Array, placed: Transform3D, steps: Array[S
 	var slots := PackedInt32Array()
 	slots.resize(points.size())
 	slots.fill(-1)
+	var before: int = sheet.points.size()
 	var row: Array[Step] = []
 	for step: Step in steps:
 		var indices := PackedInt32Array()
@@ -164,7 +166,6 @@ static func lay(sheet: Sheet, arrays: Array, placed: Transform3D, steps: Array[S
 			if slots[from] < 0:
 				slots[from] = sheet.points.size()
 				sheet.points.append(points[from])
-				sheet.bodies.append(body)
 				if not normals.is_empty():
 					sheet.normals.append((upright * normals[from]).normalized())
 				if not tangents.is_empty():
@@ -175,6 +176,19 @@ static func lay(sheet: Sheet, arrays: Array, placed: Transform3D, steps: Array[S
 			indices[at] = slots[from]
 		row.append(Step.new(step.key, indices))
 	sheet.rows.append(row)
+	if body >= 0:
+		note_body(sheet, body, before)
+
+static func note_body(sheet: Sheet, body: int, before: int) -> void:
+	var count: int = sheet.points.size() - before
+	if count == 0:
+		return
+	var box := AABB(sheet.points[before], Vector3.ZERO)
+	for at: int in range(before, sheet.points.size()):
+		box = box.expand(sheet.points[at])
+	var known: AABB = sheet.boxes.get(body, box)
+	sheet.boxes[body] = box.merge(known)
+	sheet.bodies.append_array(PackedInt32Array([body, before, count]))
 
 static func press(sheet: Sheet) -> void:
 	var arrays: Array = []
@@ -200,7 +214,9 @@ static func mesh_of(sheet: Sheet) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	GpuReadback.add_surface(mesh, Mesh.PRIMITIVE_TRIANGLES, sheet.arrays, [], sheet.levels)
 	mesh.surface_set_material(0, sheet.source)
-	mesh.set_meta(SettlementHouses.BODIES, sheet.bodies)
+	if not sheet.boxes.is_empty():
+		mesh.set_meta(SettlementHouses.BODIES, sheet.bodies)
+		mesh.set_meta(SettlementHouses.BOXES, sheet.boxes)
 	return mesh
 
 static func step_keys(sheet: Sheet) -> Array[float]:

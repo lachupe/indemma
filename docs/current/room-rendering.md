@@ -236,7 +236,11 @@ upright. A composed row stands every piece and poured house as built, rigid, its
 pieces, the paths, lie on the land. No house is left out: where the land under one is higher than `HIDES` of it, or one stands
 in taken room, the whole village shrinks toward its front and slides along it to the part of the footprint that holds them
 all, and never so small that a door half a house high is under half a figure (`Grid.FIGURE_HEIGHT`). Shrinking or sliding that
-gains nothing is not done. Where no size fits, the houses show over the high side of their land and a warning says so. The
+gains nothing is not done. Where no size fits, the houses show over the high side of their land and a warning says so.
+Standing reads the land and the taken room once each, on a grid over the footprint (`SettlementHouses.Footprint`, nodes
+`BEND_CELL` apart), and judges every size and shift from it, so water or a room thinner than that may pass between nodes.
+The boxes of the bodies are found where the sheets are laid (`MiniatureMeshes`), and a mesh of one body is split into its
+houses off the main thread before the room is stood (`OutsideDraft`, `KitWarmer.split_ready()`). The
 installed pieces of a row draw at most 60,000 triangles,
 its kit houses come on top, and a kit house's door opens on free ground.
 
