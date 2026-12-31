@@ -14,17 +14,17 @@ deep_check: "tools/quick_gate.sh --landing"
 # FIX.2456 — A newcomer whose look is refreshed while its body still loads stays invisible
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by session Hardening on 2026-12-31 while picturing MAPEDIT.1791: both studio fighters threw shadows and had no body.
+Outcome: a figure whose look is redrawn while it waits for its body comes in and is seen like any other. No bake.
+Depends on: none
+Constraints: a figure still waits out of sight until it has a body, then walks in.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `src/runtime/world/room_occupants_bodies.gd`, redraw_all(). A probe showed fade 1, a body, and still waiting (`_entering`) 15 s later: the redraw (a shared player look arriving, a look picked in the mob panel, the spider setting) gave the body without RoomOccupants.body_came().
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A newcomer whose look is refreshed before the body came walks in and is drawn whole (creature_entrances_smoke).
+- demo_studio_smoke and riding_smoke stay green.
 
 ## Validation
 
