@@ -64,3 +64,7 @@ Next action: Bugfixing
 - check: one_house_cutaway_smoke
 - source: <storage>/topics/bugfixing-1230/review-337.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Note 2026-12-31
+
+31 Dec: pictures p30-repeat*.jpg and p30-main-ours.jpg in storage/topics/bugfixing-1230: the southern dome is off with the other roofs. The larger bare ground patch beside the fortress is main's own (main 1f7e3df2f8 without this change shows the same ground, difference 0.0).
