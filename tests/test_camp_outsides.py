@@ -13,6 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake.layout_py import overlay_check, space_kind
+from bake.shared import mapxml
 from bake.props import contents
 from tools.house_lab import outside_parts
 from tools.house_lab.miniature_levels import piece_rows
@@ -250,12 +251,68 @@ GATE_OVER_EDGE = 1.3
 AT_THE_WAY = 0.3
 FRAMES = ("opening_gate_frame", "orc_camp_gate_frame")
 BARE_POSTS = "house_gate_post"
+STEPS = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
+MODEL_GATES = {"icons_trail_in_the_camp": ((0, 1),)}
 PAVING = "bree_gate_apron"
 
 
+def side_of(at: list[float]) -> tuple[int, int]:
+    x, z = at
+    return (round(math.copysign(1, x)), 0) if abs(x) > abs(z) else (0, round(math.copysign(1, z)))
+
+
+def turned_side(side: tuple[float, float], turn: float) -> tuple[int, int]:
+    cos, sin = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    return side_of([side[0] * cos + side[1] * sin, side[1] * cos - side[0] * sin])
+
+
+class MapWays:
+    def __init__(self) -> None:
+        self.rooms = {str(room.id): room for room in mapxml.rooms_of(os.path.join(ROOT, "data", "map"))}
+        self.spaces = read_json("data", "overlays", "found.json")["bake"]["spaces"]
+
+    def shown_sides(self, space: str) -> set[tuple[int, int]]:
+        inside = {str(room) for room in self.spaces[space]["rooms"]}
+        front = STEPS[self.spaces[space]["front"].split()[1]]
+        ahead = (-front[0], -front[1])
+        found = set()
+        for key, room in self.rooms.items():
+            if key in inside:
+                continue
+            for way in room.exits:
+                if way.dir not in STEPS or "HIDDEN" in way.flags or "HIDDEN" in way.doorflags:
+                    continue
+                if any(str(target) in inside for target in way.to):
+                    east, south = -STEPS[way.dir][0], -STEPS[way.dir][1]
+                    found.add((south * ahead[0] - east * ahead[1], -(east * ahead[0] + south * ahead[1])))
+        return found
+
+
 class OutsideEdgeTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        ways = MapWays()
+        cls.shown = {space: ways.shown_sides(space) for space in read_json("data", "render", "camp_outsides.json")}
+
     def setUp(self) -> None:
         self.rows = read_json("data", "render", "camp_outsides.json")
+
+    def frames(self, row: dict) -> list[dict]:
+        return [piece for piece in row["pieces"] if piece["piece"].startswith(FRAMES)]
+
+    def openings(self, row: dict) -> list[list[float]]:
+        return [frame["at"] for frame in self.frames(row)]
+
+    def drawn_sides(self, row: dict) -> list[tuple[int, int]]:
+        if row["sides"] != "model":
+            return [side_of(at) for at in self.openings(row)]
+        found = []
+        for piece in row["pieces"]:
+            gates = MODEL_GATES.get(piece["piece"], ())
+            if piece["piece"] == "outside_hidden_village":
+                gates = tuple((math.sin(gate), math.cos(gate)) for gate in outside_parts.GATES)
+            found += [turned_side(gate, piece["turn"]) for gate in gates]
+        return found
 
     def boxes(self, pieces: list[dict]) -> list[tuple[float, float, float, float]]:
         return [turned_box(*piece["at"], piece["size"][0], piece["size"][2], math.radians(piece["turn"])) for piece in pieces]
@@ -285,11 +342,10 @@ class OutsideEdgeTest(unittest.TestCase):
                     open_cells.append(next_row * cells + next_column)
         return inside
 
-    def test_every_outside_says_who_draws_its_sides_and_where_it_is_entered(self) -> None:
+    def test_every_outside_says_who_draws_its_sides(self) -> None:
         for space, row in self.rows.items():
             with self.subTest(space):
                 self.assertIn(row.get("sides"), ("pieces", "model", "none"))
-                self.assertIsInstance(row.get("ways"), list)
                 self.assertEqual(row["sides"] == "pieces", any(piece.get("edge") for piece in row["pieces"]))
 
     def test_an_edge_goes_all_round_and_opens_only_at_a_gate(self) -> None:
@@ -302,17 +358,23 @@ class OutsideEdgeTest(unittest.TestCase):
                     max(box[2] for box in edge) - INWARD, max(box[3] for box in edge) - INWARD)
             with self.subTest(space):
                 self.assertEqual(self.leaks(edge + gates, core), [], "walking round the edge finds an opening")
-            for x, z in row["ways"]:
+            for x, z in self.openings(row):
                 with self.subTest(space=space, way=(x, z)):
                     self.assertFalse(any(box[0] < x < box[2] and box[1] < z < box[3] for box in edge), "the edge closes a way")
+
+    def test_every_outside_draws_a_way_in_on_each_side_the_map_shows_one_and_on_no_other(self) -> None:
+        for space, row in self.rows.items():
+            with self.subTest(space):
+                drawn = self.drawn_sides(row)
+                self.assertEqual(sorted(drawn), sorted(self.shown[space]))
 
     def test_every_way_has_a_gate_taller_than_the_edge_and_joined_to_it_on_both_sides(self) -> None:
         for space, row in self.rows.items():
             if row["sides"] == "model":
                 continue
             edge = [piece for piece in row["pieces"] if piece.get("edge")]
-            frames = [piece for piece in row["pieces"] if piece["piece"].startswith(FRAMES)]
-            for way in row["ways"]:
+            frames = self.frames(row)
+            for way in self.openings(row):
                 with self.subTest(space=space, way=way):
                     here = [frame for frame in frames if math.dist(frame["at"], way) <= AT_THE_WAY]
                     self.assertEqual(len(here), 1, "one gate at each way")
@@ -330,7 +392,7 @@ class OutsideEdgeTest(unittest.TestCase):
                 if "gate" not in piece["piece"] or piece["piece"] == PAVING:
                     continue
                 with self.subTest(space=space, piece=piece):
-                    self.assertTrue(any(math.dist(piece["at"], way) <= piece["size"][0] + OPENING_DEEP for way in row["ways"]))
+                    self.assertTrue(any(math.dist(piece["at"], way) <= piece["size"][0] + OPENING_DEEP for way in self.openings(row)))
 
     def test_no_way_is_marked_by_bare_posts(self) -> None:
         for space, row in self.rows.items():
@@ -342,7 +404,7 @@ class OutsideEdgeTest(unittest.TestCase):
             if row["sides"] == "model":
                 continue
             standing = [piece for piece in row["pieces"] if piece["size"][1] > STANDS and not piece["piece"].startswith(FRAMES)]
-            for x, z in row["ways"]:
+            for x, z in self.openings(row):
                 deep_x = abs(x) > abs(z)
                 half_x, half_z = (OPENING_DEEP, OPENING_HALF) if deep_x else (OPENING_HALF, OPENING_DEEP)
                 opening = (x - half_x, z - half_z, x + half_x, z + half_z)

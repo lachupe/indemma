@@ -2,7 +2,6 @@
 	"space:hidden-orkish-outpost": {
 		"icon": "house",
 		"sides": "pieces",
-		"ways": [],
 		"pieces": [
 			{"piece": "orc_palisade_run", "at": [-1.74, -3.25], "turn": 0, "size": [3.47, 2.4, 0.44], "edge": true},
 			{"piece": "orc_palisade_run", "at": [1.73, -3.25], "turn": 0, "size": [3.47, 2.4, 0.44], "edge": true},
@@ -18,7 +17,6 @@
 	"space:farmyard": {
 		"icon": "village",
 		"sides": "pieces",
-		"ways": [[0.0, -6.25], [6.25, -2.65], [1.6, 6.25]],
 		"pieces": [
 			{"piece": "houses_barn", "at": [4.4, 0.8], "turn": 180, "size": [3.215, 2.61, 5.6]},
 			{"piece": "houses_small_cabin", "at": [-4.4, -1.2], "turn": 180, "size": [3.6, 2.76, 2.82]},
@@ -87,7 +85,6 @@
 	"space:in-a-small-village": {
 		"icon": "village",
 		"sides": "model",
-		"ways": [],
 		"pieces": [
 			{"piece": "icons_village_palisaded_woodmen", "at": [0, 0], "turn": 270, "size": [15.6, 5.787, 12.1]}
 		]
@@ -95,7 +92,6 @@
 	"space:trail-in-the-camp": {
 		"icon": "town",
 		"sides": "model",
-		"ways": [[0.0, -6.94]],
 		"pieces": [
 			{"piece": "icons_trail_in_the_camp", "at": [0, 0], "turn": 180, "size": [15.964, 5.286, 13.878]}
 		]
@@ -104,7 +100,6 @@
 		"icon": "village",
 		"half": 3.5,
 		"sides": "none",
-		"ways": [],
 		"houses": [
 			{"design": "farmhouse-stone-kept-0.0.front", "at": [0.0, 0.6], "turn": 180, "scale": 0.46}
 		],
@@ -115,7 +110,6 @@
 	"space:beorns-farmstead": {
 		"icon": "village",
 		"sides": "pieces",
-		"ways": [[0.0, -7.35], [7.35, -0.2], [-7.35, -0.2]],
 		"pieces": [
 			{"piece": "vale_beorn_byre", "at": [-5.2, 5.4], "turn": 180, "size": [3.332, 2.04, 2.371]},
 			{"piece": "vale_beorn_byre", "at": [-1.85, 5.4], "turn": 180, "size": [3.332, 2.04, 2.371]},
@@ -141,11 +135,11 @@
 			{"piece": "m1121_barrier_thorn_hedge", "at": [-7.35, -5.53], "turn": 90, "size": [3.684, 1.69, 1.107], "edge": true},
 			{"piece": "m1121_barrier_thorn_hedge", "at": [7.35, -5.53], "turn": 90, "size": [3.684, 1.69, 1.107], "edge": true},
 			{"piece": "m1121_barrier_thorn_hedge", "at": [-1.84, 7.35], "turn": 0, "size": [3.684, 1.69, 1.107], "edge": true},
-			{"piece": "m1121_barrier_thorn_hedge", "at": [-7.35, -2.8], "turn": 90, "size": [3.1, 1.69, 1.107], "edge": true},
-			{"piece": "m1121_barrier_thorn_hedge", "at": [7.35, -2.8], "turn": 90, "size": [3.1, 1.69, 1.107], "edge": true},
+			{"piece": "m1121_barrier_thorn_hedge", "at": [-7.35, -2.25], "turn": 90, "size": [4.2, 1.69, 1.107], "edge": true},
+			{"piece": "m1121_barrier_thorn_hedge", "at": [7.35, -2.25], "turn": 90, "size": [4.2, 1.69, 1.107], "edge": true},
 			{"piece": "m1121_barrier_thorn_hedge", "at": [1.84, 7.35], "turn": 0, "size": [3.684, 1.69, 1.107], "edge": true},
-			{"piece": "m1121_barrier_thorn_hedge", "at": [-7.35, 2.4], "turn": 90, "size": [3.1, 1.69, 1.107], "edge": true},
-			{"piece": "m1121_barrier_thorn_hedge", "at": [7.35, 2.4], "turn": 90, "size": [3.1, 1.69, 1.107], "edge": true},
+			{"piece": "m1121_barrier_thorn_hedge", "at": [-7.35, 1.85], "turn": 90, "size": [4.2, 1.69, 1.107], "edge": true},
+			{"piece": "m1121_barrier_thorn_hedge", "at": [7.35, 1.85], "turn": 90, "size": [4.2, 1.69, 1.107], "edge": true},
 			{"piece": "m1121_barrier_thorn_hedge", "at": [5.53, 7.35], "turn": 0, "size": [3.684, 1.69, 1.107], "edge": true},
 			{"piece": "m1121_barrier_thorn_hedge", "at": [-7.35, 5.53], "turn": 90, "size": [3.684, 1.69, 1.107], "edge": true},
 			{"piece": "m1121_barrier_thorn_hedge", "at": [7.35, 5.53], "turn": 90, "size": [3.684, 1.69, 1.107], "edge": true},
@@ -155,30 +149,15 @@
 			{"piece": "m1121_barrier_thorn_hedge", "at": [5.53, -7.35], "turn": 0, "size": [3.684, 1.69, 1.107], "edge": true},
 			{"piece": "opening_gate_frame_timber", "at": [0, -7.35], "turn": 0, "size": [2.2, 2.3, 0.4]},
 			{"piece": "m1121l_gate_field", "at": [0.706, -6.4], "turn": 270, "size": [1.5, 1.15, 0.16]},
-			{"piece": "opening_gate_frame_timber", "at": [7.35, -0.2], "turn": 90, "size": [2.2, 2.3, 0.4]},
-			{"piece": "m1121l_gate_field", "at": [6.4, 0.506], "turn": 180, "size": [1.5, 1.15, 0.16]},
-			{"piece": "opening_gate_frame_timber", "at": [-7.35, -0.2], "turn": 90, "size": [2.2, 2.3, 0.4]},
-			{"piece": "m1121l_gate_field", "at": [-6.4, 0.506], "turn": 0, "size": [1.5, 1.15, 0.16]},
 			{"piece": "bree_gate_apron", "at": [0.0, -6.97], "turn": 0, "size": [0.957, 0.047, 0.968]},
 			{"piece": "bree_gate_apron", "at": [0.0, -6.12], "turn": 0, "size": [0.957, 0.047, 0.968]},
 			{"piece": "bree_gate_apron", "at": [0.0, -5.28], "turn": 0, "size": [0.957, 0.047, 0.968]},
-			{"piece": "bree_gate_apron", "at": [0.0, -4.44], "turn": 0, "size": [0.957, 0.047, 0.968]},
-			{"piece": "bree_gate_apron", "at": [6.97, -0.2], "turn": 90, "size": [0.957, 0.047, 0.968]},
-			{"piece": "bree_gate_apron", "at": [6.18, -0.2], "turn": 90, "size": [0.957, 0.047, 0.968]},
-			{"piece": "bree_gate_apron", "at": [5.4, -0.2], "turn": 90, "size": [0.957, 0.047, 0.968]},
-			{"piece": "bree_gate_apron", "at": [4.62, -0.2], "turn": 90, "size": [0.957, 0.047, 0.968]},
-			{"piece": "bree_gate_apron", "at": [3.84, -0.2], "turn": 90, "size": [0.957, 0.047, 0.968]},
-			{"piece": "bree_gate_apron", "at": [-6.97, -0.2], "turn": 90, "size": [0.957, 0.047, 0.968]},
-			{"piece": "bree_gate_apron", "at": [-6.18, -0.2], "turn": 90, "size": [0.957, 0.047, 0.968]},
-			{"piece": "bree_gate_apron", "at": [-5.4, -0.2], "turn": 90, "size": [0.957, 0.047, 0.968]},
-			{"piece": "bree_gate_apron", "at": [-4.62, -0.2], "turn": 90, "size": [0.957, 0.047, 0.968]},
-			{"piece": "bree_gate_apron", "at": [-3.84, -0.2], "turn": 90, "size": [0.957, 0.047, 0.968]}
+			{"piece": "bree_gate_apron", "at": [0.0, -4.44], "turn": 0, "size": [0.957, 0.047, 0.968]}
 		]
 	},
 	"space:village-square-of-dwaling": {
 		"icon": "village",
 		"sides": "pieces",
-		"ways": [[0.0, -7.79]],
 		"pieces": [
 			{"piece": "houses_hobbit_hole", "at": [3.0, -6.2], "turn": 270, "size": [2.88, 1.372, 2.216]},
 			{"piece": "houses_hobbit_two_wing", "at": [-3.0, -5.7], "turn": 90, "size": [4.16, 1.412, 2.052]},
@@ -226,7 +205,6 @@
 	"space:path-to-the-bandit-camp": {
 		"icon": "village",
 		"sides": "pieces",
-		"ways": [[0.0, -6.0], [4.65, 6.0]],
 		"houses": [
 			{"design": "cottage-stone-old-0.0.front", "at": [3.2, -2.4], "turn": 180, "scale": 0.3},
 			{"design": "cottage-stone-old-0.0.front", "at": [3.5, 1.8], "turn": 180, "scale": 0.3},
@@ -270,7 +248,6 @@
 	"space:hidden-village": {
 		"icon": "village",
 		"sides": "model",
-		"ways": [[0.0, -3.31], [0.0, 3.31]],
 		"pieces": [
 			{"piece": "outside_hidden_village", "at": [0, 0], "turn": 180, "size": [6.994, 1.673, 6.835]}
 		]
