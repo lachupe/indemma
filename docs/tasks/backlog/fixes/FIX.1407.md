@@ -1,7 +1,7 @@
 ---
 id: "FIX.1407"
 kind: "fix"
-status: "parked"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,8 @@ fast_check: "reading file covers every such Moria room id exactly once"
 deep_check: "found refresh, bake and a look in a named batch"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 track: "House kit track"
+closed: "2026-12-31"
+superseded_by: "FEAT.889"
 ---
 
 # FIX.1407 — Moria: read every room's whole description and terrain to decide dwarven hall or cavern
@@ -59,3 +61,7 @@ mume3d-knowledge readings/moria-hall-or-cavern-2026-12-24/final.jsonl and final.
 ## Parked 2026-12-24
 
 Parked. The reading is done and is the input: readings/moria-hall-or-cavern-2026-12-24/final.jsonl (1,247 rooms; hall 841, cavern 157, cut 129, works_in_cavern 119, open air 1; two readers agree on 1,076, 171 disputes judged). The 326-room draft on fix/1407-refix-1224 @ d7ea75b40f is out of date: drop it. Nothing in the game reads the data yet. Stage 2: settle the disputed rooms, read the 121 plan rooms left out (lava pools, Silver Lace Alley), then make the reading the room's masonry (masonry_rule.gd, cave_shell/masonry.py). Effect: 81 caverns and 44 cut rooms lose dwarven walls, 67 halls drawn as rock gain them. Needs FIX.1676 landed first. User: "i take it as a vast cavern with dwarven buildings". Head ticket: FEAT.451 (hand-over for a fresh agent; plan and readings in the knowledge repo, readings/moria-hall-or-cavern-2026-12-24/plan/).
+
+## Superseded 2026-12-31 by FEAT.889
+
+Closed, not finished: the user, 2026-12-31, "CLose moria tickets, moria worker is on moria now". Moria's work is with session Moria (FEAT.889). The open points and readings above stay valid as input.
