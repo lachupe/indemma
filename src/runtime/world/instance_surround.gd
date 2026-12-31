@@ -52,6 +52,7 @@ const FOSSE_BRINK := Color(0.33, 0.45, 0.22)
 const FOSSE_FLOOR := Color(0.15, 0.16, 0.11)
 const FACE_LIGHT := Vector3(-0.45, 0.8, -0.4)
 const CAP_HOLD_MS: int = 600
+const FIND_COVER: float = 0.3
 const SIDE_FACING: Dictionary = {"north": Vector2(0, -1), "east": Vector2(1, 0), "south": Vector2(0, 1), "west": Vector2(-1, 0)}
 const WEDGE_COS: float = 0.866
 const WEDGE_BACK: float = 1.4
@@ -127,6 +128,8 @@ var building: bool:
 var _jobs := JobQueue.new()
 var _known: Dictionary = {}
 var _drawn: String = ""
+var _drawn_revision: int = -1
+var _over: Dictionary = {}
 var _clear_at: int = 0
 var _materials: Dictionary = {}
 var _tops := PackedFloat32Array()
@@ -204,12 +207,14 @@ func follow(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, id:
 		return
 	var storey: int = window.surround_storey(id)
 	var place: String = place_key(catalogue, window, window.active_frame, storey)
-	var wanted: String = "%s%s" % [place, ways_in_sight(catalogue, window, window.active_frame, storey)]
+	var wanted: String = "%s%s" % [place, seen_key(catalogue, window, window.active_frame, storey)]
 	if wanted != key:
 		if not key.begins_with(place):
 			abandon()
 			clear()
 			_known = {}
+		elif body != null and hides_a_find(_over, _drawn_revision):
+			clear_drawn()
 		key = wanted
 		var known: Dictionary = _gathered.get(wanted, {})
 		if not known.is_empty() and _made.has(str(known["job"]["cache"])):
@@ -371,6 +376,7 @@ func adopt(known: Dictionary) -> void:
 func make_known(started: int, gathered: float) -> void:
 	var job: Dictionary = TypedRead.dict(_known, "job").duplicate()
 	job["key"] = key
+	job["discovered"] = _known["discovered"]
 	job["started"] = started
 	job["gathered"] = gathered
 	if _made.has(str(job["cache"])):
@@ -394,14 +400,21 @@ static func open_rock(window: MapWindow, space: StringName, storey: int) -> Arra
 	return window.sight_rooms.filter(func(id: String) -> bool: return id not in window.grade_doors)
 
 static func key_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int, entered: String = "") -> String:
-	return "%s%s" % [place_key(catalogue, window, space, storey, entered), ways_in_sight(catalogue, window, space, storey, entered)]
+	return "%s%s" % [place_key(catalogue, window, space, storey, entered), seen_key(catalogue, window, space, storey, entered)]
+
+static func seen_key(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int, entered: String = "") -> String:
+	return "%d|%s" % [discovered(catalogue), ways_in_sight(catalogue, window, space, storey, entered)]
+
+static func discovered(catalogue: MapCatalogue) -> int:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	return policy.map_revision if policy.enabled else -1
 
 static func seen_from(window: MapWindow, entered: String) -> String:
 	return window.current if entered.is_empty() else entered
 
 static func place_key(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int, entered: String = "") -> String:
-	return "%s|%d|%d|%d|%s|%d|%d|%s|%s|%s|%s|" % [space, storey, land_level(window, space, storey), catalogue.layout.version, window.origin,
-		DiscoveryPolicy.of(catalogue).map_revision if DiscoveryPolicy.of(catalogue).enabled else -1, catalogue.get_instance_id(),
+	return "%s|%d|%d|%d|%s|%d|%s|%s|%s|%s|" % [space, storey, land_level(window, space, storey), catalogue.layout.version, window.origin,
+		catalogue.get_instance_id(),
 		body_place(catalogue.layout, space, seen_from(window, entered)), ",".join(left_to_land(window, space).keys()),
 		",".join(grade_rooms(window, space, storey)), ",".join(open_rock(window, space, storey))]
 
@@ -472,6 +485,7 @@ static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: M
 	state["window"] = window
 	state["entered"] = entered
 	state["sight"] = DiscoveryPolicy.of(catalogue).sight_revision
+	state["discovered"] = discovered(catalogue)
 	state["land_level"] = land_level(window, space, storey)
 	return state
 
@@ -761,13 +775,15 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	job["cache"] = cache_of(seed, look, holes, land_values)
 	return {"job": job, "frame": space, "level": storey, "kinds": state["kinds"], "counts": state["counts"], "land": land_values,
 		"looking_out": (state["looking_out"] as Dictionary).duplicate(true), "ground": land["grounds"][0], "rock": rock,
-		"holes": holes, "own_holes": own_holes, "way_holes": way_holes, "look": look, "seed": seed, "sight": state["sight"]}
+		"holes": holes, "own_holes": own_holes, "way_holes": way_holes, "look": look, "seed": seed, "sight": state["sight"],
+		"discovered": state["discovered"]}
 
 static func cache_of(seed: int, look: Dictionary, holes: Array[Dictionary], land: Dictionary) -> String:
 	return "%d|%s|%s|land %s" % [seed, look, holes.hash(), land.get("key", "")]
 
 func ways_alone_differ(catalogue: MapCatalogue) -> bool:
 	return not _known.is_empty() and _known["sight"] == DiscoveryPolicy.of(catalogue).sight_revision \
+		and _known["discovered"] == discovered(catalogue) \
 		and not TypedRead.dict(_known, "job").has("under_sea")
 
 static func other_ways(known: Dictionary, catalogue: MapCatalogue, window: MapWindow) -> Dictionary:
@@ -792,12 +808,33 @@ static func other_ways(known: Dictionary, catalogue: MapCatalogue, window: MapWi
 
 func _take_made(made: Variant, job: Dictionary) -> void:
 	var results: Dictionary = made if made is Dictionary else {}
-	if job["key"] == key or body == null:
+	if job["key"] == key or worth_showing(results, job):
 		take(results, job)
 	elif not results.is_empty():
 		keep(results, str(job["cache"]))
 	if _drawn != key and not key.is_empty():
 		make_known(Time.get_ticks_usec(), 0.0)
+
+func worth_showing(made: Dictionary, job: Dictionary) -> bool:
+	if made.is_empty() or (body != null and int(job["discovered"]) <= _drawn_revision):
+		return false
+	return not hides_a_find(made["over"], int(job["discovered"]))
+
+func hides_a_find(over: Dictionary, since: int) -> bool:
+	if since == discovered(_catalogue):
+		return false
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(_catalogue)
+	if since < policy.configured_at:
+		return true
+	var layout: MapLayout = _catalogue.layout
+	for change: Array in policy.changes_since(since):
+		var id: String = str(change[2])
+		if str(change[1]) != "visit" or layout.frame_of(id) != frame or layout.storey_of(id) != level:
+			continue
+		var top: float = RectIndex.room_transform(layout, id, frame, map_window.origin).origin.y + FIND_COVER
+		if SurroundMesh.stands_over(over, SurroundMesh.window_rect(layout.rect_of(id), map_window.origin), top):
+			return true
+	return false
 
 func restore(known: Dictionary, catalogue: MapCatalogue, window: MapWindow) -> void:
 	map_window = window
@@ -1080,11 +1117,12 @@ func clear_drawn() -> void:
 	exposed_soil = null
 	waters.clear()
 	_tops = PackedFloat32Array()
+	_over = {}
 	tufts.clear()
 
 static func keep(made: Dictionary, cache: String) -> Dictionary:
 	var kept: Dictionary = {"rock": made["meshes"]["rock"], "ground": made["meshes"]["ground"], "cover": made["cover"],
-		"tops": made["tops"], "grid_origin": made["grid_origin"], "columns": made["columns"], "rows": made["rows"],
+		"tops": made["tops"], "over": made["over"], "grid_origin": made["grid_origin"], "columns": made["columns"], "rows": made["rows"],
 		"vertices": made["vertices"], "rock_points": made["rock"], "ground_points": made["ground"], "make_ms": made["ms"],
 		"tiles": made["tiles"], "sea": made["meshes"]["sea"], "sea_y": made.get("sea_y", NAN),
 		"field": made.get("field", null), "land": made["meshes"]["land"], "land_key": made["land_key"],
@@ -1100,6 +1138,7 @@ func take(made: Dictionary, job: Dictionary) -> void:
 	var taking: int = Time.get_ticks_usec()
 	clear_drawn()
 	_drawn = str(job["key"])
+	_drawn_revision = int(job["discovered"])
 	var cache: String = str(job.get("cache", ""))
 	var kept: Dictionary = _made.get(cache, {})
 	if kept.is_empty():
@@ -1107,6 +1146,7 @@ func take(made: Dictionary, job: Dictionary) -> void:
 			return
 		kept = keep(made, cache)
 	_tops = kept["tops"]
+	_over = kept["over"]
 	_grid_origin = kept["grid_origin"]
 	_columns = kept["columns"]
 	_rows = kept["rows"]

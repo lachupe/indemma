@@ -120,6 +120,7 @@ Procedures are skills, commands are the manual, and task state lives in task rec
   labelled stub handlers where nothing uses it yet, never a package the client silently drops.
 - MUME community data (the wiki, player-kept lists, MumeDB) may be imported without a licence hunt; record the source URL
   and fetch date beside the data. Commercial packs are not community data.
+- A house's inside is sized by its use, not by its outside: [the rule](docs/current/house-parts.md#inside-and-outside-are-two-sizes).
 - Record asset provenance; flag redistribution limits before committing a pack (the user checks licensing). Models:
   [model process](docs/current/model-process.md); catalogues, reuse first: [catalogue index](docs/current/assets-and-models.md#catalogues).
 - Use the [repository and storage guide](docs/manual/store-and-machine.md#where-a-file-goes) and skill

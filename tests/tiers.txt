@@ -65,6 +65,7 @@ editor_move_layout_smoke fast
 io_queue_smoke fast
 saved_store_smoke fast
 closing_panel_smoke fast
+quit_window_smoke fast
 frame_cache_smoke fast
 frame_state_smoke fast
 window_seen_smoke fast
@@ -647,6 +648,7 @@ user_data_migration_smoke fast
 rock_door_leaves_smoke map timeout=900
 shell_lid_smoke map timeout=900
 shell_open_smoke fast
+cave_shell_cells_smoke fast timeout=60
 exact_hand_smoke map
 way_records_smoke fast
 way_openings_smoke fast
@@ -1066,3 +1068,4 @@ batch_poses_smoke fast
 hidden_flight_smoke map
 stairs_in_sight_smoke map
 stair_trunks_smoke map
+cave_cap_ways_smoke fast

@@ -34,6 +34,7 @@ WINDOW_HALF, WINDOW_SILL, WINDOW_HEAD, CASING = 0.55, 1.15, 2.35, 0.12
 GATE_HALF, GATE_HEAD, THICK, GATE_END = 1.0, 2.7, 0.64, 2.1
 PIER, CORNER_TOP = 0.64, C.HIGH + 0.012
 LEAF_WIDE, LEAF_HIGH, LEAF_THICK = 0.98, 2.66, 0.07
+LEAF_PLANKS, GROOVE, GROOVE_DARK = 5, 0.007, 0.58
 
 
 def layer(place):
@@ -64,6 +65,18 @@ def patch(picture, metres, colour, marks, wide, high):
     return np.clip(again[:rows, :columns], 0.0, 1.0)
 
 
+def grooved(board, planks, wide, high):
+    """Planks side by side cut from one board picture, the grooves between them painted: a cut groove is thinner than a pixel and flickers."""
+    columns = round(wide * FINE)
+    across = (np.arange(columns) + 0.5) / columns * planks
+    plank = across.astype(int)
+    start = (plank * 0.137 % 1.0 * (board.shape[1] - columns / planks)).astype(int)
+    picture = board[:round(high * FINE), start + ((across - plank) * columns / planks).astype(int)]
+    joint = np.round(across).clip(1, planks - 1)
+    away = np.abs(across - joint) / planks * wide
+    return picture * (1.0 - GROOVE_DARK * np.exp(-((away / GROOVE) ** 2)))[None, :, None]
+
+
 def sheet_of(scans, wide=C.WIDE, plaster=True, window=False, leaf=False, planked=False):
     sheet = G.Sheet()
     if planked:
@@ -74,11 +87,11 @@ def sheet_of(scans, wide=C.WIDE, plaster=True, window=False, leaf=False, planked
         sheet.put("plaster", patch(scans["plaster"], PLASTER_METRES, LIME, PLASTER_MARKS, wide, C.HIGH))
         sheet.put("plaster-shade", R.shade(tuple(v * 0.96 for v in LIME)))
     sheet.put("oak", patch(scans["wood"], WOOD_METRES, OAK, WOOD_MARKS, STRIP, C.HIGH))
-    if window or leaf:
-        sheet.put("board", patch(scans["boards"], BOARD_METRES, PAINT if window else LEAF, BOARD_MARKS, STRIP, C.HIGH))
     if window:
+        sheet.put("board", patch(scans["boards"], BOARD_METRES, PAINT, BOARD_MARKS, STRIP, C.HIGH))
         sheet.put("pane", R.shade((0.1, 0.12, 0.14), 64, 64))
     if leaf:
+        sheet.put("planks", grooved(patch(scans["boards"], BOARD_METRES, LEAF, BOARD_MARKS, STRIP, C.HIGH), LEAF_PLANKS, LEAF_WIDE, C.HIGH))
         sheet.put("iron", R.shade((0.13, 0.125, 0.12), 64, 64))
     return sheet
 
@@ -289,10 +302,8 @@ def gate(part, planked=False):
 
 
 def door_leaf(part):
-    planks = 5
-    step = LEAF_WIDE / planks
     half = LEAF_THICK / 2
-    solids = [upright(-LEAF_WIDE / 2 + step * (i + 0.5), step, 0.0, LEAF_HIGH, -half + 0.012, half - 0.012, i, kind="board", chamfer=0.007, both=True) for i in range(planks)]
+    solids = [upright(0.0, LEAF_WIDE, 0.0, LEAF_HIGH, -half + 0.012, half - 0.012, kind="planks", chamfer=0.007, both=True)]
     for face in (-1, 1):
         low, high = sorted((face * half, face * (half - 0.03)))
         solids += [lying(-LEAF_WIDE / 2 + 0.03, LEAF_WIDE / 2 - 0.03, y, 0.16, low, high, 5 + i, chamfer=0.008, both=True) for i, y in enumerate((0.32, 1.35, 2.34))]
