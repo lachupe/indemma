@@ -47,3 +47,7 @@ Implemented: nothing
 Validation: none
 Next action: keep only the frontmost face when a leaf is flattened, cut the leaves again, release the models
 Blockers / unverified: the link between the flicker and the leaf faces
+
+## Note 2026-12-31
+
+31 Dec: review 367 LAND for the tools and the 35 rebuilt models (storage/topics/bugfixing-1230/o3-leaves). The shared bake's list is closed (House kit), and the models are bake inputs, so both go with the bake after it, on fix/land-bake-c-0101; the store push comes then.
