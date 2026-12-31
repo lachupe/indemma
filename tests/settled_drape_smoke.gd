@@ -54,6 +54,10 @@ func run() -> void:
 	check_one_house()
 	check_stepped()
 	check_gentle()
+	check_later()
+	check_later_twice()
+	check_later_freed()
+	check_later_light()
 	time_standing()
 	end_test(1 if failed else 0)
 
@@ -360,6 +364,7 @@ func time_standing() -> void:
 		Placement.drape(icon, icon.pieces, Callable(self, "hill"), 0.0, true, false, Callable(self, "beside"))
 		print("SETTLEMENT_COST heaviest %s %s, %d vertices: split %.2f ms, standing %.2f ms" % ["composed row" if composed_of else "one-body village",
 			name, most[composed_of], (split_done - began) / 1000.0, (Time.get_ticks_usec() - split_done) / 1000.0])
+	time_steps(icons)
 	for name: String in icons:
 		icons[name].free()
 
@@ -376,6 +381,133 @@ func check_stepped() -> void:
 		check(frames > 3 and drawn(stepped) == drawn(at_once), "Laid over %d steps on a worker the %s village is the one laid at once" % [frames, land])
 		at_once.free()
 		stepped.free()
+
+func later_root() -> LocalSpaceRoot:
+	var made := LocalSpaceRoot.new()
+	root.add_child(made)
+	made.icon = settlement(PackedFloat32Array([-HOUSE_SIDE, HOUSE_SIDE]))
+	made.icon.reparent(made, false)
+	return made
+
+func later_job(made: LocalSpaceRoot) -> DrapeJob:
+	return DrapeJob.new(made.icon, made.icon.pieces, Callable(self, "gentle"), 0.0, true)
+
+func run_lay(made: LocalSpaceRoot) -> void:
+	var frames: int = 0
+	while made.lay != null and frames < 2000:
+		made.lay_on()
+		frames += 1
+		OS.delay_msec(1)
+	check(made.lay == null, "The later lay ends: %d frames" % frames)
+
+func read_lay(made: LocalSpaceRoot) -> void:
+	var frames: int = 0
+	while made.lay != null and made.lay.task < 0 and frames < 2000:
+		made.lay_on()
+		frames += 1
+	check(made.lay != null and made.lay.task >= 0, "The reading ends and the work runs")
+
+func check_later() -> void:
+	var made: LocalSpaceRoot = later_root()
+	var job: DrapeJob = later_job(made)
+	made.lay_later(job)
+	check(not made.icon.visible, "An outside waiting for its land is hidden")
+	var seen: Array[bool] = []
+	made.once_laid(func() -> void: seen.append(made.icon.has_meta(Placement.DRAPED)))
+	check(seen.is_empty(), "What waits for the land is not done before it")
+	run_lay(made)
+	check(seen == [true], "What waited is done once, after the land is applied: %s" % [seen])
+	check(made.icon.visible, "The laid outside is shown")
+	made.free()
+
+func check_later_twice() -> void:
+	var made: LocalSpaceRoot = later_root()
+	var first: DrapeJob = later_job(made)
+	made.lay_later(first)
+	var done: Array[int] = []
+	made.once_laid(func() -> void: done.append(1))
+	read_lay(made)
+	made.lay_later(later_job(made))
+	made.once_laid(func() -> void: done.append(2))
+	check(first.task < 0, "The first lay is let go")
+	run_lay(made)
+	check(done == [2], "Only what waits for the second lay is done: %s" % [done])
+	check(made.icon.visible, "The outside laid again is shown")
+	made.free()
+
+func check_later_freed() -> void:
+	var made: LocalSpaceRoot = later_root()
+	var job: DrapeJob = later_job(made)
+	made.lay_later(job)
+	var done: Array[int] = []
+	made.once_laid(func() -> void: done.append(1))
+	read_lay(made)
+	made.free()
+	check(job.task < 0 and done.is_empty(), "A root freed midway lets its lay go and does nothing more: %s" % [done])
+
+const NIGHT_HOUR: float = 23.0
+const DAY_HOUR: float = 13.0
+
+func pane_light(mesh: Mesh) -> float:
+	var lights: PackedVector2Array = GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_TEX_UV2]
+	return lights[0].x
+
+func check_later_light() -> void:
+	var made := LocalSpaceRoot.new()
+	root.add_child(made)
+	made.icon = PortalIcon.new()
+	made.add_child(made.icon)
+	var rows := PackedFloat32Array()
+	rows.resize(WindowLight.ROW)
+	rows[WindowLight.LIT] = 1.0
+	rows[WindowLight.REST] = 1.0
+	var quad := QuadMesh.new()
+	var pane: MeshInstance3D = made.icon.add_piece(WindowLight.relit(made_of([AABB(Vector3.ZERO, Vector3(quad.size.x, quad.size.y, 0.1))]), rows),
+		Transform3D.IDENTITY, StandardMaterial3D.new(), "Glass")
+	WindowLight.follow_night_on(pane, rows)
+	var glass: WindowLight.PieceGlass = null
+	for child: Node in pane.get_children():
+		if child is WindowLight.PieceGlass:
+			glass = child
+	check(glass != null, "The pane follows the night")
+	if glass == null:
+		made.free()
+		return
+	for hour: float in [NIGHT_HOUR, DAY_HOUR]:
+		made.lay_later(later_job(made))
+		read_lay(made)
+		check(glass.show_hour(hour, 6.0, 19.0), "The window turns at %.0f, between the reading and the applying" % hour)
+		run_lay(made)
+		var lit: float = 0.0 if hour == NIGHT_HOUR else 1.0
+		check(is_equal_approx(pane_light(pane.mesh), lit), "The laid pane shows the light of %.0f: %.2f" % [hour, pane_light(pane.mesh)])
+		var built: Mesh = pane.get_meta(Placement.DRAPED)
+		check(is_equal_approx(pane_light(built), lit), "So does the mesh the next lay starts from: %.2f" % pane_light(built))
+	made.free()
+
+func time_steps(icons: Dictionary[String, PortalIcon]) -> void:
+	var read_worst: float = 0.0
+	var apply_worst: float = 0.0
+	var read_of := "none"
+	var apply_of := "none"
+	for name: String in icons:
+		var icon: PortalIcon = icons[name]
+		var job := DrapeJob.new(icon, icon.pieces, Callable(self, "hill"), 0.0, true, false, Callable(self, "beside"))
+		var read: bool = false
+		while not read:
+			var began: int = Time.get_ticks_usec()
+			read = job.read(0)
+			var took: float = (Time.get_ticks_usec() - began) / 1000.0
+			if took > read_worst:
+				read_worst = took
+				read_of = name
+		job.work()
+		var applying: int = Time.get_ticks_usec()
+		job.apply()
+		var applied: float = (Time.get_ticks_usec() - applying) / 1000.0
+		if applied > apply_worst:
+			apply_worst = applied
+			apply_of = name
+	print("SETTLEMENT_COST longest read step %.2f ms, %s; longest apply step %.2f ms, %s" % [read_worst, read_of, apply_worst, apply_of])
 
 func shelf(at: Vector3) -> float:
 	return 4.0 * maxf(at.z - 0.5, 0.0)

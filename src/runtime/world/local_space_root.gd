@@ -19,7 +19,7 @@ var masses: Array[Node3D] = []
 var natural: bool = false
 var icon: PortalIcon
 var lay: DrapeJob
-var _after_lay: Array[Callable] = []
+var after_lay: Array[Callable] = []
 const LAY_STEP_USEC: int = 2000
 var ground: Node3D
 var cap: MeshInstance3D
@@ -210,7 +210,7 @@ func mark_opening(origin: Vector3i) -> void:
 func lay_later(job: DrapeJob) -> void:
 	if lay != null:
 		lay.cancel()
-	_after_lay.clear()
+	after_lay.clear()
 	lay = job
 	icon.visible = false
 	set_process(true)
@@ -225,12 +225,15 @@ func once_laid(then: Callable) -> void:
 	if lay == null:
 		then.call()
 	else:
-		_after_lay.append(then)
+		after_lay.append(then)
 
 func _ready() -> void:
 	set_process(lay != null)
 
 func _process(_delta: float) -> void:
+	lay_on()
+
+func lay_on() -> void:
 	if lay == null:
 		set_process(false)
 		return
@@ -243,9 +246,9 @@ func _process(_delta: float) -> void:
 	relight_panes(lay.pieces)
 	lay = null
 	set_process(false)
-	for then: Callable in _after_lay:
+	for then: Callable in after_lay:
 		then.call()
-	_after_lay.clear()
+	after_lay.clear()
 	icon.visible = true
 
 func _notification(what: int) -> void:
