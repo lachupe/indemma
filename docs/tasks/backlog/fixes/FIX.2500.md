@@ -40,3 +40,7 @@ The local way records request steps on the swim from 119150 to 119152 and also f
 ## Handoff / resume
 
 Worktree mume3d-abr-water. Changes to bake code go with the next shared bake.
+
+## Note 2027-01-01
+
+Saved-map replay retains all four swim profiles, passages and routes, plus both dry stair anchors. 340 Python tests plus replay passed. Changes wake bake steps 3l, 6e, 6w, 8, 8s. Refresh found once with the ABR layout. Next shared bake and checks cost 30–60 minutes or more. No separate bake. In-game swim movement and lighting remain to check.
