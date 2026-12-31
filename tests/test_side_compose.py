@@ -677,6 +677,19 @@ class RoofRooms(unittest.TestCase):
         said = "others have little left besides a ring of crumbling wood\nrising from the edges of a small depression."
         self.assertEqual([kind for kind, rx in sc.WORD_RES if kind in sc.BUILT and rx.search(said)], [])
 
+    def test_crumbling_rock_is_no_ruined_wall(self):
+        for text in ("Its flanks are made of dark crumbling rock.", "A crumbling limestone bluff rises here.",
+                     "The sandy banks have mostly crumbled.", "Ledges of crumbling stone make travel hard."):
+            said = sc.sentences_for({"text": "To the east, " + text[0].lower() + text[1:]}, "east")
+            self.assertEqual([kind for kind, rx in sc.WORD_RES if kind == "ruined_wall" and rx.search(said)], [], text)
+
+    def test_a_crumbling_wall_is_still_a_ruined_wall(self):
+        for text in ("a crumbling stone wall blocks the way.", "a crumbling rock wall seems to stand there.",
+                     "the walls have crumbled long ago.", "old crumbling battlements look down on the rocky ground.",
+                     "a crumbling stone\nwall cuts across the plains.", "piles of crumbling granite bricks are all that stands."):
+            said = sc.sentences_for({"text": "To the east, " + text}, "east")
+            self.assertIn("ruined_wall", [kind for kind, rx in sc.WORD_RES if rx and rx.search(said)], text)
+
     def test_a_wall_seen_here_is_still_this_rooms(self):
         for side, kind, text in (("north", "ruined_wall", "To the north you see a crumbling stone wall."),
                                  ("north", "ruined_wall", "A crumbling stone wall can be seen to the north, on top of the bank."),
