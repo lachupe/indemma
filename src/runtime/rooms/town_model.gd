@@ -1,9 +1,6 @@
 class_name TownModel
 extends RefCounted
 
-# The ruins round a model on one footprint (PortalIcon, a hand's `model_ruins`): a broken ring of wall, a few roofless
-# houses and rubble. Everything comes from the space's seed, so a ruin keeps its breaks in every build.
-
 ## How far in from the footprint's edge the wall stands, how tall it is and how thick.
 const WALL_INSET: float = 1.0
 const WALL_HIGH: float = 1.7
