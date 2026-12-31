@@ -156,3 +156,7 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: the look at the baked world
 - source: <storage>/topics/lorien-1230/REVIEW-3.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Picture of the baked world, 2026-12-31
+
+21966 on 731735053e: white carved bridge with its own surface. Right. (storage/topics/town-reports-1231/pics-main/lorien-bridge.png)
