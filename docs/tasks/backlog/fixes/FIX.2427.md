@@ -16,8 +16,9 @@ implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "e97285c9b0f8 2026-12-31"
 landed_work: "23a0e9bc1645"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "72c80daff2", "verdict": "land", "check": ["test_edges_door_look.py", "covered_side_leaf_smoke"], "source": "<storage>/topics/bugfixing-1230/review-324.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "e97285c9b0f8 2026-12-31"}
+visual_proof: {"landed": "e97285c9b0f8 2026-12-31", "scope": "35999ba52501564feef9f282f82927d0268f21062cd74086abccf04d924e4a4f", "cameras": [], "pictures": ["<keep>/finds/after-pictures/FIX.2427/072ef82a5d53ae0e32fa875491cad9eca5752a5b5e78fde13b55391b466bb62a-2026-12-31-own-camera.png"], "condition": null, "head": "cf91cbf3ad17567dfcf8eee134f8f8fe5f6df548", "reason": "yes: room 5770 east, the panel between the two timber posts is now a dark wooden plank door with battens, where the player's picture has stone blocks; the stone to both sides is wall (FIX.2427/own-camera)"}
 stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (3 commit(s) with changes after the judged 72c80daff2); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 In 5770 the found door east reads as a door of its wall"
+stage_note: "Missing to close: a review of what landed (3 commit(s) with changes after the judged 72c80daff2); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 In 5770 the found door east reads as a door of its wall"
 ---
 
 # FIX.2427 — Path to the Inn: the hidden door east is drawn as a stone wall panel in a timber frame
@@ -67,3 +68,8 @@ Still so on main (2026-12-30), not cured. Cause: the old_stone* wall kits in dat
 - check: test_edges_door_look.py, covered_side_leaf_smoke
 - source: <storage>/topics/bugfixing-1230/review-324.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.2427/072ef82a5d53ae0e32fa875491cad9eca5752a5b5e78fde13b55391b466bb62a-2026-12-31-own-camera.png

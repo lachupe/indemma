@@ -16,8 +16,9 @@ implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", 
 landed: "336cabbc3997 2026-12-31"
 landed_work: "336cabbc3997"
 review: {"reviewer": "aabe538af1c0a36e9", "model": "opus", "day": "2026-12-30", "sha": "336cabbc3997", "verdict": "land", "check": ["instance_floors_smoke"], "source": "<storage>/topics/mapfix-1230/review-2431.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "336cabbc3997 2026-12-31"}
+visual_proof: {"landed": "336cabbc3997 2026-12-31", "scope": "204e3162af645558d9911af8c259fe5f50e36eff011644ff3e2635f32c11ac30", "cameras": [], "pictures": ["<keep>/finds/after-pictures/FIX.2431/ddca1ee8a332803852a0dc9194c548dca7bf929f8c40b83269f1585c54cf5112-2026-12-31-own-camera.png"], "condition": null, "head": "cf91cbf3ad17567dfcf8eee134f8f8fe5f6df548", "reason": "yes: around room 101331 the walls and buildings now stand on green ground and path, and the deep brown drops of the player's picture are gone (FIX.2431/own-camera)"}
 stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Round 101331 no room hangs above the ground"
+stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Round 101331 no room hangs above the ground"
 ---
 
 # FIX.2431 — Rivendell: rooms round the Path Bordered by Pine Trees hang in the air with no terrain under them
@@ -67,3 +68,8 @@ The land is baked rightly (0 to 0.2 m under the path). The client digs it away: 
 - check: instance_floors_smoke
 - source: <storage>/topics/mapfix-1230/review-2431.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.2431/ddca1ee8a332803852a0dc9194c548dca7bf929f8c40b83269f1585c54cf5112-2026-12-31-own-camera.png

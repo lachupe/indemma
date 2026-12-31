@@ -67,3 +67,9 @@ Next action: Bugfixing
 ## Note 2026-12-31
 
 31 Dec: pictures p30-repeat*.jpg and p30-main-ours.jpg in storage/topics/bugfixing-1230: the southern dome is off with the other roofs. The larger bare ground patch beside the fortress is main's own (main 1f7e3df2f8 without this change shows the same ground, difference 0.0).
+
+## Retake 2026-12-31
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): the southern room is cut off by the bottom edge of the only picture, so its dome or ceiling cannot be judged off; a dark rounded shape at the frame's bottom edge (about x 1100, y 775-800) may be the dome's top
+Missing view: room 103155, the whole southern room south of the Guardroom in frame, seen from the Guardroom camera (heading north, looking down about 46 degrees) moved or panned south
+Capture plan: 5dc0ddb0b55e0377d386f795848e6bb9a24ea1ee77c9311d04398b7052e20559
