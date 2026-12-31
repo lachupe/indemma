@@ -6,24 +6,26 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "A gift given during a read goes once or is told as not sent"}
+topic_plan: "self"
+fast_check: "inventory_actions_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2445 — A single gift given while the inventory window reads says Sent and never goes
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the reviewer of MAPEDIT.1784 by reading, 30 Dec 2026; not a player's report.
+Outcome: a gift given while the inventory window is still reading goes to MUME when the read ends, or the receipt says at once that it was not sent.
+Depends on: MAPEDIT.1784 (dc54541a9a, on main since 31 Dec).
+Constraints: client only, no bake; nothing is sent twice; a gift goes only to the person it was meant for, who must still be here.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A single gift given during a read is sent once when the read ends, to the person it was queued for.
+- If the item or the person changed meanwhile, the receipt says Not sent and nothing goes to MUME.
+- inventory_actions_smoke pins both.
 
 ## Validation
 
