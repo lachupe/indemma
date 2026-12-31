@@ -2539,22 +2539,94 @@
   },
   {
    "id": "cave.under_built",
-   "sees": "a cave's roof stands under the floor of the built room above it, measured from the storeys' base and that room's lift, not from the cave's own floor: a sunk cave under a hall rises to the hall's floor, a raised one stops below it",
+   "sees": "no rock of a cave stands in a built room of a storey above it: the plane 0.3 under that room's floor, measured from the storeys' base and that room's lift, not from the cave's own floor, cuts the rock exactly on the room's rectangle and lays what is above it flat on the plane, so a dry cave keeps a closed roof there; a sunk cave under a hall rises to the hall's floor, a raised one stops below it",
    "stage": "cave shell",
    "owner": "bake/cave_shell/mesh.py:under",
    "record": "data/world/cave_shell.bin (the shell's walls, roof and jambs)",
    "readers": [
     "bake/cave_shell/mesh.py:under_built",
     "bake/cave_shell/mesh.py:roof_limit",
-    "bake/cave_shell/mesh.py:own_height"
+    "bake/cave_shell/mesh.py:own_height",
+    "bake/cave_shell/mesh.py:slabs_of",
+    "bake/cave_shell/overhead.py:pressed"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_cave_shell.py"
+    "tests/test_cave_shell.py",
+    "tests/test_cave_shell_overhead.py"
    ],
-   "drawn_check": "tests/test_cave_shell.py (the roof of a sunk and a raised cave under a lifted built room stands at that room's floor)",
-   "ticket": "FIX.1769",
+   "drawn_check": "tests/test_cave_shell.py (the roof of a sunk and a raised cave under a lifted built room stands at that room's floor), tests/test_cave_shell_overhead.py (the cut lies on the rectangle and the plane, and the dry roof under a room stays closed)",
+   "ticket": "FIX.1769, FIX.2401",
+   "state": "settled"
+  },
+  {
+   "id": "cave.deck_over_water",
+   "sees": "from a bridge straight over a cave's open water, a storey up, the water is seen: the rock is open from the water up to the bridge inside the bridge's rectangle, however low the water's own roof is, the rest of that rectangle is the rock's flat top, and the sides of the cut are rock, open only where the hollow goes on; a room filled with water to its roof (UNDERWATER) keeps its roof",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/rooms.py:deck_over_water",
+   "record": "data/world/cave_shell.bin (the shell's walls, roof, tops and jambs)",
+   "readers": [
+    "bake/cave_shell/rooms.py:spans_water",
+    "bake/cave_shell/mesh.py:slabs_of",
+    "bake/cave_shell/mesh.py:deck_lofts",
+    "bake/cave_shell/mesh.py:deck_faces"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell_overhead.py"
+   ],
+   "drawn_check": "tests/test_cave_shell_overhead.py (looks straight down and level from a deck end on water or rock, never past it, where the water falls away beyond it too; a low roof over the water is gone)",
+   "ticket": "FIX.2401",
+   "state": "settled"
+  },
+  {
+   "id": "cave.level_with",
+   "sees": "which built rooms stand beside a cave room: those of its storey, and, for each way by itself, those of another storey that a level way joins and whose floor lies less than half a storey from that cave room's; the cave opens onto such a room's side at that room's own floor, rock closes the step under the floor's edge, and no rock or hill stands in it above its floor; a room of the cave's own storey keeps the shape it had; a bridge over the cave's water is over it, never beside it",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/rooms.py:level_with",
+   "record": "data/world/cave_shell.bin (the shell's walls, roof, tops and jambs)",
+   "readers": [
+    "bake/cave_shell/rooms.py:end_of",
+    "bake/cave_shell/rooms.py:seen_from",
+    "bake/cave_shell/mesh.py:bank_slabs",
+    "bake/cave_shell/field.py:StoreyField",
+    "bake/cave_shell/step.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell_overhead.py"
+   ],
+   "drawn_check": "tests/test_cave_shell_overhead.py (a bank of the next storey joined by a level way is open to the water, no look passes under its floor and no rock stands in it; a second way to it from far below ends blind)",
+   "ticket": "FIX.2401",
+   "state": "settled"
+  },
+  {
+   "id": "cave.sights",
+   "sees": "which rooms of another storey are drawn with the body in a room of a cave because the rock between them is open: one sheet of a cave's open water (its rooms joined by ways with no door), the bridges straight over it and the rooms an open level way joins to it see each other, both ways; nothing else of those storeys shows, neither a dry cave beside them, nor a room behind a door or a hidden way, nor a hidden way's opening; in the view from above the shell of a linked storey shows only round the linked rooms, and the surround's rock is open over them",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/rooms.py:sights",
+   "record": "data/world/cave_shell.bin (frames[].sights: room to the rooms of other storeys; left out where there are none)",
+   "readers": [
+    "bake/cave_shell/step.py",
+    "src/runtime/world/map_window.gd:seen_through_rock",
+    "src/runtime/world/map_window.gd:follow_linked",
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/cave_shell_draw.gd:follow",
+    "src/runtime/world/cave_shell_cells.gd:cells_of",
+    "src/runtime/world/wall_fade.gd:decks_over",
+    "src/runtime/world/instance_surround.gd:open_rock"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell_overhead.py",
+    "tests/open_rock_sights_smoke.gd"
+   ],
+   "drawn_check": "tests/open_rock_sights_smoke.gd (in the game: from the water its bridge and banks are drawn, from the bridge its water, and the dry grotto, the room behind the hall and the cave past the water never)",
+   "ticket": "FIX.2412",
    "state": "settled"
   },
   {
@@ -4283,10 +4355,10 @@
   },
   {
    "id": "wayin.marker_seat",
-   "sees": "where and at what height a waymark or a thicket at a side way stands at, and the land laid level or raised for it: never a foot of rock; where a knob of rock that would hang stands back into the room instead (knob_rows: `back`, or `no_place` why), no land laid",
+   "sees": "where and at what height a waymark or a thicket at a side way stands at, and the land laid level or raised for it: never a foot of rock; where a knob of rock that would hang stands back into the room instead (knob_rows: `back`, or `no_place` why), the only land laid for it the cut before its opening down to the ground its rock stands on",
    "stage": "3 bake Python",
    "owner": "bake/planes/small_seats.py:lay",
-   "record": "mouth_seats.json `markers` {\"room:side\": {piece, inside, back, rise, raised, cut}}, its laid points in `laid`; a knob's row {piece, inside, back | no_place}",
+   "record": "mouth_seats.json `markers` {\"room:side\": {piece, inside, back, rise, raised, cut}}, its laid points in `laid`; a knob's row {piece, inside, back | no_place}, its cut points in `laid`",
    "readers": [
     "src/runtime/world/model_footing.gd:marker_floor",
     "src/runtime/world/model_footing.gd:knob_on_land"
@@ -11876,7 +11948,7 @@
   },
   {
    "id": "window.storeys",
-   "sees": "which storeys of an instance the window draws with the body in a room, and which storey it is kept under: its own, down to its town's under a wall walk (FIX.71), and up to the banks' storey from a room of open water a storey under them (the river under Tharbad's bridges: the town over both banks drawn, the distant map and the lids the banks' level, the frame's land not cut under the banks; FIX.908 R6)",
+   "sees": "which storeys of an instance the window draws with the body in a room, and which storey it is kept under: its own, down to its town's under a wall walk (FIX.71), and up to the banks' storey from a room of open water a storey under them (the river under Tharbad's bridges: the town over both banks drawn, the distant map and the lids the banks' level, the frame's land not cut under the banks; FIX.908 R6); single rooms of another storey are cave.sights",
    "stage": "game runtime",
    "owner": "tools/found_gd/layout/storeys.gd:bank_rooms",
    "record": "",
@@ -13153,7 +13225,7 @@
   },
   {
    "id": "shell.hollow_closed",
-   "sees": "a cave's hollow seen from inside as one closed surface: floor, walls, ceiling and dark sheet meet edge to edge, the walls standing on the line the floor and the ceiling are cut to (their foot and head the floor's and the ceiling's edge), no sight line out through the lid or past a wall's foot, open only at a declared opening (a way's side into a built room, a void's column, a built room); a way's opening up or down is no declared opening: its lining stands on the cut edge's own points (ways.rim_loops(), ways.lining()), so the hollow is closed round it too",
+   "sees": "a cave's hollow seen from inside as one closed surface: floor, walls, ceiling and dark sheet meet edge to edge, the walls standing on the line the floor and the ceiling are cut to (their foot and head the floor's and the ceiling's edge), no sight line out through the lid or past a wall's foot, open only at a declared opening (a way's side into a built room, a void's column, a built room); a way's opening up or down is no declared opening: its lining stands on the cut edge's own points (ways.rim_loops(), ways.lining()), so the hollow is closed round it too; beside a way into a built room the floor runs on to the jamb behind the hollow's rounded corner (joins.corners()) and the wall goes on from each of its cut ends straight to the jamb, its foot under the floor (mesh.turned_to_jamb()), so no look along the side goes between them or under it; beside a bank the jamb never stands proud of the side, since no rock may stand in the bank's room",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/mesh.py:build",
    "record": "the shell's tiles (floor, walls, walls_high, ceiling, dark: points shared on the file's grid)",
@@ -13175,9 +13247,10 @@
     }
    ],
    "guards": [
-    "tests/test_cave_shell_closed.py"
+    "tests/test_cave_shell_closed.py",
+    "tests/test_cave_shell_corners.py"
    ],
-   "drawn_check": "tests/test_cave_shell_closed.py test_the_hollow_is_closed_but_at_its_declared_openings (the built parts welded on the file's grid, as the tiles carry them: every edge used by two triangles but at a declared opening); the bake's own check, bake/cave_shell/step.py LOOSE_MOST",
+   "drawn_check": "tests/test_cave_shell_closed.py test_the_hollow_is_closed_but_at_its_declared_openings (the built parts welded on the file's grid, as the tiles carry them: every edge used by two triangles but at a declared opening); the bake's own check, bake/cave_shell/step.py LOOSE_MOST; tests/test_cave_shell_corners.py (looks straight down at both jambs of a way and along the side from a bank: the edges beside a declared opening, which the welded count leaves out)",
    "ticket": "FIX.796 step 3 (MAPEDIT.1261, REQ-69: 118902 Lofty Cavern's torn lid)",
    "state": "open"
   },
@@ -13497,7 +13570,8 @@
    "record": "rooms.json.gz rooms[id].bridge, rooms[id].water_under",
    "readers": [
     "src/runtime/rooms/map_room_view.gd",
-    "src/runtime/rooms/map_terrain.gd"
+    "src/runtime/rooms/map_terrain.gd",
+    "bake/cave_shell/rooms.py:bridges"
    ],
    "mirrors": [],
    "forbid": [
@@ -17865,7 +17939,7 @@
   },
   {
    "id": "building.one_roof",
-   "sees": "which roofed rooms are one building under one lid: the rooms joined by their ways in one frame; inside an instance the rooms that touch instead, standing beside each other or over each other (no party wall inside an instance: The Entrance Hall of the Temple 5704 under Dark Hallway's choked end; a way to a room drawn apart joins no building), each storey of such a building one footprint (a second footprint on a storey is a building of its own, with its own lid); a building parted where its rooms are drawn at different heights (the world's smaller houses); a room the cave shell draws (its record shell_room: the rock or the trunk's wood is over it) is none, unless a person calls it a building. Touching rooms of an instance are joined only where a hand's one_roof says so: true for the whole instance, else a list of room groups",
+   "sees": "which roofed rooms are one building under one lid: the rooms joined by their ways in one frame; inside an instance the rooms that touch instead, standing beside each other or over each other (no party wall inside an instance: The Entrance Hall of the Temple 5704 under Dark Hallway's choked end; a way to a room drawn apart joins no building), each storey of such a building one footprint (a second footprint on a storey is a building of its own, with its own lid); a building parted where its rooms are drawn at different heights (the world's smaller houses); a room the cave shell draws (its record shell_room: the rock or the trunk's wood is over it) is none, unless a person calls it a building. Touching rooms of an instance are joined only where a hand's one_roof says so: true for the whole instance, else a list of room groups. A hand's one house that still stands under more than one lid is one cutaway: with the body under one of them the lids of all come off (BuildingIndex.of_one_house, client)",
    "stage": "bake (layout: the buildings)",
    "owner": "tools/found_gd/rooms/map_buildings.gd:key_of",
    "record": "data/world/layout.var buildings.keys, buildings.clusters",
@@ -17879,7 +17953,8 @@
    "forbid": [],
    "guards": [
     "tests/lid_height_map_smoke.gd",
-    "tests/test_edges_houses.py"
+    "tests/test_edges_houses.py",
+    "tests/one_house_cutaway_smoke.gd"
    ],
    "drawn_check": "tests/one_building_map_smoke.gd (on the laid map: roofed rooms beside each other inside an instance share one building key, and every room of such a building stands under its lid, BuildingIndex.on_level() cutting none off)",
    "ticket": "MAPEDIT.1427",

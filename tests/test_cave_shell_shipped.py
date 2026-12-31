@@ -126,8 +126,8 @@ class Shipped(unittest.TestCase):
     def test_the_shells_roof_clears_every_doorway_of_a_built_room_on_the_map(self):
         low = []
         for frame in sorted(census.ShellFile(SHIPPED).frames):
-            place = place_of(frame)
-            for storey in place.storeys():
+            for storey in place_of(frame).storeys():
+                place = R.seen_from(place_of(frame), storey)
                 for room, other, f, px, py in built_doorways(place, storey):
                     _floor, ceiling = mesh.heights(f, px, py)
                     roof = mesh.roof_field(f, px, py, f(px, py), ceiling, mesh.SEED)

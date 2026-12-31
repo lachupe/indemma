@@ -14,6 +14,9 @@ var ladder: RoomLadder = RoomLadder.new(self)
 var desired: Array[String] = []
 var grade_doors: Array[String] = []
 var seen_places: Array = StoreyRead.seen_places()
+var sight_rooms: Array[String] = []
+var sight_storeys: Array[int] = []
+var side_rooms: Array[String] = []
 var pending: Array[String] = []
 var far_galleries: Dictionary[String, MeshInstance3D] = {}
 var far_rooms: Dictionary[String, bool] = {}
@@ -50,31 +53,6 @@ func house_top() -> int:
 func storeys_drawn() -> Array[int]:
 	var out: Array[int] = []
 	out.assign(range(mini(lowest_storey, horizon.level), house_top() + 1))
-	return out
-
-func shell_storeys() -> Array[int]:
-	var out: Array[int] = storeys_drawn()
-	for room: String in rooms_seen():
-		var storey: int = catalogue.layout.storey_of(room)
-		if storey not in out:
-			out.append(storey)
-	return out
-
-func rooms_seen() -> Array[String]:
-	var out: Array[String] = []
-	if current.is_empty() or not catalogue.room_table.has(current):
-		return out
-	for room: String in StoreyRead.seen_with(catalogue.layout, current, seen_places):
-		if catalogue.drawn(room):
-			out.append(room)
-	return out
-
-func side_rooms() -> Array[String]:
-	var storeys := storeys_drawn()
-	var out: Array[String] = grade_doors.duplicate()
-	for room: String in rooms_seen():
-		if room not in out and catalogue.layout.storey_of(room) not in storeys:
-			out.append(room)
 	return out
 
 var surround_level: int = 0
@@ -372,14 +350,11 @@ func refresh(id: String) -> void:
 	if warmer.enabled:
 		KitLoad.history().visit(catalogue.field(current, "area", ""))
 	var around: String = id
-	desired = window_rooms(around, reach_for(id) * Grid.SIZE)
+	var linked := linked_rooms(around, reach_for(id) * Grid.SIZE)
+	var routed := routed_rooms(around, reach_for(id) * Grid.SIZE, linked.size())
+	desired = joined(routed, linked)
 	desired = desired.filter(func(room: String) -> bool: return catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id))
-	grade_doors.clear()
-	if layout.frame_of(id) != MapLayout.WORLD:
-		var levels := levels_drawn(id)
-		for room: String in desired:
-			if layout.storey_of(room) not in levels:
-				grade_doors.append(room)
+	follow_linked(id, routed)
 	_radius_seen = radius
 	pending.clear()
 	var wanted: Dictionary[String, bool] = {}
@@ -1564,9 +1539,30 @@ func place_name(frame: StringName) -> String:
 	return "a place"
 
 func window_rooms(around: String, reach: float) -> Array[String]:
+	var linked := linked_rooms(around, reach)
+	return joined(routed_rooms(around, reach, linked.size()), linked)
+
+static func joined(routed: Array[String], linked: Array[String]) -> Array[String]:
+	var result: Array[String] = routed.duplicate()
+	for room: String in linked:
+		if room not in result:
+			result.append(room)
+	return result
+
+func linked_rooms(around: String, reach: float) -> Array[String]:
+	var layout: MapLayout = catalogue.layout
+	var near := Rect2(layout.centre_of(around), Vector2.ZERO).grow(reach / Grid.SIZE)
+	var through: Array[String] = seen_through_rock(around, levels_drawn(around)).filter(func(room: String) -> bool: return near.intersects(layout.rect_of(room)))
+	return joined(named_rooms(around), through).slice(0, limit - 1)
+
+func named_rooms(around: String) -> Array[String]:
+	return StoreyRead.seen_with(catalogue.layout, around, seen_places).filter(func(room: String) -> bool: return not catalogue.layout.undrawn(room))
+
+func routed_rooms(around: String, reach: float, kept: int = 0) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
 	var result: Array[String] = [around]
-	var most: int = maxi(limit, WHOLE_STOREY_MOST) if reach > EYES_REACH * Grid.SIZE and storey_reach(around) > 0 else limit
+	var whole: bool = reach > EYES_REACH * Grid.SIZE and storey_reach(around) > 0
+	var most: int = (maxi(limit, WHOLE_STOREY_MOST) if whole else limit) - kept
 	var levels := levels_drawn(around)
 	if layout.frame_of(around) != MapLayout.WORLD and layout.ground_record(around).has("hb"):
 		for side: int in 4:
@@ -1575,20 +1571,47 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 					return result
 				if to in layout.beside(around, side) and layout.storey_of(to) not in levels and to not in result and not layout.deathtrap(to):
 					result.append(to)
-	for seen: String in StoreyRead.seen_with(layout, around, seen_places):
-		if seen not in result and not layout.undrawn(seen):
-			result.append(seen)
 	for level: int in levels:
 		for candidate: String in RectIndex.near_point(layout, layout.centre_of(around), reach / Grid.SIZE, layout.frame_of(around), level):
 			if result.size() >= most:
 				break
-			if candidate not in result and not layout.undrawn(candidate):
+			if candidate != around and not layout.undrawn(candidate):
 				result.append(candidate)
 	if regime == ViewRegime.EYES and layout.frame_of(around) != MapLayout.WORLD:
 		over_ramps(around, reach, levels, most, result)
 	if regime == ViewRegime.EYES:
 		hold_halls(around, most, result)
 	return result
+
+func seen_through_rock(around: String, levels: Array[int]) -> Array[String]:
+	var layout: MapLayout = catalogue.layout
+	var frame: StringName = layout.frame_of(around)
+	var known: Array[String] = []
+	known.assign(TypedRead.arr(TypedRead.dict(TypedRead.dict(TileStore.of(catalogue).frames, str(frame)), "sights"), around))
+	return known.filter(func(room: String) -> bool:
+		return catalogue.room_table.has(room) and layout.frame_of(room) == frame and layout.storey_of(room) not in levels and not layout.undrawn(room))
+
+func follow_linked(id: String, routed: Array[String]) -> void:
+	var layout: MapLayout = catalogue.layout
+	var levels := levels_drawn(id)
+	var seen := joined(named_rooms(id), seen_through_rock(id, levels))
+	var instanced: bool = layout.frame_of(id) != MapLayout.WORLD
+	grade_doors.clear()
+	sight_rooms.clear()
+	sight_storeys.clear()
+	side_rooms.clear()
+	for room: String in desired:
+		var storey: int = layout.storey_of(room)
+		if storey in levels:
+			continue
+		if instanced and room in routed:
+			grade_doors.append(room)
+		if room in seen:
+			sight_rooms.append(room)
+			if storey not in sight_storeys:
+				sight_storeys.append(storey)
+		if instanced or room in seen:
+			side_rooms.append(room)
 
 func hold_halls(around: String, most: int, result: Array[String]) -> void:
 	var layout: MapLayout = catalogue.layout

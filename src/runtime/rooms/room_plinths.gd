@@ -6,6 +6,7 @@ extends RefCounted
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const TERRACE_TOP: float = -0.02
+const HOLE_CLEAR: float = 0.02
 
 static func terrace_gap(catalogue: MapCatalogue, id: String, under: Array[String] = []) -> float:
 	var layout: MapLayout = catalogue.layout
@@ -702,7 +703,7 @@ static func open_over(slab: MeshInstance3D, hole: Rect2) -> void:
 		return
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for part: Rect2 in RectCut.less(whole, hole):
+	for part: Rect2 in RectCut.less(whole, hole.grow(HOLE_CLEAR)):
 		if part.size.x < 0.01 or part.size.y < 0.01:
 			continue
 		var piece: BoxMesh = ShapeLibrary.make_box(Vector3(part.size.x, box.size.y, part.size.y))

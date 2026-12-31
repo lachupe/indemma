@@ -481,6 +481,18 @@
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The murals continue depicting battles and other occasions from the distant past\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
+		"mm:13363": {
+			"local": {"at": [284.0, -202.0, 1.0], "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Gemstone Works five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, ost-in-edhil-workshops)", "origin": "hand", "space": "space:ost-in-edhil", "was": [284.0, -197.0, 0.0]}
+		},
+		"mm:13365": {
+			"local": {"at": [283.0, -200.0, 1.0], "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Coruscate Hall five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, ost-in-edhil-workshops)", "origin": "hand", "space": "space:ost-in-edhil", "was": [283.0, -195.0, 0.0]}
+		},
+		"mm:13366": {
+			"local": {"at": [284.0, -200.0, 1.0], "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Glass Works five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, ost-in-edhil-workshops)", "origin": "hand", "space": "space:ost-in-edhil", "was": [284.0, -195.0, 0.0]}
+		},
+		"mm:13383": {
+			"elevation": 4.0
+		},
 		"mm:14222": {
 			"local": {"at": [324.0, -227.8125, 0.0], "evidence": "FEAT.776 room scale: its words: \"A small dugout lies nestled deep inside the mountain\". today x 323.5 y -228.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, gaping-mountain-chamber)", "origin": "hand", "space": "space:gaping-mountain-chamber", "was": [324.0, -228.0, 0.0]},
 			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, gaping-mountain-chamber)", "in": "local", "origin": "hand"}
@@ -3034,6 +3046,9 @@
 			"masonry": "natural",
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
 		},
+		"mume:11750858": {
+			"local": {"at": [281.0, -197.0, 1.0], "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Cylindrical Stairwell five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, ost-in-edhil-workshops)", "origin": "hand", "space": "space:ost-in-edhil", "was": [281.0, -192.0, 0.0]}
+		},
 		"mume:11752610": {
 			"local": {"at": [384.0, -133.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [383.0, -133.0, -2.0]}
 		},
@@ -3401,6 +3416,9 @@
 		"mume:12116137": {
 			"position": {"at": [456.0, -60.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On the Mountainside (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [456.0, -64.0, 0.0]}
 		},
+		"mume:12116193": {
+			"local": {"at": [280.0, -202.0, 1.0], "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Artisan Works five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, ost-in-edhil-workshops)", "origin": "hand", "space": "space:ost-in-edhil", "was": [280.0, -197.0, 0.0]}
+		},
 		"mume:12125650": {
 			"local": {"at": [226.0, -55.0, 0.0], "evidence": "MAPEDIT.633 (the user, 2026-11-13: \"move this room one east and link it with the D room via sort of diagonal up/down\"): Main Room of a Farm House 117965 one cell east, on its grid cell (226,-55), straight north of the Verdant Herb Garden 117962 whose door north it meets; the farm house's two rooms are no miniature any more (space:cool-cellar rejected), so the house stands at full size in the farm's instance. Undo: drop this line (spec hand-20261114-fornost-road) (the user, 2026-11-13 (mapedit requests of the walk; batch 2 of 2026-11-14, the Road to Fornost)) (tools/place_by_hand.py, hand-20261114-fornost-road)", "origin": "hand", "space": "space:intersection-between-fields", "was": [226.0, -55.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.633 (the user, 2026-11-13; the size its position's evidence gives (tools/place_by_hand.py, hand-20261114-fornost-road)", "in": "local", "origin": "hand"},
@@ -3468,6 +3486,9 @@
 		},
 		"mume:1216836": {
 			"position": {"at": [599.0, -81.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Along a Forest Escarpment 111825 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [599.0, -83.0, 0.0]}
+		},
+		"mume:12169501": {
+			"local": {"at": [280.0, -200.0, 1.0], "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Metal Works five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, ost-in-edhil-workshops)", "origin": "hand", "space": "space:ost-in-edhil", "was": [280.0, -195.0, 0.0]}
 		},
 		"mume:12182403": {
 			"elevation": -2.0,
@@ -5000,6 +5021,7 @@
 			"position": {"at": [306.0, -178.0, -1.0], "evidence": "arrow census A008 (2026-10-10): the part shifted by [0, 5, -1] into free cells [arrow:A008, move; removes 4 arrows (12636 down->12832, 12638 down->12834, 12832 up->12636, 12834 up->12638); undo: take the lines tagged arrow:A008 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [306.0, -183.0, 0.0]}
 		},
 		"mume:13655772": {
+			"elevation": 4.0,
 			"local": {"at": [281.75, -202.0, 0.0], "evidence": "FIX.78 (towns): the Fluvial Aqueduct keeps the west half of its cell, between the Fluvial Aqueduct (13386) north and the Deluged Chute (13379) south of it; the Daunting Grotto (13385) takes the east half MAPEDIT.537 (2026-11-10): with the Toppled Stacks house rejected the town's stacking lays the Mirdain halls and the water works out again (Watery End 13378 at 288,-199 s-3), so these four moved with it, by +1,+9 and a storey down, keeping the same halves over and beside the same rooms. (the user, 2026-10-04) (tools/place_by_hand.py, ost-in-edhil-city) Re-pointed 2026-11-12 after MAPEDIT.564/565 (space:house-of-mirdain left the stacking; the city's base moved from 288,-199,-2 to 282,-203,0): the same place beside Watery End (13378, now 282,-203,-1), by hand (hand_edits_hold_smoke). Undo: at [287.75, -198, -2].", "origin": "hand", "space": "space:ost-in-edhil", "was": [282.0, -202.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.78 (towns); the size its position's evidence gives (tools/place_by_hand.py, ost-in-edhil-city)", "in": "local", "origin": "hand"}
 		},
@@ -5514,6 +5536,9 @@
 		"mume:14264379": {
 			"elevation": 1.0,
 			"note": "FEAT.753: 115877: \"making this the highest point of the entire path\"; 115876: \"Natural grey stone steps lead upward to the east\"; 115878: \"To the south, the ledge slopes upward toward the corner of the cavern\". The shell lays a sloped ramp of rock to both neighbours, no steps. Undo: drop this row."
+		},
+		"mume:14270787": {
+			"local": {"at": [283.0, -202.0, 1.0], "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Coruscate Hall five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, ost-in-edhil-workshops)", "origin": "hand", "space": "space:ost-in-edhil", "was": [283.0, -197.0, 0.0]}
 		},
 		"mume:14276749": {
 			"position": {"at": [392.0, -53.0, 0.0], "evidence": "Barren Plain (7572) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [393.0, -53.0, 0.0]}
@@ -7194,6 +7219,9 @@
 			"local": {"at": [390.375, -27.0, -2.0], "evidence": "8042 The Rivendell Stables: the Stables the east quarter of the Large Field's cell (its way west); the cell east is the Courtyard 114373's with the Herbalist; the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [393.0, -27.0, -2.0]},
 			"size": {"cells": [0.25, 1.0], "evidence": "8042 The Rivendell Stables; the size its position's evidence gives (tools/place_by_hand.py, mapedit854-rivendell-shift)", "in": "local", "origin": "hand"}
 		},
+		"mume:1572919": {
+			"elevation": 4.0
+		},
 		"mume:15739604": {
 			"wall_kit": "old_stone_ruined"
 		},
@@ -7718,6 +7746,9 @@
 		"mume:1621419": {
 			"wall_kits_by_side": {"east": "fornost_house"}
 		},
+		"mume:16215868": {
+			"local": {"at": [280.0, -198.0, 1.0], "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Regal Repository five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, ost-in-edhil-workshops)", "origin": "hand", "space": "space:ost-in-edhil", "was": [280.0, -193.0, 0.0]}
+		},
 		"mume:16218803": {
 			"wall_kit": "finish_red_plaster"
 		},
@@ -7874,6 +7905,9 @@
 		},
 		"mume:16388513": {
 			"position": {"at": [580.0, -87.0, 0.0], "evidence": "MAPEDIT.1084 (as above): 111774 two cells north (580,-87). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [580.0, -89.0, 0.0]}
+		},
+		"mume:16388816": {
+			"local": {"at": [281.0, -200.0, 1.0], "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Candescence Hall five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, ost-in-edhil-workshops)", "origin": "hand", "space": "space:ost-in-edhil", "was": [281.0, -195.0, 0.0]}
 		},
 		"mume:16388859": {
 			"local": {"at": [40.15625, -88.0, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Draw the east flank in toward the Pet Shop, leaving five metres for the arm-span pinch in the paving and the old lamp beside it. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [40.0, -88.0, 0.0]},
@@ -8259,6 +8293,9 @@
 			"local": {"at": [333.0, -158.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Entrance of the Friendship Hall 13410 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-156) to (333,-158), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [332.0, -156.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "in": "local", "origin": "hand"},
 			"wall_kit": "elven_edhil_blind_ruined"
+		},
+		"mume:1673666": {
+			"local": {"at": [281.0, -198.0, 1.0], "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Along a Resplendent Corridor five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, ost-in-edhil-workshops)", "origin": "hand", "space": "space:ost-in-edhil", "was": [281.0, -193.0, 0.0]}
 		},
 		"mume:16737188": {
 			"local": {"at": [43.75, -88, 0.0], "evidence": "FIX.78: The Courier Service, east of Central Street (1682), in the west half of the free cell 44,-88 between Central Street and Main Road (1630), so it stands in the town as a room of it (the user: \"1633 and its easter rooms cannot be separate instances. They got to be part of the city\"); the rules' house had drawn it and Deeds and Apportions as a separate instance at a fifth of a cell (the user, 2026-10-04) (tools/place_by_hand.py, grey-havens-city)", "origin": "hand", "space": "space:the-grey-havens", "was": [44.0, -88.0, 0.0]},
@@ -8896,6 +8933,9 @@
 		"mume:2374170": {
 			"position": {"at": [197.0, -86.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) A loosely connected Old Forest room that makes way for the bank and the hills of the block, or keeps its neighbour in reach. Every pair of rooms whose exit met on the map still meets. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [197.0, -84.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
+		},
+		"mume:2374939": {
+			"local": {"at": [282.0, -200.0, 1.0], "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Gilded Suspension Bridge five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, ost-in-edhil-workshops)", "origin": "hand", "space": "space:ost-in-edhil", "was": [282.0, -195.0, 0.0]}
 		},
 		"mume:2377686": {
 			"position": {"at": [247.0, -65.25, 0.0], "evidence": "MAPEDIT.925 (the user, 2026-11-17, at Pass through the Weather Hills 17756: \"squeeze this room with 4733, storing them in this rooms place\"): Grassy Hillside 4733 (up from 17756) in the south half of 17756's cell, Hilltop Plateau 17762 south of it and At an Old Wall 4734 east. Undo: drop this line (the user, 2026-11-14 and 2026-11-17 (MAPEDIT.755, 925, 926, 928, 929; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-weather-hills-tower)", "origin": "hand", "was": [250.0, -62.0, 0.0]},
@@ -9722,6 +9762,9 @@
 		"mume:3255713": {
 			"position": {"at": [446.0, -58.0, 0.0], "evidence": "MAPEDIT.45 item 2 (FEAT.15 b): Mountain Peak west, beside its way down to 8219, north of 8221 (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "was": [447.0, -59.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 item 2 (FEAT.15 b); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand"}
+		},
+		"mume:3275877": {
+			"local": {"at": [282.0, -202.0, 1.0], "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Gilded Suspension Bridge five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, ost-in-edhil-workshops)", "origin": "hand", "space": "space:ost-in-edhil", "was": [282.0, -197.0, 0.0]}
 		},
 		"mume:3277585": {
 			"position": {"at": [61.25, -81.0, 0.0], "evidence": "MAPEDIT.247 + 248 (the user, 2026-10-31: \"there is at least 1 full room to the west for it\"; \"it could also take one full room\"; 2026-11-01: \"at least a 1-room house, not just an entrance-icon house\"): An Overgrown Quarry 108325, whose cell (62,-81) the farmhouse now takes (tools/place_by_hand/mapedit39_farmhouse.json, two cells wide), squeezed into the east half of Sandy Field 108297's cell (61,-81), its one way west meeting 108297 across the half's side; its words (\"Towards the east ... the view is blocked by a building\") keep the house on its east side. Undo: drop this line and the one of 108297 (spec hand-20261107-e2-harlond) (the user, 2026-10-31 and 2026-11-01 (mapedit batch e2-harlond, 2026-11-07: MAPEDIT.231-257)) (tools/place_by_hand.py, hand-20261107-e2-harlond)", "origin": "hand", "was": [62.0, -81.0, 0.0]},
@@ -11863,6 +11906,9 @@
 		"mume:5397484": {
 			"position": {"at": [228.0, -62.0, 0.0], "evidence": "MAPEDIT.28 (\"117815 and its adjacent rooms, up to 117818 should be just moved where they belong on the map, without the arrow\"): Creek Gap east of Stunted Hills (117814, 227,-62), its way west; undo: take the lines tagged mapedit28-decaying-tower out and apply this spec again (the user, 2026-10-11, MAPEDIT.28: \"117950 is a tower, some small, decayed tower and it should be squeezed into 117943. rooms from 117803 to 117935 should be a miniature. 117815 and its adjacent rooms, up to 117818 should be just moved where they belong on the map, without the arrow. Then everything should fit.\"; reading C, the camp, chosen by the user) (tools/place_by_hand.py, mapedit28-decaying-tower)", "origin": "hand", "was": [234.0, -52.0, 0.0]}
 		},
+		"mume:5400703": {
+			"local": {"at": [281.0, -201.0, 1.0], "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Candescence Hall Steps five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, ost-in-edhil-workshops)", "origin": "hand", "space": "space:ost-in-edhil", "was": [281.0, -196.0, 0.0]}
+		},
 		"mume:5405483": {
 			"position": {"at": [482.0, -132.0, 1.0], "evidence": "arrow census A026 (2026-10-10): the part shifted by [0, 4, 1] into free cells [arrow:A026, move; removes 2 arrows (105422 up->105687, 105687 down->105422); undo: take the lines tagged arrow:A026 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [482.0, -136.0, 0.0]}
 		},
@@ -12289,6 +12335,9 @@
 			"elevation": -9.2,
 			"local": {"at": [101.0, -206.0, 14.0], "evidence": "from ways reading S21 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S21 (flat today): \"rising steadily in its eastward progression.\" (stated: up gentle, mume:6652182 east mume:5434879) [from (101, -206) at +66.7 to (101, -206) at +55.2, units over the main floor; Pandora's line: pandora:mume2015:4165]", "origin": "reading", "space": "space:moria", "was": [101.0, -206.0, 14.0]},
 			"note": "from ways reading S21 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:5855973": {
+			"local": {"at": [283.0, -201.0, 1.0], "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Coruscate Hall Steps five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, ost-in-edhil-workshops)", "origin": "hand", "space": "space:ost-in-edhil", "was": [283.0, -196.0, 0.0]}
 		},
 		"mume:5857329": {
 			"local": {"at": [99.0, -75.0, 0.0], "evidence": "MAPEDIT.231 (the user, 2026-10-31, of Main Hall of the Tower 113019: \"this is an instance! Place it into an instance and make it look like white tower from the outside. Layout the rooms as exits state\"): the hall on the ground storey; south to Before a White Tower 112849 (the tower's door), west to the sitting room, up the stair, down to the kitchen Undo: drop this line (tools/place_by_hand/hand_20261031_tower_hills.json) (the user, 2026-10-31 (the Tower Hills playtest, MAPEDIT.228-231)) (tools/place_by_hand.py, hand-20261031-tower-hills)", "origin": "hand", "space": "space:stone-walled-corridor-2", "was": [99.0, -75.0, 0.0]}
@@ -13170,6 +13219,9 @@
 			"local": {"at": [353.0, -192.0, -9.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Dry Stream (MMapper 60236): the Dry Stream, the first room of level 3, under the first turn's east side: the way down from 60834 leads north-east to it (the spiral's sense; its text's \"southward\" is a slip, the user); no wall to the east and south and west (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"},
 			"masonry": "natural",
 			"note": "masonry natural (the user, 2026-10-08, on rock instead of a hewn vault over the trail: \"Sounds good, if descriptions back it up\"): Chasm Trail room 60236: \"an ancient stream, which had cut a few yards into the walls of the cave\""
+		},
+		"mume:6709027": {
+			"local": {"at": [281.0, -199.0, 1.0], "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Stately Concourse five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, ost-in-edhil-workshops)", "origin": "hand", "space": "space:ost-in-edhil", "was": [281.0, -194.0, 0.0]}
 		},
 		"mume:6719993": {
 			"position": {"at": [423.0, -58.0, -1.0], "evidence": "MAPEDIT.137: the deathtrap Falling... 7831 (\"As you stupidly attempt to climb down the cliff wall, you lose your grip and fall\"; not drawn) a storey under Dangerous Cliff 7830's new cell (423,-58), its way up; it stood at its MMapper cell (424,-60), now Centre of the Burned Forest 7837's. Undo: drop this line (tools/place_by_hand/mapedit137_burned_forest.json) (the user, 2026-10-26) (tools/place_by_hand.py, mapedit137-burned-forest)", "origin": "hand", "was": [424.0, -60.0, 0.0]}
@@ -15050,6 +15102,9 @@
 			],
 			"suppress": ["ruins", "stone_blocks", "vine"]
 		},
+		"mume:8626052": {
+			"elevation": 4.0
+		},
 		"mume:8626117": {
 			"position": {"at": [212.0, -95.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [190.0, -124.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -16416,6 +16471,9 @@
 		},
 		"mume:9945508": {
 			"local": {"at": [354.0, -18.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -6.0, -4.0]}
+		},
+		"mume:995650": {
+			"local": {"at": [281.0, -202.0, 1.0], "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Candescence Hall five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, ost-in-edhil-workshops)", "origin": "hand", "space": "space:ost-in-edhil", "was": [281.0, -197.0, 0.0]}
 		},
 		"mume:9957344": {
 			"wall_kit": "bree_house",

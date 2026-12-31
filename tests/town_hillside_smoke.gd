@@ -517,6 +517,10 @@ func check_descent() -> void:
 	check(LOW not in window.window_rooms(HIGH, Grid.SIZE * 5.0), "A remote exit alone does not join storeys")
 	window.free()
 
+func follow_seen(window: MapWindow, id: String) -> void:
+	window.desired = window.window_rooms(id, Grid.SIZE * 5.0)
+	window.follow_linked(id, window.routed_rooms(id, Grid.SIZE * 5.0))
+
 func check_seen_together() -> void:
 	var map := MapCatalogue.new()
 	add_room(map, HIGH, Vector3i(10, 0, -1), {})
@@ -529,6 +533,7 @@ func check_seen_together() -> void:
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"hall": {"rooms": [HIGH, LOW, "far", "other"], "front": "%s east" % HIGH,
 		"origin": "hand", "display": "instance", "name": "hall"}}), null, positions)
 	map.layout.ground = GroundHeight.new(map.layout)
+	map.set_meta(TileStore.SHELL_META, TileStore.new())
 	var window := MapWindow.new()
 	window.catalogue = map
 	window.seen_places = []
@@ -543,8 +548,9 @@ func check_seen_together() -> void:
 	window.current = HIGH
 	window.lowest_storey = -1
 	window.horizon.level = -1
-	check(window.shell_storeys().has(-2) and not window.storeys_drawn().has(-2), "The shell of the storey below is drawn from the upper room")
-	var below := window.side_rooms()
+	follow_seen(window, HIGH)
+	check(window.sight_storeys == ([-2] as Array[int]) and not window.storeys_drawn().has(-2), "The shell of the storey below is drawn from the upper room")
+	var below := window.side_rooms
 	check(LOW in below and "far" in below and "other" not in below, "The walls of the seen rooms below stand with their shell: %s" % [below])
 	var pieces := SidePieces.new()
 	var tile := Vector4i(1, -2, 0, 0)
@@ -556,12 +562,11 @@ func check_seen_together() -> void:
 	sides.follow_frame(1, window.storeys_drawn(), below)
 	check(sides.shown_tile(tile) and sides.grade_edge(tile, 0) and not sides.grade_edge(tile, 1), "Of a storey seen across the hall only the seen rooms' walls stand")
 	sides.free()
-	window.lowest_storey = -2
-	check(window.side_rooms().is_empty(), "A storey that is drawn whole names no single rooms")
-	window.lowest_storey = -1
+	check(window.grade_doors.is_empty(), "A room seen across the hall is no door on a slope")
 	window.seen_places = []
-	check(window.side_rooms().is_empty(), "Elsewhere no wall of another storey stands")
-	check(window.shell_storeys() == window.storeys_drawn(), "Elsewhere the shell follows the drawn storeys")
+	follow_seen(window, HIGH)
+	check(window.side_rooms.is_empty(), "Elsewhere no wall of another storey stands")
+	check(window.sight_storeys.is_empty(), "Elsewhere the shell follows the drawn storeys")
 	window.free()
 	for place: Variant in StoreyRead.seen_places():
 		check(not TypedRead.arr_of(TypedRead.dict_of(place).get("rooms", [])).is_empty(), "Every named place lists its rooms")

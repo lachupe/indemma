@@ -1253,7 +1253,8 @@
 			"detail_share": 0,
 			"front": ["wall", "wall_detail"],
 			"pillar_parts": {"foot": "../house_parts/old_stone/pillar-foot", "shaft": "../house_parts/old_stone/pillar-shaft", "head": "../house_parts/old_stone/pillar-head"},
-			"own_leaf": {"file": "../house_parts/old_stone/door-leaf", "size": [1.1, 2.6, 0.12], "pair": true}
+			"own_leaf": {"file": "../house_parts/old_stone/door-leaf", "size": [1.1, 2.6, 0.12], "pair": true,
+				"timber": true}
 		},
 		"old_stone_blind": {
 			"glazed": "../house_parts/old_stone/wall-slit", "people": "numenorean",
@@ -1265,7 +1266,8 @@
 			"files": {"wall": "../house_parts/old_stone/wall", "wall_half": "../house_parts/old_stone/wall-half", "wall_detail": "../house_parts/old_stone/wall", "gate": "../house_parts/old_stone/gate", "corner": "../house_parts/old_stone/corner"},
 			"detail_share": 0,
 			"pillar_parts": {"foot": "../house_parts/old_stone/pillar-foot", "shaft": "../house_parts/old_stone/pillar-shaft", "head": "../house_parts/old_stone/pillar-head"},
-			"own_leaf": {"file": "../house_parts/old_stone/door-leaf", "size": [1.1, 2.6, 0.12], "pair": true}
+			"own_leaf": {"file": "../house_parts/old_stone/door-leaf", "size": [1.1, 2.6, 0.12], "pair": true,
+				"timber": true}
 		},
 		"old_stone_ruined": {
 			"people": "numenorean",
@@ -1278,7 +1280,8 @@
 			"detail_share": 0.2,
 			"variants": {"wall_detail": ["../house_parts/old_stone/wall-broken"]},
 			"pillar_parts": {"foot": "../house_parts/old_stone/pillar-foot-worn", "shaft": "../house_parts/old_stone/pillar-shaft-worn", "head": "../house_parts/old_stone/pillar-head-worn"},
-			"own_leaf": {"file": "../house_parts/old_stone/door-leaf", "size": [1.1, 2.6, 0.12], "pair": true}
+			"own_leaf": {"file": "../house_parts/old_stone/door-leaf", "size": [1.1, 2.6, 0.12], "pair": true,
+				"timber": true}
 		},
 		"elven_ruined": {
 			"people": "elven",

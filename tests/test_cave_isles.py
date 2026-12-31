@@ -240,7 +240,7 @@ class Shell(unittest.TestCase):
         def over_the_way():
             v, tri = mesh.jambs(StoreyField(p, 0))[1]
             mid = v[tri].mean(axis=1) if len(tri) else np.zeros((0, 3))
-            return int(((np.abs(mid[:, 0]) < 1.0) & (mid[:, 1] > mesh.BUILT_CEILING + 1.0)).sum())
+            return int(((np.abs(mid[:, 0]) < 1.0) & (mid[:, 1] > DARK + 1.0)).sum())
         p.rooms["1"].unseen = True
         self.assertEqual(over_the_way(), 0)
         self.assertLess(lowest_top(), DARK)

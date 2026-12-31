@@ -43,8 +43,11 @@ func _init() -> void:
 	add_child(_formations)
 	add_child(_secrets)
 
-func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vector3i, here: Vector3, window: MapWindow) -> void:
+func follow(shells: TileStore, frame: String, own: Array[int], origin: Vector3i, here: Vector3, window: MapWindow) -> void:
 	FrameBudget.begin(&"cave_shell")
+	var storeys: Array[int] = own
+	if window != null and not window.sight_storeys.is_empty():
+		storeys = own + window.sight_storeys
 	regime = window.view_regime() if window != null else ViewRegime.MAP
 	var inside: bool = regime != ViewRegime.MAP
 	_jobs.poll(TAKEN_A_FRAME)
@@ -67,7 +70,7 @@ func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vecto
 		stand_parapets(frame, storeys)
 		stand_pools(frame, storeys)
 	_formations.follow(file, frame, storeys, origin, inside, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), window)
-	_secrets.follow(self, frame, storeys, origin, inside, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), window)
+	_secrets.follow(self, frame, own, origin, inside, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), window)
 	FrameBudget.end()
 
 func place_all() -> void:
@@ -216,6 +219,9 @@ static func fitted(box: AABB, foot: Vector3, size: Vector3, along: Vector3) -> T
 	var basis := Basis(along * (size.x / box.size.x), Vector3.UP * (size.y / box.size.y), side * (size.z / box.size.z))
 	return Transform3D(basis, foot - basis * Vector3(box.get_center().x, box.position.y, box.get_center().z))
 
+func settled() -> bool:
+	return _asked.is_empty()
+
 static func warm_drawn() -> Array[Dictionary]:
 	var store: TileStore = TileStore.read(BakeFolder.folder().path_join(TileStore.NAME))
 	var shapes: Dictionary[String, bool] = {}
@@ -283,11 +289,11 @@ func attach(meshes: Array, key: String) -> void:
 	place(key)
 	_cells_for = -1
 
-func follow_cells(catalogue: MapCatalogue) -> void:
+func follow_cells(catalogue: MapCatalogue, own: Array[int] = [], seen: Array[String] = []) -> void:
 	var materials: Array = _materials.values() + _tops.values() + [_formations.material()]
 	var origin: Vector3i = _shown[2] if not _shown.is_empty() else Vector3i.ZERO
 	var zero: float = to_global(Vector3(0.0, -origin.z * Grid.LEVEL_HEIGHT, 0.0)).y if is_inside_tree() else -origin.z * Grid.LEVEL_HEIGHT
-	if not _cells.follow(file, str(_shown[0]) if not _shown.is_empty() else "", catalogue, _inside) and materials.size() == _cells_for and zero == _zero_for:
+	if not _cells.follow(file, str(_shown[0]) if not _shown.is_empty() else "", catalogue, _inside, own, seen) and materials.size() == _cells_for and zero == _zero_for:
 		return
 	_cells_for = materials.size()
 	_zero_for = zero
