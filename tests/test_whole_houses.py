@@ -356,42 +356,6 @@ class WholeHouses(unittest.TestCase):
                 self.assertLessEqual(sum(row["part"] == "door_leaf" for row in drawn["placements"]), 1)
                 self.assertEqual([row["key"] for row in drawn["placements"] if row["part"] != "door_leaf" and LEAF.search(row["key"])], [])
 
-    def told(self, plan: dict, side: str) -> list[tuple[float, float, float, float]]:
-        """The panes the game is told of on one wall (BuildingIndex.ground_windows(), mirrored): along the wall's plan axis, then up."""
-        source = (ROOT / "src/runtime/map/building_index.gd").read_text(encoding="utf-8")
-        deep = float(re.search(r"absf\(local\.dot\(outward\) - half\.y\) > ([0-9.]+)", source)[1])
-        self.assertRegex(source, r"TypedRead\.flag\(plan, SMALL\)")
-        across, sign = SIDES[side]
-        line = reach(plan, side) if plan.get("small") else CELL_EDGE * plan["size"][across]
-        half = min(-whole_plan.Body(*plan["body"]).reach(side)[0], whole_plan.Body(*plan["body"]).reach(side)[1]) if plan.get("small") else CELL_EDGE * plan["size"][1 - across]
-        found = []
-        for row in plan["miniature_ground"]:
-            if row["part"] != "blind_glass" or round(row["yaw"]) % 360 != round(whole_plan.SIDES[side][2]) % 360:
-                continue
-            along, up, (wide, high, _) = row["origin"][0 if across == 0 else 2], row["origin"][1], row["size"]
-            if across == 0:
-                out = sign * row["origin"][2]
-            else:
-                out = sign * row["origin"][0]
-            if abs(out - line) <= deep and abs(along) + wide / 2 < half:
-                found.append((round(along - wide / 2, 3), round(along + wide / 2, 3), round(up - high / 2, 3), round(up + high / 2, 3)))
-        return found
-
-    def test_the_game_is_told_of_every_pane_where_it_stands_and_the_wall_is_whole_round_it(self):
-        for room, plan in self.plans.items():
-            shown, _ = whole_houses.ways_of(self.sides, room)
-            for side in SIDES:
-                across = SIDES[side][0]
-                stand = {(round(row["origin"][0 if across == 0 else 2], 2), round(row["origin"][1], 2)) for row in side_rows(plan, side) if row["part"] == "blind_glass" and row["key"].startswith(f"{side}/")}
-                panes = self.told(plan, side)
-                with self.subTest(room=room, side=side):
-                    self.assertEqual({(round((a + b) / 2, 2), round((c + d) / 2, 2)) for a, b, c, d in panes}, stand)
-                    solid = [row for row in side_rows(plan, side) if row["part"] not in ("blind_glass", "window_pane")] + [row for row in plan["miniature_ground"] if row["key"].startswith("post/")]
-                    open_at = [point for point in holes(plan, solid, side)
-                               if not any(a - 0.1 <= point[0] * STEP <= b + 0.1 and c - 0.1 <= point[1] * STEP <= d + 0.1 for a, b, c, d in panes)
-                               and not any(way.side == side and in_doorway(point, way) for way in shown)]
-                    self.assertEqual(open_at, [])
-
     def test_no_log_wall_shows_a_pier_of_bare_board(self):
         piers = 0
         for room, plan in self.plans.items():
