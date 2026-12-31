@@ -429,7 +429,12 @@ func check_worker_path(window: MapWindow, surround: InstanceSurround) -> void:
 func check_finds(window: MapWindow, surround: InstanceSurround) -> void:
 	InstanceSurround.threaded = true
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(app.catalogue)
+	var land := FrameLandFile.of(app.catalogue)
+	var header: Dictionary = land.header
+	var loaded: bool = land.loaded
+	land.loaded = true
 	know_only("61")
+	ways_seen(land, "north")
 	surround.key = ""
 	surround.follow(app.catalogue, app.overlay, window, "61")
 	surround.finish()
@@ -448,6 +453,7 @@ func check_finds(window: MapWindow, surround: InstanceSurround) -> void:
 	surround.finish()
 	check(not surround.building and surround.body != null and surround.kinds.has("60") and surround.kinds.has("61"), "and the newest one comes after it")
 	know_only("60")
+	ways_seen(land, "south", "60")
 	surround.key = ""
 	surround.follow(app.catalogue, app.overlay, window, "60")
 	surround.finish()
@@ -457,6 +463,8 @@ func check_finds(window: MapWindow, surround: InstanceSurround) -> void:
 	check(surround.building and surround.body == null, "Rock that rises over the room found does not stand over it")
 	surround.finish()
 	check(surround.body != null and surround.kinds.has("61"), "and the new rock leaves it free")
+	land.header = header
+	land.loaded = loaded
 	InstanceSurround.threaded = false
 
 func ways_seen(land: FrameLandFile, side: String, room: String = "61") -> void:
