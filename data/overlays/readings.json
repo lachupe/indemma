@@ -10407,6 +10407,15 @@
 				{"prop": "bench", "origin": "hand", "evidence": "by hand: FEAT.927, An Old Mountain Hut (8558): \"It is a very primitive hut, but still servicable for use as shelter for the night\": a plank to sit on. Undo: drop this line"},
 				{"prop": "cobweb", "origin": "hand", "evidence": "by hand: FEAT.927, An Old Mountain Hut (8558): \"It has been a very long time since it was last used\": a web nobody has swept away. Undo: drop this line"}
 			]
+		},
+		"mume:14917937": {
+			"add": [
+				{"prop": "hearth", "origin": "hand", "evidence": "by hand: FEAT.927, A Dirty Cabin (10991): \"the fireplace has not been cleaned for a while\": the fireplace. Undo: drop this line"},
+				{"prop": "lumber", "origin": "hand", "evidence": "by hand: FEAT.927, A Dirty Cabin (10991): \"the fireplace has not been cleaned for a while\": wood for the fireplace. Undo: drop this line"},
+				{"prop": "bed", "origin": "hand", "evidence": "by hand: FEAT.927, A Dirty Cabin (10991): \"Whoever lives here is not too concerned with cleanliness\": the bed of whoever lives here. Undo: drop this line"},
+				{"prop": "table", "origin": "hand", "evidence": "by hand: FEAT.927, A Dirty Cabin (10991): \"Bits of rotten food are strewn about the floor\": the table it fell from. Undo: drop this line"},
+				{"prop": "barrel", "origin": "hand", "evidence": "by hand: FEAT.927, A Dirty Cabin (10991): \"Whoever lives here is not too concerned with cleanliness\": a barrel for what they keep. Undo: drop this line"}
+			]
 		}
 	},
 	"schema": 2,
