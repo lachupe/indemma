@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 W3, branch from main dd87acf460: still so by reading (bake/cave_shell/step.py _run passes (ways_store,) on, and rooms.records_source() takes (None,) as no records). Not built: the refusal can only live in step.py (or rooms.py), which the records of steps 6c and 7k hold by file sum, and W3 had no bake. It goes with a bake branch.
+
+## Note 2026-12-31
+
+Fixed on fix/store-finite-bake-1231 (66af742ec4), for the bake after 31 Dec, not landed. Tests and gate ran on the same commits on main; the branch itself still owes both.
