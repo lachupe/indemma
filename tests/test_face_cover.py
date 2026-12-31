@@ -337,7 +337,7 @@ RING = {"of": "ring", "path": "wall.glb", "scale": 2.0, "width": 5.0, "height": 
 
 
 class TheGapInTheTownRing(unittest.TestCase):
-    """FIX.1983 (18799 east): the town ring's gap at a hidden way with no gate stood open; the run that closes it is the cover of the face in the
+    """FIX.1983: the town ring's gap at a hidden way with no gate stood open; the run that closes it is the cover of the face in the
     ring's frame, and of no other."""
 
     KEY = "1:north|2:south"
