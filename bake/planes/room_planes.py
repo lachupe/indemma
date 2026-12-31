@@ -41,7 +41,7 @@ from bake.surface import constraint_pieces
 from bake.land import landform_field as lf
 from bake.shared import solver
 from bake.planes import word_cliffs
-from bake.land.water_course import water_course
+from bake.land.water_course import map_course
 from bake.shared.grid import TUNING
 
 FACE_DROP = pf.FACE_DROP
@@ -441,7 +441,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     rep["rooms"] = len(ids)
     rep["pairs"] = len(pairs)
     rep["classes"] = dict(collections.Counter(klass.values()))
-    course, refused, _ = water_course([i for i in ids if klass[i] == "water"], rooms)
+    course, refused, _ = map_course(rooms)
     rep["course_refused"] = refused
     # the base's slope under each room (about three cells), for the tilt prior
     xs = np.array([rooms[i]["cx"] for i in ids])

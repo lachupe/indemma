@@ -373,6 +373,10 @@ door, a side whose words name a course and a way through a kit wall keep theirs.
 *Held by* `tests/test_side_compose.py`, `tests/test_side_kits.py`.
 *From* MAPEDIT.1825, MAPEDIT.1827.
 
+**5.28 Water has one direction.** Every pass that sets a level of water takes the course from `water_course.map_course()`, over every room
+of water of the map: the FLOW and FALL flags, then the words, then the single lines between them.
+*Held by* `tests/test_water_direction.py`. *From* 0033.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,

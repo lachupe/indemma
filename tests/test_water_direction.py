@@ -6,7 +6,7 @@ import unittest
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
-from bake.land import water_course  # noqa: E402
+from bake.land import hand, water_course  # noqa: E402
 from bake.land.bank_levels import bank_levels  # noqa: E402
 from bake.planes import room_planes  # noqa: E402
 from bake.surface import surface_bake  # noqa: E402
@@ -165,6 +165,15 @@ class Falls(unittest.TestCase):
             out = reaches()
             bank_levels(out, {"1": 0, "2": 1}, [("1", "2")], {"1": 19.5}, course=course)
             self.assertEqual([round(r["level"], 1) for r in out], expected, course)
+
+
+class OneDirection(unittest.TestCase):
+    def test_the_floors_of_step_5_let_water_down_the_way_the_words_give(self):
+        rooms = stream([20.0, 20.5], "The stream flows east.") + [room("9", 2, 7, 19.5, "FIELD")]
+        specs = [{"id": r["id"], "rect": (r["x"] - 0.5, r["y"] - 0.5, 1.0, 1.0), "f": r["f"]} for r in rooms]
+        levels = {}
+        hand.water_floors(specs, {r["id"]: r for r in rooms}, {}, {}, set(), {"lakes": []}, [], reach_levels=levels)
+        self.assertLess(levels["2"], 19.45, levels)
 
 
 if __name__ == "__main__":
