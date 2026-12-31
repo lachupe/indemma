@@ -14,10 +14,11 @@ verification: {"scenario": "Click a thing on the Ground tab: it is picked up, as
 topic_plan: "self"
 fast_check: "loot_dialog_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 landed: "8b71ac1ace38 2026-12-31"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer (fresh, ab6bdc2a)", "day": "2026-12-31", "sha": "51e29bbe18b3", "verdict": "land", "check": ["inventory_actions_smoke", "loot_dialog_smoke"], "source": "storage/topics/hardening-1230/review-1784.md", "landed": "8b71ac1ace38 2026-12-31", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Click a thing on the Ground tab: it is picked up, as by a click in the world"
+stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Click a thing on the Ground tab: it is picked up, as by a click in the world"
 ---
 
 # MAPEDIT.1784 — clickin here should try to LOOT
@@ -170,4 +171,14 @@ Outcome / batch / undo / visual acceptance: pending.
 - source: storage/topics/hardening-1230/review-1784.md
 - held_by: indemma-reviewer (fresh, landed state)
 - answers: ground_press deleted, clicks wired to thing_press; ground stacks queued during a read; same reviewer read 51e29bbe18 and says land
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Independent review 2026-12-31 · 51e29bbe18b3 · indemma-reviewer (fresh, ab6bdc2a)
+
+- reviewer: indemma-reviewer (fresh, ab6bdc2a)
+- day: 2026-12-31
+- sha: 51e29bbe18b3
+- verdict: land
+- check: inventory_actions_smoke, loot_dialog_smoke
+- source: storage/topics/hardening-1230/review-1784.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
