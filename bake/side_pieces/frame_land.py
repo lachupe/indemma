@@ -10,8 +10,8 @@ floor, sky, terrain, water kind by the words and the world's water the room open
                  its mooring's (SeaLevel.sea_level(), ship_children()), which the frame's own rooms cannot know (FIX.596; decided by Fable,
                  2026-11-21: FIX.69/FIX.77 win for vessels, every other frame keeps this module's rule)
   rock           an underground room (sky "underground") is no footing: a column no footing room holds is ROCK (the client leaves it to
-                 the surround) where an underground room there reaches the storey of its land (storey_plane()); one wholly below it leaves
-                 the column as if no room were there (FIX.2459: cellar tunnels under a town's edge laid bare rock patches in its field). A
+                 the surround) where an underground room there reaches the storey of its land (storey_plane()) or lies farther than BURIED_REACH cells from every
+                 room under the sky; one wholly below the land and within that leaves the column as if no room were there (FIX.2459: cellar tunnels under a town's edge laid bare rock patches in its field). A
                  frame of underground rooms only (Moria's halls) has no land. A room of water a body runs through is footing whatever its sky (water_members(), R1: the sky is the
                  lid over the water, a water gate's arch, never whether it runs), and a room under a body's water (UNDERWATER) is its bed,
                  never footing (under_water(), R2: the surface owns the column)
@@ -123,6 +123,7 @@ MARGIN_MOST = 16
 OPEN, ROOM, ROCK, WATER, SHELL = range(5)
 KINDS = ("open", "room", "rock", "water", "shell")
 SHELL_REACH = 20
+BURIED_REACH = 3
 UNDERGROUND = "underground"
 ROOFED = "roofed"
 POOL = "pool"
@@ -517,10 +518,16 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         ring = np.where(new, k, ring)
     source = np.where(footprint | (held & np.isin(owner, [order.index(rid) for rid in footing if frame_hill.held(hill, rid)])), owner, source)
     land_storey = storey_plane(source, order, rows, min(int(r[4]) for r in rows.values()))
+    gx, gy = np.meshgrid(px, py)
+    by_sky = np.zeros(shape, bool)
+    for rid in order:
+        if row_field(rows[rid], "sky") != UNDERGROUND:
+            x0, y0, x1, y1 = rects[rid]
+            by_sky |= np.hypot(np.maximum(np.maximum(x0 - gx, gx - x1), 0.0), np.maximum(np.maximum(y0 - gy, gy - y1), 0.0)) <= BURIED_REACH
     for rid in under:
         m = np.zeros(shape, bool)
         m[mask(rid)] = True
-        kind[m & ~held & (kind == OPEN) & (land_storey <= int(rows[rid][4]))] = ROCK
+        kind[m & ~held & (kind == OPEN) & ((land_storey <= int(rows[rid][4])) | ~by_sky)] = ROCK
     if shell:
         storey_of = np.array([int(rows[rid][4]) for rid in order], np.int64)
         by_storey = np.where(source >= 0, storey_of[np.clip(source, 0, None)], np.iinfo(np.int64).min)

@@ -159,6 +159,12 @@ class WalkedRoof(unittest.TestCase):
             land = fl.make(rows)
             self.assertEqual(set(land.kind[mask(land, rows["2"])].tolist()), {want}, "tunnel on storey %d" % storey)
 
+    def test_a_buried_column_opens_only_near_a_room_under_the_sky(self):
+        for cell, want in ((1, fl.OPEN), (8, fl.ROCK)):
+            rows = {"1": row(0, 0, 0), "2": row(cell, 0, -1, sky="underground", terrain="CAVERN")}
+            land = fl.make(rows)
+            self.assertEqual(set(land.kind[mask(land, rows["2"])].tolist()), {want}, "tunnel %d cells out" % cell)
+
     def test_a_cellar_running_out_from_under_a_room_leaves_both_columns_alone(self):
         rows = {"1": row(0, 0, 0), "2": row(0, 0, -1, sky="underground", terrain="CAVERN", w=2.0)}
         land = fl.make(rows)
