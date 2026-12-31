@@ -14,7 +14,7 @@ track: "Bugfixing"
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: No land face is drawn pure black in daylight; steep faces that belong there stay.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -22,8 +22,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 11781 west shows no pure black face in a daylight picture.
+- The cause is shown by a picture with and without the suspected term.
+- A check is red before and green after.
 
 ## Validation
 

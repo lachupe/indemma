@@ -14,7 +14,7 @@ track: "Bugfixing"
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: The land outside a cave's mouth looks like the place it leads to, the second step of FIX.2308.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -22,8 +22,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Outside a mountain mouth the land has its rock texture.
+- No black underside of the cave shell shows under the sill of a water exit.
+- A mouth not found yet shows nothing of its outside.
 
 ## Validation
 

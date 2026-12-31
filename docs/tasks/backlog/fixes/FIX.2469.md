@@ -14,7 +14,7 @@ track: "Bugfixing"
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: A stair the room's words tell of keeps its steps when it lies behind a door between two rooms drawn by the cave shell; ladders the words tell of stay ladders.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -22,8 +22,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The doored stair named in the note is planned as steps, not as a ladder.
+- A whole-map count of changed ways, each right by its room's words.
+- A rule test is red before and green after.
 
 ## Validation
 
