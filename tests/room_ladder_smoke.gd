@@ -31,6 +31,7 @@ func run() -> void:
 	check_lay_order(window, Vector2i(6, -6), false)
 	check_lay_order(window, Vector2i(0, 6), true)
 	await check_slow_frames(window)
+	await check_renewal(window)
 	set_word("")
 	window.queue_free()
 	await process_frame
@@ -130,6 +131,50 @@ func check_slow_frames(window: MapWindow) -> void:
 		frames += 1
 	check(built == [ahead], "online, in frames of 45 ms, a room built ahead is still finished (%d frames)" % frames)
 	slow.queue_free()
+
+func check_renewal(window: MapWindow) -> void:
+	window.settle_now()
+	var id: String = window.current
+	var old: MapRoomView = window.view_of(id)
+	var ladder: RoomLadder = window.ladder
+	window.renew_rooms([id])
+	for round: int in range(50):
+		if ladder.building(id):
+			break
+		ladder.step(Time.get_ticks_usec() + 1)
+	var stopped: int = ladder.cancelled
+	check(ladder.building(id) and window.view_of(id) == old, "a room to be renewed is built in pieces beside the one that stands")
+	window.renew_rooms([id])
+	check(not ladder.building(id) and ladder.cancelled == stopped + 1 and window.pending.has(id), "and begun again when more is found meanwhile")
+	var shown: Array[int] = []
+	var note: Callable = func(view: MapRoomView) -> void:
+		if view.id == id:
+			shown.append(view.rung)
+	window.view_shown.connect(note)
+	var limit: int = Time.get_ticks_msec() + 60000
+	while window.view_of(id) == old and Time.get_ticks_msec() < limit:
+		await process_frame
+	window.view_shown.disconnect(note)
+	check(shown == [RoomRung.PROPS], "the old room stands until the new one has its furniture: %s" % [shown])
+	window.settle_now()
+	var beyond: String = at(Vector2i(6, 6))
+	var made: Array[MapRoomView] = []
+	ladder.build_ahead(beyond, window.active_frame, func(view: MapRoomView) -> void: made.append(view))
+	for round: int in range(3):
+		ladder.step_background(Time.get_ticks_usec() + 1)
+	stopped = ladder.cancelled
+	var begun: bool = made.is_empty()
+	window.renew_rooms([beyond])
+	check(begun and ladder.cancelled == stopped + 1, "a room being built ahead is begun again too")
+	for round: int in range(10000):
+		if not made.is_empty():
+			break
+		ladder.step_background(-1)
+	check(made.size() == 1, "and is made all the same")
+	for view: MapRoomView in made:
+		window.plans.forget(view)
+		view.free()
+	ladder.drop_all()
 
 func check_order(window: MapWindow) -> void:
 	var body: String = at(Vector2i(-6, -6))

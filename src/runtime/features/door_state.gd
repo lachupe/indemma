@@ -113,9 +113,12 @@ func _ready() -> void:
 	var router: PackageRouter = ctx.session.router()
 	router.on_each([Protocol.ROOM_INFO, Protocol.ROOM_UPDATE_EXITS, Protocol.MMAPPER_ROOM_DOOR], on_package)
 	router.on_session_state(on_session_state)
-	ctx.map.window().child_entered_tree.connect(func(node: Node) -> void:
-		if node is MapRoomView and not room.is_empty():
-			Later.deferred(dress_view, [node]))
+	ctx.map.window().view_shown.connect(_dress_later)
+	ctx.map.window().room_dressed.connect(func(id: String) -> void: _dress_later(ctx.map.window().view_of(id)))
+
+func _dress_later(view: MapRoomView) -> void:
+	if view != null and not room.is_empty():
+		Later.deferred(dress_view, [view])
 
 func on_package(package: String, payload: Variant) -> void:
 	match package:

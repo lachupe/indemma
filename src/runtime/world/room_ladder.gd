@@ -299,13 +299,19 @@ func _poll_faces() -> void:
 func follow_wanted(wanted: Dictionary[String, bool]) -> void:
 	for id: String in _building.keys():
 		if not wanted.has(id):
-			cancel(_building[id])
-			_building.erase(id)
+			_stop(id)
 
 func restart(id: String) -> void:
 	if _building.has(id):
-		cancel(_building[id])
-		_building.erase(id)
+		_stop(id)
+	for job: Piecework in _ahead:
+		if job.id == id and job.view != null:
+			cancel(job)
+			job.view = null
+
+func _stop(id: String) -> void:
+	cancel(_building[id])
+	_building.erase(id)
 
 func cancel(job: Piecework) -> void:
 	if job.view != null and is_instance_valid(job.view):
@@ -465,7 +471,7 @@ func _props_view(window_only: bool) -> MapRoomView:
 		if ring < best_ring:
 			best_ring = ring
 			best = view
-	if best != null and window_only and window.views.get(best.id) != best:
+	if best != null and window_only and window.views.get(best.id) != best and not resting_pool.replaces(best):
 		return null
 	return best
 
