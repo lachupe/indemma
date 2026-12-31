@@ -12,9 +12,10 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_post_foot tests.test_side_kits"
 deep_check: "bake and pictures of the named rooms"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/bedroom-post-103763-1231"
 worktree: "mume3d-hk-post"
+stage_note: "pushed; no gate, review or bake yet"
 assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-post", "branch": "fix/bedroom-post-103763-1231", "started": "2026-12-31T16:03:13Z"}
 ---
 
