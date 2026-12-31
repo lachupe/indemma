@@ -145,3 +145,7 @@ Checked by Hardening 2026-12-29 21:25: every commit of mapedit/last-1229@7a0509c
 ## Picture check 2026-12-31
 
 Pictures of main 2081f0838b, 2026-12-31 (<storage>/rented/results/main-1231-095617-814095/pics/) m1610, m1610e: same model, no south door; the ticket was never fixed (storage/mapedits-1229/notes-B.md). In work now.
+
+## First look 2026-12-31
+
+Own model built, mapedit/1610-temple-1231 @ 639e66a0ac; pictures sent to the user, waits for their look. Open: from the south it looks nearly whole, the collapse is at the back. Not reviewed, no landing gate yet.
