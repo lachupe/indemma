@@ -18,6 +18,8 @@ func run() -> void:
 	var drop := falls.mesh.get_aabb()
 	check(is_equal_approx(drop.position.y, 0.5) and is_equal_approx(drop.end.y, 1.6), "the water falls from the lip into the pool")
 	check(drop.end.x < 2.0, "the water falls inside the pool")
+	check(turned_to_the_eye(falls.mesh), "each stream is a line with a width of its own to either side, not a board standing in the air")
+	check(slender(falls.mesh), "and is far longer than it is wide")
 	var twin := MeshInstance3D.new()
 	ModelWater.fill(twin, "smoke", FALL)
 	check((twin.get_child(0) as MeshInstance3D).mesh == pools.mesh, "copies of one fountain share one mesh")
@@ -32,3 +34,23 @@ func run() -> void:
 	check(tint.length() < 0.12, "still water is dark")
 	check(running.get_shader_parameter(&"stillness") == null, "running water keeps its look")
 	still.free()
+
+func turned_to_the_eye(mesh: Mesh) -> bool:
+	var surface: Array = mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+	var spots: PackedVector2Array = surface[Mesh.ARRAY_TEX_UV]
+	var marks: PackedColorArray = surface[Mesh.ARRAY_COLOR]
+	for at: int in range(0, points.size() - 1):
+		if marks[at].g < 0.5 and spots[at].x < 0.0 and not (points[at].is_equal_approx(points[at + 1]) and is_equal_approx(spots[at + 1].x, 1.0)):
+			return false
+	return not points.is_empty()
+
+func slender(mesh: Mesh) -> bool:
+	var surface: Array = mesh.surface_get_arrays(0)
+	var sizes: PackedVector2Array = surface[Mesh.ARRAY_TEX_UV2]
+	var marks: PackedColorArray = surface[Mesh.ARRAY_COLOR]
+	var drop: float = TypedRead.num_of(TypedRead.arr_of(TypedRead.arr(FALL, "falls")[0])[0]) - TypedRead.num_of(TypedRead.arr_of(TypedRead.arr(FALL, "falls")[0])[2])
+	for at: int in sizes.size():
+		if marks[at].g < 0.5 and sizes[at].x * 2.0 > drop * 0.2:
+			return false
+	return not sizes.is_empty()

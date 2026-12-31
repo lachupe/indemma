@@ -1280,10 +1280,7 @@ func build_fascia(cells: Array, present: Dictionary[Vector3i, bool],
 			var plane: Vector3 = origin + normal * (half + out)
 			var a: Vector3 = plane - tangent * (half + before)
 			var b: Vector3 = plane + tangent * (half + after)
-			if covering == "stone":
-				StoneRoof.face(surface, a, b, b + Vector3.UP, a + Vector3.UP, normal)
-			else:
-				quad(surface, a, b, b + Vector3.UP, a + Vector3.UP)
+			StoneRoof.face(surface, a, b, b + Vector3.UP, a + Vector3.UP, normal)
 			any = true
 	if not any:
 		return

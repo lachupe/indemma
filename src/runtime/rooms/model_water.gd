@@ -1,12 +1,14 @@
 extends RefCounted
 
-const FALL_SHADER: Shader = preload("res://src/runtime/world/shaders/waterfall.gdshader")
-const WaterReaches = preload("res://src/runtime/world/water_reaches.gd")
+const FALL_SHADER: Shader = preload("res://src/runtime/world/shaders/fountain_fall.gdshader")
 
 const SIDES := 32
-const ROWS := 6
-const SPREAD := 1.35
-const FALL_LOOK: Dictionary = {"speed": 2.2, "opacity": 0.72, "lip_band": 0.12}
+const ROWS := 8
+const GRAVITY := 9.8
+const THREADS: Array[Vector3] = [Vector3(0.0, 0.6, 1.0), Vector3(-0.85, 0.32, 0.93), Vector3(0.8, 0.38, 0.88), Vector3(0.3, 0.24, 0.8)]
+const SPLASH := 1.5
+const SPLASH_LIFT := 0.015
+const FALL_LAST := 1.0
 const POOL_LOOK: Dictionary = {"wave_gain": Vector2(0.09, 0.06), "caustics": 0.2}
 const STILL_LOOK: Dictionary = {"wave_gain": Vector2(0.012, 0.008), "tint": Vector3(0.035, 0.055, 0.07), "stillness": 1.0}
 
@@ -21,7 +23,8 @@ static func fill(model: Node3D, key: String, water: Dictionary) -> void:
 		WaterShaders.bind_surface(sheet, MaterialLibrary.shaded_with(WaterShaders.surface_shader(), look))
 	if not falls.is_empty():
 		var sheet := laid(model, "Falls", shapes.built("model_falls|" + key, falls_mesh.bind(falls)))
-		sheet.material_override = MaterialLibrary.shaded_with(FALL_SHADER, FALL_LOOK)
+		sheet.material_override = MaterialLibrary.shaded(FALL_SHADER)
+		sheet.sorting_offset = FALL_LAST
 
 
 static func laid(model: Node3D, name: String, mesh: Mesh) -> MeshInstance3D:
@@ -49,30 +52,79 @@ static func spoke(side: int) -> Vector3:
 
 
 static func falls_mesh(falls: Array) -> Mesh:
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var water := FallingWater.new()
 	for value: Variant in falls:
 		var fall := TypedRead.arr_of(value)
 		var lip := Vector2(TypedRead.num_of(fall[0]), TypedRead.num_of(fall[1]))
 		var foot := Vector2(TypedRead.num_of(fall[2]), TypedRead.num_of(fall[3]))
 		var strands := roundi(TypedRead.num_of(fall[4]))
 		for strand: int in strands:
-			var out := Vector3.RIGHT.rotated(Vector3.UP, TAU * (strand + 0.5) / strands)
-			append_strand(tool, out, lip, foot, TypedRead.num_of(fall[5]))
-	return GpuReadback.made(tool)
+			water.pour(TAU * (strand + 0.5) / strands, lip, foot, TypedRead.num_of(fall[5]))
+	return water.mesh()
 
 
-static func append_strand(tool: SurfaceTool, out: Vector3, lip: Vector2, foot: Vector2, half: float) -> void:
-	var aside := out.cross(Vector3.UP)
-	var drop := lip.x - foot.x
-	for row: int in ROWS:
-		var a := float(row) / ROWS
-		var b := float(row + 1) / ROWS
-		for corner: Vector2 in [Vector2(a, -1.0), Vector2(b, -1.0), Vector2(b, 1.0), Vector2(a, -1.0), Vector2(b, 1.0), Vector2(a, 1.0)]:
-			var wide := half * lerpf(1.0, SPREAD, corner.x)
-			var fallen := drop * corner.x * corner.x
-			var at := out * lerpf(lip.y, foot.y, corner.x) + Vector3.UP * (lip.x - fallen) + aside * corner.y * wide
-			WaterReaches.fall_vertex(tool, Vector2(corner.y * wide, fallen), Vector2(wide, drop), out, at)
+class FallingWater:
+	var points := PackedVector3Array()
+	var ways := PackedVector3Array()
+	var marks := PackedColorArray()
+	var spots := PackedVector2Array()
+	var sizes := PackedVector2Array()
+	var order := PackedInt32Array()
+
+	func pour(turn: float, lip: Vector2, foot: Vector2, half: float) -> void:
+		var out := Vector3.RIGHT.rotated(Vector3.UP, turn)
+		var aside := out.cross(Vector3.UP)
+		for thread: Vector3 in THREADS:
+			var start := out * lip.y + aside * (thread.x * half) + Vector3.UP * lip.x
+			var reach := (foot.y - lip.y) * thread.z
+			fall(start, out * reach, lip.x - foot.x, half * thread.y)
+		splash(out * foot.y + Vector3.UP * (foot.x + SPLASH_LIFT), half * SPLASH)
+
+	func varied() -> float:
+		return fposmod(points.size() * 0.618034, 1.0)
+
+	func fall(start: Vector3, reach: Vector3, drop: float, half: float) -> void:
+		var first := points.size()
+		var mark := Color(varied(), 0.0, 0.0)
+		var size := Vector2(half, sqrt(2.0 * drop / GRAVITY))
+		for row: int in ROWS + 1:
+			var fallen := float(row) / ROWS
+			var at := start + reach * fallen + Vector3.DOWN * (drop * fallen * fallen)
+			var way := (reach + Vector3.DOWN * (2.0 * drop * fallen)).normalized() if row > 0 or not reach.is_zero_approx() else Vector3.DOWN
+			for side: float in [-1.0, 1.0]:
+				add(at, way, mark, Vector2(side, fallen), size)
+		for row: int in ROWS:
+			quad(first + row * 2, first + row * 2 + 1, first + row * 2 + 3, first + row * 2 + 2)
+
+	func splash(middle: Vector3, half: float) -> void:
+		var first := points.size()
+		var mark := Color(varied(), 1.0, 0.0)
+		for corner: Vector2 in [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)]:
+			add(middle + Vector3(corner.x, 0.0, corner.y) * half, Vector3.UP, mark, corner, Vector2(half, 0.0))
+		quad(first, first + 1, first + 2, first + 3)
+
+	func add(at: Vector3, way: Vector3, mark: Color, spot: Vector2, size: Vector2) -> void:
+		points.append(at)
+		ways.append(way)
+		marks.append(mark)
+		spots.append(spot)
+		sizes.append(size)
+
+	func quad(a: int, b: int, c: int, d: int) -> void:
+		order.append_array(PackedInt32Array([a, b, c, a, c, d]))
+
+	func mesh() -> Mesh:
+		var surface: Array = []
+		surface.resize(Mesh.ARRAY_MAX)
+		surface[Mesh.ARRAY_VERTEX] = points
+		surface[Mesh.ARRAY_NORMAL] = ways
+		surface[Mesh.ARRAY_COLOR] = marks
+		surface[Mesh.ARRAY_TEX_UV] = spots
+		surface[Mesh.ARRAY_TEX_UV2] = sizes
+		surface[Mesh.ARRAY_INDEX] = order
+		var made := ArrayMesh.new()
+		GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, surface)
+		return made
 
 
 static func warm_drawn() -> Array[Dictionary]:

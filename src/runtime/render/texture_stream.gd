@@ -11,6 +11,8 @@ const CutoutMips = preload("res://src/runtime/render/cutout_mips.gd")
 const HOLD_MS: int = 4000
 const INSPECT_MS: int = 250
 const YIELD_ROOM: int = 128 << 20
+const YIELD_EASE_MS: int = 2000
+const YIELD_SLOWEST: int = 3
 const LEAVING_LOOK: int = 64
 const UPLOAD_BASE_USEC: int = 100
 const UPLOAD_MOST_USEC: int = 4000
@@ -23,7 +25,8 @@ class Detail:
 	var above_medium: int = 0
 	var seen: int = 0
 	var promoted: bool = false
-	var yielded: bool = false
+	var yields: int = 0
+	var yielded_at: int = 0
 
 class Round:
 	var cursor: int = 0
@@ -323,6 +326,14 @@ func tick(eye: Camera3D) -> void:
 func upload_cost(image: Image) -> int:
 	return mini(UPLOAD_BASE_USEC + roundi(usec_per_mib * image.get_data_size() / 1048576.0), UPLOAD_MOST_USEC)
 
+static func room_to_return(detail: Detail, now: int) -> int:
+	if detail.yields == 0:
+		return 0
+	var step: int = YIELD_EASE_MS << mini(detail.yields - 1, YIELD_SLOWEST)
+	@warning_ignore("integer_division")
+	var eased: int = (now - detail.yielded_at) / step
+	return YIELD_ROOM >> mini(eased, 62)
+
 func first_fitting(queue: Dictionary[int, Detail], now: int, free_bytes: int) -> int:
 	for step: int in mini(16, queue.size()):
 		var first: int = 0
@@ -331,9 +342,10 @@ func first_fitting(queue: Dictionary[int, Detail], now: int, free_bytes: int) ->
 			break
 		var item: Detail = queue[first]
 		if lapsed(item, now) or not is_instance_id_valid(first):
+			item.yields = 0
 			queue.erase(first)
 			continue
-		if item.near.get_data_size() + (YIELD_ROOM if item.yielded else 0) < free_bytes:
+		if item.near.get_data_size() + room_to_return(item, now) < free_bytes:
 			return first
 		queue.erase(first)
 		queue[first] = item
@@ -391,7 +403,8 @@ func advance(now: int, used: int, room: int) -> bool:
 	rotation[leaving] = rotation.back()
 	rotation.pop_back()
 	if valid:
-		current.yielded = not lapsed(current, now)
+		current.yields = 0 if lapsed(current, now) else current.yields + 1
+		current.yielded_at = now
 		replace(instance_from_id(id) as ImageTexture, current, false)
 		downgrades += 1
 	return false
