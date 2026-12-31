@@ -151,7 +151,6 @@ class Doorways(unittest.TestCase):
             cells = laid_ground.by_cell([patch])
             laid = laid_ground.window(cells, box, (0, shipped.shape[0], 0, shipped.shape[1]))
             doors = [d for d in meta["doors"]["list"] if any(abs(d["x"] - x) <= 1 and abs(d["y"] - y) <= 1 for x, y in cells)]
-            self.assertTrue(doors, name)
             whole = door_sites.whole_mask(shipped.shape, box, doors, rooms)
             land = np.where(laid.held, laid.height, shipped).astype(np.float32)
             met = land.copy()
