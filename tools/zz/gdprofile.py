@@ -61,6 +61,13 @@ class Reader:
         raise ValueError("variant kind %d" % kind)
 
 
+    def head(self):
+        self.take("I"), self.take("I")
+        self.value(), self.value()
+        self.take("I"), self.take("I")
+        return [self.value() for _ in range(6)]
+
+
 def pack(value):
     if isinstance(value, bool):
         return struct.pack("<II", 1, value)
@@ -89,11 +96,21 @@ class Game:
             self.held += more
         except TimeoutError:
             return
-        while len(self.held) >= 4:
-            size = struct.unpack_from("<I", self.held)[0]
-            if len(self.held) < 4 + size:
-                return
-            body, self.held = self.held[4:4 + size], self.held[4 + size:]
+        held, at = self.held, 0
+        whole = []
+        while len(held) >= at + 4:
+            size = struct.unpack_from("<I", held, at)[0]
+            if len(held) < at + 4 + size:
+                break
+            whole.append(held[at + 4:at + 4 + size])
+            at += 4 + size
+        self.held = held[at:]
+        for body in whole:
+            if b"servers:profile_frame" in body[:64]:
+                yield ["servers:profile_frame", 0, body]
+                continue
+            if b"performance:profile_frame" in body[:64]:
+                continue
             try:
                 yield Reader(body).value()
             except (ValueError, struct.error) as fault:
@@ -124,7 +141,7 @@ def main():
             elif word == "servers:function_signature":
                 names[data[1]] = data[0]
             elif word == "servers:profile_frame":
-                frames.append(data[:6])
+                frames.append(Reader(data).head())
             elif word == "servers:profile_total":
                 keep("%s-%s.json" % (stem, parts[0]), data, names, frames, began, ended, seen)
                 parts, frames, began, ended = parts[1:], [], 0.0, 0.0

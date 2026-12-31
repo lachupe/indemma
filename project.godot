@@ -28,6 +28,8 @@ config/custom_user_dir_name.launcher="indemma"
 
 [debug]
 
+settings/profiler/max_functions=100000
+
 gdscript/warnings/untyped_declaration=2
 gdscript/warnings/unsafe_property_access=2
 gdscript/warnings/unsafe_method_access=2
@@ -220,3 +222,7 @@ shell_low={
 "type": "float",
 "value": 1.0
 }
+
+[network]
+
+limits/debugger/max_queued_messages=200000
