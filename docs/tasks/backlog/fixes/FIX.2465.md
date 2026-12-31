@@ -14,7 +14,7 @@ track: "Bugfixing"
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: a door that a room's own words describe openly is drawn there, shut, from the start; every other unfound way stays hidden as now.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -22,8 +22,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The four counted places show their door as the words say, with nothing found.
+- No other unfound way changes: whole-map count before and after.
+- A rule test is red before and green after.
 
 ## Validation
 
