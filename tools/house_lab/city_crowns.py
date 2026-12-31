@@ -23,6 +23,7 @@ from tools.house_lab import bree, broken_roof, laid_town, shut_bays
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.bree_crowns import glazed, house_tops, walled_in
+from tools.house_lab.burned_back import burned_back
 from tools.house_lab.past_walls import higher_rooms
 
 EDGES_PATH = ROOT / "data" / "world" / "edges.json.gz"
@@ -1080,6 +1081,7 @@ def ring_houses() -> dict:
             if key in PLASTERED and p["part"] in ("base_course", "gable") and p["material"] == "stone":
                 p["material"], p["colour"] = "plaster", PLASTERED[key]
         designs[key] = house
+    designs["painted_house_burned_back"] = burned_back(designs["painted_house"], "painted_house_burned_back")
     return designs
 
 
