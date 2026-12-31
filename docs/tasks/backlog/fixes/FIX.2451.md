@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No two faces of one door leaf overlap in one plane in any model with leaves"}
+topic_plan: "self"
+fast_check: "count over the models"
+deep_check: "quick_gate --landing"
 ---
 
 # FIX.2451 — The door leaf of the ruined temple at 103154 flickers: faces of the leaf model lie in one plane
