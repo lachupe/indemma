@@ -1,7 +1,7 @@
 ---
 id: "FIX.2439"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,14 +11,13 @@ verification: {"test": "tests/test_landing.py: a skipped or failed release closu
 topic_plan: "self"
 fast_check: "tests/test_landing.py"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "a4a8de42fd70 2026-12-31"
 landed_work: "2e3b7bc50798"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "a4a8de42fd", "verdict": "land", "check": ["test_landing.py"], "source": "<storage>/topics/bugfixing-1230/review-321.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "a4a8de42fd70 2026-12-31"}
 proven: "705c49c800ee 2026-12-31 test_landing.py"
 proof_landing: "a4a8de42fd70 2026-12-31"
-stage: "live"
-stage_note: "Missing to close: a review of what landed (5 commit(s) with changes after the judged a4a8de42fd)"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "2e3b7bc507", "verdict": "land", "check": ["test_landing.py"], "source": "<storage>/topics/bugfixing-1230/review-340.md", "landed": "a4a8de42fd70 2026-12-31", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+closed: "2026-12-31"
 ---
 
 # FIX.2439 — A bake or a change of the release lists can land although the check that every used model is in the release was skipped (test_release_closure without a store checkout)
@@ -64,4 +63,15 @@ Found 2026-12-30 in review 312 of FIX.964. tests/test_release_closure.py skips w
 - verdict: land
 - check: test_landing.py
 - source: <storage>/topics/bugfixing-1230/review-321.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-31 · 2e3b7bc507 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 2e3b7bc507
+- verdict: land
+- check: test_landing.py
+- source: <storage>/topics/bugfixing-1230/review-340.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
