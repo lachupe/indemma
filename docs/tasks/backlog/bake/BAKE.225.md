@@ -52,3 +52,7 @@ Checked against git: 683ffb861a (perf/bake-225-1227) is part of origin/main da3e
 ## Audit 2026-12-30
 
 Done: 683ffb861a, 162cd7f2fe; the pool takes 3.0-4.0 s in the bake of 12-30, 7-9 s before. <storage>/bake-improve-1230/audit/E.md
+
+## Closing reason 2026-12-31
+
+On main: 162cd7f2fe. The ground records take 3 to 5 s on the pool.
