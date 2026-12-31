@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "Game pictures at the built mouths show broken rock growing out of the hill, no slab or lid"}
+topic_plan: "self"
+fast_check: "tests/test_cave_hill.py"
+deep_check: "game pictures at hour 12, clear weather"
 ---
 
 # FIX.1924 — A cave entrance inside one place is a grey box before the hill, its rock roof stands out as a lid (112161 west)
@@ -22,14 +25,13 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every way the rule of rooms.natural_mouth() takes onto land of its own place shows broken rock growing out of the hill, with no upright slab, lid, edge or crack, from the land and from inside (game pictures at hour 12, clear weather).
+- The opening is not smaller than the way's own clear window (ADR 0558) and the way stays walkable (tests/test_cave_hill.py).
+- Ways the rule does not take keep their meshes; a hidden way shows nothing until found.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_cave_hill.py; game pictures of the built ways listed in the note of 31 Dec (D7).
 
 ## Decisions and evidence
 
@@ -70,3 +72,12 @@ Paused by the user, moved to the laptop. feat/cave-mouths-inside-1924-1227 @ 4d1
 ## Note 2026-12-31
 
 31 Dec, D6: still open in code: mouth_choice.ways_in() takes drawn edges only; today's bake does not change it. Unfinished build feat/cave-mouths-inside-1924-1227 @ 4d1081be7b needs its own worker.
+
+## Note 2026-12-31 (D7): the two notes before this one are out of date
+
+The build is not "unfinished and unmerged". 4d1081be7b and seven later commits (76721255b4, 42eb4b1f0a, 18abe26843, 9403e754b0, 10375b0bb0, 65746c9346, bb9cb9e40d; 27 and 28 Dec) are in main and in the bake of 30 Dec. Active module: bake/cave_shell/mouths.py (fact shell.natural_mouth, owner rooms.natural_mouth()), called from mesh.opened_mouths(). mouth_choice.ways_in(), which D6 read, is the other side (cuts in world land), not this.
+
+Replay of the rule over the baked edge table (not read back from the meshes): of the 20 visible ways of the design, 14 have the new mouth (1498, 1506>1500, 6923>119854, 7911, 7916, 8594, 13752, 99973, 111985, 112158, 116196, 118026, 121977, 121983), plus the harmless extra 116207. 6 have none because their land room is a room of the world (543, 2259, 5490, 8274, 15279, 113195). The 10 hidden ways have none.
+
+Handover section 3 (HANDOVER-LAPTOP-2026-12-27.md) today: seven commits "not ready" no (merged); slab and mouths.porch()/face() no (both functions are gone, the front follows the hill's cut edge); openings lower than today no by 76721255b4's rule, not measured again; red sight-line test: see the test run named in d7-findings.md. Still true: necks not built (field.necks() takes a framed window at a way out whatever natural_mouth() says; four of the 14 name a kit doorway); hidden ways and the land side of the world-land ways not built; the patch at 112157 and the strip at 7912 not looked into unless the pictures of 31 Dec show them gone.
+
