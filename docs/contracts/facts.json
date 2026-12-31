@@ -10383,16 +10383,29 @@
   },
   {
    "id": "figure.stage",
-   "sees": "the stage a figure preview draws on (the profile editor's body, the equipment doll's figure): a world of its own, its light and ambient, no multisampling (the warm-up's sample count), and when a newly chosen figure is shown: once its pipelines are through, the figure before it staying until then (PERF.52)",
+   "sees": "the stage a figure preview draws on (the profile editor's body, the roster's, the equipment doll's figure) and how its figure is made: the body in steps (BodyStage.stand() with BodyMaking: the file on the reader thread, the head's ties and the skin's contact on workers), never in the frame that asks for it (PERF.205); a world of its own, its light and ambient, no multisampling (the warm-up's sample count), and when a newly chosen figure is shown: once its pipelines are through, the figure before it staying until then (PERF.52)",
    "stage": "game runtime",
    "owner": "src/runtime/render/figure_stage.gd:present",
    "record": "",
    "readers": [
+    "src/runtime/bodies/body_stage.gd",
     "src/runtime/hud/equipment_doll.gd",
-    "src/runtime/hud/profile_screen.gd"
+    "src/runtime/hud/profile_screen.gd",
+    "src/runtime/hud/roster_preview.gd"
    ],
    "mirrors": [],
    "forbid": [
+    {
+     "pattern": "high_quality_preview\\s*=\\s*true",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/bodies/body_stage.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.205: the equipment doll, the profile editor and the roster each built their figure whole in the frame that asked for it"
+    },
     {
      "pattern": "own_world_3d\\s*=\\s*true|msaa_3d\\s*=\\s*Viewport\\.MSAA_(2X|4X|8X)",
      "paths": [
@@ -10409,7 +10422,7 @@
     "tests/inventory_smoke.gd",
     "tests/profiles_smoke.gd"
    ],
-   "drawn_check": "tests/figure_stage_smoke.gd (both previews stand on a FigureStage with no MSAA; a presented figure stays hidden while its pipelines compile and the one shown stays until it is through; every player body the portraits give (AvatarCatalogue.bodies()) draws only kinds in the warm-up's held set) and tools/figure_preview_probe.gd (pipelines and the longest frame per body in the editor's own preview, cold and warmed)",
+   "drawn_check": "tests/figure_stage_smoke.gd (check_stand(): a figure stands some frames after it was asked for, no head tied and no vertices read on the main thread, one overtaken never stands; both previews stand on a FigureStage with no MSAA; a presented figure stays hidden while its pipelines compile and the one shown stays until it is through; every player body the portraits give (AvatarCatalogue.bodies()) draws only kinds in the warm-up's held set) and tools/figure_preview_probe.gd (pipelines and the longest frame per body in the editor's own preview, cold and warmed)",
    "ticket": "PERF.52",
    "state": "settled"
   },
@@ -10602,13 +10615,13 @@
   },
   {
    "id": "model.kept",
-   "sees": "a model of the preload list, once read in the Loading step, stays in memory for the whole session: KitLoad never releases it, so a room never waits for its file again; RigPool takes its bodies from KitLoad, never reading one itself (FIX.1198); any model file read after the step ended, by KitLoad or anyone else, is counted once (after_ready, KitLoad.watch_reads), warned of, written to the startup log (models_late) and fails a tour (ADR 0404)",
+   "sees": "a model of the preload list, once read in the Loading step, stays in memory for the whole session: KitLoad never releases it, so a room never waits for its file again; a body made in steps (BodyMaking, for RigPool and BodyStage) takes its file from KitLoad, never reading one itself (FIX.1198); any model file read after the step ended, by KitLoad or anyone else, is counted once (after_ready, KitLoad.watch_reads), warned of, written to the startup log (models_late) and fails a tour (ADR 0404)",
    "stage": "game runtime",
    "owner": "src/runtime/render/kit_load.gd:keep",
    "record": "",
    "readers": [
     "src/runtime/render/model_preload.gd",
-    "src/runtime/bodies/rig_pool.gd",
+    "src/runtime/bodies/body_making.gd",
     "tools/perf_tour.gd"
    ],
    "mirrors": [],
@@ -13879,7 +13892,7 @@
    "record": "",
    "readers": [
     "src/runtime/bodies/retargeted_body.gd",
-    "src/runtime/bodies/rig_pool.gd"
+    "src/runtime/bodies/body_making.gd"
    ],
    "mirrors": [],
    "forbid": [],

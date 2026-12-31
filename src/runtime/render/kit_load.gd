@@ -246,10 +246,10 @@ static func threaded() -> bool:
 static func playing() -> bool:
 	return mode == Mode.PLAY and Threads.main()
 
-static func ask(path: String) -> bool:
+static func ask(path: String, preview: bool = false) -> bool:
 	if path.is_empty() or not playing():
 		return false
-	var resolved: String = ModelTextures.resolve(path)
+	var resolved: String = ModelTextures.resolve(path, preview)
 	_s.wanted_msec[resolved] = Time.get_ticks_msec()
 	if _s.flight.has(resolved):
 		_hurry(resolved)
@@ -391,21 +391,21 @@ static func _load_here(resolved: String) -> Resource:
 		return ResourceLoader.load(resolved)
 	return helper.wait_to_finish() as Resource
 
-static func loaded(path: String) -> Resource:
+static func loaded(path: String, preview: bool = false) -> Resource:
 	if not playing():
 		if not ResourceLoader.exists(path):
 			return null
 		if Threads.main():
 			_s.counts["read"] += 1
-		return _load_here(ModelTextures.resolve(path))
-	var resolved: String = ModelTextures.resolve(path)
+		return _load_here(ModelTextures.resolve(path, preview))
+	var resolved: String = ModelTextures.resolve(path, preview)
 	var found: Resource = _in_memory(resolved)
 	if found == null:
-		ask(path)
+		ask(path, preview)
 	return found
 
-static func failed(path: String) -> bool:
-	return _s.failed.has(ModelTextures.resolve(path)) or not ResourceLoader.exists(path)
+static func failed(path: String, preview: bool = false) -> bool:
+	return _s.failed.has(ModelTextures.resolve(path, preview)) or not ResourceLoader.exists(path)
 
 static func scene(path: String, label: StringName = &"kit.load") -> PackedScene:
 	if path.is_empty() or not ResourceLoader.exists(path):

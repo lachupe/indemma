@@ -34,8 +34,10 @@ static func fit_factor(bounds: AABB, height: float) -> float:
 ## origin is at the feet, the hips or the centre of the bounding box.
 static func build_model(view: EntityView, path: String, height: float) -> bool:
 	path = texture_variant(path, view.high_quality_preview)
-	# A body of this model the room's pool kept is taken as it was built, and dressed below like a new one.
-	var body: Node3D = view.rigs.take(path) if view.rigs != null else null
+	var body: Node3D = view.made
+	view.made = null
+	if body == null and view.rigs != null:
+		body = view.rigs.take(path)
 	if body != null:
 		view.add_child(body)
 		if body is RetargetedBody:
