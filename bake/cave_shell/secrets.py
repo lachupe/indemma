@@ -274,9 +274,10 @@ def field_with(place, some, main=None):
             sharp.append((room, edge))
     box = tuple(pick(b[i] for b in each.values()) for i, pick in enumerate((min, min, max, max)))
     far, sharp = ([edge for room, edge in ends if each[room][edge] == box[edge]] for ends in (far, sharp))
-    tiles = (main if main is not None else StoreyField(place, storey)) if upright else None
+    tiles = main if main is not None else StoreyField(place, storey)
     f = StoreyField(place.found(upright) if upright else place, storey, cut=(cut, box, far, held), tiles=tiles,
                     window=(box[0] - WINDOW, box[1] - WINDOW, box[2] + WINDOW, box[3] + WINDOW))
+    f.level_only = not upright
     return f, box, far, sharp
 
 

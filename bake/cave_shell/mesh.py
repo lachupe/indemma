@@ -206,6 +206,16 @@ def deck_lofts(f):
 
 
 def lofted(f, px, py, ce):
+    """The ceiling raised over the ways into built rooms (fields.lofts(), deck_lofts()); the patch of level ways alone eases into the tiles' own at
+    its edges."""
+    own = under_lofts(f, px, py, ce)
+    if not getattr(f, "level_only", False):
+        return own
+    theirs = under_lofts(f.tiles, px, py, ce)
+    return theirs + f.cut_share(px, py, own - theirs)
+
+
+def under_lofts(f, px, py, ce):
     lofts = getattr(f, "lofts", []) + deck_lofts(f)
     limit = roof_limit(f, px, py) if lofts else None
     for (x0, y0, x1, y1), least in lofts:
