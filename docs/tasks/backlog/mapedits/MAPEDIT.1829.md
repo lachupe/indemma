@@ -66,3 +66,7 @@ The user: "Fornost looks like childs toy. And the trees and huge tower to the we
 ## Feedback 2026-12-31
 
 The user, on the round 4 trial pictures: "The city could take more space to the east. Possibly also scale the city room, Looks for the ratio of houses, gate towers and the old tower and the hill. Then scale the hill, scale the city room. Place them both. Looks much better already, keep going". Read as: the city plot (the miniature and its ground) grows, mainly east; no room changes its cell. Next trial round runs; the exact shape is not approved yet. A bake version builds on feat/733-open-valley-1230 (laid ground, the ownership of a laid miniature cell).
+
+## Go-ahead 2026-12-31
+
+Asked, with the round 6 pictures and their sizes, "Are these sizes right, so I can start preparing this Fornost for a planned bake?", the user answered "Go on". Sizes as in storage/topics/fornost-balance-1230/round6 and NOTES.md. The bake version is prepared on feat/fornost-balance-1230, on top of feat/733-open-valley-1230.
