@@ -69,3 +69,7 @@ Architect's next checks on the shell before a bake: full width at the thresholds
 ## Note 2026-12-30
 
 Job C, the client half, is on the branch: feat/912-gabil-cavern-1230 @ d9cf760742. Cavern and street drawn together by a named rule (3 rooms more from the cavern, 13 from the street), stair climbs 9.2 m with the same treads, pierced parapet and well rail from dwarven house parts, water face in the pool, figure stands near the openings. No engine run and no bake yet; independent review in work. The dark wet patches round the pool stay as they are for now.
+
+## Note 2026-12-31
+
+31 Dec: second review of 70fd26c397: fix first. The bake would stop at step 7k; open arches still walled by graded_hall.gd; exact mends in storage/topics/gabil-felak-1230/REVIEW-2.md. No worker on it yet.
