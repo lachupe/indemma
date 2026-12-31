@@ -81,14 +81,17 @@ static func reach_of(way: Dictionary, angle: float, seed: int) -> float:
 static func apex_of(way: Dictionary) -> Vector2:
 	return (way["mouth"] as Vector2) - (way["out"] as Vector2) * (float(way["half"]) + MOUTH_MARGIN) / tan(SPREAD)
 
+static func within(way: Dictionary, at: Vector2, seed: int, share: float, ahead: float) -> bool:
+	var out: Vector2 = way["out"]
+	if out.dot(at - (way["mouth"] as Vector2)) <= ahead:
+		return false
+	var from: Vector2 = at - apex_of(way)
+	var angle: float = out.angle_to(from)
+	return absf(angle) < SPREAD and from.length() < reach_of(way, angle, seed) * share
+
 static func covers(ways: Array, at: Vector2, seed: int) -> bool:
 	for way: Dictionary in ways:
-		var out: Vector2 = way["out"]
-		if out.dot(at - (way["mouth"] as Vector2)) <= CORE_FORWARD:
-			continue
-		var from: Vector2 = at - apex_of(way)
-		var angle: float = out.angle_to(from)
-		if absf(angle) < SPREAD and from.length() < reach_of(way, angle, seed) * RIM:
+		if within(way, at, seed, RIM, CORE_FORWARD):
 			return true
 	return false
 
@@ -140,7 +143,9 @@ static func buried(way: Dictionary, field: SurroundField, points: Array[Vector3]
 
 static func make(ways: Array, ground: GroundHeight, field: SurroundField, seed: int) -> Array:
 	var faces := SurroundFaces.new()
-	for way: Dictionary in ways:
+	for index: int in range(ways.size()):
+		var way: Dictionary = ways[index]
+		var earlier: Array = ways.slice(0, index)
 		var apex: Vector2 = apex_of(way)
 		var out: Vector2 = way["out"]
 		var spots: Array[Vector3] = []
@@ -160,6 +165,8 @@ static func make(ways: Array, ground: GroundHeight, field: SurroundField, seed: 
 				var far: int = near + SLICES + 1
 				for corners: Array in [[near, far, far + 1], [near, far + 1, near + 1]]:
 					var points: Array[Vector3] = [spots[corners[0]], spots[corners[1]], spots[corners[2]]]
-					if not buried(way, field, points):
+					var centre: Vector3 = (points[0] + points[1] + points[2]) / 3.0
+					var taken: bool = earlier.any(func(other: Dictionary) -> bool: return within(other, Vector2(centre.x, centre.z), seed, 1.0, 0.0))
+					if not taken and not buried(way, field, points):
 						SurroundMesh.add_face(faces, points, [tints[corners[0]], tints[corners[1]], tints[corners[2]]])
 	return faces.arrays()
