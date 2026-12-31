@@ -19,7 +19,7 @@ import numpy as np
 
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.coarse_plan import plan_world as pw
-from bake.shared import glb, grid
+from bake.shared import glb, grid, meet
 from bake.shared import surface_rank
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_compose as sc
@@ -257,11 +257,11 @@ class Lone(unittest.TestCase):
         self.assertIsNone(sk.lone_face(world, dict(way, b="x"), way=True))
         self.assertIsNone(sk.lone_face(world, dict(way, b="far", key="far|c:west"), way=True))
 
-    def copied(self, low=-1.0, letters="kkkk", across=None, look=None, wide=1.0, **more):
+    def copied(self, low=-1.0, letters="kkkk", across=None, look=None, wide=1.0, line=-1.0, **more):
         """The key lone_face() lays for room "c" on storey 0, whose south face wears the look of "u", a room of the storey below with its floor
         at `low` from room c's; None where it lays nothing."""
         rows = {"c": [0.0, 0.0, 1.0, 1.0, 0, 0.0, 1.0, "---k", "open", "ROAD"],
-                "u": [0.0, -1.0, wide, 1.0, -1, low + grid.LEVEL_HEIGHT, 1.0, letters, "roofed", "INDOORS"]}
+                "u": [0.0, line, wide, 1.0, -1, low + grid.LEVEL_HEIGHT, 1.0, letters, "roofed", "INDOORS"]}
         edge = closed("c", "south", "u", "north", kit_a=dict(face(), of="u") if look is None else look, kit_b=face() if across is None else across, **more)
         one = sk.lone_face({"rooms": {"c": room(0, 0)}, "frame_rows": rows}, edge)
         return one and one["key"]
@@ -278,6 +278,14 @@ class Lone(unittest.TestCase):
         self.assertEqual(self.copied(across={}), "c:south|")
         self.assertEqual(self.copied(across=dict(face(), of="c")), "c:south|")
         self.assertEqual(self.copied(across=dict(face(), low="run")), "c:south|")
+
+    def test_the_wall_a_look_is_copied_from_stands_on_its_line_and_covers_it_within_the_shared_limit(self):
+        inside, outside = meet.RECT_EPSILON * 0.9, meet.RECT_EPSILON * 1.5
+        for sign in (-1, 1):
+            self.assertIsNone(self.copied(line=-1.0 + sign * inside), sign)
+            self.assertEqual(self.copied(line=-1.0 + sign * outside), "c:south|", sign)
+        self.assertIsNone(self.copied(wide=1.0 - inside))
+        self.assertEqual(self.copied(wide=1.0 - outside), "c:south|")
 
 
 class CutPiece(unittest.TestCase):

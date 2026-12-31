@@ -886,6 +886,7 @@
    "readers": [
     "bake/coarse_plan/plan_world.py",
     "bake/side_pieces/side_frames.py",
+    "bake/side_pieces/side_kits.py",
     "bake/side_pieces/side_houses.py",
     "bake/side_pieces/city_ring.py",
     "bake/side_pieces/frame_land.py",
