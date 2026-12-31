@@ -55,12 +55,12 @@
      {
       "anchor": "floor",
       "at": [
-       -5.7,
+       -6.0,
        7.0
       ],
       "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
       "facing": 180,
-      "height": 2.2,
+      "height": 2.6,
       "pieces": [
        "rustic_palisade_wall"
       ],
@@ -75,7 +75,7 @@
       ],
       "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
       "facing": 183,
-      "height": 2.0,
+      "height": 2.4,
       "pieces": [
        "rustic_palisade_broken"
       ],
@@ -90,7 +90,7 @@
       ],
       "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
       "facing": 178,
-      "height": 2.2,
+      "height": 2.6,
       "pieces": [
        "rustic_palisade_wall"
       ],
@@ -100,12 +100,12 @@
      {
       "anchor": "floor",
       "at": [
-       3.0,
+       3.4,
        7.1
       ],
       "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
       "facing": 180,
-      "height": 2.1,
+      "height": 2.5,
       "pieces": [
        "rustic_palisade_wall"
       ],
@@ -115,12 +115,27 @@
      {
       "anchor": "floor",
       "at": [
-       5.8,
+       6.3,
        7.0
       ],
       "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
       "facing": 182,
-      "height": 2.2,
+      "height": 2.6,
+      "pieces": [
+       "rustic_palisade_wall"
+      ],
+      "prop": "camp_stakes_wall",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       7.2,
+       4.9
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
+      "facing": 90,
+      "height": 2.5,
       "pieces": [
        "rustic_palisade_wall"
       ],
@@ -135,7 +150,37 @@
       ],
       "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
       "facing": 90,
-      "height": 2.1,
+      "height": 2.5,
+      "pieces": [
+       "rustic_palisade_wall"
+      ],
+      "prop": "camp_stakes_wall",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       -7.2,
+       4.8
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
+      "facing": 90,
+      "height": 2.6,
+      "pieces": [
+       "rustic_palisade_wall"
+      ],
+      "prop": "camp_stakes_wall",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       -7.2,
+       -4.6
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
+      "facing": 92,
+      "height": 2.5,
       "pieces": [
        "rustic_palisade_wall"
       ],

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import itertools
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from tools.house_lab import rough
 from tools.house_lab.rough import mixed, stretch
@@ -18,6 +18,8 @@ SLATES = ("8d8579", "7f786d", "979083", "867c6c")
 ARCH_HALF, ARCH_SPRING, ARCH_RING, ARCH_STONES = 1.7, 1.75, 0.46, 11
 WINDOW = (0.9, 1.35, 2.25)
 FRONT_WINDOWS = (-13.1, -3.4, 3.4, 13.1)
+FRONT_DEEP, COURT_NORTH = 10.4, 6.0
+SALVAGED, SOOT, SHADE = "6a6154", "3a3530", "3f372e"
 
 
 @dataclass(frozen=True)
@@ -34,6 +36,7 @@ class Wing:
     hidden: tuple[str, ...]
     windows: dict
     fallen: tuple[tuple[float, int, int], ...] = ()
+    ceiling: str = OAK_PANEL
 
     def reaches(self) -> tuple[float, float, float, float]:
         half = (self.across, self.along) if self.turned else (self.along, self.across)
@@ -41,21 +44,20 @@ class Wing:
 
 
 def wings(wide: float, deep: float) -> tuple[Wing, ...]:
-    front = 10.4
-    back = deep - front
+    back, half, front = deep - FRONT_DEEP, wide / 2, deep - FRONT_DEEP / 2
+    west, east = (tuple(at - s * half for at in FRONT_WINDOWS if at * s > 0) for s in (1, -1))
     return (
-        Wing("front", (0.0, deep - front / 2), wide, front / 2, False, 4.2, 34.0, 0.35, 1.9, (), {"south": FRONT_WINDOWS, "east": (0.0,), "west": (0.0,)},
-             ((-11.6, 1, 3), (5.4, 1, 2), (1.0, -1, 2))),
-        Wing("hall", (wide - 6.2, back - 7.0), 12.0, 6.2, True, 3.6, 33.0, 0.3, 1.7, ("south",), {"east": (-5.0, 2.0), "north": (-3.4, 3.4), "west": (-7.5,)}, ((-3.0, 1, 2),)),
-        Wing("sleeping", (4.8 - wide, (back - deep) / 2 + 1.7), (back + deep) / 2 + 1.7, 4.8, True, 3.0, 35.0, 0.5, 1.3, ("south",),
-             {"west": (-13.0, -4.0, 5.0), "north": (0.0,), "east": (-14.0,)}, ((-9.0, -1, 3), (4.0, -1, 2))),
-        Wing("passage", (-1.0, 2.6), 5.0, 3.2, False, 2.6, 33.0, 0.2, 1.2, ("east", "west"), {"north": (0.4,)}),
+        Wing("arch", (half, front), half, FRONT_DEEP / 2, False, 4.2, 34.0, 0.3, 1.9, (), {"south": west, "east": (0.0,)}, ((-2.1, 1, 1), (4.4, 1, 2), (4.4, -1, 2))),
+        Wing("hallway", (-half, front), half, FRONT_DEEP / 2, False, 3.25, 34.0, 0.45, 1.6, ("east",), {"south": east, "west": (0.0,)}, ((-4.1, 1, 3), (2.0, -1, 2)), SHADE),
+        Wing("hall", (wide - 6.2, back - 7.0), 12.0, 6.2, True, 3.6, 33.0, 0.3, 1.7, ("south",), {"east": (-5.0, 2.0), "north": (-3.4, 3.4)}, ((-3.0, 1, 2),)),
+        Wing("antechamber", (-1.6, 0.4), 5.4, 5.6, False, 2.8, 31.0, 0.25, 1.4, ("east", "west"), {"north": (0.4,)}),
+        Wing("sleeping", (4.8 - wide, (COURT_NORTH - deep) / 2), (COURT_NORTH + deep) / 2, 4.8, True, 2.8, 33.0, 0.4, 1.3, (), {"west": (-9.0, 0.0, 9.0), "north": (0.0,)}, ((-3.0, -1, 2),)),
     )
 
 
 def holes_of(wing: Wing, doors: list[Hole]) -> dict[str, list[Hole]]:
     held = {side: [Hole(at, WINDOW[0], WINDOW[1], WINDOW[2], False, False) for at in wing.windows.get(side, ())] for side in SIDES}
-    held["south"] += doors
+    held["south"] += [replace(door, at=door.at - wing.middle[0]) for door in doors]
     return {side: sorted(found, key=lambda hole: hole.at) for side, found in held.items()}
 
 
@@ -129,7 +131,7 @@ class Range:
             foot = hole.high + 0.12 if abs(t) < hole.wide / 2 + 0.05 else 0.02
             head = under_arch(t) + 0.12
             if head - foot > 0.1:
-                site.board("infill", body.on("south", at + t, foot, 0.16), body.on("south", at + t, head, 0.16), b - a - 0.012, 0.06, out, "oak", OAK_PANEL, leans=False)
+                site.board("infill", body.on("south", at + t, foot, 0.16), body.on("south", at + t, head, 0.16), b - a - 0.012, 0.06, out, "plank", SALVAGED, leans=False)
         for s in (-1, 1):
             t = at + s * (hole.wide / 2 + 0.1)
             site.pole("door/arch/post", body.on("south", t, -0.3, 0.2), body.on("south", t, hole.high + 0.12, 0.2), 0.11, 0.11, OAK, sides=4, leans=False)
@@ -165,7 +167,7 @@ class Range:
                 gone |= {(i, band, hand) for band in range(1 if i == first else 0, BANDS if i % 2 else BANDS - 1)}
         for hand in (-1, 1):
             for a, b in itertools.pairwise(stretch(-far + 0.35, far - 0.35, 5.0)):
-                site.prism("ceiling", "wall", *[[roof.at(at, share, hand, lift) for share, lift in ((0.0, -0.2), (0.86, -0.2), (0.86, -0.28), (0.0, -0.28))] for at in (a, b)], "oak", OAK_PANEL, layer="roof")
+                site.prism("ceiling", "wall", *[[roof.at(at, share, hand, lift) for share, lift in ((0.0, -0.2), (0.86, -0.2), (0.86, -0.28), (0.0, -0.28))] for at in (a, b)], "oak", self.wing.ceiling, layer="roof")
             for i, (a, b) in enumerate(itertools.pairwise(line)):
                 for band in range(BANDS):
                     if (i, band, hand) in gone:
@@ -210,8 +212,7 @@ class Range:
         self.covering()
         self.debris()
         self.site.bank(ring_of(self.body, 1.9), [(*spot, 1.0) for spot in self.body.doorsteps()], 0.7)
-        dx, dz = self.wing.middle
-        return [row | {"key": f"{self.wing.name}/{row['key']}", "origin": [round(row["origin"][0] + dx, 3), row["origin"][1], round(row["origin"][2] + dz, 3)]} for row in self.site.rows]
+        return moved(self.site.rows, self.wing.name, self.wing.middle)
 
 
 def stack(name: str, wing: Wing) -> list[dict]:
@@ -222,8 +223,32 @@ def stack(name: str, wing: Wing) -> list[dict]:
         slip = 0.06 * site.noise.at(y * 1.7, 50)
         rings.append([(x + slip + s * half * site.rng.uniform(0.94, 1.06), y + (0.35 if y > 6 and s > 0 else 0.0), z + d * deep) for s, d in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
     for a, b in itertools.pairwise(rings):
-        site.prism("stack", "plinth", a, b, "rubble", leans=False)
+        site.prism("stack", "plinth", a, b, "rubble", SOOT if b is rings[-1] else "", leans=False)
     return site.rows
+
+
+def tumbled(name: str, middle: tuple[float, float], half: tuple[float, float], sides: tuple[str, ...], low: float, high: float) -> list[dict]:
+    build = Build(name, Body(*half, False, {side: [] for side in SIDES}), high=high)
+    site, rng = build.site, build.site.rng
+    for side in sides:
+        line = lambda t, s=side: min(high, max(low, (low + high) / 2 + (high - low) * build.noise.at(t * 0.42 + 13 * SIDES.index(s), 7)))
+        build.strip(side, "rubble", "", lambda t: -DEEP, line, 0.09, deep=0.5, batter=0.1, step=1.4, part="plinth")
+        for _ in range(4):
+            size, t = rng.uniform(0.25, 0.6), rng.uniform(-0.9, 0.9) * build.body.wall(side)[0]
+            site.stone("rubble", build.body.on(side, t, size * 0.2, -rng.uniform(0.8, 1.8)), (size, size * 0.7, size * 0.85), leans=False)
+    return moved(site.rows, name.split("/")[-1], middle)
+
+
+def fallen_beams(name: str, middle: tuple[float, float]) -> list[dict]:
+    site = rough.Site(name, [])
+    for foot, head in (((-3.6, 0.1, -3.0), (-5.2, 2.7, 1.6)), ((3.2, 0.1, 2.2), (5.2, 2.5, -1.8)), ((-1.0, 0.12, 3.4), (2.6, 0.25, -2.6))):
+        site.pole("beam", foot, head, 0.15, 0.12, rough.LOG_PALE, leans=False)
+    return moved(site.rows, name.split("/")[-1], middle)
+
+
+def moved(rows: list[dict], name: str, middle: tuple[float, float]) -> list[dict]:
+    dx, dz = middle
+    return [row | {"key": f"{name}/{row['key']}", "origin": [round(row["origin"][0] + dx, 3), row["origin"][1], round(row["origin"][2] + dz, 3)]} for row in rows]
 
 
 def inside(wing: Wing, x: float, z: float) -> bool:
@@ -240,13 +265,17 @@ def buried(row: dict, own: Wing, all_wings: tuple[Wing, ...]) -> bool:
 
 def house(name: str, body: Body) -> list[dict]:
     doors = sorted((hole for hole in body.holes["south"] if hole.door), key=lambda hole: hole.at)
-    found = wings(body.across if body.turned else body.along, body.along if body.turned else body.across)
+    wide, deep = (body.across, body.along) if body.turned else (body.along, body.across)
+    found = wings(wide, deep)
     out = []
     for wing in found:
-        front = wing.name == "front"
-        made = Range(name, wing, doors if front else [], doors[-1].at if front else None).rows()
+        own = {"arch": doors[-1:], "hallway": doors[:-1]}.get(wing.name, [])
+        made = Range(name, wing, own, own[0].at - wing.middle[0] if wing.name == "arch" else None).rows()
         out += [row for row in made if not buried(row, wing, found)]
-    out += stack(name, found[1])
+    out += stack(name, found[2])
+    north = deep - FRONT_DEEP
+    out += tumbled(f"{name}/court", (0.25 - wide, (COURT_NORTH + north) / 2), (0.25, (north - COURT_NORTH) / 2), ("west",), 1.8, 2.6)
+    out += tumbled(f"{name}/stable", (wide - 6.6, -deep + 6.6), (5.8, 6.2), SIDES, 0.4, 2.5) + fallen_beams(f"{name}/stable", (wide - 6.6, -deep + 6.6))
     for row in out:
         level = SMALL.get(row["key"].split("/")[1])
         if level is not None and "/back" not in row["key"]:
