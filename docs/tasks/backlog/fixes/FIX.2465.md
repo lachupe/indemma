@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "The four described tower doors show shut with nothing found, no other way changes"}
+topic_plan: "self"
+fast_check: "tower ways smoke"
+deep_check: "quick_gate --landing"
 ---
 
 # FIX.2465 — A door that a room's own words describe stays behind the tower's body until it is found (4 places)
