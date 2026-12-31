@@ -19,7 +19,7 @@ ARCH_HALF, ARCH_SPRING, ARCH_RING, ARCH_STONES = 1.7, 1.75, 0.46, 11
 WINDOW = (0.9, 1.35, 2.25)
 DOOR = (2.0, 2.7)
 DOORS = {"arch": 8.0, "hallway": -8.0}
-PROUD = {"arch": 0.12, "hallway": -0.14}
+FRAME_OUT = {"arch": 0.12, "hallway": -0.14}
 PLOT, LINE, WIDE, BACK = 8.0, 7.4, 15.4, -7.4
 FRONT_DEEP, REAR_DEEP = 9.4, 5.4
 FRONT, REAR = LINE - FRONT_DEEP / 2, BACK + REAR_DEEP / 2
@@ -254,7 +254,7 @@ def buried(row: dict, own: Wing) -> bool:
 
 
 def leaf(name: str, way: list[str]) -> dict:
-    x, z, (wide, high) = DOORS[name], LINE + PROUD[name], DOOR
+    x, z, (wide, high) = DOORS[name], LINE + FRAME_OUT[name], DOOR
     return {"key": f"{name}/door/leaf", "part": "door_leaf", "shape": "box", "role": "leaf", "layer": "walls", "origin": [-x, high / 2, -z], "size": [wide, high, 0.1],
             "yaw": 180.0, "pitch": 0.0, "material": "oak", "colour": OAK, "pivot": [wide / 2 - x, 0.0, -z], "axis": 1, "way": way}
 
@@ -262,7 +262,7 @@ def leaf(name: str, way: list[str]) -> dict:
 def walled_up(name: str, way: list[str]) -> list[dict]:
     site = rough.Site(f"{KEY}/{name}/shut", [])
     for i, (a, b) in enumerate(itertools.pairwise(stretch(-DOOR[0] / 2 - 0.12, DOOR[0] / 2 + 0.12, 0.34))):
-        x, z, tilt = DOORS[name] + (a + b) / 2, LINE + max(0.0, PROUD[name]) - 0.02 * (i % 2), site.rng.uniform(-0.03, 0.03)
+        x, z, tilt = DOORS[name] + (a + b) / 2, LINE + max(0.0, FRAME_OUT[name]) - 0.02 * (i % 2), site.rng.uniform(-0.03, 0.03)
         site.board("board", (x - tilt, 0.0, z), (x + tilt, DOOR[1] + 0.16, z), b - a - 0.012, 0.06, (0.0, 0.0, 1.0), "plank", SALVAGED if name == "arch" else "", leans=False)
     rows = [turned(row | {"key": f"{name}/door/shut" + (f"/{i}" if i else "")}) for i, row in enumerate(site.rows)]
     rows[0]["way"] = way
