@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-31
+
+From FIX.2036, closed on the user's word of 31 Dec: the hidden gate 114027:north|114113:south is still to be looked at (about 1.41 high on face a).
