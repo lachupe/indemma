@@ -3,12 +3,14 @@
     python3 -m unittest tests/test_cave_shell.py
 """
 import os
+import re
 import sys
 import unittest
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 from bake import play_zones  # noqa: E402
 from bake.cave_shell import checks, formations, mesh, outline, packing, rooms as R, secrets, space, tone, zones  # noqa: E402, packing
 from bake.cave_shell.field import BUILT_CEILING, STUB_PAST, StoreyField  # noqa: E402
@@ -422,6 +424,33 @@ class Rules(unittest.TestCase):
         self.assertEqual(tone.surface_of(room(1, 0, 0, stone="ice", rock="basalt")), "ice")
         self.assertEqual(tone.floor_surface_of(room(1, 0, 0, rock="basalt")), "basalt")
         self.assertEqual(len(set(tone.LAYERS)), len(tone.LAYERS))
+
+    def test_walls_of_rusted_metal_are_rust_and_rock_stained_by_rust_is_rock(self):
+        """MAPEDIT.1837: the hollow is metal only where the words make its walls of it."""
+        cases = {
+            "11677": ("In the Tube", "The walls of the tube are all rusted.", "rust"),
+            "made up": ("A Pipe", "The walls are smooth and made of some metal, long since rusted.", "rust"),
+            "9372": ("A Cave", "The walls have turned red with rust.", ""),
+            "a door": ("A Granite Cell", "The granite walls are bare. The door is rusted.", "granite"),
+        }
+        for key, (name, desc, want) in cases.items():
+            self.assertEqual(tone.hollow_of_text(name, desc), want, key)
+        self.assertEqual(tone.surface_of(room(1, 0, 0, owner="finished", rock=tone.RUST)), "rust")
+
+    def test_the_game_reads_the_surfaces_the_bake_writes(self):
+        """One list of surfaces, by index: the bake's (tone.LAYERS), the client's, the shader's tables and the slices of the picture."""
+        count = len(tone.LAYERS)
+        with open(os.path.join(ROOT, "src/runtime/rooms/rock_mass.gd")) as source:
+            names = re.search(r"CAVE_STONE_LAYERS: Array\[String\] = \[(.*?)\]", source.read(), re.S).group(1)
+        self.assertEqual(tuple(re.findall(r'"(\w*)"', names)), tone.LAYERS)
+        with open(os.path.join(ROOT, "src/runtime/world/shaders/cave_shell_top.gdshader")) as source:
+            shader = source.read()
+        tables = re.findall(r"const float (STONE_\w+)\[(\d+)\] = \{(.*?)\}", shader)
+        self.assertEqual({name for name, _, _ in tables}, {"STONE_RELIEF", "STONE_GRAIN", "STONE_OWN", "STONE_SMOOTH"})
+        self.assertEqual({(int(size), len(row.split(","))) for _, size, row in tables}, {(count, count)})
+        self.assertEqual(set(re.findall(r"clamp\(int\(layer\), 0, (\d+)\)", shader)), {str(count - 1)})
+        with open(os.path.join(ROOT, "src/runtime/world/shaders/palette.gdshaderinc")) as source:
+            self.assertEqual(set(re.findall(r"CUSTOM0\.[rg] \* 255\.0\)\), 0, (\d+)\)", source.read())), {str(count - 1)})
 
     def test_neighbouring_shell_rooms_keep_one_rock_until_words_change_it(self):
         for text in (

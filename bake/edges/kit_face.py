@@ -893,8 +893,10 @@ def wear(step, record, narrowing):
         elif glazed:
             face["glazed"] = True
     if not b_id and a and (a["kit"] or a["roofed"]) and "outside_kit" not in record:
-        record["outside_kit"] = wall_kits.outside_kit(str(a["kit"]))
-        record["outside_bare"] = wall_kits.bare_outside(str(a["kit"]))
+        kit = str(a["kit"])
+        behind = kit_behind(step, a_id, str(record.get("dir_a", ""))) if wall_kits.outside_kit(kit) != kit else ""
+        record["outside_kit"] = behind or wall_kits.outside_kit(kit)
+        record["outside_bare"] = wall_kits.bare_outside(kit)
     owner, other = owner_first(record)
     outside = str(record.get("outside_kit", "")) if wall_kits.inside_kit(str(record.get("outside_kit", ""))) else ""
     standing = street_kit or outside or pair_standing(a, b)
@@ -904,6 +906,21 @@ def wear(step, record, narrowing):
         kit = str(owner.get("kit", ""))
         record["side_kit"] = kit if (wall_kits.inside_kit(kit) or wall_kits.is_inside(kit)) else wall_kits.face_kit(kit, bool(other.get("roofed", False)))
     return True
+
+
+def kit_behind(step, rid, direction):
+    """The kit of the roofed room behind side `direction` of room `rid` on a wall whose record names one room alone (a way bent elsewhere, a room
+    of another record): its back is that room's wall, never the street's face of the kit (MAPEDIT.1836). "" where the wall stands outdoors."""
+    if direction not in SIDES:
+        return ""
+    side = SIDES.index(direction)
+    for other in step.layout.beside(rid, side):
+        there = stated(step, other, (side + 2) % 4)
+        if there.get("roofed") and there.get("kit"):
+            there["kit"] = streets_kit(there, there, str(there["kit"]))
+            renew(step, there, other)
+            return str(there["kit"])
+    return ""
 
 
 def stated_kit(step, record):

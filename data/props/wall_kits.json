@@ -821,6 +821,7 @@
 		},
 		"finish_mould": {
 			"people": "mannish",
+			"keeps_to_room": true,
 			"outside": "fornost_blind",
 			"dir": "mannish",
 			"base": "worked",

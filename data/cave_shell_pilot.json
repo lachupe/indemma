@@ -89,6 +89,12 @@
       "113261"
     ],
     "finished": [
+      "11680",
+      "11679",
+      "11678",
+      "11677",
+      "11698",
+      "11699",
       "101110",
       "15297",
       "15298",
@@ -609,6 +615,13 @@
       "height": 5.0,
       "bowl": 0.0,
       "why": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); wider than the Burrow, by the words: \"smooth walls and wide berth allow the passage of companies of orcs simultaneously\" (9415), \"Wide and smooth\" (9410). Undo: drop this row."
+    },
+    "the Tube": {
+      "rooms": ["11680", "11679", "11678", "11677", "11698", "11699"],
+      "width": 5.6,
+      "height": 5.0,
+      "bowl": 0.9,
+      "why": "MAPEDIT.1837 (the user, 2026-12-31: \"Ow, seems like all f this needs fixing\", on the review that found the Tube a 16 wide hall): a round pipe, by the words: \"a large, cylindrical tube... almost perfectly smooth and made of some metal\" (11679), \"about six feet in diameter\" (11698); wider than six feet so two can fight in it and the camera has room, the floor curved like the pipe. Undo: drop this row and the six from finish.finished."
     }
   },
   "passages": {
