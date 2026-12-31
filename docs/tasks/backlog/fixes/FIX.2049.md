@@ -52,3 +52,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Worker W7, 31 Dec
+
+Measured on main's baked world: 758 fronts and sides, 66 over 0.5 units between ground and model door or box; a list to look at, not proved faults. 31 are ways down (reach below ground by design), 5 are rock mouths (FIX.2331), 4 pictured village places showed no clear fault; the rest are not pictured. No cure built. Full list: storage/topics/bugfixing-1230/w7-doors.md.
