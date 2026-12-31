@@ -145,3 +145,7 @@ Decided (Bugfixing, 27 Dec): 12862 north keeps its gate, its own words name the 
 - source: storage/topics/bugfixing-1224b/review-independent-117.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Note 2026-12-31
+
+31 Dec: the missing bake half is on fix/old-branches-1231 @ 0ba1f83d75 (next bake, step 7s): any hidden face in a ring's gap gets the wall's run. Before the hand-over: proof on the shipped data that no run misses its window, since that now stops the bake. After the bake: pictures of the two places in w-old/findings.md.
