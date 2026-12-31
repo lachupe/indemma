@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://pgqmakdyqap2"
-path="res://.godot/imported/thermal-pool-rim.glb-9f7c41164e1da07dfbbbba786811ff19.scn"
+uid="uid://bst34p6iiti1c"
+path="res://.godot/imported/thermal-basin.glb-b9eb95a9cf1eea07a485dab05cb94d8f.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/fornost_round2/thermal-pool-rim.glb"
-dest_files=["res://.godot/imported/thermal-pool-rim.glb-9f7c41164e1da07dfbbbba786811ff19.scn"]
+source_file="res://assets/house_parts/fornost_baths/thermal-basin.glb"
+dest_files=["res://.godot/imported/thermal-basin.glb-b9eb95a9cf1eea07a485dab05cb94d8f.scn"]
 
 [params]
 

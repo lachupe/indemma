@@ -22370,10 +22370,10 @@
   },
   {
    "id": "prop.model_water",
-   "sees": "where a fountain or basin model holds water: the level and width of each pool, where water falls from lip to pool, and whether it lies still; the model itself has no painted water",
+   "sees": "where a fountain or basin model holds water: the level and width of each pool, where water falls from lip to pool, whether it lies still, and whether it is clear or has a tint of its own; the model itself has no painted water",
    "stage": "game runtime",
    "owner": "data/props/imported_pieces.json",
-   "record": "pieces.water (always there) and pieces.flowing_water (only while the room's words say the water runs): pools [level, radius], falls [lip level, lip radius, foot level, foot radius, strands, half width], still, in the model's local coordinates",
+   "record": "pieces.water (always there) and pieces.flowing_water (only while the room's words say the water runs): pools [level, radius], falls [lip level, lip radius, foot level, foot radius, strands, half width], still, clear (the bed shows through), tint [r, g, b], in the model's local coordinates",
    "readers": [
     "src/runtime/rooms/map_props.gd:kit_piece",
     "src/runtime/bodies/object_view.gd:build_fountain_water",

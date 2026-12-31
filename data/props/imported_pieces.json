@@ -16867,6 +16867,7 @@
 		"fornost_oil_pot": {"stand_in": "block", "path": "res://assets/house_parts/fornost_gatehouse/oil-pot-on-its-axis.glb", "width": 2.78, "depth": 2.2505, "height": 2.4925, "centre": false, "kit": "fornost-gatehouse-1231", "item": 1, "what": "a great iron oil pot that tips on its axis between two trestles, chained to a winch with cranks and a ratchet, in Above the Gate of Fornost (17857)"},
 		"fornost_barred_opening": {"stand_in": "block", "path": "res://assets/house_parts/fornost_gatehouse/barred-opening.glb", "width": 2.54, "depth": 1.3581, "height": 0.1699, "centre": false, "kit": "fornost-gatehouse-1231", "item": 2, "what": "a barred opening in the floor within a curb of dressed stone, in Above the Gate of Fornost (17857)"},
 		"fornost_passage_below": {"stand_in": "block", "path": "res://assets/house_parts/fornost_gatehouse/passage-below.glb", "width": 2.2, "depth": 1.0, "height": 0.024, "centre": false, "kit": "fornost-gatehouse-1231", "item": 3, "what": "the sheet at the bottom of the barred opening over the gate of Fornost: the cobbled passage between gate and portcullis seen from above by torchlight (17857)"},
+		"fornost_thermal_basin": {"stand_in": "block", "path": "res://assets/house_parts/fornost_baths/thermal-basin.glb", "width": 12.3904, "depth": 12.8671, "height": 0.4297, "centre": false, "kit": "fornost-baths-1231", "item": 1, "water": {"clear": true, "tint": [0.46, 0.39, 0.16], "pools": [[0.33, 5.6]]}, "what": "the round basin of dressed stone that nearly fills In the Pool of the Thermal Baths of Fornost (3915), sulphur-stained within, its warm yellowish water real water"},
 		"fornost_sanctuary_chandelier": {
 			"stand_in": "item",
 			"path": "res://assets/house_parts/fornost_landmarks/sanctuary-chandelier.glb",
@@ -17761,17 +17762,6 @@
 			"kit": "fornost-round2-1226",
 			"item": 9,
 			"what": "oak postal counter with pigeonhole letter-sorting rack and public writing desk for Post Office (3883)"
-		},
-		"fornost_thermal_pool_rim": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_round2/thermal-pool-rim.glb",
-			"width": 6.56,
-			"depth": 6.56,
-			"height": 0.22,
-			"centre": false,
-			"kit": "fornost-round2-1226",
-			"item": 10,
-			"what": "shallow octagonal dressed-stone thermal bath basin with warm pale-yellowish sulphur spring water for In the Pool (3915)"
 		},
 		"fornost_briefing_lectern": {
 			"stand_in": "block",

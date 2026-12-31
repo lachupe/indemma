@@ -9599,11 +9599,12 @@
 			]
 		},
 		"mume:10342579": {
+			"environment": "interior",
 			"curated": true,
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_thermal_pool_rim"], "anchor": "floor", "at": [0.0, 1.4], "facing": 0.0, "height": 0.22, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3915 In the Pool): \"warm water of this large, shallow pool... light-yellowish colour, and smells slightly of sulphur.\""}
+				{"prop": "rug", "pieces": ["fornost_thermal_basin"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.4297, "tint": "none", "evidence": "by hand: FIX.2476 (3915 In the Pool): \"You slide into the warm water of this large, shallow pool\"; \"It has a light-yellowish colour, and smells slightly of sulphur.\""}
 			],
-			"note": "Fornost F7: In the Pool (3915) shallow octagonal stone thermal bath basin clearing south entrance to 3914."
+			"note": "By hand, MAPEDIT.1843 (the user, 2026-12-31: \"also, the pool, is it really under the open air, no roof?\"): In the Pool (3915) lies inside the Thermal Baths, behind their reception area (3914, roofed); \"The warm water and the moist air\" is air kept in. Roofed and indoors; the basin fills the room, its step at the south side to 3914."
 		},
 		"mume:15122684": {
 			"materials": {

@@ -37355,6 +37355,13 @@
 			"note": "What stands over the gate of Fornost (17857): the oil pot on its axis (FIX.2476) and the barred opening with the picture of the passage below (MAPEDIT.1842; the picture by tools/blender/gate_glimpse.py)"
 		},
 		{
+			"id": "fornost-baths-1231",
+			"source": "in-house (tools/house_lab/fornost_baths.py)",
+			"license": "project",
+			"imported": "assets/house_parts/fornost_baths",
+			"note": "The stone basin of the Thermal Baths of Fornost (3915), worn in the house kit's scanned materials; its water is drawn by the game (FIX.2476)"
+		},
+		{
 			"id": "textured-props-1230",
 			"source": "in-house (tools/house_lab/textured_props.py)",
 			"license": "project",

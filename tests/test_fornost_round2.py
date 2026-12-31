@@ -264,7 +264,7 @@ class FornostRound2Test(unittest.TestCase):
             "3892": ({"statue"}, ["fornost_valar_temple_statue"] * 4),
             "3884": (set(), ["fornost_council_table"]),
             "3883": (set(), ["fornost_post_counter"]),
-            "3915": (set(), ["fornost_thermal_pool_rim"]),
+            "3915": (set(), ["fornost_thermal_basin"]),
             "3855": (set(), ["fornost_passage_flank", "fornost_passage_flank", "fornost_wall_bronze_plaque", "fornost_overhead_machicolations"]),
         }
         for rid, (sups, pieces) in expected.items():
@@ -299,8 +299,6 @@ class FornostRound2Test(unittest.TestCase):
                 self.assertLessEqual(abs(y) + d_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
                 if rid == "3892":
                     self.assertGreater(math.hypot(x, y), 4.0, item)
-                if rid == "3915":
-                    self.assertLess(item["height"], 0.25, item)
 
     def test_f8_bare_civic_and_library_spaces(self):
         from tools.house_lab import rivendell_landmarks
