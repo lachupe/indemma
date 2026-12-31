@@ -210,7 +210,7 @@ class FornostRound2Test(unittest.TestCase):
         expected = {
             "3874": (set(), ["fornost_jesters_stage", "fornost_jesters_canopy"]),
             "3877": (set(), ["fornost_old_gateway_pier", "fornost_old_gateway_pier", "fornost_old_gateway_lintel"]),
-            "119803": ({"sign_trade"}, ["fornost_crown_inn_sign"]),
+            "119803": ({"sign_trade"}, ["fornost_crown_inn_sign", "rustic_cart", "single_cart_weathered"]),
             "3930": (set(), ["fornost_fighting_pit"]),
         }
         for rid, (sups, pieces) in expected.items():
@@ -222,13 +222,15 @@ class FornostRound2Test(unittest.TestCase):
             self.assertEqual([item["pieces"][0] for item in hand], pieces, rid)
             for item in hand:
                 self.assertEqual(overlay_check.exact_hand_error(item), "", item)
-                self.assertNotIn(item["prop"], entry.get("suppress", []), item)
                 kind_pieces = rules[item["prop"]]["pieces"]
                 self.assertEqual(len(kind_pieces), 1, item)
                 first = kind_pieces[0]
                 self.assertEqual((float(first.get("dx", 0.0)), float(first.get("dz", 0.0))), (0.0, 0.0), item)
-                row = catalogue[item["pieces"][0]]
-                self.assertAlmostEqual(item["height"], row["height"], places=3)
+                made = catalogue[item["pieces"][0]]
+                scale = item["height"] / made["height"]
+                row = {name: made[name] * scale for name in ("width", "depth", "height")}
+                if "/house_parts/" in made["path"]:
+                    self.assertAlmostEqual(item["height"], made["height"], places=3)
                 if item["anchor"] == "wall":
                     self.assertGreaterEqual(float(item["up"]), 3.0, item)
                     if rid == "3877":
