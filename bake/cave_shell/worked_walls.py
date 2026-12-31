@@ -30,7 +30,7 @@ def doorways(f):
     framed = fields.framed_by_side(f.place)
     out = []
     heights = dict(f.crowns)
-    for k, step, other, _radius, (x, y) in fields.level_ways(f.place, f.storey):
+    for k, step, other, _radius, (x, y) in f.open_ways():
         window = fields.window_of(framed, k, step, other)
         if window is None:
             continue
@@ -87,6 +87,7 @@ def roofs(f, tall, crowns):
     vaults, reserves = {}, {}
     ways, framed = fields.level_ways(f.place, f.storey), fields.framed_by_side(f.place)
     at = {r.id: i for i, r in enumerate(f.members)}
+    shown = {r.id: {(step, None if other is None else other.id) for k, step, other, *_ in f.open_ways() if k == r.id} for r in f.worked}
     for r in f.worked:
         i, (cx, cy), (hx, hy) = at[r.id], r.centre, r.half
         mine = [row for row in ways if row[0] == r.id]
@@ -102,7 +103,7 @@ def roofs(f, tall, crowns):
                 else r.way_frame.shape(float(window.get("height") or 0.0)) + worked_vaults.HEAD_OVER
             box = (*sorted((cx, x + step[0] * worked.WALL)), y - half, y + half) if step[0] else (x - half, x + half, *sorted((cy, y + step[1] * worked.WALL)))
             box = (box[0], box[2], box[1], box[3])
-            if height > tall[i]:
+            if height > tall[i] and (step, None if other is None else other.id) in shown[r.id]:
                 reserves.setdefault(i, []).append(worked_vaults.Reserve(box, 1 if step[0] else 0, min(height, crowns[i])))
     return worked_vaults.Roofs(tall, vaults, reserves)
 
@@ -130,6 +131,19 @@ def runs(f, room, step):
     solid = (f(before, at) < 0.0) & (f(behind, at) > 0.0) if step[0] else (f(at, before) < 0.0) & (f(at, behind) > 0.0)
     edges = np.flatnonzero(np.diff(np.concatenate([[False], solid, [False]]).astype(int)))
     return [(max(at[a] - SCAN / 2.0, lo), min(at[b - 1] + SCAN / 2.0, hi)) for a, b in zip(edges[::2], edges[1::2], strict=True)]
+
+
+def beside_ways(f, room, step, spans):
+    """The stretches `spans` of a wall without those the level ways across it take, one the field has not cut too: the bays stand the same in both."""
+    a, framed, taken = 1 if step[0] else 0, fields.framed_by_side(f.place), []
+    for k, way, other, radius, at in fields.level_ways(f.place, f.storey):
+        if k == room.id and way == step:
+            window = fields.window_of(framed, k, step, other)
+            half = radius if window is None else room.way_frame.shape(float(window["width"])) / 2.0 + worked.RETURN
+            taken.append((at[a] - half, at[a] + half))
+    for one in taken:
+        spans = [span for lo, hi in spans for span in gaps(lo, hi, [one])]
+    return spans
 
 
 def stations(length):
@@ -233,7 +247,7 @@ def wall_faces(f, tall_of):
     for r in f.whole:
         spring = tall_of(r)
         standing = {step: runs(f, r, step) for step in SIDES}
-        piers, own, left = bays(f, r, spring, standing)
+        piers, own, left = bays(f, r, spring, {step: beside_ways(f, r, step, spans) for step, spans in standing.items()})
         ribs += own
         amiss += left
         for step in SIDES:

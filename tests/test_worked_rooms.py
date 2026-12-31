@@ -8,7 +8,7 @@ import unittest
 
 import numpy as np
 
-from bake.cave_shell import checks, mesh, tone, worked, worked_doors, worked_vaults, worked_walls
+from bake.cave_shell import checks, mesh, secrets, tone, worked, worked_doors, worked_vaults, worked_walls
 from bake.cave_shell import rooms as R
 from bake.cave_shell.field import StoreyField
 from tests.test_cave_shell import place, room
@@ -293,6 +293,49 @@ class WorkedRooms(unittest.TestCase):
         self.assertEqual([tone.floor_surface_of(made(1, 10, 10, laid=laid)) for laid in ("planks", "earth", "marble", "tiles", "")],
                          ["wood", "earth", "marble", "hewn", "hewn"])
         self.assertEqual([tone.floor_held(made(1, 10, 10, laid=laid)) for laid in ("marble", "tiles", "flagstones")], ["", "tiles", "flagstones"])
+
+    def shut_ways(self):
+        for work, owner, framed, size in itertools.product(("", worked_walls.DECORATED), ("worked", "rough"), (True, False), (None, (0.5, 0.5))):
+            def rooms(work=work, owner=owner, size=size):
+                return place([made(1, 10, 10, work=work, size=size), made(2, 10.75 if size else 11, 10, owner)])
+            p = rooms()
+            if framed:
+                door(p, "1", "2", "east", 2.0, 3.4, 0.15, upright=True)
+            p.secrets = [("1", R.STEP["east"], "east", "2"), ("2", R.STEP["west"], "west", "1")]
+            yield (work, owner, framed, size), rooms(), p
+
+    def test_a_way_not_found_yet_leaves_no_trace_in_the_wall_of_a_worked_room(self):
+        for case, plain, p in self.shut_ways():
+            f, parts = built(p)
+            self.assertEqual(checks.check(f, mesh.plan_of(f)[7])[0]["rib"], [], case)
+            self.assertEqual([len(found) for found in mesh.loose_edges(f, parts)], [0, 0], case)
+            if case[-1] and case[0]:
+                continue
+            tri, bare = faces(parts), faces(built(plain)[1])
+            (x, y), (hx, _hy) = p.rooms["1"].centre, p.rooms["1"].half
+            for along in np.linspace(-3.3, 3.3, 23):
+                for start, way in [((x + hx - 3.0, height, -(y + along)), (1.0, 0.0, 0.0)) for height in (0.1, 1.5, 3.0, 3.3)] + \
+                        [((x + hx - off, 1.0, -(y + along)), (0.0, 1.0, 0.0)) for off in (0.6, 1.5, 2.9)]:
+                    self.assertAlmostEqual(reach(tri, start, way), reach(bare, start, way), places=2, msg=str((case, start)))
+
+    def test_a_found_way_is_open_at_its_size_in_a_patch_that_meets_the_wall_round_it(self):
+        for case, _plain, p in self.shut_ways():
+            main = StoreyField(p, 0)
+            f, box, _far, _meets = secrets.field_of(p, "1", R.STEP["east"], "2", main)
+            old, new = faces(mesh.build(main)), faces(mesh.build(f))
+            (x, y), (hx, _hy) = p.rooms["1"].centre, p.rooms["1"].half
+            if case[2]:
+                for side in (-1.0, 1.0):
+                    self.assertAlmostEqual(reach(new, (x + hx - 0.4, 1.5, -y), (0.0, 0.0, side)), 1.0, delta=0.05)
+                self.assertAlmostEqual(reach(new, (x + hx - 0.4, 1.0, -y), (0.0, 1.0, 0.0)), 2.4, delta=0.05)
+            for along in (box[1] + 0.2, box[3] - 0.2):
+                if abs(along - y) < p.rooms["1"].half[1] - 0.6:
+                    for height in (0.1, 1.5, 3.2):
+                        start = (x + hx - 3.0, height, -along)
+                        self.assertAlmostEqual(reach(new, start, (1.0, 0.0, 0.0)), reach(old, start, (1.0, 0.0, 0.0)), places=2, msg=str((case, along, height)))
+            for along in np.linspace(-3.0, 3.0, 7):
+                start = (box[0] + 0.1, 1.0, -(y + along))
+                self.assertAlmostEqual(reach(new, start, (0.0, 1.0, 0.0)), reach(old, start, (0.0, 1.0, 0.0)), places=2, msg=str((case, along)))
 
     def test_no_room_is_worked_unless_it_is_given_the_form(self):
         for owner in ("natural", "rough", "finished"):

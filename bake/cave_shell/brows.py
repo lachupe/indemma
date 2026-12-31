@@ -51,7 +51,7 @@ class Laid(NamedTuple):
 def cuts(f, tall, over=None):
     """[Cut] of the storey, `tall` its rooms' heights: each open level way's mouth whose passage is more than WELL_BELOW (WORKED_BELOW in worked stone) lower than the room
     and which stands on the field's plan with its crossing. A framed one's mouth is its band's face, a bare one's where the room's own hollow
-    begins or the neck behind it (open_between()); a hidden way (Place.secrets) has none, nor has a mouth no rock closes on both sides. Where
+    begins or the neck behind it (open_between()); a hidden way (Place.secrets) has none but where a room of worked stone has it cut, nor has a mouth no rock closes on both sides. Where
     a kept way up or down cuts the rock beside it open (field.collars()), that second hollow between the two rooms is a mouth too (beside()),
     if the room across is the lower. A mouth the opening of a way up lies across has none either (pierced()). If the room across is not lower, that hollow keeps the room's own roof, and a passage that runs round into it (reached())
     is not closed: its roof comes down to the frame's crown without a brow (mesh.crowned()). `over`(room, x, y): how high a room's roof stands at a
@@ -59,10 +59,12 @@ def cuts(f, tall, over=None):
     at = {r.id: i for i, r in enumerate(f.members)}
     framed = fields.framed_by_side(f.place)
     hidden = {(room, tuple(way), str(other)) for room, way, _word, other in f.place.secrets}
+    found = {(r.id, tuple(way), str(other)) for r, way, _word, other in f.cuts
+             if any(worked.is_worked(f.place.rooms[one]) for one in (r.id, str(other)) if one in f.place.rooms)} if hidden else set()
     crowned = [(((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0), (box, height)) for box, height in f.crowns]
     out = []
     for k, step, other, _radius, (x, y) in fields.level_ways(f.place, f.storey):
-        if other is not None and (k, step, other.id) in hidden:
+        if other is not None and (k, step, other.id) in hidden - found:
             continue
         r, i = f.place.rooms[k], at[k]
         j = at.get(other.id, -1) if other is not None else -1
@@ -112,14 +114,15 @@ def mouth(f, r, step, x, y, window, j):
 
 
 def solid_at(f, px, py):
-    """The field at plan points as the plan mesh draws it (mesh.plan_of(), outline.drawn()), its hidden ways uncut, as the tiles have it. The
+    """The field at plan points as the plan mesh draws it (mesh.plan_of(), outline.drawn()), its hidden ways uncut, as the tiles have it, but beside rooms of worked stone. The
     mouths are read off the rock that is built: a sliver too thin for the plan's grid parts no mouth in two. In the walls of worked stone the
     mesh has the field's own corners (worked.cornered()), so there the field itself is read."""
     xs, ys = f.grid()
-    drawn = outline.drawn(lambda x, y: f.distance(x, y, False), (xs[0], ys[0]), fields.GRID, px, py)
-    if not any(worked.is_worked(r) for r in f.members):
+    beside = any(worked.is_worked(r) for r in f.members)
+    drawn = outline.drawn(lambda x, y: f.distance(x, y, beside), (xs[0], ys[0]), fields.GRID, px, py)
+    if not beside:
         return drawn
-    return np.where(np.abs(f.worked_off(px, py)) <= fields.RIB_HALF + SCAN, f.distance(px, py, False), drawn)
+    return np.where(np.abs(f.worked_off(px, py)) <= fields.RIB_HALF + SCAN, f.distance(px, py, True), drawn)
 
 
 def hollows(f, cut, reach):

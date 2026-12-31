@@ -28,7 +28,7 @@ FACES = (*WALL_PARTS, "floor", "ceiling")
 
 
 def is_worked(room):
-    return room.form == FORM
+    return room.owner == FORM
 
 
 def told_narrow(room):
@@ -64,6 +64,14 @@ def openings_of(rooms, ways, window_at, out, origin):
             half = radius if window is None else room.way_frame.shape(float(window["width"])) / 2.0
             found.append(boxed(opening(room, step, half, at, out), step, origin))
     return found
+
+
+def short_of(box, axis, at, sign):
+    """`box` no further along `axis` than `at` on the side `sign` leads to; None where nothing of it is left."""
+    out = list(box)
+    end = axis + 2 if sign > 0 else axis
+    out[end] = min(out[end], at) if sign > 0 else max(out[end], at)
+    return tuple(out) if out[axis] < out[axis + 2] else None
 
 
 def past(cells, x, y):
@@ -153,12 +161,13 @@ def returns(spans, lo, hi, origin):
     return out
 
 
-def standing_out(necks, rooms, origin):
+def standing_out(necks, rooms, origin, shut=()):
     """([[(x0, y0, x1, y1)]] a row a neck (field.necks()): the stretches of its band that stand out of the wall of the rooms that keep their size
-    (returns()), [(x, y)]: every corner their walls, openings and returns have)."""
+    (returns()), [(x, y)]: every corner their walls, openings and returns have), but for those of the windows round the points `shut`."""
     boxes, corners = [], [(cx + a * (hx - WALL), cy + b * (hy - WALL)) for r in rooms for (cx, cy), (hx, hy) in [(r.centre, r.half)]
                           for a in (-1, 1) for b in (-1, 1)]
-    for (x0, y0, x1, y1), windows, half in necks:
+    for (x0, y0, x1, y1), held, half in necks:
+        windows = [w for w in held if not any(w[0] < x < w[2] and w[1] < y < w[3] for x, y in shut)]
         a = 1 if x0 == x1 else 0
         line, (lo, hi) = (x0, y0)[1 - a], sorted(((x0, y0)[a], (x1, y1)[a]))
         spans = returns([(w[a], w[a + 2]) for w in windows], lo, hi, origin[a])
