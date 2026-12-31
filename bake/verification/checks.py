@@ -61,7 +61,7 @@ STAGES = {
         "fine_file", "doors", "surface_floors", "pits", "held", "straight_faces", "open_sides", "mouth_land", "water_verdict",
         "planes_tiles", "canyon_exits", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage", "deck_headroom", "aloft_decks",
         "gem_thresholds", "house_faults", "house_pads", "dry_plates_sea", "gem_rims", "landmarks", "edge_table", "side_letters", "footprint_levels",
-        "way_in_words", "water_spikes", "places", "storey_seats")),
+        "way_in_words", "water_spikes", "rim_level", "places", "storey_seats")),
     SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "bridge_water", "secret_faces", "art_walls", "own_walls", "side_rows", "support")),
     CAVES: Stage("7ky", "verify_caves_verdict", "verify.caves", ("masonry",)),
     PIECES: Stage("8y", "verify_pieces_verdict", "verify.pieces", ("ground_ways", "layout_pieces", "way_records", "way_sides", "hand_receipts", "door_parts", "standing_houses")),
@@ -1061,6 +1061,19 @@ def verify_water_spikes(w, expect):
     expect.count("water_spikes", len(found), told("water points a step over the water they run into", found))
 
 
+def verify_rim_level(w, expect):
+    """The points the rim rule held (planes_faces.json rim_level, FIX.1455) on the land as shipped: moved ones are counted, a dry pit
+    among them fails."""
+    from bake.planes import rim_level
+    held_points = w.planes_faces().get("rim_level")
+    if held_points is None:
+        expect.note("rim_level", "rim_level: not checked, no record of the points the rim rule held: nothing is proven")
+        return
+    moved, pits = rim_level.judge(held_points, w.fine(), w.wet())
+    expect.count("rim_moved", sum(n for _side, n in moved), told("sides with points the rim rule held that a later pass moved", moved))
+    expect(not pits, told("no dry pit at a point the rim rule held", pits), "rim_level", len(pits))
+
+
 EDGE_FILE, WAY_FILE = "edges.json.gz", way_records.NAME
 SHIPPED = (
     ("way_records", (WAY_FILE, EDGE_FILE, "heights.json", "water.json"), verify_way_records), ("way_sides", (WAY_FILE, EDGE_FILE, "cave_shell.bin"), verify_way_sides),
@@ -1071,7 +1084,7 @@ SHIPPED = (
     ("side_rows", ("side_pieces.bin", EDGE_FILE), verify_side_rows), ("door_parts", (WAY_FILE,), verify_door_parts),
     ("art_walls", ("side_pieces.bin", EDGE_FILE), verify_art_walls), ("own_walls", ("side_pieces.bin", EDGE_FILE), verify_own_walls),
     ("masonry", ("cave_shell.bin", EDGE_FILE), verify_masonry), ("way_in_words", ("mouth_seats.json", EDGE_FILE), verify_way_in_words),
-    ("water_spikes", ("water_sheet.bin", "water.json"), verify_water_spikes))
+    ("water_spikes", ("water_sheet.bin", "water.json"), verify_water_spikes), ("rim_level", ("planes_faces.json",), verify_rim_level))
 
 
 def verify_gem_thresholds(folder, expect):

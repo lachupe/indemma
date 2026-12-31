@@ -546,7 +546,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         parts[name] = round(now - lapped, 1)
         cpu.lap(name)
         lapped = now
-    from bake.planes import planes_faces as pf, planes_region, tile_laying
+    from bake.planes import planes_faces as pf, planes_region, rim_level, tile_laying
     from bake.planes.planes_context import PlanesContext
     pc = PlanesContext(world, map_path)
     # the sea the tiles and the word cliffs keep off (planes_faces.load_sea()): this bake's own, from the classes it wrote, never a
@@ -648,6 +648,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     canyon_walls = landform_field.canyon_pairs(land)     # FEAT.227 R2: the canyons' walls, the same (rim, member, depth)
     pc.hill_exclusions.update({frozenset((i, j)): why for i, j, why in landform_field.hill_boundaries(land) if why})
     pc.hand_slopes.update(side_hand.slopes(side_hand.hand_sides(hand_layer_files.OVERLAYS)))
+    pc.rim_sides.update(side_hand.rim_sides(hand_layer_files.OVERLAYS))
     pc.abrupt_faces.update(abrupt_face.hill_faces(land, pc.hand_slopes))
     pc.abrupt_faces.update(abrupt_face.canyon_faces(land.canyons, canyon_walls))      # (inside a member's cell too: its walls stand there)
     pc.canyons[:] = land.canyons
@@ -717,7 +718,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     lap("tiles, their land and keys read")
     pieces = constraint_pieces.window_pieces() if len(kept.reuse) < len(tiles) else None
     lap("window constraints read")
-    held_faces = []
+    held_faces, rim_records = [], []
     ahead = None
 
     def solve(k):
@@ -777,6 +778,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         game = res["game"]
         rooms_seen.update(game["rooms"])
         abrupt_face.census(game["side_kinds"], game["reg_ids"], pc.abrupt_faces, abrupt_sides)
+        rim_records.append(res.get("rim_level"))
         if res["held_faces"] is not None:
             held_faces.append(res["held_faces"])
         for states in (massif_states, cliff_sides, step_states):
@@ -784,6 +786,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         row.update(converged=rep["converged"], write=written[k], side_facts=rep.get("side_facts"), door_openings=rep.get("door_openings", 0), canyons=rep.get("canyons"),
                    crests=rep.get("crests"), front_stairs_unheld=rep.get("front_stairs_unheld") or [], cores_narrowed=rep.get("cores_narrowed"))
     ground = kept = made = None
+    report["rim_level"] = rim_level.gather(rim_records)
     report["abrupt_face_sides"] = abrupt_face.summary(abrupt_sides)
     report["canyons"] = abrupt_face.canyon_summary([row.get("canyons") for row in report["tiles"]])
     report["crests"] = abrupt_face.canyon_summary([row.get("crests") for row in report["tiles"]])
