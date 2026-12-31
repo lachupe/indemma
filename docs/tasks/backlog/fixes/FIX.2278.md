@@ -9,9 +9,9 @@ owner: "unassigned"
 verification: {}
 track: "Bugfixing"
 landed: "c6f6974a5cec 2026-12-31"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "80d5682e9d38", "verdict": "land", "check": ["test_family_parts.py"], "source": "storage/topics/bugfixing-1224b/review-independent-174.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "c6f6974a5cec 2026-12-31"}
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "96c9af9449", "verdict": "land", "check": ["test_family_parts.py"], "source": "<storage>/topics/bugfixing-1230/review-325.md", "landed": "c6f6974a5cec 2026-12-31", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: a review of what landed (205 commit(s) with changes after the judged 80d5682e9d38); the builder's name, to know the review is independent (ticket_review.py attribute FIX.2278 --session=NAME)"
+stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.2278 --session=NAME)"
 ---
 
 # FIX.2278 — House tools: far walls missing on a stepped building without a roof, hedge end shaded inside out, three lesser faults
@@ -65,3 +65,14 @@ Found by the House kit partner (proofreader slice 6); details in storage/topics/
 - check: test_family_parts.py
 - source: storage/topics/bugfixing-1224b/review-independent-174.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-31 · 96c9af9449 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 96c9af9449
+- verdict: land
+- check: test_family_parts.py
+- source: <storage>/topics/bugfixing-1230/review-325.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
