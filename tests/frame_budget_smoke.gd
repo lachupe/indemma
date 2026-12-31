@@ -127,13 +127,11 @@ func check_machine_memory(record: Dictionary) -> void:
 func check_top_owners() -> void:
 	var budget: FrameBudget = fresh()
 	for at: int in 20:
-		budget._noted[StringName("owner %d" % at)] = ((at * 7) % 20) * 1000
-	budget._spent[&"spent"] = 18500
+		budget.note(StringName("owner %d" % at), ((at * 7) % 20) * 1000)
+	budget.spent(&"spent", 18500)
 	var names: Array = budget.top_owners({"draw": 17500, "other": 0}).map(func(row: Array) -> String: return str(row[0]))
 	check(names == ["owner 17", "spent", "owner 14", "draw", "owner 11", "owner 8"], "the costliest owners of a frame, costliest first: %s" % [names])
-	budget._noted.clear()
-	budget._spent.clear()
-	check(budget.top_owners({}).is_empty(), "a frame nobody claimed has no owners")
+	check(fresh().top_owners({}).is_empty(), "a frame nobody claimed has no owners")
 
 func check_turns() -> void:
 	var turns := StreamTurns.new()

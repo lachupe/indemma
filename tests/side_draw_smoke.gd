@@ -573,7 +573,20 @@ func check_inside_only(draw: SideDraw, made: SidePieces, camera: Camera3D) -> vo
 	check(leaf.visible, "a door leaf in an inside-only doorway hung with the body inside shows")
 	draw.follow_inside("2")
 	check(not leaf.visible, "it hides with the wall outside the building, where the model is the door")
+	kept_answers(draw, leaf)
+	leaf.free()
+	made.inside_only = {}
+	draw.follow_inside("")
+	draw.release(tile)
+	draw.upload(tile)
+	check(((draw.built[tile] as Node3D).get_child(0) as Node3D).visible, "a kit wall not listed shows wherever the body is")
+
+func kept_answers(draw: SideDraw, leaf: Node3D) -> void:
+	var held: MapCatalogue = draw.catalogue
+	draw.catalogue = MapCatalogue.new()
+	draw.catalogue.layout = MapLayout.new(draw.catalogue)
 	draw.follow_inside("2")
+	check(leaf.has_meta(InsideOnly.ANSWER) and not leaf.visible, "a leaf keeps its answer while the body stands still")
 	InsideOnly.tag(leaf, PackedStringArray(["2"]))
 	draw.follow_inside("2")
 	check(leaf.visible, "a leaf given other rooms is asked again though the body stood still")
@@ -591,19 +604,14 @@ func check_inside_only(draw: SideDraw, made: SidePieces, camera: Camera3D) -> vo
 	draw.add_child(late)
 	draw.follow_inside("2")
 	check(not late.visible, "a leaf hung while the body stands still is asked too")
+	draw.follow_inside("1")
+	check(late.visible and not leaf.visible, "in another room every leaf is asked again")
 	late.free()
 	var place: InsideOnly.Place = draw.place_of("2")
-	check(place != null and draw.place_of("2") == place, "standing still in an unchanged map is the same place, so kept answers count")
-	check(draw.place_of("1") != place, "another room is another place")
-	place = draw.place_of("2")
+	check(place != null and draw.place_of("2") == place, "standing still in an unchanged map is one place")
 	draw.catalogue.room_table.revision += 1
-	check(draw.place_of("2") != place, "and so is the same room once the map changed")
-	leaf.free()
-	made.inside_only = {}
-	draw.follow_inside("")
-	draw.release(tile)
-	draw.upload(tile)
-	check(((draw.built[tile] as Node3D).get_child(0) as Node3D).visible, "a kit wall not listed shows wherever the body is")
+	check(draw.place_of("2") != place, "the same room of a changed map is another")
+	draw.catalogue = held
 
 func check_kit_looks() -> void:
 	var kits := SideKitDraw.new()

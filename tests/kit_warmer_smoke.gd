@@ -74,12 +74,12 @@ func draft_gems(reader: OrderReader) -> void:
 		return HouseKitCrown.warm_gems(gem_drafts, HouseKitCrown.gem_ids(), Time.get_ticks_usec()).is_empty())
 	check(ready, "the gem drafts, which the warmer steps beside its queues, are whole")
 	var warmer := KitWarmer.new()
-	var map := MapCatalogue.new()
-	warmer.follow(map, MapOverlay.new())
-	check(not warmer.gems_left.is_empty(), "a new map's gem drafts are still to do")
-	map.gem_drafts.merge(gem_drafts, true)
-	warmer.poll()
-	check(warmer.gems_left.is_empty(), "and are asked for no more once they are whole")
+	warmer.enabled = true
+	warmer.follow(map_with_gems(), MapOverlay.new())
+	check(warmer.gems_left.is_empty(), "a map whose gem drafts are whole leaves none to do")
+	warmer.gems_left = HouseKitCrown.gem_ids()
+	warmer.poll(-1, 0)
+	check(not HouseKitCrown.gem_ids().is_empty() and warmer.gems_left.is_empty(), "and one still listed is asked for no more once it is whole")
 	KitLoad.settle(false)
 	reader.done = false
 	reader.asked.clear()
