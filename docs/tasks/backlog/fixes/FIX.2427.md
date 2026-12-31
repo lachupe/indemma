@@ -12,11 +12,12 @@ topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "handed-over"
 branch: "fix/words-bake-1231"
 worktree: "mume3d-bf-words"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-words", "branch": "fix/words-bake-1231", "started": "2026-12-30T23:22:17Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "72c80daff2", "verdict": "land", "check": ["test_edges_door_look.py", "covered_side_leaf_smoke"], "source": "<storage>/topics/bugfixing-1230/review-324.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2427 — Path to the Inn: the hidden door east is drawn as a stone wall panel in a timber frame
@@ -55,3 +56,14 @@ Next action: Bugfixing
 ## Note 2026-12-30
 
 Still so on main (2026-12-30), not cured. Cause: the old_stone* wall kits in data/props/wall_kits.json say leaf: stone though the kit's own leaf is timber; bake/edges/door_look.py:425-430 gives a hidden door the material stone and way_sides.py:374 makes it a plain slab. 19 hidden ways of the kind. Decision (Bugfixing session, from the user's words 'why is this door out of stone'): once found, the door wears the kit's own timber leaf; before it is found nothing changes. Only hidden doors change, not the kits' other doors. Bake edge/door look: goes with a later bake, never a bake of its own.
+
+## Independent review 2026-12-31 · 72c80daff2 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 72c80daff2
+- verdict: land
+- check: test_edges_door_look.py, covered_side_leaf_smoke
+- source: <storage>/topics/bugfixing-1230/review-324.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
