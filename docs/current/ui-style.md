@@ -198,13 +198,15 @@ are at least 4 apart.
 ## 6. Click feedback
 
 6.1 **Under 100 ms something moves.** A press shows the pressed state at once (5.1). An action that sends to MUME
-then shows *pending* on the control itself: its words dim to `text_dim` and a 2 px `partial` line runs along its
-bottom edge until MUME answers or `PENDING_SECONDS` pass; the control is not pressable meanwhile. A click never flips
-a state by itself: the state changes when MUME says so.
+then shows that it waits on the control itself: the control dims (`HudStyle.HELD_ALPHA`) and a 2 px `partial` line runs along its
+bottom edge until the core says how that very command ended; the control is not pressable meanwhile. Hit, skills, doors, card
+verbs and Flee show the line only and stay pressable. A click never flips a state by itself: the state changes when MUME says so.
+`CommandButton` is the one helper ([A button follows its own command](hud-and-input.md#a-button-follows-its-own-command)).
 
 6.2 **The outcome is said beside the action** by `ActionReceipt`, one line, left of the button it reports on:
-done `good`, a quote `accent`, partial and unclear `partial`, refused MUME's own words in `warning`. It stays 4 s, or until the
-next action. Nothing is reported only in the Log.
+done `good`, a quote `accent`, partial and unclear `partial`, refused MUME's own words in `danger`, not sent `text_dim`. An end has its
+mark before the words (`CommandMark`): green check and red cross in a filled disc (MUME answered), grey cross and gold question
+mark in an open ring (it did not). It stays until the next action. Nothing is reported only in the Log.
 
 6.3 **A local action** (sort, filter, tab, tick, copy) takes effect in the same frame and needs no receipt; Copy
 flashes its button's words to "Copied" for 1.2 s.
@@ -428,7 +430,8 @@ The lines above the bottom bars (`ActionNotice`, `GroupCalls`) keep to the bars'
 13.2 **The lower right is one container** (`StatusCorner`): right-aligned, bottom-anchored, 8 from the screen's edges,
 rows 24 high with 4 between, one rule (4.5) between figures and modes; it reports its top and left so the action
 block and the side panels keep clear. Its rows keep their order and right edge whatever shows; a row that is hidden
-leaves no gap. The troubles' column grows upward from the figures to 12 under the minimap, then folds into "+N".
+leaves no gap. The troubles' column grows upward from the figures to 12 under the minimap, then folds into "+N"; good effects
+with a timer stand over the troubles while there is room (ADR 0609).
 
 13.3 **The avatar's bar is one component**: the good effects' row is a child of `UnitFrame`, sized by it; the frame
 is laid out once per layout and reports its height.
@@ -453,7 +456,7 @@ outline; over daylight sand (#c2b28c) `text` reads 7:1 at a 0.78-or-stronger gro
 words, the log 4.5:1; `text_dim` only where it reaches 4.5:1 (on 0.75 or more). Effects stay coloured words (no chips; the
 user, 2026-11-12), and all four C·R·S·W letters stay shown.
 
-13.4 Effects stay as ADR 0191 has them; a good effect and a trouble use the same icon size (20), ring and state
+13.4 Effects stay as ADR 0191 has them, with ADR 0609's timed rows; a good effect and a trouble use the same icon size (20), ring and state
 shapes (11.3) in both places.
 
 ## 14. Words
@@ -470,11 +473,11 @@ progress"; "·" joins two facts of one line, at most three.
 
 **Action states and the receipt** (FEAT.433, the dialogs review pages 4, 5, 8): one helper, `ActionReceipt`, a short
 line beside the action it reports on (left of Grab all in the loot foot, in give mode's strip, beside Buy and Sell
-ticked, in the inn's action foot). Pending is dim and disables the buttons it guards until an answer comes (or it is
-given up after `PENDING_SECONDS`, nothing resent); done is `good`; a quote (the inn's offer, a keeper's value) is
+ticked, in the inn's action foot). Pending is dim and disables the buttons it guards until its command or request ends (it has no
+clock of its own); done is `good`; a quote (the inn's offer, a keeper's value) is
 `accent` and never "done"; partial is `partial` and the window marks the rows it names ("left"); refused carries MUME's
-words in `warning`; unclear (the action may have gone through, its answer was not read) is `partial` and says what to
-check. In the trade windows the request, not `PENDING_SECONDS`, ends the pending state. An empty list is one short line with its frame hidden (`ActionReceipt.show_empty()`). A selection
+words in `danger`; not sent is `text_dim`; unclear (the action may have gone through, its answer was not read) is `partial` and says what to
+check. An empty list is one short line with its frame hidden (`ActionReceipt.show_empty()`). A selection
 stays as it was while its action is pending. tests/action_receipt_smoke.gd holds the rules.
 
 **Laid out by task** (FEAT.434, the dialogs review page 4; FIX.820): the inventory's doll always stands beside the

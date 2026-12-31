@@ -99,7 +99,7 @@ func _init(explorer_ports: Contexts) -> void:
 	add("whois", "#whois [NAME]: open People to look up a player, or look up NAME at once", func(args: String, _c: Dictionary) -> void:
 		whois_command(args), "Windows", "Whois")
 	add("comms", "#comms [CHANNEL|all|only CHANNEL|pin|transparent|border|title|ornament|times WHEN|settings]: bare, open or close Communications; CHANNEL (tell, group, room, tales, songs,"
-		+ " yells, prayers, watched) shows or hides its lines, all shows every channel, only CHANNEL that one alone;"
+		+ " yells, prayers, watched, system) shows or hides its lines, all shows every channel, only CHANNEL that one alone;"
 		+ " pin [on|off] keeps it on screen; transparent, border, title or ornament [on|off] is how it looks pinned;"
 		+ " times always|ctrl|never is when the lines show their time (ctrl: while Ctrl is held); settings opens its settings bar",
 		func(args: String, _c: Dictionary) -> void:
@@ -143,16 +143,20 @@ func _init(explorer_ports: Contexts) -> void:
 			engine.said.emit("#pointer: bind it to a held key (hold:Ctrl=#pointer)", true)
 		else:
 			input_controller.camera_controller.hold_pointer_free(holding), "Camera", "Free pointer")
-	add("edit", "#edit earlier|later|clear|word|backspace|copy|paste|page-up|page-down: edit the command line or scroll the transcript",
+	add("edit", "#edit earlier|later|search|clear|word|backspace|copy|paste|page-up|page-down: edit the command line, search the lines sent"
+		+ " or scroll the transcript",
 		func(args: String, _c: Dictionary) -> void:
 			if args.strip_edges() not in EDITS:
 				engine.said.emit("#edit: %s." % ", ".join(EDITS), true)
 				return
-			ports.ui.console.edit_command(args.strip_edges()), "Text", "Edit line")
+			if args.strip_edges() == "search":
+				ReverseSearch.press(ports.ui.viewport().gui_get_focus_owner())
+			else:
+				ports.ui.console.edit_command(args.strip_edges()), "Text", "Edit line")
 	add("complete", "#complete: complete the word being typed in the command line; in a prompt's name box, take the highlighted name", func(_a: String, _c: Dictionary) -> void:
 		if prompt.visible and prompt.pick.has_focus():
 			prompt.confirm_pick()
-		elif ports.ui.console.is_typing():
+		elif not ReverseSearch.accept(ports.ui.viewport().gui_get_focus_owner()) and ports.ui.console.is_typing():
 			ports.ui.console.complete(), "Text", "Complete")
 	add("cycle", "#cycle LIST: a #list's options on a key (Ctrl+L=#cycle view): a tap toggles the last two; with the"
 		+ " modifier held each tap steps, its release commits; typed, it toggles", cycle, "Things", "Cycle")
@@ -170,7 +174,7 @@ func _init(explorer_ports: Contexts) -> void:
 		if not why.is_empty():
 			engine.said.emit("#turn: " + why, true), "Camera", "Turn")
 	add("select", "#select [WORD]: what cards and dialogs show: the figure WORD names (the clicked one), examined, its details up; the target stays", select, "Things", "Select")
-	add("target", "#target WORD|next|prev|ally|friend|kind|label|a|b|c|clear: whom fight commands hit, and $target (Tab: next); a, b, c: the figure with that label", target, "Things", "Target")
+	add("target", "#target WORD|next|prev|ally|kind|label|a|b|c|clear: whom fight commands hit, and $target (Tab: next); a, b, c: the figure with that label", target, "Things", "Target")
 	add("assist", "#assist: assist the ally picked", func(_a: String, _c: Dictionary) -> void: input_controller.assist(), "Things", "Assist")
 	add("change", "#change mood|cast|alert|wimpy VALUE|next|prev|swap: a mode through the HUD (its word waits, faded, for MUME;"
 		+ " the fight's rules are asked as for a click); next and prev step along MUME's order; swap (mood and cast) goes"
@@ -261,7 +265,7 @@ func _init(explorer_ports: Contexts) -> void:
 	add("inspect", InspectCommand.ABOUT, func(args: String, _c: Dictionary) -> void: inspect(args), "Developer", "Inspect")
 	add("drive", GameHands.ABOUT, func(args: String, _c: Dictionary) -> void: hands.run_command(args), "Developer", "Drive")
 
-const EDITS: PackedStringArray = ["earlier", "later", "clear", "word", "backspace", "copy", "paste", "page-up", "page-down"]
+const EDITS: PackedStringArray = ["earlier", "later", "search", "clear", "word", "backspace", "copy", "paste", "page-up", "page-down"]
 var audio: AudioCommand
 var scripts := ClientScripts.new()
 var places := QuickPlaces.new()
@@ -1089,8 +1093,6 @@ func select(args: String, context: Dictionary) -> void:
 		input_controller.select_figure(id)
 	elif context.has("loot") or context.has("thing"):
 		card("", context)
-	elif context.has("fallen"):
-		examine(str(context["item"]), context)
 	else:
 		engine.said.emit("#select: no such figure here.", true)
 
@@ -1154,7 +1156,7 @@ func target(args: String, context: Dictionary) -> void:
 		engine.said.emit("#target: " + why, true)
 	_begin()
 
-const TARGET_WORDS: Array[String] = ["next", "prev", "previous", "ally", "friend", "kind", "label", "a", "b", "c", "clear"]
+const TARGET_WORDS: Array[String] = ["next", "prev", "previous", "ally", "kind", "label", "a", "b", "c", "clear"]
 
 func label_figure(args: String, context: Dictionary) -> void:
 	var id: int = figure_of(args, context)
@@ -1170,8 +1172,9 @@ func label_figure(args: String, context: Dictionary) -> void:
 		return
 	if targets.aim_held(id):
 		return
-	if session_controller.sink.send(line):
-		targets.label_asked(line, id)
+	var press: CommandPress = CommandPress.during(session_controller.sink.send.bind(line), "label")
+	if press.went:
+		targets.label_asked(line, press, id)
 
 ## #card [WORD]: the card of the clicked thing, or of the figure WORD names.
 func card(args: String, context: Dictionary) -> void:
@@ -1185,15 +1188,15 @@ func card(args: String, context: Dictionary) -> void:
 	else:
 		engine.said.emit("#card: nothing to show a card of here.", true)
 
-## #examine [WORD]: a figure (the clicked one, or WORD's) opens its details dialog; anything else is `examine <WORD>`
-## sent as the player's own command (echoed, its reply in the Log like a typed one), for the clicked thing of the room
-## ($item: a loot picture's, a chest's or a corpse's word) or the WORD given.
 func examine(args: String, context: Dictionary) -> void:
 	var word: String = args.strip_edges()
 	var id: int = -1 if (context.has("item") and word == str(context["item"])) else figure_of(word, context)
 	if id >= 0:
 		if not thing_card.examine_dialog(id):
 			engine.said.emit("#examine: no such figure here.", true)
+		return
+	if word.is_empty() and on_marker(context):
+		ground_loot.open()
 		return
 	if word.is_empty():
 		engine.said.emit("#examine: nothing to examine here.", true)
@@ -1320,7 +1323,7 @@ func right_click(point: Vector2) -> bool:
 	if looking:
 		context["crosshair"] = true
 	var on: String = thing_at(point, looking, context)
-	if on not in ["mob", "player", "door"] and not (on == "item" and not str(context.get("item", "")).is_empty()):
+	if on not in ["mob", "player", "door"] and not (on == "item" and (on_marker(context) or not str(context.get("item", "")).is_empty())):
 		return false
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_RIGHT
@@ -1331,6 +1334,9 @@ func right_click(point: Vector2) -> bool:
 	ports.ui.viewport().gui_release_focus()
 	run_bound(str(bound[1]), context)
 	return true
+
+static func on_marker(context: Dictionary) -> bool:
+	return context.has("loot") and TypedRead.dict(context, "loot").is_empty()
 
 func thing_press(thing_index: int, press: InputEventMouseButton) -> bool:
 	var word: String = ""
@@ -1343,13 +1349,6 @@ func thing_press(thing_index: int, press: InputEventMouseButton) -> bool:
 			if word.is_empty():
 				word = InfoBar.thing_name(obj)
 	return item_press({"point": ports.ui.viewport().get_mouse_position(), "thing": thing_index, "item": word}, press)
-
-func ground_press(thing_index: int, press: InputEventMouseButton) -> bool:
-	for row: Dictionary in ground_loot.view.rows:
-		if not TypedRead.flag(row, "own_model") and TypedRead.arr(row, "indices").has(thing_index):
-			var target: String = str(row.get("target", ""))
-			return item_press({"point": ports.ui.viewport().get_mouse_position(), "item": target, "loot": row}, press)
-	return thing_press(thing_index, press)
 
 func item_press(context: Dictionary, press: InputEventMouseButton) -> bool:
 	for input: String in [InputBindings.of_mouse(press, "item"), InputBindings.of_mouse(press)]:
@@ -1422,39 +1421,54 @@ func object_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 	var figure: int = ports.session.occupants.figure_at(point, camera) if camera != null else -1
 	if figure >= 0 and not looking and own_figure_nearer(figure, point, camera):
 		return OWN_FIGURE
-	if figure >= 0:
+	var thing: Dictionary = thing_under(point, camera)
+	if figure >= 0 and figure_over(figure, thing, point, camera):
 		var who: Dictionary = ports.session.room_chars.occupants.get(figure, {})
 		var kind: String = "player" if RoomChars.is_player(who) else "mob"
 		context[kind] = ports.session.room_chars.exact_for(figure)
 		context["figure"] = figure
 		return kind
-	var loot: Dictionary = ground_loot.loot_at(point)
-	if camera != null and not looking and not loot.has("row") and own_figure_at(point, camera):
+	if camera != null and not looking and not thing.get("pictured", false) and own_figure_at(point, camera):
 		return OWN_FIGURE
+	if thing.is_empty():
+		return ""
+	var found: Dictionary = thing["context"]
+	context.merge(found, true)
+	return str(thing["kind"])
+
+func figure_over(figure: int, thing: Dictionary, point: Vector2, camera: Camera3D) -> bool:
+	if thing.is_empty():
+		return true
+	var view: Node3D = ports.session.occupants.view_of(figure)
+	var spot: Vector3 = thing.get("at", Vector3.ZERO)
+	var behind: bool = FigurePick.stands_behind(view, spot, camera)
+	var who: Dictionary = ports.session.room_chars.occupants.get(figure, {})
+	var foe: bool = ports.session.gate.in_fight_self() and RoomChars.is_foe(who)
+	var seen_through: bool = thing.get("seen_through", false)
+	if FigurePick.score(view, point, camera, FigurePick.BODY_REACH) < 1.0:
+		return foe or not behind or seen_through
+	return foe and not behind and thing.get("kind", "") == "door"
+
+func takes_figure(figure: int, point: Vector2) -> bool:
+	var context: Dictionary = {}
+	object_at(point, false, context)
+	return context.get("figure", -1) == figure
+
+func thing_under(point: Vector2, camera: Camera3D) -> Dictionary:
+	var loot: Dictionary = ground_loot.loot_at(point)
 	if not loot.is_empty():
 		var row: Dictionary = loot.get("row", {})
-		context["item"] = str(row.get("target", ""))
-		context["loot"] = row
-		return "item"
-	var thing: int = thing_card.container_at(point)
-	if thing >= 0:
-		context["item"] = str(thing_card.containers.contents.call("target_for", thing)) if thing_card.containers != null else ""
-		context["thing"] = thing
-		return "item"
-	var fallen: Dictionary = thing_card.fallen_at(point)
-	if not fallen.is_empty():
-		context["item"] = str(fallen["word"])
-		context["fallen"] = str(fallen["title"])
-		return "item"
+		var drawn: Node3D = loot.get("icon", loot.get("node"))
+		return {"kind": "item", "at": drawn.global_position, "pictured": loot.has("row"), "context": {"item": str(row.get("target", "")), "loot": row}}
+	var held: int = thing_card.container_at(point)
+	if held >= 0:
+		var containers: ThingCard.ContainerViewScript = thing_card.containers
+		return {"kind": "item", "at": containers.node_of(held).global_position, "context": {"item": containers.target_of(held), "thing": held}}
 	var door: Dictionary = door_at(point, camera)
 	if not door.is_empty():
-		context["door"] = DoorRow.word_of(door)
-		context["dir"] = str(door["dir"])
-		return "door"
-	return ""
+		return {"kind": "door", "at": door["at"], "seen_through": door["seen_through"], "context": {"door": DoorRow.word_of(door), "dir": str(door["dir"])}}
+	return {}
 
-## The door of the body's room (the door row's doors: the ones the client may name) drawn under `point`: {dir, name, ...}
-## or {}. A door is hit where its leaf's or doorway's box, as the camera sees it, holds the point.
 func door_at(point: Vector2, camera: Camera3D) -> Dictionary:
 	if camera == null or ports.ui.hud == null or ports.ui.hud.doors == null:
 		return {}
@@ -1463,12 +1477,12 @@ func door_at(point: Vector2, camera: Camera3D) -> Dictionary:
 	if view == null:
 		return {}
 	for one: Dictionary in ports.ui.hud.doors.doors():
-		for part: MeshInstance3D in WayLid.door_parts(view, str(one["dir"])):
+		var parts: Array[MeshInstance3D] = WayLid.door_parts(view, str(one["dir"]))
+		for part: MeshInstance3D in parts:
 			if box_on_screen(part, camera).has_point(point):
-				return one
+				return one.merged({"at": part.global_transform * part.get_aabb().get_center(), "seen_through": parts.any(PieceSurfaces.seen_through)})
 	return {}
 
-## The screen rectangle a mesh's box covers, grown a little so that a thin leaf can be hit.
 static func box_on_screen(part: MeshInstance3D, camera: Camera3D) -> Rect2:
 	var box: AABB = part.get_aabb()
 	var rect := Rect2()
@@ -1482,11 +1496,9 @@ static func box_on_screen(part: MeshInstance3D, camera: Camera3D) -> Rect2:
 		first = false
 	return rect.grow(6.0) if not first else Rect2()
 
-## Whether the player's own figure is under `point` (FigurePick.score()), as narrowly as its body: OWN_REACH.
-const OWN_REACH: float = 16.0
 func own_figure_at(point: Vector2, camera: Camera3D) -> bool:
 	var own: Node3D = ports.body.actor
-	return own != null and FigurePick.score(own, point, camera, OWN_REACH) < 1.0
+	return own != null and FigurePick.score(own, point, camera, FigurePick.BODY_REACH) < 1.0
 
 func own_figure_nearer(other: int, point: Vector2, camera: Camera3D) -> bool:
 	if ports.session.gate.in_fight_self() or not own_figure_at(point, camera):

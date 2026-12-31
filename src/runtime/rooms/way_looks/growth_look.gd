@@ -47,7 +47,7 @@ static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: in
 		var pool: Array[String] = THORN_PIECES if bool(look["thorny"]) else LEAF_PIECES
 		var high: float = maxf(height, 1.9)
 		# In a shade away from the band's, so the leaf does not run on as the hedge either side.
-		var shade: int = band_shades(view, side)[0]
+		var shade: int = band_shades(WayLookSide.of(view, holder, side))[0]
 		# Up to 3.4 times its width's height: the rustic bushes' masses (NatureKit.HEDGE_MASSES) are lower for their length than
 		# the Kenney crowns were, and a leaf stands its full height (at least 1.9) all the same.
 		hang_growth_leaves(view, holder, turn, width, high, LEAF_FACE, LEAF_DEPTH, side, high, pool, 3.4,
@@ -74,10 +74,11 @@ static func look_of(leaf: Dictionary) -> Dictionary:
 static func hang_screen_leaves(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, tall: float, thorny: bool,
 		gap: float = GAP) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = (view.edge_key(side) + ":screen").hash()
-	var wooded: bool = view.terrain == "FOREST"
+	var seen: WayLookSide = WayLookSide.of(view, holder, side)
+	rng.seed = (seen.edge + ":screen").hash()
+	var wooded: bool = seen.terrain == "FOREST"
 	var pool: Array = GrowthBarrier.CORE_POOL["thicket" if thorny or not wooded else "forest"]
-	var shade: int = band_shades(view, side)[0]
+	var shade: int = band_shades(seen)[0]
 	var stem: Mesh = GrowthStems.mesh("stem", rng.randi() % GrowthStems.VARIANTS)
 	var stem_material: ShaderMaterial = view.shaded_material(stem, RoomBorders.WHITE_SHADE)
 	var reach: float = gap * 0.5 + 0.35
@@ -121,11 +122,11 @@ static func hang_screen_leaves(view: MapRoomView, holder: Node3D, turn: Transfor
 			Transform3D.IDENTITY, WayGrowthLook.PART)
 
 ## The band's two shades on this edge: the doorway is of the same growth.
-static func band_shades(view: MapRoomView, side: int) -> Array[int]:
+static func band_shades(seen: WayLookSide) -> Array[int]:
 	var looks := RandomNumberGenerator.new()
-	looks.seed = (view.edge_key(side) + ":hedge:band:looks").hash()
-	var cell: Vector3i = view.piece_cell()
-	var normal: Vector3 = view.normals[side]
+	looks.seed = (seen.edge + ":hedge:band:looks").hash()
+	var cell: Vector3i = seen.cell
+	var normal: Vector3 = seen.normal
 	var spot := Vector2(cell.x * Grid.SIZE, -cell.y * Grid.SIZE) + Vector2(normal.x, normal.z) * Grid.SIZE * 0.5
 	var shade: int = RoomHedges.hedge_shade(spot, looks)
 	return [shade, clampi(shade + (1 if looks.randf() < 0.5 else -1), 0, NatureKit.HEDGE_SHADES.size() - 1)]
@@ -137,7 +138,7 @@ static func band_shades(view: MapRoomView, side: int) -> Array[int]:
 ## `gap` is the opening's width: GAP in open country, an arch's in a wall (RoomDoors.hang_arch_leaf(), MAPEDIT.133).
 static func hang_branch_leaves(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, tall: float, gap: float = GAP) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = (view.edge_key(side) + ":branches").hash()
+	rng.seed = (WayLookSide.of(view, holder, side).edge + ":branches").hash()
 	var bark: ShaderMaterial = Palette.shade(null, BRANCH_BARK, 1.0, 0.0, Palette.DETAIL_NONE)
 	var high: float = maxf(BRANCH_HEIGHT * tall, 1.9)
 	var reach: float = gap * 0.5 + 0.35
@@ -208,7 +209,7 @@ static func hang_growth_leaves(view: MapRoomView, holder: Node3D, turn: Transfor
 		depth: float, side: int, least: float = HEIGHT_LEAST, pool: Array[String] = NatureKit.HEDGE_SCRUB, most: float = 1.6,
 		shade: int = -1) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = (view.edge_key(side) + ":leaf").hash()
+	rng.seed = (WayLookSide.of(view, holder, side).edge + ":leaf").hash()
 	var half: float = width * 0.5 + 0.2
 	# Taller than a man, as the band round it is; the brush over a burrow's mouth lower (BurrowDoor.build()).
 	height = maxf(height, least)

@@ -563,7 +563,9 @@ func send_reply() -> void:
 
 func rebuild() -> void:
 	_sync_controls()
-	var rows: Array[Dictionary] = feed.messages_shown(include_emotes, speaker_filter) if feed != null else []
+	var rows: Array[Dictionary] = []
+	if feed != null:
+		rows = feed.messages_shown(include_emotes, speaker_filter)
 	var needle: String = filter_input.text.strip_edges().to_lower()
 	if not needle.is_empty():
 		var filtered: Array[Dictionary] = []
@@ -603,6 +605,8 @@ func rebuild() -> void:
 		var line: String = prefix + body_bb
 		if bool(entry.get("enemy", false)):
 			line = "[color=%s]%s[/color]" % [enemy_hex, line]
+		elif ch == CommsFeed.SYSTEM:
+			line = "[color=%s]%s[/color]" % [dim_hex, line]
 		formatted.append(line)
 	log_view.scroll_following = not scroll_locked
 	log_view.text = EmoteMarks.pictured("\n".join(formatted), log_view.get_theme_font_size("normal_font_size") + 4)

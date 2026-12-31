@@ -398,7 +398,7 @@ func rebuild_index() -> void:
 		index_box.add_child(empty)
 	if _scroll_to_selected and selected_btn != null:
 		_scroll_to_selected = false
-		ReaderPane.scroll_if_ancestor.call_deferred(index_scroll, selected_btn)
+		Later.deferred(ReaderPane.scroll_if_ancestor, [index_scroll, selected_btn])
 
 func _show_more_rows() -> void:
 	visible_row_limit += ROW_PAGE
@@ -600,7 +600,7 @@ func _sync_fixture() -> void:
 		shell.set_controls(null, [])
 	_sync_post_tools()
 	var refresh_tip: String = "Read this room's %s" % kind if avail else "No readable board or fixture in this room"
-	shell.set_refresh_state(refresh_tip, avail, false, true)
+	shell.set_refresh_state(refresh_tip, avail, true)
 	write_button.disabled = not avail or kind != "notice board"
 	if not avail:
 		write_button.tooltip_text = "No board in this room to write on"

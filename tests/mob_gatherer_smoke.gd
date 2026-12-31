@@ -68,13 +68,13 @@ func run() -> void:
 	check(db.examining(), "and the mob database waits for the reply")
 	gatherer._process(0.0)
 	check(app.sent.size() == 1, "Nothing more is sent while a look waits for its reply")
-	answer(db, "A big grey rat, its whiskers twitching.")
+	answer(db, "A big grey rat, its whiskers twitching.\nA giant rat is in an excellent condition.")
 	check(str(db.entry("giant rat").get("description", "")) == "A big grey rat, its whiskers twitching.",
 		"The reply is filed as the creature's description")
 	gatherer._process(0.0)
 	check(str(app.sent) == str(["examine 1.rat", "examine wolf"]),
 		"The second rat is the same creature, and the player is never looked at, so the wolf is next: " + str(app.sent))
-	answer(db, "A lean grey wolf.")
+	answer(db, "A lean grey wolf.\nA grey wolf is in an excellent condition.")
 
 	# Each creature is tried once a session, answered or not.
 	chars.apply_set([{"id": 9, "name": "a brown bear", "type": "npc"}])
@@ -92,7 +92,7 @@ func run() -> void:
 	chars.apply_update({"id": 20, "fighting": null})
 	gatherer._process(0.0)
 	check(app.sent.back() == "examine orc", "Once the fight is over, looking resumes: " + str(app.sent.back()))
-	answer(db, "An ugly orc.")
+	answer(db, "An ugly orc.\nA snarling orc is in an excellent condition.")
 
 	# Not while MUME has echo off, not while another client drives, not while the link is down.
 	chars.apply_set([{"id": 30, "name": "a white horse", "type": "npc"}])
@@ -116,7 +116,7 @@ func run() -> void:
 	gatherer.settle_ms = 0
 	gatherer._process(0.0)
 	check(app.sent.back() == "examine horse", "then the horse is examined")
-	answer(db, "A white horse.")
+	answer(db, "A white horse.\nA white horse is in an excellent condition.")
 	gatherer.interval_ms = 60000
 	chars.apply_set([{"id": 31, "name": "a black crow", "type": "npc"}])
 	gatherer._process(0.0)

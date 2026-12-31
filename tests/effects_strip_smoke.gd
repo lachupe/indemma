@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const FIRST := preload("res://src/runtime/hud/target_bar.gd")
 const AffectsFeed = preload("res://tests/affects_feed.gd")
 
@@ -103,7 +104,7 @@ func fresh_strip(width: float = 640.0) -> void:
 	strip.flags.bind(vitals, sheet, group, SessionGate.playing_when(in_game))
 	strip.bind(affects, spells, func(text: String) -> bool:
 		sent.append(text)
-		return true, SessionGate.playing_when(in_game))
+		return Answers.enrol(text), SessionGate.playing_when(in_game))
 	strip.bind_actions(model)
 
 func free_strip() -> void:
@@ -161,6 +162,81 @@ func every_icon_of_the_row_says_what_it_is() -> void:
 	row.free()
 	free_strip()
 
+func an_effect_stands_as_a_row_with_its_time() -> void:
+	fresh_strip()
+	strip.size = Vector2(300.0, 600.0)
+	told.publish()
+	line("shield", "up")
+	line("armour", "up")
+	line("dark aura", "up")
+	pass_time(130.0)
+	var shield: Button = cell("shield")
+	var mark: EffectsStrip.Mark = strip.marks["shield"]
+	check(shield.visible and mark.word == "2:10 / 26:00" and mark.mirrored and is_equal_approx(strip.row_rect(shield).end.x, strip.size.x),
+		"a spell on the player stands at the right edge, its time on it against the usual time: %s" % mark.word)
+	check((strip.marks["dark aura"] as EffectsStrip.Mark).word == "2:10", "no agreed usual time: only the time it has been on")
+	pass_time(1.0)
+	check(mark.word == "2:11 / 26:00", "it ticks up: %s" % mark.word)
+	check(shield.tooltip_text.begins_with("Shield\n") and "Usually lasts 26:00 (community value)" in shield.tooltip_text and "On for 2 min" in shield.tooltip_text,
+		"its tooltip has its name, the community's time and how long it is on: %s" % shield.tooltip_text)
+	check("Can end early when you are hit" in cell("armour").tooltip_text and "No usual time known" in cell("dark aura").tooltip_text,
+		"it says what can end early and what nobody has timed: %s / %s" % [cell("armour").tooltip_text, cell("dark aura").tooltip_text])
+	var blinks: Array[int] = [0]
+	shield.visibility_changed.connect(func() -> void: blinks[0] += 1)
+	for _second: int in 3:
+		pass_time(1.0)
+	check(blinks[0] == 0, "the ticking leaves the row standing, so its tooltip can open: %d changes" % blinks[0])
+	strip.size.x = 60.0
+	check(mark.word.is_empty() and not strip.terse, "a time wider than the column leaves its icon alone and takes no other row's words")
+	strip.size.x = 300.0
+	check(mark.word == "2:14 / 26:00", "room again: its time is back: %s" % mark.word)
+	check(shield.get_theme_stylebox("normal") is StyleBoxFlat and (shield.get_theme_stylebox("normal") as StyleBoxFlat).bg_color.a > 0.5,
+		"a ground behind the time, as the troubles have, to read it over any view")
+	stat(["armour", "shield", "dark aura", "bless", "noquit"])
+	check(strip.row_rect(cell("dark aura")).position.y < strip.row_rect(shield).position.y and strip.row_rect(shield).position.y < strip.row_rect(cell("armour")).position.y,
+		"the sooner it ends the nearer the foot; one of no known time on top")
+	check(not cell("bless").visible and strip.state_of("bless") == "on", "a start nobody saw has no time to tell: it stays under the portrait only")
+	var no_quit: Button = strip.trouble_cells["No quit"]
+	check(is_equal_approx(strip.row_rect(no_quit).end.y, strip.size.y) and strip.rows_used == 4 and strip.row_rect(shield).end.y < strip.row_rect(no_quit).position.y,
+		"the troubles stand at the foot, the good effects over them")
+	strip.max_rows = 2
+	strip.arrange()
+	check(cell("armour").visible and not shield.visible and not cell("dark aura").visible, "the one that ends soonest keeps its row")
+	check(no_quit.visible and strip.rows_used == 2 and not strip.more.visible and strip.folded_troubles.is_empty(),
+		"short of room the good effects give way, never a trouble")
+	strip.max_rows = 12
+	line("tiredness", "up")
+	pass_time(65.0)
+	check((strip.trouble_marks["Tired"] as EffectsStrip.Mark).word == "1:05 / 5:30", "a trouble's row has its time too: %s" % (strip.trouble_marks["Tired"] as EffectsStrip.Mark).word)
+	line("shield", "refresh")
+	pass_time(120.0)
+	check(mark.word == "2:00 / 26:00" and "On for 5 min\nRenewed 2 min ago\nAbout 24 min left" in shield.tooltip_text,
+		"renewed: the row counts from the renewal and the tooltip says when that was: %s / %s" % [mark.word, shield.tooltip_text])
+	vitals.character = "Tester"
+	strip.profile = {"durations": {ProfileStore.tidy_name("Tester"): {"shield": [1000, 1200]}}}
+	strip.refresh()
+	check(mark.word == "2:00 / 18:20" and "Yours lasted 18:20 on average (last 2)" in shield.tooltip_text and "Usually lasts 26:00 (community value)" in shield.tooltip_text,
+		"this character's own average is the usual time once measured; the tooltip has both: %s / %s" % [mark.word, shield.tooltip_text])
+	strip.profile = {}
+	vitals.character = ""
+	line("shield", "down")
+	check(not shield.visible, "it ends: its row goes")
+	free_strip()
+
+func rows_hold_their_order_while_the_clock_runs() -> void:
+	fresh_strip()
+	strip.size = Vector2(300.0, 600.0)
+	told.publish()
+	line("strength", "up")
+	line("shield", "up")
+	affects.clock = func() -> float:
+		unix += 0.001
+		return unix
+	strip.refresh()
+	check(strip.row_rect(cell("shield")).position.y < strip.row_rect(cell("strength")).position.y,
+		"two that end together stand in the table's order, however the clock moves between two looks at it")
+	free_strip()
+
 func run() -> void:
 	await settle(2)
 
@@ -174,6 +250,8 @@ func run() -> void:
 
 	wound_icon_goes_with_the_wound()
 	every_icon_of_the_row_says_what_it_is()
+	an_effect_stands_as_a_row_with_its_time()
+	rows_hold_their_order_while_the_clock_runs()
 
 	fresh_strip()
 	check(strip.visible and words().is_empty() and troubles().is_empty() and not strip.unknown.visible and strip.rows_used == 0,
@@ -207,8 +285,8 @@ func run() -> void:
 	check(words() == ["Armour", "Shield", "Str", "Bless", "Sanct", "BoB"], "the table's words in the table's order, whichever came first: %s" % [words()])
 	check(affects.table.keys().slice(0, 7) == ["armour", "shield", "strength", "bless", "sanctuary", "breath of briskness", "sense life"],
 		"the table begins as the user named them: %s" % [affects.table.keys().slice(0, 7)])
-	check(strip.cells.values().all(func(button: Button) -> bool: return not button.visible),
-		"ADR 0191: the good spells are tracked here but not drawn; the row under the portrait shows them")
+	check(strip.cells.keys().all(func(effect: String) -> bool: return cell(effect).visible == (CharAffects.began_at(strip.entry_of(effect)) >= 0.0)),
+		"a good spell has a row here exactly when its start was seen; the row under the portrait shows them all")
 	var skills_table: Dictionary = spells.table
 	var agree: PackedStringArray = []
 	var long: PackedStringArray = []
@@ -252,7 +330,7 @@ func run() -> void:
 	await settle(2)
 
 	strip.press("armour")
-	check(sent == ["cast 'armour'"] and strip.waiting("armour") and not strip.castable("armour") and cell("armour").modulate.is_equal_approx(ModeLetters.waiting_fade(true)),
+	check(sent == ["cast 'armour'"] and strip.waiting("armour") and not strip.castable("armour") and cell("armour").modulate.is_equal_approx(HudStyle.fade(HudStyle.HELD_ALPHA)),
 		"a click on a word that is on casts it: %s; the word is faded and deaf" % [sent])
 	strip.press("armour")
 	strip.on_cell_input("armour", double_click())
@@ -261,8 +339,11 @@ func run() -> void:
 		"a second cast sends nothing while it waits; a plain click opens the card, which names it: %s" % strip.card_text.text)
 	strip.close_card()
 	line("armour", "refresh")
+	check(strip.waiting("armour"), "MUME's line for the spell, which may be another's cast, does not end the wait")
+	Answers.answer(strip)
+	strip.refresh()
 	check(not strip.waiting("armour") and strip.castable("armour") and cell("armour").modulate == Color.WHITE and strip.state_of("armour") == "bright",
-		"MUME's line for the spell ends the wait: bright, and it takes a click again")
+		"its own answer does: bright, and it takes a click again")
 	cell("sanctuary").pressed.emit()
 	check(sent == ["cast 'armour'"] and strip.card_of == "sanctuary" and strip.card_text.text.ends_with("Double-click to cast it again."),
 		"a plain click casts nothing; the card says how: %s" % strip.card_text.text)
@@ -270,15 +351,13 @@ func run() -> void:
 	strip.on_cell_input("sanctuary", double_click())
 	check(sent == ["cast 'armour'", "cast 'sanctuary'"] and strip.waiting("sanctuary") and strip.state_of("sanctuary") == "off",
 		"a click on a grey word casts it, bare, on the character itself; nothing flips before MUME says so: %s" % [sent])
-	pass_time(ModeLetters.AWAIT_SECONDS + 0.1)
-	check(not strip.waiting("sanctuary") and strip.castable("sanctuary"), "no answer in %.0f s: the wait is over" % ModeLetters.AWAIT_SECONDS)
+	Answers.answer(strip, CommandLine.UNCLEAR)
+	check(not strip.waiting("sanctuary") and strip.castable("sanctuary"), "no clear answer: the wait is over")
 	line("bless", "up")
 	line("bless", "down")
 	strip.press("bless")
 	check(strip.state_of("bless") == "faded" and sent.back() == "cast 'bless'" and strip.waiting("bless"), "a click on a word just faded casts it: %s" % sent.back())
-	strip.on_refusal({"action": "kill"})
-	check(strip.waiting("bless"), "another action refused is not about it")
-	strip.on_refusal({"action": "cast"})
+	Answers.answer(strip, CommandLine.REFUSED, "You lost your concentration!")
 	check(not strip.waiting("bless"), "a cast MUME refuses ends the wait")
 	var before: int = sent.size()
 	stat(["armour", "shield", "strength"])
@@ -288,7 +367,7 @@ func run() -> void:
 	strip.refresh()
 	strip.press("strength")
 	check(sent.back() == "cast 'strength'" and sent.size() == before + 1, "not yet said (a table the pager cut): still pressable, MUME answers")
-	strip.pending.clear()
+	Answers.answer(strip)
 	playing = false
 	strip.press("armour")
 	playing = true
@@ -305,7 +384,7 @@ func run() -> void:
 		"no mana: the model stops the click under the slot's own action name, with MUME's words for the reason line: %s" % [noticed])
 	strip.press("armour")
 	check(sent.size() == before + 1 and sent.back() == "cast 'armour'", "the same click again within a second goes anyway")
-	strip.pending.clear()
+	Answers.answer(strip)
 	facts.mana = 100.0
 	model.update(facts)
 
@@ -359,7 +438,7 @@ func run() -> void:
 	line("shield", "refresh")
 	strip.refresh()
 	check(not shield_mark.overrun and is_equal_approx(shield_mark.left, 1.0), "MUME's renew line wins and starts it again")
-	check(strip.about_words("shield").ends_with("\nOn for 28 min\nAbout 26 min left (~ community-observed)"),
+	check(strip.about_words("shield").ends_with("\nOn for 28 min\nRenewed 0 s ago\nAbout 26 min left (~ community-observed)"),
 		"the tooltip says how long it is on in all, and what is left from the refresh, as the ring does: %s" % strip.about_words("shield"))
 	vitals.character = "Tester"
 	strip.profile = {"durations": {ProfileStore.tidy_name("Tester"): {"shield": [1000, 1200]}}}
@@ -368,7 +447,7 @@ func run() -> void:
 		"this character's own lengths (1000 and 1200 s) win over the cited one: a solid ring, half gone: %s" % strip.countdown_words("shield"))
 	hero_icons.refresh()
 	check(ring.timer.measured and absf(ring.timer.left - 0.5) < 0.01, "avatar uses the same measured duration")
-	check(strip.about_words("shield").ends_with("\nOn for 37 min\nAbout 9 min left (measured)"),
+	check(strip.about_words("shield").ends_with("\nOn for 37 min\nRenewed 9 min ago\nAbout 9 min left (measured)"),
 		"the tooltip says the measured time left, not the table's: %s" % strip.about_words("shield"))
 	hero_icons.free()
 	strip.profile = {}
@@ -512,7 +591,7 @@ func run() -> void:
 		line("shield", "down")
 	check(((profile[EffectsStrip.DURATIONS_FIELD]["Tester"]["shield"]) as Array) == [62, 63, 64, 65, 66, 67], "the last %d only" % EffectsStrip.DURATIONS_KEPT)
 	affects.clear()
-	check(words().is_empty() and strip.places.is_empty() and strip.pending.is_empty() and not strip.unknown.visible,
+	check(words().is_empty() and strip.places.is_empty() and not strip.unknown.visible,
 		"the character leaves the game: every place forgotten")
 	affects.receive(Protocol.MMAPPER_CHAR_AFFECTS, {"affects": [{"name": "armour", "since": unix - 100.0, "source": "line"}, {"name": "bless", "source": "stat"}]})
 	check(words() == ["Armour", "Bless"] and strip.state_of("armour") == "on", "MMapper's list as it first arrives is no news: on, not bright")
@@ -543,13 +622,14 @@ func run() -> void:
 	await settle(5)
 	var hud: Hud = app.hud
 	var effects: EffectsStrip = hud.effects
-	link.feed([ProtocolFrames.char_affects([{"name": "armour", "since": 1000.0, "source": "line"}])])
+	var begun: float = app.char_sheet.affects.now() - 100.0
+	link.feed([ProtocolFrames.char_affects([{"name": "armour", "since": begun, "source": "line"}])])
 	await settle(2)
 	check(not effects.visible and app.char_sheet.affects.has("armour"), "before a character is in the game: tracked, not shown")
 	link.feed([ProtocolFrames.char_status_vars({"name": "Tester", "level": 10})])
 	link.feed([ProtocolFrames.char_vitals({"hp": 90, "maxhp": 100, "mana": 40, "maxmana": 50, "mp": 80, "maxmp": 90, "hidden": false})])
 	link.feed([ProtocolFrames.char_stat({"ob": 60, "db": 42, "pb": 55, "affects": ["armour", "noquit", "hunger", "stored spell armour"], "condition": ["hungry"]}),
-		ProtocolFrames.char_affects([{"name": "armour", "since": 1000.0, "source": "line"}, {"name": "noquit", "source": "stat"}, {"name": "hunger", "source": "stat"}])])
+		ProtocolFrames.char_affects([{"name": "armour", "since": begun, "source": "line"}, {"name": "noquit", "source": "stat"}, {"name": "hunger", "source": "stat"}])])
 	check(await await_until(func() -> bool: return effects.visible, 3.0, "the strip after entering the game"), "in the game: the strip shows by itself")
 	await settle(3)
 	check(Array(effects.good_words()) == ["Armour"] and Array(effects.trouble_words()) == ["Hungry", "No quit"],
@@ -571,13 +651,15 @@ func run() -> void:
 		hud.frame_effects.refresh()
 	check(blinks[0] == 0, "a redraw leaves the icon standing, so its tooltip can open: %d changes" % blinks[0])
 	(icons.cells["good:armour"] as Button).visibility_changed.disconnect(blinked)
+	link.feed([ProtocolFrames.session_state()])
 	var icon_mark: int = link.sent.size()
 	(icons.cells["good:armour"] as Button).pressed.emit()
 	check(link.sent.slice(icon_mark) == ["cast 'armour'"] and effects.waiting("armour")
 		and (icons.cells["good:armour"] as Button).disabled, "the icon uses the lower strip's command and pending state")
-	link.feed([ProtocolFrames.char_affects([{"name": "armour", "since": 1000.0, "refreshed": 1060.0, "source": "line"}, {"name": "noquit", "source": "stat"}, {"name": "hunger", "source": "stat"}])])
+	Answers.answer(effects)
+	link.feed([ProtocolFrames.char_affects([{"name": "armour", "since": begun, "refreshed": begun + 60.0, "source": "line"}, {"name": "noquit", "source": "stat"}, {"name": "hunger", "source": "stat"}])])
 	icons.refresh()
-	check(not (icons.cells["good:armour"] as Button).disabled, "a confirmed renewal enables both views again")
+	check(not (icons.cells["good:armour"] as Button).disabled, "the answer enables both views again")
 	var console: ConsolePanel = app.console
 	var modes: ModeLetters = hud.modes
 	var at: Rect2 = effects.get_global_rect()
@@ -586,9 +668,9 @@ func run() -> void:
 	check(effects.get_parent() == hud.status_corner.rows and is_equal_approx(at.end.x, right_edge)
 		and is_equal_approx(at.end.y, hud.variables.get_global_rect().position.y - StatusCorner.GROUP_GAP)
 		and is_equal_approx(hud.stats.get_global_rect().end.x, right_edge) and at.position.y >= hud.map_corner.end.y + Hud.MARGIN - 0.5
-		and at.position.x >= console.get_rect().end.x and effects.rows_used == 2
+		and at.position.x >= console.get_rect().end.x and effects.rows_used == 3
 		and hud.notices.get_global_rect().end.y <= column_top + 0.5,
-		"the troubles' column stands right-aligned just above the Stats header and below the minimap; the notices stand over its two rows: %s" % at)
+		"the troubles' column stands right-aligned just above the Stats header and below the minimap; the notices stand over its two rows and the row of armour: %s" % at)
 	var console_at: Rect2 = console.get_global_rect()
 	var in_row := func() -> bool:
 		var flags: Rect2 = modes.get_global_rect()

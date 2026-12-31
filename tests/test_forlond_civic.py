@@ -8,8 +8,9 @@ from pathlib import Path
 import numpy as np
 
 from bake.layout_py import overlay_check
+from tests import havens_models
 from tests.test_harlond_landmarks import _unsupported_and_coplanar
-from tools.house_lab import forlond_civic, part_mesh, rivendell_landmarks
+from tools.house_lab import bree_details, forlond_civic, part_mesh, rivendell_landmarks
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -89,7 +90,7 @@ class ForlondCivicTest(unittest.TestCase):
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
         catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
         rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
-        bounds = _piece_bounds()
+        bounds = havens_models.installed_bounds(_piece_bounds(), catalogue)
         back_checked = {
             "forlond_lore_bookcase",
             "forlond_potion_shelf",
@@ -116,13 +117,17 @@ class ForlondCivicTest(unittest.TestCase):
                 self.assertEqual((float(first.get("dx", 0.0)), float(first.get("dz", 0.0))), (0.0, 0.0), item)
                 row = catalogue[item["pieces"][0]]
                 self.assertAlmostEqual(item["height"], row["height"], places=3)
-                item_boxes = rivendell_landmarks.exact_item_world_aabbs(item, dims, bounds, rules, catalogue)
+                item_boxes = bree_details.room_item_world_aabbs(item, dims, bounds, rules, catalogue)
                 for _n, bmin, bmax in item_boxes:
                     self.assertGreaterEqual(float(bmin[0]), -half_x + 0.05, (rk, item, bmin, bmax))
                     self.assertLessEqual(float(bmax[0]), half_x - 0.05, (rk, item, bmin, bmax))
                     self.assertGreaterEqual(float(bmin[2]), -half_y + 0.05, (rk, item, bmin, bmax))
                     self.assertLessEqual(float(bmax[2]), half_y - 0.05, (rk, item, bmin, bmax))
                 boxes.extend(item_boxes)
+                if item["anchor"] == "wall":
+                    self.assertEqual(item["facing"], 0)
+                    self.assertGreaterEqual(item["off"], row["depth"] / 2)
+                    continue
                 piece = item["pieces"][0]
                 if piece in back_checked:
                     glb_name = piece.removeprefix("forlond_").replace("_", "-") + ".glb"

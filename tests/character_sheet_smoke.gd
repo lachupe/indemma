@@ -219,12 +219,13 @@ func marked_reads(quiet: QuietRead) -> void:
 	quiet.gate.in_game = true
 	quiet.gate.chars_known = true
 	blocked["fight"] = true
+	blocked["trade"] = true
 	first = link.packages.size()
 	link.receive('Char.Vitals {"position":"sleeping"}')
 	feature.open()
 	link.receive(STAT_FRAME)
 	link.receive('MMapper.Char.Score {"reply":"info","climb":"enabled"}')
-	check(quiet.holds("info") and quiet_asked(first).is_empty(), "stat and climb leave overdue full read behind the combat gate")
+	check(quiet.holds("info") and quiet_asked(first).is_empty(), "stat and climb leave overdue full read behind the gate")
 	blocked["fight"] = false
 	blocked["pager"] = true
 	at[0] += 6.0
@@ -285,12 +286,14 @@ func marked_reads(quiet: QuietRead) -> void:
 	at[0] += 31.0
 	first = link.packages.size()
 	quiet.ask("inventory")
+	blocked["fight"] = true
 	feature.open()
-	check(quiet_asked(first) == ["inventory"] and quiet.holds("info"), "the sheet waits for the inventory reply")
+	check(quiet_asked(first) == ["inventory"] and quiet.waiting_for("info") and not quiet.holds("info"), "the opened sheet's read waits for the reply in flight, not held as automatic")
 	answer_quiet()
 	at[0] += 6.0
 	quiet.tick()
-	check(quiet_asked(first) == ["inventory", "info"], "the shared queue sends the sheet after inventory")
+	check(quiet_asked(first) == ["inventory", "info"], "opening the sheet asks in a fight: %s" % [quiet_asked(first)])
+	blocked["fight"] = false
 	quiet.stop()
 	feature.poll(0)
 	check(not quiet.waiting_for("info") and quiet_asked(first).size() == 2, "disconnect stops further sheet reads")
@@ -551,10 +554,16 @@ func run() -> void:
 		check(not last.contains("> " + command), "and is not echoed")
 	check(feature.sent.slice(1) == asked, "the feature counts them: %s" % str(feature.sent))
 	check(window.status.visible and window.status.text.contains("info MMAB reference"), "the window says what was asked")
-	check(window.button_for("info MMAB reference %B").has_meta(HudStyle.PENDING), "and its button waits for MUME (guide 6.1)")
+	check(CommandButton.awaits(window.button_for("info MMAB reference %B")), "and its button waits for MUME (guide 6.1)")
 	link.receive(SCORE_FRAME)
 	check(not window.status.visible, "until the reply comes")
-	check(not window.button_for("info MMAB reference %B").has_meta(HudStyle.PENDING), "the reply ends the wait")
+	answer_quiet()
+	check(not CommandButton.awaits(window.button_for("info MMAB reference %B")), "the reply ends the wait")
+	link.driving = false
+	feature.ask("info")
+	check(window.status.text == "Not asked: %s" % CommandSink.OBSERVING, "a read that cannot go says the true reason: %s" % window.status.text)
+	link.driving = true
+	window.say("")
 
 	# -- Escape closes; P toggles; the menu toggles --
 	await key(KEY_ESCAPE)

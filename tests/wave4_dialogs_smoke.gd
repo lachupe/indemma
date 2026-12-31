@@ -242,16 +242,20 @@ func check_dialogs_and_layouts() -> void:
 		await settle(1)
 		check(global_reader.weather_row.visible and global_reader.weather_row.get_child_count() == 3,
 			"Weather section reveals Local, World, Fog buttons")
+		global_reader.select_section("war", {}, false)
+		await settle(1)
+		var names: PackedStringArray = []
+		for index: int in global_reader.war_tabs.tab_count:
+			names.append(global_reader.war_tabs.get_tab_title(index))
+		check(global_reader.war_tabs.visible and global_reader.war_tabs.current_tab == 0
+			and names == PackedStringArray(["Warlords", "Joint list", "Conquerors", "Explorers", "War"]),
+			"War section shows its tabs, Warlords first and selected: %s" % [names])
+		for pair: Array in [[1, "view warshared"], [2, "view conquerors"], [3, "view explorers"], [4, "view war"], [0, "view warlords"]]:
+			global_reader.war_tabs.tab_clicked.emit(int(pair[0]))
+			check(sent[-1] == pair[1], "war tab %s asks %s: %s" % [pair[0], pair[1], sent[-1]])
 		global_reader.select_section("viewed", {}, false)
 		await settle(1)
-		check(global_reader.viewed_row.visible and global_reader.viewed_row.get_child_count() >= 4,
-			"Viewed section reveals quick command bar")
-		for pair: Array in [["Warlords", "view warlords"], ["Explorers", "view explorers"]]:
-			var btn: Button = _viewed_button(global_reader, str(pair[0]))
-			check(btn != null, "Viewed quick actions include %s" % pair[0])
-			if btn != null:
-				btn.pressed.emit()
-				check(sent[-1] == pair[1], "Viewed quick %s button emits %s: %s" % [pair[0], pair[1], sent[-1]])
+		check(not global_reader.war_tabs.is_visible_in_tree(), "Viewed holds no second copy of the war tabs")
 
 		global_reader.select_section("news")
 		global_reader.board_query.text = "ranger"
@@ -487,7 +491,7 @@ func check_window_link() -> void:
 	root.add_child(app)
 	await settle(5)
 	link.set_state("connected")
-	app.hud.gate.set_in_game(true)
+	app.hud.gate.in_game = true
 	link.feed([ProtocolFrames.char_vitals({"hp": 70, "maxhp": 100, "position": "standing"})])
 	app.remote_echo = true
 	var dialogs: TextDialogs
@@ -556,6 +560,13 @@ func check_window_link() -> void:
 	check(link.sent.back() == "read 24" and room.selected_post == -1, "pending article cannot redirect board actions")
 	link.terminal_output.emit("First letter.\no HP:Fine>", "mud", true)
 	check(room.selected_post == 24 and room.pane.current_doc.get("body") == "First letter.", "board actions follow the received post")
+	app.console.remember("kill troll", false)
+	app.console.focus_input()
+	ReverseSearch.press(app.console.input)
+	check(app.console.search.running(), "a search runs in the command line under the board's window")
+	room.reply_button.pressed.emit()
+	check(not app.console.search.running() and app.console.input.text == "reply 24 ", "Reply ends it and puts its own line there: '%s'" % app.console.input.text)
+	app.console.input.clear()
 	room.viewer_toggle.button_pressed = true
 	room.board_query.text = "#26"
 	room.board_go.pressed.emit()
@@ -658,9 +669,6 @@ func _viewed_button(window: GlobalReaderWindow, label: String) -> Button:
 		for child: Node in target_row.get_children():
 			if child is Button and (child as Button).text == wanted:
 				return child as Button
-	for child: Node in window.viewed_row.get_children():
-		if child is Button and (child as Button).text == label:
-			return child as Button
 	return null
 
 func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
@@ -724,6 +732,7 @@ func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) ->
 	check(not dialogs.is_intel_open(), "pressing Journal while on Achievements closes the window")
 
 	await check_viewed_tools(app, dialogs, link)
+	check_war_section(app, dialogs, link)
 
 	link.sent.clear()
 	app.commands.run_typed("who")
@@ -800,13 +809,12 @@ func check_questions_in_turn(app: MapExplorer, dialogs: TextDialogs, link: Offli
 	link.sent.clear()
 	people.pressed.emit()
 	var window: SkillIntelWindow = dialogs.skill_intel
-	check(window.title.text == "People" and window.shell.status_label.text == PeoplePage.ASKING and window.refresh_button.disabled,
+	check(window.title.text == "People" and window.shell.status_label.text == PeoplePage.ASKING and not window.refresh_button.disabled,
 		"Who names its window and says that it asks: %s, %s" % [window.title.text, window.shell.status_label.text])
 	window.press_tab("where")
 	await settle(2)
 	check(dialogs.is_intel_on("where") and link.sent == ["who"], "Where waits for the answer to Who: %s" % [link.sent])
-	check((window.shell.status_label.text == PeoplePage.ASKING or window.shell.status_label.text.begins_with("Waiting"))
-		and window.refresh_button.disabled,
+	check((window.shell.status_label.text == PeoplePage.ASKING or window.shell.status_label.text.begins_with("Waiting")),
 		"and its page says so while it waits: %s" % window.shell.status_label.text)
 	link.terminal_output.emit("o HP:Fine>", "mud", true)
 	await settle(2)
@@ -856,11 +864,24 @@ func check_people_refresh(app: MapExplorer, dialogs: TextDialogs, link: OfflineL
 	await settle(2)
 	check(dialogs.skill_intel.people_page.rows.get_child(0).name == &"Bryn", "and shows the new answer")
 	check(not "\n".join(app.console.lines_of("main")).contains("Bryn"), "which stays out of the Transcript")
+	time[0] += TextDialogs.PEOPLE_SECONDS + 1.0
+	var was_in_game: bool = gate.in_game
+	gate.in_game = true
+	gate.stir()
+	dialogs.refresh_people()
+	check(link.sent == ["who", "who"] and not gate.auto_wait().is_empty(), "the client's own ask waits for quiet: %s" % [link.sent])
+	dialogs.skill_intel.press_tab("who")
+	check(link.sent == ["who", "who", "who"], "the player's press on the tab asks for an old list at once: %s" % [link.sent])
+	link.terminal_output.emit(who_reply.replace("Alder", "Bryn"), "mud", true)
+	await settle(2)
+	dialogs.skill_intel.press_tab("who")
+	check(link.sent == ["who", "who", "who"], "a press on a fresh list asks nothing: %s" % [link.sent])
+	gate.in_game = was_in_game
 	dialogs.skill_intel.close()
 	time[0] += TextDialogs.PEOPLE_SECONDS + 1.0
 	gate.quiet_from = -100.0
 	dialogs.refresh_people()
-	check(link.sent == ["who", "who"], "a closed window asks nothing: %s" % [link.sent])
+	check(link.sent == ["who", "who", "who"], "a closed window asks nothing: %s" % [link.sent])
 	gate.chars_known = chars_known
 	gate.quiet_from = quiet_from
 	intel.wait_clock = intel.default_clock.seconds
@@ -884,7 +905,7 @@ func check_waiting_edges(app: MapExplorer, dialogs: TextDialogs, link: OfflineLi
 	window.people_page.search_input.text = "Ann"
 	window.people_page.submit_search()
 	await settle(2)
-	check(link.sent == ["who"] and window.refresh_button.disabled and window.people_page.detail_status.text.contains("Ann"),
+	check(link.sent == ["who"] and window.people_page.detail_status.text.contains("Ann"),
 		"a submitted name waits for Who, and Whois says so: %s, %s" % [link.sent, window.people_page.detail_status.text])
 	link.terminal_output.emit(who_reply, "mud", true)
 	await settle(2)
@@ -916,9 +937,12 @@ func check_waiting_edges(app: MapExplorer, dialogs: TextDialogs, link: OfflineLi
 	await settle(2)
 	check(link.sent == ["who"], "a scout refused while Who is awaited is never sent late: %s" % [link.sent])
 	window.scout_buttons["north"].pressed.emit()
-	check(window.scout_buttons["east"].disabled, "no second scout can be pressed meanwhile")
+	window.scout_buttons["east"].pressed.emit()
+	check(link.sent == ["who", "scout north"], "no second scout goes meanwhile: %s" % [link.sent])
 	link.terminal_output.emit("Two riders.\no HP:Fine>", "mud", true)
-	check(not window.scout_buttons["east"].disabled, "and it can again after the reply")
+	window.scout_buttons["east"].pressed.emit()
+	check(link.sent == ["who", "scout north", "scout east"], "and it goes again after the reply: %s" % [link.sent])
+	link.terminal_output.emit("Nobody.\no HP:Fine>", "mud", true)
 
 	begin.call()
 	dialogs.open_news_section("viewed")
@@ -967,8 +991,8 @@ func check_waiting_edges(app: MapExplorer, dialogs: TextDialogs, link: OfflineLi
 
 	begin.call()
 	window.press_tab("where")
-	dialogs.inputs.look(TextDialogs.WAIT_SECONDS + 1.0)
-	check(not window.refresh_button.disabled, "a question given up says so no longer")
+	dialogs.inputs.look(DialogQueries.DEFAULT_TIMEOUT_S + 1.0)
+	check(not app.readers.skill_intel.asking("where"), "a question given up says so no longer")
 	link.terminal_output.emit(who_reply, "mud", true)
 	await settle(2)
 	check(link.sent == ["who"], "and is never sent: %s" % [link.sent])
@@ -1046,7 +1070,7 @@ func check_viewed_tools(app: MapExplorer, dialogs: TextDialogs, link: OfflineLin
 	if app.readers.text_reader.awaiting_reply():
 		link.terminal_output.emit("No new messages.\no HP:Fine>", "mud", true)
 	window.select_section("viewed", {}, false)
-	check(window.visible and window.active_section == "viewed" and window.viewed_row.visible, "News window opens Viewed")
+	check(window.visible and window.active_section == "viewed", "News window opens Viewed")
 	var asks: Dictionary[String, String] = {
 		"Map": "map",
 		"World map": "map global",
@@ -1102,6 +1126,82 @@ func check_viewed_tools(app: MapExplorer, dialogs: TextDialogs, link: OfflineLin
 	link.terminal_output.emit("News of Arda\n901 : Live item (Elrond)\no HP:Fine>", "mud", true)
 	check(int(app.readers.text_reader.global_unread["news"]) == 1 and not dialogs.is_news_open(),
 		"silent unread sync updates count without auto-opening GlobalReaderWindow: %d" % int(app.readers.text_reader.global_unread["news"]))
+
+func _war_reply(link: OfflineLink, text: String) -> void:
+	link.terminal_output.emit(text + "\no HP:Fine>", "mud", true)
+
+func check_war_section(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
+	var war: Button = app.hud.toolbox.button_of(&"game.war")
+	var news: Button = app.hud.toolbox.button_of(&"game.news")
+	var windows: WindowRegistry = app.hud.menu.windows
+	var reader: TextReaderState = app.readers.text_reader
+	if dialogs.global_reader != null:
+		dialogs.global_reader.close()
+	reader.forget()
+	link.sent.clear()
+	war.pressed.emit()
+	var window: GlobalReaderWindow = dialogs.global_reader
+	check(windows.is_open("war") and not windows.is_open("news") and window.active_section == "war"
+		and window.war_topic == "warlords" and link.sent == ["view warlords"],
+		"War opens the Warlords tab and asks for the lists: %s %s" % [window.war_topic, link.sent])
+	check(window.title.text == "War" and not window.index_col.visible, "the window is named War and lists no saved pages: %s" % window.title.text)
+	var lists: String = "*** Warlords Hall of Fame ***\n\n    Armies of the West\n\n 1  Alder the Silvan Ranger\n 2  Birch the Noldorin Hero\n\n    Forces of the Dark Lord\n\n 1  Rowan the Black Númenórean Beastmaster"
+	_war_reply(link, lists)
+	var armies: Dictionary = window.pane.current_doc.get("armies", {})
+	check(armies.get("west") == [PackedStringArray(["1", "Alder the Silvan Ranger"]), PackedStringArray(["2", "Birch the Noldorin Hero"])]
+		and armies.get("dark") == [PackedStringArray(["1", "Rowan the Black Númenórean Beastmaster"])],
+		"the page is split at its two army headings: %s" % [armies])
+	var shown: String = window.pane.body_label.text
+	check(shown.contains("[table=4]") and shown.find(WarPage.WEST_HEADING) < shown.find(WarPage.DARK_HEADING),
+		"the two armies stand side by side, West first: %s" % shown)
+	link.sent.clear()
+	window.war_tabs.tab_clicked.emit(2)
+	check(link.sent == ["view conquerors"], "a tab with no page asks for it: %s" % [link.sent])
+	window.war_tabs.tab_clicked.emit(0)
+	_war_reply(link, "1. Birch the Smith")
+	check(window.war_topic == "warlords" and window.pane.current_doc.has("armies"),
+		"a reply to a tab the player left does not take the window: %s" % window.war_topic)
+	link.sent.clear()
+	window.war_tabs.tab_clicked.emit(2)
+	check(link.sent.is_empty() and window.pane.current_doc.get("body") == "1. Birch the Smith",
+		"that reply waits on its own tab: %s %s" % [link.sent, window.pane.current_doc.get("body")])
+	window.war_tabs.tab_clicked.emit(1)
+	check(link.sent == ["view warshared"], "Joint list asks MUME for the shared list: %s" % [link.sent])
+	_war_reply(link, "A shared list, as sent.")
+	check(window.war_topic == "warshared" and window.pane.current_doc.get("body") == "A shared list, as sent.",
+		"the joint list is shown as sent: %s" % window.pane.current_doc.get("body"))
+	window.war_tabs.tab_clicked.emit(0)
+	app.readers.dialog_queries.clock = func() -> float: return app.readers.clock.seconds() + 2.0 * (DialogQueries.MANUAL_COOLDOWN_S + 1.0)
+	link.sent.clear()
+	window.refresh_section()
+	check(link.sent == ["view warlords"], "Refresh asks again for the tab shown: %s" % [link.sent])
+	_war_reply(link, "1. Alder the Wanderer")
+	check(window.pane.current_doc.get("armies") == {} and window.pane.body_label.text.contains("1. Alder the Wanderer"),
+		"a page without the headings is shown as sent: %s" % window.pane.body_label.text)
+	reader.note_command("view explorers")
+	reader.on_viewed("Explorers", "1. Rowan the Guide")
+	check(window.active_section == "war" and window.war_topic == "explorers" and window.pane.current_doc.get("body") == "1. Rowan the Guide",
+		"a war page from the viewer stands on its tab: %s %s" % [window.active_section, window.war_topic])
+	check(reader.docs_for(TextReaderState.SCOPE_GLOBAL, "viewed").is_empty(), "war pages are not filed under Viewed")
+	reader.on_viewed("A tale", "Once.")
+	check(window.active_section == "viewed", "a later text nobody asked of War stands in Viewed: %s" % window.active_section)
+	dialogs.open_reader_link(ConsolePanel.viewed_target("· viewed: Conquerors (whole in the Transcript)"))
+	check(window.active_section == "war" and window.war_topic == "conquerors", "the viewed link of a war page opens War: %s %s" % [window.active_section, window.war_topic])
+	dialogs.open_reader_link(ConsolePanel.viewed_target("· viewed: A tale (whole in the Transcript)"))
+	check(window.active_section == "viewed", "the viewed link of another text opens Viewed: %s" % window.active_section)
+	window.close()
+	war.pressed.emit()
+	check(window.war_topic == "warlords", "the War button opens Warlords: %s" % window.war_topic)
+	link.sent.clear()
+	news.pressed.emit()
+	check(windows.is_open("news") and not windows.is_open("war") and window.title.text == GlobalReaderWindow.NEWS_WINDOW_TITLE,
+		"News pressed on War turns to the News board")
+	if reader.awaiting_reply():
+		_war_reply(link, "No new messages.")
+	war.pressed.emit()
+	link.sent.clear()
+	war.pressed.emit()
+	check(not dialogs.is_news_open() and link.sent.is_empty(), "War pressed again closes without sending: %s" % [link.sent])
 
 func check_toolbox_placement(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
 	link.feed([ProtocolFrames.session_state(), ProtocolFrames.char_vitals({"hp": 70, "maxhp": 100, "position": "standing"})])

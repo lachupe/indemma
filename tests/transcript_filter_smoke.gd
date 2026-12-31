@@ -42,7 +42,7 @@ func build() -> void:
 	console = ConsolePanel.new()
 	for node: Node in [link, reads, filter, console]:
 		root.add_child(node)
-	link.set_process(false)
+	link.held = true
 	reads.set_process(false)
 	settle_reads_at_once(reads)
 	reads.send_package = func(_package: String, payload: Variant) -> void: quiet.append(payload)

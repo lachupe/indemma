@@ -77,6 +77,7 @@ static func turn_leaf(_view: MapRoomView, angle: float, leaf: MeshInstance3D) ->
 	if door.laid != null:
 		door.laid.visible = not is_zero_approx(angle)
 		leaf.visible = not is_equal_approx(angle, door.open_angle)
+		InsideOnly.look_again(leaf)
 
 ## Where a leaf on a side turns about when it swings away, into the room across (set_door_open()): the hinge's
 ## jamb, on the other face of all the leaf takes up shut -- its own mesh and what stands on it, a bookcase -- so
@@ -140,6 +141,19 @@ static func edge_key(view: MapRoomView, side: int) -> String:
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces.key_of(ways, view.id, side) if pieces != null else ""
 
+static func fronts_beyond(view: MapRoomView, direction: String) -> Array[MapRoomView]:
+	var found: Array[MapRoomView] = []
+	var window: Node = view.get_parent()
+	var holder: Node = window.get("house_fronts") as Node if window != null else null
+	var catalogue: MapCatalogue = window.get("catalogue") as MapCatalogue if window != null else null
+	if holder == null or catalogue == null:
+		return found
+	var fronts: Dictionary = holder.get("fronts")
+	for target: String in catalogue.room_table.leads(view.id, direction):
+		if fronts.has(target):
+			found.append(fronts[target] as MapRoomView)
+	return found
+
 static func door_parts(view: MapRoomView, direction: String) -> Array[MeshInstance3D]:
 	var faces: Array = [[view, direction]]
 	var side: int = Grid.SIDES.find(direction)
@@ -149,6 +163,9 @@ static func door_parts(view: MapRoomView, direction: String) -> Array[MeshInstan
 		for other: MapRoomView in views_across(view, side):
 			if edge_key(other, back) == edge:
 				faces.append([other, Grid.SIDES[back]])
+	if side >= 0:
+		for front: MapRoomView in fronts_beyond(view, direction):
+			faces.append([front, Grid.SIDES[(side + 2) % 4]])
 	var parts: Array[MeshInstance3D] = []
 	for face: Array in faces:
 		var at: MapRoomView = face[0]
@@ -157,6 +174,29 @@ static func door_parts(view: MapRoomView, direction: String) -> Array[MeshInstan
 		for mesh: MeshInstance3D in WayObject.meshes_at(at, named):
 			if mesh.is_visible_in_tree() and not parts.has(mesh):
 				parts.append(mesh)
+	if direction in MapLayout.VERTICAL:
+		parts.append_array(path_parts(view, direction))
+	return parts
+
+static func path_parts(view: MapRoomView, direction: String) -> Array[MeshInstance3D]:
+	var parts: Array[MeshInstance3D] = []
+	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
+	if not anchor.has("ground_way") or str(lid_of(view, direction).get("leaf", "")) != "none":
+		return parts
+	var planned: Dictionary = anchor["ground_way"]
+	var far: String = str(planned["hi"]) if str(planned["lo"]) == view.id else str(planned["lo"])
+	var faces: Array = [[view, direction]]
+	var window: Node = view.get_parent()
+	var views: Variant = window.get("views") if window != null else null
+	if views is Dictionary and (views as Dictionary).get(far) is MapRoomView:
+		faces.append([(views as Dictionary)[far], "down" if direction == "up" else "up"])
+	for face: Array in faces:
+		for drawn: Node in (face[0] as MapRoomView).find_children("*", "Node3D", true, false):
+			if str(drawn.get_meta(&"way_path", "")) != str(face[1]):
+				continue
+			for mesh: MeshInstance3D in drawn.find_children("*", "MeshInstance3D", true, false):
+				if mesh.is_visible_in_tree():
+					parts.append(mesh)
 	return parts
 
 static func shown_leaves(view: MapRoomView, direction: String) -> Array[MeshInstance3D]:
@@ -300,7 +340,7 @@ static func hang_clump_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D
 		depth: float, side: int) -> void:
 	var pool: Array[String] = NatureKit.HEDGE_PLANTS if made == "growth" else NatureKit.BANK_ROCKS
 	var rng := RandomNumberGenerator.new()
-	rng.seed = (view.edge_key(side) + ":leaf").hash()
+	rng.seed = (WayLookSide.of(view, holder, side).edge + ":leaf").hash()
 	var piece: String = pool[rng.randi() % pool.size()]
 	var mesh: Mesh = NatureMeshes.mesh(piece)
 	if mesh == null:

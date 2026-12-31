@@ -26,6 +26,12 @@ signal occupant_removed(id: int, mob: Dictionary)
 signal occupants_reset()
 signal occupants_restated()
 signal people_changed()
+signal late_added(id: int, mob: Dictionary)
+signal late_updated(id: int, mob: Dictionary, changed: PackedStringArray)
+signal late_removed(id: int, mob: Dictionary)
+signal late_reset()
+signal late_restated()
+signal people_drawn()
 
 ## The fields MUME defines. "riding" and "driving" are two names for the same mount slot.
 ## Anything outside this set is ignored rather than stored, so a protocol addition surfaces
@@ -50,6 +56,13 @@ const TITLE_LIMIT: int = 16
 const PLATE_LIMIT: int = 64
 
 var occupants: Dictionary[int, Dictionary] = {}
+var late: LateWork = null:
+	set(value):
+		if late != null:
+			late.catch_up()
+			late.caught_up.disconnect(tell_drawn)
+		late = value
+		late.caught_up.connect(tell_drawn)
 ## The room's characters in MUME's order: the order of the last Set, with arrivals since added
 ## at one end. This is what `2.orc` counts along, so it is what the crowd is laid out by and
 ## what a click on a figure is turned into a target from.
@@ -132,7 +145,7 @@ static func _counted(word: String, nth: int, total: int) -> String:
 # it can be meant for nobody else), else the keyword when nobody else in the room answers to it, else `N.keyword`
 # by its place among those who do. Never a bare keyword another figure answers to.
 #
-# What the logs say of the order (docs/current/session-and-protocol.md, "Friend guard and exact targets"): `1.orc` is the first orc the room
+# What the logs say of the order (docs/current/session-and-protocol.md, "Sides and exact targets"): `1.orc` is the first orc the room
 # lists (two cases of 2005), and a newcomer is listed last (six cases), which is ARRIVALS_FIRST false. That
 # Room.Chars' order is the listing's has not been seen live, so every Set checks the order the Adds since the last
 # one predicted (order_checks, order_mismatches), and a count is not trusted for SETTLE_SECONDS after someone
@@ -282,15 +295,32 @@ var own_name: String:
 	get:
 		return str(name_source.call()) if name_source.is_valid() else ""
 
+func _init() -> void:
+	late = LateWork.new()
+
+func tell_drawn() -> void:
+	people_drawn.emit()
+
 func listen(link: MumeLink) -> void:
+	late = link.late
 	PackageRouter.of(link).on_each([Protocol.ROOM_INFO, Protocol.ROOM_CHARS_SET, Protocol.ROOM_CHARS_ADD,
 		Protocol.ROOM_CHARS_UPDATE, Protocol.ROOM_CHARS_REMOVE], receive)
 	PackageRouter.of(link).on_link_state(on_link_state)
 
+func listed() -> bool:
+	return _set_seen and not _room_shown
+
+func await_list() -> void:
+	_room_id = ""
+	_room_shown = true
+
+func forget() -> void:
+	await_list()
+	apply_set([])
+
 func on_link_state(state: String) -> void:
 	if state == "disconnected":
-		_room_id = ""
-		_room_shown = true
+		await_list()
 
 func receive(package: String, payload: Variant) -> void:
 	match package:
@@ -317,6 +347,7 @@ func receive(package: String, payload: Variant) -> void:
 ## Leaving a room does not produce Remove messages for everyone in it, so the room is
 ## cleared here rather than waiting for MUME to take the old occupants away one by one.
 func apply_set(list: Array) -> void:
+	leave_late_room()
 	check_order(list)
 	_stirred.clear()
 	_added_since_set = false
@@ -331,6 +362,7 @@ func apply_set(list: Array) -> void:
 				if not id in order:
 					order.append(id)
 	_pairs_known = false
+	late.put(LateWork.NEW_ROOM, late_reset.emit)
 	occupants_reset.emit()
 	people_changed.emit()
 
@@ -342,6 +374,10 @@ var _pairs_known: bool = false
 var _set_seen: bool = false
 var _room_id: String = ""
 var _room_shown: bool = false
+
+func leave_late_room() -> void:
+	for old: StringName in [LateWork.NEW_ROOM, LateWork.PEOPLE, LateWork.PARTY, LateWork.DRAWN]:
+		late.drop(old)
 
 func apply_restated(list: Array) -> void:
 	check_order(list)
@@ -365,6 +401,7 @@ func apply_restated(list: Array) -> void:
 	for id: int in gone:
 		stir(gone[id])
 		occupant_removed.emit(id, gone[id])
+		late.put(LateWork.PEOPLE, late_removed.emit.bind(id, gone[id]))
 	for index: int in range(stated.size()):
 		var id: int = stated[index]
 		var mob: Dictionary = listed[id]
@@ -374,6 +411,7 @@ func apply_restated(list: Array) -> void:
 			_pairs_known = false
 			stir(mob)
 			occupant_added.emit(id, mob)
+			late.put(LateWork.PEOPLE, late_added.emit.bind(id, mob))
 			continue
 		var was: Dictionary = occupants[id]
 		var changed := PackedStringArray()
@@ -384,8 +422,10 @@ func apply_restated(list: Array) -> void:
 		if not changed.is_empty():
 			forget_pairs(changed)
 			occupant_updated.emit(id, mob, changed)
+			late.put(LateWork.PEOPLE, late_updated.emit.bind(id, mob, changed))
 	_added_since_set = false
 	occupants_restated.emit()
+	late.put(LateWork.PEOPLE, late_restated.emit)
 	people_changed.emit()
 
 func forget_pairs(changed: PackedStringArray) -> void:
@@ -437,6 +477,7 @@ func admit(id: int, mob: Dictionary) -> void:
 	_added_since_set = true
 	stir(mob)
 	occupant_added.emit(id, mob)
+	late.put(LateWork.PEOPLE, late_added.emit.bind(id, mob))
 	people_changed.emit()
 
 func apply_update(payload: Dictionary) -> void:
@@ -461,6 +502,7 @@ func apply_update(payload: Dictionary) -> void:
 	occupants[id] = mob
 	forget_pairs(changed)
 	occupant_updated.emit(id, mob, changed)
+	late.put(LateWork.PEOPLE, late_updated.emit.bind(id, mob, changed))
 	people_changed.emit()
 
 ## Whether a field's value changed. MUME sends `fighting`, `riding` and `driving` as an id, a name or null, `weapon`
@@ -482,6 +524,7 @@ func apply_remove(id: int) -> void:
 	_pairs_known = false
 	stir(mob)
 	occupant_removed.emit(id, mob)
+	late.put(LateWork.PEOPLE, late_removed.emit.bind(id, mob))
 	people_changed.emit()
 
 ## Keeps the documented fields and nothing else, and flattens the string arrays MUME uses
@@ -528,6 +571,11 @@ static func in_combat(mob: Dictionary) -> bool:
 	if target is String:
 		return not (target as String).is_empty()
 	return (target is float or target is int) and int(target) > 0
+
+static func is_foe(mob: Dictionary) -> bool:
+	if fights_you(mob) or TypedRead.text(mob, "type") == TYPE_ENEMY or TypedRead.flag(mob, "other_side", false):
+		return true
+	return not is_player(mob) and in_combat(mob)
 
 ## True where MUME says the character holds no weapon: `"weapon": false`, rather than a weapon's
 ## name or nothing said at all. Such a figure fights with fists, claws or teeth.

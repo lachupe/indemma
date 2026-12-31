@@ -285,10 +285,10 @@ func told_from_afar() -> void:
 		var changed := SideKitDraw.side_state(town_map, DOOR_EDGE) != before
 		draw.follow_discovery()
 		check_eq(changed, kind == "two faces", "%s: the far end shows the door only where it has a face of the way" % kind)
-		check_eq(draw.built.has(HOME_TILE), not changed, "%s: the wall is built again exactly when that visit changes it" % kind)
+		check_eq(draw.outdated_tiles.has(HOME_TILE), changed, "%s: the wall is built again exactly when that visit changes it" % kind)
 		policy.learn("home", "north")
 		draw.follow_discovery()
-		check(not draw.built.has(HOME_TILE), "%s: found, the wall is built again" % kind)
+		check(draw.outdated_tiles.has(HOME_TILE), "%s: found, the wall is built again" % kind)
 		draw.free()
 
 func ground_under_a_nested_house() -> void:
@@ -572,16 +572,25 @@ func real_fronts() -> void:
 		check_eq(front.door_entries.size(), 4, said + ": every side has its place")
 		check_eq(str(front.door_entries[south].get("label", "")), "oakdoor", said + ": the baked entry of the street side has the door's name")
 		check(WayObject.of_view(front)[0].label == null, said + ": its door has no label while the room is unknown")
+		var street := MapRoomView.new()
+		street.id = streets[house]
+		window.add_child(street)
+		window.views[street.id] = street
 		for shown: bool in [false, true]:
 			window.details_shown = shown
 			fronts.step()
 			check_eq(front.visible, shown, said + ": put away and shown with the details")
+			var pointed: Array[MeshInstance3D] = WayLid.door_parts(street, "north")
+			check_eq(not pointed.is_empty() and pointed.all(front.is_ancestor_of), shown, said + ": from the street the pointer finds its door only while it is shown")
 			lids[house].faded = shown
 			fronts.step()
 			check(not front.visible, said + ": out of sight with its roof")
 			lids[house].faded = false
 			fronts.step()
 			check_eq(front.visible, shown, said + ": and back with it")
+		window.views.erase(street.id)
+		window.remove_child(street)
+		street.free()
 		fronts.clear()
 		fronts.step()
 		front = fronts.fronts.get(house)

@@ -12,7 +12,7 @@ from bake.layout_py import map_layout as ml
 from bake.layout_py.godot_values import Color, PackedColorArray, PackedStringArray, Vector2, Vector2i
 from bake.room_rules.room_facts import look, presentation, water
 from bake.room_rules.side_records import geometry
-from bake.shared import exit_rule, grid, vocab, way_shape
+from bake.shared import exit_rule, grid, hand_front, vocab, way_shape
 
 NOT_LISTED = -1000000
 CORNER_CLEAR = 0.5
@@ -422,8 +422,28 @@ def snapshot(f, rid):
         every = bool(near)
         only = -1 if every else road_offsets.partner(here, rid, side, False, {})
         here["crossing"] = [crossing(f, rid, following[k], lists) if every or k == only else None for k in range(len(following))]
+        if presentation.road(f.w, rid, road_offsets.SIDES[side]).get("width"):
+            to_hand_front(f.layout, rid, side, here, "DOOR" in entry.get("flags", []))
         sides.append(here)
     return {"id": rid, "rect": ml.rect_of(layout, rid), "dims": ml.dims_of(layout, rid), "sides": sides, "near": near}
+
+
+def to_hand_front(layout, rid, side, here, door):
+    if ml.frame_of(layout, rid) != ml.WORLD or road_offsets.partner(here, rid, side, False, {}) >= 0:
+        return
+    way = road_offsets.SIDES[side]
+    for portal in layout.doors.portals_from.get(rid, ()):
+        target = next((t for t in here["targets"] if t not in here["next"]), None)
+        if portal.get("dir") != way or target is None or ml.frame_of(layout, target) == ml.WORLD or not hand_front.moves_way(portal, door):
+            continue
+        rect = ml.rect_of(layout, rid)
+        centre = gm.rect_center(rect)
+        step = hand_front.along(portal["hand_front"]["along"]) / grid.CELL_UNITS
+        at = (centre[0] + step, centre[1]) if side % 2 else (centre[0], centre[1] + step)
+        here["next"].append(target)
+        here["back"] += bytes((0,))
+        here["crossing"].append(Vector2(*at))
+        return
 
 
 def crossing(f, a, b, lists):

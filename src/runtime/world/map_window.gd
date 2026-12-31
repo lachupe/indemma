@@ -126,6 +126,12 @@ func hidden_view(id: String) -> MapRoomView:
 func waking_count() -> int:
 	return resting_pool.waking.size()
 
+func standing(id: String) -> bool:
+	return views.has(id) and not ladder.building(id)
+
+func coming(id: String) -> bool:
+	return ladder.building(id) or (not views.has(id) and (pending.has(id) or resting_pool.waking.has(id)))
+
 func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 	wall_fade.update_walls(camera, focus)
 const PLANS_WAITING_MOST: int = 24
@@ -238,7 +244,7 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 	overlay = visual_data
 	house_fronts.clear()
 	exit_lines.use_map(map_data, visual_data)
-	buildings.configure(map_data, HouseKitCrown.wall_plans(map_data), SideKitDraw.site_facts, HouseDoor.kept_from, DiscoveryPolicy.revealed_since)
+	configure_buildings()
 	var start: Vector3i = catalogue.room_table.coordinate(first)
 	origin = Vector3i(start.x, start.y, 0)
 	cache.drop_all()
@@ -249,6 +255,9 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 		MemoryBudget.apply(cache, MemoryBudget.read())
 		_budget_wait = MemoryBudget.REFRESH_SECONDS
 	refresh(first)
+
+func configure_buildings() -> void:
+	buildings.configure(catalogue, HouseKitCrown.wall_plans(catalogue), SideKitDraw.site_facts, HouseDoor.kept_from, DiscoveryPolicy.revealed_since)
 
 func center(id: String) -> Vector3:
 	return placement(id).origin
@@ -337,7 +346,7 @@ func refresh(id: String) -> void:
 	desired = window_rooms(around, reach_for(id) * Grid.SIZE)
 	desired = desired.filter(func(room: String) -> bool: return catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id))
 	grade_doors.clear()
-	if layout.frame_of(id) != MapLayout.WORLD and layout.ground_record(id).has("hb"):
+	if layout.frame_of(id) != MapLayout.WORLD:
 		var levels := levels_drawn(id)
 		for room: String in desired:
 			if layout.storey_of(room) not in levels:
@@ -426,8 +435,7 @@ func refresh(id: String) -> void:
 	_refreshed_frame = Engine.get_process_frames()
 	note_building(switched)
 	budget.open(STEP_SPACES)
-	local_spaces.sync_spaces(wanted, not _spaces_at_once)
-	_spaces_at_once = false
+	local_spaces.sync_spaces(wanted, true)
 	budget.close()
 	roofing.order_ceilings()
 	sync_masses(id)
@@ -949,6 +957,7 @@ func show_view(id: String, view: MapRoomView) -> void:
 	if far_galleries.has(id):
 		far_galleries[id].visible = false
 	views_changed()
+	shaped.shaped_changed()
 	house_fronts.let_go(id)
 
 func erase_view(id: String) -> void:
@@ -956,6 +965,7 @@ func erase_view(id: String) -> void:
 	if far_galleries.has(id):
 		far_galleries[id].visible = details_shown
 	views_changed()
+	shaped.shaped_changed()
 	guides.forget(id)
 	_stale.erase(id)
 	_side_stale.erase(id)
@@ -1524,8 +1534,6 @@ func place_name(frame: StringName) -> String:
 			return catalogue.room_table.name_of(room)
 	return "a place"
 
-var _spaces_at_once: bool = false
-
 func window_rooms(around: String, reach: float) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
 	var result: Array[String] = [around]
@@ -1544,7 +1552,36 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 				break
 			if candidate != around and not layout.undrawn(candidate):
 				result.append(candidate)
+	if regime == ViewRegime.EYES and layout.frame_of(around) != MapLayout.WORLD:
+		over_ramps(around, reach, levels, most, result)
 	return result
+
+const PAST_RAMP: int = 2
+
+func over_ramps(around: String, reach: float, levels: Array[int], most: int, result: Array[String]) -> void:
+	var layout := catalogue.layout
+	var ground := layout.ground
+	var edge: Array[String] = []
+	var past: Dictionary[String, int] = {}
+	for room: String in result:
+		if layout.ground_record(room).has("hb") and BakedRooms.look_sky(catalogue, room) != BakedRooms.OPEN:
+			edge.append(room)
+			if layout.storey_of(room) not in levels:
+				past[room] = 0 if ground.on_slope(room) else 1
+	var sight := layout.rect_of(around).grow(reach / Grid.SIZE)
+	while not edge.is_empty():
+		var room: String = edge.pop_front()
+		for side: int in 4:
+			for to: String in catalogue.known_outgoing(room, Grid.SIDES[side]):
+				var ramp := ground.on_slope(room) or ground.on_slope(to)
+				if to in result or past.get(room, 0) >= PAST_RAMP or not (ramp or past.has(room)) or layout.storey_of(to) in levels \
+						or to not in layout.beside(room, side) or layout.undrawn(to) or layout.deathtrap(to) or not (ground.on_slope(room) or sight.intersects(layout.rect_of(to), true)):
+					continue
+				if result.size() >= most:
+					return
+				past[to] = 0 if ground.on_slope(to) else past.get(room, 0) + 1
+				result.append(to)
+				edge.append(to)
 
 func hillside_above(id: String) -> int:
 	if regime != ViewRegime.EYES:
@@ -1929,10 +1966,12 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 		mass.queue_free()
 	masses.clear()
 	RoomFill.halt_on(catalogue)
-	buildings.configure(catalogue, HouseKitCrown.wall_plans(catalogue), SideKitDraw.site_facts, HouseDoor.kept_from, DiscoveryPolicy.revealed_since)
+	if buildings.stands_on(catalogue):
+		buildings.renew_approaches()
+	else:
+		configure_buildings()
 	surround.key = ""
 	aim_far()
-	_spaces_at_once = true
 	_marked_for = ""
 	refresh(current)
 	if keep_distant:

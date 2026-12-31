@@ -24,7 +24,6 @@ const RoomContentsScript = preload("res://src/runtime/session/room_contents.gd")
 const REST_SECONDS: float = HoverCard.REST_SECONDS
 const OFFSET := HoverCard.OFFSET
 const EDGE: float = HoverCard.EDGE
-## How long a quiet look after a take waits for the reply of the take itself, in seconds.
 const LOOK_AFTER: float = 0.4
 ## How long after the quiet look's reply the listing it brought is taken as the server's word, where no listing came
 ## after the reply (MMapper may publish the listing before or after the reply), in seconds (FEAT.433).
@@ -47,6 +46,7 @@ var _shown: Node3D = null
 var _rest: float = 0.0
 var _last_pointer := Vector2(-1.0, -1.0)
 var _look_in: float = -1.0
+var _taken: CommandPress = null
 ## Counts down from the quiet look's reply to the dialog's settle(); -1 while no reply is awaited.
 var _settle_in: float = -1.0
 var _room: String = ""
@@ -154,7 +154,7 @@ func examine_row(row: Dictionary) -> bool:
 	if reader == null or reader.quiet < 1:
 		var unavailable: String = "Examine is unavailable without quiet reads."
 		if dialog.visible:
-			dialog.receipt.refused(unavailable)
+			dialog.receipt.dropped(unavailable)
 		else:
 			ctx.ui.flash(unavailable)
 		return false
@@ -167,7 +167,7 @@ func examine_row(row: Dictionary) -> bool:
 		var shown: String = " ".join(lines) if not lines.is_empty() else "Examine: %s." % str(reply.get("reason", reply.get("status", "no answer")))
 		if dialog.visible:
 			if lines.is_empty():
-				dialog.receipt.refused(shown)
+				dialog.receipt.unclear(shown)
 			else:
 				dialog.receipt.done(shown)
 		elif ctx != null:
@@ -185,12 +185,19 @@ func send_get(command: String) -> bool:
 		return false
 	if not ctx.commands.press(&"get"):
 		if dialog.visible:
-			dialog.receipt.refused(ctx.commands.stopped_line())
+			dialog.receipt.dropped(ctx.commands.stopped_line())
 		return false
-	if not ctx.commands.send_to_mume(command):
+	var press: CommandPress = CommandPress.during(ctx.commands.send_to_mume.bind(command), "loot")
+	if not press.went:
 		return false
-	_look_in = LOOK_AFTER
+	_taken = press
+	press.changed.connect(look_when_taken)
+	look_when_taken()
 	return true
+
+func look_when_taken() -> void:
+	if not _taken.waits():
+		_look_in = LOOK_AFTER
 
 func look_again() -> void:
 	var reader: QuietRead = ctx.session.quiet if ctx != null else null

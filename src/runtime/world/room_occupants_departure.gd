@@ -5,6 +5,7 @@ extends RefCounted
 # lying a moment. Moved out of room_occupants.gd as a group; the state stays on the RoomOccupants it is handed.
 
 const LEFT_AS: StringName = &"left_as"
+const LEFT_AT: StringName = &"left_at"
 
 ## Leaving is walked rather than cut: someone vanishing where they stood reads as a bug,
 ## and MUME tells us they left before anything else does.
@@ -13,6 +14,7 @@ static func remove_occupant(occ: RoomOccupants, id: int, mob: Dictionary) -> voi
 	if view == null:
 		return
 	view.set_meta(LEFT_AS, mob)
+	view.set_meta(LEFT_AT, Time.get_ticks_msec())
 	var direction: String = RoomOccupantsHints.take_hint(occ, "out", mob)
 	var exit_point: Vector3 = occ.way_point(direction) if occ.doors.has(direction) else occ.door_point(id, mob)
 	occ._knocked.erase(id)
@@ -30,7 +32,7 @@ static func remove_occupant(occ: RoomOccupants, id: int, mob: Dictionary) -> voi
 		occ.forget(id)
 		occ._held[partner] = {"id": id, "view": view, "mob": mob, "direction": direction, "at": Time.get_ticks_msec()}
 		if occ.is_inside_tree():
-			occ.get_tree().create_timer(RoomOccupants.PAIR_WAIT_SECONDS).timeout.connect(leave_alone.bind(occ, partner))
+			Later.after(occ, RoomOccupants.PAIR_WAIT_SECONDS, leave_alone.bind(occ, partner))
 		return
 	occ.views.erase(id)
 	occ.forget(id)
@@ -141,6 +143,7 @@ static func fade_away(view: EntityView, seconds: float, rider: EntityView = null
 		gone.call()
 
 static func die_leaving(occ: RoomOccupants, name: String) -> EntityView:
+	occ.bring_up_to_date()
 	var named: String = RoomOccupants.match_name(name)
 	if named.is_empty():
 		return null

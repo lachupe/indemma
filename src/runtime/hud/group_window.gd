@@ -49,7 +49,7 @@ func _init() -> void:
 	title = shell.title_label
 	refresh_button = shell.refresh_button
 	close_button = shell.close_button
-	shell.set_refresh_state("Rebuild group list", true, false, true)
+	shell.set_refresh_state("Rebuild group list", true, true)
 	shell.refresh_requested.connect(refresh)
 	shell.close_requested.connect(close)
 	shell.reset_position_requested.connect(_on_reset_position)
@@ -171,7 +171,7 @@ func refresh() -> void:
 	if active_tab == "members":
 		var focused: Control = controls.get("member:%d" % focus_id)
 		if focused != null:
-			members_scroll.ensure_control_visible.call_deferred(focused)
+			Later.deferred(ReaderPane.scroll_if_ancestor, [members_scroll, focused])
 
 func fill_greeting() -> void:
 	if not greeting.is_valid():

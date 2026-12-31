@@ -103,6 +103,7 @@ var orders := OrderBar.new()
 var smart := SmartPanel.new()
 var strip := QuickStrip.new()
 var doors := DoorRow.new()
+var hover_card := HoverCard.new()
 var quick := QuickButtons.new()
 var effects := EffectsStrip.new()
 var needs := NeedOffers.new()
@@ -148,14 +149,6 @@ var window_rects: Dictionary = {}
 var unread_banner: Control = null
 var mode_notice := UnreadBanner.new()
 
-func line_sent(text: String) -> void:
-	var change: Array[String] = CharModes.change_of(text)
-	if change.is_empty():
-		return
-	if change[0] == "spell-effort":
-		stats.expect(change[0])
-	elif mode_row != null:
-		mode_row.expect(change[0])
 var notices := EffectNotices.new()
 var highlight_notice := HighlightNotice.new()
 var reaction_places := ReactionPlaces.new()
@@ -423,7 +416,7 @@ func _ready() -> void:
 	laid_out.connect(func() -> void:
 		if info.details.visible:
 			info.details.place_beside(info.get_global_rect()))
-	add_overlay(HoverCard.new())
+	add_overlay(hover_card)
 
 func build_pregame_bar() -> void:
 	pregame_bar.name = "PregameBar"
@@ -945,8 +938,8 @@ func bind_actions(model: ActionModel, session_gate: SessionGate) -> void:
 	effects.bind_actions(model)
 	notice().bind(model, session_gate)
 
-func bind_items(items: NeedOffers.CharItemsScript) -> void:
-	needs.bind(quick, effects.flags, items)
+func bind_items(items: NeedOffers.CharItemsScript, here: NeedOffers.RoomContentsScript, fixed: FixedObjects) -> void:
+	needs.bind(quick, effects.flags, items, here, fixed)
 	if not effects.refreshed.is_connected(needs.sync):
 		effects.refreshed.connect(needs.sync)
 

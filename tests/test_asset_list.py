@@ -95,6 +95,32 @@ class FromOutputs(Fixture):
         self.assertEqual(rooms[R1]["culture_x"], "may")           # a culture's appearance may stand in any room of the kind
         self.assertNotIn("spare", rooms[R1])                      # a comment's prose names nothing
 
+    def overlay(self, room, regions=None):
+        with open(os.path.join(self.world, "overlay.var"), "wb") as handle:
+            handle.write(godot_variant.file_bytes({"data": {"rooms": {"1": dict(room, server_id="r1")}, "regions": regions or {}}}))
+
+    def test_a_hand_item_counts_its_own_pieces_or_else_its_kinds(self):
+        self.overlay({"hand": [{"prop": "chest@north", "pieces": ["spare"]}, {"prop": "never"}]})
+        data = self.generate()
+        self.assertEqual(data["rooms"][R1], {"spare": "drawn", "rule_spare": "drawn"})
+
+    def test_added_listed_and_scattered_items_count(self):
+        self.overlay({"add": ["table:stone@north", {"prop": "never"}], "props": [{"prop": "chest"}], "accents": ["spare"]},
+                     {"r": {"accents": ["boulder"]}})
+        rooms = self.generate()["rooms"]
+        self.assertEqual((rooms[R1]["look_stone"], rooms[R1]["rule_spare"], rooms[R1]["any_a"], rooms[R1]["spare"]),
+                         ("drawn", "drawn", "may", "may"))
+        self.assertEqual(rooms["region:r"]["boulder"], "may")
+
+    def test_a_used_piece_names_its_stand_ins(self):
+        self.put(al.RULES, dict(RULES, model_set={"replaced": {"lone": "gem"}, "light_of": {"gem": "spare", "rule_spare": "leaf"},
+                                                  "light_pairs": {"look_stone": "boulder"}}))
+        pieces = self.generate()["pieces"]
+        self.assertEqual(pieces["spare"]["status"], "named")
+        self.assertIn("stands for lone", pieces["spare"]["named_by"])
+        self.assertIn("stands for look_stone", pieces["boulder"]["named_by"])
+        self.assertNotIn("stands for rule_spare", pieces["leaf"]["named_by"])     # its owner is rule-only: nothing lays it
+
     def test_sides_portals_sockets_mouths(self):
         data = self.generate()
         rooms, pieces = data["rooms"], data["pieces"]
@@ -121,6 +147,21 @@ class FromOutputs(Fixture):
         self.assertEqual(al.status_of([], [], {"model_doors:models": {"kind": "data", "n": 1}, "rules kind y": {"kind": "rule", "n": 1}}), "rule-only")
         self.assertEqual(al.status_of([], [], {"model_doors:models": {"kind": "data", "n": 1}, "code x": {"kind": "code", "n": 1}}), "named")
         self.assertEqual(sum(data["counts"].values()), len(PIECES))
+
+    def test_a_mural_counts_by_the_picture_its_wall_row_names(self):
+        names = ("mural_named", "mural_beside", "carved_tree_relief", "mural_framed", "mural_unnamed")
+        self.put(al.PIECES, {"pieces": {**PIECES, **{n: {"path": "res://assets/murals/%s.tscn" % n} for n in names}}})
+        self.put("data/props/murals.json", {"walls": {"mume:w1": {"pieces": [{"picture": "named", "also": ["mural_beside"]},
+                                                              {"picture": "carved-tree"},
+                                                              {"picture": "framed", "medium": "framed_painting"},
+                                                              {"picture": "not-installed"}, {"picture": ""}]}},
+                             "ceilings": {"mume:w2": {"picture": "res://assets/murals/sky.jpg"}}})
+        data = self.generate()
+        status = {n: data["pieces"][n]["status"] for n in names}
+        self.assertEqual(status, {"mural_named": "may", "mural_beside": "may", "carved_tree_relief": "may",
+                                  "mural_framed": "unused", "mural_unnamed": "unused"})
+        self.assertEqual(data["rooms"]["mume:w1"], {"carved_tree_relief": "may", "mural_beside": "may", "mural_named": "may"})
+        self.assertNotIn("res://assets/murals/sky.jpg", data["files"])
 
     def test_a_piece_an_attribute_picker_may_return_is_never_unused(self):
         way = {"kind": "stairs", "materials": ["stone"], "slope": 0.6}

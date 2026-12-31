@@ -32,7 +32,7 @@ func watch(under: Node, window_group: StringName) -> void:
 
 func on_added(node: Node) -> void:
 	if root != null and is_instance_valid(root) and node is Control and root.is_ancestor_of(node):
-		take.call_deferred(node)
+		Later.deferred(take, [node])
 
 static func press_event(button: BaseButton) -> String:
 	return TOGGLE if button.toggle_mode else CLICK

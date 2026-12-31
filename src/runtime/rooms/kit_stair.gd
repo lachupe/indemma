@@ -279,12 +279,12 @@ static func carved_rail(kit: String, kind: String, material: String, size: Vecto
 		return carved and not door and material in ["stone", "wood"] and size.x >= full.x and size.y >= full.y
 	return kind == "stairs" and material == "wood" and (carved or words.contains("ornate stair")) and rail_run(size, up, reach, door) >= 1.0
 
-static func spiral_balustrade(up: bool, reach: float) -> ArrayMesh:
+static func spiral_balustrade(up: bool, reach: float, scale: float = 1.0) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var count := WayShape.winding_steps()
 	var turn := 1.0 if up else -1.0
-	var lift := Vector3.UP * 1.02
+	var lift := Vector3.UP * 1.02 * scale
 	var shoes: Array[Vector3] = []
 	var crowns: Array[Vector3] = []
 	var widths: Array[float] = []
@@ -309,22 +309,22 @@ static func rail_run(size: Vector2, up: bool, reach: float, under_lid: bool) -> 
 		return run
 	return run * (1.0 - LID_CLEARANCE / reach) if up and reach > LID_CLEARANCE else 0.0
 
-static func balustrade(up: bool, reach: float, size: Vector2, under_lid := false) -> ArrayMesh:
+static func balustrade(up: bool, reach: float, size: Vector2, under_lid := false, scale: float = 1.0) -> ArrayMesh:
 	if not room_for_sides(size) or rail_run(size, up, reach, under_lid) < 1.0:
 		return null
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	lay_tracery(tool, reach, size, up, false, under_lid)
+	lay_tracery(tool, reach, size, up, false, under_lid, scale)
 	return GpuReadback.made(tool)
 
-static func lay_tracery(tool: SurfaceTool, reach: float, size: Vector2, up: bool, cheeks: bool, under_lid := false) -> void:
+static func lay_tracery(tool: SurfaceTool, reach: float, size: Vector2, up: bool, cheeks: bool, under_lid := false, scale: float = 1.0) -> void:
 	var run := run_of(size, up)
 	var foot := Vector3(0.0, 0.0 if up else -reach, -size.y * 0.5 if up else size.y * 0.5)
 	var along := Vector3(0.0, reach / run, 1.0 if up else -1.0)
 	var span := rail_run(size, up, reach, under_lid) - 0.32
 	var panels := clampi(roundi(span / 0.68), 2, 10)
 	var half := (size.x - number("cheek", "wide")) * 0.5
-	var height := 1.02
+	var height := 1.02 * scale
 	var shoe := Vector3.UP * (number("cheek", "over") if cheeks else 0.0)
 	for side: float in [-1.0, 1.0]:
 		var start := foot + Vector3.RIGHT * half * side + along * 0.16

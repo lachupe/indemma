@@ -187,7 +187,7 @@ static func color_for(ports: Contexts, hud: Hud, kind: String, context: Dictiona
 		"mob":
 			var id: int = TypedRead.int_of(context, "figure", -1)
 			var mob: Dictionary = ports.session.room_chars.occupants.get(id, {}) if ports.session != null and ports.session.room_chars != null else {}
-			if RoomChars.fights_you(mob) or RoomChars.in_combat(mob) or TypedRead.text(mob, "type") == RoomChars.TYPE_ENEMY or TypedRead.flag(mob, "other_side", false):
+			if RoomChars.is_foe(mob):
 				return HudStyle.ink(owner_control, &"danger")
 			if not TypedRead.text(mob, "role").is_empty():
 				return HudStyle.ink(owner_control, &"accent")
@@ -222,8 +222,6 @@ static func hovered_thing(ports: Contexts, thing_card: ThingCard, ground_loot: G
 			var containers: ThingCard.ContainerViewScript = thing_card.containers if thing_card != null else null
 			if context.has("thing") and containers != null:
 				return ThingOutlines.thing_of(containers.drawn_thing(TypedRead.int_of(context, "thing", -1)), colour)
-			if context.has("fallen") and containers != null:
-				return ThingOutlines.thing_of(containers.fallen_at(point), colour)
 			if ground_loot != null and ground_loot.view != null:
 				var loot: Dictionary = ground_loot.loot_at(point)
 				if loot.is_empty():
@@ -269,8 +267,6 @@ static func describe(ports: Contexts, hud: Hud, thing_card: ThingCard, kind: Str
 		"item":
 			var named: String = TypedRead.text(context, "item")
 			var note: String = ""
-			if context.has("fallen"):
-				return "%s · L examine · R examine" % TypedRead.text(context, "fallen")
 			if context.has("loot"):
 				var row: Dictionary = TypedRead.dict(context, "loot")
 				if not TypedRead.text(row, "name").is_empty():

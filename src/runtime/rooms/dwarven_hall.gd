@@ -1,12 +1,16 @@
 extends RefCounted
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+const GradedHall = preload("res://src/runtime/rooms/graded_hall.gd")
 const WALLS := ["wall", "wall-half", "wall-half-column", "wall-course", "wall-half-course"]
 const STATIONS: Array[float] = [-4.0, 4.0]
 const PIER_FACE := Grid.SIZE * 0.5 - 1.18
 const PILASTER_WIDTH := 1.05
 const SHAFT_WIDTH := 1.74
 const CORE := 0.82
+const RETURN_DEPTH := 0.26
+const PANEL_DEPTH := 0.5
+const COLUMN_DEPTH := 0.8
 enum Finish { STONE, MARBLE, THREADED, OBSIDIAN }
 
 
@@ -68,17 +72,21 @@ static func block(tool: SurfaceTool, centre: Vector3, size: Vector3, shade: floa
 	HouseKitCrown.append_box(tool, size, Transform3D(Basis.IDENTITY, centre))
 
 
-static func return_wall(tool: SurfaceTool, ends: Array[Vector3], bottom: float, top: float) -> void:
+static func return_depth(stretch: float) -> float:
+	return maxf(RETURN_DEPTH, COLUMN_DEPTH / stretch) if RETURN_DEPTH * stretch >= PANEL_DEPTH else RETURN_DEPTH
+
+
+static func return_wall(tool: SurfaceTool, ends: Array[Vector3], bottom: float, top: float, depth: float = RETURN_DEPTH) -> void:
 	var along := ends[1] - ends[0]
 	var across := ends[2]
 	var centre := (ends[0] + ends[1]) * 0.5
 	var tall := top - bottom
-	block(tool, centre + Vector3.UP * (bottom + tall * 0.5), along.abs() + Vector3.UP * tall + across.abs() * 0.52, 0.82)
+	block(tool, centre + Vector3.UP * (bottom + tall * 0.5), along.abs() + Vector3.UP * tall + across.abs() * depth * 2.0, 0.82)
 	for level: float in [bottom + 0.32, top - 0.28]:
-		block(tool, centre + Vector3.UP * level, along.abs() + Vector3.UP * 0.44 + across.abs() * 0.81, 0.94)
+		block(tool, centre + Vector3.UP * level, along.abs() + Vector3.UP * 0.44 + across.abs() * (depth * 2.0 + 0.29), 0.94)
 	if along.length() > 2.4:
 		for end: Vector3 in [ends[0], ends[1]]:
-			var foot := end.move_toward(centre, 0.61) - across * 0.33 + Vector3.UP * bottom
+			var foot := end.move_toward(centre, 0.61) - across * (depth + 0.07) + Vector3.UP * bottom
 			support(tool, foot, tall, 0.74, 0.48, true, -across)
 
 
@@ -207,6 +215,16 @@ static func jambs(plan: Dictionary, side: int) -> bool:
 	return plan["sides"][side] == "wall" and (int(plan.get("dwarven_openings", 0)) & (1 << side)) == 0
 
 
+static func bears(plan: Dictionary, side: int) -> bool:
+	return GradedHall.springs(plan, side) if plan.has("grade") else jambs(plan, side)
+
+
+static func pier_foot(plan: Dictionary, side: int, rib: float) -> float:
+	if plan.has("grade"):
+		return GradedHall.foot_of(plan, side, rib)
+	return 0.0 if jambs(plan, side) and full_piers(plan) else NAN
+
+
 static func full_piers(plan: Dictionary) -> bool:
 	return not TypedRead.flag(plan, "brackets_only") and not TypedRead.flag(plan, "painted") and not TypedRead.flag(plan, "loose_columns")
 
@@ -276,8 +294,8 @@ static func interior_ribs(plan: Dictionary) -> Array[float]:
 static func piers(plan: Dictionary, side: int) -> Array[Dictionary]:
 	var parts: Array[Dictionary] = []
 	var local := posmod(side + TypedRead.int_of(plan, "turn"), 4)
-	if jambs(plan, local) and full_piers(plan):
-		for rib: float in interior_ribs(plan):
+	for rib: float in interior_ribs(plan):
+		if not is_nan(pier_foot(plan, local, rib)):
 			var station := rib if local == 1 else -rib
 			parts.append({"from": station - PILASTER_WIDTH * 0.5, "to": station + PILASTER_WIDTH * 0.5,
 				"face": PIER_FACE, "kind": "pier"})

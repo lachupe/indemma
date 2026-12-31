@@ -416,7 +416,10 @@ func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	for direction: String in vertical_exits:
 		var beside := roof_walk.way_at(direction) if roof_walk != null else Vector3.INF
-		var stepped := roof_walk == null or (roof_walk.walked() and not beside.is_finite())
+		var climb := ModelTop.way_in_room(catalogue, id, direction)
+		if climb.is_finite():
+			beside = RoomGroundFrame.ground_node(self).transform.affine_inverse() * climb
+		var stepped := not climb.is_finite() and (roof_walk == null or (roof_walk.walked() and not beside.is_finite()))
 		if stepped and spiral_share.is_empty() and not RoomExits.in_piece(catalogue, id, direction):
 			var entry: Dictionary = KnownExits.entry(catalogue, id, direction)
 			build_vertical_exit(direction)
@@ -426,9 +429,9 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			arrow.position = (beside if beside.is_finite() else WayShape.point(anchors["exit:" + direction])) + Vector3.UP * 0.35
 			RoomGroundFrame.ground_node(self).add_child(arrow)
 		if KnownWays.shown(catalogue, id, direction, DiscoveryPolicy.of(catalogue)):
-			RoomExits.build_exit_marker(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
+			RoomExits.build_exit_marker(self, catalogue, direction, (climb if climb.is_finite() else WayShape.point(anchors["exit:" + direction])) + Vector3.UP)
 		elif anchors.has("exit:" + direction):
-			RoomExits.build_way_out_label(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
+			RoomExits.build_way_out_label(self, catalogue, direction, (climb if climb.is_finite() else WayShape.point(anchors["exit:" + direction])) + Vector3.UP)
 	if roof_walk == null or roof_walk.walked():
 		build_way_fills()
 		RoomWindows.build(self, catalogue)
@@ -867,7 +870,7 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: S
 		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != facing or not window.has("at") or not window.has("width"):
 			continue
 		var far: String = str(face.get("far", ""))
-		if not TypedRead.flag(face, "exit") \
+		if not TypedRead.flag(face, "exit") or WayRecords.unseen(face) \
 				or not (WayRecords.shuts(row) or leads_elsewhere(layout, owner, facing, far) or passes_under(layout, owner, facing, far)) or HouseDoor.kept_from(catalogue, row, owner):
 			continue
 		var centre: float = opening_centre(layout, pieces, ways, id, owner, side, window)
@@ -919,7 +922,7 @@ static func shell_depth(catalogue: MapCatalogue, id: String, side: int) -> float
 	var rows: Dictionary = WayRecords.sides(catalogue)
 	for pair: Variant in WayRecords.sides_of(catalogue, id):
 		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str((pair as Array)[0])), "faces"), str((pair as Array)[1]))
-		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) == side:
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) == side and not WayRecords.unseen(face):
 			deepest = maxf(deepest, TypedRead.num(TypedRead.dict(face, "window"), "depth"))
 	return deepest
 
@@ -935,7 +938,7 @@ static func shell_blind(catalogue: MapCatalogue, id: String, side: int) -> Array
 		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str((pair as Array)[0])), "faces"), str((pair as Array)[1]))
 		var window: Dictionary = TypedRead.dict(face, "window")
 		var far: String = str(face.get("far", ""))
-		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not TypedRead.flag(face, "exit") \
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not TypedRead.flag(face, "exit") or WayRecords.unseen(face) \
 				or not window.has("at") or not window.has("width") or not layout.room_table.has(far) or not shell_ends_open(catalogue, id, side, far):
 			continue
 		var opening := Vector3(opening_centre(layout, pieces, ways, id, id, side, window), float(window["width"]) * 0.5 + SHELL_MOUTH, float(window.get("height", 0.0)) + SHELL_MOUTH)
