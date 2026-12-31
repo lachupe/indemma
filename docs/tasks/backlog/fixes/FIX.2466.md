@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2466 — The land has 8082 dry slots one point wide and 1.5 deep or more, their walls drawn black where they turn from the sun

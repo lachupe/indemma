@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2454 — Stored door answers on exits the map gives no door flag: each decided by the room words, or refused by the check

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "3d030a695d", "verdict": "land", "check": ["test_cave_shell_overhead.py"], "source": "<storage>/topics/bugfixing-1230/review-348.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+track: "Bugfixing"
 ---
 
 # FIX.2461 — 9387: a round rock slab stands before the cave wall between two doors, with black strips in the wall behind it
