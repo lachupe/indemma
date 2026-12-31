@@ -162,3 +162,7 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: the look at the baked world
 - source: <storage>/topics/lorien-1230/REVIEW-3.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Picture of the baked world, 2026-12-31
+
+21967 on 731735053e: basin on a round white plinth with a path from the bridge. Right as a shape; the reflection from above on web and mobile and the smeared lumps on the lawn are left. (storage/topics/town-reports-1231/pics-main/mirror.png, mirror-eyes.png)
