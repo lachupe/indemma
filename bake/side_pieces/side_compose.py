@@ -137,6 +137,13 @@ HOLLOW_GROUND = (
     r"|\s+(?:of|in|on|to|at|for|from|by|with|within|between|amongst|among|under|underneath|beneath|near|behind|below|here|there|as|where|which"
     r"|that|while|and|or|but|a|is|are|was|has|have|itself|far|completely|make|contains|gives|seems?|lie|lies|lying|sits|offers|provides|suggests"
     r"|continues|stretches|covered|surrounded|hidden|close|affording|tangling|trickling|northwards|stands|opens|the|north|south|east|west)\b)")
+OWN_HOLLOW = re.compile(r"\b(?:cent(?:re|er)|middle|midst|heart)\s+of\s+(?:the|a|an|this)\s+(?:[\w-]+,?\s+){0,3}hollow\b")
+
+
+def beside_only(text):
+    return OWN_HOLLOW.sub(" ", text)
+
+
 WORD_KINDS = [
     ("crevice", r"crevices?|chasms?|ravines?|fissures?|gorges?|canyons?|crevasses?"),
     ("cliff_face", r"cliffs?|precipices?|escarpments?|sheer"),
@@ -370,7 +377,8 @@ def ice_said(text, here=False):
 def _whole_matches(cache, text):
     found = cache.get(text)
     if found is None:
-        found = {k: 2.0 - 0.01 * i for i, k, rx in _NONBUILT_RES if rx and rx.search(text)} if text and _NONBUILT_ANY.search(text) else {}
+        said = beside_only(text)
+        found = {k: 2.0 - 0.01 * i for i, k, rx in _NONBUILT_RES if rx and rx.search(said)} if said and _NONBUILT_ANY.search(said) else {}
         if ice_said(text, here=True):
             found["ice"] = 2.0 - 0.01 * _ICE
         cache[text] = found
@@ -395,7 +403,7 @@ def words_of(world, e):
         whole_parts.append(text.lower())
     side_text.append((e.get("portal") or {}).get("told") or "")
     near.append((e.get("portal") or {}).get("told") or "")
-    side_text, near = " ".join(side_text).strip(), " ".join(near)
+    side_text, near = beside_only(" ".join(side_text).strip()), " ".join(near)
     found = {}
     if side_text and _WORD_ANY.search(side_text):
         for i, (kind, rx) in enumerate(WORD_RES):

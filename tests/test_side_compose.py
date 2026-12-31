@@ -1126,10 +1126,20 @@ class FieldRules(unittest.TestCase):
         for text in ("The trail has found its way into a small grassy hollow.", "Little hollows pockmark the moor to the north.", "A gully runs beside the tree.",
                      "The old hollow road runs through the grass.", "A deep, hollow way has been carved here.", "The ground descends into a hollow, where some trees grow.",
                      "The bottom of the hollow are brown forest soil.", "A strange hollow covered with bushes lies west.", "The trees surround a natural hollow.",
-                     "In the centre of the low green hollow stands a single white basin.", "At the bottom of the hollow the air is moist."):
+                     "At the bottom of the hollow the air is moist."):
             rooms, edges = field_with_border("FIELD", text, 4)
             world, _ = run(rooms, edges)
             self.assertIn("gully", sc.candidates(world, edges[0], drop=0.0)[0], text)
+
+    def test_a_room_in_the_middle_of_a_hollow_gets_no_gully_at_its_sides(self):
+        for text in ("In the centre of the low green hollow stands a single white basin.", "The centre of this small hollow is free of growth.",
+                     "To the north, a rock rises in the middle of a wide hollow."):
+            rooms, edges = field_with_border("FIELD", text, 4)
+            world, _ = run(rooms, edges)
+            self.assertNotIn("gully", sc.candidates(world, edges[0], drop=0.0)[0], text)
+        rooms, edges = field_with_border("FIELD", "A pillar stands in the centre of the hollow. A gully runs along the north side.", 4)
+        world, _ = run(rooms, edges)
+        self.assertIn("gully", sc.candidates(world, edges[0], drop=0.0)[0])
 
     def test_no_mound_without_words_hand_or_step(self):
         """FIX.546 (the user, 2026-11-17, MAPEDIT.902: "The green crap on the ground ... REAL RED FLAG"; decided by Fable, 2026-11-17): no bank,
