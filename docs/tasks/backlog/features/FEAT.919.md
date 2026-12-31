@@ -12,10 +12,10 @@ fast_check: "Validate input, endpoints, ordinary play isolation and route geomet
 deep_check: "Arch game-client run against the reviewed placement and normal camera plus independent review"
 implementers: ["01a2bd47-5ffd-7e30-b947-3a9dff311031", "Moria High", "fbdfa4e3-8abc-564f-85d9-4c97289bfa3b"]
 stage: "handed-over"
-branch: "trial/moria-m2-game@bc57159289dd81894219624c249e12b0ca670d9d"
+branch: "trial/moria-m2-game@169d2ba9eada94432b8a6a2392016b786b07b9ce"
 worktree: "mume3d-moria-m2-game"
-stage_note: "Offline placement trial. 156 steps, 162 normal camera views, secret found/unfound, landing gate passed. No shipped layout change or bake."
-assignment: {"session": "01a2bd47-5ffd-7e30-b947-3a9dff311031", "name": "01a2bd47-5ffd-7e30-b947-3a9dff311031", "machine": "archalpha", "worktree": "mume3d-moria-m2-game", "branch": "trial/moria-m2-game@bc57159289dd81894219624c249e12b0ca670d9d", "started": "2026-12-31T00:37:14Z"}
+stage_note: "Added required ticket trailer only, identical tree to reviewed bc57159289. New gate pending."
+assignment: {"session": "01a2bd47-5ffd-7e30-b947-3a9dff311031", "name": "01a2bd47-5ffd-7e30-b947-3a9dff311031", "machine": "archalpha", "worktree": "mume3d-moria-m2-game", "branch": "trial/moria-m2-game@169d2ba9eada94432b8a6a2392016b786b07b9ce", "started": "2026-12-31T00:39:07Z"}
 ---
 
 # FEAT.919 — Moria M2 | inspect the joined backbone and difficult junctions in the game client
