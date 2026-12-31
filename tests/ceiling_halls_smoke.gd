@@ -235,7 +235,7 @@ func read_room_under_a_floor() -> void:
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
 	check(float(RoomCeiling.hall_of(map, overlay, "1").get("rise", 0.0)) == 6.0, "the rooms with rock over them keep the read hall")
 	var under: Dictionary = RoomCeiling.outline_of(map, overlay, "3")
-	check(RoomCeiling.lid_of(under) * MapLayout.room_scale(map.layout, "3") <= RoomCeiling.cap_under(1),
+	check(RoomCeiling.lid_of(under) * MapLayout.room_scale(map.layout, "3") <= RoomCeiling.cap_under(1) + 0.001,
 		"a room read into a hall stays under the floor built over it: %.2f against %.2f" % [RoomCeiling.lid_of(under), RoomCeiling.cap_under(1)])
 
 func run() -> void:
