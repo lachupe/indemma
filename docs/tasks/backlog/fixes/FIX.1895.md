@@ -115,3 +115,7 @@ W13 31 Dec (measured on main's final levels, nothing built): planes step_rivers(
 ## Note 2026-12-31
 
 31 Dec: step A on fix/water-one-level-0101 @ d8e4f71b95, review 368 LAND. Levels only: uphill stretches 54 to 49, rising course pairs 51 to 43. The rest waits for step B on the same branch (the user's rule of 2026-12-31, noted on FIX.1845); both ride in one bake after the shared one.
+
+## Note 2026-12-31
+
+31 Dec: step B (the user's rule) is built on fix/water-one-level-0101 @ dbb70b0db3, in review 370. Levels only, no solve run: dry rooms under water beside them 77 to 17, uphill stretches 54 to 47, 131 water rooms move, 18 by more than 3. What stays: the Sirannon. Its source 14954 is not low (map 12.2, solved 11.65); a height solve lifts the middle of the river (14950 to 14707) to 18 to 25.5 with a map value of 11 to 16. Which pass lifts it needs a run with snapshots; the cure is in that solve, not in the water.
