@@ -10,6 +10,7 @@ verification: {"visual": "Both buildings fit existing sites and match the drawin
 topic_plan: "self"
 fast_check: "Pasture architecture and frame unit tests plus whole house geometry"
 deep_check: "Verify the two land anchors and each reverse walk on the scheduled bake, including roof clearance"
+track: "House kit"
 ---
 
 # FEAT.933 — Build Shepherd’s Home and Herder’s Lodge on their existing pasture sites
