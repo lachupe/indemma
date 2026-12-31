@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "House kit"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "f73d77eed58d", "verdict": "land", "source": "<storage>/reviews-1230/review-2462-storeys-above.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2462 — In first person every solid storey above is drawn, in miniatures and in towns
@@ -54,3 +55,13 @@ The user, 2026-12-31, to Hause Kit Worker, with a picture of the stair 105221 up
 ## Written, waits for review
 
 fix/2462-storeys-above-1231 @ f73d77eed5 on fix/2457-raised-decks-1231 (it replaces that branch's raised deck rule). Client only. gdlint and facts clean; no Godot test, parse or picture yet: Reviews was asked first (message 9d364eb0e8e2).
+
+## Independent review 2026-12-31 · f73d77eed58d · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: f73d77eed58d
+- verdict: land
+- source: <storage>/reviews-1230/review-2462-storeys-above.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
