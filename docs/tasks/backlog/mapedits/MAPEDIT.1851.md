@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Research suite and court match their descriptions with all mapped travel retained"}
+topic_plan: "self"
+fast_check: "place_by_hand drift and offline spec replay"
+deep_check: "place_by_hand check and landing gate, whole rooms after package"
 ---
 
 # MAPEDIT.1851 — Weathertop — reconstruct the Necromancer’s works, Celepharn’s court and the star galleries
