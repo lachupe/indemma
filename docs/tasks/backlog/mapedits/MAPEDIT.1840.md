@@ -10,6 +10,7 @@ request_id: "a418047f726c169d734a9a722ba573be"
 requested_at: "2026-12-31T15:26:50Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+review: {"reviewer": "acf89d0e8d8dd7374", "model": "opus", "day": "2026-12-31", "sha": "a0c2933dfddd", "verdict": "land", "check": ["test_town_returns.py"], "remaining": "bake with the edges step, then pictures of 104478, 1757 and 1644", "source": "<storage>/topics/town-reports-1231/REVIEW-walls.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1840 — This wall is swrong here
@@ -132,3 +133,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Picture of main, 2026-12-31
 
 104478 looking west on 731735053e: the town wall is gone, but a blank 1.6 m slab (grey_havens/bay-plain) stands alone on the open paving. Not fixed; it is joined to the rule fix for stray walls on mapedit/town-walls-1231.
+
+## Independent review 2026-12-31 · a0c2933dfddd · acf89d0e8d8dd7374
+
+- reviewer: acf89d0e8d8dd7374
+- model: opus
+- day: 2026-12-31
+- sha: a0c2933dfddd
+- verdict: land
+- check: test_town_returns.py
+- remaining: bake with the edges step, then pictures of 104478, 1757 and 1644
+- source: <storage>/topics/town-reports-1231/REVIEW-walls.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
