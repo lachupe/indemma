@@ -1137,6 +1137,20 @@ class InAWay(unittest.TestCase):
         self.assertTrue(sk.in_ways(sp, self.g, [post], self.ground, index))
         self.assertTrue(len(self.hits([post], w)))
 
+    def test_a_doorway_stands_where_another_rooms_way_runs_through_its_opening(self):
+        """T3 lets a doorway piece stand in every way (way_clear.NONBLOCK_ROLES), so the guard does too: the wall beside it is not laid as
+        nothing because another room's way goes through the same opening."""
+        from bake.side_pieces import way_clear
+        rec = dict(self.rec, doorway={"piece": "gate", "file": "dungeonkit/gate", "arch": "dungeonkit/gate", "of": "gate",
+                                       "family": self.rec["family"], "kit": ""})
+        w = corridor(self.g, self.g.L / 2.0)
+        index = {(int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))): [w]}
+        ps = sk.lay(sp, self.g, rec, self.ground, index, over=(over := {}))
+        self.assertTrue([p for p in ps if p.role in way_clear.NONBLOCK_ROLES])
+        self.assertTrue([p for p in ps if p.role == "kit_wall"])
+        self.assertEqual(len(self.hits([p for p in ps if p.role not in way_clear.NONBLOCK_ROLES], w)), 0)
+        self.assertEqual(over, {})
+
     def test_stands_is_the_predicate_lay_lays_by(self):
         """FIX.793 S4b: side_kits.stands() answers before laying what lay() lays (a wall a way runs along lays nothing), and writes nothing."""
         for w in (corridor(self.g, self.g.L / 2.0, along_side=True), corridor(self.g, self.g.L / 2.0), corridor(self.g, 2.0, bridge=True)):

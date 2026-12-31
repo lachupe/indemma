@@ -25,6 +25,7 @@ from bake.side_pieces import side_pieces as sp, walk_line
 from bake.inputs import gate_assembly, hillside_spec, spaces
 from bake.side_pieces import support
 from bake.side_pieces.support import SLACK
+from bake.side_pieces import way_clear
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
 
@@ -955,10 +956,13 @@ class KitWalls(unittest.TestCase):
 
     def test_a_missing_course_is_reported_by_the_check_without_the_cures_own_reading(self):
         from bake.side_pieces import foot_course
-        table, facts = self.below_a_higher_room()
         with unittest.mock.patch.object(foot_course, "lay", return_value={}), unittest.mock.patch.object(foot_course, "gaps", return_value=[]):
+            table, facts = self.below_a_higher_room(up=3.6)
             framed = laid(table, facts)
-        self.assertTrue(self.t12(framed))
+            self.assertTrue(self.t12(framed))
+            table, facts = self.below_a_higher_room()
+            feet = self.west_of_h0r0(table, laid(table, facts))
+        self.assertTrue(any(foot <= 0.5 and top >= 3.5 for foot, top in feet), feet)
 
     def steps_under(self, left, right):
         from bake.side_pieces import foot_course
@@ -1067,6 +1071,28 @@ class KitWalls(unittest.TestCase):
 
         self.assertEqual(spans(0.8), CELL)
         self.assertEqual(spans(0.0), CELL - 0.6)
+
+    def test_a_way_to_no_room_on_the_line_leaves_only_its_window_unwalled(self):
+        from types import SimpleNamespace
+
+        from bake.side_pieces import foot_course
+
+        rooms = {"low": {"rect": [0, 0, 1, 1], "floor": 0.0, "sky": "underground"},
+                 "high": {"rect": [-1, 0, 0, 1], "floor": 4.6, "sky": "underground"}}
+        x, _ = sp.plan_to_world((0, 0.5))
+        ends = sorted(sp.plan_to_world((0, end))[1] for end in (0, 1))
+        edge = {"key": "low:west|", "a": "low", "dir_a": "west", "kind": "closed", "exit_a": True, "kit_a": {"kit": "cave"}}
+        wall = SimpleNamespace(x=x, y=sum(ends) / 2, z=4.6, h=4.2, ar=CELL / 2, yaw=math.atan2(-1, 0), role="kit_wall")
+        pieces = {"high:east|": [wall]}
+        beside = CELL - way_clear.CLEAR_WAY
+
+        found = foot_course.gaps(pieces, {"rooms": rooms}, [edge])
+        self.assertAlmostEqual(sum(b - a for _, _, _, _, _, _, a, b, _ in found), beside, places=2)
+        open_, _ = foot_course.standing(pieces, {"rooms": rooms}, [edge])
+        self.assertAlmostEqual(sum(b - a for _, _, a, b, _, _ in open_), beside, places=2)
+        rock = SimpleNamespace(x=x, y=wall.y, z=0.0, h=2.0, ar=CELL / 2, yaw=wall.yaw, role="core")
+        found = foot_course.gaps(dict(pieces, **{"rest:east/low#0": [rock]}), {"rooms": rooms}, [edge])
+        self.assertAlmostEqual(sum(b - a for _, _, _, _, _, _, a, b, _ in found), beside, places=2)   # scattered rock is no wall
 
     def test_a_room_stacked_over_another_has_its_walls_on_its_own_floor(self):
         # FEAT.67 S3.4 C1b: two rooms drawn in one cell and storey a wall's height apart (Rivendell's 110120 over 119851) each get their sides,

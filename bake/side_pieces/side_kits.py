@@ -886,7 +886,7 @@ def thins(ps):
 
 def ways_hit(P, g, ps, ground, index, apart=None):
     """The ways of exits near side `g` (side_pieces' corridors) that any of `ps` stands in (way_clear.corridor_hits(), verify()'s T3), none on
-    another storey (`apart`: side_small.storey_apart())."""
+    another storey (`apart`: side_small.storey_apart()); a doorway piece (way_clear.NONBLOCK_ROLES) stands in any way, as T3 lets it."""
     from bake.side_pieces import way_clear
     if not ps:
         return []
@@ -894,15 +894,14 @@ def ways_hit(P, g, ps, ground, index, apart=None):
     xs, ys = [p.x for p in ps] + [g.px, x1], [p.y for p in ps] + [g.py, y1]
     ps = [p for p in ps if p.role != LINING]
     blocking = [p for p in ps if p.role not in way_clear.NONBLOCK_ROLES]
+    if not blocking:
+        return []
+    cols = [np.array([getattr(p, f) for p in blocking]) for f in ("x", "y", "wr", "h", "z")]
     out = []
     for w in P.corridors_near(index, min(xs), min(ys), max(xs), max(ys)):
         if apart is not None and apart(w):
             continue
-        tested = blocking if w["key"] == g.key else ps
-        if not tested:
-            continue
-        cols = [np.array([getattr(p, f) for p in tested]) for f in ("x", "y", "wr", "h", "z")]
-        lying = None if w.get("bridge") else (np.array([p.yaw for p in tested]), np.array([thin_of(p) for p in tested]))
+        lying = None if w.get("bridge") else (np.array([p.yaw for p in blocking]), np.array([thin_of(p) for p in blocking]))
         if len(way_clear.corridor_hits(*cols, ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"], lying=lying)):
             out.append(w)
     return out

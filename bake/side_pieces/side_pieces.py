@@ -1368,13 +1368,19 @@ def own_wall(e, rec, place, a, b):
     return rec.get("blocker") == sk.KIT and (any((e.get("kit_" + face) or {}).get("roofed") for face in "ab") or stretches.holds_way(place, a, b))
 
 
+def own_rank(e, rec, place, line, ps, a, b):
+    """How much the stretch (a, b) of `line` (line_of()'s first part) is key `e`'s, among keys side_stretches.plan_rank() holds equal: its own
+    wall there (own_wall()) first, then a doorway piece among its candidate stones `ps` there, which would go with the stretch (off_given())."""
+    return 2 * own_wall(e, rec, place, a, b) + any(p.role in NONBLOCK_ROLES and abs(stretches.along(line[0], p) - (a + b) / 2.0) < (b - a) / 2.0 + p.wr / CELL for p in ps)
+
+
 def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras=None):
     """FIX.793 S4b, option (A) (Fable's review; the coordinator's call 2026-12-03; ADR 0234): the owner of every stretch two keys would lay,
     decided before anything is laid, on the keys' candidate stones (candidates(), `stones` {key: stones}: their standing cover, after footing,
     water, the ways and the mouth's and plots' spans) and records (`recs`, the records they laid by): side_stretches.plan(), a miniature or
     instance behind first (behind_instance()), or its door where it hangs, then the ring where it is a line's closure (`ringed`,
-    city_ring.place_rings()), then a way with a leaf where it hangs (side_stretches.holds_way()), then plan_rank(), equals by own_wall(): a roofed room's kit
-    wall, or a way's where it stands, before an open place's (ADR 0531). A key owns nothing where its candidates stand nothing (side_stretches.bare()). Returns (ceded {key: plan()'s rows (lo, hi, owner)}, given
+    city_ring.place_rings()), then a way with a leaf where it hangs (side_stretches.holds_way()), then plan_rank() (in it the higher of two rooms, side_stretches.drawn_above()), equals by own_rank(): a roofed room's kit
+    wall, or a way's where it stands, before an open place's (ADR 0531), then the key whose doorway piece stands there. A key owns nothing where its candidates stand nothing (side_stretches.bare()). Returns (ceded {key: plan()'s rows (lo, hi, owner)}, given
     {key: side spans (u0, u1) it lays round: candidates(c, key, given)}, whole {keys ceded their whole stretch: not laid, held `stretch`}).
     `quiet`: the keys whose candidates stand nothing and name no drawer (every stone fell: emptied, no foot rock, no leaf): where the other
     keys' candidates close the line (covered() at COVER_MOST) such a key is held `stretch` too, never left on a reason no drawer proves.
@@ -1398,7 +1404,7 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
     def first(k, a, b):
         here, (instance, ring, on_rim) = stretches.holds_way(places[k], a, b), claims[k]
         return instance or (here and into_space(eo[k])), ring, here and leaf_way(c.world, eo[k]), on_rim
-    rows = stretches.plan(rooms, eo, planned, built, spared, together, first, outside, joined, lambda k, a, b: own_wall(eo[k], planned[k], places[k], a, b))
+    rows = stretches.plan(rooms, eo, planned, built, spared, together, first, outside, joined, lambda k, a, b: own_rank(eo[k], planned[k], places[k], stretches.line_of(rooms, eo[k], joined)[0], stones.get(k, ()), a, b), stretches.drawn_above(c.world))
     given, whole, extras = {}, set(), extras or {}
 
     def own(key):
