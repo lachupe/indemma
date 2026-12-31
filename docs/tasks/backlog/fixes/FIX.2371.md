@@ -22,8 +22,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Green on main, or with an own ticket: test_door_fit test_fornost_small test_place_walls test_side_small warm_kinds_smoke warm_held_smoke hand_edits_hold_smoke props_smoke.
+- No check, limit or ratchet is loosened to get there.
 
 ## Validation
 
