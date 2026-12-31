@@ -33,7 +33,7 @@ Height decides what stands beside or over what in the game. The storey number is
 the height as soon as a layout lifts a room.
 
 ## Consequences
-- The same step under a hall of the cave's own storey (Moria 41094 beside 41091) is an older gap and stays; FIX.2417 holds it.
+- The same step under a hall of the cave's own storey (Moria 41094 beside 41091) is an older gap; FIX.2417 closes it the same way (fix/cave-shell-bake-1231, with the next bake).
 - Corrected 2026-12-30 after the independent review: the low roof, the question asked of each way, and the unchanged own storey.
 - On the map of 2026-12-30 rules 2 and 3 find no room yet. The layout that uses them, the workshops of Ost-in-Edhil, is a
   separate change by hand, after the review of this one.
