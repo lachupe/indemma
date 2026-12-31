@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "The door 110582:east|110583:west shows one set of leaves in every frame while its house is learnt"}
 topic_plan: "self"
 fast_check: "gate_unknown_beyond_smoke"
 deep_check: "landing gate"
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/house-door-leaf-0101"
+worktree: "mume3d-bf-964"
+stage_note: "In work since 31 Dec evening, brief in storage/topics/bugfixing-1230/o1-doors"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/house-door-leaf-0101", "started": "2026-12-31T19:45:42Z"}
 ---
 
 # FIX.2460 — A house's door shows no leaf after the house is learnt from its street
