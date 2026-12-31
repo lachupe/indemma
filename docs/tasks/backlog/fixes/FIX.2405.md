@@ -12,6 +12,8 @@ landed: "9a70735520aa 2026-12-30"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "land", "check": ["stair_vault_smoke"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "9a70735520aa 2026-12-30", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.2405 --session=NAME); camera unclear: the text of FIX.2405 names MAPEDIT.1626; say whose request it is with task_index.py set FIX.2405 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
+requests: []
+dropped_requests: ["MAPEDIT.1626"]
 ---
 
 # FIX.2405 — Dum Khazdul 51: the vault is not drawn, the mine carts of 52 above hang in the air
@@ -72,3 +74,7 @@ Next action: build the room as the running game does (enter 51) and print the ho
 - check: stair_vault_smoke
 - source: <storage>/topics/bugfixing-1230/review-357.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Request link 2026-12-31
+
+only the picture check in which the fault was seen, no request (requests none. dropped MAPEDIT.1626, which held camera in room 97313 at -60:-4.58:142:206:-7.3)
