@@ -142,7 +142,7 @@ static func join(node: Node3D, edge: String, local: int, tile: Vector4i, catalog
 	share(holder, local)
 	node.add_child(holder)
 	var centre := Vector3(middle.x - tile.z * SidePieces.TILE, floor_y - tile.y * Grid.LEVEL_HEIGHT, tile.w * SidePieces.TILE - middle.y)
-	var count := stand(holder, name, centre)
+	var count := stand(holder, name, centre, true)
 	return Vector2i(count, count)
 
 
@@ -153,10 +153,16 @@ static func share(holder: Node3D, local: int) -> void:
 		holder.set_meta(SIDES_META, locals)
 
 
-static func stand(holder: Node3D, name: String, centre: Vector3) -> int:
+static func stand(holder: Node3D, name: String, centre: Vector3, tiled: bool = false) -> int:
 	var count := 0
 	for value: Variant in houses_of(name):
 		var plan := TypedRead.dict_of(value)
+		if tiled:
+			var span := TypedRead.arr(plan, "span")
+			var midpoint := Vector2(centre.x, -centre.z)
+			midpoint[TypedRead.int_of(plan, "axis")] += (TypedRead.num_of(span[0]) + TypedRead.num_of(span[1])) * 0.5
+			if not Rect2(0.0, 0.0, SidePieces.TILE, SidePieces.TILE).has_point(midpoint):
+				continue
 		var house := MapRoof.new()
 		house.name = "RowHouse_" + TypedRead.text(plan, "name")
 		house.position = centre

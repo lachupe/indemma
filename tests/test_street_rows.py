@@ -20,6 +20,7 @@ CELL = 16.0
 TOWN = "space:the-grey-havens"
 LANE, STREET, ALLEY = "1685", "1680", "1688"
 FACES = {(LANE, "east"): (6.0, 16.0), (STREET, "west"): (6.0, 16.0), (ALLEY, "north"): (0.0, 24.0)}
+ALL_FACES = set(FACES) | {("1616", "west"), ("1637", "west"), ("1642", "north"), ("1669", "south"), ("1670", "east")}
 WAYS = {LANE: {"north": "1686", "south": "1684", "east": ALLEY}, STREET: {"north": "1679", "south": "1681", "east": "1635", "west": ALLEY},
         ALLEY: {"east": STREET, "west": LANE}}
 HOUSES = {"workshop": ((-12.0, -5.0), 4.15, 6.55), "house": ((-5.0, 3.0), 4.55, 6.75), "merchant": ((3.0, 12.0), 5.20, 7.80)}
@@ -71,9 +72,27 @@ class Design(Rows):
         self.assertEqual((west, south, east, north), (656.0, -1378.0, 680.0, -1368.0))
 
     def test_every_part_stays_on_the_lot(self):
-        for piece in self.pieces():
-            low, high = box_of(piece)
-            self.assertTrue(low[0] >= -12.0 - 1e-6 and high[0] <= 12.0 + 1e-6 and low[2] >= -5.0 - 1e-6 and high[2] <= 5.0 + 1e-6, piece["key"])
+        for name, houses in self.stored.items():
+            west, south, east, north = self.table[name]["footprint"]
+            x, z = (east - west) / 2, (north - south) / 2
+            for house in houses:
+                for piece in house["placements"]:
+                    low, high = box_of(piece)
+                    self.assertTrue(low[0] >= -x - 1e-6 and high[0] <= x + 1e-6 and low[2] >= -z - 1e-6 and high[2] <= z + 1e-6, (name, piece["key"]))
+                    self.assertGreater(min(piece["size"]), 0, (name, piece["key"]))
+
+    def test_well_passage_roofs_meet_at_the_tile_line_and_the_shutter_faces_the_well(self):
+        atelier, lodging = self.stored["well_passage"]
+        for house, span in ((atelier, [0, 8]), (lodging, [-8, 0])):
+            self.assertEqual(house["span"], span)
+            self.assertEqual(house["ridge"], 5.1)
+            for piece in house["placements"]:
+                if piece["part"] == "roof_plane":
+                    low, high = box_of(piece)
+                    self.assertAlmostEqual(low[2] if house is lodging else high[2], 0)
+        boards = [piece for piece in atelier["placements"] if piece["part"] == "shutter_board"]
+        self.assertEqual({piece["yaw"] for piece in boards}, {180})
+        self.assertTrue(all(piece["origin"][2] < -7 for piece in boards))
 
     def test_shutters_lie_in_the_wall_and_the_workshop_alone_has_them(self):
         boards = self.pieces("shutter_board")
@@ -241,7 +260,10 @@ class Baked(Rows):
                 self.assertEqual([(v - start) * CELL for v in self.head["rests"][face["edge"]]], [low, high])
 
     def test_no_room_and_no_other_planned_house_takes_the_lot(self):
-        west, south, east, north = self.row["footprint"]
+        for plot in self.table.values():
+            self.check_lot(*plot["footprint"])
+
+    def check_lot(self, west, south, east, north):
         for rid, row in self.owners.rows.items():
             if self.owners.frame_of[rid] == TOWN and -1 <= row[4] <= 2:
                 x, y, w, h = (v * CELL for v in row[:4])
@@ -251,19 +273,19 @@ class Baked(Rows):
 
     def test_no_other_side_of_the_world_is_owned_by_a_row(self):
         owned = {(rid, side) for rid, row in self.owners.rows.items() for side in ("north", "east", "south", "west") if self.owners.row_planned(rid, side)}
-        self.assertEqual(owned, set(FACES))
+        self.assertEqual(owned, ALL_FACES)
 
     def test_the_other_sides_are_judged_as_without_the_row(self):
         bare = copy.copy(self.owners)
         bare.street_rows = ()
         now, before = (house_walls_census.judged(self.head, self.rec, owners) for owners in (self.owners, bare))
         changed = {side for side in now if now[side] != before[side]}
-        self.assertEqual(changed, {"%s %s" % face for face in FACES})
+        self.assertEqual(changed, {"%s %s" % face for face in ALL_FACES})
         self.assertEqual({now[side]["verdict"] for side in changed}, {wall_owners.OWNED})
 
     def test_the_sides_have_left_the_record_of_walls_without_an_owner(self):
         record = json.loads(RECORD.read_text(encoding="utf-8"))
-        for side in ("%s %s" % face for face in FACES):
+        for side in ("%s %s" % face for face in ALL_FACES):
             self.assertNotIn(side, record["kept"])
             self.assertNotIn(side, record["sides"]["no_owner"])
 
@@ -273,15 +295,16 @@ class Small(Rows):
     def test_the_miniature_stands_on_the_same_lot_with_the_same_houses(self):
         from tools.house_lab import havens_halls, havens_small, street_row_small
         data = havens_small.load_havens_data(WORLD, "harlond")
-        row, = data["street_rows"]
-        west, south, east, north = self.row["footprint"]
-        self.assertEqual(row["rect"], (west, -north, east, -south))
-        self.assertEqual(row["houses"], drawn.plans()["crab_alley"])
-        shapes = street_row_small.far_shapes(havens_halls.HallPlace(row, [], data))
-        bed = havens_small.rect_to_bed(data, row["rect"])
-        for k, pick in ((0, min), (1, min), (2, max), (3, max)):
-            self.assertAlmostEqual(pick(shape["rect"][k] for shape in shapes), bed[k])
-        self.assertEqual([shape["top"] for shape in shapes], sorted(shape["top"] for shape in shapes))
+        self.assertEqual({row["id"] for row in data["street_rows"]}, set(self.table))
+        for row in data["street_rows"]:
+            west, south, east, north = self.table[row["id"]]["footprint"]
+            self.assertEqual(row["rect"], (west, -north, east, -south))
+            self.assertEqual(row["houses"], drawn.plans()[row["id"]])
+            shapes = street_row_small.far_shapes(havens_halls.HallPlace(row, [], data))
+            bed = havens_small.rect_to_bed(data, row["rect"])
+            for k, pick in ((0, min), (1, min), (2, max), (3, max)):
+                self.assertAlmostEqual(pick(shape["rect"][k] for shape in shapes), bed[k])
+            self.assertEqual([shape["top"] for shape in shapes], sorted(shape["top"] for shape in shapes))
         self.assertEqual(havens_small.load_havens_data(WORLD, "forlond")["street_rows"], [])
 
 

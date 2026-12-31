@@ -8,7 +8,7 @@ from tools.house_lab import havens_halls, street_rows
 SHINGLE = np.array([0.36, 0.47, 0.43], dtype=np.float64)
 PLASTER = np.array([0.80, 0.82, 0.80], dtype=np.float64)
 BOARDS = np.array([0.50, 0.38, 0.26], dtype=np.float64)
-SIDES = {0.0: "south", 90.0: "east", 270.0: "west"}
+SIDES = {0.0: "south", 90.0: "east", 180.0: "north", 270.0: "west"}
 PROUD = 0.03
 
 
@@ -24,10 +24,16 @@ def rows_in(within) -> list[dict]:
 
 
 def far_shapes(place) -> list[dict]:
-    half = place.half["south"]
-    return [{"rect": [place.at(house["span"][0], 0.0, 0.0)[0], place.at(0.0, 0.0, -half)[2], place.at(house["span"][1], 0.0, 0.0)[0], place.at(0.0, 0.0, half)[2]],
-             "eave": place.height(house["eave"]), "top": place.height(house["ridge"]), "axis": 0, "foot": place.foot, "wall": place.wall_colour, "slate": SHINGLE,
-             "area": (house["span"][1] - house["span"][0]) * half} for house in place.hall["houses"]]
+    shapes = []
+    for house in place.hall["houses"]:
+        axis = house.get("axis", 0)
+        half = place.half["east" if axis else "south"]
+        low, high = house["span"]
+        x, z, right, back = (-half, -high, half, -low) if axis else (low, -half, high, half)
+        shapes.append({"rect": [place.at(x, 0, z)[0], place.at(x, 0, z)[2], place.at(right, 0, back)[0], place.at(right, 0, back)[2]],
+                       "eave": place.height(house["eave"]), "top": place.height(house["ridge"]), "axis": axis, "foot": place.foot,
+                       "wall": place.wall_colour, "slate": SHINGLE, "area": (high - low) * half})
+    return shapes
 
 
 def spread_of(pieces: list[dict], along: int) -> tuple[float, float, float, float]:
@@ -41,7 +47,7 @@ def add_row(builder, place, lod: int) -> None:
         havens_halls.add_far_house(builder, shape)
     for house in place.hall["houses"]:
         for yaw, side in SIDES.items():
-            along = 0 if side == "south" else 2
+            along = 0 if side in ("south", "north") else 2
             shown = [p for p in house["placements"] if p["yaw"] == yaw and p["shape"] == "box"]
             shutter = [p for p in shown if p["part"] == "shutter_board"]
             if shutter:
@@ -51,7 +57,8 @@ def add_row(builder, place, lod: int) -> None:
                 middle, wide, spring = (left + right) / 2, (right - left) / 2, low + 0.62 * (high - low)
                 if lod == 0:
                     havens_halls.face(builder, havens_halls.pointed(place, side, place.half[side] + PROUD, middle, wide, low, spring, high, None), havens_halls.outward(side), havens_halls.TRIM)
-                havens_halls.face(builder, havens_halls.pointed(place, side, place.half[side] + 2 * PROUD, middle, wide - 0.14, low + 0.14, spring, high - 0.2, None), havens_halls.outward(side), havens_halls.PANE)
+                pane = havens_halls.pointed(place, side, place.half[side] + 2 * PROUD, middle, wide - 0.14, low + 0.14, spring, high - 0.2, None)
+                havens_halls.face(builder, pane, havens_halls.outward(side), havens_halls.PANE)
             for sill in (p for p in shown if p["part"] == "window_sill") if lod == 0 else ():
                 panel(builder, place, side, spread_of([sill], along), 1.5 * PROUD, havens_halls.TRIM)
 

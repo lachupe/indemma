@@ -101,6 +101,20 @@ WORKSHOP_LIGHT = Light(5.62, 1.14, 0.95)
 LEFT_BAY = (PIER[1] + WORKSHOP_LIGHT.at - WORKSHOP_LIGHT.wide / 2) / 2
 
 ROWS = {
+    "well_passage": (
+        House("atelier", 8.0, 4.15, 0.95, front=(Light(2.45, 1.14, 1.0), Fan(4.0, 2.12, 0.9), Light(5.55, 1.14, 1.0)),
+              gable=(Shutter(0.0, wide=1.32, leaf=0.54),)),
+        House("lodging", 8.0, 4.15, 0.95, front=(Light(1.95, 1.22, 1.05), Light(3.35, 1.22, 1.05), Light(6.10, 1.22, 1.05)),
+              gable=(Light(0.0, 1.14, 0.95),)),
+    ),
+    "guild_wing": (
+        House("hall", 10.6608, 4.55, 2.35, front=(Light(2.50, 1.16, 1.30), Fan(5.33, 2.42, 1.36), Light(8.16, 1.16, 1.30)),
+              gable=(Light(-0.88, 1.24, 1.14), Light(0.88, 1.24, 1.14))),
+    ),
+    "village_cottage": (
+        House("cottage", 8.0, 3.75, 1.65, front=(Light(1.70, 1.0, 0.95), Light(3.0, 1.0, 0.95), Light(6.08, 1.0, 1.0)),
+              gable=(Light(0.0, 1.0, 0.95),)),
+    ),
     "crab_alley": (
         House("workshop", 7.0, 4.15, 2.4, front=(Shutter(LEFT_BAY), WORKSHOP_LIGHT), gable=(Shutter(0.0),)),
         House("house", 8.0, 4.55, 2.2, front=(Light(1.80, 1.30, 1.05), Light(3.20, 1.30, 1.05), Light(5.48, 1.30, 1.05), Fan(6.82, 2.26, 1.0))),
@@ -181,8 +195,8 @@ class Plan:
             for lean in (-1, 1):
                 across = sorted((it.at + lean * 0.04, it.at + lean * (it.leaf - 0.03)))
                 self.box(f"{name}/shutter-strap-{i}{'l' if lean < 0 else 'r'}", "shutter_strap", STRAP, face, tuple(across), up, (back, back + 0.03))
-        self.box(f"{name}/shutter-sill", "window_sill", STONE, face, (it.at - 2.02, it.at + 2.02), (0.94, it.low), (back, -0.02))
-        self.box(f"{name}/shutter-lintel", "window_hood", STONE, face, (it.at - 1.94, it.at + 1.94), (it.high, it.high + 0.16), (-SET_BACK - 0.02, -0.10))
+        self.box(f"{name}/shutter-sill", "window_sill", STONE, face, (left - 0.12, right + 0.12), (0.94, it.low), (back, -0.02))
+        self.box(f"{name}/shutter-lintel", "window_hood", STONE, face, (left - 0.04, right + 0.04), (it.high, it.high + 0.16), (-SET_BACK - 0.02, -0.10))
 
     def fan(self, name: str, face: Face, it: Fan) -> None:
         for i, leaf in enumerate(LEAVES):
@@ -218,7 +232,7 @@ def shutter_in(things: tuple) -> Shutter | None:
     return next((t for t in things if isinstance(t, Shutter)), None)
 
 
-def house_plan(house: House, start: float, half: tuple[float, float], ends: tuple[bool, bool], rises: tuple[bool, bool]) -> dict:
+def house_plan(house: House, start: float, half: tuple[float, float], ends: tuple[bool, bool], steps: tuple[float, float]) -> dict:
     plan = Plan(house)
     stop, deep = start + house.wide, half[1]
     eave, ridge = house.eave, house.ridge
@@ -243,7 +257,7 @@ def house_plan(house: House, start: float, half: tuple[float, float], ends: tupl
         plan.box(f"{name}/band", "house_band", TRIM, face, (0.0, house.wide), (eave - BAND, eave - FASCIA), (-SET_BACK, -0.02))
         plan.furnish(name, face, things)
 
-    for name, face, end, higher in (("west", Face(270.0, -start), ends[0], rises[0]), ("east", Face(90.0, stop), ends[1], rises[1])):
+    for name, face, end, higher in (("west", Face(270.0, -start), ends[0], steps[0] > 0), ("east", Face(90.0, stop), ends[1], steps[1] > 0)):
         toward = -1.0 if name == "west" else 1.0
         outer = start if name == "west" else stop
         if end:
@@ -263,8 +277,8 @@ def house_plan(house: House, start: float, half: tuple[float, float], ends: tupl
                 edge = [(lean * deep, slope(deep) - 0.20), (lean * deep, slope(deep) + 0.03), (0.0, ridge + 0.03), (0.0, ridge - 0.20)]
                 plan.prism(f"verge/{name}-{side}", "verge_board", GREEN, *([[x, y, z] for z, y in edge] for x in board))
 
-    west = start + (VERGE / 2 if ends[0] else 0.0 if rises[0] else -0.04)
-    east = stop - (VERGE / 2 if ends[1] else 0.0 if rises[1] else -0.04)
+    west = start + (VERGE / 2 if ends[0] else 0.0 if steps[0] >= 0 else -0.04)
+    east = stop - (VERGE / 2 if ends[1] else 0.0 if steps[1] >= 0 else -0.04)
     for side, lean in (("south", 1.0), ("north", -1.0)):
         foot = deep - EAVE_IN
         cut = [(lean * foot, slope(foot) - SLAB), (lean * foot, slope(foot)), (0.0, ridge), (0.0, ridge - SLAB)]
@@ -277,14 +291,26 @@ def house_plan(house: House, start: float, half: tuple[float, float], ends: tupl
 def row_plans(name: str, table: dict) -> list[dict]:
     west, south, east, north = table[name]["footprint"]
     houses = ROWS[name]
-    if abs(sum(house.wide for house in houses) - (east - west)) > 1e-6:
-        raise ValueError(f"the houses of {name} do not fill its footprint")
+    turn = {"south": 0, "east": 90, "west": 270}[table[name].get("front", "south")]
     half = (east - west) / 2, (north - south) / 2
+    if turn:
+        half = half[::-1]
+    if abs(sum(house.wide for house in houses) - 2 * half[0]) > 1e-6:
+        raise ValueError(f"the houses of {name} do not fill its footprint")
     made, at = [], -half[0]
     for i, house in enumerate(houses):
         ends = i == 0, i == len(houses) - 1
-        rises = (not ends[0] and house.ridge > houses[i - 1].ridge, not ends[1] and house.ridge > houses[i + 1].ridge)
-        made.append(house_plan(house, at, half, ends, rises))
+        steps = (0 if ends[0] else house.ridge - houses[i - 1].ridge, 0 if ends[1] else house.ridge - houses[i + 1].ridge)
+        plan = house_plan(house, at, half, ends, steps)
+        if turn:
+            plan["axis"] = 1
+            if turn == 270:
+                plan["span"] = tidy(-v for v in reversed(plan["span"]))
+            rotation = Face(turn, 0)
+            for piece in plan["placements"]:
+                piece["origin"] = tidy(rotation.at(*piece["origin"]))
+                piece["yaw"] = (piece["yaw"] + turn) % 360
+        made.append(plan)
         at += house.wide
     return made
 

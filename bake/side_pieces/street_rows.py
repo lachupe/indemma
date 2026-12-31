@@ -32,6 +32,7 @@ def spans_on(row, room, side, line):
     ends = dict(zip(CORNERS, row["footprint"], strict=True))
     if abs(ends[FACING[side]] - at) > NEAR:
         return []
-    middle = (ends["west"] + ends["east"]) / 2.0
-    walls = [(ends["south"], ends["north"])] if along else [(middle + low, middle + high) for low, high in (house["span"] for house in row["houses"])]
+    low, high = row["footprint"][along::2]
+    middle = (low + high) / 2.0
+    walls = [(low, high)] if along != row["houses"][0].get("axis", 0) else [(middle + low, middle + high) for low, high in (house["span"] for house in row["houses"])]
     return [(max(low, start) - start, min(high, stop) - start) for low, high in walls if min(high, stop) - max(low, start) > NEAR]

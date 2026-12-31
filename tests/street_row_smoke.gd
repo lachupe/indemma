@@ -16,6 +16,7 @@ func run() -> void:
 	each_side_names_its_row()
 	a_side_is_filled_only_by_its_own_lot()
 	one_building_stands_whichever_side_is_first()
+	well_passage_spans_two_tiles()
 	the_building_shows_while_any_side_does()
 	a_row_that_does_not_fit_leaves_the_walls()
 	print("street_row_smoke: %s" % ("FAILED" if failed else "ok"))
@@ -23,7 +24,7 @@ func run() -> void:
 
 func streets() -> MapCatalogue:
 	var map := MapCatalogue.new()
-	for id: String in ["1685", "1680", "1688"]:
+	for id: String in ["1685", "1680", "1688", "1642", "1669", "1670"]:
 		map.index_room({"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [41, -86, 0],
 			"fields": {"terrain": ["CITY"]}, "exits": {}})
 	return map
@@ -55,6 +56,19 @@ func one_building_stands_whichever_side_is_first() -> void:
 		if held != null:
 			check((held.get_meta(StreetRow.SIDES_META) as PackedInt32Array).size() == 3, "it answers for three sides")
 			check((held.get_child(0) as Node3D).position.is_equal_approx(Vector3(28.0, 0.0, -35.0)), "it stands on its lot in the tile")
+		node.free()
+
+func well_passage_spans_two_tiles() -> void:
+	var map := streets()
+	for north: int in [-23, -22]:
+		var tile := Vector4i(0, 0, 10, north)
+		var node := Node3D.new()
+		root.add_child(node)
+		StreetRow.join(node, "1670:east|", 0, tile, map)
+		StreetRow.join(node, "rest:north/1642#0" if north == -23 else "rest:south/1669#0", 1, tile, map)
+		var held := StreetRow.standing_in(node, "well_passage")
+		var expected := "RowHouse_lodging" if north == -23 else "RowHouse_atelier"
+		check(held != null and held.get_child_count() == 1 and str(held.get_child(0).name) == expected, "only %s stands in this tile" % expected)
 		node.free()
 
 func the_building_shows_while_any_side_does() -> void:
