@@ -76,6 +76,7 @@ tests.test_open_span_sides, tests.test_cave_shell_overhead, tests.test_cave_shel
 Updated: 2026-12-31
 Commit: fix/edhil-deck-sides-1231 @ 022ced99e1, on origin/main 7905a77fa8
 Implemented: the wall half and the rock half; the narrow-overlap crash the architect found is guarded and tested
-Validation: the cave shell, edge, way and room fact modules pass in Python; facts and lint pass; one landing gate runs. No picture or bake yet
-Next action: when the gate is green, hand over to the coordinator for the next planned bake
+Validation: the cave shell, edge, way and room fact modules pass in Python; facts and lint pass; the landing gate passed on the tip
+(35 Python modules, it selected no Godot test). No picture or bake yet
+Next action: the coordinator takes it into the next planned bake; then the look in the game
 Blockers / unverified: how it looks in the game; both halves land together or not at all
