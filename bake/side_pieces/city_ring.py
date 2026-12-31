@@ -45,6 +45,7 @@ room whatever its roof does with the room's own walls: the building keeps its ki
 """
 from __future__ import annotations
 
+import copy
 import math
 import os
 import re
@@ -62,12 +63,13 @@ from bake.room_rules.side_records.city_way import fenced_inside
 from bake.shared import keys as room_keys
 from bake.shared import mapxml, meet, paths
 from bake.shared.grid import CELL_UNITS as CELL
-from bake.side_pieces import hedge_ring, model_floor, side_variants
+from bake.side_pieces import gap_rule, hedge_ring, model_floor, side_variants
 from bake.side_pieces import side_kits as sk
 from bake.sockets import curtain_walls, gem_layout
 
 YIELDING = (*COURSE, LOW_WALL)
 STREET_PLOTS = "data/house_kit/street_plots.json"
+CAMP_OUTSIDES = "data/render/camp_outsides.json"
 BUILT_CLOSURES = ("building_back", "drystone_wall", "ruined_wall", "fence", "palisade", "wall", "town_wall")
 from bake.shared.grid import RING_OUT as OUT  # noqa: E402
 INWARD_MOST = 1.5
@@ -1161,8 +1163,8 @@ def plan(world, edges):
 def village_ways(world, edges, sides):
     """{edge key: the course kind laid on it, "" for none; `sides`: the pass's side records, a face whose record closes it with no
     fence, wall or battlement keeps what it has} of the ways shown openly into a village seen from outside (the user: the village takes
-    care of its exits). The face outside lays no course, the village's symbol draws its own edge there; the face inside lays the village's
-    own kind with the way's opening. A palisade's inner face is the ring's (plan_ring()), a stone town's ways are its gates, a way indoors, a
+    care of its exits). The face outside lays no course where the village's symbol draws its own edge there (symbol_draws_edge()), else its own
+    record's; the face inside lays the village's own kind with the way's opening (village_course()). A palisade's inner face is the ring's (plan_ring()), a stone town's ways are its gates, a way indoors, a
     building's own wall and a secret way stay as they are."""
     ring = world.get("ring") or {}
     kinds, town, indoors = ring.get("kind") or {}, ring.get("town") or {}, ring.get("indoors") or ()
@@ -1179,11 +1181,63 @@ def village_ways(world, edges, sides):
                 continue
             rec = sides.get(e["key"]) or {}
             if own not in (a, e.get("b")):
-                if str(rec.get("blocker") or (rec.get("enclosure") or {}).get("kind")) in BUILT_CLOSURES:
+                if symbol_draws_edge(world, e, other) and str(rec.get("blocker") or (rec.get("enclosure") or {}).get("kind")) in BUILT_CLOSURES:
                     out.setdefault(e["key"], "")
             elif kind in COURSE:
                 out[e["key"]] = kind
     return out
+
+
+def camp_symbols(path=""):
+    """{space: icon} of the composed outsides (CAMP_OUTSIDES, what the client draws a village's symbol from) that draw an edge round the place."""
+    rows = paths.read_json(path or os.path.join(paths.ROOT, CAMP_OUTSIDES))
+    return {space: row["icon"] for space, row in rows.items() if isinstance(row, dict) and row.get("sides", "none") != "none"}
+
+
+def symbol_draws_edge(world, e, room):
+    """Whether way `e` out of `room` shows its village as a symbol that draws the village's edge: the portal's model, by its own icon, a composed
+    outside (`world`'s `camp_symbols`, camp_symbols()). A quiet house, a waymark, a path or a leaf in a wall draws none."""
+    portal = e.get("portal") or {}
+    shown = room == e.get("a") and portal.get("look", "model") == "model" and portal.get("icon")
+    return bool(shown) and (world.get("camp_symbols") or {}).get(portal.get("space")) == portal["icon"]
+
+
+def village_course(P, world, e, g, kind, ways, given, ground, rec=None):
+    """(pieces, pieces moved or dropped) of village way `e`'s inside face: the village's course (lay_course()) round the stretches `given`, clear
+    of `ways`. Where a piece dropped from a way would leave GAP_MOST or more open beside it, the widest piece that reaches into the way stands
+    against its edge instead, so the course runs up to the way's own width, or to that of the entrance in the side's record `rec` where that is
+    wider than the walk through it."""
+    laid = P.off_given(lay_course(P, e, g, kind, (g.nx, g.ny), 0.0, ground), given)
+    kept, cleared = P.clear_ways(laid, ways, ground)
+    k = P.sm.scale_of(world, e)
+    spans = way_spans(g, 0.0, ways, P.sb.HEDGE_H)
+    if (rec or {}).get("entrance"):
+        at, width = P.entrance_gap(g, rec)
+        spans.append((at - width * k / 2.0, at + width * k / 2.0))
+    spans = gap_rule.merge(spans)
+    given = [*P.exempt_spans(g, ways), *given, *P.sw.wet_spans(g, ground)]
+    closed = P.blocking_spans(kept, k)
+    least = P.sc.ENTRANCE_RUN_LEAST * k
+    if all(gap_rule.widest(gap_rule.gaps(closed, max(0.0, lo), min(g.L, hi), (), given)) < gap_rule.GAP_MOST * k
+           for a, b in spans for lo, hi in ((a - least, a), (b, b + least)) if min(g.L, hi) > max(0.0, lo)):
+        return kept, cleared
+    moved, beside = [], {}
+    for p in laid:
+        reach = max(p.ar, p.wr)
+        into = next(((a, b) for a, b in spans if p.u - reach < b and p.u + reach > a), None) if P.closes(p, k) else None
+        if into is None:
+            moved.append(p)
+            continue
+        a, b = into
+        for past, edge, u in ((p.u - reach < a, a, a - reach), (p.u + reach > b, b, b + reach)):
+            if past and (edge not in beside or reach > max(beside[edge].ar, beside[edge].wr)):
+                beside[edge] = copy.copy(p)
+                beside[edge].u = u
+                beside[edge].x, beside[edge].y = g.xy(u, p.v)
+    stood, _ = P.stand(ground, [*moved, *beside.values()], side=g)
+    dry, _ = P.sw.out_of_water(stood, ground)
+    out, _ = P.clear_ways(dry, ways, ground)
+    return out, cleared
 
 
 def front_of(e, room):
