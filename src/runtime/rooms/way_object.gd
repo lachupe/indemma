@@ -414,6 +414,7 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, ove
 			holder = Node3D.new()
 			holder.name = HOLDER
 			view.add_child(holder)
+		way.position -= way.basis.z * WholeHouse.set_in(catalogue, room_id, way.direction())
 		holder.add_child(way)
 		if not way.seat_mouth(catalogue, room_id):
 			way.stand_on(Placement.view_ground(view))
@@ -434,6 +435,7 @@ static func hang_listed(view: MapRoomView, room_id: String, catalogue: MapCatalo
 		if way == null:
 			continue
 		way.hung_over = view.room_build.overlay
+		way.position -= way.basis.z * WholeHouse.set_in(catalogue, room_id, way.direction())
 		holder.add_child(way)
 		way.stand_on(Placement.view_ground(view))
 		way.frame_node(Placement.view_ground(view))

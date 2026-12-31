@@ -19,6 +19,16 @@ static func wanted(view: MapRoomView, catalogue: MapCatalogue) -> bool:
 	return view.surfaced and catalogue.layout.house_floor(view.id) \
 		and BakedRooms.look_sky(catalogue, view.id) != BakedRooms.OPEN
 
+static func floor_within(catalogue: MapCatalogue, id: String) -> ArrayMesh:
+	if catalogue == null:
+		return null
+	var house := WholeHouse.stands_on(catalogue, id)
+	var layout: MapLayout = catalogue.layout
+	if not house.has_area() or not FrameLandFile.has(catalogue, layout.drawn_frame(layout.frame_of(id))):
+		return null
+	var dims: Vector2 = layout.dims_of(id)
+	return flat_mesh([Rect2(house.position / dims, house.size / dims)])
+
 static func follow(view: MapRoomView, catalogue: MapCatalogue, inside: bool) -> void:
 	var ground: Node3D = RoomGroundFrame.ground_node(view)
 	var laid := ground.get_node_or_null(FLOOR) as MeshInstance3D
@@ -36,13 +46,16 @@ static func follow(view: MapRoomView, catalogue: MapCatalogue, inside: bool) -> 
 	laid.name = FLOOR
 	laid.mesh = floor_mesh(RoomExits.stair_hole(view))
 	laid.material_override = RoomAttach.ground_material(catalogue, params(catalogue, view.id))
-	var seat: Placement.Spot = Placement.spot(Callable(), Vector2.INF, SurfaceRank.STEP)
-	seat.level = 0.0
-	Placement.place(laid, seat, Placement.Footing.HANG)
+	seat_over_ground(laid)
 	DrawReach.none(laid)
 	ground.add_child(laid)
 	settle_land(view, laid)
 	LandHoles.version += 1
+
+static func seat_over_ground(laid: MeshInstance3D) -> void:
+	var seat: Placement.Spot = Placement.spot(Callable(), Vector2.INF, SurfaceRank.STEP)
+	seat.level = 0.0
+	Placement.place(laid, seat, Placement.Footing.HANG)
 
 static func settle_land(view: MapRoomView, laid: MeshInstance3D) -> void:
 	var edge: PackedVector3Array = land_edge(view, laid)
@@ -123,8 +136,11 @@ static func floor_mesh(hole: Rect2) -> ArrayMesh:
 			Rect2(whole.position.x, cut.end.y, whole.size.x, whole.end.y - cut.end.y),
 			Rect2(whole.position.x, cut.position.y, cut.position.x - whole.position.x, cut.size.y),
 			Rect2(cut.end.x, cut.position.y, whole.end.x - cut.end.x, cut.size.y)]
+	return flat_mesh(parts.filter(func(part: Rect2) -> bool: return part.has_area()))
+
+static func flat_mesh(parts: Array) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
-	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, GroundProducer.flat_arrays(parts.filter(func(part: Rect2) -> bool: return part.has_area()), 0.0))
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, GroundProducer.flat_arrays(parts, 0.0))
 	return mesh
 
 static func params(catalogue: MapCatalogue, id: String) -> Dictionary:

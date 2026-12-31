@@ -817,7 +817,7 @@ func drawn_checks() -> void:
 		return
 	var catalogue: MapCatalogue = laid.catalogue
 	var index := BuildingIndex.new()
-	index.configure(catalogue)
+	index.configure(catalogue, HouseKitCrown.wall_plans(catalogue), SideKitDraw.site_facts)
 	var holder := MapHolder.new()
 	holder.catalogue = catalogue
 	holder.overlay = laid.overlay

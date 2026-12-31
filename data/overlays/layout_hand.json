@@ -3603,6 +3603,9 @@
 			"position": {"at": [88.25, -66.25, 0.0], "evidence": "MAPEDIT.230 (the user, 2026-10-31: \"squeeze it between this two rooms\"; 2026-11-15, acceptance: \"113156 is the room the bridge (113774) should be squeezed in\"): Narrow, Wooden Rope-bridge 113774 shares the cell of Meandering Ridgeline 113156 (88,-66): the ridgeline in its west half, the bridge in the east half, south row as before, so the bridge meets 113155 east and 113156 west. (The ravine below the bridge, the user's other words, is not done here.) Undo: drop this line (the user, 2026-10-31 (the Tower Hills playtest, MAPEDIT.228-231)) (tools/place_by_hand.py, hand-20261031-tower-hills)", "origin": "hand", "was": [87.0, -66.0, 1.0]},
 			"size": {"cells": [0.5, 0.5], "evidence": "MAPEDIT.230 (the user, 2026-10-31; the size its position's evidence gives (tools/place_by_hand.py, hand-20261031-tower-hills)", "origin": "hand"}
 		},
+		"mume:12201681": {
+			"ground_cover": {"evidence": "MAPEDIT.1838 (2026-12-31): the water runs down the chute and is modelled there, none lies on the floor; the words: \"Sailing down a chute of water\". Undo: drop this field", "kind": "water", "origin": "hand"}
+		},
 		"mume:12201772": {
 			"elevation": 4.6,
 			"local": {"at": [439.333, -64, 0.0], "evidence": "MAPEDIT.127 (the user, 2026-10-26: \"we could place this western branch, where the exit into the goblin cave is, just a layer below the upper branch and use cliff drops\"; \"The steep slope is actually even 3-4 levels piece [...] reuse the peak for the highest rooms\"; the plan taken the same day): moved so the Eyrie chain stands at the foot of the peak and Hidden Perch on it (MAPEDIT.127, mapedit127-steep-slope)", "origin": "hand", "space": "space:a-steep-slope", "was": [437.0, -65.0, 1.0]},
@@ -5114,6 +5117,10 @@
 			"dressed": true,
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: part of the hall of The East Hall 13335, whose words are \"the stone picture frames carved into the walls\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
+		"mume:13642783": {
+			"note": "FEAT.927: \"A carved spiral staircase descends downwards in the back corner of the smial\" (118124). The door is in the north wall, so the back corner is the south-east one; the way up of the cellar stands right under it, its landing to the west. Undo: drop this entry",
+			"place": {"exit:up": {"at": [4.45, -4.45], "facing": 270.0}}
 		},
 		"mume:13645315": {
 			"position": {"at": [400.0, -60.0, 0.0], "evidence": "Ford in the River Bruinen (7529) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [401.0, -60.0, 0.0]}
@@ -13511,6 +13518,10 @@
 		"mume:6757524": {
 			"side_kinds": {"north": {"evidence": "FEAT.633 (22045 On a High Platform): inward north face overlooking Caras Galadhon uses low carved mallorn rail while east stays open to Above the Gate (22044).", "kind": "railing", "make": "lorien_rail"}, "south": {"evidence": "FEAT.633 (22045 On a High Platform): \"surrounded by finely made ornamented walls built to shield the archers, both from view and from any incoming fire.\" Outward south face uses carved mallorn archer-slit screen.", "kind": "railing", "make": "lorien_screen"}, "west": {"evidence": "FEAT.633 (22045 On a High Platform): \"Looking away from the high platform, slightly to the southwest you can make out several details in the surrounding woods\". Outward west face uses carved mallorn archer-slit screen.", "kind": "railing", "make": "lorien_screen"}},
 			"wall_kit": "lorien_guard"
+		},
+		"mume:6762355": {
+			"note": "FEAT.927: \"A carved spiral staircase descends downwards in the back corner of the smial\" (118124). The door is in the north wall, so the back corner is the south-east one; the way down stands there, its landing to the west. Undo: drop this entry",
+			"place": {"exit:down": {"at": [4.45, -4.45], "facing": 90.0}}
 		},
 		"mume:6769187": {
 			"dressed": true,

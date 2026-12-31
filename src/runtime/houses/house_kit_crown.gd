@@ -88,6 +88,7 @@ static func wall_plans(map_data: MapCatalogue) -> Dictionary:
 		var plan := stood_on(rooms, TypedRead.dict_of(JsonFile.fixed(PLOT_FOLDER + TypedRead.text(plot, "design") + ".json")))
 		if not plan.is_empty():
 			plans[rooms[0]] = plan
+	plans.merge(WholeHouse.plans(), true)
 	plans.merge(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ROOM_CROWNS_PATH)), "crowns"), true)
 	plans.merge(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(SHACK_CROWNS_PATH)), "crowns"), true)
 	return plans
@@ -163,7 +164,7 @@ static func outer_row(key: String) -> Dictionary:
 	for path: String in OUTER_FILES:
 		var spaces := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "spaces")
 		if spaces.has(key):
-			return TypedRead.dict(spaces, key)
+			return WholeHouse.drawn_outside(key, TypedRead.dict(spaces, key))
 	return {}
 
 
@@ -829,6 +830,7 @@ class Panes:
 	var house: String
 	var use := WindowLight.Use.HOME
 	var glass_rooms: Dictionary[String, String] = {}
+	var outlooks: Dictionary[String, Outlook] = {}
 
 	func _init(name: String, lit: bool) -> void:
 		rng.seed = (name + "|kitwin").hash()
@@ -841,21 +843,48 @@ class Panes:
 		glass_rooms = WindowLight.rooms_of(crown)
 
 	func add(pose: Transform3D, row: Dictionary) -> void:
+		var view := WindowLight.view_of(row)
+		if WindowLight.VIEWS.has(view):
+			if not outlooks.has(view):
+				outlooks[view] = Outlook.new()
+			outlooks[view].poses.append(pose)
+			outlooks[view].data.append(WindowLight.view_place(row))
+			return
+		if not view.is_empty():
+			push_error("a window of %s asks for the view %s, which nobody drew" % [house, view])
 		poses.append(pose)
 		var light: Color = Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row, glass_rooms)
 		data.append(light)
 
 	func node() -> MultiMeshInstance3D:
+		return laid("HouseKitWindowPanes", poses, data, WINDOW_SHADER)
+
+	func nodes() -> Array[MultiMeshInstance3D]:
+		var found: Array[MultiMeshInstance3D] = []
+		if not poses.is_empty():
+			found.append(node())
+		for view: String in outlooks:
+			found.append(laid("HouseKitWindowView", outlooks[view].poses, outlooks[view].data, WindowLight.VIEWS[view]))
+		return found
+
+	static func laid(title: String, stood: Array[Transform3D], lights: Array[Color], shader: Shader) -> MultiMeshInstance3D:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_custom_data = true
 		batch.mesh = HouseKitCrown._pane_mesh()
-		var rows := WindowLight.lay(batch, poses, data)
-		var view: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(poses))
-		view.name = "HouseKitWindowPanes"
-		view.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
+		var rows := WindowLight.lay(batch, stood, lights)
+		var view: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(stood))
+		view.name = title
+		view.material_override = MaterialLibrary.shaded(shader)
 		WindowLight.follow_night(view, rows)
 		return view
+
+
+class Outlook:
+	extends RefCounted
+
+	var poses: Array[Transform3D] = []
+	var data: Array[Color] = []
 
 
 static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour, panes: Panes, icon: PortalIcon = null,

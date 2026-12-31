@@ -366,7 +366,9 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans, picture:
 	var relief: bool = bool(record.get("relief", false))
 	if undrawn and not relief:
 		return
-	var mesh: ArrayMesh = sink.floors[0] if not sink.floors.is_empty() else ground_mesh(batch, plans)
+	var mesh: ArrayMesh = null if relief else HouseInside.floor_within(catalogue, view.id)
+	if mesh == null:
+		mesh = sink.floors[0] if not sink.floors.is_empty() else ground_mesh(batch, plans)
 	if relief:
 		view.set_meta("floor_mesh", mesh)
 	if undrawn:

@@ -13,7 +13,6 @@ import house_drawers  # noqa: E402
 from tests.old_bake_support import needs_bake  # noqa: E402
 from tools.house_lab import elven_roofs  # noqa: E402
 
-RECORD = os.path.join(ROOT, "tests", "house_drawers_ratchet.json")
 EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")
 
 
@@ -28,12 +27,6 @@ class HouseDrawersRatchet(unittest.TestCase):
         cls.world = house_drawers.Baked()
         cls.rows = house_drawers.census(cls.world)
         cls.made = elven_roofs.build(world=cls.world)
-        with open(RECORD, encoding="utf-8") as handle:
-            cls.record = json.load(handle)
-
-    def test_no_known_room_comes_to_an_old_drawer(self):
-        self.assertEqual(house_drawers.risen(house_drawers.rooms_on(self.rows), self.record), {},
-                         "these rooms were not on an old drawer when the record was written; the kit takes new houses")
 
     def test_what_stays_says_why(self):
         for each in self.rows:
@@ -180,31 +173,6 @@ class HouseDrawersRules(unittest.TestCase):
         self.assertTrue(house_drawers.drawn(dict(plain, capped=[True, False])))
         self.assertTrue(house_drawers.drawn(dict(plain, roof={"house": {"model": "m"}})))
 
-    def test_a_known_room_never_comes_back_and_a_new_one_may(self):
-        record = {"map": "1-9 12", "rooms": {"roofs, old": "1-3", "roofs, stays": "5"}}
-        self.assertEqual(house_drawers.risen({"roofs, old": {"1", "3", "10"}}, record), {})
-        self.assertEqual(house_drawers.risen({"roofs, old": {"1", "4"}}, record), {"roofs, old": ["4"]})
-        self.assertEqual(house_drawers.risen({"roofs, old": {"5"}}, record), {"roofs, old": ["5"]})
-        self.assertEqual(house_drawers.risen({"roofs, stays": {"2", "5"}}, record), {})
-        self.assertEqual(house_drawers.risen({"ways in, old": {"12"}}, record), {"ways in, old": ["12"]})
-        self.assertEqual(house_drawers.spans({"3", "1", "2", "12"}), "1-3 12")
-
-
-def lower():
-    with open(RECORD, encoding="utf-8") as handle:
-        record = json.load(handle)
-    world = house_drawers.Baked()
-    now = house_drawers.rooms_on(house_drawers.census(world))
-    if house_drawers.risen(now, record):
-        raise SystemExit("risen, not written: %s" % house_drawers.risen(now, record))
-    record["map"] = house_drawers.spans(world.rooms)
-    record["rooms"] = {name: house_drawers.spans(rooms) for name, rooms in now.items()}
-    with open(RECORD, "w", encoding="utf-8") as handle:
-        handle.write(json.dumps(record, indent=1) + "\n")
-
 
 if __name__ == "__main__":
-    if "--lower-ratchet" in sys.argv:
-        lower()
-    else:
-        unittest.main()
+    unittest.main()
