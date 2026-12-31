@@ -54,3 +54,7 @@ Status / next action / blockers: not begun. First measure the free ground behind
 ## Note 2026-12-31
 
 Codex architectural decision 31 Dec under “Take over more style designing please. Do some design, architecture and well, building blocks design instead of opus please”. Four candidate residual footprints for six frontages, no overlapping room rectangles on storeys -1 to +2. All six sides have ways. Protect all exits. See indemma-knowledge study/havens-four-plots-1231 @ e4e83e3 studies/grey-havens-2026-12-28/four-plots/ for plot plan, frontage design and execution.md. Plot B first, assigned on board 6794d04d6e6e. Ground, proxy geometry and roof fit subject to verification.
+
+## Note 2026-12-31
+
+Delivery feat/havens-plots-clean-0101 @ cb0ed92228 on 9b57bb71c9. Four plots and eight owned faces including two long sides. Buildings stay inside their footprints. At the narrow Valinor return I chose a single pointed light because the inner wall measures 1.44 m. The well shutter is recessed and the two 8 m sections meet at a tile line. No new door or changed way. Evidence storage/readings/havens-replace/review-1231/plate.png, compared, second4.md. A+B+C+D and Forlond board tests pass. Same 12 unrelated wall census discrepancies as the base on 0.6.3 data. Godot queued. Post-bake verify 1616, 1637, 1642, 1669, 1670, 1680, 1685, 1688. Look at back corner posts and stair clearance.
