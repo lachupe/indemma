@@ -4,12 +4,13 @@ import re
 
 from bake.shared import words
 
-DIRECTION_WORDS = {side: (side, side + "ern", side + "ward", side + "wards") for side in ("north", "south", "east", "west")}
+PLACE_WORDS = {side: (side, side + "ern") for side in ("north", "south", "east", "west")}
+DIRECTION_WORDS = {side: (*place, side + "ward", side + "wards") for side, place in PLACE_WORDS.items()}
 ALL_SIDES = re.compile(r"\b(?:on (?:either|both|all|every) sides?|(?:either|both|all|every) sides? of|all (?:a)?round|on all hands)\b")
 
 
-def side_sentences(text, side, whole=None, without=None):
-    names = DIRECTION_WORDS.get(side, ())
+def side_sentences(text, side, whole=None, without=None, directions=DIRECTION_WORDS):
+    names = directions.get(side, ())
     named = [re.compile(r"\b%s\b" % n) for n in names]
     out = []
     for sent in re.split(r"(?<=[.!?])\s+", (text or "").lower()):

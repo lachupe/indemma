@@ -466,6 +466,18 @@ class Words(unittest.TestCase):
         res = run(rooms, closed(rooms, "north"))[1]
         self.assertEqual({c["kind"] for c in res["chains"]}, {"escarpment"})
 
+    def test_a_heading_raises_no_land(self):
+        said = "As the river continues %s, the sandy banks turn into rocky cliffs."
+        kinds = {}
+        for word in ("to the north", "northward", "northwards"):
+            rooms = row(4, terrain="FOREST", text=said % word)
+            kinds[word] = {c["kind"] for c in run(rooms, closed(rooms, "north"))[1]["chains"]}
+        rooms = row(4, terrain="FOREST")
+        plain = {c["kind"] for c in run(rooms, closed(rooms, "north"))[1]["chains"]}
+        self.assertEqual(kinds["to the north"], {"escarpment"})
+        self.assertEqual((kinds["northward"], kinds["northwards"]), (plain, plain))
+        self.assertIn("rocky cliffs", side_words.side_sentences(said % "northward", "north"))
+
     def test_ravine_words_with_a_cliff_stay_the_ravines(self):
         rooms = row(4, terrain="HILLS", text="Sheer cliffs on either side of the gorge.")
         res = run(rooms, closed(rooms, "north"))[1]
