@@ -10,12 +10,13 @@ verification: {"scenario": "The four map tests pass on main's bake or their caus
 topic_plan: "self"
 fast_check: "way_object_rows_smoke tower_found_doors_smoke hidden_way_other_room_smoke dwarven_hall_smoke"
 deep_check: "landing gate"
-stage: "handed-over"
-branch: "fix/map-reds-1231"
-worktree: "mume3d-bf-words"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-words", "branch": "fix/map-reds-1231", "started": "2026-12-31T00:53:51Z"}
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "4583d5d1cb5d", "verdict": "land", "check": ["hidden_way_other_room_smoke", "way_object_rows_smoke", "tower_found_doors_smoke", "dwarven_hall_smoke"], "source": "<storage>/topics/bugfixing-1230/review-328.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "handed-over"
+branch: "fix/bugs-client-1231"
+worktree: "mume3d-bf-words"
+stage_note: "In the client bundle fix/bugs-client-1231 @ 2e3b7bc507, tests green, reviewed LAND; waits for the landing."
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-words", "branch": "fix/bugs-client-1231", "started": "2026-12-31T03:40:00Z"}
 ---
 
 # FIX.2450 — Four map tests red on main after the bake of 30 Dec: a way face without an owner (101335 south), walls round a tower's doorways, two hidden ways with a bare doorway (119251 east, 17342 south), fruit on the jewel tree
