@@ -71,3 +71,7 @@ The branch fix/1549-worded-slope-stays-1223 never landed: update it to today's m
 ## Note 2026-12-31
 
 31 Dec: main 2081f0838b, 115143: no slope or hole seen in a view to the north and down (v1549.png, same run): the view does not judge it.
+
+## Note 2026-12-31
+
+31 Dec: brought to today's code, fix/1549-worded-slope-0101 @ da1f3896ea, not merged: 9 drawn ways and 4 arrow-only ways change from a hole to a slope 1.1 wide (115143: run 1.45 over a drop of 4.6, 73 degrees). Review 360 asked. Waits for the user's word, as its acceptance says; a picture needs a bake.
