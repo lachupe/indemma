@@ -1055,8 +1055,5 @@ stair_vault_smoke map
 model_top_smoke fast
 model_top_walk_smoke map
 batch_poses_smoke fast
-hidden_flight_smoke map
-stairs_in_sight_smoke map
-stair_trunks_smoke map
 cave_cap_ways_smoke fast
 cap_count_smoke map
