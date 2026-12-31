@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Seen 2026-12-31
 
 Picture of the 1230e world (main 0.6.1, noon, 1757 eyes 270): dark timbers come through the face of the low wall west of the benches at three places, and a cross timber with two post heads stands above its top. Cause not examined; probably a prop of the room behind the wall set too near the shared side. Moving a placed prop would be a data change for the next planned bake. Found beside FIX.2259, not part of it. Picture: storage/rented/results/main-1231-011558-3980190/pics/near-1757.png
+
+## Note 2026-12-31
+
+Capture rooms: 1757 Room-specific freestanding meeting board on west paving, 6 m west of centre facing the benches. Preserve the paths and tree. Compare at eyes 270 after the scheduled bake.
