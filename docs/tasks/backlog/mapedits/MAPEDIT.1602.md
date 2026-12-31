@@ -177,3 +177,7 @@ Pictures of main 2081f0838b, 2026-12-31 (<storage>/rented/results/main-1231-0956
 ## Pictures of 5110
 
 Taken 2026-12-31 on integration/mapedit-nonbake-1231b @ 731735053e: the deck ends on a rock ledge inside the room at the closed south wall, and the ways north and east are open. Sent to the user. Left: the landing gate with the bridge smokes.
+
+## The user's decision, 2026-12-31
+
+On the pictures of the bridge ending on a rock ledge at the closed south wall, the user said: "No, why don't we make a L shaped bridge instead?" So the bridge comes from the north side, turns in the middle of the room and goes out east (the room's only two ways); no deck, stub or ledge to the south. The ledge is dropped.
