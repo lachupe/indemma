@@ -1,11 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# A whole settlement's model sits in the land, never on a plinth (FIX.308, the user, 2026-10-28: "The city icon sits on this bulky
-# thermopaste like glue strip"): Placement.drape() on a made-up slope. A walled town (TownModel.walled(), as PortalIcon builds the
-# "town" icon) turned a quarter, SINK at the land under its middle, then draped: every vertex of its lowest layer (the yard) lies within
-# TOLERANCE of the land under it, its walls keep their height over the land, a second drape bends from the model as built (never
-# twice), and ModelFooting.SETTLED names the town and the village. The real map's icons: placement_contract_smoke (judge_settled()).
 
 const TOLERANCE: float = 0.1
 var failed: bool = false
@@ -18,8 +13,15 @@ func run() -> void:
 	check("town" in ModelFooting.SETTLED and "village" in ModelFooting.SETTLED, "ModelFooting.SETTLED holds the town and the village")
 	var icon := PortalIcon.new()
 	root.add_child(icon)
-	for part: Array in TownModel.walled(16.0, 16.0, {}, "settled-drape"):
-		icon.add_piece(part[0], Transform3D.IDENTITY, part[1], str(part[2]))
+	var yard := PlaneMesh.new()
+	yard.size = Vector2.ONE * 14.0
+	yard.subdivide_width = 12
+	yard.subdivide_depth = 12
+	var wall := BoxMesh.new()
+	wall.size = Vector3(14.0, TownModel.WALL_HIGH, TownModel.WALL_THICK)
+	wall.subdivide_width = 12
+	icon.add_piece(made(yard), Transform3D.IDENTITY, StandardMaterial3D.new(), "Yard")
+	icon.add_piece(made(wall), Transform3D(Basis.IDENTITY, Vector3(0.0, TownModel.WALL_HIGH * 0.5, -7.0)), StandardMaterial3D.new(), "Wall")
 	icon.rotation.y = PI * 0.5
 	icon.position = Vector3(5.0, 0.0, -3.0)
 	var middle: float = ground(icon.position)
@@ -36,7 +38,6 @@ func run() -> void:
 	check(int(first[0]) > 20, "The yard has vertices: %d" % int(first[0]))
 	check(float(first[1]) <= TOLERANCE, "Every yard vertex lies on the land: worst %.3f" % float(first[1]))
 	check(absf(float(again[1]) - float(first[1])) < 0.001, "A second drape bends from the model as built: %.3f, %.3f" % [float(first[1]), float(again[1])])
-	# The walls keep their height over the land: their highest vertex over the land under it is the wall's height, give or take.
 	var wall_top: float = -INF
 	for piece: MeshInstance3D in icon.pieces:
 		if str(piece.get_meta("label", "")) != "Wall":
@@ -48,7 +49,11 @@ func run() -> void:
 	check(icon.has_meta(Placement.DRAPED), "The model says it is draped")
 	end_test(1 if failed else 0)
 
-## The yard's vertices (its piece "Yard"): how many, and the most any lies off the land under it.
+func made(shape: PrimitiveMesh) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, shape.get_mesh_arrays())
+	return mesh
+
 func yard_gaps(icon: PortalIcon) -> Array:
 	var count: int = 0
 	var worst: float = 0.0

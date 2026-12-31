@@ -1756,7 +1756,7 @@ static func _place_props(icon: PortalIcon, src: Dictionary) -> void:
 			TypedRead.num(row, "tall"), 0.0, false, "Prop", shift, false)
 
 
-static func _await_parts(holder: Node3D, waits: PackedStringArray) -> void:
+static func await_parts(holder: Node3D, waits: PackedStringArray) -> void:
 	var held := MeshInstance3D.new()
 	held.mesh = ArrayMesh.new()
 	ModelMeshes.mark(held.mesh, waits)
@@ -1814,5 +1814,5 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		icon.set_meta(DOOR_SIDE_META, TypedRead.text(src, "door_side"))
 		icon.set_meta(DOOR_FOOT_META, _as_vec3(src.get("door_foot")))
 	if not body.waits.is_empty():
-		_await_parts(icon, body.waits)
+		await_parts(icon, body.waits)
 	return true

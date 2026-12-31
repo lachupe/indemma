@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -9,14 +10,19 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake.layout_py import overlay_check
+from bake.layout_py import overlay_check, space_kind
 from bake.props import contents
+from tools.house_lab import outside_parts
+from tools.house_lab.plain_houses import corners_of
 
 PREFIX = "camp_"
 EVIDENCE = "FEAT.883"
 HALF_ROOM = 8.0
 HALF_ARM = 1.5
 WAYS_EAST_AND_WEST_ONLY = {"mume:9983410"}
+STRETCHED = {"space:hidden-orkish-outpost"}
+VILLAGE_PLACES = ("farmyard", "in-a-small-village", "trail-in-the-camp", "jasper-s-tavern", "beorns-farmstead", "path-to-the-bandit-camp",
+                  "village-square-of-dwaling", "hidden-village")
 
 
 def read_json(*parts: str) -> dict:
@@ -114,13 +120,17 @@ class CampOutsideTest(unittest.TestCase):
         self.assertTrue(self.rows)
 
     def footprint(self, space: str) -> float:
-        portals = self.hand[space].get("portals", {})
-        return max((max(portal["size"]) * HALF_ROOM for portal in portals.values()), default=HALF_ROOM)
+        portals = self.hand.get(space, {}).get("portals", {})
+        sizes = [max(portal["size"]) * HALF_ROOM for portal in portals.values() if "size" in portal]
+        return min(max(sizes, default=HALF_ROOM), self.rows[space].get("half", HALF_ROOM))
 
     def test_a_row_answers_to_the_icon_its_space_has(self) -> None:
         for space, row in self.rows.items():
             with self.subTest(space):
-                self.assertEqual(row["icon"], self.hand[space].get("icon", self.found[space].get("icon")))
+                self.assertTrue(space in self.hand or space in self.found, "no such space")
+                kind = space_kind.of(self.hand.get(space, {}), self.found.get(space, {}), "", "")
+                self.assertNotEqual(kind["rung"], "rooms", "nothing names this space's icon")
+                self.assertEqual(row["icon"], kind["icon"])
 
     def test_every_piece_exists_and_stays_in_the_footprint(self) -> None:
         for space, row in self.rows.items():
@@ -132,6 +142,55 @@ class CampOutsideTest(unittest.TestCase):
                                                           math.radians(piece["turn"]))
                     self.assertGreaterEqual(min(west, south), -half - 0.01)
                     self.assertLessEqual(max(east, north), half + 0.01)
+
+    def test_every_kit_house_exists_and_stays_in_the_footprint(self) -> None:
+        for space, row in self.rows.items():
+            half = self.footprint(space)
+            for house in row.get("houses", []):
+                with self.subTest(space=space, house=house):
+                    plan = read_json("data", "house_kit", "plain", house["design"] + ".json")
+                    turn, grown = math.radians(house["turn"]), house["scale"]
+                    for part in plan["placements"]:
+                        if part["shape"] == "anchor" or part["part"] == "plinth":
+                            continue
+                        for x, _y, z in corners_of(part):
+                            east = house["at"][0] + grown * (x * math.cos(turn) + z * math.sin(turn))
+                            south = house["at"][1] + grown * (z * math.cos(turn) - x * math.sin(turn))
+                            self.assertLessEqual(max(abs(east), abs(south)), half + 0.01, part["part"])
+
+    def test_no_piece_is_stretched_out_of_its_shape(self) -> None:
+        for space, row in self.rows.items():
+            if space in STRETCHED:
+                continue
+            for piece in row["pieces"]:
+                native = self.sizes[piece["piece"]]
+                with self.subTest(space=space, piece=piece):
+                    grown = [size / native[axis] for size, axis in zip(piece["size"], ("width", "height", "depth"), strict=True)]
+                    self.assertLess(max(grown) / min(grown), 1.01)
+
+    def test_every_village_place_has_its_own_outside(self) -> None:
+        for name in VILLAGE_PLACES:
+            self.assertIn("space:" + name, self.rows)
+
+    def test_no_code_village_or_stone_town_can_be_drawn(self) -> None:
+        for folder, _folders, files in os.walk(os.path.join(ROOT, "src")):
+            for name in files:
+                if not name.endswith(".gd"):
+                    continue
+                with open(os.path.join(folder, name), encoding="utf-8") as handle:
+                    code = handle.read()
+                with self.subTest(name):
+                    self.assertNotRegex(code, r"TownModel\.(village|walled)\b")
+                    if name == "town_model.gd":
+                        self.assertNotRegex(code, r"static func (village|walled)\b")
+
+    def test_the_parts_of_these_rows_are_the_ones_their_script_builds(self) -> None:
+        stand_ins = read_json("data", "render", "model_stand_ins.json")["models"]
+        for name, data in outside_parts.built().items():
+            with self.subTest(name):
+                with open(outside_parts.FOLDER / f"{name}.glb", "rb") as handle:
+                    self.assertEqual(handle.read(), data)
+                self.assertEqual(stand_ins[f"res://assets/house_parts/outsides/{name}.glb"][3], hashlib.sha256(data).hexdigest()[:16])
 
     def test_no_outpost_is_drawn_twice(self) -> None:
         gems = read_json("data", "overlays", "gems_hand.json")["gems"]

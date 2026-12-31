@@ -158,12 +158,11 @@ func build(record: Dictionary, look: Dictionary) -> void:
 				build_barrow(across, deep, look, record)
 			else:
 				build_door(across, deep, look)
-		"town":
-			for part: Array in TownModel.walled(across, deep, look, look_seed(), town_gates(record), str(record.get("town_gate", "")) == "great"):
-				add_piece(part[0], Transform3D.IDENTITY, part[1], str(part[2]))
-		"village":
-			for part: Array in TownModel.village(across, deep, look, look_seed(), in_shire(record)):
-				add_piece(part[0], Transform3D.IDENTITY, part[1], str(part[2]))
+		"town", "village":
+			if in_shire():
+				build_hole(across, deep, look)
+			elif not CampOutside.quiet_house(self, across, deep):
+				build_house(across, deep, look)
 		"ship":
 			for part: Array in ShipModel.pieces(record, across, deep):
 				var material: Material = OpeningDark.volume(part[0], Vector3.UP, part[2]) \
@@ -422,22 +421,7 @@ static func model_meshes(node: Node, frame: Transform3D, found: Array[Array]) ->
 	for child: Node in node.get_children():
 		model_meshes(child, here, found)
 
-func town_gates(record: Dictionary) -> Array[int]:
-	var gates: Array[int] = [1]
-	var root: Node = get_parent()
-	var catalogue: MapCatalogue = root.get("catalogue") as MapCatalogue if root != null else null
-	if catalogue == null:
-		return gates
-	var outside: Dictionary[String, bool] = {}
-	for crossing: Array in SpaceRead.crossings_of(catalogue.layout, record.get("id", &"")):
-		outside[str(crossing[2]) if catalogue.layout.frame_of(str(crossing[0])) == record.get("id", &"") else str(crossing[0])] = true
-	if outside.size() > 1:
-		gates.append(3)
-	if outside.size() > 3:
-		gates.append_array([0, 2])
-	return gates
-
-func in_shire(record: Dictionary) -> bool:
+func in_shire() -> bool:
 	var root: Node = get_parent()
 	var catalogue: MapCatalogue = root.get("catalogue") as MapCatalogue if root != null else null
 	var overlay: MapOverlay = root.get("overlay") as MapOverlay if root != null else null

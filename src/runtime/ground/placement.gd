@@ -202,7 +202,7 @@ const OWN_GROUND_SHARE: float = 0.2
 
 ## How high a model's own ground stands over its lowest point, in the parent frame (FIX.308): the lowest of its vertices (as built,
 ## drape() never bends twice) in each OWN_GROUND_CELL of its footprint, and of those the one OWN_GROUND_SHARE up from the lowest, over
-## the lowest. 0 for a model built on a flat base (TownModel's yard, a village's green); 1.1 for the Meshy Bree_Village.glb, whose plate
+## the lowest. 0 for a model built on a flat base (a yard, a village's green); 1.1 for the Meshy Bree_Village.glb, whose plate
 ## stands over a skirt that reaches its bottom only along its back.
 static func own_ground(node: Node3D, pieces: Array[MeshInstance3D]) -> float:
 	var cells: Dictionary[Vector2i, float] = {}
