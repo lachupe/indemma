@@ -166,7 +166,12 @@ def looks(kind: str, seed: str, text: str, sides: tuple[str, ...] = ("back", "le
             yield replace(first, length=length, shift=shift)
 
 
-def chosen(site: Site, kind: str, text: str, world: World, *, depth: float | None = None) -> homes.Look:
+def chosen(site: Site, kind: str, text: str, world: World, *, depth: float | None = None, body: tuple[float, float] | None = None) -> homes.Look:
+    if body:
+        look = replace(homes.look_of(kind, site.space, text, facing=site.side), length=body[0], depth=body[1], shift=0.0, front="long")
+        if issue := problem(site, look, world):
+            raise ValueError(f"{site.space}: {kind} cannot stand on its measured footprint: {issue}")
+        return replace(look, open_sides=open_sides(site, look, world))
     why = []
     for at, plain in enumerate(looks(kind, site.space, text, facing=site.side)):
         if depth is not None:

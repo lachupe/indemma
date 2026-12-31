@@ -7,7 +7,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import NamedTuple
 
-from tools.house_lab import bree_crowns, broken_roof, homes, plan, whole_openings
+from tools.house_lab import bree_crowns, broken_roof, homes, pasture, pasture_roof, plan, whole_openings
 from tools.house_lab import parts as P
 from tools.house_lab.whole_openings import SIDES, WALL, box, on_side
 
@@ -194,7 +194,7 @@ def fixture_of(name: str, form: dict, body: Body, front: str, ways: list[Way], k
                         chimney=chimney, look=plan.Look(pitch=roof["pitch"], covering=roof["cover"]), broken=roof.get("broken", ""),
                         dormers=choice(form, "dormers", 0), old=choice(form, "state") != "kept", family=P.COUNTRY_FAMILY, furnished=False, tall=exact(tall), entered=entered, gable_glass=False, hole_scale=exact(min(1.0, min(wide, deep) / CELL)),
                         touch=tuple((side, P.q(0), exact(deep if side in ("east", "west") else wide)) for side in touch),
-                        face=plan.Face(pattern="boards" if wall["pattern"] == "logs" else wall["pattern"], infill=material, paint="", windows="shuttered" if choice(form, "shutters") else "plain",
+                        face=plan.Face(pattern="boards" if wall["pattern"] in ("logs", "patched", "squared") else wall["pattern"], infill=material, paint="", windows="shuttered" if choice(form, "shutters") else "plain",
                                        accent=choice(form, "shutters")))
 
 
@@ -306,6 +306,9 @@ class Laid(NamedTuple):
 
 
 def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], tall: float, window: Glass, touch: tuple[str, ...] = (), entered: bool = True) -> Laid:
+    pattern = choice(form, "wall_pattern")
+    if pattern in ("patched", "squared"):
+        window = OUTSIDE_WINDOW._replace(span=window.span)
     fixture = fixture_of(name, form, body, front, ways, kept, window, tall, touch, entered)
     doc = plan.build(fixture, 0)
     if doc["diagnostics"]:
@@ -370,6 +373,12 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
     for row in roof:
         if row["part"] in ("gable", "mono_wall", "dormer_wall"):
             row["colour"] = wall["colour"]
+    if pattern in ("patched", "squared"):
+        if touch or len(ways) != 1 or kept or ridge_of(form, front) != "x":
+            raise NoPlan("the pasture front needs one north doorway and a free-standing east-west ridge")
+        braced = pattern == "squared"
+        pasture.walls(ground, body, PLINTH_TOP, tall, braced)
+        roof = pasture_roof.pitched(roof, ways[0], -body.north, braced)
     return Laid(doc, roof, ground)
 
 
