@@ -11,12 +11,13 @@ verification: {"measurement": "rock_door_clear_smoke count of mouths with land o
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "handed-over"
 branch: "fix/door-ground-bake-1231@9de0b50506"
 worktree: "mume3d-bf-2300"
 stage_note: "main merged in, landing gate passed on 9de0b50506; not yet independently reviewed"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2300", "branch": "fix/door-ground-bake-1231@9de0b50506", "started": "2026-12-31T02:04:25Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "9de0b5050623", "verdict": "land", "check": ["test_small_seats.py"], "source": "<storage>/topics/bugfixing-1230/review-329.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2331 — The land in front of 16 rock mouths lies higher than their sill and covers the foot of the opening
@@ -67,3 +68,14 @@ Still so on main dd87acf460: rock_door_clear_smoke counts 16 of 84 mouths, the s
 ## Worker W7, 31 Dec
 
 Branch fix/door-ground-bake-1231 @ c0da6aa0be, landing gate passed (34 python modules; needs a bake: steps 5 and 7s). Cure in step 5: the land before a knob of rock is cut down to the ground the rock stands on. In-memory replay on main's bake: rock_door_clear_smoke count 16 -> 11 (780W, 106158N, 107238E, 113099N, 114131W cured; at most 0.77 cut, nothing raised). Of the 11 left: 9 stand in frame rooms where the check reads the world land the game never draws (model_footing.gd applies()), 14674E is a room under other land, 106628E keeps the land of the room's own floor point. After the bake the smoke's LAND_MOST can drop to 11. No independent review yet; no picture after a bake.
+
+## Independent review 2026-12-31 · 9de0b5050623 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 9de0b5050623
+- verdict: land
+- check: test_small_seats.py
+- source: <storage>/topics/bugfixing-1230/review-329.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
