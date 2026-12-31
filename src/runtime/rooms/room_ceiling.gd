@@ -27,6 +27,7 @@ const ROOF_SAID: Array[String] = ["desc", "stated", "named"]
 const TUCK: float = 0.12
 const SIDE_INSET: float = 0.02
 const SEAM_DARK_INSET: float = 0.3
+const SEAM_LAP := Vector2(0.6, 1.2)
 const DROOP: float = 0.45
 const MOUTH_DROOP: float = 0.8
 const DROOP_REACH: float = 0.3
@@ -1629,6 +1630,9 @@ static func seam_face(plan: Dictionary, caves: Array[String] = []) -> ArrayMesh:
 		rock.begin(Mesh.PRIMITIVE_TRIANGLES)
 		quad(rock, from + Vector3.UP * bottom, to + Vector3.UP * bottom, to + Vector3.UP * high, from + Vector3.UP * high,
 			ends[2], Color.WHITE, uv)
+		var lap: Vector3 = ends[2] * SEAM_LAP.x + Vector3.UP * SEAM_LAP.y
+		quad(rock, from + Vector3.UP * high, to + Vector3.UP * high, to + Vector3.UP * high + lap,
+			from + Vector3.UP * high + lap, (ends[2] * SEAM_LAP.y + Vector3.DOWN * SEAM_LAP.x).normalized(), Color.WHITE, uv)
 		GpuReadback.made(rock, face)
 		caves.append(str(plan["seam_across"][side]))
 	return face if face.get_surface_count() > 0 else null
