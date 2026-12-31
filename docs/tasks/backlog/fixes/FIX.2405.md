@@ -14,6 +14,7 @@ stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.2405 --session=NAME); camera unclear: the text of FIX.2405 names MAPEDIT.1626; say whose request it is with task_index.py set FIX.2405 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 requests: []
 dropped_requests: ["MAPEDIT.1626"]
+implementers: ["Bugfixing"]
 ---
 
 # FIX.2405 — Dum Khazdul 51: the vault is not drawn, the mine carts of 52 above hang in the air
