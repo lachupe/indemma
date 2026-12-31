@@ -53,3 +53,7 @@ Blockers / unverified: PERF.102 has to land first.
 ## Note 2026-12-31
 
 The piece probe repeated on the same code (pieces-repeat.log): rooms 278 and 696 (137 and 180 ms before) and 102 (64) are gone or at 18 to 29 ms, so those were the machine's load. Slow in both runs, over 30 ms: 9268, 728, 2727, 71, 37818, 17648, 119449, 20, 112063, 118598, 416, 668, 72, 9247. Over 15 ms in both runs: 66 rooms.
+
+## Note 2026-12-31
+
+Handed over 2026-12-31: perf/321-furniture-seats-1231 @ 1e37c2a88784f78d734a5730075b68947842ec0d, contains perf/102-props-steps-1231 and lands after it. Longest warm step on arch, base to tip: 9268 104-117 to 7.8 ms, 17648 107-110 to 7.7, 20 91-151 to 5.8, 37818 94-96 to 4.7, 2727 6.4 to 5.7, 9247 1.2 to 0.8, 112063 10.2 to 5.8. Prints 1116 of 1116 equal, whole and in steps, both sides made on arch at af99497add. Rooms 119449, 728, 71, 118598, 416, 668, 72 were first loads of a model. Review ACCEPT WITH FIXES (fixed), gate PASSED on af99497add. Merged code 20 of 22 modules: props_smoke as on main; architecture_smoke from the bake branch's stair_pocket.gd, repaired there by 446232704f. Prints from different machines do not compare (graphics settings).
