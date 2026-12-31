@@ -64,7 +64,7 @@ def held(sides, blocks, plane, base, takes, beyond, points=None):
                 mask[at], value[at] = True, base[at]
                 own.append(at)
             if points is not None:
-                points["%s %s" % (rid, letter)] = tuple(np.concatenate(axis) for axis in zip(*own))
+                points["%s %s" % (rid, letter)] = tuple(np.concatenate(axis) for axis in zip(*own, strict=True))
     return mask, value
 
 
@@ -75,7 +75,7 @@ def record(points, value, core, origin):
         own = (rows >= a) & (rows < b) & (columns >= c) & (columns < d)
         if own.any():
             rows, columns = rows[own], columns[own]
-            out[side] = [[int(j) + origin[0], int(i) + origin[1], round(float(v), 3)] for j, i, v in zip(rows, columns, value[rows, columns])]
+            out[side] = [[int(j) + origin[0], int(i) + origin[1], round(float(v), 3)] for j, i, v in zip(rows, columns, value[rows, columns], strict=True)]
     return out
 
 

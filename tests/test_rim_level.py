@@ -50,7 +50,7 @@ class Record(unittest.TestCase):
         mask, value = rim_level.held({"1": "w"}, {"1": (8, 16, 0, 8)}, lambda i, rows, columns: np.full(rows.shape, 10.0), base, lambda i: free,
                                      free, points)
         got = rim_level.record(points, value, (0, 8, 0, 20), (100, 200))["1 w"]
-        self.assertEqual(sorted((j - 100, i - 200) for j, i, _v in got), sorted(zip(*(a.tolist() for a in np.nonzero(mask)))))
+        self.assertEqual(sorted((j - 100, i - 200) for j, i, _v in got), sorted(zip(*(a.tolist() for a in np.nonzero(mask)), strict=True)))
         self.assertTrue(all(v == value[j - 100, i - 200] for j, i, v in got))
         self.assertEqual(rim_level.record(points, value, (0, 8, 12, 20), (100, 200)), {})
 
@@ -59,15 +59,16 @@ class Record(unittest.TestCase):
         self.assertEqual(rim_level.gather([{"1 w": [[0, 0, 1.0]]}, {"1 w": [[1, 0, 1.0]]}]), {"1 w": [[0, 0, 1.0], [1, 0, 1.0]]})
 
 
-class DrawnRim(unittest.TestCase):
-    RECORD = {"1 w": [[3, i, 10.0] for i in range(8, 12)]}
+RECORD = {"1 w": [[3, i, 10.0] for i in range(8, 12)]}
 
+
+class DrawnRim(unittest.TestCase):
     def judged(self, points, wet=None):
         fine = np.full((8, 20), 4.0)
         fine[:, 8:16] = 10.0
         for at, height in points.items():
             fine[at] = height
-        return rim_level.judge(self.RECORD, fine, wet)
+        return rim_level.judge(RECORD, fine, wet)
 
     def test_a_held_point_sunk_into_a_slot_is_a_pit(self):
         self.assertEqual(self.judged({(3, 10): 5.0}), ([("1 w", 1)], [("1 w", 1)]))

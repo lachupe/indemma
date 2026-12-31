@@ -232,7 +232,7 @@ class TheCoverStandsAsHighAsTheCourseBeside(unittest.TestCase):
     def footed(self, kind, lows, highs):
         g = self.side("north")
         ps = []
-        for u, h, sink in zip((6.6, 9.4), lows, highs):
+        for u, h, sink in zip((6.6, 9.4), lows, highs, strict=True):
             p = self.piece(g, u, 1.0, kind=kind, tall=h)
             p.under, p.z = 3.0, 3.0 - sink
             ps.append(p)
