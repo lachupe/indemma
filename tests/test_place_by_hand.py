@@ -797,7 +797,7 @@ class MadeUpLayer(unittest.TestCase):
     def full_space(self):
         layer = layer_of(self.path)
         layer["spaces"]["space:s2"] = {"rooms": ["map:1", "map:2"], "display": "instance", "front": "mume:9 west",
-                                       "icon": "castle", "footing": "cut", "origin": "hand", "number": 7,
+                                       "icon": "castle", "town_gate": "mume:9", "origin": "hand", "number": 7,
                                        "evidence": "months of the user's work (2026-09-25)"}
         with open(self.path, "w") as handle:
             json.dump(layer, handle)
@@ -811,7 +811,7 @@ class MadeUpLayer(unittest.TestCase):
         self.apply_spec(spec, force=True)
         space = layer_of(self.path)["spaces"]["space:s2"]
         self.assertEqual(space["remove"], ["mume:2"])
-        for key in ("rooms", "display", "front", "icon", "footing", "number"):
+        for key in ("rooms", "display", "front", "icon", "town_gate", "number"):
             self.assertEqual(space[key], held[key], key)
         self.assertTrue(space["evidence"].startswith(held["evidence"]))
         self.assertEqual(space["evidence"].count("S: a cellar out"), 1)
@@ -833,7 +833,7 @@ class MadeUpLayer(unittest.TestCase):
         self.apply_spec(spec, force=True)
         space = layer_of(self.path)["spaces"]["space:s2"]
         self.assertEqual(space["display"], "miniature")
-        for key in ("front", "icon", "footing", "replace"):
+        for key in ("front", "icon", "town_gate", "replace"):
             self.assertNotIn(key, space, key)
         self.assertNotIn("months", space["evidence"])
 

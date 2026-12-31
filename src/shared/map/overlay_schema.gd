@@ -197,6 +197,7 @@ const SPACE_FIELDS: Dictionary = {
 	"footing": "space_footing",
 	"model_rim": "model_rim",
 	"model_ruins": "space_flag", "house_model": "space_flag", "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "one_roof",
+	"town_gate": "town_gate",
 	"earthworks": "earthworks",
 	"hillside": "hillside",
 	"ring_course": "ring_course",
@@ -214,6 +215,7 @@ const SHELL_PLANS: String = "res://data/house_kit/shells/"
 const MODEL_BUILT: String = "built"
 const HEIGHTS: Array[String] = ["stated"]
 const FOOTINGS: Array[String] = ["cut", "draped"]
+const TOWN_GATES: Array[String] = ["great"]
 const RING_COURSE_KINDS: Array[String] = ["stone", "palisade", "open"]
 const RING_EPS: float = 0.000001
 const RING_COURSE_KEYS: Array[String] = ["parts", "towers", "open"]
@@ -454,6 +456,8 @@ static func valid_space_value(kind: String, value: Variant) -> bool:
 			return value is String and value in ["rooms", "seat"]
 		"space_footing":
 			return value is String and value in FOOTINGS
+		"town_gate":
+			return value is String and value in TOWN_GATES
 		"space_flag":
 			return value is bool
 		"one_roof":

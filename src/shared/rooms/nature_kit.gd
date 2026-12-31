@@ -127,6 +127,9 @@ const PIECES: Dictionary = {
 	"roof_hip": {"pack": "fantasytown", "file": "roof-gable-end", "width": 1.085, "depth": 1.071, "height": 0.571},
 	"roof_pyramid": {"pack": "fantasytown", "file": "roof-point", "width": 1.100, "depth": 1.100, "height": 0.500},
 	"arch": {"path": "res://assets/house_parts/dwarven/gate-cave-rock.glb", "rock_grain": true, "width": 4.00, "height": 4.05},
+	"outside_hidden_village": {"path": "res://assets/house_parts/outsides/hidden-village.glb", "width": 13.8498, "depth": 13.5348, "height": 3.3126, "centre": false},
+	"outside_reed_well": {"path": "res://assets/house_parts/outsides/reed-well.glb", "width": 3.02, "depth": 3.02, "height": 3.3, "centre": false},
+	"outside_tavern_sign": {"path": "res://assets/house_parts/outsides/tavern-sign.glb", "width": 3.1, "depth": 0.22, "height": 2.91, "centre": false},
 }
 
 const FOREST_TREES: Array[String] = [

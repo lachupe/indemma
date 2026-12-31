@@ -7,6 +7,7 @@ import os
 import struct
 import sys
 import unittest
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -14,6 +15,7 @@ sys.path.insert(0, ROOT)
 from bake.layout_py import overlay_check, space_kind
 from bake.props import contents
 from tools.house_lab import outside_parts
+from tools.house_lab.miniature_levels import piece_rows
 from tools.house_lab.plain_houses import corners_of
 
 PREFIX = "camp_"
@@ -58,7 +60,7 @@ def glb_triangles(data: bytes) -> int:
 class CampRoomTest(unittest.TestCase):
     def setUp(self) -> None:
         self.kinds = read_json("data", "props", "rules.json")["kinds"]
-        self.sizes = read_json("data", "props", "imported_pieces.json")["pieces"]
+        self.sizes = piece_rows(Path(ROOT))
         self.rooms = camp_rooms()
         self.assertTrue(self.rooms)
 
@@ -121,7 +123,7 @@ class CampRoomTest(unittest.TestCase):
 class CampOutsideTest(unittest.TestCase):
     def setUp(self) -> None:
         self.rows = read_json("data", "render", "camp_outsides.json")
-        self.sizes = read_json("data", "props", "imported_pieces.json")["pieces"]
+        self.sizes = piece_rows(Path(ROOT))
         self.hand = read_json("data", "overlays", "layout_hand.json")["spaces"]
         self.found = read_json("data", "overlays", "found.json")["spaces"]
         self.assertTrue(self.rows)

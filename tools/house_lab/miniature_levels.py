@@ -18,6 +18,7 @@ from tools.stale_imports import scene_bytes
 
 OUTSIDES = "data/render/camp_outsides.json"
 PIECES = "data/props/imported_pieces.json"
+RUNTIME_PIECES = "src/shared/rooms/nature_kit.gd"
 LEVELS = "data/render/miniature_levels.json"
 BODY = "body"
 WITHIN = 0.95
@@ -169,11 +170,20 @@ def used(outsides: dict) -> list[str]:
     return sorted({piece["piece"] for row in outsides.values() for piece in row.get("pieces", [])})
 
 
+def piece_rows(root: Path) -> dict:
+    rows = json.loads((root / PIECES).read_text())["pieces"]
+    table = (root / RUNTIME_PIECES).read_text().split("const PIECES: Dictionary = {", 1)[1].split("\n}\n", 1)[0]
+    for name, row in re.findall(r'^\t"([a-z0-9_]+)": (\{.*\}),$', table, re.M):
+        if '"path": "res://' in row:
+            rows[name] = json.loads(row)
+    return rows
+
+
 def main() -> None:
     ask = argparse.ArgumentParser(description="Measure how far each lighter level of the outsides' pieces lies from the whole, in the model's units")
     ask.add_argument("--root", type=Path, default=ROOT)
     root = ask.parse_args().root
-    entries = json.loads((root / PIECES).read_text())["pieces"]
+    entries = piece_rows(root)
     kept = json.loads((root / LEVELS).read_text()) if (root / LEVELS).exists() else {}
     table = {}
     for piece in used(json.loads((root / OUTSIDES).read_text())):
