@@ -7,6 +7,7 @@ area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit"
 ---
 
 # MAPEDIT.1832 — Fornost: garden fences, railings and hedges where house walls belong to no building
