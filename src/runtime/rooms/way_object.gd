@@ -1885,7 +1885,7 @@ func leaf_node(found: bool = false) -> Node3D:
 		piece.transform = Transform3D(Basis.from_scale(Vector3(board.x / maxf(box_bars.size.x, 0.01), board.y / maxf(box_bars.size.y, 0.01), 1.0)),
 				middle) * Transform3D(Basis(), -box_bars.get_center())
 		node.add_child(piece)
-	elif kind in ["cloth", "curtain"]:
+	elif kind in SHEET_LEAVES:
 		var sheet := MeshInstance3D.new()
 		sheet.name = "LeafPiece"
 		sheet.mesh = hanging_sheet(board.x, board.y, "folded")
