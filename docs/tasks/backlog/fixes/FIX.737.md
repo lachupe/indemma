@@ -90,3 +90,7 @@ materials_* (4; materials_floor_not_drawn measured today: 160 against 150, see F
 Next action: the user decides the widenings and drops; the lowering rows above are tightenings a branch may make, judged
 by bake/tools/band_dry_run.py before a package (a row with fail 0 lowered to today's count fails the next package on any rise,
 so lower them in the branch of a bake that confirms the count). Then measure the census rows.
+
+## Note 2026-12-31
+
+31 Dec: the table is written (77 counting rows with today's count, band, kind and one proposal each): storage/topics/bugfixing-1230/w11-limits.md. Proposals: lower 13, drop 16, keep 48, no widening. The 16 drops need the user's word. Counts of 41 rows not found: 40 belong to censuses that no bake runs.
