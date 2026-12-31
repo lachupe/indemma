@@ -10,6 +10,7 @@ covering tests into the first prompt: do not read them again.
 - Tests guard rules, never today's map state or a file's wording.
 - No absolute paths or machine facts in committed files (`<storage>/...`, repo paths, `machine.conf` keys).
 - Godot, tests and imports only through `run.sh` / `tools/godot_slot.sh`, `--headless`. Workers never bake.
+- A house, a room's size or a building's plan: read `docs/current/house-parts.md`, "Inside and outside are two sizes", first, and say in your report how you kept it.
 - Bake code, a step's row or a file the bake writes: read `docs/contracts/bake-rules.md` first, and hand over as its part 8 says.
 - Work only in your worktree; never stash, reset, `git add -A` or touch another session's files or locks.
   Commit named files as the project identity (`git config user.email`).

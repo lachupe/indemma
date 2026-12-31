@@ -45,6 +45,11 @@ func _process(_delta: float) -> bool:
 	if frames < 5:
 		return false
 	match mode:
+		"endless":
+			if frames == 5:
+				dog.hold(&"quit", "the quit", hold_s * 10.0)
+				dog.end_within(hold_s / 2.0)
+			OS.delay_msec(5)
 		"clean":
 			dog.finish()
 			budget.unwatch()

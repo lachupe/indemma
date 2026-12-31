@@ -43,6 +43,19 @@ The rows of `kit_portal` stand in `data/house_kit/outer_crowns.json` and in one 
 Caves, mines and ships are in no row. The wall kits under the older lids keep their dwarven, elven, Numenorean and orcish meshes. Their
 placement moves to the plan. `--json=FILE` writes every place with its rooms, people, building type and frame.
 
+## Inside and outside are two sizes
+
+The user, 2026-12-31: "The sizes of the inside do not match one to one the sizes of the outside. We can use the space". And: "it is about the
+concepts of how this is done". For every house, new or redrawn:
+
+- **Outside** a house is as big as its street, its land and the lore allow.
+- **Inside** an instance is a space of its own, sized by its use: all furnishings, also those the game adds, a clear place to arrive, a clear walk to
+  every way, stair and hatch, the figure in sight of the normal camera, and real wall beside doors and windows. It may be larger than the outside shows.
+- They stay one house: the same walls, roof, kind of windows, door and chimney, and the ways join where they should.
+- **No fixed ratio and no one size for all.** Words such as "tiny" or "large" place a room among comparable rooms, never below what its use needs.
+- An unusual size needs evidence: the words quoted, or a reason. What fails is flagged before a batch is approved.
+- Rooms that share one physical space, and buildings of several rooms, are designed as a whole: shared walls, thresholds and stairs line up.
+
 ## The parts table
 
 `data/house_kit/parts.json` says which mesh stands where. `HouseKitParts.fill()` is its one reader, for Bree, Fornost, the street
