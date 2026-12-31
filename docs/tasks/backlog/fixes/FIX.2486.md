@@ -54,15 +54,27 @@ tests.test_open_span_sides, tests.test_cave_shell_overhead, tests.test_cave_shel
   (13361) and 90 to 20% (13367). The architect's own measure on the final rock: 14 of 14 looks to the other bridge clear, no rock in any of
   70 looks to the water, 7 of them meet the rail. The outer sides stay closed.
 - Looks that end on nothing, up to the real ceiling at 4.5: one on each open side, both diving under the far bridge into its water, and one at
-  13361 south within 2 cm of the corner where 13362's own wall stands, which the measure leaves out.
-- The walked line, links, ways out, arrows and Discovery's sights are the same as before; no hole and no fold in the three storeys' rock.
-- 13385 loses 5.6 of 83.9 square units of ground at its closed north end, behind the bank; nothing nearer its middle than 2.4 changes.
+  13361 south. The reviewer showed that this one meets the hewn corner of 13362 0.6 units before the side, so the next bake must keep that corner.
+- The same as before: links, ways out, the walked line, arrows and Discovery's sights; no hole and no fold in the three storeys' rock.
+- Changed: the rock, the two sides, and the grotto's play zone. 13385 gains one standing cell in each of two rows and loses none; its stand
+  point stays. With the southern route cut, the ground a body reaches from its middle goes from 79.06 to 74.38 square units (-5.9%), the nearest
+  lost point 2.88 from the middle; the channel 13386 goes from 128.25 to 225.75. The two share no point, at least 1.75 units of rock between.
+- Reviewed by a fresh reviewer and the architect (storage/topics/edhil-1230/2486-final-review.md): cleared for one landing gate.
+
+### What the bake does (bake rules 8.2 and 8.5)
+
+- Steps woken (python3 -m bake.needs): 3l, 3, 3r, 5, 6e, 6c, 6w, 7k, 8s, 8. In package bake1231b these took about 400 s, 7k 256 of them, 8 70
+  and 8s 67. A later step runs again only where its input changed; the side pieces (7s, 143 s there) read the changed sides. It goes with the
+  next planned bake, so it asks for no bake of its own.
+- Must stay equal: every way, link and arrow, Discovery's sights, all other caves and all other sides.
+- Changes: the sides 13361 north and 13367 south (no wall); the cave shell of storeys 0 round 13386 and the ground maps of its rooms; the play
+  zone of 13385.
 
 ## Handoff / resume
 
 Updated: 2026-12-31
-Commit: fix/edhil-deck-sides-1231 @ 055dd67115, on origin/main 7905a77fa8
+Commit: fix/edhil-deck-sides-1231 @ 022ced99e1, on origin/main 7905a77fa8
 Implemented: the wall half and the rock half; the narrow-overlap crash the architect found is guarded and tested
-Validation: the cave shell, edge, way and room fact modules pass in Python; facts and lint pass. No landing gate, Godot run, picture or bake yet
-Next action: the architect's review, then one landing gate on the tip and the hand-over for the next planned bake
+Validation: the cave shell, edge, way and room fact modules pass in Python; facts and lint pass; one landing gate runs. No picture or bake yet
+Next action: when the gate is green, hand over to the coordinator for the next planned bake
 Blockers / unverified: how it looks in the game; both halves land together or not at all
