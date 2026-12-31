@@ -46,3 +46,7 @@ Fast: warm_pick_smoke, shader_compile_smoke. Deep: the laptop batch with both ve
 ## Note 2026-12-22
 
 2026-12-22 04:30, the shader audit's result (<storage>/topics/shader-audit-1222/findings.md, 'One version or two?', table.md per shader), recorded by the Shaders track lead at the session Shader's word, against the user's 'May be we need two versions of shaders, if needed': ONE lean version serves both the slow minimal-settings laptops and the big desktops, for every shader. The two pairs we have stay and are right: the outdoor land sampled / sampled_lit, and water with and without its mirror; of the land pair both compile today, which PERF.190 ends. A separate weak version of the room land is not earned: once the rock floor (PERF.181) and paving (PERF.193) are prepared pictures, what Full adds (parallax, scanned pictures) sits behind a uniform and costs the weak machine nothing to draw; it still compiles, inside the 7.4 s of two pipelines. Numbers: the audit's weak stand-in (arch's small AMD chip, glbench, ns per pixel) and the RTX; the Intel laptop's numbers stay open while the laptop takes pictures only. The session Shader tells the user. Next: none unless the user wants two versions; the Intel numbers when the user allows the laptop.
+
+## Closing reason 2026-12-31
+
+Overtaken: the audit of 22 December found that one lean version serves both; no more versions needed.
