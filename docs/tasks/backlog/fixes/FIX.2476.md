@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request, the user in the game, 2026-12-31
+
+3914: "Oh man, wtf" (a rug where the room says "A mosaic picture of Ulmo, lord of the waters, covers the floor"). 3915: "AND THIS" (a small raised yellow octagon; the room says "this large, shallow pool", "a light-yellowish colour"). 17857: "real crappy model" (the oil pot on its axis). 104201: "WTD" (a cream sheet with four yellow shapes; the room says the coat-of-arms of the Eketta family "has been inlaid into the pavement in coloured stones, faded over time"; look at 104228, the Orros family, too). 3923: "And this ..." (a dark cloth on a frame; the room says "Rows of laundry stretch between the houses and in some cases over the road"). Expected: inlaid mosaics in the floor, a real pool, a believable pot and washing lines. Pictures: keep/finds/request-pictures/REQUEST_ID.webp for each request id above; camera and room context in keep/finds/remote/records.
