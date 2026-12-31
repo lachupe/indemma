@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "A gift given during a read goes once or is told as not sent"}
 topic_plan: "self"
 fast_check: "inventory_actions_smoke"
 deep_check: "landing gate"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/late-answers-1231"
+worktree: "mume3d-bf-1784"
+stage_note: "W9"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/late-answers-1231", "started": "2026-12-31T01:35:42Z"}
 ---
 
 # FIX.2445 — A single gift given while the inventory window reads says Sent and never goes
