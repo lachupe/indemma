@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"test": "tests/test_code_ran.py holds that neither module global is left"}
+topic_plan: "self"
+fast_check: "tests/test_code_ran.py"
+deep_check: "landing gate, then the bake writes the same bytes"
 ---
 
 # FIX.2395 — Two values the bake keeps in module globals become memos when their files change anyway (map_layout WATER_TERRAIN, produce _PICTURES)
