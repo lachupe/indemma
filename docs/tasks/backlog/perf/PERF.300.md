@@ -36,3 +36,7 @@ The room build timing used for FIX.2147, before and after.
 
 Next action: split the 70 ms by phase.
 Blockers / unverified: none
+
+## Note 2026-12-31
+
+In play room 728 is never built in one go: the ladder makes it in pieces (ground, four sides, tail, ways, six furniture stages); the 68 to 71 ms were the synchronous rebuild (rebuild_rooms), which finds no longer use after PERF.317. Its own pieces in a warm game are not measured: on the probe's first visit the start's loading is in them, and its second visit came from the cache. Over 8,334 rooms at 49 places (probe/room-pieces-1231 @ 39c1b08bf5, headless, storage/topics/discovery-rebuild-1231/pieces-1.log) the pieces over 15 ms are: furniture (room.props) 349, tail 103, ground 67, make 17, all other stages 13; and 71 of 528 spaces. The furniture is PERF.102's.
