@@ -152,3 +152,7 @@ Checked by Hardening 2026-12-29 21:25: every commit of mapedit/last-1229@7a0509c
 ## Note 2026-12-30
 
 Picture of main 39ef2040aa, room 7996 (orbit 24, distance 44): the glass dome is drawn in the distance with its ribs, partly behind a tree. A clear view at the reported camera (eyes, heading 24, a few steps apart) is still to be taken before this can be closed.
+
+## Picture check 2026-12-31
+
+Pictures of main 2081f0838b, 2026-12-31 (<storage>/rented/results/main-1231-095617-814095/pics/) m1620: from the request's place and heading the glass dome is drawn with its ribs.
