@@ -60,3 +60,7 @@ Blockers / unverified: none
 ## Note 2026-12-23
 
 Landed on main 4b3e586670, 2026-12-23. Ticket stays open: PERF.18 for its GPU batch and guard; PERF.186 for ns per pixel and the user's look.
+
+## Closing reason 2026-12-31
+
+In the game since 4b3e586670: cave rock 6.29 to 1.94 ns a pixel on a weak chip. The user's separate look at it was not recorded.
