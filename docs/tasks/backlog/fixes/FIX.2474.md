@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Cause and fix 2026-12-31
 
 MapWindow.surround_storey() returned the town's lowest storey (-2) for a body on storey 0, so FrameLand.drawn_heights() pressed all land of higher storeys down to -9.05; the same on main before bake1231b. Fix on fix/edhil-ground-storey-1231 (game code, no bake): the land is not cut under the highest open ground at or below the body. It also raises the ground in Valinor, the Old Castle (storey 1), the mountain alley 7808-7810 and Fornost's 3980; Rivendell, Tharbad and Lorien keep theirs. Independent review: storage/topics/edhil-1230/review-2475.md, no fault in the rule, proof in the game still owed. FIX.2475 was the duplicate.
+
+## Pictures 2026-12-31
+
+With the fix (storage/topics/edhil-1230/fix2474-1231 and fix2474b-1231): 13375's gap is gone, banks and river lie at the rooms' level; Valinor 1782 and the Old Castle 3997 show no holes. Left over, not of this fix's rule: dark openings along the foot of the hill over the caves, seen from above, also from 13386 whose level the rule does not change (landed picture to confirm); the rapids' foam is much too strong; square pieces of bank and foam do not join at the stream's south end.
