@@ -283,7 +283,7 @@ def rock_of_text(name, desc):
 
 
 RUST = "rust"
-RUSTED_WALLS = re.compile(r"\bwalls?\b[^.;]{0,40}?\b(?:is|are|was|were)\b(?: \w+){0,2} rusted\b"
+RUSTED_WALLS = re.compile(r"\bwalls?\b[^.;]{0,40}?\b(?:is|are|was|were)\b(?: \w+){0,2} rusted\b(?! (?:black|brown|red|orange)\b)"
                           r"|\bwalls?\b[^.;]{0,60}?\bmade of (?:\w+ ){0,2}(?:metal|iron)\b[^.;]{0,40}?\brust(?:ed|y)\b")
 
 

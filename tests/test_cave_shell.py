@@ -431,6 +431,7 @@ class Rules(unittest.TestCase):
             "11677": ("In the Tube", "The walls of the tube are all rusted.", "rust"),
             "made up": ("A Pipe", "The walls are smooth and made of some metal, long since rusted.", "rust"),
             "9372": ("A Cave", "The walls have turned red with rust.", ""),
+            "7928": ("Raised Dais", "The walls here are rusted black, a scabrous lichen-substance covering the stone and fixtures.", ""),
             "a door": ("A Granite Cell", "The granite walls are bare. The door is rusted.", "granite"),
         }
         for key, (name, desc, want) in cases.items():
