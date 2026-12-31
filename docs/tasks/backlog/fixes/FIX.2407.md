@@ -68,3 +68,7 @@ Blockers / unverified: none.
 - check: test_cave_shell_ways.py
 - source: <storage>/topics/bugfixing-1230/review-348.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Note 2026-12-31
+
+31 Dec: the hole count on the next-bake branch @ 90393915cb, Moria's lowest storey: 0 holes with the cure, 4 without it (storage/topics/bugfixing-1230/moria-holes/with.log, without.log). Next bake.
