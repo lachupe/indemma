@@ -127,3 +127,7 @@ The version that decided the levels in step 8t is not landed: it reached into th
 ## Note 2026-12-31
 
 31 Dec, D6: nothing built. Bank half is bake side; reviewed build on fix/1937-wall-cover-1227 conflicts with bake-1231 and is still held (34378 stair; 116587 west not levelled, lead: edge 96672:east|116587:west). Bridge end stays with FIX.2043.
+
+## Note 2026-12-31
+
+31 Dec: main 2081f0838b, 116587 west: still so, the bridge's end stands as a board before the wall over the lava (v1937.png, same run).
