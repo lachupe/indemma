@@ -107,6 +107,7 @@ unsent after 14 days loses its ref without a line in the log.
 Landing gate PASSED on the whole (fcff05ebd7, 20 Python modules); A's own gate is running.
 A's gate PASSED (19 Python modules), handover_check ok, handed over 2026-12-30 18:05. Orga Small keeps it out of the bake of 2026-12-30 (a fault in publishing the
 world would break the package at its end) and takes it with the next bake that runs anyway (board 2fea05499746). Never start a bake for it.
+The bakes of v0.3.1, v0.5.0 and v0.6.0 are held in arch's store clone by `refs/indemma/unsent-worlds/` until their files are sent: no other copy is known.
 Next action: A lands with that next bake, then B. Last stage, at the switch to the new repository: no more branches, and the file is
 there before main names the bake.
 Blockers / unverified: no file was uploaded to GitHub yet; its time and memory use are not measured. A run sends at most two bakes, main's first; six wait today.

@@ -190,8 +190,11 @@ Validation: independent review "land" for that commit; `tools/quick_gate.sh --la
 (`<storage>/fix2397/logs/gate.log`); handover_check ok. Not sent to the coordinator yet.
 Landing: `tools/landing_kind.py` says "needs bake", only because `bake/recipe.py` names `tools/store_check.py` as code of step 10 (the verify and its stamp).
 Nothing the bake writes changes. Never start a bake for it: it rides with the next one that runs anyway.
-Next action: step 1 is queued for the next bake (the landing session, 2026-12-30 15:34, board 165ebd9909b9; that bake waits for the user's yes); then FEAT.915,
-then ask the user for the hour of the switch and tell the landing session: no package, bake or landing may run in it.
+Step 1 is on main since 2026-12-30 (package bake1230e, 738ef9d5ac). First real push under it: props, store commit 182003aa (MAPEDIT.1814, another session):
+5616 files in the manifest, 4073 stored, 1543 (641 MB) only inside their .glb; each of them cut out and its sha256 right, none missing, none lost from
+the manifest (`<storage>/fix2397/check_push.py`).
+Next action: FEAT.915 (bakes as release files) lands with the next bake that runs anyway; then ask the user for the hour of the switch and tell the landing
+session: no package, bake or landing may run in it.
 Blockers / unverified: the hour of the switch; the bundle of 2026-10-29 counts as lost. The user, 2026-12-30: "Either gone or in the
 WD backup". Looked for by name on the WD drive (the project's backup folder: `keep/`, its archive, the cleanup, removed-checkout and release folders, the
 packed home data; the drive's top folders two or three levels deep) and in the store clone: not found, and the clone has no commit older than the cut. Not every
