@@ -11395,7 +11395,8 @@
     "mume:5583725",
     "mume:1680494",
     "mume:5422399",
-    "mume:6527585"
+    "mume:6527585",
+    "mume:12943356"
    ],
    "with": "examine clock"
   },
@@ -11427,7 +11428,8 @@
     "mume:11830926",
     "mume:1680494",
     "mume:2738595",
-    "mume:8682859"
+    "mume:8682859",
+    "mume:12584555"
    ],
    "with": "examine fireplace"
   },
@@ -11468,7 +11470,8 @@
    "kind": "object",
    "line": "A mailbox stands here stuffed full of messages.",
    "rooms": [
-    "mume:2178027"
+    "mume:2178027",
+    "mume:12943356"
    ],
    "with": "examine mailbox"
   },

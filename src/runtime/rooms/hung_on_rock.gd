@@ -10,7 +10,6 @@ const SUNK: float = 0.02
 const PLATE_OFF: float = 0.02
 const STEPS: int = 3
 const ACROSS: Array[float] = [0.1, 0.3, 0.5, 0.7, 0.9]
-const BESIDE: int = 20
 const UP: Array[float] = [0.1, 0.3, 0.5, 0.7, 0.9, 1.0]
 
 static func wanted(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
@@ -22,10 +21,6 @@ static func _hangs(spec: Variant) -> bool:
 		return (spec as Dictionary).has("hang") or (spec as Dictionary).values().any(_hangs)
 	return spec is Array and (spec as Array).any(_hangs)
 
-static func hang_all(group: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
-	for holder: Node in group.get_children():
-		hang(holder as Node3D, room, catalogue)
-
 static func note(holder: Node3D, slot: Dictionary) -> void:
 	if slot.has("off_wall") and not slot.has("fresco") and not slot.has("wall_art"):
 		holder.set_meta(AGAINST, true)
@@ -33,13 +28,15 @@ static func note(holder: Node3D, slot: Dictionary) -> void:
 static func set_on(thing: Node3D, host: Node3D) -> void:
 	thing.set_meta(HOST, host)
 
-static func hang(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
+static func hang(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue, until: int) -> bool:
 	if holder == null or holder.has_meta("exact"):
-		return
+		return true
 	var planned: Transform3D = holder.transform
-	_seat(holder, room, catalogue)
+	if not _seat(holder, room, catalogue, until):
+		return false
 	if holder.transform != planned:
 		_carry(holder, planned)
+	return true
 
 static func _carry(host: Node3D, from: Transform3D) -> void:
 	var by: Transform3D = host.transform * from.affine_inverse()
@@ -59,42 +56,60 @@ static func riding(host: Node3D) -> Array[Node3D]:
 			all.append_array(riding(thing as Node3D))
 	return all
 
-static func _seat(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
+static func _seat(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue, until: int) -> bool:
 	var hung: Array[Node] = holder.find_children("*", "MeshInstance3D", true, false).filter(
 		func(node: Node) -> bool: return node.has_meta("hung"))
 	if hung.is_empty():
-		_stand_off(holder, room)
-		return
+		return _stand_off(holder, room, until)
 	var job: CaveWebSeats = CaveWebSeats.of(room)
 	if job == null:
-		return
+		return true
 	job.wait_done()
 	var children: Array[Node] = holder.get_children()
-	var stood: Array[Vector3] = _stood(children)
-	if not _fits(job, holder, hung, room, catalogue) and not _beside(job, holder, hung, room, catalogue, children, stood):
-		_put(children, stood)
-		_fits(job, holder, hung, room, catalogue)
+	var held: HungSeat = HungSeat.of(holder)
+	var walking: bool = held != null and held.walk != null
+	var stood: Array[Vector3] = held.walk.stood if walking else _stood(children)
+	if walking or not _fits(job, holder, hung, room, catalogue):
+		var beside: bool = false
+		if held != null and CaveRoomField.of(room) != null:
+			if not walking:
+				held.walk = SeatWalk.beside(holder, held, room, stood)
+			if not held.walk.run(holder, held, room, func() -> bool:
+					_put(children, stood)
+					return not PropSlots.reaches_way(catalogue, room, holder) and _fits(job, holder, hung, room, catalogue) \
+						and not PropSlots.reaches_way(catalogue, room, holder), until):
+				return false
+			beside = held.walk.found
+			held.walk = null
+		if not beside:
+			_put(children, stood)
+			_fits(job, holder, hung, room, catalogue, true)
 	_mounts(job, holder, holder.basis.z.normalized())
 	holder.set_meta("extent", MapProps.extent_of(holder))
+	return true
 
-static func _stand_off(holder: Node3D, room: MapRoomView) -> void:
+static func _stand_off(holder: Node3D, room: MapRoomView, until: int) -> bool:
 	var field: CaveRoomField = CaveRoomField.of(room)
 	if field == null or not holder.has_meta(AGAINST):
-		return
+		return true
 	var ground: Callable = Placement.under_ground(room, holder.get_parent() as Node3D)
-	var planned: Transform3D = holder.transform
-	if not _off_rock(holder, field, ground):
-		return
 	var held: HungSeat = HungSeat.of(holder)
-	if held == null:
-		return
-	if held.stands(room, holder):
-		held.moved(holder)
-		return
-	holder.transform = planned
-	_along(holder, held, room, ground, func() -> bool:
-		_off_rock(holder, field, ground)
-		return held.stands_beside(room, holder))
+	if held == null or held.walk == null:
+		var planned: Transform3D = holder.transform
+		if not _off_rock(holder, field, ground) or held == null:
+			return true
+		if held.stands(room, holder):
+			held.moved(holder)
+			return true
+		holder.transform = planned
+		held.walk = SeatWalk.beside(holder, held, room, [])
+	var walk: SeatWalk = held.walk
+	if not walk.run(holder, held, room, func() -> bool:
+			_off_rock(holder, field, ground)
+			return held.stands_beside(room, holder, walk.others), until):
+		return false
+	held.walk = null
+	return true
 
 static func _off_rock(holder: Node3D, field: CaveRoomField, ground: Callable) -> bool:
 	var from: Vector3 = holder.position
@@ -104,7 +119,8 @@ static func _off_rock(holder: Node3D, field: CaveRoomField, ground: Callable) ->
 	PropAnchor.move_over_ground(holder, to, ground)
 	return not to.is_equal_approx(from)
 
-static func _fits(job: CaveWebSeats, holder: Node3D, hung: Array[Node], room: MapRoomView, catalogue: MapCatalogue) -> bool:
+static func _fits(job: CaveWebSeats, holder: Node3D, hung: Array[Node], room: MapRoomView, catalogue: MapCatalogue,
+		every_part: bool = false) -> bool:
 	var ways: Array[Vector3] = [holder.basis.z.normalized(), -room.normals[PropSlots.nearest_side(room, holder.position)]]
 	var reached: bool = PropSlots.reaches_way(catalogue, room, holder)
 	var fits: bool = true
@@ -134,10 +150,12 @@ static func _fits(job: CaveWebSeats, holder: Node3D, hung: Array[Node], room: Ma
 				break
 			_move(holder, part, -by)
 		fits = fits and _held(job, holder, part, ways[0])
+		if not fits and not every_part:
+			return false
 	return fits
 
 static func _field_seat(field: CaveRoomField, holder: Node3D, mesh: MeshInstance3D, out: Vector3) -> Vector3:
-	var box: AABB = NatureMeshes.relative_transform(mesh, holder) * mesh.mesh.get_aabb()
+	var box: AABB = _box_in(holder, mesh)
 	var back: Vector3 = holder.transform * Vector3(box.get_center().x, 0.0, box.position.z)
 	var depth: float = field.depth_at(back.x, back.z)
 	if depth >= 0.0:
@@ -156,41 +174,8 @@ static func _field_seat(field: CaveRoomField, holder: Node3D, mesh: MeshInstance
 	return Vector3.ZERO
 
 static func _held(job: CaveWebSeats, holder: Node3D, part: Array[Node], way: Vector3) -> bool:
-	var met: Vector2 = _met(job, holder, part, way)
-	return met.x >= -FLOATING and met.y <= 0.0
-
-static func _beside(job: CaveWebSeats, holder: Node3D, hung: Array[Node], room: MapRoomView, catalogue: MapCatalogue,
-		children: Array[Node], stood: Array[Vector3]) -> bool:
-	var held: HungSeat = HungSeat.of(holder)
-	if CaveRoomField.of(room) == null or held == null:
-		return false
-	return _along(holder, held, room, Placement.under_ground(room, holder.get_parent() as Node3D), func() -> bool:
-		_put(children, stood)
-		return not PropSlots.reaches_way(catalogue, room, holder) and _fits(job, holder, hung, room, catalogue) \
-			and not PropSlots.reaches_way(catalogue, room, holder))
-
-static func _along(holder: Node3D, held: HungSeat, room: MapRoomView, ground: Callable, fits: Callable) -> bool:
-	var field: CaveRoomField = CaveRoomField.of(room)
-	var from: Transform3D = holder.transform
-	var level: float = ground.call(from.origin)
-	var keep: float = field.depth_at(from.origin.x, from.origin.z)
-	var ends: Array[Vector3] = [from.origin, from.origin]
-	for step: int in range(BESIDE * 2):
-		var turn: int = step % 2
-		if ends[turn] == Vector3.INF:
-			continue
-		var seat: Vector3 = field.along_wall(ends[turn], 1.0 - 2.0 * turn, PropSlots.SEAT_STEP, keep)
-		ends[turn] = seat
-		if seat == Vector3.INF or not held.free_at(room, seat):
-			continue
-		var out: Vector3 = field.into(seat.x, seat.z)
-		holder.position = Vector3(seat.x, from.origin.y + float(ground.call(seat)) - level, seat.z)
-		holder.rotation.y = atan2(out.x, out.z)
-		if fits.call():
-			held.moved(holder)
-			return true
-	holder.transform = from
-	return false
+	var meshes: Array[MeshInstance3D] = _hung_in(part)
+	return _head_in(job, holder, meshes, way) <= 0.0 and _proudest(job, holder, meshes, way, -FLOATING) >= -FLOATING
 
 static func _stood(children: Array[Node]) -> Array[Vector3]:
 	var at: Array[Vector3] = []
@@ -217,30 +202,46 @@ static func _parts(holder: Node3D, hung: Array[Node]) -> Array[Array]:
 	return parts
 
 static func _shift(job: CaveWebSeats, holder: Node3D, part: Array[Node], way: Vector3) -> float:
-	var met: Vector2 = _met(job, holder, part, way)
-	if met.x == -INF or not (met.y > COVERED and met.x > 0.0 or met.x < -FLOATING):
+	var meshes: Array[MeshInstance3D] = _hung_in(part)
+	var covered: bool = _head_in(job, holder, meshes, way) > COVERED
+	var most: float = _proudest(job, holder, meshes, way, INF if covered else -FLOATING)
+	if most == -INF or not (covered and most > 0.0 or most < -FLOATING):
 		return 0.0
-	return met.x - SUNK
+	return most - SUNK
 
-static func _met(job: CaveWebSeats, holder: Node3D, part: Array[Node], way: Vector3) -> Vector2:
-	var most: float = -INF
-	var head_in: float = -INF
+static func _hung_in(part: Array[Node]) -> Array[MeshInstance3D]:
+	var meshes: Array[MeshInstance3D] = []
 	for child: Node in part:
-		var meshes: Array[Node] = child.find_children("*", "MeshInstance3D", true, false)
-		meshes.append(child)
-		for node: Node in meshes:
+		var nodes: Array[Node] = child.find_children("*", "MeshInstance3D", true, false)
+		nodes.append(child)
+		for node: Node in nodes:
 			var mesh := node as MeshInstance3D
-			if mesh == null or not mesh.has_meta("hung"):
-				continue
-			var box: AABB = NatureMeshes.relative_transform(mesh, holder) * mesh.mesh.get_aabb()
-			for u: float in ACROSS:
-				for v: float in UP:
-					most = maxf(most, job.proud(holder.transform * (box.position + Vector3(box.size.x * u, box.size.y * v, 0.0)), way))
-			var flames: Array[Node] = mesh.find_children("*", "FireView", true, false)
-			var head: Vector3 = box.get_center() if flames.is_empty() \
-				else NatureMeshes.relative_transform(flames[0] as Node3D, holder).origin
-			head_in = maxf(head_in, job.proud(holder.transform * head, way))
-	return Vector2(most, head_in)
+			if mesh != null and mesh.has_meta("hung"):
+				meshes.append(mesh)
+	return meshes
+
+static func _box_in(holder: Node3D, mesh: MeshInstance3D) -> AABB:
+	return NatureMeshes.relative_transform(mesh, holder) * mesh.mesh.get_aabb()
+
+static func _head_in(job: CaveWebSeats, holder: Node3D, meshes: Array[MeshInstance3D], way: Vector3) -> float:
+	var head_in: float = -INF
+	for mesh: MeshInstance3D in meshes:
+		var flames: Array[Node] = mesh.find_children("*", "FireView", true, false)
+		var head: Vector3 = _box_in(holder, mesh).get_center() if flames.is_empty() \
+			else NatureMeshes.relative_transform(flames[0] as Node3D, holder).origin
+		head_in = maxf(head_in, job.proud(holder.transform * head, way))
+	return head_in
+
+static func _proudest(job: CaveWebSeats, holder: Node3D, meshes: Array[MeshInstance3D], way: Vector3, enough: float) -> float:
+	var most: float = -INF
+	for mesh: MeshInstance3D in meshes:
+		var box: AABB = _box_in(holder, mesh)
+		for u: float in ACROSS:
+			for v: float in UP:
+				most = maxf(most, job.proud(holder.transform * (box.position + Vector3(box.size.x * u, box.size.y * v, 0.0)), way))
+				if most >= enough:
+					return most
+	return most
 
 static func _move(holder: Node3D, part: Array[Node], by: Vector3) -> void:
 	var local: Vector3 = holder.basis.inverse() * by

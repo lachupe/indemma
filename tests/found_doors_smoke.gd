@@ -75,7 +75,17 @@ func run() -> void:
 	link.attached = false
 	check(not app.discovery.learn_discovery_search("east"), "nor is anything found without MUME")
 	link.attached = true
+	await settle(4)
+	app.window.settle_now()
+	var before: int = app.window.view_of("2").get_instance_id()
+	var made: int = app.window.created_count
 	check(app.discovery.learn_discovery_search("east"), "a search that finds the hidden exit to the east is new")
+	app.discovery.refresh_discovery(false, [] as Array[String], ["2"] as Array[String])
+	check(app.window.created_count == made and app.window.view_of("2").get_instance_id() == before and app.window.stale("2"),
+		"the room of a found door is not built in the frame of the find, and stands until its new build is ready")
+	app.window.settle_now()
+	check(app.window.view_of("2").get_instance_id() != before and not app.window.stale("2") and app.window.settled(),
+		"and is replaced by the new build")
 	var record: Dictionary = (app.knowledge.data["exits"].get("mume:102", {}) as Dictionary).get("east", {})
 	check(str(record.get("evidence", "")) == "searched" and str(record.get("door", "")) == "slab" and record.has("found")
 		and record.get("targets") == ["3"], "the profile's knowledge keeps it with its direction, its name and how it was found: %s" % record)

@@ -113,9 +113,8 @@ static func ways_into(catalogue: MapCatalogue, from: String, id: String, walked:
 ## may come of it.
 func note_exit_used(id: String, direction: String) -> void:
 	ports.session.knowledge().record_exit_used(ports.map.catalogue(), id, direction)
-	if DiscoveryPolicy.of(ports.map.catalogue()).use(id, direction) and RoomExits.has_signs(ports.map.catalogue(), id, direction) \
-			and ports.map.window().view_of(id) != null:
-		ports.map.window().rebuild_rooms([id])
+	if DiscoveryPolicy.of(ports.map.catalogue()).use(id, direction) and RoomExits.has_signs(ports.map.catalogue(), id, direction):
+		ports.map.window().renew_rooms([id])
 
 func note_room_info(payload: Variant) -> void:
 	var fields: Dictionary = payload if payload is Dictionary else {}
@@ -395,10 +394,10 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 		for id: String in learned:
 			touched.append_array(BakedRooms.ids(ports.map.catalogue(), id, "path_rooms"))
 		for id: String in touched:
-			if not rebuild.has(id) and ports.map.window().view_of(id) != null:
+			if not rebuild.has(id):
 				rebuild.append(id)
 		if not rebuild.is_empty():
-			ports.map.window().rebuild_rooms(rebuild)
+			ports.map.window().renew_rooms(rebuild)
 	ports.map.terrain.follow(ports.map.catalogue(), ports.map.window(), ports.body_view.current)
 	if full:
 		ports.map.terrain.prepare_base(ports.map.catalogue(), ports.map.window())
