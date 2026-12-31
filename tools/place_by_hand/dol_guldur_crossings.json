@@ -1,0 +1,108 @@
+{
+  "name": "dol-guldur-crossings",
+  "who": "MAPEDIT.1852, Dol Guldur cave layout, 2026-12-31",
+  "rooms": [
+    {
+      "room": "map:115685",
+      "frame": "space:dol-guldur",
+      "at": [507, -187, 2],
+      "evidence": "Move the wet entrance with the pit approach. The slope to the foggy junction 115683 stays offset. Undo: drop this line."
+    },
+    {
+      "room": "map:115714",
+      "frame": "space:dol-guldur",
+      "at": [503, -182, -1],
+      "evidence": "Set the sinkhole one cell south of the collapse in 115711. Cave-in 115739 occupies the cell directly below the corridor. Undo: drop this line."
+    },
+    {
+      "room": "map:115728",
+      "frame": "space:dol-guldur",
+      "at": [507, -185, 2],
+      "evidence": "Place the webbed opening directly over the hole in the ceiling of 115727. The blocked passage 115699 below the pit stays separate. Undo: drop this line."
+    },
+    {
+      "room": "map:115729",
+      "frame": "space:dol-guldur",
+      "at": [507, -186, 2],
+      "evidence": "Keep the cramped tunnel straight from the broad entrance 115685 in the south to the pit 115728 in the north, separate from the lake below. Undo: drop this line."
+    },
+    {
+      "room": "map:115791",
+      "frame": "space:dol-guldur",
+      "at": [497, -182, 6],
+      "evidence": "Align the top of the rough stair with the steps at 115784, retaining the descent from level 6 to level 4 and the turn to the south. Undo: drop this line."
+    },
+    {
+      "room": "map:115792",
+      "frame": "space:dol-guldur",
+      "at": [497, -183, 6],
+      "evidence": "Keep the bend north to the stair 115791 and west to the narrow passage 115793. Undo: drop this line."
+    },
+    {
+      "room": "map:115793",
+      "frame": "space:dol-guldur",
+      "at": [496, -183, 6],
+      "evidence": "Carry the east-west passage between the bend 115792 and the shaft 115794 over the closed roof of the lair 115801. Undo: drop this line."
+    },
+    {
+      "room": "map:115794",
+      "frame": "space:dol-guldur",
+      "at": [495, -183, 6],
+      "evidence": "Place the climb directly below the narrow shaft mouth 115795 with the passage to the east. Undo: drop this line."
+    },
+    {
+      "room": "map:115795",
+      "frame": "space:dol-guldur",
+      "at": [495, -183, 7],
+      "evidence": "Set the shaft mouth above 115794 and keep the slick slope south to the dome 115796. Undo: drop this line."
+    },
+    {
+      "room": "map:115796",
+      "frame": "space:dol-guldur",
+      "at": [495, -184, 7],
+      "evidence": "Place the dome over the unreachable ceiling opening in 115797. The drop from level 7 to level 5 is one way. Undo: drop this line."
+    },
+    {
+      "room": "map:115824",
+      "frame": "space:dol-guldur",
+      "at": [498, -188, 0],
+      "evidence": "Keep the lower east arm of junction 115821 with the narrow approach to the pond. Undo: drop this line."
+    },
+    {
+      "room": "map:115825",
+      "frame": "space:dol-guldur",
+      "at": [499, -188, 0],
+      "evidence": "Keep the cramped passage straight between 115824 and the pond cavern opening to the east. Undo: drop this line."
+    },
+    {
+      "room": "map:115826",
+      "frame": "space:dol-guldur",
+      "at": [500, -188, 0],
+      "evidence": "Move the pond cavern with its two tunnels and the ramp to the ledge 115860 above. Undo: drop this line."
+    },
+    {
+      "room": "map:115827",
+      "frame": "space:dol-guldur",
+      "at": [501, -188, 0],
+      "evidence": "Place the slide east of the pond over the mossy cave 116021. The opening is too high to climb back. Undo: drop this line."
+    },
+    {
+      "room": "map:115860",
+      "frame": "space:dol-guldur",
+      "at": [500, -188, 1],
+      "evidence": "Keep the rocky ledge over the pond 115826 so the ramp and the view of dripping water stay together. Undo: drop this line."
+    },
+    {
+      "room": "map:115864",
+      "frame": "space:dol-guldur",
+      "at": [503, -188, 0],
+      "evidence": "Align the steep tunnel with the narrow opening at 115865 before the sharp turn south. The upper descent from 115863 stays offset. Undo: drop this line."
+    },
+    {
+      "room": "map:115929",
+      "frame": "space:dol-guldur",
+      "at": [504, -187, -1],
+      "evidence": "Place the lower flight over its landing 115928. The upper flight from 115930 remains offset from level 1 to level -1. Undo: drop this line."
+    }
+  ]
+}
