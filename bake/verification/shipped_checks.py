@@ -11,7 +11,7 @@ from bake.shared import paths as store_paths
 from bake.shared import surface_resume
 from bake.shared.common import PROJECT
 from bake.shared.data_sums import parted
-from bake.side_pieces import side_pieces_file
+from bake.side_pieces import frame_land, frame_land_file, side_pieces_file
 from bake.verification import checks
 from bake.ways import way_records
 
@@ -48,6 +48,13 @@ def layout_changes(world):
         schema = store_paths.read_json(ways).get("schema")
         if schema != way_records.SCHEMA:
             changes.append("%s of schema %r (this code's way steps write %d)" % (way_records.NAME, schema, way_records.SCHEMA))
+    land = os.path.join(world, "frame_land.bin")
+    if os.path.exists(land):
+        with open(land, "rb") as handle:
+            head = frame_land_file.split(handle.read())[0]
+        for key, now in (("schema", frame_land.SCHEMA), ("water_rules", frame_land.WATER_RULES)):
+            if head.get(key) != now:
+                changes.append("frame_land.bin of %s %r (this code's side stage writes %d)" % (key, head.get(key), now))
     return changes
 
 

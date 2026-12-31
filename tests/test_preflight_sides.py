@@ -14,6 +14,7 @@ import struct
 import sys
 import tempfile
 import unittest
+import zlib
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -211,9 +212,26 @@ class KeptWorld(unittest.TestCase):
                 self.assertIn("%s of schema %d (" % (name, current - 1), said.call_args[0][0])
                 os.remove(os.path.join(self.world, name))
 
+    def test_a_frame_land_of_other_water_rules_is_a_layout_change_for_the_checks(self):
+        from bake.side_pieces import frame_land
+        from bake.verification import shipped_checks
+        now = {"schema": frame_land.SCHEMA, "water_rules": frame_land.WATER_RULES}
+        for head, told in ((now, None), ({**now, "water_rules": frame_land.WATER_RULES - 1}, "water_rules"), ({"schema": frame_land.SCHEMA}, "water_rules"),
+                           ({**now, "schema": frame_land.SCHEMA - 1}, "schema")):
+            with self.subTest(head):
+                self.put(self.world, "frame_land.bin", self.frame_land(head))
+                changes = shipped_checks.layout_changes(self.world)
+                self.assertEqual(len(changes), 0 if told is None else 1)
+                if told:
+                    self.assertIn("frame_land.bin of %s " % told, changes[0])
+
     def side_pieces(self, schema):
         head = json.dumps({"schema": schema, "count": 0}).encode()
         return b"SIDE" + struct.pack("<I", len(head)) + head
+
+    def frame_land(self, head):
+        head = json.dumps({**head, "frames": {}}).encode()
+        return b"D" + zlib.compress(b"FLND" + struct.pack("<I", len(head)) + head)
 
     def test_a_side_plan_of_another_schema_is_a_layout_change_and_the_side_stage_never_runs(self):
         from bake.edges import edge_pieces
