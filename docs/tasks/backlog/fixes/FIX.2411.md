@@ -59,3 +59,7 @@ Pictures: storage/topics/bugfixing-1224b/2389-sheet.png, first row. A blind arch
 ## Cause, 2026-12-31
 
 No code change. The arch is the frame of a door that the room's own words describe from the start (ADR 0145), so the acceptance holds by the words, quoted: "...a bronze door, which still guards the entrance to the tower, has turned green...". Owed: a follow-up decision, not built: such an openly described door stands behind the tower body until found (tower_ways.gd doorways() cuts only where the face is known secret from the tower side), so only a faint ring shows. Counted: 4 places of that kind, before and after. Proposal: cut the tower body for a described door too and draw it as the words say.
+
+## Note 2026-12-31
+
+31 Dec: no code needed: the arch is the frame of a door the room's own words describe. The tower's wall in front of such doors is opened by FIX.2465 (fix/described-doors-0101 @ 17781d4c67).
