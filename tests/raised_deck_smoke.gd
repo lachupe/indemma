@@ -24,7 +24,9 @@ func run() -> void:
 	var raised: Dictionary[String, String] = raised_decks()
 	check(not raised.is_empty(), "the map has a deck a storey over the room it spans")
 	choice(raised)
+	undiscovered(raised)
 	await in_the_game(raised)
+	await undiscovered_in_the_game(raised)
 	end_test(1 if failed else 0)
 
 func raised_decks() -> Dictionary[String, String]:
@@ -54,8 +56,55 @@ func choice(raised: Dictionary[String, String]) -> void:
 		window.current = under
 		window.look_far(DrawReach.far_cells("", true))
 		check(window.far_rooms.has(deck), "the far view from %s has the deck %s" % [under, deck])
-		for room: String in window.chosen_rooms(under):
-			check(StoreyRead.drawn_with(app.layout, room, under) or room in decks, "no other raised room is drawn from %s: %s" % [under, room])
+		for body: String in [under, deck]:
+			for regime: StringName in [ViewRegime.MAP, ViewRegime.THIRD, ViewRegime.EYES]:
+				window.regime = regime
+				window.current = body
+				window.look_far(DrawReach.far_cells("", true))
+				var extra: Array[String] = window.chosen_rooms(body).filter(func(room: String) -> bool:
+					return not StoreyRead.drawn_with(app.layout, room, body))
+				for room: String in window.far_rooms:
+					if not StoreyRead.drawn_with(app.layout, room, body) and room not in extra:
+						extra.append(room)
+				if regime != ViewRegime.EYES:
+					check(extra.is_empty(), "the %s view from %s draws no room of a storey above: %s" % [regime, body, extra])
+				for room: String in extra:
+					check(room in decks and BakedRooms.look_sky(app.catalogue, room) == BakedRooms.OPEN,
+						"the eyes at %s see open decks alone of the storey above, no interior: %s" % [body, room])
+	window.current = ""
+	window.free()
+
+func know_only(room: String) -> DiscoveryPolicy:
+	var policy := DiscoveryPolicy.of(app.catalogue)
+	policy.visited.clear()
+	policy.seen.clear()
+	policy.enabled = true
+	policy.visit(room)
+	return policy
+
+func know_all(held: Dictionary[String, bool]) -> void:
+	var policy := DiscoveryPolicy.of(app.catalogue)
+	policy.enabled = false
+	policy.seen.clear()
+	policy.visited.assign(held)
+
+func undiscovered(raised: Dictionary[String, String]) -> void:
+	var held: Dictionary[String, bool] = DiscoveryPolicy.of(app.catalogue).visited.duplicate()
+	var window := MapWindow.new()
+	window.catalogue = app.catalogue
+	window.overlay = app.overlay
+	window.regime = ViewRegime.EYES
+	for under: String in raised:
+		var deck: String = raised[under]
+		var policy := know_only(under)
+		window.current = under
+		window.look_far(DrawReach.far_cells("", true))
+		check(window.chosen_rooms(under) == ([under] as Array[String]) and not window.far_rooms.has(deck),
+			"with Discovery mode on the deck %s nobody has entered stays out of the eyes at %s" % [deck, under])
+		policy.visit(deck)
+		window.look_far(DrawReach.far_cells("", true))
+		check(window.chosen_rooms(under).has(deck) and window.far_rooms.has(deck), "once entered, the deck %s is seen from %s" % [deck, under])
+	know_all(held)
 	window.current = ""
 	window.free()
 
@@ -89,3 +138,24 @@ func in_the_game(raised: Dictionary[String, String]) -> void:
 		app.camera_controller.set_first_person(false)
 		await settle_scene()
 		check(not deck_stands(deck), "leaving the eyes at %s cuts the deck %s away again" % [under, deck])
+
+func undiscovered_in_the_game(raised: Dictionary[String, String]) -> void:
+	var held: Dictionary[String, bool] = DiscoveryPolicy.of(app.catalogue).visited.duplicate()
+	for under: String in raised:
+		var deck: String = raised[under]
+		app.navigator.confirm_room(under, true)
+		var policy := know_only(under)
+		app.window.refresh(under)
+		await settle_scene()
+		app.camera_controller.set_first_person(true)
+		await settle_scene()
+		check(policy.enabled and not app.catalogue.drawn(deck) and not deck_stands(deck),
+			"with Discovery mode on, first person at %s does not give away the deck %s" % [under, deck])
+		policy.visit(deck)
+		app.window.refresh(under)
+		await settle_scene()
+		check(deck_stands(deck), "once entered, the deck %s stands over the eyes at %s" % [deck, under])
+		app.camera_controller.set_first_person(false)
+		know_all(held)
+		app.window.refresh(under)
+		await settle_scene()
