@@ -94,7 +94,7 @@ static func strewn_slot(room: MapRoomView, spec: Dictionary, taken: Array[Vector
 		var pose: Array = poses[int(held[1])]
 		held[1] = int(held[1]) + 1
 		var p: Vector2 = pose[0]
-		if not on_sides.is_empty() and not on_sides[nearest_side(room, Vector3(p.x, 0.0, p.y))]:
+		if not on_sides.is_empty() and not on_sides[PropSlots.nearest_side(room, Vector3(p.x, 0.0, p.y))]:
 			continue
 		var slot: Dictionary = {"position": Vector3(p.x, 0.0, p.y), "yaw": float(pose[1]), "side": -1}
 		if PropSlots.usable(room, slot, spec, under):
@@ -147,15 +147,9 @@ static func strewn_to_wall(room: MapRoomView, sides: Array[Dictionary], spec: Di
 		slot = strewn_slot(room, spec, taken, item, key, memo, on_sides)
 	return slot
 
-static func nearest_side(room: MapRoomView, at: Vector3) -> int:
-	var side: int = 0
-	for i: int in range(room.normals.size()):
-		side = i if at.dot(room.normals[i]) > at.dot(room.normals[side]) else side
-	return side
-
 static func on_nearest_wall(room: MapRoomView, slot: Dictionary, keep: float = CaveRoomField.WALL_KEEP) -> Dictionary:
 	var at: Vector3 = slot["position"]
-	var side: int = nearest_side(room, at)
+	var side: int = PropSlots.nearest_side(room, at)
 	var normal: Vector3 = room.normals[side]
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var inset: float = PropSlots.ROUGH_INSET if room.cave else PropSlots.WALL_INSET
