@@ -13454,9 +13454,10 @@
    "id": "shell.faces",
    "sees": "how deep the flat, squarish faces of rock cut by tools are set back into a cave shell room's walls: its form's Finish.block (rough 0.6, finished 0.35, every other form 0), 0 where its walls are no bare rock or its words make them smooth; none by an opening, a way's end, a shaft, a pit and the floor, never out into the hollow",
    "stage": "3 bake Python",
-   "owner": "bake/cave_shell/blocks.py:strength",
+   "owner": "bake/cave_shell/relief.py:strength",
    "record": "cave_shell.bin: the points of the parts walls and walls_high",
    "readers": [
+    "bake/cave_shell/blocks.py",
     "bake/cave_shell/step.py",
     "bake/cave_shell/secrets.py"
    ],
@@ -13467,6 +13468,25 @@
    ],
    "drawn_check": "tests/test_cave_blocks.py test_cut_walls_stay_closed_and_go_back_into_the_rock_only and test_a_smooth_room_beside_a_rough_one_keeps_its_walls",
    "ticket": "FEAT.920",
+   "state": "open"
+  },
+  {
+   "id": "shell.roof_faces",
+   "sees": "how the roof of a cave shell room of rock cut by tools climbs from its walls to an uneven crown of flat faces: as deep as its form's Finish.block, 0 where its rock is not bare or words of its ceiling itself make that smooth (smooth walls alone do not); little in a room lower than a plain passage; none by an opening, over an arched way, by a shaft or under a vault; never into the rock a room above leaves, where it comes down at its walls by at most 0.9 instead",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/roofs.py:rise",
+   "record": "cave_shell.bin: the points of the part ceiling and the heads of the walls",
+   "readers": [
+    "bake/cave_shell/mesh.py",
+    "bake/cave_shell/blocks.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_roofs.py"
+   ],
+   "drawn_check": "tests/test_cave_roofs.py test_a_cut_roof_is_whole_and_climbs_unevenly_to_its_crown, test_the_drawn_ceiling_stands_where_the_roof_is_read and test_under_a_built_room_the_roof_comes_down_at_its_walls_and_stays_over_the_door",
+   "ticket": "FEAT.931",
    "state": "open"
   },
   {
