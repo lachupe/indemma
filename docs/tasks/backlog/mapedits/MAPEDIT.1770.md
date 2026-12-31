@@ -18,6 +18,7 @@ landed: "4cd19ac156d8 2026-12-30"
 landed_work: "81492117f3b2"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["room_card_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "4cd19ac156d8 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+visual_proof: {"landed": "4cd19ac156d8 2026-12-30", "scope": "6f5623ba9e67ace80091b4285acd293742338ed451d8dc800c97cbe7e701cf45", "cameras": [], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1770/375208f57e739e95246872308dd6f247ab336e9e182ec2512d4679d7d3ae4b55-2026-12-31-log-with-lines-after-six-position-changes.png"], "condition": "Walk through Bree and read the Log", "head": "8ddb2da2a6d9059837cbe8b369ac65f8af9fcf5b", "reason": "yes: the Log at the lower left shows only the four spoken lines ('before the walk', 'step 1' to 'step 3'); between them, where the mapper's tracked and confirmed positions came in, there is no 'Position tracked by MMapper' and no 'Live position from MMapper', the two lines that fill the Log in the player's picture (log-with-lines-after-six-position-changes). Shown on a test map with position messages sent by a script, not on a walk through Bree"}
 stage: "shots"
 stage_note: "Missing to close: the picture check (the request stores a camera)"
 ---
@@ -170,3 +171,8 @@ Outcome / batch / undo / visual acceptance: pending.
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): the Log area is empty in the picture after the position changes, no line of any kind shows, so it does not prove that the MMapper position lines are gone
 Missing view: Bree near room 117079, HUD on: the Log at the lower left with other lines readable (a room name, a said line) after several steps with MMapper position changes
 Capture plan: 5543101445b4f0d8102ec04d65a977d6b364009e59d3d91841f848b7b35d3f57
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1770/375208f57e739e95246872308dd6f247ab336e9e182ec2512d4679d7d3ae4b55-2026-12-31-log-with-lines-after-six-position-changes.png

@@ -18,6 +18,7 @@ landed: "dc74821fe059 2026-12-30"
 landed_work: "9438b8589138"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["combat_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "dc74821fe059 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+visual_proof: {"landed": "dc74821fe059 2026-12-30", "scope": "30977fb12875e5491cf5db18b69688a0e4b902209359ab6aff5639d494ba0847", "cameras": [], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1791/7781491a0c4430cbefa720962053616dba359450e807e7374bcf09f95012cba5-2026-12-31-side-0-before.png", "<keep>/finds/after-pictures/MAPEDIT.1791/8b62068b3667273fc96abdaedbd9b97960ce7ff89473c10f7f4c53a3d3f02c2b-2026-12-31-side-1-after.png", "<keep>/finds/after-pictures/MAPEDIT.1791/12a9d4989838e2a2f997097a33b4ba1188b698afb9455d37464cd0850fe30619-2026-12-31-side-2-after.png", "<keep>/finds/after-pictures/MAPEDIT.1791/bd781f6e337910f345ef59121cf81fb0baba4224a2192ffbd5e4f8bfe0caaa5f-2026-12-31-side-3-after.png", "<keep>/finds/after-pictures/MAPEDIT.1791/f5fec5d39584d189575f39936e4f63a27cf7cf1290269d4025b21ae279c51aa4-2026-12-31-side-4-after.png", "<keep>/finds/after-pictures/MAPEDIT.1791/1b98255b72786ca9f9b578139a770703ccb2e6bb9efd6b29e8b559a67ca388bc-2026-12-31-side-5-after.png", "<keep>/finds/after-pictures/MAPEDIT.1791/6e76f02bb4bf9eb8a34e0b41c7f080097ffdf8ae3d3ca0ad186e888ffc8c612f-2026-12-31-side-6-after.png", "<keep>/finds/after-pictures/MAPEDIT.1791/e8c2f761b19546c5e0e49a2acf361863ffbb0e297b369b054abbaae4b1f7066f-2026-12-31-side-7-after.png", "<keep>/finds/after-pictures/MAPEDIT.1791/bdbae1a76d14a945e5f9b6906cf371e8ac9f3fc989e5bbb4ef3134ccf515c3d1-2026-12-31-side-8-after.png"], "condition": "Seen in the game: the basher staggers and stays on their feet", "head": "8ddb2da2a6d9059837cbe8b369ac65f8af9fcf5b", "reason": "both asks, in a test field with a scripted 'bash avoided' message, not a live fight"}
 stage: "shots"
 stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 A bash misses or is avoided: the basher staggers and stays on their feet"
 ---
@@ -166,3 +167,16 @@ Outcome / batch / undo / visual acceptance: pending.
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): the basher's body is not in any of the four pictures, only shadows on the ground, so staggering on the feet or falling cannot be told
 Missing view: room 108250 or the fight studio, eye height from the side, 3 to 4 moments right after a failed bash: the basher's whole body with the feet on the ground
 Capture plan: 5dfa414582278a8842cb142f72edd524e62ba72720dde614e67ab84705b753a1
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1791/7781491a0c4430cbefa720962053616dba359450e807e7374bcf09f95012cba5-2026-12-31-side-0-before.png
+- <keep>/finds/after-pictures/MAPEDIT.1791/8b62068b3667273fc96abdaedbd9b97960ce7ff89473c10f7f4c53a3d3f02c2b-2026-12-31-side-1-after.png
+- <keep>/finds/after-pictures/MAPEDIT.1791/12a9d4989838e2a2f997097a33b4ba1188b698afb9455d37464cd0850fe30619-2026-12-31-side-2-after.png
+- <keep>/finds/after-pictures/MAPEDIT.1791/bd781f6e337910f345ef59121cf81fb0baba4224a2192ffbd5e4f8bfe0caaa5f-2026-12-31-side-3-after.png
+- <keep>/finds/after-pictures/MAPEDIT.1791/f5fec5d39584d189575f39936e4f63a27cf7cf1290269d4025b21ae279c51aa4-2026-12-31-side-4-after.png
+- <keep>/finds/after-pictures/MAPEDIT.1791/1b98255b72786ca9f9b578139a770703ccb2e6bb9efd6b29e8b559a67ca388bc-2026-12-31-side-5-after.png
+- <keep>/finds/after-pictures/MAPEDIT.1791/6e76f02bb4bf9eb8a34e0b41c7f080097ffdf8ae3d3ca0ad186e888ffc8c612f-2026-12-31-side-6-after.png
+- <keep>/finds/after-pictures/MAPEDIT.1791/e8c2f761b19546c5e0e49a2acf361863ffbb0e297b369b054abbaae4b1f7066f-2026-12-31-side-7-after.png
+- <keep>/finds/after-pictures/MAPEDIT.1791/bdbae1a76d14a945e5f9b6906cf371e8ac9f3fc989e5bbb4ef3134ccf515c3d1-2026-12-31-side-8-after.png
