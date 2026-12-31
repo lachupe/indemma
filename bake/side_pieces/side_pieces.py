@@ -2602,7 +2602,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     side_miniature.load(world, table, overlays_dir); sc_city.footprints(world, folder)
     doc = plan_of(out_dir)
     edges = side_miniature.unbodied(world, portals.split(world, table, table["edges"], world.setdefault("off", set(doc["off"])), dropped := {}, through := {}))
-    edges = [sc.void_way(e) for e in edges]
+    edges = sm.plot_faces([sc.void_way(e) for e in edges], table)
     ground = support.of_folder(folder)
     for e, rec in rim.open_sides(sys.modules[__name__], world, edges, doc, ground):
         edges.append(e)
