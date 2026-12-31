@@ -10395,6 +10395,11 @@
 				{"prop": "table", "origin": "hand", "evidence": "by hand: FEAT.927, A Poorly Built Hideaway (14358): \"there is only a small table with trash piled upon it\": the small table. Undo: drop this line"},
 				{"prop": "hay:bed", "origin": "hand", "evidence": "by hand: FEAT.927, A Poorly Built Hideaway (14358): \"In one corner there is some musty hay, which must be the bed\": a low bed of hay, not a stack. Undo: drop this line"}
 			]
+		},
+		"mm:1389": {
+			"add": [
+				{"prop": "hay:loose", "origin": "hand", "n": 3, "evidence": "by hand: FEAT.927, Hay Storage (1389): \"The entire enclosure is filled with loose hay\": three heaps of loose hay. Undo: drop this line"}
+			]
 		}
 	},
 	"schema": 2,
