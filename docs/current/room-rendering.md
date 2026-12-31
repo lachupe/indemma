@@ -245,7 +245,10 @@ The boxes of the bodies are found where the sheets are laid (`MiniatureMeshes`),
 houses off the main thread before the room is stood (`OutsideDraft`, `KitWarmer.split_ready()`, which reads the arrays on
 the main thread first). While playing, a village or town is draped over frames (`LocalSpaceRoot.lay_later()`): the reading is
 stepped a few milliseconds a frame, the work runs on `Workers`, and the outside stays hidden until it is applied; then its
-doors are adopted and its opening and dial mark recorded. Headless and scripted runs drape at once. The
+doors are adopted and its opening and dial mark recorded. A piece's arrays are read on the worker where they are at hand
+(`GpuReadback.at_hand()`), else in the reading. On land that needs no bounding the worker names the spots its vertices stand
+on, the main thread reads the land there in steps, and a second worker pass bends over it, so a gentle village follows the
+land as any draped model does. Headless and scripted runs drape at once. The
 installed pieces of a row draw at most 60,000 triangles,
 its kit houses come on top, and a kit house's door opens on free ground.
 

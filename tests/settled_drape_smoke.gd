@@ -485,29 +485,37 @@ func check_later_light() -> void:
 	made.free()
 
 func time_steps(icons: Dictionary[String, PortalIcon]) -> void:
-	var read_worst: float = 0.0
-	var apply_worst: float = 0.0
+	var worst := Vector2.ZERO
 	var read_of := "none"
 	var apply_of := "none"
 	for name: String in icons:
 		var icon: PortalIcon = icons[name]
 		var job := DrapeJob.new(icon, icon.pieces, Callable(self, "hill"), 0.0, true, false, Callable(self, "beside"))
-		var read: bool = false
-		while not read:
-			var began: int = Time.get_ticks_usec()
-			read = job.read(0)
-			var took: float = (Time.get_ticks_usec() - began) / 1000.0
-			if took > read_worst:
-				read_worst = took
-				read_of = name
+		var here := Vector2(longest_step(job.read), 0.0)
 		job.work()
+		if job.waiting:
+			here.x = maxf(here.x, longest_step(job.read_wanted))
+			job.bend()
 		var applying: int = Time.get_ticks_usec()
 		job.apply()
-		var applied: float = (Time.get_ticks_usec() - applying) / 1000.0
-		if applied > apply_worst:
-			apply_worst = applied
+		here.y = (Time.get_ticks_usec() - applying) / 1000.0
+		print("SETTLEMENT_COST steps %s: longest read %.2f ms, apply %.2f ms" % [name, here.x, here.y])
+		if here.x > worst.x:
+			worst.x = here.x
+			read_of = name
+		if here.y > worst.y:
+			worst.y = here.y
 			apply_of = name
-	print("SETTLEMENT_COST longest read step %.2f ms, %s; longest apply step %.2f ms, %s" % [read_worst, read_of, apply_worst, apply_of])
+	print("SETTLEMENT_COST longest read step %.2f ms, %s; longest apply step %.2f ms, %s" % [worst.x, read_of, worst.y, apply_of])
+
+func longest_step(step: Callable) -> float:
+	var longest: float = 0.0
+	var done: bool = false
+	while not done:
+		var began: int = Time.get_ticks_usec()
+		done = step.call(0)
+		longest = maxf(longest, (Time.get_ticks_usec() - began) / 1000.0)
+	return longest
 
 func shelf(at: Vector3) -> float:
 	return 4.0 * maxf(at.z - 0.5, 0.0)
@@ -543,7 +551,7 @@ func check_gentle() -> void:
 
 func made(shape: PrimitiveMesh) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, shape.get_mesh_arrays())
+	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, shape.get_mesh_arrays())
 	return mesh
 
 func yard_gaps(icon: PortalIcon) -> Array:

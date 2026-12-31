@@ -2,6 +2,7 @@ class_name DrapeJob
 extends RefCounted
 
 const TAKEN_ROWS: int = 4
+const KEYS_AT_A_TIME: int = 64
 
 var node: Node3D
 var pieces: Array[MeshInstance3D] = []
@@ -22,6 +23,11 @@ var task: int = -1
 var rows_read: int = 0
 var rows_marked: int = 0
 var pieces_read: int = 0
+var bounded := PackedFloat32Array()
+var readings: Dictionary[Vector2i, float] = {}
+var wanted: Array[Vector2i] = []
+var wanted_read: int = 0
+var waiting: bool = false
 
 func _init(of: Node3D, of_pieces: Array[MeshInstance3D], land_of: Callable, level: float, bounded: bool = false,
 		paved: bool = false, taken_of: Callable = Callable()) -> void:
@@ -51,19 +57,30 @@ static func runs_later() -> bool:
 func now() -> float:
 	read()
 	work()
+	if waiting:
+		read_wanted()
+		bend()
 	return apply()
 
 func step(until: int) -> bool:
 	if task < 0:
-		if not read(until):
-			return false
 		var held: DrapeJob = self
-		task = Workers.start(func() -> void: held.work(), null, true, "Settlement lay")
+		var then: Callable = func() -> void: held.work()
+		if waiting:
+			if not read_wanted(until):
+				return false
+			waiting = false
+			then = func() -> void: held.bend()
+		elif not read(until):
+			return false
+		task = Workers.start(then, null, true, "Settlement lay")
 		return false
 	if not Workers.is_done(task):
 		return false
 	Workers.wait_and_forget(task)
 	task = -1
+	if waiting:
+		return false
 	apply()
 	return true
 
@@ -86,13 +103,28 @@ func read(until: int = -1) -> bool:
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			return false
 	while pieces_read < pieces.size():
-		parts.append(SettlementHouses.Part.new(pieces[pieces_read]))
+		var part := SettlementHouses.Part.new(pieces[pieces_read])
+		if not GpuReadback.at_hand(part.built):
+			part.read_surfaces()
+		parts.append(part)
 		pieces_read += 1
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			return false
 	return true
 
+func read_wanted(until: int = -1) -> bool:
+	while wanted_read < wanted.size():
+		for key: Vector2i in wanted.slice(wanted_read, wanted_read + KEYS_AT_A_TIME):
+			var spot: Vector2 = Vector2(key) * Placement.DRAPE_STEP
+			readings[key] = ground.call(Vector3(spot.x, 0.0, spot.y))
+		wanted_read += KEYS_AT_A_TIME
+		if until >= 0 and Time.get_ticks_usec() >= until:
+			return false
+	return true
+
 func work() -> void:
+	for part: SettlementHouses.Part in parts:
+		part.read_surfaces()
 	var steep: bool = Placement.span_of(land) > Placement.STEEP_SPAN
 	if limited and not joined and (steep or taken.is_valid()):
 		var spot := SettlementHouses.Footprint.new(under, land, marked)
@@ -101,16 +133,29 @@ func work() -> void:
 			if is_finite(stood):
 				most = stood
 				return
-	bend()
-
-func bend() -> void:
-	var down: float = Placement.own_ground(placed, parts)
-	var bounded := PackedFloat32Array()
 	if limited:
 		bounded = Placement.bounded_land(land, Placement.bend_columns(under))
 		if bounded.is_empty():
-			bounded = land
-	var readings: Dictionary[Vector2i, float] = {}
+			want()
+			return
+	bend()
+
+func want() -> void:
+	var found: Dictionary[Vector2i, bool] = {}
+	for part: SettlementHouses.Part in parts:
+		for surface: Dictionary in part.surfaces:
+			var arrays: Array = surface["arrays"]
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			for vertex: Vector3 in vertices:
+				found[key_of(placed * (part.to_node * vertex))] = true
+	wanted.assign(found.keys())
+	waiting = true
+
+static func key_of(in_parent: Vector3) -> Vector2i:
+	return Vector2i(roundi(in_parent.x / Placement.DRAPE_STEP), roundi(in_parent.z / Placement.DRAPE_STEP))
+
+func bend() -> void:
+	var down: float = Placement.own_ground(placed, parts)
 	for part: SettlementHouses.Part in parts:
 		var to_node: Transform3D = part.to_node
 		var back: Transform3D = to_node.affine_inverse()
@@ -122,8 +167,7 @@ func bend() -> void:
 			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			for i: int in range(vertices.size()):
 				var in_node: Vector3 = to_node * vertices[i]
-				var in_parent: Vector3 = placed * in_node
-				var key := Vector2i(roundi(in_parent.x / Placement.DRAPE_STEP), roundi(in_parent.z / Placement.DRAPE_STEP))
+				var key: Vector2i = key_of(placed * in_node)
 				if not readings.has(key):
 					var spot: Vector2 = Vector2(key) * Placement.DRAPE_STEP
 					var read_at: float = Placement.bounded_at(bounded, under, spot) if limited else ground.call(Vector3(spot.x, 0.0, spot.y))

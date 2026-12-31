@@ -160,7 +160,10 @@ class Part:
 			ranges = built.get_meta(SettlementHouses.BODIES)
 		if built.has_meta(SettlementHouses.SPLIT):
 			known = built.get_meta(SettlementHouses.SPLIT)
-		surfaces = SettlementHouses.read_of(built)
+
+	func read_surfaces() -> void:
+		if surfaces.is_empty():
+			surfaces = SettlementHouses.read_of(built)
 
 var surfaces: Array[Dictionary] = []
 var judged: Array[AABB] = []
@@ -404,14 +407,13 @@ func regroup(read: Array[Dictionary]) -> void:
 		surfaces.append({"surface": surface, "arrays": arrays, "ranges": ranges, "levels": levels})
 
 static func picked(source: Variant, olds: PackedInt32Array, stride: int) -> Variant:
-	@warning_ignore("unsafe_method_access")
-	var found: Variant = source.duplicate()
-	@warning_ignore("unsafe_method_access")
+	var read: Array = type_convert(source, TYPE_ARRAY)
+	var found: Array = []
 	found.resize(olds.size() * stride)
 	for at: int in range(olds.size()):
 		for part: int in range(stride):
-			found[at * stride + part] = source[olds[at] * stride + part]
-	return found
+			found[at * stride + part] = read[olds[at] * stride + part]
+	return type_convert(found, typeof(source))
 
 static func corner_indices(arrays: Array) -> PackedInt32Array:
 	var indices := PackedInt32Array()
