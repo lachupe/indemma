@@ -41,3 +41,7 @@ Implemented: nothing (filed from the audit)
 Validation: none
 Next action: build as one ticket in its own session
 Blockers / unverified: the audit read code only; estimates are not measures
+
+## Closing reason 2026-12-31
+
+In the game since a88bb986c6 (FIX.1617): the land no longer waits for its base job.
