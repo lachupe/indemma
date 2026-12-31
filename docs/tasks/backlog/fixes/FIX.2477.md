@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 requests: ["72b0db2c5aeebc550cb485eb93042cdb", "b73a1553268fdf7d6a7f0a0e0018c0dd", "54491033a501a02f3f5cbf9b192ae355"]
+review: {"reviewer": "aed84b773c8389efd", "model": "opus", "day": "2026-12-31", "sha": "ec892500406c", "verdict": "land", "check": ["test_edges_door_look.py"], "remaining": "stand-in row for the carved leaf before landing; bake edges; then look at 3769 north and 3773 south", "source": "<storage>/topics/town-reports-1231/REVIEW-doors.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # FIX.2477 — A found door in a stone wall has the wall's own stone and a plain brown back
@@ -50,3 +51,15 @@ Blockers / unverified: <explicit, or none>
 ## Request, the user in the game, 2026-12-31
 
 17857 west: "stonedoor?". 3769 north: "again, stonedoor? But it does not look like one, if its just same texture". 3773 south, the same door from inside: "back side is very plain". 3773 says "The entrance is secured by a large oakdoor, covered with detailed carvings". Both ways carry the hidden flag: before it is found nothing may hint at the door. Pictures: keep/finds/request-pictures/REQUEST_ID.webp for each request id above; camera and room context in keep/finds/remote/records.
+
+## Independent review 2026-12-31 · ec892500406c · aed84b773c8389efd
+
+- reviewer: aed84b773c8389efd
+- model: opus
+- day: 2026-12-31
+- sha: ec892500406c
+- verdict: land
+- check: test_edges_door_look.py
+- remaining: stand-in row for the carved leaf before landing; bake edges; then look at 3769 north and 3773 south
+- source: <storage>/topics/town-reports-1231/REVIEW-doors.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
