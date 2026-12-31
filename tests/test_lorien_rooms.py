@@ -272,6 +272,37 @@ class LorienRooms(unittest.TestCase):
                 bole = np.array([flet["trunk"][0], -flet["trunk"][1]]) * HALF
                 self.assertGreater(np.linalg.norm(spots - bole, axis=1).min(), BOLE, (room, line["pieces"]))
 
+    def test_the_ladder_of_the_peleryn_stands_before_the_green_wall_that_closes_its_south(self):
+        hand, room = read("data/overlays/layout_hand.json")["rooms"]["mume:10019152"], texts()["mume:10019152"]
+        self.assertEqual(hand["boundaries"], {"north": "hedge", "east": "none", "south": "none", "west": "none"})
+        frame = read("data/house_kit/mallorn_frames.json")["frames"]["space:lorien"]
+        self.assertTrue(frame["city"].endswith("lorien_city.json"))
+        cell = [int(part) for part in re.search(r"^coord (.+)$", room, re.M)[1].split()]
+        middle, line = np.array(city.spot(cell[:2])), []
+        for row in read("data/house_kit/lorien_city.json")["wall"]:
+            radius, stretch = row["curve"][:2]
+            for x in np.linspace(-HALF * stretch, HALF * stretch, 161):
+                turn = row["turn"] + (x / radius if radius else 0.0)
+                out, along = np.array([math.sin(turn), math.cos(turn)]), np.array([math.cos(turn), -math.sin(turn)])
+                line.append([*(np.array(row["at"]) + (out * radius if radius else along * x)), *out])
+        line = np.array(line)
+
+        def turf(x: float, south: float) -> float:
+            apart = middle + [x, south] - line[:, :2]
+            near = np.hypot(*apart.T).argmin()
+            return float(np.interp(apart[near] @ line[near, 2:], *np.array(parts.PROFILE).T))
+
+        for x in np.arange(-HALF, HALF + 0.1, 0.5):
+            self.assertLess(turf(x, 2.0), 0.0, x)
+            self.assertGreater(max(turf(x, south) for south in np.arange(5.0, HALF + 0.6, 0.1)), parts.WALK - 0.2, x)
+        shapes, seat = read("data/props/way_shapes.json"), hand["place"]["exit:up"]
+        self.assertEqual(seat["facing"], 0.0)
+        top = shapes["sizes"]["ladder"][1] / 2 - seat["at"][1] - 0.08
+        for high in np.arange(0.5, 4.3, 0.1):
+            south = top - shapes["numbers"]["ladder_lean"] * (1.0 - high / parts.WALK)
+            self.assertLess(turf(seat["at"][0], south), high, high)
+            self.assertGreater(turf(seat["at"][0], south + 0.8), high, high)
+
     def test_a_piece_that_fills_the_middle_reserves_its_floor(self):
         kinds = read("data/props/rules.json")["kinds"]
         for room, lines in self.rooms.items():
