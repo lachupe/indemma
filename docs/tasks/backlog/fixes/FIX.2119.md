@@ -11,12 +11,13 @@ verification: {"scenario": "Rooms that only mention fields, plains or grass arou
 topic_plan: "self"
 fast_check: "test_side_compose.py, red first"
 deep_check: "landing gate and the list of changed rooms with their words"
-stage: "handed-over"
-branch: "fix/words-bake-1231"
-worktree: "mume3d-bf-words"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-words", "branch": "fix/words-bake-1231", "started": "2026-12-30T23:22:47Z"}
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "72c80daff2", "verdict": "land", "check": ["test_side_compose.py"], "source": "<storage>/topics/bugfixing-1230/review-324.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "handed-over"
+branch: "fix/bugs-bake-1231"
+worktree: "mume3d-bf-words"
+stage_note: "In the bake bundle fix/bugs-bake-1231 @ 4cc8ce6879, gate passed, review LAND; waits for the 13:00 bake of 31 December."
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-words", "branch": "fix/bugs-bake-1231", "started": "2026-12-31T02:29:05Z"}
 ---
 
 # FIX.2119 — Rooms that mention surrounding fields, plains or grass are read as walled-in places
