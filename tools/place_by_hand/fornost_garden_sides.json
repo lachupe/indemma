@@ -24,9 +24,15 @@
 			"fields": {
 				"boundaries": {
 					"south": "hedge"
+				},
+				"side_kinds": {
+					"south": {
+						"kind": "fence",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". The garden has the same fence on its other sides. Undo: drop this side"
+					}
 				}
 			},
-			"evidence": "A Nice Garden (\"very nice garden with lots of flowers\"): its south side is a hedge, not a house wall. Undo: drop this line (spec fornost-garden-sides)"
+			"evidence": "A Nice Garden (\"very nice garden with lots of flowers\"): its south side is the garden's fence, not a house wall. Undo: drop this line (spec fornost-garden-sides)"
 		},
 		{
 			"room": "map:108508",
