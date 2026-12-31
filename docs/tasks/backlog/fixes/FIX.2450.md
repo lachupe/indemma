@@ -6,23 +6,26 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The four map tests pass on main's bake or their cause is named"}
+topic_plan: "self"
+fast_check: "way_object_rows_smoke tower_found_doors_smoke hidden_way_other_room_smoke dwarven_hall_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2450 — Four map tests red on main after the bake of 30 Dec: a way face without an owner (101335 south), walls round a tower's doorways, two hidden ways with a bare doorway (119251 east, 17342 south), fruit on the jewel tree
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by House kit on main dd87acf460, 31 Dec 2026 (see the note below); not a player's report.
+Outcome: each of the four red tests names a real fault that is cured by its rule, or is itself wrong and corrected with the reason.
+Depends on: FIX.2143 (hidden ways 119251 east, 17342 south).
+Constraints: hidden ways stay hidden until found; no check is loosened to turn green; a cure in bake code goes on a branch of its own.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- way_object_rows_smoke: every face of 101335 south|104099 north has its owner.
+- tower_found_doors_smoke: the three doorways named in the note stand in a wall, or the rule is shown not to apply to them.
+- hidden_way_other_room_smoke: 119251 east and 17342 south leave no bare doorway while open and not yet found.
+- dwarven_hall_smoke: no fruit hangs on the jewel tree.
 
 ## Validation
 
