@@ -13,13 +13,14 @@ if not __package__:
 from bake.edges.plots_beside import concealed
 from bake.shared import outer_crowns
 from bake.ways import way_records
-from tools.house_lab import laid_town, whole_plan, whole_size
+from tools.house_lab import laid_town, smial_rooms, whole_plan, whole_size
 from tools.house_lab.whole_plan import Seen, Way
 
 KIT = ROOT / "data" / "house_kit"
 OUT = KIT / "whole_houses.json"
 PLANS, OUTSIDES = KIT / "whole", KIT / "whole_outside"
-SCHEMA, OUTSIDE_SCHEMA = "whole-houses-3", "whole-outside-2"
+SCHEMA, OUTSIDE_SCHEMA = "whole-houses-4", "whole-outside-2"
+VIEWS = ROOT / "src" / "runtime" / "houses" / "shaders"
 CLIMBS = ("up", "down")
 STEPS = {"west": (-1, 0), "east": (1, 0), "north": (0, 1), "south": (0, -1)}
 
@@ -66,6 +67,12 @@ def ends_held(room: str, plan: dict, ends: dict) -> None:
         for x0, y0, x1, y1 in filter(None, (way_records.piece_box(way, end, frame), way_records.hole_box(end, frame))):
             if x0 < -west or x1 > east or y0 < -south or y1 > north:
                 raise NoHouse(f"{room}: the stair or climb {way} does not stand inside the walls of its house")
+
+
+def views_held(room: str, plan: dict) -> None:
+    for name in sorted({row["view"] for row in plan["miniature_ground"] if "view" in row}):
+        if not (VIEWS / f"view_{name}.gdshader").is_file():
+            raise NoHouse(f"{room} has a window on the view {name or 'without a name'}, which nobody drew")
 
 
 def touching(rooms: dict, room: str) -> tuple[str, ...]:
@@ -160,6 +167,22 @@ class Site:
         if inside != outside:
             raise NoHouse(f"{room} is not one house: its ridge runs along {inside} inside, {outside} on the land")
 
+    def under(self, room: str) -> dict:
+        shown, kept = ways_of(self.sides, room)
+        if kept:
+            raise NoHouse(f"{room} has a way this drawing does not know")
+        ways = {}
+        for way in shown:
+            east, north, wide, tall = way.window
+            ax, az = smial_rooms.ALONG[way.side]
+            ways[way.side] = (east * ax - north * az, wide, tall, way.window)
+        plan = smial_rooms.plan(room, ways)
+        if self.frames[frame_of(self.frames, room)]["rooms"][room][8] != "underground":
+            raise NoHouse(f"{room} does not lie under the ground")
+        views_held(room, plan)
+        ends_held(room, plan, self.ends.get(room, {}))
+        return plan
+
     def files(self) -> dict[Path, str]:
         forms = whole_plan.forms()
         plans = {room: self.inside(room) for room in forms}
@@ -170,7 +193,10 @@ class Site:
                 self.same_ridge(room, space)
         rows = [{"rooms": [room], "key": form["key"], "frame": self.frame[room], "design": room} for room, form in forms.items()]
         names = {space: "-".join(drawn["rooms"]) for space, drawn in outsides.items()}
-        made = {OUT: listed({"schema": SCHEMA, "houses": rows, "outsides": names})}
+        under = {room: self.under(room) for room in smial_rooms.ROOMS}
+        below = [{"rooms": [room], "key": smial_rooms.ROOMS[room].key, "frame": frame_of(self.frames, room), "design": room} for room in under]
+        plans |= under
+        made = {OUT: listed({"schema": SCHEMA, "houses": rows, "under": below, "outsides": names})}
         made |= {OUTSIDES / f"{names[space]}.json": compact(drawn) for space, drawn in outsides.items()}
         return made | {PLANS / f"{room}.json": compact(plan) for room, plan in plans.items()}
 

@@ -77,7 +77,9 @@ func run() -> void:
 			check_side(room, side, TypedRead.dict(finishes, room), walls)
 			check_logs(room, side, TypedRead.dict(finishes, room))
 			check_bounds(room, side, plan, walls)
-		check_roof(room, plan, buildings.building(buildings.key_held(room)))
+		check_views(room, plan)
+		if not TypedRead.flag(plan, BuildingIndex.UNDER):
+			check_roof(room, plan, buildings.building(buildings.key_held(room)))
 		check_poured_once(room)
 		var view := MapRoomView.new()
 		root.add_child(view)
@@ -201,6 +203,11 @@ func struck(faces: PackedVector3Array, at: Vector3, normal: Vector3, out: float)
 			return true
 	return false
 
+func check_views(room: String, plan: Dictionary) -> void:
+	for row: Dictionary in TypedRead.arr(plan, "miniature_ground"):
+		var view := WindowLight.view_of(row)
+		check(view.is_empty() or WindowLight.VIEWS.has(view), "room %s: the view %s of a window is one the game draws" % [room, view])
+
 func check_roof(room: String, plan: Dictionary, cluster: Dictionary) -> void:
 	var roof := MapRoof.new()
 	roof.map_catalogue = map
@@ -286,8 +293,9 @@ func check_bounds(room: String, side: int, plan: Dictionary, walls: PackedVector
 	for vertex: Vector3 in walls:
 		flat.append(Vector3(vertex.dot(across), vertex.y, vertex.dot(normal)))
 	var inside := TypedRead.arr(plan, WholeHouse.INSIDE)
-	var low := -BuildingIndex.reach_of(inside, -across) + GRAIN
-	var count := Vector2i(int((BuildingIndex.reach_of(inside, across) - GRAIN - low) / GRAIN) + 1, 4)
+	var bend := maxf(GRAIN, TypedRead.num(plan, "round", 0.0))
+	var low := -BuildingIndex.reach_of(inside, -across) + bend
+	var count := Vector2i(int((BuildingIndex.reach_of(inside, across) - bend - low) / GRAIN) + 1, 4)
 	var near := Array(LogWall.depths(flat, Rect2(low, FLOOR_UP, GRAIN, 0.4), count)).min() as float
 	check(near >= line - STANDS_IN, "%s: the wall stands %.2f inside the floor of the plan" % [where, line - near])
 

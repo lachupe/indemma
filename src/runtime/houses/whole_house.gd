@@ -5,6 +5,7 @@ const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const HOUSES := "res://data/house_kit/whole_houses.json"
 const OUTSIDE_FOLDER := "res://data/house_kit/whole_outside/"
 const OUTSIDES := "outsides"
+const LISTS: Array[String] = ["houses", "under"]
 const FOLDER := "res://data/house_kit/whole/"
 const HEARTH := "hearth"
 const STOVE := "stove"
@@ -39,9 +40,16 @@ class Poured:
 	var panes: HouseKitCrown.Panes
 	var pouring := Mutex.new()
 
+static func listed() -> Array:
+	var doc := TypedRead.dict_of(JsonFile.fixed(HOUSES))
+	var rows: Array = []
+	for name: String in LISTS:
+		rows.append_array(TypedRead.arr(doc, name))
+	return rows
+
 static func plans() -> Dictionary:
 	var found := {}
-	for row: Dictionary in TypedRead.arr(TypedRead.dict_of(JsonFile.fixed(HOUSES)), "houses"):
+	for row: Dictionary in listed():
 		var rooms := TypedRead.arr(row, "rooms")
 		var plan := HouseKitCrown.stood_on(rooms, TypedRead.dict_of(JsonFile.fixed(FOLDER + TypedRead.text(row, "design") + ".json")))
 		if not plan.is_empty():
@@ -92,7 +100,7 @@ static func entry_reach(catalogue: MapCatalogue, room: String, side: int, free: 
 
 static func all_rooms() -> Dictionary[String, bool]:
 	var found: Dictionary[String, bool] = {}
-	for row: Dictionary in TypedRead.arr(TypedRead.dict_of(JsonFile.fixed(HOUSES)), "houses"):
+	for row: Dictionary in listed():
 		for room: String in TypedRead.arr(row, "rooms"):
 			found[room] = true
 	return found
@@ -165,8 +173,7 @@ static func pour(holder: Node3D, catalogue: MapCatalogue, plan: Dictionary, side
 			PieceSurfaces.dress(node, {&"house_age": HouseKitCrown.OLD})
 		PieceSurfaces.dress(node, {&"house_shade": HouseKitCrown.shade_of(str(rooms[0]))})
 		holder.add_child(node, true)
-	if not poured.panes.poses.is_empty():
-		var glass := poured.panes.node()
+	for glass: MultiMeshInstance3D in poured.panes.nodes():
 		glass.position = centre
 		glass.set_meta(SidePieces.GLASS_META, true)
 		holder.add_child(glass, true)

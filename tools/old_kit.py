@@ -128,7 +128,8 @@ class Walls:
 
 def whole_rooms(root):
     with open(os.path.join(root, "data", "house_kit", "whole_houses.json"), encoding="utf-8") as handle:
-        return {str(room) for house in json.load(handle)["houses"] for room in house["rooms"]}
+        held = json.load(handle)
+    return {str(room) for name in ("houses", "under") for house in held[name] for room in house["rooms"]}
 
 
 def hand_front(record):
