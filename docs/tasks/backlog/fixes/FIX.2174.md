@@ -13,12 +13,13 @@ fast_check: "test_cave_shell_overhead.py"
 deep_check: "compare the ceilings along every patch's edge over the whole map"
 requests: ["FIX.1938"]
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/cave-shell-b-1231"
 worktree: "mume3d-bf-1784"
 stage_note: "W4b"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/cave-shell-b-1231", "started": "2026-12-31T03:25:52Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "488093ab57", "verdict": "land", "check": ["test_cave_shell_overhead.py"], "source": "<storage>/topics/bugfixing-1230/review-336.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2174 — The patch of a hidden level cave way meets the tiles' ceiling at its edge
@@ -64,3 +65,14 @@ Found by the second review of FIX.1938, older than that branch (same numbers at 
 ## Note 2026-12-31
 
 Built on fix/cave-shell-b-1231 @ 054b12a7f5. Edge differences over 0.05: 4 patches before, 1 after (troll-hole 7597 south 0.067, as on base, cause not looked at). Test PatchEdges red 0.85 before. 5 patches change, none with a way up or down; storeys 807 of 807 identical.
+
+## Independent review 2026-12-31 · 488093ab57 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 488093ab57
+- verdict: land
+- check: test_cave_shell_overhead.py
+- source: <storage>/topics/bugfixing-1230/review-336.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
