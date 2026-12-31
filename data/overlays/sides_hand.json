@@ -1123,6 +1123,7 @@
    "kind": "fence",
    "sides": [
     "102594 east",
+    "102594 south",
     "102594 west"
    ],
    "origin": "hand",
@@ -1132,6 +1133,7 @@
    "kind": "fence",
    "sides": [
     "102596 east",
+    "102596 south",
     "102596 west"
    ],
    "origin": "hand",
