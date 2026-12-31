@@ -5,18 +5,13 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "the wall at 5581 south is plain until the way is found, or the words are quoted"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
-branch: "fix/hidden-looks-1231"
-worktree: "mume3d-bf-1784"
-stage_note: "worker D1"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/hidden-looks-1231", "started": "2026-12-31T08:48:21Z"}
 ---
 
 # FIX.2411 — A faint blind arch in a tower's court wall marks the place of a hidden door before it is found (5581 south)
