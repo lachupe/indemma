@@ -66,8 +66,6 @@ import json
 import os
 from typing import NamedTuple
 
-import numpy as np
-
 from bake.shared import dry_ground, solver
 from bake.shared.common import PROJECT
 from bake.shared.grid import STEEP_MIN, STEP_MAX
