@@ -62,7 +62,11 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var arrow_only: bool = WayShape.arrow_only(anchor)
 	var reach: float = WayShape.reach(direction) if arrow_only else WayShape.reach_of(anchor, direction)
 	var door: bool = bool(anchor.get("way_door", false))
-	var model: String = "" if arrow_only else chosen_model(view, model_kind(kind, material), direction, model_material(kind, material), anchor)
+	if not arrow_only and rock_tor(view, parent, direction):
+		view.side_facts.model_way[direction] = true
+		return
+	var climbed: String = "" if arrow_only else climbed_model(view, kind, direction, material, lining, anchor)
+	var model: String = climbed if arrow_only or not climbed.is_empty() else chosen_model(view, model_kind(kind, material), direction, model_material(kind, material), anchor)
 	var ledge := KitStair.ledge_kit(view.catalogue_of(), view.id, direction, view.wall_kit, size) if kind == "stairs" and material == "stone" and not arrow_only else ""
 	var stair_kit := view.stair_kit() if ledge.is_empty() else ledge
 	var of_kit: bool = not arrow_only and hand_model(view, direction).is_empty() and not (KitStair.words_keep_model(stair_kit) and asked_for(model, room_words(view)) and not KitStair.called_fine(anchor)) \
@@ -159,6 +163,58 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		parent.add_child(stair)
 
 const STONE_LIFT: float = 1.3
+
+const CLIMBED_PIECE: String = "climb_"
+const TOR_PIECE: String = "rock_tor"
+const PIECE_MATERIAL: String = "rock"
+const SLOPE_DEEPEST: float = Grid.SIZE * 0.45
+
+static func roped(kind: String, direction: String, material: String, lining: String, anchor: Dictionary) -> bool:
+	var up: bool = direction == "up"
+	if kind not in WayGround.CLIMBED or material == "vine" or WayMouth.tree_faced(kind, direction, anchor) \
+			or WayMouth.rock_faced(kind, direction, anchor):
+		return false
+	if up and hewn(kind, material, lining):
+		return false
+	if not up and kind == "hole" and hewn(kind, material, lining):
+		return false
+	return not (up and kind == "climb" and WayMouth.finish_of(anchor) == WayMouth.FINISHED)
+
+static func climbed_model(view: MapRoomView, kind: String, direction: String, material: String, lining: String, anchor: Dictionary) -> String:
+	if not roped(kind, direction, material, lining, anchor):
+		return ""
+	var ground: String = WayGround.of(view.catalogue_of(), view.id, direction)
+	if ground.is_empty():
+		return ""
+	return chosen_model(view, CLIMBED_PIECE + ground, direction, PIECE_MATERIAL, anchor)
+
+static func rock_tor(view: MapRoomView, parent: Node3D, direction: String) -> bool:
+	var catalogue: MapCatalogue = view.catalogue_of()
+	var pieces: Array[String] = NatureKit.way_pieces(TOR_PIECE, PIECE_MATERIAL)
+	if pieces.is_empty():
+		return false
+	if direction == "up":
+		return RockTop.holds_one(catalogue, view.id)
+	var under: String = RockTop.foot_of(catalogue, view.id) if direction == "down" else ""
+	if under.is_empty():
+		return false
+	var layout: MapLayout = catalogue.layout
+	var size: Vector2 = layout.rect_of(view.id).size * Grid.SIZE
+	var drop: float = layout.ground.stand_height(view.id) - layout.ground.stand_height(under)
+	var carry := Transform3D.IDENTITY
+	var walk: Node = parent
+	while walk != null and walk != view:
+		if walk is Node3D:
+			carry = (walk as Node3D).transform * carry
+		walk = walk.get_parent()
+	var way: Dictionary = NatureKit.entry_of(pieces[0]).get("way", {})
+	var node := MeshInstance3D.new()
+	node.name = "RockTor"
+	node.mesh = NatureMeshes.mesh(pieces[0])
+	node.transform = carry.affine_inverse() * Transform3D(Basis.from_scale(Vector3(size.x / float(way.get("across", 1.0)),
+		drop / NatureKit.height_of(pieces[0]), size.y / float(way.get("run", 1.0)))), Vector3(0.0, -drop, 0.0))
+	parent.add_child(node)
+	return true
 
 static func chosen_model(view: MapRoomView, kind: String, direction: String, material: String, anchor: Dictionary) -> String:
 	var pieces: Array[String] = model_pieces(view, kind, material, hand_model(view, direction))
@@ -340,7 +396,7 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 	node.add_to_group(PieceSurfaces.STAIR_MODELS)
 	node.position = Vector3(0.0, 0.0 if up else -h, 0.0)
 	var tall: float = h / NatureKit.height_of(piece)
-	if str(way.get("kind", "")) in ["stairs", "slope"]:
+	if str(way.get("kind", "")) in ["stairs", "slope"] or str(way.get("kind", "")).begins_with(CLIMBED_PIECE):
 		var along_x: bool = str(way.get("run_axis", "z")) == "x"
 		var toward: float = float(way.get("rise_toward", 1.0))
 		var turn: float = (-90.0 if toward > 0.0 else 90.0) if along_x else (0.0 if toward > 0.0 else 180.0)
@@ -348,7 +404,9 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 		var across: float = float(way.get("across", 1.0))
 		var key: String = "model|%s|flight|%s" % [piece, NatureMeshes.made_for()]
 		node.mesh = NatureMeshes.mesh(piece) if up else ModelMeshes.keep(_meshes, key, func() -> Mesh: return ModelMeshes.mirrored(NatureMeshes.mesh(piece)))
-		node.basis = Basis.from_scale(Vector3((size.x - 0.2) / across, tall, size.y / run)) * Basis(Vector3.UP, deg_to_rad(turn if up else -(turn + 180.0)))
+		var deep: float = clampf(h * float(way.get("depth_per_rise", 0.0)), size.y, maxf(size.y, SLOPE_DEEPEST)) if up else size.y
+		node.position.z = (size.y - deep) * 0.5
+		node.basis = Basis.from_scale(Vector3((size.x - 0.2) / across, tall, deep / run)) * Basis(Vector3.UP, deg_to_rad(turn if up else -(turn + 180.0)))
 		return node
 	var bottom: float = float(way.get("bottom_angle", -90.0))
 	var turn_by: float = float(way.get("turn", 360.0))
@@ -463,7 +521,10 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 				m.rope(Vector3(0.0, 0.8, back - 0.14), Vector3(0.0, 0.05, back - 0.6))
 				m.rope(Vector3(0.0, 0.05, back - 0.6), Vector3(0.0, -h + 0.4, back - 0.6))
 		"climb", "hole":
-			if up and hewn(kind, material, lining):
+			if not str(anchor.get("way_model", "")).is_empty():
+				m.model = str(anchor["way_model"])
+				m.ramps += 1
+			elif up and hewn(kind, material, lining):
 				m.flight(true, size, material)
 			elif not up and kind == "hole" and hewn(kind, material, lining):
 				m.winding(false, material, 0.64, 0.1, false)
