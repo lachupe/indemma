@@ -32,10 +32,7 @@ static func house(icon: PortalIcon, design: String, at: Vector2, turn: float, gr
 		var mesh: ArrayMesh = body.mesh_of(kind)
 		if mesh.get_surface_count() > 0:
 			DrawReach.cast(icon.add_piece(mesh, seat, body.material_of(kind), "Camp"))
-	if not panes.poses.is_empty():
-		var glass: MultiMeshInstance3D = panes.node()
-		glass.transform = seat
-		icon.add_child(glass)
+	icon.add_glass(panes, seat)
 	if not body.waits.is_empty():
 		HouseKitCrown.await_parts(icon, body.waits)
 	return true

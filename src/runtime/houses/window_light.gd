@@ -152,7 +152,7 @@ static func asleep(rest: float, hour: float, dawn: float, dusk: float) -> bool:
 	return since >= to_bed and since < day
 
 
-static func lay(batch: MultiMesh, poses: Array[Transform3D], lights: Array[Color]) -> PackedFloat32Array:
+static func rows_of(poses: Array[Transform3D], lights: Array[Color]) -> PackedFloat32Array:
 	var rows := PackedFloat32Array()
 	for i: int in poses.size():
 		var at := poses[i].origin
@@ -163,13 +163,44 @@ static func lay(batch: MultiMesh, poses: Array[Transform3D], lights: Array[Color
 			b.x.y, b.y.y, b.z.y, at.y,
 			b.x.z, b.y.z, b.z.z, at.z,
 			seen.r, seen.g, seen.b, seen.a]))
+	return rows
+
+
+static func lay(batch: MultiMesh, poses: Array[Transform3D], lights: Array[Color]) -> PackedFloat32Array:
+	var rows := rows_of(poses, lights)
 	batch.instance_count = poses.size()
 	batch.buffer = rows
 	return rows
 
 
+static func lights_on(rows: PackedFloat32Array, corners: int) -> PackedVector2Array:
+	var lights := PackedVector2Array()
+	var panes: int = floori(float(rows.size()) / ROW)
+	for pane_at: int in panes:
+		var light := Vector2(rows[pane_at * ROW + LIT], rows[pane_at * ROW + WARM])
+		for corner: int in floori(float(corners) / panes):
+			lights.append(light)
+	return lights
+
+
+static func relit(mesh: Mesh, rows: PackedFloat32Array) -> ArrayMesh:
+	var arrays: Array = GpuReadback.arrays(mesh, 0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	arrays[Mesh.ARRAY_TEX_UV2] = lights_on(rows, points.size())
+	var glass := ArrayMesh.new()
+	GpuReadback.add_held(glass, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return glass
+
+
 static func follow_night(view: MultiMeshInstance3D, rows: PackedFloat32Array) -> void:
-	var glass := Glass.new(view.multimesh, rows)
+	_watch(view, Glass.new(view.multimesh, rows))
+
+
+static func follow_night_on(piece: MeshInstance3D, rows: PackedFloat32Array) -> void:
+	_watch(piece, PieceGlass.new(piece, rows))
+
+
+static func _watch(view: GeometryInstance3D, glass: Glass) -> void:
 	if glass.houses.is_empty():
 		glass.free()
 		return
@@ -221,8 +252,11 @@ class Glass:
 				_turn(rest, dark)
 				changed = true
 		if changed:
-			batch.buffer = rows
+			_put()
 		return changed
+
+	func _put() -> void:
+		batch.buffer = rows
 
 	func _turn(rest: float, dark: bool) -> void:
 		var kept := _night_window(rest) if dark and rest < 0.0 else Vector2(-1.0, -1.0)
@@ -239,6 +273,21 @@ class Glass:
 			if window < found:
 				found = window
 		return found
+
+
+class PieceGlass:
+	extends Glass
+
+	var piece: MeshInstance3D
+
+	func _init(drawn: MeshInstance3D, laid: PackedFloat32Array) -> void:
+		super(null, laid)
+		piece = drawn
+
+	func _put() -> void:
+		piece.mesh = WindowLight.relit(piece.mesh, rows)
+		if piece.has_meta(Placement.DRAPED):
+			piece.set_meta(Placement.DRAPED, WindowLight.relit(piece.get_meta(Placement.DRAPED) as Mesh, rows))
 
 
 class Night:

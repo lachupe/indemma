@@ -63,7 +63,6 @@ var pieces: Array[MeshInstance3D] = []
 var glows: Array[GeometryInstance3D] = []
 var faded: bool = false
 var unlit: bool = false
-var shell_panes: MultiMeshInstance3D = null
 var extent := AABB()
 var earthen: bool = false
 var model_path: String = ""
@@ -342,10 +341,7 @@ func place_shell(path: String, draft: HouseDraft, label: String) -> bool:
 		var piece := add_piece(mesh, turn * pose, material, label)
 		DrawReach.cast(piece)
 		PieceSurfaces.dress(piece, {&"house_shade": HouseKitCrown.shade_of(str(space))})
-	if not house.panes.poses.is_empty():
-		shell_panes = house.panes.node()
-		shell_panes.transform = turn
-		add_child(shell_panes)
+	add_glass(house.panes, turn)
 	glows.append_array(ChimneySmoke.of_plan(self, plan, turn, ChimneySmoke.hearth_of(catalogue_of(), TypedRead.arr(plan, "rooms")), look_seed()))
 	set_meta(HouseKitCrown.DOOR_FOOT_META, turn * HouseKitCrown.plan_foot(plan))
 	set_meta(HouseKitCrown.DOOR_SIDE_META, "north")
@@ -1384,6 +1380,13 @@ func add_piece(mesh: Mesh, placement: Transform3D, material: Material, label: St
 		PieceSurfaces.fade(view, PieceSurfaces.IN_WAY, true, look_in_way)
 	return view
 
+func add_glass(panes: HouseKitCrown.Panes, placement: Transform3D) -> void:
+	if panes.poses.is_empty():
+		return
+	var piece: MeshInstance3D = add_piece(panes.mesh(), placement, MaterialLibrary.shaded(HouseKitCrown.WINDOW_SHADER), "HouseKitWindowPanes")
+	DrawReach.none(piece)
+	WindowLight.follow_night_on(piece, WindowLight.rows_of(panes.poses, panes.data))
+
 func add_skin(mesh: Mesh, placement: Transform3D, label: String) -> MeshInstance3D:
 	if model_coats.is_empty():
 		return null
@@ -1401,8 +1404,6 @@ func set_faded(value: bool) -> void:
 	if value == faded:
 		return
 	faded = value
-	if shell_panes != null:
-		shell_panes.visible = not value
 	show_glows()
 	for piece: MeshInstance3D in pieces:
 		PieceSurfaces.fade(piece, PieceSurfaces.IN_WAY, value, look_in_way)
@@ -1410,6 +1411,9 @@ func set_faded(value: bool) -> void:
 func look_in_way(material: Material, piece: GeometryInstance3D) -> Material:
 	if piece.has_meta("faded_material"):
 		return piece.get_meta("faded_material") as Material
+	var glass := material as ShaderMaterial
+	if glass != null and glass.shader == HouseKitCrown.WINDOW_SHADER:
+		return Palette.with_values(glass, {&"over_head": FADE_OPACITY})
 	return MaterialLibrary.faded_model(material, FADE_OPACITY)
 
 func show_glows() -> void:

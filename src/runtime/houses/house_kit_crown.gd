@@ -857,6 +857,30 @@ class Panes:
 		WindowLight.follow_night(view, rows)
 		return view
 
+	func mesh() -> ArrayMesh:
+		var one: Array = GpuReadback.arrays(HouseKitCrown._pane_mesh(), 0)
+		var corners: PackedVector3Array = one[Mesh.ARRAY_VERTEX]
+		var facings: PackedVector3Array = one[Mesh.ARRAY_NORMAL]
+		var marks: PackedVector2Array = one[Mesh.ARRAY_TEX_UV]
+		var points := PackedVector3Array()
+		var normals := PackedVector3Array()
+		var places := PackedVector2Array()
+		for pose: Transform3D in poses:
+			points.append_array(pose * corners)
+			places.append_array(marks)
+			var turned: Basis = pose.basis.inverse().transposed()
+			for facing: Vector3 in facings:
+				normals.append((turned * facing).normalized())
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = points
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		arrays[Mesh.ARRAY_TEX_UV] = places
+		arrays[Mesh.ARRAY_TEX_UV2] = WindowLight.lights_on(WindowLight.rows_of(poses, data), points.size())
+		var glass := ArrayMesh.new()
+		GpuReadback.add_held(glass, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		return glass
+
 
 static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour, panes: Panes, icon: PortalIcon = null,
 		stock: HouseKitParts.Stock = HouseKitParts.Stock.new()) -> void:
@@ -1804,8 +1828,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		if sunk > 0.0:
 			plinth.set_meta(PLAN_FOOT_META, sunk)
 			icon.set_meta(PLAN_FOOT_META, sunk)
-	if not panes.poses.is_empty():
-		icon.add_child(panes.node())
+	icon.add_glass(panes, Transform3D.IDENTITY)
 	icon.glows.append_array(ChimneySmoke.of_plan(icon, src, Transform3D.IDENTITY, icon.hearth(), space_id))
 	_place_props(icon, src)
 	if src.get("lamp", true) == false or TypedRead.flag(TypedRead.dict(src, "look"), "blind"):
