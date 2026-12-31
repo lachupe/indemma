@@ -1,8 +1,6 @@
 class_name SideKitDraw
 extends RefCounted
 
-const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
-
 const FADE_REACH: float = 48.0
 const EDGE_PREFIX: String = "Kit_"
 const EDGE_META: StringName = &"side_kit_edge"
@@ -63,15 +61,13 @@ func build_looks(pieces: SidePieces, until: int) -> void:
 				return
 	_looks_done = true
 
-static func make_mesh(mesh_name: String, facts: Dictionary, panel: String = "") -> Mesh:
+static func make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 	var base_name: String = mesh_name.trim_suffix(":m")
 	var base: Mesh
 	if facts.has("look"):
 		base = WallPieces.mesh(str(facts.get("piece", "")), str(facts["look"]))
 	else:
 		base = CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.get_slice(":", 1), str(facts.get("path", "")))
-	if base != null and not panel.is_empty():
-		base = DwarvenHall.panel(base.get_aabb(), panel == "wall-half-column")
 	if base != null and facts.has("cut") and not bool(facts.get("box", false)):
 		base = cut_piece(base, facts)
 	if base != null and facts.has("flat"):
@@ -1322,7 +1318,6 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta(SideDraw.FRAME_EDGE_META, str(pieces.frame_ways[edge]))
 			holder.set_meta(InsideOnly.STANDING, true)
 		var edge_rooms := PackedStringArray(SidePieces.sides_of(edge).map(func(face: Array) -> String: return str(face[0])))
-		var hall := DwarvenHall.fitted_edge(catalogue, edge_rooms)
 		holder.set_meta("rooms", edge_rooms)
 		var kit_rooms := pieces.inside_rooms(catalogue, edge)
 		if not kit_rooms.is_empty():
@@ -1476,15 +1471,10 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			if paired and str(row[0]).ends_with(":lining"):
 				continue
 			var laid_rows: Array = []
-			var part := ""
-			if hall and not paired and finish == null and not facts.has("cut") and not bool(facts.get("box", false)):
-				part = DwarvenHall.panel_kind(TypedRead.text(facts, "path"))
 			if TypedRead.flag(facts, "box"):
 				var sizes := box_sizes(row[4])
 				for size: Vector3 in sizes:
 					laid_rows.append([box_of(str(row[0]), facts, size), ClosedBays.laid(row, str(row[0]), sizes[size])])
-			elif not part.is_empty():
-				laid_rows.append([ModelMeshes.keep(_meshes, "hall|" + str(row[0]), make_mesh.bind(str(row[0]), facts, part)), row])
 			else:
 				laid_rows.append([wall_panel(facts) if paired and panel_facts(facts) else mesh_of(str(row[0]), facts), row])
 			for laid: Array in laid_rows:
@@ -1503,7 +1493,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				BatchPoses.keep_rows(layer, rows, 12)
 				layer.name = "Side_" + str(row[0]).replace(":", "_").replace("/", "_")
 				DrawReach.far(layer, batch_scale, laid[1][6])
-				var material := DwarvenHall.stone() if not part.is_empty() else piece_finish(finish, str(row[0]))
+				var material := piece_finish(finish, str(row[0]))
 				var profile := ""
 				if material == null:
 					if str(row[0]).begins_with("kit:house_parts/") and not ModelMeshes.is_stand_in(shape):

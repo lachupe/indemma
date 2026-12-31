@@ -1048,3 +1048,4 @@ dialog_size_smoke fast
 stair_vault_smoke map
 model_top_smoke fast
 model_top_walk_smoke map
+loose_stone_smoke fast

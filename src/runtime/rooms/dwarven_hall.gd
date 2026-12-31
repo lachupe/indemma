@@ -2,7 +2,6 @@ extends RefCounted
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const GradedHall = preload("res://src/runtime/rooms/graded_hall.gd")
-const WALLS := ["wall", "wall-half", "wall-half-column", "wall-course", "wall-half-course"]
 const STATIONS: Array[float] = [-4.0, 4.0]
 const PIER_FACE := Grid.SIZE * 0.5 - 1.18
 const PILASTER_WIDTH := 1.05
@@ -54,13 +53,6 @@ static func fitted_edge(catalogue: MapCatalogue, rooms: PackedStringArray) -> bo
 static func fitted(room: MapRoomView, catalogue: MapCatalogue) -> bool:
 	return room != null and room.masonry == "worked" and room.wall_kit in ["dwarven", "dwarven_ruined", "dwarven_hall", "dwarven_hall_ruined"] \
 			and selected(catalogue, room.id, WallKits.row("dwarven"))
-
-
-static func panel_kind(path: String) -> String:
-	if path.get_base_dir() != "res://assets/wallkits/dwarven":
-		return ""
-	var part := path.get_file().get_basename()
-	return part if part in WALLS else ""
 
 
 static func stone() -> ShaderMaterial:
@@ -123,29 +115,6 @@ static func landing_arch(tool: SurfaceTool, ends: Array[Vector3], runs: Array, h
 		RoomCeiling.triangle(tool, front - back, foot - back, tip - back, -inward, Color(0.76, 0.76, 0.76), uv)
 		RoomCeiling.quad(tool, foot, tip, tip - back, foot - back, toward - Vector3.UP, Color(0.66, 0.66, 0.66), uv)
 		block(tool, foot - back * 0.5, along.abs() * 0.56 + inward.abs() * 0.8 + Vector3.UP * 0.26, 0.9)
-
-
-static func panel(bounds: AABB, pilaster: bool) -> Mesh:
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var size := bounds.size
-	var y := bounds.position.y
-	var x := bounds.get_center().x
-	var depth := minf(1.0, size.z)
-	var back := bounds.end.z
-	var front := back - depth
-	var bed := size.y * 0.12
-	var crown := size.y * 0.15
-	var field := size.y - bed - crown
-	block(tool, Vector3(x, y + bed + field * 0.5, back - depth * 0.46), Vector3(size.x, field, depth * 0.92), 0.89)
-	block(tool, Vector3(x, y + bed * 0.5, back - depth * 0.5), Vector3(size.x, bed, depth), 0.79)
-	for step: int in 3:
-		var reach := depth * (0.94 if step == 1 else 1.0)
-		var level := bounds.end.y - (step + 0.5) * crown / 3.0
-		block(tool, Vector3(x, level, back - reach * 0.5), Vector3(size.x, crown / 3.0, reach), 0.77 if step == 1 else 1.0)
-	if pilaster:
-		support(tool, Vector3(x, y, front + 0.08), size.y, PILASTER_WIDTH, 2.0 * (size.z - depth + 0.08), true)
-	return GpuReadback.made(tool)
 
 
 static func lozenge(tool: SurfaceTool, face: Vector3, normal: Vector3, band: float) -> void:

@@ -717,14 +717,14 @@ def _edges_of(table, rows):
 def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None) -> dict:
     """{room: Room} of one frame's rows with their kit and owner (who draws them): the owner's form (MasonryRule's, bake/cave_shell/masonry.py: `forms`
     a callable room id -> "natural" | "rough" | "finished" | "built", the store map's record unless given; `chambers` a callable room id ->
-    whether it is hollowed as a chamber, MasonryRule.chamber()'s record), over it the pilot's finishes (a hand's), and the shell's own geometry: a built room holding a cave room's spot, hold_with_the_hall(), a fall's bottom room. The one rule the
+    whether it is hollowed as a chamber, MasonryRule.chamber()'s record), over it the pilot's finishes (a hand's: "built" holds a room to its kit), and the shell's own geometry: a built room holding a cave room's spot, hold_with_the_hall(), a fall's bottom room. The one rule the
     shell (load()) and the frame's land (bake/side_pieces/frame_land.py shelled()) read. `mine`: the table's edges of `rows` in its order, when the
     caller has them (edges_of_rows())."""
     if forms is None or chambers is None:
         from bake.cave_shell import masonry
         forms = forms or masonry.forms(table)
         chambers = chambers or masonry.chambers(table)
-    finish = {k: f for f in FINISHES for k in pilot.get("finish", {}).get(f, [])}
+    finish = {k: f for f in (*FINISHES, "built") for k in pilot.get("finish", {}).get(f, [])}
     shapes = pilot.get("shape", {})
     if mine is None:      # the table's edges of these rows, in the table's order (edges_of_rows() with the caller's index, else ours)
         mine = _edges_of(table, rows)

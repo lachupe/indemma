@@ -21,7 +21,7 @@ from tests.test_plots import house
 from tools.house_lab import bree_crowns, plan, plot_houses, trade_front
 
 FRAME = "space:test-home"
-KIT = {"cause": "building", "family": "worked", "hewn": False, "plain": False, "built": True, "kit": "elven_house", "roofed": True, "look": "",
+KIT = {"cause": "building", "family": "worked", "hewn": False, "plain": False, "built": True, "kit": "rivendell_house", "roofed": True, "look": "",
        "tint": [1.0, 1.0, 1.0], "palette": "", "saturation": -1.0}
 UP = open_air.WINDOW_UP
 
@@ -171,7 +171,7 @@ class LaidWalls(unittest.TestCase):
     ROOMS = 8
 
     def setUp(self):
-        sk.use({"edges": [], "kit_table": {"elven_house": wall_kits.row("elven_house")}})
+        sk.use({"edges": [], "kit_table": {"rivendell_house": wall_kits.row("rivendell_house")}})
         self.addCleanup(sk.use, {"edges": []})
 
     def land(self, gap=0.0, height=0.0, kind=frame_land.OPEN):

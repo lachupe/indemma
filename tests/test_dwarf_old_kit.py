@@ -35,7 +35,8 @@ class DwarfOldKit(unittest.TestCase):
         for room, row in self.rows.items():
             self.assertTrue(set(SHAPE) & set(row["fields"]), room)
             if "wall_kit" in row["fields"]:
-                self.assertTrue(wall_kits.row(row["fields"]["wall_kit"])["files"]["wall"], room)
+                kit = row["fields"]["wall_kit"]
+                self.assertTrue(wall_kits.has_piece(wall_kits.table()["dwarven_default"].get(kit, kit), "wall"), room)
 
     def test_every_quote_is_from_its_own_rooms_words(self):
         catalogue = Catalogue.read(str(ROOT / "data/map"))

@@ -920,22 +920,6 @@ static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogu
 		holder.set_meta("pillar_parts", parts)
 		stand_parts(holder, room, parts, parts[0].get_aabb().end.y + parts[1].get_aabb().end.y + parts[2].get_aabb().end.y)
 		return null
-	if room.wall_kit.is_empty() or WallKits.base(room.wall_kit) != room.masonry or not WallKits.has_piece(room.wall_kit, "pillar"):
-		return null
-	var mesh: Mesh = CaveKit.mesh("pillar", room.masonry, room.wall_kit, OverlayKeys.stable_key(catalogue, room.id))
-	if mesh == null:
-		return null
-	for child: Node in holder.get_children():
-		holder.remove_child(child)
-		child.free()
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	node.material_override = Palette.loose(room.kit_material(mesh))
-	node.scale = Vector3(0.85, 1.0, 0.85)
-	node.position = Vector3(-mesh.get_aabb().get_center().x * 0.85, -mesh.get_aabb().position.y, -mesh.get_aabb().get_center().z * 0.85)
-	holder.add_child(node)
-	holder.set_meta("extent", extent_of(holder))
-	holder.set_meta("bed", BED_STONE)
 	return null
 
 static func pillar_parts_of(room: MapRoomView, catalogue: MapCatalogue) -> Array[Mesh]:
