@@ -173,3 +173,7 @@ Pictures of main 2081f0838b, 2026-12-31 (<storage>/rented/results/main-1231-0956
 - held_by: independent reviewer a2b12de4c90013d2c
 - answers: Moria rooms are out of the rule on the user's word, so no stub and no hanging foot in 37442; the smoke run follows after the bake
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Pictures of 5110
+
+Taken 2026-12-31 on integration/mapedit-nonbake-1231b @ 731735053e: the deck ends on a rock ledge inside the room at the closed south wall, and the ways north and east are open. Sent to the user. Left: the landing gate with the bridge smokes.
