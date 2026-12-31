@@ -10,12 +10,12 @@ verification: {"scenario": "A water room's answer is the same whatever room is a
 topic_plan: "self"
 fast_check: "test_room_facts"
 deep_check: "room_sky_smoke"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 landed: "d9cd85f0bf33 2026-12-31"
 landed_work: "0c034a0eb269"
-review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-30", "sha": "0c034a0eb269", "verdict": "land", "check": ["test_room_facts.py", "room_sky_smoke"], "remaining": "a look at room 112397 after the bake", "source": "<storage>/topics/hardening-1230/review-FIX.2254.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "d9cd85f0bf33 2026-12-31"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-30", "sha": "0c034a0eb269", "verdict": "land", "check": ["test_room_facts.py", "room_sky_smoke"], "remaining": "none", "source": "storage/topics/hardening-1230/review-FIX.2254.md; the look at 112397 was done 2026-12-31, see the note", "landed": "d9cd85f0bf33 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 stage: "live"
-stage_note: "Missing to close: the rest of the work: a look at room 112397 after the bake \u00b7 planned: scenario \u00b7 A water room's answer is the same whatever room is asked first; 112397 and 112394, one open swamp, are both open"
+stage_note: "Missing to close: the rest of the work: none \u00b7 planned: scenario \u00b7 A water room's answer is the same whatever room is asked first; 112397 and 112394, one open swamp, are both open"
 ---
 
 # FIX.2254 — Whether a water room lies under rock depends on which room is asked first, where ways lead one way
@@ -84,3 +84,15 @@ State 2026-12-29 16:15: tip 5ce9636cab07b1e40352424cc6ed7f1aadc515aa (the review
 ## Look after the bake, 2026-12-31
 
 Pictures of 112397 on main with bake 45f5fd1905 (eyes and raised): open swamp water under open sky, natural shore, joined with the open water south of it. The remaining look is done. Pictures: storage/topics/town-reports-1231/pics-main/water-room.png, water-raised.png. Seen beside it, not this ticket: thin dark flat slits in the rock face north of the water.
+
+## Independent review 2026-12-30 · 0c034a0eb269 · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- model: opus
+- day: 2026-12-30
+- sha: 0c034a0eb269
+- verdict: land
+- check: test_room_facts.py, room_sky_smoke
+- remaining: none
+- source: storage/topics/hardening-1230/review-FIX.2254.md; the look at 112397 was done 2026-12-31, see the note
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
