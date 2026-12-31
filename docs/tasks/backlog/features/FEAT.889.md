@@ -234,3 +234,7 @@ Architect accepted the finished cave shell as base for dressed rock, side-by-sid
 ## Note 2026-12-31
 
 Inner sides of the great halls checked against words and M2 levels: storage/moria-dug-1231/shared-sides.md. 67 of 69 clean; wall between 34062 and 34061 stays; Lowly-Lit Hall 9.2 m step, Blackened Hall headroom, Salon and Trolls' hall sizes are with the architect. Paper only.
+
+## Note 2026-12-31
+
+Four hall placement exceptions filed for the next district pass: storage/moria-dug-1231/placement.md (Lowly-Lit Hall step, Blackened Hall headroom, Salon length, Trolls' hall size). Geometry unchanged, paper only.
