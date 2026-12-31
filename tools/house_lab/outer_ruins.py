@@ -14,7 +14,7 @@ if not __package__:
 
 from bake.shared.grid import LEVEL_HEIGHT
 from bake.ways import way_records
-from tools.house_lab import home_site, homes, ruins
+from tools.house_lab import caravanserai, home_site, homes, ruins
 from tools.house_lab.rough_houses import DEEP, SEAM, SIDES, Body, Hole
 
 OUT_PATH = ROOT / "data" / "house_kit" / "outer" / "ruins.json"
@@ -244,6 +244,10 @@ RUINS: dict[str, tuple] = {
     "space:decaying-building": ("ruin-arch", tower_house, (2.8, 3.1), 1.2),
 }
 
+STATION = "space:a-musty-old-room"
+STATION_ROOMS = ["6164", "6165", "6166", "6167", "6168", "6169"]
+STATION_WAYS = {"arch": ["5940", "south"], "hallway": ["6161", "south"]}
+
 
 def plan_of(space: str, world, rows: dict, ground) -> tuple[dict, str]:
     key, build, (along, across), shift = RUINS[space]
@@ -287,6 +291,7 @@ def build_outer_ruins(world_root: Path | None = None) -> tuple[dict, list[str]]:
         spaces[space], problem = plan_of(space, world, rows, ground)
         if problem:
             problems.append(f"{space}: {problem}")
+    spaces[STATION] = caravanserai.plan(STATION_ROOMS, STATION_WAYS)
     return {"schema": "house-kit-outer-1", "spaces": spaces}, problems
 
 
