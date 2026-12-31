@@ -52,7 +52,7 @@ const FOSSE_BRINK := Color(0.33, 0.45, 0.22)
 const FOSSE_FLOOR := Color(0.15, 0.16, 0.11)
 const FACE_LIGHT := Vector3(-0.45, 0.8, -0.4)
 const CAP_HOLD_MS: int = 600
-const FIND_COVER: float = 1.0
+const FIND_COVER: float = 0.3
 const SIDE_FACING: Dictionary = {"north": Vector2(0, -1), "east": Vector2(1, 0), "south": Vector2(0, 1), "west": Vector2(-1, 0)}
 const WEDGE_COS: float = 0.866
 const WEDGE_BACK: float = 1.4
@@ -129,7 +129,7 @@ var _jobs := JobQueue.new()
 var _known: Dictionary = {}
 var _drawn: String = ""
 var _drawn_revision: int = -1
-var _cover_tops := PackedFloat32Array()
+var _over: Dictionary = {}
 var _clear_at: int = 0
 var _materials: Dictionary = {}
 var _tops := PackedFloat32Array()
@@ -213,7 +213,7 @@ func follow(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, id:
 			abandon()
 			clear()
 			_known = {}
-		elif body != null and hides_a_find(_cover_tops, _grid_origin, _columns, _drawn_revision):
+		elif body != null and hides_a_find(_over, _drawn_revision):
 			clear_drawn()
 		key = wanted
 		var known: Dictionary = _gathered.get(wanted, {})
@@ -799,9 +799,9 @@ func _take_made(made: Variant, job: Dictionary) -> void:
 func worth_showing(made: Dictionary, job: Dictionary) -> bool:
 	if made.is_empty() or (body != null and int(job["discovered"]) <= _drawn_revision):
 		return false
-	return not hides_a_find(made["cover_tops"], made["grid_origin"], int(made["columns"]), int(job["discovered"]))
+	return not hides_a_find(made["over"], int(job["discovered"]))
 
-func hides_a_find(tops: PackedFloat32Array, grid: Vector2, columns: int, since: int) -> bool:
+func hides_a_find(over: Dictionary, since: int) -> bool:
 	if since == discovered(_catalogue):
 		return false
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(_catalogue)
@@ -812,15 +812,9 @@ func hides_a_find(tops: PackedFloat32Array, grid: Vector2, columns: int, since: 
 		var id: String = str(change[2])
 		if str(change[1]) != "visit" or layout.frame_of(id) != frame or layout.storey_of(id) != level:
 			continue
-		var over: float = RectIndex.room_transform(layout, id, frame, map_window.origin).origin.y + FIND_COVER
-		var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(id), map_window.origin)
-		var low := Vector2i(((rect.position - grid) / FINE).round())
-		var high := Vector2i(((rect.end - grid) / FINE).round())
-		var wide: int = columns * SurroundMesh.COVER_CELLS
-		for v: int in range(maxi(low.y, 0), high.y):
-			for u: int in range(maxi(low.x, 0), mini(high.x, wide)):
-				if v * wide + u < tops.size() and tops[v * wide + u] > over:
-					return true
+		var top: float = RectIndex.room_transform(layout, id, frame, map_window.origin).origin.y + FIND_COVER
+		if SurroundMesh.stands_over(over, SurroundMesh.window_rect(layout.rect_of(id), map_window.origin), top):
+			return true
 	return false
 
 func restore(known: Dictionary, catalogue: MapCatalogue, window: MapWindow) -> void:
@@ -1104,12 +1098,12 @@ func clear_drawn() -> void:
 	exposed_soil = null
 	waters.clear()
 	_tops = PackedFloat32Array()
-	_cover_tops = PackedFloat32Array()
+	_over = {}
 	tufts.clear()
 
 static func keep(made: Dictionary, cache: String) -> Dictionary:
 	var kept: Dictionary = {"rock": made["meshes"]["rock"], "ground": made["meshes"]["ground"], "cover": made["cover"],
-		"tops": made["tops"], "cover_tops": made["cover_tops"], "grid_origin": made["grid_origin"], "columns": made["columns"], "rows": made["rows"],
+		"tops": made["tops"], "over": made["over"], "grid_origin": made["grid_origin"], "columns": made["columns"], "rows": made["rows"],
 		"vertices": made["vertices"], "rock_points": made["rock"], "ground_points": made["ground"], "make_ms": made["ms"],
 		"tiles": made["tiles"], "sea": made["meshes"]["sea"], "sea_y": made.get("sea_y", NAN),
 		"field": made.get("field", null), "land": made["meshes"]["land"], "land_key": made["land_key"]}
@@ -1132,7 +1126,7 @@ func take(made: Dictionary, job: Dictionary) -> void:
 			return
 		kept = keep(made, cache)
 	_tops = kept["tops"]
-	_cover_tops = kept["cover_tops"]
+	_over = kept["over"]
 	_grid_origin = kept["grid_origin"]
 	_columns = kept["columns"]
 	_rows = kept["rows"]

@@ -443,13 +443,15 @@ func check_finds(window: MapWindow, surround: InstanceSurround) -> void:
 	surround.follow(app.catalogue, app.overlay, window, "61")
 	check(surround.building and surround.body == open_ground, "A room found on open ground leaves the old surround standing while the new one is made")
 	policy.visit("2")
+	ways_seen(land, "south")
 	surround.follow(app.catalogue, app.overlay, window, "61")
 	check(surround.building and surround.body == open_ground, "and so does the next room found")
 	var until: int = Time.get_ticks_msec() + 20000
 	while surround.body == open_ground and Time.get_ticks_msec() < until:
 		surround.process_frame_work(0.0)
 		OS.delay_msec(1)
-	check(surround.body != null and surround.body != open_ground, "The work begun before the second find is not thrown away: it is shown when done")
+	check(surround.body != null and surround.body != open_ground and surround.building,
+		"The work begun before the second find is not thrown away: it is shown when done, while the newest one is made")
 	surround.finish()
 	check(not surround.building and surround.body != null and surround.kinds.has("60") and surround.kinds.has("61"), "and the newest one comes after it")
 	know_only("60")

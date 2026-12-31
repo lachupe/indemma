@@ -91,9 +91,24 @@ static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land
 		land_meshes = FrameLand.meshes_of(FrameLand.make(land["file"], StringName(land["frame"]), land["origin"], land["grounds"], int(land["storey"]),
 			land.get("floors", []), voids_of(holes, land)), reaches)
 	made["land_key"] = land_key(holes, land)
+	TypedRead.dict(made, "over")["land"] = TypedRead.dict(land_meshes, "drawn")
 	made["meshes"] = {"rock": mesh_of(made["rock_arrays"]), "ground": mesh_of(made["ground_arrays"]),
 		"sea": mesh_of(made.get("sea_arrays", [])), "land": land_meshes}
 	return made
+
+static func stands_over(over: Dictionary, rect: Rect2, level: float) -> bool:
+	var tops: PackedFloat32Array = over["tops"]
+	var wide: int = over["wide"]
+	var start: Vector2 = over["start"]
+	var low := Vector2i(((rect.position - start) / InstanceSurround.FINE).round())
+	var high := Vector2i(((rect.end - start) / InstanceSurround.FINE).round())
+	if low.x < 0 or low.y < 0 or high.x > wide or high.y * wide > tops.size():
+		return true
+	for v: int in range(low.y, high.y):
+		for u: int in range(low.x, high.x):
+			if tops[v * wide + u] > level:
+				return true
+	return FrameLand.stands_over(TypedRead.dict(over, "land"), rect, level)
 
 static func mesh_of(arrays: Array) -> ArrayMesh:
 	if arrays.is_empty():
@@ -353,7 +368,7 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 	return {"rock_arrays": rock_faces.arrays(), "ground_arrays": ground_faces.arrays(), "cover": cover,
 		"sea_arrays": sea_faces.arrays(), "sea_y": field.sea_y if field.has_sea else NAN, "field": field if field.has_sea else null,
 		"phases": {"classify": classified, "tiles": tiled_ms, "skirt": skirted, "cover": (Time.get_ticks_usec() - started) / 1000.0},
-		"tops": tops, "cover_tops": cover_tops, "grid_origin": start, "columns": columns, "rows": rows, "vertices": field.sampled,
+		"tops": tops, "over": {"tops": cover_tops, "start": start, "wide": cover_wide}, "grid_origin": start, "columns": columns, "rows": rows, "vertices": field.sampled,
 		"rock": field.rock_points, "ground": field.ground_points, "tiles": tiled,
 		"ms": (Time.get_ticks_usec() - started) / 1000.0}
 
