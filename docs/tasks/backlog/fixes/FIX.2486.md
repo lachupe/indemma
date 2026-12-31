@@ -28,6 +28,8 @@ Fact and owner: the side's closure, bake/room_rules/side_records/boundary.py ope
 
 ## Validation
 
+Capture rooms: 13361, 13367, 13386
+
 tests.test_open_span_sides; tests.test_cave_shell_corners and open_rock_sights_smoke once the rock changes; a look in the baked game.
 
 ## Decisions and evidence
