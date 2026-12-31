@@ -170,6 +170,8 @@ func check_levels() -> void:
 	check(held.keys() == [4.0], "The standing houses keep their lighter level: %s" % [held.keys()])
 	var kept: PackedInt32Array = held.get(4.0, PackedInt32Array())
 	check(kept == lighter.slice(18), "The lighter level holds the houses alone: %d corners" % kept.size())
+	Placement.drape(icon, icon.pieces, Callable(self, "mild"), 0.0, true, true)
+	check(drawn(icon).size() == 36 * 3, "A town, joined by its paving, keeps its ground on the same slope")
 	icon.free()
 
 func check_too_steep() -> void:
