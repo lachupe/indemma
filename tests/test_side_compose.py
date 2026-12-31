@@ -1216,10 +1216,12 @@ class FieldRules(unittest.TestCase):
         self.assertEqual(family(dict(way, closure_a={"kind": "none"})), ("fence", "town_edge"))
         self.assertEqual(family(model), ("front", "closure"))
         self.assertEqual(family(dict(way, home={"face": "b"}, portal={"look": "door"})), ("front", "closure"))
-        self.assertEqual(family(plate), ("front", "closure"))
+        self.assertEqual(family(plate), ("fence", "town_edge"))
+        self.assertEqual(family(dict(plate, kit_a={"built": True})), ("front", "closure"))
         self.assertEqual(family(way, over={"a": "house"}), ("front", "closure"))
-        self.assertEqual(family(way, open_world=False), ("front", "closure"))
-        self.assertEqual(family(way, edge="town_wall"), ("front", "closure"))
+        self.assertEqual(family(way, open_world=False), ("fence", "town_edge"))
+        self.assertEqual(family(dict(way, kit_a={"roofed": True}), open_world=False), ("front", "closure"))
+        self.assertEqual(family(way, edge="town_wall"), (sc.CATALOGUE[sc.FIELD_WALL][0], "town_edge"))
 
     def test_bare_closed_street_side_takes_the_stated_town_edge(self):
         rooms = {"a": room(0, 0, "CITY")}
@@ -1232,7 +1234,34 @@ class FieldRules(unittest.TestCase):
                 rec = sc.compose(world, [side])["sides"][side["key"]]
             kinds[edge] = rec["blocker"], rec["by"]
         self.assertEqual(kinds["fence"], ("fence", "town_edge"))
-        self.assertEqual(kinds["town_wall"][0], "building_back")
+        self.assertEqual(kinds["town_wall"], (sc.FIELD_WALL, "town_edge"))
+
+    def bare_street(self, edge="", names=("Street", "Street"), **facts):
+        rooms = {rid: dict(room(x, 0, "CITY"), name=name) for x, (rid, name) in enumerate(zip("ab", names, strict=True))}
+        side = dict(closed("a", "north"), **facts)
+        world = dict(pw.make_world(rooms), plates={}, town_edge=({"a": "town", "b": "town"}, {"town": edge} if edge else {}))
+        rec = sc.compose(world, [side])["sides"][side["key"]]
+        return rec.get("blocker"), rec.get("by")
+
+    def test_a_street_side_with_nothing_built_behind_it_is_no_buildings_back(self):
+        shared = {"b": "b", "dir_b": "south", "key": "rest:a:north|b:south"}
+        self.assertEqual(self.bare_street(), (sc.FIELD_WALL, "town_edge"))
+        self.assertEqual(self.bare_street("hedge"), ("hedgerow", "town_edge"))
+        self.assertEqual(self.bare_street("low_wall"), ("drystone_wall", "town_edge"))
+        self.assertEqual(self.bare_street(**shared), ("fence", "town_edge"))
+        self.assertEqual(self.bare_street("hedge", **shared), ("hedgerow", "town_edge"))
+
+    def test_a_park_or_a_palisade_closes_its_side_as_its_name_says(self):
+        shared = {"b": "b", "dir_b": "south", "key": "rest:a:north|b:south"}
+        for name, kind in (("Green Park", "hedgerow"), ("Along the Palisade", "palisade")):
+            for names in (("Street", name), (name, "Street")):
+                self.assertEqual(self.bare_street("low_wall", names, **shared), (kind, "town_edge"))
+        self.assertEqual(self.bare_street(names=("Parkway", "Street"), **shared), ("fence", "town_edge"))
+
+    def test_the_back_of_a_real_building_stays(self):
+        for facts in ({"door": {"name": "door"}}, {"way_kind": "arch"}, {"kit_across": {"roofed": True}}):
+            for edge in ("", "hedge"):
+                self.assertEqual(self.bare_street(edge, ("Green Park", "Street"), **facts)[0], "building_back", (facts, edge))
 
     def test_every_side_without_an_exit_carries_a_blocker(self):
         """FIX.546 (the user, 2026-11-17 22:45: "The mounds were used in places where there should be an exit blocked"): a closed side that

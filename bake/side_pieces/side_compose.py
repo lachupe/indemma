@@ -33,7 +33,7 @@ from collections import Counter, defaultdict
 
 from bake.room_rules.room_facts import death_kind
 from bake.inputs import side_words
-from bake.shared import edge_way, hand_front, vocab
+from bake.shared import edge_way, hand_front, side_key, vocab
 from bake.ways import way_records
 from bake.land import landform_field, side_ground
 from bake.coarse_plan import plan_world as pw
@@ -535,6 +535,22 @@ def low_town_walls(world, edges):
                 and e.get("kind") in ("closed", "void") and any(stated.get(area_of.get(e.get(s))) == "low_wall" for s in "ab")
                 and not any(sk.railed(e[k]) for k in given) and not sh.town_side(world, e) and sk.decide(world, e) == "field")):
             e = dict(e, **{k: dict(e.get(k) or {"cause": "stone", "family": "worked", "culture": "elven"}, crest=sk.ELVEN_LOW, low=high) for k in given + bare})
+        out.append(e)
+    return out
+
+
+def own_low_walls(world, edges, sides):
+    """`edges` with each side the composition closed with its town's low edge (`sides`, by "town_edge") given the crest low_town_walls() gives, in a
+    town whose stated edge is that low wall: a side with no wall kit and no other people's culture, known only once it is composed."""
+    area_of, stated = world.get("town_edge") or ({}, {})
+    course, high = TOWN_EDGE_KINDS["low_wall"][1], sk.CRESTS[sk.ELVEN_LOW][1]
+    own, out = {"cause": "stone", "family": "worked", "culture": "elven", "crest": sk.ELVEN_LOW, "low": high}, []
+    for e in edges:
+        side = sides.get(e["key"]) or {}
+        if side.get("blocker") == course and side.get("by") == "town_edge" and not (e.get("kit_a") or e.get("kit_b")) \
+                and any(stated.get(area_of.get(e.get(s))) == "low_wall" for s in "ab") \
+                and all(e.get("culture_" + s) in (None, "", "elven") for s in "ab"):
+            e = dict(e, **{"kit_" + s: dict(own) for s in "ab" if e.get(s)})
         out.append(e)
     return out
 
@@ -1097,12 +1113,13 @@ def compose(world, edges):
                 kind, back = choose_fit({k: v for k, v in weights.items() if k not in SECONDARY_ONLY}, avail, drop, plate, e["key"], "own",
                                         fallbacks=sm.fallbacks(world, faces_of(world, e), hill_edge(world, e), HILL_FALLBACKS, FALLBACKS))
                 by = why.get(kind, "fallback") if not back else "fallback"
-            edging = bare_town_edge(world, e) if kind == "building_back" and by not in ("words", HAND_BY) else None
+            bare = unbuilt_front(world, e)
+            edging = bare if kind == "building_back" and by not in ("words", HAND_BY) else None
             if edging and fits(edging, avail, drop, plate):
                 kind, back, by = edging, False, "town_edge"
             lo, hi = i * CELL, (i + 1) * CELL
             sec = []
-            for st in stretches:
+            for st in stretches if not bare or building_behind(world, e) else [dict(st, kind=bare) if st["kind"] == "building_back" else st for st in stretches]:
                 a0, a1 = max(st["from"], lo), min(st["to"], hi)
                 if a1 - a0 > 1e-6 and st["kind"] != kind and st["kind"] in CATALOGUE and fits(st["kind"], avail, drop, plate) and not plate \
                         and by != "hand" and not (st["kind"] in MOUND_KINDS + COURSES and st["kind"] not in weights) and not (by in ("words", "place", "stone_side", "town_edge", "plate_course") and kind in BUILT) and by != "aloft" and not sm.skips(st["kind"], weights, world, faces_of(world, e)):
@@ -1172,17 +1189,49 @@ def house_ahead(e):
     return bool(e.get("home")) or ((e.get("portal") or {}).get("look") == "model" and any((e.get(k) or {}).get("roofed") for k in ("kit_a", "kit_b", "kit_across")))
 
 
+def building_behind(world, e):
+    """Whether something built stands behind a side of edge `e`: a house or a model on it, a room a building walls (the kit facts' `built`), a roof
+    or rock over a face's room, a portal's or an arch's own front, or a door no mapped room lies behind. Only there is a side drawn as a building's back."""
+    if sk.model_inside(world, e) or house_ahead(e) or e.get("way_kind") in ("portal", "arch") or (e.get("door") and not e.get("b")):
+        return True
+    return any((e.get(k) or {}).get(said) for k in ("kit_a", "kit_b", "kit_across") for said in ("built", "roofed")) or \
+        any(rid in world.get("roofs", ()) or room.get("terrain") in ("BUILDING", "INDOORS") for rid, room, _ in faces_of(world, e))
+
+
 def bare_town_edge(world, e):
     area_of, stated = world.get("town_edge") or ({}, {})
     faces = faces_of(world, e)
-    if not world.get("open_world") or not faces or faces[0][0] not in world["rooms"] or sk.model_inside(world, e) or house_ahead(e):
+    own = world.get("open_world") and faces and faces[0][0] in world["rooms"]
+    if not faces or sk.model_inside(world, e) or house_ahead(e) or (not own and building_behind(world, e)):
         return None
     said = (stated.get(area_of.get(rid)) for rid, room, _ in faces if room.get("terrain") == "CITY")
     return next((TOWN_EDGE_KINDS[edge][1] for edge in said if edge in TOWN_EDGE_KINDS), None)
 
 
+NAMED_FRONTS = (("hedgerow", re.compile(r"\bPark\b")), ("palisade", re.compile(r"\bPalisade\b")))
+
+
+def named_front(room):
+    """The course a room's own name puts on its unbuilt sides: a park's hedge, the logs of a palisade it stands at; "" for any other name."""
+    return next((kind for kind, named in NAMED_FRONTS if named.search((room or {}).get("name") or "")), "")
+
+
+def unbuilt_front(world, e):
+    """The course of a side the terrain or its closure would give a building's back where none stands (building_behind()): what its room's name
+    puts there (named_front()), its town's stated low edge, else a fence on the rest of a side two rooms share, whose ends stand free beside
+    their ways, and the low field wall elsewhere. None where a building does stand, or a door or a portal is the front itself."""
+    named = next(filter(None, (named_front(room) for _, room, _ in faces_of(world, e))), None)
+    if named and not building_behind(world, e) and not e.get("door"):
+        return named
+    if edge := bare_town_edge(world, e):
+        return edge
+    if building_behind(world, e) or e.get("door"):
+        return None
+    return "fence" if e.get("b") and side_key.is_rest(e["key"]) else FIELD_WALL
+
+
 def front_family(world, e, by):
-    kind = bare_town_edge(world, e)
+    kind = unbuilt_front(world, e)
     return (CATALOGUE[kind][0], "town_edge") if kind else ("front", by)
 
 

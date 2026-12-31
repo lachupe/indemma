@@ -32,6 +32,7 @@ import copy
 import json
 import math
 import os
+import re
 import struct
 import sys
 from collections import Counter, defaultdict
@@ -454,6 +455,7 @@ def storey_world(base, frame_rooms, rids, models=(), stands=None):
                  legend_homes=base.get("legend_homes") or {},
                  roof_walks=base.get("roof_walks") or (),
                  open_world=bool(base.get("open_world")),
+                 roofs=frozenset(rid for rid in rooms if row_sky(frame_rooms, rid) not in ("", "open")),
                  underground=frozenset(rid for rid in rooms if row_sky(frame_rooms, rid) == "underground"))
     if base.get("city_rooms") is None:
         base["city_rooms"] = frozenset(side_city.city_rooms(base))
@@ -526,12 +528,32 @@ def stated_open(faces_left):
     return out if any(closure.get("open_by") for closure in out.values()) else {}
 
 
-def rest_edge(key, line, low, high, faces_left, town=None):
+ONE_PLACE = "one place"
+NAMED_SQUARE = re.compile(r"\b(?!The )((?:[A-Z][\w'-]* )+Square)\b")
+QUAY = re.compile(r"\bQuay\b")
+QUAY_IN_SIGHT = re.compile(r"\bsee\b[^.]*\bquay\b")
+
+
+def named_square(room):
+    said = NAMED_SQUARE.search(room.get("name") or "")
+    return said.group(1) if said else ""
+
+
+def one_open_place(one, other):
+    """Whether rooms `one` and `other` are parts of one open paved place: of one named square, or a quay and a street whose words see the quay."""
+    square = named_square(one)
+    if square:
+        return square == named_square(other)
+    return any(QUAY.search(quay.get("name") or "") and QUAY_IN_SIGHT.search(street.get("text") or "") for quay, street in ((one, other), (other, one)))
+
+
+def rest_edge(key, line, low, high, faces_left, town=None, here=None):
     """The closed edge `key` along `low` to `high` of line (axis, place), with the facts of each (room, side, its edge) of `faces_left` as its
     faces a and b. An open room's face that is the front of the house it shares its edge with ends with that house (MAPEDIT.1641);
     its people stay (`culture_a`, `culture_b`), by which side_compose.low_town_walls() knows whose low wall stands there, and so does the
     railing a hand set on the side, on a rest of that room alone. Where no face has a kit, each wears the `town`'s own wall (town_face(),
-    MAPEDIT.1809), but a stretch the edge bake states open (stated_open()) stays open."""
+    MAPEDIT.1809), but a stretch the edge bake states open (stated_open()) stays open, a park of `here` keeps its hedge, a palisade its logs (side_compose.unbuilt_front())
+    and one open place (one_open_place()) has no wall across it."""
     (k, place), rest = line, {"key": key, "kind": "closed", "kind_by": "the room's own wall past its ways (FIX.417)"}
     rest["stretch"] = [[low, place], [high, place]] if k == 1 else [[place, low], [place, high]]
     for to, (room, side, face) in zip("ab", faces_left, strict=False):
@@ -548,7 +570,11 @@ def rest_edge(key, line, low, high, faces_left, town=None):
         for name in names:
             if face.get(name + "_" + f) is not None:
                 rest[name + "_" + to] = face[name + "_" + f]
-    if town and not (rest.get("kit_a") or rest.get("kit_b")):
+    rooms = [(here or {}).get(room) or {} for room, _, _ in faces_left]
+    bare = not (rest.get("kit_a") or rest.get("kit_b"))
+    if bare and len(rooms) > 1 and one_open_place(*rooms):
+        rest.update({"closure_" + f: {"kind": "none", "open_by": ONE_PLACE} for f in "ab"})
+    elif town and bare and not any(sc.named_front(room) for room in rooms):
         plain, low = town["face"], town["low"].get(key)
         said = stated_open(faces_left)
         rest.update(said or {"kit_" + f: dict(plain, low=low) if low else dict(plain) for f, _ in zip("ab", faces_left, strict=False)})
@@ -644,12 +670,12 @@ def rests(here, rects, edges, deck=0, city=frozenset(), town=None):
                 if face[1] in ("north", "east") and across[1] == sc.opposite(face[1]) and min(hi, high) - max(lo, low) > REST_LEAST:
                     both = (max(lo, low), min(hi, high))
                     pair = sorted((face, across), key=lambda f: f[0])
-                    out.append(rest_edge(side_key.shared_rest_key(*pair[0][:2], *pair[1][:2]), (k, place), *both, pair, town))
+                    out.append(rest_edge(side_key.shared_rest_key(*pair[0][:2], *pair[1][:2]), (k, place), *both, pair, town, here))
                     cover[face[:2]].append(both)
                     cover[across[:2]].append(both)
         for lo, hi, face, place in left:
             for low, high in uncovered(lo, hi, cover[face[:2]]):
-                out.append(rest_edge(side_key.rest_key(*face[:2], count[face[:2]]), (k, place), low, high, [face], town))
+                out.append(rest_edge(side_key.rest_key(*face[:2], count[face[:2]]), (k, place), low, high, [face], town, here))
                 count[face[:2]] += 1
     return sorted(out, key=lambda e: (e["a"], SIDES.index(e["dir_a"]), e["stretch"]))
 
@@ -851,6 +877,9 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         return dict(empty_result(), open_ways=left_ways, way_checks={k: sp.way_row(w, ()) for k, w in corridors.items()}) if left_ways else None
     chosen = sc.low_town_walls(world, chosen)
     composed = sc.compose(world, chosen)
+    walled = sc.own_low_walls(world, chosen, composed["sides"])
+    if walled != chosen:
+        chosen, composed = walled, sc.compose(world, walled)
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
     rows, storey = dict(grounds or {}, **frame_rooms), int(frame_rooms[rids[0]][4]) if rids else 0
     under = piece_footing.rooms_under(rows, storey)

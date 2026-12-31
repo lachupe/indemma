@@ -2054,51 +2054,6 @@ class FrameCourseSidePass(unittest.TestCase):
         self.assertEqual(result["failures"]["T1"], [])
         self.assertEqual(result["failures"]["T9"], [])
 
-    def square(self):
-        from collections import defaultdict
-
-        from bake.coarse_plan import plan_world as pw
-        from bake.side_pieces import side_frames as sf
-        rooms = {"nw": [99.5, 50.5, 1.5, 1.0, 0, 0.0, 1.0, "----"], "ne": [101.0, 50.5, 0.5, 1.0, 0, 0.0, 1.0, "----"],
-                 "sw": [99.5, 49.5, 1.0, 1.0, 0, 0.0, 1.0, "----"], "se": [100.5, 49.5, 1.0, 1.0, 0, 0.0, 1.0, "----"]}
-        facts = {rid: {"x": x, "y": y, "z": 0, "terrain": "CITY", "region": "r", "name": "Market Square", "text": "", "sky": "open"}
-                 for rid, (x, y) in {"nw": (100, 51), "ne": (101, 51), "sw": (100, 50), "se": (101, 50)}.items()}
-        wall = {"closure_a": {"kind": "stone", "named": False}, "closure_b": {"kind": "stone", "named": False}}
-        edges = [dict({"a": a, "dir_a": side, "b": b, "dir_b": BACK[side], "kind": "open", "key": "%s:%s|%s:%s" % (a, side, b, BACK[side])}, **wall)
-                 for a, side, b in (("nw", "south", "sw"), ("nw", "east", "ne"), ("ne", "south", "se"), ("se", "west", "sw"))]
-        edges += [dict({"a": rid, "dir_a": side, "b": "", "dir_b": "", "kind": "closed", "key": "%s:%s|" % (rid, side)}, closure_a=wall["closure_a"])
-                  for rid, side in (("nw", "north"), ("nw", "west"), ("ne", "north"), ("ne", "east"), ("sw", "west"), ("sw", "south"), ("se", "south"), ("se", "east"))]
-        table = {"frames": {self.FRAME: {"kind": "portal", "rooms": rooms}}, "edges": edges}
-        world = pw.make_world(facts)
-        corners = [[99.5, 49.5], [99.5, 51.5], [101.5, 51.5], [101.5, 49.5], [99.5, 49.5]]
-        world["ring_courses"] = {self.FRAME: [{"parts": [{"kind": "stone", "points": corners, "reason": "quoted"}], "towers": []}]}
-        world["gem_walls"] = {self.FRAME: dict(TownCourse.CURTAIN)}
-        world["way_sides"] = {}
-        world["ring"] = town_ring.towns(table, world["rooms"], None)
-        edges_of = defaultdict(list)
-        for e in edges:
-            for rid in filter(None, (e["a"], e["b"])):
-                edges_of[rid].append(e)
-        return sf.lay_storey(world, rooms, sorted(rooms), edges_of, frozenset(), 0, ()), world
-
-    SHARED = "rest:nw:south|se:north"
-
-    def test_the_stretch_two_rooms_of_one_square_leave_over_is_open_ground(self):
-        from bake.side_pieces import hold_proofs
-        result, _ = self.square()
-        self.assertEqual(result["held"].get(self.SHARED), hold_proofs.TOWN_OPEN)
-        self.assertFalse(result["pieces"].get(self.SHARED))
-
-    def test_a_stretch_with_a_houses_wall_or_of_two_towns_or_a_side_of_its_own_stays_closed(self):
-        _, world = self.square()
-        shared = {"key": self.SHARED, "kind": "closed", "a": "nw", "dir_a": "south", "b": "se", "dir_b": "north", "stretch": [[100.5, 50.5], [101.0, 50.5]]}
-        self.assertTrue(ring.course_open_ground(world, shared))
-        self.assertFalse(ring.course_open_ground(world, dict(shared, kit_a={"built": True, "roofed": False})))
-        self.assertFalse(ring.course_open_ground(world, dict(shared, kit_b={"built": True, "roofed": True})))
-        self.assertFalse(ring.course_open_ground(world, dict(shared, key="nw:south|se:north")))
-        world["ring"]["town"]["se"] = "space:other"
-        self.assertFalse(ring.course_open_ground(world, shared))
-
     def test_every_course_piece_stands_on_levelled_town_ground(self):
         from collections import defaultdict
         from bake.coarse_plan import plan_world as pw
