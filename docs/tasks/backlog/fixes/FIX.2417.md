@@ -54,3 +54,7 @@ Blockers / unverified: seen only in memory, not in a picture.
 ## Decisions and evidence
 
 2026-12-30: the same under the floor edge of 13383 seen from the water 13382 (Ost-in-Edhil), today 21 of 27000 looks, with MAPEDIT.1813 1 of 27000. Evidence: <storage>/topics/edhil-1230/c2-rays.md.
+
+## W4, 31 Dec 2026
+
+Fixed in a68fc7e064: mesh.jambs() drew the step under a raised floor only for banks. 12 storeys of 2 frames change (walls). Not covered: level water under a hall floor at the same height (13383/13382). ADR 0610's consequence that names this ticket as the older gap needs that sentence struck when it lands. Branch fix/cave-shell-bake-1231. Bake steps woken by the branch: 5, 6c, 7k (and what follows them); nothing baked. Map counts: main's bake without mapedit/edhil-workshops, 807 storeys in memory, loose edges 0 before and after, folds 3 before and after.
