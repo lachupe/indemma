@@ -21,7 +21,8 @@ STACK_IN = 1.1
 HEARTH_IN = 1.3
 FOOT_DEEP = 1.5
 PLINTH_TOP = 0.25
-SILL_TOP = 0.03
+PLINTH_OUT, PLINTH_THICK = 0.04, 0.38
+SILL_TOP, SILL_DEEP = 0.03, 0.2
 DOOR_SPANS = (2.4, 4.0)
 NARROW, JAMBS = 1.7, 0.6
 POST_WIDE = float(P.COUNTRY_HOUSE.corner)
@@ -237,12 +238,30 @@ def door_rows(form: dict, side: str, way: Way, face: float) -> list[dict]:
     kind, half = choice(form, "door"), way.width / 2
     if kind == "empty" and way.leaf:
         raise NoPlan(f"the words say that nothing hangs in the {side} doorway, but the way of the world has a leaf")
-    rows = [box(side, "threshold", "sill_beam", way.at, (SILL_TOP - FOOT_DEEP) / 2, face - WALL / 2, (way.width + JAMBS, SILL_TOP + FOOT_DEEP, WALL + 0.02), "stone")]
+    rows = [box(side, "threshold", "sill_beam", way.at, (SILL_TOP - SILL_DEEP) / 2, face - WALL / 2, (way.width + JAMBS, SILL_TOP + SILL_DEEP, WALL + 0.02), "stone")]
     if kind in ("barn", "stable"):
         rows.append(box(side, f"{kind}-door/beam", "mid_rail", way.at, way.height + 0.22, face + 0.12, (way.width + 1.4, 0.3, 0.24), TIMBER))
     elif kind == "empty":
         rows += [box(side, f"hinge/{i}", "strap", way.at - half + 0.1, up, face - 0.12, (0.2, 0.08, 0.05), IRON, roll=lean, role="detail") for i, (up, lean) in enumerate(((0.5, -14.0), (way.height - 0.45, 21.0)))]
     return rows
+
+
+def foot_rows(side: str, body: Body, ways: list[Way], touch: tuple[str, ...], sample: dict) -> list[dict]:
+    """The stone foot of a wall runs from corner to corner, lower under a doorway: on a slope it is all that closes the house below."""
+    along_x = side in ("north", "south")
+    low, high = body.reach(side)
+    lap = PLINTH_OUT if along_x else PLINTH_OUT - PLINTH_THICK
+    ends = ("west", "east") if along_x else ("north", "south")
+    low, high = low - (0.0 if ends[0] in touch else lap), high + (0.0 if ends[1] in touch else lap)
+    runs, at = [], low
+    for way in sorted((way for way in ways if way.side == side), key=lambda way: way.at):
+        start, end = max(low, way.at - (way.width + JAMBS) / 2), min(high, way.at + (way.width + JAMBS) / 2)
+        runs += [(at, start, PLINTH_TOP), (start, end, 0.0)]
+        at = end
+    runs.append((at, high, PLINTH_TOP))
+    out = body.line(side) + PLINTH_OUT - PLINTH_THICK / 2
+    return [{**sample, "key": f"{side}/foot-{i}/plinth", "origin": on_side(side, (start + end) / 2, (top - FOOT_DEEP) / 2, out),
+             "size": [round(end - start, 4), top + FOOT_DEEP, PLINTH_THICK], "yaw": SIDES[side][2]} for i, (start, end, top) in enumerate(runs) if end - start > 0.02]
 
 
 def board_of(material: str) -> str:
@@ -310,6 +329,7 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
     held = {row["key"] for row in outer}
     wall, lining = group(form, "wall"), group(form, "lining")
     ground: dict[str, list[dict]] = {side: [] for side in SIDES}
+    sample: dict = {}
     inner = [bree_crowns._compact_placement(p, *shift, True) for p in doc["placements"] if p["key"] not in held and p["layer"] == "walls" and int(p.get("storey", 0)) == 0
              and p["role"] in ("interior", "frame", "solid", "exterior", "detail") and p["shape"] == "box"]
     for row in inner:
@@ -320,9 +340,12 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
             row.update(material=board_of(lining["material"]), colour=lining["colour"])
         elif row["part"] in ("wall", "wall_half", "plain_end") and row["role"] != "interior" and "/fill-" not in row["key"]:
             row["colour"] = wall["colour"]
+        side = side_of(row["key"], body)
         if row["part"] == "plinth":
             row["origin"][1], row["size"][1] = round((PLINTH_TOP - FOOT_DEEP) / 2, 4), PLINTH_TOP + FOOT_DEEP
-        side = side_of(row["key"], body)
+            sample = sample or row
+            if side not in touch:
+                continue
         if side in touch or (row["key"].startswith("post/") and touch and abs(row["origin"][0]) > body.line(touch[0]) - 1.0 and row["origin"][0] * SIDES[touch[0]][1] > 0):
             row = thinned(row, side if side in touch else touch[0], body.line(side if side in touch else touch[0]))
             if row is None:
@@ -331,6 +354,9 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
         skin = lining if within else wall
         skinned = skin["material"] == "log" and side not in touch and (row["part"] in ("wall", "wall_half", "plain_end") or "/reveal-" in row["key"]) and not row["key"].startswith("post/")
         ground[side] += logged(row, side, within, small(form)) if skinned else [row]
+    for side in SIDES:
+        if sample and side not in touch:
+            ground[side] += foot_rows(side, body, ways, touch, sample)
     for way in ways:
         if way.side not in touch:
             ground[way.side] += door_rows(form, way.side, way, body.line(way.side))

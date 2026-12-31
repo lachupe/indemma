@@ -245,6 +245,26 @@ class WholeHouses(unittest.TestCase):
                     self.assertGreater(len(opened) * STEP * STEP, 0.8 * way.width * way.height)
                     self.assertTrue(all(in_doorway(point, way) for point in opened))
 
+    def test_the_stone_foot_runs_unbroken_from_corner_to_corner(self):
+        for drawn in [*self.plans.values(), *whole_houses.outsides().values()]:
+            rows = drawn.get("miniature_ground") or drawn["placements"]
+            if "miniature_ground" not in drawn and drawn["key"].count("-") > 1:
+                continue
+            feet = [box for box in boxes(rows, {"plinth"}) if box[1] < -1.0]
+            for side, (at, sign) in SIDES.items():
+                if "inside" in drawn and reach(drawn, side) - drawn["inside"][whole_plan.Body._fields.index(side)] < whole_plan.WALL - CENTIMETRE:
+                    continue
+                line = max(max(box[2 - at * 2] * sign, box[5 - at * 2] * sign) for box in feet)
+                spans = sorted((box[at * 2], box[at * 2 + 3]) for box in feet if max(box[2 - at * 2] * sign, box[5 - at * 2] * sign) > line - 0.1)
+                walls = [box for box in boxes(rows, {"post_outside"})]
+                low, high = min(box[at * 2] for box in walls), max(box[at * 2 + 3] for box in walls)
+                with self.subTest(house=drawn["key"], side=side):
+                    reached = low + JOINT
+                    for start, end in spans:
+                        self.assertLessEqual(start, reached + JOINT)
+                        reached = max(reached, end)
+                    self.assertGreaterEqual(reached, high - JOINT)
+
     def test_four_corner_posts_stand_at_the_ends_of_the_walls(self):
         for room, plan in self.plans.items():
             posts = {tuple(round(float(v), 1) for v in row["key"].split("/")[2].split(",")) for row in plan["miniature_ground"] if row["key"].startswith("post/")}
