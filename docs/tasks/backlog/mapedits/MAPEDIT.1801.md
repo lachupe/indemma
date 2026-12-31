@@ -170,3 +170,7 @@ Handed to the Codex House kit session (House kit Rivendell). The user, 2026-12-3
 ## Note 2026-12-30
 
 User decision, 30 December: “Slim white stone throughout, carved rails on the stairs and arch, flowering hedges on the curve”. Apply to both flights, narrow arch and garden curve. Retain the preferred leafy hedge 30c9ad9710 only as part of this crossing. Study ground, supports, garden and buildings before building.
+
+## Client side ready 2026-12-31
+
+fix/rv-crossing-client-1230 @ 61f9c8fea5: two reviews CLEAR, 9 of 9 tests, four final pictures good. Landing held for the planned garden bake that removes the two old bushes; landing gate still to run then. Notes: storage/topics/rvx-1231/handover.md.
