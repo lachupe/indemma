@@ -63,7 +63,7 @@ func run() -> void:
 
 func shells_in() -> bool:
 	var draw := app.find_child("CaveShellDraw", true, false) as CaveShellDraw
-	return draw != null and draw._asked.is_empty()
+	return draw != null and draw.settled()
 
 func measure(shells: TileStore, id: String) -> void:
 	var view := window.view_of(id)

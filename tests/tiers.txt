@@ -1037,3 +1037,7 @@ graded_hall_smoke fast
 hill_lane_smoke fast
 unseen_portal_smoke fast
 dialog_pointer_smoke fast
+coplanar_ways_smoke map own
+miniature_outside_smoke map
+one_house_cutaway_smoke map own
+seam_slot_smoke map own
