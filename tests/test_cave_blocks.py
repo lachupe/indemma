@@ -1,5 +1,6 @@
 import dataclasses
 import itertools
+import json
 import os
 import sys
 import unittest
@@ -9,6 +10,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import blocks, field, mesh, step  # noqa: E402
+from bake.cave_shell import rooms as cave_rooms  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from tests import test_cave_shell_ways  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
@@ -66,6 +68,15 @@ class Blocks(unittest.TestCase):
         p.plain_walls = True
         _f, before, after = built(p)
         self.assertIs(after, before)
+
+    def test_moria_is_told_plain_by_the_data_and_goblin_town_is_not(self):
+        with open(step.PILOT, encoding="utf-8") as handle:
+            pilot = json.load(handle)
+        empty = dict.fromkeys(("rows", "mine", "names", "doors", "forms", "chambers", "art", "spans", "tight", "trunks", "shown", "ceilings",
+                               "envelopes"), {})
+        inputs = {**empty, "pilot": pilot, "bridges": (), "open_land": (), "floor_rows": [], "records": None, "index": None}
+        told = {frame: cave_rooms.load_from({**inputs, "frame": frame}).plain_walls for frame in ("space:moria", "space:goblin-town")}
+        self.assertEqual(told, {"space:moria": True, "space:goblin-town": False})
 
     def test_cut_walls_stay_closed_and_go_back_into_the_rock_only(self):
         f, before, after = built(row_of("rough", "rough", "finished"))

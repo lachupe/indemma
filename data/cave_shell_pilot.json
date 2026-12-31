@@ -726,6 +726,6 @@
     }
   },
   "dark": {"60": 36.0, "61": 36.0, "62": 36.0, "63": 36.0, "64": 36.0, "66": 36.0, "67": 36.0, "68": 36.0, "73": 36.0},
-  "plain_walls": {"space:moria": "FEAT.920, 2026-12-31: Moria's look is decided by its own track; the user: 'other dwarven places outside BM, not Moria tho.' Undo: drop this row."},
+  "plain_walls": {"space:moria": "FEAT.920, 2026-12-31: Moria's look is decided by its own track; the user: 'other dwarven places outside BM, not Moria tho.' Its avenues, halls and faced walls stay plain in any case, so a later change goes by room, not by dropping this row."},
   "tone": {"8147": "soot", "8148": "soot", "8149": "soot", "8150": "soot"}
 }
