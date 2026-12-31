@@ -52,3 +52,7 @@ Planned. No sewer implementation, bake or visual acceptance yet.
 ## Note 2026-12-30
 
 Architecture preflight at c633952e16. See storage/topics/tharbad-30/sewer-entry/{decision,seating}.md and sewer-architecture.md final section. The 16 m cellar fits 4.6 m above 11709 with all other playable rectangles unchanged. Automatic projected scale triples. Runtime uses a portal. Preserve playable rooms, entrance and return points, verify projected party positions and clicks. Await matching upper package for vertical seating evidence before committing the separate hand edit. No forced scale or additional hole.
+
+## Note 2026-12-31
+
+31 Dec: back from Bugfixing to House kit. The executor stays session 6f05406a (House kit worker), who accepted it on the board (61df847b6d27); it waits for the baked ways of the upper city. MAPEDIT.1830 (walls) is a separate ticket.
