@@ -85,11 +85,14 @@ func start(file: String, table: SidePieces, near: Vector2, frame: int, dial: Dic
 		push_warning("SideFill: no side chunks at %s: nothing side-drawn until the bake writes %s" % [file, SideChunks.FILE])
 		stage = MISSING
 		return
+	FrameBudget.probe_mark("chunks_read")
 	_dial = dial
 	_looks = looks
 	_leans = leans
 	_queue_tiles()
+	FrameBudget.probe_mark("queue_tiles")
 	aim(frame, near)
+	FrameBudget.probe_mark("aim")
 	started_ms = Time.get_ticks_msec()
 	begin_wave()
 

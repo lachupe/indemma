@@ -314,11 +314,17 @@ static func conifers_of(rooms: RoomTable, table: SidePieces, looks: Dictionary, 
 	return found
 
 func start_fill(near: Vector2, frame: int, keep_drawn: bool = false) -> void:
+	FrameBudget.probe_mark("")
 	var leans := region_leans()
+	FrameBudget.probe_mark("region_leans")
 	var stands := TypedRead.arr(CONIFERS.data as Dictionary, "stands")
 	leans["conifers"] = conifers_of(catalogue.room_table, pieces, _looks, stands)
+	FrameBudget.probe_mark("conifers")
 	leans["planted"] = SideFill.planted_spots(catalogue, attached.overlay if attached != null else null)
+	FrameBudget.probe_mark("planted")
 	_fill.start(MapBake.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, leans, keep_drawn)
+	FrameBudget.probe_mark("begin_wave")
+	FrameBudget.probe_end("side_draw.start_fill")
 
 func fill_now(near: Vector2 = Vector2.ZERO, frame: int = 0) -> void:
 	follow_fill(near, frame)

@@ -993,3 +993,17 @@ static func write_lines(path: String, older: String, limit: int, lines: PackedSt
 
 func older_path() -> String:
 	return log_path.get_basename() + ".1." + log_path.get_extension()
+
+static var probe_at: int = 0
+static var probe_line: PackedStringArray = []
+
+static func probe_mark(part: String) -> void:
+	var now: int = Time.get_ticks_usec()
+	if not part.is_empty() and now - probe_at > 2000:
+		probe_line.append("%s=%.1f" % [part, (now - probe_at) / 1000.0])
+	probe_at = Time.get_ticks_usec()
+
+static func probe_end(title: String) -> void:
+	if not probe_line.is_empty():
+		print("MARKS %s %s" % [title, " ".join(probe_line)])
+	probe_line.clear()

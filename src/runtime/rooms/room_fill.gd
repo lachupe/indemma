@@ -210,8 +210,10 @@ func progress() -> Vector2i:
 func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings: BuildingIndex = null, available_mb: int = -1, shared: bool = false) -> void:
 	if stage != IDLE:
 		return
+	FrameBudget.probe_mark("")
 	_buildings = weakref(buildings) if buildings != null else null
 	var count: int = tile_count()
+	FrameBudget.probe_mark("tile_count")
 	if store == null or count == 0:
 		stage = MISSING
 		return
@@ -224,43 +226,59 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 	var share: float = PerformanceSwitches.world_share(available_mb, shared, prepare, PerformanceSwitches.world_manual())
 	prepare = share >= 1.0
 	prepare_faces = prepare and PerformanceSwitches.live(PerformanceSwitches.PREPARE_FACES)
+	FrameBudget.probe_mark("switches")
 	_dressing_key = dressing_key(catalogue)
 	_fill_key = _dressing_key
+	FrameBudget.probe_mark("dressing_key")
 	_key_stored = dressing_stored(catalogue)
+	FrameBudget.probe_mark("dressing_stored")
 	_tiles.resize(count)
 	_sinks.resize(count)
 	var home: int = store.room_row(near)
 	var from: int = _tile_of(home) if home >= 0 else -1
 	var body: Object = BandBodies.native_if_wanted() if Threads.main() else null
+	FrameBudget.probe_mark("body")
 	_order = tile_order(from, body)
+	FrameBudget.probe_mark("tile_order")
 	if share > 0.0:
 		var trees: int = int(RoomTileKeys.TREES.get(str(_dressing_key[0]), 0)) if _key_stored else 0
 		var groups: Array[PackedInt32Array] = tile_groups(_order, trees, body)
+		FrameBudget.probe_mark("tile_groups")
 		_offsets = groups[0]
 		_grouped = groups[1]
 		prepared_tiles = nearest_groups(_offsets, _grouped, count, share)
 		_ground_end = _offsets[count]
 		if prepared_tiles < count:
 			_deferred_tiles.resize(count)
+	FrameBudget.probe_mark("nearest")
 	stage = READING
 	_task = Workers.start_fan_out(_read_at, count, "RoomFill.read")
+	FrameBudget.probe_mark("start_read")
 	if PropPrefabs.on():
 		props_ahead = PropsAhead.new()
 		props_ahead.plan(catalogue, overlay)
 	if prepare:
+		FrameBudget.probe_mark("props_plan")
 		start_shells(TileStore.of(catalogue))
+		FrameBudget.probe_mark("start_shells")
 	if prepare_pieces:
 		queue_pieces(WallPieces.prepare())
+		FrameBudget.probe_mark("wall_pieces")
 		var caves: TileStore = TileStore.of(catalogue)
 		for kind: Variant in caves.formation_kinds if caves != null else []:
 			_to_piece.append(formation.bind(str(kind)))
+		FrameBudget.probe_mark("caves")
 		queue_pieces(WayObject.prepare(catalogue))
+		FrameBudget.probe_mark("way_object")
 		_to_piece.reverse()
 	if prepare_faces and not prepare_walls:
 		watch_knowledge(catalogue)
 	if prepare_walls:
 		settle_knowledge(catalogue)
+		FrameBudget.probe_mark("settle_knowledge")
 		_queue_facts(catalogue)
+		FrameBudget.probe_mark("queue_facts")
+	FrameBudget.probe_end("room_fill.start pieces=%d body=%s" % [_to_piece.size(), str(body != null)])
 
 static func nearest_groups(offsets: PackedInt32Array, rows: PackedInt32Array, count: int, share: float) -> int:
 	if share >= 1.0:
