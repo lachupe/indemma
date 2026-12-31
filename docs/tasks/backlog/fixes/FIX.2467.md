@@ -15,7 +15,8 @@ implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/cave-mouth-land-0101"
 worktree: "mume3d-bf-2143"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-mouth-land-0101", "started": "2026-12-31T19:47:38Z"}
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-mouth-land-0101", "started": "2026-12-31T19:47:41Z"}
+stage_note: "In work since 31 Dec evening, brief in storage/topics/bugfixing-1230/o4-mouths"
 ---
 
 # FIX.2467 — The land outside a cave's way out has no rock texture and no trees, and black rock shows under the sill at water exits
