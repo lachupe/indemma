@@ -157,7 +157,7 @@ class Knobs(unittest.TestCase):
                   "portal": {"face": "a", **(portal or {})}}]
         corridors = [] if way is None else [["3", "4", 4.0, 0, 0, 0, 0, 0, [4.4, 3.0, way, 4.4, 5.0, way]]]
         return small_seats.knob_rows(edges, {"1:east": {"drawn": "knob"}}, {"1": plate} if plate else {}, land, BOX,
-                                     np.full(self.SHAPE, wet), [], corridors, sites, laid)["1:east"]
+                                     np.full(self.SHAPE, wet), corridors, sites, laid)["1:east"]
 
     def test_a_knob_on_level_land_keeps_the_side(self):
         self.assertEqual(self.row(), {"piece": "knob", "inside": True, "back": small_seats.BACK})
@@ -191,7 +191,7 @@ class KnobMouth(unittest.TestCase):
         land = np.tile(np.where((out > at[0]) & (out < at[1]), rise, 0.0), (self.SHAPE[0], 1))
         edges = [{"kind": "drawn", "way_kind": "portal", "key": "1:east|2:west", "a": "1", "dir_a": "east", "b": "2", "portal": {"face": "a"}}]
         before = land.copy()
-        row = small_seats.knob_rows(edges, {"1:east": {"drawn": "knob"}}, {"1": PLATE}, land, BOX, np.full(self.SHAPE, False), [], [], None, {})["1:east"]
+        row = small_seats.knob_rows(edges, {"1:east": {"drawn": "knob"}}, {"1": PLATE}, land, BOX, np.full(self.SHAPE, False), [], None, {})["1:east"]
         return row, before, land, out
 
     def test_the_land_before_the_opening_is_cut_to_the_sill(self):
