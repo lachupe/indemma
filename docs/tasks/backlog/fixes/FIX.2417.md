@@ -11,12 +11,13 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell_overhead"
 deep_check: "every shell storey before and after, in memory"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/cave-shell-bake-1231"
 worktree: "mume3d-bf-2143"
 stage_note: "W4 works the step under a raised hall floor"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-shell-bake-1231", "started": "2026-12-30T23:25:29Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "f9813b70cd", "verdict": "land", "check": ["test_cave_shell_overhead.py"], "source": "<storage>/topics/bugfixing-1230/review-323.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2417 — A cave a storey below a built hall of its own storey shows nothing under the hall's floor (Moria 41094 beside 41091)
@@ -62,3 +63,14 @@ Fixed in a68fc7e064: mesh.jambs() drew the step under a raised floor only for ba
 ## Note 2026-12-31
 
 31 Dec: not covered by a68fc7e064: level water under a hall floor at the same height (13383 beside 13382).
+
+## Independent review 2026-12-31 · f9813b70cd · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: f9813b70cd
+- verdict: land
+- check: test_cave_shell_overhead.py
+- source: <storage>/topics/bugfixing-1230/review-323.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
