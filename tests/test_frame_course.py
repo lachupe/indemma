@@ -1,5 +1,5 @@
 # tier: fast
-# guards: bake/side_pieces/frame_course.py, bake/shared/crossing_words.py
+# guards: bake/side_pieces/frame_course.py, bake/side_pieces/side_frames.py, bake/shared/crossing_words.py
 import os
 import sys
 import unittest
@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared import crossing_words  # noqa: E402
 from bake.side_pieces import frame_course as course  # noqa: E402
 from bake.side_pieces import frame_land as fl  # noqa: E402
+from bake.side_pieces import side_frames  # noqa: E402
 
 CELL = 16.0
 
@@ -188,6 +189,26 @@ class Lips(unittest.TestCase):
         kept = course.short_of(points)
         self.assertGreaterEqual((points[-1][0] - kept[-1][0]) * CELL, course.TIP)
         self.assertEqual(len(course.short_of(points[-2:])), 1)
+
+
+def ground_beside(rows, rid, storey=0, **more):
+    land = fl.make(rows, {r: {"name": "A Small Stream", "text": ""} for r in rows}, **more)
+    ground = side_frames.flat_ground({rid: {"rect": fl.lattice_rect(rows[rid]), "floor": 0.0, "terrain": rows[rid][9]}}, 0, land, storey)
+    return land, lambda x, y: float(ground.at(np.array([x * CELL]), np.array([y * CELL]))[0])
+
+
+class Brink(unittest.TestCase):
+    def test_what_stands_past_a_stream_over_a_storeys_drop_has_the_ground_below(self):
+        land, ground = ground_beside({"1": stream(0, 0), "2": stream(1, 0, storey=-1)}, "1")
+        self.assertIn("1", land.course_rooms())
+        self.assertLess(ground(0.7, 0.4), -fl.LEVEL_HEIGHT / 2.0)
+        self.assertGreater(ground(0.4, 0.4), -0.1)
+
+    def test_the_floor_reaches_past_a_stream_where_the_land_is_no_storey_down(self):
+        self.assertGreater(ground_beside({"1": stream(0, 0), "2": row(1, 0, storey=0)}, "1")[1](0.7, 0.4), -0.1)
+
+    def test_a_room_that_is_no_stream_keeps_its_floor_past_its_side(self):
+        self.assertEqual(ground_beside({"1": row(0, 0), "2": stream(1, 0, storey=-1)}, "1")[1](0.7, 0.4), 0.0)
 
 
 class Words(unittest.TestCase):

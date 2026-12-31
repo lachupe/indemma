@@ -163,7 +163,7 @@ def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
     lies = land.at_points(west, north, grid.shape) - storey * LEVEL_HEIGHT if land is not None else None
     wet = land.water_points(west, north, grid.shape) if land is not None else None
     course = land.course_points(west, north, grid.shape) if land is not None else np.zeros(grid.shape, bool)
-    banked = np.zeros(grid.shape, bool)
+    banked, beside = np.zeros(grid.shape, bool), np.zeros(grid.shape, bool)
     for rid in sorted(land.course_rooms().intersection(rooms) if land is not None else ()):
         at, floor = room_points(rooms[rid]["rect"], px, py), rooms[rid]["floor"]
         own = grid[at] == floor
@@ -171,11 +171,14 @@ def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
         near = own & (above < LEVEL_HEIGHT / 2.0) & (course[at] | (above > -LEVEL_HEIGHT / 2.0))
         banked[at] |= near
         closed[at] = np.where(near, np.where(wet[at], sw.WATER, 0), closed[at])
+        x0, y0, x1, y1 = rooms[rid]["rect"]
+        beside[room_points((x0 - 1.0, y0 - 1.0, x1 + 1.0, y1 + 1.0), px, py)] = True
     grid = spread_floors(grid, SPREAD)
     if land is not None:
         open_bank = course & ~roomed
-        grid = np.where(banked | open_bank, lies, grid)
-        closed[open_bank & wet] = sw.WATER
+        brink = beside & ~roomed & (grid - lies > LEVEL_HEIGHT / 2.0)
+        grid = np.where(banked | open_bank | brink, lies, grid)
+        closed[(open_bank | brink) & wet] = sw.WATER
         grid = np.where(np.isnan(grid), lies, grid)
         dug = land.dug_points(west, north, grid.shape) & (grid >= lies)
         grid = np.where(dug & ~roomed, lies, grid)
