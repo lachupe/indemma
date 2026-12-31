@@ -75,3 +75,7 @@ On main's nb10 world: standing in room 580 and looking south, dark hard-edged fo
 - source: <storage>/topics/bugfixing-1230/review-357.md
 - holders: Reviews (Antigravity)
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Note 2026-12-31
+
+The title held two faults; the black pit beside 2016 is its own ticket since 2026-12-30, FIX.2398, open there. What is left here is room 580 alone, and that has landed.
