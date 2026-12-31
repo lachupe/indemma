@@ -6118,6 +6118,10 @@
 		"mume:1479577": {
 			"position": {"at": [249.0, -81.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): A Cliff 4615 one north (249,-82) to (249,-81), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [249.0, -82.0, 0.0]}
 		},
+		"mume:14805664": {
+			"hand": [{"anchor": "floor", "at": [4.2, -5.6], "evidence": "The user, 2026-12-30: \"Fornost looks like childs toy. And the trees and huge tower to the west do not make it any better.\"; 2026-12-31: \"Then scale the hill, scale the city room. Place them both.\" 116642: \"A single mature pine tree\". One small pine, clear of the castle hill and the gate road. Undo: drop this line and `remove`. (MAPEDIT.1829)", "facing": 0, "height": 3.6, "pieces": ["trees_1119_pine"], "prop": "tree", "tint": "none"}],
+			"remove": ["baked:tree#0"]
+		},
 		"mume:14805821": {
 			"ceiling_rise": 0.5,
 			"local": {"at": [324.0, -68.0, -1.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the tunnels under the fort three cells north with the Tower Basement (5599), their ways to each other unchanged. Was [324.0, -71.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [324.0, -71.0, -1.0]},
@@ -8266,6 +8270,10 @@
 		},
 		"mume:1684117": {
 			"local": {"at": [442.0, -87.0, -3.0], "evidence": "FEAT.776 goblin-town layout fix 11 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): End of the Tunnel (9468), its words: \"The tunnel ends abruptly here, eventually closing off into the rest of the stone.\". today x 440.5 y -87.5 1x1 storey -3 floor 0; after x 441.5 y -87.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [442.0, -87.0, -3.0]}
+		},
+		"mume:1685212": {
+			"note": "MAPEDIT.1829 (Claude, 2026-12-31, for the user's \"Place them both\"): the warning sign stood before the south-east corner tower of the larger town; it stands beside the road, \"A large WARNING SIGN is here\". Undo: delete this row.",
+			"place": {"baked:signpost#0": {"at": [3.2, -3.0], "facing": 180.0}}
 		},
 		"mume:1691097": {
 			"position": {"at": [206.0, -88.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [184.0, -117.0, 0.0]},

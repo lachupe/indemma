@@ -200,7 +200,8 @@ def yard_kind(rec):
 
 def yard(rec):
     """Composed side record `rec` as the course of a plot's line: its yard_kind() end to end, no secondary stretches (a reed bed, a scatter
-    of rocks or bushes inside the line). A water side keeps its record (KEEP_FAMILIES). Pure."""
-    if rec.get("family") in KEEP_FAMILIES:
+    of rocks or bushes inside the line). A water side keeps its record (KEEP_FAMILIES), and so does a side whose kind a hand line states:
+    the hand decides over the plot (MAPEDIT.1829: the granite of Fornost's castle hill was laid as field walls). Pure."""
+    if rec.get("family") in KEEP_FAMILIES or rec.get("by") == "hand":
         return rec
     return dict(rec, blocker=yard_kind(rec), secondary=[], yard=True)

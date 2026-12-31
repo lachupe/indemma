@@ -141,12 +141,19 @@
    "origin": "hand",
    "evidence": "MAPEDIT.1643, the user, 2026-12-29, “Western wall”. End the Ruined Park in a hedge before the south wall. The park looks out onto that wall but has no southern exit. Undo: drop this line."
   },
+  "mapedit1829-fornost-castle-hill-boulders": {
+   "kind": "rock",
+   "sides": [
+    "116642 north",
+    "116754 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1829 (Claude, 2026-12-31, from the user's words): of the castle hill \"Yes, granite hill\" and \"Yes, make it rock\" (2026-10-30, FIX.308), and \"Then scale the hill, scale the city room. Place them both.\" (2026-12-31): the foot of the hill toward Stony Hill 116642 and Isolated Rocky Hill 116754 is closed by granite boulders, no longer by a slope of stones (drawn as a field wall). Undo: drop this line and put both sides back in fix308-fornost-castle-hill-granite."
+  },
   "fix308-fornost-castle-hill-granite": {
    "kind": "rock_slope",
    "sides": [
-    "116642 north",
-    "3950 east",
-    "116754 south"
+    "3950 east"
    ],
    "origin": "hand",
    "evidence": "FIX.308 (the user, 2026-10-30, on round 2 of Fornost's castle hill, land_hand.json LH.6 on the cell (217,-28) with no room: \"Yes, granite hill\"; then \"Yes, make it rock\"): the hill's faces take the kind of the rooms either side of their edge (tools/bake/face_kinds.py edge_kind()), and its south and west neighbours, 116642 Stony Hill near Fornost and the ruins' 3950 Gallows Hill (HILLS in a dry region), drew them as sandstone, orange and banded; their sides toward the hill, and 116754 Isolated Rocky Hill's to its north, are rock. The words: 3934 \"the castle that lies on the cliff\", 116769 \"Sheer rock faces of smooth granite\", 116756 \"Tall granite cliffs\". The east face toward the town touches 3373 Before the Gates, whose north side is the gate's exit, so no line can say it. Undo: drop this line and run tools/side_kinds.py again"
