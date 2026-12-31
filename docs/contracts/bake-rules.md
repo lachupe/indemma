@@ -135,7 +135,10 @@ have a margin (3.7). A calculation takes no first guess from the last bake, and 
 units wait for each other, the step sets their order itself, on the pool of `piece_runner.pool()`. One exception is decided: a plane tile
 of the land waits for the land of its neighbours, so `planes_faces_stage.py` starts the processes of these tiles and of their windows
 itself (0467). The parent only hands out and collects: what it does itself for every unit is time in which the workers wait.
-*Held in part by* `test_bake_rules_page.OwnProcesses`,
+One long part that is not made of units may run beside the rest of its step, in one process of its own: `beside.Beside`
+(`bake/shared/beside.py`). That module starts the process itself: a pool's executor keeps threads in the step while the step forks its other
+pools, and a process forked while a thread holds a lock keeps the lock. It is started only where nothing the step does until it takes the part writes what the part reads or reads what the part writes.
+*Held in part by* `test_bake_rules_page.OwnProcesses`, `test_beside.Recorded`,
 `test_piece_runner.Runner.test_no_bake_module_makes_a_process_pool_of_its_own`,
 `test_code_ran.Pools.test_no_fork_pool_outside_the_piece_runner`; the parent's work by review. *From* 0467, 0526.
 
