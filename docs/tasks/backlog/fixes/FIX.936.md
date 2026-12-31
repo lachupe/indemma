@@ -93,3 +93,7 @@ Slice 2 (bundle_hash), fix/936-input-stamps-1224 @ f70f471a02, not landed, not r
 - remaining: the other stamps: map_sha256, map.sha1, map.sha256, groups_sha256, layout_inputs, rule_inputs, inputs
 - source: storage/topics/bugfixing-1224b/review-independent-936.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Note 2026-12-31
+
+By reading on integration/bake-1231: bundle_hash is gone (f70f471a02). Open: found.json rule_inputs/layout_inputs (a pure key rename still stales found.json), map.sha1 16 in drafts, map_sha256 3 write-only, manifest/relief/room_sounds inputs, world.json map.sha256 (store_check uses it). Ratchet ceilings lowered to the counts on fix/red-tests-1231, not run. Detail: storage/topics/bugfixing-1230/d8-findings.md section 3.
