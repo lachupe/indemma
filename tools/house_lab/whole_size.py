@@ -325,9 +325,10 @@ def arranged(room: Room, things: list[Thing], furniture: str) -> list[Block] | N
     """One way of standing everything that leaves the walks open, or none found."""
     order = sorted(things, key=lambda thing: (not thing.side, thing.place == "quadrant", -thing.radius, thing.name))
     budget = BUDGET
+    sampled = False
 
     def put(at: int, placed: list[Block]) -> list[Block] | None:
-        nonlocal budget
+        nonlocal budget, sampled
         if at == len(order):
             added: list[Block] = []
             if furniture == "benches":
@@ -344,7 +345,9 @@ def arranged(room: Room, things: list[Thing], furniture: str) -> list[Block] | N
         fitting = [block for block in places(room, order[at]) if room.holds(block, placed)]
         if not fitting and not order[at].side:
             fitting = [block for block in places(room, order[at]._replace(place="wall")) + places(room, order[at]._replace(place="quadrant")) if room.holds(block, placed)]
-        for block in spread(fitting):
+        candidates = spread(fitting)
+        sampled |= len(candidates) < len(fitting)
+        for block in candidates:
             if budget <= 0:
                 raise SearchExhausted(f"furniture search exhausted {BUDGET} placements at {order[at].name}")
             budget -= 1
@@ -353,7 +356,10 @@ def arranged(room: Room, things: list[Thing], furniture: str) -> list[Block] | N
                 return found
         return None
 
-    return put(0, [])
+    result = put(0, [])
+    if result is None and sampled:
+        raise SearchExhausted(f"furniture search exhausted its sample of {TRIES} placements per object")
+    return result
 
 
 def square(side: float) -> Body:
