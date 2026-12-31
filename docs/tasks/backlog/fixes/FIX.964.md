@@ -1,7 +1,7 @@
 ---
 id: "FIX.964"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,10 @@ verification: {"scenario": "No released file is unused: the census no longer tak
 topic_plan: "self"
 fast_check: "tests/test_asset_list.py tests/test_asset_census.py tests/test_release_closure.py"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing worker (Sonnet)"]
 landed: "db4221e26af2 2026-12-30"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 No released file is unused: the census no longer takes a list of all models as a use"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing worker (Sonnet)"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "96c9af9449", "verdict": "land", "check": ["test_release_closure.py"], "source": "<storage>/topics/bugfixing-1230/review-325.md", "landed": "db4221e26af2 2026-12-30", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+closed: "2026-12-31"
 ---
 
 # FIX.964 — 186 installed models are drawn by nothing (the asset list counts them as named): place, mark superseded or reject, by kit
@@ -113,3 +113,14 @@ The user, 2026-12-30, asked what should happen to the 176 files nothing draws th
 - source: storage/topics/bugfixing-1230/review-312.md
 - held_by: Opus reviewer a97998145d632aa84 (independent, read only)
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Independent review 2026-12-31 · 96c9af9449 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 96c9af9449
+- verdict: land
+- check: test_release_closure.py
+- source: <storage>/topics/bugfixing-1230/review-325.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
