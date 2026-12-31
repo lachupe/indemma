@@ -73,6 +73,7 @@ from bake.side_pieces import side_miniature
 from bake.side_pieces import side_takers as st
 from bake.side_pieces import side_stretches as stretches
 from bake.side_pieces import foot_course
+from bake.side_pieces import rock_sides
 from bake.side_pieces import side_one_wall as one_wall
 from bake.side_pieces import side_rise as rise
 from bake.side_pieces import side_strewn as strewn
@@ -2275,6 +2276,12 @@ def shell_take(shell_rooms, told):
     return take
 
 
+def told_of(table, facts):
+    """{room: {"frame", "watery", "sky"}} shell_take() reads, of the baked `facts` {room: record}."""
+    framed_in = {rid: fid for fid, f in (table.get("frames") or {}).items() for rid in f["rooms"]}
+    return {rid: {"frame": framed_in.get(rid, ""), "watery": r["watery"], "sky": r["sky"]} for rid, r in (facts or {}).items()}
+
+
 def room_mark(fact):
     said = (fact.get("look") or {}).get("stands_on") or {}
     mark = (("built", bool(fact.get("built"))), ("stands_on", said.get("on")), ("stands_on_quote", said.get("evidence")),
@@ -2481,6 +2488,9 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
                                       "cover": None if f not in seen else cover_of(faces[f], f, walls[f], fams[f], ring_recs.get(own[f] or "") or recs.get(own[f] or "") or {}, shell_rooms, own[f] or "",
                                                         max(flanked[f]) if flanked.get(f) else None, stands[f]["reach"], lower.get(f), spans.get(f), face_leaf(row, f, hinge))} for f in faces},
                         "hinge": hinge, "shell": take(key, kit_stands, key in entrances) == TAKEN_SHELL}
+        gate = rock_sides.gate_of(edges_by_key.get(key) or {})
+        if gate:
+            answers[key]["gate"] = gate
         if ring_faces:
             view_frame = str(faces[ring_faces[0]].get("frame") or "")
             for f in faces if view_frame else ():
@@ -2633,15 +2643,15 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     clock.lap("land sides")
     result = verify(laid, world, edges, doc, ground)
     clock.lap("rules")
-    framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (folder, frames_to or out_dir), ground, memo, shell, reliefs)
+    shelled = {str(r) for name in ("rooms", "isles") for r in (shell or {}).get(name) or ()}
+    rock = {"rooms": sorted(shelled), "watery": sorted(rid for rid, r in (facts or {}).items() if r["watery"])}
+    framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (folder, frames_to or out_dir), ground, memo, shell, reliefs, rock)
     clock.lap("frames and storeys")
     result["failures"].setdefault("T10", []).extend(sf.laid_by_two(result, framed))
     sf.stood_open(result, framed, (shell or {}).get("open") or ())
     result["way_through"] = through
-    framed_in = {rid: fid for fid, f in (table.get("frames") or {}).items() for rid in f["rooms"]}
-    told = {rid: {"frame": framed_in.get(rid, ""), "watery": r["watery"], "sky": r["sky"]} for rid, r in (facts or {}).items()}
+    told = told_of(table, facts)
     gem_doors = [door for socket in way_records.sockets_of(world_io.surface_of(folder)) for door in way_records.gem_doors(socket)]
-    shelled = {str(r) for name in ("rooms", "isles") for r in (shell or {}).get(name) or ()}
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through,
                                                                     model_doors.Faces(table, gem_doors), world.get("mini_rooms"), shelled,
                                                                     plot_doorways(table.get("plots") or (), world["way_sides"]), world["building_laid"],
