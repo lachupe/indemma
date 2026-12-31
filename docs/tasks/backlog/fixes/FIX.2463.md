@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "House kit"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "28fba1eee5", "verdict": "land", "check": ["test_wall_owners.py"], "source": "<storage>/reviews-1230/review-2463-garden-path.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2463 — House walls stepping down Rivendell's garden path belong to no house
@@ -62,3 +63,14 @@ The hand wall_kit line gives the look and makes 105227 count as a building; the 
 ## Worker state 2026-12-31
 
 Branch fix/2463-garden-path-1231 @ 28fba1eee5 pushed, out for review (lead, House Kit New for 3 same-space sides, Reviews). Rule: bake/side_pieces/wall_owners.py. Not baked, not seen in the game. Separate and open: 105212 east, 28 m stepped wall with no house behind it.
+
+## Independent review 2026-12-31 · 28fba1eee5 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 28fba1eee5
+- verdict: land
+- check: test_wall_owners.py
+- source: <storage>/reviews-1230/review-2463-garden-path.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
