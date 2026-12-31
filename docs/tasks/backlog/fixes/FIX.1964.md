@@ -252,3 +252,7 @@ Pictures:
 ## Decision 2026-12-31
 
 The user, 2026-12-31: "Msas atays an option. Can we improve the flickering in other way?" So MSAA 4x stays a choice and the default stays Auto (SMAA). The other way: the plank doors (assets/house_parts/door-leaf*, tools/blender/house_parts.py door_leaf()) have slits of 3 to 5 mm right through between the boards; they show as dark dashes that come and go with the camera. Close them in the model.
+
+## Calmer without MSAA 2026-12-31
+
+Branch fix/1964-plank-slits-1231 @ aba9da3d1d: the grooves of Bree's door leaf are painted in its wood picture instead of cut, and the see-through slits of the house kit's plank leaves are closed. Door pixels that jump away and back in the same eight-step move at 123232: SMAA 138 to 18, MSAA 25 to 7. Gate passed, no bake, reviewed LAND (storage/topics/hardening-1230/review-1964.md). Waits for the user's yes before the hand-over.
