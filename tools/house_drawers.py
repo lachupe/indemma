@@ -94,7 +94,8 @@ class Baked:
         self.facts = value["layout/space_facts"]
         frames = objects[str(value["layout/frames"]["@"])]
         self.spaces, self.frame_of = frames["spaces"], frames["frame_of"]
-        self.ways = objects[str(value["layout/doors"]["@"])]["front_ways"]
+        doors = objects[str(value["layout/doors"]["@"])]
+        self.ways, self.side_doors = doors["front_ways"], doors["side_doors"]
         self.drawn_in = objects[str(value["layout/rects"]["@"])]["realised"]
         self.bree = self.read(os.path.join(kit, "bree_crowns.json"))["crowns"]
         self.fornost = self.read(os.path.join(kit, "fornost_crowns.json"))["crowns"]
@@ -445,38 +446,6 @@ def shares(rows):
         every = sum(counts.values()) or 1
         found[family] = {"old": 100.0 * counts[OLD] / every, "old_and_stays": 100.0 * (counts[OLD] + counts[STAYS]) / every}
     return found
-
-
-def rooms_on(rows):
-    found = {}
-    for family, drawers in FAMILIES.items():
-        for status in (OLD, STAYS):
-            rooms = {room for each in rows if each["drawer"] in drawers and DRAWERS[each["drawer"]][0] == status for room in each["rooms"]}
-            if rooms:
-                found["%s, %s" % (family, status)] = rooms
-    return found
-
-
-def spans(rooms):
-    runs = []
-    for number in sorted(map(int, rooms)):
-        if runs and runs[-1][1] == number - 1:
-            runs[-1][1] = number
-        else:
-            runs.append([number, number])
-    return " ".join("%d" % low if low == high else "%d-%d" % (low, high) for low, high in runs)
-
-
-def spanned(text):
-    ends = [(run.split("-")[0], run.split("-")[-1]) for run in text.split()]
-    return {str(number) for low, high in ends for number in range(int(low), int(high) + 1)}
-
-
-def risen(now, record):
-    known = spanned(record["map"])
-    held = {name: spanned(text) for name, text in record["rooms"].items()}
-    allowed = {name: rooms | held.get(name.replace(STAYS, OLD), set()) for name, rooms in held.items()}
-    return {name: sorted((rooms & known) - allowed.get(name, set()), key=int) for name, rooms in now.items() if (rooms & known) - allowed.get(name, set())}
 
 
 def roofed_off_kit(world):

@@ -1,0 +1,57 @@
+class_name OldKit
+extends RefCounted
+
+const LIST := "res://data/house_kit/old_kit_exceptions.json"
+const WALLS := "walls"
+const ROOFS := "roofs"
+const FRONTS := "fronts"
+const BUILT_ICONS: Array[String] = ["house", "hut", "tower", "dark_tower", "town", "village", "chapel"]
+
+static var refused: Dictionary[String, bool] = {}
+
+static func held(section: String) -> Dictionary:
+	return TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(LIST)), section)
+
+static func listed(room: String, drawer: String) -> bool:
+	var kinds := held("kinds")
+	return TypedRead.arr(TypedRead.dict(held("rooms"), room), "draws").any(
+		func(kind: String) -> bool: return TypedRead.text(TypedRead.dict(kinds, kind), "drawer") == drawer)
+
+static func shipped(catalogue: MapCatalogue) -> bool:
+	return catalogue != null and catalogue.loaded_from == MapCatalogue.PACKED
+
+static func stands(catalogue: MapCatalogue, rooms: Array, drawer: String) -> bool:
+	if not shipped(catalogue):
+		return true
+	var known := rooms.filter(func(room: String) -> bool: return catalogue.room_table.has(room))
+	if known.is_empty() or known.any(func(room: String) -> bool: return listed(room, drawer)):
+		return true
+	for room: String in known:
+		var key := room + ":" + drawer
+		if not refused.has(key):
+			refused[key] = true
+			push_error("room %s asks for the old %s and is not on the list of old places: nothing is drawn, it needs a plan or a whole model" % [room, drawer])
+	return false
+
+static func wall_stands(catalogue: MapCatalogue, edge: String, groups: Dictionary, meshes: Dictionary) -> bool:
+	if not shipped(catalogue):
+		return true
+	var rooms := Array(SidePieces.rooms_of(edge)).filter(func(room: String) -> bool: return not room.is_empty())
+	if rooms.any(func(room: String) -> bool: return listed(room, WALLS)):
+		return true
+	if not groups.is_empty() and groups.values().all(func(row: Array) -> bool: return free_standing(row, meshes)):
+		return true
+	return stands(catalogue, rooms, WALLS)
+
+static func free_standing(row: Array, meshes: Dictionary) -> bool:
+	var file := TypedRead.text(SideKitDraw.row_facts(row, meshes), "path").trim_prefix("res://assets/")
+	return TypedRead.arr(TypedRead.dict_of(JsonFile.fixed(LIST)), "left_out").any(func(start: String) -> bool: return file.begins_with(start))
+
+static func front_stands(catalogue: MapCatalogue, space: StringName) -> bool:
+	if not shipped(catalogue) or catalogue.layout == null:
+		return true
+	var record := catalogue.layout.space(space)
+	var rooms: Array = [str(catalogue.layout.front_way(space).get("to", ""))]
+	for key: String in ["claimed", "members"]:
+		rooms.append_array(TypedRead.arr(record, key).map(func(room: Variant) -> String: return str(room)))
+	return stands(catalogue, rooms, FRONTS)

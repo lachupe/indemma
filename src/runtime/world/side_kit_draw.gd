@@ -1363,6 +1363,9 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			node.add_child(holder)
 			made += Vector2i(holder.get_child_count(), holder.get_child_count())
 			continue
+		if not OldKit.wall_stands(catalogue, edge, TypedRead.dict(by_edge, edge), pieces.kit_meshes):
+			holder.free()
+			continue
 		var upper_rooms := upper_inside(edge_rooms, finishes) if kit_rooms.is_empty() else PackedStringArray()
 		if not upper_rooms.is_empty():
 			holder.set_meta(InsideOnly.META, upper_rooms)

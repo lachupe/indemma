@@ -16,6 +16,8 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 		var made := stored_house(root, catalogue, overlay, record, entrance, design_name, unturn)
 		if made != null:
 			return made
+	if not OldKit.stands(catalogue, [entrance], OldKit.FRONTS):
+		return wall_kit_node(root, record, unturn, "nothing, the legend's home %s has no plan")
 	if garden_home(record):
 		return garden_house(root, catalogue, overlay, record, entrance, unturn)
 	return wall_kit_house(root, catalogue, overlay, record, entrance, unturn)
@@ -187,6 +189,7 @@ static func wall_kit_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOv
 		MaterialLibrary.keep_under(house)
 		return house
 	var roof := MapRoof.new()
+	roof.old_drawer = OldKit.FRONTS
 	roof.transform = unturn
 	roof.map_catalogue = catalogue
 	roof.map_overlay = overlay

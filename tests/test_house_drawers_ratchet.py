@@ -1,7 +1,9 @@
 # reads: world
 import json
 import os
+import subprocess
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -9,11 +11,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
 import house_drawers  # noqa: E402
+import old_kit  # noqa: E402
 
 from tests.old_bake_support import needs_bake  # noqa: E402
 from tools.house_lab import elven_roofs  # noqa: E402
 
-RECORD = os.path.join(ROOT, "tests", "house_drawers_ratchet.json")
 EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")
 
 
@@ -28,12 +30,14 @@ class HouseDrawersRatchet(unittest.TestCase):
         cls.world = house_drawers.Baked()
         cls.rows = house_drawers.census(cls.world)
         cls.made = elven_roofs.build(world=cls.world)
-        with open(RECORD, encoding="utf-8") as handle:
-            cls.record = json.load(handle)
+        cls.now, _ = old_kit.census(ROOT)
+        cls.listed = old_kit.listed_in(ROOT)
 
-    def test_no_known_room_comes_to_an_old_drawer(self):
-        self.assertEqual(house_drawers.risen(house_drawers.rooms_on(self.rows), self.record), {},
-                         "these rooms were not on an old drawer when the record was written; the kit takes new houses")
+    def test_no_place_is_drawn_old_that_is_not_on_the_list(self):
+        self.assertEqual(old_kit.grown(self.now, self.listed), {}, "a new or changed building needs a plan or a whole model, never an old drawer (ADR 0616)")
+
+    def test_every_place_on_the_list_is_still_drawn_old(self):
+        self.assertEqual(old_kit.outdated(self.now, self.listed), [], "converted places leave the list: python3 tools/old_kit.py --write")
 
     def test_what_stays_says_why(self):
         for each in self.rows:
@@ -180,31 +184,72 @@ class HouseDrawersRules(unittest.TestCase):
         self.assertTrue(house_drawers.drawn(dict(plain, capped=[True, False])))
         self.assertTrue(house_drawers.drawn(dict(plain, roof={"house": {"model": "m"}})))
 
-    def test_a_known_room_never_comes_back_and_a_new_one_may(self):
-        record = {"map": "1-9 12", "rooms": {"roofs, old": "1-3", "roofs, stays": "5"}}
-        self.assertEqual(house_drawers.risen({"roofs, old": {"1", "3", "10"}}, record), {})
-        self.assertEqual(house_drawers.risen({"roofs, old": {"1", "4"}}, record), {"roofs, old": ["4"]})
-        self.assertEqual(house_drawers.risen({"roofs, old": {"5"}}, record), {"roofs, old": ["5"]})
-        self.assertEqual(house_drawers.risen({"roofs, stays": {"2", "5"}}, record), {})
-        self.assertEqual(house_drawers.risen({"ways in, old": {"12"}}, record), {"ways in, old": ["12"]})
-        self.assertEqual(house_drawers.spans({"3", "1", "2", "12"}), "1-3 12")
+    def test_a_place_leaves_the_list_and_never_joins_it(self):
+        row = {"group": "houses", "draws": ["house_walls", "roof_older"]}
+        listed = {"1": row, "2": {"group": "forts", "draws": ["roof_stays"]}}
+        self.assertEqual(old_kit.grown({"1": row}, listed), {})
+        self.assertEqual(old_kit.outdated({"1": row}, listed), ["2"])
+        self.assertEqual(old_kit.grown({"3": row}, listed), {"3": ["house_walls", "roof_older"]})
+        self.assertEqual(old_kit.grown({"1": dict(row, draws=["stone_walls"])}, listed), {}, "another panel on the same wall is the same exception")
+        self.assertEqual(old_kit.grown({"1": dict(row, draws=["house_walls", "icon_code"])}, listed), {"1": ["icon_code"]})
+        self.assertEqual(old_kit.grown({"2": {"group": "forts", "draws": ["roof_older"]}}, listed), {"2": ["roof_older"]})
+        self.assertEqual(old_kit.grown({"1": dict(row, draws=["house_walls", "roof_stays"])}, listed), {})
 
+    def test_the_command_writes_less_and_refuses_more(self):
+        rows = {str(room): {"group": "houses", "draws": ["house_walls"]} for room in (1, 2, 10)}
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, old_kit.LIST)
+            os.makedirs(os.path.dirname(path))
 
-def lower():
-    with open(RECORD, encoding="utf-8") as handle:
-        record = json.load(handle)
-    world = house_drawers.Baked()
-    now = house_drawers.rooms_on(house_drawers.census(world))
-    if house_drawers.risen(now, record):
-        raise SystemExit("risen, not written: %s" % house_drawers.risen(now, record))
-    record["map"] = house_drawers.spans(world.rooms)
-    record["rooms"] = {name: house_drawers.spans(rooms) for name, rooms in now.items()}
-    with open(RECORD, "w", encoding="utf-8") as handle:
-        handle.write(json.dumps(record, indent=1) + "\n")
+            def after(now, listed):
+                with open(path, "w", encoding="utf-8") as handle:
+                    handle.write(old_kit.text(listed))
+                with patch.object(old_kit, "ROOT", root), patch.object(old_kit, "census", return_value=(now, None)), \
+                        patch.object(old_kit, "report", return_value=""), patch.object(sys, "argv", ["old_kit.py", "--write"]), patch("builtins.print"):
+                    old_kit.main()
+                return old_kit.listed_in(root)
+
+            fewer = {"10": rows["10"]}
+            self.assertEqual(after(fewer, rows), fewer)
+            with self.assertRaises(SystemExit):
+                after(rows, fewer)
+            self.assertEqual(old_kit.listed_in(root), fewer)
+
+    def test_the_list_holds_room_numbers_known_kinds_and_known_groups_only(self):
+        with open(os.path.join(ROOT, old_kit.LIST), encoding="utf-8") as handle:
+            held = handle.read()
+        rooms = json.loads(held)["rooms"]
+        self.assertEqual(held, old_kit.text(rooms))
+        for room, row in rooms.items():
+            self.assertTrue(room.isdigit(), room)
+            self.assertEqual(set(row), {"group", "draws"}, room)
+            self.assertIn(row["group"], old_kit.GROUPS)
+            self.assertTrue(row["draws"] and set(row["draws"]) <= set(old_kit.KINDS), room)
+
+    def test_this_branch_adds_no_place_by_hand(self):
+        def git(*args):
+            return subprocess.run(["git", "-C", ROOT, *args], capture_output=True, text=True, check=False)
+
+        base = git("merge-base", "HEAD", "origin/main").stdout.strip()
+        held = git("show", "%s:%s" % (base, old_kit.LIST.replace(os.sep, "/"))) if base else None
+        if held is None or held.returncode:
+            self.skipTest("main holds no list yet")
+        self.assertEqual(old_kit.grown(old_kit.listed_in(ROOT), json.loads(held.stdout)["rooms"]), {})
+
+    def test_the_kind_of_a_wall_is_read_from_its_piece(self):
+        for file, kind in (("house_parts/bree/board-wall.glb", "house_walls"), ("house_parts/dwarven/hewn-wall.glb", "hewn_walls"),
+                           ("house_parts/dwarven/gate-cave-rock.glb", "cave_walls"), ("house_parts/dwarven/wall-band.glb", "dwarven_walls"),
+                           ("look/canvas/wall_half", "tent_walls"), ("wallkits/elven/wall.glb", "old_file_walls"), ("house_parts/bree_line/hedge-a.glb", ""),
+                           ("house_parts/town_finish/black-rock-wall.glb", "smooth_rock_walls"), ("house_parts/town_finish/black-stone-wall.glb", "house_walls")):
+            with self.subTest(file=file):
+                self.assertEqual(old_kit.family(file), kind)
+
+    def test_the_rooms_of_an_edge(self):
+        for edge, rooms in (("1:north|2:south", ["1", "2"]), ("1:east|", ["1"]), ("rest:1:north|2:south", ["1", "2"]), ("steps:1:up|2:down", ["1", "2"]),
+                            ("rest:north/12", ["12"]), ("lip:a/12#3", ["12"])):
+            with self.subTest(edge=edge):
+                self.assertEqual(old_kit.rooms_of(edge), rooms)
 
 
 if __name__ == "__main__":
-    if "--lower-ratchet" in sys.argv:
-        lower()
-    else:
-        unittest.main()
+    unittest.main()
