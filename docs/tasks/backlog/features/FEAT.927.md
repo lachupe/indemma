@@ -34,7 +34,16 @@ Capture rooms: 972, 973, 9546, 9547, 117736, 118124, 118125
 - Each home follows the words of its room; what the words do not say is marked as our choice.
 - No older wall kit or roof draws beside the new one, every way stays as it was, and the walk from each way to the middle is clear.
 - The approved grass outside of the smial stays.
-- Nothing here needs a bake; what does is listed for a later planned one.
+- What needs a bake goes in together with that bake (see "Bake and branches").
+
+## Bake and branches
+
+- The furniture (973, 4750, 2044, 14358, 1389, 8558, 120206, 10991, 113070) and the whole of 9547 need the bake steps 8t (props), people and world, and one
+  refresh of the found layer (`tools/found_refresh.sh`, for the roof of 9547) before the gate and the bake. The refresh may wake more steps; not measured.
+- They go in together with that bake, the plans included: without it 973 and 4750 have chimneys over no hearth and 9547 is a closed house over an open room.
+- Branches: `feat/first-homes-1231` (the house of 973) and, on top of it, `feat/first-homes-baked-1231` (all of the above, and the place of stoves and
+  hearths under their chimneys). The second holds the first. The smial (118124, 118125) is a separate branch of another worker and keeps this ticket open.
+- After the bake: tests/test_whole_houses.py without skips for 9547, and tests/whole_house_smoke.gd (`check_fire_under_chimney`).
 
 ## Validation
 
