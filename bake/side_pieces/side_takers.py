@@ -16,7 +16,8 @@ The rule, one for every taker of this kind:
                other is laid by the side pass as its course with nothing inside the spans (side_small.off_spans()), the spans counting as
                closed for the gap rule (`wall_extra`).
   yard()       the course of such a line: a built line of the side's own family (yard_kind(): its fence, hedge or wall; a wood's hedge, a
-               rock's or a bank's drystone wall), end to end, no loose stretch of another kind in it. Bramble, boulders and a hillside's
+               rock's or a bank's drystone wall), end to end, no loose stretch of another kind in it; a side whose kind a hand line
+               states keeps that kind. Bramble, boulders and a hillside's
                bushes beside a house read as land one walks through; the Coordinator's reading of the landed pictures, 2026-12-02: 1327
                "two short fence pieces with the line passable on both sides", 1322 "scattered bushes and a tree". The user: "it will take
                enough to make it visibly obvious that you cannot pass there".
