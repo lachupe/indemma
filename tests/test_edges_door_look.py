@@ -26,7 +26,8 @@ def leaf(given):
 
 
 class TheFoundDoorOfATimberFramedStoneWall(unittest.TestCase):
-    TIMBERED = ("old_stone", "old_stone_blind", "old_stone_ruined")
+    TIMBERED = ("old_stone", "old_stone_blind", "old_stone_ruined", "tharbad_house", "tharbad_town",
+                "fornost_house", "fornost_blind", "fornost_mended", "fornost_ruined")
 
     def of(self, kit, secret=True, **door):
         return door_look.of(facts(dict({"secret": secret}, **door), side_kind="stone", kit=dict(KIT, kit=kit), built_kit=dict(KIT, kit=kit)))
