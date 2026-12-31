@@ -6,6 +6,7 @@ import re
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
@@ -28,10 +29,14 @@ WOOD = r"wood|plank|board|log"
 SAYS = {
     "wall_material": {"plank": WOOD, "log": r"\blog", "stone": r"stone", "plaster": r"plaster|daub"}, "lining_material": {"plank": WOOD, "log": WOOD, "stone": r"stone", "plaster": r"plaster|daub"},
     "roof_cover": {"thatch": r"thatch|straw", "shingle": r"shingle", "slate": r"slate", "tile": r"tile"}, "roof_ends": {"gable": r"peaked|gable"}, "roof_form": {"low": r"\blow\b"},
-    "wall_colour": r"white|grey|brown|paint", "lining_colour": r"white|grey|brown|paint", "wall_pattern": r"plank|board|log|post|beam", "tall": r"small|low|high|large|claustrophobic",
-    "state": r"kept|clean|tidy|neat|comfortabl|worn|old|sagging|crumbled|disrepair|chewed", "hearth": r"fireplace|hearth|chimney", "shelves": r"shel(f|ves)|cabinet|pantry", "beams": r"beam",
-    "body": r"small|length|narrow|tiny", "door": r"door", "shutters": r"shutter|simple|sparse", "roof_broken": r"roof.*damaged|hole",
+    "wall_colour": r"white|grey|brown|paint|\bred\b", "lining_colour": r"white|grey|brown|paint", "wall_pattern": r"plank|board|log|post|beam", "tall": r"small|low|high|large|claustrophobic",
+    "state": r"kept|clean|tidy|neat|comfortabl|worn|\bold\b|sagging|crumbled|disrepair|chewed|\bdirty\b|\brot(ted)?\b|abandoned|run-down|dilapidated|\bdecay\b|\bdusty\b|\bcracks\b|\bcracked\b",
+    "hearth": r"fireplace|hearth|chimney", "shelves": r"shel(f|ves)|cabinet|pantry", "beams": r"\bbeams?\b|\brafters\b|\broof timbers\b",
+    "body": r"\bsmall\b|\blength\b|\bnarrow\b|\btiny\b|\blittle\b", "door": r"door", "shutters": r"shutter|simple|sparse", "roof_broken": r"roof.*damaged|\bholes?\b",
 }
+COUNT_OF = {"no": 0, "a": 1, "one": 1, "two": 2, "three": 3, "four": 4}
+WINDOWS_COUNTED = re.compile(r"\b(no|a|one|two|three|four)\b(?: small| large| narrow| little| round)? windows?\b")
+ROOM_OWNER, NOBODY_BESIDE = 1, ["8558"]
 
 
 def boxes(rows: list[dict], parts: set[str]) -> list[tuple]:
@@ -90,11 +95,20 @@ class Refusals(unittest.TestCase):
         rooms = {room: {"rooms": {room: []}} for room in whole_plan.forms()}
         rooms[self.ROOM]["rooms"]["a stranger"] = []
         with self.assertRaisesRegex(whole_houses.NoHouse, "a stranger"):
-            whole_houses.Site(rooms, [])
+            whole_houses.Site(rooms, [], {})
 
     def test_a_leaf_in_a_doorway_said_to_be_empty_is_refused(self):
         with self.assertRaisesRegex(whole_plan.NoPlan, "nothing hangs"):
             whole_plan.door_rows({"door": {"is": "empty"}}, "north", whole_plan.Way("north", 0.0, 2.0, 2.7, leaf=True), 8.0)
+
+    def test_a_stair_outside_the_walls_of_the_house_is_refused(self):
+        plan = {"inside": [2.0, 2.0, 3.0, 2.0], "size": [1.0, 1.0]}
+        offsets = [-1.0, -0.5, 1.0, 0.5]
+        held = {"at": [0.0, 2.0], "footprint_off": offsets, "opening_off": offsets}
+        whole_houses.ends_held(self.ROOM, plan, {"down": held})
+        for moved in ({"at": [0.0, -2.0]}, {"footprint_off": [-1.0, -0.5, 1.0, 1.5]}, {"opening_off": [-2.5, -0.5, 1.0, 0.5]}):
+            with self.subTest(moved=moved), self.assertRaisesRegex(whole_houses.NoHouse, "inside the walls"):
+                whole_houses.ends_held(self.ROOM, plan, {"down": held | moved})
 
     def test_a_window_that_would_tell_of_a_way_kept_back_is_refused(self):
         body = whole_plan.Body(8.0, 8.0, 8.0, 8.0)
@@ -111,6 +125,8 @@ class WholeHouses(unittest.TestCase):
         cls.sides = list(way_records.read_sides(way_records.path_in(laid_town.WORLD)).values())
         cls.world = house_drawers.Baked(str(laid_town.WORLD.parents[1]))
         cls.frames = cls.world.plain_frames
+        tables = house_drawers.game_file.read_file(str(laid_town.WORLD / "layout.var"))["tables"]
+        cls.spaces = house_drawers.dict_rows(tables["fields"], {"layout/space_grounds"})["layout/space_grounds"]["value"]
 
     def test_the_stored_houses_are_what_the_baked_world_and_the_words_ask_for(self):
         self.assertEqual(whole_houses.stale(whole_houses.from_bake().files()), [], "python3 -m tools.house_lab.whole_houses")
@@ -134,6 +150,36 @@ class WholeHouses(unittest.TestCase):
                     says = says if isinstance(says, str) else choice["is"] if name == "kind" else says.get(choice["is"]) if isinstance(choice["is"], str) else None
                     if says:
                         self.assertRegex(where["words"].replace("farm house", "farmhouse"), says)
+
+    def test_a_form_s_own_count_of_windows_is_the_count_its_words_state(self):
+        for room, form in whole_plan.forms().items():
+            if "windows" not in form:
+                continue
+            with self.subTest(room=room):
+                words = form["windows"].get("words", "")
+                self.assertTrue(self.quoted(room, words))
+                said = WINDOWS_COUNTED.search(words)
+                self.assertIsNotNone(said, words)
+                self.assertEqual(sum(form["windows"]["is"].values()), COUNT_OF[said[1]])
+
+    def test_the_homes_made_smaller_are_all_made_smaller_alike(self):
+        kinds = whole_plan.rule("windows")["kinds"]
+        homes = [form for form in whole_plan.forms().values() if "body" in form and form["kind"]["is"] in kinds and form.get("windows", {}).get("is") != {}]
+        self.assertGreater(len(homes), 1)
+        self.assertEqual(len({(json.dumps(form["body"]["is"], sort_keys=True), form["body"].get("ours")) for form in homes}), 1)
+
+    def test_the_land_beside_every_small_house_is_in_the_baked_rim(self):
+        small = [row for row in self.rows if self.plans[row["rooms"][0]].get("small")]
+        self.assertGreater(len(small), 1)
+        nobody = []
+        for row in small:
+            rim = self.spaces[row["frame"]].get("rim", {})
+            beside = [str(name) for cell in rim.values() for kind, name in cell["o"] if kind == ROOM_OWNER]
+            if not beside:
+                nobody.append(row["rooms"][0])
+            with self.subTest(room=row["rooms"][0]):
+                self.assertTrue(all(name in self.world.rooms for name in beside))
+        self.assertEqual(nobody, NOBODY_BESIDE)
 
     def test_what_a_form_leaves_out_is_said_with_its_reason(self):
         for room, form in whole_plan.forms().items():
@@ -257,7 +303,8 @@ class WholeHouses(unittest.TestCase):
             for side in SIDES:
                 rows = side_rows(plan, side)
                 eaves = SIDES[side][0] == (0 if plan_ridge(form, room, self.sides) == "x" else 1)
-                count = 0 if side in held | shared or "body" in form or form["kind"]["is"] not in asked["kinds"] else asked["under the eaves" if eaves else "gable end"]
+                usual = asked["under the eaves" if eaves else "gable end"] if form["kind"]["is"] in asked["kinds"] else 0
+                count = 0 if side in held | shared else form["windows"]["is"].get(side, 0) if "windows" in form else usual
                 with self.subTest(room=room, side=side):
                     self.assertEqual(len(windows_of(rows, side)), count)
                     if not any(way.side == side for way in shown) and count:
@@ -307,6 +354,17 @@ class WholeHouses(unittest.TestCase):
         with self.assertRaisesRegex(whole_houses.NoHouse, "windows"):
             whole_houses.same_house(row["rooms"][0], self.plans[row["rooms"][0]], drawn)
 
+    def test_a_ridge_that_turns_between_land_and_inside_is_refused(self):
+        row = self.rows[0]
+        room, space = row["rooms"][0], row["frame"]
+        site = whole_houses.from_bake()
+        shown, kept = whole_houses.ways_of(self.sides, room)
+        turned = "west" if (shown or kept)[0].side in ("north", "south") else "north"
+        along = mock.patch.dict(whole_plan.forms()[room], {"ridge": {"is": "along the door"}})
+        home = mock.patch.object(outer_crowns, "kit_plans", return_value={space: {"door_side": turned}})
+        with along, home, self.assertRaisesRegex(whole_houses.NoHouse, "ridge"):
+            site.same_ridge(room, space)
+
     def test_the_way_and_the_leaf_stay_those_of_the_home_the_bake_read(self):
         homes = outer_crowns.kit_plans(str(ROOT))
         self.assertEqual(set(self.outsides), {row["frame"] for row in self.rows})
@@ -328,7 +386,7 @@ class WholeHouses(unittest.TestCase):
     def test_the_house_is_made_of_the_kit_s_textured_materials(self):
         materials = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_text(encoding="utf-8"))["materials"]
         textured = {name for name, row in materials.items() if "layer" in row or "picture" in row}
-        for name, rows in [(room, plan["placements"] + plan["miniature_ground"] + plan.get("yard", [])) for room, plan in self.plans.items()] + [(space, row["placements"]) for space, row in self.outsides.items()]:
+        for name, rows in [(room, plan["placements"] + plan["miniature_ground"]) for room, plan in self.plans.items()] + [(space, row["placements"]) for space, row in self.outsides.items()]:
             with self.subTest(name=name):
                 self.assertEqual({row["material"] for row in rows if "material" in row} - textured - {GLASS}, set())
 

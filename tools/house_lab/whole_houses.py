@@ -58,6 +58,15 @@ def ways_of(sides: list[dict], room: str) -> tuple[list[Way], list[Way]]:
     return found
 
 
+def ends_held(room: str, plan: dict, ends: dict) -> None:
+    west, east, north, south = plan["inside"]
+    frame = way_records.RoomFrame((0.0, 0.0), plan["size"])
+    for way, end in ends.items():
+        for x0, y0, x1, y1 in filter(None, (way_records.piece_box(way, end, frame), way_records.hole_box(end, frame))):
+            if x0 < -west or x1 > east or y0 < -south or y1 > north:
+                raise NoHouse(f"{room}: the stair or climb {way} does not stand inside the walls of its house")
+
+
 def touching(rooms: dict, room: str) -> tuple[str, ...]:
     x, y, wide, deep = rooms[room][:4]
     found = []
@@ -69,8 +78,8 @@ def touching(rooms: dict, room: str) -> tuple[str, ...]:
 
 
 class Site:
-    def __init__(self, frames: dict, sides: list[dict]) -> None:
-        self.frames, self.sides = frames, sides
+    def __init__(self, frames: dict, sides: list[dict], ends: dict) -> None:
+        self.frames, self.sides, self.ends = frames, sides, ends
         self.frame = {room: frame_of(frames, room) for room in whole_plan.forms()}
         for space in sorted(set(self.frame.values())):
             strangers = sorted(set(frames[space]["rooms"]) - set(self.frame))
@@ -87,7 +96,9 @@ class Site:
         shown, kept = ways_of(self.sides, room)
         if not shown and not kept:
             raise NoHouse(f"{room} has no doorway")
-        return whole_plan.inside(room, self.size(room), shown, kept, touching(self.rooms(room), room))
+        plan = whole_plan.inside(room, self.size(room), shown, kept, touching(self.rooms(room), room))
+        ends_held(room, plan, self.ends.get(room, {}))
+        return plan
 
     def outside(self, space: str) -> dict:
         members = sorted((room for room in self.frame if self.frame[room] == space), key=lambda room: self.rooms(room)[room][0])
@@ -97,13 +108,21 @@ class Site:
         made = whole_plan.outside(home, [Seen(room, self.size(room)) for room in members])
         return {"schema": OUTSIDE_SCHEMA, "rooms": members, "key": made["key"], "old": made["old"], "placements": made["placements"]}
 
+    def same_ridge(self, room: str, space: str) -> None:
+        shown, kept = ways_of(self.sides, room)
+        door = outer_crowns.kit_plans(str(ROOT))[space]["door_side"]
+        inside, outside = (whole_plan.ridge_of(whole_plan.forms()[room], front) for front in ((shown or kept)[0].side, door))
+        if inside != outside:
+            raise NoHouse(f"{room} is not one house: its ridge runs along {inside} inside, {outside} on the land")
+
     def files(self) -> dict[Path, str]:
         forms = whole_plan.forms()
         plans = {room: self.inside(room) for room in forms}
         outsides = {space: self.outside(space) for space in sorted(set(self.frame.values()))}
-        for drawn in outsides.values():
+        for space, drawn in outsides.items():
             for room in drawn["rooms"]:
                 same_house(room, plans[room], drawn)
+                self.same_ridge(room, space)
         rows = [{"rooms": [room], "key": form["key"], "frame": self.frame[room], "design": room} for room, form in forms.items()]
         names = {space: "-".join(drawn["rooms"]) for space, drawn in outsides.items()}
         made = {OUT: listed({"schema": SCHEMA, "houses": rows, "outsides": names})}
@@ -145,7 +164,7 @@ def outsides() -> dict[str, dict]:
 
 
 def from_bake() -> Site:
-    return Site(laid_town.baked("edges.json.gz")["frames"], list(way_records.read_sides(way_records.path_in(laid_town.WORLD)).values()))
+    return Site(laid_town.baked("edges.json.gz")["frames"], list(way_records.read_sides(way_records.path_in(laid_town.WORLD)).values()), laid_town.baked("ways.json.gz")["ends"])
 
 
 def standing() -> list[Path]:

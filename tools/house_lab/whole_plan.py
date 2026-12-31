@@ -28,7 +28,6 @@ POST_WIDE = float(P.COUNTRY_HOUSE.corner)
 APART = 0.32
 LOG_HIGH, LOG_THICK, LOG_LAP = 0.5, 0.56, 1.0
 LOG_BACK, LOG_BACK_INSIDE = 0.27, 0.33
-YARD, YARD_TOP = 0.08, 0.05
 TIMBER, IRON = "timber", "rust_iron"
 FRONTS = {"along the door": lambda side: "x" if side in ("north", "south") else "z", "through the door": lambda side: "z" if side in ("north", "south") else "x"}
 
@@ -106,7 +105,11 @@ def span_of(way: Way) -> float:
 def windows_on(form: dict, side: str, front: str, touch: tuple[str, ...]) -> int:
     """How many windows a wall has, by the one rule for every house: neither a doorway nor a way kept back has a say in it."""
     asked = rule("windows")
-    if choice(form, "kind") not in asked["kinds"] or "body" in form or side in (*touch, choice(form, "hearth"), choice(form, "shelves")):
+    if side in (*touch, choice(form, "hearth"), choice(form, "shelves")):
+        return 0
+    if "windows" in form:
+        return form["windows"]["is"].get(side, 0)
+    if choice(form, "kind") not in asked["kinds"]:
         return 0
     return asked["under the eaves" if SIDES[side][0] != ridge_of(form, front) else "gable end"]
 
@@ -340,14 +343,6 @@ def beams(form: dict, body: Body, tall: float) -> list[dict]:
              "size": [round(body.size[1] - 2 * WALL, 4), 0.32, 0.32], "yaw": 90.0, "pitch": 0.0, "material": TIMBER} for i in range(count)]
 
 
-def yard(form: dict, body: Body, size: tuple[float, float]) -> list[dict]:
-    west, east, north, south = (size[0] * CELL / 2,) * 2 + (size[1] * CELL / 2,) * 2
-    strips = {"west": (-west, -body.west, -north, south), "east": (body.east, east, -north, south), "north": (-body.west, body.east, -north, -body.north), "south": (-body.west, body.east, body.south, south)}
-    return [{"key": f"yard/{side}", "part": "yard", "shape": "box", "role": "detail", "layer": "floor", "origin": [round((x0 + x1) / 2, 4), round(YARD_TOP - YARD / 2, 4), round((z0 + z1) / 2, 4)],
-             "size": [round(x1 - x0, 4), YARD, round(z1 - z0, 4)], "yaw": 0.0, "pitch": 0.0, "material": choice(form, "yard"), "ground": True}
-            for side, (x0, x1, z0, z1) in strips.items() if x1 - x0 > 0.05 and z1 - z0 > 0.05]
-
-
 def seated(ground: dict[str, list[dict]], ways: list[Way]) -> tuple[list[dict], dict[str, dict]]:
     rows, sides = [], {}
     for side, held in ground.items():
@@ -375,7 +370,7 @@ def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way
     if "shelves" in form:
         found["shelves"] = form["shelves"]["is"]
     if not whole:
-        found["yard"] = yard(form, body, size)
+        found["small"] = True
     if kept:
         found["doors"] = []
         for way in kept:
