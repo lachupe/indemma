@@ -13,6 +13,7 @@ var display: String = ""
 var wanted: Array[String] = []
 var outsides: Array[String] = []
 var levels := Vector2i.ZERO
+var looks_up: bool = false
 var body_room: String = ""
 var roofs: Dictionary[String, MapRoof] = {}
 var masses: Array[Node3D] = []
@@ -696,22 +697,30 @@ func follow(current: String) -> void:
 		return
 	var layout: MapLayout = catalogue.layout
 	var entrance: int = int(record.get("front_level", 0))
-	var shown: Vector2i = StoreyRead.shown_storeys(layout, space, current) + Vector2i.ONE * entrance
+	var sight: StoreyRead.Sight = window.sight if window != null and window.sight != null and window.sight.body == current else StoreyRead.Sight.new(current)
+	var shown: Vector2i = StoreyRead.shown_storeys(layout, space, current, sight.up) + Vector2i.ONE * entrance
 	body_room = current if catalogue.room_table.has(current) and layout.space_of(current) == space else ""
-	if shown == levels and _followed and not covers_changed():
+	if shown == levels and (sight.up == looks_up or shown.x == shown.y) and _followed and not covers_changed():
 		stand_over_body()
 		return
 	_followed = true
 	levels = shown
+	looks_up = sight.up
 	wanted.clear()
 	for level: int in range(shown.x, shown.y + 1):
-		wanted.append_array(SpaceRead.members_at(layout, space, level))
+		for room: String in SpaceRead.members_at(layout, space, level):
+			if not looks_up or sight.shows(layout, room):
+				wanted.append(room)
 	want_drawn()
 	lids_waiting.clear()
 	for id: String in wanted + outsides:
 		var key: String = lid_key(id)
-		if not key.is_empty() and not lids_waiting.has(key):
-			lids_waiting[key] = id
+		if key.is_empty() or lids_waiting.has(key):
+			continue
+		lids_waiting[key] = id
+		if looks_up:
+			for wing: String in buildings.wings_of(key, levels.x, lid_level(key)):
+				lids_waiting[wing] = id
 	for key: String in roofs.keys():
 		if not lids_waiting.has(key):
 			drop_lid(key)
@@ -920,11 +929,10 @@ func drop_lid(key: String) -> void:
 	lid_known.erase(key)
 
 func stand_lid(key: String, made: HouseDraft = null) -> void:
-	var id: String = lids_waiting[key]
 	lids_waiting.erase(key)
 	if roofs.has(key):
 		drop_lid(key)
-	add_lid_for(id, made)
+	add_lid(key, made)
 
 func take_over(old: LocalSpaceRoot) -> void:
 	for key: String in old.roofs.keys():
@@ -955,11 +963,28 @@ func clear_covered() -> void:
 			stand_lid(key)
 
 func lid_cluster(key: String) -> Dictionary:
-	var cluster: Dictionary = BuildingIndex.on_level(buildings.building(key), levels.y, levels.y, catalogue.layout, lids_seen())
+	var level: int = lid_level(key)
+	var cluster: Dictionary = BuildingIndex.on_level(buildings.building(key), level, levels.y if looks_up else level, catalogue.layout, lids_seen())
 	return {} if BridgeModel.roofs_itself(catalogue, TypedRead.arr(cluster, "rooms")) else cluster
 
+func lid_level(key: String) -> int:
+	if not looks_up:
+		return levels.y
+	var seen := lids_seen()
+	var cluster := buildings.building(key)
+	var rooms := TypedRead.arr(cluster, "rooms")
+	var cells := TypedRead.arr(cluster, "cells")
+	var highest: int = levels.x - 1
+	for i: int in cells.size():
+		var storey: int = (cells[i] as Vector3i).z
+		if storey > highest and storey <= levels.y and (seen == null or seen.shows(catalogue.layout, str(rooms[i]))):
+			highest = storey
+	return highest if highest >= levels.x else levels.y
+
 func add_lid_for(id: String, made: HouseDraft = null) -> void:
-	var key: String = lid_key(id)
+	add_lid(lid_key(id), made)
+
+func add_lid(key: String, made: HouseDraft = null) -> void:
 	if key.is_empty():
 		return
 	if not roofs.has(key):

@@ -218,7 +218,7 @@ func check_raised_bank(map: MapCatalogue) -> void:
 	var entry := TypedRead.dict(map.layout.space(&"town"), "entry")
 	entry["hillside"] = {"storey": 0}
 	var cut_key := InstanceSurround.key_of(map, window, &"town", 0)
-	window.hillside_top = window.hillside_above(HIGH)
+	window.look_from(HIGH)
 	var full_key := InstanceSurround.key_of(map, window, &"town", 0)
 	check(full_key != cut_key, "The view up the hillside must not reuse a cut terrain mesh")
 	var state := InstanceSurround.gather_begin(map, null, window, &"town", 0, full_key)
@@ -228,7 +228,7 @@ func check_raised_bank(map: MapCatalogue) -> void:
 	var raised := FrameLand.drawn_heights(land, &"town", Vector3i.ZERO, shown)
 	check(is_equal_approx(raised[0], Grid.LEVEL_HEIGHT), "The raised bank stays under the drawn path")
 	check_eq(InstanceSurround.land_level(window, &"another", 0), 0, "Preparing another frame uses its own storey")
-	window.hillside_top = Vector3i.MIN.z
+	window.eyes_top = Vector3i.MIN.z
 	var cut := FrameLand.drawn_heights(land, &"town", Vector3i.ZERO, InstanceSurround.land_level(window, &"town", 0))
 	check(is_equal_approx(cut[0], FrameLandFile.CUT_RISE), "Cutaway still cuts the raised bank")
 	window.free()

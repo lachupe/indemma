@@ -11740,13 +11740,18 @@
    "state": "settled"
   },
   {
-   "id": "window.raised_deck",
-   "sees": "whether a deck a storey over the room it spans is drawn while the body is on a lower storey: through the character's eyes a deck under the open sky, over a room drawn with the body, stands overhead; no other room of that storey, and in no other view (the arch over Rivendell's High Garden, missing from below; FIX.2457)",
+   "id": "window.storeys_above",
+   "sees": "which storeys over the body's are drawn: through the character's eyes, with the body in the open or under a roof, every storey of the place that stands above, the upper rooms of the small buildings on the land with it, each building roofed on every storey that is open to the sky; no room under rock over the body's storey, nothing above a body under rock or in a cellar, and none in the views from outside, which are cut at the body's storey (a stair of Rivendell that went up into nothing; FIX.2462, FIX.2457)",
    "stage": "game runtime",
-   "owner": "src/shared/map/storey_read.gd:raised_deck",
+   "owner": "src/runtime/world/map_window.gd:look_from",
    "record": "",
    "readers": [
-    "src/runtime/world/map_window.gd:on_drawn_storey"
+    "src/shared/map/storey_read.gd:Sight",
+    "src/runtime/world/map_window.gd:levels_drawn",
+    "src/runtime/world/side_draw.gd:follow_body",
+    "src/runtime/world/local_space_root.gd:follow",
+    "src/runtime/world/window_roofs.gd:keys_wanted",
+    "src/runtime/map/building_index.gd:Seen"
    ],
    "mirrors": [],
    "forbid": [
@@ -11755,17 +11760,16 @@
      "paths": [
       "src/runtime/world/*.gd"
      ],
-     "allow": [
-      "src/runtime/world/map_window.gd"
-     ],
+     "allow": [],
      "known": []
     }
    ],
    "guards": [
-    "tests/raised_deck_smoke.gd"
+    "tests/storeys_above_smoke.gd",
+    "tests/storeys_above_map_smoke.gd"
    ],
-   "drawn_check": "tests/raised_deck_smoke.gd in_the_game() (every such deck of the map stands overhead through the eyes under it, and is gone in the views from outside)",
-   "ticket": "FIX.2457",
+   "drawn_check": "tests/storeys_above_map_smoke.gd (in_the_game(): every deck over a room stands overhead through the eyes and is gone in the views from outside; towers_from_outside(): the upper room of a small building stands with its roof; every_place(): the storey above and the roofs in every place of several storeys)",
+   "ticket": "FIX.2462",
    "state": "settled"
   },
   {

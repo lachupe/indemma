@@ -21,6 +21,7 @@ func planned(map_data: MapCatalogue, plans: Dictionary) -> Dictionary:
 	catalogue = map_data
 	planned_keys.clear()
 	planned_clusters.clear()
+	_storey_parts.clear()
 	var keys: Dictionary = TypedRead.dict(_held(), "keys")
 	var clusters: Dictionary = TypedRead.dict(_held(), "clusters")
 	var by_cluster: Dictionary[String, Dictionary] = {}
@@ -669,7 +670,56 @@ func building(key: String) -> Dictionary:
 	if planned_clusters.has(key):
 		return planned_clusters[key]
 	var held: Variant = TypedRead.dict(_held(), "clusters").get(key)
-	return held if held is Dictionary else {}
+	return held if held is Dictionary else storey_part(key)
+
+const STOREY_MARK: String = "@"
+var _storey_parts: Dictionary[String, Dictionary] = {}
+
+static func house_of(key: String) -> String:
+	return key.get_slice(STOREY_MARK, 0)
+
+static func is_wing(key: String) -> bool:
+	return key.contains(STOREY_MARK)
+
+static func wing_storey(key: String) -> int:
+	return key.get_slice(STOREY_MARK, 1).to_int()
+
+func wings_of(key: String, low: int, roof: int) -> Array[String]:
+	var found: Array[String] = []
+	var cluster := building(key)
+	if cluster.has("shared_lid"):
+		return found
+	var capped := TypedRead.arr(cluster, "capped")
+	var over := TypedRead.arr(cluster, "over")
+	var cells := TypedRead.arr(cluster, "cells")
+	for i: int in cells.size():
+		var storey: int = (cells[i] as Vector3i).z
+		var wing: String = key + STOREY_MARK + str(storey)
+		if storey < low or storey >= roof or found.has(wing):
+			continue
+		if i >= capped.size() or not TypedRead.flag_of(capped[i]) or (i < over.size() and not TypedRead.arr_of(over[i]).is_empty()):
+			found.append(wing)
+	return found
+
+func storey_part(key: String) -> Dictionary:
+	if not is_wing(key):
+		return {}
+	if not _storey_parts.has(key):
+		var whole := building(house_of(key))
+		var storey: int = wing_storey(key)
+		var under: Array[bool] = []
+		var over: Array = []
+		var held := TypedRead.arr(whole, "over")
+		var cells := TypedRead.arr(whole, "cells")
+		for i: int in cells.size():
+			under.append(true)
+			if (cells[i] as Vector3i).z == storey:
+				over.append(TypedRead.arr_of(held[i]) if i < held.size() else [])
+		var part := level_part(whole, storey, under)
+		if not part.is_empty() and over.any(func(rooms: Array) -> bool: return not rooms.is_empty()):
+			part = part.merged({"over": over})
+		_storey_parts[key] = part
+	return _storey_parts[key]
 
 static func hole(map_data: MapCatalogue, frame: StringName, cell: Vector3i) -> Dictionary:
 	if map_data == null or map_data.layout == null:
@@ -739,22 +789,20 @@ class Seen extends RefCounted:
 	var top: int
 	var body: String
 	var map: MapCatalogue
+	var sight: StoreyRead.Sight
 
-	func _init(highest: int, room: String, known_by: MapCatalogue = null) -> void:
+	func _init(highest: int, room: String, known_by: MapCatalogue = null, seen_by: StoreyRead.Sight = null) -> void:
 		top = highest
 		body = room
 		map = known_by
+		sight = seen_by if seen_by != null and seen_by.body == room else StoreyRead.Sight.new(room)
 
 	func shows(layout: MapLayout, room: String) -> bool:
 		if map != null and map.discovering() and not map.drawn(room) and not BuildingIndex.outside_stands(map, room):
 			return false
 		if layout.frame_of(room) != layout.frame_of(body) or layout.storey_of(room) > top:
 			return false
-		if not layout.realised(room):
-			return true
-		var shown := StoreyRead.shown_storeys(layout, layout.space_of(room), body)
-		var storey := TypedRead.int_val(layout.lifted.subs.get(room, 0))
-		return shown.x <= storey and storey <= shown.y
+		return sight.shows(layout, room)
 
 static func covers(cluster: Dictionary, layout: MapLayout, seen: Seen) -> Array[bool]:
 	var found: Array[bool] = []
@@ -769,8 +817,26 @@ static func under_rooms(cluster: Dictionary) -> bool:
 static func on_level(cluster: Dictionary, level: int, top: int = level, layout: MapLayout = null, seen: Seen = null) -> Dictionary:
 	if cluster.has("shared_lid") and TypedRead.arr(cluster, "cells").any(func(cell: Vector3i) -> bool: return cell.z == level):
 		return TypedRead.dict(cluster, "shared_lid")
-	var part: Dictionary = level_part(cluster, level, top, covers(cluster, layout, seen))
+	var part: Dictionary = level_part(cluster, level, roofed_over(cluster, level + 1 <= top, layout, seen))
 	return part if layout == null or part.is_empty() else main_footprint(part, layout)
+
+static func roofed_over(cluster: Dictionary, next_drawn: bool, layout: MapLayout, seen: Seen) -> Array[bool]:
+	var found: Array[bool] = []
+	var covered := covers(cluster, layout, seen)
+	var over := TypedRead.arr(cluster, "over")
+	var rooms := TypedRead.arr(cluster, "rooms")
+	var cells := TypedRead.arr(cluster, "cells")
+	var within := TypedRead.arr(cluster, "cutaway_rooms")
+	for i: int in cells.size():
+		if i < over.size() and not TypedRead.arr_of(over[i]).is_empty():
+			found.append(covered[i])
+		elif not next_drawn or layout == null or seen == null:
+			found.append(next_drawn)
+		else:
+			var above: Array = layout.rooms_at(layout.space_of(str(rooms[i])), (cells[i] as Vector3i) + Vector3i(0, 0, 1))
+			found.append(above.is_empty() or above.any(func(room: Variant) -> bool:
+				return room not in within and seen.shows(layout, str(room))))
+	return found
 
 static func footprint_groups(rects: Array[Rect2]) -> Array[Array]:
 	var groups: Array[Array] = []
@@ -840,7 +906,7 @@ static func footprint_part(cluster: Dictionary, best: Array) -> Dictionary:
 		part["over"] = best.map(func(i: int) -> Array: return TypedRead.arr_of(TypedRead.arr(cluster, "over")[i]))
 	return part
 
-static func level_part(cluster: Dictionary, level: int, top: int, covered: Array[bool] = []) -> Dictionary:
+static func level_part(cluster: Dictionary, level: int, covered: Array[bool]) -> Dictionary:
 	if cluster.is_empty():
 		return {}
 	var rooms: Array[String] = []
@@ -849,7 +915,6 @@ static func level_part(cluster: Dictionary, level: int, top: int, covered: Array
 	var capped: Array[bool] = []
 	var all_eaves: Array = cluster.get("eaves", [])
 	var all_capped: Array = cluster.get("capped", [])
-	var over := TypedRead.arr(cluster, "over")
 	var same_caps: bool = true
 	for i: int in range(TypedRead.arr(cluster, "cells").size()):
 		var cell: Vector3i = cluster["cells"][i]
@@ -859,8 +924,7 @@ static func level_part(cluster: Dictionary, level: int, top: int, covered: Array
 		cells.append(cell)
 		eaves.append(all_eaves[i] if i < all_eaves.size() else [true, true, true, true])
 		var was: bool = i < all_capped.size() and TypedRead.flag_of(all_capped[i])
-		var elsewhere: bool = i < over.size() and not TypedRead.arr_of(over[i]).is_empty()
-		var drawn_over: bool = was and (level + 1 <= top if not elsewhere else i < covered.size() and covered[i])
+		var drawn_over: bool = was and i < covered.size() and covered[i]
 		capped.append(drawn_over)
 		same_caps = same_caps and drawn_over == was
 	if rooms.is_empty():

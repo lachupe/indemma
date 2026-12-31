@@ -1,12 +1,42 @@
 class_name StoreyRead
 extends RefCounted
 
-static func shown_storeys(layout: MapLayout, space: StringName, body: String) -> Vector2i:
+const NO_ROCK: int = 1 << 20
+
+class Sight extends RefCounted:
+	var body: String
+	var up: bool
+	var rock: int
+
+	func _init(from: String, looks_up: bool = false, rock_over: int = NO_ROCK) -> void:
+		body = from
+		up = looks_up
+		rock = rock_over
+
+	func shows(layout: MapLayout, room: String) -> bool:
+		return StoreyRead.drawn_with(layout, room, body, up) and not in_rock(layout, room)
+
+	func in_rock(layout: MapLayout, room: String) -> bool:
+		return up and layout.storey_of(room) > rock and BakedRooms.look_sky(layout.catalogue(), room) == BakedRooms.UNDERGROUND
+
+static func looks_up(layout: MapLayout, body: String) -> bool:
+	return BakedRooms.look_sky(layout.catalogue(), body) != BakedRooms.UNDERGROUND
+
+static func shown_storeys(layout: MapLayout, space: StringName, body: String, up: bool = false) -> Vector2i:
 	var low: int = lowest_seen(layout, space)
+	var top: int = 0
 	if not layout.lifted.subs.is_empty() and layout.lifted.subs.has(body) and layout.space_of(body) == space:
-		var storey: int = layout.lifted.subs[body]
-		return Vector2i(low, storey) if storey >= 0 else Vector2i(storey, storey)
-	return Vector2i(low, 0)
+		top = layout.lifted.subs[body]
+		if top < 0:
+			return Vector2i(top, top)
+	return Vector2i(low, maxi(top, highest_member(layout, space)) if up else top)
+
+static func highest_member(layout: MapLayout, space: StringName) -> int:
+	var top: int = 0
+	if not layout.lifted.subs.is_empty():
+		for room: Variant in layout.space(space).get("members", []):
+			top = maxi(top, int(layout.lifted.subs.get(str(room), 0)))
+	return top
 
 const BELOW_SEEN: String = "seen"
 
@@ -38,7 +68,7 @@ static func see_through(layout: MapLayout, id: String, drawn: Callable = Callabl
 			return true
 	return false
 
-static func drawn_with(layout: MapLayout, id: String, body: String) -> bool:
+static func drawn_with(layout: MapLayout, id: String, body: String, up: bool = false) -> bool:
 	if layout.lifted.subs.is_empty():
 		return true
 	var room: String = id
@@ -47,17 +77,13 @@ static func drawn_with(layout: MapLayout, id: String, body: String) -> bool:
 		var space: StringName = layout.space_of(room)
 		var shown: Vector2i = shown_storeys(layout, space, body)
 		var storey: int = layout.lifted.subs[room]
-		if storey < shown.x or storey > shown.y:
+		if storey < shown.x:
+			return false
+		if storey > shown.y and (not up or shown.y < 0 or BakedRooms.look_sky(layout.catalogue(), room) == BakedRooms.UNDERGROUND):
 			return false
 		room = str(layout.front_way(space).get("room", ""))
 		steps += 1
 	return true
-
-static func raised_deck(layout: MapLayout, id: String, body: String) -> bool:
-	if not layout.lifted.subs.has(id) or BakedRooms.look_sky(layout.catalogue(), id) != BakedRooms.OPEN:
-		return false
-	return layout.taken_by(layout.rect_of(id), layout.frame_of(id), layout.storey_of(id), [id]).any(func(under: String) -> bool:
-		return layout.ground.deck_over(under) == id and drawn_with(layout, under, body))
 
 const BELOW_SHOWN: String = "shown"
 

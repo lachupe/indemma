@@ -67,7 +67,7 @@ func courtyard_roofline(map_data: MapCatalogue, index: BuildingIndex) -> void:
 		window.horizon.level = window.shown_storey(body)
 		window.lowest_storey = window.floor_storey(body)
 		window.regime = ViewRegime.EYES
-		window.hillside_top = window.hillside_above(body)
+		window.look_from(body)
 		var levels := window.levels_drawn(body)
 		for upper: String in ["8047", "8058"]:
 			var floor_level := layout.storey_of(upper)
@@ -77,7 +77,7 @@ func courtyard_roofline(map_data: MapCatalogue, index: BuildingIndex) -> void:
 			check(TypedRead.arr(cluster, "rooms").has(upper) and not BuildingIndex.under_rooms(cluster), "The upper roof at %s stays visible from %s" % [upper, body])
 		check(levels.min() == window.lowest_storey, "The hillside adds no lower floors from " + body)
 		window.regime = ViewRegime.MAP
-		window.hillside_top = window.hillside_above(body)
+		window.look_from(body)
 		check(window.house_top() == window.horizon.level and window.levels_drawn(body).max() == window.horizon.level, "The map still cuts at the player's floor from " + body)
 	window.free()
 
@@ -89,7 +89,7 @@ func distant_stair_gallery(map_data: MapCatalogue, index: BuildingIndex) -> void
 	window.current = "7996"
 	window.active_frame = map_data.layout.frame_of(window.current)
 	window.horizon.level = window.shown_storey(window.current)
-	window.hillside_top = window.hillside_above(window.current)
+	window.look_from(window.current)
 	window.look_far(10)
 	var rooms := window.window_rooms(window.current, window.reach_for(window.current) * Grid.SIZE)
 	for upper: String in ["8058", "8050", "8046"]:
@@ -169,7 +169,7 @@ func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 	window.current = "8036"
 	window.regime = ViewRegime.EYES
 	window.horizon.level = window.shown_storey(window.current)
-	window.hillside_top = window.hillside_above(window.current)
+	window.look_from(window.current)
 	for room: String in ["8037", "8050", "8058"]:
 		var view := MapRoomView.new()
 		view.begin_build(laid.catalogue, laid.overlay, room, index)
@@ -184,7 +184,7 @@ func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 	var down_run := Rect2(down.position * scale, down.size * scale)
 	var up_run := Rect2(up.position * scale, up.size * scale)
 	check(not down_run.grow(0.18).intersects(up_run), "The two flights have separate rails at the turn")
-	window.sync_hillside_stairs()
+	window.sync_doubled_stairs()
 	for upper: String in ["8050", "8058"]:
 		var lower := "8037" if upper == "8050" else "8050"
 		stair_gallery(laid, window.views[upper], lower)
@@ -200,12 +200,12 @@ func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 		check(descent.has_node("Well") and not descent.visible and ascent.visible, "The flight to %s stands clear of its descent liner" % upper)
 		var below := window.views[lower]
 		window.views.erase(lower)
-		window.sync_hillside_stairs()
+		window.sync_doubled_stairs()
 		check(descent.visible, "The descent in %s stands alone when its lower room leaves the window" % upper)
 		window.views[lower] = below
-		window.sync_hillside_stairs()
+		window.sync_doubled_stairs()
 	window.horizon.level = laid.catalogue.layout.storey_of("8050")
-	window.sync_hillside_stairs()
+	window.sync_doubled_stairs()
 	var landing := window.views["8050"].stair_frames["down"].get_node_or_null("Way") as Node3D
 	check(landing != null and landing.visible, "From the landing the descent is visible")
 	window.free()

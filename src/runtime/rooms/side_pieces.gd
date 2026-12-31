@@ -765,17 +765,14 @@ func lit_from(map: MapCatalogue, room: String, beyond: String) -> bool:
 func stands(edge: int, map: MapCatalogue) -> bool:
 	return closed[edge] == 1 and lit(edge, map)
 
-func drawn_with(edge: int, map: MapCatalogue, body: String) -> bool:
-	return map == null or body.is_empty() or on_storey_of(edge, map, body)
+func drawn_with(edge: int, map: MapCatalogue, sight: StoreyRead.Sight) -> bool:
+	return map == null or sight == null or sight.body.is_empty() or on_storey_of(edge, map, sight)
 
 func seen_outside(edge: int, map: MapCatalogue) -> bool:
-	return on_storey_of(edge, map, "")
+	return on_storey_of(edge, map, StoreyRead.Sight.new(""))
 
-func on_storey_of(edge: int, map: MapCatalogue, body: String) -> bool:
-	if map.layout.lifted.subs.is_empty():
-		return true
-	return StoreyRead.drawn_with(map.layout, room_a[edge], body) \
-		or (not room_b[edge].is_empty() and StoreyRead.drawn_with(map.layout, room_b[edge], body))
+func on_storey_of(edge: int, map: MapCatalogue, sight: StoreyRead.Sight) -> bool:
+	return sight.shows(map.layout, room_a[edge]) or (not room_b[edge].is_empty() and sight.shows(map.layout, room_b[edge]))
 
 func houses_lit(map: MapCatalogue) -> Dictionary:
 	if not _houses_read:

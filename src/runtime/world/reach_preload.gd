@@ -243,13 +243,14 @@ func plan_ahead() -> void:
 		entered[key] = true
 		entries += 1
 		var cells: int = window.reach_for(id)
-		var view_key: String = "%s|%d|%d" % [id, cells, layout.version]
+		var view_key: String = "%s|%d|%d|%s" % [id, cells, layout.version, window.view_regime()]
 		if not _entry_views.has(view_key):
 			if _entry_views.size() >= 24:
 				_entry_views.clear()
 			_entry_views[view_key] = window.window_rooms(id, cells * Grid.SIZE)
+		var seen_from := window.sight_of(id)
 		for room: String in _entry_views[view_key]:
-			if window.catalogue.drawn(room) and window.on_drawn_storey(room, id):
+			if window.catalogue.drawn(room) and seen_from.shows(layout, room):
 				_entry_rooms[room] = id
 	var seen: Dictionary[String, bool] = {}
 	for id: String in _line:

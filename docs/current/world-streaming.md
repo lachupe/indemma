@@ -101,7 +101,8 @@ loaded but unused. Either way the rooms stay flat.
   Balanced and Full; a change applies while running, `follow_reach()`). The rooms not yet built wait nearest first by rings
   from the body (`nearest_first()`), and on a walk the rooms beside the body stay ahead of the rooms along the way
   (`beside_first()`); the rooms of the typed line's next `CRITICAL_STEPS` steps that are pending come first behind the body's own room (`ReachPreload.into_first()`, ADR 0532). It takes at most `limit` = 289 (all storeys drawn together) and never a deathtrap. The storeys run
-  from `floor_storey()` up to the body's. In first person the reach is `EYES_REACH` = 5 cells in the open and
+  from `floor_storey()` up to the body's; in first person up to the frame's highest (`eyes_above()`,
+  [storeys drawn](map-layout.md)), but no room under rock above the body's storey. In first person the reach is `EYES_REACH` = 5 cells in the open and
   `EYES_REACH_INSIDE` = 2 under a roof or rock. An instance's storey of up to `WHOLE_STOREY_MOST` = 320 rooms is
   built whole (`storey_reach()`) where the preset's row `DrawReach.whole_storey()` says so (Balanced and Full); on the
   laptop preset and Minimum a town of its own follows the window's cells as open land does (PERF.43).

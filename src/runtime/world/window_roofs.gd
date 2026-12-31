@@ -267,7 +267,20 @@ func keys_wanted() -> Dictionary[String, bool]:
 		var key: String = "" if layout.realised(id) else window.buildings.key_held(id)
 		if not key.is_empty():
 			wanted[key] = true
+	if looks_over():
+		for key: String in wanted.keys():
+			for wing: String in window.buildings.wings_of(key, window.lowest_storey, roof_level(key)):
+				wanted[wing] = true
 	return wanted
+
+func looks_over() -> bool:
+	return window.house_top() > window.horizon.level
+
+func lid_key_of(key: String, id: String) -> String:
+	for wing: String in window.buildings.wings_of(key, window.lowest_storey, roof_level(key)) if looks_over() else ([] as Array[String]):
+		if roofs.has(wing) and id in roofs[wing].rooms:
+			return wing
+	return key
 
 func follow_far() -> void:
 	var wanted: Dictionary[String, bool] = keys_wanted()
@@ -332,7 +345,7 @@ func walked_over(key: String, cluster: Dictionary, level: int) -> bool:
 	var layout: MapLayout = window.catalogue.layout
 	for cell: Variant in cluster["cells"]:
 		for room: Variant in layout.rooms_at(window.active_frame, (cell as Vector3i) + Vector3i(0, 0, 1)):
-			if not window.buildings.belongs(str(room), key):
+			if not window.buildings.belongs(str(room), BuildingIndex.house_of(key)):
 				return true
 	return false
 
@@ -394,6 +407,8 @@ func roof_stale(key: String) -> bool:
 	return (window.buildings.building(key).get("capped", []) as Array).has(true) or lid_cluster(key).is_empty()
 
 func resident(key: String) -> bool:
+	if BuildingIndex.is_wing(key) and (not looks_over() or BuildingIndex.wing_storey(key) >= roof_level(BuildingIndex.house_of(key))):
+		return false
 	for room: Variant in window.buildings.building(key).get("rooms", []):
 		if window.views.has(str(room)) or window.far_rooms.has(str(room)) or window.far_houses.has(str(room)):
 			return true

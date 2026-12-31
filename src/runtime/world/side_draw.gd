@@ -63,7 +63,7 @@ var _policy: DiscoveryPolicy = null
 var _map_revision: int = -1
 var _sight_revision: int = -1
 var _seen: Dictionary[String, bool] = {}
-var _body: String = ""
+var _sight: StoreyRead.Sight = null
 var _body_key: String = "-"
 var _here := Vector2(INF, INF)
 var _reach: float = 0.0
@@ -157,7 +157,7 @@ func _process(_delta: float) -> void:
 			FrameBudget.end(&"side_draw.place")
 			FrameBudget.begin(&"side_draw.shell")
 			pieces.use_shells(TileStore.of(window.catalogue))
-			_shell.follow(pieces.shells(), str(window.active_frame), window.storeys_drawn(), window.origin, here, window)
+			_shell.follow(pieces.shells(), str(window.active_frame), window.shell_storeys(), window.origin, here, window)
 			_shell.cut_holes(window.views, window.to_global(here), window.catalogue, window.views_serial)
 			_shell.follow_cells(window.catalogue)
 			if window.catalogue.room_table.has(window.current):
@@ -165,7 +165,7 @@ func _process(_delta: float) -> void:
 			FrameBudget.end(&"side_draw.shell")
 			FrameBudget.begin(&"side_draw.follow")
 			follow_discovery()
-			follow_body(window.current)
+			follow_body(window.current, window.sight)
 			follow_inside(window.inside_room(), window.current, roofing.undrawn if roofing != null else Callable(), roofing.walls_state() if roofing != null else 0)
 			FrameBudget.end(&"side_draw.follow")
 			follow_ring(centre, window.budget)
@@ -392,21 +392,32 @@ func _renew_tile(tile: Vector4i, id: int) -> void:
 		_mesh_waits += 1
 		_fill.again(tile)
 
-func follow_body(body: String) -> void:
+func follow_body(body: String, seen: StoreyRead.Sight = null) -> void:
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
 	if layout == null:
 		return
+	var sight: StoreyRead.Sight = seen if seen != null and seen.body == body else StoreyRead.Sight.new(body)
 	var key: String = "%s:%d" % [layout.space_of(body), int(layout.lifted.subs[body])] if layout.lifted.subs.has(body) else ""
-	if key == _body_key:
+	key += "|%s" % sight.up
+	var rock: int = sight.rock if sight.up else StoreyRead.NO_ROCK
+	var before: int = _sight.rock if _sight != null and _sight.up else StoreyRead.NO_ROCK
+	if key == _body_key and rock == before:
+		_sight = sight
 		return
+	var moved: bool = key != _body_key
 	_body_key = key
-	_body = body
+	_sight = sight
 	if pieces == null:
 		return
 	var affected: Dictionary[Vector4i, bool] = {}
-	for room: String in layout.lifted.subs:
-		for tile: Vector4i in pieces.tiles_of_room(room):
-			if built.has(tile):
+	if moved:
+		for room: String in layout.lifted.subs:
+			for tile: Vector4i in pieces.tiles_of_room(room):
+				if built.has(tile):
+					affected[tile] = true
+	if rock != before:
+		for tile: Vector4i in built:
+			if tile.y > mini(rock, before):
 				affected[tile] = true
 	remask(affected.keys())
 
@@ -428,7 +439,7 @@ func follow_inside(room: String, standing: String = "", undrawn: Callable = Call
 	SideKitDraw.follow_inside(built, room, _room_now, undrawn)
 
 func shows(edge: int) -> bool:
-	return pieces.stands(edge, catalogue) and pieces.drawn_with(edge, catalogue, _body)
+	return pieces.stands(edge, catalogue) and pieces.drawn_with(edge, catalogue, _sight)
 
 func mask_of(tile: Vector4i, posed: Dictionary) -> PackedByteArray:
 	var edges := PackedInt32Array(posed["edges"])
@@ -581,7 +592,7 @@ func clear() -> void:
 	_map_revision = -1
 	_sight_revision = -1
 	_seen.clear()
-	_body = ""
+	_sight = null
 	_body_key = "-"
 	for tile: Vector4i in built.keys():
 		release(tile)

@@ -11,7 +11,7 @@ func stand_at(window: MapWindow, id: String) -> Array[String]:
 	window.active_frame = window.catalogue.layout.frame_of(id)
 	window.horizon.level = window.shown_storey(id)
 	window.lowest_storey = window.floor_storey(id)
-	window.hillside_top = window.hillside_above(id)
+	window.look_from(id)
 	return window.window_rooms(id, window.reach_for(id) * Grid.SIZE)
 
 func halls_of(laid: BakedMapLoad.Loaded) -> Dictionary[String, Dictionary]:

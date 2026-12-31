@@ -381,7 +381,7 @@ func make_known(started: int, gathered: float) -> void:
 		_jobs.run(JOB_OWNER, _jobs.stamp(JOB_OWNER), SurroundMesh.work_of(_known), _take_made.bind(job))
 
 static func land_level(window: MapWindow, space: StringName, storey: int) -> int:
-	return maxi(storey, window.hillside_top) if window.active_frame == space else storey
+	return maxi(storey, window.eyes_top) if window.active_frame == space else storey
 
 static func grade_rooms(window: MapWindow, space: StringName, storey: int) -> Array[String]:
 	if window.active_frame == space and window.surround_level == storey:

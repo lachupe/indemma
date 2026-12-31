@@ -41,10 +41,17 @@ var masses: Dictionary[Vector3i, Node3D] = {}
 var cache := FrameCache.new()
 var drawn_storey: int = 0
 var lowest_storey: int = 0
-var hillside_top: int = Vector3i.MIN.z
+var eyes_top: int = Vector3i.MIN.z
+var sight: StoreyRead.Sight = null
 
 func house_top() -> int:
-	return maxi(horizon.level, hillside_top)
+	return maxi(horizon.level, eyes_top)
+
+func shell_storeys() -> Array[int]:
+	var out: Array[int] = []
+	var top: int = horizon.level if sight != null and sight.rock != StoreyRead.NO_ROCK else house_top()
+	out.assign(range(mini(lowest_storey, horizon.level), top + 1))
+	return out
 
 func storeys_drawn() -> Array[int]:
 	var out: Array[int] = []
@@ -113,7 +120,7 @@ func lids_version() -> int:
 	return roofing.roof_changes
 
 func lids_seen() -> BuildingIndex.Seen:
-	return BuildingIndex.Seen.new(roofing.top_storey(), current, catalogue)
+	return BuildingIndex.Seen.new(roofing.top_storey(), current, catalogue, sight)
 
 func resync_local_spaces() -> void:
 	local_spaces.resync_spaces()
@@ -341,7 +348,7 @@ func refresh(id: String) -> void:
 	if id != current:
 		reach_preload.note_step(current, id, now_msec)
 	current = id
-	hillside_top = hillside_above(id)
+	look_from(id)
 	if warmer.enabled:
 		KitLoad.history().visit(catalogue.field(current, "area", ""))
 	var around: String = id
@@ -614,12 +621,13 @@ func look_far(cells: int) -> void:
 	var houses := BuildingIndex.standing(catalogue)
 	var reach := Vector2.ONE * float(reach_for(current))
 	var near := Rect2(middle - reach, reach * 2.0)
+	var seen := sight_of(current)
 	for level: int in levels_drawn(current):
 		for candidate: String in RectIndex.near_point(layout, middle, float(cells), frame, level):
 			if layout.undrawn(candidate):
 				continue
 			var known := catalogue.drawn(candidate)
-			if not (known or houses.has(candidate)) or not on_drawn_storey(candidate, current):
+			if not (known or houses.has(candidate)) or not seen.shows(layout, candidate):
 				continue
 			if known:
 				far_rooms[candidate] = true
@@ -1536,18 +1544,42 @@ func place_name(frame: StringName) -> String:
 	return "a place"
 
 func chosen_rooms(body: String) -> Array[String]:
+	var seen := sight_of(body)
 	return window_rooms(body, reach_for(body) * Grid.SIZE).filter(func(room: String) -> bool:
-		return catalogue.drawn(room) and on_drawn_storey(room, body))
+		return catalogue.drawn(room) and seen.shows(catalogue.layout, room))
 
-func on_drawn_storey(room: String, body: String) -> bool:
+func look_from(id: String) -> void:
+	sight = null
+	eyes_top = eyes_above(id)
+	sight = sight_of(id)
+
+func sight_of(id: String) -> StoreyRead.Sight:
+	if sight != null and sight.body == id and id == current:
+		return sight
 	var layout := catalogue.layout
-	return StoreyRead.drawn_with(layout, room, body) or (regime == ViewRegime.EYES and StoreyRead.raised_deck(layout, room, body))
+	if regime != ViewRegime.EYES or not catalogue.room_table.has(id) or not StoreyRead.looks_up(layout, id):
+		return StoreyRead.Sight.new(id)
+	var whole: bool = on_hill(id) or StoreyRead.below_shown(layout, layout.frame_of(id))
+	return StoreyRead.Sight.new(id, true, StoreyRead.NO_ROCK if whole else shown_storey(id))
+
+var _tops: Dictionary[StringName, int] = {}
+var _tops_for: Array[int] = []
+
+func top_of(frame: StringName) -> int:
+	var made_for: Array[int] = [catalogue.layout.get_instance_id(), catalogue.layout.version, catalogue.layout.places.version]
+	if made_for != _tops_for:
+		_tops_for = made_for
+		_tops = {}
+	if not _tops.has(frame):
+		_tops[frame] = StoreyRead.highest_storey(catalogue.layout, frame)
+	return _tops[frame]
 
 func window_rooms(around: String, reach: float) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
 	var result: Array[String] = [around]
 	var most: int = maxi(limit, WHOLE_STOREY_MOST) if reach > EYES_REACH * Grid.SIZE and storey_reach(around) > 0 else limit
 	var levels := levels_drawn(around)
+	var seen := sight_of(around)
 	if layout.frame_of(around) != MapLayout.WORLD and layout.ground_record(around).has("hb"):
 		for side: int in 4:
 			for to: String in catalogue.known_outgoing(around, Grid.SIDES[side]):
@@ -1559,7 +1591,7 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 		for candidate: String in RectIndex.near_point(layout, layout.centre_of(around), reach / Grid.SIZE, layout.frame_of(around), level):
 			if result.size() >= most:
 				break
-			if candidate != around and not layout.undrawn(candidate):
+			if candidate != around and not layout.undrawn(candidate) and not seen.in_rock(layout, candidate):
 				result.append(candidate)
 	if regime == ViewRegime.EYES and layout.frame_of(around) != MapLayout.WORLD:
 		over_ramps(around, reach, levels, most, result)
@@ -1612,17 +1644,22 @@ func over_ramps(around: String, reach: float, levels: Array[int], most: int, res
 				result.append(to)
 				edge.append(to)
 
-func hillside_above(id: String) -> int:
+func on_hill(id: String) -> bool:
+	var layout := catalogue.layout
+	var frame := layout.frame_of(id)
+	if frame == MapLayout.WORLD:
+		return false
+	var hill := TypedRead.dict(TypedRead.dict(layout.space(frame), "entry"), "hillside")
+	return hill.has("storey") and layout.storey_of(id) >= TypedRead.int_of(hill, "storey")
+
+func eyes_above(id: String) -> int:
 	if regime != ViewRegime.EYES:
 		return Vector3i.MIN.z
 	var layout := catalogue.layout
 	var frame := layout.frame_of(id)
-	if frame == MapLayout.WORLD:
+	if not on_hill(id) and (StoreyRead.below_shown(layout, frame) or not StoreyRead.looks_up(layout, id)):
 		return Vector3i.MIN.z
-	var hill := TypedRead.dict(TypedRead.dict(layout.space(frame), "entry"), "hillside")
-	if hill.has("storey") and layout.storey_of(id) >= TypedRead.int_of(hill, "storey"):
-		return StoreyRead.highest_storey(layout, frame)
-	return Vector3i.MIN.z
+	return top_of(frame)
 
 func levels_drawn(around: String) -> Array[int]:
 	var layout: MapLayout = catalogue.layout
@@ -1635,7 +1672,7 @@ func levels_drawn(around: String) -> Array[int]:
 		above.assign(range(storey + 1, StoreyRead.highest_storey(layout, layout.frame_of(around)) + 1))
 		levels = levels.slice(0, 1) + above + levels.slice(1)
 	elif regime == ViewRegime.EYES:
-		var top := hillside_top if around == current else hillside_above(around)
+		var top := eyes_top if sight != null and sight.body == around and around == current else eyes_above(around)
 		for level: int in range(shown + 1, top + 1):
 			levels.append(level)
 	return levels
@@ -2013,12 +2050,12 @@ func renew_house_ground() -> void:
 const ALL: StringName = &"*"
 const ALL_FRAMES: Array[StringName] = [ALL]
 
-func sync_hillside_stairs() -> void:
-	if active_frame == MapLayout.WORLD or catalogue == null:
+const DOUBLED_STAIR: StringName = &"doubled_stair"
+
+func sync_doubled_stairs() -> void:
+	if catalogue == null:
 		return
 	var layout := catalogue.layout
-	if not TypedRead.dict(layout.space(active_frame), "entry").has("hillside"):
-		return
 	for id: String in views:
 		var upper: MapRoomView = views[id]
 		if not upper.stair_frames.has("down"):
@@ -2033,10 +2070,22 @@ func sync_hillside_stairs() -> void:
 		var paired := lower != null and lower.stair_frames.has("up") and TypedRead.text(TypedRead.dict(lower.anchors, "exit:up"), "way") == "stairs" \
 			and lower.stair_frames["up"].has_node("Way") \
 			and (lower.stair_frames["up"].get_parent() as Node3D).visible
-		descent.visible = not (paired and hillside_top != Vector3i.MIN.z and layout.storey_of(upper.id) > horizon.level)
+		var doubled: bool = paired and seen_above(layout, upper.id)
+		if doubled == descent.has_meta(DOUBLED_STAIR):
+			continue
+		descent.visible = not doubled
+		if doubled:
+			descent.set_meta(DOUBLED_STAIR, true)
+		else:
+			descent.remove_meta(DOUBLED_STAIR)
+
+func seen_above(layout: MapLayout, id: String) -> bool:
+	if eyes_top != Vector3i.MIN.z and layout.storey_of(id) > horizon.level:
+		return true
+	return sight != null and sight.up and not StoreyRead.Sight.new(current).shows(layout, id)
 
 func update_boundaries() -> void:
-	sync_hillside_stairs()
+	sync_doubled_stairs()
 	roofing.roofs_dirty.clear()
 	roofing.sync_roofs()
 	distant_made()
@@ -2083,7 +2132,7 @@ func resume_boundaries(changed: Array[String], fresh: bool = false) -> void:
 	update_boundaries_near(changed, true)
 
 func update_boundaries_near(changed: Array[String], deferred: bool = false) -> void:
-	sync_hillside_stairs()
+	sync_doubled_stairs()
 	var touched: Dictionary[String, bool] = {}
 	var layout: MapLayout = catalogue.layout
 	for id: String in changed:
@@ -2173,7 +2222,7 @@ func carries_roof(larger: String, smaller: String) -> bool:
 func lid_of(id: String) -> MapRoof:
 	var key: String = buildings.key_of(id)
 	if not key.is_empty() and roofing.roofs.has(key):
-		var lid: MapRoof = roofing.roofs[key]
+		var lid: MapRoof = roofing.roofs[roofing.lid_key_of(key, id)]
 		return lid if is_instance_valid(lid) else null
 	var root: LocalSpaceRoot = local_spaces.space_roots.get(catalogue.layout.space_of(id)) as LocalSpaceRoot if catalogue != null else null
 	if root == null or not is_instance_valid(root):

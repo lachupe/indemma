@@ -487,7 +487,8 @@ segments_smoke parked
 side_kinds_smoke map
 stairs_smoke map
 under_bridge_smoke map
-raised_deck_smoke map
+storeys_above_map_smoke map
+storeys_above_smoke fast
 variance_smoke map
 vertical_entrance_smoke map
 waterfalls_smoke map
