@@ -30,6 +30,7 @@ uniform float rapids = 0.0;
 uniform float peat = 0.0;
 uniform float foam_gain = 0.0;
 uniform float caustics = 0.0;
+uniform float stillness = 0.0;
 uniform vec4 cover = vec4(0.0);
 
 const vec3 PEAT = vec3(0.22, 0.24, 0.213);
@@ -137,7 +138,7 @@ void fragment() {
 		water = mix(water * sea_wave.x, SEA_CAP, sea_wave.y * water_light);
 	}
 	float froth = flowing_body ? foam * whitewater : 0.0;
-	float sky_share = fresnel * 0.7 * (1.0 - open_sea) * (1.0 - froth);
+	float sky_share = mix(fresnel * 0.7, pow(1.0 - facing, 2.0) * 0.9, stillness) * (1.0 - open_sea) * (1.0 - froth);
 #ifdef WATER_SSR
 	vec4 mirrored = !FRONT_FACING || sky_share < 0.03 ? vec4(0.0)
 		: water_reflection(scene_depth, VERTEX, NORMAL, PROJECTION_MATRIX, INV_PROJECTION_MATRIX, ssr_jitter(FRAGCOORD.xy));
@@ -171,6 +172,6 @@ void fragment() {
 	ALBEDO = to_output(color);
 	EMISSION = mirrored.rgb * mirror;
 	ALPHA = alpha;
-	ROUGHNESS = mix(0.2, 0.95, max(open_sea, froth));
+	ROUGHNESS = mix(mix(0.2, 0.05, stillness), 0.95, max(open_sea, froth));
 	SPECULAR = mix(0.5, 0.18, max(open_sea, froth));
 }

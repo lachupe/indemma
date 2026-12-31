@@ -102,6 +102,9 @@ class Fine(Part):
         self.turned([self.vertex((x, low, z), (0.0, -1.0, 0.0), tone, TURNED, seed) for x, z in corners], np.array((0.0, -1.0, 0.0)))
 
 
+BED_LOW, BED_TONE = -0.03, (0.56, 0.55, 0.52)
+
+
 def boards(made, z0, z1, ends, seed_from=0):
     rng = made.rng
     for (left0, right0), (left1, right1) in ends:
@@ -117,7 +120,9 @@ def boards(made, z0, z1, ends, seed_from=0):
             low = [(left0 + (right0 - left0) * t, z0) for t in (a, b)]
             high = [(left1 + (right1 - left1) * t, z1) for t in (b, a)]
             made.board(low + high, pale(rng), rng.uniform(0, 9))
-        made.under([(left0, z0), (right0, z0), (right1, z1), (left1, z1)], -0.055, pale(rng, 0.8), rng.uniform(0, 9))
+        strip = [(left0, z0), (right0, z0), (right1, z1), (left1, z1)]
+        made.turned([made.vertex((x, BED_LOW, z), (0.0, 1.0, 0.0), BED_TONE, TURNED, 1.0) for x, z in strip], np.array((0.0, 1.0, 0.0)))
+        made.under(strip, -0.055, pale(rng, 0.8), rng.uniform(0, 9))
 
 
 def deck_reach(z):
@@ -1320,21 +1325,16 @@ def bridge(name):
     return made
 
 
-def still(made, y, r, sides=24):
-    made.turned([made.vertex((r * math.cos(math.tau * i / sides), y, r * math.sin(math.tau * i / sides)), (0.0, 1.0, 0.0), (0.42, 0.55, 0.6), OUTER, 0.4) for i in range(sides)], np.array((0.0, 1.0, 0.0)))
-
-
 def bowl(made, y, r, deep, tone, sides=24, slot=BASE):
-    made.round([((0.0, y + dy, 0.0), k, [1.0] * sides) for dy, k in ((-deep, 0.22), (-deep * 0.8, r * 0.45), (-deep * 0.3, r * 0.85), (0.0, r), (0.05, r), (0.05, r * 0.92), (0.01, r * 0.9))], tone, slot, 1.0, sides)
-    still(made, y + 0.02, r * 0.91, sides)
+    skin = ((-deep, 0.22), (-deep * 0.8, r * 0.45), (-deep * 0.3, r * 0.85), (0.0, r), (0.05, r), (0.05, r * 0.92), (0.01, r * 0.9), (-deep * 0.25, r * 0.78), (-deep * 0.68, r * 0.4), (-deep * 0.82, 0.0))
+    made.round([((0.0, y + dy, 0.0), k, [1.0] * sides) for dy, k in skin], tone, slot, 1.0, sides)
 
 
 def fountain(name):
     made = Fine(name)
     rng = made.rng
     white = pale(rng, 0.99, 0.01)
-    made.round([((0.0, y, 0.0), r, [1.0] * 32) for y, r in ((-0.1, 3.5), (0.12, 3.5), (0.14, 3.3), (0.5, 3.24), (0.56, 3.36), (0.64, 3.34), (0.64, 2.92), (0.5, 2.9))], white, BASE, 1.0, 32)
-    still(made, 0.52, 2.92, 32)
+    made.round([((0.0, y, 0.0), r, [1.0] * 32) for y, r in ((-0.1, 3.5), (0.12, 3.5), (0.14, 3.3), (0.5, 3.24), (0.56, 3.36), (0.64, 3.34), (0.64, 2.92), (0.5, 2.9), (0.2, 2.82), (0.14, 2.6), (0.14, 0.0))], white, BASE, 1.0, 32)
     made.round([((0.0, y, 0.0), r, [1.0] * 32) for y, r in ((0.655, 3.2), (0.662, 3.14), (0.655, 3.08))], silver(rng), OUTER, 0.4, 32)
     made.round([((0.0, y, 0.0), r, [1.0] * 14) for y, r in ((0.1, 0.62), (0.4, 0.4), (1.0, 0.24), (1.5, 0.3), (2.3, 0.17), (2.7, 0.2), (3.3, 0.08))], white, BASE, 1.0, 14)
     bowl(made, 1.72, 1.45, 0.42, white)
@@ -1348,16 +1348,36 @@ def fountain(name):
     return made
 
 
+LIFT = 0.18
+
+
 def basin(name):
-    """The mirror: a wide shallow silver basin on a low pedestal cut like a branching tree."""
+    """The mirror: a wide shallow silver basin that the branches of a white marble tree hold up, on two round steps."""
     made = Fine(name)
     rng = made.rng
     white = pale(rng, 0.99, 0.01)
-    made.round([((0.0, y, 0.0), r, [1.0] * 12) for y, r in ((-0.05, 0.75), (0.08, 0.72), (0.14, 0.4), (0.4, 0.2), (0.62, 0.17), (0.72, 0.3))], white, BASE, 1.0, 12)
-    for i in range(7):
-        turn = math.tau * i / 7
-        made.curve([(r * math.cos(turn + d), y, r * math.sin(turn + d)) for r, y, d in ((0.12, 0.3, 0.0), (0.2, 0.52, 0.15), (0.42, 0.68, 0.25), (0.7, 0.8, 0.3))], [0.07, 0.055, 0.04, 0.025], white, BASE, 2.0, 6)
-    bowl(made, 0.95, 0.95, 0.22, silver(rng), 28, OUTER)
+    around = 40
+    steps = ((-0.05, 1.3), (0.06, 1.3), (0.085, 1.285), (0.1, 1.25), (0.1, 0.98), (0.17, 0.98), (0.195, 0.965), (0.21, 0.93), (0.21, 0.3))
+    made.round([((0.0, y, 0.0), r, [1.0] * around) for y, r in steps], white, BASE, 1.0, around)
+    for y, r in ((0.101, 1.13), (0.211, 0.84)):
+        made.round([((0.0, y + lift, 0.0), r + d, [1.0] * around) for lift, d in ((0.0, 0.018), (0.004, 0.0), (0.0, -0.018))], silver(rng), OUTER, 0.4, around)
+    lobes, sides, limbs = 7, 42, 7
+    trunk = []
+    for y, r, deep in ((0.2, 0.46, 0.34), (0.24, 0.35, 0.3), (0.3, 0.255, 0.22), (0.4, 0.19, 0.16), (0.52, 0.165, 0.14), (0.64, 0.175, 0.15), (0.74, 0.215, 0.2), (0.81, 0.27, 0.22)):
+        twist = (y - 0.2) * 2.6
+        trunk.append(((0.0, y, 0.0), r, [1.0 + deep * math.cos(lobes * (math.tau * k / sides - twist)) for k in range(sides)]))
+    made.round(trunk, white, BASE, 2.0, sides)
+    for i in range(limbs):
+        turn = math.tau * i / limbs + 0.35
+
+        def at(r, y, d, turn=turn):
+            return np.array((r * math.cos(turn + d), y, -r * math.sin(turn + d)))
+        made.curve([at(0.1, 0.5, 0.0), at(0.19, 0.66, 0.08), at(0.36, 0.765, 0.17), at(0.58, 0.815, 0.25), at(0.8, 0.885, 0.31), at(0.95, 0.99, 0.35)], [0.075, 0.066, 0.052, 0.04, 0.03, 0.012], white, BASE, 2.0, 8)
+        for way, r0, d0 in ((1.0, 0.4, 0.18), (-1.0, 0.5, 0.22)):
+            made.curve([at(r0, 0.772, d0), at(0.62, 0.815, d0 + way * 0.17), at(0.82, 0.89, d0 + way * 0.3), at(0.93, 0.965, d0 + way * 0.36)], [0.034, 0.028, 0.02, 0.008], white, BASE, 2.0, 6)
+    skin = ((0.77, 0.2), (0.785, 0.42), (0.825, 0.66), (0.885, 0.84), (0.95, 0.94), (0.985, 0.965), (1.0, 0.99), (1.018, 1.0), (1.036, 0.99), (1.042, 0.965), (1.034, 0.93), (1.01, 0.905), (0.95, 0.84), (0.89, 0.66), (0.855, 0.4), (0.845, 0.0))
+    made.round([((0.0, y, 0.0), r, [1.0] * around) for y, r in skin], (0.98, 0.99, 1.0), OUTER, 0.4, around)
+    made.rows = [(*row[:1], row[1] + LIFT * min(1.0, max(0.0, (row[1] - 0.24) / 0.5)), *row[2:]) for row in made.rows]
     return made
 
 
@@ -1388,6 +1408,24 @@ def shingles(made, rings, tone, slot, sides, course=0.34):
                 lit = tone * rng.uniform(0.86, 1.06)
                 made.turned([made.vertex(p, out, np.minimum(lit, 1.0), slot, 1.0) for p in quad], out)
                 made.turned([made.vertex(p, (math.cos(a), -0.2, math.sin(a)), lit * 0.6, slot, 1.0) for p in (quad[0], quad[1], quad[1] - (0, 0.07, 0), quad[0] - (0, 0.07, 0))], np.array((math.cos((a + b) / 2), 0.0, math.sin((a + b) / 2))))
+
+
+def ceiling(made, rings, sides, rafters):
+    """The inner face of a roof of `shingles`: boards round the slope under the shingles, and `rafters` that carry them."""
+    rng = made.rng
+    spot = lambda ring, k, low, count: np.array((max(0.05, ring[1] - 0.05) * math.cos(math.tau * k / count), ring[0] - low, max(0.05, ring[2] - 0.05) * math.sin(math.tau * k / count)))
+    for low, high in pairwise(rings):
+        for k in range(sides):
+            quad = [spot(low, k, 0.09, sides), spot(low, k + 1, 0.09, sides), spot(high, k + 1, 0.09, sides), spot(high, k, 0.09, sides)]
+            out = -unit(np.cross(quad[1] - quad[0], quad[3] - quad[0]))
+            out = out if out[1] < 0 else -out
+            made.turned([made.vertex(p, out, pale(rng, 0.84, 0.05), TURNED, 1.0 + k % 5) for p in quad], out)
+        for k in range(rafters):
+            foot = 0.08 if low is rings[0] else 0.0
+            made.stick(spot(low, k, 0.16, rafters) * (1.0 - foot) + spot(high, k, 0.16, rafters) * foot, spot(high, k, 0.16, rafters), 0.055, 0.08, pale(rng, 0.94, 0.02), BASE, 3.0)
+    for (xa, za), (xb, zb) in pairwise([(rings[0][1] * math.cos(math.tau * k / sides), rings[0][2] * math.sin(math.tau * k / sides)) for k in range(sides + 1)]):
+        y = rings[0][0]
+        made.turned([made.vertex(p, (0.0, -1.0, 0.0), pale(rng, 0.8, 0.03), TURNED, 2.0) for p in ((xa, y, za), (xb, y, zb), (xb * 0.985, y - 0.09, zb * 0.985), (xa * 0.985, y - 0.09, za * 0.985))], np.array((0.0, -1.0, 0.0)))
 
 
 DOME = ((0.0, 1.0), (0.3, 0.86), (0.56, 0.66), (0.78, 0.42), (0.92, 0.2), (1.0, 0.0))
@@ -1432,6 +1470,7 @@ def hall(name):
     grown = 0.75
     rings = [(eave - 0.12 + rise * (peak - eave + 0.12), max(0.12, (across + grown) * share), max(0.12, (along + grown) * share)) for rise, share in DOME]
     shingles(made, rings, gold, BASE, max(posts, 8) * 2)
+    ceiling(made, rings, max(posts, 8) * 2, max(posts, 8))
     made.round([((0.0, y, 0.0), r, [1.0] * 10) for y, r in ((peak - 0.15, 0.2), (peak + 0.05, 0.24), (peak + 0.4, 0.08), (peak + 0.7, 0.16), (peak + 1.5, 0.0))], silver(rng), OUTER, 0.4, 10)
     return made
 
@@ -1455,7 +1494,9 @@ def tower(name):
                 p, q = (np.array((reach * math.cos(u), y, reach * math.sin(u))) for u in (a, b))
                 made.stick(p, q, 0.13, 0.06, pale(rng, 1.0, 0.01), BASE, 2.0)
                 made.stick(p * (1.03, 1, 1.03), q * (1.03, 1, 1.03), 0.005, 0.014, silver(rng), OUTER, 0.4)
-    shingles(made, [(high + 0.02 + 2.6 * rise, max(0.1, (reach + 0.45) * share), max(0.1, (reach + 0.45) * share)) for rise, share in DOME], np.array((0.88, 0.89, 0.9)), OUTER, 24)
+    rings = [(high + 0.02 + 2.6 * rise, max(0.1, (reach + 0.45) * share), max(0.1, (reach + 0.45) * share)) for rise, share in DOME]
+    shingles(made, rings, np.array((0.88, 0.89, 0.9)), OUTER, 24)
+    ceiling(made, rings, 24, 12)
     made.round([((0.0, y, 0.0), r, [1.0] * 8) for y, r in ((high + 2.5, 0.16), (high + 2.8, 0.2), (high + 3.9, 0.0))], silver(rng), OUTER, 0.4, 8)
     return made
 

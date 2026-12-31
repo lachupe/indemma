@@ -21,6 +21,8 @@ func run() -> void:
 	check_costs()
 	check_small_request()
 	check_memory()
+	check_slow_round()
+	check_yielding()
 	check_whole()
 	var source := Image.create_empty(2048, 1024, true, Image.FORMAT_RGBA8)
 	stream = Stream.new()
@@ -475,6 +477,44 @@ func check_costs() -> void:
 	check(sample.memory.high_extra == (2048 * 1024 + 1024 * 512) * 4, "High counts the actual two mip levels over Medium")
 	sample.advance(5000, 0, Stream.UPLOAD_MOST_USEC)
 	check(sample.memory.high_extra == 0, "expired detail releases the charge")
+
+func check_slow_round() -> void:
+	stream = Stream.new()
+	stream.quality = "high"
+	var shown: ImageTexture = picture(512)
+	stream.watching.append(1)
+	stream.scenery_round.turn(0)
+	stream.request(shown, 100)
+	stream.advance(100, 0, Stream.UPLOAD_MOST_USEC)
+	check(detail_of(shown).promoted, "a picture in view sharpens")
+	stream.advance(9000, 0, Stream.UPLOAD_MOST_USEC)
+	check(detail_of(shown).promoted, "a slow look round the place drops no picture it has not come back to")
+	stream.scenery_round.turn(9000)
+	stream.advance(9001, 0, Stream.UPLOAD_MOST_USEC)
+	check(detail_of(shown).promoted, "the round it was seen in does not count against it")
+	stream.scenery_round.turn(18000)
+	stream.advance(18001, 0, Stream.UPLOAD_MOST_USEC)
+	check(not detail_of(shown).promoted, "a whole round without it lets it go")
+
+func check_yielding() -> void:
+	stream = Stream.new()
+	stream.quality = "high"
+	var kept: ImageTexture = picture(512)
+	var away: ImageTexture = picture(512)
+	stream.request(kept, 100)
+	stream.advance(100, 0, Stream.UPLOAD_MOST_USEC)
+	stream.request(away, 101)
+	stream.advance(101, 0, Stream.UPLOAD_MOST_USEC)
+	stream.request(kept, 6000)
+	stream.advance(6000, stream.memory.target, Stream.UPLOAD_MOST_USEC)
+	check(detail_of(kept).promoted and not detail_of(away).promoted, "what is out of sight makes room before what is shown")
+	stream.advance(6001, stream.memory.target, Stream.UPLOAD_MOST_USEC)
+	check(not detail_of(kept).promoted, "a full card still drops a shown picture")
+	stream.request(kept, 6002)
+	stream.advance(6002, stream.memory.target - (4 << 20), Stream.UPLOAD_MOST_USEC)
+	check(not detail_of(kept).promoted, "it does not come straight back on a sliver of room")
+	stream.advance(6003, stream.memory.target - (256 << 20), Stream.UPLOAD_MOST_USEC)
+	check(detail_of(kept).promoted, "it comes back when there is real room")
 
 func check_small_request() -> void:
 	for character: bool in [true, false]:

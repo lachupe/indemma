@@ -1150,7 +1150,8 @@
 			"local": {"at": [354.0, -19.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -7.0, -4.0]}
 		},
 		"mume:10019152": {
-			"wall_kit": "lorien_guard"
+			"boundaries": {"north": "hedge", "east": "none", "south": "none", "west": "none"},
+			"note": "MAPEDIT.1825 (the user, 2026-12-30, at Peleryn of the Guards 21957: \"Are we using stupid city wall kit here as well?\"): an open place under a mallorn, no building. North the hedge of 21964 (\"a thick hedge, preventing passage both east and south\"); south the green wall of the city stands by itself; east and west nothing is said of a wall. Undo: drop this entry."
 		},
 		"mume:10020295": {
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",

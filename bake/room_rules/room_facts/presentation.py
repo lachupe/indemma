@@ -238,6 +238,10 @@ def waterfront(w, rid):
     return front if isinstance(front, dict) else {}
 
 
+def spanned(w, rid):
+    return any(is_span(kind_of(prop)) for prop in w.room_props(rid))
+
+
 def waterfront_deck(w, rid):
     front = waterfront(w, rid)
     if str(front.get("kind", "")) not in DECK_FRONTS or terrain(w, rid) == "UNDERWATER" or is_indoor(w, rid):
@@ -345,7 +349,7 @@ def watch_platform(w, rid):
 def stands_aloft(w, rid):
     if is_indoor(w, rid) and w.sky.look_sky(rid) != sky_mod.OPEN:
         return False
-    if any(is_span(kind_of(prop)) for prop in w.room_props(rid)):
+    if spanned(w, rid):
         return False
     return w.up_a_tree(rid)
 
@@ -786,7 +790,7 @@ def trunk_outside(w, rid):
 
 
 def is_bridge(w, rid):
-    return any(is_span(kind_of(p)) for p in w.room_props(rid)) or bool(waterfront_deck(w, rid))
+    return spanned(w, rid) or bool(waterfront_deck(w, rid))
 
 
 def water_under(w, rid):

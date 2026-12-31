@@ -363,6 +363,12 @@ bridge's own stream in the open land that lost every point under the deck is lai
 checks `frame_water` and `bridge_water` in the bake.
 *From* MAPEDIT.1818, MAPEDIT.1819, MAPEDIT.1823.
 
+**5.27 A side a hand leaves open gets no guessed course.** A side set to "none" under `boundaries` in `data/overlays/layout_hand.json` is open
+(`side_hand.hand_open()`): a way there gets no course that only the terrain or the neighbouring sides suggest. A covered way, a way with a
+door, a side whose words name a course and a way through a kit wall keep theirs.
+*Held by* `tests/test_side_compose.py`, `tests/test_side_kits.py`.
+*From* MAPEDIT.1825, MAPEDIT.1827.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,

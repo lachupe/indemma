@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 import tempfile
@@ -12,10 +13,12 @@ sys.path[:0] = [str(ROOT)]
 
 import numpy as np  # noqa: E402
 
-from tools.house_lab import lorien_rooms, part_mesh  # noqa: E402
+from tools.house_lab import lorien_flowers, lorien_grounds, lorien_rooms, part_mesh  # noqa: E402
 from tools.house_lab.rivendell_landmarks import EXACT_PIECE_KEYS, exact_item_world_aabbs, stand_clear_is_free, write_glb  # noqa: E402
 
 KIT, HALF, PATH, REACH_UP = "lorien-rooms-1226", 8.0, 1.3, 2.4
+MADE_SIZE_KITS = (KIT, "lorien-flet-1224")
+FLOWER_KIT, CLUMP_TRIANGLES, ROOM_TRIANGLES = "lorien-flowers-1230", (400, 500), 30000
 LOW, MIDDLE, RAIL, BOLE, OPENING = 0.25, 2.2, 7.6, 4.0, 2.2
 FURNITURE = ("round-table", "flet-table", "flet-bench", "council-chair", "book-case", "reading-table", "rope-rail")
 DECK, WALL_FACE, WALL_TOP, TREE = 0.13, 0.6, 4.15, "trees_1119_mallorn"
@@ -94,14 +97,66 @@ class LorienRooms(unittest.TestCase):
         south = -spots[:, 0] * np.sin(turn) + spots[:, 2] * np.cos(turn)
         return np.stack([x + line["at"][0], line["at"][1] - south, spots[:, 1]], axis=1)
 
+    def standing(self, line: dict) -> np.ndarray:
+        spots = self.placed(line)
+        return spots[spots[:, 2] < REACH_UP] if line["pieces"] == [TREE] else spots
+
     def test_every_model_is_the_one_its_tool_makes_and_stands_somewhere(self):
         used = {line["pieces"][0] for lines in self.rooms.values() for line in lines}
         self.assertEqual(used, set(self.pieces))
-        self.assertEqual({row["path"].rsplit("/", 1)[1] for row in self.pieces.values()}, {f"{name}.glb" for name in lorien_rooms.PARTS})
+        self.assertEqual({row["path"].rsplit("/", 1)[1] for row in self.pieces.values()}, {f"{name}.glb" for name in {**lorien_rooms.PARTS, **lorien_grounds.PARTS}})
         with tempfile.TemporaryDirectory() as folder:
             for name, (make, rough) in lorien_rooms.PARTS.items():
                 write_glb(Path(folder) / f"{name}.glb", make(), name, "indemma-lorien-rooms", roughness=rough)
                 self.assertEqual((Path(folder) / f"{name}.glb").read_bytes(), (lorien_rooms.FOLDER / f"{name}.glb").read_bytes(), name)
+        for name in lorien_grounds.PARTS:
+            self.assertEqual(lorien_grounds.made_part(name)[0], (lorien_grounds.FOLDER / f"{name}.glb").read_bytes(), name)
+
+    def test_every_flower_clump_is_the_one_its_tool_makes_and_is_small(self):
+        flowers = {row["path"].rsplit("/", 1)[1]: row for row in self.imported.values() if row.get("kit") == FLOWER_KIT}
+        self.assertEqual(set(flowers), {f"{name}.glb" for name in lorien_flowers.PARTS})
+        with tempfile.TemporaryDirectory() as folder:
+            for name in lorien_flowers.PARTS:
+                said = write_glb(Path(folder) / f"{name}.glb", lorien_flowers.made(name), name, "indemma-lorien-flowers", roughness=0.85)
+                self.assertEqual((Path(folder) / f"{name}.glb").read_bytes(), (lorien_flowers.FOLDER / f"{name}.glb").read_bytes(), name)
+                self.assertTrue(CLUMP_TRIANGLES[0] <= said["triangles"] <= CLUMP_TRIANGLES[1], (name, said["triangles"]))
+                self.assertAlmostEqual(said["size"][1], flowers[f"{name}.glb"]["height"], delta=0.001, msg=name)
+
+    def test_a_garden_room_stays_within_its_triangles(self):
+        counts = {}
+        for room, row in read("data/overlays/readings.json")["rooms"].items():
+            names = [name for line in row.get("hand", []) for name in line.get("pieces") or []]
+            if any(self.imported.get(name, {}).get("kit") == FLOWER_KIT for name in names):
+                for name in set(names) & set(self.imported):
+                    if name not in counts:
+                        counts[name] = part_mesh.triangles(part_mesh.read(ROOT / self.imported[name]["path"].removeprefix("res://")))
+                self.assertLessEqual(sum(counts.get(name, 0) for name in names), ROOM_TRIANGLES, room)
+
+    def test_no_flower_of_a_garden_grows_on_its_paths(self):
+        for piece, paths in (("lorien_garden_knot", lorien_grounds.knot_paths()), ("lorien_garden_fields", lorien_grounds.field_paths())):
+            for room in (room for room, lines in self.rooms.items() if lines[0]["pieces"] == [piece]):
+                beds = [line for line in read("data/overlays/readings.json")["rooms"][room]["hand"] if line["prop"] == "bush"]
+                self.assertTrue(beds, room)
+                for line in beds:
+                    self.assertGreater(paths.off(line["at"][0], -line["at"][1]), 0.2, (room, line["at"]))
+
+    def test_the_walk_of_the_mirror_runs_from_the_bridge_and_closes_around_the_basin(self):
+        (line,) = self.rooms["mume:13325595"]
+        spots, paths = self.placed(line), lorien_grounds.mirror_paths()
+        west = spots[spots[:, 0] < -HALF + 0.21]
+        self.assertAlmostEqual(west[:, 1].min(), -west[:, 1].max(), delta=0.02)
+        self.assertGreater(np.ptp(west[:, 1]), 1.2)
+        self.assertLess(np.ptp(west[:, 1]), self.imported["br1219_elven_ornate"]["walk"]["width"])
+        for x in np.arange(-HALF + 0.2, -1.25, 0.1):
+            self.assertLess(paths.off(x, 0.0), 0.0, x)
+        basin = self.vertices("lorien_stone_basin")
+        step = np.hypot(basin[:, 0], basin[:, 2])[basin[:, 1] < 0.06].max()
+        kerb = spots[spots[:, 2] > lorien_grounds.KERB_HIGH - 0.001]
+        turns = np.arctan2(kerb[:, 1], kerb[:, 0])[np.hypot(kerb[:, 0], kerb[:, 1]) > 2.1]
+        for turn in np.arange(0.0, math.tau, math.tau / 36):
+            self.assertLess(paths.off(step * math.cos(turn), step * math.sin(turn)), 0.0, turn)
+            if abs(turn - math.pi) > 0.5:
+                self.assertLess(np.abs(np.angle(np.exp(1j * (turns - turn)))).min(), 0.12, turn)
 
     def test_every_part_of_a_piece_of_furniture_is_joined_to_the_rest(self):
         for name in FURNITURE:
@@ -120,8 +175,17 @@ class LorienRooms(unittest.TestCase):
         for room, lines in self.rooms.items():
             for line in lines:
                 spots = self.vertices(line["pieces"][0])
-                self.assertAlmostEqual(line["height"], np.ptp(spots[:, 1]), delta=0.01, msg=room)
                 self.assertTrue(-0.05 <= spots[:, 1].min() <= 0.001, room)
+
+    def test_a_line_of_the_city_draws_its_piece_at_the_height_it_was_made(self):
+        made = {name for name, row in self.imported.items() if row.get("kit") in MADE_SIZE_KITS}
+        heights = {}
+        for room, row in read("data/overlays/readings.json")["rooms"].items():
+            for line in row.get("hand", []):
+                for name in made.intersection(line.get("pieces") or []):
+                    heights.setdefault(name, float(np.ptp(self.vertices(name)[:, 1])))
+                    self.assertAlmostEqual(line["height"], heights[name], delta=0.01, msg=(room, name))
+        self.assertIn("lorien_stone_basin", heights)
 
     def test_a_piece_stays_in_its_room_and_leaves_the_paths_free(self):
         blocks = texts()
@@ -150,7 +214,7 @@ class LorienRooms(unittest.TestCase):
             for side in (side for side in OUT if re.search(rf"^exit {side}$", blocks[room], re.M)):
                 for along in np.arange(MIDDLE + 0.6, HALF + 0.6, 0.2):
                     east, north = np.array(OUT[side]) * along
-                    self.assertTrue(stand_clear_is_free(boxes, (east, floor, north)), (room, side, round(float(along), 2)))
+                    self.assertTrue(stand_clear_is_free(boxes, (east, floor, -north)), (room, side, round(float(along), 2)))
 
     def test_a_tree_keeps_inside_the_walls_and_off_what_stands_by_it(self):
         self.assertTrue(self.trees)
@@ -199,7 +263,7 @@ class LorienRooms(unittest.TestCase):
         turns = np.radians(np.arange(0.0, 180.0, 5.0))
         ways = np.vstack([np.stack([np.cos(turns), np.sin(turns), np.zeros_like(turns)], axis=1), [0.0, 0.0, 1.0]])
         for room, lines in self.exact.items():
-            shadows = [self.placed(line) @ ways.T for line in lines]
+            shadows = [self.standing(line) @ ways.T for line in lines]
             spans = [(shadow.min(axis=0), shadow.max(axis=0)) for shadow in shadows]
             for index, (low, high) in enumerate(spans):
                 for before, (other_low, other_high) in enumerate(spans[:index]):

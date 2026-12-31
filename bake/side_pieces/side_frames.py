@@ -448,6 +448,7 @@ def storey_world(base, frame_rooms, rids, models=(), stands=None):
     world["placed"] = base.get("placed") or {}
     world["city_rooms"] = base["city_rooms"]
     world["hand_sides"] = base.get("hand_sides") or {}
+    world["hand_open"] = base.get("hand_open") or frozenset()
     world["hand_parapets"] = base.get("hand_parapets") or frozenset()
     world["places"] = base.get("places") or {}
     world["sea_cliffs"] = base.get("sea_cliffs") or set()
@@ -877,6 +878,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["shells"] = table.get("shells") or {}
     base["way_sides"] = way_records.sides(table)
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)
+    base["hand_open"] = side_hand.hand_open(map_path, overlays_dir)
     base["hand_parapets"] = side_hand.hand_parapets(map_path, overlays_dir)
     base["places"] = places or {}
     base["fillers"] = city_fillers.load(overlays_dir, table)
@@ -1166,7 +1168,7 @@ def table_rooms(world, table, map_path, overlays_dir):
                  model_paths=table.get("models") or {},
                  model_off=side_small.model_off(table),
                  shells=table.get("shells") or {},
-                 hand_sides=side_hand.hand_sides(overlays_dir), hand_faces=side_rim.face_ways(overlays_dir))
+                 hand_sides=side_hand.hand_sides(overlays_dir), hand_open=side_hand.hand_open(map_path, overlays_dir), hand_faces=side_rim.face_ways(overlays_dir))
     world["ring"] = town_ring.towns(table, dict(world.get("plates") or {}, **world["rooms"]), world["town_edge"])
     for rid in world["scales"]:
         if rid in (world.get("plates") or {}) and "rect" not in world["plates"][rid]:
