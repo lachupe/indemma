@@ -768,6 +768,11 @@ def tiers(lows, height, built, shared=True, slab=False, fronted=(False, False), 
         return [*stacked(lo, hi, height), upper] if built[lower] and (fronted[lower] or housed[lower]) else [upper]
     if (rise + height) / height <= STRETCH_MOST:
         return [(lo, height + rise, False)]
+    return apart_courses(lows, height, built, shared, slab)
+
+
+def apart_courses(lows, height, built, shared, slab):
+    lo, hi, low = lows[2], max(lows[:2]), min(lows[:2])
     if slab or (shared and hi - low > sstand.FLOOR_AGREE):
         return [(lo, hi - lo, False), (hi - TIER_SINK, height + TIER_SINK, True)]
     high = 0 if lows[0] >= lows[1] else 1
@@ -776,6 +781,30 @@ def tiers(lows, height, built, shared=True, slab=False, fronted=(False, False), 
         out += stacked(lo, hi, height) if built[high] else [(lo, height, False)]
     if built[high] or not any(built):
         out.append((hi - TIER_SINK, height + TIER_SINK, True))
+    return out
+
+
+def side_tiers(rows, built, shared, fronted, housed):
+    """[(parts, set in)] of every segment of one side, `rows` [(lows, height, slab)]: tiers()' parts, and how far a lifted part stands off the line
+    (lifted_in(), 0.0 on a slab with a course under it). Stretched or lifted is chosen once for the side: where one segment is lifted and another
+    stretched over more than FLOOR_AGREE, every segment is lifted, on the lifted ones' side of the line. The side stays as tiers() says where that
+    cannot be for them all: the higher floor takes no wall, or the floors of two segments step opposite ways."""
+    laid = [tiers(lows, height, built, shared, slab, fronted, housed) for lows, height, slab in rows]
+    alone = [(parts, 0.0 if slab and len(parts) > 1 else lifted_in(lows)) for (lows, _, slab), parts in zip(rows, laid, strict=True)]
+    lifted = [v for parts, v in alone if parts[-1][2]]
+    over = [max(lows[:2]) - lows[2] for (lows, _, _), parts in zip(rows, laid, strict=True) if not parts[-1][2]]
+    if len(set(lifted)) != 1 or not over or max(over) <= sstand.FLOOR_AGREE:
+        return alone
+    out = []
+    for (lows, height, slab), (parts, _) in zip(rows, alone, strict=True):
+        if not parts[-1][2]:
+            parts = apart_courses(lows, height, built, shared, slab)
+            steps = abs(lows[0] - lows[1]) > sstand.FLOOR_AGREE
+            if not parts or not parts[-1][2] or (steps and lifted[0] and lifted_in(lows) != lifted[0]):
+                return alone
+            if max(lows[:2]) - lows[2] <= TIER_SINK:
+                parts = parts[-1:]
+        out.append((parts, lifted[0]))
     return out
 
 
@@ -1155,6 +1184,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     through = closing_slot(rec, g, list(gaps) + list(ceded))
     glazed = any(f.get("glazed") for f in faces.values())
     pane = min((i for i, (_, slot, _) in enumerate(slots) if slot == WALL), key=lambda i: abs(slots[i][0] - g.L / 2.0), default=-1) if glazed else -1
+    drawn = []
     for i, (u, slot, along) in enumerate(slots + through):
         across_way = i == len(slots)
         lows, climbs = with_crossing(rec, ground_sides(g, ground, u, SEGMENT / 2.0, faces))
@@ -1190,12 +1220,15 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
         rise = rng.uniform(1.0, 1.08) if natural and module == WALL else 1.0
         lean = rng.uniform(-0.025, 0.025) if natural else 0.0
         shade = rng.randrange(SHADES) if natural else 1 + rng.randrange(3)
-        parts = tiers(lows, height * rise, built, two_rooms, slab, fronted, housed)
+        drawn.append((i, u, along, across_way, lows, slab, own, lining, height * rise, plain * rise, stretch, mirror, lean, shade))
+    sides_parts = side_tiers([(row[4], row[8], row[5]) for row in drawn], built, two_rooms, fronted, housed)
+    for (i, u, along, across_way, _, slab, own, lining, _, least, stretch, mirror, lean, shade), (parts, set_in) in zip(drawn, sides_parts, strict=True):
+        k, face, _, _, file = own
         slot_from = len(out)
         for foot, tall, lifted in parts:
-            tall = max(tall, plain * rise + TIER_SINK) if lifted else tall
+            tall = max(tall, least + TIER_SINK) if lifted else tall
             footed = slab and lifted and len(parts) > 1
-            v = lifted_in(lows) if lifted and not footed else 0.0
+            v = set_in if lifted else 0.0
             laid_from = len(out)
             wide, shift = laid_width(file, along * stretch, mirror)
             out.append(piece(P, g, mesh_name(file, mirror), KIT, u + shift * runs[k], v, wide, tall, face_yaw + k * math.pi + lean, looks[k], shade,

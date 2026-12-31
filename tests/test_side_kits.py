@@ -1099,6 +1099,52 @@ class Drops(unittest.TestCase):
 
 
 
+class OneChoiceForASide(unittest.TestCase):
+    NO = (False, False)
+
+    def laid(self, floors, built=(True, True), shared=True, slab=False):
+        return sk.side_tiers([(list(lows), 4.0, slab) for lows in floors], built, shared, self.NO, self.NO)
+
+    def alone(self, floors, built=(True, True), shared=True):
+        return [sk.tiers(list(lows), 4.0, built, shared) for lows in floors]
+
+    def test_a_stretched_segment_beside_a_lifted_one_is_lifted_too(self):
+        for floors in ([(12.0, 10.4, 10.4), (12.1, 10.0, 10.0), (12.1, 10.0, 10.0)], [(10.0, 11.6, 10.0), (10.0, 12.2, 10.0), (10.0, 11.5, 9.8)]):
+            self.assertEqual({parts[-1][2] for parts in self.alone(floors)}, {True, False}, "the case: tiers() alone parts the side")
+            laid = self.laid(floors)
+            self.assertTrue(all(parts[-1][2] for parts, _ in laid))
+            self.assertEqual(len({v for _, v in laid}), 1, "one plane")
+            for lows, (parts, _) in zip(floors, laid, strict=True):
+                self.assertAlmostEqual(parts[-1][0] + parts[-1][1], max(lows[:2]) + 4.0, msg="its top over the higher floor")
+                self.assertAlmostEqual(parts[0][0], lows[2], msg="its foot on the lowest ground")
+                for (foot, tall, _), (above, _, _) in itertools.pairwise(parts):
+                    self.assertGreaterEqual(foot + tall, above, "no gap between the courses")
+                for _, tall, _ in parts:
+                    self.assertLessEqual(tall / 4.0, sk.STRETCH_MOST + 1e-9)
+
+    def test_a_level_segment_of_such_a_side_keeps_one_piece_in_the_same_plane(self):
+        floors = [(14.0, 14.0, 14.0), (14.0, 14.0, 12.4), (14.0, 9.0, 9.0)]
+        laid = self.laid(floors, (True, False), False)
+        self.assertEqual(laid[0], ([(14.0 - sk.TIER_SINK, 4.0 + sk.TIER_SINK, True)], -sk.LIFT_IN))
+        self.assertEqual({v for _, v in laid}, {-sk.LIFT_IN})
+
+    def test_an_even_side_stays_as_each_segment_alone(self):
+        for floors in ([(10.0, 11.0, 10.0), (10.0, 11.9, 10.0)], [(10.0, 12.5, 10.0), (10.0, 12.6, 10.0)], [(10.0, 10.0, 10.0), (10.0, 12.5, 10.0)]):
+            self.assertEqual([parts for parts, _ in self.laid(floors)], self.alone(floors))
+
+    def test_a_side_whose_floors_step_opposite_ways_stays_as_each_segment_alone(self):
+        floors = [(10.0, 12.5, 10.0), (12.0, 10.5, 10.5)]
+        self.assertEqual([parts for parts, _ in self.laid(floors)], self.alone(floors))
+
+    def test_a_side_with_a_higher_floor_that_takes_no_wall_stays_as_each_segment_alone(self):
+        floors = [(14.0, 10.0, 10.0), (10.0, 11.0, 10.0)]
+        self.assertEqual([parts for parts, _ in self.laid(floors, (True, False), False)], self.alone(floors, (True, False), False))
+
+    def test_on_a_slab_every_segment_stays_on_the_line(self):
+        laid = self.laid([(14.0, 14.0, 11.0), (14.0, 14.0, 12.5), (14.0, 14.0, 14.0)], (True, False), False, True)
+        self.assertEqual({(parts[-1][2], v) for parts, v in laid}, {(True, 0.0)})
+
+
 class OnASlab(unittest.TestCase):
     """FIX.1697: a room whose floor is a slab over lower land (a plate with `slab`, bake/sockets/waterway.py) is walled from that floor."""
 
