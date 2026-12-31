@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-31 — Past a way out of a cave the real land shows, with its slopes and its water, instead of flat squares. Loose stones and other small things in caves no longer stick in the rock (FIX.2308, FIX.2071)
+
 ## 2026-12-31 — Lórien made anew, real streams and pools in places, a new Tharbad, a larger Fornost, a leaning Wolf's Gate (MAPEDIT.1815, MAPEDIT.1816, MAPEDIT.1817, MAPEDIT.1818, MAPEDIT.1819, MAPEDIT.1820, MAPEDIT.1821, MAPEDIT.1822, MAPEDIT.1823, MAPEDIT.1824, MAPEDIT.1825, MAPEDIT.1826, MAPEDIT.1827, MAPEDIT.1828, MAPEDIT.1808, MAPEDIT.1814, MAPEDIT.679, FIX.2240, FIX.2258, FIX.2418, MAPEDIT.1802, MAPEDIT.1813, MAPEDIT.1829, MAPEDIT.1830, FIX.2246, FIX.2360, FIX.2419, FEAT.733, FEAT.922)
 
 Streams inside places such as Lórien wind between banks, flow somewhere and end naturally. Pools are round instead of square, and streams fall over cliffs to the water below. Bridges that tell of water have it below them.
