@@ -86,3 +86,7 @@ Nobody works on it now. The part that landed is described above; open is the res
 ## W13 measurement 2026-12-31
 
 W13 31 Dec (measured on main's final levels, nothing built): planes step_rivers()/cut_course() on water rooms is overwritten by water_verdict.levels() (reach level wins), so the course let-down never reaches the final water; 51 course pairs still rise, 17 unheld and not in course_left (118795->118794). Letting water down along the course by rule: uphill 54->31 but 22 walked land-water exits newly over 4.6 and Sirannon down 14 units although the direction is right by the words (the source 14954 stands low). With diagonals and no cap: low rooms 77->19, 48 such exits. Needs a decision before a build. Detail: storage/topics/bugfixing-1230/w13/w13-findings.md.
+
+## Note 2026-12-31
+
+31 Dec: counted again on main (storage/topics/bugfixing-1230/o5-water/water-state.md); plan in two steps (PLAN.md there), reviewed. Step A (one direction, one level, let-down last) is being built on fix/water-one-level-0101. Step B (wider bank, land follows the river) waits for the user's answer.
