@@ -1,5 +1,6 @@
 class_name PathClimbs
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 
 # The climb of a steep trodden path (docs/current/ground-and-ways.md, "Trodden paths"; package P8).
 #
@@ -16,19 +17,34 @@ extends RefCounted
 
 ## Builds into `view` the pieces of the steep paths whose climb stands in its room (PathRecord.climb's "room").
 static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
+	LapSpy.lap("path_climbs:19")
 	var layout: MapLayout = catalogue.layout
+	LapSpy.lap("path_climbs:20")
 	for piece: Dictionary in layout.ground.path_climbs(view.id):
+		LapSpy.lap("path_climbs:21")
 		if not KnownExits.course_shown(catalogue, str(piece["from"]), str(piece["to"]), str(piece["dir"])):
+			LapSpy.lap("path_climbs:22")
 			continue
+		LapSpy.lap("path_climbs:23")
 		var way: Dictionary = piece["way"]
+		LapSpy.lap("path_climbs:24")
 		var points: PackedVector3Array = WayShape.local_points(layout, view.id, way["profile"])
+		LapSpy.lap("path_climbs:25")
 		var course: PackedVector3Array = WayShape.local_points(layout, view.id, way.get("course", PackedVector3Array()))
+		LapSpy.lap("path_climbs:26")
 		var stages: Array = []
+		LapSpy.lap("path_climbs:27")
 		for stage: Array in way.get("stages", []):
+			LapSpy.lap("path_climbs:28")
 			var two: PackedVector3Array = WayShape.local_points(layout, view.id, PackedVector3Array([stage[0], stage[1]]))
+			LapSpy.lap("path_climbs:29")
 			stages.append([two[0], two[1]])
+		LapSpy.lap("path_climbs:30")
 		var node: Node3D = GroundWayBuilder.build(RoomGroundFrame.land_frame(view), points, str(way["piece"]), way.get("faces", []), WayShape.width(), course,
 			GroundWayBuilder.rock_for(view, points), stages, str(way.get("look", "")), "", Color.WHITE, Vector3.RIGHT, GroundWayBuilder.local_legs(layout, view.id, way))
+		LapSpy.lap("path_climbs:32")
 		node.name = "PathClimb%s" % Grid.SIDES[int(piece["side"])].capitalize()
+		LapSpy.lap("path_climbs:33")
 		node.set_meta("path_climb", str(way["piece"]))
+		LapSpy.lap("path_climbs:34")
 		node.set_meta("path_climb_side", int(piece["side"]))

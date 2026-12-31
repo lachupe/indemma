@@ -1,5 +1,6 @@
 class_name LandState
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 
 # What a layout keeps of the land its rooms stand on, as one state object (ARCH.16): the sampler the land is read from, the
 # rivers under bridges and the decks, the raised rooms and the ways on their sides, and the rivers the paths run on. MapLayout

@@ -1,5 +1,6 @@
 class_name WordLists
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 
 # The word lists the drawing's rules read (ARCH.25): one file, data/vocab/room_words.json, {"<file>.<NAME>": pattern}, the key
 # being the file and the constant the list was a constant of. The patterns are the constants' own text, case flag included
@@ -32,52 +33,87 @@ class Compiled extends RefCounted:
 static var _made := Compiled.new(_compile(_read()))
 
 static func rx(key: String) -> RegEx:
+	LapSpy.lap("word_lists:35")
 	var found: RegEx = _made.by_key.get(key)
+	LapSpy.lap("word_lists:36")
 	if found == null:
+		LapSpy.lap("word_lists:37")
 		push_error("WordLists: %s has no list %s" % [PATH, key])
+		LapSpy.lap("word_lists:38")
 		return RegEx.create_from_string(NEVER)
+	LapSpy.lap("word_lists:39")
 	return found
 
 ## The compiled RegEx of a pattern that is not a word-list key (a data row's words, a direction joined into a list): made on
 ## first ask, then the same object for the pattern's text. A pattern that does not compile is an error once and the
 ## NEVER regex. Safe from a pool thread (a RegEx is read-only once made).
 static func compiled(text: String) -> RegEx:
+	LapSpy.lap("word_lists:45")
 	_made.lock.lock()
+	LapSpy.lap("word_lists:46")
 	var found: RegEx = _made.by_text.get(text)
+	LapSpy.lap("word_lists:47")
 	if found == null:
+		LapSpy.lap("word_lists:48")
 		found = RegEx.new()
+		LapSpy.lap("word_lists:49")
 		if found.compile(text, false) != OK:
+			LapSpy.lap("word_lists:50")
 			push_error("WordLists: the pattern '%s' does not compile" % text)
+			LapSpy.lap("word_lists:51")
 			found = RegEx.create_from_string(NEVER)
+		LapSpy.lap("word_lists:52")
 		_made.by_text[text] = found
+	LapSpy.lap("word_lists:53")
 	_made.lock.unlock()
+	LapSpy.lap("word_lists:54")
 	return found
 
 static func pattern(key: String) -> String:
+	LapSpy.lap("word_lists:57")
 	return rx(key).get_pattern()
 
 ## Every key, sorted.
 static func keys() -> Array[String]:
+	LapSpy.lap("word_lists:61")
 	var out: Array[String] = _made.by_key.keys()
+	LapSpy.lap("word_lists:62")
 	out.sort()
+	LapSpy.lap("word_lists:63")
 	return out
 
 static func _read() -> Dictionary[String, String]:
+	LapSpy.lap("word_lists:66")
 	var out: Dictionary[String, String] = {}
+	LapSpy.lap("word_lists:67")
 	var parsed: Variant = JsonFile.fixed(PATH)
+	LapSpy.lap("word_lists:68")
 	if not parsed is Dictionary:
+		LapSpy.lap("word_lists:69")
 		push_error("WordLists: %s is missing or not an object" % PATH)
+		LapSpy.lap("word_lists:70")
 		return out
+	LapSpy.lap("word_lists:71")
 	for key: Variant in parsed:
+		LapSpy.lap("word_lists:72")
 		out[str(key)] = str((parsed as Dictionary)[key])
+	LapSpy.lap("word_lists:73")
 	return out
 
 static func _compile(patterns: Dictionary[String, String]) -> Dictionary[String, RegEx]:
+	LapSpy.lap("word_lists:76")
 	var out: Dictionary[String, RegEx] = {}
+	LapSpy.lap("word_lists:77")
 	for key: String in patterns:
+		LapSpy.lap("word_lists:78")
 		var compiled := RegEx.new()
+		LapSpy.lap("word_lists:79")
 		if compiled.compile(patterns[key], false) != OK:
+			LapSpy.lap("word_lists:80")
 			push_error("WordLists: %s: the pattern of %s does not compile" % [PATH, key])
+			LapSpy.lap("word_lists:81")
 			continue
+		LapSpy.lap("word_lists:82")
 		out[key] = compiled
+	LapSpy.lap("word_lists:83")
 	return out

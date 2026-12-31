@@ -1,5 +1,6 @@
 class_name RoomWords
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 
 # The words of a room as the rules read them (ARCH.25): one casing (lower case), one whitespace (a run collapsed to a
 # single space, the ends stripped) and one seam between the name and the description, " . ", which no word list
@@ -23,6 +24,7 @@ const SEAM: String = " . "
 
 ## Lower case, whitespace collapsed to one space, the ends stripped.
 static func normalize(text: String) -> String:
+	LapSpy.lap("room_words:26")
 	return _spaces.sub(text.to_lower(), " ", true).strip_edges()
 
 ## The catalogue's memo table (MapCatalogue.derived_get()) holding a room's words by its id: a room's text is read by many
@@ -30,36 +32,56 @@ static func normalize(text: String) -> String:
 const MEMO: StringName = &"room_words"
 
 static func of(catalogue: MapCatalogue, id: String) -> Dictionary:
+	LapSpy.lap("room_words:33")
 	var kept: Variant = catalogue.derived_get(MEMO, id)
+	LapSpy.lap("room_words:34")
 	if kept != null:
+		LapSpy.lap("room_words:35")
 		return kept
+	LapSpy.lap("room_words:36")
 	var name: String = normalize(catalogue.room_table.name_of(id))
+	LapSpy.lap("room_words:37")
 	var description: String = normalize(catalogue.field(id, "description"))
+	LapSpy.lap("room_words:38")
 	var lines := PackedStringArray()
+	LapSpy.lap("room_words:39")
 	for line: String in catalogue.field(id, "contents").split("\n"):
+		LapSpy.lap("room_words:40")
 		var one: String = normalize(line)
+		LapSpy.lap("room_words:41")
 		if not one.is_empty():
+			LapSpy.lap("room_words:42")
 			lines.append(one)
+	LapSpy.lap("room_words:43")
 	return catalogue.derived_keep(MEMO, id, {"name": name, "description": description, "contents": SEAM.join(lines), "joined": normalize(name + SEAM + description)})
 
 ## What `of()` calls `joined`, for the rules that read nothing else.
 static func joined(catalogue: MapCatalogue, id: String) -> String:
+	LapSpy.lap("room_words:47")
 	return str(of(catalogue, id)["joined"])
 
 ## A room's name, normalized.
 static func name_of(catalogue: MapCatalogue, id: String) -> String:
+	LapSpy.lap("room_words:51")
 	return str(of(catalogue, id)["name"])
 
 ## A room's description, normalized (the catalogue's field, Discovery's filter already applied).
 static func description_of(catalogue: MapCatalogue, id: String) -> String:
+	LapSpy.lap("room_words:55")
 	return str(of(catalogue, id)["description"])
 
 static func room_texts(catalogue: MapCatalogue, id: String) -> Dictionary:
+	LapSpy.lap("room_words:58")
 	var contents: Array[String] = []
+	LapSpy.lap("room_words:59")
 	for line: String in catalogue.field(id, "contents").split("\n"):
+		LapSpy.lap("room_words:60")
 		var clean: String = RoomWords.normalize(line)
+		LapSpy.lap("room_words:61")
 		if not clean.is_empty():
+			LapSpy.lap("room_words:62")
 			contents.append(clean)
+	LapSpy.lap("room_words:63")
 	return {
 		"name": RoomWords.normalize(catalogue.room_table.name_of(id)),
 		"description": RoomWords.normalize(catalogue.field(id, "description")),

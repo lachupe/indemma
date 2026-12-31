@@ -1,5 +1,6 @@
 class_name WayMaterial
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 
 # The one material path of the pieces of a way up or down (FIX.272): the steps, stones, ledges, holds, boulders, ladders
 # and a way down's mouth that GroundWayBuilder and RoomWaysBuilder build from vertex colours. Each is drawn on
@@ -33,85 +34,140 @@ const ROCKY_TERRAINS: Array[String] = ["MOUNTAINS", "HILLS", "TUNNEL", "CAVERN"]
 ## of `stuff`: its parameters (Palette.SHARED_PARAMETERS) on the way's shader, one shared material per look, kept
 ## (MaterialLibrary.shaded_with()). A material already made here is returned as it is.
 static func over(base: ShaderMaterial, stuff: String) -> ShaderMaterial:
+	LapSpy.lap("way_material:36")
 	if base.shader == SHADER:
+		LapSpy.lap("way_material:37")
 		return base
+	LapSpy.lap("way_material:38")
 	var values: Dictionary = {"grain": int(GRAINS.get(stuff, 0))}
+	LapSpy.lap("way_material:39")
 	for parameter: String in Palette.SHARED_PARAMETERS:
+		LapSpy.lap("way_material:40")
 		var value: Variant = base.get_shader_parameter(parameter)
+		LapSpy.lap("way_material:41")
 		if value != null:
+			LapSpy.lap("way_material:42")
 			values[parameter] = value
+	LapSpy.lap("way_material:43")
 	var maps: Dictionary = pictures()
+	LapSpy.lap("way_material:44")
 	values["pictured"] = not maps.is_empty()
+	LapSpy.lap("way_material:45")
 	values.merge(maps)
+	LapSpy.lap("way_material:46")
 	return MaterialLibrary.shaded_with(SHADER, values)
 
 ## What a material made here draws its piece as (TIMBER, GRAVEL, or ROCK for rock and stone alike), "" for any other.
 static func warm_drawn() -> Array[Dictionary]:
+	LapSpy.lap("way_material:50")
 	return [{"material": plain(Color.WHITE, ROCK), "on": [Palette.SHADER.resource_path]}]
 
 static func stuff_of(material: Material) -> String:
+	LapSpy.lap("way_material:53")
 	var shader_material := material as ShaderMaterial
+	LapSpy.lap("way_material:54")
 	if shader_material == null or shader_material.shader != SHADER:
+		LapSpy.lap("way_material:55")
 		return ""
+	LapSpy.lap("way_material:56")
 	var grain: int = int(shader_material.get_shader_parameter("grain"))
+	LapSpy.lap("way_material:57")
 	return TIMBER if grain == GRAINS[TIMBER] else GRAVEL if grain == GRAINS[GRAVEL] else ROCK
 
 ## The material of a vertex-coloured piece of `stuff`: its vertex colours (sRGB, as every colour here) in the room's
 ## `tint` washed towards white, with the grain of what it is made of. What was RoomWaysBuilder.plain_material().
 static func plain(tint: Color, stuff: String) -> ShaderMaterial:
+	LapSpy.lap("way_material:62")
 	var detail: int = Palette.DETAIL_NONE if stuff == TIMBER else Palette.DETAIL_ROCK
+	LapSpy.lap("way_material:63")
 	return over(Palette.shade(null, tint.lerp(Color.WHITE, 0.6), 1.0, 0.0, detail), stuff)
 
 ## What the rock of a way in a natural room is made of: the mountain's rock where the room's ground is rock, stones in
 ## the earth elsewhere.
 static func rock_of(terrain: String) -> String:
+	LapSpy.lap("way_material:68")
 	return ROCK if terrain in ROCKY_TERRAINS else GRAVEL
 
 ## The land's pictures as the shader takes them (the resource cache holds them once loaded); empty without the mountain
 ## pack (WorldTerrain warns of it).
 static func pictures() -> Dictionary:
+	LapSpy.lap("way_material:73")
 	var maps: Dictionary = {}
+	LapSpy.lap("way_material:74")
 	for parameter: String in MAPS:
+		LapSpy.lap("way_material:75")
 		var texture: Texture2D = load(MAPS[parameter]) as Texture2D if ResourceLoader.exists(MAPS[parameter]) else null
+		LapSpy.lap("way_material:76")
 		if texture == null:
+			LapSpy.lap("way_material:77")
 			return {}
+		LapSpy.lap("way_material:78")
 		maps[parameter] = texture
+	LapSpy.lap("way_material:79")
 	return maps
 
 ## Whether `material` gives a piece a grain or a texture (the rule of tests/ledge_rock_smoke.gd): one made here, or one
 ## that draws a picture of its own (a kit's or a model's texture). A flat StandardMaterial3D, a palette material without
 ## a texture, or none is untextured.
 static func textured(material: Material) -> bool:
+	LapSpy.lap("way_material:85")
 	if material is ShaderMaterial:
+		LapSpy.lap("way_material:86")
 		var shader_material := material as ShaderMaterial
+		LapSpy.lap("way_material:87")
 		if shader_material.shader == SHADER:
 			# Timber's streaks are its own; rock and gravel need the land's pictures.
+			LapSpy.lap("way_material:89")
 			return int(shader_material.get_shader_parameter("grain")) == GRAINS[TIMBER] or bool(shader_material.get_shader_parameter("pictured"))
+		LapSpy.lap("way_material:90")
 		return bool(shader_material.get_shader_parameter("use_texture")) and shader_material.get_shader_parameter("source_texture") != null
+	LapSpy.lap("way_material:91")
 	if material is BaseMaterial3D:
+		LapSpy.lap("way_material:92")
 		return (material as BaseMaterial3D).albedo_texture != null
+	LapSpy.lap("way_material:93")
 	return false
 
 ## Every mesh under `root` that draws untextured (textured()): by its override, else each surface's override or own
 ## material. Their paths from `root`, for a smoke's message.
 static func untextured_under(root: Node) -> Array[String]:
+	LapSpy.lap("way_material:98")
 	var found: Array[String] = []
+	LapSpy.lap("way_material:99")
 	var meshes: Array[Node] = root.find_children("*", "MeshInstance3D", true, false)
+	LapSpy.lap("way_material:100")
 	if root is MeshInstance3D:
+		LapSpy.lap("way_material:101")
 		meshes.append(root)
+	LapSpy.lap("way_material:102")
 	for node: Node in meshes:
+		LapSpy.lap("way_material:103")
 		var view := node as MeshInstance3D
+		LapSpy.lap("way_material:104")
 		if view.mesh == null:
+			LapSpy.lap("way_material:105")
 			continue
+		LapSpy.lap("way_material:106")
 		if view.material_override != null:
+			LapSpy.lap("way_material:107")
 			if not textured(view.material_override):
+				LapSpy.lap("way_material:108")
 				found.append(str(root.get_path_to(view)))
+			LapSpy.lap("way_material:109")
 			continue
+		LapSpy.lap("way_material:110")
 		for surface: int in range(view.mesh.get_surface_count()):
+			LapSpy.lap("way_material:111")
 			var material: Material = view.get_surface_override_material(surface)
+			LapSpy.lap("way_material:112")
 			if material == null:
+				LapSpy.lap("way_material:113")
 				material = view.mesh.surface_get_material(surface)
+			LapSpy.lap("way_material:114")
 			if not textured(material):
+				LapSpy.lap("way_material:115")
 				found.append("%s#%d" % [root.get_path_to(view), surface])
+				LapSpy.lap("way_material:116")
 				break
+	LapSpy.lap("way_material:117")
 	return found

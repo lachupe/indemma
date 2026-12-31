@@ -1,5 +1,6 @@
 class_name WayOpenings
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 
 # The opening a way up or down climbs through, where it goes over the side of its room to a raised room beside it
 # and that side is a wall of the cave kit (RoomSides.build_side(), `through`; TODO FEAT.12).
@@ -75,6 +76,7 @@ const FACTS: Dictionary = {
 
 ## The family of the wall a piece stands in (choose()): the arch in dressed stone, the others in natural rock.
 static func family_of(piece: String) -> String:
+	LapSpy.lap("way_openings:78")
 	return "worked" if piece == "way_arch" else "natural"
 
 ## How far off a full storey (Grid.LEVEL_HEIGHT) a rise may be for the cleft, whose opening is measured for a storey.
@@ -94,48 +96,82 @@ const NODE: String = "WayOpening"
 ##   the map (east or north positive) from the side's middle; how wide its tread is there; how high it climbs; whether
 ##   it is a ledge laid along the face, and comes to its head sideways; and the two rooms.
 static func through(view: MapRoomView, step: Dictionary) -> Dictionary:
+	LapSpy.lap("way_openings:97")
 	return way_between(view._catalogue, view.id, step)
 
 static func way_between(catalogue: MapCatalogue, id: String, step: Dictionary) -> Dictionary:
+	LapSpy.lap("way_openings:100")
 	var other: String = str(step.get("room", ""))
+	LapSpy.lap("way_openings:101")
 	if catalogue == null or catalogue.layout == null or not catalogue.room_table.has(id) or not catalogue.room_table.has(other):
+		LapSpy.lap("way_openings:102")
 		return {}
+	LapSpy.lap("way_openings:103")
 	var joining: int = 0
+	LapSpy.lap("way_openings:104")
 	var hidden: int = 0
+	LapSpy.lap("way_openings:105")
 	for pair: Array in [[id, other], [other, id]]:
+		LapSpy.lap("way_openings:106")
 		for direction: String in ["up", "down"]:
+			LapSpy.lap("way_openings:107")
 			if str(pair[1]) in catalogue.room_table.leads(str(pair[0]), direction):
+				LapSpy.lap("way_openings:108")
 				joining += 1
+				LapSpy.lap("way_openings:109")
 				if DiscoveryPolicy.of(catalogue).way_unknown(catalogue, str(pair[0]), direction):
+					LapSpy.lap("way_openings:110")
 					hidden += 1
+	LapSpy.lap("way_openings:111")
 	if joining > 0 and hidden == joining:
+		LapSpy.lap("way_openings:112")
 		return {"hidden": true}
+	LapSpy.lap("way_openings:113")
 	var rise: float = float(step.get("rise", 0.0))
+	LapSpy.lap("way_openings:114")
 	var lower: String = id if rise > 0.0 else other
+	LapSpy.lap("way_openings:115")
 	var upper: String = other if rise > 0.0 else id
+	LapSpy.lap("way_openings:116")
 	for candidate: Array in [[lower, "up", upper], [upper, "down", lower], [lower, "down", upper], [upper, "up", lower]]:
+		LapSpy.lap("way_openings:117")
 		var border: Dictionary = LandRead.border_way(catalogue.layout, str(candidate[0]), str(candidate[1]))
+		LapSpy.lap("way_openings:118")
 		if border.is_empty() or str(border.get("to", "")) != str(candidate[2]) or bool(border.get("eased", false)):
+			LapSpy.lap("way_openings:119")
 			continue
+		LapSpy.lap("way_openings:120")
 		var ledge: bool = bool(border.get("ledge", false))
+		LapSpy.lap("way_openings:121")
 		var kind: String = str(border.get("kind", "path")) if ledge \
 			else BakedRooms.exit_word(catalogue, str(candidate[0]), str(candidate[1]), "derived_kind")
+		LapSpy.lap("way_openings:123")
 		var width: float = WayShape.size(kind).x
+		LapSpy.lap("way_openings:124")
 		if kind == "stairs":
+			LapSpy.lap("way_openings:125")
 			width -= 0.2
+		LapSpy.lap("way_openings:126")
 		if ledge:
+			LapSpy.lap("way_openings:127")
 			width = WayShape.width()
+		LapSpy.lap("way_openings:128")
 		var exit: Dictionary = catalogue.exits_of(str(candidate[0])).get(str(candidate[1]), {})
+		LapSpy.lap("way_openings:129")
 		return {"along": float(border.get("along", 0.0)) if ledge else 0.0, "width": width,
 			"rise": absf(float(border.get("rise", rise))), "ledge": ledge, "kind": kind,
 			"on_face": ledge and str(border.get("lay", "flank")) == "face", "lower": lower, "upper": upper,
 			"mine": mined_by(catalogue, str(candidate[0]), str(candidate[1])), "door": "door" if "DOOR" in exit.get("flags", []) else "", "door_room": str(candidate[0]), "door_dir": str(candidate[1]), "secret": KnownWays.secret_of(catalogue, str(candidate[0]), str(candidate[1]))}
+	LapSpy.lap("way_openings:133")
 	return {}
 
 ## Whether the bake called the higher room of the way room `id` leaves by `direction` a mine's (the edge's `way.mine`): the timbered opening.
 static func mined_by(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	LapSpy.lap("way_openings:137")
 	var owner: BakedEdges = BakedEdges.of(catalogue)
+	LapSpy.lap("way_openings:138")
 	var edge: EdgeWay = owner.record(id, direction) if owner != null else null
+	LapSpy.lap("way_openings:139")
 	return edge != null and bool(edge.way.get("mine", false))
 
 ## The piece for a way through a wall, or "" for the bare gap. Pure:
@@ -145,35 +181,52 @@ static func mined_by(catalogue: MapCatalogue, id: String, direction: String) -> 
 ## - else the narrow mouth; the wide one for a way too wide for it; the lintel over a bare gap for one wider still.
 ## A way wider than the piece's opening (`width`, FACTS' `clear`) never gets it.
 static func choose(family: String, mined: bool, rise: float, on_face: bool, width: float) -> String:
+	LapSpy.lap("way_openings:148")
 	var order: Array[String] = []
+	LapSpy.lap("way_openings:149")
 	if family == "worked":
+		LapSpy.lap("way_openings:150")
 		order = ["way_arch"]
 	elif family == "natural":
+		LapSpy.lap("way_openings:152")
 		if mined:
+			LapSpy.lap("way_openings:153")
 			order.append("way_timber")
 		elif absf(absf(rise) - Grid.LEVEL_HEIGHT) <= STOREY_SLACK and not on_face:
+			LapSpy.lap("way_openings:155")
 			order.append("way_cleft")
+		LapSpy.lap("way_openings:156")
 		order.append_array(["way_mouth", "way_mouth_wide", "way_lintel"])
+	LapSpy.lap("way_openings:157")
 	for piece: String in order:
+		LapSpy.lap("way_openings:158")
 		if width <= float(FACTS[piece]["clear"]) + 0.001:
+			LapSpy.lap("way_openings:159")
 			return piece
+	LapSpy.lap("way_openings:160")
 	return ""
 
 ## The turn every piece on a west or east side, and every piece on a north or south one, is given: one for the
 ## axis, not the room's own (CaveKit.facing() of its side), so that the two rooms' copies of a piece stand as one
 ## although the wide mouth is not the same left and right.
 static func yaw_of(view: MapRoomView, side: int) -> float:
+	LapSpy.lap("way_openings:166")
 	return CaveKit.facing(view.normals[side] if side == 1 or side == 2 else -view.normals[side])
 
 ## Where along `side` (its own tangent, from its middle) a point `along` the map stands.
 static func along_side(view: MapRoomView, side: int, along: float) -> float:
+	LapSpy.lap("way_openings:170")
 	var normal: Vector3 = view.normals[side]
+	LapSpy.lap("way_openings:171")
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	LapSpy.lap("way_openings:172")
 	return (Vector3(along, 0.0, 0.0) if side % 2 == 1 else Vector3(0.0, 0.0, -along)).dot(tangent)
 
 ## The lid of the door room `room` leaves by `direction` (up or down), as its edge holds it with its baked leaf (BakedEdges.lid_on()); {} once the room is built.
 static func lid_on(view: MapRoomView, room: String, direction: String) -> Dictionary:
+	LapSpy.lap("way_openings:176")
 	var build: RoomBuild = view.room_build
+	LapSpy.lap("way_openings:177")
 	return BakedEdges.lid_on(build.catalogue, room, direction) if build != null and build.catalogue != null and build.overlay != null else {}
 
 ## Hangs the door a way's own exit names in the doorway `stand()` built, `doorway`, as a side's door hangs its own in
@@ -189,15 +242,27 @@ static func lid_on(view: MapRoomView, room: String, direction: String) -> Dictio
 static func hang_way_door(view: MapRoomView, surface: Node3D, doorway: MeshInstance3D, side: int, rise: float,
 		foot: Vector3, turn: Basis, file: String, kit: String, name: String, secret: bool, door_room: String = "", door_dir: String = "") -> void:
 	# The kit only where the doorway is the kit's own piece (CaveKit.kit_of()), as on a side's arch.
+	LapSpy.lap("way_openings:192")
 	var leaf_kit: String = kit if not CaveKit.kit_of(doorway.mesh).is_empty() else ""
+	LapSpy.lap("way_openings:193")
 	DoorArch.attach(doorway, leaf_kit, file)
+	LapSpy.lap("way_openings:194")
 	var named: String = "WayDoor_" + ("up" if rise > 0.0 else "down") + "_" + Grid.SIDES[side]
+	LapSpy.lap("way_openings:195")
 	var before: Array[Node] = surface.get_children()
+	LapSpy.lap("way_openings:196")
 	var lid: Dictionary = lid_on(view, door_room, door_dir)
+	LapSpy.lap("way_openings:197")
 	WayLid.hang_way_leaf(view, lid, surface, Transform3D(turn, foot), side, secret, doorway)
+	LapSpy.lap("way_openings:198")
 	var hung: int = 0
+	LapSpy.lap("way_openings:199")
 	for child: Node in surface.get_children():
+		LapSpy.lap("way_openings:200")
 		if before.has(child) or not (child is MeshInstance3D) or Door.of(child) == null:
+			LapSpy.lap("way_openings:201")
 			continue
+		LapSpy.lap("way_openings:202")
 		child.name = StringName(named if hung == 0 else named + "_%d" % hung)
+		LapSpy.lap("way_openings:203")
 		hung += 1

@@ -1,5 +1,6 @@
 class_name LowWallRun
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 
 const PIECES: Dictionary = {
 	"parapet": {"file": "../house_parts/old_stone/battlement", "thick": 0.6, "name": "Parapet"},
@@ -18,24 +19,36 @@ const RAIL_BOARDS: float = 1.08
 
 ## Whether `style` (MapPresentation.side_style()'s kind) is built here.
 static func applies(style: String) -> bool:
+	LapSpy.lap("low_wall_run:21")
 	return PIECES.has(style)
 
 ## The piece a side style ({kind, make?}, MapPresentation.side_style()) is built of: its kind and make where such a
 ## piece exists ("parapet_elven"), else its kind.
 static func piece_of(style: Dictionary) -> String:
+	LapSpy.lap("low_wall_run:26")
 	var kind: String = str(style.get("kind", ""))
+	LapSpy.lap("low_wall_run:27")
 	var make: String = str(style.get("make", ""))
+	LapSpy.lap("low_wall_run:28")
 	return kind + "_" + make if not make.is_empty() and PIECES.has(kind + "_" + make) else kind
 
 ## The piece of side kind `style`, or null where its file is missing.
 static func mesh(style: String) -> Mesh:
+	LapSpy.lap("low_wall_run:32")
 	if not PIECES.has(style):
+		LapSpy.lap("low_wall_run:33")
 		return null
+	LapSpy.lap("low_wall_run:34")
 	if bool((PIECES[style] as Dictionary).get("built", false)):
+		LapSpy.lap("low_wall_run:35")
 		return timber_rail()
+	LapSpy.lap("low_wall_run:36")
 	var spec: Dictionary = PIECES[style]
+	LapSpy.lap("low_wall_run:37")
 	if spec.has("path"):
+		LapSpy.lap("low_wall_run:38")
 		return CaveKit.loaded("low_wall_run/" + style, str(spec["path"]))
+	LapSpy.lap("low_wall_run:39")
 	return CaveKit.loaded("low_wall_run/" + style, WallKits.kit_path(str(spec["file"])))
 
 ## A section of an open watch platform's timber rail (parapet_timber), CaveKit.SEGMENT long along x, centred on the origin
@@ -43,6 +56,7 @@ static func mesh(style: String) -> Mesh:
 ## boards and a flat top rail at RAIL_HEIGHT to lean on. Its colours are in its vertex colours, toned as WallPieces' boards
 ## are, and it is drawn in WallPieces.material(); built once and shared (MaterialLibrary.shapes()).
 static func timber_rail() -> Mesh:
+	LapSpy.lap("low_wall_run:46")
 	return MaterialLibrary.shapes().built("low_wall_run|timber_rail", func() -> Mesh:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)

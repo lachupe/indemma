@@ -1,5 +1,6 @@
 class_name RoomWalls
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 
 var sides: Array[Dictionary] = []
 var toward := PackedVector3Array()

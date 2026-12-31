@@ -1,5 +1,6 @@
 class_name TreeHeights
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 
 const PATH: String = "res://data/tree_heights.json"
 const TABLE: JSON = preload(PATH)
@@ -27,35 +28,51 @@ const ASKED: Dictionary[String, Array] = {
 }
 
 static func refused(data: Variant = TABLE.data) -> String:
+	LapSpy.lap("tree_heights:30")
 	var rows: Dictionary = TypedRead.dict(TypedRead.dict_of(data), "classes")
+	LapSpy.lap("tree_heights:31")
 	for growth: String in ASKED:
+		LapSpy.lap("tree_heights:32")
 		var row: Dictionary = TypedRead.dict(rows, growth)
+		LapSpy.lap("tree_heights:33")
 		for field: String in ASKED[growth]:
+			LapSpy.lap("tree_heights:34")
 			if TypedRead.num(row, field) <= 0.0:
+				LapSpy.lap("tree_heights:35")
 				return "TreeHeights: %s gives no %s height of %s, and no tree of it can be drawn" % [PATH, field, growth]
+	LapSpy.lap("tree_heights:36")
 	return ""
 
 static func number(growth: String, field: String) -> float:
+	LapSpy.lap("tree_heights:39")
 	assert(ASKED.has(growth) and field in ASKED[growth], "TreeHeights.ASKED does not name the %s of %s" % [field, growth])
+	LapSpy.lap("tree_heights:40")
 	return TypedRead.num(TypedRead.dict(TypedRead.dict(TypedRead.dict_of(TABLE.data), "classes"), growth), field)
 
 static func least(growth: String) -> float:
+	LapSpy.lap("tree_heights:43")
 	return number(growth, "least")
 
 static func most(growth: String) -> float:
+	LapSpy.lap("tree_heights:46")
 	return number(growth, "most")
 
 static func usual(growth: String) -> float:
+	LapSpy.lap("tree_heights:49")
 	return number(growth, "usual")
 
 static func cap(growth: String) -> float:
+	LapSpy.lap("tree_heights:52")
 	return number(growth, "cap")
 
 static func span(growth: String) -> Vector2:
+	LapSpy.lap("tree_heights:55")
 	return Vector2(least(growth), most(growth))
 
 static func pair(growth: String) -> Array:
+	LapSpy.lap("tree_heights:58")
 	return [least(growth), most(growth)]
 
 static func draw(growth: String, rng: RandomNumberGenerator) -> float:
+	LapSpy.lap("tree_heights:61")
 	return rng.randf_range(least(growth), most(growth))

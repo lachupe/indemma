@@ -1,5 +1,6 @@
 class_name PropLights
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 
 const SOURCE_POINT: StringName = &"prop_lamp_source"
 
@@ -114,98 +115,177 @@ const UNDERGROUND_ENERGY_SCALE: float = 0.72
 const LIGHT_REACH: float = 65.0
 
 static func kind_of(laid: Array[String]) -> String:
+	LapSpy.lap("prop_lights:117")
 	for name: String in laid:
+		LapSpy.lap("prop_lights:118")
 		if PIECE_KINDS.has(name):
+			LapSpy.lap("prop_lights:119")
 			return PIECE_KINDS[name]
+	LapSpy.lap("prop_lights:120")
 	return ""
 
 static func source_effect(mesh: Node) -> bool:
+	LapSpy.lap("prop_lights:123")
 	var fire := mesh.get_parent() as FireView
+	LapSpy.lap("prop_lights:124")
 	return fire != null and fire.has_meta(SOURCE_POINT)
 
 static func attach(holder: Node3D, laid: Array[String], extent: AABB, room: MapRoomView, item_state: String) -> void:
+	LapSpy.lap("prop_lights:127")
 	if holder == null or extent.size == Vector3.ZERO:
+		LapSpy.lap("prop_lights:128")
 		return
+	LapSpy.lap("prop_lights:129")
 	if room != null and room.miniature:
+		LapSpy.lap("prop_lights:130")
 		return
+	LapSpy.lap("prop_lights:131")
 	var kind: String = kind_of(laid)
+	LapSpy.lap("prop_lights:132")
 	if kind.is_empty() or PropLooks.unlit(item_state):
+		LapSpy.lap("prop_lights:133")
 		return
+	LapSpy.lap("prop_lights:134")
 	var spec: Dictionary = KIND_SPECS[kind]
+	LapSpy.lap("prop_lights:135")
 	var sky: String = room.sky if room != null else BakedRooms.OPEN
+	LapSpy.lap("prop_lights:136")
 	var night_only: bool = bool(spec["night"]) and sky == BakedRooms.OPEN
+	LapSpy.lap("prop_lights:137")
 	var center: Vector3 = extent.get_center()
+	LapSpy.lap("prop_lights:138")
 	var at := Vector3(center.x, extent.position.y + extent.size.y * float(spec["at"]), center.z)
+	LapSpy.lap("prop_lights:139")
 	var flames: Array[Node] = holder.find_children("*", "FireView", true, false)
+	LapSpy.lap("prop_lights:140")
 	var sources: Array[Node] = flames.filter(func(child: Node) -> bool: return child.has_meta(SOURCE_POINT))
+	LapSpy.lap("prop_lights:141")
 	if not sources.is_empty():
+		LapSpy.lap("prop_lights:142")
 		at = NatureMeshes.relative_transform(sources[0] as Node3D, holder).origin
 	elif not flames.is_empty():
+		LapSpy.lap("prop_lights:144")
 		var burns_at: Vector3 = NatureMeshes.relative_transform(flames[0] as Node3D, holder).origin
+		LapSpy.lap("prop_lights:145")
 		at = Vector3(burns_at.x, at.y, burns_at.z)
 	elif spec.has("fire"):
+		LapSpy.lap("prop_lights:147")
 		var span: float = clampf(maxf(extent.size.x, extent.size.z), 0.25, 1.4)
+		LapSpy.lap("prop_lights:148")
 		var fire_kind: String = str(spec["fire"])
+		LapSpy.lap("prop_lights:149")
 		var scale_w: float = 0.42 if fire_kind == "campfire" else (0.36 if fire_kind == "hearth" else 0.45)
+		LapSpy.lap("prop_lights:150")
 		var scale_h: float = 0.68 if fire_kind == "campfire" else (0.58 if fire_kind == "hearth" else 0.72)
+		LapSpy.lap("prop_lights:151")
 		var fire: FireView = FireView.make(fire_kind, span * scale_w, span * scale_h)
+		LapSpy.lap("prop_lights:152")
 		fire.position = at
+		LapSpy.lap("prop_lights:153")
 		holder.add_child(fire)
+	LapSpy.lap("prop_lights:154")
 	if spec.has("orb"):
+		LapSpy.lap("prop_lights:155")
 		add_glow_orb(holder, at, float(spec["orb"]), spec["color"] as Color, night_only, 1.0)
+	LapSpy.lap("prop_lights:156")
 	var energy: float = float(spec["energy"])
+	LapSpy.lap("prop_lights:157")
 	if sky == BakedRooms.UNDERGROUND:
+		LapSpy.lap("prop_lights:158")
 		energy *= UNDERGROUND_ENERGY_SCALE
+	LapSpy.lap("prop_lights:159")
 	add_prop_lamp(holder, at + Vector3.UP * 0.12, spec["color"] as Color, energy, float(spec["range"]), float(spec["attenuation"]), night_only)
 
 static func attach_porch(parent: Node3D, at: Vector3) -> MeshInstance3D:
+	LapSpy.lap("prop_lights:162")
 	if parent == null:
+		LapSpy.lap("prop_lights:163")
 		return null
+	LapSpy.lap("prop_lights:164")
 	var orb := add_glow_orb(parent, at, 0.11, COLOR_PORCH, true, 1.0)
+	LapSpy.lap("prop_lights:165")
 	orb.set_meta(PORCH_LAMP, add_prop_lamp(parent, at + Vector3.DOWN * 0.1, COLOR_PORCH, PORCH_ENERGY, 9.5, 1.65, true))
+	LapSpy.lap("prop_lights:166")
 	return orb
 
 static func put_porch_out(orb: GeometryInstance3D, out: bool) -> void:
+	LapSpy.lap("prop_lights:169")
 	PieceSurfaces.dress(orb, {&"glow_strength": 0.0 if out else 1.0})
+	LapSpy.lap("prop_lights:170")
 	var lamp: OmniLight3D = orb.get_meta(PORCH_LAMP)
+	LapSpy.lap("prop_lights:171")
 	lamp.set_meta("energy", 0.0 if out else PORCH_ENERGY)
+	LapSpy.lap("prop_lights:172")
 	if out:
+		LapSpy.lap("prop_lights:173")
 		lamp.light_energy = 0.0
+		LapSpy.lap("prop_lights:174")
 		lamp.visible = false
+	LapSpy.lap("prop_lights:175")
 	MapLighting.lamp_built()
 
 static func warm_drawn() -> Array[Dictionary]:
+	LapSpy.lap("prop_lights:178")
 	var holder := Node3D.new()
+	LapSpy.lap("prop_lights:179")
 	add_glow_orb(holder, Vector3.ZERO, 1.0, Color.WHITE, false, 1.0)
+	LapSpy.lap("prop_lights:180")
 	return [{"piece": holder}]
 
 static func add_glow_orb(parent: Node3D, at: Vector3, radius: float, color: Color, night_only: bool, strength: float) -> MeshInstance3D:
+	LapSpy.lap("prop_lights:183")
 	var orb := MeshInstance3D.new()
+	LapSpy.lap("prop_lights:184")
 	orb.name = "LampGlow"
+	LapSpy.lap("prop_lights:185")
 	orb.mesh = MaterialLibrary.shapes().sphere(radius, radius * 2.0, 8, 5)
+	LapSpy.lap("prop_lights:186")
 	orb.material_override = MaterialLibrary.shaded(GLOW_SHADER)
+	LapSpy.lap("prop_lights:187")
 	PieceSurfaces.dress(orb, {&"glow_tint": Vector3(color.r, color.g, color.b), &"night_only": 1.0 if night_only else 0.0, &"glow_strength": strength})
+	LapSpy.lap("prop_lights:188")
 	orb.position = at
+	LapSpy.lap("prop_lights:189")
 	DrawReach.none(orb)
+	LapSpy.lap("prop_lights:190")
 	DrawReach.camera_end(orb, LIGHT_REACH)
+	LapSpy.lap("prop_lights:191")
 	parent.add_child(orb)
+	LapSpy.lap("prop_lights:192")
 	return orb
 
 static func add_prop_lamp(parent: Node3D, at: Vector3, color: Color, energy: float, light_range: float, attenuation: float, night_only: bool) -> OmniLight3D:
+	LapSpy.lap("prop_lights:195")
 	var lamp := OmniLight3D.new()
+	LapSpy.lap("prop_lights:196")
 	lamp.name = "PropLamp"
+	LapSpy.lap("prop_lights:197")
 	lamp.position = at
+	LapSpy.lap("prop_lights:198")
 	lamp.light_color = color
+	LapSpy.lap("prop_lights:199")
 	lamp.light_energy = 0.0
+	LapSpy.lap("prop_lights:200")
 	lamp.visible = false
+	LapSpy.lap("prop_lights:201")
 	lamp.omni_range = light_range
+	LapSpy.lap("prop_lights:202")
 	lamp.omni_attenuation = attenuation
+	LapSpy.lap("prop_lights:203")
 	lamp.shadow_enabled = false
+	LapSpy.lap("prop_lights:204")
 	lamp.set_meta("energy", energy)
+	LapSpy.lap("prop_lights:205")
 	lamp.set_meta("prop_lamp", true)
+	LapSpy.lap("prop_lights:206")
 	if night_only:
+		LapSpy.lap("prop_lights:207")
 		lamp.set_meta("night_only", true)
+	LapSpy.lap("prop_lights:208")
 	lamp.add_to_group(RenderLayers.LAMP_GROUP)
+	LapSpy.lap("prop_lights:209")
 	MapLighting.lamp_built()
+	LapSpy.lap("prop_lights:210")
 	parent.add_child(lamp)
+	LapSpy.lap("prop_lights:211")
 	return lamp

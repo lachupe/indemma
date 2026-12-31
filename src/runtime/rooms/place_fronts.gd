@@ -1,5 +1,6 @@
 class_name PlaceFronts
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 ## What stands at the way into a place that has no model of its own (FEAT.144 T14; the user, 2026-11-08, D5 answer 6: "Places with no
 ## model (At the Base of a Large Tree): the look from the place's words (a hollow in the tree, a hedge gap ...); only the track when
 ## the words give nothing. No bare door frame.").
@@ -17,30 +18,48 @@ const SPOT: float = 0.5
 ## Whether the way into `space` is drawn by a front of this kind at all: a space drawn as a miniature, with no model and no hand icon,
 ## whose icon the rules did not take from its kind (a path).
 static func wants(record: Dictionary) -> bool:
+	LapSpy.lap("place_fronts:20")
 	return str(record.get("display", "")) == "miniature" and str(record.get("icon_by", "")) != "hand" \
 		and str(record.get("kind", "")) != "path" and not record.has("model") and str(record.get("icon_by", "")) != "rule"
 
 ## The look of the way into the space across side `side` of room `id`: the bake's `front` on the edge's portal (the bake's door look), "" where
 ## the way has no such front (not the main way of a space that wants one, or the words gave nothing).
 static func look_at(catalogue: MapCatalogue, edge: EdgeWay, id: String, side: int) -> String:
+	LapSpy.lap("place_fronts:26")
 	if edge == null or space_across(catalogue, id, side).is_empty():
+		LapSpy.lap("place_fronts:27")
 		return ""
+	LapSpy.lap("place_fronts:28")
 	return str(edge.portal.get("front", ""))
 
 static func space_across(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
+	LapSpy.lap("place_fronts:31")
 	if catalogue == null or catalogue.layout == null:
+		LapSpy.lap("place_fronts:32")
 		return {}
+	LapSpy.lap("place_fronts:33")
 	var direction: String = BakedRooms.SIDES[side]
+	LapSpy.lap("place_fronts:34")
 	var far: String = KnownWays.far_end(catalogue, id, direction, DiscoveryPolicy.of(catalogue))
+	LapSpy.lap("place_fronts:35")
 	if far.is_empty() or not catalogue.room_table.has(far):
+		LapSpy.lap("place_fronts:36")
 		return {}
+	LapSpy.lap("place_fronts:37")
 	var space: StringName = catalogue.layout.space_of(far)
+	LapSpy.lap("place_fronts:38")
 	if str(space).is_empty() or space == MapLayout.WORLD or space == catalogue.layout.space_of(id):
+		LapSpy.lap("place_fronts:39")
 		return {}
+	LapSpy.lap("place_fronts:40")
 	var record: Dictionary = catalogue.layout.space(space)
+	LapSpy.lap("place_fronts:41")
 	var front: Dictionary = catalogue.layout.front_way(space)
+	LapSpy.lap("place_fronts:42")
 	if not wants(record) or str(front.get("room", "")) != id or str(front.get("dir", "")) != direction:
+		LapSpy.lap("place_fronts:43")
 		return {}
+	LapSpy.lap("place_fronts:44")
 	return record
 
 ## The record PortalIcon draws the front `look` from, over the space's own: the forest's roots mouth for a hollow, its thicket gap for a gap,
@@ -48,33 +67,60 @@ static func space_across(catalogue: MapCatalogue, id: String, side: int) -> Dict
 ## PortalIcon (`icon_by` "words": the bake's front look chose the shape): a look of the portal (facts row wayin.look), never written back
 ## to the space, whose own icon stays SpaceKind's.
 static func icon_record(space: Dictionary, look: String) -> Dictionary:
+	LapSpy.lap("place_fronts:51")
 	var shown: Dictionary = space.duplicate()
+	LapSpy.lap("place_fronts:52")
 	shown["icon"] = "thicket" if look in ["hollow", "gap"] else look
+	LapSpy.lap("place_fronts:53")
 	shown["kind"] = shown["icon"]
+	LapSpy.lap("place_fronts:54")
 	shown["icon_by"] = "words"
+	LapSpy.lap("place_fronts:55")
 	shown["variant"] = {"hollow": "roots", "gap": "thicket"}.get(look, "")
+	LapSpy.lap("place_fronts:56")
 	shown["ruin"] = false
+	LapSpy.lap("place_fronts:57")
 	shown["model"] = EntranceModels.BUILT
+	LapSpy.lap("place_fronts:58")
 	shown["front_fit"] = {"at": Vector2.ZERO, "size": Vector2.ONE * SPOT, "facing": 0.0, "toward": Vector2.ZERO}
+	LapSpy.lap("place_fronts:59")
 	shown.erase("box")
+	LapSpy.lap("place_fronts:60")
 	shown.erase("stairwell")
+	LapSpy.lap("place_fronts:61")
 	return shown
 
 ## Stands the front at side `side`'s way in, or nothing. `plane` the side's middle, `lift` the side's rise.
 static func stand(view: MapRoomView, catalogue: MapCatalogue, surface: Node3D, side: int, plane: Vector3, lift: float) -> PortalIcon:
+	LapSpy.lap("place_fronts:65")
 	var look: String = look_at(catalogue, view.room_build.edge_at(view.id, side) if view.room_build != null else null, view.id, side)
+	LapSpy.lap("place_fronts:66")
 	if look.is_empty():
+		LapSpy.lap("place_fronts:67")
 		return null
+	LapSpy.lap("place_fronts:68")
 	var record: Dictionary = icon_record(space_across(catalogue, view.id, side), look)
+	LapSpy.lap("place_fronts:69")
 	var normal: Vector3 = view.normals[side]
+	LapSpy.lap("place_fronts:70")
 	var icon := PortalIcon.new()
+	LapSpy.lap("place_fronts:71")
 	surface.add_child(icon)
+	LapSpy.lap("place_fronts:72")
 	icon.name = "PlaceFront"
+	LapSpy.lap("place_fronts:73")
 	icon.set_meta("look", look)
+	LapSpy.lap("place_fronts:74")
 	icon.build(record, {"tint": view.kit_tint, "saturation": view.kit_saturation})
+	LapSpy.lap("place_fronts:75")
 	var deep: float = Grid.SIZE * SPOT
+	LapSpy.lap("place_fronts:76")
 	var at: Vector3 = plane + normal * deep * 0.5
+	LapSpy.lap("place_fronts:77")
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	LapSpy.lap("place_fronts:78")
 	at.y += RoomGroundFrame.lowest_ground(view, at, deep * 0.5, tangent, normal) - lift
+	LapSpy.lap("place_fronts:79")
 	icon.transform = Transform3D(Basis(Vector3.UP, atan2(normal.x, normal.z)), at)
+	LapSpy.lap("place_fronts:80")
 	return icon

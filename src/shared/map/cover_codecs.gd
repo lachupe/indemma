@@ -1,5 +1,6 @@
 class_name CoverCodecs
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 
 const TEXELS_PER_CELL: int = 3
 const REGION_TEXEL: int = 2
@@ -375,79 +376,128 @@ const SHADER_TABLES: Array = [BASE_TABLE, STATE_TABLE, ACCENT_TABLE, ROAD_TABLE,
 const HELD_TABLES: Array = [ROAD_TABLE, LAYER_TABLE]
 
 static func tables_image() -> Image:
+	LapSpy.lap("cover_codecs:378")
 	var rows: Array[PackedFloat32Array] = []
+	LapSpy.lap("cover_codecs:379")
 	var width: int = 1
+	LapSpy.lap("cover_codecs:380")
 	for table: Array in SHADER_TABLES:
+		LapSpy.lap("cover_codecs:381")
 		var flat := PackedFloat32Array()
+		LapSpy.lap("cover_codecs:382")
 		for row: Array in table:
+			LapSpy.lap("cover_codecs:383")
 			for value: float in row:
+				LapSpy.lap("cover_codecs:384")
 				flat.append(value)
+		LapSpy.lap("cover_codecs:385")
 		rows.append(flat)
+		LapSpy.lap("cover_codecs:386")
 		width = maxi(width, flat.size())
+	LapSpy.lap("cover_codecs:387")
 	var image := Image.create_empty(width, rows.size(), false, Image.FORMAT_RF)
+	LapSpy.lap("cover_codecs:388")
 	for y: int in range(rows.size()):
+		LapSpy.lap("cover_codecs:389")
 		for x: int in range(rows[y].size()):
+			LapSpy.lap("cover_codecs:390")
 			image.set_pixel(x, y, Color(rows[y][x], 0.0, 0.0))
+	LapSpy.lap("cover_codecs:391")
 	return image
 
 static func held_tables() -> PackedFloat32Array:
+	LapSpy.lap("cover_codecs:394")
 	var flat := PackedFloat32Array()
+	LapSpy.lap("cover_codecs:395")
 	for table: Array in HELD_TABLES:
+		LapSpy.lap("cover_codecs:396")
 		for row: Array in table:
+			LapSpy.lap("cover_codecs:397")
 			for value: float in row:
+				LapSpy.lap("cover_codecs:398")
 				flat.append(value)
+	LapSpy.lap("cover_codecs:399")
 	return flat
 
 static func all_tables() -> PackedVector4Array:
+	LapSpy.lap("cover_codecs:402")
 	var flat := PackedFloat32Array()
+	LapSpy.lap("cover_codecs:403")
 	for table: Array in SHADER_TABLES:
+		LapSpy.lap("cover_codecs:404")
 		for row: Array in table:
+			LapSpy.lap("cover_codecs:405")
 			for value: float in row:
+				LapSpy.lap("cover_codecs:406")
 				flat.append(value)
+	LapSpy.lap("cover_codecs:407")
 	var packed := PackedVector4Array()
+	LapSpy.lap("cover_codecs:408")
 	for at: int in range(0, flat.size(), 4):
+		LapSpy.lap("cover_codecs:409")
 		packed.append(Vector4(flat[at], flat[at + 1] if at + 1 < flat.size() else 0.0, flat[at + 2] if at + 2 < flat.size() else 0.0,
 			flat[at + 3] if at + 3 < flat.size() else 0.0))
+	LapSpy.lap("cover_codecs:411")
 	return packed
 
 static func base_kind_name(n: int) -> String:
+	LapSpy.lap("cover_codecs:414")
 	return BASE_KINDS[n] if n >= 0 and n < BASE_KINDS.size() else "unknown"
 
 static func split_base(r: int, g: int, b: int, a: int) -> Dictionary:
+	LapSpy.lap("cover_codecs:417")
 	return {"a": r & KIND_MASK, "b": g & KIND_MASK, "share_a": float(b) / 255.0, "state": a & STATE_MASK, "bloom": (a & BLOOM_BIT) != 0,
 		"variant": (a >> VARIANT_SHIFT) & VARIANT_MASK, "row": ((r >> ROW_SHIFT) << 3) | (g >> ROW_SHIFT)}
 
 static func row_dir(step: int) -> Vector2:
+	LapSpy.lap("cover_codecs:421")
 	var angle: float = float(posmod(step, ROW_STEPS)) * PI / float(ROW_STEPS)
+	LapSpy.lap("cover_codecs:422")
 	return Vector2(cos(angle), sin(angle))
 
 static func split_region(r: int, g: int, b: int, a: int) -> Dictionary:
+	LapSpy.lap("cover_codecs:425")
 	return {"a": r & KIND_MASK, "b": g & KIND_MASK, "share_a": float(b) / 255.0, "patch": a & PATCH_MASK}
 
 static func is_crop(kind: int) -> bool:
+	LapSpy.lap("cover_codecs:428")
 	return kind >= CROP_FIRST and kind <= CROP_LAST
 
 static func split_accent(v: int) -> Dictionary:
+	LapSpy.lap("cover_codecs:431")
 	return {"kind": v & ACCENT_KIND_MASK, "size": (v >> ACCENT_SIZE_SHIFT) & ACCENT_SIZE_MASK, "seeded": (v & ACCENT_SEEDED) != 0}
 
 static func ground_layers_problem(texture: Texture) -> String:
+	LapSpy.lap("cover_codecs:434")
 	var layered: TextureLayered = texture as TextureLayered
+	LapSpy.lap("cover_codecs:435")
 	if layered == null:
+		LapSpy.lap("cover_codecs:436")
 		return "%s is not a layered texture" % texture.resource_path
+	LapSpy.lap("cover_codecs:437")
 	if layered.get_layers() < LAYER_COUNT:
+		LapSpy.lap("cover_codecs:438")
 		return "%s has %d layers, the cover draws %d: layers %d and up draw their plain colour (tools/store.sh pull, the \"ground\" pack)" % [
 			texture.resource_path, layered.get_layers(), LAYER_COUNT, layered.get_layers()]
+	LapSpy.lap("cover_codecs:440")
 	return ""
 
 static func checked_ground(maps: Dictionary[String, Texture]) -> Dictionary[String, Texture]:
+	LapSpy.lap("cover_codecs:443")
 	for parameter: String in maps:
+		LapSpy.lap("cover_codecs:444")
 		var problem: String = ground_layers_problem(maps[parameter])
+		LapSpy.lap("cover_codecs:445")
 		if not problem.is_empty():
+			LapSpy.lap("cover_codecs:446")
 			push_error("CoverCodecs: %s" % problem)
+	LapSpy.lap("cover_codecs:447")
 	return maps
 
 static func littered(r: int, g: int, slot: int) -> bool:
+	LapSpy.lap("cover_codecs:450")
 	return ((g >> (LITTERED_SHIFT + slot)) & 1) != 0 if slot < 3 else ((r >> LITTERED_LAST_BIT) & 1) != 0
 
 static func split_road(r: int, _g: int, _b: int, a: int) -> Dictionary:
+	LapSpy.lap("cover_codecs:453")
 	return {"surface": (a >> ROAD_SURFACE_SHIFT) & ROAD_SURFACE_MASK, "condition": (r >> ROAD_CONDITION_SHIFT) & ROAD_CONDITION_MASK}

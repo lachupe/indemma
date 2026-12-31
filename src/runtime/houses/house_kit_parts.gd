@@ -1,5 +1,6 @@
 class_name HouseKitParts
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 
 const PATH: String = "res://data/house_kit/parts.json"
 const ERRORS_PATH: String = "res://data/house_kit/level_errors.json"
@@ -247,554 +248,983 @@ class Bay:
 
 
 static func table() -> Dictionary:
+	LapSpy.lap("house_kit_parts:250")
 	return TypedRead.dict_of(JsonFile.fixed(PATH))
 
 
 static func errors_for(part: String, level: String) -> Array[float]:
+	LapSpy.lap("house_kit_parts:254")
 	var parts := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ERRORS_PATH)), "parts")
+	LapSpy.lap("house_kit_parts:255")
 	var recorded := TypedRead.arr(parts, part.trim_suffix("-" + level))
+	LapSpy.lap("house_kit_parts:256")
 	if recorded.is_empty():
+		LapSpy.lap("house_kit_parts:257")
 		return LEVEL_ERRORS
+	LapSpy.lap("house_kit_parts:258")
 	var errors: Array[float] = []
+	LapSpy.lap("house_kit_parts:259")
 	errors.assign(recorded)
+	LapSpy.lap("house_kit_parts:260")
 	return errors
 
 
 static func kit_for(family: String, state: String) -> Dictionary:
+	LapSpy.lap("house_kit_parts:264")
 	var base := table()
+	LapSpy.lap("house_kit_parts:265")
 	var own := TypedRead.dict(TypedRead.dict(base, "families"), family)
+	LapSpy.lap("house_kit_parts:266")
 	if own.is_empty():
+		LapSpy.lap("house_kit_parts:267")
 		return base
+	LapSpy.lap("house_kit_parts:268")
 	var worn := TypedRead.dict(own, state) if not state.is_empty() else {}
+	LapSpy.lap("house_kit_parts:269")
 	var kit := base.duplicate(true)
+	LapSpy.lap("house_kit_parts:270")
 	var bays := TypedRead.dict(kit, "bays")
+	LapSpy.lap("house_kit_parts:271")
 	for held: Dictionary in [TypedRead.dict(bays, "slots"), TypedRead.dict(kit, "pieces"), TypedRead.dict(kit, "stacks")]:
+		LapSpy.lap("house_kit_parts:272")
 		for name: String in held.keys():
+			LapSpy.lap("house_kit_parts:273")
 			var slot := TypedRead.dict(held, name)
+			LapSpy.lap("house_kit_parts:274")
 			slot.merge(TypedRead.dict(own, name), true)
+			LapSpy.lap("house_kit_parts:275")
 			slot.merge(TypedRead.dict(worn, name), true)
+	LapSpy.lap("house_kit_parts:276")
 	return kit
 
 
 static func kit_of(plan: Dictionary) -> Dictionary:
+	LapSpy.lap("house_kit_parts:280")
 	return kit_for(TypedRead.text(plan, "family"), TypedRead.text(plan, "state"))
 
 
 static func point(row: Dictionary, field: String) -> Vector3:
+	LapSpy.lap("house_kit_parts:284")
 	return triple(TypedRead.arr(row, field))
 
 
 static func triple(values: Array) -> Vector3:
+	LapSpy.lap("house_kit_parts:288")
 	if values.size() < 3:
+		LapSpy.lap("house_kit_parts:289")
 		return Vector3.ZERO
+	LapSpy.lap("house_kit_parts:290")
 	return Vector3(TypedRead.num_of(values[0]), TypedRead.num_of(values[1]), TypedRead.num_of(values[2]))
 
 
 static func turn_of(row: Dictionary) -> Basis:
+	LapSpy.lap("house_kit_parts:294")
 	return Basis.from_euler(Vector3(deg_to_rad(TypedRead.num(row, "pitch")), deg_to_rad(TypedRead.num(row, "yaw")),
 		deg_to_rad(TypedRead.num(row, "roll"))))
 
 
 static func piece_mesh(spec: Dictionary) -> Mesh:
+	LapSpy.lap("house_kit_parts:299")
 	var files := TypedRead.arr(spec, "files")
+	LapSpy.lap("house_kit_parts:300")
 	return null if files.is_empty() else file_mesh(TypedRead.text_of(files.front()))
 
 
 static func file_mesh(file: String) -> Mesh:
+	LapSpy.lap("house_kit_parts:304")
 	return CaveKit.loaded("house_parts/" + file, TypedRead.text(table(), "folder") + file + ".glb")
 
 
 static func shapes(file: String) -> Array[Dictionary]:
+	LapSpy.lap("house_kit_parts:308")
 	var found: Array[Dictionary] = []
+	LapSpy.lap("house_kit_parts:309")
 	var mesh := file_mesh(file)
+	LapSpy.lap("house_kit_parts:310")
 	if mesh == null or ModelMeshes.is_stand_in(mesh):
+		LapSpy.lap("house_kit_parts:311")
 		return found
+	LapSpy.lap("house_kit_parts:312")
 	var kept := GpuReadback.shared(mesh, SHAPES)
+	LapSpy.lap("house_kit_parts:313")
 	if not kept.is_empty():
+		LapSpy.lap("house_kit_parts:314")
 		found.assign(kept)
+		LapSpy.lap("house_kit_parts:315")
 		return found
+	LapSpy.lap("house_kit_parts:316")
 	for surface: int in mesh.get_surface_count():
+		LapSpy.lap("house_kit_parts:317")
 		var material := mesh.surface_get_material(surface)
+		LapSpy.lap("house_kit_parts:318")
 		var shape := spread(GpuReadback.arrays(mesh, surface))
+		LapSpy.lap("house_kit_parts:319")
 		if material == null or shape.is_empty():
+			LapSpy.lap("house_kit_parts:320")
 			return []
+		LapSpy.lap("house_kit_parts:321")
 		shape["surface"] = material.resource_name
+		LapSpy.lap("house_kit_parts:322")
 		_complete(shape, file)
+		LapSpy.lap("house_kit_parts:323")
 		found.append(shape)
+	LapSpy.lap("house_kit_parts:324")
 	found.assign(GpuReadback.share(mesh, SHAPES, found.duplicate()))
+	LapSpy.lap("house_kit_parts:325")
 	return found
 
 
 static func _complete(shape: Dictionary, file: String) -> void:
+	LapSpy.lap("house_kit_parts:329")
 	for spec: Dictionary in TypedRead.dict(table(), "pieces").values():
+		LapSpy.lap("house_kit_parts:330")
 		if not TypedRead.arr(spec, "files").has(file):
+			LapSpy.lap("house_kit_parts:331")
 			continue
+		LapSpy.lap("house_kit_parts:332")
 		if TypedRead.arr(spec, "far").has(shape["surface"]):
+			LapSpy.lap("house_kit_parts:333")
 			shape["outward"] = facing_out(shape)
+		LapSpy.lap("house_kit_parts:334")
 		var hides := TypedRead.dict(spec, "hides")
+		LapSpy.lap("house_kit_parts:335")
 		for part: String in TypedRead.arr(hides, "back") + TypedRead.arr(hides, "ends"):
+			LapSpy.lap("house_kit_parts:336")
 			var held := _bare_name(hides, part)
+			LapSpy.lap("house_kit_parts:337")
 			if not shape.has(held):
+				LapSpy.lap("house_kit_parts:338")
 				var out := bare(shape, hides, part)
+				LapSpy.lap("house_kit_parts:339")
 				out.make_read_only()
+				LapSpy.lap("house_kit_parts:340")
 				shape[held] = out
+	LapSpy.lap("house_kit_parts:341")
 	shape.make_read_only()
 
 
 static func _bare_name(hides: Dictionary, part: String) -> String:
+	LapSpy.lap("house_kit_parts:345")
 	return "bare_%s_%s" % [TypedRead.arr(hides, "back").has(part), TypedRead.arr(hides, "ends").has(part)]
 
 
 static func spread(arrays: Array) -> Dictionary:
+	LapSpy.lap("house_kit_parts:349")
 	if arrays.size() <= Mesh.ARRAY_INDEX or not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array \
 			or not arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array or not arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array:
+		LapSpy.lap("house_kit_parts:351")
 		return {}
+	LapSpy.lap("house_kit_parts:352")
 	var from: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	LapSpy.lap("house_kit_parts:353")
 	var facing: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	LapSpy.lap("house_kit_parts:354")
 	var painted: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	LapSpy.lap("house_kit_parts:355")
 	var shaded := PackedColorArray()
+	LapSpy.lap("house_kit_parts:356")
 	if arrays[Mesh.ARRAY_COLOR] is PackedColorArray:
+		LapSpy.lap("house_kit_parts:357")
 		shaded = arrays[Mesh.ARRAY_COLOR]
+	LapSpy.lap("house_kit_parts:358")
 	var order := PackedInt32Array(range(from.size()))
+	LapSpy.lap("house_kit_parts:359")
 	if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
+		LapSpy.lap("house_kit_parts:360")
 		order = arrays[Mesh.ARRAY_INDEX]
+	LapSpy.lap("house_kit_parts:361")
 	var tones := PackedColorArray()
+	LapSpy.lap("house_kit_parts:362")
 	var bold := PackedInt32Array()
+	LapSpy.lap("house_kit_parts:363")
 	var core := PackedInt32Array()
+	LapSpy.lap("house_kit_parts:364")
 	for at: int in from.size():
+		LapSpy.lap("house_kit_parts:365")
 		var tone := shaded[at] if at < shaded.size() else Color.WHITE
+		LapSpy.lap("house_kit_parts:366")
 		tones.append(Color(tone.r, tone.g, tone.b, 0.0))
+	LapSpy.lap("house_kit_parts:367")
 	for i: int in range(0, order.size(), 3):
+		LapSpy.lap("house_kit_parts:368")
 		var corners := order.slice(i, i + 3)
+		LapSpy.lap("house_kit_parts:369")
 		if shaded.is_empty() or Array(corners).all(func(corner: int) -> bool: return shaded[corner].a > BOLD_ALPHA):
+			LapSpy.lap("house_kit_parts:370")
 			bold.append_array(corners)
+		LapSpy.lap("house_kit_parts:371")
 		if shaded.is_empty() or Array(corners).all(func(corner: int) -> bool: return shaded[corner].a > CORE_ALPHA):
+			LapSpy.lap("house_kit_parts:372")
 			core.append_array(corners)
+	LapSpy.lap("house_kit_parts:373")
 	return {"vertices": from, "normals": facing, "coords": painted, "tones": tones, "index": order, "bold": bold, "core": core}
 
 
 static func sliced(at: float, made: float, hold: float, want: float) -> float:
+	LapSpy.lap("house_kit_parts:377")
 	var middle := made * 0.5 - hold
+	LapSpy.lap("house_kit_parts:378")
 	var more := (want - made) * 0.5
+	LapSpy.lap("house_kit_parts:379")
 	if absf(at) >= middle:
+		LapSpy.lap("house_kit_parts:380")
 		return at + signf(at) * more
+	LapSpy.lap("house_kit_parts:381")
 	return at * (middle + more) / middle
 
 
 static func fitted(shape: Dictionary, made: Vector3, hold: Vector3, want: Vector3, along: bool = false) -> Dictionary:
+	LapSpy.lap("house_kit_parts:385")
 	if made.is_equal_approx(want):
+		LapSpy.lap("house_kit_parts:386")
 		return shape
+	LapSpy.lap("house_kit_parts:387")
 	var given: PackedVector3Array = shape["vertices"]
+	LapSpy.lap("house_kit_parts:388")
 	var painted: PackedVector2Array = shape["coords"]
+	LapSpy.lap("house_kit_parts:389")
 	var vertices := given.duplicate()
+	LapSpy.lap("house_kit_parts:390")
 	var coords := painted.duplicate()
+	LapSpy.lap("house_kit_parts:391")
 	for i: int in vertices.size():
+		LapSpy.lap("house_kit_parts:392")
 		var from := vertices[i]
+		LapSpy.lap("house_kit_parts:393")
 		var to := Vector3(sliced(from.x, made.x, hold.x, want.x), sliced(from.y, made.y, hold.y, want.y), sliced(from.z, made.z, hold.z, want.z))
+		LapSpy.lap("house_kit_parts:394")
 		vertices[i] = to
+		LapSpy.lap("house_kit_parts:395")
 		if along:
+			LapSpy.lap("house_kit_parts:396")
 			coords[i] += Vector2(to.x - from.x, 0.0)
+	LapSpy.lap("house_kit_parts:397")
 	return shape.merged({"vertices": vertices, "coords": coords}, true)
 
 
 static func lay(shape: Dictionary, pose: Transform3D) -> Laid:
+	LapSpy.lap("house_kit_parts:401")
 	var out := Laid.new()
+	LapSpy.lap("house_kit_parts:402")
 	var vertices: PackedVector3Array = shape["vertices"]
+	LapSpy.lap("house_kit_parts:403")
 	var normals: PackedVector3Array = shape["normals"]
+	LapSpy.lap("house_kit_parts:404")
 	out.coords = shape["coords"]
+	LapSpy.lap("house_kit_parts:405")
 	out.tones = shape["tones"]
+	LapSpy.lap("house_kit_parts:406")
 	out.index = shape["index"]
+	LapSpy.lap("house_kit_parts:407")
 	out.bold = shape["bold"]
+	LapSpy.lap("house_kit_parts:408")
 	out.core = shape["core"]
+	LapSpy.lap("house_kit_parts:409")
 	out.vertices = pose * vertices
+	LapSpy.lap("house_kit_parts:410")
 	out.normals = Transform3D(pose.basis, Vector3.ZERO) * normals
+	LapSpy.lap("house_kit_parts:411")
 	return out
 
 
 static func bare(shape: Dictionary, hides: Dictionary, part: String) -> Dictionary:
+	LapSpy.lap("house_kit_parts:415")
 	var back := TypedRead.arr(hides, "back").has(part)
+	LapSpy.lap("house_kit_parts:416")
 	var ends := TypedRead.arr(hides, "ends").has(part)
+	LapSpy.lap("house_kit_parts:417")
 	if not back and not ends:
+		LapSpy.lap("house_kit_parts:418")
 		return shape
+	LapSpy.lap("house_kit_parts:419")
 	var held := _bare_name(hides, part)
+	LapSpy.lap("house_kit_parts:420")
 	if shape.has(held):
+		LapSpy.lap("house_kit_parts:421")
 		return TypedRead.dict_of(shape[held])
+	LapSpy.lap("house_kit_parts:422")
 	var out := shape.duplicate()
+	LapSpy.lap("house_kit_parts:423")
 	out["index"] = in_sight(shape, "index", back, ends)
+	LapSpy.lap("house_kit_parts:424")
 	out["bold"] = in_sight(shape, "bold", back, ends)
+	LapSpy.lap("house_kit_parts:425")
 	out["core"] = in_sight(shape, "core", back, ends)
+	LapSpy.lap("house_kit_parts:426")
 	return out
 
 
 static func in_sight(shape: Dictionary, field: String, back: bool, ends: bool) -> PackedInt32Array:
+	LapSpy.lap("house_kit_parts:430")
 	var vertices: PackedVector3Array = shape["vertices"]
+	LapSpy.lap("house_kit_parts:431")
 	var normals: PackedVector3Array = shape["normals"]
+	LapSpy.lap("house_kit_parts:432")
 	var index: PackedInt32Array = shape[field]
+	LapSpy.lap("house_kit_parts:433")
 	var kept := PackedInt32Array()
+	LapSpy.lap("house_kit_parts:434")
 	for i: int in range(0, index.size(), 3):
+		LapSpy.lap("house_kit_parts:435")
 		var from := vertices[index[i]]
+		LapSpy.lap("house_kit_parts:436")
 		var way := (vertices[index[i + 1]] - from).cross(vertices[index[i + 2]] - from).normalized()
+		LapSpy.lap("house_kit_parts:437")
 		if way.dot(normals[index[i]]) < 0.0:
+			LapSpy.lap("house_kit_parts:438")
 			way = -way
+		LapSpy.lap("house_kit_parts:439")
 		if not (back and way.z < -FLUSH) and not (ends and absf(way.x) > FLUSH):
+			LapSpy.lap("house_kit_parts:440")
 			kept.append_array(index.slice(i, i + 3))
+	LapSpy.lap("house_kit_parts:441")
 	return kept
 
 
 static func facing_out(shape: Dictionary) -> PackedInt32Array:
+	LapSpy.lap("house_kit_parts:445")
 	if shape.has("outward"):
+		LapSpy.lap("house_kit_parts:446")
 		return shape["outward"]
+	LapSpy.lap("house_kit_parts:447")
 	var vertices: PackedVector3Array = shape["vertices"]
+	LapSpy.lap("house_kit_parts:448")
 	var normals: PackedVector3Array = shape["normals"]
+	LapSpy.lap("house_kit_parts:449")
 	var index: PackedInt32Array = shape["bold"]
+	LapSpy.lap("house_kit_parts:450")
 	var kept := PackedInt32Array()
+	LapSpy.lap("house_kit_parts:451")
 	for i: int in range(0, index.size(), 3):
+		LapSpy.lap("house_kit_parts:452")
 		var from := vertices[index[i]]
+		LapSpy.lap("house_kit_parts:453")
 		var way := (vertices[index[i + 1]] - from).cross(vertices[index[i + 2]] - from).normalized()
+		LapSpy.lap("house_kit_parts:454")
 		if way.dot(normals[index[i]]) < 0.0:
+			LapSpy.lap("house_kit_parts:455")
 			way = -way
+		LapSpy.lap("house_kit_parts:456")
 		if way.z > FLUSH:
+			LapSpy.lap("house_kit_parts:457")
 			kept.append_array(index.slice(i, i + 3))
+	LapSpy.lap("house_kit_parts:458")
 	return kept
 
 
 static func within(size: Vector3, limits: Array) -> bool:
+	LapSpy.lap("house_kit_parts:462")
 	if limits.size() != 2:
+		LapSpy.lap("house_kit_parts:463")
 		return false
+	LapSpy.lap("house_kit_parts:464")
 	var low := triple(TypedRead.arr_of(limits[0]))
+	LapSpy.lap("house_kit_parts:465")
 	var high := triple(TypedRead.arr_of(limits[1]))
+	LapSpy.lap("house_kit_parts:466")
 	for axis: int in 3:
+		LapSpy.lap("house_kit_parts:467")
 		if size[axis] < low[axis] - LEAST or size[axis] > high[axis] + LEAST:
+			LapSpy.lap("house_kit_parts:468")
 			return false
+	LapSpy.lap("house_kit_parts:469")
 	return true
 
 
 static func holds(size: Vector3, hold: Vector3) -> bool:
+	LapSpy.lap("house_kit_parts:473")
 	return size.x >= hold.x * 2.0 and size.y >= hold.y * 2.0 and size.z >= hold.z * 2.0
 
 
 static func fill(plan: Dictionary, stock: Stock = Stock.new()) -> Fill:
+	LapSpy.lap("house_kit_parts:477")
 	var out := _filled(plan, stock)
+	LapSpy.lap("house_kit_parts:478")
 	out.waits = stock.waits.duplicate()
+	LapSpy.lap("house_kit_parts:479")
 	return out
 
 
 static func _filled(plan: Dictionary, stock: Stock) -> Fill:
+	LapSpy.lap("house_kit_parts:483")
 	var out := Fill.new()
+	LapSpy.lap("house_kit_parts:484")
 	var rows := TypedRead.arr(plan, "placements")
+	LapSpy.lap("house_kit_parts:485")
 	var kit := kit_of(plan)
+	LapSpy.lap("house_kit_parts:486")
 	var bays := bays_in(rows)
+	LapSpy.lap("house_kit_parts:487")
 	for key: String in bays:
+		LapSpy.lap("house_kit_parts:488")
 		_fill_bay(out, rows, bays[key], kit, stock)
+	LapSpy.lap("house_kit_parts:489")
 	_fill_stacks(out, rows, kit, stock)
+	LapSpy.lap("house_kit_parts:490")
 	for at: int in rows.size():
+		LapSpy.lap("house_kit_parts:491")
 		if not out.taken.has(at):
+			LapSpy.lap("house_kit_parts:492")
 			_fill_piece(out, at, plan, kit, stock)
+	LapSpy.lap("house_kit_parts:493")
 	return out
 
 
 static func level_of(parts: Array[Dictionary], flat: bool = false, form: bool = false) -> Level:
+	LapSpy.lap("house_kit_parts:497")
 	var level: Level = Level.RELIEF if flat else Level.BOTH
+	LapSpy.lap("house_kit_parts:498")
 	for shape: Dictionary in parts:
+		LapSpy.lap("house_kit_parts:499")
 		var bold: PackedInt32Array = shape["bold"]
+		LapSpy.lap("house_kit_parts:500")
 		var whole: PackedInt32Array = shape["index"]
+		LapSpy.lap("house_kit_parts:501")
 		if bold.size() < whole.size():
+			LapSpy.lap("house_kit_parts:502")
 			level = Level.FAR
+	LapSpy.lap("house_kit_parts:503")
 	return Level.FORM if form and level == Level.FAR else level
 
 
 static func bays_in(rows: Array) -> Dictionary[String, Bay]:
+	LapSpy.lap("house_kit_parts:507")
 	var bays: Dictionary[String, Bay] = {}
+	LapSpy.lap("house_kit_parts:508")
 	for at: int in rows.size():
+		LapSpy.lap("house_kit_parts:509")
 		var row := TypedRead.dict_of(rows[at])
+		LapSpy.lap("house_kit_parts:510")
 		if TypedRead.text(row, "shape") == "anchor":
+			LapSpy.lap("house_kit_parts:511")
 			var bay := Bay.new()
+			LapSpy.lap("house_kit_parts:512")
 			bay.anchor = at
+			LapSpy.lap("house_kit_parts:513")
 			bays[TypedRead.text(row, "key").get_base_dir()] = bay
+	LapSpy.lap("house_kit_parts:514")
 	for at: int in rows.size():
+		LapSpy.lap("house_kit_parts:515")
 		var key := TypedRead.text(TypedRead.dict_of(rows[at]), "key")
+		LapSpy.lap("house_kit_parts:516")
 		var home := key.get_base_dir()
+		LapSpy.lap("house_kit_parts:517")
 		while not home.is_empty() and not bays.has(home):
+			LapSpy.lap("house_kit_parts:518")
 			home = home.get_base_dir()
+		LapSpy.lap("house_kit_parts:519")
 		if home.is_empty():
+			LapSpy.lap("house_kit_parts:520")
 			continue
+		LapSpy.lap("house_kit_parts:521")
 		var tail := key.trim_prefix(home + "/")
+		LapSpy.lap("house_kit_parts:522")
 		var held: PackedInt32Array = bays[home].tails.get(tail, PackedInt32Array())
+		LapSpy.lap("house_kit_parts:523")
 		held.append(at)
+		LapSpy.lap("house_kit_parts:524")
 		bays[home].tails[tail] = held
+	LapSpy.lap("house_kit_parts:525")
 	return bays
 
 
 static func matches(tail: String, patterns: Array) -> bool:
+	LapSpy.lap("house_kit_parts:529")
 	return patterns.any(func(pattern: Variant) -> bool: return tail.match(str(pattern)))
 
 
 static func _row_at(rows: Array, bay: Bay, tail: String) -> Dictionary:
+	LapSpy.lap("house_kit_parts:533")
 	var held: PackedInt32Array = bay.tails.get(tail, PackedInt32Array())
+	LapSpy.lap("house_kit_parts:534")
 	return TypedRead.dict_of(rows[held[0]]) if not held.is_empty() else {}
 
 
 static func _fill_bay(out: Fill, rows: Array, bay: Bay, kit: Dictionary, stock: Stock) -> void:
+	LapSpy.lap("house_kit_parts:538")
 	var anchor := TypedRead.dict_of(rows[bay.anchor])
+	LapSpy.lap("house_kit_parts:539")
 	var held := TypedRead.dict(kit, "bays")
+	LapSpy.lap("house_kit_parts:540")
 	var slot := TypedRead.dict(TypedRead.dict(held, "slots"), TypedRead.text(anchor, "part"))
+	LapSpy.lap("house_kit_parts:541")
 	if slot.is_empty():
+		LapSpy.lap("house_kit_parts:542")
 		return
+	LapSpy.lap("house_kit_parts:543")
 	var takes := TypedRead.arr(slot, "takes")
+	LapSpy.lap("house_kit_parts:544")
 	var known := takes + TypedRead.arr(held, "kept")
+	LapSpy.lap("house_kit_parts:545")
 	for piece: Dictionary in TypedRead.dict(kit, "pieces").values():
+		LapSpy.lap("house_kit_parts:546")
 		if piece.has("tail"):
+			LapSpy.lap("house_kit_parts:547")
 			known.append(piece["tail"])
+	LapSpy.lap("house_kit_parts:548")
 	for tail: String in bay.tails:
+		LapSpy.lap("house_kit_parts:549")
 		if not matches(tail.get_slice("/", 0), known):
+			LapSpy.lap("house_kit_parts:550")
 			return
+	LapSpy.lap("house_kit_parts:551")
 	var lintel := _row_at(rows, bay, "lintel")
+	LapSpy.lap("house_kit_parts:552")
 	var sill_tail := TypedRead.text(slot, "sill")
+	LapSpy.lap("house_kit_parts:553")
 	var sill := _row_at(rows, bay, sill_tail) if not sill_tail.is_empty() else {}
+	LapSpy.lap("house_kit_parts:554")
 	if lintel.is_empty() or (sill.is_empty() and not sill_tail.is_empty()):
+		LapSpy.lap("house_kit_parts:555")
 		return
+	LapSpy.lap("house_kit_parts:556")
 	var turn := turn_of(anchor)
+	LapSpy.lap("house_kit_parts:557")
 	var foot := point(anchor, "origin")
+	LapSpy.lap("house_kit_parts:558")
 	var over := turn.inverse() * (point(lintel, "origin") - foot)
+	LapSpy.lap("house_kit_parts:559")
 	var low := 0.0
+	LapSpy.lap("house_kit_parts:560")
 	if not sill.is_empty():
+		LapSpy.lap("house_kit_parts:561")
 		low = point(sill, "origin").y - foot.y + point(sill, "size").y * 0.5
+	LapSpy.lap("house_kit_parts:562")
 	var high := over.y - point(lintel, "size").y * 0.5
+	LapSpy.lap("house_kit_parts:563")
 	var clear := Vector2(point(lintel, "size").x, high - low)
+	LapSpy.lap("house_kit_parts:564")
 	var limits := TypedRead.arr(slot, "clear")
+	LapSpy.lap("house_kit_parts:565")
 	if limits.size() != 2 or not within(Vector3(clear.x, clear.y, 0.0), limits.map(func(pair: Array) -> Array: return pair + [0.0])):
+		LapSpy.lap("house_kit_parts:566")
 		return
+	LapSpy.lap("house_kit_parts:567")
 	var given := PackedInt32Array()
+	LapSpy.lap("house_kit_parts:568")
 	for tail: String in bay.tails:
+		LapSpy.lap("house_kit_parts:569")
 		if matches(tail, takes):
+			LapSpy.lap("house_kit_parts:570")
 			given.append_array(bay.tails[tail])
+	LapSpy.lap("house_kit_parts:571")
 	var file := TypedRead.text_of(TypedRead.arr(slot, "files").front())
+	LapSpy.lap("house_kit_parts:572")
 	var parts := stock.part(file)
+	LapSpy.lap("house_kit_parts:573")
 	if stock.short_of(file):
+		LapSpy.lap("house_kit_parts:574")
 		out.take(given, parts)
+	LapSpy.lap("house_kit_parts:575")
 	if parts.is_empty():
+		LapSpy.lap("house_kit_parts:576")
 		return
+	LapSpy.lap("house_kit_parts:577")
 	var made := triple(TypedRead.arr(slot, "made") + [1.0])
+	LapSpy.lap("house_kit_parts:578")
 	var hold := triple(TypedRead.arr(slot, "hold") + [0.0])
+	LapSpy.lap("house_kit_parts:579")
 	var pose := Transform3D(turn, foot + turn * Vector3(over.x, (low + high) * 0.5, 0.0))
+	LapSpy.lap("house_kit_parts:580")
 	var surfaces := TypedRead.dict(slot, "surfaces")
+	LapSpy.lap("house_kit_parts:581")
 	out.take(given, parts)
+	LapSpy.lap("house_kit_parts:582")
 	for shape: Dictionary in parts:
+		LapSpy.lap("house_kit_parts:583")
 		var laid := lay(fitted(shape, made, hold, Vector3(clear.x, clear.y, 1.0)), pose)
+		LapSpy.lap("house_kit_parts:584")
 		var source: Variant = surfaces.get(shape["surface"])
+		LapSpy.lap("house_kit_parts:585")
 		var finish := TypedRead.dict_of(source) if source is Dictionary else _row_at(rows, bay, str(source))
+		LapSpy.lap("house_kit_parts:586")
 		_finish(laid, finish if not finish.is_empty() else lintel)
+		LapSpy.lap("house_kit_parts:587")
 		out.keep(laid, given)
+	LapSpy.lap("house_kit_parts:588")
 	for tail: String in bay.tails:
+		LapSpy.lap("house_kit_parts:589")
 		for at: int in bay.tails[tail]:
+			LapSpy.lap("house_kit_parts:590")
 			if not matches(tail, takes) and slot.has("glass") and is_pane(TypedRead.dict_of(rows[at])):
+				LapSpy.lap("house_kit_parts:591")
 				var deep := maxf(point(TypedRead.dict_of(rows[at]), "size").z, 0.08)
+				LapSpy.lap("house_kit_parts:592")
 				var back := pose * Vector3(0.0, 0.0, TypedRead.num(slot, "glass") - deep * 0.5)
+				LapSpy.lap("house_kit_parts:593")
 				out.panes[at] = Transform3D(turn * Basis.from_scale(Vector3(clear.x, clear.y, deep)), back)
 
 
 static func is_pane(row: Dictionary) -> bool:
+	LapSpy.lap("house_kit_parts:597")
 	return TypedRead.text(row, "part") in ["window_pane", "blind_glass"] or TypedRead.text(row, "material") == "glass"
 
 
 static func _finish(laid: Laid, row: Dictionary) -> void:
+	LapSpy.lap("house_kit_parts:601")
 	laid.material = TypedRead.text(row, "material", "timber")
+	LapSpy.lap("house_kit_parts:602")
 	laid.colour = TypedRead.text(row, "colour")
 
 
 static func _fill_file(out: Fill, at: int, row: Dictionary, stock: Stock) -> void:
+	LapSpy.lap("house_kit_parts:606")
 	var given := PackedInt32Array([at])
+	LapSpy.lap("house_kit_parts:607")
 	var pose := Transform3D(turn_of(row), point(row, "origin"))
+	LapSpy.lap("house_kit_parts:608")
 	var surfaces := TypedRead.dict(row, "surfaces")
+	LapSpy.lap("house_kit_parts:609")
 	out.taken[at] = Level.BOTH
+	LapSpy.lap("house_kit_parts:610")
 	var part := TypedRead.text(row, "part")
+	LapSpy.lap("house_kit_parts:611")
 	var only := TypedRead.text(row, "only")
+	LapSpy.lap("house_kit_parts:612")
 	var errors := errors_for(part, only)
+	LapSpy.lap("house_kit_parts:613")
 	for shape: Dictionary in stock.part(part):
+		LapSpy.lap("house_kit_parts:614")
 		var laid := lay(shape, pose)
+		LapSpy.lap("house_kit_parts:615")
 		_finish(laid, TypedRead.dict_of(surfaces.get(shape["surface"], row)))
+		LapSpy.lap("house_kit_parts:616")
 		laid.alone = true
+		LapSpy.lap("house_kit_parts:617")
 		laid.only = only
+		LapSpy.lap("house_kit_parts:618")
 		laid.errors = errors
+		LapSpy.lap("house_kit_parts:619")
 		out.keep(laid, given)
 
 
 static func _fill_piece(out: Fill, at: int, plan: Dictionary, kit: Dictionary, stock: Stock) -> void:
+	LapSpy.lap("house_kit_parts:623")
 	var row := TypedRead.dict_of(TypedRead.arr(plan, "placements")[at])
+	LapSpy.lap("house_kit_parts:624")
 	if TypedRead.text(row, "shape") not in ["box", "anchor", "profile"]:
+		LapSpy.lap("house_kit_parts:625")
 		return
+	LapSpy.lap("house_kit_parts:626")
 	if TypedRead.text(row, "shape") == "anchor" and not TypedRead.text(row, "only").is_empty():
+		LapSpy.lap("house_kit_parts:627")
 		_fill_file(out, at, row, stock)
+		LapSpy.lap("house_kit_parts:628")
 		return
+	LapSpy.lap("house_kit_parts:629")
 	var piece := stock.cuts.piece(plan, row, kit)
+	LapSpy.lap("house_kit_parts:630")
 	if not piece.drawn():
+		LapSpy.lap("house_kit_parts:631")
 		return
+	LapSpy.lap("house_kit_parts:632")
 	var file := TypedRead.text_of(piece.files[absi(TypedRead.text(row, "key").hash()) % piece.files.size()])
+	LapSpy.lap("house_kit_parts:633")
 	var parts := stock.part(file)
+	LapSpy.lap("house_kit_parts:634")
 	if parts.is_empty() or not holds(piece.size, piece.hold):
+		LapSpy.lap("house_kit_parts:635")
 		return
+	LapSpy.lap("house_kit_parts:636")
 	var pose := piece.posed(row)
+	LapSpy.lap("house_kit_parts:637")
 	var cut := piece.cut_from(file, parts)
+	LapSpy.lap("house_kit_parts:638")
 	var given := PackedInt32Array([at])
+	LapSpy.lap("house_kit_parts:639")
 	out.taken[at] = cut.level
+	LapSpy.lap("house_kit_parts:640")
 	if piece.spec.has("lantern"):
+		LapSpy.lap("house_kit_parts:641")
 		out.lanterns.append(pose * triple(TypedRead.arr(piece.spec, "lantern")))
+	LapSpy.lap("house_kit_parts:642")
 	for surface: int in cut.shapes.size():
+		LapSpy.lap("house_kit_parts:643")
 		var shape := cut.shapes[surface]
+		LapSpy.lap("house_kit_parts:644")
 		var laid := lay(shape, pose)
+		LapSpy.lap("house_kit_parts:645")
 		_finish(laid, TypedRead.dict_of(piece.surfaces.get(shape["surface"], row)))
+		LapSpy.lap("house_kit_parts:646")
 		laid.alone = TypedRead.text(row, "shape") == "anchor"
+		LapSpy.lap("house_kit_parts:647")
 		laid.far = cut.far[surface]
+		LapSpy.lap("house_kit_parts:648")
 		out.keep(laid, given)
 
 
 static func stand(slot: String, own: String) -> MeshInstance3D:
+	LapSpy.lap("house_kit_parts:652")
 	var spec := TypedRead.dict(TypedRead.dict(table(), "pieces"), slot)
+	LapSpy.lap("house_kit_parts:653")
 	var node := MeshInstance3D.new()
+	LapSpy.lap("house_kit_parts:654")
 	node.mesh = piece_mesh(spec)
+	LapSpy.lap("house_kit_parts:655")
 	for surface: int in node.mesh.get_surface_count() if node.mesh != null else 0:
+		LapSpy.lap("house_kit_parts:656")
 		var given := node.mesh.surface_get_material(surface)
+		LapSpy.lap("house_kit_parts:657")
 		var finish := TypedRead.dict(TypedRead.dict(spec, "surfaces"), given.resource_name if given != null else "")
+		LapSpy.lap("house_kit_parts:658")
 		node.set_surface_override_material(surface, HouseScans.shared_for(TypedRead.text(finish, "material", own)))
+	LapSpy.lap("house_kit_parts:659")
 	return node
 
 
 static func hang_sign(post: Node3D, emblem: String) -> MeshInstance3D:
+	LapSpy.lap("house_kit_parts:663")
 	var board := stand("inn_sign", emblem)
+	LapSpy.lap("house_kit_parts:664")
 	board.position = Vector3(0, SignKit.INN_POST_HEIGHT - 0.3, SignKit.POST_WIDTH * 0.5)
+	LapSpy.lap("house_kit_parts:665")
 	post.add_child(board)
+	LapSpy.lap("house_kit_parts:666")
 	return board
 
 
 static func warm_drawn() -> Array[Dictionary]:
+	LapSpy.lap("house_kit_parts:670")
 	var drawn: Array[Dictionary] = []
+	LapSpy.lap("house_kit_parts:671")
 	for emblem: String in SignKit.PAINTED:
+		LapSpy.lap("house_kit_parts:672")
 		var holder := Node3D.new()
+		LapSpy.lap("house_kit_parts:673")
 		hang_sign(holder, emblem)
+		LapSpy.lap("house_kit_parts:674")
 		drawn.append({"piece": holder})
+	LapSpy.lap("house_kit_parts:675")
 	return drawn
 
 
 static func size_in(row: Dictionary, spec: Dictionary) -> Vector3:
+	LapSpy.lap("house_kit_parts:679")
 	var size := point(row, "size")
+	LapSpy.lap("house_kit_parts:680")
 	var made := triple(TypedRead.arr(spec, "made"))
+	LapSpy.lap("house_kit_parts:681")
 	for axis: int in 3:
+		LapSpy.lap("house_kit_parts:682")
 		if size[axis] < LEAST:
+			LapSpy.lap("house_kit_parts:683")
 			size[axis] = made[axis]
+	LapSpy.lap("house_kit_parts:684")
 	return size
 
 
 static func piece_for(row: Dictionary, kit: Dictionary) -> Dictionary:
+	LapSpy.lap("house_kit_parts:688")
 	var part := TypedRead.text(row, "part")
+	LapSpy.lap("house_kit_parts:689")
 	for spec: Dictionary in TypedRead.dict(kit, "pieces").values():
+		LapSpy.lap("house_kit_parts:690")
 		if not TypedRead.arr(spec, "takes").has(part) and not TypedRead.dict(spec, "deep").has(part):
+			LapSpy.lap("house_kit_parts:691")
 			continue
+		LapSpy.lap("house_kit_parts:692")
 		if spec.has("tail") and TypedRead.text(row, "key").get_file() != spec["tail"]:
+			LapSpy.lap("house_kit_parts:693")
 			continue
+		LapSpy.lap("house_kit_parts:694")
 		if spec.has("roles") and not TypedRead.arr(spec, "roles").has(row.get("role")):
+			LapSpy.lap("house_kit_parts:695")
 			continue
+		LapSpy.lap("house_kit_parts:696")
 		var size := size_in(row, spec)
+		LapSpy.lap("house_kit_parts:697")
 		var laid_out := Vector3(maxf(size.x, size.y), minf(size.x, size.y), size.z) if TypedRead.flag(spec, "along") else size
+		LapSpy.lap("house_kit_parts:698")
 		if within(laid_out, TypedRead.arr(spec, "size")):
+			LapSpy.lap("house_kit_parts:699")
 			return spec
+	LapSpy.lap("house_kit_parts:700")
 	return {}
 
 
 static func leaf(row: Dictionary, size: Vector3, hinge_left: bool, kit: Dictionary) -> Array[Laid]:
+	LapSpy.lap("house_kit_parts:704")
 	var made: Array[Laid] = []
+	LapSpy.lap("house_kit_parts:705")
 	if not TypedRead.text(row, "file").is_empty():
+		LapSpy.lap("house_kit_parts:706")
 		for shape: Dictionary in shapes(TypedRead.text(row, "file")):
+			LapSpy.lap("house_kit_parts:707")
 			var laid := lay(shape, Transform3D.IDENTITY)
+			LapSpy.lap("house_kit_parts:708")
 			_finish(laid, TypedRead.dict_of(TypedRead.dict(row, "surfaces").get(shape["surface"], row)))
+			LapSpy.lap("house_kit_parts:709")
 			made.append(laid)
+		LapSpy.lap("house_kit_parts:710")
 		return made
+	LapSpy.lap("house_kit_parts:711")
 	var spec := piece_for(row.merged({"size": [size.x, size.y, size.z]}, true), kit)
+	LapSpy.lap("house_kit_parts:712")
 	if not TypedRead.flag(spec, "hung"):
+		LapSpy.lap("house_kit_parts:713")
 		return made
+	LapSpy.lap("house_kit_parts:714")
 	var hold := triple(TypedRead.arr(spec, "hold"))
+	LapSpy.lap("house_kit_parts:715")
 	var parts := shapes(TypedRead.text_of(TypedRead.arr(spec, "files")[0 if hinge_left else 1]))
+	LapSpy.lap("house_kit_parts:716")
 	if parts.is_empty() or not holds(size, hold):
+		LapSpy.lap("house_kit_parts:717")
 		return made
+	LapSpy.lap("house_kit_parts:718")
 	var surfaces := TypedRead.dict(spec, "surfaces")
+	LapSpy.lap("house_kit_parts:719")
 	for shape: Dictionary in parts:
+		LapSpy.lap("house_kit_parts:720")
 		var laid := lay(fitted(shape, triple(TypedRead.arr(spec, "made")), hold, size), Transform3D.IDENTITY)
+		LapSpy.lap("house_kit_parts:721")
 		_finish(laid, TypedRead.dict_of(surfaces.get(shape["surface"], row)))
+		LapSpy.lap("house_kit_parts:722")
 		made.append(laid)
+	LapSpy.lap("house_kit_parts:723")
 	return made
 
 
 static func _fill_stacks(out: Fill, rows: Array, kit: Dictionary, stock: Stock) -> void:
+	LapSpy.lap("house_kit_parts:727")
 	for spec: Dictionary in TypedRead.dict(kit, "stacks").values():
+		LapSpy.lap("house_kit_parts:728")
 		var takes := TypedRead.arr(spec, "takes")
+		LapSpy.lap("house_kit_parts:729")
 		var stacks: Dictionary[String, Dictionary] = {}
+		LapSpy.lap("house_kit_parts:730")
 		for at: int in rows.size():
+			LapSpy.lap("house_kit_parts:731")
 			var row := TypedRead.dict_of(rows[at])
+			LapSpy.lap("house_kit_parts:732")
 			var part := TypedRead.text(row, "part")
+			LapSpy.lap("house_kit_parts:733")
 			if not takes.has(part) and part != spec["socket"]:
+				LapSpy.lap("house_kit_parts:734")
 				continue
+			LapSpy.lap("house_kit_parts:735")
 			var key := TypedRead.text(row, "key")
+			LapSpy.lap("house_kit_parts:736")
 			var root := key if part == takes.front() else key.get_base_dir()
+			LapSpy.lap("house_kit_parts:737")
 			if not stacks.has(root):
+				LapSpy.lap("house_kit_parts:738")
 				stacks[root] = {}
+			LapSpy.lap("house_kit_parts:739")
 			stacks[root][part] = at
+		LapSpy.lap("house_kit_parts:740")
 		for root: String in stacks:
+			LapSpy.lap("house_kit_parts:741")
 			_fill_stack(out, rows, stacks[root], spec, stock)
 
 
 static func rooted(shape: Dictionary, share: float) -> Dictionary:
+	LapSpy.lap("house_kit_parts:745")
 	if is_equal_approx(share, 1.0):
+		LapSpy.lap("house_kit_parts:746")
 		return shape
+	LapSpy.lap("house_kit_parts:747")
 	var short := shape.duplicate()
+	LapSpy.lap("house_kit_parts:748")
 	var made: PackedVector3Array = shape["vertices"]
+	LapSpy.lap("house_kit_parts:749")
 	var vertices := made.duplicate()
+	LapSpy.lap("house_kit_parts:750")
 	for i: int in vertices.size():
+		LapSpy.lap("house_kit_parts:751")
 		vertices[i].y *= share if vertices[i].y < 0.0 else 1.0
+	LapSpy.lap("house_kit_parts:752")
 	short["vertices"] = vertices
+	LapSpy.lap("house_kit_parts:753")
 	return short
 
 
 static func _fill_stack(out: Fill, rows: Array, stack: Dictionary, spec: Dictionary, stock: Stock) -> void:
+	LapSpy.lap("house_kit_parts:757")
 	var takes := TypedRead.arr(spec, "takes")
+	LapSpy.lap("house_kit_parts:758")
 	if not takes.all(func(part: Variant) -> bool: return stack.has(part)):
+		LapSpy.lap("house_kit_parts:759")
 		return
+	LapSpy.lap("house_kit_parts:760")
 	var shaft := TypedRead.dict_of(rows[TypedRead.int_of(stack, takes.front())])
+	LapSpy.lap("house_kit_parts:761")
 	var size := point(shaft, "size")
+	LapSpy.lap("house_kit_parts:762")
 	var given := PackedInt32Array(takes.map(func(part: Variant) -> int: return TypedRead.int_of(stack, part)))
+	LapSpy.lap("house_kit_parts:763")
 	var head := stock.part(TypedRead.text(spec, "head"))
+	LapSpy.lap("house_kit_parts:764")
 	var course := stock.part(TypedRead.text(spec, "course"))
+	LapSpy.lap("house_kit_parts:765")
 	if stock.short_of(TypedRead.text(spec, "head")) or stock.short_of(TypedRead.text(spec, "course")):
+		LapSpy.lap("house_kit_parts:766")
 		out.take(given, [])
+	LapSpy.lap("house_kit_parts:767")
 	if not within(size, TypedRead.arr(spec, "size")) or head.is_empty() or course.is_empty():
+		LapSpy.lap("house_kit_parts:768")
 		return
+	LapSpy.lap("house_kit_parts:769")
 	var turn := turn_of(shaft)
+	LapSpy.lap("house_kit_parts:770")
 	var middle := point(shaft, "origin")
+	LapSpy.lap("house_kit_parts:771")
 	var top := middle.y + size.y * 0.5
+	LapSpy.lap("house_kit_parts:772")
 	var bottom := middle.y - size.y * 0.5
+	LapSpy.lap("house_kit_parts:773")
 	var least := bottom
+	LapSpy.lap("house_kit_parts:774")
 	var rise := TypedRead.num(spec, "rise")
+	LapSpy.lap("house_kit_parts:775")
 	var placed: Array[Array] = [[head, top, rise]]
+	LapSpy.lap("house_kit_parts:776")
 	if stack.has(spec["socket"]):
+		LapSpy.lap("house_kit_parts:777")
 		var roof := point(TypedRead.dict_of(rows[TypedRead.int_of(stack, spec["socket"])]), "origin").y
+		LapSpy.lap("house_kit_parts:778")
 		var foot := stock.part(TypedRead.text(spec, "foot"))
+		LapSpy.lap("house_kit_parts:779")
 		if not foot.is_empty():
+			LapSpy.lap("house_kit_parts:780")
 			var root := TypedRead.num(spec, "root")
+			LapSpy.lap("house_kit_parts:781")
 			var share := minf(1.0, (roof - bottom) / root)
+			LapSpy.lap("house_kit_parts:782")
 			for shape: Dictionary in foot:
+				LapSpy.lap("house_kit_parts:783")
 				var cut: Array[Dictionary] = [rooted(shape, share)]
+				LapSpy.lap("house_kit_parts:784")
 				placed.append([cut, roof, rise])
+			LapSpy.lap("house_kit_parts:785")
 			least = maxf(bottom, roof - TypedRead.num(spec, "sunk"))
+	LapSpy.lap("house_kit_parts:786")
 	var count := maxi(1, roundi((top - least) / rise))
+	LapSpy.lap("house_kit_parts:787")
 	var step := (top - least) / count
+	LapSpy.lap("house_kit_parts:788")
 	for i: int in count:
+		LapSpy.lap("house_kit_parts:789")
 		placed.append([course, top - (i + 0.5) * step, step])
+	LapSpy.lap("house_kit_parts:790")
 	out.take(given, [])
+	LapSpy.lap("house_kit_parts:791")
 	for each: Array in placed:
+		LapSpy.lap("house_kit_parts:792")
 		var parts: Array[Dictionary] = each[0]
+		LapSpy.lap("house_kit_parts:793")
 		var height: float = each[1]
+		LapSpy.lap("house_kit_parts:794")
 		var tall: float = each[2]
+		LapSpy.lap("house_kit_parts:795")
 		var pose := Transform3D(turn, Vector3(middle.x, height, middle.z))
+		LapSpy.lap("house_kit_parts:796")
 		for shape: Dictionary in parts:
+			LapSpy.lap("house_kit_parts:797")
 			var laid := lay(fitted(shape, Vector3(1.0, rise, 1.0), Vector3.ZERO, Vector3(1.0, tall, 1.0)), pose)
+			LapSpy.lap("house_kit_parts:798")
 			var part := TypedRead.text(TypedRead.dict(spec, "surfaces"), shape["surface"], str(takes.front()))
+			LapSpy.lap("house_kit_parts:799")
 			_finish(laid, TypedRead.dict_of(rows[TypedRead.int_of(stack, part)]))
+			LapSpy.lap("house_kit_parts:800")
 			out.keep(laid, given)

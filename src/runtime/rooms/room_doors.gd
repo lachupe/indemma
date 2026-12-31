@@ -1,5 +1,6 @@
 class_name RoomDoors
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 ## The frames and openings cut in a built room's sides and the helpers their drawers share (moved out of MapRoomView,
 ## the architecture plan's phase 3). It draws no leaf: a side way's leaf and cover are WayObject's (FIX.794), a way end's lid and a
 ## model's own leaves WayLid's. Each function takes the room it builds in as `view`.
@@ -16,9 +17,13 @@ extends RefCounted
 ## (RoomSides) decides by, a side's family and whether its leaf is a piece of the wall. {} where the view has no build. Not a drawer's
 ## read: a WayObject's looks read only the way's row (FIX.794 slice 2f).
 static func door_of(view: MapRoomView, side: int) -> Dictionary:
+	LapSpy.lap("room_doors:19")
 	var build: RoomBuild = view.room_build
+	LapSpy.lap("room_doors:20")
 	if build == null or build.catalogue == null or build.overlay == null:
+		LapSpy.lap("room_doors:21")
 		return {}
+	LapSpy.lap("room_doors:22")
 	return BakedEdges.door_on(build.catalogue, view.id, side)
 
 ## The height of the ground under `at`, a point in the side's frame `turn` inside `holder`, given in the side's frame:
@@ -26,17 +31,29 @@ static func door_of(view: MapRoomView, side: int) -> Dictionary:
 ## The one ground (Placement.view_ground(): the land itself where it holds the room, else the room's drawn floor).
 ## The holder is a side's shell or wall group, or a piece of a long side (build_segments()), carried to the room.
 static func ground_at(view: MapRoomView, holder: Node3D, turn: Transform3D, at: Vector3) -> float:
+	LapSpy.lap("room_doors:29")
 	var to_view := Transform3D.IDENTITY
+	LapSpy.lap("room_doors:30")
 	var node: Node = holder
+	LapSpy.lap("room_doors:31")
 	while node != null and node != view:
+		LapSpy.lap("room_doors:32")
 		if node is Node3D:
+			LapSpy.lap("room_doors:33")
 			to_view = (node as Node3D).transform * to_view
+		LapSpy.lap("room_doors:34")
 		node = node.get_parent()
+	LapSpy.lap("room_doors:35")
 	var whole: Transform3D = to_view * turn
+	LapSpy.lap("room_doors:36")
 	var foot: Vector3 = whole * Vector3(at.x, 0.0, at.z)
+	LapSpy.lap("room_doors:37")
 	var rise: float = (whole.basis * Vector3.UP).y
+	LapSpy.lap("room_doors:38")
 	if absf(rise) < 0.001:
+		LapSpy.lap("room_doors:39")
 		return 0.0
+	LapSpy.lap("room_doors:40")
 	return (float(Placement.view_ground(view).call(foot)) - foot.y) / rise
 
 ## The colour of a gate's and a fence's timber, authored in sRGB.

@@ -1,5 +1,6 @@
 class_name ShipModel
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 
 # A ship moored at a quay drawn as its model on one footprint (PortalIcon, the "ship" icon): the outside of
 # an instance whose rooms are the ship's decks (TODO FIX.74, the White Ship at the Grey Havens and at Avallone,
@@ -42,25 +43,45 @@ const LARGE_ROOMS: int = 3
 ## Havens, its gangway reaching nothing (captures-2026-10-08/havens/SHIPLINE-1707-after.png beside the checkout). Empty
 ## where the kit is missing.
 static func pieces(record: Dictionary, across: float, deep: float) -> Array:
+	LapSpy.lap("ship_model:45")
 	if is_wreck(record):
+		LapSpy.lap("ship_model:46")
 		return wreck_pieces(across, deep)
+	LapSpy.lap("ship_model:47")
 	var rooms: int = (record.get("members", []) as Array).size()
+	LapSpy.lap("ship_model:48")
 	var file: String = LARGE if rooms >= LARGE_ROOMS else SMALL
+	LapSpy.lap("ship_model:49")
 	var name: String = str(record.get("name", "")).to_lower()
+	LapSpy.lap("ship_model:50")
 	var look: Dictionary = LOOKS["elven" if "white ship" in name or file == LARGE else "plain"]
+	LapSpy.lap("ship_model:51")
 	var parts: Dictionary = parts_of(file)
+	LapSpy.lap("ship_model:52")
 	if parts.is_empty():
+		LapSpy.lap("ship_model:53")
 		return []
+	LapSpy.lap("ship_model:54")
 	var box := AABB()
+	LapSpy.lap("ship_model:55")
 	for part: String in parts:
+		LapSpy.lap("ship_model:56")
 		var aabb: AABB = (parts[part] as Mesh).get_aabb()
+		LapSpy.lap("ship_model:57")
 		box = aabb if box.size == Vector3.ZERO else box.merge(aabb)
+	LapSpy.lap("ship_model:58")
 	var fit: float = minf(across * 0.95 / maxf(box.size.x, 0.01), deep * 0.95 / maxf(box.size.z, 0.01))
+	LapSpy.lap("ship_model:59")
 	var centre := Vector3(box.get_center().x, 0.0, box.get_center().z)
+	LapSpy.lap("ship_model:60")
 	var placement := Transform3D(Basis.from_scale(Vector3.ONE * fit), -centre * fit + Vector3(0.0, 0.0, alongside_z(box.size.z * fit, deep)))
+	LapSpy.lap("ship_model:61")
 	var out: Array = []
+	LapSpy.lap("ship_model:62")
 	for part: String in parts:
+		LapSpy.lap("ship_model:63")
 		out.append([parts[part], placement, look.get(part, Color(0.6, 0.58, 0.54)), "Ship_" + part])
+	LapSpy.lap("ship_model:64")
 	return out
 
 ## A ship's wreck on the sea bed (MAPEDIT.6, the space's `kind` "wreck"): the Sunken Ship in the Sunken Wreck (110719),
@@ -72,6 +93,7 @@ static func pieces(record: Dictionary, across: float, deep: float) -> Array:
 ## weed-dark colours, listing away from its anchor and a little bow down, sunk into the bed, and a dark hole in the side
 ## that faces the anchor's room at the footprint's middle, where the way in is walked.
 static func is_wreck(record: Dictionary) -> bool:
+	LapSpy.lap("ship_model:75")
 	return str(record.get("kind", "")) == "wreck"
 
 ## A wreck's colours: the White Ship's parts gone dark with water and weed.
@@ -100,84 +122,152 @@ const HOLE_ROUND := Color(0.28, 0.26, 0.22)
 const HOLE_LABEL := "Ship_hole"
 
 static func wreck_pieces(across: float, deep: float) -> Array:
+	LapSpy.lap("ship_model:103")
 	var parts: Dictionary = parts_of(LARGE)
+	LapSpy.lap("ship_model:104")
 	if parts.is_empty():
+		LapSpy.lap("ship_model:105")
 		return []
+	LapSpy.lap("ship_model:106")
 	var kept: Dictionary = {}
+	LapSpy.lap("ship_model:107")
 	var box := AABB()
+	LapSpy.lap("ship_model:108")
 	for part: String in parts:
+		LapSpy.lap("ship_model:109")
 		if part in WRECK_LEFT_OUT:
+			LapSpy.lap("ship_model:110")
 			continue
+		LapSpy.lap("ship_model:111")
 		var cut: Mesh = ModelMeshes.derived(parts[part] as Mesh, cut_above.bind(parts[part] as Mesh, keel_of(parts) + WRECK_CUT))
+		LapSpy.lap("ship_model:112")
 		if cut == null:
+			LapSpy.lap("ship_model:113")
 			continue
+		LapSpy.lap("ship_model:114")
 		kept[part] = cut
+		LapSpy.lap("ship_model:115")
 		var aabb: AABB = cut.get_aabb()
+		LapSpy.lap("ship_model:116")
 		box = aabb if box.size == Vector3.ZERO else box.merge(aabb)
+	LapSpy.lap("ship_model:117")
 	if kept.is_empty():
+		LapSpy.lap("ship_model:118")
 		return []
+	LapSpy.lap("ship_model:119")
 	var fit: float = minf(across * 0.95 / maxf(box.size.x, 0.01), deep * 0.9 / maxf(box.size.z, 0.01))
+	LapSpy.lap("ship_model:120")
 	var centre := Vector3(box.get_center().x, box.position.y, box.get_center().z)
+	LapSpy.lap("ship_model:121")
 	var lie := Basis(Vector3.RIGHT, WRECK_LIST) * Basis(Vector3.BACK, WRECK_PITCH)
+	LapSpy.lap("ship_model:122")
 	var turned := Transform3D(lie * Basis.from_scale(Vector3.ONE * fit), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -centre)
+	LapSpy.lap("ship_model:123")
 	var lowest: float = INF
+	LapSpy.lap("ship_model:124")
 	for part: String in kept:
+		LapSpy.lap("ship_model:125")
 		var mesh: Mesh = kept[part]
+		LapSpy.lap("ship_model:126")
 		for surface: int in mesh.get_surface_count():
+			LapSpy.lap("ship_model:127")
 			for point: Vector3 in GpuReadback.arrays(mesh, surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+				LapSpy.lap("ship_model:128")
 				lowest = minf(lowest, (turned * point).y)
+	LapSpy.lap("ship_model:129")
 	var placement := Transform3D(Basis.IDENTITY, Vector3(0.0, -WRECK_SINK - lowest, alongside_z(box.size.z * fit, deep))) * turned
+	LapSpy.lap("ship_model:130")
 	var out: Array = []
+	LapSpy.lap("ship_model:131")
 	for part: String in kept:
+		LapSpy.lap("ship_model:132")
 		out.append([kept[part], placement, WRECK_LOOK.get(part, Color(0.28, 0.28, 0.23)), "Ship_" + part])
+	LapSpy.lap("ship_model:133")
 	var hole := ShapeLibrary.make_cylinder(1.0, 1.0, HOLE_DEPTH + 0.3, 12, 1)
+	LapSpy.lap("ship_model:134")
 	var hole_y: float = box.position.y + HOLE_AT
+	LapSpy.lap("ship_model:135")
 	var side_z: float = side_of(kept, hole_y, HOLE_HALF.y * 0.5)
+	LapSpy.lap("ship_model:136")
 	var at := Vector3(box.get_center().x, hole_y, side_z - 0.05 + (HOLE_DEPTH + 0.3) * 0.5)
+	LapSpy.lap("ship_model:137")
 	var shape := Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(Vector3(HOLE_HALF.x, 1.0, HOLE_HALF.y))
+	LapSpy.lap("ship_model:138")
 	out.append([hole, placement * Transform3D(shape, at), HOLE_ROUND, HOLE_LABEL])
+	LapSpy.lap("ship_model:139")
 	return out
 
 ## How far out the hull's front side (-Z) stands at `height` (within `band` of it), in the kit's units: the least z of its
 ## points there, which is where the side is at its widest at that height.
 static func side_of(parts: Dictionary, height: float, band: float) -> float:
+	LapSpy.lap("ship_model:144")
 	var side: float = 0.0
+	LapSpy.lap("ship_model:145")
 	for part: String in parts:
+		LapSpy.lap("ship_model:146")
 		var mesh: Mesh = parts[part]
+		LapSpy.lap("ship_model:147")
 		for surface: int in mesh.get_surface_count():
+			LapSpy.lap("ship_model:148")
 			for point: Vector3 in GpuReadback.arrays(mesh, surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+				LapSpy.lap("ship_model:149")
 				if absf(point.y - height) <= band:
+					LapSpy.lap("ship_model:150")
 					side = minf(side, point.z)
+	LapSpy.lap("ship_model:151")
 	return side
 
 ## The kit's keel: the lowest point of its parts, in its own units.
 static func keel_of(parts: Dictionary) -> float:
+	LapSpy.lap("ship_model:155")
 	var low: float = INF
+	LapSpy.lap("ship_model:156")
 	for part: String in parts:
+		LapSpy.lap("ship_model:157")
 		low = minf(low, (parts[part] as Mesh).get_aabb().position.y)
+	LapSpy.lap("ship_model:158")
 	return low
 
 ## `mesh` without its triangles that reach over `height` (a wreck's masts broken off). Null where nothing is left.
 static func cut_above(mesh: Mesh, height: float) -> Mesh:
+	LapSpy.lap("ship_model:162")
 	var tool := SurfaceTool.new()
+	LapSpy.lap("ship_model:163")
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	LapSpy.lap("ship_model:164")
 	var left: int = 0
+	LapSpy.lap("ship_model:165")
 	for surface: int in mesh.get_surface_count():
+		LapSpy.lap("ship_model:166")
 		var arrays: Array = GpuReadback.arrays(mesh, surface)
+		LapSpy.lap("ship_model:167")
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		LapSpy.lap("ship_model:168")
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 		# parts_of()'s meshes are committed without an index: their triangles are the vertices three by three.
+		LapSpy.lap("ship_model:170")
 		var listed: Variant = arrays[Mesh.ARRAY_INDEX]
+		LapSpy.lap("ship_model:171")
 		var indices: PackedInt32Array = listed if listed is PackedInt32Array else PackedInt32Array()
+		LapSpy.lap("ship_model:172")
 		if indices.is_empty():
+			LapSpy.lap("ship_model:173")
 			indices = PackedInt32Array(range(vertices.size()))
+		LapSpy.lap("ship_model:174")
 		for t: int in range(0, indices.size() - 2, 3):
+			LapSpy.lap("ship_model:175")
 			if maxf(vertices[indices[t]].y, maxf(vertices[indices[t + 1]].y, vertices[indices[t + 2]].y)) > height:
+				LapSpy.lap("ship_model:176")
 				continue
+			LapSpy.lap("ship_model:177")
 			for k: int in 3:
+				LapSpy.lap("ship_model:178")
 				tool.set_normal(normals[indices[t + k]])
+				LapSpy.lap("ship_model:179")
 				tool.add_vertex(vertices[indices[t + k]])
+			LapSpy.lap("ship_model:180")
 			left += 1
+	LapSpy.lap("ship_model:181")
 	return GpuReadback.made(tool) if left > 0 else null
 
 ## How far a moored hull's side stands off its quay or pier (the footprint's front, pieces()): a fender's width.
@@ -186,87 +276,160 @@ const ALONGSIDE: float = 0.4
 ## Where a hull `beam` wide lies across a footprint `deep` deep (pieces()): its middle, in the footprint's frame (-Z the
 ## front), so that its side is ALONGSIDE off the front; in the middle where the beam leaves no room for that.
 static func alongside_z(beam: float, deep: float) -> float:
+	LapSpy.lap("ship_model:189")
 	return minf(0.0, -deep * 0.5 + ALONGSIDE + beam * 0.5)
 
 static func parts_of(file: String) -> Dictionary:
+	LapSpy.lap("ship_model:192")
 	var result: Dictionary = {}
+	LapSpy.lap("ship_model:193")
 	var scene: PackedScene = KitLoad.scene(KIT + file) if ResourceLoader.exists(KIT + file) else null
+	LapSpy.lap("ship_model:194")
 	if scene == null:
+		LapSpy.lap("ship_model:195")
 		return result
+	LapSpy.lap("ship_model:196")
 	if KitLoad.is_stand_in(scene):
+		LapSpy.lap("ship_model:197")
 		result["hull"] = KitLoad.stand_in_mesh(KIT + file)
+		LapSpy.lap("ship_model:198")
 		return result
+	LapSpy.lap("ship_model:199")
 	var atlas: Image = atlas_of(KIT + file)
+	LapSpy.lap("ship_model:200")
 	if atlas == null:
+		LapSpy.lap("ship_model:201")
 		return result
+	LapSpy.lap("ship_model:202")
 	var root: Node = scene.instantiate()
+	LapSpy.lap("ship_model:203")
 	var meshes: Array[MeshInstance3D] = []
+	LapSpy.lap("ship_model:204")
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		LapSpy.lap("ship_model:205")
 		meshes.append(node as MeshInstance3D)
+	LapSpy.lap("ship_model:206")
 	var tools: Dictionary = {}
+	LapSpy.lap("ship_model:207")
 	for view: MeshInstance3D in meshes:
+		LapSpy.lap("ship_model:208")
 		var at: Transform3D = view.transform
+		LapSpy.lap("ship_model:209")
 		for surface: int in view.mesh.get_surface_count():
+			LapSpy.lap("ship_model:210")
 			var arrays: Array = GpuReadback.arrays(view.mesh, surface)
+			LapSpy.lap("ship_model:211")
 			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			LapSpy.lap("ship_model:212")
 			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			LapSpy.lap("ship_model:213")
 			var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+			LapSpy.lap("ship_model:214")
 			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			LapSpy.lap("ship_model:215")
 			if indices.is_empty():
+				LapSpy.lap("ship_model:216")
 				indices = PackedInt32Array(range(vertices.size()))
+			LapSpy.lap("ship_model:217")
 			for t: int in range(0, indices.size() - 2, 3):
+				LapSpy.lap("ship_model:218")
 				var uv: Vector2 = (uvs[indices[t]] + uvs[indices[t + 1]] + uvs[indices[t + 2]]) / 3.0
+				LapSpy.lap("ship_model:219")
 				var part: String = part_at(atlas, uv)
+				LapSpy.lap("ship_model:220")
 				if part in LEFT_OUT:
+					LapSpy.lap("ship_model:221")
 					continue
+				LapSpy.lap("ship_model:222")
 				if not tools.has(part):
+					LapSpy.lap("ship_model:223")
 					var made := SurfaceTool.new()
+					LapSpy.lap("ship_model:224")
 					made.begin(Mesh.PRIMITIVE_TRIANGLES)
+					LapSpy.lap("ship_model:225")
 					tools[part] = made
+				LapSpy.lap("ship_model:226")
 				var tool: SurfaceTool = tools[part]
+				LapSpy.lap("ship_model:227")
 				for k: int in 3:
+					LapSpy.lap("ship_model:228")
 					tool.set_normal((at.basis * normals[indices[t + k]]).normalized())
+					LapSpy.lap("ship_model:229")
 					tool.add_vertex(at * vertices[indices[t + k]])
+	LapSpy.lap("ship_model:230")
 	root.free()
+	LapSpy.lap("ship_model:231")
 	for part: String in tools:
+		LapSpy.lap("ship_model:232")
 		result[part] = GpuReadback.made(tools[part] as SurfaceTool)
+	LapSpy.lap("ship_model:233")
 	return result
 
 ## The part of ATLAS nearest the colour the atlas has at `uv`.
 static func part_at(atlas: Image, uv: Vector2) -> String:
+	LapSpy.lap("ship_model:237")
 	var x: int = clampi(int(fposmod(uv.x, 1.0) * atlas.get_width()), 0, atlas.get_width() - 1)
+	LapSpy.lap("ship_model:238")
 	var y: int = clampi(int(fposmod(uv.y, 1.0) * atlas.get_height()), 0, atlas.get_height() - 1)
+	LapSpy.lap("ship_model:239")
 	var colour: Color = atlas.get_pixel(x, y)
+	LapSpy.lap("ship_model:240")
 	var best: String = "hull"
+	LapSpy.lap("ship_model:241")
 	var nearest: float = INF
+	LapSpy.lap("ship_model:242")
 	for part: String in ATLAS:
+		LapSpy.lap("ship_model:243")
 		var c: Color = ATLAS[part]
+		LapSpy.lap("ship_model:244")
 		var d: float = Vector3(c.r - colour.r, c.g - colour.g, c.b - colour.b).length_squared()
+		LapSpy.lap("ship_model:245")
 		if d < nearest:
+			LapSpy.lap("ship_model:246")
 			nearest = d
+			LapSpy.lap("ship_model:247")
 			best = part
+	LapSpy.lap("ship_model:248")
 	return best
 
 ## The atlas image a kit .gltf embeds, read from the file itself (not the imported texture, which a headless
 ## or a compressed import may not give back as pixels).
 static func atlas_of(path: String) -> Image:
+	LapSpy.lap("ship_model:253")
 	var text: String = FileAccess.get_file_as_string(path)
+	LapSpy.lap("ship_model:254")
 	var gltf: Variant = JSON.parse_string(text)
+	LapSpy.lap("ship_model:255")
 	if not gltf is Dictionary or (gltf.get("images", []) as Array).is_empty():
+		LapSpy.lap("ship_model:256")
 		return null
+	LapSpy.lap("ship_model:257")
 	var uri: String = str((gltf["buffers"] as Array)[0].get("uri", ""))
+	LapSpy.lap("ship_model:258")
 	var data: PackedByteArray
+	LapSpy.lap("ship_model:259")
 	if uri.begins_with("data:"):
+		LapSpy.lap("ship_model:260")
 		data = Marshalls.base64_to_raw(uri.substr(uri.find(",") + 1))
 	else:
+		LapSpy.lap("ship_model:262")
 		data = FileAccess.get_file_as_bytes(path.get_base_dir().path_join(uri))
+	LapSpy.lap("ship_model:263")
 	var image_entry: Dictionary = (gltf["images"] as Array)[0]
+	LapSpy.lap("ship_model:264")
 	var image := Image.new()
+	LapSpy.lap("ship_model:265")
 	if image_entry.has("bufferView"):
+		LapSpy.lap("ship_model:266")
 		var view: Dictionary = (gltf["bufferViews"] as Array)[int(image_entry["bufferView"])]
+		LapSpy.lap("ship_model:267")
 		var start: int = int(view.get("byteOffset", 0))
+		LapSpy.lap("ship_model:268")
 		if image.load_png_from_buffer(data.slice(start, start + int(view["byteLength"]))) != OK:
+			LapSpy.lap("ship_model:269")
 			return null
 	elif image.load(path.get_base_dir().path_join(str(image_entry.get("uri", "")))) != OK:
+		LapSpy.lap("ship_model:271")
 		return null
+	LapSpy.lap("ship_model:272")
 	return image

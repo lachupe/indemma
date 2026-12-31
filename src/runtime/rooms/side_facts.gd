@@ -1,5 +1,6 @@
 class_name SideFacts
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 ## What the builders of a room's sides and ways keep on the room (MapRoomView.side_facts) for each other and for what asks
 ## after the build. It replaces the Node metas "face_spans", "cliff_facts", "cliff_taken" and "model_way_<direction>"; an empty field is a room without that fact, as the absent meta was.
 

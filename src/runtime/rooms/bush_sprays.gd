@@ -1,4 +1,5 @@
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 
 const THICKET_FILE := "Thicket_Forest_Edge_Dense.glb"
 const THICKET_OPEN_FILE := "Thicket_Forest_Edge_Open.glb"
@@ -213,162 +214,302 @@ class Branches:
 			start = end
 
 static func levels(basename: String, data: Array, box: AABB, dry: bool) -> Dictionary[String, Array]:
+	LapSpy.lap("bush_sprays:216")
 	var dense := basename in DENSE_FILES
+	LapSpy.lap("bush_sprays:217")
 	var airy := basename == THICKET_OPEN_FILE
+	LapSpy.lap("bush_sprays:218")
 	var double_lobes := basename == DOUBLE_FILE
+	LapSpy.lap("bush_sprays:219")
 	var near := Sprays.new()
+	LapSpy.lap("bush_sprays:220")
 	var middle := Sprays.new()
+	LapSpy.lap("bush_sprays:221")
 	var far := Sprays.new()
+	LapSpy.lap("bush_sprays:222")
 	var leaves := Leaves.new()
+	LapSpy.lap("bush_sprays:223")
 	var source := Branches.new(data)
+	LapSpy.lap("bush_sprays:224")
 	source.separate(box, dense, dry, near, middle, far)
+	LapSpy.lap("bush_sprays:225")
 	var rng := RandomNumberGenerator.new()
+	LapSpy.lap("bush_sprays:226")
 	rng.seed = 794
+	LapSpy.lap("bush_sprays:227")
 	var budget := Vector2i(480, 126)
+	LapSpy.lap("bush_sprays:228")
 	if dense:
+		LapSpy.lap("bush_sprays:229")
 		_shell(near, leaves, source, box, rng)
+		LapSpy.lap("bush_sprays:230")
 		budget = Vector2i(540, 128)
 	else:
+		LapSpy.lap("bush_sprays:232")
 		_leafage(near, leaves, source, box, rng, airy)
+		LapSpy.lap("bush_sprays:233")
 		_twig_cover(near, leaves, source, box, rng)
+		LapSpy.lap("bush_sprays:234")
 		if airy:
+			LapSpy.lap("bush_sprays:235")
 			budget = Vector2i(480, 114)
 		elif double_lobes:
+			LapSpy.lap("bush_sprays:237")
 			budget = Vector2i(536, 136)
+	LapSpy.lap("bush_sprays:238")
 	var spread := Spread.new(leaves.centers)
+	LapSpy.lap("bush_sprays:239")
 	_gather(far, leaves, spread, budget.y)
+	LapSpy.lap("bush_sprays:240")
 	_gather(middle, leaves, spread, budget.x)
+	LapSpy.lap("bush_sprays:241")
 	return {"near": near.arrays(box), "mid": middle.arrays(box), "far": far.arrays(box)}
 
 static func _leaf_tint(brightness: float, rng: RandomNumberGenerator) -> Color:
+	LapSpy.lap("bush_sprays:244")
 	var green := brightness * rng.randf_range(0.86, 0.94)
+	LapSpy.lap("bush_sprays:245")
 	var red := green * rng.randf_range(0.73, 0.84)
+	LapSpy.lap("bush_sprays:246")
 	var blue := green * rng.randf_range(0.86, 0.98)
+	LapSpy.lap("bush_sprays:247")
 	var light := minf(1.0, Color(red, green, blue).get_luminance() / Color(0.785, 1.0, 0.92).get_luminance())
+	LapSpy.lap("bush_sprays:248")
 	return Color(light, light, light)
 
 static func _leafage(made: Sprays, leaves: Leaves, source: Branches, box: AABB, rng: RandomNumberGenerator, airy: bool) -> void:
+	LapSpy.lap("bush_sprays:251")
 	var height := box.size.y
+	LapSpy.lap("bush_sprays:252")
 	var center := box.get_center()
+	LapSpy.lap("bush_sprays:253")
 	var spread := Spread.new(source.mids)
+	LapSpy.lap("bush_sprays:254")
 	spread.fill_to(100 if airy else 130)
+	LapSpy.lap("bush_sprays:255")
 	for k: int in spread.chosen:
+		LapSpy.lap("bush_sprays:256")
 		var root_i := source.roots[k]
+		LapSpy.lap("bush_sprays:257")
 		var mid := source.mids[k]
+		LapSpy.lap("bush_sprays:258")
 		var outward := (mid - center).normalized()
+		LapSpy.lap("bush_sprays:259")
 		var growth := ((source.points[source.tips[k]] - source.points[root_i]).normalized() * 0.55 + outward * 0.75 + Vector3.UP * 0.35).normalized()
+		LapSpy.lap("bush_sprays:260")
 		var length := height * 0.26 * rng.randf_range(0.76, 1.24)
+		LapSpy.lap("bush_sprays:261")
 		var shade := source.normals[root_i]
+		LapSpy.lap("bush_sprays:262")
 		var across := _side_of(growth, shade).rotated(growth, rng.randf_range(-1.0, 1.0))
+		LapSpy.lap("bush_sprays:263")
 		var tint := _leaf_tint(source.brightness[k] * rng.randf_range(0.93, 1.15), rng)
+		LapSpy.lap("bush_sprays:264")
 		var span := across * length * rng.randf_range(0.62, 0.74)
+		LapSpy.lap("bush_sprays:265")
 		_spray(made, leaves, mid - growth * length * 0.55, growth * length, span, shade, tint, rng.randi_range(0, 3), box)
 
 static func _twig_cover(made: Sprays, leaves: Leaves, source: Branches, box: AABB, rng: RandomNumberGenerator) -> void:
+	LapSpy.lap("bush_sprays:268")
 	var height := box.size.y
+	LapSpy.lap("bush_sprays:269")
 	for t: int in source.ends.size():
+		LapSpy.lap("bush_sprays:270")
 		var along := source.axes[t].normalized()
+		LapSpy.lap("bush_sprays:271")
 		var side := _side_of(along, Vector3.UP).rotated(along, rng.randf_range(-PI, PI))
+		LapSpy.lap("bush_sprays:272")
 		for s: int in 3:
+			LapSpy.lap("bush_sprays:273")
 			var spot := source.ends[t] if s < 2 else source.ends[t] - source.axes[t] * 0.42
+			LapSpy.lap("bush_sprays:274")
 			var nearest := 0
+			LapSpy.lap("bush_sprays:275")
 			for i: int in source.mids.size():
+				LapSpy.lap("bush_sprays:276")
 				if source.mids[i].distance_squared_to(spot) < source.mids[nearest].distance_squared_to(spot):
+					LapSpy.lap("bush_sprays:277")
 					nearest = i
+			LapSpy.lap("bush_sprays:278")
 			var growth := (along + side * (0.28 if s == 0 else -0.34) + Vector3.UP * 0.12).normalized()
+			LapSpy.lap("bush_sprays:279")
 			var across := _side_of(growth, side).rotated(growth, PI * 0.5 * s + rng.randf_range(-0.3, 0.3))
+			LapSpy.lap("bush_sprays:280")
 			var length := height * rng.randf_range(0.19, 0.25)
+			LapSpy.lap("bush_sprays:281")
 			var shade := (Vector3.UP * 0.6 + (spot - box.get_center()).normalized() * 0.5).normalized()
+			LapSpy.lap("bush_sprays:282")
 			var tint := _leaf_tint(source.brightness[nearest] * rng.randf_range(0.93, 1.12), rng)
+			LapSpy.lap("bush_sprays:283")
 			var span := across * length * rng.randf_range(0.64, 0.76)
+			LapSpy.lap("bush_sprays:284")
 			_spray(made, leaves, spot - growth * length * 0.72, growth * length, span, shade, tint, rng.randi_range(0, 3), box)
 
 static func _shell(made: Sprays, leaves: Leaves, source: Branches, box: AABB, rng: RandomNumberGenerator) -> void:
+	LapSpy.lap("bush_sprays:287")
 	var height := box.size.y
+	LapSpy.lap("bush_sprays:288")
 	var center := box.get_center()
+	LapSpy.lap("bush_sprays:289")
 	var half := box.size * 0.5
+	LapSpy.lap("bush_sprays:290")
 	var foot := Vector3(center.x, box.position.y, center.z)
+	LapSpy.lap("bush_sprays:291")
 	for k: int in source.mids.size():
+		LapSpy.lap("bush_sprays:292")
 		var mid := source.mids[k]
+		LapSpy.lap("bush_sprays:293")
 		var outward := ((mid - center) / (half * half)).normalized()
+		LapSpy.lap("bush_sprays:294")
 		var tangent := _side_of(outward, Vector3.UP).rotated(outward, rng.randf_range(-PI, PI))
+		LapSpy.lap("bush_sprays:295")
 		var shade := source.normals[source.roots[k]]
+		LapSpy.lap("bush_sprays:296")
 		var brightness := source.brightness[k] * 0.9
+		LapSpy.lap("bush_sprays:297")
 		for card: int in 2:
+			LapSpy.lap("bush_sprays:298")
 			var growth: Vector3
+			LapSpy.lap("bush_sprays:299")
 			var across: Vector3
+			LapSpy.lap("bush_sprays:300")
 			var length := height * rng.randf_range(0.21, 0.33)
+			LapSpy.lap("bush_sprays:301")
 			if card == 0:
+				LapSpy.lap("bush_sprays:302")
 				growth = (outward + tangent * rng.randf_range(-0.65, 0.65) + Vector3.UP * rng.randf_range(-0.1, 0.45)).normalized()
+				LapSpy.lap("bush_sprays:303")
 				across = _side_of(growth, tangent).rotated(growth, rng.randf_range(-PI, PI))
 			else:
+				LapSpy.lap("bush_sprays:305")
 				length *= 0.88
+				LapSpy.lap("bush_sprays:306")
 				growth = (tangent + outward * rng.randf_range(0.12, 0.55)).normalized()
+				LapSpy.lap("bush_sprays:307")
 				across = _side_of(growth, outward).rotated(growth, rng.randf_range(-0.55, 0.55))
+			LapSpy.lap("bush_sprays:308")
 			var mirror := 1.0 if rng.randf() < 0.5 else -1.0
+			LapSpy.lap("bush_sprays:309")
 			var span := across * length * rng.randf_range(0.66, 0.80) * mirror
+			LapSpy.lap("bush_sprays:310")
 			var tint := _leaf_tint(brightness * rng.randf_range(0.86, 1.16), rng)
+			LapSpy.lap("bush_sprays:311")
 			var anchor := mid if card == 0 else foot + (mid - foot) * rng.randf_range(INNER_DEPTH.x, INNER_DEPTH.y)
+			LapSpy.lap("bush_sprays:312")
 			var first := made.points.size()
+			LapSpy.lap("bush_sprays:313")
 			var tile := rng.randi_range(0, 3)
+			LapSpy.lap("bush_sprays:314")
 			_card(made, anchor - growth * length * 0.5, growth * length, span, shade, tint, tile, box)
+			LapSpy.lap("bush_sprays:315")
 			leaves.add(made, first, growth * length, span, shade, tint, tile)
 
 static func _gather(made: Sprays, leaves: Leaves, spread: Spread, triangles: int) -> void:
+	LapSpy.lap("bush_sprays:318")
 	spread.fill_to(floori(float(triangles * 3 - made.indices.size()) / 6.0))
+	LapSpy.lap("bush_sprays:319")
 	var groups: Array[PackedInt32Array] = []
+	LapSpy.lap("bush_sprays:320")
 	groups.resize(spread.chosen.size())
+	LapSpy.lap("bush_sprays:321")
 	for i: int in spread.nearest.size():
+		LapSpy.lap("bush_sprays:322")
 		var best := spread.nearest[i]
+		LapSpy.lap("bush_sprays:323")
 		var members := groups[best]
+		LapSpy.lap("bush_sprays:324")
 		members.append(i)
+		LapSpy.lap("bush_sprays:325")
 		groups[best] = members
+	LapSpy.lap("bush_sprays:326")
 	var bounds := AABB(leaves.low, leaves.high - leaves.low)
+	LapSpy.lap("bush_sprays:327")
 	for group: PackedInt32Array in groups:
+		LapSpy.lap("bush_sprays:328")
 		if group.is_empty():
+			LapSpy.lap("bush_sprays:329")
 			continue
+		LapSpy.lap("bush_sprays:330")
 		var area := 0.0
+		LapSpy.lap("bush_sprays:331")
 		var center := Vector3.ZERO
+		LapSpy.lap("bush_sprays:332")
 		var normal := Vector3.ZERO
+		LapSpy.lap("bush_sprays:333")
 		var tint := Color(0.0, 0.0, 0.0, 0.0)
+		LapSpy.lap("bush_sprays:334")
 		for i: int in group:
+			LapSpy.lap("bush_sprays:335")
 			var weight := leaves.areas[i]
+			LapSpy.lap("bush_sprays:336")
 			area += weight
+			LapSpy.lap("bush_sprays:337")
 			center += leaves.centers[i] * weight
+			LapSpy.lap("bush_sprays:338")
 			normal += leaves.normals[i] * weight
+			LapSpy.lap("bush_sprays:339")
 			tint += leaves.tints[i] * weight
+		LapSpy.lap("bush_sprays:340")
 		center /= area
+		LapSpy.lap("bush_sprays:341")
 		tint /= area
+		LapSpy.lap("bush_sprays:342")
 		tint.a = 1.0
+		LapSpy.lap("bush_sprays:343")
 		var like := group[0]
+		LapSpy.lap("bush_sprays:344")
 		for i: int in group:
+			LapSpy.lap("bush_sprays:345")
 			if leaves.centers[i].distance_squared_to(center) < leaves.centers[like].distance_squared_to(center):
+				LapSpy.lap("bush_sprays:346")
 				like = i
+		LapSpy.lap("bush_sprays:347")
 		var length := sqrt(area / CARD_ASPECT)
+		LapSpy.lap("bush_sprays:348")
 		var growth := leaves.axes[like].normalized()
+		LapSpy.lap("bush_sprays:349")
 		var across := leaves.spans[like].normalized() * length * CARD_ASPECT
+		LapSpy.lap("bush_sprays:350")
 		var shade := normal.normalized() if normal.length_squared() > 0.0001 else leaves.normals[like]
+		LapSpy.lap("bush_sprays:351")
 		_card(made, center - growth * length * 0.5, growth * length, across, shade, tint, leaves.tiles[like], bounds)
 
 static func _side_of(axis: Vector3, hint: Vector3) -> Vector3:
+	LapSpy.lap("bush_sprays:354")
 	var side := axis.cross(hint)
+	LapSpy.lap("bush_sprays:355")
 	if side.length_squared() < 0.0001:
+		LapSpy.lap("bush_sprays:356")
 		side = axis.cross(Vector3.RIGHT)
+	LapSpy.lap("bush_sprays:357")
 	if side.length_squared() < 0.0001:
+		LapSpy.lap("bush_sprays:358")
 		side = axis.cross(Vector3.FORWARD)
+	LapSpy.lap("bush_sprays:359")
 	return side.normalized()
 
 static func _spray(made: Sprays, leaves: Leaves, base: Vector3, axis: Vector3, across: Vector3, normal: Vector3, tint: Color, tile: int, box: AABB) -> void:
+	LapSpy.lap("bush_sprays:362")
 	var first := made.points.size()
+	LapSpy.lap("bush_sprays:363")
 	var bulge := normal * axis.length() * 0.14
+	LapSpy.lap("bush_sprays:364")
 	made.row(base, across, normal, tint.darkened(0.24), tile, 0.0)
+	LapSpy.lap("bush_sprays:365")
 	made.row(base + axis * 0.52 + bulge, across, normal, tint, tile, 0.5)
+	LapSpy.lap("bush_sprays:366")
 	made.row(base + axis, across, (normal + axis.normalized() * 0.3).normalized(), tint, tile, 1.0)
+	LapSpy.lap("bush_sprays:367")
 	made.tuck(first, box)
+	LapSpy.lap("bush_sprays:368")
 	leaves.add(made, first, axis, across, normal, tint, tile)
 
 static func _card(made: Sprays, base: Vector3, axis: Vector3, across: Vector3, normal: Vector3, tint: Color, tile: int, box: AABB) -> void:
+	LapSpy.lap("bush_sprays:371")
 	var first := made.points.size()
+	LapSpy.lap("bush_sprays:372")
 	made.row(base, across, normal, tint.darkened(CARD_ROOT_SHADE), tile, 0.0)
+	LapSpy.lap("bush_sprays:373")
 	made.row(base + axis, across, (normal + axis.normalized() * 0.3).normalized(), tint, tile, 1.0)
+	LapSpy.lap("bush_sprays:374")
 	made.tuck(first, box)

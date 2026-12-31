@@ -1,5 +1,6 @@
 class_name ModelWindows
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const REACH: float = 115.0
@@ -80,56 +81,100 @@ const SPECS: Dictionary[String, Array] = {
 }
 
 static func specs_for(path: String) -> Array:
+	LapSpy.lap("model_windows:83")
 	var file: String = path.get_file().to_lower()
+	LapSpy.lap("model_windows:84")
 	return SPECS.get(file, [])
 
 static func attach(icon: Node3D, path: String, seat: Transform3D, record: Dictionary) -> MultiMeshInstance3D:
+	LapSpy.lap("model_windows:87")
 	if icon == null or path.is_empty():
+		LapSpy.lap("model_windows:88")
 		return null
+	LapSpy.lap("model_windows:89")
 	return dress(icon, path, seat * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO), str(record.get("id", path.get_file())),
 		WindowLight.use_told(PackedStringArray(), "%s %s" % [record.get("name", ""), path.get_file()]))
 
 static func placements(path: String, to_local: Transform3D) -> Array[Transform3D]:
+	LapSpy.lap("model_windows:93")
 	var found: Array[Transform3D] = []
+	LapSpy.lap("model_windows:94")
 	for pane: Variant in SPECS.get(path.get_file().to_lower(), []):
+		LapSpy.lap("model_windows:95")
 		var entry: Array = TypedRead.arr_of(pane)
+		LapSpy.lap("model_windows:96")
 		var raw_pos := Vector3(TypedRead.num_of(entry[0]), TypedRead.num_of(entry[1]), TypedRead.num_of(entry[2]))
+		LapSpy.lap("model_windows:97")
 		var scale := Vector3(TypedRead.num_of(entry[3]), TypedRead.num_of(entry[4]), 1.0)
+		LapSpy.lap("model_windows:98")
 		found.append(to_local * Transform3D(Basis(Vector3.UP, TypedRead.num_of(entry[5])) * Basis.from_scale(scale), raw_pos))
+	LapSpy.lap("model_windows:99")
 	return found
 
 static func lights_of(file: String, house: String, use: WindowLight.Use) -> Array[Color]:
+	LapSpy.lap("model_windows:102")
 	var rows: Array = SPECS.get(file, [])
+	LapSpy.lap("model_windows:103")
 	var lowest: float = INF
+	LapSpy.lap("model_windows:104")
 	for row: Array in rows:
+		LapSpy.lap("model_windows:105")
 		lowest = minf(lowest, TypedRead.num_of(row[1]))
+	LapSpy.lap("model_windows:106")
 	var lights: Array[Color] = []
+	LapSpy.lap("model_windows:107")
 	for i: int in range(rows.size()):
+		LapSpy.lap("model_windows:108")
 		var row: Array = rows[i]
+		LapSpy.lap("model_windows:109")
 		var storey: WindowLight.Floor = WindowLight.model_floor(TypedRead.num_of(row[1]) - lowest)
+		LapSpy.lap("model_windows:110")
 		var room: String = "%d|%d" % [storey, roundi(TypedRead.num_of(row[0]) / Grid.SIZE)]
+		LapSpy.lap("model_windows:111")
 		lights.append(WindowLight.pane(house, use, storey, room, str(i)))
+	LapSpy.lap("model_windows:112")
 	return lights
 
 static func dress(holder: Node3D, path: String, to_local: Transform3D, house: String, use: WindowLight.Use) -> MultiMeshInstance3D:
+	LapSpy.lap("model_windows:115")
 	var file: String = path.get_file().to_lower()
+	LapSpy.lap("model_windows:116")
 	var panes: Array[Transform3D] = placements(path, to_local)
+	LapSpy.lap("model_windows:117")
 	if holder == null or panes.is_empty():
+		LapSpy.lap("model_windows:118")
 		return null
+	LapSpy.lap("model_windows:119")
 	var lights: Array[Color] = lights_of(file, house, use)
+	LapSpy.lap("model_windows:120")
 	var round_flag: float = 1.0 if file in ROUND_MODELS else 0.0
+	LapSpy.lap("model_windows:121")
 	var batch := MultiMesh.new()
+	LapSpy.lap("model_windows:122")
 	batch.transform_format = MultiMesh.TRANSFORM_3D
+	LapSpy.lap("model_windows:123")
 	batch.use_custom_data = true
+	LapSpy.lap("model_windows:124")
 	batch.mesh = ShapeLibrary.make_quad(Vector2.ONE)
+	LapSpy.lap("model_windows:125")
 	for i: int in range(panes.size()):
+		LapSpy.lap("model_windows:126")
 		lights[i].b = round_flag
+	LapSpy.lap("model_windows:127")
 	var laid: PackedFloat32Array = WindowLight.lay(batch, panes, lights)
+	LapSpy.lap("model_windows:128")
 	var view: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(panes))
+	LapSpy.lap("model_windows:129")
 	view.name = "ModelWindowPanes"
+	LapSpy.lap("model_windows:130")
 	view.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
+	LapSpy.lap("model_windows:131")
 	DrawReach.none(view)
+	LapSpy.lap("model_windows:132")
 	DrawReach.camera_end(view, REACH)
+	LapSpy.lap("model_windows:133")
 	WindowLight.follow_night(view, laid)
+	LapSpy.lap("model_windows:134")
 	holder.add_child(view)
+	LapSpy.lap("model_windows:135")
 	return view

@@ -1,5 +1,6 @@
 class_name SpaceClaims
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 
 # The cells and rectangles the spaces' footprints take, and what is worked out from how the spaces nest, as one state
 # object (ARCH.16): MapLayout holds one (`claimed`) and SpaceNesting, LayoutPlacement and Storeys write it; the small
@@ -46,9 +47,15 @@ var held_by_version: int = -1
 
 ## What apply_spaces() starts from: no footprint, no hole, no vertical claim, no held spaces.
 func reset() -> void:
+	LapSpy.lap("space_claims:49")
 	held_by.clear()
+	LapSpy.lap("space_claims:50")
 	cells.clear()
+	LapSpy.lap("space_claims:51")
 	touching.clear()
+	LapSpy.lap("space_claims:52")
 	rects.clear()
+	LapSpy.lap("space_claims:53")
 	vertical.clear()
+	LapSpy.lap("space_claims:54")
 	holes.clear()

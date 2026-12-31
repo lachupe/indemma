@@ -1,5 +1,6 @@
 class_name LandTable
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 
 const FAR_METHOD: String = "forward_plus"
 const NEAR_FADE: float = 0.0

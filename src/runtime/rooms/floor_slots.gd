@@ -1,5 +1,6 @@
 class_name FloorSlots
 extends RefCounted
+const LapSpy = preload("res://tools/lap_spy.gd")
 
 const TABLE_PATH: String = "res://data/render/floor_tiles.json"
 const SLOTS: int = 4
@@ -42,95 +43,161 @@ const PICTURES: Dictionary[StringName, String] = {
 }
 
 static func table() -> Dictionary:
+	LapSpy.lap("floor_slots:45")
 	return TypedRead.dict_of(JsonFile.cached(TABLE_PATH))
 
 static func arrays() -> Dictionary[StringName, Texture]:
+	LapSpy.lap("floor_slots:48")
 	var result: Dictionary[StringName, Texture] = {}
+	LapSpy.lap("floor_slots:49")
 	for key: StringName in PICTURES:
+		LapSpy.lap("floor_slots:50")
 		result[key] = MaterialLibrary.texture_layers(PICTURES[key])
+	LapSpy.lap("floor_slots:51")
 	return result
 
 static func kind_material(kind: int, culture: int) -> String:
+	LapSpy.lap("floor_slots:54")
 	var named: Dictionary = TypedRead.dict(table(), "kinds")
+	LapSpy.lap("floor_slots:55")
 	var found: String = TypedRead.text(named, str(kind), "")
+	LapSpy.lap("floor_slots:56")
 	if found.is_empty():
+		LapSpy.lap("floor_slots:57")
 		push_error("FloorSlots: the table names no material for slot kind %d" % kind)
+		LapSpy.lap("floor_slots:58")
 		return "grass"
+	LapSpy.lap("floor_slots:59")
 	if found == "street_flags" and culture != 0:
+		LapSpy.lap("floor_slots:60")
 		return own_material(PAVING, 0, culture)
+	LapSpy.lap("floor_slots:61")
 	return found
 
 static func is_street(terrain_type: int, floor_kind: int, culture_floor: int) -> bool:
+	LapSpy.lap("floor_slots:64")
 	return terrain_type == PAVING and (culture_floor != 0 or floor_kind in STREET_FLOOR_KINDS)
 
 static func bed_material(terrain_type: int, floor_kind: int) -> String:
+	LapSpy.lap("floor_slots:67")
 	var beds: Dictionary = TypedRead.dict(table(), "beds")
+	LapSpy.lap("floor_slots:68")
 	if terrain_type in RIVER_TYPES:
+		LapSpy.lap("floor_slots:69")
 		var own: String = TypedRead.text(TypedRead.dict(beds, "floor_kinds"), str(floor_kind), "")
+		LapSpy.lap("floor_slots:70")
 		if not own.is_empty():
+			LapSpy.lap("floor_slots:71")
 			return own
+	LapSpy.lap("floor_slots:72")
 	var found: String = TypedRead.text(TypedRead.dict(beds, "terrain_types"), str(terrain_type), "")
+	LapSpy.lap("floor_slots:73")
 	if found.is_empty():
+		LapSpy.lap("floor_slots:74")
 		push_error("FloorSlots: the table names no bed for terrain type %d" % terrain_type)
+		LapSpy.lap("floor_slots:75")
 		return "river_bed"
+	LapSpy.lap("floor_slots:76")
 	return found
 
 static func own_material(terrain_type: int, floor_kind: int, culture_floor: int) -> String:
+	LapSpy.lap("floor_slots:79")
 	if terrain_type in WATER_TYPES or terrain_type == UNDERWATER:
+		LapSpy.lap("floor_slots:80")
 		return bed_material(terrain_type, floor_kind)
+	LapSpy.lap("floor_slots:81")
 	if terrain_type != PAVING:
+		LapSpy.lap("floor_slots:82")
 		return kind_material(terrain_type, 0)
+	LapSpy.lap("floor_slots:83")
 	if culture_floor == DWARVEN_TILES:
+		LapSpy.lap("floor_slots:84")
 		return "dwarven_tiles"
+	LapSpy.lap("floor_slots:85")
 	if culture_floor == DWARVEN_GRAND:
+		LapSpy.lap("floor_slots:86")
 		return "dwarven_grand"
+	LapSpy.lap("floor_slots:87")
 	if culture_floor == CULTURE_PICTURE:
+		LapSpy.lap("floor_slots:88")
 		return "grass"
+	LapSpy.lap("floor_slots:89")
 	return FLOOR_MATERIALS.get(floor_kind, "paving")
 
 static func own_weights(terrain_type: int, floor_kind: int, culture_floor: int) -> Vector3:
+	LapSpy.lap("floor_slots:92")
 	if terrain_type != PAVING or culture_floor != 0:
+		LapSpy.lap("floor_slots:93")
 		return Vector3.ZERO
+	LapSpy.lap("floor_slots:94")
 	if floor_kind == 2:
+		LapSpy.lap("floor_slots:95")
 		return EARTH_WEIGHTS
+	LapSpy.lap("floor_slots:96")
 	if floor_kind == 8 or floor_kind == 10:
+		LapSpy.lap("floor_slots:97")
 		return GRAVEL_WEIGHTS
+	LapSpy.lap("floor_slots:98")
 	return PAVED_WEIGHTS if floor_kind in [0, 4, 9] else Vector3.ZERO
 
 static func road_material(style: int, terrain_type: int, floor_kind: int, culture_floor: int) -> String:
+	LapSpy.lap("floor_slots:101")
 	if style < 3:
+		LapSpy.lap("floor_slots:102")
 		return TypedRead.text(TypedRead.dict(table(), "road_styles"), str(style), "trail")
+	LapSpy.lap("floor_slots:103")
 	if is_street(terrain_type, floor_kind, culture_floor):
+		LapSpy.lap("floor_slots:104")
 		return own_material(terrain_type, floor_kind, culture_floor)
+	LapSpy.lap("floor_slots:105")
 	return "setts_road" if terrain_type == PAVING else "field"
 
 static func road_weights(style: int, own: Vector3, street: bool) -> Vector3:
+	LapSpy.lap("floor_slots:108")
 	if style > 2:
+		LapSpy.lap("floor_slots:109")
 		return own if street else PAVED_WEIGHTS
+	LapSpy.lap("floor_slots:110")
 	return GRAVEL_WEIGHTS if style > 1 else EARTH_WEIGHTS
 
 static func worn_row(name: String, weathered: bool, data: Dictionary) -> String:
+	LapSpy.lap("floor_slots:113")
 	return TypedRead.text(TypedRead.dict(data, "worn"), name, name) if weathered else name
 
 static func is_worn(name: String, data: Dictionary) -> bool:
+	LapSpy.lap("floor_slots:116")
 	return name in TypedRead.dict(data, "worn").values()
 
 static func ground_share(part: Dictionary, colour: Vector3) -> Vector3:
+	LapSpy.lap("floor_slots:119")
 	var share: Variant = part.get("ground", 0.0)
+	LapSpy.lap("floor_slots:120")
 	if share is Array:
+		LapSpy.lap("floor_slots:121")
 		return colour * _vector(share as Array)
+	LapSpy.lap("floor_slots:122")
 	return colour * TypedRead.num_of(share)
 
 static func slot(name: String, ground: Color, weights: Vector3, hollow: float, data: Dictionary) -> Dictionary:
+	LapSpy.lap("floor_slots:125")
 	var line: Dictionary = TypedRead.dict(TypedRead.dict(data, "materials"), name)
+	LapSpy.lap("floor_slots:126")
 	var stain: float = float(TypedRead.int_of(line, "stain", -1))
+	LapSpy.lap("floor_slots:127")
 	if name in ["grass", "grass_worn"]:
+		LapSpy.lap("floor_slots:128")
 		ground = PlantColours.calmed(ground)
+	LapSpy.lap("floor_slots:129")
 	var colour := Vector3(ground.r, ground.g, ground.b)
+	LapSpy.lap("floor_slots:130")
 	var base: Dictionary = TypedRead.dict(line, "base")
+	LapSpy.lap("floor_slots:131")
 	var tint: Dictionary = TypedRead.dict(line, "tint")
+	LapSpy.lap("floor_slots:132")
 	var base_rgb: Vector3 = ground_share(base, colour) + _vector(TypedRead.arr(base, "colour"))
+	LapSpy.lap("floor_slots:133")
 	var tint_rgb: Vector3 = ground_share(tint, colour) + _vector(TypedRead.arr(tint, "colour"))
+	LapSpy.lap("floor_slots:134")
 	return {
 		"tile": Vector4(float(TypedRead.int_of(line, "layer")), TypedRead.num(line, "scale", 1.0) / TypedRead.num(line, "period", 8.0),
 			TypedRead.num(line, "march"), stain),
@@ -141,108 +208,191 @@ static func slot(name: String, ground: Color, weights: Vector3, hollow: float, d
 	}
 
 static func _vector(values: Array) -> Vector3:
+	LapSpy.lap("floor_slots:144")
 	return Vector3(TypedRead.num_of(values[0]), TypedRead.num_of(values[1]), TypedRead.num_of(values[2])) if values.size() >= 3 else Vector3.ZERO
 
 static func slots_of(inputs: Dictionary, picture: FloorPicture) -> Array[Dictionary]:
+	LapSpy.lap("floor_slots:147")
 	var data_table: Dictionary = table()
+	LapSpy.lap("floor_slots:148")
 	var terrain: int = TypedRead.int_of(inputs, "terrain_type")
+	LapSpy.lap("floor_slots:149")
 	var kind: int = TypedRead.int_of(inputs, "floor_kind")
+	LapSpy.lap("floor_slots:150")
 	var culture: int = TypedRead.int_of(inputs, "culture_floor")
+	LapSpy.lap("floor_slots:151")
 	var ground: Color = inputs.get("ground_color", DEFAULT_GROUND) as Color
+	LapSpy.lap("floor_slots:152")
 	var stone: bool = terrain == PAVING
+	LapSpy.lap("floor_slots:153")
 	var own: Vector3 = own_weights(terrain, kind, culture)
+	LapSpy.lap("floor_slots:154")
 	var street: bool = is_street(terrain, kind, culture)
+	LapSpy.lap("floor_slots:155")
 	var weathered: bool = TypedRead.flag(inputs, "weathered")
+	LapSpy.lap("floor_slots:156")
 	var surface: String = own_material(terrain, kind, culture)
+	LapSpy.lap("floor_slots:157")
 	if stone and surface == "rock" and TypedRead.flag(inputs, FloorLook.SMOOTH_ROCK):
+		LapSpy.lap("floor_slots:158")
 		surface = FloorLook.SMOOTH_ROCK
+	LapSpy.lap("floor_slots:159")
 	var first: Dictionary = slot(worn_row(surface, weathered, data_table), ground, own, 1.0 if stone else 0.0, data_table)
+	LapSpy.lap("floor_slots:160")
 	var made: Array[Dictionary] = [first]
+	LapSpy.lap("floor_slots:161")
 	var grounds: bool = picture != null and (picture.flags & GROUNDS_FLAG) != 0
+	LapSpy.lap("floor_slots:162")
 	for index: int in range(1, SLOTS):
+		LapSpy.lap("floor_slots:163")
 		var told_kind: int = picture.kinds[index] if picture != null and index < picture.kinds.size() else -1
+		LapSpy.lap("floor_slots:164")
 		if told_kind < 0:
+			LapSpy.lap("floor_slots:165")
 			made.append(first)
+			LapSpy.lap("floor_slots:166")
 			continue
+		LapSpy.lap("floor_slots:167")
 		var colour: Color = picture.colours[index] if index < picture.colours.size() else ground
+		LapSpy.lap("floor_slots:168")
 		if index < 2 or grounds:
+			LapSpy.lap("floor_slots:169")
 			made.append(slot(worn_row(kind_material(told_kind, culture), weathered, data_table), colour, Vector3.ZERO, 0.0, data_table))
 		elif told_kind > 2 and street and culture == 0 and kind in BOARDED_FLOOR_KINDS:
+			LapSpy.lap("floor_slots:171")
 			made.append(first)
 		else:
+			LapSpy.lap("floor_slots:173")
 			made.append(slot(road_material(told_kind, terrain, kind, culture), colour, road_weights(told_kind, own, street),
 				1.0 if stone or told_kind > 2 else 0.0, data_table))
+	LapSpy.lap("floor_slots:175")
 	return made
 
 static func uniforms(slots: Array[Dictionary]) -> Dictionary:
+	LapSpy.lap("floor_slots:178")
 	var result: Dictionary = {}
+	LapSpy.lap("floor_slots:179")
 	for key: String in ["tile", "more", "base", "tint", "wet"]:
+		LapSpy.lap("floor_slots:180")
 		var column: Array[Vector4] = []
+		LapSpy.lap("floor_slots:181")
 		for each: Dictionary in slots:
+			LapSpy.lap("floor_slots:182")
 			column.append(each[key] as Vector4)
+		LapSpy.lap("floor_slots:183")
 		result["slot_" + key] = column
+	LapSpy.lap("floor_slots:184")
 	return result
 
 static func picture_inputs(picture: FloorPicture) -> Dictionary:
+	LapSpy.lap("floor_slots:187")
 	var result: Dictionary = {"has_where": false, "has_shade": false, "where_roads": true, "floor_where": null, "floor_shade": null,
 		"cut_channel": 3}
+	LapSpy.lap("floor_slots:189")
 	if picture == null:
+		LapSpy.lap("floor_slots:190")
 		return result
+	LapSpy.lap("floor_slots:191")
 	result["where_roads"] = (picture.flags & GROUNDS_FLAG) == 0
+	LapSpy.lap("floor_slots:192")
 	result["cut_channel"] = 2 if (picture.flags & LAND_SHARE_B_FLAG) != 0 else 3
+	LapSpy.lap("floor_slots:193")
 	if (picture.flags & WHERE_FLAG) != 0 and picture.where != null:
+		LapSpy.lap("floor_slots:194")
 		result["floor_where"] = picture.where
+		LapSpy.lap("floor_slots:195")
 		result["where_uv"] = _uv(picture.where)
+		LapSpy.lap("floor_slots:196")
 		result["has_where"] = true
+	LapSpy.lap("floor_slots:197")
 	if (picture.flags & SHADE_FLAG) != 0 and picture.shade != null:
+		LapSpy.lap("floor_slots:198")
 		result["floor_shade"] = picture.shade
+		LapSpy.lap("floor_slots:199")
 		result["shade_uv"] = _uv(picture.shade)
+		LapSpy.lap("floor_slots:200")
 		result["has_shade"] = true
+	LapSpy.lap("floor_slots:201")
 	return result
 
 static func _uv(texture: Texture2D) -> Vector4:
+	LapSpy.lap("floor_slots:204")
 	var across: float = float(texture.get_width())
+	LapSpy.lap("floor_slots:205")
 	var down: float = float(texture.get_height())
+	LapSpy.lap("floor_slots:206")
 	return Vector4((across - 1.0) / across / Grid.SIZE, (down - 1.0) / down / Grid.SIZE, 0.5, 0.5)
 
 static func fitted(inputs: Dictionary, picture: FloorPicture) -> Dictionary:
+	LapSpy.lap("floor_slots:209")
 	var data_table: Dictionary = table()
+	LapSpy.lap("floor_slots:210")
 	var result: Dictionary = uniforms(slots_of(inputs, picture))
+	LapSpy.lap("floor_slots:211")
 	var terrain: int = TypedRead.int_of(inputs, "terrain_type")
+	LapSpy.lap("floor_slots:212")
 	result["own_sloped"] = terrain <= 2 or terrain in WATER_TYPES
+	LapSpy.lap("floor_slots:213")
 	result["water_floor"] = terrain in WATER_TYPES
+	LapSpy.lap("floor_slots:214")
 	result["culture_on"] = terrain == PAVING and TypedRead.int_of(inputs, "culture_floor") == CULTURE_PICTURE
+	LapSpy.lap("floor_slots:215")
 	result["grass_floor"] = terrain == 0
+	LapSpy.lap("floor_slots:216")
 	result["feet_layer"] = float(TypedRead.int_of(TypedRead.dict(TypedRead.dict(data_table, "stain"), "layers"), FEET_STAIN, -1))
+	LapSpy.lap("floor_slots:217")
 	return result
 
 static func inputs_for(params: Dictionary, picture: FloorPicture) -> Dictionary:
+	LapSpy.lap("floor_slots:220")
 	var result: Dictionary = fitted(params, picture)
+	LapSpy.lap("floor_slots:221")
 	result.merge(picture_inputs(picture), true)
+	LapSpy.lap("floor_slots:222")
 	result.merge(arrays(), true)
+	LapSpy.lap("floor_slots:223")
 	for name: StringName in PASSED:
+		LapSpy.lap("floor_slots:224")
 		if params.has(name):
+			LapSpy.lap("floor_slots:225")
 			result[name] = params[name]
+	LapSpy.lap("floor_slots:226")
 	return result
 
 static func facts_of(params: Dictionary) -> Dictionary:
+	LapSpy.lap("floor_slots:229")
 	var facts: Dictionary = {}
+	LapSpy.lap("floor_slots:230")
 	for name: StringName in FITTED:
+		LapSpy.lap("floor_slots:231")
 		if params.has(name):
+			LapSpy.lap("floor_slots:232")
 			facts[name] = params[name]
+	LapSpy.lap("floor_slots:233")
 	return facts
 
 static func refit(material: ShaderMaterial) -> void:
+	LapSpy.lap("floor_slots:236")
 	var facts: Dictionary = TypedRead.dict_of(material.get_meta(FACTS_META, {}))
+	LapSpy.lap("floor_slots:237")
 	var picture: FloorPicture = FloorPicture.of(material)
+	LapSpy.lap("floor_slots:238")
 	var made: Dictionary = fitted(facts, picture)
+	LapSpy.lap("floor_slots:239")
 	made.merge(picture_inputs(picture), true)
+	LapSpy.lap("floor_slots:240")
 	for uniform: String in made:
+		LapSpy.lap("floor_slots:241")
 		material.set_shader_parameter(uniform, made[uniform])
+	LapSpy.lap("floor_slots:242")
 	Palette.follow(material)
 
 static func set_fact(material: ShaderMaterial, name: StringName, value: Variant) -> void:
+	LapSpy.lap("floor_slots:245")
 	var facts: Dictionary = TypedRead.dict_of(material.get_meta(FACTS_META, {}))
+	LapSpy.lap("floor_slots:246")
 	facts[name] = value
+	LapSpy.lap("floor_slots:247")
 	material.set_meta(FACTS_META, facts)
+	LapSpy.lap("floor_slots:248")
 	refit(material)
