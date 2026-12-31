@@ -647,6 +647,7 @@ user_data_migration_smoke fast
 rock_door_leaves_smoke map timeout=900
 shell_lid_smoke map timeout=900
 shell_open_smoke fast
+cave_shell_cells_smoke fast timeout=60
 exact_hand_smoke map
 way_records_smoke fast
 way_openings_smoke fast
