@@ -38,3 +38,7 @@ Next action: the count
 ## Note 2026-12-31
 
 31 Dec, counted, nothing built: 567 hand-hung wall rows, 504 measured; 163 float in front of the drawn face, 78 stand wholly behind it, 153 cross it, 110 touch within 2 cm; 29 of the floats lie more than 1 m off and are probably wanted. By a Python model, no picture. Table: storage/topics/bugfixing-1230/w10-hung-things.md. Next: pictures of the ten worst behind the wall and the ten worst floats, before any rule.
+
+## Note 2026-12-31
+
+31 Dec, twelve pictures (storage/topics/bugfixing-1230/w10-sheet.jpg) contradict the count. Of the seven rooms said to be wholly behind the wall, six show their things plainly on the wall (9316, 9318, 9317, 9241, 9242, 7881): these are cave rooms, where prop_anchor already seats a thing on the drawn rock, which the Python model left out. The five floats pictured are things that stand on the floor and look right. Only 66717 west shows nothing where soot scrawls should be: a built wall, or soot too dark to see; not decided. So no general rule and no change of the 567 rows. Next, when it fits: count again without cave rooms, look at the built walls that remain, 66717 first.
