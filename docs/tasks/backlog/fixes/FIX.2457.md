@@ -8,6 +8,8 @@ renamed_from: []
 owner: "unassigned"
 verification: {"visual": "Both raised spans and supports remain visible from 105221 and 105224 at eye level without hiding the player in cutaway views."}
 topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "raised_deck_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.2457 — Rivendell crossing disappears when viewed from the High Garden
