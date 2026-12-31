@@ -49,3 +49,7 @@ Next action: find what draws the bare patch
 ## Note 2026-12-31
 
 31 Dec, replay without a bake (616 places): the plain rule cures the fortress (0 rock left) but lays grass, gravel or worn ground over goblin town, the troll warrens, the Blue Mountains halls and Moria, so it is not used. Decided by Bugfixing: a column over a buried room opens only within three cells of a room under the sky (fortress at most 2.4 cells; the mountain places mostly 7 to 17), farther out it stays rock. Branch fix/2459-bare-ground-1231, being built; for the bake after 31 December's.
+
+## Note 2026-12-31
+
+31 Dec: built on fix/2459-bare-ground-1231 @ 0e0d4848b0 for the bake after 31 December's. Replay over 616 places: the fortress patch is gone (944 points opened, 0 rock left), goblin town unchanged, 11330 points opened in 52 places; a cut line between open ground and rock in 11 places, worst by Vubur's Inn (50 points). 25 test modules and the frame_land smoke passed. Not verified: landing gate, bake, picture. Review 342 asked. When it is bundled, the merge needs the Fixes and Changelog lines; the commits carry only Refs.
