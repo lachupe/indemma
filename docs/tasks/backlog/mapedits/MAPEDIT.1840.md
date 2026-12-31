@@ -128,3 +128,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1840.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Picture of main, 2026-12-31
+
+104478 looking west on 731735053e: the town wall is gone, but a blank 1.6 m slab (grey_havens/bay-plain) stands alone on the open paving. Not fixed; it is joined to the rule fix for stray walls on mapedit/town-walls-1231.
