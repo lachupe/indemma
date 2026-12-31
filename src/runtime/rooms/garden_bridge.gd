@@ -21,6 +21,7 @@ const BLOSSOM_AT: Array[Vector2] = [Vector2(869, 5), Vector2(869, 295)]
 const OUTLINE: Array[Vector2] = [Vector2(-0.88, 0.2), Vector2(-1.0, 0.45), Vector2(-0.99, 0.74), Vector2(-0.84, 0.96),
 	Vector2(-0.48, 1.09), Vector2(0.0, 1.13), Vector2(0.48, 1.09), Vector2(0.84, 0.96), Vector2(0.99, 0.74),
 	Vector2(1.0, 0.45), Vector2(0.88, 0.2)]
+const RUN := 22
 const FOOT := Vector2(0.78, 0.28)
 const STATION := 0.16
 const SPRAYS := 900
@@ -63,16 +64,15 @@ static func build(deck: Node3D, drop: float = Grid.LEVEL_HEIGHT) -> void:
 	road.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var path: Array[Vector3] = []
 	var edges: Array[Vector3] = []
-	for i: int in 4:
-		path.append(Vector3(ELBOW, 0, lerpf(WEST, -RADIUS, i / 4.0)))
-		edges.append(Vector3.LEFT * WALK)
+	path.append(Vector3(ELBOW, 0, WEST))
+	edges.append(Vector3.LEFT * WALK)
 	for i: int in 12:
 		var angle := PI * i / 24.0
 		var outward := Vector3(-cos(angle), 0, sin(angle))
 		path.append(Vector3(ELBOW + RADIUS, 0, -RADIUS) + RADIUS * outward)
 		edges.append(outward * WALK)
-	for i: int in 49:
-		var x := lerpf(ELBOW + RADIUS, LANDING, i / 48.0)
+	for i: int in RUN + 1:
+		var x := lerpf(ELBOW + RADIUS, LANDING, float(i) / RUN)
 		path.append(Vector3(x, 0, bend_at(x)))
 		edges.append(Vector3.BACK * (WALK + widening_at(x)))
 	for i: int in path.size() - 1:
