@@ -1,7 +1,7 @@
 ---
 id: "FIX.1964"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
@@ -14,11 +14,7 @@ topic_plan: "self"
 fast_check: "rented smoke"
 deep_check: "quick_gate --landing"
 landed: "8ad2b77709a3 2026-12-30"
-landed_work: "9438b8589138"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "740882d6-588e-4702-9566-9050322204ac", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "doors session", "hardening-swarm"]
-review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["graphics_settings_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "8ad2b77709a3 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the answer to its open question; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 The reported north door is drawn right in the room"
 ---
 
 # FIX.1964 — door flickers
@@ -223,3 +219,32 @@ Frame cost, 2026-12-29, RTX 3060 Ti, 1920x1080, Forward+, tip cbc94e9bf5, SMAA a
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): the dark patches of the player's picture are gone, the north door is clean planks in all stills; but flicker needs movement, and in the step pairs the door does not move (default SMAA: at most 1 of 255 levels differs), so they do not test it. The ticket's record also measured remaining jitter at the default setting
 Missing view: room 123232, the player's camera toward the north door: 6 or more frames in a row of a real slow camera move (the door shifts by some pixels), door cropped large, once with the default anti-aliasing and once with MSAA 4x; also the Anti-aliasing list opened with MSAA 4x in it
 Capture plan: 84b73bed0345cda45a736552885ef13859b3ce95b087e703f6f64271299a00da
+
+## Verification 2026-12-31: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: at the default setting the door still flickers in small
+
+Look at: room 123232, the north door in the same slow move at the default setting, plank lines and bands steady from frame to frame
+
+Pictures:
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/123232-player.png
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/123232-overview.png
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/move-msaa-0.png
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/move-msaa-1.png
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/move-msaa-2.png
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/move-msaa-3.png
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/move-msaa-4.png
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/move-msaa-5.png
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/move-msaa-6.png
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/move-msaa-7.png
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/move-smaa-0.png
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/move-smaa-1.png
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/move-smaa-2.png
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/move-smaa-3.png
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/move-smaa-4.png
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/move-smaa-5.png
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/move-smaa-6.png
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/move-smaa-7.png
+- <storage>/topics/hardening-1230/verify/batch3/FIX.1964/settings-msaa.png

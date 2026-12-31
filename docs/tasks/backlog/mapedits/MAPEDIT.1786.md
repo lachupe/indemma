@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1786"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ landed: "38ea366a32f7 2026-12-30"
 landed_work: "9438b8589138"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["click_views_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "38ea366a32f7 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Right click a figure, thing or door in first and third person: it acts as from the high view"
+visual_proof: {"landed": "38ea366a32f7 2026-12-30", "scope": "554f602ff634dce7ac9db0e1c35987230e9c918ca3afc6c8fc50ef68aa72c8f2", "cameras": ["1963|1293:8.5:848:142.6:6.2"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1786/6ebbade727bbba2a16dac5be9f12d0dcb53a4d1f7821f3ab3e8489b26cd45b1e-2026-12-31-1963-player.png", "<keep>/finds/after-pictures/MAPEDIT.1786/45b6f277b11f8fae868fe23a7b4ba8ecdbc16100bbb2c6d13e216f7c953105cf-2026-12-31-1963-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1786/f1c1c09693b032056864d66029e4cf1fe820cabb5173aa711ad32f72a56f6ddf-2026-12-31-person-00-before.png", "<keep>/finds/after-pictures/MAPEDIT.1786/8f6742d30f3d21dc5f12e43b3c5413950034ccca56ce14027a2954bf22f54761-2026-12-31-person-00-right-clicked.png"], "condition": "Seen in the game: it acts as from the high view", "head": "dd87acf460a33d452029f491ba238659a1cd2c9b", "reason": "yes, in first person: before the right click the orc has no ring, after one right click a red target ring lies under its feet, and nothing else in the picture changes. The 'target: name' button at the lower right does not show in either picture"}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1786 — right click in fps does not work
@@ -175,3 +175,11 @@ The user, 2026-12-30: "#menu sounds too ambiguois, shall it be room menu?" The c
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): in first person the right click opens the door's menu and examines the corpse and the sword (Log), but on the person nothing changes: the hint says 'R target' and no target shows, and the figure is not in view
 Missing view: first person at eye height, a person in clear view, before and after the right click, with the 'target: <name>' button at the lower right in the picture
 Capture plan: 655a51b7e1ab6ee38a7eeb2578ec94dc057ef80841ce71a70ee249875bf6d5a0
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1786/6ebbade727bbba2a16dac5be9f12d0dcb53a4d1f7821f3ab3e8489b26cd45b1e-2026-12-31-1963-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1786/45b6f277b11f8fae868fe23a7b4ba8ecdbc16100bbb2c6d13e216f7c953105cf-2026-12-31-1963-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1786/f1c1c09693b032056864d66029e4cf1fe820cabb5173aa711ad32f72a56f6ddf-2026-12-31-person-00-before.png
+- <keep>/finds/after-pictures/MAPEDIT.1786/8f6742d30f3d21dc5f12e43b3c5413950034ccca56ce14027a2954bf22f54761-2026-12-31-person-00-right-clicked.png

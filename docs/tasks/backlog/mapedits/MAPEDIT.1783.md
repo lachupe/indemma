@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1783"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ landed: "cc36373570c6 2026-12-30"
 landed_work: "9438b8589138"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["click_views_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "cc36373570c6 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Left click a person, corpse, loot, door and plant in first and third person: each does what it does from the high view"
+visual_proof: {"landed": "cc36373570c6 2026-12-30", "scope": "c9a790223da9465c9aea478aade66262e9a32d5b4765bf2757115e1e5109013a", "cameras": ["1482|1040:8.73:797:200.7:21.1"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1783/d5c91175fee39bb96a4a383bc524716dc7e4804aa40c29cbc19f0009ed6361c9-2026-12-31-1482-player.png", "<keep>/finds/after-pictures/MAPEDIT.1783/2f4173be1bd8eb75a30bf01693aa4b95b15f940bc0ba44d4fa1251c13071115e-2026-12-31-1482-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1783/bf0e93dde02b3572a1739a3bd37f411ca3bde1a15b0b9e66f8363706c00a5883-2026-12-31-door-1-before.png", "<keep>/finds/after-pictures/MAPEDIT.1783/94369c81103261ee4563a7be3455fc0c849b87b15c35d67d4748fc19192df790-2026-12-31-door-2-double-clicked.png", "<keep>/finds/after-pictures/MAPEDIT.1783/4d35859558021c91aa347336dbc8bba9e100530868802563fb1a6d8fe8a561f5-2026-12-31-person-00-left-clicked.png", "<keep>/finds/after-pictures/MAPEDIT.1783/5cf7e28eda2f5d4df99297cb5fd9a5e14602c117d822519c3d0c5424847b95f2-2026-12-31-plant-left-clicked.png"], "condition": "Seen in the game: each does what it does from the high view", "head": "dd87acf460a33d452029f491ba238659a1cd2c9b", "reason": "yes, in first person: double click on the door sends 'open exit north' (console line), left click on the orc opens its card with a dashed ring, left click on the plant opens 'On the ground' with the items. The door leaf does not move in the picture: no MUME answers in the test"}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1783 — i got to be able to click things in FPS too!
@@ -164,3 +164,13 @@ Outcome / batch / undo / visual acceptance: pending.
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): in first person a left click opens the card of the person and the corpse and the window of the things on the ground, but the door picture shows only the hint '2xL toggle' and no effect of a click
 Missing view: first person at eye height toward a closed door, before and after the double left click: the open/close command in the Log and the door leaf changed
 Capture plan: bdb24d8003b6c090cde74454b0b9a8210b323c0078351d853089b563b29a9f4d
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1783/d5c91175fee39bb96a4a383bc524716dc7e4804aa40c29cbc19f0009ed6361c9-2026-12-31-1482-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1783/2f4173be1bd8eb75a30bf01693aa4b95b15f940bc0ba44d4fa1251c13071115e-2026-12-31-1482-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1783/bf0e93dde02b3572a1739a3bd37f411ca3bde1a15b0b9e66f8363706c00a5883-2026-12-31-door-1-before.png
+- <keep>/finds/after-pictures/MAPEDIT.1783/94369c81103261ee4563a7be3455fc0c849b87b15c35d67d4748fc19192df790-2026-12-31-door-2-double-clicked.png
+- <keep>/finds/after-pictures/MAPEDIT.1783/4d35859558021c91aa347336dbc8bba9e100530868802563fb1a6d8fe8a561f5-2026-12-31-person-00-left-clicked.png
+- <keep>/finds/after-pictures/MAPEDIT.1783/5cf7e28eda2f5d4df99297cb5fd9a5e14602c117d822519c3d0c5424847b95f2-2026-12-31-plant-left-clicked.png

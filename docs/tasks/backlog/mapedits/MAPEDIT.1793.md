@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1793"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ landed: "a381d8865924 2026-12-30"
 landed_work: "9438b8589138"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["skills_window_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "a381d8865924 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Open skills and spells first, then read MUME help: the whole list is shown and help does not replace it"
+visual_proof: {"landed": "a381d8865924 2026-12-30", "scope": "2c2ac6160546717f4b094c111459e6a2ca2e21b3ab76e739fbff496129f2acea", "cameras": ["2051|1471.84:18.68:849.61:277.2:22.1"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1793/2f597fc2531bfc6f95bbced498e7c469dd123ae7e95cb13f4c59b6c6b3ef5824-2026-12-31-2051-player.png", "<keep>/finds/after-pictures/MAPEDIT.1793/10315a2ff2df9802addd9b1eae5f94778c88fa09e8487531961e5e227377006e-2026-12-31-2051-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1793/7f0b8f1fbd7838dcbd7848113bd00cff3e2a3ecc4e7f726cce0deb2590daf640-2026-12-31-1-help-train-read-before-the-first-opening.png", "<keep>/finds/after-pictures/MAPEDIT.1793/8d812ea22c67fd131d691acba570af88448e055e4b1f8c4b8572987886105fdd-2026-12-31-2-mume-gave-the-own-list.png", "<keep>/finds/after-pictures/MAPEDIT.1793/760c7d33a040ded6171347bae31af4a33e8001218af5b15cc54f42e8c73aa9db-2026-12-31-3-help-train-read-with-the-window-open.png"], "condition": "Seen in the game: the whole list is shown and help does not replace it", "head": "dd87acf460a33d452029f491ba238659a1cd2c9b", "reason": "yes: with the help train example read before the first opening the window shows no cure light row but 'No skills listed yet'; after the own list it shows all 5 skills and 5 spells; reading help train again leaves the list as it was, cure light still Fair. The list is made up, and the window is empty until MUME sends the list"}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1793 — first opening of the skills and spell showed just cure light
@@ -157,3 +157,12 @@ Outcome / batch / undo / visual acceptance: pending.
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): The whole list stands at the first opening (1-first-opening-kept-list.png) and after a short answer (2-after-short-answer.png), but no picture shows the player's case: MUME's 'help train' text, whose example row is Cure light, had been read. Picture 2 is a one-skill answer that updated bash, not help.
 Missing view: the skills window beside the transcript with the 'help train' text and its Cure light example: once opened first and then help read, once help read before the first opening with no kept list; the whole list must show, not Cure light alone
 Capture plan: db5bff645919aac5ccb830fb059da90ce769e3ccc1849d9866e832a8c2c00d84
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1793/2f597fc2531bfc6f95bbced498e7c469dd123ae7e95cb13f4c59b6c6b3ef5824-2026-12-31-2051-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1793/10315a2ff2df9802addd9b1eae5f94778c88fa09e8487531961e5e227377006e-2026-12-31-2051-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1793/7f0b8f1fbd7838dcbd7848113bd00cff3e2a3ecc4e7f726cce0deb2590daf640-2026-12-31-1-help-train-read-before-the-first-opening.png
+- <keep>/finds/after-pictures/MAPEDIT.1793/8d812ea22c67fd131d691acba570af88448e055e4b1f8c4b8572987886105fdd-2026-12-31-2-mume-gave-the-own-list.png
+- <keep>/finds/after-pictures/MAPEDIT.1793/760c7d33a040ded6171347bae31af4a33e8001218af5b15cc54f42e8c73aa9db-2026-12-31-3-help-train-read-with-the-window-open.png

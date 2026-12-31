@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1790"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -15,11 +15,7 @@ topic_plan: "self"
 fast_check: "hud_smoke"
 deep_check: "tools/quick_gate.sh --landing"
 landed: "7880b9580656 2026-12-30"
-landed_work: "9438b8589138"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["unit_frame_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "7880b9580656 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Read hits, mana and moves on their bars at night: the numbers are easy to read"
 ---
 
 # MAPEDIT.1790 — the HP number is not very recognisable
@@ -163,3 +159,17 @@ Outcome / batch / undo / visual acceptance: pending.
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): the numbers on the top left bars are clear (full, low), but the hits number that is hard to read in the player's picture is 394/394 over light green in the fight strip at the bottom centre, and no picture shows that strip; full moves (148/148 over green) are not shown either
 Missing view: room 108250 in a fight with HUD on: the fight strip at the bottom centre (Flee, own hits, enemy) with full hits, and the top left bars with full hits and full moves
 Capture plan: 2d28b9751cb219a5040b412f7d0ed6cfb5d41e13adb879a30b247a8dd44e14cf
+
+## Verification 2026-12-31: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: in the fight strip the number is still pale text straight on the pale bar. Enlarged, 394/394 on light green looks the same as in the player's picture (fight-strip-full-hits), and at half hits the 212 on pale yellow is hard to read, only /394 on black is clear (fight-strip-half-hits). The bars at the top left, on dark plates, are clear
+
+Look at: the fight strip above the action buttons at full and half hits, with the number standing clearly off the bar's colour
+
+Pictures:
+- <storage>/topics/hardening-1230/verify/batch3/MAPEDIT.1790/108250-player.png
+- <storage>/topics/hardening-1230/verify/batch3/MAPEDIT.1790/108250-overview.png
+- <storage>/topics/hardening-1230/verify/batch3/MAPEDIT.1790/fight-strip-full-hits.png
+- <storage>/topics/hardening-1230/verify/batch3/MAPEDIT.1790/fight-strip-half-hits.png
