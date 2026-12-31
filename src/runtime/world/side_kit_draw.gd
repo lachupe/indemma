@@ -1000,30 +1000,6 @@ static func wall_apron(run: AABB, edge: Vector3, normal: Vector3, half_span := G
 	size[along] = high - low
 	return AABB(start, size)
 
-static func ring_house(holder: Node3D, design: String, edge: String, catalogue: MapCatalogue,
-		street: String, centre: Vector3, normal: Vector3, run: AABB) -> void:
-	var layout := catalogue.layout
-	var frame := layout.frame_of(street)
-	var land := FrameLandFile.of(catalogue)
-	var per := int(land.header.get("per", 8))
-	var lot := layout.rect_of(street).position + Vector2(normal.x, -normal.z)
-	var floor_y := SpaceRead.floor_in_frame(layout, street, frame)
-	var bottom := floor_y
-	for y: int in per:
-		for x: int in per:
-			var sample := lot + Vector2(x + 0.5, y + 0.5) / float(per)
-			var ground := land.bed_at(frame, sample)
-			if is_finite(ground):
-				bottom = minf(bottom, ground)
-	var base := Vector3(Grid.SIZE, floor_y - bottom + 0.35, Grid.SIZE)
-	var foundation := AABB(centre - base * 0.5 - Vector3.UP * (base.y * 0.5), base)
-	var apron := wall_apron(run, centre + normal * Grid.SIZE * 0.5, normal)
-	if apron.has_volume():
-		foundation = foundation.merge(apron)
-	HouseKitCrown.add_course(holder, "Quay", [foundation], HouseScans.material_for("stone"))
-	HouseKitCrown.stand_house(holder, design, centre, edge)
-
-
 static func gate_threshold(apron: AABB, centre: Vector3, normal: Vector3, opening: Vector2) -> AABB:
 	if not opening.is_finite() or opening.y <= 0.0 or not is_zero_approx(opening.x):
 		return apron
@@ -1131,7 +1107,7 @@ func wall_runs(groups: Dictionary, pieces: SidePieces, paired: bool, merged: boo
 
 
 func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, run: AABB,
-		holder: Node3D, design: String, ring: Array, pieces: SidePieces) -> AABB:
+		holder: Node3D, ring: Array, pieces: SidePieces) -> AABB:
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
 	if tile.x == 0 or layout == null or not run.has_volume() or pieces.stands_in_earth(edge) or (ring.is_empty() and SidePieces.is_ring(edge)):
 		return AABB()
@@ -1149,15 +1125,11 @@ func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, run: AABB,
 		if layout.storey_of(id) != tile.y:
 			continue
 		var cells := layout.rect_of(id).size
-		if cells != Vector2.ONE and (ring.is_empty() or not design.is_empty()):
+		if cells != Vector2.ONE and ring.is_empty():
 			continue
 		var normal := RectIndex.side_normal(side)
 		var centre := RectIndex.room_transform(layout, id, layout.frame_of(id)).origin
 		centre -= Vector3(tile.z * SidePieces.TILE, tile.y * Grid.LEVEL_HEIGHT, -tile.w * SidePieces.TILE)
-		if not design.is_empty():
-			if not holder.has_node("RingHouse"):
-				ring_house(holder, design, edge, catalogue, id, centre + normal * Grid.SIZE, normal, run)
-			return AABB()
 		var apron := room_apron(run, centre, normal, cells)
 		if apron.has_volume():
 			if ring.is_empty():
@@ -1456,7 +1428,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		if spans.is_empty() and not holder.has_meta(InsideOnly.META):
 			var ring := TypedRead.arr(pieces.ring_faces, edge)
 			for run: AABB in wall_runs(groups, pieces, paired, not ring.is_empty()):
-				var apron := pave_wall(catalogue, edge, tile, run, holder, TypedRead.text(pieces.ring_houses, edge), ring, pieces)
+				var apron := pave_wall(catalogue, edge, tile, run, holder, ring, pieces)
 				if apron.has_volume():
 					bases.append(apron)
 		if not cave_rock.is_empty():
@@ -1514,7 +1486,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 					if str(row[0]).contains(name_part):
 						made += add_open_form(holder, layer, str(row[0]), facts, OPEN_FORMS[name_part], laid[1])
 				if not profile.is_empty():
-					var pick := HavensCarving.variant(TypedRead.text(pieces.ring_houses, edge), edge, TypedRead.flag(facts, "mirror"))
+					var pick := HavensCarving.variant(edge, TypedRead.flag(facts, "mirror"))
 					made += add_carving(holder, profile, pick, TypedRead.num(facts, "flat", 1.0), rows, batch_scale)
 		if not bases.is_empty():
 			HouseKitCrown.add_course(holder, "Foundation", bases, HouseScans.material_for("stone"))

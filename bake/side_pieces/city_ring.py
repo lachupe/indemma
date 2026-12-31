@@ -1182,15 +1182,17 @@ def segment(P, world, e):
     return P.plan_to_world(st[0]), P.plan_to_world(st[1])
 
 
-def planned_houses(world):
-    """[(room, side)] of the planned houses (STREET_PLOTS) one cell deep beside the streets of `world`'s towns."""
-    towns = set(((world.get("ring") or {}).get("town") or {}).values())
-    plots = {key: plot for key, plot in paths.read_json(os.path.join(paths.ROOT, STREET_PLOTS)).items()
-             if plot["frame"] in towns and plot.get("depth_m", CELL) == CELL}
-    if not plots:
-        return []
-    return sorted((str(room.id), plots[key]["side"]) for room in mapxml.rooms_of(paths.map_path())
+def street_plots(map_path, path=""):
+    """[(room, side, frame)] of the planned houses of `path` (STREET_PLOTS) one cell deep: what the ring reads of them, without how they look."""
+    plots = {key: plot for key, plot in paths.read_json(path or os.path.join(paths.ROOT, STREET_PLOTS)).items() if plot.get("depth_m", CELL) == CELL}
+    return sorted((str(room.id), plots[key]["side"], plots[key]["frame"]) for room in mapxml.rooms_of(map_path)
                   if (key := room_keys.room_key(room.id, room.server)) in plots)
+
+
+def planned_houses(world):
+    """[(room, side)] of the planned houses (street_plots()) beside the streets of `world`'s towns."""
+    towns = set(((world.get("ring") or {}).get("town") or {}).values())
+    return [(room, side) for room, side, frame in world.get("street_plots") or () if frame in towns]
 
 
 def beyond_lot(lot, side, rects):
