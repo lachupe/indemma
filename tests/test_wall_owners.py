@@ -10,7 +10,7 @@ import numpy as np
 from bake.coarse_plan import plan_world as pw
 from bake.edges import kit_face
 from bake.room_rules.room_facts import presentation
-from bake.side_pieces import side_compose, side_frames, side_kits, side_portals, wall_owners
+from bake.side_pieces import side_compose, side_frames, side_kits, side_pieces_file, side_portals, wall_owners
 from bake.side_pieces.wall_owners import BUILT_OPEN, HOUSE, LOT, NO_OWNER, OWNED, PLANNED, RING, TOO_LONG, TOWN_GROUND, TWO_OWNERS, WORDS
 from bake.tools import house_walls_census
 
@@ -247,9 +247,9 @@ class Owners(unittest.TestCase):
         found = self.judged(table(edges=[self.closed(closure_a={"town_side": True})], more=beside), [(0.0, 80.0)])
         self.assertEqual(found["verdict"], OWNED)
 
-    def city(self, edge=None, rings=None, named=(), more=None):
+    def city(self, edge=None, rings=None, named=(), more=None, terrain=wall_owners.CITY):
         made = table(edges=[edge or self.closed()], more=more)
-        made["frames"][LANE]["rooms"]["1"].append(wall_owners.CITY)
+        made["frames"][LANE]["rooms"]["1"].append(terrain)
         found = wall_owners.WallOwners(made, rings={LANE: rings or []}, wall_named=named).judge("1", "west", [(0.0, 80.0)])
         return found["verdict"], [c.owner for c in found["claims"]]
 
@@ -260,15 +260,35 @@ class Owners(unittest.TestCase):
             self.assertEqual(self.city(rings=rings, more=more), (NO_OWNER, []))
         self.assertEqual(self.judged(table(edges=[self.closed()]), [(0.0, 80.0)])["verdict"], NO_OWNER)
 
+    def test_the_outer_wall_needs_a_city_street_with_a_closed_side(self):
+        self.assertEqual(self.city(terrain="FIELD"), (NO_OWNER, []))
+        self.assertEqual(self.city(self.closed(dir_a="east")), (NO_OWNER, []))
+        self.assertEqual(self.city(self.closed(kind="open")), (NO_OWNER, []))
+        self.assertEqual(self.city(self.closed(b="2", dir_b="east")), (NO_OWNER, []))
+
+    def test_the_outer_wall_off_the_main_storey_needs_the_rooms_words(self):
+        above = {rid: row(x, 10.0, 1.0, 1.0, storey=1) for rid, x in (("3", 14.0), ("4", 16.0))}
+        self.assertEqual(self.city(more=above), (NO_OWNER, []))
+        self.assertEqual(self.city(more=above, named=["1"]), (OWNED, [RING]))
+
+    def test_a_side_with_an_owner_of_its_own_is_not_the_outer_wall_too(self):
+        self.assertEqual(self.city(self.closed(closure_a={"named": "wall"})), (OWNED, [WORDS]))
+
     def test_a_room_built_under_the_open_sky_is_its_own_class_and_never_right(self):
         built = self.closed(kit_a={"cause": "building", "built": True}, closure_a={"by": "1"})
         found = self.judged(table(edges=[built]), [(0.0, 80.0)])
         self.assertEqual((found["verdict"], found["claims"]), (BUILT_OPEN, []))
         self.assertEqual(self.city(built), (BUILT_OPEN, []))
-        self.assertEqual(self.city(built, named=["1"]), (OWNED, [RING]))
+        self.assertEqual(self.city(built, named=["1"]), (BUILT_OPEN, []))
         self.assertEqual(house_walls_census.faults({"1 west": dict(found, stepped=False)})["no_owner"], ["1 west"])
         by_another = self.closed(kit_a={"cause": "building", "built": True}, closure_a={"by": "7"})
         self.assertEqual(self.judged(table(edges=[by_another]), [(0.0, 80.0)])["verdict"], NO_OWNER)
+
+    def test_a_side_not_built_or_built_for_another_cause_is_no_building_of_its_own(self):
+        for kit in ({"cause": "building"}, {"cause": "building", "built": False}, {"built": True}, {"cause": "ground", "built": True}):
+            side = self.closed(kit_a=kit, closure_a={"by": "1"})
+            self.assertEqual(self.judged(table(edges=[side]), [(0.0, 80.0)])["verdict"], NO_OWNER, kit)
+            self.assertEqual(self.city(side), (OWNED, [RING]), kit)
 
     def test_a_house_planned_on_a_street_owns_the_width_it_is_drawn_with(self):
         for plot, wide in (({}, 13.6), ({"inset_m": 2}, 10.2), ({"fill": True}, 16.0)):
@@ -308,6 +328,24 @@ class Level(unittest.TestCase):
     def test_a_tall_gate_in_a_level_wall_is_no_step(self):
         wall = [(0.0, 6.0, 5.0, "kit_wall"), (6.0, 10.0, 7.0, "kit_door"), (10.0, 16.0, 5.0, "kit_wall")]
         self.assertFalse(house_walls_census.stepped(wall, self.HOUSE))
+
+
+class Ring(unittest.TestCase):
+    def runs(self, yaw, edge=0):
+        head = {"tile": 8, "tiles": [[1, 3, 0, 1, 0, 0]], "edges": ["ring:town/1#0", "1:west|"]}
+        rec = np.zeros(1, side_pieces_file.RECORD)
+        rec["edge"], rec["yaw"], rec["w"] = edge, yaw, 1600
+        return house_walls_census.ring_runs(head, rec, {"1": LANE})
+
+    def test_a_piece_of_the_outer_wall_lies_where_it_stands_and_as_it_is_turned(self):
+        for yaw in (0, 32768, 65535):
+            self.assertEqual(self.runs(yaw), {LANE: [(0, 2.0, 0.5, 1.5)]}, yaw)
+        for yaw in (16384, 49152):
+            self.assertEqual(self.runs(yaw), {LANE: [(1, 1.0, 1.5, 2.5)]}, yaw)
+
+    def test_a_slanting_piece_is_no_run_but_the_town_still_has_a_wall(self):
+        self.assertEqual(self.runs(8192), {LANE: []})
+        self.assertEqual(self.runs(0, edge=1), {})
 
 
 class Outside(unittest.TestCase):

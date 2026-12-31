@@ -185,8 +185,9 @@ class WallOwners:
             return False
         if any(e.get("kind") not in NO_WAY or e.get("b" if k == "a" else "a") for e, k in faces_on) or self.room_beyond(rid, side):
             return False
-        on_the_street = row[STOREY] == self.main_storey[frame] and not self.built_by_itself(rid, side)
-        return (on_the_street or rid in self.wall_named) and not self.ring_beyond(rid, side)
+        if row[STOREY] != self.main_storey[frame] and rid not in self.wall_named:
+            return False
+        return not self.built_by_itself(rid, side) and not self.ring_beyond(rid, side)
 
     def room_beyond(self, rid, side):
         (p, q), along, out = line(self.rows[rid], side), axis(side), pw.OPPOSITE[side]
