@@ -222,6 +222,7 @@
 	"room_borders.SIDE_WEST": "(?<![a-z-])west(?:ern|wards?)?\\b",
 	"room_ceiling.LARGE_WORDS": "\\b(?:vast|huge|enormous|immense|cavernous|great (?:hall|cavern|chamber|cave)|high (?:ceiling|roof|vault)|lofty (?:ceiling|roof|hall|chamber))\\b",
 	"room_doors.CLOTH_FLAT": "tapestr|banner|picture|painting|web|carpet|rug|mat",
+	"door_look.CARVED": "\\bcarv(?:ed|ings?)\\b(?! (?:in|into|from|out)\\b)",
 	"door_look.RUNED": "\\brun(?:e|ic)",
 	"door_look.WOOD_BOARD": "wood|timber|plank|board|lumber|slat",
 	"room_doors.LOG_BIG_WORDS": "(?i)\\b(?:old|ancient|huge|great|massive|giant|enormous|mighty|towering|immense)\\b",

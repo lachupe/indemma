@@ -33508,6 +33508,23 @@
 			]
 		},
 		{
+			"id": "carved-oak-leaf",
+			"name": "Carved oak door leaf",
+			"author": "modelled by the project with tools/blender/carved_oak_leaf.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/doors/carved-oak-leaf.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-31",
+			"notes": [
+				"Geometry and vertex shade only, no picture; the oak is the house kit's own scan, laid on by way_looks.gd. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/carved_oak_leaf.py -- --out assets/doors/carved-oak-leaf.glb"
+			]
+		},
+		{
 			"id": "house-parts-home",
 			"name": "House kit parts of the homes of Men in the open land",
 			"author": "modelled by the project with tools/blender/home_parts.py (Blender 5.2.2)",

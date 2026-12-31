@@ -434,9 +434,17 @@ def seen_gate(patch, side):
 
 
 @code_ran.memo()
-def door_models(project=PROJECT):
+def door_model_table(project=PROJECT):
     with open(os.path.join(project, DOOR_MODELS), encoding="utf-8") as handle:
-        return json.load(handle).get("doors", {})
+        return json.load(handle)
+
+
+def door_models(project=PROJECT):
+    return door_model_table(project).get("doors", {})
+
+
+def carved_model(stuff):
+    return str(door_model_table().get("carved", {}).get(stuff, {}).get("model", ""))
 
 
 def door_model(name):

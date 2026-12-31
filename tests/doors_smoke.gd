@@ -801,7 +801,7 @@ func check_one_sided() -> String:
 		for child: Node in leaf.get_children():
 			if child.has_meta("one_sided"):
 				dressed += 1
-				planked += 1 if child.get_node_or_null("Planks") != null else 0
+				planked += 1 if child.get_node_or_null("Planks") != null or child.get_node_or_null("Carving") != null else 0
 				check(int(child.get_meta("one_sided")) == pair[2], "on the face of 161 (%s): %d" % [pair[0], int(child.get_meta("one_sided"))])
 		check(planked > 0 and dressed == planked + 3, "with a leaf of planks, two posts and a lintel laid on that face only: %d, planked %d" % [dressed, planked])
 		check(label_text(view, pair[1]).is_empty(), "and no words over it")

@@ -266,10 +266,10 @@ class WhatASecretShows(unittest.TestCase):
                                       side_kind="stone", kit=KIT, built_kit=KIT))
             self.assertEqual((look["leaf"], look["found_leaf"], look["found_material"]), ("slab",) + found, named)
 
-    def shown_from_one_side(self, kit="fornost_blind", flags=(), **door):
+    def shown_from_one_side(self, kit="fornost_blind", flags=(), words=(), **door):
         wall = dict(KIT, kit=kit)
         return door_look.of(facts(dict({"secret": True}, **door), side_kind="stone", kit=wall, built_kit=wall,
-                                  entry={"shown_face": 2, "flags_both": list(flags)}))
+                                  words=list(words), entry={"shown_face": 2, "flags_both": list(flags)}))
 
     def test_a_door_one_room_knows_is_a_plank_door_once_found(self):
         for named in ("", "door", "barndoor"):
@@ -284,6 +284,31 @@ class WhatASecretShows(unittest.TestCase):
         for door in ({"named": "panel", "family": "wall"}, {"named": "stonewall", "family": "rock", "look": "rock"}, {"named": "stonedoor"}):
             self.assertEqual(self.shown_from_one_side(**door)["found_leaf"], "", door)
         self.assertEqual(self.shown_from_one_side(flags=("NO_BLOCK", "NO_BREAK", "NO_PICK"))["found_leaf"], "")
+
+    def said(self, look, material):
+        return {"kind": "door", "look": look, "material": material, "said": "stated"}
+
+    def test_a_wooden_door_a_room_calls_carved_hangs_the_carved_leaf(self):
+        carved = door_look.door_rules.carved_model("wood")
+        self.assertTrue(carved)
+        for told in (self.said("large, with detailed Carvings", "oak"), self.said("a carved door", "wood")):
+            hidden = self.shown_from_one_side(words=[self.said("", ""), told])
+            self.assertEqual((hidden["leaf"], hidden["found_leaf"], hidden["carving"]), ("slab", "board", carved), told)
+            shown = door_look.of(facts({"named": "door"}, words=[told, self.said("", "")]))
+            self.assertEqual((shown["leaf"], shown["carving"]), ("plank", carved), told)
+
+    def test_no_other_door_hangs_the_carved_leaf(self):
+        for told in (self.said("large", "oak"), self.said("a carved door", "stone"), self.said("a carved door", ""), self.said("carved into the wall", "wood")):
+            self.assertNotIn("carving", self.shown_from_one_side(words=[told]), told)
+        carvings = self.said("with carvings", "oak")
+        self.assertNotIn("carving", self.shown_from_one_side(named="stonedoor", words=[carvings]))
+        self.assertNotIn("carving", self.shown_from_one_side(words=[carvings, self.said("covered in runes", "")]))
+
+    def test_carvings_change_nothing_before_the_door_is_found(self):
+        plain = self.shown_from_one_side(words=[self.said("large", "oak")])
+        carved = self.shown_from_one_side(words=[self.said("large, with carvings", "oak")])
+        for key in ("leaf", "material", "cover", "described"):
+            self.assertEqual(carved[key], plain[key], key)
 
     def test_a_door_of_runes_stays_the_stone_they_are_cut_in(self):
         runes = {"kind": "door", "look": "A remarkable portal covered in unusual Runes and glyphs", "material": "", "said": "stated"}

@@ -469,6 +469,17 @@ def stone_by_words(facts):
     return boundary.stone_door(str(facts.get("door", {}).get("named", "")).lower()) or runed(facts)
 
 
+def carving_of(facts, look):
+    leaf, material = (look["found_leaf"], look["found_material"]) if look["found_leaf"] else (look["leaf"], look["material"])
+    if leaf not in ("plank", "board") or material != "timber":
+        return ""
+    for row in facts.get("words", []):
+        stuff = str(row.get("material", "")).lower()
+        if (wooden_name(stuff) or stuff == "timber") and words.rx("door_look.CARVED").search(str(row.get("look", "")).lower()):
+            return door_rules.carved_model("wood")
+    return ""
+
+
 def plain_from_one_side(facts):
     entry = facts.get("entry", {})
     if int(entry.get("shown_face", 0)) == 0 or p.seamless_door(entry) or made_of(facts) or stone_by_words(facts):
@@ -572,6 +583,10 @@ def of(facts):
     found = {} if facts.get("hand_open", False) or opening_leaf(facts) else found_of(facts, leaf, by)
     look["found_leaf"] = str(found.get("leaf", ""))
     look["found_material"] = str(found.get("material", ""))
+    carving = carving_of(facts, look)
+    if carving:
+        look["carving"] = carving
+        by["carving"] = "a room calls the wooden door carved (door_look.CARVED): data/door_models.json `carved`"
     look["palisade"] = int(facts.get("palisade", 0))
     by["palisade"] = "Settlements.palisade_gate() of the face: 0 none, 1 a town's palisade gate, 2 one the town names, %d a palisade ring's gate between towers" % PALISADE_RING_GATE
     look["named"] = str(door.get("named", ""))
