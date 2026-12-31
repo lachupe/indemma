@@ -2715,7 +2715,8 @@ def declared(f, px, py):
     rects = [(x0 - wide, y0 - wide, x1 + wide, y1 + wide) for x0, y0, x1, y1 in opened]
     cave = [o for o in f.place.rooms.values() if o.storey == f.storey and o.shell]
     rects += [(o.centre[0] - o.half[0], o.centre[1] - o.half[1], o.centre[0] + o.half[0], o.centre[1] + o.half[1]) for o in f.place.rooms.values()
-              if not o.shell and o not in f.place.voids and (o.storey == f.storey or o.storey > f.storey and not any(stacked(o, c) for c in cave))]
+              if not o.shell and o not in f.place.voids
+              and (o.storey == f.storey or (o.storey > f.storey and not any(stacked(o, c) for c in cave)))]
     rects += [(slab.x0, slab.y0, slab.x1, slab.y1) for slab in over_rock(f)[0] if slab.open]
     for x0, y0, x1, y1 in rects:
         out |= (px > min(x0, x1) - DECLARED_NEAR) & (px < max(x0, x1) + DECLARED_NEAR) \
