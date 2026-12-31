@@ -13,9 +13,10 @@ fast_check: "rule test of the cure"
 deep_check: "landing gate"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "handed-over"
-branch: "fix/door-ground-bake-1231@c0da6aa0be"
+branch: "fix/door-ground-bake-1231@9de0b50506"
 worktree: "mume3d-bf-2300"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2300", "branch": "fix/door-ground-bake-1231@c0da6aa0be", "started": "2026-12-31T01:55:05Z"}
+stage_note: "main merged in, landing gate passed on 9de0b50506; not yet independently reviewed"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2300", "branch": "fix/door-ground-bake-1231@9de0b50506", "started": "2026-12-31T02:04:25Z"}
 ---
 
 # FIX.2331 — The land in front of 16 rock mouths lies higher than their sill and covers the foot of the opening
