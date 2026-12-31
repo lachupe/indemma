@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 requests: ["FIX.2240"]
 verification: {"test": "Covering smokes pass and pictures show no panel in a dug passage"}
 topic_plan: "self"
 fast_check: "face_opening_smoke"
 deep_check: "stairs_in_sight_smoke, hidden_flight_smoke, one picture run"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/2485-stair-dark-0101"
+worktree: "mume3d-bf-2426"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/2485-stair-dark-0101", "started": "2026-12-31T18:27:39Z"}
 ---
 
 # FIX.2485 — A dark panel stands across a stair's doorway in a dug passage
