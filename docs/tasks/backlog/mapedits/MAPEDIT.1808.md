@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1808"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,10 +12,6 @@ fast_check: "tests/test_side_kits.py"
 deep_check: "pictures of 8036, 8037 and 8050 on the baked main"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Mapedit and small map fixes", "mume-7c"]
 landed: "8f415ab952de 2026-12-31"
-landed_work: "e4ae573414b2"
-review: {"reviewer": "afe52700777f56509", "model": "opus", "day": "2026-12-30", "sha": "8f415ab952de", "verdict": "land", "check": ["test_hillside.py"], "source": "<storage>/topics/mapfix-1230/review-1808.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "8f415ab952de 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (10 commit(s) with changes after the judged 8f415ab952de)"
 ---
 
 # MAPEDIT.1808 — Rivendell, match the front stone panels over the entrance arch
@@ -91,3 +87,7 @@ Pushed 8f415ab952 on mapedit/1808-front-panels-1230. The level ground beside a h
 - check: test_hillside.py
 - source: <storage>/topics/mapfix-1230/review-1808.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Verification 2026-12-31: failed
+
+The landing a293b5b0093c names it in a `Fixes:` trailer, but its rooms (8036) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1808): an unchanged room cannot pass, so it is open again.
