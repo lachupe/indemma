@@ -71,15 +71,17 @@ func run() -> void:
 	var loose: Dictionary[Control, Array] = {
 		global_reader: [&"help_go", &"maps_row"],
 		room_reader: [&"fixture_label"],
+		windows[0][1]: [&"people_page:search_input", &"journal_page:body_pane", &"field_page:scout_body"],
+		windows[6][1]: [&"layout_scroll"],
 	}
 	for reader: Control in loose:
 		for part: StringName in loose[reader]:
-			check((reader.get(part) as Control).get_parent() == null, "%s holds its %s loose" % [reader.name, part])
+			check((reader.get_indexed(NodePath(part)) as Control).get_parent() == null, "%s holds its %s loose" % [reader.name, part])
 		root.remove_child(reader)
 		root.add_child(reader)
 		await settle(1)
 		for part: StringName in loose[reader]:
-			check(is_instance_valid(reader.get(part)), "%s keeps its %s when it is shown again" % [reader.name, part])
+			check(is_instance_valid(reader.get_indexed(NodePath(part))), "%s keeps its %s when it is shown again" % [reader.name, part])
 	check(room_reader.state == reader_state, "RoomReaderWindow keeps its boards when it is shown again")
 
 	var trophies: Control = windows[3][1]

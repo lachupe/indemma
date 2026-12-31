@@ -43,6 +43,7 @@ var newest_first: bool = true
 var _scroll_to_selected: bool = false
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "RoomReaderWindow"
 	visible = false
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
@@ -163,14 +164,6 @@ func _init() -> void:
 
 	_sync_fixture()
 	pane.show_empty("Look at a room board, check a mailbox, or read a sign")
-
-func _notification(what: int) -> void:
-	if what != NOTIFICATION_PREDELETE:
-		return
-	for control: Control in [fixture_label, board_query, board_go, mode_unread_button, mode_recent_button,
-			mode_threads_button, mode_all_button, next_unread_button, write_button]:
-		if is_instance_valid(control) and control.get_parent() == null:
-			control.free()
 
 func _on_reset_position() -> void:
 	WindowFrame.forget(self)
