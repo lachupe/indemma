@@ -114,7 +114,7 @@ class Laid(unittest.TestCase):
         street = self.faces(made)["1:west|"]
         p, q = street["stretch"]
         self.assertAlmostEqual(q[1] - p[1], 1.0)
-        self.assertTrue(p[1] < street["front_door"][1] < q[1])
+        self.assertAlmostEqual((p[1] + q[1]) / 2.0, street["front_door"][1])
 
     def test_the_inside_face_keeps_its_own_length(self):
         inside = self.faces(table(edges=[self.way()]))["2:east|"]
@@ -183,6 +183,14 @@ class Rests(unittest.TestCase):
     def test_a_wall_its_words_name_stands_there_in_place_of_the_fence(self):
         closed = self.composed("FIELD", "A low drystone wall runs along the west side of the path.", beside_front=True)
         self.assertEqual((closed["blocker"], closed["by"]), ("drystone_wall", "words"))
+
+    def test_the_house_wall_stands_beside_its_front_only_under_the_wall_above(self):
+        here = {"1": {"rect": [0.0, 0.0, 4.0, 1.0], "floor": 0.0}}
+        front = {"key": "1:south|", "a": "1", "dir_a": "south", "across": "2", "kind": "drawn", "stretch": [[1.0, 0.0], [2.0, 0.0]], "carries": [[0.5, 0.0], [3.0, 0.0]],
+                 "kit_a": {"face_kit": "house", "of": "2"}, "kit_across": {"roofed": True}}
+        south = [r for r in side_frames.rests(here, {"1": here["1"]["rect"]}, [front]) if r["dir_a"] == "south"]
+        self.assertEqual([(r["stretch"][0][0], r["stretch"][1][0], "kit_a" in r, r.get("bears", False)) for r in sorted(south, key=lambda r: r["stretch"])],
+                         [(0.0, 0.5, False, False), (0.5, 1.0, True, True), (2.0, 3.0, True, True), (3.0, 4.0, False, False)])
 
     def test_what_already_closes_the_side_stands_in_place_of_the_fence(self):
         for terrain, text in (("FIELD", "A sheer cliff rises on the west side of the path."), ("WATER", "The river is wide here.")):

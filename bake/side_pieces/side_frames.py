@@ -35,6 +35,7 @@ import os
 import struct
 import sys
 from collections import Counter, defaultdict
+from itertools import pairwise
 
 import numpy as np
 
@@ -519,6 +520,15 @@ def wears_the_houses_wall(edge, f, held, town=None):
     return bool(across.get("roofed")) and not face.get("roofed") and bool(house) and house not in held
 
 
+def carries(edge, k):
+    return sorted(corner[1 - k] for corner in edge.get("carries") or ())
+
+
+def cut_at(low, high, ends):
+    at = [low, *sorted(end for end in ends if low + REST_LEAST < end < high - REST_LEAST), high]
+    return list(pairwise(at))
+
+
 def past_an_open_neighbour(edge, f):
     face, across = both_kits(edge, f)
     alone = (edge.get("runs_" + f) or {}).get("") or {}
@@ -551,7 +561,11 @@ def rest_edge(key, line, low, high, faces_left, town=None):
         rest.update({to: room, "dir_" + to: side})
         names = ("kit", "closure", "outdoors")
         alone = past_an_open_neighbour(face, f) if len(faces_left) == 1 else None
-        if alone or wears_the_houses_wall(face, f, [room for room, _, _ in faces_left], town):
+        borne = carries(face, k)
+        under = bool(borne) and borne[0] - REST_LEAST <= low and high <= borne[1] + REST_LEAST
+        if under:
+            rest["bears"] = True
+        if alone or (not under and wears_the_houses_wall(face, f, [room for room, _, _ in faces_left], town)):
             names = ("closure", "outdoors")
             if face.get("front_door") or face["kit_" + f].get("fronts"):
                 rest["beside_front"] = True
@@ -649,7 +663,8 @@ def rests(here, rects, edges, deck=0, city=frozenset(), town=None):
             if any(o not in here for x in own for o in (x[2].get("a"), x[2].get("b")) if o in rects):
                 continue
             spans = [(lo, hi) for lo, hi, _ in own] + [(lo, hi) for lo, hi, d, o in lines.get((k, line[k][p[k]]), ()) if d == deck and not under(here, rid, o)]
-            for lo, hi in uncovered(p[1 - k], q[1 - k], spans):
+            ends = [end for x in own for end in carries(x[2], k)]
+            for lo, hi in (part for left in uncovered(p[1 - k], q[1 - k], spans) for part in cut_at(*left, ends)):
                 bare[(k, line[k][p[k]])].append((lo, hi, (rid, side, return_face(mine, rid, side, own[0][2])), p[k]))
     out = []
     for (k, _), left in bare.items():

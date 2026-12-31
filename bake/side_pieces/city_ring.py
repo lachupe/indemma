@@ -1808,7 +1808,7 @@ def place_rings(P, R, stones_of, world, city, held, why, counts, extra=None):
         if not before and (row.get("wet") or row["kind"] in YIELDING and not row["gate"]):
             row["why"] = "water" if row.get("wet") else "bridge" if row.get("bridge_held") else "no ground"
             continue
-        if before and row["kind"] in YIELDING and not row["gate"] and own_course(row["kind"], own_stones, before):
+        if before and row["kind"] in YIELDING and not row["gate"] and (e.get("bears") or own_course(row["kind"], own_stones, before)):
             result["laid"].append(key)
             continue
         if row["kind"] in YIELDING and row["gate"] and key not in city:
