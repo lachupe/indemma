@@ -13,7 +13,7 @@ verification: {}
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: no arrow of a way stands inside a cave's rock, and the census says so truthfully.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- It is proven whether the 95 arrows stand in the rock in the game or the census misreads them.
+- test_vertical_ways_census is green with its ceiling of 0 unchanged.
+- A made-up arrow in the rock is still found.
 
 ## Validation
 
