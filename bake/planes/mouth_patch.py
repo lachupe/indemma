@@ -25,7 +25,7 @@ def texts(mask, values, j0, i0):
     out = []
     for j in np.nonzero(mask.any(axis=1))[0]:
         row = np.concatenate(([False], mask[j], [False])).astype(np.int8)
-        for a, b in zip(np.nonzero(np.diff(row) == 1)[0], np.nonzero(np.diff(row) == -1)[0]):
+        for a, b in zip(np.nonzero(np.diff(row) == 1)[0], np.nonzero(np.diff(row) == -1)[0], strict=True):
             got = values[j, a:b]
             words = ["/".join(map(str, v)) for v in got.tolist()] if got.ndim == 2 else \
                 ["%.6g" % v for v in got.astype(np.float64)]
@@ -104,7 +104,7 @@ def finish(doc, fine, roof=None):
     hidden = doc.get(apart("laid")) or {}
     owners = {}
     for name, runs in hidden.items():
-        for at in zip(*np.nonzero(masked(fine.shape, runs))):
+        for at in zip(*np.nonzero(masked(fine.shape, runs)), strict=True):
             owners.setdefault(at, set()).add(name)
     dropped = 0
     for name, patch in patches.items():
@@ -112,7 +112,7 @@ def finish(doc, fine, roof=None):
             j, i, v = points(patch.get(part))
             if not j.size:
                 continue
-            keep = ~open_[j, i] & np.array([name in owners.get(at, (name,)) for at in zip(j, i)], bool)
+            keep = ~open_[j, i] & np.array([name in owners.get(at, (name,)) for at in zip(j, i, strict=True)], bool)
             if part == "h":
                 if roof is not None:
                     from bake.planes.mouth_deck import under_roof

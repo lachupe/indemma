@@ -1466,7 +1466,7 @@ class _Laying:
         if not m.get("hidden"):
             self.commit_on(m, out)
             return
-        row, hold = out["row"], self.hold_of(m)
+        hold = self.hold_of(m)
         win = out.get("win") or (hold[0] if hold else None)
         if win is None:
             self.commit_on(m, out)

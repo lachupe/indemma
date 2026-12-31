@@ -34,7 +34,7 @@ def laid(value, hidden, holds=None, land=None):
 def found(fine, cuts, rock, rows):
     out = fine.copy(), cuts.copy(), rock.copy()
     for row in rows:
-        for grid, part in zip(out, ("h", "c", "r")):
+        for grid, part in zip(out, ("h", "c", "r"), strict=True):
             mouth_patch.write(grid, (row.get("patch") or {}).get(part))
     return out
 
