@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "a straight course's cover has the sink and top of the lower wall piece beside it"}
+topic_plan: "self"
+fast_check: "tests.test_face_cover"
+deep_check: "count over the baked world's straight covers before and after"
 ---
 
 # FIX.2179 — The cover of a hidden way in a low wall stands prouder or lower than the wall beside it (9191 south, 13964 west)
