@@ -2,8 +2,13 @@
 import json
 import os
 import unittest
+from types import SimpleNamespace
+from unittest import mock
 
-from bake.side_pieces import side_frames, side_kits, wall_owners
+from bake.coarse_plan import plan_world as pw
+from bake.edges import kit_face
+from bake.room_rules.room_facts import presentation
+from bake.side_pieces import side_frames, side_kits, side_portals, wall_owners
 from bake.side_pieces.wall_owners import HOUSE, NO_OWNER, OWNED, PLANNED, RING, TOO_LONG, TWO_OWNERS, WORDS
 from bake.tools import house_walls_census
 
@@ -80,6 +85,62 @@ class Fronts(unittest.TestCase):
         self.assertIsNone(side_kits.front_sill(world, {"a": "1"}))
 
 
+class Laid(unittest.TestCase):
+    def faces(self, made):
+        return {e["key"]: e for e in side_portals.split(pw.make_world({}), made)}
+
+    def way(self, **more):
+        return door(kind="drawn", way_kind="portal", discovery={}, exit_a=True, exit_b=True, kit_b={"roofed": True}, **more)
+
+    def test_the_street_face_of_a_houses_door_is_laid_as_long_as_the_house_at_its_door(self):
+        made = table(edges=[self.way()])
+        street = self.faces(made)["1:west|"]
+        p, q = street["stretch"]
+        self.assertAlmostEqual(q[1] - p[1], 1.0)
+        self.assertTrue(p[1] < street["front_door"][1] < q[1])
+
+    def test_the_inside_face_keeps_its_own_length(self):
+        inside = self.faces(table(edges=[self.way()]))["2:east|"]
+        self.assertNotIn("stretch", inside)
+        self.assertNotIn("front_door", inside)
+
+    def test_a_door_between_two_roofed_rooms_is_no_street_front(self):
+        made = table(edges=[self.way()])
+        made["frames"][LANE]["rooms"]["1"][wall_owners.SKY] = "roofed"
+        self.assertNotIn("stretch", self.faces(made)["1:west|"])
+
+
+class Fronting(unittest.TestCase):
+    def paired(self, stands, owner=None):
+        street = {"family": "worked", "kit": "", "look": "", "roofed": False, kit_face.STANDS: stands}
+        inside = {"family": "worked", "kit": "", "look": "", "roofed": True, kit_face.STANDS: {}, **(owner or {})}
+        kit_face.one_wall({"a": "1", "b": "2"}, street, inside)
+        return street
+
+    def test_an_open_face_before_a_roofed_room_names_the_house_it_fronts(self):
+        self.assertEqual(self.paired({"hand": True}).get("fronts"), "2")
+
+    def test_a_face_that_is_a_house_itself_or_reads_its_owner_fronts_none(self):
+        self.assertNotIn("fronts", self.paired({"hand": True, "house": True}))
+        read = self.paired({}, {"kit": "hall", kit_face.STANDS: {"walled": True}})
+        self.assertEqual((read.get("of"), read.get("fronts")), ("2", None))
+
+
+class PathsToAHouse(unittest.TestCase):
+    def roofless(self, name):
+        with mock.patch.multiple(presentation, terrain=lambda w, rid: "INDOORS", is_indoor=lambda w, rid: False, stands_aloft=lambda w, rid: False), \
+                mock.patch.object(presentation.words, "room_words", return_value={"name": name}):
+            return presentation.roofless_building(SimpleNamespace(catalogue=SimpleNamespace(undrawn=lambda rid: False)), "1")
+
+    def test_a_path_that_leads_to_a_house_is_no_house(self):
+        for way in ("Path", "Trail", "Lane"):
+            for leads in ("to", "towards"):
+                self.assertFalse(self.roofless("%s %s the Guest House" % (way, leads)), (way, leads))
+
+    def test_a_house_under_the_sky_is_one(self):
+        self.assertTrue(self.roofless("The Guest House"))
+
+
 class Rests(unittest.TestCase):
     def rest(self, town=None):
         face = {"a": "1", "dir_a": "west", "b": "", "kit_a": {"face_kit": "grey_havens", "fronts": "2"}, "kit_across": {"roofed": True}}
@@ -106,10 +167,6 @@ class Owners(unittest.TestCase):
 
     def test_a_side_nothing_claims_has_no_owner(self):
         self.assertEqual(self.judged(table(edges=[]), [(0.0, 80.0)])["verdict"], NO_OWNER)
-
-    def test_a_house_promised_and_not_there_is_missing(self):
-        found = wall_owners.WallOwners(table(edges=[]), {("1", "west")}).judge("1", "west", [(0.0, 80.0)])
-        self.assertEqual(found["verdict"], wall_owners.MISSING)
 
     def test_a_house_beside_and_one_entered_on_one_stretch_are_two_owners(self):
         self.assertEqual(self.judged(table(more={"3": row(9.0, 12.0, 1.0, 1.0, "roofed")}), [(32.0, 48.0)])["verdict"], TWO_OWNERS)

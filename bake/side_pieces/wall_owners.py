@@ -12,7 +12,7 @@ STOREY, FLOOR, SKY = 4, 5, 8
 ROOFED, OPEN = "roofed", "open"
 OWN, HOUSE, PLANNED, RING, WORDS = "own", "house", "planned", "ring", "words"
 HOUSES = (OWN, HOUSE, PLANNED)
-OWNED, TOO_LONG, TWO_OWNERS, NO_OWNER, MISSING = "owned", "too_long", "two_owners", "no_owner", "missing"
+OWNED, TOO_LONG, TWO_OWNERS, NO_OWNER = "owned", "too_long", "two_owners", "no_owner"
 SLACK = 1.0
 
 
@@ -87,10 +87,10 @@ def past(span, claimed):
 
 
 class WallOwners:
-    def __init__(self, table, promised=frozenset()):
+    def __init__(self, table):
         self.rows = {rid: row for f in table["frames"].values() for rid, row in f["rooms"].items()}
         self.frame_of = {rid: name for name, f in table["frames"].items() for rid in f["rooms"]}
-        self.ways, self.promised = way_records.sides(table), promised
+        self.ways = way_records.sides(table)
         self.planned = {rid for part in ("plots", "houses") for house in table.get(part) or () for rid in house["rooms"]}
         self.on, self.storeys = defaultdict(list), defaultdict(list)
         for e in table["edges"]:
@@ -152,7 +152,7 @@ class WallOwners:
                     for i, a in enumerate(houses) for b in houses[i + 1:])
         verdict = TWO_OWNERS if twice else OWNED
         if not claims:
-            verdict = MISSING if (rid, side) in self.promised else NO_OWNER
+            verdict = NO_OWNER
         elif unowned > SLACK:
             verdict = TOO_LONG
         return {"verdict": verdict, "claims": claims, "unowned": round(unowned, 2)}

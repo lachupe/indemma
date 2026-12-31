@@ -66,7 +66,7 @@ def census(world):
 
 def faults(rows):
     out = {verdict: sorted(side for side, row in rows.items() if row["verdict"] == verdict)
-           for verdict in (wall_owners.TOO_LONG, wall_owners.TWO_OWNERS, wall_owners.NO_OWNER, wall_owners.MISSING)}
+           for verdict in (wall_owners.TOO_LONG, wall_owners.TWO_OWNERS, wall_owners.NO_OWNER)}
     return dict(out, stepped=sorted(side for side, row in rows.items() if row["stepped"]))
 
 
@@ -83,7 +83,7 @@ def lowered(now, record):
 def main():
     ap = argparse.ArgumentParser(description="Who owns each house wall on an outdoor side of a baked world, and which walls run past or step along their house.")
     ap.add_argument("--world", default=os.path.join(ROOT, "data", "world"))
-    ap.add_argument("--list", choices=("too_long", "two_owners", "no_owner", "missing", "stepped"))
+    ap.add_argument("--list", choices=("too_long", "two_owners", "no_owner", "stepped"))
     ap.add_argument("--lower", metavar="RECORD", help="take the mended sides out of this record; none is ever added")
     args = ap.parse_args()
     rows = census(args.world)

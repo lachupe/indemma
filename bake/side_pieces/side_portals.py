@@ -220,7 +220,7 @@ def split(world, table, edges=None, off=frozenset(), dropped=None, through=None)
                 continue
             laid.add(f)
             one = one_face(e, k, table.get("doors"), landing=far_jump(e, world, rows, off) or from_walked_roof(e, k))
-            if wall_owners.street_front(e, k, rows, frame_of) and one.get("portal"):
+            if one.get("portal") and not covered_on(e, k) and wall_owners.street_front(e, k, rows, frame_of):
                 one.update(front_door=wall_owners.door_at(e, k, rows, ways), stretch=wall_owners.front_stretch(e, k, rows, ways))
             out.append(one)
     return side_wall_openings.mark(world, out)

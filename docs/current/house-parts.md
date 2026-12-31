@@ -866,7 +866,7 @@ to the ground at both ends. The rest of the side wears the land's own edge or wh
 in a town that walls its open sides the wall that stands there stays as it is, windows too.
 
 `WallOwners.claims(room, side)` answers who owns a wall on any side in a place, with the stretch each owner explains;
-`judge(room, side, walls)` compares that with the walls laid: `owned`, `too_long`, `two_owners`, `no_owner`, or `missing` (a house
-the words promise, given by the caller). `python3 -m bake.tools.house_walls_census --list too_long` lists the sides of a
+`judge(room, side, walls)` compares that with the walls laid: `owned`, `too_long`, `two_owners` or
+`no_owner`. `python3 -m bake.tools.house_walls_census --list too_long` lists the sides of a
 baked world. `tests/house_walls_ratchet.json` names the sides that stood wrong when it was written; a side may leave it and none
 may join; its `kept` lists the walls the room texts own. A side without an owner is a finding, never opened by rule. Fences, rails, garden walls and earth banks do not count.
