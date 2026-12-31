@@ -882,4 +882,5 @@ its look or by a style a hand gave a garden or terrace; it is never right by rul
 the city wall, and never a wall the room raises by being a building itself), and `street_plot`, a house planned in `data/house_kit/street_plots.json`, which owns the width
 `RoomTown.street_plot()` draws it with on the side it stands on: the lot less `inset_m` at each end, 85 percent of that unless the plot says `fill`. `python3 -m bake.tools.house_walls_census --list too_long` lists the sides of a
 baked world; the census also counts the built sides under the open sky outside every place, as a report and not in the ratchet. `tests/house_walls_ratchet.json` names the sides that stood wrong when it was written; a side may leave it and none
-may join; its `kept` lists the walls the room texts own. A side without an owner is a finding, never opened by rule. Fences, rails, garden walls and earth banks do not count.
+may join; its `kept` lists the walls without an owner in the data that stay, and `kept_past_house` those that stay past their house, each side with its own
+reason (the room texts, or a decision of a town check). A side without an owner is a finding, never opened by rule. Fences, rails, garden walls and earth banks do not count.

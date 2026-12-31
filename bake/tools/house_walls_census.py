@@ -147,8 +147,8 @@ def listed(rows, name):
 
 def joined(now, record):
     known = record["sides"]
-    return {fault: more for fault, sides in now.items()
-            if (more := sorted(set(sides) - set(known.get(fault, ())) - set(record["kept"] if fault == wall_owners.NO_OWNER else ())))}
+    kept = {wall_owners.NO_OWNER: record["kept"], wall_owners.TOO_LONG: record["kept_past_house"], "stepped": record["kept_past_house"]}
+    return {fault: more for fault, sides in now.items() if (more := sorted(set(sides) - set(known.get(fault, ())) - set(kept.get(fault, ()))))}
 
 
 def lowered(now, record):
