@@ -23,7 +23,7 @@
 					}
 				}
 			},
-			"evidence": "Above a Mine Entrance is a steep slope in the open; no word names a house, so none stands here and bushes close it east and west and the rock over the mine closes it north. Undo: drop this line (spec blue-mountains-mine-slope)"
+			"evidence": "Above a Mine Entrance is a steep slope in the open; no word names a house, so none stands here and bushes close it east and west, and low boulders on the rim over the mine close it north (sides_hand.json, blue-mountains-mine-slope-north), with the look down left free. Undo: drop this line (spec blue-mountains-mine-slope)"
 		}
 	]
 }
