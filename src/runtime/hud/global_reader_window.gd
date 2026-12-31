@@ -215,14 +215,14 @@ func _init() -> void:
 	_sync_section_controls()
 	pane.show_empty("Choose a section or request a board listing")
 
-func _exit_tree() -> void:
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_PREDELETE:
+		return
 	for control: Control in [board_query, board_go, mode_unread_button, mode_recent_button, mode_all_button,
 			next_unread_button, catchup_button, help_input, help_viewer_button, help_go, help_subjects_button,
 			maps_row, weather_row]:
 		if is_instance_valid(control) and control.get_parent() == null:
 			control.free()
-	state = null
-	queries = null
 
 func _populate_quick_row(row: HBoxContainer, actions: Array, group: StringName) -> void:
 	for entry: Array in actions:

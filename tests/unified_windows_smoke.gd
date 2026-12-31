@@ -62,6 +62,20 @@ func run() -> void:
 	check(room_sent == ["look board"], "RoomReaderWindow auto-loads room fixture on open: %s" % [room_sent])
 	room_reader.close()
 
+	var foot: WindowShell = room_reader.shell
+	foot.set_status("A long line of words. ".repeat(40))
+	check(foot.status_label.tooltip_text == foot.status_label.text, "a status cut short says all its words in its tooltip")
+	foot.set_status("Short")
+	check(foot.status_label.tooltip_text.is_empty(), "a status that fits has no tooltip: %s" % foot.status_label.tooltip_text)
+
+	for reader: Control in [global_reader, room_reader]:
+		root.remove_child(reader)
+		root.add_child(reader)
+		await settle(1)
+		check(is_instance_valid(reader.get("mode_all_button")), "%s keeps its own buttons when it is shown again" % reader.name)
+		check(reader.get("board_go") != null and is_instance_valid(reader.get("board_go")), "%s keeps its board button" % reader.name)
+	check(room_reader.state == reader_state, "RoomReaderWindow keeps its boards when it is shown again")
+
 	var trophies: Control = windows[3][1]
 	check((trophies.get("cut_note") as Control).get_parent() == trophies.get("foot"),
 		"TrophiesWindow places List cut short warning in the footer")

@@ -44,7 +44,8 @@ func run() -> void:
 		if control is Button:
 			words = (control as Button).text.strip_edges()
 		elif control is Label:
-			words = (control as Label).text.strip_edges()
+			if not HudStyle.is_cut(control as Label):
+				words = (control as Label).text.strip_edges()
 		var where: String = String(hud.get_path_to(control))
 		if not tip.is_empty() and not words.is_empty() and tip.to_lower() == words.to_lower():
 			repeats.append("%s: \"%s\"" % [where, tip])
