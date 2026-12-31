@@ -5,8 +5,14 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/geo-baked-1231"
+worktree: "mume3d-bf-2143"
+stage_note: "W10: geo reads the baked world"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/geo-baked-1231", "started": "2026-12-31T02:33:04Z"}
 ---
 
 # FIX.1137 — geo_tool's live layout (laid_live) goes with the GD layout stack (bake split batch 4/5)
