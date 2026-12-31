@@ -13,38 +13,23 @@ deep_check: "tests/whole_house_smoke.gd on the shipped world, and views of the a
 ---
 
 # FEAT.927 — First homes of the building study: a small hut, a humble home, a cosy smial
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-31: "Ok, shall we do the first study and install its homes first?" and "The sizes of the inside do not match one to one the sizes of the outside. We can use the space".
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Three homes, each reviewed before the next: 973 A Small Hut (Lhûn), 9547 Humble Home (Beornings), 118124 Cosy Smial with its Wine Cellar 118125 (Old East Road).
+They are built the way of the one-room houses of FIX.1292: one form by the words of the room (data/house_kit/whole_forms.json), one plan inside and on the land.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each home follows the words of its room; what the words do not say is marked as our choice.
+- No older wall kit or roof draws beside the new one, every way stays as it was, and the walk from each way to the middle is clear.
+- The approved grass outside of the smial stays.
+- Nothing here needs a bake; what does is listed for a later planned one.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast check: tests/test_whole_houses.py, tests/test_whole_size.py, tests/test_old_kit_list.py.
 
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Deep check: tests/whole_house_smoke.gd on the shipped world, and views of the approach, the arrival, the way back and the house from above; for the smial both landings of the stair.
