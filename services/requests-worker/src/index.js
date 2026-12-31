@@ -3,11 +3,12 @@
 //   POST /v1/register              {client_version}            -> {install_id, token}   (daily limits per address and overall)
 //   POST /v1/records               {records: [...]}            -> {accepted, duplicate, rejected}
 //   PUT  /v1/pictures/<id>         WebP bytes (<= MAX_PICTURE)   -> {ok, bytes}           (FEAT.363: the view of a request)
+//        or gzip bytes for a performance report: its frame records
 //        Authorization: Bearer <install_id>.<token>
 //   GET  /v1/export?after=SEQ&limit=N                          -> {records, next_after}  (Claude's fetch)
 //   POST /v1/admin/done            {ids: [...]}                -> {deleted, missing}     (filed or rejected: gone)
 //   POST /v1/admin/block           {install_id, blocked}       -> {ok}
-//   GET  /v1/admin/pictures/<id>                               -> the WebP bytes         (tools/finds.py pull)
+//   GET  /v1/admin/pictures/<id>                               -> the bytes              (tools/finds.py pull)
 //        Authorization: Bearer <ADMIN_TOKEN>
 //   GET  /v1/health                                            -> {ok}
 //
@@ -282,6 +283,8 @@ function isWebp(bytes) {
   return bytes.length >= 12 && tag(0) === "RIFF" && tag(8) === "WEBP";
 }
 
+const isGzip = (bytes) => bytes.length >= 18 && bytes[0] === 0x1f && bytes[1] === 0x8b && bytes[2] === 8;
+
 async function putPicture(request, env, id) {
   const auth = await authInstall(request, env);
   if (auth.error) return auth.error;
@@ -291,12 +294,13 @@ async function putPicture(request, env, id) {
   if (declared > MAX_PICTURE) return fail(413, "picture too large");
   const bytes = await readBytes(request, MAX_PICTURE);
   if (!bytes) return fail(413, "picture too large");
-  if (!isWebp(bytes)) return fail(415, "a picture must be WebP");
-  const row = await env.DB.prepare("SELECT seq, install_id, kind, picture FROM records WHERE id = ?").bind(id).first();
+  const row = await env.DB.prepare("SELECT seq, install_id, kind, picture, json_extract(payload, '$.kind') AS about FROM records WHERE id = ?").bind(id).first();
   if (!row || row.install_id !== auth.installId || row.kind !== "request") return fail(404, "no request of this install has that id");
+  const report = row.about === "run_report";
+  if (!(report ? isGzip : isWebp)(bytes)) return fail(415, report ? "frame records must be gzip" : "a picture must be WebP");
   if (row.picture) return json({ ok: true, bytes: row.picture, duplicate: true });
   await sweepPictures(env);
-  const key = `pictures/${id}/${crypto.randomUUID()}.webp`;
+  const key = `pictures/${id}/${crypto.randomUUID()}.${report ? "gz" : "webp"}`;
   const maxBytes = limit(env, "MAX_PICTURE_BYTES", 8589934592);
   const maxCount = limit(env, "MAX_PICTURES_PER_DAY", 1000);
   const capacity = "COALESCE((SELECT SUM(picture) FROM records), 0) + ? <= ? AND " +
@@ -306,7 +310,7 @@ async function putPicture(request, env, id) {
   if (!staged.meta.changes) return fail(507, "picture limit reached");
   let attached;
   try {
-    await env.PICTURES.put(key, bytes, { httpMetadata: { contentType: "image/webp" } });
+    await env.PICTURES.put(key, bytes, { httpMetadata: { contentType: report ? "application/gzip" : "image/webp" } });
     attached = await env.DB.prepare("UPDATE records SET picture = ?, picture_key = ? WHERE seq = ? AND picture = 0 " +
       "AND EXISTS (SELECT 1 FROM picture_cleanup WHERE key = ? AND due > unixepoch()) AND " + capacity)
       .bind(bytes.length, key, row.seq, key, bytes.length, maxBytes, maxCount).run();
@@ -331,7 +335,7 @@ async function getPicture(env, id) {
   if (!row?.picture_key) return fail(404, "no picture");
   const object = await env.PICTURES.get(row.picture_key);
   if (!object) return fail(404, "no picture");
-  return new Response(object.body, { headers: { "content-type": "image/webp" } });
+  return new Response(object.body, { headers: { "content-type": row.picture_key.endsWith(".gz") ? "application/gzip" : "image/webp" } });
 }
 
 async function isAdmin(request, env) {

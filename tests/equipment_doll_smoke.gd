@@ -252,9 +252,12 @@ func run() -> void:
 		print("equipment_doll_smoke: no troll or hobbit body installed; the figure's height is not checked")
 	else:
 		doll.set_body(tall[0])
+		check(doll.figure == null and doll.figure_stage.waiting(), "a figure is not built in the frame that asks for it")
+		check(await await_frames_until(func() -> bool: return doll.figure != null, 60.0), "it stands once its body is made")
 		check(doll.figure != null and is_equal_approx(doll.figure.figure_height(), EquipmentDoll.FIGURE_HEIGHT)
 			and is_equal_approx(doll.figure.rotation.y, EquipmentDoll.FIGURE_TURN), "a troll's figure, turned, at the doll's height")
 		doll.set_body(short[0])
+		check(await await_frames_until(func() -> bool: return doll.figure != null, 60.0), "a hobbit's follows")
 		check(doll.figure != null and is_equal_approx(doll.figure.figure_height(), EquipmentDoll.FIGURE_HEIGHT), "a hobbit's at the same height")
 		check(doll.figure_frame.modulate.v < 0.6, "the figure is darkened behind the slots")
 		doll.set_body("")
@@ -321,9 +324,9 @@ func run() -> void:
 	info.queue_free()
 
 	var operations: InventoryScript.Operations = InventoryScript.Operations.new()
-	operations.start([func() -> Dictionary: return {"command": "wield claymore 2"}], 0)
-	operations.observe({"id": "b1", "status": "pending", "command": "wield claymore 2"}, 0)
-	operations.observe({"id": "b1", "status": "unknown", "text": ["Your arms are too weak for that."]}, 0)
+	operations.start([func() -> Dictionary: return {"command": "wield claymore 2"}])
+	operations.observe({"id": "b1", "status": "pending", "command": "wield claymore 2"})
+	operations.observe({"id": "b1", "status": "unknown", "text": ["Your arms are too weak for that."]})
 	check(operations.last_command == "wield claymore 2" and operations.last_lines == ["Your arms are too weak for that."],
 		"the game's line after the command is kept with it")
 	var feature := InventoryScript.new()

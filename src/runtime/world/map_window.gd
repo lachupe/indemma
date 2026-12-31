@@ -29,6 +29,7 @@ var _radius_set: int = 0
 var _radius_seen: int = 0
 const EYES_REACH: int = 5
 const EYES_REACH_INSIDE: int = 2
+const HALL_HELD: int = 16
 var regime: StringName = ViewRegime.MAP
 var limit: int = 289
 const BESIDE_CELLS: float = 1.5
@@ -145,6 +146,7 @@ var _labelled: String = ""
 var _marked: Dictionary[String, bool] = {}
 var _marked_for: String = ""
 
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const ExitLinesScript = preload("res://src/runtime/world/exit_lines.gd")
 var exit_lines: ExitLinesScript = ExitLinesScript.new()
 
@@ -244,7 +246,7 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 	overlay = visual_data
 	house_fronts.clear()
 	exit_lines.use_map(map_data, visual_data)
-	buildings.configure(map_data, HouseKitCrown.wall_plans(map_data), SideKitDraw.site_facts, HouseDoor.kept_from, DiscoveryPolicy.revealed_since)
+	configure_buildings()
 	var start: Vector3i = catalogue.room_table.coordinate(first)
 	origin = Vector3i(start.x, start.y, 0)
 	cache.drop_all()
@@ -255,6 +257,9 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 		MemoryBudget.apply(cache, MemoryBudget.read())
 		_budget_wait = MemoryBudget.REFRESH_SECONDS
 	refresh(first)
+
+func configure_buildings() -> void:
+	buildings.configure(catalogue, HouseKitCrown.wall_plans(catalogue), SideKitDraw.site_facts, HouseDoor.kept_from, DiscoveryPolicy.revealed_since)
 
 func center(id: String) -> Vector3:
 	return placement(id).origin
@@ -432,8 +437,7 @@ func refresh(id: String) -> void:
 	_refreshed_frame = Engine.get_process_frames()
 	note_building(switched)
 	budget.open(STEP_SPACES)
-	local_spaces.sync_spaces(wanted, not _spaces_at_once)
-	_spaces_at_once = false
+	local_spaces.sync_spaces(wanted, true)
 	budget.close()
 	roofing.order_ceilings()
 	sync_masses(id)
@@ -795,7 +799,7 @@ func stream(delta: float) -> void:
 			left = budget.take(ReachPreload.SURROUND_AHEAD)
 			if not surround.preparing():
 				var next: Array = reach_preload.next_surround()
-				surround.prepare(catalogue, overlay, self, next[0], int(next[1]))
+				surround.prepare(catalogue, overlay, self, next[0], int(next[1]), str(next[2]))
 			surround.prepare_some(at + left)
 			at = charge_split(ReachPreload.SURROUND_AHEAD, at, left)
 		if local_spaces.ahead_waiting() and local_spaces.spaces_waiting.is_empty() and pending.is_empty():
@@ -955,6 +959,7 @@ func show_view(id: String, view: MapRoomView) -> void:
 	if far_galleries.has(id):
 		far_galleries[id].visible = false
 	views_changed()
+	shaped.shaped_changed()
 	house_fronts.let_go(id)
 
 func erase_view(id: String) -> void:
@@ -962,6 +967,7 @@ func erase_view(id: String) -> void:
 	if far_galleries.has(id):
 		far_galleries[id].visible = details_shown
 	views_changed()
+	shaped.shaped_changed()
 	guides.forget(id)
 	_stale.erase(id)
 	_side_stale.erase(id)
@@ -1530,8 +1536,6 @@ func place_name(frame: StringName) -> String:
 			return catalogue.room_table.name_of(room)
 	return "a place"
 
-var _spaces_at_once: bool = false
-
 func window_rooms(around: String, reach: float) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
 	var result: Array[String] = [around]
@@ -1552,7 +1556,27 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 				result.append(candidate)
 	if regime == ViewRegime.EYES and layout.frame_of(around) != MapLayout.WORLD:
 		over_ramps(around, reach, levels, most, result)
+	if regime == ViewRegime.EYES:
+		hold_halls(around, most, result)
 	return result
+
+func hold_halls(around: String, most: int, result: Array[String]) -> void:
+	var layout: MapLayout = catalogue.layout
+	var stand: Array[String] = [around]
+	for side: int in 4:
+		for to: String in catalogue.known_outgoing(around, Grid.SIDES[side]):
+			if to in layout.beside(around, side):
+				stand.append(to)
+	var far: Array[String] = []
+	for room: String in stand:
+		for member: String in RoomCeiling.hall_of(catalogue, overlay, room).get("members", []):
+			if member not in result and member not in far and not layout.undrawn(member) and not layout.deathtrap(member):
+				far.append(member)
+	var eye: Vector2 = layout.centre_of(around)
+	far.sort_custom(func(a: String, b: String) -> bool:
+		return layout.centre_of(a).distance_squared_to(eye) < layout.centre_of(b).distance_squared_to(eye))
+	for at: int in mini(mini(far.size(), HALL_HELD), most - result.size()):
+		result.append(far[at])
 
 const PAST_RAMP: int = 2
 
@@ -1964,10 +1988,12 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 		mass.queue_free()
 	masses.clear()
 	RoomFill.halt_on(catalogue)
-	buildings.configure(catalogue, HouseKitCrown.wall_plans(catalogue), SideKitDraw.site_facts, HouseDoor.kept_from, DiscoveryPolicy.revealed_since)
+	if buildings.stands_on(catalogue):
+		buildings.renew_approaches()
+	else:
+		configure_buildings()
 	surround.key = ""
 	aim_far()
-	_spaces_at_once = true
 	_marked_for = ""
 	refresh(current)
 	if keep_distant:

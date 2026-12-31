@@ -281,7 +281,18 @@ func wired_land(map: MapCatalogue, wired: bool) -> Dictionary:
 	holes.append({"rect": Rect2(-400.0, -400.0, 16.0, 16.0), "floor": 0.0, "sky": SkyRule.UNDERGROUND})
 	var look: Dictionary = {"rock": InstanceSurround.ROCK_EARTH, "grounds": grounds, "green": 0.8}
 	var land: Dictionary = InstanceSurround.land_of(state, grounds, [])
-	return {"state": state, "made": SurroundMesh.make_all(holes, look, 3, land)}
+	return {"state": state, "made": SurroundMesh.make_all(holes, look, 3, land), "known": {"holes": holes, "look": look, "seed": 3, "land": land}}
+
+func check_land_kept(cut: Dictionary, whole: Dictionary) -> void:
+	InstanceSurround.keep(cut["made"], "the cave of this test")
+	var known: Dictionary = (cut["known"] as Dictionary).duplicate(true)
+	var holes: Array[Dictionary] = known["holes"]
+	holes.append({"rect": Rect2(400.0, 400.0, 16.0, 16.0), "floor": 0.0, "sky": SkyRule.OPEN, "virtual": true})
+	var again: Dictionary = SurroundMesh.work_of(known).call()
+	check(again["meshes"]["land"]["ground"] == cut["made"]["meshes"]["land"]["ground"], "another way out in sight takes the land already made")
+	check(again["meshes"]["rock"] != cut["made"]["meshes"]["rock"], "and its own rock")
+	var other: Dictionary = SurroundMesh.work_of(whole["known"]).call()
+	check(other["meshes"]["land"]["ground"] != cut["made"]["meshes"]["land"]["ground"], "a land cut elsewhere is made for itself")
 
 func check_shell_wiring() -> void:
 	var map: MapCatalogue = cave_map()
@@ -304,6 +315,7 @@ func check_shell_wiring() -> void:
 	check(not made.is_empty() and not plain.is_empty(), "the surround is made with its land, cut and whole")
 	if made.is_empty() or plain.is_empty():
 		return
+	check_land_kept(cut, whole)
 	var ground: Array = [made["land"]["ground"]]
 	var uncut: Array = [plain["land"]["ground"]]
 	for id: String in ["d1", "u1", "s1", "b1"]:

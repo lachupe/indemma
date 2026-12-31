@@ -6,6 +6,110 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-31 — Dwarven rooms no longer show a black gap above the wall beside a stair, and ornate stairs in ruined halls are drawn as dwarven stairs.
+
+## 2026-12-31 — Trapdoors and hatches in cave and rock floors and ceilings are drawn again, so a shut way up or down no longer looks like an open hole.
+
+## 2026-12-31 — A door made of one boulder now rolls aside when opened instead of sinking into the floor.
+
+## 2026-12-31 — A rock door in a cave shows one pair of leaves, without a second dark doorway standing in front of it.
+
+## 2026-12-31 — The first-run guide has a page for the column of buttons at the right.
+
+## 2026-12-31 — Doors in bare rock no longer show a second dark doorway behind them.
+
+## 2026-12-31 — The guide has a page about the column of buttons on the right, and its walking page says that no letter key means north.
+
+## 2026-12-31 — A boulder that rolls aside from a doorway now rests where it has the most room, clear of the other ways and in the same spot from both sides.
+
+## 2026-12-31 — The equipment window and the character screens no longer stop the game while their figure is made.
+
+## 2026-12-31 — The inventory says in full what a pouch or sack is waiting for: looking inside, closed, empty.
+
+## 2026-12-31 — A pouch or sack that could not be looked into says so instead of "looking inside" for ever.
+
+## 2026-12-31 — The game repeats less work in every frame, most of all while you walk.
+
+## 2026-12-31 — In a fight, your hit points are written beside your bar in the fight line instead of on it, so they are easy to read.
+
+## 2026-12-31 — An item you give while the inventory is still reading is now sent afterwards, or the window says it was not sent.
+
+## 2026-12-31 — Late or repeated answers from MUME no longer show twice or in the wrong window.
+
+## 2026-12-31 — The tooltip on the line at the foot of a window no longer shows old words.
+
+## 2026-12-31 — The rock and land around a town or cave no longer vanish for a moment when a way out comes into sight.
+
+## 2026-12-31 — Someone who comes in just as their look is updated no longer stays invisible with only a shadow.
+
+## 2026-12-31 — While you stand in a quiet place, what is still missing around you is filled in faster, also before your first fight and in empty rooms.
+
+## 2026-12-31 — Walking about in a room with Shift never takes you to the next room when you let go.
+
+## 2026-12-31 — A corpse can be clicked as soon as the creature has fallen, with the same card as any other corpse.
+
+## 2026-12-31 — In Equipment & inventory, one click on a thing on the Ground tab picks it up, also while the window is still loading.
+
+## 2026-12-31 — In Equipment & inventory, one click on a thing on the Ground tab picks it up.
+
+## 2026-12-31 — The performance report in Settings also sends the game's frame records, so that a slowdown can be looked into. No chat, names or screenshots are included.
+
+## 2026-12-31 — The War window has tabs for Warlords, the joint list, Conquerors, Explorers and War, and shows the two armies' warlord lists side by side.
+
+## 2026-12-31 — The minute after arriving in a forest runs smoother while the land around is built.
+
+## 2026-12-31 — The top bar shows two delays beside the FPS: key press to sent, and MUME's text to drawn. Click for their mean, P50, P95 and P99.
+
+## 2026-12-31 — A War button in the right-hand column opens War of the Ring, Warlords, Conquerors and Explorers.
+
+## 2026-12-31 — Standing still in towns and forests costs the game less work in every frame.
+
+## 2026-12-31 — In Caras Galadhon the great tree's leaves no longer grow through the Great Library or the Hall of Celeborn.
+
+## 2026-12-31 — Ways shut by a heap of stones now show a pile of fallen boulders, with no flat brown board behind them.
+
+## 2026-12-31 — Arriving in a town of timber-framed houses for the first time holds the game for a shorter moment.
+
+## 2026-12-31 — Type part of a line you have sent and press Up to find it; Ctrl+R opens the same search.
+
+## 2026-12-31 — Less stutter when people arrive, leave or fight around you, above all in crowds and groups.
+
+## 2026-12-31 — Ctrl+R in the command line searches the lines you have sent; type any part of one.
+
+## 2026-12-31 — Atop the Carrock you stand on the top of the rock, and going up or down climbs its side.
+
+## 2026-12-31 — Logging in with a character, or switching Discovery mode, holds the game for a shorter moment.
+
+## 2026-12-31 — More creatures, signs and objects show the words the game gives them when you look at them.
+
+## 2026-12-31 — MUME's text, the room card and the minimap appear before the world is moved along on a step, and a key pressed during a slow frame is sent within that frame.
+
+## 2026-12-31 — Attacks are never held back any more: hitting a friend, a shopkeeper or a guard no longer asks for a second press.
+
+## 2026-12-31 — Buttons and windows show what became of their own command: greyed while it waits, then a green check when MUME did it, a red cross when it refused, a grey cross when it never went and a question mark when the answer is unclear.
+
+## 2026-12-31 — Shrank the 17 palette prop/foliage shaders by 54-81% by baking procedural surface detail patterns offline, cutting shader compile time.
+
+## 2026-12-31 — Your figure walks round the Carrock instead of straight through the rock.
+
+## 2026-12-31 — Your lantern lights caves more brightly and farther.
+
+## 2026-12-31 — Looking at a creature again no longer sends anything when only its clothes' wear or the line breaks differ.
+
+## 2026-12-31 — Looking at a creature now keeps only its description, with its equipment apart; where you saw it stays on your computer and is no longer sent.
+
+## 2026-12-31 — Finding a door or entering an unknown house in a town no longer builds whole blocks of walls again, which could hold the game for a moment.
+
+## 2026-12-31 — The start window and the System messages give the real reason when the connection to MUME breaks
+
+## 2026-12-31 — A lost connection is shown in the ping, in the link mark, above the bars and in Communications under System
+
+## 2026-12-31 — The client's own messages stand in Communications under System instead of the Log; the dot on the button is yellow when something was said and grey when only the client has something to tell.
+
+## 2026-12-31 — Hovering the instance, miniature or legend's home mark now names the place, with its rooms, storeys and how many you have been in.
+
+## 2026-12-31 — Standing by a fountain, well or spring with a water container, a quick button now offers to fill it.
+
 ## 2026-12-30 — Release notes for 0.6.1.
 
 ## 2026-12-30 — A smaller download: 23 MB of models and pictures that the game never drew are no longer in it.
@@ -193,107 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-30 — Graphics has a new Anti-aliasing choice, MSAA 4x: thin edges shimmer less, at the most cost to the graphics card.
 
 ## 2026-12-30 — Grass no longer covers a cave's stairs down once they are found, or lies inside a stair cut.
-
-## 2026-12-30 — The arched doors of the two tree homes now wear plank door leaves.
-
-## 2026-12-30 — After changing character, the first room you stand in is discovered for the new character, never for the one that left.
-
-## 2026-12-30 — Things measured against a rough rock ceiling now meet the rock as it is drawn.
-
-## 2026-12-30 — Whenever Discovery mode switches on or off, a notice says why and offers one click back.
-
-## 2026-12-30 — Filling a lantern while the inventory is still refreshing now updates what you carry.
-
-## 2026-12-30 — Cave walls seen close are no longer smeared into streaks.
-
-## 2026-12-30 — Heather, clover and other low plants keep their leaves on the Minimum and Laptop settings instead of thinning away
-
-## 2026-12-30 — In Discovery mode the room you log in to is now learned at once, without typing look.
-
-## 2026-12-30 — Keep the five dungeon rooms in place when the stair belongs to the city. Only the prior base coordinates change.
-
-## 2026-12-30 — A room built over another no longer has its outer walls laid twice.
-
-## 2026-12-30 — Farmer Maggot's house has one thatched roof, and the Circular Temple in Fornost has a court and a round tower beside it.
-
-## 2026-12-30 — Fornost's halls, Tharbad's water gate and the refugees' pavilion wear roofs of their own, and Astroc's hall a dome of light and dark stone.
-
-## 2026-12-30 — A ruined elven wall closed over a doorway keeps its ruined stones.
-
-## 2026-12-30 — One more small hobbit home has a round-doored smial outside.
-
-## 2026-12-30 — Two ruined inns and a tumbled tower house now stand as broken stone buildings.
-
-## 2026-12-30 — Six small homes, stables and farm buildings now stand as houses of their own outside.
-
-## 2026-12-30 — Fornost's Grand Hall of Red no longer wears a small timber house.
-
-## 2026-12-30 — The top of Caras Galadhon's green wall is edged with turf instead of stone.
-
-## 2026-12-30 — The house with the pipeweed lounge in the Grey Havens wears its own roof.
-
-## 2026-12-30 — A house model can now stand on one room of a larger building.
-
-## 2026-12-30 — Bree's East Gate sounds like an iron gate again and can be seen through.
-
-## 2026-12-30 — Adjoining tower rooms no longer show a narrow slit in their side walls.
-
-## 2026-12-30 — The caravanserai's house stands two rooms west and two south of the clearing.
-
-## 2026-12-30 — A house model can now stand on one room of a larger building.
-
-## 2026-12-30 — Fornost's town now stands right beside the Old Castle's hill.
-
-## 2026-12-30 — Kit houses keep their own outside where a door became narrower.
-
-## 2026-12-30 — A house model can now stand on one room of a larger building.
-
-## 2026-12-30 — A package resumed after a failed bake goes back to the failed step at once; the checks left out run after the bake, before the landing (BAKE.171)
-
-## 2026-12-30 — Fornost's town stands closer to the Old Castle, which is smaller and has a much lower tower.
-
-## 2026-12-30 — From the room above Fornost's gate you see the portcullis below again.
-
-## 2026-12-30 — The dyer's workshop in the Blue Mountains keeps its built walls.
-
-## 2026-12-30 — The cliff on Fornost's west side is much lower and no longer towers over the whole town.
-
-## 2026-12-30 — In Fornost's gate tower you can see the open way east again instead of a wall.
-
-## 2026-12-30 — The chasm trail keeps its cut rock.
-
-## 2026-12-30 — Houses beside a narrow street keep their plaster walls instead of a bare timber frame.
-
-## 2026-12-30 — No strip of house wall with windows stands past the end of its house any more.
-
-## 2026-12-30 — Chiselled and squared rooms keep their builders' walls.
-
-## 2026-12-30 — The chamber under the large tree by the East Road is a place of its own, and the flat grey square above it is gone.
-
-## 2026-12-30 — The caves under Weathertop and other rooms their descriptions call rock are drawn as caves instead of brick halls.
-
-## 2026-12-30 — A question from MUME that waits for an answer now pops up with a button for each answer, and the game sends nothing by itself while it is open.
-
-## 2026-12-30 — A closed gate or door now stands in its opening even before you have seen the room behind it.
-
-## 2026-12-30 — Switching into or out of first person no longer makes the people in the room move or turn.
-
-## 2026-12-30 — While you walk, the camera zooms out less far and moves in and out more gently.
-
-## 2026-12-30 — The inn window has a Quit now button, which asks twice before you lose your things.
-
-## 2026-12-30 — The smiley picker shows a name only while you point at or choose a smiley.
-
-## 2026-12-30 — The Log no longer repeats how your position is being tracked.
-
-## 2026-12-30 — The ground at the Caravanserai on the Old East Road is no longer replaced by a dark slab.
-
-## 2026-12-29 — The room is no longer printed each time the Inventory window or the coin look asks about it, and an open Inventory window no longer fills the transcript with room descriptions.
-
-## 2026-12-29 — Openings in rock are no longer buried in the ground, under bridges too, and their brushwood fits them and lies beside them when pulled away.
-
-## 2026-12-29 — An open way into the rock under a bridge shows a short passage that fades into shadow.
-
-## 2026-12-29 — A found opening in a cave stays clear of rock when more of the cave loads.
-
-## 2026-12-29 — Holds, ropes, rungs and ledges on upright stretches of tall climbs face the cliff.

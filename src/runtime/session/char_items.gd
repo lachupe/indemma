@@ -73,7 +73,9 @@ const EQUAL_NOUNS: PackedStringArray = ["potion", "scroll"]
 const UNCLEAR: PackedStringArray = ["unknown", "ambiguous"]
 const READING: String = "Reading your inventory again…"
 const ASKING: String = "Asking what you carry…"
-const PARTLY: String = "Only part of what you carry was listed. Type inventory to list it all."
+const PARTLY: String = "Only part of what you carry was listed. Type inventory."
+const UNRECOGNISED: String = "Reply not recognised. Type inventory to refresh."
+const UNANSWERED: String = "Inventory unanswered. Type inventory to try again."
 
 ## The player's equipment, in MUME's order. Repeated slots (two fingers, several things on the
 ## belt) keep that order.
@@ -411,6 +413,22 @@ func carried_word(items: Array, index: int, moving: bool = false) -> String:
 	var word: String = classifier.keyword(named, TypedRead.int_of(item, "count", 1))
 	return word if only_one(items, word, named) and only_one(inventory, word, named) else ""
 
+func carried_of(category: String) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if classifier == null:
+		return found
+	var places: Dictionary[String, Array] = {"inventory": inventory, "equipment": equipment}
+	for place: String in places:
+		var listing: Array = places[place]
+		for index: int in range(listing.size()):
+			var named: String = _text((listing[index] as Dictionary).get("name"))
+			if named.is_empty() or str(classifier.classify(named).get("category", "")) != category:
+				continue
+			var word: String = carried_word(listing, index)
+			if not word.is_empty():
+				found.append({"place": place, "word": word, "keyword": classifier.keyword(named)})
+	return found
+
 func only_one(items: Array, word: String, named: String) -> bool:
 	var rows: Array = items.filter(func(other: Dictionary) -> bool: return classifier.answers(_text(other.get("name")), word))
 	return rows.size() <= 1 or (equal_kind(named) and rows.all(func(other: Dictionary) -> bool: return other.get("name") == named))
@@ -431,9 +449,9 @@ func under_way(actions: PackedStringArray) -> bool:
 
 func carried_note() -> String:
 	if _unrecognised:
-		return "Inventory reply not recognised. Reopen Inventory or type inventory to refresh."
+		return UNRECOGNISED
 	if _misses >= MISSES_ALLOWED:
-		return "Inventory unanswered. Reopen Inventory or type inventory to try again."
+		return UNANSWERED
 	if carried_given_up():
 		return PARTLY
 	if not inventory_known:

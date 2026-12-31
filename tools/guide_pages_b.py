@@ -64,6 +64,25 @@ def the_stat_panel(shots_dir, _by_cmd):
     return s
 
 
+def the_right_column(shots_dir, _by_cmd):
+    s = g.blank(49)
+    src = shot_path(shots_dir, "column.png")
+    if src:
+        g.pin(s, src, (1700, 772, 1915, 1045), 56, 40, 430, 546, -0.4, "bottom right of the screen", 2, true_colour=True)
+    for i, (label, y) in enumerate((("People", 102), ("Journal", 172), ("Field", 242), ("Comms", 344), ("Group", 414),
+                                    ("News & help", 484), ("War", 554))):
+        g.note(s, (548, y - 16), label, 26, 1.0 if i % 2 == 0 else -1.0)
+        g.arrow(s, (540, y), (494, y), 0, 3 + i)
+
+    war = shot_path(shots_dir, "war-window-crop.png")
+    if war:
+        g.pin(s, war, (0, 0, 720, 250), 728, 252, 552, 192, 0.6, "what War opens", 10, true_colour=True)
+    g.arrow(s, (612, 552), (764, 514), 24, 11)
+    g.note(s, (712, 76), "seven buttons,\neach opens a window;\npress it again to close", 27, -1.2)
+    g.mascot(s, 1150, 636, 0.75, "point", seed=12)
+    return s
+
+
 def skills_at_hand(shots_dir, by_cmd):
     s = g.blank(67)
     k_s1 = g.key_for_command(by_cmd, lambda c: c == "#slot 1", "F1")
@@ -168,6 +187,7 @@ BATCH_B = {
     "the_built_in_client": the_built_in_client,
     "where_you_are": where_you_are,
     "the_stat_panel": the_stat_panel,
+    "the_right_column": the_right_column,
     "skills_at_hand": skills_at_hand,
     "what_you_carry": what_you_carry,
     "keepers_and_teachers": keepers_and_teachers,

@@ -3,7 +3,6 @@ extends Node
 
 
 const FIRST: int = -(1 << 24)
-const LINK: int = -1000
 const STREAMS: int = -1
 const STREAMS_LAST: int = 1 << 20
 const LAST: int = 1 << 24

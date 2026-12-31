@@ -742,7 +742,6 @@ const REMOVE: String = "remove"
 const TRANSFER: String = "transfer"
 const LEAVE: String = "leave"
 const DISBAND: String = "disband"
-const ASK_SECONDS: float = 5.0
 const REMOVE_COMMAND: String = "group %s remove"
 const TRANSFER_COMMAND: String = "group %s transfer"
 const LEAVE_COMMAND: String = "group me"
@@ -750,7 +749,7 @@ const DISBAND_COMMAND: String = "group %s"
 const ADD_COMMAND: String = "group %s"
 var revision: int = 0
 var _stood: Array = []
-var _asked: Dictionary[String, Dictionary] = {}
+var _asked: Dictionary[String, CommandPress] = {}
 
 func has_players() -> bool:
 	for id: int in members:
@@ -863,18 +862,15 @@ func _note_stands() -> void:
 	revision += 1
 	stands_changed.emit()
 
-func group_asked(kind: String, word: String) -> void:
-	_asked[kind + ":" + word] = {"at": following.now(), "revision": revision}
+func group_asked(kind: String, word: String, press: CommandPress) -> void:
+	_asked[kind + ":" + word] = press
+
+func press_of(kind: String, word: String) -> CommandPress:
+	return _asked.get(kind + ":" + word)
 
 func group_waiting(kind: String, word: String) -> bool:
-	var key: String = kind + ":" + word
-	var wait: Dictionary = _asked.get(key, {})
-	if wait.is_empty():
-		return false
-	if following.now() - float(wait["at"]) >= ASK_SECONDS or int(wait["revision"]) != revision:
-		_asked.erase(key)
-		return false
-	return true
+	var press: CommandPress = press_of(kind, word)
+	return press != null and press.waits()
 
 ## The member of the group called `named`, a name with its group label already off ("*Gandalf the Grey*", "gandalf"), the
 ## player aside: its id, or 0. By the bare name, or by its first word where the line adds a title to it.

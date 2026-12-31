@@ -848,14 +848,14 @@ func fit_room(room_now: Vector2) -> void:
 	mid_columns.vertical = folded
 	progress_split.vertical = folded
 
-func waiting(command: String) -> void:
+func follow(command: String, press: CommandPress) -> void:
+	press.window_open = is_visible_in_tree
 	for button: Button in buttons.get(command, []):
-		HudStyle.pending(button, true)
+		CommandButton.follow(button, press)
 
-func answered() -> void:
-	for found: Array in buttons.values():
-		for button: Button in found:
-			HudStyle.pending(button, false)
+func unfollow(command: String, press: CommandPress) -> void:
+	for button: Button in buttons.get(command, []):
+		CommandButton.leave(button, press)
 
 func button_for(command: String) -> Button:
 	var found: Array = buttons.get(command, [])

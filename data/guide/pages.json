@@ -125,7 +125,7 @@
       "footer": "It is a new way to walk MUME. Try it.",
       "body": [
         "In first person and from behind, W goes forward, S back, A and D step sideways, E and Q climb and descend",
-        "There is no north key",
+        "No letter key means north",
         "Letters on the ground name the ways out, and the minimap's arrow shows where you face"
       ],
       "picture": "res://assets/guide/walking.webp"
@@ -190,6 +190,13 @@
       "headline": "Panels that size themselves",
       "footer": "The room card and the Log grow and shrink with what they hold; drag an edge to set a size of your own. M opens the large map — double click a room there, or on the minimap, to travel to it.",
       "picture": "res://assets/guide/panels_and_the_map.webp"
+    },
+    {
+      "id": "the_right_column",
+      "chapter": "screen",
+      "headline": "Right: a column of windows",
+      "footer": "Seven buttons stand in a column at the right. People asks who and where, Journal holds quests and achievements, Field tracks, locates and scouts. Below the line: Comms, Group, News with help and maps, and War, with its tabs Warlords, Joint list, Conquerors, Explorers and War.",
+      "picture": "res://assets/guide/the_right_column.webp"
     },
     {
       "id": "click_on_anyone",

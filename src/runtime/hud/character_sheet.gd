@@ -48,6 +48,7 @@ var _affects: PackedStringArray = []
 var _changed_at: float = -INF
 var _needs: Dictionary[String, bool] = {}
 var _opening_due: bool = false
+var _own_read: CommandPress = null
 var _last_attempt: float = -INF
 var _background_after: float = -INF
 var _next_repeat: float = INF
@@ -91,7 +92,6 @@ func _ready() -> void:
 				_epoch = -1
 			if section in ["stat", "score", "burden", "ability_sets"] and sheet.age(section) < 0.5:
 				window.say("")
-				window.answered()
 			refresh_if_open())
 	if vitals != null:
 		_mood = vitals.mood()
@@ -143,7 +143,7 @@ func close() -> void:
 	_opening_due = false
 	window.visible = false
 	if ctx != null and ctx.session.quiet != null:
-		ctx.session.quiet.cancel_pending(self)
+		drop_reads()
 	set_process(vitals != null and sheet != null)
 
 ## Escape on the open sheet: frees the pointer when it is held for looking (MouseLook), else closes.
@@ -267,7 +267,13 @@ func on_stated(part: String, keys: Array, full: bool) -> void:
 	if not _opening_due and _needs.is_empty() and (full or owed) and sheet.last_info != -INF:
 		_failed = 0
 		if ctx.session.quiet != null and ctx.session.quiet.holds("info"):
-			ctx.session.quiet.cancel_pending(self)
+			drop_reads()
+
+func drop_reads() -> void:
+	if _own_read != null:
+		window.unfollow(WindowScript.REFRESH, _own_read)
+		_own_read = null
+	ctx.session.quiet.cancel_pending(self)
 
 func on_full_reply(reply: Dictionary) -> void:
 	if reply.get("status") == "stopped" or QuietRead.unsent_for(reply) == QuietRead.FIGHT:
@@ -328,29 +334,43 @@ func on_vitals() -> void:
 
 func ask(command: String, by_player: bool = true, cancels_with: Node = null) -> void:
 	if not QUIET_SAID.has(command):
-		if ctx == null or not ctx.session.gate.why_not(SessionGate.SEND).is_empty() or not ctx.commands.send_to_mume(command):
-			window.say("Not sent. Check the connection and session.")
+		var refusal: String = "MUME is not connected here." if ctx == null else ctx.session.gate.why_not(SessionGate.SEND)
+		if not refusal.is_empty():
+			window.say("Not sent: %s" % refusal)
+			return
+		var press: CommandPress = CommandPress.during(ctx.commands.send_to_mume.bind(command), "sheet")
+		if not press.went:
+			window.say("Not sent: %s" % ctx.sink().refusal())
 			return
 		sent.append(command)
 		window.say("Sent `%s`. The sheet follows MUME's reply." % command)
-		window.waiting(command)
+		window.follow(command, press)
 		return
 	var reader: QuietRead = ctx.session.quiet if ctx != null else null
 	var way: QuietRead.Way = QuietRead.Way.NONE
+	var read: CommandPress = CommandPress.of_read(command)
 	if reader != null:
-		var callback: Callable = on_full_reply if command == WindowScript.REFRESH else Callable()
-		way = reader.ask(command, callback, AutoCommands.SOURCE_CHARACTER_SHEET, QUIET_SAID[command], by_player, cancels_with)
+		way = reader.ask(command, func(reply: Dictionary) -> void:
+			read.reply(reply)
+			if command == WindowScript.REFRESH:
+				on_full_reply(reply), AutoCommands.SOURCE_CHARACTER_SHEET, QUIET_SAID[command], by_player, cancels_with)
 		if way != QuietRead.Way.NONE and command == WindowScript.REFRESH:
 			_last_attempt = sheet.now()
 	if way == QuietRead.Way.NONE:
-		window.say("Not asked: MUME is not connected here, or this client does not drive the session.")
+		window.say("Not asked: %s" % not_asked_words())
 		return
 	sent.append(command)
-	window.waiting(command)
 	if way == QuietRead.Way.HELD:
 		window.say("`%s` is waiting for a safe moment." % QUIET_SAID[command])
 		return
+	window.follow(command, read)
+	if cancels_with == self and command == WindowScript.REFRESH:
+		_own_read = read
 	window.say("Asked MUME for `%s`; the sheet follows its reply." % QUIET_SAID[command])
+
+func not_asked_words() -> String:
+	var refusal: String = ctx.sink().refusal() if ctx != null else CommandSink.NOT_CONNECTED
+	return refusal if not refusal.is_empty() else "another request is still waiting for its answer."
 
 # -- Keys -----------------------------------------------------------------------------------------------
 
