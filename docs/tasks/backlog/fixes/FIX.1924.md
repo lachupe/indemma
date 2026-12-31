@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "Game pictures at the built mouths show broken rock growing out of the hill, no slab or lid"}
 topic_plan: "self"
 fast_check: "tests/test_cave_hill.py"
 deep_check: "game pictures at hour 12, clear weather"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/rims-covers-bake-1231"
+worktree: "mume3d-bf-2426"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/rims-covers-bake-1231", "started": "2026-12-31T09:14:37Z"}
 ---
 
 # FIX.1924 — A cave entrance inside one place is a grey box before the hill, its rock roof stands out as a lid (112161 west)
