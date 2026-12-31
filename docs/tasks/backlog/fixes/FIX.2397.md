@@ -11,13 +11,12 @@ verification: {"scenario": "A push leaves out a picture only when a .glb of the 
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_store_check tests.test_store_pack_push tests.test_store_upload"
 deep_check: "Pull into an empty checkout from a trial store without the duplicate pictures and compare every pack file's sha256 with a checkout pulled today"
-review: {"reviewer": "indemma-reviewer (fresh context)", "day": "2026-12-30", "sha": "d6f5ca18fb07", "verdict": "land", "check": ["test_store_inside.py"], "source": "<storage>/fix2397/review/findings.md", "topic": {}, "recorded_by": "afbcd126-1744-5fc6-b9a8-1d68f64c9df8"}
 implementers: ["Repository size review", "Repository sizes", "afbcd126-1744-5fc6-b9a8-1d68f64c9df8", "mume-4d"]
-stage: "handed-over"
-branch: "fix/2397-store-duplicates@738ef9d5ac"
-worktree: "mume3d-fix-2397"
-stage_note: "Step 1 only, for tonight's bake; the ticket stays open for steps 2 to 4"
-assignment: {"session": "afbcd126-1744-5fc6-b9a8-1d68f64c9df8", "name": "Repository size review", "machine": "archalpha", "worktree": "mume3d-fix-2397", "branch": "fix/2397-store-duplicates@738ef9d5ac", "started": "2026-12-30T16:15:36Z"}
+stage: "in-progress"
+branch: "feat/915-world-files"
+worktree: "mume3d-feat-915"
+stage_note: "Step 1 landed; steps 2 to 4 wait for FEAT.915 and the user's hour for the switch"
+assignment: {"session": "afbcd126-1744-5fc6-b9a8-1d68f64c9df8", "name": "Repository size review", "machine": "archalpha", "worktree": "mume3d-feat-915", "branch": "feat/915-world-files", "started": "2026-12-31T00:00:48Z"}
 ---
 
 # FIX.2397 — The store repository is 7.4 GB and growing: stop storing pictures twice, start a fresh repository, guard its size
