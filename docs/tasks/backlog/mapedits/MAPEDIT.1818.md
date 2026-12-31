@@ -13,13 +13,13 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-stage: "in-progress"
-branch: "mapedit/streams-in-places-1230"
-worktree: "mume3d-hk-streams"
-stage_note: "taken over from House kit 31 Dec; mends, second review and gate"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-hk-streams", "branch": "mapedit/streams-in-places-1230", "started": "2026-12-31T01:20:44Z"}
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "25ef9db198ff", "verdict": "land", "check": ["test_frame_course.py", "test_frame_land.py"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
+stage: "handed-over"
+branch: "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617"
+worktree: "mume3d-hk-streams"
+stage_note: "ready for coordinator; one joined bake branch"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-hk-streams", "branch": "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617", "started": "2026-12-31T03:34:06Z"}
 ---
 
 # MAPEDIT.1818 — two water rooms are full square, and then there is one real silly terrain water
