@@ -59,7 +59,7 @@ from bake.inputs.curtain_spec import WALL_KITS
 from bake.inputs.town_ring import COMPOUND_SIDE, COURSE, LOW_WALL, NO_EXIT, PALISADE, RUINED, STONE, WATERFRONT, WAY_KINDS, Outside, outlined, text_of, why_none
 from bake.room_rules import wall_kits
 from bake.room_rules.side_records.city_way import fenced_inside
-from bake.shared import meet
+from bake.shared import meet, side_key
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import hedge_ring, model_floor, side_variants
 from bake.side_pieces import side_kits as sk
@@ -428,6 +428,10 @@ def course_way_edges(world, edges):
     return out
 
 
+def bare_rest_within(e, town):
+    return side_key.is_rest(e["key"]) and town.get(e["a"]) == town.get(e["b"]) and not (e.get("kit_a") or e.get("kit_b"))
+
+
 def course_open_ground(world, e):
     from bake.inputs import ring_course
     courses = course_places(world)
@@ -450,7 +454,7 @@ def course_open_ground(world, e):
         return False
     if any(on_segments(world, e, ring_course.wall_segments(course)) for course in own if ring_course.is_open(course)):
         return True
-    if e.get("b") or not courses.get(town.get(e.get("a"))):
+    if not courses.get(town.get(e.get("a"))) or e.get("b") and not bare_rest_within(e, town):
         return False
     st = stretch_lattice(world, e)
     if st is None:
