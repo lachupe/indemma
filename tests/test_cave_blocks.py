@@ -1,3 +1,4 @@
+import itertools
 import os
 import sys
 import unittest
@@ -18,7 +19,7 @@ def row_of(*owners, **texts):
     for r in rooms:
         r.desc = texts.get("r" + r.id, "")
     shell = [r.id for r in rooms if r.shell]
-    return place(rooms, [(a, b) for a, b in zip(shell, shell[1:], strict=False)])
+    return place(rooms, list(itertools.pairwise(shell)))
 
 
 def built(p):
