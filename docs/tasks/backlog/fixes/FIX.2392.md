@@ -92,3 +92,7 @@ On main dd87acf460 lid_height_map, lamp_spacing, place_people_drawn and instance
 ## Note 2026-12-31
 
 31 Dec: pictures of the five from their rooms (<storage>/topics/bugfixing-1230/floating-sheet.jpg, main dd87acf460): from there none looks wrong; the gap is on the far side (8228 E 1.92, 14400 N 1.53, 1191 N 6.60, 110813 S 9.17). Views from the far side ordered (floating2.log); then the user chooses, recommendation: a stone footing down to the land. Guardroom 118836 E stands beside the pontoon bridge, its words say pontooned: on water is right there, the record should say so (no choice for the user).
+
+## Note 2026-12-31
+
+The user, 31 Dec 2026, asked whether a stone footing shall be built that closes the gap under the four buildings (cottage 110813, Elostirion 1191, 14400, 8228): "Yes, please. Align with house kit. Use what they call the new plan". So: a stone footing under all four, agreed with House kit and made the way of their new plan.
