@@ -13,11 +13,12 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 stage: "in-progress"
 branch: "mapedit/lorien-stair-trunks-1231"
 worktree: "mume3d-me-rvground"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-rvground", "branch": "mapedit/lorien-stair-trunks-1231", "started": "2026-12-31T05:43:03Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
+review: {"reviewer": "independent reviewer a8e63760ecce8d1a7", "model": "opus", "day": "2026-12-31", "sha": "620dd8a96c97", "verdict": "land", "check": ["stair_trunks_smoke"], "remaining": "none in code; the user's look at stairs 21963 and 21969 after the bake", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1828 — What is this slab stair? we cannot use this crap model, really
@@ -145,5 +146,17 @@ Outcome / batch / undo / visual acceptance: pending.
 - verdict: land
 - check: test_lorien_rooms.py
 - remaining: the look at the baked world
+- source: <storage>/topics/lorien-1230/REVIEW-3.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Independent review 2026-12-31 · 620dd8a96c97 · independent reviewer a8e63760ecce8d1a7
+
+- reviewer: independent reviewer a8e63760ecce8d1a7
+- model: opus
+- day: 2026-12-31
+- sha: 620dd8a96c97
+- verdict: land
+- check: stair_trunks_smoke
+- remaining: none in code; the user's look at stairs 21963 and 21969 after the bake
 - source: <storage>/topics/lorien-1230/REVIEW-3.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
