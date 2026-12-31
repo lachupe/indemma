@@ -450,9 +450,9 @@ class Corners(unittest.TestCase):
             way(p, 1, "north", 3)
             f = StoreyField(p, 0)
             faces = {name: facing(part) for name, part in mesh.build(f).items()}
-            for step, side, hall, ways in F.closing_rows(f.place, 0):
+            for step, side, hall, met in F.closing_rows(f.place, 0):
                 line = J.Side(side, step)
-                ground, _holes, crossed = F.hollows(f, side, step, ways)
+                ground, _holes, crossed = F.hollows(f, side, step, met)
                 for along in np.arange(0.1, line.length, 0.2):
                     if any(ground[i] - 0.6 <= along <= ground[j - 1] + 0.6 for i, j in crossed):
                         continue
@@ -475,9 +475,9 @@ class Vaults(unittest.TestCase):
             way(p, 1, "north", 2)
             f = StoreyField(p, 0)
             faces = {name: facing(part) for name, part in mesh.build(f).items()}
-            for step, side, _hall, ways in F.closing_rows(f.place, 0):
+            for step, side, _hall, met in F.closing_rows(f.place, 0):
                 line = J.Side(side, step)
-                for way_at in ways:
+                for way_at in met:
                     for along in np.linspace(way_at - 1.0, way_at + 1.0, 9):
                         roof = float(mesh.lintel_at(f, *line.at(np.array([along]), 0.5), mesh.SEED)[0])
                         for height, deep in itertools.product(np.arange(floor + mesh.BUILT_CEILING + 0.2, roof - 0.2, 0.3), (2.0, 4.0)):

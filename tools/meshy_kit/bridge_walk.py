@@ -116,7 +116,7 @@ def outer_width(P, F, along, across, stations, profile):
     corners = P[F]
     offsets = corners[:, :, along]
     found = []
-    for station, height in zip(stations, profile):
+    for station, height in zip(stations, profile, strict=True):
         d = offsets - station
         reached = []
         for t in np.nonzero((d.min(1) <= 0) & (d.max(1) >= 0))[0]:
