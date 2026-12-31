@@ -2608,7 +2608,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
         edges.append(e)
         doc["sides"][e["key"]] = rec
     world["landforms"] = {rid: r["landform"] for rid, r in heights["rooms"].items() if r.get("landform")}; world["canyon_walls"] = {rid: r["canyon_walls"] for rid, r in heights["rooms"].items() if r.get("canyon_walls")}
-    world["mouth_laid"], world["building_laid"] = sm.mouth_laid_of(out_dir), sm.building_laid_of(out_dir)
+    world["mouth_laid"], world["building_laid"] = mouth_opening.footprints_of(out_dir), sm.building_laid_of(out_dir)
     free_laid_rock(doc, table["edges"], world["building_laid"])
     world["takers"] = st.boxes_of(folder, world["rooms"])
     world["course_faces"], world["mouth_knobs"] = sm.course_faces_of(out_dir), sm.mouth_knobs_of(out_dir)
