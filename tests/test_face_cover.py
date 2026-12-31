@@ -18,7 +18,7 @@ from bake.room_rules import wall_kits  # noqa: E402
 from bake.side_pieces import side_kits, side_pieces, side_variants  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 
-KIT_REC = {"blocker": "kit", "family": "worked", "faces": {"a": {"kit": "mannish"}, "b": {"kit": "dwarven"}}}
+KIT_REC = {"blocker": "kit", "family": "worked", "faces": {"a": {"kit": "bree_stone_blind"}, "b": {"kit": "dwarven_hall"}}}
 
 
 WIDTH = 2.95
@@ -64,7 +64,7 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
 
     def test_a_kit_wall_is_continued_by_the_stretch_owners_own_kit(self):
         self.assertEqual(side_pieces.cover_of(face(), "b", "kit", "worked", KIT_REC, set(), reach=[0.15, 0.5]),
-                         {"of": "kit", "family": "worked", "kit": "dwarven", "reach": [0.15, 0.5]})
+                         {"of": "kit", "family": "worked", "kit": "dwarven_hall", "reach": [0.15, 0.5]})
 
     def test_a_kit_cover_carries_the_look_of_the_wall_it_continues(self):
         look = ["", -1.0, "", [1.06, 1.06, 1.04]]
@@ -222,11 +222,41 @@ class TheCoverStandsAsHighAsTheCourseBeside(unittest.TestCase):
         beside = [(4.0, 4.4), (12.0, 5.6)]
         self.assertEqual(self.cover(beside)[0], self.cover(beside)[0])
 
-    def test_built_courses_take_no_growth_from_beside(self):
+    def test_built_courses_take_no_extra_piece_from_beside(self):
         for kind in ("fence", "palisade", "building_back"):
             with self.subTest(kind=kind):
                 got, _, _ = self.cover([(4.0, 4.4), (12.0, 4.4)], kind=kind)
-                self.assertEqual(got, side_pieces.course_stones(kind, 1.2, None, KEY, "a"))
+                laid = side_pieces.course_stones(kind, 1.2, None, KEY, "a")
+                self.assertEqual([s[:3] + [s[4], s[5]] for s in got], [s[:3] + [s[4], s[5]] for s in laid])
+
+    def footed(self, kind, lows, highs):
+        g = self.side("north")
+        ps = []
+        for u, h, sink in zip((6.6, 9.4), lows, highs):
+            p = self.piece(g, u, 1.0, kind=kind, tall=h)
+            p.under, p.z = 3.0, 3.0 - sink
+            ps.append(p)
+        window = {"at": [0.0, 0.0], "width": 1.2, "height": 2.2, "depth": 1.2}
+        row = {"key": KEY, "drawer": "way_object", "kind": "door", "leaf": {"kind": "thicket", "hinge": "a", "size": [1.2, 2.2]},
+               "faces": {f: {"room": "1" if f == "a" else "2", "dir": "north" if f == "a" else "south", "frame": "world", "covered": f == "a",
+                             "secret": f == "a", "window": dict(window)} for f in "ab"}}
+        middle = g.xy(8.0, 0.0)
+        rec = {"enclosure": {"kind": kind, "family": "natural"}, "family": "natural",
+               "entrance": {"at": [middle[0] + side_pieces.PLAN_SHIFT, middle[1] + side_pieces.PLAN_SHIFT], "width": 1.2}}
+        answers, _, _ = side_pieces.face_walls({"pieces": {KEY: ps}, "geos": {KEY: g}, "sides": {KEY: rec}}, [], {KEY: row}, {})
+        face_got = answers[KEY]["faces"]["a"]
+        return face_got["cover"]["stones"], face_got["flanks"]
+
+    def test_a_straight_cover_has_the_sink_and_top_of_the_lower_piece_beside(self):
+        for kind in ("drystone_wall", "ruined_wall", "fence", "field_fence"):
+            for heights, sinks in (((1.9, 2.4), (0.2, 0.3)), ((2.4, 1.9), (0.3, 0.2))):
+                with self.subTest(kind=kind, heights=heights):
+                    stones, _ = self.footed(kind, heights, sinks)
+                    self.assertEqual({(s[3], s[6]) for s in stones}, {(-0.2, 1.9)})
+
+    def test_the_height_beside_is_counted_from_the_ground_not_from_the_pieces_foot(self):
+        _, flanks = self.footed("drystone_wall", (1.9, 2.4), (0.17, 0.4))
+        self.assertEqual(flanks, [1.73, 2.0])
 
 
 class TheConcealedFramesTag(unittest.TestCase):
