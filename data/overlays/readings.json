@@ -10389,6 +10389,12 @@
 				{"prop": "bedroll", "origin": "hand", "evidence": "by hand: FEAT.927, A Hut (2044): \"a stop-over place for the hunters that frequent the area\": a second place to sleep, for they are several. Undo: drop this line"},
 				{"prop": "table", "origin": "hand", "evidence": "by hand: FEAT.927, A Hut (2044): \"A pleasant enough place, it provides shelter from the often bleak weather\": a table to eat at. Undo: drop this line"}
 			]
+		},
+		"mume:12853317": {
+			"add": [
+				{"prop": "table", "origin": "hand", "evidence": "by hand: FEAT.927, A Poorly Built Hideaway (14358): \"there is only a small table with trash piled upon it\": the small table. Undo: drop this line"},
+				{"prop": "hay:bed", "origin": "hand", "evidence": "by hand: FEAT.927, A Poorly Built Hideaway (14358): \"In one corner there is some musty hay, which must be the bed\": a low bed of hay, not a stack. Undo: drop this line"}
+			]
 		}
 	},
 	"schema": 2,

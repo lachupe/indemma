@@ -3340,7 +3340,33 @@
 					"dz": 0.25,
 					"tint": "f3d98f"
 				}
-			]
+			],
+			"appearances": {
+				"bed": {
+					"_comment": "By hand (FEAT.927): hay somebody sleeps on: three low heaps in one row, as long as a sleeper, and no stack on a pole.",
+					"pieces": [
+						{
+							"piece": "lcplants_haycock_b",
+							"height": 0.6,
+							"dx": -0.5,
+							"tint": "d9c08a"
+						},
+						{
+							"piece": "lcplants_haycock_b",
+							"height": 0.55,
+							"yaw": 1.9,
+							"tint": "d9c08a"
+						},
+						{
+							"piece": "lcplants_haycock_b",
+							"height": 0.6,
+							"dx": 0.5,
+							"yaw": 3.8,
+							"tint": "d9c08a"
+						}
+					]
+				}
+			}
 		},
 		"trough": {
 			"_comment": "Drawn by the Meshy kit medieval-rustic-decor (data/props/meshy_kits/medieval-rustic-decor.json): the wooden trough in place of the built one (the user, 2026-10-08: are the imported props in use?): 1.6 long as the built trough was, turned -35 degrees because the model lies cornerwise in its file, so its long side runs along the wall",
