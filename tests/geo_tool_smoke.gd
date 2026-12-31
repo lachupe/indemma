@@ -100,6 +100,7 @@ func run_all() -> void:
 	check_normalise(tool, user_file)
 	check_relax(tool, user_file)
 	check_area_rekey_render(tool)
+	check_reads_the_baked_world()
 	# The journal kept by the test, and its files.
 	var dir := DirAccess.open(journal)
 	if dir != null:
@@ -327,6 +328,33 @@ func check_area_rekey_render(tool: RefCounted) -> void:
 	check(int(unknown["code"]) == GeoTool.REFUSED and "A view is NAME:ROOM:CAMERA" in str(unknown["err"]), "render of a name alone, no spec, is refused: %s" % [unknown["err"]])
 	var bare: Dictionary = GeoTool.new().run(PackedStringArray(["render"]), PackedStringArray())
 	check(int(bare["code"]) == GeoTool.REFUSED and "--view" in str(bare["err"]), "render without a view is refused: %s" % [bare["err"]])
+
+func check_reads_the_baked_world() -> void:
+	var source: String = FileAccess.get_file_as_string("res://tools/geo_tool.gd")
+	check(not source.is_empty() and not "LayoutPipeline" in source and not "laid_live" in source,
+		"geo lays nothing out at load: tools/geo_tool.gd names no LayoutPipeline and has no laid_live()")
+	var map_path: String = real_map_path()
+	if map_path.is_empty():
+		return
+	var tool := GeoTool.new()
+	var stack: Dictionary = GeoTool.stack_for(PackedStringArray())
+	var trouble: String = tool.load_world(map_path, stack["layers"], stack["edited"])
+	check(trouble.is_empty(), "geo loads the shipped world: %s" % trouble)
+	if not trouble.is_empty():
+		return
+	check(tool.catalogue.bake_folder.simplify_path() == BakeFolder.folder().simplify_path() and not tool.catalogue.layout.frames.spaces.is_empty(),
+		"and it is the baked world's layout, no fixture's: %s" % tool.catalogue.bake_folder)
+	var hand: Dictionary = TypedRead.dict_of(JsonFile.read_quiet(MapOverlay.SPACES))
+	var saved: Dictionary = OverlayIO.portable(tool.overlay)
+	for group: String in ["rooms", "spaces"]:
+		var written: Array = TypedRead.dict_of(saved.get(group)).keys()
+		var kept: Dictionary = TypedRead.dict_of(hand.get(group))
+		var taken: Array = written.filter(func(key: Variant) -> bool: return not kept.has(key))
+		check(not kept.is_empty() and not written.is_empty() and taken.is_empty(),
+			"a write from that load holds the hand layer's %s and none of the layers under it: %d written, %d not in the file, first %s" % [group, written.size(), taken.size(), taken.slice(0, 3)])
+	var key: String = str(TypedRead.dict_of(hand.get("rooms")).keys()[0])
+	var answer: Dictionary = tool.query_room(key)
+	check(has_keys(answer, ROOM_KEYS), "query room answers every key from the baked world: %s" % [answer])
 
 func check_render() -> void:
 	var map_path: String = real_map_path()
