@@ -13,6 +13,7 @@ deep_check: "storage/topics/old-kits-1229/census.py on the baked world"
 track: "House kit track"
 landed: "a47be53f51d9 2026-12-30"
 implementers: ["bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "e66ef8fe39bc", "verdict": "land", "source": "<storage>/topics/bugfixing-1230/review-355.md", "landed": "a47be53f51d9 2026-12-30", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2246 — Retire the old wall kits where a kit is chosen: every people and material resolves to house parts, no place falls back to assets/wallkits
@@ -166,3 +167,13 @@ Branch fix/2246-loose-pieces-1230 @ cc2b0bad8ff269ff3c692c78f870634556724bfe (on
 ## Shelf kept; the icon test's red explained
 
 Tip 5dfe525e61fc853c2a5c296b47e36c364a46df05: on the House kit lead's order the two shelf models, their maker and records are as on main; no kit or code names them. portal_icons_smoke is red because it asks for an entrance with the look ruin; the only one, 116704:east, went with FIX.2307 (878a4faaf8) in the release bake bb3aa63757, since the gem of the Fornost ruins is that way's front. Outdated test, no change on screen; correction proposed to the lead.
+
+## Independent review 2026-12-31 · e66ef8fe39bc · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: e66ef8fe39bc
+- verdict: land
+- source: <storage>/topics/bugfixing-1230/review-355.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
