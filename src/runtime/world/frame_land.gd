@@ -90,7 +90,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var norms := PackedVector3Array()
 	var cols := PackedColorArray()
 	var ground: Color = grounds[0] if not grounds.is_empty() else Color(0.42, 0.45, 0.34)
-	var soil := Soil.taken([frame, e["west"], e["north"], wide, deep, per, origin, grounds], (wide + 1) * (deep + 1))
+	var soil := Soil.new(grounds, origin, (wide + 1) * (deep + 1))
 	var bed: Color = ground * BED_SHADE
 	bed.a = 0.5
 	var sheets: Dictionary = {}
@@ -273,7 +273,6 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var water: Dictionary = {}
 	for id: Variant in sheets:
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
-	soil.put_back()
 	var trees := grove_roots(e, per, origin, shown, land, frame, kinds, heights, beside)
 	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE, "trees": trees,
 		"drawn": {"heights": heights, "kinds": kinds, "blocked": blocked, "start": start, "step": Grid.SIZE / per, "wide": wide}}
@@ -1122,35 +1121,18 @@ static func soil_quad(verts: PackedVector3Array, norms: PackedVector3Array, cols
 class Soil:
 	extends RefCounted
 
-	static var _kept: Soil = null
-	static var _lock := Mutex.new()
-	var key: Array = []
-	var grounds: Array = []
-	var origin := Vector3i.ZERO
+	var grounds: Array
+	var origin: Vector3i
 	var noise := FastNoiseLite.new()
 	var colours := PackedColorArray()
 
-	static func taken(wanted: Array, corners: int) -> Soil:
-		_lock.lock()
-		var soil: Soil = _kept
-		_kept = null
-		_lock.unlock()
-		if soil != null and soil.key == wanted:
-			return soil
-		soil = Soil.new()
-		soil.key = wanted.duplicate(true)
-		soil.origin = wanted[-2]
-		soil.grounds = soil.key[-1]
-		soil.noise.seed = SOIL_SEED
-		soil.noise.frequency = SOIL_FREQUENCY
-		soil.colours.resize(corners)
-		soil.colours.fill(Color.TRANSPARENT)
-		return soil
-
-	func put_back() -> void:
-		_lock.lock()
-		_kept = self
-		_lock.unlock()
+	func _init(of: Array, at_origin: Vector3i, corners: int) -> void:
+		grounds = of
+		origin = at_origin
+		noise.seed = SOIL_SEED
+		noise.frequency = SOIL_FREQUENCY
+		colours.resize(corners)
+		colours.fill(Color.TRANSPARENT)
 
 	func corner(index: int, point: Vector3) -> Color:
 		if colours[index].a == 0.0:
