@@ -501,5 +501,8 @@ Two hand rows in data/overlays/gems_hand.json, both built from parts, both facin
 Entrances (hand records, the gem exit tables): 116704 east -> the ruins, side W, an opening, no door. The Old Castle: none from the
 world; inside the ruins instance the Sloping Path 3985 east to the drawbridge 3986 is the instance's own way (its built drawbridge,
 bridges.json `drawbridge`, over 3988 Below the Drawbridge, frame_land.lay_bridge_dikes()); left to the inside job.
+Since 2026-12-31 (MAPEDIT.1829) both rows and the town's stand in new sizes: the castle in the middle of a higher hill further west
+(`LH.6` and the laid ground `GP.2` of land_hand.json, which also holds the dike before its gate), the ruins at half size, the town wider
+to the east. The castle and the ruins name their walls as parts and have no `curtain` and no `ditch`; the sizes and the reasons are in the rows.
 Still open for the inside job: the battlement rule (bake/side_pieces/battlements.py does not exist; m1123 crown pieces unplaced), ruined walls
 and roofless houses inside the ruins instance, the general "hand model never refused" fit rule.

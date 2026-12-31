@@ -2,7 +2,7 @@
 # Lands the current worktree's branch on main: the landing protocol (docs/manual/landing.md) done by one script, compatible
 # with sessions that still land by hand, since both use the same lock, `.git/landing-lock` with its `owner` file.
 #
-#   tools/land.sh --session="RC: name" [--gate | --no-tests] [--defer-bake] [--bake [--bake-resume=DIR [--bake-from=TAG [--bake-manual]]] [--bake-record=FILE] [--bake-first=SHA]] [--owed-preflight=FILE [--rehearsal=warn]]
+#   tools/land.sh --session="RC: name" [--gate | --no-tests] [--defer-bake] [--bake [--bake-resume=DIR [--bake-from=TAG [--bake-manual]]] [--bake-record=FILE] [--bake-first=SHA]] [--owed-preflight=FILE [--checks-probe=warn] [--rehearsal=warn]]
 #                 [--changelog-file=FILE | --changelog=TEXT] [--cleanup]
 #                 [--mmapper=BRANCH] [--wait=MIN] [--queue-wait=MIN] [--after-package=MIN] [--dry-run | --show-tests] [--allow-stale-tools]
 #   tools/land.sh --sha=SHA --name=NAME --session=... [the options above]     (from the shared checkout; FIX.789)
@@ -88,7 +88,7 @@ land_began=$EPOCHSECONDS
 source tools/machine.sh   # the machine's settings: NICE, SCRATCH (TMPDIR), GATE_JOBS (tools/machine.sh)
 
 session="" tests="" full=0 notests=0 allfast=0 gate=0 show=0 wait_min=20 queue_wait_min=120 dry=0
-changelog_text="" changelog_file="" cleanup=0 mmapper_flag="" bake=0 defer_bake=0 allow_stale=0 bake_resume="" bake_from="" bake_manual="" bake_record="" bake_first="" owed="" rehearsal_warn="" retest=0 postpone=""
+changelog_text="" changelog_file="" cleanup=0 mmapper_flag="" bake=0 defer_bake=0 allow_stale=0 bake_resume="" bake_from="" bake_manual="" bake_record="" bake_first="" owed="" checks_warn="" rehearsal_warn="" retest=0 postpone=""
 land_sha="" land_name="" passed=() checkout_behind="" after_package_min=""
 remote="${LAND_REMOTE:-origin}"
 for argument in "$@"; do
@@ -114,6 +114,7 @@ for argument in "$@"; do
     --bake-record=*) bake_record="$(realpath -m "${argument#--bake-record=}")" ;;
     --bake-first=*) bake_first="${argument#--bake-first=}" ;;
     --owed-preflight=*) owed="$(realpath -m "${argument#--owed-preflight=}")" ;;
+    --checks-probe=warn) checks_warn=--checks-probe=warn ;;
     --rehearsal=warn) rehearsal_warn=--rehearsal=warn ;;
     --show-tests) show=1 ;;
     --wait=*) wait_min="${argument#--wait=}" ;;
@@ -134,6 +135,7 @@ done
 [[ -n "$session" ]] || { echo "land.sh: --session=\"<your session's name>\" is required" >&2; exit 5; }
 [[ -z "$bake_resume$bake_from$bake_record" ]] || (( bake )) || { echo "land.sh: --bake-resume, --bake-from and --bake-record go with --bake" >&2; exit 5; }
 [[ -z "$bake_first" ]] || { [[ -n "$bake_resume" ]] && (( gate )); } || { echo "land.sh: --bake-first=SHA goes with --gate and --bake-resume=DIR" >&2; exit 5; }
+[[ -z "$checks_warn" || -n "$owed" ]] || { echo "land.sh: --checks-probe=warn goes with --owed-preflight=FILE" >&2; exit 5; }
 [[ -z "$rehearsal_warn" || -n "$owed" ]] || { echo "land.sh: --rehearsal=warn goes with --owed-preflight=FILE" >&2; exit 5; }
 [[ -z "$bake_manual" || -n "$bake_from" ]] || { echo "land.sh: --bake-manual goes with --bake-resume=DIR --bake-from=TAG" >&2; exit 5; }
 [[ -z "$bake_from" || -n "$bake_resume" ]] || { echo "land.sh: --bake-from=TAG goes with --bake-resume=DIR" >&2; exit 5; }
@@ -722,7 +724,7 @@ run_changed_scripts() {
 run_owed() {
   local map
   map="$(python3 tools/store_paths.py map 2>/dev/null)"
-  tools/preflight.sh "--owed=$owed" "--out=$(dirname "$owed")/preflight-owed" ${map:+"--map=$map"} ${rehearsal_warn:+"$rehearsal_warn"} 8>&- 9>&-
+  tools/preflight.sh "--owed=$owed" "--out=$(dirname "$owed")/preflight-owed" ${map:+"--map=$map"} ${checks_warn:+"$checks_warn"} ${rehearsal_warn:+"$rehearsal_warn"} 8>&- 9>&-
 }
 
 run_tests() {
@@ -877,6 +879,10 @@ for round in 1 2 3; do
     note "the preflight checks the package owes ($(wc -l < "$owed") parts) run before the landing"
     run_owed
     stop_on "$?" "the owed preflight" "the owed preflight checks are red (above); nothing pushed"
+  fi
+  if [[ -f tools/release_check.py ]]; then
+    python3 tools/release_check.py "--base=$base" 8>&- 9>&-
+    stop_on "$?" "the release closure check" "the release closure check failed (above); nothing pushed"
   fi
   if (( dry )); then note "dry run: merged $remote/main and passed $result; stopping before the lock"; exit 0; fi
   wait_store_upload || exit 1

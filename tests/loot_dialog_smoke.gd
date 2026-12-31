@@ -311,6 +311,19 @@ func dialog_alone() -> void:
 	line.take({"state": CommandLine.DONE, "ground": "words", "answer": ["You get a long sword."]})
 	dialog.taking_press.changed.emit()
 	check(dialog.receipt.state == ActionReceipt.DONE and dialog.receipt.text == "You get a long sword.", "a late answer replaces the doubt: %s" % dialog.receipt.text)
+	dialog.show_rows("On the ground", rows)
+	dialog.press_all()
+	var late: CommandLine = CommandLine.of("test", "get all")
+	var left_behind: CommandPress = dialog.taking_press
+	left_behind.lines.append(late)
+	late.take({"state": CommandLine.UNCLEAR})
+	left_behind.changed.emit()
+	dialog.close()
+	dialog.show_rows("On the ground", rows)
+	dialog.visible = true
+	late.take({"state": CommandLine.DONE, "ground": "words", "answer": ["You get a long sword."]})
+	left_behind.changed.emit()
+	check(dialog.receipt.state == ActionReceipt.IDLE, "a late answer is not shown on the list opened again: %s" % dialog.receipt.text)
 	dialog.show_rows("On the ground", [])
 	check(dialog.grab_all.disabled and dialog.note.visible and not dialog.scroll.visible,
 		"nothing listed: Grab all off, a short word that nothing is here, no empty frame")

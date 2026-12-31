@@ -61,6 +61,15 @@ func read() -> void:
 	var down_anchor: Dictionary = down_hole_anchor(patch)
 	down_hole = Rect2() if down_anchor.is_empty() else RoomSpots.hole_rect(down_anchor)
 	down_round = not down_anchor.is_empty() and WayShape.round_hole(down_anchor)
+	if down_anchor.is_empty():
+		down_hole = run_hole(patch)
+
+func run_hole(patch: Dictionary) -> Rect2:
+	if not cuts_down(catalogue, id, patch) or knowledge.vertical_way_hidden(catalogue, id, "down"):
+		return Rect2()
+	var downs: Array[String] = ["down"]
+	var way: Dictionary = TypedRead.dict(TypedRead.dict(RoomAnchors.placed_ways(catalogue, id, downs), "down"), "ground_way")
+	return Rect2() if way.is_empty() else StairRun.floor_hole(catalogue, id, way, knowledge)
 
 func down_hole_anchor(patch: Dictionary) -> Dictionary:
 	if not cuts_down(catalogue, id, patch) or knowledge.vertical_way_hidden(catalogue, id, "down"):
@@ -78,7 +87,7 @@ static func cuts_down(map: MapCatalogue, room: String, patch: Dictionary) -> boo
 
 func stair_hole(patch: Dictionary) -> Rect2:
 	var anchor: Dictionary = down_hole_anchor(patch)
-	return Rect2() if anchor.is_empty() else RoomSpots.hole_rect(anchor)
+	return run_hole(patch) if anchor.is_empty() else RoomSpots.hole_rect(anchor)
 
 static func space_head(map: MapCatalogue, room: String, direction: String) -> bool:
 	var layout: MapLayout = map.layout

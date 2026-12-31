@@ -101,6 +101,7 @@ var _prior_focus: WeakRef = null
 var _state_signals_connected: bool = false
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "SkillIntelWindow"
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
 	set_meta(WindowFrame.ABOVE_BARS, true)
@@ -137,8 +138,6 @@ func _init() -> void:
 
 func _exit_tree() -> void:
 	_prior_focus = null
-	state = null
-	track_state = null
 
 func bind(source: SkillIntelState) -> void:
 	state = source

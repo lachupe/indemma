@@ -256,6 +256,7 @@ func set_status(words: String, tone: StringName = &"text_dim") -> void:
 
 func show_status() -> void:
 	status_label.text = _status_words if _failed == null else _failed.words()
+	HudStyle.say_what_is_cut(status_label)
 	HudStyle.tint(status_label, _status_tone if _failed == null else CommandButton.token_of(_failed))
 
 func send(button: Button, sender: Callable) -> void:

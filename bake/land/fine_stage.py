@@ -303,7 +303,7 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
         with surface_resume.making("fine stamp") as (made, record):
             state = fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised, box, texels, width, rows, detail, settle, flows, solved)
         if resume:
-            resume.save(key, state, parts, reads=reads.data_fingerprint(made), code=record.code())
+            resume.save(key, state, parts, reads=reads.making_fingerprint(made), code=record.code())
             log("  the fine grid: the rooms stamped and the mountains' field kept (%s)" % key[:12])
     else:
         log("  the fine grid: the rooms stamped and the mountains' field read back (%s, the same code and inputs)" % key[:12])

@@ -19,9 +19,9 @@ from bake.room_rules.room_facts import death_kind
 from bake.shared import vocab
 from bake.shared.cave_way_size import way_radius
 from bake.cave_shell.frame_rule import WET_TERRAINS
-from bake.cave_shell import chasms, pits, space, tight_ways, tone, trunk_hollow, ways
+from bake.cave_shell import chasms, isles, pits, space, tight_ways, tone, trunk_hollow, ways
 from bake.side_pieces import shell_rock
-from bake.inputs import room_materials
+from bake.inputs import hillside_spec, room_materials
 from bake.edges.edge_index import edges_by_room, edges_of_rows
 from bake.shared.mapxml import default_map, read_map
 from bake.shared.paths import ROOT
@@ -181,8 +181,8 @@ def side_index(edges_path, ways=None):
 
 
 def spot_ways(place, doc, hidden, index=None):
-    """Set way_spots, passages, hidden_passages, hidden_landings, windows, plain and framed from the way records."""
-    place.hidden_landings = []
+    """Set way_spots, passages, hidden_passages, hidden_landings, stepped, windows, plain and framed from the way records."""
+    place.hidden_landings, place.stepped = [], []
     if doc is None:
         place.way_spots, place.passages, place.hidden_passages, place.windows, place.plain, place.framed = {}, [], {}, [], [], []
         return
@@ -213,7 +213,9 @@ def spot_ways(place, doc, hidden, index=None):
             place.hidden_landings.append(passage)
         else:
             place.passages.append(passage)
-    place.hidden_passages.update(hidden_flights(place, doc, hidden, records.flight_run))
+    flights = hidden_flights(place, doc, hidden, records.flight_run)
+    place.hidden_passages.update(flights)
+    place.stepped = [row for (k, d), row in flights.items() if records.ground_way(doc["ends"][k][d])["piece"] == "steps"]
 
 
 def hidden_flights(place, doc, hidden, run_of):
@@ -248,6 +250,7 @@ class Room:
     shape: str = "rect"      # "rect" or "circle"
     ceiling: float = 0.0     # units over the floor; 0: by its kind (mesh.HEIGHT)
     unseen: bool = False     # the ceiling is lost in darkness
+    dark: float = 0.0
     bore: float = 0.0
     bowl: float = 0.0
     passage: float = 0.0
@@ -361,9 +364,13 @@ class Place:
     supports: dict = field(default_factory=dict)
     floor_models: list = field(default_factory=list)
     domes: list = field(default_factory=list)
+    isles: list = field(default_factory=list)
     pits: list = field(default_factory=list)
     drawn: set = field(default_factory=set)
     hidden_landings: list = field(default_factory=list)
+    open_faces: list = field(default_factory=list)
+    under_open: list = field(default_factory=list)
+    stepped: list = field(default_factory=list)
     banks: tuple = ()
 
     def open_over(self, storey):
@@ -782,7 +789,9 @@ def floor_rooms(table, map_path, pilot_path=None) -> set:
     names = read_map(map_path)
     with open(pilot_path or os.path.join(ROOT, "data", "cave_shell_pilot.json"), encoding="utf-8") as handle:
         pilot = json.load(handle)
-    return {k for k, (_frame, room) in owners(table, names, pilot).items() if room.owner in FINISHES}
+    owned = owners(table, names, pilot)
+    shell = {k: {"frame": frame} for k, (frame, room) in owned.items() if room.owner in FINISHES}
+    return set(shell) | {k for held in isles.stood(shell, pilot).values() for k in held}
 
 
 def open_shafts():
@@ -815,14 +824,14 @@ def _edges_of(table, rows):
 def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None) -> dict:
     """{room: Room} of one frame's rows with their kit and owner (who draws them): the owner's form (MasonryRule's, bake/cave_shell/masonry.py: `forms`
     a callable room id -> "natural" | "rough" | "finished" | "built", the store map's record unless given; `chambers` a callable room id ->
-    whether it is hollowed as a chamber, MasonryRule.chamber()'s record), over it the pilot's finishes (a hand's), and the shell's own geometry: a built room holding a cave room's spot, hold_with_the_hall(), a fall's bottom room. The one rule the
+    whether it is hollowed as a chamber, MasonryRule.chamber()'s record), over it the pilot's finishes (a hand's: "built" holds a room to its kit), and the shell's own geometry: a built room holding a cave room's spot, hold_with_the_hall(), a fall's bottom room. The one rule the
     shell (load()) and the frame's land (bake/side_pieces/frame_land.py shelled()) read. `mine`: the table's edges of `rows` in its order, when the
     caller has them (edges_of_rows())."""
     if forms is None or chambers is None:
         from bake.cave_shell import masonry
         forms = forms or masonry.forms(table)
         chambers = chambers or masonry.chambers(table)
-    finish = {k: f for f in FINISHES for k in pilot.get("finish", {}).get(f, [])}
+    finish = {k: f for f in (*FINISHES, "built") for k in pilot.get("finish", {}).get(f, [])}
     shapes = pilot.get("shape", {})
     if mine is None:      # the table's edges of these rows, in the table's order (edges_of_rows() with the caller's index, else ours)
         mine = _edges_of(table, rows)
@@ -1006,7 +1015,7 @@ def run_sources(edges_path, map_path, pilot_path, ways):
     with open(pilot_path) as handle:
         pilot = json.load(handle)
     return {"table": table, "names": names, "pilot": pilot, "art": wall_art(), "forms": masonry.forms(table), "chambers": masonry.chambers(table), "tight": tight_ways.tight_rooms(map_path), "spans": tight_ways.spans(map_path),
-            "shafts": open_shafts(), "ceilings": space.read_ceilings(), "envelopes": space.read_envelopes(),
+            "shafts": open_shafts(), "hills": hillside_spec.read(), "ceilings": space.read_ceilings(), "envelopes": space.read_envelopes(),
             "floor_rows": floor_rows(names), "records": way_records(edges_path, ways), "index": side_index(edges_path, ways),
             "looks": look_skies(edges_path, ways), "bridges": bridges(edges_path, ways),
             "laid": {key: row["floor"] for key, row in room_materials.resolve().items() if row.get("floor")},
@@ -1038,7 +1047,7 @@ def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_sh
            "forms": Strict("forms", {k: run["forms"](k) for k in keys}, keys), "chambers": Strict("chambers", {k: run["chambers"](k) for k in keys}, keys),
            "trunks": table["frames"][frame].get("trunks") or {},
            "tight": {k: run["tight"][k] for k in keys if k in run["tight"]}, "spans": {k: run["spans"][k] for k in keys if k in run["spans"]},
-           "shown": frame in run["shafts"], "ceilings": Strict("ceilings", run["ceilings"], servers),
+           "shown": frame in run["shafts"], "hill": run["hills"].get(frame), "ceilings": Strict("ceilings", run["ceilings"], servers),
            "envelopes": Strict("envelopes", run["envelopes"], servers),
            "floor_rows": [row for row in run["floor_rows"] if floor_room(row) in rows], "records": None, "index": None,
            "files": run["files"], "laid": {k: run["laid"][s] for k, s in zip(keys, servers, strict=True) if s in run["laid"]}}
@@ -1096,7 +1105,7 @@ def load_from(inputs) -> Place:
     """The frame as the shell draws it, from frame_inputs() alone."""
     frame, rows, mine, names, pilot = inputs["frame"], inputs["rows"], inputs["mine"], inputs["names"], inputs["pilot"]
     table = {"doors": inputs["doors"]}
-    rooms = frame_rooms(table, rows, names, pilot, inputs["forms"].__getitem__, inputs["chambers"].__getitem__, mine)
+    rooms = isles.withheld(frame, frame_rooms(table, rows, names, pilot, inputs["forms"].__getitem__, inputs["chambers"].__getitem__, mine), pilot)
     art = inputs["art"]
     for k, room in rooms.items():
         room.tone = pilot.get("tone", {}).get(k, tone.of_text(names[k].get("desc", "") if k in names else ""))
@@ -1162,7 +1171,13 @@ def load_from(inputs) -> Place:
                     place.drawn.add((k, STEP[d]))
     trunk_hollow.dig(place)
     place.domes = space.domes_of(rooms, place.links, pilot.get("domes", {}))
+    hill = hillside_spec.Hillside(inputs["hill"]) if inputs.get("hill") else None
+    place.isles = isles.isles_of(rooms, names, place.links, pilot.get("isles", {}), hill)
+    place.open_faces = isles.opened(rooms, pilot)
+    place.under_open = isles.under_open(rooms, pilot)
+    isles.stand_in(place)
     spot_ways(place, records, hidden, index)
+    isles.unframed(place)
     lines = lines_by_room(place)
     place.pits = pits.pits_of(rooms, lines, {k for k, *_ in place.vertical}, pilot.get("pits", {})) \
         + chasms.chasms_of(rooms, lines, pilot.get("chasms", []))

@@ -5,7 +5,7 @@ const RoofFit = preload("res://tests/roof_fit.gd")
 const TOWER: String = "5588"
 const BEYOND: String = "5581"
 const WAY: String = "5581:south|5588:north"
-const DOORWAY := AABB(Vector3(-1.4, 0.3, -9.0), Vector3(2.8, 2.9, 2.0))
+const DOORWAY := AABB(Vector3(6.6, 0.3, -9.0), Vector3(2.8, 2.9, 2.0))
 
 var failed: bool = false
 
@@ -19,10 +19,10 @@ func run() -> void:
 	print("tower_found_doors_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
-func face(room: String, far: String, dir: String, north: float, covered: bool) -> Dictionary:
+func face(room: String, far: String, dir: String, east: float, north: float, covered: bool) -> Dictionary:
 	return {"room": room, "far": far, "frame": "", "dir": dir, "exit": true, "wall": "kit", "secret": true, "covered": covered,
 		"cover": {"of": "kit", "family": "worked", "kit": "", "reach": [0.15, 0.5]} if covered else null,
-		"window": {"at": [0.0, north], "width": 2.8, "height": 3.4, "depth": 0.5}}
+		"window": {"at": [east, north], "width": 2.8, "height": 3.4, "depth": 0.5}}
 
 func tower() -> MapCatalogue:
 	var map := MapCatalogue.new()
@@ -35,7 +35,7 @@ func tower() -> MapCatalogue:
 	var file := WayRecords.new()
 	file.found = true
 	file.side_rows = {WAY: {"key": WAY, "kind": "door", "states": ["open", "closed"], "drawer": WayObject.DRAWER,
-		"faces": {"a": face(BEYOND, TOWER, "south", -8.0, false), "b": face(TOWER, BEYOND, "north", 8.0, true)}}}
+		"faces": {"a": face(BEYOND, TOWER, "south", -4.0, -8.0, false), "b": face(TOWER, BEYOND, "north", 8.0, 8.0, true)}}}
 	map.set_meta(&"way_records", file)
 	map.set_meta(WayRecords.OURS, true)
 	map.set_meta(BakedEdges.HELD, BakedEdges.new())
@@ -81,7 +81,7 @@ func the_wall_is_whole_until_the_way_is_found() -> void:
 	policy.learn(BEYOND, "south")
 	var rows := rows_over(map)
 	check_eq(in_doorway(rows), 0, "once the way is found nothing of the tower stands in its doorway")
-	for point: Vector3 in [Vector3(-5.0, 2.0, -7.75), Vector3(5.0, 2.0, -7.75), Vector3(0.0, 4.2, -7.75), Vector3(0.0, -1.0, -7.75)]:
+	for point: Vector3 in [Vector3(5.0, 2.0, -7.75), Vector3(11.0, 2.0, -7.75), Vector3(8.0, 4.2, -7.75), Vector3(8.0, -1.0, -7.75)]:
 		check(holds(rows, point), "the wall stands round the doorway at %s" % point)
 	check(HouseKitRoofs.seen_as(map, [TOWER]) != before, "finding the way makes the tower be built again")
 	check_eq(TypedRead.arr(TypedRead.dict(BuildingIndex.tower_bodies(), TOWER), "placements"), whole, "the baked body is left as it was")

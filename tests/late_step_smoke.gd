@@ -13,12 +13,6 @@ var current_turn: int = -1
 func _initialize() -> void:
 	call_deferred("run")
 
-func check(condition: bool, message: String) -> void:
-	checks_run += 1
-	if not condition:
-		failed = true
-		push_error(message)
-
 func street() -> MapCatalogue:
 	var map := MapCatalogue.new()
 	map.index_room({"room_id": "1", "server_id": "701", "name": "Street 1", "map_position_enu": [0, 0, 0],
@@ -107,6 +101,7 @@ func run() -> void:
 		link.late.forced = 0
 		pictures.clear()
 		current_turn = turn
+		app.timing.last_received_ms = -1
 		in_a_frame(step_into(room, "east" if room == "2" else "west"))
 		check(link.late.forced == 0, "step %d: nothing in the client asks for the people while MUME's text is being read" % turn)
 		check(link.late.waiting(), "step %d: the people wait for the next frame" % turn)

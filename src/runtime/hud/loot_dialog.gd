@@ -274,6 +274,7 @@ func close() -> void:
 	_asked.clear()
 	_taking.clear()
 	_left.clear()
+	_doubted = false
 	receipt.clear()
 	closed.emit()
 

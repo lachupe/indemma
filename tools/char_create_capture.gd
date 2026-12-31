@@ -64,7 +64,7 @@ func run() -> void:
 		{"name": "Beric", "race": "man", "sub": "eri", "lvl": "02", "level": 2, "logon": "11 hrs", "area": "Bree", "playing": false},
 		{"name": "Grombald", "race": "dwa", "sub": "fir", "lvl": "00", "level": 0, "logon": "new", "area": "nowhere", "playing": false},
 	]}]])
-	for _frame: int in range(60):
+	for _frame: int in range(600):
 		if app.profile_screen != null and app.profile_screen.preview_body != null and not app.profile_screen.preview_body.find_children("*", "RetargetedBody", true, false).is_empty():
 			break
 		await process_frame

@@ -78,7 +78,7 @@ STUFF_WALL = re.compile(r"\bwalls?\s+(?:made\s+(?:up\s+)?)?of\s+(?:(?:solid|flow
 _PLACE_SEEN = r"(?:shack|hut|cottage|farmhouse|house|barn|building|village|settlement|city|castle|tower|manor|fort)s?"
 _RUIN_SEEN = r"(?:ruined|crumbling|crumbled|tumbled)\s+(?:[a-z-]+\s+){0,2}?" + _PLACE_SEEN
 ELSEWHERE = re.compile(r"\b(?:in\s+the\s+(?:far\s+)?distance|in\s+the\s+distant\s+(?:north|south|east|west)\w*|(?:on|to|below)\s+the\s+horizon|"
-                       r"below\s+you|(?<!not\s)(?<!not\stoo\s)(?<!see\s)far\s+(?:below|away)|beyond\s+(?:this|that)\s+(?:slope|rise|hill|ridge)|"
+                       r"below\s+you|(?<!not\s)(?<!not\stoo\s)(?<!see\s)far\s+(?:below|away)|beyond\s+(?:this|that)\s+(?:" + "|".join(vocab.table("landform_words")["seen_past_words"]) + ")|"
                        r"(?:across|on\s+the\s+other\s+side\s+of)\s+(?:the|a)\s+(?:valley|river|tributary|crevice|chasm|gorge)|"
                        r"(?<!going\s)(?<!goes\s)(?<!travels\s)(?<!extends\s)(?<!continues\s)(?<!stretches\s)(?<!runs\s)(?<!reaches\s)(?<!and\s)(?<!not\s)(?<!not\stoo\s)"
                        r"far\s+(?:to\s+the\s+)?(?:north|south|east|west)\w*\b(?!\s+(?:corner|side|end|part|wall|edge)\b)|"

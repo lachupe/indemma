@@ -65,7 +65,7 @@ static func way_leads_in(map: MapCatalogue, record: Dictionary) -> bool:
 static func shell_plan(map: MapCatalogue, id: StringName) -> String:
 	var record: Dictionary = map.layout.space(id)
 	var path := TypedRead.text(record, "model")
-	return path if shelled(record, TypedRead.text(record, "display")) and HouseKitCrown.is_shell(path) else ""
+	return path if shelled(map.layout, record, TypedRead.text(record, "display")) and HouseKitCrown.is_shell(path) else ""
 
 static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
 	var files := PackedStringArray()
@@ -74,8 +74,8 @@ static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
 		return files
 	var shown: String = str(record.get("display", "portal"))
 	if shown == "miniature":
-		if shelled(record, shown):
-			var shell_path: String = str(record["model"])
+		if shelled(map.layout, record, shown):
+			var shell_path: String = str(record.get("model", ""))
 			if not HouseKitCrown.is_shell(shell_path) and shell_path.begins_with("res://") and ResourceLoader.exists(shell_path):
 				files.append(shell_path)
 		return files
@@ -686,21 +686,7 @@ static func unstretch_by(view: MapRoomView, stretch: Vector2, scale: float = 1.0
 		var patch := child as MultiMeshInstance3D
 		if patch == null or patch.multimesh == null:
 			continue
-		var source: MultiMesh = patch.multimesh
-		var plants := MultiMesh.new()
-		plants.transform_format = source.transform_format
-		plants.use_colors = source.use_colors
-		plants.use_custom_data = source.use_custom_data
-		plants.mesh = source.mesh
-		plants.instance_count = source.instance_count
-		for i: int in range(source.instance_count):
-			var placed: Transform3D = source.get_instance_transform(i)
-			plants.set_instance_transform(i, Transform3D(back * placed.basis, placed.origin))
-			if source.use_colors:
-				plants.set_instance_color(i, source.get_instance_color(i))
-			if source.use_custom_data:
-				plants.set_instance_custom_data(i, source.get_instance_custom_data(i))
-		patch.multimesh = plants
+		BatchPoses.turn(patch, back)
 
 func room_placement(id: String) -> Transform3D:
 	return RectIndex.authored_placement(catalogue.layout, id)
@@ -829,9 +815,23 @@ static func quiet_labels(view: MapRoomView, scale: float) -> void:
 var shell: PortalIcon = null
 const UNDER_SHELL: String = "UnderShell"
 
-static func shelled(space_record: Dictionary, shown_as: String) -> bool:
+static func shelled(layout: MapLayout, space_record: Dictionary, shown_as: String) -> bool:
+	if stood_by_kit(layout, space_record, shown_as):
+		return true
 	var path: String = str(space_record.get("model", ""))
 	return shown_as == "miniature" and not path.is_empty() and path != EntranceModels.BUILT
+
+static func stood_by_kit(layout: MapLayout, space_record: Dictionary, shown_as: String) -> bool:
+	if shown_as != "miniature" or not PortalIcon.named_model(space_record).is_empty() or floors_cover_land(layout, space_record):
+		return false
+	var covered: Array = TypedRead.arr(HouseKitCrown.portal_plan(str(space_record.get("id", ""))), "rooms")
+	var members: Array = space_record.get("members", [])
+	return not members.is_empty() and members.all(func(id: String) -> bool: return covered.has(id))
+
+static func floors_cover_land(layout: MapLayout, space_record: Dictionary) -> bool:
+	var space := StringName(str(space_record.get("id", "")))
+	var parent := StringName(str(space_record.get("parent", MapLayout.WORLD)))
+	return FootRead.stands_on_land(layout, space) and SpaceRead.footprints(layout, parent).values().has(space)
 
 func want_drawn() -> void:
 	var houses := BuildingIndex.standing(catalogue)
@@ -848,7 +848,7 @@ func covered_by_plan(outer: StringName) -> bool:
 	return true
 
 func build_shell() -> void:
-	if not shelled(record, display):
+	if not shelled(catalogue.layout, record, display):
 		return
 	var path: String = str(record.get("model", ""))
 	var layout: MapLayout = catalogue.layout
@@ -859,6 +859,14 @@ func build_shell() -> void:
 	made.space = space
 	add_child(made)
 	made.transform = layout.frame_transform(space).affine_inverse() * RectIndex.footprint_transform(layout, space)
+	if stood_by_kit(layout, record, display):
+		made.kind = str(record.get("icon", record.get("family", "house")))
+		if HouseKitCrown.build_portal(made, str(space)):
+			stand_shell(made)
+		else:
+			remove_child(made)
+			made.free()
+		return
 	if HouseKitCrown.is_shell(path):
 		if made.place_shell(path, window.shell_draft(space) if window != null else null, "Shell"):
 			stand_shell(made)
@@ -1188,7 +1196,7 @@ static func edge_heights(layout: MapLayout, cell: Vector3i, sides: Vector4, targ
 
 static func rim_mesh(heights: PackedFloat32Array) -> ArrayMesh:
 	var plane := ShapeLibrary.make_plane(Vector2.ONE * Grid.SIZE, RIM_STEPS - 1)
-	var arrays: Array = plane.get_mesh_arrays()
+	var arrays: Array = GpuReadback.arrays(plane, 0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var step: float = Grid.SIZE / RIM_STEPS
@@ -1259,7 +1267,7 @@ func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: S
 	for key: String in roofs:
 		var roof: MapRoof = roofs[key]
 		var over: bool = not over_rooms.is_empty() and roof.rooms.any(func(id: String) -> bool: return over_rooms.has(id))
-		var inside: bool = roof.holds(current) or over
+		var inside: bool = over or roof.holds(current) or BuildingIndex.of_one_house(catalogue, current, roof.rooms)
 		WindowRoofs.open_lid(roof, over, inside, see_through, eye, focus, not inside and WindowRoofs.lid_covers(roof, eye, focus))
 		WindowRoofs.follow_turf_walls(window, roof, inside)
 		if window != null:

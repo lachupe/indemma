@@ -22,6 +22,7 @@
   "way_in_walks": "a walked way into a miniature steeper than a walk is a defect",
   "footprint_levels": "a world footprint with no level is a defect",
   "frame_water": "a frame whose water breaks the river rules is a defect",
+  "bridge_water": "a bridge of a frame whose words ask for a stream over land with none: the client would draw its square sheet, a defect; one over a dry ravine is only named",
   "hand_receipts": "a hand line with no receipt is a defect",
   "secret_faces": "a door hidden from one face only whose faces are not laid is a defect",
   "own_walls": "a closed side with kit facts whose stretch a way elsewhere on the line took, or with neither a piece nor a stated reason, is a room without its own wall (FIX.1443): a defect",

@@ -1056,6 +1056,7 @@ func region_leans() -> Dictionary:
 	var regions := PackedStringArray()
 	var tints: Dictionary = {}
 	var by_room: Dictionary[String, String] = {}
+	var by_region: Dictionary[String, String] = {}
 	var named: Dictionary[String, String] = {}
 	var patches: Dictionary = {}
 	var all: Dictionary = window.overlay.regions()
@@ -1066,16 +1067,15 @@ func region_leans() -> Dictionary:
 			continue
 		if not by_room.has(room):
 			var region: String = window.overlay.region_of(catalogue, room)
-			var patch: Dictionary = all.get(region, {})
-			var sameness: String = RegionTint.sameness(patch, region)
-			if sameness.is_empty():
-				by_room[room] = ""
-			else:
-				if not named.has(sameness):
+			if not by_region.has(region):
+				var patch: Dictionary = all.get(region, {})
+				var sameness: String = RegionTint.sameness(patch, region)
+				if not sameness.is_empty() and not named.has(sameness):
 					named[sameness] = region
 					patches[region] = patch
 					tints[region] = RegionTint.factor(patch, region)
-				by_room[room] = named[sameness]
+				by_region[region] = named.get(sameness, "")
+			by_room[room] = by_region[region]
 		regions[at] = by_room[room]
 	region_patches = patches
 	leans["regions"] = regions
@@ -1525,7 +1525,7 @@ static func box() -> Mesh:
 	return lifted(shape)
 
 static func lifted(shape: PrimitiveMesh) -> Mesh:
-	var arrays: Array = shape.get_mesh_arrays()
+	var arrays: Array = GpuReadback.arrays(shape, 0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	for i: int in range(vertices.size()):
 		vertices[i].y += 0.5

@@ -43,8 +43,19 @@ func hall_plan(turn: int = 0) -> Dictionary:
 
 func graded_plan(turn: int = 0) -> Dictionary:
 	var plan := hall_plan(turn)
-	plan["grade"] = Graded.lay(plan, ramp(), openings(), 1.0)
+	plan["grade"] = Graded.lay(plan, ramp(), openings(), 1.0, [], beyond(level_way()))
 	return plan
+
+
+func level_way() -> PackedFloat32Array:
+	var levels := PackedFloat32Array()
+	levels.resize(Graded.kerb_steps(ALONG_51) + 1)
+	levels.fill(ORIGIN)
+	return levels
+
+
+func beyond(way_51: PackedFloat32Array) -> Array[Array]:
+	return [[PackedFloat32Array()], [], [PackedFloat32Array()], [way_51]]
 
 
 func openings() -> Array[Array]:
@@ -96,10 +107,45 @@ func check_sides() -> void:
 	check(heads[1][0] == 3 and heads[1][1] == ALONG_51.x and absf(heads[1][2] - ALONG_51.y) < 0.35, "The passage to 51 has a beam over it")
 	check(heads[1][3] - ORIGIN >= 3.62, "The way to 51 keeps its head room: %.2f" % [heads[1][3] - ORIGIN])
 	var kerbs: Array = plan["grade"]["kerbs"]
-	check(kerbs.size() == 1 and kerbs[0][0] == 3 and kerbs[0][3] <= floor_of(1.6) and absf(kerbs[0][4] - ORIGIN) < 0.05,
-		"Stone closes the step from the ramp up to the way to 51: %s" % [kerbs])
+	check(not kerbs.is_empty(), "Stone closes the step from the ramp up to the way to 51")
+	for kerb: Array in kerbs:
+		var low := Graded.floor_at(ramp(), Graded.at(3, kerb[1], 8.0))
+		check(kerb[0] == 3 and kerb[3] <= low and absf(kerb[3] + kerb[5] - ORIGIN) < 0.05, "The stone stands on the ramp and ends at the floor of 51: %s" % [kerb])
+	check(kerbs.all(func(kerb: Array) -> bool: return kerb[1] >= -4.55), "No stone stands where the ramp has reached the floor of 51: %s" % [kerbs])
 	for post: Array in plan["grade"]["posts"]:
 		check(post[0] == 0 and post[2] <= floor_of(-8.0) and post[2] > floor_of(-8.0) - 0.2, "The west posts stand on the low floor")
+
+
+func check_kerbs_follow_the_floor() -> void:
+	var same := PackedFloat32Array()
+	var under := PackedFloat32Array()
+	var steps := Graded.kerb_steps(ALONG_51)
+	for i: int in steps + 1:
+		var here := Graded.floor_at(ramp(), Graded.at(3, lerpf(ALONG_51.x, ALONG_51.y, float(i) / steps), 8.0))
+		same.append(here)
+		under.append(here - 1.0)
+	var none: Array = Graded.lay(hall_plan(), ramp(), openings(), 1.0, [], beyond(same))["kerbs"]
+	check(none.is_empty(), "Two floors that climb together meet without a kerb: %s" % [none])
+	var kerbs: Array = Graded.lay(hall_plan(), ramp(), openings(), 1.0, [], beyond(under))["kerbs"]
+	check(kerbs.size() == steps, "A floor a step lower is closed along the whole way: %d" % kerbs.size())
+	for kerb: Array in kerbs:
+		for end: int in 2:
+			var here := Graded.floor_at(ramp(), Graded.at(3, kerb[1 + end], 8.0))
+			var top: float = kerb[3 + end] + kerb[5]
+			check(top <= here and top > here - 0.05, "The kerb's top follows the higher floor: %.2f under %.2f" % [top, here])
+
+
+func check_open_side() -> void:
+	var stood_open: Array[int] = [1]
+	var plan := hall_plan()
+	plan["grade"] = Graded.lay(plan, ramp(), openings(), 1.0, stood_open, beyond(level_way()))
+	var whole := graded_plan()
+	for part: String in ["fields", "heads", "crowns", "posts", "plinths", "kerbs"]:
+		var rows: Array = plan["grade"][part]
+		var kept: Array = (whole["grade"][part] as Array).filter(func(row: Array) -> bool: return row[0] != 1 or part == "kerbs")
+		check_eq(str(rows), str(kept), "A side open to a hall below has no stone of its own, the other sides keep theirs: %s" % part)
+	check(not Hall.bears(plan, 1) and Hall.bears(plan, 3), "No vault springs from the open side")
+	check(is_nan(Hall.pier_foot(plan, 1, 4.0)), "No pier stands on the open side")
 
 
 func check_high_passage() -> void:
@@ -157,7 +203,7 @@ func check_mesh() -> void:
 	var free := true
 	for point: Vector3 in points:
 		var west := point.x < -7.0 and point.z > 0.4 and point.z < 6.5
-		var south := point.z > 6.7 and point.x > 2.0 and point.x < 7.0
+		var south := point.y > ORIGIN and point.z > 6.7 and point.x > 2.0 and point.x < 7.0
 		if point.y < ORIGIN + 3.45 and (west or south or (point.x > 7.0 and absf(point.z) < 6.0)):
 			free = false
 	check(free, "No stone stands in the three passages")
@@ -278,6 +324,8 @@ func check_window() -> void:
 func run() -> void:
 	check_piers()
 	check_sides()
+	check_kerbs_follow_the_floor()
+	check_open_side()
 	check_high_passage()
 	check_low_neighbour()
 	check_vault_height()

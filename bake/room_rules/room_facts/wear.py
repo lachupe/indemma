@@ -12,6 +12,9 @@ its own (the plain default kit) states nothing and takes the group's. A room ind
 stay against a group's timber, and no people's timber look is drawn over them. Each room keeps its own roof: the chosen kit stands under the
 room's roof as wall_kits.under_roof() gives it.
 
+A hewn or rock kit is never lent by a building: it casts no ballot in the building's vote, and the rock walls and rock words another room
+lends draw none. A room that would take one that way is read from its own words alone, and one that states no masonry keeps a cave face.
+
 Last, the place: wall_kits.json `places` says which kit stands in for a roofed people's kit in a space and the spaces inside it, the
 nearest space with a row deciding (an empty row keeps the people's kit). A row that names one of `stand_ins` takes that set of kits, one set
 for many places; a set with `open` stands in the rooms under the open sky too (yards, wall walks), and a kit with `rough` takes the rooms of
@@ -88,6 +91,10 @@ def open_kit(kit):
         if roofed == kit:
             return str(bare)
     return kit
+
+
+def rock_kit(kit):
+    return wall_kits.row(open_kit(kit)).get("stone") in ("hewn", "rock")
 
 
 def family_of(w, rid, patch):
@@ -294,9 +301,20 @@ def renewal(w, rid, source, family, kit, wall_look, people):
         return alone
     if not theirs or finish_kit(theirs) or wall_family(theirs) == wall_family(alone[0]) or material_class(house_walls(w, rid)) not in ("", material):
         return alone
-    if "rock" in wall_family(theirs) and re.search("board|timber|log", alone[0]):
+    if re.search("board|timber|log", alone[0]) and ("rock" in wall_family(theirs) or rock_in_building(w, rid)):
         return alone
     return wall_kits.state_form(theirs, state_of(w, rid)), alone[1], alone[2]
+
+
+def rock_in_building(w, rid):
+    return any(built_wall(w, room) and rock_kit(kit_alone(w, room)) for room in building_rooms(w, building_first(w, rid)))
+
+
+def kit_alone(w, rid):
+    patch = w.resolve(rid)
+    family = family_of(w, rid, patch)
+    wears = of(w, rid, patch, family)
+    return renewed_alone(w, rid, wears["from"], family, wears["kit"], wears["look"], wears["culture"])[0]
 
 
 def house_walls(w, rid):
@@ -380,10 +398,8 @@ def building_vote(w, rooms):
     ballots = []
     for room in sorted(rooms, key=lambda r: (not fronts(w, r), by_id(r))):
         patch = w.resolve(room)
-        family = family_of(w, room, patch)
-        wears = of(w, room, patch, family)
-        kit = renewed_alone(w, room, wears["from"], family, wears["kit"], wears["look"], wears["culture"])[0]
-        if kit and built_wall(w, room):
+        kit = kit_alone(w, room)
+        if kit and built_wall(w, room) and not rock_kit(kit):
             ballots.append((room, sound_kit(open_kit(kit)), material_class(own_walls(patch)), bool(state_of(w, room))))
     for heard in ([b for b in ballots if b[2] and not b[3]], [b for b in ballots if not b[3]], ballots):
         if heard:
@@ -396,7 +412,7 @@ def building_vote(w, rooms):
     return "", ""
 
 
-def renewed_alone(w, rid, source, family, kit, wall_look, people):
+def renewed_alone(w, rid, source, family, kit, wall_look, people, lent=True):
     mine = w.resolve(rid)
     own = mine.get("materials") if isinstance(mine.get("materials"), dict) else {}
     house = w.layout.house(rid) or []
@@ -415,6 +431,15 @@ def renewed_alone(w, rid, source, family, kit, wall_look, people):
             materials["walls"] = own["walls"]
             materials["how"] = {**(materials.get("how") or {}), "walls": "stated"}
     told = list(dict.fromkeys((*told, *filter(None, [lender(w, room) for room in told]), *place_words(w, rid))))
+    if not lent:
+        told = [rid]
+        how = dict(materials.get("how") or {})
+        if own.get("walls") in ROCK_WALLS and (own.get("how") or {}).get("walls") != "building":
+            materials["walls"] = own["walls"]
+            materials["how"] = {**how, "walls": (own.get("how") or {}).get("walls", "stated")}
+        elif materials.get("walls") in ROCK_WALLS:
+            del materials["walls"]
+            materials["how"] = {**how, "walls": "building"}
     materials.pop("state", None)
     if state == "ruined" or len(house) <= 1 or all(wall_kits.aged(state_of(w, room)) for room in house):
         materials["state"] = state
@@ -434,6 +459,11 @@ def renewed_alone(w, rid, source, family, kit, wall_look, people):
             own_words = str(w.catalogue.name(rid)), str(w.catalogue.field(rid, "description", ""))
             new = wall_kits.dwarven_room_rock(new, *own_words) or new
         new = wall_kits.state_form(new, state)
+    if lent and rock_kit(new):
+        held = renewed_alone(w, rid, source, family, kit, wall_look, people, lent=False)
+        if rock_kit(held[0]) or "masonry" in mine:
+            return held
+        return wall_kits.natural_face("", "cave"), held[1], held[2]
     return new, wall, desolated
 
 

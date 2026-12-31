@@ -13,7 +13,7 @@ import unittest
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake.surface import surface_bake as sb  # noqa: E402
-from bake.surface.surface_outputs import surface_documents  # noqa: E402
+from bake.surface.surface_outputs import plate_rims, surface_documents  # noqa: E402
 from bake.surface.surface_plates import RIM_BEARINGS  # noqa: E402
 
 
@@ -27,7 +27,7 @@ class BothModesWriteRims(unittest.TestCase):
         C = sb.build_constraints(sb.synthetic(box, [room(str(x), x, 3, 10.0 + 0.3 * x) for x in range(4, 9)], land=10.0), 1, lambda m: None)
         plates = {}
         for mode in ("quick", "release"):
-            doc, _ = surface_documents(C, mode, {})
+            doc, _ = surface_documents(C, mode, {}, plate_rims(C, 1))
             self.assertEqual(doc["mode"], mode)
             blobs = {k: p for k, p in doc["plates"].items() if p.get("kind", "blob") == "blob"}
             self.assertTrue(blobs, "the rooms make blob plates")

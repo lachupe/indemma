@@ -320,11 +320,10 @@ def over_open_plot(layout, frame, plot, storey, sky):
             if key not in hill.ramps:
                 continue
             overlap = gm.rect_intersection(plot, ml.rect_of(layout, room))
-            south, north = overlap.y, gm.rect_end(overlap).y
-            samples = [south, north, *(y for y, _ in hill.ramps[key] if south < y < north)]
-            heights = hill.floor(key, overlap.x, samples)
+            far = gm.rect_end(overlap)
+            heights = hill.floor(key, *hill.turns(key, overlap.x, overlap.y, far.x, far.y))
             base = (storey - hill.storey) * grid.LEVEL_HEIGHT
-            if min(heights) < base + grid.LEVEL_HEIGHT and max(heights) >= base - grid.LEVEL_HEIGHT:
+            if heights.min() < base + grid.LEVEL_HEIGHT and heights.max() >= base - grid.LEVEL_HEIGHT:
                 return True
     return False
 
