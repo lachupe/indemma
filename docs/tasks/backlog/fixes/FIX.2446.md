@@ -51,3 +51,7 @@ Blockers / unverified: none
 ## Note 2026-12-31
 
 31 Dec: prepared, not pushed. An import writes the two files as compress/mode=1 lossy with a plain .ctex (what the player sees today). Proven on the rented machine: the prepared files stay unchanged over two imports. Prepared files: Bugfixing topic folder 1230, w3-murals. Open: store push of pack murals, the data/store.json commit, then store.sh check.
+
+## Note 2026-12-31
+
+31 Dec: the two import files are prepared and proven (<storage>/topics/bugfixing-1230/w3-murals, run fix-tools-small-1231-1231-002701-3292267). The murals pack is not pushed yet on purpose: it changes data/store.json, and the rented machine would then refuse the client bundle's runs. Push on a branch of its own after the bundle's gate.
