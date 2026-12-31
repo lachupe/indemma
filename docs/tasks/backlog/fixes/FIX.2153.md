@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-31
+
+Already cured: d3a74ae3a3 (spurs only at joins the side has) is in main and in fix/bugs-bake-1231; main's bake of 2026-12-30 has an empty past_stretch in side_pieces.bin (red runs of 12-30 had 13-14 sides). Nothing built here.
