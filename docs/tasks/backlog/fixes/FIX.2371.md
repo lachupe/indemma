@@ -75,3 +75,7 @@ Red on main since ba3f8c9c9b (package wide1230, 2026-12-30), let through with th
 ## Note 2026-12-30
 
 test_side_small.py, warm_held_smoke, warm_kinds_smoke and hand_edits_hold_smoke are green (run scratch-bf-check-main-1230-1230-230914-2068675 on main dd87acf460, 2026-12-30). props_smoke is red for two other causes: six retired pieces (fix/props-smoke-released-1230) and FIX.2416.
+
+## Note 2026-12-31
+
+Per test, from logs (no run of my own). Green in fix-bake-reds-1231-1231-063741 (aae3611d2b, in bake-1231), last line OK: test_door_fit, test_fornost_small, test_place_walls, test_side_small. warm_kinds_smoke exit 0 on fix/loose-things-1231 c2d438d0c5. Owed, no run on main 2081f0838b or the bake line: warm_held_smoke (last green main dd87acf460), hand_edits_hold_smoke (last green d9b9629141). Red: props_smoke 26 of 27 woods, cure FIX.2360. Table: storage/topics/bugfixing-1230/d8-findings.md.
