@@ -8,7 +8,6 @@ const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
 const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
-
 var room: MapRoomView
 var catalogue: MapCatalogue
 var overlay: MapOverlay
