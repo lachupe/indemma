@@ -100,8 +100,16 @@
 		"mume:8956755": {"house_words": {"from": "mume:16682965", "walls": "dressed_stone", "walls_quote": "a whitewashed stone-building"}},
 		"mume:4985331": {"house_words": {"from": "mume:4502522", "walls": "brick", "walls_quote": "a large brick building"}},
 		"mume:11583915": {
-			"add": [{"prop": "pottery", "origin": "hand", "evidence": "by hand, MAPEDIT.1584 (the user 2026-12-28: \"this model has to go\"); room text: Jars for herbs and spices line the shelf over a stove."}],
-			"suppress": ["drying_herbs"]
+			"add": [{"prop": "stove@east", "origin": "hand", "evidence": "FEAT.933 by hand: Jars for herbs and spices line the shelf over a stove. The east wall is opposite the only light."}],
+			"suppress": ["drying_herbs", "pottery", "rug", "shelf"],
+			"hand": [
+				{"prop": "pot", "pieces": ["decor_jar_speckled_cream"], "anchor": "wall", "side": "east", "along": 0.378, "off": 0.8, "up": 2.03, "facing": 25, "height": 0.25, "tint": "none", "evidence": "FEAT.933 by hand, MAPEDIT.1584: Jars for herbs and spices line the shelf over a stove."},
+				{"prop": "pot", "pieces": ["decor_jar_speckled_grey"], "anchor": "wall", "side": "east", "along": 0.42, "off": 0.8, "up": 2.03, "facing": 0, "height": 0.21, "tint": "none", "evidence": "FEAT.933 by hand, MAPEDIT.1584: Jars for herbs and spices line the shelf over a stove."},
+				{"prop": "pot", "pieces": ["decor_jar_speckled_grey"], "anchor": "wall", "side": "east", "along": 0.58, "off": 0.8, "up": 2.03, "facing": 15, "height": 0.24, "tint": "none", "evidence": "FEAT.933 by hand, MAPEDIT.1584: Jars for herbs and spices line the shelf over a stove."},
+				{"prop": "pot", "pieces": ["decor_jar_speckled_cream"], "anchor": "wall", "side": "east", "along": 0.622, "off": 0.8, "up": 2.03, "facing": 0, "height": 0.22, "tint": "none", "evidence": "FEAT.933 by hand, MAPEDIT.1584: Jars for herbs and spices line the shelf over a stove."},
+				{"prop": "rug", "pieces": ["vis612_woven_rug_floor"], "anchor": "floor", "at": [-4.8, 2.4], "facing": 90.0, "height": 0.032, "tint": "none", "evidence": "FEAT.933 by hand: Some faded, threadbare rugs cover the floor."},
+				{"prop": "rug", "pieces": ["vis612_woven_rug_floor"], "anchor": "floor", "at": [4.4, -5.3], "facing": 90.0, "height": 0.032, "tint": "none", "evidence": "FEAT.933 by hand: Some faded, threadbare rugs cover the floor."}
+			]
 		},
 		"mume:11894622": {
 			"suppress": ["drying_herbs"]

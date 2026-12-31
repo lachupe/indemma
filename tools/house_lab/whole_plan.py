@@ -7,7 +7,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import NamedTuple
 
-from tools.house_lab import bree_crowns, broken_roof, homes, pasture, pasture_roof, plan, whole_openings
+from tools.house_lab import bree_crowns, broken_roof, homes, pasture, pasture_dress, pasture_roof, plan, whole_openings
 from tools.house_lab import parts as P
 from tools.house_lab.whole_openings import SIDES, WALL, box, on_side
 
@@ -416,6 +416,8 @@ def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way
     front = (ways or kept)[0].side
     whole = not small(form)
     made = laid(room, form, body, front, ways, kept, tall, INSIDE_WINDOW, touch, whole)
+    if "provisions" in form or "meat_rail" in form:
+        pasture_dress.install(made.ground, body, tall, choice(form, "hearth"), choice(form, "provisions"), choice(form, "meat_rail"))
     ground, sides = seated(made.ground, ways)
     lining, wall = group(form, "lining"), group(form, "wall")
     crown = broken_roof.shut({"placements": made.roof + beams(form, body, tall)})

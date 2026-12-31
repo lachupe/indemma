@@ -3446,13 +3446,15 @@
 			"room": "104817 Herder's Lodge (the Northern Anduin Vale)",
 			"pieces": [
 				{
-					"medium": "framed_painting",
+					"medium": "painting",
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
 					"picture": "man-centre-farm-cattle",
+					"also": ["man-centre-rabbits"],
 					"sides": [
-						"any"
+						"east",
+						"west"
 					],
 					"quote": "a few paintings of farm animals attached to the walls"
 				}
