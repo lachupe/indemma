@@ -90,3 +90,7 @@ W13 31 Dec (measured on main's final levels, nothing built): planes step_rivers(
 ## Note 2026-12-31
 
 31 Dec: counted again on main (storage/topics/bugfixing-1230/o5-water/water-state.md); plan in two steps (PLAN.md there), reviewed. Step A (one direction, one level, let-down last) is being built on fix/water-one-level-0101. Step B (wider bank, land follows the river) waits for the user's answer.
+
+## The user's rule for land, banks and rivers, 2026-12-31
+
+The user, 31 Dec 2026, asked whether the walked land should come down together with a lowered river: "In theory, not? Do you mean the banks - then they might raise and there would be a valley for the river. The land in the valley either stays the same or goes down. The banks may do as they like, but not go below water level + epsilon". Reading of it, by the Bugfixing session: storage/topics/bugfixing-1230/o5-water/PLAN.md, last part.
