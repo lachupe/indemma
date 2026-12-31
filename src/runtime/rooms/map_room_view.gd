@@ -244,6 +244,8 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	terrain = BakedRooms.word(catalogue, id, "floor_terrain")
 	indoor = BakedRooms.indoor(catalogue, id)
 	surfaced = catalogue.layout.ground.surfaced(id)
+	if roof_walk == null and FrameLandFile.beach_floor(catalogue.layout, id):
+		set_meta(DrawnGround.WALKED_FLOOR, DrawnGround.beach_height.bind(catalogue.layout, id))
 	if surfaced:
 		Placement.keep_land(self, catalogue.layout)
 	sky = BakedRooms.look_sky(catalogue, id)

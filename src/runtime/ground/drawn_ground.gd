@@ -15,6 +15,13 @@ static func in_room(room: Node, local: Vector3) -> float:
 	var swum: float = swum_level(room, local)
 	return maxf(drawn, swum) if not is_nan(swum) else drawn
 
+static func beach_height(local: Vector3, layout: MapLayout, id: String) -> float:
+	var frame: StringName = layout.frame_of(id)
+	var placed: Transform3D = RectIndex.room_transform(layout, id, frame)
+	var across: Vector3 = placed.basis * local
+	var y: float = FrameLandFile.of(layout.catalogue()).slope_at(frame, layout.rect_of(id).get_center() + Vector2(across.x, -across.z) / Grid.SIZE)
+	return 0.0 if is_nan(y) else (y - placed.origin.y) / placed.basis.get_scale().y
+
 static func drawn_in_room(room: Node, local: Vector3) -> float:
 	if room == null:
 		return 0.0
