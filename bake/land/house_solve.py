@@ -11,6 +11,7 @@ A roof room that leads only down stands over the room under it, as the rules' L-
 from __future__ import annotations
 
 from bake.inputs import hand_layers
+from bake.shared import outer_crowns
 
 
 def stand_over(rooms, held_rooms):
@@ -110,8 +111,22 @@ def without(rows, rooms):
     return {room: row for room, row in rows.items() if room not in rooms} if rooms else rows
 
 
+def stamped_houses(spaces, realised):
+    """These rooms keep their ordinary miniature pass. They leave only after their floors have shaped the land."""
+    held = set()
+    for key, site in outer_crowns.land_plots().items():
+        if key not in spaces:
+            continue
+        space, room = spaces[key], site["room"]
+        if space["rooms"] != {room} or space["front"] != site["front"] or tuple(realised.get(room, ())) != tuple(site["plot"]):
+            raise ValueError(f"{key}: the surveyed miniature or its entrance moved")
+        held.add(room)
+    return held
+
+
 def record(rooms, world_rooms, spaces, realised):
     """heights.json's note of the held rooms, for leave(): the rooms, and the cells they leave once they go (spaces.vacated_cells())."""
+    rooms = set(rooms) | stamped_houses(spaces, realised)
     if not rooms:
         return {}
     from bake.inputs.spaces import vacated_cells
