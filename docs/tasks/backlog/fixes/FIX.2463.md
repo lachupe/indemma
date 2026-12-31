@@ -120,3 +120,7 @@ Branch at 905fdcffb1. The front at 8045 south carries the house wall of balcony 
 - verdict: land
 - source: <storage>/reviews-1230/review-2463-garden-path.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Handover 2026-12-31
+
+fix/2463-garden-path-1231 @ f0d799a23b replaces 06155d8c08. Review: land. In a trial on the bake of 13:34 the branch brings no new faulty side and mends 21; only Rivendell and the path over the Bruinen change. Open: after bake1231b has landed merge main, repeat the trial, cut the first wall record once on that world and list the sides that were faulty before, gate, landing in the next bake. Handover in <storage>/topics/raised-decks-2457/HANDOVER-1231.md.
