@@ -15,7 +15,7 @@ branch: "fix/2457-raised-decks-1231"
 worktree: "mume3d-raised-decks-2457"
 assignment: {"session": "6f05406a-8f1e-50de-9ca7-a08a71901553", "name": "Hause Kit Worker", "machine": "archalpha", "worktree": "mume3d-raised-decks-2457", "branch": "fix/2457-raised-decks-1231", "started": "2026-12-31T05:15:03Z"}
 implementers: ["6f05406a-8f1e-50de-9ca7-a08a71901553", "Hause Kit Worker"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "6d656f5c1f", "verdict": "land", "check": ["raised_deck_smoke"], "source": "<storage>/reviews-1230/review-2457-raised-decks.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "9b90297ea0", "verdict": "land", "check": ["raised_deck_smoke"], "source": "<storage>/reviews-1230/review-2457-raised-decks.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2457 — Rivendell crossing disappears when viewed from the High Garden
@@ -47,6 +47,17 @@ Not MapWindow.levels_drawn: 105228 and 105229 have the storey cell of the rooms 
 - model: Neon
 - day: 2026-12-31
 - sha: 6d656f5c1f
+- verdict: land
+- check: raised_deck_smoke
+- source: <storage>/reviews-1230/review-2457-raised-decks.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-31 · 9b90297ea0 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 9b90297ea0
 - verdict: land
 - check: raised_deck_smoke
 - source: <storage>/reviews-1230/review-2457-raised-decks.md
