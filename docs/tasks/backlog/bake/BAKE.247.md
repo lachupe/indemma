@@ -7,6 +7,8 @@ area: "bake"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+implementers: ["ff77d8ed-d1ad-58d4-92e5-1f90847e2494"]
+review: {"reviewer": "fresh-reviewer-1230", "model": "Claude Opus", "day": "2026-12-30", "sha": "92a259760f", "verdict": "land", "check": ["test_bake_speedups.py"], "source": "<storage>/bake-improve-1230/review/VERDICT-KEPT.md", "topic": {}, "recorded_by": "ff77d8ed-d1ad-58d4-92e5-1f90847e2494"}
 ---
 
 # BAKE.247 — A key refuses an array of objects instead of taking its places in memory
@@ -49,3 +51,14 @@ Blockers / unverified: <explicit, or none>
 ## Finding 2026-12-30
 
 Review of BAKE.241. bake/shared/surface_resume.py canonical() writes an array as its bytes. For an array of objects these bytes are places in memory, so the key differs in every run and the kept result is never read back, without a word. faf7023c9c and db9b02ebb8 cured one value (the word cliffs' names), not the cause. Wanted: canonical() raises on dtype.hasobject and names the part, after a look at which keys hold such an array today; a test for it.
+
+## Independent review 2026-12-30 · 92a259760f · fresh-reviewer-1230
+
+- reviewer: fresh-reviewer-1230
+- model: Claude Opus
+- day: 2026-12-30
+- sha: 92a259760f
+- verdict: land
+- check: test_bake_speedups.py
+- source: <storage>/bake-improve-1230/review/VERDICT-KEPT.md
+- recorded_by: ff77d8ed-d1ad-58d4-92e5-1f90847e2494
