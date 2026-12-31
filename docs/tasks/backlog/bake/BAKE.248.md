@@ -2,7 +2,7 @@
 id: "BAKE.248"
 kind: "bake"
 status: "open"
-priority: "P2"
+priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
@@ -12,28 +12,32 @@ verification: {}
 # BAKE.248 — Land step (5): the side answers and the coarse bodies beside other work, kept states saved in the background, the room constraints built once
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-31, on "the bake alone takes 37 minutes": "How the heck. We implemented a bunch of NUmpy fixes, which got us to like 20."; then "start study on the land step"; then, on the study's proposals and a trial bake: "No trials, do and see how it performs in the next bake."
+Outcome: the land step (5) spends less time on one core, with the same bytes. Four parts, each its own commit so that one can be left out:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+1. `land_sides` (24.8 s) runs beside the work that follows it; its answer is waited for where it is first read.
+2. `coarse_bodies` (23.2 s) runs beside the stamp.
+3. The room planes take the constraints the surface stage built instead of building or reading them a second time (11.2 s), and the 248 MB of inputs are not written and read again where that can be avoided.
+4. Kept states and pieces (stamp 8.0, surface 12.7, pieces about 13.7 s) are saved beside the work; a failed save still fails the step.
+
+With them: clock lines for the stretches that have none (about 32 s of step 5 outside its clocks, 10.9 s in the planes stage, 7.3 s in the fine stage, 22 s of 5h).
+Not in this ticket: the join's passes on a pool, the land pass of 5h in NumPy, any change of what a stage computes.
+Depends on: none. BAKE.200 (two steps at once) is switched on for the same bake.
+Constraints: the world stays byte for byte the same; docs/contracts/bake-rules.md; every pool and every process beside another is sized by `bake/shared/pool_size.py`; the store takes one writer, and with BAKE_STEPS=2 a neighbour step may write too.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The files and pieces of step 5 are the same bytes as before for the same inputs.
+- The next full bake's step 5 log shows the four parts beside other work and its seconds, against 501.7 s and 1,295 processor seconds on 31 December (bake1231b).
+- A part that fails or is stopped beside the main work fails the step with its own message and leaves nothing half written that a resume would trust.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Tests of the touched modules, one new test for each part (same result as in order; a failure beside the work fails the step). Replays of single functions on a kept bake's inputs, no trial bake (the user). Then the next normal bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Study with the timeline, causes and estimates: <storage>/topics/land-step-1231/STUDY.md. Estimated saving of the four parts together: about 55 to 85 s of step 5.
 
 ## Handoff / resume
 
