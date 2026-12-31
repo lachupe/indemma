@@ -74,8 +74,8 @@ class Finish:
     smoothing it takes; `rise` how much its roof rises away from the walls and `lump` how big its lumps are (mesh.roof_field()), `column`
     how deep basalt's columns stand (column_ribs()), `notch` how deep water's lines are cut along its walls (mesh.water_lines()), `slab`
     how high its broken roof's slabs have fallen out (mesh.roof_field()), `block`
-    how many units deep the flat faces of rock cut by tools are set back (blocks.cut()), `climb` how much of its climb the roof of such rock
-    makes (roofs.rise())."""
+    how many units deep the flat faces of rock cut by tools are set back (blocks.cut()), `recess` what share of the light
+    the deepest of them lose (blocks.recessed()), `climb` how much of its climb the roof of such rock makes (roofs.rise())."""
     wander: float
     fine: float
     corner: float
@@ -90,12 +90,13 @@ class Finish:
     notch: float = 0.0
     slab: float = 0.0
     block: float = 0.0
+    recess: float = 0.0
     climb: float = 0.0
 
 
 FINISHES = {"natural": Finish(0.55, 1.10, 0.80, 0.68, 0.44, 1.00, 2.0, 1.00),
             "rough": Finish(0.12, 0.25, 0.30, 0.62, 0.40, 0.25, 0.7, 0.35, block=0.6, climb=1.0),
-            "finished": Finish(0.03, 0.06, 0.12, 0.70, 0.40, 0.05, 0.3, 0.10, block=0.35, climb=0.58),
+            "finished": Finish(0.03, 0.06, 0.12, 0.70, 0.40, 0.05, 0.3, 0.10, block=0.6, recess=0.12, climb=0.58),
             "burrow": Finish(0.30, 0.75, 0.55, 0.70, 0.46, 0.60, 1.6, 1.00, rise=0.2, lump=1.7),
             "tree": Finish(0.35, 0.40, 0.95, 0.66, 0.42, 0.50, 1.8, 1.00, rise=1.6, lump=0.35),
             "columnar": Finish(0.10, 0.12, 0.25, 0.66, 0.42, 0.30, 1.0, 0.15, rise=1.3, lump=0.3, column=0.7),

@@ -147,6 +147,28 @@ class Blocks(unittest.TestCase):
             v = moved(before, after, name)
             self.assertFalse(mesh.in_built(f, v[:, 0], -v[:, 2]).any())
 
+    def test_only_the_recesses_of_tool_cut_rock_lose_light(self):
+        most = field.FINISHES["finished"].recess
+        for p, dark in ((row_of("finished", "finished"), True), (row_of("rough", "rough"), False), (row_of("natural", "natural"), False),
+                        (row_of("finished", "finished", r1=SMOOTH, r2=SMOOTH), False)):
+            f, _before, parts = built(p)
+            v = np.concatenate([parts[name][0] for name in blocks.WALLS])
+            lost = blocks.recessed(f, v[:, 0], v[:, 1], -v[:, 2])
+            self.assertEqual(bool(lost.any()), dark)
+            self.assertLessEqual(float(lost.max()), most + 1e-9)
+            if dark:
+                self.assertGreater(float(lost.max()), most * 0.8)
+                deep = blocks.Blocks(np.stack([v[:, 0], -v[:, 2], v[:, 1]], axis=1)).faces(np.stack([v[:, 0], -v[:, 2], v[:, 1]], axis=1))[1]
+                self.assertLess(float(lost[deep < 0.05].max()), most * 0.05)
+                x, y = np.array([r.centre for r in f.members]).T
+                self.assertFalse(blocks.recessed(f, x, mesh.heights(f, x, y)[1], y).any())
+
+    def test_thin_rock_shows_no_dark_where_it_has_no_recess(self):
+        f, _before, parts = built(row_of("finished", "finished"))
+        v = parts["walls"][0]
+        with mock.patch.object(blocks, "solid", return_value=np.zeros(1)):
+            self.assertFalse(blocks.recessed(f, v[:, 0], v[:, 1], -v[:, 2]).any())
+
     def test_thin_rock_is_not_broken_through(self):
         def hollow(x, y):
             return np.minimum(np.abs(x - 0.0), np.abs(x - 0.5))

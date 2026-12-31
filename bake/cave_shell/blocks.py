@@ -10,6 +10,7 @@ from typing import NamedTuple
 
 import numpy as np
 
+from bake.cave_shell import field as fields
 from bake.cave_shell import mesh, outline, packing, roofs
 from bake.cave_shell.distinct import distinct
 from bake.cave_shell.relief import Blocks, calm, depth_at, roof_strength, strength
@@ -23,6 +24,8 @@ SNAP = 0.3                # share of a point's shortest edge it may move to stan
 FOOT, FOOT_OVER = 0.05, 0.45   # units over the ground where the faces begin, and over which they reach their depth
 SPOT = 0.25               # units from one spot the rock behind the walls is read at to the next
 BEHIND, LOOK = 1.6, 0.2   # units behind a wall its rock is looked at, and between the looks
+WALL_IN = 1.0             # units into the hollow over which a wall's recesses lose their dark (recessed()): a floor's and a roof's middle has none
+WHOLE_ROCK = 0.73         # units of rock left behind a face from which it lies as deep as any (SOLID)
 SOLID = 0.45              # share of the rock behind a wall its faces may take
 PASSES = 5
 TURNS, TURN_GAIN, TURN_FLAT, TURN_LEAST = 4, 0.06, 0.6, 0.01   # rounds of turned_edges(), and what a turned edge must gain and keep
@@ -239,6 +242,26 @@ def held_back(f, at, tri, part, held, on):
                 out = ~np.isin(q, on)
                 np.minimum.at(most, p[out], np.linalg.norm(at[p[out], :2] - at[q[out], :2], axis=1))
     return way, SOLID * most[on]
+
+
+def recessed(f, px, h, py):
+    """What share of its light the rock loses at shell points (their height over the storey's own level): none on the faces farthest out, a
+    finish's Finish.recess on the deepest, less where the rock behind is thin and the faces lie shallower for it; the walls' alone."""
+    out = np.zeros(len(px))
+    dark = np.array([fields.FINISHES[r.form].recess if strength(r) else 0.0 for r in f.members])
+    if f.place.plain_walls or not dark.any():
+        return out
+    on = np.flatnonzero(f(px, py) > -WALL_IN)
+    share = depth_at(f, px[on], py[on], dark)
+    on, share = on[share > 0.0], share[share > 0.0]
+    if not len(on):
+        return out
+    x, y, up = px[on], py[on], h[on] - mesh.heights(f, px[on], py[on])[0]
+    share = share * calm(f, x, y) * np.clip((up - FOOT) / FOOT_OVER, 0.0, 1.0) * np.clip(1.0 + f(x, y) / WALL_IN, 0.0, 1.0)
+    share = share * np.clip(solid(f, x, y, outward(f, x, y)) / WHOLE_ROCK, 0.0, 1.0)
+    at = np.stack([x, y, h[on] + f.storey * mesh.LEVEL], axis=1)
+    out[on] = share * Blocks(at).faces(at)[1]
+    return out
 
 
 class Ceiling(NamedTuple):

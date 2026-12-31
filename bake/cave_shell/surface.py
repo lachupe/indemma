@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.cave_shell import aprons, mesh, pits, tone, trunk_hollow
+from bake.cave_shell import aprons, blocks, mesh, pits, tone, trunk_hollow
 from bake.cave_shell.field import in_blocks
 from bake.shared.noise import value_noise
 
@@ -42,7 +42,7 @@ def shades(f, v):
     if any(r.trunk for r in f.members):
         share = in_wood(f, px, py)
         out = out * (1.0 - share) + wood(f, px, h, py) * share
-    return creased(f, px, h, py, out)
+    return creased(f, px, h, py, out) * (1.0 - blocks.recessed(f, px, h, py))[:, None]
 
 
 def heart_of(f, px, py):
