@@ -1986,7 +1986,7 @@ def flanks_of(keys, owners, recs, home):
             return None, False, None
         uc, w = entrance_gap(g, rec)
         lo, hi, reach = uc - w / 2.0, uc + w / 2.0, max(w, FLANK_REACH * min(1.0, g.L / CELL))
-        tops, own_frame, tallest, built = [0.0, 0.0], False, [None, None], {}
+        tops, own_frame, tallest, laid_beside = [0.0, 0.0], False, [None, None], {}
         for p in [p for j in list(owners) + list(keys) for p in stood.get(j, ())]:
             u = g.uv(p.x, p.y)[0]
             if p.role in CLOSING_OFF:
@@ -2000,10 +2000,10 @@ def flanks_of(keys, owners, recs, home):
                 if grows(p) and (tallest[i] is None or grown_height(p) > grown_height(tallest[i])):
                     tallest[i] = p
                 if p.kind in STRAIGHT_KINDS and not natural(p.kind) and p.role != "small" and p.mesh not in LOOSE_MESHES and p.mesh not in sparse.MESHES and p.lift <= 0:
-                    pair = built.setdefault(p.kind, [None, None])
+                    pair = laid_beside.setdefault(p.kind, [None, None])
                     if pair[i] is None or sum(footed(p)) > sum(footed(pair[i])):
                         pair[i] = p
-        return [round(float(t), 2) for t in tops], own_frame, (g, tallest, built)
+        return [round(float(t), 2) for t in tops], own_frame, (g, tallest, laid_beside)
     return None, False, None
 
 
@@ -2482,9 +2482,9 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
                 if flanks is not None and walls[f] not in ("land",) and not walls[f].startswith("model:"):
                     flanked[f] = flanks
                     framed = framed or own_frame
-                    g_beside, grown, built = tallest
+                    g_beside, grown, laid_beside = tallest
                     kind = walls[f].split(":", 1)[-1]
-                    lower[f] = lower_beside(g_beside, built[kind], face["dir"], lambda p: sum(footed(p))) if kind in built \
+                    lower[f] = lower_beside(g_beside, laid_beside[kind], face["dir"], lambda p: sum(footed(p))) if kind in laid_beside \
                         else lower_beside(g_beside, grown, face["dir"])
         stands = {}
         for f in faces:
