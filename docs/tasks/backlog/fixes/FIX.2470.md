@@ -67,3 +67,7 @@ Implemented: hand line tharbad-house-fills-block-e, warning in street_plot(), te
 Validation: Python tests, ruff and gdlint; 8 of 820 tests fail in this worktree, which lacks the model files; no bake, no Godot run, test_bake_recipe not run
 Next action: gate and bake, then look at the six rooms
 Blockers / unverified: the warning and the picture in the game
+
+## After the review 2026-12-31
+
+Branch fix/walls-tharbad-1231 @ eac84605a5. House ends closed at 11506, 11507, 11515 and 11520 (fill); 11507 north asserted; the empty ring_houses table is gone; an edit of street_plots.json lays only the storeys it touches; tests/test_tharbad_ring_baked.py lays the real ring and checks 11499, 11523, 11527 and 11556; 11578 west becomes a house wall by its words. Correction: 11522 north changes from town wall pieces to its own house wall. Not run: gate, bake, Godot (two smoke tests were changed), test_house_drawers_ratchet.
