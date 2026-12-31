@@ -10,9 +10,11 @@ func _initialize() -> void:
 	run.call_deferred()
 
 func run() -> void:
-	var catalogue := MapCatalogue.new()
+	var rooms: Dictionary = {}
 	for number: int in range(1, ROOMS + 1):
-		catalogue.index_room({"room_id": str(number), "server_id": "", "map_position_enu": [number * 2, 0, 0]})
+		rooms[str(number)] = {"cell": Vector3i(number * 2, 0, 0), "terrain": "CAVERN"}
+	var catalogue: MapCatalogue = made_up_catalogue(rooms)
+	bake_made_up(catalogue)
 	check_files()
 	check_rubble()
 	check_floor(catalogue)

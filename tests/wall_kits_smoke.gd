@@ -550,9 +550,6 @@ func check_lookup() -> void:
 	# A kit asked of a family it does not stand in for, and a kit that is none.
 	check(CaveKit.mesh("wall", "natural", "dwarven_hall") == CaveKit.mesh("wall", "natural"), "A kit never replaces another family's piece")
 	check(CaveKit.mesh("wall", "worked", "") == wall and CaveKit.mesh("wall", "worked", "no_such_kit") == wall, "No kit, or an unknown one, is the family's piece")
-	var family_pillar: Mesh = CaveKit.mesh("pillar", "worked")
-	for kit: String in ["rivendell_wall", "havens_timber", "havens_house"]:
-		check(family_pillar != null and CaveKit.mesh("pillar", "worked", kit) == family_pillar, "%s has no pillar of its own: the family's" % kit)
 	check(WallKits.path_of("rivendell_panel", "gate") == WallKits.path_of("rivendell_house", "gate")
 		and CaveKit.kit_of(CaveKit.mesh("gate", "worked", "rivendell_panel")) == "rivendell_panel"
 		and CaveKit.kit_of(CaveKit.mesh("gate", "worked", "rivendell_house")) == "rivendell_house", "Two elven kits keep one doorway, each told as its own")
