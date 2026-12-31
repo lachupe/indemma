@@ -2517,6 +2517,9 @@
 			"local": {"at": [102.0, -217.0, -2.0], "evidence": "from ways reading R014 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R014 (wrong way today): \"twisting this way and that as it descends\" (implied: down gentle, mume:12718401 east mume:6988293) [from (102, -217) at -9.2 to (102, -217) at -18.4, units over the main floor; Pandora's line: pandora:mume2015:~none:east; no Pandora room; a cell east of mume:2687156]", "origin": "reading", "space": "space:moria", "was": [102.0, -217.0, -2.0]},
 			"note": "from ways reading R014 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:1133092": {
+			"building": false
+		},
 		"mume:11333496": {
 			"local": {"at": [349.0, -33.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [352.0, -18.0, -3.0]}
 		},
