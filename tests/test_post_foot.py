@@ -189,7 +189,7 @@ class PostOverLowerDoorway(unittest.TestCase):
         sk.use({"edges": []})
 
     def laid(self, west=0.0, door=True, wide=1.0, across=False):
-        rooms, edges = tk.house_map("dwarven")
+        rooms, edges = tk.house_map("dwarven_hall")
         low = {"low": dict(tk.room(0, 0, floor=LOW), rect=(west + 0.5, 0.0, west + 0.5 + wide, 1.0))}
         if across:
             low["next"] = dict(tk.room(0, 1, floor=LOW), rect=(west + 0.5, 1.0, west + 2.0, 2.0))
