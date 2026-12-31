@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit New"
 track: "House kit"
 verification: {"visual": "After a bake 102594, 102596, 108508, 113516, 119736 and 116673 show the fence, hedge, rail or thorns the acceptance lists"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_specs_apply tests.test_side_kinds"
 deep_check: "bake and pictures of the six rooms"
+implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
+stage: "in-progress"
+branch: "fix/walls-fornost-1231"
+worktree: "mume3d-hk-fornost"
+assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-fornost", "branch": "fix/walls-fornost-1231", "started": "2026-12-31T13:54:59Z"}
 ---
 
 # MAPEDIT.1832 — Fornost: garden fences, railings and hedges where house walls belong to no building
