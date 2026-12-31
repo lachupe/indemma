@@ -67,6 +67,15 @@ def rubble(made, natural):
              0.22 if natural else 0.075, made.rng.uniform(0.71, 1), (x, z))
 
 
+def shelf(made, natural):
+    if natural:
+        crag(made, stone.clipped(-2, -2, 2, 2, 0.51),
+             [(0, 1, 0), (0.3, 0.96, 0.09), (0.71, 0.86, 0.04), (0.78, 0.96, 0.01), (0.94, 1, 0), (1, 0.92, 0)], 0, 3, 0.06)
+    else:
+        levels = [(0, 2), (0.23, 2), (0.36, 1.9), (2.68, 1.9), (2.77, 2), (2.95, 2), (3, 1.95)]
+        strata(made, [[(x, y, z) for x, z in stone.clipped(-r, -r, r, r, 0.14)[::-1]] for y, r in levels], 0.96)
+
+
 def overhang(made, natural):
     outline = [(-2, -0.55), (-1.62, -0.9), (-1.09, -0.84), (-0.38, -1.02), (0.24, -0.88),
                (1.18, -1.027), (1.8, -0.91), (2, -0.48), (1.89, 0.79), (1.35, 1.027), (0.86, 0.89),
@@ -96,7 +105,7 @@ def main():
         natural = folder == "rock"
         dest = args.out / folder
         dest.mkdir(exist_ok=True, parents=True)
-        for build in (pillar, rubble, overhang if natural else stairs):
+        for build in (pillar, rubble, shelf, overhang if natural else stairs):
             made = ring_parts.Part(build.__name__)
             build(made, natural)
             rows, faces = made.arrays()
