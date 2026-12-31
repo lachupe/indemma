@@ -1062,6 +1062,8 @@
    "ridge": {"is": "along the door", "ours": "long front faces the north way"},
    "view": {"is": "country", "ours": "the west light looks over pasture"},
    "plains": {"is": true, "ours": "pasture grass instead of tilled rows"},
+   "provisions": {"is": "east", "words": "jars for herbs and spices line the shelf over a stove"},
+   "meat_rail": {"is": "west", "words": "haunches of preserved meat hang from the ceiling of this small shack"},
    "door": {"is": "painted", "ours": "a muted green plank door"},
    "shutters": {"is": "", "ours": "no shutters mentioned"},
    "hearth": {"is": "east", "drawn": "stove@east opposite the only light, with one stack above"},
