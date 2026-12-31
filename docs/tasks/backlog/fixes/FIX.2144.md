@@ -11,13 +11,13 @@ topic_plan: "self"
 fast_check: "test_side_compose.py, red first"
 deep_check: "landing gate"
 track: "Bugfixing"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "72c80daff2", "verdict": "land", "check": ["test_side_compose.py", "test_coarse_bodies.py"], "source": "<storage>/topics/bugfixing-1230/review-324.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "handed-over"
 branch: "fix/bugs-bake-1231"
 worktree: "mume3d-bf-words"
 stage_note: "In the bake bundle fix/bugs-bake-1231 @ 4cc8ce6879, gate passed, review LAND; waits for the 13:00 bake of 31 December."
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-words", "branch": "fix/bugs-bake-1231", "started": "2026-12-31T02:29:01Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "b98db4e664", "verdict": "land", "check": ["test_side_compose.py", "test_coarse_bodies.py"], "source": "<storage>/topics/bugfixing-1230/review-333.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2144 — A hedge or wall named as far off is drawn on the room's own side, and 'eastward' is not read as a side
@@ -65,4 +65,15 @@ Blockers / unverified: none
 - verdict: land
 - check: test_side_compose.py, test_coarse_bodies.py
 - source: <storage>/topics/bugfixing-1230/review-324.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-31 · b98db4e664 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: b98db4e664
+- verdict: land
+- check: test_side_compose.py, test_coarse_bodies.py
+- source: <storage>/topics/bugfixing-1230/review-333.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
