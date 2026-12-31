@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-30
+checked: 2026-12-31
 ---
 # Equipment: switching weapons and gear, and the bags it lives in
 
@@ -82,6 +82,33 @@ The web client has no gear swaps. Its help shows one container variable as an ex
 **Worth taking:** the one swap function for rings and cloaks, "already on, do nothing", and scrolls from `all`.
 **Weak in it:** the remembered ring or cloak is wrong after a change by hand or a refused step. Our client reads the worn
 gear (`MMapper.Char.Equipment`), so it need not remember.
+
+## Gear that makes a blow miss
+
+The user, 2026-12-31, "Important combat addition of the later years": "Cloaks that let and tunics (there are a few) that i think
+might produce different messages and let someone avoid being hit. Also spears that keep attacker at bay. But this existed for ages".
+
+**Tunics.** Three are listed as "Confuses attackers", all worn on the body: ebony (anyone), grey (anti-evil), frayed (anti-good).
+MUME's identify on the ebony one: "It confuses attackers and grants a chance of combat elusion." They share one message, in two forms:
+
+    A bulky goblin warrior (x) tries to hit Someone, but his ebony tunic shimmers and shifts him.
+    Your ebony tunic shimmers as a mother eagle fails to hit you.
+
+The opening of a fight can be turned aside too ("tries to engage").
+
+**Cloaks.** No cloak with this effect is in our item data, and no such line in the saved logs. The user named "new cloaks for hit
+evasion" already on 2026-10-15 (FEAT.38). Missing: a cloak's name and one line of its message.
+
+**Spears.** A stabbing weapon (`stweapon`) held in ONE hand may strike first at an attacker with a shorter weapon and make the
+first attack fail. The chance goes by reach: weapon length, then height (help stabbing weapons).
+
+**Already in the client**, checked 2026-12-31 by running the patterns of `CombatLines.cpp` (indemma-libs 9c8d36e) over the user's
+three lines and the saved logs: tunics are a `dodge` with detail `shimmer` (the figure dodges in a silver wash, "Shimmer"),
+keeping at bay is a `parry` ("Kept at bay") or a failed one ("Got through"). The lines not read were wrapped or recoloured by a player's own
+client. The tunic pattern asks for the word tunic, so a cloak's message would not be read.
+
+**For switching gear:** a body or cloak slot can be chosen for elusion, and a spear is a choice for the opening of a fight with
+a shield on, not only for its damage. Neither shows in OB, DB or PB, so a suggestion from numbers alone would miss both.
 
 ## What the client has already
 
