@@ -72,6 +72,9 @@ CHALK = re.compile(r"\b(?:chalk\w*|limestone|white (?:cliffs?|rocks?|bluffs?|ban
 # The words of a sentence that make a wall natural rock (side_facts: a town's or a garden's wall is the boundary layers' business).
 NATURAL_WALL = pattern("rock|rocky|stone|cliffs?|mountains?|mountainside|granite|sheer|crags?|natural|cave|cliffside", group=True)
 
+STUFF_WALL = re.compile(r"\bwalls?\s+(?:made\s+(?:up\s+)?)?of\s+(?:(?:solid|flowing|falling|rushing|roaring|raging|swirling|living|dense|thick|sheer|pure)\s+)*"
+                        r"(?:water|fire|flames?|mist|fog|smoke|ice|trees|thorns?)\b", re.I)
+
 _PLACE_SEEN = r"(?:shack|hut|cottage|farmhouse|house|barn|building|village|settlement|city|castle|tower|manor|fort)s?"
 _RUIN_SEEN = r"(?:ruined|crumbling|crumbled|tumbled)\s+(?:[a-z-]+\s+){0,2}?" + _PLACE_SEEN
 ELSEWHERE = re.compile(r"\b(?:in\s+the\s+(?:far\s+)?distance|in\s+the\s+distant\s+(?:north|south|east|west)\w*|(?:on|to|below)\s+the\s+horizon|"

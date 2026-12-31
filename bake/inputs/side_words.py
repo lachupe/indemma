@@ -23,7 +23,7 @@ def side_sentences(text, side, whole=None, without=None):
 
 
 def near_sentences(text, side):
-    return side_sentences(text, side, without=words.ELSEWHERE)
+    return words.STUFF_WALL.sub("", side_sentences(text, side, without=words.ELSEWHERE))
 
 
 def without_clauses(text, without):
