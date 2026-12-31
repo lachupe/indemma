@@ -55,7 +55,7 @@ The canyons (FEAT.227 round R1; storage-notes canyons/canyon-design-2026-11-12.m
     lf.canyon_sinks(height, land, members=ids, skip=channel, solved=solved, least=least)    # {room id: sink >= 0}
     lf.sink_canyons(height, land, ids, skip, clamp, least)   # room_heights(): sink, clamp (the outside held), sink again
     lf.crossings(land)                   # {room id: [its ways]} of the crossings that dip
-    land_samples.canyon_rim(across, bed, depth, crossing)   # the level a wall stands to (canyon_planes draws it, closed_sides reads it)
+    canyon_rim.canyon_rim(across, bed, depth, crossing)   # the level a wall stands to (canyon_planes draws it, closed_sides reads it)
     lf.canyon_pairs(land, members)       # [(rim, member, depth)] of the walled sides to a room across (the story's rows)
     lf.canyon_rows(pairs, height)        # the story's inequalities keeping each standing canyon wall standing
     lf.canyons_short(height, land, members)   # [(rim | None, member, asked, got)] of walls standing less than their depth
