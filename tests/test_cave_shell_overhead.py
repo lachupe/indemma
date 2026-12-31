@@ -13,7 +13,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import field as F
 from bake.cave_shell import joins as J
-from bake.cave_shell import mesh, overhead
+from bake.cave_shell import mesh, overhead, secrets
 from bake.cave_shell import rooms as R
 from bake.cave_shell.distinct import distinct
 from bake.cave_shell.field import StoreyField
@@ -440,6 +440,28 @@ class Vaults(unittest.TestCase):
                                 lost.append(((x, y), floor, round(float(along), 1), round(float(height), 2), deep))
         self.assertGreater(looks, 0)
         self.assertEqual(lost, [])
+
+
+class PatchEdges(unittest.TestCase):
+    def test_a_patch_has_the_tiles_own_ceiling_at_its_edges(self):
+        for x, y in PLACES:
+            p = place([room(1, x, y), built(2, x, y + 1, storey=0)])
+            p.secrets.append(("1", R.STEP["north"], "north", "2"))
+            p.windows = [("1", "north", {"width": 2.8, "height": 10.0, "depth": 0.5, "at": [0.0, 8.0]}, "2")]
+            tiles = StoreyField(p, 0)
+            patched, box, far, _ = secrets.field_with(p, (("1", "north"),), tiles)
+            looked = 0
+            for edge in sorted(set(range(4)) - set(far)):
+                along = 1 - edge % 2
+                run = np.arange(box[along], box[along + 2], 0.25)
+                held = np.full(len(run), box[edge])
+                px, py = (held, run) if edge % 2 == 0 else (run, held)
+                both = (patched(px, py) < 0) & (tiles(px, py) < 0)
+                looked += int(both.sum())
+                if both.any():
+                    step = np.abs(mesh.heights(patched, px[both], py[both])[1] - mesh.heights(tiles, px[both], py[both])[1])
+                    self.assertLess(float(step.max()), 0.05, (x, y, edge))
+            self.assertGreater(looked, 0)
 
 
 class Sights(unittest.TestCase):
