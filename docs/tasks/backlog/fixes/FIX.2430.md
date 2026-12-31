@@ -1,7 +1,7 @@
 ---
 id: "FIX.2430"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -16,8 +16,8 @@ implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "mume-bc"]
 landed: "579263c466db 2026-12-31"
 landed_work: "b5a4bc435ed5"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "ea87550717", "verdict": "land", "check": ["one_house_cutaway_smoke"], "source": "<storage>/topics/bugfixing-1230/review-337.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "579263c466db 2026-12-31"}
-stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 From 103155 the southern room's dome is off like the other roofs"
+visual_proof: {"landed": "579263c466db 2026-12-31", "scope": "90a0cb36baee51ee3f0f40aa9b72f8d746fde62a9d2e8ce4fdb6f518451098e1", "cameras": ["103155|4849.25:56.02:587.34:0:45.8"], "pictures": ["<keep>/finds/after-pictures/FIX.2430/23a3b7c600f2759bda76e8f85eddca7d927e9273f32aff4486d9f4826ec9ccd6-2026-12-31-own-camera.png", "<keep>/finds/after-pictures/FIX.2430/00aaf2cfa641a1c7c65889c54ea48f1d7e208bd36bc0641a599fdcadafe40cba-2026-12-31-t2430-south.png"], "condition": null, "head": "cf91cbf3ad17567dfcf8eee134f8f8fe5f6df548", "reason": "yes: gaps2/t2430-south.png, the southern room (bottom of frame) has no dome and no ceiling; its dark floor shows inside standing walls, cut away like the other rooms of the place"}
+closed: "2026-12-31"
 ---
 
 # FIX.2430 — Last Bridge Fortress: from the Guardroom the southern room keeps its domed roof while the rest is cut away
@@ -73,3 +73,9 @@ Next action: Bugfixing
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): the southern room is cut off by the bottom edge of the only picture, so its dome or ceiling cannot be judged off; a dark rounded shape at the frame's bottom edge (about x 1100, y 775-800) may be the dome's top
 Missing view: room 103155, the whole southern room south of the Guardroom in frame, seen from the Guardroom camera (heading north, looking down about 46 degrees) moved or panned south
 Capture plan: 5dc0ddb0b55e0377d386f795848e6bb9a24ea1ee77c9311d04398b7052e20559
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.2430/23a3b7c600f2759bda76e8f85eddca7d927e9273f32aff4486d9f4826ec9ccd6-2026-12-31-own-camera.png
+- <keep>/finds/after-pictures/FIX.2430/00aaf2cfa641a1c7c65889c54ea48f1d7e208bd36bc0641a599fdcadafe40cba-2026-12-31-t2430-south.png
