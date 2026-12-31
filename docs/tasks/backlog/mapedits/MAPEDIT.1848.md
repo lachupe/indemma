@@ -46,3 +46,7 @@ Check from north approach and east turn, from west through cargo and from beneat
 ## Note 2026-12-31
 
 Branch mapedit/1848-landing-timber-0101 @ f1f3cbb9c0: casks in 11655 only; bale, rope beam and 4.4 pier fingers do not fit existing models (PROOF-1848.md). Awaiting design review; not for landing.
+
+## Note 2026-12-31
+
+User “Just mame sure the models do NOT look like this plastic pieces. Only if we aim to replace them, then fill a meshy request right away”. Waits on model: prop:tharbad-pipeweed-bale Waits on model: prop:tharbad-rope-head Meshy entries docs/model-requests.md. Keep existing textured piers and casks subject to camera checks. No plastic stand-ins.
