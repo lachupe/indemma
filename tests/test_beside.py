@@ -14,10 +14,14 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import step_folders  # noqa: E402
+from bake import step_folders, world_bake  # noqa: E402
+from bake.land import fine_stage  # noqa: E402
 from bake.shared import beside as beside_step  # noqa: E402
-from bake.shared import code_ran, piece_runner, pool_size, slot_charge, store, surface_resume  # noqa: E402
+from bake.shared import code_ran, piece_runner, pool_size, slot_charge, snapshots, store, surface_resume  # noqa: E402
+from bake.surface import surface_bake  # noqa: E402
+from tests import test_bake_speedups as speedups  # noqa: E402
 from tests import test_step_ran_keys as steps  # noqa: E402
+from tests import test_surface_pieces as surfaces  # noqa: E402
 
 ENTRY = """\
 import os
@@ -326,6 +330,152 @@ class Beside(unittest.TestCase):
         self.assertTrue(os.path.exists(self.path("kept")))
         self.assertIn("no space left", " ".join(self.said))
         self.assertEqual(list(self.beside.running), ["part"])
+
+
+class Kept(unittest.TestCase):
+    """What step 5 keeps for its next run, written while the step goes on: the store is the one it leaves in order, whole or as it was."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = folder.name
+        for patch in (mock.patch.dict(os.environ, {"GODOT_SLOT_DIR": folder.name, pool_size.RECORD_ENV: "", "MUME_CACHE": os.path.join(folder.name, "cache"),
+                                                   "SCRATCH": os.path.join(folder.name, "scratch")}),
+                      mock.patch.object(pool_size, "mem_available_mb", return_value=64000)):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def held(self, path):
+        with contextlib.closing(store.Store(path)) as pieces:
+            return ([tuple(row) for row in pieces.db.execute("SELECT kind, key, hash, value, by FROM piece ORDER BY kind, key")],
+                    [tuple(row) for row in pieces.db.execute("SELECT name, code, seen FROM step ORDER BY name")])
+
+    def surface(self, name, beside, edit=None):
+        """The finished surface's bytes and what the step said, its pieces and its state kept in the store `name`."""
+        said = []
+        with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": os.path.join(self.folder, name)}):
+            inputs = surface_bake.synthetic(surfaces.BOX, surfaces.rooms(edit), land=10.0, rivers=[dict(row) for row in surfaces.RIVERS])
+            built = surface_bake.build(inputs, "release", 1, said.append, resume=surface_resume.StoreKeep(), keep={"store": None}, beside=beside)
+            if beside is not None:
+                beside.settle()
+        return speedups.SurfaceResume.bytes_of(built), said
+
+    def beside(self):
+        beside = beside_step.Beside(lambda _line: None)
+        self.addCleanup(beside.stop)
+        return beside
+
+    def test_the_surface_kept_beside_the_step_is_the_one_kept_in_order(self):
+        ordered, other = os.path.join(self.folder, "ordered"), os.path.join(self.folder, "other")
+        for edit in (None, 0):
+            made, said = self.surface("ordered", None, edit)
+            beside = self.beside()
+            with mock.patch.object(beside, "begin", wraps=beside.begin) as begin, mock.patch.object(surface_resume.StoreKeep, "save", autospec=True, side_effect=surface_resume.StoreKeep.save) as save:
+                self.assertEqual(self.surface("other", beside, edit)[0], made)
+            self.assertEqual([call.args[0] for call in begin.call_args_list], ["land_keep.surface"])
+            save.assert_not_called()
+            self.assertEqual(self.held(other), self.held(ordered))
+            kinds = {row[0] for row in self.held(other)[0]}
+            self.assertLessEqual({"land_keep.surface", "surface_tile", "surface_border", "surface_blade_band"}, kinds)
+            again, said = self.surface("other", self.beside(), edit)
+            self.assertEqual(again, made)
+            self.assertTrue(any("the solved surface read back" in line for line in said), said)
+
+    def test_the_surfaces_writer_writes_nothing_before_it_is_let_go(self):
+        self.surface("other", None)
+        beside, path = self.beside(), os.path.join(self.folder, "other")
+        before = self.held(path)
+        with mock.patch.object(beside, "settle"):
+            self.surface("other", beside, 0)
+        time.sleep(0.3)
+        with contextlib.closing(store.Store(path)) as pieces, pieces.tx() as tx:
+            tx.put("side_ground", "1", {"floor": 1.0}, "side_ground")
+        self.assertEqual([row for row in self.held(path)[0] if row[0] != "side_ground"], before[0])
+        beside.let_go("land_keep.surface")
+        beside.settle()
+        self.assertNotEqual([row for row in self.held(path)[0] if row[0] != "side_ground"], before[0])
+
+    def test_the_pieces_of_a_surface_that_fails_after_them_are_kept(self):
+        self.surface("whole", None)
+        path, whole = os.path.join(self.folder, "failed"), self.held(os.path.join(self.folder, "whole"))
+        for beside in (None, self.beside()):
+            with mock.patch.object(surface_bake, "plate_rims", side_effect=ValueError("no rim")), self.assertRaisesRegex(ValueError, "no rim"):
+                self.surface("failed", beside)
+            rows, steps = self.held(path)
+            self.assertEqual(rows, [row for row in whole[0] if not row[0].startswith("land_keep.")])
+            self.assertEqual([name for name, _code, _seen in steps], [name for name, _code, _seen in whole[1]])
+            os.remove(path)
+
+        def unwritten(*_words):
+            raise OSError("no space left")
+        with mock.patch.object(surface_bake, "plate_rims", side_effect=ValueError("no rim")), \
+                mock.patch.object(surface_bake.surface_pieces.Pieces, "write", unwritten), self.assertRaisesRegex(ValueError, "no rim") as raised:
+            self.surface("failed", None)
+        self.assertIn("no space left", raised.exception.__notes__[0])
+
+    def test_a_writer_killed_midway_leaves_the_store_as_it_was_and_fails_the_step(self):
+        self.surface("other", None)
+        path = os.path.join(self.folder, "other")
+        before, put = self.held(path), store.Tx.put_bytes
+
+        def dies(tx, kind, key, data, by, **more):
+            put(tx, kind, key, data, by, **more)
+            if kind == "surface_border" and os.getpid() != here:
+                os.kill(os.getpid(), signal.SIGKILL)
+        here = os.getpid()
+        with mock.patch.object(store.Tx, "put_bytes", dies), self.assertRaisesRegex(RuntimeError, "land_keep.surface, beside the step, failed: .*code -9"):
+            self.surface("other", self.beside(), 0)
+        self.assertEqual(self.held(path), before)
+        self.assertEqual(self.surface("other", None, 0)[0], self.surface("cold", None, 0)[0])
+
+    def test_the_stamp_kept_beside_the_step_is_the_one_kept_in_order(self):
+        case, left = speedups.StampResume(), []
+        real = fine_stage.fine_stage
+        for name in ("kept_in_order", "kept_beside_1"):
+            folder, beside = os.path.join(self.folder, name), self.beside() if name == "kept_beside_1" else None
+            os.makedirs(folder)
+            with mock.patch.object(fine_stage, "fine_stage", lambda *args, beside=beside: real(*args, beside=beside)):
+                handed = case.run_stage(folder)[:2]
+                if beside is not None:
+                    self.assertEqual(list(beside.running), ["land_keep.stamp"])
+                    beside.settle()
+                hit = case.run_stage(folder)
+            self.assertEqual(hit[:2], handed)
+            self.assertTrue(any("field read back" in line for line in hit[2]))
+            left.append(([*handed[0], handed[1]], self.held(os.path.join(folder, "keep.sqlite"))))
+        (ordered, first), (other, second) = left
+        self.assertEqual(first, second)
+        self.assertEqual([data.replace(b"kept_beside_1", b"kept_in_order") for data in other], ordered)
+
+    def test_a_step_that_fails_after_its_surface_leaves_it_kept(self):
+        path, done = os.path.join(self.folder, "other"), []
+
+        def surface_made(ctx):
+            keep = surface_resume.StoreKeep(store_path=path)
+            surface_resume.kept_beside(ctx.beside, "land_keep.surface", lambda: (time.sleep(0.5), keep.save("k1", {"h": 1}, {}, [], {})), keep.path())
+
+        def fails(ctx):
+            raise done.append(1) or SystemExit("no room for the rock")
+        ctx = mock.Mock(spec=["args", "mark", "beside"])
+        for ends, wanted in ((fails, SystemExit), (lambda _ctx: 3, None)):
+            with mock.patch.object(world_bake, "log"):
+                if wanted:
+                    with self.assertRaises(wanted):
+                        world_bake.run_stages(ctx, [surface_made, ends], None)
+                else:
+                    self.assertEqual(world_bake.run_stages(ctx, [surface_made, ends], None), 3)
+            self.assertIn(("land_keep.surface", "meta"), [row[:2] for row in self.held(path)[0]])
+            os.remove(path)
+        self.assertIsNone(snapshots.ACTIVE)
+
+    def test_a_stage_that_ends_the_step_well_does_not_pass_over_a_failed_write(self):
+        def surface_made(ctx):
+            surface_resume.kept_beside(ctx.beside, "land_keep.surface", lambda: 1 / 0, os.path.join(self.folder, "other"))
+        ctx = mock.Mock(spec=["args", "mark", "beside"])
+        with mock.patch.object(world_bake, "log"):
+            with self.assertRaisesRegex(RuntimeError, "land_keep.surface, beside the step, failed"):
+                world_bake.run_stages(ctx, [surface_made, lambda _ctx: 0], None)
+            self.assertEqual(world_bake.run_stages(ctx, [surface_made, lambda _ctx: 3], None), 3)
 
 
 if __name__ == "__main__":

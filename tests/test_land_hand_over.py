@@ -98,6 +98,16 @@ class HandOver(unittest.TestCase):
             handed = {kind for (kind,) in store.db.execute("SELECT DISTINCT kind FROM piece")}
             self.assertEqual(handed, set(recipe.HANDED_KINDS))
 
+    def test_the_ground_is_put_then_the_surfaces_writer_let_go_then_the_question_asked(self):
+        order, ctx = mock.Mock(), context("--tile-pieces")
+        ctx.beside, ctx.side_ground = order.beside, {"1": {"floor": 2.0}}
+        order.put.side_effect = side_ground.put
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {STORE_ENV: os.path.join(tmp, "pieces.sqlite")}), \
+                mock.patch.object(world_io, "edge_table", return_value={"edges": []}), mock.patch.object(side_ground, "put", order.put):
+            world_bake.ask_land_sides(ctx)
+        self.assertEqual([call[0] for call in order.mock_calls], ["put", "beside.let_go", "beside.start"])
+        order.beside.let_go.assert_called_once_with("land_keep.surface")
+
     def test_equal_inputs_are_one_piece_whichever_objects_they_share(self):
         def inputs(name, water):
             return {"info": {name: 1.5}, "map": [{"id": name, "water_body": water, "rect": (1, 2)}, {"id": "2", "water_body": water}]}

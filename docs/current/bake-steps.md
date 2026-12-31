@@ -430,6 +430,9 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
   step 5's code. When that code changed, the runner asks again before it wakes the step (`bake/step_asks.py`); the same answer leaves the land asleep (BAKE.170).
   It reads the store and committed files alone, so it runs beside the write stage, the sites and the room floors (`beside.Beside`); the
   planes stage waits for it before its own process, whose kept passes are keyed by what stands in the folder.
+- **What the stamp and the surface keep for the next bake is written beside the step** (`surface_resume.kept_beside()`): the stamp while the surface
+  is solved, the surface's pieces and its state once the side plan's ground is put, for the store takes one writer at a time. The planes wait for
+  both. A write that fails fails the step; a step that fails otherwise ends them first; one killed midway leaves the store as it was.
 - **The tiles of the planes stage**: what one reads, what its kept result holds and when it is read back: [below](#the-tiles-of-the-planes-stage).
 - **Traps**: it lays the land by the edge table before the land's answers and by its own side plan. Both leave its folder:
   the release's are 7's, with the answers. `world.json` leaves too (7c writes the final pair), and `corridors.bin` (7p writes it).

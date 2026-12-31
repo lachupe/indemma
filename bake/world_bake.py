@@ -297,6 +297,8 @@ def run_stages(ctx, stages, run):
             if code is not None:
                 if code == 0:
                     ctx.beside.settle()
+                else:
+                    ctx.beside.keep()
                 return code
             name = snapshots.stage_name(stage)
             if run is not None:
@@ -304,6 +306,9 @@ def run_stages(ctx, stages, run):
                 summary = run.stage(ctx, name, time.monotonic() - began)
                 log("  snapshot %s (%.0fs)" % (name, summary["snapshot_seconds"]))
         ctx.beside.settle()
+    except (Exception, SystemExit):
+        ctx.beside.keep()
+        raise
     finally:
         snapshots.ACTIVE = None
         ctx.beside.stop()
@@ -425,13 +430,13 @@ def fine_field_stage(ctx):
               "miniatures": surface_resume.miniatures_of(spaces), "levels": {"rooms": spaces_source.get("levels") or {}, "spaces": spaces_source.get("space_levels") or {}}}
     detail = float(heights.get("detail", 1.0))
     fine, fine_rooms, fine_overlaps, fine_report, fine_extra, for_surface = fine_stage(
-        rooms, height, rooms_height, surface, water, in_spaces, spaces_source.get("realised", {}), box, texels, width, rows, detail, settle, solve["flows"], solved)
+        rooms, height, rooms_height, surface, water, in_spaces, spaces_source.get("realised", {}), box, texels, width, rows, detail, settle, solve["flows"], solved, beside=ctx.beside)
     clock.lap("fine_stage (stamp)")
     solved["land_extras"] = coarse_ridges(ctx, land_extras)
     clock.lap("coarse_bodies waited for")
     if for_surface is not None:
         fine_extra["surface"] = surface_stage(solved, rooms, for_surface["specs"], fine_rooms, fine_extra["fixed"], for_surface["deathtraps"], spaces_source.get("realised", {}),
-                                              in_spaces, for_surface["coarse"], water, box, texels, fine, detail)
+                                              in_spaces, for_surface["coarse"], water, box, texels, fine, detail, beside=ctx.beside)
         fine = fine_extra["surface"]["fine"]
     fine_report["aloft_decks_raised"] = aloft_deck.settle(fine_extra["fixed"], rooms, fine_rooms, fine, box)
     log("  the fine grid: %d rooms stamped, %d overlaps (%.0fs)" % (fine_report["rooms"], len(fine_overlaps), time.time() - started)); clock.lap("surface")  # noqa: E702
@@ -585,7 +590,8 @@ def ask_land_sides(ctx):
     """Release step 5's side plan: the ground and the coarse marks put for it and for step 7's, then the question what the land takes of the plan
     (bake/side_pieces/land_sides.py), whose code is not the land's own (step_record.asked()). No kind it reads is written after it. It reads the store
     and committed files alone and writes only its answer, which the join reads: it runs beside the write stage, the sites and the room floors, and
-    planes_stage() waits for it before its process, whose kept passes are keyed by what stands in the folder."""
+    planes_stage() waits for it before its process, whose kept passes are keyed by what stands in the folder. The kept surface is written after the put: the store takes one
+    writer at a time, and the question waits for the put."""
     from bake.shared import step_record, world_io
     from bake.shared.store import Store
     ctx.coarse_marks = coarse_bodies.marks_of(world_io.edge_table(os.path.join(ctx.args.out, world_io.EDGES))["edges"])
@@ -594,6 +600,7 @@ def ask_land_sides(ctx):
         ctx.ground_changed = side_ground.put(store, ctx.side_ground, ctx.coarse_marks)["changed"]
     finally:
         store.close()
+    ctx.beside.let_go("land_keep.surface")
     sys.stdout.flush()
     sys.stderr.flush()
     ctx.beside.start("land_sides", lambda **more: subprocess.Popen(
