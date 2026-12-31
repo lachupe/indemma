@@ -1,0 +1,6 @@
+@hour 12.5
+warmup:1482:orbit:0:1.1:120
+MAPEDIT_1784__1482-player:1482:pose:1040:8.73:797:200.7:21.1
+MAPEDIT_1784__1482-overview:1482:orbit:0:1.1:120
+MAPEDIT_1794__2051-player:2051:pose:1462.22:22:837.45:197:37.8
+MAPEDIT_1794__2051-overview:2051:orbit:0:1.1:120
