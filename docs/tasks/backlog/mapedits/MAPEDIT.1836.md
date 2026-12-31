@@ -6,55 +6,39 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "the named rooms look as the acceptance says in pictures taken after the bake"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_cave_shell tests.test_cave_tunnels tests.test_edges_kits tests.test_wall_wear"
+deep_check: "the edge rule over the whole map, read-only, old records against new"
 ---
 
 # MAPEDIT.1836 — Sewers of Tharbad: a roof and walls for the Catacombs, the mould tunnel, the bridge's chasm, one wall lining
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
-
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+Request: the user, 2026-12-31, on the review of the sewers' walls: "What stands out: / Ow, seems like all f this needs fixing".
+Rooms / stable keys: the Catacombs 11641 to 11652; the long, low-roofed tunnel 11618 and 11621; the rope bridge 11691; the smugglers' rooms
+11653 to 11657, 11662, 11665, 11666; the corridors 11681 and 11701.
+Expected result: the Catacombs are a roofed, walled hall under the city; the mould is seen in its tunnel; the rope bridge crosses a drop;
+the wall of a room is lined in one stone.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- The twelve Catacombs have a stone ceiling and walls on every closed side, and no sky, rain, reeds or bushes; their water and pillars stay.
+- The Catacombs and the smugglers' rooms wear the same grey stone as before; nothing there turns to brick.
+- 11618 and 11621 show the green-grey mould of their words; the rock tunnel 11606 beside them stays rock.
+- 11691 hangs over a chasm, not over a floor.
+- A wall whose record names one room is lined on its back as the room behind it is.
+- Every way that could be walked before can be walked after; no wall outside the sewers changes.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+Capture rooms: 11642 (whole room and up), 11618, 11621, 11691, 11653, 11701. After the bake.
+Before it: the edge rule run read-only over the whole map, old records against new (75465 before and after, none added or lost).
 
 ## Edit and acceptance
 
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
-
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
-
-## Result and handoff
-
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
-
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+Fact and owner: hand rows through `tools/place_by_hand/mapedit-20261231-tharbad-sewers.json`; `data/props/bridges.json` `under`;
+`data/props/wall_kits.json` `keeps_to_room`; the lining rule `bake/edges/kit_face.py` `kit_behind()`.
+Batch: with MAPEDIT.1837, branch mapedit/sewer-review-1231, for the bake after bake1231b. May also settle the missing doorway walls of FIX.2352
+in the Catacombs.
