@@ -6,8 +6,11 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit"
+verification: {"visual": "Four houses match their words and sites with working doors and no competing shells. Check the sixteen offline proposals separately."}
+topic_plan: "self"
+fast_check: "tests/test_whole_houses.py, tests/test_whole_size.py, tests/test_old_kit_list.py and new focused tests"
+deep_check: "Whole house smoke and post-bake views for both sides of each arrival"
 ---
 
 # FEAT.930 — Install the four existing homes from the twenty-home trial and survey sixteen outdoor conversions
