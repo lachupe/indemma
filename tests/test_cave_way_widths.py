@@ -172,8 +172,15 @@ class WideHalls(unittest.TestCase):
         for owner in ("natural", "rough", "finished"):
             wide, plain = (sized(1, 10.0, 1.0, owner, chamber=True, wide=wide) for wide in ("h", ""))
             _round, _x, _y, across, along, _corner = StoreyField(place([wide]), 0).shape(wide)
-            self.assertEqual((across, along), (wide.half[0] - fields.WAY_ROOM_IN, wide.half[1] - fields.WAY_ROOM_IN), owner)
+            self.assertEqual((across, along), (wide.half[0] - fields.HALL_IN, wide.half[1] - fields.HALL_IN), owner)
             self.assertLess(min(StoreyField(place([plain]), 0).shape(plain)[3:5]), across, owner)
+
+    def test_a_wide_room_leaves_thicker_rock_toward_a_room_of_another_hall_only(self):
+        r = sized(1, 10.0, 1.0, chamber=True, wide="h")
+        beside = [sized(2, 11.0, 1.0, chamber=True, wide="h"), sized(3, 9.0, 1.0)]
+        x0, y0, x1, y1 = fields.hall_box(r, [r, *beside])
+        self.assertEqual((x0 - 160.0, 176.0 - x1), (fields.HALL_ROCK, fields.HALL_IN))
+        self.assertEqual((y0 - 152.0, 168.0 - y1), (fields.HALL_IN, fields.HALL_IN))
 
     def test_only_two_rooms_of_one_hall_share_a_halls_way(self):
         plain = [sized(k, 9.0 + k, 1.0, chamber=True) for k in (1, 2)]

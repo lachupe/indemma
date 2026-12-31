@@ -1,0 +1,30 @@
+{
+ "name": "cavern-111384",
+ "who": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\"",
+ "rooms": [
+  {
+   "room": "map:111384",
+   "frame": "space:whispering-grotto",
+   "at": [
+    589.5,
+    -78.5,
+    0.0
+   ],
+   "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": Whispering Grotto grown to 2 x 2 cells: its words make it about 30 m wide (FEAT.925)",
+   "size": [
+    2,
+    2
+   ]
+  },
+  {
+   "room": "map:111388",
+   "frame": "space:whispering-grotto",
+   "at": [
+    589.0,
+    -77.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": moved out of the way of 111384, its direction from every room kept"
+  }
+ ]
+}

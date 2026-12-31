@@ -102,6 +102,8 @@ WAY_CHAMBERS = 4.0              # radius of a way between two natural chambers
 MELT_WIDE = 3.5
 HALL_WAY = 6.0
 HALL_POST = 2.0
+HALL_IN = 0.5
+HALL_ROCK = 1.5
 BLOCK_RADIUS = 5.5              # the hollow at the middle of four rooms joined all round
 RIB_HALF = 0.8                  # half a rock rib's thickness
 WAY_ROOM_IN = 0.5      # units a room with a way up or down keeps its hollow in from its sides
@@ -611,6 +613,17 @@ def hall_way(ra, rb):
     side = R.shared_side(ra, rb)
     along = max(side[2] - side[0], side[3] - side[1]) if side else 0.0
     return min(HALL_WAY, along / 2.0 - HALL_POST)
+
+
+def hall_box(r, members):
+    keeps = [HALL_IN] * 4
+    for other in members:
+        side = None if other is r or one_hall(r, other) else R.shared_side(r, other)
+        if side:
+            across = 0 if side[0] == side[2] else 1
+            keeps[across if side[across] < r.centre[across] else across + 2] = HALL_ROCK
+    (cx, cy), (hx, hy) = r.centre, r.half
+    return cx - hx + keeps[0], cy - hy + keeps[1], cx + hx - keeps[2], cy + hy - keeps[3]
 
 
 def link_radius(ra, rb):
@@ -1288,9 +1301,12 @@ class StoreyField:
         wide = hx - END_MARGIN * (1 - share) if hx > hy * 1.2 else hx * share * grow
         tall = hy - END_MARGIN * (1 - share) if hy > hx * 1.2 else hy * share * grow
         wide, tall = max(wide, across), max(tall, across)
-        if r.wide or (holds_its_ways(r) and r.id in self.way_rooms):
+        if holds_its_ways(r) and r.id in self.way_rooms:
             wide, tall = max(wide, hx - WAY_ROOM_IN), max(tall, hy - WAY_ROOM_IN)
             across = min(wide, tall)
+        elif r.wide:
+            x0, y0, x1, y1 = hall_box(r, self.members)
+            return False, (x0 + x1) / 2.0, (y0 + y1) / 2.0, (x1 - x0) / 2.0, (y1 - y0) / 2.0, min(x1 - x0, y1 - y0) / 2.0 * f.corner
         return False, cx + ox, cy + oy, wide, tall, across * f.corner
 
     def vast(self, x, y, fade):

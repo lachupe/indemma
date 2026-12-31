@@ -20,6 +20,7 @@
     "mume:9303652"
    ],
    "roof": 15,
+   "wide": true,
    "evidence": "16511 A Great Cavern: \"gargantuan cavern\"; 16511 A Great Cavern: \"from one side the other side seems non-existent\""
   },
   "cave21942": {
@@ -30,6 +31,14 @@
    "roof": 11,
    "wide": true,
    "evidence": "21942 A Natural Cavern: \"cupola-shaped ceiling that recedes into darkness\"; 21942 A Natural Cavern: \"airy and spacious\""
+  },
+  "cave118324": {
+   "frame": "space:abandoned-mine-workings",
+   "rooms": [
+    "mume:9192676"
+   ],
+   "wide": true,
+   "evidence": "118324 Abandoned Mine Workings: \"Bulky pillars of sandstone\"; 118324 Abandoned Mine Workings: \"large, square chamber\""
   },
   "cave103966": {
    "frame": "space:an-underground-beach",
@@ -45,6 +54,7 @@
     "mume:6384190"
    ],
    "roof": 9,
+   "wide": true,
    "evidence": "123133 Abandoned Cavern: \"an enormous stalactite hangs like a frozen teardrop\"; 123133 Abandoned Cavern: \"The vast chamber\""
   },
   "cave117193": {
@@ -53,6 +63,7 @@
     "mume:12470777"
    ],
    "roof": 8,
+   "wide": true,
    "evidence": "117193 Behind a Waterfall: \"large cavern\""
   },
   "cave2093": {
@@ -62,6 +73,14 @@
    ],
    "roof": 10,
    "evidence": "2093 A Waterfall: \"From somewhere in the darkness above, a waterfall comes down\"; 2093 A Waterfall: \"You are inside a cavern\""
+  },
+  "cave119472": {
+   "frame": "space:broad-cave",
+   "rooms": [
+    "mume:293247"
+   ],
+   "wide": true,
+   "evidence": "119472 Broad Cave: \"extends for dozens of yards in every direction\""
   },
   "cave7729": {
    "frame": "space:cavern-in-the-grey-mountains",
@@ -79,6 +98,14 @@
    ],
    "wide": true,
    "evidence": "113382 Elongated Cavern with a Small Pool: \"None of the stalactites on the ceiling hang low enough be a danger\"; 113383 Narrowing Cavern: \"The hole is both too high\"; 113383 Narrowing Cavern: \"too far from any nearby walls\""
+  },
+  "cave118451": {
+   "frame": "space:damp-cave",
+   "rooms": [
+    "mume:15487208"
+   ],
+   "wide": true,
+   "evidence": "118451 Natural Cavern: \"high ceiling\"; 118451 Natural Cavern: \"a sizable natural cavern\""
   },
   "cave116201": {
    "frame": "space:damp-ledge",
@@ -164,6 +191,22 @@
    "roof": 10,
    "evidence": "119965 Enormous Shale Cavern: \"A huge cavern\""
   },
+  "cave16516": {
+   "frame": "space:descending-into-the-depths",
+   "rooms": [
+    "mume:11425064"
+   ],
+   "wide": true,
+   "evidence": "16516 Volcanic Cavern: \"formed a cavernous hole\""
+  },
+  "cave16520": {
+   "frame": "space:descending-into-the-depths",
+   "rooms": [
+    "mume:729359"
+   ],
+   "wide": true,
+   "evidence": "16520 Descending into the Depths: \"entrance crack above is too high to let in any illumination\"; 16520 Descending into the Depths: \"appears to stretch for miles across\""
+  },
   "cave116211": {
    "frame": "space:dol-guldur",
    "rooms": [
@@ -203,12 +246,21 @@
    "wide": true,
    "evidence": "115887 Open Cavern: \"The roof of the cavern is high\"; 115888 Open Cavern: \"huge stalactites hanging from the ceiling\"; 115888 Open Cavern: \"large, open cavern\"; 115889 Corner of a Cavern: \"ceiling of the cavern slopes down to this corner\"; 115890 Dark Open Cavern: \"The cavern here is huge\"; 115890 Dark Open Cavern: \"huge and wide open\"; 115897 Dark Cavern: \"Stalactites hang down low, some almost t"
   },
+  "cave115826": {
+   "frame": "space:dol-guldur",
+   "rooms": [
+    "mume:11688731"
+   ],
+   "wide": true,
+   "evidence": "115826 Vast Basalt Cavern: \"The ceiling is high\"; 115826 Vast Basalt Cavern: \"The cavern is vast and spacious.\""
+  },
   "cave115866": {
    "frame": "space:dol-guldur",
    "rooms": [
     "mume:16303900"
    ],
    "roof": "unseen",
+   "wide": true,
    "evidence": "115866 Vast Dark Cavern: \"They disappear into the impenetrable darkness above.\"; 115866 Vast Dark Cavern: \"this huge cavern\""
   },
   "cave115787": {
@@ -229,6 +281,7 @@
     "mume:12193914"
    ],
    "roof": "unseen",
+   "wide": true,
    "evidence": "115911 Black Cavern: \"disappearing into the darkness above\"; 115912 Dark Echoing Chamber: \"the walls extend upward out of sight\"; 115912 Dark Echoing Chamber: \"A large cavern opens into the darkness\""
   },
   "cave115848": {
@@ -244,6 +297,23 @@
    "wide": true,
    "evidence": "115848 Basalt Lair: \"disappear into the vast darkness toward the ceiling above\"; 115848 Basalt Lair: \"a vast cavern where the hive dwells\"; 115851 Depths of a Basalt Lair: \"the vast cavern\"; 115851 Depths of a Basalt Lair: \"Deep within the vast cavern\""
   },
+  "cave115830": {
+   "frame": "space:dol-guldur",
+   "rooms": [
+    "mume:7718245"
+   ],
+   "wide": true,
+   "evidence": "115830 Vast Basalt Cavern: \"disappears out of sight, into the darkness above\"; 115830 Vast Basalt Cavern: \"The ceiling of this cavern disappears out of sight\""
+  },
+  "cave115797": {
+   "frame": "space:dol-guldur",
+   "rooms": [
+    "mume:15816042",
+    "mume:713201"
+   ],
+   "wide": true,
+   "evidence": "115797 Wide Open Cavern: \"some thirty feet overhead\"; 115797 Wide Open Cavern: \"large, vast cavern\"; 115799 Wide Cavern Opening: \"vast and huge\""
+  },
   "cave115686": {
    "frame": "space:dol-guldur",
    "rooms": [
@@ -251,6 +321,14 @@
    ],
    "roof": 14,
    "evidence": "115686 Variegated Cavern: \"this huge cavern\""
+  },
+  "cave116244": {
+   "frame": "space:dol-guldur",
+   "rooms": [
+    "mume:14396335"
+   ],
+   "wide": true,
+   "evidence": "116244 Precarious, Glistening Grotto: \"towards the roof far above\"; 116244 Precarious, Glistening Grotto: \"large limestone grotto\""
   },
   "cave115467": {
    "frame": "space:dol-guldur-2",
@@ -268,6 +346,7 @@
     "mm:112050"
    ],
    "roof": 8,
+   "wide": true,
    "evidence": "112050 Under the Mountains: \"this cavern drowned in darkness\""
   },
   "cave60213": {
@@ -277,7 +356,25 @@
     "mume:14819651"
    ],
    "roof": 12,
+   "wide": true,
    "evidence": "60213 A Dislocated Cavern: \"make the way through the cavern\"; 60214 A Huge Dislocated Cavern: \"impressive white pillars\"; 60214 A Huge Dislocated Cavern: \"huge cavern\""
+  },
+  "cave112399": {
+   "frame": "space:emyn-foul-swamp",
+   "rooms": [
+    "mm:112399"
+   ],
+   "wide": true,
+   "evidence": "112399 Muggy Cavern: \"so high and dark that it is impossible to see the ceiling\"; 112399 Muggy Cavern: \"broadens into a massive cavern\""
+  },
+  "cave111477": {
+   "frame": "space:emyn-spider-deeps",
+   "rooms": [
+    "mume:14330645",
+    "mume:935059"
+   ],
+   "wide": true,
+   "evidence": "111477 Vast, Webbed Cavern: \"soaring dozens of yards above the rocky floor\"; 111477 Vast, Webbed Cavern: \"An enormous chamber\""
   },
   "cave105915": {
    "frame": "space:entry-cave",
@@ -287,6 +384,14 @@
    "wide": true,
    "evidence": "105915 Fountain Square inside the Stone: \"A wide chamber has been skilfully carved to the stone\""
   },
+  "cave107351": {
+   "frame": "space:giant-webbed-cavern-107351",
+   "rooms": [
+    "mume:15850118"
+   ],
+   "wide": true,
+   "evidence": "107351 Giant, Webbed Cavern: \"Below the cavern dome\"; 107351 Giant, Webbed Cavern: \"Giant, Webbed Cavern\""
+  },
   "cave552": {
    "frame": "space:gloomy-cave",
    "rooms": [
@@ -294,6 +399,14 @@
    ],
    "roof": 8,
    "evidence": "552 Gloomy Cave: \"Huge stalagmites rise from the cavern floor\"; 552 Gloomy Cave: \"Huge stalagmites rise from the cavern floor, forming a maze of pillars.\""
+  },
+  "cave9256": {
+   "frame": "space:goblin-town",
+   "rooms": [
+    "mume:7430553"
+   ],
+   "wide": true,
+   "evidence": "9256 Cavern: \"cavernous\"; 9256 Cavern: \"in this cavernous underground\""
   },
   "cave9216": {
    "frame": "space:goblin-town",
@@ -321,6 +434,7 @@
     "mume:7463723"
    ],
    "roof": 9,
+   "wide": true,
    "evidence": "119232 Hall of Ice: \"some crystals of ice hang precariously from the ceiling\"; 119232 Hall of Ice: \"surrounding caverns echoing off the walls\""
   },
   "cave5825": {
@@ -329,6 +443,7 @@
     "mume:3580481"
    ],
    "roof": 8,
+   "wide": true,
    "evidence": "5825 Opened Cavern: \"This large open cavern\""
   },
   "cave5811": {
@@ -345,6 +460,7 @@
     "mume:12729619"
    ],
    "roof": 18,
+   "wide": true,
    "evidence": "116772 Central Dome: \"mammoth spherical hollow\"; 116772 Central Dome: \"A mammoth spherical hollow\""
   },
   "cave115435": {
@@ -353,6 +469,7 @@
     "mume:9315195"
    ],
    "roof": 10,
+   "wide": true,
    "evidence": "115435 Underground Shore: \"large cavern\"; 115435 Underground Shore: \"A huge underground pool of water fills the large cavern.\""
   },
   "cave115406": {
@@ -397,6 +514,7 @@
     "mume:6058954"
    ],
    "roof": 10,
+   "wide": true,
    "evidence": "112674 Rich Mine: \"vast, circular cavern\""
   },
   "cave13369": {
@@ -407,6 +525,25 @@
    "wide": true,
    "evidence": "13369 Metal Works: \"a massive forge embedded into the western wall\"; 13369 Metal Works: \"hollowed out workshop\""
   },
+  "cave107995": {
+   "frame": "space:shady-rocky-cavern",
+   "rooms": [
+    "mume:874560"
+   ],
+   "wide": true,
+   "evidence": "107995 Shady, Rocky Cavern: \"leaving enough space for a stone giant to stand in full height and still be unable to reach anything\"; 107995 Shady, Rocky Cavern: \"there must be tens of yards space between them\""
+  },
+  "cave8147": {
+   "frame": "space:sloping-corridor",
+   "rooms": [
+    "mume:13206174",
+    "mume:16402488",
+    "mume:12554521",
+    "mume:6341363"
+   ],
+   "wide": true,
+   "evidence": "8147 Vast Cavern: \"an enormous cavern\"; 8149 Vast Cavern: \"some great beast has made its lair\""
+  },
   "cave114126": {
    "frame": "space:smelly-cave-4",
    "rooms": [
@@ -415,6 +552,14 @@
    ],
    "wide": true,
    "evidence": "114126 Smelly Cave: \"about forty feet high at the entrance to the east\"; 114128 Smelly Chamber: \"about thirty feet high here\"; 114128 Smelly Chamber: \"there are a lot of rocks and boulders in between moon-pale stalagmites\""
+  },
+  "cave2156": {
+   "frame": "space:temple-ruins",
+   "rooms": [
+    "mume:3512899"
+   ],
+   "wide": true,
+   "evidence": "2156 Cave Hollow: \"its ceiling lost in shadows\"; 2156 Cave Hollow: \"the shape of a huge overturned bowl\""
   },
   "cave118692": {
    "frame": "space:the-ancient-broken-road-2",
@@ -439,6 +584,7 @@
     "mume:14186878"
    ],
    "roof": 12,
+   "wide": true,
    "evidence": "16430 A Dark Cavern: \"massive chamber of such cavernous dimensions\"; 16430 A Dark Cavern: \"it might easily hold more than two hundred men\""
   },
   "cave119211": {
@@ -447,6 +593,7 @@
     "mume:14532873"
    ],
    "roof": 16,
+   "wide": true,
    "evidence": "119211 Granite Cavern: \"The ceiling is high above\"; 119211 Granite Cavern: \"Tall, rough walls of granite flank the centre of this cavern.\""
   },
   "cave118899": {
@@ -455,6 +602,7 @@
     "mume:15536472"
    ],
    "roof": 12,
+   "wide": true,
    "evidence": "118899 Dark Waterfall: \"sizeable waterfall\"; 118899 Dark Waterfall: \"large cavern\""
   },
   "cave119191": {
@@ -473,6 +621,7 @@
     "mume:4898982"
    ],
    "roof": 15,
+   "wide": true,
    "evidence": "118889 Expansive Cavern: \"massive cavern\"; 118889 Expansive Cavern: \"This massive cavern stretches into the darkness, its walls unable to be seen.\""
   },
   "cave109827": {
@@ -492,6 +641,7 @@
     "mume:11238426"
    ],
    "roof": 12,
+   "wide": true,
    "evidence": "6867 Troll Arena: \"immense\"; 6867 Troll Arena: \"This immense circular arena\""
   },
   "cave109649": {
@@ -531,6 +681,7 @@
     "mume:12825650"
    ],
    "roof": 15,
+   "wide": true,
    "evidence": "109715 Conglomeration of Rubble: \"an enormous, pitch-black dome\"; 109715 Conglomeration of Rubble: \"A huge circular grotto\""
   },
   "cave109507": {
@@ -544,6 +695,23 @@
    ],
    "wide": true,
    "evidence": "109509 Rubble Pile: \"the opening is beyond the reach of even the tallest troll\"; 109509 Rubble Pile: \"The wide, rubble-strewn cavern\"; 119465 Rubble-strewn Grotto: \"any noise echoes in the large space\"; 119465 Rubble-strewn Grotto: \"walls at least a hundred yards distant\""
+  },
+  "cave109656": {
+   "frame": "space:the-troll-warrens",
+   "rooms": [
+    "mume:11525485",
+    "mume:13812796"
+   ],
+   "wide": true,
+   "evidence": "109656 Vast Natural Cavern: \"wide, vast cavern\"; 109656 Vast Natural Cavern: \"The walls stand far enough apart to be shrouded in inky gloom.\"; 109657 Vast Natural Cavern: \"colossal cavern\"; 109657 Vast Natural Cavern: \"pasture-sized\""
+  },
+  "cave109760": {
+   "frame": "space:the-troll-warrens",
+   "rooms": [
+    "mume:1624628"
+   ],
+   "wide": true,
+   "evidence": "109760 Five-way Crossing: \"The ceiling is high\"; 109760 Five-way Crossing: \"the cave is truly vast\""
   },
   "cave109738": {
    "frame": "space:the-troll-warrens",
@@ -566,6 +734,22 @@
    "wide": true,
    "evidence": "109499 Expansive, Bouldered Cavern: \"The ceiling is high\"; 109499 Expansive, Bouldered Cavern: \"a large, natural cavern\"; 109502 Expansive, Bouldered Cavern: \"this huge cavern\"; 109504 Expansive, Bouldered Cavern: \"An enormous cavern opens up here\""
   },
+  "cave109704": {
+   "frame": "space:the-troll-warrens",
+   "rooms": [
+    "mume:13059377"
+   ],
+   "wide": true,
+   "evidence": "109704 Among Towering Stalagmites: \"towards a ceiling lost in the darkness above\"; 109704 Among Towering Stalagmites: \"The cave is the size of a large cathedral\""
+  },
+  "cave114194": {
+   "frame": "space:underground-stream-3",
+   "rooms": [
+    "mume:11488850"
+   ],
+   "wide": true,
+   "evidence": "114194 Rising Cave: \"rises up into the pitch-black darkness above\"; 114194 Rising Cave: \"An immense cave\""
+  },
   "cave18784": {
    "frame": "space:underwater-tunnel",
    "rooms": [
@@ -574,6 +758,16 @@
    ],
    "roof": 10,
    "evidence": "18784 A Wide Cavern: \"This massive chamber\"; 18785 Waterlogged Cavern: \"rise into the darkness\""
+  },
+  "cave115135": {
+   "frame": "space:vast-underground-cavern",
+   "rooms": [
+    "mume:7970259",
+    "mume:1525597",
+    "mume:9817606"
+   ],
+   "wide": true,
+   "evidence": "115135 Vast Underground Cavern: \"The cavern is vast and expansive\"; 115135 Vast Underground Cavern: \"vast and expansive\"; 115136 Wide Open Cavern: \"ceiling of the cavern rises up high\"; 115136 Wide Open Cavern: \"opens up into a huge space\"; 115137 Vast Underground Cavern: \"vast, open cavern\""
   },
   "cave17268": {
    "frame": "space:watery-chamber",
@@ -590,6 +784,7 @@
     "mume:4454618"
    ],
    "roof": 17,
+   "wide": true,
    "evidence": "17266 Bed Cavern: \"immense cavern\"; 17266 Bed Cavern: \"sheer size of this immense cavern\""
   },
   "cave5114": {
@@ -608,12 +803,21 @@
    "wide": true,
    "evidence": "118522 Enormous Tunnel: \"The ceiling is hidden by a shroud of shadow\"; 118522 Enormous Tunnel: \"a truly enormous tunnel\""
   },
+  "cave111384": {
+   "frame": "space:whispering-grotto",
+   "rooms": [
+    "mume:12451983"
+   ],
+   "wide": true,
+   "evidence": "111384 Whispering Grotto: \"The ceiling of the cavern is largely lost in the murk\"; 111384 Whispering Grotto: \"The massive size of the cavern\""
+  },
   "cave119377": {
    "frame": "space:winding-narrow-tunnel",
    "rooms": [
     "mume:5511307"
    ],
    "roof": 10,
+   "wide": true,
    "evidence": "119377 Rough, Natural Cave: \"immense cavern\""
   }
  }
