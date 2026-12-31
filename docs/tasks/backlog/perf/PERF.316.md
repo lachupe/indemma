@@ -21,14 +21,13 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On a walk with Discovery on, the surroundings of a town or cave stand from one found room to the next, and unfinished work is not thrown away.
+- Rock or ground of the old surroundings never stands over a room just found.
+- Without Discovery nothing changes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+instance_surround_smoke (check_finds); tools/long_frames_probe.gd --live --discovery before and after; pictures in Bree and Moria before and after.
 
 ## Decisions and evidence
 
