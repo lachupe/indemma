@@ -525,7 +525,7 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
 - **Whole room under a hill**: a room the map calls underground whose words make it a home. `tools/house_lab/smial_rooms.py` holds its walls; the same
   command writes its plan and lists it under `under` in `whole_houses.json`. It has walls only: its floor, ceiling and stair are the room's own, its outside
   stays the model on the land, and the game lays neither roof nor land for it. No land lies behind its wall, so a round window of such a room names the drawn
-  view it has (`view`, for example `archet`): the shader `src/runtime/houses/shaders/view_NAME.gdshader`, listed in `WindowLight.VIEWS`, day and night. A name
+  view it has (`view`, for example `archet`): the shader `view_` and that name (`src/runtime/houses/shaders/view_archet.gdshader`), listed in `WindowLight.VIEWS`, day and night. A name
   without a shader stops the command. `tests/test_smial_rooms.py` holds it.
 
 A miniature whose shape its rooms' square walls cannot make is a **shell plan** (`data/house_kit/shells/`, named by the space's `model`): the house from
