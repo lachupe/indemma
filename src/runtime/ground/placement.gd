@@ -157,6 +157,7 @@ const DRAPED: StringName = &"undraped_mesh"
 const BEND_LIMIT: float = 1.5
 const BEND_LEAST: float = 0.01
 const BEND_CELL: float = 0.5
+const STEEP_SPAN: float = 7.0
 
 ## Bends `pieces` of `node` (its children) so that every vertex follows the land under it (FIX.308, the user, 2026-10-28: "The city icon
 ## sits on this bulky thermopaste like glue strip"): a vertex moves up or down by the land under it less the land at `middle` (the
@@ -171,7 +172,13 @@ static func drape(node: Node3D, pieces: Array[MeshInstance3D], ground: Callable,
 	var down: float = own_ground(node, pieces)
 	var up: Vector3 = node.basis.inverse() * Vector3.UP
 	var under: Rect2 = drape_extent(node, pieces)
-	var bounded: PackedFloat32Array = bounded_land(under, ground) if limited else PackedFloat32Array()
+	var land: PackedFloat32Array = land_under(under, ground) if limited else PackedFloat32Array()
+	if span_of(land) > STEEP_SPAN:
+		var moved: float = SettlementHouses.stand(node, pieces, ground)
+		if is_finite(moved):
+			node.set_meta(DRAPED, moved)
+			return moved
+	var bounded: PackedFloat32Array = bounded_land(land, bend_columns(under)) if limited else PackedFloat32Array()
 	for piece: MeshInstance3D in pieces:
 		if is_foot(piece) or piece.mesh == null:
 			continue
@@ -222,7 +229,7 @@ static func drape_extent(node: Node3D, pieces: Array[MeshInstance3D]) -> Rect2:
 static func bend_columns(under: Rect2) -> Vector2i:
 	return Vector2i(ceili(under.size.x / BEND_CELL) + 1, ceili(under.size.y / BEND_CELL) + 1)
 
-static func bounded_land(under: Rect2, ground: Callable) -> PackedFloat32Array:
+static func land_under(under: Rect2, ground: Callable) -> PackedFloat32Array:
 	var count: Vector2i = bend_columns(under)
 	var land := PackedFloat32Array()
 	land.resize(count.x * count.y)
@@ -230,6 +237,18 @@ static func bounded_land(under: Rect2, ground: Callable) -> PackedFloat32Array:
 		for column: int in range(count.x):
 			var height: float = ground.call(Vector3(under.position.x + column * BEND_CELL, 0.0, under.position.y + row * BEND_CELL))
 			land[row * count.x + column] = height
+	return land
+
+static func span_of(land: PackedFloat32Array) -> float:
+	var low: float = INF
+	var high: float = -INF
+	for height: float in land:
+		if is_finite(height):
+			low = minf(low, height)
+			high = maxf(high, height)
+	return high - low if low <= high else 0.0
+
+static func bounded_land(land: PackedFloat32Array, count: Vector2i) -> PackedFloat32Array:
 	var below: PackedFloat32Array = lowest_within_bend(land, count)
 	var turned := PackedFloat32Array()
 	turned.resize(land.size())

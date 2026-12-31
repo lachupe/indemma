@@ -48,6 +48,10 @@ func run() -> void:
 		"The walls stand their height over the land: %.2f (the model %.2f tall)" % [wall_top, tall_before])
 	check(icon.has_meta(Placement.DRAPED), "The model says it is draped")
 	check_cliff()
+	check_steep()
+	check_too_steep()
+	check_one_house()
+	check_gentle()
 	end_test(1 if failed else 0)
 
 func cliff(at: Vector3) -> float:
@@ -73,6 +77,97 @@ func check_cliff() -> void:
 				steepest = maxf(steepest, absf(spot.y - other.y) / apart)
 	check(steepest <= Placement.BEND_LIMIT * 1.1, "A cliff bends the model no steeper than its limit allows: %.2f" % steepest)
 	check(span.y - span.x > 5.5, "The model still climbs from the foot of the cliff to its top: %.2f" % (span.y - span.x))
+
+const SLAB := Vector3(14.0, 0.3, 14.0)
+const HOUSE := Vector3(2.5, 2.0, 2.5)
+const HOUSE_SIDE: float = 4.0
+
+func steep(at: Vector3) -> float:
+	return 0.5 * at.x + 0.15 * at.z
+
+func too_steep(at: Vector3) -> float:
+	return 1.5 * at.x
+
+func gentle(at: Vector3) -> float:
+	return 0.1 * at.x - 0.05 * at.z
+
+func settlement(house_sides: PackedFloat32Array) -> PortalIcon:
+	var tool := SurfaceTool.new()
+	var slab := BoxMesh.new()
+	slab.size = SLAB
+	tool.append_from(slab, 0, Transform3D(Basis.IDENTITY, Vector3.UP * SLAB.y * 0.5))
+	var house := BoxMesh.new()
+	house.size = HOUSE
+	for side: float in house_sides:
+		tool.append_from(house, 0, Transform3D(Basis.IDENTITY, Vector3(side, SLAB.y + HOUSE.y * 0.5, side * 0.5)))
+	var icon := PortalIcon.new()
+	root.add_child(icon)
+	icon.add_piece(tool.commit(), Transform3D.IDENTITY, StandardMaterial3D.new(), "Village")
+	icon.rotation.y = PI * 0.5
+	icon.position = Vector3(5.0, 1.0, -3.0)
+	return icon
+
+func drawn(icon: PortalIcon) -> PackedVector3Array:
+	var found := PackedVector3Array()
+	var body: MeshInstance3D = icon.pieces[0]
+	for surface: int in range(body.mesh.get_surface_count()):
+		var arrays: Array = body.mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for index: int in SettlementHouses.corner_indices(arrays):
+			found.append(icon.transform * (body.transform * vertices[index]))
+	return found
+
+func check_steep() -> void:
+	var icon: PortalIcon = settlement(PackedFloat32Array([-HOUSE_SIDE, HOUSE_SIDE]))
+	Placement.drape(icon, icon.pieces, Callable(self, "steep"), 0.0, true)
+	var corners: PackedVector3Array = drawn(icon)
+	check(not corners.is_empty(), "Houses stand on the steep land")
+	for side: float in [-HOUSE_SIDE, HOUSE_SIDE]:
+		var middle: Vector3 = icon.transform * Vector3(side, 0.0, side * 0.5)
+		var box := AABB()
+		var count: int = 0
+		for corner: Vector3 in corners:
+			if absf(corner.x - middle.x) > HOUSE.x * 0.5 + 0.01 or absf(corner.z - middle.z) > HOUSE.z * 0.5 + 0.01:
+				continue
+			box = box.expand(corner) if count > 0 else AABB(corner, Vector3.ZERO)
+			count += 1
+		check(count >= 30, "The house at %.0f keeps its walls and roof: %d corners" % [side, count])
+		check((box.size - HOUSE).length() < 0.01, "The house at %.0f is rigid and upright: %s" % [side, box.size])
+		var lowest: float = steep(middle) - 0.5 * HOUSE.x * 0.5 - 0.15 * HOUSE.z * 0.5
+		check(absf(box.position.y - lowest + Placement.DRAPE_SINK) < 0.01,
+			"The house at %.0f stands on the lowest land under it: %.3f, land %.3f" % [side, box.position.y, lowest])
+	for corner: Vector3 in corners:
+		var in_model: Vector3 = icon.transform.affine_inverse() * corner
+		var near: float = minf(absf(in_model.x - HOUSE_SIDE), absf(in_model.x + HOUSE_SIDE))
+		check(near < HOUSE.x * 0.5 + 0.01, "No corner of the slab is left: %s" % in_model)
+	Placement.drape(icon, icon.pieces, Callable(self, "steep"), 0.0, true)
+	check(drawn(icon) == corners, "A second drape stands the houses from the model as built")
+	Placement.drape(icon, icon.pieces, Callable(self, "gentle"), 0.0, true)
+	check(drawn(icon).size() == 36 * 3, "On gentle land again the whole model is back")
+	icon.free()
+
+func check_too_steep() -> void:
+	var icon: PortalIcon = settlement(PackedFloat32Array([-HOUSE_SIDE, HOUSE_SIDE]))
+	Placement.drape(icon, icon.pieces, Callable(self, "too_steep"), 0.0, true)
+	var corners: PackedVector3Array = drawn(icon)
+	check(corners.size() >= 30 and corners.size() <= 36, "One house stands where the land is too steep for all: %d corners" % corners.size())
+	icon.free()
+
+func check_one_house() -> void:
+	var limited: PortalIcon = settlement(PackedFloat32Array([HOUSE_SIDE]))
+	Placement.drape(limited, limited.pieces, Callable(self, "steep"), 0.0, true)
+	check(drawn(limited).size() == 36 * 2, "A model of one house keeps its ground on steep land")
+	limited.free()
+
+func check_gentle() -> void:
+	var limited: PortalIcon = settlement(PackedFloat32Array([-HOUSE_SIDE, HOUSE_SIDE]))
+	var plain: PortalIcon = settlement(PackedFloat32Array([-HOUSE_SIDE, HOUSE_SIDE]))
+	Placement.drape(limited, limited.pieces, Callable(self, "gentle"), 0.0, true)
+	Placement.drape(plain, plain.pieces, Callable(self, "gentle"), 0.0)
+	check(limited.pieces[0].mesh.surface_get_arrays(0) == plain.pieces[0].mesh.surface_get_arrays(0),
+		"On gentle land a settlement bends as every draped model does")
+	limited.free()
+	plain.free()
 
 func made(shape: PrimitiveMesh) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
