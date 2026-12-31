@@ -1,6 +1,7 @@
 """What is seen through the holes over the gate of Fornost (17857): the cobbled passage between gate and portcullis (3855) by torchlight.
 Usage: blender -b --factory-startup -P tools/blender/gate_glimpse.py -- --out PICTURE.png [--packs FOLDER]"""
 import argparse
+import itertools
 import math
 import random
 import sys
@@ -98,7 +99,7 @@ def main():
         top, low = -SHAFT * level / 2, -SHAFT * (level + 1) / 2 + 0.012
         for side in (-1, 1):
             cuts = [-x - 0.3, *sorted(rng.uniform(-0.15, 0.15) + c for c in (-0.55, 0.0, 0.55)), x + 0.3]
-            for a, b in zip(cuts, cuts[1:], strict=False):
+            for a, b in itertools.pairwise(cuts):
                 off = rng.uniform(0.0, 0.018)
                 slab((a + 0.006, min(side * (z - off), side * (z + 0.4)), low), (b - 0.006, max(side * (z - off), side * (z + 0.4)), top), wall)
             off = rng.uniform(0.0, 0.018)
