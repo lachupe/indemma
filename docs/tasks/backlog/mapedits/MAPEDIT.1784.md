@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1784"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -17,8 +17,8 @@ deep_check: "tools/quick_gate.sh --landing"
 landed: "8b71ac1ace38 2026-12-31"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, ab6bdc2a)", "day": "2026-12-31", "sha": "51e29bbe18b3", "verdict": "land", "check": ["inventory_actions_smoke", "loot_dialog_smoke"], "source": "storage/topics/hardening-1230/review-1784.md", "landed": "8b71ac1ace38 2026-12-31", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Click a thing on the Ground tab: it is picked up, as by a click in the world"
+visual_proof: {"landed": "8b71ac1ace38 2026-12-31", "scope": "b621f45ba21b4e6ec90a38273d1b9303acf075036f651fc5d370455838f72841", "cameras": ["1482|1040:8.73:797:200.7:21.1"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1784/711e0988b56513530ef72aa1bbf711bbedfecc391ab724eb66f2a2a6bef9d181-2026-12-31-1482-player.png", "<keep>/finds/after-pictures/MAPEDIT.1784/cf66b62e00d912cf4375bc1ed174c15ac5f0e47fc26952c30dfad76fb7d53ff7-2026-12-31-1482-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1784/369ffe8d11779713c04396bb35dfe77eb0d2c7a23ceb5dd78fedb7d5c9c31a33-2026-12-31-1-ground-tab-before.png", "<keep>/finds/after-pictures/MAPEDIT.1784/b2bbb57a900cb6e47f9fd85a64b059845c97d60c31e0cc060ed7a446a5f7a162-2026-12-31-2-sword-row-clicked.png", "<keep>/finds/after-pictures/MAPEDIT.1784/f31bdfa397ed5667fd8e5cbf0ed12a61e3cdebee628faae27bafaacf86dd7328-2026-12-31-3-chest-row-clicked.png"], "condition": "Seen in the game: it is picked up, as by a click in the world", "head": "1e178e84e3206518d2ca96ed5a3615be2ca78fbb", "reason": "yes: 2-sword-row-clicked, one left click on the Ground tab's row 'a long sword' sends '> get 2.sword' (console, bottom left), so the click tries to loot. 1-ground-tab-before has no command. A container's row opens its card with 'Get everything' instead (3-chest-row-clicked). Not in the pictures: the sword reaching the inventory (scripted scene, no MUME to answer), and a click on a stacked or growing row like the carrots in the player's picture."}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1784 — clickin here should try to LOOT
@@ -182,3 +182,12 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: inventory_actions_smoke, loot_dialog_smoke
 - source: storage/topics/hardening-1230/review-1784.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1784/711e0988b56513530ef72aa1bbf711bbedfecc391ab724eb66f2a2a6bef9d181-2026-12-31-1482-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1784/cf66b62e00d912cf4375bc1ed174c15ac5f0e47fc26952c30dfad76fb7d53ff7-2026-12-31-1482-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1784/369ffe8d11779713c04396bb35dfe77eb0d2c7a23ceb5dd78fedb7d5c9c31a33-2026-12-31-1-ground-tab-before.png
+- <keep>/finds/after-pictures/MAPEDIT.1784/b2bbb57a900cb6e47f9fd85a64b059845c97d60c31e0cc060ed7a446a5f7a162-2026-12-31-2-sword-row-clicked.png
+- <keep>/finds/after-pictures/MAPEDIT.1784/f31bdfa397ed5667fd8e5cbf0ed12a61e3cdebee628faae27bafaacf86dd7328-2026-12-31-3-chest-row-clicked.png

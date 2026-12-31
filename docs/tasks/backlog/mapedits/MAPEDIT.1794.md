@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1794"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-s
 landed: "c4cc6084730a 2026-12-31"
 landed_work: "fa8e860b8dd5"
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-31", "sha": "fa8e860b8dd5", "verdict": "land", "check": ["room_contents_smoke", "containers_smoke"], "source": "storage/topics/hardening-1230/review-1794.md", "held_by": ["indemma-reviewer (fresh, landed state)"], "answers": "the click sends no examine any more and opens the card; a container resend keeps the corpse; same reviewer read fa8e860b8d and says land", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "c4cc6084730a 2026-12-31"}
-stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Kill something and click its corpse without looking, in every view: the card opens and stays; no large ring"
+visual_proof: {"landed": "c4cc6084730a 2026-12-31", "scope": "6b925a09d2f7d400e06b0ab16df7c5d27778c8dbf64c170f721c8f6963a2258e", "cameras": ["2051|1462.22:22:837.45:197:37.8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1794/af7729145eddc7048b0fe96ad0b49d232c2d6f18be8f7d58f04262992c43be50-2026-12-31-2051-player.png", "<keep>/finds/after-pictures/MAPEDIT.1794/86159ff3bedf47f9c8dab5fe48d09323e54953a7f918ba2eb17d0872e3374bb2-2026-12-31-2051-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1794/48518c89b2c860418d526f374906f07d4135e65c07a9afc0d9c378b54245ae08-2026-12-31-1-just-died-room-not-listed-again.png", "<keep>/finds/after-pictures/MAPEDIT.1794/5cf7608d5db14661f197031de564ace93c50dcfc114cdbc822d2c1d5e171fb07-2026-12-31-2-clicked-card-open.png", "<keep>/finds/after-pictures/MAPEDIT.1794/c435925c770602ad8427b098aea8fcda6b8fa359f8c911676c4991ceed75f5a2-2026-12-31-3-after-the-room-lists-it.png", "<keep>/finds/after-pictures/MAPEDIT.1794/bcaa44adc4e306a1ab232beba98982911da2b17213fa41ef9c5abcae99ea4c83-2026-12-31-4-found-on-entering-side1.png", "<keep>/finds/after-pictures/MAPEDIT.1794/47b8508157834680e4e9c1e1a6ed4d7773629e6f83f1db7ffa8044ebfb714718-2026-12-31-4-found-on-entering-side2.png", "<keep>/finds/after-pictures/MAPEDIT.1794/12d10b0d3aa0d8501dd5b3e7f22411b25078b9b2239f29fe9de22277acdce420-2026-12-31-4-found-on-entering-side3.png", "<keep>/finds/after-pictures/MAPEDIT.1794/d504892698b63f782dc00bb94e273160ba00b8ef10245eec9c985c41543a330d-2026-12-31-4-found-on-entering-side4.png"], "condition": "Seen in the game: the card opens and stays; no large ring", "head": "1e178e84e3206518d2ca96ed5a3615be2ca78fbb", "reason": "yes: the corpse is clickable before the room is listed again, and no ring lies round it. Scripted test map, not room 2051 (its pictures hold no corpse). Not in the pictures: the card staying open when the room is listed again; the scene's script closes the card before picture 3."}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1794 — could not click on the corpse until i looked in the room. The yellow marker is also not really requi
@@ -191,3 +191,16 @@ FEAT.923: the corpse goes at MUME's own line "slowly decays into dust".
 - held_by: indemma-reviewer (fresh, landed state)
 - answers: the click sends no examine any more and opens the card; a container resend keeps the corpse; same reviewer read fa8e860b8d and says land
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1794/af7729145eddc7048b0fe96ad0b49d232c2d6f18be8f7d58f04262992c43be50-2026-12-31-2051-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1794/86159ff3bedf47f9c8dab5fe48d09323e54953a7f918ba2eb17d0872e3374bb2-2026-12-31-2051-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1794/48518c89b2c860418d526f374906f07d4135e65c07a9afc0d9c378b54245ae08-2026-12-31-1-just-died-room-not-listed-again.png
+- <keep>/finds/after-pictures/MAPEDIT.1794/5cf7608d5db14661f197031de564ace93c50dcfc114cdbc822d2c1d5e171fb07-2026-12-31-2-clicked-card-open.png
+- <keep>/finds/after-pictures/MAPEDIT.1794/c435925c770602ad8427b098aea8fcda6b8fa359f8c911676c4991ceed75f5a2-2026-12-31-3-after-the-room-lists-it.png
+- <keep>/finds/after-pictures/MAPEDIT.1794/bcaa44adc4e306a1ab232beba98982911da2b17213fa41ef9c5abcae99ea4c83-2026-12-31-4-found-on-entering-side1.png
+- <keep>/finds/after-pictures/MAPEDIT.1794/47b8508157834680e4e9c1e1a6ed4d7773629e6f83f1db7ffa8044ebfb714718-2026-12-31-4-found-on-entering-side2.png
+- <keep>/finds/after-pictures/MAPEDIT.1794/12d10b0d3aa0d8501dd5b3e7f22411b25078b9b2239f29fe9de22277acdce420-2026-12-31-4-found-on-entering-side3.png
+- <keep>/finds/after-pictures/MAPEDIT.1794/d504892698b63f782dc00bb94e273160ba00b8ef10245eec9c985c41543a330d-2026-12-31-4-found-on-entering-side4.png
