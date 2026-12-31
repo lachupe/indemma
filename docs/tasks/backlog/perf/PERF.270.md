@@ -64,3 +64,7 @@ Sent perf/alpha-post-nb4-1228 @ d28f36fa37 for landing after nb4, board 889a625c
 ## Note 2026-12-28
 
 Laptop 2026-12-28: warm first fill 5.2 s is main-thread work (side_draw.fill 2.3, room_tiles 1.5, place_cover 0.5 s), 0.18 s blocked, 34 MB read. The disk wait shows on cold starts only: 5.3 and 8.5 s of a 13.7 and 15.1 s frame. storage/topics/laptop-1228/RESULTS.md
+
+## Note 2026-12-31
+
+Performance tickets takes the next look at Room floors (the owner's last note is of 28 Dec, its branches are gone). Laptop, five starts on 29 Dec: the stage took 73 to 99 s, of it 24 to 37 s on the main thread (facts 9, pieces 5 to 13, props 7 to 12, looks 1.5 to 4 s). The walls' facts end last but for some seconds (63 to 82 s): about 234 batches of 128 rooms, one computing while the last is stored, each picked up at the next frame at the earliest. Being measured: how much of that is computing and how much is waiting (branch probe/start-facts-1231, not for landing).
