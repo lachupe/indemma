@@ -141,3 +141,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-29
 
 Checked by Hardening 2026-12-29 21:25: every commit of mapedit/last-1229@7a0509cf91 is contained in integration/bake-1229-1300; waits for that bake's landing and a look.
+
+## Picture check 2026-12-31
+
+Pictures of main 2081f0838b, 2026-12-31 (<storage>/rented/results/main-1231-095617-814095/pics/) m1610, m1610e: same model, no south door; the ticket was never fixed (storage/mapedits-1229/notes-B.md). In work now.
