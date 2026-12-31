@@ -5,6 +5,7 @@ extends "res://tests/test_support.gd"
 const MapSource = preload("res://tests/map_source.gd")
 const DRESSING: Array[String] = ["InlaySlab", "InlayRecess"]
 const ROCK_LOOKS: Array[String] = ["inlay", "rockdoor"]
+const STAND_SLACK: float = 0.05
 
 var map: MapCatalogue
 var overlay: MapOverlay
@@ -23,6 +24,9 @@ func run() -> void:
 	var others: int = 0
 	var others_telling: PackedStringArray = []
 	var behind: PackedStringArray = []
+	var took: int = 0
+	var short: PackedStringArray = []
+	var out: PackedStringArray = []
 	var rows := WayRecords.sides(map)
 	for key: String in rows:
 		var row := TypedRead.dict(rows, key)
@@ -60,6 +64,15 @@ func run() -> void:
 					doubled.append("%s: %d leaves, %d more pieces" % [named, leaves(view, direction), stands])
 			elif leaves(view, direction) > 0:
 				others += 1
+			if not shelled:
+				match opened(view, direction, WayLooks.seat_depth(WayObject.seated_leaf(row, f))):
+					"within":
+						took += 1
+					"out":
+						took += 1
+						out.append(named)
+					"short":
+						short.append(named)
 			if recesses(view, direction) > 0 and not map.layout.beside(room, Grid.SIDES.find(direction)).is_empty():
 				behind.append(named)
 			view.free()
@@ -68,6 +81,12 @@ func run() -> void:
 		% [held, doubled.size(), telling.size()])
 	print("rock_door_leaves_smoke: %d other rock faces; with a dark box where a room stands behind %d, concealing yet hung before found %d"
 		% [others, behind.size(), others_telling.size()])
+	print("rock_door_leaves_smoke: %d open rock doors whose opening takes their leaves, standing out of it %d; in an opening too shallow for them %d"
+		% [took, out.size(), short.size()])
+	print("rock_door_leaves_smoke: standing out ", out)
+	print("rock_door_leaves_smoke: too shallow ", short)
+	check(took > 0, "the map has rock doors in openings that take their open leaves")
+	check(out.is_empty(), "such a door's open leaves stand within its opening: %d do not, e.g. %s" % [out.size(), out.slice(0, 8)])
 	check(held > 0, "the map has found rock doors in doorways of the rock")
 	check(doubled.is_empty(), "such a door is its two leaves and nothing else: %d are not, e.g. %s" % [doubled.size(), doubled.slice(0, 8)])
 	check(telling.is_empty(), "in such a doorway a way not found hangs no rock face and no dark opening: %d do" % telling.size())
@@ -81,6 +100,33 @@ func built(room: String) -> MapRoomView:
 	view.build_map_room(map, overlay, room)
 	view.transform = RectIndex.room_transform(map.layout, room, map.layout.frame_of(room))
 	return view
+
+func opened(view: MapRoomView, direction: String, deep: float) -> String:
+	var hung: Array[MeshInstance3D] = []
+	for way: WayObject in WayObject.of_view(view):
+		if way.direction() == direction:
+			hung.append_array(WayObject.hung_leaves(way))
+	var shut := AABB()
+	var wide: float = 0.0
+	for leaf: MeshInstance3D in hung:
+		WayLid.swing_leaves(view, [leaf], false, false)
+		var box: AABB = leaf.transform * WayLid.leaf_bounds(leaf, Transform3D.IDENTITY)
+		shut = shut.merge(box) if shut.has_volume() else box
+		wide = maxf(wide, box.size.x)
+	if not shut.has_volume():
+		return ""
+	if wide * sin(WayLid.DOOR_SWING) + shut.size.z > deep + STAND_SLACK:
+		return "short"
+	var jamb: float = shut.size.z + STAND_SLACK
+	var answer: String = "within"
+	for leaf: MeshInstance3D in hung:
+		WayLid.swing_leaves(view, [leaf], true, false)
+		var box: AABB = leaf.transform * WayLid.leaf_bounds(leaf, Transform3D.IDENTITY)
+		WayLid.swing_leaves(view, [leaf], false, false)
+		if box.position.z < shut.position.z - STAND_SLACK or box.end.z > shut.position.z + deep + STAND_SLACK \
+				or box.position.x < shut.position.x - jamb or box.end.x > shut.end.x + jamb:
+			answer = "out"
+	return answer
 
 func leaves(view: MapRoomView, direction: String) -> int:
 	var count: int = 0
