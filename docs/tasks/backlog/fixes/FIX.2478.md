@@ -63,3 +63,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: stand-in rows for both leaves before landing; run covered_side_leaf_smoke; bake edges; then find and look at 13337 west, 9220 east, 11555 east
 - source: <storage>/topics/town-reports-1231/REVIEW-doors.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Stand-in rows in
+
+Both leaves' rows are on integration/town-bake-1231 @ 0f26462076e90a62c9f84feaf513248907f6929a, which joins the Fornost objects, the found doors and Small Cove for the next planned bake. 467 Python tests pass there; the smokes have not run.
