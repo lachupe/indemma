@@ -13,9 +13,9 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
+Request: the user's words are under Request 2026-12-30 and Feedback 2026-12-31 below.
+Rooms / stable keys: 116642 Stony Hill, 116754 Isolated Rocky Hill, 116753, 3373 and 116671 (no room moves, no floor changes)
+Expected result: Fornost's town, hill, castle and ruins on the open map in one scale, as in the round 6 pictures.
 
 Small compatible requests share one batch owner/worktree and validation report;
 follow the batch workflow in `docs/agent-workflow.md`.
@@ -24,11 +24,11 @@ processing it; expand into a separate design only when the change needs one.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- From the gate road (3373) and from the south (116642) the town, the hill and the castle look as in storage/topics/fornost-balance-1230/round6; the hill keeps its ledges, the road reaches the gate, no part hangs in the air, the slope behind the north wall stays as it was.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
+Capture rooms: 3373, 116642
 Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
 
 ## Edit and acceptance
@@ -70,3 +70,10 @@ The user, on the round 4 trial pictures: "The city could take more space to the 
 ## Go-ahead 2026-12-31
 
 Asked, with the round 6 pictures and their sizes, "Are these sizes right, so I can start preparing this Fornost for a planned bake?", the user answered "Go on". Sizes as in storage/topics/fornost-balance-1230/round6 and NOTES.md. The bake version is prepared on feat/fornost-balance-1230, on top of feat/733-open-valley-1230.
+
+## State 2026-12-31: handed over for the next planned bake
+
+Branch feat/fornost-balance-1230 @ 3177f08878, contains feat/733-open-valley-1230 (FEAT.733): land this one for both. The landing gate passed. Never baked: the pictures are of a trial pasted into the shipped land.
+Hand rows: the three gems of Fornost (gems_hand.json), GP.2 and LH.6 (land_hand.json), sides, growth and layout rows; each says how to undo it. One bake rule changed: a side whose kind a hand line states keeps it where a model stands on the line (side_takers.yard()). It also reaches 2162 east and 117328 south, which lose their field wall.
+One fresh review of 22fbeba30d: LAND after one test fix (storage/topics/fornost-balance-1230/REVIEW-bake.md). After it: the test fix, ten more held points behind the north wall, a docstring. These were not reviewed again; the four covering test modules and the gate passed.
+After the bake: test_fornost_small and test_laid_ground must run, not skip; the views of 3373 and 116642 again; look at 2162 east and 117328 south; rebuild the town model for its ground tint (`python3 -m tools.house_lab.fornost_small --world data/world`), then its import and stand-in hashes.
