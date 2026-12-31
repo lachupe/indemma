@@ -13471,7 +13471,7 @@
   },
   {
    "id": "shell.worked",
-   "sees": "which cave shell rooms are of worked stone: their hollow is their whole rectangle less half a unit a side, with straight upright walls, true corners and a level floor and roof, whatever the rooms beside them are; an opening with a frame or a leaf in it is as wide and as high as its window through the whole wall, which stands 0.3 deeper into the room from the jamb to 0.6 past it; a way with nothing in it keeps its width; none unless the pilot's finish names the room worked",
+   "sees": "which cave shell rooms are of worked stone: their hollow is their whole rectangle less half a unit a side, with straight upright walls, true corners and a level floor, whatever the rooms beside them are; an opening with a frame or a leaf in it is as wide and as high as its window through the whole wall, which stands 0.3 deeper into the room from the jamb to 0.6 past it; a way with nothing in it keeps its width; none unless the pilot's finish names the room worked",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/worked.py:keeps_size",
    "record": "cave_shell.bin: the points of the parts floor, walls, walls_high and ceiling",
@@ -13487,6 +13487,66 @@
     "tests/test_worked_rooms.py"
    ],
    "drawn_check": "tests/test_worked_rooms.py test_a_room_keeps_its_size_with_upright_walls_a_level_floor_and_true_corners",
+   "ticket": "FEAT.932",
+   "state": "open"
+  },
+  {
+   "id": "shell.worked_roof",
+   "sees": "the roof over a cave shell room of worked stone: how high its walls end and its crown stands, one barrel over a passage and two that cross over a chamber, kept up over the heads of its openings; a told height is the crown",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/worked_vaults.py:sprung",
+   "record": "cave_shell.bin: the points of the parts floor, walls, walls_high and ceiling",
+   "readers": [
+    "bake/cave_shell/mesh.py",
+    "bake/cave_shell/worked_walls.py",
+    "bake/cave_shell/dressing.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_worked_rooms.py"
+   ],
+   "drawn_check": "tests/test_worked_rooms.py test_a_chambers_roof_is_the_lower_of_two_barrels_and_a_passages_one",
+   "ticket": "FEAT.932",
+   "state": "open"
+  },
+  {
+   "id": "shell.worked_doorway",
+   "sees": "the outline of an opening's head in a cave shell room of worked stone and the reveals cut round it",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/worked_doors.py:Doorway",
+   "record": "cave_shell.bin: the points of the parts floor, walls, walls_high and ceiling",
+   "readers": [
+    "bake/cave_shell/field.py",
+    "bake/cave_shell/mesh.py",
+    "bake/cave_shell/worked_walls.py",
+    "bake/cave_shell/dressing.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_worked_rooms.py"
+   ],
+   "drawn_check": "tests/test_worked_rooms.py test_a_head_follows_the_outline_its_opening_is_told",
+   "ticket": "FEAT.932",
+   "state": "open"
+  },
+  {
+   "id": "shell.worked_bays",
+   "sees": "where piers, their ribs, the foot and the shadow under the roof stand on the walls of a cave shell room of worked stone; bays only where the pilot's work names the room",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/worked_walls.py:planned",
+   "record": "cave_shell.bin: the points of the parts floor, walls, walls_high and ceiling",
+   "readers": [
+    "bake/cave_shell/mesh.py",
+    "bake/cave_shell/dressing.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_worked_rooms.py"
+   ],
+   "drawn_check": "tests/test_worked_rooms.py test_bays_stand_in_pairs_with_their_rib_and_leave_the_ways_free",
    "ticket": "FEAT.932",
    "state": "open"
   },

@@ -279,6 +279,7 @@ class Room:
     framed: set = field(default_factory=set)
     desc: str = ""
     bridge: bool = False
+    work: str = ""               # the cut stone of a worked room's walls: "bays", "decorated" or "" (worked_walls.bays())
 
     @property
     def centre(self):
@@ -301,6 +302,8 @@ class Room:
         dug rough or left natural, worn by water where they have water wear it and it is left natural (tone.wear_of_text(), FEAT.453
         step 4), basalt's columns where its rock is basalt left natural or dug rough (FEAT.453 step 3)."""
         dug = self.owner in ("natural", "rough")
+        if self.owner == "worked":
+            return self.owner
         if self.tree[0] and self.owner != "finished":
             return "tree"
         if dug and self.ground[0]:
@@ -841,7 +844,7 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None)
         forms = forms or masonry.forms(table)
         chambers = chambers or masonry.chambers(table)
     finish = {k: f for f in (*FINISHES, "built") for k in pilot.get("finish", {}).get(f, [])}
-    shapes = pilot.get("shape", {})
+    shapes, work = pilot.get("shape", {}), {k: said for said, ids in pilot.get("work", {}).items() for k in ids}
     if mine is None:      # the table's edges of these rows, in the table's order (edges_of_rows() with the caller's index, else ours)
         mine = _edges_of(table, rows)
     kits = collections.defaultdict(collections.Counter)
@@ -856,7 +859,7 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None)
         name = names[k]["name"] if k in names else ""
         owner = finish.get(k) or forms(k)
         rooms[k] = Room(k, name, r[9], r[0], r[1], r[2], r[3], r[4], r[5], kit, owner, chambers(k), shapes.get(k, "rect"),
-                        sky=str(r[8]) if len(r) > 8 else "", scale=float(r[6]) if len(r) > 6 else 1.0)
+                        sky=str(r[8]) if len(r) > 8 else "", scale=float(r[6]) if len(r) > 6 else 1.0, work=work.get(k, ""))
     for room in rooms.values():      # two rooms laid on one spot: a built one holds it, and the cave room is drawn with it
         if room.shell and any(o.owner == "built" and o.storey == room.storey and o.west < room.centre[0] / CELL < o.west + o.width
                               and o.south < room.centre[1] / CELL < o.south + o.height for o in rooms.values()):

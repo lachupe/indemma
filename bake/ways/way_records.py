@@ -109,20 +109,25 @@ def side_rows(doc, rooms=None, index=None):
     return [(key, [face for _name, face in sorted((row.get("faces") or {}).items())], is_framed(row)) for key, row in rows_of(doc, rooms, index)]
 
 
+HEAD_SHAPES = ("square", "arch", "stepped")
+
+
 def framed_windows(doc, rooms, index=None):
     """[(room, its side, window, far room)] of the faces in `rooms` of the side rows (sides()) that stand an object in their opening: a frame
     or a leaf (the side stage's window: {"at", "width", "height", "depth"} in the room's own frame). What the cave shell closes its rock
     round (bake/cave_shell/field.py necks()): the object fills the window, the rock the rest of the side. A door's square opening is marked
-    `upright` in its window: the rock round it never leans in to a crown (field.throats())."""
+    `upright` in its window: the rock round it never leans in to a crown (field.throats()); any other whose opening has a named outline has it as
+    its `head`."""
     members, out = {str(k) for k in rooms}, []
     for _key, row in rows_of(doc, members, index):
         if not is_framed(row):
             continue
-        upright = row.get("kind") == "door" and (row.get("opening") or {}).get("shape") == "square"
+        shape = (row.get("opening") or {}).get("shape")
+        upright = row.get("kind") == "door" and shape == "square"
         for face in (row.get("faces") or {}).values():
             window = face.get("window")
             if str(face.get("room")) in members and isinstance(window, dict) and window.get("width"):
-                window = {**window, "upright": True} if upright else window
+                window = {**window, "upright": True} if upright else {**window, "head": shape} if shape in HEAD_SHAPES else window
                 out.append((str(face["room"]), str(face.get("dir", "")), window, str(face.get("far", ""))))
     return out
 

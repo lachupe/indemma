@@ -34,7 +34,7 @@ from bake.land import face_line
 from bake.cave_shell import chasms, isles, joins, openings as holes_through, outline, pits, shaft_edge
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
-from bake.cave_shell import trunk_hollow, worked
+from bake.cave_shell import trunk_hollow, worked, worked_doors
 from bake.cave_shell.space import PLAN_MOST, WALK_CLEAR
 from bake.cave_shell.ways import SEAT_CLEAR
 from bake.side_pieces.shell_rock import EDGE_OUT, MASSIF_GROW
@@ -740,15 +740,19 @@ def crowns(place, storey):
 
 
 def dressed_heads(f):
-    """{plan box of crowns(): whether a square leaf (an `upright` window) stands under it} of the framed openings in the wall of a room of worked
-    stone: their head runs level through the whole wall, as square as the leaf where that is."""
+    """{plan box of crowns(): (its head's outline (worked_doors.HEADS), the middle along the wall, half its width)} of the framed openings in the wall
+    of a room of worked stone: their head has that outline through the whole wall."""
     framed, out = framed_by_side(f.place), {}
+    origin = f.grid_origin()
     worked_rooms = {r.id for r in f.worked}
     for k, step, other, _radius, at in level_ways(f.place, f.storey):
         window = window_of(framed, k, step, other)
         if window is not None and (k in worked_rooms or (other is not None and other.id in worked_rooms)):
-            out |= {box: bool(window.get("upright")) for box, _height in f.crowns
-                    if abs((box[0] + box[2]) / 2.0 - at[0]) + abs((box[1] + box[3]) / 2.0 - at[1]) < 1e-6}
+            for box, _height in f.crowns:
+                if abs((box[0] + box[2]) / 2.0 - at[0]) + abs((box[1] + box[3]) / 2.0 - at[1]) < 1e-6:
+                    a = 1 if step[0] else 0
+                    jambs = worked.boxed(box, step, origin)
+                    out[box] = (worked_doors.head_of(window), (jambs[a] + jambs[a + 2]) / 2.0, (jambs[a + 2] - jambs[a]) / 2.0)
     return out
 
 

@@ -3,11 +3,12 @@ their corners true, and every way and every leaf keeps its width whatever the ro
 
     python3 -m unittest tests/test_worked_rooms.py
 """
+import itertools
 import unittest
 
 import numpy as np
 
-from bake.cave_shell import checks, mesh, worked
+from bake.cave_shell import checks, mesh, tone, worked, worked_doors, worked_vaults, worked_walls
 from bake.cave_shell import rooms as R
 from bake.cave_shell.field import StoreyField
 from tests.test_cave_shell import place, room
@@ -26,10 +27,12 @@ def made(k, x, y, owner="worked", floor=0.0, size=None, **more):
     return r
 
 
-def door(p, a, b, side, width=2.75, height=3.4, depth=0.15, upright=False):
+def door(p, a, b, side, width=2.75, height=3.4, depth=0.15, upright=False, head=""):
     window = {"at": [0.0, 0.0], "width": width, "height": height, "depth": depth}
     if upright:
         window["upright"] = True
+    if head:
+        window["head"] = head
     p.windows = [*getattr(p, "windows", []), (a, side, window, b), (b, BACK[side], window, a)]
     return p
 
@@ -79,7 +82,7 @@ class WorkedRooms(unittest.TestCase):
             f, parts = built(p)
             tri, r = faces(parts), p.rooms["1"]
             (cx, cy), (hx, hy) = r.centre, r.half
-            for height in (0.3, 1.5, 2.8, 4.0):
+            for height in (0.5, 1.5, 2.8, 4.0):
                 for off in (-0.35, 0.35):
                     self.assertAlmostEqual(reach(tri, (cx + 2 * hx * off, height, -cy), (0.0, 0.0, -1.0)), hy - worked.WALL, places=2)
                     self.assertAlmostEqual(reach(tri, (cx, height, -(cy + 2 * hy * off)), (-1.0, 0.0, 0.0)), hx - worked.WALL, places=2)
@@ -98,7 +101,7 @@ class WorkedRooms(unittest.TestCase):
                 p = door(place([made(1, 10, 10), made(2, 11, 10, owner)], [("1", "2")]), "1", "2", "east", wide, tall, 0.15, upright)
                 tri = faces(built(p)[1])
                 x, y = 10.5 * R.CELL, 10.0 * R.CELL
-                for deep in (-0.7, -0.4, 0.0, 0.4, 0.7):
+                for deep in (-0.5, -0.3, 0.0, 0.3, 0.5):
                     for height in (0.2, 1.2, 2.4):
                         for way in (-1.0, 1.0):
                             half = reach(tri, (x + deep, height, -y), (0.0, 0.0, way))
@@ -111,14 +114,148 @@ class WorkedRooms(unittest.TestCase):
                     if upright:
                         self.assertGreater(reach(tri, (x + deep, 1.0, -(y + 0.48 * wide)), (0.0, 1.0, 0.0)) + 1.0, tall - 0.05)
 
-    def test_the_wall_stands_out_only_beside_its_opening(self):
-        p = door(place([made(1, 10, 10), made(2, 11, 10)], [("1", "2")]), "1", "2", "east")
+    def test_the_wall_stands_out_beside_its_opening_with_the_reveals_cut_in_it(self):
+        p = door(place([made(1, 10, 10), made(2, 11, 10)], [("1", "2")]), "1", "2", "east", upright=True)
         tri = faces(built(p)[1])
         x, y, half = 10.5 * R.CELL, 10.0 * R.CELL, 2.75 / 2.0
-        for side, out in ((-1.0, 0.0), (1.0, 0.0)):
-            for along, deep in ((half + 0.1, 0.8), (half + worked.RETURN - 0.05, 0.8), (half + worked.RETURN + 0.05, worked.WALL), (6.0, worked.WALL)):
+        rows = [(half + off, 0.8 - deep) for off, deep in ((0.06, 0.24), (0.28, 0.12), (0.52, 0.0))]
+        for along, out in (*rows, (half + worked.RETURN + 0.05, worked.WALL), (6.0, worked.WALL)):
+            for side in (-1.0, 1.0):
                 for way in (-1.0, 1.0):
-                    self.assertAlmostEqual(reach(tri, (x - way * 4.0, 1.4, -(y + side * along)), (way, 0.0, 0.0)), 4.0 - deep + out, places=2)
+                    self.assertAlmostEqual(reach(tri, (x - way * 4.0, 1.4, -(y + side * along)), (way, 0.0, 0.0)), 4.0 - out, places=2)
+
+    def test_a_head_follows_the_outline_its_opening_is_told(self):
+        for head, tall in (("arch", 3.4), ("stepped", 3.45), ("square", 3.4)):
+            p = door(place([made(1, 10, 10), made(2, 11, 10)], [("1", "2")]), "1", "2", "east", 2.8, tall, 1.1, head=head)
+            tri = faces(built(p)[1])
+            for share in (0.0, 0.3, 0.6, 0.8, 0.95):
+                for deep in (-0.5, 0.0, 0.5):
+                    under = tall - float(worked_doors.dropped(head, 1.4, share * 1.4))
+                    self.assertAlmostEqual(reach(tri, (10.5 * R.CELL + deep, 1.0, -(10.0 * R.CELL + share * 1.4)), (0.0, 1.0, 0.0)) + 1.0, under, delta=0.03)
+
+    def test_one_wall_of_rock_stands_between_two_rooms_and_none_past_a_way(self):
+        p = door(place([made(1, 10, 10), made(2, 11, 10)], [("1", "2")]), "1", "2", "east", upright=True)
+        tri = faces(built(p)[1])
+        x, y = 10.5 * R.CELL, 10.0 * R.CELL
+        for along in (1.7, 3.0, 6.0):
+            start, met = np.array([x - 4.0, 1.4, -(y + along)]), []
+            while start[0] < x + 6.0:
+                far = reach(tri, start, (1.0, 0.0, 0.0))
+                if not np.isfinite(far):
+                    break
+                start = start + np.array([far, 0.0, 0.0])
+                met.append(start[0] - x)
+            near = [at for at in met if abs(at) < 6.0]
+            self.assertEqual(len(near), 2, along)
+            self.assertAlmostEqual(near[0], -near[1], places=2)
+            self.assertGreaterEqual(near[1] - near[0], 0.4)
+        self.assertGreater(reach(tri, (x - 4.0, 1.4, -y), (1.0, 0.0, 0.0)), 4.0 + 15.0)
+
+    def test_the_wall_parts_level_at_the_height_the_map_is_cut_at(self):
+        for work in ("", worked_walls.DECORATED):
+            p = door(place([made(1, 10, 10, work=work), made(2, 11, 10, work=work)], [("1", "2")]), "1", "2", "east", upright=True)
+            _f, parts = built(p)
+            self.assertLessEqual(float(parts["walls"][0][:, 1].max()), p.top + 1e-5)
+            low, high, rim = ({frozenset((a, b)) for tri in np.round(parts[name][0], 3)[parts[name][-1]].tolist()
+                               for a, b in itertools.pairwise([*map(tuple, tri), tuple(tri[0])])} for name in ("walls", "walls_high", "rim"))
+            self.assertGreater(len(low & high), 40)
+            self.assertEqual(low & high, low & high & rim)
+
+    def test_a_moving_slab_before_its_throat_turns_free_from_either_side_and_one_in_its_middle_does_not(self):
+        for thick in (0.5, 1.05):
+            before = worked_doors.rebated(2.8, 3.45, thick, 0.8)
+            self.assertEqual(worked_doors.unfit(before, 1.4, 3.45, "stepped", 0.8), {}, thick)
+            for angle in (0.0, before.turn):
+                x, z = before.at(angle, np.array([-before.half, before.half]), np.array([before.near, before.far]))
+                self.assertLessEqual(float(z.max()), -0.8 + 1e-6 if angle == 0.0 else -0.8 + thick)
+                self.assertGreaterEqual(float(x.min()), -1.4)
+            for one in (worked_doors.slab(2.8, 3.45, thick), worked_doors.slab(2.8, 3.45, thick).mirrored()):
+                self.assertIn("head", worked_doors.unfit(one, 1.4, 3.45, "stepped", 0.8))
+
+    def test_a_moving_slab_meets_no_rock_of_made_up_rooms_from_either_side(self):
+        for work in ("", worked_walls.DECORATED):
+            p = door(place([made(1, 10, 10, work=work), made(2, 11, 10, work=work)], [("1", "2")]), "1", "2", "east", 2.8, 3.45, 1.1, head="stepped")
+            tri = faces(built(p)[1])
+            for thick, side in itertools.product((0.5, 1.05), (-1.0, 1.0)):
+                leaf = worked_doors.rebated(2.8, 3.45, thick, 0.81)
+                x, z = np.array([-1.0, 1.0, 1.0, -1.0]) * leaf.half, np.array([leaf.near, leaf.near, leaf.far, leaf.far])
+                for angle in np.linspace(0.0, leaf.turn, 10):
+                    along, through = leaf.at(angle, x, z)
+                    for height in (0.08, 0.25, 1.5, 2.9, 3.3):
+                        ring = np.column_stack([10.5 * R.CELL + side * through, np.full(4, height), -10.0 * R.CELL + along])
+                        for a, b in zip(ring, np.roll(ring, -1, axis=0), strict=True):
+                            self.assertGreaterEqual(reach(tri, a, b - a), 1.0, (work, thick, side, round(np.degrees(angle)), height))
+
+    def test_a_square_leaf_turns_free_under_a_square_head_and_not_under_a_round_one(self):
+        leaf = worked_doors.timber(1.91, 3.4, 0.075, 0.25)
+        self.assertNotIn("head", worked_doors.unfit(leaf, 0.955, 3.4, "square", 0.8))
+        self.assertLess(worked_doors.unfit(leaf, 0.955, 3.4, "square", 0.8)["jamb"][0], worked_doors.LEAF_SHORT)
+        self.assertIn("head", worked_doors.unfit(worked_doors.timber(2.75, 3.4, 0.075, 0.27), 1.375, 3.4, "arch", 0.8))
+
+    def test_a_roof_springs_from_its_walls_and_keeps_under_what_lies_over_it(self):
+        self.assertEqual(worked_vaults.sprung("chamber", None), (4.30, 5.60))
+        self.assertEqual(worked_vaults.sprung("passage", None), (3.50, 4.20))
+        for kind, told, cap, spring, crown in (("chamber", None, 4.3, 3.4, 4.3), ("chamber", 9.0, np.inf, 7.7, 9.0), ("chamber", 3.0, np.inf, 3.0, 3.0),
+                                               ("passage", None, 4.0, 3.3, 4.0), ("passage", 2.4, np.inf, 2.4, 2.4)):
+            np.testing.assert_allclose(worked_vaults.sprung(kind, told, cap), (spring, crown), err_msg="%s told %s under %s" % (kind, told, cap))
+
+    def test_a_chambers_roof_is_the_lower_of_two_barrels_and_a_passages_one(self):
+        p = place([made(1, 10, 10), made(2, 11, 10, chamber=False), made(3, 12, 10)], [("1", "2"), ("2", "3")])
+        tri = faces(built(p)[1])
+
+        def roof(k, east, north):
+            x, y = p.rooms[k].centre
+            return reach(tri, (x + east, 1.0, -(y + north)), (0.0, 1.0, 0.0)) + 1.0
+        for east, north, over in ((0.0, 0.0, 1.0), (6.75, 0.0, 0.38), (0.0, 6.75, 0.38), (5.325, 2.0, 0.73), (5.325, 6.75, 0.38), (-2.85, 1.0, 0.94)):
+            self.assertAlmostEqual(roof("1", east, north), 4.3 + 1.3 * over, places=2)
+        for east in (-6.0, 0.0, 6.0):
+            self.assertAlmostEqual(roof("2", east, 0.0), 4.2, places=2)
+            self.assertAlmostEqual(roof("2", east, 6.75), 3.5 + 0.7 * 0.38, places=2)
+
+    def test_the_roof_keeps_over_a_doorway_under_a_room_above(self):
+        over = room(9, 10, 10, owner="built")
+        over.storey = 1
+        p = door(place([made(1, 10, 10), made(2, 11, 10), over], [("1", "2")]), "1", "2", "east", upright=True)
+        f, parts = built(p)
+        self.assertEqual([len(found) for found in mesh.loose_edges(f, parts)], [0, 0])
+        tri = faces(parts)
+        x, y = p.rooms["1"].centre
+        self.assertGreaterEqual(reach(tri, (x + 6.9, 1.0, -(y + 0.5)), (0.0, 1.0, 0.0)) + 1.0, 3.4 + worked_vaults.HEAD_OVER - 0.01)
+        self.assertLessEqual(float(parts["ceiling"][0][np.abs(parts["ceiling"][0][:, 0] - x) < 7.0, 1].max()), 4.3 + 1e-6)
+        self.assertAlmostEqual(reach(tri, (x, 1.0, -(y + 7.45)), (0.0, 1.0, 0.0)) + 1.0, 3.4, delta=0.1)
+
+    def test_bays_stand_in_pairs_with_their_rib_and_leave_the_ways_free(self):
+        for work in (worked_walls.BAYS, worked_walls.DECORATED):
+            for upright in (True, False):
+                p = door(place([made(1, 10, 10, work=work), made(2, 11, 10, work=work)], [("1", "2")]), "1", "2", "east", upright=upright)
+                f, parts = built(p)
+                self.assertEqual([len(found) for found in mesh.loose_edges(f, parts)], [0, 0])
+                self.assertLess(sum(len(row[-1]) for row in parts.values()) / 2.0, 6000)
+                _faces, ribs, _heads, _vaults, amiss = worked_walls.planned(f)
+                self.assertEqual((len(ribs), amiss), (4, []))
+                tri, (x, y) = faces(parts), p.rooms["1"].centre
+                rib = next(one for one in ribs if one.box[0] < x < one.box[2])
+                for off in (-4.0, 4.0):
+                    ends = [(x + off, y), (0.0, 0.0, -1.0), (0.0, 0.0, 1.0)] if rib.axis == 0 else [(x, y + off), (1.0, 0.0, 0.0), (-1.0, 0.0, 0.0)]
+                    for way in ends[1:]:
+                        self.assertAlmostEqual(reach(tri, (ends[0][0], 1.5, -ends[0][1]), way), 7.5 - 0.37, places=2)
+                        self.assertAlmostEqual(reach(tri, (ends[0][0], 0.1, -ends[0][1]), way), 7.5 - 0.54, places=2)
+                        self.assertAlmostEqual(reach(tri, (ends[0][0], 4.06, -ends[0][1]), way), 7.5 - 0.62, places=2)
+                    self.assertAlmostEqual(reach(tri, (ends[0][0], 1.0, -ends[0][1]), (0.0, 1.0, 0.0)) + 1.0,
+                                           4.3 + 1.3 * float(worked_vaults.curve(3.5 / 7.5)) - 0.22, places=2)
+
+    def test_a_bay_that_does_not_fit_is_left_out_whole(self):
+        half = place([made(1, 10, 10, size=(0.5, 0.5), work="bays"), made(2, 10, 11)], [("1", "2")])
+        ribs, amiss = [worked_walls.planned(StoreyField(half, 0))[k] for k in (1, 4)]
+        self.assertEqual((len(ribs), len(amiss)), (1, 1))
+        for size, count in (((1.0, 1.0), 2), ((0.5, 0.5), 1), ((2.0, 1.0), 4)):
+            f = StoreyField(place([made(1, 10, 10, size=size, work="bays")]), 0)
+            self.assertEqual(len(worked_walls.planned(f)[1]), count, size)
+        pictured = door(place([made(1, 10, 10, work="bays", art_sides=("north", "east")), made(2, 10, 11), made(3, 11, 10)], [("1", "2"), ("1", "3")]),
+                        "1", "2", "north")
+        f = StoreyField(door(pictured, "1", "3", "east"), 0)
+        self.assertEqual(worked_walls.planned(f)[1], [])
+        self.assertTrue(any("picture" in row[3] for row in worked_walls.unfit(f)))
 
     def test_a_way_with_nothing_in_it_keeps_its_width_and_height(self):
         for owner in OWNERS:
@@ -133,11 +270,22 @@ class WorkedRooms(unittest.TestCase):
         mine = np.abs(ground[:, 0] - 10 * R.CELL) < 8.0
         self.assertLess(float(np.ptp(ground[mine, 1])), 1e-6)
 
-    def test_corners_are_lit_sharp(self):
+    def test_walls_are_lit_flat_and_their_corners_sharp(self):
         parts = built(place([made(1, 10, 10)]))[1]
         for name in FACED:
-            normal = np.abs(parts[name][1])
-            self.assertGreater(float(normal.max(axis=1).min()), 0.999)
+            v, normal, tri = parts[name]
+            flat = np.cross(v[tri[:, 2]] - v[tri[:, 0]], v[tri[:, 1]] - v[tri[:, 0]])
+            flat /= np.linalg.norm(flat, axis=1)[:, None]
+            self.assertGreater(float((flat[:, None] * normal[tri]).sum(axis=2).min()), 0.8)
+
+    def test_a_worked_room_stands_in_its_named_stone_or_cut_rock_without_a_tint(self):
+        for more, wall, mark in (({}, "hewn", 0), ({"rock": "granite"}, "granite", 128), ({"rock": "granite", "desc": "The walls are smooth."}, "granite", 0)):
+            r = made(1, 10, 10, tone="damp", **more)
+            self.assertEqual((tone.surface_of(r), tone.mark_of(r)), (wall, mark))
+            np.testing.assert_allclose(tone.at(StoreyField(place([r]), 0), np.array([160.0]), np.array([160.0])), 1.0)
+        self.assertEqual([tone.floor_surface_of(made(1, 10, 10, laid=laid)) for laid in ("planks", "earth", "marble", "tiles", "")],
+                         ["wood", "earth", "marble", "hewn", "hewn"])
+        self.assertEqual([tone.floor_held(made(1, 10, 10, laid=laid)) for laid in ("marble", "tiles", "flagstones")], ["", "tiles", "flagstones"])
 
     def test_no_room_is_worked_unless_it_is_given_the_form(self):
         for owner in ("natural", "rough", "finished"):
