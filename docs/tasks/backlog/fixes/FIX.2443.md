@@ -17,7 +17,7 @@ worktree: "mume3d-bf-2143"
 stage_note: "W4 cave shell"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-shell-bake-1231", "started": "2026-12-30T23:28:48Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "f9813b70cd", "verdict": "land", "check": ["test_cave_shell_overhead.py"], "remaining": "98606 (470) and 120948 (30) lost looks above unroofed caves, f2408_lip.py acceptance check, and ceiling corner gap remain open.", "source": "<storage>/topics/bugfixing-1230/review-323.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "488093ab57", "verdict": "land", "check": ["test_cave_shell_overhead.py"], "source": "<storage>/topics/bugfixing-1230/review-336.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2443 — Over the opening from a cave into a hall the rock lip's head stops short of the cave's ceiling
@@ -93,3 +93,14 @@ Partly cured in fix/bugs-bake-1231 @ 4cc8ce6879 (review 323), waits for the 13:0
 ## Note 2026-12-31
 
 Rest on fix/cave-shell-b-1231 @ 81fe6b1da5: 98606 lost looks 470 -> 0 (smoke hole's side over the hall was unlined). Still open: 120948 30 lost looks (cause not found; no ceiling drawn at cells there), ceiling edge 0.15..0.37 off hall sides at 63 corners, f2408_lip.py not run. Do not close on the Fixes trailer of the earlier bake branch.
+
+## Independent review 2026-12-31 · 488093ab57 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 488093ab57
+- verdict: land
+- check: test_cave_shell_overhead.py
+- source: <storage>/topics/bugfixing-1230/review-336.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
