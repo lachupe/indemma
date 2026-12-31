@@ -22,6 +22,16 @@ CLOSING = {"wall", "wall_half", "plain_end", "window", "blind_glass", "window_pa
 ROOFING = {"roof_plane", "gable", "thatch_eave", "mono_wall"}
 GLASS = "glass"
 CENTIMETRE = 0.01
+CELL_EDGE = 8.0
+LEAF = re.compile(r"leaf|barn-door/(left|right)|stable-door/(left|right)")
+WOOD = r"wood|plank|board|log"
+SAYS = {
+    "wall_material": {"plank": WOOD, "log": r"\blog", "stone": r"stone", "plaster": r"plaster|daub"}, "lining_material": {"plank": WOOD, "stone": r"stone", "plaster": r"plaster|daub"},
+    "roof_cover": {"thatch": r"thatch|straw", "shingle": r"shingle", "slate": r"slate", "tile": r"tile"}, "roof_ends": {"gable": r"peaked|gable"}, "roof_form": {"low": r"\blow\b"},
+    "wall_colour": r"white|grey|brown|paint", "lining_colour": r"white|grey|brown|paint", "wall_pattern": r"plank|board|log|post|beam", "tall": r"small|low|high|large|claustrophobic",
+    "state": r"kept|clean|tidy|neat|comfortabl|worn|old|sagging|crumbled|disrepair|chewed", "hearth": r"fireplace|hearth|chimney", "shelves": r"shel(f|ves)|cabinet|pantry", "beams": r"beam",
+    "body": r"small|length|narrow|tiny", "door": r"door", "shutters": r"shutter|simple|sparse", "roof_broken": r"roof.*damaged|hole",
+}
 
 
 def boxes(rows: list[dict], parts: set[str]) -> list[tuple]:
@@ -54,10 +64,42 @@ def side_rows(plan: dict, side: str) -> list[dict]:
     return [plan["miniature_ground"][at] for at in plan["frames"][whole_plan.ROOM][side]["rows"]]
 
 
-def roofed(rows: list[dict]) -> dict:
-    return {"cover": {row["material"] for row in rows if row["part"] == "roof_plane"}, "chimney": any(row["part"] == "chimney" for row in rows),
-            "dormers": sum(row["part"] == "dormer_wall" for row in rows) > 0, "gable": any(row["part"] == "gable" for row in rows), "mono": any(row["part"] == "mono_wall" for row in rows),
-            "holed": any(row["part"] == "bare_rafter" for row in rows)}
+def windows_of(rows: list[dict], side: str) -> list[tuple[float, float]]:
+    across, sign = SIDES[side]
+    turn = -sign if across else sign
+    return sorted((round(turn * row["origin"][2 if across else 0], 2), row["origin"][1]) for row in rows if row["part"] == "blind_glass" and row["key"].startswith(f"{side}/"))
+
+
+def plan_ridge(form: dict, room: str, sides: list[dict]) -> str:
+    shown, kept = whole_houses.ways_of(sides, room)
+    return whole_plan.ridge_of(form, (shown or kept)[0].side)
+
+
+class Refusals(unittest.TestCase):
+    ROOM = next(iter(whole_plan.forms()))
+
+    def way(self, side: str, **more) -> dict:
+        return {"faces": {"a": {"room": self.ROOM, "dir": side, "exit": True, "window": {"at": [0.0, 8.0], "width": 2.0, "height": 2.7}} | more}, "leaf": {"kind": "none"}}
+
+    def test_a_stair_two_ways_on_a_wall_and_a_way_without_a_doorway_are_refused(self):
+        for rows, words in (([self.way("up")], "no stair"), ([self.way("north"), self.way("north")], "two ways"), ([self.way("north", window=None)], "no doorway")):
+            with self.subTest(words=words), self.assertRaisesRegex(whole_houses.NoHouse, words):
+                whole_houses.ways_of(rows, self.ROOM)
+
+    def test_a_neighbour_without_a_form_is_refused(self):
+        rooms = {room: {"rooms": {room: []}} for room in whole_plan.forms()}
+        rooms[self.ROOM]["rooms"]["a stranger"] = []
+        with self.assertRaisesRegex(whole_houses.NoHouse, "a stranger"):
+            whole_houses.Site(rooms, [])
+
+    def test_a_leaf_in_a_doorway_said_to_be_empty_is_refused(self):
+        with self.assertRaisesRegex(whole_plan.NoPlan, "nothing hangs"):
+            whole_plan.door_rows({"door": {"is": "empty"}}, "north", whole_plan.Way("north", 0.0, 2.0, 2.7, leaf=True), 8.0)
+
+    def test_a_window_that_would_tell_of_a_way_kept_back_is_refused(self):
+        body = whole_plan.Body(8.0, 8.0, 8.0, 8.0)
+        with self.assertRaises(whole_plan.NoPlan):
+            whole_plan.spots(1, body, "north", [], [whole_plan.Way("north", 0.0, 2.0, 2.7)], whole_plan.INSIDE_WINDOW)
 
 
 class WholeHouses(unittest.TestCase):
@@ -73,18 +115,35 @@ class WholeHouses(unittest.TestCase):
     def test_the_stored_houses_are_what_the_baked_world_and_the_words_ask_for(self):
         self.assertEqual(whole_houses.stale(whole_houses.from_bake().files()), [], "python3 -m tools.house_lab.whole_houses")
 
-    def test_every_choice_quotes_its_room_or_says_it_is_ours(self):
+    def quoted(self, room: str, words: str) -> bool:
+        return words in " ".join(self.world.rooms[room]["text"].split())
+
+    def test_every_value_has_a_reason_of_its_own(self):
         for room, form in whole_plan.forms().items():
             for name, choice in form.items():
-                if not isinstance(choice, dict):
+                if name in ("key", "not_shown"):
                     continue
                 with self.subTest(room=room, choice=name):
                     self.assertIn("is", choice)
                     where = choice.get("elsewhere", {"room": room, "words": choice.get("words")})
-                    if where["words"]:
-                        self.assertIn(where["words"], " ".join(self.world.rooms[where["room"]]["text"].split()))
-                    else:
-                        self.assertTrue(choice.get("ours") or choice.get("drawn"))
+                    self.assertTrue(where["words"] or choice.get("ours") or choice.get("drawn"))
+                    if not where["words"]:
+                        continue
+                    self.assertTrue(self.quoted(where["room"], where["words"]))
+                    says = SAYS.get(name, {})
+                    says = says if isinstance(says, str) else choice["is"] if name == "kind" else says.get(choice["is"]) if isinstance(choice["is"], str) else None
+                    if says:
+                        self.assertRegex(where["words"].replace("farm house", "farmhouse"), says)
+
+    def test_what_a_form_leaves_out_is_said_with_its_reason(self):
+        for room, form in whole_plan.forms().items():
+            for left in form["not_shown"]:
+                with self.subTest(room=room, words=left["words"]):
+                    self.assertTrue(self.quoted(room, left["words"]))
+                    self.assertTrue(left["why"])
+        for name, made in whole_plan.words()["rules"].items():
+            with self.subTest(rule=name):
+                self.assertTrue(made["is"] and made["ours"])
 
     def test_a_house_fills_one_roofed_room_and_nothing_else_draws_it(self):
         others = [self.world.bree, self.world.fornost, self.world.room_crowns, self.world.towers]
@@ -172,30 +231,81 @@ class WholeHouses(unittest.TestCase):
             for side in filter(None, (plan.get("hearth", {}).get("side"), plan.get("shelves"))):
                 with self.subTest(room=room, side=side):
                     self.assertFalse([row for row in side_rows(plan, side) if row["part"] == "blind_glass"])
-                    self.assertNotIn(side, whole_plan.choice(whole_plan.forms()[room], "windows", {}))
+
+    def test_windows_follow_one_rule_and_know_nothing_of_the_ways(self):
+        for room, plan in self.plans.items():
+            form = whole_plan.forms()[room]
+            asked = whole_plan.rule("windows")
+            held = {plan.get("hearth", {}).get("side"), plan.get("shelves")}
+            shared = {side for side in SIDES if reach(plan, side) == CELL_EDGE}
+            shown, _ = whole_houses.ways_of(self.sides, room)
+            seen: dict[int, list] = {}
+            for side in SIDES:
+                rows = side_rows(plan, side)
+                eaves = SIDES[side][0] == (0 if plan_ridge(form, room, self.sides) == "x" else 1)
+                count = 0 if side in held | shared or "body" in form or form["kind"]["is"] not in asked["kinds"] else asked["under the eaves" if eaves else "gable end"]
+                with self.subTest(room=room, side=side):
+                    self.assertEqual(len(windows_of(rows, side)), count)
+                    if not any(way.side == side for way in shown) and count:
+                        seen.setdefault(count, []).append([along for along, _ in windows_of(rows, side)])
+            with self.subTest(room=room):
+                for alike in seen.values():
+                    self.assertTrue(all(max(abs(a - b) for a, b in zip(sorted(map(abs, one)), sorted(map(abs, alike[0])), strict=True)) < 0.05 for one in alike))
+
+    def test_a_way_found_leaves_the_windows_of_its_wall_where_they_were(self):
+        for room, plan in self.plans.items():
+            for part in plan.get("doors", ()):
+                with self.subTest(room=room, side=part["side"]):
+                    self.assertEqual(windows_of(part["ground"], part["side"]), windows_of(side_rows(plan, part["side"]), part["side"]))
+
+    def test_no_plan_draws_a_leaf_of_its_own(self):
+        for room, plan in self.plans.items():
+            rows = plan["placements"] + plan["miniature_ground"] + [row for part in plan.get("doors", ()) for row in part["ground"]]
+            with self.subTest(room=room):
+                self.assertEqual([row["key"] for row in rows if LEAF.search(row["key"]) or row["part"] == "door_leaf"], [])
+        for space, drawn in self.outsides.items():
+            with self.subTest(space=space):
+                self.assertLessEqual(sum(row["part"] == "door_leaf" for row in drawn["placements"]), 1)
+                self.assertEqual([row["key"] for row in drawn["placements"] if row["part"] != "door_leaf" and LEAF.search(row["key"])], [])
+
+    def test_the_floor_ends_at_the_inner_face_of_every_wall(self):
+        for room, plan in self.plans.items():
+            for side, line in zip(whole_plan.Body._fields, plan["inside"], strict=True):
+                across, sign = SIDES[side]
+                at = 2 if across == 0 else 0
+                inner = [min(box[at] * sign, box[at + 3] * sign) for box in boxes(side_rows(plan, side), CLOSING - {"sill_beam", "plinth", "post"}) if on_side(box, side, reach(plan, side))]
+                with self.subTest(room=room, side=side):
+                    self.assertGreaterEqual(min(inner), line - 0.25)
+                    self.assertLess(line, reach(plan, side))
+                    self.assertGreaterEqual(line, 1.9)
 
     def test_the_land_shows_the_same_house_as_the_inside(self):
         for row in self.rows:
-            room, space = row["rooms"][0], row["frame"]
-            seen = [piece for piece in self.outsides[space]["placements"] if piece["key"].startswith(f"{room}/")]
+            room = row["rooms"][0]
             with self.subTest(room=room):
-                self.assertEqual(roofed(seen), roofed(self.plans[room]["placements"]))
-                self.assertEqual(any("barn-door" in piece["key"] for piece in seen), whole_plan.choice(whole_plan.forms()[room], "door") == "barn")
-                self.assertEqual(any("stable-door" in piece["key"] for piece in seen), whole_plan.choice(whole_plan.forms()[room], "door") == "stable")
+                inside, outside = whole_houses.looks_of(room, self.plans[room], self.outsides[row["frame"]])
+                self.assertEqual(inside, outside)
+
+    def test_a_difference_between_land_and_inside_is_refused(self):
+        row = self.rows[0]
+        drawn = json.loads(json.dumps(self.outsides[row["frame"]]))
+        drawn["placements"] = [piece for piece in drawn["placements"] if piece["part"] != "blind_glass"]
+        with self.assertRaisesRegex(whole_houses.NoHouse, "windows"):
+            whole_houses.same_house(row["rooms"][0], self.plans[row["rooms"][0]], drawn)
 
     def test_the_way_and_the_leaf_stay_those_of_the_home_the_bake_read(self):
         homes = outer_crowns.kit_plans(str(ROOT))
         self.assertEqual(set(self.outsides), {row["frame"] for row in self.rows})
         for space, drawn in self.outsides.items():
             with self.subTest(space=space):
-                self.assertEqual(set(drawn), {"rooms", "key", "placements"})
+                self.assertEqual(set(drawn), {"schema", "rooms", "key", "old", "placements"})
                 self.assertEqual([row for row in drawn["placements"] if row["part"] == "door_leaf"], [row for row in homes[space]["placements"] if row["part"] == "door_leaf"])
 
     def test_the_kinds_are_told_apart_by_form(self):
         forms = whole_plan.forms()
         looks = {}
         for form in forms.values():
-            looks.setdefault(form["kind"], set()).add((whole_plan.choice(form, "roof")["form"], whole_plan.choice(form, "door"), "body" in form))
+            looks.setdefault(form["kind"]["is"], set()).add((whole_plan.choice(form, "roof_form"), whole_plan.choice(form, "door"), "body" in form, CELL_EDGE in whole_plan.choice(form, "body", {}).values()))
         for kind in ("shed", "shack", "stable", "barn", "farmhouse"):
             others = set().union(*(looks[other] for other in looks if other != kind))
             with self.subTest(kind=kind):

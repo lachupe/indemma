@@ -389,6 +389,7 @@ func place_people(id: String) -> void:
 	ports.session.occupants.set_anchor(ports.map.window().in_room(id, PlayZone.stand_of(PlayZone.of(ports.map.catalogue(), id))) if PlayZone.has(ports.map.catalogue(), id) else ports.map.window().spot(id, "mobs"))
 	ports.session.occupants.set_spots(ports.map.window().role_spots(id), ports.map.window().spot(id, "group"), TypedRead.flag(TypedRead.dict(ports.map.window().places(id), "spot:group"), "by_hand"))
 	ports.session.occupants.set_water(walker.room_water(id))
+	ports.session.occupants.walls = walker.floor_rect(id) if WholeHouse.is_whole(WholeHouse.plan_of(ports.map.catalogue(), id)) else Rect2()
 	ports.session.occupants.set_room_scale(PlayScale.figure(ports.map.window(), id))
 	var crowd: Dictionary = ports.map.window().places(id).get("spot:mobs", {})
 	var taken: Array[Vector3] = []

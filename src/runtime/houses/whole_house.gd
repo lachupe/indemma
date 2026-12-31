@@ -3,19 +3,32 @@ extends RefCounted
 
 const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const HOUSES := "res://data/house_kit/whole_houses.json"
-const OUTSIDES := "res://data/house_kit/whole_outsides.json"
+const OUTSIDE_FOLDER := "res://data/house_kit/whole_outside/"
+const OUTSIDES := "outsides"
 const FOLDER := "res://data/house_kit/whole/"
 const WHOLE := "whole"
 const HEARTH := "hearth"
 const SHELF := "shelf"
 const SHELVES := "shelves"
 const YARD := "yard"
+const INSIDE := "inside"
 const HEARTH_ROOM: float = 1.6
 const INNER: float = 7.5
 const WALL_THICK: float = 1.0
 const AT_WALL: float = 1.0
 const GLASS_NEAR: float = 1.2
 const JAMB: float = 0.3
+const BODY_IN: float = 0.6
+const AT_DOOR: float = 0.06
+
+static var _poured: Dictionary[String, Poured] = {}
+static var _pouring := Mutex.new()
+
+class Poured:
+	extends RefCounted
+
+	var walls := HouseKitCrown.Pour.new(true)
+	var panes: HouseKitCrown.Panes
 
 static func plans() -> Dictionary:
 	var found := {}
@@ -27,8 +40,11 @@ static func plans() -> Dictionary:
 	return found
 
 static func drawn_outside(space: String, row: Dictionary) -> Dictionary:
-	var drawn := TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(OUTSIDES)), "spaces"), space)
-	return row if drawn.is_empty() else row.merged({"key": drawn["key"], "placements": drawn["placements"]}, true)
+	var name := TypedRead.text(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HOUSES)), OUTSIDES), space)
+	if name.is_empty():
+		return row
+	var drawn := TypedRead.dict_of(JsonFile.fixed(OUTSIDE_FOLDER + name + ".json"))
+	return row.merged({"key": drawn["key"], "placements": drawn["placements"], "old": drawn["old"]}, true)
 
 static func is_whole(plan: Dictionary) -> bool:
 	return TypedRead.flag(plan, WHOLE)
@@ -36,6 +52,31 @@ static func is_whole(plan: Dictionary) -> bool:
 static func plan_of(catalogue: MapCatalogue, room: String) -> Dictionary:
 	var plan := TypedRead.dict(TypedRead.dict(BuildingIndex.resolved(catalogue, "finishes"), room), "plan")
 	return plan if is_whole(plan) else {}
+
+static func inside_of(plan: Dictionary) -> Rect2:
+	var lines := TypedRead.arr(plan, INSIDE)
+	if lines.size() != 4:
+		return Rect2()
+	var low := -Vector2(TypedRead.num_of(lines[0]), TypedRead.num_of(lines[2]))
+	return Rect2(low, Vector2(TypedRead.num_of(lines[1]), TypedRead.num_of(lines[3])) - low)
+
+static func floor_in(catalogue: MapCatalogue, room: String, cell: Rect2, placement: Transform3D) -> Rect2:
+	var inside := inside_of(plan_of(catalogue, room))
+	if not inside.has_area():
+		return cell
+	var low := placement * Vector3(inside.position.x, 0.0, inside.position.y)
+	var high := placement * Vector3(inside.end.x, 0.0, inside.end.y)
+	return Rect2(Vector2(low.x, low.z), Vector2.ZERO).expand(Vector2(high.x, high.z))
+
+static func kept_inside(catalogue: MapCatalogue, room: String, at: Vector3) -> Vector3:
+	var inside := inside_of(plan_of(catalogue, room)).grow(-BODY_IN)
+	if not inside.has_area():
+		return at
+	return Vector3(clampf(at.x, inside.position.x, inside.end.x), at.y, clampf(at.z, inside.position.y, inside.end.y))
+
+static func entry_reach(catalogue: MapCatalogue, room: String, side: int, free: float) -> float:
+	var lines := TypedRead.arr(plan_of(catalogue, room), INSIDE)
+	return minf(free, reach_of(lines, RectIndex.side_normal(side)) - AT_DOOR) if lines.size() == 4 else free
 
 static func all_rooms() -> Dictionary[String, bool]:
 	var found: Dictionary[String, bool] = {}
@@ -118,7 +159,7 @@ static func stand(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue, e
 		var middle := SideKitDraw.frame_centre(catalogue.layout, room, side, tile) - normal * HouseKitCrown.PROUD
 		var centre := Vector3(middle.x, seat.x - tile.y * Grid.LEVEL_HEIGHT, middle.z)
 		var window := {} if blind else TypedRead.dict(HouseDoor.drawn_face(catalogue, room, Grid.SIDES[side]), "window")
-		pour(holder, catalogue, plan, rows_of(finish, room, side, window), centre)
+		pour(holder, catalogue, plan, side, window, rows_of(finish, room, side, window), centre)
 		lay_yard(holder, plan, Grid.SIDES[side], centre)
 		if not marked:
 			marked = true
@@ -127,23 +168,39 @@ static func stand(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue, e
 			holder.set_meta("plane_span", span)
 			holder.set_meta("plane_normal", normal)
 
-static func pour(holder: Node3D, catalogue: MapCatalogue, plan: Dictionary, rows: Array, centre: Vector3) -> void:
+static func pour(holder: Node3D, catalogue: MapCatalogue, plan: Dictionary, side: int, window: Dictionary, rows: Array, centre: Vector3) -> void:
 	var rooms := TypedRead.arr(plan, "rooms")
-	var walls := HouseKitCrown.Pour.new(true)
-	var panes := HouseKitCrown.Panes.new(str(rooms[0]), false)
-	var laid := {"placements": rows, "rooms": rooms, "family": plan.get("family", "")}
-	panes.lodge(laid, str(rooms[0]), WindowLight.use_of(catalogue, rooms))
-	HouseKitCrown.append_plan(laid, centre, walls, walls, panes)
-	for node: MeshInstance3D in walls.nodes():
+	var use := WindowLight.use_of(catalogue, rooms)
+	var key := "%s|%s|%s|%s|%s" % [TypedRead.text(plan, "key"), rooms[0], Grid.SIDES[side], window.get("at"), use]
+	_pouring.lock()
+	var poured := poured_side(key, plan, rows, use)
+	var walls := poured.walls.nodes()
+	_pouring.unlock()
+	for node: MeshInstance3D in walls:
 		node.name = "WholeWall"
+		node.position = centre
 		if TypedRead.flag(plan, "old"):
 			PieceSurfaces.dress(node, {&"house_age": HouseKitCrown.OLD})
 		PieceSurfaces.dress(node, {&"house_shade": HouseKitCrown.shade_of(str(rooms[0]))})
 		holder.add_child(node, true)
-	if not panes.poses.is_empty():
-		var glass := panes.node()
+	if not poured.panes.poses.is_empty():
+		var glass := poured.panes.node()
+		glass.position = centre
 		glass.set_meta(SideKitDraw.GLASS_META, true)
 		holder.add_child(glass, true)
+
+static func poured_side(key: String, plan: Dictionary, rows: Array, use: WindowLight.Use) -> Poured:
+	if _poured.has(key):
+		return _poured[key]
+	var rooms := TypedRead.arr(plan, "rooms")
+	var made := Poured.new()
+	made.panes = HouseKitCrown.Panes.new(str(rooms[0]), false)
+	var laid := {"placements": rows, "rooms": rooms, "family": plan.get("family", "")}
+	made.panes.lodge(laid, str(rooms[0]), use)
+	HouseKitCrown.append_plan(laid, Vector3.ZERO, made.walls, made.walls, made.panes)
+	if made.walls.waits.is_empty():
+		_poured[key] = made
+	return made
 
 static func lay_yard(holder: Node3D, plan: Dictionary, facing: String, centre: Vector3) -> void:
 	var rows := TypedRead.arr(plan, YARD).filter(func(row: Dictionary) -> bool: return TypedRead.text(row, "key").ends_with("/" + facing))
@@ -173,7 +230,12 @@ static func seat_of(catalogue: MapCatalogue, room: String, kind: String) -> Dict
 	var normal := RectIndex.side_normal(Grid.SIDES.find(TypedRead.text(hearth, "side")))
 	return {"position": Vector3(TypedRead.num_of(at[0]), 0.0, TypedRead.num_of(at[1])), "yaw": PropPlan.facing(-normal), "side": -1, "lane_ok": true}
 
+static func glazed(room: MapRoomView) -> bool:
+	return range(Grid.SIDES.size()).any(func(side: int) -> bool: return not TypedRead.arr(RoomBuild.side(room, side), "glass").is_empty())
+
 static func before_glass(room: MapRoomView, slot: Dictionary, radius: float) -> bool:
+	if room == null or not glazed(room):
+		return false
 	var at: Vector3 = slot["position"]
 	for side: int in Grid.SIDES.size():
 		var glass := TypedRead.arr(RoomBuild.side(room, side), "glass")
@@ -209,10 +271,10 @@ static func gather(catalogue: MapCatalogue, room: String, group: Node3D, records
 		record["position"] = drawn_in(plan, at)
 
 static func drawn_in(plan: Dictionary, at: Vector3) -> Vector3:
-	var body := TypedRead.arr(plan, "body")
-	return Vector3(nearer(at.x, reach_of(body, Vector3(signf(at.x), 0.0, 0.0))), at.y, nearer(at.z, reach_of(body, Vector3(0.0, 0.0, signf(at.z)))))
+	var inside := TypedRead.arr(plan, INSIDE)
+	return Vector3(nearer(at.x, reach_of(inside, Vector3(signf(at.x), 0.0, 0.0))), at.y, nearer(at.z, reach_of(inside, Vector3(0.0, 0.0, signf(at.z)))))
 
 static func nearer(at: float, reach: float) -> float:
-	var inner := minf(reach - WALL_THICK, INNER)
+	var inner := minf(reach, INNER)
 	var far := INNER - absf(at)
 	return signf(at) * (inner - far if far < AT_WALL else absf(at) * (inner - AT_WALL) / (INNER - AT_WALL))

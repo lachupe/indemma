@@ -17,9 +17,9 @@ from tools.house_lab.whole_plan import Seen, Way
 
 KIT = ROOT / "data" / "house_kit"
 OUT = KIT / "whole_houses.json"
-OUTSIDES = KIT / "whole_outsides.json"
-PLANS = KIT / "whole"
-SCHEMA, OUTSIDE_SCHEMA = "whole-houses-2", "whole-outsides-1"
+PLANS, OUTSIDES = KIT / "whole", KIT / "whole_outside"
+SCHEMA, OUTSIDE_SCHEMA = "whole-houses-3", "whole-outside-2"
+CLIMBS = ("up", "down")
 STEPS = {"west": (-1, 0), "east": (1, 0), "north": (0, 1), "south": (0, -1)}
 
 
@@ -34,10 +34,10 @@ def frame_of(frames: dict, room: str) -> str:
     return held[0]
 
 
-def way_of(face: dict) -> Way:
+def way_of(face: dict, leaf: bool) -> Way:
     window = face["window"]
     along = window["at"][0] if face["dir"] in ("north", "south") else -window["at"][1]
-    return Way(face["dir"], along, window["width"], window["height"], (*window["at"], window["width"], window["height"]))
+    return Way(face["dir"], along, window["width"], window["height"], (*window["at"], window["width"], window["height"]), leaf)
 
 
 def ways_of(sides: list[dict], room: str) -> tuple[list[Way], list[Way]]:
@@ -46,8 +46,15 @@ def ways_of(sides: list[dict], room: str) -> tuple[list[Way], list[Way]]:
     for row in sides:
         faces = list(row["faces"].values())
         for face in faces:
-            if face["room"] == room and face["dir"] in whole_plan.SIDES and face.get("window"):
-                found[concealed(faces)].append(way_of(face))
+            if face["room"] != room or not face.get("exit"):
+                continue
+            if face["dir"] in CLIMBS:
+                raise NoHouse(f"{room} has a way {face['dir']}: a whole house has one floor and no stair")
+            if not face.get("window"):
+                raise NoHouse(f"{room}: the way {face['dir']} has no doorway in this world")
+            if any(way.side == face["dir"] for way in (*found[0], *found[1])):
+                raise NoHouse(f"{room}: two ways share the {face['dir']} wall; a wall has one doorway")
+            found[concealed(faces)].append(way_of(face, row.get("leaf", {}).get("kind", "none") != "none"))
     return found
 
 
@@ -65,6 +72,10 @@ class Site:
     def __init__(self, frames: dict, sides: list[dict]) -> None:
         self.frames, self.sides = frames, sides
         self.frame = {room: frame_of(frames, room) for room in whole_plan.forms()}
+        for space in sorted(set(self.frame.values())):
+            strangers = sorted(set(frames[space]["rooms"]) - set(self.frame))
+            if strangers:
+                raise NoHouse(f"{space} also holds {', '.join(strangers)}: write a form for every room of a house, or for none")
 
     def rooms(self, room: str) -> dict:
         return self.frames[self.frame[room]]["rooms"]
@@ -84,13 +95,32 @@ class Site:
         if not isinstance(home.get("look"), dict) or not home.get("door_side"):
             raise NoHouse(f"{space}: no planned home stands outside")
         made = whole_plan.outside(home, [Seen(room, self.size(room)) for room in members])
-        return {"rooms": members, "key": made["key"], "placements": made["placements"]}
+        return {"schema": OUTSIDE_SCHEMA, "rooms": members, "key": made["key"], "old": made["old"], "placements": made["placements"]}
 
     def files(self) -> dict[Path, str]:
         forms = whole_plan.forms()
+        plans = {room: self.inside(room) for room in forms}
+        outsides = {space: self.outside(space) for space in sorted(set(self.frame.values()))}
+        for drawn in outsides.values():
+            for room in drawn["rooms"]:
+                same_house(room, plans[room], drawn)
         rows = [{"rooms": [room], "key": form["key"], "frame": self.frame[room], "design": room} for room, form in forms.items()]
-        made = {OUT: listed({"schema": SCHEMA, "houses": rows}), OUTSIDES: compact({"schema": OUTSIDE_SCHEMA, "spaces": {space: self.outside(space) for space in sorted(set(self.frame.values()))}})}
-        return made | {PLANS / f"{room}.json": compact(self.inside(room)) for room in forms}
+        names = {space: "-".join(drawn["rooms"]) for space, drawn in outsides.items()}
+        made = {OUT: listed({"schema": SCHEMA, "houses": rows, "outsides": names})}
+        made |= {OUTSIDES / f"{names[space]}.json": compact(drawn) for space, drawn in outsides.items()}
+        return made | {PLANS / f"{room}.json": compact(plan) for room, plan in plans.items()}
+
+
+def looks_of(room: str, plan: dict, drawn: dict) -> tuple[whole_plan.Look, whole_plan.Look]:
+    seen = [row for row in drawn["placements"] if row["key"].startswith(f"{room}/")]
+    return whole_plan.look_of(plan["placements"] + plan["miniature_ground"], plan["old"]), whole_plan.look_of(seen, drawn["old"])
+
+
+def same_house(room: str, plan: dict, drawn: dict) -> None:
+    inside, outside = looks_of(room, plan, drawn)
+    apart = [f"{name} {a} inside, {b} on the land" for name, a, b in zip(inside._fields, inside, outside, strict=True) if a != b]
+    if apart:
+        raise NoHouse(f"{room} is not one house: {'; '.join(apart)}")
 
 
 def listed(doc: dict) -> str:
@@ -110,16 +140,21 @@ def plan_of(row: dict) -> dict:
 
 
 def outsides() -> dict[str, dict]:
-    return json.loads(OUTSIDES.read_text(encoding="utf-8"))["spaces"]
+    named = json.loads(OUT.read_text(encoding="utf-8"))["outsides"]
+    return {space: json.loads((OUTSIDES / f"{name}.json").read_text(encoding="utf-8")) for space, name in named.items()}
 
 
 def from_bake() -> Site:
     return Site(laid_town.baked("edges.json.gz")["frames"], list(way_records.read_sides(way_records.path_in(laid_town.WORLD)).values()))
 
 
+def standing() -> list[Path]:
+    return sorted([*PLANS.glob("*.json"), *OUTSIDES.glob("*.json")])
+
+
 def stale(files: dict[Path, str]) -> list[str]:
     wrong = [path.name for path, text in files.items() if not path.exists() or path.read_text(encoding="utf-8") != text]
-    return wrong + [path.name for path in sorted(PLANS.glob("*.json")) if path not in files]
+    return wrong + [path.name for path in standing() if path not in files]
 
 
 def main() -> None:
@@ -134,8 +169,9 @@ def main() -> None:
         if wrong:
             sys.exit(f"not what this world and these words ask for: {', '.join(wrong)}: python3 -m tools.house_lab.whole_houses")
         return
-    PLANS.mkdir(exist_ok=True)
-    for path in PLANS.glob("*.json"):
+    for folder in (PLANS, OUTSIDES):
+        folder.mkdir(exist_ok=True)
+    for path in standing():
         if path not in files:
             path.unlink()
     for path, text in files.items():

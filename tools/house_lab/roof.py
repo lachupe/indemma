@@ -703,7 +703,7 @@ class RoofBuilder:
         return F.Plane((x, z), math.degrees(math.atan2(x2 - x, z2 - z)) % 360)
 
     def gable_window(self, r: Range, idx: int, hr: float) -> F.Gap | None:
-        if not (F.framed(self.b) and self.fixture.face.windows and r.kind == "gable" and self.end(r, idx) != "hip" and r.ends[idx] == "free"):
+        if not (self.fixture.gable_glass and F.framed(self.b) and self.fixture.face.windows and r.kind == "gable" and self.end(r, idx) != "hip" and r.ends[idx] == "free"):
             return None
         if self.flush("u", idx, r.u0 if idx == 0 else r.u1) or hr - r.top < 5.0:
             return None

@@ -366,7 +366,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 	var radius: float = float(spec.get("footprint", 0.5))
 	if room != null and not room.prop_plan.is_empty() and toward.is_empty() and not walled and not room.bridge:
 		var saved: Dictionary = room.prop_plan.get(rng.state, {})
-		if not saved.is_empty() and matches_pose(room, sides, spec, place, radius, taken, saved) and not (place == "wall" and WholeHouse.before_glass(room, TypedRead.dict(saved, "slot"), radius)):
+		if not saved.is_empty() and matches_pose(room, sides, spec, place, radius, taken, saved) and not WholeHouse.before_glass(room, TypedRead.dict(saved, "slot"), radius):
 			rng.state = int(saved["end"])
 			BuildClock.lap(&"props.baked", clock)
 			return (saved["slot"] as Dictionary).duplicate()
@@ -387,7 +387,6 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 		preferred.append_array(nearest_first(candidates, toward_direction(toward)))
 		candidates = preferred
 	var deck: Dictionary = span_slot(room) if room != null and room.bridge and room.deck_front.is_empty() else {}
-	var before_glass: Dictionary = {}
 	for candidate: Dictionary in candidates:
 		if unchecked and not NamedTrees.stands_clear(RoomArea.dressing_of(room), sides, candidate["position"], radius):
 			continue
@@ -412,8 +411,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 		if bool(spec.get("holds", false)) and not MapProps.held_at(room, candidate):
 			continue
 		if usable(room, candidate, spec, taken):
-			if place == "wall" and WholeHouse.before_glass(room, candidate, radius):
-				before_glass = candidate if before_glass.is_empty() else before_glass
+			if WholeHouse.before_glass(room, candidate, radius):
 				continue
 			return candidate.duplicate() if place in ["corner", "approach"] else candidate
 	if place == "corner" and bool(spec.get("between_trees", false)):
@@ -426,7 +424,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 			for candidate: Dictionary in gap_slots(radius):
 				if usable(room, candidate, spec, trunks):
 					return candidate
-	return before_glass
+	return {}
 
 static func way_through(room: MapRoomView, side: int) -> bool:
 	if room == null or side < 0 or side >= room.side_steps.size():

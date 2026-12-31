@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import functools
 import json
-import math
 from fractions import Fraction
 from pathlib import Path
 from typing import NamedTuple
@@ -12,7 +11,7 @@ from tools.house_lab import parts as P
 
 ROOT = Path(__file__).resolve().parents[2]
 FORMS = ROOT / "data" / "house_kit" / "whole_forms.json"
-SCHEMA = "whole-house-1"
+SCHEMA = "whole-house-2"
 CELL = float(P.CELL)
 STANDS_OUT = 0.46
 WALL, SKIN, PARTY_BACK = 1.0, 0.3, 0.2
@@ -26,9 +25,7 @@ SILL_TOP = 0.03
 DOOR_SPANS = (2.4, 4.0)
 NARROW, JAMBS = 1.7, 0.6
 POST_WIDE = float(P.COUNTRY_HOUSE.corner)
-WINDOW_SPAN, APART = 2, 0.32
-INSIDE_WINDOW = (1.2, 1.2, 2.45)
-OUTSIDE_WINDOW = (0.9, 1.05, 1.9)
+APART = 0.32
 LOG_HIGH, LOG_THICK = 0.5, 0.46
 YARD, YARD_TOP = 0.08, 0.05
 TIMBER, IRON = "timber", "rust_iron"
@@ -39,12 +36,24 @@ class NoPlan(ValueError):
     pass
 
 
+class Glass(NamedTuple):
+    wide: float
+    foot: float
+    head: float
+    span: float
+
+
+INSIDE_WINDOW = Glass(1.2, 1.2, 2.45, 2.0)
+OUTSIDE_WINDOW = Glass(0.8, 1.05, 1.9, 1.2)
+
+
 class Way(NamedTuple):
     side: str
     at: float
     width: float
     height: float
     window: tuple[float, ...] = ()
+    leaf: bool = False
 
 
 class Body(NamedTuple):
@@ -69,32 +78,71 @@ class Body(NamedTuple):
 
 
 @functools.cache
+def words() -> dict:
+    return json.loads(FORMS.read_text(encoding="utf-8"))
+
+
 def forms() -> dict[str, dict]:
-    return json.loads(FORMS.read_text(encoding="utf-8"))["houses"]
+    return words()["houses"]
+
+
+def rule(name: str) -> dict:
+    return words()["rules"][name]["is"]
 
 
 def choice(form: dict, name: str, otherwise=None):
     return form[name]["is"] if name in form else otherwise
 
 
+def group(form: dict, name: str) -> dict:
+    return {word.removeprefix(f"{name}_"): made["is"] for word, made in form.items() if word.startswith(f"{name}_")}
+
+
 def span_of(way: Way) -> float:
     return next(span for span in DOOR_SPANS if way.width + JAMBS <= span)
 
 
-def spots(form: dict, body: Body, side: str, ways: list[Way]) -> list[float]:
-    count = choice(form, "windows", {}).get(side, 0)
+def windows_on(form: dict, side: str, front: str, touch: tuple[str, ...]) -> int:
+    """How many windows a wall has, by the one rule for every house: neither a doorway nor a way kept back has a say in it."""
+    asked = rule("windows")
+    if choice(form, "kind") not in asked["kinds"] or "body" in form or side in (*touch, choice(form, "hearth"), choice(form, "shelves")):
+        return 0
+    return asked["under the eaves" if SIDES[side][0] != ridge_of(form, front) else "gable end"]
+
+
+def spots(count: int, body: Body, side: str, ways: list[Way], kept: list[Way], glass: Glass) -> list[float]:
+    """Evenly along the wall as if it had no doorway; beside the doorway a player sees where the two would meet, never beside one kept back."""
     low, high = (end - sign * (POST_WIDE + 0.05) for end, sign in zip(body.reach(side), (-1, 1), strict=True))
+    found = [round(low + (high - low) * (at + 0.5) / count, 2) for at in range(count)]
+    if clear_of([way for way in ways if way.side == side], found, glass):
+        if not clear_of([way for way in kept if way.side == side], found, glass):
+            raise NoPlan(f"a window of the {side} wall stands where a doorway of the world is: this wall needs another ridge")
+        return found
+    clear = beside(low, high, side, ways)
+    room = [holds(end - start, glass) for start, end in clear]
+    if sum(room) < count:
+        raise NoPlan(f"the {side} wall, {high - low:.1f} m long, has no room for {count} windows beside its doorway")
+    shares = [0] * len(clear)
+    for _ in range(count):
+        at = max(range(len(clear)), key=lambda at: (room[at] > shares[at], (clear[at][1] - clear[at][0]) / (shares[at] + 1)))
+        shares[at] += 1
+    return [round(start - APART / 2 + (end - start + APART) * (2 * at + 1) / (2 * many), 2) for (start, end), many in zip(clear, shares, strict=True) for at in range(many)]
+
+
+def beside(low: float, high: float, side: str, ways: list[Way]) -> list[tuple[float, float]]:
     clear = [(low, high)]
     for way in sorted((way for way in ways if way.side == side), key=lambda way: way.at):
         start, end = clear.pop()
         clear += [(start, way.at - span_of(way) / 2 - APART), (way.at + span_of(way) / 2 + APART, end)]
-    clear = [(start, end) for start, end in clear if end - start >= WINDOW_SPAN]
-    shares = [count * (at + 1) // len(clear) - count * at // len(clear) for at in range(len(clear))]
-    found = []
-    for (start, end), many in zip(clear, shares, strict=True):
-        many = min(many, int((end - start + APART) / (WINDOW_SPAN + APART)))
-        found += [round(start - APART / 2 + (end - start + APART) * (2 * at + 1) / (2 * many), 2) for at in range(many)]
-    return found
+    return clear
+
+
+def holds(long: float, glass: Glass) -> int:
+    return max(0, int((long + APART + 1e-6) / (glass.span + APART)))
+
+
+def clear_of(ways: list[Way], found: list[float], glass: Glass) -> bool:
+    return all(abs(at - way.at) >= (span_of(way) + glass.span) / 2 + APART for way in ways for at in found)
 
 
 def exact(value: float) -> Fraction:
@@ -106,13 +154,13 @@ def ridge_of(form: dict, front: str) -> str:
     return FRONTS[word](front) if word in FRONTS else word
 
 
-def fixture_of(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], window: tuple[float, float, float], tall: float, touch: tuple[str, ...], entered: bool) -> plan.Fixture:
+def fixture_of(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], window: Glass, tall: float, touch: tuple[str, ...], entered: bool) -> plan.Fixture:
     wide, deep = body.size
-    wall, roof = choice(form, "wall"), choice(form, "roof")
+    wall, roof = group(form, "wall"), group(form, "roof")
     openings = [plan.Opening("h", way.side, exact(way.at - body.reach(way.side)[0]), "door", exact(span_of(way)), f"way:{way.side}", opening=P.Opening(exact(way.width), P.q(0), exact(way.height))) for way in ways]
-    glass = P.Opening(*(exact(v) for v in window))
-    openings += [plan.Opening("h", side, exact(at - body.reach(side)[0]), "window", P.q(WINDOW_SPAN), f"win:{side}-{i}", opening=glass)
-                 for side in SIDES for i, at in enumerate(spots(form, body, side, [*ways, *kept]))]
+    glass = P.Opening(*(exact(v) for v in window[:3]))
+    openings += [plan.Opening("h", side, exact(at - body.reach(side)[0]), "window", exact(window.span), f"win:{side}-{i}", opening=glass)
+                 for side in SIDES if (count := windows_on(form, side, front, touch)) for i, at in enumerate(spots(count, body, side, ways, kept, window))]
     hearth = choice(form, "hearth", "")
     chimney = None
     if hearth:
@@ -120,10 +168,10 @@ def fixture_of(name: str, form: dict, body: Body, front: str, ways: list[Way], k
         chimney = (exact(x + body.west), exact(z + body.north))
     axis = ridge_of(form, front)
     material = "plank" if wall["material"] == "log" else wall["material"]
-    return plan.Fixture(name, f"whole {form['kind']}", rooms=(plan.room("h", 0, 0, exact(wide), exact(deep)),), openings=tuple(openings), size=(exact(wide), exact(deep)),
+    return plan.Fixture(name, f"whole {choice(form, 'kind')}", rooms=(plan.room("h", 0, 0, exact(wide), exact(deep)),), openings=tuple(openings), size=(exact(wide), exact(deep)),
                         roof=axis, roof_form=roof["form"], roof_high=roof.get("high", ""), roof_ends=roof["ends"], roof_bands=(exact(4 * (wide + deep)),),
                         chimney=chimney, look=plan.Look(pitch=roof["pitch"], covering=roof["cover"]), broken=roof.get("broken", ""),
-                        dormers=choice(form, "dormers", 0), old=form["state"] != "kept", family=P.COUNTRY_FAMILY, furnished=False, tall=exact(tall), entered=entered, hole_scale=exact(min(1.0, min(wide, deep) / CELL)),
+                        dormers=choice(form, "dormers", 0), old=choice(form, "state") != "kept", family=P.COUNTRY_FAMILY, furnished=False, tall=exact(tall), entered=entered, gable_glass=False, hole_scale=exact(min(1.0, min(wide, deep) / CELL)),
                         touch=tuple((side, P.q(0), exact(deep if side in ("east", "west") else wide)) for side in touch),
                         face=plan.Face(pattern="boards" if wall["pattern"] == "logs" else wall["pattern"], infill=material, paint="", windows="shuttered" if choice(form, "shutters") else "plain",
                                        accent=choice(form, "shutters")))
@@ -166,29 +214,14 @@ def box(side: str, key: str, part: str, along: float, up: float, out: float, siz
     return row
 
 
-def braced(side: str, key: str, along: float, foot: float, out: float, wide: float, high: float, colour: str) -> list[dict]:
-    lean = math.degrees(math.atan2(high - 0.4, wide - 0.24))
-    long = math.hypot(high - 0.4, wide - 0.24)
-    rows = [box(side, f"{key}/boards", "plain_end", along, foot + high / 2, out, (wide, high, 0.08), "oak", colour)]
-    rows += [box(side, f"{key}/ledge-{i}", "mid_rail", along, at, out + 0.07, (wide, 0.18, 0.07), TIMBER) for i, at in enumerate((foot + 0.14, foot + high - 0.14))]
-    rows += [box(side, f"{key}/stile-{i}", "stud", along + hand * (wide / 2 - 0.08), foot + high / 2, out + 0.075, (0.16, high, 0.07), TIMBER) for i, hand in enumerate((-1, 1))]
-    rows.append(box(side, f"{key}/brace", "brace", along, foot + high / 2, out + 0.065, (long, 0.14, 0.06), TIMBER, roll=lean))
-    return rows
-
-
 def door_rows(form: dict, side: str, way: Way, face: float) -> list[dict]:
+    """What stands round a doorway. The leaf is the way's own, hung and turned by the game, so nothing here is a leaf."""
     kind, half = choice(form, "door"), way.width / 2
+    if kind == "empty" and way.leaf:
+        raise NoPlan(f"the words say that nothing hangs in the {side} doorway, but the way of the world has a leaf")
     rows = [box(side, "threshold", "sill_beam", way.at, (SILL_TOP - FOOT_DEEP) / 2, face - WALL / 2, (way.width + JAMBS, SILL_TOP + FOOT_DEEP, WALL + 0.02), "stone")]
-    if kind == "barn":
-        leaf = half
-        for hand, word in ((-1, "left"), (1, "right")):
-            rows += braced(side, f"barn-door/{word}", way.at + hand * (half + 0.34 + leaf / 2), 0.1, face + 0.1, leaf, way.height, "7a6244")
-        rows.append(box(side, "barn-door/rail", "mid_rail", way.at, way.height + 0.42, face + 0.16, (way.width * 2 + 1.2, 0.16, 0.14), TIMBER))
-        rows.append(box(side, "barn-door/beam", "mid_rail", way.at, way.height + 0.2, face + 0.12, (way.width + 0.8, 0.26, 0.24), TIMBER))
-    elif kind == "stable":
-        for hand, word in ((-1, "left"), (1, "right")):
-            rows += braced(side, f"stable-door/{word}", way.at + hand * (half + 0.95), 0.1, face + 0.06, 1.1, 1.25, "7d6a50")
-        rows.append(box(side, "stable-door/beam", "mid_rail", way.at, way.height + 0.22, face + 0.12, (way.width + 2.4, 0.28, 0.24), TIMBER))
+    if kind in ("barn", "stable"):
+        rows.append(box(side, f"{kind}-door/beam", "mid_rail", way.at, way.height + 0.22, face + 0.12, (way.width + 1.4, 0.3, 0.24), TIMBER))
     elif kind == "empty":
         rows += [box(side, f"hinge/{i}", "strap", way.at - half + 0.1, up, face - 0.12, (0.2, 0.08, 0.05), IRON, roll=lean, role="detail") for i, (up, lean) in enumerate(((0.5, -14.0), (way.height - 0.45, 21.0)))]
     return rows
@@ -229,16 +262,16 @@ class Laid(NamedTuple):
     ground: dict[str, list[dict]]
 
 
-def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], tall: float, window: tuple[float, float, float], touch: tuple[str, ...] = (), entered: bool = True) -> Laid:
+def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], tall: float, window: Glass, touch: tuple[str, ...] = (), entered: bool = True) -> Laid:
     fixture = fixture_of(name, form, body, front, ways, kept, window, tall, touch, entered)
     doc = plan.build(fixture, 0)
     if doc["diagnostics"]:
         raise NoPlan(f"{name}: {doc['diagnostics'][:4]}")
-    doc["placements"] = [{**p, "part": p["part"].replace("_country", "")} for p in doc["placements"]]
+    doc["placements"] = [{**p, "part": p["part"].replace("_country_slim", "").replace("_country", "")} for p in doc["placements"]]
     shift = (body.west, body.north)
     outer = bree_crowns.outer_rows(doc, shift)
     held = {row["key"] for row in outer}
-    wall, lining = choice(form, "wall"), choice(form, "lining")
+    wall, lining = group(form, "wall"), group(form, "lining")
     ground: dict[str, list[dict]] = {side: [] for side in SIDES}
     inner = [bree_crowns._compact_placement(p, *shift, True) for p in doc["placements"] if p["key"] not in held and p["layer"] == "walls" and int(p.get("storey", 0)) == 0
              and p["role"] in ("interior", "frame", "solid", "exterior", "detail") and p["shape"] == "box"]
@@ -273,10 +306,12 @@ def body_of(form: dict, size: tuple[float, float], touch: tuple[str, ...]) -> Bo
     said = choice(form, "body")
     half = {"west": size[0] * CELL / 2, "east": size[0] * CELL / 2, "north": size[1] * CELL / 2, "south": size[1] * CELL / 2}
     if said:
-        if choice(form, "windows"):
-            raise NoPlan("a house smaller than its room has no windows yet")
         return Body(**said)
     return Body(**{side: line + (0.0 if side in touch else STANDS_OUT) for side, line in half.items()})
+
+
+def inner_line(side: str, body: Body, touch: tuple[str, ...]) -> float:
+    return round(body.line(side) - (SKIN + PARTY_BACK if side in touch else WALL), 4)
 
 
 def beams(form: dict, body: Body, tall: float) -> list[dict]:
@@ -286,11 +321,11 @@ def beams(form: dict, body: Body, tall: float) -> list[dict]:
              "size": [round(body.size[1] - 2 * WALL, 4), 0.32, 0.32], "yaw": 90.0, "pitch": 0.0, "material": TIMBER} for i in range(count)]
 
 
-def yard(body: Body, size: tuple[float, float]) -> list[dict]:
+def yard(form: dict, body: Body, size: tuple[float, float]) -> list[dict]:
     west, east, north, south = (size[0] * CELL / 2,) * 2 + (size[1] * CELL / 2,) * 2
     strips = {"west": (-west, -body.west, -north, south), "east": (body.east, east, -north, south), "north": (-body.west, body.east, -north, -body.north), "south": (-body.west, body.east, body.south, south)}
     return [{"key": f"yard/{side}", "part": "yard", "shape": "box", "role": "detail", "layer": "floor", "origin": [round((x0 + x1) / 2, 4), round(YARD_TOP - YARD / 2, 4), round((z0 + z1) / 2, 4)],
-             "size": [round(x1 - x0, 4), YARD, round(z1 - z0, 4)], "yaw": 0.0, "pitch": 0.0, "material": "earth", "ground": True}
+             "size": [round(x1 - x0, 4), YARD, round(z1 - z0, 4)], "yaw": 0.0, "pitch": 0.0, "material": choice(form, "yard"), "ground": True}
             for side, (x0, x1, z0, z1) in strips.items() if x1 - x0 > 0.05 and z1 - z0 > 0.05]
 
 
@@ -310,10 +345,10 @@ def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way
     whole = "body" not in form
     made = laid(room, form, body, front, ways, kept, tall, INSIDE_WINDOW, touch, whole)
     ground, sides = seated(made.ground, ways)
-    lining, wall = choice(form, "lining"), choice(form, "wall")
+    lining, wall = group(form, "lining"), group(form, "wall")
     crown = broken_roof.shut({"placements": made.roof + beams(form, body, tall)})
-    found = {"schema": SCHEMA, "key": f"whole-{room}", "family": P.DEFAULT_FAMILY, "whole": True, "old": form["state"] != "kept", "rooms": [ROOM], "size": list(size), "offsets": [[0, 0]],
-             "wall_top": tall, "body": [round(v, 4) for v in body], "finish": {"lining": lining["material"], "inside_colour": lining["colour"], "material": "plank" if wall["material"] == "log" else wall["material"],
+    found = {"schema": SCHEMA, "key": f"whole-{room}", "family": P.DEFAULT_FAMILY, "whole": True, "old": choice(form, "state") != "kept", "rooms": [ROOM], "size": list(size), "offsets": [[0, 0]],
+             "wall_top": tall, "body": [round(v, 4) for v in body], "inside": [inner_line(side, body, touch) for side in Body._fields], "finish": {"lining": lining["material"], "inside_colour": lining["colour"], "material": "plank" if wall["material"] == "log" else wall["material"],
                                                                                 "colour": wall["colour"], "framing": []},
              **crown, "frames": {ROOM: sides}, "miniature_ground": ground}
     if "hearth" in form:
@@ -321,7 +356,7 @@ def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way
     if "shelves" in form:
         found["shelves"] = form["shelves"]["is"]
     if not whole:
-        found["yard"] = yard(body, size)
+        found["yard"] = yard(form, body, size)
     if kept:
         found["doors"] = []
         for way in kept:
@@ -361,14 +396,21 @@ def outside(home: dict, members: list[Seen]) -> dict:
         left += wide
         ways = [way._replace(at=way.at - (shift if way.side in ("north", "south") else 0.0)) for way in doors]
         body, ways = around(Body(wide / 2, wide / 2, shown / 2, shown / 2), ways)
-        tall = max(look.high * float(choice(form, "tall")) / max(float(choice(forms()[other.room], "tall")) for other in members), look_high(ways) + 0.45, 2.45)
         touch = tuple(side for side, shared in (("west", seen != members[0]), ("east", seen != members[-1])) if shared)
+        for side in {way.side for way in ways}:
+            body = lengthened(body, side, ways, windows_on(form, side, front, touch))
+        tall = max(look.high * float(choice(form, "tall")) / max(float(choice(forms()[other.room], "tall")) for other in members), look_high(ways) + 0.45, 2.45)
         made = laid(seen.room, form, body, front, ways, [], tall, OUTSIDE_WINDOW, touch, False)
         for row in broken_roof.shut({"placements": made.roof})["placements"] + [row for side in made.ground.values() for row in side if row["role"] != "interior"] + dark(made, form):
             row = {name: value for name, value in row.items() if name != "ground"}
             rows.append({**row, "key": f"{seen.room}/{row['key']}", "origin": [round(row["origin"][0] + shift, 4), *row["origin"][1:]]})
+    if len(leaves) > 1:
+        raise NoPlan(f"{len(leaves)} leaves hang in the doorway of the home on the land; a doorway has one")
+    states = {choice(forms()[seen.room], "state") != "kept" for seen in members}
+    if len(states) > 1:
+        raise NoPlan("one house on the land is worn as a whole: its rooms must be of one state")
     rows += [row for row in own if "/hall/" in row["key"]] + leaves
-    return {**{name: value for name, value in home.items() if name != "placements"}, "key": "whole-" + "-".join(seen.room for seen in members), "placements": rows}
+    return {**{name: value for name, value in home.items() if name != "placements"}, "key": "whole-" + "-".join(seen.room for seen in members), "old": states.pop(), "placements": rows}
 
 
 def around(body: Body, ways: list[Way]) -> tuple[Body, list[Way]]:
@@ -384,8 +426,23 @@ def around(body: Body, ways: list[Way]) -> tuple[Body, list[Way]]:
     return body, fitted
 
 
+def lengthened(body: Body, side: str, ways: list[Way], count: int) -> Body:
+    """The wall with the doorway reaches past the corner of the site by what its windows lack."""
+    glass, inset = OUTSIDE_WINDOW, POST_WIDE + 0.05
+    ends = ("west", "east") if side in ("north", "south") else ("north", "south")
+    while True:
+        low, high = body.reach(side)
+        clear = [end - start for start, end in beside(low + inset, high - inset, side, ways)]
+        room = [holds(long, glass) for long in clear]
+        if sum(room) >= count:
+            return body
+        lack = {end: (room[at] + 1) * (glass.span + APART) - APART - clear[at] for end, at in zip(ends, (0, -1), strict=True)}
+        end = min(lack, key=lack.get)
+        body = body._replace(**{end: round(body.line(end) + lack[end] + 0.01, 2)})
+
+
 def dark(made: Laid, form: dict) -> list[dict]:
-    return [row for row in broken_roof.shut({"placements": made.roof}).get("board", [])] if "broken" in choice(form, "roof") else []
+    return [row for row in broken_roof.shut({"placements": made.roof}).get("board", [])] if "roof_broken" in form else []
 
 
 def look_high(ways: list[Way]) -> float:
@@ -403,3 +460,24 @@ def seen_doors(look: homes.Look, front: str) -> list[Way]:
         side = homes.COMPASS[(homes.LOCAL_SIDES.index(word) + homes.COMPASS.index(front)) % 4]
         ways.append(Way(side, round(x if side in ("north", "south") else z, 4), wide, high))
     return ways
+
+
+class Look(NamedTuple):
+    """What a house shows that must be the same on both of its sides."""
+    windows: tuple[tuple[str, int], ...]
+    gable_windows: int
+    holes: int
+    chimneys: int
+    dormers: int
+    covers: tuple[str, ...]
+    gables: int
+    old: bool
+
+
+def look_of(rows: list[dict], old: bool) -> Look:
+    glass = [row["key"] for row in rows if row["part"] == "blind_glass"]
+    ground = [next(word for word in key.split("/") if word in SIDES) for key in glass if "roof/" not in key]
+    named = {row["key"].split("roof/", 1)[1].split("/")[1] for row in rows if "roof/" in row["key"] and "/hole-" in row["key"]}
+    return Look(tuple((side, ground.count(side)) for side in SIDES), len(glass) - len(ground), len(named), sum(row["part"] == "chimney" for row in rows),
+                sum(row["part"] == "dormer_wall" for row in rows), tuple(sorted({row["material"] for row in rows if row["part"] == "roof_plane"})),
+                sum(row["part"] == "gable" for row in rows), old)
