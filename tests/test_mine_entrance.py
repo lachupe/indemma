@@ -14,6 +14,7 @@ import numpy as np
 from bake.cave_shell import isles, mesh, openings
 from bake.cave_shell.field import StoreyField
 from bake.edges import doorway_openings
+from bake.inputs import hall_outline
 from tests.test_bree_details import _mesh_triangles
 from tests.test_cave_hall_as_laid import laid
 from tests.test_cave_shell import segment_hits
@@ -111,7 +112,7 @@ class Hall(unittest.TestCase):
         v, tri = self.corners("ceiling")
         flat, raised = v.copy(), v.copy()
         flat[:, 1] = self.floor + 9.0
-        deep = isles.within(self.hall.outline, v[:, 0], -v[:, 2])
+        deep = hall_outline.within(self.hall.outline, v[:, 0], -v[:, 2])
         raised[:, 1] = self.floor + 7.0 + 4.3 * np.clip(deep / 2.0, 0.0, 1.0)
         for lid in (flat, raised):
             self.assertTrue(lid_faults(lid, tri, middle, 14.0))
@@ -177,7 +178,7 @@ class Crown(unittest.TestCase):
 
     def test_nothing_outside_the_hall_moves(self) -> None:
         out = self.crowned(self.hall(0.0, 4.0))
-        inside = isles.within(self.LINE, self.x.ravel(), self.y.ravel()).reshape(self.x.shape) > 0.0
+        inside = hall_outline.within(self.LINE, self.x.ravel(), self.y.ravel()).reshape(self.x.shape) > 0.0
         self.assertTrue(np.array_equal(out[~inside], self.roof[~inside]))
         self.assertGreater(np.ptp(out[inside]), 2.0)
 
@@ -192,7 +193,7 @@ class Crown(unittest.TestCase):
         self.assertLessEqual(both.max(), 11.0 + 1e-9)
 
     def test_the_crown_stands_in_place_of_the_other_roof(self) -> None:
-        deep = isles.within(self.LINE, self.x.ravel(), self.y.ravel()).reshape(self.x.shape) >= isles.CROWN_FROM
+        deep = hall_outline.within(self.LINE, self.x.ravel(), self.y.ravel()).reshape(self.x.shape) >= isles.CROWN_FROM
         other = isles.crowned(self.field(self.hall(0.0, 4.0)), self.x, self.y, self.away, self.base, self.roof + 3.0)
         self.assertTrue(np.allclose(other[deep], self.crowned(self.hall(0.0, 4.0))[deep]))
 

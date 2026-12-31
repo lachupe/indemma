@@ -16,6 +16,7 @@ from typing import NamedTuple
 import numpy as np
 
 from bake.cave_shell import openings, space
+from bake.inputs import hall_outline
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.grid import LEVEL_HEIGHT
 from bake.shared.keys import room_key
@@ -25,7 +26,6 @@ LEVEL_WAYS = ("north", "east", "south", "west")
 ON_EDGE = 1e-3
 PAST_DARK = 2.0
 SIDE_KEPT = 1.0
-ARC_STEP = 1.0
 REACH_MOST = 4.0
 OVER_LEAST = 6.0
 EVERY_LEAST = 8.0
@@ -92,31 +92,12 @@ def bow_box(name, row, room, box):
     return (at - out, y0 - before, at + out, y1 + after)
 
 
-def rounded_outline(name, corners, boxes):
-    """The closed line [(x, y)] round `corners` [(x, y, radius)], each corner an arc of its radius; it stays inside `boxes`."""
-    held = []
-    for i, (x, y, radius) in enumerate(corners):
-        here = np.array((x, y))
-        back, on = np.array(corners[i - 1][:2]) - here, np.array(corners[(i + 1) % len(corners)][:2]) - here
-        u, v = back / np.hypot(*back), on / np.hypot(*on)
-        half = float(np.arccos(np.clip(u @ v, -1.0, 1.0))) / 2.0
-        tangent = radius / np.tan(half)
-        middle = here + (u + v) / np.linalg.norm(u + v) * (radius / np.sin(half))
-        held.append((here, u, v, float(tangent), middle, radius))
-    line = []
-    for i, (here, u, v, tangent, middle, radius) in enumerate(held):
-        after = held[(i + 1) % len(held)]
-        if tangent + after[3] > np.hypot(*(after[0] - here)) + ON_EDGE:
-            raise ValueError("isles %s: the corners %d and %d of its outline are rounded past each other" % (name, i, (i + 1) % len(held)))
-        a, b = here + u * tangent - middle, here + v * tangent - middle
-        start = np.arctan2(a[1], a[0])
-        turn = (np.arctan2(b[1], b[0]) - start + np.pi) % (2.0 * np.pi) - np.pi
-        for angle in start + turn * np.linspace(0.0, 1.0, max(2, int(np.ceil(abs(turn) * radius / ARC_STEP)) + 1)):
-            line.append((float(middle[0] + radius * np.cos(angle)), float(middle[1] + radius * np.sin(angle))))
+def held_outline(name, line, boxes):
+    """`line` [(x, y)], the closed outline of hall `name`, which stays inside `boxes`."""
     for x, y in line:
         if not any(b[0] - ON_EDGE <= x <= b[2] + ON_EDGE and b[1] - ON_EDGE <= y <= b[3] + ON_EDGE for b in boxes):
             raise ValueError("isles %s: its outline leaves its rectangle and bows at %.1f %.1f" % (name, x, y))
-    return tuple(line)
+    return line
 
 
 def upper_of(name, row):
@@ -202,8 +183,7 @@ def isles_of(rooms, names, links, told, hill=None):
         over = sorted(o.id for o in rooms.values() if o.storey > storey and o.storey * LEVEL_HEIGHT + o.floor < top and any(overlaps(rect(o), b) for b in boxes))
         if over:
             raise ValueError("isles %s: %s is built above it" % (name, ", ".join(over)))
-        corners = [(box[0] + float(east), box[1] + float(north), float(radius)) for east, north, radius in row["outline"]]
-        line = rounded_outline(name, corners, boxes)
+        line = held_outline(name, hall_outline.laid(name, row, box), boxes)
         holes = openings.of_rows(name, row.get("openings", ()), box, line, over_floor, street_floor(rooms, names, held[0], hill))
         out.append(Isles(name, storey, tuple(boxes), tuple(isle_ids), tuple(wanted), line, upper_of(name, row), holes, rise))
     return out
@@ -364,17 +344,6 @@ def upper(f, x, y, rise):
     return out
 
 
-def within(line, x, y):
-    """Units each of the plan points lies inside the closed line `line` [(x, y)], negative outside it."""
-    a, b = np.array(line).T[:, :, None], np.roll(np.array(line), -1, axis=0).T[:, :, None]
-    p, way = np.array((x, y))[:, None, :], b - a
-    along = np.clip(((p - a) * way).sum(axis=0) / np.maximum((way * way).sum(axis=0), ON_EDGE * ON_EDGE), 0.0, 1.0)
-    off = np.sqrt((((p - a) - along * way) ** 2).sum(axis=0)).min(axis=0)
-    spans = (a[1] > p[1]) != (b[1] > p[1])
-    crossed = spans & (p[0] < a[0] + (p[1] - a[1]) * way[0] / np.where(way[1] == 0.0, 1.0, way[1]))
-    return np.where(crossed.sum(axis=0) % 2 == 1, off, -off)
-
-
 @functools.lru_cache(maxsize=16)
 def cuts_of(line, rise):
     """The cuts [(x, y, size, height, lean east, lean north)] of the crown over the outline `line`: broad planes of unlike size and lean that
@@ -388,7 +357,7 @@ def cuts_of(line, rise):
     x, y = (i + 0.5 + CUT_JITTER * (pick[:, 0] - 0.5)) * CUT_APART, (j + 0.5 + CUT_JITTER * (pick[:, 1] - 0.5)) * CUT_APART
 
     def climbs(x, y):
-        deep = np.maximum(within(line, x, y), 0.0)
+        deep = np.maximum(hall_outline.within(line, x, y), 0.0)
         return rise * (deep / np.maximum(deep + np.hypot(x - peak[0], y - peak[1]), ON_EDGE)) ** CROWN_FULL
 
     lean = [(climbs(x + a, y + b) - climbs(x - a, y - b)) / 2.0 + CUT_LEAN * (2.0 * pick[:, k] - 1.0) for a, b, k in ((1.0, 0.0, 4), (0.0, 1.0, 5))]
@@ -404,7 +373,7 @@ def crowned(f, x, y, away, base, roof):
         if not hall.rise:
             continue
         near = np.flatnonzero(np.any([(px >= b[0]) & (px <= b[2]) & (py >= b[1]) & (py <= b[3]) for b in hall.boxes], axis=0))
-        deep = np.minimum(within(hall.outline, px[near], py[near]), np.ravel(away)[near])
+        deep = np.minimum(hall_outline.within(hall.outline, px[near], py[near]), np.ravel(away)[near])
         near, deep = near[deep > 0.0], deep[deep > 0.0]
         cuts = cuts_of(hall.outline, hall.rise)
         east, north = px[near] - cuts[:, None, 0], py[near] - cuts[:, None, 1]

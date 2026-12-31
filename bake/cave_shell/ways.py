@@ -522,7 +522,7 @@ def cut_shafts(parts, rects, cut=CUT_PARTS, stops=()):
 
 def open_points(parts, stops):
     """The points (point_keys()) on the edges of `parts`, welded on the file's grid, that one triangle alone uses and that stand on the
-    rectangle of one of `stops` (rooms the shell stops at: built ones and voids): no cut draws such a point off the side it ends on."""
+    side of one of the rectangles `stops` (what the shell stops at: built rooms and open voids' columns): no cut draws such a point off the side it ends on."""
     from bake.tiles import pack
     some = [(v, np.asarray(tri).reshape(-1, 3)) for v, _n, tri in parts.values() if len(tri)]
     if not some or not stops:
@@ -709,7 +709,7 @@ def lined(parts, cut, whole, rects, direction, skies=(), voids=()):
     the wall above the rock's top; their far ends a part of their own ("lid", drawn as the dark sheet: packing.BATCHES), or "sky" for the
     openings `skies` (indices into `rects`) under the open sky: no file holds it (packing.UNDRAWN), only the closed hollow's check reads it. A
     lining goes all round where the cut ran into a built room's side too, so it stands on that side; only a way down's that runs into one of
-    `voids` (rooms) stays open on the void's edge."""
+    the rectangles `voids` (Place.open_over()) stays open on the void's edge."""
     from bake.cave_shell import mesh, packing
     out = dict(parts)
     for i, loops in sorted(rim_loops(whole, cut, RIMMED[direction], rects).items()):
@@ -727,12 +727,18 @@ def lined(parts, cut, whole, rects, direction, skies=(), voids=()):
     return out
 
 
-def on_side(points, room):
-    """Which of `points` ((N, 3)) stand within mesh.DECLARED_NEAR of `room`'s rectangle."""
+def on_side(points, rect):
+    """Which of `points` ((N, 3)) stand within mesh.DECLARED_NEAR of the rectangle `rect` (x0, y0, x1, y1), or in it."""
     from bake.cave_shell import mesh
-    (cx, cy), (hx, hy) = room.centre, room.half
-    off = np.maximum(np.abs(points[:, 0] - cx) - hx, np.abs(-points[:, 2] - cy) - hy)
+    x0, y0, x1, y1 = rect
+    x, y = points[:, 0], -points[:, 2]
+    off = np.maximum(np.maximum(x0 - x, x - x1), np.maximum(y0 - y, y - y1))
     return off <= mesh.DECLARED_NEAR
+
+
+def plan_box(room):
+    (cx, cy), (hx, hy) = room.centre, room.half
+    return cx - hx, cy - hy, cx + hx, cy + hy
 
 
 def without_flaps(parts):
@@ -766,9 +772,10 @@ def opened(whole, place, storey):
     shown = up_boxes(place, storey)
     skies = {i for i, (k, _box) in enumerate(shown) if shows_sky(place, k)}
     ups = [box for _k, box in shown] + [d.hole_box() for d in place.domes if d.storey == storey and d.hole]
-    stops = [o for o in place.rooms.values() if o.storey == storey and not o.shell] + list(place.voids)
+    voids = place.open_over(storey)
+    stops = [plan_box(o) for o in place.rooms.values() if o.storey == storey and not o.shell] + voids
     parts = cut_shafts(cut_shafts(whole, downs, stops=stops), ups, CEILING_PARTS, stops)
-    return without_flaps(lined(lined(parts, parts, whole, downs, "down", voids=place.voids), parts, whole, ups, "up", skies))
+    return without_flaps(lined(lined(parts, parts, whole, downs, "down", voids=voids), parts, whole, ups, "up", skies))
 
 
 def seated(place):

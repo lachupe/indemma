@@ -635,6 +635,31 @@ class Cut(unittest.TestCase):
             self.assertTrue(any(not closed for _points, closed in chains), "at %s the opening reaches the void" % x)
             self.assertEqual(len(mesh.loose_edges(f, step.storey_parts(StoreyField(p, 0), p, 0))[0]), 0, "at %s" % x)
 
+    def lined_across(self, storeys, voids=()):
+        """How many triangles of the lining of a way down close its shaft from end to end on the side where its cut stops, the room's open east
+        side; one cell east of the room lie the rooms `storeys` (key: storey), `voids` among them."""
+        p = cave("down", "hole", at=(7.8, 0.0))
+        for key, storey in storeys.items():
+            p.rooms[key] = R.Room(key, "Hall", "INDOORS", 10.5, 9.5, 1.0, 1.0, storey, 0.0, "", "built", False)
+        p.voids = [p.rooms[key] for key in voids]
+        p.stubs.append(("1", R.STEP["east"], "open", "3"))
+        p.way_spots[("1", "down")]["stays"] = True
+        ways.seat({0: StoreyField(p, 0)}, p)
+        f = StoreyField(p, 0)
+        parts = ways.opened(mesh.open_voids(mesh.build(f), f), p, 0)
+        v, _n, tri = parts["walls"]
+        corners = v[tri]
+        return int(((corners[:, :, 1].min(axis=1) < -0.5) & (np.ptp(corners[:, :, 2], axis=1) > 1.0)).sum())
+
+    def test_only_a_void_that_opens_this_storey_leaves_a_shaft_unlined_on_its_side(self):
+        built = self.lined_across({"3": 0})
+        self.assertGreater(built, 0)
+        self.assertEqual(self.lined_across({"3": 0, "fall": 2, "hall": 1}, ("fall",)), built, "a room between catches the fall")
+        self.assertEqual(self.lined_across({"3": 0, "fall": 1}, ("fall",)), built, "the room beside the shaft catches it")
+        self.assertEqual(self.lined_across({"3": 0, "pit": -1}, ("pit",)), built, "a pit under this storey")
+        self.assertEqual(self.lined_across({"fall": 1}, ("fall",)), 0, "the fall comes through")
+        self.assertEqual(self.lined_across({"3": 0}, ("3",)), 0, "the void is on this storey")
+
     def test_a_way_ups_rim_runs_round_whole_beside_a_wall(self):
         for kind in ("ladder", "climb"):
             for at in ((0.0, 5.0), (0.0, 6.0), (0.0, 6.8), (0.0, 7.4), (5.0, 5.0), (5.6, 5.6), (6.8, 0.0)):

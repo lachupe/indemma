@@ -66,27 +66,49 @@ class VillageWays(unittest.TestCase):
     def ways(self, world, edges, closure="building_back"):
         return ring.village_ways(world, edges, {edge["key"]: {"enclosure": {"kind": closure}} for edge in edges})
 
-    def outside_pass(self, edge):
-        return {"key": "field:west|", "a": "field", "across": "green", "dir_a": "west", "kind": edge["kind"]}
+    def outside_pass(self, edge, **portal):
+        return {"key": "field:west|", "a": "field", "across": "green", "dir_a": "west", "kind": edge["kind"],
+                "portal": {"space": "space:town", "icon": "village", "look": "model", **portal}}
 
-    def test_the_face_inside_takes_the_villages_course_and_the_face_outside_none(self):
+    def symbol(self, world, **symbols):
+        return dict(world, camp_symbols=symbols or {"space:town": "village"})
+
+    def test_the_face_inside_takes_the_villages_course_and_the_face_outside_its_drawn_symbols(self):
         for kind in ("fence", "hedge"):
             world, edge = self.way(kind)
             self.assertEqual(self.ways(world, [edge]), {edge["key"]: kind})
-            self.assertEqual(self.ways(world, [self.outside_pass(edge)]), {"field:west|": ""})
+            self.assertEqual(self.ways(self.symbol(world), [self.outside_pass(edge)]), {"field:west|": ""})
+
+    def test_a_face_outside_keeps_its_side_where_no_symbol_draws_the_villages_edge(self):
+        world, edge = self.way()
+        drawn = self.symbol(world)
+        self.assertEqual(self.ways(world, [self.outside_pass(edge)]), {})
+        for portal in ({"icon": "path"}, {"icon": "waymark"}, {"icon": ""}, {"space": "space:other"}, {"look": "none"}):
+            self.assertEqual(self.ways(drawn, [self.outside_pass(edge, **portal)]), {}, portal)
+        self.assertEqual(self.ways(drawn, [{k: v for k, v in self.outside_pass(edge).items() if k != "portal"}]), {})
+
+    def test_the_symbols_that_draw_an_edge_are_the_composed_outsides_with_sides(self):
+        rows = {"space:%s" % sides: {"icon": "village", "sides": sides} for sides in ("pieces", "model", "none")}
+        rows["what"] = "words"
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "outsides.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump(rows, handle)
+            self.assertEqual(ring.camp_symbols(path), {"space:pieces": "village", "space:model": "village"})
+        self.assertIn("space:village-square-of-dwaling", ring.camp_symbols())
 
     def test_the_land_outside_a_way_stays(self):
         world, edge = self.way()
-        self.assertEqual(self.ways(world, [self.outside_pass(edge)], "cliff_face"), {})
+        self.assertEqual(self.ways(self.symbol(world), [self.outside_pass(edge)], "cliff_face"), {})
 
     def test_a_palisade_inside_stays_the_rings(self):
         world, edge = self.way(ring.PALISADE)
         self.assertEqual(self.ways(world, [edge]), {})
-        self.assertEqual(self.ways(world, [self.outside_pass(edge)]), {"field:west|": ""})
+        self.assertEqual(self.ways(self.symbol(world), [self.outside_pass(edge)]), {"field:west|": ""})
 
     def test_a_secret_way_a_door_indoors_a_buildings_wall_a_stone_town_and_a_closed_side_stay(self):
         world, edge = self.way(discovery={"secret": True})
-        self.assertEqual(self.ways(world, [edge, self.outside_pass(edge) | {"discovery": {"secret": True}}]), {})
+        self.assertEqual(self.ways(self.symbol(world), [edge, self.outside_pass(edge) | {"discovery": {"secret": True}}]), {})
         world, edge = self.way()
         world["ring"]["indoors"] = {"field"}
         self.assertEqual(self.ways(world, [edge]), {})
