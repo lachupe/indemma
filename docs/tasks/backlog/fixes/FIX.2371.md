@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "Every test the ticket names passes on main or has its own ticket"}
 topic_plan: "self"
 fast_check: "the named smokes and Python tests"
 deep_check: "nightly run on main"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/house-door-leaf-0101"
+worktree: "mume3d-bf-964"
+stage_note: "In work since 31 Dec evening, brief in storage/topics/bugfixing-1230/o1-doors"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/house-door-leaf-0101", "started": "2026-12-31T19:45:46Z"}
 ---
 
 # FIX.2371 — Tests landed red with package wide1230
