@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "ABR caves"
 topic_plan: "self"
 fast_check: "Check directed contacts, clearance, storeys and overlap for 118708 119357 119328 119329"
 deep_check: "Inspect hidden drop, flooded ceiling, beach approach and closed sides after shared bake"
 verification: {"visual": "The shore ascent reaches the hovel, the hovel leads south to the table cave, and the wall against the low passage remains closed."}
+implementers: ["01a2cdfa-5f28-7241-b456-a11daeb1c7a7", "ABR caves"]
+stage: "in-progress"
+branch: "mapedit/abr-lake-0101"
+worktree: "mume3d-abr-lake"
+assignment: {"session": "01a2cdfa-5f28-7241-b456-a11daeb1c7a7", "name": "ABR caves", "machine": "archalpha", "worktree": "mume3d-abr-lake", "branch": "mapedit/abr-lake-0101", "started": "2026-12-31T23:21:43Z"}
 ---
 
 # MAPEDIT.1849 — Ancient Broken Road: reconstruct the submerged lake and south way out of the hovel
