@@ -511,7 +511,7 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   way as it is read for the viewer; and its `inside` rectangle bounds the floor, the entry, the crowd's places and the props. Nothing is put before a window.
   The leaf in a doorway is the way's own. A way more than 1 cm off the plan is an error. `--check` says in about 5 s whether the files still fit a world;
   it reads only `edges.json.gz` and the way records, so it can judge a bake as soon as these two are written.
-  `tests/test_whole_houses.py` holds the plans, `tests/whole_house_smoke.gd` what the game builds in every state of a way. The width of a doorway and its
+  `tests/test_whole_houses.py` holds the plans, `tests/whole_house_smoke.gd` what the game builds in every state of a way. `python3 -m tools.house_lab.whole_cost [--sides]` counts the vertices of the walls; the smoke prints the time to pour them. The width of a doorway and its
   leaf stay the bake's: a narrower leaf or a doorway lower than the baked one needs a bake.
 
 A miniature whose shape its rooms' square walls cannot make is a **shell plan** (`data/house_kit/shells/`, named by the space's `model`): the house from

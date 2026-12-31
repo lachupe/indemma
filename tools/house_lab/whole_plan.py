@@ -237,7 +237,7 @@ def logged(row: dict, side: str, within: bool) -> list[dict]:
     foot, high = row["origin"][1] - row["size"][1] / 2, row["size"][1]
     count = max(1, round(high / LOG_HIGH))
     step = high / count
-    if row["size"][0] < 0.25:
+    if row["size"][0] < 1.2 * step:
         return [row]
     axis, sign, _ = SIDES[side]
     back = LOG_BACK_INSIDE if within else LOG_BACK
