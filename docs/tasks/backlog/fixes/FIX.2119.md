@@ -1,7 +1,7 @@
 ---
 id: "FIX.2119"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,12 +11,11 @@ verification: {"scenario": "Rooms that only mention fields, plains or grass arou
 topic_plan: "self"
 fast_check: "test_side_compose.py, red first"
 deep_check: "landing gate and the list of changed rooms with their words"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "85bcf2d034bd 2026-12-31"
 landed_work: "23a0e9bc1645"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "72c80daff2", "verdict": "land", "check": ["test_side_compose.py"], "source": "<storage>/topics/bugfixing-1230/review-324.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "85bcf2d034bd 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (3 commit(s) with changes after the judged 72c80daff2) \u00b7 planned: scenario \u00b7 Rooms that only mention fields, plains or grass around them get no seeded course"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "land", "check": ["test_side_compose.py"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "85bcf2d034bd 2026-12-31", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+closed: "2026-12-31"
 ---
 
 # FIX.2119 — Rooms that mention surrounding fields, plains or grass are read as walled-in places
@@ -75,4 +74,15 @@ fix/words-bake-1231: built and green, but 2253, 17770, 101423, 96672, 108508, 11
 - verdict: land
 - check: test_side_compose.py
 - source: <storage>/topics/bugfixing-1230/review-324.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-31 · 7905a77fa8 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 7905a77fa8
+- verdict: land
+- check: test_side_compose.py
+- source: <storage>/topics/bugfixing-1230/review-357.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
