@@ -5,12 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "The doored stair is planned as steps, not as a ladder"}
 topic_plan: "self"
 fast_check: "Python tests of ground_placed"
 deep_check: "quick_gate --landing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/ways-next-0101"
+worktree: "mume3d-bf-1983"
+stage_note: "In work since 31 Dec evening, brief in storage/topics/bugfixing-1230/o2-ways"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1983", "branch": "fix/ways-next-0101", "started": "2026-12-31T19:47:31Z"}
 ---
 
 # FIX.2469 — A stair behind a door between two rock rooms on one storey becomes a ladder
