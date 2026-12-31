@@ -362,6 +362,7 @@ func build_side_piece(catalogue: MapCatalogue, side: int) -> void:
 		RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], along_marker + Vector3.UP * DrawnGround.in_room(self, along_marker))
 		if phases != null: phases.lap(RoomPhases.MARKERS)
 		return
+	closed = ShellFacts.whole_side(closed)
 	take_side(side, closed)
 	if phases != null: phases.lap(RoomPhases.SIDE_FACTS)
 	FrameBudget.begin(&"room.sides", id)
