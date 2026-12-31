@@ -7,41 +7,34 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit"
 ---
 
 # FIX.2483 — A wall copied from the room across is laid twice on one line
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the coordinator of the House kit session, 2026-12-31: a face whose look is copied from the room across is left out "when that room is
+laid in the same frame and really lays that wall. No side may end up open."
+Outcome: 8003 south shows one canvas, that of the pavilion 18155, and not two in one plane.
+Depends on: MAPEDIT.1834 (branch fix/walls-rivendell-1231). The two branches land together: its test of one canvas passes only with this fix,
+and this fix changes no side of the world without its wall rows.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 8003 south: only 18155's canvas stands on the line, and the side is closed.
+- A copied face stays wherever the other room lays no kit wall there, lays a low run, covers only part of the stretch, or its wall reaches less
+  than 1.8 above this room's floor.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`python3 -m unittest tests.test_side_kits tests.test_side_frames tests.test_side_pieces`; with MAPEDIT.1834 also `tests.test_rivendell_wall_sides`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+All 1774 frame passes (23572 sides) laid in memory before and after, on the landed world of 2026-12-31: no side changes.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: `bake/side_pieces/side_kits.py` lone_face() and wall_across().
+Next action: review, gate together with MAPEDIT.1834, then the shared bake.
+Blockers / unverified: not baked, not seen in the game. The pavilion's floor is lower, so about 2 of the canvas's 4.15 stand over the track.
