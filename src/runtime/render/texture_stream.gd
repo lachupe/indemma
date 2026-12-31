@@ -10,6 +10,10 @@ const DeviceHeap = preload("res://src/runtime/render/device_heap.gd")
 const CutoutMips = preload("res://src/runtime/render/cutout_mips.gd")
 const HOLD_MS: int = 4000
 const INSPECT_MS: int = 250
+const YIELD_ROOM: int = 128 << 20
+const YIELD_EASE_MS: int = 2000
+const YIELD_SLOWEST: int = 3
+const LEAVING_LOOK: int = 64
 const UPLOAD_BASE_USEC: int = 100
 const UPLOAD_MOST_USEC: int = 4000
 const RATE_MOST: float = 2000.0
@@ -21,15 +25,27 @@ class Detail:
 	var above_medium: int = 0
 	var seen: int = 0
 	var promoted: bool = false
+	var yields: int = 0
+	var yielded_at: int = 0
+
+class Round:
+	var cursor: int = 0
+	var begun: int = -1
+	var settled: int = -1
+
+	func turn(now: int) -> void:
+		cursor = 0
+		settled = begun
+		begun = now
 
 var memory := Budget.new()
 var main_view: Viewport
 var viewpoint: Vector3
 var quality: String = "low"
 var watching: Array[int] = []
-var cursor: int = 0
+var scenery_round := Round.new()
 var figures: Array[int] = []
-var figure_cursor: int = 0
+var figure_round := Round.new()
 var actors: Dictionary[int, Detail] = {}
 var rotation: Array[int] = []
 var expiry: int = 0
@@ -80,7 +96,7 @@ func stop(tree: SceneTree) -> void:
 	actors.clear()
 	rotation.clear()
 	expiry = 0
-	figure_cursor = 0
+	figure_round = Round.new()
 	tracked.clear()
 	inspected.clear()
 	inspected_at = -INSPECT_MS
@@ -88,7 +104,7 @@ func stop(tree: SceneTree) -> void:
 	saved_usec = 0
 	wanted.clear()
 	resident.clear()
-	cursor = 0
+	scenery_round = Round.new()
 
 func _get_recognized_extensions() -> PackedStringArray:
 	return PackedStringArray(["ctex"])
@@ -255,21 +271,29 @@ func inspect_drawn(node: GeometryInstance3D, now: int) -> void:
 	elif node is Sprite3D:
 		request((node as Sprite3D).texture, now)
 
-func scan(ids: Array[int], at: int, planes: Array[Plane], now: int, until: int) -> int:
+func scan(ids: Array[int], turn: Round, planes: Array[Plane], now: int, until: int) -> void:
 	for index: int in mini(ids.size(), 128):
 		if Time.get_ticks_usec() >= until:
 			break
-		if at >= ids.size():
-			at = 0
+		if turn.cursor >= ids.size() or turn.begun < 0:
+			turn.turn(now)
+		var at: int = turn.cursor
 		var node := instance_from_id(ids[at]) as VisualInstance3D
 		if node == null or not node.is_inside_tree():
 			tracked.erase(ids[at])
 			ids[at] = ids.back()
 			ids.pop_back()
 			continue
-		at += 1
+		turn.cursor += 1
 		inspect_node(node, planes, now)
-	return at
+
+func lapsed(detail: Detail, now: int) -> bool:
+	if now - detail.seen <= HOLD_MS:
+		return false
+	return looked_since(figures, figure_round, detail.seen) and looked_since(watching, scenery_round, detail.seen)
+
+static func looked_since(ids: Array[int], turn: Round, seen: int) -> bool:
+	return ids.is_empty() or seen < turn.settled
 
 func tick(eye: Camera3D) -> void:
 	if page_task >= 0 and actors.is_empty() and wanted.is_empty() and resident.is_empty() and Workers.is_done(page_task):
@@ -288,19 +312,27 @@ func tick(eye: Camera3D) -> void:
 	main_view = eye.get_viewport()
 	viewpoint = eye.global_position
 	var planes: Array[Plane] = eye.get_frustum()
-	figure_cursor = scan(figures, figure_cursor, planes, now, started + mini(allowance >> 2, 120))
+	scan(figures, figure_round, planes, now, started + mini(allowance >> 2, 120))
 	var waiting: bool = false
 	if not actors.is_empty() or not wanted.is_empty() or not resident.is_empty():
 		var used: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
 		memory.refresh(now, used)
 		waiting = advance(now, used, saved_usec + allowance - (Time.get_ticks_usec() - started))
-	cursor = scan(watching, cursor, planes, now, started + mini(allowance >> 1, 350))
+	scan(watching, scenery_round, planes, now, started + mini(allowance >> 1, 350))
 	var spent: int = Time.get_ticks_usec() - started
 	saved_usec = clampi(saved_usec + allowance - spent, -UPLOAD_MOST_USEC, UPLOAD_MOST_USEC if waiting else 0)
 	FrameBudget.charge(&"textures", spent)
 
 func upload_cost(image: Image) -> int:
 	return mini(UPLOAD_BASE_USEC + roundi(usec_per_mib * image.get_data_size() / 1048576.0), UPLOAD_MOST_USEC)
+
+static func room_to_return(detail: Detail, now: int) -> int:
+	if detail.yields == 0:
+		return 0
+	var step: int = YIELD_EASE_MS << mini(detail.yields - 1, YIELD_SLOWEST)
+	@warning_ignore("integer_division")
+	var eased: int = (now - detail.yielded_at) / step
+	return YIELD_ROOM >> mini(eased, 62)
 
 func first_fitting(queue: Dictionary[int, Detail], now: int, free_bytes: int) -> int:
 	for step: int in mini(16, queue.size()):
@@ -309,10 +341,11 @@ func first_fitting(queue: Dictionary[int, Detail], now: int, free_bytes: int) ->
 			first = id
 			break
 		var item: Detail = queue[first]
-		if now - item.seen > HOLD_MS or not is_instance_id_valid(first):
+		if lapsed(item, now) or not is_instance_id_valid(first):
+			item.yields = 0
 			queue.erase(first)
 			continue
-		if item.near.get_data_size() < free_bytes:
+		if item.near.get_data_size() + room_to_return(item, now) < free_bytes:
 			return first
 		queue.erase(first)
 		queue[first] = item
@@ -357,27 +390,41 @@ func advance(now: int, used: int, room: int) -> bool:
 		queue.erase(promote)
 		upgrades += 1
 		return false
-	for index: int in mini(16, rotation.size()):
+	var leaving: int = first_leaving(now, used >= memory.target or not actors.is_empty())
+	if leaving < 0:
+		return false
+	var id: int = rotation[leaving]
+	var current: Detail = resident[id]
+	var valid: bool = is_instance_id_valid(id)
+	if valid and (upload_cost(current.small) > room or not pages_ready(current.small)):
+		return true
+	memory.charge(current.character, current.small.get_data_size() - current.near.get_data_size(), -current.above_medium)
+	resident.erase(id)
+	rotation[leaving] = rotation.back()
+	rotation.pop_back()
+	if valid:
+		current.yields = 0 if lapsed(current, now) else current.yields + 1
+		current.yielded_at = now
+		replace(instance_from_id(id) as ImageTexture, current, false)
+		downgrades += 1
+	return false
+
+func first_leaving(now: int, pressure: bool) -> int:
+	var shown: int = -1
+	for index: int in mini(LEAVING_LOOK if pressure else 16, rotation.size()):
 		if expiry >= rotation.size():
 			expiry = 0
-		var id: int = rotation[expiry]
-		var current: Detail = resident[id]
-		var valid: bool = is_instance_id_valid(id)
-		var pressure: bool = used >= memory.target or not actors.is_empty()
-		if valid and now - current.seen <= HOLD_MS and (not pressure or current.character):
-			expiry += 1
-			continue
-		if valid and (upload_cost(current.small) > room or not pages_ready(current.small)):
-			return true
-		memory.charge(current.character, current.small.get_data_size() - current.near.get_data_size(), -current.above_medium)
-		resident.erase(id)
-		rotation[expiry] = rotation.back()
-		rotation.pop_back()
-		if valid:
-			replace(instance_from_id(id) as ImageTexture, current, false)
-			downgrades += 1
-			return false
-	return false
+		var at: int = expiry
+		var current: Detail = resident[rotation[at]]
+		if not is_instance_id_valid(rotation[at]) or lapsed(current, now):
+			return at
+		if shown < 0 and not current.character:
+			shown = at
+		expiry += 1
+	if not pressure or shown < 0:
+		return -1
+	expiry = shown
+	return shown
 
 func replace(texture: ImageTexture, detail: Detail, sharp: bool) -> void:
 	var started: int = Time.get_ticks_usec()

@@ -26,7 +26,7 @@ def row(sense, where="here"):
     return {"side": "south", "kind": "cliff", "sense": sense, "where": where}
 
 
-def south(desc, quote, sides=(), hand=None, read_of="now"):
+def south(desc, quote, sides=(), hand=None, read_of="now", line=None):
     rooms = {1: {"name": "River", "desc": desc, "terrain": "FIELD", "exs": {}, "xf": {}}}
     readings = {1: {"features": [["blocked", "south", "cliff", "stated", quote]]}}
     with tempfile.TemporaryDirectory() as folder:
@@ -37,6 +37,9 @@ def south(desc, quote, sides=(), hand=None, read_of="now"):
             handle.write(json.dumps({"key": "mume:1", "text_hash": read_of, "sides": list(sides)}) + "\n")
         with open(statements, "w") as handle:
             json.dump({"statements": []}, handle)
+        if line:
+            with open(os.path.join(folder, "sides_hand.json"), "w") as handle:
+                json.dump({"lines": {"made": line}}, handle)
         if hand:
             with open(hand_path, "w") as handle:
                 json.dump({"rooms": {"mume:1": {"side_kinds": {"south": {"kind": "cliff", "evidence": '"%s"' % hand}}}}}, handle)
@@ -67,6 +70,12 @@ class SideWay(unittest.TestCase):
 
     def test_a_far_thing_says_nothing_about_this_side(self):
         self.assertEqual(south(FLUME, CUT_OFF, [row("up", "far")])["way"], "down")
+
+    def test_a_hand_slope_takes_the_words_cliff_off_its_side_and_no_hand_cliff(self):
+        slope = {"kind": "slope", "sides": ["1 south"], "origin": "hand", "evidence": "made"}
+        self.assertIsNone(south(FLUME, CUT_OFF, line=slope))
+        self.assertIsNotNone(south(FLUME, CUT_OFF, line=dict(slope, sides=["1 north"])))
+        self.assertEqual(south(FLUME, CUT_OFF, hand=CUT_OFF, line=slope)["source"], "hand")
 
     def test_a_hand_line_keeps_its_side_and_takes_the_way_the_reader_says(self):
         fact = south(FLUME, CUT_OFF, [row("up")], hand=CUT_OFF)

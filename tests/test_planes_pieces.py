@@ -125,7 +125,7 @@ class WholeMap(unittest.TestCase):
     def test_the_whole_maps_parts_are_the_whole_builds(self):
         sb, made = self.made_up()
         whole = sb.whole_map_of(planes_keep.TileInputs(made))
-        C = sb.build_constraints(planes_keep.TileInputs(made), 1, lambda m: None)
+        C = sb.build_constraints(planes_keep.TileInputs(made), 1, lambda m: None, planes_only=True)
         self.assertTrue(np.array_equal(C.up_land.coarse, whole["up_land"].coarse))
         self.assertTrue(np.array_equal(C.up_water.coarse, whole["up_water"].coarse))
 

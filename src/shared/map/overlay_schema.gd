@@ -1398,7 +1398,7 @@ static func valid_hill_rooms(hill: Dictionary) -> bool:
 	if not hill.get("ramps", {}) is Dictionary or not hill.get("rooms") is Array or not hill.get("over", []) is Array:
 		return false
 	var ramps: Dictionary = hill.get("ramps", {})
-	if (hill["rooms"] as Array).is_empty() or not ramps.values().all(valid_hill_profile):
+	if (hill["rooms"] as Array).is_empty() or not ramps.values().all(valid_hill_ramp):
 		return false
 	var seen: Dictionary[String, bool] = {}
 	for key: Variant in (hill["rooms"] as Array) + ramps.keys() + (hill.get("over", []) as Array):
@@ -1410,6 +1410,20 @@ static func valid_hill_rooms(hill: Dictionary) -> bool:
 static func valid_hill_line(value: Variant) -> bool:
 	return value is Dictionary and (value as Dictionary).size() == 2 and finite_number((value as Dictionary).get("x")) \
 			and valid_hill_profile((value as Dictionary).get("points"), RIDGE_HIGHEST)
+
+static func valid_hill_ramp(value: Variant) -> bool:
+	if not value is Array or (value as Array).is_empty() or not (value as Array)[0] is Dictionary:
+		return valid_hill_profile(value)
+	var lines: Array = value
+	if lines.size() < 2:
+		return false
+	var before: float = -INF
+	for line: Variant in lines:
+		if not line is Dictionary or (line as Dictionary).size() != 2 or not finite_number((line as Dictionary).get("x")) \
+				or not valid_hill_profile((line as Dictionary).get("points")) or float(line["x"]) <= before:
+			return false
+		before = float(line["x"])
+	return true
 
 static func valid_hill_profile(value: Variant, highest: float = HILLSIDE_HIGHEST) -> bool:
 	if not value is Array or (value as Array).size() < 2:

@@ -20,6 +20,7 @@ from bake.shared import channel, map_seed
 from bake.sockets.curtain_walls import ring_edges
 from tools.house_lab import small_ground, small_streets
 from tools.house_lab import tharbad_river_bank as river
+from tools.house_lab.bree_small import to_linear
 from tools.house_lab.havens_small import MeshBuilder, anchor_val, srgb_hex
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,6 +48,8 @@ DARK = np.array([0.20, 0.20, 0.19])
 PAVING = np.array([0.52, 0.49, 0.43])
 LOD_LIMITS = (19500, 4900, 300)
 BLOCK_WASTE = 10.0
+FAR_BLOCKS = 16
+EAVE_WALL = 0.7
 STREET_HEIGHT = .30
 GROUND = 0.035
 GROUND_STEP = (0.5, 1.0)
@@ -71,11 +74,23 @@ def gem_row() -> dict:
     return next(row for row in hand_layers.gems() if row["id"] == "gem.tharbad")
 
 
+def adjoining_lot(x, y, width, depth, side, inset_m=0, depth_m=16):
+    dx, dy = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}[side]
+    if (depth if dx else width) != 1:
+        raise ValueError(f"street plot needs a full frontage on {side}")
+    if not 0 <= 2 * inset_m < min(16, depth_m):
+        raise ValueError(f"invalid plot inset {inset_m} or depth {depth_m}")
+    w, h = (depth_m / 16, 1) if dx else (1, depth_m / 16)
+    west = x + (width if dx > 0 else dx * w)
+    south = y + (depth if dy > 0 else dy * h)
+    inset = inset_m / 16
+    return [west + inset, south + inset, west + w - inset, south + h - inset]
+
+
 def street_buildings(rooms: dict) -> list[dict]:
     plots = json.loads((KIT / "street_plots.json").read_text())
     designs = json.loads((KIT / "ring_houses.json").read_text())
     seed = {room.key: room for room in map_seed.read_cached(MAP).rooms}
-    offsets = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
     buildings = []
     for key, plot in sorted(plots.items()):
         if plot["frame"] != FRAME:
@@ -84,10 +99,9 @@ def street_buildings(rooms: dict) -> list[dict]:
         rid = str(owner.id)
         x, y, width, depth, level, height, *_ = rooms[rid]
         side = plot["side"]
-        if (width, depth, level, height) != (1, 1, 0, 0) or any(exit.dir == side and exit.to for exit in owner.exits):
+        if (level, height) != (0, 0) or any(exit.dir == side and exit.to for exit in owner.exits):
             raise ValueError(f"street plot on ineligible room {key}")
-        dx, dy = offsets[side]
-        rect = [x + dx, y + dy, x + dx + width, y + dy + depth]
+        rect = adjoining_lot(x, y, width, depth, side, plot.get("inset_m", 0), plot.get("depth_m", 16))
         for room in rooms.values():
             rx, ry, rw, rd, level = room[:5]
             if -1 <= level <= 2 and gap(rect, (rx, ry, rx + rw, ry + rd)):
@@ -287,7 +301,7 @@ def house_plans(town: dict, gem: dict) -> list[dict]:
             rect = (cx - width / 2, cy - depth / 2, cx + width / 2, cy + depth / 2)
             if rect[0] < -12.8 or rect[1] < 2.25 or rect[2] > 14.5 or rect[3] > (17.2 if rect[0] > 2.2 else 13.90):
                 continue
-            padded = (rect[0] - .09, rect[1] - .09, rect[2] + .09, rect[3] + .09)
+            padded = small_streets.grown(rect, .09)
             bank_pad = (rect[0] - .025, rect[1] - .025, rect[2] + .025, rect[3] + .025)
             if on_water(waterway, padded) or any(gap(padded, taken) for taken in reserved) or any(gap(bank_pad, bank) for bank in bank_boxes):
                 continue
@@ -366,25 +380,59 @@ def area(rect) -> float:
     return (rect[2] - rect[0]) * (rect[3] - rect[1])
 
 
-def house_blocks(plans: list[dict]) -> list[list[dict]]:
-    blocks = [[plan] for plan in plans if not plan["tower"] and "exterior" not in plan]
-    apart = [tuple(plan["box"]) for plan in plans if plan["tower"] or "exterior" in plan]
-    while True:
+def house_blocks(plans: list[dict], town: dict, gem: dict) -> list[list[dict]]:
+    blocks = [[plan] for plan in plans if not plan["tower"]]
+    apart = [tuple(plan["box"]) for plan in plans if plan["tower"]]
+    apart += roads(town, gem) + gate_boxes(gem) + list(bridge_boxes(town, gem).values())
+    facades = {}
+    for plan in sorted(plans, key=lambda p: area(p["box"]), reverse=True):
+        if "exterior" in plan:
+            facades.setdefault(plan["design"], plan)
+
+    def landmark(plan):
+        return plan["mansion"] or facades.get(plan.get("design")) is plan
+
+    while len(blocks) > FAR_BLOCKS:
         options = []
+        bounds = [joint([p["box"] for p in block]) for block in blocks]
         for i, j in itertools.combinations(range(len(blocks)), 2):
-            rects = [plan["box"] for plan in blocks[i] + blocks[j]]
-            whole = joint(rects)
-            waste = area(whole) - sum(area(rect) for rect in rects)
-            others = apart + [joint([plan["box"] for plan in block]) for k, block in enumerate(blocks) if k not in (i, j)]
-            if waste <= BLOCK_WASTE and not any(gap(whole, other) for other in others):
+            pair = blocks[i] + blocks[j]
+            if sum(map(landmark, pair)) > 1:
+                continue
+            whole = joint([bounds[i], bounds[j]])
+            waste = area(whole) - sum(area(p["box"]) for p in pair)
+            others = apart + [rect for k, rect in enumerate(bounds) if k not in (i, j)]
+            if waste <= BLOCK_WASTE and not any(gap(whole, other) for other in others) and not on_water(gem["waterway"], whole):
                 options.append((waste, i, j))
         if not options:
-            return blocks
+            break
         _, i, j = min(options)
         blocks[i] += blocks.pop(j)
+    for block in blocks:
+        block.sort(key=lambda p: (landmark(p), "exterior" in p, area(p["box"])), reverse=True)
+    blocks.sort(key=lambda block: (landmark(block[0]), sum(area(p["box"]) for p in block)), reverse=True)
+    return blocks
 
 
-def far_solids(town: dict, gem: dict) -> list:
+def far_houses(plans: list[dict], town: dict, gem: dict) -> list[dict]:
+    houses = []
+    for block in house_blocks(plans, town, gem):
+        rect = joint([p["box"] for p in block])
+        along_x = rect[2] - rect[0] >= rect[3] - rect[1]
+        if "exterior" in block[0]:
+            look = block[0]["exterior"]
+            ridge, wall, roof = look["ridge"] * STREET_HEIGHT, srgb_hex(look["wall"]), srgb_hex(look["roof"])
+            along_x = look["along_x"] if len(block) == 1 else along_x
+        else:
+            weights = [area(plan["box"]) for plan in block]
+            ridge = float(np.average([house_heights(plan)[1] for plan in block], weights=weights))
+            wall, roof = (np.average([house_tones(plan)[i] for plan in block], axis=0, weights=weights) for i in (0, 1))
+        houses.append({"rect": rect, "ridge": ridge, "wall": wall, "roof": roof, "along_x": along_x,
+                       "ridged": not any(plan["mansion"] for plan in block)})
+    return houses
+
+
+def far_solids(plans: list[dict], houses: list[dict], gem: dict) -> list:
     solids = []
     for horizontal, start, end, low, high in wall_intervals(gem):
         solids.append(((start, low, end, high) if horizontal else (low, start, high, end), WALL_HEIGHT, STONE, STONE_LIGHT))
@@ -392,34 +440,28 @@ def far_solids(town: dict, gem: dict) -> list:
         solids.append(((x - 1.5, y - 1.5, x + 1.5, y + 1.5), 6.0, STONE, STONE_LIGHT))
     for entry in gem["exits"]:
         solids.extend((rect, 5.6, STONE_LIGHT, STONE) for rect in gate_posts(entry))
-    plans = house_plans(town, gem)
-    blocks = house_blocks(plans)
-    streets = roads(town, gem)
-    for plan in plans:
-        if plan["tower"]:
-            solids.append((tuple(plan["box"]), 7.1, house_tones(plan)[0], STONE_LIGHT))
-        elif "exterior" in plan:
-            look = plan["exterior"]
-            rect = tuple(plan["box"])
-            for block in blocks.copy():
-                neighbour = joint([house["box"] for house in block])
-                if rect[1::2] != neighbour[1::2]:
-                    continue
-                separation = max(rect[0] - neighbour[2], neighbour[0] - rect[2])
-                if separation > ALLEY_HALF * 2:
-                    continue
-                whole = joint([rect, neighbour])
-                if any(gap(whole, street) for street in streets):
-                    continue
-                rect = whole
-                blocks.remove(block)
-            solids.append((rect, look["ridge"] * STREET_HEIGHT, srgb_hex(look["wall"]), srgb_hex(look["roof"])))
-    for block in blocks:
-        weights = [area(plan["box"]) for plan in block]
-        ridge = float(np.average([house_heights(plan)[1] for plan in block], weights=weights))
-        wall, roof = (np.average([house_tones(plan)[i] for plan in block], axis=0, weights=weights) for i in (0, 1))
-        solids.append((joint([plan["box"] for plan in block]), ridge, wall, roof))
+    solids.extend((tuple(plan["box"]), 7.1, house_tones(plan)[0], STONE_LIGHT) for plan in plans if plan["tower"])
+    solids.extend((house["rect"], house["ridge"], house["wall"], house["roof"]) for house in houses if not house["ridged"])
     return solids
+
+
+def eave_tone(wall, roof) -> np.ndarray:
+    light = EAVE_WALL * to_linear(np.asarray(wall)) + (1.0 - EAVE_WALL) * to_linear(np.asarray(roof))
+    return np.where(light <= 0.0031308, light * 12.92, 1.055 * light ** (1 / 2.4) - 0.055)
+
+
+def add_ridge(mesh: MeshBuilder, rect, ridge: float, wall, roof, along_x: bool) -> None:
+    x0, y0, x1, y1 = rect
+    start, end, left, right = (x0, x1, -y1, -y0) if along_x else (-y1, -y0, x0, x1)
+    first, last = ([np.array([a, h, across] if along_x else [across, h, a])
+                    for h, across in ((0.0, left), (0.0, right), (ridge, (left + right) / 2))] for a in (start, end))
+    eave = eave_tone(wall, roof)
+    for face, tones in ((first, [wall] * 3), (last[::-1], [wall] * 3), ([first[1], last[1], last[2], first[2]], [eave, eave, roof, roof]),
+                        ([first[2], last[2], last[0], first[0]], [roof, roof, eave, eave])):
+        corners = list(zip(face, tones, strict=True))[::1 if along_x else -1]
+        for i in range(1, len(corners) - 1):
+            (a, a_tone), (b, b_tone), (c, c_tone) = corners[0], corners[i], corners[i + 1]
+            mesh.add_tri(a, b, c, a_tone, b_tone, c_tone)
 
 
 def spans(lo: float, hi: float, cuts: list[tuple[float, float]]) -> list[tuple[float, float]]:
@@ -654,7 +696,8 @@ def add_building(mesh: MeshBuilder, building: dict, ways: list, lod: int) -> Non
     eave, ridge = house_heights(building)
     look = house_look(building["rooms"][0], flat(rect))
     look.update(eave=eave, ridge=ridge, storeys=2, chimney=True)
-    small_streets.stone_house(mesh, flat(rect), toward_road(rect, ways), look, 3.0, lod)
+    footprint = small_streets.grown(flat(rect), -.07)
+    small_streets.stone_house(mesh, footprint, toward_road(rect, ways), look, 3.0, lod)
 
 
 def add_river_building(mesh: MeshBuilder, building: dict, lod: int) -> None:
@@ -887,7 +930,12 @@ def build_lod(town: dict, gem: dict, patch: np.ndarray, lod: int) -> tuple[MeshB
     add_ground(mesh, town, gem, patch, lod)
     ground = len(mesh.verts), len(mesh.indices)
     if lod == 2:
-        add_solids(mesh, far_solids(town, gem))
+        plans = house_plans(town, gem)
+        houses = far_houses(plans, town, gem)
+        add_solids(mesh, far_solids(plans, houses, gem))
+        for house in houses:
+            if house["ridged"]:
+                add_ridge(mesh, house["rect"], house["ridge"], house["wall"], house["roof"], house["along_x"])
     else:
         add_ring(mesh, gem, lod)
     for entry in gem["exits"]:

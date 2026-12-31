@@ -21,7 +21,8 @@ tools/place_readings_apply.py's tables and the coordinator's word; this tool onl
   - a room the single-room readings' layer (readings_skies.json) gives another sky, unless the row says
     `"over_skies": true`: the place reading wins there (its reader had the neighbours, the ways and the single-room
     reading itself), but never silently;
-  - a `masonry` line for a room the reading does not put under rock, for one a hand layer states a masonry for, and
+  - a `masonry` line for a room the reading does not put under rock, for one a hand layer states a masonry for (but a
+    hewn line stays under a hand's `worked`: the hand loads over it and says the walls were built), and
     for one whose single-room materials (readings_materials.json: its walls' family or its builders' culture,
     MaterialRule.masonry_of()) say the other stone, unless the row says `"over_materials": true`.
 
@@ -58,6 +59,7 @@ HAND_LAYERS = ('readings.json', 'layout_hand.json')  # pandora.json: retired int
 WITH = {'building': (True,), 'masonry': ('worked', 'natural'), 'gloom': (0.6,)}
 STONE = {'natural': 'natural', 'hewn': 'hewn', 'built': 'worked'}
 STONE_FAMILY = {'natural': 'natural', 'hewn': 'natural', 'worked': 'worked'}
+BUILT_BY_HAND = 'masonry worked'
 LINES = ('sky', 'masonry', 'look_sky')
 # A `look_sky` line (the user, 2026-10-10, TODO B.6 P3b: "Look-only sky") writes the reading's sky as the room's
 # `look_sky`: the light, the roof or ceiling and the dark of rock are drawn as the reading says, while the space rules,
@@ -137,7 +139,7 @@ def plan(accept, readings, hand, skies, held, stone=None, materials=None, dresse
                 refused.append('%s: the basis is %s' % (where, room['basis']))
             elif room['setting'] != 'under_rock':
                 refused.append('%s: a masonry line is for a room under rock, this one is %s' % (where, room['setting']))
-            elif key in stone:
+            elif key in stone and not (family == 'hewn' and stone[key].endswith(BUILT_BY_HAND)):
                 refused.append('%s: a hand states %s' % (where, stone[key]))
             elif 'masonry' in rooms.get(key, {}):
                 refused.append('%s: its sky row states a masonry already' % where)

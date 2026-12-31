@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from bake.shared import keyed_table, vocab
+from bake.shared import crossing_words, keyed_table, vocab
 from bake.shared import words as shared_words
 from bake.shared.grid import LEVEL_HEIGHT
 from bake.room_rules import model_doors
@@ -166,7 +166,9 @@ def over_lava(w, rid):
 def over_water(w, rid):
     if water_terrain(w, rid) in WATERY:
         return True
-    return any(water_terrain(w, n) in WATERY for side in range(4) for n in w.layout.beside(rid, side))
+    if any(water_terrain(w, n) in WATERY for side in range(4) for n in w.layout.beside(rid, side)):
+        return True
+    return is_bridge(w, rid) and crossing_words.crosses_water(words.room_words(w.catalogue, rid)["description"])
 
 
 def water_kind(w, rid):
@@ -234,6 +236,10 @@ def water_edges(w, rid, with_overlay=True):
 def waterfront(w, rid):
     front = w.resolve(rid).get("waterfront", {})
     return front if isinstance(front, dict) else {}
+
+
+def spanned(w, rid):
+    return any(is_span(kind_of(prop)) for prop in w.room_props(rid))
 
 
 def waterfront_deck(w, rid):
@@ -343,7 +349,7 @@ def watch_platform(w, rid):
 def stands_aloft(w, rid):
     if is_indoor(w, rid) and w.sky.look_sky(rid) != sky_mod.OPEN:
         return False
-    if any(is_span(kind_of(prop)) for prop in w.room_props(rid)):
+    if spanned(w, rid):
         return False
     return w.up_a_tree(rid)
 
@@ -784,7 +790,7 @@ def trunk_outside(w, rid):
 
 
 def is_bridge(w, rid):
-    return any(is_span(kind_of(p)) for p in w.room_props(rid)) or bool(waterfront_deck(w, rid))
+    return spanned(w, rid) or bool(waterfront_deck(w, rid))
 
 
 def water_under(w, rid):

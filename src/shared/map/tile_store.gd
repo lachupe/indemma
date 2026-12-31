@@ -53,6 +53,8 @@ var seams: Dictionary = {}
 var frame_of: Dictionary[String, String] = {}
 var surface_of: Dictionary[String, String] = {}
 var rock_of: Dictionary[String, String] = {}
+var open_faces: Dictionary[String, bool] = {}
+var under_open: Dictionary[String, bool] = {}
 var formation_kinds: Array = []
 var layers: Array = [""]
 var opened: FileAccess = null
@@ -114,10 +116,14 @@ static func read(named: String) -> TileStore:
 	store.start = HEADER + length
 	store.opened = handle
 	for frame: String in store.frames:
-		for room: Variant in store.frames[frame].get("rooms", []):
+		for room: Variant in (store.frames[frame].get("rooms", []) as Array) + (store.frames[frame].get("isles", []) as Array):
 			store.owned[str(room)] = true
 			store.rock_of[str(room)] = str(store.frames[frame].get("rock", ""))
 			store.frame_of[str(room)] = frame
+		for face: Variant in store.frames[frame].get("open", []) as Array:
+			store.open_faces[str(face)] = true
+		for room: Variant in store.frames[frame].get("under_open", []) as Array:
+			store.under_open[str(room)] = true
 		store.surface_of.merge(store.frames[frame].get("surfaces", {}) as Dictionary)
 		store.doors.merge(store.frames[frame].get("doors", {}) as Dictionary)
 		for room: Variant in store.frames[frame].get("seams", {}):
@@ -250,6 +256,12 @@ func door_clear(id: String, side: String) -> Vector3:
 
 func owns(id: String) -> bool:
 	return owned.has(id)
+
+func opens_into(id: String, side: int) -> bool:
+	return open_faces.has("%s:%s" % [id, Grid.SIDES[side]])
+
+func stands_under_open(id: String) -> bool:
+	return under_open.has(id)
 
 func material_key(index: int) -> String:
 	return str(materials[index]) if index >= 0 and index < materials.size() else ""

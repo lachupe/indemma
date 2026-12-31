@@ -95,6 +95,19 @@ class CellGrounds(unittest.TestCase):
         rooms = {"a": (0, 0, "INDOORS"), "b": (1, 0, "FIELD")}
         self.assertEqual(self.grounds(rooms, {"b": BROWN}, {"b": 0}), [])
 
+    def test_a_bridge_lays_no_street_into_the_ground_beside_it(self):
+        layout = laid({"a": (0, 0, "FIELD"), "b": (1, 0, "CITY")})
+        w = world_of(layout, {})
+        w.catalogue.undrawn = lambda rid: False
+        w.sky = SimpleNamespace(indoor=lambda rid: False, look_sky=lambda rid: "open")
+        w.overlay.rooms, w.overlay.data["areas"] = dict, {}
+        w.people = SimpleNamespace(read_culture=lambda rid: "")
+        for props, kind in (([], 3), (["lamp"], 3), (["bridge:marble@east"], -1)):
+            w.room_props = lambda rid, props=props: props if rid == "b" else []
+            with self.subTest(props=props), mock.patch.object(ground_edges.map_presentation, "boundary_closed", return_value=False):
+                self.assertEqual(ground_edges.water.blend_kind(w, "b"), kind)
+                self.assertEqual(bool(ground_edges.cell_grounds(w, layout, "a")), kind == 3)
+
     def test_a_world_room_beside_no_room_and_no_foot_keeps_none(self):
         rooms = {"a": (0, 0, "FIELD")}
         self.assertEqual(self.grounds(rooms, {}, {"a": 0}, frame=map_layout.WORLD), [])

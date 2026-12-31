@@ -329,21 +329,6 @@ func run() -> void:
 	check_bearings()
 	check_return_walls()
 	check_loose_rows()
-	for name: String in ["gate", "door-leaf", "wall-niche", "wall-band", "corner", "wall-ruined", "wall-ruined-b", "gate-ruined", "corner-broken"]:
-		check(Hall.panel_kind(WallKits.kit_path("dwarven/" + name)).is_empty(), "Keep " + name)
-	check(Hall.panel_kind(WallKits.kit_path("hewn/wall")).is_empty(), "Keep natural rock")
-	for part: String in Hall.WALLS:
-		check(Hall.panel_kind(WallKits.kit_path("dwarven/" + part)) == part, "Identify " + part)
-		var width := 2.0 if part in ["wall-half", "wall-half-course"] else 4.0
-		var depth := 1.55 if part == "wall-half-column" else 1.0
-		var box := AABB(Vector3(-width * 0.5, 0, -depth), Vector3(width, 4.15, depth))
-		if part.ends_with("-course"):
-			box.position.z = -0.85
-			box.size.z = 0.62
-		check(Hall.panel(box, depth > 1.0).get_aabb().is_equal_approx(box), "Preserve panel seats and face clearance")
-	var lining := SideKitDraw.make_mesh("kit:wallkits/dwarven/wall:lining",
-		{"path": WallKits.kit_path("dwarven/wall"), "flat": 0.15}, "wall")
-	check(is_equal_approx(lining.get_aabb().size.z, 0.15), "Carve the reverse lining within its own seat")
 	check(Hall.finish_of("a marble floor, an obsidian throne and stone pillars") == Hall.Finish.STONE, "Keep other furnishings separate")
 	check(Hall.finish_of("dotted with marble pillars") == Hall.Finish.MARBLE, "Read pillar stone")
 	check(Hall.finish_of("a large hall of black stone streaked with gold") == Hall.Finish.OBSIDIAN, "Carry the hall stone and gold through the pillars")

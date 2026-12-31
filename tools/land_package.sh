@@ -2,8 +2,8 @@
 # Lands a package of handed-over branches in one run (the user, 2026-11-07: "pack everything that needs a bake and a gate into
 # one package, run and land it"; "all landings should happen over scripts"). The coordinator's tool; arch runs it.
 #
-#   tools/land_package.sh NAME [--alone] [--allow-stale-tools] [--changelog-file=FILE] [--spec-order=FILE] [--sides-probe=warn:REASON] [--rehearsal=warn:REASON] BRANCH [BRANCH ...]
-#   tools/land_package.sh --resume NAME [--all-tests | --postpone=TEST:TICKET,...] [--tests=a,b] [--dry-run] [--drop=BRANCH ...] [--bake-from=TAG [--bake-manual]] [--sides-probe=warn:REASON] [--rehearsal=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
+#   tools/land_package.sh NAME [--alone] [--allow-stale-tools] [--changelog-file=FILE] [--spec-order=FILE] [--sides-probe=warn:REASON] [--checks-probe=warn:REASON] [--rehearsal=warn:REASON] BRANCH [BRANCH ...]
+#   tools/land_package.sh --resume NAME [--all-tests | --postpone=TEST:TICKET,...] [--tests=a,b] [--dry-run] [--drop=BRANCH ...] [--bake-from=TAG [--bake-manual]] [--sides-probe=warn:REASON] [--checks-probe=warn:REASON] [--rehearsal=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
 #                         its bake stay; --drop=BRANCH (FIX.1213) puts a merged branch back to its session: the rest merge again in a
 #                         worktree of their own (<storage>/packages/NAME/drop-aside), from the main land/NAME holds and at the commits they were merged at (merged-tips);
 #                         a refusal, a conflict (exit 1, the files named) or a kill there leaves the package as it was. Only the whole result is switched to
@@ -69,7 +69,7 @@ case "${1:-}" in
 esac
 [[ $# -ge $(( resume || continuing ? 1 : 2 )) ]] || { sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 5; }
 name="$1"; shift
-changelogs=() orders=() drop_branches=() alone=0 allow_stale=0 sides_warn="" rehearsal_warn="" bake_from="" bake_manual="" tests="" postpone="" all_tests=""
+changelogs=() orders=() drop_branches=() alone=0 allow_stale=0 sides_warn="" checks_warn="" rehearsal_warn="" bake_from="" bake_manual="" tests="" postpone="" all_tests=""
 branches=()
 for argument in "$@"; do
   case "$argument" in
@@ -86,6 +86,8 @@ for argument in "$@"; do
     --all-tests) all_tests="--all-tests" ;;
     --sides-probe=warn:?*) sides_warn="${argument#--sides-probe=warn:}" ;;
     --sides-probe=*) echo "land_package.sh: --sides-probe=warn:REASON (the reason is recorded in steps.log)" >&2; exit 5 ;;
+    --checks-probe=warn:?*) checks_warn="${argument#--checks-probe=warn:}" ;;
+    --checks-probe=*) echo "land_package.sh: --checks-probe=warn:REASON (the reason is recorded in steps.log)" >&2; exit 5 ;;
     --rehearsal=warn:?*) rehearsal_warn="${argument#--rehearsal=warn:}" ;;
     --rehearsal=*) echo "land_package.sh: --rehearsal=warn:REASON (the reason is recorded in steps.log)" >&2; exit 5 ;;
     -*) echo "land_package.sh: unknown argument $argument" >&2; exit 5 ;;
@@ -258,6 +260,7 @@ carried_options() {
   for f in "${changelogs[@]+"${changelogs[@]}"}"; do carry+=("--changelog-file=$f"); done
   for f in "${orders[@]+"${orders[@]}"}"; do carry+=("--spec-order=$f"); done
   [[ -z "$sides_warn" ]] || carry+=("--sides-probe=warn:$sides_warn")
+  [[ -z "$checks_warn" ]] || carry+=("--checks-probe=warn:$checks_warn")
   [[ -z "$rehearsal_warn" ]] || carry+=("--rehearsal=warn:$rehearsal_warn")
   [[ -z "$bake_from" ]] || carry+=("--bake-from=$bake_from")
   [[ -z "$bake_manual" ]] || carry+=("$bake_manual")
@@ -759,13 +762,17 @@ phase_found() {
   git add data/overlays/found.json && git -c user.email=lachupe@gmail.com commit -q -m "found.json refreshed for package $name" || step "found unchanged"
 }
 phase_preflight() {
-  local specs=() sides_flag=() rehearsal_flag=() since=() code
+  local specs=() sides_flag=() checks_flag=() rehearsal_flag=() since=() code
   mapfile -t specs < <(cat "$log_dir/specs-applied" 2>/dev/null)
   step "preflight: tools/preflight.sh (${#specs[@]} applied spec(s) checked)"
   keep_log "$log_dir/preflight.log"
   if [[ -n "$sides_warn" ]]; then
     sides_flag=(--sides-probe=warn)
     step "WARN: the side probe's red is held as a warning by the coordinator (--sides-probe=warn): $sides_warn"
+  fi
+  if [[ -n "$checks_warn" ]]; then
+    checks_flag=(--checks-probe=warn)
+    step "WARN: the bake checks' red is held as a warning by the coordinator (--checks-probe=warn): $checks_warn"
   fi
   if [[ -n "$rehearsal_warn" ]]; then
     rehearsal_flag=(--rehearsal=warn)
@@ -774,11 +781,14 @@ phase_preflight() {
   if (( resume )) && [[ -s "$passed_at_file" ]] && { baked_before || [[ -s "$owed_file" ]]; }; then
     since=("--since=$(< "$passed_at_file")")
   fi
-  tools/preflight.sh "--out=$log_dir/preflight" "--map=$map" "--owe=$owed_file" "${since[@]+"${since[@]}"}" "${sides_flag[@]+"${sides_flag[@]}"}" "${rehearsal_flag[@]+"${rehearsal_flag[@]}"}" "${specs[@]+"${specs[@]}"}" > "$log_dir/preflight.log" 2>&1
+  tools/preflight.sh "--out=$log_dir/preflight" "--map=$map" "--owe=$owed_file" "${since[@]+"${since[@]}"}" "${sides_flag[@]+"${sides_flag[@]}"}" "${checks_flag[@]+"${checks_flag[@]}"}" "${rehearsal_flag[@]+"${rehearsal_flag[@]}"}" "${specs[@]+"${specs[@]}"}" > "$log_dir/preflight.log" 2>&1
   code=$?
   grep '^preflight: ' "$log_dir/preflight.log" >> "$log_dir/steps.log"
   if grep -q 'SIDES PROBE NOT RUN' "$log_dir/preflight.log"; then
     say "coordinator: package $name: $(grep -m 1 '^preflight: SIDES PROBE NOT RUN' "$log_dir/preflight.log" | sed 's/^preflight: //')"
+  fi
+  if grep -q 'CHECKS PROBE NOT RUN' "$log_dir/preflight.log"; then
+    say "coordinator: package $name: $(grep -m 1 '^preflight: CHECKS PROBE NOT RUN' "$log_dir/preflight.log" | sed 's/^preflight: //')"
   fi
   if grep -qE '^preflight: (WARN: )?REHEARSAL ' "$log_dir/preflight.log"; then
     say "coordinator: package $name: $(grep -m 1 -E '^preflight: (WARN: )?REHEARSAL ' "$log_dir/preflight.log" | sed 's/^preflight: //')"
@@ -881,14 +891,15 @@ phase_land() {
     [[ ! -s "$passed_at_file" ]] || bake+=("--bake-first=$(< "$passed_at_file")")
   fi
   if [[ -s "$owed_file" ]]; then
-    owed=("--owed-preflight=$owed_file" ${rehearsal_warn:+--rehearsal=warn})
+    owed=("--owed-preflight=$owed_file" ${checks_warn:+--checks-probe=warn} ${rehearsal_warn:+--rehearsal=warn})
+    [[ -z "$checks_warn" ]] || ! grep -qx checks "$owed_file" || step "WARN: the owed bake checks' red is held as a warning by the coordinator (--checks-probe=warn): $checks_warn"
     step "owed: $(wc -l < "$owed_file") preflight parts run after the bake and the gate, before the landing"
   fi
   if (( resume )) && [[ -z "$all_tests" ]]; then again=(--retest ${postpone:+"--postpone=$postpone"}); fi
   [[ -z "$tests" ]] || again+=("--tests=$tests")
   tools/land.sh --session="Coordinator" --gate "${again[@]}" "${bake[@]}" "${owed[@]}" ${changelog:+"--changelog-file=$changelog"} > "$log_dir/land.log" 2>&1
   code=$?
-  grep -E '^preflight: (FAILED|PASSED|NO SLOT|WARN|REHEARSAL|still owed)' "$log_dir/land.log" >> "$log_dir/steps.log"
+  grep -E '^preflight: (FAILED|PASSED|NO SLOT|WARN|REHEARSAL|still owed|checks: WARN)' "$log_dir/land.log" >> "$log_dir/steps.log"
   tail -n 5 "$log_dir/land.log" >> "$log_dir/steps.log"
   [[ "$code $drops" == "1 yes" ]] && drop_red_branches
   if (( code == 7 )); then

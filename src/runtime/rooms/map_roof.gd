@@ -549,9 +549,10 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 		return false
 	var start: int = absi(anchor_id.hash()) % pool.size()
 	var use: WindowLight.Use = WindowLight.use_of(map_catalogue, HouseKitCrown.house_under(self, anchor_id))
+	var front := TypedRead.arr(house, "front")
 	for i: int in range(pool.size()):
 		var name: String = pool[(start + i) % pool.size()]
-		var plan: Dictionary = JsonFile.fixed(name) if HouseKitCrown.is_plan(name) else {}
+		var plan: Dictionary = HouseKitCrown.front_shut(map_catalogue, TypedRead.dict_of(JsonFile.fixed(name)), front) if HouseKitCrown.is_plan(name) else {}
 		var house: HouseDraft = HouseDraft.ready_for(draft, anchor_id, HouseDraft.used_as(HouseKitCrown.plan_walls(plan), use), false) if not plan.is_empty() else null
 		var parts: Array[Array] = HouseKitCrown.plan_parts(plan, house.pour) if house != null \
 			else SmialModel.parts(name) if named_model.is_empty() else file_parts(name)
@@ -1300,18 +1301,25 @@ func build_fascia(cells: Array, present: Dictionary[Vector3i, bool],
 			var plane: Vector3 = origin + normal * (half + out)
 			var a: Vector3 = plane - tangent * (half + before)
 			var b: Vector3 = plane + tangent * (half + after)
-			if covering == "stone":
-				StoneRoof.face(surface, a, b, b + Vector3.UP, a + Vector3.UP, normal)
-			else:
-				quad(surface, a, b, b + Vector3.UP, a + Vector3.UP)
+			StoneRoof.face(surface, a, b, b + Vector3.UP, a + Vector3.UP, normal)
 			any = true
 	if not any:
 		return
 	var board: ArrayMesh = GpuReadback.made(surface)
-	add_mesh(board, StoneRoof.material(self, look, 0.0) if covering == "stone" else fascia_material(look), "Fascia")
+	add_mesh(board, board_material(look), "Fascia")
 	fascia = pieces.back()
 	fascia_extra = ELVEN_KICK * 0.9 if covering == "elven" and kit.is_empty() else 0.0
 	set_fascia(walls)
+
+func board_material(look: Dictionary) -> Material:
+	if covering == "stone":
+		return StoneRoof.material(self, look, 0.0)
+	if covering == "elven" and (kit.is_empty() or elven_look != PAVILION_LOOK):
+		return elven_trim()
+	return fascia_material(look)
+
+func elven_trim() -> ShaderMaterial:
+	return Palette.both(Palette.shade(null, ELVEN_TRIM * weathering(), 1.0, 0.0, Palette.DETAIL_NONE))
 
 static func cell_footprint(reach: Array) -> Rect2:
 	var half: float = Grid.SIZE / 2.0
@@ -1384,7 +1392,7 @@ func build_elven_roof(cells: Array, present: Dictionary[Vector3i, bool],
 	add_surface(slopes, Palette.both(covering_material(look, null)), "Slopes")
 	if any_gable:
 		add_surface(gables, Palette.both(Palette.shade(null, ELVEN_GABLE, 1.0, 0.0, Palette.DETAIL_NONE)), "Gables")
-		add_surface(trim, Palette.both(Palette.shade(null, ELVEN_TRIM * weathering(), 1.0, 0.0, Palette.DETAIL_NONE)), "Trim")
+		add_surface(trim, elven_trim(), "Trim")
 	build_fascia(cells, present, eaves, anchor, look)
 
 func elven_height(s: float, kicked: bool) -> float:

@@ -462,11 +462,14 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	else:
 		var well: Node3D = view.stair_frames[direction].get_parent() as Node3D
 		hatch.transform = RoomGroundFrame.ground_node(view).transform * well.transform
-	var head: MeshInstance3D = null if anchor.has("ground_way") else WayModel.head_of(view, direction)
+	var shell: bool = WayShape.shell_cut(anchor) and not anchor.has("ground_way")
+	var head: MeshInstance3D = null if anchor.has("ground_way") or shell else WayModel.head_of(view, direction)
 	if head != null:
 		var mouth: Dictionary = WayModel.mouth(view, head)
 		hatch.transform = mouth["frame"]
 		place = {"center": Vector3.ZERO, "size": mouth["size"]}
+	if shell:
+		place = close_opening(view, catalogue, hatch, anchor, direction, place)
 	var on_land: bool = WayModel.is_way(view, direction)
 	var secret: bool = KnownWays.secret_of(catalogue, view.id, direction)
 	var material: StandardMaterial3D = view.trim
@@ -477,7 +480,7 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	if str(door_lid.get("leaf", "")).is_empty():
 		WayLid.count(view, WayLid.UNBAKED)
 	var lidless: bool = str(door_lid.get("leaf", "")) == "none"
-	if not lidless and not hang_lid(view, hatch, door_lid, direction, center, opening) and (WayMouth.stand_in_lid(anchor) or not KnownExits.covered(catalogue, view.id, direction)):
+	if not lidless and not hang_lid(view, hatch, door_lid, direction, center, opening, shell) and (WayMouth.stand_in_lid(anchor) or not KnownExits.covered(catalogue, view.id, direction)):
 		for edge: float in ([] if seamless else [-1.0, 1.0]):
 			view.box(hatch, center + Vector3.RIGHT * edge * (opening.x / 2.0 + 0.07), Vector3(0.14, 0.16, opening.y), material)
 		var stony: Material = stone_lid(view, catalogue, door_lid, direction, seamless)
@@ -493,6 +496,27 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	if not text.is_empty():
 		door_name_label(text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch,
 			view.find_child(WAY_ARROW + direction, true, false) as SteadyLabel)
+
+static func close_opening(view: MapRoomView, catalogue: MapCatalogue, hatch: Node3D, anchor: Dictionary, direction: String, place: Dictionary) -> Dictionary:
+	var unstretched: Dictionary = anchor.duplicate()
+	unstretched.erase(WayShape.BACK)
+	var cut: Rect2 = (RoomSpots.hole_rect(unstretched) if direction == "down" else WayShape.stairwell_rect(direction, unstretched)).grow(WayShape.opening_margin())
+	var quarters: int = roundi(WayShape.exit_turn(direction, anchor) / (PI / 2.0))
+	var back: Basis = WayShape.back_of(anchor)
+	var size: Vector2 = Vector2(cut.size.y, cut.size.x) if posmod(quarters, 2) == 1 else cut.size
+	var scale: float = 1.0 if catalogue == null else clampf(catalogue.layout.scale_of(view.id), 0.01, 1.0)
+	var ground: Transform3D = RoomGroundFrame.ground_node(view).transform
+	var spot: Vector3 = WayShape.point(anchor)
+	var off: Vector3 = back * Vector3(cut.get_center().x - spot.x, 0.0, cut.get_center().y - spot.z)
+	var at := Vector3(spot.x + off.x, (ground.affine_inverse() * hatch.transform).origin.y, spot.z + off.z)
+	hatch.transform = ground * Transform3D(back * Basis(Vector3.UP, quarters * PI / 2.0), at)
+	return WayShape.whole_hatch(size, (place["center"] as Vector3).y, scale)
+
+static func back_the_lid(view: MapRoomView, leaf: MeshInstance3D, rest: Transform3D, made: String, center: Vector3, opening: Vector2) -> void:
+	var material: Material = WayMaterial.plain(view.kit_tint, WayMaterial.TIMBER) if made == "growth" else view.stone[0]
+	var sheet: MeshInstance3D = view.box(leaf, Vector3.ZERO, lid_size("", opening), material)
+	sheet.name = "LidSheet"
+	sheet.transform = rest.affine_inverse() * Transform3D(Basis(), center + Vector3.UP * (0.0 if center.y < 0.0 else 0.05))
 
 static func lay_lid(view: MapRoomView, hatch: Node3D) -> void:
 	var box := AABB()
@@ -539,7 +563,8 @@ static func lid_size(lid_leaf: String, opening: Vector2) -> Vector3:
 			return Vector3(opening.x + 0.5, 0.03, opening.y + 0.5)
 	return Vector3(opening.x, 0.1, opening.y)
 
-static func hang_lid(view: MapRoomView, hatch: Node3D, lid: Dictionary, direction: String, center: Vector3, opening: Vector2) -> bool:
+static func hang_lid(view: MapRoomView, hatch: Node3D, lid: Dictionary, direction: String, center: Vector3, opening: Vector2,
+		sheeted: bool = false) -> bool:
 	var lid_leaf: String = str(lid.get("leaf", ""))
 	var made: String = str(LID_MADE.get(lid_leaf, ""))
 	var mesh: Mesh = null
@@ -584,6 +609,8 @@ static func hang_lid(view: MapRoomView, hatch: Node3D, lid: Dictionary, directio
 	var rest := Transform3D(Basis(), center + Vector3.UP * foot) * WayLid.fitted(mesh.get_aabb(), turn, size)
 	var hinge: Vector3 = center + Vector3(size.x * 0.5, 0.0 if direction == "down" else 0.1, 0.0)
 	WayLid.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, hinge, Vector3.ONE, Transform3D(Basis(), -hinge) * rest, swing)
+	if sheeted and made != "cloth":
+		back_the_lid(view, leaf, rest, made, center, opening)
 	return true
 
 static func in_stairwell(view: MapRoomView, point: Vector3, radius: float) -> bool:

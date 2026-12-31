@@ -1140,9 +1140,11 @@ static func batch_of(batch: String, placed: Array, under: bool) -> MultiMeshInst
 		"rock":
 			mesh = NatureMeshes.mesh(ROCK_PIECE)
 		"rubble":
-			mesh = CaveKit.mesh("rubble", WallKits.DEFAULT_FAMILY)
+			mesh = LooseStone.mesh("rubble", WallKits.DEFAULT_FAMILY)
+		"pillar":
+			mesh = LooseStone.mesh("pillar", WallKits.DEFAULT_FAMILY)
 		_:
-			mesh = CaveFormations.or_stand_in(batch)
+			mesh = CaveFormations.stalagmite()
 	if mesh == null:
 		if batch in ["pillar", "grown"]:
 			var spike := ShapeLibrary.make_prism(Vector3(1.4, 3.0, 1.4))

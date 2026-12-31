@@ -138,6 +138,10 @@ func run() -> void:
 		var board: AABB = elven.fascia.transform * elven.fascia.mesh.get_aabb()
 		check(board.end.y > elven.base + 0.2 and board.end.y < elven.base + MapRoof.ELVEN_KICK,
 			"The board under the eaves reaches up under the turned-up edge: %.2f" % board.end.y)
+		var painted := elven.fascia.material_override as ShaderMaterial
+		var trim := elven.pieces[names.find("Trim")].material_override as ShaderMaterial
+		check(painted != null and trim != null and painted.get_shader_parameter("tint") == trim.get_shader_parameter("tint"),
+			"and wears the pale wood of the gables' edges, no dark band")
 		elven.seat_on(elven.base + 0.3, MapRoof.wall_height())
 		board = elven.fascia.transform * elven.fascia.mesh.get_aabb()
 		var lifted: AABB = elven.pieces[0].transform * elven.pieces[0].mesh.get_aabb()
