@@ -59,3 +59,7 @@ Blockers / unverified: no review yet. After `geo apply`, places and frames stay 
 - check: geo_tool_smoke
 - source: <storage>/topics/bugfixing-1230/review-338.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Note 2026-12-31
+
+31 Dec: review 338 LAND at 2b9dd581a1. All tests it names have passed there (geo_tool, room_moves, edit_step, lost_places smokes) and the landing gate too. No script edits a hand layer and asks geo again before a bake; someone doing so by hand gets the last bake's positions with a warning. House kit was asked about that at 05:25, no answer yet. To be handed over after the 31 December bake has landed.
