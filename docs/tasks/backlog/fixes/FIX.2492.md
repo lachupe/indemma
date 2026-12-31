@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The three named Python checks are green or rightly gone"}
+topic_plan: "self"
+fast_check: "the three modules"
+deep_check: "quick_gate --landing"
 ---
 
 # FIX.2492 — Three Python checks are red on main since bake1231b: the lid table, the tower table and a retired wall kit file
