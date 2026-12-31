@@ -9,6 +9,8 @@ owner: "unassigned"
 verification: {"scenario": "A figure whose look is redrawn while its body still loads walks in and is seen"}
 fast_check: "creature_entrances_smoke"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40"]
+review: {"reviewer": "indemma-reviewer (fresh, ab6bdc2a)", "day": "2026-12-31", "sha": "6ef85413dc14", "verdict": "land", "check": ["creature_entrances_smoke"], "source": "storage/topics/hardening-1230/review-2456.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2456 — A newcomer whose look is refreshed while its body still loads stays invisible
@@ -42,3 +44,13 @@ Implemented: redraw_all() tells the room that the body came, as give_bodies() do
 Validation: 5 of 5 smokes and the landing gate passed at 6ef85413dc; the test alone fails on main. Not seen in a live game.
 Next action: land; no bake
 Blockers / unverified: none
+
+## Independent review 2026-12-31 · 6ef85413dc14 · indemma-reviewer (fresh, ab6bdc2a)
+
+- reviewer: indemma-reviewer (fresh, ab6bdc2a)
+- day: 2026-12-31
+- sha: 6ef85413dc14
+- verdict: land
+- check: creature_entrances_smoke
+- source: storage/topics/hardening-1230/review-2456.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
