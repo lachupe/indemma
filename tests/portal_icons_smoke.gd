@@ -522,6 +522,7 @@ func place_models(map: MapCatalogue) -> void:
 	var bare: PackedStringArray = []
 	var strayed: PackedStringArray = []
 	var stood: int = 0
+	var spent: PackedStringArray = []
 	for id: StringName in SpaceRead.space_ids(map.layout):
 		var record: Dictionary = map.layout.space(id)
 		if str(record.get("display", "")) != "portal" or not str(record.get("icon", "")) in CaveMouth.SETTLEMENTS:
@@ -539,11 +540,17 @@ func place_models(map: MapCatalogue) -> void:
 		var icon := PortalIcon.new()
 		icon.space = id
 		root.add_child(icon)
+		var began: int = Time.get_ticks_usec()
 		icon.build(record, {})
+		var made: int = Time.get_ticks_usec()
+		Placement.drape(icon, icon.pieces, func(at: Vector3) -> float: return at.x * 0.1, 0.0, true)
+		spent.append("%s %.1f + %.1f" % [id, (made - began) / 1000.0, (Time.get_ticks_usec() - made) / 1000.0])
 		if not icon.pieces.any(func(piece: MeshInstance3D) -> bool: return str(piece.get_meta("label", "")) == "Camp"):
 			bare.append("%s %s" % [id, icon.pieces.map(func(piece: MeshInstance3D) -> String: return str(piece.get_meta("label", "")))])
 		icon.free()
 	print("ways of towns and villages with a model of their own: %d" % stood)
+	print("small outsides, ms to build + to lay on the land: %s" % ", ".join(spent))
+	check(stood > 0, "The layout has ways of towns and villages with a model of their own")
 	check(strayed.is_empty(), "Every way with a town's or village's icon draws the model its space has: %s" % [strayed])
 	check(bare.is_empty(), "Every town or village without a model is a small outside or a kit house: %s" % [bare])
 

@@ -838,7 +838,7 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 		meta["floor"] = on_floor
 		icon.set_meta(Placement.META, meta)
 	if settled:
-		Placement.drape(icon, icon.pieces, where.ground, middle)
+		Placement.drape(icon, icon.pieces, where.ground, middle, icon.kind not in DRAPED_MARKERS)
 	var foot: float = float(placed["foot"])
 	# A front the bake stood raises no foot: the bake owns the land under it (a hole is the bake's to fill, not a grey crag of the game's).
 	# A way-in model, seated or not, raises none either (`entrance`: its base is already at the lowest land, Placement no_foot).

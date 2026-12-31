@@ -30,10 +30,10 @@ func run() -> void:
 	spot.level = middle - Placement.bottom_of(icon, spot.box) - Placement.DRAPE_SINK
 	Placement.place(icon, spot, Placement.Footing.SINK)
 	var tall_before: float = spot.box.size.y
-	var most: float = Placement.drape(icon, icon.pieces, Callable(self, "ground"), middle)
+	var most: float = Placement.drape(icon, icon.pieces, Callable(self, "ground"), middle, true)
 	check(most > 1.0, "The slope bends the model: %.2f" % most)
 	var first: Array = yard_gaps(icon)
-	Placement.drape(icon, icon.pieces, Callable(self, "ground"), middle)
+	Placement.drape(icon, icon.pieces, Callable(self, "ground"), middle, true)
 	var again: Array = yard_gaps(icon)
 	check(int(first[0]) > 20, "The yard has vertices: %d" % int(first[0]))
 	check(float(first[1]) <= TOLERANCE, "Every yard vertex lies on the land: worst %.3f" % float(first[1]))
@@ -61,7 +61,7 @@ func check_cliff() -> void:
 	yard.subdivide_width = 27
 	yard.subdivide_depth = 27
 	icon.add_piece(made(yard), Transform3D.IDENTITY, StandardMaterial3D.new(), "Yard")
-	Placement.drape(icon, icon.pieces, Callable(self, "cliff"), 0.0)
+	Placement.drape(icon, icon.pieces, Callable(self, "cliff"), 0.0, true)
 	var spots: Array[Vector3] = vertices_in_parent(icon, icon.pieces[0])
 	var steepest: float = 0.0
 	var span := Vector2(INF, -INF)
