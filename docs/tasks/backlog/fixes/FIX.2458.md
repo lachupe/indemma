@@ -61,3 +61,7 @@ Picture of the 1230e world (main 0.6.1, noon, 1757 eyes 270): dark timbers come 
 ## Note 2026-12-31
 
 Capture rooms: 1757 Room-specific freestanding meeting board on west paving, 6 m west of centre facing the benches. Preserve the paths and tree. Compare at eyes 270 after the scheduled bake.
+
+## Note 2026-12-31
+
+Delivery feat/havens-plots-clean-0101 @ cb0ed92228. The automatic council notice of 1757 stood on the west wall. An explicit east-facing board now stands clear of it. One local placement and one suppression, no generic change to any other town. All 7 tests in test_forlond_details pass. Fresh independent review in storage/readings/havens-replace/review-1231/second4.md. Verify after scheduled bake from 1757 west.
