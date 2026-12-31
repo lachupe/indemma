@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Aligned shaft, pit and landings with no false returns"}
+topic_plan: "self"
+fast_check: "Compare all 277 cells and 61 descents. Check hand spec and geometry."
+deep_check: "Inspect shafts, drops and crossings after scheduled bake"
 ---
 
 # MAPEDIT.1852 — Dol Guldur cave layout — bring displaced vertical routes together while keeping crossings separate
