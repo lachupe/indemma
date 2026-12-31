@@ -506,7 +506,10 @@ def lay(plan, dry_sides, described, rows, rects, tops, facts, parted, field):
         for _, points, foot in falls:
             below = next(b for b in described if b["id"] == foot)
             described.append({"id": len(described) + 1, "level": below["level"], "storey": below["storey"], "kind": "river", "kind_by": "words",
-                              "rooms": [], "opens": "", "course": course, "current": heading(points)})
+                              "rooms": [], "opens": "", "course": course})
+            current = heading(points)
+            if current:
+                described[-1]["current"] = current
             line.add(points, halves_at(points, water_bake.STREAM_HALF), [len(described)] * len(points))
         carve(field, bodies, line, index, {body["id"]: body["level"] for body in described[course - 1:]})
     shade(plan, described, rects, field)
@@ -527,8 +530,12 @@ def shade(plan, described, rects, field):
 
 
 def heading(points):
+    if len(points) < 2:
+        return None
     way = np.subtract(points[-1], points[0])
     size = float(np.hypot(*way))
+    if size <= 1e-6:
+        return None
     return [round(float(way[0]) / size, 2), round(-float(way[1]) / size, 2)]
 
 

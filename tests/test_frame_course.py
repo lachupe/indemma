@@ -135,6 +135,18 @@ class Kinds(unittest.TestCase):
             land = fl.make(rows, facts)
             self.assertEqual(bool(np.all(land.water[middle(land, rows["2"])] > 0)), wet, text)
 
+    def test_a_course_with_no_length_has_no_heading(self):
+        for points in ([], [[4.0, 2.0]], [[4.0, 2.0], [4.0, 2.0]]):
+            self.assertIsNone(course.heading(points), points)
+        self.assertEqual(course.heading([[4.0, 2.0], [4.0, 0.0]]), [0.0, 1.0])
+
+    def test_a_bridge_with_land_falling_away_at_both_sides_is_laid(self):
+        facts = {"2": {"name": "A Wooden Bridge", "text": "The bridge crosses a small stream.", "bridge": True}}
+        for fall in (-0.5, -1.0, -2.0, -4.0):
+            rows = {"1": row(-1, 0), "2": row(0, 0, terrain="CITY"), "3": row(1, 0), "4": row(0, -1, floor=fall), "5": row(0, 1, floor=fall)}
+            land = fl.make(rows, facts)
+            self.assertFalse({key: found for key, found in fl.water_faults(land, rows).items() if found}, fall)
+
     def test_a_bridges_stream_runs_into_the_river_in_reach_on_its_level(self):
         rows = {"1": row(-1, 0), "2": row(0, 0, terrain="CITY"), "3": row(1, 0)}
         rows.update({str(4 + n): stream(x, -2) for n, x in enumerate((-2, -1, 0, 1, 2))})
