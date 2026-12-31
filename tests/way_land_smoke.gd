@@ -25,6 +25,7 @@ func directions() -> void:
 	catalogue.index_room(room("5", "FIELD", [-33, 4, 0], {"east": "1"}))
 	catalogue.index_room(room("6", "TUNNEL", [0, 2, 0], {"east": "7"}))
 	catalogue.index_room(room("7", "FIELD", [20, 40, 0], {"south": "6"}))
+	bake_made_up(catalogue)
 	for id: String in ["1", "6"]:
 		catalogue.layout.frames.frame_of[id] = &"space:cave"
 	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, false)
@@ -59,11 +60,16 @@ func run() -> void:
 	catalogue.index_room(room("2", "FIELD", [1, 0, 0], {"west": "1"}))
 	catalogue.index_room(room("3", "TUNNEL", [10, 0, 0], {}))
 	catalogue.index_room(room("4", "FIELD", [11, 0, 0], {}))
-	catalogue.room_table.set_exit("3", "east", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["4"]})
+	catalogue.room_table.set_exit("3", "east", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["4"]})
+	catalogue.room_table.set_exit("4", "west", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["3"]})
+	bake_made_up(catalogue)
 	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, true)
+	check(WayRecords.side_concealed(catalogue, "3", "east"), "the row of a way hidden from its far side conceals it")
+	check(catalogue.known_targets("3", "east") == ["4"], "the near side's exits alone do not hide it")
 	check(WayLand.world_beyond(catalogue, "3", "east").is_empty(), "an unfound hidden way has no land beyond it")
 	check(WayLand.world_beyond(catalogue, "3", "north").is_empty(), "a side with no way has none")
 	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, false)
+	check_eq(WayLand.world_beyond(catalogue, "3", "east"), "4", "the same way has land once Discovery is off")
 	check(WayLand.world_beyond(catalogue, "1", "east") == "2", "a known way into the world has the far room's land")
 
 	var ground: GroundHeight = catalogue.layout.ground
