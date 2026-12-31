@@ -302,12 +302,13 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
     if state is None:
         with surface_resume.making("fine stamp") as (made, record):
             state = fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised, box, texels, width, rows, detail, settle, flows, solved)
+        clock.lap("fine_stamp")
         if resume:
             resume.save(key, state, parts, reads=reads.making_fingerprint(made), code=record.code())
             log("  the fine grid: the rooms stamped and the mountains' field kept (%s)" % key[:12])
     else:
         log("  the fine grid: the rooms stamped and the mountains' field read back (%s, the same code and inputs)" % key[:12])
-    clock.lap("fine_stamp, kept")
+    clock.lap("kept")
     # one path for a state made and one read back: what fine_stamp() hands the surface goes into `solved` here alone
     if solved is not None:
         solved.update(state["solved"])

@@ -692,10 +692,13 @@ def solved_surface(inputs, mode, workers, say, tiles, cache, keep=None):
     crag_all(C, h, water.get("label"), cutbits, held, say, pieces)
     trace(say, "crags", h)
     unblade_all(C, h, water.get("label"), levels_arr, workers, say, keep=held, pieces=pieces)
-    if pieces is not None:
-        pieces.done(say)
     timing["crags, unblade"] = round(time.time() - t, 1)
     laps.lap("crags, unblade")
+    if pieces is not None:
+        t = time.time()
+        pieces.done(say)
+        timing["pieces put"] = round(time.time() - t, 1)
+        laps.lap("pieces put")
     t = time.time()
     rims = plate_rims(C, workers)
     timing["rims"] = round(time.time() - t, 1)
@@ -723,6 +726,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     say("the solved surface (%s), %d workers" % (mode, workers))
     parts = surface_resume.parts_of(inputs, mode, tiles) if resume else None
     key = surface_resume.key_of_parts(parts) if resume else None
+    keyed = round(time.time() - t0, 1)
     state = resume.load(key, parts, say) if resume else None
     read_back = state is not None
     if state is None:
@@ -731,7 +735,9 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
         if resume:
             t = time.time()
             resume.save(key, dict(state, C=C.snapshot()), parts, reads=reads.making_fingerprint(made), code=record.code())
-            say("  surface: the solved surface kept (%s, %.1fs)" % (key[:12], time.time() - t))
+            timing["kept"] = round(time.time() - t, 1)
+            say("  surface: the solved surface kept (%s, %.1fs)" % (key[:12], timing["kept"]))
+        timing["key"] = keyed
     else:
         C.install(state.pop("C"))
         timing, cpu = {"read_back": round(time.time() - t0, 1), "tiles_cached": len(state["tiles"])}, {}
@@ -784,8 +790,8 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
             mode, timing["total"], len(solved_tiles), timing["tiles_cached"], timing["tile_seconds_sum"],
             "; conjugate gradient %.1f iterations a tile, residual at most %g" % (timing["cg_iterations_mean"], timing["cg_residual_max"])
             if mode == "release" else ""))
-    shown = ("read_back",) if read_back else ("context", "plates", "features", "corridors", "cuts", "solve", "borders", "rivers", "water",
-                                              "crags, unblade", "rims")
+    shown = ("read_back",) if read_back else ("key", "context", "plates", "features", "corridors", "cuts", "solve", "borders", "rivers", "water",
+                                              "crags, unblade", "pieces put", "rims", "kept")
     say(durations_line("surface (%s; %s)" % (mode, "read back" if read_back else "%d of %d tiles solved" % (len(solved_tiles) - timing["tiles_cached"], len(C.active))), {
         k: timing.get(k) for k in shown + ("outputs", "paint")}, timing["total"], laps.cpu, None))
     return {"fine": fine, "cuts": cutbits, "rock": rock, "owned": owned, "paint": paint, "document": doc, "corridors": corridors, "timing": timing,

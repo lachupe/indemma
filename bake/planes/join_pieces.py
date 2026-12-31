@@ -89,18 +89,25 @@ def solved_planes(solve, tables, keep, inputs, descs, hold, side_facts, say=prin
     as always."""
     if not (keep or {}).get("store"):
         return solve(inputs, descs, hold, side_facts, say, result=tables, **kw)
+    from bake.shared.common import Clock
     from bake.shared.grid import TUNING
+    clock = Clock()
     named = dict({"inputs": inputs, "descs": descs, "hold": hold, "side_facts": side_facts}, **kw)
     parts = {name: content_digest(value).hex() for name, value in sorted(named.items())}
     dig = digest(parts, dict(TUNING))
+    clock.lap("keyed")
     pieces = Patches(keep["store"] + ".room_planes", "solve")
     got = pieces.get("all", dig)
+    clock.lap("asked")
     if got is None:
         planes = solve(inputs, descs, hold, side_facts, say, result=tables, **kw)
+        clock.lap("solved")
         pieces.put("all", dig, {"planes": planes, "result": tables})
     else:
         planes = got["planes"]
         tables.update(got["result"])
         say("room planes: the solve read back from the store (its inputs byte-equal)")
     say("room planes: piece %s" % pieces.done())
+    clock.lap("kept")
+    say(clock.line("room planes, their piece"))
     return planes

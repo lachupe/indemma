@@ -663,6 +663,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
                                                       bounds=(hdoc.get("story") or {}).get("guarantees") or (),
                                                       level_floor=pc.level_floor))
     planes_rep = solved["report"]
+    lap("room planes")
     surface_now = json.load(open(os.path.join(world, "surface.json")))      # a `level: "way"` pad takes its way's solved floor (socket_fit.pads_follow_ways())
     followed = socket_fit.pads_follow_ways(inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [],
                                            surface_now["plates"], pc.global_planes)
@@ -676,7 +677,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         with open(inputs_path, "wb") as handle:
             pickle.dump(kept_inputs, handle, protocol=4)
         say("planes and faces: pads at their ways' floors: %s" % ", ".join("%s %.2f" % kv for kv in sorted(followed.items())))
-    lap("room planes")
+    lap("pads at their ways, inputs written again")
     # the hand's massifs (bake/planes/massifs.py, FEAT.71; data/overlays/massifs.json, PF_MASSIFS=off leaves them out): the tiles keep what
     # each massif's window needs, and after them its land is laid as plateaus parted by cut faces
     from bake.planes import massifs
@@ -1013,7 +1014,8 @@ def in_a_process(args, planes_dump, footprints, paired=None):
     (MUME_BAKE_SNAPSHOT_RUN) takes its probes. Returns its report (planes_faces.json). MUME_PLANES_IN_PROCESS=1 runs it in this one."""
     import subprocess
     import tempfile
-    from bake.shared import snapshots, tile_keep
+    from bake.shared import snapshots, stage_clocks, tile_keep
+    clock = stage_clocks.Laps()
     with tempfile.TemporaryDirectory(prefix="planes-run-", dir=store_paths.scratch()) as folder:
         foot = os.path.join(folder, "footprints.json")
         with open(foot, "w") as handle:
@@ -1030,11 +1032,16 @@ def in_a_process(args, planes_dump, footprints, paired=None):
         command += tile_keep.planes_flags(args)
         sys.stdout.flush()
         sys.stderr.flush()
+        clock.lap("arguments")
         subprocess.run(command, env=env, check=True, cwd=store_paths.ROOT)
+        clock.lap("the process, its start, stage and record")
     if snapshots.ACTIVE is not None:
         snapshots.ACTIVE.record = snapshots.Run.open(snapshots.ACTIVE.path).record     # the probes the stage's process added
     with open(os.path.join(args.out, "planes_faces.json")) as handle:
-        return json.load(handle)
+        report = json.load(handle)
+    clock.lap("report read")
+    print(clock.line("of the planes process"), flush=True)
+    return report
 
 
 def main(argv):
@@ -1065,7 +1072,9 @@ def main(argv):
     say = print
     if a.bake:
         from bake.shared import snapshots
+        from bake.shared import stage_clocks
         from bake.shared.common import log as say
+        say(stage_clocks.begun("of the planes process's start"))
         if env("MUME_BAKE_SNAPSHOT_RUN"):
             snapshots.ACTIVE = snapshots.Run.open(env("MUME_BAKE_SNAPSHOT_RUN"))
     rep = run(a.world, a.inputs, a.map, block, a.tile, say=say, readings=a.readings, statements=a.statements,

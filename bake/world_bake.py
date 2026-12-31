@@ -230,8 +230,13 @@ def bake(argv, made):
     keys.require_map_lineage(args.map)
     if args.from_stage:
         return bake_from(args, argv, made)
+    log(stage_clocks.begun("of step 5's start"))
+    clock = stage_clocks.Laps()
     settle = settle_of(args.map)
+    clock.lap("settle_of")
     hold_people(args)
+    clock.lap("people")
+    log(clock.line("before the stages"))
     planes_dump = None
     if args.planes_faces != "off" or args.surface != "off":
         if not args.surface_dump:
@@ -587,12 +592,15 @@ def planes_stage(ctx):
     from bake.planes import sites as site_step
     from bake.cave_shell import rooms as shell_rooms
     from bake.rooms import room_floors
-    edges_data = edges_table_of(ctx)
-    site_step.write(args.map, edges_data, args.out, log)
+    planes_clock = stage_clocks.Parts()
+    with planes_clock.part("edge table"):
+        edges_data = edges_table_of(ctx)
+    with planes_clock.part("sites"):
+        site_step.write(args.map, edges_data, args.out, log)
     if not args.tile_pieces:
         play_zones.write(args.out, log, map_path=args.map)
-    room_floors.write(args.map, shell_rooms.floor_rooms(edges_data, args.map), args.out, log)
-    planes_clock = stage_clocks.Parts()
+    with planes_clock.part("room floors"):
+        room_floors.write(args.map, shell_rooms.floor_rooms(edges_data, args.map), args.out, log)
     if args.planes_faces != "off" and planes_dump:
         from bake.planes import land_features, planes_faces_stage
         from bake.shared import ctx as surface_context
@@ -611,13 +619,14 @@ def planes_stage(ctx):
         if message:
             log(message)
             sys.exit(message)
-        rising = relist_rising(args.out, solve["flows"], rooms)
+        with planes_clock.part("rivers listed again"):
+            rising = relist_rising(args.out, solve["flows"], rooms)
         log("  the rivers after the planes and faces: %d of %d channel pairs rise by more than %.2f (the most %.2f)" % (
             len(rising), len(solve["flows"]), RIVER_TOLERANCE, max([r["by"] for r in rising] or [0.0])))
     with contextlib.suppress(FileNotFoundError):
         os.remove(os.path.join(args.out, side_land.TAKEN))
     if args.tile_pieces:
-        log(planes_clock.line("after the planes stage"))
+        log(planes_clock.line("of the planes stage's parts"))
         return
     paint = (lambda: paint_after_planes(args, planes_dump)) if planes_dump and os.path.exists(planes_dump) and ctx.fine_extra.get("surface") else None
     from bake.surface import cover_stage
@@ -633,7 +642,7 @@ def planes_stage(ctx):
         shutil.rmtree(scratch, ignore_errors=True)
     if book is not None:
         hand_receipts.write(args.out, book)
-    log(planes_clock.line("after the planes stage"))
+    log(planes_clock.line("of the planes stage's parts"))
 
 
 def hand_over(ctx):
@@ -650,11 +659,15 @@ def hand_over(ctx):
         sys.exit("--tile-pieces: no surface inputs were pickled (%s); release step 7p reads them" % ctx.planes_dump)
     for name in (world_io.EDGES, "corridors.bin"):
         os.remove(os.path.join(out, name))
+    clock = stage_clocks.Laps()
     write_twins(out)
+    clock.lap("twins")
     count, changed = land_surface_pieces.put_folder(store_file, "land", out)
     log("  land surface pieces: %d files (%d changed) -> store %s" % (count, changed, land_surface_pieces.kind("land")))
+    clock.lap("land surface pieces")
     with open(ctx.planes_dump, "rb") as handle:
         inputs = pickle.load(handle)
+    clock.lap("surface inputs read")
     files, book = {}, ctx.finished["receipts"]
     for name in (world_io.META, world_io.SURFACE):
         with open(os.path.join(out, name), "rb") as handle:
@@ -662,6 +675,7 @@ def hand_over(ctx):
     store = Store(store_file)
     try:
         moved = constraint_pieces.put_inputs(store, inputs, stage)
+        clock.lap("surface inputs put")
         hand_receipts.put_book(store, book, stage)
         world_io.put_files(store, files, stage)
         with open(os.path.join(out, room_floors.FILE), encoding="utf-8") as handle:
@@ -670,6 +684,8 @@ def hand_over(ctx):
         store.close()
     for name in (world_io.META, godot_variant.twin_name(world_io.META)):
         os.remove(os.path.join(out, name))
+    clock.lap("receipts, files, room floors put")
+    log(clock.line("of the hand-over"))
     log("  handed over: the surface's inputs (%d MB, %s), the receipt book (%d receipts), the side plan's ground (%d rooms, %d coarse marks; %d pieces changed), the floors the rooms' words name (%d pieces changed)" % (
         moved["bytes"] >> 20, "changed" if moved["changed"] else "the same", len(book), len(ctx.side_ground), len(ctx.coarse_marks), ctx.ground_changed, named["changed"]))
     return 0

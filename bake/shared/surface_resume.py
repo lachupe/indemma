@@ -103,10 +103,11 @@ class StoreKeep(NamedTuple):
         return state
 
     def save(self, key, state, parts, reads, code):
-        from bake.shared import paths
+        from bake.shared import common, paths
         from bake.shared.store import Store
-        kind = self.kind()
+        kind, clock = self.kind(), common.Clock()
         data = pickle.dumps(state, protocol=pickle.HIGHEST_PROTOCOL)
+        clock.lap("pickled")
         chunks = [data[i:i + CHUNK_BYTES] for i in range(0, len(data), CHUNK_BYTES)] or [b""]
         meta = {"key": key, "parts": parts, "reads": reads, "code": code, "chunks": len(chunks), "bytes": len(data)}
         store = Store(self.store_path or paths.bake_store())
@@ -123,6 +124,8 @@ class StoreKeep(NamedTuple):
                         tx.remove(kind, old, STORE_BY)
         finally:
             store.close()
+        clock.lap("put")
+        common.log(clock.line("%s kept, %d MB" % (kind, len(data) >> 20)))
 
 
 def parts_of(inputs, mode, tiles):
