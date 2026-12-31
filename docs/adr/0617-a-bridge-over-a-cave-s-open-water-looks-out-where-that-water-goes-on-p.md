@@ -18,9 +18,11 @@ units wide. Looks out of 13361 to the north ended on rock at the side itself 82 
    here. The rest of that decision stands.
 2. Where the open water under a bridge goes on across one of the bridge's sides into another room of open water, joined to it there by a way
    with no door, the rock is open over the whole stretch of that side the other room lies along, but for the rock at its ends: from the
-   water up to the ceiling of the bridge's room, as far as the middle of the other room.
-3. The roof over that opening is closed and meets the bridge's ceiling at its side. A dry cave under the bridge beside the water keeps its closed
-   roof and stays shut from the water: the rock between them stands a little way in under the bridge, with an upright bank under its edge.
+   water up to the edge of the bridge's ceiling, as far as the middle of the other room.
+3. The roof over that opening is closed and ends at the side just over the edge of the bridge's ceiling (4.0 over the floor, the edge at 3.93).
+   A ceiling of every finish closes an open side from that edge up, at least 0.35 high, so nobody on the water looks in over it. A dry cave
+   under the bridge beside the water keeps its closed roof and stays shut from the water: the rock between them stands a little way in under
+   the bridge, with an upright bank under its edge.
 4. Every other side stays as it was: a side past which no such water lies, a way with a door or a hidden one, a room filled to its roof
    (UNDERWATER), a side it shares too little of with that room, and one beside which a room of the bridge's own storey stands. The rock on a
    closed side comes forward at its top to meet the bridge's ceiling, so that no look up passes between them.
