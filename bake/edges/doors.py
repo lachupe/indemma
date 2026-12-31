@@ -445,7 +445,7 @@ def door_models(project=PROJECT):
 
 def carved_model(stuff, culture):
     entry = door_model_table().get("carved", {}).get(stuff, {})
-    return str(entry.get("model", "")) if culture in entry.get("cultures", ()) else ""
+    return str(entry.get("model", "")) if culture in entry.get("cultures", [culture]) else ""
 
 
 def door_model(name):

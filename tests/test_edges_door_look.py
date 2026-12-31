@@ -310,11 +310,10 @@ class WhatASecretShows(unittest.TestCase):
             shown = door_look.of(facts({"named": "door"}, culture=culture, words=told))
             self.assertEqual((shown["leaf"], shown["material"], "carving" in shown), ("plank", "timber", hung), culture)
 
-    def test_a_door_read_as_metal_or_stone_never_turns_to_timber(self):
+    def test_a_door_read_as_metal_or_stone_never_turns_to_timber_nor_one_of_wood_to_either(self):
         disguise = self.said("stone, matching the wall", "stone")
         hall = dict(KIT, kit="fornost_blind")
-        for rows, timber in (([self.said("silvery metal", "metal"), self.said("disguised as white tower wall", "stone")], False),
-                             ([{}, self.said("crypt door", "stone")], False),
+        for rows, timber in (([{}, self.said("crypt door", "stone")], False),
                              ([self.said("crypt door", "stone"), {}], False),
                              ([disguise, self.said("thick wooden front door", "wood")], True),
                              ([self.said("thick wooden front door", "wood"), disguise], True),
@@ -325,6 +324,57 @@ class WhatASecretShows(unittest.TestCase):
             self.assertEqual((both["found_leaf"], both["found_material"]), ("kit", "timber") if timber else ("", ""), rows)
             one = self.shown_from_one_side(words=rows)
             self.assertEqual((one["found_leaf"], one["found_material"]), ("board", "timber") if timber else ("", ""), rows)
+
+    METALS = (("tarnished", "bronze", "bronze"), ("", "brass", "bronze"), ("tall silver", "silver", "silver"), ("silvery metal", "metal", "silver"),
+              ("", "mithril", "silver"), ("rusty", "iron", "iron"), ("cell door", "steel", "iron"), ("massive", "metal", "iron"))
+
+    def in_a_wall(self, kit, rows, **door):
+        wall = dict(KIT, kit=kit)
+        return door_look.of(facts(dict({"secret": True}, **door), side_kind="stone", kit=wall, built_kit=wall, words=rows))
+
+    def test_a_door_read_as_metal_is_a_plated_leaf_of_that_metal_once_found(self):
+        plated = door_look.door_rules.carved_model("metal", "")
+        self.assertTrue(plated)
+        self.assertEqual(plated, door_look.door_rules.carved_model("metal", "dwarven"))
+        disguise = self.said("stone, matching the wall", "stone")
+        for told, stuff, metal in self.METALS:
+            row = self.said(told, stuff)
+            for rows in ([row, {}], [{}, row], [row, disguise], [disguise, row]):
+                for kit in ("old_stone_blind", "fornost_blind", "dwarven_hewn"):
+                    look = self.in_a_wall(kit, rows)
+                    self.assertEqual((look["found_leaf"], look["found_material"], look["carving"]), ("board", metal, plated), (kit, rows))
+                one = self.shown_from_one_side(words=rows)
+                self.assertEqual((one["leaf"], one["found_leaf"], one["found_material"], one["carving"]), ("slab", "board", metal, plated), rows)
+
+    def test_a_plank_door_read_as_metal_is_plated_once_found(self):
+        look = door_look.of(facts({"secret": True, "named": "door"}, words=[self.said("silvery metal", "metal")]))
+        self.assertEqual((look["leaf"], look["material"], look["found_leaf"], look["found_material"]), ("plank", "timber", "board", "silver"))
+
+    def test_a_metal_door_is_the_same_as_any_other_before_it_is_found(self):
+        iron, unsaid = [self.said("heavy", "iron")], [self.said("heavy", "")]
+        for kit in ("old_stone_blind", "fornost_blind", "dwarven_hewn", "bree_stone_blind"):
+            for metal, plain in ((self.in_a_wall(kit, iron), self.in_a_wall(kit, unsaid)),
+                                 (self.shown_from_one_side(kit=kit, words=iron), self.shown_from_one_side(kit=kit, words=unsaid))):
+                for key in ("leaf", "material", "cover", "described", "walled"):
+                    self.assertEqual(metal[key], plain[key], (kit, key))
+
+    def test_metal_in_the_words_plates_no_door_of_stone_or_wood(self):
+        for rows, named in (([self.said("bronze inlay", "metal inlay on stone")], ""), ([self.said("iron-bound", "wood and iron")], ""),
+                            ([self.said("", "iron"), self.said("", "oak")], ""), ([self.said("bronze runes", "bronze")], ""),
+                            ([self.said("heavy", "iron")], "stonedoor"), ([self.said("silver letters", "stone")], "")):
+            look = self.in_a_wall("old_stone_blind", rows, named=named)
+            self.assertNotIn(look["found_material"], door_look.METAL_LEAVES, (rows, named))
+
+    def test_a_piece_of_the_wall_read_as_metal_stays_a_piece_of_the_wall(self):
+        look = self.in_a_wall("old_stone_blind", [self.said("panel", "steel")], family="wall", named="panel", names=["panel", ""])
+        self.assertEqual((look["leaf"], look["found_leaf"]), ("slab", ""))
+
+    def test_a_door_whose_kit_hangs_a_metal_leaf_of_its_own_keeps_it(self):
+        iron = [self.said("heavy", "iron")]
+        self.assertTrue((door_look.wall_kits.leaf_of("dwarven_hewn", "gorydoor") or {}).get("metal"))
+        self.assertEqual(self.in_a_wall("dwarven_hewn", iron, named="gorydoor")["found_leaf"], "")
+        self.assertFalse((door_look.wall_kits.leaf_of("dwarven_hewn", "") or {}).get("metal"))
+        self.assertFalse((door_look.wall_kits.leaf_of("dwarven_hewn", "stonedoor") or {}).get("metal"))
 
     def test_carvings_change_nothing_before_the_door_is_found(self):
         plain = self.shown_from_one_side(words=[self.said("large", "oak")])

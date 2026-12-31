@@ -33525,6 +33525,23 @@
 			]
 		},
 		{
+			"id": "plated-metal-leaf",
+			"name": "Plated metal door leaf",
+			"author": "modelled by the project with tools/blender/plated_metal_leaf.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/doors/plated-metal-leaf.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-31",
+			"notes": [
+				"Geometry and vertex shade only, no picture; iron, bronze or silver is laid on by way_looks.gd. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/plated_metal_leaf.py -- --out assets/doors/plated-metal-leaf.glb"
+			]
+		},
+		{
 			"id": "house-parts-home",
 			"name": "House kit parts of the homes of Men in the open land",
 			"author": "modelled by the project with tools/blender/home_parts.py (Blender 5.2.2)",

@@ -22,6 +22,8 @@ const BOX_REBATE: float = 0.06
 const WALL_LEAVES: Array[String] = ["slab", "furniture", "cloth", "inlay", "rockdoor"]
 ## The leaves WayObject draws itself (a field's and a palisade's gate): no look here.
 const OWN_LEAVES: Array[String] = ["field_gate", "palisade_gate"]
+## The metals of a plated leaf (door_look.metal_of() of the bake): its colour, roughness and metallic.
+const METAL_TONES: Dictionary = {"iron": [Color("5a5b5e"), 0.5, 0.6], "bronze": [Color("8f6a3c"), 0.42, 0.65], "silver": [Color("c2c7cc"), 0.34, 0.7]}
 const PLUG_DEPTH: float = 0.8
 const PLANNED_WALL_HALF: float = 0.5
 const HUNG_BY_THE_JAMB: Array[String] = ["plank", "kit", "timber_gate", "iron_gate", "portcullis"]
@@ -46,7 +48,8 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 	match kind:
 		"plank":
 			build_box_doorway(view, holder, turn, family.is_empty() and material != "stone", size.x + BOX_REBATE, size.y, seat_depth(leaf),
-				(not secret or found) and not material in STONY and not material in ["iron", "metal"], str(leaf.get("carving", "")))
+				(not secret or found) and not material in STONY and (not material in ["iron", "metal"] or not str(leaf.get("carving", "")).is_empty()),
+				str(leaf.get("carving", "")), material)
 		"kit", "timber_gate", "iron_gate", "portcullis":
 			return hang_model(view, leaf.get("model", {}) as Dictionary if leaf.get("model") is Dictionary else {}, holder, turn, secret, size,
 				kind, material, seat_depth(leaf))
@@ -56,7 +59,7 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 			var slab: Slab = hang_slab_leaf(view, holder, turn, side, str(wall.get("family", family)), size, str(wall.get("kit", "")))
 			# The statuary door and the like: the baked model over the slab; else a secret from one side shows its door on the one face.
 			if not dress_model(slab, str(carved.get("named", "")), str(carved.get("file", "")), entry) and int(entry.get("shown_face", 0)) != 0:
-				dress_one_sided(view, slab, int(entry["shown_face"]), str(leaf.get("carving", "")))
+				dress_one_sided(view, slab, int(entry["shown_face"]), str(leaf.get("carving", "")), str(leaf.get("found_material", "")))
 		"furniture":
 			var model: String = str(carved.get("file", ""))
 			if not model.is_empty() and ResourceLoader.exists(model):
@@ -682,17 +685,27 @@ static func plank_detail(leaf: MeshInstance3D, width: float, height: float, left
 	HouseKitCrown.add_course(leaf, "Straps", hardware, MaterialLibrary.standard(Color("211f20"), 0.54, 0, 0.55))
 	HouseKitCrown.add_course(leaf, "Rivets", pins, MaterialLibrary.standard(Color("c6a575"), 0.39, 0, 0.48))
 
-static func finish_leaf(leaf: MeshInstance3D, width: float, height: float, left: bool, carving: String) -> void:
-	if not carved_detail(leaf, width, height, left, carving):
+static func finish_leaf(leaf: MeshInstance3D, width: float, height: float, left: bool, carving: String, material: String = "") -> void:
+	if carved_detail(leaf, width, height, left, carving, material):
+		return
+	if METAL_TONES.has(material):
+		leaf.material_override = leaf_stuff(material)
+	else:
 		plank_detail(leaf, width, height, left)
 
-static func carved_detail(leaf: MeshInstance3D, width: float, height: float, left: bool, path: String) -> bool:
-	var mesh: Mesh = CaveKit.loaded("door_model/carving", path)
+static func leaf_stuff(material: String) -> Material:
+	if not METAL_TONES.has(material):
+		return HouseScans.material_for("oak", "a37048")
+	var tone: Array = METAL_TONES[material]
+	return MaterialLibrary.standard(tone[0], tone[1], 0, tone[2])
+
+static func carved_detail(leaf: MeshInstance3D, width: float, height: float, left: bool, path: String, material: String = "") -> bool:
+	var mesh: Mesh = CaveKit.loaded("door_model/carving/" + path.get_file(), path)
 	if mesh == null:
 		return false
 	var own: AABB = mesh.get_aabb()
 	var scale := Vector3(width / own.size.x, height / own.size.y, 1.0)
-	var oak: Material = HouseScans.material_for("oak", "a37048")
+	var stuff: Material = leaf_stuff(material)
 	var iron: Material = MaterialLibrary.standard(Color("211f20"), 0.54, 0, 0.55)
 	var model := MeshInstance3D.new()
 	model.name = "Carving"
@@ -701,9 +714,9 @@ static func carved_detail(leaf: MeshInstance3D, width: float, height: float, lef
 		* Transform3D(Basis.from_scale(scale), -own.get_center() * scale)
 	for surface: int in range(mesh.get_surface_count()):
 		var made: Material = mesh.surface_get_material(surface)
-		model.set_surface_override_material(surface, iron if made != null and made.resource_name == "iron" else oak)
+		model.set_surface_override_material(surface, iron if made != null and made.resource_name == "iron" else stuff)
 	leaf.mesh = MaterialLibrary.shapes().box(Vector3(width * 0.96, height * 0.96, 0.02))
-	leaf.material_override = oak
+	leaf.material_override = stuff
 	leaf.add_child(model)
 	return true
 
@@ -712,7 +725,7 @@ static func carved_detail(leaf: MeshInstance3D, width: float, height: float, lef
 ## `rustic`: the door stands in a bank of boulders or a thicket, not in a wall (build_side()), and its frame is
 ## dark timber, a shade darker than its leaf, rather than the dressed stone's pale trim.
 static func build_box_doorway(view: MapRoomView, frame: Node3D, turn: Transform3D, rustic: bool, gap: float, tall: float,
-		depth: float = 0.0, detailed := false, carving: String = "") -> void:
+		depth: float = 0.0, detailed := false, carving: String = "", stuff: String = "") -> void:
 	var half: float = gap * 0.5 - 0.03
 	var height: float = tall
 	var thickness: float = 0.12
@@ -726,7 +739,9 @@ static func build_box_doorway(view: MapRoomView, frame: Node3D, turn: Transform3
 		var leaf: MeshInstance3D = view.box(frame, Vector3.ZERO, Vector3(width, height, thickness), material)
 		leaf.name = PIECE_B if left else PIECE
 		if detailed and width >= 0.45 and height >= 1.0:
-			finish_leaf(leaf, width, height, left, carving)
+			finish_leaf(leaf, width, height, left, carving, stuff)
+		elif detailed and METAL_TONES.has(stuff):
+			leaf.material_override = leaf_stuff(stuff)
 		WayLid.hang_leaf(view, leaf, turn, Vector3.UP if left else Vector3.DOWN, Vector3(-half if left else half, 0.0, -face), Vector3.ONE,
 			Transform3D(Basis(), Vector3(width / 2.0 if left else -width / 2.0, height / 2.0, thickness / 2.0)), PI * 0.5)
 
@@ -776,7 +791,7 @@ static func carved_face(entry: Dictionary) -> int:
 ## from the room it is hidden from, and on the face towards the room it is an ordinary door from (`face`, 1 this
 ## room's, 2 the room across's) a plank leaf in a frame of oak, laid on the slab and turning with it:
 ## from one side a wall, from the other a door.
-static func dress_one_sided(view: MapRoomView, leaf: Slab, face: int, carving: String = "") -> void:
+static func dress_one_sided(view: MapRoomView, leaf: Slab, face: int, carving: String = "", stuff: String = "") -> void:
 	var out: float = -1.0 if face == 1 else 1.0
 	var skin: float = leaf.near if face == 1 else leaf.far
 	var back: Transform3D = leaf.rest.affine_inverse()
@@ -792,7 +807,7 @@ static func dress_one_sided(view: MapRoomView, leaf: Slab, face: int, carving: S
 	for index: int in range(leaves):
 		var board: MeshInstance3D = view.box(leaf, Vector3.ZERO, Vector3(width, tall, depth), frame)
 		if width >= 0.45 and tall >= 1.0:
-			finish_leaf(board, width, tall, index == 1, carving)
+			finish_leaf(board, width, tall, index == 1, carving, stuff)
 		board.transform = back * Transform3D(Basis(), Vector3((clear - width) * (0.5 - float(index)), tall * 0.5, z))
 		board.set_meta("one_sided", face)
 	# The two posts, and the lintel over them.
