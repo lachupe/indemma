@@ -6,6 +6,7 @@ const BESIDE: int = 20
 var field: CaveRoomField
 var ground: Callable
 var from: Transform3D
+var turned: Vector3
 var level: float = 0.0
 var keep: float = 0.0
 var others: Array[Vector3] = []
@@ -19,6 +20,7 @@ static func beside(holder: Node3D, held: HungSeat, room: MapRoomView, children_a
 	walk.field = CaveRoomField.of(room)
 	walk.ground = Placement.under_ground(room, holder.get_parent() as Node3D)
 	walk.from = holder.transform
+	walk.turned = holder.rotation
 	walk.level = walk.ground.call(walk.from.origin)
 	walk.keep = walk.field.depth_at(walk.from.origin.x, walk.from.origin.z)
 	walk.others = held.others()
@@ -33,7 +35,8 @@ func run(holder: Node3D, held: HungSeat, room: MapRoomView, fits: Callable, unti
 			found = true
 			return true
 		if step < BESIDE * 2 and Time.get_ticks_usec() >= until:
-			holder.transform = from
+			holder.position = from.origin
+			holder.rotation = turned
 			return false
 	holder.transform = from
 	return true

@@ -50,22 +50,22 @@ func check_a_set_stood_in_steps_is_the_set_stood_at_once() -> void:
 		var columns: int = 0
 		while laying.run(until):
 			steps += 1
-			var now: int = columns_of(view).size()
+			var now: int = columns_of(laying.group).size()
 			most = maxi(most, now - columns)
 			columns = now
 		if until == 0:
 			check_eq(most, 1, "A step with no time left stands one column")
-		var stood: Array = columns_of(view).map(func(column: Node3D) -> Array:
+		var stood: Array = columns_of(laying.group).map(func(column: Node3D) -> Array:
 			return [column.transform, column.get_meta("extent"), column.get_meta("arranged"), column.get_meta("footprint"), column.get_child_count()])
 		sets.append([stood, laying.taken, laying.firm, laying.records])
 		view.free()
 	check((sets[0][0] as Array).size() > 1, "The words stand a set of columns: %d" % (sets[0][0] as Array).size())
 	check(sets[0] == sets[1], "Stood over %d steps the set, its floor and its records are those stood at once" % steps)
 
-func columns_of(view: MapRoomView) -> Array[Node]:
-	if not view.has_node("Props"):
+func columns_of(group: Node3D) -> Array[Node]:
+	if group == null:
 		return []
-	return view.get_node("Props").get_children().filter(func(piece: Node) -> bool: return str(piece.get_meta("kind", "")) == "column")
+	return group.get_children().filter(func(piece: Node) -> bool: return str(piece.get_meta("kind", "")) == "column")
 
 func check_set_through_props(where: String, arranged: String) -> void:
 	var map := MapCatalogue.new()
