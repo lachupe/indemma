@@ -6,9 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "d3a74ae3a3", "verdict": "land", "check": ["test_side_small.py"], "source": "<storage>/topics/bugfixing-1230/review-336.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+verification: {"scenario": "No rock spur stands past the end of the 13 short cave sides"}
+topic_plan: "self"
+fast_check: "cave shell smoke"
+deep_check: "quick_gate --landing"
 ---
 
 # FIX.2153 — 13 short cave sides get rock spurs that stand about 2 past their end
