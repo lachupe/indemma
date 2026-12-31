@@ -164,3 +164,7 @@ Blockers / unverified: the heights in a real solve, the banks' look from inside 
 ## Note 2026-12-23
 
 2026-12-23: not in the bake2 package. Mapedits confirms it prejudges the canyon question the user answers with pictures after that bake (the dip of 1.0); it also needs Mapedits' lines in the same bake (NC.3, NC.4 and HS.1030 out, 5869 and 111461 held deep), and test_count_bands has not run. Branch fix/1400-canyon-crossing-1222 @ 2f491d586b stands on FIX.1347 and needs a merge onto the main of that day.
+
+## Note 2026-12-31
+
+31 Dec, measured on main 96c9af9449: still so: 9 of 54 listed crossings lie more than 4.6 under the lowest way. Detail: storage/topics/bugfixing-1230/w12-water.md.
