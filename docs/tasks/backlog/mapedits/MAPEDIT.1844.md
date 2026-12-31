@@ -10,6 +10,7 @@ request_id: "22c045fa9991dba716e25e9ecaa8884f"
 requested_at: "2026-12-31T15:39:40Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+review: {"reviewer": "acf89d0e8d8dd7374", "model": "opus", "day": "2026-12-31", "sha": "a0c2933dfddd", "verdict": "land", "check": ["test_side_compose.py", "test_town_returns.py"], "remaining": "bake, then pictures of 3919, 105081, 18147, 7989 and Valinor 1815, 1830, 1831", "source": "<storage>/topics/town-reports-1231/REVIEW-walls.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1844 — why is this wall in the middle of the city??
@@ -130,3 +131,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## The user's decision, 2026-12-31
 
 "Well, fix it then. Why are you asking me which to keep and which to remove." The fallback rule is fixed for all towns: nothing on the open Fornost market square; a low stone wall or fence at Arnor Lane and in Tharbad; a hedge in Bree; a low wall in its own style in Rivendell. Other sides with the same mistake get the same cure without asking.
+
+## Independent review 2026-12-31 · a0c2933dfddd · acf89d0e8d8dd7374
+
+- reviewer: acf89d0e8d8dd7374
+- model: opus
+- day: 2026-12-31
+- sha: a0c2933dfddd
+- verdict: land
+- check: test_side_compose.py, test_town_returns.py
+- remaining: bake, then pictures of 3919, 105081, 18147, 7989 and Valinor 1815, 1830, 1831
+- source: <storage>/topics/town-reports-1231/REVIEW-walls.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
