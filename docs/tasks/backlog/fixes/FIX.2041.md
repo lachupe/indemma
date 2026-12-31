@@ -63,3 +63,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 4598 north (Ruins of a Citadel) belongs to this group: a round arch stands open there although 4598 has no exit north; it is drawn from the one-way exit of 4599. Its only way on, to the Crypts in the east, is hidden. Picture: storage/rented/results/probe-2036-seat-pictures-1227-1227-193106-1681780/4598n-eyes.png
+
+## Note 2027-01-01
+
+1 Jan 2027: counted: 434 level one-way sides, 43 of them show a doorway frame to the room without the exit (27 one shared wall, 16 own wall). ADR 0502 (from 0044, decided by the user) says: One-way exits stay as they are, with no new look or piece. A plain wall on that face would be such a new look, and whoever walks the one way would come out of a wall. So nothing is built; proposed to the user: close it. Table: storage/topics/bugfixing-1230/o9-doorways/one-way-sides.md
