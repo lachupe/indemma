@@ -16,36 +16,42 @@ deep_check: "every changed place built in memory before and after, then the coun
 # FEAT.932 — No old hewn wall panels anywhere: worked and rough rooms take the cave surface, with vaulted ceilings
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-31: "Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system. Keep going." and "Only question - why is the ceiling and the floor so straight? floot may be fine, but the ceiling?"
+Outcome: no old hewn piece (wall, lining, half, mirrored, detail, corner; old hewn arches too) is drawn on either face of any side, worked-stone rooms and Moria included. Each room keeps its surface (smooth, rough-cut, decorated, natural); its shape comes from the cave shell. Ceilings are no longer dead flat where a vault or uneven rock fits the words. Floors may stay flat. Open-air pieces get the rock or ruin stone of their place and no ceiling.
+Excluded: layout edits in Moria; another city's kit as a replacement; the coming bake.
+Depends on: FEAT.920 (tool-cut relief), FEAT.931 (rough and tool-cut roofs), FEAT.912 (room 36, the pattern of a hewn hall), FEAT.889 (Moria's reading and halls).
+Related: FIX.2246 (its rule that leaves worked walls alone is superseded by this ticket, after the coming bake), FIX.2491 (109790/109782), FEAT.897 (old kit list).
+Constraints: ADR 0456, ADR 0589, ADR 0190, ADR 0504. An old wall goes only where the new rock stands. Doors, bearings, routes, raised floors, pillars and wall art stay. The main-thread limit of 4 ms is not raised.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: kit.stands_on, kit.panel_fit (bake/side_pieces/side_kits.py), side.rock_side (bake/side_pieces/rock_sides.py:settle), cave.opening_crown (bake/cave_shell/field.py:crowns).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Zero drawn old hewn pieces, counted by a census test that may only fall. Panels and arches on separate lines, Moria apart.
+- The count is repeated on the baked data after each merge and bake, not only predicted.
+- No gap, no new open edge, no lost door, exit, route or stair; floor heights equal.
+- Each room shows the surface its words give; smooth and decorated rooms keep their size and get a worked vault unless the words call the ceiling flat.
+- The user has looked at the pilot rooms, and at a side-by-side in Moria, before each rollout.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Census test of old hewn pieces (stage 0); cave shell and side piece tests on made-up rooms; every changed place built in memory before and after with the cave census; the count again on the baked data; pictures from both sides, ceilings included; performance tour through Moria.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Plan and tables: storage/topics/hewn-out-1230/NO-HEWN-PLAN.md, NO-HEWN-CENSUS.tsv, SPLIT-SIDES.tsv.
+Predicted state after the coming bake, from the release 7905a77fa8 with FIX.2246 applied: outside Moria 294 panels on 63 sides in 26 rooms; Moria 11,600 panels on 2,271 sides in 1,002 rooms, and 372 old arches.
+Why ceilings are flat: kit ceilings start on walls of one height and a cut ceiling may rise only 0.45 m (src/runtime/rooms/room_ceiling.gd). The shell's finished roof rises only about 0.13 m (bake/cave_shell/mesh.py roof_field, finish factors in field.py), so a worked vault must be built.
+
+Stages, one branch each, riding with planned bakes: 0 count and test; 1 building blocks (room size and corners, dressed surface, worked vault, dressed arch with a leaf, art places, told floors); 2 pilot 97403, 10365, 17523, 99010; 3 Blue Mountains 10, 14, 15, 97369, 97404, 0, 35; 4 the other places; 5 Moria by district; 6 the hewn kits leave the release.
+
+Not cured by this ticket: 16 built walls whose sloping side is stretched in one slot and lifted in the next (18058's strip on 97309 south is one). tiers() in bake/side_pieces/side_kits.py needs its own small fix.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-31
+Commit: none, planning only
+Implemented: nothing
+Validation: census script totals equal the independent inventory of the release
+Next action: stage 0 after the coming bake has landed
+Blockers / unverified: FEAT.931 has no work of its own yet; numbers after the bake are a prediction
