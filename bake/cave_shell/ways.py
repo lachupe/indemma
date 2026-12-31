@@ -688,12 +688,13 @@ def lined(parts, cut, whole, rects, direction, skies=()):
     """`parts` (`cut` from `whole` over the openings `rects`, cut_shafts(), and other ways' linings with it) with each opening's lining
     (lining()) on the edge its cut opened (rim_loops() in RIMMED[direction]): a way down's added to the walls, a way up's to walls_high, as
     the wall above the rock's top; their far ends a part of their own ("lid", drawn as the dark sheet: packing.BATCHES), or "sky" for the
-    openings `skies` (indices into `rects`) under the open sky: no file holds it (packing.UNDRAWN), only the closed hollow's check reads it."""
+    openings `skies` (indices into `rects`) under the open sky: no file holds it (packing.UNDRAWN), only the closed hollow's check reads it. A
+    way up's lining goes all round, where the cut ran into a declared opening too: the opening is under the ceiling, the shaft over it."""
     from bake.cave_shell import mesh, packing
     out = dict(parts)
     for i, loops in sorted(rim_loops(whole, cut, RIMMED[direction], rects).items()):
         for loop, closed in loops:
-            for name, (v, tri) in lining(loop, rects[i], direction, closed).items():
+            for name, (v, tri) in lining(loop, rects[i], direction, closed or direction == "up").items():
                 if name == "walls":
                     name = packing.LINING_PARTS[direction]
                 elif i in skies:

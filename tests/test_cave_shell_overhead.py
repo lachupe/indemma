@@ -13,7 +13,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import field as F
 from bake.cave_shell import joins as J
-from bake.cave_shell import mesh, overhead, secrets
+from bake.cave_shell import mesh, overhead, secrets, space, step
 from bake.cave_shell import rooms as R
 from bake.cave_shell.distinct import distinct
 from bake.cave_shell.field import StoreyField
@@ -462,6 +462,22 @@ class PatchEdges(unittest.TestCase):
                     step = np.abs(mesh.heights(patched, px[both], py[both])[1] - mesh.heights(tiles, px[both], py[both])[1])
                     self.assertLess(float(step.max()), 0.05, (x, y, edge))
             self.assertGreater(looked, 0)
+
+
+class SmokeHoles(unittest.TestCase):
+    def test_a_smoke_hole_beside_a_built_room_has_its_wall_on_that_side(self):
+        for x, y in PLACES:
+            for off in (1.7, 1.4):
+                p = place([room(1, x, y), built(2, x, y + 1, storey=0)])
+                way(p, 1, "north", 2)
+                east, side = 16.0 * x, 16.0 * y + 8.0
+                p.domes = [space.Dome(0, (east - 5.0, side - off - 5.0, east + 5.0, side - off + 5.0), 8.0, 2.8)]
+                parts = step.built_parts(StoreyField(p, 0), p, 0)
+                drawn = {name: part for name, part in parts.items() if name != "sky"}
+                high = float(parts["lid"][0][:, 1].max()) - 1.5
+                for along in np.arange(-1.2, 1.21, 0.3):
+                    eye = np.array([east + along, high, -(side - off)])
+                    self.assertIsNotNone(first_hit(drawn, eye, eye + np.array([0.0, 0.0, -4.0])), (x, y, off, round(float(along), 1)))
 
 
 class Sights(unittest.TestCase):
