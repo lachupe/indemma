@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Walk the bend and place groups on the narrow floor without feet over the drop"}
+topic_plan: "docs/plan/moria-junctions.md"
+fast_check: "Focused boundary and corner checks"
+deep_check: "Crowd, deck, fight and Shift integration checks in a Godot slot"
 ---
 
 # FEAT.924 — Keep people and movement on narrow floors, with a manual play zone where needed
