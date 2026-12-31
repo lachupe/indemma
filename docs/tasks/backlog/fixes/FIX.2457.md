@@ -24,3 +24,7 @@ The user asked “The bridge hangs in the air, what is below”. While checking 
 ## Validation
 
 Compare MAPEDIT.1801 frames 04–06 and 17 on 9bf286db2f and the main garden view. Prove the cause with a failing test, inspect view selection and room counts, and repeat the lower approach with the resolved crossing.
+
+## Capture rooms
+
+Capture rooms: 105221, 105224
