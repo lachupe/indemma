@@ -14,12 +14,10 @@ verification: {"scenario": "Click a thing on the Ground tab: it is picked up, as
 topic_plan: "self"
 fast_check: "loot_dialog_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-landed: "692456620b88 2026-12-30"
-landed_work: "9438b8589138"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "51e29bbe18b3", "verdict": "land", "check": ["inventory_actions_smoke", "loot_dialog_smoke"], "source": "storage/topics/hardening-1230/review-1784.md", "landed": "692456620b88 2026-12-30", "held_by": ["indemma-reviewer (fresh, landed state)"], "answers": "ground_press deleted, clicks wired to thing_press; ground stacks queued during a read; same reviewer read 51e29bbe18 and says land", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+landed: "8b71ac1ace38 2026-12-31"
 stage: "shots"
-stage_note: "Missing to close: a review of what landed (it judged 51e29bbe18b3, the work is 9438b8589138); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Click a thing on the Ground tab: it is picked up, as by a click in the world"
+stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Click a thing on the Ground tab: it is picked up, as by a click in the world"
 ---
 
 # MAPEDIT.1784 — clickin here should try to LOOT

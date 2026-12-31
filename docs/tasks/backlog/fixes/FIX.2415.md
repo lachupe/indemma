@@ -1,22 +1,20 @@
 ---
 id: "FIX.2415"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Moria"
+owner: "unassigned"
 verification: {"scenario": "Under rock the floor 0, 3 and 7 body lengths away is lighter than before; houses, open sky and backdrop unchanged"}
 topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "indemma-reviewer (fresh agent), lantern 1230", "day": "2026-12-30", "sha": "c76942b8fbfa", "verdict": "land", "check": ["lighting_smoke"], "source": "<storage>/durins-gate-1229/review-2415.md", "topic": {}, "recorded_by": "8d4accec-9c08-5e32-94ed-04f5d44ea98e"}
 implementers: ["8d4accec-9c08-5e32-94ed-04f5d44ea98e", "Moria"]
-stage: "handed-over"
-branch: "fix/lantern-brighter-1230@c76942b8fbfa12c2801b0da28bd87537721670ea"
-worktree: "mume3d-moria-gate-1229"
-stage_note: "Gate and review green; pictures of the three strengths: <storage>/durins-gate-1229/lantern-three.png (no glare)"
-assignment: {"session": "8d4accec-9c08-5e32-94ed-04f5d44ea98e", "name": "Moria", "machine": "archalpha", "worktree": "mume3d-moria-gate-1229", "branch": "fix/lantern-brighter-1230@c76942b8fbfa12c2801b0da28bd87537721670ea", "started": "2026-12-30T16:11:04Z"}
+landed: "c76942b8fbfa 2026-12-31"
+landed_work: "c76942b8fbfa"
+review: {"reviewer": "indemma-reviewer (fresh agent), lantern 1230", "day": "2026-12-30", "sha": "c76942b8fbfa", "verdict": "land", "check": ["lighting_smoke"], "source": "<storage>/durins-gate-1229/review-2415.md", "topic": {}, "recorded_by": "8d4accec-9c08-5e32-94ed-04f5d44ea98e", "landed": "c76942b8fbfa 2026-12-31"}
+closed: "2026-12-31"
 ---
 
 # FIX.2415 — The light the player carries under rock is one step brighter

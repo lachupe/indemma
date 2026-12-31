@@ -1,23 +1,21 @@
 ---
 id: "FEAT.918"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "mume-70"
+owner: "unassigned"
 track: "UX & UI"
 verification: {"scenario": "One click on War in the right-hand column opens the war pages, Warlords at most one more click away"}
 topic_plan: "self"
 fast_check: "tests/menu_smoke.gd"
 deep_check: "tests/wave4_dialogs_smoke.gd"
-review: {"reviewer": "independent reviewer (fresh context)", "day": "2026-12-30", "sha": "210c01f3f9ba", "verdict": "land", "check": ["wave4_dialogs_smoke", "menu_smoke"], "source": "<storage>/topics/war-button-1230/review.md", "topic": {}, "recorded_by": "46d34696-f2b1-5ba7-8bc7-c8618efef713"}
 implementers: ["46d34696-f2b1-5ba7-8bc7-c8618efef713", "UX & UI", "mume-70"]
-stage: "handed-over"
-branch: "feat/918-war-button-1230@210c01f3f9ba"
-worktree: "mume3d-war-button-1230"
-stage_note: "review land, landing gate passed; user: Fine for now. Land"
-assignment: {"session": "46d34696-f2b1-5ba7-8bc7-c8618efef713", "name": "mume-70", "machine": "archalpha", "worktree": "mume3d-war-button-1230", "branch": "feat/918-war-button-1230@210c01f3f9ba", "started": "2026-12-30T20:13:06Z"}
+landed: "210c01f3f9ba 2026-12-31"
+landed_work: "210c01f3f9ba"
+review: {"reviewer": "independent reviewer (fresh context)", "day": "2026-12-30", "sha": "210c01f3f9ba", "verdict": "land", "check": ["wave4_dialogs_smoke", "menu_smoke"], "source": "<storage>/topics/war-button-1230/review.md", "topic": {}, "recorded_by": "46d34696-f2b1-5ba7-8bc7-c8618efef713", "landed": "210c01f3f9ba 2026-12-31"}
+closed: "2026-12-31"
 ---
 
 # FEAT.918 — War button in the right-hand column: war page, Warlords, Conquerors, Explorers one click away

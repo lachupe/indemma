@@ -1,21 +1,19 @@
 ---
 id: "FIX.2402"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Hause Kit Worker"
+owner: "unassigned"
 verification: {"scenario": "stairs_smoke passes at 101440 and 105225 and still fails a railed stair whose treads are off its climb"}
 topic_plan: "self"
 fast_check: "stairs_smoke railed_checks"
 deep_check: "stairs_smoke on the baked map"
 implementers: ["6f05406a-8f1e-50de-9ca7-a08a71901553", "Hause Kit Worker"]
-stage: "handed-over"
-branch: "fix/2402-stairs-smoke-treads-1230@2e8e1c5309"
-worktree: "mume3d-stairs-treads-2402"
-stage_note: "green landing gate, handed to the coordinator"
-assignment: {"session": "6f05406a-8f1e-50de-9ca7-a08a71901553", "name": "Hause Kit Worker", "machine": "archalpha", "worktree": "mume3d-stairs-treads-2402", "branch": "fix/2402-stairs-smoke-treads-1230@2e8e1c5309", "started": "2026-12-30T21:26:09Z"}
+landed: "c2d39b1417ae 2026-12-31"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 stairs_smoke passes at 101440 and 105225 and still fails a railed stair whose treads are off its climb"
 ---
 
 # FIX.2402 — stairs_smoke measures a stair's treads, not the leaf rail over them

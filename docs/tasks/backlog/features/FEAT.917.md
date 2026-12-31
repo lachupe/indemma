@@ -1,21 +1,20 @@
 ---
 id: "FEAT.917"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "UX & UI"
+owner: "unassigned"
 verification: {"scenario": "Ctrl+R in the command line finds lines sent, steps, sends, takes or gives back; a plain field takes the same component"}
 topic_plan: "self"
 fast_check: "tests/reverse_search_smoke.gd"
 deep_check: "tests/input_layer_smoke.gd"
-review: {"reviewer": "independent reviewer agent", "day": "2026-12-30", "sha": "0ec242bf1e03", "verdict": "land", "check": ["reverse_search_smoke"], "source": "<storage>/topics/reverse-search-1230/review.md, Tip confirmed 2026-12-30", "topic": {}, "recorded_by": "46d34696-f2b1-5ba7-8bc7-c8618efef713"}
 implementers: ["46d34696-f2b1-5ba7-8bc7-c8618efef713", "UX & UI"]
-stage: "handed-over"
-branch: "feat/917-reverse-search-1230@0ec242bf1e0344d57f56db76208bd3613b82532a"
-worktree: "mume3d-reverse-search-1230"
-assignment: {"session": "46d34696-f2b1-5ba7-8bc7-c8618efef713", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-reverse-search-1230", "branch": "feat/917-reverse-search-1230@0ec242bf1e0344d57f56db76208bd3613b82532a", "started": "2026-12-30T15:59:32Z"}
+landed: "0ec242bf1e03 2026-12-31"
+landed_work: "0ec242bf1e03"
+review: {"reviewer": "independent reviewer agent", "day": "2026-12-30", "sha": "0ec242bf1e03", "verdict": "land", "check": ["reverse_search_smoke"], "source": "<storage>/topics/reverse-search-1230/review.md, Tip confirmed 2026-12-30", "topic": {}, "recorded_by": "46d34696-f2b1-5ba7-8bc7-c8618efef713", "landed": "0ec242bf1e03 2026-12-31"}
+closed: "2026-12-31"
 ---
 
 # FEAT.917 — Reverse search in the command line (Ctrl+R), as a component any field can use

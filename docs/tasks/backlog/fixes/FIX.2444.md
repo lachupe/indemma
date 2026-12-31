@@ -1,23 +1,22 @@
 ---
 id: "FIX.2444"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "A malformed complete field raises no script error"}
 topic_plan: "self"
 fast_check: "net_fuzz_smoke"
 deep_check: "net_fuzz_smoke with a longer search by hand"
 track: "Bugfixing"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-30", "sha": "c6f6974a5cec", "verdict": "land", "check": ["protocol_smoke"], "source": "<storage>/topics/bugfixing-1230/review-317.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "handed-over"
-branch: "fix/client-small-1230@ce0862e640"
-worktree: "mume3d-bf-2300"
-stage_note: "gate passed, PLEASE LAND sent"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2300", "branch": "fix/client-small-1230@ce0862e640", "started": "2026-12-30T23:07:38Z"}
+landed: "c6f6974a5cec 2026-12-31"
+landed_work: "ce0862e640fb"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-30", "sha": "c6f6974a5cec", "verdict": "land", "check": ["protocol_smoke"], "source": "<storage>/topics/bugfixing-1230/review-317.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "c6f6974a5cec 2026-12-31"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged c6f6974a5cec) \u00b7 planned: scenario \u00b7 A malformed complete field raises no script error"
 ---
 
 # FIX.2444 — A skills list with a number for complete raises a script error

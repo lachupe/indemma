@@ -1,21 +1,20 @@
 ---
 id: "PERF.307"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Optimize"
+owner: "unassigned"
 verification: {"live": "Recorded online walk: arrival to drawn text median under 33 ms, 95th under 66 ms"}
 topic_plan: "self"
 fast_check: "input_output_delay_smoke, heartbeat_smoke, link_transports_smoke"
 deep_check: "one live walk with all-log and frame recorder, read with the kept scripts"
-stage: "in-progress"
-branch: "perf/307-fast-link-1229"
-worktree: "mume3d-fast-link"
-assignment: {"session": "8378c501-9248-5fc2-ba5e-bacd848d9b91", "name": "Optimize", "machine": "archalpha", "worktree": "mume3d-fast-link", "branch": "perf/307-fast-link-1229", "started": "2026-12-30T08:05:24Z"}
 implementers: ["8378c501-9248-5fc2-ba5e-bacd848d9b91", "8806b3b9-8c9b-5e86-9527-f2e0cc4c6d2b", "Fast link", "Optimize"]
-review: {"reviewer": "indemma-reviewer (fresh agent, third look)", "model": "opus", "day": "2026-12-30", "sha": "2afd43b64b56", "verdict": "land", "check": ["late_step_smoke", "late_people_smoke", "heartbeat_smoke"], "measured": "MUME's bytes to the drawn picture: median 38.2 ms, p95 57.6 ms (arch, full map drawn, VSync, 20 steps); the early picture costs 9.8 ms", "remaining": "the laptop: online walk before and after (acceptance 1, 2) and a look at the picture; a replay comparison (4); 100 ms for doors and things (5)", "source": "<storage>/perf/late-1230/review-307.md, Third look", "topic": {}, "recorded_by": "8378c501-9248-5fc2-ba5e-bacd848d9b91"}
+landed: "a668eabe4544 2026-12-31"
+review: {"reviewer": "indemma-reviewer (fresh agent, third look)", "model": "opus", "day": "2026-12-30", "sha": "2afd43b64b56", "verdict": "land", "check": ["late_step_smoke", "late_people_smoke", "heartbeat_smoke"], "measured": "MUME's bytes to the drawn picture: median 38.2 ms, p95 57.6 ms (arch, full map drawn, VSync, 20 steps); the early picture costs 9.8 ms", "remaining": "the laptop: online walk before and after (acceptance 1, 2) and a look at the picture; a replay comparison (4); 100 ms for doors and things (5)", "source": "<storage>/perf/late-1230/review-307.md, Third look", "topic": {}, "recorded_by": "8378c501-9248-5fc2-ba5e-bacd848d9b91", "landed": "a668eabe4544 2026-12-31"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: the laptop: online walk before and after (acceptance 1, 2) and a look at the picture; a replay comparison (4); 100 ms for doors and things (5); a review of what landed (14 commit(s) with changes after the judged 2afd43b64b56) \u00b7 planned: live \u00b7 Recorded online walk: arrival to drawn text median under 33 ms, 95th under 66 ms"
 ---
 
 # PERF.307 — Text, room and avatar first: a key leaves at once and MUME's answer is drawn before the world reacts

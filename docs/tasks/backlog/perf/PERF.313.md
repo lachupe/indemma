@@ -1,22 +1,21 @@
 ---
 id: "PERF.313"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Shader Size (PERF.313)"
+owner: "unassigned"
 verification: {"measurement": "All 17 palette shaders drop by >50% (-1,918 to -3,193 SIMD8 instructions) on Mesa 26.2.7", "scenario": "shader_compile_smoke and variance_smoke pass across Forward+, Mobile and Compatibility with 9-layer detail atlas bound and snow/PBR preserved"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "test_shader_inputs, shader_compile_smoke, variance_smoke, Mesa Intel SIMD8 measurement"
 deep_check: "quick_gate --landing, Forward+/Mobile/Compatibility compile, Claude Fable independent review"
-review: {"reviewer": "Claude Fable", "model": "fable", "day": "2026-12-30", "sha": "75a8738200fd", "verdict": "land", "check": ["variance_smoke", "shader_compile_smoke"], "measured": "All 17 palette* shaders drop 53.6%-80.3% (-1,918 to -3,193 SIMD8 instructions) on Mesa 26.2.7", "source": "storage/perf/palette-detail-313/fable-review-3.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["3e448be4-65c3-4445-a648-1f69e19e18bb", "Shader Size (PERF.313)"]
-stage: "handed-over"
-branch: "perf/313-palette-detail-atlas-1230@06c66ed21d"
-worktree: "mume3d-palette-detail"
-stage_note: "Added render.palette_detail fact row, assets/render/README.md recipe, and tests/test_palette_detail_atlas.py (62/62 Python tests green); ready to land"
-assignment: {"session": "3e448be4-65c3-4445-a648-1f69e19e18bb", "name": "Shader Size (PERF.313)", "machine": "archalpha", "worktree": "mume3d-palette-detail", "branch": "perf/313-palette-detail-atlas-1230@06c66ed21d", "started": "2026-12-30T19:38:35Z"}
+landed: "06c66ed21dd2 2026-12-31"
+landed_work: "06c66ed21dd2"
+review: {"reviewer": "Claude Fable", "model": "fable", "day": "2026-12-30", "sha": "75a8738200fd", "verdict": "land", "check": ["variance_smoke", "shader_compile_smoke"], "measured": "All 17 palette* shaders drop 53.6%-80.3% (-1,918 to -3,193 SIMD8 instructions) on Mesa 26.2.7", "source": "storage/perf/palette-detail-313/fable-review-3.md", "topic": {}, "recorded_by": "unregistered", "landed": "06c66ed21dd2 2026-12-31"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 75a8738200fd) \u00b7 planned: scenario \u00b7 shader_compile_smoke and variance_smoke pass across Forward+, Mobile and Compatibility with 9-layer detail atlas bound and snow/PBR preserved; measurement \u00b7 All 17 palette shaders drop by >50% (-1,918 to -3,193 SIMD8 instructions) on Mesa 26.2.7"
 ---
 
 # PERF.313 — Bake palette surface_detail patterns offline into a Texture2DArray and gate foliage shaders

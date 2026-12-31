@@ -1,22 +1,20 @@
 ---
 id: "FIX.2238"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "mume-7c"
+owner: "unassigned"
 verification: {"scenario": "At 111069 no flat brown face shows behind the stones of the shut heap from either side, and the heap still closes the opening"}
 topic_plan: "self"
 fast_check: "heap_door_smoke"
 deep_check: "pictures of 111069 from both sides"
-review: {"reviewer": "ab2a311a402b43acd", "model": "opus", "day": "2026-12-30", "sha": "4b7c4f4388b9", "verdict": "land", "check": ["heap_door_smoke"], "source": "<storage>/topics/mapfix-1230/review-2238.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "mume-7c"]
-stage: "handed-over"
-branch: "fix/2238-fallen-stones-1230@4b7c4f4388b918b63a95e457af40418c09e54e35"
-worktree: "mume3d-me-heap"
-stage_note: "ready for coordinator"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "mume-7c", "machine": "archalpha", "worktree": "mume3d-me-heap", "branch": "fix/2238-fallen-stones-1230@4b7c4f4388b918b63a95e457af40418c09e54e35", "started": "2026-12-30T19:14:22Z"}
+landed: "4b7c4f4388b9 2026-12-31"
+landed_work: "4b7c4f4388b9"
+review: {"reviewer": "ab2a311a402b43acd", "model": "opus", "day": "2026-12-30", "sha": "4b7c4f4388b9", "verdict": "land", "check": ["heap_door_smoke"], "source": "<storage>/topics/mapfix-1230/review-2238.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "4b7c4f4388b9 2026-12-31"}
+closed: "2026-12-31"
 ---
 
 # FIX.2238 — A shut heap of stones shows a flat brown board behind its stones (111069)

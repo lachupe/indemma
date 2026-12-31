@@ -1,22 +1,20 @@
 ---
 id: "FEAT.719"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "MUME Cockpit"
+owner: "unassigned"
 verification: {"test": "command_state_smoke: each state gives its button, mark and words; no HUD script keeps its own list or timer"}
 topic_plan: "self"
 fast_check: "command_state_smoke"
 deep_check: "wave4_dialogs_smoke, menu_smoke, architecture_smoke in quick_gate"
-review: {"reviewer": "independent reviewer (fresh context)", "day": "2026-12-30", "sha": "24c04deb1b0f", "verdict": "land", "check": ["command_state_smoke", "architecture_smoke"], "source": "reviews-719/review-3.md in storage", "topic": {}, "recorded_by": "f50c2f20-4afb-5db1-b857-cac41e9b5c54"}
 implementers: ["MUME Cockpit", "f50c2f20-4afb-5db1-b857-cac41e9b5c54", "mume-3d"]
-stage: "handed-over"
-branch: "feat/719-command-marks-1230"
-worktree: "mume3d-command-marks-1230"
-stage_note: "ready for coordinator"
-assignment: {"session": "f50c2f20-4afb-5db1-b857-cac41e9b5c54", "name": "MUME Cockpit", "machine": "archalpha", "worktree": "mume3d-command-marks-1230", "branch": "feat/719-command-marks-1230", "started": "2026-12-30T11:32:00Z"}
+landed: "4d902897ceda 2026-12-31"
+landed_work: "24c04deb1b0f"
+review: {"reviewer": "independent reviewer (fresh context)", "day": "2026-12-30", "sha": "24c04deb1b0f", "verdict": "land", "check": ["command_state_smoke", "architecture_smoke"], "source": "reviews-719/review-3.md in storage", "topic": {}, "recorded_by": "f50c2f20-4afb-5db1-b857-cac41e9b5c54", "landed": "4d902897ceda 2026-12-31"}
+closed: "2026-12-31"
 ---
 
 # FEAT.719 — Buttons and windows show the state of their own command (HUD half of the one queue, FEAT.715)

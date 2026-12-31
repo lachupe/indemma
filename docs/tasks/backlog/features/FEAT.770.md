@@ -1,21 +1,20 @@
 ---
 id: "FEAT.770"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
-owner: "MUME Cockpit"
+owner: "unassigned"
 verification: {"test": "wave4_text_core_smoke and menu_smoke: client messages stand under System in order, not in the Log; grey dot for them alone, yellow for people"}
 topic_plan: "self"
 fast_check: "wave4_text_core_smoke"
 deep_check: "menu_smoke, log_hookup_smoke, wave4_dialogs_smoke in quick_gate"
-review: {"reviewer": "independent reviewer (fresh context)", "day": "2026-12-30", "sha": "05413e2d12f6", "verdict": "land", "check": ["wave4_text_core_smoke", "log_hookup_smoke", "link_quality_smoke", "top_strip_smoke", "mumecore_godot_smoke"], "source": "reviews-770/review.md in storage", "topic": {}, "recorded_by": "f50c2f20-4afb-5db1-b857-cac41e9b5c54"}
 implementers: ["MUME Cockpit", "f50c2f20-4afb-5db1-b857-cac41e9b5c54"]
-stage: "handed-over"
-branch: "feat/770-system-tab-1230"
-worktree: "mume3d-system-tab-1230"
-assignment: {"session": "f50c2f20-4afb-5db1-b857-cac41e9b5c54", "name": "MUME Cockpit", "machine": "archalpha", "worktree": "mume3d-system-tab-1230", "branch": "feat/770-system-tab-1230", "started": "2026-12-30T10:34:59Z"}
+landed: "56ed2c1bc601 2026-12-31"
+landed_work: "05413e2d12f6"
+review: {"reviewer": "independent reviewer (fresh context)", "day": "2026-12-30", "sha": "05413e2d12f6", "verdict": "land", "check": ["wave4_text_core_smoke", "log_hookup_smoke", "link_quality_smoke", "top_strip_smoke", "mumecore_godot_smoke"], "source": "reviews-770/review.md in storage", "topic": {}, "recorded_by": "f50c2f20-4afb-5db1-b857-cac41e9b5c54", "landed": "56ed2c1bc601 2026-12-31"}
+closed: "2026-12-31"
 ---
 
 # FEAT.770 — A System tab in the Communications window keeps the client's own messages with their times

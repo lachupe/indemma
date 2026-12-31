@@ -1,22 +1,21 @@
 ---
 id: "FIX.2208"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "lid_height_map_smoke measures a named house by its own walls and roof, and a floating one is still red"}
 topic_plan: "self"
 fast_check: "lid_height_map_smoke great_house_group_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/964-2208-tools-1230"
-worktree: "mume3d-bf-964"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/964-2208-tools-1230", "started": "2026-12-30T11:16:32Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing worker (Sonnet)", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "9bcb438582f3", "verdict": "land", "check": ["lid_height_map_smoke"], "source": "storage/topics/bugfixing-1230/review-304.md", "held_by": ["Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)"], "answers": "the hold at fb886824cf: the measure takes the walls along the roof's edge, no chimney; 68 of 68 real models with the roof lifted by 1.0 are told; built on FIX.2392's tower part", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+landed: "c6f6974a5cec 2026-12-31"
+review: {"reviewer": "Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "9bcb438582f3", "verdict": "land", "check": ["lid_height_map_smoke"], "source": "storage/topics/bugfixing-1230/review-304.md", "held_by": ["Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)"], "answers": "the hold at fb886824cf: the measure takes the walls along the roof's edge, no chimney; 68 of 68 real models with the roof lifted by 1.0 are told; built on FIX.2392's tower part", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "c6f6974a5cec 2026-12-31"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (10 commit(s) with changes after the judged 9bcb438582f3) \u00b7 planned: scenario \u00b7 lid_height_map_smoke measures a named house by its own walls and roof, and a floating one is still red"
 ---
 
 # FIX.2208 — The Mayor's Office 2217: the roof stands 1.44 above its walls

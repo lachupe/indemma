@@ -1,22 +1,22 @@
 ---
 id: "FIX.2388"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"
+owner: "unassigned"
 topic_plan: "docs/plan/house-kit-track.md"
 track: "House kit track"
 verification: {"visual": "22020 and 22021 have clear furniture and usable approaches while the mallorn still surrounds the talan."}
 fast_check: "tests/test_lorien_flet_dressing.py measures mallorn triangles against the two rooms"
 deep_check: "mallorn_city_smoke and eye views of 22020 and 22021 against the same published base"
-stage: "in-progress"
-branch: "fix/2388-library-foliage-1230"
-worktree: "mume3d-hk-library"
-assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "machine": "archalpha", "worktree": "mume3d-hk-library", "branch": "fix/2388-library-foliage-1230", "started": "2026-12-30T17:51:41Z"}
 implementers: ["House kit worker's subagent", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
-review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "day": "2026-12-30", "sha": "1d12e244041b", "verdict": "land", "check": ["mallorn_city_smoke"], "remaining": "beyond 48 m the simpler crown still reaches into the rooms; four findings of the review mended afterwards in e6cac2afc1 and 05b2375859", "source": "storage/topics/house-kit-1228/library/REVIEW-2388.md", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"}
+landed: "1d12e244041b 2026-12-31"
+landed_work: "ec6d69ac4448"
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "day": "2026-12-30", "sha": "1d12e244041b", "verdict": "land", "check": ["mallorn_city_smoke"], "remaining": "beyond 48 m the simpler crown still reaches into the rooms; four findings of the review mended afterwards in e6cac2afc1 and 05b2375859", "source": "storage/topics/house-kit-1228/library/REVIEW-2388.md", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "landed": "1d12e244041b 2026-12-31"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: beyond 48 m the simpler crown still reaches into the rooms; four findings of the review mended afterwards in e6cac2afc1 and 05b2375859; a review of what landed (2 commit(s) with changes after the judged 1d12e244041b)"
 ---
 
 # FIX.2388 — Lórien, keep mallorn foliage clear of the Great Library and adjoining hall

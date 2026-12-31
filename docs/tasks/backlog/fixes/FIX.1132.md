@@ -1,7 +1,7 @@
 ---
 id: "FIX.1132"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,9 @@ fast_check: "position_sync_smoke"
 deep_check: "landing gate"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "Bug fix tickets", "worker FIX.1132"]
 track: "Bugfixing"
+landed: "59f4e269280e 2026-12-31"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1132 names FIX.1129; say whose request it is with task_index.py set FIX.1132 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 a room the client cannot find in the map is listed once with its server id"
 ---
 
 # FIX.1132 — Halls of Mandos (and other rooms added since the community maps) are not in our map; the client falls back to room 1187

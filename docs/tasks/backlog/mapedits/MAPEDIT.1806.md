@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1806"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mume-7c"
+owner: "unassigned"
 request_id: "55e834f70668ac44b80c0181962072ad"
 requested_at: "2026-12-30T02:22:50Z"
 reporter: "86c4c606"
@@ -13,12 +13,11 @@ verification: {"visual": "A picture shows it as the acceptance says"}
 topic_plan: "self"
 fast_check: "quick_strip_smoke or room_card_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "fresh indemma-reviewer a41081914c9fd7c5b", "model": "opus", "day": "2026-12-30", "sha": "c9f425faf5a3", "verdict": "land", "check": ["quick_strip_smoke"], "source": "storage/topics/mapfix-1230/review-1806-1807.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes", "mume-7c"]
-stage: "handed-over"
-branch: "fix/water-and-place-tips-1230"
-worktree: "mume3d-me-ui"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "mume-7c", "machine": "archalpha", "worktree": "mume3d-me-ui", "branch": "fix/water-and-place-tips-1230", "started": "2026-12-30T08:07:43Z"}
+landed: "6431d0538d21 2026-12-31"
+review: {"reviewer": "fresh indemma-reviewer a41081914c9fd7c5b", "model": "opus", "day": "2026-12-30", "sha": "c9f425faf5a3", "verdict": "land", "check": ["quick_strip_smoke"], "source": "storage/topics/mapfix-1230/review-1806-1807.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "6431d0538d21 2026-12-31"}
+stage: "shots"
+stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1806 — would be nice quick action here to pour water into water container

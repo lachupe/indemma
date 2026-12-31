@@ -1,21 +1,20 @@
 ---
 id: "FEAT.916"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "UX & UI"
+owner: "unassigned"
 verification: {"scenario": "Hit, key, skill, spell and follower order at a group member, keeper, guard and neutral player are sent at the first press; sides still lay the battle line"}
 topic_plan: "self"
 fast_check: "tests/first_press_smoke.gd"
 deep_check: "tests/crowd_smoke.gd"
-review: {"reviewer": "independent reviewer agent", "day": "2026-12-30", "sha": "c70c210ce2a8", "verdict": "land", "check": ["first_press_smoke"], "source": "<storage>/topics/no-friend-guard-1230/review.md, Fourth look 2026-12-30", "topic": {}, "recorded_by": "46d34696-f2b1-5ba7-8bc7-c8618efef713"}
 implementers: ["46d34696-f2b1-5ba7-8bc7-c8618efef713", "UX & UI", "mume-70"]
-stage: "handed-over"
-branch: "feat/916-no-friend-guard-1230@c70c210ce2a8814d5dcc3722dc03dd979d36c279"
-worktree: "mume3d-no-friend-guard-1230"
-assignment: {"session": "46d34696-f2b1-5ba7-8bc7-c8618efef713", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-no-friend-guard-1230", "branch": "feat/916-no-friend-guard-1230@c70c210ce2a8814d5dcc3722dc03dd979d36c279", "started": "2026-12-30T15:50:04Z"}
+landed: "a668eabe4544 2026-12-31"
+review: {"reviewer": "independent reviewer agent", "day": "2026-12-30", "sha": "c70c210ce2a8", "verdict": "land", "check": ["first_press_smoke"], "source": "<storage>/topics/no-friend-guard-1230/review.md, Fourth look 2026-12-30", "topic": {}, "recorded_by": "46d34696-f2b1-5ba7-8bc7-c8618efef713", "landed": "a668eabe4544 2026-12-31"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (4 commit(s) with changes after the judged c70c210ce2a8) \u00b7 planned: scenario \u00b7 Hit, key, skill, spell and follower order at a group member, keeper, guard and neutral player are sent at the first press; sides still lay the battle line"
 ---
 
 # FEAT.916 — Remove the friend and do-not-anger system: no verdicts, no held attacks, no warnings

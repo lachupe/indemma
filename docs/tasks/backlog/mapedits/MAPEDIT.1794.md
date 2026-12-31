@@ -5,7 +5,7 @@ status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
+owner: "unassigned"
 request_id: "cff683555967c23a0b7c2104c96f9c0a"
 requested_at: "2026-12-30T00:18:36Z"
 reporter: "86c4c606"
@@ -14,13 +14,12 @@ verification: {"scenario": "Kill something and click its corpse without looking,
 topic_plan: "self"
 fast_check: "click_views_smoke containers_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-landed: "650084891bc7 2026-12-30"
-stage: "in-progress"
-branch: "fix/one-corpse-1230"
-worktree: "mume3d-hs-models"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-models", "branch": "fix/one-corpse-1230", "started": "2026-12-30T21:43:15Z"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-31", "sha": "fa8e860b8dd5", "verdict": "land", "check": ["room_contents_smoke", "containers_smoke"], "source": "storage/topics/hardening-1230/review-1794.md", "held_by": ["indemma-reviewer (fresh, landed state)"], "answers": "the click sends no examine any more and opens the card; a container resend keeps the corpse; same reviewer read fa8e860b8d and says land", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+landed: "c4cc6084730a 2026-12-31"
+landed_work: "fa8e860b8dd5"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-31", "sha": "fa8e860b8dd5", "verdict": "land", "check": ["room_contents_smoke", "containers_smoke"], "source": "storage/topics/hardening-1230/review-1794.md", "held_by": ["indemma-reviewer (fresh, landed state)"], "answers": "the click sends no examine any more and opens the card; a container resend keeps the corpse; same reviewer read fa8e860b8d and says land", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "c4cc6084730a 2026-12-31"}
+stage: "shots"
+stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Kill something and click its corpse without looking, in every view: the card opens and stays; no large ring"
 ---
 
 # MAPEDIT.1794 — could not click on the corpse until i looked in the room. The yellow marker is also not really requi

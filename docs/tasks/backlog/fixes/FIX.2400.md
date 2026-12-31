@@ -1,22 +1,19 @@
 ---
 id: "FIX.2400"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "mume-c9"
+owner: "unassigned"
 verification: {"scenario": "An examined creature is filed and sent with its description alone and its equipment apart; meeting a creature, a new room, room line or flag queues nothing"}
 topic_plan: "self"
 fast_check: "A smoke on the filing and the outbox; tests/test_finds_updates.py for old clients' records"
 deep_check: "Landing gate"
-stage: "handed-over"
-branch: "fix/2400-play-data-1230@6bfca1af72"
-worktree: "mume3d-fix2400-1230"
-stage_note: "gate running"
-assignment: {"session": "70cfa538-d356-51e6-ba1b-d249785ce418", "name": "mume-c9", "machine": "archalpha", "worktree": "mume3d-fix2400-1230", "branch": "fix/2400-play-data-1230@6bfca1af72", "started": "2026-12-30T14:07:59Z"}
 implementers: ["70cfa538-d356-51e6-ba1b-d249785ce418", "Income sorting station", "mume-c9"]
-review: {"reviewer": "independent Opus reviewer (read only)", "day": "2026-12-30", "sha": "269714e7ec72", "verdict": "land", "check": ["mobs_smoke"], "source": "storage/intake-1230/review-2400.md", "topic": {}, "recorded_by": "70cfa538-d356-51e6-ba1b-d249785ce418"}
+landed: "269714e7ec72 2026-12-31"
+review: {"reviewer": "independent Opus reviewer (read only)", "day": "2026-12-30", "sha": "269714e7ec72", "verdict": "land", "check": ["mobs_smoke"], "source": "storage/intake-1230/review-2400.md", "topic": {}, "recorded_by": "70cfa538-d356-51e6-ba1b-d249785ce418", "landed": "269714e7ec72 2026-12-31"}
+closed: "2026-12-31"
 ---
 
 # FIX.2400 — Play data: a creature's description is filed without its condition and equipment, and sightings and flags stay on the player's machine
