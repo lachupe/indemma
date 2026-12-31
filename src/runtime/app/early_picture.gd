@@ -2,6 +2,7 @@ class_name EarlyPicture
 extends Node
 
 const SCOPE: StringName = &"picture.early"
+const TEXT_SCOPE: StringName = &"picture.text"
 
 var link: MumeLink
 var budget: FrameBudget
@@ -19,11 +20,15 @@ func _process(_delta: float) -> void:
 	if not link.placed:
 		return
 	link.placed = false
+	FrameBudget.begin(TEXT_SCOPE)
 	var allowed: bool = may_draw.call()
 	if allowed and CompileStall.window_draws():
 		draw_now()
+		FrameBudget.begin(KeyLook.SCOPE)
 		KeyLook.look()
+		FrameBudget.end(KeyLook.SCOPE)
 	link.late.catch_up()
+	FrameBudget.end(TEXT_SCOPE)
 
 func draw_now() -> void:
 	drawn += 1
