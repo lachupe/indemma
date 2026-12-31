@@ -17,10 +17,11 @@
 			"frame": "space:the-grey-havens",
 			"fields": {
 				"boundaries": {
+					"east": "fence",
 					"north": "hedge"
 				}
 			},
-			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered the yard dedicated to the teaching of warrior skills\". The yard shares this edge with the Starlight Garden, whose trees close it. Undo: drop this line (spec havens-open-sides-1231-hedges)."
+			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered the yard dedicated to the teaching of warrior skills\". The yard shares this edge with the Starlight Garden, whose trees close it; a fence closes the yard toward the main road. Undo: drop this line (spec havens-open-sides-1231-hedges)."
 		},
 		{
 			"room": "map:1636",
@@ -47,7 +48,6 @@
 			"frame": "space:the-grey-havens",
 			"fields": {
 				"boundaries": {
-					"east": "hedge",
 					"west": "hedge"
 				}
 			},

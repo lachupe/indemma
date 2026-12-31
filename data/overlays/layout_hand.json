@@ -2698,7 +2698,7 @@
 			"ways": {"north": "stairs"}
 		},
 		"mume:11420320": {
-			"boundaries": {"east": "hedge", "west": "hedge"},
+			"boundaries": {"west": "hedge"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:11421812": {
@@ -7821,7 +7821,7 @@
 			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open air, so rough rock and not cut stone on the side of the cave; the words: \"large pits lined with stones\". Undo: drop this line."
 		},
 		"mume:16159699": {
-			"boundaries": {"north": "hedge"},
+			"boundaries": {"east": "fence", "north": "hedge"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:16159990": {
@@ -15066,7 +15066,6 @@
 			"position": {"at": [602.0, -82.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Dark Forest 111832 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [602.0, -84.0, 0.0]}
 		},
 		"mume:8358962": {
-			"boundaries": {"south": "fence"},
 			"local": {"space": "space:elven-village"},
 			"size": {"cells": [2.0, 1.0], "evidence": "FIX.53; the size its position's evidence gives (tools/place_by_hand.py, grey-havens)", "grow": "ne", "in": "local", "origin": "hand"}
 		},

@@ -35,16 +35,6 @@
 			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered a large fenced in area\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences)."
 		},
 		{
-			"room": "map:1635",
-			"frame": "space:the-grey-havens",
-			"fields": {
-				"boundaries": {
-					"east": "fence"
-				}
-			},
-			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered the yard dedicated to the teaching of warrior skills\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences)."
-		},
-		{
 			"room": "map:17219",
 			"frame": "space:the-grey-havens",
 			"fields": {
@@ -73,16 +63,6 @@
 				}
 			},
 			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"some of the elves living near here have joined together to grow a large vegetable garden\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences)."
-		},
-		{
-			"room": "map:1699",
-			"frame": "space:the-grey-havens",
-			"fields": {
-				"boundaries": {
-					"south": "fence"
-				}
-			},
-			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"numerous trees and small bushes have been planted to make the area more beautiful\". The words name no house on this side; a fence closes the rest beside the way to the statue. Undo: drop this line (spec havens-open-sides-1231-fences)."
 		},
 		{
 			"room": "map:1730",
