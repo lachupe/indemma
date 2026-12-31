@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "No opening beside a shut lid, open leaves at the opening"}
 topic_plan: "self"
 fast_check: "tests/shell_lid_smoke.gd"
 deep_check: "pictures of 782 up and 105261 north"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/lid-covers-hole-1231"
+worktree: "mume3d-bf-2368"
+stage_note: "doors worker, follow-up"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2368", "branch": "fix/lid-covers-hole-1231", "started": "2026-12-31T00:31:16Z"}
 ---
 
 # FIX.2452 — A lid in a round hole in a cave roof covers only half of it (782 up), and the open stone leaves of 105261 north stand in front of the rock
