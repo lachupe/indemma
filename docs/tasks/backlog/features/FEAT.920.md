@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "High Worker"
 verification: {"visual": "Rough and tool-cut cave walls show flat squarish faces of different sizes; smooth and natural caves and every opening look as before"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_blocks"
 deep_check: "all tests.test_cave* modules and the before and after check of every cave with tool-cut rooms"
+implementers: ["4b239d31-938c-5f4c-97ec-74f75b0fed03", "High Worker"]
+stage: "in-progress"
+branch: "feat/920-cave-relief-high"
+worktree: "mume3d-920-relief"
+assignment: {"session": "4b239d31-938c-5f4c-97ec-74f75b0fed03", "name": "High Worker", "machine": "archalpha", "worktree": "mume3d-920-relief", "branch": "feat/920-cave-relief-high", "started": "2026-12-31T18:41:42Z"}
 ---
 
 # FEAT.920 — One rock surface for the whole cave system: squarish but irregular cut faces
