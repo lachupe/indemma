@@ -45,6 +45,18 @@ class ToolUserView(unittest.TestCase):
             (self.own / name).write_text("the tool's")
             self.assertEqual((self.player / name).read_text(), "the player's")
 
+    def test_a_tools_save_holds_up_no_player(self):
+        (self.player / "still-saving").mkdir()
+        self.own.mkdir()
+        (self.own / "still-saving").symlink_to(self.player / "still-saving")
+        self.view()
+        self.assertFalse((self.own / "still-saving").exists())
+        (self.own / "still-saving").mkdir()
+        (self.own / "still-saving/1-2.json").write_text("{}")
+        self.view()
+        self.assertTrue((self.own / "still-saving/1-2.json").exists())
+        self.assertEqual(list((self.player / "still-saving").iterdir()), [])
+
     def test_a_tool_reads_and_writes_the_rest_of_the_players_folder(self):
         self.view()
         self.assertEqual((self.own / "graphics.cfg").read_text(), "full")
@@ -129,6 +141,33 @@ class RunSh(unittest.TestCase):
         given = str(self.home / "given")
         self.assertEqual(self.started("--script", "tools/animation_lab.gd", XDG_DATA_HOME=given), (given, ""))
         self.assertFalse(self.tool.exists())
+
+    def ends(self, *codes):
+        starts = self.home / "starts"
+        starts.unlink(missing_ok=True)
+        Path(self.env["GODOT_BIN"]).write_text(
+            f'#!/bin/bash\n[[ " $* " != *" --import "* ]] || exit 0\necho "$INDEMMA_AFTER_SAVES ${{INDEMMA_RESTARTED:-0}}" >> "{starts}"\n'
+            f'codes=({" ".join(map(str, codes))})\nn=$(wc -l < "{starts}")\nexit "${{codes[n-1]:-${{codes[-1]}}}}"\n')
+        config = self.player / "renderer.cfg"
+        config.write_text('renderer/rendering_method="mobile"\n')
+        ran = subprocess.run(["bash", str(self.checkout / "run.sh")], env=self.env, capture_output=True, text=True,
+                             check=False, timeout=60)
+        return ran.returncode, starts.read_text().splitlines(), "rendering_method" in config.read_text(), ran.stderr
+
+    def test_a_start_after_the_save_keeps_the_players_renderer(self):
+        code, starts, kept, said = self.ends(76, 139)
+        self.assertEqual((code, starts, kept), (139, ["0 0", "1 0"], True), said)
+        self.assertIn("finished saving", said)
+        self.assertNotIn("switch renderer", said)
+
+    def test_a_renderer_that_dies_at_once_is_still_taken_back(self):
+        self.assertEqual(self.ends(75, 139)[:3], (139, ["0 0", "0 1"], False))
+        self.assertEqual(self.ends(76, 75, 139)[:3], (139, ["0 0", "1 0", "1 1"], False))
+        self.assertEqual(self.ends(75, 76, 139)[:3], (139, ["0 0", "0 1", "1 1"], True))
+
+    def test_the_starts_have_an_end(self):
+        self.assertEqual(len(self.ends(76)[1]), 3)
+        self.assertEqual(len(self.ends(75)[1]), 2)
 
 
 class DrawsAsTool(unittest.TestCase):

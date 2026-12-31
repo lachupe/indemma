@@ -251,6 +251,7 @@ if (( ! game )); then
   exec ${INDEMMA_ENGINE_WRAP:-} "$engine" --path "$PWD" --max-fps 0 "${log[@]}" ${audio[@]+"${audio[@]}"} "$@"
 fi
 export INDEMMA_RELAUNCH_CODE=75
+export INDEMMA_AFTER_SAVE_CODE=76
 # FIX.826: run.sh is the developer's game, so it keeps the system's core dumps for debugging (the user, 2026-12-03:
 # "We'd better keep em to be able to debug?" ... "I guess so"); players' starts (the release's play.sh, the launcher) write
 # none. INDEMMA_CORE_DUMPS=0 turns them off here too.
@@ -273,18 +274,33 @@ user_data_dir() {
 wait_pipeline_cache() {
   python3 tools/pipeline_cache_check.py --wait "$(user_data_dir)/vulkan" || true
 }
-code=0
-wait_pipeline_cache
-"$engine" --path "$PWD" "$@" || code=$?
-if (( code != 75 )); then
-  exit "$code"
-fi
-echo "run.sh: the game quit to switch renderer for this GPU (not a crash); starting it once more" >&2
-started=$SECONDS
-code=0
-wait_pipeline_cache
-INDEMMA_RESTARTED=1 "$engine" --path "$PWD" "$@" || code=$?
-if (( code > 128 && code != 130 && code != 143 && SECONDS - started < 10 )); then
+saves=0
+waited=0
+switched=0
+just_switched=0
+while :; do
+  before=$SECONDS
+  INDEMMA_SAVE_WAITED_S=$waited wait_pipeline_cache
+  waited=$(( waited + SECONDS - before ))
+  began=$SECONDS
+  code=0
+  INDEMMA_AFTER_SAVES=$saves INDEMMA_SAVE_WAITED_S=$waited "$engine" --path "$PWD" "$@" || code=$?
+  ran=$(( SECONDS - began ))
+  if (( code == 76 && saves < 2 )); then
+    saves=$(( saves + 1 ))
+    just_switched=0
+    echo "run.sh: the last game has finished saving; starting again" >&2
+  elif (( code == 75 && switched == 0 )); then
+    switched=1
+    just_switched=1
+    export INDEMMA_RESTARTED=1
+    echo "run.sh: the game quit to switch renderer for this GPU (not a crash); starting it once more" >&2
+  else
+    break
+  fi
+  waited=$(( waited + ran ))
+done
+if (( just_switched && code > 128 && code != 130 && code != 143 && ran < 10 )); then
   cfg="$(user_data_dir)/renderer.cfg"
   if [[ -f "$cfg" ]]; then
     sed -i '/^renderer\/rendering_method=/d' "$cfg"
