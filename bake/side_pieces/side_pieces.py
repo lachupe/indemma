@@ -1999,7 +1999,7 @@ def flanks_of(keys, owners, recs, home):
                 tops[i] = max(tops[i], top)
                 if grows(p) and (tallest[i] is None or grown_height(p) > grown_height(tallest[i])):
                     tallest[i] = p
-                if p.kind in STRAIGHT_KINDS and not natural(p.kind) and p.role in COVER_ROLES and p.lift <= 0:
+                if p.kind in STRAIGHT_KINDS and not natural(p.kind) and p.role != "small" and p.mesh not in LOOSE_MESHES and p.mesh not in sparse.MESHES and p.lift <= 0:
                     pair = built.setdefault(p.kind, [None, None])
                     if pair[i] is None or sum(footed(p)) > sum(footed(pair[i])):
                         pair[i] = p
@@ -2169,6 +2169,7 @@ def kit_across(rec, key, g, direction, moved):
 
 
 COVER_ROLES = ("core", "hero", "cover")
+LOOSE_MESHES = ("rubble", "tree")
 
 
 def tall_piece(g, width, beside, center=0.0):
