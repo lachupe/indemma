@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "One hidden iron door between adjoining rooms. Rope reaches the pool without revealing the passage below. Slab ends line up."}
+topic_plan: "self"
+fast_check: "Solve after MAPEDIT.1811, compare all 16 moves, directed contacts, slab, cave width, closed walls and all arrivals."
+deep_check: "Verify the shared iron door and complete chase route, shaft occlusion, clicks and arrival with both cameras in the next matching package."
 ---
 
 # MAPEDIT.1831 — Tharbad sewers — join the southern approach to the Hidden Pit iron door
