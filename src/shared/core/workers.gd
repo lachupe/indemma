@@ -13,13 +13,13 @@ class Lanes:
 	var _count: int = 0
 	var _next: int = 0
 	var _lock := Mutex.new()
-	var _first_done: Semaphore = null
+	var _first: bool = false
+	var _first_done := Semaphore.new()
 
 	func _init(task: Callable, count: int, first: bool) -> void:
 		_task = task
 		_count = count
-		if first:
-			_first_done = Semaphore.new()
+		_first = first
 
 	func take() -> int:
 		_lock.lock()
@@ -31,10 +31,10 @@ class Lanes:
 	func run() -> void:
 		var item: int = take()
 		while item >= 0:
-			if item > 0 and _first_done != null:
+			if _first and item > 0:
 				_first_done.wait()
 			_task.call(item)
-			if item == 0 and _first_done != null:
+			if _first and item == 0:
 				_first_done.post(_count - 1)
 			item = take()
 
