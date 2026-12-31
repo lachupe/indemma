@@ -167,7 +167,7 @@ func deck_over_river() -> void:
 
 const CLIMBED: Dictionary = {
 	"40": {"cell": Vector3i(40, 20, 0), "terrain": "INDOORS", "exits": {"up": "41", "down": "42"}},
-	"41": {"cell": Vector3i(41, 20, 0), "terrain": "INDOORS", "exits": {"down": "40"}},
+	"41": {"cell": Vector3i(40, 21, 0), "terrain": "INDOORS", "exits": {"down": "40"}},
 	"42": {"cell": Vector3i(40, 20, -1), "terrain": "INDOORS", "exits": {"up": "40"}},
 }
 
