@@ -19,7 +19,7 @@ static func fill(model: Node3D, key: String, water: Dictionary) -> void:
 	var falls := TypedRead.arr(water, "falls")
 	if not pools.is_empty():
 		var sheet := laid(model, "Pools", shapes.built("model_pools|" + key, pools_mesh.bind(pools)))
-		var look := FrameLand.BODY_LOOK.merged(STILL_LOOK if TypedRead.flag(water, "still") else POOL_LOOK)
+		var look := WaterShaders.BODY_LOOK.merged(STILL_LOOK if TypedRead.flag(water, "still") else POOL_LOOK)
 		WaterShaders.bind_surface(sheet, MaterialLibrary.shaded_with(WaterShaders.surface_shader(), look))
 	if not falls.is_empty():
 		var sheet := laid(model, "Falls", shapes.built("model_falls|" + key, falls_mesh.bind(falls)))
@@ -44,7 +44,7 @@ static func pools_mesh(pools: Array) -> Mesh:
 		var radius := TypedRead.num_of(pool[1])
 		for side: int in SIDES:
 			faces.append_array(PackedVector3Array([level, level + spoke(side) * radius, level + spoke(side + 1) * radius]))
-	return CaveStream.ribbon(faces)
+	return WaterShaders.level_sheet(faces)
 
 
 static func spoke(side: int) -> Vector3:

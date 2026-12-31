@@ -22063,7 +22063,7 @@
    "readers": [
     "src/runtime/rooms/map_props.gd:kit_piece",
     "src/runtime/bodies/object_view.gd:build_fountain_water",
-    "src/runtime/rooms/model_water.gd:fill"
+    "src/runtime/render/model_water.gd:fill"
    ],
    "mirrors": [],
    "forbid": [],

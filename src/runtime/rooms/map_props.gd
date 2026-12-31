@@ -1541,7 +1541,7 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 		const JewelFruit = preload("res://src/runtime/rooms/jewel_fruit.gd")
 		JewelFruit.hang(node, name, TypedRead.arr(model, "jewel_sockets"))
 	if model.has("water") and not ModelMeshes.is_stand_in(mesh):
-		const ModelWater = preload("res://src/runtime/rooms/model_water.gd")
+		const ModelWater = preload("res://src/runtime/render/model_water.gd")
 		ModelWater.fill(node, name, TypedRead.dict(model, "water"))
 	var burns: Variant = FIRE_PIECES.get(name, model.get("fire"))
 	if burns is Dictionary and not PropLooks.unlit(item_state):

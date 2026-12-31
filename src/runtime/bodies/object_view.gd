@@ -1,7 +1,7 @@
 class_name RoomObjectView
 extends Node3D
 
-const ModelWater = preload("res://src/runtime/rooms/model_water.gd")
+const ModelWater = preload("res://src/runtime/render/model_water.gd")
 
 const COMPONENT_SIZE: StringName = &"prop_component_size"
 const DETAIL_PIECE: float = 0.4

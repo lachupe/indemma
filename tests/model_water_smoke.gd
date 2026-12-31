@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-const ModelWater = preload("res://src/runtime/rooms/model_water.gd")
+const ModelWater = preload("res://src/runtime/render/model_water.gd")
 const FALL: Dictionary = {"pools": [[0.5, 2.0], [1.5, 1.0]], "falls": [[1.6, 1.1, 0.5, 1.4, 8, 0.1]]}
 
 func run() -> void:
@@ -34,6 +34,7 @@ func run() -> void:
 	check(tint.length() < 0.12, "still water is dark")
 	check(running.get_shader_parameter(&"stillness") == null, "running water keeps its look")
 	still.free()
+	end_test()
 
 func turned_to_the_eye(mesh: Mesh) -> bool:
 	var surface: Array = mesh.surface_get_arrays(0)

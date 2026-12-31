@@ -1,5 +1,5 @@
 # tier: python
-# guards: data/props/imported_pieces.json assets/house_parts src/runtime/rooms/model_water.gd
+# guards: data/props/imported_pieces.json assets/house_parts src/runtime/render/model_water.gd
 from __future__ import annotations
 
 import json
