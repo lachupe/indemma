@@ -3,7 +3,7 @@
 import numpy as np
 
 from bake.planes import mouth_land as ml
-from bake.shared import vocab
+from bake.shared import land_mask, vocab
 from bake.shared.grid import FINE, east_cells, north_cells
 
 MARKERS = ("waymark", "thicket")
@@ -198,9 +198,9 @@ def open_mouth(before, plate, letter, box, win, extra, keep):
     want = np.minimum(before, level + GRADE * far) - before
     want = np.maximum(want, -np.maximum(-want[apron].min(initial=0.0) - GRADE * far, 0.0))
     after = before + np.maximum(want, -GRADE * nearest(keep))
-    moved = after < before - 0.005
     land = before.copy()
-    land[moved] = ml.stored(after)[moved]
+    land_mask.write(land, ml.stored(after), after < before - 0.005, keep=keep, ceiling=before)
+    moved = land != before
     if not moved.any() or not rim_holds(land, moved):
         return before, np.zeros(before.shape, bool)
     return land, moved
