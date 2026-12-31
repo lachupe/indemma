@@ -5,6 +5,7 @@ const PASSAGE: String = "side passage"
 const AT_LINE: float = 0.5
 const LEAST_BEHIND: float = 1.0
 const BESIDE: float = 0.1
+const IN_FLOOR: String = "stair_run"
 
 static func half() -> float:
 	return WayShape.width() * 0.5 + BESIDE
@@ -42,6 +43,21 @@ static func past_line(layout: MapLayout, id: String, side: int, at: Vector3) -> 
 
 static func seen(catalogue: MapCatalogue, lower: String, upper: String) -> bool:
 	return catalogue.drawn(lower) and catalogue.drawn(upper) and not behind(catalogue, lower).is_empty()
+
+static func height_at(run: PackedVector3Array, at: Vector2) -> float:
+	var nearest: float = half()
+	var height: float = NAN
+	for k: int in range(run.size() - 1):
+		var from := Vector2(run[k].x, run[k].z)
+		var step: Vector2 = Vector2(run[k + 1].x, run[k + 1].z) - from
+		if step.is_zero_approx():
+			continue
+		var along: float = (at - from).dot(step) / step.length_squared()
+		var off: float = absf((at - from).cross(step.normalized()))
+		if along >= 0.0 and along <= 1.0 and off <= nearest:
+			nearest = off
+			height = minf(lerpf(run[k].y, run[k + 1].y, along), 0.0)
+	return height
 
 static func floor_hole(catalogue: MapCatalogue, upper: String, way: Dictionary, knowledge: WayKnowledge) -> Rect2:
 	var lower: String = TypedRead.text(way, "lo") if TypedRead.text(way, "hi") == upper else TypedRead.text(way, "hi")
