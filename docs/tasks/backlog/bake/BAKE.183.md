@@ -76,3 +76,7 @@ The helper way_trace.units() was renamed way_trace.decided_on_pool(): the regist
 ## Audit 2026-12-30
 
 Edits are met: 6w and 8s decided 24 of 30057 rooms in the kept wide1230 bake. Not built: after a change of the layout code all 30057 rooms are decided, about 19 s wall per step on 12 workers. Recommended to close without that part, since a room wrongly left out would keep an old way in silence.
+
+## Closing reason 2026-12-31
+
+Met for edits: 24 of 30,057 rooms decided after an edit (audit of wide1230). Narrowing after a code change is dropped: a room wrongly left out would keep an old way unnoticed.
