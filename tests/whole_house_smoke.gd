@@ -345,6 +345,10 @@ func check_things(room: String, plan: Dictionary, view: MapRoomView) -> void:
 		var at: Vector3 = record["position"]
 		check(inside.has_point(Vector2(at.x, at.z) * dims), "room %s: %s stands outside the walls, at %s of %s" % [room, record["name"], Vector2(at.x, at.z) * dims, inside])
 		check(not WholeHouse.before_glass(view, {"position": at}, 0.0), "room %s: %s stands before a window, at %s" % [room, record["name"], at])
+		if not dims.is_equal_approx(Vector2.ONE):
+			check_off_glass(room, view, record, dims)
+	if not dims.is_equal_approx(Vector2.ONE):
+		check_glass_kept(room, plan, view, dims)
 	for layout: Node in view.get_children():
 		if not layout is HouseFurniture.Layout:
 			continue
@@ -352,6 +356,36 @@ func check_things(room: String, plan: Dictionary, view: MapRoomView) -> void:
 			var box := (mesh.get_parent() as Node3D).transform * mesh.transform * mesh.get_aabb()
 			check(inside.encloses(Rect2(Vector2(box.position.x, box.position.z) * dims, Vector2(box.size.x, box.size.z) * dims)),
 				"room %s: house furniture %s reaches outside the walls, at %s" % [room, mesh.get_parent().name, box])
+
+func check_off_glass(room: String, view: MapRoomView, record: Dictionary, dims: Vector2) -> void:
+	var at: Vector3 = record["position"]
+	var radius := float(PropNames.kind_value(str(record["kind"]), "footprint", 0.5))
+	for side: int in Grid.SIDES.size():
+		var normal := RectIndex.side_normal(side)
+		var ahead := Vector2(normal.x, normal.z)
+		var stands := Vector2(at.x, at.z) * dims
+		var wall := absf(ahead.dot(dims)) * Grid.SIZE * 0.5
+		var across := Vector3.UP.cross(normal)
+		var along := stands.dot(Vector2(across.x, across.z))
+		for pane: Rect2 in TypedRead.arr(RoomBuild.side(view, side), "glass"):
+			var aside := absf(along - pane.get_center().x) - pane.size.x * 0.5
+			check(stands.dot(ahead) + radius < wall - WholeHouse.GLASS_NEAR or aside >= radius,
+				"room %s: %s stands before the %s window, %.2f m from the middle and %.2f m beside the glass" % [room, record["name"], Grid.SIDES[side], stands.dot(ahead), aside])
+
+func check_glass_kept(room: String, plan: Dictionary, view: MapRoomView, dims: Vector2) -> void:
+	var stretch := Vector3(dims.x, 1.0, dims.y)
+	var panes := 0
+	for side: int in Grid.SIDES.size():
+		var normal := RectIndex.side_normal(side)
+		var across := Vector3.UP.cross(normal)
+		var near := normal * (BuildingIndex.reach_of(TypedRead.arr(plan, WholeHouse.INSIDE), normal) - CORNER_IN)
+		for pane: Rect2 in TypedRead.arr(RoomBuild.side(view, side), "glass"):
+			panes += 1
+			var middle := near + across * pane.get_center().x
+			var aside := middle + across * pane.size.x
+			check(WholeHouse.before_glass_drawn(view, {"position": middle / stretch}, 0.0), "room %s: a spot under the %s window is kept free" % [room, Grid.SIDES[side]])
+			check(not WholeHouse.before_glass_drawn(view, {"position": aside / stretch}, 0.0), "room %s: a spot beside the %s window may be used" % [room, Grid.SIDES[side]])
+	print("glass: room %s, %d windows" % [room, panes])
 
 func check_fire_under_chimney(room: String, plan: Dictionary, view: MapRoomView) -> void:
 	var chimney := WholeHouse.chimney_box(plan)
