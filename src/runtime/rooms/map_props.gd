@@ -12,6 +12,8 @@ const AfloatBob = preload("res://src/runtime/bodies/afloat_bob.gd")
 
 
 static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Array[Dictionary]:
+	laps.clear()
+	lap_at = Time.get_ticks_usec()
 	FrameBudget.begin(&"props.items", room.id)
 	room.set_meta(CATALOGUE_META, weakref(catalogue))
 	var records: Array[Dictionary] = []
@@ -61,6 +63,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		items = PropFates.lose(items, fates, "the top of a single boulder or rock carries no stone", func(item: Dictionary) -> bool: return item["origin"] != "hand" and rock_item(item))
 	items = DeckShape.one_deck(PropFates.lose(items, fates, "a settlement's ring prop, or the room's gem draws it (GemSchema.replaces_props)", func(item: Dictionary) -> bool: return item["origin"] != "hand" and ((str(item["prop"]).get_slice("@", 0) == "palisade" and catalogue.layout.ground.faces_ring(room.id, Grid.SIDES.find(str(item["prop"]).get_slice("@", 1)))) or GemSchema.replaces_props(catalogue.layout, room.id))), fates)
 	FrameBudget.end(&"props.items")
+	lap("items")
 	var furnishing := HouseFurniture.purpose(room, catalogue)
 	var stable := furnishing == "stable"
 	if items.is_empty() and exact.is_empty() and furnishing not in ["dining", "stable"]:
@@ -74,6 +77,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		sides.append(BakedEdges.closure_on(catalogue, room.id, side))
 	stand.sides = sides
 	PropSlots.hold_faces(room, catalogue, sides)
+	lap("faces")
 	var group := Node3D.new()
 	group.name = "Props"
 	room.add_child(group)
@@ -100,6 +104,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		records.append({"name": item["prop"], "kind": laid_kind, "position": laid.position, "yaw": laid.rotation.y,
 			"place": item["anchor"], "index": -1, "item": item["id"], "origin": item["origin"], "pinned": true, "exact": true})
 		stood.append(PropAmounts.stood(laid, item))
+	lap("exact")
 	var grouped: Dictionary[String, int] = {}
 	var spaced_memo: Dictionary = {}
 	var floating_grid: PropSlots.FloatingGrid = null
@@ -138,19 +143,24 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	each_hold_first(items, order)
 	var after_the_furniture: Array[int] = spares + furthers
 	order.append_array(furthers)
+	lap("order")
 	var hung: Dictionary = {}
 	var before_art := taken.size()
 	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, murals, unplaced, catalogue, overlay)
 	if taken.size() > before_art and DwarvenHall.fitted(room, catalogue):
 		firm.append_array(taken.slice(before_art))
+	lap("wall_art")
 	var cleared_for_art: Array[String] = []
 	var carrying: Dictionary = carried(items)
 	var carried_names: Array[String] = []
 	var hay_piles := 0
 	for index: int in order:
+		lap("rest " + lap_name)
+		lap_name = str(items[index]["prop"])
 		if not after_the_furniture.is_empty() and index == after_the_furniture[0] and not furnishing.is_empty():
 			var before := taken.size()
 			HouseFurniture.build(room, group, furnishing, taken, catalogue, overlay)
+			lap("furniture")
 			firm.append_array(taken.slice(before))
 			furnishing = ""
 		var item: Dictionary = items[index]
@@ -240,6 +250,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			slot = PropPlan.pinned(room.prop_plan, item)
 		elif kind == PropWallArt.MURAL:
 			slot = PropWallArt.fresco_slot(room, sides, taken, toward)
+		lap("spec " + lap_name)
 		FrameBudget.begin(&"props.slot", room.id)
 		var tree: bool = spec.has(NamedTrees.STATE)
 		var asked_at: Dictionary = spec
@@ -278,6 +289,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				if not cleared.is_empty() and (slot.is_empty() or PropSlots.on_named_side(cleared, toward)):
 					slot = cleared
 					PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
+		lap("search " + place_kind + " " + lap_name)
 		var flank: Dictionary = stand.awaited(items, item) if on_host.is_empty() and not floats and place_kind in PropAmounts.STREWN_PLACES and not measured else {}
 		if not flank.is_empty():
 			slot = stand.between(slot, spec, toward, flank, taken, firm)
@@ -332,7 +344,9 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			slot = PropSlots.on_face(room, slot)
 			if not fixed:
 				lift_over_way(room, spec, slot, side if side >= 0 else Grid.SIDES.find(PropNames.side_of(name)))
+		lap("slot2 " + lap_name)
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
+		lap("place " + lap_name)
 		if kind in PropLooks.BRIDGE_KINDS:
 			LandRock.clothe(holder, LandRock.skin_of(LandRock.at(catalogue, room)))
 		if slot.has("fresco"):
@@ -383,12 +397,14 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		elif place_kind != "span" and not bool(slot.get("portal", false)):
 			size = under_eaves(room, holder, size)
 		holder.scale = Vector3.ONE * (1.0 if bool(spec.get("holds", false)) else size)
+		lap("roof " + lap_name)
 		if not fixed:
 			holder = PropSlots.kept_clear(group, spec, appearance, slot, item, room, taken, holder, catalogue, records)
 			if holder == null:
 				fates.erase(str(item["id"]))
 				PropAmounts.unplaced(item, name, unplaced, fates, "no free wall clear of a way")
 				continue
+		lap("kept_clear " + lap_name)
 		var fitted_column := false
 		if not from_roof and ((spec.get("arranged") is bool and bool(spec["arranged"])) or bool(spec.get("to_ceiling", false))):
 			fitted_column = fit_standing(holder, room, catalogue, overlay, kind, item)
@@ -400,6 +416,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			seat(holder, room)
 		if stable and kind == "hay":
 			hay_piles += 1
+		lap("seat " + lap_name)
 		holder.name = kind
 		holder.set_meta("name", name)
 		if on_host.is_empty() and not hosts.has(name):
@@ -431,11 +448,16 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if item.has(PropAmounts.DIAL_END) and DialRanks.on_dial(room, catalogue):
 			DialRanks.thin(room, holder, float(item[PropAmounts.DIAL_END]))
 		stood.append(PropAmounts.stood(holder, item))
+	lap("rest " + lap_name)
+	lap_name = ""
 	HouseFurniture.build(room, group, furnishing, taken, catalogue, overlay)
+	lap("furniture")
 	if had_columns or not room.loose_hall_columns.is_empty():
 		RoomCeiling.refresh_columns(room, catalogue, overlay)
 	DialRanks.mark_landmark(room, DialRanks.landmark_of(DistanceDial.numbers(catalogue), stood) if DialRanks.on_dial(room, catalogue) else null)
+	lap("landmark")
 	HungOnRock.hang_all(group, room, catalogue)
+	lap("hang_all")
 	group.set_meta("records", records)
 	group.set_meta("unplaced", unplaced)
 	group.set_meta("shared", shared)
@@ -1601,3 +1623,12 @@ static func edge_shared(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 			return true
 	var styles: Array = BakedRooms.items(catalogue, id, "edge_styles")
 	return side < styles.size() and str(spec["edge"]) in (styles[side] as Array)
+
+static var laps: Array[Array] = []
+static var lap_at: int = 0
+static var lap_name: String = ""
+
+static func lap(what: String) -> void:
+	var now: int = Time.get_ticks_usec()
+	laps.append([what, now - lap_at])
+	lap_at = Time.get_ticks_usec()
