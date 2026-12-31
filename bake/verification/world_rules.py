@@ -138,18 +138,32 @@ def frame_water_faults(head, lands, frames):
     return out
 
 
+def tells_of_water(name, text, bridge=False):
+    said = crossing_words.over_water_sentences(text) if bridge or crossing_words.on_a_bridge(name) else []
+    return said[0] if said else ""
+
+
 def dry_bridges(map_rooms, facts, lands, frames):
     placed = {rid: (frame, row) for frame, table in frames.items() for rid, row in table["rooms"].items()}
-    out = []
+    lost, bare = [], []
     for room in map_rooms:
-        fact, said = facts.get(room.id) or {}, crossing_words.over_water_sentences(room.desc)
-        if fact.get("watery") or not said or not (fact.get("bridge") or crossing_words.on_a_bridge(room.name)):
+        fact = facts.get(room.id) or {}
+        said = tells_of_water(room.name, room.desc, fact.get("bridge"))
+        if not said or fact.get("watery") or room.id not in placed:
             continue
-        frame, row = placed.get(room.id, (None, None))
-        wet = frame in lands and lands[frame].wet_middle(row)
-        if not (wet or fact.get("over_water") or fact.get("water_under")):
-            out.append("%s %s: %s" % (room.id, room.name, said[0]))
-    return out
+        frame, row = placed[room.id]
+        told, sheet = "%s %s: %s" % (room.id, room.name, said), fact.get("over_water") or fact.get("water_under")
+        if frame not in lands or frame_land.row_field(row, "sky") == frame_land.UNDERGROUND:
+            if not sheet:
+                bare.append(told)
+        elif not (lands[frame].wet_middle(row) or lands[frame].holds_water(fact.get("water_under"))):
+            (lost if sheet or crossing_words.crosses_water(room.desc) else bare).append(told)
+    return lost, bare
+
+
+def dry_decks(map_rooms, under):
+    said = {room.id: tells_of_water(room.name, room.desc, True) for room in map_rooms if under.get(room.id, "water") != "water"}
+    return {rid: words for rid, words in said.items() if words}
 
 
 def receipt_faults(receipts, asked, whole=()):

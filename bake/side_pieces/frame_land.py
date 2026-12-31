@@ -183,6 +183,9 @@ class Land:
         near = np.ix_(np.abs(py - (y0 + y1) / 2.0) < 1.0 / PER, np.abs(px - (x0 + x1) / 2.0) < 1.0 / PER)
         return bool((self.water[near] > 0).any())
 
+    def holds_water(self, rid):
+        return any(rid in body["rooms"] for body in self.bodies)
+
     def course_rooms(self):
         return {rid for body in self.bodies if "course" in body for rid in body["rooms"]}
 

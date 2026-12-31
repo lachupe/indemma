@@ -11228,7 +11228,7 @@
     "tests/test_frame_land.py",
     "tests/test_frame_course.py"
    ],
-   "drawn_check": "bake/verification/checks.py verify_frame_water() (in every bake: every frame of frame_land.bin keeps the five rule checks, frame_land.water_faults()) and verify_bridge_water() (every bridge whose words tell of water below it has some)",
+   "drawn_check": "bake/verification/checks.py verify_frame_water() (in every bake: every frame of frame_land.bin keeps the five rule checks, frame_land.water_faults()) and verify_bridge_water() (every bridge of a frame whose words ask for a stream has it in the frame's land; one over a dry ravine is named)",
    "ticket": "FIX.908",
    "state": "settled"
   },

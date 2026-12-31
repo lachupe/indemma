@@ -25,6 +25,8 @@ BESIDE_GAP = 0.5
 NO_READING = {
     "11603": "The North-South Road: a causeway over the low muddy land, no water or cut in the words, the land under it the flats",
     "21924": "On a Rope Bridge: ropes between two flets in the mallorn branches, the ground far below the trees",
+    "184": "Old Sturdy Bridge: the river of the words runs past the deck's corner, the dry room Beneath the Wooden Bridge (765) lies under its middle",
+    "12138": "Ruined Bridge on the Causeway: the fallen span's debris is a room of its own (95761) under the deck, the river runs north and south of it",
     "119249": "Natural Bridge to Nowhere: a rock jutting out of the mountainside into nothing, no far bank",
 }
 
