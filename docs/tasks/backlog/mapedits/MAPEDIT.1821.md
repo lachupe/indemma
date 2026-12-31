@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "229ac1af996002120cbdef124fc43f81"
 requested_at: "2026-12-30T21:50:46Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "self"
+fast_check: "the focused tests on the branch"
+deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 ---
 
@@ -122,7 +125,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The Graceful Bridge 21966 has a carved stone surface, and its paved path starts at its foot.
 
 ## Processing and acceptance
 

@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "f9fbe7b1ea5223bbdf424a4cabbb214d"
 requested_at: "2026-12-30T21:53:21Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "self"
+fast_check: "the focused tests on the branch"
+deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 ---
 
@@ -115,7 +118,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The wild bushes at 21957 are gone; what grows there suits an elven city.
 
 ## Processing and acceptance
 

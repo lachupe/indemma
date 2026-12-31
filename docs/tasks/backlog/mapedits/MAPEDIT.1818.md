@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "7cbb58a85694d46c2da6a22053dc4981"
 requested_at: "2026-12-30T21:49:06Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "self"
+fast_check: "the focused tests on the branch"
+deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 ---
 
@@ -114,7 +117,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- At 22009 no water room is drawn as a full square; the water runs in one stream bed.
 
 ## Processing and acceptance
 

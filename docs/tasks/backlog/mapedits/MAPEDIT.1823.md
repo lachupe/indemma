@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "db03c0d9b3fa79bf2ffa772ed09e0752"
 requested_at: "2026-12-30T21:51:41Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "self"
+fast_check: "the focused tests on the branch"
+deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 ---
 
@@ -122,7 +125,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- From 21973 at eye height the stream reads as water in a bed that runs on.
 
 ## Processing and acceptance
 

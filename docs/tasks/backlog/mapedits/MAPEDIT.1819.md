@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "0cdd081d56f00bb7092e51a4a27a12e3"
 requested_at: "2026-12-30T21:50:06Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "self"
+fast_check: "the focused tests on the branch"
+deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 ---
 
@@ -114,7 +117,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Under the bridge at 21959 and 21966 the stream's water shows; every bridge whose words tell of water below has some.
 
 ## Processing and acceptance
 

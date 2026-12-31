@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "ae2aa47cafa9e0d9d031c695f9268bd4"
 requested_at: "2026-12-30T21:51:05Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "self"
+fast_check: "the focused tests on the branch"
+deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 ---
 
@@ -116,7 +119,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The Mirror of Galadriel 21967 is a carved basin that reads as the place's centre.
 
 ## Processing and acceptance
 

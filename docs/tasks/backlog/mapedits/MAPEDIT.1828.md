@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "4caf59e915e6968a765e9358a2f0e2fa"
 requested_at: "2026-12-30T21:53:43Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "self"
+fast_check: "the focused tests on the branch"
+deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 ---
 
@@ -114,7 +117,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The Winding Path 21963 climbs on modelled steps, not on the slab stair.
 
 ## Processing and acceptance
 

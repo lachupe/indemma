@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "203917322bdd92866a198ec64a708f50"
 requested_at: "2026-12-30T21:53:04Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "self"
+fast_check: "the focused tests on the branch"
+deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 ---
 
@@ -117,7 +120,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- No window that is not elven stands at 21957.
 
 ## Processing and acceptance
 

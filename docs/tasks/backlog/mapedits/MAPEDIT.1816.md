@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "27cd7b5afe0127d87d62374ffd30adb2"
 requested_at: "2026-12-30T21:47:34Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "self"
+fast_check: "the focused tests on the branch"
+deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 ---
 
@@ -115,7 +118,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The model named by the request at 21999 is made anew in stone, and its look stays the same while it is in view (no change between a plain and a fine picture).
 
 ## Processing and acceptance
 

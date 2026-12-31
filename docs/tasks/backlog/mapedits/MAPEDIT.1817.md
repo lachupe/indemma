@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "100fc37a5e2a1e0038aa9edee137ffff"
 requested_at: "2026-12-30T21:47:54Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "self"
+fast_check: "the focused tests on the branch"
+deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 ---
 
@@ -117,7 +120,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The Shimmering Fountain 22010 has water in its basins.
 
 ## Processing and acceptance
 

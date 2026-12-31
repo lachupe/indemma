@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "a1b11b0ac9b42ae0ed2ec6d1a35628af"
 requested_at: "2026-12-30T21:52:55Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "self"
+fast_check: "the focused tests on the branch"
+deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 ---
 
@@ -116,7 +119,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Peleryn of the Guards 21957 has no city wall kit, and its cover is seen from inside in first person.
 
 ## Processing and acceptance
 

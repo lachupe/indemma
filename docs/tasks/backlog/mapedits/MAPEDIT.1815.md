@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "d27a74c8c2dcb20f36bcd8fa9c5fbde0"
 requested_at: "2026-12-30T21:46:08Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "self"
+fast_check: "the focused tests on the branch"
+deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 ---
 
@@ -112,7 +115,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Seen from the request camera at 22031 the flet's platforms do not flicker: no two deck faces lie in one plane.
 
 ## Processing and acceptance
 
