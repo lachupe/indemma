@@ -13,36 +13,14 @@ topic_plan: "docs/plan/house-kit-track.md"
 # FIX.2457 — Rivendell crossing disappears when viewed from the High Garden
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user asked “The bridge hangs in the air, what is below”. While checking MAPEDIT.1801, High Worker found that looking up from the High Garden loses the crossing. The same symptom was reported on main before the redesign. Compare the same camera at both revisions. Check MapWindow.levels_drawn, deck ownership, filtering and visibility before deciding the cause.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From 105221 and 105224, see the connected 105228 and 105229 spans and their supports where in view. Check ascents, descents and camera changes.
+- Keep the player visible in cutaway views. Keep unrelated floors, secret rooms and interiors concealed. Check an ordinary building and a bridge over water as controls.
+- Avoid room IDs in the fix and avoid globally drawing every upper storey.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Compare MAPEDIT.1801 frames 04–06 and 17 on 9bf286db2f and the main garden view. Prove the cause with a failing test, inspect view selection and room counts, and repeat the lower approach with the resolved crossing.
