@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "11781 west shows no pure black land face in daylight"}
 topic_plan: "self"
 fast_check: "picture of 11781 west"
 deep_check: "quick_gate --landing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/cave-mouth-land-0101"
+worktree: "mume3d-bf-2143"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-mouth-land-0101", "started": "2026-12-31T19:47:48Z"}
 ---
 
 # FIX.2466 — The land has 8082 dry slots one point wide and 1.5 deep or more, their walls drawn black where they turn from the sun
