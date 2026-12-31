@@ -191,7 +191,7 @@ static func follow(tree: SceneTree, room: String, standing: String = "", undrawn
 	var here: String = room if standing.is_empty() else standing
 	for node: Node in tree.get_nodes_in_group(LEAVES):
 		var leaf := node as Node3D
-		var answer: Answer = leaf.get_meta(ANSWER, null)
+		var answer: Answer = leaf.get_meta(ANSWER) if leaf.has_meta(ANSWER) else null
 		var shown: bool = false
 		if answer != null and place != null and answer.place == place:
 			shown = answer.shown

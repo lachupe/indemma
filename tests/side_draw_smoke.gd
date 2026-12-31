@@ -592,6 +592,12 @@ func check_inside_only(draw: SideDraw, made: SidePieces, camera: Camera3D) -> vo
 	draw.follow_inside("2")
 	check(not late.visible, "a leaf hung while the body stands still is asked too")
 	late.free()
+	var place: InsideOnly.Place = draw.place_of("2")
+	check(place != null and draw.place_of("2") == place, "standing still in an unchanged map is the same place, so kept answers count")
+	check(draw.place_of("1") != place, "another room is another place")
+	place = draw.place_of("2")
+	draw.catalogue.room_table.revision += 1
+	check(draw.place_of("2") != place, "and so is the same room once the map changed")
 	leaf.free()
 	made.inside_only = {}
 	draw.follow_inside("")
