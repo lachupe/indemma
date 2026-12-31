@@ -13,12 +13,13 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 stage: "in-progress"
 branch: "mapedit/streams-in-places-1230"
 worktree: "mume3d-hk-streams"
 stage_note: "taken over from House kit 31 Dec; mends, second review and gate"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-hk-streams", "branch": "mapedit/streams-in-places-1230", "started": "2026-12-31T01:20:47Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
+review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "25ef9db198ff", "verdict": "land", "check": ["test_bridges_under.py", "test_frame_water_baked.py"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1819 — terrain under the bridge does not show water. General issue with the bridges, it feel like i have to
@@ -140,3 +141,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-31
 
 31 Dec: stream courses inside places and water under bridges are built on mapedit/streams-in-places-1230 and reviewed: fix first (seating of banks and walls, one water room below another, tests). Being mended; needs the bake. Review: storage/topics/lorien-1230/REVIEW-STREAMS.md.
+
+## Independent review 2026-12-31 · 25ef9db198ff · independent reviewer of the Lorien branches
+
+- reviewer: independent reviewer of the Lorien branches
+- model: opus
+- day: 2026-12-31
+- sha: 25ef9db198ff
+- verdict: land
+- check: test_bridges_under.py, test_frame_water_baked.py
+- remaining: the look at the baked world
+- source: <storage>/topics/lorien-1230/REVIEW-3.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
