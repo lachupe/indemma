@@ -392,6 +392,9 @@ func _build_job(job: Piecework) -> bool:
 	if job.view != null and not is_instance_valid(job.view):
 		_drop(job)
 		return true
+	piece_stage = "make"
+	if job.view != null:
+		piece_stage = "shell%d" % job.view._build_step
 	if job.view == null:
 		_make(job, true)
 	else:
@@ -471,6 +474,7 @@ func _props_of(view: MapRoomView) -> void:
 	if PROP_STAGES[piece] == &"room.gems" and not _gems_ready(view):
 		_note_piece(view.id, RoomRung.PROPS, started)
 		return
+	piece_stage = String(PROP_STAGES[piece])
 	window.props_piece(view, PROP_STAGES[piece])
 	_note_piece(view.id, RoomRung.PROPS, started)
 	if piece + 1 >= PROP_STAGES.size():
@@ -486,8 +490,17 @@ func _gems_ready(view: MapRoomView) -> bool:
 	FrameBudget.end(&"room.gems")
 	return ready
 
+static var piece_stage: String = "space"
+static var piece_table: Dictionary = {}
+
 func _note_piece(id: String, rung: int, started: int) -> void:
 	pieces_run += 1
+	var took: float = (Time.get_ticks_usec() - started) / 1000.0
+	var line: Array = piece_table.get(piece_stage, [0, 0.0, 0, 0])
+	piece_table[piece_stage] = [int(line[0]) + 1, float(line[1]) + took, int(line[2]) + int(took > 8.0), int(line[3]) + int(took > 15.0)]
+	if took > 8.0:
+		print("PIECE %s %s %.1f" % [id, piece_stage, took])
+	piece_stage = "space"
 	var spent: int = Time.get_ticks_usec() - started
 	if spent > PIECE_WARN_USEC:
 		pieces_over += 1
