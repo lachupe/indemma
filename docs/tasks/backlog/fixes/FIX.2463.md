@@ -5,17 +5,12 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "6f05406a-8f1e-50de-9ca7-a08a71901553"
+owner: "unassigned"
 track: "House kit"
 verification: {"scenario": "In room 105227 and along Rivendell's garden path after the bake, house fronts are level and as long as their houses; tests/test_wall_owners.py passes on that world"}
 topic_plan: "self"
 fast_check: "tests/test_wall_owners.py"
 deep_check: "python3 -m bake.tools.house_walls_census on the baked world"
-stage: "handed-over"
-branch: "fix/2463-garden-path-1231@06155d8c082c028faefcb654471ee659775998fe"
-worktree: "mume3d-rv-vineyard-30"
-stage_note: "For the bake AFTER bake1231; run tests.test_wall_owners on bake1231's finished world before landing."
-assignment: {"session": "6f05406a-8f1e-50de-9ca7-a08a71901553", "name": "6f05406a-8f1e-50de-9ca7-a08a71901553", "machine": "archalpha", "worktree": "mume3d-rv-vineyard-30", "branch": "fix/2463-garden-path-1231@06155d8c082c028faefcb654471ee659775998fe", "started": "2026-12-31T11:16:39Z"}
 implementers: ["6f05406a-8f1e-50de-9ca7-a08a71901553"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "f0d799a23bcf", "verdict": "land", "source": "<storage>/reviews-1230/review-2463-garden-path.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
