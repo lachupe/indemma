@@ -586,6 +586,7 @@ The one city-wall height is `bake/shared/grid.py:CITY_WALL_HEIGHT`.
 **A hidden way in a Fornost house.** The bays of a crown's outer walls stand as built whether or not the rooms behind them are known (ADR 0011): only a hidden way the player has not found is
 closed. The bay of such a way has a plain wall of its own width in the crown's list `shut` (`tools/house_lab/shut_bays.py`), under the bay's key with `/shut` behind it, with the room and side of the way.
 `HouseKitCrown.shut_bays()` puts it in the place of the bay until the way is found. No other bay has one. A house of Bree or on a plot has no such list: `HouseWays` gives it its wall.
+A bay whose planned opening is smaller than the way behind it, a portal as well as a door, is cut round the way and its wall closed up to it (`HouseKitCrown._fitted_bays()`).
 
 The rule acts in every place. `data/house_kit/plot_houses.json` holds the looks by people and wall, and `own_plans`: the towns that draw their houses from a plan
 of their own, each with its reason. A house such a plan leaves out stands in its `leaves`, by the room's stable key, and takes a plot like any other. `towns` says how a

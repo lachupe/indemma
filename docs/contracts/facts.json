@@ -2399,10 +2399,10 @@
   },
   {
    "id": "door.model",
-   "sees": "which model a door is by its name (data/door_models.json): a door of the wall carries it over its slab, carved to the room it is hidden from; a hanging (a cloth door: curtain, drape) is that model, hung in the opening in place of the woven sheet; the way draws it, never a floor gem standing in front of the way (MAPEDIT.1429, the user 2026-12-11: \"The problem is the door is the curtain. This leaf just stands in front of the door, placed wrongly\")",
+   "sees": "which model a door is by its name (data/door_models.json): a door of the wall carries it over its slab, carved to the room it is hidden from; a hanging (a cloth door: curtain, drape) is that model, hung in the opening in place of the woven sheet; the way draws it, never a floor gem standing in front of the way (MAPEDIT.1429, the user 2026-12-11: \"The problem is the door is the curtain. This leaf just stands in front of the door, placed wrongly\"). A plank door in a room of Men (the room's kit culture is among the entry's `cultures`) that a room calls carved and of wood (`carved` in the same file, door_look.CARVED) hangs that carved leaf in place of plain boards; the leaf of a hidden one shows only once found, or to the room it is a plain door from (FIX.2477). `carved.metal` is the plated leaf a hidden door read as metal hangs once found, one model the client lays iron, bronze or silver on (FIX.2478)",
    "stage": "4 edges",
    "owner": "bake/edges/doors.py:door_model",
-   "record": "data/world/edges.json.gz#sides[].leaf.carved (bake/edges/way_sides.py:leaf_details, of the door record's `model`)",
+   "record": "data/world/edges.json.gz#sides[].leaf.carved (bake/edges/way_sides.py:leaf_details, of the door record's `model`) and #sides[].leaf.carving (bake/edges/door_look.py:carving_of)",
    "readers": [
     "bake/edges/door_look.py:of",
     "bake/edges/way_sides.py:leaf_details",
@@ -4096,7 +4096,7 @@
   },
   {
    "id": "door.found_leaf",
-   "sees": "what a found secret side door shows in its window: in a built wall (the kit wall of either face of the side, whichever face the door is hung on) its own leaf; a leaf already of the bank's own rock (BANK_LEAVES: a heap, a boulder) itself, so a rockfall stays a heap (FIX.570); else cut branches of growth, a boulder of a rock bank, or the rock's own face (D4, FIX.512, FIX.1020); a plank lid over a way up or down (PLANK_LIDS) stays itself, and is of the rock's own face only where the room above is natural rock underground (fact `in_rock` of doors.py; FIX.1655)",
+   "sees": "what a found secret side door shows in its window: in a built wall (the kit wall of either face of the side, whichever face the door is hung on) its own leaf; a leaf already of the bank's own rock (BANK_LEAVES: a heap, a boulder) itself, so a rockfall stays a heap (FIX.570); else cut branches of growth, a boulder of a rock bank, or the rock's own face (D4, FIX.512, FIX.1020); a plank lid over a way up or down (PLANK_LIDS) stays itself, and is of the rock's own face only where the room above is natural rock underground (fact `in_rock` of doors.py; FIX.1655); a door whose name or whose rooms' words say runes (door_look.RUNED) stays the stone they are cut in and never turns to timber, nor does one whose rooms' words read its leaf as metal or stone (FIX.2478: one of metal is a plated leaf of iron, bronze or silver as the words say, metal_of(), unless its kit hangs a metal leaf of its own by its name, WallKits.metal_leaf(); hard_by_reading() over data/door_reads.json: a row of stone whose look is that of the wall is the disguise and says nothing of the leaf, and wood read from either room wins); a door hidden from one of its rooms only (`shown_face`) that no word calls a piece of the wall, and whose kit hangs no leaf of stone, is the plank door the other room knows (plain_from_one_side(), FIX.2477)",
    "stage": "edges",
    "owner": "bake/edges/door_look.py:found_of",
    "record": "data/world/edges.json.gz doors.<room:dir>.found_leaf",
