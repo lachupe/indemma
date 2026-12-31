@@ -328,7 +328,7 @@ static func leads(layout: MapLayout, from: String, to: String) -> bool:
 const BESIDE_IN: float = 1.6
 const BESIDE_GRADE: float = 0.9
 
-static func walk_edge(deck: String, along: Vector3, out: Vector3, u: float) -> float:
+static func outer_edge(deck: String, along: Vector3, out: Vector3, u: float) -> float:
 	var half: float = WayShape.deck_width() * 0.5
 	var yaw: float = 0.0
 	var rooms: Dictionary = TypedRead.dict_of(TypedRead.dict_of(JsonFile.cached(BridgeCatalogue.PATH)).get("rooms", {}))
@@ -339,7 +339,7 @@ static func walk_edge(deck: String, along: Vector3, out: Vector3, u: float) -> f
 		var walk: Dictionary = BridgeModel.walk_of(TypedRead.text(room, "model"))
 		if walk.is_empty():
 			break
-		half = TypedRead.num(walk, "width") * TypedRead.num(room, BridgeModel.FIT_SCALE, 1.0) * 0.5
+		half = TypedRead.num(walk, "outer") * TypedRead.num(room, BridgeModel.FIT_SCALE, 1.0) * 0.5
 		yaw = deg_to_rad(TypedRead.num(room, BridgeModel.FIT_YAW, 0.0))
 		break
 	var turned: Vector3 = along.rotated(Vector3.UP, yaw)
@@ -352,7 +352,7 @@ static func beside_ends(layout: MapLayout, deck: String, under: String, side: in
 	var along := Vector3(Grid.OFFSETS[side].x, 0.0, -Grid.OFFSETS[side].y)
 	var across := Vector3(-along.z, 0.0, along.x)
 	var u: float = Grid.SIZE * 0.5 - BESIDE_IN
-	var out: float = maxf(walk_edge(deck, along, across, u), walk_edge(deck, along, across, 0.0)) + WayShape.width() * 0.5
+	var out: float = maxf(outer_edge(deck, along, across, u), outer_edge(deck, along, across, 0.0)) + WayShape.width() * 0.5
 	var head: Vector3 = centre + along * u + across * out
 	head.y = ground.stand_height(deck)
 	var low: float = ground.at(head.x, head.z) if ground.land_holds(under) else ground.stand_height(under)
@@ -420,7 +420,7 @@ static func deck_ladder(layout: MapLayout, deck: String, under: String, side: in
 		var t: float = 0.0
 		while t <= span:
 			var u: float = Grid.SIZE * 0.5 - BESIDE_IN - t
-			var head: Vector3 = centre + along * u + out * (walk_edge(deck, along, out, u) + LADDER_OUT)
+			var head: Vector3 = centre + along * u + out * (outer_edge(deck, along, out, u) + LADDER_OUT)
 			head.y = top
 			var hung: Dictionary = ladder_hung(layout, under, water, head, out, along)
 			var found: Dictionary = ladder_found(deck, head, out, hung)
