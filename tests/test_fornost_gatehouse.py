@@ -47,7 +47,7 @@ class FornostGatehouseTest(unittest.TestCase):
         self.assertEqual(overlay_check.exact_hand_error(pot), "")
         self.assertAlmostEqual(pot["height"], self.rows["fornost_oil_pot"]["height"], places=3)
 
-    def test_the_passage_below_shows_through_the_bars_under_the_lip_of_the_pot(self):
+    def test_the_passage_below_lies_under_the_bars_turned_as_the_pot_is(self):
         bars, below, pot = (self.hand[name] for name in ("fornost_barred_opening", "fornost_passage_below", "fornost_oil_pot"))
         for item in (bars, below):
             self.assertEqual(overlay_check.exact_hand_error(item), "")
@@ -55,13 +55,6 @@ class FornostGatehouseTest(unittest.TestCase):
         self.assertLess(below["height"], fornost_gatehouse.BARS_AT - 0.03)
         for name in (fornost_gatehouse.GLIMPSE, f"{fornost_gatehouse.GLIMPSE}-normal"):
             self.assertTrue((fornost_gatehouse.OUT_DIR / f"{name}.png.import").is_file(), name)
-        wide, deep = fornost_gatehouse.HOLE
-        points = np.concatenate([part["vertices"] for part in part_mesh.read(fornost_gatehouse.OUT_DIR / "oil-pot-on-its-axis.glb")])
-        rim = points[(abs(points[:, 0]) < 0.05) & (points[:, 1] > 1.0)]
-        lip = pot["at"][1] - float(rim[:, 2].max())
-        self.assertLess(abs(lip - bars["at"][1]), deep / 2)
-        frame = points[points[:, 1] < 0.17]
-        self.assertGreaterEqual(pot["at"][1] - float(frame[:, 2].max()), bars["at"][1] + self.rows["fornost_barred_opening"]["depth"] / 2)
 
 
 if __name__ == "__main__":

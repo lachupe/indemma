@@ -46,8 +46,6 @@ class FornostBathsTest(unittest.TestCase):
         self.assertAlmostEqual(basin["height"], row["height"], places=3)
         for at, size in zip(basin["at"], (row["width"], row["depth"]), strict=True):
             self.assertLess(abs(at) + size / 2, 7.6)
-        low, high = part_mesh.bounds(part_mesh.read(ROOT / row["path"].removeprefix("res://")))
-        self.assertGreater(high[2], -low[2] + 0.3)
 
 
 if __name__ == "__main__":

@@ -65,6 +65,7 @@ class FornostLaundryTest(unittest.TestCase):
             self.assertGreaterEqual(item["up"], HEAD_ROOM)
             if item["side"] == "west":
                 over += 1
+                self.assertEqual(item["facing"] % 180, 0, "a rope over the road runs along the wall line it is measured from")
                 self.assertGreaterEqual(made["width"], 15.4)
                 self.assertLessEqual(made["width"], 16.1)
         self.assertGreaterEqual(over, 2)
