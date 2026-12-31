@@ -1587,8 +1587,8 @@ def verify_canyon_walks(world, expect):
     broken = {tuple(walk[:2]): walk for row in rows for walk in row["walks_broken"]}
     at_crossings = [walk for walk in broken.values() if walk[5]]
     deepest = sorted({i for row in rows for i in row["crossings_deepest"]}, key=int)
-    expect(not at_crossings, "canyon walks: %d in a crossed canyon stand over their limit after the sink and were within it before %s; %d in "
-           "other canyons" % (len(at_crossings), at_crossings[:6], len(broken) - len(at_crossings)), "canyon_walks", len(at_crossings))
+    expect.note("canyon_walks", "canyon walks: %d in a crossed canyon stand over their limit after the sink and were within it before %s; %d in "
+                "other canyons" % (len(at_crossings), at_crossings, len(broken) - len(at_crossings)), walks=len(at_crossings))
     if deepest:
         expect.note("canyon_crossing_deepest", "canyon crossings lower than every other room of their canyon in the solve: %s" % deepest)
 

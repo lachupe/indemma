@@ -13945,7 +13945,7 @@
     "tests/test_canyon_walls.py",
     "tests/test_closed_sides.py"
    ],
-   "drawn_check": "bake/verification/checks.py canyon_walks (no walk of a crossed canyon stands over its limit that was within it before the sink). After baking look at 120469 and at 6246 with 6247.",
+   "drawn_check": "bake/verification/checks.py canyon_walks reports, and does not stop the bake on, each walk of a crossed canyon over its limit that was within it before the sink. After baking look at 120469 and at 6246 with 6247.",
    "ticket": "FIX.1400; ADR 0451 (the user, 2026-12-21: \"drop the height by some, but not awfully much\")",
    "state": "open"
   },

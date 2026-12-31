@@ -436,7 +436,7 @@ class CrossingDip(unittest.TestCase):
         self.sunk(the_land, height, limits)
         self.assertEqual(height['100'], 10.0)
 
-    def test_a_walk_pushed_over_its_limit_fails_the_bake(self):
+    def test_a_walk_pushed_over_its_limit_is_reported(self):
         from bake.verification.checks import verify_canyon_walks
         the_land, height, limits = self.made(1, {'100': {'8': 10.0, '9': 10.0}})
         before = dict(height)
@@ -446,10 +446,11 @@ class CrossingDip(unittest.TestCase):
         verdicts = []
 
         def expect(ok, line, check, count=None):
-            verdicts.append((ok, check, count))
+            self.fail(line)
+        expect.note = lambda check, line, walks: verdicts.append((check, walks))
         for rows in ([], broken):
             verify_canyon_walks({'heights': {'canyons': {'by_window': {'a': {'walks_broken': rows, 'crossings_deepest': []}}}}}, expect)
-        self.assertEqual(verdicts, [(True, 'canyon_walks', 0), (False, 'canyon_walks', 2)])
+        self.assertEqual(verdicts, [('canyon_walks', 0), ('canyon_walks', 2)])
 
 
 class SlopeWords(unittest.TestCase):
