@@ -393,6 +393,12 @@
    "shape": "stepped",
    "width": 1.5
   },
+  "house_parts/dwarven/gate-breach": {
+   "depth": 1.4,
+   "height": 3.75,
+   "shape": "arch",
+   "width": 2.02
+  },
   "house_parts/dwarven/gate-cave": {
    "depth": 1.1,
    "height": 3.4,
