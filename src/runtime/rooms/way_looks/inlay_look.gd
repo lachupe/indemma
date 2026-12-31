@@ -119,7 +119,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, tu
 		leaf.set_meta("made", "inlay")
 		holder.add_child(leaf)
 		var centre := Vector3(sign_value * (SEAM / 2.0 + leaf_wide / 2.0), bottom + opening.y / 2.0, -room_way * (LEAF_IN + LEAF_THICK / 2.0))
-		var hinge := Vector3(sign_value * opening.x / 2.0, 0.0, 0.0)
+		var hinge := Vector3(sign_value * opening.x / 2.0, 0.0, -room_way * (LEAF_IN + LEAF_THICK))
 		if pictured:
 			var lines := MeshInstance3D.new()
 			lines.name = LINES_NODE
@@ -130,6 +130,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, tu
 			lines.transform = Transform3D(Basis(), Vector3(-centre.x, ground + FOOT * size - centre.y, room_way * (LEAF_THICK / 2.0 + OFF_FACE)))
 		var axis: Vector3 = (Vector3.UP if sign_value < 0.0 else Vector3.DOWN) * room_way
 		WayLid.hang_leaf(view, leaf, turn, axis, hinge, Vector3.ONE, Transform3D(Basis(), centre - hinge), WayLid.DOOR_SWING)
+		Door.of(leaf).fixed = true
 	return ground + FLAT.y * size - SLAB_SINK
 
 static func hang_face(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, turn: Transform3D, seen: WayLookSide, opening: Vector2,

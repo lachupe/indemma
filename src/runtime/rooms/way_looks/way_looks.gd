@@ -98,7 +98,6 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 		"inlay", "rockdoor":
 			WayInlayLook.build(view, catalogue, holder, turn, side, size, float(leaf.get("scale", 1.0)), kind == WayInlayLook.LOOK and bool(leaf.get("pictured", false)),
 				bool(leaf.get("turned", false)))
-			WayLid.swing_into_opening(view, holder, seat_depth(leaf))
 		_:
 			return false
 	return holder.get_child_count() > 0
