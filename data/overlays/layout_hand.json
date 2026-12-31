@@ -532,9 +532,11 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "arrow census A055 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
 		},
 		"mm:1690": {
+			"boundaries": {"east": "fence", "north": "fence", "south": "fence"},
 			"wall_kit": "havens_wall"
 		},
 		"mm:1695": {
+			"boundaries": {"north": "fence"},
 			"wall_kit": "havens_wall"
 		},
 		"mm:17": {
@@ -4091,6 +4093,7 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "arrow census A058 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
 		},
 		"mume:12681340": {
+			"boundaries": {"west": "fence"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:12682641": {
@@ -5210,6 +5213,7 @@
 			"position": {"at": [401.0, -56.0, 0.0], "evidence": "Path to Angmar (7549) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [402.0, -56.0, 0.0]}
 		},
 		"mume:13745925": {
+			"boundaries": {"south": "fence"},
 			"local": {"at": [40.75, -87.0, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Narrow the tree-lined lane on its east side. Keep the west way to Ossë’s Well and let two people pass under the trees. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [41.0, -87.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Narrow the tree-lined lane on its east side. Keep the west way to Ossë’s Well and let two people pass under the trees. Undo; the size its position's evidence gives (tools/place_by_hand.py, havens-streets)", "in": "local", "origin": "hand"},
@@ -8084,6 +8088,7 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
 		},
 		"mume:16419381": {
+			"boundaries": {"east": "fence", "north": "fence", "west": "fence"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:16420778": {
@@ -11343,6 +11348,7 @@
 			"note": "from ways reading S19 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:4634633": {
+			"boundaries": {"west": "fence"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:4635032": {
@@ -12917,6 +12923,7 @@
 			"wall_kit": "old_stone_ruined"
 		},
 		"mume:6199015": {
+			"boundaries": {"south": "fence"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:6208342": {
@@ -15055,6 +15062,7 @@
 			"position": {"at": [602.0, -82.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Dark Forest 111832 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [602.0, -84.0, 0.0]}
 		},
 		"mume:8358962": {
+			"boundaries": {"south": "fence"},
 			"local": {"space": "space:elven-village"},
 			"size": {"cells": [2.0, 1.0], "evidence": "FIX.53; the size its position's evidence gives (tools/place_by_hand.py, grey-havens)", "grow": "ne", "in": "local", "origin": "hand"}
 		},
@@ -15431,6 +15439,7 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "arrow census A049 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
 		},
 		"mume:868864": {
+			"boundaries": {"south": "fence"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:8691093": {
@@ -16718,6 +16727,7 @@
 			"region": "goblin_caves"
 		},
 		"mume:9923152": {
+			"boundaries": {"south": "fence"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:9927301": {
