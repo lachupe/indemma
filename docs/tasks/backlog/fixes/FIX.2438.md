@@ -11,11 +11,12 @@ verification: {"scenario": "From 42132 looking east in first person the hall's v
 topic_plan: "self"
 fast_check: "hall_eyes_smoke"
 deep_check: "ceiling_halls_smoke elven_lids_map_smoke and before/after picture of 42132"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "handed-over"
 branch: "fix/hall-ceiling-props-1231@641e6d84cc"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/hall-ceiling-props-1231@641e6d84cc", "started": "2026-12-31T01:34:38Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "641e6d84cc", "verdict": "land", "check": ["hall_eyes_smoke"], "source": "<storage>/topics/bugfixing-1230/review-326.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2438 — In first person inside, the far end of a great hall has no ceiling: a black opening high over the far wall (seen from 42132 looking east, hall h41099)
@@ -58,3 +59,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 Found 2026-12-30 beside FIX.2405; on main 0fc22a6308, not caused by that branch. Picture: storage/topics/bugfixing-1230/2405-sheet4.jpg, first row. Read in review 311 (code, data and picture, not run): inside, in first person, the window builds rooms within EYES_REACH_INSIDE = 2 cells (src/runtime/world/map_window.gd:31, 1646). 42140, the last room of hall h41099, stands 3 away: its walls are drawn, its vault, east end and skirts are not, so one looks past the edge of 42138's vault into black; 42141 and 42139 beside it are the same. FIX.150 asks that the end of what is drawn reads as tunnel or darkness, never as an opening. Rule to try: a hall joined under one vault is held whole while the eye stands in or beside it, within a counted budget of rooms (Bree and the inn load slowly already); not a wider reach for every room. Count the halls longer than two cells first.
+
+## Independent review 2026-12-31 · 641e6d84cc · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 641e6d84cc
+- verdict: land
+- check: hall_eyes_smoke
+- source: <storage>/topics/bugfixing-1230/review-326.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
