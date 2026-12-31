@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/outside_gate_smoke.gd passes"}
+topic_plan: "self"
+fast_check: "tests/outside_gate_smoke.gd: no gate before the find, one gate in a cut edge after"
+deep_check: "gate smokes; a live look at the outside before and after a find"
 ---
 
 # FEAT.928 — A village's outside opens a gate where a player finds a way into it
