@@ -511,7 +511,9 @@ func cap_way_out(id: String, side: int, edge: Dictionary) -> bool:
 		return false
 	var layout: MapLayout = catalogue.layout
 	for target: Variant in catalogue.known_outgoing(id, BakedRooms.SIDES[side]):
-		if catalogue.room_table.has(str(target)) and not SpaceRead.within(layout, layout.space_of(str(target)), space):
+		if not catalogue.room_table.has(str(target)) or SpaceRead.within(layout, layout.space_of(str(target)), space):
+			continue
+		if not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, str(target), BakedRooms.opposite(BakedRooms.SIDES[side])):
 			return true
 	return false
 

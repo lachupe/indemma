@@ -7,10 +7,11 @@ const CAVE: StringName = &"cave:test"
 const ROOMS: Dictionary[String, Array] = {
 	"1": [Vector3i(5, 5, 0), {"north": "20"}],
 	"2": [Vector3i(6, 7, 0), {"west": "21"}],
+	"3": [Vector3i(1, 7, 0), {"east": "21"}],
 	"20": [Vector3i(5, 6, 0), {"south": "1", "north": "21"}],
-	"21": [Vector3i(5, 7, 0), {"south": "20", "east": "2"}],
+	"21": [Vector3i(5, 7, 0), {"south": "20", "east": "2", "west": "3"}],
 }
-const HIDDEN: Dictionary[String, String] = {"21": "east", "2": "west"}
+const HIDDEN: Dictionary[String, String] = {"21": "east", "2": "west", "3": "east"}
 
 func made_up_map() -> MapCatalogue:
 	var map := MapCatalogue.new()
@@ -62,9 +63,11 @@ func run() -> void:
 	check(not opens(cave, "20", "north"), "A way between two of its rooms is no way out")
 	check(not opens(cave, "20", "west"), "A side without a way stays rock")
 	check(not opens(cave, "21", "east"), "A hidden way not yet found stays rock")
-	policy.secrets = {"21": {"east": true}, "2": {"west": true}}
+	check(not opens(cave, "21", "west"), "A plain way whose far end is a hidden way not yet found stays rock")
+	policy.secrets = {"21": {"east": true}, "2": {"west": true}, "3": {"east": true}}
 	policy.map_revision += 1
 	check(opens(cave, "21", "east"), "and opens once it is found")
+	check(opens(cave, "21", "west"), "The plain way opens once its far end is found")
 	cave.free()
 	policy.enabled = false
 	policy.secrets = {}
