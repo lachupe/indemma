@@ -26,6 +26,8 @@ Follow-up to the Necromancer and Dead Knight study, indemma-knowledge readings/n
 
 ## Validation
 
+Capture rooms: 5132, 5133, 80001, 80003
+
 Use place_by_hand drift, dry run and check, with offline spec replay and landing gate. Whole-room look after next scheduled bake at 5132, 5133, 80001 and 80003. No camera supplied.
 
 ## Edit and acceptance
