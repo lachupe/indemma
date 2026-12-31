@@ -16,7 +16,7 @@ branch: "fix/bugfixing-joint-1228a"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1228a", "started": "2026-12-28T08:21:49Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "df3f5f9d487a", "verdict": "land", "check": ["gem_stand_smoke"], "remaining": "the covers of hidden ways in other fences wait for a bake (fix/1983-gap-cover-1228)", "source": "storage/topics/bugfixing-1224b/review-independent-117.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "cd93c627b6bf", "verdict": "land", "check": ["test_face_cover.py"], "source": "<storage>/topics/bugfixing-1230/review-364.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.1983 — Hidden ways into rooms of no building are covered by planks or gates that may give them away
@@ -153,3 +153,14 @@ Decided (Bugfixing, 27 Dec): 12862 north keeps its gate, its own words name the 
 ## Note 2026-12-31
 
 31 Dec: the run that would stop the bake cannot: off_middle is 0.0 at all gaps of the whole map (w-old/offmiddle.py). Four hidden faces change, not two; two of them have a cover of their wall's own kit today, which the new rule replaces. Pictures of all four in today's world, unfound, are queued (landed-1231/shots2) and decide whether those two keep theirs; then the review.
+
+## Independent review 2026-12-31 · cd93c627b6bf · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: cd93c627b6bf
+- verdict: land
+- check: test_face_cover.py
+- source: <storage>/topics/bugfixing-1230/review-364.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
