@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit Grey Havens"
 requests: ["FIX.2471"]
 verification: {"visual": "Behind each of the six street fronts stands a whole house, and the front is its own wall"}
 topic_plan: "self"
 fast_check: "python -m unittest tests.test_street_rows"
 deep_check: "street_row_smoke and street level after scheduled bake"
+implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
+stage: "in-progress"
+branch: "feat/havens-four-plots-0101"
+worktree: "mume3d-havens-four-0101"
+assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "House Kit Grey Havens", "machine": "archalpha", "worktree": "mume3d-havens-four-0101", "branch": "feat/havens-four-plots-0101", "started": "2026-12-31T22:41:33Z"}
 ---
 
 # MAPEDIT.1847 — Grey Havens: planned houses behind six street fronts that stand without one
