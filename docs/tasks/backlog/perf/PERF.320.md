@@ -12,10 +12,9 @@ fast_check: "closing_panel_smoke, unseen_window_smoke, pipeline_cache_smoke"
 deep_check: "landing gate and a timed quit in a real window"
 implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
 stage: "in-progress"
-branch: "perf/102-props-steps-1231"
-worktree: "mume3d-under-body"
-stage_note: "Starts when PERF.102 is done"
-assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-under-body", "branch": "perf/102-props-steps-1231", "started": "2026-12-31T10:01:33Z"}
+branch: "perf/320-quit-window-1231"
+worktree: "mume3d-quit-window"
+assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-quit-window", "branch": "perf/320-quit-window-1231", "started": "2026-12-31T10:15:33Z"}
 ---
 
 # PERF.320 — The window closes at once when you quit; the saving finishes behind it
