@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "d0fce6ff33a3", "verdict": "land", "check": ["test_land_mask.py"], "source": "<storage>/topics/bugfixing-1230/review-363.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2484 — Three bake passes write the land through a raw mask (test_land_mask is red on main)
@@ -53,3 +54,14 @@ Found 31 Dec by Bugfixing: tests.test_land_mask on main a293b5b009 counts raw wr
 ## Note 2026-12-31
 
 Cured on the next-bake branch fix/land-bake-b-1231 @ d0fce6ff33; same land as before on 600 made pieces; review 363 asked.
+
+## Independent review 2026-12-31 · d0fce6ff33a3 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: d0fce6ff33a3
+- verdict: land
+- check: test_land_mask.py
+- source: <storage>/topics/bugfixing-1230/review-363.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
