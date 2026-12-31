@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-31
+
+Two rooms drawn by the cave shell, side by side on one storey, with a stair behind a door between them and a floor three units apart: bake/ways/ground_placed.py planned() lets a doored step climb inside the rock only when its kind is a slope (closed_step, pair_kind); a stair falls to climb_at_side() and is placed as a ladder, though the room's words say stairs (way_said). Seen in the new world of bake1231b since FIX.2246 gave three staircase rooms to the shell; before it a flight of steps stood there. Direction and way still work. Outcome: a stair the words tell of keeps its steps. Needs a bake (step 6c on), so for the next one.
