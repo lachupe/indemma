@@ -48,11 +48,11 @@ NIGHT, BORDER, BONE, BLOOD, STEEL, EARTH = (0.075, 0.07, 0.085), (0.2, 0.13, 0.0
 FADED = (0.23, 0.2, 0.15)
 DEEP_BLUE, PALE_BLUE = (0.035, 0.06, 0.17), (0.2, 0.26, 0.38)
 STREAKS_WIDE, STREAKS_HIGH, DRIED = 2.6, 2.2, ((0.06, 0.018, 0.014), (0.045, 0.014, 0.012), (0.085, 0.022, 0.017))
-SPOT, PATCH_SPARE, PATCH_SEEN, PATCH_FULL = 0.07, 0.3, 0.42, 0.95
+SPOT, PATCH_SEEN = 0.07, 0.42
 ROOM_TINT, ROOM_KEPT, LUMA = np.array((0xAF, 0xAB, 0x98)) / 255.0, 0.2, np.array((0.2126, 0.7152, 0.0722))
 SOAK_DEEP, SOAKED, WEPT, FLECKS, CRACKED, MOULDED = 0.5, 0.56, 0.62, 55, (0.17, 0.15, 0.125), (0.27, 0.29, 0.21)
-PALE_MOULD, MOULD = (0.17, 0.155, 0.11), ((0.06, 0.072, 0.045), (0.115, 0.105, 0.058), (0.045, 0.048, 0.04))
-SPECK, WEEP_GLOSS = (0.055, 0.058, 0.045), 0.8
+MOULD_DARK, MOULD_GREEN, MOULD_FLECKS = 0.74, 0.4, 90
+WEEP_GLOSS = 0.8
 RUSTY = ((0.2, 0.1, 0.05), (0.15, 0.085, 0.05), (0.24, 0.13, 0.06), (0.17, 0.15, 0.13))
 ARMOUR_WIDE, ARMOUR_HIGH, MAIL, FIELDS = 4.4, 2.2, (0.2, 0.21, 0.22), ((0.23, 0.045, 0.035), (0.05, 0.09, 0.18), (0.08, 0.15, 0.08))
 BACK_WIDE, BACK_HIGH = 1.5, 2.35
@@ -933,40 +933,6 @@ def above_nought(corners) -> list:
     return ring
 
 
-def patches(made: Maker, lobes, rough: float, layer: float, pale, tones) -> None:
-    edge, hue = ripples(made, 9, 0.16, 0.7), ripples(made, 5, 0.3, 1.1)
-
-    def strength(x, y):
-        near = sum(math.exp(-(((x - a) / wide) ** 2) - ((y - b) / high) ** 2) for a, b, wide, high in lobes)
-        return near * (1.0 + rough * edge(x, y)) - PATCH_SEEN
-
-    def tone(x, y, much):
-        deep = min(max(much / (PATCH_FULL - PATCH_SEEN), 0.0), 1.0)
-        turn = min(max(0.5 + 0.7 * hue(x, y), 0.0), 1.0) * (len(tones) - 1)
-        k = min(int(turn), len(tones) - 2)
-        return mixed(pale, mixed(tones[k], tones[k + 1], turn - k), deep * deep * (3.0 - 2.0 * deep))
-
-    west, east, foot, head = (way * max(way * lobe[axis] + PATCH_SPARE + 1.6 * lobe[axis + 2] for lobe in lobes) for axis in (0, 1) for way in (-1.0, 1.0))
-    grid = []
-    for y in np.arange(foot, head, SPOT):
-        spots = [(x + made.rng.uniform(-0.3, 0.3) * SPOT, y + made.rng.uniform(-0.3, 0.3) * SPOT) for x in np.arange(west, east, SPOT)]
-        grid.append([(x, z, strength(x, z)) for x, z in spots])
-    for low, high in pairwise(grid):
-        for a, b, c, d in zip(low, low[1:], high[1:], high, strict=False):
-            for corners in ((a, b, c), (a, c, d)):
-                ring = above_nought(corners)
-                if len(ring) > 2:
-                    made.smooth([(x, y, layer) for x, y, _much in ring], [(0.0, 0.0, 1.0)] * len(ring), [tone(*spot) for spot in ring])
-
-
-def specks(made: Maker, lobes, count: int, layer: float) -> None:
-    for _ in range(count):
-        x, y, wide, high = made.rng.choice(lobes)
-        x, y, size = made.rng.gauss(x, 0.4 * wide), made.rng.gauss(y, 0.4 * high), made.rng.uniform(0.008, 0.022)
-        ring = [(k * math.tau / 5, size * made.rng.uniform(0.6, 1.3)) for k in range(5)]
-        made.patch([(x + far * math.cos(turn), y + far * math.sin(turn), layer) for turn, far in ring], (0.0, 0.0, 1.0), SPECK)
-
-
 def painted(drawn) -> tuple:
     plain = np.asarray(drawn, float) / ROOM_TINT
     grey = float(plain @ LUMA)
@@ -984,7 +950,7 @@ def raised(stones, layer: float) -> list:
     return [(*stone[:4], stone[4] - back + layer, stone[5]) for stone in stones]
 
 
-def soaked(made: Maker, stones, lobes, mould) -> None:
+def soaked(made: Maker, stones, lobes, mould, dark: float = SOAKED, green: float = 0.8, flecked: int = FLECKS) -> None:
     edge, fine, hue = ripples(made, 9, 0.16, 0.7), ripples(made, 7, 0.08, 0.2), ripples(made, 5, 0.1, 0.4)
 
     def near(spots, x, y):
@@ -998,8 +964,8 @@ def soaked(made: Maker, stones, lobes, mould) -> None:
 
         def tone(x, y, much, own=own):
             deep = eased(much / SOAK_DEEP)
-            wet = mixed(own, tuple(c * SOAKED for c in own), deep)
-            return painted(mixed(wet, MOULDED, 0.8 * deep * eased(near(mould, x, y) * (1.0 + 0.6 * hue(x, y)) - 0.15)))
+            wet = mixed(own, tuple(c * dark for c in own), deep)
+            return painted(mixed(wet, MOULDED, green * deep * eased(near(mould, x, y) * (1.0 + 0.6 * hue(x, y)) - 0.15)))
 
         columns, rows = (np.linspace(low, high, max(2, round((high - low) / SPOT)) + 1) for low, high in ((x0, x1), (y0, y1)))
         grid = []
@@ -1012,7 +978,7 @@ def soaked(made: Maker, stones, lobes, mould) -> None:
                 if len(ring) > 2:
                     made.smooth([(x, y, z) for x, y, _much in ring], [(0.0, 0.0, 1.0)] * len(ring), [tone(*spot) for spot in ring])
         flecks = []
-        for _ in range(round(FLECKS * (x1 - x0) * (y1 - y0))):
+        for _ in range(round(flecked * (x1 - x0) * (y1 - y0))):
             x, y, size = made.rng.uniform(x0 + 0.05, x1 - 0.05), made.rng.uniform(y0 + 0.05, y1 - 0.05), made.rng.uniform(0.018, 0.042)
             if not -0.3 < strength(x, y) < -0.09 or any(math.dist((x, y), at) < 1.15 * (size + wide) for at, wide in flecks):
                 continue
@@ -1020,7 +986,7 @@ def soaked(made: Maker, stones, lobes, mould) -> None:
             if any(strength(*at[:2]) > -0.03 for at in ring):
                 continue
             flecks.append(((x, y), size))
-            heart = painted(mixed(own, tuple(c * SOAKED for c in own), made.rng.uniform(0.3, 0.6)))
+            heart = painted(mixed(own, tuple(c * dark for c in own), made.rng.uniform(0.3, 0.6)))
             for p, q in pairwise((*ring, ring[0])):
                 made.smooth([(x, y, z), p, q], [(0.0, 0.0, 1.0)] * 3, [heart, painted(own), painted(own)])
 
@@ -1094,10 +1060,9 @@ def cracked_damp(name: str, stones, wet, mould, cracks) -> Maker:
     return settled(made)
 
 
-def mouldy(name: str, lobes) -> Maker:
+def mouldy(name: str, stones, lobes) -> Maker:
     made = Maker(name)
-    patches(made, lobes, 0.65, 0.003, PALE_MOULD, MOULD)
-    specks(made, lobes, 26, 0.005)
+    soaked(made, stones, lobes, lobes, MOULD_DARK, MOULD_GREEN, MOULD_FLECKS)
     return settled(made)
 
 
@@ -1177,6 +1142,44 @@ ROW_STONES = (
     (8.96, 9.95, 2.4, 2.83, 0.468, (0.586, 0.524, 0.438)),
     (9.98, 11, 2.4, 2.84, 0.468, (0.566, 0.519, 0.448)),
 )
+SPREAD_STONES = (
+    (0.5, 1.53, 1.01, 1.43, 0.144, (0.493, 0.458, 0.41)),
+    (1.57, 2.48, 1.01, 1.43, 0.143, (0.5, 0.46, 0.408)),
+    (2.51, 3.56, 1.01, 1.43, 0.144, (0.521, 0.473, 0.412)),
+    (1.01, 1.93, 1.47, 1.9, 0.143, (0.54, 0.487, 0.418)),
+    (1.96, 3, 1.46, 1.9, 0.143, (0.516, 0.463, 0.395)),
+    (3.03, 3.96, 1.47, 1.9, 0.143, (0.519, 0.471, 0.408)),
+    (0.53, 1.46, 1.94, 2.37, 0.146, (0.585, 0.53, 0.461)),
+    (1.5, 2.45, 1.94, 2.36, 0.144, (0.535, 0.489, 0.426)),
+    (2.48, 3.49, 1.94, 2.36, 0.143, (0.535, 0.489, 0.424)),
+    (0.96, 1.95, 2.4, 2.83, 0.143, (0.564, 0.506, 0.433)),
+    (1.98, 3, 2.4, 2.84, 0.143, (0.545, 0.502, 0.443)),
+    (3.03, 3.96, 2.4, 2.83, 0.144, (0.535, 0.489, 0.428)),
+)
+SCATTERED_STONES = (
+    (8.42, 9.53, 1.01, 1.43, 0.144, (0.512, 0.474, 0.414)),
+    (9.57, 10.48, 1.01, 1.43, 0.143, (0.52, 0.477, 0.412)),
+    (10.51, 11.56, 1.01, 1.43, 0.144, (0.542, 0.49, 0.416)),
+    (11.6, 11.96, 1.01, 1.43, 0.144, (0.569, 0.519, 0.446)),
+    (9.01, 9.93, 1.47, 1.9, 0.143, (0.562, 0.504, 0.422)),
+    (9.96, 11, 1.46, 1.9, 0.143, (0.537, 0.479, 0.398)),
+    (11.03, 11.96, 1.47, 1.9, 0.143, (0.539, 0.488, 0.412)),
+    (9.5, 10.45, 1.94, 2.36, 0.144, (0.557, 0.506, 0.43)),
+    (10.48, 11.49, 1.94, 2.36, 0.143, (0.557, 0.506, 0.428)),
+    (11.53, 11.96, 1.94, 2.36, 0.144, (0.512, 0.472, 0.41)),
+)
+CLIMBING_STONES = (
+    (8.94, 9.97, 0.54, 0.97, 0.48, (0.48, 0.446, 0.392)),
+    (10.01, 10.93, 0.54, 0.97, 0.478, (0.475, 0.439, 0.385)),
+    (8.42, 9.53, 1.01, 1.43, 0.482, (0.471, 0.435, 0.381)),
+    (9.57, 10.48, 1.01, 1.43, 0.48, (0.477, 0.437, 0.38)),
+    (9.01, 9.93, 1.47, 1.9, 0.479, (0.516, 0.462, 0.389)),
+    (9.96, 11, 1.46, 1.9, 0.479, (0.493, 0.439, 0.367)),
+    (8.52, 9.46, 1.94, 2.37, 0.488, (0.558, 0.504, 0.428)),
+    (9.5, 10.45, 1.94, 2.36, 0.481, (0.511, 0.464, 0.396)),
+    (8.96, 9.95, 2.4, 2.83, 0.478, (0.538, 0.481, 0.403)),
+    (9.98, 11, 2.4, 2.84, 0.478, (0.52, 0.477, 0.412)),
+)
 DAMPS = {
     "tharbad-damp-cracked-low": lambda name: cracked_damp(
         name, LOW_STONES, ((4.85, 1.2, 0.42, 0.28), (5.5, 1.35, 0.42, 0.42), (6.15, 1.08, 0.32, 0.22), (5.75, 2.0, 0.26, 0.26)), ((4.95, 1.05, 0.2, 0.14), (5.35, 1.5, 0.18, 0.14)),
@@ -1187,10 +1190,12 @@ DAMPS = {
     "tharbad-damp-cracked-wide": lambda name: cracked_damp(
         name, WIDE_STONES, ((8.5, 1.8, 0.32, 0.26), (9.1, 1.68, 0.36, 0.3), (9.8, 1.95, 0.32, 0.32), (10.4, 1.62, 0.36, 0.2), (9.55, 1.2, 0.26, 0.15)), ((10.3, 1.6, 0.18, 0.11), (9.05, 1.6, 0.14, 0.12)),
         ((((9.45, 1.8), (9.1, 1.7), (8.86, 1.43)), 0.011), (((9.48, 1.36), (9.55, 1.1)), 0.008), (((9.53, 1.85), (9.75, 1.98), (9.93, 2.07), (10.02, 2.3)), 0.009))),
-    "tharbad-mould-spread": lambda name: mouldy(name, ((-0.55, 0.7, 0.26, 0.2), (-0.1, 0.9, 0.24, 0.26), (0.3, 0.55, 0.28, 0.18), (0.7, 0.8, 0.14, 0.12), (-0.25, 0.2, 0.14, 0.12))),
-    "tharbad-mould-climbing": lambda name: mouldy(name, ((0.05, 0.25, 0.3, 0.2), (-0.12, 0.75, 0.2, 0.28), (0.18, 1.25, 0.17, 0.2), (0.45, 0.6, 0.1, 0.12), (-0.05, 1.6, 0.1, 0.09))),
+    "tharbad-mould-spread": lambda name: mouldy(
+        name, SPREAD_STONES, ((1.84, 1.78, 0.2, 0.16), (2.16, 1.98, 0.2, 0.14), (2.5, 2.26, 0.24, 0.15), (2.62, 1.64, 0.13, 0.1), (3.06, 2.02, 0.16, 0.12), (2.96, 2.5, 0.14, 0.1), (1.82, 2.46, 0.1, 0.09))),
+    "tharbad-mould-climbing": lambda name: mouldy(
+        name, CLIMBING_STONES, ((9.72, 1.2, 0.15, 0.13), (10.08, 1.36, 0.14, 0.13), (9.84, 1.66, 0.19, 0.14), (10.24, 1.78, 0.1, 0.11), (9.98, 2.12, 0.18, 0.13), (10.24, 2.5, 0.1, 0.1))),
     "tharbad-mould-scattered": lambda name: mouldy(
-        name, ((-0.6, 0.25, 0.17, 0.15), (-0.2, 0.55, 0.22, 0.17), (0.25, 0.2, 0.2, 0.13), (0.4, 0.75, 0.24, 0.2), (0.9, 0.45, 0.15, 0.16), (-0.65, 0.8, 0.11, 0.1)))}
+        name, SCATTERED_STONES, ((9.84, 1.36, 0.16, 0.13), (10.2, 1.76, 0.2, 0.15), (10.62, 1.3, 0.18, 0.11), (10.8, 1.86, 0.17, 0.14), (11.26, 1.56, 0.15, 0.17), (9.74, 1.94, 0.1, 0.08)))}
 SEEPAGES = {
     "tharbad-seepage-forked": lambda name: seepage(
         name, FORKED_STONES, ((((3.5, 2.68), (3.76, 2.79), (3.98, 2.72), (4.28, 2.83)), 0.01), (((3.98, 2.73), (4.1, 2.55), (4.13, 2.41)), 0.008)), ((3.78, 2.78, 1.08, 0.12), (4.14, 2.44, 1.55, 0.08))),
