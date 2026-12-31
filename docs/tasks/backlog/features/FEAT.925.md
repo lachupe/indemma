@@ -53,3 +53,7 @@ Blockers / unverified: <explicit, or none>
 ## Request and plan 2026-12-31
 
 The user, 2026-12-30: "One general remark about caves I think they are too small. Too narrow. Most of the time." 2026-12-31: "Yes, please, prepare a plan to make caverns bigger. Be careful in places, where caves and caverns connect to the other rooms etc"; on the plan: "Start building". Plan: indemma-knowledge proposals/cave-sizes-2026-12-31/PLAN.md. Tunnels, Moria and halls set by hand stay as they are.
+
+## Pictures
+
+Capture rooms: 16511 116772 119235 115848 118889 115435 8104 118902 112148 117193 552 116201
