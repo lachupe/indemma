@@ -45,3 +45,8 @@ Proposed by the builder: the gate piece per edge family is in data/render/outsid
 ## Handoff / resume
 
 Updated: 2026-12-31
+Commit: a3ff831d3d
+Implemented: OutsideGate, a keyed mesh and draft per opened sides, the stand-in of the way's own stone or model at the village.
+Validation: light Python tests and text checks pass; no Godot run, so no script is compiled and the smoke has not run.
+Next action: run the gate, then look at an opened outside.
+Blockers / unverified: the look of the gate, the step times of the rebuild, what the side pieces draw at the cell edge on a find, warm kinds.
