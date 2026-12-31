@@ -12,12 +12,13 @@ topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "mume-bc"]
 stage: "in-progress"
 branch: "fix/seen-1230-new"
 worktree: "mume3d-bf-2426"
 stage_note: "With the tickets on things drawn wrongly of 30 Dec, one worker"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/seen-1230-new", "started": "2026-12-30T20:20:43Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "mume-bc"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "ea87550717", "verdict": "land", "check": ["coplanar_ways_smoke"], "source": "<storage>/topics/bugfixing-1230/review-337.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2429 — Entrances and stair-hole frames flicker where two surfaces lie on each other (103154 east, 8050 down)
@@ -61,3 +62,14 @@ Next action: Bugfixing
 ## Note 2026-12-31
 
 Split 2026-12-31: the 103154 opening is another cause (door leaf model faces in one plane), now FIX.2451. This ticket is the frame down at 8050 and every place like it.
+
+## Independent review 2026-12-31 · ea87550717 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: ea87550717
+- verdict: land
+- check: coplanar_ways_smoke
+- source: <storage>/topics/bugfixing-1230/review-337.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
