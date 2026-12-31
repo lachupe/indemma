@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "From 13361 looking north and 13367 looking south the water of 13386 is seen past the rail with no wall across it"}
+topic_plan: "self"
+fast_check: "tests.test_open_span_sides"
+deep_check: "tests.test_cave_shell_corners, open_rock_sights_smoke"
 ---
 
 # FIX.2486 — A bridge over a cave's open water stands between full walls: its long sides hide the water (13361, 13367)
