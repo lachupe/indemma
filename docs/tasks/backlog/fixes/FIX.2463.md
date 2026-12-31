@@ -54,3 +54,7 @@ Picture: storage/topics/raised-decks-2457/user-1231-stepped-walls.webp (first pe
 ## Correction: the cause
 
 The walls come from a hand line, not from MUME's INDOORS flag: data/overlays/layout_hand.json states wall_kit rivendell_wall on 105227. The flag was only a guess in the first note. The same kit was given to seven other open yard and path rooms of Rivendell by tools/place_by_hand/rivendell_open_walls.json (FEAT.633, 2026-12-26), to replace the legacy elven walls. Whether their walls stand on buildings is part of this ticket's check.
+
+## Cause, second correction (31 Dec, 11:15)
+
+The hand wall_kit line gives the look and makes 105227 count as a building; the LENGTH comes from boundary.local_boundary: a door in an open room answers stone for the whole side. MAPEDIT.1641 (side_frames.wears_the_houses_wall, a front ends with its house) misses rooms that count as a building and houses in a space of their own. 15 such fronts on the whole map, all in Rivendell. Audit: storage/topics/bree-check-1231/rivendell/REPORT.md.
