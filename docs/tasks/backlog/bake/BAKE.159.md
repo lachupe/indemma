@@ -10,6 +10,8 @@ verification: {"test": "a changed table read at an import makes the entry again"
 topic_plan: "self"
 fast_check: "tests/test_bake_rules_page.py"
 deep_check: "next normal bake"
+implementers: ["ff77d8ed-d1ad-58d4-92e5-1f90847e2494"]
+review: {"reviewer": "fresh-reviewer-1230", "model": "Claude Opus", "day": "2026-12-30", "sha": "92a259760f", "verdict": "land", "check": ["test_bake_speedups.py", "test_bake_rules_page.py"], "source": "<storage>/bake-improve-1230/review/VERDICT-KEPT.md", "topic": {}, "recorded_by": "ff77d8ed-d1ad-58d4-92e5-1f90847e2494"}
 ---
 
 # BAKE.159 — The kept pictures of the far land record their making in a way of their own, without the files read at an import
@@ -55,3 +57,14 @@ Implemented: nothing yet
 Validation: none
 Next action: together with the move of these entries into the piece store, or before it as a small branch
 Blockers / unverified: none
+
+## Independent review 2026-12-30 · 92a259760f · fresh-reviewer-1230
+
+- reviewer: fresh-reviewer-1230
+- model: Claude Opus
+- day: 2026-12-30
+- sha: 92a259760f
+- verdict: land
+- check: test_bake_speedups.py, test_bake_rules_page.py
+- source: <storage>/bake-improve-1230/review/VERDICT-KEPT.md
+- recorded_by: ff77d8ed-d1ad-58d4-92e5-1f90847e2494
