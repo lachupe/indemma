@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit New"
 verification: {"visual": "Gardens and yards of the Grey Havens are closed by hedges, fences or low railings and no longer by loose house walls"}
 topic_plan: "self"
 fast_check: "tests/test_havens_open_walls.py"
 deep_check: "bake in memory of the changed sides, then a walk through 1677, 1635, 1690, 1770 and 1679 on the baked world"
+implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
+stage: "in-progress"
+branch: "fix/walls-havens-1231"
+worktree: "mume3d-hk-havens"
+assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-havens", "branch": "fix/walls-havens-1231", "started": "2026-12-31T13:43:13Z"}
 ---
 
 # FIX.2471 — Grey Havens: loose house walls around gardens, yards and streets that belong to no house
