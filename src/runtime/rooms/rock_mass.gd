@@ -251,6 +251,22 @@ static func shell_face(catalogue: MapCatalogue, id: String) -> ShaderMaterial:
 		kept = catalogue.derived_keep(SHELL_FACES, key, made) as ShaderMaterial
 	return kept
 
+static func arch_face(catalogue: MapCatalogue, id: String, side: String) -> ShaderMaterial:
+	var wall: ShaderMaterial = shell_face(catalogue, id)
+	if wall == null:
+		return null
+	var tone: Array = TileStore.of(catalogue).door_tone(id, side)
+	if tone.is_empty():
+		return null
+	var key: String = "%s|%s" % [id, tone]
+	var kept: ShaderMaterial = catalogue.derived_get(SHELL_FACES, key) as ShaderMaterial
+	if kept == null:
+		var made: ShaderMaterial = wall.duplicate() as ShaderMaterial
+		var base: Color = made.get_shader_parameter("tint")
+		made.set_shader_parameter("tint", base * Color(float(tone[0]), float(tone[1]), float(tone[2])))
+		kept = catalogue.derived_keep(SHELL_FACES, key, made) as ShaderMaterial
+	return kept
+
 static func shell_rock(base: Color, layers: Array) -> ShaderMaterial:
 	var made: ShaderMaterial = RockSkin.material(base).duplicate() as ShaderMaterial
 	made.shader = SHELL_SHADER

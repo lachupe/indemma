@@ -26,6 +26,7 @@ WINDOW = 6.0      # units round the patch over which its field is meshed (mesh.b
 PASSAGE_ROUND = PASSAGE_PAST + 1.0   # units round a side passage's hollow, its melt into the rooms'
 CLEAR_IN = 1.5    # units in from its edges at which a patch is all but its own field (field.CUT_BLEND)
 BACK_IN = 1.0     # units before the side between two rooms a way's dark back stands where the rock past the side is held shut
+TONE_ROUND = 1.5  # units round a rock door's arch within which the wall's points give the door its tone
 SHORT_OF = 1.0    # units a patch ends short of another it must not lie over, LAP round both
 BLEND = 2.0       # units in from the patch's edges over which its floor meets the cave's own, so no step shows where it is laid in
 
@@ -289,19 +290,41 @@ def field_of(place, room, direction, other, main=None):
     return f, box, far, level_box(place, row, main)[2]
 
 
-def level_row(place, f, room, word, row, main=None):
+def door_tone(f, parts, room, word, other, clear):
+    """[r, g, b]: the mean tone of the wall points of `parts` round the arch `clear` of `room`'s rock door `word`, each as the game draws it (none
+    above 1), or None where the door has no arch or no wall stands round it."""
+    walls = [parts[name][0] for name in ("walls", "walls_high") if name in parts]
+    if clear[0] <= 0.0 or not walls:
+        return None
+    o, step = f.place.rooms.get(other), R.STEP[word]
+    side = R.shared_side(room, o) if o is not None and o.storey == room.storey else None
+    mx, my = R.crossing_of(room, side) if side else R.side_point(room, step)
+    v = np.concatenate(walls)
+    x, high, y = v[:, 0] - mx, v[:, 1] - room.floor, -v[:, 2] - my
+    past = np.maximum(np.abs(x * step[1] - y * step[0]) - clear[0], 0.0)
+    over = np.maximum(high - clear[1], 0.0) + np.maximum(-high, 0.0)
+    near = past ** 2 + (x * step[0] + y * step[1]) ** 2 + over ** 2 <= TONE_ROUND ** 2
+    if not near.any():
+        return None
+    return [round(float(c), 3) for c in np.clip(surface.at(f, v[near]), 0.0, 1.0).mean(axis=0)]
+
+
+def level_row(place, f, room, word, row, parts, main=None):
     """A single hidden level way's own part of its patch's header row `row`: the way's other end, the dark back it shows while that end is not
-    known, and its door's clear width. The dark back stands BACK_IN before the side where a joint patch has the tiles' rock there (field_with()), but at
+    known, and its door's clear width and tone, the latter from the patch's own walls `parts`. The dark back stands BACK_IN before the side where a joint patch has the tiles' rock there (field_with()), but at
     the side where a door's rubble stands before that rock."""
     r = place.rooms[room]
     _room, direction, _word, other = way = next(way for way in place.secrets if way[0] == room and way[2] == word)
     o, meets = place.rooms.get(other), level_box(place, way)[2]
     door = place.doors.get("%s:%s" % (room, word))
-    if door is not None and not meets:
-        door.setdefault("clear", mesh.side_clear(f, r, direction))
+    clear = mesh.door_clear(f, r, o) if meets else None
+    if door is not None:
+        door.setdefault("clear", clear if meets else mesh.side_clear(f, r, direction))
+        mean = door_tone(f, parts, r, word, other, door["clear"])
+        if mean:
+            door["tone"] = mean
     if not meets:
         return
-    clear = mesh.door_clear(f, r, o)
     row["back"] = next((d for k, _, d, b in place.secrets if k == other and b == room), "")
     x0, y0, x1, y1 = R.shared_side(r, o)
     mx, my = R.crossing_of(r, (x0, y0, x1, y1))
@@ -311,8 +334,6 @@ def level_row(place, f, room, word, row, main=None):
     a = (mx, my - wide) if x0 == x1 else (mx - wide, my)
     b = (mx, my + wide) if x0 == x1 else (mx + wide, my)
     row["end"] = [round(a[0], 3), round(-a[1], 3), round(b[0], 3), round(-b[1], 3), round(r.floor - 0.3, 3), round(r.floor + clear[1] + 0.6, 3)]
-    if door is not None:
-        door.setdefault("clear", clear)
 
 
 def far_of(place, way):
@@ -341,7 +362,7 @@ def patches(place, storey, grown=(), main=None, which=None):
         else:
             row = {"other": str(others[some[0]] if some[0] in others else far_of(place, some[0])), **row}
             if some[0] in others:
-                level_row(place, f, *some[0], row, main)
+                level_row(place, f, *some[0], row, parts, main)
         raw = packing.pack_tile(packing.one_block(parts), lambda v, f=f: surface.at(f, v), lambda v, floor, f=f: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out.append(("+".join(keys), row, raw))
     return out
