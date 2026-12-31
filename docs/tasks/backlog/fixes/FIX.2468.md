@@ -52,4 +52,4 @@ Follows FIX.2463; source: House Kit New's list of 31 December 2026, message a633
 
 ## Validation
 
-Test only: tests.test_wall_owners (one case per new class), the census on one world before and after (every side keeps its place in the count, none disappears), and a lay in memory of Rivendell, Tharbad and the Grey Havens with 0 pieces changed.
+Test only: tests/test_wall_owners.py (one case per new class), the census on one world before and after (every side keeps its place in the count, none disappears), and a lay in memory of Rivendell, Tharbad and the Grey Havens with 0 pieces changed.
