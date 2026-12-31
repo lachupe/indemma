@@ -13,7 +13,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import field as F
 from bake.cave_shell import joins as J
-from bake.cave_shell import mesh, overhead, secrets, space, ways
+from bake.cave_shell import mesh, overhead, secrets, space, ways as shell_ways
 from bake.cave_shell import rooms as R
 from bake.cave_shell import step as S
 from bake.cave_shell.distinct import distinct
@@ -595,10 +595,10 @@ class BesideAndUnderTheBuilt(unittest.TestCase):
             v, tri = mesh.grid_mesh(X, Y, np.zeros(X.shape), np.ones(X.shape, bool), True)
             whole = {"floor": (v, mesh.normals(v, tri), tri)}
             box = (-2.6, -1.0, -past, 1.0)
-            cut = ways.cut_shafts(whole, [box], stops=[built(9, 0, 0)])
+            cut = shell_ways.cut_shafts(whole, [box], stops=[built(9, 0, 0)])
             side = np.abs(v[:, 0]) < 1e-9
             self.assertTrue(np.allclose(cut["floor"][0][side], v[side]), "%s short of the side" % past)
-            parts = ways.lined(cut, cut, whole, [box], "down")
+            parts = shell_ways.lined(cut, cut, whole, [box], "down")
             below = loose_under(parts, built(9, 0, 0))
             wall = below[(below[:, 1] < -0.5) & (below[:, 1] > -4.5)]
             self.assertEqual(len(wall), 0, "%s short of the side" % past)
@@ -609,6 +609,9 @@ class BesideAndUnderTheBuilt(unittest.TestCase):
             (cx, cy) = p.rooms["9"].centre
             self.assertFalse(mesh.declared(StoreyField(p, 0), np.array([cx]), np.array([cy]))[0])
             p = place([water_room(1, x, y), built(9, x, y, bridge=True)])
+            self.assertTrue(mesh.declared(StoreyField(p, 0), np.array([cx]), np.array([cy]))[0])
+            p = place([room(1, x, y), built(9, x + 1, y)])
+            (cx, cy) = p.rooms["9"].centre
             self.assertTrue(mesh.declared(StoreyField(p, 0), np.array([cx]), np.array([cy]))[0])
 
 
