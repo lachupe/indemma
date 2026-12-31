@@ -18,17 +18,18 @@ track: "Bugfixing"
 # FIX.2174 — The patch of a hidden level cave way meets the tiles' ceiling at its edge
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: from the second review of FIX.1938 (the ticket FIX.1938 came from the user's "Cave exits that leave outdoor should show outdoor"): in a patch
+with only level hidden ways the ceiling differs from the tiles' at the patch's edge.
+Outcome: the patch of a hidden level way has the tiles' own ceiling at its edges. Not in it: patches with a way up or down (FIX.1938).
+Depends on: FIX.1938 (landed).
+Constraints: ADR 0504 (an unfound way shows nothing).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: cave.hidden_way_rock, bake/cave_shell/secrets.py
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Along every patch's edge the patch's ceiling and the tiles' ceiling agree, counted over the whole map before and after.
+- The tiles themselves and patches with a way up or down stay as they are.
 
 ## Validation
 
