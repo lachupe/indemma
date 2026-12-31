@@ -220,7 +220,6 @@
   "881": {"group": "halls underground", "draws": ["cave_walls"]},
   "891": {"group": "halls underground", "draws": ["cave_walls"]},
   "929": {"group": "houses", "draws": ["roof_older"]},
-  "973": {"group": "houses", "draws": ["house_walls", "roof_older"]},
   "982": {"group": "houses", "draws": ["roof_older"]},
   "986": {"group": "halls underground", "draws": ["hewn_walls", "cave_walls"]},
   "987": {"group": "halls underground", "draws": ["house_walls", "hewn_walls", "roof_older"]},

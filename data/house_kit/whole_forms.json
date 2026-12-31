@@ -894,6 +894,29 @@
    "not_shown": [
     {"words": "except from the broken door that you entered", "why": "the leaf is the way's own, and the way has none"}
    ]
+  },
+  "973": {
+   "key": "mume:16420778",
+   "kind": {"is": "hut", "words": "a small hut"},
+   "state": {"is": "kept", "words": "for sure it is neat and clean"},
+   "wall_material": {"is": "log", "ours": "as on the home that stands there; the words name no wall"},
+   "wall_colour": {"is": "8a6c50", "ours": "as on the home that stands there"},
+   "wall_pattern": {"is": "logs", "ours": "as on the home that stands there"},
+   "lining_material": {"is": "log", "ours": "the wall seen outside is the wall inside; no carved or painted wood, for it isn't very rich here"},
+   "lining_colour": {"is": "7d6249", "ours": "the colour of the wall, a little darker"},
+   "tall": {"is": 3.2, "words": "a small hut"},
+   "size": {"is": "small", "words": "a small hut"},
+   "roof_form": {"is": "gable", "ours": "as on the home that stands there"},
+   "roof_cover": {"is": "thatch", "ours": "as on the home that stands there"},
+   "roof_pitch": {"is": 50, "ours": "straw lies steep"},
+   "roof_ends": {"is": "gable", "ours": "both ends alike, so that each has its window"},
+   "ridge": {"is": "along the door", "ours": "as on the home that stands there"},
+   "door": {"is": "house", "ours": "a plain doorway"},
+   "shutters": {"is": "sage", "ours": "as on the home that stands there"},
+   "not_shown": [
+    {"words": "all objects are in proper spots", "why": "the room has no things yet: they come with the props of a bake"},
+    {"words": "there is not a better place to rest your bones", "why": "the bed comes with the props of a bake; the size of the room counts one"}
+   ]
   }
  }
 }

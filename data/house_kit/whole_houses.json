@@ -328,6 +328,14 @@
    "key": "mume:953",
    "frame": "space:an-old-mountain-hut",
    "design": "8558"
+  },
+  {
+   "rooms": [
+    "973"
+   ],
+   "key": "mume:16420778",
+   "frame": "space:house-973",
+   "design": "973"
   }
  ],
  "outsides": {
@@ -370,6 +378,7 @@
   "space:house-438": "438",
   "space:house-4750": "4750",
   "space:house-5514": "5514",
-  "space:house-7360": "7360"
+  "space:house-7360": "7360",
+  "space:house-973": "973"
  }
 }
