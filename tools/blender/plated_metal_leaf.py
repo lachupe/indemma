@@ -1,4 +1,5 @@
 import argparse
+import itertools
 import math
 import os
 import sys
@@ -30,7 +31,7 @@ def spread(low, high, pitch):
 def plates(part):
     x, y = WIDTH / 2, HEIGHT / 2
     part.bar((-x + 0.01, -y + 0.01, -CORE_Z), (x - 0.01, y - 0.01, CORE_Z), "metal", "y", CORE, tone=0.5)
-    for low, high in zip(PLATES, PLATES[1:], strict=False):
+    for low, high in itertools.pairwise(PLATES):
         for left, right in ((-x + EDGE, 0.0), (0.0, x - EDGE)):
             part.bar((left + SEAM / 2, low + SEAM / 2, -PLATE_Z), (right - SEAM / 2, high - SEAM / 2, PLATE_Z), "metal", "y", CORE, chamfer=0.006, edges="all")
     for hand in (-1, 1):

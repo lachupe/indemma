@@ -57,6 +57,7 @@ PLANK_LIDS = ("hatch", "trapdoor")
 GATE_LEAVES = ("field_gate", "palisade_gate")
 FOUND_METALS = (("silver", "door_look.SILVERY"), ("bronze", "door_look.BRONZE"))
 METAL_LEAVES = ("iron", "bronze", "silver")
+HUNG_FOUND = ("kit", "board")
 ARCH_FORMS = (("small", r"\b(?:small|low)\s+arch(?:way)?\b"),
               ("carved", r"\barch(?:way)?\b[^.;]{0,60}\bcarv\w*|\bcarv\w*[^.;]{0,60}\barch(?:way)?\b"))
 OPEN_SIDE_WORDS = ("open (?:to|onto|towards?|on|air|side|edge)", "rails?", "railings?", "balustrades?", "parapets?", "unwalled")
@@ -481,6 +482,8 @@ def never_timber(facts):
 
 def metal_of(facts):
     if boundary.stone_door(str(facts.get("door", {}).get("named", "")).lower()) or runed(facts) or not hard_by_reading(facts):
+        return ""
+    if any(words.rx("door_look.OF_BARS").search(str(row.get("look", "")).lower()) for row in facts.get("words", [])):
         return ""
     for row in facts.get("words", []):
         stuff = str(row.get("material", "")).lower()

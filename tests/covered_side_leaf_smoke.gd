@@ -44,6 +44,7 @@ func run() -> void:
 		check_hidden_behind("", shown)
 		check_seen_through(shown)
 		check_found_in_timber(shown)
+		check_found_in_metal(shown)
 	check_when()
 	print("covered_side_leaf_smoke: %s" % ("FAILED" if failed else "ok"))
 	PlacePeople.reset()
@@ -374,6 +375,16 @@ func check_found_in_timber(shown: String) -> void:
 	check(way.hung_found() and way.leaf_material() == "timber" and hung_mesh(way) == CaveKit.door_leaf(false),
 			"found: the timber leaf hangs (%s, %s)" % [way.leaf_material(), hung_mesh(way)])
 	drop([stone, way] as Array[WayObject])
+
+func check_found_in_metal(shown: String) -> void:
+	policy.configure(map, {}, true)
+	var leaf: Dictionary = {"kind": "kit", "material": "stone", "plain": true}
+	var way: WayObject = hang(row_of(shown, leaf.merged({"found_leaf": "board", "found_material": "iron"})), shown)
+	check(way.leaf_material() == "stone" and way.leaf_kind() == "kit", "unfound: no word of metal (%s, %s)" % [way.leaf_kind(), way.leaf_material()])
+	policy.learn(ROOMS[other(shown)], DIRS[other(shown)])
+	way.refresh()
+	check(way.leaf_material() == "iron" and way.leaf_kind() == "plank", "found: a door of iron (%s, %s)" % [way.leaf_kind(), way.leaf_material()])
+	drop([way] as Array[WayObject])
 
 func check_when() -> void:
 	var row: Dictionary = row_of("b", {"kind": "slab"})

@@ -365,6 +365,13 @@ class WhatASecretShows(unittest.TestCase):
             look = self.in_a_wall("old_stone_blind", rows, named=named)
             self.assertNotIn(look["found_material"], door_look.METAL_LEAVES, (rows, named))
 
+    def test_a_door_read_as_bars_or_a_cage_is_no_closed_plate(self):
+        for look_read in ("cage bars", "iron grate", "a grille"):
+            for rows in ([self.said(look_read, "metal"), self.said("sturdy lock", "metal")], [self.said("sturdy lock", "metal"), self.said(look_read, "metal")]):
+                look = self.in_a_wall("old_stone_blind", rows)
+                self.assertEqual((look["found_leaf"], look.get("carving", "")), ("", ""), rows)
+        self.assertEqual(self.in_a_wall("old_stone_blind", [self.said("barred in war", "iron")])["found_material"], "iron")
+
     def test_a_piece_of_the_wall_read_as_metal_stays_a_piece_of_the_wall(self):
         look = self.in_a_wall("old_stone_blind", [self.said("panel", "steel")], family="wall", named="panel", names=["panel", ""])
         self.assertEqual((look["leaf"], look["found_leaf"]), ("slab", ""))
