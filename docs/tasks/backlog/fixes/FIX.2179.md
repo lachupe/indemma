@@ -15,7 +15,6 @@ implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/rims-covers-bake-1231"
 worktree: "mume3d-bf-2426"
-stage_note: "D7: straight kinds take sink and top from the flanking piece"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/rims-covers-bake-1231", "started": "2026-12-31T09:02:11Z"}
 ---
 
