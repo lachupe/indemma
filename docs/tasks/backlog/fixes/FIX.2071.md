@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "loose things of cave rooms stand out of the rock"}
+topic_plan: "self"
+fast_check: "prop_amounts_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2071 — Loose cave furniture (pots, crates, stones, stumps) stands inside the solid rock, unseen
@@ -22,8 +25,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A seeded thing is not tucked against a side that is solid rock: the count of loose things more than 0.5 inside the rock over all cave shell rooms, before and after.
+- No thing a room's words name is lost.
 
 ## Validation
 
