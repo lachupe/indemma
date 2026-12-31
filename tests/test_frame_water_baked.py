@@ -2,6 +2,7 @@
 water_faults(), itself held by tests/test_frame_land.py); the drawn check of the fact `frame.water_body`."""
 import os
 import sys
+import types
 import unittest
 from typing import ClassVar
 
@@ -31,6 +32,30 @@ class FrameWaterBaked(unittest.TestCase):
 
     def test_a_file_older_than_the_rules(self):
         self.assertEqual(len(self.faults(head={})), 1)
+
+
+class BridgeWaterBaked(unittest.TestCase):
+    ROWS: ClassVar = {"1": [0.0, 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "WATER", "lake", ""],
+                      "2": [3.0, 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "CITY", "", ""]}
+
+    def faults(self, rid="2", name="Plank", desc="Water runs below the plank.", **facts):
+        room = types.SimpleNamespace(id=rid, name=name, desc=desc)
+        land = fl.make(self.ROWS)
+        return [fault.split()[0] for fault in world_rules.dry_bridges([room], {rid: facts}, {"space:a": land}, {"space:a": {"rooms": self.ROWS}})]
+
+    def test_a_bridge_that_tells_of_water_and_has_none_is_named(self):
+        self.assertEqual(self.faults(bridge=True), ["2"])
+        self.assertEqual(self.faults(name="A Stone Bridge"), ["2"])
+        self.assertEqual(self.faults(bridge=True, desc="A stream runs far below in the ravine."), ["2"], "the check asks more than the rule that draws")
+
+    def test_water_from_the_land_or_the_rooms_facts_is_enough(self):
+        self.assertEqual(self.faults(rid="1", bridge=True), [])
+        self.assertEqual(self.faults(bridge=True, over_water=True), [])
+        self.assertEqual(self.faults(bridge=True, water_under="7"), [])
+
+    def test_only_bridges_that_tell_of_water_are_asked(self):
+        self.assertEqual(self.faults(name="A Meadow"), [])
+        self.assertEqual(self.faults(bridge=True, desc="It spans a gully where water collects in rainstorms."), [])
 
 
 if __name__ == "__main__":

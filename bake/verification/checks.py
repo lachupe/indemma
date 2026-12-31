@@ -64,7 +64,7 @@ STAGES = {
         "way_in_words", "water_spikes", "places", "storey_seats")),
     SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "secret_faces", "art_walls", "own_walls", "side_rows", "support")),
     CAVES: Stage("7ky", "verify_caves_verdict", "verify.caves", ("masonry",)),
-    PIECES: Stage("8y", "verify_pieces_verdict", "verify.pieces", ("ground_ways", "layout_pieces", "way_records", "way_sides", "hand_receipts", "door_parts", "standing_houses")),
+    PIECES: Stage("8y", "verify_pieces_verdict", "verify.pieces", ("ground_ways", "layout_pieces", "way_records", "way_sides", "hand_receipts", "bridge_water", "door_parts", "standing_houses")),
     RELEASE: Stage("10", "verify_verdict", "verify", ("far_levels", "land_place", "manifest")),
 }
 
@@ -946,6 +946,17 @@ def verify_frame_water(w, expect):
     expect(not faults, told("the frames' water keeps the river rules", faults), "frame_water", len(faults))
 
 
+def verify_bridge_water(w, expect):
+    from bake.shared import paths
+    from bake.side_pieces import frame_land
+    from bake.verification import world_rules
+    with open(os.path.join(w.folder, "frame_land.bin"), "rb") as handle:
+        lands = frame_land.decode(handle.read())[1]
+    facts = paths.read_json(os.path.join(w.folder, "rooms.json.gz"))["rooms"]
+    faults = world_rules.dry_bridges(w.rooms(), facts, lands, w.edges()["frames"])
+    expect(not faults, told("every bridge whose words tell of water below it has some", faults), "bridge_water", len(faults))
+
+
 def verify_hand_receipts(w, expect):
     """Every hand line a receipt answers (bake/inputs/hand_receipts.py) has one: the rooms' fields, the set_in statements, the side lines."""
     from bake.inputs import hand_layers
@@ -1053,6 +1064,7 @@ SHIPPED = (
     ("way_records", (WAY_FILE, EDGE_FILE, "heights.json", "water.json"), verify_way_records), ("way_sides", (WAY_FILE, EDGE_FILE, "cave_shell.bin"), verify_way_sides),
     ("edge_table", (EDGE_FILE,), verify_edge_table), ("side_letters", ("heights.json",), verify_side_letters),
     ("footprint_levels", ("heights.json", "planes_faces.json"), verify_footprint_levels), ("frame_water", ("frame_land.bin", EDGE_FILE), verify_frame_water),
+    ("bridge_water", ("frame_land.bin", EDGE_FILE, "rooms.json.gz"), verify_bridge_water),
     ("hand_receipts", (hand_receipts.FILE,), verify_hand_receipts), ("secret_faces", ("side_pieces.bin", EDGE_FILE), verify_secret_faces),
     ("side_rows", ("side_pieces.bin", EDGE_FILE), verify_side_rows), ("door_parts", (WAY_FILE,), verify_door_parts),
     ("art_walls", ("side_pieces.bin", EDGE_FILE), verify_art_walls), ("own_walls", ("side_pieces.bin", EDGE_FILE), verify_own_walls),

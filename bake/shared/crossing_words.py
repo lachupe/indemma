@@ -18,6 +18,9 @@ def under_a_bridge(name):
     return bool(UNDER_IT.search(name or ""))
 
 
+def over_water_sentences(text):
+    return [said for said in SENTENCE.split(" ".join((text or "").split())) if WATER.search(said) and OVER_IT.search(said) and not DRY.search(said)]
+
+
 def crosses_water(text):
-    return any(WATER.search(said) and OVER_IT.search(said) and not DRY.search(said) and not FAR_DOWN.search(said)
-               for said in SENTENCE.split(" ".join((text or "").split())))
+    return any(not FAR_DOWN.search(said) for said in over_water_sentences(text))

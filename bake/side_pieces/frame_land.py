@@ -174,6 +174,12 @@ class Land:
         near = distance_to(np.isin(self.water, ids), STREAM_BANK) <= STREAM_BANK
         return on_lattice(near, self, west, north, shape)
 
+    def wet_middle(self, row):
+        x0, y0, x1, y1 = lattice_rect(row)
+        px, py = point_axes(self.west, self.north, self.wide, self.deep)
+        near = np.ix_(np.abs(py - (y0 + y1) / 2.0) < 1.0 / PER, np.abs(px - (x0 + x1) / 2.0) < 1.0 / PER)
+        return bool((self.water[near] > 0).any())
+
     def course_rooms(self):
         return {rid for body in self.bodies if "course" in body for rid in body["rooms"]}
 

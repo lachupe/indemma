@@ -9,6 +9,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.shared import crossing_words  # noqa: E402
+from bake.side_pieces import frame_course as course  # noqa: E402
 from bake.side_pieces import frame_land as fl  # noqa: E402
 
 CELL = 16.0
@@ -116,7 +117,8 @@ class Kinds(unittest.TestCase):
         rows["5"] = stream(0, 0, -1)
         facts["5"] = {"name": "In the Shadow of a Bridge", "text": "The stream trickles."}
         land = fl.make(rows, facts)
-        self.assertFalse(any("5" in body["rooms"] for body in land.bodies))
+        self.assertEqual([body["storey"] for body in land.bodies if "5" in body["rooms"]], [0])
+        self.assertGreater(level(land, "5"), -2.0)
         self.assertTrue(np.all(land.water[middle(land, rows["3"])] > 0))
         self.assertGreater(float(land.height[mask(land, rows["3"])].min()), -3.0)
 
@@ -134,6 +136,60 @@ class Kinds(unittest.TestCase):
         self.assertEqual(fl.parted_waters({"frames": {"f": {"rooms": rooms}}, "edges": edges}), {"f": (("1", "2"),)})
 
 
+class Ends(unittest.TestCase):
+    def brook(self, beyond=None, text="A brook flows to the east.", name="A Small Brook"):
+        rows = {"1": stream(0, 0), "2": stream(1, 0), "far": row(6, 6)}
+        rows.update(beyond or {})
+        return rows, fl.make(rows, {"1": {"name": name, "text": ""}, "2": {"name": name, "text": text}})
+
+    def test_a_course_ends_rounded_before_dry_ground(self):
+        rows, land = self.brook({"3": row(2, 0)})
+        self.assertFalse(np.any(land.water[mask(land, rows["3"])] > 0))
+        self.assertTrue(np.all(land.water[middle(land, rows["2"])] > 0))
+        px, _ = axes(land)
+        edge = land.water[:, np.argmin(np.abs(px - 1.5 + 0.5 / fl.PER))]
+        self.assertFalse(np.any(edge > 0))
+        self.assertFalse({key: found for key, found in fl.water_faults(land, rows).items() if found})
+
+    def test_a_course_with_open_land_ahead_runs_on(self):
+        rows, land = self.brook()
+        self.assertTrue(np.any(land.water[mask(land, [1.5, -0.5, 1.0, 1.0])] > 0))
+
+    def test_a_tributary_is_a_stream_whatever_else_its_name_says(self):
+        rows, land = self.brook(text="", name="Deep Part of the Tributary")
+        wide = (land.water[mask(land, rows["1"])] > 0).mean() * CELL
+        self.assertTrue(4.0 < wide < 10.0, wide)
+
+
+class Lips(unittest.TestCase):
+    LEVEL = -0.5
+
+    def field(self, foot):
+        px, py = (np.arange(64) + 0.5) / fl.PER, 4.0 - (np.arange(64) + 0.5) / fl.PER
+        shape = (64, 64)
+        water, height = np.zeros(shape, np.uint8), np.zeros(shape)
+        height[:, 32:] = -10.0
+        if foot:
+            water[:, 48:] = 1
+        kind = np.where(water > 0, fl.WATER, fl.OPEN)
+        return course.Field([], np.full(shape, -1), px, py, kind, water, height, fl.OPEN, fl.WATER)
+
+    def test_water_at_a_lip_falls_to_the_lower_water_in_reach(self):
+        points, body = course.plunge(self.field(True), [{"id": 1, "level": -9.0}], np.array([3.9, 2.0]), self.LEVEL)
+        self.assertEqual(body, 1)
+        self.assertGreater(points[-1][0], 6.0)
+
+    def test_there_is_no_fall_without_lower_water(self):
+        self.assertIsNone(course.plunge(self.field(False), [], np.array([3.9, 2.0]), self.LEVEL))
+        self.assertIsNone(course.plunge(self.field(True), [{"id": 1, "level": self.LEVEL - 0.2}], np.array([3.9, 2.0]), self.LEVEL))
+
+    def test_water_that_cannot_fall_stops_before_the_lip(self):
+        points = np.stack([np.linspace(0.0, 2.0, 40), np.zeros(40)], 1)
+        kept = course.short_of(points)
+        self.assertGreaterEqual((points[-1][0] - kept[-1][0]) * CELL, course.TIP)
+        self.assertEqual(len(course.short_of(points[-2:])), 1)
+
+
 class Words(unittest.TestCase):
     def test_a_name_says_whether_one_stands_on_the_bridge(self):
         for name in ("A Graceful Bridge", "The Great Causeway", "Bridge over the Brook"):
@@ -141,8 +197,15 @@ class Words(unittest.TestCase):
         for name in ("Under the Bridge", "Path near a Bridge", "The Bridge Inn", "In the Shadow of a Bridge", "A Meadow"):
             self.assertFalse(crossing_words.on_a_bridge(name), name)
 
+    def test_a_name_says_whether_one_stands_below_the_bridge(self):
+        for name in ("Under the Bridge", "In the Shadow of a Bridge", "Below the Drawbridge"):
+            self.assertTrue(crossing_words.under_a_bridge(name), name)
+        for name in ("On the Castle's Drawbridge", "Path near a Bridge", "Below the Falls"):
+            self.assertFalse(crossing_words.under_a_bridge(name), name)
+        self.assertTrue(crossing_words.on_a_bridge("On the Castle's Drawbridge"))
+
     def test_only_water_right_below_is_crossed(self):
-        for text in ("The bridge crosses the river.", "Water rushes below the planks.", "It hangs across the fast flowing water."):
+        for text in ("The bridge crosses the river.", "Water rushes below the planks.", "It hangs across the fast flowing water.", "You can hear water running through below the plank."):
             self.assertTrue(crossing_words.crosses_water(text), text)
         for text in ("The bridge spans a deep ravine with a stream.", "It crosses a gully where water collects in rainstorms.", "A dry river bed lies below.", "Birds sing."):
             self.assertFalse(crossing_words.crosses_water(text), text)

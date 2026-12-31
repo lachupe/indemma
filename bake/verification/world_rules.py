@@ -12,7 +12,7 @@ from bake.edges import records
 from bake.inputs import hand_receipts
 from bake.planes import mouth_choice
 from bake.planes.room_planes import WALK_CAP
-from bake.shared import exit_rule, side_key, vocab
+from bake.shared import crossing_words, exit_rule, side_key, vocab
 from bake.side_pieces import frame_land
 from bake.side_plan import side_record
 
@@ -135,6 +135,20 @@ def frame_water_faults(head, lands, frames):
         faults = {k: v for k, v in frame_land.water_faults(land, frames[frame]["rooms"]).items() if v} if frame in frames else {}
         if faults:
             out.append("%s: %s" % (frame, faults))
+    return out
+
+
+def dry_bridges(map_rooms, facts, lands, frames):
+    placed = {rid: (frame, row) for frame, table in frames.items() for rid, row in table["rooms"].items()}
+    out = []
+    for room in map_rooms:
+        fact, said = facts.get(room.id) or {}, crossing_words.over_water_sentences(room.desc)
+        if fact.get("watery") or not said or not (fact.get("bridge") or crossing_words.on_a_bridge(room.name)):
+            continue
+        frame, row = placed.get(room.id, (None, None))
+        wet = frame in lands and lands[frame].wet_middle(row)
+        if not (wet or fact.get("over_water") or fact.get("water_under")):
+            out.append("%s %s: %s" % (room.id, room.name, said[0]))
     return out
 
 
