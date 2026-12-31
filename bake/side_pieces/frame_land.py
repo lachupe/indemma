@@ -9,9 +9,10 @@ floor, sky, terrain, water kind by the words and the world's water the room open
   vessels       a ship's frame (the edge table's `vessel`, SeaLevel.is_ship()) gets no land: its storeys stand on its hull and its sea is
                  its mooring's (SeaLevel.sea_level(), ship_children()), which the frame's own rooms cannot know (FIX.596; decided by Fable,
                  2026-11-21: FIX.69/FIX.77 win for vessels, every other frame keeps this module's rule)
-  rock           an underground room (sky "underground") is no footing: it stands in the surround's rock as before, and a column held by
-                 nothing but underground rooms is ROCK (the client leaves it to the surround). A frame of underground rooms only (Moria's
-                 halls) has no land. A room of water a body runs through is footing whatever its sky (water_members(), R1: the sky is the
+  rock           an underground room (sky "underground") is no footing: a column no footing room holds is ROCK (the client leaves it to
+                 the surround) where an underground room there reaches the storey of its land (storey_plane()); one wholly below it leaves
+                 the column as if no room were there (FIX.2459: cellar tunnels under a town's edge laid bare rock patches in its field). A
+                 frame of underground rooms only (Moria's halls) has no land. A room of water a body runs through is footing whatever its sky (water_members(), R1: the sky is the
                  lid over the water, a water gate's arch, never whether it runs), and a room under a body's water (UNDERWATER) is its bed,
                  never footing (under_water(), R2: the surface owns the column)
   shell          in a frame the cave shell draws, on each storey, a point nearer a room of the shell than any other room of that storey is
@@ -477,10 +478,6 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
             water[here], kind[here], height[here] = body_of[rid], WATER, min(tops[rid], described[body_of[rid] - 1]["level"]) - BED
         else:
             kind[here], height[here] = ROOM, tops[rid]
-    for rid in under:
-        m = np.zeros(shape, bool)
-        m[mask(rid)] = True
-        kind[m & ~held] = ROCK
     shell = [rid for rid in order if rid in (shelled or ())]
     source = owner.copy()
     for body in described:
@@ -519,6 +516,11 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         source = np.where(new, pick, source)
         ring = np.where(new, k, ring)
     source = np.where(footprint | (held & np.isin(owner, [order.index(rid) for rid in footing if frame_hill.held(hill, rid)])), owner, source)
+    land_storey = storey_plane(source, order, rows, min(int(r[4]) for r in rows.values()))
+    for rid in under:
+        m = np.zeros(shape, bool)
+        m[mask(rid)] = True
+        kind[m & ~held & (kind == OPEN) & (land_storey <= int(rows[rid][4]))] = ROCK
     if shell:
         storey_of = np.array([int(rows[rid][4]) for rid in order], np.int64)
         by_storey = np.where(source >= 0, storey_of[np.clip(source, 0, None)], np.iinfo(np.int64).min)
