@@ -32,6 +32,7 @@ func run() -> void:
 	check(mirror.get_shader_parameter(&"stillness") == 1.0, "still water holds the sky")
 	var tint: Vector3 = mirror.get_shader_parameter(&"tint")
 	check(tint.length() < 0.12, "still water is dark")
+	check(mirror.get_shader_parameter(&"wave_gain") == Vector2.ZERO, "still water lies flat, without a ripple to break the sky in it")
 	check(running.get_shader_parameter(&"stillness") == null, "running water keeps its look")
 	still.free()
 	end_test()
