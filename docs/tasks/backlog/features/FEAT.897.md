@@ -5,17 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "6f05406a-8f1e-50de-9ca7-a08a71901553"
+owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
 verification: {"visual": "whole-room views of the three sample places after a bake show one faceted vault, piers and lamps as the room words say"}
 topic_plan: "self"
 fast_check: "python3 tests/test_dwarven_small_places.py"
 deep_check: "landing bake and whole-room views"
-implementers: ["6f05406a-8f1e-50de-9ca7-a08a71901553", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
-stage: "handed-over"
-branch: "fix/897-forge-return-1230@25f711ca0298d7e512c6f4b3b2421896b0ed6fc6"
-worktree: "mume3d-stairs-treads-2402"
-stage_note: "Part A, client only, no bake. Landing gate passed on this tip: 9 of 9 Godot tests, 29 python modules, 1585 s."
-assignment: {"session": "6f05406a-8f1e-50de-9ca7-a08a71901553", "name": "6f05406a-8f1e-50de-9ca7-a08a71901553", "machine": "archalpha", "worktree": "mume3d-stairs-treads-2402", "branch": "fix/897-forge-return-1230@25f711ca0298d7e512c6f4b3b2421896b0ed6fc6", "started": "2026-12-31T02:20:37Z"}
+implementers: ["6f05406a-8f1e-50de-9ca7-a08a71901553", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+stage: "in-progress"
+branch: "fix/897-small-places-rest"
+worktree: "mume3d"
+assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/897-small-places-rest", "started": "2026-12-31T04:18:39Z"}
 ---
 
 # FEAT.897 — Small dwarven places outside the Blue Mountains city and Moria: each fitted whole on the new dwarven kit
