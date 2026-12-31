@@ -1,5 +1,7 @@
 extends "res://tests/test_support.gd"
 
+const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
+
 const COURSE: PackedStringArray = ["thicket", "rock", "fence", "block", "stone", "tuft", "reed", "scree"]
 const TOUCH: float = 0.3
 
