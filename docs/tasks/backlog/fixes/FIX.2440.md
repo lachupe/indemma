@@ -11,12 +11,13 @@ verification: {"scenario": "No look from a cave beside a doorway or past a hall'
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell_overhead"
 deep_check: "every shell storey before and after, in memory"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/cave-shell-bake-1231"
 worktree: "mume3d-bf-2143"
 stage_note: "W4 cave shell"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-shell-bake-1231", "started": "2026-12-30T23:28:40Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "f9813b70cd", "verdict": "land", "check": ["test_cave_shell_overhead.py"], "source": "<storage>/topics/bugfixing-1230/review-323.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2440 — From inside a cave a hall's side shows through where the cave's own wall is left out beside the doorway, and at the end of a hall's side
@@ -62,3 +63,14 @@ Blockers / unverified: how it looks in the game; the cause at 119143 and 38949
 ## W4, 31 Dec 2026
 
 Fixed (25f5b78276, 513bb0226b, 82df152a60): the jamb gets a back where the cave's hollow lies against the side; 8101 and 8103's rays now meet a face. 38949 meets a face on the base too. 119143: not seen, the four rays pass through the corner post and half wall of 119142:north|119143:south. Changes 92 storeys of 60 frames (walls, walls_high). Branch fix/cave-shell-bake-1231. Bake steps woken by the branch: 5, 6c, 7k (and what follows them); nothing baked. Map counts: main's bake without mapedit/edhil-workshops, 807 storeys in memory, loose edges 0 before and after, folds 3 before and after.
+
+## Independent review 2026-12-31 · f9813b70cd · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: f9813b70cd
+- verdict: land
+- check: test_cave_shell_overhead.py
+- source: <storage>/topics/bugfixing-1230/review-323.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
