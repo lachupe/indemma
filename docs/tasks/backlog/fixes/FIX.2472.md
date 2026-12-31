@@ -12,36 +12,34 @@ verification: {}
 # FIX.2472 — The width of a planned house has one source for the game and the wall owner rule
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the lead, 31 December 2026, after the independent review of FIX.2468 (finding 2, <storage>/reviews-1230/review-2468-wall-classes.md).
+Outcome: the wall owner rule and the game cannot disagree unnoticed about the width of a house planned in data/house_kit/street_plots.json. Today `LOT_HOUSE` (0.85) and the inset sum in `house_planned()` of bake/side_pieces/wall_owners.py repeat `adjoining_lot()` and `street_plot()` of src/runtime/rooms/room_town.gd; a change in the game code leaves the Python tests green and the report wrong.
+Two ways, choose one at pickup:
+1. The share stands in data that both sides read, so there is no copy of it (the review's preference). The inset sum still needs a check.
+2. One example file (inset, fill, expected width), read by the Python test and by a headless smoke that measures what the game code gives, like the pairs `*_parity_smoke.gd` / `test_*_parity.py`.
+Not here: how wide the planned houses are drawn, and which walls stand; both stay as they are.
+Depends on: FIX.2468
+Constraints: tests do not read source text.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: side.house_wall_owner, bake/side_pieces/wall_owners.py:WallOwners; the drawn width is decided in src/runtime/rooms/room_town.gd
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Changing the share or the inset sum on one side only turns a check red, or is impossible because both read one value.
+- Plots with an inset, with `fill` and with neither are covered: 13.6 m plain, 10.2 m with 2 m inset, 16 m filled.
+- The house walls census gives the same classes before and after, and no piece the bake lays changes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_wall_owners.py, and a headless smoke for the game's side.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The number feeds a report only, so FIX.2468 may land first (review and lead, 31 December 2026).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-31
+Implemented: nothing yet
+Next action: choose way 1 or 2 and build it after FIX.2468 has landed
+Blockers / unverified: none
