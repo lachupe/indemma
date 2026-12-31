@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Resolve north wall and inspect altar sources"
 deep_check: "Inspect both approaches to waterfall and view from shrine entrance"
 implementers: ["01a2cdfa-5f28-7241-b456-a11daeb1c7a7", "ABR caves"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "mapedit/abr-landmarks-0101"
 worktree: "mume3d-abr-landmarks"
+stage_note: "Two readings only. North wall and spray verified through layer merge, single socket plus three murals verified on data. Gate and post-bake views pending. Shared refresh with the lake, people and world bake inputs changed."
 assignment: {"session": "01a2cdfa-5f28-7241-b456-a11daeb1c7a7", "name": "ABR caves", "machine": "archalpha", "worktree": "mume3d-abr-landmarks", "branch": "mapedit/abr-landmarks-0101", "started": "2026-12-31T23:28:48Z"}
 ---
 
