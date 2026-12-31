@@ -1,7 +1,7 @@
 ---
 id: "FIX.2475"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,6 +10,8 @@ verification: {"scenario": "From 13375 and 13380 the banks lie at the rooms' own
 topic_plan: "self"
 fast_check: "bank_storey_smoke, ground_field_smoke"
 deep_check: "town_hillside_smoke, storeys_below_smoke, upper_storey_town_smoke, graded_hall_smoke"
+closed: "2026-12-31"
+superseded_by: "FIX.2474"
 ---
 
 # FIX.2475 — Ost-in-Edhil: the ground round an open upper room is drawn at the lowest storey, 9 m too low
@@ -53,3 +55,7 @@ Blockers / unverified: <explicit, or none>
 ## Cause 2026-12-31
 
 MapWindow.surround_storey() returned the town's lowest storey (-2) for a body on storey 0, so FrameLand.drawn_heights() pressed all land of storeys above it down to -9.05. Same code and storey facts on main before bake1231b. Rule of the fix: the land is not cut under the highest open ground (a room under the open sky the land takes its height from) at or below the body. By the baked files it also raises the ground in Valinor, the Old Castle (road and field on storey 1), the mountain alley 7808-7810 and Fornost's 3980; Rivendell, Tharbad and Lorien keep theirs. Pictures of the fault: storage/topics/edhil-1230/view13375-1231b.
+
+## Superseded 2026-12-31 by FIX.2474
+
+the same fault; the coordinator opened FIX.2474 first and postponed ground_field_smoke on it
