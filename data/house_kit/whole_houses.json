@@ -96,19 +96,280 @@
    "key": "mume:3073758",
    "frame": "space:house-11394",
    "design": "11394"
+  },
+  {
+   "rooms": [
+    "103449"
+   ],
+   "key": "mume:8268949",
+   "frame": "space:house-103449",
+   "design": "103449"
+  },
+  {
+   "rooms": [
+    "10991"
+   ],
+   "key": "mume:14917937",
+   "frame": "space:house-10991",
+   "design": "10991"
+  },
+  {
+   "rooms": [
+    "11030"
+   ],
+   "key": "mume:4134669",
+   "frame": "space:house-11030",
+   "design": "11030"
+  },
+  {
+   "rooms": [
+    "112678"
+   ],
+   "key": "mume:1391170",
+   "frame": "space:house-112678",
+   "design": "112678"
+  },
+  {
+   "rooms": [
+    "11289"
+   ],
+   "key": "mume:3509656",
+   "frame": "space:house-11289",
+   "design": "11289"
+  },
+  {
+   "rooms": [
+    "113070"
+   ],
+   "key": "mume:15052001",
+   "frame": "space:house-113070",
+   "design": "113070"
+  },
+  {
+   "rooms": [
+    "113080"
+   ],
+   "key": "mume:4207237",
+   "frame": "space:house-113080",
+   "design": "113080"
+  },
+  {
+   "rooms": [
+    "11331"
+   ],
+   "key": "mume:1571916",
+   "frame": "space:house-11331",
+   "design": "11331"
+  },
+  {
+   "rooms": [
+    "11360"
+   ],
+   "key": "mume:6701556",
+   "frame": "space:house-11360",
+   "design": "11360"
+  },
+  {
+   "rooms": [
+    "113683"
+   ],
+   "key": "mume:4555180",
+   "frame": "space:house-113683",
+   "design": "113683"
+  },
+  {
+   "rooms": [
+    "113693"
+   ],
+   "key": "mume:3326800",
+   "frame": "space:house-113693",
+   "design": "113693"
+  },
+  {
+   "rooms": [
+    "11404"
+   ],
+   "key": "mume:10204550",
+   "frame": "space:house-11404",
+   "design": "11404"
+  },
+  {
+   "rooms": [
+    "1152"
+   ],
+   "key": "mume:930646",
+   "frame": "space:house-1152",
+   "design": "1152"
+  },
+  {
+   "rooms": [
+    "117262"
+   ],
+   "key": "mume:13686114",
+   "frame": "space:house-117262",
+   "design": "117262"
+  },
+  {
+   "rooms": [
+    "11935"
+   ],
+   "key": "mume:11599596",
+   "frame": "space:house-11935",
+   "design": "11935"
+  },
+  {
+   "rooms": [
+    "119768"
+   ],
+   "key": "mume:2165804",
+   "frame": "space:house-119768",
+   "design": "119768"
+  },
+  {
+   "rooms": [
+    "120206"
+   ],
+   "key": "mume:15894075",
+   "frame": "space:house-120206",
+   "design": "120206"
+  },
+  {
+   "rooms": [
+    "12035"
+   ],
+   "key": "mume:8470341",
+   "frame": "space:house-12035",
+   "design": "12035"
+  },
+  {
+   "rooms": [
+    "13125"
+   ],
+   "key": "mume:15313940",
+   "frame": "space:house-13125",
+   "design": "13125"
+  },
+  {
+   "rooms": [
+    "13150"
+   ],
+   "key": "mume:5508354",
+   "frame": "space:house-13150",
+   "design": "13150"
+  },
+  {
+   "rooms": [
+    "13880"
+   ],
+   "key": "mume:14721531",
+   "frame": "space:house-13880",
+   "design": "13880"
+  },
+  {
+   "rooms": [
+    "1389"
+   ],
+   "key": "mm:1389",
+   "frame": "space:house-1389",
+   "design": "1389"
+  },
+  {
+   "rooms": [
+    "14358"
+   ],
+   "key": "mume:12853317",
+   "frame": "space:house-14358",
+   "design": "14358"
+  },
+  {
+   "rooms": [
+    "2044"
+   ],
+   "key": "mume:2780329",
+   "frame": "space:house-2044",
+   "design": "2044"
+  },
+  {
+   "rooms": [
+    "2389"
+   ],
+   "key": "mm:2389",
+   "frame": "space:house-2389",
+   "design": "2389"
+  },
+  {
+   "rooms": [
+    "438"
+   ],
+   "key": "mume:15661896",
+   "frame": "space:house-438",
+   "design": "438"
+  },
+  {
+   "rooms": [
+    "4750"
+   ],
+   "key": "mume:1594453",
+   "frame": "space:house-4750",
+   "design": "4750"
+  },
+  {
+   "rooms": [
+    "7360"
+   ],
+   "key": "mume:6537452",
+   "frame": "space:house-7360",
+   "design": "7360"
+  },
+  {
+   "rooms": [
+    "8558"
+   ],
+   "key": "mume:953",
+   "frame": "space:an-old-mountain-hut",
+   "design": "8558"
   }
  ],
  "outsides": {
   "space:a-small-farmhouse": "650-649",
+  "space:an-old-mountain-hut": "8558",
+  "space:house-103449": "103449",
   "space:house-10960": "10960",
+  "space:house-10991": "10991",
+  "space:house-11030": "11030",
+  "space:house-112678": "112678",
+  "space:house-11289": "11289",
+  "space:house-113070": "113070",
   "space:house-113072": "113072",
+  "space:house-113080": "113080",
+  "space:house-11331": "11331",
+  "space:house-11360": "11360",
+  "space:house-113683": "113683",
+  "space:house-113693": "113693",
   "space:house-113698": "113698",
   "space:house-113702": "113702",
   "space:house-11394": "11394",
+  "space:house-11404": "11404",
+  "space:house-1152": "1152",
+  "space:house-117262": "117262",
+  "space:house-11935": "11935",
+  "space:house-119768": "119768",
+  "space:house-120206": "120206",
+  "space:house-12035": "12035",
   "space:house-126": "126",
+  "space:house-13125": "13125",
+  "space:house-13150": "13150",
+  "space:house-13880": "13880",
+  "space:house-1389": "1389",
   "space:house-1390": "1390",
+  "space:house-14358": "14358",
   "space:house-16852": "16852",
   "space:house-18769": "18769",
-  "space:house-5514": "5514"
+  "space:house-2044": "2044",
+  "space:house-2389": "2389",
+  "space:house-438": "438",
+  "space:house-4750": "4750",
+  "space:house-5514": "5514",
+  "space:house-7360": "7360"
  }
 }
