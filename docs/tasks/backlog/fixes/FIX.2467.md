@@ -7,10 +7,10 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 track: "Bugfixing"
-verification: {"scenario": "way-land mouths show textured, lit land outside with no black underside"}
+verification: {"scenario": "Rock texture outside a mountain mouth, no black underside under a water exit"}
 topic_plan: "self"
-fast_check: "way_land_smoke"
-deep_check: "way-land picture views"
+fast_check: "smoke of the outside land"
+deep_check: "quick_gate --landing"
 ---
 
 # FIX.2467 — The land outside a cave's way out has no rock texture and no trees, and black rock shows under the sill at water exits
