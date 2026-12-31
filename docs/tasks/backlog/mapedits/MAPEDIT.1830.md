@@ -16,6 +16,8 @@ verification: {}
 User “So how is sewers work going? Send tasks to the House Kit New and High Worker. High worker is running on high effort.” Earlier wall question relayed on the board ba0cfbff85b6 “Do we have clothing for the walls - it is a sewers after all? New walls? new other features?” User “Use the house kit worker sessions for all implementations. Give it full and strict execution plans, review its work. You are the architect!”
 
 ## Acceptance
+- Show cracks and patchy damp in 93650, mottled mortar in 93834 and seepage in 11639.
+- Preserve all hidden entrances, wall coverage, fixtures and walkable routes.
 
 House Kit New owns only this wall pass. Read the actual room descriptions and the corrected survey in storage/topics/tharbad-30/sewer-walls/census.md. Use current approved House Kit surfaces and details. Follow the ban on adding legacy city or hewn wall kits in board alert cdb8ef7ab0d9. No new use of the old wall kit code, no whole-room generic mould substitution. Confirm exact before values against the retirement work before authoring. Never leave a wall uncovered.
 
