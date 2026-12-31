@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "Each late or repeated answer is told once in the right place"}
+topic_plan: "self"
+fast_check: "command_state_smoke examine_popup_smoke loot_dialog_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2420 — Late or repeated answers after an unclear command are shown in the wrong place or twice
@@ -20,7 +23,8 @@ Constraints: client code only, no bake; the state of a command is the core's (pr
 
 ## Acceptance
 
-- Each of the four cases below behaves as its line says.
+- Each of the four cases of the second review below behaves as its line says, each with a check that was red before.
+- Cases 5 and 6 of the third review are cured the same way, or left with the reason.
 
 ## Validation
 
