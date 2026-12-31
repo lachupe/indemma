@@ -121,17 +121,18 @@ func the_clicks(at: Vector2, what: String) -> void:
 		"the second click of a double %s sends one label, keeps the dialog and examines no more: %s" % [what, link.sent])
 	app.examine_popup.close()
 	link.sent.clear()
+	targets.label_press = CommandPress.of_read("label")
 	await click_at(at)
 	await click_at(at, MOUSE_BUTTON_LEFT, true)
 	check(labels_sent().is_empty(), "a double %s while a label is pending sends no label: %s" % [what, link.sent])
-	targets.label_pending = {}
+	targets.label_press = null
 	app.examine_popup.close()
 	link.sent.clear()
 	await click_at(at)
 	await click_at(at, MOUSE_BUTTON_LEFT, true)
 	var second: PackedStringArray = labels_sent()
 	check(second.size() == 1 and second[0] != first[0], "another double %s gives another word: %s, %s" % [what, first, second])
-	targets.label_pending = {}
+	targets.label_press = null
 	app.examine_popup.close()
 	link.sent.clear()
 	await click_at(at, MOUSE_BUTTON_RIGHT)
@@ -141,7 +142,7 @@ func the_clicks(at: Vector2, what: String) -> void:
 	check(marks.target_ring != null and marks.target_ring.visible, "and the figure wears the target's ring")
 	check(attacks_sent().is_empty(), "no click attacks: %s" % [link.sent])
 	targets.select(selected)
-	targets.label_pending = {}
+	targets.label_press = null
 	quiet.stop()
 	app.examine_popup.close()
 	link.sent.clear()
@@ -149,7 +150,7 @@ func the_clicks(at: Vector2, what: String) -> void:
 
 func press_row_twice(people: RoomList, first: int, between: Array) -> void:
 	app.examine_popup.close()
-	app.combat.targets.label_pending = {}
+	app.combat.targets.label_press = null
 	link.sent.clear()
 	var at: Vector2 = row_point(people, first)
 	await click_at(at)
@@ -158,7 +159,7 @@ func press_row_twice(people: RoomList, first: int, between: Array) -> void:
 	await click_at(at, MOUSE_BUTTON_LEFT, true)
 
 func restore_street(street: Array) -> void:
-	app.combat.targets.label_pending = {}
+	app.combat.targets.label_press = null
 	app.examine_popup.close()
 	link.feed([ProtocolFrames.room_chars_set(street)])
 	await figures_still([ORC, ORC2, KEEPER, GANDALF, BOROMIR], "the street stands as it was")
@@ -435,11 +436,14 @@ func lists_alone() -> void:
 		and drop.has("offer") and verb_of(SubjectVerbs.figure({"name": "Boromir", "type": "ally"}, "boromir", bonds.bond_offers("Boromir", true)), &"abandon").is_empty(),
 		"a player who follows has Abandon, `drop gandalf`, never asked as an item drop; Boromir does not: %s" % [drop])
 	check(bonds.waiting(FollowersState.ABANDON, "Gandalf") == false, "no wait before it is asked")
-	bonds.asked(FollowersState.ABANDON, "Gandalf")
+	var asked: CommandPress = CommandPress.of_read("drop gandalf")
+	bonds.asked(FollowersState.ABANDON, "Gandalf", asked)
 	check(bonds.waiting(FollowersState.ABANDON, "Gandalf"), "asked, it waits")
 	bonds.take_bonds({"players": []})
+	check(bonds.waiting(FollowersState.ABANDON, "Gandalf"), "the name leaving the players is not its answer")
+	asked.reply({"status": "done"})
 	check(not bonds.waiting(FollowersState.ABANDON, "Gandalf") and bonds.bond_offers("Gandalf", true).size() == 2,
-		"its wait ends when the name leaves the players: %s" % [bonds.bond_offers("Gandalf", true).size()])
+		"its own answer ends the wait: %s" % [bonds.bond_offers("Gandalf", true).size()])
 	var watched: Array[Dictionary] = SubjectVerbs.figure({"name": "Gandalf", "type": "ally"}, "gandalf", state.bond_offers("Gandalf", true))
 	watched = SubjectVerbs.figure({"name": "Gandalf", "type": "ally"}, "gandalf", state.bond_offers("Gandalf", true), false)
 	check(read(watched) == PackedStringArray(["(Examine)", "(Tell)", "(Whois)", "(Say)", "(Nod)", "(Follow Gandalf)", "(Stop following)", "(Protect Gandalf)", "(Group)", "(Track)"]),
@@ -554,7 +558,6 @@ func in_the_game() -> void:
 	var people: RoomList = info.people_list
 	var things: RoomList = info.things_list
 	var chars: RoomChars = app.room_chars
-	var friends: FriendRules = app.session_controller.friends
 	var actions: ActionModel = app.session_controller.actions
 	var console: ConsolePanel = app.console
 	card = app.thing_card
@@ -768,6 +771,7 @@ func in_the_game() -> void:
 	check(gandalf_menu == gandalf, "and the menu on him the same: %s" % [gandalf_menu])
 	print("the right-click menu on a group member: %d lines with its headings and Go to this room" % app.room_context.item_count)
 	link.sent.clear()
+	PackageRouter.of(link).session = SessionState.of({"role": "driving", "upstream": "connected", "game": "playing", "commandState": 1})
 	press_dialog("Protect Gandalf")
 	check(link.sent == ["protect gandalf"] and actions._last_press.get("action") == &"protect", "the menu's Protect sends `protect gandalf`, once the model was asked: %s" % [link.sent])
 	app.room_context.hide()

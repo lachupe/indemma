@@ -40,8 +40,7 @@ static func command(bar: TargetBar, args: String) -> void:
 	elif word == WORST:
 		bar.press_save()
 	else:
-		var member: int = bar.group.member_called(word) if bar.group != null else 0
-		bar.request_rescue(word, member if member != 0 else -1, TargetBar.rescue_about())
+		bar.request_rescue(word, TargetBar.rescue_about())
 
 static func chars_of(hud: Hud) -> RoomChars:
 	if hud == null or hud.target == null or hud.target.targets == null:

@@ -124,7 +124,7 @@ func run() -> void:
 		"description": "A lean wolf, black from nose to tail. Its eyes follow you.\nIt is in good health.",
 		"sources": imported_file()["mobs"]["black wolf"]["sources"]}
 	var all: String = texts(HoverCard.describe(wolf, entry, {}, "Fighting you"))
-	check(all == "\n".join(["A black wolf", "Fighting you", "Resting", "Flags: aggressive, hidden", "Level 6 · animal",
+	check(all == "\n".join(["A black wolf", "Fighting you", "Resting", "Flags: aggressive", "Level 6 · animal",
 		"OB good · DB fair · PB none", "Alignment: Neutral", "Attacks: NORM", "Defences: NORM ANI", "Known for: bash",
 		"Hunts in packs!", "Gnaw", "Good moves, poor defence", "A lean wolf, black from nose to tail.",
 		"Met in 2 rooms, first on 2026-09-24", "Written down in a players' mob list, MUME wiki"]),
@@ -134,7 +134,7 @@ func run() -> void:
 	check(developer_lines.ends_with("Written down in mobs.yml, MUME wiki") and not all.contains("mobs.yml"),
 		"a source's file name with Developer on only: %s" % developer_lines.get_slice("\n", developer_lines.count("\n")))
 	var hidden_words: String = texts(HoverCard.describe(wolf, entry, {}, "", false))
-	check(hidden_words == "\n".join(["A black wolf", "Resting", "Flags: aggressive, hidden", "A lean wolf, black from nose to tail.",
+	check(hidden_words == "\n".join(["A black wolf", "Resting", "Flags: aggressive", "A lean wolf, black from nose to tail.",
 		"Met in 2 rooms, first on 2026-09-24"]), "in Discovery mode what players wrote down is left out: %s" % hidden_words.c_escape())
 	var bare: String = texts(HoverCard.describe({"id": 2, "name": "a shy vole", "type": "npc"}, {"met": true, "rooms": ["mume:1"],
 		"first_seen": "2026-10-01"}, {}))

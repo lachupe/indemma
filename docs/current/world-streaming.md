@@ -140,6 +140,13 @@ loaded but unused. Either way the rooms stay flat.
   (`LocalSpaceRoot.fit_lid()`), whichever frame the window shows when it is built (FIX.1490).
 - **The rooms retiring**, freed while the frame's stream slice lasts.
 
+**Everything drawn again** (`reload_visuals()`: a profile taken, Discovery switched, one of its options or a graphics
+setting changed) lets the rooms, lids and spaces' roots go and fills the window as an arrival does: the spaces wait in
+`spaces_waiting` too, except the one the body stands in or before. The house plans (`BuildingIndex.configure()`) are worked
+out again only where the map, its layout, land, sides or edges changed (`stands_on()`); what is discovered changes only the
+doorsteps (`renew_approaches()`). The tables this throws away (the minimap's cells, the prepared wall facts) are cleared on a
+worker by their owners (`Minimap.invalidate()`, `WallColumns.forget_all()`), PERF.215.
+
 A step (`refresh(id)`) builds the room stepped into at once and nothing else in that frame. `stream()` in
 `_process()` does the rest under `FrameBudget` (PERF.88, ADR 0313). Every streaming owner takes from one slice a frame,
 `FrameBudget.stream_slice()`: the preset's target held time (`DrawReach.STREAM_TARGET_USEC`: 12 ms on the laptop

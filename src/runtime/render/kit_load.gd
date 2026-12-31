@@ -467,6 +467,14 @@ static func late(path: String, call: Callable) -> void:
 		_s.late_since[resolved] = Time.get_ticks_msec()
 	_s.late[resolved].append(call)
 
+static func late_for(holder: Object, path: String, call: Callable) -> void:
+	late(path, KitLoad._to_holder.bind(holder.get_instance_id(), call))
+
+static func _to_holder(real: Resource, id: int, call: Callable) -> void:
+	var holder: Object = instance_from_id(id)
+	if holder != null and call.is_valid():
+		call.call(holder, real)
+
 static func instance(path: String, parent: Node, dress: Callable = Callable()) -> Node:
 	var packed: PackedScene = scene(path)
 	if packed == null:
@@ -476,11 +484,11 @@ static func instance(path: String, parent: Node, dress: Callable = Callable()) -
 	if dress.is_valid():
 		dress.call(made)
 	if is_stand_in(packed):
-		late(path, KitLoad._swap_in.bind(made, dress))
+		late_for(made, path, KitLoad._swap_in.bind(dress))
 	return made
 
-static func _swap_in(real: Resource, standing: Node, dress: Callable) -> void:
-	if not is_instance_valid(standing) or not real is PackedScene:
+static func _swap_in(standing: Node, real: Resource, dress: Callable) -> void:
+	if not real is PackedScene:
 		return
 	var parent: Node = standing.get_parent()
 	if parent == null:
@@ -513,9 +521,7 @@ static func into(target: Object, property: StringName, path: String) -> void:
 		return
 	target.set(property, _placeholder())
 	note_stand_in(path)
-	late(path, func(real: Resource) -> void:
-		if is_instance_valid(target):
-			target.set(property, real))
+	late_for(target, path, func(held: Object, real: Resource) -> void: held.set(property, real))
 
 static func _auto_poll() -> void:
 	var budget: FrameBudget = FrameBudget.shared()

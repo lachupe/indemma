@@ -49,7 +49,7 @@ func _init() -> void:
 	title = shell.title_label
 	refresh_button = shell.refresh_button
 	close_button = shell.close_button
-	shell.set_refresh_state("Rebuild group list", true, false, true)
+	shell.set_refresh_state("Rebuild group list", true, true)
 	shell.refresh_requested.connect(refresh)
 	shell.close_requested.connect(close)
 	shell.reset_position_requested.connect(_on_reset_position)
