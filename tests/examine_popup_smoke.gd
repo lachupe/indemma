@@ -454,6 +454,7 @@ func run() -> void:
 	consider.pressed.emit()
 	mud(PROMPT, true)
 	mud(PROMPT, true)
+	mud(PROMPT, true)
 	popup.close()
 	check(popup.consider_line.text == "Consider: …" and not popup.up(), "(closed while waiting)")
 
