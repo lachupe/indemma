@@ -80,6 +80,15 @@ func verge_clearance() -> void:
 			check(not StreetDressing.in_lane(lane, Vector2.ZERO, at, radius * units[axis], units), "Trunk clears the lane in physical metres")
 		check(TreeStand.verge_points(lane, Vector2.ZERO, units, side, 3.0).is_empty(), "A tree too broad for the verge keeps its regular slot")
 
+func ribs_shaded_softly(ribs: Mesh) -> void:
+	var least := 1.0
+	var most := 0.0
+	for normal: Vector3 in GpuReadback.arrays(ribs, 0)[Mesh.ARRAY_NORMAL] as PackedVector3Array:
+		least = minf(least, normal.dot(Vector3.FORWARD))
+		most = maxf(most, normal.dot(Vector3.FORWARD))
+	check(least > 0.85, "No face of a carved line is lit as if it stood away from its wall: %.2f" % least)
+	check(least < 0.99, "and its two faces are still told apart: %.2f to %.2f" % [least, most])
+
 func havens_fronts() -> void:
 	var map := MapCatalogue.new()
 	var layout := map.layout
@@ -103,6 +112,7 @@ func havens_fronts() -> void:
 	check(HavensCarving.profile(window, layout, rooms).is_empty(), "An altered opening cannot inherit full-width relief")
 	var pick := HavensCarving.variant("lane", false)
 	check(pick != HavensCarving.variant("lane", true), "Mirrored bays vary the carving")
+	ribs_shaded_softly(HavensCarving.new().well_window())
 	for choice: int in range(HavensCarving.PATINA.size()):
 		var gate := kit.carving_of("gate", choice, 1.0)
 		var lantern := kit.carving_of("bay-lantern", choice, 1.0)

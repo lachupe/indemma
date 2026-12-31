@@ -1,4 +1,4 @@
-TOOL_OWN_STATE=" vulkan warm_up_stamp.json warm_up_stamp_note.json start_record.json "
+TOOL_OWN_STATE=" vulkan warm_up_stamp.json warm_up_stamp_note.json start_record.json still-saving "
 
 tool_user_view() {
   local player="$1" own="$2"
@@ -6,6 +6,9 @@ tool_user_view() {
   (
     flock 9
     find "$own" -ignore_readdir_race -maxdepth 1 -xtype l -delete
+    for name in $TOOL_OWN_STATE; do
+      [[ ! -L "$own/$name" ]] || rm "$own/$name"
+    done
     for entry in "$player"/* "$player"/.[!.]*; do
       name="${entry##*/}"
       [[ -e "$entry" && "$TOOL_OWN_STATE" != *" $name "* ]] || continue

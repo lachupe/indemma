@@ -214,6 +214,24 @@ func others(map: MapCatalogue, benches: int) -> Dictionary:
 	view.free()
 	return found
 
+func check_places_strewn_in_pieces_are_those_strewn_at_once() -> void:
+	var half: float = Grid.SIZE / 2
+	var square := Rect2(-half, -half, Grid.SIZE, Grid.SIZE)
+	var lanes: Array[Vector3] = [Vector3(-half, 0.0, 0.0)]
+	for field: CaveRoomField in [null, pocket_field(5.5)] as Array[CaveRoomField]:
+		for foot: float in [0.15, 0.4, 0.9]:
+			var area: ActiveArea = ActiveArea.inside(square, lanes)
+			area.indoor = false
+			var whole: StrewnPlaces = StrewnPlaces.over(field, area, foot, 7)
+			whole.strip.rect = whole.strip.whole
+			var at_once: Array = StrewnPlaces.hash_order(PiecePlacer.place(whole.strip, whole.clear, whole.row, whole.evenly, whole.salt), whole.salt + StrewnPlaces.TURN_SALT)
+			var pieces: StrewnPlaces = StrewnPlaces.over(field, area, foot, 7)
+			var turns: int = 1
+			while not pieces.run(0):
+				turns += 1
+			check(turns > 1 and not at_once.is_empty() and pieces.poses == at_once,
+				"Places strewn in %d pieces are the %d strewn at once, in their order: %d (footprint %.2f)" % [turns, at_once.size(), pieces.poses.size(), foot])
+
 func run() -> void:
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
 	check_hand_amount_word()
@@ -303,4 +321,5 @@ func run() -> void:
 	check_the_further_pieces_of_a_room_stand_beside_its_ways()
 	check_a_stated_number_takes_nothing_from_the_room()
 	check_cave_pocket_and_fates()
+	check_places_strewn_in_pieces_are_those_strewn_at_once()
 	end_test(1 if failed else 0)

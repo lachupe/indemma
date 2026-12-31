@@ -8,6 +8,7 @@ const PlayPacing = preload("res://src/runtime/core/play_pacing.gd")
 
 const SLICE_FLOOR_USEC: int = 4000
 const SLICE_CAP_USEC: int = 12000
+const AT_ONCE: int = 9223372036854775807
 const BASE_WEIGHT: int = 8
 const LONG_FRAME_USEC: int = 25000
 const LONG_FRAME_SLACK_USEC: int = 8000

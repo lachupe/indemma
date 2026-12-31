@@ -1,6 +1,7 @@
 #include "heap_trim.h"
 #include "line_engine_node.h"
 #include "mumecore_godot_node.h"
+#include "window_hide.h"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>
@@ -15,6 +16,7 @@ static void initialize_mumecore_godot(ModuleInitializationLevel level) {
 	ClassDB::register_class<MumeCoreGodot>();
 	ClassDB::register_class<LineEngineNode>();
 	ClassDB::register_class<HeapTrim>();
+	ClassDB::register_class<WindowHide>();
 }
 
 static void uninitialize_mumecore_godot(ModuleInitializationLevel level) {
