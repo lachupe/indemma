@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "The four map tests pass on main's bake or their cause is named"}
 topic_plan: "self"
 fast_check: "way_object_rows_smoke tower_found_doors_smoke hidden_way_other_room_smoke dwarven_hall_smoke"
 deep_check: "landing gate"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/map-reds-1231"
+worktree: "mume3d-bf-words"
+stage_note: "W8"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-words", "branch": "fix/map-reds-1231", "started": "2026-12-31T00:53:51Z"}
 ---
 
 # FIX.2450 — Four map tests red on main after the bake of 30 Dec: a way face without an owner (101335 south), walls round a tower's doorways, two hidden ways with a bare doorway (119251 east, 17342 south), fruit on the jewel tree
