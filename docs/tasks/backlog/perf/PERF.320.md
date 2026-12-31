@@ -6,7 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The window is gone within 0.3 s of the close request and the saves are whole"}
+topic_plan: "self"
+fast_check: "closing_panel_smoke, unseen_window_smoke, pipeline_cache_smoke"
+deep_check: "landing gate and a timed quit in a real window"
 ---
 
 # PERF.320 — The window closes at once when you quit; the saving finishes behind it
