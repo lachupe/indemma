@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 requests: ["6a1281a524c1567bb1f23b9cced423ab"]
+review: {"reviewer": "aed84b773c8389efd", "model": "opus", "day": "2026-12-31", "sha": "ec892500406c", "verdict": "land", "check": ["test_edges_doors.py", "test_edges_door_look.py", "covered_side_leaf_smoke"], "remaining": "stand-in rows for both leaves before landing; run covered_side_leaf_smoke; bake edges; then find and look at 13337 west, 9220 east, 11555 east", "source": "<storage>/topics/town-reports-1231/REVIEW-doors.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # FIX.2478 — Exercise Yard 3856: the door is a small dark leaf standing loose in a wide opening
@@ -50,3 +51,15 @@ Blockers / unverified: <explicit, or none>
 ## Request, the user in the game, 2026-12-31
 
 3856: "Thats a very strange door". Pictures: keep/finds/request-pictures/REQUEST_ID.webp for each request id above; camera and room context in keep/finds/remote/records.
+
+## Independent review 2026-12-31 · ec892500406c · aed84b773c8389efd
+
+- reviewer: aed84b773c8389efd
+- model: opus
+- day: 2026-12-31
+- sha: ec892500406c
+- verdict: land
+- check: test_edges_doors.py, test_edges_door_look.py, covered_side_leaf_smoke
+- remaining: stand-in rows for both leaves before landing; run covered_side_leaf_smoke; bake edges; then find and look at 13337 west, 9220 east, 11555 east
+- source: <storage>/topics/town-reports-1231/REVIEW-doors.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
