@@ -179,20 +179,36 @@ release="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["rele
 if [[ " ${wanted[*]} " == *" linux "* ]]; then
 cat > "$out/play.sh" <<'PLAY'
 #!/usr/bin/env bash
-# Starts this Indemma release. The game may ask to start once more (exit 75) after choosing a renderer.
+# Starts this Indemma release. The game may ask to start again: once after choosing a renderer (exit 75), and after
+# waiting for the last game to finish saving (exit 76).
 # Extra Godot options go first, e.g. ./play.sh --rendering-method forward_plus; game options after --.
 cd "$(dirname "$0")"
 # No core dump: a crash closes the window at once; the backtrace stays in the log. INDEMMA_CORE_DUMPS=1 keeps the system's.
 [[ ${INDEMMA_CORE_DUMPS:-0} == 1 ]] || ulimit -c 0
 export INDEMMA_RELAUNCH_CODE=75
+export INDEMMA_AFTER_SAVE_CODE=76
 for argument in "$@"; do
   case "$argument" in --rendering-method|--rendering-method=*) export INDEMMA_RENDERER_PINNED=1 ;; esac
 done
-code=0
-./indemma.x86_64 "$@" || code=$?
-(( code == 75 )) || exit "$code"
-echo "play.sh: starting again with the renderer the game chose" >&2
-INDEMMA_RESTARTED=1 exec ./indemma.x86_64 "$@"
+saves=0
+waited=0
+switched=0
+while :; do
+  began=$SECONDS
+  code=0
+  INDEMMA_AFTER_SAVES=$saves INDEMMA_SAVE_WAITED_S=$waited ./indemma.x86_64 "$@" || code=$?
+  waited=$(( waited + SECONDS - began ))
+  if (( code == 76 && saves < 2 )); then
+    saves=$(( saves + 1 ))
+    echo "play.sh: the last game has finished saving; starting again" >&2
+  elif (( code == 75 && switched == 0 )); then
+    switched=1
+    export INDEMMA_RESTARTED=1
+    echo "play.sh: starting again with the renderer the game chose" >&2
+  else
+    exit "$code"
+  fi
+done
 PLAY
 chmod +x "$out/play.sh"
 cat > "$out/launcher.sh" <<'LAUNCH'

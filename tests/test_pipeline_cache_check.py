@@ -8,6 +8,7 @@ import tempfile
 import threading
 import time
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import pipeline_cache_check as check  # noqa: E402
@@ -190,7 +191,7 @@ class PipelineCacheCheckTest(unittest.TestCase):
 
             def beat(at: float) -> None:
                 with open(mark, "w") as file:
-                    json.dump({"schema": 1, "pid": os.getpid(), "beat": at}, file)
+                    json.dump({"beat": at}, file)
 
             beat(time.time() - 60.0)
             self.assertEqual(check.games_saving(vulkan), [], "an old mark holds nobody up, its process alive or not")
@@ -216,12 +217,26 @@ class PipelineCacheCheckTest(unittest.TestCase):
         self.assertGreater(non_game, 0)
         game_body = text[text.find("\nfi\n", non_game):]
         launches = [m.start() for m in re.finditer(r'"\$engine" --path "\$PWD" "\$@"', game_body)]
-        waits = [m.start() for m in re.finditer(r"(?m)^wait_pipeline_cache$", game_body)]
-        self.assertEqual(len(launches), 2)
-        self.assertEqual(len(waits), 2)
+        waits = [m.start() for m in re.finditer(r"(?m)^ +INDEMMA_SAVE_WAITED_S=\$waited wait_pipeline_cache$", game_body)]
+        self.assertEqual(len(launches), 1)
+        self.assertEqual(len(waits), 1)
+        self.assertLess(game_body.index("while :; do"), waits[0])
         self.assertLess(waits[0], launches[0])
-        self.assertLess(launches[0], waits[1])
-        self.assertLess(waits[1], launches[1])
+
+    def test_the_mark_is_the_games(self) -> None:
+        source = os.path.join(os.path.dirname(__file__), "..", "src/runtime/core/saving_mark.gd")
+        with open(source) as file:
+            consts = dict(re.findall(r"(?m)^const (\w+): \w+ = (.+)$", file.read()))
+        self.assertEqual(json.loads(consts["DIR"]), "user://" + check.SAVING_FOLDER)
+        self.assertEqual(float(consts["FRESH_S"]), check.SAVING_FRESH_S)
+        self.assertEqual(float(consts["WAIT_MOST_S"]), check.SAVING_WAIT_MOST_S)
+        self.assertEqual(json.loads(consts["WORDS"]), check.SAVING_WORDS)
+        self.assertEqual(json.loads(consts["WAITED_ENV"]), check.SAVING_WAITED_ENV)
+
+    def test_waits_do_not_add_up(self) -> None:
+        for waited, left in (("", 150.0), ("0", 150.0), ("100", 50.0), ("400", 0.0), ("-5", 150.0)):
+            with unittest.mock.patch.dict(os.environ, {check.SAVING_WAITED_ENV: waited}):
+                self.assertEqual(check.wait_left_s(), left, waited)
 
 
 if __name__ == "__main__":

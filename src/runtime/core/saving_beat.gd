@@ -6,12 +6,14 @@ const PAUSE_USEC: int = 5000
 
 var path: String = ""
 
+var _most_ms: int = 0
 var _lock: Mutex = Mutex.new()
 var _running: bool = true
 var _thread: Thread = null
 
 
-func _init(dir: String = SavingMark.DIR) -> void:
+func _init(dir: String = SavingMark.DIR, most_s: float = Watchdog.QUIT_MOST_S) -> void:
+	_most_ms = int(most_s * 1000.0)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
 	path = dir.path_join("%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()])
 	SavingMark.write(path, Time.get_unix_time_from_system())
@@ -38,8 +40,9 @@ func _going() -> bool:
 
 
 func _renew() -> void:
-	var at: int = Time.get_ticks_msec()
-	while _going():
+	var began: int = Time.get_ticks_msec()
+	var at: int = began
+	while _going() and Time.get_ticks_msec() - began < _most_ms:
 		WorkerPause.usec(PAUSE_USEC)
 		if Time.get_ticks_msec() - at < BEAT_MS:
 			continue

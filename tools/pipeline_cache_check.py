@@ -36,6 +36,9 @@ WAIT_MOST_MS = 30000
 STILL_MS = 500
 SAVING_FRESH_S = 6.0
 SAVING_WAIT_MOST_S = 150.0
+SAVING_FOLDER = "still-saving"
+SAVING_WAITED_ENV = "INDEMMA_SAVE_WAITED_S"
+SAVING_WORDS = "The last game is still saving. This one starts as soon as it is done."
 POLL_S = 0.02
 
 
@@ -193,7 +196,7 @@ def cache_files(paths: list[str]) -> list[str]:
 
 
 def games_saving(folder: str) -> list[str]:
-    marks = os.path.join(os.path.dirname(os.path.normpath(folder)), "still-saving")
+    marks = os.path.join(os.path.dirname(os.path.normpath(folder)), SAVING_FOLDER)
     found: list[str] = []
     try:
         names = sorted(os.listdir(marks))
@@ -211,6 +214,14 @@ def games_saving(folder: str) -> list[str]:
         if abs(time.time() - beat) <= SAVING_FRESH_S:
             found.append(path)
     return found
+
+
+def wait_left_s() -> float:
+    try:
+        waited = float(os.environ.get(SAVING_WAITED_ENV, "0"))
+    except ValueError:
+        waited = 0.0
+    return max(0.0, SAVING_WAIT_MOST_S - max(0.0, waited))
 
 
 def wait_for_games(folder: str, most_s: float = SAVING_WAIT_MOST_S, poll_s: float = 0.2) -> bool:
@@ -231,8 +242,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.wait:
         for target in args.paths:
             if games_saving(target):
-                print("The last game is still saving. This one starts as soon as it is done.", file=sys.stderr, flush=True)
-                wait_for_games(target)
+                print(SAVING_WORDS, file=sys.stderr, flush=True)
+                wait_for_games(target, wait_left_s())
         writing = [path for target in args.paths for path in being_written(target)]
         if not writing:
             return 0

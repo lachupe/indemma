@@ -384,6 +384,14 @@ func waits_for_the_last_game(install: String) -> void:
 	await await_until(func() -> bool: return not starts.is_empty(), 5.0, "the start after the save")
 	check_eq(starts, [false] as Array[bool], "the game starts once, after the last one is done")
 	check_eq(shown.run.step, LauncherRun.Step.STARTING, "and the launcher says that it starts")
+	check_eq(OS.get_environment(SavingMark.WAITED_ENV), "0", "a wait that ended is not held against the game's own")
+	var stuck: SavingBeat = SavingBeat.new(marks)
+	shown.run.saving_most_s = 1.2
+	check(not shown.run.play(), "Play waits for a save that does not end")
+	await await_until(func() -> bool: return starts.size() == 2, 10.0, "the start after the longest wait")
+	check(OS.get_environment(SavingMark.WAITED_ENV).to_int() >= 2, "the game is told how long the launcher waited")
+	stuck.finish()
+	OS.unset_environment(SavingMark.WAITED_ENV)
 	shown.queue_free()
 
 

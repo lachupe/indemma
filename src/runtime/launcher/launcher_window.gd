@@ -100,7 +100,7 @@ func _ready() -> void:
 	if auto_start:
 		if run.start_from_app(handed_over(command_line())):
 			return
-		wipe_from_command_line(command_line())
+		await wipe_from_command_line(command_line())
 		run.check()
 
 
@@ -127,7 +127,7 @@ func wipe_from_command_line(args: PackedStringArray) -> bool:
 	var wipe: LauncherWipe = LauncherWipe.for_release(run.root, game_too)
 	for path: String in wipe.targets():
 		print("launcher: wiping %s" % path)
-	_wiped(wipe, wipe.wipe())
+	await wipe_when_saved(wipe)
 	for line: String in run.installer.said.slice(-1):
 		print("launcher: " + line)
 	return true
@@ -346,7 +346,7 @@ func step_text() -> String:
 		LauncherRun.Step.RESTARTING:
 			return "The launcher was updated; starting it again…"
 		LauncherRun.Step.SAVING:
-			return "The last game is still saving. This one starts as soon as it is done."
+			return run.saving_words
 		LauncherRun.Step.STARTING:
 			return "Starting the game…"
 		LauncherRun.Step.FAILED:
@@ -888,10 +888,14 @@ func list_reset() -> void:
 
 
 func reset() -> void:
-	if run.checking:
+	if run.checking or run.step == LauncherRun.Step.SAVING:
 		return
-	var wipe: LauncherWipe = LauncherWipe.for_release(run.root, reset_game_box.button_pressed)
-	_wiped(wipe, wipe.wipe())
+	await wipe_when_saved(LauncherWipe.for_release(run.root, reset_game_box.button_pressed))
+
+
+func wipe_when_saved(wipe: LauncherWipe) -> void:
+	var why: String = await run.wait_to_change(true)
+	_wiped(wipe, wipe.wipe() if why.is_empty() else PackedStringArray([why]))
 
 
 func _wiped(wipe: LauncherWipe, failed: PackedStringArray) -> void:

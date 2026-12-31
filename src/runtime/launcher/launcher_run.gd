@@ -1,37 +1,6 @@
 class_name LauncherRun
 extends RefCounted
 
-# The launcher's steps (FEAT.424), apart from its window so that tests/launcher_run_smoke.gd drives them headless:
-#
-#   CHECKING    the remote manifests are read and the plan made (LauncherInstaller)
-#   FETCHING    file N of M is downloading; bytes so far of the plan's total (the growing part is measured live)
-#   VERIFYING   a file's sha256 is being checked (`verifying_file`)
-#   RETRYING    a download broke, or a host did not answer while nothing whole is installed: one automatic try more
-#               after `retry_after_s`, then FAILED waits for a click (no endless retry: a player who is offline sees it
-#               at once)
-#   SWITCHING   every file arrived and checked; the verified files are switched in
-#   AVAILABLE   "Update automatically" is off and the (signed) remote release has files to download: Update fetches
-#               them (update()), Play starts the installed release; nothing is downloaded without that click
-#   READY       the release is installed: Play starts the game. Also when the update server cannot be reached (no DNS,
-#               no connection, no answer within LauncherHttpSource.ANSWER_MS, a server error; not a 404 delta) and a
-#               whole install is there: `offline`, the installed release starts, nothing fetched or switched, no
-#               automatic retry (the user, 2026-12-01: "the launcher should start without updates server being
-#               available!"); check() again is one click ("Check again")
-#   RESTARTING  the engine or the launcher itself changed: the new launcher is started and this one quits
-#   STARTING    the game was started (in the install folder, as its working directory) and the launcher quits
-#   FAILED      the install did not go through (`problem` says why): Retry; and Offline start when a whole earlier
-#               install is there (`can_start_offline`): a download broke (also when the retry then found the remote
-#               gone), a sum or signature was refused. `offline` with nothing installed: the remote unreachable
-#
-# While the release before the last switch is kept (.previous/, until the game started on the new one), Go back
-# switches to it (installer.previous_release(), go_back()); the newer release is then held back until another is
-# published.
-#
-# The game is the installed engine's executable, which loads the code pack named as itself (as play.sh runs it); its
-# renderer is chosen as it is today (the graphics check is a later slice). The launcher is the same executable under
-# the launcher pack's name (launcher.x86_64 loads launcher.pck: release templates refuse --main-pack), on the
-# Compatibility renderer. Starting a process and quitting are Callables, so a test stubs them.
-
 enum Step { CHECKING, FETCHING, VERIFYING, RETRYING, SWITCHING, AVAILABLE, READY, RESTARTING, SAVING, STARTING, FAILED }
 
 ## Set in the launcher it restarts, so that a second restart in a row is never asked (READY instead).
@@ -44,6 +13,9 @@ const SETTINGS: String = "launcher-settings.cfg"
 const MACOS_PLATFORM: String = "macos.universal"
 
 const SAVING_POLL_S: float = 0.2
+const SAVING_GONE_MS: int = 5000
+const SAVING_FIRST: String = "The last game is still saving. This goes on as soon as it is done."
+const SAVING_LONG: String = "the last game is still saving: try again in a moment"
 
 signal changed
 
@@ -98,6 +70,8 @@ var unclean: Dictionary = {}
 var pipeline_cache_dir: String = QuitExit.PIPELINE_CACHE_DIR
 var saving_dir: String = SavingMark.DIR
 var saving_most_s: float = SavingMark.WAIT_MOST_S
+var saving_words: String = SavingMark.WORDS
+var save_waited_s: float = 0.0
 
 
 func _init(install_root: String, run_platform: String = this_platform(), on_windows: bool = OS.has_feature("windows")) -> void:
@@ -109,6 +83,7 @@ func _init(install_root: String, run_platform: String = this_platform(), on_wind
 	installer.downloading.connect(_on_downloading)
 	installer.switching.connect(_on_switching)
 	installer.verifying.connect(_on_verifying)
+	installer.before_switch = saved_first.bind(false)
 	automatic = read_automatic(root)
 
 
@@ -244,9 +219,11 @@ func _ready_offline(why: String) -> void:
 
 
 func go_back() -> void:
-	if checking:
+	if checking or step == Step.SAVING:
 		return
-	var back: String = installer.go_back()
+	var back: String = await wait_to_change(false)
+	if back.is_empty():
+		back = installer.go_back()
 	if not back.is_empty():
 		_fail(back)
 		return
@@ -342,22 +319,60 @@ func play() -> bool:
 	if SavingMark.saving(saving_dir) > 0:
 		_play_when_saved()
 		return false
+	save_waited_s = 0.0
 	return _play_now()
 
 
 func _play_when_saved() -> void:
 	var before: Step = step
 	_go(Step.SAVING)
-	var until: int = Time.get_ticks_msec() + int(saving_most_s * 1000.0)
-	while SavingMark.saving(saving_dir) > 0 and Time.get_ticks_msec() < until:
-		await _wait(SAVING_POLL_S)
+	await _save_ends(true)
 	if step != Step.SAVING:
 		return
 	_go(before)
 	_play_now()
 
 
+func wait_to_change(any_game: bool) -> String:
+	checking = true
+	var why: String = await saved_first(any_game)
+	checking = false
+	return why
+
+
+func saved_first(any_game: bool) -> String:
+	if not _held_by_save(any_game):
+		save_waited_s = 0.0
+		return ""
+	var before: Step = step
+	saving_words = SAVING_FIRST
+	_go(Step.SAVING)
+	var done: bool = await _save_ends(any_game)
+	var until: int = Time.get_ticks_msec() + SAVING_GONE_MS
+	while done and not installer.game_running().is_empty() and Time.get_ticks_msec() < until:
+		await _wait(SAVING_POLL_S)
+	saving_words = SavingMark.WORDS
+	_go(before)
+	return "" if done else SAVING_LONG
+
+
+func _held_by_save(any_game: bool) -> bool:
+	return SavingMark.saving(saving_dir) > 0 and (any_game or not installer.game_running().is_empty())
+
+
+func _save_ends(any_game: bool) -> bool:
+	var began: int = Time.get_ticks_msec()
+	var most_ms: int = int(maxf(0.0, saving_most_s - save_waited_s) * 1000.0)
+	while _held_by_save(any_game) and Time.get_ticks_msec() - began < most_ms:
+		await _wait(SAVING_POLL_S)
+	var done: bool = not _held_by_save(any_game)
+	save_waited_s = 0.0 if done else save_waited_s + (Time.get_ticks_msec() - began) / 1000.0
+	return done
+
+
 func _play_now() -> bool:
+	OS.unset_environment(SavingMark.WAITED_ENV)
+	SavingMark.add_waited(save_waited_s)
 	OS.unset_environment(RESTARTED_ENV)
 	OS.unset_environment(LauncherGraphics.PREVIEW_ENV)
 	OS.unset_environment(LauncherGraphics.AUTO_SKIP)

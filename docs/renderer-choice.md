@@ -65,6 +65,11 @@ As designed, with these choices:
   `write()` (read back), `decide()`, `restart()`, `choose()` for the menu, `build_menu()` and `check_at_start(host,
   settings)`. `map_explorer.gd` only calls it: one call after the settings load (true = restarting, no load), the
   `renderer` key in `saved_settings()`, one menu line (the coordinator asked to keep logic out of that file).
+- **A start that waited for the last game's save** (PERF.320) starts again too, and that is no renderer switch: it
+  leaves with `INDEMMA_AFTER_SAVE_CODE` (76), never with 75, so run.sh and play.sh set no `INDEMMA_RESTARTED`, name no
+  renderer and keep `rendering_method`. Both scripts start again at most twice after a save and once for a renderer, in
+  any order. A script that sets only `INDEMMA_RELAUNCH_CODE` (an older play.sh) knows no 76: the game then restarts
+  through the engine with `--after-save=N`, and a renderer switch still due goes the same way.
 - **A pin equal to the file.** `running == configured` does not catch `--rendering-method forward_plus` when the file
   also says Forward+ and Mobile is wanted. `pinned()` looks for `--rendering-method` in `/proc/self/cmdline` (main.cpp
   consumes it from `OS.get_cmdline_args()`) and run.sh exports `INDEMMA_RENDERER_PINNED=1`: a pinned start never

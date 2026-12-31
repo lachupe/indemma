@@ -4,7 +4,8 @@ extends RefCounted
 const ARGUMENT: String = "--after-save="
 const RESTARTS_MOST: int = 2
 const POLL_MS: int = 200
-const WORDS: String = "The last game is still saving. This one starts as soon as it is done."
+const CODE_ENV: String = "INDEMMA_AFTER_SAVE_CODE"
+const COUNT_ENV: String = "INDEMMA_AFTER_SAVES"
 
 
 static func needed(dir: String = SavingMark.DIR) -> bool:
@@ -18,13 +19,15 @@ static func needed(dir: String = SavingMark.DIR) -> bool:
 static func restarts(host: Node) -> bool:
 	var mode: Node.ProcessMode = host.process_mode
 	host.process_mode = Node.PROCESS_MODE_DISABLED
-	print("Indemma: " + WORDS)
-	var notice: CanvasLayer = RendererChoice.show_notice(host, WORDS)
+	print("Indemma: " + SavingMark.WORDS)
+	var notice: CanvasLayer = RendererChoice.show_notice(host, SavingMark.WORDS)
+	var began: int = Time.get_ticks_msec()
 	var done: bool = await saved(host.get_tree())
-	var before: int = times(OS.get_cmdline_user_args())
-	if done and may_restart(before, OS.get_environment(RendererChoice.RELAUNCH_ENV).is_valid_int(), RendererChoice.restarted()):
+	SavingMark.add_waited((Time.get_ticks_msec() - began) / 1000.0)
+	var before: int = maxi(times(OS.get_cmdline_user_args()), OS.get_environment(COUNT_ENV).to_int())
+	if done and before < RESTARTS_MOST:
 		keep_caches(QuitExit.PIPELINE_CACHE_DIR, true)
-		RendererChoice.restart(host.get_tree(), ARGUMENT + str(before + 1))
+		start_again(host.get_tree(), before)
 		return true
 	if not done:
 		print("Indemma: the last game has not finished saving; this one starts now.")
@@ -33,7 +36,7 @@ static func restarts(host: Node) -> bool:
 	return false
 
 
-static func saved(tree: SceneTree, dir: String = SavingMark.DIR, most_s: float = SavingMark.WAIT_MOST_S) -> bool:
+static func saved(tree: SceneTree, dir: String = SavingMark.DIR, most_s: float = SavingMark.wait_left_s()) -> bool:
 	var until: int = Time.get_ticks_msec() + int(most_s * 1000.0)
 	var look_at: int = 0
 	while Time.get_ticks_msec() < until:
@@ -53,8 +56,13 @@ static func times(user: PackedStringArray) -> int:
 	return most
 
 
-static func may_restart(before: int, by_script: bool, restarted: bool) -> bool:
-	return before < RESTARTS_MOST and not (by_script and restarted)
+static func start_again(tree: SceneTree, before: int) -> void:
+	var code: String = OS.get_environment(CODE_ENV)
+	if code.is_valid_int():
+		tree.quit(int(code))
+		return
+	OS.unset_environment(RendererChoice.RELAUNCH_ENV)
+	RendererChoice.restart(tree, ARGUMENT + str(before + 1))
 
 
 static func keep_caches(dir: String, kept: bool) -> void:

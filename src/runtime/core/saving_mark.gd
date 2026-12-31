@@ -2,13 +2,14 @@ class_name SavingMark
 extends RefCounted
 
 const DIR: String = "user://still-saving"
-const SCHEMA: int = 1
 const FRESH_S: float = 6.0
 const WAIT_MOST_S: float = 150.0
+const WAITED_ENV: String = "INDEMMA_SAVE_WAITED_S"
+const WORDS: String = "The last game is still saving. This one starts as soon as it is done."
 
 
 static func write(at: String, beat: float) -> bool:
-	return IoQueue.write_replace(at, JsonFile.text({"schema": SCHEMA, "pid": OS.get_process_id(), "beat": beat}, JsonFile.Style.TAB), false)
+	return IoQueue.write_replace(at, JsonFile.text({"beat": beat}, JsonFile.Style.TAB), false)
 
 
 static func fresh(marker: Dictionary, now: float) -> bool:
@@ -34,3 +35,15 @@ static func sweep(dir: String = DIR, now: float = Time.get_unix_time_from_system
 		var at: String = dir.path_join(file_name)
 		if not fresh(TypedRead.dict_of(JsonFile.read_quiet(at)), now):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(at))
+
+
+static func waited_s() -> float:
+	return maxf(0.0, OS.get_environment(WAITED_ENV).to_float())
+
+
+static func wait_left_s(most_s: float = WAIT_MOST_S) -> float:
+	return maxf(0.0, most_s - waited_s())
+
+
+static func add_waited(seconds: float) -> void:
+	OS.set_environment(WAITED_ENV, str(ceili(waited_s() + maxf(0.0, seconds))))

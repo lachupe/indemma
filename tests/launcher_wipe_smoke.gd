@@ -18,6 +18,7 @@ func run() -> void:
 	keeps_its_own_open_files(install, user, outside)
 	refused_while_the_game_runs(install, user)
 	await from_the_command_line(install)
+	await waits_for_the_last_save(install, user, outside)
 	print("launcher_wipe_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
 
@@ -111,7 +112,7 @@ func from_the_command_line(install: String) -> void:
 	check(not shown.run.automatic, "the fake install's launcher has \"Update automatically\" off")
 	root.add_child(shown)
 	await settle()
-	check(not shown.wipe_from_command_line(PackedStringArray(["--verbose"])), "no flag, no wipe")
+	check(not await shown.wipe_from_command_line(PackedStringArray(["--verbose"])), "no flag, no wipe")
 	check(FileAccess.file_exists(install.path_join(LauncherRun.SETTINGS)), "no flag, the settings stay")
 	shown.reset_game_box.button_pressed = true
 	shown.list_reset()
@@ -121,6 +122,38 @@ func from_the_command_line(install: String) -> void:
 	shown.reset_game_box.button_pressed = false
 	shown.list_reset()
 	check(not shown.reset_list.text.contains(install.path_join("indemma.pck")), "without the box, the packs are kept")
+	shown.queue_free()
+	await settle()
+
+
+func waits_for_the_last_save(install: String, user: String, outside: String) -> void:
+	make_install(install)
+	make_user(user, outside)
+	var marks: String = test_path("launcher-wipe-saving")
+	var scene: PackedScene = load(WINDOW)
+	var shown: LauncherWindow = scene.instantiate()
+	shown.auto_start = false
+	shown.run = LauncherRun.new(install, PLATFORM, false)
+	shown.run.saving_dir = marks
+	root.add_child(shown)
+	await settle()
+	var last: SavingBeat = SavingBeat.new(marks)
+	shown.wipe_when_saved(LauncherWipe.new(install, user, false))
+	check_eq(shown.run.step, LauncherRun.Step.SAVING, "a wipe waits for the last game's save")
+	check("goes on" in shown.step_text(), "and the launcher says so")
+	check(FileAccess.file_exists(install.path_join(LauncherRun.SETTINGS)), "nothing is deleted while it saves")
+	check(not shown.run.play(), "Play does nothing meanwhile")
+	last.finish()
+	await await_until(func() -> bool: return not shown.run.checking, 10.0, "the wipe after the save")
+	check(not FileAccess.file_exists(install.path_join(LauncherRun.SETTINGS)), "then the wipe goes through")
+	check(shown.run.step != LauncherRun.Step.SAVING, "and the wait is over")
+	make_install(install)
+	var stuck: SavingBeat = SavingBeat.new(marks)
+	shown.run.saving_most_s = 0.3
+	await shown.wipe_when_saved(LauncherWipe.new(install, user, false))
+	check(FileAccess.file_exists(install.path_join(LauncherRun.SETTINGS)), "a save that does not end refuses the wipe")
+	check(LauncherRun.SAVING_LONG in shown.run.installer.said[-1], "and the launcher says why")
+	stuck.finish()
 	shown.queue_free()
 	await settle()
 
