@@ -58,6 +58,7 @@ var deck_front: Dictionary = {}
 var roof_walk: RoofWalk = null:
 	set(value):
 		roof_walk = value
+		remove_meta(DrawnGround.WET_FLOOR)
 		if value == null:
 			remove_meta(DrawnGround.WALKED_FLOOR)
 		else:
@@ -246,6 +247,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	surfaced = catalogue.layout.ground.surfaced(id)
 	if roof_walk == null and FrameLandFile.beach_floor(catalogue.layout, id):
 		set_meta(DrawnGround.WALKED_FLOOR, DrawnGround.beach_height.bind(catalogue.layout, id))
+		set_meta(DrawnGround.WET_FLOOR, DrawnGround.beach_wet.bind(catalogue.layout, id))
 	if surfaced:
 		Placement.keep_land(self, catalogue.layout)
 	sky = BakedRooms.look_sky(catalogue, id)
