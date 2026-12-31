@@ -2130,13 +2130,16 @@ def gap_covers(faces, answers, gaps):
     for f, face in faces.items():
         info = gaps.get("%s:%s|" % (face.get("room", ""), face.get("dir", "")))
         own = answers[f].get("cover") or {}
-        if face.get("unseen") or not info or (answers[f]["wall"] != "none" and own.get("of") != "course"):
+        rocks = answers[f]["wall"] != "none" and own == {"of": "leaf", "word": "rocks"}
+        if face.get("unseen") or not info or rocks or own.get("of") in ("shell", "ring"):
             continue
         if concealing(faces) and abs(info["off_middle"]) > 0.05:
             unfit.append("%s:%s: the ring's gap is %.2f off the way's window" % (face.get("room"), face.get("dir"), info["off_middle"]))
             continue
+        window = face.get("window") or {}
+        bay = {f: dict(own, width=window["width"], height=window["height"])} if own.get("of") == "kit" else {}
         run = {f: {"cover": None}}
-        ring_covers(faces, run, {f: info}, {})
+        ring_covers(faces, run, {f: info}, bay)
         cover = run[f]["cover"]
         if not cover:
             continue
