@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Combat"
+verification: {"test": "The fog line is read as a dodge with a target and no actor"}
+topic_plan: "self"
+fast_check: "TestCombatLines"
+deep_check: "combat_smoke"
 ---
 
 # FIX.2487 — Combat: 'A torrent of murky fog surrounds X as he steps just out of reach' is not read
