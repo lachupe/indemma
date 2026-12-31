@@ -26,7 +26,7 @@ lost (19,540 frames and 59 long-frame lines). The sorted list of all 105 open ti
 
 ### Handed over on 30 and 31 Dec 2026
 
-Runtime code only, no bake. The tickets stay open. On main since 92e33e9391: all rows. PERF.270 (the start's step "Room floors") is in work.
+Runtime code only, no bake. The tickets stay open. On main since 92e33e9391: all rows but those marked "waits". The two for PERF.270 (the start) are handed over.
 
 | Branch | Ticket | Measured without a picture, on the rented machine |
 |---|---|---|
@@ -41,6 +41,8 @@ Runtime code only, no bake. The tickets stay open. On main since 92e33e9391: all
 | `perf/205-figure-ahead-1230` | PERF.205 | the figure in the equipment window: longest stall 82 to 267 ms to 7 to 11 |
 | `feat/run-report-telemetry-1230` | FEAT.921 | the performance report also sends the frame records |
 | `perf/315-surround-ways-1231` | PERF.315 | another way out in sight: the old surroundings stand meanwhile; main thread in Bree 28 to 0.3 ms, worker 1.26 to 0.29 s |
+| `perf/270-wall-facts-1231` (waits) | PERF.270 | the start's step "Room floors": about 80 to 60 s headless; wall facts take four threads |
+| `perf/270-first-view-1231` (waits) | PERF.270 | the first view's long frame: 3.5 to about 1 s headless; it no longer goes through the whole map |
 
 PERF.159 has its proof (a cold start with the enhanced atmosphere, no engine error); closing it waits for the user.
 Next: single rooms built whole in a frame (PERF.300), what is left of the building ahead (PERF.206), PERF.245.
