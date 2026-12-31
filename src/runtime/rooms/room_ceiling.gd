@@ -149,7 +149,9 @@ static func refresh_columns(view: MapRoomView, catalogue: MapCatalogue, overlay:
 	node.set_meta("ceiling_plan", plan)
 
 static func height_over(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, point: Vector3, column: bool = false) -> float:
-	var plan: Dictionary = plan_for(view, catalogue, overlay)
+	return height_in(view, plan_for(view, catalogue, overlay), point, column)
+
+static func height_in(view: MapRoomView, plan: Dictionary, point: Vector3, column: bool = false) -> float:
 	var own: Vector3 = Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0) * point
 	var height: float = float(plan["edge"])
 	if not bool(plan.get("unseen", false)):

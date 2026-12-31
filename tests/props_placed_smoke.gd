@@ -140,7 +140,7 @@ func check_floating_grid() -> void:
 	view.surfaced = true
 	map.layout.places.local[view.id] = Vector3i.ZERO
 	RoomArea.keep(view, ActiveArea.outdoor(Vector3.ZERO, []))
-	var grid := PropSlots.FloatingGrid.new(view, map)
+	var grid := FloatingGrid.new(view, map)
 	var radius := 0.65
 	var spec := {"place": "corner", "footprint": radius}
 	var sides: Array[Dictionary] = []

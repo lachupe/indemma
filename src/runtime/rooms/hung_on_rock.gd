@@ -22,10 +22,6 @@ static func _hangs(spec: Variant) -> bool:
 		return (spec as Dictionary).has("hang") or (spec as Dictionary).values().any(_hangs)
 	return spec is Array and (spec as Array).any(_hangs)
 
-static func hang_all(group: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
-	for holder: Node in group.get_children():
-		hang(holder as Node3D, room, catalogue)
-
 static func note(holder: Node3D, slot: Dictionary) -> void:
 	if slot.has("off_wall") and not slot.has("fresco") and not slot.has("wall_art"):
 		holder.set_meta(AGAINST, true)

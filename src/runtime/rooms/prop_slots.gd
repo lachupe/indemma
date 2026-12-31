@@ -101,25 +101,18 @@ static func spaced_from(id: String, catalogue: MapCatalogue, overlay: MapOverlay
 	if layout == null:
 		return result
 	var reach: float = float(spec.get("spacing", 0.0)) - float(spec.get("footprint", 0.5)) - MARGIN
-	var frame: StringName = layout.frame_of(id)
-	var cell: Vector3i = layout.cell_of(id)
 	var centre: Vector2 = layout.centre_of(id)
-	var seen: Dictionary = {}
-	for dx: int in [-1, 0, 1]:
-		for dy: int in [-1, 0, 1]:
-			for other: Variant in layout.rooms_at(frame, cell + Vector3i(dx, dy, 0)):
-				var neighbour: String = str(other)
-				if seen.has(neighbour) or neighbour == id or not neighbour.is_valid_int() or int(neighbour) >= int(id) \
-						or not layout.ground.same_band(id, neighbour) or layout.frame_of(neighbour) != frame:
-					continue
-				seen[neighbour] = true
-				var offset: Vector2 = (layout.centre_of(neighbour) - centre) * Grid.SIZE
-				for spot: Vector2 in spaced_spots(neighbour, catalogue, overlay, kind, memo):
-					result.append(Vector3(offset.x + spot.x, -offset.y + spot.y, reach))
+	for neighbour: String in SpacedProps.neighbours(layout, id):
+		var offset: Vector2 = (layout.centre_of(neighbour) - centre) * Grid.SIZE
+		for spot: Vector2 in spaced_spots(neighbour, catalogue, overlay, kind, memo):
+			result.append(Vector3(offset.x + spot.x, -offset.y + spot.y, reach))
 	return result
 
+static func spaced_key(id: String, kind: String) -> String:
+	return "%s:%s" % [kind, id]
+
 static func spaced_spots(id: String, catalogue: MapCatalogue, overlay: MapOverlay, kind: String, memo: Dictionary) -> Array[Vector2]:
-	var memo_key: String = "%s:%s" % [kind, id]
+	var memo_key: String = spaced_key(id, kind)
 	if memo.has(memo_key):
 		return memo[memo_key]
 	var result: Array[Vector2] = []
@@ -941,66 +934,12 @@ const FLOAT_LEVEL_MOST: float = 0.02
 const FLOAT_RIM: Array[Vector2] = [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(0.707, 0.707),
 	Vector2(0.707, -0.707), Vector2(-0.707, 0.707), Vector2(-0.707, -0.707)]
 
-class FloatingGrid:
-	extends RefCounted
-
-	var room: MapRoomView
-	var catalogue: MapCatalogue
-	var frame: StringName
-	var placed: Transform3D
-	var world: GroundHeight
-	var lands: FrameLandFile
-	var body_id: int
-	var origin: Vector2
-	var level: float
-	var sampled := {}
-	var wet: Array[Dictionary] = []
-	var group := PackedInt32Array()
-	var parted: Dictionary = {}
-
-	func _init(view: MapRoomView, map: MapCatalogue) -> void:
-		room = view
-		catalogue = map
-		var layout: MapLayout = map.layout
-		frame = layout.frame_of(view.id)
-		if frame == MapLayout.WORLD and view.surfaced:
-			world = layout.ground
-			placed = RectIndex.room_transform(layout, view.id)
-		elif frame != MapLayout.WORLD and FrameLandFile.sheet_room(layout, view.id):
-			lands = FrameLandFile.of(layout.catalogue())
-			placed = RectIndex.room_transform(layout, view.id, frame)
-			var middle: Vector2 = layout.rect_of(view.id).get_center()
-			var body := lands.body_at(frame, middle)
-			origin = middle + Vector2(0.5, 0.5)
-			body_id = int(body["id"])
-			level = float(body["level"]) - placed.origin.y
-
-	func wet_at(point: Vector3) -> bool:
-		if world != null:
-			var surface := world.land.surface
-			if surface != null and group.is_empty():
-				group = WaterSheet.groups(surface.water_levels.size() - 1, surface.water_steps)
-				parted = WaterSheet.apart(surface.water_steps)
-			var at: Vector3 = placed * point
-			return WaterQuads.drawn_depth(world, at.x, at.z, group, parted) > 0.0
-		if lands != null:
-			var across: Vector3 = placed.basis * point
-			return lands.wet_at(frame, origin + Vector2(across.x, -across.z) / Grid.SIZE, body_id)
-		return PropLand.on_water(room, catalogue, {"position": point})
-
 static func floating_slot(grid: FloatingGrid, sides: Array[Dictionary], spec: Dictionary, taken: Array[Vector3],
 		rng: RandomNumberGenerator, toward: String, pinned: Array) -> Dictionary:
 	if not pinned.is_empty():
 		return float_on_water(grid, spec, pinned_slot(pinned))
 	var radius: float = float(spec.get("footprint", 0.5))
-	if grid.sampled.is_empty() or grid.sampled != spec:
-		grid.wet.clear()
-		for candidate: Dictionary in gap_slots(radius):
-			var found := float_on_water(grid, spec, candidate)
-			if not found.is_empty():
-				grid.wet.append(found)
-		if grid.world != null or grid.lands != null:
-			grid.sampled = spec.duplicate()
+	grid.sample(spec, PropLaying.AT_ONCE)
 	if grid.wet.is_empty():
 		return {}
 	var wet: Array[Dictionary] = grid.wet.duplicate()
