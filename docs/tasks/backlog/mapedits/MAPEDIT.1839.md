@@ -41,3 +41,7 @@ House Kit New owns only these cells. Recheck the study against landed main a293b
 
 Compare every listed cell and adjoining approach before and after. Keep collapse props within 3 m of blocked ends and fixtures outside movement lanes. Check clearance with a group, both cameras, discovery states, overhead and lower floors. No marks indicating concealed ways. Return precise owned rows, inverse, measurements, tests and commit for architect review. Record any unmet target explicitly. No standalone bake. Verify on the next matching shared bake.
 Capture rooms: 95746, 102444, 93648, 93833
+
+## Note 2026-12-31
+
+Waits on model: prop:tharbad-empty-torch-socket Meshy replacement for the procedural socket in 93648. Use existing textured occupied sconce in 93833 if it fits. Check finish and alignment in both cameras. Follow-up only, do not reopen shared bake.
