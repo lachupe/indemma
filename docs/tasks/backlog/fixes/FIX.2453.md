@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "tests/test_side_compose.py"
 deep_check: "in-memory side plan old against new over all rooms; next planned bake"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/words-b-1231"
 worktree: "mume3d-bf-2377"
-stage_note: "W5: for the bake after 31 Dec 13:00"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/words-b-1231", "started": "2026-12-31T03:14:38Z"}
 ---
 
