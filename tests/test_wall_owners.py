@@ -387,6 +387,20 @@ class Ratchet(unittest.TestCase):
             self.assertEqual([side for side, why in record[part].items() if not why.strip()], [], part)
         self.assertEqual(set(record["kept"]) & set(record["kept_past_house"]), set())
 
+    def test_a_side_kept_for_a_reason_stands_in_no_list_of_known_faults(self):
+        with open(RECORD, encoding="utf-8") as handle:
+            record = json.load(handle)
+        known = {side for sides in record["sides"].values() for side in sides}
+        for part in ("kept", "kept_past_house", "kept_stepped"):
+            self.assertEqual(sorted(known & set(record[part])), [], part)
+
+    def test_no_wall_the_record_keeps_past_its_house_may_lose_its_house(self):
+        with open(RECORD, encoding="utf-8") as handle:
+            record = json.load(handle)
+        kept = sorted(record["kept_past_house"])
+        self.assertEqual(house_walls_census.joined({"too_long": kept}, record), {})
+        self.assertEqual(house_walls_census.joined({"no_owner": kept}, record), {"no_owner": kept})
+
     @unittest.skipUnless(os.path.exists(os.path.join(WORLD, "side_pieces.bin")), "no baked world here")
     def test_no_side_joins_the_walls_without_a_fitting_owner(self):
         with open(RECORD, encoding="utf-8") as handle:
