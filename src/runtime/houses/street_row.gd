@@ -4,6 +4,7 @@ extends RefCounted
 const ROWS := "res://data/house_kit/street_rows.json"
 const PLANS := "res://data/house_kit/street_row_houses.json"
 const NAME_META: StringName = &"street_row"
+const COUNT_META: StringName = &"street_row_pieces"
 const SIDES_META: StringName = &"street_row_sides"
 const NEAR: float = 0.01
 const FOOT: float = 0.3
@@ -143,6 +144,7 @@ static func join(node: Node3D, edge: String, local: int, tile: Vector4i, catalog
 	node.add_child(holder)
 	var centre := Vector3(middle.x - tile.z * SidePieces.TILE, floor_y - tile.y * Grid.LEVEL_HEIGHT, tile.w * SidePieces.TILE - middle.y)
 	var count := stand(holder, name, centre, true)
+	node.set_meta(COUNT_META, int(node.get_meta(COUNT_META, 0)) + count)
 	return Vector2i(count, count)
 
 

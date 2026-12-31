@@ -946,7 +946,9 @@ which `street_plot` never allows. Each side is owned as far as a house of the ro
 `StreetRow` (`src/runtime/houses/street_row.gd`) draws the houses of `data/house_kit/street_row_houses.json` once, in place of the baked
 walls of all its sides, whichever of them is laid first; a lot that is taken, wet, uneven or no longer filled by its sides leaves the baked
 walls as they are, with a warning. The houses are written by `python3 -m tools.house_lab.street_rows`, and the town's miniature reads the
-same footprint and houses. `python3 -m bake.tools.house_walls_census --list too_long` lists the sides of a
+same footprint and houses. The front defaults to south. East and west fronts run along the north axis, with spans measured
+south to north from the lot centre. A house belongs to the tile containing its midpoint. Split a row at tile lines so that each
+tile has a face to draw its houses from, as at Well Passage. `python3 -m bake.tools.house_walls_census --list too_long` lists the sides of a
 baked world; the census also counts the built sides under the open sky outside every place, as a report and not in the ratchet. `tests/house_walls_ratchet.json` names the sides that stood wrong when it was written; a side may leave it and none
 may join; its `kept` lists the walls without an owner in the data that stay, and `kept_past_house` those that stay past their house; neither excuses a wall that steps along its house, only `kept_stepped` does; each side with its own
 reason (the room texts, or a decision of a town check). A side without an owner is a finding, never opened by rule. Fences, rails, garden walls and earth banks do not count.

@@ -786,6 +786,9 @@ func release(tile: Vector4i) -> void:
 	node.queue_free()
 
 func uncount(part: Node) -> void:
+	var row_pieces := int(part.get_meta(StreetRow.COUNT_META, 0))
+	instances -= row_pieces
+	layers -= row_pieces
 	for child: Node in part.find_children("*", "MultiMeshInstance3D", true, false):
 		var layer := child as MultiMeshInstance3D
 		if layer != null:

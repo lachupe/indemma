@@ -64,11 +64,17 @@ func well_passage_spans_two_tiles() -> void:
 		var tile := Vector4i(0, 0, 10, north)
 		var node := Node3D.new()
 		root.add_child(node)
-		StreetRow.join(node, "1670:east|", 0, tile, map)
-		StreetRow.join(node, "rest:north/1642#0" if north == -23 else "rest:south/1669#0", 1, tile, map)
+		var made := StreetRow.join(node, "1670:east|", 0, tile, map)
+		made += StreetRow.join(node, "rest:north/1642#0" if north == -23 else "rest:south/1669#0", 1, tile, map)
 		var held := StreetRow.standing_in(node, "well_passage")
 		var expected := "RowHouse_lodging" if north == -23 else "RowHouse_atelier"
 		check(held != null and held.get_child_count() == 1 and str(held.get_child(0).name) == expected, "only %s stands in this tile" % expected)
+		var sides := SideDraw.new()
+		sides.instances = made.x
+		sides.layers = made.y
+		sides.uncount(node)
+		check(made.x > 0 and sides.instances == 0 and sides.layers == 0, "unloading removes the row from both counts")
+		sides.free()
 		node.free()
 
 func the_building_shows_while_any_side_does() -> void:
