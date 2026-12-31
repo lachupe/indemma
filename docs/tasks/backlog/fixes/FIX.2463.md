@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit"
 ---
 
 # FIX.2463 — House walls stepping down Rivendell's garden path belong to no house
