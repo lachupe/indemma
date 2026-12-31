@@ -990,6 +990,32 @@ class StatedCoast(Rules, unittest.TestCase):
     def test_the_water_rules_hold(self):
         self.assertEqual({k: v for k, v in fl.water_faults(self.land, self.rows).items() if v}, {})
 
+    def test_a_beach_room_is_sand_with_a_curved_waterline_and_no_slab_edge(self):
+        rows = dict(self.rows, **{"210": row(4, 0, 0, -0.35, terrain="WATER", water="lake")})
+        coast = fc.on_lattice(dict(self.COAST, beaches=[{"at": [3, 0], "reason": "r"}]))
+        land = fl.make_all(dict(self.table, frames={"f": {"rooms": rows}}), self.facts, coasts={"f": coast})["f"]
+        self.assertEqual(land.beaches, ("200",))
+        px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
+        gx, gy = np.meshgrid(px, py)
+        x0, y0, x1, y1 = fl.lattice_rect(rows["200"])
+        room = (gx > x0) & (gx < x1) & (gy > y0) & (gy < y1)
+        shape = (fl.PER, fl.PER)
+        wet = (land.water > 0)[room].reshape(shape)
+        sand = (land.cover == fl.cover_codecs.LAYERS.index("sand")) & (land.water == 0)
+        self.assertTrue(np.isin(land.kind[room], (fl.OPEN, fl.WATER)).all())
+        self.assertTrue((sand | (land.water > 0))[room].all())
+        self.assertTrue((sand & ~room).any())
+        depth = wet.sum(0)
+        self.assertGreater(depth[2:6].min(), depth[[0, -1]].max())
+        self.assertFalse(wet[:fl.PER // 2 + 1, 1:-1].any())
+        heights = np.where(land.water > 0, np.nan, land.height)
+        near = room | (np.hypot(gx - (x0 + x1) / 2, gy - (y0 + y1) / 2) < 0.6)
+        self.assertLess(np.nanmax(np.abs(np.diff(heights, axis=0))[near[1:]]), fl.FACE_DROP)
+        self.assertLess(np.nanmax(np.abs(np.diff(heights, axis=1))[near[:, 1:]]), fl.FACE_DROP)
+        self.assertFalse({key: found for key, found in fl.water_faults(land, rows).items() if found})
+        _, back = fl.decode(fl.encode({"f": land}))
+        self.assertEqual(back["f"].beaches, land.beaches)
+
     def test_no_coast_past_the_rooms_runs_straight_on_a_cell_line(self):
         for sea, inside in ((self.sea, self.inside), (self.sea.T, self.inside.T)):
             for k in range(fl.PER, sea.shape[0], fl.PER):
@@ -1069,6 +1095,12 @@ class CoastFile(unittest.TestCase):
                 self.read(coast)
         with self.assertRaises(ValueError):
             self.read({"gulf": gulf}, reason="")
+
+    def test_a_beach_under_no_room_or_without_its_reason_is_refused(self):
+        with self.assertRaises(ValueError):
+            fc.beach_rooms({"beaches": [{"at": [5.5, 0.5]}]}, {"1": (0.0, 0.0, 1.0, 1.0)})
+        with self.assertRaises(ValueError):
+            self.read({"gulf": [[0, 0, 1], [1, 0, 1]], "beaches": [{"at": [0, 0]}]})
 
     def test_a_stream_under_no_room_is_refused(self):
         with self.assertRaises(ValueError):

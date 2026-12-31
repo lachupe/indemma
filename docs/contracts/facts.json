@@ -11767,7 +11767,7 @@
   },
   {
    "id": "frame.coast",
-   "sees": "where the sea, the shore, the cliffs, the rocks in the water and the streams of a space lie whose coast a hand states (the Grey Havens): land is the default, the sea stands in the stated gulf, before a waterfront's water side and under the decks that touch them, never where only the world's sea mask says it; a pond stands at its rooms' own floor behind a bank over the sea; a space without a stated coast keeps the sea of its own rooms and fronts (`frame.water_body`)",
+   "sees": "where the sea, the shore, the cliffs, the rocks in the water and the streams of a space lie whose coast a hand states (the Grey Havens): land is the default, the sea stands in the stated gulf, before a waterfront's water side and under the decks that touch them, never where only the world's sea mask says it; a pond stands at its rooms' own floor behind a bank over the sea; a room the hand states as a beach has its floor as sand on the land, the water coming in over it in a curve, and no plate of its own; a space without a stated coast keeps the sea of its own rooms and fronts (`frame.water_body`)",
    "stage": "1 the hand",
    "owner": "bake/side_pieces/frame_coast.py",
    "record": "data/overlays/frame_sides_hand.json#spaces",
@@ -11775,7 +11775,8 @@
     "bake/side_pieces/frame_land.py:make_all",
     "bake/side_pieces/frame_land.py:coast_sea",
     "bake/side_pieces/frame_land.py:finish_coast",
-    "bake/side_pieces/frame_land.py:lay_streams"
+    "bake/side_pieces/frame_land.py:lay_streams",
+    "bake/side_pieces/frame_land.py:make"
    ],
    "mirrors": [],
    "forbid": [

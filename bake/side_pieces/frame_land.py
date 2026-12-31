@@ -67,7 +67,8 @@ floor, sky, terrain, water kind by the words and the world's water the room open
 frame_land.bin (the bake's world pack; the client's src/runtime/world/frame_land.gd reads it, step C):
   b"Z" + zstd(raw) (b"D" + zlib(raw) where zstd is missing); raw = b"FLND" + u32 header length + the header (json, utf-8) + the points
   header {"schema", "what", "per", "level_height", "face_drop", "bed", "kinds", "families", "record", "shell_reach",
-          "frames": {frame id: {"west", "north", "wide", "deep", "offset", "count", "base", "storeys": [lowest, highest], "spans" (the bridges a fosse runs on under), "shell" (true in a
+          "frames": {frame id: {"west", "north", "wide", "deep", "offset", "count", "base", "storeys": [lowest, highest], "spans" (the bridges a fosse runs on under),
+                                "beaches" (the dry rooms whose floor this land is, frame_coast.lay_beach()), "shell" (true in a
                                 frame the cave shell draws), "bodies": [{"id", "level", "storey", "kind", "kind_by", "rooms", "opens"}]}},
           "shells": {frame id: {"west", "north", "wide", "deep", "count", "storeys": {storey: offset}}}}: every shell frame, the shell's
           rock (shell_plane(), shell_rock() by the storey's rooms) for each storey the frame has rooms on, as bits (numpy packbits, the
@@ -141,6 +142,7 @@ class Land:
     slope = None
     hillside = None
     trees = None
+    beaches = ()
 
     def __init__(self, west, north, wide, deep, height, kind, face, water, base, bodies, storeys, storey, shell=False, cover=None, dug=None, spans=(), hill=None):
         self.cover, self.dug, self.spans, self.hill = cover, dug, tuple(spans), hill
@@ -584,6 +586,9 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     frame_course.lay(plan, dry_sides, described, rows, rects, tops, facts, parted, frame_course.Field(order, owner, px, py, kind, water, height, OPEN, WATER))
     lay_decks(described, footing, body_of, rows, rects, facts, owner, order, water, height, plan.over)
     lay_bridge_dikes(footing, body_of, rows, rects, facts, owner, order, water, height, tops)
+    beaches = frame_coast.beach_rooms(coast, rects)
+    levels = {body["id"]: (body["level"], body["kind"] == "sea") for body in described}
+    sands = [frame_coast.lay_beach(rects[rid], tops[rid] + surface_rank.offset("frame_land"), levels, px, py, (OPEN, WATER), kind, water, height) for rid in beaches]
     caves = np.any(list(storey_rock(rows, rects, shell, order, px, py).values()), axis=0) if town_courses and shell else np.zeros(shape, bool)
     filled = [grounded for grounded in (course_ground(course, rows, order, footing, rects, spreads, owner, water, kind, height, source, px, py, caves, ways)
                                         for course in town_courses) if grounded is not None]
@@ -602,6 +607,8 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     cover = layers[source]
     for here, terrain in grounds:
         cover[here] = ground_layer(terrain)
+    for sand in sands:
+        cover[sand] = cover_codecs.LAYERS.index("sand")
     for laid, _ in filled:
         cover_ground(cover, laid, px, py)
     if dug is not None:
@@ -616,6 +623,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     land = Land(west, north, wide, deep, height.astype(np.float32), kind, fam, water, round(base, 3), described, storeys,
                 storey_plane(source, order, rows, storeys[0]), bool(shell), cover, dug, [rid for rid in (works or {}).get("spans", ()) if rid in rects],
                 cliffs if cliffs.any() else None)
+    land.beaches = tuple(beaches)
     if slope is not None:
         land.slope, land.hillside = slope, hill.stated()
         land.storey[slope] = hill.storey
@@ -1590,6 +1598,8 @@ def encode(lands, shells=None, ways=None):
             frames[fid]["shell"] = True
         if land.spans:
             frames[fid]["spans"] = list(land.spans)
+        if land.beaches:
+            frames[fid]["beaches"] = list(land.beaches)
         blobs.append(blob)
         at += len(blob)
     planes = {}
@@ -1636,7 +1646,7 @@ def decode(data, shells=None):
         cover = np.frombuffer(body, np.uint8, count, f["cover_offset"]).reshape(shape) if "cover_offset" in f else None
         lands[fid] = Land(f["west"], f["north"], f["wide"], f["deep"], h, planes[0], planes[1], planes[2], f["base"], f["bodies"], f["storeys"],
                           storey, bool(f.get("shell", False)), cover, None, f.get("spans", ()))
-        lands[fid].trees = f.get("trees")
+        lands[fid].trees, lands[fid].beaches = f.get("trees"), tuple(f.get("beaches", ()))
         if "slope_offset" in f:
             lands[fid].slope = np.frombuffer(body, np.uint8, count, f["slope_offset"]).reshape(shape).astype(bool)
     if shells is not None:

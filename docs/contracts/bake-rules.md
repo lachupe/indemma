@@ -360,7 +360,8 @@ land down, so a room's floor carries it only where a room of a lower storey lies
 **5.26 A stream in a place is a stream, and its bank is the ground beside it.** Water rooms of a town, a wood or another place get a winding
 course with a bed, a level under the floors beside it and a drawn bank, never a full square of water (`frame_course.py`). A pond, a cove or a
 swamp gets a wandering shore the same way and stays still water behind a bank of its own, which the sea does not cross; a flooded hall that
-somebody built keeps its water from wall to wall. A bridge whose words
+somebody built keeps its water from wall to wall. A dry room a hand states as a beach has no floor plate:
+its sand is the place's own land, falls to the water in a curved line and runs out over the ground beside it. A bridge whose words
 ask for a stream has one under its deck. The course ends rounded before dry ground; at a cliff it falls only where lower water lies in reach.
 What stands on a stream's side has its foot on the drawn bank, and past the brink of a storey's drop on the ground below, never in the air.
 Level ground that a wall or a house of a hillside needs wins over the bank, and the bank never falls onto the floor of a room below. A
