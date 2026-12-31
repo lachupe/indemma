@@ -13,10 +13,10 @@ fast_check: "python3 -m unittest tests.test_street_plots tests.test_side_houses_
 deep_check: "bake of the side pieces step, then a look at 11520, 11517 and 11507"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
 stage: "handed-over"
-branch: "fix/walls-tharbad-1231@0f3dc61816"
+branch: "fix/walls-tharbad-1231@eac84605a5"
 worktree: "mume3d-hk-tharbad"
-stage_note: "Town wall added; no gate, no bake and no Godot run by order; Python tests and ruff only"
-assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-tharbad", "branch": "fix/walls-tharbad-1231@0f3dc61816", "started": "2026-12-31T14:17:27Z"}
+stage_note: "Review points 1-6 done; Python tests and ruff only, no gate, no bake, no Godot run by order"
+assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-tharbad", "branch": "fix/walls-tharbad-1231@eac84605a5", "started": "2026-12-31T15:15:02Z"}
 ---
 
 # FIX.2470 — Tharbad: field walls stand before planned houses, and a planned house can vanish without a word
