@@ -2,6 +2,7 @@
 
     python3 -m unittest tests/test_cave_shell_overhead.py
 """
+import itertools
 import os
 import sys
 import unittest
@@ -414,12 +415,10 @@ class Corners(unittest.TestCase):
 
 
 class Vaults(unittest.TestCase):
-    def test_a_look_from_a_tall_cave_over_the_hall_beside_it_ends_on_rock(self):
+    def test_a_look_from_a_cave_over_the_hall_that_lies_below_it_ends_on_rock(self):
         looks, lost = 0, []
-        for x, y in PLACES:
-            cave = room(1, x, y)
-            cave.name, cave.chamber, cave.big = "Vast Cavern", True, True
-            p = place([cave, built(2, x, y + 1, 0.0, 0)])
+        for (x, y), floor in itertools.product(PLACES, (-1.5, -2.5)):
+            p = place([room(1, x, y), built(2, x, y + 1, floor, 0)])
             way(p, 1, "north", 2)
             f = StoreyField(p, 0)
             faces = {name: facing(part) for name, part in mesh.build(f).items()}
@@ -427,17 +426,16 @@ class Vaults(unittest.TestCase):
                 line = J.Side(side, step)
                 for way_at in ways:
                     for along in np.linspace(way_at - 1.0, way_at + 1.0, 9):
-                        roof = float(mesh.lintel_at(f, *line.at(np.array([along]), 1.0), mesh.SEED)[0])
-                        for height in np.arange(mesh.BUILT_CEILING + 0.2, roof - 0.3, 0.3):
-                            for deep in (2.0, 4.0):
-                                ex, ey = line.at(along, deep)
-                                eye = np.array([ex, 1.7, -ey])
-                                tx, ty = line.at(along, 0.0)
-                                to = np.array([tx, height, -ty]) - eye
-                                far = float(np.linalg.norm(to))
-                                looks += 1
-                                if not seen(faces, eye, to / far, far + 0.5):
-                                    lost.append(((x, y), round(float(along), 1), round(float(height), 2), deep))
+                        roof = float(mesh.lintel_at(f, *line.at(np.array([along]), 0.5), mesh.SEED)[0])
+                        for height, deep in itertools.product(np.arange(floor + mesh.BUILT_CEILING + 0.2, roof - 0.2, 0.3), (2.0, 4.0)):
+                            ex, ey = line.at(along, deep)
+                            eye = np.array([ex, 1.7, -ey])
+                            tx, ty = line.at(along, 0.0)
+                            to = np.array([tx, height, -ty]) - eye
+                            far = float(np.linalg.norm(to))
+                            looks += 1
+                            if not seen(faces, eye, to / far, far + 0.5):
+                                lost.append(((x, y), floor, round(float(along), 1), round(float(height), 2), deep))
         self.assertGreater(looks, 0)
         self.assertEqual(lost, [])
 
