@@ -12,36 +12,32 @@ verification: {}
 # FIX.2487 — Combat: 'A torrent of murky fog surrounds X as he steps just out of reach' is not read
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request (the user, 2026-12-31, on evasion gear in combat): "A torrent of murky fog surrounds *X* as he steps just out of reach. ...
+This one too, i guess".
+Outcome: the client shows this as somebody getting out of the way, as it does for a shimmering tunic. Today the parser
+(`CombatLines.cpp` in indemma-libs) does not read the line, so the figure does nothing.
+Constraints: the line names no attacker and no verb. Leave both out, do not guess them.
+Background: [Equipment](../../client-language/equipment.md#gear-that-makes-a-blow-miss), FEAT.913.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The line gives a `dodge` with the one named as `target`, a detail of its own, and no `actor`. He, she and it are all read.
+- The figure dodges and a word says so. Without an attacker nobody swings.
+- The three tunics and keeping at bay read as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+TestCombatLines with the line in its three pronouns; combat_smoke with an event that has no actor.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Two cases in the saved logs, 2026-02-03 and 2026-09-12. In both the logger's bash was pending and no other bash result
+  came, so it looks like a bash avoided. Not proven: two cases only.
+- Unknown: what causes it (a cloak, another item, a skill), and the line the wearer sees.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-31
+Implemented: nothing.
+Next action: add the pattern and its test.
+Blockers / unverified: the source and the wearer's own line. Neither blocks reading this one.

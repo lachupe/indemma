@@ -99,6 +99,10 @@ The opening of a fight can be turned aside too ("tries to engage").
 **Cloaks.** No cloak with this effect is in our item data, and no such line in the saved logs. The user named "new cloaks for hit
 evasion" already on 2026-10-15 (FEAT.38). Missing: a cloak's name and one line of its message.
 
+**Murky fog.** "A torrent of murky fog surrounds X as he steps just out of reach." (the user, 2026-12-31). The client does not read it:
+[FIX.2487](../backlog/fixes/FIX.2487.md). Two cases in the saved logs, both of 2026, both right after the logger's own bash, so it may
+be a bash avoided. What causes it, a cloak perhaps, and the wearer's own line are not known.
+
 **Spears.** A stabbing weapon (`stweapon`) held in ONE hand may strike first at an attacker with a shorter weapon and make the
 first attack fail. The chance goes by reach: weapon length, then height (help stabbing weapons).
 
