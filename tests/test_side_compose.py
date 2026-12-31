@@ -1112,6 +1112,25 @@ class FieldRules(unittest.TestCase):
         self.assertEqual(sc.enclosure_family(ditch_world, way, []), ("bank", "words"))
         self.assertEqual(set(sc.FLAT_OF.values()) & set(sc.MOUND_KINDS), set())
 
+    def test_a_way_out_of_a_town_stands_in_the_towns_edge_and_not_in_a_houses_back(self):
+        closing = {"closure_a": {"kind": "stone"}, "closure_b": {"kind": "stone"}}
+        way = opening("a", "east", "b", "west", **closing)
+
+        def family(stated, name="", text="", walled=None, area="Town"):
+            rooms = {"a": dict(room(0, 0, "CITY", text=text), name=name), "b": room(1, 0, "CITY")}
+            world = pw.make_world(rooms)
+            world.update(plates={}, town_edge=({"a": area}, {"Town": stated}))
+            return sc.enclosure_family(world, way, [], walled)
+
+        house = family("hedge", area="Elsewhere")
+        self.assertEqual(house[0], "front")
+        for stated, (_, kind) in sc.TOWN_EDGE_KINDS.items():
+            self.assertEqual(family(stated), (sc.CATALOGUE[kind][0], "town_edge"), stated)
+            for text in ("A stone wall runs along the lane.", "Battlements rise above the street."):
+                self.assertEqual(family(stated, text=text)[0], "front", (stated, text))
+            self.assertEqual(family(stated, name="A Dark Cave"), house, stated)
+            self.assertEqual(family(stated, walled="lay"), house, stated)
+
     def test_every_side_without_an_exit_carries_a_blocker(self):
         """FIX.546 (the user, 2026-11-17 22:45: "The mounds were used in places where there should be an exit blocked"): a closed side that
         loses its mound gets another blocker, never nothing, whatever the terrain, landform, hill land or step across it."""

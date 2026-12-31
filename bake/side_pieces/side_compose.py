@@ -38,7 +38,7 @@ from bake.ways import way_records
 from bake.land import landform_field, side_ground
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
-from bake.side_pieces import side_fallen, side_frame as fr, side_canopy as cn, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals
+from bake.side_pieces import side_bodies, side_fallen, side_frame as fr, side_canopy as cn, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals
 from bake.planes import front_rules as bf
 from bake.shared import lexicon
 from bake.side_plan.side_hand import FACE_KINDS, MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs
@@ -1156,8 +1156,28 @@ def grassed(kind):
     return side_pieces.SPEC[kind][7] == "tuft"
 
 
-def enclosure_family(world, e, neighbours):
-    """The enclosure family of an opening and what said it: a hand line on either face (above every word, MAPEDIT.1399), words of either room,
+def edge_family(world, e):
+    """The family of the edge the area of either face states (world["town_edge"], TOWN_EDGE_KINDS), "" where none does, where a room of the way
+    names a stone wall or battlements of its own (side_bodies.WALL_WORDS), and in a cave, which no town's edge reaches."""
+    rooms = [(rid, room) for rid, room, _ in faces_of(world, e)]
+    area_of, stated = world.get("town_edge") or ({}, {})
+    for _, room in rooms:
+        if side_bodies.WALL_WORDS["stone"].search((room.get("text") or "").lower()) or word_lists.rx("masonry_rule.CAVE_NAME").search(room.get("name") or ""):
+            return ""
+    kinds = [TOWN_EDGE_KINDS[stated[area_of[rid]]][1] for rid, _ in rooms if stated.get(area_of.get(rid)) in TOWN_EDGE_KINDS]
+    return CATALOGUE[kinds[0]][0] if kinds else ""
+
+
+def enclosure_family(world, e, neighbours, walled=None):
+    """The enclosure family of an opening and what said it (open_family()). Where no word and no hand made it a house's back, the edge the town's
+    area states stands there instead (edge_family()), as on its closed sides (town_courses()); a side the wall kit lays (`walled`) keeps its wall."""
+    family, by = open_family(world, e, neighbours)
+    stated = edge_family(world, e) if family == "front" and by not in ("words", HAND_BY) and walled != "lay" else ""
+    return (stated, "town_edge") if stated else (family, by)
+
+
+def open_family(world, e, neighbours):
+    """The family of an opening from its own two rooms: a hand line on either face (above every word, MAPEDIT.1399), words of either room,
     the closure's kind, the neighbouring closed courses, terrain."""
     hand = hand_of(world.get("hand_sides"), faces_of(world, e))
     if hand and hand[0] in CATALOGUE:
@@ -1334,7 +1354,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
             for k in ends.get((c,) + z, ()):
                 if k != e["key"] and k in sides and "blocker" in sides[k]:
                     neighbours.append(sides[k])
-        family, by = sm.enclosure(world, faces_of(world, e), *enclosure_family(world, e, neighbours), ROCK_WORDS)
+        family, by = sm.enclosure(world, faces_of(world, e), *enclosure_family(world, e, neighbours, walled), ROCK_WORDS)
         hand = hand_of(world.get("hand_sides"), faces_of(world, e)) if by == HAND_BY else None
         drawn_here = (e.get("portal") or {}).get("piece") == side_miniature.SIDE
         if drawn_here and by not in ("words", HAND_BY) and not e.get("door"):
@@ -1353,7 +1373,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
             state = "secret"
         elif "NEED_KEY" in flags:
             state = "locked"
-        if wk == "door" and by in ("terrain", "neighbours"):
+        if wk == "door" and by in ("terrain", "neighbours", "town_edge"):
             etype = "doorway"
         flank, free, unnamed = None, False, False
         if not secret and walled != "lay":
