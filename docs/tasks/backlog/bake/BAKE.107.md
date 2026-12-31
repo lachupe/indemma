@@ -164,3 +164,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: perf/bake-speed-c0
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Note 2026-12-31
+
+Measured on bake1231b (31 December), where nearly every step ran anew: 43 steps, 2,252 s. The target of this ticket, a full release bake in at most 1,200 s, is NOT met; the start was 2,260 s (s1201i, 1 December). The fastest nearly full one in the kept logs: 1,981 s (nb5-1228, 45 steps, 28 December). 1,120 s (wide1230, attempt 8, 30 December) kept results: step 3 took 12 s, 7k 39 s, 8f 38 s. Gained since 1 December: the cave shell about 820 to 255 s, the edges about 205 to 128 s. Processor seconds over seconds on 12 cores: step 5 1,295 over 502 (2.6 cores), 5h 440 over 150 (2.9), 6w 272 over 91 (3.0), 7s 541 over 141 (3.8), 3 526 over 128 (4.1), 7k 1,798 over 255 (7.0), 8f 1,822 over 263 (6.9). The review of the same day first proposed to close this ticket; that was wrong, it stays open.
