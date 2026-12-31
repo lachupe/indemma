@@ -62,3 +62,7 @@ The land's soil colours are worked out once for each corner within one making, a
 ## Note 2026-12-31
 
 Sent to land after the bake: perf/319-land-parts-1231 @ aff8c7c03756406ecddb0b04b4028b05be195b13, merged with integration/bake-1231; 13 of 13 tests pass on the merged code with main's store list. The landing gate on this tip is left to the landing.
+
+## Note 2026-12-31
+
+Measured on the same walk with PERF.316 and this together (finds-6.log): the surroundings are gone for a median of 0.87 s and at most 3.8 s; with PERF.316 alone 3.5 s and 15.0 s; on main 1.6 s and 17.4 s. Nothing standing after 50 of 106 changes (56 with PERF.316 alone, 100 on main). Finished jobs are at most 0.9 s old, 3.2 s before. What is left: at a step each 0.4 s a new room is often found under the rock or land of the job just finished, so it is not shown. Making the land in blocks is a large change for that rest and is put behind the other hitches.
