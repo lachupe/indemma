@@ -71,3 +71,7 @@ Cause (2418-2381.md): the baked cut 4020:down exists and counts as known with no
 ## Note 2026-12-31
 
 Plan only, not built (branch fix/ways-next-0101). The level side passage to the recorded lip already exists since 57b436bab0; still missing are the open end of the tunnel mesh past the lip, the cut in the cliff face, the cover until the way is known, and pictures. Four owners. First step: after the next bake, look whether the tunnel reaches the lip.
+
+## Note 2026-12-31
+
+31 Dec: counted, the only way of its kind among 3957 cave rooms. The level passage to the lip is already carved in the bake since 57b436bab0; missing are the open end past the lip, the cut in the cliff over the pond and its cover until the way up is known. First look after the next bake whether the tunnel reaches the lip. Plan: storage/topics/bugfixing-1230/o2-ways/findings.md
