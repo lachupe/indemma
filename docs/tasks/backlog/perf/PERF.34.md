@@ -166,3 +166,7 @@ Implemented: nothing yet
 Validation: none
 Next action: PERF.1, the tour
 Blockers / unverified: none
+
+## Closing reason 2026-12-31
+
+Overtaken: its rules were carried into docs/plan/performance-track.md.
