@@ -263,6 +263,8 @@ class Room:
     tight: bool = False
     broad: bool = False
     small: bool = False
+    wide: str = ""
+    roofed: bool = False
     folk: str = ""                 # who it was dug for, by the area's or its own name (folk_of(), folk_size()): "troll" or ""
     ground: tuple = ("", "")       # (walls, floor) its words dig through earth or mud (tone.ground_of_text(), FEAT.453 B)
     rock: str = ""
@@ -1024,7 +1026,7 @@ def run_sources(edges_path, map_path, pilot_path, ways):
     with open(pilot_path) as handle:
         pilot = json.load(handle)
     return {"table": table, "names": names, "pilot": pilot, "art": wall_art(), "forms": masonry.forms(table), "chambers": masonry.chambers(table), "tight": tight_ways.tight_rooms(map_path), "spans": tight_ways.spans(map_path),
-            "shafts": open_shafts(), "hills": hillside_spec.read(), "ceilings": space.read_ceilings(), "envelopes": space.read_envelopes(),
+            "shafts": open_shafts(), "hills": hillside_spec.read(), "ceilings": space.read_ceilings(), "envelopes": space.read_envelopes(), "halls": space.read_halls(),
             "floor_rows": floor_rows(names), "records": way_records(edges_path, ways), "index": side_index(edges_path, ways),
             "looks": look_skies(edges_path, ways), "bridges": bridges(edges_path, ways),
             "laid": {key: row["floor"] for key, row in room_materials.resolve().items() if row.get("floor")},
@@ -1057,7 +1059,7 @@ def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_sh
            "trunks": table["frames"][frame].get("trunks") or {},
            "tight": {k: run["tight"][k] for k in keys if k in run["tight"]}, "spans": {k: run["spans"][k] for k in keys if k in run["spans"]},
            "shown": frame in run["shafts"], "hill": run["hills"].get(frame), "ceilings": Strict("ceilings", run["ceilings"], servers),
-           "envelopes": Strict("envelopes", run["envelopes"], servers),
+           "envelopes": Strict("envelopes", run["envelopes"], servers), "halls": {s: run["halls"][s] for s in servers if s in run["halls"]},
            "floor_rows": [row for row in run["floor_rows"] if floor_room(row) in rows], "records": None, "index": None,
            "files": run["files"], "laid": {k: run["laid"][s] for k, s in zip(keys, servers, strict=True) if s in run["laid"]}}
     out["open_land"] = open_land(out["mine"], names, run["looks"])
@@ -1139,7 +1141,7 @@ def load_from(inputs) -> Place:
     place.voids = place_voids(frame, rooms, names, inputs["shown"])
     place.closings = closing_sides(rooms, rows, mine, place.open_over if place.voids else None)
     place.walled = frozenset(frozenset((str(e["a"]), str(e["b"]))) for e in mine if e.get("rock_face"))
-    space.fill(place, names, pilot, inputs["ceilings"], inputs["envelopes"])
+    space.fill(place, names, pilot, inputs["ceilings"], inputs["envelopes"], inputs["halls"])
     records, index = inputs["records"], inputs["index"]
     if records is not None:
         set_crossings(rooms, records, index)

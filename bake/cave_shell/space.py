@@ -5,18 +5,22 @@ them: you see it and cannot go there, since only exits walk. Order of who decide
 `ceiling_unseen`, the ceilings reading (data/overlays/readings_ceilings.json)."""
 from __future__ import annotations
 
+import json
+import os
 from typing import NamedTuple
 
 import numpy as np
 
 from bake.shared import keyed_table, keys
 from bake.shared.grid import LEVEL_HEIGHT
+from bake.shared.paths import ROOT
 
 PLAN_MOST = 0.95
 WALK_CLEAR = 1.3       # units of hollow always kept either side of a walking line
 UNSEEN = "unseen"
 CEILING_LAYER = "data/overlays/readings_ceilings.json"
 ENVELOPE_LAYER = "data/overlays/places_envelopes.json"
+SIZES = "data/world/readings/cave_sizes.json"
 SIDE = {"north": "n", "east": "e", "south": "s", "west": "w"}
 ACROSS = {"n": (0, 1), "e": (1, 0), "s": (0, -1), "w": (-1, 0)}
 NOT_REACHED = ("wall",)        # a side the words close: the cave stops at the room
@@ -35,6 +39,12 @@ def read_ceilings():
 
 def read_envelopes():
     return keyed_table.columns(keyed_table.load(ENVELOPE_LAYER)["rooms"], "ceiling_unseen", "envelope")
+
+
+def read_halls():
+    with open(os.path.join(ROOT, SIZES), encoding="utf-8") as handle:
+        halls = json.load(handle)["halls"]
+    return {key: (name if hall.get("wide") else "", "roof" in hall) for name, hall in halls.items() for key in hall["rooms"]}
 
 
 def apply_ceiling(room, value):
@@ -150,15 +160,17 @@ def reach_of(room, envelope, place):
     return out
 
 
-def fill(place, names, pilot, ceilings=None, envelopes=None):
+def fill(place, names, pilot, ceilings=None, envelopes=None, halls=None):
     """Sets each shell room's ceiling, unseen, hall and reach."""
     ceilings = read_ceilings() if ceilings is None else ceilings
     envelopes = read_envelopes() if envelopes is None else envelopes
+    halls = read_halls() if halls is None else halls
     hand = pilot.get("ceiling", {})
     held = {}
     for room in place.rooms.values():
         server = names.get(room.id, {}).get("server", "")
         key = keys.room_key(room.id, server)
+        room.wide, room.roofed = halls.get(key, ("", False)) if room.shell else ("", False)
         said = ceilings.get(key, {})
         if said.get("ceiling_unseen"):
             room.unseen = True
