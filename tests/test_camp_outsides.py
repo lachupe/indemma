@@ -13,8 +13,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake.layout_py import overlay_check, space_kind
-from bake.shared import mapxml
 from bake.props import contents
+from bake.shared import mapxml
 from tools.house_lab import outside_parts
 from tools.house_lab.miniature_levels import piece_rows
 from tools.house_lab.plain_houses import corners_of

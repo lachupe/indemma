@@ -3,6 +3,7 @@ class_name MiniatureMeshes
 const PATH: String = "res://data/render/miniature_levels.json"
 const UNSEEN: float = 0.05
 const BODY: String = "body"
+const KEPT: StringName = &"miniature_meshes"
 
 class Part:
 	extends RefCounted
@@ -48,20 +49,24 @@ class Sheet:
 	var arrays: Array = []
 	var levels: Dictionary = {}
 
-static var _made: Dictionary = {}
+static func kept() -> Dictionary:
+	var loop: MainLoop = Engine.get_main_loop()
+	if not loop.has_meta(KEPT):
+		loop.set_meta(KEPT, {})
+	return loop.get_meta(KEPT)
 
 static func of(id: String, parts: Callable) -> Array:
-	var meshes: Array = ModelMeshes.keep(_made, id, func() -> Array:
+	var meshes: Array = ModelMeshes.keep(kept(), id, func() -> Array:
 		var laid: Array[Part] = parts.call()
 		return merged(laid))
 	return meshes
 
 static func has(id: String) -> bool:
-	return _made.has(id)
+	return kept().has(id)
 
 static func adopt(id: String, meshes: Array[Mesh]) -> void:
-	if not _made.has(id):
-		_made[id] = meshes
+	if not kept().has(id):
+		kept()[id] = meshes
 
 static func merged(parts: Array[Part]) -> Array[Mesh]:
 	name_sources(parts)
