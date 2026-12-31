@@ -105,7 +105,8 @@ func gandalf_tanks() -> void:
 	check(bar.own_health.figures == "66/66" and is_equal_approx(bar.own_health.target, 1.0),
 		"your HP from CharVitals, a bar and its figures: %s" % bar.own_health.figures)
 	check(bar.own_health.segments == bar.health.segments and bar.own_health.custom_minimum_size == bar.health.custom_minimum_size
-		and not bar.own_health.plated and not bar.health.plated, "your health has the opponent's slots, with no plate over either")
+		and not bar.own_health.show_text and not bar.health.plated, "your health has the opponent's slots, with nothing written over yours")
+	own_count_reads("66/66")
 	check(bar.target.text == "Orc" and bar.health.word == "Hurt", "the target and MUME's word: %s %s" % [bar.target.text, bar.health.word])
 	check(bar.health.figures.is_empty(), "the opponent's health has no figures: MUME gives none")
 	check(bar.buffer.text == "→ Gandalf wounded" and not has_figure(bar.buffer.text),
@@ -116,6 +117,13 @@ func gandalf_tanks() -> void:
 	check(bar.row.get_node("Flee").visible, "the Flee button stays")
 	say("Char.Vitals", {"hp": 30})
 	check(bar.own_health.figures == "30/66", "your HP follows CharVitals: %s" % bar.own_health.figures)
+	var bar_stood: float = bar.own_health.position.x
+	own_count_reads("30/66")
+	say("Char.Vitals", {"hp": 9})
+	await settle(2)
+	own_count_reads("9/66")
+	check(is_equal_approx(bar.own_health.position.x, bar_stood), "a shorter number moves nothing in the line: %.1f, %.1f" % [bar_stood, bar.own_health.position.x])
+	say("Char.Vitals", {"hp": 30})
 	var own_frame := UnitFrame.new()
 	own_frame.show_vitals(vitals)
 	check(bar.own_health.fill_colour() == own_frame.hp.fill_colour() and bar.own_health.tier == own_frame.hp.tier
@@ -124,8 +132,15 @@ func gandalf_tanks() -> void:
 	say("Char.Vitals", {"hp": null, "maxhp": null, "hp-string": "hurt"})
 	check(bar.own_health.visible and bar.own_health.figures.is_empty() and bar.own_health.word == "Hurt" and bar.own_health.estimated,
 		"with only MUME's word, the word and an estimated bar: %s" % bar.own_health.word)
+	own_count_reads("Hurt")
 	say("Char.Vitals", {"hp": 66, "maxhp": 66, "hp-string": null})
 	unseen_hits()
+
+func own_count_reads(words: String) -> void:
+	var count := bar.row.get_node_or_null("OwnCount") as Label
+	check(count != null and count.visible and count.text == words, "your health is written out: %s, not %s" % [words, count.text if count != null else "nothing"])
+	check(count != null and count.get_index() == bar.own_health.get_index() - 1 and count.get_rect().end.x <= bar.own_health.position.x,
+		"beside its bar, not over it")
 
 func hear_blow(event: Dictionary) -> void:
 	vitals.receive(Protocol.MMAPPER_COMBAT_EVENT, event)
@@ -213,7 +228,7 @@ func fight_over() -> void:
 	])
 	director.targets.select(-1)
 	await settle(2)
-	check(not bar.own_health.visible and not bar.buffer.visible,
+	check(not bar.own_health.visible and not (bar.row.get_node("OwnCount") as Label).visible and not bar.buffer.visible,
 		"the fight over: no own hit points or tank")
 	check(bar.get_theme_stylebox("panel").get_border_width_min() == 0, "and the fight edge is gone")
 	check(not "look" in sent, "and no look was sent by itself to the end")
