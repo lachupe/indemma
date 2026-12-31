@@ -230,3 +230,7 @@ Dug-room wall classification and cut-rock proposal written (paper only): storage
 ## Note 2026-12-31
 
 Architect accepted the finished cave shell as base for dressed rock, side-by-side look before rollout (bb357d450bb1). Second pass, paper only: storage/moria-dug-1231/secrets.md, halls.md (33 fitted, 5 cavern halls), marks.md. A secret side never shows a change of finish.
+
+## Note 2026-12-31
+
+Inner sides of the great halls checked against words and M2 levels: storage/moria-dug-1231/shared-sides.md. 67 of 69 clean; wall between 34062 and 34061 stays; Lowly-Lit Hall 9.2 m step, Blackened Hall headroom, Salon and Trolls' hall sizes are with the architect. Paper only.
