@@ -1048,7 +1048,7 @@
    ],
    "origin": "hand",
    "held_by": "house",
-   "evidence": "Tharbad, planned houses of MAPEDIT.1635 and MAPEDIT.1804: the shuttered house stands north of 11507, the white house south of 11520 and west of 11517 (“There is a high wall to the west.”), so the house closes the side and no low field wall is laid in front of it. Each house is drawn 13.6 m wide on its 16 m lot, 1.2 m free at each end, as in blocks b to d. The side stays closed as a drystone wall for the player and the checks; only the drawing goes. House kit for the user, 2026-12-31 (“properly assigning walls”), FIX.2470. Undo: drop this line."
+   "evidence": "Tharbad, planned houses of MAPEDIT.1635 and MAPEDIT.1804: the shuttered house stands north of 11507, the white house south of 11520 and west of 11517 (“There is a high wall to the west.”), so the house closes the side and no low field wall is laid in front of it. Both houses fill their 16 m lot from end to end, so no side of these places is left open beside them. The side stays closed as a drystone wall for the player and the checks; only the drawing goes. House kit for the user, 2026-12-31 (“properly assigning walls”), FIX.2470. Undo: drop this line."
   }
  }
 }

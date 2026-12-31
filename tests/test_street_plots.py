@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CELL = 16.0
 STEPS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 BELOW, ABOVE = 1, 2
+SEEN_AT_THE_ENDS = ("11504", "11506", "11507", "11515", "11520")
 
 
 def read(path):
@@ -82,6 +83,10 @@ class StreetPlots(unittest.TestCase):
             for i, (key, lot) in enumerate(lots):
                 for other, there in lots[i + 1:]:
                     self.assertFalse(rect_index.rects_overlap(lot, there), (self.rooms[key].id, self.rooms[other].id))
+
+    def test_a_house_whose_ends_are_seen_from_a_street_fills_its_lot(self):
+        fills = {str(self.rooms[key].id): plot.get("fill") for key, plot in self.plots.items()}
+        self.assertEqual({room: fills.get(room) for room in SEEN_AT_THE_ENDS}, dict.fromkeys(SEEN_AT_THE_ENDS, True))
 
     def test_a_taken_lot_a_way_and_a_short_side_are_faults(self):
         plot = {"frame": "town", "side": "east"}

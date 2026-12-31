@@ -79,7 +79,7 @@ class Read(unittest.TestCase):
         held = sh.held_sides(os.path.join(root, "data", "overlays"))
         waiting = [("11511", "east"), ("11518", "east"), ("11512", "west")]
         self.assertFalse([side for side in waiting if side in held])
-        self.assertLessEqual({("11517", "west"), ("11520", "south")}, set(held))
+        self.assertLessEqual({("11507", "north"), ("11517", "west"), ("11520", "south")}, set(held))
 
 
 class Lay(unittest.TestCase):
