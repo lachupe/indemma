@@ -235,7 +235,6 @@ static func side_grounds(view: MapRoomView) -> Array[float]:
 
 const PlatformOak = preload("res://src/runtime/rooms/platform_oak.gd")
 const TreeFoliage = preload("res://src/runtime/rooms/tree_foliage.gd")
-const OAK_LEAVES: Texture2D = preload("res://assets/props/leaf-crowns/broadleaf.png")
 const MODEL_NODE: String = "TreeModel"
 const TREE_NODE: String = "Tree"
 const DECK_TOP: float = 0.13
@@ -261,7 +260,7 @@ static func platform_mesh(source: Mesh) -> ArrayMesh:
 	if GraphicsSettings.room_build()["trees"] == "light":
 		return null
 	var key := "platform_oak:%s:%s" % [source.get_instance_id(), GraphicsSettings.room_build()["level_pixels"]]
-	return ModelMeshes.of(key, PlatformOak.build.bind(source, OAK_LEAVES)) as ArrayMesh
+	return ModelMeshes.of(key, func() -> ArrayMesh: return PlatformOak.build(source, MaterialLibrary.texture(PlatformOak.ATLAS))) as ArrayMesh
 
 static func platform_shell(path: String, scene: PackedScene, found: Array[Array]) -> void:
 	if path != PlatformOak.PATH:
