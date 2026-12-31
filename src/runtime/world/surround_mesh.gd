@@ -60,9 +60,11 @@ static func river_reach(river: Dictionary[Rect2, Vector2], rect: Rect2, pace: fl
 	river[left] = flow
 
 static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land: Dictionary) -> Dictionary:
+	var from: int = Time.get_ticks_usec()
 	var made: Dictionary = make(holes, look, seed)
 	if made.is_empty():
 		return made
+	var shaped: int = Time.get_ticks_usec()
 	var land_arrays: Dictionary = {}
 	if not land.is_empty():
 		var voids: Array[Rect2] = []
@@ -72,10 +74,13 @@ static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land
 		voids.append_array(land.get("wells", [] as Array[Rect2]))
 		land_arrays = FrameLand.make(land["file"], StringName(land["frame"]), land["origin"], land["grounds"], int(land["storey"]),
 			land.get("floors", []), voids)
+	var landed: int = Time.get_ticks_usec()
 	var reaches: Dictionary[int, Dictionary] = {}
 	reaches.assign(TypedRead.dict(land, "reaches"))
 	made["meshes"] = {"rock": mesh_of(made["rock_arrays"]), "ground": mesh_of(made["ground_arrays"]),
 		"sea": mesh_of(made.get("sea_arrays", [])), "land": FrameLand.meshes_of(land_arrays, reaches)}
+	print("SURROUND work frame=%s holes=%d shape=%.1f land=%.1f meshes=%.1f phases=%s" % [land.get("frame", ""), holes.size(), (shaped - from) / 1000.0,
+		(landed - shaped) / 1000.0, (Time.get_ticks_usec() - landed) / 1000.0, made["phases"]])
 	return made
 
 static func mesh_of(arrays: Array) -> ArrayMesh:
