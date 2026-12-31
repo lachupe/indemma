@@ -30,17 +30,17 @@ Expected result: no house on the slope above the mine entrance; "This steep slop
 ## Acceptance
 
 - No timbered house stands over 744.
-- 744 has brush east and west and a row of low boulders north (about 1.3 to 1.5 high, one can look over it), with a gap where the way down goes into the mine; the side stays closed. The way south stays open.
+- 744 has brush east and west and six low boulders north (about 1.2 to 1.5 high, one can look over them), with 2.9 m free where the way down goes to the mine mouth; the rocks of the mine below close the line itself. The way south stays open.
 - The mine's mouth below (543, 545) stays as it is.
 
 ## Validation
 
-`python3 -m unittest tests.test_specs_apply tests.test_house_model_owner tests.test_house_walls tests.test_one_building_rule`
+`python3 -m unittest tests.test_specs_apply tests.test_house_model_owner tests.test_house_walls tests.test_one_building_rule tests.test_mine_slope_boulders`
 Capture rooms: 744, 745, 543, after a bake.
 
 ## Edit and acceptance
 
-Fact and owner: spec `tools/place_by_hand/blue_mountains_mine_slope.json` (tools/place_by_hand.py); the row of 744 dropped from `data/overlays/house_census.json` (tools/house_waves.py)
+Fact and owner: spec `tools/place_by_hand/blue_mountains_mine_slope.json` (tools/place_by_hand.py), the boulders as its `hand` props; the row of 744 dropped from `data/overlays/house_census.json` (tools/house_waves.py)
 Undo: revert commits c972345a13 and 792bf121c8 on `fix/walls-fornost-1231b`, or drop the entries named above one by one (each says its own undo).
 Dependencies / unresolved choices: the branch needs a bake; shares no row with MAPEDIT.1829 (same file `sides_hand.json`, other entries).
 
