@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-31
+
+2026-12-31, main 2081f0838b, the same walk as PERF.317 at one step per 0.4 s with the worker on: after a room is found the surroundings (InstanceSurround) are gone for 1.6 s in the median and 17.4 s at most, since the key holds DiscoveryPolicy.map_revision: every find clears them and drops the unfinished job, and the job takes about 0.6 s. 100 of 106 key changes left nothing standing. Gathering is cheap (median 5 ms). Older than PERF.315, which cured only the ways out in sight. Direction: the old body stands until the new one is ready, one job at a time, the newest state next; the room found must not stay covered by the old rock or ground meanwhile. Needs pictures before and after.
