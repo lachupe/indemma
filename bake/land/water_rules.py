@@ -106,6 +106,31 @@ def let_down_water(height, banks, below, drop, channel=(), let_down=None):
     return lowered, over_a_cliff
 
 
+def let_down_last(height, banks, below, drop, already, channel, holds):
+    over = collections.defaultdict(list)
+    for upper, lower, need in holds:
+        if upper in banks and upper in height and lower in height and height[upper] - height[lower] >= need - 0.01:
+            over[upper].append((lower, need))
+    spent = dict(already)
+    for _ in range(len(banks) + 1):
+        moved = 0
+        for i, dry in banks.items():
+            if i not in height:
+                continue
+            lowest = under_banks(height, dry, below)
+            left = drop - spent.get(i, 0.0)
+            if left <= 0 or (i in channel and height[i] - lowest > left):
+                continue
+            want = max([lowest] + [height[j] + need for j, need in over.get(i, ())])
+            if height[i] - want > 1e-9:
+                step = min(height[i] - want, left)
+                height[i] -= step
+                spent[i] = spent.get(i, 0.0) + step
+                moved += 1
+        if not moved:
+            break
+
+
 def watery_room(room):
     """Whether a room's natural place's terrain, else its map terrain, is a terrain of water (WATER, RAPIDS, SHALLOW), whatever its name."""
     return (room.get("natural") or room["terrain"]) in WATERY

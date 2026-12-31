@@ -632,6 +632,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     # that would need more than that is left where it is: the full drop would not bring it under that bank
     # either, and every room downstream of it would be cut down with it.
     drop = settings.get("water_drop", 8.0)
+    before_water = {i: height[i] for i in banks}
     lowered, over_a_cliff = water_rules.let_down_water(height, banks, below, drop, channel=channel)
     lowered.sort()
     if reading_report is not None:
@@ -750,7 +751,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     result = (height, neighbours, report, {"summit_rims": standing, "landform": forms, "hills": {"bodies": len(land.hills), "rooms": len(forms), "lifted": len(hill_lift), "faces_short": len(short), "short": short, "faces_beyond": len(beyond), "beyond": beyond}, "canyons": landform_field.canyon_census(canyons, height, land, ids, channel), "first": first, "first_solve": first_solve, "hill_lifted": sorted(hill_lift, key=str), "areas": area_reports, "limits": limits, "flows": flows, "flagged": flagged,
                                         "owner": graph.owner if first is not None else {}, "silent": silent, "faces": landform_field.face_pairs(land, set(ids)), "canyon_faces": landform_field.canyon_pairs(land, set(ids)),
                                         "drops_across": drops_across(layer["surface"] if layer else (), rooms, set(ids)),
-                                        "faces_across": list(faces_across)})
+                                        "faces_across": list(faces_across), "water_let_down": (banks, below, drop, before_water, channel)})
     return result
 
 

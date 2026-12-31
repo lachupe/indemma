@@ -382,6 +382,10 @@ down, so that no reach stands over the one upstream of it, unless a walked way, 
 left as it stands). The planes read it from water.json and move no water: land and rooms solve beside it.
 *Held by* `tests/test_water_direction.py`. *From* 0033.
 
+**5.30 The height solve lets water down last.** After the areas, the canyons and the story have moved the land, each water room of a window is
+let down again under its banks, without taking a guarantee or a walked step that holds over its limit, and the channel is cut once more.
+*Held by* `tests/test_water_direction.py`. *From* 0033.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,

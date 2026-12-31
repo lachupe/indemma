@@ -2,11 +2,12 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
-from bake.land import course_levels, hand, water_course  # noqa: E402
+from bake.land import course_levels, hand, water_course, window_solve  # noqa: E402
 from bake.land.bank_levels import bank_floors, bank_levels  # noqa: E402
 from bake.land.room_reaches import room_reaches  # noqa: E402
 from bake.land.water_links import water_links  # noqa: E402
@@ -174,6 +175,32 @@ class OneDirection(unittest.TestCase):
         levels = {}
         hand.water_floors(specs, {r["id"]: r for r in rooms}, {}, {}, set(), {"lakes": []}, [], reach_levels=levels)
         self.assertLess(levels["2"], 19.45, levels)
+
+
+class LetDownLast(unittest.TestCase):
+    def solve(self, guarantees=()):
+        def lowers_the_bank(story, rooms, height, neighbours, solved, *_):
+            height["bank"] = 20.0
+            story["guarantees"] = [list(row) for row in guarantees]
+            return {}
+        problem = window_solve.Problem(rooms={}, stood=frozenset(), body=frozenset(), heights={}, prior={}, occupied=frozenset(), seen={}, way_in={},
+                                       layer={}, readings=None, land=None, faces_across=[], story={"held_why": {}, "solved": {}, "cluster_of": {}}, spaces={}, shifts=None, sea_cliffs=frozenset(),
+                                       sea_level=0.0)
+        height = {"water": 29.4, "bank": 30.0, "other": 29.0}
+        solved = {"hill_lifted": [], "flows": [], "limits": [], "first": dict(height),
+                  "water_let_down": ({"water": [("room", "bank")]}, 0.6, 12.0, {"water": 29.4}, set())}
+        with mock.patch.object(window_solve, "story_enforce", lowers_the_bank):
+            out = window_solve.solve(problem, (height, {}, {}, solved))
+        return out["height"], out["solve"]["first"]
+
+    def test_water_stands_under_a_bank_the_story_took_down(self):
+        height, first = self.solve()
+        self.assertAlmostEqual(height["water"], 19.4, delta=0.05)
+        self.assertAlmostEqual(first["water"], 19.4, delta=0.05)
+
+    def test_the_let_down_leaves_the_storys_guarantees_holding(self):
+        height, _first = self.solve([("fall", "water", "other", 0.0)])
+        self.assertAlmostEqual(height["water"], 29.0, delta=0.05)
 
 
 if __name__ == "__main__":
