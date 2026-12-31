@@ -157,7 +157,7 @@ func show_outside() -> void:
 	var parent: Node = map_window.get_parent()
 	var lighting: MapLighting = parent.get("lighting") as MapLighting if parent != null else null
 	var seen: bool = lighting == null or not lighting.raised_view() or counts.get(OPEN, 0) > 0 or counts.get(BakedRooms.ROOFED, 0) > 0 \
-		or FrameLandFile.of(_catalogue).shell_plane(frame, level).is_empty()
+		or not SurroundMesh.shelled(FrameLandFile.of(_catalogue), frame, level)
 	for part: Node in body.get_children():
 		if part != rock:
 			(part as Node3D).visible = seen
@@ -686,8 +686,10 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	if not works.is_empty():
 		look["earthworks"] = works
 	var frame_land: FrameLandFile = FrameLandFile.of(catalogue)
-	if bool(state["land"]) and not frame_land.cap_of(space, storey).is_empty(): look["land_cap"] = {"file": frame_land, "frame": str(space), "origin": origin, "storey": storey}
-	if not frame_land.shell_plane(space, storey).is_empty(): look["shell_plane"] = {"file": frame_land, "frame": str(space), "storey": storey, "origin": origin}
+	if bool(state["land"]):
+		look["land_cap"] = {"file": frame_land, "frame": str(space), "origin": origin, "storey": storey}
+	if SurroundMesh.shelled(frame_land, space, storey):
+		look["shell_plane"] = {"file": frame_land, "frame": str(space), "storey": storey, "origin": origin}
 	if bool(state["has_sea"]) and not bool(state["land"]):
 		var level: float = SeaRead.sea_level(catalogue.layout, space, storey)
 		if not is_nan(level):
@@ -743,7 +745,7 @@ static func ways_in_sight(catalogue: MapCatalogue, window: MapWindow, space: Str
 	var land: FrameLandFile = FrameLandFile.of(catalogue)
 	var ways: Array = land.way_out_cells(space)
 	var layout: MapLayout = catalogue.layout
-	if ways.is_empty() or not layout.room_table.has(window.current) or layout.frame_of(window.current) != space or land.shell_plane(space, storey).is_empty():
+	if ways.is_empty() or not layout.room_table.has(window.current) or layout.frame_of(window.current) != space or not SurroundMesh.shelled(land, space, storey):
 		return ways
 	var here: Vector2 = SurroundMesh.window_rect(layout.rect_of(window.current), window.origin).get_center()
 	return ways.filter(func(way: Array) -> bool:

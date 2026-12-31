@@ -309,7 +309,10 @@ func queue_discovery_refresh(visited: Array[String] = [], learned: Array[String]
 	if _discovery_refresh_queued:
 		return
 	_discovery_refresh_queued = true
-	flush_discovery_refresh.call_deferred()
+	refresh_after_picture.call_deferred()
+
+func refresh_after_picture() -> void:
+	ports.session.link_now().late.put(LateWork.DISCOVERY, flush_discovery_refresh)
 
 func flush_discovery_refresh() -> void:
 	if not _discovery_refresh_queued:

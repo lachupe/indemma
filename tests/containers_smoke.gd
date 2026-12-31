@@ -6,6 +6,7 @@ const ContainerView = preload("res://src/runtime/features/container_view.gd")
 
 const CHEST_LINE: String = SmallWorld.CHEST_LINE
 const TORCH_LINE: String = "A large torch lies here among the dust."
+const FOWL_LINE: String = "The corpse of a rooster is lying here."
 const ZOOMED_IN: float = 20.0
 const ZOOMED_OUT: float = 200.0
 const STONE_LINE: String = "A large stone chest is here."
@@ -73,6 +74,12 @@ func run() -> void:
 	await fallen_checks()
 	await kill_unlisted_checks()
 	await zoom_checks()
+	await one_way_checks()
+	await twins_checks()
+	await crossed_listing_checks()
+	await resend_checks()
+	await no_corpse_checks()
+	await other_list_checks()
 	await return_checks()
 	await unseen_checks()
 	await rider_checks()
@@ -394,14 +401,21 @@ func fallen_checks() -> void:
 		"the rooster that died is remembered where it fell, with its body")
 	var pointed: Dictionary = {}
 	var kind: String = app.commands.object_at(aim(fowl), false, pointed)
-	check(kind == "item" and pointed.get("item") == "corpse" and pointed.get("fallen") == "corpse of Rooster",
-		"the fallen body is under the pointer before the room is looked at again: '%s' %s" % [kind, pointed])
+	check(kind == "item" and pointed.get("thing") == 0 and not pointed.has("fallen"),
+		"the body is one of the room's things before MUME lists the room again: '%s' %s" % [kind, pointed])
+	check(shown_as(FOWL_LINE).get("node") == fowl, "and is drawn as that thing: %s" % [view.contents.objects])
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_LEFT
 	press.pressed = true
 	press.position = aim(fowl)
 	link.sent.clear()
-	check(app.commands.mouse(press) and link.sent == ["examine corpse"], "and a left click examines it: %s" % [link.sent])
+	check(app.commands.mouse(press) and card_on(0) and link.sent.is_empty(), "a left click opens its card and sends nothing: %s" % [link.sent])
+	check(app.thing_card.verbs.any(func(verb: Dictionary) -> bool: return str(verb.get("command", "")) == "butcher corpse"),
+		"with the buttons of any corpse: %s" % [app.thing_card.verbs])
+	app.thing_card.close()
+	app.room_menu.show_room_context(aim(fowl))
+	check(item_index(app.room_context, "Butcher") >= 0, "and a right click any corpse's menu")
+	app.room_context.hide()
 	app.camera_controller.third_person()
 	app.camera_controller.set_third_mouse_look(true)
 	await settle()
@@ -410,15 +424,30 @@ func fallen_checks() -> void:
 	check(await turn_to_mark(app.rig, lying), "the mouse turns the fallen body under the mark in third person")
 	press.position = root.get_visible_rect().get_center()
 	link.sent.clear()
-	check(app.camera_controller.look.looking and app.commands.mouse(press) and link.sent == ["examine corpse"],
+	check(app.camera_controller.look.looking and app.commands.mouse(press) and card_on(0) and link.sent.is_empty(),
 		"so does a left click at the mark in third person: %s" % [link.sent])
+	app.thing_card.close()
 	app.camera_controller.set_third_mouse_look(false)
+	app.camera_controller.set_first_person(true)
+	app.camera_controller.look.set_looking(true)
+	await settle(30)
+	var toward: Vector3 = fowl.global_transform * extent.get_center() - root.get_camera_3d().global_position
+	app.fps.yaw = atan2(-toward.x, -toward.z)
+	app.fps.pitch = atan2(toward.y, Vector2(toward.x, toward.z).length())
+	app.fps.orient()
+	await settle(3)
+	press.position = root.get_visible_rect().get_center()
+	link.sent.clear()
+	check(app.commands.mouse(press) and card_on(0) and link.sent.is_empty(), "and in first person: %s" % [link.sent])
+	app.thing_card.close()
+	app.camera_controller.look.set_looking(false)
+	app.camera_controller.set_first_person(false)
 	app.camera_controller.focus_room()
 	await settle()
-	var corpse_line: String = "The corpse of a rooster is lying here."
+	var corpse_line: String = FOWL_LINE
 	feed(room, [chest(0, corpse_line, "corpse", {})])
 	await settle()
-	check(view.shown.size() == 1, "the corpse is drawn: %d" % view.shown.size())
+	check(view.shown.size() == 1, "MUME's listing finds the corpse there, and there is no second: %d" % view.shown.size())
 	if view.shown.is_empty():
 		return
 	var drawn: Node3D = view.shown[0]["node"]
@@ -512,7 +541,8 @@ func zoom_checks() -> void:
 	check(wolf.sizing.held > 1.0 and held_right(wolf), "killed far out, the wolf at rest is held at a readable size: %.2f" % wolf.sizing.held)
 	var large: float = wolf.model.scale.x
 	await zoom_to(ZOOMED_IN)
-	check(app.occupants.corpses.of_view(wolf) != null and not wolf.can_process() and view.shown.is_empty(), "no listing came and it rests still")
+	check(app.occupants.corpses.of_view(wolf) != null and not wolf.can_process() and shown_as("The corpse of a wild wolf is lying here.").get("node") == wolf,
+		"no listing came and it rests still, one of the room's things")
 	check(is_equal_approx(wolf.sizing.held, 1.0) and wolf.model.scale.x < large, "zoomed in it is as large as it was alive: %.2f" % wolf.sizing.held)
 	await zoom_to(ZOOMED_OUT)
 	check(wolf.sizing.held > 1.0 and held_right(wolf), "zoomed out again it is held again: %.2f" % wolf.sizing.held)
@@ -570,6 +600,185 @@ func kill(id: int, name: String, count: int = 1) -> EntityView:
 		link.receive("Room.Chars.Remove %d" % id)
 	link.receive('MMapper.Combat.Event {"actor":"%s","kind":"death","text":"%s is dead! R.I.P."}' % [name, name])
 	return figure
+
+func card_on(index: int) -> bool:
+	return app.thing_card.up() and app.thing_card.kind == ThingCard.THING and app.thing_card.key == index
+
+func line_of(name: String) -> String:
+	return "The corpse of %s is lying here." % name
+
+func empty_room() -> String:
+	var room: String = app.body_view.body_room
+	link.receive("Room.Chars.Set []")
+	feed(room, [])
+	await create_timer(RoomOccupants.DEAD_LINGER_SECONDS + RoomOccupants.UNSEEN_FADE_SECONDS + 0.3).timeout
+	app.occupants.corpses.forget()
+	app.thing_card.close()
+	link.sent.clear()
+	return room
+
+func lines_shown() -> Array[String]:
+	var result: Array[String] = []
+	for record: Dictionary in view.shown:
+		result.append(str(record["line"]))
+	return result
+
+func lines_are(wanted: Array[String]) -> bool:
+	return lines_shown() == wanted
+
+func one_way_checks() -> void:
+	var room: String = await empty_room()
+	feed(room, [chest(0, CHEST_LINE, "chest", {})])
+	await settle()
+	var chest_node: Node3D = view.shown[0]["node"]
+	aim(chest_node)
+	await settle()
+	check(app.thing_card.click_thing(0) and card_on(0), "the chest's card is open")
+	var told: Array[int] = [0]
+	var count := func(_server: int, _objects: Array[Dictionary]) -> void: told[0] += 1
+	view.contents.contents_changed.connect(count)
+	var boar: EntityView = await kill(61, "a wild boar")
+	await settle()
+	view.contents.contents_changed.disconnect(count)
+	if boar == null:
+		return
+	check(told[0] == 1, "a death tells of the list once: %d" % told[0])
+	check(lines_are([line_of("a wild boar"), CHEST_LINE]), "the corpse stands first, as the newest thing MUME lists: %s" % [lines_shown()])
+	check(shown_as(CHEST_LINE).get("node") != null, "the chest is drawn still")
+	check(card_on(1), "and the open card is still the chest's: %s %d" % [app.thing_card.kind, app.thing_card.key])
+	check(not boar.dead and view.index_at(aim(boar)) == 0, "the body can be pointed at while it still falls")
+	var where: Vector3 = boar.global_position
+	check(link.sent.is_empty(), "and nothing is sent to MUME for it: %s" % [link.sent])
+	app.thing_card.close()
+	await rested(boar)
+	feed(room, [chest(0, line_of("a wild boar"), "corpse", {}), chest(1, CHEST_LINE, "chest", {})])
+	await settle()
+	check(view.shown.size() == 2 and view.node_of(0) == boar and flat_away(boar.global_position, where) < 0.05, "MUME's listing leaves the body where it is")
+	check(link.sent.is_empty(), "and still nothing is sent: %s" % [link.sent])
+
+func twins_checks() -> void:
+	var room: String = await empty_room()
+	feed(room, [])
+	await settle()
+	var first: EntityView = await kill(62, "a wild wolf")
+	await settle()
+	if first == null:
+		return
+	aim(first)
+	await settle()
+	check(app.thing_card.click_thing(0) and card_on(0), "the first wolf's card is open")
+	var second: EntityView = await kill(63, "a wild wolf")
+	await settle()
+	if second == null:
+		return
+	check(view.shown.size() == 2 and view.node_of(0) == second and view.node_of(1) == first, "the last to die stands first")
+	check(view.target_of(0) == "corpse" and view.target_of(1) == "2.corpse", "and the words count them: %s, %s" % [view.target_of(0), view.target_of(1)])
+	check(card_on(1), "the open card is still the first wolf's: %d" % app.thing_card.key)
+	check(app.thing_card.verbs.any(func(verb: Dictionary) -> bool: return str(verb.get("command", "")) == "butcher 2.corpse"),
+		"and its buttons name it: %s" % [app.thing_card.verbs])
+	app.thing_card.close()
+	var context: Dictionary = {}
+	app.commands.object_at(aim(first), false, context)
+	check(context.get("thing") == 1 and context.get("item") == "2.corpse", "so does the pointer: %s" % context)
+	feed(room, [chest(0, line_of("a wild wolf"), "corpse", {}), chest(1, line_of("a wild wolf"), "corpse", {}, "2.corpse")])
+	await settle()
+	check(view.shown.size() == 2 and view.node_of(0) == second and view.node_of(1) == first, "MUME's listing keeps each body at its number")
+	feed(room, [chest(0, line_of("a wild wolf"), "corpse", {})])
+	await create_timer(RoomOccupants.DEAD_LINGER_SECONDS + 0.2).timeout
+	check(view.shown.size() == 1 and app.occupants.corpses.here.size() == 1, "one listed no more is gone")
+	check(link.sent.is_empty(), "two deaths send nothing: %s" % [link.sent])
+
+func crossed_listing_checks() -> void:
+	var room: String = await empty_room()
+	var line: String = line_of("a badger")
+	link.receive('Room.Chars.Set [{"id":64,"name":"a badger","position":"standing","type":"npc"}]')
+	var badger: EntityView = app.occupants.views.get(64)
+	check(badger != null, "a badger is in the room")
+	if badger == null:
+		return
+	await await_until(func() -> bool: return badger.has_body() and not badger.moving(), 12.0, "the badger to come in")
+	var where: Vector3 = badger.global_position
+	link.receive("Room.Chars.Remove 64")
+	feed(room, [chest(0, line, "corpse", {})], false)
+	await settle(1)
+	link.receive('MMapper.Combat.Event {"actor":"A badger","kind":"death","text":"A badger is dead! R.I.P."}')
+	await settle()
+	check(lines_are([line]) and app.occupants.corpses.here.size() == 1,
+		"a listing that names the corpse before the death is told leaves one corpse: %s, %d" % [lines_shown(), app.occupants.corpses.here.size()])
+	check(view.node_of(0) == badger and flat_away(badger.global_position, where) < 0.05, "the badger itself, where it fell")
+	link.receive('MMapper.Combat.Event {"actor":"A badger","kind":"death","text":"A badger is dead! R.I.P."}')
+	await settle()
+	check(view.shown.size() == 1, "a death told twice is one corpse")
+	feed(room, [chest(0, line, "corpse", {})])
+	link.receive('Room.Chars.Set [{"id":65,"name":"a magpie","position":"standing","type":"npc"}]')
+	await settle()
+	link.receive("Room.Chars.Remove 65")
+	feed(room, [chest(0, line, "corpse", {})])
+	link.receive('MMapper.Combat.Event {"actor":"A magpie","kind":"death","text":"A magpie is dead! R.I.P."}')
+	await settle()
+	check(lines_are([line_of("a magpie"), line]), "a listing from before the corpse does not keep it off: %s" % [lines_shown()])
+
+func resend_checks() -> void:
+	var room: String = await empty_room()
+	feed(room, [chest(0, CHEST_LINE, "chest", {})])
+	await settle()
+	var fox: EntityView = await kill(68, "a red fox")
+	if fox == null:
+		return
+	await settle()
+	await rested(fox)
+	aim(fox)
+	await settle()
+	check(app.thing_card.click_thing(0) and card_on(0), "the fox's card is open")
+	var where: Vector3 = fox.global_position
+	feed(room, [chest(0, CHEST_LINE, "chest", {"open": true})], false)
+	await settle()
+	check(lines_are([line_of("a red fox"), CHEST_LINE]), "a chest's state sent again leaves the corpse: %s" % [lines_shown()])
+	check(view.node_of(0) == fox and flat_away(fox.global_position, where) < 0.05 and is_zero_approx(fox.fade), "the same body, where it fell")
+	check(card_on(0), "and its card stays open on it: %s %d" % [app.thing_card.kind, app.thing_card.key])
+	check(view.contents.is_state(1, "open"), "the chest is the open one")
+	app.thing_card.close()
+	feed(room, [chest(0, CHEST_LINE, "chest", {"open": true})])
+	await settle()
+	check(lines_are([CHEST_LINE]), "the next room display has the last word: %s" % [lines_shown()])
+
+func no_corpse_checks() -> void:
+	var room: String = await empty_room()
+	var wisp: EntityView = await kill(66, "a wild wolf")
+	await settle()
+	if wisp == null:
+		return
+	check(view.shown.size() == 1, "every death leaves its body in the room")
+	feed(room, [])
+	await settle()
+	check(view.shown.is_empty() and is_instance_valid(wisp) and is_zero_approx(wisp.fade), "one MUME does not list is no thing, and lies its moment out")
+	await create_timer(RoomOccupants.DEAD_LINGER_SECONDS + RoomOccupants.UNSEEN_FADE_SECONDS + 0.3).timeout
+	check(not is_instance_valid(wisp) or wisp.is_queued_for_deletion(), "and then goes")
+	link.receive('Room.Chars.Set [{"id":67,"name":"a wild wolf","position":"standing","type":"npc"}]')
+	await settle()
+	link.receive('MMapper.Combat.Event {"actor":"A wild wolf","detail":"disappeared","kind":"death","text":"A wild wolf disappears into nothing."}')
+	link.receive("Room.Chars.Remove 67")
+	await settle()
+	check(view.shown.is_empty(), "one that disappears in dying leaves nothing: %s" % [lines_shown()])
+	check(link.sent.is_empty(), "nor is anything sent: %s" % [link.sent])
+
+func other_list_checks() -> void:
+	var room: String = await empty_room()
+	var away: String = SmallWorld.HALL if room != SmallWorld.HALL else plain_room()
+	feed(away, [chest(0, CHEST_LINE, "chest", {})])
+	await settle()
+	var wolf: EntityView = await kill(68, "a wild wolf")
+	await settle()
+	if wolf == null:
+		return
+	check(lines_are([line_of("a wild wolf")]) and view.node_of(0) == wolf,
+		"with another room's list held, the death starts this room's: %s" % [lines_shown()])
+	view.contents.forget()
+	await settle()
+	var magpie: EntityView = await kill(69, "a magpie")
+	await settle()
+	check(magpie != null and shown_as(line_of("a magpie")).get("node") == magpie, "and so with no listing yet: %s" % [lines_shown()])
+	await empty_room()
 
 func return_checks() -> void:
 	var room: String = app.body_view.body_room

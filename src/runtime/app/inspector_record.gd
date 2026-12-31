@@ -14,12 +14,16 @@ var moments: Dictionary[String, Array] = {}
 var count: int = 0
 var letters: int = 0
 var _sizes: PackedInt32Array = []
+var _old: int = 0
+var _old_letters: int = 0
 
 func clear() -> void:
 	entries.clear()
 	moments.clear()
 	_sizes.clear()
 	letters = 0
+	_old = 0
+	_old_letters = 0
 
 func add(who: String, what: Dictionary, size: int) -> Dictionary:
 	count += 1
@@ -32,18 +36,17 @@ func add(who: String, what: Dictionary, size: int) -> Dictionary:
 	return entry
 
 func forget(now: float) -> void:
-	var old: int = maxi(0, entries.size() - ENTRIES_MOST)
-	var gone: int = 0
-	for at: int in old:
-		gone += _sizes[at]
+	var over: int = entries.size() - ENTRIES_MOST
 	var room: int = LETTERS_MOST if letters <= LETTERS_MOST else LETTERS_KEPT
-	while old < entries.size() - 1 and (now - told_at(entries[old]) > KEEP_S or letters - gone > room):
-		gone += _sizes[old]
-		old += 1
-	if old >= 256 or letters > LETTERS_MOST:
-		entries = entries.slice(old)
-		_sizes = _sizes.slice(old)
-		letters -= gone
+	while _old < entries.size() - 1 and (_old < over or now - told_at(entries[_old]) > KEEP_S or letters - _old_letters > room):
+		_old_letters += _sizes[_old]
+		_old += 1
+	if _old >= 256 or letters > LETTERS_MOST:
+		entries = entries.slice(_old)
+		_sizes = _sizes.slice(_old)
+		letters -= _old_letters
+		_old = 0
+		_old_letters = 0
 
 static func told_at(entry: Dictionary) -> float:
 	return entry["t"]
@@ -53,6 +56,29 @@ func keep(name: String) -> int:
 		moments.erase(moments.keys()[0])
 	moments[name] = entries.duplicate()
 	return entries.size()
+
+static func catch_up(before: Dictionary, now: Dictionary) -> Dictionary:
+	var changed: Dictionary = {}
+	for section: Variant in now:
+		var was: Dictionary = {section: before[section]} if before.has(section) else {}
+		if not was.is_empty() and typeof(was[section]) == typeof(now[section]) and was[section] == now[section]:
+			continue
+		compare("", was, {section: now[section]}, changed)
+		before[section] = copied(now[section])
+	for section: Variant in before.keys():
+		if not now.has(section):
+			note(changed, str(section), before[section], null)
+			before.erase(section)
+	return changed
+
+static func copied(value: Variant) -> Variant:
+	if value is Dictionary:
+		var fields: Dictionary = value
+		return fields.duplicate(true)
+	if value is Array:
+		var rows: Array = value
+		return rows.duplicate(true)
+	return value
 
 static func compare(path: String, was: Dictionary, now: Dictionary, changed: Dictionary) -> void:
 	for key: Variant in now:

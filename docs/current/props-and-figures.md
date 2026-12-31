@@ -276,7 +276,7 @@ two things about everybody in it, and `RoomOccupantsFight.fight_places()` only f
 
 - **Side** (`camp_of()`): the player's company is ours. Working outwards along the blows (`settle()`), whoever fights
   the company or is fought by it stands opposite and whoever fights one of those stands with us, whatever
-  `FriendRules.whose()` says of him, so an ungrouped ally's charmed troll fighting an orc stands on our half; where the
+  `FightSides.whose()` says of him, so an ungrouped ally's charmed troll fighting an orc stands on our half; where the
   company is not in the fight, a blow between two of different known sides settles it the same way
   (`by_known_foes()`). Sides settled so stay while the fight lasts, also after that blow has run out (FIX.1728), until two
   on one side trade blows, somebody turns out to be of another known side or the company joins in: then they are worked out

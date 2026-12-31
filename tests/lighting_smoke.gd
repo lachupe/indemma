@@ -923,7 +923,8 @@ func dark_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOve
 	check(MapLighting.sees_outside(BakedRooms.ROOFED, 0.0, false, catalogue, "20"), "dark: but from a house with a door out to it")
 	lighting.in_instance = false
 
-const JUDGED_TOO_DIM := Vector2(1.1, 0.6555)
+const JUDGED_TOO_DIM := Vector2(1.8, 0.31)
+const CLEARLY_BRIGHTER: float = 2.0
 const HOUSE_LANTERN := Vector2(1.6, 0.9325)
 
 func lantern_on_floor(lighting: MapLighting, light: Vector2, bodies: float) -> float:
@@ -940,10 +941,10 @@ func lantern_pool_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay
 	var bearer: Vector3 = lighting.lantern.position
 	lighting.carry(Vector3.ZERO)
 	var cave: Vector2 = carried(lighting, catalogue, overlay, "4")
-	for bodies: float in [0.0, 3.0]:
+	for bodies: float in [0.0, 3.0, 7.0]:
 		var now: float = lantern_on_floor(lighting, cave, bodies)
 		var before: float = lantern_on_floor(lighting, JUDGED_TOO_DIM, bodies)
-		check(now > before, "lantern: under rock the floor %.0f body lengths away is lighter than it was: %.3f, was %.3f" % [bodies, now, before])
+		check(now > before * CLEARLY_BRIGHTER, "lantern: under rock the floor %.0f body lengths away is clearly lighter than it was: %.3f, was %.3f" % [bodies, now, before])
 	var rock: float = CaveLight.darkest_lit().get_luminance()
 	check(lighting.environment.background_color.get_luminance() < rock, "lantern: and what is behind the rooms stays darker than the darkest rock")
 	for id: String in ["3", "6"]:

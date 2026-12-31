@@ -11,11 +11,11 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	link = OfflineLink.new()
-	link.set_process(false)
+	link.held = true
 	feed = ImportantLog.new()
 	root.add_child(link)
 	root.add_child(feed)
-	link.set_process(false)
+	link.held = true
 	feed.clock = func() -> float: return 1234.5
 	feed.listen(link)
 	feed.line_added.connect(func(entry: Dictionary) -> void: lines.append(entry))

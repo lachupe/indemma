@@ -12,6 +12,7 @@ Read when steps 1-3 start. Everything here goes into the knowledge folder `readi
   MAPEDITs and FIXes whose rooms (keys, map ids or names) fall in a box round the place, the lower floors and cellars
   included. Each becomes a row of the run's work list and is finished in it, not left for later (the user, 2026-12-10:
   "Check all mapedits in the area", "Please, finish all open points"); an answered question in a ticket is a decision.
+- [Connect facts](#connect-facts-before-choosing-assets) as you read, before drawing the layout.
 - Write `README.md`: the outside as the neighbours see it (quote per room), rooms by size (large, middle, small, with
   the words that say so: "enormous", "small", "high ceiling lost in the gloom"), the props each text names, the way the
   place was built and by whom, and what the model must show.
@@ -29,15 +30,48 @@ Read when steps 1-3 start. Everything here goes into the knowledge folder `readi
 
 ### Connect facts before choosing assets
 
-- Read across rooms and scales. For every defining relationship record the evidence, what it implies
-  on screen, which system draws it, the gap, the ticket and the view or walk that would prove it.
-- Sketch the terrain section and sightlines. Follow the outside miniature through every approach to the
-  full-size streets and interiors. Compare the actual bake and runtime owner with the study. A plan or
-  mesh that exists on disk may never be selected.
-- Example. A rising hillside and two homes dug into it imply one landform, separate working entrances
-  and a believable view looking back downhill. Check the direction of the climb and both cutaways.
-- Carry unanswered relationships into the track plan. If a local change leaves the larger experience
-  wrong, fix that dependency first.
+On the first reading, match each opening, landmark, change of level or missing wall to the words
+on the other side. Follow clues to adjacent rooms without exits and distant viewpoints beyond the
+walking sample. Read back from each target. Record what must be visible, what must stay hidden
+and where the player can actually cross. A view alone gives no exit.
+
+Use one [study row](../../../../docs/manual/looksmaxing.md#connect-the-evidence) per defining relationship.
+Keep original units and distinguish quotes, inferences, latest user decisions and proposed dimensions.
+
+| Evidence and decision | Consequence on screen | Current owner and gap | Proof |
+|---|---|---|---|
+| Room A words ↔ room B words, source and decision | What each sees, what blocks sight, way around or through | Drawing system, conflict, ticket or owner | Walk and reverse views, build, evidence and status |
+
+Before committing to shapes, sketch a plan and vertical section on one height datum. Then compare
+with existing geometry, model bounds and camera data. Check what fits before spending a bake.
+
+- **Route.** Follow the whole walked line past terrain and barriers. Sum signed rises and drops over
+  actual runs, allowing for level landings. Compare both sides of every threshold and close each
+  loop at its starting height.
+- **Space.** Place scaled, rotated model bounds on their real bases. Compare the highest tip with
+  the lowest overhead across its footprint, including beams, ceilings and the start of darkness.
+- **View.** Trace both sightlines past obstructions. Project the target into each actual camera frame
+  using eye position, bearing, pitch, field of view and aspect ratio. Check which rooms and surfaces
+  the runtime selects from each storey under its visibility rules, from miniature to full size.
+  A clear line can still fall outside the frame or lead to a room the game never draws.
+
+Carry forward earlier findings with their owners and proof views. Check each against current
+decisions and link any superseding decision. Reopen affected rows after moves, resizing, shell
+or visibility changes. Keep contradictions in the plan and resolve dependencies first. Use the
+shared bake and planned views to update the same rows. Missing views stay unverified. This
+reading needs no extra bake or capture.
+
+**Gabil Felak.** The November 15 survey and November 24 study linked the opening about fifty
+feet up the south wall of 63 with the missing north wall of 97311 and 97310. The walk goes via
+the spiral from 18059 to 48. Keep apartments 97325–97328 behind rock. With the original report
+camera in 63, the proposed raised sill at the old street edge (x −8, z 104, height +9.2 m)
+projected to x = 1742 px, outside the 1280 px frame. Raising the street alone would fail.
+The 20 m dark boundary also cut through a 31.65 m peak. The proposed 36 m boundary leaves
+4.35 m above it. Check the reverse view into the cavern and the user’s gradual eastward
+descent beyond the bend.
+
+**Hillside.** Two homes dug into rising ground imply one landform, separate working entrances
+and a believable view looking back downhill. Check the climb and both cutaways.
 
 ## 3. A case study of the inside
 

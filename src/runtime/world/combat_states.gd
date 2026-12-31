@@ -370,6 +370,8 @@ static func on_death(dir: CombatDirector, event: Dictionary) -> void:
 	var id: int = dir.figure_id(name) if departed == null else -1
 	if id >= 0:
 		dir.occupants.mark_dead(id)
+	if dir.occupants != null and str(event.get("detail", "")) != "disappeared":
+		dir.occupants.corpses.leaves(view, name)
 	dir.acts.end(view)
 	dir.end_ring(view, "fading")
 	view.marks.clear_affects()

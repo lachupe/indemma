@@ -2459,7 +2459,7 @@ func field_camera_checks() -> void:
 	var camera: CombatCamera = fight["camera"]
 	var chars: RoomChars = fight["chars"]
 	var occupants: RoomOccupants = fight["occupants"]
-	occupants.line.sides = func(id: int) -> FriendRules.Whose: return FriendRules.Whose.ENEMYS if id >= 200 else FriendRules.Whose.OURS
+	occupants.line.sides = func(id: int) -> FightSides.Whose: return FightSides.Whose.ENEMYS if id >= 200 else FightSides.Whose.OURS
 	rig.camera.h_offset = 0.0
 	rig.camera.size = 40.0
 	var sizes: Dictionary[int, float] = {}

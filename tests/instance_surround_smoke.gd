@@ -371,6 +371,51 @@ func know_only(room: String) -> void:
 	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, true)
 	DiscoveryPolicy.of(app.catalogue).visit(room)
 
+class WatchedLand:
+	extends FrameLandFile
+	var asked_here: Array[String] = []
+
+	func _init(space: StringName) -> void:
+		var count: int = 128
+		header = {"per": 4, "frames": {str(space): {"west": 48, "north": 51, "wide": 4, "deep": 2, "offset": 0, "count": count,
+			"base": 0.0, "storeys": [0, 0], "bodies": []}},
+			"shells": {str(space): {"west": 48, "north": 51, "wide": 4, "deep": 2, "count": count, "storeys": {"0": 6 * count}}}, "ways_out": {str(space): [["60", "south"]]}}
+		body.resize(6 * count + 16)
+		for k: int in count:
+			body[2 * count + k] = ROOM
+		loaded = true
+
+	func cap_of(space: StringName, shown: int = 127) -> Dictionary:
+		if Threads.main():
+			asked_here.append("cap")
+		return super(space, shown)
+
+	func shell_plane(space: StringName, storey: int) -> Dictionary:
+		if Threads.main():
+			asked_here.append("shell")
+		return super(space, storey)
+
+func check_planes_on_worker(window: MapWindow, surround: InstanceSurround) -> void:
+	var kept_land := FrameLandFile.of(app.catalogue)
+	var land := WatchedLand.new(surround.frame)
+	app.catalogue.set_meta(FrameLandFile.HELD, land)
+	InstanceSurround.threaded = true
+	know_only("60")
+	surround.key = ""
+	surround.follow(app.catalogue, app.overlay, window, "60")
+	check(surround.building, "A town with a land and a shell is made on a worker")
+	surround.finish()
+	surround.process_frame_work(0.0)
+	check(surround.body != null and not surround.current_land().is_empty(), "and stands with its land")
+	check(land.asked_here.is_empty(), "the rock's cap and the shell's plane are worked out by the worker alone, never by the step in: %s" % [land.asked_here])
+	for storey: int in [-1, 0, 1]:
+		check_eq(SurroundMesh.shelled(land, surround.frame, storey), not land.shell_plane(surround.frame, storey).is_empty(),
+			"the header alone says whether storey %d has a shell" % storey)
+	InstanceSurround.threaded = false
+	app.catalogue.set_meta(FrameLandFile.HELD, kept_land)
+	surround.key = ""
+	surround.follow(app.catalogue, app.overlay, window, "60")
+
 func check_worker_path(window: MapWindow, surround: InstanceSurround) -> void:
 	InstanceSurround.threaded = true
 	know_only("60")
@@ -555,6 +600,7 @@ func explore(xml_path: String, overlay_path: String) -> void:
 	check(not surround.building and bool(surround.stats.get("kept", false)), "Made again from what was kept: %s" % [surround.stats])
 	check_held_floor(window, surround)
 	check_worker_path(window, surround)
+	check_planes_on_worker(window, surround)
 	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, true)
 	DiscoveryPolicy.of(app.catalogue).visit("60")
 	DiscoveryPolicy.of(app.catalogue).visit("2")

@@ -33,7 +33,7 @@ func _initialize() -> void:
 func run() -> void:
 	link = OfflineLink.new()
 	root.add_child(link)
-	link.set_process(false)
+	link.held = true
 	vitals = CharVitals.new()
 	root.add_child(vitals)
 	gate = SessionGate.new()
@@ -222,7 +222,7 @@ func what_waited() -> void:
 	wire.sent.clear()
 	dialogs.room_reader.pane.load_all_button.button_pressed = true
 	var steps: Array = [func() -> Dictionary: return {"command": "open chest"}, func() -> Dictionary: return {"command": "get all chest"}]
-	inventory.operations.start(steps, Time.get_ticks_msec())
+	inventory.operations.start(steps)
 	check(wire.sent == ["open chest"], "a press's first step goes: %s" % [wire.sent])
 	question(true)
 	await settle(3)
