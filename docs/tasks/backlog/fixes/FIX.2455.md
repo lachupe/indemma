@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "a heading raises land only where its clause says a thing stands there"}
+topic_plan: "self"
+fast_check: "tests/test_coarse_bodies.py"
+deep_check: "in-memory coarse pass old against new over all rooms; walk peaks at the next planned bake"
 ---
 
 # FIX.2455 — Raised land does not read northward and the like: three mountain walls missing, thirteen cliffs in flat grassland wrong
@@ -21,8 +24,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A clause with northward and the like raises land where it says a thing stands there (rises as mountains, cliffs or walls do, blocks, stops, bars).
+- A river, path or slope running that way, and a far-off thing, raise nothing; the thirteen grassland rooms keep what they have on main.
 
 ## Validation
 
