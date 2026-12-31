@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Finding 2026-12-22
 
 Cause: src/runtime/hud/character_sheet.gd:70 calls set_process(false) in _init(); the engine switches _process on again when the node becomes ready, so the closed window calls refresh() once a second. Measured (offline logs): 1.6 ms each second on the desktop (worst 2.3), 3.0 on the laptop (worst 6.5). Fix: switch it off in _ready() before its early return; do the same for the receipt and any other of the 12 scripts that rely on _init(). Check: a headless smoke that fails when a hidden window's _process runs. Study: <storage>/topics/ux-review-1221/hud-perf-study.md, sections 3 and 6.
+
+## Closing reason 2026-12-31
+
+In the game since 63d3d06276 (PERF.212): the shut character sheet no longer redraws. Not measured: small idle work of other windows.
