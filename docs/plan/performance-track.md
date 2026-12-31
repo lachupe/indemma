@@ -51,7 +51,6 @@ Runtime code only, no bake. The tickets stay open. On main since 92e33e9391: all
 | `perf/321-furniture-seats-1231` (waits, after PERF.102) | PERF.321 | the last long furniture steps: torches 91 to 151 ms, now under 8; twenty pillars 95 ms, now under 5 (headless, warm); same furniture in 1,116 rooms |
 | `perf/320-quit-window-1231` (waits) | PERF.320 | the window closes at once at quit (0.04 to 0.08 s in the real game on Xvfb), the saving finishes behind it; a new start waits for it |
 
-PERF.159 has its proof (a cold start with the enhanced atmosphere, no engine error); closing it waits for the user.
 Next: single rooms built whole in a frame (PERF.300), what is left of the building ahead (PERF.206), PERF.245. Later: a frame's land made in blocks, so that a find makes only what it touches (PERF.319).
 Owed by all in the table: a play check on the laptop.
 
