@@ -1160,7 +1160,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
     return types.SimpleNamespace(
         bodies=bodies, bridge_sides=bridge_sides, bridges=bridges, buildings=buildings, by_key=by_key, by_kind=by_kind, by_role=by_role,
         city=city, closed_lines=closed_lines, counts=counts, deck=deck, doc=doc, edges=edges, entered=entered, failures=failures,
-        flat=flat, framed_lines=framed_lines, gate_yield=gate_yield, gem_lines=gem_lines, gems=gems, geos=geos, ground=ground, support=ground if support is None else support,
+        flat=flat, framed_lines=framed_lines, gate_yield=gate_yield, village_ways=city_ring.village_ways(world, edges, sides), gem_lines=gem_lines, gems=gems, geos=geos, ground=ground, support=ground if support is None else support,
         handed=handed, held=held, index=index, inside=inside, interface=interface, joined=joined, knobs=knobs, laid_inside=laid_inside,
         landed=landed, lone=lone, made_fine=made_fine, materials=materials, model_boxes=model_boxes, mouth_laid=mouth_laid, openings=openings, over=over,
         over_wall=over_wall, pieces=pieces, plot_spans=plot_spans, plots=plots, rims=rims, runs=runs, seated=seated, sides=sides, taken=taken,
@@ -1184,7 +1184,8 @@ def candidates(c, key, given=()):
     counts, failures, by_kind, by_role, why, held, landed, made_fine = (out[k] for k in ("counts", "failures", "by_kind", "by_role", "why", "held", "landed", "made_fine"))
     yielded = list(given) + list(c.towered.get(key, ()))
     retried = False
-    while key not in c.tower_gate:
+    way_kind = c.village_ways.get(key)
+    while key not in c.tower_gate and way_kind is None:
         rec, g = out["rec"], out["g"]
         edge = c.rims.get(key)
         small = None if key in trimmed or key in taken or edge else sm.lay(sys.modules[__name__], world, by_key.get(key) or {"key": key, "a": key.split(":")[0]}, g, rec, support, corridors_near(index, *box_of(g)), counts, failures, world.get("models") or frozenset(), kit_clear := [], out["small_gaps"], out["over_ways"], yielded)
@@ -1338,6 +1339,14 @@ def candidates(c, key, given=()):
             why.update({} if sb.face_shown(g, ground) or beside else {key: "foot_unlaid"})
         out["stones"] = ps
         break
+    if way_kind and key not in c.tower_gate:
+        g = out["g"]
+        near = [w for w in corridors_near(index, *box_of(g)) if not sm.way_unseen(world, by_key[key], w)]
+        ps = city_ring.lay_course(sys.modules[__name__], by_key[key], g, way_kind, (g.nx, g.ny), 0.0, ground)
+        out["stones"], cleared = clear_ways(off_given(ps, yielded), near, ground)
+        out["wall_extra"] = sw.wet_spans(g, ground) + yielded
+        counts["village_way_sides"] += 1; counts["cleared_for_ways"] += cleared
+        by_kind["enclosure:" + way_kind] += len(out["stones"]); by_role.update(p.role for p in out["stones"])
     if c.openings.get(key) and out["stones"]:
         out["stones"], spans = mouth_opening.clear(sys.modules[__name__], out["g"], out["stones"], c.openings[key], c.support)
         out["wall_extra"] = list(out["wall_extra"]) + spans

@@ -52,6 +52,50 @@ def town(cells, kind=ring.STONE, names=None, texts=None, others=None):
     return world, edges
 
 
+class VillageWays(unittest.TestCase):
+    """A way into a village seen from outside (the user: the village takes care of its exits)."""
+
+    def way(self, kind="fence", **with_it):
+        world, edges = town({"green": (0, 0)}, kind=kind, others={"field": (1, 0)})
+        edge = next(e for e in edges if {e["a"], e.get("b")} == {"green", "field"})
+        edge.update(kind="opening", **with_it)
+        return world, edge
+
+    def ways(self, world, edges, closure="building_back"):
+        return ring.village_ways(world, edges, {edge["key"]: {"enclosure": {"kind": closure}} for edge in edges})
+
+    def outside_pass(self, edge):
+        return {"key": "field:west|", "a": "field", "across": "green", "dir_a": "west", "kind": edge["kind"]}
+
+    def test_the_face_inside_takes_the_villages_course_and_the_face_outside_none(self):
+        for kind in ("fence", "hedge"):
+            world, edge = self.way(kind)
+            self.assertEqual(self.ways(world, [edge]), {edge["key"]: kind})
+            self.assertEqual(self.ways(world, [self.outside_pass(edge)]), {"field:west|": ""})
+
+    def test_the_land_outside_a_way_stays(self):
+        world, edge = self.way()
+        self.assertEqual(self.ways(world, [self.outside_pass(edge)], "cliff_face"), {})
+
+    def test_a_palisade_inside_stays_the_rings(self):
+        world, edge = self.way(ring.PALISADE)
+        self.assertEqual(self.ways(world, [edge]), {})
+        self.assertEqual(self.ways(world, [self.outside_pass(edge)]), {"field:west|": ""})
+
+    def test_a_secret_way_a_door_indoors_a_buildings_wall_a_stone_town_and_a_closed_side_stay(self):
+        world, edge = self.way(discovery={"secret": True})
+        self.assertEqual(self.ways(world, [edge, self.outside_pass(edge) | {"discovery": {"secret": True}}]), {})
+        world, edge = self.way()
+        world["ring"]["indoors"] = {"field"}
+        self.assertEqual(self.ways(world, [edge]), {})
+        world, edge = self.way(kit_a={"built": True})
+        self.assertEqual(self.ways(world, [edge]), {})
+        world, edge = self.way(ring.STONE)
+        self.assertEqual(self.ways(world, [edge]), {})
+        world, edge = self.way()
+        self.assertEqual(self.ways(world, [dict(edge, kind="closed")]), {})
+
+
 class RingHouses(unittest.TestCase):
     def setUp(self):
         self.world, edges = town({"street": (0, 0), "home": (1, 1)})
