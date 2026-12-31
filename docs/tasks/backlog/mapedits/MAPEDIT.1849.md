@@ -16,48 +16,23 @@ deep_check: "Inspect hidden drop, flooded ceiling, beach approach and closed sid
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
+> Start with major layout reconstruction where needed and then continue with fixes
 
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+The Ancient Broken Road study in knowledge, proposals/abr-design-2026-12-31/audit.md, found the special south exit from the hovel goes northeast in plan. Reconstruct the four rooms over and under the shore.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+The hidden drop from 118674 reaches 119328, the shore 119329 lies east and the ascent reaches the hovel 119357. South leads to 118688 without a return command. The ceiling band in 118708 remains accessible from west and east. Keep its rock closed against 119357. Preserve discovery and hold all outside neighbours fixed.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+Capture rooms: 119357 119329 118708
+Inspect the shore ascent, the south exit and the shared sealed side from inside each room. Include the whole room and both mouths. No player camera supplied.
 
 ## Edit and acceptance
 
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
-
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
+Author in the local road frame using tools/place_by_hand.py. The new positions and footprints are proposals until tested. Revert only the four new room entries and their spec to undo. No movement command changes.
 
 ## Result and handoff
 
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
-
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+The coordinator refreshes found before a future shared bake. No current package change.
