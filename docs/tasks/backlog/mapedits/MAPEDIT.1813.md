@@ -105,3 +105,7 @@ Blockers / unverified: nothing seen in the game yet
 - check: test_specs_apply.py, test_hand_exits_meet.py, test_cave_shell_corners.py, open_rock_sights_smoke
 - source: storage/topics/edhil-1230/c2-independent.md and storage/jobs/joined-gate-edhil.log
 - recorded_by: 01a2c13c-3375-7841-aaf7-c541898cc20f
+
+## Cave banks in package bake1231, 2026-12-31
+
+The package made the workshops' rooms cave rooms (FIX.2246), and both banks of the water were shut by rock. Fixed on fix/1813-cave-banks-1231 @ 3a546c042b, merged by the coordinator into integration/bake-1231 (0c5292ed53): a level way between cave rooms of two storeys opens where one of them is open water. Opening at the banks 2.7 to 5.5 and 5.2 units; looks from bank to water 0 to 49 and 56 per cent, water to bank at eye height 0 to 84 and 79. No hand layer. The user's decision of 2026-12-31, as Codex passed it on over the board (8184ded13bd0), on stopping the two duplicate gate runs: "Yes, stop both duplicate runs". Both are stopped; the package's gate runs the smokes of 3a546c042b. Open: the package's landing, then the visual checks.
