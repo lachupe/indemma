@@ -1,7 +1,7 @@
 ---
 id: "FIX.2412"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"scenario": "Underground, the water is drawn from a bridge over i
 topic_plan: "self"
 fast_check: "a smoke on made-up rooms beside tests/bank_storey_smoke.gd"
 deep_check: "the rooms of the whole map whose drawn storeys change"
-implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
 landed: "0fcf8d0fcb29 2026-12-31"
 landed_work: "5a45d561bf11"
-review: {"reviewer": "edhil_visibility_review", "model": "Codex GPT-6.3 Astra high", "day": "2026-12-30", "sha": "c6b9c7c42ab8", "verdict": "land", "check": ["test_cave_shell_overhead.py", "open_rock_sights_smoke", "graded_hall_smoke"], "source": "storage/topics/edhil-1230/2412-resolution.md and storage/jobs/gate-fix2412-3.log", "topic": {}, "recorded_by": "01a2c13c-3375-7841-aaf7-c541898cc20f", "landed": "0fcf8d0fcb29 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (7 commit(s) with changes after the judged c6b9c7c42ab8) \u00b7 planned: scenario \u00b7 Underground, the water is drawn from a bridge over it, and the bridge and banks from the water"
+implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "land", "check": ["test_cave_shell_overhead.py", "open_rock_sights_smoke", "graded_hall_smoke"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "0fcf8d0fcb29 2026-12-31", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+closed: "2026-12-31"
 ---
 
 # FIX.2412 — Underground, the game does not draw the water under a bridge a storey up, nor the bridge and banks from the water
@@ -117,3 +116,14 @@ Branch fix/2412-underground-storeys-over-water @ 26b9ee93f4, on C1 f3b2679f88. T
 - check: test_cave_shell_overhead.py, open_rock_sights_smoke, graded_hall_smoke
 - source: storage/topics/edhil-1230/2412-resolution.md and storage/jobs/gate-fix2412-3.log
 - recorded_by: 01a2c13c-3375-7841-aaf7-c541898cc20f
+
+## Independent review 2026-12-31 · 7905a77fa8 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 7905a77fa8
+- verdict: land
+- check: test_cave_shell_overhead.py, open_rock_sights_smoke, graded_hall_smoke
+- source: <storage>/topics/bugfixing-1230/review-357.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
