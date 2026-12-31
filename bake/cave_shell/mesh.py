@@ -86,13 +86,14 @@ def under(o, storey):
 
 def slabs_of(place, storey):
     """(slabs, lids) over the rock of `storey`: an overhead.Slab for each cell of a built room of a storey above; of a bridge straight over a
-    cave's water the part over that water is open, and the rest of its cell, which has no floor of its own, is a lid too: the rock's top there."""
+    cave's water the part over that water and its mouths is open, and the rest of its cell, which has no floor of its own, is a lid too: the rock's top there."""
     slabs, lids = [], []
     for o in place.rooms.values():
         if o.storey <= storey or o.shell or o in place.voids:
             continue
         cell = (o.west * fields.CELL, o.south * fields.CELL, (o.west + o.width) * fields.CELL, (o.south + o.height) * fields.CELL)
         water = [rooms.overlap(o, r) for r in place.rooms.values() if r.storey == storey and rooms.deck_over_water(o, r)]
+        water += [part for strip in (fields.mouths_under(place, o, storey) if water else ()) for part in overhead.without(strip, water)]
         rest = [overhead.Slab(*part, under(o, storey)) for part in overhead.without(cell, water)]
         slabs += [overhead.Slab(*part, under(o, storey), True) for part in water] + rest
         lids += rest if water else []
@@ -206,7 +207,7 @@ def deck_lofts(f):
 
 
 def lofted(f, px, py, ce):
-    lofts = getattr(f, "lofts", []) + deck_lofts(f)
+    lofts = getattr(f, "lofts", []) + deck_lofts(f) + [(box, height) for _step, _side, box, height in f.water_mouths]
     limit = roof_limit(f, px, py) if lofts else None
     for (x0, y0, x1, y1), least in lofts:
         past = np.maximum(fields.outline_rect(px, py, x0, y0, x1, y1), 0.0)
@@ -1476,15 +1477,15 @@ def sides_of(place, deck):
 
 
 def roof_along(roof, line, along):
-    """The lowest the roof (points, triangles) stands over each stretch between the neighbours of the distances `along` `line`, from the line in
-    to where a face of rock stands at its deepest (joins.relief()); inf where there is no roof."""
+    """The lowest the roof (points, triangles) stands over each stretch between the neighbours of the distances `along` `line`, from where a
+    face of rock stands to where it stands at its deepest (joins.relief()), clear of what lies this side of the line; inf where there is no roof."""
     v, tri = roof
     axis = 0 if line.step[0] else 1
     upside = v * (1.0, -1.0, 1.0)
     fine = np.linspace(along[0], along[-1], ROOF_LOOKS * (len(along) - 1) + 1)
     x, y = line.at(fine, 0.0)
     low = np.full(len(fine), np.inf)
-    for deep in np.linspace(0.0, JAMB_OFF + joins.RELIEF, ROOF_LOOKS):
+    for deep in np.linspace(JAMB_OFF, JAMB_OFF + joins.RELIEF, ROOF_LOOKS):
         at = line.at(0.0, deep)[axis]
         low = np.minimum(low, -open_mouths.crossing_heights(upside, tri, axis, at, y if axis == 0 else x))
     return np.array([low[max(0, (k - 1) * ROOF_LOOKS):(k + 1) * ROOF_LOOKS + 1].min() for k in range(len(along))])
