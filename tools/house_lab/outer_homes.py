@@ -14,7 +14,7 @@ if not __package__:
 
 from bake.room_rules.side_records import kit_house
 from bake.ways import way_records
-from tools.house_lab import home_site, homes
+from tools.house_lab import home_site, homes, pasture_roof
 
 OUT_PATH = ROOT / "data" / "house_kit" / "outer" / "homes.json"
 
@@ -57,7 +57,7 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
 )
 
 OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
-    ("space:shepherd-s-home", "hut", {"body": (5.8, 4.4), "wall": "board", "shutter": "637057", "chimney": "left", "window_sides": ("right",), "note": "The west light faces away from the stove. The door retains muted green paint."}),
+    ("space:shepherd-s-home", "hut", {"body": (5.8, 4.4), "drip": pasture_roof.DRIP, "wall": "board", "shutter": "637057", "chimney": "left", "window_sides": ("right",), "note": "The west light faces away from the stove. The door retains muted green paint."}),
     ("space:herder-s-lodge", "cabin", {"body": (5.8, 4.6), "wall": "log", "chimney": "", "window_sides": ("back",), "note": "A single shuttered opening looks south over the crevice."}),
     ("space:house-99026", "cabin", {"porch": False, "chimney": "", "note": "a small house used to rest from field work, with ways to the south and east yards"}),
     ("space:a-farmer-s-hut", "hut", {}),
@@ -250,7 +250,7 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
                                           {room: kit_house.falling_named(texts[room][0], texts[room][2]) for room in indoor})
             text = " ".join(part for _, _, part in texts.values()) + " " + world.rooms[face["far"]]["text"]
             near = replace(ground, homes={k: r for k, r in ground.homes.items() if k != space})
-            look = home_site.chosen(site, kind, text, near, depth=overrides.get("depth"), body=overrides.get("body"))
+            look = home_site.chosen(site, kind, text, near, depth=overrides.get("depth"), body=overrides.get("body"), drip=overrides.get("drip"))
             look = rough_room_windows(look, face["room"], {room: world.rooms[room] for room in members}, face["dir"])
             other_dirs = sorted({
                 f["dir"] for rk, r in rows.items() if rk != key
