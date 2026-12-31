@@ -653,7 +653,8 @@ class RoofRooms(unittest.TestCase):
 
     def test_a_crumbling_wall_is_still_a_ruined_wall(self):
         for text in ("a crumbling stone wall blocks the way.", "a crumbling rock wall seems to stand there.",
-                     "the walls have crumbled long ago.", "old crumbling battlements look down on the rocky ground."):
+                     "the walls have crumbled long ago.", "old crumbling battlements look down on the rocky ground.",
+                     "a crumbling stone\nwall cuts across the plains.", "piles of crumbling granite bricks are all that stands."):
             said = sc.sentences_for({"text": "To the east, " + text}, "east")
             self.assertIn("ruined_wall", [kind for kind, rx in sc.WORD_RES if rx and rx.search(said)], text)
 
