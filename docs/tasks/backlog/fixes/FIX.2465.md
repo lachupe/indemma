@@ -5,12 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "The four described tower doors show shut with nothing found, no other way changes"}
 topic_plan: "self"
 fast_check: "tower ways smoke"
 deep_check: "quick_gate --landing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/described-doors-0101"
+worktree: "mume3d-bf-1549"
+stage_note: "Brief o7-hidden"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1549", "branch": "fix/described-doors-0101", "started": "2026-12-31T21:10:38Z"}
 ---
 
 # FIX.2465 — A door that a room's own words describe stays behind the tower's body until it is found (4 places)
