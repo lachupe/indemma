@@ -269,3 +269,7 @@ Arrival surroundings: perf/205-surround-ask-1230@27f4d01483 handed over. The roc
 ## Note 2026-12-30
 
 The equipment figure (equipment window and an examined player's card) builds its body in one frame: 87 to 259 ms on the rented machine headless, against 1 ms for its cells and pictures (probe/doll-split-1230). set_body() loads the sharp-textured model file, builds the rig and binds the clips at once. It fits the four unnamed 260 to 930 ms frames of the laptop at the inn; not proven there, the frame has no scope name. Next: load the model file ahead on a worker, build in steps, name the scope.
+
+## Note 2026-12-31
+
+The equipment figure, branch perf/205-figure-ahead-1230, not handed over yet. The equipment window's figure, the profile editor's and the roster's are made in the steps the world's bodies are made in (BodyMaking, out of RigPool): file on the reader thread, head ties and the skin's reading on workers. tools/figure_preview_probe.gd, 12 bodies, headless on the rented machine, one run each: longest stall per figure 82 to 267 ms on main dd87acf460, 7.4 to 11.4 ms at 10995483de. The first figure of a run still costs 170 ms: the shared animation library, read once; in play the world's people have usually read it. A figure now appears about 25 to 40 frames after it is asked for (6 before). Corrects the note of 2026-12-30: the file itself was 3 to 4 ms, the head ties 80. No drawn run yet.
