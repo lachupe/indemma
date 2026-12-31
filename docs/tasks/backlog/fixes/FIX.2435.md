@@ -12,12 +12,12 @@ topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "d84d84f1edb4 2026-12-31"
 landed_work: "2e3b7bc50798"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "145464c75a", "verdict": "land", "check": ["heap_door_smoke", "door_leaf_fit_smoke"], "source": "<storage>/topics/bugfixing-1230/review-327.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "d84d84f1edb4 2026-12-31"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "2e3b7bc507", "verdict": "land", "check": ["heap_door_smoke", "door_leaf_fit_smoke"], "source": "<storage>/topics/bugfixing-1230/review-340.md", "landed": "d84d84f1edb4 2026-12-31", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (4 commit(s) with changes after the judged 145464c75a); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Opening 8150 east slides the boulder sideways"
+stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Opening 8150 east slides the boulder sideways"
 ---
 
 # FIX.2435 — Vast Cavern: the boulder door slides down into the floor; it should slide left or right
@@ -74,3 +74,14 @@ Next action: Bugfixing
 - check: heap_door_smoke, door_leaf_fit_smoke
 - source: <storage>/topics/bugfixing-1230/review-327.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-31 · 2e3b7bc507 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 2e3b7bc507
+- verdict: land
+- check: heap_door_smoke, door_leaf_fit_smoke
+- source: <storage>/topics/bugfixing-1230/review-340.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
