@@ -372,7 +372,7 @@ class Field:
         return (j, i) if 0 <= i < len(self.px) and 0 <= j < len(self.py) else None
 
 
-def run_out(field, bodies, rid, way, level, closed):
+def run_out(field, bodies, rid, way, level, closed, passed=()):
     rect = bodies.rects[rid]
     start = middle(rect)
     way = np.asarray(way)
@@ -392,12 +392,12 @@ def run_out(field, bodies, rid, way, level, closed):
             met = wet[0]
             far += 0.5
             break
-        if any(field.owner[s] >= 0 for s in inside) or any(holds(rects, p) for rects in closed for p in at):
+        if any(field.owner[s] >= 0 and field.owner[s] not in passed for s in inside) or any(holds(rects, p) for rects in closed for p in at):
             ended = ROOM_AHEAD
             break
-        if any(field.kind[s] != field.open_kind for s in inside):
+        if any(field.kind[s] != field.open_kind and field.owner[s] not in passed for s in inside):
             break
-        if any(field.height[s] < level for s in inside):
+        if any(field.height[s] < level - FALL_LEAST * (field.owner[s] in passed) for s in inside):
             ended = LAND_FALLS
             break
         far += 1.0 / PER
@@ -462,9 +462,10 @@ def lay(plan, dry_sides, described, rows, rects, tops, facts, parted, field):
         course = len(described) + 1
         index = {rid: course + n for n, rid in enumerate(bodies.nodes)}
         line = drawn(bodies, index)
-        met, longest, falls = 0, [], []
+        passed = () if group.water else set(np.unique(field.owner[(field.water > 0) & (field.owner >= 0)]).tolist())
+        met, longest, joining, falls = 0, [], [], []
         for rid, _, ways in bodies.ends() if group.water else deck_ends(bodies, dry_sides):
-            runs = [run for way in ways if (run := run_out(field, bodies, rid, way, bodies.level[rid], closed_rooms(bodies, rid, parted)))
+            runs = [run for way in ways if (run := run_out(field, bodies, rid, way, bodies.level[rid], closed_rooms(bodies, rid, parted), passed))
                     and (group.water or run.ended != ROOM_AHEAD)]
             if not runs:
                 continue
@@ -473,7 +474,8 @@ def lay(plan, dry_sides, described, rows, rects, tops, facts, parted, field):
             points = run.points if down or run.ended != LAND_FALLS else short_of(run.points)
             if len(points) > len(longest):
                 longest = points
-            met = met or run.met
+            if run.met and not met:
+                met, joining = run.met, points
             line.add(points, halves_at(points, water_bake.STREAM_HALF), [index[rid]] * len(points))
             if down:
                 falls.append((rid, *down))
@@ -485,7 +487,7 @@ def lay(plan, dry_sides, described, rows, rects, tops, facts, parted, field):
             level = bodies.level[rid]
             body = {"id": index[rid], "level": level, "storey": int(rows[rid][4]), "kind": "river", "kind_by": "words",
                     "rooms": [rid] if rid in group.water else [], "opens": "", "course": course}
-            current = bodies.current(rid) if group.water or met else heading(longest)
+            current = bodies.current(rid) if group.water else heading(joining if met else longest)
             if current:
                 body["current"] = current
             described.append(body)

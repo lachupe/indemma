@@ -113,6 +113,54 @@ class Kinds(unittest.TestCase):
             land = fl.make(rows, facts)
             self.assertEqual(bool(np.all(land.water[middle(land, rows["2"])] > 0)), wet, text)
 
+    def test_a_bridges_stream_runs_into_the_river_in_reach_on_its_level(self):
+        rows = {"1": row(-1, 0), "2": row(0, 0, terrain="CITY"), "3": row(1, 0)}
+        rows.update({str(4 + n): stream(x, -2) for n, x in enumerate((-2, -1, 0, 1, 2))})
+        facts = {rid: {"name": "The River Bruinen", "text": "A wide river."} for rid in map(str, range(4, 9))}
+        facts["2"] = {"name": "A Wooden Bridge", "text": "Below the bridge water flows in small rapids.", "bridge": True}
+        land = fl.make(rows, facts)
+        under = int(land.water[middle(land, rows["2"])].max())
+        body = next(body for body in land.bodies if body["id"] == under)
+        self.assertEqual(body["level"], level(land, "6"))
+        self.assertGreater(body["current"][1], 0.7)
+        self.assertFalse({key: found for key, found in fl.water_faults(land, rows).items() if found})
+
+    def test_the_fall_of_a_long_stream_is_shared_among_its_rooms(self):
+        rows = {str(n): stream(n, 0) for n in range(10)}
+        land = fl.make(rows, {rid: {"name": "A Stream", "text": ""} for rid in rows})
+        heights = [level(land, str(n)) for n in range(10)]
+        self.assertAlmostEqual(max(heights) - min(heights), course.FALL_MOST, places=2)
+        self.assertLess(max(abs(np.diff(heights))), course.FALL_STEP)
+
+    def test_only_a_stream_told_of_in_a_gorge_has_banks_over_its_floor(self):
+        rows = {"1": row(-1, 0), "2": stream(0, 0), "3": row(1, 0)}
+        tops = []
+        for text in ("A small stream.", "A stream in a deep gorge between sheer cliffs."):
+            land = fl.make(rows, {"2": {"name": "A Stream", "text": text}})
+            tops.append(float(land.height[mask(land, [-0.5, 0.5, 1.0, 1.0])].max()))
+        self.assertLess(tops[0], 0.05)
+        self.assertGreater(tops[1], 1.0)
+
+    def test_a_bridge_over_an_outer_river_has_it_under_the_deck(self):
+        for floor, sunk in ((0.0, -course.BELOW), (3.0, 0.0)):
+            rows = {"1": row(-1, 0, floor=floor), "2": row(0, 0, floor=floor, terrain="CITY"), "3": row(1, 0, floor=floor),
+                    "4": stream(0, 1, opens="s"), "5": stream(0, -1, opens="s")}
+            facts = {"2": {"name": "A Bridge", "text": "", "bridge": True}, "4": {"name": "The River", "text": ""}, "5": {"name": "The River", "text": ""}}
+            land = fl.make(rows, facts)
+            here = middle(land, rows["2"])
+            self.assertTrue(np.all(land.water[here] > 0), floor)
+            self.assertAlmostEqual(level(land, "4"), sunk)
+            self.assertLess(float(land.height[here].max()), sunk)
+
+    def test_a_streams_bank_wears_the_ground_beside_it(self):
+        covers = []
+        for terrain in ("FIELD", "MOUNTAINS"):
+            rows = {"1": row(-1, 0, terrain=terrain), "2": stream(0, 0), "3": row(1, 0, terrain=terrain)}
+            land = fl.make(rows, {"2": {"name": "A Stream", "text": ""}})
+            covers.append(set(np.unique(land.cover[mask(land, rows["2"])])))
+            self.assertEqual(covers[-1], set(np.unique(land.cover[mask(land, rows["1"], 0.2)])))
+        self.assertNotEqual(*covers)
+
     def test_a_water_room_in_a_bridges_shadow_is_the_courses_bed(self):
         rows, facts = garden()
         rows["5"] = stream(0, 0, -1)
