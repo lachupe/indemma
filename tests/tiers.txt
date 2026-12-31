@@ -1046,6 +1046,7 @@ graded_hall_map_smoke map
 graded_hall_smoke fast
 late_people_smoke fast
 late_step_smoke fast
+placement_walk_smoke fast
 hill_lane_smoke fast
 unseen_portal_smoke fast
 dialog_pointer_smoke fast
