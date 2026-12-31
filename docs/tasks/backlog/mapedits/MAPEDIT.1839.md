@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit New"
 verification: {"visual": "Inspect each target in the acceptance table for correct silhouette, finish and clear approaches."}
 topic_plan: "self"
 fast_check: "Compare room-specific bounds, opening clearance, ways and dressing with baseline."
 deep_check: "Check both cameras from each approach on matching shared world after review."
+implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
+stage: "in-progress"
+branch: "mapedit/1839-sewer-stonework-0101"
+worktree: "mume3d-hk-sewer2"
+assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-sewer2", "branch": "mapedit/1839-sewer-stonework-0101", "started": "2026-12-31T16:25:50Z"}
 ---
 
 # MAPEDIT.1839 — Tharbad sewers — round chamber, vaulted nook and corridor stonework
