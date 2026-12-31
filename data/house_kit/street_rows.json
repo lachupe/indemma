@@ -1,0 +1,12 @@
+{
+  "crab_alley": {
+    "request": "MAPEDIT.1847",
+    "frame": "space:the-grey-havens",
+    "footprint": [656.0, -1378.0, 680.0, -1368.0],
+    "faces": [
+      {"room": "mume:6643234", "side": "east", "edge": "rest:east/1685#0"},
+      {"room": "mume:853470", "side": "west", "edge": "rest:west/1680#0"},
+      {"room": "mume:6267904", "side": "north", "edge": "1688:north|"}
+    ]
+  }
+}

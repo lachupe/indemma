@@ -1391,6 +1391,7 @@
     "bake.side_pieces.side_variants",
     "bake.side_pieces.side_wall_openings",
     "bake.side_pieces.side_water",
+    "bake.side_pieces.street_rows",
     "bake.side_pieces.support",
     "bake.side_pieces.tile_pieces",
     "bake.side_pieces.town_houses",

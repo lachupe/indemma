@@ -11,7 +11,7 @@ from collections import Counter, defaultdict
 from bake.inputs import town_ring
 from bake.shared import keys, side_key
 from bake.shared.paths import ROOT
-from bake.side_pieces import side_pieces_file, wall_owners
+from bake.side_pieces import side_pieces_file, street_rows, wall_owners
 
 EXEMPT = re.compile(r"kit:props/|earth_walls|balustrade|garden-wall|trellis|fence|rail|battlement|cave|hewn|cut-rock")
 NATURAL = frozenset(("thicket", "rock", "tuft", "stone", "tree", "reed", "scree", "crown", "mound", "log", "rubble", "ice", "limb",
@@ -56,7 +56,8 @@ def owners_of(world, head, rec, rooms):
     table = read_gz(world, "edges.json.gz")
     frame_of = {rid: name for name, frame in table["frames"].items() for rid in frame["rooms"]}
     named = [rid for rid, room in rooms.items() if town_ring.WALL_SAID.search(str(room.get("text") or ""))]
-    return wall_owners.WallOwners(table, planned_lots(keys.map_resolver()), ring_runs(head, rec, frame_of), named)
+    resolve = keys.map_resolver()
+    return wall_owners.WallOwners(table, planned_lots(resolve), ring_runs(head, rec, frame_of), named, street_rows.rows(resolve))
 
 
 def walls(head, rec, owners):
@@ -140,7 +141,7 @@ def listed(rows, name):
     classes = (wall_owners.NO_OWNER, wall_owners.BUILT_OPEN, wall_owners.TOWN_GROUND)
     if name in classes:
         return sorted(side for side, row in rows.items() if row["verdict"] == name)
-    if name in (wall_owners.RING, wall_owners.LOT):
+    if name in (wall_owners.RING, wall_owners.LOT, wall_owners.ROW):
         return sorted(side for side, row in rows.items() if any(claim.owner == name for claim in row["claims"]))
     return faults(rows)[name]
 
@@ -158,7 +159,7 @@ def lowered(now, record):
 def main():
     ap = argparse.ArgumentParser(description="Who owns each house wall on an outdoor side of a baked world, and which walls run past or step along their house.")
     ap.add_argument("--world", default=os.path.join(ROOT, "data", "world"))
-    ap.add_argument("--list", choices=("too_long", "two_owners", "no_owner", "stepped", "built_open", "town_ground", "ring", "street_plot"))
+    ap.add_argument("--list", choices=("too_long", "two_owners", "no_owner", "stepped", "built_open", "town_ground", "ring", "street_plot", "street_row"))
     ap.add_argument("--lower", metavar="RECORD", help="take the mended sides out of this record; none is ever added")
     args = ap.parse_args()
     head, rec, rooms, owners = world_of(args.world)

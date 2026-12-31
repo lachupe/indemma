@@ -43,8 +43,6 @@
   "11565 west": "town check of 2026-12-31: 4 m of house wall beside the open way close the square against West Alley; \"to the west you can see west alley and the coach shed\"",
   "11578 west": "its words name the buildings of the lane (FIX.2470): \"the narrow lane makes its way between the buildings facing onto main street and the old tower road. the buildings' stout back doors carry heavy padlocks\"; 11535 and 11580 leave no room for a whole house",
   "1616 west": "town check of 2026-12-31: its words name houses, \"off to the west is a dense collection of homes almost like a miniature village inside harlond\"; the front stays until the house planned in MAPEDIT.1847 stands behind it",
-  "1680 west": "town check of 2026-12-31: its words name houses, \"the street continues north and south, running between buildings of all shapes and sizes\"; the front stays until the house planned in MAPEDIT.1847 stands behind it",
-  "1685 east": "town check of 2026-12-31: its words name houses, \"the surrounding houses are old, some plain, some ornamented\"; the front stays until the house planned in MAPEDIT.1847 stands behind it",
   "1699 south": "town check of 2026-12-31: a garden wall 1.4 m high beside the open way to the statue, not a house front; a fence there would also be drawn on the way"
  },
  "kept_past_house": {
@@ -255,7 +253,6 @@
    "1685 west",
    "1686 east",
    "1686 west",
-   "1688 north",
    "1690 east",
    "1690 north",
    "1690 south",
