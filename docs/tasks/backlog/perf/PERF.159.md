@@ -47,3 +47,7 @@ perf_tour or the warm-up probe on the test machine: count of ERROR lines in godo
 ## Note 2026-12-30
 
 Proof run, main 6ae8089e0b, rented machine, GeForce RTX 5070 Ti: perf_tour.sh --mode=gpu --method=mobile --preset=balanced --cold, one leg. The log shows renderer=mobile, atmosphere_enhanced (glow on), a cold start, 603 of 603 kinds, 2776 pipelines, set_ms 94460. It holds 0 engine ERROR lines, none of the six messages; the control before FIX.1416 (same renderer, glow on) held 32116. Log: <storage>/perf/warm-159-1230/godot.log. The laptop starts of 2026-12-28 and 29 are also free of the six messages but prove nothing here: all ran atmosphere_classic, without glow. Time, laptop: 302.9 s for the 320 pipelines counted in the first log; on 2026-12-28 cold 388.2 s, and 214.9 s with two-round waits (PERF.298, ADR 0576, now the default there), for 1914 pipelines. The two counts are not of the same thing, so no gain per pipeline is claimed across them; between the two runs of 2026-12-28 it is 203 to 112 ms a pipeline, one pair. The wait by marker rounds, left open here on 2026-12-22, landed with PERF.298.
+
+## Closing reason 2026-12-31
+
+Proven 2026-12-30: a cold Mobile start with glow, 0 engine errors (storage/perf/warm-159-1230).
