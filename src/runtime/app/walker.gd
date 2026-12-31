@@ -80,7 +80,7 @@ func body_water(figure: EntityView, id: String, seconds: float) -> void:
 func floor_rect(id: String) -> Rect2:
 	var cell: Rect2 = RoomOccupants.floor_rect_of(ports.map.window().placement(id))
 	var view: MapRoomView = ports.map.window().view_of(id)
-	var deck: Node3D = FigureFloor.deck_of(view)
+	var deck: Node3D = DeckShape.deck_of(view)
 	if deck == null:
 		return cell
 	var low := Vector2(INF, INF)
@@ -272,6 +272,8 @@ func roof_route(from: String, to: String) -> PackedVector3Array:
 
 func walk_into(figure: EntityView, from: String, to: String, duration: float, walked: String = "") -> Vector3:
 	settle_size(figure)
+	var strides: PackedStringArray = strides_of(figure)
+	figure.remove_meta(STRIDES)
 	var ridge := roof_route(from, to)
 	if not ridge.is_empty():
 		var ahead := RectIndex.flat(ridge[-1] - figure.position)
@@ -324,8 +326,8 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 		return inward.normalized() if inward.length() > 0.01 else facing_of(figure)
 	var doors: PackedVector3Array = city_stops(from, to)
 	if doors.is_empty():
-		var floored: FloorWalk = floor_walk_on(figure, from, to, way, goal)
-		figure.set_meta(STRIDE, PackedStringArray([from, to, way]))
+		var floored: FloorWalk = floor_walk_on(figure, strides, from, to, way, goal)
+		figure.set_meta(STRIDES, strides_on(figure, strides, from, way, to))
 		if floored != null:
 			return walk_through(figure, floored.stops, goal, duration, to, floored.gate)
 		doors = road_stops(from, to, way, figure.position, goal)
@@ -340,29 +342,49 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 	figure.move_path(ground_path(figure.position, goal), duration)
 	return towards.normalized() if towards.length() > 0.01 else facing_of(figure)
 
-const STRIDE: StringName = &"floor_stride"
+const STRIDES: StringName = &"floor_strides"
 
 class FloorWalk extends RefCounted:
 	var stops := PackedVector3Array()
 	var gate: int = 0
 
-func floor_walk_on(figure: EntityView, from: String, to: String, way: String, goal: Vector3) -> FloorWalk:
-	var start: Vector3 = figure.position
-	var before: PackedStringArray = figure.get_meta(STRIDE, PackedStringArray())
-	if before.size() != 3 or before[1] != from or not RoomOccupants.mover(figure).moving() or not in_square(before[0], start):
-		return floor_walk(from, to, way, start, goal)
-	var late: FloorWalk = floor_walk(before[0], from, before[2], start, goal)
-	if late == null:
-		return floor_walk(from, to, way, start, goal)
-	var lead: PackedVector3Array = late.stops.slice(0, late.gate + 1)
-	var rest: FloorWalk = floor_walk(from, to, way, lead[-1], goal)
+func floor_walk_on(figure: EntityView, strides: PackedStringArray, from: String, to: String, way: String, goal: Vector3) -> FloorWalk:
+	var found: FloorWalk = lead_in(figure, strides, from, goal)
+	var last: FloorWalk = floor_walk(from, to, way, found.stops[-1] if not found.stops.is_empty() else figure.position, goal)
+	if last != null:
+		found.gate = found.stops.size() + last.gate
+		found.stops.append_array(last.stops)
+	return found if not found.stops.is_empty() else null
+
+func lead_in(figure: EntityView, strides: PackedStringArray, into: String, goal: Vector3) -> FloorWalk:
 	var found := FloorWalk.new()
-	found.stops = lead
-	found.gate = late.gate
-	if rest != null:
-		found.gate = lead.size() + rest.gate
-		found.stops.append_array(rest.stops)
+	var at: int = stride_at(figure, strides, into)
+	var start: Vector3 = figure.position
+	while at >= 0 and at < strides.size() - 1:
+		var next: FloorWalk = floor_walk(strides[at], strides[at + 2], strides[at + 1], start, goal)
+		if next != null:
+			found.gate = found.stops.size() + next.gate
+			found.stops.append_array(next.stops.slice(0, next.gate + 1))
+			start = found.stops[-1]
+		at += 2
 	return found
+
+func stride_at(figure: EntityView, strides: PackedStringArray, into: String) -> int:
+	if strides.is_empty() or strides[-1] != into or not RoomOccupants.mover(figure).moving():
+		return -1
+	for at: int in range(strides.size() - 1, -1, -2):
+		if in_square(strides[at], figure.position):
+			return at
+	return -1
+
+func strides_on(figure: EntityView, strides: PackedStringArray, from: String, way: String, to: String) -> PackedStringArray:
+	var at: int = stride_at(figure, strides, from)
+	var left: PackedStringArray = strides.slice(at) if at >= 0 else PackedStringArray([from])
+	left.append_array(PackedStringArray([way, to]))
+	return left
+
+func strides_of(figure: EntityView) -> PackedStringArray:
+	return figure.get_meta(STRIDES, PackedStringArray())
 
 func in_square(id: String, point: Vector3) -> bool:
 	if not ports.map.catalogue().room_table.has(id):
@@ -424,6 +446,11 @@ func stops_on_floor(id: String, start: Vector3, goal: Vector3) -> PackedVector3A
 	for stop: Vector2 in FloorRoute.stops(levelled(id, open_floor(id)), flat_at(start), flat_at(goal)):
 		found.append(on_drawn_ground(Vector3(stop.x, goal.y, stop.y), id))
 	return found
+
+func path_in(figure: EntityView, id: String, goal: Vector3) -> PackedVector3Array:
+	var path: PackedVector3Array = lead_in(figure, strides_of(figure), id, goal).stops
+	path.append_array(path_on_floor(id, path[-1] if not path.is_empty() else figure.position, goal))
+	return path
 
 func path_on_floor(id: String, start: Vector3, goal: Vector3) -> PackedVector3Array:
 	var path: PackedVector3Array = stops_on_floor(id, start, goal)

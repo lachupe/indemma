@@ -368,7 +368,7 @@ func step_clear(id: String) -> bool:
 	var actor: EntityView = ports.body.actor
 	if view == null or view.bridge or StandClear.is_free(StandClear.solids(view), actor.bound_for()):
 		return false
-	actor.move_path(walker.path_on_floor(id, actor.position, walker.player_spot(id, ports.body.came_from())), RoomOccupants.WALK_SECONDS)
+	actor.move_path(walker.path_in(actor, id, walker.player_spot(id, ports.body.came_from())), RoomOccupants.WALK_SECONDS)
 	place_people(id)
 	return true
 

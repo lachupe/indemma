@@ -4,6 +4,7 @@ extends RefCounted
 ## The props that are a room's deck (ObjectBridges: a bridge, a drawbridge, a crossing of bridges): it runs from one way in to
 ## the other, so it is drawn the room's whole length along its crossing (FIX.495).
 const DECKS: Array[String] = ["bridge", "drawbridge", "bridge_cross"]
+const STOOD_ON: Array[NodePath] = [^"Props/bridge", ^"Props/drawbridge"]
 
 ## LocalSpaceRoot.unstretch_by()'s turn back for one of the view's props: `back` (its shape kept, at the room's scale), but for a deck
 ## (DECKS) along its crossing, where it keeps the room's own length: a deck kept to its shape in a room narrower than long
@@ -38,3 +39,16 @@ static func one_deck(items: Array[Dictionary], fates: Dictionary) -> Array[Dicti
 static func is_deck(item: Dictionary) -> bool:
 	var name: String = str(item.get("prop", ""))
 	return (name if str(item.get("origin", "")) == "seeded" else PropNames.kind_of(name)) in DECKS
+
+static func deck_of(view: MapRoomView) -> Node3D:
+	if view == null or not is_instance_valid(view):
+		return null
+	for path: NodePath in STOOD_ON:
+		var deck := view.get_node_or_null(path) as Node3D
+		if deck == null or not deck.is_inside_tree():
+			continue
+		for child: Node in deck.get_children():
+			if child is RoomObjectView:
+				return child as Node3D
+		return deck
+	return null

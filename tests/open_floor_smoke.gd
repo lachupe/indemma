@@ -10,6 +10,7 @@ const SHAPES: Dictionary[String, Array] = {"a 4 m strip": STRIP, "a bend with a 
 const COUNTS: Array[int] = [1, 10, 24, 36]
 const FULL_SIZE_FOR: int = 10
 const PROBE: float = 0.25
+const LOOKS: int = 20000
 
 func run() -> void:
 	routes()
@@ -17,6 +18,8 @@ func run() -> void:
 	await holding()
 	await crowds()
 	await walks_round()
+	await comes_and_goes()
+	await backstabs()
 	await controls()
 	print("open floor smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
@@ -168,6 +171,92 @@ func walks_round() -> void:
 	view.queue_free()
 	await process_frame
 
+func feet_stay(zone: PackedVector2Array, figure: EntityView, where: String) -> void:
+	var kept: WeakRef = weakref(figure)
+	var seen: int = 0
+	while seen < LOOKS:
+		var walking: EntityView = kept.get_ref() as EntityView
+		if walking == null or walking.is_queued_for_deletion() or not walking.moving():
+			break
+		var at := Vector2(walking.position.x, walking.position.z)
+		check(FloorRoute.nearest(zone, at, 0.0).distance_to(at) < EPSILON, "%s: the feet stay on the floor: %s" % [where, at])
+		seen += 1
+		await process_frame
+	check(seen > 1, "%s: the walk was looked at %d times" % [where, seen])
+
+func comes_and_goes() -> void:
+	var view: MapRoomView = new_view("made-up bend with ways")
+	var place := Place.new(Floor.new("a bend", 16.0, 16.0))
+	var zone: PackedVector2Array = outline(BEND)
+	var occupants: RoomOccupants = await stood_on(view, ActiveArea.outdoor(Vector3.ZERO, ActiveArea.every_side()), opened(BEND), place, people(1, "standing"))
+	var doors: Dictionary = {"north": Vector3(0.0, 0.0, -7.5), "east": Vector3(7.5, 0.0, 0.0), "south": Vector3(0.0, 0.0, 7.5)}
+	occupants.doors = doors
+	occupants.bodies_per_frame = 2
+	await await_until(func() -> bool: return (occupants.views.values()[0] as EntityView).has_body(), 5.0, "the figure has its body")
+	var id: int = occupants.views.keys()[0]
+	var figure: EntityView = occupants.views[id]
+	for direction: String in doors:
+		var spot: Vector3 = occupants.stand_point(id, occupants.mob_of(id))
+		occupants.arrive(id, direction)
+		check(figure.target_position.is_equal_approx(spot), "coming from the %s it goes to its place" % direction)
+		await feet_stay(zone, figure, "coming from the %s" % direction)
+	figure.snap(Vector3(0.0, 0.0, -7.0))
+	occupants.views.erase(id)
+	RoomOccupantsDeparture.walk_off(occupants, figure, occupants.way_point("east"))
+	await feet_stay(zone, figure, "leaving by the east")
+	await close(occupants)
+	view.queue_free()
+	await process_frame
+
+func backstabs() -> void:
+	var view: MapRoomView = new_view("made-up walk with a fight")
+	var place := Place.new(Floor.new("a walk", 16.0, 16.0))
+	var zone: PackedVector2Array = outline(STRIP)
+	var occupants: RoomOccupants = await stood_on(view, ActiveArea.outdoor(Vector3.ZERO, ActiveArea.every_side()), opened(STRIP), place, people(1, "standing"))
+	var victim: EntityView = occupants.views.values()[0]
+	var actor := EntityView.new()
+	root.add_child(actor)
+	actor.configure(Color.WHITE, "You")
+	var vitals := CharVitals.new()
+	var feed := CombatFeed.new()
+	var director := CombatDirector.new()
+	root.add_child(director)
+	director.bind(feed, vitals, occupants.chars, occupants, actor)
+	await process_frame
+	var reach: float = EntityView.REACH * SkillActs.scale_of(victim)
+	for aside: float in [0.0, 1.0, 1.5, -1.0, -1.5]:
+		for quarter: int in 8:
+			for along: float in [2.0, -2.0]:
+				victim.snap(Vector3(aside, 0.0, 0.0))
+				victim.rotation.y = quarter * PI / 4.0
+				actor.snap(Vector3(0.0, 0.0, along))
+				var where: String = "a victim %.1f aside, turned %d eighths, from %.0f" % [aside, quarter, along]
+				var path: PackedVector3Array = director.acts.round_behind(actor, victim)
+				var line := PackedVector2Array([Vector2(0.0, along)])
+				for point: Vector3 in path:
+					line.append(Vector2(point.x, point.z))
+				check(on_line(zone, line), "%s: the way to its back stays on the floor: %s" % [where, line])
+				check(absf(line[-1].distance_to(Vector2(aside, 0.0)) - reach) < EPSILON, "%s: it ends within reach" % where)
+				check(SkillActs.passes(actor.global_position, path, victim.global_position) > reach * 0.5, "%s: it goes round the victim, not through" % where)
+	victim.snap(Vector3(1.5, 0.0, 0.0))
+	victim.rotation.y = -PI * 0.5
+	actor.snap(Vector3(0.0, 0.0, 2.0))
+	feed.receive("MMapper.Combat.Event", {"kind": "backstab", "phase": "attempt", "actor": "you", "target": "orc"})
+	await process_frame
+	check(actor.moving(), "the player steals up on the victim")
+	await feet_stay(zone, actor, "stealing up on a victim at the edge")
+	occupants.ground_view = null
+	victim.rotation.y = -PI * 0.5
+	check(director.acts.round_behind(actor, victim) == SkillActs.behind(actor, victim), "in an ordinary room the way round is today's")
+	director.queue_free()
+	actor.queue_free()
+	await process_frame
+	feed.free()
+	vitals.free()
+	await close(occupants)
+	view.queue_free()
+	await process_frame
+
 func controls() -> void:
 	var view: MapRoomView = new_view("made-up ordinary room")
 	var today: ActiveArea = RoomArea.of(view)
@@ -182,6 +271,19 @@ func controls() -> void:
 	RoomArea.keep(view, RoomArea.make(view))
 	check(PeopleFloor.opened_here(view).is_empty() and PeopleFloor.measured(view) == null, "a bridge's hand-made zone stays the floor, no record beside it counts")
 	check(is_equal_approx(RoomArea.of(view).play_scale, 0.4) and is_equal_approx(PlayZone.scale_in(span), 0.4), "at its own scale")
+	view.play_zone = {}
+	RoomArea.keep(view, ActiveArea.outdoor(Vector3.ZERO, ActiveArea.every_side()))
+	view.people_floor = opened(STRIP)
+	view.remove_meta(PeopleFloor.META)
+	check(PeopleFloor.measured(view) != null and not PeopleFloor.opened_here(view).is_empty(), "a room without a deck takes its open floor")
+	var props := Node3D.new()
+	props.name = "Props"
+	view.add_child(props)
+	var deck := Node3D.new()
+	deck.name = "bridge"
+	props.add_child(deck)
+	check(DeckShape.deck_of(view) == deck, "a room with a bridge stands on its deck")
+	check(PeopleFloor.measured(view) == null and PeopleFloor.opened_here(view).is_empty(), "and no open floor beside it counts, for the crowd or for the walks")
 	view.play_zone = span.merged({"open": true})
 	check(PeopleFloor.opened_here(view) == outline(span["zone"]), "a hand's zone may say that its floor is open")
 	view.queue_free()

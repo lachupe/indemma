@@ -1121,7 +1121,7 @@ func seat_player(mount: EntityView) -> void:
 	_own_mount_name = who(mob_of(id_of(mount)))
 	if walking:
 		# Seated half way through a step: the mount finishes it.
-		mount.move_to(to_local(going_world) if is_inside_tree() else going, 0.2)
+		RoomOccupantsFloor.walk(self, mount, to_local(going_world) if is_inside_tree() else going, 0.2)
 
 ## A point in the world, in the space `node` is placed in: its parent's, or the world's where its
 ## parent is no 3D node.

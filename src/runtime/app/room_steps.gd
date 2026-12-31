@@ -246,7 +246,7 @@ func push(view: MapRoomView, wanted: Vector3) -> void:
 
 static func in_room(view: MapRoomView, local: Vector3) -> bool:
 	var area: ActiveArea = RoomArea.of(view)
-	var deck: Node3D = FigureFloor.deck_of(view) if area.zone.is_empty() else null
+	var deck: Node3D = DeckShape.deck_of(view) if area.zone.is_empty() else null
 	if deck != null:
 		return FigureFloor.on_deck(deck, view.to_global(local), DECK_MARGIN * view.global_basis.get_scale().x)
 	var measured: ActiveArea = PeopleFloor.measured(view)
