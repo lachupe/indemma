@@ -13,48 +13,36 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
-
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+Request: the user, 2026-12-31, on the house at 11514 north, asked "Which do you want?": "1. Both (recommended): keep the painted front towards Main Street and make the back burned out towards the dark alley. That fits both texts, but the burned back has to be built first."
+Rooms / stable keys: 11514 Main Street (mume:7826068), 11524 The Black Moon Street; one plot between them. The house itself comes from MAPEDIT.1510.
+Expected result: from 11514 the painted, well kept house ("The houses are fairly well kept here and the walls have been freshly painted"); from 11524 a burned-out ruin ("South of here you see some burned down ruins").
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- From 11514 the front looks as before and nothing of the fire shows above it.
+- From 11524 no painted wall shows; soot walls, uneven wall tops, charred beams, rubble at the foot.
+- The plot stays closed: no way through the ruin, no gap at either end, nothing on the floor of the alley.
+- From above no open seam between the two halves.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+- tests/test_burned_back.py: both faces, closed plot, piece and triangle count within the other designs.
+- Visual: 11514 north, 11524 south, one view from above, both ends from 11513, 11515 and 11525.
+
+Capture rooms: 11514, 11524, 11513, 11515, 11525
 
 ## Edit and acceptance
 
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
-
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
+Fact and owner: planned houses are data/house_kit/street_plots.json; the design is `painted_house_burned_back` of tools/house_lab/burned_back.py, usable on any street plot.
+Edit: the plot of 11514 north takes that design instead of the painted house.
+How the halves meet: inside the house, a third of the way from the back. A soot cross wall with a gable reaches up to the roof, uneven tongues of the roof hang over it, side walls and rubble yard walls close both ends. The chimney moved 3 m forward.
+Undo: set the design of that plot back to the one before.
+Dependencies: holds fix/walls-tharbad-1231 (FIX.2470). No bake needed for the house.
 
 ## Result and handoff
 
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
-
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+Checks: Python tests and ruff only. No gate, no Godot run and no picture, by order.
+Visual acceptance: not inspected.
+Known: from further west on Main Street (11522, 11523) the painted side and the burned back can be seen together from the side.
+Branch / SHA: feat/tharbad-burned-back-1231 @ a2bc90810e
+Next action: pictures, review, gate.
