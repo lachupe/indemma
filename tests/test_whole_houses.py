@@ -100,6 +100,20 @@ class WholeHouses(unittest.TestCase):
                 self.assertFalse(any(room in table for table in others) or room in baked)
                 self.assertNotIn(room, inside_only)
 
+    def test_the_game_takes_every_whole_plan(self):
+        lids = {room: cluster for cluster in self.world.clusters.values() for room in cluster["rooms"]}
+        self.assertEqual(len({room for row in self.rows for room in row["rooms"]}), sum(len(row["rooms"]) for row in self.rows))
+        for row in self.rows:
+            room = row["rooms"][0]
+            plan = self.plans[room]
+            with self.subTest(room=room):
+                self.assertEqual((len(row["rooms"]), plan["offsets"]), (1, [[0, 0]]))
+                self.assertTrue(plan["finish"])
+                self.assertGreater(plan["wall_top"], 0)
+                self.assertEqual((self.world.rooms[room]["sky"], self.world.frame_of[room]), ("roofed", row["frame"]))
+                self.assertEqual(set(map(str, lids[room]["rooms"])), {room})
+                self.assertFalse(lids[room]["roof"].get("unwalled"))
+
     def test_each_wall_is_closed_but_for_the_doorways_first_seen(self):
         for room, plan in self.plans.items():
             shown, _ = whole_houses.ways_of(self.sides, room)

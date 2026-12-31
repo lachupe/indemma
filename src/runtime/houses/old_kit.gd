@@ -8,6 +8,7 @@ const FRONTS := "fronts"
 const BUILT_ICONS: Array[String] = ["house", "hut", "tower", "dark_tower", "town", "village", "chapel"]
 
 static var refused: Dictionary[String, bool] = {}
+static var whole: Dictionary[String, bool] = {}
 
 static func held(section: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(LIST)), section)
@@ -24,9 +25,10 @@ static func stands(catalogue: MapCatalogue, rooms: Array, drawer: String) -> boo
 	if not shipped(catalogue):
 		return true
 	var known := rooms.filter(func(room: String) -> bool: return catalogue.room_table.has(room))
-	if known.is_empty() or known.any(func(room: String) -> bool: return listed(room, drawer)):
-		return true
-	for room: String in known:
+	return known.is_empty() or known.any(func(room: String) -> bool: return listed(room, drawer)) or refuse(known, drawer)
+
+static func refuse(rooms: Array, drawer: String) -> bool:
+	for room: String in rooms:
 		var key := room + ":" + drawer
 		if not refused.has(key):
 			refused[key] = true
@@ -34,12 +36,17 @@ static func stands(catalogue: MapCatalogue, rooms: Array, drawer: String) -> boo
 	return false
 
 static func wall_stands(catalogue: MapCatalogue, edge: String, groups: Dictionary, meshes: Dictionary) -> bool:
-	if not shipped(catalogue):
+	if groups.is_empty() or not shipped(catalogue):
 		return true
+	if whole.is_empty():
+		whole = WholeHouse.all_rooms()
+	var planned := SidePieces.sides_of(edge).filter(func(face: Array) -> bool: return int(face[1]) >= 0 and whole.has(str(face[0])))
+	if not planned.is_empty():
+		return refuse(planned.map(func(face: Array) -> String: return str(face[0])), WALLS)
 	var rooms := Array(SidePieces.rooms_of(edge)).filter(func(room: String) -> bool: return not room.is_empty())
 	if rooms.any(func(room: String) -> bool: return listed(room, WALLS)):
 		return true
-	if not groups.is_empty() and groups.values().all(func(row: Array) -> bool: return free_standing(row, meshes)):
+	if groups.values().all(func(row: Array) -> bool: return free_standing(row, meshes)):
 		return true
 	return stands(catalogue, rooms, WALLS)
 
