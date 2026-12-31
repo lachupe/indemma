@@ -32,6 +32,17 @@ class Sizes(unittest.TestCase):
         self.assertRegex(fault(4.0, [TABLE, BED]), "^things")
         self.assertGreater(whole_size.least(BARE, [DOOR], [], [TABLE, BED], "").side, whole_size.least(BARE, [DOOR], [], [], "").side)
 
+    def test_a_failed_sample_does_not_rule_out_a_ninth_placement(self):
+        room = mock.Mock()
+        room.holds.return_value = True
+        blocks = [Block(float(i), 0.0, 0.1, 0.1, True, 0.0) for i in range(9)]
+        room.walked.side_effect = lambda placed: placed == [blocks[-1]]
+        with mock.patch.object(whole_size, "places", return_value=blocks):
+            with self.assertRaisesRegex(whole_size.SearchExhausted, "sample"):
+                whole_size.arranged(room, [BED], "")
+            self.assertEqual(room.walked.call_args_list, [mock.call([block]) for block in blocks[:8]])
+            self.assertTrue(room.walked([blocks[-1]]))
+
     def test_an_impossible_last_object_spends_the_budget_on_partial_placements(self):
         room = mock.Mock()
         room.holds.return_value = True
