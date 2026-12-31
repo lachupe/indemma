@@ -13,48 +13,19 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
-
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+User “What about the rest of the sewer fixes from the API study? Give House Kit New tasks to work on in parallel with High Worker.” “Focus on the walls, shapes, water and all the sewer specialties and details.” “Use the house kit worker sessions for all implementations. Give it full and strict execution plans, review its work. You are the architect!”
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+House Kit New owns only these cells. Recheck the study against landed main a293b5b009 or successor and its matching world first. Retain anything already correct. No changes to room positions, exits, triggers, secrets, collisions, routes or gameplay. Use supported House Kit assets or local details, no new use of retired wall kits or their code. No global rule changes.
+
+|Cell|Study baseline|Target|
+|---|---|---|
+|11695|Smooth brick around a plain drop|Keep the opening and exact one-way transfer to 11696. Form a broken jagged stone lip with water visibly curling down the inside of the throat. Place a few torn scraps on peripheral rocks. Keep the centre clear. No flat puddle substitute.|
+|11720|Small rubble in front of intact east wall|Build a convincing east blockage with broken beams, earth and stone. Conceal intact backing to roof. Keep blood at the foot of the pile and west return clear.|
+|11721|Scattered stones in front of intact west wall|Close the west view with large fractured rock blocks and a stone soffit. Water is heard beyond, keep visible floor dry. Preserve east return.|
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
-
-## Edit and acceptance
-
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
-
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
-
-## Result and handoff
-
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
-
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+Compare every listed cell and adjoining approach before and after. Keep collapse props within 3 m of blocked ends and fixtures outside movement lanes. Check clearance with a group, both cameras, discovery states, overhead and lower floors. No marks indicating concealed ways. Return precise owned rows, inverse, measurements, tests and commit for architect review. Record any unmet target explicitly. No standalone bake. Verify on the next matching shared bake.
+Capture rooms: 11695, 11720, 11721
