@@ -12,36 +12,35 @@ verification: {}
 # FIX.2473 — Fornost: a home on the street line stands behind a second stone wall, and gardens show house walls to the street
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user's rule for closed sides, as quoted in the lead's brief of 2026-12-31: "There should be either fence, palisade or city wall - some humaine side"; and his goal "eradicate city kits". The lead's follow-up of the same day to MAPEDIT.1832 asks for both parts below.
+Outcome: (A) where a home on a plot of its own closes the street's face whole, its own wall and door stand there and no stone screen with a second gate is laid before it. (B) A legend garden with no building shows on its street side what that side says (fence, hedge), not house walls. Not in it: 104206 east and Blue Mountains 84 north (see below).
+Depends on: none
+Constraints: no side opens; the way and the home's door stay; the files of FIX.2463 are not touched, and this rule does not need them.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `house.legend_garden` (garden part); the street face: `legend_house_face()` and `plot_faces()` in `bake/side_pieces/side_small.py`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Nine sides of Fornost show one wall and one door, the home's: 3852 N, 3897 N, 102570 N, 102573 N, 104228 W, 108501 N, 108501 W, 108502 N, 108503 N.
+- No other side of Fornost, the Blue Mountains, Bree, Tharbad, the Grey Havens or Rivendell changes.
+- The gardens 102594, 102596 and 108508 show no house wall on their street side: a fence at 102572 N, a hedge at 3895 N and at 108503 E.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Python: `tests/test_side_small.py` (class LegendHouse). Godot: `legend_home_smoke` (new check: no garden wall on the street side). After the bake: a picture of each side named above.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Measured by laying the six towns and their roads in memory before and after: exactly the nine sides change.
+- `garden_house` in `src/runtime/rooms/legend_house.gd` serves exactly the three gardens in the whole world.
+- 104206 east (home 116492) is left out: the side is half a cell, so its way and the home's door are 4 units apart. The screen with the gate at the way stays and the home's own door still shows beside it. Open: a house design with its door moved to the way, or another layout.
+- Blue Mountains 84 north (home 97413) is not a plot home; it draws a kit house, as 131 others do. A rule for those is a separate change.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-31
+Commit: c590a67fe94443c8497631b274aa1064db08d271 on fix/plot-home-face-1231
+Implemented: both parts, tests and docs
+Validation: tests/test_side_small.py and its neighbours pass; the wider side tests fail in the same places as on the same base without this change (mostly model files missing in worktrees). No landing gate, no Godot, no bake, no picture
+Next action: gate with legend_home_smoke, review, then the bake and pictures
+Blockers / unverified: all of the GDScript is unrun; 104206 east still shows two doors
