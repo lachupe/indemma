@@ -882,7 +882,8 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: S
 		var high: float = float(window.get("height", 0.0))
 		var opening := Vector3(centre, float(window["width"]) * 0.5, drop + high)
 		found.append(opening)
-		if stair == "up" and StairRun.seen(catalogue, owner, far):
+		var barred: bool = WayRecords.shuts(row) or TypedRead.flag(face, "secret")
+		if stair == "up" and (StairRun.seen(catalogue, owner, far) or not barred and StairRun.dug(catalogue, owner, far)):
 			continue
 		if (owner == id or drop < -ElevationRead.SAME) and dark_behind(catalogue, owner, facing, far, high, not stair.is_empty()):
 			blind.append(opening)

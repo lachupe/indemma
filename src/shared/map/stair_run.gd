@@ -44,6 +44,12 @@ static func past_line(layout: MapLayout, id: String, side: int, at: Vector3) -> 
 static func seen(catalogue: MapCatalogue, lower: String, upper: String) -> bool:
 	return catalogue.drawn(lower) and catalogue.drawn(upper) and not behind(catalogue, lower).is_empty()
 
+static func dug(catalogue: MapCatalogue, lower: String, upper: String) -> bool:
+	var up: Array[String] = ["up"]
+	var end: Dictionary = TypedRead.dict(WayRecords.ends(catalogue, lower, up), "up")
+	var shell: TileStore = TileStore.of(catalogue)
+	return TypedRead.text(end, "branch") == PASSAGE and shell != null and shell.owns(lower) and shell.owns(upper)
+
 static func in_floor(run: PackedVector3Array, stands: Transform3D, point: Vector3) -> float:
 	var local: Vector3 = stands.affine_inverse() * point
 	var y: float = height_at(run, Vector2(local.x, local.z))
