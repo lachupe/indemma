@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Standing on the bridge in 5110 the fissure under it is dark and deep, with no floor"}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures of 5110"
 ---
 
 # FIX.2499 — A flat land floor lies under the Fissure bridge 5110 where the room has a chasm
