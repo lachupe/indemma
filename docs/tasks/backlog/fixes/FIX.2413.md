@@ -1,7 +1,7 @@
 ---
 id: "FIX.2413"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,12 +11,12 @@ verification: {"test": "plain_lids_smoke passes on the landing branch"}
 topic_plan: "self"
 fast_check: "tests/plain_lids_smoke.gd"
 deep_check: "tests/buildings_smoke.gd"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "008bbce7bd98 2026-12-30"
 landed_work: "008bbce7bd98"
-stage: "shots"
-stage_note: "test-only: python3 tools/verify_tickets.py prove FIX.2413 \u00b7 Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 prove_by: "buildings_smoke,plain_lids_smoke"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "land", "check": ["plain_lids_smoke"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "008bbce7bd98 2026-12-30", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+closed: "2026-12-31"
 ---
 
 # FIX.2413 — buildings_smoke is red on main: a trunk reaches into the lid of 110034 and an uncovered cell has no lid
@@ -58,3 +58,14 @@ On main 4018fb81e6 the two first reds are gone (211ad8442d). Now red there: buil
 ## Note 2026-12-30
 
 plain_lids_smoke is green; buildings_smoke is still red (run scratch-bf-check-main-1230-1230-230914-2068675 on main dd87acf460, 2026-12-30): 13226 east InlaySlab through a ceiling under the lid of 13226, and 2474 Portal_house walls 2.92 into the lid of 17722 (FIX.2031).
+
+## Independent review 2026-12-31 · 7905a77fa8 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 7905a77fa8
+- verdict: land
+- check: plain_lids_smoke
+- source: <storage>/topics/bugfixing-1230/review-357.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
