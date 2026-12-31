@@ -5,14 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"test": "test_water_bake.py"}
 topic_plan: "self"
 fast_check: "tests/test_water_bake.py"
 deep_check: "whole-map count of low banks before and after"
-implementers: ["Bugfixing laptop", "FIX.1845/1842 session", "a7ee910a-777f-44de-a4ca-93f747924e99"]
-review: {"reviewer": "fresh Opus reviewer subagent", "model": "opus", "day": "2026-12-26", "sha": "30a827fde658", "verdict": "land", "check": ["test_bank_kept.py"], "remaining": "Lands as a part, the ticket stays open. 78 rooms of the kept bake still under water by more than 0.3; the 5h passes and the stream at 118771/118814 (FIX.1845, after 1225k); empty-cell banks (FIX.1890); 11 rooms given up to uphill water (FIX.1895); 30 yield rows in 27 rooms; two new water-fin points at the ford 14004/13998. The re-solve differs from the bake's own in 235 rooms by over 0.05, not proven why: count again after the next bake. No test for the hand-overs at fine_stage.py, world_bake.py (silent) and planes_faces_stage.py (bounds).", "source": "reviewer's report to the building session, 2026-12-26; <storage>/bugfix-1226/1842-findings.md", "topic": {}, "recorded_by": "a7ee910a-777f-44de-a4ca-93f747924e99"}
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing laptop", "FIX.1845/1842 session", "a7ee910a-777f-44de-a4ca-93f747924e99"]
+stage: "in-progress"
+branch: "fix/water-levels-1231"
+worktree: "mume3d-bf-words"
+stage_note: "W13: measure water_course at uphill stretches, then levels rule"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-words", "branch": "fix/water-levels-1231", "started": "2026-12-31T03:20:55Z"}
 ---
 
 # FIX.1842 — A dry room near the water but diagonal or offset to it gets a floor under the water level
