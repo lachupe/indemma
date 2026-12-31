@@ -389,6 +389,15 @@
    "evidence": "MAPEDIT.705 (the user, 2026-11-12, at The Mitheithel 5557: \"where is my steep cliff to the west??\"; its words: \"To the west, well protected behind the river and by a steep cliff, lies an old ruined fortress\"): the west side of 5557, up to the fortress, is a cliff. Pack-1119, 2026-11-19. Undo: delete this line Way `up`: chosen by UI Fixes for FIX.798 call C (2026-12-03) from the words above, not by the user.",
    "way": "up"
   },
+  "feat897-119834-road-rock": {
+   "kind": "mountain",
+   "sides": [
+    "119834 north",
+    "119834 south"
+   ],
+   "origin": "hand",
+   "evidence": "FEAT.897, 2026-12-31: 119834 Entrance to a Cave is an open road (ROAD, open sky) before a cavern of the Misty Mountains: \"at the end of a wide road leading into a spacious cavern\", \"To the east the road ends abruptly at a sheer cliff\". Its words name nothing to the north or south, so both closed sides are the mountain's own rock, not the cavern's inner wall (as the user asked of the world's own land, 2026-11-25: \"no kit walls in the open world\"). Read from the words, not the user's own order. West (the cavern's arch) and east (the cliff) are left as they are. Undo: drop this line"
+  },
   "mapedit1119-havens-rocky-crag": {
    "kind": "rock",
    "sides": [
@@ -1038,15 +1047,6 @@
    ],
    "origin": "hand",
    "evidence": "104198: \"this trail runs along the southern side of the great hedge\"; 3416: \"to the south runs the great hedge\". The composer drew reeds here, from the lake north of 3416. Hand line added by the MAPEDIT.679 editor on the review's finding, 2026-12-30, not the user's words. Undo: drop this line."
-  },
-  "feat897-119834-road-rock": {
-   "kind": "mountain",
-   "sides": [
-    "119834 north",
-    "119834 south"
-   ],
-   "origin": "hand",
-   "evidence": "FEAT.897, 2026-12-31: 119834 Entrance to a Cave is an open road (ROAD, open sky) before a cavern of the Misty Mountains: \"at the end of a wide road leading into a spacious cavern\", \"To the east the road ends abruptly at a sheer cliff\". Its words name nothing to the north or south, so both closed sides are the mountain's own rock, not the cavern's inner wall (as the user asked of the world's own land, 2026-11-25: \"no kit walls in the open world\"). Read from the words, not the user's own order. West (the cavern's arch) and east (the cliff) are left as they are. Undo: drop this line"
   }
  }
 }
