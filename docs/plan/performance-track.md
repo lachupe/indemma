@@ -26,7 +26,7 @@ lost (19,540 frames and 59 long-frame lines). The sorted list of all 105 open ti
 
 ### Handed over on 30 and 31 Dec 2026
 
-Runtime code only, no bake. The tickets stay open. On main since 92e33e9391: all rows but those marked "waits". The two for PERF.270 (the start) are handed over.
+Runtime code only, no bake. The tickets stay open. On main since 92e33e9391: all rows but those marked "waits".
 
 | Branch | Ticket | Measured without a picture, on the rented machine |
 |---|---|---|
@@ -41,13 +41,13 @@ Runtime code only, no bake. The tickets stay open. On main since 92e33e9391: all
 | `perf/205-figure-ahead-1230` | PERF.205 | the figure in the equipment window: longest stall 82 to 267 ms to 7 to 11 |
 | `feat/run-report-telemetry-1230` | FEAT.921 | the performance report also sends the frame records |
 | `perf/315-surround-ways-1231` | PERF.315 | another way out in sight: the old surroundings stand meanwhile; main thread in Bree 28 to 0.3 ms, worker 1.26 to 0.29 s |
-| `perf/270-wall-facts-1231` (waits) | PERF.270 | the start's step "Room floors": about 80 to 60 s headless; wall facts take four threads |
-| `perf/270-first-view-1231` (waits) | PERF.270 | the first view's long frame: 3.5 to about 1 s headless; it no longer goes through the whole map |
-| `fix/2141-urgent-wake-1231` (waits) | FIX.2141 | an urgent job posted while a background group starts: stuck until the group ended in 120 of 156 rounds of a race test, now 0 of 312 |
-| `perf/318-known-cells-1231` (waits, after the bake) | PERF.318 | Discovery: the cave picture is made from the known cells only |
+| `perf/270-wall-facts-1231` (on main since 31 December) | PERF.270 | the start's step "Room floors": about 80 to 60 s headless; wall facts take four threads |
+| `perf/270-first-view-1231` (on main since 31 December) | PERF.270 | the first view's long frame: 3.5 to about 1 s headless; it no longer goes through the whole map |
+| `fix/2141-urgent-wake-1231` (on main since 31 December) | FIX.2141 | an urgent job posted while a background group starts: stuck until the group ended in 120 of 156 rounds of a race test, now 0 of 312 |
+| `perf/318-known-cells-1231` (waits) | PERF.318 | Discovery: the cave picture is made from the known cells only |
 | `perf/317-renew-beside-1231` (waits) | PERF.317 | Discovery: rooms changed by a find are built in pieces beside the standing ones, not whole within the step |
-| `perf/319-land-parts-1231` (waits, after the bake) | PERF.316, PERF.319 | Discovery: the surroundings stand while new ones are made (nothing standing after 100 of 106 changes, now 50; longest gap 17.4 to 3.8 s); a frame's land in Moria 1.5 to 0.8 s |
-| `perf/102-props-steps-1231` (waits, after the bake) | PERF.102 | a room's furniture is laid in steps between frames: pieces over 15 ms 348 to about 110, over 60 ms 18 to about 10 (headless); same furniture in 1,115 rooms |
+| `perf/319-land-parts-1231` (waits) | PERF.316, PERF.319 | Discovery: the surroundings stand while new ones are made (nothing standing after 100 of 106 changes, now 50; longest gap 17.4 to 3.8 s); a frame's land in Moria 1.5 to 0.8 s |
+| `perf/102-props-steps-1231` (waits) | PERF.102 | a room's furniture is laid in steps between frames: pieces over 15 ms 348 to about 110, over 60 ms 18 to about 10 (headless); same furniture in 1,115 rooms |
 | `perf/321-furniture-seats-1231` (waits, after PERF.102) | PERF.321 | the last long furniture steps: torches 91 to 151 ms, now under 8; twenty pillars 95 ms, now under 5 (headless, warm); same furniture in 1,116 rooms |
 | `perf/320-quit-window-1231` (waits) | PERF.320 | the window closes at once at quit (0.04 to 0.08 s in the real game on Xvfb), the saving finishes behind it; a new start waits for it |
 
