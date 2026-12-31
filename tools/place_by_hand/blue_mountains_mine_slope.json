@@ -21,9 +21,101 @@
 						"kind": "brush",
 						"evidence": "The room says: \"This steep slope is covered with bushes and small trees\". Low brush closes this side. Undo: drop this side"
 					}
-				}
+				},
+				"hand": [
+					{
+						"prop": "boulder",
+						"pieces": [
+							"m1121_rock_angular"
+						],
+						"anchor": "floor",
+						"at": [
+							-6.8,
+							2.6
+						],
+						"facing": 10.0,
+						"height": 2.1,
+						"tint": "none",
+						"evidence": "MAPEDIT.1833: a low boulder on the rim over the mine mouth (\"Below you, to the north, there seems to be an entrance to a mine\"), one of six; between the third and the fourth the way down stays free. Undo: drop this prop."
+					},
+					{
+						"prop": "boulder",
+						"pieces": [
+							"m1121_rock_angular"
+						],
+						"anchor": "floor",
+						"at": [
+							-4.5,
+							4.2
+						],
+						"facing": 75.0,
+						"height": 1.95,
+						"tint": "none",
+						"evidence": "MAPEDIT.1833: a low boulder on the rim over the mine mouth (\"Below you, to the north, there seems to be an entrance to a mine\"), one of six; between the third and the fourth the way down stays free. Undo: drop this prop."
+					},
+					{
+						"prop": "boulder",
+						"pieces": [
+							"m1121_rock_angular"
+						],
+						"anchor": "floor",
+						"at": [
+							-2.5,
+							4.1
+						],
+						"facing": 185.0,
+						"height": 1.85,
+						"tint": "none",
+						"evidence": "MAPEDIT.1833: a low boulder on the rim over the mine mouth (\"Below you, to the north, there seems to be an entrance to a mine\"), one of six; between the third and the fourth the way down stays free. Undo: drop this prop."
+					},
+					{
+						"prop": "boulder",
+						"pieces": [
+							"m1121_rock_angular"
+						],
+						"anchor": "floor",
+						"at": [
+							2.5,
+							4.1
+						],
+						"facing": 5.0,
+						"height": 1.9,
+						"tint": "none",
+						"evidence": "MAPEDIT.1833: a low boulder on the rim over the mine mouth (\"Below you, to the north, there seems to be an entrance to a mine\"), one of six; between the third and the fourth the way down stays free. Undo: drop this prop."
+					},
+					{
+						"prop": "boulder",
+						"pieces": [
+							"m1121_boulder"
+						],
+						"anchor": "floor",
+						"at": [
+							4.6,
+							4.2
+						],
+						"facing": 170.0,
+						"height": 1.85,
+						"tint": "none",
+						"evidence": "MAPEDIT.1833: a low boulder on the rim over the mine mouth (\"Below you, to the north, there seems to be an entrance to a mine\"), one of six; between the third and the fourth the way down stays free. Undo: drop this prop."
+					},
+					{
+						"prop": "boulder",
+						"pieces": [
+							"m1121_rock_angular"
+						],
+						"anchor": "floor",
+						"at": [
+							6.9,
+							2.4
+						],
+						"facing": 280.0,
+						"height": 2.0,
+						"tint": "none",
+						"evidence": "MAPEDIT.1833: a low boulder on the rim over the mine mouth (\"Below you, to the north, there seems to be an entrance to a mine\"), one of six; between the third and the fourth the way down stays free. Undo: drop this prop."
+					}
+				]
 			},
-			"evidence": "Above a Mine Entrance is a steep slope in the open; no word names a house, so none stands here and bushes close it east and west, and low boulders on the rim over the mine close it north (sides_hand.json, blue-mountains-mine-slope-north), with the look down left free. Undo: drop this line (spec blue-mountains-mine-slope)"
+			"evidence": "Above a Mine Entrance is a steep slope in the open; no word names a house, so none stands here and bushes close it east and west. To the north the rocks of the mine entrance below stand on its line, and six low boulders on the rim (`hand`) stand beside the way down, with the look down left free. Undo: drop this line (spec blue-mountains-mine-slope)"
 		}
 	]
 }

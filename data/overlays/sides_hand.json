@@ -1164,7 +1164,7 @@
     "744 north"
    ],
    "origin": "hand",
-   "evidence": "Above a Mine Entrance is a steep slope with the mine under it: low boulders on the rim close the north, so the look down over the mine and the valley stays free. Undo: drop this line."
+   "evidence": "Above a Mine Entrance is a steep slope with the mine under it: its north is rock, and the rocks of the mine entrance below (543 south) stand on that line and close it. The low boulders on the rim are props of the room (tools/place_by_hand/blue_mountains_mine_slope.json). Undo: drop this line."
   },
   "fix2471-havens-park-fence": {
    "kind": "fence",
