@@ -12,11 +12,10 @@ topic_plan: "self"
 fast_check: "hall_eyes_smoke"
 deep_check: "ceiling_halls_smoke elven_lids_map_smoke and before/after picture of 42132"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
-branch: "fix/hall-ceiling-props-1231"
+stage: "handed-over"
+branch: "fix/hall-ceiling-props-1231@641e6d84cc"
 worktree: "mume3d-bf-1784"
-stage_note: "great hall far end without ceiling in first person"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/hall-ceiling-props-1231", "started": "2026-12-30T23:22:49Z"}
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/hall-ceiling-props-1231@641e6d84cc", "started": "2026-12-31T01:34:38Z"}
 ---
 
 # FIX.2438 — In first person inside, the far end of a great hall has no ceiling: a black opening high over the far wall (seen from 42132 looking east, hall h41099)
