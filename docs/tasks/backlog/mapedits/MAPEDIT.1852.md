@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Dol Guldur cave layout"
 verification: {"visual": "Aligned shaft, pit and landings with no false returns"}
 topic_plan: "self"
 fast_check: "Compare all 277 cells and 61 descents. Check hand spec and geometry."
 deep_check: "Inspect shafts, drops and crossings after scheduled bake"
+implementers: ["01a2ce88-026c-76c0-8ccc-9c0b571664bd", "Dol Guldur cave layout"]
+stage: "in-progress"
+branch: "mapedit/dg-crossings"
+worktree: "mume3d-dg-crossings"
+assignment: {"session": "01a2ce88-026c-76c0-8ccc-9c0b571664bd", "name": "Dol Guldur cave layout", "machine": "archalpha", "worktree": "mume3d-dg-crossings", "branch": "mapedit/dg-crossings", "started": "2026-12-31T23:56:11Z"}
 ---
 
 # MAPEDIT.1852 — Dol Guldur cave layout — bring displaced vertical routes together while keeping crossings separate
