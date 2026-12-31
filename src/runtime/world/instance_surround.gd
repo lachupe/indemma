@@ -445,6 +445,7 @@ func _keep_made(made: Variant, cache: String) -> void:
 	if made is Dictionary and not (made as Dictionary).is_empty() and not _made.has(cache):
 		keep(made, cache)
 		prepared_made += 1
+		print("SURROUND ahead make=%.1f vertices=%s" % [float((made as Dictionary)["ms"]), (made as Dictionary)["vertices"]])
 
 static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, space: StringName, storey: int,
 		name: String) -> Dictionary:
@@ -1090,6 +1091,8 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		"take_ms": (Time.get_ticks_usec() - taking) / 1000.0,
 		"kept": made.is_empty(), "vertices": kept["vertices"], "tiles": kept["tiles"], "rooms": kinds.size(), "tufts": tufts.tuft_count,
 		"skies": counts.duplicate(), "rock": kept["rock_points"], "ground": kept["ground_points"]}
+	print("SURROUND take frame=%s level=%d rooms=%d ready=%s gather=%.1f make=%.1f take=%.1f vertices=%s tiles=%s key=%s" % [frame, level, kinds.size(),
+		made.is_empty(), float(job.get("gathered", 0.0)), float(kept["make_ms"]), (Time.get_ticks_usec() - taking) / 1000.0, kept["vertices"], kept["tiles"], key.right(260)])
 
 func plant_groves(trees: Dictionary) -> void:
 	for species: String in trees:

@@ -79,9 +79,11 @@ static func river_reach(river: Dictionary[Rect2, Vector2], rect: Rect2, pace: fl
 	river[left] = flow
 
 static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land: Dictionary, land_kept: Dictionary = {}) -> Dictionary:
+	var from: int = Time.get_ticks_usec()
 	var made: Dictionary = make(holes, look, seed)
 	if made.is_empty():
 		return made
+	var shaped: int = Time.get_ticks_usec()
 	var land_meshes: Dictionary = land_kept
 	if not land.is_empty() and land_meshes.is_empty():
 		var reaches: Dictionary[int, Dictionary] = {}
@@ -91,6 +93,8 @@ static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land
 	made["land_key"] = land_key(holes, land)
 	made["meshes"] = {"rock": mesh_of(made["rock_arrays"]), "ground": mesh_of(made["ground_arrays"]),
 		"sea": mesh_of(made.get("sea_arrays", [])), "land": land_meshes}
+	print("SURROUND work frame=%s holes=%d shape=%.1f land=%.1f reused=%s" % [land.get("frame", ""), holes.size(), (shaped - from) / 1000.0,
+		(Time.get_ticks_usec() - shaped) / 1000.0, not land_kept.is_empty()])
 	return made
 
 static func mesh_of(arrays: Array) -> ArrayMesh:
