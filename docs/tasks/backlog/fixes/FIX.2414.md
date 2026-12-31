@@ -57,3 +57,7 @@ Cost: the file is a bake input (step 3l), so it rides on a planned bake; the min
 ## Note 2026-12-31
 
 test_house_drawers_ratchet is red on main 2081f0838b because of this: test_the_elven_roofs_are_planned_on_this_map and test_no_known_room_comes_to_an_old_drawer list the elven rooms (1361, 1502, 1503, 1592 and others). Also named in FIX.2357.
+
+## Note 2026-12-31
+
+2026-12-31: the user: "And fix the test" (test_the_elven_roofs_are_planned_on_this_map). The fresh list was made on the world of bake1231b (key b9cf47c4): 17 roofs change, the roof of 1361 goes, homes and houses stay. The bake reads the list, so it goes with the shared city bake.
