@@ -48,6 +48,10 @@ NIGHT, BORDER, BONE, BLOOD, STEEL, EARTH = (0.075, 0.07, 0.085), (0.2, 0.13, 0.0
 FADED = (0.23, 0.2, 0.15)
 DEEP_BLUE, PALE_BLUE = (0.035, 0.06, 0.17), (0.2, 0.26, 0.38)
 STREAKS_WIDE, STREAKS_HIGH, DRIED = 2.6, 2.2, ((0.06, 0.018, 0.014), (0.045, 0.014, 0.012), (0.085, 0.022, 0.017))
+SPOT, PATCH_SPARE, PATCH_SEEN, PATCH_FULL = 0.07, 0.3, 0.42, 0.95
+PALE_DAMP, DAMP, CRACK = (0.175, 0.15, 0.115), ((0.095, 0.08, 0.06), (0.08, 0.069, 0.053)), (0.03, 0.026, 0.021)
+PALE_MOULD, MOULD = (0.17, 0.155, 0.11), ((0.06, 0.072, 0.045), (0.115, 0.105, 0.058), (0.045, 0.048, 0.04))
+SPECK, WEEPING, WEEP_GLOSS = (0.055, 0.058, 0.045), ((0.075, 0.064, 0.05), (0.062, 0.054, 0.043)), 0.45
 RUSTY = ((0.2, 0.1, 0.05), (0.15, 0.085, 0.05), (0.24, 0.13, 0.06), (0.17, 0.15, 0.13))
 ARMOUR_WIDE, ARMOUR_HIGH, MAIL, FIELDS = 4.4, 2.2, (0.2, 0.21, 0.22), ((0.23, 0.045, 0.035), (0.05, 0.09, 0.18), (0.08, 0.15, 0.08))
 BACK_WIDE, BACK_HIGH = 1.5, 2.35
@@ -909,6 +913,140 @@ WATERS = {"tharbad-sewage-flood": lambda name: flood(name, level), "tharbad-sewa
 PARTS |= {**WATERS, "tharbad-sewer-landing": sewer_landing}
 
 
+def mixed(a, b, share: float) -> tuple:
+    return tuple(p + (q - p) * share for p, q in zip(a, b, strict=True))
+
+
+def ripples(made: Maker, count: int, short: float, long: float):
+    waves = [(made.rng.uniform(0.0, math.tau), math.tau / made.rng.uniform(short, long), made.rng.uniform(0.0, math.tau)) for _ in range(count)]
+    return lambda x, y: sum(math.sin(pace * (x * math.cos(way) + y * math.sin(way)) + turn) for way, pace, turn in waves) / math.sqrt(count)
+
+
+def patches(made: Maker, lobes, rough: float, layer: float, pale, tones) -> None:
+    edge, hue = ripples(made, 9, 0.16, 0.7), ripples(made, 5, 0.3, 1.1)
+
+    def strength(x, y):
+        near = sum(math.exp(-(((x - a) / wide) ** 2) - ((y - b) / high) ** 2) for a, b, wide, high in lobes)
+        return near * (1.0 + rough * edge(x, y)) - PATCH_SEEN
+
+    def tone(x, y, much):
+        deep = min(max(much / (PATCH_FULL - PATCH_SEEN), 0.0), 1.0)
+        turn = min(max(0.5 + 0.7 * hue(x, y), 0.0), 1.0) * (len(tones) - 1)
+        k = min(int(turn), len(tones) - 2)
+        return mixed(pale, mixed(tones[k], tones[k + 1], turn - k), deep * deep * (3.0 - 2.0 * deep))
+
+    west, east, foot, head = (way * max(way * lobe[axis] + PATCH_SPARE + 1.6 * lobe[axis + 2] for lobe in lobes) for axis in (0, 1) for way in (-1.0, 1.0))
+    grid = []
+    for y in np.arange(foot, head, SPOT):
+        spots = [(x + made.rng.uniform(-0.3, 0.3) * SPOT, y + made.rng.uniform(-0.3, 0.3) * SPOT) for x in np.arange(west, east, SPOT)]
+        grid.append([(x, z, strength(x, z)) for x, z in spots])
+    for low, high in pairwise(grid):
+        for a, b, c, d in zip(low, low[1:], high[1:], high, strict=False):
+            for corners in ((a, b, c), (a, c, d)):
+                ring = []
+                for p, q in pairwise((*corners, corners[0])):
+                    if p[2] > 0.0:
+                        ring.append(p)
+                    if (p[2] > 0.0) != (q[2] > 0.0):
+                        ring.append((*mixed(p[:2], q[:2], p[2] / (p[2] - q[2])), 0.0))
+                if len(ring) > 2:
+                    made.smooth([(x, y, layer) for x, y, _much in ring], [(0.0, 0.0, 1.0)] * len(ring), [tone(*spot) for spot in ring])
+
+
+def specks(made: Maker, lobes, count: int, layer: float) -> None:
+    for _ in range(count):
+        x, y, wide, high = made.rng.choice(lobes)
+        x, y, size = made.rng.gauss(x, 0.4 * wide), made.rng.gauss(y, 0.4 * high), made.rng.uniform(0.008, 0.022)
+        ring = [(k * math.tau / 5, size * made.rng.uniform(0.6, 1.3)) for k in range(5)]
+        made.patch([(x + far * math.cos(turn), y + far * math.sin(turn), layer) for turn, far in ring], (0.0, 0.0, 1.0), SPECK)
+
+
+def crack(made: Maker, points, wide: float, layer: float) -> None:
+    spots = [np.array(points[0], float)]
+    for a, b in pairwise(np.array(points, float)):
+        pieces = max(2, round(np.linalg.norm(b - a) / 0.09))
+        across = np.array((a[1] - b[1], b[0] - a[0])) / np.linalg.norm(b - a)
+        spots += [a + (b - a) * k / pieces + across * (made.rng.uniform(-0.02, 0.02) if k < pieces else 0.0) for k in range(1, pieces + 1)]
+    rims = []
+    for k, spot in enumerate(spots):
+        way = spots[min(k + 1, len(spots) - 1)] - spots[max(k - 1, 0)]
+        across = np.array((-way[1], way[0])) / np.linalg.norm(way) * wide / 2 * (1.0 - 0.8 * k / (len(spots) - 1)) * made.rng.uniform(0.7, 1.2)
+        rims.append((spot - across, spot + across))
+    for (a, b), (c, d) in pairwise(rims):
+        made.patch([(*at, layer) for at in (a, b, d, c)], (0.0, 0.0, 1.0), CRACK)
+
+
+def weep(made: Maker, x: float, top: float, foot: float, wide: float, layer: float) -> None:
+    sway, tone, rows = ripples(made, 3, 0.5, 1.6), made.rng.choice(WEEPING), []
+    for y in np.linspace(top, foot, max(5, round((top - foot) / 0.14))):
+        down = (top - y) / (top - foot)
+        half = wide / 2 * (min(1.0, 0.35 + 5.0 * down) * (1.0 - 0.75 * down ** 2) + 0.2 * sway(3.0, y))
+        heart = x + 0.05 * down * sway(0.0, y)
+        damp = mixed(tone, PALE_DAMP, 0.7 * down ** 2)
+        rows.append([((heart + half * share, y, layer), PALE_DAMP if abs(share) == 1.0 else damp) for share in (-1.0, -0.45, 0.4, 1.0)])
+    for above, below in pairwise(rows):
+        for k in range(3):
+            ring = (above[k], above[k + 1], below[k + 1], below[k])
+            made.smooth([at for at, _tone in ring], [(0.0, 0.0, 1.0)] * 4, [tone for _at, tone in ring])
+
+
+def settled(made: Maker) -> Maker:
+    rows = np.array(made.shape.rows)[:, :2]
+    low, high = rows.min(axis=0), rows.max(axis=0)
+    made.shape.rows = [(row[0] - (low[0] + high[0]) / 2, row[1] - low[1], *row[2:]) for row in made.shape.rows]
+    return made
+
+
+def cracked_damp(name: str, wet, mould, cracks) -> Maker:
+    made = Maker(name)
+    patches(made, wet, 0.5, 0.003, PALE_DAMP, DAMP)
+    patches(made, mould, 0.6, 0.005, DAMP[0], MOULD[::2])
+    for k, (points, wide) in enumerate(cracks):
+        crack(made, points, wide, 0.007 + 0.0005 * k)
+    return settled(made)
+
+
+def mouldy(name: str, lobes) -> Maker:
+    made = Maker(name)
+    patches(made, lobes, 0.65, 0.003, PALE_MOULD, MOULD)
+    specks(made, lobes, 26, 0.005)
+    return settled(made)
+
+
+def seepage(name: str, cracks, runs) -> Maker:
+    made = Maker(name)
+    for k, run in enumerate(runs):
+        weep(made, *run, 0.003 + 0.0005 * k)
+    for k, (points, wide) in enumerate(cracks):
+        crack(made, points, wide, 0.006 + 0.0005 * k)
+    return settled(made)
+
+
+DAMPS = {
+    "tharbad-damp-cracked-low": lambda name: cracked_damp(
+        name, ((-0.6, 0.35, 0.45, 0.3), (0.1, 0.5, 0.4, 0.42), (0.75, 0.25, 0.35, 0.22), (0.35, 1.25, 0.22, 0.2)), ((-0.55, 0.25, 0.22, 0.14), (-0.15, 0.4, 0.1, 0.12)),
+        ((((0.42, 1.6), (0.25, 1.15), (0.3, 0.8), (0.0, 0.4), (-0.1, 0.1)), 0.016), (((0.29, 0.85), (0.55, 0.62), (0.68, 0.3)), 0.01), (((0.05, 0.47), (-0.3, 0.55), (-0.5, 0.45)), 0.009))),
+    "tharbad-damp-cracked-tall": lambda name: cracked_damp(
+        name, ((0.0, 1.45, 0.3, 0.4), (-0.15, 0.75, 0.25, 0.4), (0.4, 0.95, 0.18, 0.25), (-0.1, 0.1, 0.38, 0.2)), ((-0.12, 0.2, 0.16, 0.1), (0.38, 0.9, 0.09, 0.14)),
+        ((((-0.35, 1.95), (-0.1, 1.5), (-0.2, 1.05), (0.02, 0.6)), 0.014), (((-0.14, 1.3), (0.2, 1.2), (0.42, 0.95)), 0.01))),
+    "tharbad-damp-cracked-wide": lambda name: cracked_damp(
+        name, ((-1.0, 0.75, 0.32, 0.24), (-0.35, 0.6, 0.35, 0.3), (0.35, 0.85, 0.3, 0.32), (0.95, 0.5, 0.35, 0.2), (0.1, 0.12, 0.25, 0.13)), ((0.9, 0.48, 0.2, 0.11), (0.42, 0.95, 0.12, 0.1)),
+        ((((-1.25, 0.95), (-0.8, 0.7), (-0.4, 0.78), (0.1, 0.55), (0.5, 0.62)), 0.015), (((-0.45, 0.77), (-0.3, 0.4), (0.0, 0.15)), 0.01), (((0.3, 0.59), (0.5, 0.95), (0.42, 1.2)), 0.009))),
+    "tharbad-mould-spread": lambda name: mouldy(name, ((-0.55, 0.7, 0.26, 0.2), (-0.1, 0.9, 0.24, 0.26), (0.3, 0.55, 0.28, 0.18), (0.7, 0.8, 0.14, 0.12), (-0.25, 0.2, 0.14, 0.12))),
+    "tharbad-mould-climbing": lambda name: mouldy(name, ((0.05, 0.25, 0.3, 0.2), (-0.12, 0.75, 0.2, 0.28), (0.18, 1.25, 0.17, 0.2), (0.45, 0.6, 0.1, 0.12), (-0.05, 1.6, 0.1, 0.09))),
+    "tharbad-mould-scattered": lambda name: mouldy(
+        name, ((-0.6, 0.25, 0.17, 0.15), (-0.2, 0.55, 0.22, 0.17), (0.25, 0.2, 0.2, 0.13), (0.4, 0.75, 0.24, 0.2), (0.9, 0.45, 0.15, 0.16), (-0.65, 0.8, 0.11, 0.1)))}
+SEEPAGES = {
+    "tharbad-seepage-forked": lambda name: seepage(
+        name, ((((-0.35, 2.0), (-0.1, 2.12), (0.12, 2.05), (0.42, 2.25)), 0.011), (((0.1, 2.06), (0.2, 1.85), (0.17, 1.7)), 0.008)), ((-0.1, 2.12, 0.15, 0.13), (0.2, 1.86, 0.75, 0.09))),
+    "tharbad-seepage-single": lambda name: seepage(
+        name, ((((0.2, 2.45), (0.04, 2.2), (0.08, 1.95), (-0.12, 1.72)), 0.012), (((0.06, 2.1), (-0.18, 2.16)), 0.007)), ((0.05, 2.22, 0.0, 0.15), (-0.12, 1.73, 1.05, 0.06))),
+    "tharbad-seepage-row": lambda name: seepage(
+        name, ((((-0.6, 1.62), (-0.25, 1.55), (0.05, 1.63), (0.4, 1.52), (0.62, 1.56)), 0.011), (((-0.25, 1.55), (-0.33, 1.38)), 0.007)),
+        ((-0.33, 1.4, 0.45, 0.08), (0.05, 1.62, 0.0, 0.12), (0.42, 1.52, 0.8, 0.07)))}
+PARTS |= {**DAMPS, **SEEPAGES}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Models the single pieces that finish one room in Bree, Fornost or Tharbad (docs/current/house-parts.md)")
     parser.add_argument("--out", default=str(FOLDER))
@@ -917,9 +1055,9 @@ def main() -> None:
     for name, make in PARTS.items():
         made = make(name).shape
         data, = painted_levels([made])
-        if name in WATERS:
+        if name in WATERS or name in SEEPAGES:
             wet = Model(data)
-            wet.doc["materials"][0]["pbrMetallicRoughness"]["roughnessFactor"] = GLOSS
+            wet.doc["materials"][0]["pbrMetallicRoughness"]["roughnessFactor"] = GLOSS if name in WATERS else WEEP_GLOSS
             data = wet.packed()
         (out / f"{name}.glb").write_bytes(data)
         rows = np.array(made.rows)[:, :3]
