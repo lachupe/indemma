@@ -6,8 +6,11 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {"visual": "Behind each of the six street fronts stands a whole house, and the front is its own wall"}
 requests: ["FIX.2471"]
+verification: {"visual": "Behind each of the six street fronts stands a whole house, and the front is its own wall"}
+topic_plan: "self"
+fast_check: "python -m unittest tests.test_street_rows"
+deep_check: "street_row_smoke and street level after scheduled bake"
 ---
 
 # MAPEDIT.1847 — Grey Havens: planned houses behind six street fronts that stand without one
