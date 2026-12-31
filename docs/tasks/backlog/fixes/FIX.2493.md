@@ -12,28 +12,19 @@ verification: {"scenario": "Measure anchor and wall extents, preserve exits and 
 # FIX.2493 — Fit existing homes to plots and described use, bound the furniture search
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 31 December 2026 — “Great, keep going. Have the workers fix the issues you found in parallel. You concentrate on the architecture and building blocks, and have them implement your first two designs.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Use the private House Kit review and footprint census. Preserve the ways, apertures evidenced in room or approach, and ground anchors.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Check all fifteen overgrown plinths against authored extents, preserve the normal 40 mm lip and test real endpoints.
+- Check 113702, 113072, 10960, 18769 and 11394 with requested furniture, measured clear walking routes and a size supported by the words.
+- Bound failed furniture search branches. Distinguish exhaustion from a proven lack of space.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Compare generated output, test counterexamples and keep unresolved design limitations visible.
 
 ## Handoff / resume
 

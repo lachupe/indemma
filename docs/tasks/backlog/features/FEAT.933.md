@@ -12,28 +12,21 @@ verification: {"visual": "Assess both north approaches, inside, reverse walk, do
 # FEAT.933 — Build Shepherd’s Home and Herder’s Lodge on their existing pasture sites
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 31 December 2026 — “Great, keep going. Have the workers fix the issues you found in parallel. You concentrate on the architecture and building blocks, and have them implement your first two designs.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Design drawings and measured site proposals are in the private knowledge study house-kit-2026-12-31/architecture-review. Follow ADR 0439. Keep land inputs and northern approach anchors. These two interiors get their own usable dimensions. No other site conversion.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Shepherd’s Home 110528 keeps its north way to 110492. Use patched boards, short eave, one west light, east stove, herb shelf and sheltered character.
+- Herder’s Lodge 104817 keeps its north way to 104575. Use interlocked timbers, braced gabled hood, one shuttered south outlook and farm paintings.
+- Preserve both neighbouring floors, approach and return. One door owner each, no competing drawn house, roof cuts and support verified.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 110528 104817 110492 104575
 
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Check generated and rendered shapes, roof clearance, active frame and ground after the scheduled bake.
 
 ## Handoff / resume
 
