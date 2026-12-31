@@ -1,7 +1,7 @@
 ---
 id: "FIX.2390"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,8 @@ deep_check: "landing gate map tier"
 landed: "9b8aab167d1d 2026-12-30"
 landed_work: "e8766e741776"
 implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "hold", "check": ["warm_held_smoke"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "9b8aab167d1d 2026-12-30", "holders": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
-stage: "live"
-stage_note: "Missing to close: a closing verdict (the review of 2026-12-31 by Reviews (Antigravity) says hold) \u00b7 planned: scenario \u00b7 The seven named smokes end green on the baked map"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "land", "check": ["cover_house_floor_smoke", "face_rows_smoke", "instance_cache_smoke", "warm_held_smoke"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "9b8aab167d1d 2026-12-30", "held_by": ["Reviews (Antigravity)"], "answers": "Closing review 357 LAND/CLOSE on main 7905a77fa8 for the 6 smokes (side_kit_draw.gd rock-skin warming, warm_kinds.json, cover_house_floor/face_rows/instance_cache/entrance_position); props_smoke room 21851 is split to open ticket FIX.2360 and noted on FIX.2390.", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+closed: "2026-12-31"
 ---
 
 # FIX.2390 — Map test reds after 0.6.0, no bake: stale tests and warm-up list (instance_cache, stairs, cover_house_floor, entrance_position, face_rows, props, warm_held)
@@ -69,3 +68,16 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 Of the seven smokes only props_smoke may still be red, by one check, room 21851 without a tree of its own; that fault has its own ticket, FIX.2360 (FIX.2416 was folded into it). What is left here is the other six.
+
+## Independent review 2026-12-31 · 7905a77fa8 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 7905a77fa8
+- verdict: land
+- check: cover_house_floor_smoke, face_rows_smoke, instance_cache_smoke, warm_held_smoke
+- source: <storage>/topics/bugfixing-1230/review-357.md
+- held_by: Reviews (Antigravity)
+- answers: Closing review 357 LAND/CLOSE on main 7905a77fa8 for the 6 smokes (side_kit_draw.gd rock-skin warming, warm_kinds.json, cover_house_floor/face_rows/instance_cache/entrance_position); props_smoke room 21851 is split to open ticket FIX.2360 and noted on FIX.2390.
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
