@@ -228,7 +228,6 @@ func leaf_middle(way: WayObject) -> Vector3:
 func check_leaves_turn_away() -> void:
 	for far_frame: String in ["world", "space:behind"]:
 		var map := MapCatalogue.new()
-		map.set_meta(WayRecords.HELD, WayRecords.new())
 		var views: Array[MapRoomView] = []
 		for place: Array in [["90", 0.0], ["91", 4.0]]:
 			map.room_table.add({"room_id": place[0], "map_position_enu": [int(place[0]), 0, 0]})
@@ -237,6 +236,7 @@ func check_leaves_turn_away() -> void:
 			view.position.x = place[1]
 			root.add_child(view)
 			views.append(view)
+		bake_made_up(map)
 		var row: Dictionary = WayFixture.row_between("90", Grid.SIDES.find("east"), "91", {})
 		row["faces"]["b"]["frame"] = far_frame
 		var doors := WayFixture.FakeDoors.new()
