@@ -11258,6 +11258,9 @@
 			"local": {"at": [429.8125, -84.0, 1.0], "evidence": "FEAT.776 room scale: its words: \"This small, cramped space\". today x 429.5 y -84.5 1x1 storey 1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, well-in-the-cavern)", "origin": "hand", "space": "space:well-in-the-cavern", "was": [430.0, -84.0, 1.0]},
 			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, well-in-the-cavern)", "in": "local", "origin": "hand"}
 		},
+		"mume:4540133": {
+			"side_kinds": {"east": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"many trees shade this road and the air is a bit cool\". A low railing closes the part of the side with no house behind it; the house front beside it stays. Undo: drop this line (spec havens-open-sides-1231-railings).", "kind": "railing", "make": "havens_rail"}}
+		},
 		"mume:4543070": {
 			"local": {"at": [295.0, -198.0, -1.0], "evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Riverbluff Walk row one storey down and one row south of the layer above (13281 down to 13282 a diagonal) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [295.0, -197.0, -1.0]}
 		},
@@ -13769,6 +13772,7 @@
 			"local": {"at": [244.0, -101.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Oak Hill Road, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [244.0, -100.0, 0.0]}
 		},
 		"mume:707209": {
+			"side_kinds": {"west": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"to the west and east you can see the two parts of a delightful garden\". A low railing leaves the garden in sight. Undo: drop this line (spec havens-open-sides-1231-railings).", "kind": "railing", "make": "havens_rail"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:7077558": {
