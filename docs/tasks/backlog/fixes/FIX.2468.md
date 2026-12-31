@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_wall_owners.py passes with one case per class and no laid piece changes"}
+topic_plan: "self"
+fast_check: "tests/test_wall_owners.py"
+deep_check: "bake.tools.house_walls_census before and after on one world"
 ---
 
 # FIX.2468 — Wall owners know town walls, open-air buildings, planned houses and rooms outside town frames
