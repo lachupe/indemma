@@ -11,12 +11,13 @@ verification: {"scenario": "loose things of cave rooms stand out of the rock"}
 topic_plan: "self"
 fast_check: "prop_amounts_smoke"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/loose-things-1231"
 worktree: "mume3d-bf-2377"
 stage_note: "cause in tucked_slot; runs on the rented machine"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/loose-things-1231", "started": "2026-12-31T08:59:04Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "c2d438d0c5", "verdict": "land", "check": ["prop_amounts_smoke"], "source": "<storage>/topics/bugfixing-1230/review-344.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2071 — Loose cave furniture (pots, crates, stones, stumps) stands inside the solid rock, unseen
@@ -67,3 +68,14 @@ Measured 27 Dec on main 049c22b380 (every cave shell room's drawn props): about 
 ## Done 2026-12-31 (D2)
 
 fix/loose-things-1231 @ c2d438d0c5. Seeded things deeper than 0.5 in rock over all cave shell rooms: 212 before, 0 after. No item the words name lost. 39 seeded accents no longer placed (34 had been unseen in rock). prop_amounts_smoke passed; props_smoke fails one tree check, the same on main code. Not done: pictures, independent review.
+
+## Independent review 2026-12-31 · c2d438d0c5 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: c2d438d0c5
+- verdict: land
+- check: prop_amounts_smoke
+- source: <storage>/topics/bugfixing-1230/review-344.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
