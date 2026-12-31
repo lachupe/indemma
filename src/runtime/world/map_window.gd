@@ -1747,7 +1747,7 @@ func surround_storey(id: String) -> int:
 		return surface
 	while base < own and not StoreyRead.bank_rooms(catalogue.layout, frame, base).is_empty():
 		base += 1
-	return base
+	return FrameLandFile.of(catalogue).ground_storey(catalogue.layout, frame, base, own)
 
 func reach_for(id: String) -> int:
 	if catalogue == null or not catalogue.room_table.has(id):

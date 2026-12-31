@@ -11949,7 +11949,7 @@
   },
   {
    "id": "window.storeys",
-   "sees": "which storeys of an instance the window draws with the body in a room, and which storey it is kept under: its own, down to its town's under a wall walk (FIX.71), and up to the banks' storey from a room of open water a storey under them (the river under Tharbad's bridges: the town over both banks drawn, the distant map and the lids the banks' level, the frame's land not cut under the banks; FIX.908 R6); single rooms of another storey are cave.sights",
+   "sees": "which storeys of an instance the window draws with the body in a room, and which storey it is kept under: its own, down to its town's under a wall walk (FIX.71), and up to the banks' storey from a room of open water a storey under them (the river under Tharbad's bridges: the town over both banks drawn, the distant map and the lids the banks' level, the frame's land not cut under the banks; FIX.908 R6), the frame's land never cut under the highest open ground at or below the body (FIX.2475); single rooms of another storey are cave.sights",
    "stage": "game runtime",
    "owner": "tools/found_gd/layout/storeys.gd:bank_rooms",
    "record": "",
@@ -11962,7 +11962,8 @@
     "src/runtime/world/map_window.gd:surround_storey",
     "src/runtime/world/map_horizon.gd:build_level",
     "src/runtime/world/window_roofs.gd:roof_level",
-    "src/shared/map/frame_land_file.gd:cut_level"
+    "src/shared/map/frame_land_file.gd:cut_level",
+    "src/shared/map/frame_land_file.gd:ground_storey"
    ],
    "mirrors": [],
    "forbid": [
