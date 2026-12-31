@@ -6,31 +6,23 @@ its face lies. Nothing comes out into the hollow, so no way narrows. Rooms whose
 as it was (strength())."""
 from __future__ import annotations
 
+from typing import NamedTuple
+
 import numpy as np
 
-from bake.cave_shell import isles, mesh, openings, outline, packing, pits, tone
+from bake.cave_shell import mesh, outline, packing, roofs
 from bake.cave_shell.distinct import distinct
-from bake.shared.noise import cell_hash, value_noise
+from bake.cave_shell.relief import Blocks, calm, depth_at, strength
 
 WALLS = ("walls", "walls_high")
-BARE = ("", "hewn", *tone.ROCKS.values())
-SIZES = (np.array([3.4, 3.4, 2.6]), np.array([1.9, 1.9, 1.4]))   # units from one large block to the next, and from one small one, along and up
-STANDS = (1.0, 0.55)      # share of the places of each size where a block stands
-OUT = ((0.0, 0.8), (0.3, 1.0))   # how far a block of each size stands out of the deepest rock, least and most, a share of the depth
-HALF = ((0.42, 0.72), (0.34, 0.58))   # a block's half size as a share of SIZES, least and most
-JITTER = 0.7
-TILT = 0.14               # how far a block's face leans, a share of the depth a unit along it, at most
-SIDE = 0.4                # units over which a block's side falls the whole depth
 SHORT = 0.16              # units an edge stays whole under
 THIN = 0.08               # units of a triangle's height under which its edges stay whole
 BEND = 0.08               # share of the depth a point must stand off the straight edge it splits
 CLOSE = 0.05              # units two points of a split wall stay apart at least
 SNAP = 0.3                # share of a point's shortest edge it may move to stand on the line between two faces
 FOOT, FOOT_OVER = 0.05, 0.45   # units over the ground where the faces begin, and over which they reach their depth
-OPENING_NEAR, OPENING_OVER = 1.0, 1.0
 SPOT = 0.25               # units from one spot the rock behind the walls is read at to the next
 BEHIND, LOOK = 1.6, 0.2   # units behind a wall its rock is looked at, and between the looks
-OWN_OVER = 1.5            # units past the middle between a room with faces and one without over which they reach their depth
 SOLID = 0.45              # share of the rock behind a wall its faces may take
 PASSES = 5
 TURNS, TURN_GAIN, TURN_FLAT, TURN_LEAST = 4, 0.06, 0.6, 0.01   # rounds of turned_edges(), and what a turned edge must gain and keep
@@ -39,72 +31,6 @@ BLUNT = (0.97, 0.9, 0.8, 0.6, -1.0)   # cosine of the turn between a face and th
 MOST = 0xFFFF             # points a tile's batch holds
 DEEP_LIT = 0.2            # units deep faces may be cut from which they are lit whole
 FLAT_FROM = 0.4           # share of its depth from which a face is lit flat, its edges sharp
-NEIGHBOURS = np.array(list(np.ndindex(3, 3, 3))) - 1
-
-
-def turned(yaw, pitch):
-    c, s, u, w = np.cos(yaw), np.sin(yaw), np.cos(pitch), np.sin(pitch)
-    return np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]]) @ np.array([[1.0, 0.0, 0.0], [0.0, u, -w], [0.0, w, u]])
-
-
-LATTICE = turned(0.61, 0.13)
-
-
-def strength(room):
-    """How deep the faces of a room's rock are cut: its finish's Finish.block, none where its walls are no bare rock (tone.surface_of())
-    or its words make them smooth (tone.mark_of_text())."""
-    if tone.surface_of(room) not in BARE or tone.mark_of_text(room.name, room.desc) == "smooth":
-        return 0.0
-    return mesh.fields.FINISHES[room.form].block
-
-
-class Blocks:
-    """The blocks standing in the rock round the points `at` (x, y, height): a jittered lattice of large ones and one of small ones, each a
-    box with a leaning face and falling sides. The rock's surface is the one that stands out farthest."""
-
-    def __init__(self, at):
-        self.rows = []
-        q = at @ LATTICE
-        for k, size in enumerate(SIZES):
-            low = np.floor(q.min(axis=0) / size).astype(np.int64) - 3
-            span = np.floor(q.max(axis=0) / size).astype(np.int64) + 4 - low
-            cell = np.stack(np.unravel_index(np.arange(span.prod()), span), axis=1) + low
-            pick = np.stack([cell_hash(cell[:, 0], cell[:, 1], cell[:, 2] * 32 + k * 16 + n) for n in range(11)], axis=1)
-            out = OUT[k][0] + (OUT[k][1] - OUT[k][0]) * pick[:, 0]
-            half = (HALF[k][0] + (HALF[k][1] - HALF[k][0]) * pick[:, 1:4]) * size
-            self.rows.append((size, low, span, np.where(pick[:, 4] < STANDS[k], out, -9.0), (cell + 0.5 + JITTER * (pick[:, 5:8] - 0.5)) * size, half,
-                              (pick[:, 8:11] - 0.5) * 2.0 * TILT))
-
-    def faces(self, at):
-        """(the face each of the points lies on, how deep it lies there: 0 the farthest out, 1 the deepest)."""
-        q = at @ LATTICE
-        q = q + 0.7 * (np.stack([value_noise(q[:, 1] / 5.3 + 4.1, q[:, 2] / 4.1), value_noise(q[:, 2] / 4.3 - 8.2, q[:, 0] / 5.1),
-                                 value_noise(q[:, 0] / 4.7, q[:, 1] / 5.9 + 2.7)], axis=1) - 0.5)
-        best, face = np.full(len(q), -np.inf), np.zeros(len(q), np.int64)
-        for k, (size, low, span, out, middle, half, lean) in enumerate(self.rows):
-            base = np.floor(q / size).astype(np.int64) - low
-            for step in NEIGHBOURS:
-                i, j, h = (base + step).T
-                of = (i * span[1] + j) * span[2] + h
-                off = q - middle[of]
-                past = np.abs(off) - half[of]
-                axis = np.argmax(past, axis=1)
-                over = past[np.arange(len(q)), axis]
-                stands = out[of] + (off * lean[of]).sum(axis=1) - np.maximum(over, 0.0) / SIDE
-                side = np.where(over > 0.0, 1 + 2 * axis + (off[np.arange(len(q)), axis] > 0.0), 0)
-                closer = stands > best
-                best = np.where(closer, stands, best)
-                face = np.where(closer, (of * 7 + side) * 2 + k, face)
-        return face, 1.0 - np.clip(best, 0.0, 1.0)
-
-    def crossing(self, p, q, own):
-        """Units from `p` toward `q` at which the face `own` of `p` ends."""
-        lo, hi = np.zeros(len(p)), np.ones(len(p))
-        for _ in range(6):
-            mid = (lo + hi) / 2.0
-            still = self.faces(p + (q - p) * mid[:, None])[0] == own
-            lo, hi = np.where(still, mid, lo), np.where(still, hi, mid)
-        return (lo + hi) / 2.0 * np.linalg.norm(q - p, axis=1)
 
 
 def whole_edges(at, tri):
@@ -248,18 +174,6 @@ def turned_edges(rock, at, tri, part):
     return tri
 
 
-def calm(f, px, py):
-    """How much of the faces' depth is kept at plan points, 0 to 1: none by an opening, a way's end, a shaft or a pit, whose edges other
-    pieces meet."""
-    lines = [*getattr(f, "openings", []), *getattr(f, "unwalled", []), *getattr(f, "way_ends", [])]
-    lines += [side for side, _windows, _half in getattr(f, "necks", [])]
-    lines += [side for _step, side, _built, _ways in mesh.fields.closing_rows(f.place, f.storey)] + mesh.open_mouths.lines(f)
-    near = np.minimum(np.abs(f.shaft(px, py)), np.abs(pits.off(f, px, py)))
-    if lines:
-        near = np.minimum(near, f.near_lines(px, py, lines))
-    return np.clip((near - OPENING_NEAR) / OPENING_OVER, 0.0, 1.0) * openings.calm(isles.of(f), px, py)
-
-
 def outward(f, px, py):
     """The way out into the rock at plan points, (n, 2)."""
     e = 0.25
@@ -280,20 +194,6 @@ def solid(f, px, py, way):
             on &= ~mesh.in_built(f, x, y)
         most = np.where(on, deep, most)
     return most
-
-
-def depth_at(f, px, py):
-    """How deep faces may be cut at plan points: the nearest rooms' strength(), blended over a few units, and none where a room without faces
-    lies as near as one with them, coming in over OWN_OVER from there."""
-    deep = np.array([strength(r) for r in f.members])
-
-    def share(x, y):
-        apart = f.apart(x, y)
-        weights = 1.0 / (apart ** 4 + 1.0)
-        cut = np.min(apart[deep > 0.0], axis=0)
-        plain = np.min(apart[deep == 0.0], axis=0) if (deep == 0.0).any() else np.full(len(x), np.inf)
-        return (weights * deep[:, None]).sum(axis=0) / weights.sum(axis=0) * np.clip((plain - cut) / OWN_OVER, 0.0, 1.0)
-    return mesh.fields.in_blocks(share, px, py)
 
 
 def unit(v):
@@ -340,6 +240,53 @@ def held_back(f, at, tri, part, held, on):
     return way, SOLID * most[on]
 
 
+class Ceiling(NamedTuple):
+    """A storey's mesh with its ceiling cut along the faces of its roof (ceiling()): the points, the triangles, the triangle each was cut from,
+    which were laid the other way, which lie on faces, the face of each, and how sharp the faces are at each point."""
+    at: np.ndarray
+    tri: np.ndarray
+    of: np.ndarray
+    laid: np.ndarray
+    faced: np.ndarray
+    face: np.ndarray
+    kept: np.ndarray
+
+
+def ceiling(f, at, tri, on, level):
+    """The storey's mesh with the edges of its ceiling, the triangles `on`, split along the faces of the roof (roofs.Roof), every new point at
+    the roof's height there. The ceiling's outer edge and the rims of its openings, which other pieces meet, stay as they are."""
+    none = np.zeros(len(tri), bool)
+    out = Ceiling(at, tri, np.arange(len(tri)), none, none, np.full(len(tri), -1), np.zeros(len(at)))
+    if not on.any():
+        return out
+    held, plain, share = np.unique(tri[on]), at.copy(), np.zeros(len(at))
+    x, y = at[held, 0], at[held, 1]
+    share[held] = roofs.shares(f, x, y, -f(x, y))
+    on = on & (share[tri] > 0.0).any(axis=1)
+    if not on.any():
+        return out
+    roof = roofs.Roof(f, x, y)
+    plain[held, 2] -= mesh.risen(f, x, y)
+    _rims, still = whole_edges(plain, tri[on])
+    free = np.zeros(len(at), bool)
+    free[tri[on].ravel()] = True
+    free[tri[~on].ravel()] = free[still.ravel()] = False
+    made, cut_tri, of = split(roof, snapped(roof, plain, tri, on, free, still), tri, on, still)
+    turned = turned_edges(roof, made, cut_tri, np.where(on[of], 0, -1))
+    new = np.ones(len(made), bool)
+    new[:len(at)] = (made[:len(at)] != plain).any(axis=1)
+    where = np.flatnonzero(new)
+    x, y = made[where, 0], made[where, 1]
+    made[where, 2] += mesh.risen(f, x, y)
+    made[:len(at)][~new[:len(at)]] = at[~new[:len(at)]]
+    kept, held = np.zeros(len(made)), np.unique(turned[on[of]])
+    x, y = made[held, 0], made[held, 1]
+    kept[held] = roofs.shares(f, x, y, -f(x, y))
+    middle, face = made[turned[on[of]]].mean(axis=1), np.full(len(turned), -1)
+    face[on[of]] = roof.faces(middle)[0]
+    return Ceiling(made, turned, of, (turned != cut_tri).any(axis=1), on[of], face, kept)
+
+
 def cut(f, parts):
     """`parts`, the finished mesh of a storey {name: (points, normals, triangles)}, with the faces cut into its walls."""
     held = [name for name in parts if len(parts[name][2])]
@@ -372,6 +319,9 @@ def cut(f, parts):
     at, tri, of = split(rock, snapped(rock, at, whole, cuttable, free, still), whole, cuttable, still)
     plain = tri
     tri = turned_edges(rock, at, tri, np.where(cuttable[of], part[of], -1))
+    laid = (tri != plain).any(axis=1)
+    sky = ceiling(f, at, tri, part[of] == (held.index("ceiling") if "ceiling" in held else -1), level)
+    at, tri, laid, of = sky.at, sky.tri, sky.laid | laid[sky.of], of[sky.of]
     middles = at[tri].mean(axis=1)
     on = np.unique(tri[cuttable[of]])
     way, most = held_back(f, at, tri, part[of], held, on)
@@ -389,9 +339,9 @@ def cut(f, parts):
     moved[on] = back > 0.0
     moved[:len(first)] |= (np.abs(at[:len(first)] - was) > 1e-9).any(axis=1)
     changed = np.bincount(of, minlength=len(whole))[of] > 1
-    changed |= moved[tri].any(axis=1) | (tri != plain).any(axis=1)
+    changed |= moved[tri].any(axis=1) | laid | sky.faced
     area, walled = areas(v, tri), on_wall[part[of]]
-    face = np.unique(rock.faces(middles)[0], return_inverse=True)[1].reshape(-1)
+    face = np.unique(np.where(sky.faced, 2 * sky.face + 1, 2 * rock.faces(middles)[0]), return_inverse=True)[1].reshape(-1)
     normals, weld = np.concatenate([parts[name][1] for name in held]), weld.reshape(-1)
     owner = np.repeat(np.arange(len(held)), [len(parts[name][0]) for name in held])
 
@@ -406,11 +356,12 @@ def cut(f, parts):
             own, were = on_wall[owner] if on_wall[k] else owner == k, np.zeros((len(at), 3))
             np.add.at(were, weld[own], normals[own])
             smooth = unit(summed(tri[group], area[group]))
-            if on_wall[k]:
+            sharp, fixed = (kept, ~moved) if on_wall[k] else (sky.kept, ~moved & (sky.kept == 0.0))
+            if on_wall[k] or name == "ceiling":
                 flat = unit(summed(np.stack([tri[group], np.repeat(face[group][:, None], 3, axis=1)], axis=2).reshape(-1, 2) @ [len(tri), 1], area[group]))
                 flat = np.where(((flat * smooth).sum(axis=1) > blunt)[:, None], smooth, flat)
-                smooth = unit(smooth + (flat - smooth) * np.clip(kept[tri[group]].ravel() / FLAT_FROM, 0.0, 1.0)[:, None])
-            still = ~moved[tri[group]].ravel() & (np.linalg.norm(were[tri[group]].reshape(-1, 3), axis=1) > 0.1)
+                smooth = unit(smooth + (flat - smooth) * np.clip(sharp[tri[group]].ravel() / FLAT_FROM, 0.0, 1.0)[:, None])
+            still = fixed[tri[group]].ravel() & (np.linalg.norm(were[tri[group]].reshape(-1, 3), axis=1) > 0.1)
             smooth[still] = unit(were[tri[group]].reshape(-1, 3)[still])
             mine = np.repeat(new[group], 3)
             made, normal, index = packed(v[tri[new]].reshape(-1, 3), smooth[mine])

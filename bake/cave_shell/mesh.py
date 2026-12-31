@@ -13,6 +13,7 @@ import numpy as np
 from bake.side_pieces.walk_step import WALK_STEP
 from bake.cave_shell import aprons, brows, chasms, field as fields, isles, joins, openings, outline, overhead, pits, rooms, untangle
 from bake.cave_shell import mouths as open_mouths
+from bake.cave_shell import roofs
 from bake.cave_shell.distinct import distinct
 from bake.cave_shell.space import dark_over
 from bake.shared.noise import value_noise
@@ -712,16 +713,34 @@ def seed_of(f):
     return getattr(f, "seed", SEED)
 
 
-def roof_field(f, X, Y, F, base, seed):
-    """The cave's rough ceiling over `base`: it rises away from the walls, as much as the rooms' forms let it (Finish.rise), lumpy by their
-    Finish.lump, broken up into fallen-out slabs by their Finish.slab (a collapsed hollow's). What hangs from it reads this same height."""
+def roof_field(f, X, Y, F, base, seed, at=None):
+    """The cave's rough ceiling over `base`: the plain roof, and in rock cut by tools the flat faces it climbs in over that (roofs.rise()), read
+    at the plan points `at` where the roof of (X, Y) stands elsewhere. What hangs from it reads this same height."""
+    roof, limit = plain_roof(f, X, Y, F, base, seed), roof_limit(f, X, Y)
+    x, y, off = (X, Y, F) if at is None else (*at, f(*at))
+    return under_limit(f, X, Y, base, roof + roofs.rise(f, x, y, off, limit - roof), limit)
+
+
+def plain_roof(f, X, Y, F, base, seed):
+    """The roof before any faces: it rises away from the walls, as much as the rooms' forms let it (Finish.rise), lumpy by their Finish.lump,
+    broken up into fallen-out slabs by their Finish.slab (a collapsed hollow's)."""
     soft, rise, lump, slab = f.blends(X, Y, ("soft", "rise", "lump", "slab"))
     away = np.clip(-F, 0, 6)
-    roof = base + soft * (away * 0.22 * rise + lump * ((value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
+    return base + soft * (away * 0.22 * rise + lump * ((value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
                                                       + (value_noise(X / 2.4, Y / 2.4 + 4.4) - 0.5) * 0.35)) \
         + slab * np.clip(away / SLAB_IN, 0.0, 1.0) * slabs(X, Y, seed)
-    rough = np.minimum(roof, roof_limit(f, X, Y))
+
+
+def under_limit(f, X, Y, base, roof, limit):
+    rough = np.minimum(roof, limit)
     return np.maximum(rough, np.minimum(lofted(f, X, Y, rough), base))
+
+
+def risen(f, x, y):
+    """Units the faces lift the roof at plan points, or let it down (roofs.rise())."""
+    F, base = f(x, y), heights(f, x, y)[1]
+    plain = under_limit(f, x, y, base, plain_roof(f, x, y, F, base, seed_of(f)), roof_limit(f, x, y))
+    return roof_field(f, x, y, F, base, seed_of(f)) - plain
 
 
 def tunnel_section(f, X, Y, F):
@@ -2119,6 +2138,7 @@ def walls(f, loops, own, seed, mouths, cuts=None):
         under_brows, rise, foot = standing(f, unparted_line(f, px, py, nx, ny), seed)
         line = under_brows
         fl, ce = (level + rise for level in heights(f, px, py, way))
+        ce = ce + np.minimum(risen(f, px, py), 0.0)     # a roof that comes down for want of rock over it does so from the walls' heads on
         # the wall rises to the rock's top, never past its cap (rock_top()): where the rock rolls down at its edge (a way leaving the shell
         # near it, a hidden way's patch at its far end) the wall and its rim stood at full height over nothing (FIX.655: flaps at 110035)
         top = np.minimum(np.minimum(fl + f.place.top, ce), rock_top(f, px, py, f(px, py), seed, fl, ce)[0])
@@ -2502,7 +2522,7 @@ def roof_over(f, hx, hy, x, y, way, seed):
         there = (unparted(f, x[gone], y[gone]) if way is None else heights(f, x[gone], y[gone], way[gone]))[0]
         ce[gone] += there - fl[gone]
         fl[gone] = there
-    return roof_field(f, hx, hy, f(hx, hy), crowned(f, x, y, fl, ce, way), seed)
+    return roof_field(f, hx, hy, f(hx, hy), crowned(f, x, y, fl, ce, way), seed, (x, y))
 
 
 def parted_roof(mouths, line, to, over):
