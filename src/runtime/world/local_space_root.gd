@@ -20,8 +20,6 @@ var natural: bool = false
 var icon: PortalIcon
 var lay: DrapeJob
 var _after_lay: Array[Callable] = []
-static var _lay_frame: int = -1
-static var _lay_until: int = 0
 const LAY_STEP_USEC: int = 2000
 var ground: Node3D
 var cap: MeshInstance3D
@@ -229,11 +227,9 @@ func _process(_delta: float) -> void:
 	if lay == null:
 		set_process(false)
 		return
-	if _lay_frame != Engine.get_process_frames():
-		_lay_frame = Engine.get_process_frames()
-		_lay_until = Time.get_ticks_usec() + LAY_STEP_USEC
+	var until: int = Time.get_ticks_usec() + mini(LAY_STEP_USEC, FrameBudget.left_now(&"settlement.lay"))
 	FrameBudget.begin(&"settlement.lay")
-	var laid: bool = lay.step(_lay_until)
+	var laid: bool = lay.step(until)
 	FrameBudget.end(&"settlement.lay")
 	if not laid:
 		return
