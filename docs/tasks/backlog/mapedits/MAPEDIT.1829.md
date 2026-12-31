@@ -62,3 +62,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## Request 2026-12-30
 
 The user: "Fornost looks like childs toy. And the trees and huge tower to the west do not make it any better. I am not sure how to fix it." On the proposal of 20 to 25 larger town houses that no longer match the real ones one to one, the ruins at about half, the tower kept at about 5, no trees between town and castle, stone surface: "In theory we just need to rebalance the hill, the tower and the city size. May be shift the hill a bit to the west, to make it count. Well, try th etrial". Follows MAPEDIT.1726. A trial first, no bake: brief and notes in storage/topics/fornost-balance-1230, branch feat/fornost-balance-1230. The user looks at the pictures before anything goes to a planned bake.
+
+## Feedback 2026-12-31
+
+The user, on the round 4 trial pictures: "The city could take more space to the east. Possibly also scale the city room, Looks for the ratio of houses, gate towers and the old tower and the hill. Then scale the hill, scale the city room. Place them both. Looks much better already, keep going". Read as: the city plot (the miniature and its ground) grows, mainly east; no room changes its cell. Next trial round runs; the exact shape is not approved yet. A bake version builds on feat/733-open-valley-1230 (laid ground, the ownership of a laid miniature cell).
