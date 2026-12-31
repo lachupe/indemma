@@ -1546,14 +1546,17 @@ def roof_along(roof, line, along):
     return np.array([low[max(0, (k - 1) * ROOF_LOOKS):(k + 1) * ROOF_LOOKS + 1].min() for k in range(len(along))])
 
 
+def decks_of(f):
+    """The bridges over the storey's water, which deck_faces() stands rock round."""
+    return [o for o in f.place.rooms.values() if o.storey > f.storey and rooms.spans_water(f.place, o, f.storey)]
+
+
 def deck_faces(f, seed, wall, roof):
     """[(points, triangles)] the rock round the room of each bridge over the storey's water, over its ledge (slabs_of()): upright faces up to a
     built room's ceiling where no room of its storey lies beside it, open where the cave's hollow goes on past the side, down to the
     `roof` built there; and up to the floor of a room beside it."""
     out = []
-    for deck in f.place.rooms.values():
-        if deck.storey <= f.storey or not rooms.spans_water(f.place, deck, f.storey):
-            continue
+    for deck in decks_of(f):
         ledge, over = under(deck, f.storey), rooms.over_base(deck, f.storey) + BUILT_CEILING
         for step, side, beside in sides_of(f.place, deck):
             line = joins.Side(side, step)
@@ -2754,11 +2757,12 @@ def declared(f, px, py):
     """Whether plan points lie on a declared opening of the storey, within DECLARED_NEAR: a side a way crosses into a built room
     (fields.openings()) and the jambs along it (fields.closing_rows()), a void's column (rooms.Place.open_over()), a built room of the storey
     (in_built()), a built room of a storey above that stands over no cave room of it (the wall beside it ends on its column, under_built_above()),
-    the open part of a bridge over its water (slabs_of()), an open room a mouth opens into (in_open()), a window's border (a hidden way's patch, cropped there)."""
+    the open part of a bridge over its water (slabs_of()), the sides of a bridge's whole cell (deck_faces() stands there free of the hollow), an open room a mouth opens into (in_open()), a window's border (a hidden way's patch, cropped there)."""
     out = np.zeros(np.shape(px), bool)
     lines = list(getattr(f, "openings", []))
     lines += [side for _step, side, _built, _ways in fields.closing_rows(f.place, f.storey)]
     lines += open_mouths.lines(f)
+    lines += [side for deck in decks_of(f) for _step, side, _beside in sides_of(f.place, deck)]
     if lines:
         out |= f.near_lines(px, py, lines) < DECLARED_NEAR
     from bake.cave_shell import ways
