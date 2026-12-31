@@ -64,3 +64,7 @@ Two checks corrected after the walk of 08:38: on a frame land the surround's own
 ## Note 2026-12-31
 
 Correction to the note above: the land does stand over some finds. Of 155 measured, five rooms had the old land over their floor: 38120 (0.85 m), 38125 (4.75), 38126 (2.75), 38127 (6.75) in Moria's storey -3 and 38534 (4.75) at the way in; the highest was misread from a cut list. Two of 106 changes also still cleared for a find (38534, 34343). Review: HOLD until the drawn land counts as cover (review-316.md, F1).
+
+## Note 2026-12-31
+
+Second look of the review at 226107b5d5: ACCEPT, F1 to F6 closed. Landing gate passed on 226107b5d5. Final measurement (finds-5.log, walks with a step each 0.4 s): nothing standing after 56 of 106 changes, 100 before; longest gap 15.0 s (17.4 before), median of the timed gaps 3.5 s over 6 (1.6 s over 12 before). The 48 of 106 noted earlier was measured before drawn land counted as cover. On Moria's storey -3 finished work is refused one after another because its land lies over a newer find, so the surroundings stay away for up to 15 s there; that needs the land made faster (PERF.319). The floor of the room entered is not later than before: Moria median 82 ms before, 47 ms now, over 79 steps (floor-before.log, floor-after.log). Lands together with PERF.319 on perf/319-land-parts-1231, merged with integration/bake-1231, because both files conflict with the bake branch.
