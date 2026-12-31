@@ -1151,7 +1151,8 @@
 		},
 		"mume:10019152": {
 			"boundaries": {"north": "hedge", "east": "none", "south": "none", "west": "none"},
-			"note": "MAPEDIT.1825 (the user, 2026-12-30, at Peleryn of the Guards 21957: \"Are we using stupid city wall kit here as well?\"): an open place under a mallorn, no building. North the hedge of 21964 (\"a thick hedge, preventing passage both east and south\"); south the green wall of the city stands by itself; east and west nothing is said of a wall. Undo: drop this entry."
+			"place": {"exit:up": {"at": [0.0, -5.9], "facing": 0.0}},
+			"note": "MAPEDIT.1825 (the user, 2026-12-30, at Peleryn of the Guards 21957: \"Are we using stupid city wall kit here as well?\"): an open place under a mallorn, no building. North the hedge of 21964 (\"a thick hedge, preventing passage both east and south\"); south no side piece, because the city's own green wall stands there: the turf rampart of data/house_kit/lorien_city.json rises inside this cell from the grass to the walk of 22040 at 4.5, along the whole side; east and west nothing is said of a wall. The ladder (\"A ladder stands against the wall that towers south of here, providing easy access to the top.\") is set by hand before the foot of that turf, since the rules would set it at the cell's edge, inside the wall. Undo: drop this entry."
 		},
 		"mume:10020295": {
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
