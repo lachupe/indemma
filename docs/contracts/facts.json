@@ -16493,6 +16493,24 @@
    "state": "settled"
   },
   {
+   "id": "store.world_file",
+   "sees": "where a baked world that neither store branch holds any more comes from: its own release file, a git bundle of the commit data/store.json names; which of these files stay (named by a branch or a release tag, or among the newest five)",
+   "stage": "store",
+   "owner": "tools/store_world_files.py:take",
+   "record": "indemma-store draft release baked-worlds (world-<id8>-<commit12>.bundle)",
+   "readers": [
+    "tools/store_check.py:pull"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_store_world_files.py"
+   ],
+   "drawn_check": "tests/test_store_world_files.py test_a_replaced_bake_comes_back_from_its_own_file (a pull into an empty checkout gives the replaced bake's recorded bytes)",
+   "ticket": "FEAT.915",
+   "state": "settled"
+  },
+  {
    "id": "status.machine_snapshot",
    "sees": "a machine's last state: free memory and disk, the running package, the landing queue, the recorded jobs, the live sessions and the worktrees with their uncommitted files",
    "stage": "status board",
