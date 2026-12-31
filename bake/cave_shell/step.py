@@ -186,6 +186,14 @@ def joined_plan(place_bytes, spots, storey, parts):
     return plans, formations.aprons(StoreyField(placed(place_bytes, spots), storey), plans)
 
 
+def door_clear(f, room, word, other):
+    """The arch of `room`'s rock door `word`: between the two rooms where `other` shares that side on the storey, else at the side alone."""
+    o = f.place.rooms.get(other)
+    if o is not None and o.storey == room.storey and room_data.shared_side(room, o):
+        return mesh.door_clear(f, room, o)
+    return mesh.side_clear(f, room, room_data.STEP[word])
+
+
 def tiles_task(place_bytes, spots, storey, cuts, aprons):
     place = placed(place_bytes, spots)
     f = storey_field(place, storey, cuts, aprons)
@@ -196,6 +204,15 @@ def tiles_task(place_bytes, spots, storey, cuts, aprons):
     out["folds"] = len(folds)
     out["parapets"] = openings.lips(isles.of(f), isles.floor_of(f), parts.get("floor"))
     out["pools"] = pits.waters(f, mesh.FLOOR_OVER)
+    out["tones"] = {}
+    for key, door in place.doors.items():
+        room_id, word = key.split(":")
+        room = place.rooms[room_id]
+        if room.storey == storey:
+            clear = door.get("clear") or door_clear(f, room, word, door["other"])
+            mean = secrets.door_tone(f, parts, room, word, door["other"], clear)
+            if mean:
+                out["tones"][key] = mean
     for (tx, tz), batches in sorted(packing.tiles_of(parts).items()):
         raw = packing.pack_tile(batches, lambda v: surface.at(f, v), lambda v, floor: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out["tiles"].append(("%d,%d" % (tx, tz), pack.compress(raw), len(raw)))
@@ -209,9 +226,7 @@ def openings_task(place_bytes, spots, storey, cuts, aprons):
     for key, door in place.doors.items():
         room = place.rooms[key.split(":")[0]]
         if room.storey == storey and "clear" not in door:
-            other = place.rooms.get(door["other"])
-            out["clears"][key] = mesh.door_clear(f, room, other) if other is not None and other.storey == storey and room_data.shared_side(room, other) \
-                else mesh.side_clear(f, room, room_data.STEP[key.split(":")[1]])
+            out["clears"][key] = door_clear(f, room, key.split(":")[1], door["other"])
     return out
 
 
@@ -240,7 +255,8 @@ def secret_task(place_bytes, spots, storey, some, cuts, aprons):
     place = main.place
     before = {k for k, door in place.doors.items() if "clear" in door}
     rows = [(key, patch, pack.compress(raw), len(raw)) for key, patch, raw in secrets.patches(place, storey, aprons, main, which=[some])]
-    return rows, {k: door["clear"] for k, door in place.doors.items() if "clear" in door and k not in before}
+    return rows, {k: door["clear"] for k, door in place.doors.items() if "clear" in door and k not in before}, \
+        {k: door["tone"] for k, door in place.doors.items() if "tone" in door}
 
 
 def _call(task):
@@ -431,14 +447,18 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None, 
         for storey, _spots in prep["spots"]:
             part, hidden = done[storey]
             row["halls"].update(part["halls"])
-            for rows, clears in hidden:
+            for rows, clears, tones in hidden:
                 for key, patch, packed, raw_size in rows:
                     patch["block"] = put(packed, raw_size)
                     row["secrets"][key] = patch
                 for key, clear in clears.items():
                     doors[key].setdefault("clear", clear)
+                for key, mean in tones.items():
+                    doors[key].setdefault("tone", mean)
             for key, clear in part["clears"].items():
                 doors[key].setdefault("clear", clear)
+            for key, mean in part["tones"].items():
+                doors[key].setdefault("tone", mean)
             widths.update(part.get("windows", {}))
             for room, sides in part["seams"].items():
                 row["seams"].setdefault(room, {}).update(sides)

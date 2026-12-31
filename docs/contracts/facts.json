@@ -23148,6 +23148,27 @@
    "drawn_check": "tests/command_state_smoke.gd (each state's button, mark and words)",
    "ticket": "FEAT.719",
    "state": "settled"
+  },
+  {
+   "id": "cave.door_tone",
+   "sees": "the tone of the stone filling a rock door's arch in a cave: the tone of the wall round it",
+   "stage": "bake: cave shell",
+   "owner": "bake/cave_shell/secrets.py:door_tone",
+   "record": "cave_shell.bin doors[\"room:direction\"].tone",
+   "readers": [
+    "src/shared/map/tile_store.gd",
+    "src/runtime/rooms/rock_mass.gd",
+    "src/runtime/rooms/way_looks/way_looks.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell_blocks.py",
+    "tests/heap_door_smoke.gd"
+   ],
+   "drawn_check": "tests/heap_door_smoke.gd (a leaf's tint is its room's wall tint times the door's tone)",
+   "ticket": "FIX.2325",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
