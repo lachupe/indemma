@@ -56,3 +56,7 @@ Blockers / unverified: which of the two anchors is off has not been measured in 
 ## Note 2026-12-31
 
 Measured on the 0101 base: the two ends still miss by 2.25 plan units. Not a placing fault: the down end stands on the raised deck and the stair ends at its rim (the case FIX.2340 taught bake/verification/way_rules.meets_landing; way_placement_smoke never got it). No anchor can share the column without running the stair under the deck. Needs a yes: the smoke accepts the same landing meet (recommended), or the stair or span is redrawn. Nothing changed.
+
+## Note 2026-12-31
+
+31 Dec: measured on fix/land-bake-b-1231: the ends miss by 2.25 plan units, and that is the stair as the user wanted it: it rises beside the raised span and ends at its rim. The bake's own verification accepts such a landing since FIX.2340 (bake/verification/way_rules.py meets_landing); way_placement_smoke holds an older copy of the rule without it. Not a fault of the place. Cure: the smoke takes the bake's rule; it changes a check, so it waits for the user's word. Details: storage/topics/bugfixing-1230/o2-ways/findings.md
