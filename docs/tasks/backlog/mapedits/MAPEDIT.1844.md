@@ -126,3 +126,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1844.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## The user's decision, 2026-12-31
+
+"Well, fix it then. Why are you asking me which to keep and which to remove." The fallback rule is fixed for all towns: nothing on the open Fornost market square; a low stone wall or fence at Arnor Lane and in Tharbad; a hedge in Bree; a low wall in its own style in Rivendell. Other sides with the same mistake get the same cure without asking.
