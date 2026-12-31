@@ -700,8 +700,9 @@ static func gather_end(state: Dictionary) -> Dictionary:
 				continue
 			var cuts: Array[Rect2] = claimed_cut(layout, space, cell, StringName(str(claims[cell])), state["inside"], state["left"]) if bool(state["land"]) \
 				else footprint_cut(cell, [] as Array[Rect2])
+			var stands: float = RectIndex.footprint_transform(layout, StringName(str(claims[cell]))).origin.y - RectIndex.units(origin).y
 			for cut: Rect2 in cuts:
-				holes.append({"rect": SurroundMesh.window_rect(cut, origin), "floor": RectIndex.units(cell - origin).y, "sky": ""})
+				holes.append({"rect": SurroundMesh.window_rect(cut, origin), "floor": stands, "sky": ""})
 	holes.append_array(ChimneyLevels.holes_for(catalogue, space, storey, origin))
 	if holes.is_empty():
 		return {}
