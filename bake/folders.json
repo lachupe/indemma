@@ -1354,6 +1354,7 @@
     "bake.side_pieces.model_floor",
     "bake.side_pieces.mouth_opening",
     "bake.side_pieces.piece_footing",
+    "bake.side_pieces.rock_sides",
     "bake.side_pieces.ruined_kits",
     "bake.side_pieces.shell_rock",
     "bake.side_pieces.side_bodies",
@@ -1431,7 +1432,10 @@
     "bake.ways.way_records": "the ways' interface (sides, window_of, depth_of): the side pieces read the ways' records",
     "bake.ways.wall_pieces": "the ways step's pieces: the side stage puts its face walls as its own kind (one writer a kind)",
     "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of, read): the frames' land lays the shell's frames by release step 6c's pieces",
-    "bake.layout.baked_layout": "the layout step's interface: the ground record of step 6w, whose relief says at what height the walk crosses a side's line (fact floor.joined_side)"
+    "bake.layout.baked_layout": "the layout step's interface: the ground record of step 6w, whose relief says at what height the walk crosses a side's line (fact floor.joined_side)",
+    "bake.edges.door_look": "the material of a door's leaf (material_of): a leaf that moves from an arch of hewn rock to the built room's gate is read for the wall it then hangs in",
+    "bake.edges.way_opening": "whether a leaf fits a doorway (fitted_leaf): an arch of hewn rock gives way only to a gate its leaf fits",
+    "bake.cave_shell.tone": "whether a room's words make its walls smooth or rough (mark_of_text): the shell's tool marks and the worked walls a cave room keeps are one reading"
    },
    "rows": {
     "side_view": {
@@ -1793,7 +1797,10 @@
     "bake.layout_rooms.solve": "land_step: share placement and vertical seating with the dry layout without importing its producer",
     "bake.layout_rooms.kinds": "STAIR: the front stairs piece kind tracked in Dirty inputs",
     "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
-    "bake.people.people_pieces": "doc_of: the people pieces read from the store instead of people.json"
+    "bake.people.people_pieces": "doc_of: the people pieces read from the store instead of people.json",
+    "bake.side_pieces.side_pieces": "whether the cave shell takes a side or a built room keeps its wall in the rock (shell_take, told_of): settled on the answered edge table by the side step's one rule",
+    "bake.side_pieces.rock_sides": "who draws a side between a cave's rock and a built wall (settle): written into the answered edge table before the shell reads it",
+    "bake.cave_shell.shell_members": "the rooms the cave shell draws (record_of), the shell's own record in the store"
    },
    "rows": {
     "edge_land": {
