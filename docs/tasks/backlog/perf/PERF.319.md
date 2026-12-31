@@ -6,7 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "a found room's surroundings are up within 0.4 s in Moria"}
+topic_plan: "docs/plan/performance-track.md"
+fast_check: "frame_land_made_up_smoke"
+deep_check: "tools/long_frames_probe.gd with --live --discovery, before and after"
 ---
 
 # PERF.319 — Every room found makes the whole land of the frame anew: 0.4 s in Bree, 2 s in Moria on a worker
