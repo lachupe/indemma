@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "Every test the ticket names passes on main"}
+topic_plan: "self"
+fast_check: "the named smokes and Python tests"
+deep_check: "nightly run on main"
 ---
 
 # FIX.2357 — Tests landed red with package wide1229b
