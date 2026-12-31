@@ -92,7 +92,7 @@ static func apex_of(way: Dictionary) -> Vector2:
 	return (way["mouth"] as Vector2) - (way["out"] as Vector2) * (float(way["half"]) + MOUTH_MARGIN) / tan(SPREAD)
 
 static func is_wet(way: Dictionary) -> bool:
-	return not is_nan(float(way.get("level", NAN)))
+	return false
 
 static func edge_of(way: Dictionary, at: Vector2, seed: int) -> float:
 	var from: Vector2 = at - apex_of(way)
