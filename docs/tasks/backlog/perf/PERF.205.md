@@ -273,3 +273,7 @@ The equipment figure (equipment window and an examined player's card) builds its
 ## Note 2026-12-31
 
 The equipment figure, branch perf/205-figure-ahead-1230, not handed over yet. The equipment window's figure, the profile editor's and the roster's are made in the steps the world's bodies are made in (BodyMaking, out of RigPool): file on the reader thread, head ties and the skin's reading on workers. tools/figure_preview_probe.gd, 12 bodies, headless on the rented machine, one run each: longest stall per figure 82 to 267 ms on main dd87acf460, 7.4 to 11.4 ms at 10995483de. The first figure of a run still costs 170 ms: the shared animation library, read once; in play the world's people have usually read it. A figure now appears about 25 to 40 frames after it is asked for (6 before). Corrects the note of 2026-12-30: the file itself was 3 to 4 ms, the head ties 80. No drawn run yet.
+
+## Note 2026-12-31
+
+2026-12-31: the equipment figure, perf/205-figure-ahead-1230 @ d6b2d96792, handed over. Gate passed, 13 of 13 smokes. figure_stage_smoke had failed once in a shared process: profiles_smoke before it reads 39 of the 40 bodies, so none was left unread for the check; proven by running the two in that order, and the test now has a process of its own. Left: a look and a play log on the laptop; the first figure of a run still takes 170 ms.
