@@ -6,45 +6,44 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Rough and tool-cut cave walls show flat squarish faces of different sizes; smooth and natural caves and every opening look as before"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_cave_blocks"
+deep_check: "all tests.test_cave* modules and the before and after check of every cave with tool-cut rooms"
 ---
 
 # FEAT.920 — One rock surface for the whole cave system: squarish but irregular cut faces
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30: "This is nit only about hewn walls. Goal of the house kit was to replace city kit. All types of it. Cave system is supposed to replace caves, caverns and similar." "We need the same surface for the cave system. Swuarish, but still irregular. With walls, but may be big or smaller."
+Outcome: the walls of tool-cut and rough cave rooms are broken into flat, squarish, irregular faces, large and small, on one continuous shell. Natural caves get the same in a softer, larger form if the user picks it from the pictures (a candidate, not switched on).
+Not in it: Moria, new uses of a wall kit, ceilings, the rooms whose words make their walls smooth.
+Constraints: bake-rules (cave shell), fact.shell.surface; no way narrows, no hole or fold, raised openings and jambs stay as they are.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: shell.faces (new), bake/cave_shell/blocks.py:strength
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A rough and a tool-cut cave room show flat, squarish faces of different sizes, and their edge steps against the light; no courses, panels, stripes or repeated widths.
+- A room with smooth walls by its words, natural caves and every opening, door, stair and raised gallery look as before.
+- The user has seen the softer natural form beside today's and said which stays.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests.test_cave_blocks. Deep: all tests.test_cave* modules, and a check of every cave with tool-cut rooms (holes, folds, points in built rooms, triangles, bytes, time) before and after.
+Capture rooms: 18093 8118 8148
+Visual: the same eye, bearing and light before and after for 18093 (tool-cut passage), 8118 (rough) and 8148 (natural), after the shared bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The prototype (feat/cave-cut-surface-1230 @ 36864a3bba) pushed the wall's grid points, about 1 unit apart: its faces followed the grid and hardly showed. Replaced by a step on the finished mesh that splits edges where two faces meet (High Worker, 2026-12-31). mesh.py stays as on main.
+- Measurements and pictures: storage ered1228/release1230/claude-920.md.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-31
+Implemented: the faces on tool-cut and rough walls
+Next action: the review, then the user's choice on natural caves
 
 ## Note 2026-12-30
 
