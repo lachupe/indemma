@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2027-01-01
+
+Capture rooms: 1761 Latest release 7905a77fa8, storage/topics/havens-1810/landed-7905a77fa8/pics/inlay-1761.png. North is an ornamental marble face with diamonds. Keep the two existing ways and never add a north exit or signal a clickable door. I measured havens-arcane-inlay.glb at 2048 samples per model unit. Positive-Z triangles alone have 2–5 cm gaps at 17–18% and 81–83% of width at installed height. Opposite winding covers these columns. The file requests doubleSided. Inspect runtime culling, wall penetration, then add a recessed matching backing if needed. No new generation. Check the separate broken relief strips at the wall seams, including 1683 west. See storage/readings/havens-replace/review-1231/holes.py.
