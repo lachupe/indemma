@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance tickets"
 verification: {"measurement": "no neighbour of a found room is built in the step's own frame"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "found_doors_smoke"
 deep_check: "tools/long_frames_probe.gd with --live --discovery, before and after"
+implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
+stage: "in-progress"
+branch: "perf/317-renew-beside-1231"
+worktree: "mume3d-under-body"
+assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-under-body", "branch": "perf/317-renew-beside-1231", "started": "2026-12-31T07:26:30Z"}
 ---
 
 # PERF.317 — With Discovery on, the rooms beside a room found are built again whole in the step's frame
