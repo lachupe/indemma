@@ -87,3 +87,7 @@ The branch fix/1549-worded-slope-stays-1223 never landed: update it to today's m
 - check: test_way_plate_fit.py
 - source: <storage>/topics/bugfixing-1230/review-360.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Note 2026-12-31
+
+The user, 31 Dec, to 'May I put the narrow slopes into the next planned bake and show you the pictures afterwards, instead of before they land?': 'Yes'.
