@@ -71,6 +71,8 @@ static func strewn_slot(room: MapRoomView, spec: Dictionary, taken: Array[Vector
 		on_sides: Array[bool] = []) -> Dictionary:
 	var base: String = str(item["id"]).get_slice("~", 0)
 	var memo_key: String = "strewn:" + base
+	if not memo.has(memo_key) and not on_sides.is_empty() and not on_sides.has(true):
+		memo[memo_key] = [[], 0]
 	if not memo.has(memo_key):
 		var foot: float = float(spec.get("footprint", 0.5))
 		var half: float = Grid.SIZE / 2 - foot
