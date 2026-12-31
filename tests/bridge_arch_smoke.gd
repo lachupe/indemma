@@ -26,8 +26,8 @@ func run() -> void:
 	high_span()
 	open_marble_span()
 	side_ways()
-	closed_ends()
-	landings_built()
+	elbow_told()
+	elbow_built()
 	natural_checks()
 	print("Bridge arch smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -398,92 +398,123 @@ func open_marble_span() -> void:
 			check(absf(drawn_top(pieces, at) - DrawnGround.road_lift(profile, t)) < 0.001, "Feet follow the visible deck at %s" % at)
 	holder.free()
 
-func closed_ends() -> void:
-	const PIECE: String = "br1219_stone_arch"
-	var line: float = ObjectBridges.DECK_LENGTH / 2.0
-	var view := MapRoomView.new()
-	view.open_sides = [true, true, true, false]
-	view.sky = BakedRooms.UNDERGROUND
-	root.add_child(view)
-	var south: Array[int] = DeckLanding.ends(view, PI / 2.0)
-	check(south.size() == 1 and (Basis(Vector3.UP, PI / 2.0) * Vector3(south[0], 0, 0)).dot(view.normals[3]) > 0.9, "A deck underground lands at its closed end alone: %s" % [south])
-	check(DeckLanding.ends(view, 0.0).is_empty(), "and nowhere with a way at both ends")
-	check_eq(PropSlots.span_slot(view, 1)[DeckLanding.FIT], south, "The deck's slot carries the landing")
+func elbow_told() -> void:
+	var yaw: float = PI / 2.0
+	var view: MapRoomView = elbow_room()
+	var openings: Array[Vector3] = DeckArms.rows(view, yaw)
+	check_eq(DeckElbow.of(view, yaw, openings), Vector2i(1, 1), "A deck underground with a closed end and one way aside turns")
+	view.open_sides[3] = true
+	check_eq(DeckElbow.of(view, yaw, openings), Vector2i.ZERO, "An open end keeps the straight deck")
+	view.open_sides[3] = false
 	view.doors = [Grid.SIDES[3]]
-	check(DeckLanding.ends(view, PI / 2.0).is_empty(), "A closed side with a door has no landing")
+	check_eq(DeckElbow.of(view, yaw, openings), Vector2i.ZERO, "A doored end keeps the straight deck")
 	view.doors = []
 	view.sky = BakedRooms.OPEN
-	check(DeckLanding.ends(view, PI / 2.0).is_empty(), "A deck in the open has no cave rock to land on")
+	check_eq(DeckElbow.of(view, yaw, openings), Vector2i.ZERO, "A deck in the open keeps the straight deck")
+	view.sky = BakedRooms.UNDERGROUND
+	check_eq(DeckElbow.of(view, yaw, []), Vector2i.ZERO, "Without a way aside there is nowhere to turn")
+	check_eq(DeckElbow.of(view, yaw, [openings[0], openings[0] * Vector3(1, 1, -1)]), Vector2i.ZERO, "Ways on both sides keep the straight deck")
 	view.free()
-	for end: int in [-1, 1] as Array[int]:
-		var deck: Node3D = BridgeModel.make(PIECE, 1.0, 0.0, true, 0.0, [], [end])
-		var span := deck.get_node("BridgeModel") as MeshInstance3D
-		var reach := Vector2.ZERO
-		for point: Vector3 in GpuReadback.triangles(span.mesh).get_faces():
-			var x: float = (span.transform * point).x * end
-			reach = Vector2(minf(reach.x, x), maxf(reach.y, x))
-		check(reach.y < line - DeckLanding.CUT + 0.01 and reach.x < -line * 0.95, "The bridge ends inside the room at its closed end alone: %s" % reach)
-		var profile: PackedFloat32Array = deck.get_meta(BridgeModel.PROFILE)
-		var half: float = TypedRead.num_of(deck.get_meta(ObjectBridges.WIDTH_META)) / 2.0
-		var rock := MeshInstance3D.new()
-		rock.mesh = DeckLanding.shape([end], half, profile, Vector3i.ZERO)
-		var box: AABB = rock.mesh.get_aabb()
-		check(is_equal_approx(maxf(absf(box.position.x), absf(box.end.x)), line) and is_equal_approx(box.position.y, -RoomFloor.CHASM_DROP), "Its landing joins the closed wall and stands on the bed: %s" % box)
-		check(is_equal_approx(box.size.z, Grid.SIZE), "and fills the side: %s" % box)
-		deck.add_child(rock)
-		deck.remove_child(span)
-		span.free()
-		var pieces: Array[Array] = drawn_pieces(deck)
-		for into: float in [0.2, 0.8, 1.4, DeckLanding.CUT - 0.05] as Array[float]:
-			for z: float in [-half * 0.6, 0.0, half * 0.6] as Array[float]:
-				var x: float = end * (line - into)
-				var gap: float = drawn_top(pieces, Vector3(x, 0, z)) - DrawnGround.road_lift(profile, x / ObjectBridges.DECK_LENGTH + 0.5)
-				check(absf(gap) < 0.08, "Feet stand on the landing at %.2f, %.2f: %.3f" % [x, z, gap])
-		deck.free()
 
-func landings_built() -> void:
+func elbow_room() -> MapRoomView:
+	var room := MapRoomView.new()
+	room.id = "1"
+	room.bridge = true
+	room.sky = BakedRooms.UNDERGROUND
+	room.shell_facts = RoomWalls.new()
+	room.open_sides = [false, false, false, false]
+	for side: int in range(4):
+		var out: Vector3 = room.normals[side]
+		room.open_sides[side] = out.x > 0.9 or out.z < -0.9
+		if out.x > 0.9:
+			room.shell_facts.deck_ways[side] = Vector3(0.0, ObjectBridges.DECK_LENGTH / 2.0, 0.0)
+	root.add_child(room)
+	return room
+
+func elbow_built() -> void:
 	const PIECE: String = "br1219_stone_arch"
 	var map: MapCatalogue = made_up_catalogue({"1": {}})
 	bake_made_up(map)
 	var rows: Dictionary = TypedRead.dict_of(TypedRead.dict_of(JSON.parse_string(FileAccess.get_file_as_string(BridgeCatalogue.PATH))).get("rooms", {}))
-	for modelled: bool in [true, false] as Array[bool]:
-		var named: String = PIECE if modelled else ""
-		var key: String = ""
-		for each: String in rows:
-			if key.is_empty() and PropLooks.bridge_model(each) == named:
-				key = each
-		check(not key.is_empty(), "The catalogue has a bridge drawn by '%s'" % named)
-		var room := MapRoomView.new()
-		room.id = "1"
-		room.bridge = true
-		room.sky = BakedRooms.UNDERGROUND
-		room.open_sides = [true, true, true, false]
-		root.add_child(room)
-		var props := Node3D.new()
-		props.name = "Props"
-		room.add_child(props)
-		var holder := Node3D.new()
-		holder.name = "bridge"
-		holder.rotation.y = PI / 2.0
-		props.add_child(holder)
-		var slot: Dictionary = PropSlots.span_slot(room, 1)
-		var look: String = PropLooks.catalogue_look(key, "stone", slot)
-		check_eq(BridgeModel.piece_of(look), named, "A row with a model is drawn by it, and one without is not")
-		if modelled:
-			holder.add_child(BridgeModel.stand(look, holder, 0, TypedRead.dict_of(slot[BridgeModel.FIT_SLOT])))
-		else:
-			var plain := RoomObjectView.new()
-			holder.add_child(plain)
-			plain.build("bridge", look)
-		DeckLanding.build(room, map)
-		DeckLanding.build(room, map)
-		var landings: Array[Node] = room.find_children(DeckLanding.NODE + "*", "MeshInstance3D", true, false)
-		check_eq(landings.size(), int(modelled), "Only a deck drawn as a model lands on rock, and once")
-		for landing: Node in landings:
-			var rock := landing as MeshInstance3D
-			var box: AABB = BridgeArch.within(rock, room) * rock.mesh.get_aabb()
-			check(is_equal_approx(box.end.z, Grid.SIZE / 2.0) and box.position.z > 0.0, "on the closed side alone: %s" % box)
-		room.free()
+	var key: String = ""
+	for each: String in rows:
+		if key.is_empty() and PropLooks.bridge_model(each) == PIECE:
+			key = each
+	var room: MapRoomView = elbow_room()
+	var north: int = 0
+	for side: int in range(4):
+		if room.normals[side].z < -0.9:
+			north = side
+	var props := Node3D.new()
+	props.name = "Props"
+	room.add_child(props)
+	var holder := Node3D.new()
+	holder.name = "bridge"
+	holder.rotation.y = PI / 2.0
+	props.add_child(holder)
+	var slot: Dictionary = PropSlots.span_slot(room, north)
+	var look: String = PropLooks.catalogue_look(key, "stone", slot)
+	var deck: Node3D = BridgeModel.stand(look, holder, 0, TypedRead.dict_of(slot[BridgeModel.FIT_SLOT]))
+	holder.add_child(deck)
+	BridgeArch.settle(room, map)
+	var elbow: Vector2i = DeckElbow.of_model(deck)
+	check_eq(elbow, Vector2i(1, 1), "The room's own deck is built with its turn")
+	elbow_walks(room, deck)
+	elbow_stands(deck)
+	room.free()
+	for turn: Vector2i in [Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)] as Array[Vector2i]:
+		var half: float = WayShape.deck_width() / 2.0
+		var other: Node3D = BridgeModel.make(PIECE, 1.0, 0.0, true, 0.0, [Vector3(-half, half, turn.y * ObjectBridges.DECK_LENGTH / 2.0)], turn)
+		check_eq(DeckElbow.of_model(other), turn, "A deck turns whichever end and side are open")
+		elbow_stands(other)
+		other.free()
+
+func elbow_walks(room: MapRoomView, deck: Node3D) -> void:
+	var pieces: Array[Array] = drawn_pieces(deck)
+	var half: float = TypedRead.num_of(deck.get_meta(ObjectBridges.WIDTH_META)) / 2.0
+	var into: Transform3D = BridgeArch.within(deck, room)
+	var base: float = NAN
+	for step: int in range(-2, 16):
+		for beside: float in [-0.6, 0.0, 0.6] as Array[float]:
+			for turned: bool in [false, true] as Array[bool]:
+				var at := Vector3(step * 0.5, 0.0, beside * half)
+				at = Vector3(at.z, 0.0, at.x) if turned else at
+				var gap: float = DrawnGround.deck_lift(room, room.global_transform * into * at) - drawn_top(pieces, at)
+				base = gap if is_nan(base) else base
+				check(absf(gap - base) < 0.08, "Feet follow the turned deck at %s: %.3f" % [at, gap - base])
+	var level: Rect2 = deck.get_meta(ObjectBridges.RECT_META)
+	check(level.position.x >= -half - 0.01, "No walk beyond the turn on the closed side: %s" % level)
+	for off: Vector2 in [Vector2(-half - 0.1, 0.0), Vector2(0.0, -half - 0.1)] as Array[Vector2]:
+		check(not DeckElbow.holds(Vector2i(1, 1), half * 2.0, off), "The turned walk has no ground on its closed side at %s" % off)
+
+func elbow_stands(deck: Node3D) -> void:
+	var elbow: Vector2i = DeckElbow.of_model(deck)
+	var line: float = ObjectBridges.DECK_LENGTH / 2.0
+	var reach := Vector2.ZERO
+	var closed := Vector2.ZERO
+	var low: float = 0.0
+	for node: Node in deck.get_children():
+		var piece := node as MeshInstance3D
+		for point: Vector3 in GpuReadback.faces(piece.mesh):
+			var at: Vector3 = piece.transform * point
+			low = minf(low, at.y)
+			if piece.name != BridgeAbutment.NODE_NAME:
+				reach = reach.max(Vector2(at.x * elbow.x, at.z * elbow.y))
+				closed = closed.min(Vector2(at.x * elbow.x, at.z * elbow.y))
+	check(reach.x > line - 0.05 and reach.y > line - 0.05, "%s: both arms reach their edges: %s" % [elbow, reach])
+	check(closed.x > -2.4 and closed.y > -2.4, "%s: nothing is drawn beyond the turn on the closed sides: %s" % [elbow, closed])
+	check(low <= -RoomFloor.CHASM_DROP + 0.01, "%s: the turn stands on a pier down into the dark: %.2f" % [elbow, low])
+	var pieces: Array[Array] = drawn_pieces(deck)
+	var crown: float = drawn_top(pieces, Vector3.ZERO)
+	for step: int in range(-17, 18):
+		var along: float = step * 0.1
+		for at: Vector3 in [Vector3(-1.72 * elbow.x, 0, along * elbow.y), Vector3(along * elbow.x, 0, -1.72 * elbow.y)] as Array[Vector3]:
+			var beside := Vector3(maxf(at.x * elbow.x, 0.0) * elbow.x, 0, maxf(at.z * elbow.y, 0.0) * elbow.y)
+			var high: float = drawn_top(pieces, at) - drawn_top(pieces, beside)
+			check(high > 0.4, "%s: the parapet runs round the outer corner at %s: %.2f" % [elbow, at, high])
+	for step: int in range(0, 16):
+		for at: Vector3 in [Vector3(step * 0.5 * elbow.x, 0, 0), Vector3(0, 0, step * 0.5 * elbow.y)] as Array[Vector3]:
+			check(drawn_top(pieces, at) <= crown + 0.03, "%s: no parapet stands across the way at %s" % [elbow, at])
 
 func side_ways() -> void:
 	const PIECE: String = "br1219_stone_arch"

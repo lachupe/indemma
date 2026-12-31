@@ -1870,7 +1870,6 @@ func props_piece(view: MapRoomView, stage: StringName) -> void:
 				timer.lap(RoomPhases.PROPS)
 		&"room.occupants":
 			BridgeAbutment.build(view, catalogue)
-			DeckLanding.build(view, catalogue)
 			if mobs != null:
 				mobs.build(view, catalogue)
 			LocalSpaceRoot.unstretch_by(view, catalogue.layout.dims_of(id), drawn_scale(id))

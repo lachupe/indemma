@@ -800,7 +800,8 @@ static func span_slot(room: MapRoomView, side: int = -1) -> Dictionary:
 		return corner
 	var openings: Array[Vector3] = deck_openings(room, yaw)
 	openings.append_array(DeckArms.rows(room, yaw))
-	return {"position": Vector3.ZERO, "yaw": yaw, "side": side, "lane_ok": true, "openings": openings, DeckLanding.FIT: DeckLanding.ends(room, yaw)}
+	return {"position": Vector3.ZERO, "yaw": yaw, "side": side, "lane_ok": true, "openings": openings,
+		DeckElbow.FIT: DeckElbow.of(room, yaw, openings) if side >= 0 else Vector2i.ZERO}
 
 static func on_deck(room: MapRoomView, deck: Dictionary, candidate: Dictionary, radius: float) -> bool:
 	var at: Vector3 = Basis(Vector3.UP, -float(deck["yaw"])) * (candidate["position"] as Vector3)

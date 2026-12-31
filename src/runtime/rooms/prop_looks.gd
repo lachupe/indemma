@@ -146,7 +146,7 @@ static func catalogue_look(key: String, said: String, slot: Dictionary = {}) -> 
 	if not model.is_empty():
 		var fit: Dictionary = bridge_fit(key)
 		fit["openings"] = TypedRead.arr(slot, "openings").duplicate()
-		fit[DeckLanding.FIT] = TypedRead.arr(slot, DeckLanding.FIT).duplicate()
+		fit[DeckElbow.FIT] = slot.get(DeckElbow.FIT, Vector2i.ZERO)
 		slot[BridgeModel.FIT_SLOT] = fit
 		return BridgeModel.LOOK + model
 	if not said in PLAIN_LOOKS:
