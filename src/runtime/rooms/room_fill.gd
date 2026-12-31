@@ -27,6 +27,10 @@ class Batch:
 	var _idle := Semaphore.new()
 	var _running: int = 0
 	var _halted: bool = false
+	var began_us: int = 0
+	var group_us: int = 0
+	var done_us: int = 0
+	var work_us: int = 0
 
 	func _init(rooms: Array[String], make_of: Callable) -> void:
 		ids = rooms
@@ -41,8 +45,11 @@ class Batch:
 		_lock.unlock()
 		if not task.is_valid():
 			return
+		var from_us: int = Time.get_ticks_usec()
 		made[k] = task.call(ids[k])
 		_lock.lock()
+		done_us = Time.get_ticks_usec()
+		work_us += done_us - from_us
 		_running -= 1
 		if _halted and _running == 0:
 			_idle.post()
@@ -132,6 +139,11 @@ var facts_ms: int = -1
 var facts_batches: int = 0
 var rooms_waiting: bool = false
 var spent_usec: Dictionary[StringName, int] = {}
+var probe_batches: Array[PackedInt64Array] = []
+var probe_unready: int = 0
+var probe_keep: int = 0
+var probe_first: int = 0
+var probe_group: int = 0
 var props_ahead: PropsAhead = null
 
 static func of(catalogue: Object) -> RoomFill:
@@ -390,6 +402,28 @@ func step(until: int, block: bool = false) -> void:
 	_sinks.clear()
 	stage = READY
 	took_ms = Time.get_ticks_msec() - started_ms
+	probe_report()
+
+func probe_report() -> void:
+	var compute: int = 0
+	var idle: int = 0
+	var gap: int = 0
+	var work: int = 0
+	var rooms: int = 0
+	var last: int = 0
+	for row: PackedInt64Array in probe_batches:
+		compute += row[2] - row[1]
+		idle += row[3] - row[2]
+		if last > 0: gap += maxi(0, row[0] - last)
+		last = row[2]
+		work += row[4]
+		rooms += row[5]
+	print("FACTS took_ms=%d facts_ms=%d batches=%d rooms=%d compute_ms=%d lying_ms=%d nothing_running_ms=%d work_all_threads_ms=%d first_on_main_ms=%d group_ms=%d keep_ms=%d unready=%d slices=%d kit_waits=%d spent=%s records=%s" % [
+		took_ms, facts_ms, probe_batches.size(), rooms, compute / 1000, idle / 1000, gap / 1000, work / 1000, probe_first / 1000, probe_group / 1000,
+		probe_keep / 1000, probe_unready, slices, kit_waits, str(spent_usec), str([_walls._sides.held.size(), _walls._floors.held.size(), _walls._owns.held.size()])])
+	for index: int in range(0, probe_batches.size(), 12):
+		var row: PackedInt64Array = probe_batches[index]
+		print("FACTSBATCH %d at_ms=%d make0_us=%d compute_us=%d lying_us=%d work_us=%d" % [index, row[0] / 1000 - started_ms, row[1] - row[0], row[2] - row[1], row[3] - row[2], row[4]])
 
 func _batch_overlay() -> MapOverlay:
 	if _work_overlay == null and _overlay != null:
@@ -501,15 +535,19 @@ func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 					return false
 				continue
 			if not block and not FanOut.finished(_facts.group):
+				probe_unready += 1
 				return false
 			FanOut.wait(_facts.group)
 			_closing = _facts
+			probe_batches.append(PackedInt64Array([_facts.began_us, _facts.group_us, _facts.done_us, Time.get_ticks_usec(), _facts.work_us, _facts.ids.size()]))
 			_facts = _next_facts(catalogue, block)
 		while _closing.kept < _closing.ids.size():
 			var id: String = _closing.ids[_closing.kept]
+			var keep_from: int = Time.get_ticks_usec()
 			if not _walls.has(id):
 				_walls.keep(id, _closing.made[_closing.kept])
 				closures_made += 1
+			probe_keep += Time.get_ticks_usec() - keep_from
 			_closing.kept += 1
 			if until >= 0 and Time.get_ticks_usec() >= until:
 				return false
@@ -533,11 +571,16 @@ func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
 	var overlay: MapOverlay = _batch_overlay()
 	var buildings: BuildingIndex = held_buildings()
 	facts_batches += 1
+	var probe_began: int = Time.get_ticks_usec()
 	if facts_from_ms < 0:
 		facts_from_ms = Time.get_ticks_msec()
 	var batch := Batch.new(ids, func(id: String) -> RoomWalls: return ShellFacts.of(catalogue, overlay, id, buildings))
+	batch.began_us = probe_began
 	batch.make(0)
+	probe_first += Time.get_ticks_usec() - probe_began
+	batch.group_us = Time.get_ticks_usec()
 	batch.group = Workers.start_fan_out(func(k: int) -> void: batch.make(k + 1), ids.size() - 1, "RoomFill.facts")
+	probe_group += Time.get_ticks_usec() - batch.group_us
 	return batch
 
 func _facts_left() -> int:
