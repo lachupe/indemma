@@ -1,7 +1,7 @@
 ---
 id: "FIX.2401"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"scenario": "Water open under decks and to level banks; every dry
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell_overhead tests.test_cave_shell"
 deep_check: "tests/test_cave_shell_shipped.py and an in-memory before/after of every frame with a built room over a cave"
-implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "mume-e7"]
 landed: "f3b2679f8876 2026-12-31"
 landed_work: "5a45d561bf11"
-review: {"reviewer": "edhil_c1_review", "model": "Codex GPT-6.3 Astra high", "day": "2026-12-30", "sha": "f3b2679f8876", "verdict": "land", "check": ["test_cave_shell_overhead.py", "test_cave_shell_ways.py"], "source": "storage/topics/edhil-1230/c1-resolution.md and c1.md", "held_by": ["edhil_c1_review"], "answers": "Raised low roof, kept bank bounds and clipped all 15 faces, closed south ray gap, checked each height per way, restored dry controls, corrected evidence and bake costs, tested loaded bridge facts. Original reviewer lifted all seven findings.", "topic": {}, "recorded_by": "01a2c13c-3375-7841-aaf7-c541898cc20f", "landed": "f3b2679f8876 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (11 commit(s) with changes after the judged f3b2679f8876) \u00b7 planned: scenario \u00b7 Water open under decks and to level banks; every dry roof under a built room closed; no rock through a floor"
+implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "mume-e7"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "land", "check": ["test_cave_shell_overhead.py", "test_cave_shell_ways.py"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "f3b2679f8876 2026-12-31", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+closed: "2026-12-31"
 ---
 
 # FIX.2401 — A cave's water opens to the bridge and the banks built over it, and no rock stands through their floors
@@ -97,3 +96,14 @@ Bake (rules 8.2 and 8.5), only as part of the next normal package:
 - held_by: edhil_c1_review
 - answers: Raised low roof, kept bank bounds and clipped all 15 faces, closed south ray gap, checked each height per way, restored dry controls, corrected evidence and bake costs, tested loaded bridge facts. Original reviewer lifted all seven findings.
 - recorded_by: 01a2c13c-3375-7841-aaf7-c541898cc20f
+
+## Independent review 2026-12-31 · 7905a77fa8 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 7905a77fa8
+- verdict: land
+- check: test_cave_shell_overhead.py, test_cave_shell_ways.py
+- source: <storage>/topics/bugfixing-1230/review-357.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
