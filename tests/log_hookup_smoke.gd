@@ -166,6 +166,61 @@ func told_events() -> void:
 	check(seen_in("main", "Disconnected.") == before + 1, "a lost link is said even switched off")
 	rules.run_client("unreaction", "link.lost")
 
+func lost_connection() -> void:
+	var controller: SessionController = app.session_controller
+	var comms: CommsFeed = app.readers.comms_feed
+	var quality: LinkQuality = app.hud.link.quality
+	var system_lines: Callable = func() -> PackedStringArray:
+		var out: PackedStringArray = []
+		for row: Dictionary in comms.messages_for("system"):
+			out.append(str(row["plain"]))
+		return out
+	var said_since: Callable = func(before: int) -> PackedStringArray: return (system_lines.call() as PackedStringArray).slice(before)
+	var before: int = comms.messages_for("system").size()
+	quality.set_process(false)
+	app.hud.link.show_state("connected", "connected", "driving")
+	quality.take(30.0)
+	for lost: int in range(LinkQuality.SILENT_AFTER):
+		quality.take(LinkQuality.LOST)
+	var silent: PackedStringArray = said_since.call(before)
+	check(silent.size() == 1 and silent[0].contains("may be lost") and app.contexts.ui.status.text == silent[0],
+		"a network gone silent is said once, on the screen and under System: %s" % [silent])
+	quality.take(30.0)
+	check((said_since.call(before) as PackedStringArray).size() == 2, "and so is its return")
+	before += 2
+	var upstream: Callable = func(state: String, game: String = "playing") -> void:
+		link.feed([["MMapper.Session.State", {"role": "driving", "upstream": state, "game": game, "echo": true}]])
+	controller.on_link_state("connected")
+	upstream.call("connected")
+	link.last_error = "Connection closed (code 1006)"
+	controller.on_link_state("disconnected")
+	controller.on_link_state("connected")
+	controller.on_link_state("disconnected")
+	check(said_since.call(before) == PackedStringArray(["Disconnected. Connection closed (code 1006)."])
+		and app.contexts.ui.status.text_colour == HudStyle.markup_colour(&"danger"),
+		"a closed connection is said in red with its reason, a try that never reached MUME is not: %s" % [said_since.call(before)])
+	before += 1
+	link.last_error = ""
+	controller.on_link_state("connected")
+	upstream.call("connected")
+	controller.on_link_state("disconnected")
+	check(said_since.call(before) == PackedStringArray(["Disconnected."]) and app.contexts.ui.status.text_colour.is_empty(),
+		"one the player closed is said plainly, without a reason")
+	before += 1
+	controller.on_link_state("connected")
+	upstream.call("connected")
+	upstream.call("disconnected")
+	controller.on_link_state("disconnected")
+	check(said_since.call(before) == PackedStringArray(["Disconnected. MUME closed the connection."]),
+		"MUME going, and the link closed after it, is said once: %s" % [said_since.call(before)])
+	controller.on_link_state("connected")
+	upstream.call("connected")
+	upstream.call("connected", "rented")
+	upstream.call("disconnected", "unknown")
+	check(app.contexts.ui.status.text.contains("MUME closed the connection") and app.contexts.ui.status.text_colour.is_empty(),
+		"MUME closing after a rent is no alarm")
+	controller.on_link_state("disconnected")
+
 func run() -> void:
 	root.size = Vector2i(1280, 800)
 	app = load("res://scenes/world.tscn").instantiate()
@@ -306,7 +361,7 @@ func run() -> void:
 	var drawer: CommsDrawer = app.hud.comms_drawer as CommsDrawer
 	app.commands.run("#comms only group")
 	await settle(1)
-	check(app.readers.comms_feed.shown == PackedStringArray(["group"]) and app.readers.comms_feed.shown_settings() == {"comms_channels": ["group"]},
+	check(app.readers.comms_feed.shown == PackedStringArray(["group"]) and app.readers.comms_feed.shown_settings() == {"comms_channels": ["group", "-system"]},
 		"#comms only group, run as a binding runs it, leaves the Group chip alone on and is what the profile keeps")
 	var speaker_link: String = "[url=speaker:Kwar\u00edn][b]Kwar\u00edn[/b][/url]"
 	var kwarins_shown: String = kwarins.replace("]Kwar\u00edn[", "]%s[" % speaker_link)
@@ -341,6 +396,7 @@ func run() -> void:
 	await settle(2)
 	check(not console.log_wanted and console.channel == "main", "the Log gone, the full stream is back")
 	told_events()
+	lost_connection()
 
 	if failed:
 		end_test(1)

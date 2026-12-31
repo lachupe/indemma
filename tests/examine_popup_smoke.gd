@@ -353,7 +353,7 @@ func run() -> void:
 	app.thing_card.take_figure(ORC, verb_of(app.thing_card.figure_verbs(ORC), &"examine"))
 	await orc_reply()
 	check(not popup.as_doll and not popup.doll.visible and not popup.gear_head.visible, "another figure opens on the list again; no gear, no Doll button")
-	check(popup.up() and popup.title.text == "A big orc" and popup.condition_line.text == "The big orc is in an excellent condition."
+	check(popup.up() and popup.title.text == "A big orc" and popup.condition_line.text == "The big orc is in an excellent condition." and popup.description_line.text == "A big, ugly orc with yellow teeth."
 		and item_lines().is_empty(), "a creature's card: its name, its condition line, no gear: %s / %s" % [popup.title.text, popup.condition_line.text])
 	# No timer: it stays however long the pointer is away.
 	popup.step(1000.0)
@@ -427,6 +427,26 @@ func run() -> void:
 	mud(PROMPT, true)
 	await settle(1)
 	check(popup.consider_line.text == "Consider: …", "an object's text is no verdict")
+	var asked: CommandPress = popup.considering
+	asked.lines[0].state = CommandLine.REFUSED
+	asked.lines[0].answer = ["They aren't here."]
+	asked.changed.emit()
+	check(popup.consider_line.text == "Consider: They aren't here.", "a refused Consider ends with MUME's words: %s" % popup.consider_line.text)
+	consider.pressed.emit()
+	asked = popup.considering
+	asked.lines[0].state = CommandLine.UNCLEAR
+	asked.changed.emit()
+	check(popup.consider_line.text.contains("No clear answer"), "and one without a clear answer says so: %s" % popup.consider_line.text)
+	consider.pressed.emit()
+	asked = popup.considering
+	asked.lines[0].state = CommandLine.DONE
+	asked.lines[0].ground = CommandLine.BY_ORDER
+	asked.changed.emit()
+	link.feed([ProtocolFrames.char_consider("some-luck", 5, "You would need some luck!", {"target": "orc"})])
+	check(popup.consider_line.text == "Consider: You would need some luck!", "a verdict just after its command's end is shown: %s" % popup.consider_line.text)
+	consider.pressed.emit()
+	mud(PROMPT, true)
+	mud(PROMPT, true)
 	popup.close()
 	check(popup.consider_line.text == "Consider: …" and not popup.up(), "(closed while waiting)")
 

@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const Answers = preload("res://tests/command_answer_support.gd")
+
 var failed: bool = false
 
 func run() -> void:
@@ -43,7 +45,7 @@ func check_anatomy_and_header() -> void:
 	shell.set_reset_visible(true)
 	check(shell.reset_position_button.visible, "reset position button shows when saved placement exists")
 
-	shell.set_refresh_state("Refresh online players", true, false, true)
+	shell.set_refresh_state("Refresh online players")
 	check(shell.refresh_button.get_meta(HudStyle.ROLE, &"") != &"primary"
 		and shell.refresh_button.theme_type_variation != UiTheme.PRIMARY_VARIATION,
 		"Refresh button never takes primary treatment")
@@ -61,13 +63,23 @@ func check_anatomy_and_header() -> void:
 	check(refreshed[0] == 1, "rapid double-click on Refresh is debounced to 1 signal: %d" % refreshed[0])
 
 	shell.reset_refresh_debounce()
-	shell.set_refresh_state("Refresh online players", true, true, true)
-	check(shell.refresh_button.disabled, "pending state disables Refresh button")
+	shell.set_status("12 players")
+	var enrol := func() -> void: Answers.enrol("who")
+	shell.refresh_requested.connect(enrol)
 	shell.refresh_button.pressed.emit()
-	check(refreshed[0] == 1, "Refresh emits nothing while pending: %d" % refreshed[0])
-
-	shell.set_refresh_state("Refresh online players", true, false, true)
-	check(not shell.refresh_button.disabled, "clearing pending re-enables Refresh button")
+	check(refreshed[0] == 2 and shell.refresh_button.disabled and CommandButton.awaits(shell.refresh_button), "Refresh waits with its command")
+	shell.set_refresh_state("Refresh online players")
+	shell.reset_refresh_debounce()
+	shell.refresh_button.pressed.emit()
+	check(refreshed[0] == 2 and shell.refresh_button.disabled, "and emits nothing meanwhile, whatever the window says of it: %d" % refreshed[0])
+	Answers.answer(shell, CommandLine.UNCLEAR)
+	check(not shell.refresh_button.disabled and shell.status_label.text == "No clear answer. MUME may have done it.", "no clear answer: free, and said in the foot: %s" % shell.status_label.text)
+	shell.set_status("13 players")
+	check(shell.status_label.text.begins_with("No clear answer"), "the window's own words wait behind it")
+	var late: CommandPress = CommandButton.joined(shell.refresh_button).press
+	Answers.end(late)
+	check(shell.status_label.text == "13 players", "a late answer takes the words back: %s" % shell.status_label.text)
+	shell.refresh_requested.disconnect(enrol)
 
 	shell.reset_position_button.pressed.emit()
 	shell.close_button.pressed.emit()

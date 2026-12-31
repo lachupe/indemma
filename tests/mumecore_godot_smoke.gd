@@ -72,7 +72,7 @@ func with_core() -> void:
 	transport.clock = SessionClock.frozen_at(50.0)
 	link.use_transport(transport)
 	root.add_child(link)
-	link.set_process(false)
+	link.held = true
 	PackageRouter.of(link).on_every(func(package: String, payload: Variant) -> void: seen.append([package, payload]))
 	link.open()
 	transport.flush()
@@ -195,7 +195,20 @@ func question_in_game() -> void:
 	await feed(transport, PackedByteArray())
 	check_eq(transport.written.get_string_from_ascii(), "no\r\n", "it goes to MUME")
 	check(not card.card.visible, "and the core's word closes the card")
-	app.link.close()
+
+	var comms: CommsFeed = app.readers.comms_feed
+	var before: int = comms.messages_for("system").size()
+	app.start_controller.phase = "in"
+	app.start_controller.on_session_state({"role": "driving", "upstream": "connected", "game": "playing"})
+	transport.mud_closed("the TLS connection to mume.org broke")
+	transport.flush()
+	await settle(2)
+	var told: Array[Dictionary] = comms.messages_for("system").slice(before)
+	check(told.size() == 1 and str(told[0]["plain"]) == "Disconnected. The TLS connection to mume.org broke.",
+		"a broken connection stands once under System with its own reason: %s" % [told])
+	check(app.start_controller.screen.visible and app.start_controller.screen.notice.text.contains("The TLS connection to mume.org broke."),
+		"and the start window gives the same reason: '%s'" % app.start_controller.screen.notice.text)
+	check(app.link.state == "disconnected", "with the link closed")
 	app.queue_free()
 	await settle(3)
 

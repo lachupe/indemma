@@ -35,11 +35,11 @@ func follow(source: Callable, signal_names: PackedStringArray) -> void:
 
 func follow_fight(targets_of: Callable) -> void:
 	follow(targets_of, ["picked"])
-	follow(func() -> Object: return field_of(targets_of, &"chars"), ["people_changed"])
+	follow(func() -> Object: return field_of(targets_of, &"chars"), ["people_changed", "people_drawn"])
 	follow(func() -> Object: return field_of(targets_of, &"vitals"), ["vitals_changed", "status_changed"])
 	follow(func() -> Object: return field_of(targets_of, &"group"),
 		["member_joined", "member_updated", "member_left", "group_reset", "departure_changed"])
-	follow(func() -> Object: return field_of(targets_of, &"friends"), ["changed", "marked"])
+	follow(func() -> Object: return field_of(targets_of, &"sides"), ["changed"])
 	fact(func() -> Variant:
 		var targets: Variant = targets_of.call()
 		return [(targets as Object).get(&"selected"), (targets as Object).get(&"lost")] if is_instance_valid(targets) else null)

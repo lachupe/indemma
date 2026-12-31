@@ -44,7 +44,8 @@ var _split_container: BoxContainer = null
 var _split_rule: Control = null
 var _side_by_side: bool = true
 var _last_layout_width: float = 0.0
-var _refresh_pending: bool = false
+var _failed: CommandPress = null
+var _status_words: String = ""
 var _last_refresh_ms: int = -10000
 var _status_tone: StringName = &"text_dim"
 
@@ -142,6 +143,7 @@ func set_title(window_title: String) -> void:
 	title_label.text = window_title
 
 func set_tabs(tabs: Array[Dictionary], active_id: String = "") -> void:
+	forget_failed()
 	_tab_ids.clear()
 	tab_bar.set_block_signals(true)
 	tab_bar.clear_tabs()
@@ -249,8 +251,35 @@ func is_split_side_by_side() -> bool:
 
 func set_status(words: String, tone: StringName = &"text_dim") -> void:
 	_status_tone = tone
-	status_label.text = words
-	HudStyle.tint(status_label, tone)
+	_status_words = words
+	show_status()
+
+func show_status() -> void:
+	status_label.text = _status_words if _failed == null else _failed.words()
+	HudStyle.tint(status_label, _status_tone if _failed == null else CommandButton.token_of(_failed))
+
+func send(button: Button, sender: Callable) -> void:
+	if CommandButton.awaits(button):
+		return
+	forget_failed()
+	CommandButton.send(button, sender)
+	var sent: CommandButton = CommandButton.joined(button)
+	sent.press.window_open = button.is_visible_in_tree
+	if not sent.ended.is_connected(_on_press_ended):
+		sent.ended.connect(_on_press_ended)
+	if not sent.press.waits():
+		_on_press_ended(sent.press)
+
+func forget_failed() -> void:
+	_failed = null
+	show_status()
+
+func _on_press_ended(press: CommandPress) -> void:
+	if press.failed():
+		_failed = press
+	elif press == _failed:
+		_failed = null
+	show_status()
 
 func set_footer_hint(words: String) -> void:
 	footer_hint_label.text = words
@@ -269,16 +298,13 @@ func set_footer_actions(actions: Array[Control]) -> void:
 		footer_actions_box.add_child(act)
 	footer_actions_box.visible = not _footer_actions.is_empty()
 
-func set_refresh_state(tooltip: String, available: bool = true, pending: bool = false, visible_btn: bool = true) -> void:
+func set_refresh_state(tooltip: String, available: bool = true, visible_btn: bool = true) -> void:
 	refresh_button.visible = visible_btn
 	refresh_button.tooltip_text = tooltip
 	# Refresh never takes primary button styling.
 	if refresh_button.get_meta(HudStyle.ROLE, &"") != &"":
 		HudStyle.set_role(refresh_button, &"")
-	_refresh_pending = pending
-	HudStyle.pending(refresh_button, pending)
-	if not pending:
-		refresh_button.disabled = not available
+	HudStyle.allow(refresh_button, available)
 
 func reset_refresh_debounce() -> void:
 	_last_refresh_ms = -10000
@@ -300,7 +326,7 @@ func primary_control() -> Control:
 
 func repaint() -> void:
 	HudStyle.tint(title_label, &"title")
-	HudStyle.tint(status_label, _status_tone)
+	show_status()
 	HudStyle.tint(footer_hint_label, &"text_dim")
 
 func _effective_width() -> float:
@@ -372,13 +398,13 @@ func _on_resized() -> void:
 		fit_width(width_now)
 
 func _on_refresh_pressed() -> void:
-	if _refresh_pending or refresh_button.disabled:
+	if refresh_button.disabled:
 		return
 	var now_ms: int = Time.get_ticks_msec()
 	if now_ms - _last_refresh_ms < REFRESH_DEBOUNCE_MS:
 		return
 	_last_refresh_ms = now_ms
-	refresh_requested.emit()
+	send(refresh_button, refresh_requested.emit)
 
 func _on_reset_pressed() -> void:
 	reset_position_requested.emit()

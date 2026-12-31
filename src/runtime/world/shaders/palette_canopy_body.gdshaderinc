@@ -69,7 +69,7 @@ void fragment() {
 #else
 	vec4 albedo = palette_albedo(UV);
 #endif
-	ALBEDO = to_output(dusting(surface_detail(albedo.rgb, world, face, eye), world, face));
+	ALBEDO = to_output(dusting(albedo.rgb, world, face));
 #ifdef PALETTE_LEAF_CARDS
 	ALPHA = albedo.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_cut;
