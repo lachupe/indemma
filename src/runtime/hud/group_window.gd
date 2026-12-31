@@ -39,6 +39,7 @@ var _queued: bool = false
 var _target_rows: VBoxContainer = null
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "GroupWindow"
 	visible = false
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
@@ -49,7 +50,7 @@ func _init() -> void:
 	title = shell.title_label
 	refresh_button = shell.refresh_button
 	close_button = shell.close_button
-	shell.set_refresh_state("Rebuild group list", true, false, true)
+	shell.set_refresh_state("Rebuild group list", true, true)
 	shell.refresh_requested.connect(refresh)
 	shell.close_requested.connect(close)
 	shell.reset_position_requested.connect(_on_reset_position)
@@ -80,18 +81,6 @@ func _init() -> void:
 
 	rows = members_rows
 	shell.set_body_single(members_scroll)
-
-func _exit_tree() -> void:
-	for scroll_pane: ScrollContainer in [members_scroll, layout_scroll]:
-		if is_instance_valid(scroll_pane) and scroll_pane.get_parent() == null:
-			scroll_pane.free()
-	view = null
-	region = Callable()
-	frames_shown = Callable()
-	set_frames_shown = Callable()
-	put_cards_back = Callable()
-	greeting = Callable()
-	introduce = Callable()
 
 func _on_reset_position() -> void:
 	WindowFrame.forget(self)

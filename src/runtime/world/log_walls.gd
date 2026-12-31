@@ -60,7 +60,7 @@ static func casings(line: Vector3, seat: Vector3, spans: Array, window: Dictiona
 	return found
 
 static func log_wall(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue, edge: String, finishes: Dictionary,
-		seats: Array[Vector3], line: Vector3, tile: Vector4i, spans: Array, window: Dictionary, headers: Array[AABB]) -> Array:
+		seats: Array[Vector3], line: Vector3, tile: Vector4i, spans: Array, window: Dictionary, headers: Array[AABB], cuts: HouseKitParts.Cuts) -> Array:
 	var faces: Array = []
 	for face: Array in SidePieces.sides_of(edge):
 		var room := str(face[0])
@@ -96,7 +96,7 @@ static func log_wall(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue
 			var axis := 2 if side % 2 == 0 else 0
 			var width := TypedRead.num(window, "width", TypedRead.num(span, "to") - TypedRead.num(span, "from"))
 			rows = clear_of_way(rows, (line - shift)[axis], axis, width, TypedRead.num(window, "height", seats[0].y))
-		HouseKitCrown.stand_frame(holder, finish, rows, centre)
+		HouseKitCrown.stand_frame(holder, finish, rows, centre, cuts)
 	var kept := TypedRead.arr(TypedRead.dict(finishes, str(faces[0][0])), "framing")
 	var halved: Array = ["halved"] if seats.size() > 1 and faces.size() > 1 else []
 	return kept + ["planned"] + (["recessed"] if near > 0.0 else []) + (["behind"] if far > 0.0 else []) + halved

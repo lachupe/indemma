@@ -12,6 +12,8 @@ var kept_from := Callable()
 var revealed_since := Callable()
 var house_approaches := HouseApproaches.new()
 
+var _basis: Array = []
+
 var planned_keys: Dictionary[String, String] = {}
 var planned_clusters: Dictionary[String, Dictionary] = {}
 
@@ -75,6 +77,16 @@ func planned(map_data: MapCatalogue, plans: Dictionary) -> Dictionary:
 		register_tower_rooms(map_data)
 	return candidates
 
+func stands_on(map_data: MapCatalogue) -> bool:
+	return map_data != null and HouseApproaches.same_basis(_basis, basis_of(map_data))
+
+static func basis_of(map_data: MapCatalogue) -> Array:
+	var layout := map_data.layout
+	if layout == null:
+		return [map_data]
+	return [map_data, layout, layout.version, layout.places.version, layout.elevation_version, layout.surface_version, layout.buildings,
+		WayRecords.sides(map_data), BakedEdges.of(map_data) if BakedEdges.stands(map_data) else null, in_use(map_data)]
+
 func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Callable(), street_kept := Callable(), reveals := Callable()) -> void:
 	if street_kept.is_valid():
 		kept_from = street_kept
@@ -94,6 +106,7 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 			map_data.layout.ground.building_sockets = plans_in_use["sockets"]
 			house_approaches = HouseApproaches.new()
 			renew_approaches()
+	_basis = basis_of(map_data) if map_data != null else []
 
 static func crown_groups() -> Dictionary:
 	var doc: Dictionary = JsonFile.fixed(CROWNS_PATH)

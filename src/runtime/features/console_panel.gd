@@ -14,7 +14,7 @@ signal link_clicked(kind: String, payload: String)
 
 const VISIBLE_LINES: int = 3
 const SCROLLBACK_LINES: int = 1000
-const HISTORY_LINES: int = 100
+const HISTORY_LINES: int = 500
 const HISTORY_FILE: String = "user://command-history.json"
 const FONT_SIZE: int = 12
 const TEXT_SIZE: int = 11
@@ -105,8 +105,10 @@ var _recall_tab: String = ""
 var _recall_at: int = 0
 var _typed: String = ""
 var _render_queued: bool = false
+var _written_in: int = -1
 var _history_dirty: bool = false
 var _history_save_queued: bool = false
+var search: ReverseSearch = ReverseSearch.attach(input, func() -> PackedStringArray: return history_of(history_tab()), "Search sent lines")
 
 func _init() -> void:
 	add_to_group(QuitExit.LEAVERS)
@@ -395,6 +397,7 @@ func _back_to_input() -> void:
 	input.deselect_on_focus_loss_enabled = true
 
 func propose(text: String) -> void:
+	search.cancel()
 	input.text = text
 	focus_input()
 	input.caret_column = text.length()
@@ -426,11 +429,16 @@ func edit_command(action: String) -> void:
 			if not input.is_editing():
 				return
 			match action:
-				"earlier": recall(-1)
-				"later": recall(1)
+				"earlier":
+					if not search.step(1) and (recalling() or not search.start_matching()):
+						recall(-1)
+				"later":
+					if not search.step(-1):
+						recall(1)
 				"clear": input.clear()
 				"word": delete_word_before_caret()
 				"backspace": backspace()
+			search.refresh()
 
 func backspace() -> void:
 	if input.has_selection():
@@ -657,18 +665,12 @@ func write_viewed(title: String, text: String) -> void:
 		_main.trim(scrollback_lines)
 		if channel == "main":
 			queue_render()
-	var note: String = "· viewed: %s (whole in the Transcript)" % title
+	var note: String = VIEWED_PREFIX + title + VIEWED_SUFFIX
 	write_log_note(note, "", {"plain": note, "text": note, "local": true, "route": "log", "source": "viewer", "tags": ["client"]})
 
 func write_reply(text: String, color: String = "", bold: bool = false) -> void:
 	write_notice(text, color)
 	write_log_note(text, color, {"plain": text, "text": text, "local": true, "route": "log", "source": "client command",
-		"tags": ["client"]}, bold)
-
-func write_status(words: String, color: String = "", bold: bool = false) -> void:
-	if words.is_empty():
-		return
-	write_log_note(words, color, {"plain": words, "text": words, "local": true, "route": "log", "source": "status",
 		"tags": ["client"]}, bold)
 
 func dim_line(text: String, color: String = "") -> String:
@@ -899,7 +901,7 @@ func _line_index_at(tab: String, point: Vector2, on: RichTextLabel = null) -> in
 	var store: ConsoleLines = _store[tab]
 	var lines: int = store.size()
 	var counts: PackedInt32Array = view.paragraphs
-	var first: int = 0
+	var first: int = view.from - store.dropped
 	if label == live and tab == channel:
 		first = _live_first
 		counts = PackedInt32Array()
@@ -983,10 +985,15 @@ static func strip_bbcode(bbcode: String) -> String:
 
 const NEWS_TITLE: String = "News of Arda"
 const VIEWED_PREFIX: String = "· viewed: "
+const VIEWED_SUFFIX: String = " (whole in the Transcript)"
 const FAQ_TITLE: String = "FAQ"
 const JUSTICE_TITLE: String = "Justice"
 const SPEAKER_MARK: String = "*"
 const MAX_SPEAKER_LENGTH: int = 20
+
+static func viewed_target(line: String) -> String:
+	var page_title: String = line.get_slice(VIEWED_PREFIX, 1).trim_suffix(VIEWED_SUFFIX).replace("]", "")
+	return "viewed:" + page_title
 
 static func linkify_bbcode(bbcode: String) -> String:
 	var has_justice: bool = JUSTICE_TITLE in bbcode
@@ -1060,7 +1067,8 @@ static func _linkify_segment(seg: String, board_context: bool) -> String:
 		elif ch == VIEWED_PREFIX[0] and seg.substr(i, VIEWED_PREFIX.length()) == VIEWED_PREFIX:
 			var nl: int = seg.find("\n", i)
 			i = n if nl < 0 else nl
-			link = "[url=reader:viewed]%s[/url]" % seg.substr(start, i - start)
+			var line: String = seg.substr(start, i - start)
+			link = "[url=reader:%s]%s[/url]" % [viewed_target(line), line]
 		elif ch == FAQ_TITLE[0] and seg.substr(i, FAQ_TITLE.length()) == FAQ_TITLE and _whole_word_at(seg, i, FAQ_TITLE.length()):
 			link = "[url=reader:faq]FAQ[/url]"
 			i += FAQ_TITLE.length()
@@ -1226,7 +1234,35 @@ func paragraph_times(label: RichTextLabel, first: int, count: int) -> PackedFloa
 		out[paragraph - first] = _pending_time
 	return out
 
+func overdue_lines() -> int:
+	var view: TabView = _views[channel]
+	return maxi(_store[channel].dropped - view.from, 0) if view.written else 0
+
+func leave_behind(_delta: float) -> bool:
+	if not _render_queued and _written_in != Engine.get_process_frames() and not is_selecting():
+		drop_oldest()
+	return overdue_lines() > 0
+
+func is_selecting() -> bool:
+	return _views[channel].label.get_selection_from() >= 0 or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+func drop_oldest() -> void:
+	var view: TabView = _views[channel]
+	if overdue_lines() == 0:
+		return
+	if view.paragraphs[0] != 1:
+		view.written = false
+		render()
+		return
+	view.label.remove_paragraph(0, true)
+	view.paragraphs.remove_at(0)
+	view.total -= 1
+	view.from += 1
+	view.edited = true
+	gutter.redraw()
+
 func queue_render() -> void:
+	_written_in = Engine.get_process_frames()
 	if _render_queued:
 		return
 	_render_queued = true
@@ -1245,6 +1281,8 @@ func render() -> void:
 	var view: TabView = _views[channel]
 	if not render_new(view):
 		render_all(view)
+	if overdue_lines() > 0:
+		inputs.animate(leave_behind)
 
 func render_all(view: TabView) -> void:
 	var lines: PackedStringArray = lines_of(channel)
@@ -1282,13 +1320,9 @@ func render_new(view: TabView) -> bool:
 	var open: bool = not view.pending.is_empty()
 	var keep: bool = drop < scrollback_lines and label.get_selection_from() >= 0
 	if not view.written or shown <= 0 or shown != view.paragraphs.size() or drop < 0 or add < 0 \
-			or drop >= shown or (not keep and drop + add > scrollback_lines / 2):
+			or drop >= shown or (not keep and (drop > ConsoleLines.SPARE or add > scrollback_lines / 2)):
 		return false
-	var paragraphs: int = view.total + (1 if open else 0)
-	var dropped_paragraphs: int = 0
-	for index: int in drop:
-		dropped_paragraphs += view.paragraphs[index]
-	if label.get_paragraph_count() != paragraphs or (not keep and dropped_paragraphs != drop):
+	if label.get_paragraph_count() != view.total + (1 if open else 0):
 		return false
 	if open:
 		var continued: String = store.line_at(view.to - first) if add > 0 else pending
@@ -1321,14 +1355,6 @@ func render_new(view: TabView) -> bool:
 	if not text.is_empty():
 		label.append_text(EmoteMarks.pictured(text, line_height()))
 		view.edited = true
-	if drop > 0 and not keep:
-		label.deselect()
-		for _index: int in dropped_paragraphs:
-			label.remove_paragraph(0, true)
-		view.paragraphs = view.paragraphs.slice(drop)
-		view.total -= dropped_paragraphs
-		view.from = first
-		view.edited = true
 	view.to = last
 	view.pending = pending
 	refresh_live()
@@ -1338,7 +1364,10 @@ func render_new(view: TabView) -> bool:
 func show_channel(tab: String) -> void:
 	if not tab in CHANNELS:
 		return
+	var before: String = history_tab()
 	channel = tab
+	if history_tab() != before:
+		search.cancel()
 	if tabs.current_tab != CHANNELS.find(tab):
 		tabs.current_tab = CHANNELS.find(tab)
 	mark_unread(tab, false)
@@ -1392,6 +1421,8 @@ func set_side_note(text: String) -> void:
 	set_side_status(_side_text)
 
 func set_secret(on: bool) -> void:
+	if on:
+		search.cancel()
 	if input.secret and not on:
 		input.text = ""
 	input.secret = on

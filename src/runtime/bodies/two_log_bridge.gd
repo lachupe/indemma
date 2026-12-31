@@ -24,12 +24,13 @@ static func build(view: RoomObjectView) -> void:
 			band.rotation.x = PI / 2
 		for z: float in [-2.0 * TWO_LOG_RADIUS + 0.01, 2.0 * TWO_LOG_RADIUS - 0.01]:
 			view.cylinder(Vector3(x, -TWO_LOG_RADIUS + 0.02, z), 0.04, 2.0 * TWO_LOG_RADIUS - 0.1, hemp)
-	KitLoad.late(BARK_MODEL, func(real: Resource) -> void:
+	KitLoad.late_for(view, BARK_MODEL, func(_held: RoomObjectView, real: Resource) -> void:
 		var bark: Material = bark_of(real as PackedScene)
 		if bark == null:
 			return
-		for log: MeshInstance3D in logs:
-			if is_instance_valid(log):
+		for each: Variant in logs:
+			if is_instance_valid(each):
+				var log: MeshInstance3D = each
 				log.material_override = bark)
 
 const BARK_MODEL: String = "res://assets/props/meshy-models-1121/Log_Fallen_Small.glb"

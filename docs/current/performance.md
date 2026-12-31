@@ -50,7 +50,8 @@ The side pieces are filled from `side_chunks.bin` in waves (`SideFill`, FIX.1190
 each chosen afresh from where the body is then. A wave's tiles draw as soon as it is made, so a frame entered while
 the fill runs (an instance) gets its walls after at most the wave under way, never after the whole map. The tiles
 under the body's room are uploaded at once, outside the stream slice, as the body's own room is built at once; the
-rest follow in the slice. A changed distance dial fills again over the tiles shown, each tile replaced when its
+rest follow in the slice. A visit or a find leaves the tiles standing and builds again only the walls it changes
+(`SideDraw.renew`, PERF.205), under the body at once, elsewhere wall by wall in the slice. A changed distance dial fills again over the tiles shown, each tile replaced when its
 wave is made.
 
 Grass and other ground cover now report demand separately as `grass.settle` and
@@ -95,7 +96,8 @@ Ceilings per frame in order of precedence (ADRs 0463 and 0601)
 | Other quiet stationary play | 15 ms |
 
 Activity holds for 400 ms and danger for 1.5 s. Recovery adds up to 1 ms per 100 ms of
-elapsed time, at most 1 ms in a single frame. Quiet play uses the selected frame period.
+elapsed time, at most 1 ms in a single frame. Quiet play uses the selected frame period. Play is known to be quiet
+once MUME gave the player's vitals and the list of who is in this room, also an empty one (PERF.311).
 While visible scenery is missing (`MapWindow.scene_waiting()`: rooms, side tiles, ceilings, roofs)
 a quiet frame lasts up to 33 ms, about 30 a second, and what it has left goes to the scene; the rate
 returns once nothing is missing. A lower cap the player chose stays. A quiet frame that misses its own
@@ -124,6 +126,9 @@ With View → Frame times on, hover or click the FPS field for the last complete
 the two delays. An em dash means no sample. The slow-frame number takes the warning colour when a peak exceeds
 DelayMeter's 33 ms target or a frame exceeds 100 ms.
 
+A frame that drew MUME's text early (ADR 0611) says `early_ms` in its line of `user://logs/frames.jsonl`: from the frame's start to that
+picture. What drawing it cost is its `picture.early` scope.
+
 The rotating local log at `user://logs/frames.jsonl` includes `play: true` records while online
 or receiving packages. Read `span_us` for elapsed time, which can run long during a stall.
 `at_us` uses the client's monotonic clock. Long frames also include `play_state` at frame close.
@@ -131,9 +136,10 @@ These records contain counts, state flags and timings. They omit commands and ou
 
 | Field | What the interval measures |
 |---|---|
-| `send_us` | Worst matched input event to link handoff. Time before Godot handles the key and network transit are outside this figure. `unmatched` counts sends too far from the last input to match. |
-| `show_us` | Worst output to frame draw, including packages held over. The embedded core timestamps its read. The WebSocket path starts at delivery after polling, so stutters before that need the poll gap. |
-| `text_us` | First nonempty terminal output signal in a frame to post-draw, worst in the interval. This measures a draw opportunity. Text may be filtered, buffered or off screen. |
+| `send_us` | Button to wire, worst: from the last time the game looked for input before the press to MUME's bytes written to the socket. Godot gives a press no time stamp, so this is the most it can have been. On the WebSocket it ends as the frame is handed to the socket. `unmatched` counts sends too far from the last input to match. |
+| `handle_us` | The part of `send_us` from the game seeing the press to the command handed to the link. |
+| `show_us` | MUME's bytes to screen, worst: from the link thread's read of the socket to the frame drawn with them, including packages held over. The WebSocket path starts at delivery after polling, so stutters before that need the poll gap. The display's own refresh comes on top. |
+| `text_us`, `room_us` | The same from the read that brought the first text, and the first position, of a frame. This measures a draw opportunity. Text may be filtered or off screen. |
 | `poll_gap_us` | Longest gap between main thread link polls. This includes the normal frame period. |
 | `packages`, `output_chars`, `backlogs` | Packages entering decode, terminal characters and reports of more packages waiting. Divide by the actual span for rates. |
 | `wait_frames`, `wait_queue` | Longest continuous wait for a positive offer among participating queues and the queue name. Counts frames since a denial. |

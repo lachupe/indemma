@@ -9,6 +9,7 @@ const FAR_TREE: float = 34.0
 const OUTER: int = 1
 const INNER: int = 2
 const GATE_KIND: String = "a"
+const LEAVES_CLEARED: Array[String] = ["mallorn-crown", "mallorn-sprays"]
 const GATE_FORMS: Array[Array] = [["gate-frame", false], ["gate-landing", false], ["gate-far", true]]
 const GATE_BOX := AABB(Vector3(-34.0, -8.0, -34.0), Vector3(68.0, 15.0, 68.0))
 
@@ -26,6 +27,8 @@ class Batch:
 	var until: float = 0.0
 	var shadow: bool = true
 	var largest: float = 1.0
+	var clear: Array[AABB] = []
+	var stood := Transform3D.IDENTITY
 
 	func count() -> int:
 		return floori(poses.size() / (16.0 if custom else 12.0))
@@ -224,7 +227,12 @@ static func trees(said: Dictionary, out: Array[RefCounted]) -> void:
 			one.from = form[2]
 			one.until = form[3]
 			one.middle = Vector3(spot.x, -0.1, spot.y)
-			one.add(standing(Vector3.ZERO, 0.0 if str(form[0]).begins_with("bole-far") else TypedRead.num(row, "turn"), TypedRead.num(row, "size") * (TypedRead.num_of(form[4]) if form.size() > 4 else 1.0)))
+			var turned: float = 0.0 if str(form[0]).begins_with("bole-far") else TypedRead.num(row, "turn")
+			var pose := standing(Vector3.ZERO, turned, TypedRead.num(row, "size") * (TypedRead.num_of(form[4]) if form.size() > 4 else 1.0))
+			one.add(pose)
+			if row.has("clear") and str(form[0]) in LEAVES_CLEARED:
+				one.stood = Transform3D(pose.basis, one.middle)
+				one.clear = boxes(TypedRead.arr(row, "clear"))
 			out.append(one)
 		if winding:
 			var steps := Batch.new()
@@ -250,6 +258,84 @@ static func trees(said: Dictionary, out: Array[RefCounted]) -> void:
 				held[cell] = one
 				out.append(one)
 			held[cell].add(standing(at - held[cell].middle, TypedRead.num_of(row[3]), TypedRead.num_of(row[4])))
+
+
+static func boxes(rows: Array) -> Array[AABB]:
+	var out: Array[AABB] = []
+	for value: Variant in rows:
+		var row: Array = value
+		var low := Vector3(TypedRead.num_of(row[0]), TypedRead.num_of(row[1]), TypedRead.num_of(row[2]))
+		out.append(AABB(low, Vector3(TypedRead.num_of(row[3]), TypedRead.num_of(row[4]), TypedRead.num_of(row[5])) - low))
+	return out
+
+
+static func surfaces_of(mesh: Mesh) -> Array[Array]:
+	var out: Array[Array] = []
+	for surface_at: int in mesh.get_surface_count():
+		out.append(GpuReadback.arrays(mesh, surface_at).duplicate())
+	return out
+
+
+static func kept_of(surfaces: Array[Array], stood: Transform3D, keep_out: Array[AABB]) -> Array[PackedInt32Array]:
+	var out: Array[PackedInt32Array] = []
+	for arrays: Array in surfaces:
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		out.append(kept_leaves(points, order, stood, keep_out))
+	return out
+
+
+static func thinned(mesh: Mesh, surfaces: Array[Array], kept: Array[PackedInt32Array]) -> ArrayMesh:
+	var made := ArrayMesh.new()
+	for surface_at: int in surfaces.size():
+		var arrays: Array = surfaces[surface_at]
+		arrays[Mesh.ARRAY_INDEX] = kept[surface_at]
+		var packed: int = (mesh as ArrayMesh).surface_get_format(surface_at) & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES if mesh is ArrayMesh else 0
+		GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, packed)
+		made.surface_set_material(made.get_surface_count() - 1, mesh.surface_get_material(surface_at))
+	return made
+
+
+static func cleared(mesh: Mesh, stood: Transform3D, keep_out: Array[AABB]) -> ArrayMesh:
+	var surfaces := surfaces_of(mesh)
+	return thinned(mesh, surfaces, kept_of(surfaces, stood, keep_out))
+
+
+static func kept_leaves(points: PackedVector3Array, order: PackedInt32Array, stood: Transform3D, keep_out: Array[AABB]) -> PackedInt32Array:
+	var seen: Dictionary[Vector3i, int] = {}
+	var joined := PackedInt32Array()
+	joined.resize(points.size())
+	for i: int in points.size():
+		var key := Vector3i((points[i] * 1000.0).round())
+		if not seen.has(key):
+			seen[key] = i
+		joined[i] = seen[key]
+	var parent := PackedInt32Array(range(points.size()))
+	for i: int in range(0, order.size(), 3):
+		var first: int = root_of(parent, joined[order[i]])
+		for k: int in [1, 2]:
+			parent[root_of(parent, joined[order[i + k]])] = first
+	var dropped: Dictionary[int, bool] = {}
+	for i: int in range(0, order.size(), 3):
+		var a := stood * points[order[i]]
+		var b := stood * points[order[i + 1]]
+		var c := stood * points[order[i + 2]]
+		var low := a.min(b).min(c)
+		var high := a.max(b).max(c)
+		for box: AABB in keep_out:
+			if high.x >= box.position.x and high.y >= box.position.y and high.z >= box.position.z and low.x <= box.end.x and low.y <= box.end.y and low.z <= box.end.z:
+				dropped[root_of(parent, joined[order[i]])] = true
+	var out := PackedInt32Array()
+	for i: int in range(0, order.size(), 3):
+		if not dropped.has(root_of(parent, joined[order[i]])):
+			out.append_array([order[i], order[i + 1], order[i + 2]])
+	return out
+
+
+static func root_of(parent: PackedInt32Array, at: int) -> int:
+	while parent[at] != at:
+		at = parent[at]
+	return at
 
 
 static func scattered(group: Dictionary, high: float, by_cell: bool, out: Array[RefCounted]) -> void:

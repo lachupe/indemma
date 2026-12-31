@@ -4,7 +4,26 @@ extends RefCounted
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
 static func work_of(known: Dictionary) -> Callable:
-	return make_all.bind(known["holes"], known["look"], int(known["seed"]), known.get("land", {}))
+	var holes: Array[Dictionary] = known["holes"]
+	var land := TypedRead.dict(known, "land")
+	return make_all.bind(holes, known["look"], int(known["seed"]), land, InstanceSurround.land_made(land_key(holes, land)))
+
+static func voids_of(holes: Array[Dictionary], land: Dictionary) -> Array[Rect2]:
+	var voids: Array[Rect2] = []
+	for hole: Dictionary in holes:
+		if bool(hole.get("void", false)):
+			voids.append(hole["rect"] as Rect2)
+	voids.append_array(land.get("wells", [] as Array[Rect2]))
+	return voids
+
+static func land_key(holes: Array[Dictionary], land: Dictionary) -> String:
+	if land.is_empty():
+		return ""
+	var file: FrameLandFile = land["file"]
+	return "%s|%d|%s|%d|%d" % [land.get("key", ""), file.get_instance_id(), land["grounds"], voids_of(holes, land).hash(), TypedRead.dict(land, "reaches").hash()]
+
+static func shelled(file: FrameLandFile, space: StringName, storey: int) -> bool:
+	return file.loaded and TypedRead.dict(TypedRead.dict(TypedRead.dict(file.header, "shells"), str(space)), "storeys").has(str(storey))
 
 static func land_values(catalogue: MapCatalogue, space: StringName, origin: Vector3i, grounds: Array, storey: int, floors: Array = [],
 		wells: Array[Rect2] = [], overlay: MapOverlay = null) -> Dictionary:
@@ -59,23 +78,19 @@ static func river_reach(river: Dictionary[Rect2, Vector2], rect: Rect2, pace: fl
 			return
 	river[left] = flow
 
-static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land: Dictionary) -> Dictionary:
+static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land: Dictionary, land_kept: Dictionary = {}) -> Dictionary:
 	var made: Dictionary = make(holes, look, seed)
 	if made.is_empty():
 		return made
-	var land_arrays: Dictionary = {}
-	if not land.is_empty():
-		var voids: Array[Rect2] = []
-		for hole: Dictionary in holes:
-			if bool(hole.get("void", false)):
-				voids.append(hole["rect"] as Rect2)
-		voids.append_array(land.get("wells", [] as Array[Rect2]))
-		land_arrays = FrameLand.make(land["file"], StringName(land["frame"]), land["origin"], land["grounds"], int(land["storey"]),
-			land.get("floors", []), voids)
-	var reaches: Dictionary[int, Dictionary] = {}
-	reaches.assign(TypedRead.dict(land, "reaches"))
+	var land_meshes: Dictionary = land_kept
+	if not land.is_empty() and land_meshes.is_empty():
+		var reaches: Dictionary[int, Dictionary] = {}
+		reaches.assign(TypedRead.dict(land, "reaches"))
+		land_meshes = FrameLand.meshes_of(FrameLand.make(land["file"], StringName(land["frame"]), land["origin"], land["grounds"], int(land["storey"]),
+			land.get("floors", []), voids_of(holes, land)), reaches)
+	made["land_key"] = land_key(holes, land)
 	made["meshes"] = {"rock": mesh_of(made["rock_arrays"]), "ground": mesh_of(made["ground_arrays"]),
-		"sea": mesh_of(made.get("sea_arrays", [])), "land": FrameLand.meshes_of(land_arrays, reaches)}
+		"sea": mesh_of(made.get("sea_arrays", [])), "land": land_meshes}
 	return made
 
 static func mesh_of(arrays: Array) -> ArrayMesh:

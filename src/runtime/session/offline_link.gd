@@ -57,9 +57,9 @@ func is_open() -> bool:
 func is_driving() -> bool:
 	return driving
 
-func send_command(text: String) -> bool:
+func send_command(text: String, fields: Dictionary = {}) -> bool:
 	sent.append(text)
-	frames.append([Protocol.MMAPPER_INPUT_COMMAND, {"text": text}])
+	frames.append([Protocol.MMAPPER_INPUT_COMMAND, {"text": text}.merged(fields)])
 	return attached or accepts_while_detached
 
 func send_package(package: String, payload: Variant = null) -> bool:

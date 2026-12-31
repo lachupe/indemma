@@ -220,6 +220,9 @@ Wait for a package with `tools/wait_for.sh package-NAME` (its job record), never
 waits for (R7): `package_status.py` prints `NOW waiting in the landing queue behind X for N min` and `NOW waiting for slots N min`,
 and `wait_for.sh package-NAME` ends with exit 3 (`WAITING: ...`; the package still runs) once either passes `--wake=S` (300 s).
 
+A landing that carries a bake (`data/world/` but `bake_pending.json`) or changes `data/release/` runs the release closure check itself (`tools/release_check.py`): skipped is refused
+(exit 5: run it in a checkout with the store, `tools/store.sh pull`), failed stops (exit 1).
+
 **Exit**: 0 landed, 1 tests failed (or `tools/facts.py check` refused the merge result), 2 lock not taken, 3 merge conflict
 (resolve in the worktree and run again), 4 push refused or main kept moving, 5 usage, state, a worktree that is not ready, a refused gate record, CHANGELOG.md
 edited by the branch or a fresh `data/world` that is not verified and published (`world-pending` 4: no passed release verify stamped it; 0: verified but `data/store.json` does not record it yet), with the hint to publish it (`tools/publish_pending.sh NAME` or `land_package.sh --resume NAME`), never a bare verify, 6 under the disk floor (no landing

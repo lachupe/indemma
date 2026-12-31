@@ -64,16 +64,9 @@ static func remember(name: String, role: String) -> void:
 ## The role of the known name that starts earliest among `words`, the longest where two start
 ## together, or "".
 static func known_role(words: PackedStringArray) -> String:
-	var best: String = ""
-	var best_start: int = 1 << 30
-	var best_length: int = 0
-	for phrase: String in known_roles:
-		var wanted: PackedStringArray = phrase.split(" ", false)
-		var start: int = RoomSpots.phrase_at(words, wanted)
-		if start < 0:
-			continue
-		if start < best_start or (start == best_start and wanted.size() > best_length):
-			best = str(known_roles[phrase])
-			best_start = start
-			best_length = wanted.size()
-	return best
+	for start: int in range(words.size()):
+		for end: int in range(words.size(), start, -1):
+			var role: String = str(known_roles.get(" ".join(words.slice(start, end)), ""))
+			if not role.is_empty():
+				return role
+	return ""

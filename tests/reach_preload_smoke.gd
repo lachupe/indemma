@@ -853,7 +853,7 @@ func crossing() -> void:
 		"at the gate the rooms of Fornost within %d steps stand, hidden, in the cache: %d of %d, the room inside the gate among them" % [
 		ReachPreload.CROSS_STEPS, behind, near])
 	var surround: InstanceSurround = window.surround
-	var town_key: String = InstanceSurround.key_of(catalogue, window, host(), layout.storey_of(inside))
+	var town_key: String = InstanceSurround.key_of(catalogue, window, host(), layout.storey_of(inside), inside)
 	await await_until(func() -> bool: return not surround._jobs.busy(InstanceSurround.AHEAD_OWNER), 60.0, "the surround made ahead")
 	var gathered: Dictionary = surround._gathered.get(town_key, {})
 	check(not gathered.is_empty() and InstanceSurround._made.has(str((gathered.get("job", {}) as Dictionary).get("cache", ""))),

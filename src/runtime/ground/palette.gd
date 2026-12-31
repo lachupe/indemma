@@ -95,7 +95,6 @@ const DETAIL_SLATE: int = 4
 ## The others lay their courses up a face's height, and a deck is level: "Why is this bridge full white, as if
 ## lacking texture?"
 const DETAIL_PAVING: int = 5
-const DETAIL_PLASTER: int = 6
 const DETAIL_TIMBER: int = 7
 const DETAIL_MASONRY: int = 8
 const DETAIL_ASHLAR: int = 9

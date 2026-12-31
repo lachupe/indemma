@@ -131,6 +131,7 @@ func check_flow() -> void:
 	later.free()
 
 	check_held(folder)
+	check_quit(folder)
 
 	share.batch = share.outbox()
 	share.took_records(200, {"accepted": [first, second, third, fourth], "duplicate": [],
@@ -153,6 +154,48 @@ func check_flow() -> void:
 		for name: String in DirAccess.get_files_at(path):
 			DirAccess.remove_absolute(path.path_join(name))
 		DirAccess.remove_absolute(path)
+
+func check_quit(base: String) -> void:
+	var folder: String = base + "-quit"
+	var share := FindsShare.new()
+	share.root = folder
+	share.load_config()
+	share.grab = func() -> Image: return gradient(320, 180)
+	var held: Dictionary = request("a".repeat(32))
+	held["description"] = "held one"
+	share.queue_request(held)
+	share.free()
+	IoQueue.flush_shared()
+	var later := FindsShare.new()
+	later.root = folder
+	later.grab = func() -> Image: return gradient(320, 180)
+	later.load_config()
+	later.load_waiting()
+	later.set_shares(DataProgramDialog.all_of(true))
+	var asked: Dictionary = request("b".repeat(32))
+	asked["description"] = "asked one"
+	later.queue_request(asked)
+	check(later.outbox().is_empty(), "nothing waiting is filed or sent before its answer")
+	later.free()
+	IoQueue.flush_shared()
+	var last := FindsShare.new()
+	last.root = folder
+	last.load_config()
+	last.load_waiting()
+	last.tell_waiting()
+	var told: String = "\n".join(last.said)
+	check(told.contains("#createticket held one") and told.contains("#createticket asked one") and last.outbox().is_empty(),
+		"each ticket a quit left waiting is told with its text, once, and none is filed (%d)" % last.said.size())
+	last.free()
+	IoQueue.flush_shared()
+	var after := FindsShare.new()
+	after.root = folder
+	after.load_waiting()
+	check(after.left.is_empty(), "told tickets are not told again")
+	after.free()
+	for name: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(name))
+	DirAccess.remove_absolute(folder)
 
 func check_held(base: String) -> void:
 	var folder: String = base + "-held"
