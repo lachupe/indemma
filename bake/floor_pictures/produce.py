@@ -69,20 +69,15 @@ def needs_a_picture(p, q):
     return q["deviation"] > LEAST_STEPS
 
 
-_PICTURES = None
-
-
 def limit_threads():
     for name in THREAD_LIMITS:
         os.environ[name] = "1"
 
 
+@code_ran.memo()
 def pictures():
-    global _PICTURES
-    if _PICTURES is None:
-        limit_threads()
-        _PICTURES = room.Pictures()
-    return _PICTURES
+    limit_threads()
+    return room.Pictures()
 
 
 def draw(task):

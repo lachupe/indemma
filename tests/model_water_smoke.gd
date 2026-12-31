@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 const ModelWater = preload("res://src/runtime/render/model_water.gd")
 const FALL: Dictionary = {"pools": [[0.5, 2.0], [1.5, 1.0]], "falls": [[1.6, 1.1, 0.5, 1.4, 8, 0.1]]}
+const SWIRL: Dictionary[String, Array] = {"swirls": [[0.1, 0.6, -2.3, 0.15, 0.96, 3, 0.05]]}
 
 func run() -> void:
 	var model := MeshInstance3D.new()
@@ -35,7 +36,43 @@ func run() -> void:
 	check(mirror.get_shader_parameter(&"wave_gain") == Vector2.ZERO, "still water lies flat, without a ripple to break the sky in it")
 	check(running.get_shader_parameter(&"stillness") == null, "running water keeps its look")
 	still.free()
+	var shaft := MeshInstance3D.new()
+	ModelWater.fill(shaft, "smoke_shaft", SWIRL)
+	check(shaft.get_child_count() == 1, "a shaft without pools or falls has its winding water alone")
+	var winding := shaft.get_child(0) as MeshInstance3D
+	check((winding.material_override as ShaderMaterial).shader == ModelWater.FALL_SHADER, "the winding water runs like the falling water")
+	var reach := winding.mesh.get_aabb()
+	check(is_equal_approx(reach.position.y, -2.3) and is_equal_approx(reach.end.y, 0.1), "it runs from its top to its foot")
+	check(reach.end.x <= 0.601 and reach.position.x >= -0.601 and reach.end.z <= 0.601 and reach.position.z >= -0.601, "inside the shaft")
+	check(turned_to_the_eye(winding.mesh), "each winding strand is a line with a width of its own")
+	check(winds_down(winding.mesh), "it winds round one way, always down, inwards and quicker towards the foot")
+	shaft.free()
 	end_test()
+
+func winds_down(mesh: Mesh) -> bool:
+	var surface := mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+	var ways: PackedVector3Array = surface[Mesh.ARRAY_NORMAL]
+	var spots: PackedVector2Array = surface[Mesh.ARRAY_TEX_UV]
+	var strands := 0
+	var first := 0.0
+	var pace := 0.0
+	for at: int in range(0, points.size() - 2, 2):
+		if spots[at + 2].y < spots[at].y:
+			strands += 1
+			if pace < first * 1.5:
+				return false
+			first = 0.0
+			continue
+		var step := points[at + 2] - points[at]
+		pace = step.length()
+		if first == 0.0:
+			first = pace
+		var here := Vector2(points[at].x, points[at].z)
+		var there := Vector2(points[at + 2].x, points[at + 2].z)
+		if step.y >= 0.0 or there.length() >= here.length() or here.cross(there) >= 0.0 or ways[at].dot(step) < pace * 0.8:
+			return false
+	return strands == 2 and pace > first * 1.5
 
 func turned_to_the_eye(mesh: Mesh) -> bool:
 	var surface: Array = mesh.surface_get_arrays(0)

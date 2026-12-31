@@ -118,7 +118,7 @@ class GameMapping(unittest.TestCase):
 
 class UnderRoom(unittest.TestCase):
     """Rule: the land under a room is never above the room's floor minus UNDER_ROOM (as the client draws it), save under a room of a higher storey
-    that stands on it; the open spread past a room sinks the way the room's own points do; an underground room's column is rock."""
+    that stands on it; the open spread past a room sinks the way the room's own points do; the column of an underground room on the land's storey is rock."""
 
     def drawn(self, land):
         return land.height - np.where(land.kind == fl.ROOM, UNDER_ROOM, 0.0)
@@ -146,12 +146,30 @@ class UnderRoom(unittest.TestCase):
         self.assertFalse(np.any((land.kind == fl.OPEN) & (np.abs(land.height) < 1e-3)), "open ground coplanar with a room's floor")
 
     def test_an_underground_room_alone_in_its_column_is_rock(self):
-        rows = {"1": row(0, 0, 0), "2": row(0, 0, 1), "3": row(3, 0, -1, sky="underground", terrain="CAVERN")}
+        rows = {"1": row(0, 0, 0), "2": row(0, 0, 1), "3": row(3, 0, 0, sky="underground", terrain="CAVERN")}
         land = fl.make(rows)
         self.assertTrue(np.all(land.kind[mask(land, rows["3"])] == fl.ROCK))
 
 
 class WalkedRoof(unittest.TestCase):
+
+    def test_a_tunnel_under_the_lands_storey_leaves_the_column_open(self):
+        for storey, want in ((-1, fl.OPEN), (0, fl.ROCK)):
+            rows = {"1": row(0, 0, 0), "2": row(3, 0, storey, sky="underground", terrain="CAVERN")}
+            land = fl.make(rows)
+            self.assertEqual(set(land.kind[mask(land, rows["2"])].tolist()), {want}, "tunnel on storey %d" % storey)
+
+    def test_a_buried_column_opens_only_near_a_room_under_the_sky(self):
+        for cell, want in ((1, fl.OPEN), (8, fl.ROCK)):
+            rows = {"1": row(0, 0, 0), "2": row(cell, 0, -1, sky="underground", terrain="CAVERN")}
+            land = fl.make(rows)
+            self.assertEqual(set(land.kind[mask(land, rows["2"])].tolist()), {want}, "tunnel %d cells out" % cell)
+
+    def test_a_cellar_running_out_from_under_a_room_leaves_both_columns_alone(self):
+        rows = {"1": row(0, 0, 0), "2": row(0, 0, -1, sky="underground", terrain="CAVERN", w=2.0)}
+        land = fl.make(rows)
+        self.assertTrue(np.all(land.kind[mask(land, rows["1"])] == fl.ROOM))
+        self.assertTrue(np.all(land.kind[mask(land, rows["2"]) & ~mask(land, rows["1"])] == fl.OPEN))
 
     def test_no_earth_stands_under_a_walked_roof(self):
         rows = {"1": row(0, 0, 0), "2": row(3, 0, 3)}
@@ -718,7 +736,7 @@ class Rock(unittest.TestCase):
         self.assertTrue(np.all(land.water[mask(land, rows["23"])] == 0))
 
     def test_underground_room_is_left_to_rock(self):
-        rows = {"24": row(0, 0, 0), "25": row(0, 0, 1), "26": row(3, 0, -2, sky="underground", terrain="CAVERN")}
+        rows = {"24": row(0, 0, 0), "25": row(0, 0, 1), "26": row(3, 0, 0, sky="underground", terrain="CAVERN")}
         land = fl.make(rows)
         self.assertTrue(np.all(land.kind[mask(land, rows["26"])] == fl.ROCK))
 

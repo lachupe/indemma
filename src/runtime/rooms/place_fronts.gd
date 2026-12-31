@@ -66,6 +66,8 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue, surface: Node3D, s
 	if look.is_empty():
 		return null
 	var record: Dictionary = icon_record(space_across(catalogue, view.id, side), look)
+	if str(record["icon"]) in OldKit.BUILT_ICONS and not OldKit.front_stands(catalogue, StringName(str(record.get("id", "")))):
+		return null
 	var normal: Vector3 = view.normals[side]
 	var icon := PortalIcon.new()
 	surface.add_child(icon)

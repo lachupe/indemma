@@ -415,6 +415,8 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
   in a patch takes its level from `heights_hand.json`; a dry room's stand there shrinks to the points the patch
   does not hold, and a bridge, a gem's bed and the core of a front stair keep their own plates. A gem's bed that stands on a
   patch needs room to its neighbour's: where the drop to the next bed is steeper than `socket_fit.CUT_GRADE`, its rim is cut as a cliff.
+  A doorway's threshold and a waymark's pad on a patch are laid after it and win: the patch must already lie as they leave it
+  (`tests/test_laid_ground.py` Doorways runs both over every patch before a bake).
 - **Peaks**: the land without a room round a room named as a peak is let down below that room, first on the coarse land (5h, about 1 s),
   then on the mountain's crags (5, about 1 s on every run, over the whole mid grid because a cut crosses the blocks); at most 12 units
   together (`bake/shared/summit_land.py`, MAPEDIT.1159).
@@ -477,6 +479,11 @@ Both pieces belong to the step `planes.land`: a changed code file or table that 
 | a grid moved that no solve reads (paint, water class) | the tile is laid again, not solved |
 | a neighbour failed | the tile sees the land that stood there, and is solved again if that is another one |
 | a tile vanished, a new one, another colour order | the list of the tiles is an input of every tile: all are solved |
+
+**Rim sides.** Where a hand line stands something on a drop's edge (`side_hand.rim_sides()`), the solve holds the room's points from its
+middle to that side's line at its plane, and with no room across the second and third points past the line at the land's own lower level
+(`bake/planes/rim_level.py`, FIX.1455). Each tile records the held points of its own cells and their heights; the stage writes them to
+`planes_faces.json` `rim_level`, and the verify judges those points alone.
 
 A bed that would stand as a needle settles against the ring round it (`bake/shared/land_mask.py`), and such a change could run from point to point. No distance has to be
 trusted for that: `seen` holds the points themselves.

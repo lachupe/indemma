@@ -1,14 +1,14 @@
 """The roof of rock cut by tools: it climbs from the walls in broad planes, here steep and there slow, to an uneven crown of flat faces, large
 and small. The mesh's roof_field() adds rise() to the plain roof, so all that hangs from it or closes under it stands at the same height, and
-blocks.cut() lays the edges of the ceiling along the same faces (Roof). It climbs over the plain roof; only where a room above leaves it no
-rock to climb into does it come down toward the walls instead, by DOWN at most. Rock that is natural, a ceiling smooth by its
+blocks.cut() lays the edges of the ceiling along the same faces (Roof). It climbs over the plain roof; where a room above leaves it no
+rock to climb into (by DOWN at most), and under a height the words give, it comes down toward the walls instead. Rock that is natural, a ceiling smooth by its
 words, a vault and the roof by an opening stay as they were."""
 from __future__ import annotations
 
 import numpy as np
 
 from bake.cave_shell import field as fields
-from bake.cave_shell import relief
+from bake.cave_shell import isles, relief
 from bake.shared.grid import LEVEL_HEIGHT
 from bake.shared.noise import value_noise
 
@@ -18,6 +18,7 @@ SHOULDER_SIZE = 5.5       # units from a steep place to a slow one
 FACE = 0.7                # units between the deepest face of a roof and the farthest out
 HEAD, HEAD_IN = 0.15, 2.8  # the share of FACE at the walls' heads, and units in from them over which it grows to the whole
 DOWN = 0.9                # units a roof with no rock over it comes down at most
+TOLD_DOWN = 0.25          # share of a told height (told_at()) its roof comes down at most
 CLEAR = 2.6               # units it leaves over the floor, where there were so many
 SWELL, SWELL_SIZE = 0.6, 11.0   # units the crown of a wide hall wanders, and from one swell to the next
 SWELL_IN = (3.0, 7.0)     # units in from the walls where the swell begins, and where it is whole
@@ -56,11 +57,18 @@ def shares(f, x, y, depth):
 
 def by_arches(f, x, y):
     """0 where the walls themselves close to an arch over a way from room to room (fields.throats()): a roof climbing there
-    stood as a slit over the arch; and under a vault, a roof of its own (space.Dome). It begins ARCH_NEAR units off them."""
+    stood as a slit over the arch; and under a vault or a hall's one crown, each a roof of its own (space.Dome, isles.crowned()). It begins ARCH_NEAR units off them."""
     boxes = [box for _across, box in f.kept("throats", lambda: fields.throats(f.place, f.storey))]
+    hall = [np.maximum(-isles.within(held.outline, x, y), 0.0) for held in isles.of(f) if held.rise]
     boxes += [dome.box for dome in f.place.domes if dome.storey == f.storey]
-    off = np.min([fields.outline_rect(x, y, *box) for box in boxes], axis=0) if boxes else np.full(len(x), np.inf)
+    off = np.min([np.full(len(x), np.inf), *hall, *(fields.outline_rect(x, y, *box) for box in boxes)], axis=0)
     return np.clip((off - ARCH_NEAR) / ARCH_OVER, 0.0, 1.0)
+
+
+def told_at(f, x, y):
+    """1 where a room's words or a hand give the height of its ceiling (Room.ceiling), 0 elsewhere, blended where two such rooms meet: that is
+    the height of the crown, and the roof comes down from it toward the walls."""
+    return np.clip(relief.depth_at(f, x, y, np.array([1.0 if r.ceiling > 0.0 and not r.unseen else 0.0 for r in f.members]), OWN_OVER), 0.0, 1.0)
 
 
 def climbed(x, y, depth):
@@ -116,10 +124,12 @@ def rise(f, px, py, F, roof, limit):
     on = np.flatnonzero(share > 0.0)
     if len(on):
         x, y, share, plain = x[on], y[on], share[on], roof.ravel()[on]
-        room, down = limit.ravel()[on] - plain, DOWN * share
-        tight = np.flatnonzero(room < share * (CLIMB + SWELL + FACE))
+        most, told = share * (CLIMB + SWELL + FACE), told_at(f, x, y)
+        room = np.minimum(limit.ravel()[on] - plain, most) * (1.0 - told)
+        down = DOWN * share + np.maximum(most - DOWN * share, 0.0) * told
+        tight = np.flatnonzero(room < most)
         if len(tight):
             over = plain[tight] - mesh.heights(f, x[tight], y[tight])[0]
-            down[tight] = np.minimum(down[tight], np.maximum(over - CLEAR, 0.0))
+            down[tight] = np.clip(over - CLEAR, 0.0, np.minimum(down[tight], np.maximum(over * TOLD_DOWN, DOWN * share[tight])))
         out[on] = fitted(Roof(f, x, y).read(x, y, depth[on], share)[1], share, room, down)
     return out.reshape(px.shape)

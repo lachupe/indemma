@@ -321,6 +321,7 @@ var eyes: bool = false
 ## today, and turned floor_turn about the vertical from them (radians, about the rectangle's middle) for a room
 ## whose placement is turned (floor_turn_of()).
 var room_rect := Rect2()
+var walls := Rect2()
 var floor_turn: float = 0.0
 ## Which body each creature gets when a hand has chosen one. Optional: without it, the catalogue
 ## reads the name.
@@ -1215,8 +1216,15 @@ func door_point(id: int, mob: Dictionary) -> Vector3:
 	var towards: Vector3 = stand_point(id, mob) - anchor
 	towards.y = 0.0
 	if towards.length() < 0.01:
-		return anchor + slot_offset(int(slots.get(id, 0)), ENTRY_RADIUS) * room_scale
-	return anchor + towards.normalized() * ENTRY_RADIUS * room_scale
+		return entry_at(slot_offset(int(slots.get(id, 0)), 1.0))
+	return entry_at(towards.normalized())
+
+func entry_at(bearing: Vector3) -> Vector3:
+	var at: Vector3 = anchor + bearing * ENTRY_RADIUS * room_scale
+	if walls.has_area():
+		at.x = clampf(at.x, walls.position.x, walls.end.x)
+		at.z = clampf(at.z, walls.position.y, walls.end.y)
+	return at
 
 func rebuild() -> void:
 	# The player's own mount comes along into the next room, if the next room's Set still has the

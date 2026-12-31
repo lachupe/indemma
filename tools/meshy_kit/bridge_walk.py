@@ -20,6 +20,9 @@ The record, in the model's installed frame and units, its long side `along`:
   under    how far the model hangs under its roadway at the middle: `top` less the lowest point of any triangle whose box comes
            within FIGURE_HALF of the roadway's middle, from the middle of the box (a person on the room below stands there)
   profile  the roadway's height over the bottom of the box at STATIONS stations evenly from end to end (an arch's curve)
+  outer    the model's width across its outer faces at the roadway's height (the mesh cut across at each station from
+           OUTER_BELOW under the roadway to OUTER_ABOVE over it, the median of the stations), never less than `width`;
+           centred on `across` like the roadway: whatever stands beside the deck stands outside half of it
 """
 import argparse, json, os, sys
 
@@ -42,6 +45,8 @@ STEP_DOWN = 0.3
 GAP = 0.25
 MIDDLE_SEARCH = 0.25
 LEVEL = 0.3
+OUTER_BELOW = 0.1
+OUTER_ABOVE = 0.2
 
 
 def triangles_of(path):
@@ -107,6 +112,40 @@ def run_around(row, cs, start):
     return ends[0], ends[1]
 
 
+def outer_width(P, F, along, across, stations, profile):
+    corners = P[F]
+    offsets = corners[:, :, along]
+    found = []
+    for station, height in zip(stations, profile, strict=True):
+        d = offsets - station
+        reached = []
+        for t in np.nonzero((d.min(1) <= 0) & (d.max(1) >= 0))[0]:
+            cut = []
+            for i, j in ((0, 1), (1, 2), (2, 0)):
+                a, b = d[t, i], d[t, j]
+                if a != b and min(a, b) <= 0 <= max(a, b):
+                    cut.append(corners[t, i] + (corners[t, j] - corners[t, i]) * (a / (a - b)))
+            if len(cut) >= 2:
+                reached += _band(cut[0], cut[-1], across, height - OUTER_BELOW, height + OUTER_ABOVE)
+        if reached:
+            found.append((min(reached), max(reached)))
+    if not found:
+        return 0.0
+    low, high = np.median(np.array(found), axis=0)
+    return float(high - low)
+
+
+def _band(start, end, across, low, high):
+    y0, y1 = start[1], end[1]
+    if y0 == y1:
+        return [start[across], end[across]] if low <= y0 <= high else []
+    first, last = sorted(((low - y0) / (y1 - y0), (high - y0) / (y1 - y0)))
+    first, last = max(first, 0.0), min(last, 1.0)
+    if first > last:
+        return []
+    return [start[across] + (end[across] - start[across]) * first, start[across] + (end[across] - start[across]) * last]
+
+
 def measure(path):
     return measure_mesh(*triangles_of(path))
 
@@ -159,6 +198,7 @@ def measure_mesh(P, F):
             'top': round(float(profile[STATIONS // 2] - lo[1]), 3),
             'under': round(float(profile[STATIONS // 2] - low), 3),
             'level': [round(float(x), 3) for x in level],
+            'outer': round(max(outer_width(P, F, along, across, stations, profile), float(np.median(widths))), 3),
             'profile': [round(float(y - lo[1]), 3) for y in profile]}
 
 

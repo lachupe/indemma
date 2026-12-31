@@ -227,7 +227,11 @@ static func stand_built(root: LocalSpaceRoot, shown: Dictionary, front: Dictiona
 	return false
 
 static func hang_leaves(root: LocalSpaceRoot, model: PortalIcon) -> int:
-	return HouseDoor.adopt(root.catalogue, model, TypedRead.text(root.entry, "room"), TypedRead.text(root.entry, "dir"), model.drop_piece)
+	var hung: Callable = HouseDoor.adopt.bind(root.catalogue, model, TypedRead.text(root.entry, "room"), TypedRead.text(root.entry, "dir"), model.drop_piece)
+	if root.lay == null:
+		return hung.call()
+	root.once_laid(hung)
+	return 0
 
 ## Whether the way in `root` draws is a gate of the land's own course (the bake's piece BakedEdges.PIECE_COURSE, FIX.569: a place drawn as a
 ## gate only by the field gate it is entered through): no gate model stands there, the side's fence or hedge hangs the gate (SidePieces), the

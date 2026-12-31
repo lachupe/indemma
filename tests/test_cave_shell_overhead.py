@@ -13,8 +13,10 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import field as F
 from bake.cave_shell import joins as J
-from bake.cave_shell import mesh, overhead
+from bake.cave_shell import mesh, overhead, secrets, space
 from bake.cave_shell import rooms as R
+from bake.cave_shell import step as S
+from bake.cave_shell import ways as shell_ways
 from bake.cave_shell.distinct import distinct
 from bake.cave_shell.field import StoreyField
 from bake.tiles import pack
@@ -449,9 +451,9 @@ class Corners(unittest.TestCase):
             way(p, 1, "north", 3)
             f = StoreyField(p, 0)
             faces = {name: facing(part) for name, part in mesh.build(f).items()}
-            for step, side, hall, ways in F.closing_rows(f.place, 0):
+            for step, side, hall, met in F.closing_rows(f.place, 0):
                 line = J.Side(side, step)
-                ground, _holes, crossed = F.hollows(f, side, step, ways)
+                ground, _holes, crossed = F.hollows(f, side, step, met)
                 for along in np.arange(0.1, line.length, 0.2):
                     if any(ground[i] - 0.6 <= along <= ground[j - 1] + 0.6 for i, j in crossed):
                         continue
@@ -474,9 +476,9 @@ class Vaults(unittest.TestCase):
             way(p, 1, "north", 2)
             f = StoreyField(p, 0)
             faces = {name: facing(part) for name, part in mesh.build(f).items()}
-            for step, side, _hall, ways in F.closing_rows(f.place, 0):
+            for step, side, _hall, met in F.closing_rows(f.place, 0):
                 line = J.Side(side, step)
-                for way_at in ways:
+                for way_at in met:
                     for along in np.linspace(way_at - 1.0, way_at + 1.0, 9):
                         roof = float(mesh.lintel_at(f, *line.at(np.array([along]), 0.5), mesh.SEED)[0])
                         for height, deep in itertools.product(np.arange(floor + mesh.BUILT_CEILING + 0.2, roof - 0.2, 0.3), (2.0, 4.0)):
@@ -490,6 +492,44 @@ class Vaults(unittest.TestCase):
                                 lost.append(((x, y), floor, round(float(along), 1), round(float(height), 2), deep))
         self.assertGreater(looks, 0)
         self.assertEqual(lost, [])
+
+
+class PatchEdges(unittest.TestCase):
+    def test_a_patch_has_the_tiles_own_ceiling_at_its_edges(self):
+        for x, y in PLACES:
+            p = place([room(1, x, y), built(2, x, y + 1, storey=0)])
+            p.secrets.append(("1", R.STEP["north"], "north", "2"))
+            p.windows = [("1", "north", {"width": 2.8, "height": 10.0, "depth": 0.5, "at": [0.0, 8.0]}, "2")]
+            tiles = StoreyField(p, 0)
+            patched, box, far, _ = secrets.field_with(p, (("1", "north"),), tiles)
+            looked = 0
+            for edge in sorted(set(range(4)) - set(far)):
+                along = 1 - edge % 2
+                run = np.arange(box[along], box[along + 2], 0.25)
+                held = np.full(len(run), box[edge])
+                px, py = (held, run) if edge % 2 == 0 else (run, held)
+                both = (patched(px, py) < 0) & (tiles(px, py) < 0)
+                looked += int(both.sum())
+                if both.any():
+                    step = np.abs(mesh.heights(patched, px[both], py[both])[1] - mesh.heights(tiles, px[both], py[both])[1])
+                    self.assertLess(float(step.max()), 0.05, (x, y, edge))
+            self.assertGreater(looked, 0)
+
+
+class SmokeHoles(unittest.TestCase):
+    def test_a_smoke_hole_beside_a_built_room_has_its_wall_on_that_side(self):
+        for x, y in PLACES:
+            for off in (1.7, 1.4):
+                p = place([room(1, x, y), built(2, x, y + 1, storey=0)])
+                way(p, 1, "north", 2)
+                east, side = 16.0 * x, 16.0 * y + 8.0
+                p.domes = [space.Dome(0, (east - 5.0, side - off - 5.0, east + 5.0, side - off + 5.0), 8.0, 2.8)]
+                parts = S.built_parts(StoreyField(p, 0), p, 0)
+                drawn = {name: part for name, part in parts.items() if name != "sky"}
+                high = float(parts["lid"][0][:, 1].max()) - 1.5
+                for along in np.arange(-1.2, 1.21, 0.3):
+                    eye = np.array([east + along, high, -(side - off)])
+                    self.assertIsNotNone(first_hit(drawn, eye, eye + np.array([0.0, 0.0, -4.0])), (x, y, off, round(float(along), 1)))
 
 
 class Sights(unittest.TestCase):
@@ -548,6 +588,33 @@ class Sights(unittest.TestCase):
             self.assertEqual(R.sights(p), {})
             p = place([room(1, x, y), built(9, x, y, bridge=True)])
             self.assertEqual(R.sights(p), {})
+
+class BesideAndUnderTheBuilt(unittest.TestCase):
+    def test_a_way_down_reaching_a_side_keeps_the_floor_on_it_and_lines_the_shaft_all_round(self):
+        for past in (0.1, 0.3, 0.45):
+            X, Y = np.meshgrid(np.linspace(-6.0, 0.0, 13), np.linspace(-4.0, 4.0, 17))
+            v, tri = mesh.grid_mesh(X, Y, np.zeros(X.shape), np.ones(X.shape, bool), True)
+            whole = {"floor": (v, mesh.normals(v, tri), tri)}
+            box = (-2.6, -1.0, -past, 1.0)
+            cut = shell_ways.cut_shafts(whole, [box], stops=[built(9, 0, 0)])
+            side = np.abs(v[:, 0]) < 1e-9
+            self.assertTrue(np.allclose(cut["floor"][0][side], v[side]), "%s short of the side" % past)
+            parts = shell_ways.lined(cut, cut, whole, [box], "down")
+            below = loose_under(parts, built(9, 0, 0))
+            wall = below[(below[:, 1] < -0.5) & (below[:, 1] > -4.5)]
+            self.assertEqual(len(wall), 0, "%s short of the side" % past)
+
+    def test_the_hole_check_looks_under_a_room_built_over_a_dry_cave(self):
+        for x, y in PLACES:
+            p = place([room(1, x, y), built(9, x, y)])
+            (cx, cy) = p.rooms["9"].centre
+            self.assertFalse(mesh.declared(StoreyField(p, 0), np.array([cx]), np.array([cy]))[0])
+            p = place([water_room(1, x, y), built(9, x, y, bridge=True)])
+            self.assertTrue(mesh.declared(StoreyField(p, 0), np.array([cx]), np.array([cy]))[0])
+            p = place([room(1, x, y), built(9, x + 1, y)])
+            (cx, cy) = p.rooms["9"].centre
+            self.assertTrue(mesh.declared(StoreyField(p, 0), np.array([cx]), np.array([cy]))[0])
+
 
 if __name__ == "__main__":
     unittest.main()

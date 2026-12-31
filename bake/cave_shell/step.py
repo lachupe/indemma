@@ -1,6 +1,6 @@
 """The cave shell's bake step: every place of the waves (data/cave_shell_waves.json) into one file, cave_shell.bin, in a bake folder.
 
-    python3 -m bake.cave_shell.step --out=DIR --edges=FILE [--frames=LIST.json] [--map=...]
+    python3 -m bake.cave_shell.step --out=DIR --edges=FILE --ways-from=STORE [--frames=LIST.json] [--map=...]   one step, as the bake makes it
     python3 -m bake.cave_shell.step --out=DIR --edges-piece=STAGE --map=... --zones      release step 7k: step 7's edge table from the store
 
 The file: a tile store (bake/tiles/pack.py write_store()), read by TileStore.
@@ -186,6 +186,14 @@ def joined_plan(place_bytes, spots, storey, parts):
     return plans, formations.aprons(StoreyField(placed(place_bytes, spots), storey), plans)
 
 
+def door_clear(f, room, word, other):
+    """The arch of `room`'s rock door `word`: between the two rooms where `other` shares that side on the storey, else at the side alone."""
+    o = f.place.rooms.get(other)
+    if o is not None and o.storey == room.storey and room_data.shared_side(room, o):
+        return mesh.door_clear(f, room, o)
+    return mesh.side_clear(f, room, room_data.STEP[word])
+
+
 def tiles_task(place_bytes, spots, storey, cuts, aprons):
     place = placed(place_bytes, spots)
     f = storey_field(place, storey, cuts, aprons)
@@ -196,6 +204,15 @@ def tiles_task(place_bytes, spots, storey, cuts, aprons):
     out["folds"] = len(folds)
     out["parapets"] = openings.lips(isles.of(f), isles.floor_of(f), parts.get("floor"))
     out["pools"] = pits.waters(f, mesh.FLOOR_OVER)
+    out["tones"] = {}
+    for key, door in place.doors.items():
+        room_id, word = key.split(":")
+        room = place.rooms[room_id]
+        if room.storey == storey:
+            clear = door.get("clear") or door_clear(f, room, word, door["other"])
+            mean = secrets.door_tone(f, parts, room, word, door["other"], clear)
+            if mean:
+                out["tones"][key] = mean
     for (tx, tz), batches in sorted(packing.tiles_of(parts).items()):
         raw = packing.pack_tile(batches, lambda v: surface.at(f, v), lambda v, floor: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out["tiles"].append(("%d,%d" % (tx, tz), pack.compress(raw), len(raw)))
@@ -209,9 +226,7 @@ def openings_task(place_bytes, spots, storey, cuts, aprons):
     for key, door in place.doors.items():
         room = place.rooms[key.split(":")[0]]
         if room.storey == storey and "clear" not in door:
-            other = place.rooms.get(door["other"])
-            out["clears"][key] = mesh.door_clear(f, room, other) if other is not None and other.storey == storey and room_data.shared_side(room, other) \
-                else mesh.side_clear(f, room, room_data.STEP[key.split(":")[1]])
+            out["clears"][key] = door_clear(f, room, key.split(":")[1], door["other"])
     return out
 
 
@@ -240,7 +255,8 @@ def secret_task(place_bytes, spots, storey, some, cuts, aprons):
     place = main.place
     before = {k for k, door in place.doors.items() if "clear" in door}
     rows = [(key, patch, pack.compress(raw), len(raw)) for key, patch, raw in secrets.patches(place, storey, aprons, main, which=[some])]
-    return rows, {k: door["clear"] for k, door in place.doors.items() if "clear" in door and k not in before}
+    return rows, {k: door["clear"] for k, door in place.doors.items() if "clear" in door and k not in before}, \
+        {k: door["tone"] for k, door in place.doors.items() if "tone" in door}
 
 
 def _call(task):
@@ -385,12 +401,12 @@ class Bake:
 LOOSE_MOST = 0
 
 
-def run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
+def run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None, ways_from=None):
     with code_ran.step("cave shell"):
-        return _run(out, only, edges, map_path, jobs, ways_store)
+        return _run(out, only, edges, map_path, jobs, ways_store, ways_from)
 
 
-def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
+def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None, ways_from=None):
     if not edges:
         raise ValueError("cave shell: --edges is required")
     table = room_data.sources(edges, map_path or room_data.default_map())[0]
@@ -398,7 +414,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
     sizes = {frame: len((table.get("frames", {}).get(frame) or {}).get("rooms") or ()) for frame in frames}
     started = time.perf_counter()
     store = open_store()
-    source = (ways_store,)
+    source = (ways_store or ways_from,)
     bake = Bake(frames, sizes, edges, map_path, store, source)
     from bake.shared import pool_size
     with pool_size.sizing():
@@ -431,14 +447,18 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
         for storey, _spots in prep["spots"]:
             part, hidden = done[storey]
             row["halls"].update(part["halls"])
-            for rows, clears in hidden:
+            for rows, clears, tones in hidden:
                 for key, patch, packed, raw_size in rows:
                     patch["block"] = put(packed, raw_size)
                     row["secrets"][key] = patch
                 for key, clear in clears.items():
                     doors[key].setdefault("clear", clear)
+                for key, mean in tones.items():
+                    doors[key].setdefault("tone", mean)
             for key, clear in part["clears"].items():
                 doors[key].setdefault("clear", clear)
+            for key, mean in part["tones"].items():
+                doors[key].setdefault("tone", mean)
             widths.update(part.get("windows", {}))
             for room, sides in part["seams"].items():
                 row["seams"].setdefault(room, {}).update(sides)
@@ -508,15 +528,26 @@ if __name__ == "__main__":
     edges_from.add_argument("--edges", help="the edge table, a finished folder's edges.json.gz")
     edges_from.add_argument("--edges-piece", help="release step 7k: the edge table the world bake of this stage put in the store (world_io.put_files())")
     ap.add_argument("--map", help="the map (default: the bake's)")
-    ap.add_argument("--ways-store", help="the piece store the way records' layers come from and the shell's way pieces go to (bake/ways/shell_pieces.py)")
+    ways_of = ap.add_mutually_exclusive_group()
+    ways_of.add_argument("--ways-store", help="the piece store the way records' layers come from and the shell's way pieces go to (bake/ways/shell_pieces.py)")
+    ways_of.add_argument("--ways-from", metavar="STORE", help="read the way records' layers from this piece store and write nothing into it "
+                                                             "(a preview of what the bake makes)")
+    ways_of.add_argument("--no-ways", action="store_true", help="bake without any way record, so not the caves the bake makes (made-up tables, quick tiers)")
     ap.add_argument("--jobs", type=int, help="the pool's processes (default: BAKE_WORKERS, lowered by free memory; 1: in turn)")
     ap.add_argument("--zones", action="store_true", help="release step 7k: the file read back whole, the play zones written with their twin "
                                                        "(zoned()), the way pieces in the bake's store unless --ways-store names another")
     args = ap.parse_args()
+    if not (args.ways_store or args.ways_from or args.no_ways or args.zones):
+        ap.error("the way records are missing, and without them these are not the caves the bake makes: name the piece store that holds the "
+                 "walls stage's records (--ways-from STORE, read only), or ask for none (--no-ways)")
+    if args.zones and (args.ways_from or args.no_ways):
+        ap.error("--zones is the bake's step: it takes --ways-store or the bake's own store")
+    if args.ways_from and not os.path.isfile(args.ways_from):
+        ap.error("--ways-from: no piece store at %s" % args.ways_from)
     from bake.shared import paths as store_paths
     from bake.shared import world_io
     edges = world_io.EdgesPiece(args.edges_piece) if args.edges_piece else args.edges
-    print(run(args.out, json.load(open(args.frames)) if args.frames else None, edges, args.map, args.jobs, args.ways_store or (store_paths.bake_store() if args.zones else None)))
+    print(run(args.out, json.load(open(args.frames)) if args.frames else None, edges, args.map, args.jobs, args.ways_store or (store_paths.bake_store() if args.zones else None), args.ways_from))
     if args.zones:
         zoned(args.out, map_path=args.map)
     sys.exit(0)

@@ -230,7 +230,7 @@ static func leave_alone(room: Variant, staying: int) -> void:
 static func bearing_exit(occ: RoomOccupants, view: EntityView) -> Vector3:
 	var bearing: Vector3 = view.position - occ.anchor
 	bearing.y = 0.0
-	return occ.anchor + (bearing.normalized() if bearing.length() > 0.01 else Vector3.FORWARD) * RoomOccupants.ENTRY_RADIUS * occ.room_scale
+	return occ.entry_at(bearing.normalized() if bearing.length() > 0.01 else Vector3.FORWARD)
 
 ## Takes a figure out of the room: through the side `direction` names, or with no side said yet,
 ## after LATE_HINT_SECONDS towards `fallback`, unless the line saying which way comes first. A line

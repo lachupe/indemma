@@ -72,7 +72,7 @@ class Blocks(unittest.TestCase):
     def test_moria_is_told_plain_by_the_data_and_goblin_town_is_not(self):
         with open(step.PILOT, encoding="utf-8") as handle:
             pilot = json.load(handle)
-        tables = ("rows", "mine", "names", "doors", "forms", "chambers", "art", "spans", "tight", "trunks", "shown", "ceilings", "envelopes")
+        tables = ("rows", "mine", "names", "doors", "forms", "chambers", "art", "spans", "tight", "trunks", "shown", "ceilings", "envelopes", "halls")
         empty = {name: {} for name in tables}
         inputs = {**empty, "pilot": pilot, "bridges": (), "open_land": (), "floor_rows": [], "records": None, "index": None}
         told = {frame: cave_rooms.load_from({**inputs, "frame": frame}).plain_walls for frame in ("space:moria", "space:goblin-town")}

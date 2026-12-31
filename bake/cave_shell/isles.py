@@ -2,10 +2,13 @@
 `isles` the built rooms inside their rectangle that the hollow runs round and under. `outline` is the hall's plan: corners [east, north, radius]
 in units from the rectangle's south west corner, each rounded to its radius. `bows` widen the rectangle past one side of a room for the outline
 to run into: {room, side, out, past}. `upper` {reach, over, every} lets the hall's walls drift that far in and out of their foot's line from
-`over` units above the floor, a bend every `every` units, so the upper rock does not follow the plan. `openings` are holes through the wall toward a side of
+`over` units above the floor, a bend every `every` units, so the upper rock does not follow the plan. `roof` {rise}
+lets the ceiling of a hall with a told height climb up to `rise` units over that height from its walls to its crown (rise_of(), crowned()).
+`openings` are holes through the wall toward a side of
 the rectangle (openings.py). cave_shell_pilot.json `only` (frame -> rooms) names the rooms of a frame the shell draws where it draws no others of it."""
 from __future__ import annotations
 
+import functools
 import math
 from dataclasses import replace
 from typing import NamedTuple
@@ -16,7 +19,7 @@ from bake.cave_shell import openings, space
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.grid import LEVEL_HEIGHT
 from bake.shared.keys import room_key
-from bake.shared.noise import value_noise
+from bake.shared.noise import cell_hash, value_noise
 
 LEVEL_WAYS = ("north", "east", "south", "west")
 ON_EDGE = 1e-3
@@ -28,6 +31,15 @@ OVER_LEAST = 6.0
 EVERY_LEAST = 8.0
 UPPER_RISE = 5.0
 UPPER_NEAR, UPPER_FAR = 3.0, 6.0
+RISE_MOST = 8.0
+CUT_APART = 5.2
+CUT_JITTER = 0.85
+CUT_SIZES = 9.0
+CUT_FALL = 0.22
+CUT_LEAN = 0.13
+CROWN_FULL = 0.65
+CROWN_FROM = 1.6
+PEAK_OFF = 0.12
 
 
 class Isles(NamedTuple):
@@ -39,6 +51,7 @@ class Isles(NamedTuple):
     outline: tuple
     upper: tuple
     openings: tuple = ()
+    rise: float = 0.0
 
 
 def withheld(frame, rooms, pilot):
@@ -49,6 +62,11 @@ def withheld(frame, rooms, pilot):
             if room.shell and key not in named:
                 rooms[key] = replace(room, owner="built")
     return rooms
+
+
+def overhead(room):
+    """Units over a hall room's floor its rock ends: its told ceiling where it is seen, else where the dark of its roof begins."""
+    return room.ceiling if room.ceiling > 0.0 and not room.unseen else space.dark_over(room)
 
 
 def rect(room):
@@ -114,6 +132,18 @@ def upper_of(name, row):
     return (reach, over, every)
 
 
+def rise_of(name, row, held):
+    """Units the ceiling of a hall climbs at most over its told height, by its `roof`; 0 where the row has none."""
+    if "roof" not in row:
+        return 0.0
+    rise = float(row["roof"]["rise"])
+    if not 0.0 < rise <= RISE_MOST:
+        raise ValueError("isles %s: its roof rises %.1f" % (name, rise))
+    if any(overhead(r) != r.ceiling for r in held):
+        raise ValueError("isles %s: its roof rises and is lost in the dark" % name)
+    return rise
+
+
 def check_exits(name, key, exits, members, rooms, box, top):
     for direction, targets, _flags in exits:
         for target in (str(t) for t in targets):
@@ -156,7 +186,8 @@ def isles_of(rooms, names, links, told, hill=None):
         if not space.joined(held, links):
             raise ValueError("isles %s: two of its rooms side by side have no way between them" % name)
         storey = held[0].storey
-        top = storey * LEVEL_HEIGHT + held[0].floor + min(space.dark_over(r) for r in held)
+        over_floor, rise = min(overhead(r) for r in held), rise_of(name, row, held)
+        top = storey * LEVEL_HEIGHT + held[0].floor + over_floor + rise
         for room in isles:
             check_exits(name, room.id, names.get(room.id, {}).get("exits", ()), set(wanted), rooms, box, top)
         boxes = [box]
@@ -173,8 +204,8 @@ def isles_of(rooms, names, links, told, hill=None):
             raise ValueError("isles %s: %s is built above it" % (name, ", ".join(over)))
         corners = [(box[0] + float(east), box[1] + float(north), float(radius)) for east, north, radius in row["outline"]]
         line = rounded_outline(name, corners, boxes)
-        holes = openings.of_rows(name, row.get("openings", ()), box, line, min(space.dark_over(r) for r in held), street_floor(rooms, names, held[0], hill))
-        out.append(Isles(name, storey, tuple(boxes), tuple(isle_ids), tuple(wanted), line, upper_of(name, row), holes))
+        holes = openings.of_rows(name, row.get("openings", ()), box, line, over_floor, street_floor(rooms, names, held[0], hill))
+        out.append(Isles(name, storey, tuple(boxes), tuple(isle_ids), tuple(wanted), line, upper_of(name, row), holes, rise))
     return out
 
 
@@ -333,6 +364,59 @@ def upper(f, x, y, rise):
     return out
 
 
+def within(line, x, y):
+    """Units each of the plan points lies inside the closed line `line` [(x, y)], negative outside it."""
+    a, b = np.array(line).T[:, :, None], np.roll(np.array(line), -1, axis=0).T[:, :, None]
+    p, way = np.array((x, y))[:, None, :], b - a
+    along = np.clip(((p - a) * way).sum(axis=0) / np.maximum((way * way).sum(axis=0), ON_EDGE * ON_EDGE), 0.0, 1.0)
+    off = np.sqrt((((p - a) - along * way) ** 2).sum(axis=0)).min(axis=0)
+    spans = (a[1] > p[1]) != (b[1] > p[1])
+    crossed = spans & (p[0] < a[0] + (p[1] - a[1]) * way[0] / np.where(way[1] == 0.0, 1.0, way[1]))
+    return np.where(crossed.sum(axis=0) % 2 == 1, off, -off)
+
+
+@functools.lru_cache(maxsize=16)
+def cuts_of(line, rise):
+    """The cuts [(x, y, size, height, lean east, lean north)] of the crown over the outline `line`: broad planes of unlike size and lean that
+    climb to a peak off the hall's middle."""
+    low, high = np.min(line, axis=0), np.max(line, axis=0)
+    seed = np.rint(low).astype(np.int64)
+    peak = (low + high) / 2.0 + PEAK_OFF * (high - low) * [1.0 if cell_hash(seed[:1], seed[1:], np.array([n]))[0] > 0.5 else -1.0 for n in (6, 7)]
+    span = [np.arange(np.floor(a / CUT_APART) - 1, np.ceil(b / CUT_APART) + 1) for a, b in zip(low, high, strict=True)]
+    i, j = (v.ravel().astype(np.int64) for v in np.meshgrid(*span))
+    pick = np.stack([cell_hash(i, j, np.full(len(i), n)) for n in range(6)], axis=1)
+    x, y = (i + 0.5 + CUT_JITTER * (pick[:, 0] - 0.5)) * CUT_APART, (j + 0.5 + CUT_JITTER * (pick[:, 1] - 0.5)) * CUT_APART
+
+    def climbs(x, y):
+        deep = np.maximum(within(line, x, y), 0.0)
+        return rise * (deep / np.maximum(deep + np.hypot(x - peak[0], y - peak[1]), ON_EDGE)) ** CROWN_FULL
+
+    lean = [(climbs(x + a, y + b) - climbs(x - a, y - b)) / 2.0 + CUT_LEAN * (2.0 * pick[:, k] - 1.0) for a, b, k in ((1.0, 0.0, 4), (0.0, 1.0, 5))]
+    return np.stack([x, y, CUT_SIZES * pick[:, 2], climbs(x, y) - rise * CUT_FALL * pick[:, 3], *lean], axis=1)
+
+
+def crowned(f, x, y, away, base, roof):
+    """The ceiling `roof` at plan points `away` units in from their walls, over `base`, with that of each hall that rises (Isles.rise) in its
+    place: one surface of the hall's cuts, each point in the nearest cut's plane, from nothing at the wall. Nothing outside the hall's outline
+    moves, and a hall's crown is never added to another roof."""
+    px, py, out = np.ravel(x), np.ravel(y), roof
+    for hall in of(f):
+        if not hall.rise:
+            continue
+        near = np.flatnonzero(np.any([(px >= b[0]) & (px <= b[2]) & (py >= b[1]) & (py <= b[3]) for b in hall.boxes], axis=0))
+        deep = np.minimum(within(hall.outline, px[near], py[near]), np.ravel(away)[near])
+        near, deep = near[deep > 0.0], deep[deep > 0.0]
+        cuts = cuts_of(hall.outline, hall.rise)
+        east, north = px[near] - cuts[:, None, 0], py[near] - cuts[:, None, 1]
+        cut, at = np.argmin(east ** 2 + north ** 2 - cuts[:, None, 2], axis=0), np.arange(len(near))
+        height = np.clip(cuts[cut, 3] + cuts[cut, 4] * east[cut, at] + cuts[cut, 5] * north[cut, at], 0.0, hall.rise)
+        share = np.clip(deep / CROWN_FROM, 0.0, 1.0)
+        flat = np.array(out, float).ravel()
+        flat[near] = flat[near] * (1.0 - share) + (np.broadcast_to(base, np.shape(x)).ravel()[near] + height) * share
+        out = flat.reshape(np.shape(x))
+    return out
+
+
 def shaped(f, members):
     """Those of `members` that are shaped as rooms: a hall's rooms have the hall's outline for their shape."""
     held = {k for hall in of(f) for k in hall.rooms}
@@ -341,11 +425,14 @@ def shaped(f, members):
 
 def crest(f, side):
     """How high the rock stands on `side` (x0, y0, x1, y1) toward a built room where that side is a hall's: past its dark, over the way too,
-    so nothing shows out of the hall above it. None for any other side."""
+    so nothing shows out of the hall above it. None for any other side, and for a hall whose ceiling is seen: it closes over itself."""
     x0, y0, x1, y1 = side
     for hall in of(f):
         if any(x0 <= b[2] + ON_EDGE and x1 >= b[0] - ON_EDGE and y0 <= b[3] + ON_EDGE and y1 >= b[1] - ON_EDGE for b in hall.boxes):
-            return min(f.place.rooms[k].floor + space.dark_over(f.place.rooms[k]) for k in hall.rooms) + PAST_DARK
+            held = [f.place.rooms[k] for k in hall.rooms]
+            if all(overhead(r) == r.ceiling for r in held):
+                return None
+            return min(r.floor + space.dark_over(r) for r in held) + PAST_DARK
     return None
 
 

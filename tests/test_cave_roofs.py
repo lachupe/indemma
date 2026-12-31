@@ -141,6 +141,33 @@ class Roofs(unittest.TestCase):
             self.assertGreaterEqual(float(up.min()), -down - 1e-9)
             self.assertLessEqual(float(up.max()), 1e-9)
 
+    def test_a_told_height_is_the_height_of_the_crown(self):
+        p = row_of("rough", "rough")
+        for r in p.rooms.values():
+            r.ceiling = 9.0
+        f, parts = shell(p)
+        self.assertEqual([len(edges) for edges in mesh.loose_edges(f, parts)], [0, 0])
+        x, y = spots(f, 0.5)
+        up, deep = mesh.risen(f, x, y), -f(x, y)
+        self.assertLessEqual(float(up.max()), 1e-9)
+        self.assertGreaterEqual(float(up.min()), -9.5 * roofs.TOLD_DOWN)
+        self.assertLess(float(up[deep < 1.0].min()), -1.2)
+        self.assertGreater(float(up[deep > 3.0].mean()), float(up[deep < 1.0].mean()) + 0.4)
+
+    def test_a_halls_one_crown_is_left_alone(self):
+        p = row_of("rough", "rough", "rough")
+        middle = p.rooms["2"]
+        (cx, cy), (hx, hy) = middle.centre, middle.half
+        line = ((cx - hx, cy - hy), (cx + hx, cy - hy), (cx + hx, cy + hy), (cx - hx, cy + hy))
+        hall = mock.Mock(rise=4.0, outline=line, boxes=[(cx - hx, cy - hy, cx + hx, cy + hy)], rooms=())
+        f = StoreyField(p, 0)
+        x, y = spots(f, 0.5)
+        with mock.patch.object(roofs.isles, "of", return_value=[hall]), mock.patch.object(relief, "calm", return_value=1.0):
+            up = roofs.rise(f, x, y, f(x, y), 3.5, np.inf)
+        under = (np.abs(x - cx) < hx) & (np.abs(y - cy) < hy)
+        self.assertFalse(up[under].any())
+        self.assertTrue(up[~under].any())
+
     def test_deeper_walls_leave_the_roof_as_it_is(self):
         p = row_of("finished", "finished")
         f, _parts = shell(p)
