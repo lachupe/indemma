@@ -149,3 +149,7 @@ Pictures of main 2081f0838b, 2026-12-31 (<storage>/rented/results/main-1231-0956
 ## First look 2026-12-31
 
 Own model built, mapedit/1610-temple-1231 @ 639e66a0ac; pictures sent to the user, waits for their look. Open: from the south it looks nearly whole, the collapse is at the back. Not reviewed, no landing gate yet.
+
+## Independent review 2026-12-31
+
+Reviewed LAND at a824a8da87 (storage/topics/mapedits-1231/REVIEW-1610.md). Condition: Godot smokes and pictures of the final SHA. data/model_doors.json is read by many bake steps: goes with the next planned bake, never on its own.
