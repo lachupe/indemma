@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "crumbling rock, a bank or a cliff closes no side with a ruined wall; crumbling walls and stone walls still do"}
+topic_plan: "self"
+fast_check: "tests/test_side_compose.py"
+deep_check: "in-memory side plan old against new over all rooms; next planned bake"
 ---
 
 # FIX.2453 — Crumbling rock, cliffs and banks are read as a ruined wall (6975 east and others)
@@ -21,8 +24,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Crumbling rock, a bank, a bluff or a cliff closes no side with a ruined wall (6975 east).
+- Crumbling walls, stone walls, battlements and ruins still read as ruined walls.
 
 ## Validation
 
