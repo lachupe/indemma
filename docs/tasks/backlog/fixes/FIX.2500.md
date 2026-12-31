@@ -24,6 +24,10 @@ The Ancient Broken Road study (knowledge proposals/abr-design-2026-12-31/solutio
 - Both halves of a water-classified side passage retain the opening and swimming movement without requesting visible treads.
 - Explicit dry stairs and slopes keep their geometry. Check the stair above the Swirling Pool separately from the swim below.
 
+## Validation
+
+tests/test_ground_ways.py and tests/test_cave_shell_ways.py
+
 ## Decisions and evidence
 
 The local way records request steps on the swim from 119150 to 119152 and also from 17671 to 17674. The control route goes from 119150 up to 119151. Keep its stairs.
