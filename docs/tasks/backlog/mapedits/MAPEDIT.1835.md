@@ -12,10 +12,11 @@ fast_check: "python3 -m unittest tests.test_burned_back tests.test_street_plots"
 deep_check: "game run and pictures of 11514, 11524 and from above"
 track: "House kit"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
-stage: "in-progress"
-branch: "feat/tharbad-burned-back-1231"
+stage: "handed-over"
+branch: "feat/tharbad-burned-back-1231@a2bc90810e"
 worktree: "mume3d-hk-burned"
-assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-burned", "branch": "feat/tharbad-burned-back-1231", "started": "2026-12-31T15:14:40Z"}
+stage_note: "Python tests and ruff only; no gate, no Godot run, no picture by order"
+assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-burned", "branch": "feat/tharbad-burned-back-1231@a2bc90810e", "started": "2026-12-31T15:14:46Z"}
 ---
 
 # MAPEDIT.1835 — Tharbad 11514 north and 11524 south: painted front, burned-out back
