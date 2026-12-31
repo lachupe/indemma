@@ -29,7 +29,7 @@ Expected result: the Tube is a round pipe of rusted metal, as its words say ("a 
 ## Acceptance
 
 - The six rooms are one round bore, about 5.6 m wide and 5 m high with a bowed floor: wider than six feet so that two can fight and the camera
-  has room, never under 4.6 m clear.
+  has room, never under 4.6 m clear across and 4.3 m high in the middle.
 - Its walls, floor and roof are rusted metal; no flat ceiling and no timber.
 - The bends join with no doorway or pinch between two rooms of the Tube; the sewage lies along its floor.
 - The brick rooms at its ends keep their walls and doorways.
