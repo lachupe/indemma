@@ -211,6 +211,16 @@ func pots() -> void:
 		planted(deck, Bridge.METRES, foot, Vector3(top.x, 0.0, top.x), "pot")
 	deck.free()
 
+func foot_covered(deck: Node3D) -> void:
+	var bins := {}
+	var from := Bridge.WEST * Bridge.UNIT
+	for point: Vector3 in points_of(deck, Bridge.METRES, ["Leaves"]):
+		var off := point.x - Bridge.ELBOW * Bridge.UNIT
+		var way := (point.z - from) / 0.3
+		if point.y < 0.06 and way >= 0.0 and way < 3.0 and absf(off) < 2.0:
+			bins[Vector3i(floori(way), int(signf(off)), int(signf(absf(off) - (Bridge.WALK + Bridge.LEAF * 0.5) * Bridge.UNIT)))] = true
+	check(bins.size() == 12, "Leaves grow over the hedge's foot on both its faces: %d of 12 stretches" % bins.size())
+
 func curve() -> void:
 	var deck := BridgeModel.make(BridgeModel.GARDEN)
 	var points := points_of(deck, Bridge.METRES, ["Supports"])
@@ -232,8 +242,10 @@ func curve() -> void:
 			var brim := top_at(edge, at - Vector3.RIGHT * side * GardenCrossing.EDGE * 0.5, -0.5, 1.0)
 			check(absf(brim - GardenCrossing.COPING) < 0.005, "The curve has the arch's coping, no higher: %.3f" % brim)
 			check(top_at(edge, at - Vector3.RIGHT * side * (GardenCrossing.EDGE + 0.02), -0.5, 1.0) == -INF, "and no wider, at %.2f" % z)
-	var worn := (deck.get_node("Leaves") as MeshInstance3D).material_override as ShaderMaterial
-	check(worn != null and worn.shader == Palette.CUTOUT_SHADER, "A leaf is lit alike on both its faces")
+	for label: String in ["Hedges", "Leaves"]:
+		var worn := (deck.get_node(label) as MeshInstance3D).material_override as ShaderMaterial
+		check(worn != null and Palette.is_palette(worn.shader), "The hedge and its leaves clear alike before the figure: %s" % label)
+	foot_covered(deck)
 	check(triangles_of(deck) <= 11400, "The curve stays within its triangles: %d" % triangles_of(deck))
 	var walked := surfaces(deck, Bridge.METRES, ["Supports"])
 	for i: int in 30:

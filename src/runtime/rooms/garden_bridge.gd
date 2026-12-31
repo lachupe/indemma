@@ -23,7 +23,7 @@ const OUTLINE: Array[Vector2] = [Vector2(-0.88, 0.2), Vector2(-1.0, 0.45), Vecto
 	Vector2(1.0, 0.45), Vector2(0.88, 0.2)]
 const RUN := 22
 const FOOT := Vector2(0.78, 0.28)
-const FOOT_SPRAYS := 6
+const FOOT_SPRAYS := 8
 const STATION := 0.17
 const SPRAYS := 900
 const END_SPRAYS := 22
@@ -179,7 +179,7 @@ static func carry(deck: Node3D, drop: float) -> void:
 	GardenCrossing.stand(deck, "Supports", tool, GardenCrossing.shape_of(METRES))
 
 static func plant(deck: Node3D, body: Growth, leaves: Growth, shape := Basis.IDENTITY) -> void:
-	part(deck, "Hedges", body, MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE | MaterialLibrary.CULL_OFF), shape)
+	part(deck, "Hedges", body, Palette.both(Palette.shade(null, Color.WHITE, 1.0, 0.0, Palette.DETAIL_NONE)), shape)
 	var id := deck.get_instance_id()
 	KitLoad.late(GREEN, func(real: Resource) -> void: leaf_out(instance_from_id(id) as Node3D, leaves, real as PackedScene, shape))
 

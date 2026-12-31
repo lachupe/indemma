@@ -32,6 +32,7 @@ const HERBS := 14
 const HERB_SIZE := Vector2(0.16, 0.2)
 const HERB_STAND := 0.045
 const HERB_LIFT := 0.9
+const HERB_LEAN := 0.5
 const BLOOMS := 4
 const BLOOM_SIZE := Vector2(0.12, 0.11)
 const POT: Array[Vector2] = [Vector2(0.115, 0.0), Vector2(0.16, 0.22), Vector2(0.18, 0.24), Vector2(0.18, 0.3)]
@@ -381,7 +382,7 @@ static func flower_box(clay: SurfaceTool, body: Bridge.Growth, leaves: Bridge.Gr
 		var bloom := i >= HERBS
 		var spread := fposmod((i + lot * 5) * Bridge.GOLDEN, 1.0) - 0.5
 		var chance := fposmod((i + lot * 3) * Bridge.PLASTIC, 1.0) * 2.0 - 1.0
-		var normal := (Vector3.UP * 0.8 + across * chance + along * spread * 0.5).normalized()
+		var normal := (Vector3.UP * 0.8 + (across * chance + along * spread) * HERB_LEAN).normalized()
 		var spot := top + along * (BOX.x * 0.86 * spread) + across * (BOX.z * 0.36 * chance) + Vector3.UP * (HERB_STAND + 0.02 * (1.0 - absf(chance)))
 		if bloom:
 			Bridge.card(leaves, spot + normal * 0.09, normal, i * 2.4, BLOOM_SIZE, Bridge.BLOSSOM_AT[i % 2], Bridge.BLOSSOM, 0.0)
@@ -406,7 +407,7 @@ static func pot(clay: SurfaceTool, body: Bridge.Growth, leaves: Bridge.Growth, f
 	for i: int in POT_HERBS + POT_BLOOMS:
 		var reach := sqrt(fposmod((i + lot) * Bridge.PLASTIC, 1.0))
 		var out := Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + lot) * Bridge.GOLDEN)
-		var normal := (Vector3.UP * 0.8 + out * reach).normalized()
+		var normal := (Vector3.UP * 0.8 + out * (reach * HERB_LEAN)).normalized()
 		var spot := top + out * (brim.x * 0.8 * reach) + Vector3.UP * (HERB_STAND + 0.02 * (1.0 - reach))
 		if i < POT_HERBS:
 			Bridge.card(leaves, spot, normal, i * 1.7, HERB_SIZE, Bridge.SPRAY_AT[i % 4], Bridge.SPRAY, HERB_LIFT)
