@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dowq3ro5p6ugu"
-path="res://.godot/imported/seagull-bar-counter.glb-7af469c252f59d553aa02f53a65890aa.scn"
+uid="uid://dlr287cec3ko0"
+path="res://.godot/imported/mirror-arcade.glb-dc137ada66546600fba38a4cd192806d.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/harlond_h2/seagull-bar-counter.glb"
-dest_files=["res://.godot/imported/seagull-bar-counter.glb-7af469c252f59d553aa02f53a65890aa.scn"]
+source_file="res://assets/house_parts/textured_props/mirror-arcade.glb"
+dest_files=["res://.godot/imported/mirror-arcade.glb-dc137ada66546600fba38a4cd192806d.scn"]
 
 [params]
 

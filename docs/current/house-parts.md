@@ -170,8 +170,8 @@ In the same table `laid` names the rooms whose floor, walls and rails are parts 
 | `lorien_garden_knot`, `lorien_garden_fields` | the whole floor of Galadriel's Garden, 21958 and 21965: paths 3.5 cm high in a knot and in winding arms, with beds of elanor and niphredil between them. The words' own `flowers` are suppressed, since they would lie on the paths |
 | `lorien_hill_stair` | The Winding Path 21969: a marble stair in a rise of turf of its own, because the ground inside the ring is level |
 | `lorien_hill_steps` | twice beside Winding Path up the Hill 21963 |
-| `lorien_round_table`, `lorien_council_chair` | the Talan of the Council 22019; each chair has a line of its own, so each keeps its floor. The table also in 22030 and 22033 |
-| `lorien_book_case`, `lorien_reading_table` | the Great Library 22020: four ranks of two cases with books on both faces, and three tables |
+| `lorien_round_table` | the Talan of the Council 22019, with eight `m3_elven_chair`; each chair has a line of its own, so each keeps its floor. The table also in 22030 and 22033 |
+| `lorien_reading_table` | the Great Library 22020: three tables among four ranks of `forlond_lore_bookcase`, two cases back to back so books show on both faces |
 | `lorien_flet_table`, `lorien_flet_bench` | the homes 22029 to 22032, with `m3_elven_chair` |
 | `lorien_rope_planks`, `lorien_rope_rail` | A Flet 22031, at its east, south and west way: planks and a rail on either side, each a line of its own, so a figure can stand between the rails. The decks of neighbouring platforms touch, so the bridge lies over the seam |
 | `lorien_silver_inlay` | the boards of On a Great Talan 22023 |
@@ -205,6 +205,10 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 ## The inside walls of Bree
 
 `assets/house_parts/bree/` holds the walls Bree's plaster and timber houses wear inside: warm lime plaster in an oak frame, its posts, braces and plates as wide as those of the outsides (`tools/house_lab/framing.py`), in the same scans. `blender -b --factory-startup -P tools/blender/bree_wall_parts.py -- --out assets/house_parts/bree` models a wall, a half wall, a wall with a shuttered window, a corner pier, a square doorway (2.0 wide, 2.7 high, 1.28 deep, so it covers the ends of the walls beside it) and one plank leaf of its pair. The same five wall pieces stand there as `board-*` with upright planks in place of the plaster (`wall` 480 triangles, `gate` 1,432). `data/props/wall_kits.json` names them as `bree_house` and `bree_board` (now and then a window), `bree_blind` and `bree_board_blind` (none). `python3 -m tools.house_lab.bree_stone_parts --out assets/house_parts/bree` models three more in the same measures, with the same door leaf: `stone-*` (coursed grey-brown stone, `bree_stone` with a small high window, `bree_stone_blind`), `footed-*` (stone 1.52 high under a lime and timber frame, `bree_footed`, no window) and `brick-*` (the red brick scan over a stone foot, `bree_brick`). A house gets one by a hand `wall_kit` on a room of it, where its words fit; `tools/place_by_hand/bree_house_walls.json` lists every house with its words: 18 in plaster, 12 in boards (the other rooms of the Prancing Pony among them), the guard tower, the Shaded Stone Building, the City Barracks and Harpstone Haven in stone, the Sorcerer's Stone Tower on its stone foot, the weaponsmith's in brick. A house whose words name no wall gets plaster. Rooms whose words name a finish wear one of `assets/house_parts/town_finish/` (below); rooms of logs or dwarven halls and hobbit holes keep their own walls.
+
+## Hand props in the scanned materials
+
+`python3 -m tools.house_lab.textured_props` models the Rivendell arcade window and mirror arcade of the Hall of Mirrors and the library bookcase of Fornost in `assets/house_parts/textured_props/`, each wearing one finish of `data/house_kit/materials.json`. The mirrors are the one part no scan wears: `UV2.x` -1.75 has the wall shader draw smooth dark glass that gives back the vertex colour as a painted reflection. The bookcase's shelves open on its +Z side, so a placement's `facing` is the bearing its books look at.
 
 ## The oak post
 

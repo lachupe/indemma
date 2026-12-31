@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b4q7qqdo4iavu"
-path="res://.godot/imported/library-portico-column.glb-f90919369c41b24ed13a0afbfce95e05.scn"
+uid="uid://dlsdjpt0qt1uv"
+path="res://.godot/imported/arcade-window.glb-71d8a272a4d1e723cc931c4f45036d5e.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/fornost_landmarks/library-portico-column.glb"
-dest_files=["res://.godot/imported/library-portico-column.glb-f90919369c41b24ed13a0afbfce95e05.scn"]
+source_file="res://assets/house_parts/textured_props/arcade-window.glb"
+dest_files=["res://.godot/imported/arcade-window.glb-71d8a272a4d1e723cc931c4f45036d5e.scn"]
 
 [params]
 

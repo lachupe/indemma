@@ -15090,8 +15090,6 @@
 		"lorien_round_table": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/round-table.glb", "width": 2.5, "depth": 2.5, "height": 0.8288, "centre": false, "kit": "lorien-rooms-1226", "item": 13, "what": "round table 2.5 m wide with a thin silver line, on a turned foot with six arms (Talan of the Council 22019)"},
 		"lorien_flet_table": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/flet-table.glb", "width": 1.24, "depth": 1.24, "height": 0.7397, "centre": false, "kit": "lorien-rooms-1226", "item": 14, "what": "small round table on three bowed legs, 1.24 m wide, for the homes on the platforms"},
 		"lorien_flet_bench": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/flet-bench.glb", "width": 1.5, "depth": 0.3913, "height": 0.4644, "centre": false, "kit": "lorien-rooms-1226", "item": 15, "what": "pale wooden bench without a back, 1.5 m, for the homes on the platforms"},
-		"lorien_council_chair": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/council-chair.glb", "width": 0.6459, "depth": 0.638, "height": 1.4374, "centre": false, "kit": "lorien-rooms-1226", "item": 16, "what": "large wooden chair with arms, a high arched back and a green seat, toward +Z (Talan of the Council 22019)"},
-		"lorien_book_case": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/book-case.glb", "width": 1.6, "depth": 0.72, "height": 2.26, "centre": false, "kit": "lorien-rooms-1226", "item": 17, "what": "book-case 1.5 m wide with books on both faces, two make a rank (The Great Library 22020)"},
 		"lorien_reading_table": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/reading-table.glb", "width": 1.9, "depth": 0.9, "height": 0.9491, "centre": false, "kit": "lorien-rooms-1226", "item": 18, "what": "table 1.9 m long with two open books and a pile (The Great Library 22020)"},
 		"lorien_silver_inlay": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/silver-inlay.glb", "width": 12.6699, "depth": 12.67, "height": 0.023, "centre": false, "kit": "lorien-rooms-1226", "item": 20, "what": "silver strands and leaves let into the boards, 12.7 m, 1.3 cm high (On a Great Talan 22023)"},
 		"lorien_rope_planks": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/rope-planks.glb", "width": 2.7795, "depth": 3.0, "height": 0.06, "centre": false, "kit": "lorien-rooms-1226", "item": 21, "what": "planks of a short rope bridge at the edge of a platform, 3 m along Z (A Flet 22031)"},
@@ -16638,17 +16636,6 @@
 			"item": 8,
 			"what": "walkable lengthwise wooden plank border strip lining Hummock Lane (117707)"
 		},
-		"bree_road_oak_tree": {
-			"stand_in": "broadleaf",
-			"path": "res://assets/house_parts/bree_details/road-oak-tree.glb",
-			"width": 2.3661,
-			"depth": 2.2124,
-			"height": 6.2,
-			"centre": false,
-			"kit": "bree-details-1226",
-			"item": 9,
-			"what": "compact gnarled broad-canopy oak tree flanking the crossroads statue on Oak Hill Road (117711)"
-		},
 		"bree_walking_stick_statue": {
 			"stand_in": "post",
 			"path": "res://assets/house_parts/bree_details/walking-stick-statue.glb",
@@ -16736,17 +16723,6 @@
 			"kit": "fornost-landmarks-1226",
 			"item": 1,
 			"what": "wide two-riser dressed-stone entry steps outside the Great Library on Guild Street (3895)"
-		},
-		"fornost_library_portico_column": {
-			"stand_in": "post",
-			"path": "res://assets/house_parts/fornost_landmarks/library-portico-column.glb",
-			"width": 0.84,
-			"depth": 0.84,
-			"height": 4.15,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 2,
-			"what": "massive Dunedain stone portico column flanking the Great Library entrance on Guild Street (3895)"
 		},
 		"fornost_arnor_square_pedestal": {
 			"stand_in": "block",
@@ -17421,12 +17397,12 @@
 		},
 		"rivendell_mirror_arcade": {
 			"stand_in": "panel",
-			"path": "res://assets/house_parts/rivendell_residual_c/mirror-arcade.glb",
+			"path": "res://assets/house_parts/textured_props/mirror-arcade.glb",
 			"width": 1.36,
 			"depth": 0.28,
 			"height": 3.5,
 			"centre": false,
-			"kit": "rivendell-residual-c-1226",
+			"kit": "textured-props-1230",
 			"item": 1,
 			"what": "marble and gilded-bronze arched mirror arcade panel sized to alternate 17/17 with arched windows in Hall of Mirrors (105082)"
 		},
@@ -17810,12 +17786,12 @@
 		},
 		"fornost_library_bookcase": {
 			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_round2/library-bookcase.glb",
+			"path": "res://assets/house_parts/textured_props/library-bookcase.glb",
 			"width": 2.64,
 			"depth": 0.56,
 			"height": 2.62,
 			"centre": false,
-			"kit": "fornost-round2-1226",
+			"kit": "textured-props-1230",
 			"item": 16,
 			"what": "tall five-tier oak library bookcase packed with tomes and scrolls for Among the Bookshelves (17890)"
 		},
@@ -17865,12 +17841,12 @@
 		},
 		"rivendell_arcade_window": {
 			"stand_in": "panel",
-			"path": "res://assets/house_parts/rivendell_residual_c/arcade-window.glb",
+			"path": "res://assets/house_parts/textured_props/arcade-window.glb",
 			"width": 1.36,
 			"depth": 0.28,
 			"height": 3.5,
 			"centre": false,
-			"kit": "rivendell-residual-c-1226",
+			"kit": "textured-props-1230",
 			"item": 11,
 			"what": "tall arched leaded-glass daylight window panel with gilded mullions alternating 17/17 with mirror arcades in Hall of Mirrors (105082)"
 		},
@@ -18615,17 +18591,6 @@
 			"kit": "havens-details",
 			"item": 41,
 			"what": "colourful woven Havens swan-ship tapestry on bronze rod for Cirdan's Home (1691)"
-		},
-		"harlond_seagull_bar_counter": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/harlond_h2/seagull-bar-counter.glb",
-			"width": 3.4,
-			"depth": 1.05,
-			"height": 1.12,
-			"centre": false,
-			"kit": "harlond-h2-1226",
-			"item": 10,
-			"what": "white-painted maritime tavern bar counter with brass footrail and rear casks for Seagull Inn (1672)"
 		},
 		"harlond_seagull_tall_clock": {
 			"stand_in": "post",

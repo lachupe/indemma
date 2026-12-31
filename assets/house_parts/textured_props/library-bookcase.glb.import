@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://baghji7roak7h"
-path="res://.godot/imported/book-case.glb-eebe6a1dcfbeec3a70daa90458b5fa70.scn"
+uid="uid://c3ucap6a7523h"
+path="res://.godot/imported/library-bookcase.glb-d6bb6d8c4708b58124956b8efe9a6f94.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/lorien_rooms/book-case.glb"
-dest_files=["res://.godot/imported/book-case.glb-eebe6a1dcfbeec3a70daa90458b5fa70.scn"]
+source_file="res://assets/house_parts/textured_props/library-bookcase.glb"
+dest_files=["res://.godot/imported/library-bookcase.glb-d6bb6d8c4708b58124956b8efe9a6f94.scn"]
 
 [params]
 
