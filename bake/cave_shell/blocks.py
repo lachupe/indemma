@@ -29,6 +29,7 @@ WHOLE_ROCK = 0.73         # units of rock left behind a face from which it lies 
 SOLID = 0.45              # share of the rock behind a wall its faces may take
 PASSES = 5
 TURNS, TURN_GAIN, TURN_FLAT, TURN_LEAST = 4, 0.06, 0.6, 0.01   # rounds of turned_edges(), and what a turned edge must gain and keep
+UNTURNS = 6               # rounds in which unturned() takes moves back
 BLUNT = (0.97, 0.9, 0.8, 0.6, -1.0)   # cosine of the turn between a face and the wall's smooth light over which no edge is drawn sharp: the
                           # first, or in a storey whose tiles would hold too many points the next that fits; the shape stays the same
 MOST = 0xFFFF             # points a tile's batch holds
@@ -135,9 +136,27 @@ def split(rock, at, tri, on, still):
     return at, tri, of
 
 
-def turned_edges(rock, at, tri, part):
+def over_plan(at, tri):
+    """Twice the area each triangle covers in plan, below 0 where it is turned over."""
+    a, b, c = at[tri[:, 0], :2], at[tri[:, 1], :2], at[tri[:, 2], :2]
+    return (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
+
+
+def unturned(at, tri, move):
+    """The plan moves `move` (n, 2) of the points `at`, taken back at the corners of every triangle of `tri` they would turn over."""
+    move, was = move.copy(), over_plan(at, tri)
+    for _ in range(UNTURNS):
+        now = over_plan(at[:, :2] + move, tri)
+        over = tri[(now * was <= 0.0) & (was != 0.0)]
+        if not move[over].any():
+            break
+        move[over.ravel()] = 0.0
+    return move
+
+
+def turned_edges(rock, at, tri, part, lying=False):
     """`tri` with the edges between two triangles of one `part` (-1: left alone) laid the other way over their four corners where that lies
-    closer to the faces: a side's foot and head run along it instead of from tooth to tooth."""
+    closer to the faces: a side's foot and head run along it instead of from tooth to tooth. `lying`: a ceiling's, none turned over in plan."""
     tri = tri.copy()
     deep = rock.faces(at)[1]
     for _ in range(TURNS):
@@ -157,6 +176,9 @@ def turned_edges(rock, at, tri, part):
         new = [areas(at, np.stack(t, axis=1)) for t in ((d, c, a), (c, d, b))]
         flat = np.min([(unit(n) * o).sum(axis=1) for n in new for o in old], axis=0) > TURN_FLAT
         flat &= np.min([np.linalg.norm(n, axis=1) for n in new], axis=0) > TURN_LEAST
+        if lying:
+            side = np.sign(over_plan(at, np.stack([a, b, c], axis=1)))
+            flat &= np.min([over_plan(at, np.stack(t, axis=1)) * side for t in ((d, c, a), (c, d, b))], axis=0) > 0.0
         gain = np.zeros(len(a))
         on = np.flatnonzero(fresh & flat)
         gain[on] = [0.0] * len(on) if not len(on) else (
@@ -295,8 +317,10 @@ def ceiling(f, at, tri, on, level):
     free = np.zeros(len(at), bool)
     free[tri[on].ravel()] = True
     free[tri[~on].ravel()] = free[still.ravel()] = False
-    made, cut_tri, of = split(roof, snapped(roof, plain, tri, on, free, still), tri, on, still)
-    turned = turned_edges(roof, made, cut_tri, np.where(on[of], 0, -1))
+    stand = snapped(roof, plain, tri, on, free, still)
+    kept = (unturned(plain, tri[on], stand[:, :2] - plain[:, :2]) != 0.0).any(axis=1)
+    made, cut_tri, of = split(roof, np.where(kept[:, None], stand, plain), tri, on, still)
+    turned = turned_edges(roof, made, cut_tri, np.where(on[of], 0, -1), lying=True)
     new = np.ones(len(made), bool)
     new[:len(at)] = (made[:len(at)] != plain).any(axis=1)
     where = np.flatnonzero(new)
@@ -355,7 +379,11 @@ def cut(f, parts):
     share[np.isin(on, rims)] = 0.0
     depth = depth_at(f, at[on, 0], at[on, 1])
     back = np.minimum(depth * rock.faces(at[on])[1], most) * share
-    at[on, :2] += way * back[:, None]
+    move = np.zeros((len(at), 2))
+    move[on] = way * back[:, None]
+    move = unturned(at, tri[part[of] == held.index("ceiling")], move) if "ceiling" in held else move
+    back = np.where((move[on] != 0.0).any(axis=1), back, 0.0)
+    at[:, :2] += move
     kept = np.zeros(len(at))
     kept[on] = share * np.clip(depth / DEEP_LIT, 0.0, 1.0)
     v = np.stack([at[:, 0], at[:, 2] - level, -at[:, 1]], axis=1)

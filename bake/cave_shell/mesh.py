@@ -2203,11 +2203,12 @@ def walls(f, loops, own, seed, mouths, cuts=None):
         under_brows, rise, foot = standing(f, unparted_line(f, px, py, nx, ny), seed)
         line = under_brows
         fl, ce = (level + rise for level in heights(f, px, py, way))
-        ce = ce + np.minimum(risen(f, px, py), 0.0)     # a roof that comes down for want of rock over it does so from the walls' heads on
+        let_down = np.minimum(risen(f, px, py), 0.0)    # a roof that comes down for want of rock over it does so from the walls' heads on
+        ce = ce + let_down
         # the wall rises to the rock's top, never past its cap (rock_top()): where the rock rolls down at its edge (a way leaving the shell
         # near it, a hidden way's patch at its far end) the wall and its rim stood at full height over nothing (FIX.655: flaps at 110035)
         top = np.minimum(np.minimum(fl + f.place.top, ce), rock_top(f, px, py, f(px, py), seed, fl, ce)[0])
-        under = {c: float(heights(f, px[[c]], py[[c]], np.array([k]))[1][0] + rise[c]) for c, k in ends}
+        under = {c: float(heights(f, px[[c]], py[[c]], np.array([k]))[1][0] + rise[c] + let_down[c]) for c, k in ends}
         for c, roof in under.items():
             top[c] = min(top[c], roof)
         fl = water_bed(f, px, py, fl)     # by a room of water the wall goes down to its bed, so the water's face meets its rough middle, not its foot

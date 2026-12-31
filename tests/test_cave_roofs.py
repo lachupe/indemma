@@ -82,6 +82,20 @@ class Roofs(unittest.TestCase):
             self.assertGreater(float(up[deep > 3.0].mean()), float(up[deep < 1.5].mean()) + 0.1)
             self.assertGreater(float(np.std(up[deep > 3.0])), 0.05)
 
+    def test_no_triangle_of_a_ceiling_is_turned_over(self):
+        for owners in (("rough", "rough"), ("finished", "rough", "finished"), ("rough",) * 5):
+            _f, parts = shell(row_of(*owners))
+            v, _n, tri = parts["ceiling"]
+            up = -np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])[:, 1]
+            self.assertLess(float(up.max()), 1e-3, owners)
+
+    def test_moves_that_turn_a_triangle_over_are_taken_back(self):
+        at = np.array([[0.0, 0.0, 3.0], [1.0, 0.0, 3.0], [0.0, 1.0, 3.0], [1.0, 1.0, 3.0]])
+        tri = np.array([[0, 1, 2], [1, 3, 2]])
+        move = np.array([[0.1, 0.0], [0.0, 0.0], [0.0, 0.0], [-0.9, -0.9]])
+        kept = blocks.unturned(at, tri, move)
+        np.testing.assert_allclose(kept, [[0.1, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]])
+
     def test_the_drawn_ceiling_stands_where_the_roof_is_read(self):
         f, parts = shell(row_of("rough", "rough"))
         v = parts["ceiling"][0]
@@ -136,7 +150,7 @@ class Roofs(unittest.TestCase):
         f, _parts = shell(row_of("rough", "rough"))
         x, y = spots(f, 0.5)
         floor, F = mesh.heights(f, x, y)[0], f(x, y)
-        for high, down in ((2.4, 0.0), (2.8, 0.2), (4.3, roofs.DOWN)):
+        for high, down in ((2.4, 0.0), (3.2, 0.2), (4.3, roofs.DOWN)):
             up = roofs.rise(f, x, y, F, floor + high, floor + high)
             self.assertGreaterEqual(float(up.min()), -down - 1e-9)
             self.assertLessEqual(float(up.max()), 1e-9)
