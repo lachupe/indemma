@@ -11,12 +11,13 @@ verification: {"test": "tests/test_code_ran.py holds that neither module global 
 topic_plan: "self"
 fast_check: "tests/test_code_ran.py"
 deep_check: "landing gate, then the bake writes the same bytes"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/store-finite-bake-1231"
 worktree: "mume3d-bf-964"
 stage_note: "D3: built on integration/bake-1231, for the bake after today's"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/store-finite-bake-1231", "started": "2026-12-31T08:49:33Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "66af742ec4", "verdict": "land", "check": ["test_code_ran.py"], "source": "<storage>/topics/bugfixing-1230/review-345.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2395 — Two values the bake keeps in module globals become memos when their files change anyway (map_layout WATER_TERRAIN, produce _PICTURES)
@@ -54,3 +55,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 Fixed on fix/store-finite-bake-1231 (66af742ec4), for the bake after 31 Dec, not landed. Tests and gate ran on the same commits on main; the branch itself still owes both.
+
+## Independent review 2026-12-31 · 66af742ec4 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 66af742ec4
+- verdict: land
+- check: test_code_ran.py
+- source: <storage>/topics/bugfixing-1230/review-345.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
