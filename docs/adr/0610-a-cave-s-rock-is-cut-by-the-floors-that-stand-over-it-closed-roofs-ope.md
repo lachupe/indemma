@@ -1,5 +1,5 @@
 # 0610 — A cave's rock is cut by the floors that stand over it: closed roofs, open water under a bridge
-Status: accepted
+Status: accepted, revised in part by 0617
 Date: 2026-12-30   Decided by: the topic's architect (Ost-in-Edhil), after the user's yes to the layout that needs it
 Tags: caves, bridges, water, bake   Tickets: FIX.2401
 
@@ -18,7 +18,7 @@ side were kept or dropped whole, which left holes under dry rooms and splinters 
    laid flat on it. A dry cave under a built room therefore keeps a closed roof, and no rock stands in the room.
 2. Under a bridge (`room.bridge`) straight over a cave's open water, one storey up, the rock is open from the water up to the
    bridge, however low the water's own roof is. The rest of the bridge's rectangle has a rock top. The sides of the cut are rock, open only where the hollow goes on. A room filled with
-   water to its roof (UNDERWATER) keeps its roof.
+   water to its roof (UNDERWATER) keeps its roof. (Revised in part by ADR 0617: the sides past which that water goes on.)
 3. A built room that a level way joins to a cave, with floors less than half a storey apart, is beside that cave whatever storey
    the map gives it. This is asked of each way by itself: a second way into the same room from far below stays blind. The cave
    opens onto its side at its own floor, rock closes the step under the floor's edge, and no rock or hill stands in it above its
