@@ -85,3 +85,7 @@ Next action: Bugfixing
 - check: shell_lid_smoke
 - source: <storage>/topics/bugfixing-1230/review-340.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Note 2026-12-31
+
+31 Dec: picture of main 2081f0838b from the ticket's own camera, looked at by Bugfixing: storage/topics/bugfixing-1230/landed-look.jpg (2432 shut lid over the way down; 2433 one pair of halves, no dark doorway before it; 2435 boulder shut in its opening, its sideways slide is not in a still).
