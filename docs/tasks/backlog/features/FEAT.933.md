@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {"visual": "Assess both north approaches, inside, reverse walk, doorway headroom, slope and the single window of each"}
+verification: {"visual": "Both buildings fit existing sites and match the drawings inside and out with clear return routes"}
+topic_plan: "self"
+fast_check: "Pasture architecture and frame unit tests plus whole house geometry"
+deep_check: "Verify the two land anchors and each reverse walk on the scheduled bake, including roof clearance"
 ---
 
 # FEAT.933 — Build Shepherd’s Home and Herder’s Lodge on their existing pasture sites
