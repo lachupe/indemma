@@ -41,3 +41,7 @@ Implemented: none
 Validation: none
 Next action: one worker with the next cave shell change.
 Blockers / unverified: none
+
+## Closing reason 2026-12-31
+
+In the game since fdda8e7aea: one pass over the stone weights.
