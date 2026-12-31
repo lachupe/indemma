@@ -363,7 +363,7 @@ func judge_one_stone(view: MapRoomView, direction: String, clear: Vector3, named
 		holder.free()
 
 func hung_heap(view: MapRoomView, holder: Node3D, side: int, clear: Vector3, face: int = 0, one_stone: bool = false) -> MeshInstance3D:
-	WayRubbleLook.hang(view, holder, Transform3D.IDENTITY, side, clear, Color.GRAY, face, null, one_stone)
+	WayRubbleLook.hang(view, holder, Transform3D.IDENTITY, side, clear, RockSkin.country(), face, null, one_stone)
 	return holder.find_child(WayLooks.PIECE, true, false) as MeshInstance3D
 
 func faces_of(leaf: MeshInstance3D) -> PackedVector3Array:
@@ -424,7 +424,7 @@ func time_build(view: MapRoomView, direction: String, clear: Vector3, cold: Arra
 		var holder := Node3D.new()
 		view.add_child(holder)
 		var from: int = Time.get_ticks_usec()
-		WayRubbleLook.hang(view, holder, Transform3D.IDENTITY, side, clear, Color.GRAY)
+		WayRubbleLook.hang(view, holder, Transform3D.IDENTITY, side, clear, RockSkin.country())
 		var times: Array[float] = passes[forgot]
 		times.append((Time.get_ticks_usec() - from) / 1000.0)
 		view.remove_child(holder)

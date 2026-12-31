@@ -84,7 +84,7 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 			if not shell.door_leaf(seen.room, Grid.SIDES[seen.side]).is_empty():
 				arch = shell.door_clear(seen.room, Grid.SIDES[seen.side])
 			if arch.x > 0.0:
-				return WayRubbleLook.hang(view, holder, turn, side, arch, Color.html(shell.rock_of[seen.room]),
+				return WayRubbleLook.hang(view, holder, turn, side, arch, RockMass.shell_face(catalogue, seen.room),
 					CaveSecretFaces.face_of(catalogue if catalogue != null else view.room_build.catalogue, seen.room, seen.side), catalogue,
 					kind == "boulder")
 			if kind == "plug":

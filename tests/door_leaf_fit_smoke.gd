@@ -362,9 +362,9 @@ func check_rolled_clear() -> void:
 					"plug":
 						WayLid.hang_clump_leaf(view, holder, turn, "rock", wide, 2.6, WayLooks.PLUG_DEPTH, WayLooks.PLUG_DEPTH * 0.9, 1)
 					"rubble":
-						WayRubbleLook.hang(view, holder, turn, 1, Vector3(wide * 0.5, 2.6, 0.5), Color.GRAY)
+						WayRubbleLook.hang(view, holder, turn, 1, Vector3(wide * 0.5, 2.6, 0.5), RockSkin.country())
 					"stone":
-						WayRubbleLook.hang(view, holder, turn, 1, Vector3(wide * 0.5, 2.6, 0.5), Color.GRAY, 0, null, true)
+						WayRubbleLook.hang(view, holder, turn, 1, Vector3(wide * 0.5, 2.6, 0.5), RockSkin.country(), 0, null, true)
 					_:
 						WayLooks.hang_boulder_leaf(view, holder, turn, 1, Vector2(wide, 2.6), look == "heap")
 				var leaf: MeshInstance3D = leaf_in(holder)
@@ -460,6 +460,7 @@ func check_shell_arch_filled() -> void:
 	var shell := TileStore.new()
 	shell.doors["90:west"] = {"leaf": "plug", "clear": [arch.x, arch.y, arch.z]}
 	shell.rock_of["90"] = "6a6058"
+	shell.owned["90"] = true
 	map.set_meta(&"cave_shells", shell)
 	var view := MapRoomView.new()
 	view.id = "90"
@@ -482,7 +483,7 @@ func check_shell_arch_filled() -> void:
 		holder.free()
 	var one_face := Node3D.new()
 	view.add_child(one_face)
-	check(WayRubbleLook.hang(view, one_face, Transform3D.IDENTITY, 1, arch, Color.GRAY, 1),
+	check(WayRubbleLook.hang(view, one_face, Transform3D.IDENTITY, 1, arch, RockSkin.country(), 1),
 			"one-faced rubble door hangs")
 	var single: MeshInstance3D = leaf_in(one_face)
 	if single != null:
