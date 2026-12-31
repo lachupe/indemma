@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "test_vertical_ways_census green with ceiling 0"}
+topic_plan: "self"
+fast_check: "test_vertical_ways_census"
+deep_check: "quick_gate --landing"
 ---
 
 # FIX.2494 — 95 arrows of ways up in caves stand inside the rock, by the census (test_vertical_ways_census is red on main)
