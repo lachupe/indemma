@@ -579,7 +579,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
             bank(height, kind, water, body["id"], body["level"], laid)
     if sea_level is not None:
         decks = [order.index(rid) for rid in footing if rid not in body_of and is_deck_room(facts.get(rid))]
-        lay_sea(described, front_rooms, fronts, sea_level, rows, rects, order, source, ring, px, py, kind, water, height, sea_body, decks)
+        lay_sea(described, front_rooms, fronts, sea_level, rows, rects, order, source, ring, px, py, kind, water, height, sea_body, decks, plan.rooms)
     grounds = lay_streams(coast, described, rects, source, order, px, py, kind, water, height) if coast else []
     frame_course.lay(plan, dry_sides, described, rows, rects, tops, facts, parted, frame_course.Field(order, owner, px, py, kind, water, height, OPEN, WATER))
     lay_decks(described, footing, body_of, rows, rects, facts, owner, order, water, height, plan.over)
@@ -1064,16 +1064,17 @@ HAND_FRONTS = {
 }
 
 
-def lay_sea(described, front_rooms, fronts, level, rows, rects, order, source, ring, px, py, kind, water, height, joins=None, decks=()):
+def lay_sea(described, front_rooms, fronts, level, rows, rects, order, source, ring, px, py, kind, water, height, joins=None, decks=(), shaped=()):
     """The frame's sea (module text): where the world's sea mask holds the frame's points (`fronts` "sea_at", the frame on its map cells), every
     open point and every deck's (`decks`, indexes into `order`) the mask holds that is joined to the open sea (the land's edge, a front's
     side; a yard the rooms close round stays land) is the sea's; with no mask, from each front right at its sea side
     across the room's width through the rooms' spread, and on over the open points past the spread where the nearest room (`source`) is a
     front lying beyond one of its sea sides, and under a front's deck. A body of the sea's kind at `level`, appended to `described`; where the
     frame has rooms of the sea (`joins`, their body) the sea is that body. A stated coast's sea is coast_sea()'s, no mask nor spread. Its
-    shore is a bank (bank())."""
+    shore is a bank (bank()). Water still to be shaped (`shaped`, frame_course.py) keeps its rooms and a point of bank round them."""
     gx, gy = np.meshgrid(px, py)
-    open_ = kind == OPEN
+    held = (ring <= 1) & np.isin(source, [order.index(rid) for rid in shaped])
+    open_ = (kind == OPEN) & ~held
     deck = (kind == ROOM) & np.isin(source, list(decks))
     seed = np.zeros(kind.shape, bool)
     wedge = np.zeros(kind.shape, bool)
@@ -1088,7 +1089,7 @@ def lay_sea(described, front_rooms, fronts, level, rows, rects, order, source, r
     sea_at = fronts.get("sea_at")
     coast = fronts.get("coast")
     if coast:
-        reach = beyond = coast_sea(coast, described, joins, front_rooms, fronts, rows, rects, order, decks, open_, deck, px, py)
+        reach = beyond = coast_sea(coast, described, joins, front_rooms, fronts, rows, rects, order, decks, open_, deck, px, py, shaped)
     elif sea_at is not None:
         reach = (open_ | deck) & sea_at(gx, gy)
         edge = np.zeros(kind.shape, bool)
@@ -1123,12 +1124,12 @@ def lay_sea(described, front_rooms, fronts, level, rows, rects, order, source, r
         finish_coast(coast, described, n, before, ring == 0, gx, gy, kind, water, height)
 
 
-def coast_sea(coast, described, joins, front_rooms, fronts, rows, rects, order, decks, open_, deck, px, py):
+def coast_sea(coast, described, joins, front_rooms, fronts, rows, rects, order, decks, open_, deck, px, py, shaped=()):
     """The sea's points of a stated coast (frame_coast.sea_reach()): the rooms of the lowest storey keep their shore, the sea's own rooms and
-    the decks stand in it."""
+    the decks stand in it, and water still to be shaped (`shaped`) keeps a pond's shore."""
     storey = min(int(rows[rid][4]) for rid in front_rooms)
-    wet = {rid for body in described for rid in body["rooms"]}
-    still = [rid for body in described if body is not joins for rid in body["rooms"]]
+    wet = {rid for body in described for rid in body["rooms"]} | set(shaped)
+    still = [rid for body in described if body is not joins for rid in body["rooms"]] + sorted(shaped, key=str)
     over = {order[k] for k in decks}
     dry = [rid for rid in order if int(rows[rid][4]) == storey and rid not in wet and rid not in over]
     return frame_coast.sea_reach(coast, rects, {rid: fronts["sides"][rid] for rid in front_rooms}, dry, still, open_, deck, px, py)

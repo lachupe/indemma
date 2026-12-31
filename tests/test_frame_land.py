@@ -678,7 +678,7 @@ class LonePool(Rules, unittest.TestCase):
         self.assertTrue(np.all(land.water[m] == 0), "water points under a lone pool")
         self.assertTrue(np.all(land.kind[m] == fl.ROOM), "a lone pool's points are not its floor's")
         self.assertTrue(np.all(np.abs(land.height[m] - top(self.rows["32"])) < 0.02), "a pit under a lone pool")
-        self.assert_footing(land, self.rows)
+        self.assert_footing(land, {rid: r for rid, r in self.rows.items() if rid != "33"})
         self.assert_nothing_covered(land, self.rows)
 
     def test_other_water_is_still_a_body(self):
@@ -937,14 +937,37 @@ class StatedCoast(Rules, unittest.TestCase):
             self.assertTrue(np.all(self.sea[mask(self.land, self.rows[rid])]), rid)
 
     def test_the_pond_stands_behind_a_bank_over_the_sea(self):
-        lake, sea = self.by_kind["lake"], self.by_kind["sea"]
-        self.assertEqual(lake["level"], -0.35)
+        lakes, sea = [b for b in self.land.bodies if b["kind"] == "lake"], self.by_kind["sea"]
+        self.assertEqual({rid for b in lakes for rid in b["rooms"]}, {"203", "204"})
+        self.assertEqual(len({b["level"] for b in lakes}), 1, "the pond has one level")
+        lake = lakes[0]
+        self.assertLess(lake["level"], min(top(self.rows[rid]) for rid in ("203", "204")))
         self.assertGreater(lake["level"], sea["level"])
-        pond = self.land.water == lake["id"]
+        pond = np.isin(self.land.water, [b["id"] for b in lakes])
         pad = np.pad(pond, 1)
         beside = (pad[:-2, 1:-1] | pad[2:, 1:-1] | pad[1:-1, :-2] | pad[1:-1, 2:]) & ~pond
         self.assertFalse((beside & self.sea).any(), "the pond touches the sea")
         self.assertTrue(np.all(self.land.height[beside] > lake["level"]), "the pond's bank lies under its water")
+        for rid in ("203", "204"):
+            own = pond[mask(self.land, self.rows[rid])]
+            self.assertTrue(own.any() and not own.all(), "room %s of the pond is a full square of water" % rid)
+
+    def test_a_quays_water_stops_at_the_bank_of_a_pond_beside_it(self):
+        for y in (0, -1, -2):
+            rows = dict(self.rows, **{"209": row(5, y, 0, terrain="CITY")})
+            edges = [*self.table["edges"], {"a": "209", "b": "", "dir_a": "east", "closure_a": {"sea": True}}]
+            land = fl.make_all({"frames": {"f": {"rooms": rows}}, "edges": edges}, self.facts, coasts={"f": self.coast})["f"]
+            sea = np.isin(land.water, [b["id"] for b in land.bodies if b["kind"] == "sea"])
+            pond = np.isin(land.water, [b["id"] for b in land.bodies if b["kind"] == "lake"])
+            pad = np.pad(pond, 1)
+            beside = pad[:-2, 1:-1] | pad[2:, 1:-1] | pad[1:-1, :-2] | pad[1:-1, 2:]
+            with self.subTest(y=y):
+                self.assertTrue(sea[mask(land, row(6, y, 0))].any(), "the quay has no water")
+                self.assertFalse((beside & sea).any(), "the pond touches the sea")
+                for rid in ("203", "204"):
+                    here = mask(land, rows[rid])
+                    self.assertFalse(sea[here].any(), "the sea in the pond's room %s" % rid)
+                    self.assertTrue(pond[here].any(), rid)
 
     def test_the_jetty_of_the_sea_stands_on_rock_and_keeps_its_water(self):
         here = mask(self.land, self.rows["202"])

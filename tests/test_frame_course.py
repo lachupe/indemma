@@ -105,6 +105,28 @@ class Kinds(unittest.TestCase):
         self.assertFalse(np.any(land.water[corners] > 0))
         self.assertNotIn("current", next(body for body in land.bodies if "1" in body["rooms"]))
 
+    def test_a_pond_of_several_rooms_is_one_still_water_with_a_natural_shore(self):
+        rows = {str(n): row(x, y, terrain="WATER", water="lake") for n, (x, y) in enumerate(((0, 0), (1, 0), (0, 1)))}
+        rows.update({"8": row(-1, 0), "9": row(2, 0)})
+        land = fl.make(rows, {rid: {"name": "A Pond", "text": "A small pond."} for rid in "012"})
+        bodies = [body for body in land.bodies if set(body["rooms"]) & set("012")]
+        self.assertEqual({body["kind"] for body in bodies}, {"lake"})
+        self.assertFalse([body for body in bodies if "current" in body])
+        self.assertEqual(len({level(land, rid) for rid in "012"}), 1)
+        for rid in "012":
+            own = land.water[mask(land, rows[rid])] > 0
+            self.assertTrue(np.all(land.water[middle(land, rows[rid])] > 0), rid)
+            self.assertFalse(np.all(own), "room %s is a full square of water" % rid)
+        self.assertTrue(np.all(land.water[mask(land, [0.25, -0.1, 0.5, 0.2])] > 0), "the pond's rooms are parted")
+        self.assertFalse({key: found for key, found in fl.water_faults(land, rows).items() if found})
+
+    def test_a_flooded_hall_keeps_water_from_wall_to_wall(self):
+        rows = {"1": row(0, 0, terrain="WATER", water="lake"), "2": row(1, 0)}
+        for name, text, full in (("The Catacombs", "Pillars rise from the water.", True), ("Deep Water", "This chamber is flooded.", True),
+                                 ("A Pond", "The pond lies beside a hall.", False)):
+            land = fl.make(rows, {"1": {"name": name, "text": text}})
+            self.assertEqual(bool(np.all(land.water[mask(land, rows["1"])] > 0)), full, name)
+
     def test_a_bridge_whose_words_cross_a_stream_has_one(self):
         for text, wet in (("The bridge crosses a small stream.", True), ("The bridge spans a deep chasm.", False)):
             rows = {"1": row(-1, 0), "2": row(0, 0, terrain="CITY"), "3": row(1, 0), "4": row(0, 0, -1), "5": row(3, 3, -1)}
