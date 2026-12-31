@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance lines hold in pictures of the named r
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
-branch: "fix/hidden-mouth-land-1227"
-worktree: "mume3d-bf-1770"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/hidden-mouth-land-1227", "started": "2026-12-27T12:26:31Z"}
+branch: "fix/hidden-mouth-land-0101"
+worktree: "mume3d-bf-1549"
+stage_note: "Counted again first; brief o7-hidden"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1549", "branch": "fix/hidden-mouth-land-0101", "started": "2026-12-31T21:10:43Z"}
 ---
 
 # FIX.2069 — Hidden ways into a hillside: the land shows a level notch and a slot before the unfound mouth (111814 east, 2718 west; 140 of 303 mouths are hidden)
