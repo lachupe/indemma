@@ -252,9 +252,12 @@ func run() -> void:
 		print("equipment_doll_smoke: no troll or hobbit body installed; the figure's height is not checked")
 	else:
 		doll.set_body(tall[0])
+		check(doll.figure == null and doll.figure_stage.waiting(), "a figure is not built in the frame that asks for it")
+		check(await await_frames_until(func() -> bool: return doll.figure != null, 60.0), "it stands once its body is made")
 		check(doll.figure != null and is_equal_approx(doll.figure.figure_height(), EquipmentDoll.FIGURE_HEIGHT)
 			and is_equal_approx(doll.figure.rotation.y, EquipmentDoll.FIGURE_TURN), "a troll's figure, turned, at the doll's height")
 		doll.set_body(short[0])
+		check(await await_frames_until(func() -> bool: return doll.figure != null, 60.0), "a hobbit's follows")
 		check(doll.figure != null and is_equal_approx(doll.figure.figure_height(), EquipmentDoll.FIGURE_HEIGHT), "a hobbit's at the same height")
 		check(doll.figure_frame.modulate.v < 0.6, "the figure is darkened behind the slots")
 		doll.set_body("")

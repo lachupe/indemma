@@ -171,6 +171,12 @@ class TestYard(unittest.TestCase):
         shore = {"blocker": "reed_bed", "family": "water", "secondary": []}
         self.assertIs(st.yard(shore), shore)
 
+    def test_a_side_whose_kind_the_hand_states_keeps_it_on_a_plots_line(self):
+        for kind, family in (("boulder_field", "rock"), ("gully", "bank"), ("scree", "rock")):
+            stated = {"blocker": kind, "family": family, "by": "hand", "secondary": []}
+            self.assertIs(st.yard(stated), stated, kind)
+            self.assertIn(st.yard(dict(stated, by="words"))["blocker"], st.YARD_KINDS, kind)
+
 
 if __name__ == "__main__":
     unittest.main()

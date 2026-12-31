@@ -152,14 +152,15 @@ func _process(_delta: float) -> void:
 			_near_since = -1
 		if visible and pieces != null:
 			FrameBudget.begin(&"side_draw.place")
-			follow_frame(pieces.frames.find(str(window.active_frame)), window.storeys_drawn(), window.grade_doors)
+			var storeys: Array[int] = window.storeys_drawn()
+			follow_frame(pieces.frames.find(str(window.active_frame)), storeys, window.side_rooms)
 			follow_origin(window.origin)
 			FrameBudget.end(&"side_draw.place")
 			FrameBudget.begin(&"side_draw.shell")
 			pieces.use_shells(TileStore.of(window.catalogue))
-			_shell.follow(pieces.shells(), str(window.active_frame), window.storeys_drawn(), window.origin, here, window)
+			_shell.follow(pieces.shells(), str(window.active_frame), storeys, window.origin, here, window)
 			_shell.cut_holes(window.views, window.to_global(here), window.catalogue, window.views_serial)
-			_shell.follow_cells(window.catalogue)
+			_shell.follow_cells(window.catalogue, storeys, window.sight_rooms)
 			if window.catalogue.room_table.has(window.current):
 				_shell.clear_to(window.to_global(here) + Vector3.UP)
 			FrameBudget.end(&"side_draw.shell")
@@ -1055,6 +1056,7 @@ func region_leans() -> Dictionary:
 	var regions := PackedStringArray()
 	var tints: Dictionary = {}
 	var by_room: Dictionary[String, String] = {}
+	var by_region: Dictionary[String, String] = {}
 	var named: Dictionary[String, String] = {}
 	var patches: Dictionary = {}
 	var all: Dictionary = window.overlay.regions()
@@ -1065,16 +1067,15 @@ func region_leans() -> Dictionary:
 			continue
 		if not by_room.has(room):
 			var region: String = window.overlay.region_of(catalogue, room)
-			var patch: Dictionary = all.get(region, {})
-			var sameness: String = RegionTint.sameness(patch, region)
-			if sameness.is_empty():
-				by_room[room] = ""
-			else:
-				if not named.has(sameness):
+			if not by_region.has(region):
+				var patch: Dictionary = all.get(region, {})
+				var sameness: String = RegionTint.sameness(patch, region)
+				if not sameness.is_empty() and not named.has(sameness):
 					named[sameness] = region
 					patches[region] = patch
 					tints[region] = RegionTint.factor(patch, region)
-				by_room[room] = named[sameness]
+				by_region[region] = named.get(sameness, "")
+			by_room[room] = by_region[region]
 		regions[at] = by_room[room]
 	region_patches = patches
 	leans["regions"] = regions
@@ -1524,7 +1525,7 @@ static func box() -> Mesh:
 	return lifted(shape)
 
 static func lifted(shape: PrimitiveMesh) -> Mesh:
-	var arrays: Array = shape.get_mesh_arrays()
+	var arrays: Array = GpuReadback.arrays(shape, 0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	for i: int in range(vertices.size()):
 		vertices[i].y += 0.5

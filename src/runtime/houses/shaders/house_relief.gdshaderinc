@@ -406,7 +406,16 @@ void fragment() {
 	ROUGHNESS = clamp(mix(m.a, roughness, 0.18) + age * 0.08 + (1.0 - macro) * 0.06 + (0.5 - micro) * 0.08, 0.0, 1.0);
 	NORMAL = normalize((VIEW_MATRIX * vec4(bent, 0.0)).xyz);
 #ifdef HOUSE_WALL
-	if (UV2.x < -1.5) {
+	if (UV2.x < -1.5 && UV2.x > -1.9) {
+		// A looking glass, not a window: smooth dark glass whose vertex colour is the reflection painted into it.
+		// After dark it gives back the lamp-lit room, not the day outside.
+		vec3 seen = mix(COLOR.rgb, dot(COLOR.rgb, vec3(0.3, 0.59, 0.11)) * vec3(1.35, 0.95, 0.55), night_glow);
+		ALBEDO = seen * 0.35;
+		EMISSION = seen * mix(0.75, 0.25, night_glow);
+		AO = 1.0;
+		ROUGHNESS = 0.08;
+		NORMAL = normalize((VIEW_MATRIX * vec4(own * n, 0.0)).xyz);
+	} else if (UV2.x < -1.5) {
 		float outside = step(0.5, dot(n, outer_normal));
 		float reflection = pow(1.0 - ndv, 3.0);
 		float pane = round(max(0.0, -UV2.x - 2.0) * 8.0);

@@ -664,6 +664,14 @@ func run() -> void:
 	check(quiet.waiting_for("info"), "the opening request waits behind another read")
 	feature.close()
 	check(quiet.waiting_for("stat") and not quiet.waiting_for("info"), "closing leaves other readers alone")
+	var refresh: Button = feature.window.refresh_button
+	var clean := func() -> bool: return not CommandButton.awaits(refresh) and CommandButton.joined(refresh).mark.outcome != CommandPress.Outcome.UNCLEAR
+	var after_queued: bool = clean.call()
+	answer_quiet()
+	quiet.tick()
+	feature.open()
+	feature.close()
+	check(after_queued and clean.call(), "a read the closed sheet dropped leaves no question mark and no wait on Refresh")
 	answer_quiet()
 	marked_reads(quiet)
 

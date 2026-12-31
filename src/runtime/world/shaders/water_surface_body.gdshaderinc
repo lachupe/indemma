@@ -30,6 +30,7 @@ uniform float rapids = 0.0;
 uniform float peat = 0.0;
 uniform float foam_gain = 0.0;
 uniform float caustics = 0.0;
+uniform float stillness = 0.0;
 uniform vec4 cover = vec4(0.0);
 
 const vec3 PEAT = vec3(0.22, 0.24, 0.213);
@@ -38,8 +39,17 @@ const vec3 CAUSTIC = vec3(0.80, 0.80, 0.68);
 const float SEAM_LOW = 0.60;
 const float SEAM_HIGH = 0.76;
 
+const vec3 STILL_FLAT = vec3(1.45, 1.27, 1.09);
+const vec3 STILL_ABOVE = vec3(0.23, 0.45, 0.82);
+const float STILL_LEAST = 0.35;
+
 varying vec2 local_point;
 varying vec3 world_point;
+
+vec3 still_sky(float height) {
+	vec3 sky = water_sky * mix(STILL_FLAT, STILL_ABOVE, sqrt(height));
+	return COLOUR_SPACE_LINEAR ? sky : lit_encoded(sky);
+}
 
 void vertex() {
 	local_point = VERTEX.xz;
@@ -100,7 +110,7 @@ void fragment() {
 		room_alpha = 1.0 - (1.0 - shallow_a) * (1.0 - depth);
 		base = (base * shallow_a * (1.0 - depth) + base * vec3(0.50, 0.58, 0.61) * depth) / room_alpha;
 	}
-	vec3 water = base * (0.94 + (swell.x - 0.5) * 0.2);
+	vec3 water = base * (0.94 + (swell.x - 0.5) * 0.2 * (1.0 - stillness));
 	float foam = 0.0;
 	if (room_look || flowing_body) {
 		float still = 1.0 - smoothstep(0.12, 0.6, pace);
@@ -137,15 +147,15 @@ void fragment() {
 		water = mix(water * sea_wave.x, SEA_CAP, sea_wave.y * water_light);
 	}
 	float froth = flowing_body ? foam * whitewater : 0.0;
-	float sky_share = fresnel * 0.7 * (1.0 - open_sea) * (1.0 - froth);
+	float sky_share = mix(fresnel * 0.7, mix(STILL_LEAST, 1.0, pow(1.0 - facing, 2.0)), stillness) * (1.0 - open_sea) * (1.0 - froth);
 #ifdef WATER_SSR
 	vec4 mirrored = !FRONT_FACING || sky_share < 0.03 ? vec4(0.0)
-		: water_reflection(scene_depth, VERTEX, NORMAL, PROJECTION_MATRIX, INV_PROJECTION_MATRIX, ssr_jitter(FRAGCOORD.xy));
+		: water_reflection(scene_depth, VERTEX, NORMAL, PROJECTION_MATRIX, INV_PROJECTION_MATRIX, mix(ssr_jitter(FRAGCOORD.xy), 0.5, stillness));
 #else
 	vec4 mirrored = vec4(0.0);
 #endif
 	float mirror = sky_share * mirrored.a;
-	vec3 color = FRONT_FACING ? water * (1.0 - sky_share) + water_sky * (sky_share - mirror)
+	vec3 color = FRONT_FACING ? water * (1.0 - sky_share) + water_sky * (sky_share - mirror) * (1.0 - stillness)
 		: mix(water * 1.15, vec3(0.42, 0.52, 0.52) * water_light, 0.35 + (swell.x - 0.5) * 0.3);
 	float alpha = FRONT_FACING ? mix(0.38, 0.7, fresnel) : 0.3;
 	if (room_look) {
@@ -166,11 +176,14 @@ void fragment() {
 	float under = smoothstep(0.2, 0.6, world_point.y - (focus_point.y - 0.8));
 	alpha *= mix(1.0, mix(0.15, 1.0, smoothstep(2.5, 7.0, off)), under);
 	if (body > 0.5) {
-		alpha = FRONT_FACING ? mix(0.9, 0.97, fresnel) : 0.6;
+		alpha = FRONT_FACING ? mix(mix(0.9, 0.97, fresnel), 1.0, stillness) : 0.6;
 	}
 	ALBEDO = to_output(color);
 	EMISSION = mirrored.rgb * mirror;
+	if (stillness > 0.0 && FRONT_FACING) {
+		EMISSION += still_sky(facing) * (sky_share - mirror) * stillness;
+	}
 	ALPHA = alpha;
-	ROUGHNESS = mix(0.2, 0.95, max(open_sea, froth));
-	SPECULAR = mix(0.5, 0.18, max(open_sea, froth));
+	ROUGHNESS = mix(mix(0.2, 0.05, stillness), 0.95, max(open_sea, froth));
+	SPECULAR = mix(mix(0.5, 0.25, stillness), 0.18, max(open_sea, froth));
 }

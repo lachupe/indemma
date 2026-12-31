@@ -28,7 +28,7 @@ CELLAR, LABORATORY, HALL = "mume:14306091", "mume:10301048", "mume:13025322"
 SIDES = ("north", "south", "east", "west")
 WALLS = {MEMOIR: ("finish_silver_stone", ("north", "south", "east")), MARQUEE: ("finish_wool", SIDES), MAYOR: ("finish_ochre_board", ("south", "east", "west")),
          RECEPTION: ("tharbad_town", ("south",)), CORRIDOR: ("tharbad_town", ("west",)), WORKSHOP: ("tharbad_town", ()), LANE: ("tharbad_town", ("north", "east", "west")),
-         OFFICE: ("tharbad_house", ("east", "west")), CHANNEL: ("numenorean", ("north",)), PIT: ("numenorean", ()), LANDING: ("mannish", ()),
+         OFFICE: ("tharbad_house", ("east", "west")), CHANNEL: ("fornost_blind", ("north",)), PIT: ("fornost_blind", ()), LANDING: ("fornost_blind", ()),
          WAITING: ("finish_oak_panel", ("west",)), ALLEY: ("tharbad_town", ()), BEND: ("tharbad_town", ()), ARMOURY: ("tharbad_house", ()),
          CELLAR: ("old_stone_blind", ()), LABORATORY: ("fornost_blind", ("north",)), HALL: ("fornost_blind", ())}
 WINDOWED = {(OFFICE, "north")}

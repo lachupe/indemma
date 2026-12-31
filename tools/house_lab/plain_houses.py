@@ -14,7 +14,7 @@ if not __package__:
     sys.path.insert(0, str(ROOT))
 
 from bake.room_rules.side_records import kit_house
-from tools.house_lab import bree_crowns, burnt, elven_fitted, plan, rough, rough_houses, ruins
+from tools.house_lab import bree_crowns, burnt, elven_fitted, plan, rough, rough_houses, ruins, shut_bays
 from tools.house_lab import parts as P
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
 
@@ -29,11 +29,13 @@ OVERHANG = ("plinth", "bank", "tuft", "log", "rubble", "chimney")
 DAUB, RUIN_TONE = "d2c3a2", "c9c1b0"
 COTTAGE = "cottage"
 FRAME_CLEAR = 0.02
+DOOR_ANCHORS = ("portal", "gate_arch", "door", "gate")
 PLINTH_DROP = 1.6
 PLINTH_TOP = 0.3
 PLINTH_PROUD = 0.08
 PLINTH_TUCK = 0.3
 JAMB = P.q("0.45")
+BRACE_NEAR = 0.5
 q = P.q
 
 
@@ -261,20 +263,114 @@ def hand_built(design: kit_house.Design, kind: dict, fixture: plan.Fixture, midd
     return rough_houses.shed(design.name, body, spans, float(fixture.look.pitch))
 
 
+def on_front(key: str) -> bool:
+    head = key.partition("/")[0]
+    return head == WALL_OF["front"] or head.startswith(WALL_OF["front"] + "-")
+
+
+def bay_anchors(rows: list[dict], leaves: list[dict]) -> list[dict]:
+    fronts = [leaf for leaf in leaves if leaf["face"] == "front"]
+    made = []
+    for home in sorted({shut_bays.home_of(p) for p in rows if on_front(p["key"]) and p["part"] in DOOR_ANCHORS}):
+        here = [p for p in rows if shut_bays.home_of(p) == home]
+        fields = [p for p in here if p["key"].rpartition("/")[2] in shut_bays.FIELDS]
+        if fields and fronts and not any(p["shape"] == "anchor" for p in here):
+            ends = [p["origin"][0] + side * p["size"][0] / 2 for p in fields for side in (-1, 1)]
+            made.append({"key": home + "/anchor", "part": "gate", "shape": "anchor", "layer": "walls", "yaw": fields[0]["yaw"],
+                         "origin": [round((min(ends) + max(ends)) / 2, 4), 0.0, fields[0]["origin"][2]], "size": [round(max(ends) - min(ends), 4), 0.0, 0.0]})
+    return made
+
+
+def shape_of(row: dict) -> str:
+    return json.dumps([row["origin"], row.get("points")])
+
+
+def ground_across(name: str, fixture: plan.Fixture, middle: tuple[float, float], leaves: list[dict], rows: list[dict]) -> tuple[list[str], list[dict]]:
+    body = rough_houses.body_of(fixture, middle, leaves, set())
+    body.holes[WALL_OF["front"]] = [hole for hole in body.holes[WALL_OF["front"]] if not hole.door]
+    build = rough_houses.Build(name, body)
+    build.ground()
+    stood = [row for row in rows if row["part"] == "bank"]
+    stands = [row for row in build.site.rows if row["part"] == "bank"]
+    before, after = {shape_of(row) for row in stood}, {shape_of(row) for row in stands}
+    notches = [row for row in rows if row["part"] == "plinth" and row["key"].split("/")[2:3] == [WALL_OF["front"]]
+               and row["origin"][1] + row["size"][1] / 2 < PLINTH_TOP / 2]
+    level = [row | {"origin": [row["origin"][0], round((PLINTH_TOP - PLINTH_DROP) / 2, 4), row["origin"][2]],
+                    "size": [row["size"][0], round(PLINTH_TOP + PLINTH_DROP, 4), row["size"][2]]} for row in notches]
+    drops = [row["key"] for row in notches] + [row["key"] for row in stood if shape_of(row) not in after]
+    return drops, level + [row for row in stands if shape_of(row) not in before]
+
+
+def outside_rows(design: kit_house.Design, fixture: plan.Fixture, doc: dict, middle: tuple[float, float], leaves: list[dict]) -> list[dict]:
+    kind = kind_of(design)
+    rows = hand_built(design, kind, fixture, middle, leaves) or framed(design, doc, fixture, middle, leaves)
+    elven = kit_house.kinds()["walls"][design.wall].get("elven")
+    return elven_fitted.dress(design.name, fixture.size, elven, rows) if elven else rows
+
+
+def planned(design: kit_house.Design, fixture: plan.Fixture) -> dict:
+    doc = plan.build(fixture, 0)
+    if doc["diagnostics"]:
+        raise ValueError(f"{design.name}: {doc['diagnostics']}")
+    doc["placements"] = [dict(p, part=p["part"].replace("_country", "")) for p in doc["placements"]]
+    return doc
+
+
+def front_frame(rows: list[dict]) -> list[dict]:
+    return [row for row in rows if on_front(row["key"]) and row["key"].split("/")[1].startswith("frame-")]
+
+
+def standing(row: dict) -> str:
+    return json.dumps([row["part"], row["origin"], row.get("size"), row.get("yaw"), row.get("roll")])
+
+
+def braced_near(row: dict, stood: list[dict]) -> bool:
+    return any(held["part"] == "brace" and abs(held["origin"][0] - row["origin"][0]) < BRACE_NEAR for held in stood)
+
+
+def at_the_rail(row: dict, stood: list[dict]) -> dict:
+    heights = [held["origin"][1] for held in stood if "/rail-" in held["key"]]
+    if "/rail-" not in row["key"] or not heights:
+        return row
+    return row | {"origin": [row["origin"][0], min(heights, key=lambda y: abs(y - row["origin"][1])), row["origin"][2]]}
+
+
+def frame_across(design: kit_house.Design, fixture: plan.Fixture, middle: tuple[float, float], leaves: list[dict], rows: list[dict]) -> tuple[list[str], list[dict]]:
+    stood = front_frame(rows)
+    if not stood:
+        return [], []
+    walled = replace(fixture, openings=tuple(o for o in fixture.openings if (o.side, o.kind) != (WALL_OF["front"], "door")))
+    stands = front_frame(outside_rows(design, walled, planned(design, walled), middle, leaves))
+    before = {standing(row) for row in stood}
+    stands = [at_the_rail(row, stood) for row in stands if standing(row) in before or row["part"] != "brace" or braced_near(row, stood)]
+    after = {standing(row) for row in stands}
+    return [row["key"] for row in stood if standing(row) not in after], [row for row in stands if standing(row) not in before]
+
+
+def shut_front(rows: list[dict], leaves: list[dict], changes: dict[str, tuple[list[str], list[dict]]]) -> list[dict]:
+    held = rows + bay_anchors(rows, leaves)
+    homes = sorted({shut_bays.home_of(p) for p in held if p["shape"] == "anchor" and p["part"] in DOOR_ANCHORS and on_front(p["key"])})
+    drops = [leaf["key"] for leaf in leaves if leaf["face"] == "front"] + [key for gone, _ in changes.values() for key in gone]
+    made = []
+    for home in homes:
+        for piece in shut_bays.twin(home, ["front"], held):
+            if piece.pop("way", None):
+                piece |= {"face": "front", "drops": drops}
+            made.append(piece)
+    if made:
+        made += [row | {"key": f"{homes[0]}/shut/{word}/{n}"} for word, (_, added) in changes.items() for n, row in enumerate(added)]
+    return made
+
+
 def built(name: str) -> dict:
     design = kit_house.Design.read(name)
     kind = kind_of(design)
     fixture = fixture_of(design)
     middle = tuple(float(v) / 2 for v in fixture.size)
-    doc = plan.build(fixture, 0)
-    if doc["diagnostics"]:
-        raise ValueError(f"{name}: {doc['diagnostics']}")
-    doc["placements"] = [dict(p, part=p["part"].replace("_country", "")) for p in doc["placements"]]
+    doc = planned(design, fixture)
     leaves = leaf_rows(doc, middle, "ruined" if design.state == COTTAGE else "")
-    rows = hand_built(design, kind, fixture, middle, leaves) or framed(design, doc, fixture, middle, leaves)
-    elven = kit_house.kinds()["walls"][design.wall].get("elven")
-    if elven:
-        rows = elven_fitted.dress(name, fixture.size, elven, rows)
+    rows = outside_rows(design, fixture, doc, middle, leaves)
+    changes = {"ground": ground_across(name, fixture, middle, leaves, rows), "frame": frame_across(design, fixture, middle, leaves, rows)}
     leaves = [leaf for leaf in leaves if (leaf_cell(leaf), leaf["face"]) not in design.gaps]
     solid = [row for row in rows + leaves if row["shape"] != "anchor"]
     held = [at for row in solid if row["part"] not in OVERHANG for at in corners_of(row)]
@@ -293,7 +389,8 @@ def built(name: str) -> dict:
         found = openings_by.setdefault(leaf["face"], {"leaves": [], "opening": {"width": leaf["size"][0], "height": leaf["size"][1], "depth": leaf["size"][2], "sill": 0.0, "shape": "square"}})
         if (leaf_cell(leaf), leaf["face"]) not in design.gaps:
             found["leaves"].append(leaf["key"])
-    return {"schema": "plain-house-1", "key": name, "family": P.COUNTRY_FAMILY, "old": design.old, "leaf_kind": "plank", "low": low, "size": size,
+    shut = shut_front(rows, leaves, changes)
+    return {**({"shut": shut} if shut else {}), "schema": "plain-house-1", "key": name, "family": P.COUNTRY_FAMILY, "old": design.old, "leaf_kind": "plank", "low": low, "size": size,
             "doorways": sorted({face for faces in design.cells.values() for face in faces}), "faces": openings_by, "placements": rows}
 
 

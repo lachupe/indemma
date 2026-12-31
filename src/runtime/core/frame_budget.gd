@@ -209,7 +209,8 @@ static func end(owner: StringName = &"") -> void:
 		budget.close(owner)
 
 func open(owner: StringName, what: String = "") -> void:
-	roll()
+	if Engine.get_process_frames() != _frame:
+		roll()
 	_now_lock.lock()
 	_scopes.append(owner)
 	if detail:
@@ -226,17 +227,14 @@ func open(owner: StringName, what: String = "") -> void:
 
 func close(owner: StringName = &"") -> int:
 	_now_lock.lock()
-	var own: int = _close_noted(owner)
-	_now_lock.unlock()
-	return own
-
-func _close_noted(owner: StringName) -> int:
-	if owner != &"" and not _scopes.is_empty() and _scopes[_scopes.size() - 1] != owner:
+	var at: int = _scopes.size() - 1
+	if at < 0:
+		_now_lock.unlock()
+		return 0
+	var closed: StringName = _scopes[at]
+	if closed != owner and owner != &"":
 		_mismatched += 1
 	var own: int = _close(false)
-	if own < 0:
-		return 0
-	var closed: StringName = _closed_owner
 	var noted_so_far: int = _noted.get(closed, 0)
 	_noted[closed] = noted_so_far + own
 	var ran_so_far: int = ran.get(closed, 0)
@@ -244,6 +242,7 @@ func _close_noted(owner: StringName) -> int:
 	attributed += own
 	if detail:
 		count_piece(closed, _closed_what, own)
+	_now_lock.unlock()
 	return own
 
 func close_spent(forced: bool = false) -> int:
@@ -292,12 +291,12 @@ func _close(capped: bool) -> int:
 		_closed_what = _scope_what[at]
 		if not _scope_clock[at].is_empty():
 			clock_scope(_closed_owner, _scope_clock[at], elapsed)
-		_scope_what.remove_at(at)
-		_scope_clock.remove_at(at)
-	_scopes.remove_at(at)
-	_scope_started.remove_at(at)
-	_scope_inside.remove_at(at)
-	_scope_capped.remove_at(at)
+		_scope_what.resize(at)
+		_scope_clock.resize(at)
+	_scopes.resize(at)
+	_scope_started.resize(at)
+	_scope_inside.resize(at)
+	_scope_capped.resize(at)
 	if at > 0:
 		_scope_inside[at - 1] += elapsed
 		_scope_capped[at - 1] += maxi(elapsed, counted) if capped else counted
@@ -771,19 +770,32 @@ func phases(frame_usec: int, work_usec: int) -> Dictionary:
 	return result
 
 func top_owners(frame_phases: Dictionary) -> Array:
-	var all: Array = []
+	var names: Array[String] = []
+	var costs: Array[int] = []
 	for owner: StringName in _spent:
-		all.append([String(owner), _spent[owner]])
+		rank_owner(names, costs, owner, _spent[owner])
 	for owner: StringName in _noted:
-		all.append([String(owner), _noted[owner]])
+		rank_owner(names, costs, owner, _noted[owner])
 	for part: String in ["before.other", "nodes.other", "after.other", "other", "draw"]:
-		if TypedRead.int_val(frame_phases.get(part, 0)) > 0:
-			all.append([part, TypedRead.int_val(frame_phases[part])])
-	all.sort_custom(func(a: Array, b: Array) -> bool: return TypedRead.int_val(a[1]) > TypedRead.int_val(b[1]))
+		var usec: int = TypedRead.int_val(frame_phases.get(part, 0))
+		if usec > 0:
+			rank_owner(names, costs, part, usec)
 	var top: Array = []
-	for entry: Array in all.slice(0, TOP_OWNERS):
-		top.append([entry[0], snappedf(TypedRead.int_val(entry[1]) / 1000.0, 0.01)])
+	for at: int in names.size():
+		top.append([names[at], snappedf(costs[at] / 1000.0, 0.01)])
 	return top
+
+static func rank_owner(names: Array[String], costs: Array[int], owner: String, usec: int) -> void:
+	var at: int = costs.size()
+	if at == TOP_OWNERS and usec <= costs[at - 1]:
+		return
+	while at > 0 and costs[at - 1] < usec:
+		at -= 1
+	names.insert(at, owner)
+	costs.insert(at, usec)
+	if costs.size() > TOP_OWNERS:
+		names.resize(TOP_OWNERS)
+		costs.resize(TOP_OWNERS)
 
 static func long_frame_usec() -> int:
 	if Engine.max_fps <= 0:

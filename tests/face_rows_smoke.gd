@@ -59,6 +59,7 @@ func run() -> void:
 	print("  %d faces compared: every room by a building (%d) and every %dth other (%d)" % [compared, by_building.size(), OTHER_STRIDE, others.size()])
 	check(compared > 200, "enough prepared faces were compared: %d" % compared)
 	check(differ.is_empty(), "a prepared face is the face worked out as the room is built: %d differ %s" % [differ.size(), differ.slice(0, 12)])
+	climbed_walls_have_no_rock(map, window)
 	window.queue_free()
 	await process_frame
 	OS.set_environment(whole_world, asked_before)
@@ -129,4 +130,41 @@ func walls_hold_drops() -> void:
 	doored["stretches"] = [{"from": -8.0, "to": -2.0, "kind": "wall", "face": 7.6}, {"from": -2.0, "to": 2.0, "kind": "gate", "face": 7.6},
 		{"from": 2.0, "to": 8.0, "kind": "wall", "face": 7.6}]
 	check(not RoomFaces.wall_holds_drop(doored, -4.6), "a way through the wall leaves the face")
+	check(RoomFaces.wall_holds_drop(doored, -4.6, true), "a wall with a gate in it holds the drop a stair through that gate climbs")
 	check(not RoomFaces.wall_holds_drop({}, -4.6), "a side the bake did not wall keeps its face")
+
+func climbed_walls_have_no_rock(map: MapCatalogue, window: MapWindow) -> void:
+	var held: Array[String] = []
+	var rocky: Array[String] = []
+	var shut: Array[String] = []
+	var build := RoomBuild.new(map, window.overlay)
+	for id: String in map.room_table.ids():
+		if not map.drawn(id) or map.layout.ground.surfaced(id) or build.in_shell(id):
+			continue
+		var steps: Array[Dictionary] = MapRoomView.steps_across(map, id, map.layout.realised(id))
+		var facts: Array[Dictionary] = []
+		for side: int in steps.size():
+			var step: Dictionary = steps[side]
+			if not bool(step.get("face", false)) or bool(step.get("plinth", false)) or not (bool(step.get("climb", false)) or bool(step.get("ledge", false))):
+				continue
+			if facts.is_empty():
+				facts = build.read_sides(id)
+			if RoomFaces.wall_holds_drop(facts[side], float(step["rise"]), true):
+				held.append("%s %s" % [id, Grid.SIDES[side]])
+	print("climbed sides whose wall holds the drop: %d: %s" % [held.size(), ", ".join(held)])
+	check(not held.is_empty(), "the map holds stairs through a wall that holds the drop")
+	for known: bool in [false, true]:
+		DiscoveryPolicy.of(map).configure(map, {}, not known)
+		for place: String in held.slice(0, 24):
+			var id: String = place.get_slice(" ", 0)
+			var side: int = Grid.SIDES.find(place.get_slice(" ", 1))
+			var view: MapRoomView = window.ladder.build_now(id, map.layout.frame_of(id))
+			for node: Node in RoomGroundFrame.ground_pieces(view, side):
+				if str(node.name).begins_with("Face"):
+					rocky.append(place)
+			var dark: Array[Vector3] = view.side_steps[side].get("blind", [] as Array[Vector3])
+			if not dark.is_empty() and view.find_children("Blind*", "MeshInstance3D", true, false).is_empty():
+				shut.append(place)
+			window.retire(view)
+	check(rocky.is_empty(), "no rock face stands before a wall a stair passes through: %s" % ", ".join(rocky))
+	check(shut.is_empty(), "the dark behind the stair's opening still stands: %s" % ", ".join(shut))

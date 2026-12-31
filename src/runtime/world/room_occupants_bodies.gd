@@ -229,6 +229,7 @@ static func redraw_all(occ: RoomOccupants, wanted: Callable) -> void:
 		var mob: Dictionary = occ.mob_of(id)
 		if wanted.call(mob):
 			redraw(occ, occ.views[id], mob)
+			occ.body_came(occ.views[id])
 	occ.corpses.redress(wanted)
 
 static func redraw(occ: RoomOccupants, view: EntityView, mob: Dictionary) -> void:

@@ -57,6 +57,7 @@ func _init() -> void:
 	_build_scout()
 	_build_custom()
 	repaint()
+	HeldNodes.own(self)
 
 func _build_track() -> void:
 	track_filter.name = "TrackFilter"
@@ -429,23 +430,6 @@ func repaint() -> void:
 	HudStyle.tint(locate_empty, &"text_dim")
 	scout_view.add_theme_color_override("default_color", HudStyle.ink(scout_view, &"text"))
 	custom_view.add_theme_color_override("default_color", HudStyle.ink(custom_view, &"text"))
-
-func _exit_tree() -> void:
-	dispose()
-
-func dispose() -> void:
-	state = null
-	shell = null
-	track_state = null
-	var owned: Array[Control] = [
-		track_filter, track_room_button, pursue_button, track_body,
-		locate_name, locate_life_button, locate_object_button, open_disc_button, copy_locate_button, locate_body,
-		scout_body, custom_input, custom_clear_button, custom_body,
-	]
-	owned.append_array(scout_button_list)
-	for node: Control in owned:
-		if is_instance_valid(node) and node.get_parent() == null:
-			node.queue_free()
 
 static func _track_keyword_for(who: String) -> String:
 	var cleaned: String = who.strip_edges().trim_prefix("*").trim_suffix("*").strip_edges()

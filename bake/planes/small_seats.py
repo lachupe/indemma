@@ -12,6 +12,8 @@ KNOBS = ("knob", "free_rock")
 BACK = 0.25
 STEPS_IN = (0.0, 0.5, 1.0, 1.5, 2.0, 2.5)
 FURTHER = (3.0, 3.5)
+APRON = 1.5
+APRON_HALF = 1.6
 LETTER = vocab.letters(4)
 FILL = 0.5
 GRADE = 0.5
@@ -181,6 +183,29 @@ def lay(edges, plates, fine, box, wet, cores, corridors, held):
     return rows
 
 
+def open_mouth(before, plate, letter, box, win, extra, keep):
+    j0, j1, i0, i1 = win
+    ex, ny = np.meshgrid(east_cells(box, np.arange(i0, i1)), north_cells(box, np.arange(j0, j1)))
+    out, along, _half = ml.frame(plate, letter, ex, ny)
+    (low, high), (left, right) = span("knob", True, extra)
+    under = (out >= low) & (out <= high) & (along >= left) & (along <= right)
+    level = float(before[under].min())
+    apron = (out >= low - APRON) & (out <= low + POINT) & (np.abs(along) <= APRON_HALF)
+    keep = keep.copy()
+    keep[[0, -1], :] = True
+    keep[:, [0, -1]] = True
+    far = nearest(apron)
+    want = np.minimum(before, level + GRADE * far) - before
+    want = np.maximum(want, -np.maximum(-want[apron].min(initial=0.0) - GRADE * far, 0.0))
+    after = before + np.maximum(want, -GRADE * nearest(keep))
+    moved = after < before - 0.005
+    land = before.copy()
+    land[moved] = ml.stored(after)[moved]
+    if not moved.any() or not rim_holds(land, moved):
+        return before, np.zeros(before.shape, bool)
+    return land, moved
+
+
 def on_a_way(plate, letter, corridors, inside, extra):
     """Whether a corridor's own width reaches the knob's square, at its level: a way more than the knob's size above or below it passes."""
     (low, high), (left, right) = span("knob", inside, extra)
@@ -195,10 +220,7 @@ def on_a_way(plate, letter, corridors, inside, extra):
     return False
 
 
-def knob_rows(edges, drawn, plates, fine, box, wet, corridors, sites, laid):
-    """{"room:side": {piece "knob", inside, back behind the side line | no_place why}} of every way `drawn` (mouth_choice.drawn_table()) as
-    a knob of rock: the small pieces' step in from the side. No land is laid for it; the game moves only a knob that would hang. `laid`:
-    mouth_seats.json's, the other seats' land."""
+def knob_rows(edges, drawn, plates, fine, box, wet, cores, corridors, sites, laid):
     from bake.planes import building_fronts, mouth_choice
     rows, boxes = {}, ml.corridor_boxes(corridors)
     held = {}
@@ -248,13 +270,25 @@ def knob_rows(edges, drawn, plates, fine, box, wet, corridors, sites, laid):
             row["no_place"] = "another seat"
         else:
             row["back"] = extra + BACK
+            keep = wet[j0:j1, i0:i1] | ml.corridor_lines(ml.near_rows(corridors, boxes, win, box), win, box) | ml.floor_points(plate, box, win)
+            keep |= np.array([[held.get((j, i), key) != key for i in range(i0, i1)] for j in range(j0, j1)])
+            for other, (c0, c1, d0, d1) in cores:
+                if str(other) != room and c1 > i0 and c0 < i1 and d1 > j0 and d0 < j1:
+                    keep[max(d0 - j0, 0):d1 - j0, max(c0 - i0, 0):c1 - i0] = True
+            after, moved = open_mouth(land, plate, letter, box, win, extra, keep)
+            if moved.any():
+                fine[j0:j1, i0:i1][moved] = after[moved]
+                runs = ml.runs_of(moved, j0, i0)
+                row["laid"] = " ".join("%d:%d-%d" % tuple(run) for run in runs)
+                held.update(((j, i), key) for j, a, b in runs for i in range(a, b))
     return rows
 
 
-def seat_knobs(world, edges, plates, fine, box, wet, corridors, sites, say):
-    """knob_rows() into mouth_seats.json `markers`, after its `drawn` is written (mouth_land.apply())."""
+def seat_knobs(world, edges, plates, fine, box, wet, cores, corridors, sites, say):
     doc = world.load(ml.SEATS)
-    rows = knob_rows(edges, doc["drawn"], plates, fine, box, wet, corridors, sites, doc.get("laid"))
+    rows = knob_rows(edges, doc["drawn"], plates, fine, box, wet, cores, corridors, sites, doc.get("laid"))
+    cut = {key: row.pop("laid") for key, row in rows.items() if "laid" in row}
+    doc["laid"] = dict(sorted({**doc.get("laid", {}), **{key: " ".join(filter(None, (doc.get("laid", {}).get(key), runs))) for key, runs in cut.items()}}.items()))
     doc["markers"] = {**doc.get("markers", {}), **rows}
     world.dump(ml.SEATS, doc, end="\n", indent="\t", ensure_ascii=False)
-    say("knob seats: %d, no place %s" % (len(rows), {key: row["no_place"] for key, row in rows.items() if "no_place" in row}))
+    say("knob seats: %d, land cut before %d, no place %s" % (len(rows), len(cut), {key: row["no_place"] for key, row in rows.items() if "no_place" in row}))

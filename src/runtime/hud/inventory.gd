@@ -72,7 +72,6 @@ var _operation_pressed: bool = false
 var _operation_mutates: bool = false
 var _ground_operation: bool = false
 var _queued_move: Dictionary = {}
-## The gift waiting for MUME's answer (began_giving()): {what, to, copies}; empty for none.
 var _giving: Dictionary = {}
 var _looking_tab: String = ""
 var _queued_look: String = ""
@@ -150,6 +149,7 @@ func _init() -> void:
 	operations.completed.connect(func(status: String, message: String) -> void:
 		_marked_look = {}
 		_looking_tab = ""
+		window.update_storage_note()
 		if _operation_mutates:
 			if status == "observed":
 				model.settle()
@@ -165,7 +165,7 @@ func _init() -> void:
 		if status == "observed":
 			_read_failures = 0
 		if status != "observed":
-			_queued_move.clear()
+			drop_queued("Not sent: the window could not finish reading.")
 		if status == "unknown" and _operation_mutates and operations.last_lines.size() > 0:
 			note_unread(operations.last_command, str(operations.last_lines.back()))
 		if status != "unknown" and _operation_mutates:
@@ -222,9 +222,7 @@ func use_classifier(shared: ItemClassifier) -> void: # the session's one table i
 func drop_for_question() -> void:
 	var asked_for: bool = not _queued_move.is_empty() or (not _queued_look.is_empty() and _queued_look_source.is_empty())
 	if not _queued_move.is_empty():
-		if str(_queued_move["target"].get("role", "")) == "give":
-			window.give_receipt.dropped("Not sent: MUME asks a question.")
-		_queued_move.clear()
+		drop_queued("Not sent: MUME asks a question.")
 		model.revert()
 		refresh_if_open()
 	_queued_look = ""
@@ -639,8 +637,6 @@ func begin_give(person: String) -> bool:
 func give_active() -> int:
 	return int(window.give_to.get("id", -1)) if window.give_mode() else -1
 
-## A carried item clicked in give mode: `give <item> <name>`, the item named as a drag names it. A stack is given whole,
-## one `give` per copy, or `amount` of it where Shift asked (FEAT.25 decision 30; source's `members` and `amount`).
 func give_item(source: Dictionary) -> bool:
 	if not window.give_mode():
 		return false
@@ -650,31 +646,47 @@ func give_item(source: Dictionary) -> bool:
 		return false
 	window.say(commands[0] + ("" if commands.size() == 1 else " (×%d)" % commands.size()))
 	var what: String = str(source.get("name", "it"))
-	return began_giving(perform_all(commands, source, {"role": "give"}), what, commands)
+	var person: Dictionary = window.give_to.duplicate()
+	return began_giving(perform_all(commands, source, {"role": "give", "to": person}), what, commands, person)
 
-## Coins chosen in give mode, `amount` of a kind: `give <n> <kind> <name>`.
 func give_coins(coin: String, amount: int) -> bool:
 	if not window.give_mode() or amount <= 0:
 		return false
 	var command: String = "give %d %s %s" % [amount, coin, str(window.give_to["word"])]
 	window.say(command)
-	return began_giving(perform(command), "%d %s" % [amount, coin], [command])
+	var reading: bool = operations.active and not _operation_mutates
+	var went: bool = perform(command)
+	if reading and not went:
+		var words: String = "Not sent: the window is still reading. Try again in a moment."
+		window.say(words, HudStyle.ink(null, &"warning"))
+		window.give_receipt.dropped(words)
+	return began_giving(went, "%d %s" % [amount, coin], [command], window.give_to)
 
-## A gift that went shows on give mode's receipt (FEAT.433): pending until MUME confirms it where the bridge confirms
-## item commands (operations.completed: given(), given in part or refused, MUME's words), else only sent.
-func began_giving(went: bool, what: String, commands: Array) -> bool:
+func began_giving(went: bool, what: String, commands: Array, person: Dictionary) -> bool:
 	if not went:
 		return false
-	var to: String = str(window.give_to.get("name", ""))
-	if confirmed_mode and operations.active and _queued_move.is_empty():
+	var to: String = str(person.get("name", ""))
+	var giving: String = "Giving %s to %s…" % [what, to]
+	if not _queued_move.is_empty():
+		window.give_receipt.pending(giving)
+	elif confirmed_mode and operations.active:
 		_giving = {"what": what, "to": to, "copies": commands.size()}
-		window.give_receipt.pending("Giving %s to %s…" % [what, to])
+		window.give_receipt.pending(giving)
 	else:
 		window.give_receipt.sent("Sent: %s" % ("; ".join(PackedStringArray(commands)) if commands.size() <= 2 else "%s (×%d)" % [commands[0], commands.size()]))
 	return true
 
-## The pending gift's outcome on give mode's receipt: all given, given in part (how many of how many), or refused, with
-## MUME's last line where it said one.
+func present_word(person: Dictionary) -> String:
+	var id: int = int(person.get("id", -1))
+	if ctx == null or not ctx.session.room_chars.occupants.has(id):
+		return ""
+	return ctx.session.room_chars.exact_for(id)
+
+func drop_queued(words: String) -> void:
+	if str(_queued_move.get("target", {}).get("role", "")) == "give":
+		window.give_receipt.dropped(words)
+	_queued_move.clear()
+
 func gift_settled(status: String, message: String) -> void:
 	if _giving.is_empty():
 		return
@@ -820,7 +832,7 @@ func close() -> void:
 	operations.cancel("Inventory closed; remaining commands cancelled.")
 	_recovery_commands.clear()
 	_recovery_command = ""
-	_queued_move.clear()
+	drop_queued("Not sent: the window was closed.")
 	_relook.clear()
 	_queued_look = ""
 	_refresh_due_ms = 0
@@ -853,7 +865,7 @@ func forget() -> void:
 	_ground_operation = false
 	_automatic_refresh_failed = false
 	_queued_look = ""
-	_queued_move.clear()
+	drop_queued("Not sent: the connection dropped.")
 	_external_ground_pending = false
 	_recovery_commands.clear()
 	_recovery_command = ""
@@ -939,6 +951,10 @@ func command_for(source: Dictionary, target: Dictionary, preview: bool = false) 
 		return ""
 	if target.get("role") == "container" and model.contents_of(str(target.get("tab", ""))).get("complete") == false:
 		return ""
+	if target.get("role") == "give":
+		var word: String = present_word(target.get("to", {}))
+		var what: String = model.selector_of(source)
+		return "give %s %s" % [what, word] if not word.is_empty() and not what.is_empty() else ""
 	if source.get("role") != "ground":
 		if confirmed_mode and source.get("role") in ["container", "equipment"] and target.get("role") in ["container", "equipment"]:
 			if source.get("role") == target.get("role") and source.get("tab", "") == target.get("tab", ""):
@@ -1870,6 +1886,17 @@ func ask_what_moved() -> void:
 		_last_command_ms = Time.get_ticks_msec()
 		_refresh_due_ms = _last_command_ms + REFRESH_DELAY_MS
 
+func send_queued_gift(source: Dictionary, target: Dictionary) -> void:
+	var person: Dictionary = target.to
+	if window.can_transfer(source, target):
+		var command: String = command_for(source, target)
+		if began_giving(perform(command, source, target), str(source.get("name", "it")), [command], person):
+			return
+	var words: String = "Not sent: %s is no longer here." % str(person.get("name", "")) if present_word(person).is_empty() \
+		else "Not sent: the item changed. Select it again."
+	window.give_receipt.dropped(words)
+	say_unnamed(words, source)
+
 ## The window's one line about whether it can act.
 func refresh_status() -> void:
 	var why: String = ctx.sink().refusal() if ctx != null else CommandSink.NOT_CONNECTED
@@ -1905,7 +1932,9 @@ func process_frame_work(_delta: float) -> void:
 		var source: Dictionary = queued.source
 		source["kind"] = "mume_item"
 		model.revert()
-		if window.can_transfer(source, queued.target):
+		if str(queued.target.get("role", "")) == "give":
+			send_queued_gift(source, queued.target)
+		elif window.can_transfer(source, queued.target):
 			var wanted: int = TypedRead.int_of(queued, "copies", 1)
 			if wanted > 1:
 				window.move_copies(source, queued.target, wanted)

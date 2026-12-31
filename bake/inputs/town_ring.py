@@ -184,7 +184,7 @@ def towns(table, facts, town_edge):
 
 def named_below(fact):
     text = COMPOUND_SIDE.sub("corner", str(fact.get("text") or ""))
-    return tuple(side for side in SIDES if WALL_SAID.search(side_words.side_sentences(text, side)))
+    return tuple(side for side in SIDES if WALL_SAID.search(side_words.near_sentences(text, side)))
 
 
 def islands(rects, streets):

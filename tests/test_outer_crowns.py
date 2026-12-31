@@ -7,7 +7,10 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
+from bake.edges import way_sides
+from bake.shared import outer_crowns
 from bake.ways import way_records
 from tools import house_drawers
 from tools.house_lab import hobbit_plans, home_site, homes, outer_homes, outer_ruins, refit_ways
@@ -18,6 +21,18 @@ OUTER_PATH = os.path.join(ROOT, "data", "house_kit", "outer_crowns.json")
 
 
 class OuterCrownsTest(unittest.TestCase):
+    def test_each_leaf_of_one_house_with_two_doors_is_its_own_ways_door(self) -> None:
+        leaves = [{"part": "door_leaf", "way": ["1", "south"], "origin": [-8.0, 1.3, -7.5]},
+                  {"part": "door_leaf", "way": ["2", "south"], "origin": [8.0, 1.3, -7.5]}]
+        portal = {"space": "space:two-doors", "face": "a", "piece": "house"}
+        with mock.patch.object(outer_crowns, "kit_plans", return_value={"space:two-doors": {"placements": leaves}}):
+            front = {"a": "1", "dir_a": "south", "portal": dict(portal, hand_front={"along": 8.0})}
+            second = {"a": "2", "dir_a": "south", "portal": portal}
+            self.assertEqual(way_sides.front_along(front, "a"), 0.0)
+            self.assertIsNone(way_sides.front_along(second, "a"))
+            for edge in (front, second):
+                self.assertEqual(way_sides.model_of(None, edge, edge["portal"])[0], "model:space:two-doors")
+
     def test_door_follows_moved_opening_and_hinge(self) -> None:
         fixture = outer._khuzur_fixture()
         for hinge, axis in (("low", 1), ("high", -1)):

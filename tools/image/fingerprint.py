@@ -1,12 +1,16 @@
-import gzip
 import hashlib
 import io
 import json
 import math
+import os
+import sys
 import zlib
 
 import numpy as np
 from PIL import Image, ImageFilter
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 
 def digest(value):
@@ -80,7 +84,10 @@ def math_library(a, b):
 def packing(raw):
     for level in (1, 6, 9):
         yield "zlib.level_%d" % level, zlib.compress(raw, level)
-    yield "gzip.mtime_0", gzip.compress(raw, mtime=0)
+    buffer = io.BytesIO()
+    with gzip_writer(buffer) as writer:
+        writer.write(raw)
+    yield "gzip.mtime_0", buffer.getvalue()
 
 
 def pictures(a):

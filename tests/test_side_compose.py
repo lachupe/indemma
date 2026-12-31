@@ -13,8 +13,10 @@ from bake.coarse_plan import plan_world as pw
 from bake.edges.kit_face import PARAPET_LOW
 from bake.side_pieces.battlements import KERB_LOW
 from bake.inputs import side_words
+from bake.inputs import town_ring
 from bake.water import fall_cliff as fc
 from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_houses
 from bake.side_pieces import side_wall_openings
 from bake.inputs import spaces
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
@@ -634,6 +636,38 @@ class RoofRooms(unittest.TestCase):
         said = sc.sentences_for(here, "north", sc.words.ELSEWHERE)
         self.assertNotIn("ruined", said)
 
+    def test_a_way_whose_side_the_hand_leaves_open_gets_no_course_by_its_terrain(self):
+        rooms = {"w": room(0, 0, "FOREST"), "c": room(1, 0, "CITY")}
+        way = opening("w", "east", "c", "west")
+        for stated, runs in ((frozenset(), True), (frozenset({("c", "west")}), False)):
+            world = pw.make_world(rooms)
+            world.update(plates={}, hand_open=stated)
+            run_of = sc.compose(world, [way])["sides"][way["key"]]["enclosure"]["run"]
+            self.assertEqual(run_of["left"] > 0.0 and run_of["to_corner"], runs)
+
+    def test_a_way_the_bake_keeps_covered_keeps_its_course_where_the_hand_leaves_the_side_open(self):
+        rooms = {"w": room(0, 0, "FOREST"), "c": room(1, 0, "CITY")}
+        way = opening("w", "east", "c", "west", discovery={"secret": True})
+        runs = []
+        for stated in (frozenset(), frozenset({("c", "west")})):
+            world = pw.make_world(rooms)
+            world.update(plates={}, hand_open=stated)
+            runs.append(sc.compose(world, [way])["sides"][way["key"]]["enclosure"]["run"])
+        self.assertTrue(runs[0]["to_corner"] and runs[0]["left"] > 0.0)
+        self.assertEqual(runs[1], runs[0])
+
+    def test_a_side_left_open_keeps_its_course_at_a_door_and_where_the_words_name_it(self):
+        for text, more in (("", {"door": {"names": ["", ""], "flags": []}}), ("A thick hedge stands to the west.", {})):
+            rooms = {"w": room(0, 0, "FOREST"), "c": room(1, 0, "CITY", text=text)}
+            way = opening("w", "east", "c", "west", **more)
+            runs = []
+            for stated in (frozenset(), frozenset({("c", "west")})):
+                world = pw.make_world(rooms)
+                world.update(plates={}, hand_open=stated)
+                runs.append(sc.compose(world, [way])["sides"][way["key"]]["enclosure"])
+            self.assertTrue(runs[0]["run"]["to_corner"] and runs[0]["run"]["left"] > 0.0, text)
+            self.assertEqual(runs[1], runs[0], text)
+
     def test_a_wood_seen_far_off_does_not_make_a_bare_field_an_enclosure(self):
         text = ("At low points in the landscape the horizon is limited to the surrounding grasses; on the high points one could see little\n"
                 "to break the unchanging plains other than the hazy shadow of a large forest far\nto the northwest.")
@@ -662,6 +696,49 @@ class RoofRooms(unittest.TestCase):
     def test_a_place_is_not_made_by_words_about_elsewhere(self):
         self.assertFalse(sc.is_place({"text": "To the far south small fences surrounding cultivated fields can be spotted."}))
         self.assertTrue(sc.is_place({"text": "A heap of bones lies in the far southwest corner and a fence surrounds you."}))
+
+
+class FarHedgesAndWalls(unittest.TestCase):
+    def test_eastward_and_the_like_name_a_side(self):
+        for side, word in (("north", "northward"), ("south", "southwards"), ("east", "eastward"), ("west", "westwards")):
+            said = side_words.side_sentences("%s a tall hedgerow runs." % word.capitalize(), side)
+            self.assertIn("hedgerow", said, word)
+
+    def test_a_far_clause_after_whilst_leaves_the_near_side_its_hedge(self):
+        text = ("Eastward, beyond a tall hedgerow, a barren plain opens out before you, "
+                "whilst to the south, in the far distance, the road meets a river.")
+        self.assertIn("hedgerow", side_words.near_sentences(text, "east"))
+        self.assertNotIn("hedgerow", side_words.near_sentences(text, "south"))
+
+    def test_what_is_not_far_is_here(self):
+        for side, text in (("north", "Not far to the north are the walls."),
+                           ("north", "A stair in the north wall leads up not too far\naway."),
+                           ("west", "Not too far west of here, the wall ends."),
+                           ("south", "High on the broad southern wall, you can see far away.")):
+            self.assertIn("wall", side_words.near_sentences(text, side), text)
+
+    def test_a_hedge_seen_far_off_is_no_hedge_between_two_rooms(self):
+        rooms = {"a": {"text": "You can see the hedge far north."}, "b": {"text": "The hedge lies far to the south."}}
+        self.assertFalse(pw.both_say_hedge(rooms, "a", "b", "north"))
+        rooms = {"a": {"text": "A hedge runs to the north."}, "b": {"text": "A hedge runs to the south."}}
+        self.assertTrue(pw.both_say_hedge(rooms, "a", "b", "north"))
+
+    def test_a_town_side_takes_no_wall_from_a_wall_seen_far_off(self):
+        edge = {"a": "a", "dir_a": "north"}
+        for text, walled in (("Far to the north a city wall can be seen.", False), ("A city wall rises to the north.", True)):
+            got = side_houses.what({"rooms": {"a": {"text": text, "terrain": "CITY"}}}, edge)
+            self.assertEqual(got == side_houses.WALL_COURSE, walled, text)
+            self.assertEqual(town_ring.named_below({"text": text}) == ("north",), walled, text)
+
+
+class NoBuiltWall(unittest.TestCase):
+    def test_a_wall_made_of_water_fire_mist_trees_or_thorn_is_no_wall(self):
+        for text in ("A wall made of water blocks passage northward.", "To the north rises a wall of fire.",
+                     "A wall of solid mist stands to the north.", "North of here is a wall of trees.", "A wall of thorns grows to the north."):
+            self.assertNotIn("wall", side_words.near_sentences(text, "north"), text)
+        for text in ("To the north is a wall of small thorny bushes.", "A wall of tree trunks stands to the north.",
+                     "A wall of grey stone stands to the north."):
+            self.assertIn("wall", side_words.near_sentences(text, "north"), text)
 
 
 class BuiltPlaces(unittest.TestCase):
@@ -702,6 +779,18 @@ class BuiltPlaces(unittest.TestCase):
         self.assertFalse(any(r.get("by") == "place" for r in recs))
         self.assertTrue(sc.is_place({"text": "A tall stone wall surrounds the yard."}))
         self.assertTrue(sc.is_place({"text": "A six feet high stone wall completes the enclosure."}))
+
+    def test_the_land_about_a_room_is_no_enclosure(self):
+        for text in ("A small dirt road cuts through the surrounding fields.",
+                     "Poor soil is evident in the surroundings.",
+                     "The surrounding lands are quiet.",
+                     "You are surrounded by plains to your east and your west.",
+                     "Tall grasses surround you."):
+            self.assertFalse(sc.is_place({"text": text}), text)
+        for text in ("Lush hedgerows separate these plots from the surrounding countryside.",
+                     "A surrounding stonefence stands here.",
+                     "You are surrounded on all sides by tall tents."):
+            self.assertTrue(sc.is_place({"text": text}), text)
 
     def test_open_country_is_no_place(self):
         recs = self.kinds("The grass waves in the wind. A farm lies far to the north.")
@@ -1111,6 +1200,39 @@ class FieldRules(unittest.TestCase):
         ditch_world["plates"] = {}
         self.assertEqual(sc.enclosure_family(ditch_world, way, []), ("bank", "words"))
         self.assertEqual(set(sc.FLAT_OF.values()) & set(sc.MOUND_KINDS), set())
+
+    def test_bare_street_way_takes_the_stated_town_edge(self):
+        stone = {"kind": "stone", "opening": True}
+        rooms = {"a": room(0, 0, "CITY"), "b": room(1, 0, "CITY")}
+        way = dict(opening("a", "south", "", ""), key="a:south|", kind="void", closure_a=stone, closure_b=None)
+        model = dict(way, portal={"look": "model"}, kit_across={"roofed": True})
+        plate = dict(way, a="p", key="p:south|")
+
+        def family(e, edge="fence", **more):
+            world = dict(pw.make_world(rooms), plates={"p": room(9, 9, "CITY")}, open_world=True, town_edge=({"a": "town", "p": "town"}, {"town": edge}))
+            return sc.enclosure_family(dict(world, **more), e, [])
+
+        self.assertEqual(family(way), ("fence", "town_edge"))
+        self.assertEqual(family(dict(way, closure_a={"kind": "none"})), ("fence", "town_edge"))
+        self.assertEqual(family(model), ("front", "closure"))
+        self.assertEqual(family(dict(way, home={"face": "b"}, portal={"look": "door"})), ("front", "closure"))
+        self.assertEqual(family(plate), ("front", "closure"))
+        self.assertEqual(family(way, over={"a": "house"}), ("front", "closure"))
+        self.assertEqual(family(way, open_world=False), ("front", "closure"))
+        self.assertEqual(family(way, edge="town_wall"), ("front", "closure"))
+
+    def test_bare_closed_street_side_takes_the_stated_town_edge(self):
+        rooms = {"a": room(0, 0, "CITY")}
+        side = closed("a", "north")
+        kinds = {}
+        for edge in ("fence", "town_wall"):
+            world = dict(pw.make_world(rooms), plates={}, open_world=True, town_edge=({"a": "town"}, {"town": edge}))
+            with mock.patch.object(sc, "compose_closed", return_value=({"building_back": 5.0}, {"building_back": "terrain"}, 4.0, 0.0, False)), \
+                    mock.patch.object(sc, "town_courses", return_value={}), mock.patch.object(sc, "unstated", return_value=False):
+                rec = sc.compose(world, [side])["sides"][side["key"]]
+            kinds[edge] = rec["blocker"], rec["by"]
+        self.assertEqual(kinds["fence"], ("fence", "town_edge"))
+        self.assertEqual(kinds["town_wall"][0], "building_back")
 
     def test_every_side_without_an_exit_carries_a_blocker(self):
         """FIX.546 (the user, 2026-11-17 22:45: "The mounds were used in places where there should be an exit blocked"): a closed side that

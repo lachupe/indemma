@@ -43,6 +43,7 @@ func run() -> void:
 		check_hidden_behind("numenorean", shown)
 		check_hidden_behind("", shown)
 		check_seen_through(shown)
+		check_found_in_timber(shown)
 	check_when()
 	print("covered_side_leaf_smoke: %s" % ("FAILED" if failed else "ok"))
 	PlacePeople.reset()
@@ -355,6 +356,24 @@ func check_open_and_found(shown: String) -> void:
 	policy.learn(ROOMS[other(shown)], DIRS[other(shown)])
 	check(not way.kept_back and way.made == made + 1 and way.hung_found(), "found: whole at once, its leaf hung again once as a found door's")
 	drop([way] as Array[WayObject])
+
+func hung_mesh(way: WayObject) -> Mesh:
+	var leaves: Array[MeshInstance3D] = WayObject.hung_leaves(way)
+	return leaves[0].mesh if not leaves.is_empty() else null
+
+func check_found_in_timber(shown: String) -> void:
+	policy.configure(map, {}, true)
+	var leaf: Dictionary = {"kind": "kit", "material": "stone", "plain": true}
+	var stone: WayObject = hang(row_of(shown, leaf), shown)
+	var way: WayObject = hang(row_of(shown, leaf.merged({"found_leaf": "kit", "found_material": "timber"})), shown)
+	check(hung_mesh(way) == hung_mesh(stone) and way.leaf_material() == "stone" and way.leaf_kind() == "kit",
+			"unfound: the door is what it was, %s" % way.leaf_material())
+	check(alike(extent(way, WayObject.LEAF_NODE), extent(stone, WayObject.LEAF_NODE)), "unfound: and stands where it stood")
+	policy.learn(ROOMS[other(shown)], DIRS[other(shown)])
+	way.refresh()
+	check(way.hung_found() and way.leaf_material() == "timber" and hung_mesh(way) == CaveKit.door_leaf(false),
+			"found: the timber leaf hangs (%s, %s)" % [way.leaf_material(), hung_mesh(way)])
+	drop([stone, way] as Array[WayObject])
 
 func check_when() -> void:
 	var row: Dictionary = row_of("b", {"kind": "slab"})

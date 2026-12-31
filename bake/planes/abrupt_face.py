@@ -49,7 +49,7 @@ from typing import NamedTuple
 import numpy as np
 
 from bake.planes.face_angles import ANGLE_BANK, ANGLE_BROAD, ANGLE_EARTH, ANGLE_SHEER, LEAST_ANGLE
-from bake.planes.face_parts import BED, FREE, LIP, WALL
+from bake.planes.face_parts import BED, FREE, LAID, LIP, WALL
 
 OWNERS = ("hill", "canyon", "fall", "cliff", "bank", "ridge")
 RIM_HOLD = 2.0
@@ -318,6 +318,10 @@ class Guard:
     def walls(self):
         """Bool over the grid: the held wall and lip points (a sharp face's own, never another stage's step: mouth_land.rim_steps())."""
         return wall_points(self.part, self.mask)
+
+    def laid(self):
+        """Bool over the grid: the held points of the hand's laid ground (bake/planes/laid_ground.py): their water is the hand's too."""
+        return self.mask & (self.part == LAID)
 
     def hold(self, fine, name):
         if getattr(self, "_flat", None) is None:

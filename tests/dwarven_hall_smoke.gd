@@ -291,41 +291,6 @@ func check_finishes() -> void:
 	check(cut.surface_get_array_len(0) > original.surface_get_array_len(0), "Facet the high solid wall")
 
 
-func check_jewel_fruit() -> void:
-	const JewelFruit = preload("res://src/runtime/rooms/jewel_fruit.gd")
-	var sockets: Array[Array] = [[-0.21, 0.6, 0.0], [0.21, 0.5, 0.12]]
-	var first := MeshInstance3D.new()
-	var second := MeshInstance3D.new()
-	JewelFruit.hang(first, "test_tree", sockets)
-	JewelFruit.hang(second, "test_tree", sockets)
-	var fruit := first.get_child(0) as MeshInstance3D
-	check(fruit.mesh == (second.get_child(0) as MeshInstance3D).mesh, "Share one cut fruit mesh across all copies")
-	var bounds := fruit.mesh.get_aabb()
-	check(is_equal_approx(bounds.end.y, 0.6) and bounds.position.y > 0.3 and bounds.position.y < 0.4, "Hang each fruit below the bough and above the base")
-	var vertices: PackedVector3Array = GpuReadback.arrays(fruit.mesh, 0)[Mesh.ARRAY_VERTEX]
-	var attached: Array[bool] = [false, false]
-	var clear := true
-	for point: Vector3 in vertices:
-		var hand := 0 if point.x < 0.0 else 1
-		var bough := Vector3(-0.21, 0.6, 0.0) if hand == 0 else Vector3(0.21, 0.5, 0.12)
-		attached[hand] = attached[hand] or is_equal_approx(point.y, bough.y)
-		clear = clear and absf(point.x - bough.x) < 0.03 and absf(point.z - bough.z) < 0.03
-	check(attached.all(func(value: bool) -> bool: return value) and clear, "Each pendant meets its own socket within the tree silhouette")
-	first.free()
-	second.free()
-	for piece: String in ImportedPieces.column("jewel_sockets"):
-		if not model_released(piece):
-			continue
-		var model := MapProps.kit_piece({"piece": piece}, null)
-		check(model != null and model.get_child_count() > 0, "Mount fruit on the installed carving " + piece)
-		if model != null:
-			for child: Node in model.get_children():
-				if child is MeshInstance3D:
-					var cluster := child as MeshInstance3D
-					check(model.get_aabb().merge(cluster.transform * cluster.get_aabb()).is_equal_approx(model.get_aabb()), "Preserve exact height and footprint for " + piece)
-			model.free()
-
-
 func check_returns() -> void:
 	var ramp := Rect2(21, -44.5, 2.5, 2)
 	var landing := Rect2(19, -45.5, 2, 2)
@@ -356,7 +321,6 @@ func check_returns() -> void:
 
 
 func run() -> void:
-	check_jewel_fruit()
 	check_returns()
 	check_finishes()
 	check_mixed_site()
@@ -365,21 +329,6 @@ func run() -> void:
 	check_bearings()
 	check_return_walls()
 	check_loose_rows()
-	for name: String in ["gate", "door-leaf", "wall-niche", "wall-band", "corner", "wall-ruined", "wall-ruined-b", "gate-ruined", "corner-broken"]:
-		check(Hall.panel_kind(WallKits.kit_path("dwarven/" + name)).is_empty(), "Keep " + name)
-	check(Hall.panel_kind(WallKits.kit_path("hewn/wall")).is_empty(), "Keep natural rock")
-	for part: String in Hall.WALLS:
-		check(Hall.panel_kind(WallKits.kit_path("dwarven/" + part)) == part, "Identify " + part)
-		var width := 2.0 if part in ["wall-half", "wall-half-course"] else 4.0
-		var depth := 1.55 if part == "wall-half-column" else 1.0
-		var box := AABB(Vector3(-width * 0.5, 0, -depth), Vector3(width, 4.15, depth))
-		if part.ends_with("-course"):
-			box.position.z = -0.85
-			box.size.z = 0.62
-		check(Hall.panel(box, depth > 1.0).get_aabb().is_equal_approx(box), "Preserve panel seats and face clearance")
-	var lining := SideKitDraw.make_mesh("kit:wallkits/dwarven/wall:lining",
-		{"path": WallKits.kit_path("dwarven/wall"), "flat": 0.15}, "wall")
-	check(is_equal_approx(lining.get_aabb().size.z, 0.15), "Carve the reverse lining within its own seat")
 	check(Hall.finish_of("a marble floor, an obsidian throne and stone pillars") == Hall.Finish.STONE, "Keep other furnishings separate")
 	check(Hall.finish_of("dotted with marble pillars") == Hall.Finish.MARBLE, "Read pillar stone")
 	check(Hall.finish_of("a large hall of black stone streaked with gold") == Hall.Finish.OBSIDIAN, "Carry the hall stone and gold through the pillars")

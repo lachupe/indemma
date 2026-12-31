@@ -48,6 +48,7 @@ var _affects: PackedStringArray = []
 var _changed_at: float = -INF
 var _needs: Dictionary[String, bool] = {}
 var _opening_due: bool = false
+var _own_read: CommandPress = null
 var _last_attempt: float = -INF
 var _background_after: float = -INF
 var _next_repeat: float = INF
@@ -142,7 +143,7 @@ func close() -> void:
 	_opening_due = false
 	window.visible = false
 	if ctx != null and ctx.session.quiet != null:
-		ctx.session.quiet.cancel_pending(self)
+		drop_reads()
 	set_process(vitals != null and sheet != null)
 
 ## Escape on the open sheet: frees the pointer when it is held for looking (MouseLook), else closes.
@@ -266,7 +267,13 @@ func on_stated(part: String, keys: Array, full: bool) -> void:
 	if not _opening_due and _needs.is_empty() and (full or owed) and sheet.last_info != -INF:
 		_failed = 0
 		if ctx.session.quiet != null and ctx.session.quiet.holds("info"):
-			ctx.session.quiet.cancel_pending(self)
+			drop_reads()
+
+func drop_reads() -> void:
+	if _own_read != null:
+		window.unfollow(WindowScript.REFRESH, _own_read)
+		_own_read = null
+	ctx.session.quiet.cancel_pending(self)
 
 func on_full_reply(reply: Dictionary) -> void:
 	if reply.get("status") == "stopped" or QuietRead.unsent_for(reply) == QuietRead.FIGHT:
@@ -357,6 +364,8 @@ func ask(command: String, by_player: bool = true, cancels_with: Node = null) -> 
 		window.say("`%s` is waiting for a safe moment." % QUIET_SAID[command])
 		return
 	window.follow(command, read)
+	if cancels_with == self and command == WindowScript.REFRESH:
+		_own_read = read
 	window.say("Asked MUME for `%s`; the sheet follows its reply." % QUIET_SAID[command])
 
 func not_asked_words() -> String:

@@ -1,16 +1,274 @@
 {
  "name": "hand-mapedit.1611-caravanserai",
- "who": "the user, 2026-12-29 (MAPEDIT.1611, from A Wide Clearing 5944)",
+ "who": "the user, 2026-12-30 (MAPEDIT.1611, the caravanserai south of A Wide Clearing 5940)",
  "rooms": [
   {
    "room": "map:6164",
    "frame": "space:a-musty-old-room",
-   "evidence": "MAPEDIT.1611 (the user, 2026-12-29, at 5944: \"the ground is still fucked up, the house is not sitting where it should, like W W S S\"): two west and two south of 5944 is A Musty Old Room 6164, so the caravanserai's house model stands on it; 6165, 6166, 6167 and 6168 stay rooms of the house under its lid. Undo: drop this room's house_stands.",
+   "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Caravan serai has 2 room, with 2 entrances into the main building ... Rebuild the place, from ground zero\"; \"I'd also prefer to keep the house an instance and 2x1 size from the outside with two entrances\"): the place is an instance entered by both doors; no house of one room stands on A Musty Old Room 6164. Undo: put house_stands back.",
+   "drop": {
+    "house_stands": true
+   },
    "fields": {
-    "house_stands": true,
-    "note": "MAPEDIT.1611 (the user, 2026-12-29, at 5944: \"the ground is still fucked up, the house is not sitting where it should, like W W S S\"): the caravanserai's house model stands on A Musty Old Room 6164 alone, two west and two south of 5944. Undo: drop this room's house_stands and note."
+    "note": "MAPEDIT.1611 (the user, 2026-12-30: \"Caravan serai has 2 room, with 2 entrances into the main building ... Rebuild the place, from ground zero\"; \"I'd also prefer to keep the house an instance and 2x1 size from the outside with two entrances\"): the caravanserai is an instance; from outside it is one ruined building of the house kit over the cells of 6164 and 6165. Undo: drop this note."
+   }
+  },
+  {
+   "room": "map:6161",
+   "frame": "world",
+   "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"): the station's yard has its stake walls and the stakes mounts are tied to. Undo: drop this room's hand.",
+   "fields": {
+    "hand": [
+     {
+      "anchor": "floor",
+      "at": [
+       -6.0,
+       7.0
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
+      "facing": 180,
+      "height": 2.6,
+      "pieces": [
+       "rustic_palisade_wall"
+      ],
+      "prop": "camp_stakes_wall",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       -2.9,
+       7.1
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
+      "facing": 183,
+      "height": 2.4,
+      "pieces": [
+       "rustic_palisade_broken"
+      ],
+      "prop": "camp_stakes_broken",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       0.2,
+       7.0
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
+      "facing": 178,
+      "height": 2.6,
+      "pieces": [
+       "rustic_palisade_wall"
+      ],
+      "prop": "camp_stakes_wall",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       3.4,
+       7.1
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
+      "facing": 180,
+      "height": 2.5,
+      "pieces": [
+       "rustic_palisade_wall"
+      ],
+      "prop": "camp_stakes_wall",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       6.3,
+       7.0
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
+      "facing": 182,
+      "height": 2.6,
+      "pieces": [
+       "rustic_palisade_wall"
+      ],
+      "prop": "camp_stakes_wall",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       7.2,
+       4.9
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
+      "facing": 90,
+      "height": 2.5,
+      "pieces": [
+       "rustic_palisade_wall"
+      ],
+      "prop": "camp_stakes_wall",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       7.1,
+       -4.6
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
+      "facing": 90,
+      "height": 2.5,
+      "pieces": [
+       "rustic_palisade_wall"
+      ],
+      "prop": "camp_stakes_wall",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       -7.2,
+       4.8
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
+      "facing": 90,
+      "height": 2.6,
+      "pieces": [
+       "rustic_palisade_wall"
+      ],
+      "prop": "camp_stakes_wall",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       -7.2,
+       -4.6
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
+      "facing": 92,
+      "height": 2.5,
+      "pieces": [
+       "rustic_palisade_wall"
+      ],
+      "prop": "camp_stakes_wall",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       -4.6,
+       3.4
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Large wooden stakes have been implanted in the ground to allow individuals to tether their mounts\". The spot is ours. Undo: drop this line",
+      "facing": 10,
+      "height": 1.5,
+      "pieces": [
+       "rustic_post_banded"
+      ],
+      "prop": "hitching_rail",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       -2.0,
+       4.1
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Large wooden stakes have been implanted in the ground to allow individuals to tether their mounts\". The spot is ours. Undo: drop this line",
+      "facing": 250,
+      "height": 1.4,
+      "pieces": [
+       "rustic_post_banded"
+      ],
+      "prop": "hitching_rail",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       1.2,
+       3.6
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Large wooden stakes have been implanted in the ground to allow individuals to tether their mounts\". The spot is ours. Undo: drop this line",
+      "facing": 95,
+      "height": 1.55,
+      "pieces": [
+       "rustic_post_banded"
+      ],
+      "prop": "hitching_rail",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       4.0,
+       4.0
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Large wooden stakes have been implanted in the ground to allow individuals to tether their mounts\". The spot is ours. Undo: drop this line",
+      "facing": 170,
+      "height": 1.45,
+      "pieces": [
+       "rustic_post_banded"
+      ],
+      "prop": "hitching_rail",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       4.6,
+       -3.2
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Large wooden stakes have been implanted in the ground to allow individuals to tether their mounts\". The spot is ours. Undo: drop this line",
+      "facing": 40,
+      "height": 1.5,
+      "pieces": [
+       "rustic_post_banded"
+      ],
+      "prop": "hitching_rail",
+      "tint": "none"
+     }
+    ]
    }
   }
  ],
- "watch": [6164, 6165, 6166, 6167, 6168, 5940, 6161, 5944]
+ "watch": [
+  6164,
+  6165,
+  6166,
+  6167,
+  6168,
+  6169,
+  5940,
+  6161,
+  5944
+ ],
+ "spaces": {
+  "space:a-musty-old-room": {
+   "display": "instance",
+   "icon": "house",
+   "front": "map:5940 south",
+   "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Caravan serai has 2 room, with 2 entrances into the main building ... Rebuild the place, from ground zero\"; \"I'd also prefer to keep the house an instance and 2x1 size from the outside with two entrances\"): the six rooms of the caravanserai (6164 to 6169) are one instance; outside stands one building of the house kit (data/house_kit/outer/ruins.json), two cells wide and one deep on the cells of 6164 and 6165, with the archway door of 5940 and the pine door of 6161 in its north side. It was a miniature spread over six cells (MAPEDIT.90 D). Undo: display miniature and drop front, icon and portals.",
+   "portals": {
+    "map:5940 south": {
+     "at": [
+      344.5,
+      -83.0
+     ],
+     "size": [
+      2.0,
+      1.0
+     ],
+     "icon": "house",
+     "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Caravan serai has 2 room, with 2 entrances into the main building ... Rebuild the place, from ground zero\"; \"I'd also prefer to keep the house an instance and 2x1 size from the outside with two entrances\"): the archway of A Wide Clearing 5940 leads into A Musty Old Room 6164; the one building stands here, over the cells 344 and 345, -83. Undo: drop this portal."
+    },
+    "map:6161 south": {
+     "icon": "house",
+     "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Caravan serai has 2 room, with 2 entrances into the main building ... Rebuild the place, from ground zero\"; \"I'd also prefer to keep the house an instance and 2x1 size from the outside with two entrances\"): the pine door of A Concealed Enclosure 6161 leads into A Dusty Hallway 6165 through the same building's second door; no model of its own (ADR 0163). Undo: drop this portal."
+    }
+   },
+   "one_roof": true
+  }
+ }
 }

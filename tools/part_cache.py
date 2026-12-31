@@ -532,8 +532,11 @@ def started(command: list[str], root: Path, log) -> int:
     child = subprocess.Popen(command, cwd=root, stdout=log, stderr=subprocess.STDOUT if log else None)
 
     def stop(number, _frame):
-        child.send_signal(signal.SIGTERM if command[0] != "strace" else signal.SIGKILL)
-        child.wait()
+        """Not child.wait(): the wait() this interrupts holds the child's lock, so a second one in the same thread never returns."""
+        if child.returncode is None:
+            with contextlib.suppress(ProcessLookupError, ChildProcessError):
+                os.kill(child.pid, signal.SIGTERM if command[0] != "strace" else signal.SIGKILL)
+                os.waitpid(child.pid, 0)
         os._exit(128 + number)
 
     for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):

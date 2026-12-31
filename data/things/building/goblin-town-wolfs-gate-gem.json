@@ -28,9 +28,9 @@
   {
    "file": "model.glb",
    "installed": {
-    "how": "tools/blender/meshy_finish.py --smooth --texture 2048 --height 11.35 (14.95 x 14.99 x 11.35 m; never cut)",
+    "how": "tools/blender/meshy_finish.py --smooth --texture 2048 --height 11.35 (14.95 x 14.99 x 11.35 m; never cut); 2026-12-30 leaned back by tools/meshy_kit/lean_top.py as Goblin_Town_Wolfs_Gate_Leaned.glb (MAPEDIT.1814)",
     "path": "assets/props/meshy-icons/Goblin_Town_Wolfs_Gate.glb",
-    "piece": "icons_goblin_town_wolfs_gate",
+    "piece": "icons_goblin_town_wolfs_gate_leaned",
     "when": "2026-11-22"
    },
    "job": "keep/meshy/places-2/wolfs-gate",
