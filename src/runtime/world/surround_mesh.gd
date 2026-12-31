@@ -6,6 +6,9 @@ const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 static func work_of(known: Dictionary) -> Callable:
 	return make_all.bind(known["holes"], known["look"], int(known["seed"]), known.get("land", {}))
 
+static func shelled(file: FrameLandFile, space: StringName, storey: int) -> bool:
+	return file.loaded and TypedRead.dict(TypedRead.dict(TypedRead.dict(file.header, "shells"), str(space)), "storeys").has(str(storey))
+
 static func land_values(catalogue: MapCatalogue, space: StringName, origin: Vector3i, grounds: Array, storey: int, floors: Array = [],
 		wells: Array[Rect2] = [], overlay: MapOverlay = null) -> Dictionary:
 	var file := FrameLandFile.of(catalogue)

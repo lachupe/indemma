@@ -736,6 +736,22 @@ func refresh_equipment() -> void:
 func refresh_carried() -> void:
 	carried_note.text = "Not known yet" if not model.inventory_known else ""
 
+func rename_tabs(renamed: Dictionary[String, String]) -> void:
+	shown_tab = renamed.get(shown_tab, shown_tab)
+	previous_storage_tab = renamed.get(previous_storage_tab, previous_storage_tab)
+	_bulk_tab = renamed.get(_bulk_tab, _bulk_tab)
+	_tab_ids.assign(_tab_ids.map(func(id: String) -> String: return renamed.get(id, id)))
+	if selected_source.has("tab"):
+		var from: String = str(selected_source["tab"])
+		selected_source["tab"] = renamed.get(from, from)
+	for held: Dictionary in [scroll_positions, tab_states]:
+		var was: Dictionary = held.duplicate()
+		for id: String in renamed:
+			held.erase(id)
+		for id: String in renamed:
+			if was.has(id):
+				held[renamed[id]] = was[id]
+
 func refresh_tabs() -> void:
 	var wanted: String = shown_tab
 	tab_bar.clear_tabs()
@@ -1358,11 +1374,14 @@ func select_item(cell: Control, shift: bool = false) -> void:
 	else:
 		say(held_or("%s · Actions or right-click to move" % str(cell.item.get("name", "")), selected_source))
 
-func clicks_in_world(cell: Control) -> bool:
+func click_acts(cell: Control) -> bool:
 	return cell.role == "ground" and ground_maximized and not give_mode()
 
-func press_in_world(cell: Control, press: InputEventMouseButton) -> void:
-	if controller != null and controller.has_method("press_ground"):
+func press_ground_row(cell: Control, press: InputEventMouseButton) -> void:
+	if not bool(cell.item.get("container", false)):
+		collect_actions()
+		run_quick_action(0)
+	elif controller != null and controller.has_method("press_ground"):
 		controller.call("press_ground", cell.source(), press)
 
 func context_for(cell: Control) -> void:

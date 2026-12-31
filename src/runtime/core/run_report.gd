@@ -37,7 +37,7 @@ func observe(frame: Dictionary) -> void:
 	if slowest.size() > KEEP:
 		slowest.pop_back()
 
-func record(view: Viewport, client: String, world: String) -> Dictionary:
+func record(view: Viewport, client: String, world: String, telemetry_bytes: int = 0) -> Dictionary:
 	var id: String = Crypto.new().generate_random_bytes(16).hex_encode()
 	var created: String = Time.get_datetime_string_from_system(true) + "Z"
 	var system: Dictionary = SystemReport.collect({"client": client, "world_pack": world})
@@ -50,6 +50,8 @@ func record(view: Viewport, client: String, world: String) -> Dictionary:
 	var payload: Dictionary = {"schema_version": 1, "kind": "run_report", "request_id": id, "created_at": created,
 		"description": "Performance report for this run", "system": system, "settings": settings,
 		"summary": summary, "slowest": slowest.duplicate(true)}
+	if telemetry_bytes > 0:
+		payload["telemetry"] = {"format": "gzip", "bytes": telemetry_bytes}
 	if JSON.stringify(payload).to_utf8_buffer().size() > LIMIT:
 		TypedRead.dict_of(system["graphics"]).erase("limits")
 	if id.length() != 32 or JSON.stringify(payload).to_utf8_buffer().size() > LIMIT:

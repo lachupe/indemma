@@ -81,7 +81,7 @@ static func detect_context(plain: String) -> Array:
 	if "News of Arda" in text:
 		return ["Open News of Arda", "reader", "news"]
 	if text.begins_with("· viewed:") or "· viewed:" in text:
-		return ["Open Viewed", "reader", "viewed"]
+		return ["Open Viewed", "reader", ConsolePanel.viewed_target(text)]
 	var low: String = text.to_lower()
 	if _has_word(text, "Justice") and ("unread" in low or "post" in low or "board" in low or "new" in low):
 		return ["Open Justice", "reader", "justice"]
