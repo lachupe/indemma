@@ -33,6 +33,7 @@ func run() -> void:
 		var file: FrameLandFile = land["file"]
 		var e: Dictionary = file.entry(StringName(land["frame"]))
 		for round: int in 2:
+			FrameLand.Soil._kept = null
 			var t0: int = Time.get_ticks_usec()
 			var made: Dictionary = FrameLand.make(file, StringName(land["frame"]), land["origin"], land["grounds"], int(land["storey"]), land.get("floors", []), SurroundMesh.voids_of(holes, land))
 			var t1: int = Time.get_ticks_usec()
