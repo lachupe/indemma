@@ -11,11 +11,12 @@ verification: {"scenario": "request_picture_smoke: a waiting ticket is told afte
 topic_plan: "self"
 fast_check: "request_picture_smoke"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "handed-over"
 branch: "fix/door-leaves-1231"
 worktree: "mume3d-bf-2377"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/door-leaves-1231", "started": "2026-12-30T23:27:32Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "41a4125ce5", "verdict": "land", "check": ["request_picture_smoke"], "source": "<storage>/topics/bugfixing-1230/review-334.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2441 — Quitting the client while a ticket waits for the consent or picture answer loses the ticket without a word
@@ -53,3 +54,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 Found 2026-12-30 in FIX.2426 part 2 (review 313, question 4). Every other way a ticket is dropped is told in the transcript with its text (finds_share.gd drop_ticket()). At quit the lists held, asking and the entries waiting for the screen grab are only in memory. Rule to try: they are written down at quit, on this computer only, and at the next start told with their text or asked again; nothing leaves the machine before a yes. Client, no bake.
+
+## Independent review 2026-12-31 · 41a4125ce5 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 41a4125ce5
+- verdict: land
+- check: request_picture_smoke
+- source: <storage>/topics/bugfixing-1230/review-334.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
