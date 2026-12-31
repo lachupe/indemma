@@ -126,6 +126,7 @@
     "bake.inputs.hand_layers",
     "bake.inputs.masonry",
     "bake.inputs.hand_readers",
+    "bake.inputs.hall_outline",
     "bake.inputs.hand_receipts",
     "bake.inputs.hillside_spec",
     "bake.inputs.ingest",

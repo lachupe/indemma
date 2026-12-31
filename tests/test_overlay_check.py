@@ -2,6 +2,7 @@
 made-up entries: each check takes a value the game reads and refuses one it drops, and a layer with a refused entry stops the read
 with the entry's reason."""
 import json
+import math
 import os
 import sys
 import unittest
@@ -10,12 +11,12 @@ from typing import ClassVar
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake.inputs import room_reading
+from bake.inputs import hall_outline, room_reading
 from bake.layout_py import overlay_check as oc
 from bake.layout_py import overlay_load
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.room_rules.room_facts import world
-from bake.shared import keys, overlay_defaults, paths  # noqa: E402
+from bake.shared import keys, mapxml, overlay_defaults, paths  # noqa: E402
 from bake.side_pieces import side_kits  # noqa: E402
 
 PROP = next(iter(world.prop_rules()["kinds"]))
@@ -429,6 +430,62 @@ class RingCourseFault(unittest.TestCase):
         self.assertEqual([ring_course.assembly_at(courses, room, side) for side in ("north", "east", "south", "west")], ["log-gate", "", "", ""])
         self.assertEqual([ring_course.assembly_at(courses, past, side) for side in ("north", "east", "south", "west")], ["", "", "", ""])
         self.assertEqual(ring_course.assembly_at(None, room, "north"), "")
+
+
+class HallGround(unittest.TestCase):
+    CELL = 16.0
+    ROW: ClassVar = {"rooms": ["1", "2", "3"], "isles": ["4"], "outline": [[3, 3, 1], [30, 3, 1], [30, 30, 1], [3, 30, 1]]}
+    CELLS: ClassVar = {"1": (0, 0), "2": (1, 0), "3": (0, 1), "4": (1, 1)}
+
+    def setUp(self):
+        self.rects = {key: tuple(self.CELL * v for v in (x, y, x + 1, y + 1)) for key, (x, y) in self.CELLS.items()}
+        self.hall = hall_outline.grounds({"hall": self.ROW}, self.rects)["1"]
+
+    def fault(self, at, hall, anchor="floor"):
+        return oc.patch_error({"hand": [{**EXACT, "anchor": anchor, "at": at, **({"drop": 1.0} if anchor == "ceiling" else {})}]}, hall)
+
+    def test_a_thing_stands_anywhere_on_the_floor_of_its_rooms_hall(self):
+        for at in ([0.0, 0.0], [12.6, 0.0], [21.0, -4.0], [0.0, 21.0]):
+            for anchor in ("floor", "ceiling"):
+                with self.subTest(at=at, anchor=anchor):
+                    self.assertEqual(self.fault(at, self.hall, anchor), "")
+
+    def test_a_thing_in_the_halls_rock_or_in_an_isle_is_refused_however_near_the_middle(self):
+        for at in ([-6.0, 0.0], [0.0, -5.5], [22.5, 0.0], [0.0, 23.0], [16.0, 16.0], [60.0, 0.0]):
+            with self.subTest(at=at):
+                self.assertIn("inside its rock", self.fault(at, self.hall))
+
+    def test_a_room_of_no_hall_keeps_its_own_cell(self):
+        self.assertEqual(self.fault([-7.5, 7.5], None), "")
+        self.assertIn("within 8", self.fault([12.6, 0.0], None))
+
+    def test_a_hall_with_a_room_the_hand_does_not_lay_gives_no_ground(self):
+        del self.rects["3"]
+        self.assertEqual(hall_outline.grounds({"hall": self.ROW}, self.rects), {})
+
+    def test_the_shipped_halls_lie_as_the_shell_digs_them(self):
+        from bake.cave_shell import isles
+        from tests.test_cave_hall_as_laid import laid, read
+        pilot = read("data", "cave_shell_pilot.json")
+        held = hall_outline.of_hand(ROOT, mapxml.default_map())
+        server = {str(r.id): keys.room_key(r.id, r.server) for r in mapxml.rooms_of(mapxml.default_map())}
+        rooms = 0
+        for place in laid(pilot).values():
+            for hall in place.isles:
+                for key in hall.rooms:
+                    x0, y0, x1, y1 = isles.rect(place.rooms[key])
+                    line = [(x + (x0 + x1) / 2.0, y + (y0 + y1) / 2.0) for x, y in held[server[key]].line]
+                    self.assertLess(max(math.dist(a, b) for a, b in zip(line, hall.outline, strict=True)), 1e-6)
+                    rooms += 1
+        self.assertEqual(rooms, len(held))
+        self.assertGreater(rooms, 0)
+
+    def test_an_entry_is_asked_with_the_ground_of_its_own_room(self):
+        key, ground = next(iter(hall_outline.of_hand(ROOT, mapxml.default_map()).items()))
+        far = max((x for x, _y in ground.line), key=abs) * 2.0
+        row = {"hand": [{**EXACT, "at": [far, 0.0]}]}
+        self.assertIn("inside its rock", oc.entry_error("rooms", key, row, "layer"))
+        self.assertIn("within 8", oc.entry_error("rooms", "mume:0", row, "layer"))
 
 
 class Shipped(unittest.TestCase):
