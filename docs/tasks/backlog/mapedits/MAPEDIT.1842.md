@@ -10,6 +10,7 @@ request_id: "c1644a27ccf6a22aaace363838a55249"
 requested_at: "2026-12-31T15:34:42Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+review: {"reviewer": "floors reviewer (fresh)", "model": "opus", "day": "2026-12-31", "sha": "875a7cf1d057", "verdict": "land", "check": ["test_fornost_hand_turns.py"], "remaining": "picture of the passage, not a real opening: ticket stays open; view 17857", "source": "<storage>/topics/town-reports-1231/REVIEW-floors.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1842 — the gate gott be better and could be even real, showin the room below (a bit)
@@ -128,3 +129,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1842.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-31 · 875a7cf1d057 · floors reviewer (fresh)
+
+- reviewer: floors reviewer (fresh)
+- model: opus
+- day: 2026-12-31
+- sha: 875a7cf1d057
+- verdict: land
+- check: test_fornost_hand_turns.py
+- remaining: picture of the passage, not a real opening: ticket stays open; view 17857
+- source: <storage>/topics/town-reports-1231/REVIEW-floors.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
