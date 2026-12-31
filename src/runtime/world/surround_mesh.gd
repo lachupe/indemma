@@ -177,6 +177,7 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 	var tops := PackedFloat32Array()
 	tops.resize(columns * rows)
 	tops.fill(-INF)
+	var cover_tops: PackedFloat32Array = tops.duplicate()
 	var steps: Array[float] = [InstanceSurround.FINE, InstanceSurround.MID, InstanceSurround.COARSE]
 	for row: int in range(rows):
 		for column: int in range(columns):
@@ -253,6 +254,7 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 					edges.append(1 if edgy else 0)
 					top = maxf(top, at.y)
 			tops[row * columns + column] = top
+			var cover_top: float = -INF
 			for j: int in range(count):
 				for i: int in range(count):
 					var nw: int = j * (count + 1) + i
@@ -280,8 +282,10 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 								Vector3(points[c].x, field.sea_y, points[c].z), GroundKinds.DEEP_SEA_COLOUR, GroundKinds.DEEP_SEA_COLOUR, GroundKinds.DEEP_SEA_COLOUR, Vector3.UP, Vector3.UP, Vector3.UP)
 						var stony: bool = rocky[a] + rocky[b] + rocky[c] >= 1.5 or field.over_land_gap(points[a], points[b], points[c])
 						var shade: float = grain if stony else 1.0
+						cover_top = maxf(cover_top, maxf(points[a].y, maxf(points[b].y, points[c].y)))
 						(rock_faces if stony else ground_faces).triangle(points[a], points[b], points[c],
 							tints[a] * shade, tints[b] * shade, tints[c] * shade, normals[a], normals[b], normals[c])
+			cover_tops[row * columns + column] = cover_top
 	var tiled_ms: float = (Time.get_ticks_usec() - started) / 1000.0
 	var middle := Vector2(start.x + columns * InstanceSurround.TILE * 0.5, start.y + rows * InstanceSurround.TILE * 0.5)
 	var half := Vector2(columns * InstanceSurround.TILE * 0.5, rows * InstanceSurround.TILE * 0.5)
@@ -339,7 +343,7 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 	return {"rock_arrays": rock_faces.arrays(), "ground_arrays": ground_faces.arrays(), "cover": cover,
 		"sea_arrays": sea_faces.arrays(), "sea_y": field.sea_y if field.has_sea else NAN, "field": field if field.has_sea else null,
 		"phases": {"classify": classified, "tiles": tiled_ms, "skirt": skirted, "cover": (Time.get_ticks_usec() - started) / 1000.0},
-		"tops": tops, "grid_origin": start, "columns": columns, "rows": rows, "vertices": field.sampled,
+		"tops": tops, "cover_tops": cover_tops, "grid_origin": start, "columns": columns, "rows": rows, "vertices": field.sampled,
 		"rock": field.rock_points, "ground": field.ground_points, "tiles": tiled,
 		"ms": (Time.get_ticks_usec() - started) / 1000.0}
 
