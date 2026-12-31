@@ -197,8 +197,9 @@ func fits_at_1280() -> void:
 		{"id": ORC + 1, "name": "a huge black uruk-hai of the White Hand", "type": "npc", "fighting": 0},
 	])
 	say("Char.Vitals", {"opponent": "a huge black uruk-hai of the White Hand", "opponent-hits": "wounded",
-		"buffer": "Gandalf", "buffer-hits": "wounded", "bashed": true})
+		"buffer": "Gandalf", "buffer-hits": "wounded", "bashed": true, "hp": 394, "maxhp": 394})
 	await settle(8)
+	own_count_reads("394/394")
 	var lines: float = bar.row.size.y
 	var one: float = 0.0
 	for part: Node in bar.row.get_children():
@@ -219,7 +220,7 @@ func fits_at_1280() -> void:
 	await settle(8)
 	check(bar.save.visible and bar.row.get_node("Look").visible, "with a friend close to death Rescue and Look both stand")
 	check(bar.full_width() <= bar.size.x + 0.5, "at 1280 the line with Rescue fits on one line: %.0f in %.0f" % [bar.full_width(), bar.size.x])
-	say("Char.Vitals", {"bashed": false})
+	say("Char.Vitals", {"bashed": false, "hp": 66, "maxhp": 66})
 
 func fight_over() -> void:
 	say("Char.Vitals", {"opponent": "", "opponent-hits": "", "buffer": "", "buffer-hits": "", "position": "standing"})
