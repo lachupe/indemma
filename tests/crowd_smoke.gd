@@ -1359,8 +1359,8 @@ class Battle:
 		if occupants.line.refresh(occupants):
 			occupants.relayout(true)
 
-static func side_of(id: int) -> FriendRules.Whose:
-	return FriendRules.Whose.NOBODYS if id >= WILD_FROM else (FriendRules.Whose.ENEMYS if id >= THEIRS_FROM else FriendRules.Whose.OURS)
+static func side_of(id: int) -> FightSides.Whose:
+	return FightSides.Whose.NOBODYS if id >= WILD_FROM else (FightSides.Whose.ENEMYS if id >= THEIRS_FROM else FightSides.Whose.OURS)
 
 static func soldiers(from: int, count: int, foe: Variant) -> Array[Dictionary]:
 	var list: Array[Dictionary] = []
@@ -1395,7 +1395,7 @@ func battle_lines() -> void:
 			await third_on_a_flank(place, from_eyes)
 			await comes_and_goes(place, from_eyes)
 			await riders_in_lines(place, from_eyes)
-	await sides_from_friend_rules(places[0])
+	await sides_from_names(places[0])
 	for from_eyes: bool in [false, true]:
 		await small_fight(places[0], from_eyes)
 		await charmed_beside_its_owner(places[0], from_eyes)
@@ -1879,44 +1879,44 @@ func sides_change_with_the_fight(place: Place, from_eyes: bool) -> void:
 	await close(fight.occupants)
 	fight = await sided_fight(place, from_eyes, [person(151, "a ranger", 251), person(251, "an orc", 151)], "both are marked the other way, the player looks on")
 	line = fight.occupants.line
-	line.sides = func(id: int) -> FriendRules.Whose:
-		return FriendRules.Whose.ENEMYS if id == 151 else (FriendRules.Whose.OURS if id == 251 else side_of(id))
+	line.sides = func(id: int) -> FightSides.Whose:
+		return FightSides.Whose.ENEMYS if id == 151 else (FightSides.Whose.OURS if id == 251 else side_of(id))
 	line.forget_sides()
 	fight.wait(0)
 	check(line.camp_of(151) == RoomOccupantsLine.Camp.THEIRS and line.camp_of(251) == RoomOccupantsLine.Camp.OURS,
 		"%s: they change sides at once: %d, %d" % [fight.where, line.camp_of(151), line.camp_of(251)])
 	await close(fight.occupants)
 	for owner: Array in [[], [person(151, "a ranger", 251)]]:
-		var whose: Dictionary[int, FriendRules.Whose] = {}
+		var whose: Dictionary[int, FightSides.Whose] = {}
 		fight = await sided_fight(place, from_eyes, owner + [person(250, "a cave troll", 251), person(251, "an orc", 250)],
 			"names are lost and come back%s" % (", the owner fights too" if not owner.is_empty() else ""))
 		line = fight.occupants.line
-		line.sides = func(id: int) -> FriendRules.Whose: return whose[id] if whose.has(id) else side_of(id)
+		line.sides = func(id: int) -> FightSides.Whose: return whose[id] if whose.has(id) else side_of(id)
 		line.struck(fight.occupants, 251, YOU)
-		var rename: Callable = func(id: int, name: String, side: FriendRules.Whose) -> void:
+		var rename: Callable = func(id: int, name: String, side: FightSides.Whose) -> void:
 			whose[id] = side
 			fight.occupants.chars.apply_update({"id": id, "name": name})
 			fight.wait(1000)
 			check(line.camp_of(250) == RoomOccupantsLine.Camp.OURS and line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS,
 				"%s: %d is now %s, the troll and the orc keep their sides: %d, %d" % [fight.where, id, name, line.camp_of(250), line.camp_of(251)])
-		rename.call(251, "someone", FriendRules.Whose.NOBODYS)
+		rename.call(251, "someone", FightSides.Whose.NOBODYS)
 		line.struck(fight.occupants, 251, 250)
-		rename.call(251, "an orc", FriendRules.Whose.ENEMYS)
-		rename.call(251, "someone", FriendRules.Whose.NOBODYS)
-		rename.call(250, "someone", FriendRules.Whose.NOBODYS)
-		rename.call(250, "a cave troll", FriendRules.Whose.ENEMYS)
-		rename.call(251, "an orc", FriendRules.Whose.ENEMYS)
+		rename.call(251, "an orc", FightSides.Whose.ENEMYS)
+		rename.call(251, "someone", FightSides.Whose.NOBODYS)
+		rename.call(250, "someone", FightSides.Whose.NOBODYS)
+		rename.call(250, "a cave troll", FightSides.Whose.ENEMYS)
+		rename.call(251, "an orc", FightSides.Whose.ENEMYS)
 		await close(fight.occupants)
-	var marked: Dictionary[int, FriendRules.Whose] = {301: FriendRules.Whose.OURS}
+	var marked: Dictionary[int, FightSides.Whose] = {301: FightSides.Whose.OURS}
 	fight = await sided_fight(place, from_eyes, [person(301, "a grey wolf", 302), person(302, "a brown bear", 301)], "a mark is set and taken back, the player looks on")
 	line = fight.occupants.line
-	line.sides = func(id: int) -> FriendRules.Whose: return marked[id] if marked.has(id) else side_of(id)
-	for word: Array in [[FriendRules.Whose.OURS, FriendRules.Whose.NOBODYS], [FriendRules.Whose.NOBODYS, FriendRules.Whose.OURS]]:
+	line.sides = func(id: int) -> FightSides.Whose: return marked[id] if marked.has(id) else side_of(id)
+	for word: Array in [[FightSides.Whose.OURS, FightSides.Whose.NOBODYS], [FightSides.Whose.NOBODYS, FightSides.Whose.OURS]]:
 		marked[301] = word[0]
 		marked[302] = word[1]
 		line.forget_sides()
 		fight.wait(0)
-		var friend: int = 301 if word[0] == FriendRules.Whose.OURS else 302
+		var friend: int = 301 if word[0] == FightSides.Whose.OURS else 302
 		check(line.camp_of(friend) == RoomOccupantsLine.Camp.OURS and line.camp_of(603 - friend) == RoomOccupantsLine.Camp.THEIRS,
 			"%s: %d is the friend, the other stands opposite: %d, %d" % [fight.where, friend, line.camp_of(301), line.camp_of(302)])
 	await close(fight.occupants)
@@ -1985,20 +1985,20 @@ func group_member_hit_last(place: Place, from_eyes: bool) -> void:
 	same_places(fight, before, [], "hit again")
 	await close(fight.occupants)
 
-func sides_from_friend_rules(place: Place) -> void:
-	var friends := FriendRules.new()
-	check(friends.load_rules(), "the shipped friend rules are read")
-	friends.set_side("free")
+func sides_from_names(place: Place) -> void:
+	var sides := FightSides.new()
+	check(sides.load_rules(), "the shipped side words are read")
+	sides.set_side("free")
 	var crowd: Array[Dictionary] = []
 	for index: int in range(3):
 		crowd.append(person(OURS_FROM + index, "an elven ranger", THEIRS_FROM))
 		crowd.append(person(THEIRS_FROM + index, "an orc scout", OURS_FROM))
 	crowd.append(person(WILD_FROM, "a grey wolf", OURS_FROM))
-	var fight: Battle = await battle(place, false, crowd, "sides from FriendRules")
+	var fight: Battle = await battle(place, false, crowd, "sides from names")
 	var chars: RoomChars = fight.occupants.chars
 	var line: RoomOccupantsLine = fight.occupants.line
 	line.clear()
-	line.sides = func(id: int) -> FriendRules.Whose: return friends.whose(chars, null, id)
+	line.sides = func(id: int) -> FightSides.Whose: return sides.whose(chars, null, id)
 	fight.wait(0)
 	for index: int in range(3):
 		check(line.camp_of(OURS_FROM + index) == RoomOccupantsLine.Camp.OURS, "%s: an elven ranger is on our half" % fight.where)

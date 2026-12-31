@@ -142,6 +142,7 @@ TILE_READS = {
     "pc.front_stairs": ROOM,
     "pc.front_stairs_at_face": ROOM,
     "pc.waterways": WHOLE,
+    "pc.laid_ground": CELLS,
     "pc.footprint_cells": CELLS,
     "pc.vacated_cells": CELLS,
     "pc.deck_cells": CELLS,
@@ -266,6 +267,8 @@ def seen_whole(whole, cells):
 
 
 def _cells(name, value):
+    if isinstance(value, dict):
+        return dict(zip(sorted(_cells(name, list(value))), (value[c] for c in sorted(value)), strict=True))
     out = set()
     for c in value:
         if not (isinstance(c, (list, tuple)) and len(c) == 2):
@@ -276,7 +279,7 @@ def _cells(name, value):
 
 class Inputs:
     """What the planes tiles read, sorted by TILE_READS into the records bake/shared/tile_pieces.py compares: `fields` {name: {room: value}},
-    `ctx` {name: digest}, `windows` {name: grid} and `runs` {name: (water runs, levels)} (windowed per tile), `cells` {name: set of (x, y)} (per
+    `ctx` {name: digest}, `windows` {name: grid} and `runs` {name: (water runs, levels)} (windowed per tile), `cells` {name: set of (x, y), or {(x, y): value}} (per
     tile, the cells in its window)."""
 
     def __init__(self, room_ids, fine_shape):
@@ -338,7 +341,8 @@ class Inputs:
         for n, (runs, levels) in self.runs.items():
             out["w." + n] = runs_digest(runs, levels, window_of(cells, box, self.fine_shape, margin))
         for n, s in self.cells.items():
-            out["c." + n] = digest_of(sorted(c for c in s if x0 - margin <= c[0] <= x1 + margin and y0 - margin <= c[1] <= y1 + margin))
+            near = sorted(c for c in s if x0 - margin <= c[0] <= x1 + margin and y0 - margin <= c[1] <= y1 + margin)
+            out["c." + n] = digest_of([(c, s[c]) for c in near] if isinstance(s, dict) else near)
         return out
 
 

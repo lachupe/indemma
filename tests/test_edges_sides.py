@@ -99,6 +99,20 @@ class SharedStretch(MadeUpSides):
             out.append(piece["centre"][1] * 16 + face["window"]["at"][1] * piece["size"][1])
         return out
 
+    def test_open_landing_meets_a_street_only_on_its_dry_bank(self):
+        self.step = world_of({"1": {"cell": [0, 0, 0], "size": [1, 2], "centre": [0, 0], "exits": {"east": "2"}},
+                              "2": {"cell": [1, 0, 0], "centre": [1, -0.5], "exits": {"west": "1"}},
+                              "3": {"cell": [0, -1, -1], "size": [1, 0.5], "centre": [0, -0.75]}})
+        self.piece("1")["under"] = ["3"]
+        self.step.floors = types.SimpleNamespace(water_terrain=lambda rid: "WATER")
+        self.assertEqual(self.middles(self.row()), [-8.0, -8.0])
+        self.step.overlay.rooms = lambda: {"1": {"open_over_water": True}}
+        made = self.row()
+        self.assertTrue(made["on_bank"])
+        self.assertEqual(self.middles(made), [-4.0, -4.0])
+        self.step.floors.water_terrain = lambda rid: "CITY"
+        self.assertEqual(self.middles(self.row()), [-8.0, -8.0])
+
     def test_a_doored_way_stands_on_the_stretch_whoever_draws_it(self):
         self.offset_rooms()
         hand = {"face": "a", "space": "space:x", "piece": "door", "hand_front": {"along": 5.0}}
@@ -697,8 +711,8 @@ class ShippedSteppedHeads(unittest.TestCase):
             self.assertEqual(doorway_openings.of(file).get("shape"), doorway_openings.STEPPED, file)
 
     def test_the_dwarven_leaf_hangs_behind_the_narrow_head_and_not_across_the_wide_one(self):
-        own = [wall_kits.leaf_of("dwarven")]
-        self.assertTrue(way_opening.fitted_leaf("kit", doorway_openings.of("wallkits/dwarven/gate"), own)["own"])
+        own = [wall_kits.leaf_of("dwarven_hall")]
+        self.assertTrue(way_opening.fitted_leaf("kit", doorway_openings.of("house_parts/dwarven/gate"), own)["own"])
         self.assertFalse(way_opening.fitted_leaf("kit", doorway_openings.of("house_parts/dwarven/gate-wide"), own)["own"])
 
 

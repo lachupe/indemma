@@ -77,6 +77,7 @@ HEIGHT_OF = re.compile(r"\b(?:height|size|tall as|high as) (?:of )?(?:(a|an|two|
 THING_HEIGHT = {"man": 1.8, "person": 1.8, "horse": 2.4, "tree": 8.0, "house": 6.0, "hobbit": 1.1, "dwarf": 1.4, "elf": 2.0,
                 "troll": 3.0, "giant": 5.0}
 H_MAX = 30.0                                       # nothing from a size word over this (a number may say more, to 40)
+WALL_KINDS = ("cliff", "cliffs", "wall", "rock_wall", "precipice", "escarpment", "scarp")
 STEEP_RISE = 4.6                                   # a `++`/`--` side with no wall named: a storey's steep slope (GRADE_UNITS)
 FACE_SHEER = words.SHEER
 FACE_ROCK = re.compile(r"\b(rocks?|rocky|crags?|craggy|outcrops?|ledges?|boulders?|granite|stone)\b", re.I)
@@ -493,6 +494,12 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
                 offer(i, letter, {"way": way_at(sides_readings.get(i), SIDE_NAME[letter], "", "", None, row[1]), "height": h, "angle": angle, "kind": kind, "source": "rises",
                                   "basis": "stated", "quote": quote, "sentence": sentence[:200], "height_why": why, "whole": True})
                 counts["rises on the whole room's sides %s" % row[1]] += 1
+    for room, sides in side_hand.slopes(side_hand.hand_sides(os.path.dirname(hand_path))).items():
+        for letter in sides:
+            fact = facts.get(room, {}).get(letter)
+            if fact and fact["source"] in ("reading", "rises") and fact["kind"] in WALL_KINDS:
+                del facts[room][letter]
+                counts["a hand slope over the words' %s" % fact["kind"]] += 1
     n_sides = sum(len(v) for v in facts.values())
     counts["sides with a fact"] = n_sides
     counts["rooms with a fact"] = len(facts)

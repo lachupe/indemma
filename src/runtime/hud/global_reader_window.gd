@@ -4,7 +4,7 @@ extends PanelContainer
 signal closed
 signal command_requested(command: String)
 
-const SECTIONS: PackedStringArray = ["news", "justice", "faq", "help", "maps", "weather", "viewed"]
+const SECTIONS: PackedStringArray = ["news", "justice", "faq", "help", "maps", "weather", "war", "viewed"]
 const SECTION_LABELS: Dictionary[String, String] = {
 	"news": "News",
 	"justice": "Justice",
@@ -12,6 +12,7 @@ const SECTION_LABELS: Dictionary[String, String] = {
 	"help": "Help",
 	"maps": "Maps",
 	"weather": "Weather",
+	"war": "War",
 	"viewed": "Viewed",
 }
 
@@ -27,12 +28,15 @@ const WEATHER_ACTIONS: Array = [
 	["World", "weather global", "Show global weather map"],
 	["Fog", "weather fog", "Show the areas of light and thick fog"],
 ]
-const VIEWED_QUICK_ACTIONS: Array = [
-	["War", "view war", "Show current War of the Ring page"],
-	["Conquerors", "view conquerors", "Show Conquerors honour roll"],
-	["Warlords", "view warlords", "Show Warlords honour roll"],
-	["Explorers", "view explorers", "Show Explorers honour roll"],
-]
+const WAR_FIRST_TOPIC: String = "warlords"
+const WAR_TOPIC_LABELS: Dictionary[String, String] = {
+	"warlords": "Warlords",
+	"warshared": "Joint list",
+	"conquerors": "Conquerors",
+	"explorers": "Explorers",
+	"war": "War",
+}
+const NEWS_WINDOW_TITLE: String = "News, help & maps"
 
 var shell := WindowShell.new()
 var title: Label = null
@@ -51,7 +55,8 @@ var help_go := Button.new()
 var help_subjects_button := Button.new()
 var maps_row := HBoxContainer.new()
 var weather_row := HBoxContainer.new()
-var viewed_row := HBoxContainer.new()
+var war_tabs := TabBar.new()
+var body := VBoxContainer.new()
 var split := BoxContainer.new()
 var index_col := VBoxContainer.new()
 var index_head := HBoxContainer.new()
@@ -71,8 +76,11 @@ var newest_first: bool = true
 var _scroll_to_selected: bool = false
 var _last_map_cmd: String = "map"
 var _last_weather_cmd: String = "weather local"
+var war_topic: String = WAR_FIRST_TOPIC
+var _left_war_topics: Dictionary[String, bool] = {}
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "GlobalReaderWindow"
 	visible = false
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
@@ -81,7 +89,7 @@ func _init() -> void:
 	HudStyle.on_theme(self, repaint)
 
 	add_child(shell)
-	shell.configure("News, help & maps", &"workspace", true)
+	shell.configure(NEWS_WINDOW_TITLE, &"workspace", true)
 	title = shell.title_label
 	close_button = shell.close_button
 	refresh_button = shell.refresh_button
@@ -154,15 +162,23 @@ func _init() -> void:
 	weather_row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	_populate_quick_row(weather_row, WEATHER_ACTIONS, &"weather")
 
-	viewed_row.name = "ViewedQuickRow"
-	viewed_row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	_populate_quick_row(viewed_row, VIEWED_QUICK_ACTIONS, &"viewed")
+	body.name = "ReaderBody"
+	body.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+
+	war_tabs.name = "WarTabs"
+	war_tabs.focus_mode = Control.FOCUS_NONE
+	war_tabs.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	for topic: String in WAR_TOPIC_LABELS:
+		war_tabs.add_tab(WAR_TOPIC_LABELS[topic])
+	war_tabs.tab_clicked.connect(_on_war_tab_clicked)
+	body.add_child(war_tabs)
 
 	split.name = "SplitBody"
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.add_theme_constant_override("separation", HudStyle.GAP)
-	shell.set_body_single(split)
+	shell.set_body_single(body)
+	body.add_child(split)
 
 	index_col.name = "IndexColumn"
 	index_col.custom_minimum_size = Vector2(220.0, 140.0)
@@ -199,15 +215,6 @@ func _init() -> void:
 
 	_sync_section_controls()
 	pane.show_empty("Choose a section or request a board listing")
-
-func _exit_tree() -> void:
-	for control: Control in [board_query, board_go, mode_unread_button, mode_recent_button, mode_all_button,
-			next_unread_button, catchup_button, help_input, help_viewer_button, help_go, help_subjects_button,
-			maps_row, weather_row, viewed_row]:
-		if is_instance_valid(control) and control.get_parent() == null:
-			control.free()
-	state = null
-	queries = null
 
 func _populate_quick_row(row: HBoxContainer, actions: Array, group: StringName) -> void:
 	for entry: Array in actions:
@@ -291,8 +298,44 @@ func _on_document_opened(scope: String, doc: Dictionary) -> void:
 	if state == null or state.dismissed:
 		return
 	if scope == TextReaderState.SCOPE_GLOBAL:
+		if war_page_left(doc):
+			_left_war_topics.erase(TypedRead.text(doc, "topic"))
+			return
 		var target_sec: String = section_for_doc(doc, active_section)
 		select_section(target_sec, doc)
+
+func war_page_left(doc: Dictionary) -> bool:
+	var topic: String = TypedRead.text(doc, "topic")
+	return topic != war_topic and _left_war_topics.has(topic)
+
+func show_war_topic(topic: String) -> void:
+	if not WAR_TOPIC_LABELS.has(topic):
+		return
+	if topic != war_topic and state != null and state.awaiting_reply() and _docs_for_active_section().is_empty():
+		_left_war_topics[war_topic] = true
+	_left_war_topics.erase(topic)
+	war_topic = topic
+	_sync_section_controls()
+	_show_war_page()
+	if _docs_for_active_section().is_empty():
+		command_requested.emit(_war_command())
+
+func _on_war_tab_clicked(index: int) -> void:
+	show_war_topic(WAR_TOPIC_LABELS.keys()[index])
+
+func _war_command() -> String:
+	return "view " + war_topic
+
+func _show_war_page() -> void:
+	var docs: Array[Dictionary] = _docs_for_active_section()
+	if not docs.is_empty():
+		_select_doc(docs[0])
+		return
+	selected_doc_id = ""
+	selected_post = -1
+	pane.show_empty("No %s page yet" % WAR_TOPIC_LABELS[war_topic])
+	rebuild_index()
+	_sync_post_nav()
 
 func _on_document_updated(scope: String, doc: Dictionary) -> void:
 	if scope == TextReaderState.SCOPE_GLOBAL and TypedRead.text(doc, "id") == selected_doc_id:
@@ -339,6 +382,8 @@ static func section_for_doc(doc: Dictionary, current_section: String) -> String:
 	return "viewed"
 
 func open_section(section: String = "") -> void:
+	if section.is_empty() and active_section == "war":
+		section = "news"
 	if section != active_section and section in SECTIONS:
 		DialogStack.present(self)
 		select_section(section)
@@ -348,12 +393,15 @@ func open_section(section: String = "") -> void:
 func open() -> void:
 	DialogStack.present(self)
 	_sync_section_controls()
+	if active_section == "war":
+		_show_war_page()
 	rebuild_index()
 	_sync_post_nav()
 	_load_default_for_section()
 
 func close() -> void:
 	pane.stop_auto_load()
+	_left_war_topics.clear()
 	if state != null:
 		if visible and state.pager_active and state.pager_scope == TextReaderState.SCOPE_GLOBAL:
 			command_requested.emit("q")
@@ -366,6 +414,7 @@ func forget() -> void:
 	close()
 	board_query.clear()
 	help_input.clear()
+	war_topic = WAR_FIRST_TOPIC
 	pane.forget()
 	select_section("news", {}, false)
 
@@ -378,6 +427,8 @@ func select_section(section: String, received: Dictionary = {}, load_default: bo
 		pane.stop_auto_load()
 		visible_row_limit = ROW_PAGE
 	active_section = section
+	if section == "war" and received.has("topic"):
+		war_topic = TypedRead.text(received, "topic")
 	shell.select_tab(active_section, false)
 	_sync_section_controls()
 	if not received.is_empty():
@@ -394,6 +445,8 @@ func select_section(section: String, received: Dictionary = {}, load_default: bo
 	selected_post = -1
 	var empty_text: String = "Select a post" if active_section in TextReaderState.GLOBAL_BOARDS \
 		else "No entries in %s yet" % SECTION_LABELS[active_section]
+	if active_section == "war":
+		empty_text = "No %s page yet" % WAR_TOPIC_LABELS[war_topic]
 	pane.show_empty(empty_text)
 	rebuild_index()
 	_sync_post_nav()
@@ -415,7 +468,10 @@ func _docs_for_active_section() -> Array[Dictionary]:
 			if is_weather_doc(doc):
 				out.append(doc)
 		return out
-	return state.docs_for(TextReaderState.SCOPE_GLOBAL, active_section)
+	var filed: Array[Dictionary] = state.docs_for(TextReaderState.SCOPE_GLOBAL, active_section)
+	if active_section == "war":
+		return filed.filter(func(doc: Dictionary) -> bool: return TypedRead.text(doc, "topic") == war_topic)
+	return filed
 
 func _is_command_fresh(cmd: String, fallback_scope: String) -> bool:
 	if queries == null or cmd.is_empty():
@@ -453,6 +509,9 @@ func _load_default_for_section() -> void:
 		if has_weather and (queries == null or _is_command_fresh(_last_weather_cmd, "viewed")):
 			return
 		command_requested.emit(_last_weather_cmd)
+	elif active_section == "war":
+		if _docs_for_active_section().is_empty():
+			command_requested.emit(_war_command())
 
 func refresh_section() -> void:
 	if active_section in TextReaderState.GLOBAL_BOARDS:
@@ -471,6 +530,9 @@ func refresh_section() -> void:
 		command_requested.emit(_last_map_cmd)
 	elif active_section == "weather":
 		command_requested.emit(_last_weather_cmd)
+	elif active_section == "war":
+		_left_war_topics.erase(war_topic)
+		command_requested.emit(_war_command())
 	else:
 		rebuild_index()
 
@@ -511,6 +573,8 @@ func rebuild_index() -> void:
 			more_btn.pressed.connect(_show_more_rows)
 			index_box.add_child(more_btn)
 	var docs: Array[Dictionary] = _docs_for_active_section()
+	if active_section == "war":
+		docs.clear()
 	for doc: Dictionary in docs:
 		var doc_num: int = TypedRead.int_of(doc, "post_number", -1)
 		if doc_num > 0 and ReaderPane.index_of_post(posts, doc_num) >= 0:
@@ -544,7 +608,7 @@ func rebuild_index() -> void:
 			more_subj.pressed.connect(_show_more_rows)
 			index_box.add_child(more_subj)
 	_update_index_status(posts, docs, list_meta)
-	if rows_added == 0:
+	if rows_added == 0 and active_section != "war":
 		var note: String = TypedRead.text(list_meta, "empty_note")
 		var empty_msg: String = note if not note.is_empty() else (
 			"Choose Unread, Recent, or All to list posts" if active_section in TextReaderState.GLOBAL_BOARDS else "No opened items yet")
@@ -681,6 +745,11 @@ func _sync_section_controls() -> void:
 		if idx < shell.tab_bar.tab_count:
 			shell.tab_bar.set_tab_title(idx, tab_label)
 	shell.select_tab(active_section, false)
+	var in_war: bool = active_section == "war"
+	war_tabs.visible = in_war
+	war_tabs.current_tab = WAR_TOPIC_LABELS.keys().find(war_topic)
+	index_col.visible = not in_war
+	shell.set_title(SECTION_LABELS["war"] if in_war else NEWS_WINDOW_TITLE)
 
 	var is_board: bool = active_section in TextReaderState.GLOBAL_BOARDS
 	sort_button.visible = is_board
@@ -705,11 +774,11 @@ func _sync_section_controls() -> void:
 	elif active_section == "weather":
 		shell.set_controls(null, [weather_row] as Array[Control])
 	else:
-		shell.set_controls(null, [viewed_row] as Array[Control])
+		shell.set_controls(null, [] as Array[Control])
 
 	var tip: String = "Rebuild %s list" % SECTION_LABELS[active_section] if active_section == "viewed" \
 		else "Refresh %s" % SECTION_LABELS[active_section]
-	shell.set_refresh_state(tip, true, false, true)
+	shell.set_refresh_state(tip, true, true)
 
 func _ask_help(topic: String) -> void:
 	var clean: String = topic.strip_edges()

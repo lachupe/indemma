@@ -168,7 +168,8 @@ static func whole_side(told: Dictionary) -> Dictionary:
 	var last := TypedRead.dict_of(pieces.back()) if not pieces.is_empty() else {}
 	return {KIND: TypedRead.text(said, KIND, "none"), CAVE: TypedRead.text(said, CAVE), KIT: TypedRead.text(last, KIT),
 		OPENING: told[OPENED], MOUTH: TypedRead.flag(said, MOUTH), ROOMS: TypedRead.arr(said, ROOMS), WIDE: TypedRead.flag(said, WIDE),
-		DOOR: told[WITH_DOOR], ENTRY: TypedRead.dict(said, ENTRY), FACES: TypedRead.int_val(last.get(FACES, 3)), AWAY: TypedRead.flag(said, AWAY)}
+		DOOR: told[WITH_DOOR], ENTRY: TypedRead.dict(said, ENTRY), FACES: TypedRead.int_val(last.get(FACES, 3)), AWAY: TypedRead.flag(said, AWAY),
+		ACROSS: TypedRead.dict(said, ACROSS), NOBODY: told[NOBODY]}
 
 func close_to_frame(catalogue: MapCatalogue, side: int, neighbours: Array, boundary: Dictionary) -> void:
 	var layout: MapLayout = catalogue.layout

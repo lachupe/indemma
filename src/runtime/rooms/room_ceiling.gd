@@ -27,6 +27,7 @@ const ROOF_SAID: Array[String] = ["desc", "stated", "named"]
 const TUCK: float = 0.12
 const SIDE_INSET: float = 0.02
 const SEAM_DARK_INSET: float = 0.3
+const SEAM_LAP := Vector2(0.6, 1.2)
 const DROOP: float = 0.45
 const MOUTH_DROOP: float = 0.8
 const DROOP_REACH: float = 0.3
@@ -42,6 +43,7 @@ const LIP: float = 0.1
 const FACE_OVER: float = 0.35
 const SIDE_SNAP: float = 2.0
 const SHAFT_RISE: float = 1.3
+const SHAFT_FOOT: float = 0.06
 const PLANKS: int = 50
 const HOLES: Array[Array] = [
 	[Vector3i(-5, 8, 5), Vector3i(1, 21, 4), Vector3i(-2, 36, 5), Vector3i(3, 41, 3)],
@@ -227,7 +229,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	var room_hole := Rect2()
 	var up: Dictionary = view.anchors.get("exit:up", {})
 	if "up" in view.vertical_exits and WayShape.drawn_room_end(up) and WayShape.top_of(up, "up") > edge - 0.4:
-		room_hole = opening_for(WayShape.stairwell_rect("up", up))
+		room_hole = opening_for(WayShape.stairwell_rect("up", up), up)
 	var skirts: Array[float] = []
 	var seam_skirts: Array[float] = [-1.0, -1.0, -1.0, -1.0]
 	var relief: PackedFloat32Array = view.ground_facts.relief
@@ -293,6 +295,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			if open or view.doors.has(Grid.SIDES[side]) or bool(closure["opening"]) or bool(closure["door"]):
 				openings |= 1 << m
 	var plan := {"skirts": skirts, "run_skirts": run_skirts, "seam_skirts": seam_skirts, "seam_roofs": roofs, "seam_across": outline.get("across", []), "scale": scale,
+		"stretch": catalogue.layout.dims_of(view.id) if mapped else Vector2.ONE,
 		"crags": crags, "dwarven": fitted, "dwarven_openings": openings, "ruby": ruby, "brackets_only": view.ground_facts.on_slope,
 		"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05),
 		"column_stations": stations, "loose_columns": loose,
@@ -1003,7 +1006,7 @@ static func base_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String) 
 	var kind: String = kind_of(sky, BakedRooms.word(catalogue, id, "masonry"), stated, str(roof[0]), bool(roof[1]), framed)
 	if bool(patch.get("hewn", false)) and kind in [ROCK, HEWN]:
 		kind = ROCK if patch.get("ceiling_hall") is String else CUT
-	if StoreyRead.open_above(catalogue.layout, id) or BuildingIndex.roofless(catalogue, id):
+	if StoreyRead.open_overhead(catalogue, id) or BuildingIndex.roofless(catalogue, id):
 		kind = ""
 	_outlines[key] = {"kind": kind}
 	return kind
@@ -1263,17 +1266,18 @@ static func box_in(mesh_view: MeshInstance3D, room: Node3D) -> AABB:
 		walk = walk.get_parent()
 	return into * mesh_view.mesh.get_aabb()
 
-static func opening_for(stairs: Rect2) -> Rect2:
+static func opening_for(stairs: Rect2, up: Dictionary) -> Rect2:
 	var half: float = Grid.SIZE / 2.0
+	var snap: Vector3 = WayShape.back_of(up).get_scale() * SIDE_SNAP
 	var grown: Rect2 = stairs.grow(WayShape.opening_margin())
 	var x0: float = clampf(grown.position.x, -half, half)
 	var z0: float = clampf(grown.position.y, -half, half)
 	var x1: float = clampf(grown.end.x, -half, half)
 	var z1: float = clampf(grown.end.y, -half, half)
-	if x0 - -half < SIDE_SNAP: x0 = -half
-	if half - x1 < SIDE_SNAP: x1 = half
-	if z0 - -half < SIDE_SNAP: z0 = -half
-	if half - z1 < SIDE_SNAP: z1 = half
+	if x0 - -half < snap.x: x0 = -half
+	if half - x1 < snap.x: x1 = half
+	if z0 - -half < snap.z: z0 = -half
+	if half - z1 < snap.z: z1 = half
 	if x1 - x0 < 0.5 or z1 - z0 < 0.5:
 		return Rect2()
 	return Rect2(x0, z0, x1 - x0, z1 - z0)
@@ -1309,7 +1313,7 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 	if bool(plan.get("dwarven", false)):
 		key += "|%s|%s" % [DwarvenHall.interior_ribs(plan), DwarvenHall.full_piers(plan)]
 		if skirted:
-			key += str(plan.get("seam_skirts", []))
+			key += "%s|%s" % [plan.get("seam_skirts", []), plan.get("stretch", Vector2.ONE)]
 		key += "|dwarven|%s|%s|%s" % [plan.get("dwarven_openings", 0), plan.get("ruby", false), plan.get("brackets_only", false)]
 		key += "|grade%s|%s" % [plan["turn"], plan["grade"]] if plan.has("grade") else ""
 	if bool(plan.get("crags", false)):
@@ -1585,11 +1589,15 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 			var middle: Vector3 = (ends[0] + ends[1]) * 0.5
 			var section: Array[Vector3] = [middle + along * run.x, middle + along * run.y, ends[2]]
 			if run.z < 0.0 and TypedRead.flag(plan, "dwarven"):
-				DwarvenHall.return_wall(surface, section, run.z, top)
+				DwarvenHall.return_wall(surface, section, run.z, top, DwarvenHall.return_depth(return_stretch(plan, side)))
 			elif rocky and whole < 0.0 and top - run.z > 1.5 and run.y - run.x > 2.4:
 				crag(surface, section, run.z, top, uv, seed + roundi(run.x * 100))
 			else:
 				add_skirt(surface, plan, section, run.z, top, uv)
+
+static func return_stretch(plan: Dictionary, side: int) -> float:
+	var stretch: Vector2 = plan.get("stretch", Vector2.ONE)
+	return stretch.x if side % 2 == 0 else stretch.y
 
 static func add_skirt(surface: SurfaceTool, plan: Dictionary, ends: Array[Vector3], bottom: float, top: float, uv: Vector2) -> void:
 	var kind: String = str(plan["kind"])
@@ -1657,6 +1665,9 @@ static func seam_face(plan: Dictionary, caves: Array[String] = []) -> ArrayMesh:
 		rock.begin(Mesh.PRIMITIVE_TRIANGLES)
 		quad(rock, from + Vector3.UP * bottom, to + Vector3.UP * bottom, to + Vector3.UP * high, from + Vector3.UP * high,
 			ends[2], Color.WHITE, uv)
+		var lap: Vector3 = ends[2] * SEAM_LAP.x + Vector3.UP * SEAM_LAP.y
+		quad(rock, from + Vector3.UP * high, to + Vector3.UP * high, to + Vector3.UP * high + lap,
+			from + Vector3.UP * high + lap, (ends[2] * SEAM_LAP.y + Vector3.DOWN * SEAM_LAP.x).normalized(), Color.WHITE, uv)
 		GpuReadback.made(rock, face)
 		caves.append(str(plan["seam_across"][side]))
 	return face if face.get_surface_count() > 0 else null
@@ -2242,8 +2253,8 @@ static func add_shaft(surface: SurfaceTool, plan: Dictionary, feet: Array[Array]
 		for k: int in range(foot.size() - 1):
 			var a: Vector3 = foot[k]
 			var b: Vector3 = foot[k + 1]
-			var a0 := Vector3(a.x, a.y - 0.06, a.z)
-			var b0 := Vector3(b.x, b.y - 0.06, b.z)
+			var a0 := Vector3(a.x, a.y - SHAFT_FOOT, a.z)
+			var b0 := Vector3(b.x, b.y - SHAFT_FOOT, b.z)
 			var a1 := Vector3(a.x, top, a.z)
 			var b1 := Vector3(b.x, top, b.z)
 			quad(surface, a0, b0, b1, a1, inward[side], colour * 0.95, uv)
@@ -2556,6 +2567,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 	var end_colour := Color(0.78, 0.78, 0.78)
 	var through: Array = plan.get("through", [])
 	for side: int in [0, 2]:
+		var shaft := Vector2(hole.position.y, hole.end.y) if hole_touches(hole, side) else Vector2.ZERO
 		var state: String = side_of(plan, side)
 		if state == OPEN and side < through.size() and bool(through[side]):
 			continue
@@ -2565,13 +2577,21 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 			var z0: float = -half + Grid.SIZE * s / COURSES
 			var z1: float = -half + Grid.SIZE * (s + 1) / COURSES
 			var marks: PackedFloat32Array = [z0, (z0 + z1) / 2.0, z1] if broken else PackedFloat32Array([z0, z1])
+			for cut: float in [shaft.x, shaft.y]:
+				if cut > z0 + 0.01 and cut < z1 - 0.01:
+					marks.append(cut)
+			marks.sort()
 			for m: int in range(marks.size() - 1):
 				var za: float = marks[m]
 				var zb: float = marks[m + 1]
 				if broken and not BrokenVault.standing(gone, Vector2(end * 0.999, (za + zb) / 2.0)):
 					continue
+				var toward := Vector3(-signf(end), 0.0, 0.0)
+				if (za + zb) / 2.0 > shaft.x and (za + zb) / 2.0 < shaft.y:
+					under_shaft(surface, plan, end, low, Vector2(za, zb), toward, end_colour, uv)
+					continue
 				quad(surface, Vector3(end, low, za), Vector3(end, low, zb), Vector3(end, vault_height(plan, zb) + 0.05, zb),
-					Vector3(end, vault_height(plan, za) + 0.05, za), Vector3(-signf(end), 0.0, 0.0), end_colour, uv)
+					Vector3(end, vault_height(plan, za) + 0.05, za), toward, end_colour, uv)
 	if broken:
 		close_notches(surface, plan, uv, gone, end_colour)
 	for side: int in range(4):
@@ -2715,6 +2735,17 @@ static func add_springing_ribs(surface: SurfaceTool, plan: Dictionary, uv: Vecto
 				var toward := Vector3(signf(end - (a + b) / 2.0), 0.0, 0.0)
 				quad(surface, Vector3(end, low, outer), Vector3(end, low, inner), Vector3(end, top, far),
 					Vector3(end, edge, outer), toward, colour * 0.85, uv)
+
+static func under_shaft(surface: SurfaceTool, plan: Dictionary, end: float, low: float, run: Vector2, toward: Vector3, colour: Color, uv: Vector2) -> void:
+	var from: float = course_height(plan, run.x) - SHAFT_FOOT
+	var to: float = course_height(plan, run.y) - SHAFT_FOOT
+	if maxf(from, to) <= low:
+		return
+	if minf(from, to) < low:
+		var meets: float = lerpf(run.x, run.y, (low - from) / (to - from))
+		run = Vector2(meets, run.y) if from < low else Vector2(run.x, meets)
+	quad(surface, Vector3(end, low, run.x), Vector3(end, low, run.y), Vector3(end, maxf(to, low), run.y),
+		Vector3(end, maxf(from, low), run.x), toward, colour, uv)
 
 static func vault_feet(plan: Dictionary, hole: Rect2) -> Array[Array]:
 	var half: float = Grid.SIZE / 2.0

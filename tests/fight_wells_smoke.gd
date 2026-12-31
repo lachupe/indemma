@@ -445,7 +445,7 @@ func fights_on_ledges() -> void:
 func lines_beside_a_well() -> void:
 	var outline: Array[Vector2] = [Vector2(-3.5, -1.0), Vector2(3.5, -1.0), Vector2(3.5, 7.0), Vector2(-3.5, 7.0)]
 	RoomArea.keep(view, zone_of(outline))
-	occupants.line.sides = func(id: int) -> FriendRules.Whose: return FriendRules.Whose.OURS if id < 200 else FriendRules.Whose.ENEMYS
+	occupants.line.sides = func(id: int) -> FightSides.Whose: return FightSides.Whose.OURS if id < 200 else FightSides.Whose.ENEMYS
 	for eyes: bool in [false, true]:
 		look(eyes, NORTH)
 		set_wells([well_at(viewer + Vector3(-2.0, 0.0, 2.0), 0.6)])

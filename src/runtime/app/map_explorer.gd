@@ -79,6 +79,7 @@ var results := OptionButton.new()
 var map_picker := FileDialog.new()
 var hud := Hud.new()
 var link := MumeLink.new()
+var early_picture: EarlyPicture
 var lifecycle := SessionLifecycle.new()
 var console := ConsolePanel.new()
 var room_chars: RoomChars = readers.room_chars
@@ -184,8 +185,7 @@ func prioritize_play(budget: FrameBudget) -> void:
 	session_controller.flush_facts()
 	var facts: ActionFacts = readers.actions.current_facts()
 	var fight: bool = facts.engaged() or facts.room_fight == ActionFacts.YES or facts.position == "fighting"
-	var known: bool = facts.enemy_here != ActionFacts.UNSAID and facts.room_fight != ActionFacts.UNSAID and facts.fighting != ActionFacts.UNSAID
-	budget.pacing.update(Time.get_ticks_usec(), link.is_open(), facts.enemy_here == ActionFacts.YES, fight, known, budget.delays)
+	budget.pacing.update(Time.get_ticks_usec(), link.is_open(), facts.enemy_here == ActionFacts.YES, fight, readers.surroundings_told(), budget.delays)
 	FrameBudget.end(&"session.present")
 
 func render_snapshot() -> Dictionary:
@@ -297,8 +297,12 @@ func _ready() -> void:
 	ui.context_providers = context_providers
 	ui.flag_sources = flag_sources
 	ui.console = console
-	ui.status.told.connect(func(words: String, colour: String) -> void: console.write_status(words, colour, ui.status.text_bold))
+	ui.status.told.connect(func(words: String, colour: String) -> void: readers.comms_feed.on_system(words, colour, ui.status.text_bold))
 	ui.status.told.connect(func(words: String, colour: String) -> void: hud.show_status(words, colour, ui.status.text_bold))
+	CommandStates.of(link).ended.connect(func(press: CommandPress) -> void:
+		var words: String = CommandButton.words_above(press)
+		if not words.is_empty():
+			ui.status.say(words, HudStyle.markup_colour(CommandButton.token_of(press))))
 	ui.host_discovery_enabled = discovery.discovery_enabled
 	ui.host_trade_windows = func() -> Object: return trade_windows
 	ui._add_feature = add_feature
@@ -357,6 +361,9 @@ func _ready() -> void:
 	window.budget.play_turn = prioritize_play
 	combat_feed.blow.connect(window.budget.pacing.blow)
 	PackageRouter.of(link).on_terminal(window.budget.delays.terminal_output)
+	early_picture = EarlyPicture.new(link, window.budget, contexts.map.host_world_ready)
+	add_child(early_picture)
+	add_child(KeyLook.new())
 	add_child(window)
 	add_child(rig)
 	add_child(fps)
@@ -695,7 +702,10 @@ func update_room_details(away_first: bool = false) -> void:
 	var place_ours: Vector3i = place[2]
 	var place_inside: String = place[3]
 	var place_space: String = place[4]
-	hud.info.show_place(place_kind, place_mmapper, place_ours, place_inside, place_space)
+	var shown_room: String = body_view.current
+	hud.info.show_place(place_kind, place_mmapper, place_ours, place_inside, place_space, func() -> PackedStringArray:
+		var policy := DiscoveryPolicy.of(catalogue)
+		return DrawnPlace.about(catalogue.layout, shown_room, policy.visited, policy.enabled))
 	hud.info.show_flags(room_flags(body_view.current))
 	var place_slug: String = zones.place_for_room(catalogue, body_view.current)
 	hud.show_place_art(_art_for_room(body_view.current) if place_slug.is_empty() else {}, place_slug, zones.places)
@@ -803,7 +813,7 @@ func refresh_present() -> void:
 	for id: int in room_chars.order:
 		var mob: Dictionary = room_chars.occupants.get(id, {})
 		if not mob.is_empty() and not occupants.is_self(mob):
-			var entry: Dictionary = InfoBar.person_entry(room_chars, id, targets[id], combat.friends, group, opponent, keeper_role(id, mob))
+			var entry: Dictionary = InfoBar.person_entry(room_chars, id, targets[id], combat.sides, group, opponent, keeper_role(id, mob))
 			entry["unexamined"] = occupants.unexamined(mob)
 			people.append(entry)
 	var objects: Array[Dictionary] = []
@@ -1000,7 +1010,7 @@ func setup_ui() -> void:
 	hud.info.row_pressed.connect(input_controller.row_pressed)
 	hud.add_overlay(thing_card)
 	hud.thing_card = thing_card
-	thing_card.bind(contexts, occupants, combat.targets, session_controller.friends, console.propose)
+	thing_card.bind(contexts, occupants, combat.targets, console.propose)
 	hud.add_overlay(own_card)
 	own_card.bind(contexts, thing_card, func(command: String) -> void: commands.run(command))
 	thing_card.pile = objects_view.pile
@@ -1029,10 +1039,10 @@ func setup_ui() -> void:
 	hud.info.dossier_source = func() -> Dictionary:
 		var id: String = hud.info.room_id_copied()
 		return _attach_art(RoomDossier.build(dossier_sources(), id), id) if not id.is_empty() else {}
-	session_controller.friends.changed.connect(contexts.ui.refresh_present)
-	session_controller.friends.changed.connect(func() -> void:
-		hud.palette.set_side(session_controller.friends.side))
-	hud.palette.set_side(session_controller.friends.side)
+	session_controller.sides.changed.connect(contexts.ui.refresh_present)
+	session_controller.sides.changed.connect(func() -> void:
+		hud.palette.set_side(session_controller.sides.side))
+	hud.palette.set_side(session_controller.sides.side)
 	group.member_joined.connect(func(_id: int, _member: Dictionary) -> void: contexts.ui.refresh_present())
 	group.member_left.connect(func(_id: int, _member: Dictionary) -> void: contexts.ui.refresh_present())
 	group.group_reset.connect(contexts.ui.refresh_present)

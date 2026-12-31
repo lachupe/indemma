@@ -10,6 +10,7 @@ const TABS: PackedStringArray = ["track", "locate", "scout", "custom"]
 const LOCATE_HINT: String = "Cast Locate life with or without a name, Locate object with one"
 
 var state: SkillIntelState = null
+var shell: WindowShell = null
 var track_state: TrackState = null
 var active_tab: String = "track"
 
@@ -56,6 +57,7 @@ func _init() -> void:
 	_build_scout()
 	_build_custom()
 	repaint()
+	HeldNodes.own(self)
 
 func _build_track() -> void:
 	track_filter.name = "TrackFilter"
@@ -68,13 +70,13 @@ func _build_track() -> void:
 	HudStyle.window_button(track_room_button, "Track room", &"primary")
 	track_room_button.name = "TrackRoom"
 	track_room_button.tooltip_text = "Inspect all tracks in this room"
-	track_room_button.pressed.connect(func() -> void: command_requested.emit("track"))
+	track_room_button.pressed.connect(_press.bind(track_room_button, "track"))
 
 	HudStyle.window_button(pursue_button, "Pursue")
 	pursue_button.name = "Pursue"
 	pursue_button.disabled = true
 	pursue_button.tooltip_text = "Pick a target track first to begin hunting"
-	pursue_button.pressed.connect(func() -> void: command_requested.emit("pursue"))
+	pursue_button.pressed.connect(_press.bind(pursue_button, "pursue"))
 
 	track_body.name = "TrackBody"
 	track_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -145,7 +147,7 @@ func _build_scout() -> void:
 		HudStyle.window_button(btn, dir.capitalize())
 		btn.name = "Scout_" + dir.capitalize()
 		btn.tooltip_text = "Scout " + dir
-		btn.pressed.connect(_emit_cmd.bind("scout " + dir))
+		btn.pressed.connect(_press.bind(btn, "scout " + dir))
 		scout_buttons[dir] = btn
 		scout_button_list.append(btn)
 
@@ -193,7 +195,8 @@ func _setup_rich_view(view: RichTextLabel, node_name: String) -> void:
 	view.add_theme_font_size_override("normal_font_size", HudStyle.WINDOW_BODY_SIZE)
 	view.add_theme_font_override("normal_font", ShippedFonts.BOOK)
 
-func mount(shell: WindowShell) -> void:
+func mount(into: WindowShell) -> void:
+	shell = into
 	match active_tab:
 		"track":
 			shell.set_controls(track_filter, [track_room_button, pursue_button] as Array[Control])
@@ -211,12 +214,12 @@ func mount(shell: WindowShell) -> void:
 	shell.set_footer_actions([])
 	shell.set_status(status_text())
 
-func set_tab(tab: String, shell: WindowShell = null) -> void:
+func set_tab(tab: String, into: WindowShell = null) -> void:
 	if tab not in TABS:
 		return
 	active_tab = tab
-	if shell != null:
-		mount(shell)
+	if into != null:
+		mount(into)
 	status_changed.emit()
 
 func set_blocked_reason(reason: String) -> void:
@@ -235,24 +238,18 @@ func rebuild_local() -> void:
 func sync_asking() -> void:
 	if state == null:
 		return
-	HudStyle.pending(track_room_button, state.asking("track"))
-	for direction: String in scout_buttons:
-		HudStyle.pending(scout_buttons[direction], state.asking("scout"))
 	sync_locate()
 	rebuild_scout()
 
 func sync_locate() -> void:
 	var asking: bool = state != null and state.asking("locate")
-	HudStyle.pending(locate_life_button, asking)
-	HudStyle.pending(locate_object_button, asking)
-	if not asking:
-		locate_object_button.disabled = locate_name.text.strip_edges().is_empty()
+	HudStyle.allow(locate_object_button, not locate_name.text.strip_edges().is_empty())
 	locate_empty.text = PeoplePage.ASKING if asking else LOCATE_HINT
 
 func sync_pursue() -> void:
 	var active: bool = track_state.tracking if track_state != null and track_state.received_any \
 		else (state != null and TypedRead.flag(state.hunting, "active"))
-	pursue_button.disabled = not active
+	HudStyle.allow(pursue_button, active)
 	pursue_button.tooltip_text = "Follow active trail toward target" if active else "Pick a target track first to begin hunting"
 
 func rebuild_tracks() -> void:
@@ -300,7 +297,7 @@ func rebuild_tracks() -> void:
 			HudStyle.window_button(btn, "Track")
 			btn.disabled = kw.is_empty()
 			btn.tooltip_text = "No trackable keyword" if kw.is_empty() else "Track " + kw
-			btn.pressed.connect(_on_track_keyword.bind(kw))
+			btn.pressed.connect(_on_track_keyword.bind(btn, kw))
 			line.add_child(btn)
 			track_rows_box.add_child(line)
 		track_empty.visible = _track_count == 0
@@ -331,7 +328,7 @@ func rebuild_tracks() -> void:
 		HudStyle.window_button(btn, "Track")
 		btn.disabled = kw.is_empty()
 		btn.tooltip_text = "No trackable keyword" if kw.is_empty() else "Track " + kw
-		btn.pressed.connect(_on_track_keyword.bind(kw))
+		btn.pressed.connect(_on_track_keyword.bind(btn, kw))
 		line.add_child(btn)
 		track_rows_box.add_child(line)
 	track_empty.visible = _track_count == 0
@@ -371,7 +368,7 @@ func rebuild_locate() -> void:
 			var act := Button.new()
 			HudStyle.window_button(act, str(spec[0]))
 			act.tooltip_text = str(spec[2])
-			act.pressed.connect(_emit_cmd.bind(str(spec[1])))
+			act.pressed.connect(_press.bind(act, str(spec[1])))
 			line.add_child(act)
 		var copy_row := Button.new()
 		HudStyle.window_button(copy_row, "Copy")
@@ -434,22 +431,6 @@ func repaint() -> void:
 	scout_view.add_theme_color_override("default_color", HudStyle.ink(scout_view, &"text"))
 	custom_view.add_theme_color_override("default_color", HudStyle.ink(custom_view, &"text"))
 
-func _exit_tree() -> void:
-	dispose()
-
-func dispose() -> void:
-	state = null
-	track_state = null
-	var owned: Array[Control] = [
-		track_filter, track_room_button, pursue_button, track_body,
-		locate_name, locate_life_button, locate_object_button, open_disc_button, copy_locate_button, locate_body,
-		scout_body, custom_input, custom_clear_button, custom_body,
-	]
-	owned.append_array(scout_button_list)
-	for node: Control in owned:
-		if is_instance_valid(node) and node.get_parent() == null:
-			node.queue_free()
-
 static func _track_keyword_for(who: String) -> String:
 	var cleaned: String = who.strip_edges().trim_prefix("*").trim_suffix("*").strip_edges()
 	if cleaned.is_empty():
@@ -462,13 +443,13 @@ func _locate(life: bool) -> void:
 	if not life and target.is_empty():
 		return
 	var cast: String = "cast 'locate life'" if life else "cast 'locate'"
-	command_requested.emit(cast if target.is_empty() else cast + " " + target)
+	_press(locate_life_button if life else locate_object_button, cast if target.is_empty() else cast + " " + target)
 
-func _emit_cmd(cmd: String) -> void:
-	command_requested.emit(cmd)
+func _press(button: Button, cmd: String) -> void:
+	shell.send(button, command_requested.emit.bind(cmd))
 
-func _on_track_keyword(kw: String) -> void:
-	track_target_requested.emit(kw)
+func _on_track_keyword(button: Button, kw: String) -> void:
+	shell.send(button, track_target_requested.emit.bind(kw))
 
 func _copy_text(words: String) -> void:
 	if ConsolePanel.has_clipboard():

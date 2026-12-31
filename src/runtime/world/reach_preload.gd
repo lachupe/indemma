@@ -223,7 +223,7 @@ func plan_ahead() -> void:
 		var floor_key: String = "%s@%d" % [near_frame, near_floor]
 		if not surrounds_seen.has(floor_key) and near_frame != MapLayout.WORLD and _surround_ahead.size() < SURROUND_AHEAD_MOST \
 				and not (near_frame == window.active_frame and near_floor == window.surround_level):
-			_surround_ahead.append([near_frame, near_floor])
+			_surround_ahead.append([near_frame, near_floor, id])
 		surrounds_seen[floor_key] = true
 		_reach_keys[near_key] = true
 	_entry_rooms.clear()
@@ -392,7 +392,7 @@ func settle_reach_now() -> void:
 	while window.surround.preparing() or not _surround_ahead.is_empty():
 		if not window.surround.preparing():
 			var next: Array = _surround_ahead.pop_front()
-			window.surround.prepare(window.catalogue, window.overlay, window, next[0], int(next[1]))
+			window.surround.prepare(window.catalogue, window.overlay, window, next[0], int(next[1]), str(next[2]))
 		window.surround.prepare_some(-1)
 	window.reserve_rooms()
 

@@ -8,12 +8,14 @@ HOLDERS = ("model", "twin")
 SPAN_HOLDERS = ("icon", "gem", "mouth")
 TAKEN_OFF = ("building", "storey", "portal")
 TOWN_OPEN = side_houses.OPEN
-SPANS, MODEL, TWIN, COVERED, WAY, OPEN_BY, OPEN_GROUND, DRAWER, HAND = "spans", "model", "twin", "covered", "way", "open_by", "open_ground", "drawer", "hand"
+SPANS, MODEL, TWIN, COVERED, WAY, OPEN_BY, OPEN_GROUND, DRAWER, HAND, SHELL = "spans", "model", "twin", "covered", "way", "open_by", "open_ground", "drawer", "hand", "shell"
+SHELL_OPEN = "shell_open"
 HOLD_PROOFS = {"icon": SPANS, "gem": SPANS, "mouth": SPANS, "model": MODEL, "twin": TWIN, "stretch": COVERED,
                "open": WAY, "open_way": WAY, "knob": WAY, "aloft": WAY, "ring": WAY, "over_wall": WAY, "small_room": WAY,
                "unstated": OPEN_BY, "sea_cliff": OPEN_BY, "fall_air": OPEN_BY, "drop": OPEN_BY, "gate_tower": OPEN_BY, "course_wall": OPEN_BY,
                TOWN_OPEN: OPEN_GROUND,
-               "bridge": SPANS, "miniature": DRAWER, aloft_tree.FLET: DRAWER, crown_cells.HELD: DRAWER, "house": HAND, edge_way.UNSEEN_LOOK: HAND}
+               "bridge": SPANS, "miniature": DRAWER, aloft_tree.FLET: DRAWER, crown_cells.HELD: DRAWER, "house": HAND, edge_way.UNSEEN_LOOK: HAND,
+               SHELL_OPEN: SHELL}
 HOLD_TICKETS = {}
 OPEN_HELD = "open"
 ROOM_DRAWN = ("sea_cliff",)
@@ -26,7 +28,7 @@ def open_by(e):
 
 def header_proof(reason, e):
     """Whether held reason `reason` of edge `e` is proven by the facts the header has (WAY, OPEN_BY); None for a proof made elsewhere
-    (SPANS, MODEL, TWIN, COVERED, OPEN_GROUND by the stage, DRAWER by the census after the bake, HAND by the hand line that states it:
+    (SPANS, MODEL, TWIN, COVERED, OPEN_GROUND by the stage, SHELL by the shell's record, DRAWER by the census after the bake, HAND by the hand line that states it:
     side_hand.check_housed_ways() refuses a way's side); False for a reason HOLD_PROOFS does not name."""
     kind = HOLD_PROOFS.get(reason)
     if kind is None:

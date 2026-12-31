@@ -411,6 +411,11 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
   story's receipt book for 7s. Each room's ground and the coarse marks for 7's side plan (`side_ground`, `coarse_mark`) are put earlier, before its own.
 - **Hard part**: the planes tiles depend on their neighbours, so they run nearly as a chain; the whole must be
   byte-reproducible for any worker count (fixed tile order, solved in float64 and rounded to float16 once, `PYTHONHASHSEED=0`).
+- **Laid ground**: a patch of `ground_patches` in `data/overlays/land_hand.json` (GP.n) keeps the heights and the water of a trial a
+  person is steering. `bake/planes/laid_ground.py` holds its points as a canyon's walls are held, in the tiles and through the join. A room of water
+  in a patch takes its level from `heights_hand.json`; a dry room's stand there shrinks to the points the patch
+  does not hold, and a bridge, a gem's bed and the core of a front stair keep their own plates. A gem's bed that stands on a
+  patch needs room to its neighbour's: where the drop to the next bed is steeper than `socket_fit.CUT_GRADE`, its rim is cut as a cliff.
 - **Peaks**: the land without a room round a room named as a peak is let down below that room, first on the coarse land (5h, about 1 s),
   then on the mountain's crags (5, about 1 s on every run, over the whole mid grid because a cut crosses the blocks); at most 12 units
   together (`bake/shared/summit_land.py`, MAPEDIT.1159).
@@ -518,6 +523,8 @@ have no pieces: land that moved anywhere runs them again. To see what a tile did
   (`Grounds.way_record()`), and `LandLayout.edge()` stops the step if one asks for them. The game's copy, step 8's, keeps them.
   The rooms of the cave shells come from 6c's pieces, as in 8s: such a room keeps its floor level to its sides and the room beside it
   climbs or falls to that floor, so the relief kept here is the one the game draws.
+  A stair to the room beside, through a doorway in the wall they share, begins in that doorway and climbs under the upper room, with
+  a door or without (`ground_plan.behind_side()`); without a door it keeps its place where the lower floor already rises to the upper one.
 - **Writes**: `way_end`, `way_reads`, read by 7k, 8s and 8w; `land.baked_ground`, whose relief 7s reads.
 - **Redo**: per room from `way_reads`; the layout runs whole in Python each time (about 30 s). A changed edge, door or side row does not
   wake it: of the edges it reads the land's answers alone (`BASE_INPUTS`). Nor does a change of a room's hand line in `door_leaves`,
@@ -571,13 +578,16 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   Step 5 and 7s share front selection, requested dimensions and rock doors in
   `bake/planes/front_rules.py`. Step 5 fits the model and terrain in `building_fronts.py`. The sides read the resulting
   footprints from `mouth_seats.json` and the land from step 5, so a change to the fit code alone leaves their code keys intact.
+  Beside a front's footprint a cut deeper than one land point (2 units) is at least three points long both ways, else the land
+  stays as it was (`building_fronts.without_notches()`), so no narrow notch is left in the slope.
   It also reads `data/props/hand_gatehouse.json`: the gap the ring's wall leaves for a hand-made gatehouse
   (Tharbad's south gate), by the way's edge key; that way gets no kit gate piece and no lintel wall.
   A doorway between two rooms of one frame stands at the height the walk crosses its line, read from the relief in 6w's `land.baked_ground`
   (`walk_line.crossing()`), a room on a town's stated hillside at the slope's own floor there; on the open land, and where the two reliefs do not meet at the line, it stands on the lowest ground of its side. The wall is laid whole under and over every doorway
   (`side_kits.closed_round()`). A way with no doorway piece stays open.
 - **7k cave shell** (`bake/cave_shell/step.py --zones`): the caves' meshes per space in forked processes, as a tile store
-  (appendix), then the play zones.
+  (appendix), then the play zones. A frame's header row also says which rooms of other storeys its rooms see through open rock
+  (`sights`, fact `cave.sights`), left out where no room does; no other step reads it.
 - **Hard part**: these ran in one process with the land; split, each reads only what it declares, and a stop keeps its
   finished keys (the step-7 stop fix of 12-13).
 - **Trap**: `world_bake.py` without `--tile-pieces` still makes the paint, the cover, the sides and the cave shell in its own run (the baseline tiers).
@@ -880,7 +890,7 @@ The plan and the tickets are in [the bake track](../plan/bake-track.md); this is
 
 - **The tile store format** (PERF.36, `bake/tiles/pack.py` writes, `TileStore` reads; facts row `tiles.store`): magic
   `TIL1`, u32 length of a JSON header, the header (`tile` units, `materials` keys, per frame and storey the tile cells as
-  [offset, packed, raw]; the cave shell adds its rooms, doors, halls, formations, secrets and fields), then the blocks,
+  [offset, packed, raw]; the cave shell adds its rooms, doors, halls, sights, formations, secrets and fields), then the blocks,
   each zstd 19 on its own. A tile is a run of sections, each u8 tag and u32 length: **G** geometry (u32 record count, per
   record u16 room, u32 length, JSON: the room's batches' records in order, each its part and the material's per-room
   parameters, place and visibility; then batches: u16 room (0xFFFF the whole tile), u16 material index, u8 layer bytes,

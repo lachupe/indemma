@@ -7,6 +7,7 @@ const WaterQuads = preload("res://src/runtime/ground/water_quads.gd")
 const GAP_STEP: float = 0.5
 const CROWN: float = 2.0
 const TREE_SHELVES: StringName = &"tree_shelves"
+const STONE_RESTS: StringName = &"stone_rests"
 const GROUND_COVER: float = 0.4
 const GROUND_COVER_KINDS: Array[String] = ["grass", "grass_large", "reed", "stones", "scree", "slab_grass"]
 const ACCENT_INSET: float = 0.45
@@ -170,6 +171,13 @@ static func is_ground_cover(kind: String) -> bool:
 static func scatter_kind(batch: Node) -> String:
 	return String(batch.name).trim_prefix("Terrain_").trim_prefix(FeatureDressing.BATCH_PREFIX)
 
+static func keep_off(room: MapRoomView, rect: Rect2) -> void:
+	var held: Array[Rect2] = []
+	held.assign(room.get_meta(STONE_RESTS, []) as Array)
+	if not held.has(rect):
+		held.append(rect)
+	room.set_meta(STONE_RESTS, held)
+
 static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 	var result: Array[Vector3] = _scatter_taken(room) if scatter else ([] as Array[Vector3])
 	_append_firm(room, result)
@@ -183,7 +191,7 @@ static func placement_taken(room: MapRoomView, firm: Array[Vector3]) -> Array[Ve
 	return taken
 
 static func _scatter_taken(room: MapRoomView) -> Array[Vector3]:
-	var result := CaveFormations.footprints(room)
+	var own := CaveFormations.footprints(room)
 	for child: Node in room.get_children():
 		var batch := child as MultiMeshInstance3D
 		if batch == null or not bool(batch.get_meta("decorative", false)):
@@ -203,7 +211,24 @@ static func _scatter_taken(room: MapRoomView) -> Array[Vector3]:
 			var radius: float = reach * pose.basis.get_scale().x * DialRanks.floor_share(room, kind, pose.origin)
 			if radius < GROUND_COVER:
 				continue
-			result.append(Vector3(pose.origin.x, pose.origin.z, radius))
+			own.append(Vector3(pose.origin.x, pose.origin.z, radius))
+	var squeeze := Vector2(minf(room.shape_back.x.x / room.shape_back.y.y, 1.0), minf(room.shape_back.z.z / room.shape_back.y.y, 1.0))
+	if squeeze == Vector2.ONE:
+		return own
+	var result: Array[Vector3] = []
+	for circle: Vector3 in own:
+		result.append_array(ground_footprints(circle, squeeze))
+	return result
+
+static func ground_footprints(circle: Vector3, squeeze: Vector2) -> Array[Vector3]:
+	var radius: float = circle.z * minf(squeeze.x, squeeze.y)
+	var out: float = circle.z * maxf(squeeze.x, squeeze.y) - radius
+	var axis: Vector2 = Vector2.RIGHT if squeeze.x > squeeze.y else Vector2.DOWN
+	var steps: int = maxi(1, ceili(out / radius))
+	var result: Array[Vector3] = []
+	for step: int in range(-steps, steps + 1):
+		var at: Vector2 = Vector2(circle.x, circle.y) + axis * (out * step / steps)
+		result.append(Vector3(at.x, at.y, radius))
 	return result
 
 static func _append_firm(room: MapRoomView, result: Array[Vector3]) -> void:
@@ -224,6 +249,8 @@ static func _append_firm(room: MapRoomView, result: Array[Vector3]) -> void:
 	result.append_array(RoomCliffs.cliff_taken(room))
 	result.append_array(RoomTrees.trunk_taken(room))
 	result.append_array(MallornFlet.taken(room))
+	for rest: Rect2 in room.get_meta(STONE_RESTS, []):
+		result.append_array(rect_footprints(rest))
 
 static func on_named_side(slot: Dictionary, toward: String) -> bool:
 	var direction: Vector3 = toward_direction(toward)
@@ -232,14 +259,17 @@ static func on_named_side(slot: Dictionary, toward: String) -> bool:
 	var point: Vector3 = slot["position"]
 	return Vector3(point.x, 0.0, point.z).normalized().dot(direction) > 0.6
 
-static func clear_scatter(room: MapRoomView, circles: Array[Vector3]) -> void:
+static func clear_scatter(room: MapRoomView, circles: Array[Vector3], spared: String = "") -> void:
 	for child: Node in room.get_children():
 		var batch := child as MultiMeshInstance3D
 		if batch == null or not bool(batch.get_meta("decorative", false)) or bool(batch.get_meta("overhead", false)):
 			continue
 		var kind: String = scatter_kind(batch)
+		if not spared.is_empty() and kind.contains(spared):
+			continue
 		var reach: float = NatureMeshes.drawn_radius_of(kind) if NatureKit.has(kind) else 1.0
 		var placements: Array = BatchPoses.of(batch)
+		var cleared: Dictionary[int, Transform3D] = {}
 		for i: int in range(placements.size()):
 			var pose: Transform3D = placements[i]
 			var radius: float = reach * pose.basis.get_scale().x * DialRanks.floor_share(room, kind, pose.origin)
@@ -247,11 +277,10 @@ static func clear_scatter(room: MapRoomView, circles: Array[Vector3]) -> void:
 				continue
 			for circle: Vector3 in circles:
 				if Vector2(pose.origin.x, pose.origin.z).distance_to(Vector2(circle.x, circle.y)) < radius + circle.z:
-					placements[i] = Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), pose.origin)
-					if batch.multimesh != null and i < batch.multimesh.instance_count:
-						batch.multimesh.set_instance_transform(i, placements[i])
+					cleared[i] = Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), pose.origin)
 					if NatureKit.is_tree(kind): WoodCrowns.drop_on(room, pose.origin)
 					break
+		BatchPoses.move(batch, cleared)
 
 static func rect_footprints(rect: Rect2) -> Array[Vector3]:
 	var result: Array[Vector3] = []

@@ -138,7 +138,7 @@ static func log_lines(console: ConsolePanel) -> Rect2:
 	if console.live.visible:
 		return area.merge(console.live.get_global_rect())
 	var written: float = minf(float(shown_label.get_content_height()), area.size.y)
-	if written <= 0.0 or shown_label.get_total_character_count() == 0:
+	if written <= 0.0 or not PassingText.is_written(shown_label):
 		return Rect2()
 	return Rect2(area.position.x, area.end.y - written, area.size.x, written)
 

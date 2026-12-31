@@ -111,6 +111,16 @@ class ShellIceFloors(unittest.TestCase):
         self.assertEqual(room_data.ice_floor_rooms(rooms, names), {'1'})
 
 
+class PilotFinish(unittest.TestCase):
+    def test_a_hand_finish_overrides_what_is_found_and_built_holds_a_room_to_its_kit(self):
+        rows = {k: [int(k) * 4, 0, 0, 1, 1, 0, 1.0, 0, 'underground', 'CAVERN'] for k in '1234'}
+        names = {k: {'name': 'A Cave', 'desc': 'A dry cave of grey rock.'} for k in rows}
+        forms = {'1': 'natural', '2': 'natural', '3': 'built', '4': 'built'}
+        pilot = {'finish': {'built': ['2'], 'rough': ['3']}}
+        rooms = room_data.frame_rooms({'edges': {}}, rows, names, pilot, forms.__getitem__, lambda k: False, [])
+        self.assertEqual({k: r.owner for k, r in rooms.items()}, {'1': 'natural', '2': 'built', '3': 'rough', '4': 'built'})
+
+
 class Dripping(unittest.TestCase):
     def test_water_from_overhead_in_the_words_is_drips(self):
         self.assertIn('trickles', rg.dripping('It is narrow. Water trickles in through narrow fissures in the roof. Torches line the walls.'))

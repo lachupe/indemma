@@ -899,6 +899,29 @@ func columns_hold_changed_rooms() -> void:
 	check(not columns.has("5") and columns.walls("5") == null, "a room the map lacks is not kept as another's")
 	columns.forget_all()
 	check(not columns.has("4"), "new knowledge leaves no room's facts")
+	folded_rooms_answer_as_kept_ones()
+
+func folded_rooms_answer_as_kept_ones() -> void:
+	var ids: Array[String] = ["4", "30", "200", "7"]
+	var kinds: Array[String] = ["stone", "hedge", "stone", "hedge"]
+	var folded := WallColumns.Folded.new()
+	for at: int in ids.size():
+		folded.add(some_walls(kinds[at], "9"))
+	check_eq(folded.floors.held.size(), 2, "rooms of one look are folded into one record")
+	var columns := WallColumns.new()
+	columns.lay_out(ids)
+	columns.keep("7", some_walls("stone", "9"))
+	for turn: String in ["folded on a worker", "stored again after everything was forgotten"]:
+		for at: int in ids.size():
+			columns.keep_folded(ids[at], folded, at)
+		for at: int in ids.size():
+			check_eq(flat_facts(columns.walls(ids[at])), flat_facts(some_walls(kinds[at], "9")), "%s: a room %s answers its own facts" % [ids[at], turn])
+		check(is_same(columns.walls("4").floor, columns.walls("200").floor), "two rooms of one look %s share its record" % turn)
+		check(columns.walls("30").sides[0].is_read_only(), "a record %s is read-only" % turn)
+		columns.forget_all()
+		columns.keep("7", some_walls("hedge", "30"))
+	columns.keep_folded("5", folded, 0)
+	check(columns.walls("5") == null, "a folded room the map lacks is not kept as another's")
 
 func appearance_edit(id: String) -> void:
 	var before: Dictionary = stamps_of([id])

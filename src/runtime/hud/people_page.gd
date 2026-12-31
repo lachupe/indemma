@@ -71,6 +71,7 @@ var _whois_cache: Dictionary[String, Dictionary] = {}
 var _blocked_reason: String = ""
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "PeoplePage"
 	search_input.name = "PeopleSearch"
 	search_input.placeholder_text = "Filter or enter a player name…"
@@ -448,15 +449,6 @@ func repaint() -> void:
 	HudStyle.tint(detail_about, &"text_dim")
 	HudStyle.tint(detail_status, &"text_dim")
 	detail_bio.add_theme_color_override("default_color", HudStyle.ink(detail_bio, &"text"))
-
-func _exit_tree() -> void:
-	dispose()
-
-func dispose() -> void:
-	own_name = Callable()
-	for node: Control in [search_input, master_pane, detail_pane]:
-		if is_instance_valid(node) and node.get_parent() == null:
-			node.queue_free()
 
 static func fold_name(word: String) -> String:
 	var lowered: String = word.strip_edges().to_lower()

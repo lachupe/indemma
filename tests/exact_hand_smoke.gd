@@ -154,7 +154,23 @@ func check_overhang() -> void:
 			"the overhanging ledge is drawn in the land's own rock, colour %s" % rock)
 		if drawn != null:
 			drawn.free()
+	check_named_rock(view)
 	view.free()
+
+func check_named_rock(view: MapRoomView) -> void:
+	var skin: ShaderMaterial = LandRock.skin_of(view.built_facts.land_rock)
+	var gate: MeshInstance3D = MapProps.kit_piece({"piece": "icons_goblin_town_wolfs_gate_leaned"}, view)
+	if gate == null:
+		return
+	var named: Array = TypedRead.arr(NatureKit.entry_of("icons_goblin_town_wolfs_gate_leaned"), LandRock.KEY)
+	var worn: int = 0
+	for surface: int in range(gate.mesh.get_surface_count()):
+		var rock: bool = gate.mesh.surface_get_material(surface).resource_name in named
+		worn += int(rock)
+		check((gate.get_surface_override_material(surface) in [skin, Palette.loose(skin)]) == rock,
+			"a model that names its rock materials wears the land's rock on those and on no other: surface %d" % surface)
+	check(worn > 0 and worn < gate.mesh.get_surface_count(), "the gate has rock of the land's and masonry of its own: %d" % worn)
+	gate.free()
 
 func check_resolver() -> void:
 	var half: float = Grid.SIZE / 2.0

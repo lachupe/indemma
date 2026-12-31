@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import unittest
@@ -14,6 +15,7 @@ from tools.house_lab import small_ground, small_ways
 
 ROOT = Path(__file__).resolve().parents[1]
 WORLD = ROOT / "data/world"
+GEMS_HAND = "data/overlays/gems_hand.json"
 STAND_INS = ROOT / "data/render/model_stand_ins.json"
 FOOT_LIFT, HANGING_SHARE = 0.3, 0.1
 SPANNING = ("deck", "door_leaf")
@@ -21,12 +23,25 @@ KNOWN_HANGING = {("gem.minhiriath-castle", "urgent_town_wall_corner_tower", (-11
 
 
 def gem_row(ident: str) -> dict:
-    return next(g for g in f.load(ROOT / "data/overlays/gems_hand.json")["gems"] if g["id"] == ident)
+    return next(g for g in f.load(ROOT / GEMS_HAND)["gems"] if g["id"] == ident)
 
 
 def stands_at(row: dict) -> tuple[float, float]:
     offset = row.get("offset", (0.0, 0.0))
     return tuple(sum(cell[axis] for cell in row["cells"]) / len(row["cells"]) * small_ground.CELL + offset[axis] for axis in (0, 1))
+
+
+def baked_as_told(row: dict, baked: dict) -> bool:
+    if not isinstance(row["cells"][0], list):
+        return True
+    placed = all(math.isclose(a, b * small_ground.CELL, abs_tol=0.01) for a, b in zip(stands_at(row), baked["centre"], strict=True))
+    return placed and (not isinstance(row.get("size"), list) or list(row["size"]) == list(baked["size"]))
+
+
+def waits_for_bake(row: dict, baked: dict) -> bool:
+    baked_from = f.load(WORLD / "manifest.json")["inputs"].get(GEMS_HAND)
+    older = baked_from != hashlib.sha256((ROOT / GEMS_HAND).read_bytes()).hexdigest()
+    return older and not baked_as_told(row, baked)
 
 
 def stood_parts(row: dict, baked: dict, pieces: dict) -> list[dict]:
@@ -99,7 +114,7 @@ class FornostSmallTests(unittest.TestCase):
         np.testing.assert_allclose(np.ptp(verts, axis=0), [record["whole"][axis] for axis in ("width", "height", "depth")], atol=0.001)
 
     def test_world_gate_is_the_existing_double_leaf_way(self):
-        gems = f.load(ROOT / "data/overlays/gems_hand.json")["gems"]
+        gems = f.load(ROOT / GEMS_HAND)["gems"]
         row = next(g for g in gems if g.get("space") == f.SPACE)
         resolved, refused = socket_bed.resolve([row], {"mume:1685212": "3373"}, socket_bed.gem_pieces())
         self.assertFalse(refused)
@@ -131,7 +146,7 @@ class FornostSmallTests(unittest.TestCase):
             self.assertLess(wall - gate["at"], opening / 4, key)
 
     def test_closed_and_swinging_gate_leaves_fit_the_reserved_clearance(self):
-        town = next(g for g in f.load(ROOT / "data/overlays/gems_hand.json")["gems"] if g.get("space") == f.SPACE)
+        town = next(g for g in f.load(ROOT / GEMS_HAND)["gems"] if g.get("space") == f.SPACE)
         left, inside, right, outside = f.GATE_SWEEP
         for half in town["parts"]:
             record = f.load(f.PIECES)["pieces"][half["piece"]]
@@ -174,6 +189,9 @@ class FornostSmallTests(unittest.TestCase):
         if not (WORLD / "surface.json").is_file():
             self.skipTest("no baked world")
         record, baked = f.load(f.PIECES)["pieces"]["fornost_small"], small_ground.socket_row(WORLD, f.GEM)
+        if waits_for_bake(gem_row(f.GEM), baked):
+            self.skipTest("the shipped land is older than the town's row: it waits for the next bake")
+        self.assertTrue(baked_as_told(gem_row(f.GEM), baked), baked)
         heights, (east, north) = small_ground.load_world_height_fine(WORLD), stands_at(gem_row(f.GEM))
 
         def land(x: float, z: float) -> float:
@@ -207,7 +225,7 @@ class FornostSmallTests(unittest.TestCase):
         west_wall = east + float(f.drawn(verts)[:, 0].min())
         castle_side = stands_at(castle)[0] + castle["size"][0] / 2.0
         self.assertGreaterEqual(west_wall, castle_side)
-        self.assertLessEqual(west_wall - castle_side, 1.05)
+        self.assertLessEqual(west_wall - castle_side, small_ground.CELL / 2)
         town_bed = east - records["fornost_small"]["gem"]["size"][0] / 2.0 - socket_bed.BORDER
         self.assertGreaterEqual(town_bed, castle_side + socket_bed.BORDER)
         self.assertLess(abs(east + f.APPROACH[0][0] - 218 * small_ground.CELL), small_ground.CELL / 2)
@@ -221,12 +239,15 @@ class FornostSmallTests(unittest.TestCase):
         if not (WORLD / "surface.json").is_file():
             self.skipTest("no baked world")
         heights = small_ground.load_world_height_fine(WORLD)
-        rows = {row["id"]: row for row in f.load(ROOT / "data/overlays/gems_hand.json")["gems"]}
+        rows = {row["id"]: row for row in f.load(ROOT / GEMS_HAND)["gems"]}
         pieces, boxes = gem_layout.pieces(), f.load(STAND_INS)["models"]
-        hanging, seen = {}, set()
+        hanging, seen, waiting = {}, set(), set()
         for baked in f.load(WORLD / "surface.json")["sockets"]["list"]:
             row = rows.get(baked["id"])
             if not row or not baked.get("drawn"):
+                continue
+            if waits_for_bake(row, baked):
+                waiting.add(row["id"])
                 continue
             for part in stood_parts(row, baked, pieces):
                 record = pieces.get(part["piece"])
@@ -239,8 +260,10 @@ class FornostSmallTests(unittest.TestCase):
                 key = row["id"], part["piece"], tuple(part["at"])
                 if share > HANGING_SHARE and key not in KNOWN_HANGING:
                     hanging[key] = round(share, 2), round(float(gap.max()), 2)
-        self.assertIn("gem.fornost-old-castle", seen)
         self.assertEqual({}, hanging)
+        self.assertIn("gem.fornost-old-castle", seen | waiting)
+        if waiting:
+            self.skipTest("the shipped land is older than the rows of %s: they wait for the next bake" % ", ".join(sorted(waiting)))
 
     def test_the_castle_deck_runs_from_the_gate_over_the_dike(self):
         row, boxes, pieces = gem_row("gem.fornost-old-castle"), f.load(STAND_INS)["models"], gem_layout.pieces()
@@ -253,6 +276,9 @@ class FornostSmallTests(unittest.TestCase):
             self.skipTest("no baked world")
         heights = small_ground.load_world_height_fine(WORLD)
         record, baked = pieces[deck["piece"]], small_ground.socket_row(WORLD, row["id"])
+        if waits_for_bake(row, baked):
+            self.skipTest("the shipped land is older than the castle's row: it waits for the next bake")
+        self.assertTrue(baked_as_told(row, baked), baked)
         gap = foot_over_land(deck, baked, record, boxes[record["path"]], lambda x, y: small_ground.sample_world_height(heights, x, y))
         along = gap.reshape(41, 41).mean(axis=1)
         self.assertLess(max(along[0], along[-1]), 0.4)

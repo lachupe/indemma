@@ -91,6 +91,10 @@ func run() -> void:
 	fill_log()
 	if which_set == "fight":
 		await capture_fight()
+	elif which_set == "column":
+		await capture_column()
+	elif which_set == "page":
+		await capture_page(HeadlessWorld.argument("page", ""))
 	else:
 		if which_set != "world":
 			await capture_ui()
@@ -145,6 +149,7 @@ func capture_fight() -> void:
 
 func capture_ui() -> void:
 	await take("hud-calm")
+	await capture_column()
 
 	app.commands.run("#select Gandalf")
 	await take("target-card")
@@ -238,6 +243,36 @@ func capture_ui() -> void:
 	app.commands.run("#view third")
 	await take("hud-third")
 	app.commands.run("#view high")
+
+
+func capture_column() -> void:
+	await take_part("column", app.hud.toolbox)
+	app.hud.toolbox.button_of(&"game.war").pressed.emit()
+	for window: Node in root.find_children("*", "GlobalReaderWindow", true, false):
+		await take_part("war-window", window as Control)
+		(window as GlobalReaderWindow).close()
+
+
+func capture_page(id: String) -> void:
+	root.size = Vector2i(1280, 720)
+	app.hud.menu.registry.run(&"help.guide")
+	for i: int in range(10):
+		await process_frame
+	var index: int = app.guide.order.find(id)
+	if index < 0:
+		push_error("The guide has no page " + id)
+		return
+	app.guide.go_to(index)
+	await take("page-" + id)
+
+
+func take_part(name: String, control: Control) -> void:
+	await take(name)
+	if dry:
+		return
+	var image: Image = root.get_texture().get_image()
+	var box := Rect2i(root.get_final_transform() * control.get_global_rect())
+	image.get_region(box).save_png(out.path_join(name + "-crop.png"))
 
 
 func show_built_in_core() -> void:

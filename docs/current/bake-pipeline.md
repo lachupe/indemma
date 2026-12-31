@@ -184,7 +184,8 @@ a face band's top off the bisector of the two stand areas (within the gap the ba
 cliff's and a land feature's foot, an up/down step's cut, the massifs' plateau parting (each rect read at the warped point). One
 field over the world, so the two rooms of a side, two tiles and the two sides at a corner read the same line; a word cliff whose
 whole bays would stand a blade takes them shallower (`SHARES`). The river's closing joins no dry strip between waters a face's drop
-apart (a pool over the river keeps its bank, 7658), and a water room's middle disc is labelled its own water.
+apart (a pool over the river keeps its bank, 7658), and a water room's middle disc is labelled its own water (in
+laid ground the patch says which points are whose water, bake/planes/laid_ground.py; a test keeps each river room's middle wet).
 Environment switches (default on): `PF_SIDE_FACTS`, `PF_LAND_FEATURES`, `PF_MASSIFS`, `PF_STEPS`,
 `PF_WORD_CLIFFS` (`=off` leaves the term out). It writes `planes_faces.json` (tiles, seconds, joins, massifs, `timing`: the
 stage's parts in seconds, also its log's last lines).
@@ -236,7 +237,7 @@ A join case: `MUME_BAKE_JOIN_CASE=<new folder>` on a bake makes the planes stage
 | Reading facts | the `fact` pieces of step 2 (`bake/facts/transform_facts.py`, ADR 0256) | `load_reading_facts()`, `room_planes.story_orders()` |
 | Knowledge layer | `data/world/{pandora_areas,terrain_facts_hand,relief}.json`, release steps 1m (`area_mask` pieces), 1t (`terrain_fact` and `terrain_fact_area` pieces from 1m masks and 3l `layout_elevation`, no Godot) and 1r (`relief` pieces); `bake.json` `facts.areas` | `load_layer()`. The areas' room masks come from MMapper's graph alone (bake/inputs/area_masks.py, FEAT.607; where the hand's `terrain_facts_hand` lines attach), no height and no Pandora map; `relief.json`, the relief READING, is the Misty block's height prior (`prior: relief`) |
 | Hand statements | `data/overlays/heights_hand.json` | `story_begin()`, `pf.HOLD` |
-| Hand land | `data/overlays/{rivers_hand,land_hand,sea_sides_hand,massifs}.json`, `data/overlays/readings.json` (side facts' hand cliffs) | `bake/land/hand.py`, `massifs.py`, `side_facts.py` |
+| Hand land | `data/overlays/{rivers_hand,land_hand,sea_sides_hand,massifs}.json`, `data/overlays/readings.json` (side facts' hand cliffs) | `bake/land/hand.py`, `massifs.py`, `side_facts.py`, `bake/planes/laid_ground.py` |
 | Feature catalogue | `data/world/features.json.gz` | `land_features.py` |
 | Hand sides | every `data/overlays/*.json`'s rooms' `boundaries` but `readings_sides.json`'s (summed by those alone) | the side kinds (`readings_sides.hand_sides()`) |
 | Vocabulary | `data/vocab/step_words.json`, `data/vocab/terrain_kinds.json` | `bake/shared/vocab.py`, at import |
