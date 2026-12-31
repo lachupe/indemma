@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
-implementers: ["MAPEDIT.1829 session's worker"]
+owner: "mume-4e"
 review: {"reviewer": "fresh reviewer (subagent)", "model": "opus", "day": "2026-12-31", "sha": "22fbeba30d3b", "verdict": "land", "check": ["test_laid_ground.py", "test_side_takers.py", "test_fornost_small.py"], "source": "storage/topics/fornost-balance-1230/REVIEW-bake.md", "topic": {}, "recorded_by": "e4b69b55-4dc7-5f60-b18e-8d2b4be949ba"}
 verification: {"visual": "3373 and 116642 after the bake: town, hill and castle as in the round 6 pictures, ledges kept, road to the gate, nothing hanging"}
 topic_plan: "self"
 fast_check: "tests/test_laid_ground.py"
 deep_check: "tests/test_fornost_small.py on the baked land"
+implementers: ["MAPEDIT.1829 session's worker", "e4b69b55-4dc7-5f60-b18e-8d2b4be949ba", "mume-4e"]
+stage: "handed-over"
+branch: "feat/fornost-balance-1230@3177f08878"
+worktree: "mume3d-fornost-trial-1230"
+stage_note: "waits for the next planned bake; contains FEAT.733"
+assignment: {"session": "e4b69b55-4dc7-5f60-b18e-8d2b4be949ba", "name": "mume-4e", "machine": "archalpha", "worktree": "mume3d-fornost-trial-1230", "branch": "feat/fornost-balance-1230@3177f08878", "started": "2026-12-31T08:35:20Z"}
 ---
 
 # MAPEDIT.1829 — Fornost from outside: hill, tower and town rebalanced into one picture
