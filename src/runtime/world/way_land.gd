@@ -1,6 +1,7 @@
 class_name WayLand
 extends RefCounted
 
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const WaterReachesScript = preload("res://src/runtime/world/water_reaches.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
