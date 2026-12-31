@@ -63,3 +63,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 Still so on main dd87acf460: rock_door_clear_smoke counts 16 of 84 mouths, the same 16.
+
+## Worker W7, 31 Dec
+
+Branch fix/door-ground-bake-1231 @ c0da6aa0be, landing gate passed (34 python modules; needs a bake: steps 5 and 7s). Cure in step 5: the land before a knob of rock is cut down to the ground the rock stands on. In-memory replay on main's bake: rock_door_clear_smoke count 16 -> 11 (780W, 106158N, 107238E, 113099N, 114131W cured; at most 0.77 cut, nothing raised). Of the 11 left: 9 stand in frame rooms where the check reads the world land the game never draws (model_footing.gd applies()), 14674E is a room under other land, 106628E keeps the land of the room's own floor point. After the bake the smoke's LAND_MOST can drop to 11. No independent review yet; no picture after a bake.
