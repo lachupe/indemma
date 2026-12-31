@@ -10,6 +10,8 @@ verification: {"scenario": "a room no window solved stops the step by its name"}
 topic_plan: "self"
 fast_check: "tests/test_solve_regions.py"
 deep_check: "next normal bake"
+implementers: ["ff77d8ed-d1ad-58d4-92e5-1f90847e2494"]
+review: {"reviewer": "fresh-reviewer-1230", "model": "Claude Opus", "day": "2026-12-30", "sha": "92a259760f", "verdict": "land", "check": ["test_solve_regions.py"], "source": "<storage>/bake-improve-1230/review/VERDICT-KEPT.md", "topic": {}, "recorded_by": "ff77d8ed-d1ad-58d4-92e5-1f90847e2494"}
 ---
 
 # BAKE.172 — A house room moved with its front into another block gets no height, silently: it must stop the bake by name
@@ -47,3 +49,14 @@ Implemented: nothing
 Validation: none
 Next action: a small worker after BAKE.156 has landed
 Blockers / unverified: none
+
+## Independent review 2026-12-30 · 92a259760f · fresh-reviewer-1230
+
+- reviewer: fresh-reviewer-1230
+- model: Claude Opus
+- day: 2026-12-30
+- sha: 92a259760f
+- verdict: land
+- check: test_solve_regions.py
+- source: <storage>/bake-improve-1230/review/VERDICT-KEPT.md
+- recorded_by: ff77d8ed-d1ad-58d4-92e5-1f90847e2494
