@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Named hanging forms above water with clear routes, no duplicated floor props and no hints at hidden ways"}
+topic_plan: "self"
+fast_check: "tests/test_cave_shell.py synthetic wet and dry formation cases"
+deep_check: "Decode affected formation tiles and verify sightlines, anchors and movement after a future shared bake"
 ---
 
 # FIX.2495 — Cave roofs over water omit named stalactites, including the pair at Dol Guldur
