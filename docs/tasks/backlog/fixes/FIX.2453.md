@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-31
+
+31 Dec, found by the worker of FIX.2144. 'crumbling' alone makes a ruined wall: 6975 east 'its flanks made of dark crumbling rock'. A rule that asks for a built noun beside it changes 83 room sides, 42 closed sides and 5 place courses (780, 8998, 13268, 13304, 18687), mostly rightly, but loses real ruins: 102615 east (battlements, the walkway has crumbled), fences 11107, 11108, 117580, 9169 south (hall), 12639 south (city). Suggested instead: drop the reading only where crumbling or crumbled goes with a natural noun (rock, cliff, bluff, bank, ledge, limestone, granite, hill, ground; stone only when no built noun follows). Count that first. Patch tried: <storage>/topics/bugfixing-1230/w5-wall-and-crumbling.patch, sides with words: end of w5-rooms.md. Needs a bake. Should build on fix/words-bake-1231.
