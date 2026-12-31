@@ -3,9 +3,6 @@ extends RefCounted
 
 const DIAL_END: String = "dial_end"
 const KEEPS_WAYS: String = "keeps_ways"
-const HASH_STEPS: float = 16777215.0
-const HASH_INDEX_BITS: int = 24
-const HASH_INDEX_MASK: int = (1 << HASH_INDEX_BITS) - 1
 
 const STREWN_PLACES: Array[String] = ["edge", "corner", "quadrant", "middle", "approach"]
 
@@ -67,62 +64,45 @@ static func expand(items: Array[Dictionary], key: String, cells: float) -> Array
 			result[result.size() - pieces] = item.merged(NamedTrees.voice(item, 0, pieces), true)
 	return result
 
-static func strewn_slot(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], item: Dictionary, key: String, memo: Dictionary,
-		on_sides: Array[bool] = []) -> Dictionary:
-	var base: String = str(item["id"]).get_slice("~", 0)
-	var memo_key: String = "strewn:" + base
-	if not memo.has(memo_key) and not on_sides.is_empty() and not on_sides.has(true):
-		memo[memo_key] = [[], 0]
-	if not memo.has(memo_key):
-		var foot: float = float(spec.get("footprint", 0.5))
-		var half: float = Grid.SIZE / 2 - foot
-		var seed: int = seed_of(key, {"id": base})
-		var row: Dictionary = {"step": 2.0 * foot * float(PiecePlacer.amount_row(PiecePlacer.LITTERED).get("spread", 1.2)), "height": [1.0, 1.0]}
-		var field: CaveRoomField = CaveRoomField.of(room)
-		var area: ActiveArea = RoomArea.dressing_of(room)
-		var surface: PiecePlacer.Area = PiecePlacer.area_of(Rect2(-half, -half, half * 2.0, half * 2.0),
-			(func(p: Vector2) -> float: return 1.0 if field.depth_at(p.x, p.y) >= foot else 0.0) if field != null else Callable())
-		var clear: Array = [] if field != null or area.indoor else [PiecePlacer.clear_of(area, Vector2.ZERO)]
-		var poses: Array = PiecePlacer.place(surface, clear, row, PiecePlacer.amount(PiecePlacer.LITTERED), seed)
-		memo[memo_key] = [hash_order(poses, seed + 9), 0]
-	var held: Array = memo[memo_key]
-	var poses: Array = held[0]
-	var under: Array[Vector3] = []
-	for circle: Vector3 in taken:
-		under.append(Vector3(circle.x, circle.y, circle.z * TerrainPlacing.TRUNK_SHARE) if circle.z > PropSlots.CROWN else circle)
-	while int(held[1]) < poses.size():
-		var pose: Array = poses[int(held[1])]
-		held[1] = int(held[1]) + 1
-		var p: Vector2 = pose[0]
-		if not on_sides.is_empty() and not on_sides[PropSlots.nearest_side(room, Vector3(p.x, 0.0, p.y))]:
-			continue
-		var slot: Dictionary = {"position": Vector3(p.x, 0.0, p.y), "yaw": float(pose[1]), "side": -1}
+static func strewn_slot(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], item: Dictionary, key: String, memo: Dictionary) -> Dictionary:
+	var places: StrewnPlaces = strewn_places(room, spec, item, key, memo, false)
+	places.run(FrameBudget.AT_ONCE)
+	var under: Array[Vector3] = under_crowns(taken)
+	while places.left():
+		var slot: Dictionary = places.next()
 		if PropSlots.usable(room, slot, spec, under):
 			return slot
 	return {}
 
-static func hash_order(poses: Array, salt: int) -> Array:
-	var ranks := PackedInt64Array()
-	ranks.resize(poses.size())
-	for index: int in range(poses.size()):
-		ranks[index] = (roundi(PiecePlacer.h((poses[index] as Array)[0], salt) * HASH_STEPS) << HASH_INDEX_BITS) | index
-	ranks.sort()
-	var ordered: Array = []
-	ordered.resize(poses.size())
-	for place: int in range(ranks.size()):
-		ordered[place] = poses[ranks[place] & HASH_INDEX_MASK]
-	return ordered
+static func strewn_places(room: MapRoomView, spec: Dictionary, item: Dictionary, key: String, memo: Dictionary, to_wall: bool) -> StrewnPlaces:
+	var base: String = str(item["id"]).get_slice("~", 0)
+	var memo_key: String = "strewn:" + base
+	if not memo.has(memo_key):
+		memo[memo_key] = StrewnPlaces.nowhere() if to_wall and not walled_sides(room).has(true) \
+			else StrewnPlaces.over(CaveRoomField.of(room), RoomArea.dressing_of(room), float(spec.get("footprint", 0.5)), seed_of(key, {"id": base}))
+	return memo[memo_key]
 
-static func room_for(room: MapRoomView, sides: Array[Dictionary], spec: Dictionary, firm: Array[Vector3], rng: RandomNumberGenerator,
-		side: int, toward: String, item: Dictionary, key: String, memo: Dictionary) -> Dictionary:
-	var slot: Dictionary = PropSlots.find_slot(room, sides, spec, firm, rng, side, toward)
+static func walled_sides(room: MapRoomView) -> Array[bool]:
+	var walled: Array[bool] = []
+	for side: int in range(room.normals.size()):
+		walled.append(MapProps.walled_slot(room, {"side": side}))
+	return walled
+
+static func under_crowns(taken: Array[Vector3]) -> Array[Vector3]:
+	var under: Array[Vector3] = []
+	for circle: Vector3 in taken:
+		under.append(Vector3(circle.x, circle.y, circle.z * TerrainPlacing.TRUNK_SHARE) if circle.z > PropSlots.CROWN else circle)
+	return under
+
+static func strewn_if_full(room: MapRoomView, spec: Dictionary, item: Dictionary) -> bool:
 	var cave_floor: bool = CaveRoomField.of(room) != null and strews(spec)
-	if slot.is_empty() and (item.has("counted") or bool(of(item)["stated"]) or cave_floor) and str(spec.get("place", "edge")) != "water":
-		if PropSlots.hangs(spec) and not bool(spec.get("holds", false)):
-			slot = strewn_to_wall(room, sides, spec, firm, item, key, memo, CaveRoomField.WALL_KEEP, float(spec.get("footprint", 0.5)))
-		else:
-			slot = strewn_on_holds(room, sides, spec, firm, item, key, memo)
-	return slot
+	return (item.has("counted") or bool(of(item)["stated"]) or cave_floor) and str(spec.get("place", "edge")) != "water"
+
+static func strewn_room(room: MapRoomView, sides: Array[Dictionary], spec: Dictionary, firm: Array[Vector3], item: Dictionary,
+		key: String, memo: Dictionary) -> Dictionary:
+	if PropSlots.hangs(spec) and not bool(spec.get("holds", false)):
+		return strewn_to_wall(room, sides, spec, firm, item, key, memo, CaveRoomField.WALL_KEEP, float(spec.get("footprint", 0.5)))
+	return strewn_on_holds(room, sides, spec, firm, item, key, memo)
 
 static func strewn_on_holds(room: MapRoomView, sides: Array[Dictionary], spec: Dictionary, taken: Array[Vector3], item: Dictionary,
 		key: String, memo: Dictionary, ceiling: Array = []) -> Dictionary:
@@ -135,17 +115,19 @@ static func strewn_on_holds(room: MapRoomView, sides: Array[Dictionary], spec: D
 
 static func strewn_to_wall(room: MapRoomView, sides: Array[Dictionary], spec: Dictionary, taken: Array[Vector3], item: Dictionary,
 		key: String, memo: Dictionary, keep: float, clearance: float) -> Dictionary:
-	var on_sides: Array[bool] = []
-	for side: int in range(room.normals.size()):
-		on_sides.append(MapProps.walled_slot(room, {"side": side}))
-	var slot: Dictionary = strewn_slot(room, spec, taken, item, key, memo, on_sides)
-	while not slot.is_empty():
+	var places: StrewnPlaces = strewn_places(room, spec, item, key, memo, true)
+	places.run(FrameBudget.AT_ONCE)
+	var on_sides: Array[bool] = walled_sides(room)
+	var under: Array[Vector3] = under_crowns(taken)
+	while places.left():
+		var slot: Dictionary = places.next()
+		if not on_sides[PropSlots.nearest_side(room, slot["position"])]:
+			continue
 		var walled: Dictionary = on_nearest_wall(room, slot, keep)
-		if not walled.is_empty() and MapProps.walled_slot(room, walled) and PropSlots.clear_of_opening(room, sides, walled, clearance) \
-				and PropSlots.usable(room, walled, spec, taken):
+		if not walled.is_empty() and PropSlots.clear_of_opening(room, sides, walled, clearance) \
+				and PropSlots.usable(room, walled, spec, taken) and PropSlots.usable(room, slot, spec, under):
 			return walled
-		slot = strewn_slot(room, spec, taken, item, key, memo, on_sides)
-	return slot
+	return {}
 
 static func on_nearest_wall(room: MapRoomView, slot: Dictionary, keep: float = CaveRoomField.WALL_KEEP) -> Dictionary:
 	var at: Vector3 = slot["position"]

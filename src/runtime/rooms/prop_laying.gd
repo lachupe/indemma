@@ -33,6 +33,7 @@ var hosts: Dictionary = {}
 var webbed: Array[Vector3] = []
 var murals: Array[Dictionary] = []
 var grouped: Dictionary[String, int] = {}
+var set_out: StandingSet
 var spaced_memo: Dictionary = {}
 var spaced_ahead: SpacedProps
 var floating_grid: FloatingGrid
@@ -99,8 +100,8 @@ func _step(until: int) -> void:
 			_next_phase(Phase.HANG)
 		Phase.HANG:
 			if reached < group.get_child_count():
-				HungOnRock.hang(group.get_child(reached) as Node3D, room, catalogue)
-				reached += 1
+				if HungOnRock.hang(group.get_child(reached) as Node3D, room, catalogue, until):
+					reached += 1
 			else:
 				_next_phase(Phase.FINISH)
 		Phase.FINISH:
@@ -312,11 +313,16 @@ func _lay_item(index: int, until: int) -> bool:
 	var toward: String = "" if way or seeded else PropNames.side_of(name)
 	if not seeded and PropAmounts.arranged(spec) and not item.has("at") and on_host.is_empty():
 		if not grouped.has(kind):
-			var before: int = group.get_child_count()
-			grouped[kind] = MapProps.arrange(group, room, catalogue, overlay, items, kind, spec, name, item, index, taken, firm, records)
-			if int(grouped[kind]) > 0:
-				if group.get_child_count() > before and not hosts.has(name):
-					hosts[name] = group.get_child(before)
+			if set_out == null:
+				set_out = MapProps.arrange(group, room, catalogue, overlay, items, kind, spec, name, item, index, taken, firm, records)
+			if not set_out.run(until):
+				return false
+			var laid: StandingSet = set_out
+			set_out = null
+			grouped[kind] = laid.stood
+			if laid.stood > 0:
+				if group.get_child_count() > laid.first and not hosts.has(name):
+					hosts[name] = group.get_child(laid.first)
 				return true
 		elif int(grouped[kind]) > 0:
 			fates[str(item["id"])] = "part of the arranged set of %s" % kind
@@ -369,6 +375,9 @@ func _lay_item(index: int, until: int) -> bool:
 		elif place_kind == "water":
 			slot = PropSlots.water_slot(room, catalogue, spec, taken, rng)
 		elif item.has("strewn"):
+			if not PropAmounts.strewn_places(room, spec, item, key, spaced_memo, bool(spec.get("holds", false))).run(until):
+				FrameBudget.end(&"props.slot")
+				return false
 			slot = PropAmounts.strewn_on_holds(room, sides, spec, taken, item, key, spaced_memo, [catalogue, overlay] if MapProps.ceiling_named(catalogue, room, items, spec, item, spaced_memo) else [])
 		elif centred:
 			slot = stand.searched(spec, firm, rng, toward)
@@ -387,7 +396,12 @@ func _lay_item(index: int, until: int) -> bool:
 				PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
 		var crowded_out: bool = slot.is_empty() and not seeded and place_kind != "water" and not floats and not PropAmounts.spare(item)
 		if (bool(spec.get("clears", false)) and (slot.is_empty() or not PropSlots.on_named_side(slot, toward))) or crowded_out:
-			var cleared: Dictionary = PropAmounts.room_for(room, sides, spec, firm, rng, side, toward, item, key, spaced_memo)
+			var cleared: Dictionary = PropSlots.find_slot(room, sides, spec, firm, rng, side, toward)
+			if cleared.is_empty() and PropAmounts.strewn_if_full(room, spec, item):
+				if not PropAmounts.strewn_places(room, spec, item, key, spaced_memo, bool(spec.get("holds", false)) or PropSlots.hangs(spec)).run(until):
+					FrameBudget.end(&"props.slot")
+					return false
+				cleared = PropAmounts.strewn_room(room, sides, spec, firm, item, key, spaced_memo)
 			if not cleared.is_empty() and (slot.is_empty() or PropSlots.on_named_side(cleared, toward)):
 				slot = cleared
 				PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
