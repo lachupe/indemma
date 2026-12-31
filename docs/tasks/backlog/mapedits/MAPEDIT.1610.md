@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "Mapedit and map fixes"
 request_id: "c7f9aa8436bdca9ed721e36c6d8d4e42"
 requested_at: "2026-12-29T00:10:32Z"
 reporter: "86c4c606"
@@ -13,11 +13,12 @@ verification: {"visual": "The building north of 5705 shows an open doorway to 57
 topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
-implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-404938212f80", "Mapedit and map fixes", "Ten map edits 1227"]
 stage: "in-progress"
-branch: "mapedit/last-1229"
-worktree: "mume3d-last-mapedits-1229"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/last-1229", "started": "2026-12-29T09:46:20Z"}
+branch: "mapedit/1610-temple-1231"
+worktree: "mume3d-me-heap"
+stage_note: "not fixed before; picture of main 2081f0838b 2026-12-31 shows the same model with no south door"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-heap", "branch": "mapedit/1610-temple-1231", "started": "2026-12-31T09:25:09Z"}
 ---
 
 # MAPEDIT.1610 — The model needs a complete reshape :( smeared. And there is no exit north from this room
