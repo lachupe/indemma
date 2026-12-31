@@ -56,6 +56,7 @@ func storeys_drawn() -> Array[int]:
 	return out
 
 var surround_level: int = 0
+var _open_grounds: Dictionary[StringName, Dictionary] = {}
 var body_pin: String = ""
 var _left: Array = []
 const LEFT_PIN_MOST: int = 160
@@ -1747,7 +1748,32 @@ func surround_storey(id: String) -> int:
 		return surface
 	while base < own and not StoreyRead.bank_rooms(catalogue.layout, frame, base).is_empty():
 		base += 1
-	return FrameLandFile.of(catalogue).ground_storey(catalogue.layout, frame, base, own)
+	return ground_storey(frame, base, own)
+
+func ground_storey(frame: StringName, least: int, most: int) -> int:
+	var highest: int = least
+	for storey: int in open_grounds(frame):
+		if storey <= most:
+			highest = maxi(highest, storey)
+	return highest
+
+func open_grounds(frame: StringName) -> Dictionary[int, bool]:
+	var layout: MapLayout = catalogue.layout
+	var land := FrameLandFile.of(catalogue)
+	var state: Array = [land.get_instance_id(), layout.get_instance_id(), layout.version]
+	var kept: Dictionary = _open_grounds.get(frame, {})
+	if kept.get("state") == state:
+		return kept["storeys"]
+	var storeys: Dictionary[int, bool] = {}
+	for id: String in SpaceRead.members_of(layout, frame):
+		var storey: int = layout.storey_of(id)
+		if storeys.has(storey) or layout.frame_of(id) != frame or layout.undrawn(id) or BakedRooms.look_sky(catalogue, id) != BakedRooms.OPEN:
+			continue
+		var index: int = land.index_of(frame, layout.rect_of(id).get_center() + Vector2(0.5, 0.5))
+		if index >= 0 and land.storey_at_index(frame, index) == storey:
+			storeys[storey] = true
+	_open_grounds[frame] = {"state": state, "storeys": storeys}
+	return storeys
 
 func reach_for(id: String) -> int:
 	if catalogue == null or not catalogue.room_table.has(id):

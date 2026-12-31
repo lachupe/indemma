@@ -37,7 +37,6 @@ const CAPS_MOST: int = 8
 const CAP_REACH: int = 2
 var _caps: Dictionary[String, Dictionary] = {}
 var _caps_lock := Mutex.new()
-var _grounds: Dictionary[StringName, Dictionary] = {}
 const FILE: String = BakeFolder.FRAME_LAND
 const HELD: StringName = &"frame_land"
 
@@ -297,29 +296,6 @@ func spot_at(frame: StringName, middle: Vector2) -> Dictionary:
 		return {}
 	var body := body_at(frame, middle)
 	return {"wet": not body.is_empty(), "y": height_at_index(frame, index) if body.is_empty() else float(body["level"])}
-
-func ground_storey(layout: MapLayout, frame: StringName, least: int, most: int) -> int:
-	var highest: int = least
-	for storey: int in open_grounds(layout, frame):
-		if storey <= most:
-			highest = maxi(highest, storey)
-	return highest
-
-func open_grounds(layout: MapLayout, frame: StringName) -> Dictionary[int, bool]:
-	var state: Array = [layout.get_instance_id(), layout.version]
-	var kept: Dictionary = _grounds.get(frame, {})
-	if kept.get("state") == state:
-		return kept["storeys"]
-	var storeys: Dictionary[int, bool] = {}
-	for id: String in SpaceRead.members_of(layout, frame):
-		var storey: int = layout.storey_of(id)
-		if storeys.has(storey) or layout.frame_of(id) != frame or layout.undrawn(id) or BakedRooms.look_sky(layout.catalogue(), id) != BakedRooms.OPEN:
-			continue
-		var index: int = index_of(frame, layout.rect_of(id).get_center() + Vector2(0.5, 0.5))
-		if index >= 0 and storey_at_index(frame, index) == storey:
-			storeys[storey] = true
-	_grounds[frame] = {"state": state, "storeys": storeys}
-	return storeys
 
 func banked_room(frame: StringName, id: String, rect: Rect2) -> bool:
 	return has_frame(frame) and sheet_of(frame, id, rect) and body_at(frame, rect.get_center()).has("course")

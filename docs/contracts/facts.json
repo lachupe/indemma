@@ -11960,10 +11960,10 @@
     "src/runtime/world/map_window.gd:floor_storey",
     "src/runtime/world/map_window.gd:window_rooms",
     "src/runtime/world/map_window.gd:surround_storey",
+    "src/runtime/world/map_window.gd:ground_storey",
     "src/runtime/world/map_horizon.gd:build_level",
     "src/runtime/world/window_roofs.gd:roof_level",
-    "src/shared/map/frame_land_file.gd:cut_level",
-    "src/shared/map/frame_land_file.gd:ground_storey"
+    "src/shared/map/frame_land_file.gd:cut_level"
    ],
    "mirrors": [],
    "forbid": [
