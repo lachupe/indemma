@@ -89,7 +89,11 @@ func run() -> void:
 		RoomPlans.build(plans if steps else null, view, false, view.build_map_room.bind(catalogue, overlay, id, buildings),
 			func() -> void:
 				RoomMaterials.dress(view, catalogue, overlay)
-				MapProps.build(view, catalogue, overlay)
+				if steps:
+					while PropLaying.advance(view, catalogue, overlay, 0):
+						pass
+				else:
+					MapProps.build(view, catalogue, overlay)
 				BridgeAbutment.build(view, catalogue)
 				view.mark_rock())
 		main_usec += Time.get_ticks_usec() - from

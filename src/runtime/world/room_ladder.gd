@@ -7,6 +7,7 @@ const PROP_STAGES: Array[StringName] = [
 ]
 const AHEAD_ORDER: float = 1.0e9
 const PIECE_WARN_USEC: int = 4000
+const LAYING_USEC: int = 2000
 
 class Piecework:
 	extends RefCounted
@@ -482,8 +483,10 @@ func _props_of(view: MapRoomView) -> void:
 	if PROP_STAGES[piece] == &"room.gems" and not _gems_ready(view):
 		_note_piece(view.id, RoomRung.PROPS, started)
 		return
-	window.props_piece(view, PROP_STAGES[piece])
+	var more: bool = window.props_piece(view, PROP_STAGES[piece], started + LAYING_USEC)
 	_note_piece(view.id, RoomRung.PROPS, started)
+	if more:
+		return
 	if piece + 1 >= PROP_STAGES.size():
 		window.set_rung(view, RoomRung.PROPS)
 		_props.erase(key)

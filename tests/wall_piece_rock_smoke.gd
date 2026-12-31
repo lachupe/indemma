@@ -29,6 +29,7 @@ func run() -> void:
 	check_own_guest_is_no_neighbour()
 	check_notes_only_wall_seats()
 	check_a_frame_fits_under_the_drawn_rock()
+	check_hung_in_steps_it_takes_the_seat_it_takes_at_once()
 	end_test(1 if failed else 0)
 
 func rock_hit(_from: Vector3, back: Vector3) -> Variant:
@@ -82,11 +83,11 @@ func check_stands_off_the_bulge() -> void:
 	var room: MapRoomView = made_up_room()
 	var holder: Node3D = made_up_piece(room)
 	HungOnRock.note(holder, {"off_wall": 0.0})
-	HungOnRock.hang(holder, room, null)
+	HungOnRock.hang(holder, room, null, FrameBudget.AT_ONCE)
 	check(absf(holder.position.z - (WALL_Z + BULGE)) < TOLERANCE,
 		"A rule-placed wall piece before a bulge stands off it: %.2f from the plan wall, the rock proud by %.2f" % [holder.position.z - WALL_Z, BULGE])
 	check(is_zero_approx(holder.position.y) and is_zero_approx(holder.position.x), "It moves out from the wall and no other way")
-	HungOnRock.hang(holder, room, null)
+	HungOnRock.hang(holder, room, null, FrameBudget.AT_ONCE)
 	check(absf(holder.position.z - (WALL_Z + BULGE)) < TOLERANCE, "Seen again, it is not pushed out a second time: %.2f" % holder.position.z)
 	room.free()
 
@@ -104,7 +105,7 @@ func check_stays_on_the_ground() -> void:
 	holder.position.y = ground.call(holder.position)
 	var from: Vector3 = holder.position
 	HungOnRock.note(holder, {"off_wall": 0.0})
-	HungOnRock.hang(holder, room, null)
+	HungOnRock.hang(holder, room, null, FrameBudget.AT_ONCE)
 	check(holder.position.z > from.z + TOLERANCE, "The piece on the slope moves out")
 	check(holder.position.y < from.y - 0.01, "The ground it moves to lies lower: %.2f, was %.2f" % [holder.position.y, from.y])
 	check(is_equal_approx(holder.position.y, float(ground.call(holder.position))), "It stands on the ground where it now is")
@@ -123,7 +124,7 @@ func hung_among(room: MapRoomView, at: Vector3, spec: Dictionary, sides: Array[D
 	taken.append_array(neighbours)
 	HungSeat.keep(holder, {"name": "chest", "pinned": false, "position": at, "yaw": 0.0}, spec, laid_at(holder), sides, taken)
 	HungOnRock.note(holder, laid_at(holder))
-	HungOnRock.hang(holder, room, null)
+	HungOnRock.hang(holder, room, null, FrameBudget.AT_ONCE)
 	return HungSeat.of(holder)
 
 func check_keeps_off_the_way_out() -> void:
@@ -136,6 +137,31 @@ func check_keeps_off_the_way_out() -> void:
 	check(not at.is_equal_approx(Vector3(3.0, 0.0, WALL_Z)), "A free seat past the way out is found")
 	check(absf(at.x) - RADIUS >= PropSlots.OPENING_HALF - TOLERANCE, "The way out of the side stays free: the piece stands %.2f from its middle" % absf(at.x))
 	room.free()
+
+func check_hung_in_steps_it_takes_the_seat_it_takes_at_once() -> void:
+	var free_seat: Array[Vector3] = [Vector3(0.0, WALL_Z + BULGE + 0.5, RADIUS)]
+	var no_seat: Array[Vector3] = [Vector3(0.0, WALL_Z, 30.0)]
+	for neighbours: Array[Vector3] in [free_seat, no_seat]:
+		var ends: Array[Transform3D] = []
+		var booked: Array[Array] = []
+		var steps: int = 0
+		for until: int in [FrameBudget.AT_ONCE, 0] as Array[int]:
+			var room: MapRoomView = made_up_room()
+			var holder: Node3D = made_up_piece(room)
+			var taken: Array[Vector3] = PropSlots.footprints(LAID, laid_at(holder))
+			taken.append_array(neighbours)
+			var record: Dictionary = {"name": "chest", "pinned": false, "position": holder.position, "yaw": 0.0}
+			HungSeat.keep(holder, record, LAID, laid_at(holder), closed_sides(), taken)
+			HungOnRock.note(holder, laid_at(holder))
+			steps = 1
+			while not HungOnRock.hang(holder, room, null, until):
+				steps += 1
+			ends.append(holder.transform)
+			booked.append([record["position"], taken])
+			room.free()
+		check(steps > 1, "The seats beside it are tried over more than one step: %d" % steps)
+		check(ends[0] == ends[1] and booked[0] == booked[1],
+			"Hung in %d steps it stands and is booked where it is at once: %s, %s" % [steps, ends, booked])
 
 func check_stays_where_it_was_laid() -> void:
 	var room: MapRoomView = made_up_room()
@@ -176,7 +202,7 @@ func check_takes_its_place_with_it() -> void:
 	var record: Dictionary = {"name": "chest", "pinned": false, "position": holder.position, "yaw": 0.0}
 	HungSeat.keep(holder, record, LAID, laid_at(holder), closed_sides(), taken)
 	HungOnRock.note(holder, {"off_wall": 0.0})
-	HungOnRock.hang(holder, room, null)
+	HungOnRock.hang(holder, room, null, FrameBudget.AT_ONCE)
 	check(record["position"] == holder.position, "Its record follows it")
 	check(taken.size() == 1 and absf(taken[0].y - holder.position.z) < TOLERANCE, "Its place on the floor follows it: %s" % [taken])
 	room.free()
@@ -186,7 +212,7 @@ func check_takes_its_place_with_it() -> void:
 	taken = [own, neighbour]
 	HungSeat.keep(holder, record, LAID, laid_at(holder), closed_sides(), taken)
 	HungOnRock.note(holder, {"off_wall": 0.0})
-	HungOnRock.hang(holder, room, null)
+	HungOnRock.hang(holder, room, null, FrameBudget.AT_ONCE)
 	var apart: float = Vector2(holder.position.x - neighbour.x, holder.position.z - neighbour.y).length()
 	check(apart >= own.z + neighbour.z - TOLERANCE, "It goes along the wall past what stands before it: %.2f apart" % apart)
 	room.free()
@@ -194,12 +220,12 @@ func check_takes_its_place_with_it() -> void:
 func check_leaves_the_rest_alone() -> void:
 	var room: MapRoomView = made_up_room()
 	var unmarked: Node3D = made_up_piece(room)
-	HungOnRock.hang(unmarked, room, null)
+	HungOnRock.hang(unmarked, room, null, FrameBudget.AT_ONCE)
 	check(is_equal_approx(unmarked.position.z, WALL_Z), "A piece not laid against the rock keeps its place")
 	var exact: Node3D = made_up_piece(room)
 	exact.set_meta("exact", true)
 	HungOnRock.note(exact, {"off_wall": 0.0})
-	HungOnRock.hang(exact, room, null)
+	HungOnRock.hang(exact, room, null, FrameBudget.AT_ONCE)
 	check(is_equal_approx(exact.position.z, WALL_Z), "An exact hand piece is left to its own measure")
 	room.free()
 
@@ -218,7 +244,7 @@ func check_carries_what_is_set_on_it() -> void:
 		HungOnRock.note(host, {"off_wall": 0.0})
 		var host_from: Vector3 = host.position
 		var thing_from: Vector3 = thing.position
-		HungOnRock.hang(host, room, null)
+		HungOnRock.hang(host, room, null, FrameBudget.AT_ONCE)
 		var by: Vector3 = host.position - host_from
 		check(by.is_zero_approx() == is_zero_approx(bulge), "The host moves only off a bulge: %s" % by)
 		check(thing.position.is_equal_approx(thing_from + by), "What is set on it moves by the same offset: %s, the host %s" % [thing.position - thing_from, by])
@@ -244,7 +270,7 @@ func check_own_guest_is_no_neighbour() -> void:
 				HungOnRock.set_on(guest, host)
 			HungOnRock.note(host, laid_at(host))
 			var guest_from: Vector3 = guest.position
-			HungOnRock.hang(host, room, null)
+			HungOnRock.hang(host, room, null, FrameBudget.AT_ONCE)
 			var words: String = "by hand %s, at %s" % [by_hand, host.position]
 			if stranger:
 				check(absf(host.position.x - 3.0) > TOLERANCE, "A thing of its own in the place sends the piece along the wall: %s" % words)
