@@ -1,0 +1,41 @@
+{
+  "crab_alley": {
+    "request": "MAPEDIT.1847",
+    "frame": "space:the-grey-havens",
+    "footprint": [656.0, -1378.0, 680.0, -1368.0],
+    "faces": [
+      {"room": "mume:6643234", "side": "east", "edge": "rest:east/1685#0"},
+      {"room": "mume:853470", "side": "west", "edge": "rest:west/1680#0"},
+      {"room": "mume:6267904", "side": "north", "edge": "1688:north|"}
+    ]
+  },
+  "well_passage": {
+    "request": "MAPEDIT.1847",
+    "frame": "space:the-grey-havens",
+    "front": "west",
+    "footprint": [645.0, -1416.0, 648.0, -1400.0],
+    "faces": [
+      {"room": "mume:9185173", "side": "north", "edge": "rest:north/1642#0"},
+      {"room": "mume:12235545", "side": "south", "edge": "rest:south/1669#0"},
+      {"room": "mume:16388859", "side": "east", "edge": "1670:east|"}
+    ]
+  },
+  "guild_wing": {
+    "request": "MAPEDIT.1847",
+    "frame": "space:the-grey-havens",
+    "front": "east",
+    "footprint": [704.0, -1368.0, 712.0, -1357.3392],
+    "faces": [
+      {"room": "mume:3818166", "side": "west", "edge": "rest:west/1637#0"}
+    ]
+  },
+  "village_cottage": {
+    "request": "MAPEDIT.1847",
+    "frame": "space:the-grey-havens",
+    "front": "east",
+    "footprint": [706.6672, -1336.0, 712.0, -1328.0],
+    "faces": [
+      {"room": "mume:14792783", "side": "west", "edge": "rest:west/1616#0"}
+    ]
+  }
+}
