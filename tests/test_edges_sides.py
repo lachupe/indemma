@@ -697,8 +697,8 @@ class ShippedSteppedHeads(unittest.TestCase):
             self.assertEqual(doorway_openings.of(file).get("shape"), doorway_openings.STEPPED, file)
 
     def test_the_dwarven_leaf_hangs_behind_the_narrow_head_and_not_across_the_wide_one(self):
-        own = [wall_kits.leaf_of("dwarven")]
-        self.assertTrue(way_opening.fitted_leaf("kit", doorway_openings.of("wallkits/dwarven/gate"), own)["own"])
+        own = [wall_kits.leaf_of("dwarven_hall")]
+        self.assertTrue(way_opening.fitted_leaf("kit", doorway_openings.of("house_parts/dwarven/gate"), own)["own"])
         self.assertFalse(way_opening.fitted_leaf("kit", doorway_openings.of("house_parts/dwarven/gate-wide"), own)["own"])
 
 

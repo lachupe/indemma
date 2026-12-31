@@ -26,13 +26,13 @@ def hall_frame():
     with no way into the hall (its own closed side), nothing under its middle cell; dwarven-walled rooms (KitFace facts on every face)."""
     rows = {"w": [299.5, 89.5, 3.0, 1.0, 0, 0.0, 1.0, "kkkk"], "n": [299.5, 88.5, 1.0, 1.0, 0, 0.0, 1.0, "kkkk"],
             "m": [301.5, 88.5, 1.0, 1.0, 0, 0.0, 1.0, "kkkk"]}
-    face = tk.stone("building", "dwarven", roofed=True)
+    face = tk.stone("building", "dwarven_hall", roofed=True)
     edges = []
     for rid, sides in (("w", ("west", "north", "east")), ("n", ("west", "south", "east")), ("m", ("west", "south", "east", "north"))):
         for side in sides:
-            edges.append(dict(tf.closed(rid, side), kit_a=face, side_kit="dwarven", outside_kit="dwarven"))
-    door = dict(tf.closed("w", "south", "n", "north"), kit_a=face, kit_b=face, side_kit="dwarven", kind="opening", way_kind="door", exit_a=True,
-                exit_b=True, discovery={}, doorway={"piece": "gate", "file": "dungeonkit/gate", "family": "worked", "kit": "dwarven"},
+            edges.append(dict(tf.closed(rid, side), kit_a=face, side_kit="dwarven_hall", outside_kit="dwarven_hall"))
+    door = dict(tf.closed("w", "south", "n", "north"), kit_a=face, kit_b=face, side_kit="dwarven_hall", kind="opening", way_kind="door", exit_a=True,
+                exit_b=True, discovery={}, doorway={"piece": "gate", "file": "dungeonkit/gate", "family": "worked", "kit": "dwarven_hall"},
                 door={"family": "", "flags": [], "secret": False, "size": 1.0})
     edges.append(door)
     return {"frames": {HALL: {"kind": "portal", "rooms": rows}}, "edges": edges}, {r: tf.fact("INDOORS") for r in rows}, door

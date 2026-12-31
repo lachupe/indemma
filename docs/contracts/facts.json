@@ -8392,6 +8392,39 @@
    "state": "settled"
   },
   {
+   "id": "stone.loose",
+   "sees": "which model a loose piece of stone is: the rubble on a cave room's floor and in a place's blocked passages, the column of a worked hall whose walls bring no column of their own, the pillar of a place's row, the flight of an entrance that is a bare stair or shaft. Natural rock takes the rough pieces, worked stone the cut ones; rubble beside walls of natural rock is that rock and wears its skin, any other the room's tint",
+   "stage": "runtime: rooms",
+   "owner": "src/runtime/rooms/loose_stone.gd:mesh",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/terrain_dressing.gd",
+    "src/runtime/rooms/cave_formations.gd",
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/world/place_envelope.gd",
+    "src/runtime/rooms/cave_kit.gd",
+    "tools/warm_kinds_census.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "CaveKit\\.mesh\\(\\s*\"(pillar|rubble|shelf|stairs)\"",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.2246",
+     "sample": [
+      "var rubble: Mesh = CaveKit.mesh(\"rubble\", room.masonry, room.wall_kit)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/loose_stone_smoke.gd"
+   ],
+   "drawn_check": "tests/loose_stone_smoke.gd (rubble of the room's own stone under every kit's walls, a column on every spot with each part once, no piece owned by a wall kit)",
+   "ticket": "FIX.2246",
+   "state": "settled"
+  },
+  {
    "id": "floor.bed_stair",
    "sees": "whether steps lie on the straight ramp of a built floor (floor.built), including a hand-placed stair on the lower side of an adjoining street across storeys (map_elevation.street_stairs, whose ramp runs 14 of 16 units instead of 5 in a room less than a cell deep, relief_height.stair_code): where the ramp takes more than BedStair.LEAST_GAP, treads as wide as the ramp from the lower floor to the upper with closed cheeks, of the wall kit's step (KitStair.step_of()) in the room's stone (KitStair.material()); none where the room's own way up or down stands on the ramp, none on a secret side until its way is found (the ramp is not there), and no flight to a far room (way.far_flight) on a side that has them",
    "stage": "runtime: rooms",
