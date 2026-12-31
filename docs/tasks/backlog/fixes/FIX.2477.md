@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request, the user in the game, 2026-12-31
+
+17857 west: "stonedoor?". 3769 north: "again, stonedoor? But it does not look like one, if its just same texture". 3773 south, the same door from inside: "back side is very plain". 3773 says "The entrance is secured by a large oakdoor, covered with detailed carvings". Both ways carry the hidden flag: before it is found nothing may hint at the door. Pictures: keep/finds/request-pictures/REQUEST_ID.webp for each request id above; camera and room context in keep/finds/remote/records.
