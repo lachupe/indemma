@@ -7,6 +7,7 @@ area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit"
 ---
 
 # MAPEDIT.1833 — Blue Mountains: no house on the slope above the mine entrance
