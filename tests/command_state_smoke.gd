@@ -329,6 +329,26 @@ func check_trade_doubts() -> void:
 	tell_step(again, "shop.buy", 1, "dropped", {"reason": "cancelled"})
 	end_trade(again, "shop.buy", "cancelled", {"unanswered": false})
 	check(trade.buy_unclear({"number": 3}), "a second purchase that never left settles nothing about the first")
+
+	var mended: String = trade.request("shop.mend", {"item": "helm"})
+	tell_step(mended, "shop.mend", 1, "unclear", {"reason": "unknown answer", "answer": ["One."]})
+	end_trade(mended, "shop.mend", "done")
+	var said: Array[int] = [0]
+	var count := func(_op: Dictionary) -> void: said[0] += 1
+	trade.operation_changed.connect(count)
+	tell_step(mended, "shop.mend", 1, "unclear", {"reason": "unknown answer", "answer": ["One.", "Two."]})
+	var repeated: int = said[0]
+	tell_step(mended, "shop.mend", 1, "done", {"ground": "words"})
+	check(repeated == 0 and said[0] == 1, "more words of an unclear mend are not said again, its correction is: %d, %d" % [repeated, said[0]])
+	trade.operation_changed.disconnect(count)
+
+	var refused: String = trade.request("inn.retire")
+	tell_step(refused, "inn.retire", 1, "refused", {"reason": "asks to repeat"})
+	tell_step(refused, "inn.retire", 2, "refused", {"answer": ["You cannot retire here."]})
+	end_trade(refused, "inn.retire", "stopped", {"step": 2, "steps": 2, "reason": "refused", "text": ["You cannot retire here."], "unanswered": false})
+	var turned: Dictionary = trade.operation(refused)
+	check(TradeState.partial_words(turned).is_empty() and TradeState.mume_refused(turned) and TradeState.why(turned) == "You cannot retire here.",
+		"a retire refused at its second step is refused, with MUME's words, nothing went: %s" % TradeState.partial_words(turned))
 	trade.free()
 
 func check_ended_once() -> void:

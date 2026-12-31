@@ -338,6 +338,7 @@ func run() -> void:
 	check(sent.size() == 1 and strip.card_of == "armour" and strip.card_text.text.begins_with("Armour\nA magical armour"),
 		"a second cast sends nothing while it waits; a plain click opens the card, which names it: %s" % strip.card_text.text)
 	strip.close_card()
+	check(not cell("armour").disabled, "the waiting word is not disabled, so a click reaches it and opens its card")
 	line("armour", "refresh")
 	check(strip.waiting("armour"), "MUME's line for the spell, which may be another's cast, does not end the wait")
 	Answers.answer(strip)
