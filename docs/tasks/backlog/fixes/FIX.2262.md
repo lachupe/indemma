@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "119134 shows a rubble slope and no rope; ways with a named rope or ladder unchanged"}
+topic_plan: "self"
+fast_check: "Python tests of the way pieces"
+deep_check: "quick_gate --landing"
 ---
 
 # FIX.2262 — Climbs over rock and rubble are drawn as a rope with slabs
