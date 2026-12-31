@@ -64,3 +64,7 @@ Two rooms drawn by the cave shell, side by side on one storey, with a stair behi
 ## Note 2026-12-31
 
 Gate still owed: tools/quick_gate.sh --landing on 556811efb1 waited over an hour for a gate token and was stopped. Independent review also owed. Branch pushed; no PLEASE LAND sent.
+
+## Note 2026-12-31
+
+31 Dec: fix/ways-next-0101 @ 0147944b0a, review 369 LAND (the hold of review 366 is cured). Waits to be joined for the bake after the shared one; owed then: cave_secret_patches_smoke, cave_way_drawn_smoke, hidden_flight_smoke, and a look after the bake.
