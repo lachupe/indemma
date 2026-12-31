@@ -13,12 +13,13 @@ verification: {"visual": "In 5110 the bridge ends inside the room; nothing leads
 topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-404938212f80", "Mapedit and map fixes", "Ten map edits 1227"]
 stage: "in-progress"
 branch: "mapedit/1602-bridge-end-1231"
 worktree: "mume3d-me-cavecut"
 stage_note: "not fixed before; picture of main 2081f0838b 2026-12-31 still shows the deck running to the closed south side"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-cavecut", "branch": "mapedit/1602-bridge-end-1231", "started": "2026-12-31T09:25:06Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-404938212f80", "Mapedit and map fixes", "Ten map edits 1227"]
+review: {"reviewer": "independent reviewer a2b12de4c90013d2c", "model": "opus", "day": "2026-12-31", "sha": "3e72f95a1e8f", "verdict": "hold", "check": ["bridge_arch_smoke"], "remaining": "no landing on a stub (37835); the shelf's foot in 37442 hangs; no test run at this SHA", "source": "<storage>/topics/mapedits-1231/REVIEW-1602.md", "holders": ["independent reviewer a2b12de4c90013d2c"], "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1602 — there is no exit s
@@ -145,3 +146,16 @@ Checked by Hardening 2026-12-29 21:25: every commit of mapedit/last-1229@7a0509c
 ## Picture check 2026-12-31
 
 Pictures of main 2081f0838b, 2026-12-31 (<storage>/rented/results/main-1231-095617-814095/pics/) m1602, m1602e: the deck still runs to the closed south wall; the ticket was never fixed (storage/mapedits-1229/notes-A.md). In work now.
+
+## Independent review 2026-12-31 · 3e72f95a1e8f · independent reviewer a2b12de4c90013d2c
+
+- reviewer: independent reviewer a2b12de4c90013d2c
+- model: opus
+- day: 2026-12-31
+- sha: 3e72f95a1e8f
+- verdict: hold
+- check: bridge_arch_smoke
+- remaining: no landing on a stub (37835); the shelf's foot in 37442 hangs; no test run at this SHA
+- source: <storage>/topics/mapedits-1231/REVIEW-1602.md
+- holders: independent reviewer a2b12de4c90013d2c
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
