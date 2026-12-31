@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "High Worker"
 verification: {"visual": "the named rooms look as the acceptance says in pictures taken after the bake"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell tests.test_cave_tunnels tests.test_edges_kits tests.test_wall_wear"
 deep_check: "the edge rule over the whole map, read-only, old records against new"
+implementers: ["4b239d31-938c-5f4c-97ec-74f75b0fed03", "High Worker"]
+stage: "in-progress"
+branch: "mapedit/sewer-review-1231"
+worktree: "mume3d-sewer-review-1231"
+assignment: {"session": "4b239d31-938c-5f4c-97ec-74f75b0fed03", "name": "High Worker", "machine": "archalpha", "worktree": "mume3d-sewer-review-1231", "branch": "mapedit/sewer-review-1231", "started": "2026-12-31T15:44:55Z"}
 ---
 
 # MAPEDIT.1837 — The Tube under Tharbad is a round rusted pipe
