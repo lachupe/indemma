@@ -11,12 +11,13 @@ verification: {"scenario": "A gift given during a read goes once or is told as n
 topic_plan: "self"
 fast_check: "inventory_actions_smoke"
 deep_check: "landing gate"
-stage: "handed-over"
-branch: "fix/late-answers-1231"
-worktree: "mume3d-bf-1784"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/late-answers-1231", "started": "2026-12-31T01:35:42Z"}
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "514d6a50e0", "verdict": "land", "check": ["inventory_actions_smoke"], "source": "<storage>/topics/bugfixing-1230/review-332.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "handed-over"
+branch: "fix/bugs-client-1231"
+worktree: "mume3d-bf-1784"
+stage_note: "In the client bundle fix/bugs-client-1231 @ 2e3b7bc507, tests green, reviewed LAND; waits for the landing."
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugs-client-1231", "started": "2026-12-31T03:40:03Z"}
 ---
 
 # FIX.2445 — A single gift given while the inventory window reads says Sent and never goes
