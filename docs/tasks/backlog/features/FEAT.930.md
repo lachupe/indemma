@@ -13,28 +13,24 @@ track: "House kit"
 # FEAT.930 — Install the four existing homes from the twenty-home trial and survey sixteen outdoor conversions
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 31 December 2026 — “Great, keep going. Have the House Kit workers install the first four, fix the remaining issues and work out how to convert the other 16. Show me how they look once the bake lands.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Follow FEAT.927 and ADR 0439. Use the existing frames of the four homes. Size inside by use, survey the outside independently. The sixteen provisional frames are offline only. Keep the existing graph, terrain contacts, approach, door states and return paths.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 101801 has a roofed cabin, one entrance from the north, boards and bare earth near the oven and threshold.
+- 3079 has its matching exterior, clear east arrival and the storm ship with the same captain in the paintings.
+- 18767 keeps the north exit and has a half-open eastern wall with a stove usable from either side. No invented east exit.
+- 99026 keeps working south and east entrances, small round windows and a clear walk to the table.
+- Each shows one house with no competing old walls or roof. Check cutaway and visibility on entry and return.
+- Record proposed conversions, site checks and blockers for all sixteen outdoor prototypes, including stove and west window at 110528 and fire ownership at 110540.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 101801 3079 18767 99026
 
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Use one post-landing capture batch on the verified bake for approaches, arrivals and returns, including both doors of 99026 and both sides of the stove at 18767. Review the measured site plans separately from game pictures.
 
 ## Handoff / resume
 
