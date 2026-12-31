@@ -302,6 +302,11 @@ func follow_wanted(wanted: Dictionary[String, bool]) -> void:
 			cancel(_building[id])
 			_building.erase(id)
 
+func restart(id: String) -> void:
+	if _building.has(id):
+		cancel(_building[id])
+		_building.erase(id)
+
 func cancel(job: Piecework) -> void:
 	if job.view != null and is_instance_valid(job.view):
 		window.plans.cancel(job.view)
