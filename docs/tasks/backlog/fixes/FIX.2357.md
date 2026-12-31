@@ -53,3 +53,7 @@ warm_held_smoke and test_tharbad_small_baked.py are green (run scratch-bf-check-
 ## Note 2026-12-31
 
 Per test, from logs (no run of my own). Red on main 2081f0838b: test_house_drawers_ratchet (elven_roofs.json older than the map; cure FIX.2414, today's bake does not regenerate it) and props_smoke (FIX.2360). Red only before today's bake, owed after it: test_city_crowns (stored Fornost crowns, found.json), test_tharbad_small_baked (occupied street plot mume:14294317, MAPEDIT.1804). Green in fix-bake-reds-1231 aae3611d2b: test_door_fit, test_hand_wall_kits_baked. room_materials_smoke exit 0 on 308a4aa54f. Owed, no run on main 2081f0838b or the bake line: elven_lids_map_smoke entrance_models_smoke lighting_smoke side_one_drawer_smoke town_sides_smoke warm_held_smoke. Table: storage/topics/bugfixing-1230/d8-findings.md.
+
+## Note 2027-01-01
+
+1 Jan, on 7905a77fa8: of the tests named here only test_fornost_small (MAPEDIT.1829) and test_house_drawers_ratchet (FIX.2414) are red; props_smoke, warm_held, warm_kinds, hand_edits_hold pass. Table: storage/topics/bugfixing-1230/o1-doors/findings.md.
