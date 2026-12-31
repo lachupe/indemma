@@ -5,11 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "crumbling rock, a bank or a cliff closes no side with a ruined wall; crumbling walls and stone walls still do"}
 topic_plan: "self"
 fast_check: "tests/test_side_compose.py"
 deep_check: "in-memory side plan old against new over all rooms; next planned bake"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/words-b-1231"
+worktree: "mume3d-bf-2377"
+stage_note: "W5: for the bake after 31 Dec 13:00"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/words-b-1231", "started": "2026-12-31T03:14:38Z"}
 ---
 
 # FIX.2453 — Crumbling rock, cliffs and banks are read as a ruined wall (6975 east and others)
