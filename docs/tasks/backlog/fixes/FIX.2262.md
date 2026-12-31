@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "119134 shows a rubble slope and no rope; ways with a named rope or ladder unchanged"}
 topic_plan: "self"
 fast_check: "Python tests of the way pieces"
 deep_check: "quick_gate --landing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/rock-climbs-0101"
+worktree: "mume3d-bf-1983"
+stage_note: "Brief o10-rock"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1983", "branch": "fix/rock-climbs-0101", "started": "2026-12-31T21:44:57Z"}
 ---
 
 # FIX.2262 — Climbs over rock and rubble are drawn as a rope with slabs
