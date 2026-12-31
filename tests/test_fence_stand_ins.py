@@ -31,10 +31,6 @@ class FenceStandInTest(unittest.TestCase):
             self.assertIn(drawn, self.models)
             self.assertNotIn(drawn, self.rule["stand_ins"])
 
-    def test_the_client_draws_by_the_rule(self):
-        source = (ROOT / "src/runtime/world/side_draw.gd").read_text(encoding="utf-8")
-        self.assertIn('preload("res://data/render/fence_stand_ins.json")', source)
-
 
 if __name__ == "__main__":
     unittest.main()

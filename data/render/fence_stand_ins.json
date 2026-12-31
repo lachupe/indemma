@@ -1,10 +1,9 @@
 {
-  "note": "A side piece is narrower than it is tall or about square. A family model whose own length is over `longest` times its height is pressed into a smear on it, so the client draws the model named here in its place. `upright` models are uprights side by side, which only grow thinner. The baked variant index stays as it is.",
+  "note": "A side piece is narrower than it is tall or about square. A family model whose own length is over `longest` times its height is pressed into a smear on it, so the client draws the model named here in its place. `upright` models are uprights side by side or woven rods, which only grow thinner or denser. The baked variant index stays as it is.",
   "longest": 1.6,
   "stand_ins": {
     "m1121_fence_split_rail": "rustic_fence_rail_three_post",
-    "m1121_fence_wattle": "rustic_fence_low_braced",
     "next_post_rail_fence_run": "rustic_fence_rail_three_post"
   },
-  "upright": ["orc_palisade_run"]
+  "upright": ["m1121_fence_wattle", "orc_palisade_run"]
 }
