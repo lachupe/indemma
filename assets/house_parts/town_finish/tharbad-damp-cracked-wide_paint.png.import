@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://denq3vag7gnqe"
-path="res://.godot/imported/tharbad-damp-cracked-wide_paint.png-95ab520767f0903062d1e75affd514e4.ctex"
+path.s3tc="res://.godot/imported/tharbad-damp-cracked-wide_paint.png-95ab520767f0903062d1e75affd514e4.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "babca0995712a9c032d93163ecb76735"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/town_finish/tharbad-damp-cracked-wide_paint.png"
-dest_files=["res://.godot/imported/tharbad-damp-cracked-wide_paint.png-95ab520767f0903062d1e75affd514e4.ctex"]
+dest_files=["res://.godot/imported/tharbad-damp-cracked-wide_paint.png-95ab520767f0903062d1e75affd514e4.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

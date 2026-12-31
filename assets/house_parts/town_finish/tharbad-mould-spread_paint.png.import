@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://j7ivrf1vn52n"
-path="res://.godot/imported/tharbad-mould-spread_paint.png-cc66d13f1042a45baad19bb434596e29.ctex"
+path.s3tc="res://.godot/imported/tharbad-mould-spread_paint.png-cc66d13f1042a45baad19bb434596e29.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "c7a09acc73c566397dc96f6feb938f3e"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/town_finish/tharbad-mould-spread_paint.png"
-dest_files=["res://.godot/imported/tharbad-mould-spread_paint.png-cc66d13f1042a45baad19bb434596e29.ctex"]
+dest_files=["res://.godot/imported/tharbad-mould-spread_paint.png-cc66d13f1042a45baad19bb434596e29.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

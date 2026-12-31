@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://kp33t1mwtvao"
-path="res://.godot/imported/tharbad-seepage-row_paint.png-7c6c872a680ee05c768d58fa63597a4d.ctex"
+path.s3tc="res://.godot/imported/tharbad-seepage-row_paint.png-7c6c872a680ee05c768d58fa63597a4d.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "a263921e4cb1b6b3bde4872bed85bf92"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/town_finish/tharbad-seepage-row_paint.png"
-dest_files=["res://.godot/imported/tharbad-seepage-row_paint.png-7c6c872a680ee05c768d58fa63597a4d.ctex"]
+dest_files=["res://.godot/imported/tharbad-seepage-row_paint.png-7c6c872a680ee05c768d58fa63597a4d.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
