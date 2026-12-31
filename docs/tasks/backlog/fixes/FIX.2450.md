@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "way_object_rows_smoke tower_found_doors_smoke hidden_way_other_room_smoke dwarven_hall_smoke"
 deep_check: "landing gate"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/map-reds-1231"
 worktree: "mume3d-bf-words"
-stage_note: "W8"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-words", "branch": "fix/map-reds-1231", "started": "2026-12-31T00:53:51Z"}
 ---
 
