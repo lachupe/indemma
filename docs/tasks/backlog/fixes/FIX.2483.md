@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit"
+verification: {"visual": "After a bake the named rooms show what the acceptance lists"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_post_foot tests.test_side_kits"
+deep_check: "bake and pictures of the named rooms"
 ---
 
 # FIX.2483 — A wall copied from the room across is laid twice on one line
