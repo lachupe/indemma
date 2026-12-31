@@ -116,16 +116,16 @@ static func piece_material(mesh: Mesh, turns: bool = false) -> ShaderMaterial:
 		var worn := TypedRead.dict(finish, slot)
 		if worn.is_empty():
 			continue
-		var scan := material_for(TypedRead.text(worn, "material"), TypedRead.text(worn, "colour"), Palette.HOUSE_WALL) as ShaderMaterial
-		if scan == null:
+		var scan: Dictionary = scan_values(TypedRead.text(worn, "material"), TypedRead.text(worn, "colour"))
+		if scan.is_empty():
 			return null
 		if values.is_empty():
 			for field: String in ["albedo_height", "normal_rough", "layer", "metres", "tint", "rough", "bump", "painted_coat"]:
-				values[field] = scan.get_shader_parameter(field)
+				values[field] = scan[field]
 			continue
 		for field: String in ["layer", "metres", "bump", "rough", "tint"]:
-			values["%s_%s" % [slot, field]] = scan.get_shader_parameter(field)
-		values[slot + "_paint"] = scan.get_shader_parameter("painted_coat")
+			values["%s_%s" % [slot, field]] = scan[field]
+		values[slot + "_paint"] = scan["painted_coat"]
 	var blocks := TypedRead.arr(finish, "blocks")
 	if blocks.size() == 2:
 		values["blocks"] = Vector2(TypedRead.num_of(blocks[0]), TypedRead.num_of(blocks[1]))

@@ -11121,6 +11121,7 @@
    "owner": "src/runtime/render/unseen_window.gd:UnseenWindow",
    "record": "",
    "readers": [
+    "src/runtime/app/game_quit.gd",
     "src/runtime/app/map_explorer.gd",
     "src/runtime/render/compile_stall.gd"
    ],
@@ -19791,6 +19792,47 @@
    "drawn_check": "tests/reed_beds_smoke.gd (the selected reed mesh fits its bed height), tests/tree_foliage_smoke.gd (dedicated Light pairs draw both meshes with the near materials)",
    "ticket": "FIX.1117",
    "state": "open"
+  },
+  {
+   "id": "game.still_saving",
+   "sees": "while a game that has quit is still saving behind its closed window, the next start and the launcher say so, wait for it (at most 150 s over all waits of one start) and then start with the whole pipeline cache; the launcher's update, Go back and wipe wait the same way; a crashed game's mark holds nobody up: only a mark renewed within 6 s counts, and it is renewed no longer than the quit may take (PERF.320)",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/saving_mark.gd:SavingMark",
+   "record": "user://still-saving/<pid>-<ticks>.json {beat}",
+   "readers": [
+    "src/runtime/app/game_quit.gd",
+    "src/runtime/app/second_start.gd",
+    "src/runtime/core/saving_beat.gd",
+    "src/runtime/launcher/launcher_run.gd",
+    "src/runtime/launcher/launcher_window.gd",
+    "tools/pipeline_cache_check.py"
+   ],
+   "mirrors": [
+    {
+     "file": "tools/pipeline_cache_check.py",
+     "of": "src/runtime/core/saving_mark.gd",
+     "parity": "tests/test_pipeline_cache_check.py"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "still-saving",
+     "allow": [
+      "src/runtime/core/saving_mark.gd",
+      "tools/pipeline_cache_check.py"
+     ],
+     "known": [],
+     "removed_by": "PERF.320"
+    }
+   ],
+   "guards": [
+    "tests/quit_window_smoke.gd",
+    "tests/launcher_run_smoke.gd",
+    "tests/test_pipeline_cache_check.py"
+   ],
+   "drawn_check": "tests/launcher_run_smoke.gd (the launcher's words and its Play button while a mark is renewed)",
+   "ticket": "PERF.320",
+   "state": "settled"
   },
   {
    "id": "game.unclean_exit",

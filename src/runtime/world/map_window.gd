@@ -413,7 +413,8 @@ func refresh(id: String) -> void:
 		for candidate: String in desired:
 			if resting_pool.resting.has(candidate) and (not views.has(candidate) or _stale.has(candidate)):
 				var apart: Vector2 = (layout.centre_of(candidate) - body).abs()
-				if maxf(apart.x, apart.y) <= RestingPool.WAKE_AT_ONCE_CELLS and not resting_pool.resting[candidate].plan_pending:
+				var made: MapRoomView = resting_pool.resting[candidate]
+				if maxf(apart.x, apart.y) <= RestingPool.WAKE_AT_ONCE_CELLS and not made.plan_pending and (made.rung == RoomRung.PROPS or not views.has(candidate)):
 					resting_pool.wake(candidate)
 					changed.append(candidate)
 				else:
@@ -964,6 +965,7 @@ func show_view(id: String, view: MapRoomView) -> void:
 	views_changed()
 	shaped.shaped_changed()
 	house_fronts.let_go(id)
+	view_shown.emit(view)
 
 func erase_view(id: String) -> void:
 	views.erase(id)
@@ -1473,6 +1475,7 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 signal building_place(place: String, rooms: int)
 signal place_built(place: String, rooms: int, milliseconds: int)
 signal room_dressed(id: String)
+signal view_shown(view: MapRoomView)
 const NOTICE_ROOMS: int = 30
 var _building: String = ""
 var _building_rooms: int = 0
@@ -1929,13 +1932,14 @@ func finish_shell(view: MapRoomView, queue_props: bool = true) -> void:
 	if queue_props:
 		ladder.add_props(view)
 
-func props_piece(view: MapRoomView, stage: StringName) -> void:
+func props_piece(view: MapRoomView, stage: StringName, until: int = FrameBudget.AT_ONCE) -> bool:
 	var id: String = view.id
+	var more: bool = false
 	var timer: RoomPhases = view.phases
 	FrameBudget.begin(stage, id)
 	match stage:
 		&"room.props":
-			MapProps.build(view, catalogue, overlay)
+			more = PropLaying.advance(view, catalogue, overlay, until)
 			var props_node: Node3D = view.get_node_or_null("Props") as Node3D
 			if props_node != null and turf_walled(id):
 				props_node.visible = false
@@ -1973,6 +1977,7 @@ func props_piece(view: MapRoomView, stage: StringName) -> void:
 				room_dressed.emit(id)
 				FrameBudget.end(&"room.dressed")
 	FrameBudget.end(stage)
+	return more
 
 func renew_stand_ins(node: Node) -> bool:
 	if node is MapRoof:
@@ -2016,6 +2021,23 @@ func rebuild_rooms(ids: Array[String]) -> void:
 	if rebuilt:
 		welcome_body()
 		update_boundaries_near(ids)
+
+func renew_rooms(ids: Array[String]) -> void:
+	resting_pool.soil_near = {}
+	resting_pool.retire_resting(ids)
+	var hidden: Array[String] = []
+	for id: String in ids:
+		ladder.restart(id)
+		if views.has(id):
+			mark_stale(id)
+		else:
+			hidden.append(id)
+		if (views.has(id) or reach_preload.wanted.has(id)) and not id in pending:
+			pending.append(id)
+	if not hidden.is_empty():
+		cache.mark_rooms(hidden)
+	if not pending.is_empty():
+		nearest_first()
 
 func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_frames: Array[StringName] = ALL_FRAMES) -> void:
 	RoomFill.halt_on(catalogue)

@@ -32,7 +32,7 @@ const PROBE_FIRST_USEC: int = 1_000_000
 const PROBE_MAX_USEC: int = 60_000_000
 const DIM_FPS: int = GraphicsSettings.DIM_DEFAULT
 
-enum State { DRAWING, STOPPED, PROBING, SAVING }
+enum State { DRAWING, STOPPED, PROBING, SAVING, GONE }
 
 var state: State = State.DRAWING
 ## Whether the game's window has the keyboard, and whether it ever had it (before, it is never stopped).
@@ -70,9 +70,10 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	resume_after_save()
-	seen("the window left the tree")
-	_put_back()
+	if state != State.GONE:
+		resume_after_save()
+		seen("the window left the tree")
+		_put_back()
 	if RenderingServer.frame_pre_draw.is_connected(_on_pre_draw):
 		RenderingServer.frame_pre_draw.disconnect(_on_pre_draw)
 	if RenderingServer.frame_post_draw.is_connected(_on_post_draw):
@@ -187,6 +188,11 @@ func hold_for_save() -> void:
 	get_window().size_changed.connect(resume_after_save)
 
 
+func window_gone() -> void:
+	_stop(Time.get_ticks_usec())
+	state = State.GONE
+
+
 func resume_after_save() -> void:
 	if state != State.SAVING:
 		return
@@ -197,7 +203,7 @@ func resume_after_save() -> void:
 
 
 func seen(why: String) -> void:
-	if state == State.SAVING:
+	if state in [State.SAVING, State.GONE]:
 		return
 	if state != State.DRAWING:
 		state = State.DRAWING
