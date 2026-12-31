@@ -327,13 +327,16 @@ static func settle_things(catalogue: MapCatalogue, room: MapRoomView, group: Nod
 	var inside := inside_of(plan_of(catalogue, room.id))
 	if inside.size == Vector2.ZERO:
 		return
-	var things := standing(room, group)
+	var dims := catalogue.layout.dims_of(room.id) if catalogue.layout != null else Vector2.ONE
+	var things := standing(room, group, dims, false)
 	var fixed: Array[Rect2] = []
 	for layout: Node in furniture:
-		for thing: Dictionary in standing(room, layout as Node3D):
+		for thing: Dictionary in standing(room, layout as Node3D, dims, true):
 			var stood: Array[Rect2] = thing["boxes"]
 			fixed.append_array(stood)
-	var wells := RoomExits.stairwells(room)
+	var wells: Array[Rect2] = []
+	for hole: Rect2 in RoomExits.stairwells(room):
+		wells.append(Rect2(hole.position * dims, hole.size * dims))
 	var spots: Array[Vector2] = []
 	var kept: Array[Rect2] = []
 	var lanes: Array[Rect2] = [Rect2(Vector2.ZERO, Vector2.ZERO).grow(LANE)]
@@ -350,7 +353,7 @@ static func settle_things(catalogue: MapCatalogue, room: MapRoomView, group: Nod
 		var jamb := across * TypedRead.num(window, "width") * 0.5
 		var deep := normal * (out - DOOR_DEEP)
 		kept.append(between(flat(along - jamb + normal * out), flat(along + jamb + deep)).grow(-SLACK))
-		var spot := flat(along + normal * entry_reach(catalogue, room.id, side, Grid.SIZE * 0.5))
+		var spot := flat(along + normal * entry_reach(catalogue, room.id, side, Grid.SIZE * 0.5 * absf(flat(normal).dot(dims))))
 		spots.append(spot)
 		lanes.append(between(spot, flat(along)).grow(LANE))
 		lanes.append(between(flat(along), Vector2.ZERO).grow(LANE))
@@ -358,7 +361,7 @@ static func settle_things(catalogue: MapCatalogue, room: MapRoomView, group: Nod
 		kept.append(well)
 		lanes.append(between(Vector2(well.get_center().x, 0.0), Vector2.ZERO).grow(LANE))
 		lanes.append(between(well.get_center(), Vector2(well.get_center().x, 0.0)).grow(LANE))
-	var moved := clear_away(inside, kept, things, records)
+	var moved := clear_away(inside, kept, things, records, dims)
 	if not moved and not stands_in(lanes, things):
 		return
 	var boxes: Array[Rect2] = fixed.duplicate()
@@ -368,7 +371,7 @@ static func settle_things(catalogue: MapCatalogue, room: MapRoomView, group: Nod
 		boxes.append_array(stood)
 	if not walks(inside, boxes, spots, wells):
 		kept.append_array(lanes)
-		clear_away(inside, kept, things, records)
+		clear_away(inside, kept, things, records, dims)
 
 static func stands_in(lanes: Array[Rect2], things: Array[Dictionary]) -> bool:
 	for thing: Dictionary in things:
@@ -385,7 +388,8 @@ static func flat(at: Vector3) -> Vector2:
 static func between(one: Vector2, other: Vector2) -> Rect2:
 	return Rect2(one, Vector2.ZERO).expand(other)
 
-static func standing(room: MapRoomView, group: Node3D) -> Array[Dictionary]:
+static func standing(room: MapRoomView, group: Node3D, dims: Vector2, fitted: bool) -> Array[Dictionary]:
+	var stretch := Vector3(dims.x, 1.0, dims.y)
 	var found: Array[Dictionary] = []
 	var guests_of: Dictionary[String, Array] = {}
 	for child: Node in group.get_children():
@@ -402,13 +406,15 @@ static func standing(room: MapRoomView, group: Node3D) -> Array[Dictionary]:
 		var meshes := holder.find_children("*", "MeshInstance3D", true, false)
 		if holder is MeshInstance3D:
 			meshes.append(holder)
+		var pose := group.transform * holder.transform
+		pose = Transform3D(pose.basis.scaled(stretch) if fitted else pose.basis, pose.origin * stretch)
 		var boxes: Array[Rect2] = []
 		for node: Node in meshes:
 			var drawn := node as MeshInstance3D
 			if drawn.mesh == null or not drawn.visible or PropLights.source_effect(drawn):
 				continue
-			var box: AABB = group.transform * holder.transform * NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()
-			var floor_height := DrawnGround.in_room(room, box.get_center())
+			var box: AABB = pose * NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()
+			var floor_height := DrawnGround.in_room(room, box.get_center() / stretch)
 			if box.end.y - floor_height > FLAT and box.position.y - floor_height < EntityView.HEIGHT:
 				boxes.append(Rect2(flat(box.position), flat(box.size)))
 		if not boxes.is_empty():
@@ -419,7 +425,7 @@ static func standing(room: MapRoomView, group: Node3D) -> Array[Dictionary]:
 			found.append({"holder": holder, "boxes": boxes, "guests": guests})
 	return found
 
-static func clear_away(inside: Rect2, kept: Array[Rect2], things: Array[Dictionary], records: Array) -> bool:
+static func clear_away(inside: Rect2, kept: Array[Rect2], things: Array[Dictionary], records: Array, dims: Vector2) -> bool:
 	var moved := false
 	for thing: Dictionary in things:
 		var boxes: Array[Rect2] = thing["boxes"]
@@ -435,7 +441,7 @@ static func clear_away(inside: Rect2, kept: Array[Rect2], things: Array[Dictiona
 		if shift == Vector2.ZERO:
 			continue
 		moved = true
-		var by := Vector3(shift.x, 0.0, shift.y)
+		var by := Vector3(shift.x / dims.x, 0.0, shift.y / dims.y)
 		var host: Node3D = thing["holder"]
 		var guests: Array[Node3D] = thing["guests"]
 		var movers: Array[Node3D] = guests.duplicate()
