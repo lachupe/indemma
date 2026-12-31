@@ -542,12 +542,6 @@ func jump_to_latest() -> void:
 		bar.value = maxf(bar.min_value, bar.max_value - bar.page)
 	_sync_controls()
 
-func _exit_tree() -> void:
-	send_command = Callable()
-	send_query = Callable()
-	run_command = Callable()
-	feed = null
-
 func _send(command: String) -> bool:
 	return send_command.is_valid() and TypedRead.flag_of(send_command.call(command), false)
 

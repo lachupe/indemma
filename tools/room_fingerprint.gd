@@ -258,7 +258,7 @@ static func walk(view: MapRoomView, node: Node, path: String, lines: Array[Strin
 		var groups: Array = []
 		for group: StringName in child.get_groups():
 			# (the probes' own mark of a barrier side, FEAT.91 package 1, draws nothing)
-			if not str(group).begins_with("_") and group != RoomBorders.BARRIER:
+			if not str(group).begins_with("_") and group != RoomBorders.BARRIER and group != InsideOnly.CHANGED:
 				groups.append(str(group))
 		if not groups.is_empty():
 			groups.sort()

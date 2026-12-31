@@ -43,6 +43,10 @@ const NOT_SHARED_LEAD: String = ("ticket not sent: tickets go to the Indemma pro
 const UNCONFIRMED_LEAD: String = ("ticket not confirmed as sent: you stopped sharing tickets while it was on its way, "
 	+ "and the project's server did not confirm it.")
 const REFUSED_LEAD: String = "ticket not sent: the project's server refused it: %s."
+const CLOSED_LEAD: String = "ticket not sent: the game closed while it still waited for your answer."
+## The texts of the tickets still waiting for an answer or a picture, on this computer only, under `root`: a quit
+## loses none, and the next start tells them.
+const WAITING_FILE: String = "waiting.json"
 const LETTERS: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 const PICTURE_ASK: String = "ask"
 const PICTURE_ALWAYS: String = "always"
@@ -109,6 +113,10 @@ var grab: Callable = Callable()
 var picture_dialog := RequestPictureDialog.new()
 ## Requests waiting for the picture question, oldest first: {request, image, grabbed, choice, done}.
 var asking: Array[Dictionary] = []
+## Every request entry not yet filed or dropped, held, asking or waiting for its picture.
+var pending: Array[Dictionary] = []
+## Texts an earlier run left waiting, not told yet.
+var left: Array = []
 ## Seconds until the next send; _process() counts it down while the switch is on.
 var wait: float = SOON
 var _world_key: String = ""
@@ -154,6 +162,7 @@ func _ready() -> void:
 	if not given.is_empty():
 		base_url = given
 	load_config()
+	load_waiting()
 	consent_changed.emit()
 	IoQueue.ask(FindsShare.world_key, "", keep_world_key)
 	_http.timeout = 30.0
@@ -374,21 +383,44 @@ func settle_offer() -> void:
 
 func drop_held() -> void:
 	for entry: Dictionary in held:
+		pending.erase(entry)
 		drop_ticket(entry["request"], NOT_SHARED_LEAD)
 	held.clear()
+	keep_waiting()
 
 func drop_asking() -> void:
 	for entry: Dictionary in asking:
 		entry["done"] = true
 		entry["image"] = null
+		pending.erase(entry)
 		drop_ticket(entry["request"], NOT_SHARED_LEAD)
 	asking.clear()
+	keep_waiting()
 	picture_dialog.hide()
 
 func drop_taken_back() -> void:
 	for request: Dictionary in _taken_back.values():
 		drop_ticket(request, UNCONFIRMED_LEAD)
 	_taken_back.clear()
+
+func keep_waiting() -> void:
+	var texts: Array = left + pending.map(func(entry: Dictionary) -> String: return str(entry["request"].get("description", "")))
+	IoQueue.replace(root.path_join(WAITING_FILE), JsonFile.text({"texts": texts}))
+
+func load_waiting() -> void:
+	var path: String = root.path_join(WAITING_FILE)
+	IoQueue.settle(path)
+	if not FileAccess.file_exists(path):
+		return
+	var texts: Variant = TypedRead.dict_of(JsonFile.read(path)).get("texts")
+	left = texts if texts is Array else []
+
+## Tells each ticket an earlier run left waiting, with its text; nothing is filed or sent.
+func tell_waiting() -> void:
+	for text: Variant in left:
+		drop_ticket({"description": text}, CLOSED_LEAD)
+	left.clear()
+	keep_waiting()
 
 func drop_ticket(request: Dictionary, lead: String) -> void:
 	var line: String = "%s Its text, to send it again: #createticket %s" % [lead, str(request.get("description", ""))]
@@ -451,6 +483,8 @@ func forget_looks_given() -> void:
 ## Either way the view is taken now, as the command is typed. What to tell the player: {ok, message}.
 func queue_request(request: Dictionary) -> Dictionary:
 	var entry: Dictionary = new_entry(request)
+	pending.append(entry)
+	keep_waiting()
 	if not shares[TICKETS]:
 		held.append(entry)
 		open_program()
@@ -532,12 +566,15 @@ func finish_entry(entry: Dictionary) -> void:
 		picture = RequestPicture.encode(entry["image"]) if entry["image"] != null else {}
 	entry["done"] = true
 	entry["image"] = null
+	pending.erase(entry)
 	if not shares[TICKETS]:
+		keep_waiting()
 		drop_ticket(entry["request"], NOT_SHARED_LEAD)
 		return
 	if not picture.is_empty() and not (entry.get("camera", {}) as Dictionary).is_empty():
 		picture["camera"] = entry["camera"]
 	var answer: Dictionary = file_request(entry["request"], picture)
+	keep_waiting()
 	var message: String = str(answer["message"])
 	if entry["choice"] == RequestPictureDialog.YES and picture.is_empty():
 		message += " (no picture of the screen could be taken)"
@@ -736,6 +773,8 @@ func _process(delta: float) -> void:
 
 func process_frame_work(delta: float) -> void:
 	offer_when_quiet()
+	if not left.is_empty() and ctx != null and ctx.ui.console != null and ctx.session.gate != null and ctx.session.gate.in_game and not ctx.map.starting():
+		tell_waiting()
 	if updates_wait > 0.0:
 		updates_wait -= delta
 		if updates_wait <= 0.0:

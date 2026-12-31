@@ -64,18 +64,15 @@ static func lay(view: MapRoomView) -> void:
 			continue
 		var poses: Array = BatchPoses.of(batch)
 		var count: int = mini(poses.size(), batch.multimesh.instance_count)
-		var moved: Array = []
+		var moved: Dictionary[int, Transform3D] = {}
 		for i: int in range(count):
 			var local: Transform3D = poses[i]
 			var pose: Transform3D = batch.transform * local
 			pose = in_place(pose, s, ground) if at_face(faces, pose.origin) else drawn(pose, s, stand, ground)
-			local = batch.transform.affine_inverse() * pose
-			batch.multimesh.set_instance_transform(i, local)
-			moved.append(local)
-		if not poses.is_empty():
-			BatchPoses.keep(batch, moved)
+			moved[i] = batch.transform.affine_inverse() * pose
+		BatchPoses.move(batch, moved)
 		if batch.has_meta(DialRanks.FEET):
-			batch.set_meta(DialRanks.FEET, DialRanks.feet_of(batch, moved))
+			batch.set_meta(DialRanks.FEET, DialRanks.feet_of(batch, poses))
 			DialLevels.forget(view)
 		batch.set_meta(META, s)
 	# The landmark is drawn by the dial at a share of its size as built (DialRanks.size_landmark()): as built is now the zone's.

@@ -13,7 +13,8 @@ const FF_DONE_TEXT: String = "Labelled ff"
 const ASSIST_TEXT: String = "Assist"
 const SAVE_TEXT: String = "Rescue"
 const SAVE_HOLD: float = 1.0
-const HEALTH_SIZE := Vector2(84, 13)
+const HEALTH_SIZE := Vector2(78, 13)
+const COUNT_GAP: int = 4
 
 var targets: TargetState
 var send: Callable
@@ -55,7 +56,9 @@ var _buffer_pressed: StyleBox
 var _buffer_plain := StyleBoxEmpty.new()
 var target := HudStyle.label("", HudStyle.SMALL_SIZE, &"title")
 var health := VitalBar.new()
+var own_count := HudStyle.label("", HudStyle.SMALL_SIZE, &"text")
 var own_health := VitalBar.new()
+var own := HBoxContainer.new()
 var _shown: String = ""
 var _target_id: int = -1
 var inputs: HudInputs
@@ -137,15 +140,21 @@ func _init() -> void:
 	health.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	own_health.name = "OwnHealth"
 	own_health.levels = true
-	own_health.plated = false
-	own_health.centred = true
+	own_health.show_text = false
 	own_health.segments = TargetMarker.SEGMENTS
 	own_health.configure_token(&"hp", "")
 	own_health.custom_minimum_size = HEALTH_SIZE
 	own_health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	own_health.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	own_health.visible = false
-	for part: Control in [flee, save, assist, own_health, target, health, buffer, look, label_ff]:
+	own_count.name = "OwnCount"
+	own_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	own.name = "Own"
+	own.add_theme_constant_override("separation", COUNT_GAP)
+	own.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	own.visible = false
+	own.add_child(own_count)
+	own.add_child(own_health)
+	for part: Control in [flee, save, assist, own, target, health, buffer, look, label_ff]:
 		row.add_child(part)
 	visible = false
 
@@ -668,7 +677,9 @@ func refresh() -> void:
 	health.visible = not name_text.is_empty()
 	var share: float = TargetMarker.fill_of(condition, maxf(health.size.x, HEALTH_SIZE.x) - 2.0) if not condition.is_empty() else -1.0
 	health.set_state(share, condition.capitalize(), "", false, "")
-	own_health.visible = own_shown
+	own_count.text = own_figures.get_slice("/", 0) if not own_figures.is_empty() else own_word
+	own_count.custom_minimum_size.x = maxf(own_count.custom_minimum_size.x, own_count.get_minimum_size().x) if own_shown else 0.0
+	own.visible = own_shown
 	own_health.set_state(own_share, own_word, own_figures, own_shown and vitals.estimated("hp"), "")
 	own_health.grade(own_graded, CharVitals.number(vitals.vitals.get("hp"), 1.0) if own_shown else 1.0)
 	add_theme_stylebox_override("panel", _fight_ground if playing and engaged else _ground)

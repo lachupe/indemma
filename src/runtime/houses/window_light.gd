@@ -169,7 +169,8 @@ static func lay(batch: MultiMesh, poses: Array[Transform3D], lights: Array[Color
 
 
 static func follow_night(view: MultiMeshInstance3D, rows: PackedFloat32Array) -> void:
-	var glass := Glass.new(view.multimesh, rows)
+	BatchPoses.hold_rows(view, rows, ROW)
+	var glass := Glass.new(view, rows)
 	if glass.houses.is_empty():
 		glass.free()
 		return
@@ -187,17 +188,15 @@ class Glass:
 
 	const GROUP: StringName = &"window_glass"
 
-	var batch: MultiMesh
+	var panes: MultiMeshInstance3D
 	var evening: PackedFloat32Array
-	var rows: PackedFloat32Array
 	var houses: Dictionary[float, PackedInt32Array] = {}
 	var sleeping: Dictionary[float, bool] = {}
 
-	func _init(drawn: MultiMesh, laid: PackedFloat32Array) -> void:
+	func _init(drawn: MultiMeshInstance3D, laid: PackedFloat32Array) -> void:
 		name = "WindowNight"
-		batch = drawn
+		panes = drawn
 		evening = laid
-		rows = laid.duplicate()
 		for at: int in range(0, laid.size(), ROW):
 			var rest := laid[at + REST]
 			if laid[at + LIT] > 0.0 and not is_zero_approx(rest):
@@ -212,19 +211,22 @@ class Glass:
 			show_hour(night.hour, night.clock.dawn_hour, night.clock.dusk_hour)
 
 	func show_hour(hour: float, dawn: float, dusk: float) -> bool:
-		var changed := false
+		var turned: Array[float] = []
 		for rest: float in houses:
 			var dark := WindowLight.asleep(rest, hour, dawn, dusk)
 			var was: bool = sleeping.get(rest, false)
 			if dark != was:
 				sleeping[rest] = dark
-				_turn(rest, dark)
-				changed = true
-		if changed:
-			batch.buffer = rows
-		return changed
+				turned.append(rest)
+		if turned.is_empty():
+			return false
+		var rows := BatchPoses.rows_of(panes).duplicate()
+		for rest: float in turned:
+			_turn(rows, rest, sleeping[rest])
+		BatchPoses.draw_rows(panes, rows)
+		return true
 
-	func _turn(rest: float, dark: bool) -> void:
+	func _turn(rows: PackedFloat32Array, rest: float, dark: bool) -> void:
 		var kept := _night_window(rest) if dark and rest < 0.0 else Vector2(-1.0, -1.0)
 		for at: int in houses[rest]:
 			var light := evening[at + LIT]
