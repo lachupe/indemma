@@ -43,28 +43,11 @@ const REST_ROUND: int = 8
 const REST_SLACK: float = 0.25
 const LONE_WIDE := Vector2(1.2, 1.15)
 const LONE_BACK: float = 0.2
-const TONE_ROUND: float = 1.5
-const TONE_CELL: float = 0.5
-const TONED: Array[int] = [CaveShellMeshes.WALLS, CaveShellMeshes.HIGH]
-const TONES: StringName = &"wall_tones"
 
 class WholeStone:
 	extends ArrayMesh
 
 	var core: float = INF
-
-class WallTones:
-	extends RefCounted
-
-	var shut := Transform3D.IDENTITY
-	var low := Vector2.ZERO
-	var columns: int = 1
-	var cells := PackedColorArray()
-
-	func at(point: Vector3) -> Color:
-		var column: int = clampi(floori((point.x - low.x) / TONE_CELL), 0, columns - 1)
-		var row: int = clampi(floori((point.y - low.y) / TONE_CELL), 0, cells.size() / columns - 1)
-		return cells[row * columns + column]
 
 static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, clear: Vector3, rock: Material, face: int = 0,
 		catalogue: MapCatalogue = null, one_stone: bool = false) -> bool:
@@ -75,12 +58,8 @@ static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int
 	var half: float = clear.x + LIP + WIDEN * maxf(clear.y - TALL, 0.0)
 	var ground: float = lowest_floor(view, holder, turn, half) - SINK
 	var tall: float = clear.y + LIP - ground
-	var toward: float = -1.0 if face < 0 else 1.0
-	var rot := Basis(Vector3.UP, 0.0 if toward > 0.0 else PI)
-	var drawn: MapCatalogue = catalogue if catalogue != null or view.room_build == null else view.room_build.catalogue
-	var key: String = "%s%s|%s|%.3f|%.3f|%d|%d|%d" % [PILED_KEY, edge, view.id, half, tall, face, rock.get_instance_id(), int(one_stone)]
-	var plain: Callable = lone.bind(pool[0], half, tall, face != 0, rock) if one_stone else heaped.bind(pool, half, tall, face != 0, rock, edge)
-	var made: Callable = toned.bind(plain, view, drawn, holder, turn * Transform3D(rot, Vector3(0.0, ground, 0.0)), Vector2(half, tall))
+	var key: String = "%s%s|%.3f|%.3f|%d|%d|%d" % [PILED_KEY, edge, half, tall, int(face != 0), rock.get_instance_id(), int(one_stone)]
+	var made: Callable = lone.bind(pool[0], half, tall, face != 0, rock) if one_stone else heaped.bind(pool, half, tall, face != 0, rock, edge)
 	var heap := ModelMeshes.of(key, made) as ArrayMesh
 	if heap == null:
 		return false
@@ -90,12 +69,15 @@ static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int
 	leaf.set_meta("opaque_material", heap.surface_get_material(0))
 	leaf.set_meta("made", "rock")
 	holder.add_child(leaf)
+	var toward: float = -1.0 if face < 0 else 1.0
+	var rot := Basis(Vector3.UP, 0.0 if toward > 0.0 else PI)
 	var whole: AABB = WayLid.leaf_bounds(leaf, Transform3D(rot, Vector3(0.0, ground, 0.0)))
 	var pivot: Vector3 = WayLid.aside_hinge(clear.x, whole.position.z, whole.end.z)
 	var offset := Transform3D(rot, Vector3(-pivot.x, ground, -pivot.z))
 	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, Vector3.ONE, offset, WayLid.ASIDE)
 	if one_stone:
-		roll_aside(view, holder, turn, leaf, side, clear.x, whole, drawn)
+		roll_aside(view, holder, turn, leaf, side, clear.x, whole,
+				catalogue if catalogue != null or view.room_build == null else view.room_build.catalogue)
 	else:
 		lay(view, holder, turn, leaf, side, clear.x, tall, rock, catalogue)
 	return true
@@ -274,75 +256,6 @@ static func lone(piece: String, half: float, tall: float, one_sided: bool, rock:
 	out.surface_set_material(0, rock)
 	out.set_meta(FarLevels.MADE, false)
 	return out
-
-static func toned(make: Callable, view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, shut: Transform3D, size: Vector2) -> ArrayMesh:
-	var plain := make.call() as ArrayMesh
-	if plain == null:
-		return null
-	var tones: WallTones = wall_tones(view, catalogue, to_view(view, holder) * shut, size)
-	if tones == null:
-		return plain
-	tones.shut = shut
-	var out: ArrayMesh = tinted(plain, tones.at)
-	out.set_meta(FarLevels.MADE, false)
-	out.set_meta(TONES, tones)
-	return out
-
-static func tinted(mesh: Mesh, tone_of: Callable) -> ArrayMesh:
-	var out := ArrayMesh.new()
-	for surface: int in range(mesh.get_surface_count()):
-		var arrays: Array = GpuReadback.arrays(mesh, surface)
-		var colours := PackedColorArray()
-		for point: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
-			colours.append(tone_of.call(point) as Color)
-		arrays[Mesh.ARRAY_COLOR] = colours
-		for part: int in range(CaveShellMeshes.CUSTOM_PARTS):
-			arrays[Mesh.ARRAY_CUSTOM0 + part] = null
-		GpuReadback.add_surface(out, Mesh.PRIMITIVE_TRIANGLES, arrays)
-		out.surface_set_material(surface, mesh.surface_get_material(surface))
-	return out
-
-static func wall_tones(view: MapRoomView, catalogue: MapCatalogue, shut: Transform3D, size: Vector2) -> WallTones:
-	var field: CaveRoomField = CaveRoomField.of(view)
-	if field == null or catalogue == null or not TileStore.of(catalogue).owns(view.id):
-		return null
-	var face := Vector2(size.x * LONE_WIDE.x * 2.0, size.y * LONE_WIDE.y)
-	var to_tiles: Transform3D = field.to_rock * shut
-	var near: AABB = (to_tiles * AABB(Vector3(-face.x * 0.5, 0.0, 0.0), Vector3(face.x, face.y, 0.0))).grow(TONE_ROUND)
-	var points := PackedVector3Array()
-	var colours := PackedColorArray()
-	wall_points(TileStore.of(catalogue), view.id, catalogue.layout.cell_of(view.id).z, near, points, colours)
-	if points.is_empty():
-		return null
-	var out := WallTones.new()
-	out.low = Vector2(-face.x * 0.5, 0.0)
-	out.columns = ceili(face.x / TONE_CELL)
-	for row: int in range(ceili(face.y / TONE_CELL)):
-		for column: int in range(out.columns):
-			var spot: Vector3 = to_tiles * Vector3(out.low.x + (column + 0.5) * TONE_CELL, (row + 0.5) * TONE_CELL, 0.0)
-			var best: int = 0
-			for k: int in range(1, points.size()):
-				if spot.distance_squared_to(points[k]) < spot.distance_squared_to(points[best]):
-					best = k
-			out.cells.append(colours[best])
-	return out
-
-static func wall_points(file: TileStore, id: String, storey: int, near: AABB, points: PackedVector3Array, colours: PackedColorArray) -> void:
-	var cells: Dictionary = file.frames[file.frame_of[id]]["storeys"].get(str(storey), {})
-	for tx: int in range(floori(near.position.x / file.tile), floori(near.end.x / file.tile) + 1):
-		for tz: int in range(floori(near.position.z / file.tile), floori(near.end.z / file.tile) + 1):
-			var cell: String = "%d,%d" % [tx, tz]
-			if not cells.has(cell):
-				continue
-			for one: Array in CaveShellMeshes.batches_of(file, cells[cell]):
-				if int(one[0]) not in TONED:
-					continue
-				var found: PackedVector3Array = one[1][Mesh.ARRAY_VERTEX]
-				var tones: PackedColorArray = one[1][Mesh.ARRAY_COLOR]
-				for k: int in range(found.size()):
-					if near.has_point(found[k]):
-						points.append(found[k])
-						colours.append(tones[k])
 
 static func scatter_heap(places: Array[Array], half: float, tall: float, one_sided: bool, grow: float,
 		rng: RandomNumberGenerator) -> void:
@@ -627,7 +540,6 @@ static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: Mesh
 			pile_spots(view, catalogue, field, whole, side, half, -1.0), pile_spots(view, catalogue, field, whole, side, half, 1.0)]
 	var taken := PackedVector3Array()
 	var below: Array[Array] = [[], []]
-	var tones: WallTones = leaf.mesh.get_meta(TONES, null) as WallTones
 	for index: int in range(PILE_GROUND * 2):
 		if taken.size() == PILE_GROUND:
 			break
@@ -657,7 +569,7 @@ static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: Mesh
 		var scale: float = across / widest
 		var high: float = minf(own.size.y * scale, across * PILE_HIGH)
 		at.y -= high * PILE_SUNK
-		pile_stone(view, pile, mesh, at, Vector3(scale, high / maxf(own.size.y, 0.01), scale), rock, rng, tones)
+		pile_stone(view, pile, mesh, at, Vector3(scale, high / maxf(own.size.y, 0.01), scale), rock, rng)
 		taken.append(Vector3(spot.x, spot.y, radius))
 		below[index % 2].append(Vector4(at.x, at.y + high, at.z, across))
 	for heap: Array in below:
@@ -669,7 +581,7 @@ static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: Mesh
 		var scale: float = under.w * rng.randf_range(0.65, 0.8) / maxf(maxf(own.size.x, own.size.z), 0.01)
 		var high: float = minf(own.size.y * scale, under.w * 0.5)
 		pile_stone(view, pile, mesh, Vector3(under.x, under.y - high * PILE_REST, under.z),
-				Vector3(scale, high / maxf(own.size.y, 0.01), scale), rock, rng, tones)
+				Vector3(scale, high / maxf(own.size.y, 0.01), scale), rock, rng)
 	var door: Door = Door.of(leaf)
 	door.open_angle = 1.0
 	door.slide = Vector3.DOWN * tall
@@ -723,14 +635,11 @@ static func free_spot(spots: PackedVector3Array, radius: float, taken: PackedVec
 	return best
 
 static func pile_stone(view: MapRoomView, pile: Node3D, mesh: Mesh, at: Vector3, stretch: Vector3, rock: Material,
-		rng: RandomNumberGenerator, tones: WallTones = null) -> void:
+		rng: RandomNumberGenerator) -> void:
 	var own: AABB = mesh.get_aabb()
 	var stone := MeshInstance3D.new()
 	stone.name = "DoorPileStone"
 	stone.mesh = mesh
-	if tones != null:
-		var tone: Color = tones.at(tones.shut.affine_inverse() * (pile.transform * at))
-		stone.mesh = tinted(mesh, func(_point: Vector3) -> Color: return tone)
 	var material: Material = rock if rock != null else view.shaded_material(mesh, rng.randi() % view.SHADES.size())
 	stone.material_override = material
 	stone.set_meta("opaque_material", material)
