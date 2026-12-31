@@ -4,7 +4,8 @@ extends "res://tests/test_support.gd"
 # The found tool's way rules answer what the bake answers (ADR 0408): which room is the deck of a pair (WayRules.bridged() and
 # deck_of(), the bake's deck_ends.deck_of()), the side a waterfront deck runs out to (run_out()), and a climb with nothing
 # to lean on (stand_free(), way_lean.stand_free()), the ladder a deck hangs beside itself (GroundWays.deck_ladder(), the bake's
-# deck_ends.deck_ladder()) and what a climb leans on (lean(), way_lean.lean()). tests/fixtures/parity/way_rules.json is the bake's own answer, read as well by
+# deck_ends.deck_ladder()) what a climb leans on (lean(), way_lean.lean()) and whether
+# a side passage climbs through a piece (climbs_through(), the bake's ground_passage.climbs_through()). tests/fixtures/parity/way_rules.json is the bake's own answer, read as well by
 # tests/test_bridge_one_owner.py.
 
 var failed: bool = false
@@ -231,6 +232,18 @@ func lean_checks(cases: Array) -> void:
 		var want: Dictionary = TypedRead.dict(case, "after")
 		check(near(result, want), name + ": what the climb leans on, got " + var_to_str(result) + " and the bake says " + var_to_str(want))
 
+func climbs_checks(cases: Array) -> void:
+	check(not cases.is_empty(), "the fixture has side passage cases")
+	for raw: Variant in cases:
+		var case: Dictionary = TypedRead.dict_of(raw)
+		var way: Dictionary = TypedRead.dict(case, "way").duplicate(true)
+		way["a"] = vec3(way["a"])
+		way["b"] = vec3(way["b"])
+		var box: Array = TypedRead.arr(case, "box")
+		var rect := Rect2(float(box[0]), float(box[1]), float(box[2]), float(box[3]))
+		check_eq(WayRules.climbs_through(way, rect, TypedRead.num(case, "floor")), bool(case["through"]),
+			TypedRead.text(case, "name") + ": the passage climbs through it")
+
 func run() -> void:
 	var fixture: Dictionary = TypedRead.dict_of(JsonFile.read(FIXTURE))
 	deck_checks(TypedRead.arr(fixture, "decks"))
@@ -239,6 +252,7 @@ func run() -> void:
 	ladder_checks(TypedRead.arr(fixture, "ladders"))
 	support_checks(TypedRead.arr(fixture, "supports"))
 	lean_checks(TypedRead.arr(fixture, "lean"))
+	climbs_checks(TypedRead.arr(fixture, "climbs"))
 	if failed:
 		end_test(1)
 		return
