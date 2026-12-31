@@ -5,13 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "no stretch of water rises along its course in the whole-map count; the stream at 118797 falls all the way after the bake"}
 topic_plan: "self"
 fast_check: "python3 tests/test_water_direction.py"
 deep_check: "python3 tools/uphill_water.py on the next kept bake"
 track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing laptop", "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "session fix-1895-1890"]
+stage: "in-progress"
+branch: "fix/water-one-level-0101"
+worktree: "mume3d-bf-1400"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1400", "branch": "fix/water-one-level-0101", "started": "2026-12-31T19:57:16Z"}
 ---
 
 # FIX.1895 — Water runs uphill where no flow fact says which way it goes, the stream at 118794 by 5.9
