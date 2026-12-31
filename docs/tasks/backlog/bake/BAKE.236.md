@@ -71,3 +71,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 2026-12-30: merged on origin/land/bake-improve-1230 (joined branch for the next shared bake); the 11 covering cave and layout test modules pass; no gate and no bake yet.
+
+## Closing reason 2026-12-31
+
+On main: f2ccfe4aca. The Goblin-town task took 83 s on 31 December, 112 s before.
