@@ -39,3 +39,7 @@ The architect proposes raising the wall plate continuously where necessary. Test
 ## Handoff / resume
 
 Updated 2026-12-31 CET. Design study only. The game has no fix for this ticket yet. Recheck with the next joined plans and regenerate through the owning house builder. Continue under the House kit track.
+
+## Note 2026-12-31
+
+Arch House Kit New accepted for following bake after joining pasture and both house fixes. Continuous plate trial 30/30 above 2.15 m with unchanged measured opening anchors, leaves, glass, plinth and roof footprint. Private knowledge study/instance-review-1231 @ 65f6f8a, studies/house-kit-2026-12-31/architecture-review/next/README.md. Secondary exits, shut sides and actual ground must be checked before applying.
