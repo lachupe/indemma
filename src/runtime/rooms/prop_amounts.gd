@@ -67,7 +67,8 @@ static func expand(items: Array[Dictionary], key: String, cells: float) -> Array
 			result[result.size() - pieces] = item.merged(NamedTrees.voice(item, 0, pieces), true)
 	return result
 
-static func strewn_slot(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], item: Dictionary, key: String, memo: Dictionary) -> Dictionary:
+static func strewn_slot(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], item: Dictionary, key: String, memo: Dictionary,
+		on_sides: Array[bool] = []) -> Dictionary:
 	var base: String = str(item["id"]).get_slice("~", 0)
 	var memo_key: String = "strewn:" + base
 	if not memo.has(memo_key):
@@ -91,6 +92,8 @@ static func strewn_slot(room: MapRoomView, spec: Dictionary, taken: Array[Vector
 		var pose: Array = poses[int(held[1])]
 		held[1] = int(held[1]) + 1
 		var p: Vector2 = pose[0]
+		if not on_sides.is_empty() and not on_sides[nearest_side(room, Vector3(p.x, 0.0, p.y))]:
+			continue
 		var slot: Dictionary = {"position": Vector3(p.x, 0.0, p.y), "yaw": float(pose[1]), "side": -1}
 		if PropSlots.usable(room, slot, spec, under):
 			return slot
@@ -130,20 +133,27 @@ static func strewn_on_holds(room: MapRoomView, sides: Array[Dictionary], spec: D
 
 static func strewn_to_wall(room: MapRoomView, sides: Array[Dictionary], spec: Dictionary, taken: Array[Vector3], item: Dictionary,
 		key: String, memo: Dictionary, keep: float, clearance: float) -> Dictionary:
-	var slot: Dictionary = strewn_slot(room, spec, taken, item, key, memo)
+	var on_sides: Array[bool] = []
+	for side: int in range(room.normals.size()):
+		on_sides.append(MapProps.walled_slot(room, {"side": side}))
+	var slot: Dictionary = strewn_slot(room, spec, taken, item, key, memo, on_sides)
 	while not slot.is_empty():
 		var walled: Dictionary = on_nearest_wall(room, slot, keep)
 		if not walled.is_empty() and MapProps.walled_slot(room, walled) and PropSlots.clear_of_opening(room, sides, walled, clearance) \
 				and PropSlots.usable(room, walled, spec, taken):
 			return walled
-		slot = strewn_slot(room, spec, taken, item, key, memo)
+		slot = strewn_slot(room, spec, taken, item, key, memo, on_sides)
 	return slot
 
-static func on_nearest_wall(room: MapRoomView, slot: Dictionary, keep: float = CaveRoomField.WALL_KEEP) -> Dictionary:
-	var at: Vector3 = slot["position"]
+static func nearest_side(room: MapRoomView, at: Vector3) -> int:
 	var side: int = 0
 	for i: int in range(room.normals.size()):
 		side = i if at.dot(room.normals[i]) > at.dot(room.normals[side]) else side
+	return side
+
+static func on_nearest_wall(room: MapRoomView, slot: Dictionary, keep: float = CaveRoomField.WALL_KEEP) -> Dictionary:
+	var at: Vector3 = slot["position"]
+	var side: int = nearest_side(room, at)
 	var normal: Vector3 = room.normals[side]
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var inset: float = PropSlots.ROUGH_INSET if room.cave else PropSlots.WALL_INSET
