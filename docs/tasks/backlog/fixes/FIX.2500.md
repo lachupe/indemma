@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "ABR caves"
 verification: {"test": "Water side passages retain their opening and swim movement without requesting visible treads, while ordinary stairs and slopes keep their geometry."}
 topic_plan: "self"
 fast_check: "Exercise underwater side passage, return direction, real stairs and slope controls"
 deep_check: "Verify swimming connections at 119150\u2013119152 and 17671\u201317674, preserving the upper stair to 119151"
+implementers: ["01a2cdfa-5f28-7241-b456-a11daeb1c7a7", "ABR caves"]
+stage: "in-progress"
+branch: "fix/abr-water-0101"
+worktree: "mume3d-abr-water"
+assignment: {"session": "01a2cdfa-5f28-7241-b456-a11daeb1c7a7", "name": "ABR caves", "machine": "archalpha", "worktree": "mume3d-abr-water", "branch": "fix/abr-water-0101", "started": "2026-12-31T23:23:00Z"}
 ---
 
 # FIX.2500 — Keep submerged cave passages free of stair geometry while retaining their openings
