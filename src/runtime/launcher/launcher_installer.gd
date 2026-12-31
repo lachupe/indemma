@@ -120,6 +120,7 @@ var _disk_active: int = 0
 ## nothing is switched; the run ends as `pending` (the files already fetched wait in .update/ for the Update click).
 ## The 2026-12-01 review, F7.
 var hold_back: bool = false
+var before_switch: Callable = Callable()
 ## The launcher's executable name: a lock counts only while a process of this name holds it (a test sets another).
 var launcher_name: String = OS.get_executable_path().get_file()
 ## Windows has no sync(1): there the files a switch moved are listed (UNPROVEN) and hashed once at the next start (F5).
@@ -277,9 +278,13 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 	if not result.refused.is_empty():
 		_say("nothing switched: the install stays as it was")
 		return result
+	var game: String = ""
+	if before_switch.is_valid():
+		game = await before_switch.call()
 	if hold_back:
 		return _held_back(plan, result)
-	var game: String = game_running()
+	if game.is_empty():
+		game = game_running()
 	if not game.is_empty():
 		result.refused.append(game)
 		_say(game)

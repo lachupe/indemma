@@ -104,10 +104,16 @@ func wake_some(until: int, at_once: bool = false) -> Array[String]:
 				continue
 			late = true
 			late_count += 1
+		if replaces(resting[id]) and resting[id].rung < RoomRung.PROPS and not at_once:
+			index += 1
+			continue
 		waking.remove_at(index)
 		wake(id)
 		woken.append(id)
 	return woken
+
+func replaces(view: MapRoomView) -> bool:
+	return resting.get(view.id) == view and view.id in waking and window.views.has(view.id) and not view.plan_pending
 
 func check_resting() -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
