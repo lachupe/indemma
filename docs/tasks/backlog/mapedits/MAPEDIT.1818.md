@@ -152,3 +152,7 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: the look at the baked world
 - source: <storage>/topics/lorien-1230/REVIEW-3.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Picture of the baked world, 2026-12-31
+
+21966 and 21959 from above and at eye level on 731735053e: NOT right. The stream turns now, but its banks have square corners, bare brown rectangles and bright green faceted patches that do not match the ground. (storage/topics/town-reports-1231/pics-main/lorien-bridge.png, gap-21959.png)
