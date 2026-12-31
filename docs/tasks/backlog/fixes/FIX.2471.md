@@ -61,3 +61,7 @@ Implemented: hedges, fences and railings of the lists above as rows in `data/ove
 Validation: the bake's own edge and side functions run in memory over the baked store, all 381 side records of the four Havens spaces compared before and after: 42 differ, all named above, no door and no opening changes, no new failure. The new test is red on the base layers (32 cases) and red without each of the 22 changed room rows. `test_havens_open_walls`, `test_havens_child_walls`, `test_specs_apply`, `test_hand_layers`, `test_hand_receipts`, `test_place_by_hand`, `test_side_compose`, `test_side_hand`, `test_side_kinds`, `test_closed_sides`, `test_town_returns`, `test_bake_inputs_contract` pass. `test_overlay_check` has one failure, the same as on the base.
 Next action: a review of the two commits after 8ce8fab81d, landing gate, then a bake and a walk through the capture rooms
 Blockers / unverified: not baked, no picture, landing gate not run; the review that says LAND read 8ce8fab81d
+
+## Note 2026-12-31
+
+The hedge list became fences and low railings on 2026-12-31 (the user: a fence, palisade or city wall; bushes may stand in front, never alone): 1624 S, 1635 N, 1640 N, 1666 S, 1683 W, 1694 S, 1716 E, 1717 N and 119419 N/S/W a low fence; 1677 W, 1760 N and 1775 W the low white railing.
