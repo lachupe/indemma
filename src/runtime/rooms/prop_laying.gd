@@ -65,7 +65,13 @@ static func advance(view: MapRoomView, map: MapCatalogue, layers: MapOverlay, un
 
 func run(until: int) -> bool:
 	while phase != Phase.DONE:
+		var probe_phase: String = Phase.keys()[phase]
+		var probe_kind: String = str((order[reached] if phase == Phase.ITEMS and reached < order.size() else (exact[reached] if phase == Phase.EXACT and reached < exact.size() else {})))
+		var probe_from: int = Time.get_ticks_usec()
 		_step(until)
+		var probe_took: float = (Time.get_ticks_usec() - probe_from) / 1000.0
+		if probe_took > 8.0:
+			print("STEP %s %s %.1f %s" % [room.id, probe_phase, probe_took, probe_kind.left(160)])
 		if phase != Phase.DONE and Time.get_ticks_usec() >= until:
 			return true
 	return false
