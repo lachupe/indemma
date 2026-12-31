@@ -88,3 +88,7 @@ Next action: land with perf/41-visibility
 ## Current work 2026-12-15
 
 The visibility and shadows work merged through `ecb8ad4fe7`. The measured cascade saving fell short of the target. Recheck shadow counts and near-view quality on both machines before choosing the next change.
+
+## Closing reason 2026-12-31
+
+In the game since ecb8ad4fe7 (two shadow cascades, LOD threshold per preset).
