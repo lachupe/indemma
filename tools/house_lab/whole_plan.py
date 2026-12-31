@@ -462,6 +462,8 @@ def outside(home: dict, members: list[Seen]) -> dict:
         made = laid(seen.room, form, body, front, ways, [], tall, OUTSIDE_WINDOW, touch, False)
         for row in broken_roof.shut({"placements": made.roof})["placements"] + [row for side in made.ground.values() for row in side if row["role"] != "interior"] + dark(made, form):
             row = {name: value for name, value in row.items() if name != "ground"}
+            if "/fill-" in row["key"]:
+                row.update(material=board_of(group(form, "wall")["material"]), colour=group(form, "wall")["colour"])
             rows.append({**row, "key": f"{seen.room}/{row['key']}", "origin": [round(row["origin"][0] + shift, 4), *row["origin"][1:]]})
     if len(leaves) > 1:
         raise NoPlan(f"{len(leaves)} leaves hang in the doorway of the home on the land; a doorway has one")
