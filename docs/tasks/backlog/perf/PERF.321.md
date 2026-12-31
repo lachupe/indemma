@@ -44,3 +44,7 @@ Headless on the rented machine, after PERF.102 (storage/topics/props-steps-1231/
 
 Next action: make the seat walk and the torch search able to stop and go on, then measure the rest again.
 Blockers / unverified: PERF.102 has to land first.
+
+## Note 2026-12-31
+
+The piece probe repeated on the same code (pieces-repeat.log): rooms 278 and 696 (137 and 180 ms before) and 102 (64) are gone or at 18 to 29 ms, so those were the machine's load. Slow in both runs, over 30 ms: 9268, 728, 2727, 71, 37818, 17648, 119449, 20, 112063, 118598, 416, 668, 72, 9247. Over 15 ms in both runs: 66 rooms.
