@@ -11,12 +11,13 @@ verification: {"scenario": "No slit over the lip into the rock"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell_overhead"
 deep_check: "every shell storey before and after, in memory"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/cave-shell-bake-1231"
 worktree: "mume3d-bf-2143"
 stage_note: "W4 cave shell"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-shell-bake-1231", "started": "2026-12-30T23:28:48Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "f9813b70cd", "verdict": "land", "check": ["test_cave_shell_overhead.py"], "remaining": "98606 (470) and 120948 (30) lost looks above unroofed caves, f2408_lip.py acceptance check, and ceiling corner gap remain open.", "source": "<storage>/topics/bugfixing-1230/review-323.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2443 — Over the opening from a cave into a hall the rock lip's head stops short of the cave's ceiling
@@ -72,3 +73,15 @@ A slit is seen: the cave's wall is left out along a way's opening at every heigh
 ## Note 2026-12-31
 
 31 Dec: PARTLY cured on fix/cave-shell-bake-1231 @ f9813b70cd (37400: lost looks 700 to 16; 120093: 1132 to 65). NOT cured: 98606 (470) and 120948 (30), which rise past the cave where no ceiling is drawn; the f2408_lip acceptance line and the ceiling's corner gap are not done. The commit carries a Fixes trailer: a landed mark on this ticket does not close it.
+
+## Independent review 2026-12-31 · f9813b70cd · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: f9813b70cd
+- verdict: land
+- check: test_cave_shell_overhead.py
+- remaining: 98606 (470) and 120948 (30) lost looks above unroofed caves, f2408_lip.py acceptance check, and ceiling corner gap remain open.
+- source: <storage>/topics/bugfixing-1230/review-323.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
