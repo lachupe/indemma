@@ -329,6 +329,19 @@ class WholeHouses(unittest.TestCase):
                 self.assertLessEqual(sum(row["part"] == "door_leaf" for row in drawn["placements"]), 1)
                 self.assertEqual([row["key"] for row in drawn["placements"] if row["part"] != "door_leaf" and LEAF.search(row["key"])], [])
 
+    def test_no_log_wall_shows_a_pier_of_bare_board(self):
+        piers = 0
+        for room, plan in self.plans.items():
+            rows = plan["miniature_ground"] + [row for part in plan.get("doors", ()) for row in part["ground"]]
+            logged = {row["key"].rsplit("/", 1)[0] for row in rows if row["part"] == "vale_log"}
+            if not logged or not plan.get("small"):
+                continue
+            found = [row for row in rows if row["part"] == "plain_end" and row["role"] == "interior" and row["size"][0] >= whole_plan.UPRIGHT_FROM and not row["key"].startswith("post/")]
+            piers += sum(row["size"][0] < 0.6 for row in found)
+            with self.subTest(room=room):
+                self.assertEqual([row["key"] for row in found if row["key"] not in logged], [])
+        self.assertGreater(piers, 0)
+
     def test_the_floor_ends_at_the_inner_face_of_every_wall(self):
         for room, plan in self.plans.items():
             for side, line in zip(whole_plan.Body._fields, plan["inside"], strict=True):

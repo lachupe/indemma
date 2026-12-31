@@ -28,6 +28,7 @@ POST_WIDE = float(P.COUNTRY_HOUSE.corner)
 APART = 0.32
 LOG_HIGH, LOG_THICK, LOG_LAP = 0.5, 0.56, 1.0
 LOG_BACK, LOG_BACK_INSIDE = 0.27, 0.33
+UPRIGHT_FROM, LOG_LEAST = 0.3, 0.45
 TIMBER, IRON = "timber", "rust_iron"
 FRONTS = {"along the door": lambda side: "x" if side in ("north", "south") else "z", "through the door": lambda side: "z" if side in ("north", "south") else "x"}
 
@@ -235,12 +236,14 @@ def board_of(material: str) -> str:
     return "plank" if material == "log" else material
 
 
-def logged(row: dict, side: str, within: bool) -> list[dict]:
+def logged(row: dict, side: str, within: bool, small: bool) -> list[dict]:
     """The logs of a stretch of wall lie with their backs in the board, their fronts where the board's face was."""
     foot, high = row["origin"][1] - row["size"][1] / 2, row["size"][1]
     count = max(1, round(high / LOG_HIGH))
     step = high / count
-    if row["size"][0] < 1.2 * step:
+    wide = row["size"][0]
+    short = wide < 1.2 * step
+    if short and not (small and row["part"] == "plain_end" and wide >= UPRIGHT_FROM):
         return [row]
     axis, sign, _ = SIDES[side]
     back = LOG_BACK_INSIDE if within else LOG_BACK
@@ -249,11 +252,12 @@ def logged(row: dict, side: str, within: bool) -> list[dict]:
     board = {**row, "origin": list(row["origin"]), "size": [*row["size"][:2], round(row["size"][2] - back, 4)]}
     board["origin"][at] = round(row["origin"][at] + into * back / 2, 4)
     made = [board]
-    for i in range(count):
-        origin = [row["origin"][0], round(foot + (i + 0.5) * step, 4), row["origin"][2]]
+    logs = [(row["origin"][1], max(wide, LOG_LEAST), high)] if short else [(foot + (i + 0.5) * step, wide, max(step * LOG_LAP, LOG_LEAST)) for i in range(count)]
+    for i, (up, long, tall) in enumerate(logs):
+        origin = [row["origin"][0], round(up, 4), row["origin"][2]]
         origin[at] = round(face + into * LOG_THICK / 2, 4)
         made.append({**row, "key": f"{row['key']}/log-{i}", "part": "vale_log", "shape": "anchor", "origin": origin,
-                     "size": [row["size"][0], round(max(step * LOG_LAP, 0.45), 4), LOG_THICK], "material": "home_log", "colour": "c8b08c"})
+                     "size": [round(long, 4), round(tall, 4), LOG_THICK], "material": "home_log", "colour": "c8b08c"})
     return made
 
 
@@ -313,7 +317,7 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
         within = row["role"] == "interior" or "/reveal-" in row["key"]
         skin = lining if within else wall
         skinned = skin["material"] == "log" and side not in touch and (row["part"] in ("wall", "wall_half", "plain_end") or "/reveal-" in row["key"]) and not row["key"].startswith("post/")
-        ground[side] += logged(row, side, within) if skinned else [row]
+        ground[side] += logged(row, side, within, "body" in form) if skinned else [row]
     for way in ways:
         if way.side not in touch:
             ground[way.side] += door_rows(form, way.side, way, body.line(way.side))
