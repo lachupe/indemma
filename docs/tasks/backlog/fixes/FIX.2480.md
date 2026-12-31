@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 requests: ["e53702553b8244253a13d4f31ac1dbec"]
+review: {"reviewer": "tower reviewer (fresh)", "model": "opus", "day": "2026-12-31", "sha": "93308c05d483", "verdict": "land", "check": ["lane_bend_smoke"], "remaining": "run lane_bend_smoke; look at the hatch of 17856 while moving", "source": "<storage>/topics/town-reports-1231/REVIEW-tower.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # FIX.2480 — Tower at the Gate 17856: the floor round the hatch flickers
@@ -50,3 +51,15 @@ Blockers / unverified: <explicit, or none>
 ## Request, the user in the game, 2026-12-31
 
 17856: "flickers real bad". Pictures: keep/finds/request-pictures/REQUEST_ID.webp for each request id above; camera and room context in keep/finds/remote/records.
+
+## Independent review 2026-12-31 · 93308c05d483 · tower reviewer (fresh)
+
+- reviewer: tower reviewer (fresh)
+- model: opus
+- day: 2026-12-31
+- sha: 93308c05d483
+- verdict: land
+- check: lane_bend_smoke
+- remaining: run lane_bend_smoke; look at the hatch of 17856 while moving
+- source: <storage>/topics/town-reports-1231/REVIEW-tower.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
