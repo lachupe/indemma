@@ -23,6 +23,7 @@ const OUTLINE: Array[Vector2] = [Vector2(-0.88, 0.2), Vector2(-1.0, 0.45), Vecto
 	Vector2(1.0, 0.45), Vector2(0.88, 0.2)]
 const RUN := 22
 const FOOT := Vector2(0.78, 0.28)
+const FOOT_SPRAYS := 6
 const STATION := 0.17
 const SPRAYS := 900
 const END_SPRAYS := 22
@@ -191,7 +192,7 @@ static func leaf_out(deck: Node3D, leaves: Growth, model: PackedScene, shape := 
 	var green := CaveKit.from_scene(model) if deck != null else null
 	var painted := green.surface_get_material(0) as StandardMaterial3D if green != null else null
 	if painted != null:
-		DrawReach.none(part(deck, "Leaves", leaves, MaterialLibrary.darkened(painted, LIGHTER), shape))
+		DrawReach.none(part(deck, "Leaves", leaves, Palette.shade(painted, LIGHTER, 1.0), shape))
 
 static func part(deck: Node3D, label: String, growth: Growth, material: Material, shape := Basis.IDENTITY) -> MeshInstance3D:
 	var mesh := ArrayMesh.new()
@@ -266,7 +267,7 @@ static func grow_foot(body: Growth, line: PackedVector3Array, half: PackedVector
 			for height: float in [0.0, FOOT.y]:
 				body.points.append(line[i] + half[i] * (FOOT.x * face_) + Vector3.UP * height)
 				body.normals.append(half[i].normalized() * face_)
-				body.colours.append(Color(SHADE))
+				body.colours.append(Color(SHADE).darkened(0.4 if height == 0.0 else 0.0))
 			if i > 0:
 				var now := first + i * 2
 				body.face(now - 2, now, now + 1)
@@ -276,8 +277,10 @@ static func grow_leaves(leaves: Growth, line: PackedVector3Array, half: PackedVe
 	var length := length_of(line)
 	for i: int in SPRAYS:
 		var distance := length * (i + 0.5) / SPRAYS
-		var share := lerpf(0.02, 0.98, fposmod(i * GOLDEN, 1.0))
-		var here := skin(along(line, half, distance), distance, share)
+		var spot := along(line, half, distance)
+		var here := skin(spot, distance, lerpf(0.02, 0.98, fposmod(i * GOLDEN, 1.0)))
+		if i % FOOT_SPRAYS == 0:
+			here = at_foot(spot, float(i % (2 * FOOT_SPRAYS)) / FOOT_SPRAYS * 2.0 - 1.0, fposmod(i * GOLDEN, 1.0))
 		var chance := fposmod(i * PLASTIC, 1.0)
 		var turn := (chance - 0.5) * lerpf(0.9, TAU, smoothstep(0.6, 0.95, here[1].y))
 		card(leaves, here[0], here[1], turn, SPRAY_SIZE * lerpf(0.85, 1.15, fposmod(i * PLASTIC * 7.0, 1.0)), SPRAY_AT[i % 4], SPRAY, SPRAY_LIFT)
@@ -285,13 +288,16 @@ static func grow_leaves(leaves: Growth, line: PackedVector3Array, half: PackedVe
 		var spot := along(line, half, length * end)
 		for i: int in END_SPRAYS:
 			var at := spot[0] + spot[1] * (0.75 * (fposmod(i * GOLDEN, 1.0) * 2.0 - 1.0))
-			at.y = lerpf(0.28, 0.95, (i + 0.5) / END_SPRAYS)
+			at.y = lerpf(0.2, 0.95, (i + 0.5) / END_SPRAYS)
 			card(leaves, at, spot[2] * (end * 2.0 - 1.0), fposmod(i * PLASTIC, 1.0) - 0.5, SPRAY_SIZE, SPRAY_AT[i % 4], SPRAY, SPRAY_LIFT)
 	for i: int in FLOWERS:
 		var spread := fposmod(i * GOLDEN, 1.0)
 		var distance := length * (spread if i % 3 > 0 else 1.0 - 0.18 * spread)
 		var here := skin(along(line, half, distance), distance, lerpf(0.18, 0.82, fposmod(i * PLASTIC, 1.0)))
 		card(leaves, here[0] + here[1] * 0.07, here[1], i * 2.4, FLOWER_SIZE, BLOSSOM_AT[i % 2], BLOSSOM, 0.0)
+
+static func at_foot(spot: Array[Vector3], side: float, share: float) -> Array[Vector3]:
+	return [spot[0] + spot[1] * (FOOT.x * side) + Vector3.UP * lerpf(0.2, 0.3, share), spot[1].normalized() * side]
 
 static func card(leaves: Growth, at: Vector3, normal: Vector3, turn: float, size: Vector2, corner: Vector2, extent: Vector2, lift: float) -> void:
 	var climb := Vector3.UP - normal * normal.y

@@ -79,8 +79,40 @@ func arch() -> void:
 		check(blocking == 0, "Nothing of the supports stands in the garden between the stair's head and its far edge: %d corners" % blocking)
 		check(absf(lowest + 4.6) < 0.01, "The supports stand on the garden's floor: %.2f" % lowest)
 		boxes_seated(deck, metres, stone, toward)
+		caps_whole(deck, metres, toward)
+		for i: int in GardenCrossing.post_bays(6.0):
+			for side: float in [-1.0, 1.0]:
+				var at := GardenCrossing.box_at(i, side, 6.0) * Vector3(toward, 1.0, toward)
+				planted(deck, metres, at + Vector3.UP * GardenCrossing.BOX.y * 0.5, GardenCrossing.BOX * 0.5, "box")
 		check(triangles_of(deck) <= 9000, "The arch stays within its triangles: %d" % triangles_of(deck))
 		deck.free()
+
+func planted(deck: Node3D, metres: Vector3, brim: Vector3, half: Vector3, label: String) -> void:
+	var soil := -INF
+	for point: Vector3 in points_of(deck, metres, ["Hedges"]):
+		if absf(point.x - brim.x) < half.x and absf(point.z - brim.z) < half.z and absf(point.y - brim.y) < 0.15:
+			soil = maxf(soil, point.y)
+	check(soil > brim.y - 0.06 and soil < brim.y - 0.015, "The soil lies below the rim of its %s: %.3f under it" % [label, brim.y - soil])
+	var inside := 0
+	var over := 0
+	for point: Vector3 in points_of(deck, metres, ["Leaves"]):
+		if absf(point.x - brim.x) < half.x and absf(point.z - brim.z) < half.z and absf(point.y - brim.y) < 0.3:
+			inside += int(point.y < brim.y)
+			over += int(point.y > brim.y + 0.04)
+	check(inside > 0 and over > 0, "and herbs grow out of it: %d corners in the %s, %d over it" % [inside, label, over])
+
+func caps_whole(deck: Node3D, metres: Vector3, toward: float) -> void:
+	var line := GardenCrossing.NARROW * 0.5 + GardenCrossing.EDGE * 0.5
+	var out := 0.0
+	var seen := 0
+	for point: Vector3 in points_of(deck, metres, [Bridge.Span.ROAD_NODE]):
+		for i: int in GardenCrossing.post_bays(6.0):
+			var x := GardenCrossing.post_at(i, 6.0)
+			var above := point.y - GardenCrossing.lift_at(x, 6.0) - GardenCrossing.COPING - GardenCrossing.RAIL
+			if absf(point.x * toward - x) < 0.05 and above > 0.03:
+				out = maxf(out, absf(absf(point.z) - line))
+				seen += 1
+	check(seen > 0 and out < 0.085, "Nothing stands out of the posts' caps: %.3f from their middle" % out)
 
 func boxes_seated(deck: Node3D, metres: Vector3, stone: Array[Array], toward: float) -> void:
 	var rail := GardenCrossing.NARROW * 0.5 + GardenCrossing.EDGE * 0.5
@@ -173,10 +205,10 @@ func pots() -> void:
 		var end := Bridge.LANDING * Bridge.UNIT
 		check(box.end.x < end - GardenCrossing.EDGE and box.position.x > end - 0.7, "before the rail at the landing's end: %.2f to %.2f" % [box.position.x, box.end.x])
 	check(points.size() > 0, "The landing has its pots")
-	var greens := 0
-	for point: Vector3 in points_of(deck, Bridge.METRES, ["Hedges"]):
-		greens += int(absf(absf(point.z) - Bridge.POT_ASIDE) < 0.2 and point.x > Bridge.LANDING * Bridge.UNIT - 0.55 and point.y > 0.3 and point.y < 0.4)
-	check(greens > 0, "and something grows in them")
+	for side: float in [-1.0, 1.0]:
+		var top := GardenCrossing.POT[-1]
+		var foot := Vector3(Bridge.LANDING * Bridge.UNIT - Bridge.POT_IN, top.y, Bridge.POT_ASIDE * side)
+		planted(deck, Bridge.METRES, foot, Vector3(top.x, 0.0, top.x), "pot")
 	deck.free()
 
 func curve() -> void:
@@ -200,6 +232,8 @@ func curve() -> void:
 			var brim := top_at(edge, at - Vector3.RIGHT * side * GardenCrossing.EDGE * 0.5, -0.5, 1.0)
 			check(absf(brim - GardenCrossing.COPING) < 0.005, "The curve has the arch's coping, no higher: %.3f" % brim)
 			check(top_at(edge, at - Vector3.RIGHT * side * (GardenCrossing.EDGE + 0.02), -0.5, 1.0) == -INF, "and no wider, at %.2f" % z)
+	var worn := (deck.get_node("Leaves") as MeshInstance3D).material_override as ShaderMaterial
+	check(worn != null and worn.shader == Palette.CUTOUT_SHADER, "A leaf is lit alike on both its faces")
 	check(triangles_of(deck) <= 11400, "The curve stays within its triangles: %d" % triangles_of(deck))
 	var walked := surfaces(deck, Bridge.METRES, ["Supports"])
 	for i: int in 30:

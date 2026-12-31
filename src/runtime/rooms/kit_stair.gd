@@ -215,6 +215,7 @@ static func has_tracery(kit: String, size: Vector2, up: bool) -> bool:
 
 const LIGHT_STONE := Vector2(0.223, 0.036)
 const JOINT := Vector2(93.5, 47.5) / 512.0
+const CAP := 0.17
 
 static func facet(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, uv: Vector2) -> void:
 	tool.set_normal((d - b).cross(c - a).normalized())
@@ -241,14 +242,17 @@ static func moulding(tool: SurfaceTool, path: Array[Vector3], radii: Array[float
 		previous = ring
 	facet(tool, previous[0], previous[1], previous[2], previous[3], uv)
 
-static func leaf_post(tool: SurfaceTool, root: Vector3, crown: Vector3) -> void:
+static func capped_post(tool: SurfaceTool, root: Vector3, crown: Vector3) -> void:
 	var neck := crown - Vector3.UP * 0.15
-	var tip := crown + Vector3.UP * 0.17
+	var tip := crown + Vector3.UP * CAP
 	moulding(tool, [root, root + Vector3.UP * 0.12, neck, crown, crown + Vector3.UP * 0.07, tip], [0.105, 0.087, 0.063, 0.11, 0.078, 0.006], LIGHT_STONE)
 	moulding(tool, [neck, neck + Vector3.UP * 0.055, neck + Vector3.UP * 0.09], [0.063, 0.105, 0.085], JOINT)
+
+static func leaf_post(tool: SurfaceTool, root: Vector3, crown: Vector3) -> void:
+	capped_post(tool, root, crown)
 	for sign_: float in [-1.0, 1.0]:
 		var out := Vector3.BACK * sign_
-		moulding(tool, [crown, crown + out * 0.108 + Vector3.UP * 0.05, tip - Vector3.UP * 0.02], [0.026, 0.021, 0.012], LIGHT_STONE)
+		moulding(tool, [crown, crown + out * 0.108 + Vector3.UP * 0.05, crown + Vector3.UP * (CAP - 0.02)], [0.026, 0.021, 0.012], LIGHT_STONE)
 
 static func leaf_panel(tool: SurfaceTool, a: Vector3, b: Vector3, depth: float, axis := Vector3.RIGHT) -> void:
 	var stem := (a + b) * 0.5

@@ -30,10 +30,15 @@ const BRACKET := 0.022
 const SEATED := 0.01
 const HERBS := 14
 const HERB_SIZE := Vector2(0.16, 0.2)
+const HERB_STAND := 0.045
+const HERB_LIFT := 0.9
 const BLOOMS := 4
 const BLOOM_SIZE := Vector2(0.12, 0.11)
 const POT: Array[Vector2] = [Vector2(0.115, 0.0), Vector2(0.16, 0.22), Vector2(0.18, 0.24), Vector2(0.18, 0.3)]
 const POT_SIDES := 8
+const LIP := 0.018
+const SUNK := 0.035
+const EARTH := "3d2f22"
 const POT_HERBS := 9
 const POT_BLOOMS := 5
 const METRES := "metres"
@@ -252,7 +257,7 @@ static func rail(tool: SurfaceTool, feet: Array[Vector3], axis: Vector3, posted_
 		if i > 0:
 			KitStair.leaf_panel(tool, crowns[i - 1], crowns[i], RAIL, axis)
 		if i == feet.size() - 1 and posted_end or i < feet.size() - 1 and i % BAY == 0:
-			KitStair.leaf_post(tool, feet[i] - Vector3.UP * 0.02, crowns[i])
+			KitStair.capped_post(tool, feet[i] - Vector3.UP * 0.02, crowns[i])
 
 static func returns(tool: SurfaceTool, at: float, inner: float, outer: float) -> void:
 	for side: float in [-1.0, 1.0]:
@@ -310,14 +315,14 @@ static func coping(at: Vector3, across: Vector3, low: float, high: float) -> Pac
 	return PackedVector3Array([at - out + Vector3.UP * low, at + out + Vector3.UP * low, at + out + Vector3.UP * (high - bevel),
 		at + out - across * bevel + Vector3.UP * high, at - out + across * bevel + Vector3.UP * high, at - out + Vector3.UP * (high - bevel)])
 
-static func loft(tool: SurfaceTool, rings: Array[PackedVector3Array]) -> void:
+static func loft(tool: SurfaceTool, rings: Array[PackedVector3Array], caps := 2) -> void:
 	for i: int in rings.size() - 1:
 		var middle := (centre_of(rings[i]) + centre_of(rings[i + 1])) * 0.5
 		for k: int in rings[i].size():
 			var next := (k + 1) % rings[i].size()
 			var corners: Array[Vector3] = [rings[i][k], rings[i][next], rings[i + 1][next], rings[i + 1][k]]
 			face(tool, corners, (corners[0] + corners[1] + corners[2] + corners[3]) * 0.25 - middle)
-	for end: int in 2:
+	for end: int in caps:
 		var ring := rings[-end]
 		var out := centre_of(ring) - centre_of(rings[1] if end == 0 else rings[-2])
 		for k: int in range(1, ring.size() - 1):
@@ -344,67 +349,66 @@ static func face(tool: SurfaceTool, corners: Array[Vector3], toward: Vector3) ->
 		tool.set_normal(normal)
 		tool.add_vertex(corners[index])
 
+static func planter(clay: SurfaceTool, body: Bridge.Growth, rings: Array[PackedVector3Array], inside: PackedVector3Array) -> Vector3:
+	loft(clay, rings, 1)
+	var brim := rings[-1]
+	var middle := centre_of(brim) - Vector3.UP * SUNK
+	var soil := body.points.size()
+	for k: int in brim.size():
+		var next := (k + 1) % brim.size()
+		var low := inside[k] - Vector3.UP * SUNK
+		var low_next := inside[next] - Vector3.UP * SUNK
+		face(clay, [brim[k], brim[next], inside[next], inside[k]], Vector3.UP)
+		face(clay, [inside[k], inside[next], low_next, low], middle - low)
+		body.points.append(low)
+		body.normals.append(Vector3.UP)
+		body.colours.append(Color(EARTH).darkened(0.35))
+	body.points.append(middle + Vector3.UP * SEATED)
+	body.normals.append(Vector3.UP)
+	body.colours.append(Color(EARTH))
+	for k: int in brim.size():
+		body.face(soil + brim.size(), soil + k, soil + (k + 1) % brim.size())
+	return middle
+
 static func flower_box(clay: SurfaceTool, body: Bridge.Growth, leaves: Bridge.Growth, at: Vector3, along: Vector3, lot: int) -> void:
 	var across := along.cross(Vector3.UP)
-	var ends: Array[PackedVector3Array] = []
-	for end: float in [-1.0, 1.0]:
-		var centre := at + along * (BOX.x * 0.5 * end)
-		var foot := across * (BOX.z * 0.4)
-		var brim := across * (BOX.z * 0.5)
-		ends.append(PackedVector3Array([centre - foot - Vector3.UP * BOX.y * 0.5, centre + foot - Vector3.UP * BOX.y * 0.5,
-			centre + brim + Vector3.UP * BOX.y * 0.5, centre - brim + Vector3.UP * BOX.y * 0.5]))
-	loft(clay, ends)
-	var top := at + Vector3.UP * (BOX.y * 0.5 - 0.01)
-	var first := body.points.size()
-	for end: float in [-1.0, 1.0]:
-		for arc: Vector2 in [Vector2(-0.95, 0.0), Vector2(-0.6, 0.06), Vector2(0.0, 0.09), Vector2(0.6, 0.06), Vector2(0.95, 0.0)]:
-			body.points.append(top + along * (BOX.x * (0.48 - arc.y) * end) + across * (BOX.z * 0.5 * arc.x) + Vector3.UP * arc.y)
-			body.normals.append((Vector3.UP + across * arc.x * 0.7).normalized())
-			body.colours.append(Color(Bridge.SHADE).lerp(Color(Bridge.SUNLIT), arc.y / 0.12))
-	for k: int in 4:
-		body.face(first + k, first + k + 1, first + k + 5)
-		body.face(first + k + 1, first + k + 6, first + k + 5)
-	for end: int in 2:
-		for k: int in range(1, 4):
-			body.face(first + end * 5, first + end * 5 + k, first + end * 5 + k + 1)
+	var half := BOX * 0.5
+	var foot := oblong(at - Vector3.UP * half.y, along * half.x, across * (half.z * 0.8))
+	var brim := oblong(at + Vector3.UP * half.y, along * half.x, across * half.z)
+	var inside := oblong(at + Vector3.UP * half.y, along * (half.x - LIP), across * (half.z - LIP))
+	var top := planter(clay, body, [foot, brim], inside)
 	for i: int in HERBS + BLOOMS:
 		var bloom := i >= HERBS
 		var spread := fposmod((i + lot * 5) * Bridge.GOLDEN, 1.0) - 0.5
 		var chance := fposmod((i + lot * 3) * Bridge.PLASTIC, 1.0) * 2.0 - 1.0
 		var normal := (Vector3.UP * 0.8 + across * chance + along * spread * 0.5).normalized()
-		var spot := top + along * (BOX.x * 0.9 * spread) + across * (BOX.z * 0.42 * chance) + Vector3.UP * (0.08 * (1.0 - absf(chance)))
+		var spot := top + along * (BOX.x * 0.86 * spread) + across * (BOX.z * 0.36 * chance) + Vector3.UP * (HERB_STAND + 0.02 * (1.0 - absf(chance)))
 		if bloom:
 			Bridge.card(leaves, spot + normal * 0.09, normal, i * 2.4, BLOOM_SIZE, Bridge.BLOSSOM_AT[i % 2], Bridge.BLOSSOM, 0.0)
 		else:
-			Bridge.card(leaves, spot, normal, i * 1.7, HERB_SIZE, Bridge.SPRAY_AT[i % 4], Bridge.SPRAY, 0.5)
+			Bridge.card(leaves, spot, normal, i * 1.7, HERB_SIZE, Bridge.SPRAY_AT[i % 4], Bridge.SPRAY, HERB_LIFT)
+
+static func oblong(at: Vector3, along: Vector3, across: Vector3) -> PackedVector3Array:
+	return PackedVector3Array([at - along - across, at + along - across, at + along + across, at - along + across])
+
+static func round_at(at: Vector3, radius: float) -> PackedVector3Array:
+	var ring := PackedVector3Array()
+	for k: int in POT_SIDES:
+		ring.append(at + Vector3.RIGHT.rotated(Vector3.UP, TAU * k / POT_SIDES) * radius)
+	return ring
 
 static func pot(clay: SurfaceTool, body: Bridge.Growth, leaves: Bridge.Growth, foot: Vector3, lot: int) -> void:
 	var rings: Array[PackedVector3Array] = []
 	for shape: Vector2 in POT:
-		var ring := PackedVector3Array()
-		for k: int in POT_SIDES:
-			ring.append(foot + Vector3(shape.x, shape.y, 0.0).rotated(Vector3.UP, TAU * k / POT_SIDES))
-		rings.append(ring)
-	loft(clay, rings)
+		rings.append(round_at(foot + Vector3.UP * shape.y, shape.x))
 	var brim := POT[-1]
-	var top := foot + Vector3.UP * brim.y
-	var first := body.points.size()
-	body.points.append(top + Vector3.UP * 0.07)
-	body.normals.append(Vector3.UP)
-	body.colours.append(Color(Bridge.SUNLIT))
-	for k: int in POT_SIDES:
-		var out := Vector3.RIGHT.rotated(Vector3.UP, TAU * k / POT_SIDES)
-		body.points.append(top + out * brim.x * 0.95 + Vector3.UP * SEATED)
-		body.normals.append((Vector3.UP + out).normalized())
-		body.colours.append(Color(Bridge.SHADE))
-	for k: int in POT_SIDES:
-		body.face(first, first + 1 + k, first + 1 + (k + 1) % POT_SIDES)
+	var top := planter(clay, body, rings, round_at(foot + Vector3.UP * brim.y, brim.x - LIP))
 	for i: int in POT_HERBS + POT_BLOOMS:
 		var reach := sqrt(fposmod((i + lot) * Bridge.PLASTIC, 1.0))
 		var out := Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + lot) * Bridge.GOLDEN)
 		var normal := (Vector3.UP * 0.8 + out * reach).normalized()
-		var spot := top + out * (brim.x * 0.8 * reach) + Vector3.UP * (0.07 * (1.0 - reach))
+		var spot := top + out * (brim.x * 0.8 * reach) + Vector3.UP * (HERB_STAND + 0.02 * (1.0 - reach))
 		if i < POT_HERBS:
-			Bridge.card(leaves, spot, normal, i * 1.7, HERB_SIZE, Bridge.SPRAY_AT[i % 4], Bridge.SPRAY, 0.5)
+			Bridge.card(leaves, spot, normal, i * 1.7, HERB_SIZE, Bridge.SPRAY_AT[i % 4], Bridge.SPRAY, HERB_LIFT)
 		else:
 			Bridge.card(leaves, spot + normal * 0.1, normal, i * 2.4, BLOOM_SIZE, Bridge.BLOSSOM_AT[i % 2], Bridge.BLOSSOM, 0.0)
