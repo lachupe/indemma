@@ -13,13 +13,13 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "25ef9db198ff", "verdict": "land", "check": ["test_model_water.py", "model_water_smoke"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 stage: "handed-over"
 branch: "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617"
 worktree: "mume3d-me-rvfront"
 stage_note: "ready for coordinator; one joined bake branch"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-rvfront", "branch": "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617", "started": "2026-12-31T03:34:02Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
+review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "59f97f25d20f", "verdict": "land", "check": ["elven_roof_smoke", "test_model_water.py", "model_water_smoke"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1817 — no watre in the fountain
@@ -149,6 +149,18 @@ Outcome / batch / undo / visual acceptance: pending.
 - sha: 25ef9db198ff
 - verdict: land
 - check: test_model_water.py, model_water_smoke
+- remaining: the look at the baked world
+- source: <storage>/topics/lorien-1230/REVIEW-3.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Independent review 2026-12-31 · 59f97f25d20f · independent reviewer of the Lorien branches
+
+- reviewer: independent reviewer of the Lorien branches
+- model: opus
+- day: 2026-12-31
+- sha: 59f97f25d20f
+- verdict: land
+- check: elven_roof_smoke, test_model_water.py, model_water_smoke
 - remaining: the look at the baked world
 - source: <storage>/topics/lorien-1230/REVIEW-3.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
