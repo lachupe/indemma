@@ -22389,6 +22389,26 @@
    "state": "settled"
   },
   {
+   "id": "prop.called",
+   "sees": "what the label under the mouse calls a prop whose own model shows something other than its kind (a mosaic laid as a rug, an oil pot set as a workbench); every other prop is named by its kind",
+   "stage": "game runtime",
+   "owner": "data/props/imported_pieces.json",
+   "record": "pieces.called, read from the first piece laid; the words the room's own text uses, first letter a capital",
+   "readers": [
+    "src/runtime/rooms/map_props.gd:dress",
+    "src/runtime/rooms/prop_tooltip.gd:describe"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_prop_called.py",
+    "tests/prop_tooltip_pointer_smoke.gd"
+   ],
+   "drawn_check": "tests/prop_tooltip_pointer_smoke.gd check_called() (a prop dressed with a named piece says that name, another says its kind)",
+   "ticket": "FIX.2476",
+   "state": "settled"
+  },
+  {
    "id": "prop.painted_light",
    "sees": "whether a model carries a flame or glow painted into it, so that it never stands for an unlit thing: declared on the model's record (painted_light), asked of every model of a lit kind",
    "stage": "game runtime",
