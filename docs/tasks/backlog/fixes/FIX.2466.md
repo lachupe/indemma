@@ -7,10 +7,10 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 track: "Bugfixing"
-verification: {"scenario": "no land face outside a cave drawn pure black by the sun normal"}
+verification: {"scenario": "11781 west shows no pure black land face in daylight"}
 topic_plan: "self"
-fast_check: "terrain_smoke"
-deep_check: "11781 west picture"
+fast_check: "picture of 11781 west"
+deep_check: "quick_gate --landing"
 ---
 
 # FIX.2466 — The land has 8082 dry slots one point wide and 1.5 deep or more, their walls drawn black where they turn from the sun
