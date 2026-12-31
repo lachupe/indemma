@@ -5,12 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "Observed outcome"}
 topic_plan: "self"
 fast_check: "ceiling_halls_smoke"
 deep_check: "shape count over all rooms"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/cave-shell-c-1231"
+worktree: "mume3d-bf-2143"
+stage_note: "worker D4: cure on the branch, tests on the rented machine"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-shell-c-1231", "started": "2026-12-31T09:06:49Z"}
 ---
 
 # FIX.2424 — A room read into a great hall keeps the hall's height though another room stands over it: its vault can be cut away as in 51 of Dum Khazdul
