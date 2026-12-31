@@ -2500,6 +2500,29 @@
    "state": "settled"
   },
   {
+   "id": "side.rock_side",
+   "sees": "who draws a side between a cave room and a built room of the same frame where the cave's face wears a kit of hewn stone (a face of bare rock the game draws as the cave's already): the cave's rock draws the cave's side, whole and closed round the way's arch; the built room keeps its own wall, arch, gate and lining and the corner posts; an arch of hewn rock there gives way to the gate of the built room's kit, on the way's row too. A gate a hand states stays",
+   "stage": "7s side pieces",
+   "owner": "bake/side_pieces/rock_sides.py:settle",
+   "record": "data/world/edges.json.gz (`rock_face`)",
+   "readers": [
+    "bake/edge_land/answered_sides.py",
+    "bake/side_pieces/side_kits.py:record",
+    "bake/side_pieces/side_kits.py:lay_posts",
+    "bake/side_pieces/side_pieces.py:face_walls",
+    "bake/ways/way_records.py:take_gate",
+    "bake/cave_shell/mesh.py:jambs"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_rock_sides.py"
+   ],
+   "drawn_check": "tests/side_one_drawer_smoke.gd",
+   "ticket": "FIX.2246",
+   "state": "settled"
+  },
+  {
    "id": "gem.floor_ground",
    "sees": "the ground under a model standing on a room's own floor (a `socket: floor` gem): in a room the cave shell draws, the shell's ground lies level at the room's floor over the model's footprint (its bed box, socket_bed.bed_half()) and WAY_APRON round it, as under a way up or down, so the model (its bottom at the room's floor, GemStand.stand_floor()) never sinks under the rough floor (MAPEDIT.1434/1436: the grave panels of the crypt 5610, 0.15 thick, under ground 0.67 over their base)",
    "stage": "cave shell",

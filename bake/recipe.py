@@ -253,7 +253,7 @@ RELEASE_STEPS = {
                writes=tuple(("store", baked_layout.kind_of(kind, baked_layout.LAND)) for kind in baked_layout.KINDS)
                + tuple(("store", kind) for kind in way_pieces.KINDS + (way_pieces.READS, code_ran.kind_of(way_pieces.BY)))),
     "7": Code(sources=PLACEMENT + (found_layer.REL,), entry="bake.edge_land.answered_sides", data=(split_way.ROOF_WALKS,),
-              reads=EDGE_LAND_READS + ROOM_IDS + tuple(("store", kind) for kind in side_ground.KINDS + answered_sides.RETIRED),
+              reads=EDGE_LAND_READS + ROOM_IDS + tuple(("store", kind) for kind in ("shell_room", "shell_frame", "room_fact") + side_ground.KINDS + answered_sides.RETIRED),
               writes=TAIL_FILES["7"] + (WORLD_EDGES,) + tuple(("store", kind) for kind in answered_sides.RETIRED)),
     "7p": Code(sources=MAP, rows=("paint",), entry="bake.paint.paint_stage",
                reads=world_files(("surface_mask.bin", "heights.json", "height_fine.bin")) + (WORLD_META, WORLD_SURFACE)

@@ -482,6 +482,9 @@ def record(world, e):
     given = {k: e["kit_" + k] for k in ("a", "b") if e.get("kit_" + k) and (k == "a" or e.get("b"))}
     if not given:
         raise ValueError("kit edge %s has no kit facts on either face (KitFace.of()): the edge bake owns them" % e.get("key"))
+    roofed = len(given) == 2 and all(f.get("roofed") for f in given.values())
+    rock = e.get("rock_face") if len(given) == 2 else None
+    given = {k: f for k, f in given.items() if k != rock}
     faces = {}
     for k, f in given.items():
         kit = ruined_of(world, (e.get("owned_by") or {}).get("room") or e.get(k), str(f.get("face_kit", f.get("kit", "")) or ""),
@@ -508,22 +511,29 @@ def record(world, e):
     for k, o in (("b", "a"), ("a", "b")):
         if k not in faces and o in faces:
             outside = e.get("outside_kit") if o == "a" and "outside_kit" in e else (wall_kits.outer_kit(faces[o]["kit"]) or wall_kits.outside_kit(faces[o]["kit"]))
-            faces[k] = outer_face(faces[o], outside, bool(e.get("outside_bare")) if o == "a" else False)
+            faces[k] = outer_face(faces[o], outside, bool(e.get("outside_bare")) if o == "a" else False) if k != rock else rock_face(faces[o], e["kit_" + k])
     deep = round(FACE_DEPTH * 2.2, 2)
     room = world["rooms"].get(e["a"], {})
-    front = any((TABLE.get(f["kit"]) or {}).get("front") for f in faces.values()) and not (len(given) == 2 and all(f.get("roofed") for f in given.values()))
+    front = any((TABLE.get(f["kit"]) or {}).get("front") for f in faces.values()) and not roofed
     shut = airless(world, e, faces)
     return {"blocker": KIT, "family": owner_family(e, given), "by": "kit", "closing": True, "land": False, "plate": False, "fallback": False, "low": min(lows) if lows else 0.0,
             "hewn": any(f.get("hewn") for f in given.values()), "faces": faces, "post": str(e.get("side_kit") or ""), "storey": room.get("z", 0),
             "run": None, "i": 0, "at": [0.0, sc.CELL], "forward": True, "secondary": [],
             "depth": {"total": deep, "a": deep / 2.0, "b": deep / 2.0, "beyond": 0.0}, "seed": sc.seed_of(e["key"], KIT),
-            **({"front": True} if front else {}), **({"blind": dict(e["blind"])} if e.get("blind") else {}), **({"airless": shut} if shut else {})}
+            **({"front": True} if front else {}), **({"blind": dict(e["blind"])} if e.get("blind") else {}), **({"airless": shut} if shut else {}), **({"rock_side": True} if rock else {})}
 
 
 def outer_face(face, outside, bare):
     return {"look": [face["look"][0], face["look"][1], "" if outside else face["look"][2], [1.0, 1.0, 1.0]], "built": False, "kit": str(outside or ""),
             "bare": bare, "outer": True, "under_rock": face["under_rock"], "walls": face["walls"], "family": face["family"], "pack": face["pack"],
             "rock_behind": bool(face["under_rock"])}
+
+
+def rock_face(face, cave):
+    """The face of a side the cave's own rock draws (rock_sides.py): no kit of its own, whatever wall the room across, whose face is `face`, keeps. Of the `cave`
+    room's own face it has whether a floor of its stands there (stands_on(): the built wall keeps its courses, so its arch never stands without wall round it) and
+    `inner` (side_one_wall.two_insides(): a hand's gate of another kit may stand there)."""
+    return dict(outer_face(face, "", False), rock_behind=True, built=bool(cave.get("built")), **({"inner": True} if cave.get("inner") else {}))
 
 
 def kitted(e, rooms):
@@ -1590,6 +1600,13 @@ def meet_runs(sides, geos, pieces):
     return closed
 
 
+def corner_end(ends, sides):
+    """The end (kit, side, u) whose post stands at a corner of the sides `ends`: the first, or, where that one is of hewn stone, the first of a side the cave's
+    rock draws beside a built room's wall (rock_sides.py), whose wall alone is seen there."""
+    first = min(ends)
+    return min([end for end in ends if sides[end[1]].get("rock_side")] or [first]) if wall_kits.row(first[0]).get("stone") == "hewn" else first
+
+
 def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, scales=None, given=None):
     scales = scales or {}
     below = {}
@@ -1611,7 +1628,7 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
             x, y = g.xy(u, 0.0)
             corners.setdefault((round(x * 2.0) / 2.0, round(y * 2.0) / 2.0, rec.get("storey", 0)), []).append((rec["post"], key, u))
     for corner in sorted(corners):
-        kit, key, u = min(corners[corner])
+        kit, key, u = corner_end(corners[corner], sides)
         g, rec, row, stands = geos[key], sides[key], TABLE[kit], ground.of(key)
         varied = (row.get("variants") or {}).get("corner") or []
         file = wall_kits.kit_file(varied[sc.seed_of("corner", *corner) % len(varied)] if varied else row["files"]["corner"])
