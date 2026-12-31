@@ -1,15 +1,16 @@
 ---
 id: "BAKE.137"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: ["FEAT.710"]
 owner: "unassigned"
 verification: {}
 landed: "16f3463eff28 2026-12-31"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 name the builder with ticket_review.py attribute BAKE.137 --session=ID"
+implementers: ["ff77d8ed-d1ad-58d4-92e5-1f90847e2494"]
+review: {"reviewer": "fresh-reviewer-1231", "model": "Claude Opus", "day": "2026-12-31", "sha": "77c3b058b2", "verdict": "land", "check": ["test_preflight.py", "test_preflight_sides.py", "test_bake_folders.py", "test_bake_rules_page.py"], "source": "<storage>/bake-improve-1230/review/VERDICT-FINAL-1231.md", "landed": "16f3463eff28 2026-12-31", "topic": {}, "recorded_by": "ff77d8ed-d1ad-58d4-92e5-1f90847e2494"}
+closed: "2026-12-31"
 ---
 
 # BAKE.137 — The preflight runs this tree's bake checks on the shipped world
@@ -49,3 +50,14 @@ Blockers / unverified: none
 ## Audit 2026-12-30
 
 Not built in the batch: it needs a part in tools/preflight.sh and tools/land_package.sh, which BAKE.239 changes. Build on top of that branch.
+
+## Independent review 2026-12-31 · 77c3b058b2 · fresh-reviewer-1231
+
+- reviewer: fresh-reviewer-1231
+- model: Claude Opus
+- day: 2026-12-31
+- sha: 77c3b058b2
+- verdict: land
+- check: test_preflight.py, test_preflight_sides.py, test_bake_folders.py, test_bake_rules_page.py
+- source: <storage>/bake-improve-1230/review/VERDICT-FINAL-1231.md
+- recorded_by: ff77d8ed-d1ad-58d4-92e5-1f90847e2494
