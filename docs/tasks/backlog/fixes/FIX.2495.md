@@ -10,38 +10,31 @@ verification: {}
 ---
 
 # FIX.2495 — Cave roofs over water omit named stalactites, including the pair at Dol Guldur
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Study finding, 31 December 2026. User request “Do a full scale study on the Dol guldur caves. Study, lore, API study.” No implementation request or package change implied.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The cave generator returns no planned ceiling formations in water rooms, even with explicit stalactites. Preserve swimming, hidden ways and clearance. Keep the larger lake section proposal separate. Related to FEAT.753 (cave detail), FEAT.925 (sizes), FIX.1123 (wrong floor props). ADRs 0091 and 0120 apply.
+
+Formation choice is in bake/cave_shell/formations.py plan_room. The room wet flag is from frame_rule.WET_TERRAINS. tools/facts.py who lists the module as a reader of shell.surface and cave.pit. Check registration before any new writer.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Give explicitly described hanging stone a ceiling seat where supported and clear. Respect the pair in 115884, no generic floor substitute. Preserve existing dry cave behaviour and plain water without named growth.
+- Keep the wet bed, water surface, all exits, climbing lanes and concealed routes intact. Test clearance from the player surface, including high water, and keep the roof cut clean. Distinguish submerged rooms and report insufficient clearance.
+- No per-room code exceptions. Keep the number and shape of named landmarks distinct from general scatter.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Extend tests/test_cave_shell.py with synthetic wet, dry, low and concealed cases. Compare formation tiles, room clearance and reverse views in the next appropriate shared bake after review.
+
+Capture rooms: 115884 115877 115873 115893
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+13 of 250 wet shell rooms in the 30 December sizing census name stalactites by growth_of_text. Seven in Dol Guldur. All four water cells of its first lake have zero packed cave formations on the inspected baseline. 115893 names columns and must not gain generic ceiling spikes. See private knowledge proposals/dol-guldur-2026-12-31/survey.md.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+31 December 2026 UTC. Open finding only. No game files changed. Next check wet ceiling eligibility with the shared cave owner. A bake code change would require a future bake. No change to a running package.
