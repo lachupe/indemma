@@ -23,7 +23,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "blender")]
 import fort_outsides as forts
 from fort_outsides import GREY, HEXA, Drum, Flat, Fort, Hole, times
 
-from tools.house_lab.stone_sheet import CELL, SIDE, cell_of
+from tools.house_lab.stone_sheet import CELL, SIDE, tone_cell
 
 SCALE = 14.6155
 LOW, HIGH = (-0.47876, 0.0, -0.44165), (0.478271, 0.591796, 0.439697)
@@ -145,8 +145,6 @@ def west_wall(part, iron):
     part.faced = True
     forts.band(part, frame, EAVE - 0.3, 0.16, 0.12, 0.8, top=top)
     forts.band(part, frame, EAVE - 0.14, 0.24, 0.24, 0.9, top=top)
-    part.faced = False
-    part.faced = True
     for y in (2.4, 2.8, 3.2):
         for s0, s1 in split(2.75, 6.2, 0.6):
             if y + 0.36 > min(top(s0), top(s1)) - 0.25 and rng.random() < 0.8:
@@ -399,7 +397,7 @@ def painted(part, turned):
         room = CELL * 0.95
         fit = min(1.0, room / max(*size, 0.01))
         slide = [CELL * 0.025 + rng.uniform(0.0, max(0.0, room - s * fit)) for s in size]
-        cell = cell_of(tone)
+        cell = tone_cell(tone)
         corner, start = (cell % SIDE, cell // SIDE), len(spots)
         for point, f in zip(points, flat, strict=True):
             spots.append(turned(point))

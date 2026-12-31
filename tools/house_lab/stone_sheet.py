@@ -20,7 +20,7 @@ TONES = (
 ASHLAR = (0.86, 0.82, 0.74)
 
 
-def cell_of(tone):
+def tone_cell(tone):
     return min(range(len(TONES)), key=lambda i: sum((a - b) ** 2 for a, b in zip(TONES[i], tone, strict=True)))
 
 

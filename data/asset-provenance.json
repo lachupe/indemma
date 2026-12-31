@@ -33936,6 +33936,23 @@
 			]
 		},
 		{
+			"id": "ruined-temple-last-bridge",
+			"name": "Ruined temple by the Last Bridge (5704, 5705, 103154)",
+			"author": "modelled by the project with tools/blender/ruined_temple.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/props/meshy-mapedits/East_Priest_Temple.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-31",
+			"notes": [
+				"Its two pictures are one stone sheet (colour, normal) made from the scans of assets/house_materials. Remake: python3 tools/house_lab/stone_sheet.py --out SHEET, then \"$BLENDER\" -b --factory-startup -P tools/blender/ruined_temple.py -- --sheet SHEET --out FILE.glb"
+			]
+		},
+		{
 			"id": "house-parts-fort-ettenmoors-gate",
 			"name": "Ettenmoors wooden stockade gatehouse and watchtower (7574)",
 			"author": "modelled by the project with tools/blender/fort_outsides.py",
