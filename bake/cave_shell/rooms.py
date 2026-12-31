@@ -355,6 +355,8 @@ class Place:
     pits: list = field(default_factory=list)
     drawn: set = field(default_factory=set)
     hidden_landings: list = field(default_factory=list)
+    open_faces: list = field(default_factory=list)
+    under_open: list = field(default_factory=list)
 
     def open_over(self, storey):
         """The rectangles (x0, y0, x1, y1, in units) where a void on `storey` or above it opens the column down through `storey`: down to the
@@ -1062,6 +1064,8 @@ def load_from(inputs) -> Place:
     place.domes = space.domes_of(rooms, place.links, pilot.get("domes", {}))
     hill = hillside_spec.Hillside(inputs["hill"]) if inputs.get("hill") else None
     place.isles = isles.isles_of(rooms, names, place.links, pilot.get("isles", {}), hill)
+    place.open_faces = isles.opened(rooms, pilot)
+    place.under_open = isles.under_open(rooms, pilot)
     isles.stand_in(place)
     spot_ways(place, records, hidden, index)
     isles.unframed(place)

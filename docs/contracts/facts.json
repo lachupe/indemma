@@ -2677,17 +2677,39 @@
   },
   {
    "id": "cave.open_sides",
-   "sees": "no kit wall or post stands on a side of a room a storey over a great hall where one of the hall's raised openings or the stair bay's open top runs along it: the cavern is seen there, and the side stays closed to walking",
+   "sees": "no kit wall or post and no stone under a graded vault stands on a side of a room a storey over a great hall where one of the hall's raised openings or the stair bay's open top runs along it: the cavern is seen there, and the side stays closed to walking",
    "stage": "cave shell",
    "owner": "bake/cave_shell/isles.py:opened",
    "record": "the shell_frame pieces' open (data/world/cave_shell.bin)",
    "readers": [
     "bake/cave_shell/shell_members.py:members",
-    "bake/side_pieces/side_frames.py:stood_open"
+    "bake/side_pieces/side_frames.py:stood_open",
+    "src/shared/map/tile_store.gd:opens_into",
+    "src/runtime/rooms/graded_hall.gd:measure"
    ],
    "mirrors": [],
    "forbid": [],
-   "drawn_check": "tests/test_cave_isles.py (the faces beside a raised opening are named from the openings rows, the kit's pieces leave them and they stay closed)",
+   "drawn_check": "tests/test_cave_isles.py (the faces beside a raised opening are named from the openings rows, the kit's pieces leave them and they stay closed); tests/graded_hall_smoke.gd (an open side has no stone of its own)",
+   "ticket": "FEAT.912",
+   "state": "settled"
+  },
+  {
+   "id": "cave.under_open",
+   "sees": "the room at the back of a recess of a great hall that is open to the storey above has no ceiling of its own: the hall's rock is over it",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/isles.py:under_open",
+   "record": "the shell_frame pieces' under_open (data/world/cave_shell.bin)",
+   "readers": [
+    "bake/cave_shell/step.py:frame_prep",
+    "src/shared/map/tile_store.gd:stands_under_open",
+    "src/shared/map/storey_read.gd:open_overhead"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_isles.py"
+   ],
+   "drawn_check": "tests/tile_store_smoke.gd (a room under a recess that is open above has no ceiling of its own)",
    "ticket": "FEAT.912",
    "state": "settled"
   },

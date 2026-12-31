@@ -135,6 +135,10 @@ def frame_prep(inputs):
     stood = sorted(k for held in place.isles for k in held.isles)
     if stood:
         info["isles"] = stood
+    if place.open_faces:
+        info["open"] = place.open_faces
+    if place.under_open:
+        info["under_open"] = place.under_open
     shafts = shaft_edge.lines(place)
     if shafts:
         info["shafts"] = shafts

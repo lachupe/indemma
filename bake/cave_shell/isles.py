@@ -211,10 +211,8 @@ def street_floor(rooms, names, hall_room, hill=None):
     return street
 
 
-def opened(rooms, pilot):
-    """The faces "room:side" of the rooms of `rooms`, a storey over a hall of `pilot`, whose side on the hall's line an opening that shows the
-    hall to that storey (openings.onto()) runs along: the shell's rock and its openings are that side."""
-    out = set()
+def over_rooms(rooms, pilot):
+    """Each hall of `pilot` whose rooms `rooms` holds, as (its rooms with its isles, its openings as [(the side as told, the Opening)])."""
     for name, row in sorted(pilot.get("isles", {}).items()):
         wanted = [str(k) for k in row["rooms"]] + [str(k) for k in row["isles"]]
         held = [rooms[k] for k in wanted if k in rooms]
@@ -222,16 +220,48 @@ def opened(rooms, pilot):
             continue
         rects = [rect(r) for r in held]
         box = (min(r[0] for r in rects), min(r[1] for r in rects), max(r[2] for r in rects), max(r[3] for r in rects))
+        street = street_floor(rooms, {}, held[0])
+        yield held, [(told["side"], openings.of_row(name, told, box, math.inf, street)) for told in row.get("openings", ())]
+
+
+def spans(o, room):
+    """The stretch of `room` along the side the opening `o` stands in and its stretch outward from that side, as (low, high) each."""
+    x0, y0, x1, y1 = rect(room)
+    s, d = openings.placed(o, np.array((x0, x1)), np.array((y0, y1)))[:2]
+    return (float(s.min()), float(s.max())), (float(d.min()), float(d.max()))
+
+
+def opened(rooms, pilot):
+    """The faces "room:side" of the rooms of `rooms`, a storey over a hall of `pilot`, whose side on the hall's line an opening that shows the
+    hall to that storey (openings.onto()) runs along: the shell's rock and its openings are that side."""
+    out = set()
+    for held, told in over_rooms(rooms, pilot):
         above = [r for r in rooms.values() if r.storey == held[0].storey + 1]
-        for told in row.get("openings", ()):
-            o = openings.of_row(name, told, box, math.inf, street_floor(rooms, {}, held[0]))
+        for side, o in told:
             if not openings.onto(o):
                 continue
             for room in above:
-                x0, y0, x1, y1 = rect(room)
-                s = openings.placed(o, np.array((x0, x1)), np.array((y0, y1)))[0]
-                if on_line((o.start, o.along, o.out), room) and min(s.max(), o.at + o.width / 2.0) - max(s.min(), o.at - o.width / 2.0) > ON_EDGE:
-                    out.add("%s:%s" % (room.id, openings.FACING[told["side"]]))
+                along = spans(o, room)[0]
+                if on_line((o.start, o.along, o.out), room) and min(along[1], o.at + o.width / 2.0) - max(along[0], o.at - o.width / 2.0) > ON_EDGE:
+                    out.add("%s:%s" % (room.id, openings.FACING[side]))
+    return sorted(out)
+
+
+def under_open(rooms, pilot):
+    """The rooms of `rooms` beside a hall of `pilot`, on its storey, that stand in the recess of an opening whose rock is open above: the
+    recess is their ceiling."""
+    out = set()
+    for held, told in over_rooms(rooms, pilot):
+        own = {r.id for r in held}
+        beside = [r for r in rooms.values() if r.storey == held[0].storey and r.id not in own]
+        for _side, o in told:
+            if not o.open_end:
+                continue
+            for room in beside:
+                along, outward = spans(o, room)
+                if min(along[1], o.at + o.width / 2.0) - max(along[0], o.at - o.width / 2.0) > ON_EDGE \
+                        and min(outward[1], o.recess) - max(outward[0], 0.0) > ON_EDGE:
+                    out.add(room.id)
     return sorted(out)
 
 

@@ -204,6 +204,19 @@ class Shell(unittest.TestCase):
         self.assertEqual(faces({"at": CELL / 2.0}), [])
         self.assertEqual(faces({"at": CELL / 2.0, "side": "north", "sill": [4.6, 4.6]}), ["14:south"])
 
+    def test_a_room_in_a_recess_open_above_has_no_ceiling_of_its_own(self):
+        hole = {"side": "south", "width": 6.0, "height": 5.0, "head": 3.0, "thickness": 5.0, "at": CELL / 2.0}
+        above = {"recess": 4.0, "open_above": {"end": "east", "height": 4.6}}
+        rooms = made()[0] | {str(k): replace(room(k, x, y, owner="built"), storey=storey) for k, x, y, storey in (
+            (10, 0, -1, 0), (11, 1, -1, 0), (12, 0, -2, 0), (13, 0, -1, 1), (14, 0, 2, 0))}
+
+        def under(**opening):
+            return isles.under_open(rooms, {"isles": {"hall": ROW["hall"] | {"openings": [dict(hole, name="0", **opening)]}}})
+        self.assertEqual(under(**above), ["10"])
+        self.assertEqual(under(**dict(above, recess=CELL + 4.0)), ["10", "12"])
+        self.assertEqual(under(recess=4.0), [])
+        self.assertEqual(under(sill=[4.6, 4.5]), [])
+
     def test_the_kits_pieces_leave_a_side_the_shell_stands_open_into_and_it_stays_closed(self):
         land = {"pieces": {"10:north|": ["wall", "post"], "10:west|12:east": ["wall"]}}
         framed = [{"result": {"pieces": {"2:south|11:north": ["wall"], "110:north|": ["wall"]}, "held": {}}}]

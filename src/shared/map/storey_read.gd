@@ -118,6 +118,9 @@ static func open_above(layout: MapLayout, id: String) -> bool:
 			return false
 	return true
 
+static func open_overhead(catalogue: MapCatalogue, id: String) -> bool:
+	return open_above(catalogue.layout, id) or TileStore.of(catalogue).stands_under_open(id)
+
 static func shaft_cells(layout: MapLayout, frame: StringName, storey: int) -> Array[Vector2i]:
 	if not below_shown(layout, frame):
 		return []

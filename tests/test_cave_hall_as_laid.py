@@ -113,12 +113,12 @@ def from_the_air(rays, parts, floor):
     """The `rays` that do not start inside the rock of a wall leaning in: straight down from there, every back has its front and the floor is left over."""
     ground = {part: parts[part] for part in parts if part not in ("bed", "cap", "rim")}
     down = faces_met([(ray[3], (ray[3][0], floor - PAST_SIDE, ray[3][2])) for ray in rays], ground)
-    return [ray for ray, faces in zip(rays, down) if sum(faces) > 0]
+    return [ray for ray, faces in zip(rays, down, strict=True) if sum(faces) > 0]
 
 
 def seen_through(rays, parts):
     """The `rays` that meet no front of a face of `parts`: the back of one is not drawn, so the eye looks out of the rock there."""
-    return [ray for ray, faces in zip(rays, faces_met([ray[3:] for ray in rays], parts)) if 1 not in faces]
+    return [ray for ray, faces in zip(rays, faces_met([ray[3:] for ray in rays], parts), strict=True) if 1 not in faces]
 
 
 def holed(parts, ray):
@@ -165,7 +165,7 @@ class HallAsLaid(unittest.TestCase):
                 self.assertEqual([ray[:3] for ray in seen_through(rays, parts)], [])
 
     def test_a_hole_cut_beside_an_opening_is_seen(self):
-        for name, (_f, hall, floor, parts, rays) in self.built.items():
+        for name, (_f, hall, _floor, parts, rays) in self.built.items():
             cut = 0
             for o in hall.openings:
                 middle = o.height / 2.0 + max((rise for _at, rise in o.sill), default=0.0)

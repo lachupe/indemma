@@ -232,7 +232,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	_side_records.clear()
 	side_standing = SidePieces.standing_in(catalogue, id)
 	room_build = RoomBuild.begin(self, catalogue, overlay)
-	open_over = catalogue != null and catalogue.room_table.has(id) and StoreyRead.open_above(catalogue.layout, id)
+	open_over = catalogue != null and catalogue.room_table.has(id) and StoreyRead.open_overhead(catalogue, id)
 	wall_scale = MapLayout.room_scale(catalogue.layout, id) if catalogue != null and catalogue.room_table.has(id) else 1.0
 	_overlay = overlay
 	RoomGroundFrame.make_ground(self, catalogue.layout.ground.relief_scale(id))

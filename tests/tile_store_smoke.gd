@@ -58,7 +58,7 @@ static func shell_file(raw: PackedByteArray, fields: PackedByteArray, magic: Str
 	var tile: PackedByteArray = raw.compress(FileAccess.COMPRESSION_ZSTD)
 	var block: PackedByteArray = fields.compress(FileAccess.COMPRESSION_ZSTD)
 	var header: Dictionary = {"tile": 128.0, "materials": ["cave|floor", "cave|walls"], "layers": ["", "ice", "hewn"], "formations": [],
-		"frames": {"space:a": {"rock": "6a6058", "rooms": ["7"], "halls": {}, "doors": {}, "storeys": {"0": {"0,0": [0, tile.size(), raw.size()]}},
+		"frames": {"space:a": {"rock": "6a6058", "rooms": ["7"], "open": ["7:north"], "under_open": ["8"], "halls": {}, "doors": {}, "storeys": {"0": {"0,0": [0, tile.size(), raw.size()]}},
 		"formations": {}, "secrets": {}, "fields": [tile.size(), block.size(), fields.size()]}}}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
 	var out: PackedByteArray = magic.to_ascii_buffer()
@@ -295,6 +295,9 @@ func run() -> void:
 	var file: TileStore = TileStore.read(path)
 	var row: Array = file.frames["space:a"]["storeys"]["0"]["0,0"]
 	check(file.owns("7"), "the header names its room")
+	check(file.opens_into("7", Grid.SIDES.find("north")) and not file.opens_into("7", Grid.SIDES.find("south")) and not file.opens_into("8", Grid.SIDES.find("north")),
+		"the header names the side of a room that is open to a hall below")
+	check(file.stands_under_open("8") and not file.stands_under_open("7"), "the header names the room under a recess that is open above")
 	check_eq(batches(file, row).size(), 1, "a whole tile reads as its one batch")
 	check(CaveRoomField.in_shell(file, "7") != null, "a 3 by 3 room map reads")
 	check_eq(file.look_of("space:a"), "6a6058", "a frame's look is its rock colour")
@@ -334,6 +337,7 @@ func run() -> void:
 	var walls := MapCatalogue.new()
 	walls.set_meta(&"cave_shells", file)
 	check_eq(CaveRoomField.of_room(walls, "7").stretch, Vector2.ONE, "a shell room of a cell's size has its field at size one")
+	check(StoreyRead.open_overhead(walls, "8") and not StoreyRead.open_overhead(walls, "7"), "a room under a recess that is open above has no ceiling of its own")
 	walls.layout.rects.sizes["7"] = Vector2(0.75, 1.5)
 	check_eq(CaveRoomField.of_room(walls, "7").stretch, Vector2(0.75, 1.5), "a resized room's field has its own size")
 	check(RockMass.shell_face(walls, "8") == null, "a room outside the shell has no shell face")
