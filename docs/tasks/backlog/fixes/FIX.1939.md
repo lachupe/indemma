@@ -75,3 +75,7 @@ Land that is at or over the water after the surface stage ends below it in the f
 ## Note 2026-12-28
 
 On hold: needs one run of bake step 5 with --snapshots, approved once and on the rented machine only; rented.sh cannot run a bake step yet. Do not ask the user again unless that changes. Read-out ready: 1939-read.py and 1939-readout.md. No code, no branch left. Notes: storage/bugfix-1226 on arch (HANDOVER-2026-12-28.md).
+
+## Note 2026-12-31
+
+31 Dec, measured on main 96c9af9449: 8197 S and 8196 S are cured; 8554 N (0.50) and 14635 W (5.06) unchanged. Detail: storage/topics/bugfixing-1230/w12-water.md.
