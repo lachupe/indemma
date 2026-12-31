@@ -67,3 +67,7 @@ Correction: the cause in the first note is wrong. The baked cut is keyed 4020:do
 ## Note 2026-12-30
 
 Cause (2418-2381.md): the baked cut 4020:down exists and counts as known with nothing found, but its floor is whole over the ladder, because shell_spots in way_records.py skips ground ends. The ladder hangs outside the cliff over 3852's pond. Decision by the map-fix session, not the user (one obscure room, decided from the reading): end the tunnel at the lip as an open mouth in the cliff, since 3852's waterfall comes from "a hole in the side of the cliff"; not a lined shaft, which would hang as a rock tube in the air. The mouth must not show from 3852 until the way up is known. This is a new kind of patch end (shell and town cliff open too), more than a small fix: free to take, plan first.
+
+## Note 2026-12-31
+
+Plan only, not built (branch fix/ways-next-0101). The level side passage to the recorded lip already exists since 57b436bab0; still missing are the open end of the tunnel mesh past the lip, the cut in the cliff face, the cover until the way is known, and pictures. Four owners. First step: after the next bake, look whether the tunnel reaches the lip.
