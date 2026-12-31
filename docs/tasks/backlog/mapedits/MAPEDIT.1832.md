@@ -45,7 +45,7 @@ Capture rooms: 102594, 102596, 108508, 113516, 119736, 116673, after a bake.
 ## Edit and acceptance
 
 Fact and owner: spec `tools/place_by_hand/fornost_garden_sides.json` (tools/place_by_hand.py) and four `fornost-` entries in `data/overlays/sides_hand.json` (tools/side_kinds.py --add-line)
-Undo: revert the commit on `fix/walls-fornost-1231`, or drop the entries named above one by one (each says its own undo).
+Undo: revert commit 91032d3ca6 on `fix/walls-fornost-1231b`, or drop the entries named above one by one (each says its own undo).
 Dependencies / unresolved choices: the branch needs a bake; shares no row with MAPEDIT.1829 (same file `sides_hand.json`, other entries).
 
 ## Result and handoff

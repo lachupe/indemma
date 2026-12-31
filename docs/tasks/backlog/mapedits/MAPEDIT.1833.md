@@ -30,7 +30,7 @@ Expected result: no house on the slope above the mine entrance; "This steep slop
 ## Acceptance
 
 - No timbered house stands over 744.
-- 744 has brush east and west and rock north; the way south stays open.
+- 744 has brush east and west and a row of low boulders north (about 1.3 to 1.5 high, one can look over it); the side stays closed. The way south stays open.
 - The mine's mouth below (543, 545) stays as it is.
 
 ## Validation
@@ -41,7 +41,7 @@ Capture rooms: 744, 745, 543, after a bake.
 ## Edit and acceptance
 
 Fact and owner: spec `tools/place_by_hand/blue_mountains_mine_slope.json` (tools/place_by_hand.py); the row of 744 dropped from `data/overlays/house_census.json` (tools/house_waves.py)
-Undo: revert the commit on `fix/walls-fornost-1231`, or drop the entries named above one by one (each says its own undo).
+Undo: revert commits c972345a13 and 792bf121c8 on `fix/walls-fornost-1231b`, or drop the entries named above one by one (each says its own undo).
 Dependencies / unresolved choices: the branch needs a bake; shares no row with MAPEDIT.1829 (same file `sides_hand.json`, other entries).
 
 ## Result and handoff
