@@ -93,3 +93,7 @@ NatureKit, TerrainPlacing, PiecePlacer, SideDressing, ActiveArea, DressingPlan, 
 ForestStand, KeptClear, FeatureDressing) is about 7k lines, with Godot float32 vector maths and its hash/RNG to
 match bit for bit.
 ```
+
+## Note 2026-12-31
+
+Heights compared on 31 December, asked by the user: "Can you compare the output of height as we in python know it and the one godot delivers?" On the pieces of bake1231b, no Godot run. Room grounds: all 11,307 rooms with a ground of their own; 2,620 shaped grounds, 815,185 points: no difference at 5 decimals (bake/shared/relief_height.py against the stored vertices). Plants, trees and rocks on the land: 91,506 in 3,427 rooms (sample of 9,000 dressed rooms, models with a row in imported_pieces.json only): half exact, 99.6 percent within 0.001, the most 0.0083 units (a room is 16 units). Python computed: lowest land under the 33 foot points from height_fine.bin, less the plant's base or a quarter of a rock. Not compared: models without such a row, features, rooms' props. So Godot adds no height of its own; what only Godot code does is choosing which plant stands where, its size and colour (Godot's random numbers), and the meshes. Scripts: <storage>/topics/room-heights-1231/ground.py and trees.py.
