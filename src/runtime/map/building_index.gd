@@ -7,6 +7,7 @@ const CROWNS_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const TOWERS_PATH: String = "res://data/house_kit/tower_bodies.json"
 const ROOF_GONE: String = "gone"
 const WHOLE_PLAN: String = "whole"
+const SMALL: String = "small"
 
 var catalogue: MapCatalogue
 var kept_from := Callable()
@@ -280,6 +281,10 @@ func fits(anchor: String, rooms: Array, offsets: Array, plot: Vector2, spans: Ar
 			return false
 	return true
 
+static func reach_of(body: Array, normal: Vector3) -> float:
+	var at := 0 if normal.x < -0.5 else (1 if normal.x > 0.5 else (2 if normal.z < -0.5 else 3))
+	return TypedRead.num_of(body[at])
+
 static func ground_windows(plan: Dictionary, offset: Array, span := Vector2.ONE) -> Dictionary:
 	var windows: Dictionary[int, Array] = {}
 	if offset.size() != 2:
@@ -299,10 +304,10 @@ static func ground_windows(plan: Dictionary, offset: Array, span := Vector2.ONE)
 		var extent := Vector2(TypedRead.num_of(size[0]), TypedRead.num_of(size[1]))
 		var room := plot * span
 		var half := Vector2(room.x, room.y) * 0.5 if is_zero_approx(outward.x) else Vector2(room.y, room.x) * 0.5
-		if TypedRead.flag(plan, WholeHouse.SMALL):
+		if TypedRead.flag(plan, SMALL):
 			var body := TypedRead.arr(plan, "body")
 			var across := Vector3.UP.cross(outward)
-			half = Vector2(minf(WholeHouse.reach_of(body, across), WholeHouse.reach_of(body, -across)), WholeHouse.reach_of(body, outward))
+			half = Vector2(minf(reach_of(body, across), reach_of(body, -across)), reach_of(body, outward))
 		if absf(local.dot(outward) - half.y) > 1.0 or absf(along) + extent.x * 0.5 >= half.x:
 			continue
 		if extent.x <= 0.0 or extent.y <= 0.0:

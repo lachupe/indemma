@@ -123,10 +123,10 @@ func check_side(room: String, side: int, base: Dictionary, house: PackedVector3A
 	var across := Vector3.UP.cross(normal)
 	var sockets := BuildingIndex.resolved(map, "sockets")
 	var socket: Vector2 = sockets[room]
-	var walls := beside(house, normal, WholeHouse.reach_of(body, normal) - WholeHouse.WALL_THICK - 0.2)
-	var low := -WholeHouse.reach_of(body, -across)
-	var high := WholeHouse.reach_of(body, across)
-	var out := WholeHouse.reach_of(body, normal)
+	var walls := beside(house, normal, BuildingIndex.reach_of(body, normal) - WholeHouse.WALL_THICK - 0.2)
+	var low := -BuildingIndex.reach_of(body, -across)
+	var high := BuildingIndex.reach_of(body, across)
+	var out := BuildingIndex.reach_of(body, normal)
 	for end: float in [low + CORNER_IN, high - CORNER_IN]:
 		check(struck(walls, across * end + Vector3.UP * FLOOR_UP, normal, out), "%s: the corner at %.1f is closed" % [where, end])
 	var window := TypedRead.dict(HouseDoor.drawn_face(map, room, Grid.SIDES[side]), "window")
@@ -210,9 +210,9 @@ func check_roof(room: String, plan: Dictionary, cluster: Dictionary) -> void:
 	for side: int in Grid.SIDES.size():
 		var normal := RectIndex.side_normal(side)
 		var across := Vector3.UP.cross(normal)
-		var reach := WholeHouse.reach_of(body, normal) - 0.1
-		var along := -WholeHouse.reach_of(body, -across) + 0.5
-		while along < WholeHouse.reach_of(body, across) - 0.4:
+		var reach := BuildingIndex.reach_of(body, normal) - 0.1
+		var along := -BuildingIndex.reach_of(body, -across) + 0.5
+		while along < BuildingIndex.reach_of(body, across) - 0.4:
 			if not covered(faces, normal * reach + across * along, top):
 				bare += 1
 			along += 1.0
@@ -247,8 +247,8 @@ func check_logs(room: String, side: int, finish: Dictionary) -> void:
 		var middle := WayObject.window_transform({"window": window, "dir": facing}).origin.dot(across)
 		holes.append(Rect2(middle - TypedRead.num(window, "width") * 0.5, 0.0, TypedRead.num(window, "width"), TypedRead.num(window, "height")).grow(CASING))
 	var inside := TypedRead.arr(plan, WholeHouse.INSIDE)
-	var along := minf(WholeHouse.reach_of(inside, across), WholeHouse.reach_of(inside, -across))
-	var half := WholeHouse.reach_of(inside, normal) + LogWall.NEAREST - STANDS_IN
+	var along := minf(BuildingIndex.reach_of(inside, across), BuildingIndex.reach_of(inside, -across))
+	var half := BuildingIndex.reach_of(inside, normal) + LogWall.NEAREST - STANDS_IN
 	var heights := Vector2(0.55, TypedRead.num(plan, "wall_top") - 0.2)
 	var said := LogWall.faults(poured(plan, logs, across, normal), poured(plan, rest, across, normal), along, half, heights, holes)
 	check(said.is_empty(), "room %s %s: %s" % [room, facing, "; ".join(said)])
@@ -267,7 +267,7 @@ func check_bounds(room: String, side: int, plan: Dictionary, walls: PackedVector
 	var where := "room %s %s" % [room, Grid.SIDES[side]]
 	var normal := RectIndex.side_normal(side)
 	var across := Vector3.UP.cross(normal)
-	var line := WholeHouse.reach_of(TypedRead.arr(plan, WholeHouse.INSIDE), normal)
+	var line := BuildingIndex.reach_of(TypedRead.arr(plan, WholeHouse.INSIDE), normal)
 	var ground := WholeHouse.floor_in(map, room, Rect2(-FAR_OUT, -FAR_OUT, FAR_OUT * 2.0, FAR_OUT * 2.0), Transform3D.IDENTITY)
 	var edge := ground.end if normal.x + normal.z > 0.0 else -ground.position
 	check(absf((edge.x if absf(normal.x) > 0.5 else edge.y) - line) <= CENTIMETRE, "%s: the floor people stand on ends at the wall of the plan" % where)
@@ -277,8 +277,8 @@ func check_bounds(room: String, side: int, plan: Dictionary, walls: PackedVector
 	for vertex: Vector3 in walls:
 		flat.append(Vector3(vertex.dot(across), vertex.y, vertex.dot(normal)))
 	var inside := TypedRead.arr(plan, WholeHouse.INSIDE)
-	var low := -WholeHouse.reach_of(inside, -across) + GRAIN
-	var count := Vector2i(int((WholeHouse.reach_of(inside, across) - GRAIN - low) / GRAIN) + 1, 4)
+	var low := -BuildingIndex.reach_of(inside, -across) + GRAIN
+	var count := Vector2i(int((BuildingIndex.reach_of(inside, across) - GRAIN - low) / GRAIN) + 1, 4)
 	var near := Array(LogWall.depths(flat, Rect2(low, FLOOR_UP, GRAIN, 0.4), count)).min() as float
 	check(near >= line - STANDS_IN, "%s: the wall stands %.2f inside the floor of the plan" % [where, line - near])
 
@@ -467,7 +467,7 @@ func check_layout(room: String, plan: Dictionary, view: MapRoomView) -> void:
 		var normal := RectIndex.side_normal(side)
 		var across := Vector3.UP.cross(normal)
 		var middle := WayObject.window_transform({"window": window, "dir": Grid.SIDES[side]}).origin.dot(across)
-		var out := WholeHouse.reach_of(TypedRead.arr(plan, WholeHouse.INSIDE), normal)
+		var out := BuildingIndex.reach_of(TypedRead.arr(plan, WholeHouse.INSIDE), normal)
 		var doorway := PackedVector2Array()
 		for corner: Vector2 in [Vector2(-0.5, 0.0), Vector2(0.5, 0.0), Vector2(0.5, 1.0), Vector2(-0.5, 1.0)]:
 			var point := across * (middle + corner.x * TypedRead.num(window, "width")) + normal * (out - corner.y * DOORWAY_DEEP)
@@ -500,7 +500,7 @@ func check_layout(room: String, plan: Dictionary, view: MapRoomView) -> void:
 func check_ground_around(room: String, plan: Dictionary, view: MapRoomView) -> void:
 	HouseInside.lay_around(view, map)
 	var laid := RoomGroundFrame.ground_node(view).get_node_or_null(HouseInside.AROUND) as MeshInstance3D
-	check_eq(laid != null, TypedRead.flag(plan, WholeHouse.SMALL), "room %s: land is drawn round a house smaller than its room and no other" % room)
+	check_eq(laid != null, TypedRead.flag(plan, BuildingIndex.SMALL), "room %s: land is drawn round a house smaller than its room and no other" % room)
 	if laid != null:
 		check(laid.position.y > 0.0, "room %s: the land round the house lies over the room's patch" % room)
 		check_eq(laid.layers, RenderLayers.OUTSIDE_LAYER, "room %s: the land round the house has the light of the open sky" % room)
@@ -579,7 +579,7 @@ func check_doorway(where: String, room: String, viewer: String, side: int, face:
 	var at := WayObject.window_transform({"window": window, "dir": Grid.SIDES[side]}).origin.dot(Vector3.UP.cross(normal))
 	var spot := Vector3.UP.cross(normal) * at + Vector3.UP * TypedRead.num(window, "height") * 0.5
 	var plan := WholeHouse.plan_of(map, room)
-	check_eq(not struck(walls, spot, normal, WholeHouse.reach_of(TypedRead.arr(plan, "body"), normal)), open, "%s: the doorway is open" % where)
+	check_eq(not struck(walls, spot, normal, BuildingIndex.reach_of(TypedRead.arr(plan, "body"), normal)), open, "%s: the doorway is open" % where)
 
 func check_way(where: String, room: String, way: WayObject, open: bool, known: bool) -> void:
 	var drawn := way.find_children("*", "VisualInstance3D", true, false).any(func(node: Node) -> bool: return (node as Node3D).is_visible_in_tree())

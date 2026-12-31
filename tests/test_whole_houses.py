@@ -360,7 +360,7 @@ class WholeHouses(unittest.TestCase):
         """The panes the game is told of on one wall (BuildingIndex.ground_windows(), mirrored): along the wall's plan axis, then up."""
         source = (ROOT / "src/runtime/map/building_index.gd").read_text(encoding="utf-8")
         deep = float(re.search(r"absf\(local\.dot\(outward\) - half\.y\) > ([0-9.]+)", source)[1])
-        self.assertRegex(source, r"TypedRead\.flag\(plan, WholeHouse\.SMALL\)")
+        self.assertRegex(source, r"TypedRead\.flag\(plan, SMALL\)")
         across, sign = SIDES[side]
         line = reach(plan, side) if plan.get("small") else CELL_EDGE * plan["size"][across]
         half = min(-whole_plan.Body(*plan["body"]).reach(side)[0], whole_plan.Body(*plan["body"]).reach(side)[1]) if plan.get("small") else CELL_EDGE * plan["size"][1 - across]

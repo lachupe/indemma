@@ -9,8 +9,7 @@ const FOLDER := "res://data/house_kit/whole/"
 const HEARTH := "hearth"
 const SHELF := "shelf"
 const SHELVES := "shelves"
-const SMALL := "small"
-const DRAWN := "drawn"
+const SMALL_PLAN := "small_plan"
 const INSIDE := "inside"
 const HEARTH_ROOM: float = 1.6
 const INNER: float = 7.5
@@ -54,7 +53,7 @@ static func plan_of(catalogue: MapCatalogue, room: String) -> Dictionary:
 	return plan if is_whole(plan) else {}
 
 static func is_small(catalogue: MapCatalogue, room: String) -> bool:
-	return TypedRead.flag(plan_of(catalogue, room), SMALL)
+	return TypedRead.flag(plan_of(catalogue, room), BuildingIndex.SMALL)
 
 static func inside_of(plan: Dictionary) -> Rect2:
 	var lines := TypedRead.arr(plan, INSIDE)
@@ -79,7 +78,7 @@ static func kept_inside(catalogue: MapCatalogue, room: String, at: Vector3) -> V
 
 static func entry_reach(catalogue: MapCatalogue, room: String, side: int, free: float) -> float:
 	var lines := TypedRead.arr(plan_of(catalogue, room), INSIDE)
-	return minf(free, reach_of(lines, RectIndex.side_normal(side)) - AT_DOOR) if lines.size() == 4 else free
+	return minf(free, BuildingIndex.reach_of(lines, RectIndex.side_normal(side)) - AT_DOOR) if lines.size() == 4 else free
 
 static func all_rooms() -> Dictionary[String, bool]:
 	var found: Dictionary[String, bool] = {}
@@ -112,13 +111,9 @@ static func faces_on(edge: String, finishes: Dictionary) -> Array[Array]:
 
 static func span_of(body: Array, side: int, centre: Vector3) -> Array[Vector3]:
 	var normal := RectIndex.side_normal(side)
-	var line := centre + normal * (reach_of(body, normal) - HouseKitCrown.PROUD)
+	var line := centre + normal * (BuildingIndex.reach_of(body, normal) - HouseKitCrown.PROUD)
 	var along := Vector3.UP.cross(normal)
-	return [line - along * reach_of(body, -along), line + along * reach_of(body, along)]
-
-static func reach_of(body: Array, normal: Vector3) -> float:
-	var at := 0 if normal.x < -0.5 else (1 if normal.x > 0.5 else (2 if normal.z < -0.5 else 3))
-	return TypedRead.num_of(body[at])
+	return [line - along * BuildingIndex.reach_of(body, -along), line + along * BuildingIndex.reach_of(body, along)]
 
 static func states_on(finish: Dictionary, side: int) -> Array[Dictionary]:
 	var states: Array[Dictionary] = [finish]
@@ -184,7 +179,7 @@ static func poured_side(catalogue: MapCatalogue, key: String, plan: Dictionary, 
 
 static func stands_on(catalogue: MapCatalogue, room: String) -> Rect2:
 	var plan := plan_of(catalogue, room)
-	if not TypedRead.flag(plan, SMALL):
+	if not TypedRead.flag(plan, BuildingIndex.SMALL):
 		return Rect2()
 	var body := TypedRead.arr(plan, "body")
 	var low := -Vector2(TypedRead.num_of(body[0]), TypedRead.num_of(body[2]))
@@ -192,11 +187,11 @@ static func stands_on(catalogue: MapCatalogue, room: String) -> Rect2:
 
 static func set_in(catalogue: MapCatalogue, room: String, facing: String) -> float:
 	var plan := plan_of(catalogue, room)
-	if not TypedRead.flag(plan, SMALL) or not Grid.SIDES.has(facing):
+	if not TypedRead.flag(plan, BuildingIndex.SMALL) or not Grid.SIDES.has(facing):
 		return 0.0
 	var normal := RectIndex.side_normal(Grid.SIDES.find(facing))
 	var half := BuildingIndex.plot_of(plan) * Grid.SIZE * 0.5
-	var gap := (half.x if absf(normal.x) > 0.5 else half.y) + HouseKitCrown.PROUD - reach_of(TypedRead.arr(plan, "body"), normal)
+	var gap := (half.x if absf(normal.x) > 0.5 else half.y) + HouseKitCrown.PROUD - BuildingIndex.reach_of(TypedRead.arr(plan, "body"), normal)
 	return maxf(gap, 0.0)
 
 static func seat_of(catalogue: MapCatalogue, room: String, kind: String) -> Dictionary:
@@ -225,7 +220,7 @@ static func before_glass(room: MapRoomView, slot: Dictionary, radius: float) -> 
 	return false
 
 static func before_glass_drawn(room: MapRoomView, slot: Dictionary, radius: float) -> bool:
-	var plan := TypedRead.dict(RoomBuild.side(room, 0), DRAWN) if room != null else {}
+	var plan := TypedRead.dict(RoomBuild.side(room, 0), SMALL_PLAN) if room != null else {}
 	if plan.is_empty():
 		return before_glass(room, slot, radius)
 	var at: Vector3 = slot["position"]
@@ -245,7 +240,7 @@ static func toward(catalogue: MapCatalogue, room: String, kind: String, asked: S
 
 static func gather(catalogue: MapCatalogue, room: String, group: Node3D, records: Array) -> void:
 	var plan := plan_of(catalogue, room)
-	if not TypedRead.flag(plan, SMALL):
+	if not TypedRead.flag(plan, BuildingIndex.SMALL):
 		return
 	for piece: Node in group.get_children():
 		if piece is Node3D:
@@ -256,7 +251,7 @@ static func gather(catalogue: MapCatalogue, room: String, group: Node3D, records
 
 static func drawn_in(plan: Dictionary, at: Vector3) -> Vector3:
 	var inside := TypedRead.arr(plan, INSIDE)
-	return Vector3(nearer(at.x, reach_of(inside, Vector3(signf(at.x), 0.0, 0.0))), at.y, nearer(at.z, reach_of(inside, Vector3(0.0, 0.0, signf(at.z)))))
+	return Vector3(nearer(at.x, BuildingIndex.reach_of(inside, Vector3(signf(at.x), 0.0, 0.0))), at.y, nearer(at.z, BuildingIndex.reach_of(inside, Vector3(0.0, 0.0, signf(at.z)))))
 
 static func nearer(at: float, reach: float) -> float:
 	var inner := minf(reach, INNER)
