@@ -179,6 +179,7 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 	var tops := PackedFloat32Array()
 	tops.resize(columns * rows)
 	tops.fill(-INF)
+	var on_land: bool = look.has("land_cap")
 	var cover_wide: int = columns * COVER_CELLS
 	var cover_tops := PackedFloat32Array()
 	cover_tops.resize(cover_wide * rows * COVER_CELLS)
@@ -287,7 +288,8 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 								Vector3(points[c].x, field.sea_y, points[c].z), GroundKinds.DEEP_SEA_COLOUR, GroundKinds.DEEP_SEA_COLOUR, GroundKinds.DEEP_SEA_COLOUR, Vector3.UP, Vector3.UP, Vector3.UP)
 						var stony: bool = rocky[a] + rocky[b] + rocky[c] >= 1.5 or field.over_land_gap(points[a], points[b], points[c])
 						var shade: float = grain if stony else 1.0
-						cover_top = maxf(cover_top, maxf(points[a].y, maxf(points[b].y, points[c].y)))
+						if stony or not on_land:
+							cover_top = maxf(cover_top, maxf(points[a].y, maxf(points[b].y, points[c].y)))
 						(rock_faces if stony else ground_faces).triangle(points[a], points[b], points[c],
 							tints[a] * shade, tints[b] * shade, tints[c] * shade, normals[a], normals[b], normals[c])
 					if cover_top > -INF:
