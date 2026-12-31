@@ -32,7 +32,10 @@ Fact and owner: planned houses are data/house_kit/street_plots.json; no row in d
 
 - tests/test_street_plots.py: the lot, storeys and ways of every planned house, from committed data.
 - tests/test_side_houses_held.py: the held sides of block E.
-- Visual: 11520, 11517 and 11507 after a bake.
+- Visual: after a bake each room shows the house and no field wall in front of it.
+
+Capture rooms: 11520, 11517, 11507
+
 - Open: ground and water of a lot are only known in the game; a game smoke over the ten plots would cover them.
 
 ## Decisions and evidence
@@ -44,7 +47,7 @@ Fact and owner: planned houses are data/house_kit/street_plots.json; no row in d
 ## Handoff / resume
 
 Updated: 2026-12-31
-Commit: branch fix/walls-tharbad-1231
+Commit: fix/walls-tharbad-1231 @ f339fb5d93d2906e2bc006f8aa2d40e05f6c17ed
 Implemented: hand line tharbad-house-fills-block-e, warning in street_plot(), tests/test_street_plots.py
 Validation: Python tests, ruff and gdlint; no bake, no Godot run
 Next action: gate and bake, then look at the three rooms
