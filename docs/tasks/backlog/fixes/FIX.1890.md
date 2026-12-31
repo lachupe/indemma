@@ -106,3 +106,7 @@ Eye level in the water room toward the side, and one view from above: 7722 south
 ## The user's rule for land, banks and rivers, 2026-12-31
 
 The user, 31 Dec 2026, asked whether the walked land should come down together with a lowered river: "In theory, not? Do you mean the banks - then they might raise and there would be a valley for the river. The land in the valley either stays the same or goes down. The banks may do as they like, but not go below water level + epsilon". Reading of it, by the Bugfixing session: storage/topics/bugfixing-1230/o5-water/PLAN.md, last part.
+
+## Note 2026-12-31
+
+31 Dec: only partly covered by fix/water-one-level-0101 (one commit says Fixes: FIX.1890, that is too much). Reopen it at the landing if the trailer closes it: land more than 3 under a stream on a ledge still gets no bank.
