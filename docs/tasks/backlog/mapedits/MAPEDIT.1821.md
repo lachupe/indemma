@@ -13,11 +13,12 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 stage: "in-progress"
 branch: "mapedit/lorien-path-1231"
 worktree: "mume3d-hk-lorien2"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-hk-lorien2", "branch": "mapedit/lorien-path-1231", "started": "2026-12-31T01:43:34Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
+review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "25ef9db198ff", "verdict": "land", "check": ["test_bridge_hand_models.py", "test_layout_ground_edges.py"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1821 — the bridge also lacks the textures, and some real surface
@@ -143,3 +144,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1821.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-31 · 25ef9db198ff · independent reviewer of the Lorien branches
+
+- reviewer: independent reviewer of the Lorien branches
+- model: opus
+- day: 2026-12-31
+- sha: 25ef9db198ff
+- verdict: land
+- check: test_bridge_hand_models.py, test_layout_ground_edges.py
+- remaining: the look at the baked world
+- source: <storage>/topics/lorien-1230/REVIEW-3.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
