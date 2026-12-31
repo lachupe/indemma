@@ -144,7 +144,7 @@ static func join(node: Node3D, edge: String, local: int, tile: Vector4i, catalog
 	node.add_child(holder)
 	var centre := Vector3(middle.x - tile.z * SidePieces.TILE, floor_y - tile.y * Grid.LEVEL_HEIGHT, tile.w * SidePieces.TILE - middle.y)
 	var count := stand(holder, name, centre, true)
-	node.set_meta(COUNT_META, int(node.get_meta(COUNT_META, 0)) + count)
+	node.set_meta(COUNT_META, TypedRead.int_val(node.get_meta(COUNT_META, 0)) + count)
 	return Vector2i(count, count)
 
 
