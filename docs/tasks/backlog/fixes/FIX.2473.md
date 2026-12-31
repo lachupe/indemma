@@ -31,7 +31,7 @@ Fact and owner: `house.legend_garden` (garden part); the street face: `legend_ho
 
 - Ten sides of Fornost show one wall and one door, the home's: 3852 N, 3897 N, 102570 N, 102573 N, 104206 E, 104228 W, 108501 N, 108501 W, 108502 N, 108503 N.
 - No other side of Fornost, the Blue Mountains, Bree, Tharbad, the Grey Havens or Rivendell changes.
-- The gardens 102594, 102596 and 108508 show no house wall on their street side: 102594 a fence, the other two a hedge.
+- The gardens 102594, 102596 and 108508 show no house wall on their street side: 102594 and 102596 the small fence the lane names, 108508 (its street side is the west one) a hedge beside its way.
 
 ## Validation
 
