@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "Measure anchor and wall extents, preserve exits and furniture capacity, bound impossible searches"}
+verification: {"scenario": "Existing homes fit sites and physical contents without changing doors, and the search terminates"}
+topic_plan: "self"
+fast_check: "test_whole_size.py and footprint regressions"
+deep_check: "Review generated plans, furniture and the gate on the joined branch"
 ---
 
 # FIX.2493 — Fit existing homes to plots and described use, bound the furniture search
