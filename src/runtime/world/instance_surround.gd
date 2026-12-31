@@ -87,7 +87,8 @@ const OPEN: String = BakedRooms.OPEN
 const ROOFED: String = BakedRooms.ROOFED
 const UNDERGROUND: String = BakedRooms.UNDERGROUND
 
-static var threaded: bool = DisplayServer.get_name() != "headless"
+static var threaded: bool = true
+var _gone_at: int = -1
 static var _made: Dictionary[String, Dictionary] = {}
 static var _made_order: Array[String] = []
 
@@ -209,12 +210,18 @@ func follow(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, id:
 	var place: String = place_key(catalogue, window, window.active_frame, storey)
 	var wanted: String = "%s%s" % [place, seen_key(catalogue, window, window.active_frame, storey)]
 	if wanted != key:
+		var from: int = Time.get_ticks_usec()
+		var had: bool = body != null
+		(func() -> void: print("SURROUND frame=%d room=%s cleared=%s had=%s wait_ms=%d" % [Engine.get_process_frames(), id, body == null, had, (Time.get_ticks_usec() - from) / 1000])).call_deferred()
 		if not key.begins_with(place):
+			print("WHY place room=%s busy=%s" % [id, building])
 			abandon()
 			clear()
 			_known = {}
 		elif body != null and hides_a_find(_over, _drawn_revision):
 			clear_drawn()
+		if had and body == null:
+			_gone_at = Time.get_ticks_msec()
 		key = wanted
 		var known: Dictionary = _gathered.get(wanted, {})
 		if not known.is_empty() and _made.has(str(known["job"]["cache"])):
@@ -789,6 +796,7 @@ static func other_ways(known: Dictionary, catalogue: MapCatalogue, window: MapWi
 
 func _take_made(made: Variant, job: Dictionary) -> void:
 	var results: Dictionary = made if made is Dictionary else {}
+	print("JOB frame=%d age_ms=%d own=%s" % [Engine.get_process_frames(), (Time.get_ticks_usec() - int(job["started"])) / 1000, job["key"] == key])
 	if job["key"] == key or worth_showing(results, job):
 		take(results, job)
 	elif not results.is_empty():
@@ -814,6 +822,7 @@ func hides_a_find(over: Dictionary, since: int) -> bool:
 			continue
 		var top: float = RectIndex.room_transform(layout, id, frame, map_window.origin).origin.y + FIND_COVER
 		if SurroundMesh.stands_over(over, SurroundMesh.window_rect(layout.rect_of(id), map_window.origin), top):
+			print("COVER find=%s storey=%d rock=%s land=%s drawn=%s" % [id, level, SurroundMesh.stands_over(over.merged({"land": {}}, true), SurroundMesh.window_rect(layout.rect_of(id), map_window.origin), top), FrameLand.stands_over(TypedRead.dict(over, "land"), SurroundMesh.window_rect(layout.rect_of(id), map_window.origin), top), is_same(over, _over)])
 			return true
 	return false
 
@@ -1130,6 +1139,9 @@ func take(made: Dictionary, job: Dictionary) -> void:
 	_grid_origin = kept["grid_origin"]
 	_columns = kept["columns"]
 	_rows = kept["rows"]
+	if _gone_at >= 0:
+		print("BACK frame=%d gone_ms=%d make_ms=%s" % [Engine.get_process_frames(), Time.get_ticks_msec() - _gone_at, kept["make_ms"]])
+		_gone_at = -1
 	body = Node3D.new()
 	body.name = "Body"
 	body.set_meta("evidence", "the instance's rooms' skies (MapLighting.sky_of()) round the storey drawn")
