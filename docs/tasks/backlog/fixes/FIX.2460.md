@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The door 110582:east|110583:west shows one set of leaves in every frame while its house is learnt"}
+topic_plan: "self"
+fast_check: "gate_unknown_beyond_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2460 — A house's door shows no leaf after the house is learnt from its street
