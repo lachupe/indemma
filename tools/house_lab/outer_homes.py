@@ -19,6 +19,7 @@ from tools.house_lab import home_site, homes
 OUT_PATH = ROOT / "data" / "house_kit" / "outer" / "homes.json"
 
 OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
+    ("space:house-3079", "cottage", {"wall": "board", "porch": False, "chimney": "", "note": "old shanty-like home to the west of the road, plain boards and no porch are our choice, no fire is mentioned"}),
     ("space:house-11110", "farmhouse", {}),
     ("space:house-113698", "farmhouse", {}),
     ("space:house-113702", "farmhouse", {}),

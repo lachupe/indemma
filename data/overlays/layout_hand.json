@@ -14579,9 +14579,6 @@
 			"local": {"at": [389.0, -32.0, -2.0], "evidence": "7988 Under the Graceful Bridge: 391.5, -32.5, 1x1 -> 388.5, -32.5, 1x1 (cells x, y south-west corner, width x depth). The water under the bridge. \"A graceful and thin bridge spans the river here\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 6, Bridge over its water)) (tools/place_by_hand.py, rivendell-plan-6-bridge-over-its-water)", "origin": "hand", "space": "space:rivendell-2", "was": [396.0, -32.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "7988 Under the Graceful Bridge; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-6-bridge-over-its-water)", "in": "local", "origin": "hand"}
 		},
-		"mume:7891355": {
-			"wall_kit": "bree_board_blind"
-		},
 		"mume:7892977": {
 			"wall_kit": "bree_house",
 			"elevation": 2.7,

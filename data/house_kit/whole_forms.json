@@ -990,6 +990,48 @@
    "view": {"is": "country", "words": "you can see the fields"},
    "window_shape": {"is": "round", "words": "small, round windows"},
    "not_shown": []
+  },
+  "101801": {
+   "key": "mume:7891355",
+   "kind": {"is": "hut", "ours": "a cabin on the potato patch"},
+   "state": {"is": "kept", "ours": "a working home with warm oven stones"},
+   "wall_material": {"is": "log", "ours": "the logs of the existing hut"},
+   "wall_colour": {"is": "7a6048", "ours": "dark timber"},
+   "wall_pattern": {"is": "logs", "ours": "horizontal logs"},
+   "lining_material": {"is": "log", "ours": "the outside timber seen from within"},
+   "lining_colour": {"is": "8a6d50", "ours": "warm wood inside"},
+   "tall": {"is": 3.1, "ours": "low walls that clear the entrance"},
+   "size": {"is": "small", "words": "small cabin"},
+   "roof_form": {"is": "gable", "ours": "gabled as on the hut outside"},
+   "roof_cover": {"is": "thatch", "ours": "straw from the surrounding farms"},
+   "roof_pitch": {"is": 50, "ours": "a steep pitch for straw"},
+   "roof_ends": {"is": "half", "ours": "half hips as on the hut outside"},
+   "ridge": {"is": "along the door", "ours": "parallel to the entrance wall"},
+   "door": {"is": "house", "ours": "a plain doorway with the existing leaf"},
+   "shutters": {"is": "slate_blue", "ours": "slate blue as on the hut"},
+   "not_shown": [{"words": "bare ground near the door and around the crude stone oven", "why": "planks cover the floor in one material. No patch of bare earth is drawn."}, {"words": "a piece of bark attached to a metal holder", "why": "a wall torch represents the light. The bark itself is not modelled."}, {"words": "there is a rack close to the ceiling", "why": "the shelf represents the rack without its exact height"}],
+   "shelves": {"is": "east", "ours": "reserve the east wall for the storage rack"},
+   "window_limits": {"is": {"north": 1, "south": 1}, "ours": "the field allows a hut only 5.6 m wide, one window per eave leaves room for the shifted north door"}
+  },
+  "3079": {
+   "key": "mume:11987493",
+   "kind": {"is": "home", "ours": "the old shanty-like home west of the road"},
+   "state": {"is": "old", "ours": "the road calls this a shanty-like home"},
+   "wall_material": {"is": "plank", "ours": "weathered wood for a riverside shanty"},
+   "wall_colour": {"is": "8a8070", "ours": "grey-brown boards weathered near the river"},
+   "wall_pattern": {"is": "boards", "ours": "plain boards without braces"},
+   "lining_material": {"is": "plank", "ours": "the outside timber seen from within"},
+   "lining_colour": {"is": "b49a78", "ours": "warm wood inside"},
+   "tall": {"is": 3.1, "ours": "low walls that clear the entrance"},
+   "size": {"is": "small", "words": "small home"},
+   "roof_form": {"is": "gable", "ours": "a modest gable above the boards"},
+   "roof_cover": {"is": "shingle", "ours": "weathered wood shingles"},
+   "roof_pitch": {"is": 40, "ours": "enough fall for rain to run off the shingles"},
+   "roof_ends": {"is": "gable", "ours": "plain ends for the shanty"},
+   "ridge": {"is": "along the door", "ours": "parallel to the entrance wall"},
+   "door": {"is": "house", "ours": "plain entrance with no moving leaf"},
+   "shutters": {"is": "slate_blue", "ours": "muted river blue"},
+   "not_shown": [{"words": "the same stout captain at the wheel", "why": "the storm painting shows the ship, without a distinct portrait of its captain"}]
   }
  }
 }

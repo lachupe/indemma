@@ -360,6 +360,22 @@
    "key": "mume:12342787",
    "frame": "space:house-99026",
    "design": "99026"
+  },
+  {
+   "rooms": [
+    "101801"
+   ],
+   "key": "mume:7891355",
+   "frame": "space:a-farmer-s-hut",
+   "design": "101801"
+  },
+  {
+   "rooms": [
+    "3079"
+   ],
+   "key": "mume:11987493",
+   "frame": "space:house-3079",
+   "design": "3079"
   }
  ],
  "under": [
@@ -381,6 +397,7 @@
   }
  ],
  "outsides": {
+  "space:a-farmer-s-hut": "101801",
   "space:a-small-farmhouse": "650-649",
   "space:an-old-mountain-hut": "8558",
   "space:house-103449": "103449",
@@ -418,6 +435,7 @@
   "space:house-18769": "18769",
   "space:house-2044": "2044",
   "space:house-2389": "2389",
+  "space:house-3079": "3079",
   "space:house-438": "438",
   "space:house-4750": "4750",
   "space:house-5514": "5514",
