@@ -68,3 +68,7 @@ Beside the opening, between its end and the wall's strip to the jamb, the cave's
 ## W4, 31 Dec 2026
 
 A slit is seen: the cave's wall is left out along a way's opening at every height, the face over the opening ended at the built ceiling. Fixed for that (b5cae40665, 38ebd24dcf): face from the built ceiling up to the cave's roof; 36 storeys of 24 frames (walls_high). Looks lost on the slit targets: 37400 700 to 16, 120093 1132 to 65. NOT cured or explained: 98606 470 and 120948 30 lost looks, unchanged, they rise past the cave where no ceiling is drawn. Acceptance line 2 (f2408_lip.py on faces built anew) not run; the corner gap of the ceiling's edge not addressed. Ticket should stay open for those, although the commit carries Fixes: FIX.2443. Branch fix/cave-shell-bake-1231. Bake steps woken by the branch: 5, 6c, 7k (and what follows them); nothing baked. Map counts: main's bake without mapedit/edhil-workshops, 807 storeys in memory, loose edges 0 before and after, folds 3 before and after.
+
+## Note 2026-12-31
+
+31 Dec: PARTLY cured on fix/cave-shell-bake-1231 @ f9813b70cd (37400: lost looks 700 to 16; 120093: 1132 to 65). NOT cured: 98606 (470) and 120948 (30), which rise past the cave where no ceiling is drawn; the f2408_lip acceptance line and the ceiling's corner gap are not done. The commit carries a Fixes trailer: a landed mark on this ticket does not close it.
