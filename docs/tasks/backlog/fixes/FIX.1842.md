@@ -90,3 +90,7 @@ Part merged on fix/bugfixing-laptop-1226c @ 7c8cd5370cddbe05ba056566eea33d98076a
 ## Released, 2026-12-27
 
 Nobody works on it now. The part that landed is described above; open is the rest, best taken after tonight's bake together with FIX.1939 and FIX.1895 (rivers come down, banks are not raised). Branch claude/fix-1845-1842-river-banks-fed486 is no longer needed.
+
+## Note 2026-12-31
+
+31 Dec, measured on main 96c9af9449: still so; diagonal and offset neighbours alone would cure at most 24 of 77 dry rooms under nearby water. Detail: storage/topics/bugfixing-1230/w12-water.md.
