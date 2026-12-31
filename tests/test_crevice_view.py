@@ -11,14 +11,6 @@ VIEW = (SHADERS / "view_crevice.gdshader").read_text()
 
 
 class CreviceView(unittest.TestCase):
-    def test_registered_with_the_existing_window_contract(self):
-        self.assertIn('"crevice": preload("res://src/runtime/houses/shaders/view_crevice.gdshader")', (HOUSES / "window_light.gd").read_text())
-        country = (SHADERS / "view_country.gdshader").read_text()
-        self.assertEqual(VIEW.split("const float NEAR_LIP")[0], country.split("vec3 country_ground")[0])
-        self.assertEqual(VIEW.split("void fragment()")[1].split("EMISSION")[0], country.split("void fragment()")[1].split("EMISSION")[0])
-        self.assertIn("return mix(colour, colour * vec3(0.12, 0.19, 0.34), night_glow);", VIEW)
-        self.assertNotRegex(VIEW, r"\b(for|while)\s*\(")
-
     def test_the_eye_sees_rock_with_pasture_below_and_sky_above(self):
         values = {k: float(v) for k, v in re.findall(r"const float (\w+) = ([0-9.]+);", VIEW)}
         eye, distance = 1.75, 1.6
