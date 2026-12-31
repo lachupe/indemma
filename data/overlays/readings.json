@@ -9348,9 +9348,11 @@
 		},
 		"mume:7690034": {
 			"curated": true,
-			"suppress": ["sign_trade"],
+			"suppress": ["sign_trade", "cart"],
 			"hand": [
-				{"prop": "lamp", "pieces": ["fornost_crown_inn_sign"], "anchor": "floor", "at": [-1.5, -6.2], "facing": 0.0, "height": 3.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F6, 119803 Market Square): \"You stand under a big red sign which proclaims that you are at the entrance to the well-known inn called 'The Crown of Arnor'\"."}
+				{"prop": "lamp", "pieces": ["fornost_crown_inn_sign"], "anchor": "floor", "at": [-1.5, -6.2], "facing": 0.0, "height": 3.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F6, 119803 Market Square): \"You stand under a big red sign which proclaims that you are at the entrance to the well-known inn called 'The Crown of Arnor'\"."},
+				{"prop": "cart", "pieces": ["rustic_cart"], "anchor": "floor", "at": [-5.2, 5.2], "facing": 20.0, "height": 1.15, "tint": "none", "evidence": "by hand: MAPEDIT.1845 (119803 Market Square): \"Some oxcarts have been parked here\"; in the north-west corner, clear of the inn's doorway and of all four ways."},
+				{"prop": "cart", "pieces": ["single_cart_weathered"], "anchor": "floor", "at": [5.2, -5.2], "facing": 205.0, "height": 1.25, "tint": "none", "evidence": "by hand: MAPEDIT.1845 (119803 Market Square): \"Some oxcarts have been parked here\"; in the south-east corner, clear of the inn's doorway and of all four ways."}
 			],
 			"note": "Fornost F6: Market Square (119803) big red Crown of Arnor inn sign outside south entrance."
 		},
