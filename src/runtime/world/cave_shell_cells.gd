@@ -58,7 +58,10 @@ func make(rooms: Array, catalogue: MapCatalogue, policy: DiscoveryPolicy, own: A
 		for storey: int in own:
 			low.z = mini(low.z, storey)
 			high.z = maxi(high.z, storey)
-	_texture = ImageTexture.create_from_image(picture_of(cells, low, high, own if policy == null else [] as Array[int]))
+	var whole: Array[int] = []
+	if policy == null:
+		whole = own
+	_texture = ImageTexture.create_from_image(picture_of(cells, low, high, whole))
 	_grid = Vector4(low.x - MARGIN, low.y - MARGIN, high.x - low.x + 1 + MARGIN * 2, high.y - low.y + 1 + MARGIN * 2)
 	_storeys = Vector2(low.z, high.z - low.z + 1)
 
