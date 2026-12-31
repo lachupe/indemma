@@ -63,6 +63,7 @@ from bake.side_pieces import side_bodies as sb
 from bake.side_pieces import crown_cells
 from bake.side_pieces import side_canopy
 from bake.side_pieces import foot_course
+from bake.side_pieces import rock_sides
 from bake.side_pieces import piece_footing
 from bake.side_pieces import way_mouths
 
@@ -812,6 +813,8 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     own = [sc.void_way(e) for rid in sorted(here) for e in edges_of.get(rid, ())]
     remaining = side_open.left_to_tower(
         frame_rooms, rests(here, {rid: rect_of(frame_rooms[rid]) for rid in rids}, own, deck, city, town_face(place, own)), own)
+    cave, watery, made = (frozenset((base.get("rock") or {}).get(name) or ()) for name in ("rooms", "watery", "worked"))
+    remaining = [rock_sides.marked(e, cave, watery, made) for e in remaining]
     own = [hill_front(here, e) for e in own]
     world["ring_edges"] = [e for e in own if edge_deck(here, e) == deck]
     world["storey_edges"] = own
@@ -939,7 +942,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     return result
 
 
-def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, edges=None, land=None, memo=None, shell=None, dikes=None, places=None, marks=frozenset(), reliefs=None):
+def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, edges=None, land=None, memo=None, shell=None, dikes=None, places=None, marks=frozenset(), reliefs=None, rock=None):
     """Every frame's storeys with course sides or kit walls: [{"frame", "storey", "result"}], sorted by frame and storey. `city`: the keys the land's
     pass lists as a city's interface (no piece there); `town`
     the towns' stated edges (side_city.town_edges(), read from the map when None); `edges` the land pass's edges (side_portals.split(): a way
@@ -960,6 +963,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["model_paths"] = table.get("models") or {}
     base["model_off"] = side_small.model_off(table)
     base["shells"] = table.get("shells") or {}
+    base["rock"] = rock or {}
     base["way_sides"] = way_records.sides(table)
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)
     base["hand_open"] = side_hand.hand_open(map_path, overlays_dir)
@@ -1240,11 +1244,11 @@ def renumber_looks(result, looks, kits=None):
     return result
 
 
-def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, land, support, memo=None, shell=None, reliefs=None):
+def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, land, support, memo=None, shell=None, reliefs=None, rock=None):
     city = set(result["interface"])
     taken = city | {k for k, ps in result["pieces"].items() if ps} | set(result.get("land") or ()) | set(result.get("held") or ())
     dikes = result.setdefault("dikes", [])
-    return lay(map_path, table, overlays_dir, land[0], city, world.get("town_edge"), edges, (land[0], land[1], world["rooms"]), memo, shell, dikes, world.get("places"), world.get("room_marks", frozenset()), reliefs) + world_storeys(world, off_storeys(heights_rows), edges, support, taken, result["ways"].values(), result["pieces"])
+    return lay(map_path, table, overlays_dir, land[0], city, world.get("town_edge"), edges, (land[0], land[1], world["rooms"]), memo, shell, dikes, world.get("places"), world.get("room_marks", frozenset()), reliefs, rock) + world_storeys(world, off_storeys(heights_rows), edges, support, taken, result["ways"].values(), result["pieces"])
 
 
 def table_rooms(world, table, map_path, overlays_dir):

@@ -67,6 +67,9 @@ WALL_REACH = 2.0     # units along a side past the rock's edge within which the 
 BUILT_CEILING = fields.BUILT_CEILING  # units over a built room's floor a jamb rises to, under the storey above (LEVEL)
 LINTEL_LAP = 0.15    # units a jamb's lintel over a way's hollow reaches down past the cave's roof there, so that no seam shows between them
 WAY_AT = fields.WAY_AT
+ARCH_LOOKS = (JAMB_OFF, OPEN_NEAR, 1.2)
+ARCH_LAP = 0.1
+ARCH_SWELL, ARCH_FADE = 0.45, 1.0
 ROOF_LOOKS = 5
 EDGE_IN, EDGE_OUT = 2.5, fields.EDGE_OUT   # units inside and outside the rock's edge over which its top rolls down
 SHELF_HEIGHT, SHELF_DEPTH = 1.9, 0.42   # the ledges of a natural wall: units from one to the next, and how far they stand out
@@ -1370,13 +1373,55 @@ def jamb_runs(f, side, step, wall=None, ways=()):
     return runs, gaps
 
 
-def framed_side(f, side, built):
+def side_window(f, side, built):
+    """(the framed window of the shell's way across `side` into room `built` or None, the shell's room where that room's own wall and arch stand on it, else None)."""
     framed = f.kept("framed_sides", lambda: fields.framed_by_side(f.place))
     for k, other, line in fields.opening_rows(f.place, f.storey):
         if line == side and other == built.id:
             word = rooms.step_to(f.place.rooms[k], side)
-            return fields.window_of(framed, k, word, built) is not None
-    return False
+            return fields.window_of(framed, k, word, built), f.place.rooms[k] if frozenset((str(k), str(other))) in f.place.walled else None
+    return None, None
+
+
+def framed_side(f, side, built):
+    return side_window(f, side, built)[0] is not None
+
+
+def arch_of(f, side, built):
+    """(half its width, the height of its head) in plan units of the built room's arch in the middle of `side`, which the rock closes round (rock_round_arch()); None
+    where the built room keeps no wall of its own there or nothing stands in its way. The head is measured from the cave's floor, where the way is walked
+    (side_kits.way_piece(): the arch stands on the lower floor, or on the way's own walk where the cave's is the higher)."""
+    window, cave = side_window(f, side, built)
+    if window is None or cave is None or not window.get("height"):
+        return None
+    return built.way_frame.shape(float(window["width"])) / 2.0, cave.floor + built.way_frame.shape(float(window["height"]))
+
+
+def rock_round_arch(line, gap, arch, foot, crown, seed):
+    """[(points, triangles)] the rock that closes the cave's hollow `gap` along the built room's side `line` round its arch (arch_of()), from `foot` to `crown`,
+    ARCH_LAP past the hollow: a flat face to the built wall and, just past it, an uneven one to the cave, even with it at the arch's edge
+    and up to ARCH_SWELL out from ARCH_FADE units away."""
+    middle, (half, arch_top) = line.length / 2.0, arch
+    left, right, head = middle - half, middle + half, min(arch_top, crown)
+    start, end = max(gap[0] - ARCH_LAP, 0.0), min(gap[1] + ARCH_LAP, line.length)
+    out = []
+    for a, b, low in ((start, min(left, end), foot), (max(right, start), end, foot), (max(left, start), min(right, end), head)):
+        if b - a < 1e-3 or crown - low < 1e-3:
+            continue
+        along = face_columns(a, b)
+        bottom, top = np.full(len(along), low), np.full(len(along), crown)
+        steps = face_rows(bottom, top)
+
+        def swelling(at, h):
+            off = np.hypot(np.maximum(np.maximum(left - at, at - right), 0.0), np.maximum(h - head, 0.0))
+            x, y = line.at(at, 0.0)
+            lump = 0.65 * value_noise((x + y) / 1.6 + seed, h / 1.3) + 0.35 * value_noise((x + y) / 0.6 + 4.1, h / 0.5 + seed)
+            return JAMB_OFF + ARCH_SWELL * np.clip(off / ARCH_FADE, 0.0, 1.0) * lump
+
+        out.append(rock_face(line, along, bottom, top, steps, lambda at, _h: np.zeros(np.shape(at))))
+        v, tri = rock_face(line, along, bottom, top, steps, swelling)
+        out.append((v, tri[:, ::-1]))
+    return out
 
 
 def opened_mouths(f, parts, seed):
@@ -1560,8 +1605,8 @@ def jambs(f, seed=SEED, wall=None, cuts=(), rows=None):
     shafts = [box for _k, box in shaft_boxes(f.place, f.storey)]
     if rows is None:
         rows = [(step, side, built.floor, ways, framed_side(f, side, built), bool(ways), along_a_deck(f, side, step),
-                 0.0 if built.id in f.place.banks else joins.PROUD, True) for step, side, built, ways in fields.closing_rows(f.place, f.storey)]
-    for step, side, ground, ways, framed, rough, thin, proud, lined in rows:
+                 0.0 if built.id in f.place.banks else joins.PROUD, True, arch_of(f, side, built)) for step, side, built, ways in fields.closing_rows(f.place, f.storey)]
+    for step, side, ground, ways, framed, rough, thin, proud, lined, arch in rows:
         if f.window is not None and not (side[0] <= f.window[2] and side[2] >= f.window[0] and side[1] <= f.window[3] and side[3] >= f.window[1]):
             continue
         line = joins.Side(side, step)
@@ -1608,10 +1653,18 @@ def jambs(f, seed=SEED, wall=None, cuts=(), rows=None):
             stood.append(along)
             px, py = line.at(along, JAMB_OFF)
             roof = np.minimum(roof_at(px, py), over)
-            if (over > roof).any():
+            closed = arch is not None and crest is None
+            if closed:
+                foot = float(min(ground, ground_at(px, py).min(), heights(f, px, py)[0].min())) - SINK
+                crown = max([over] + [float(roof_at(*line.at(along, deep)).max()) + 2.0 * LINTEL_LAP for deep in ARCH_LOOKS])
+                for v, tri in rock_round_arch(line, (a, b), arch, foot, crown, seed):
+                    cap = rock_top(f, v[:, 0], -v[:, 2], f(v[:, 0], -v[:, 2]), seed)[0] + JAMB_OVER
+                    covered = (v[tri, 1] <= cap[tri]).all(axis=1)
+                    low, high = added(low, v, tri[covered]), added(high, v, tri[~covered])
+            elif (over > roof).any():
                 high = strip(high, line, along, roof, np.full(len(along), over), LOW_ROWS if framed else rows_to(roof, over), back)
             vault = np.maximum(roof_at(*line.at(along, OPEN_NEAR)) + LINTEL_LAP, over)
-            if crest is None and (vault > over + 1e-3).any():
+            if not closed and crest is None and (vault > over + 1e-3).any():
                 v, tri = rock_face(line, along, np.full(len(along), over), vault, rows_to(over, vault), lambda along, _h: np.full(np.shape(along), JAMB_OFF))
                 high = added(high, v, tri[:, ::-1])
             sills = added(sills, *joins.sill(line, (a, b), ground_at, ground, joins.sill_reach(line, (a, b), shafts)))
@@ -1657,7 +1710,7 @@ def fronts(f):
 
 def outward_faces(f, seed=SEED):
     level = isles.floor_of(f)
-    rows = [(step, side, level, (), False, True, False, joins.PROUD, False) for step, side in fronts(f)]
+    rows = [(step, side, level, (), False, True, False, joins.PROUD, False, None) for step, side in fronts(f)]
     low, high, _sills = jambs(f, seed, None, rows=rows)
     return low, high
 

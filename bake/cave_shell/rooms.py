@@ -373,6 +373,7 @@ class Place:
     open_faces: list = field(default_factory=list)
     under_open: list = field(default_factory=list)
     stepped: list = field(default_factory=list)
+    walled: frozenset = frozenset()
     banks: tuple = ()
     caves: dict = field(default_factory=dict)   # the banks that are cave rooms of their own storey, as they are there (seen_from())
 
@@ -1139,6 +1140,7 @@ def load_from(inputs) -> Place:
     place.open_land = frozenset(inputs["open_land"])
     place.voids = place_voids(frame, rooms, names, inputs["shown"])
     place.closings = closing_sides(rooms, rows, mine, place.open_over if place.voids else None)
+    place.walled = frozenset(frozenset((str(e["a"]), str(e["b"]))) for e in mine if e.get("rock_face"))
     space.fill(place, names, pilot, inputs["ceilings"], inputs["envelopes"], inputs["halls"])
     records, index = inputs["records"], inputs["index"]
     if records is not None:
