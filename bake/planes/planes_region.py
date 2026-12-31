@@ -17,7 +17,7 @@ import numpy as np
 
 from bake.shared import exit_rule, way_shape
 from bake.planes import planes_faces as pf
-from bake.planes import abrupt_face, blade_census, canyon_planes, crest_planes, laid_ground, side_angle
+from bake.planes import abrupt_face, blade_census, canyon_planes, crest_planes, laid_ground, rim_level, side_angle
 from bake.land import face_line
 from bake.edges import doorways
 from bake.inputs import core_claims
@@ -100,6 +100,9 @@ class RegionContext:
     band_t: np.ndarray
     fp_list: list
     hill_held: np.ndarray
+    rim_held: np.ndarray
+    rim_value: np.ndarray
+    rim_points: dict
     canyon_part: np.ndarray; canyon_v: np.ndarray; canyon_deck: np.ndarray; canyon_held: np.ndarray; crest_part: np.ndarray; crest_v: np.ndarray; crest_report: dict  # noqa: E702
     core_narrowed: dict
     laid: object
@@ -1358,6 +1361,9 @@ def held_points_step(ctx):
     hill = abrupt_face.hill_points(ctx, pf.W_BAND)
     abrupt_face.hold(fixed, rfix, B, hill, ctx.band_t)
     ctx.hill_held = hill
+    ctx.rim_points = {}
+    ctx.rim_held, ctx.rim_value = rim_level.of_tile(ctx, free=~edge & ~abut & ~door, points=ctx.rim_points)
+    abrupt_face.hold(fixed, rfix, B, ctx.rim_held, ctx.rim_value)
 
 
 def membrane_step(ctx):
@@ -1439,7 +1445,7 @@ def water_step(ctx):
     keep_off_dry = (surface_math.circle_extreme(dry_cores.astype(np.float64), pf.DRY_CORE_BERTH, True) > 0) | abut
     keep_off_rooms = surface_math.circle_extreme(rooms_cores.astype(np.float64), blade_census.CENSUS_WIDTH + 1, True) > 0
     ctx.carve_keep_off = (keep_off_dry, keep_off_rooms); C.canyon_halves = canyon_planes.bed_halves(getattr(ctx.pc, "canyons", None), getattr(ctx.pc, "bed_half", None))
-    walls = abrupt_face.wall_points(ctx.canyon_part, ctx.canyon_held) | ctx.hill_held
+    walls = abrupt_face.wall_points(ctx.canyon_part, ctx.canyon_held) | ctx.hill_held | ctx.rim_held
     if ctx.laid is not None:
         walls |= ctx.laid.inside
     h, wet_new, _level, water_info = pf.carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_bridge, C, descs, today_land,
@@ -1546,6 +1552,7 @@ def outputs_step(ctx):
     ctx.result = {"held_faces": held_faces, "win": ctx.win, "core": (int(rj.min()), int(rj.max()) + 1, int(ri.min()), int(ri.max()) + 1),
                   "land": ctx.h_style.astype(np.float32), "wet": ctx.wet_new, "door": ctx.door_any,
                   "kept": ctx.walk_tube | ctx.cor | ctx.wet_new | ctx.door_any, "game": game}
+    ctx.result["rim_level"] = rim_level.record(ctx.rim_points, ctx.rim_value, ctx.result["core"], (ctx.win[0], ctx.win[2]))
 
 
 STEPS = (window_step, classes_and_words_step, planes_step, side_kinds_step, stand_areas_step, face_bands_step, crest_planes.crest_step,
