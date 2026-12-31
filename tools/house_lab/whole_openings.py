@@ -61,8 +61,8 @@ def workshop(side: str, face: float, middle: float, tall: float, half: float, sp
         box(side, "bay/through", "firebox", middle, 0.88, back, (half * 1.65, 1.03, WALL + 0.32), "wrought_iron", "302521"),
         box(side, "bay/hob", "stove_plate", middle, 1.44, back, (2 * half, 0.1, WALL + 0.5), "wrought_iron"),
         box(side, "bay/beam", "wall_half", centre, tall - 0.15, back, (span, 0.3, WALL), "timber"),
-        box(side, "bay/recess", "bay_recess", centre, head / 2, face - (0.86 if outside else 0.32), (span, head, 0.04), "home_paint", "261914"),
-        box(side, "bay/outlook", "bay_light", centre, head / 2, face - 0.38, (span, head, 0.045), "glass", role="interior"),
+        box(side, "bay/recess", "bay_recess", centre, head / 2, face - (0.86 if outside else 0.20), (span, head, 0.04), "home_paint", "261914"),
+        box(side, "bay/outlook", "bay_light", centre, head / 2, face - 0.26, (span, head, 0.045), "glass", role="interior"),
     ]
     for sign, view in ((1, "yard"), (-1, "room")):
         out = back + sign * (WALL / 2 + 0.18)
