@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Cause
 
 The land round the frame (data/world/frame_land.bin) is drawn by the client across 5110: RoomFloor.hollow_below() lays no floor there, but InstanceSurround never asks it, and its bridge exception covers straight spans only. From above the land is hidden, so the hole looks black. Seen on main and on every picture for MAPEDIT.1602. Cure without a bake: add such a bridge's rect to state["wells"] in InstanceSurround.gather_some, by hollow_below's own rule. Review: storage/topics/mapedits-1231/REVIEW-1602-L.md.
+
+## Views
+
+Capture rooms: 5110
