@@ -421,6 +421,8 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
 - **Redo**: every stage runs; inside, surface, mountain, planes and paint tiles are read back where their input hash is
   unchanged. A pass over the whole map (the stamp, the solved surface, the room planes, the word cliffs, the join, the face kinds) is read back
   while everything it reads is the same, else it runs whole. A result kept so names the files its own making read, not what the step had opened before.
+- **The coarse bodies are planned beside the stamp** (`world_bake.coarse_beside()`, `beside.Beside`): the stamp is handed no ridge
+  (`fine_stage.stamp_view()`, which is also all its key holds of the settings), and the surface waits for the plan.
 - **Its own side plan is a question** (`world_bake.ask_land_sides()`): a process of its own (`bake/side_pieces/land_sides.py`) composes it and writes
   what the land takes of it (`side_land.taken_of()`: which sides are secret, on a plate, or have an entrance and where). The plan's code is not
   step 5's code. When that code changed, the runner asks again before it wakes the step (`bake/step_asks.py`); the same answer leaves the land asleep (BAKE.170).

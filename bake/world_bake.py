@@ -387,6 +387,20 @@ def heights_stage(ctx):
     ctx.mark("heights")
 
 
+def coarse_beside(ctx, floors):
+    """The coarse bodies' pass, beside the stamp. It reads the map, the edge table, the overlays, `floors` and the land's forms in the world folder; it
+    writes masses.json and the marked edge table there. The stamp reads none of these and no ridge (fine_stage.stamp_view())."""
+    args = ctx.args
+    ctx.beside.begin("coarse_bodies", lambda: coarse_bodies.coarse_plan(args.map, lambda: edges_table_of(ctx), floors, hand_layer_files.OVERLAYS, args.out, step_pieces.kinds_digest(edge_pieces.KINDS)),
+                    store=store_paths.bake_store())
+
+
+def coarse_ridges(ctx, land_extras):
+    ridges, _report = ctx.beside.take("coarse_bodies")
+    log("  coarse bodies: %d land records" % len(ridges))
+    return dict(land_extras, ridges=list(land_extras["ridges"]) + ridges)
+
+
 def fine_field_stage(ctx):
     """The fine grid (fine_stage()) and the story checked on it."""
     (args, started, rooms, spaces, spaces_source, box, heights, in_spaces, story, height, height_report, solve, texels,
@@ -396,9 +410,8 @@ def fine_field_stage(ctx):
         ctx.hand_courses, ctx.hand_summits, ctx.mark, ctx.settle, hand_layer_files.path_of("heights"))
     water, clock = ctx.classes[:, :, 2].astype(np.float32) / 255.0, stage_clocks.Laps()
     land_extras = read_land_extras()
-    coarse_ridges, _ = coarse_bodies.coarse_plan(args.map, lambda: edges_table_of(ctx), {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layer_files.OVERLAYS, args.out, step_pieces.kinds_digest(edge_pieces.KINDS))
-    land_extras["ridges"] = list(land_extras["ridges"]) + coarse_ridges; log("  coarse bodies: %d land records" % len(coarse_ridges))
-    clock.lap("land_extras, coarse_bodies")
+    coarse_beside(ctx, {str(i): v for i, v in height.items() if isinstance(v, (int, float))})
+    clock.lap("land_extras, coarse_bodies begun")
     open_sides, sea_rooms = hand_open_sides(args.map)
     sea_level = float(heights["height_curve"][0][1])
     solved = {"hand": True, "mode": args.surface, "workers": args.surface_workers or configured_workers(), "dump": args.surface_dump, "cache": args.surface_cache, "resume": tile_keep.resume_of(args), "floors_only": False, "land_extras": land_extras, "tile_keep": tile_keep.tile_keep_of(args),
@@ -413,12 +426,15 @@ def fine_field_stage(ctx):
     detail = float(heights.get("detail", 1.0))
     fine, fine_rooms, fine_overlaps, fine_report, fine_extra, for_surface = fine_stage(
         rooms, height, rooms_height, surface, water, in_spaces, spaces_source.get("realised", {}), box, texels, width, rows, detail, settle, solve["flows"], solved)
+    clock.lap("fine_stage (stamp)")
+    solved["land_extras"] = coarse_ridges(ctx, land_extras)
+    clock.lap("coarse_bodies waited for")
     if for_surface is not None:
         fine_extra["surface"] = surface_stage(solved, rooms, for_surface["specs"], fine_rooms, fine_extra["fixed"], for_surface["deathtraps"], spaces_source.get("realised", {}),
                                               in_spaces, for_surface["coarse"], water, box, texels, fine, detail)
         fine = fine_extra["surface"]["fine"]
     fine_report["aloft_decks_raised"] = aloft_deck.settle(fine_extra["fixed"], rooms, fine_rooms, fine, box)
-    log("  the fine grid: %d rooms stamped, %d overlaps (%.0fs)" % (fine_report["rooms"], len(fine_overlaps), time.time() - started)); clock.lap("fine_stage (stamp, surface)")  # noqa: E702
+    log("  the fine grid: %d rooms stamped, %d overlaps (%.0fs)" % (fine_report["rooms"], len(fine_overlaps), time.time() - started)); clock.lap("surface")  # noqa: E702
     mark("fine_field")
     finished = story_finish(story, rooms, fine, fine_rooms, box, fine_extra["fixed"], fine_extra.get("reach_levels"))
     if os.path.exists(os.path.join(args.out, "edges.json.gz")):

@@ -25,10 +25,22 @@ WATER_AND_UNDER = vocab.terrain("water_and_under")
 RIVER_NOT = re.compile(r"\b(lakes?|meres?|mirrormere|pools?|ponds?|tarns?|lochs?|lagoons?)\b", re.I)
 
 
-# What fine_stamp() reads of `solved` (BAKE.4): the stamp's key holds these and no other key of it (a whitelist; the rest is the surface's
-# own settings and what fine_stage() writes), and tests/test_bake_speedups.py checks that fine_stamp() reads no other.
 STAMP_READS = ("house_rooms", "land_rooms", "hand", "statement_edges", "unions", "statements", "land_extras", "steps", "sea_rooms", "sea_level", "falls",
                "entrances", "levels", "floors_only", "tile_keep", "aloft")
+
+
+STAMP_LAND_EXTRAS = ("lakes",)
+
+
+def stamp_view(solved):
+    """All that fine_stamp() is handed of `solved`, and so all of it that its key holds: STAMP_READS, of the hand's land records STAMP_LAND_EXTRAS alone. The
+    ridges are the surface's: the coarse bodies' are still being planned while the rooms are stamped (world_bake.coarse_beside())."""
+    if solved is None:
+        return None
+    view = {name: solved[name] for name in STAMP_READS if name in solved}
+    if view.get("land_extras"):
+        view["land_extras"] = {name: view["land_extras"][name] for name in STAMP_LAND_EXTRAS if name in view["land_extras"]}
+    return view
 
 
 def summit_floors(rooms, specs):
@@ -286,7 +298,7 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
     from bake.shared import reads, surface_resume
     from bake.shared.common import Clock, log
     clock = Clock()
-    resume = (solved or {}).get("resume")
+    resume, seen = (solved or {}).get("resume"), stamp_view(solved)
     key = None
     if resume:
         files = [(solved or {}).get("statements") or hand_layer_files.path_of("heights")]
@@ -294,14 +306,14 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
             "rooms": rooms, "height": height, "rooms_height": rooms_height, "surface": surface, "water": water, "in_spaces": in_spaces,
             "realised": realised, "box": box, "grid": (texels, width, rows, detail), "flows": flows,
             "settle": step_pieces.digest(settle) if settle else None,
-            "solved": {k: solved[k] for k in STAMP_READS if k in (solved or {})}}, files)
+            "solved": seen or {}}, files)
         key = surface_resume.key_of_parts(parts)
         resume = resume.within("stamp")
     state = resume.load(key, parts, log) if resume else None
     clock.lap("stamp key, lookup")
     if state is None:
         with surface_resume.making("fine stamp") as (made, record):
-            state = fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised, box, texels, width, rows, detail, settle, flows, solved)
+            state = fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised, box, texels, width, rows, detail, settle, flows, seen)
         clock.lap("fine_stamp")
         if resume:
             resume.save(key, state, parts, reads=reads.making_fingerprint(made), code=record.code())
