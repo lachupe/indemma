@@ -521,10 +521,14 @@ static func stand_parts(holder: Node3D, room: MapRoomView, parts: Array[Mesh], h
 		holder.remove_child(child)
 		child.free()
 	var middle: Vector3 = parts[0].get_aabb().get_center()
+	var worn: Dictionary[Mesh, ShaderMaterial] = {}
+	for part: Mesh in parts:
+		if not worn.has(part):
+			worn[part] = Palette.loose(room.kit_material(part))
 	for piece: Array in CaveKit.pillar_stack(parts, height):
 		var node := MeshInstance3D.new()
 		node.mesh = piece[0]
-		node.material_override = Palette.loose(room.kit_material(node.mesh))
+		node.material_override = worn[node.mesh]
 		node.scale = Vector3(0.85, float(piece[2]), 0.85)
 		node.position = Vector3(-middle.x * 0.85, float(piece[1]), -middle.z * 0.85)
 		holder.add_child(node)

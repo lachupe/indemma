@@ -88,7 +88,8 @@ static func strewn_poses(room: MapRoomView, spec: Dictionary, item: Dictionary, 
 		var surface: PiecePlacer.Area = PiecePlacer.area_of(Rect2(-half, -half, half * 2.0, half * 2.0),
 			(func(p: Vector2) -> float: return 1.0 if field.depth_at(p.x, p.y) >= foot else 0.0) if field != null else Callable())
 		var clear: Array = [] if field != null or area.indoor else [PiecePlacer.clear_of(area, Vector2.ZERO)]
-		var poses: Array = PiecePlacer.place(surface, clear, row, PiecePlacer.amount(PiecePlacer.LITTERED), seed)
+		var evenly: Dictionary = {"class": PiecePlacer.WHOLE, "near": PiecePlacer.amount(PiecePlacer.LITTERED)["near"], "far": 1.0}
+		var poses: Array = PiecePlacer.place(surface, clear, row, evenly, seed)
 		memo[memo_key] = [hash_order(poses, seed + 9), 0]
 	return memo[memo_key]
 

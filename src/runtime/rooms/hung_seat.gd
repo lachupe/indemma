@@ -38,19 +38,19 @@ static func kept(holder: Node3D) -> HungSeat:
 	var held: Object = holder.get_meta(META)
 	return held as HungSeat
 
-func free_at(room: MapRoomView, at: Vector3) -> bool:
+func free_at(room: MapRoomView, at: Vector3, around: Array[Vector3]) -> bool:
 	if side >= 0 and PropSlots.nearest_side(room, at) != side or PropSlots.in_stairwell(room, at, radius):
 		return false
-	return PropSlots.unoccupied(at, radius, _others())
+	return PropSlots.unoccupied(at, radius, around)
 
 func stands(room: MapRoomView, holder: Node3D) -> bool:
-	return PropSlots.usable(room, _slot_of(holder), spec, _others())
+	return PropSlots.usable(room, _slot_of(holder), spec, others())
 
-func stands_beside(room: MapRoomView, holder: Node3D) -> bool:
+func stands_beside(room: MapRoomView, holder: Node3D, around: Array[Vector3]) -> bool:
 	var next: Dictionary = _slot_of(holder)
 	next.merge({"side": PropSlots.nearest_side(room, holder.position), "lane_ok": false}, true)
 	return not PropSlots.way_through(room, next["side"]) and PropSlots.clear_of_opening(room, sides, next, radius) \
-		and PropSlots.usable(room, next, spec, _others())
+		and PropSlots.usable(room, next, spec, around)
 
 func moved(holder: Node3D) -> void:
 	for circle: Vector3 in circles:
@@ -63,7 +63,7 @@ func moved(holder: Node3D) -> void:
 func _slot_of(holder: Node3D) -> Dictionary:
 	return slot.merged({"position": holder.position, "yaw": holder.rotation.y}, true)
 
-func _others() -> Array[Vector3]:
+func others() -> Array[Vector3]:
 	var mine: Array[Vector3] = circles.duplicate()
 	for thing: Node3D in HungOnRock.riding(piece):
 		var held: HungSeat = kept(thing)
