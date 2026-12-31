@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit Rivendell"
 track: "House kit"
 verification: {"visual": "Four houses match their words and sites with working doors and no competing shells. Check the sixteen offline proposals separately."}
 topic_plan: "self"
 fast_check: "tests/test_whole_houses.py, tests/test_whole_size.py, tests/test_old_kit_list.py and new focused tests"
 deep_check: "Whole house smoke and post-bake views for both sides of each arrival"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House Kit Rivendell"]
+stage: "in-progress"
+branch: "feat/hk-four-0101"
+worktree: "mume3d-hk-four-0101"
+stage_note: "4 installations on 6de107af38 plus offline study for 16. No separate bake."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House Kit Rivendell", "machine": "archalpha", "worktree": "mume3d-hk-four-0101", "branch": "feat/hk-four-0101", "started": "2026-12-31T19:31:31Z"}
 ---
 
 # FEAT.930 — Install the four existing homes from the twenty-home trial and survey sixteen outdoor conversions
