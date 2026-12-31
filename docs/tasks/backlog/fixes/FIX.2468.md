@@ -43,3 +43,7 @@ House Kit New's list and the lead's order, both named above. Work starts after F
 
 Implemented: nothing yet
 Next action: branch on top of FIX.2463 once it is handed over
+
+## Handover 2026-12-31
+
+Not started. Handover in <storage>/topics/raised-decks-2457/HANDOVER-1231.md.
