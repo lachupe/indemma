@@ -14,50 +14,26 @@ deep_check: "every changed cave built in memory before and after, hidden patches
 ---
 
 # FEAT.925 — Caverns at the size their words give: higher roofs, wider halls, every connection sound
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: The user, 2026-12-30: "One general remark about caves I think they are too small. Too narrow. Most of the time." 2026-12-31: "Yes, please, prepare a plan to make caverns bigger. Be careful in places, where caves and caverns connect to the other rooms etc"; on the plan: "Start building". Plan: indemma-knowledge proposals/cave-sizes-2026-12-31/PLAN.md. Tunnels, Moria and halls set by hand stay as they are.
+Outcome: 111 halls and caverns whose room texts call them great get the roof and width their words give. Moria, the halls set by hand, five guessed halls and all tunnels are left out.
+Constraints: ADR 0190 (one hall, one roof), 0091, 0479, 0504 (hidden ways stay hidden).
+Fact and owner: new: data/world/readings/cave_sizes.json, written from the reading, read by tools/readings_ceilings.py (roofs) and bake/cave_shell/space.py (width).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The halls of data/world/readings/cave_sizes.json have the roof written there, and the wide ones fill their cell (15 of 16 units).
+- No cave gains an open edge, a blocked way, an uncut exit or a hole in a roof against the bake before.
+- Tunnels keep their width and height, and a hall's way into a tunnel is as wide as it was.
+- No stair up ends in mid-air under a raised roof.
+- The user has looked at the finished pictures of the rooms named under Pictures.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
-
-## Request and plan 2026-12-31
-
-The user, 2026-12-30: "One general remark about caves I think they are too small. Too narrow. Most of the time." 2026-12-31: "Yes, please, prepare a plan to make caverns bigger. Be careful in places, where caves and caverns connect to the other rooms etc"; on the plan: "Start building". Plan: indemma-knowledge proposals/cave-sizes-2026-12-31/PLAN.md. Tunnels, Moria and halls set by hand stay as they are.
+test_cave_way_widths.py, test_readings_ceilings.py; every changed cave built in memory before and after, hidden patches included (knowledge repository, readings/caves-size-2026-12-30/before_after.py); pictures of the rooms below.
 
 ## Pictures
 
 Capture rooms: 16511 116772 119235 115848 118889 115435 8104 118902 112148 117193 552 116201
-
-## Acceptance
-
-- The halls of data/world/readings/cave_sizes.json have the roof written there, and the wide ones fill their cell (15 of 16 units). - No cave gains an open edge, a blocked way, an uncut exit or a hole in a roof against the bake before. - Tunnels keep their width and height, and a hall's way into a tunnel is as wide as it was. - No stair up ends in mid-air under a raised roof. - The user has looked at the finished pictures of the rooms named under Pictures.
