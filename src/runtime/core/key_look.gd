@@ -9,7 +9,9 @@ func _init() -> void:
 	FrameMarks.place(self, FrameMarks.LAST - 1)
 
 func _process(_delta: float) -> void:
+	FrameBudget.begin(SCOPE)
 	look()
+	FrameBudget.end(SCOPE)
 
 static func may_look(display: String) -> bool:
 	return display == NEVER_HELD
@@ -17,7 +19,5 @@ static func may_look(display: String) -> bool:
 static func look() -> void:
 	if not may_look(DisplayServer.get_name()):
 		return
-	FrameBudget.begin(SCOPE)
 	DisplayServer.process_events()
 	DelayMeter.note_looked_again()
-	FrameBudget.end(SCOPE)
