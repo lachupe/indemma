@@ -49,6 +49,11 @@ func run() -> void:
 	check(str(held["log"]).contains("a test's hold"), "the report names the hold standing")
 	check_eq(str(TypedRead.dict_of(held["marker"]).get("state", "")), UncleanExit.STALLED, "the held freeze is marked too")
 
+	var endless: Dictionary = child("endless")
+	check(endless["code"] != 0 and endless["seconds"] >= HOLD_S / 2.0, "a quit whose frames go on for ever is ended at its limit")
+	check(str(endless["log"]).contains("the quit did not end in time"), "the log says that the quit did not end")
+	check_eq(str(TypedRead.dict_of(endless["marker"]).get("state", "")), UncleanExit.STALLED, "and it is marked")
+
 	var crashed: Dictionary = child("crash")
 	check_eq(str(TypedRead.dict_of(crashed["marker"]).get("state", "")), UncleanExit.CRASHED, "a crash marks the run crashed")
 	check(str(crashed["log"]).contains("Program crashed with signal"), "the crash's backtrace is in the game's log")
