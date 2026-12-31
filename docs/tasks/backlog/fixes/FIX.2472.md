@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "A changed house width in the game turns a check red or reaches the wall owner rule by itself"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_wall_owners"
+deep_check: "headless smoke that measures the planned house's width through RoomTown"
 ---
 
 # FIX.2472 — The width of a planned house has one source for the game and the wall owner rule
