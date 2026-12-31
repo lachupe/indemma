@@ -361,23 +361,29 @@ class Outside(unittest.TestCase):
 class Ratchet(unittest.TestCase):
     def test_a_new_fault_is_named_and_a_mended_one_leaves(self):
         known = {"too_long": ["1 west", "2 east"]}
-        self.assertEqual(house_walls_census.joined({"too_long": ["1 west", "3 north"]}, {"sides": known, "kept": {}, "kept_past_house": {}}), {"too_long": ["3 north"]})
+        self.assertEqual(house_walls_census.joined({"too_long": ["1 west", "3 north"]}, {"sides": known, "kept": {}, "kept_past_house": {}, "kept_stepped": {}}), {"too_long": ["3 north"]})
         self.assertEqual(house_walls_census.lowered({"too_long": ["1 west", "3 north"]}, known), {"too_long": ["1 west"]})
 
     def test_a_wall_its_words_own_is_no_fault_but_may_not_run_past_a_house(self):
-        record = {"sides": {}, "kept": {"5 north": "its words name a wall"}, "kept_past_house": {}}
+        record = {"sides": {}, "kept": {"5 north": "its words name a wall"}, "kept_past_house": {}, "kept_stepped": {}}
         self.assertEqual(house_walls_census.joined({"no_owner": ["5 north"]}, record), {})
         self.assertEqual(house_walls_census.joined({"too_long": ["5 north"]}, record), {"too_long": ["5 north"]})
 
     def test_a_wall_kept_past_its_house_still_needs_a_house(self):
-        record = {"sides": {}, "kept": {}, "kept_past_house": {"5 north": "the wing's front"}}
-        self.assertEqual(house_walls_census.joined({"too_long": ["5 north"], "stepped": ["5 north"]}, record), {})
+        record = {"sides": {}, "kept": {}, "kept_past_house": {"5 north": "the wing's front"}, "kept_stepped": {}}
+        self.assertEqual(house_walls_census.joined({"too_long": ["5 north"]}, record), {})
         self.assertEqual(house_walls_census.joined({"no_owner": ["5 north"], "two_owners": ["5 north"]}, record), {"no_owner": ["5 north"], "two_owners": ["5 north"]})
+
+    def test_a_wall_kept_past_its_house_may_not_step_unless_its_step_is_kept(self):
+        record = {"sides": {}, "kept": {}, "kept_past_house": {"5 north": "the wing's front"}, "kept_stepped": {}}
+        self.assertEqual(house_walls_census.joined({"stepped": ["5 north"]}, record), {"stepped": ["5 north"]})
+        record["kept_stepped"]["5 north"] = "uneven earth"
+        self.assertEqual(house_walls_census.joined({"stepped": ["5 north"]}, record), {})
 
     def test_every_kept_side_gives_its_reason(self):
         with open(RECORD, encoding="utf-8") as handle:
             record = json.load(handle)
-        for part in ("kept", "kept_past_house"):
+        for part in ("kept", "kept_past_house", "kept_stepped"):
             self.assertEqual([side for side, why in record[part].items() if not why.strip()], [], part)
         self.assertEqual(set(record["kept"]) & set(record["kept_past_house"]), set())
 
