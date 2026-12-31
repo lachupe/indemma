@@ -177,3 +177,7 @@ Tip 5dfe525e61fc853c2a5c296b47e36c364a46df05: on the House kit lead's order the 
 - verdict: land
 - source: <storage>/topics/bugfixing-1230/review-355.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Note 2026-12-31
+
+What is left (the exceptions list to zero) goes on under FIX.1292, by the user's word of 31 Dec noted above.
