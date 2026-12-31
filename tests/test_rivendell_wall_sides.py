@@ -46,8 +46,8 @@ STANDS = {
 }
 WAYS = {("8020", "north"): 8.0, ("96845", "north"): 8.0, ("99000", "south"): 8.0, ("114374", "east"): 8.0, ("114374", "south"): 8.0,
         ("115658", "north"): 8.0, ("119443", "west"): 8.0}
+LAID_BY = {("8003", "south"): "18155"}
 CLOSED = [side for side in STANDS if side not in WAYS]
-TWICE = ("8003", "south")
 OUTDOORS = ("8066", "99000", "114374", "119443")
 STAND_IN = ([-1.0, 0.0, -0.1], [1.0, 2.0, 0.1])
 
@@ -224,20 +224,20 @@ class RivendellWallSides(unittest.TestCase):
         for (room, side), form in STANDS.items():
             with self.subTest(room=room, side=side):
                 pieces, line = self.side(room, side)
-                own = [p for p in pieces if p["storey"] == self.frames[self.frame_of[room]]["rooms"][room][4]]
+                rows = self.frames[self.frame_of[room]]["rooms"]
+                own = [p for p in pieces if p["storey"] == rows[LAID_BY.get((room, side), room)][4]]
                 self.assertTrue(any(form in p["mesh"] for p in on_line(own, line, 1.7)))
                 if form not in (STONE, TIMBER):
                     self.assertEqual([p["mesh"] for p in on_line(own, line, 0.4) if "/bay-" in p["mesh"]], [])
 
     def test_no_wall_lies_over_another_on_one_line(self):
         for room, side in [*STANDS, *WAYS]:
-            if (room, side) != TWICE:
-                with self.subTest(room=room, side=side):
-                    self.assertEqual(doubled(*self.side(room, side)), [])
+            with self.subTest(room=room, side=side):
+                self.assertEqual(doubled(*self.side(room, side)), [])
 
-    @unittest.expectedFailure
     def test_one_cloth_only_between_the_track_and_the_pavilion(self):
-        self.assertEqual(doubled(*self.side(*TWICE)), [])
+        pieces, line = self.side("8003", "south")
+        self.assertEqual({p["storey"] for p in on_line(pieces, line, 0.4) if CLOTH in p["mesh"]}, {self.frames[CITY]["rooms"]["18155"][4]})
 
     def test_every_closed_side_is_closed(self):
         for room, side in CLOSED:
