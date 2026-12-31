@@ -40,7 +40,6 @@ const DRY_SHARE: float = 0.4
 ## The soil's noise (soil_at()): its seed, and its frequency a window unit (patches some eight cells across).
 const SOIL_SEED: int = 231
 const SOIL_FREQUENCY: float = 0.008
-const BODY_LOOK: Dictionary = {"daylight": 1.0, "body": 1.0}
 
 ## The window coordinate of a point's left edge (column `i`) and top edge (row `j`).
 static func window_x(land: Dictionary, per: int, origin: Vector3i, i: int) -> float:
@@ -1087,7 +1086,7 @@ static func water_level(e: Dictionary, id: int) -> float:
 	return 0.0
 
 static func body_look(e: Dictionary, id: int, map_origin: Vector2) -> Dictionary:
-	var look := BODY_LOOK.merged({"map_origin": map_origin})
+	var look := WaterShaders.BODY_LOOK.merged({"map_origin": map_origin})
 	for info: Dictionary in e.get("bodies", []):
 		if int(info["id"]) != id or info.get("kind") != "river" or not info.has("current"):
 			continue
