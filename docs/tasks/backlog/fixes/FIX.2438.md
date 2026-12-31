@@ -11,12 +11,12 @@ verification: {"scenario": "From 42132 looking east in first person the hall's v
 topic_plan: "self"
 fast_check: "hall_eyes_smoke"
 deep_check: "ceiling_halls_smoke elven_lids_map_smoke and before/after picture of 42132"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "641e6d84cc", "verdict": "land", "check": ["hall_eyes_smoke"], "source": "<storage>/topics/bugfixing-1230/review-326.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "handed-over"
 branch: "fix/hall-ceiling-props-1231@7fd82d8be3"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/hall-ceiling-props-1231@7fd82d8be3", "started": "2026-12-31T02:24:26Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7fd82d8be3", "verdict": "land", "check": ["hall_eyes_smoke"], "source": "<storage>/topics/bugfixing-1230/review-330.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2438 — In first person inside, the far end of a great hall has no ceiling: a black opening high over the far wall (seen from 42132 looking east, hall h41099)
@@ -69,4 +69,15 @@ Found 2026-12-30 beside FIX.2405; on main 0fc22a6308, not caused by that branch.
 - verdict: land
 - check: hall_eyes_smoke
 - source: <storage>/topics/bugfixing-1230/review-326.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-31 · 7fd82d8be3 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 7fd82d8be3
+- verdict: land
+- check: hall_eyes_smoke
+- source: <storage>/topics/bugfixing-1230/review-330.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
