@@ -372,6 +372,7 @@ class Place:
     under_open: list = field(default_factory=list)
     stepped: list = field(default_factory=list)
     banks: tuple = ()
+    caves: dict = field(default_factory=dict)   # the banks that are cave rooms of their own storey, as they are there (seen_from())
 
     def open_over(self, storey):
         """The rectangles (x0, y0, x1, y1, in units) where a void on `storey` or above it opens the column down through `storey`: down to the
@@ -437,10 +438,14 @@ def spans_water(place, over, storey):
 
 def level_with(place, r, o):
     """Whether a way between shell room `r` and room `o` is walked on one level: the map gives them one storey, or `o`'s floor lies less
-    than half a storey from `r`'s, whatever storey the map gives it. Asked of each way: a bank stood on `r`'s storey for another room's way
+    than half a storey from `r`'s, whatever storey the map gives it. Of two cave rooms of different storeys one must be open water: over
+    dry rock neither storey is drawn with the other (sights()). Asked of each way: a bank stood on `r`'s storey for another room's way
     (seen_from()) is no nearer to `r`. A bridge over the water of `r`'s storey is over it, never beside it."""
     if o.storey == r.storey and o.id not in place.banks:
         return True
+    cave = place.caves.get(o.id, o)
+    if cave.shell and not (open_water(r) or open_water(cave)):
+        return False
     return abs(over_base(o, r.storey) - r.floor) < LEVEL / 2.0 and not spans_water(place, o, r.storey)
 
 
@@ -461,6 +466,7 @@ def seen_from(place, storey):
     seen = copy.copy(place)
     seen.rooms = {k: beside.get(k, room) for k, room in place.rooms.items()}
     seen.banks = tuple(sorted(beside))
+    seen.caves = {k: place.rooms[k] for k in seen.banks if place.rooms[k].shell}
     seen.stubs = [way for way in place.stubs if way[0] not in beside]
     seen.secrets = [way for way in place.secrets if way[0] not in beside]
     return seen
