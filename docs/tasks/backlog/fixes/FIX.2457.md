@@ -62,3 +62,7 @@ Not MapWindow.levels_drawn: 105228 and 105229 have the storey cell of the rooms 
 - check: raised_deck_smoke
 - source: <storage>/reviews-1230/review-2457-raised-decks.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Paired test run
+
+Red with map_window.gd before the fix: raised_deck_smoke fails with 12 checks, all of them the deck seen from under it through the eyes. Green at 9b90297ea0: 8 of 8 (raised_deck, under_bridge, elven_lids_map, bank_storey, storeys_below, side_one_drawer, architecture, scripts_compile). An undiscovered deck stays hidden; the eyes add open decks alone; MAP and THIRD add nothing. No picture yet; the landing gate has not run.
