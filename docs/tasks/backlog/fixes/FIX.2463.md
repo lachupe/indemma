@@ -6,9 +6,12 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "9a599cea59", "verdict": "land", "check": ["test_wall_owners.py"], "source": "<storage>/reviews-1230/review-2463-garden-path.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+verification: {"scenario": "In room 105227 and along Rivendell's garden path after the bake, house fronts are level and as long as their houses; tests/test_wall_owners.py passes on that world"}
+topic_plan: "self"
+fast_check: "tests/test_wall_owners.py"
+deep_check: "python3 -m bake.tools.house_walls_census on the baked world"
 ---
 
 # FIX.2463 — House walls stepping down Rivendell's garden path belong to no house
