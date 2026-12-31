@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-7c"
+owner: "Mapedit and map fixes"
 verification: {"visual": "The rooms' pictures after the next bake"}
 topic_plan: "self"
 fast_check: "tests/test_side_kits.py"
 deep_check: "landing gate"
 review: {"reviewer": "af7f5b054c3306a13", "model": "opus", "day": "2026-12-30", "sha": "82412f64842b", "verdict": "land", "check": ["stairs_in_sight_smoke"], "source": "<storage>/topics/mapfix-1230/review-2240-round2.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes", "mume-7c"]
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Mapedit and small map fixes", "mume-7c"]
 stage: "handed-over"
-branch: "fix/2240-2258-stairs-patches-1230"
+branch: "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617"
 worktree: "mume3d-me-hedge"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "mume-7c", "machine": "archalpha", "worktree": "mume3d-me-hedge", "branch": "fix/2240-2258-stairs-patches-1230", "started": "2026-12-30T08:24:04Z"}
+stage_note: "ready for coordinator; one joined bake branch"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-hedge", "branch": "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617", "started": "2026-12-31T03:34:58Z"}
 ---
 
 # FIX.2240 — Stairs 5424 east and 5426 east still end at a closed wall or a door half hidden by rock
