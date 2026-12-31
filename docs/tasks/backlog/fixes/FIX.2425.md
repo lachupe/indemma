@@ -1,7 +1,7 @@
 ---
 id: "FIX.2425"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -11,12 +11,11 @@ verification: {"scenario": "No bare strip between the rock's top and a built roo
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell_overhead"
 deep_check: "every shell storey before and after, in memory"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "f9813b70cd5a 2026-12-31"
 landed_work: "23a0e9bc1645"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "f9813b70cd", "verdict": "land", "check": ["test_cave_shell_overhead.py"], "source": "<storage>/topics/bugfixing-1230/review-323.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "f9813b70cd5a 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (3 commit(s) with changes after the judged f9813b70cd) \u00b7 planned: scenario \u00b7 No bare strip between the rock's top and a built room's side"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "land", "check": ["test_cave_shell_overhead.py"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "f9813b70cd5a 2026-12-31", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+closed: "2026-12-31"
 ---
 
 # FIX.2425 — From the raised camera the rock's top stops up to one unit short of a built room's side, a bare strip along the whole side
@@ -74,4 +73,15 @@ Fixed in 98643e7065: the rock's top is cut on the built room's side exactly. Cum
 - verdict: land
 - check: test_cave_shell_overhead.py
 - source: <storage>/topics/bugfixing-1230/review-323.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-31 · 7905a77fa8 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 7905a77fa8
+- verdict: land
+- check: test_cave_shell_overhead.py
+- source: <storage>/topics/bugfixing-1230/review-357.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
