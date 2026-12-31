@@ -293,6 +293,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			if open or view.doors.has(Grid.SIDES[side]) or bool(closure["opening"]) or bool(closure["door"]):
 				openings |= 1 << m
 	var plan := {"skirts": skirts, "run_skirts": run_skirts, "seam_skirts": seam_skirts, "seam_roofs": roofs, "seam_across": outline.get("across", []), "scale": scale,
+		"stretch": catalogue.layout.dims_of(view.id) if mapped else Vector2.ONE,
 		"crags": crags, "dwarven": fitted, "dwarven_openings": openings, "ruby": ruby, "brackets_only": view.ground_facts.on_slope,
 		"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05),
 		"column_stations": stations, "loose_columns": loose,
@@ -1309,7 +1310,7 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 	if bool(plan.get("dwarven", false)):
 		key += "|%s|%s" % [DwarvenHall.interior_ribs(plan), DwarvenHall.full_piers(plan)]
 		if skirted:
-			key += str(plan.get("seam_skirts", []))
+			key += "%s|%s" % [plan.get("seam_skirts", []), plan.get("stretch", Vector2.ONE)]
 		key += "|dwarven|%s|%s|%s" % [plan.get("dwarven_openings", 0), plan.get("ruby", false), plan.get("brackets_only", false)]
 		key += "|grade%s|%s" % [plan["turn"], plan["grade"]] if plan.has("grade") else ""
 	if bool(plan.get("crags", false)):
@@ -1585,11 +1586,15 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 			var middle: Vector3 = (ends[0] + ends[1]) * 0.5
 			var section: Array[Vector3] = [middle + along * run.x, middle + along * run.y, ends[2]]
 			if run.z < 0.0 and TypedRead.flag(plan, "dwarven"):
-				DwarvenHall.return_wall(surface, section, run.z, top)
+				DwarvenHall.return_wall(surface, section, run.z, top, DwarvenHall.return_depth(return_stretch(plan, side)))
 			elif rocky and whole < 0.0 and top - run.z > 1.5 and run.y - run.x > 2.4:
 				crag(surface, section, run.z, top, uv, seed + roundi(run.x * 100))
 			else:
 				add_skirt(surface, plan, section, run.z, top, uv)
+
+static func return_stretch(plan: Dictionary, side: int) -> float:
+	var stretch: Vector2 = plan.get("stretch", Vector2.ONE)
+	return stretch.x if side % 2 == 0 else stretch.y
 
 static func add_skirt(surface: SurfaceTool, plan: Dictionary, ends: Array[Vector3], bottom: float, top: float, uv: Vector2) -> void:
 	var kind: String = str(plan["kind"])

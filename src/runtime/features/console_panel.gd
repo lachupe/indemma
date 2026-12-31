@@ -14,7 +14,7 @@ signal link_clicked(kind: String, payload: String)
 
 const VISIBLE_LINES: int = 3
 const SCROLLBACK_LINES: int = 1000
-const HISTORY_LINES: int = 100
+const HISTORY_LINES: int = 500
 const HISTORY_FILE: String = "user://command-history.json"
 const FONT_SIZE: int = 12
 const TEXT_SIZE: int = 11
@@ -107,6 +107,7 @@ var _typed: String = ""
 var _render_queued: bool = false
 var _history_dirty: bool = false
 var _history_save_queued: bool = false
+var search: ReverseSearch = ReverseSearch.attach(input, func() -> PackedStringArray: return history_of(history_tab()), "Search sent lines")
 
 func _init() -> void:
 	add_to_group(QuitExit.LEAVERS)
@@ -395,6 +396,7 @@ func _back_to_input() -> void:
 	input.deselect_on_focus_loss_enabled = true
 
 func propose(text: String) -> void:
+	search.cancel()
 	input.text = text
 	focus_input()
 	input.caret_column = text.length()
@@ -426,11 +428,16 @@ func edit_command(action: String) -> void:
 			if not input.is_editing():
 				return
 			match action:
-				"earlier": recall(-1)
-				"later": recall(1)
+				"earlier":
+					if not search.step(1) and (recalling() or not search.start_matching()):
+						recall(-1)
+				"later":
+					if not search.step(-1):
+						recall(1)
 				"clear": input.clear()
 				"word": delete_word_before_caret()
 				"backspace": backspace()
+			search.refresh()
 
 func backspace() -> void:
 	if input.has_selection():
@@ -657,18 +664,12 @@ func write_viewed(title: String, text: String) -> void:
 		_main.trim(scrollback_lines)
 		if channel == "main":
 			queue_render()
-	var note: String = "· viewed: %s (whole in the Transcript)" % title
+	var note: String = VIEWED_PREFIX + title + VIEWED_SUFFIX
 	write_log_note(note, "", {"plain": note, "text": note, "local": true, "route": "log", "source": "viewer", "tags": ["client"]})
 
 func write_reply(text: String, color: String = "", bold: bool = false) -> void:
 	write_notice(text, color)
 	write_log_note(text, color, {"plain": text, "text": text, "local": true, "route": "log", "source": "client command",
-		"tags": ["client"]}, bold)
-
-func write_status(words: String, color: String = "", bold: bool = false) -> void:
-	if words.is_empty():
-		return
-	write_log_note(words, color, {"plain": words, "text": words, "local": true, "route": "log", "source": "status",
 		"tags": ["client"]}, bold)
 
 func dim_line(text: String, color: String = "") -> String:
@@ -983,10 +984,15 @@ static func strip_bbcode(bbcode: String) -> String:
 
 const NEWS_TITLE: String = "News of Arda"
 const VIEWED_PREFIX: String = "· viewed: "
+const VIEWED_SUFFIX: String = " (whole in the Transcript)"
 const FAQ_TITLE: String = "FAQ"
 const JUSTICE_TITLE: String = "Justice"
 const SPEAKER_MARK: String = "*"
 const MAX_SPEAKER_LENGTH: int = 20
+
+static func viewed_target(line: String) -> String:
+	var page_title: String = line.get_slice(VIEWED_PREFIX, 1).trim_suffix(VIEWED_SUFFIX).replace("]", "")
+	return "viewed:" + page_title
 
 static func linkify_bbcode(bbcode: String) -> String:
 	var has_justice: bool = JUSTICE_TITLE in bbcode
@@ -1060,7 +1066,8 @@ static func _linkify_segment(seg: String, board_context: bool) -> String:
 		elif ch == VIEWED_PREFIX[0] and seg.substr(i, VIEWED_PREFIX.length()) == VIEWED_PREFIX:
 			var nl: int = seg.find("\n", i)
 			i = n if nl < 0 else nl
-			link = "[url=reader:viewed]%s[/url]" % seg.substr(start, i - start)
+			var line: String = seg.substr(start, i - start)
+			link = "[url=reader:%s]%s[/url]" % [viewed_target(line), line]
 		elif ch == FAQ_TITLE[0] and seg.substr(i, FAQ_TITLE.length()) == FAQ_TITLE and _whole_word_at(seg, i, FAQ_TITLE.length()):
 			link = "[url=reader:faq]FAQ[/url]"
 			i += FAQ_TITLE.length()
@@ -1338,7 +1345,10 @@ func render_new(view: TabView) -> bool:
 func show_channel(tab: String) -> void:
 	if not tab in CHANNELS:
 		return
+	var before: String = history_tab()
 	channel = tab
+	if history_tab() != before:
+		search.cancel()
 	if tabs.current_tab != CHANNELS.find(tab):
 		tabs.current_tab = CHANNELS.find(tab)
 	mark_unread(tab, false)
@@ -1392,6 +1402,8 @@ func set_side_note(text: String) -> void:
 	set_side_status(_side_text)
 
 func set_secret(on: bool) -> void:
+	if on:
+		search.cancel()
 	if input.secret and not on:
 		input.text = ""
 	input.secret = on

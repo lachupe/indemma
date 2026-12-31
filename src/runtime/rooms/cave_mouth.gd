@@ -329,6 +329,7 @@ static func lay_growth(node: Node3D, leaves: Array[MeshInstance3D], half: float,
 		node.add_child(laid)
 		door.laid = laid
 		leaf.visible = not is_equal_approx(door.angle, door.open_angle)
+		InsideOnly.look_again(leaf)
 
 static func shut_box(leaf: MeshInstance3D) -> AABB:
 	return Door.of(leaf).transform_at(0.0) * leaf.mesh.get_aabb()

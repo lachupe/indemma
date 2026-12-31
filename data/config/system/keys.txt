@@ -101,6 +101,7 @@
 #bind text:Tab=#complete
 #bind line:Up=#edit earlier
 #bind line:Down=#edit later
+#bind text:Ctrl+R=#edit search
 #bind line:Ctrl+U=#edit clear
 #bind line:Ctrl+W=#edit word
 #bind line:Ctrl+H=#edit backspace

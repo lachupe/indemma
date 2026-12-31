@@ -741,6 +741,7 @@ static func follow_way_lids(views: Dictionary, roof: MapRoof, inside: bool, cata
 		var lid: Node3D = view.get_node_or_null(RoomExits.HATCH + "up") as Node3D if view != null and is_instance_valid(view) else null
 		if lid != null:
 			lid.visible = shown
+			InsideOnly.look_again(lid)
 		# A model replaces the entire interior outside. Its down hatch can
 		# sit beyond the miniature footprint even when the floor is hidden.
 		if is_instance_valid(view) and roof.has_meta("turf_model"):
@@ -750,6 +751,7 @@ static func follow_way_lids(views: Dictionary, roof: MapRoof, inside: bool, cata
 			var hatch := view.get_node_or_null(RoomExits.HATCH + "down") as Node3D
 			if hatch != null:
 				hatch.visible = inside
+				InsideOnly.look_again(hatch)
 
 static func show_ceilings(window: MapWindow, roof: MapRoof, inside: bool) -> void:
 	for id: String in roof.rooms:
