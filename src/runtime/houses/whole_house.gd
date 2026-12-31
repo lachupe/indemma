@@ -19,6 +19,13 @@ const GLASS_NEAR: float = 1.2
 const JAMB: float = 0.3
 const BODY_IN: float = 0.6
 const AT_DOOR: float = 0.06
+const FLAT: float = 0.15
+const SLACK: float = 0.04
+const DOOR_DEEP: float = 1.2
+const LANE: float = 0.45
+const WALK_STEP: float = 0.2
+const SHIFT_STEP: float = 0.4
+const WALL_PULL: float = 2.0
 
 const POURED := &"whole_house_poured"
 
@@ -257,3 +264,193 @@ static func nearer(at: float, reach: float) -> float:
 	var inner := minf(reach, INNER)
 	var far := INNER - absf(at)
 	return signf(at) * (inner - far if far < AT_WALL else absf(at) * (inner - AT_WALL) / (INNER - AT_WALL))
+
+static func settle(catalogue: MapCatalogue, room: MapRoomView, group: Node3D, records: Array, furniture: Array) -> void:
+	var inside := inside_of(plan_of(catalogue, room.id))
+	if inside.size == Vector2.ZERO:
+		return
+	var things := standing(room, group)
+	var fixed: Array[Rect2] = []
+	for layout: Node in furniture:
+		for thing: Dictionary in standing(room, layout as Node3D):
+			var stood: Array[Rect2] = thing["boxes"]
+			fixed.append_array(stood)
+	var wells := RoomExits.stairwells(room)
+	var spots: Array[Vector2] = []
+	var kept: Array[Rect2] = []
+	var lanes: Array[Rect2] = [Rect2(Vector2.ZERO, Vector2.ZERO).grow(LANE)]
+	for pair: Array in WayRecords.sides_of(catalogue, room.id):
+		var face := TypedRead.dict(TypedRead.dict(TypedRead.dict(WayRecords.sides(catalogue), str(pair[0])), "faces"), str(pair[1]))
+		var side: int = Grid.SIDES.find(TypedRead.text(face, "dir"))
+		if side < 0 or not face.has("window"):
+			continue
+		var window := TypedRead.dict(face, "window")
+		var normal := RectIndex.side_normal(side)
+		var across := Vector3.UP.cross(normal)
+		var along := across * WayObject.window_transform({"window": window, "dir": Grid.SIDES[side]}).origin.dot(across)
+		var out := BuildingIndex.reach_of(TypedRead.arr(plan_of(catalogue, room.id), INSIDE), normal)
+		var jamb := across * TypedRead.num(window, "width") * 0.5
+		var deep := normal * (out - DOOR_DEEP)
+		kept.append(between(flat(along - jamb + normal * out), flat(along + jamb + deep)).grow(-SLACK))
+		var spot := flat(along + normal * entry_reach(catalogue, room.id, side, Grid.SIZE * 0.5))
+		spots.append(spot)
+		lanes.append(between(spot, flat(along)).grow(LANE))
+		lanes.append(between(flat(along), Vector2.ZERO).grow(LANE))
+	for well: Rect2 in wells:
+		kept.append(well)
+		lanes.append(between(Vector2(well.get_center().x, 0.0), Vector2.ZERO).grow(LANE))
+		lanes.append(between(well.get_center(), Vector2(well.get_center().x, 0.0)).grow(LANE))
+	clear_away(inside, kept, things, records)
+	var boxes: Array[Rect2] = fixed.duplicate()
+	boxes.append_array(wells)
+	for thing: Dictionary in things:
+		var stood: Array[Rect2] = thing["boxes"]
+		boxes.append_array(stood)
+	if not walks(inside, boxes, spots, wells):
+		kept.append_array(lanes)
+		clear_away(inside, kept, things, records)
+
+static func flat(at: Vector3) -> Vector2:
+	return Vector2(at.x, at.z)
+
+static func between(one: Vector2, other: Vector2) -> Rect2:
+	return Rect2(one, Vector2.ZERO).expand(other)
+
+static func standing(room: MapRoomView, group: Node3D) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for child: Node in group.get_children():
+		var holder := child as Node3D
+		if holder == null or holder.has_meta("hung") or holder.has_meta("on"):
+			continue
+		var meshes := holder.find_children("*", "MeshInstance3D", true, false)
+		if holder is MeshInstance3D:
+			meshes.append(holder)
+		var boxes: Array[Rect2] = []
+		for node: Node in meshes:
+			var drawn := node as MeshInstance3D
+			if drawn.mesh == null or not drawn.visible or PropLights.source_effect(drawn):
+				continue
+			var box: AABB = group.transform * holder.transform * NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()
+			var floor_height := DrawnGround.in_room(room, box.get_center())
+			if box.end.y - floor_height > FLAT and box.position.y - floor_height < EntityView.HEIGHT:
+				boxes.append(Rect2(flat(box.position), flat(box.size)))
+		if not boxes.is_empty():
+			var guests: Array[Node3D] = []
+			for other: Node in group.get_children():
+				var guest := other as Node3D
+				if guest != null and guest.has_meta("on") and holder.has_meta("name") and str(guest.get_meta("on")) == str(holder.get_meta("name")):
+					guests.append(guest)
+			found.append({"holder": holder, "boxes": boxes, "guests": guests})
+	return found
+
+static func clear_away(inside: Rect2, kept: Array[Rect2], things: Array[Dictionary], records: Array) -> void:
+	for thing: Dictionary in things:
+		var boxes: Array[Rect2] = thing["boxes"]
+		var alone: Array[Rect2] = []
+		if fits(inside.grow(SLACK), kept, alone, boxes, Vector2.ZERO):
+			continue
+		var others: Array[Rect2] = []
+		for other: Dictionary in things:
+			if other["holder"] != thing["holder"]:
+				var theirs: Array[Rect2] = other["boxes"]
+				others.append_array(theirs)
+		var shift := place_for(inside, kept, others, boxes)
+		if shift == Vector2.ZERO:
+			continue
+		var by := Vector3(shift.x, 0.0, shift.y)
+		var host: Node3D = thing["holder"]
+		var guests: Array[Node3D] = thing["guests"]
+		var movers: Array[Node3D] = guests.duplicate()
+		movers.append(host)
+		for mover: Node3D in movers:
+			for record: Dictionary in records:
+				var at: Vector3 = record["position"]
+				if str(record.get("item", "")) == str(mover.get_meta("item", "")) and flat(at - mover.position).length() < WALK_STEP:
+					record["position"] = at + by
+					break
+			mover.position += by
+		for i: int in boxes.size():
+			boxes[i] = Rect2(boxes[i].position + shift, boxes[i].size)
+
+static func fits(inside: Rect2, kept: Array[Rect2], others: Array[Rect2], boxes: Array[Rect2], shift: Vector2) -> bool:
+	for box: Rect2 in boxes:
+		var moved := Rect2(box.position + shift, box.size)
+		if not inside.encloses(moved):
+			return false
+		for taken: Rect2 in kept:
+			if moved.intersects(taken):
+				return false
+		for other: Rect2 in others:
+			if moved.intersects(other) and not box.intersects(other):
+				return false
+	return true
+
+static func wall_gap(inside: Rect2, box: Rect2) -> float:
+	var low := box.position - inside.position
+	var high := inside.end - box.end
+	return minf(minf(low.x, low.y), minf(high.x, high.y))
+
+static func place_for(inside: Rect2, kept: Array[Rect2], others: Array[Rect2], boxes: Array[Rect2]) -> Vector2:
+	var whole := boxes[0]
+	for box: Rect2 in boxes:
+		whole = whole.merge(box)
+	var room_for := inside.grow(-0.005)
+	var least := room_for.position - whole.position
+	var far := room_for.end - whole.end
+	var most := Vector2(maxf(far.x, least.x), maxf(far.y, least.y))
+	var near := Vector2.ZERO.clamp(least, most)
+	var gap := wall_gap(inside, Rect2(whole.position + near, whole.size))
+	var tries := PackedVector3Array()
+	for i: int in ceili((most.x - least.x) / SHIFT_STEP) + 1:
+		for j: int in ceili((most.y - least.y) / SHIFT_STEP) + 1:
+			var shift := Vector2(minf(least.x + i * SHIFT_STEP, most.x), minf(least.y + j * SHIFT_STEP, most.y))
+			var cost := shift.length() + WALL_PULL * absf(wall_gap(inside, Rect2(whole.position + shift, whole.size)) - gap)
+			tries.append(Vector3(cost, shift.x, shift.y))
+	tries.append(Vector3(0.0, near.x, near.y))
+	tries.sort()
+	var alone: Array[Rect2] = []
+	for around: Array[Rect2] in [others, alone]:
+		for row: Vector3 in tries:
+			if fits(inside, kept, around, boxes, Vector2(row.y, row.z)):
+				return Vector2(row.y, row.z)
+	return near
+
+static func walks(inside: Rect2, boxes: Array[Rect2], spots: Array[Vector2], wells: Array[Rect2]) -> bool:
+	var half := EntityView.BODY_WIDTH * 0.5
+	var open := inside.grow(-half)
+	var wide := int(open.size.x / WALK_STEP) + 1
+	var deep := int(open.size.y / WALK_STEP) + 1
+	var seen := PackedByteArray()
+	seen.resize(wide * deep)
+	for box: Rect2 in boxes:
+		var taken := box.grow(half)
+		var from := Vector2i(((taken.position - open.position) / WALK_STEP).ceil())
+		var to := Vector2i(((taken.end - open.position) / WALK_STEP).floor())
+		for i: int in range(maxi(from.x, 0), mini(to.x + 1, wide)):
+			for j: int in range(maxi(from.y, 0), mini(to.y + 1, deep)):
+				seen[j * wide + i] = 1
+	var cell := func(at: Vector2) -> int:
+		var found := Vector2i(((at - open.position) / WALK_STEP).round()).clamp(Vector2i.ZERO, Vector2i(wide - 1, deep - 1))
+		return found.y * wide + found.x
+	var start: int = cell.call(Vector2.ZERO)
+	if seen[start] == 1:
+		return false
+	seen[start] = 2
+	var queue := PackedInt32Array([start])
+	var head := 0
+	while head < queue.size():
+		var at := queue[head]
+		head += 1
+		for next: int in [at - 1, at + 1, at - wide, at + wide]:
+			if next >= 0 and next < seen.size() and seen[next] == 0 and absi(next % wide - at % wide) <= 1:
+				seen[next] = 2
+				queue.append(next)
+	for spot: Vector2 in spots:
+		var there: int = cell.call(spot)
+		if seen[there] != 2:
+			return false
+	for well: Rect2 in wells:
+		var beside := well.grow(half + 0.25)
+		if not Array(queue).any(func(at: int) -> bool: return beside.has_point(open.position + Vector2(at % wide, floori(float(at) / wide)) * WALK_STEP)):
+			return false
+	return true

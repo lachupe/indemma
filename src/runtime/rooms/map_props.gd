@@ -161,6 +161,9 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if stable and kind == "hay" and HouseFurniture.excess_hay(item, hay_piles):
 			fates[str(item["id"])] = "the stable already has enough loose hay"
 			continue
+		if kind == "crops" and item["origin"] != "hand" and not bool(item.get("by_hand", false)) and not WholeHouse.plan_of(catalogue, room.id).is_empty():
+			fates[str(item["id"])] = "crops do not grow under a house roof"
+			continue
 		if kind == "stall" and stable and item["origin"] != "hand" and not bool(item.get("by_hand", false)):
 			fates[str(item["id"])] = "animal stalls are built from the stable wall bays"
 			continue
@@ -439,6 +442,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	if WholeHouse.is_small(catalogue, room.id):
 		taken = WholeHouse.held_for(catalogue, room.id, items)
 	HouseFurniture.build(room, group, furnishing, taken, catalogue, overlay)
+	WholeHouse.settle(catalogue, room, group, records, room.get_children().filter(func(node: Node) -> bool: return node is HouseFurniture.Layout))
 	if had_columns or not room.loose_hall_columns.is_empty():
 		RoomCeiling.refresh_columns(room, catalogue, overlay)
 	DialRanks.mark_landmark(room, DialRanks.landmark_of(DistanceDial.numbers(catalogue), stood) if DialRanks.on_dial(room, catalogue) else null)
