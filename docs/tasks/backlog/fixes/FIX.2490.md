@@ -6,43 +6,32 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "A test compares the two lists of open-place names and passes"}
 requests: ["FIX.2463"]
 ---
 
 # FIX.2490 — found.gd does not know "path to", "trail to" and "lane to" as open places
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the review of `integration/cities-0101` @ d8aedf2f70, 2026-12-31. FIX.2463 added "path to", "path towards", "trail to", "trail towards", "lane to" and "lane towards" to `ROOFLESS_OPEN_NAMES` in `bake/room_rules/room_facts/presentation.py`. The same list in `tools/found_gd/rooms/settlements.gd` did not get them.
+Outcome: both lists say the same, and a test holds them equal.
+Constraints: `settlements.gd` decides which rooms count as buildings when `found.json` is made, so found spaces can move. Compare `found.json` before and after; do it between packages, not in a running one.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `ROOFLESS_OPEN_NAMES` is the same list in both files.
+- A Python test reads both files and fails when a name stands in only one of them.
+- 105227 (Path towards the Northern Part of Elrond's Home), the only room that differs today, is no roofless building in either.
+- `found.json` made again differs in nothing else, or each difference is named here.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+The new test, then `tools/found_refresh.sh` and a comparison of `data/overlays/found.json`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Not changed with the shared city bake, on purpose: the coordinator, 2026-12-31.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: the test first, red, then the list.

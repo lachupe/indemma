@@ -42,7 +42,7 @@ Capture rooms: 744, 745, 543, after a bake.
 
 Fact and owner: spec `tools/place_by_hand/blue_mountains_mine_slope.json` (tools/place_by_hand.py), the boulders as its `hand` props; the row of 744 dropped from `data/overlays/house_census.json` (tools/house_waves.py)
 Undo: revert commits c972345a13 and 792bf121c8 on `fix/walls-fornost-1231b`, or drop the entries named above one by one (each says its own undo).
-Dependencies / unresolved choices: the branch needs a bake; shares no row with MAPEDIT.1829 (same file `sides_hand.json`, other entries).
+Dependencies / unresolved choices: the branch needs a bake. It has no line in `sides_hand.json` any more: that line laid nothing.
 
 ## Result and handoff
 
