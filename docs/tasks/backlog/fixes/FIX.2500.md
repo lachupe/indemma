@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "Exercise underwater side passage, return direction, real stairs and slope controls"
 deep_check: "Verify swimming connections at 119150\u2013119152 and 17671\u201317674, preserving the upper stair to 119151"
 implementers: ["01a2cdfa-5f28-7241-b456-a11daeb1c7a7", "ABR caves"]
-stage: "in-progress"
-branch: "fix/abr-water-0101"
+stage: "handed-over"
+branch: "fix/abr-water-0101@54c3a14ec9"
 worktree: "mume3d-abr-water"
-assignment: {"session": "01a2cdfa-5f28-7241-b456-a11daeb1c7a7", "name": "ABR caves", "machine": "archalpha", "worktree": "mume3d-abr-water", "branch": "fix/abr-water-0101", "started": "2026-12-31T23:23:00Z"}
+stage_note: "Independent code review passed. Shared refresh and bake needed. Gate pending."
+assignment: {"session": "01a2cdfa-5f28-7241-b456-a11daeb1c7a7", "name": "ABR caves", "machine": "archalpha", "worktree": "mume3d-abr-water", "branch": "fix/abr-water-0101@54c3a14ec9", "started": "2026-12-31T23:32:12Z"}
 ---
 
 # FIX.2500 — Keep submerged cave passages free of stair geometry while retaining their openings
