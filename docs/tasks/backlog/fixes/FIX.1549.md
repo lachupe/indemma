@@ -67,3 +67,7 @@ Branch fix/1549-worded-slope-stays-1223 @ b55cbb5307: a doorless way whose words
 ## Note 2026-12-30
 
 The branch fix/1549-worded-slope-stays-1223 never landed: update it to today's main for the next bake, or drop it.
+
+## Note 2026-12-31
+
+31 Dec: main 2081f0838b, 115143: no slope or hole seen in a view to the north and down (v1549.png, same run): the view does not judge it.
