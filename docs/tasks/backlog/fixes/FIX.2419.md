@@ -74,3 +74,7 @@ Also: after FIX.2418 (branch fix/2418-2381-cave-floor-cuts-1230 @ 7c87b89883) th
 - check: stairs_in_sight_smoke
 - source: <storage>/topics/bugfixing-1230/review-343.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Tested 2026-12-31 (D2)
+
+fix/stair-heights-1231 @ 7c19da6d63: stairs_in_sight_smoke 40, ground_field_smoke 387, face_opening_smoke 94, cave_open_floor_smoke 27 passed on arch; stairs test fails without the cure. Not run: landing gate, pictures, review.
