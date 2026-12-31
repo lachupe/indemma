@@ -199,7 +199,7 @@ static func arch_supports(tool: SurfaceTool, span: float, drop: float, foot: flo
 		rib(tool, near)
 		rib(tool, far)
 		plinth(tool, Vector3(foot, -drop, wide * side))
-		bar(tool, Vector3(foot, -drop, wide * side), Vector3(foot, SPRING - drop, wide * side), LEG)
+		bar(tool, Vector3(foot, -drop, wide * side), Vector3(foot, SPRING - drop + SEATED, wide * side), LEG)
 		for i: int in range(1, 6):
 			var x := lerpf(start, joint, i / 6.0)
 			var from := height_on(near, x)

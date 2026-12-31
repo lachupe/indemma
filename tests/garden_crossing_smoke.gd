@@ -84,6 +84,13 @@ func arch() -> void:
 			legs.append(Vector2(-3.1, (GardenCrossing.NARROW + GardenCrossing.EDGE) * 0.5 * side) * toward)
 			legs.append(Vector2(8.7, (GardenCrossing.HEDGED + GardenCrossing.EDGE) * 0.5 * side) * toward)
 		ribs_sprout(points_of(deck, metres, [Bridge.Span.ROAD_NODE]), legs)
+		for i: int in [1, 3]:
+			var top := -INF
+			for point: Vector3 in points_of(deck, metres, [Bridge.Span.ROAD_NODE]):
+				var off := legs[i].distance_to(Vector2(point.x, point.z))
+				if off > 0.068 and off < 0.1 and absf(point.y - GardenCrossing.SPRING + 4.6) < 0.05:
+					top = maxf(top, point.y - GardenCrossing.SPRING + 4.6)
+			check(top > 0.0065, "The far legs reach into their ribs: %.4f" % top)
 		caps_whole(deck, metres, toward)
 		for i: int in GardenCrossing.post_bays(6.0):
 			for side: float in [-1.0, 1.0]:
