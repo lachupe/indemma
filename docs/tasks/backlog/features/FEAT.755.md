@@ -1,13 +1,15 @@
 ---
 id: "FEAT.755"
 kind: "feature"
-status: "parked"
+status: "superseded"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "House kit track"
+closed: "2026-12-31"
+superseded_by: "FEAT.889"
 ---
 
 # FEAT.755 — Moria: huge dwarven stairs and ramps that carry exits and rooms (study first)
@@ -86,3 +88,7 @@ Newer than the note above: feat/moria-broken-stair-1224 @ a19f243606 (pushed). T
 ## Design proposal, 28 December 2026
 
 [Moria: layout, chasms, stairs, light and air](../../../plan/moria-design.md) collects the proposals: stairs in its section "Stairs", missing pieces in "Pieces". Not accepted yet; it waits for the user.
+
+## Superseded 2026-12-31 by FEAT.889
+
+Closed, not finished: the user, 2026-12-31, "CLose moria tickets, moria worker is on moria now". Moria's work is with session Moria (FEAT.889). The open points and readings above stay valid as input.
