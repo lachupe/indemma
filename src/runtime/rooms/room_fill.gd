@@ -415,6 +415,7 @@ func step(until: int, block: bool = false) -> void:
 	_sinks.clear()
 	stage = READY
 	took_ms = Time.get_ticks_msec() - started_ms
+	print("FILL took_ms=%d facts_ms=%d slices=%d kit_waits=%d spent=%s looks=%s props=%s" % [took_ms, facts_ms, slices, kit_waits, str(spent_usec), str(look_times), str(props_ahead.counts() if props_ahead != null else {})])
 
 func _batch_overlay() -> MapOverlay:
 	if _work_overlay == null and _overlay != null:

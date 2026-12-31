@@ -127,14 +127,19 @@ func prepare_some(until: int, fill: RoomFill = null) -> bool:
 	prefabs.preparing = true
 	while not _to_make.is_empty():
 		var wanted: Array = _to_make.pop_back()
+		var probe_a: int = Time.get_ticks_usec()
 		var view := RoomObjectView.new()
 		var variety: int = wanted[2]
 		view.variety = variety
 		MapProps.hand_model(view, str(wanted[0]), str(wanted[3]))
 		var base: String = "%s|%s" % [wanted[0], wanted[1]]
+		var probe_b: int = Time.get_ticks_usec()
 		prefabs.shape(view, base, view.build.bind(str(wanted[0]), str(wanted[1])))
+		var probe_c: int = Time.get_ticks_usec()
 		FloorClear.make_ready(view)
+		var probe_d: int = Time.get_ticks_usec()
 		view.free()
+		print("PREFAB %s variety=%d model_us=%d shape_us=%d clear_us=%d" % [base, variety, probe_b - probe_a, probe_c - probe_b, probe_d - probe_c])
 		if variety == 0 and prefabs.reads_variety(base):
 			for other: int in range(PropPrefabs.VARIETIES - 1, 0, -1):
 				_to_make.append([wanted[0], wanted[1], other, wanted[3]])
