@@ -12,6 +12,7 @@ The user asked “Go on with M2. Let Claude work on the 95 misplaced rooms and c
 
 - Two independent Claude passes cover the 95 corner offsets and 39 uncertain rooms. Recheck all positions together with the M1 routes, declared vaults, shaft and district crossings. Keep the 8-cell drift, ramp and landing, gathering floor, Mustering stair and ten-fighter throne.
 - [Client inspection](../tasks/backlog/features/FEAT.919.md) is the first landing. Moria High builds the opt-in tool. The coordinator gates landing after the release. Preserve private inputs separately. A developer view is evidence for placement and never clears a production overlay by itself.
+- [Playable area on narrow floors](../tasks/backlog/features/FEAT.924.md) covers standing, crowds and movement along the catwalks.
 - The full world change remains held until every new separation, collision and blocked way is addressed. The M1 conservative import would separate 313 directed exits. Require a tested return from each junction, with walls and doors present, before authoring live changes.
 - In parallel the Moria session owns the replacement of the retired wall kits, beginning with Durin’s Gate. Use fitted walls for great halls, continuous dressed rock for dug passages, natural rock for caves and masonry where named. Keep a wall in place through each transition.
 
