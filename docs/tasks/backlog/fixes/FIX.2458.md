@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit Grey Havens"
 verification: {"visual": "Forlond 1757 board clear of parapet, five benches, both paths open"}
 topic_plan: "self"
 fast_check: "python -m unittest tests.test_forlond_details"
 deep_check: "Street level 1757 west after scheduled bake"
+implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
+stage: "in-progress"
+branch: "feat/havens-four-plots-0101"
+worktree: "mume3d-havens-four-0101"
+assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "House Kit Grey Havens", "machine": "archalpha", "worktree": "mume3d-havens-four-0101", "branch": "feat/havens-four-plots-0101", "started": "2026-12-31T22:42:05Z"}
 ---
 
 # FIX.2458 — Grey Havens: a rough wooden prop stands in and over the low wall west of Outdoor Meeting Grounds (1757)
