@@ -10,8 +10,11 @@ goal: the plan and the placement are generated, the visible parts are authored m
 ## Who draws a house
 
 `python3 tools/house_drawers.py` reads the baked world and counts every drawer by places and rooms.
-`tests/test_house_drawers_ratchet.py` holds the old ones to `tests/house_drawers_ratchet.json`, the rooms on an old drawer when it
-was written: a room may leave that set and never join it, unless it is new to the map. "Everywhere" is reached when the set is empty. A building with a model outside and rooms inside is two places, one for each view.
+The old building systems are the exception (ADR 0616): walls hung side by side by the side kit, the older lids, hobbit hills and houses built in
+code. They draw only the rooms in `data/house_kit/old_kit_exceptions.json`, which `python3 tools/old_kit.py --write` makes from the baked world;
+it takes rooms off and never adds one. `tests/test_house_drawers_ratchet.py` fails on a room drawn old that is not listed and on a listed room that
+is no longer drawn old. In the game `src/runtime/houses/old_kit.gd` refuses a room that is not listed: an error, and nothing old is drawn.
+**Whoever adds a building gives it a plan or a whole model**; the list takes no new building. A building with a model outside and rooms inside is two places, one for each view.
 
 | Drawer | Code | Draws | Replaced by |
 |---|---|---|---|
@@ -500,8 +503,8 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
 - **Whole house**: a house of the open land whose room has a frame of its own. `data/house_kit/whole_forms.json` holds one form per room: kind, wall, lining,
   ceiling height, roof form and cover, door, windows, hearth, shelves, a smaller `body` in its yard. Each choice quotes the room's words (`words`), or says
   that it is our choice (`ours`) or follows a drawn prop (`drawn`). `python3 -m tools.house_lab.whole_houses [--world DIR]` lays each form twice with the
-  same builder (`whole_plan.py`): inside, on the room and its baked ways (`data/house_kit/whole/ROOM.json`), and outside, at the size of the home's site
-  (`whole_outsides.json`, which takes the place of the home's own placements; its way and leaf stay). To add a house, write its form and run the command.
+  same builder (`whole_plan.py`): inside, on the room and its baked ways (`data/house_kit/whole/`, a file for each room), and outside, at the size of the home's site
+  (`whole_outsides.json`, which takes the place of the home's own placements; its way and leaf stay). To add a house, write its form and run the command: a new house never comes to the older drawers.
   `src/runtime/houses/whole_house.gd` pours each side of the ground storey with the crown's own pour, so no wall panel, corner post or foundation of the
   side kit stands in such a house; a way more than 1 cm off the plan is an error. `--check` says whether the files still fit the world.
   `tests/test_whole_houses.py` holds the plans, `tests/whole_house_smoke.gd` what the game builds. The room's floor and the leaf's width stay the bake's:

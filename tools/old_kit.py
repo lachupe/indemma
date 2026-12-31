@@ -15,6 +15,7 @@ import house_census  # noqa: E402
 import house_drawers  # noqa: E402
 
 from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import side_key  # noqa: E402
 from bake.tools import place_walls_census  # noqa: E402
 
 ROOT = store_paths.ROOT
@@ -82,12 +83,6 @@ def shell_rooms(path):
     return {str(room) for frame in frames.values() for room in frame["rooms"]}
 
 
-def rooms_of(edge):
-    if edge.startswith(("lip:", "ring:")) or (edge.startswith("rest:") and "|" not in edge):
-        return [edge.split("#")[0].rsplit("/", 1)[-1]]
-    return [half.split(":")[0] for half in edge.removeprefix("steps:").removeprefix("rest:").split("|") if half]
-
-
 def piece_file(name, facts):
     path = facts.get("path", "")
     return path.removeprefix("res://assets/") if path else name.removeprefix("kit:")
@@ -113,18 +108,18 @@ class Walls:
             if not self.files[mesh]:
                 continue
             key = self.edges[edge]
-            in_shell = role < len(roles) and kit_role[role] and all(room in self.shell for room in rooms_of(key))
+            in_shell = role < len(roles) and kit_role[role] and all(room in self.shell for room in side_key.rooms_of(key))
             if not in_shell:
                 self.laid[key].add(self.files[mesh])
 
     def owners(self, edge):
-        rooms = [room for room in rooms_of(edge) if room in self.sky]
+        rooms = [room for room in side_key.rooms_of(edge) if room in self.sky]
         indoors = [room for room in rooms if self.sky[room] != "open"]
         return [room for room in indoors if room not in self.shell] or indoors or rooms
 
     def kinds(self, edge):
         found = {family(file) for file in self.laid[edge]} - {""}
-        if "house_walls" in found and all(self.sky.get(room) == "open" for room in rooms_of(edge)):
+        if "house_walls" in found and all(self.sky.get(room) == "open" for room in side_key.rooms_of(edge)):
             found = found - {"house_walls"} | {"street_walls"}
         return found
 
@@ -184,7 +179,7 @@ def draws(world, folder, whole):
     found = collections.defaultdict(set)
     walls = Walls(world, folder)
     for edge in walls.laid:
-        if edge.startswith(("lip:", "ring:", "steps:")) or whole.isdisjoint(rooms_of(edge)):
+        if edge.startswith(("lip:", "ring:", "steps:")) or whole.isdisjoint(side_key.rooms_of(edge)):
             for room in walls.owners(edge):
                 found[room] |= walls.kinds(edge)
     for room in house_drawers.kit_rooms(world) - whole:

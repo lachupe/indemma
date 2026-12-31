@@ -11972,6 +11972,30 @@
    "state": "settled"
   },
   {
+   "id": "house.old_kit",
+   "sees": "which rooms the older building systems still draw: walls hung side by side by the side kit, older roof lids, hobbit hills, and houses built in code. A room that is not listed gets nothing from them; the list only gets shorter",
+   "stage": "6 game",
+   "owner": "tools/old_kit.py:census",
+   "record": "data/house_kit/old_kit_exceptions.json `rooms` {room: {group, draws}}, `kinds`, `left_out` (the free-standing pieces that are no building)",
+   "readers": [
+    "src/runtime/houses/old_kit.gd",
+    "src/runtime/world/side_kit_draw.gd",
+    "src/runtime/rooms/map_roof.gd",
+    "src/runtime/rooms/legend_house.gd",
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/rooms/place_fronts.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_house_drawers_ratchet.py",
+    "tests/old_kit_smoke.gd"
+   ],
+   "drawn_check": "tests/old_kit_smoke.gd (every wall edge, roof and way in of the shipped world is asked; none may be refused)",
+   "ticket": "FIX.1292, FIX.2246",
+   "state": "open"
+  },
+  {
    "id": "house.roof_walk",
    "sees": "the roofs the player walks: their form and rise, the timber crossing over a street, the ladders and plain walls under them, the height a figure stands at and the way it takes from roof to roof; rooms that are only a fall draw nothing, the bake lays no wall or parapet on these rooms' sides, stands no earth of the town's own land under them, and a one-way way arriving from one of them draws no opening on the street's face (plain closed wall). The kit roof of the house below (hipped at the lowest pitch or flat, no chimney, no parapet) lies under the walked surface and stays while the player stands on it",
    "stage": "6 game",

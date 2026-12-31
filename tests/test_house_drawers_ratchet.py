@@ -244,12 +244,6 @@ class HouseDrawersRules(unittest.TestCase):
             with self.subTest(file=file):
                 self.assertEqual(old_kit.family(file), kind)
 
-    def test_the_rooms_of_an_edge(self):
-        for edge, rooms in (("1:north|2:south", ["1", "2"]), ("1:east|", ["1"]), ("rest:1:north|2:south", ["1", "2"]), ("steps:1:up|2:down", ["1", "2"]),
-                            ("rest:north/12", ["12"]), ("lip:a/12#3", ["12"])):
-            with self.subTest(edge=edge):
-                self.assertEqual(old_kit.rooms_of(edge), rooms)
-
 
 if __name__ == "__main__":
     unittest.main()
