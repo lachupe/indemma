@@ -152,7 +152,7 @@ func _process(_delta: float) -> void:
 			_near_since = -1
 		if visible and pieces != null:
 			FrameBudget.begin(&"side_draw.place")
-			follow_frame(pieces.frames.find(str(window.active_frame)), window.storeys_drawn(), window.grade_doors)
+			follow_frame(pieces.frames.find(str(window.active_frame)), window.storeys_drawn(), window.side_rooms())
 			follow_origin(window.origin)
 			FrameBudget.end(&"side_draw.place")
 			FrameBudget.begin(&"side_draw.shell")

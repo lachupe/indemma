@@ -543,7 +543,23 @@ func check_seen_together() -> void:
 	window.lowest_storey = -1
 	window.horizon.level = -1
 	check(window.shell_storeys().has(-2) and not window.storeys_drawn().has(-2), "The shell of the storey below is drawn from the upper room")
+	var below := window.side_rooms()
+	check(LOW in below and "far" in below and "other" not in below, "The walls of the seen rooms below stand with their shell: %s" % [below])
+	var pieces := SidePieces.new()
+	var tile := Vector4i(1, -2, 0, 0)
+	pieces.room_a = PackedStringArray([LOW, "other"])
+	pieces.room_b = PackedStringArray(["", ""])
+	pieces.add_room_tile(LOW, tile)
+	var sides := SideDraw.new()
+	sides.take_pieces(pieces)
+	sides.follow_frame(1, window.storeys_drawn(), below)
+	check(sides.shown_tile(tile) and sides.grade_edge(tile, 0) and not sides.grade_edge(tile, 1), "Of a storey seen across the hall only the seen rooms' walls stand")
+	sides.free()
+	window.lowest_storey = -2
+	check(window.side_rooms().is_empty(), "A storey that is drawn whole names no single rooms")
+	window.lowest_storey = -1
 	window.seen_places = []
+	check(window.side_rooms().is_empty(), "Elsewhere no wall of another storey stands")
 	check(window.shell_storeys() == window.storeys_drawn(), "Elsewhere the shell follows the drawn storeys")
 	window.free()
 	for place: Variant in StoreyRead.seen_places():

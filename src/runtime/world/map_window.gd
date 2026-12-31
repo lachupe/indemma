@@ -53,12 +53,27 @@ func storeys_drawn() -> Array[int]:
 
 func shell_storeys() -> Array[int]:
 	var out: Array[int] = storeys_drawn()
+	for room: String in rooms_seen():
+		var storey: int = catalogue.layout.storey_of(room)
+		if storey not in out:
+			out.append(storey)
+	return out
+
+func rooms_seen() -> Array[String]:
+	var out: Array[String] = []
 	if current.is_empty() or not catalogue.room_table.has(current):
 		return out
 	for room: String in StoreyRead.seen_with(catalogue.layout, current, seen_places):
-		var storey: int = catalogue.layout.storey_of(room)
-		if storey not in out and catalogue.drawn(room):
-			out.append(storey)
+		if catalogue.drawn(room):
+			out.append(room)
+	return out
+
+func side_rooms() -> Array[String]:
+	var storeys := storeys_drawn()
+	var out: Array[String] = grade_doors.duplicate()
+	for room: String in rooms_seen():
+		if room not in out and catalogue.layout.storey_of(room) not in storeys:
+			out.append(room)
 	return out
 
 var surround_level: int = 0
