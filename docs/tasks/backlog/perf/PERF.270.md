@@ -72,3 +72,7 @@ Performance tickets takes the next look at Room floors (the owner's last note is
 ## Note 2026-12-31
 
 Fix on perf/270-wall-facts-1231: a start's wall facts take four threads and shares of 128 rooms (GDScript on shared objects gets slower with more threads). Full-map headless starts on the rented machine: Room floors 80-81 s to 59-65 s, settled 97-100 s to 77-83 s, facts 49-50 s to 24-33 s, main-thread keep 4-6 s to under 0.5 s, record counts equal. Seen beside it, not fixed: place_cover reads 3,368 rooms on the main thread in the first-view frame only to ask for water (0.5-0.7 s, more on a loaded machine).
+
+## Note 2026-12-31
+
+Handed over 2026-12-31: perf/270-wall-facts-1231 @ 0e863b0035. Follows: perf/270-first-view-1231, the first view's long frame (headless 3.5 s to about 1 s): WayObject.prepare queued 81,171 faces though only 1,398 of 41,229 rows make a mesh; SideDraw.region_leans worked 21 regions' colours out once a room; PlaceCover asked every room of the map for water. Both starts with both fixes settled in 73-78 s (97-100 s before). Left on the laptop: prop shapes 5-10 s on the main thread (0.34 s headless, so textures or graphics work), and the facts wait about 10 s for the first rooms on purpose (PERF.222); look at both again with a new laptop log.
