@@ -174,6 +174,9 @@ class Land:
         near = distance_to(np.isin(self.water, ids), STREAM_BANK) <= STREAM_BANK
         return on_lattice(near, self, west, north, shape)
 
+    def floor_points(self, west, north, shape):
+        return on_lattice(self.kind == ROOM, self, west, north, shape)
+
     def wet_middle(self, row):
         x0, y0, x1, y1 = lattice_rect(row)
         px, py = point_axes(self.west, self.north, self.wide, self.deep)

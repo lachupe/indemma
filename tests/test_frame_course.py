@@ -191,8 +191,8 @@ class Lips(unittest.TestCase):
         self.assertEqual(len(course.short_of(points[-2:])), 1)
 
 
-def ground_beside(rows, rid, storey=0, **more):
-    land = fl.make(rows, {r: {"name": "A Small Stream", "text": ""} for r in rows}, **more)
+def ground_beside(rows, rid, storey=0):
+    land = fl.make(rows, {r: {"name": "A Small Stream", "text": ""} for r in rows})
     ground = side_frames.flat_ground({rid: {"rect": fl.lattice_rect(rows[rid]), "floor": 0.0, "terrain": rows[rid][9]}}, 0, land, storey)
     return land, lambda x, y: float(ground.at(np.array([x * CELL]), np.array([y * CELL]))[0])
 
@@ -203,6 +203,9 @@ class Brink(unittest.TestCase):
         self.assertIn("1", land.course_rooms())
         self.assertLess(ground(0.7, 0.4), -fl.LEVEL_HEIGHT / 2.0)
         self.assertGreater(ground(0.4, 0.4), -0.1)
+
+    def test_the_ground_beside_a_stream_does_not_fall_onto_a_lower_rooms_floor(self):
+        self.assertGreater(ground_beside({"1": stream(0, 0), "2": row(1, 0, storey=-1)}, "1")[1](0.7, 0.4), -0.1)
 
     def test_the_floor_reaches_past_a_stream_where_the_land_is_no_storey_down(self):
         self.assertGreater(ground_beside({"1": stream(0, 0), "2": row(1, 0, storey=0)}, "1")[1](0.7, 0.4), -0.1)

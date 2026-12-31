@@ -82,6 +82,7 @@ LAID = (COURSE, ALOFT)
 FULL = 0.999
 PER = grid.FINE
 MARGIN = 2
+BORNE_SPREAD = 3
 SPREAD = 2 * PER
 DECK_PAST = 0.25
 STOREY_SIDES = COURSE * 4
@@ -125,7 +126,17 @@ def room_points(rect, px, py):
     return np.ix_((py >= rect[1]) & (py <= rect[3]), (px >= rect[0]) & (px <= rect[2]))
 
 
-def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
+def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset(), under=()):
+    """The storey's ground as side_pieces.Ground: each room's floor under its rectangle, spreading SPREAD points past it (the lower floor where
+    two reach), beyond that the frame's own land (`land`, bake/side_pieces/frame_land.py's Land of a frame with storeys, FEAT.231: off storey `storey`'s
+    level), the lowest floor where the frame has none. Rooms stacked in one cell (coarse_bodies.decks_of()): the floor of deck `deck`'s room wins under its
+    rectangle, so that deck's walls stand on their own floor (FEAT.67 S3.4 C1b: 110120's walls over 119851 in Rivendell stood on the lower floor).
+    Its `closed` (side_water.WATER, PIT; FIX.418) marks, under the room that wins there, a water room (SURFACE_WATER) and an undrawn deathtrap
+    (death_kind.undrawn(): a hole with no floor, the falls among them): the map's facts, as the land's water sheet and chasms are, so T9 and the footing
+    keep a frame's pieces dry and off the drop. `over`: rooms that lie over what is laid on this ground (side_grounds()): neither their floor nor
+    their marks. A town's fosse (Land.dug_points()) is such a drop, under a bridge's room too, whose
+    floor stays its deck: a house's wall beside the bridge stands level. The ground's `land` is that land alone, without the floors' spread: a
+    town's hedge stands on it, a cellar's floor beside it notwithstanding. `under`: the rooms of the lower storeys (on_slope())."""
     from bake.side_pieces import side_pieces as sp
     from bake.side_pieces import side_water as sw
     xs = [r["rect"][0] for r in rooms.values()] + [r["rect"][2] for r in rooms.values()]
@@ -158,8 +169,9 @@ def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
             grid[np.ix_((py >= y0) & (py <= y1), (px >= x0) & (px <= x1))] = rooms[rid]["floor"]
     spread = grid.copy()
     roomed = ~np.isnan(grid)
+    level = np.zeros(grid.shape, bool)
     if land is not None and land.hillside is not None:
-        on_slope(grid, rooms, deck, land, storey, px, py, west, north)
+        level = on_slope(grid, rooms, deck, land, storey, px, py, west, north, under)
     lies = land.at_points(west, north, grid.shape) - storey * LEVEL_HEIGHT if land is not None else None
     wet = land.water_points(west, north, grid.shape) if land is not None else None
     course = land.course_points(west, north, grid.shape) if land is not None else np.zeros(grid.shape, bool)
@@ -175,8 +187,9 @@ def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
         beside[room_points((x0 - 1.0, y0 - 1.0, x1 + 1.0, y1 + 1.0), px, py)] = True
     grid = spread_floors(grid, SPREAD)
     if land is not None:
-        open_bank = course & ~roomed
-        brink = beside & ~roomed & (grid - lies > LEVEL_HEIGHT / 2.0)
+        bare = ~roomed & ~level & ~land.floor_points(west, north, grid.shape)
+        open_bank = course & bare
+        brink = beside & bare & (grid - lies > LEVEL_HEIGHT / 2.0)
         grid = np.where(banked | open_bank | brink, lies, grid)
         closed[(open_bank | brink) & wet] = sw.WATER
         grid = np.where(np.isnan(grid), lies, grid)
@@ -220,7 +233,7 @@ def side_grounds(rooms, deck=0, land=None, storey=0, support=None, borne=None, u
 
     def on(over):
         if over not in made:
-            ground = flat_ground(rooms, deck, land, storey, over)
+            ground = flat_ground(rooms, deck, land, storey, over, under)
             ground.under = under
             made[over] = (ground, None if support is None else on_land.lower(ground, support))
         return made[over]
@@ -251,8 +264,11 @@ def slope_of(land, storey):
     return (hillside_spec.Hillside(land.hillside), storey) if land is not None and land.hillside is not None else None
 
 
-def on_slope(grid, rooms, deck, land, storey, px, py, west, north):
-    """The rooms of a town's hillside (Land.hillside) on their own sloping floors, and the open ground of the slope as it lies, in place."""
+def on_slope(grid, rooms, deck, land, storey, px, py, west, north, under=()):
+    """The rooms of a town's hillside (Land.hillside) on their own sloping floors, and the open ground of the slope as it lies, in place. Beside a floor
+    that stands on a room of a lower storey (`under`, piece_footing.rooms_under()) the slope a storey or more down is that lower room's ground: the
+    floor reaches BORNE_SPREAD points past its edge there, so the wall over the lower room stands level (MAPEDIT.1808). A point nearer to a floor of
+    this storey with no room under it is that floor's ground and keeps the slope: a lane beside the house has no bank to hold."""
     from bake.inputs import hillside_spec
     from bake.side_pieces import frame_hill
     hill = hillside_spec.Hillside(land.hillside)
@@ -260,8 +276,16 @@ def on_slope(grid, rooms, deck, land, storey, px, py, west, north):
         x0, y0, x1, y1 = rooms[rid]["rect"]
         cols, rows = (px >= x0) & (px <= x1), (py >= y0) & (py <= y1)
         grid[np.ix_(rows, cols)] = frame_hill.floors(hill, rid, px[cols], py[rows]) - storey * LEVEL_HEIGHT
+    lies = land.at_points(west, north, grid.shape) - storey * LEVEL_HEIGHT
     bare = np.isnan(grid) & land.slope_points(west, north, grid.shape)
-    grid[bare] = land.at_points(west, north, grid.shape)[bare] - storey * LEVEL_HEIGHT
+    borne = np.where(np.isnan(grid), np.nan, -np.inf)
+    for x0, y0, x1, y1, *_ in under:
+        at = np.ix_((py >= y0) & (py <= y1), (px >= x0) & (px <= x1))
+        borne[at] = grid[at]
+    borne = spread_floors(borne, BORNE_SPREAD)
+    level = bare & (borne - lies >= LEVEL_HEIGHT)
+    grid[bare] = np.where(level, borne, lies)[bare]
+    return level
 
 
 def letters(frame_rooms, rid):
