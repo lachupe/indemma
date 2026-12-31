@@ -1009,7 +1009,8 @@
    "ridge": {"is": "along the door", "ours": "parallel to the entrance wall"},
    "door": {"is": "house", "ours": "a plain doorway with the existing leaf"},
    "shutters": {"is": "slate_blue", "ours": "slate blue as on the hut"},
-   "not_shown": [{"words": "bare ground near the door and around the crude stone oven", "why": "planks cover the floor in one material. No patch of bare earth is drawn."}, {"words": "a piece of bark attached to a metal holder", "why": "a wall torch represents the light. The bark itself is not modelled."}, {"words": "there is a rack close to the ceiling", "why": "the shelf represents the rack without its exact height"}],
+   "bare_earth": {"is": {"door_depth": 1.15, "around": {"bread_oven": 1.35}}, "words": "bare ground near the door and around the crude stone oven", "ours": "one stride before the threshold and a border of earth round the oven foot"},
+   "not_shown": [{"words": "a piece of bark attached to a metal holder", "why": "a wall torch represents the light. The bark itself is not modelled."}, {"words": "there is a rack close to the ceiling", "why": "the shelf represents the rack without its exact height"}],
    "shelves": {"is": "east", "ours": "reserve the east wall for the storage rack"},
    "window_limits": {"is": {"north": 1, "south": 1}, "ours": "the field allows a hut only 5.6 m wide, one window per eave leaves room for the shifted north door"}
   },

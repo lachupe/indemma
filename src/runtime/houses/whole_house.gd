@@ -331,6 +331,9 @@ static func settle(catalogue: MapCatalogue, room: MapRoomView, group: Node3D, re
 	var began := Time.get_ticks_usec()
 	FrameBudget.begin(&"props.settle", room.id)
 	settle_things(catalogue, room, group, records, furniture)
+	var plan := TypedRead.dict(RoomBuild.side(room, 0), SMALL_PLAN)
+	if plan.has("bare_earth"):
+		HouseInside.expose_earth(room, catalogue, plan, records)
 	FrameBudget.end(&"props.settle")
 	group.set_meta("settled_usec", Time.get_ticks_usec() - began)
 

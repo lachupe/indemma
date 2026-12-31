@@ -59,6 +59,7 @@ func run() -> void:
 	var rooms := WholeHouse.all_rooms()
 	check(rooms.size() > 0, "whole houses are shipped")
 	check_walk_can_fail()
+	check_bare_patches()
 	for room: String in rooms:
 		if not map.room_table.has(room):
 			check(false, "room %s of a whole house is on the map" % room)
@@ -608,6 +609,12 @@ func check_layout(room: String, plan: Dictionary, view: MapRoomView) -> void:
 			shutting.append(thing["name"])
 	check(false, "room %s: no clear walk through it; shut by %s" % [room, ", ".join(shutting) if not shutting.is_empty() else "more than one thing"])
 
+func check_bare_patches() -> void:
+	var plan := {"inside": [4.0, 4.0, 3.0, 3.0], "bare_earth": {"thresholds": [[-1.0, -3.0, 2.0, 1.0]], "around": {"bread_oven": 1.0}}}
+	var items := [{"kind": "table", "position": Vector3.ZERO}, {"kind": "bread_oven", "position": Vector3(-1.75, 0.0, 2.5)}]
+	var patches := HouseInside.bare_patches(plan, Vector2(2.0, 1.0), items)
+	check(patches == [Rect2(-0.5, -3.0, 1.0, 1.0), Rect2(-2.0, 1.5, 0.75, 1.5)], "Earth at the threshold and the settled oven stops at both walls")
+
 func check_ground_around(room: String, plan: Dictionary, view: MapRoomView) -> void:
 	var small: bool = TypedRead.flag(plan, BuildingIndex.SMALL)
 	var ground := RoomGroundFrame.ground_node(view)
@@ -621,6 +628,15 @@ func check_ground_around(room: String, plan: Dictionary, view: MapRoomView) -> v
 		check(floored.grow(0.01).encloses(Rect2(dims * -Grid.SIZE / 2.0, dims * Grid.SIZE)), "room %s: a house as big as its room is floored to the room's sides" % room)
 		return
 	var house := WholeHouse.stands_on(map, room)
+	if plan.has("bare_earth"):
+		var earth := laid.get_node_or_null(HouseInside.EARTH) as MeshInstance3D
+		var mesh: ArrayMesh = (earth.mesh as ArrayMesh) if earth != null else null
+		check(mesh != null, "room %s exposes the ground through the boards" % room)
+		if mesh != null:
+			var soil := TypedRead.dict(plan, "bare_earth")
+			var patches := TypedRead.arr(soil, "thresholds").size() + TypedRead.dict(soil, "around").size()
+			check(mesh.surface_get_array_len(0) >= 4 * patches, "room %s has bare ground at the way and the named furniture" % room)
+			check(WholeHouse.inside_of(plan).grow(CENTIMETRE).encloses(flat_of(earth, dims)), "room %s keeps bare ground inside its walls" % room)
 	check(floored.position.distance_to(house.position) < 0.01 and floored.end.distance_to(house.end) < 0.01,
 		"room %s: the room's floor ends in the walls, at %s, not %s" % [room, house, floored])
 	var frame: StringName = map.layout.drawn_frame(map.layout.frame_of(room))
