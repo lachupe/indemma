@@ -5,10 +5,15 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "3f5e7b1a462e", "verdict": "land", "check": ["test_stored_input_stamps.py"], "source": "<storage>/topics/bugfixing-1230/review-356.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification"]
+stage: "handed-over"
+branch: "fix/client-bundle-1231@e86bed2c3f"
+worktree: "mume3d-bf-2300"
+stage_note: "Gate green 31 Dec 20:57, handed over"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2300", "branch": "fix/client-bundle-1231@e86bed2c3f", "started": "2026-12-31T19:57:52Z"}
 ---
 
 # FIX.936 — No input stamps on stored results: place readings' bundle_hash, the readings layers' input sums, people.json inputs, props digest (a pure key rename made each look stale)
