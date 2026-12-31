@@ -12,36 +12,34 @@ verification: {}
 # FIX.2471 — Grey Havens: loose house walls around gardens, yards and streets that belong to no house
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-31: "So, how do we fix all of this? A) the rule of random things getting walls? b) properly assigning walls? c) fixing the 5 cities?" Rule for closed sides: "There should be either fence, palisade or city wall - some humaine side blocking entrance visually, if ther eis none. Thats it".
+Outcome: every closed side of a Grey Havens garden, yard or street stands as what the room's words name: a hedge, a fence, a railing, or the wall that belongs there. House bays stay only where a house, the city wall or the words ask for them, or where no data row can change them yet. Not in it: planned houses behind the street fronts, changes to the wall kits, new art.
+Depends on: FIX.2463 (which house a wall belongs to)
+Constraints: ADR 0505 (who owns a side); hand rows only; no side is opened, no room loses its closure
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `side.house_wall_owner`, `bake/side_pieces/wall_owners.py` (not changed here)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Hedges close 1624 south, 1635 north, 1666 south, 1677 east and west, 1683 west, 1694 south, 1760 north, 1775 west and 119419 north, south and west.
+- Fences close 1690 north, east and south, 1695 north, 1635 east, 1684 south, 1698 south, 1699 south, 1730 west, 1761 south and 1770 north, east and west.
+- Low railings stand at 1679 west and along the part of 1678 east that has no house behind it; the house front beside it stays.
+- No open way of these rooms is closed and no closed side is left open.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/test_havens_open_walls.py`, `tests/test_havens_child_walls.py`. After the bake look at 1677, 1635, 1690, 1770, 1679.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Every side with its words, decision and state: `<storage>/topics/bree-check-1231/grey-havens/DECISIONS.tsv`.
+Proposals, not decided: a low garden wall (`returns` `low` in `data/props/wall_kits.json`) at 1614, 1637, 1616, 1745, 1747, 1774; the city wall form at 1122 south.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-31
+Commit: fix/walls-havens-1231
+Implemented: in progress
+Validation: none yet
+Next action: hand rows for hedges, fences and railings
+Blockers / unverified: not baked, no picture
