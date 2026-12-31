@@ -1,12 +1,14 @@
 ---
 id: "FEAT.451"
 kind: "feature"
-status: "parked"
+status: "superseded"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 track: "House kit track"
+closed: "2026-12-31"
+superseded_by: "FEAT.889"
 ---
 
 # FEAT.451 — Moria: four layout rules that need no route decision (falls-out checker, stair rule, up/down in one column, one Durin's Chimney)
@@ -60,3 +62,7 @@ Stage 1b (broken stair, FEAT.755) is further than written above: feat/moria-brok
 ## Note 2026-12-29
 
 Foot of the Long Stair (session Moria, 29 Dec, paper only), answering the layout brief in moria-junctions.md: recommended foot 37885 at -20.6 level with Hwain's Way, 38024 at -16.8, and the Sloping Passage raised (37886 -21.2 and 6 deep, 37915 -20.4, 37914 -19.2, 38269 -16.8, 37916 -23.8, 37917 -25.7). The words of 37915 say the tunnel south plunges down; today it climbs 1.4. No new bent link, jump or collision outside the shaft. Drawing, options and weak points: <storage>/moria-foot-1229/foot.md. Waits for the architect.
+
+## Superseded 2026-12-31 by FEAT.889
+
+Closed, not finished: the user, 2026-12-31, "CLose moria tickets, moria worker is on moria now". Moria's work is with session Moria (FEAT.889). The open points and readings above stay valid as input.
