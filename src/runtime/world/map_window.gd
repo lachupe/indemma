@@ -345,8 +345,7 @@ func refresh(id: String) -> void:
 	if warmer.enabled:
 		KitLoad.history().visit(catalogue.field(current, "area", ""))
 	var around: String = id
-	desired = window_rooms(around, reach_for(id) * Grid.SIZE)
-	desired = desired.filter(func(room: String) -> bool: return catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id))
+	desired = chosen_rooms(id)
 	grade_doors.clear()
 	if layout.frame_of(id) != MapLayout.WORLD:
 		var levels := levels_drawn(id)
@@ -620,7 +619,7 @@ func look_far(cells: int) -> void:
 			if layout.undrawn(candidate):
 				continue
 			var known := catalogue.drawn(candidate)
-			if not (known or houses.has(candidate)) or not StoreyRead.drawn_with(layout, candidate, current):
+			if not (known or houses.has(candidate)) or not on_drawn_storey(candidate, current):
 				continue
 			if known:
 				far_rooms[candidate] = true
@@ -1535,6 +1534,13 @@ func place_name(frame: StringName) -> String:
 		if catalogue.room_table.has(room) and catalogue.mapped(room):
 			return catalogue.room_table.name_of(room)
 	return "a place"
+
+func chosen_rooms(body: String) -> Array[String]:
+	return window_rooms(body, reach_for(body) * Grid.SIZE).filter(func(room: String) -> bool:
+		return catalogue.drawn(room) and on_drawn_storey(room, body))
+
+func on_drawn_storey(room: String, body: String) -> bool:
+	return StoreyRead.drawn_with(catalogue.layout, room, body)
 
 func window_rooms(around: String, reach: float) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
