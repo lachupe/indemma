@@ -418,9 +418,15 @@ func fallen_checks() -> void:
 	press.position = aim(fowl)
 	link.sent.clear()
 	await close_look(fowl, "MAPEDIT.1794-1-just-died-room-not-listed-again")
+	if not OS.get_environment("SNAP_DIR").is_empty():
+		var middle: AABB = fowl.get_meta("extent", AABB())
+		press.position = app.rig.camera.unproject_position(fowl.global_transform * middle.get_center())
+		print("SNAPINFO click ", app.commands.mouse(press), " card ", card_on(0), " sent ", link.sent)
+		await snap("MAPEDIT.1794-2-clicked-card-open")
+		print("SNAPINFO card still up ", card_on(0))
+		app.thing_card.close()
 	press.position = aim(fowl)
 	check(app.commands.mouse(press) and card_on(0) and link.sent.is_empty(), "a left click opens its card and sends nothing: %s" % [link.sent])
-	await snap("MAPEDIT.1794-2-clicked-card-open")
 	check(app.thing_card.verbs.any(func(verb: Dictionary) -> bool: return str(verb.get("command", "")) == "butcher corpse"),
 		"with the buttons of any corpse: %s" % [app.thing_card.verbs])
 	app.thing_card.close()
@@ -466,7 +472,9 @@ func fallen_checks() -> void:
 	await close_look(fowl, "MAPEDIT.1794-3-after-the-room-lists-it")
 	feed(room, [chest(0, "The corpse of a wolf is lying here.", "corpse", {})])
 	await create_timer(6.0).timeout
-	await close_look(view.shown[0]["node"], "MAPEDIT.1794-4-found-on-entering")
+	for turn: int in 4:
+		app.rig.yaw = turn * PI / 2.0
+		await close_look(view.shown[0]["node"], "MAPEDIT.1794-4-found-on-entering-side%d" % (turn + 1))
 	if not OS.get_environment("SNAP_DIR").is_empty():
 		return
 	check(flat_away(drawn.global_position, where) < 0.05,
