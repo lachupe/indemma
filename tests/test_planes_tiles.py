@@ -90,7 +90,7 @@ class Watched(dict):
 
 
 class TileReport(unittest.TestCase):
-    def run_stage(self, root, tick, jobs, keep=None, fixed=None, rooms=None, size=1, prime=None):
+    def run_stage(self, root, tick, jobs, keep=None, fixed=None, rooms=None, size=1, prime=None, cells=(1, 2, 1, 1), box=None):
         root.mkdir()
         map_path = root / "map"
         rooms = rooms or [{"id": "1", "x": 1, "y": 1, "terrain": "FIELD", "f": 12.0, "name": "Field"},
@@ -101,7 +101,7 @@ class TileReport(unittest.TestCase):
         map_seed.write(map_path, map_seed.Seed([("type", "mmapper2xml"), ("version", "1.0.0")], seed_rooms, []))
         statements = root / "statements.json"
         statements.write_text("{}", encoding="utf-8")
-        box = {"west": -6, "east": 8, "south": -6, "north": 8}
+        box = box or {"west": -6, "east": 8, "south": -6, "north": 8}
         inputs = surface_bake.synthetic(box, rooms)
         inputs_path = root / "inputs.pkl"
         inputs_path.write_bytes(pickle.dumps(inputs))
@@ -149,7 +149,7 @@ class TileReport(unittest.TestCase):
               mock.patch.object(side_banks, "run", return_value=0),
               mock.patch.object(people_pieces, "stored_ids", return_value={}),
               mock.patch.object(stair_pieces, "stored_ids", return_value={})):
-            planes_faces_stage.run_in(str(root), inputs_path, str(map_path), (1, 2, 1, 1), size, logs.append,
+            planes_faces_stage.run_in(str(root), inputs_path, str(map_path), cells, size, logs.append,
                                        None, str(scratch), statements=str(statements), keep=keep)
         return (root / "planes_faces.json").read_bytes(), logs
 
