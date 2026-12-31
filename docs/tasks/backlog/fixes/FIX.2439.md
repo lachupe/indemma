@@ -11,11 +11,12 @@ verification: {"test": "tests/test_landing.py: a skipped or failed release closu
 topic_plan: "self"
 fast_check: "tests/test_landing.py"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "handed-over"
 branch: "fix/tools-small-1231"
 worktree: "mume3d-bf-964"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/tools-small-1231", "started": "2026-12-30T23:25:31Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "a4a8de42fd", "verdict": "land", "check": ["test_landing.py"], "source": "<storage>/topics/bugfixing-1230/review-321.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2439 — A bake or a change of the release lists can land although the check that every used model is in the release was skipped (test_release_closure without a store checkout)
@@ -51,3 +52,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 Found 2026-12-30 in review 312 of FIX.964. tests/test_release_closure.py skips when there is no store checkout or no asset list (asset_census.py check returns 75), and it skipped on the rented machine. A bake gated only there could place a model that has left the release, and nothing would be red; the player would miss the model. Rule: a landing that carries a bake or changes data/release/ refuses a skipped closure check; it must have run and exited 0 in a checkout with the store. Tools only, no bake.
+
+## Independent review 2026-12-31 · a4a8de42fd · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: a4a8de42fd
+- verdict: land
+- check: test_landing.py
+- source: <storage>/topics/bugfixing-1230/review-321.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
