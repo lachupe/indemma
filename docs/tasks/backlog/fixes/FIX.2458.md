@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 1757 facing west the notice board is readable from the paving, with no wood breaking through the parapet.
+- One board and five benches remain, with the east and south ways clear. Preserve the tree and all other rooms.
 
 ## Validation
 
