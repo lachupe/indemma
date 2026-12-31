@@ -42,3 +42,7 @@ Architecture by Tharbad reshaping. House Kit New implements only. Drawing and di
 Capture rooms: 11653, 11655, 11686
 
 Check from north approach and east turn, from west through cargo and from beneath the beam. Return transform, overlap and clearance proof against matching main, delta and inverse. Review before Godot, shared verification only.
+
+## Note 2026-12-31
+
+Branch mapedit/1848-landing-timber-0101 @ f1f3cbb9c0: casks in 11655 only; bale, rope beam and 4.4 pier fingers do not fit existing models (PROOF-1848.md). Awaiting design review; not for landing.
