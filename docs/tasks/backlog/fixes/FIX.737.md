@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 track: "Bugfixing"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "2f8ab671d38d", "verdict": "land", "check": ["test_count_bands.py"], "source": "<storage>/topics/bugfixing-1230/review-359.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.737 — Review every verify warning and counting limit (data/count_bands.json): which still mean a defect, which are stale, and lower or close each
@@ -98,3 +99,14 @@ so lower them in the branch of a bake that confirms the count). Then measure the
 ## Note 2026-12-31
 
 31 Dec: the user, asked whether the 16 limits that guard nothing may be deleted (13 two_surfaces rows never given a number, 3 vertical_ways rows replaced by tests/way_plate_ratchet.json), answered: "yes". They go out with their checks on the next-bake branch fix/land-bake-b-1231; no bake is run for it.
+
+## Independent review 2026-12-31 · 2f8ab671d38d · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 2f8ab671d38d
+- verdict: land
+- check: test_count_bands.py
+- source: <storage>/topics/bugfixing-1230/review-359.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
