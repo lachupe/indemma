@@ -37,3 +37,7 @@ Keep the Muddy Cellar's south route and hidden ceiling link, the laboratory's co
 Capture rooms: 93650, 93834, 11639
 
 In a dedicated worktree from origin/main (96c9af944921865f65922f6c7868a0ac50fb631a at assignment), inspect existing and queued wall replacements first. If safe, implement only the three room finishes through supported House Kit inputs. Compare exact sides before/after, fixture clearance, concealed flags, count, scope and material coverage. Test that the surface is present and does not invade any opening. Keep rollback isolated to this ticket. Share a pushed SHA, diff summary, named fast checks and any conflicts with Tharbad reshaping for architect and independent review before Godot. No package changes, independent bake or captures. Later use one combined set of whole-room and approach views on matching data. Search only inside ~/mume, never whole home or disk.
+
+## Note 2026-12-31
+
+31 Dec architect decision on edd2423eb554. Approved three original standalone wall details and two to four placements per room through the existing single-piece path. No new wall kits. House Kit New owns implementation per 45ebb82fd054. Review before Godot, first looks after shared bake.
