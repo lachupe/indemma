@@ -227,8 +227,16 @@ func nested_defaults(table: String, field: String) -> Dictionary:
 	return _defaults.get(str(held.nested.get(field, "")), EMPTY) if held != null else EMPTY
 
 
+static var probe_main_wait: int = 0
+static var probe_main_rows: int = 0
+
 func _row(held: Table, at: int) -> Dictionary:
+	var probe_main: bool = OS.get_thread_caller_id() == OS.get_main_thread_id()
+	var probe_from: int = Time.get_ticks_usec() if probe_main else 0
 	_lock.lock()
+	if probe_main:
+		probe_main_wait += Time.get_ticks_usec() - probe_from
+		probe_main_rows += 1
 	var kept: Variant = held.kept.get(at)
 	_lock.unlock()
 	if kept != null:

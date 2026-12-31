@@ -13,10 +13,14 @@ static func run(task: Callable, count: int, label: String) -> void:
 		for index: int in range(count):
 			task.call(index)
 		return
+	var probe_a: int = Time.get_ticks_usec()
 	FanOut._item(0, 0, task)
+	var probe_b: int = Time.get_ticks_usec()
 	var group: int = WorkerThreadPool.add_group_task(FanOut._item.bind(1, task), count - 1,
 		maxi(1, OS.get_processor_count() - 1), true, label)
 	WorkerThreadPool.wait_for_group_task_completion(group)
+	if Time.get_ticks_usec() - probe_a > 30000:
+		print("URGENT %s at=%d count=%d own_us=%d wait_us=%d" % [label, probe_a, count, probe_b - probe_a, Time.get_ticks_usec() - probe_b])
 
 static func start(task: Callable, count: int, label: String, first: bool) -> int:
 	if count <= 0:

@@ -162,9 +162,15 @@ func rebuild() -> void:
 	var window: MapWindow = attached
 	if window == null or window.catalogue == null:
 		return
+	var probe_a: int = Time.get_ticks_usec()
+	WorldRows.probe_main_wait = 0
+	WorldRows.probe_main_rows = 0
 	if not is_same(window.catalogue, _seen.catalogue) or not is_same(window.overlay, _seen.overlay):
 		_entries = entries_of(window.catalogue, window.overlay)
 		forget_pieces()
+	var probe_b: int = Time.get_ticks_usec()
+	var probe_w: int = WorldRows.probe_main_wait
+	var probe_n: int = WorldRows.probe_main_rows
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	if window.catalogue.layout.version != _seen.version or window.active_frame != _seen.frame or window.origin != _seen.origin:
 		forget_pieces()
@@ -190,7 +196,9 @@ func rebuild() -> void:
 			near.append(id)
 	near.sort_custom(func(a: String, b: String) -> bool:
 		return window.center(a).distance_squared_to(here) < window.center(b).distance_squared_to(here))
+	var probe_c: int = Time.get_ticks_usec()
 	var field := FigureWalk.over_rooms(window)
+	var probe_d: int = Time.get_ticks_usec()
 	var by_family: Dictionary[String, Array] = {}
 	for k: int in range(near.size()):
 		var id: String = near[k]
@@ -206,7 +214,11 @@ func rebuild() -> void:
 				by_family[family] = []
 			if by_family[family].size() < MOST_PER_FAMILY:
 				by_family[family].append(piece)
+	var probe_e: int = Time.get_ticks_usec()
 	draw(by_family)
+	if Time.get_ticks_usec() - probe_a > 50000:
+		print("COVER at_us=%d entries_us=%d (lock_us=%d rows=%d) rooms_us=%d field_us=%d pieces_us=%d draw_us=%d near=%d lock_us=%d rows=%d" % [probe_a, probe_b - probe_a, probe_w, probe_n,
+			probe_c - probe_b, probe_d - probe_c, probe_e - probe_d, Time.get_ticks_usec() - probe_e, near.size(), WorldRows.probe_main_wait, WorldRows.probe_main_rows])
 	_rime_pending = true
 	_built = built_count(window)
 	build_count += 1

@@ -61,6 +61,7 @@ class WallBatch:
 	extends Batch
 	var folded: Array[WallColumns.Folded] = []
 	var began_us: int = 0
+	static var probe_first_us: int = 0
 	var done_us: int = 0
 	var fold_us: int = 0
 
@@ -71,9 +72,17 @@ class WallBatch:
 	func make_share(share: int) -> void:
 		var end: int = mini((share + 1) * CLOSE_SHARE, ids.size())
 		var out := WallColumns.Folded.new()
+		var probe_from: int = Time.get_ticks_usec()
+		var probe_slow: int = 0
+		var probe_id: String = ""
 		for k: int in range(share * CLOSE_SHARE, end):
 			if not made[k] is RoomWalls:
+				var probe_room: int = Time.get_ticks_usec()
 				make(k)
+				probe_room = Time.get_ticks_usec() - probe_room
+				if probe_room > probe_slow:
+					probe_slow = probe_room
+					probe_id = ids[k]
 			if not made[k] is RoomWalls:
 				return
 			var walls: RoomWalls = made[k]
@@ -83,6 +92,8 @@ class WallBatch:
 			made[k] = null
 		folded[share] = out
 		done_us = maxi(done_us, Time.get_ticks_usec())
+		if Time.get_ticks_usec() - probe_from > 400000 or began_us < probe_first_us:
+			print("SHARE began=%d share=%d from=%d took=%d slowest=%s %d" % [began_us, share, probe_from, Time.get_ticks_usec() - probe_from, probe_id, probe_slow])
 
 	func store(walls: WallColumns, k: int) -> void:
 		@warning_ignore("integer_division")
@@ -588,7 +599,10 @@ func _start_facts(catalogue: MapCatalogue) -> WallBatch:
 		facts_from_ms = Time.get_ticks_msec()
 	var batch := WallBatch.new(ids, func(id: String) -> RoomWalls: return ShellFacts.of(catalogue, overlay, id, buildings))
 	batch.began_us = Time.get_ticks_usec()
+	if WallBatch.probe_first_us == 0:
+		WallBatch.probe_first_us = batch.began_us + 8000000
 	batch.make(0)
+	print("BATCH began=%d first_room_us=%d" % [batch.began_us, Time.get_ticks_usec() - batch.began_us])
 	batch.group = Workers.start_fan_out(func(share: int) -> void: batch.make_share(share), batch.folded.size(), "RoomFill.facts")
 	return batch
 
