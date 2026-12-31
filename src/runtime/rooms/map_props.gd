@@ -9,7 +9,7 @@ const AfloatBob = preload("res://src/runtime/bodies/afloat_bob.gd")
 
 static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Array[Dictionary]:
 	var laying := PropLaying.new(room, catalogue, overlay)
-	laying.run(PropLaying.AT_ONCE)
+	laying.run(FrameBudget.AT_ONCE)
 	return laying.records
 
 static func top_slot(host: Node3D, on_top: Dictionary) -> Dictionary:

@@ -8,7 +8,6 @@ const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
 const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
-const AT_ONCE: int = 9223372036854775807
 
 var room: MapRoomView
 var catalogue: MapCatalogue
@@ -56,9 +55,11 @@ func _init(view: MapRoomView, map: MapCatalogue, layers: MapOverlay) -> void:
 	overlay = layers
 
 static func advance(view: MapRoomView, map: MapCatalogue, layers: MapOverlay, until: int) -> bool:
-	if view.laying == null:
-		view.laying = PropLaying.new(view, map, layers)
-	if view.laying.run(until):
+	var laying: PropLaying = view.laying
+	if laying == null:
+		laying = PropLaying.new(view, map, layers)
+		view.laying = laying
+	if laying.run(until):
 		return true
 	view.laying = null
 	return false
