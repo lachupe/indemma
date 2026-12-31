@@ -12,10 +12,10 @@ fast_check: "Compare room-specific bounds, opening clearance, ways and dressing 
 deep_check: "Check both cameras from each approach on matching shared world after review."
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
 stage: "handed-over"
-branch: "mapedit/1838-sewer-chute-0101"
+branch: "mapedit/1839-sewer-stonework-0101b"
 worktree: "mume3d-hk-sewer2"
 stage_note: "Models, room lines and tests are written. Not seen in the game: needs one Godot import, the landing gate, the shared bake and pictures of 11695, 11720 and 11721."
-assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-sewer2", "branch": "mapedit/1838-sewer-chute-0101", "started": "2026-12-31T15:56:18Z"}
+assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-sewer2", "branch": "mapedit/1839-sewer-stonework-0101b", "started": "2026-12-31T17:50:19Z"}
 ---
 
 # MAPEDIT.1838 — Tharbad sewers — water chute and collapsed tunnel ends
