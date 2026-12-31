@@ -59,14 +59,15 @@ from bake.inputs.curtain_spec import WALL_KITS
 from bake.inputs.town_ring import COMPOUND_SIDE, COURSE, LOW_WALL, NO_EXIT, PALISADE, RUINED, STONE, WATERFRONT, WAY_KINDS, Outside, outlined, text_of, why_none
 from bake.room_rules import wall_kits
 from bake.room_rules.side_records.city_way import fenced_inside
-from bake.shared import meet
+from bake.shared import keys as room_keys
+from bake.shared import mapxml, meet, paths
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import hedge_ring, model_floor, side_variants
 from bake.side_pieces import side_kits as sk
 from bake.sockets import curtain_walls, gem_layout
 
 YIELDING = (*COURSE, LOW_WALL)
-RING_HOUSES = {"space:tharbad": [("11527:east|", "11493:south|", "11493:east|", "quay_house")]}
+STREET_PLOTS = "data/house_kit/street_plots.json"
 from bake.shared.grid import RING_OUT as OUT  # noqa: E402
 INWARD_MOST = 1.5
 from bake.shared.grid import RING_SINK as SINK  # noqa: E402
@@ -1181,28 +1182,83 @@ def segment(P, world, e):
     return P.plan_to_world(st[0]), P.plan_to_world(st[1])
 
 
-def fit_ring_houses(world, rows, segs, plots=RING_HOUSES):
+def planned_houses(world):
+    """[(room, side)] of the planned houses (STREET_PLOTS) one cell deep beside the streets of `world`'s towns."""
+    towns = set(((world.get("ring") or {}).get("town") or {}).values())
+    plots = {key: plot for key, plot in paths.read_json(os.path.join(paths.ROOT, STREET_PLOTS)).items()
+             if plot["frame"] in towns and plot.get("depth_m", CELL) == CELL}
+    if not plots:
+        return []
+    return sorted((str(room.id), plots[key]["side"]) for room in mapxml.rooms_of(paths.map_path())
+                  if (key := room_keys.room_key(room.id, room.server)) in plots)
+
+
+def beyond_lot(lot, side, rects):
+    """The length of side `side` of the one-cell `lot` that `rects` stand against from outside."""
+    nx, ny = pw.SIDES[side]
+    next_cell = (lot[0] + nx, lot[1] + ny, lot[2] + nx, lot[3] + ny)
+    axis = 1 if nx else 0
+    edge = (lot[2] if nx > 0 else lot[0]) if nx else (lot[3] if ny > 0 else lot[1])
+    near = 0 if nx + ny > 0 else 2
+    spans = sorted((max(r[axis], lot[axis]), min(r[axis + 2], lot[axis + 2])) for r in rects
+                   if pw.rects_share(r, next_cell) and math.isclose(r[1 - axis + near], edge, abs_tol=meet.MEET_WITHIN))
+    covered, at = 0.0, lot[axis]
+    for lo, hi in spans:
+        covered += max(hi - max(lo, at), 0.0)
+        at = max(at, hi)
+    return covered
+
+
+def near_ground(world, rid):
+    """Whether room `rid` stands on the ground or one storey from it, where its walls still bound a lot beside a street."""
+    row = (world.get("frame_rows") or {}).get(rid)
+    return row is None or abs(int(row[4])) <= 1
+
+
+def fit_ring_houses(world, rows, segs, plots):
+    """A planned house of `plots` [(room, side)] whose lot has one side left free by the town's rooms belongs to the town: the ring runs along
+    that side, and the outline's sides against the lot are party walls. Any other lot leaves the ring as it is."""
     towns = (world.get("ring") or {}).get("town") or {}
-    for town, lots in plots.items():
-        for street, turn, back, design in lots:
-            if not all(key in segs and towns.get(rows[key]["room"]) == town and rows[key]["kind"] == STONE for key in (street, turn, back)):
-                continue
-            if rows[street]["gate"] or rows[turn]["gate"] or rows[street]["roofed"] or not rows[turn]["roofed"]:
-                continue
-            p, q, normal = segs[street]
-            if normal != segs[back][2] or not math.isclose(math.dist(p, q), CELL):
-                continue
-            shifted = tuple((x + CELL * normal[0], y + CELL * normal[1]) for x, y in (p, q))
-            if not any({a, b} == set(segs[turn][:2]) and b in segs[back][:2] for a, b in zip((p, q), shifted, strict=True)):
-                continue
-            rect = pw.drawn_rect(world["rooms"][rows[street]["room"]])
-            lot = tuple(v + normal[i % 2] for i, v in enumerate(rect))
-            if any(pw.rects_share(lot, pw.drawn_rect(room)) for room in world["rooms"].values()):
-                continue
-            segs[street] = (*shifted, normal)
-            rows[street]["house"] = design
-            rows[turn]["why"] = "party wall"
-            del segs[turn]
+    for room, side in plots:
+        street = next((key for key in sorted(segs) if (rows[key]["room"], rows[key]["side"]) == (room, side)), None)
+        if street is None or rows[street]["kind"] != STONE or rows[street]["gate"] or rows[street]["roofed"]:
+            continue
+        p, q, normal = segs[street]
+        if not math.isclose(math.dist(p, q), CELL):
+            continue
+        ends = (*p, *q, p[0] + CELL * normal[0], p[1] + CELL * normal[1])
+        lot = tuple((v + CELL / 2.0) / CELL for v in (min(ends[::2]), min(ends[1::2]), max(ends[::2]), max(ends[1::2])))
+        if any(pw.rects_share(lot, pw.drawn_rect(other)) for other in world["rooms"].values()):
+            continue
+        beside = [rid for rid in world.get("frame_rows") or world["rooms"] if towns.get(rid) == towns.get(room) and near_ground(world, rid)]
+        rects = [room_rect(world, rid) for rid in beside]
+        length = {s: beyond_lot(lot, s, rects) for s, n in pw.SIDES.items() if n != (-normal[0], -normal[1])}
+        free = [s for s, covered in length.items() if covered <= meet.MEET_WITHIN]
+        if len(free) != 1 or any(covered < 1.0 - meet.MEET_WITHIN for s, covered in length.items() if s != free[0]):
+            continue
+        lines = {n: lot_side(lot, n) for n in pw.SIDES.values()}
+        party = [key for key, (a, b, n) in segs.items() if key != street and on_line((a, b), lines[-n[0], -n[1]])]
+        if any(rows[key]["gate"] or rows[key]["kind"] != STONE for key in party):
+            continue
+        for key in party:
+            rows[key]["why"] = "party wall"
+            del segs[key]
+        out = pw.SIDES[free[0]]
+        segs[street] = (*lines[out], out)
+        rows[street]["moved"] = True
+
+
+def lot_side(lot, out):
+    """(p, q) in world units, p < q, of the side of `lot` that faces `out`."""
+    x = (lot[2],) * 2 if out[0] > 0 else (lot[0],) * 2 if out[0] < 0 else (lot[0], lot[2])
+    y = (lot[3],) * 2 if out[1] > 0 else (lot[1],) * 2 if out[1] < 0 else (lot[1], lot[3])
+    p, q = ((a * CELL - CELL / 2.0, b * CELL - CELL / 2.0) for a, b in zip(x, y, strict=True))
+    return p, q
+
+
+def on_line(seg, line):
+    (px, py), (qx, qy) = line
+    return all(min(px, qx) - 0.01 <= x <= max(px, qx) + 0.01 and min(py, qy) - 0.01 <= y <= max(py, qy) + 0.01 for x, y in seg)
 
 
 def ends_of(segs):
@@ -1336,7 +1392,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
     from bake.side_pieces import side_stretches as stretches, way_clear
     k = P.sm.scale_of(world, e)
     out = (g.nx * row["out"], g.ny * row["out"])
-    off = (OUT * k + (CELL if row.get("house") else 0.0)) * row["out"]
+    off = OUT * k * row["out"]
     kind = row["kind"]
     if kind in COURSE:
         mounds = not world.get("diked")
@@ -1625,7 +1681,7 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
             row["why"] = "shore"
             continue
         segs[key] = (seg[0], seg[1], (n[0] * row["out"], n[1] * row["out"]))
-    fit_ring_houses(world, rows, segs)
+    fit_ring_houses(world, rows, segs, planned_houses(world))
     ends, corners = ends_of(segs)
     roofed = {r["room"] for r in rows.values() if r["roofed"]}
     beside = {}
@@ -1670,10 +1726,13 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
         towers.setdefault(keys[0], []).append((pt, o, any(rows[k]["roofed"] for k in keys)))
 
     def side_of(key):
-        if geos.get(key) is not None:
+        moved = rows[key].get("moved")
+        if geos.get(key) is not None and not moved:
             return geos[key]
-        p, q, _ = segs[key]
-        return P.Geo(key, p, q, pw.SIDES[by_key[key]["dir_a"]], -P.ENCLOSURE_BAND / 2.0, P.ENCLOSURE_BAND / 2.0, P.sc.run_course(key, 1, P.ENCLOSURE_BAND))
+        p, q, out = segs[key]
+        sign = rows[key]["out"]
+        normal = (out[0] * sign, out[1] * sign) if moved else pw.SIDES[by_key[key]["dir_a"]]
+        return P.Geo(key, p, q, normal, -P.ENCLOSURE_BAND / 2.0, P.ENCLOSURE_BAND / 2.0, P.sc.run_course(key, 1, P.ENCLOSURE_BAND))
     lines, stood = {key: side_of(key) for key in sorted(segs)}, {}
     for key, g in lines.items():
         row = rows[key]
