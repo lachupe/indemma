@@ -2583,7 +2583,7 @@
   },
   {
    "id": "cave.level_with",
-   "sees": "which built rooms stand beside a cave room: those of its storey, and, for each way by itself, those of another storey that a level way joins and whose floor lies less than half a storey from that cave room's; the cave opens onto such a room's side at that room's own floor, rock closes the step under the floor's edge, and no rock or hill stands in it above its floor; a room of the cave's own storey keeps the shape it had; a bridge over the cave's water is over it, never beside it",
+   "sees": "which rooms stand beside a cave room as built ones do: the built rooms of its storey, and, for each way by itself, the built rooms of another storey, and its cave rooms where one of the two is open water, that a level way joins and whose floor lies less than half a storey from that cave room's; the cave opens onto such a room's side at that room's own floor, rock closes the step under the floor's edge, and no rock or hill stands in it above its floor; a room of the cave's own storey keeps the shape it had; a bridge over the cave's water is over it, never beside it",
    "stage": "cave shell",
    "owner": "bake/cave_shell/rooms.py:level_with",
    "record": "data/world/cave_shell.bin (the shell's walls, roof, tops and jambs)",
