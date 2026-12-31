@@ -15,10 +15,9 @@ deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 stage: "in-progress"
-branch: "mapedit/lorien-models-1230"
-worktree: "mume3d-hk-lorien2"
-stage_note: "taken over from House kit 31 Dec; mends, second review and gate"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-hk-lorien2", "branch": "mapedit/lorien-models-1230", "started": "2026-12-31T01:20:41Z"}
+branch: "mapedit/lorien-fountain-1231"
+worktree: "mume3d-me-rvfront"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-rvfront", "branch": "mapedit/lorien-fountain-1231", "started": "2026-12-31T01:22:06Z"}
 ---
 
 # MAPEDIT.1817 — no watre in the fountain
