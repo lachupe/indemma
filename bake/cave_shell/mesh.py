@@ -1516,10 +1516,6 @@ def hollow_behind(f, line, runs):
     return out
 
 
-def flat_back(along, _h):
-    return np.full(np.shape(along), JAMB_OFF)
-
-
 def jambs(f, seed=SEED, wall=None, cuts=()):
     from bake.cave_shell.ways import shaft_boxes
     low, high, sills = ([], [], 0), ([], [], 0), ([], [], 0)
@@ -1553,6 +1549,20 @@ def jambs(f, seed=SEED, wall=None, cuts=()):
             deep = joins.relief(line, along, h, seed, joins.solid_depth(f, line, along), proud)
             return np.minimum(deep, 0.0) - JAMB_OFF if thin else deep
 
+        hollow = hollow_behind(f, line, runs)
+
+        def backed(part, face, line=line, step=step, hollow=hollow):
+            v, tri = face
+            part = added(part, v, tri)
+            mid = ((v[:, 0] - line.x0) * line.ux + (-v[:, 2] - line.y0) * line.uy)[tri].mean(axis=1)
+            behind = np.zeros(len(tri), bool)
+            for a, b in hollow:
+                behind |= (mid > a) & (mid < b)
+            if not behind.any():
+                return part
+            used, corners = np.unique(tri[behind], return_inverse=True)
+            return added(part, v[used] + np.array([step[0], 0.0, -step[1]]) * JAMB_OFF, corners.reshape(-1, 3)[:, ::-1])
+
         for a, b in runs:
             if b - a < 1e-3:
                 continue
@@ -1560,23 +1570,10 @@ def jambs(f, seed=SEED, wall=None, cuts=()):
             px, py = line.at(along, JAMB_OFF)
             top, _m, fl, _ce = rock_top(f, px, py, f(px, py), seed)
             fl = np.minimum(water_bed(f, px, py, fl), built.floor)
-            low = strip(low, line, along, fl - SINK, top + JAMB_OVER, LOW_ROWS, back)
+            low = backed(low, rock_face(line, along, fl - SINK, top + JAMB_OVER, LOW_ROWS, back))
             crown = np.maximum(over, top + JAMB_OVER)
             if (crown > top + JAMB_OVER + 1e-3).any():
-                high = strip(high, line, along, top + JAMB_OVER, crown, LOW_ROWS if framed else rows_to(top, crown), back)
-        for a, b in hollow_behind(f, line, runs):
-            along = columns(a, b)
-            px, py = line.at(along, OPEN_NEAR)
-            roof = roof_at(px, py) + LINTEL_LAP
-            foot = np.minimum(water_bed(f, px, py, ground_at(px, py)), built.floor) - SINK
-            top = rock_top(f, px, py, f(px, py), seed)[0] + JAMB_OVER
-            roof = np.clip(roof, foot, np.maximum(over, top))
-            crown = np.clip(top, foot, roof)
-            v, tri = rock_face(line, along, foot, crown, LOW_ROWS, flat_back)
-            low = added(low, v, tri[:, ::-1])
-            if (roof > crown + 1e-3).any():
-                v, tri = rock_face(line, along, crown, roof, rows_to(crown, roof), flat_back)
-                high = added(high, v, tri[:, ::-1])
+                high = backed(high, rock_face(line, along, top + JAMB_OVER, crown, LOW_ROWS if framed else rows_to(top, crown), back))
         for a, b in gaps:
             along = columns(a, b)
             px, py = line.at(along, JAMB_OFF)
