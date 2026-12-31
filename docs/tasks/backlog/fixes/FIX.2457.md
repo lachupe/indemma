@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Hause Kit Worker"
 verification: {"visual": "Both raised spans and supports remain visible from 105221 and 105224 at eye level without hiding the player in cutaway views."}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "raised_deck_smoke"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["6f05406a-8f1e-50de-9ca7-a08a71901553", "Hause Kit Worker"]
+stage: "in-progress"
+branch: "fix/2457-raised-decks-1231"
+worktree: "mume3d-raised-decks-2457"
+assignment: {"session": "6f05406a-8f1e-50de-9ca7-a08a71901553", "name": "Hause Kit Worker", "machine": "archalpha", "worktree": "mume3d-raised-decks-2457", "branch": "fix/2457-raised-decks-1231", "started": "2026-12-31T05:15:03Z"}
 ---
 
 # FIX.2457 — Rivendell crossing disappears when viewed from the High Garden
