@@ -532,11 +532,13 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "arrow census A055 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
 		},
 		"mm:1690": {
-			"boundaries": {"east": "fence", "north": "fence", "south": "fence"},
+			"boundaries": {"east": "hedge", "north": "hedge", "south": "hedge"},
+			"side_kinds": {"east": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this lovely area surrounded by a tall gate\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}, "north": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this lovely area surrounded by a tall gate\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}, "south": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this lovely area surrounded by a tall gate\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mm:1695": {
-			"boundaries": {"north": "fence"},
+			"boundaries": {"north": "hedge"},
+			"side_kinds": {"north": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered a large fenced in area\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mm:17": {
@@ -4093,7 +4095,8 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "arrow census A058 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
 		},
 		"mume:12681340": {
-			"boundaries": {"west": "fence"},
+			"boundaries": {"west": "hedge"},
+			"side_kinds": {"west": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"with a small fountain built directly in the middle of the street\". The words name no house on this side; the square shares the edge with the yard of the guild (1635), and a fence closes it. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:12682641": {
@@ -5213,9 +5216,10 @@
 			"position": {"at": [401.0, -56.0, 0.0], "evidence": "Path to Angmar (7549) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [402.0, -56.0, 0.0]}
 		},
 		"mume:13745925": {
-			"boundaries": {"south": "fence"},
+			"boundaries": {"south": "hedge"},
 			"local": {"at": [40.75, -87.0, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Narrow the tree-lined lane on its east side. Keep the west way to Ossë’s Well and let two people pass under the trees. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [41.0, -87.0, 0.0]},
 			"scale": 1,
+			"side_kinds": {"south": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"there is still room for trees planted at irregular intervals\". The words name no house on this side; a fence takes the place of a house front with no house behind it. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Narrow the tree-lined lane on its east side. Keep the west way to Ossë’s Well and let two people pass under the trees. Undo; the size its position's evidence gives (tools/place_by_hand.py, havens-streets)", "in": "local", "origin": "hand"},
 			"wall_kit": "havens_wall",
 			"wall_kits_by_side": {"east": "havens_house"}
@@ -7821,7 +7825,8 @@
 			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open air, so rough rock and not cut stone on the side of the cave; the words: \"large pits lined with stones\". Undo: drop this line."
 		},
 		"mume:16159699": {
-			"boundaries": {"east": "fence", "north": "hedge"},
+			"boundaries": {"east": "hedge", "north": "hedge"},
+			"side_kinds": {"east": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered the yard dedicated to the teaching of warrior skills\". The yard shares this edge with the Starlight Garden, whose trees close it; a fence closes the yard toward the main road. Undo: drop this line (spec havens-open-sides-1231-hedges).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:16159990": {
@@ -8088,7 +8093,8 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
 		},
 		"mume:16419381": {
-			"boundaries": {"east": "fence", "north": "fence", "west": "fence"},
+			"boundaries": {"east": "hedge", "north": "hedge", "west": "hedge"},
+			"side_kinds": {"east": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this beach is an idyllic setting to relax in and dream\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}, "north": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this beach is an idyllic setting to relax in and dream\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}, "west": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this beach is an idyllic setting to relax in and dream\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:16420778": {
@@ -11351,7 +11357,8 @@
 			"note": "from ways reading S19 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:4634633": {
-			"boundaries": {"west": "fence"},
+			"boundaries": {"west": "hedge"},
+			"side_kinds": {"west": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this open area has all the supplies any fisherman needs\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:4635032": {
@@ -12926,7 +12933,8 @@
 			"wall_kit": "old_stone_ruined"
 		},
 		"mume:6199015": {
-			"boundaries": {"south": "fence"},
+			"boundaries": {"south": "hedge"},
+			"side_kinds": {"south": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this lovely area surrounded by a tall gate\". The park shares this edge with the fenced spring (1690). Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:6208342": {
@@ -15442,7 +15450,8 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "arrow census A049 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
 		},
 		"mume:868864": {
-			"boundaries": {"south": "fence"},
+			"boundaries": {"south": "hedge"},
+			"side_kinds": {"south": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"the huge door to the north is made of white marble\". The words name no house to the south; a fence takes the place of a house front with no house behind it. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:8691093": {
@@ -16730,7 +16739,8 @@
 			"region": "goblin_caves"
 		},
 		"mume:9923152": {
-			"boundaries": {"south": "fence"},
+			"boundaries": {"south": "hedge"},
+			"side_kinds": {"south": {"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"some of the elves living near here have joined together to grow a large vegetable garden\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences).", "kind": "fence"}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:9927301": {

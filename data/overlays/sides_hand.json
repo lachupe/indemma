@@ -1030,7 +1030,7 @@
    ],
    "origin": "hand",
    "evidence": "1796: \"This circular court ... unadorned hedges mark the perimeter\"; exits east and west only. Undo: drop this line."
-   },
+  },
   "fix679-hedge-104198-north": {
    "kind": "hedge",
    "sides": [
@@ -1038,6 +1038,74 @@
    ],
    "origin": "hand",
    "evidence": "104198: \"this trail runs along the southern side of the great hedge\"; 3416: \"to the south runs the great hedge\". The composer drew reeds here, from the lake north of 3416. Hand line added by the MAPEDIT.679 editor on the review's finding, 2026-12-30, not the user's words. Undo: drop this line."
+  },
+  "fix2471-havens-spring-fence": {
+   "kind": "fence",
+   "sides": [
+    "1690 east",
+    "1690 north",
+    "1690 south"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this lovely area surrounded by a tall gate\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line."
+  },
+  "fix2471-havens-fenced-yard-fence": {
+   "kind": "fence",
+   "sides": [
+    "1695 north"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered a large fenced in area\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line."
+  },
+  "fix2471-havens-tree-road-fence": {
+   "kind": "fence",
+   "sides": [
+    "1684 south"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"there is still room for trees planted at irregular intervals\". The words name no house on this side; a fence takes the place of a house front with no house behind it. Undo: drop this line."
+  },
+  "fix2471-havens-vegetable-garden-fence": {
+   "kind": "fence",
+   "sides": [
+    "1698 south"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"some of the elves living near here have joined together to grow a large vegetable garden\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line."
+  },
+  "fix2471-havens-fishermans-yard-fence": {
+   "kind": "fence",
+   "sides": [
+    "1730 west"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this open area has all the supplies any fisherman needs\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line."
+  },
+  "fix2471-havens-temple-court-fence": {
+   "kind": "fence",
+   "sides": [
+    "1761 south"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"the huge door to the north is made of white marble\". The words name no house to the south; a fence takes the place of a house front with no house behind it. Undo: drop this line."
+  },
+  "fix2471-havens-beach-fence": {
+   "kind": "fence",
+   "sides": [
+    "1770 east",
+    "1770 north",
+    "1770 west"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this beach is an idyllic setting to relax in and dream\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line."
+  },
+  "fix2471-havens-warriors-yard-fence": {
+   "kind": "fence",
+   "sides": [
+    "1635 east"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered the yard dedicated to the teaching of warrior skills\". The yard shares this edge with the Starlight Garden, whose trees close it; a fence closes the yard toward the main road. Undo: drop this line."
   }
  }
 }
