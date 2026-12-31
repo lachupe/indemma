@@ -329,6 +329,12 @@ static func may_drop(root: LocalSpaceRoot) -> bool:
 		return false
 	return root.icon.kind in SET_INTO or not str(record.get("stairwell_model", "")).is_empty()
 
+static func may_settle(root: LocalSpaceRoot, origin: Vector3i) -> bool:
+	if may_drop(root):
+		return true
+	return root.icon.kind in SETTLED and bool(root.record.get("inside", false)) and str(root.record.get("stands", "")) != "room" \
+		and LocalSpaceRoot.vertical_of(root.entry).is_empty() and is_nan(miniature_floor(root, origin))
+
 ## How many of the 5 x 5 points under `box` (the icon's frame, as it stands under `to_window`) lie on water: the classes' water
 ## share (b) over half. The baked classes carry the rivers and lakes, the hand's river courses included.
 static func wet_points(layout: MapLayout, box: AABB, to_window: Transform3D, origin: Vector3i) -> int:
@@ -766,7 +772,7 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 	# A free marker (DRAPED_MARKERS) is laid on the land the same way, piece by piece: its signpost and its stone stand up to a cell apart,
 	# and one LEVEL seat of that wide box hung a crag foot under the whole of it (FIX.531: 110774 N, 11950 N, a dark slab along the side).
 	var settled: bool = not stood and not cut and not grounded and (icon.kind in SETTLED or said == "draped" or icon.kind in DRAPED_MARKERS) \
-		and (may_drop(root) or icon.kind in DRAPED_MARKERS) and footing == Placement.Footing.LEVEL and where.ground.is_valid()
+		and (may_settle(root, origin) or icon.kind in DRAPED_MARKERS) and footing == Placement.Footing.LEVEL and where.ground.is_valid()
 	var middle: float = NAN
 	if cut:
 		var tall: float = (icon.basis * Vector3(0.0, box.size.y, 0.0)).y

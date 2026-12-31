@@ -47,7 +47,32 @@ func run() -> void:
 	check(wall_top > TownModel.WALL_HIGH * 0.9 and wall_top < tall_before + TOLERANCE,
 		"The walls stand their height over the land: %.2f (the model %.2f tall)" % [wall_top, tall_before])
 	check(icon.has_meta(Placement.DRAPED), "The model says it is draped")
+	check_cliff()
 	end_test(1 if failed else 0)
+
+func cliff(at: Vector3) -> float:
+	return 6.0 if at.x > 0.5 else 0.0
+
+func check_cliff() -> void:
+	var icon := PortalIcon.new()
+	root.add_child(icon)
+	var yard := PlaneMesh.new()
+	yard.size = Vector2.ONE * 14.0
+	yard.subdivide_width = 27
+	yard.subdivide_depth = 27
+	icon.add_piece(made(yard), Transform3D.IDENTITY, StandardMaterial3D.new(), "Yard")
+	Placement.drape(icon, icon.pieces, Callable(self, "cliff"), 0.0)
+	var spots: Array[Vector3] = vertices_in_parent(icon, icon.pieces[0])
+	var steepest: float = 0.0
+	var span := Vector2(INF, -INF)
+	for spot: Vector3 in spots:
+		span = Vector2(minf(span.x, spot.y), maxf(span.y, spot.y))
+		for other: Vector3 in spots:
+			var apart: float = Vector2(spot.x - other.x, spot.z - other.z).length()
+			if apart > 1.0 and apart < 1.5:
+				steepest = maxf(steepest, absf(spot.y - other.y) / apart)
+	check(steepest <= Placement.BEND_LIMIT * 1.1, "A cliff bends the model no steeper than its limit allows: %.2f" % steepest)
+	check(span.y - span.x > 5.5, "The model still climbs from the foot of the cliff to its top: %.2f" % (span.y - span.x))
 
 func made(shape: PrimitiveMesh) -> ArrayMesh:
 	var mesh := ArrayMesh.new()

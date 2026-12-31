@@ -154,6 +154,9 @@ const DRAPE_SINK: float = 0.03
 const DRAPE_STEP: float = 0.1
 ## The meta of a draped piece holding its mesh as built, so that a second seat drapes from it, never twice.
 const DRAPED: StringName = &"undraped_mesh"
+const BEND_LIMIT: float = 1.5
+const BEND_LEAST: float = 0.01
+const BEND_CELL: float = 0.5
 
 ## Bends `pieces` of `node` (its children) so that every vertex follows the land under it (FIX.308, the user, 2026-10-28: "The city icon
 ## sits on this bulky thermopaste like glue strip"): a vertex moves up or down by the land under it less the land at `middle` (the
@@ -167,6 +170,8 @@ static func drape(node: Node3D, pieces: Array[MeshInstance3D], ground: Callable,
 	var readings: Dictionary[Vector2i, float] = {}
 	var down: float = own_ground(node, pieces)
 	var up: Vector3 = node.basis.inverse() * Vector3.UP
+	var under: Rect2 = drape_extent(node, pieces)
+	var bounded: PackedFloat32Array = bounded_land(under, ground)
 	for piece: MeshInstance3D in pieces:
 		if is_foot(piece) or piece.mesh == null:
 			continue
@@ -183,7 +188,8 @@ static func drape(node: Node3D, pieces: Array[MeshInstance3D], ground: Callable,
 				var in_parent: Vector3 = node.transform * in_node
 				var key := Vector2i(roundi(in_parent.x / DRAPE_STEP), roundi(in_parent.z / DRAPE_STEP))
 				if not readings.has(key):
-					var read_at: float = ground.call(Vector3(key.x * DRAPE_STEP, 0.0, key.y * DRAPE_STEP))
+					var spot: Vector2 = Vector2(key) * DRAPE_STEP
+					var read_at: float = ground.call(Vector3(spot.x, 0.0, spot.y)) if bounded.is_empty() else bounded_at(bounded, under, spot)
 					readings[key] = read_at
 				var rise: float = readings[key] - middle - DRAPE_SINK - down
 				most = maxf(most, absf(rise))
@@ -194,6 +200,68 @@ static func drape(node: Node3D, pieces: Array[MeshInstance3D], ground: Callable,
 		piece.mesh = bent
 	node.set_meta(DRAPED, most)
 	return most
+
+static func drape_extent(node: Node3D, pieces: Array[MeshInstance3D]) -> Rect2:
+	var extent := Rect2()
+	var begun: bool = false
+	for piece: MeshInstance3D in pieces:
+		if is_foot(piece) or piece.mesh == null:
+			continue
+		var built: Mesh = piece.get_meta(DRAPED, piece.mesh)
+		var box: AABB = node.transform * piece.transform * built.get_aabb()
+		var flat := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
+		extent = extent.merge(flat) if begun else flat
+		begun = true
+	return extent
+
+static func bend_columns(under: Rect2) -> Vector2i:
+	return Vector2i(ceili(under.size.x / BEND_CELL) + 1, ceili(under.size.y / BEND_CELL) + 1)
+
+static func bounded_land(under: Rect2, ground: Callable) -> PackedFloat32Array:
+	var count: Vector2i = bend_columns(under)
+	var land := PackedFloat32Array()
+	land.resize(count.x * count.y)
+	for row: int in range(count.y):
+		for column: int in range(count.x):
+			var height: float = ground.call(Vector3(under.position.x + column * BEND_CELL, 0.0, under.position.y + row * BEND_CELL))
+			land[row * count.x + column] = height
+	var below: PackedFloat32Array = lowest_within_bend(land, count)
+	var turned := PackedFloat32Array()
+	turned.resize(land.size())
+	for i: int in range(land.size()):
+		turned[i] = -land[i]
+	var above: PackedFloat32Array = lowest_within_bend(turned, count)
+	var bounded := PackedFloat32Array()
+	bounded.resize(land.size())
+	var changed: float = 0.0
+	for i: int in range(land.size()):
+		bounded[i] = (below[i] - above[i]) * 0.5
+		changed = maxf(changed, absf(bounded[i] - land[i]))
+	return bounded if changed > BEND_LEAST else PackedFloat32Array()
+
+static func lowest_within_bend(land: PackedFloat32Array, count: Vector2i) -> PackedFloat32Array:
+	var reached: PackedFloat32Array = land.duplicate()
+	var step: float = BEND_LIMIT * BEND_CELL
+	var before: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1)]
+	for way: int in [1, -1]:
+		for nth: int in range(reached.size()):
+			var i: int = nth if way == 1 else reached.size() - 1 - nth
+			var cell := Vector2i(i % count.x, floori(float(i) / count.x))
+			for side: Vector2i in before:
+				var other: Vector2i = cell + side * way
+				if other.x < 0 or other.y < 0 or other.x >= count.x or other.y >= count.y:
+					continue
+				reached[i] = minf(reached[i], reached[other.y * count.x + other.x] + step * Vector2(side).length())
+	return reached
+
+static func bounded_at(bounded: PackedFloat32Array, under: Rect2, at: Vector2) -> float:
+	var count: Vector2i = bend_columns(under)
+	var spot: Vector2 = ((at - under.position) / BEND_CELL).clamp(Vector2.ZERO, Vector2(count - Vector2i.ONE))
+	var low := Vector2i(spot)
+	var high: Vector2i = (low + Vector2i.ONE).min(count - Vector2i.ONE)
+	var part: Vector2 = spot - Vector2(low)
+	return lerpf(lerpf(bounded[low.y * count.x + low.x], bounded[low.y * count.x + high.x], part.x),
+		lerpf(bounded[high.y * count.x + low.x], bounded[high.y * count.x + high.x], part.x), part.y)
 
 ## The cell, in the parent frame's units, on which own_ground() reads a model's lowest surface.
 const OWN_GROUND_CELL: float = 0.5
