@@ -10,12 +10,13 @@ verification: {"scenario": "From 103155 the ground beside the guard room has the
 topic_plan: "self"
 fast_check: "a count over the baked world of places with bare ground beside them, that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/2459-bare-ground-1231"
 worktree: "mume3d-bf-2426"
 stage_note: "One worker looks for the cause first"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/2459-bare-ground-1231", "started": "2026-12-31T06:42:42Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "0e0d4848b0", "verdict": "land", "check": ["test_frame_land.py"], "source": "<storage>/topics/bugfixing-1230/review-342.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 
@@ -53,3 +54,14 @@ Next action: find what draws the bare patch
 ## Note 2026-12-31
 
 31 Dec: built on fix/2459-bare-ground-1231 @ 0e0d4848b0 for the bake after 31 December's. Replay over 616 places: the fortress patch is gone (944 points opened, 0 rock left), goblin town unchanged, 11330 points opened in 52 places; a cut line between open ground and rock in 11 places, worst by Vubur's Inn (50 points). 25 test modules and the frame_land smoke passed. Not verified: landing gate, bake, picture. Review 342 asked. When it is bundled, the merge needs the Fixes and Changelog lines; the commits carry only Refs.
+
+## Independent review 2026-12-31 · 0e0d4848b0 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 0e0d4848b0
+- verdict: land
+- check: test_frame_land.py
+- source: <storage>/topics/bugfixing-1230/review-342.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
