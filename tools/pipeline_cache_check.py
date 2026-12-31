@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import array
+import json
 import os
 import stat
 import struct
@@ -33,6 +34,8 @@ SEED = 0x7F07C65
 RECENT_S = 60
 WAIT_MOST_MS = 30000
 STILL_MS = 500
+SAVING_FRESH_S = 6.0
+SAVING_WAIT_MOST_S = 150.0
 POLL_S = 0.02
 
 
@@ -189,6 +192,36 @@ def cache_files(paths: list[str]) -> list[str]:
     return found
 
 
+def games_saving(folder: str) -> list[str]:
+    marks = os.path.join(os.path.dirname(os.path.normpath(folder)), "still-saving")
+    found: list[str] = []
+    try:
+        names = sorted(os.listdir(marks))
+    except OSError:
+        return found
+    for name in names:
+        path = os.path.join(marks, name)
+        if not name.endswith(".json"):
+            continue
+        try:
+            with open(path, encoding="utf-8") as file:
+                beat = float(json.load(file)["beat"])
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        if abs(time.time() - beat) <= SAVING_FRESH_S:
+            found.append(path)
+    return found
+
+
+def wait_for_games(folder: str, most_s: float = SAVING_WAIT_MOST_S, poll_s: float = 0.2) -> bool:
+    until = time.monotonic() + most_s
+    while games_saving(folder):
+        if time.monotonic() >= until:
+            return False
+        time.sleep(poll_s)
+    return True
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("paths", nargs="+")
@@ -196,6 +229,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--wait", action="store_true")
     args = parser.parse_args(argv)
     if args.wait:
+        for target in args.paths:
+            if games_saving(target):
+                print("The last game is still saving. This one starts as soon as it is done.", file=sys.stderr, flush=True)
+                wait_for_games(target)
         writing = [path for target in args.paths for path in being_written(target)]
         if not writing:
             return 0

@@ -1,4 +1,5 @@
 """tools/pipeline_cache_check.py: the verdicts on Godot's pipeline cache files, and --mend."""
+import json
 import os
 import re
 import struct
@@ -178,6 +179,33 @@ class PipelineCacheCheckTest(unittest.TestCase):
             stop.set()
             writer.join()
         self.assertEqual(left, [growing])
+
+    def test_waits_for_a_game_that_is_still_saving(self) -> None:
+        with tempfile.TemporaryDirectory() as home:
+            vulkan = os.path.join(home, "vulkan")
+            marks = os.path.join(home, "still-saving")
+            self.assertEqual(check.games_saving(vulkan), [])
+            os.makedirs(marks)
+            mark = os.path.join(marks, "1-2.json")
+
+            def beat(at: float) -> None:
+                with open(mark, "w") as file:
+                    json.dump({"schema": 1, "pid": os.getpid(), "beat": at}, file)
+
+            beat(time.time() - 60.0)
+            self.assertEqual(check.games_saving(vulkan), [], "an old mark holds nobody up, its process alive or not")
+            beat(time.time() + 3600.0)
+            self.assertEqual(check.games_saving(vulkan), [], "nor does one from a clock set back")
+            with open(mark, "w") as file:
+                file.write("{")
+            self.assertEqual(check.games_saving(vulkan), [])
+            beat(time.time())
+            self.assertEqual(check.games_saving(vulkan), [mark])
+            self.assertFalse(check.wait_for_games(vulkan, most_s=0.05, poll_s=0.01))
+            ending = threading.Timer(0.1, os.remove, [mark])
+            ending.start()
+            self.assertTrue(check.wait_for_games(vulkan, most_s=5.0, poll_s=0.01))
+            ending.join()
 
     def test_run_sh_waits_only_on_game_starts(self) -> None:
         run_sh = os.path.join(os.path.dirname(__file__), "..", "run.sh")

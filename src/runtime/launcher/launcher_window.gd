@@ -217,7 +217,7 @@ func show_step() -> void:
 
 func _status_colour() -> Color:
 	match run.step:
-		LauncherRun.Step.READY, LauncherRun.Step.STARTING:
+		LauncherRun.Step.READY, LauncherRun.Step.SAVING, LauncherRun.Step.STARTING:
 			return DOT_WARN if run.offline else DOT_GOOD
 		LauncherRun.Step.AVAILABLE, LauncherRun.Step.FETCHING, LauncherRun.Step.VERIFYING, LauncherRun.Step.SWITCHING, LauncherRun.Step.RESTARTING:
 			return DOT_WARN
@@ -275,7 +275,7 @@ func progress() -> float:
 	match run.step:
 		LauncherRun.Step.FETCHING, LauncherRun.Step.VERIFYING:
 			return float(run.bytes_done()) / float(maxi(1, run.bytes_total))
-		LauncherRun.Step.SWITCHING, LauncherRun.Step.READY, LauncherRun.Step.RESTARTING, LauncherRun.Step.STARTING:
+		LauncherRun.Step.SWITCHING, LauncherRun.Step.READY, LauncherRun.Step.RESTARTING, LauncherRun.Step.SAVING, LauncherRun.Step.STARTING:
 			return 1.0
 	return 0.0
 
@@ -286,7 +286,7 @@ func disk_progress() -> float:
 			if run.disk_bytes_total <= 0:
 				return 0.0
 			return float(run.disk_bytes_done()) / float(run.disk_bytes_total)
-		LauncherRun.Step.SWITCHING, LauncherRun.Step.READY, LauncherRun.Step.RESTARTING, LauncherRun.Step.STARTING:
+		LauncherRun.Step.SWITCHING, LauncherRun.Step.READY, LauncherRun.Step.RESTARTING, LauncherRun.Step.SAVING, LauncherRun.Step.STARTING:
 			return 1.0
 	return 0.0
 
@@ -299,7 +299,7 @@ func _download_readout() -> String:
 			return ""
 		LauncherRun.Step.AVAILABLE:
 			return String.humanize_size(run.available_bytes) if run.available_bytes > 0 else ""
-		LauncherRun.Step.SWITCHING, LauncherRun.Step.READY, LauncherRun.Step.RESTARTING, LauncherRun.Step.STARTING:
+		LauncherRun.Step.SWITCHING, LauncherRun.Step.READY, LauncherRun.Step.RESTARTING, LauncherRun.Step.SAVING, LauncherRun.Step.STARTING:
 			if run.bytes_total > 0:
 				return "%s / %s" % [String.humanize_size(run.bytes_total), String.humanize_size(run.bytes_total)]
 			return "100%"
@@ -314,7 +314,7 @@ func _disk_readout() -> String:
 			if run.disk_bytes_total > 0:
 				return "%s / %s" % [String.humanize_size(run.disk_bytes_done()), String.humanize_size(run.disk_bytes_total)]
 			return ""
-		LauncherRun.Step.SWITCHING, LauncherRun.Step.READY, LauncherRun.Step.RESTARTING, LauncherRun.Step.STARTING:
+		LauncherRun.Step.SWITCHING, LauncherRun.Step.READY, LauncherRun.Step.RESTARTING, LauncherRun.Step.SAVING, LauncherRun.Step.STARTING:
 			if run.disk_bytes_total > 0:
 				return "%s / %s" % [String.humanize_size(run.disk_bytes_total), String.humanize_size(run.disk_bytes_total)]
 			return "100%"
@@ -345,6 +345,8 @@ func step_text() -> String:
 			return "Release %s is installed." % run.release if not run.release.is_empty() else "Installed."
 		LauncherRun.Step.RESTARTING:
 			return "The launcher was updated; starting it again…"
+		LauncherRun.Step.SAVING:
+			return "The last game is still saving. This one starts as soon as it is done."
 		LauncherRun.Step.STARTING:
 			return "Starting the game…"
 		LauncherRun.Step.FAILED:

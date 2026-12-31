@@ -49,6 +49,7 @@ func run() -> void:
 	await failure_then_retry(install, base, releases)
 	await updates_on_a_click(install, base, releases)
 	waits_for_pipeline_cache(install)
+	await waits_for_the_last_game(install)
 	refuses_plain_http(releases)
 	takes_app_config(releases)
 	print("launcher_run_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
@@ -360,6 +361,29 @@ func waits_for_pipeline_cache(install: String) -> void:
 	check(started_ok and shown.run.step == LauncherRun.Step.STARTING, "Play starts the game after waiting")
 	check(seen_states.size() == 1 and seen_states[0] == QuitExit.CacheState.WHOLE,
 		"Play waits until the pipeline cache is whole before starting the game: %s" % [seen_states])
+	shown.queue_free()
+
+
+func waits_for_the_last_game(install: String) -> void:
+	var marks: String = test_path("launcher-run-saving")
+	var shown: LauncherWindow = window(install)
+	shown.run.saving_dir = marks
+	shown.run.pipeline_cache_dir = test_path("launcher-run-no-vulkan")
+	root.add_child(shown)
+	var starts: Array[bool] = []
+	shown.run.start_process = func(_path: String, _arguments: PackedStringArray, _folder: String) -> int:
+		starts.append(SavingMark.saving(marks) > 0)
+		return 4242
+	var last: SavingBeat = SavingBeat.new(marks)
+	check(not shown.run.play(), "Play does not start a game beside one that is still saving")
+	check_eq(shown.run.step, LauncherRun.Step.SAVING, "the launcher says that the last game is still saving")
+	check(not shown.play_button.visible, "no second Play while it waits")
+	check(not shown.run.play(), "a second press changes nothing")
+	check(starts.is_empty(), "nothing started yet")
+	last.finish()
+	await await_until(func() -> bool: return not starts.is_empty(), 5.0, "the start after the save")
+	check_eq(starts, [false] as Array[bool], "the game starts once, after the last one is done")
+	check_eq(shown.run.step, LauncherRun.Step.STARTING, "and the launcher says that it starts")
 	shown.queue_free()
 
 

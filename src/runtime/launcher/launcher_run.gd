@@ -32,7 +32,7 @@ extends RefCounted
 # the launcher pack's name (launcher.x86_64 loads launcher.pck: release templates refuse --main-pack), on the
 # Compatibility renderer. Starting a process and quitting are Callables, so a test stubs them.
 
-enum Step { CHECKING, FETCHING, VERIFYING, RETRYING, SWITCHING, AVAILABLE, READY, RESTARTING, STARTING, FAILED }
+enum Step { CHECKING, FETCHING, VERIFYING, RETRYING, SWITCHING, AVAILABLE, READY, RESTARTING, SAVING, STARTING, FAILED }
 
 ## Set in the launcher it restarts, so that a second restart in a row is never asked (READY instead).
 const RESTARTED_ENV: String = "INDEMMA_LAUNCHER_RESTARTED"
@@ -42,6 +42,8 @@ const LAUNCHER_RENDERER: String = "gl_compatibility"
 ## updates): [update] automatic.
 const SETTINGS: String = "launcher-settings.cfg"
 const MACOS_PLATFORM: String = "macos.universal"
+
+const SAVING_POLL_S: float = 0.2
 
 signal changed
 
@@ -94,6 +96,8 @@ var checking: bool = false
 var marker_path: String = UncleanExit.PATH
 var unclean: Dictionary = {}
 var pipeline_cache_dir: String = QuitExit.PIPELINE_CACHE_DIR
+var saving_dir: String = SavingMark.DIR
+var saving_most_s: float = SavingMark.WAIT_MOST_S
 
 
 func _init(install_root: String, run_platform: String = this_platform(), on_windows: bool = OS.has_feature("windows")) -> void:
@@ -333,8 +337,27 @@ func _installed(program: String, pack: String) -> bool:
 
 
 func play() -> bool:
-	if checking:
+	if checking or step == Step.SAVING:
 		return false
+	if SavingMark.saving(saving_dir) > 0:
+		_play_when_saved()
+		return false
+	return _play_now()
+
+
+func _play_when_saved() -> void:
+	var before: Step = step
+	_go(Step.SAVING)
+	var until: int = Time.get_ticks_msec() + int(saving_most_s * 1000.0)
+	while SavingMark.saving(saving_dir) > 0 and Time.get_ticks_msec() < until:
+		await _wait(SAVING_POLL_S)
+	if step != Step.SAVING:
+		return
+	_go(before)
+	_play_now()
+
+
+func _play_now() -> bool:
 	OS.unset_environment(RESTARTED_ENV)
 	OS.unset_environment(LauncherGraphics.PREVIEW_ENV)
 	OS.unset_environment(LauncherGraphics.AUTO_SKIP)
