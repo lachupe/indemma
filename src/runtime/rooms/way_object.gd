@@ -18,6 +18,8 @@ const HOLDER: String = "Ways"
 const LEAF_DEPTH: float = 0.12
 const DRAWER: String = "way_object"
 const GATE_LEAVES: Array[String] = ["field_gate", "timber_gate", "palisade_gate"]
+const SHEET_LEAVES: Array[String] = ["cloth", "curtain"]
+const PREPARED_LEAVES: Array[String] = GATE_LEAVES + SHEET_LEAVES
 const SOFT_LEAVES: Array[String] = ["cloth", "curtain", "growth", "thicket"]
 const GROWTH_LEAVES: Array[String] = ["thicket", "branches", "burrow"]
 const TIMBER: Color = Color(0.36, 0.24, 0.14)
@@ -1537,7 +1539,7 @@ static func prepare(catalogue: MapCatalogue) -> Array[Callable]:
 	var out: Array[Callable] = [func() -> void: woven_source(), func() -> void: web_material()]
 	out.append_array(WayRubbleLook.warm_pieces())
 	for row_in: Variant in WayRecords.sides(catalogue).values():
-		if not row_in is Dictionary:
+		if not row_in is Dictionary or not makes_meshes(row_in as Dictionary):
 			continue
 		var row_dict: Dictionary = placed(catalogue, row_in as Dictionary)
 		var faces_of: Dictionary = row_dict.get("faces", {}) if row_dict.get("faces") is Dictionary else {}
@@ -1545,6 +1547,18 @@ static func prepare(catalogue: MapCatalogue) -> Array[Callable]:
 			if draws_face(row_dict, f) and refusal(row_dict, f).is_empty():
 				out.append(prepare_face.bind(row_dict, f))
 	return out
+
+static func makes_meshes(row_in: Dictionary) -> bool:
+	for face: Variant in TypedRead.dict(row_in, "faces").values():
+		if TypedRead.dict_of(face).get("cover") is Dictionary:
+			return true
+	var leaf := TypedRead.dict(row_in, "leaf")
+	if leaf.has("hung") or makes_leaf(leaf):
+		return true
+	return TypedRead.dict(leaf, "per_face").values().any(func(seat: Variant) -> bool: return makes_leaf(TypedRead.dict_of(seat)))
+
+static func makes_leaf(leaf: Dictionary) -> bool:
+	return TypedRead.text(leaf, "kind") in PREPARED_LEAVES
 
 static func prepare_face(row_in: Dictionary, f: String) -> void:
 	var face_row: Dictionary = row_in["faces"][f]
@@ -1571,7 +1585,7 @@ static func prepare_face(row_in: Dictionary, f: String) -> void:
 	var board: Vector3 = board_of(row_in, f)
 	if kind in GATE_LEAVES:
 		gate_leaf(kind, leaf, board)
-	elif kind in ["cloth", "curtain"]:
+	elif kind in SHEET_LEAVES:
 		hanging_sheet(board.x, board.y, "folded")
 
 static func cover_span(row_in: Dictionary, f: String, half: float) -> Vector2:
