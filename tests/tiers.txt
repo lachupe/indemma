@@ -703,7 +703,7 @@ head_ties_smoke fast
 head_ties_smoke@full nightly timeout=1800 -- --all
 finger_curl_smoke fast
 finger_curl_smoke@full nightly timeout=1800 -- --all
-figure_stage_smoke fast
+figure_stage_smoke fast own
 sound_mix_smoke fast
 material_kinds_smoke fast
 warm_kinds_smoke map
