@@ -86,7 +86,8 @@ const OPEN: String = BakedRooms.OPEN
 const ROOFED: String = BakedRooms.ROOFED
 const UNDERGROUND: String = BakedRooms.UNDERGROUND
 
-static var threaded: bool = DisplayServer.get_name() != "headless"
+static var threaded: bool = true
+var _gone_at: int = -1
 static var _made: Dictionary[String, Dictionary] = {}
 static var _made_order: Array[String] = []
 
@@ -206,10 +207,15 @@ func follow(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, id:
 	var place: String = place_key(catalogue, window, window.active_frame, storey)
 	var wanted: String = "%s%s" % [place, ways_in_sight(catalogue, window, window.active_frame, storey)]
 	if wanted != key:
+		var from: int = Time.get_ticks_usec()
+		var had: bool = body != null
+		(func() -> void: print("SURROUND frame=%d room=%s cleared=%s had=%s wait_ms=%d" % [Engine.get_process_frames(), id, body == null, had, (Time.get_ticks_usec() - from) / 1000])).call_deferred()
 		if not key.begins_with(place):
 			abandon()
 			clear()
 			_known = {}
+			if had:
+				_gone_at = Time.get_ticks_msec()
 		key = wanted
 		var known: Dictionary = _gathered.get(wanted, {})
 		if not known.is_empty() and _made.has(str(known["job"]["cache"])):
@@ -356,6 +362,7 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 		clear()
 		return
 	adopt(known)
+	print("GATHER frame=%d rooms=%d ms=%.1f" % [Engine.get_process_frames(), kinds.size(), (Time.get_ticks_usec() - started) / 1000.0])
 	make_known(started, (Time.get_ticks_usec() - started) / 1000.0)
 	if building:
 		stats = {"rooms_ms": (Time.get_ticks_usec() - started) / 1000.0, "rooms": kinds.size(), "skies": counts.duplicate(), "building": true}
@@ -1090,6 +1097,9 @@ func take(made: Dictionary, job: Dictionary) -> void:
 	_grid_origin = kept["grid_origin"]
 	_columns = kept["columns"]
 	_rows = kept["rows"]
+	if _gone_at >= 0:
+		print("BACK frame=%d gone_ms=%d make_ms=%s" % [Engine.get_process_frames(), Time.get_ticks_msec() - _gone_at, kept["make_ms"]])
+		_gone_at = -1
 	body = Node3D.new()
 	body.name = "Body"
 	body.set_meta("evidence", "the instance's rooms' skies (MapLighting.sky_of()) round the storey drawn")
