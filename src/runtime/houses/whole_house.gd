@@ -7,6 +7,9 @@ const OUTSIDE_FOLDER := "res://data/house_kit/whole_outside/"
 const OUTSIDES := "outsides"
 const FOLDER := "res://data/house_kit/whole/"
 const HEARTH := "hearth"
+const STOVE := "stove"
+const STOVE_BACK: float = 0.2
+const PIPE_IN: float = 0.3
 const SHELF := "shelf"
 const SHELVES := "shelves"
 const SMALL_PLAN := "small_plan"
@@ -201,13 +204,51 @@ static func set_in(catalogue: MapCatalogue, room: String, facing: String) -> flo
 	var gap := (half.x if absf(normal.x) > 0.5 else half.y) + HouseKitCrown.PROUD - BuildingIndex.reach_of(TypedRead.arr(plan, "body"), normal)
 	return maxf(gap, 0.0)
 
-static func seat_of(catalogue: MapCatalogue, room: String, kind: String) -> Dictionary:
-	var hearth := TypedRead.dict(plan_of(catalogue, room), HEARTH)
-	if kind != HEARTH or hearth.is_empty():
+static func fire_of(items: Array[Dictionary]) -> String:
+	for kind: String in [HEARTH, STOVE]:
+		if items.any(func(item: Dictionary) -> bool: return PropNames.kind_of(str(item["prop"])) == kind and item.get("origin") != "seeded"):
+			return kind
+	return ""
+
+static func seat_of(catalogue: MapCatalogue, room: String, kind: String, items: Array[Dictionary]) -> Dictionary:
+	var plan := plan_of(catalogue, room)
+	var hearth := TypedRead.dict(plan, HEARTH)
+	if hearth.is_empty() or kind.is_empty() or kind != fire_of(items):
 		return {}
-	var at := TypedRead.arr(hearth, "at")
+	var drawn := fire_place(catalogue, room, kind)
 	var normal := RectIndex.side_normal(Grid.SIDES.find(TypedRead.text(hearth, "side")))
-	return {"position": Vector3(TypedRead.num_of(at[0]), 0.0, TypedRead.num_of(at[1])), "yaw": PropPlan.facing(-normal), "side": -1, "lane_ok": true}
+	var at := drawn_from(plan, drawn) if TypedRead.flag(plan, BuildingIndex.SMALL) else drawn
+	return {"position": at, "yaw": PropPlan.facing(-normal), "side": -1, "lane_ok": true}
+
+static func fire_place(catalogue: MapCatalogue, room: String, kind: String) -> Vector3:
+	var hearth := TypedRead.dict(plan_of(catalogue, room), HEARTH)
+	var at := TypedRead.arr(hearth, "at")
+	var place := Vector3(TypedRead.num_of(at[0]), 0.0, TypedRead.num_of(at[1]))
+	if kind == STOVE:
+		place += RectIndex.side_normal(Grid.SIDES.find(TypedRead.text(hearth, "side"))) * STOVE_BACK
+	var dims := catalogue.layout.dims_of(room) if catalogue.layout != null else Vector2.ONE
+	return place / Vector3(dims.x, 1.0, dims.y)
+
+static func chimney_box(plan: Dictionary) -> AABB:
+	for row: Dictionary in TypedRead.arr(plan, "placements"):
+		if TypedRead.text(row, "part") == "chimney":
+			var origin := TypedRead.arr(row, "origin")
+			var wide := TypedRead.arr(row, "size")
+			var size := Vector3(TypedRead.num_of(wide[0]), TypedRead.num_of(wide[1]), TypedRead.num_of(wide[2]))
+			return AABB(Vector3(TypedRead.num_of(origin[0]), TypedRead.num_of(origin[1]), TypedRead.num_of(origin[2])) - size * 0.5, size)
+	return AABB()
+
+static func raise_pipe(catalogue: MapCatalogue, room: String, group: Node3D, items: Array[Dictionary]) -> void:
+	var chimney := chimney_box(plan_of(catalogue, room))
+	if not chimney.has_volume() or fire_of(items) != STOVE:
+		return
+	for holder: Node in group.get_children():
+		if str(holder.get_meta("kind", "")) != STOVE:
+			continue
+		var stove := holder as Node3D
+		for view: Node in stove.get_children():
+			if view is RoomObjectView:
+				ObjectVariety.raise_stove_pipe(view as RoomObjectView, (chimney.position.y + PIPE_IN - stove.position.y) / stove.scale.y)
 
 static func glazed(room: MapRoomView) -> bool:
 	return range(Grid.SIDES.size()).any(func(side: int) -> bool: return not TypedRead.arr(RoomBuild.side(room, side), "glass").is_empty())
@@ -233,11 +274,12 @@ static func before_glass_drawn(room: MapRoomView, slot: Dictionary, radius: floa
 	var at: Vector3 = slot["position"]
 	return before_glass(room, {"position": drawn_in(plan, at)}, radius)
 
-static func held_for(catalogue: MapCatalogue, room: String, items: Array[Dictionary]) -> Array[Vector3]:
+static func held_for(catalogue: MapCatalogue, room: String, items: Array[Dictionary], gathered: bool = false) -> Array[Vector3]:
 	var held: Array[Vector3] = []
-	var seat := seat_of(catalogue, room, HEARTH)
-	if not seat.is_empty() and items.any(func(item: Dictionary) -> bool: return PropNames.kind_of(str(item["prop"])) == HEARTH):
-		var at: Vector3 = seat["position"]
+	var kind := fire_of(items)
+	var seat := seat_of(catalogue, room, kind, items)
+	if not seat.is_empty():
+		var at: Vector3 = fire_place(catalogue, room, kind) if gathered else seat["position"]
 		held.append(Vector3(at.x, at.z, HEARTH_ROOM))
 	return held
 
@@ -259,6 +301,15 @@ static func gather(catalogue: MapCatalogue, room: String, group: Node3D, records
 static func drawn_in(plan: Dictionary, at: Vector3) -> Vector3:
 	var inside := TypedRead.arr(plan, INSIDE)
 	return Vector3(nearer(at.x, BuildingIndex.reach_of(inside, Vector3(signf(at.x), 0.0, 0.0))), at.y, nearer(at.z, BuildingIndex.reach_of(inside, Vector3(0.0, 0.0, signf(at.z)))))
+
+static func drawn_from(plan: Dictionary, drawn: Vector3) -> Vector3:
+	var inside := TypedRead.arr(plan, INSIDE)
+	return Vector3(farther(drawn.x, BuildingIndex.reach_of(inside, Vector3(signf(drawn.x), 0.0, 0.0))), drawn.y, farther(drawn.z, BuildingIndex.reach_of(inside, Vector3(0.0, 0.0, signf(drawn.z)))))
+
+static func farther(drawn: float, reach: float) -> float:
+	var inner := minf(reach, INNER)
+	var far := inner - absf(drawn)
+	return signf(drawn) * (INNER - far if far < AT_WALL else absf(drawn) * (INNER - AT_WALL) / (inner - AT_WALL))
 
 static func nearer(at: float, reach: float) -> float:
 	var inner := minf(reach, INNER)

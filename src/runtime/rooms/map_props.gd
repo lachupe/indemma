@@ -208,7 +208,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		var way: bool = place_kind == "span" or bool(spec.get("sided", false))
 		var side: int = BakedRooms.SIDES.find(PropNames.side_of(name)) if way else -1
 		var toward: String = "" if way or seeded else WholeHouse.toward(catalogue, room.id, kind, PropNames.side_of(name))
-		var planned: Dictionary = {} if seeded or item.has("at") else WholeHouse.seat_of(catalogue, room.id, kind)
+		var planned: Dictionary = {} if seeded or item.has("at") else WholeHouse.seat_of(catalogue, room.id, kind, items)
 		if not seeded and PropAmounts.arranged(spec) and not item.has("at") and on_host.is_empty():
 			if not grouped.has(kind):
 				var before: int = group.get_child_count()
@@ -440,9 +440,10 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		stood.append(PropAmounts.stood(holder, item))
 	WholeHouse.gather(catalogue, room.id, group, records)
 	if WholeHouse.is_small(catalogue, room.id):
-		taken = WholeHouse.held_for(catalogue, room.id, items)
+		taken = WholeHouse.held_for(catalogue, room.id, items, true)
 	HouseFurniture.build(room, group, furnishing, taken, catalogue, overlay)
 	WholeHouse.settle(catalogue, room, group, records, room.get_children().filter(func(node: Node) -> bool: return node is HouseFurniture.Layout))
+	WholeHouse.raise_pipe(catalogue, room.id, group, items)
 	if had_columns or not room.loose_hall_columns.is_empty():
 		RoomCeiling.refresh_columns(room, catalogue, overlay)
 	DialRanks.mark_landmark(room, DialRanks.landmark_of(DistanceDial.numbers(catalogue), stood) if DialRanks.on_dial(room, catalogue) else null)

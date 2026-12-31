@@ -16,6 +16,7 @@ const LOG: String = "vale_log"
 const CASING: float = 0.3
 const STANDS_IN: float = 0.05
 const FAR_OUT: float = 40.0
+const FIRE_OFF: float = 0.8
 ## A mesh lower than this over the floor is walked over.
 const FLAT: float = 0.15
 ## A mesh whose foot is over this hangs clear of the figure.
@@ -81,6 +82,7 @@ func run() -> void:
 		root.add_child(view)
 		view.build_map_room(map, overlay, room)
 		check_things(room, plan, view)
+		check_fire_under_chimney(room, plan, view)
 		check_layout(room, plan, view)
 		check_ground_around(room, plan, view)
 		check_states(room, view)
@@ -337,6 +339,41 @@ func check_things(room: String, plan: Dictionary, view: MapRoomView) -> void:
 			var box := (mesh.get_parent() as Node3D).transform * mesh.transform * mesh.get_aabb()
 			check(inside.encloses(Rect2(box.position.x, box.position.z, box.size.x, box.size.z)),
 				"room %s: house furniture %s reaches outside the walls, at %s" % [room, mesh.get_parent().name, box])
+
+func check_fire_under_chimney(room: String, plan: Dictionary, view: MapRoomView) -> void:
+	var chimney := WholeHouse.chimney_box(plan)
+	var group := view.get_node_or_null("Props") as Node3D
+	if not chimney.has_volume() or group == null:
+		return
+	var fire: Node3D = null
+	for kind: String in [WholeHouse.HEARTH, WholeHouse.STOVE]:
+		for holder: Node in group.get_children():
+			if fire == null and str(holder.get_meta("kind", "")) == kind:
+				fire = holder as Node3D
+	if fire == null:
+		print("chimney: room %s, no fire in this world" % room)
+		return
+	var dims := map.layout.dims_of(room)
+	var what := str(fire.get_meta("kind"))
+	var stands := fire.position * Vector3(dims.x, 1.0, dims.y)
+	var middle := chimney.get_center()
+	var offset := Vector2(stands.x - middle.x, stands.z - middle.z).length()
+	check(offset <= FIRE_OFF, "room %s: the %s stands %.2f from the middle of its chimney" % [room, what, offset])
+	if what != WholeHouse.STOVE:
+		print("chimney: room %s, %s %.2f off" % [room, what, offset])
+		return
+	var pipe := AABB()
+	for node: Node in fire.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		var box := group.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+		if box.end.y > pipe.end.y:
+			pipe = box
+	var gap := chimney.position.y - pipe.end.y
+	var centre := pipe.get_center() - fire.position + stands
+	var brick := Rect2(chimney.position.x, chimney.position.z, chimney.size.x, chimney.size.z)
+	check(gap <= 0.0, "room %s: the pipe of the stove ends %.2f under its chimney" % [room, gap])
+	check(brick.encloses(Rect2(centre.x - pipe.size.x * 0.5, centre.z - pipe.size.z * 0.5, pipe.size.x, pipe.size.z)), "room %s: the pipe of the stove rises beside its chimney, at %s of %s" % [room, centre, brick])
+	print("chimney: room %s, stove %.2f off, gap %.2f" % [room, offset, gap])
 
 ## The walk measure itself: a bar made up across a room, between its middle and a spot by its wall, must shut the way.
 func check_walk_can_fail() -> void:

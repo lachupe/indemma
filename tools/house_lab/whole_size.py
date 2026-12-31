@@ -115,7 +115,9 @@ def shown_in(record: dict, stated: dict) -> list[dict]:
 
 def things_of(record: dict, form: dict) -> list[Thing]:
     found = []
-    for item in shown_in(record, hand_rooms().get(form.get("key", ""), {})):
+    shown = shown_in(record, hand_rooms().get(form.get("key", ""), {}))
+    set_by = SET_BY if any(re.split("[@:]", item["prop"])[0] == "hearth" for item in shown) else {**SET_BY, "stove": "hearth"}
+    for item in shown:
         name, _, side = item["prop"].partition("@")
         name = name.split(":")[0]
         if name in OFF_FLOOR or ("at" in item and "size" not in form):
@@ -123,7 +125,7 @@ def things_of(record: dict, form: dict) -> list[Thing]:
         spec = catalogue().get(name, {})
         pieces = spec.get("pieces", [])
         high = max((piece.get("height", 0.0) for piece in pieces), default=0.0)
-        found.append(Thing(name, float(spec.get("footprint", 0.5)), float(high), spec.get("place", "wall"), side if side in SIDES else form.get(SET_BY.get(name, ""), {}).get("is", "")))
+        found.append(Thing(name, float(spec.get("footprint", 0.5)), float(high), spec.get("place", "wall"), side if side in SIDES else form.get(set_by.get(name, ""), {}).get("is", "")))
     return found
 
 
