@@ -8,16 +8,16 @@ class DryPlaces:
 
 	var room: MapRoomView
 	var catalogue: MapCatalogue
-	var _grid: PropSlots.FloatingGrid
+	var _grid: FloatingGrid
 	var _places: Dictionary = {}
 
 	func _init(view: MapRoomView, map: MapCatalogue) -> void:
 		room = view
 		catalogue = map
 
-	func grid() -> PropSlots.FloatingGrid:
+	func grid() -> FloatingGrid:
 		if _grid == null:
-			_grid = PropSlots.FloatingGrid.new(room, catalogue)
+			_grid = FloatingGrid.new(room, catalogue)
 		return _grid
 
 	func of(spec: Dictionary) -> Array[Dictionary]:
@@ -72,7 +72,7 @@ static func drawn_ashore(dry_places: DryPlaces, spec: Dictionary, taken: Array[V
 		best_off = off
 	return best
 
-static func dry(grid: PropSlots.FloatingGrid, spec: Dictionary, slot: Dictionary) -> bool:
+static func dry(grid: FloatingGrid, spec: Dictionary, slot: Dictionary) -> bool:
 	for circle: Vector3 in PropSlots.footprints(spec, slot):
 		for rim: Vector2 in PropSlots.FLOAT_RIM:
 			if grid.wet_at(Vector3(circle.x + rim.x * circle.z, 0.0, circle.y + rim.y * circle.z)):

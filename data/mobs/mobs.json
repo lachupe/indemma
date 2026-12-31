@@ -23033,6 +23033,21 @@
    "race": "man",
    "room": [],
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-31",
+      "description": "The old innkeeper was maybe in his youth an adventurer like yourself, who\nprospered enough on his travels to buy this inn.",
+      "equipment": [
+       "<worn on body>       a chequered shirt",
+       "<worn on legs>       a pair of cotton pants",
+       "<worn on finger>     a ring"
+      ],
+      "keywords": [
+       "innkeeper"
+      ],
+      "with": "examine innkeeper"
+     }
+    ],
     "seen": [
      {
       "first_seen": "2026-09-23",

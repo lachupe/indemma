@@ -312,27 +312,20 @@ static func decide(choice: String, path: String = CFG, origin: String = "") -> S
 		return ""
 	return want
 
-## Quits so that the game starts again with the method just written: with INDEMMA_RELAUNCH_CODE where run.sh waits
-## for it, otherwise through the engine's own restart (an export, a bare binary), which runs the same executable.
-## Its arguments are this process's own from /proc/self/cmdline, since main.cpp consumes --path, --gpu-index,
-## --display-driver and the like and OS.get_cmdline_args() lacks them; elsewhere what OS.get_cmdline_args() has,
-## with the project's path given again where this is not an export.
-static func restart(tree: SceneTree) -> void:
+static func restart(tree: SceneTree, mark: String = RESTARTED_ARG) -> void:
 	var code: String = OS.get_environment(RELAUNCH_ENV)
 	if code.is_valid_int():
 		tree.quit(int(code))
 		return
 	var arguments: PackedStringArray = restart_arguments(process_arguments(), OS.get_cmdline_args(),
-		OS.get_cmdline_user_args(), "" if OS.has_feature("template") else ProjectSettings.globalize_path("res://"))
-	OS.set_environment(RESTARTED_ENV, "1")
+		OS.get_cmdline_user_args(), "" if OS.has_feature("template") else ProjectSettings.globalize_path("res://"), mark)
+	if mark == RESTARTED_ARG:
+		OS.set_environment(RESTARTED_ENV, "1")
 	OS.set_restart_on_exit(true, arguments)
 	tree.quit(0)
 
-## The arguments for the engine's restart: `whole` (the process's command line, executable first) without the
-## executable where there is one, otherwise `engine` + ("--path", `project` where given and missing) + "--" + `user`;
-## RESTARTED_ARG last, among the user arguments.
 static func restart_arguments(whole: PackedStringArray, engine: PackedStringArray, user: PackedStringArray,
-		project: String) -> PackedStringArray:
+		project: String, mark: String = RESTARTED_ARG) -> PackedStringArray:
 	var arguments := PackedStringArray()
 	if whole.size() > 1:
 		arguments = whole.slice(1)
@@ -344,7 +337,11 @@ static func restart_arguments(whole: PackedStringArray, engine: PackedStringArra
 			arguments.append_array(["--path", project])
 		arguments.append("--")
 		arguments.append_array(user)
-	arguments.append(RESTARTED_ARG)
+	var key: String = mark.get_slice("=", 0)
+	for at: int in range(arguments.size() - 1, -1, -1):
+		if arguments[at].get_slice("=", 0) == key:
+			arguments.remove_at(at)
+	arguments.append(mark)
 	return arguments
 
 static func choose(choice: String) -> String:
