@@ -23,12 +23,13 @@ const OUTLINE: Array[Vector2] = [Vector2(-0.88, 0.2), Vector2(-1.0, 0.45), Vecto
 	Vector2(1.0, 0.45), Vector2(0.88, 0.2)]
 const RUN := 22
 const FOOT := Vector2(0.78, 0.28)
-const FOOT_SPRAYS := 7
+const FOOT_SPRAYS := 129
 const STATION := 0.17
-const SPRAYS := 900
+const SPRAYS := 771
 const END_SPRAYS := 22
 const FLOWERS := 46
 const SPRAY_SIZE := Vector2(0.32, 0.42)
+const SPRAY_SPREAD := 1.08
 const FLOWER_SIZE := Vector2(0.3, 0.27)
 const SPRAY_LIFT := 0.1
 const SHADE := "4a6636"
@@ -277,13 +278,13 @@ static func grow_leaves(leaves: Growth, line: PackedVector3Array, half: PackedVe
 	var length := length_of(line)
 	for i: int in SPRAYS:
 		var distance := length * (i + 0.5) / SPRAYS
-		var spot := along(line, half, distance)
-		var here := skin(spot, distance, lerpf(0.02, 0.98, fposmod(i * GOLDEN, 1.0)))
-		if i % FOOT_SPRAYS == 0:
-			here = at_foot(spot, float(i % (2 * FOOT_SPRAYS)) / FOOT_SPRAYS * 2.0 - 1.0, fposmod(i * GOLDEN, 1.0))
-		var chance := fposmod(i * PLASTIC, 1.0)
-		var turn := (chance - 0.5) * lerpf(0.9, TAU, smoothstep(0.6, 0.95, here[1].y))
-		card(leaves, here[0], here[1], turn, SPRAY_SIZE * lerpf(0.85, 1.15, fposmod(i * PLASTIC * 7.0, 1.0)), SPRAY_AT[i % 4], SPRAY, SPRAY_LIFT)
+		var here := skin(along(line, half, distance), distance, lerpf(0.02, 0.98, fposmod(i * GOLDEN, 1.0)))
+		var turn := (fposmod(i * PLASTIC, 1.0) - 0.5) * lerpf(0.9, TAU, smoothstep(0.6, 0.95, here[1].y))
+		spray(leaves, here, turn, SPRAY_SPREAD, i)
+	for i: int in FOOT_SPRAYS:
+		var spot := along(line, half, length * (i + 0.5) / FOOT_SPRAYS)
+		var side := 1.0 if i % 2 == 0 else -1.0
+		spray(leaves, at_foot(spot, side, fposmod(i * GOLDEN, 1.0)), (fposmod(i * PLASTIC, 1.0) - 0.5) * 0.9, 1.0, i)
 	for end: int in 2:
 		var spot := along(line, half, length * end)
 		for i: int in END_SPRAYS:
@@ -295,6 +296,9 @@ static func grow_leaves(leaves: Growth, line: PackedVector3Array, half: PackedVe
 		var distance := length * (spread if i % 3 > 0 else 1.0 - 0.18 * spread)
 		var here := skin(along(line, half, distance), distance, lerpf(0.18, 0.82, fposmod(i * PLASTIC, 1.0)))
 		card(leaves, here[0] + here[1] * 0.07, here[1], i * 2.4, FLOWER_SIZE, BLOSSOM_AT[i % 2], BLOSSOM, 0.0)
+
+static func spray(leaves: Growth, here: Array[Vector3], turn: float, size: float, lot: int) -> void:
+	card(leaves, here[0], here[1], turn, SPRAY_SIZE * size * lerpf(0.85, 1.15, fposmod(lot * PLASTIC * 7.0, 1.0)), SPRAY_AT[lot % 4], SPRAY, SPRAY_LIFT)
 
 static func at_foot(spot: Array[Vector3], side: float, share: float) -> Array[Vector3]:
 	return [spot[0] + spot[1] * (FOOT.x * side) + Vector3.UP * lerpf(0.2, 0.3, share), spot[1].normalized() * side]
