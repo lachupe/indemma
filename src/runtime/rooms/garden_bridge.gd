@@ -23,7 +23,7 @@ const OUTLINE: Array[Vector2] = [Vector2(-0.88, 0.2), Vector2(-1.0, 0.45), Vecto
 	Vector2(1.0, 0.45), Vector2(0.88, 0.2)]
 const RUN := 22
 const FOOT := Vector2(0.78, 0.28)
-const FOOT_SPRAYS := 8
+const FOOT_SPRAYS := 7
 const STATION := 0.17
 const SPRAYS := 900
 const END_SPRAYS := 22
