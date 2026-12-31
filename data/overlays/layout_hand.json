@@ -13999,8 +13999,10 @@
 		"mume:7308041": {
 			"boundaries": {"west": "stone"},
 			"local": {"at": [214.25, -190.0, 0.0], "evidence": "MAPEDIT.1589 (the user, 2026-12-29): \"This is also A NARROW LANE\" and \"a huge, green VINE going up\". Keep the east face against the inn, north and south ways on their shared half and blind stone backs at the west below the workshop. Climb north of the inn door. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-chapman)", "origin": "hand", "space": "space:tharbad", "was": [219.0, -198.0, 0.0]},
+			"note": "FIX.2470 (a hand line of the wall check, 2026-12-31, not the user's words): the west side is a house wall in the town's own kit and not a low field wall; the words: \"The narrow lane makes its way between the buildings facing onto Main Street and the Old Tower Road. The buildings' stout back doors carry heavy padlocks\". Undo: drop wall_kits_by_side and this note.",
 			"place": {"exit:up": {"at": [4.2, 4.0], "facing": 270}},
-			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1589 (the user, 2026-12-29); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-chapman)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1589 (the user, 2026-12-29); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-chapman)", "in": "local", "origin": "hand"},
+			"wall_kits_by_side": {"west": "tharbad_town"}
 		},
 		"mume:7323627": {
 			"elevation": 9.2,
