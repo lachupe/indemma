@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit New"
 verification: {"visual": "Two quay fingers, compact cargo and one attached rope support, all approaches clear."}
 topic_plan: "self"
 fast_check: "Compare prop transforms, counts, lane clearance, wet edge and beam height."
 deep_check: "Verify party and camera from each approach on matching shared world."
+implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
+stage: "in-progress"
+branch: "mapedit/1848-landing-timber-0101"
+worktree: "mume3d-hk-timber"
+assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-timber", "branch": "mapedit/1848-landing-timber-0101", "started": "2026-12-31T21:27:27Z"}
 ---
 
 # MAPEDIT.1848 — Tharbad — twin landing piers, warehouse cargo and rope support
