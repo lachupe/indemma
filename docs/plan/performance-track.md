@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-30
+checked: 2026-12-31
 ---
 # Performance track plan (2026-12-19)
 
@@ -24,7 +24,7 @@ lost (19,540 frames and 59 long-frame lines). The sorted list of all 105 open ti
 | 5 | PERF.159, the first start after an update | a long start | 388 to 215 s in one pair |
 | 6 | PERF.206, PERF.50: work done in every standing frame | a low frame rate | 16 to 23 ms a frame |
 
-### Handed over on 30 Dec 2026, none landed yet
+### Handed over on 30 and 31 Dec 2026, none landed yet
 
 Runtime code only, no bake; each merges cleanly with the others. The tickets stay open.
 
@@ -36,10 +36,14 @@ Runtime code only, no bake; each merges cleanly with the others. The tickets sta
 | `perf/205-wall-frames-1230` | PERF.205 | first arrival in Bree, map known: 287 to 248 ms |
 | `perf/206-standing-leaves-1230` | PERF.206 | doors and windows while standing: 0.4 to 1.7 ms a frame to 0.03 to 0.10 |
 | `perf/206-ground-index-1230` | PERF.206 | the minute after arriving in a forest: 1.2 to 3.6 ms a frame less script time |
+| `perf/205-surround-ask-1230` | PERF.205 | what surrounds an arrival, asked of the land file's header: Bree 13.7 to 0 ms, Grey Havens 23 to 0 |
+| `perf/batch-readback-1230` | PERF.314 | hidden reads of basic shapes on one walk: 6,269 to 0 |
+| `perf/205-figure-ahead-1230` | PERF.205 | the figure in the equipment window: longest stall 82 to 267 ms to 7 to 11 |
+| `feat/run-report-telemetry-1230` | FEAT.921 | the performance report also sends the frame records |
 
 PERF.159 has its proof (a cold start with the enhanced atmosphere, no engine error); closing it waits for the user.
 Next: `step.surround` on arrival (about 43 ms in Bree), what is left of the building ahead (PERF.206), PERF.300, PERF.245.
-Owed by all six: a play check on the laptop.
+Owed by all ten: a play check on the laptop.
 
 ## The pause of 28 Dec 2026: what stood then
 
