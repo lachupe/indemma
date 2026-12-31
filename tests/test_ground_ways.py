@@ -765,6 +765,25 @@ class NoExitRecords(unittest.TestCase):
         self.assertEqual(ways.records("1"), {})
 
 
+class DooredStepInTheRock(unittest.TestCase):
+    def ends(self, said):
+        ways = cave_ways(flags=("DOOR",), said=said)
+        made = []
+        for rid, direction in (("1", "down"), ("2", "up")):
+            told = ways.told(rid, direction)
+            made.append(ways.ground.placed(ways, rid, direction, told.far, told.way, told.deck, ways.ground_plan(rid, direction),
+                                           [False] * 4))
+        return made
+
+    def test_stairs_the_words_tell_of_keep_their_steps_behind_a_door(self):
+        for end in self.ends("A stone staircase leads down."):
+            self.assertEqual((end["way"], end["branch"]), ("stairs", "side passage"))
+
+    def test_a_ladder_the_words_tell_of_stays_a_ladder_behind_a_door(self):
+        for end in self.ends("A wooden ladder leads down."):
+            self.assertEqual((end["way"], end["branch"]), ("ladder", "climb at side"))
+
+
 class FloorStep(unittest.TestCase):
     def ends(self, **scene):
         ways = cave_ways(**scene)
