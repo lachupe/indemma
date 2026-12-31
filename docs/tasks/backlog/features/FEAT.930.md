@@ -11,12 +11,13 @@ verification: {"visual": "Four houses match their words and sites with working d
 topic_plan: "self"
 fast_check: "tests/test_whole_houses.py, tests/test_whole_size.py, tests/test_old_kit_list.py and new focused tests"
 deep_check: "Whole house smoke and post-bake views for both sides of each arrival"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House Kit Rivendell"]
 stage: "in-progress"
 branch: "feat/hk-four-0101"
 worktree: "mume3d-hk-four-0101"
 stage_note: "4 installations on 6de107af38 plus offline study for 16. No separate bake."
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House Kit Rivendell", "machine": "archalpha", "worktree": "mume3d-hk-four-0101", "branch": "feat/hk-four-0101", "started": "2026-12-31T19:31:31Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House Kit Rivendell"]
+review: {"reviewer": "housekit_review", "model": "Codex", "day": "2026-12-31", "sha": "a2a76138891d", "verdict": "land", "check": ["test_whole_openings.py"], "remaining": "Shared integration only. Old kit recount, shader warm list, found refresh, game checks and after-bake views pending. Distinct captain artwork still required, keep ticket open.", "source": "storage/topics/buildings-study-1231/install20/independent.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FEAT.930 — Install the four existing homes from the twenty-home trial and survey sixteen outdoor conversions
@@ -51,3 +52,15 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-31 · a2a76138891d · housekit_review
+
+- reviewer: housekit_review
+- model: Codex
+- day: 2026-12-31
+- sha: a2a76138891d
+- verdict: land
+- check: test_whole_openings.py
+- remaining: Shared integration only. Old kit recount, shader warm list, found refresh, game checks and after-bake views pending. Distinct captain artwork still required, keep ticket open.
+- source: storage/topics/buildings-study-1231/install20/independent.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
