@@ -1,7 +1,7 @@
 ---
 id: "FIX.2418"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"scenario": "The steps from 5424 up to 5400 show through 5424's e
 topic_plan: "self"
 fast_check: "a test on the cave shell's floor over a stair's run"
 deep_check: "pictures of 5424 east and 5400 west"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "mume-7c"]
 landed: "7c87b8988368 2026-12-31"
 landed_work: "e4ae573414b2"
-review: {"reviewer": "a06d3d8da8daca467", "model": "opus", "day": "2026-12-30", "sha": "9984e2527b2f", "verdict": "land", "check": ["hidden_flight_smoke"], "source": "<storage>/topics/mapfix-1230/review-2418.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "7c87b8988368 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (5 commit(s) with changes after the judged 9984e2527b2f) \u00b7 planned: scenario \u00b7 The steps from 5424 up to 5400 show through 5424's east doorway once found; unfound nothing gives the way away"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "mume-7c"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "land", "check": ["hidden_flight_smoke", "test_cave_shell_ways.py"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "7c87b8988368 2026-12-31", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+closed: "2026-12-31"
 ---
 
 # FIX.2418 — Rock of the cave passage 5400 hides most of the steps behind 5424's east door
@@ -77,3 +76,14 @@ Review of c8f2608cad: FIX FIRST. The game lays the model way_rock_cut_steps ther
 - check: hidden_flight_smoke
 - source: <storage>/topics/mapfix-1230/review-2418.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Independent review 2026-12-31 · 7905a77fa8 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 7905a77fa8
+- verdict: land
+- check: hidden_flight_smoke, test_cave_shell_ways.py
+- source: <storage>/topics/bugfixing-1230/review-357.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
