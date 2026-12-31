@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit New"
 verification: {"visual": "After a bake 8066, 119443, 99000, 114374, 115658, 8003, 8020 and 96845 show what the acceptance lists"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_specs_apply tests.test_side_kinds"
 deep_check: "bake and pictures of the named rooms"
+implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
+stage: "in-progress"
+branch: "fix/walls-rivendell-1231"
+worktree: "mume3d-hk-rivendell"
+assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-rivendell", "branch": "fix/walls-rivendell-1231", "started": "2026-12-31T14:07:55Z"}
 ---
 
 # MAPEDIT.1834 — Rivendell: hedges, railings and timber fronts where house walls belong to no building
