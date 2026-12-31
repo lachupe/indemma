@@ -55,3 +55,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 2026-12-31, main 2081f0838b, rented machine, headless, a walk of 83 steps in Bree and 90 in Moria with Discovery on (tools/long_frames_probe.gd --live --discovery): MapWindow.rebuild_rooms() ran on 76 steps, median 16 to 21 ms, p90 41, most 92 ms, all in the step's frame; the laptop is several times slower. Branch perf/317-renew-beside-1231: the rooms are marked stale and built in steps by the ladder, the old ones stand meanwhile. Logs: storage/topics/discovery-rebuild-1231/.
+
+## Note 2026-12-31
+
+Handed over: perf/317-renew-beside-1231 @ 4629001e17, landing gate passed (5 of 5), handover_check ok. The review's findings are fixed: an open hatch or gem gate keeps its state when its room is renewed (the doors dress a room when its new view is shown), a renewed room replaces the standing one only once it is furnished, and a room being built when more is found is begun again. The tests found one more fault, fixed in the last commit: door news before a map is loaded sorted rooms by a layout that is not there. The fixes had no second review. rebuild_rooms stays: tools/bake_probe.gd and the smokes of the synchronous build use it. gate_unknown_beyond_smoke (FIX.2460) and reach_preload_smoke fail on main 2081f0838b with the same lines. Owed: a play log from the laptop.
