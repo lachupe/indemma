@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "tests.test_open_span_sides"
 deep_check: "tests.test_cave_shell_corners, open_rock_sights_smoke"
 implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
-stage: "in-progress"
-branch: "fix/edhil-deck-sides-1231"
+stage: "handed-over"
+branch: "fix/edhil-deck-sides-1231@022ced99e1"
 worktree: "mume3d-edhil-banks-wet"
-assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-edhil-banks-wet", "branch": "fix/edhil-deck-sides-1231", "started": "2026-12-31T19:08:38Z"}
+stage_note: "Landing gate passed 2026-12-31 (35 Python modules, no Godot test selected); reviewed; for the next planned bake only, no bake of its own; not seen in the game"
+assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-edhil-banks-wet", "branch": "fix/edhil-deck-sides-1231@022ced99e1", "started": "2026-12-31T22:03:57Z"}
 ---
 
 # FIX.2486 — A bridge over a cave's open water stands between full walls: its long sides hide the water (13361, 13367)
