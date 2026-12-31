@@ -6,8 +6,12 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit"
+verification: {"visual": "After a bake 102594, 102596, 108508, 113516, 119736 and 116673 show the fence, hedge, rail or thorns the acceptance lists"}
+worker_size: "medium"
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_specs_apply tests.test_side_kinds"
+deep_check: "bake and pictures of the six rooms"
 ---
 
 # MAPEDIT.1832 — Fornost: garden fences, railings and hedges where house walls belong to no building
