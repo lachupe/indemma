@@ -11,11 +11,12 @@ verification: {"scenario": "A gift given during a read goes once or is told as n
 topic_plan: "self"
 fast_check: "inventory_actions_smoke"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "handed-over"
 branch: "fix/late-answers-1231"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/late-answers-1231", "started": "2026-12-31T01:35:42Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "514d6a50e0", "verdict": "land", "check": ["inventory_actions_smoke"], "source": "<storage>/topics/bugfixing-1230/review-332.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2445 — A single gift given while the inventory window reads says Sent and never goes
@@ -61,3 +62,14 @@ Found by the reviewer of MAPEDIT.1784, by reading, not tried in the game. invent
 ## Note 2026-12-30
 
 Waits for the ground-tab change of MAPEDIT.1784 (dc54541a9a, not on main), which rewrites the same queue. Way to fix: inventory.gd command_for() names a give for the person the gift was queued for, so the queued gift goes when the read ends; if the item or the person changed, the receipt says Not sent.
+
+## Independent review 2026-12-31 · 514d6a50e0 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 514d6a50e0
+- verdict: land
+- check: inventory_actions_smoke
+- source: <storage>/topics/bugfixing-1230/review-332.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
