@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-31
+
+31 Dec, D6: client only. The end seen from 116587 is 96671's arm, and 96671 has a gated way east, so the acceptance line on sides with no way does not clearly cover it; where a deck ends at a gated wall needs a ruling.
