@@ -1,7 +1,7 @@
 ---
 id: "BAKE.204"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {"test": "the eight modules pass in at most 134 s together and cat
 topic_plan: "self"
 fast_check: "tests/test_map_rekey.py, tests/test_readings_shipped_plain_run.py, tests/test_floor_tiles.py, tests/test_family_parts.py, tests/test_task_index.py, tests/test_house_framing.py, tests/test_bree_crowns.py, tests/test_bake_manifest.py"
 deep_check: "planted faults of the review"
-implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "a482260d6428 2026-12-30"
 landed_work: "a482260d6428"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number"
+implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9", "ff77d8ed-d1ad-58d4-92e5-1f90847e2494"]
+review: {"reviewer": "fresh-reviewer-1231", "model": "Claude Opus", "day": "2026-12-31", "sha": "a0c9aa061f", "verdict": "land", "check": ["test_bree_crowns.py", "test_floor_tiles.py"], "source": "<storage>/bake-improve-1230/review/VERDICT-FINAL-1231.md", "landed": "a482260d6428 2026-12-30", "topic": {}, "recorded_by": "ff77d8ed-d1ad-58d4-92e5-1f90847e2494"}
+closed: "2026-12-31"
 ---
 
 # BAKE.204 — Eight more slow Python test modules: 534 seconds of a gate
@@ -65,3 +65,14 @@ The two changed files that are no tests give the same results. Rule for the fixe
 ## Note 2026-12-30
 
 2026-12-30: merged on origin/land/bake-improve-1230, both conflicts resolved with main's newer tests kept; the seven modules pass (260 module-seconds beside two workers, load 18). The fix commit a482260d64 still needs its second look.
+
+## Independent review 2026-12-31 · a0c9aa061f · fresh-reviewer-1231
+
+- reviewer: fresh-reviewer-1231
+- model: Claude Opus
+- day: 2026-12-31
+- sha: a0c9aa061f
+- verdict: land
+- check: test_bree_crowns.py, test_floor_tiles.py
+- source: <storage>/bake-improve-1230/review/VERDICT-FINAL-1231.md
+- recorded_by: ff77d8ed-d1ad-58d4-92e5-1f90847e2494
