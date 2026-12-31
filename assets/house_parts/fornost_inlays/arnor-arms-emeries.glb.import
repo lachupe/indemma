@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://doe8cjlkylran"
-path="res://.godot/imported/arnor-crest-hyarrs.glb-f54d6fcafad2ea2210f2ebdc6d33387c.scn"
+uid="uid://cxj328hly40f7"
+path="res://.godot/imported/arnor-arms-emeries.glb-788abe744105f1170cdb39f4c3e9a61d.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/fornost_landmarks/arnor-crest-hyarrs.glb"
-dest_files=["res://.godot/imported/arnor-crest-hyarrs.glb-f54d6fcafad2ea2210f2ebdc6d33387c.scn"]
+source_file="res://assets/house_parts/fornost_inlays/arnor-arms-emeries.glb"
+dest_files=["res://.godot/imported/arnor-arms-emeries.glb-788abe744105f1170cdb39f4c3e9a61d.scn"]
 
 [params]
 

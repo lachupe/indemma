@@ -23,8 +23,6 @@ WOOD_DARK = "4f3724"
 IRON = "3d4247"
 CRYSTAL = "dcecf5"
 GOLD = "c9a74e"
-WATER_DEEP = "2d6078"
-WATER_MID = "4e8ca3"
 FOAM = "e3ecee"
 
 
@@ -125,52 +123,6 @@ def sanctuary_chandelier() -> MeshBuilder:
     return mesh
 
 
-def arnor_crest_medallion(primary: str, secondary: str, motif: str) -> MeshBuilder:
-    mesh = MeshBuilder()
-    _box(mesh, -1.30, 0.0, -1.30, 1.30, 0.024, 1.30, STONE_LIGHT)
-    if motif == "shattered":
-        _box(mesh, -0.95, 0.024, -0.95, -0.08, 0.036, -0.06, primary)
-        _box(mesh, 0.10, 0.024, -0.90, 0.92, 0.036, -0.05, secondary)
-        _box(mesh, -0.90, 0.024, 0.08, -0.05, 0.036, 0.94, secondary)
-        _box(mesh, 0.08, 0.024, 0.10, 0.88, 0.036, 0.88, primary)
-        _box(mesh, -0.32, 0.036, -0.28, 0.28, 0.048, 0.28, STONE_DARK)
-    elif motif == "cross":
-        _frustum(mesh, 0.0, 0.0, 0.024, 0.034, 1.08, 1.08, primary, 12)
-        _box(mesh, -0.72, 0.034, -0.18, 0.72, 0.042, 0.18, secondary)
-        _box(mesh, -0.18, 0.034, -0.72, 0.18, 0.042, 0.72, secondary)
-        _frustum(mesh, 0.0, 0.0, 0.042, 0.048, 0.28, 0.28, primary, 8)
-    elif motif == "star":
-        _frustum(mesh, 0.0, 0.0, 0.024, 0.034, 1.08, 1.08, primary, 12)
-        _frustum(mesh, 0.0, 0.0, 0.034, 0.042, 0.82, 0.82, secondary, 8)
-        for i in range(4):
-            a = i * pi / 2.0
-            cx, cz = 0.62 * cos(a), 0.62 * sin(a)
-            _frustum(mesh, cx, cz, 0.042, 0.048, 0.22, 0.22, primary, 6)
-        _frustum(mesh, 0.0, 0.0, 0.042, 0.048, 0.34, 0.34, STONE_LIGHT, 8)
-    elif motif == "tower":
-        _frustum(mesh, 0.0, 0.0, 0.024, 0.034, 1.08, 1.08, primary, 12)
-        _box(mesh, -0.36, 0.034, -0.68, 0.36, 0.042, 0.68, secondary)
-        for sx in (-0.42, 0.0, 0.42):
-            _box(mesh, sx - 0.12, 0.042, 0.44, sx + 0.12, 0.048, 0.76, secondary)
-        _box(mesh, -0.52, 0.042, -0.74, 0.52, 0.048, -0.50, secondary)
-    elif motif == "lozenge":
-        _frustum(mesh, 0.0, 0.0, 0.024, 0.034, 1.08, 1.08, primary, 4)
-        _frustum(mesh, 0.0, 0.0, 0.034, 0.042, 0.74, 0.74, secondary, 4)
-        _frustum(mesh, 0.0, 0.0, 0.042, 0.048, 0.38, 0.38, primary, 4)
-    elif motif == "saltire":
-        _box(mesh, -1.02, 0.024, -1.02, 1.02, 0.034, 1.02, primary)
-        for sx in (-0.52, 0.52):
-            for sz in (-0.52, 0.52):
-                _box(mesh, sx - 0.26, 0.034, sz - 0.26, sx + 0.26, 0.042, sz + 0.26, secondary)
-        _box(mesh, -0.30, 0.042, -0.30, 0.30, 0.048, 0.30, secondary)
-    else:
-        _frustum(mesh, 0.0, 0.0, 0.024, 0.034, 1.08, 1.08, primary, 10)
-        for sz in (-0.48, 0.0, 0.48):
-            _box(mesh, -0.76, 0.034, sz - 0.12, 0.76, 0.042, sz + 0.12, secondary)
-        _frustum(mesh, 0.0, 0.0, 0.042, 0.048, 0.26, 0.26, primary, 6)
-    return mesh
-
-
 def arcade_materials_stack() -> MeshBuilder:
     mesh = MeshBuilder()
     _box(mesh, -0.80, 0.0, -0.55, 0.15, 0.42, 0.45, STONE_LIGHT)
@@ -199,13 +151,6 @@ PARTS = {
     "oil-winch": gatehouse_oil_winch,
     "murder-grate": gatehouse_murder_grate,
     "sanctuary-chandelier": sanctuary_chandelier,
-    "arnor-crest-eketta": lambda: arnor_crest_medallion("486380", "c4a862", "cross"),
-    "arnor-crest-noirins": lambda: arnor_crest_medallion("7d3f3d", "c8c7c2", "star"),
-    "arnor-crest-tarma": lambda: arnor_crest_medallion("4a6849", "c4a862", "tower"),
-    "arnor-crest-orros": lambda: arnor_crest_medallion("b08a4f", "4f738a", "lozenge"),
-    "arnor-crest-hyarrs": lambda: arnor_crest_medallion("6a5678", "c8c6be", "saltire"),
-    "arnor-crest-emeries": lambda: arnor_crest_medallion("9c7d52", "5a636a", "chevron"),
-    "arnor-crest-foros": lambda: arnor_crest_medallion("784245", "d4cec2", "shattered"),
     "arcade-materials-stack": arcade_materials_stack,
     "palace-marble-scaffold": palace_marble_scaffold,
 }

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d3pt2wtfxhd1f"
-path="res://.godot/imported/arnor-crest-eketta.glb-b4ed4ff8267abc3e7cbf73c2a0e95034.scn"
+uid="uid://bc4kwue3cf1li"
+path="res://.godot/imported/arnor-arms-tarma.glb-0674dfd8260382ea9f267f8e867de897.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/fornost_landmarks/arnor-crest-eketta.glb"
-dest_files=["res://.godot/imported/arnor-crest-eketta.glb-b4ed4ff8267abc3e7cbf73c2a0e95034.scn"]
+source_file="res://assets/house_parts/fornost_inlays/arnor-arms-tarma.glb"
+dest_files=["res://.godot/imported/arnor-arms-tarma.glb-0674dfd8260382ea9f267f8e867de897.scn"]
 
 [params]
 

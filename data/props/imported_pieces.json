@@ -16854,6 +16854,13 @@
 			"what": "massive rectangular pale stone pedestal bearing a bronze plaque in Arnor Square (3894)"
 		},
 		"fornost_ulmo_floor": {"stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/ulmo-floor-mosaic.glb", "width": 11.6, "depth": 11.6, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 1, "what": "the floor of the thermal baths' entrance, a worn mosaic of small stones: Ulmo with helm and horn among waves, fish and shells, flat in the floor (3914)"},
+		"fornost_arnor_arms_eketta": {"stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-eketta.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 2, "what": "the arms of the Eketta family inlaid in the pavement in coloured stones, faded, flat in the road (104201)"},
+		"fornost_arnor_arms_noirins": {"stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-noirins.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 3, "what": "the arms of the Noirins family inlaid in the pavement in coloured stones, worn, flat in the road (104206)"},
+		"fornost_arnor_arms_tarma": {"stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-tarma.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 4, "what": "the arms of the Tarma family inlaid in the pavement in coloured stones, nearly whole, flat in the road (104207)"},
+		"fornost_arnor_arms_orros": {"stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-orros.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 5, "what": "the arms of the Orros family inlaid in the pavement in coloured stones, still colourful, flat in the road (104228)"},
+		"fornost_arnor_arms_hyarrs": {"stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-hyarrs.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 6, "what": "the arms of the Hyarrs family inlaid in the pavement in coloured stones, faded, flat in the road (108501)"},
+		"fornost_arnor_arms_emeries": {"stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-emeries.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 7, "what": "the arms of the Emeries family inlaid in the pavement in coloured stones, half under dirt, flat in the road (108502)"},
+		"fornost_arnor_arms_foros": {"stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-foros.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 8, "what": "the arms of the Foros family inlaid in the pavement in coloured stones, shattered, flat in the road (108503)"},
 		"fornost_oil_winch": {
 			"stand_in": "block",
 			"path": "res://assets/house_parts/fornost_landmarks/oil-winch.glb",
@@ -16886,83 +16893,6 @@
 			"kit": "fornost-landmarks-1226",
 			"item": 8,
 			"what": "sparkling tiered crystal and gilded-ring chandelier with scented candles for A Dimly-lit Sanctuary (17859)"
-		},
-		"fornost_arnor_crest_eketta": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-eketta.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 9,
-			"what": "inlaid coloured-stone coat-of-arms of House Eketta in the white pavement of Arnor Lane (104201)"
-		},
-		"fornost_arnor_crest_noirins": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-noirins.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 10,
-			"what": "inlaid coloured-stone coat-of-arms of House Noirins in the pavement of Arnor Lane (104206)"
-		},
-		"fornost_arnor_crest_tarma": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-tarma.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 11,
-			"what": "inlaid coloured-stone coat-of-arms of House Tarma in the pavement of The End of Arnor Lane (104207)"
-		},
-		"fornost_arnor_crest_orros": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-orros.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 12,
-			"what": "inlaid coloured-stone coat-of-arms of House Orros in the white pavement of Arnor Lane (104228)"
-		},
-		"fornost_arnor_crest_hyarrs": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-hyarrs.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 13,
-			"what": "inlaid coloured-stone coat-of-arms of House Hyarrs in the white pavement of A Bend in Arnor Lane (108501)"
-		},
-		"fornost_arnor_crest_emeries": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-emeries.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 14,
-			"what": "inlaid coloured-stone coat-of-arms of House Emeries in the roadway of Arnor Lane (108502)"
-		},
-		"fornost_arnor_crest_foros": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-foros.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 15,
-			"what": "shattered inlaid coloured-stone coat-of-arms of House Foros in front of the broken theatre on Arnor Lane (108503)"
 		},
 		"fornost_arcade_materials_stack": {
 			"stand_in": "block",
