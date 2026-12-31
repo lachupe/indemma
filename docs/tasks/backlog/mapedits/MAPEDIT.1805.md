@@ -80,3 +80,7 @@ Architect's verdict (board 56542a52e804): 121459 the dead hollow trunk at 9.9 m 
 ## Note 2026-12-30
 
 Review 2026-12-30: land. Corrected after it: the trunk is 8.8 m tall and ends at its cell's north edge (22d5b6cc2f), it stood 0.9 m inside the thistle patch 121461. In house-kit/next-bake-1230. To look at: stumps at 121458 may stand in the root flare; 113336, an indoor study by its text, is baked as an open-sky hill room, so its door is a leaf between posts: separate later work with the treehouse's inside.
+
+## Picture check 2026-12-31
+
+Pictures of main 2081f0838b, 2026-12-31 (<storage>/rented/results/main-1231-095617-814095/pics/) m1805, m1805d: the hollow trunk stands; the study 113336 has a field gate in a stone wall under open sky, not a plain timber door of an indoor study. Trunk right, door open.
