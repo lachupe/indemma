@@ -149,3 +149,7 @@ Decided (Bugfixing, 27 Dec): 12862 north keeps its gate, its own words name the 
 ## Note 2026-12-31
 
 31 Dec: the missing bake half is on fix/old-branches-1231 @ 0ba1f83d75 (next bake, step 7s): any hidden face in a ring's gap gets the wall's run. Before the hand-over: proof on the shipped data that no run misses its window, since that now stops the bake. After the bake: pictures of the two places in w-old/findings.md.
+
+## Note 2026-12-31
+
+31 Dec: the run that would stop the bake cannot: off_middle is 0.0 at all gaps of the whole map (w-old/offmiddle.py). Four hidden faces change, not two; two of them have a cover of their wall's own kit today, which the new rule replaces. Pictures of all four in today's world, unfound, are queued (landed-1231/shots2) and decide whether those two keep theirs; then the review.
