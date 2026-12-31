@@ -53,3 +53,7 @@ Problem: since the one_roof keys bind, 17 rooms of elven houses in hidden-passag
 Do: after a bake with the one_roof fix, run tools/house_lab/elven_roofs.py on the new world. Then rebuild assets/house_parts/small_towns/havens_harlond*.glb and havens_forlond*.glb (tools/house_lab/havens_small.py --world=<baked world> --half=both, with their import records and stand-ins): elven_roofs.json is in their fingerprint, so tests/test_havens_small_landmarks.py fails until they are. Decide 1361: regenerating drops its elven roof (the joined house reads mannish), so lid all five rooms in own_lids.py and remove FARMHOUSE_BARE.
 Look: the Grey Havens miniature and houses 1502/1503, 1592/1593, 1599-1604, 1692/1693, 1701/1702, 1734/1735, 1958/1959.
 Cost: the file is a bake input (step 3l), so it rides on a planned bake; the miniatures need a baked world first.
+
+## Note 2026-12-31
+
+test_house_drawers_ratchet is red on main 2081f0838b because of this: test_the_elven_roofs_are_planned_on_this_map and test_no_known_room_comes_to_an_old_drawer list the elven rooms (1361, 1502, 1503, 1592 and others). Also named in FIX.2357.
