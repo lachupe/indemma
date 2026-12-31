@@ -266,6 +266,28 @@ class WhatASecretShows(unittest.TestCase):
                                       side_kind="stone", kit=KIT, built_kit=KIT))
             self.assertEqual((look["leaf"], look["found_leaf"], look["found_material"]), ("slab",) + found, named)
 
+    def shown_from_one_side(self, kit="fornost_blind", flags=(), **door):
+        wall = dict(KIT, kit=kit)
+        return door_look.of(facts(dict({"secret": True}, **door), side_kind="stone", kit=wall, built_kit=wall,
+                                  entry={"shown_face": 2, "flags_both": list(flags)}))
+
+    def test_a_door_one_room_knows_is_a_plank_door_once_found(self):
+        for named in ("", "door", "barndoor"):
+            look = self.shown_from_one_side(named=named)
+            self.assertEqual((look["leaf"], look["found_leaf"], look["found_material"]), ("slab", "board", "timber"), named)
+
+    def test_before_it_is_found_it_is_the_walls_own_stone(self):
+        look = self.shown_from_one_side()
+        self.assertEqual((look["leaf"], look["material"], look["cover"], look["described"]), ("slab", "stone", "", False))
+
+    def test_a_piece_of_the_wall_stays_one_once_found(self):
+        for door in ({"named": "panel", "family": "wall"}, {"named": "stonewall", "family": "rock", "look": "rock"}, {"named": "stonedoor"}):
+            self.assertEqual(self.shown_from_one_side(**door)["found_leaf"], "", door)
+        self.assertEqual(self.shown_from_one_side(flags=("NO_BLOCK", "NO_BREAK", "NO_PICK"))["found_leaf"], "")
+
+    def test_a_kit_of_stone_leaves_gets_no_plank_door_from_one_side(self):
+        self.assertEqual(self.shown_from_one_side(kit="dwarven")["found_leaf"], "")
+
     def test_a_secret_hung_on_the_open_face_of_a_built_wall_shows_its_own_leaf(self):
         self.assertEqual(door_look.of(facts({"secret": True}, side_kind="none", built_kit=KIT))["found_leaf"], "")
 

@@ -749,7 +749,7 @@ static func carved_face(entry: Dictionary) -> int:
 
 ## A secret from one side only (MapPresentation.one_sided_face()): the slab of the wall (hang_slab_leaf()), seamless
 ## from the room it is hidden from, and on the face towards the room it is an ordinary door from (`face`, 1 this
-## room's, 2 the room across's) a timber leaf in a frame of the wall's trim, laid on the slab and turning with it:
+## room's, 2 the room across's) a plank leaf in a frame of oak, laid on the slab and turning with it:
 ## from one side a wall, from the other a door.
 static func dress_one_sided(view: MapRoomView, leaf: Slab, face: int) -> void:
 	var out: float = -1.0 if face == 1 else 1.0
@@ -759,15 +759,24 @@ static func dress_one_sided(view: MapRoomView, leaf: Slab, face: int) -> void:
 	var lintel: float = minf(2.4, leaf.mesh.get_aabb().size.y - 0.15)
 	var depth: float = 0.06
 	var z: float = out * (skin + depth * 0.5)
-	var timber: StandardMaterial3D = view.make_material(Color(0.32, 0.23, 0.14))
-	# The leaf between the posts, the two posts, and the lintel over them.
+	var frame: Material = HouseScans.material_for("oak", "382a22")
+	var clear: float = 2.0 * post - 0.32
+	var tall: float = lintel - 0.1
+	var leaves: int = DoorwayOpenings.leaves("plank", clear)
+	var width: float = clear / float(leaves)
+	for index: int in range(leaves):
+		var board: MeshInstance3D = view.box(leaf, Vector3.ZERO, Vector3(width, tall, depth), frame)
+		if width >= 0.45 and tall >= 1.0:
+			plank_detail(board, width, tall, index == 1)
+		board.transform = back * Transform3D(Basis(), Vector3((clear - width) * (0.5 - float(index)), tall * 0.5, z))
+		board.set_meta("one_sided", face)
+	# The two posts, and the lintel over them.
 	var pieces: Array[Array] = [
-		[Vector3(0.0, (lintel - 0.1) * 0.5, z), Vector3(2.0 * post - 0.32, lintel - 0.1, depth), timber],
-		[Vector3(-post, lintel * 0.5, z), Vector3(0.32, lintel, depth * 1.6), view.trim],
-		[Vector3(post, lintel * 0.5, z), Vector3(0.32, lintel, depth * 1.6), view.trim],
-		[Vector3(0.0, lintel, z), Vector3(2.0 * post + 0.32, 0.2, depth * 1.6), view.trim]]
+		[Vector3(-post, lintel * 0.5, z), Vector3(0.32, lintel, depth * 1.6)],
+		[Vector3(post, lintel * 0.5, z), Vector3(0.32, lintel, depth * 1.6)],
+		[Vector3(0.0, lintel, z), Vector3(2.0 * post + 0.32, 0.2, depth * 1.6)]]
 	for piece: Array in pieces:
-		var node: MeshInstance3D = view.box(leaf, Vector3.ZERO, piece[1], piece[2])
+		var node: MeshInstance3D = view.box(leaf, Vector3.ZERO, piece[1], frame)
 		node.transform = back * Transform3D(Basis(), piece[0])
 		node.set_meta("one_sided", face)
 

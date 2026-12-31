@@ -797,11 +797,13 @@ func check_one_sided() -> String:
 			continue
 		check(str(leaf.get_meta("made", "")) == "wall", "The one-sided secret is a slab of the wall from %s" % pair[0])
 		var dressed: int = 0
+		var planked: int = 0
 		for child: Node in leaf.get_children():
 			if child.has_meta("one_sided"):
 				dressed += 1
+				planked += 1 if child.get_node_or_null("Planks") != null else 0
 				check(int(child.get_meta("one_sided")) == pair[2], "on the face of 161 (%s): %d" % [pair[0], int(child.get_meta("one_sided"))])
-		check(dressed == 4, "with a leaf, two posts and a lintel laid on that face only: %d" % dressed)
+		check(planked > 0 and dressed == planked + 3, "with a leaf of planks, two posts and a lintel laid on that face only: %d, planked %d" % [dressed, planked])
 		check(label_text(view, pair[1]).is_empty(), "and no words over it")
 		faces.append("%s:%d" % [pair[0], pair[2]])
 	return "one-sided on face " + "/".join(faces)

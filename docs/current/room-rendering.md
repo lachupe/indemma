@@ -307,7 +307,8 @@ room sees the leaf without posts (FIX.1519).
 piece of the wall (wall, panel, slab, plaque, sconce, seal ...) that turns flush with no frame; furniture (bookcase,
 statue, pillar, hearth ...) on a slab that turns; cloth (tapestry, curtain) or a web; growth; rock. A door nobody can
 block, break or pick, and a secret from one side only, is a piece of the wall too (`seamless_door()`,
-`one_sided_face()`). A wall kit hangs its own leaf by name (`bake/room_rules/wall_kits.py` `leaf_of()`), the lower-numbered room's name
+`one_sided_face()`). Once found, a door from one side only that no word calls a piece of the wall is a plank door from both rooms
+(`plain_from_one_side()` in `bake/edges/door_look.py`), unless its wall's kit hangs leaves of stone. A wall kit hangs its own leaf by name (`bake/room_rules/wall_kits.py` `leaf_of()`), the lower-numbered room's name
 where both rooms name it.
 
 **Out of doors.** A door between two rooms both under the open sky, neither inside (`outdoor_edge()`), is what

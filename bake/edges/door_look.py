@@ -460,6 +460,16 @@ def described_openly(facts, by):
     return False
 
 
+def plain_from_one_side(facts):
+    entry = facts.get("entry", {})
+    if int(entry.get("shown_face", 0)) == 0 or p.seamless_door(entry) or made_of(facts):
+        return False
+    if boundary.stone_door(str(facts.get("door", {}).get("named", "")).lower()):
+        return False
+    kit = face_kit_of(facts)
+    return str(facts.get("built_kit", {}).get("family", "")) == "worked" and (wall_kits.timber_leaf(kit) or not wall_kits.stone_leaf(kit))
+
+
 def found_of(facts, leaf, by):
     door = facts.get("door", {})
     if leaf == "none" or not door.get("secret", False) or facts.get("city_gate", False) or facts.get("own_gate", False):
@@ -478,6 +488,9 @@ def found_of(facts, leaf, by):
         return {"leaf": "kit", "material": "timber"}
     if leaf == "slab" and words.rx("door_look.WOOD_BOARD").search(str(door.get("named", "")).lower()):
         by["found_leaf"] = "a slab of the wall named for wood: found, it is a board (door_look.WOOD_BOARD)"
+        return {"leaf": "board", "material": "timber"}
+    if leaf == "slab" and plain_from_one_side(facts):
+        by["found_leaf"] = "a slab only because one of its rooms does not show the door: found, it is the plank door the other room knows (plain_from_one_side())"
         return {"leaf": "board", "material": "timber"}
     family = str(door.get("family", ""))
     cover = str(door.get("cover", ""))
