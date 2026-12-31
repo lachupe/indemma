@@ -49,8 +49,17 @@ static func window_x(land: Dictionary, per: int, origin: Vector3i, i: int) -> fl
 static func window_z(land: Dictionary, per: int, origin: Vector3i, j: int) -> float:
 	return (float(j) / per - float(land["north"]) - 0.5 + origin.y) * Grid.SIZE
 
+static var LAPS: Dictionary = {}
+static var _last: int = 0
+static func lap(what: String) -> void:
+	var now: int = Time.get_ticks_usec()
+	LAPS[what] = float(now - _last) / 1000.0
+	_last = now
+
 static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, grounds: Array, shown: int, floors: Array = [],
 		voids: Array[Rect2] = []) -> Dictionary:
+	LAPS.clear()
+	_last = Time.get_ticks_usec()
 	var e: Dictionary = land.entry(frame)
 	var header: Dictionary = land.header
 	var body: PackedByteArray = land.body
@@ -78,11 +87,14 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var count: int = int(e["count"])
 	var at: int = int(e["offset"])
 	var cut: float = FrameLandFile.cut_level(header, shown) - lift
+	lap("blocked")
 	var kinds := land.kinds_on(frame, shown)
 	FrameLandFile.as_rock(kinds)
 	var sockets := PackedByteArray()
 	sockets.resize(count)
+	lap("kinds")
 	var heights := drawn_heights(land, frame, origin, shown, floors, kinds, sockets)
+	lap("heights")
 	var faces: PackedByteArray = body.slice(at + 3 * count, at + 4 * count)
 	var waters: PackedByteArray = body.slice(at + 4 * count, at + 5 * count)
 	var verts := PackedVector3Array()
@@ -95,15 +107,19 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var bed: Color = ground * BED_SHADE
 	bed.a = 0.5
 	var sheets: Dictionary = {}
+	lap("slices")
 	var band: int = edge_band(per, wide, deep)
 	var far := far_levels(heights, kinds, waters, wide, deep, band)
 	var corners: PackedFloat32Array = edge_corners(heights, kinds, wide, deep, far, band, e, per, origin)
+	lap("edges")
 	var gradients := join_soil(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per, land.slope_on(frame, shown))
+	lap("join_soil")
 	for cut_floor: Dictionary in floors:
 		if slopes(cut_floor):
 			join_slope(corners, heights, kinds, waters, cut_floor, e, per, origin, floors)
 		if cut_floor.has("banks"):
 			join_banks(corners, heights, kinds, waters, cut_floor["banks"], e, per, origin)
+	lap("floors")
 	var levels := {}
 	for body_info: Dictionary in e.get("bodies", []):
 		var id := int(body_info["id"])
@@ -111,16 +127,22 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			levels[id] = water_level(e, id) - lift
 	var cover := land.cover_plane(frame)
 	var masonry: Dictionary[int, Vector2] = {}
+	lap("levels")
 	var shore := Shore.contour(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per, levels)
 	var start := Vector2(window_x(e, per, origin, 0), window_z(e, per, origin, 0))
+	lap("shore")
 	var doorways := doorway_lines(floors, start, Grid.SIZE / per)
 	var unmarked := kinds.duplicate()
 	for k: int in range(count):
 		if sockets[k] != 0 and kinds[k] == OPEN:
 			kinds[k] = ROOM
+	lap("unmarked")
 	var beside := join_walled(corners, gradients, heights, kinds, waters, wide, deep, Grid.SIZE / per, start, doorways)
+	lap("join_walled")
 	var splits := join_cliffs(corners, beside, gradients, heights, kinds, waters, Vector2i(wide, deep), Grid.SIZE / per, start, doorways)
+	lap("join_cliffs")
 	join_shores(splits, corners, beside, heights, kinds, waters, Vector2i(wide, deep), Grid.SIZE / per, start, doorways)
+	lap("join_shores")
 	for j: int in range(deep):
 		var i: int = 0
 		var z0: float = window_z(e, per, origin, j)
@@ -182,6 +204,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if w != 0 and sheet_shown(e, w, shown, cut + lift):
 				sheet_quad(sheets, w, water_level(e, w) - lift, x0, x1, z0, z1)
 			i = run
+	lap("quads")
 	for j: int in range(deep):
 		for i: int in range(wide - 1):
 			var k: int = j * wide + i
@@ -218,6 +241,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 					hi, sides[first], sides[second], normal, colour, faces_of(doorways, 0, i + 1))
 			if retaining != 0:
 				mark_masonry(masonry, verts, cols, begun, retaining, levels.get(retaining, lo))
+	lap("faces_x")
 	for j: int in range(deep - 1):
 		var i: int = 0
 		while i < wide:
@@ -266,12 +290,16 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if retaining != 0:
 				mark_masonry(masonry, verts, cols, begun, retaining, levels.get(retaining, lo))
 			i = run
+	lap("faces_z")
 	add_far(e, per, origin, border_profile(heights, kinds, waters, corners, beside, far, e, per, origin, blocked, floors), ground, bed, [verts, norms, cols],
 		sheets, shown, cut + lift, lift, voids)
+	lap("far")
 	var water: Dictionary = {}
 	for id: Variant in sheets:
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
+	lap("water")
 	var trees := grove_roots(e, per, origin, shown, land, frame, kinds, heights, beside)
+	lap("trees")
 	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE, "trees": trees}
 
 static func grove_roots(e: Dictionary, per: int, origin: Vector3i, shown: int, land: FrameLandFile, frame: StringName,
