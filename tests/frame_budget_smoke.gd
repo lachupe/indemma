@@ -42,6 +42,7 @@ func run() -> void:
 	check_ground_cover_turns()
 	check_adaptive_play()
 	check_quiet_budget()
+	check_surroundings_told()
 	await check_late_turn()
 	check_hold()
 	await check_text_turn()
@@ -66,6 +67,60 @@ func fresh() -> FrameBudget:
 	var budget := FrameBudget.new()
 	budget.log_path = folder.path_join("frames.jsonl")
 	return budget
+
+func pace_reason(budget: FrameBudget, readers: SessionReaders, now: int) -> String:
+	var facts: ActionFacts = ActionFacts.gather(readers.vitals, readers.char_modes, readers.room_chars, readers.group, null)
+	var fight: bool = facts.engaged() or facts.room_fight == ActionFacts.YES or facts.position == "fighting"
+	budget.pacing.update(now, true, facts.enemy_here == ActionFacts.YES, fight, readers.surroundings_told(), budget.delays)
+	return budget.pacing.reason
+
+func check_surroundings_told() -> void:
+	var budget: FrameBudget = fresh()
+	var readers: SessionReaders = SessionReaders.build(ReactionRules.shipped())
+	var now: int = 10000000
+	readers.room_chars.receive(Protocol.ROOM_INFO, {"id": 1.0})
+	check_eq(pace_reason(budget, readers, now), "unknown", "before MUME said anything of the player or the room")
+	readers.vitals.receive(Protocol.CHAR_VITALS, {"position": "standing", "hp": 100.0, "maxhp": 100.0})
+	check_eq(pace_reason(budget, readers, now), "unknown", "the player's state alone does not tell who is in the room")
+	readers.room_chars.receive(Protocol.ROOM_CHARS_SET, [])
+	check_eq(pace_reason(budget, readers, now), "clear", "an empty room before the first fight is quiet")
+	var facts: ActionFacts = ActionFacts.gather(readers.vitals, readers.char_modes, readers.room_chars, readers.group, null)
+	check(facts.fighting == ActionFacts.UNSAID and facts.enemy_here == ActionFacts.UNSAID and facts.room_fight == ActionFacts.UNSAID,
+		"what nobody said stays unsaid for the action rules")
+	readers.room_chars.receive(Protocol.ROOM_INFO, {"id": 2.0})
+	check_eq(pace_reason(budget, readers, now), "unknown", "a new room is not known by the people of the old one")
+	readers.room_chars.receive(Protocol.ROOM_CHARS_SET, [{"id": 7.0, "name": "a friendly hobbit", "type": "npc"}])
+	check_eq(pace_reason(budget, readers, now), "clear", "somebody who does not fight leaves it quiet")
+	readers.room_chars.receive(Protocol.ROOM_CHARS_ADD, {"id": 50.0, "name": "*Grishnakh*", "type": "enemy"})
+	check_eq(pace_reason(budget, readers, now), "enemy", "an enemy who comes ends the quiet")
+	readers.room_chars.receive(Protocol.ROOM_CHARS_SET, [])
+	now += 3000000
+	check_eq(pace_reason(budget, readers, now), "clear", "and it returns once he is gone")
+	readers.vitals.receive(Protocol.CHAR_VITALS, {"position": "fighting"})
+	check_eq(pace_reason(budget, readers, now), "combat", "a fight ends it")
+	readers.vitals.receive(Protocol.CHAR_VITALS, {"position": "standing"})
+	now += 3000000
+	readers.room_chars.on_link_state("disconnected")
+	check_eq(pace_reason(budget, readers, now), "unknown", "a lost connection makes the room unknown again")
+	readers.room_chars.receive(Protocol.ROOM_INFO, {"id": 2.0})
+	readers.room_chars.receive(Protocol.ROOM_CHARS_SET, [])
+	check_eq(pace_reason(budget, readers, now), "clear", "until its people are listed")
+	var away: Dictionary[String, Callable] = {
+		"leaving the game": func() -> void: readers.forget(SessionReaders.LEFT_GAME),
+		"the void": func() -> void: readers.forget(SessionReaders.IN_VOID),
+		"another character": func() -> void: readers.vitals.name_heard("Second"),
+	}
+	readers.vitals.name_heard("First")
+	for how: String in away:
+		away[how].call()
+		readers.vitals.receive(Protocol.CHAR_VITALS, {"position": "standing", "hp": 100.0, "maxhp": 100.0})
+		check_eq(pace_reason(budget, readers, now), "unknown", "after %s the vitals alone do not tell the room" % how)
+		readers.room_chars.receive(Protocol.ROOM_INFO, {"id": 2.0})
+		check_eq(pace_reason(budget, readers, now), "unknown", "after %s nor does the same room's name" % how)
+		readers.room_chars.receive(Protocol.ROOM_CHARS_SET, [])
+		check_eq(pace_reason(budget, readers, now), "clear", "after %s its list does" % how)
+		readers.vitals.name_heard("First")
+		readers.room_chars.receive(Protocol.ROOM_CHARS_SET, [])
 
 func check_history() -> void:
 	var environment := Environment.new()

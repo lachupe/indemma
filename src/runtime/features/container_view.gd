@@ -70,6 +70,7 @@ var _displayed: bool = false
 var _dirty: bool = false
 var _menu_index: int = -1
 var _menu_line: String = ""
+var _menu_row: Dictionary = {}
 var _menu_verbs: Array[Dictionary] = []
 var card: ThingCard = null
 var _holder := Node3D.new()
@@ -127,6 +128,12 @@ func forget() -> void:
 
 func _on_contents(_server_id: int, _objects: Array) -> void:
 	_dirty = true
+	if contents.from_event:
+		_menu_index = contents.place_of(_menu_row) if _menu_index >= 0 else -1
+		for record: Dictionary in shown:
+			record["index"] = contents.place_of(record["row"])
+	else:
+		_menu_row = contents.object_at(_menu_index)
 	_displayed = _displayed or (contents.entered and not contents.from_event)
 
 func _on_event(_event: Dictionary) -> void:
@@ -168,14 +175,28 @@ func belongs() -> bool:
 	return ctx != null and _belongs_to(ctx.body.room())
 
 func _belongs_to(room: String) -> bool:
-	if room.is_empty() or contents.contents_received == 0:
+	if room.is_empty() or (contents.contents_received == 0 and contents.objects.is_empty()):
 		return false
+	return contents.is_for_room(_server_of(room))
+
+func _server_of(room: String) -> int:
 	var server: int = -1
 	var catalogue: MapCatalogue = ctx.map.catalogue()
 	if catalogue != null:
 		var said: String = catalogue.room_table.server_of(room)
 		server = int(said) if said.is_valid_int() else -1
-	return contents.is_for_room(server)
+	return server
+
+func _on_corpse_left(corpse: RoomCorpses.Corpse, line: String) -> void:
+	if _dirty:
+		refresh()
+	var corpses: RoomCorpses = ctx.session.occupants.corpses
+	if corpse.listed:
+		return
+	if belongs() and corpses.take_stand_in(corpse):
+		_dirty = true
+		return
+	corpses.enlist(corpse, contents.leave_corpse(line, _server_of(ctx.body.room())))
 
 func refresh() -> void:
 	_lay_things()
@@ -193,6 +214,9 @@ func _lay_things() -> void:
 	var view: Node3D = _shown_view
 	var objects: Array[Dictionary] = placing_order(contents.objects)
 	var corpses: RoomCorpses = ctx.session.occupants.corpses
+	if not corpses.changed.is_connected(refit):
+		corpses.changed.connect(refit)
+		corpses.left.connect(_on_corpse_left)
 	var lain: Dictionary[int, RoomCorpses.Corpse] = {}
 	if belongs():
 		lain = corpses.listed(objects.filter(is_corpse), _displayed)
@@ -200,8 +224,6 @@ func _lay_things() -> void:
 	if view == null:
 		corpses.put_away()
 		return
-	if not corpses.changed.is_connected(refit):
-		corpses.changed.connect(refit)
 	var props: Array[Node3D] = []
 	if view.has_node("Props"):
 		for child: Node in view.get_node("Props").get_children():
@@ -263,6 +285,8 @@ func _lay_things() -> void:
 		shown.append(record)
 		show_state(record, view)
 	spawned = stand_campfires(view, props, taken, spawned)
+	for record: Dictionary in shown:
+		record["row"] = contents.object_at(int(record["index"]))
 	settle_heights()
 	hold_sizes()
 	corpses.laid()
@@ -622,7 +646,8 @@ func context_items(point: Vector2, _room_id: String) -> Array:
 	if index < 0:
 		return []
 	_menu_index = index
-	_menu_line = str(contents.object_at(index).get("line", ""))
+	_menu_row = contents.object_at(index)
+	_menu_line = str(_menu_row.get("line", ""))
 	if contents.object_at(index).get("container") != true:
 		_menu_verbs = card.thing_verbs(index) if card != null else _menu_verbs.slice(0, 0)
 		return FixtureTies.menu_entries(contents.object_at(index), _menu_verbs, ID_ITEMS)
@@ -634,41 +659,8 @@ func index_at(point: Vector2) -> int:
 	var record: Dictionary = pick(point)
 	return int(record["index"]) if not record.is_empty() else -1
 
-func fallen_at(point: Vector2) -> Dictionary:
-	var camera: Camera3D = get_viewport().get_camera_3d()
-	if camera == null:
-		return {}
-	for one: Dictionary in fallen():
-		var figure: EntityView = one["node"]
-		var box: AABB = RoomCorpses.box_of(one["corpse"] as RoomCorpses.Corpse)
-		var held: float = figure.sizing.held
-		var drawn: Rect2 = PropTooltip.screen_rect(camera, figure.global_transform, AABB(box.position * held, box.size * held))
-		if drawn.has_area() and drawn.grow(PropTooltip.SLACK).has_point(point):
-			return one
-	return {}
-
-## The corpses lying here that the room does not list yet, newest first.
-func fallen() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	if ctx == null or ctx.session.occupants == null:
-		return out
-	var occupants: RoomOccupants = ctx.session.occupants
-	var newer: int = 0
-	for at: int in range(occupants.corpses.here.size() - 1, -1, -1):
-		var corpse: RoomCorpses.Corpse = occupants.corpses.here[at]
-		if corpse.listed:
-			continue
-		newer += 1
-		var figure: EntityView = corpse.body()
-		if figure == null or figure == occupants.player or not figure.is_visible_in_tree() or occupants.id_of(figure) >= 0:
-			continue
-		out.append({"node": figure, "label": figure.plate, "corpse": corpse,
-			"word": "corpse" if newer == 1 else "%d.corpse" % newer, "title": "corpse of %s" % corpse.title})
-	return out
-
-## Every thing drawn here that a click acts on: what index_at() and fallen_at() pick from.
 func drawn_things() -> Array[Dictionary]:
-	var out: Array[Dictionary] = fallen()
+	var out: Array[Dictionary] = []
 	if ctx == null or shown_room != ctx.body.room() or not belongs():
 		return out
 	for record: Dictionary in shown:

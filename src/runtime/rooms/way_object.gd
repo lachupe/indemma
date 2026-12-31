@@ -726,6 +726,7 @@ func draw_state(open: bool, found: bool) -> void:
 		child.queue_free()
 	if label != null:
 		label.visible = not now in [COVER, WALLED]
+		InsideOnly.look_again(label)
 	var frame: Node3D = get_node_or_null(FRAME_NODE) as Node3D
 	if frame != null:
 		frame.visible = now != WALLED
@@ -909,6 +910,7 @@ func swing(open: bool, animate: bool) -> void:
 			(shape as CollisionShape3D).disabled = open
 	if leaves.is_empty():
 		node.visible = not open
+		InsideOnly.look_again(node)
 		return
 	WayLid.swing_leaves(view, leaves, open, animate and view != null and is_inside_tree())
 
@@ -1229,7 +1231,7 @@ func show_support(now: String) -> void:
 		return
 	var stands: bool = now != WALLED and now != COVER
 	if stands and support_kept:
-		InsideOnly.note(support, InsideOnly.STANDING, true)
+		support.set_meta(InsideOnly.STANDING, true)
 		InsideOnly.tag(support, PackedStringArray([own_room()]))
 		return
 	InsideOnly.untag(support)
@@ -1522,6 +1524,7 @@ static func gate_leaf(kind: String, leaf: Dictionary, board: Vector3) -> Mesh:
 
 static func prepare(catalogue: MapCatalogue) -> Array[Callable]:
 	var out: Array[Callable] = [func() -> void: woven_source(), func() -> void: web_material()]
+	out.append_array(WayRubbleLook.warm_pieces())
 	for row_in: Variant in WayRecords.sides(catalogue).values():
 		if not row_in is Dictionary:
 			continue

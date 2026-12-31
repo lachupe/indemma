@@ -88,10 +88,15 @@ static func collect_let_go() -> void:
 	var out: PackedInt64Array = []
 	for task: int in _s.let_go:
 		if Workers.is_done(task):
-			Workers.wait_and_forget(task)
+			Workers._end_let_go(task)
 		else:
 			out.append(task)
 	_s.let_go = out
+
+static func _end_let_go(task: int) -> void:
+	for key: String in _s.first_runs:
+		Workers.finished(task, key)
+	Workers.wait_and_forget(task)
 
 static func owe(task: int) -> void:
 	if task >= 0:
@@ -101,7 +106,7 @@ static func end_all() -> void:
 	var out: PackedInt64Array = _s.let_go
 	_s.let_go = []
 	for task: int in out:
-		Workers.wait_and_forget(task)
+		Workers._end_let_go(task)
 	var owing: Array[int] = _s.owed.keys()
 	for task: int in owing:
 		Workers.wait(task)

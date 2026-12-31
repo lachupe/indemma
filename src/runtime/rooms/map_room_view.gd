@@ -416,7 +416,10 @@ func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	for direction: String in vertical_exits:
 		var beside := roof_walk.way_at(direction) if roof_walk != null else Vector3.INF
-		var stepped := roof_walk == null or (roof_walk.walked() and not beside.is_finite())
+		var climb := ModelTop.way_in_room(catalogue, id, direction)
+		if climb.is_finite():
+			beside = RoomGroundFrame.ground_node(self).transform.affine_inverse() * climb
+		var stepped := not climb.is_finite() and (roof_walk == null or (roof_walk.walked() and not beside.is_finite()))
 		if stepped and spiral_share.is_empty() and not RoomExits.in_piece(catalogue, id, direction):
 			var entry: Dictionary = KnownExits.entry(catalogue, id, direction)
 			build_vertical_exit(direction)
@@ -426,9 +429,9 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			arrow.position = (beside if beside.is_finite() else WayShape.point(anchors["exit:" + direction])) + Vector3.UP * 0.35
 			RoomGroundFrame.ground_node(self).add_child(arrow)
 		if KnownWays.shown(catalogue, id, direction, DiscoveryPolicy.of(catalogue)):
-			RoomExits.build_exit_marker(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
+			RoomExits.build_exit_marker(self, catalogue, direction, (climb if climb.is_finite() else WayShape.point(anchors["exit:" + direction])) + Vector3.UP)
 		elif anchors.has("exit:" + direction):
-			RoomExits.build_way_out_label(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
+			RoomExits.build_way_out_label(self, catalogue, direction, (climb if climb.is_finite() else WayShape.point(anchors["exit:" + direction])) + Vector3.UP)
 	if roof_walk == null or roof_walk.walked():
 		build_way_fills()
 		RoomWindows.build(self, catalogue)

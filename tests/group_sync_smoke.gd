@@ -17,6 +17,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/group_sync_smoke.gd
 
+const Answers = preload("res://tests/command_answer_support.gd")
 var failed: bool = false
 var failures: int = 0
 var sent: Array[String] = []
@@ -71,6 +72,7 @@ func check(condition: bool, message: String) -> void:
 
 func record(text: String) -> bool:
 	sent.append(text)
+	Answers.enrol(text)
 	return true
 
 func say(package: String, payload: Variant) -> void:
@@ -268,9 +270,9 @@ func drift_and_snapshot() -> void:
 	check(int(group.most_endangered(chars).get("id", 0)) == M_SAM and int(bar.save_candidate().get("id", 0)) == M_SAM,
 		"Rescue names Sam, the one the snapshot has in danger and fought: %s" % [bar.save_candidate()])
 	check(group.member_of(M_PIPPIN).is_empty() and group.leader_id() == M_GANDALF, "Pippin is nobody to the group; Gandalf leads")
-	# The wait on Pippin's rescue is TargetBar's: member_left(4) above is what releases it there (docs/current/session-and-protocol.md, "One source: the group in hard sync").
-	check(not bar.waiting("rescue"), "the rescue wait is released when the snapshot drops the member rescued")
-	bar.pending.clear()
+	check(bar.waiting("rescue"), "the member rescued leaving the group is not the rescue's answer")
+	Answers.answer(bar)
+	check(not bar.waiting("rescue"), "its own answer is")
 
 func the_same_again() -> void:
 	var before: Dictionary = group.members

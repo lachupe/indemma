@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Exact targets (TODO 8.13 step 2b, docs/current/session-and-protocol.md, "Friend guard and exact targets"), synthetic: a HUD alone with its real
+# Exact targets (TODO 8.13 step 2b, docs/current/session-and-protocol.md, "Sides and exact targets"), synthetic: a HUD alone with its real
 # key table, the session's stores fed by hand, clocks of the test's own, and a send that records what would have
 # gone to MUME. No map, no link, no world scene.
 #
@@ -22,6 +22,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/exact_target_smoke.gd
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const TESTER: Dictionary = {"id": 1, "name": "Tester", "type": "you", "mapid": 100, "hp": 90, "maxhp": 100}
 const VERB: String = TargetState.ATTACK_VERB
 const GUARD: int = 11
@@ -53,7 +54,7 @@ var group: GroupState
 var feed: CombatFeed
 var director: CombatDirector
 var model: ActionModel
-var friends: FriendRules
+var sides: FightSides
 var bar: TargetBar
 
 func _initialize() -> void:
@@ -61,6 +62,7 @@ func _initialize() -> void:
 
 func record(text: String) -> bool:
 	sent.append(text)
+	Answers.enrol(text)
 	return true
 
 func say(package: String, payload: Variant) -> void:
@@ -70,8 +72,8 @@ func say(package: String, payload: Variant) -> void:
 
 func tell() -> void:
 	model.update(ActionFacts.gather(vitals, modes, chars, group, sheet.affects))
-	bar.pending.clear()
-	hud.orders.pending.clear()
+	Answers.answer(bar)
+	Answers.answer(hud.orders)
 	bar.refresh()
 	hud.orders.refresh()
 
@@ -107,10 +109,10 @@ func build() -> void:
 	var now: Callable = func() -> float: return clock_now
 	chars.clock = now
 	director.targets.pick_clock = now
-	friends = FriendRules.new()
-	friends.load_rules()
-	friends.set_side("free")
-	director.friends = friends
+	sides = FightSides.new()
+	sides.load_rules()
+	sides.set_side("free")
+	director.sides = sides
 	director.feed = feed
 	director.vitals = vitals
 	director.chars = chars
@@ -166,8 +168,7 @@ func two_men() -> void:
 	bar.refresh()
 	check(director.targets.command(VERB) == VERB + " 2.man",
 		"beside Hit stand the words it sends: '%s'" % director.targets.command(VERB))
-	check(director.targets.aim_beside_friend() and not director.targets.label_command().is_empty(),
-		"in the warning colour while a guard answers to the same keyword, with Label it beside")
+	check(not director.targets.label_command().is_empty(), "with Label it beside while a guard answers to the same keyword")
 	check(hit() == [VERB + " 2.man"], "Hit at the enemy, the second man, sends `2.man`, never `man`: %s" % [sent])
 	director.targets.select(16)
 	bar.refresh()
@@ -343,7 +344,10 @@ func labels() -> void:
 	check(not director.targets.label_waiting() and bar.held_words == "Label b went to Orc", "a label that landed on another figure is said: '%s'" % bar.held_words)
 	Keys.dispatch(hud, "#target label")
 	check(sent[-1] == "label 2.orc c", "`#target label` labels too: %s" % [sent])
-	clock_now += TargetState.LABEL_WAIT + 1.0
+	clock_now += 60.0
+	check(director.targets.label_waiting(), "it waits however long MUME takes")
+	Answers.end(director.targets.label_press, CommandLine.REFUSED)
+	check(not director.targets.label_waiting(), "a refused label is waited for no longer")
 	director.targets.select(ORC_2)
 	say("Room.Chars.Update", {"id": ORC_2, "labels": []})
 	bar.refresh()

@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const Store = preload("res://src/runtime/profile/profile_store.gd")
 const ORC: int = 22
 const WOLF: int = 24
@@ -142,7 +143,7 @@ func effect(row: Dictionary) -> void:
 	var line: String = row["line"]
 	if row.has("before"):
 		(row["before"] as Callable).call()
-	app.hud.target.pending.clear()
+	Answers.answer(app.hud.target)
 	link.sent.clear()
 	said.clear()
 	seconds += 1.0
@@ -368,7 +369,7 @@ func thing_rows() -> Dictionary[String, Array]:
 		"card": [{"line": "#card orc", "before": stand_among_them,
 			"holds": func() -> bool: return app.thing_card.up() and app.thing_card.key == ORC}, {"line": "#card unicorn", "bad": true}],
 		"label": [{"line": "#label orc", "before": func() -> void: app.combat.targets.label_words = PackedStringArray(["quernbil"]),
-			"sends": ["label orc quernbil"], "holds": func() -> bool: return app.combat.targets.label_waiting()},
+			"sends": ["label orc quernbil"], "holds": func() -> bool: return app.combat.targets.label_word == "quernbil"},
 			{"line": "#label unicorn", "bad": true}],
 		"assist": [{"line": "#assist", "before": func() -> void: app.combat.targets.select(SAM), "sends": ["assist sam"]}],
 		"rescue": [{"line": "#rescue sam", "sends": ["rescue sam"]}],
@@ -618,7 +619,7 @@ func line_breaks() -> void:
 		for row: Array in [["#examine $mob", {"mob": text}, "examine sam drop all"], ["#rescue $mob", {"mob": text}, "rescue sam drop all"],
 				["#way toggle", {"dir": "north", "door": text}, "open sam drop all north"]]:
 			seconds += 10.0
-			app.hud.target.pending.clear()
+			Answers.answer(app.hud.target)
 			link.sent.clear()
 			var line: String = row[0]
 			var values: Dictionary = row[1]

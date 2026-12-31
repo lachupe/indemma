@@ -467,11 +467,7 @@ static func member_kind(group: GroupState, mob: Dictionary) -> String:
 ## nobody, -2 for not known) `opponent` and `engaged`. `attacked` is only ever said as a yes (someone in the room
 ## fights it): Room.Chars may lag, and a rescue is not held back on its silence. `bashed`, `known`, `item` and the
 ## mana are left unsaid: the slots' list is a placeholder, not the character's.
-##
-## `friend` and `anger` (step 2b) say whether an attack on it is to be stopped, with `title`, its name for the
-## words ("Friend: Gandalf"): FriendRules' verdict where `friends` is given, else only what the group says (a
-## member, a follower, the player's own mount). Neither holds of one the player is already fighting.
-static func about(chars: RoomChars, group: GroupState, id: int, opponent: int = -2, friends: FriendRules = null) -> Dictionary:
+static func about(chars: RoomChars, group: GroupState, id: int, opponent: int = -2) -> Dictionary:
 	if chars == null or id < 0 or not chars.occupants.has(id):
 		return {"kind": "none"}
 	var mob: Dictionary = chars.occupants[id]
@@ -479,13 +475,6 @@ static func about(chars: RoomChars, group: GroupState, id: int, opponent: int = 
 	if kind.is_empty():
 		kind = "mount" if chars.is_own_mount(id) else ("player" if RoomChars.is_player(mob) else "creature")
 	var found: Dictionary = {"id": id, "kind": kind, "fighting": RoomChars.in_combat(mob), "title": RoomChars.title(mob)}
-	var verdict: String = ""
-	if friends != null:
-		verdict = str(friends.verdict_of(chars, group, id, opponent)["verdict"])
-	elif kind in ["ally", "follower", "mount", "self"] and not RoomChars.fights_you(mob) and id != opponent:
-		verdict = FriendRules.FRIEND
-	found["friend"] = verdict == FriendRules.FRIEND
-	found["anger"] = verdict == FriendRules.ANGER
 	if opponent >= -1:
 		found["opponent"] = id == opponent
 		found["engaged"] = id == opponent or RoomChars.fights_you(mob)

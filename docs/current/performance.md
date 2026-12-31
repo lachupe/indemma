@@ -50,7 +50,8 @@ The side pieces are filled from `side_chunks.bin` in waves (`SideFill`, FIX.1190
 each chosen afresh from where the body is then. A wave's tiles draw as soon as it is made, so a frame entered while
 the fill runs (an instance) gets its walls after at most the wave under way, never after the whole map. The tiles
 under the body's room are uploaded at once, outside the stream slice, as the body's own room is built at once; the
-rest follow in the slice. A changed distance dial fills again over the tiles shown, each tile replaced when its
+rest follow in the slice. A visit or a find leaves the tiles standing and builds again only the walls it changes
+(`SideDraw.renew`, PERF.205), under the body at once, elsewhere wall by wall in the slice. A changed distance dial fills again over the tiles shown, each tile replaced when its
 wave is made.
 
 Grass and other ground cover now report demand separately as `grass.settle` and
@@ -95,7 +96,8 @@ Ceilings per frame in order of precedence (ADRs 0463 and 0601)
 | Other quiet stationary play | 15 ms |
 
 Activity holds for 400 ms and danger for 1.5 s. Recovery adds up to 1 ms per 100 ms of
-elapsed time, at most 1 ms in a single frame. Quiet play uses the selected frame period.
+elapsed time, at most 1 ms in a single frame. Quiet play uses the selected frame period. Play is known to be quiet
+once MUME gave the player's vitals and the list of who is in this room, also an empty one (PERF.311).
 While visible scenery is missing (`MapWindow.scene_waiting()`: rooms, side tiles, ceilings, roofs)
 a quiet frame lasts up to 33 ms, about 30 a second, and what it has left goes to the scene; the rate
 returns once nothing is missing. A lower cap the player chose stays. A quiet frame that misses its own

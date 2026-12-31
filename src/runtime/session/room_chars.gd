@@ -145,7 +145,7 @@ static func _counted(word: String, nth: int, total: int) -> String:
 # it can be meant for nobody else), else the keyword when nobody else in the room answers to it, else `N.keyword`
 # by its place among those who do. Never a bare keyword another figure answers to.
 #
-# What the logs say of the order (docs/current/session-and-protocol.md, "Friend guard and exact targets"): `1.orc` is the first orc the room
+# What the logs say of the order (docs/current/session-and-protocol.md, "Sides and exact targets"): `1.orc` is the first orc the room
 # lists (two cases of 2005), and a newcomer is listed last (six cases), which is ARRIVALS_FIRST false. That
 # Room.Chars' order is the listing's has not been seen live, so every Set checks the order the Adds since the last
 # one predicted (order_checks, order_mismatches), and a count is not trusted for SETTLE_SECONDS after someone
@@ -307,10 +307,20 @@ func listen(link: MumeLink) -> void:
 		Protocol.ROOM_CHARS_UPDATE, Protocol.ROOM_CHARS_REMOVE], receive)
 	PackageRouter.of(link).on_link_state(on_link_state)
 
+func listed() -> bool:
+	return _set_seen and not _room_shown
+
+func await_list() -> void:
+	_room_id = ""
+	_room_shown = true
+
+func forget() -> void:
+	await_list()
+	apply_set([])
+
 func on_link_state(state: String) -> void:
 	if state == "disconnected":
-		_room_id = ""
-		_room_shown = true
+		await_list()
 
 func receive(package: String, payload: Variant) -> void:
 	match package:
