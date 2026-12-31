@@ -22463,10 +22463,10 @@
   },
   {
    "id": "prop.model_water",
-   "sees": "where a fountain or basin model holds water: the level and width of each pool, where water falls from lip to pool, and whether it lies still; the model itself has no painted water",
+   "sees": "where a fountain, basin or chute model holds water: the level and width of each pool, where water falls from lip to pool or winds down a shaft, and whether it lies still; a fountain or basin model itself has no painted water, a shaft has the dark body the strands run over",
    "stage": "game runtime",
    "owner": "data/props/imported_pieces.json",
-   "record": "pieces.water (always there) and pieces.flowing_water (only while the room's words say the water runs): pools [level, radius], falls [lip level, lip radius, foot level, foot radius, strands, half width], still, in the model's local coordinates",
+   "record": "pieces.water (always there) and pieces.flowing_water (only while the room's words say the water runs): pools [level, radius], falls [lip level, lip radius, foot level, foot radius, strands, half width], swirls [top level, top radius, foot level, foot radius, turns, strands, half width] (strands that wind round the axis from +X towards -Z, quicker as they tighten, without a splash), still, in the model's local coordinates",
    "readers": [
     "src/runtime/rooms/map_props.gd:kit_piece",
     "src/runtime/bodies/object_view.gd:build_fountain_water",
@@ -22477,7 +22477,7 @@
    "guards": [
     "tests/test_model_water.py"
    ],
-   "drawn_check": "tests/model_water_smoke.gd (each pool at its level, the falls end inside the pool, water shaders)",
+   "drawn_check": "tests/model_water_smoke.gd (each pool at its level, the falls end inside the pool, the swirls wind down and tighten, water shaders)",
    "ticket": "MAPEDIT.1817",
    "state": "settled"
   },
