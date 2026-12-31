@@ -85,3 +85,7 @@ On perf/bake-106-pool-record-1223 @ 544d8b45af, pushed, not gated and not landed
 ## Audit 2026-12-30
 
 Done: 544d8b45af on main, BAKE.198 built on it. Only FALLING entries fall; that was accepted in the second version of this record. <storage>/bake-improve-1230/audit/B.md
+
+## Closing reason 2026-12-31
+
+On main: 544d8b45af. Pool numbers can fall; the edges pool ran on 7 to 12 workers on 30 and 31 December.
