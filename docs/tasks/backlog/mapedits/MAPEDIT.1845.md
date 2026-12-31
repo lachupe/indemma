@@ -10,6 +10,7 @@ request_id: "a2d7cd4cdece45075c34386e039765d6"
 requested_at: "2026-12-31T15:41:43Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+review: {"reviewer": "floors reviewer (fresh)", "model": "opus", "day": "2026-12-31", "sha": "875a7cf1d057", "verdict": "land", "check": ["active_area_smoke"], "remaining": "active_area_smoke must run before landing; views 119803 110561 101332", "source": "<storage>/topics/town-reports-1231/REVIEW-floors.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1845 — this thing shouldnt starn in the way, really
@@ -126,3 +127,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1845.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-31 · 875a7cf1d057 · floors reviewer (fresh)
+
+- reviewer: floors reviewer (fresh)
+- model: opus
+- day: 2026-12-31
+- sha: 875a7cf1d057
+- verdict: land
+- check: active_area_smoke
+- remaining: active_area_smoke must run before landing; views 119803 110561 101332
+- source: <storage>/topics/town-reports-1231/REVIEW-floors.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
