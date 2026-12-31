@@ -1,7 +1,7 @@
 ---
 id: "FIX.2433"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -16,8 +16,8 @@ landed: "b82242711514 2026-12-31"
 landed_work: "2e3b7bc50798"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "2e3b7bc507", "verdict": "land", "check": ["rock_door_leaves_smoke", "outdoor_ways_rule_smoke"], "source": "<storage>/topics/bugfixing-1230/review-340.md", "landed": "b82242711514 2026-12-31", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 9387 north shows one leaf, shut and open"
+user_word: {"quote": "Ok, close bugs in verify state.", "day": "2026-12-31", "source": "chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-31"
 ---
 
 # FIX.2433 — Goblins' Pass: the door north has two leaves
@@ -94,3 +94,9 @@ The door stays a pair of halves that open together, like every rock door of the 
 ## Note 2026-12-31
 
 31 Dec: picture of main 2081f0838b from the ticket's own camera, looked at by Bugfixing: storage/topics/bugfixing-1230/landed-look.jpg (2432 shut lid over the way down; 2433 one pair of halves, no dark doorway before it; 2435 boulder shut in its opening, its sideways slide is not in a still).
+
+## Closed by the user, 2026-12-31
+
+> Ok, close bugs in verify state.
+
+Source: chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.

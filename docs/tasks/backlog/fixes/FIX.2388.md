@@ -1,7 +1,7 @@
 ---
 id: "FIX.2388"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["House kit worker's subagent", "bc410bdf-7d74-5f6b-bc84-caa0fd7f9
 landed: "1d12e244041b 2026-12-31"
 landed_work: "ec6d69ac4448"
 review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "day": "2026-12-30", "sha": "1d12e244041b", "verdict": "land", "check": ["mallorn_city_smoke"], "remaining": "beyond 48 m the simpler crown still reaches into the rooms; four findings of the review mended afterwards in e6cac2afc1 and 05b2375859", "source": "storage/topics/house-kit-1228/library/REVIEW-2388.md", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "landed": "1d12e244041b 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: beyond 48 m the simpler crown still reaches into the rooms; four findings of the review mended afterwards in e6cac2afc1 and 05b2375859; a review of what landed (2 commit(s) with changes after the judged 1d12e244041b)"
+user_word: {"quote": "Ok, close bugs in verify state.", "day": "2026-12-31", "source": "chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-31"
 ---
 
 # FIX.2388 — Lórien, keep mallorn foliage clear of the Great Library and adjoining hall
@@ -66,3 +66,9 @@ Built 1d12e244041b on fix/2388-library-foliage-1230, not landed. Words relied on
 ## Note 2026-12-30
 
 Handed over for landing: fix/2388-library-foliage-1230 @ ec6d69ac44, landing gate passed, no bake.
+
+## Closed by the user, 2026-12-31
+
+> Ok, close bugs in verify state.
+
+Source: chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.

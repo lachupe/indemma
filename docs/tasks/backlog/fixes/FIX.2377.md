@@ -1,7 +1,7 @@
 ---
 id: "FIX.2377"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing w
 landed: "6858fc9dea35 2026-12-30"
 landed_work: "e7424a7aa643"
 review: {"reviewer": "Opus reviewer a8fe2488076eb60cc (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "8d1d7c3e9566", "verdict": "land", "check": ["test_way_sides_carried.py"], "remaining": "after the bake: 98918 north open and closed, from both sides, beside the ruined house", "source": "storage/topics/bugfixing-1230/review-305.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "6858fc9dea35 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: after the bake: 98918 north open and closed, from both sides, beside the ruined house; a review of what landed (1 commit(s) with changes after the judged 8d1d7c3e9566) \u00b7 planned: scenario \u00b7 98918 north hangs one leaf"
+user_word: {"quote": "Ok, close bugs in verify state.", "day": "2026-12-31", "source": "chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-31"
 ---
 
 # FIX.2377 — small_world test map: the west house door has no leaf
@@ -73,3 +73,9 @@ click_views_smoke uses the north door instead. Needs a dump of WayRecords.sides_
 ## Note 2026-12-30
 
 30 Dec, Bugfixing: joined with MAPEDIT.1799 and MAPEDIT.1800 on fix/doors-bake-1230 @ e7424a7aa643f25a7d6baad3cecd60ecfa580028; review 306 LAND, gate PASSED, needs a bake; optional in the bake of 30 Dec 22:00. Missing guard, not urgent: no Python test holds the unseen exclusion in seat_faces().
+
+## Closed by the user, 2026-12-31
+
+> Ok, close bugs in verify state.
+
+Source: chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.

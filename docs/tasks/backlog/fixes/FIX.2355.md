@@ -1,7 +1,7 @@
 ---
 id: "FIX.2355"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-s
 landed: "cc957c354044 2026-12-30"
 landed_work: "3b51652d2659"
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3b51652d2659", "verdict": "land", "check": ["travel_zoom_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-zoom.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "cc957c354044 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: none; camera unclear: the text of FIX.2355 names MAPEDIT.1686; say whose request it is with task_index.py set FIX.2355 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 A long Route run and its stop, then a third-person run across the screen"
+user_word: {"quote": "Ok, close bugs in verify state.", "day": "2026-12-31", "source": "chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-31"
 ---
 
 # FIX.2355 — The camera zooms out too far and too fast while walking (Route up to 69, Two heights at 59 a second)
@@ -73,3 +73,9 @@ Review of cc957c3540: HOLD, third person was capped at 45 too; corrected in 3b51
 - remaining: none
 - source: storage/tmp/hardening/review-zoom.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Closed by the user, 2026-12-31
+
+> Ok, close bugs in verify state.
+
+Source: chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.

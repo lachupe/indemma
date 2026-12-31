@@ -1,7 +1,7 @@
 ---
 id: "FIX.2143"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing w
 landed: "b783004f7cb7 2026-12-30"
 landed_work: "8c79174a27c5"
 review: {"reviewer": "Opus reviewer a14256e208ebc4061 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "8c79174a27c5", "verdict": "land", "check": ["test_hidden_is_secret.py"], "remaining": "after the bake: pictures of the five ways, unfound and found, from both ends", "source": "storage/topics/bugfixing-1230/review-303.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "b783004f7cb7 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: the answer to its open question; the rest of the work: after the bake: pictures of the five ways, unfound and found, from both ends \u00b7 planned: scenario \u00b7 no hidden exit is without secret in the baked edges"
+user_word: {"quote": "Ok, close bugs in verify state.", "day": "2026-12-31", "source": "chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-31"
 ---
 
 # FIX.2143 — Five hidden ways are not marked secret, so Discovery mode shows them openly
@@ -89,3 +89,9 @@ Asked: 'May I hide those five ways until they are found, and leave 4599 east ope
 ## Note 2026-12-31
 
 31 Dec, pictures on main dd87acf460 with '#discovery unfound' beside '#discovery found' (<storage>/topics/bugfixing-1230/hidden-ways-sheet.jpg, run scratch-bf-check-main-1230-1231-003607-3393768): unfound, all five faces show plain wall, ground or wood, no arch, no leaf. Found, 105442 west, 113385 north and 119251 east open as arches without a leaf; 17342 south (among trees) and 17860 down show hardly a difference from this view. So nothing is given away on main while the ways are shut. Still open: the state 'standing open, not yet found' (FIX.2450, W8), and what a player sees of 17342 south and 17860 down once found. Seen from the covering rooms only, not from the far ends.
+
+## Closed by the user, 2026-12-31
+
+> Ok, close bugs in verify state.
+
+Source: chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.

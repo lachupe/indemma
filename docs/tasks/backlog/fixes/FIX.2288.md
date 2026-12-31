@@ -1,7 +1,7 @@
 ---
 id: "FIX.2288"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 verification: {}
 track: "House kit track"
 landed: "f4a2a0a8f251 2026-12-31"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2288 --session=ID"
+user_word: {"quote": "Ok, close bugs in verify state.", "day": "2026-12-31", "source": "chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-31"
 ---
 
 # FIX.2288 — A pilaster of the wall stands in the middle of an open doorway (111188)
@@ -69,3 +69,9 @@ Picture storage/rented/results/fix-black-opening-1229-1229-102808-3380798/pics/e
 ## Note 2026-12-30
 
 Ready for the bake after bake1230e: fix/2288-doorway-posts-1230 @ f4a2a0a8f2 (base 975cfdbe98). Review LAND with one medium finding, now mended: the doorway is placed by the gate's own geometry, hill flanks and void ways included. Counted on main's records: 12651 post pieces to 12649; gone are 7991 south (over 111188 north) and 105227 west (over 8053 north). 1121 related Python tests pass, five new. Before landing: merge main, quick_gate --landing. After the bake: a picture of both doorways.
+
+## Closed by the user, 2026-12-31
+
+> Ok, close bugs in verify state.
+
+Source: chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.

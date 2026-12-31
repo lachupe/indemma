@@ -1,7 +1,7 @@
 ---
 id: "FIX.2443"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "b5cae40665d0 2026-12-31"
 landed_work: "f9813b70cd5a"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "488093ab57", "verdict": "land", "check": ["test_cave_shell_overhead.py"], "source": "<storage>/topics/bugfixing-1230/review-336.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "b5cae40665d0 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 488093ab57, the work is f9813b70cd5a) \u00b7 planned: scenario \u00b7 No slit over the lip into the rock"
+user_word: {"quote": "Ok, close bugs in verify state.", "day": "2026-12-31", "source": "chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-31"
 ---
 
 # FIX.2443 — Over the opening from a cave into a hall the rock lip's head stops short of the cave's ceiling
@@ -103,3 +103,9 @@ Rest on fix/cave-shell-b-1231 @ 81fe6b1da5: 98606 lost looks 470 -> 0 (smoke hol
 - check: test_cave_shell_overhead.py
 - source: <storage>/topics/bugfixing-1230/review-336.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2026-12-31
+
+> Ok, close bugs in verify state.
+
+Source: chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.2429"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -16,8 +16,8 @@ implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "mume-bc"]
 landed: "aeb1a20a1e0c 2026-12-31"
 landed_work: "b5a4bc435ed5"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "ea87550717", "verdict": "land", "check": ["coplanar_ways_smoke"], "source": "<storage>/topics/bugfixing-1230/review-337.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "aeb1a20a1e0c 2026-12-31"}
-stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: camera unclear: the text of FIX.2429 names request c9f0a7a17838f9310feb7894e5b1f93d; say whose request it is with task_index.py set FIX.2429 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Moving camera at 103154 east and 8050 down shows no flicker"
+user_word: {"quote": "Ok, close bugs in verify state.", "day": "2026-12-31", "source": "chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-31"
 ---
 
 # FIX.2429 — Entrances and stair-hole frames flicker where two surfaces lie on each other (103154 east, 8050 down)
@@ -72,3 +72,9 @@ Split 2026-12-31: the 103154 opening is another cause (door leaf model faces in 
 - check: coplanar_ways_smoke
 - source: <storage>/topics/bugfixing-1230/review-337.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2026-12-31
+
+> Ok, close bugs in verify state.
+
+Source: chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.

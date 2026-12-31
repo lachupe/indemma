@@ -1,7 +1,7 @@
 ---
 id: "FIX.2426"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -16,8 +16,8 @@ implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
 landed: "16e0a2090f9b 2026-12-30"
 landed_work: "93aab2595dac"
 review: {"reviewer": "Opus reviewer ab246582998389ed1 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "93aab2595dac", "verdict": "land", "check": ["dialog_size_smoke", "dialog_pointer_smoke", "run_report_smoke"], "source": "storage/topics/bugfixing-1230/review-313.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "16e0a2090f9b 2026-12-30"}
-stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: live \u00b7 In first person #createticket opens the consent dialog with a free mouse, it can be answered and the ticket is sent"
+user_word: {"quote": "Ok, close bugs in verify state.", "day": "2026-12-31", "source": "chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-31"
 ---
 
 # FIX.2426 — #createticket in first person: the consent dialog opens without the mouse, so it cannot be answered
@@ -90,3 +90,9 @@ Next action: Bugfixing takes it first, before its other tickets
 - check: dialog_size_smoke, dialog_pointer_smoke, run_report_smoke
 - source: storage/topics/bugfixing-1230/review-313.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Closed by the user, 2026-12-31
+
+> Ok, close bugs in verify state.
+
+Source: chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.

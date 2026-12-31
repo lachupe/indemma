@@ -1,7 +1,7 @@
 ---
 id: "FIX.2259"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["4b239d31-938c-5f4c-97ec-74f75b0fed03", "High Worker"]
 landed: "f342696f706a 2026-12-31"
 landed_work: "f342696f706a"
 review: {"reviewer": "fresh review agent specks-1231", "day": "2026-12-31", "sha": "f342696f706a", "verdict": "land", "check": ["lane_bend_smoke"], "remaining": "1635 north was not photographed again; four faint dots at the bay joint are box courses, not carving", "source": "<storage>/topics/specks-1231/review.md (read-only agent with a fresh context, started by the building session High Worker)", "topic": {}, "recorded_by": "4b239d31-938c-5f4c-97ec-74f75b0fed03", "landed": "f342696f706a 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: 1635 north was not photographed again; four faint dots at the bay joint are box courses, not carving \u00b7 planned: scenario \u00b7 At 1683 at noon from above the leaf and the wave right of the pillar show no dark dots, and from near the ornament still reads"
+user_word: {"quote": "Ok, close bugs in verify state.", "day": "2026-12-31", "source": "chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-31"
 ---
 
 # FIX.2259 — Black specks on the Grey Havens low walls (the plain box parapet; 1683 west, 1635 north)
@@ -79,3 +79,9 @@ Seen: rented pictures of fix/havens-roofs-1229 (slab-south 1683 west, slab-east 
 ## Left after landing 2026-12-31
 
 House kit (3a38b42e0aa9): keep 1635 north open for one look after landing, with the next planned Grey Havens capture, no dedicated run or bake; no expansion into the box courses. High Worker takes it with the street-level views after 1810's stonework is baked (1683, 1635, 1642, 1757, ships from 1707 west and 1724 south).
+
+## Closed by the user, 2026-12-31
+
+> Ok, close bugs in verify state.
+
+Source: chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.

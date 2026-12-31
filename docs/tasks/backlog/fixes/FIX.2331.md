@@ -1,7 +1,7 @@
 ---
 id: "FIX.2331"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "a3e896e37393 2026-12-31"
 landed_work: "23a0e9bc1645"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "9de0b5050623", "verdict": "land", "check": ["test_small_seats.py"], "source": "<storage>/topics/bugfixing-1230/review-329.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "a3e896e37393 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 9de0b5050623) \u00b7 planned: measurement \u00b7 rock_door_clear_smoke count of mouths with land over the sill, by replay in memory before and after; no mouth worse"
+user_word: {"quote": "Ok, close bugs in verify state.", "day": "2026-12-31", "source": "chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-31"
 ---
 
 # FIX.2331 — The land in front of 16 rock mouths lies higher than their sill and covers the foot of the opening
@@ -86,3 +86,9 @@ Branch fix/door-ground-bake-1231 @ c0da6aa0be, landing gate passed (34 python mo
 ## Note 2026-12-31
 
 31 Dec: the last rest, the 30 cut sides coloured as cave mouths, is cured on fix/land-bake-b-1231 @ 90393915cb (small_seats.knob_sides, read by the side pass and by face_kinds.mouth_sides); test_mouth_footprints. Next bake.
+
+## Closed by the user, 2026-12-31
+
+> Ok, close bugs in verify state.
+
+Source: chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.2405"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {}
 track: "Bugfixing"
 landed: "9a70735520aa 2026-12-30"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "land", "check": ["stair_vault_smoke"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "9a70735520aa 2026-12-30", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
-stage: "live"
-stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.2405 --session=NAME); camera unclear: the text of FIX.2405 names MAPEDIT.1626; say whose request it is with task_index.py set FIX.2405 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 requests: []
 dropped_requests: ["MAPEDIT.1626"]
 implementers: ["Bugfixing"]
+user_word: {"quote": "Ok, close bugs in verify state.", "day": "2026-12-31", "source": "chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-31"
 ---
 
 # FIX.2405 — Dum Khazdul 51: the vault is not drawn, the mine carts of 52 above hang in the air
@@ -83,3 +83,9 @@ only the picture check in which the fault was seen, no request (requests none. d
 ## Note 2026-12-31
 
 Built by a worker of the Bugfixing session; the ramp ticket was only the picture check in which the fault was seen.
+
+## Closed by the user, 2026-12-31
+
+> Ok, close bugs in verify state.
+
+Source: chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.

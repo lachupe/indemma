@@ -1,7 +1,7 @@
 ---
 id: "FIX.2246"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,6 +14,8 @@ track: "House kit track"
 landed: "a47be53f51d9 2026-12-30"
 implementers: ["bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "e66ef8fe39bc", "verdict": "land", "source": "<storage>/topics/bugfixing-1230/review-355.md", "landed": "a47be53f51d9 2026-12-30", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+user_word: {"quote": "Ok, close bugs in verify state.", "day": "2026-12-31", "source": "chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-31"
 ---
 
 # FIX.2246 — Retire the old wall kits where a kit is chosen: every people and material resolves to house parts, no place falls back to assets/wallkits
@@ -181,3 +183,9 @@ Tip 5dfe525e61fc853c2a5c296b47e36c364a46df05: on the House kit lead's order the 
 ## Note 2026-12-31
 
 What is left (the exceptions list to zero) goes on under FIX.1292, by the user's word of 31 Dec noted above.
+
+## Closed by the user, 2026-12-31
+
+> Ok, close bugs in verify state.
+
+Source: chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.2036"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "fix"
@@ -14,8 +14,8 @@ deep_check: "landing gate"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "f6ad1a0caca9 2026-12-31"
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "1a7391689673", "verdict": "land", "check": ["test_side_pieces.py"], "remaining": "gate at this SHA; the gap's width scaling and the hinge height are unguarded by tests; pictures after the bake", "source": "storage/tmp/hardening/review-2036c.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "f6ad1a0caca9 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: gate at this SHA; the gap's width scaling and the hinge height are unguarded by tests; pictures after the bake; a review of what landed (472 commit(s) with changes after the judged 1a7391689673) \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and in pictures of one face per cover kind"
+user_word: {"quote": "Ok, close bugs in verify state.", "day": "2026-12-31", "source": "chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-31"
 ---
 
 # FIX.2036 — A found secret door before a model belongs on the model's own wall
@@ -182,3 +182,9 @@ The user, 2026-12-29, asked whether "as tall as the fence" holds for all gates i
 - remaining: gate at this SHA; the gap's width scaling and the hinge height are unguarded by tests; pictures after the bake
 - source: storage/tmp/hardening/review-2036c.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Closed by the user, 2026-12-31
+
+> Ok, close bugs in verify state.
+
+Source: chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.

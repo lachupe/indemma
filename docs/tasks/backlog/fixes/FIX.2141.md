@@ -1,7 +1,7 @@
 ---
 id: "FIX.2141"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 verification: {}
 track: "Performance track"
 landed: "345cc51b5b21 2026-12-31"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2141 --session=ID"
+user_word: {"quote": "Ok, close bugs in verify state.", "day": "2026-12-31", "source": "chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-31"
 ---
 
 # FIX.2141 — Urgent pool work can wait until a background group ends
@@ -62,3 +62,9 @@ Branch fix/2141-urgent-wake-1231 @ 9df424cfc0 (2026-12-31). Cause: the engine gi
 ## Note 2026-12-31
 
 Handed over 2026-12-31. The third race run agrees: in all three a raw group left the urgent task stuck in 120 of 156 rounds, the lanes in 0 of 312. On 9df424cfc0 itself: landing gate passed and 6 of 6 further thread smokes, side_fill_smoke included (the first version aborted there at exit, 134).
+
+## Closed by the user, 2026-12-31
+
+> Ok, close bugs in verify state.
+
+Source: chat with the Bugfixing session, 31 Dec about 20:38, after its table of open bugs. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.
