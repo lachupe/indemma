@@ -359,6 +359,31 @@ class LegendHouse(unittest.TestCase):
         self.assertFalse(sm.under_model(self.face("a", {"face": "b", "doorway": False}), {"blocker": sk.KIT, "entrance": {}}, {}))
         self.assertFalse(sm.legend_house_face(self.EDGE))         # a way laid by its pair's key: both faces, never held whole
 
+    def plot(self, row=(3.5, 5.5, 1, 1), k="a", plots=("home",), **more):
+        from bake.side_pieces import side_portals as spo
+        e = spo.one_face({**self.EDGE, "home": {"face": "b", "doorway": True}, **more}, k)
+        table = {"plots": [{"rooms": list(plots)}], "frames": {"space:town": {"rooms": {"street": list(row)}}}}
+        return sm.plot_faces([e], table)[0]
+
+    def test_the_street_face_before_a_plot_home_is_the_houses(self):
+        made = self.plot()
+        self.assertEqual(made["home"]["house"], "plot")
+        self.assertTrue(sm.legend_house_face(made))
+        self.assertTrue(sm.under_model(made, {"blocker": sk.KIT, "entrance": {}}, {}))
+
+    def test_a_home_on_no_plot_and_the_homes_own_face_keep_their_walls(self):
+        self.assertFalse(sm.legend_house_face(self.plot(plots=("other",))))
+        self.assertFalse(sm.legend_house_face(self.plot(k="b")))
+
+    def test_a_covered_way_to_a_plot_home_keeps_its_wall(self):
+        self.assertFalse(sm.legend_house_face(self.plot(discovery={"covered_a": True})))
+
+    def test_a_plot_home_that_does_not_close_the_face_whole_leaves_its_wall(self):
+        self.assertFalse(sm.legend_house_face(self.plot(row=(3, 5.5, 2, 1))))       # wider than the home
+        self.assertFalse(sm.legend_house_face(self.plot(row=(3.5, 5.5, 0.5, 1))))     # half a cell: the home's door is not at the way
+        self.assertFalse(sm.legend_house_face(self.plot(row=(4, 5.5, 1, 1))))     # off the home's cell
+        self.assertTrue(sm.legend_house_face(self.plot(row=(3.5, 5.5, 1, 0.5))))      # the depth away from the home does not count
+
 
 class ModelReach(unittest.TestCase):
     """Decision 9 (batch D4b, MAPEDIT.1144/1145, decided by Fable 2026-11-26), by spans (Fable's houses review, 2026-12-02): a building model's
