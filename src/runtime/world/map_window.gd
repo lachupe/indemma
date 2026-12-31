@@ -1540,7 +1540,8 @@ func chosen_rooms(body: String) -> Array[String]:
 		return catalogue.drawn(room) and on_drawn_storey(room, body))
 
 func on_drawn_storey(room: String, body: String) -> bool:
-	return StoreyRead.drawn_with(catalogue.layout, room, body)
+	var layout := catalogue.layout
+	return StoreyRead.drawn_with(layout, room, body) or (regime == ViewRegime.EYES and StoreyRead.raised_deck(layout, room, body))
 
 func window_rooms(around: String, reach: float) -> Array[String]:
 	var layout: MapLayout = catalogue.layout

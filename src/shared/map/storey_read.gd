@@ -53,6 +53,12 @@ static func drawn_with(layout: MapLayout, id: String, body: String) -> bool:
 		steps += 1
 	return true
 
+static func raised_deck(layout: MapLayout, id: String, body: String) -> bool:
+	if not layout.lifted.subs.has(id) or BakedRooms.look_sky(layout.catalogue(), id) != BakedRooms.OPEN:
+		return false
+	return layout.taken_by(layout.rect_of(id), layout.frame_of(id), layout.storey_of(id), [id]).any(func(under: String) -> bool:
+		return layout.ground.deck_over(under) == id and drawn_with(layout, under, body))
+
 const BELOW_SHOWN: String = "shown"
 
 static func below_shown(layout: MapLayout, frame: StringName) -> bool:

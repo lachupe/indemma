@@ -314,7 +314,8 @@ from the CC0 kits and falls back to plain shapes where a kit is missing.
 
 The window draws one storey of a frame. For a miniature, `StoreyRead.shown_storeys()` gives the storeys drawn with the body
 in it: the entrance's storey; with the body on or above it, from the entrance's up to the body's (a building cut open at
-the body's storey); on a storey under the entrance's (a cellar), that one alone, open to the sky. A space's `below`
+the body's storey); on a storey under the entrance's (a cellar), that one alone, open to the sky. Through the character's eyes a deck under
+the open sky that stands over a drawn room (`StoreyRead.raised_deck()`) is drawn with it. A space's `below`
 says more: `seen` draws its lower storeys under a see-through floor from outside (the wreck under the Shallow Gulf);
 `shown` draws, with the body inside, the storeys under it down to the lowest, so a shaft is seen down its void.
 
