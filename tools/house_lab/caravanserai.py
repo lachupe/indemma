@@ -8,17 +8,21 @@ from tools.house_lab import rough
 from tools.house_lab.rough import mixed, stretch
 from tools.house_lab.rough_houses import DEEP, SIDES, Body, Build, Hole, Roof, ring_of
 
-PEAK = 8.3
-OAK, OAK_PANEL, BACKING = "6b5138", "8a6844", "655a4c"
+OAK, BACKING = "6b5138", "655a4c"
 NEAR, MIDDLE = 0, 1
+KEY = "caravanserai"
 SMALL = {"footstone": NEAR, "tuft": NEAR, "bank": MIDDLE, "rubble": NEAR, "patch": NEAR, "board": MIDDLE, "gable": MIDDLE, "post": MIDDLE, "roofplank": NEAR}
 LEVEL = 0.02
 BANDS = 3
 SLATES = ("8d8579", "7f786d", "979083", "867c6c")
 ARCH_HALF, ARCH_SPRING, ARCH_RING, ARCH_STONES = 1.7, 1.75, 0.46, 11
 WINDOW = (0.9, 1.35, 2.25)
-FRONT_WINDOWS = (-13.1, -3.4, 3.4, 13.1)
-FRONT_DEEP, COURT_NORTH = 10.4, 6.0
+DOOR = (2.0, 2.7)
+DOORS = {"arch": 8.0, "hallway": -8.0}
+PROUD = {"arch": 0.12, "hallway": -0.14}
+PLOT, LINE, WIDE, BACK = 8.0, 7.4, 15.4, -7.4
+FRONT_DEEP, REAR_DEEP = 9.4, 5.4
+FRONT, REAR = LINE - FRONT_DEEP / 2, BACK + REAR_DEEP / 2
 SALVAGED, SOOT, SHADE = "6a6154", "3a3530", "3f372e"
 
 
@@ -28,36 +32,27 @@ class Wing:
     middle: tuple[float, float]
     along: float
     across: float
-    turned: bool
     high: float
     pitch: float
     sag: float
     stone: float
-    hidden: tuple[str, ...]
     windows: dict
     fallen: tuple[tuple[float, int, int], ...] = ()
-    ceiling: str = OAK_PANEL
 
     def reaches(self) -> tuple[float, float, float, float]:
-        half = (self.across, self.along) if self.turned else (self.along, self.across)
-        return self.middle[0] - half[0], self.middle[0] + half[0], self.middle[1] - half[1], self.middle[1] + half[1]
+        return self.middle[0] - self.along, self.middle[0] + self.along, self.middle[1] - self.across, self.middle[1] + self.across
 
 
-def wings(wide: float, deep: float) -> tuple[Wing, ...]:
-    back, half, front = deep - FRONT_DEEP, wide / 2, deep - FRONT_DEEP / 2
-    west, east = (tuple(at - s * half for at in FRONT_WINDOWS if at * s > 0) for s in (1, -1))
-    return (
-        Wing("arch", (half, front), half, FRONT_DEEP / 2, False, 4.2, 34.0, 0.3, 1.9, (), {"south": west, "east": (0.0,)}, ((-2.1, 1, 1), (4.4, 1, 2), (4.4, -1, 2))),
-        Wing("hallway", (-half, front), half, FRONT_DEEP / 2, False, 3.25, 34.0, 0.45, 1.6, ("east",), {"south": east, "west": (0.0,)}, ((-4.1, 1, 3), (2.0, -1, 2)), SHADE),
-        Wing("hall", (wide - 6.2, back - 7.0), 12.0, 6.2, True, 3.6, 33.0, 0.3, 1.7, ("south",), {"east": (-5.0, 2.0), "north": (-3.4, 3.4)}, ((-3.0, 1, 2),)),
-        Wing("antechamber", (-1.6, 0.4), 5.4, 5.6, False, 2.8, 31.0, 0.25, 1.4, ("east", "west"), {"north": (0.4,)}),
-        Wing("sleeping", (4.8 - wide, (COURT_NORTH - deep) / 2), (COURT_NORTH + deep) / 2, 4.8, True, 2.8, 33.0, 0.4, 1.3, (), {"west": (-9.0, 0.0, 9.0), "north": (0.0,)}, ((-3.0, -1, 2),)),
-    )
+WINGS = (
+    Wing("arch", (WIDE / 2, FRONT), WIDE / 2, FRONT_DEEP / 2, 4.2, 35.0, 0.3, 1.9, {"south": (-4.4, 5.2), "east": (0.0,)}, ((-2.1, 1, 1), (4.4, 1, 2), (4.4, -1, 2))),
+    Wing("hallway", (-WIDE / 2, FRONT), WIDE / 2, FRONT_DEEP / 2, 3.25, 33.0, 0.45, 1.6, {"south": (-5.2, 4.4), "west": (0.0,)}, ((-4.1, 1, 3), (2.0, -1, 2))),
+    Wing("rear", (9.4, REAR), WIDE - 9.4, REAR_DEEP / 2, 2.5, 31.0, 0.35, 1.4, {"east": (0.0,)}, ((1.2, -1, 2),)),
+)
 
 
-def holes_of(wing: Wing, doors: list[Hole]) -> dict[str, list[Hole]]:
+def holes_of(wing: Wing) -> dict[str, list[Hole]]:
     held = {side: [Hole(at, WINDOW[0], WINDOW[1], WINDOW[2], False, False) for at in wing.windows.get(side, ())] for side in SIDES}
-    held["south"] += [replace(door, at=door.at - wing.middle[0]) for door in doors]
+    held["south"] += [Hole(at - wing.middle[0], DOOR[0], 0.0, DOOR[1], True, True) for name, at in DOORS.items() if name == wing.name]
     return {side: sorted(found, key=lambda hole: hole.at) for side, found in held.items()}
 
 
@@ -66,9 +61,9 @@ def under_arch(t: float, half: float = ARCH_HALF) -> float:
 
 
 class Range:
-    def __init__(self, name: str, wing: Wing, doors: list[Hole], arch: float | None) -> None:
-        self.wing, self.arch = wing, arch
-        self.body = Body(wing.along, wing.across, wing.turned, holes_of(wing, doors))
+    def __init__(self, name: str, wing: Wing) -> None:
+        self.wing, self.arch = wing, DOORS["arch"] - wing.middle[0] if wing.name == "arch" else None
+        self.body = Body(wing.along, wing.across, False, holes_of(wing))
         self.build = Build(f"{name}/{wing.name}", self.body, high=wing.high)
         self.site, self.rng = self.build.site, self.build.site.rng
         self.roof = Roof(self.build, wing.pitch, wing.sag, eave=0.45, over=0.4, belly=0.05, swell=0.07)
@@ -82,8 +77,6 @@ class Range:
     def walls(self) -> None:
         body, build, site = self.body, self.build, self.site
         for side in SIDES:
-            if side in self.wing.hidden:
-                continue
             line = self.stone_line(side)
             head = lambda t, s=side: build.top(s, t)
             build.strip(side, "rubble", "", lambda t: -DEEP, line, 0.07, batter=0.12, step=2.0, part="plinth")
@@ -167,7 +160,7 @@ class Range:
                 gone |= {(i, band, hand) for band in range(1 if i == first else 0, BANDS if i % 2 else BANDS - 1)}
         for hand in (-1, 1):
             for a, b in itertools.pairwise(stretch(-far + 0.35, far - 0.35, 5.0)):
-                site.prism("ceiling", "wall", *[[roof.at(at, share, hand, lift) for share, lift in ((0.0, -0.2), (0.86, -0.2), (0.86, -0.28), (0.0, -0.28))] for at in (a, b)], "oak", self.wing.ceiling, layer="roof")
+                site.prism("ceiling", "wall", *[[roof.at(at, share, hand, lift) for share, lift in ((0.0, -0.2), (0.86, -0.2), (0.86, -0.28), (0.0, -0.28))] for at in (a, b)], "oak", SHADE, layer="roof")
             for i, (a, b) in enumerate(itertools.pairwise(line)):
                 for band in range(BANDS):
                     if (i, band, hand) in gone:
@@ -190,15 +183,13 @@ class Range:
                 site.tuft(spot, 0.3)
         roof.planks_over([(rng.uniform(-0.7, 0.7) * self.body.along, rng.uniform(0.35, 0.7), rng.choice((-1, 1)))])
         for side in SIDES:
-            if not self.body.wall(side)[2] and side not in self.wing.hidden:
+            if not self.body.wall(side)[2]:
                 roof.gable(side)
 
     def debris(self) -> None:
         body, site, rng = self.body, self.site, self.rng
         for at, hand, wide in self.wing.fallen:
             side = next(s for s in SIDES if body.wall(s)[2] and body.wall(s)[1] == hand)
-            if side in self.wing.hidden:
-                continue
             for _ in range(4 * wide):
                 t, out = at + rng.uniform(-0.4, 0.8 * wide + 0.4), rng.uniform(0.15, 0.6)
                 size = rng.uniform(0.2, 0.5)
@@ -215,11 +206,10 @@ class Range:
         return moved(self.site.rows, self.wing.name, self.wing.middle)
 
 
-def stack(name: str, wing: Wing) -> list[dict]:
+def stack(name: str, x: float, z: float) -> list[dict]:
     site = rough.Site(f"{name}/stack", [])
-    x, z = wing.middle[0], wing.middle[1] - wing.along - 0.35
     rings = []
-    for y, half, deep in ((-DEEP, 1.25, 0.75), (1.6, 1.2, 0.72), (2.6, 0.75, 0.55), (4.6, 0.66, 0.5), (6.5, 0.62, 0.48)):
+    for y, half, deep in ((-DEEP, 1.25, 0.75), (1.6, 1.2, 0.72), (2.6, 0.75, 0.55), (4.6, 0.7, 0.55), (7.9, 0.66, 0.5), (9.1, 0.62, 0.48)):
         slip = 0.06 * site.noise.at(y * 1.7, 50)
         rings.append([(x + slip + s * half * site.rng.uniform(0.94, 1.06), y + (0.35 if y > 6 and s > 0 else 0.0), z + d * deep) for s, d in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
     for a, b in itertools.pairwise(rings):
@@ -241,7 +231,7 @@ def tumbled(name: str, middle: tuple[float, float], half: tuple[float, float], s
 
 def fallen_beams(name: str, middle: tuple[float, float]) -> list[dict]:
     site = rough.Site(name, [])
-    for foot, head in (((-3.6, 0.1, -3.0), (-5.2, 2.7, 1.6)), ((3.2, 0.1, 2.2), (5.2, 2.5, -1.8)), ((-1.0, 0.12, 3.4), (2.6, 0.25, -2.6))):
+    for foot, head in (((-5.0, 0.1, 1.6), (-7.4, 2.6, -1.4)), ((4.6, 0.1, 1.2), (6.6, 2.3, -1.9)), ((-2.0, 0.12, 1.7), (2.4, 0.25, -1.2))):
         site.pole("beam", foot, head, 0.15, 0.12, rough.LOG_PALE, leans=False)
     return moved(site.rows, name.split("/")[-1], middle)
 
@@ -256,31 +246,49 @@ def inside(wing: Wing, x: float, z: float) -> bool:
     return west + 0.05 < x < east - 0.05 and north + 0.05 < z < south - 0.05
 
 
-def buried(row: dict, own: Wing, all_wings: tuple[Wing, ...]) -> bool:
+def buried(row: dict, own: Wing) -> bool:
     if row["layer"] == "roof":
         return False
     spots = [(row["origin"][0] + p[0], row["origin"][2] + p[2]) for p in row["points"]]
-    return any(all(inside(other, *spot) for spot in spots) for other in all_wings if other is not own)
+    return any(all(inside(other, *spot) for spot in spots) for other in WINGS if other is not own)
 
 
-def house(name: str, body: Body) -> list[dict]:
-    doors = sorted((hole for hole in body.holes["south"] if hole.door), key=lambda hole: hole.at)
-    wide, deep = (body.across, body.along) if body.turned else (body.along, body.across)
-    found = wings(wide, deep)
+def leaf(name: str, way: list[str]) -> dict:
+    x, z, (wide, high) = DOORS[name], LINE + PROUD[name], DOOR
+    return {"key": f"{name}/door/leaf", "part": "door_leaf", "shape": "box", "role": "leaf", "layer": "walls", "origin": [-x, high / 2, -z], "size": [wide, high, 0.1],
+            "yaw": 180.0, "pitch": 0.0, "material": "oak", "colour": OAK, "pivot": [wide / 2 - x, 0.0, -z], "axis": 1, "way": way}
+
+
+def walled_up(name: str, way: list[str]) -> list[dict]:
+    site = rough.Site(f"{KEY}/{name}/shut", [])
+    for i, (a, b) in enumerate(itertools.pairwise(stretch(-DOOR[0] / 2 - 0.12, DOOR[0] / 2 + 0.12, 0.34))):
+        x, z, tilt = DOORS[name] + (a + b) / 2, LINE + max(0.0, PROUD[name]) - 0.02 * (i % 2), site.rng.uniform(-0.03, 0.03)
+        site.board("board", (x - tilt, 0.0, z), (x + tilt, DOOR[1] + 0.16, z), b - a - 0.012, 0.06, (0.0, 0.0, 1.0), "plank", SALVAGED if name == "arch" else "", leans=False)
+    rows = [turned(row | {"key": f"{name}/door/shut" + (f"/{i}" if i else "")}) for i, row in enumerate(site.rows)]
+    rows[0]["way"] = way
+    return rows
+
+
+def turned(row: dict) -> dict:
+    x, y, z = row["origin"]
+    return row | {"origin": [-x, y, -z], "points": [[-a, b, -c] for a, b, c in row["points"]]}
+
+
+def pieces() -> list[dict]:
     out = []
-    for wing in found:
-        own = {"arch": doors[-1:], "hallway": doors[:-1]}.get(wing.name, [])
-        made = Range(name, wing, own, own[0].at - wing.middle[0] if wing.name == "arch" else None).rows()
-        out += [row for row in made if not buried(row, wing, found)]
-    out += stack(name, found[2])
-    north = deep - FRONT_DEEP
-    out += tumbled(f"{name}/court", (0.25 - wide, (COURT_NORTH + north) / 2), (0.25, (north - COURT_NORTH) / 2), ("west",), 1.8, 2.6)
-    out += tumbled(f"{name}/stable", (wide - 6.6, -deep + 6.6), (5.8, 6.2), SIDES, 0.4, 2.5) + fallen_beams(f"{name}/stable", (wide - 6.6, -deep + 6.6))
+    for wing in WINGS:
+        out += [row for row in Range(KEY, wing).rows() if not buried(row, wing)]
+    out += stack(KEY, 5.2, BACK + REAR_DEEP + 0.15)
+    yard = ((3.5 - WIDE) / 2, REAR)
+    out += tumbled(f"{KEY}/tumbled", yard, ((WIDE + 3.5) / 2 - 0.3, REAR_DEEP / 2), ("north", "west"), 0.5, 2.7) + fallen_beams(f"{KEY}/tumbled", yard)
     for row in out:
         level = SMALL.get(row["key"].split("/")[1])
         if level is not None and "/back" not in row["key"]:
             row["detail"] = level
-    top = max(row["origin"][1] + p[1] for row in out for p in row["points"])
-    if top > PEAK:
-        raise ValueError(f"{name}: {mixed(0, top, 1):.2f} high, over the {PEAK} a one-storey house is drawn at")
     return out
+
+
+def plan(rooms: list[str], ways: dict[str, list[str]]) -> dict:
+    return {"key": KEY, "family": "country_house", "old": True, "rooms": rooms, "leaf_kind": "plank", "door_side": "north", "door_foot": [-DOORS["arch"], 0.0, -PLOT], "lamp": False,
+            "shut": [row for name, way in ways.items() for row in walled_up(name, way)],
+            "placements": [turned(row) for row in pieces()] + [leaf(name, way) for name, way in ways.items()]}

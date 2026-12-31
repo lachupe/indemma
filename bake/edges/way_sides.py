@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.shared import edge_way, gate_tower, hand_front, walk_opening
+from bake.shared import edge_way, gate_tower, hand_front, outer_crowns, walk_opening
 from bake.room_rules import wall_kits
 from bake.inputs import folk
 from bake.edges import door_look, doorway_openings, doors, kit_face, portal_look, portals, way_opening
@@ -104,7 +104,8 @@ def front_along(e, f, length=1.0):
     front = part(portal, "hand_front")
     if str(portal.get("face", "")) != f or "along" not in front or portal.get("gated", False):
         return None
-    return hand_front.along(front["along"], length)
+    door = outer_crowns.door_along(portal.get("space"), str(e.get(f, "")), str(e.get("dir_" + f, "")))
+    return hand_front.along(float(front["along"]) + (door or 0.0), length)
 
 
 def reaches_over(rect, other, side):
@@ -510,6 +511,8 @@ def model_of(step, e, portal):
         model = str(portal.get("model", ""))
     if model:
         return "model:" + str(portal.get("space", "")), "the portal's entrance model draws leaf, cover and frame"
+    if any(outer_crowns.own_leaf(portal.get("space"), str(e.get(f, "")), str(e.get("dir_" + f, ""))) for f in FACES):
+        return "model:" + str(portal.get("space", "")), "the outer plan of the place hangs a leaf of its own on this way (outer_crowns.own_leaf())"
     if hobbit_door(step, e, portal):
         return "model:" + str(portal.get("space", "")), "the hobbit's house at this front has a round door of its own (SmialModel, FIX.1539)"
     layout = step.layout

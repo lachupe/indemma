@@ -1026,10 +1026,6 @@
 		"mm:60845": {
 			"local": {"at": [348.0, -190.0, -13.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: a fall (MMapper 60845): the unclimbable shaft over the tunnel's east end (open to the sky by the game's count): out of the way", "origin": "hand", "space": "space:dunland"}
 		},
-		"mm:6168": {
-			"by": "MAPEDIT.1611",
-			"house_model": "res://data/house_kit/plain/caravanserai-stone-old-0.0.front-0.1-0.2-1.0.front-1.1.json"
-		},
 		"mm:747": {
 			"masonry": "hewn"
 		},
@@ -1205,8 +1201,7 @@
 			"wall_kit": "finish_gapped_board"
 		},
 		"mume:10074273": {
-			"house_model": "res://data/house_kit/plain/caravanserai-stone-old-0.0.front-0.1-0.2-1.0.front-1.1.json",
-			"note": "MAPEDIT.1611 (the user, 2026-12-30: \"Caravan serai has 2 room, with 2 entrances into the main building ... Rebuild the place, from ground zero ... build the place as it MUST look, as the house kit does\"): the station is one house over 6164, 6165, 6166, 6167 and 6168 with both doors in its north wall. Undo: drop this room's house_model and note."
+			"note": "MAPEDIT.1611 (the user, 2026-12-30: \"Caravan serai has 2 room, with 2 entrances into the main building ... Rebuild the place, from ground zero\"; \"I'd also prefer to keep the house an instance and 2x1 size from the outside with two entrances\"): the caravanserai is an instance; from outside it is one ruined building of the house kit over the cells of 6164 and 6165. Undo: drop this note."
 		},
 		"mume:1007607": {
 			"local": {"at": [12.0, -38.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: An Excavated Landing 97405 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [16.0, -40.0, -1.0]},
@@ -2223,10 +2218,6 @@
 		},
 		"mume:11038634": {
 			"local": {"at": [425.0, -139.0, 2.0], "evidence": "FIX.212: On a Flet (22035) straight over 22032, the room its way down leads to, inside the city's wall: the layout's fallback had put the flets a storey up north of the Northern Wall's old cells, outside the wall where the fosse lies (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [425.0, -136.0, 2.0]}
-		},
-		"mume:11039207": {
-			"by": "MAPEDIT.1611",
-			"house_model": "res://data/house_kit/plain/caravanserai-stone-old-0.0.front-0.1-0.2-1.0.front-1.1.json"
 		},
 		"mume:11039262": {
 			"elevation": -4.6,
@@ -3693,10 +3684,6 @@
 		},
 		"mume:12360038": {
 			"position": {"at": [230.0, -62.0, 0.0], "evidence": "MAPEDIT.28 (\"117815 and its adjacent rooms\"): Thicketed Hills east of Bleak Hills (117820), reachable only through Creek Gap; undo: remove this line from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again (the user, 2026-10-11, MAPEDIT.28: \"117950 is a tower, some small, decayed tower and it should be squeezed into 117943. rooms from 117803 to 117935 should be a miniature. 117815 and its adjacent rooms, up to 117818 should be just moved where they belong on the map, without the arrow. Then everything should fit.\"; reading C, the camp, chosen by the user) (tools/place_by_hand.py, mapedit28-decaying-tower)", "origin": "hand", "was": [236.0, -52.0, 0.0]}
-		},
-		"mume:12365694": {
-			"by": "MAPEDIT.1611",
-			"house_model": "res://data/house_kit/plain/caravanserai-stone-old-0.0.front-0.1-0.2-1.0.front-1.1.json"
 		},
 		"mume:12370717": {
 			"position": {"at": [460.0, -164.0, -1.0], "evidence": "arrow census A038 (2026-10-10): the part shifted by [-4, -1, -1] into free cells [arrow:A038, move; removes 2 arrows (101290 down->109437, 109437 up->101290); undo: take the lines tagged arrow:A038 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [464.0, -163.0, 0.0]}
@@ -9200,10 +9187,6 @@
 			"elevation": null,
 			"local": {"at": [118.0, -208.5, 9.0], "evidence": "from ways reading U070 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U070 (mume:6274966 up mume:2770333): The text is plain: from Narrow Passageway the drop to the rubble in At a Nexus is about a metre, yet both maps put the passageway a whole storey above the Nexus (1.8 cells aside); the crack then climbs steeply west to Peak in the Passage. Fix: Lower Narrow Passageway from Pandora (321,-80.5,-79) to z -80, half a storey over At a Nexus (-81), keeping its place beside it; its west way up to Peak in the Passage climbs half a storey more. [from (118, -208.5) at +43.7 to (118, -208.5) at +41.4, units over the main floor; Pandora's line: pandora:mume2015:16408]", "origin": "reading", "space": "space:moria", "was": [118.0, -208.5, 9.0]},
 			"note": "from ways reading U070 (readings_ways.json, retired 2026-10-24): elevation"
-		},
-		"mume:2778917": {
-			"by": "MAPEDIT.1611",
-			"house_model": "res://data/house_kit/plain/caravanserai-stone-old-0.0.front-0.1-0.2-1.0.front-1.1.json"
 		},
 		"mume:2780190": {
 			"position": {"at": [347.25, -169.0, 0.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1281/1282 (the user, 2026-11-28: \"eastern room DROPS into the crevice\"; at At the Bottom of the Crevice 14678: \"this and southern rooms need to be squeezed into rooms 14676 space and be dropped in height. This and southen rooms are crevicve\"): the crevice's floor from MMapper's (347,-172) into the east half of A Very Deep Crevice 14676's cell (347,-169), under the ledge (its way up), dropped by HS.781; south it meets Down a Steep Slope 14679 (MAPEDIT.1283). Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "was": [347.0, -172.0, 0.0]},
@@ -16887,9 +16870,13 @@
 			"state": "rejected"
 		},
 		"space:a-musty-old-room": {
-			"display": "miniature",
-			"evidence": "MAPEDIT.90 D (the user, of A Wide Clearing 5940: \"Its one place, not two separate houses that look completely different. There are two entrances, but its the same place in two adjoint rooms\"): A Musty Old Room (6164) and A Dusty Hallway (6165), entered by an archway from 5940 and a pinedoor from A Concealed Enclosure (6161), are one derelict building (5940: \"a number of dilapidated structures that appear to be uninhabited\"; 6164: \"less ruined than the exterior of the building would indicate\"): a miniature drawn as its own rooms, one building over both cells with a door in its north wall from each room, until a model of its own is made (the Meshy list) (the user, 2026-10-23) (tools/place_by_hand.py, mapedit90)",
-			"origin": "hand"
+			"display": "instance",
+			"evidence": "MAPEDIT.90 D (the user, of A Wide Clearing 5940: \"Its one place, not two separate houses that look completely different. There are two entrances, but its the same place in two adjoint rooms\"): A Musty Old Room (6164) and A Dusty Hallway (6165), entered by an archway from 5940 and a pinedoor from A Concealed Enclosure (6161), are one derelict building (5940: \"a number of dilapidated structures that appear to be uninhabited\"; 6164: \"less ruined than the exterior of the building would indicate\"): a miniature drawn as its own rooms, one building over both cells with a door in its north wall from each room, until a model of its own is made (the Meshy list) (the user, 2026-10-23) (tools/place_by_hand.py, mapedit90); MAPEDIT.1611 (the user, 2026-12-30: \"Caravan serai has 2 room, with 2 entrances into the main building ... Rebuild the place, from ground zero\"; \"I'd also prefer to keep the house an instance and 2x1 size from the outside with two entrances\"): the six rooms of the caravanserai (6164 to 6169) are one instance; outside stands one building of the house kit (data/house_kit/outer/ruins.json), two cells wide and one deep on the cells of 6164 and 6165, with the archway door of 5940 and the pine door of 6161 in its north side. It was a miniature spread over six cells (MAPEDIT.90 D). Undo: display miniature and drop front, icon and portals. (the user, 2026-12-30 (MAPEDIT.1611, the caravanserai south of A Wide Clearing 5940)) (tools/place_by_hand.py, hand-mapedit.1611-caravanserai)",
+			"front": "mume:6986401 south",
+			"icon": "house",
+			"one_roof": true,
+			"origin": "hand",
+			"portals": {"mume:11227556 south": {"evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Caravan serai has 2 room, with 2 entrances into the main building ... Rebuild the place, from ground zero\"; \"I'd also prefer to keep the house an instance and 2x1 size from the outside with two entrances\"): the pine door of A Concealed Enclosure 6161 leads into A Dusty Hallway 6165 through the same building's second door; no model of its own (ADR 0163). Undo: drop this portal.", "icon": "house"}, "mume:6986401 south": {"at": [344.5, -83.0], "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Caravan serai has 2 room, with 2 entrances into the main building ... Rebuild the place, from ground zero\"; \"I'd also prefer to keep the house an instance and 2x1 size from the outside with two entrances\"): the archway of A Wide Clearing 5940 leads into A Musty Old Room 6164; the one building stands here, over the cells 344 and 345, -83. Undo: drop this portal.", "icon": "house", "size": [2.0, 1.0]}}
 		},
 		"space:a-narrow-tunnel": {
 			"display": "instance",

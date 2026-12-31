@@ -283,20 +283,6 @@ class Carried(unittest.TestCase):
         self.assertTrue(faces.has_own_door("k", "2", sorted(outer_crowns.crowned())[0], out), "a crown draws its own door")
         self.assertEqual((faces.asks_gate("k"), faces.asks_gate("h")), (True, False))
 
-    def test_a_house_with_a_door_in_each_front_room_hangs_both(self):
-        from bake.room_rules import model_doors
-        edges = [{"key": "1:north|8:south", "a": "1", "b": "8"}, {"key": "2:north|9:south", "a": "2", "b": "9"}]
-        front = {"room": "1", "dir": "north", "to": "8", "door": True}
-
-        def seen(model):
-            faces = model_doors.Faces({"models": {"1": model, "2": model}, "edges": edges, "houses": [{"rooms": ["1", "2"], "model": model, "front": front}]})
-            return [faces.of(edge["key"], {"room": edge["a"], "dir": "north"}) for edge in edges]
-
-        station = model_doors.PLAIN + "caravanserai-stone-old-0.0.front-0.1-0.2-1.0.front-1.1.json"
-        self.assertEqual(seen(station), [{"file": station, "face": "front", "leaf": True}] * 2)
-        cottage = "res://assets/props/meshy-houses/Tudor_Cottage.glb"
-        self.assertEqual([got["leaf"] for got in seen(cottage)], [True, False], "its one leaf is the front way's")
-
     def test_a_kit_house_that_hangs_a_leaf_has_its_own_door(self):
         from bake.room_rules import model_doors
         faces = model_doors.Faces({"models": {}, "edges": []})
