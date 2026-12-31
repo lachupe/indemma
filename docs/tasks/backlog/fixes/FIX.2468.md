@@ -68,3 +68,7 @@ Next action: gate, land after FIX.2463, then cut tests/house_walls_ratchet.json 
 ## Handover 2026-12-31
 
 Not started at that time; the state is above. Handover in <storage>/topics/raised-decks-2457/HANDOVER-1231.md.
+
+## Note 2026-12-31
+
+The 13 sides left by the joined branch are listed in tests/house_walls_ratchet.json with a reason each; new list kept_past_house excuses only a wall longer than its house (4b39e5256a on integration/cities-0101).
