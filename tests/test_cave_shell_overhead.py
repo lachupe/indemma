@@ -250,6 +250,26 @@ class Banks(unittest.TestCase):
             self.assertEqual((seen.rooms["2"].storey, round(seen.rooms["2"].floor, 6)), (0, mesh.LEVEL) if joined else (1, 0.0))
             self.assertIs(R.seen_from(p, 1), p)
 
+    def test_a_cave_room_of_the_next_storey_is_a_bank_as_a_built_one_is(self):
+        for x, y in PLACES:
+            wet, bank, behind = water_room(1, x, y), room(2, x + 1, y), room(3, x + 2, y)
+            wet.floor, bank.storey, behind.storey = 4.0, 1, 1
+            p = place([wet, bank, behind], [("2", "3")])
+            way(p, 1, "east", 2)
+            way(p, 2, "west", 1)
+            self.assertEqual(R.sights(p), {"1": ["2"], "2": ["1"]})
+            for storey, far in ((0, "2"), (1, "1")):
+                with self.subTest(at=(x, y), storey=storey):
+                    f = StoreyField(p, storey)
+                    self.assertEqual(f.place.banks, (far,))
+                    parts = mesh.build(f)
+                    self.assertEqual(len(mesh.loose_edges(f, parts)[0]), 0)
+                    drawn = {name: facing(part) for name, part in parts.items()}
+                    eye = 4.0 + 1.6 - storey * mesh.LEVEL
+                    for aside in (-1.0, 0.0, 1.0):
+                        for look, start in ((1.0, x), (-1.0, x + 1)):
+                            self.assertFalse(seen(drawn, np.array([start * 16.0, eye, aside - y * 16.0]), np.array([look, 0.0, 0.0]), 16.0), (look, aside))
+
     def test_a_level_way_joins_a_bank_for_itself_alone(self):
         for x, y in PLACES:
             high, low, bank = water_room(1, x, y), water_room(3, x + 2, y), built(2, x + 1, y)
