@@ -58,29 +58,29 @@ func make(rooms: Array, catalogue: MapCatalogue, policy: DiscoveryPolicy, own: A
 		for storey: int in own:
 			low.z = mini(low.z, storey)
 			high.z = maxi(high.z, storey)
+	var whole: Array[int] = []
+	if policy == null:
+		whole = own
+	_texture = ImageTexture.create_from_image(picture_of(cells, low, high, whole))
+	_grid = Vector4(low.x - MARGIN, low.y - MARGIN, high.x - low.x + 1 + MARGIN * 2, high.y - low.y + 1 + MARGIN * 2)
+	_storeys = Vector2(low.z, high.z - low.z + 1)
+
+static func picture_of(cells: Dictionary[Vector3i, bool], low: Vector3i, high: Vector3i, whole: Array[int] = []) -> Image:
 	var columns: int = high.x - low.x + 1 + MARGIN * 2
 	var rows: int = high.y - low.y + 1 + MARGIN * 2
-	var storeys: int = high.z - low.z + 1
-	var picture := Image.create_empty(columns, rows * storeys, false, Image.FORMAT_R8)
-	for storey: int in range(storeys):
-		if policy == null and low.z + storey in own:
-			picture.fill_rect(Rect2i(0, storey * rows, columns, rows), Color(1.0, 0.0, 0.0))
+	var picture := Image.create_empty(columns, rows * (high.z - low.z + 1), false, Image.FORMAT_R8)
+	for cell: Vector3i in cells:
+		if not cells[cell]:
 			continue
-		for row: int in range(rows):
-			for column: int in range(columns):
-				var cell := Vector3i(low.x - MARGIN + column, low.y - MARGIN + row, low.z + storey)
-				var shown: bool = bool(cells[cell]) if cells.has(cell) else beside_drawn(cells, cell)
-				picture.set_pixel(column, storey * rows + row, Color(1.0 if shown else 0.0, 0.0, 0.0))
-	_texture = ImageTexture.create_from_image(picture)
-	_grid = Vector4(low.x - MARGIN, low.y - MARGIN, columns, rows)
-	_storeys = Vector2(low.z, storeys)
-
-static func beside_drawn(cells: Dictionary[Vector3i, bool], cell: Vector3i) -> bool:
-	for dx: int in range(-1, 2):
-		for dy: int in range(-1, 2):
-			if bool(cells.get(cell + Vector3i(dx, dy, 0), false)):
-				return true
-	return false
+		for dx: int in range(-1, 2):
+			for dy: int in range(-1, 2):
+				var beside: Vector3i = cell + Vector3i(dx, dy, 0)
+				if bool(cells.get(beside, true)):
+					picture.set_pixel(beside.x - low.x + MARGIN, (beside.z - low.z) * rows + beside.y - low.y + MARGIN, Color.RED)
+	for storey: int in whole:
+		if storey >= low.z and storey <= high.z:
+			picture.fill_rect(Rect2i(0, (storey - low.z) * rows, columns, rows), Color.RED)
+	return picture
 
 func apply(material: Material) -> void:
 	var shader := material as ShaderMaterial

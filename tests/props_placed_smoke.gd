@@ -25,6 +25,7 @@ func run() -> void:
 	buildings.configure(catalogue)
 	var tried: int = 0
 	var rows_seen: int = 0
+	var turns_most: int = 0
 	for id: String in RoomSignatures.sample(catalogue):
 		if tried >= ROOMS:
 			break
@@ -54,11 +55,46 @@ func run() -> void:
 			check(str(row.get("fate", "")) == want_fate, "Room %s item %s: fate %s matches %d/%d" % [id, row["id"], row.get("fate", ""), placed, asked])
 			check(short == not str(row["why_not"]).is_empty(), "Room %s item %s: why_not is said exactly when fewer were laid than asked" % [id, row["id"]])
 			check(not str(row["why_not"]).begins_with("not laid, and build()"), "Room %s item %s: an item left out has a reason from MapProps.build()" % [id, row["id"]])
+		var whole: Array[String] = furniture_of(view)
 		view.free()
+		turns_most = maxi(turns_most, check_in_steps(catalogue, overlay, buildings, id, whole))
 	check(tried > 0 and rows_seen > 0, "The sample has rooms with props")
+	check(turns_most > 3, "A room's furniture is laid over several turns (%d at most)" % turns_most)
 	check_floating(catalogue, overlay, buildings)
 	print("PASS: props_placed rows cover every item" if not failed else "FAIL: props_placed")
 	end_test(1 if failed else 0)
+
+func check_in_steps(catalogue: MapCatalogue, overlay: MapOverlay, buildings: BuildingIndex, id: String, whole: Array[String]) -> int:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(catalogue, overlay, id, buildings)
+	RoomMaterials.dress(view, catalogue, overlay)
+	var turns: int = 1
+	var early: int = 0
+	while PropLaying.advance(view, catalogue, overlay, 0):
+		turns += 1
+		if view.get_node_or_null("Props") != null or view.laying == null:
+			early += 1
+		for child: Node in view.get_children():
+			if child is Node3D and child.name in [&"PropsLaying", &"HouseFurniture"] and (child as Node3D).visible:
+				early += 1
+	check(early == 0, "Room %s: no furniture shows before all of it is laid (%d of %d turns)" % [id, early, turns])
+	check(view.laying == null, "Room %s: nothing is left to lay after the last turn" % id)
+	check_eq(furniture_of(view), whole, "Room %s: furniture laid in turns stands as furniture laid at once" % id)
+	view.free()
+	return turns
+
+func furniture_of(view: MapRoomView) -> Array[String]:
+	var stands: Array[String] = []
+	for part: String in ["Props", "HouseFurniture"]:
+		var holder: Node3D = view.get_node_or_null(part) as Node3D
+		if holder == null:
+			continue
+		stands.append("%s %s" % [part, holder.visible])
+		for child: Node in holder.get_children():
+			var piece: Node3D = child as Node3D
+			stands.append("%s %s %s" % [child.get_class(), child.get_meta("kind", ""), piece.transform if piece != null else Transform3D.IDENTITY])
+	return stands
 
 const AT_THE_SURFACE: float = 0.01
 const RIM_OFF_MOST: float = 0.02
@@ -140,7 +176,7 @@ func check_floating_grid() -> void:
 	view.surfaced = true
 	map.layout.places.local[view.id] = Vector3i.ZERO
 	RoomArea.keep(view, ActiveArea.outdoor(Vector3.ZERO, []))
-	var grid := PropSlots.FloatingGrid.new(view, map)
+	var grid := FloatingGrid.new(view, map)
 	var radius := 0.65
 	var spec := {"place": "corner", "footprint": radius}
 	var sides: Array[Dictionary] = []

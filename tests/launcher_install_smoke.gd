@@ -43,6 +43,7 @@ func run() -> void:
 	await moves_from_the_old_delta_to_a_new_base()
 	moves_the_delta_address()
 	await guards_and_holds()
+	await waits_for_a_saving_game()
 	print("launcher_install_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
 
@@ -665,6 +666,54 @@ func refuses_older_releases() -> void:
 ## The 2026-12-01 review's mediums: an up-to-date start writes nothing (F9), a base without its manifest plays the install
 ## (F10), an unusable journal is dropped (F13), a removal is not switched with automatic off (F8), unticking
 ## "Update automatically" mid-download holds the update back (F7), no switch under a running game (F3).
+func waits_for_a_saving_game() -> void:
+	var install: String = test_path("launcher-saving-game")
+	var marks: String = test_path("launcher-saving-marks")
+	var next: String = releases.path_join("saving-two")
+	write_release(next, "r2", "", {"engine": "engine one", "code": "code one", "playdata": "playdata two"})
+	var launcher := LauncherRun.new(install, PLATFORM, false)
+	launcher.saving_dir = marks
+	launcher.installer.keys = [key, spare]
+	launcher.installer.signature_retry_s = 0.0
+	check((await launcher.installer.install(LauncherFolderSource.new(releases.path_join("r1")), null, PLATFORM, false)).ok, "r1 installs")
+
+	var game: int = await sleeper()
+	write(install.path_join(LauncherInstaller.GAME_MARK), "%d\nsleep\n" % game)
+	var results: Array[LauncherInstaller.Result] = []
+	var update: Callable = func() -> void:
+		results.append(await launcher.installer.install(LauncherFolderSource.new(next), null, PLATFORM, false))
+	var last: SavingBeat = SavingBeat.new(marks)
+	update.call()
+	await await_until(func() -> bool: return launcher.step == LauncherRun.Step.SAVING, 10.0, "the update's wait for the save")
+	check(results.is_empty() and ReleaseManifest.read(install).release == "r1", "no switch while the last game saves")
+	last.finish()
+	OS.kill(game)
+	await await_until(func() -> bool: return not results.is_empty(), 10.0, "the update after the save")
+	check(results[0].ok and ReleaseManifest.read(install).release == "r2", "then the update goes through by itself: %s"
+		% "; ".join(results[0].refused))
+
+	game = await sleeper()
+	write(install.path_join(LauncherInstaller.GAME_MARK), "%d\nsleep\n" % game)
+	last = SavingBeat.new(marks)
+	launcher.go_back()
+	check_eq(launcher.step, LauncherRun.Step.SAVING, "Go back waits for the save too")
+	last.finish()
+	OS.kill(game)
+	await await_until(func() -> bool: return not launcher.checking, 10.0, "the Go back after the save")
+	check_eq(ReleaseManifest.read(install).release, "r1", "then it goes back by itself: %s" % launcher.problem)
+
+	game = await sleeper()
+	write(install.path_join(LauncherInstaller.GAME_MARK), "%d\nsleep\n" % game)
+	await launcher.go_back()
+	check("game is running" in launcher.problem, "a game that plays on is refused at once: %s" % launcher.problem)
+	last = SavingBeat.new(marks)
+	launcher.saving_most_s = 0.3
+	await launcher.go_back()
+	check_eq(launcher.problem, LauncherRun.SAVING_LONG, "a save that does not end is named, not a game to close")
+	last.finish()
+	OS.kill(game)
+
+
 func guards_and_holds() -> void:
 	var base: String = releases.path_join("r1")
 	var install: String = test_path("launcher-mediums")

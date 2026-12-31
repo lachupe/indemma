@@ -50,7 +50,7 @@ how large is in [map-layout.md](map-layout.md); its floor and the ground under i
 | markers | the exit's marker and the grid's guide |
 | tail | the plinth, a town's fronts and props, the lamp, a cave mouth's daylight |
 | ways | ways up and down, their doors and markers |
-| props | `MapProps.build()` |
+| props | `PropLaying`, in steps |
 | finish | bridge abutments, the unstretch, a miniature's labels, the rock layer, the ceiling |
 
 Every piece is in the room's own frame (16 units across, ±8) and is drawn at the room's scale; a long or small room is
