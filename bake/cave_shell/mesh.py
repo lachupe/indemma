@@ -2407,9 +2407,6 @@ def loose_edges(f, parts, names=HOLLOW):
     pos[first] = v
     mid = (pos[loose[:, 0]] + pos[loose[:, 1]]) / 2.0
     past = ~(declared(f, mid[:, 0], -mid[:, 2]) | openings.ends(isles.of(f), isles.floor_of(f), mid[:, 0], -mid[:, 2], mid[:, 1]))
-    faces = [side for _step, side in fronts(f)]
-    if faces:
-        past &= f.near_lines(mid[:, 0], -mid[:, 2], faces) >= openings.LEAST_ROCK
     return mid[past & once], mid[past & ~once]
 
 

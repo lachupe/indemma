@@ -106,8 +106,9 @@ class Hall(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         rooms = [room(i + 1, x, y, dark=DARK) for i, (x, y) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1)))]
-        p = place(rooms, [("1", "2"), ("1", "3"), ("2", "4"), ("3", "4")])
-        for r in p.rooms.values():
+        street = [replace(room(i + 5, i, -1, owner="built"), storey=1, floor=HIGH["sill"][0]) for i in range(2)]
+        p = place(rooms + street, [("1", "2"), ("1", "3"), ("2", "4"), ("3", "4")])
+        for r in rooms:
             r.unseen = True
         row = {"rooms": ["1", "2", "3", "4"], "isles": [], "openings": [MOUTH, HIGH, BAY],
                "outline": [[x, y, 4] for x, y in LINE]}
