@@ -691,6 +691,7 @@ prop_floor_clear_smoke fast
 stretched_footprint_smoke fast
 bank_storey_smoke fast
 land_holes_smoke fast
+way_land_smoke fast
 made_for_smoke fast
 unseen_window_smoke fast
 error_ring_smoke fast

@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-31 — Past a way out of a cave the real land shows, with its slopes and its water, instead of flat squares. Loose stones and other small things in caves no longer stick in the rock (FIX.2308, FIX.2071)
+
 ## 2026-12-31 — The innkeeper of the Crown of Arnor in Fornost now shows what he looks like and wears.
 
 ## 2026-12-31 — The game's window closes at once when you quit; the saving finishes in the background, and a new start waits for it.
