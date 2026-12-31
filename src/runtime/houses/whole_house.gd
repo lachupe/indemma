@@ -170,8 +170,7 @@ static func pour(holder: Node3D, catalogue: MapCatalogue, plan: Dictionary, side
 			PieceSurfaces.dress(node, {&"house_age": HouseKitCrown.OLD})
 		PieceSurfaces.dress(node, {&"house_shade": HouseKitCrown.shade_of(str(rooms[0]))})
 		holder.add_child(node, true)
-	if not poured.panes.poses.is_empty():
-		var glass := poured.panes.node()
+	for glass: MultiMeshInstance3D in poured.panes.nodes():
 		glass.position = centre
 		glass.set_meta(SidePieces.GLASS_META, true)
 		holder.add_child(glass, true)

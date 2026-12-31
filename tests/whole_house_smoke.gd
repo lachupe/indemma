@@ -75,6 +75,7 @@ func run() -> void:
 			check_side(room, side, TypedRead.dict(finishes, room), walls)
 			check_logs(room, side, TypedRead.dict(finishes, room))
 			check_bounds(room, side, plan, walls)
+		check_views(room, plan)
 		if not TypedRead.flag(plan, BuildingIndex.UNDER):
 			check_roof(room, plan, buildings.building(buildings.key_held(room)))
 		check_poured_once(room)
@@ -195,6 +196,11 @@ func struck(faces: PackedVector3Array, at: Vector3, normal: Vector3, out: float)
 		if Geometry3D.segment_intersects_triangle(from, to, faces[k], faces[k + 1], faces[k + 2]) != null:
 			return true
 	return false
+
+func check_views(room: String, plan: Dictionary) -> void:
+	for row: Dictionary in TypedRead.arr(plan, "miniature_ground"):
+		var view := WindowLight.view_of(row)
+		check(view.is_empty() or WindowLight.VIEWS.has(view), "room %s: the view %s of a window is one the game draws" % [room, view])
 
 func check_roof(room: String, plan: Dictionary, cluster: Dictionary) -> void:
 	var roof := MapRoof.new()

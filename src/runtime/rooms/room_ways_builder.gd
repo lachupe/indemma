@@ -153,10 +153,13 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		parent.add_child(laid)
 	if not str(meshes[3]).is_empty():
 		var stair: MeshInstance3D = way_model(str(meshes[3]), direction == "up", reach, size)
-		if walled and material in ROCK_MATERIALS:
+		if walled and material in ROCK_MATERIALS and cut_from_rock(str(meshes[3])):
 			for surface: int in range(stair.mesh.get_surface_count()):
 				stair.set_surface_override_material(surface, view.wall_rock_material(stair.mesh, surface, walls))
 		parent.add_child(stair)
+
+static func cut_from_rock(piece: String) -> bool:
+	return TypedRead.text(TypedRead.dict(NatureKit.entry_of(piece), "way"), "made_of", "rock") in ROCK_MATERIALS
 
 const STONE_LIFT: float = 1.3
 

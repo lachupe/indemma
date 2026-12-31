@@ -27,11 +27,12 @@ class Look(NamedTuple):
     portholes: dict[str, tuple[float, ...]]
     posts: dict[str, tuple[float, ...]]
     stone: bool
+    view: str = ""
 
 
 ROOMS = {
     "118124": Look("mume:6762355", {"north": (-5.0, -3.0, 3.0, 5.0), "east": (2.3, 4.9), "west": (-4.9, -2.3)},
-                   {"north": (-4.0, 4.0), "south": (-3.2, 0.0, 3.2), "east": (-2.8, 0.6, 3.6), "west": (-3.6, -0.6, 2.8)}, False),
+                   {"north": (-4.0, 4.0), "south": (-3.2, 0.0, 3.2), "east": (-2.8, 0.6, 3.6), "west": (-3.6, -0.6, 2.8)}, False, "archet"),
     "118125": Look("mume:13642783", {}, {side: (-6.0, -2.0, 2.0, 6.0) for side in SIDES}, True),
 }
 
@@ -61,7 +62,6 @@ class Wall:
         self.row(key, part, "box", look, self.spot(*middle), (across[1] - across[0], up[1] - up[0], out[1] - out[0]))
 
     def hull(self, key: str, part: str, look: tuple[str, str], inner: list[tuple[float, float]], outer: list[tuple[float, float]], out: tuple[float, float]) -> None:
-        """A convex piece between its line on the room's face and its line behind, both the same way round."""
         count = len(inner)
         points = [[exact(x), exact(y), exact(out[0])] for x, y in inner] + [[exact(x), exact(y), exact(out[1])] for x, y in outer]
         faces = [list(range(count)), list(range(count, 2 * count)), *([k, (k + 1) % count, count + (k + 1) % count, count + k] for k in range(count))]
@@ -79,7 +79,7 @@ def on_square(centre: tuple[float, float], half: float, turn: float) -> tuple[fl
     return centre[0] + x * grow, centre[1] + y * grow
 
 
-def porthole(wall: Wall, name: str, along: float) -> None:
+def porthole(wall: Wall, name: str, along: float, view: str) -> None:
     centre = (along, EYE)
     turns = [math.tau * k / TURNS for k in range(TURNS + 1)]
     for k, (one, two) in enumerate(zip(turns, turns[1:], strict=False)):
@@ -89,7 +89,7 @@ def porthole(wall: Wall, name: str, along: float) -> None:
         ring(wall, f"{name}/sash-{k}", POST, centre, (one, two), (GLASS - 0.07, GLASS + 0.03), (7.74, 7.80))
     wall.box(f"{name}/bar-up", "smial_sash", POST, (along - 0.025, along + 0.025), (EYE - GLASS + 0.05, EYE + GLASS - 0.05), (7.73, 7.79))
     wall.box(f"{name}/bar-across", "smial_sash", POST, (along - GLASS + 0.05, along + GLASS - 0.05), (EYE - 0.025, EYE + 0.025), (7.735, 7.785))
-    wall.row(f"{name}/glass", "blind_glass", "box", ("glass", ""), wall.spot(along, EYE, 7.86), (2 * GLASS, 2 * GLASS, 0.08), looks_out=True)
+    wall.row(f"{name}/glass", "blind_glass", "box", ("glass", ""), wall.spot(along, EYE, 7.86), (2 * GLASS, 2 * GLASS, 0.08), view=view)
 
 
 def ring(wall: Wall, key: str, look: tuple[str, str], centre: tuple[float, float], turn: tuple[float, float], reach: tuple[float, float], out: tuple[float, float]) -> None:
@@ -98,7 +98,6 @@ def ring(wall: Wall, key: str, look: tuple[str, str], centre: tuple[float, float
 
 
 def wedge(wall: Wall, hand: float, name: str, ground: list[tuple[float, float]], up: tuple[float, float] = (0.0, TALL), part: str = "smial_wall", look: tuple[str, str] = PLASTER) -> None:
-    """An upright piece over a convex outline of (along, out)."""
     count = len(ground)
     points = [[exact(x), exact(y), exact(out)] for y in up for x, out in ground]
     faces = [list(range(count)), list(range(count, 2 * count)), *([k, (k + 1) % count, count + (k + 1) % count, count + k] for k in range(count))]
@@ -107,7 +106,6 @@ def wedge(wall: Wall, hand: float, name: str, ground: list[tuple[float, float]],
 
 
 def corner(wall: Wall, hand: float) -> None:
-    """The half of a rounded corner that hangs on this wall."""
     centre, behind = (hand * (FACE - ROUND), FACE - ROUND), (hand * BACK, BACK)
     turns = [math.pi / 2 - k * math.pi / 16 for k in range(5)]
     wedge(wall, hand, "back", [(centre[0], FACE), (centre[0], BACK), behind])
@@ -128,7 +126,6 @@ def gaps(low: float, high: float, taken: list[tuple[float, float]]) -> list[tupl
 
 
 def doorway(wall: Wall, along: float, wide: float, tall: float) -> None:
-    """A round of oak about a square doorway: the hole of the way stays whole, the wood round it makes the circle."""
     half, centre = wide / 2, (along, tall / 2)
     radius = math.hypot(half, tall / 2) + 0.02
     reach = (radius, radius + DOOR_RING[1] - DOOR_RING[0])
@@ -166,7 +163,7 @@ def side_rows(look: Look, side: str, way: tuple[float, float, float] | None) -> 
     else:
         wall.box("whole", "smial_wall", fill, ends, (0.0, TALL), (face, BACK))
     for k, at in enumerate(look.portholes.get(side, ())):
-        porthole(wall, f"porthole-{k}", at)
+        porthole(wall, f"porthole-{k}", at, look.view)
     for k, at in enumerate(look.posts.get(side, ())):
         wall.box(f"post-{k}", "smial_post", POST, (at - 0.1, at + 0.1), (0.0, TALL - 0.28), (STAND, FACE))
     wall.box("plate", "smial_post", POST, ends if not look.stone else (-STAND, STAND), (TALL - 0.28, TALL - 0.08), (STAND, FACE))

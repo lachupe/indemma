@@ -18,40 +18,47 @@ IRON, BRASS, CORK = srgb_hex("#3a3836"), srgb_hex("#a5823f"), srgb_hex("#a88760"
 GLASS, GLASS_LIP, DREGS = srgb_hex("#c3d2cf"), srgb_hex("#e2ebe8"), srgb_hex("#5e1220")
 BOTTLES = tuple(srgb_hex(tone) for tone in ("#23331f", "#2c3a24", "#3a2a1c"))
 SCARLET = srgb_hex("#a3161d")
+ROUND, HOOP = 16, 0.012
+STEPS, CLIMB, STAIR_OUT = 18, 4.6, 1.5
 Turn = Callable[[float, float, float], np.ndarray]
 
 
 def turned(mesh: WatertightMesh, place: Turn, outline: list[tuple[float, float]], sides: int, tone: Callable[[int, int], np.ndarray]) -> None:
-    """A round body about the z of `place`: `outline` holds (radius, along)."""
     rings = [[place(r * math.cos(math.tau * k / sides), r * math.sin(math.tau * k / sides), at) for k in range(sides)] for r, at in outline]
     mesh.add_loft(rings, tone)
 
 
 def cask(mesh: WatertightMesh, x: float, y: float, radius: float, length: float, lot: random.Random) -> None:
-    """A cask on its side, its head to the front (-z), a bung on top and a tap low in the head."""
     roll = lot.uniform(0.0, 0.3)
-    tones = [STAVES[lot.randrange(len(STAVES))] * lot.uniform(0.9, 1.06) for _ in range(20)]
+    tones = [STAVES[lot.randrange(len(STAVES))] * lot.uniform(0.9, 1.06) for _ in range(ROUND)]
 
     def place(u: float, v: float, w: float) -> np.ndarray:
         c, s = math.cos(roll), math.sin(roll)
         return np.array([x + c * u - s * v, y + s * u + c * v, w])
 
     half = length / 2
-    belly = [(radius * (1.0 - 0.17 * (at / half) ** 2), at) for at in np.linspace(-half, half, 9)]
-    turned(mesh, place, belly, 20, lambda _ring, k: tones[k % 20])
-    for at in (-0.86, -0.42, 0.42, 0.86):
-        low, high = at * half - 0.022, at * half + 0.022
-        line = [(radius * (1.0 - 0.17 * (spot / half) ** 2) + off, spot) for spot, off in ((low, -0.01), (low, 0.012), (high, 0.012), (high, -0.01))]
-        turned(mesh, place, line, 20, lambda _ring, _k: IRON)
+
+    def belly(at: float) -> float:
+        return radius * (1.0 - 0.17 * (at / half) ** 2)
+
+    line, iron = [(belly(-half), -half)], set()
+    for middle, step in ((-0.86, True), (-0.42, True), (0.42, False), (0.86, False)):
+        low, high = middle * half - 0.022, middle * half + 0.022
+        if step:
+            iron.add(len(line))
+            line.append((belly(low), low))
+        iron.add(len(line))
+        line += [(belly(low) + HOOP, low + 0.001), (belly(high) + HOOP, high)]
+    line.append((belly(half), half))
+    turned(mesh, place, line, ROUND, lambda ring, k: IRON if ring in iron else tones[k % ROUND])
     end = radius * 0.83
-    turned(mesh, place, [(end - 0.045, -half - 0.012), (end - 0.045, -half + 0.02)], 20, lambda _ring, k: HEAD * (0.93 + 0.07 * ((k // 2) % 2)))
+    turned(mesh, place, [(end - 0.045, -half - 0.012), (end - 0.045, -half + 0.02)], ROUND, lambda _ring, k: HEAD * (0.93 + 0.07 * ((k // 2) % 2)))
     mesh.add_box(x - 0.022, y - end * 0.62, -half - 0.11, x + 0.022, y - end * 0.62 + 0.044, -half + 0.01, BRASS)
     mesh.add_box(x - 0.012, y - end * 0.62 + 0.03, -half - 0.085, x + 0.012, y - end * 0.62 + 0.12, -half - 0.055, BRASS)
-    mesh.add_prism([(x + 0.035 * math.cos(math.tau * k / 8), 0.035 * math.sin(math.tau * k / 8)) for k in range(8)], y + radius - 0.02, y + radius + 0.03, CORK)
+    mesh.add_box(x - 0.033, y + radius - 0.02, -0.033, x + 0.033, y + radius + 0.03, 0.033, CORK)
 
 
 def cask_stack() -> WatertightMesh:
-    """Three casks on a cradle and two in the hollows over them."""
     mesh, lot = WatertightMesh(), random.Random("cherry")
     radius, length, step, foot = 0.38, 0.98, 0.82, 0.12
     for z in (-0.30, 0.30):
@@ -68,7 +75,6 @@ def cask_stack() -> WatertightMesh:
 
 
 def wine_rack() -> WatertightMesh:
-    """An oak rack of square holes with bottles lying in most of them."""
     mesh, lot = WatertightMesh(), random.Random("rack")
     wide, high, deep, cols, rows = 1.70, 1.66, 0.38, 9, 8
     post, foot = 0.07, 0.14
@@ -111,7 +117,6 @@ def glass(mesh: WatertightMesh, x: float, z: float, tall: float, used: bool) -> 
 
 
 def wine_glasses() -> WatertightMesh:
-    """Empty glasses left on a floor, more than two hobbits need."""
     mesh, lot = WatertightMesh(), random.Random("glasses")
     spots: list[tuple[float, float]] = []
     while len(spots) < 17:
@@ -124,7 +129,6 @@ def wine_glasses() -> WatertightMesh:
 
 
 def scarlet_blanket() -> WatertightMesh:
-    """A large wool blanket thrown down in folds."""
     mesh = WatertightMesh()
     cols, rows = 34, 24
     lot = random.Random("blanket")
@@ -158,11 +162,84 @@ def scarlet_blanket() -> WatertightMesh:
     return mesh
 
 
+def lozenge(mesh: WatertightMesh, middle: np.ndarray, along: np.ndarray, up: np.ndarray, out: np.ndarray, half: tuple[float, float, float], tone: np.ndarray) -> None:
+    rim = [middle + along * half[0], middle + up * half[1], middle - along * half[0], middle - up * half[1]]
+    peak, back = middle + out * half[2], middle - out * half[2]
+    mesh.add_solid([side for k in range(4) for side in ((rim[k], rim[(k + 1) % 4], peak, tone), (rim[(k + 1) % 4], rim[k], back, tone))])
+
+
+def turned_post(mesh: WatertightMesh, degrees: float, foot: float, line: list[tuple[float, float]], sides: int, tone: np.ndarray) -> None:
+    middle = spoke(degrees, 1.455, 0.0)
+
+    def place(u: float, v: float, w: float) -> np.ndarray:
+        return middle + np.array([u, foot + w, v])
+
+    turned(mesh, place, line, sides, lambda ring, _k: tone * (0.94 + 0.06 * (ring % 2)))
+
+
+def spoke(degrees: float, radius: float, y: float) -> np.ndarray:
+    at = math.radians(degrees)
+    return np.array([radius * math.sin(at), y, -radius * math.cos(at)])
+
+
+def carved_stair() -> WatertightMesh:
+    mesh, lot = WatertightMesh(), random.Random("stair")
+    turn, rise, rail = 360.0 / STEPS, CLIMB / STEPS, 0.80
+    first, last, rail_end = turn, turn * (STEPS - 2), turn * 13
+
+    def nosing(degrees: float) -> float:
+        return (degrees / turn + 1.0) * rise
+
+    newel = []
+    for k in range(19):
+        y = CLIMB * k / 18 * 0.998
+        newel.append([spoke(-20.0 * k + 30.0 * j, 0.165 if j % 2 else 0.125, y) for j in range(12)])
+    mesh.add_loft(newel, lambda _ring, j: (OAK, OAK_DARK)[(j // 2) % 2] * (1.0 if j % 2 else 0.88))
+    for i in range(STEPS):
+        low, high = i * turn - 1.6, (i + 1) * turn + 1.4
+        wide = STAIR_OUT if low < first - 2.0 or high > last + 2.0 else 1.46
+        rim = [low, *(i * turn, (i + 0.5) * turn, (i + 1) * turn), high]
+        tone, top = STAVES[lot.randrange(len(STAVES))] * lot.uniform(0.95, 1.1), (i + 1) * rise
+        rings = []
+        for y, less in ((top - 0.055, 0.7), (top - 0.03, 0.0), (top - 0.008, 0.0), (top, 0.4)):
+            ends = [low + less, *rim[1:-1], high - less * 0.5]
+            rings.append([spoke(ends[0], 0.08, y), *[spoke(d, wide - (0.006 * less if d not in rim[1:-1] else 0.0), y) for d in ends], spoke(ends[-1], 0.08, y)])
+        mesh.add_loft(rings, lambda _ring, _k, tone=tone: tone)
+        near, far = i * turn + 0.3, i * turn + 1.0
+        foot, head = max(0.004, i * rise - 0.02), top - 0.03
+        flat = [spoke(near, 0.09, 0.0), spoke(near, 1.448, 0.0), spoke(far, 1.448, 0.0), spoke(far, 0.09, 0.0)]
+        mesh.add_loft([[p + np.array([0.0, y, 0.0]) for p in flat] for y in (foot, head)], lambda _ring, _k: OAK_DARK * 1.12)
+        along = spoke(i * turn, 1.0, 0.0)
+        out = spoke(i * turn - 90.0, 1.0, 0.0)
+        for r, half in ((0.52, 0.17), (0.82, 0.10), (1.13, 0.17)):
+            lozenge(mesh, spoke(near, r, i * rise + 0.105), along, np.array([0.0, 1.0, 0.0]), out, (half, 0.062, 0.018), HEAD)
+    spans = [first + (last - first) * k / 30 for k in range(31)]
+    profile = ((1.438, -0.33), (1.485, -0.33), (1.5, -0.315), (1.5, -0.275), (1.485, -0.26), (1.485, -0.03), (1.5, -0.015), (1.5, 0.035), (1.438, 0.035), (1.438, -0.09), (1.438, -0.21))
+    mesh.add_loft([[spoke(d, min(r, 1.485) if d in (first, last) else r, nosing(d) + y) for r, y in profile] for d in spans], lambda _ring, j: HEAD if j in (2, 6, 7) else OAK)
+    for i in range(1, STEPS - 2):
+        middle = (i + 0.5) * turn
+        on = spoke(middle, 1.482, nosing(middle) - 0.145)
+        slope = spoke(middle + 90.0, 1.0, rise / math.radians(turn) / 1.48)
+        lozenge(mesh, on, slope / np.linalg.norm(slope), np.array([0.0, 1.0, 0.0]), spoke(middle, 1.0, 0.0), (0.13, 0.075, 0.017), HEAD)
+        if middle < rail_end - 5.0:
+            tall = rail + 0.01
+            line = [(0.026, 0.0), (0.026, 0.10), (0.013, 0.13), (0.027, 0.27), (0.013, 0.50), (0.022, 0.55), (0.014, 0.60), (0.018, tall)]
+            turned_post(mesh, middle, nosing(middle), line, 6, HEAD)
+    held = [first + (rail_end - first) * k / 25 for k in range(26)]
+    mesh.add_tube([spoke(d, 1.455, nosing(d) + rail) for d in held], [0.034] * 26, 6, lambda _ring, _k: OAK)
+    for degrees in (first, rail_end):
+        foot = nosing(degrees) - 0.10
+        line = [(0.043, 0.0), (0.043, 0.30), (0.026, 0.34), (0.040, 0.50), (0.026, 0.72), (0.043, 0.78), (0.043, 0.95), (0.020, 0.97), (0.040, 1.005), (0.018, 1.04)]
+        turned_post(mesh, degrees, foot, line, 8, OAK_DARK)
+    return mesh
+
+
 SPECS: tuple[tuple[str, str, str, Callable[[], WatertightMesh]], ...] = (
     ("smial_cask_stack", "cask-stack.glb", "block", cask_stack),
     ("smial_wine_rack", "wine-rack.glb", "block", wine_rack),
     ("smial_wine_glasses", "wine-glasses.glb", "block", wine_glasses),
     ("smial_scarlet_blanket", "scarlet-blanket.glb", "block", scarlet_blanket),
+    ("winding_wood_carved", "winding-carved.glb", "block", carved_stair),
 )
 
 

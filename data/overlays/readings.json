@@ -10455,6 +10455,7 @@
 			]
 		},
 		"mume:6762355": {
+			"way_models": {"down": "winding_wood_carved"},
 			"suppress": ["table", "bed", "chest", "bench", "rug", "chair", "shelf", "produce", "candle_stand"],
 			"hand": [
 				{"prop": "table", "pieces": ["bree_taphouse_round_table"], "anchor": "floor", "at": [-3.7, 3.7], "facing": 0.0, "height": 0.72, "tint": "none", "evidence": "by hand: FEAT.927, A Cosy Smial (118124): \"Quaint wooden furniture populates the room\": a low round table with its stools under the portholes. Undo: drop this line"},
@@ -10473,6 +10474,7 @@
 		},
 		"mume:13642783": {
 			"materials": {"evidence": "by hand (FEAT.927): \"The floor of the cellar is of natural stone, hewn directly into the hill itself\": one floor of hewn rock, not laid flagstones; the rest as read", "culture": "hobbit", "family": "worked", "floor": "rock", "floor_finish": "smooth", "roof": "timber", "how": {"culture": "implied", "floor": "stated", "roof": "desc"}},
+			"way_models": {"up": "winding_wood_carved"},
 			"suppress": ["barrel", "shelf", "chessboard", "chair", "pottery", "rug"],
 			"hand": [
 				{"prop": "barrel", "pieces": ["smial_cask_stack"], "anchor": "floor", "at": [-4.6, -6.74], "facing": 180.0, "height": 1.6141, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"Dozens of hooped oaken casks full of cherry wine sit here\": five casks on a cradle along the south wall. Undo: drop this line"},

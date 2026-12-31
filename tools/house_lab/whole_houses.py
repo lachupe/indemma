@@ -20,6 +20,7 @@ KIT = ROOT / "data" / "house_kit"
 OUT = KIT / "whole_houses.json"
 PLANS, OUTSIDES = KIT / "whole", KIT / "whole_outside"
 SCHEMA, OUTSIDE_SCHEMA = "whole-houses-4", "whole-outside-2"
+VIEWS = ROOT / "src" / "runtime" / "houses" / "shaders"
 CLIMBS = ("up", "down")
 STEPS = {"west": (-1, 0), "east": (1, 0), "north": (0, 1), "south": (0, -1)}
 
@@ -66,6 +67,12 @@ def ends_held(room: str, plan: dict, ends: dict) -> None:
         for x0, y0, x1, y1 in filter(None, (way_records.piece_box(way, end, frame), way_records.hole_box(end, frame))):
             if x0 < -west or x1 > east or y0 < -south or y1 > north:
                 raise NoHouse(f"{room}: the stair or climb {way} does not stand inside the walls of its house")
+
+
+def views_held(room: str, plan: dict) -> None:
+    for name in sorted({row["view"] for row in plan["miniature_ground"] if "view" in row}):
+        if not (VIEWS / f"view_{name}.gdshader").is_file():
+            raise NoHouse(f"{room} has a window on the view {name or 'without a name'}, which nobody drew")
 
 
 def touching(rooms: dict, room: str) -> tuple[str, ...]:
@@ -161,7 +168,6 @@ class Site:
             raise NoHouse(f"{room} is not one house: its ridge runs along {inside} inside, {outside} on the land")
 
     def under(self, room: str) -> dict:
-        """The walls of a room that lies in a hill: its floor and ceiling are the room's own, its outside is another model's, its stair the way's."""
         shown, kept = ways_of(self.sides, room)
         if kept:
             raise NoHouse(f"{room} has a way this drawing does not know")
@@ -173,6 +179,7 @@ class Site:
         plan = smial_rooms.plan(room, ways)
         if self.frames[frame_of(self.frames, room)]["rooms"][room][8] != "underground":
             raise NoHouse(f"{room} does not lie under the ground")
+        views_held(room, plan)
         ends_held(room, plan, self.ends.get(room, {}))
         return plan
 
