@@ -9,6 +9,7 @@ const KIND_OF: Dictionary[String, String] = {
 }
 const CONIFERS: JSON = preload("res://data/render/side_conifers.json")
 const FAMILIES: JSON = preload("res://data/props/side_families.json")
+const STAND_INS: JSON = preload("res://data/render/fence_stand_ins.json")
 const VARIANT: String = "#"
 const REGION: String = "~"
 const MODEL_TRIAL_ENV: String = "INDEMMA_SIDE_MODELS"
@@ -1332,7 +1333,8 @@ static func modelled(key: String) -> bool:
 static func model_of(key: String) -> String:
 	var models: Array = models_of(base_of(key))
 	var at: int = variant_in(key)
-	return str(models[at]) if at < models.size() else ""
+	var named: String = str(models[at]) if at < models.size() else ""
+	return str(((STAND_INS.data as Dictionary).get("stand_ins", {}) as Dictionary).get(named, named))
 
 static func model_mesh(key: String) -> Mesh:
 	return NatureMeshes.mesh(model_of(key), bool(family(base_of(key)).get("reduced", false)))

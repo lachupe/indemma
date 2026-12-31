@@ -232,6 +232,10 @@ written by `python3 tools/house_lab/miniature_levels.py` after a piece or a row 
 Bending an outside to the land keeps its levels (`Placement.drape()`). The installed pieces of a row draw at most 60,000 triangles,
 its kit houses come on top, and a kit house's door opens on free ground.
 
+A fence piece is narrower than it is tall or about square. A model of the fence family far longer than that would be pressed
+into a smear on it, so `data/render/fence_stand_ins.json` names what the client draws in its place (`SideDraw.model_of()`).
+The baked variant index does not change, and `tests/test_fence_stand_ins.py` holds every model of the family.
+
 ## Closed sides of open country
 
 A closed side under the sky is not masonry. The bake lays the land's growth or rock along a wandering line across the
