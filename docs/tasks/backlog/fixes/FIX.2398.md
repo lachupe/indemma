@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "From 2016 at the camera of FIX.2258 no black face and no pit beside the hut"}
 topic_plan: "self"
 fast_check: "picture of 2016"
 deep_check: "quick_gate --landing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/cave-mouth-land-0101"
+worktree: "mume3d-bf-2143"
+stage_note: "In work since 31 Dec evening, brief in storage/topics/bugfixing-1230/o4-mouths"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-mouth-land-0101", "started": "2026-12-31T19:46:46Z"}
 ---
 
 # FIX.2398 — Black pit at the south-west corner of the dug-in hut of 2005, seen from 2016
