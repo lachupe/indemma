@@ -1088,7 +1088,7 @@ static func keep(made: Dictionary, cache: String) -> Dictionary:
 		"vertices": made["vertices"], "rock_points": made["rock"], "ground_points": made["ground"], "make_ms": made["ms"],
 		"tiles": made["tiles"], "sea": made["meshes"]["sea"], "sea_y": made.get("sea_y", NAN),
 		"field": made.get("field", null), "land": made["meshes"]["land"], "land_key": made["land_key"],
-		"way_land": made["meshes"]["way_land"]}
+		"way_land": made["meshes"]["way_land"], "way_water": made["meshes"]["way_water"]}
 	_made[cache] = kept
 	_made_order.erase(cache)
 	_made_order.append(cache)
@@ -1143,6 +1143,17 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		DrawReach.none(beyond)
 		beyond.layers = RenderLayers.OUTSIDE_LAYER
 		body.add_child(beyond)
+	if kept["way_water"] != null:
+		var sheet := MeshInstance3D.new()
+		sheet.name = "WayWater"
+		sheet.mesh = kept["way_water"]
+		var water: ShaderMaterial = WaterShaders.reach_of(sheet)
+		water.set_shader_parameter("sea_color", GroundKinds.SEA_COLOUR)
+		water.set_shader_parameter("deep_sea_color", GroundKinds.DEEP_SEA_COLOUR)
+		sheet.material_override = water
+		DrawReach.none(sheet)
+		sheet.layers = RenderLayers.OUTSIDE_LAYER
+		body.add_child(sheet)
 	city.follow(frame, map_window.origin, _catalogue, threaded)
 	waters.take(kept, job)
 	tufts.add_cover({} if bool(job.get("frame_land", false)) else kept["cover"])

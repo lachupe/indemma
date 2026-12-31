@@ -90,9 +90,9 @@ static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land
 			land.get("floors", []), voids_of(holes, land)), reaches)
 	made["land_key"] = land_key(holes, land)
 	var ways: Array = look.get("way_land", [])
-	var way_arrays: Array = [] if ways.is_empty() else WayLand.make(ways, look["relief"], SurroundField.new(holes, look, seed), seed)
+	var way_land: Array = [[], []] if ways.is_empty() else WayLand.make(ways, look["relief"], SurroundField.new(holes, look, seed), seed)
 	made["meshes"] = {"rock": mesh_of(made["rock_arrays"]), "ground": mesh_of(made["ground_arrays"]),
-		"sea": mesh_of(made.get("sea_arrays", [])), "land": land_meshes, "way_land": mesh_of(way_arrays)}
+		"sea": mesh_of(made.get("sea_arrays", [])), "land": land_meshes, "way_land": mesh_of(way_land[0]), "way_water": WayLand.water_mesh(way_land[1])}
 	return made
 
 static func mesh_of(arrays: Array) -> ArrayMesh:
