@@ -222,3 +222,7 @@ The user, 2026-12-31, after the second pictures of Durin's Gate and the First Ha
 ## Note 2026-12-31
 
 31 Dec: took over the open work of FEAT.451, FEAT.671, FEAT.755, FIX.1407 and FIX.1937, closed as superseded. Listed in docs/plan/moria-design.md, section 'Taken over from closed Moria tickets, 31 December', with branches and first steps. This ticket must not close as if that work were done.
+
+## Note 2026-12-31
+
+Dug-room wall classification and cut-rock proposal written (paper only): storage/moria-dug-1231/proposal.md. 1,365 rooms: 877 dressed, 192 natural, 151 rough, 119 open works, 23 masonry, 3 special; 211 weak. Waits for the architect's answer on three questions.
