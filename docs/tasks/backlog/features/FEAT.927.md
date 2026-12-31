@@ -20,6 +20,7 @@ The user, 2026-12-31: "Ok, shall we do the first study and install its homes fir
 
 Three homes, each reviewed before the next: 973 A Small Hut (Lhûn), 9547 Humble Home (Beornings), 118124 Cosy Smial with its Wine Cellar 118125 (Old East Road).
 They are built the way of the one-room houses of FIX.1292: one form by the words of the room (data/house_kit/whole_forms.json), one plan inside and on the land.
+Capture rooms: 972, 973, 9546, 9547, 117736, 118124, 118125
 
 ## Acceptance
 
