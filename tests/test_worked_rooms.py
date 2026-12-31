@@ -244,6 +244,13 @@ class WorkedRooms(unittest.TestCase):
                     self.assertAlmostEqual(reach(tri, (ends[0][0], 1.0, -ends[0][1]), (0.0, 1.0, 0.0)) + 1.0,
                                            4.3 + 1.3 * float(worked_vaults.curve(3.5 / 7.5)) - 0.22, places=2)
 
+    def test_the_hollow_is_closed_behind_decorated_bays_of_any_neighbour(self):
+        work = worked_walls.DECORATED
+        for owner in OWNERS:
+            p = place([made(1, 10, 10, size=(2.0, 2.0), work=work), made(2, 12, 10, owner), made(3, 12, 11, owner), made(4, 10, 9, owner, floor=1.0)],
+                      [("1", "2"), ("1", "3")])
+            self.assertEqual([len(found) for found in mesh.loose_edges(*built(p))], [0, 0], owner)
+
     def test_a_bay_that_does_not_fit_is_left_out_whole(self):
         half = place([made(1, 10, 10, size=(0.5, 0.5), work="bays"), made(2, 10, 11)], [("1", "2")])
         ribs, amiss = [worked_walls.planned(StoreyField(half, 0))[k] for k in (1, 4)]

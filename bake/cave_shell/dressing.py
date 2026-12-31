@@ -19,6 +19,7 @@ ON_FACE = 2e-3
 WELD = 1e4
 SNAP = 3e-3
 EDGE = 0.02
+GROOVE_END = 0.06
 END_CUT = 0.35
 CLIP = 0.10
 FOOT = ((0.0, 0.12), (0.18, 0.12), (0.33, 0.0))
@@ -284,7 +285,7 @@ class Pier(NamedTuple):
                 return (np.abs(u - self.at - side) < wide / 2.0 + 1e-6) & (h > low - 1e-6) & (h < high + 1e-6)
             for off in (-wide / 2.0, EDGE - wide / 2.0, wide / 2.0 - EDGE, wide / 2.0):
                 out.append((lambda u, h, on=self.at + side + off: u - on, in_groove))
-            out += [(lambda u, h, on=on: h - on, in_groove) for on in (low, low + EDGE, high - EDGE, high)]
+            out += [(lambda u, h, on=on: h - on, in_groove) for on in (low, low + GROOVE_END, high - GROOVE_END, high)]
         return out
 
     def depth(self, u, h):
@@ -293,7 +294,7 @@ class Pier(NamedTuple):
         over = np.abs(u - self.at) - self.wide(h)
         out = np.where(over <= 0.0, out - np.maximum(over + CLIP, 0.0), (out - CLIP) * np.clip(1.0 - over / EDGE, 0.0, 1.0))
         for side, wide, deep, low, high in self.grooves:
-            share = np.minimum((wide / 2.0 - np.abs(u - self.at - side)) / EDGE, np.minimum(h - low, high - h) / EDGE)
+            share = np.minimum((wide / 2.0 - np.abs(u - self.at - side)) / EDGE, np.minimum(h - low, high - h) / GROOVE_END)
             out = out - deep * np.clip(share, 0.0, 1.0)
         return np.where(self.near(u, h), out, 0.0)
 
