@@ -298,18 +298,29 @@ class WholeHouses(unittest.TestCase):
                     sill, = [r for r in rows if r["key"].endswith(f"/{way.side}/threshold")]
                     self.assertAlmostEqual(sill["origin"][along], way.at, places=3)
                     self.assertAlmostEqual(sill["size"][0], way.width + whole_plan.JAMBS, places=3)
-                    lintel = [r for r in rows if r["key"].endswith(f"/{way.side}/door/lintel")]
-                    if lintel:
-                        self.assertAlmostEqual(lintel[0]["size"][0], way.width)
-                        self.assertAlmostEqual(lintel[0]["origin"][1] - lintel[0]["size"][1] / 2, way.height)
-                        face = (wide if along else deep) / 2 * SIDES[way.side][1]
-                        for row in rows:
-                            if row["shape"] != "box" or row["part"] == "door_leaf" or "/hall/" in row["key"]:
-                                continue
-                            bounds = checks.extents(row)
-                            if bounds[2 - along] > face or bounds[5 - along] < face or bounds[4] <= 0.05 or bounds[1] >= way.height - 0.001:
-                                continue
-                            self.assertTrue(bounds[along] >= way.at + way.width / 2 - 0.001 or bounds[along + 3] <= way.at - way.width / 2 + 0.001, row["key"])
+                    prefix = f"{drawn['rooms'][0]}/{way.side}/door/"
+                    bay = {r["key"].removeprefix(prefix): r for r in rows if r["key"].startswith(prefix)}
+                    if bay or drawn["rooms"][0] in ("16852", "120206"):
+                        self.check_compact_door(bay, rows, way, along, (wide if along else deep) / 2)
+
+    def check_compact_door(self, bay, rows, way, along, face):
+        lintel = bay["lintel"]
+        self.assertAlmostEqual(lintel["size"][0], way.width)
+        self.assertAlmostEqual(lintel["origin"][1] - lintel["size"][1] / 2, way.height)
+        ends = [checks.extents(bay["jamb-" + hand]) for hand in ("left", "right")]
+        ends.sort(key=lambda box: box[along])
+        self.assertAlmostEqual(ends[0][along + 3], way.at - way.width / 2)
+        self.assertAlmostEqual(ends[1][along], way.at + way.width / 2)
+        for row in rows:
+            if row["shape"] != "box" and row["part"] != "vale_log":
+                continue
+            if row["part"] in ("door_leaf", "strap") or "/hall/" in row["key"]:
+                continue
+            bounds = checks.extents(row)
+            near, far = sorted(bounds[axis] * SIDES[way.side][1] for axis in (2 - along, 5 - along))
+            if far <= face - whole_plan.WALL or near > face + 0.1 or bounds[4] <= 0.05 or bounds[1] >= way.height - 0.001:
+                continue
+            self.assertTrue(bounds[along] >= way.at + way.width / 2 - 0.001 or bounds[along + 3] <= way.at - way.width / 2 + 0.001, row["key"])
 
     def test_the_path_sees_both_windows_and_the_ruined_cottage_keeps_its_hinges(self):
         hut = self.outsides["space:house-11331"]["placements"]
