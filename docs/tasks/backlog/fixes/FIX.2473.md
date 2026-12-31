@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "After the bake the nine named Fornost sides show one wall and one door, and the three gardens show their fence or hedge to the street"}
+topic_plan: "self"
+fast_check: "tests/test_side_small.py"
+deep_check: "legend_home_smoke, then the landing gate"
 ---
 
 # FIX.2473 — Fornost: a home on the street line stands behind a second stone wall, and gardens show house walls to the street
