@@ -64,6 +64,7 @@ func log_line(words: String) -> void:
 func extras() -> void:
 	await create_timer(5.0).timeout
 	app.hud.set_view_mode("log", false)
+	app.console.use_log(true)
 	log_line("Kili says 'before the walk'")
 	for lap: int in 3:
 		for how: String in [MapMatch.TRACKED, MapMatch.CONFIRMED]:
