@@ -384,13 +384,16 @@ static func grade_rooms(window: MapWindow, space: StringName, storey: int) -> Ar
 		return window.grade_doors
 	return [] as Array[String]
 
-static func key_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> String:
-	return "%s%s" % [place_key(catalogue, window, space, storey), ways_in_sight(catalogue, window, space, storey)]
+static func key_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int, entered: String = "") -> String:
+	return "%s%s" % [place_key(catalogue, window, space, storey, entered), ways_in_sight(catalogue, window, space, storey, entered)]
 
-static func place_key(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> String:
+static func seen_from(window: MapWindow, entered: String) -> String:
+	return window.current if entered.is_empty() else entered
+
+static func place_key(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int, entered: String = "") -> String:
 	return "%s|%d|%d|%d|%s|%d|%d|%s|%s|%s|" % [space, storey, land_level(window, space, storey), catalogue.layout.version, window.origin,
 		DiscoveryPolicy.of(catalogue).map_revision if DiscoveryPolicy.of(catalogue).enabled else -1, catalogue.get_instance_id(),
-		body_place(catalogue.layout, space, window.current), ",".join(left_to_land(window, space).keys()),
+		body_place(catalogue.layout, space, seen_from(window, entered)), ",".join(left_to_land(window, space).keys()),
 		",".join(grade_rooms(window, space, storey))]
 
 func remember(name: String, known: Dictionary) -> void:
@@ -406,13 +409,13 @@ const AHEAD_OWNER: StringName = &"surround.ahead"
 var prepared: int = 0
 var prepared_made: int = 0
 
-func prepare(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, space: StringName, storey: int) -> bool:
+func prepare(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, space: StringName, storey: int, entered: String = "") -> bool:
 	if catalogue == null or catalogue.layout == null or space == MapLayout.WORLD or not _preparing.is_empty():
 		return false
-	var wanted: String = key_of(catalogue, window, space, storey)
+	var wanted: String = key_of(catalogue, window, space, storey, entered)
 	if wanted == key or _gathered.has(wanted):
 		return false
-	_preparing = gather_begin(catalogue, overlay, window, space, storey, wanted)
+	_preparing = gather_begin(catalogue, overlay, window, space, storey, wanted, entered)
 	return true
 
 func preparing() -> bool:
@@ -422,7 +425,7 @@ func prepare_some(until: int) -> bool:
 	if _preparing.is_empty():
 		return false
 	var state: Dictionary = _preparing
-	if key_of(state["catalogue"], state["window"], state["space"], int(state["storey"])) != str(state["key"]):
+	if key_of(state["catalogue"], state["window"], state["space"], int(state["storey"]), str(state["entered"])) != str(state["key"]):
 		_preparing = {}
 		return false
 	if not gather_some(state, until):
@@ -447,8 +450,8 @@ func _keep_made(made: Variant, cache: String) -> void:
 		prepared_made += 1
 
 static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, space: StringName, storey: int,
-		name: String) -> Dictionary:
-	var state: Dictionary = gather_state(catalogue, overlay, space, storey, window.origin, name, body_place(catalogue.layout, space, window.current),
+		name: String, entered: String = "") -> Dictionary:
+	var state: Dictionary = gather_state(catalogue, overlay, space, storey, window.origin, name, body_place(catalogue.layout, space, seen_from(window, entered)),
 		left_to_land(window, space))
 	var rooms: Array[String] = state["rooms"]
 	var doors := grade_rooms(window, space, storey).duplicate()
@@ -457,6 +460,7 @@ static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: M
 			rooms.append(id)
 	state["grade_doors"] = doors
 	state["window"] = window
+	state["entered"] = entered
 	state["land_level"] = land_level(window, space, storey)
 	return state
 
@@ -696,7 +700,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	holes.append_array(ChimneyLevels.holes_for(catalogue, space, storey, origin))
 	if holes.is_empty():
 		return {}
-	holes.append_array(way_tiles(catalogue, window, space, storey, holes, ways_in_sight(catalogue, window, space, storey)))
+	holes.append_array(way_tiles(catalogue, window, space, storey, holes, ways_in_sight(catalogue, window, space, storey, str(state["entered"]))))
 	var rock: Color = rock_of(catalogue, overlay, state["under"])
 	var look: Dictionary = {"rock": rock, "grounds": land["grounds"], "green": land["green"], "wedges": state["wedges"]}
 	var works: Dictionary = SurroundMesh.earthworks_of(catalogue, space, storey, origin)
@@ -754,13 +758,14 @@ func restore(known: Dictionary, catalogue: MapCatalogue, window: MapWindow) -> v
 	adopt(known)
 	make_known(Time.get_ticks_usec(), 0.0)
 
-static func ways_in_sight(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> Array:
+static func ways_in_sight(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int, entered: String = "") -> Array:
 	var land: FrameLandFile = FrameLandFile.of(catalogue)
 	var ways: Array = land.way_out_cells(space)
 	var layout: MapLayout = catalogue.layout
-	if ways.is_empty() or not layout.room_table.has(window.current) or layout.frame_of(window.current) != space or not SurroundMesh.shelled(land, space, storey):
+	var from: String = seen_from(window, entered)
+	if ways.is_empty() or not layout.room_table.has(from) or layout.frame_of(from) != space or not SurroundMesh.shelled(land, space, storey):
 		return ways
-	var here: Vector2 = SurroundMesh.window_rect(layout.rect_of(window.current), window.origin).get_center()
+	var here: Vector2 = SurroundMesh.window_rect(layout.rect_of(from), window.origin).get_center()
 	return ways.filter(func(way: Array) -> bool:
 		return layout.room_table.has(str(way[0])) and mouth_in_sight(here, SurroundMesh.window_rect(layout.rect_of(str(way[0])), window.origin), str(way[1])))
 

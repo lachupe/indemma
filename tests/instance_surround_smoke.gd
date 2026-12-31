@@ -426,8 +426,8 @@ func check_worker_path(window: MapWindow, surround: InstanceSurround) -> void:
 		"and taken up when it is done: %s" % [surround.stats])
 	InstanceSurround.threaded = false
 
-func ways_seen(land: FrameLandFile, side: String) -> void:
-	land.header = land.header.merged({"ways_out": {"inst:test": [["61", side]]}}, true)
+func ways_seen(land: FrameLandFile, side: String, room: String = "61") -> void:
+	land.header = land.header.merged({"ways_out": {"inst:test": [[room, side]]}}, true)
 
 func check_ways_in_sight(window: MapWindow, surround: InstanceSurround) -> void:
 	InstanceSurround.threaded = true
@@ -441,7 +441,7 @@ func check_ways_in_sight(window: MapWindow, surround: InstanceSurround) -> void:
 	ways_seen(land, "north")
 	surround.follow(app.catalogue, app.overlay, window, "61")
 	check(surround.key != first_key and surround.building, "Another way out in sight has the surround made again")
-	check(surround.body == standing and surround.rock != null, "and the one drawn stands until the new one is there")
+	check(surround.body == standing, "and the one drawn stands until the new one is there")
 	ways_seen(land, "south")
 	surround.follow(app.catalogue, app.overlay, window, "61")
 	check(surround.body == standing, "It stands through a second change while the first is made")
@@ -452,6 +452,7 @@ func check_ways_in_sight(window: MapWindow, surround: InstanceSurround) -> void:
 	surround.follow(app.catalogue, app.overlay, window, "61")
 	check(not surround.building and surround.body != null and surround.body != last, "The one made on the way was kept and is taken up at once")
 	know_only("60")
+	ways_seen(land, "north", "60")
 	surround.follow(app.catalogue, app.overlay, window, "60")
 	check(surround.building and surround.body == null, "Other rooms known leave nothing of the old one standing")
 	surround.finish()

@@ -324,7 +324,7 @@ and coarse far out, with a skirt to `SKIRT` = 3,000 units.
 - Made meshes are kept by `key_of()`, least lately used out, up to `CACHE_MOST` = 16. The cache forgets a frame's
   entry when `FrameCache` releases it.
 - `prepare()` gathers ahead in the frame's stream slice (`gather_begin/some/end()`). It covers up to
-  `SURROUND_AHEAD_MOST` = 3 instance storeys within 12 steps. The first `follow()` into the storey then takes it up
+  `SURROUND_AHEAD_MOST` = 3 instance storeys within 12 steps. Each is made as seen from the room it is entered by. The first `follow()` into the storey then takes it up
   as if it had stood there.
 
 ## Level 0 residency: the distant map and the land
