@@ -353,6 +353,16 @@ land down, so a room's floor carries it only where a room of a lower storey lies
 *Held by* `tests/test_side_kits.py`.
 *From* MAPEDIT.1567, MAPEDIT.1808.
 
+**5.26 A stream in a place is a stream, and its bank is the ground beside it.** Water rooms of a town, a wood or another place get a winding
+course with a bed, a level under the floors beside it and a drawn bank, never a full square of water (`frame_course.py`). A bridge whose words
+ask for a stream has one under its deck. The course ends rounded before dry ground; at a cliff it falls only where lower water lies in reach.
+What stands on a stream's side has its foot on the drawn bank, and past the brink of a storey's drop on the ground below, never in the air.
+Level ground that a wall or a house of a hillside needs wins over the bank, and the bank never falls onto the floor of a room below. A
+bridge's own stream in the open land that lost every point under the deck is laid again in its closed bed (`bridges_under.py`).
+*Held by* `tests/test_frame_course.py`, `tests/test_hillside.py`, `tests/test_frame_water_baked.py`, `tests/test_bridges_under.py`, and the
+checks `frame_water` and `bridge_water` in the bake.
+*From* MAPEDIT.1818, MAPEDIT.1819, MAPEDIT.1823.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,
@@ -433,7 +443,7 @@ takes the whole map.
 | `7c` | decides ground cover and the bounds of planted rows in shared cells | tile |
 | `7y` | judges the finished land and stops the bake on a fault | check |
 | `7s` | places every wall, fence, front and cliff side | side |
-| `7sy` | judges the sides and what stands on the land, and stops the bake on a fault | check |
+| `7sy` | judges the sides and what stands on the land, and stops the bake on a fault; `bridge_water` stops it where a bridge in a place has lost the stream its words ask for, and only names a bridge over a dry ravine | check |
 | `7k` | makes the cave shells and the play zones | cave |
 | `7ky` | judges the cave shells and stops the bake on a fault | check |
 | `8s` | seats every way on the finished land and fixes its heights | room |
