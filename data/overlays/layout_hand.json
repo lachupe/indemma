@@ -116,6 +116,10 @@
 			"position": {"at": [601.25, -75.0, 0.0], "evidence": "MAPEDIT.1340 (the user, 2026-12-01, at Bottom of a Chasm 112027, carried by MAPEDIT.1140): \"this room could be moved east and take a whole room space\": Crumbling Edge of a Chasm 112028 keeps the east half of its cell, under Chasm Edge 111686, its way north. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [601.0, -75.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1340 (the user, 2026-12-01, at Bottom of a Chasm 112027, carried by MAPEDIT.1140); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand"}
 		},
+		"mm:112049": {
+			"local": {"at": [604.5, -69.5, 0.0], "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": Large Cavern grown to 2 x 2 cells: its words make it about 25 m wide (FEAT.925) (the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\") (tools/place_by_hand.py, caverns-20261231)", "origin": "hand", "space": "space:dry-cave", "was": [604.0, -69.0, 0.0]},
+			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-12-30; the size its position's evidence gives (tools/place_by_hand.py, caverns-20261231)", "in": "local", "origin": "hand"}
+		},
 		"mm:112237": {
 			"position": {"at": [584.0, -70.25, 0.0], "evidence": "MAPEDIT.1085 (the user, 2026-11-18, at Looming Oaks 111455: \"this room may be place next to eastern room\"): Entrance to a Broad Valley 112237 in the south half of its cell, still meeting Undulating Forest 111453 south and Rugged Forest 111458 west. Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-emyn-nu-fuin)", "origin": "hand", "was": [584.0, -70.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1085 (the user, 2026-11-18, at Looming Oaks 111455; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-emyn-nu-fuin)", "origin": "hand"}
@@ -436,6 +440,10 @@
 		"mm:119962": {
 			"local": {"at": [114.0, -98.5, 0.0], "evidence": "FIX.2249: \"This room is easily double the size of all the other rooms combined\": three rooms of one cell, so six cells. Undo: drop this line (FIX.2249, the user's rule on up and down rooms, 2026-12-29) (tools/place_by_hand.py, stairs-fix.2249)", "origin": "hand", "space": "space:entranceway-home", "was": [114.0, -99.0, 0.0]},
 			"size": {"cells": [3.0, 2.0], "evidence": "FIX.2249; the size its position's evidence gives (tools/place_by_hand.py, stairs-fix.2249)", "in": "local", "origin": "hand"}
+		},
+		"mm:119965": {
+			"local": {"at": [55.5, -99.5, 0.0], "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": Enormous Shale Cavern grown to 2 x 2 cells: its words make it about 24 m wide (FEAT.925) (the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\") (tools/place_by_hand.py, caverns-20261231)", "origin": "hand", "space": "space:deadend-shale-tunnel", "was": [56.0, -99.0, 0.0]},
+			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-12-30; the size its position's evidence gives (tools/place_by_hand.py, caverns-20261231)", "in": "local", "origin": "hand"}
 		},
 		"mm:12": {
 			"local": {"at": [31.0, -35.0, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Cobblers Market 12 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [29.0, -38.0, -2.0]},
@@ -4139,6 +4147,10 @@
 			"elevation": 4.1,
 			"instance_grade": 0.6
 		},
+		"mume:12729619": {
+			"local": {"at": [209.5, -26.5, -1.0], "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": Central Dome grown to 2 x 2 cells: its words make it about 28 m wide (FEAT.925) (the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\") (tools/place_by_hand.py, caverns-20261231)", "origin": "hand", "space": "space:karst-doline", "was": [210.0, -26.0, -1.0]},
+			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-12-30; the size its position's evidence gives (tools/place_by_hand.py, caverns-20261231)", "in": "local", "origin": "hand"}
+		},
 		"mume:12733598": {
 			"elevation": 0.25,
 			"local": {"at": [114.875, -209.625, -6.0], "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): Exhausted Mines 37904 lowered from 1.0 with 37905: \"descending to the north and ascending to the west\" (37902 at 0, 37905 at 0.5). Its place and size are stated as they were drawn before, so the longer stairway west of it still meets it. Undo: drop this line (MAPEDIT.1538, 2026-12-26) (tools/place_by_hand.py, hand-mapedit.1538-moria-ways)", "origin": "hand", "space": "space:moria", "was": [100.0, -239.0, 0.0]},
@@ -5579,6 +5591,10 @@
 		"mume:14175351": {
 			"local": {"at": [355.0, -31.0, -5.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [362.0, -20.0, -5.0]}
 		},
+		"mume:14186878": {
+			"local": {"at": [386.5, -160.5, 0.0], "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": A Dark Cavern grown to 2 x 2 cells: its words make it about 26 m wide (FEAT.925) (the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\") (tools/place_by_hand.py, caverns-20261231)", "origin": "hand", "space": "space:the-lorien-surroundings", "was": [387.0, -161.0, 0.0]},
+			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-12-30; the size its position's evidence gives (tools/place_by_hand.py, caverns-20261231)", "in": "local", "origin": "hand"}
+		},
 		"mume:14200787": {
 			"local": {"at": [209.5, -192.25, -1.0], "evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Set the player and group four metres off the end of the pier, in line with its centre. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -200.0, 0.0]},
 			"place": {"spot:player": {"at": [0.0, 0.0]}},
@@ -6229,6 +6245,10 @@
 			"elevation": 2.999,
 			"local": {"at": [129.0, -216.0, -5.0], "evidence": "from ways reading S48 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S48 (flat today): \"ascends evenly toward the east and descends\" (stated: up gentle, mume:7188440 east mume:10378624) [from (129, -216) at -23.0 to (129, -216) at -20.0, units over the main floor; Pandora's line: pandora:mume2015:19444]", "origin": "reading", "space": "space:moria", "was": [129.0, -216.0, -5.0]},
 			"note": "from ways reading S48 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:14752090": {
+			"local": {"at": [290.0, -185.5, 0.0], "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": Large Cavern grown to 1 x 2 cells: its words make it about 24 m wide (FEAT.925) (the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\") (tools/place_by_hand.py, caverns-20261231)", "origin": "hand", "space": "space:watery-chamber", "was": [290.0, -185.0, 0.0]},
+			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-12-30; the size its position's evidence gives (tools/place_by_hand.py, caverns-20261231)", "in": "local", "origin": "hand"}
 		},
 		"mume:14754001": {
 			"elevation": 0.0,
@@ -8832,6 +8852,9 @@
 			"local": {"at": [381.125, -147.5, 0.0], "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26: \"start work on other orcish places too\"): A Low Tunnel (15286), its words: \"The tunnel ceiling beams are so low\", \"in the opposite direction it seems to become even lower and narrower\". today x 380.5 y -148.5 1x2 storey 0 floor 0; after x 380.75 y -148.5 0.75x2 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [381.0, -148.0, 0.0]},
 			"size": {"cells": [0.75, 2.0], "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
 		},
+		"mume:2052927": {
+			"local": {"at": [385.0, -162.0, 0.0], "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": moved out of the way of 16430, its direction from every room kept (the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\") (tools/place_by_hand.py, caverns-20261231)", "origin": "hand", "space": "space:the-lorien-surroundings", "was": [386.0, -162.0, 0.0]}
+		},
 		"mume:2063899": {
 			"dressed": true,
 			"local": {"at": [382.0, -132.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [381.0, -132.0, 0.0]},
@@ -9207,6 +9230,9 @@
 			"wall_kit": "bree_board",
 			"wall_kits_by_side": {"north": "bree_stone_blind"}
 		},
+		"mume:2497801": {
+			"local": {"at": [208.0, -27.0, -1.0], "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": moved out of the way of 116772, its direction from every room kept (the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\") (tools/place_by_hand.py, caverns-20261231)", "origin": "hand", "space": "space:karst-doline", "was": [209.0, -26.0, -1.0]}
+		},
 		"mume:2499087": {
 			"local": {"at": [388.0, -32.0, -2.0], "evidence": "20660 Small Rapids in the River Bruinen: 390.5, -32.5, 1x1 -> 387.5, -32.5, 1x1 (cells x, y south-west corner, width x depth). The Small Rapids west of the bridge water. \"To the east the river is calmer, and is crossed in a single span by a slender bridge\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 6, Bridge over its water)) (tools/place_by_hand.py, rivendell-plan-6-bridge-over-its-water)", "origin": "hand", "space": "space:rivendell-2", "was": [395.0, -32.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "20660 Small Rapids in the River Bruinen; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-6-bridge-over-its-water)", "in": "local", "origin": "hand"}
@@ -9546,6 +9572,10 @@
 			"local": {"at": [34.0, -36.5, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Uzbadul 28 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [32.0, -39.0, -2.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
+		"mume:293247": {
+			"local": {"at": [56.5, -88.5, -1.0], "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": Broad Cave grown to 2 x 2 cells: its words make it about 32 m wide (FEAT.925) (the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\") (tools/place_by_hand.py, caverns-20261231)", "origin": "hand", "space": "space:broad-cave", "was": [57.0, -89.0, -1.0]},
+			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-12-30; the size its position's evidence gives (tools/place_by_hand.py, caverns-20261231)", "in": "local", "origin": "hand"}
+		},
 		"mume:2943712": {
 			"position": {"at": [456.75, -47, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Snowy Peak of the Mountain (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35)", "origin": "hand", "was": [462.0, -46.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit35)", "origin": "hand"}
@@ -9714,6 +9744,9 @@
 		},
 		"mume:305372": {
 			"elevation": 1.6
+		},
+		"mume:306017": {
+			"local": {"at": [208.0, -28.0, -1.0], "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": moved out of the way of 116772, its direction from every room kept (the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\") (tools/place_by_hand.py, caverns-20261231)", "origin": "hand", "space": "space:karst-doline", "was": [209.0, -27.0, -1.0]}
 		},
 		"mume:3061762": {
 			"local": {"at": [215.0, -197.125, 0.0], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Keep the south wall straight and free four metres north for the white house. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -198.0, 0.0]},
@@ -10593,6 +10626,9 @@
 			"elevation": -1.6,
 			"local": {"at": [448.3125, -38.375, 0.0], "evidence": "FEAT.776 room scale: its words: \"making further travel in that direction impossible for any beast larger than a rat\". today x 448 y -39 1x1.25 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [448.0, -39.0, -1.0]},
 			"size": {"cells": [0.625, 1.25], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
+		},
+		"mume:3858642": {
+			"local": {"at": [209.0, -28.0, -1.0], "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": moved out of the way of 116772, its direction from every room kept (the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\") (tools/place_by_hand.py, caverns-20261231)", "origin": "hand", "space": "space:karst-doline", "was": [210.0, -27.0, -1.0]}
 		},
 		"mume:3859398": {
 			"position": {"at": [450, -50.25, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail through the Mountains (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36)", "origin": "hand", "was": [449.0, -52.0, 0.0]},
@@ -12754,6 +12790,10 @@
 			"local": {"at": [449.875, -36.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"This is a small chamber created by a rockslide\". today x 449.5 y -36.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [449.0, -37.0, -1.0]},
 			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
 		},
+		"mume:6058954": {
+			"local": {"at": [102.5, -56.5, 0.0], "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": Rich Mine grown to 2 x 2 cells: its words make it about 28 m wide (FEAT.925) (the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\") (tools/place_by_hand.py, caverns-20261231)", "origin": "hand", "space": "space:old-mine-tunnel", "was": [102.0, -57.0, 0.0]},
+			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-12-30; the size its position's evidence gives (tools/place_by_hand.py, caverns-20261231)", "in": "local", "origin": "hand"}
+		},
 		"mume:6062549": {
 			"elevation": 0.0,
 			"local": {"at": [439.0, -68.0, 0.0], "evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot (the user, 2026-10-17 (the walk of the height-field re-bake after going up from 8186)) (tools/place_by_hand.py, mapedit50-steep-slope)", "origin": "hand", "space": "space:a-steep-slope", "was": [439.0, -68.0, 0.0]},
@@ -13005,6 +13045,10 @@
 		},
 		"mume:6316589": {
 			"local": {"at": [365.0, -130.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [366.0, -130.0, -1.0]}
+		},
+		"mume:6317953": {
+			"local": {"at": [356.5, -163.5, 0.0], "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": A Deep Cavern grown to 2 x 2 cells: its words make it about 25 m wide (FEAT.925) (the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\") (tools/place_by_hand.py, caverns-20261231)", "origin": "hand", "space": "space:an-underground-beach", "was": [357.0, -164.0, 0.0]},
+			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-12-30; the size its position's evidence gives (tools/place_by_hand.py, caverns-20261231)", "in": "local", "origin": "hand"}
 		},
 		"mume:631825": {
 			"position": {"at": [454.0, -44.75, 0.0], "evidence": "MAPEDIT.1309/1312 (the user, 2026-11-28: the stream \"squeezed in the space freed previously\"): Mountain Stream 8554 (\"The river makes a sharp bend to the south here\") from (456,-38) into the north half of the cell On a Cliff 8550 left (454,-45) (MAPEDIT.1308), west of 8553. Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json) (the user, 2026-11-28 (MAPEDIT.1303-1312, the mountain rooms and river valley north-west of the Crack)) (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand", "was": [456.0, -38.0, 0.0]},
@@ -14396,6 +14440,10 @@
 		"mume:7710612": {
 			"position": {"at": [304.0, -178.0, -1.0], "evidence": "arrow census A031 (2026-10-10): the part shifted by [1, 4, -1] into free cells [arrow:A031, move; removes 2 arrows (12635 down->12825, 12825 up->12635); undo: take the lines tagged arrow:A031 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [303.0, -182.0, 0.0]}
 		},
+		"mume:7718245": {
+			"local": {"at": [495.0, -187.5, 0.0], "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": Vast Basalt Cavern grown to 1 x 2 cells into the free rock beside it: its words make it about 25 m wide (FEAT.925) (the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\") (tools/place_by_hand.py, caverns-20261231)", "origin": "hand", "space": "space:dol-guldur", "was": [495.0, -187.0, 0.0]},
+			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-12-30; the size its position's evidence gives (tools/place_by_hand.py, caverns-20261231)", "in": "local", "origin": "hand"}
+		},
 		"mume:7722841": {
 			"wall_kit": "bree_house",
 			"elevation": 4.5,
@@ -15290,6 +15338,9 @@
 			"elevation": 0.0,
 			"local": {"at": [356.0, -190.0, -9.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: In the Crack (MMapper 60212): south of it: the foot of the crack (its head is the tunnel's, a level up: a cut)", "origin": "hand", "space": "space:dunland"}
 		},
+		"mume:8585493": {
+			"local": {"at": [385.0, -161.0, 0.0], "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": moved out of the way of 16430, its direction from every room kept (the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\") (tools/place_by_hand.py, caverns-20261231)", "origin": "hand", "space": "space:the-lorien-surroundings", "was": [386.0, -161.0, 0.0]}
+		},
 		"mume:8594528": {
 			"position": {"at": [88.0, -66.0, -1.0], "evidence": "MAPEDIT.230 (the user, 2026-11-15, acceptance: \"BELOW the bridge should be a ravine, a crevice, opening which then joins the 113776, which can then actually also take more space (be below the bridge)\"): In a Ravine 113776 a whole cell a storey under the rope bridge, in 113156's cell (88,-66) at z -1, straight below Barren Hills 113142 to its north (its one exit); was arrow census A050 (2026-10-10), squashed into the north half of 113156's cell at z 0. [arrow:A050; undo: take the lines tagged arrow:A050 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]", "origin": "hand", "was": [85.0, -66.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.230 (the user, 2026-11-15, acceptance; the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
@@ -15480,6 +15531,10 @@
 		},
 		"mume:8743749": {
 			"position": {"afloat": true, "at": [454.0, -173.0, 0.0], "evidence": "FIX.113: Ferry in the Anduin (111275) stood in the cell of Anduin River (98125), between its banks, Light Forest on the Riverbank (98121) west and Forest of Oaks (98049) east, the ways it has, and afloat (`afloat`): the river stays in its cell under the ferry as a river under a hand's bridge over its own cell (LayoutLand.rivers_under(), between Deep Bend in the River Anduin 98025 north and Anduin River Bend 98123 south), but at its own level, and the ferry's deck lies on its water (LayoutLand.afloat_by_hand(), MapLayout.AFLOAT_DECK), the banks at theirs: a vessel, not a bridge. MMapper drew it three cells south (454,-176), on land (a patch of reeds), and both its ways jumped. Undo: drop this line (tools/place_by_hand/anduin_ferry.json) (mume-da/night-waters, 2026-10-15 (FIX.113: decided without asking, the user's word of 2026-10-15)) (tools/place_by_hand.py, anduin-ferry)", "origin": "hand", "was": [454.0, -176.0, 0.0]}
+		},
+		"mume:874560": {
+			"local": {"at": [533.5, -73.5, 0.0], "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": Shady, Rocky Cavern grown to 2 x 2 cells: its words make it about 28 m wide (FEAT.925) (the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\") (tools/place_by_hand.py, caverns-20261231)", "origin": "hand", "space": "space:shady-rocky-cavern", "was": [533.0, -74.0, 0.0]},
+			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-12-30; the size its position's evidence gives (tools/place_by_hand.py, caverns-20261231)", "in": "local", "origin": "hand"}
 		},
 		"mume:8746858": {
 			"dressed": true,
@@ -15966,6 +16021,10 @@
 			"local": {"at": [220.5, -6.0, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Narrow Alley (3918), one cell between the Western End of Market Square (3919, 220,-7) and Arnor Square (3894, 221,-5), standing across the line between their columns so that it meets both; no longer a long alley over 220..221,-6..-3 (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [220.0, -6.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04; the size its position's evidence gives (tools/place_by_hand.py, fornost)", "in": "local", "origin": "hand"}
 		},
+		"mume:9192676": {
+			"local": {"at": [358.0, -104.5, -1.0], "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": Abandoned Mine Workings grown to 1 x 2 cells into the free rock beside it: its words make it about 25 m wide (FEAT.925) (the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\") (tools/place_by_hand.py, caverns-20261231)", "origin": "hand", "space": "space:abandoned-mine-workings", "was": [358.0, -104.0, -1.0]},
+			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-12-30; the size its position's evidence gives (tools/place_by_hand.py, caverns-20261231)", "in": "local", "origin": "hand"}
+		},
 		"mume:9202282": {
 			"position": {"at": [579.0, -86.0, 0.0], "evidence": "MAPEDIT.1084 (as above): 111775 two cells north (579,-86). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [579.0, -88.0, 0.0]}
 		},
@@ -16102,6 +16161,10 @@
 			"position": {"at": [207.0, -94.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [185.0, -123.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
+		"mume:9303652": {
+			"local": {"at": [379.0, -156.0, 0.0], "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": A Great Cavern grown to 3 x 3 cells: its words make it about 60 m wide (FEAT.925) (the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\") (tools/place_by_hand.py, caverns-20261231)", "origin": "hand", "space": "space:a-murky-tunnel", "was": [380.0, -157.0, 0.0]},
+			"size": {"cells": [3.0, 3.0], "evidence": "the user, 2026-12-30; the size its position's evidence gives (tools/place_by_hand.py, caverns-20261231)", "in": "local", "origin": "hand"}
+		},
 		"mume:93037": {
 			"local": {"at": [215.5625, -190.0, 0.0], "evidence": "MAPEDIT.1803 (the user, 2026-12-30): “Same as well about the 11528, 11527, we could give more room to the internal inn rooms.” Keep ten metres for the passage and its hidden street door. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-tower)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -191.0, 0.0]},
 			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1803 (the user, 2026-12-30); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261230-tharbad-tower)", "in": "local", "origin": "hand"}
@@ -16114,6 +16177,10 @@
 		},
 		"mume:9308660": {
 			"wall_kit": "old_stone_blind"
+		},
+		"mume:9315195": {
+			"local": {"at": [514.5, -160.5, 0.0], "evidence": "the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\": Underground Shore grown to 2 x 2 cells: its words make it about 30 m wide (FEAT.925) (the user, 2026-12-30: \"One general remark about caves I think they are too small. Too narrow. Most of the time.\"; 2026-12-31: \"prepare a plan to make caverns bigger\", \"Start building\") (tools/place_by_hand.py, caverns-20261231)", "origin": "hand", "space": "space:narrow-crack", "was": [514.0, -160.0, 0.0]},
+			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-12-30; the size its position's evidence gives (tools/place_by_hand.py, caverns-20261231)", "in": "local", "origin": "hand"}
 		},
 		"mume:933179": {
 			"position": {"at": [209.0, -94.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [187.0, -123.0, 0.0]},
