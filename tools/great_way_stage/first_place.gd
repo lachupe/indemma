@@ -51,7 +51,7 @@ class Work extends _Carving.Carver:
 		hall = TypedRead.num(bounds, "floor")
 		materials = looks()
 		light = tone
-		_Stones.hang_lamp(materials["pale"], ground(carrier.x))
+		_Stones.hang_lamp(materials, Vector3(carrier.x, ground(carrier.x), -carrier.y))
 
 	func apart(name: String, make: Callable) -> void:
 		var whole := root

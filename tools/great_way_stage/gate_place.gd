@@ -65,7 +65,7 @@ class Work extends RefCounted:
 			pool_east.y = maxf(pool_east.y, minf(widest, pool_east.y - moved))
 			pool_at = carrier.x
 			pool_north = carrier.y
-		_Stones.hang_lamp(carver.materials["pale"], ground(pool_at))
+		_Stones.hang_lamp(carver.materials, Vector3(pool_at, ground(pool_at), -pool_north))
 
 	func aside(name: String) -> _Carving.Carver:
 		var place := Node3D.new()

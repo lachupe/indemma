@@ -20,7 +20,7 @@
   "polish": {"body":{"rough":0.55,"shine":0.3},"dark":{"rough":0.5,"shine":0.35}},
   "age": {
     "lanes": [[-7.0,0,56.0,0,1.5],[32.0,0,32.0,20.0,1.0]],
-    "worn":0.5,"base":0.92,"heap":0.28,"drift":3.5,"patchy":0.35,"broken":0.8,"pocket":0.9,"joint_dust":6.5,"spill":[0.3,0.255,0.195],"stain":0.75,"nose_dust":0.8,"settle":0.6,"ledge":13.5,"bounce":[0.3,0.255,0.195],"lean":0.5,"wander":[0.22,2.2],
+    "worn":0.5,"base":0.92,"heap":0.28,"drift":3.5,"patchy":0.35,"broken":0.8,"pocket":0.9,"joint_dust":6.5,"spill":[0.3,0.255,0.195],"stain":0.75,"nose_dust":0.8,"settle":0.95,"ledge":13.5,"bounce":[0.45,0.33,0.22],"lean":0.5,"wander":[0.22,2.2],
     "dust_colour":[0.15,0.155,0.165],"film":[0.65,0.79,1.0]
   },
   "stops": [

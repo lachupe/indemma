@@ -17,7 +17,7 @@ void fragment() {
 	float tone = min(max(COLOR.r, max(COLOR.g, COLOR.b)), 1.0);
 	vec3 bare = texture(skin, UV).rgb * texture(stone, UV2 / metres).rgb * tint * COLOR.rgb * film * (1.0 - stain_at(place, out_of));
 	ALBEDO = mix(bare, dust_on(place) * tone, lies);
-	EMISSION = ALBEDO * spill;
+	EMISSION = ALBEDO * returned(place, out_of, spill);
 	ROUGHNESS = mix(rough, 0.95, lies);
 	SPECULAR = mix(shine, 0.1, lies) * tone;
 	NORMAL_MAP = texture(bumps, UV).rgb;

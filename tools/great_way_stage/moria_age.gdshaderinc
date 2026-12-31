@@ -17,7 +17,8 @@ uniform float pocket = 0.0;
 uniform vec3 spill = vec3(0.0);
 uniform vec3 bounce = vec3(0.0);
 uniform float lean = 0.0;
-uniform float lamp_high = 1000000.0;
+uniform vec3 lamp = vec3(1000000.0);
+uniform float close_by = 2.0;
 uniform vec2 climb = vec2(0.0);
 uniform float settle = 0.0;
 uniform float ledge = 0.0;
@@ -80,6 +81,15 @@ float step_edge(float x) {
 	return 0.0;
 }
 
+float beside_wall(vec2 p) {
+	return step(min(min(p.x - room.x, room.y - p.x), room.z - abs(p.y)), 1.2);
+}
+
+vec3 returned(vec3 place, vec3 out_of, vec3 share) {
+	float turned = 1.0 - max(dot(out_of, normalize(lamp - place)), 0.0);
+	return share * (1.0 + close_by * turned * (1.0 - smoothstep(3.0, 12.0, distance(place, lamp))));
+}
+
 float on_climb(float x) {
 	return step(climb.x, x) * step(x, climb.y);
 }
@@ -104,7 +114,7 @@ float stain_at(vec3 place, vec3 facing) {
 	float along = abs(facing.x) > 0.5 ? place.z : place.x;
 	float runs = smoothstep(0.35, 0.75, age_noise(vec2(along * 0.9, place.y * 0.12)));
 	float clouds = smoothstep(0.4, 0.7, age_noise(vec2(along, place.y) * 0.3));
-	float below = step(place.y, ledge) * (1.0 - smoothstep(0.0, 7.0, ledge - place.y));
+	float below = beside_wall(place.xz) * step(place.y, ledge) * (1.0 - smoothstep(0.0, 7.0, ledge - place.y));
 	float drips = below * smoothstep(0.42, 0.7, age_noise(vec2(along * 2.3 + 7.0, place.y * 0.2)));
 	return min((runs * 0.6 + clouds * 0.4 + drips * 0.6) * stain, 0.85) * (1.0 - step(0.5, abs(facing.y)));
 }

@@ -67,8 +67,11 @@ static func loose_spread(held: Dictionary, found: Dictionary[String, Variant]) -
 	return lit
 
 
-static func hang_lamp(stairs: Material, floor_at: float) -> void:
-	(stairs as ShaderMaterial).set_shader_parameter("lamp_high", floor_at + LAMP_HIGH)
+static func hang_lamp(looks: Dictionary[String, Material], under: Vector3) -> void:
+	for role: String in looks:
+		var aged_stone := looks[role] as ShaderMaterial
+		if aged_stone != null:
+			aged_stone.set_shader_parameter("lamp", under + Vector3.UP * LAMP_HIGH)
 
 
 static func stair_spread(held: Dictionary, found: Dictionary[String, Variant], from: float, to: float) -> Dictionary[String, Variant]:
