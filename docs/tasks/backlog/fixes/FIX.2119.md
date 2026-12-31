@@ -12,10 +12,9 @@ topic_plan: "self"
 fast_check: "test_side_compose.py, red first"
 deep_check: "landing gate and the list of changed rooms with their words"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/words-bake-1231"
 worktree: "mume3d-bf-words"
-stage_note: "W5: cause and rule, red first, no bake"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-words", "branch": "fix/words-bake-1231", "started": "2026-12-30T23:22:47Z"}
 ---
 
