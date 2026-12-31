@@ -92,3 +92,7 @@ The user, 2026-12-30: 'My original question and original will came from the hund
 ## Note 2026-12-31
 
 The user, 31 Dec: "Make old an exception. Only in the allowed places. Where they stand right now, and run the list of exceptions to zero". Built on fix/1292-old-kit-exceptions-1231: a list of the places that may still draw old roofs, room-side panels or cut-rock walls; anything else asking for them is an error and stops the release; the list may only shrink; a house with a plan has no old version behind it.
+
+## Decision 2026-12-31 landing
+
+Asked whether the 41 one-room houses can go into the game now, with the failing elven roof test put off until the next planned bake, the user answered: "Yes".
