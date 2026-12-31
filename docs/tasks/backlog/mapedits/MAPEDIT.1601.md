@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1601"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit and map fixes"
+owner: "unassigned"
 request_id: "c4d4a505e63ff5241fa4b5e05a96bc5a"
 requested_at: "2026-12-29T00:01:10Z"
 reporter: "86c4c606"
@@ -13,13 +13,12 @@ verification: {"visual": "From 5104 the way 5103 north shows an opening at the p
 topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
-review: {"reviewer": "independent reviewer a00b6b6eda2bc6284", "model": "opus", "day": "2026-12-31", "sha": "e1cae20e2b10", "verdict": "land", "check": ["cave_cap_ways_smoke"], "remaining": "none in code; two more smokes once the bake branch is on main", "source": "<storage>/topics/mapedits-1231/REVIEW-1601.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-404938212f80", "Mapedit and map fixes", "Ten map edits 1227"]
-stage: "handed-over"
-branch: "mapedit/1601-cave-way-1231@e25c8aff4f35e96b07f4be4cd32fdd0b8a1db769"
-worktree: "mume3d-me-hedge"
-stage_note: "ready for coordinator"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-hedge", "branch": "mapedit/1601-cave-way-1231@e25c8aff4f35e96b07f4be4cd32fdd0b8a1db769", "started": "2026-12-31T11:04:25Z"}
+landed: "e1cae20e2b10 2026-12-31"
+landed_work: "e25c8aff4f35"
+review: {"reviewer": "independent reviewer a00b6b6eda2bc6284", "model": "opus", "day": "2026-12-31", "sha": "e1cae20e2b10", "verdict": "land", "check": ["cave_cap_ways_smoke"], "remaining": "none in code; two more smokes once the bake branch is on main", "source": "<storage>/topics/mapedits-1231/REVIEW-1601.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "e1cae20e2b10 2026-12-31"}
+stage: "shots"
+stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none in code; two more smokes once the bake branch is on main; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1601 — E N has no entrance from this distance
