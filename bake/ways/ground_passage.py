@@ -46,7 +46,10 @@ def passage(ways, way, kind, text):
         reach = max(reach, run)
         low = v.v3(high[0] + away[0] * reach, low[1], high[2] + away[1] * reach)
     result = ground_between.between(laid, low if low_id == lo else high, high if low_id == lo else low, False, "", False, True)
-    ground_between.as_piece(result, "path" if kind == "slope" else "steps", "side passage")
+    if kind == "water":
+        ground_between.as_piece(result, "arrow", "water")
+    else:
+        ground_between.as_piece(result, "path" if kind == "slope" else "steps", "side passage")
     result["branch"] = "side passage"
     result["lo"] = lo
     result["hi"] = hi

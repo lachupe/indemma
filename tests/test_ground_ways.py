@@ -833,6 +833,51 @@ class FloorStep(unittest.TestCase):
         with mock.patch.object(ground_passage, "passage_open", return_value=0.5):
             self.closed()
 
+    def test_a_swim_keeps_the_open_passage_and_both_routes_without_drawing_a_flight(self):
+        for top, storeys in (("WATER", (0, -1)), ("UNDERWATER", (0, -1)), ("UNDERWATER", (0, 0))):
+            with self.subTest(top=top, storeys=storeys):
+                ways = cave_ways(storeys=storeys)
+                for rid, terrain in (("1", top), ("2", "UNDERWATER")):
+                    ways.w.catalogue.rooms[rid]["fields"]["terrain"] = [terrain]
+                ends = {rid: ways.records(rid) for rid in ("1", "2")}
+                doc = {"ends": ends}
+                passages = way_records.shell_passages(doc, ends, set())
+                self.assertEqual(len(passages), 1 if storeys[0] == storeys[1] else 2)
+                self.assertEqual(way_records.shell_passages(doc, ends, {("1", "down"), ("2", "up")}), [])
+                for rid, direction, far in (("1", "down", "2"), ("2", "up", "1")):
+                    end = ends[rid][direction]
+                    self.assertEqual(end["far"], far)
+                    anchor = way_records.native(end["place"])
+                    self.assertEqual((end["way"], anchor["way_kind"]), ("water", "water"))
+                    self.assertEqual((anchor["ground_way"]["piece"], anchor["drawn_here"]), ("arrow", False))
+                    self.assertNotIn("landing", anchor)
+                    self.assertNotIn("landing_from", anchor)
+                    route = anchor["ground_route"]
+                    self.assertGreater(len(route), 1)
+                    self.assertAlmostEqual(route[-1][1], 0.0)
+                    self.assertAlmostEqual(route[0][1], ways.laid.stand_height(far) - ways.laid.stand_height(rid), places=4)
+
+    def test_a_one_way_swim_uses_its_own_kind_when_the_upper_room_has_no_way_back(self):
+        ways = cave_ways(storeys=(0, -1))
+        upper, lower = (ways.w.catalogue.rooms[rid] for rid in ("1", "2"))
+        upper["exits"].clear()
+        upper["fields"]["terrain"] = ["WATER"]
+        lower["fields"]["terrain"] = ["UNDERWATER"]
+        self.assertEqual(ways.records("1"), {})
+        end = ways.records("2")["up"]
+        self.assertEqual((end["way"], end["far"], len(end["passage"])), ("water", "1", 6))
+        self.assertFalse(way_records.native(end["place"])["drawn_here"])
+
+    def test_a_hand_stair_or_slope_keeps_its_piece_even_between_water_rooms(self):
+        for kind, piece in (("stairs", "steps"), ("slope", "path")):
+            ways = cave_ways(storeys=(0, -1), hand=kind)
+            for room in ways.w.catalogue.rooms.values():
+                room["fields"]["terrain"] = ["UNDERWATER"]
+            for rid, direction in (("1", "down"), ("2", "up")):
+                anchor = ways.placed_ways(rid)[direction]
+                self.assertEqual((anchor["way"], anchor["ground_way"]["piece"]), (kind, piece))
+                self.assertTrue(anchor["drawn_here"])
+
     def test_two_storeys_keep_their_passage_with_the_upper_rooms_landing(self):
         upper, lower = self.ends(step=0.0, storeys=(0, -1), back=False)
         self.assertEqual((upper["branch"], upper["drawn_here"]), ("side passage", True))
