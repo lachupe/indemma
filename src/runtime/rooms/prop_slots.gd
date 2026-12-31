@@ -41,7 +41,10 @@ static func tucked_slot(room: MapRoomView, sides: Array[Dictionary], at: Array, 
 		candidates = [against_x, against_z, corner]
 	else:
 		candidates = [against_z, against_x, corner]
-	for point: Vector3 in candidates:
+	for candidate: Vector3 in candidates:
+		var point: Vector3 = CaveRoomField.clear_of_rock(room, candidate, radius)
+		if point == Vector3.INF or point != candidate and not RoomArea.of(room).keeps_clear(point, radius):
+			continue
 		if in_stairwell(room, point, radius) or not unoccupied(point, radius, taken):
 			continue
 		return {"position": point, "yaw": facing(-point), "side": -1, "lane_ok": true}
