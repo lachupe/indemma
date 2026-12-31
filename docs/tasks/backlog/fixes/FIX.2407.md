@@ -11,12 +11,13 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell_overhead tests.test_cave_shell"
 deep_check: "the check in memory over every frame with a built room over a cave"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "handed-over"
 branch: "fix/cave-shell-c-1231@3d030a695d"
 worktree: "mume3d-bf-2143"
 stage_note: "Cure pushed, not landed. Green on rented probes (base 488093ab57); holes over all caves 4 to 0. Owed: gate --landing and tests on the real branch, views, step 7k in the bake after today's."
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-shell-c-1231@3d030a695d", "started": "2026-12-31T09:54:18Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "3d030a695d", "verdict": "land", "check": ["test_cave_shell_ways.py"], "source": "<storage>/topics/bugfixing-1230/review-348.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2407 — The cave shell's hole check does not look under a built room: a way down in Moria 34322 has a gap beside room 34323
@@ -56,3 +57,14 @@ Folds rose in Moria's storey -1 by a few edges at the plane where two pressed pi
 Updated: 2026-12-30
 Next action: trace why ways.rim_loops() leaves the loop open there.
 Blockers / unverified: none.
+
+## Independent review 2026-12-31 · 3d030a695d · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 3d030a695d
+- verdict: land
+- check: test_cave_shell_ways.py
+- source: <storage>/topics/bugfixing-1230/review-348.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
