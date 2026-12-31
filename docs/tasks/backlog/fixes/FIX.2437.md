@@ -11,12 +11,13 @@ verification: {"scenario": "door_leaf_fit_smoke: leaves open away from the body'
 topic_plan: "self"
 fast_check: "door_leaf_fit_smoke"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/door-leaves-1231"
 worktree: "mume3d-bf-2377"
 stage_note: "W2"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/door-leaves-1231", "started": "2026-12-30T23:26:11Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "41a4125ce5", "verdict": "land", "check": ["door_leaf_fit_smoke"], "remaining": "456 different-frame shutting side door rows (including 111188 north) still keep the default swing pending user decision.", "source": "<storage>/topics/bugfixing-1230/review-334.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2437 — Leaves of ordinary room doors open toward the character, not away as the rule says
@@ -64,3 +65,15 @@ Picture tool (#doors open): a first try is commit 4b0ba3e222, taken back out of 
 ## Note 2026-12-31
 
 31 Dec: partly cured on fix/door-leaves-b-1231 @ 41a4125ce5: 1468 shutting side doors whose two faces share a frame open away from the character. Left: 456 rows with faces in two frames, 111188 north among them (two leaves taller than the arch stand before it; turned away, a trial showed no leaf at all). Stays open. Pictures: storage/topics/bugfixing-1230/w2-leaves.jpg.
+
+## Independent review 2026-12-31 · 41a4125ce5 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 41a4125ce5
+- verdict: land
+- check: door_leaf_fit_smoke
+- remaining: 456 different-frame shutting side door rows (including 111188 north) still keep the default swing pending user decision.
+- source: <storage>/topics/bugfixing-1230/review-334.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
