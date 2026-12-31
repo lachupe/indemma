@@ -11992,7 +11992,7 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_house_drawers_ratchet.py",
+    "tests/test_old_kit_list.py",
     "tests/old_kit_smoke.gd"
    ],
    "drawn_check": "tests/old_kit_smoke.gd (every wall edge, roof and way in of the shipped world is asked; none may be refused)",

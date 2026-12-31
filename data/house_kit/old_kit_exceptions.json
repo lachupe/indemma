@@ -3944,7 +3944,6 @@
   "108074": {"group": "temples and towers", "draws": ["cave_walls"]},
   "108137": {"group": "halls underground", "draws": ["cave_walls"]},
   "108320": {"group": "houses", "draws": ["house_walls"]},
-  "108324": {"group": "houses", "draws": ["house_walls"]},
   "108327": {"group": "houses", "draws": ["house_walls", "roof_older"]},
   "108329": {"group": "villages", "draws": ["street_walls"]},
   "108330": {"group": "houses", "draws": ["house_walls", "roof_older"]},

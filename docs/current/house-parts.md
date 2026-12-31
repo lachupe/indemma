@@ -12,7 +12,7 @@ goal: the plan and the placement are generated, the visible parts are authored m
 `python3 tools/house_drawers.py` reads the baked world and counts every drawer by places and rooms.
 The old building systems are the exception (ADR 0616): walls hung side by side by the side kit, the older lids, hobbit hills and houses built in
 code. They draw only the rooms in `data/house_kit/old_kit_exceptions.json`, which `python3 tools/old_kit.py --write` makes from the baked world;
-it takes rooms off and never adds one. `tests/test_house_drawers_ratchet.py` fails on a room drawn old that is not listed and on a listed room that
+it takes rooms off and never adds one. `tests/test_old_kit_list.py` fails on a room drawn old that is not listed and on a listed room that
 is no longer drawn old. In the game `src/runtime/houses/old_kit.gd` refuses a room that is not listed: an error, and nothing old is drawn.
 **Whoever adds a building gives it a plan or a whole model**; the list takes no new building. A building with a model outside and rooms inside is two places, one for each view.
 

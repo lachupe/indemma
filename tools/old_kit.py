@@ -231,9 +231,6 @@ def draws(world, folder, whole):
         if edge.startswith(("lip:", "ring:", "steps:")) or whole.isdisjoint(side_key.rooms_of(edge)):
             for room in walls.owners(edge):
                 found[room] |= walls.kinds(edge)
-    for room in house_drawers.kit_rooms(world) - whole:
-        if room in world.rooms and not any(KINDS[kind][0] == WALLS for kind in found.get(room, ())):
-            found[room].add("house_walls")
     for room, kind in old_lids(world).items():
         found[room].add(kind)
     for row in house_drawers.icons(world):
