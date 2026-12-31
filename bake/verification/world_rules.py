@@ -205,7 +205,7 @@ def known_back_ways(edges):
     out = set()
     for edge in edges:
         hidden = edge.get("discovery") or {}
-        for (name, face), other in zip(faces_of(edge), (edge.get("b"), edge["a"])):
+        for (name, face), other in zip(faces_of(edge), (edge.get("b"), edge["a"]), strict=False):
             room, _colon, side = face.rpartition(":")
             if other and edge.get("exit_" + name) and not hidden.get("secret_" + name) and side in SIDES:
                 out.add((other, OPPOSITE[side], room))
@@ -238,7 +238,7 @@ def wall_facts_secret_faults(edges, facts):
                 if both and not any((room, side, beside) in seen for beside in part.get("rooms", ())):
                     says = [part, part.get("boundary") or {}]
                     fault = fault or bool(part.get("open")) or any(any(said.get(word) for said in says) and not any(run.get(word) for run in unfound) for word in WAY_TOLD)
-                    fault = fault or bool(walled) and part["kind"] == "none"
+                    fault = fault or (bool(walled) and part["kind"] == "none")
             if fault:
                 out.append(face)
     return out

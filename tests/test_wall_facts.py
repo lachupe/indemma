@@ -12,7 +12,6 @@ from bake.shared import godot_read  # noqa: E402
 from bake.verification import checks, world_rules  # noqa: E402
 from bake.wall_facts import produce  # noqa: E402
 
-
 WALL = {"kind": "stone", "opening": False, "door": False, "mouth": False}
 
 
@@ -113,7 +112,7 @@ class Step(unittest.TestCase):
             return 0
 
         with self.folders() as (world, out), mock.patch.object(produce.subprocess, "call", call), \
-                mock.patch.object(produce.keyed_table, "godot_parts", lambda *_a: []), mock.patch.object(produce.keyed_table, "hand") as handed:
+                mock.patch.object(produce.keyed_table, "godot_parts", return_value=[]), mock.patch.object(produce.keyed_table, "hand") as handed:
             said = []
             produce.run(world, "data/map", out, said.append)
         self.assertEqual(ran["env"]["MUME_WORLD_FINE"], os.path.realpath(world))
@@ -127,7 +126,7 @@ class Step(unittest.TestCase):
             produce.run(world, "data/map", out)
 
     def test_no_file_stops_the_step(self):
-        with self.folders() as (world, out), mock.patch.object(produce.subprocess, "call", lambda *_a, **_m: 0), self.assertRaises(SystemExit):
+        with self.folders() as (world, out), mock.patch.object(produce.subprocess, "call", return_value=0), self.assertRaises(SystemExit):
             produce.run(world, "data/map", out)
 
     def folders(self):

@@ -32,7 +32,7 @@ def run(world, map_path, out, say=print):
         try:
             keyed_table.hand(keyed_table.godot_parts(parts, 1))
         except keyed_table.PartsLost as lost:
-            raise SystemExit("wall facts: %s" % lost)
+            raise SystemExit("wall facts: %s" % lost) from lost
     for line in lines:
         if line.startswith(SAID):
             say(line)
