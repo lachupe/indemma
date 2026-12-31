@@ -126,6 +126,10 @@ func opened(view: MapRoomView, direction: String, deep: float) -> String:
 		if box.position.z < shut.position.z - STAND_SLACK or box.end.z > shut.position.z + deep + STAND_SLACK \
 				or box.position.x < shut.position.x - jamb or box.end.x > shut.end.x + jamb:
 			answer = "out"
+			var d: Door = Door.of(leaf)
+			WayLid.swing_leaves(view, [leaf], true, false)
+			print("PROBE ", view.id, " ", direction, " ", leaf.name, " parent ", leaf.get_parent().name, " away ", d.away, " fixed ", d.fixed, " aside ", d.aside, " slide ", d.slide, " axis ", d.axis, " angle ", d.open_angle, " hinge ", d.hinge, " awayh ", d.away_hinge, " shut ", shut, " open ", box, " own ", d.shut_transform() * WayLid.leaf_bounds(leaf, Transform3D.IDENTITY), " deep ", deep, " frame ", d.frame)
+			WayLid.swing_leaves(view, [leaf], false, false)
 	return answer
 
 func leaves(view: MapRoomView, direction: String) -> int:
