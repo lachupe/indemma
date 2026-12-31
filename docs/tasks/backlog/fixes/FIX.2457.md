@@ -10,11 +10,12 @@ verification: {"visual": "Both raised spans and supports remain visible from 105
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "raised_deck_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["6f05406a-8f1e-50de-9ca7-a08a71901553", "Hause Kit Worker"]
 stage: "in-progress"
 branch: "fix/2457-raised-decks-1231"
 worktree: "mume3d-raised-decks-2457"
 assignment: {"session": "6f05406a-8f1e-50de-9ca7-a08a71901553", "name": "Hause Kit Worker", "machine": "archalpha", "worktree": "mume3d-raised-decks-2457", "branch": "fix/2457-raised-decks-1231", "started": "2026-12-31T05:15:03Z"}
+implementers: ["6f05406a-8f1e-50de-9ca7-a08a71901553", "Hause Kit Worker"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "6d656f5c1f", "verdict": "land", "check": ["raised_deck_smoke"], "source": "<storage>/reviews-1230/review-2457-raised-decks.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2457 — Rivendell crossing disappears when viewed from the High Garden
@@ -39,3 +40,14 @@ Capture rooms: 105221, 105224
 ## Cause measured, patch ready for review
 
 Not MapWindow.levels_drawn: 105228 and 105229 have the storey cell of the rooms under them (z 0). Both are lifted rooms of the miniature Northern Entrance (RoomLifts.subs 1, floor +4.60; 105221 and 105224 have 0), and StoreyRead.drawn_with leaves out every sub above the body's in MapWindow.refresh and look_far. Census of the pack: 39 rooms have a deck_over; only these two pairs stand on different subs. Patch, fix/2457-raised-decks-1231 @ 6d656f5c1f4dd9454d71ce3f81ef5656f15c1b66: StoreyRead.raised_deck, read by MapWindow.on_drawn_storey in the EYES view only. Test raised_deck_smoke; its first commit 2eb09e08d8 has the test without the rule and must be red. No Godot run yet.
+
+## Independent review 2026-12-31 · 6d656f5c1f · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 6d656f5c1f
+- verdict: land
+- check: raised_deck_smoke
+- source: <storage>/reviews-1230/review-2457-raised-decks.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
