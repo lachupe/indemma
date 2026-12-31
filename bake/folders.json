@@ -6,6 +6,7 @@
     "bake.shared",
     "bake.shared.bc3",
     "bake.shared.call_cache",
+    "bake.shared.canyon_rim",
     "bake.shared.cave_way_size",
     "bake.shared.channel",
     "bake.shared.code_ran",
