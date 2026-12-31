@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.cave_shell import isles, mesh, openings, outline, pits, tone
+from bake.cave_shell import isles, mesh, openings, outline, packing, pits, tone
 from bake.cave_shell.distinct import distinct
 from bake.shared.noise import cell_hash, value_noise
 
@@ -23,15 +23,20 @@ TILT = 0.14               # how far a block's face leans, a share of the depth a
 SIDE = 0.4                # units over which a block's side falls the whole depth
 SHORT = 0.16              # units an edge stays whole under
 THIN = 0.08               # units of a triangle's height under which its edges stay whole
+BEND = 0.08               # share of the depth a point must stand off the straight edge it splits
 CLOSE = 0.05              # units two points of a split wall stay apart at least
 SNAP = 0.3                # share of a point's shortest edge it may move to stand on the line between two faces
 FOOT, FOOT_OVER = 0.05, 0.45   # units over the ground where the faces begin, and over which they reach their depth
 OPENING_NEAR, OPENING_OVER = 1.0, 1.0
+SPOT = 0.25               # units from one spot the rock behind the walls is read at to the next
 BEHIND, LOOK = 1.6, 0.2   # units behind a wall its rock is looked at, and between the looks
 OWN_OVER = 1.5            # units past the middle between a room with faces and one without over which they reach their depth
 SOLID = 0.45              # share of the rock behind a wall its faces may take
 PASSES = 5
 TURNS, TURN_GAIN, TURN_FLAT, TURN_LEAST = 4, 0.06, 0.6, 0.01   # rounds of turned_edges(), and what a turned edge must gain and keep
+BLUNT = (0.97, 0.9, 0.8, 0.6, -1.0)   # cosine of the turn between a face and the wall's smooth light over which no edge is drawn sharp: the
+                          # first, or in a storey whose tiles would hold too many points the next that fits; the shape stays the same
+MOST = 0xFFFF             # points a tile's batch holds
 DEEP_LIT = 0.2            # units deep faces may be cut from which they are lit whole
 FLAT_FROM = 0.4           # share of its depth from which a face is lit flat, its edges sharp
 NEIGHBOURS = np.array(list(np.ndindex(3, 3, 3))) - 1
@@ -168,10 +173,11 @@ def split(rock, at, tri, on, still):
     """The mesh of points `at` (x, y, height) and triangles `tri` with every edge of a triangle `on` the walls that runs over two faces split
     on the line between them: (points, triangles, the triangle of `tri` each was cut from). An edge is split for all its triangles at once,
     so the mesh stays whole. The edges `still` stay as they are."""
-    of = np.arange(len(tri))
+    of, asked = np.arange(len(tri)), 0
+    own, deep = rock.faces(at)
     for _ in range(PASSES):
         edges, back, wanted = edges_of(tri, on[of], still)
-        own = rock.faces(at)[0]
+        wanted &= edges[:, 1] >= asked
         size = np.linalg.norm(at[edges[:, 0]] - at[edges[:, 1]], axis=1)
         cut = np.flatnonzero(wanted & (size > 2.0 * SHORT) & (own[edges[:, 0]] != own[edges[:, 1]]))
         a, b = edges[cut].T
@@ -183,8 +189,11 @@ def split(rock, at, tri, on, still):
         if not len(cut):
             break
         made = at[a] + (at[b] - at[a]) * (far / size[cut])[:, None]
-        alone = apart(at, made)
-        cut, made = cut[alone], made[alone]
+        told = deep[a] + (deep[b] - deep[a]) * far / size[cut]
+        lies, at_depth = rock.faces(made)
+        alone = apart(at, made) & (np.abs(at_depth - told) > BEND)
+        cut, made, asked = cut[alone], made[alone], len(at)
+        own, deep = np.concatenate([own, lies[alone]]), np.concatenate([deep, at_depth[alone]])
         if not len(cut):
             break
         number = np.full(len(edges), -1, np.int64)
@@ -215,8 +224,7 @@ def turned_edges(rock, at, tri, part):
         one, other = one[two], other[two]
         (a, b), c, d = ends[one].T, past[one], past[other]
         spread = np.stack([np.minimum(c, d), np.maximum(c, d)], axis=1)
-        known = set(map(tuple, edges.tolist()))
-        fresh = np.array([pair not in known for pair in map(tuple, spread.tolist())], bool)
+        fresh = ~np.isin(spread @ [len(at), 1], edges @ [len(at), 1])
         old = [unit(areas(at, np.stack(t, axis=1))) for t in ((a, b, c), (b, a, d))]
         new = [areas(at, np.stack(t, axis=1)) for t in ((d, c, a), (c, d, b))]
         flat = np.min([(unit(n) * o).sum(axis=1) for n in new for o in old], axis=0) > TURN_FLAT
@@ -312,11 +320,18 @@ def packed(at, normal):
     return at[first], normal[first], which.reshape(-1, 3)
 
 
+def fits(parts):
+    """Whether every tile of the parts holds no more points than its 16 bit indices reach."""
+    return all(len(v) <= MOST for batches in packing.tiles_of(parts).values() for v, _n, _tri in batches.values())
+
+
 def held_back(f, at, tri, part, held, on):
     """How far the points `on` may go back into the rock at most: a share of the rock behind them, and of the rim that runs out from them."""
-    way = outward(f, at[on, 0], at[on, 1])
+    spot, _first, of, _count = distinct(np.rint(at[on, :2] / SPOT).astype(np.int64))
+    way = outward(f, *(spot * SPOT).T)
     most = np.full(len(at), np.inf)
-    most[on] = solid(f, at[on, 0], at[on, 1], way)
+    most[on] = solid(f, *(spot * SPOT).T, way)[of]
+    way = way[of]
     if "rim" in held:
         rim = tri[part == held.index("rim")]
         for a, b in ((0, 1), (1, 2), (2, 0)):
@@ -344,6 +359,7 @@ def cut(f, parts):
     cuttable = on_wall[part] & (deep[whole] > 0.0).any(axis=1)
     if not cuttable.any():
         return parts
+    floored = part == (held.index("floor") if "floor" in held else -1)
     level = f.storey * mesh.LEVEL
     at[:, 2] += level
     rock, was = Blocks(at), at.copy()
@@ -352,7 +368,8 @@ def cut(f, parts):
     rims, still = whole_edges(at, whole[np.isin(part, [k for k, name in enumerate(held) if name in mesh.HOLLOW])])
     free[still.ravel()] = False
     edges = distinct(np.sort(np.concatenate([whole[:, [0, 1]], whole[:, [1, 2]], whole[:, [2, 0]]]), axis=1))[0]
-    still = np.concatenate([still, edges[(deep[edges] == 0.0).all(axis=1)]])
+    ground_edges = edges[np.isin(edges, whole[floored]).all(axis=1)]
+    still = np.concatenate([still, ground_edges, edges[(deep[edges] == 0.0).all(axis=1)]])
     at, tri, of = split(rock, snapped(rock, at, whole, cuttable, free, still), whole, cuttable, still)
     plain = tri
     tri = turned_edges(rock, at, tri, np.where(cuttable[of], part[of], -1))
@@ -361,7 +378,7 @@ def cut(f, parts):
     way, most = held_back(f, at, tri, part[of], held, on)
     ground = mesh.heights(f, at[on, 0], at[on, 1])[0] + level
     share = calm(f, at[on, 0], at[on, 1]) * np.clip((at[on, 2] - ground - FOOT) / FOOT_OVER, 0.0, 1.0)
-    share[np.isin(on, whole[held.index("floor") == part] if "floor" in held else [])] = 0.0
+    share[np.isin(on, tri[floored[of]])] = 0.0
     share[np.isin(on, rims)] = 0.0
     depth = depth_at(f, at[on, 0], at[on, 1])
     back = np.minimum(depth * rock.faces(at[on])[1], most) * share
@@ -376,25 +393,36 @@ def cut(f, parts):
     changed |= moved[tri].any(axis=1) | (tri != plain).any(axis=1)
     area, walled = areas(v, tri), on_wall[part[of]]
     face = np.unique(rock.faces(middles)[0], return_inverse=True)[1].reshape(-1)
-    were = np.zeros((len(at), 3))
-    np.add.at(were, weld.reshape(-1), np.concatenate([parts[name][1] for name in held]))
-    out = dict(parts)
-    for k, name in enumerate(held):
-        here = part[of] == k
-        new = here & changed
-        if not new.any():
-            continue
-        group = np.flatnonzero(walled) if on_wall[k] else np.flatnonzero(here)
-        smooth = unit(summed(tri[group], area[group]))
-        if on_wall[k]:
-            flat = unit(summed(np.stack([tri[group], np.repeat(face[group][:, None], 3, axis=1)], axis=2).reshape(-1, 2) @ [len(tri), 1], area[group]))
-            smooth = unit(smooth + (flat - smooth) * np.clip(kept[tri[group]].ravel() / FLAT_FROM, 0.0, 1.0)[:, None])
-        still = ~moved[tri[group]].ravel() & (np.linalg.norm(were[tri[group]].reshape(-1, 3), axis=1) > 0.1)
-        smooth[still] = unit(were[tri[group]].reshape(-1, 3)[still])
-        mine = np.repeat(new[group], 3)
-        made, normal, index = packed(v[tri[new]].reshape(-1, 3), smooth[mine])
-        points_were, normals_were, _tri = parts[name]
-        used, rest = np.unique(corner[of[here & ~changed]] - base[k], return_inverse=True)
-        out[name] = (np.concatenate([points_were[used], made]), np.concatenate([normals_were[used], normal]),
-                     np.concatenate([rest.reshape(-1, 3), index + len(used)]))
-    return out
+    normals, weld = np.concatenate([parts[name][1] for name in held]), weld.reshape(-1)
+    owner = np.repeat(np.arange(len(held)), [len(parts[name][0]) for name in held])
+
+    def lit(blunt):
+        out = dict(parts)
+        for k, name in enumerate(held):
+            here = part[of] == k
+            new = here & changed
+            if not new.any():
+                continue
+            group = np.flatnonzero(walled) if on_wall[k] else np.flatnonzero(here)
+            own, were = on_wall[owner] if on_wall[k] else owner == k, np.zeros((len(at), 3))
+            np.add.at(were, weld[own], normals[own])
+            smooth = unit(summed(tri[group], area[group]))
+            if on_wall[k]:
+                flat = unit(summed(np.stack([tri[group], np.repeat(face[group][:, None], 3, axis=1)], axis=2).reshape(-1, 2) @ [len(tri), 1], area[group]))
+                flat = np.where(((flat * smooth).sum(axis=1) > blunt)[:, None], smooth, flat)
+                smooth = unit(smooth + (flat - smooth) * np.clip(kept[tri[group]].ravel() / FLAT_FROM, 0.0, 1.0)[:, None])
+            still = ~moved[tri[group]].ravel() & (np.linalg.norm(were[tri[group]].reshape(-1, 3), axis=1) > 0.1)
+            smooth[still] = unit(were[tri[group]].reshape(-1, 3)[still])
+            mine = np.repeat(new[group], 3)
+            made, normal, index = packed(v[tri[new]].reshape(-1, 3), smooth[mine])
+            points_were, normals_were, _tri = parts[name]
+            used, rest = np.unique(corner[of[here & ~changed]] - base[k], return_inverse=True)
+            out[name] = (np.concatenate([points_were[used], made]), np.concatenate([normals_were[used], normal]),
+                         np.concatenate([rest.reshape(-1, 3), index + len(used)]))
+        return out
+
+    for blunt in BLUNT:
+        out = lit(blunt)
+        if fits(out):
+            return out
+    raise ValueError("the walls of %s, storey %d, hold more points than a tile takes" % (f.place.frame, f.storey))
