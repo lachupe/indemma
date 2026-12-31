@@ -3,6 +3,10 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:10554640": {
+			"note": "MAPEDIT.1845 (2026-12-31): with the ways' doorsteps kept free the pine of the lawn found no place left; it stands in the north-west corner, beside the north way: \"A circle of tall pine trees surrounds the lawn\". Undo: delete this row.",
+			"place": {"baked:tree#0": {"at": [-6.5, 5.0]}}
+		},
 		"mume:16271220": {
 			"curated": true,
 			"suppress": ["column", "altar"],
@@ -26,6 +30,10 @@
 			]
 		},
 		"mume:11568071": {"way_stands": {"east": {"stands": ""}}},
+		"mume:536187": {
+			"note": "MAPEDIT.1845 (2026-12-31): with the ways' doorsteps kept free the bench of the green found no place left; it stands on the west of the green, south of the west way, its back to the edge: \"white-painted bench is here\". Undo: delete this row.",
+			"place": {"baked:bench#0": {"at": [-5.6, 0.0], "facing": 90.0}}
+		},
 		"mume:7180177": {"way_stands": {"south": {"stands": "the hobbit burrow", "quote": "A small hobbit burrow lies just to the south", "opening": false}}},
 		"mume:6275827": {"way_stands": {"east": {"stands": "the bar", "quote": "To the east is a bar", "opening": false}}},
 		"mume:969594": {"way_stands": {"west": {"stands": "the cabin", "quote": "a ramshackle old cabin, which stands just west of here", "opening": false}}},
