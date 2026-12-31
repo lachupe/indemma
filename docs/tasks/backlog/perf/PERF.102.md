@@ -43,3 +43,7 @@ Blockers / unverified: the bake split (docs/plan/bake-track.md)
 ## Refresh 2026-12-22
 
 The bake split no longer blocks this. FEAT.664 (the world prepared at start) has landed, and its switch `prepare_props`, on by default, makes each prop's meshes in Loading. The numbers here are from before that. Next: measure the Halls loop again with all six switches on, then keep or close.
+
+## Note 2026-12-31
+
+Measured again, with everything prepared at start (probe/room-pieces-1231 @ 39c1b08bf5, main 2081f0838b, headless on the rented machine, 49 places, 8,333 rooms): room.props takes 27.3 s in all, 3.3 ms a room, but 724 rooms take over 8 ms and 349 over 15 ms. Without the first three places: 303 over 15 ms, 57 over 30, 14 over 60; the longest 153 ms (room 18600), then 103 (9268), 98 (120093), 90 (8), 87 (104031), 86 (112063), 83 (6900). Rooms built twice are slow both times, so it is not first loading. The ticket is still needed.
