@@ -12,7 +12,9 @@ sys.path[:0] = [str(ROOT)]
 
 import numpy as np  # noqa: E402
 
+from tools.house_lab import lorien_city as city  # noqa: E402
 from tools.house_lab import lorien_flowers, lorien_grounds, lorien_rooms, part_mesh  # noqa: E402
+from tools.house_lab import lorien_parts as parts  # noqa: E402
 from tools.house_lab.rivendell_landmarks import EXACT_PIECE_KEYS, exact_item_world_aabbs, stand_clear_is_free, write_glb  # noqa: E402
 
 KIT, HALF, PATH, REACH_UP = "lorien-rooms-1226", 8.0, 1.3, 2.4
@@ -209,6 +211,26 @@ class LorienRooms(unittest.TestCase):
                     near = self.placed(other)
                     apart = np.linalg.norm(near[:, None, :2] - low[None, :, :2], axis=2).min()
                     self.assertGreater(apart, 0.1, (room, other["pieces"]))
+
+    def test_what_stands_on_the_lawn_leaves_room_to_walk_round_the_winding_stair(self):
+        blocks, flets = texts(), read("data/house_kit/mallorn_frames.json")["flets"]
+        winding = [np.array(tree["at"]) for tree in read("data/house_kit/lorien_city.json")["trees"] if tree["stair"]]
+        self.assertTrue(winding)
+        near = 0
+        for room, lines in self.exact.items():
+            if re.search(r"^id (\d+)$", blocks[room], re.M)[1] in flets:
+                continue
+            cell = [int(part) for part in re.search(r"^coord (.+)$", blocks[room], re.M)[1].split()]
+            middle = np.array(city.spot(cell[:2]))
+            if min(np.linalg.norm(middle - tree) for tree in winding) > 2 * 2 * HALF:
+                continue
+            for line in lines:
+                spots = self.placed(line)
+                low = spots[spots[:, 2] < parts.HIGH, :2] * [1.0, -1.0] + middle
+                clear = min(np.linalg.norm(low - tree, axis=1).min() for tree in winding) - parts.STEP_OUT
+                near += 1
+                self.assertGreater(clear, PATH, (room, line["pieces"]))
+        self.assertGreater(near, 0)
 
     def test_what_stands_on_a_flet_keeps_clear_of_rail_ladder_and_trunk(self):
         blocks, flets = texts(), read("data/house_kit/mallorn_frames.json")["flets"]
