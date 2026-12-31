@@ -630,6 +630,7 @@ link_transports_smoke fast own
 position_sync_smoke fast own
 play_updates_smoke fast
 ceiling_halls_smoke fast
+hall_eyes_smoke map
 pack_loader_smoke fast
 auto_gate_smoke fast
 ways_climb_smoke map
@@ -684,6 +685,7 @@ stat_peek_smoke fast
 spammed_moves_gait_smoke fast
 prop_amount_dial_smoke fast
 prop_floor_clear_smoke fast
+stretched_footprint_smoke fast
 bank_storey_smoke fast
 land_holes_smoke fast
 made_for_smoke fast
