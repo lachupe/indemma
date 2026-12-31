@@ -49,3 +49,7 @@ Checked against git: 6d45924cbf (perf/bake-229-1227) is part of origin/main da3e
 ## Audit 2026-12-30
 
 Done: a7487091b4; 8p's pool takes 7.9 s in the bake of 12-30, 93 s before. <storage>/bake-improve-1230/audit/E.md
+
+## Closing reason 2026-12-31
+
+On main: a7487091b4. Step 8p took 21 s on 31 December, 93 s before.
