@@ -127,9 +127,6 @@ static func seam_half() -> float:
 static func seam_depth() -> float:
 	return _number("seam_depth")
 
-static func mouth_past() -> float:
-	return _number("mouth")
-
 static func longest_step() -> float:
 	return _number("longest_step")
 
