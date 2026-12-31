@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "High Worker"
 verification: {"scenario": "Walk the bend and place groups on the narrow floor without feet over the drop"}
 topic_plan: "docs/plan/moria-junctions.md"
 fast_check: "Focused boundary and corner checks"
 deep_check: "Crowd, deck, fight and Shift integration checks in a Godot slot"
+implementers: ["4b239d31-938c-5f4c-97ec-74f75b0fed03", "High Worker"]
+stage: "in-progress"
+branch: "feat/moria-play-boundary-1231"
+worktree: "mume3d-moria-play-boundary"
+assignment: {"session": "4b239d31-938c-5f4c-97ec-74f75b0fed03", "name": "High Worker", "machine": "archalpha", "worktree": "mume3d-moria-play-boundary", "branch": "feat/moria-play-boundary-1231", "started": "2026-12-31T00:23:25Z"}
 ---
 
 # FEAT.924 — Keep people and movement on narrow floors, with a manual play zone where needed
