@@ -31,8 +31,8 @@ def round_lights(rows: list[dict], side: str, face: float, width: float, height:
         key = pane["key"].split("/", 1)[1].rsplit("/", 1)[0]
         half = width / 2
         radius = half * 0.79
-        depth = WALL + 0.28
-        out = face - WALL / 2
+        depth = WALL + 0.14
+        out = face - WALL + depth / 2
         count = 16
         corners = []
         for i in range(count):
@@ -56,16 +56,18 @@ def workshop(side: str, face: float, middle: float, tall: float, half: float, sp
     right = middle + half
     centre = right + span / 2
     head = tall - 0.3
+    stove_depth = WALL - 0.26
+    stove = face - stove_depth / 2
     rows = [
-        box(side, "bay/stack", "wall", middle, tall / 2, back, (2 * half, tall, WALL + 0.16), "stone", "82786a"),
-        box(side, "bay/through", "firebox", middle, 0.88, back, (half * 1.65, 1.03, WALL + 0.32), "wrought_iron", "302521"),
-        box(side, "bay/hob", "stove_plate", middle, 1.44, back, (2 * half, 0.1, WALL + 0.5), "wrought_iron"),
+        box(side, "bay/stack", "wall", middle, tall / 2, stove, (2 * half, tall, stove_depth + 0.16), "stone", "82786a"),
+        box(side, "bay/through", "firebox", middle, 0.88, stove, (half * 1.65, 1.03, stove_depth + 0.32), "wrought_iron", "302521"),
+        box(side, "bay/hob", "stove_plate", middle, 1.44, stove, (2 * half, 0.1, stove_depth + 0.5), "wrought_iron"),
         box(side, "bay/beam", "wall_half", centre, tall - 0.15, back, (span, 0.3, WALL), "timber"),
         box(side, "bay/recess", "bay_recess", centre, head / 2, face - (0.86 if outside else 0.20), (span, head, 0.04), "home_paint", "261914"),
         box(side, "bay/outlook", "bay_light", centre, head / 2, face - 0.26, (span, head, 0.045), "glass", role="interior"),
     ]
     for sign, view in ((1, "yard"), (-1, "room")):
-        out = back + sign * (WALL / 2 + 0.18)
+        out = stove + sign * (stove_depth / 2 + 0.18)
         rows.append(box(side, f"bay/{view}/door", "stoke_hatch", middle, 0.96, out, (half * 1.35, 0.58, 0.065), "rust_iron", "41291f"))
         for i in range(3):
             rows.append(box(side, f"bay/{view}/vent-{i}", "stove_vent", middle, 0.8 + i * 0.14, out + sign * 0.04, (half, 0.05, 0.025), "wrought_iron", "17110d"))
