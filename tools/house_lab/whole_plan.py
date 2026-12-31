@@ -412,6 +412,18 @@ def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way
         found["hearth"] = {"side": form["hearth"]["is"], "at": [round(v, 2) for v in hearth_at(form, body, HEARTH_IN + WALL - STANDS_OUT)]}
     if "shelves" in form:
         found["shelves"] = form["shelves"]["is"]
+    if "bare_earth" in form:
+        soil = choice(form, "bare_earth")
+        depth = soil["door_depth"]
+        if whole or depth <= 0 or not ways or any(radius <= 0 for radius in soil["around"].values()):
+            raise NoPlan(f"{room}: bare earth needs a fitted floor, a doorway and positive patch sizes")
+        thresholds = []
+        for way in ways:
+            axis, sign, _ = SIDES[way.side]
+            along = way.at - way.width / 2
+            edge = sign * inner_line(way.side, body, touch) - (depth if sign > 0 else 0)
+            thresholds.append([edge, along, depth, way.width] if axis == "x" else [along, edge, way.width, depth])
+        found["bare_earth"] = {"thresholds": thresholds, "around": soil["around"]}
     if not whole:
         found["small"] = True
     if kept:
