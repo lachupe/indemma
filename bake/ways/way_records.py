@@ -618,7 +618,7 @@ def take_gate(row, gate):
     if not isinstance(leaf, dict) or leaf.get("kind", "none") == "none":
         return
     leaf.pop("square", None)
-    leaf.update(size=[float(cut["width"]), float(cut["height"])], opening=dict(cut))
+    leaf.update(size=[float(cut["width"]), float(cut["height"])], opening=dict(cut), **({"material": gate["material"]} if gate.get("material") else {}))
     if gate.get("model") and leaf["kind"] == "kit":
         leaf.pop("plain", None)
         leaf["per_face"] = {f: {"model": dict(gate["model"])} for f in leaf.get("per_face") or row["faces"]}

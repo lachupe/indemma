@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.edges import doorway_openings, kit_face
+from bake.edges import door_look, doorway_openings, kit_face, way_opening
 from bake.room_rules import wall_kits
 from bake.ways import way_records
 
@@ -52,16 +52,29 @@ def own_gates(e, face):
 
 def own_doorway(e, face):
     """The doorway of way `e` in the built room's own wall `face`, where the one it has is of hewn rock and the wall is not: its kit's gate, the wide one where the
-    way has no door. None where the doorway stays."""
+    way has no door, one its leaf fits where it has (leaf_fits()). None where the doorway stays."""
     doorway = e.get("doorway") or {}
     if str(doorway.get("file", "")) not in hewn_gates() or hewn(kit_of(face)):
         return None
-    gates = own_gates(e, face)
+    door = e.get("door")
+    gates = [gate for gate in own_gates(e, face) if not door or leaf_fits(door, gate)]
     if not gates:
         return None
-    stands, file, opening = gates[0] if e.get("door") else max(gates, key=lambda gate: gate[2]["width"])
+    stands, file, opening = gates[0] if door else max(gates, key=lambda gate: gate[2]["width"])
     return {**doorway, "piece": "gate", "file": file, "family": str(face.get("family", "")), "kit": stands["kit"], "arch": file, "of": stands["piece"],
             "opening": opening, "drawn": doorway_openings.drawn_file(file), "by": BY}
+
+
+def leaf_of(door, kit, piece):
+    return wall_kits.leaf_of(kit, str(door.get("called") or door.get("named") or ""), piece) if kit else None
+
+
+def leaf_fits(door, gate):
+    """Whether the leaf of `door` hangs in `gate` (own_gates()) in its own form and shape: a kit's leaf the kit's own, any other as it is."""
+    stands, _file, opening = gate
+    kind = str(door.get("leaf", "none"))
+    got = way_opening.fitted_leaf(kind, opening, [leaf_of(door, stands["kit"], stands["piece"])])
+    return got["own"] if kind in (way_opening.ARCHED_LEAF, way_opening.PAIR_LEAF) else not got["why"]
 
 
 def gate_of(e):
@@ -71,10 +84,17 @@ def gate_of(e):
         return None
     door = e.get("door") or {}
     kit = str(doorway.get("kit", ""))
-    own = wall_kits.leaf_of(kit, str(door.get("called") or door.get("named") or ""), str(doorway.get("of", ""))) if door and kit else None
+    own = leaf_of(door, kit, str(doorway.get("of", ""))) if door else None
     model = {"kit": kit, "file": wall_kits.leaf_path(own), "size": [kit_face.written(float(np.float32(v))) for v in own["size"]], "pair": bool(own.get("pair", False)),
              **({"finish": own["finish"]} if own.get("finish") else {})} if own else None
-    return {"opening": dict(doorway["opening"]), "file": doorway["file"], "piece": doorway["piece"], **({"model": model} if model else {})}
+    return {"opening": dict(doorway["opening"]), "file": doorway["file"], "piece": doorway["piece"], **({"model": model} if model else {}),
+            **({"material": door["material"]} if door.get("material") else {})}
+
+
+def rehung(door, face):
+    """`door` with its leaf's material read for the built room's wall `face` its new gate stands in: a leaf of the cave's rock is none in a wall of boards."""
+    by = dict(door.get("by") or {})
+    return {**door, "material": door_look.material_of({"door": door, "kit": face}, str(door.get("leaf", "none")), by), "by": by}
 
 
 def settle(table, rooms, told):
@@ -97,6 +117,8 @@ def settle(table, rooms, told):
         doorway = own_doorway(e, face)
         if doorway:
             e["doorway"] = doorway
+            if e.get("door"):
+                e["door"] = rehung(e["door"], face)
             if e["key"] in rows:
                 way_records.take_gate(rows[e["key"]], gate_of(e))
     return found
