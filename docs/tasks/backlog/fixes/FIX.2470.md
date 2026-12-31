@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit"
+verification: {"visual": "11520, 11517 and 11507 after a bake show the house and no field wall in front of it", "scenario": "a planned house on a taken lot gives the warning with room, side and reason"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_street_plots tests.test_side_houses_held"
+deep_check: "bake of the side pieces step, then a look at 11520, 11517 and 11507"
 ---
 
 # FIX.2470 — Tharbad: field walls stand before planned houses, and a planned house can vanish without a word
