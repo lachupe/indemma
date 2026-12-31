@@ -29,6 +29,8 @@ const WALL_PULL: float = 2.0
 
 const POURED := &"whole_house_poured"
 
+static var settled_usec: int = 0
+
 class Poured:
 	extends RefCounted
 
@@ -266,6 +268,13 @@ static func nearer(at: float, reach: float) -> float:
 	return signf(at) * (inner - far if far < AT_WALL else absf(at) * (inner - AT_WALL) / (INNER - AT_WALL))
 
 static func settle(catalogue: MapCatalogue, room: MapRoomView, group: Node3D, records: Array, furniture: Array) -> void:
+	var began := Time.get_ticks_usec()
+	FrameBudget.begin(&"props.settle", room.id)
+	settle_things(catalogue, room, group, records, furniture)
+	FrameBudget.end(&"props.settle")
+	settled_usec = Time.get_ticks_usec() - began
+
+static func settle_things(catalogue: MapCatalogue, room: MapRoomView, group: Node3D, records: Array, furniture: Array) -> void:
 	var inside := inside_of(plan_of(catalogue, room.id))
 	if inside.size == Vector2.ZERO:
 		return
@@ -300,7 +309,9 @@ static func settle(catalogue: MapCatalogue, room: MapRoomView, group: Node3D, re
 		kept.append(well)
 		lanes.append(between(Vector2(well.get_center().x, 0.0), Vector2.ZERO).grow(LANE))
 		lanes.append(between(well.get_center(), Vector2(well.get_center().x, 0.0)).grow(LANE))
-	clear_away(inside, kept, things, records)
+	var moved := clear_away(inside, kept, things, records)
+	if not moved and not stands_in(lanes, things):
+		return
 	var boxes: Array[Rect2] = fixed.duplicate()
 	boxes.append_array(wells)
 	for thing: Dictionary in things:
@@ -310,6 +321,15 @@ static func settle(catalogue: MapCatalogue, room: MapRoomView, group: Node3D, re
 		kept.append_array(lanes)
 		clear_away(inside, kept, things, records)
 
+static func stands_in(lanes: Array[Rect2], things: Array[Dictionary]) -> bool:
+	for thing: Dictionary in things:
+		var boxes: Array[Rect2] = thing["boxes"]
+		for box: Rect2 in boxes:
+			for lane: Rect2 in lanes:
+				if box.intersects(lane):
+					return true
+	return false
+
 static func flat(at: Vector3) -> Vector2:
 	return Vector2(at.x, at.z)
 
@@ -318,6 +338,14 @@ static func between(one: Vector2, other: Vector2) -> Rect2:
 
 static func standing(room: MapRoomView, group: Node3D) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
+	var guests_of: Dictionary[String, Array] = {}
+	for child: Node in group.get_children():
+		var guest := child as Node3D
+		if guest != null and guest.has_meta("on"):
+			var on := str(guest.get_meta("on"))
+			if not guests_of.has(on):
+				guests_of[on] = []
+			guests_of[on].append(guest)
 	for child: Node in group.get_children():
 		var holder := child as Node3D
 		if holder == null or holder.has_meta("hung") or holder.has_meta("on"):
@@ -336,14 +364,13 @@ static func standing(room: MapRoomView, group: Node3D) -> Array[Dictionary]:
 				boxes.append(Rect2(flat(box.position), flat(box.size)))
 		if not boxes.is_empty():
 			var guests: Array[Node3D] = []
-			for other: Node in group.get_children():
-				var guest := other as Node3D
-				if guest != null and guest.has_meta("on") and holder.has_meta("name") and str(guest.get_meta("on")) == str(holder.get_meta("name")):
-					guests.append(guest)
+			if holder.has_meta("name"):
+				guests.assign(guests_of.get(str(holder.get_meta("name")), []))
 			found.append({"holder": holder, "boxes": boxes, "guests": guests})
 	return found
 
-static func clear_away(inside: Rect2, kept: Array[Rect2], things: Array[Dictionary], records: Array) -> void:
+static func clear_away(inside: Rect2, kept: Array[Rect2], things: Array[Dictionary], records: Array) -> bool:
+	var moved := false
 	for thing: Dictionary in things:
 		var boxes: Array[Rect2] = thing["boxes"]
 		var alone: Array[Rect2] = []
@@ -357,6 +384,7 @@ static func clear_away(inside: Rect2, kept: Array[Rect2], things: Array[Dictiona
 		var shift := place_for(inside, kept, others, boxes)
 		if shift == Vector2.ZERO:
 			continue
+		moved = true
 		var by := Vector3(shift.x, 0.0, shift.y)
 		var host: Node3D = thing["holder"]
 		var guests: Array[Node3D] = thing["guests"]
@@ -371,6 +399,7 @@ static func clear_away(inside: Rect2, kept: Array[Rect2], things: Array[Dictiona
 			mover.position += by
 		for i: int in boxes.size():
 			boxes[i] = Rect2(boxes[i].position + shift, boxes[i].size)
+	return moved
 
 static func fits(inside: Rect2, kept: Array[Rect2], others: Array[Rect2], boxes: Array[Rect2], shift: Vector2) -> bool:
 	for box: Rect2 in boxes:
@@ -399,6 +428,8 @@ static func place_for(inside: Rect2, kept: Array[Rect2], others: Array[Rect2], b
 	var far := room_for.end - whole.end
 	var most := Vector2(maxf(far.x, least.x), maxf(far.y, least.y))
 	var near := Vector2.ZERO.clamp(least, most)
+	if fits(inside, kept, others, boxes, near):
+		return near
 	var gap := wall_gap(inside, Rect2(whole.position + near, whole.size))
 	var tries := PackedVector3Array()
 	for i: int in ceili((most.x - least.x) / SHIFT_STEP) + 1:

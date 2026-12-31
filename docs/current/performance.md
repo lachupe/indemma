@@ -115,7 +115,7 @@ The room ladder can yield between items, gem stands, zone dressing, occupants,
 surfaces and material retention. The completion callback has its own `room.dressed`
 scope. Within `room.props`, `props.items` covers item selection, `props.slot` covers
 ordinary placement checks and fallback search, and `props.nodes` covers holder
-creation and dressing. Nested costs are subtracted from the parent. Each reported
+creation and dressing, and `props.settle` the settling of a whole house's things. Nested costs are subtracted from the parent. Each reported
 owner is a total for the frame and can include multiple rooms.
 
 ## Reading the play trace

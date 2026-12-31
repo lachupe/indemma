@@ -31,6 +31,8 @@ var kit := SideKitDraw.new()
 var map: MapCatalogue
 var overlay: MapOverlay
 var pieces: SidePieces
+var settle_worst: int = 0
+var settle_worst_room: String = ""
 
 func _initialize() -> void: call_deferred("run")
 
@@ -84,6 +86,7 @@ func run() -> void:
 		check_states(room, view)
 		view.free()
 		await process_frame
+	timing_check(settle_worst <= RoomLadder.PIECE_WARN_USEC, "the worst settling of a house, room %s, took %.1f ms of a room piece's %.1f" % [settle_worst_room, settle_worst / 1000.0, RoomLadder.PIECE_WARN_USEC / 1000.0])
 	end_test(1 if failed else 0)
 
 func walls_of(room: String, side: int) -> PackedVector3Array:
@@ -311,7 +314,13 @@ func check_poured_once(room: String) -> void:
 
 func check_things(room: String, plan: Dictionary, view: MapRoomView) -> void:
 	var inside := WholeHouse.inside_of(plan).grow(CENTIMETRE)
-	for record: Dictionary in MapProps.build(view, map, overlay):
+	var began := Time.get_ticks_usec()
+	var records := MapProps.build(view, map, overlay)
+	print("settle: room %s, %.1f ms of %.1f ms of props" % [room, WholeHouse.settled_usec / 1000.0, (Time.get_ticks_usec() - began) / 1000.0])
+	if WholeHouse.settled_usec > settle_worst:
+		settle_worst = WholeHouse.settled_usec
+		settle_worst_room = room
+	for record: Dictionary in records:
 		if TypedRead.flag(record, "exact"):
 			continue
 		var at: Vector3 = record["position"]
