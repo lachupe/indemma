@@ -140,7 +140,7 @@ def listed(rows, name):
     classes = (wall_owners.NO_OWNER, wall_owners.BUILT_OPEN, wall_owners.TOWN_GROUND)
     if name in classes:
         return sorted(side for side, row in rows.items() if row["verdict"] == name)
-    if name in (wall_owners.RING, wall_owners.LOT):
+    if name in (wall_owners.RING, wall_owners.LOT, wall_owners.COVERED):
         return sorted(side for side, row in rows.items() if any(claim.owner == name for claim in row["claims"]))
     return faults(rows)[name]
 
@@ -158,7 +158,7 @@ def lowered(now, record):
 def main():
     ap = argparse.ArgumentParser(description="Who owns each house wall on an outdoor side of a baked world, and which walls run past or step along their house.")
     ap.add_argument("--world", default=os.path.join(ROOT, "data", "world"))
-    ap.add_argument("--list", choices=("too_long", "two_owners", "no_owner", "stepped", "built_open", "town_ground", "ring", "street_plot"))
+    ap.add_argument("--list", choices=("too_long", "two_owners", "no_owner", "stepped", "built_open", "town_ground", "ring", "street_plot", "covered"))
     ap.add_argument("--lower", metavar="RECORD", help="take the mended sides out of this record; none is ever added")
     args = ap.parse_args()
     head, rec, rooms, owners = world_of(args.world)
