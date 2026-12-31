@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-31
+
+2026-12-31, found on a walk through Bree, Fornost and Moria (probe/surround-parts-1231 e83b109bbc on dd87acf460, headless on the rented machine). InstanceSurround.key_of() holds the ways out in sight. Every new set of them cleared what was drawn at once and had the whole place made again on a worker: Fornost 0.37 s, Bree 1.0 s, Moria 1.8 s, of it the land 0.26, 0.6 and 1.4 to 1.6 s. The land is the same for every set: FrameLand.floors_of() leaves the way tiles out. In that walk Fornost's main storey had at least nine such sets. The headless run does this in the frame; the game with a window does it on a worker, so the player sees no freeze but, by reading the code, no rock and land round the place until it is ready. Not seen on the laptop yet. Its own step.surround frames of 2026-12-27 were at most 68 ms. Fix on perf/315-surround-ways-1231: what is drawn stands until the new one is there, one job at a time, and the land already made is used again.
