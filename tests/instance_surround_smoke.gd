@@ -436,9 +436,11 @@ func check_finds(window: MapWindow, surround: InstanceSurround) -> void:
 	var open_ground: Node3D = surround.body
 	policy.visit("60")
 	surround.follow(app.catalogue, app.overlay, window, "61")
+	print("STATE first building=%s body=%s same=%s key=%s drawn_rooms=%s tops=%s" % [surround.building, surround.body, surround.body == open_ground, surround.key, surround.kinds.keys(), surround._cover_tops.size()])
 	check(surround.building and surround.body == open_ground, "A room found on open ground leaves the old surround standing while the new one is made")
 	policy.visit("2")
 	surround.follow(app.catalogue, app.overlay, window, "61")
+	print("STATE second building=%s body=%s same=%s key=%s drawn_rooms=%s tops=%s" % [surround.building, surround.body, surround.body == open_ground, surround.key, surround.kinds.keys(), surround._cover_tops.size()])
 	check(surround.building and surround.body == open_ground, "and so does the next room found")
 	var until: int = Time.get_ticks_msec() + 20000
 	while surround.body == open_ground and Time.get_ticks_msec() < until:
@@ -454,6 +456,7 @@ func check_finds(window: MapWindow, surround: InstanceSurround) -> void:
 	check(surround.body != null, "A hall under rock has its surround")
 	policy.visit("61")
 	surround.follow(app.catalogue, app.overlay, window, "60")
+	print("STATE rock building=%s body=%s same=%s key=%s drawn_rooms=%s tops=%s" % [surround.building, surround.body, surround.body == open_ground, surround.key, surround.kinds.keys(), surround._cover_tops.size()])
 	check(surround.building and surround.body == null, "Rock that rises over the room found does not stand over it")
 	surround.finish()
 	check(surround.body != null and surround.kinds.has("61"), "and the new rock leaves it free")

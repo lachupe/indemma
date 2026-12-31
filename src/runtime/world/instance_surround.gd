@@ -217,6 +217,7 @@ func follow(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, id:
 			clear_drawn()
 		key = wanted
 		var known: Dictionary = _gathered.get(wanted, {})
+		print("FOLLOW %s made=%s body=%s" % [wanted, _made.has(str(TypedRead.dict(known, "job").get("cache", ""))), body])
 		if not known.is_empty() and _made.has(str(known["job"]["cache"])):
 			used(_gathered_order, wanted)
 			used(_made_order, str(known["job"]["cache"]))
@@ -814,6 +815,7 @@ func hides_a_find(tops: PackedFloat32Array, grid: Vector2, columns: int, since: 
 			continue
 		var over: float = RectIndex.room_transform(layout, id, frame, map_window.origin).origin.y + FIND_COVER
 		var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(id), map_window.origin)
+		print("FIND %s over=%.1f rect=%s cells=%s" % [id, over, rect, Array(tops).filter(func(t: float) -> bool: return t > over).size()])
 		var low := Vector2i(((rect.position - grid) / FINE).round())
 		var high := Vector2i(((rect.end - grid) / FINE).round())
 		var wide: int = columns * SurroundMesh.COVER_CELLS
