@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1817"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit and map fixes"
+owner: "unassigned"
 request_id: "100fc37a5e2a1e0038aa9edee137ffff"
 requested_at: "2026-12-30T21:47:54Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
@@ -13,13 +13,12 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "59f97f25d20f", "verdict": "land", "check": ["elven_roof_smoke", "test_model_water.py", "model_water_smoke"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
-stage: "handed-over"
-branch: "mapedit/lorien-eave-1231@59f97f25d20ff88b8a368a8c98cb602136415cf1"
-worktree: "mume3d-me-rvfront"
-stage_note: "ready for coordinator; the eave fix on top of lorien-whole"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-rvfront", "branch": "mapedit/lorien-eave-1231@59f97f25d20ff88b8a368a8c98cb602136415cf1", "started": "2026-12-31T04:55:53Z"}
+landed: "22de55953097 2026-12-31"
+landed_work: "59f97f25d20f"
+review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "59f97f25d20f", "verdict": "land", "check": ["elven_roof_smoke", "test_model_water.py", "model_water_smoke"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "22de55953097 2026-12-31"}
+stage: "shots"
+stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: the look at the baked world; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1817 — no watre in the fountain

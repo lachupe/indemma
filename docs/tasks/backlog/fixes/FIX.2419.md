@@ -1,23 +1,21 @@
 ---
 id: "FIX.2419"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "A figure over the floor opening above an open flight stands on the step there; beside the opening it stands on the floor"}
 topic_plan: "self"
 fast_check: "stairs_in_sight_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "4ead44285b", "verdict": "land", "check": ["stairs_in_sight_smoke"], "source": "<storage>/topics/bugfixing-1230/review-343.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "handed-over"
-branch: "fix/stair-heights-1231@7c19da6d63"
-worktree: "mume3d-bf-2377"
-stage_note: "four smokes passed on arch; no landing gate, no review"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/stair-heights-1231@7c19da6d63", "started": "2026-12-31T09:39:09Z"}
+landed: "4ead44285b33 2026-12-31"
+landed_work: "7c19da6d6340"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "4ead44285b", "verdict": "land", "check": ["stairs_in_sight_smoke"], "source": "<storage>/topics/bugfixing-1230/review-343.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "4ead44285b33 2026-12-31"}
+closed: "2026-12-31"
 ---
 
 # FIX.2419 — Figures crossing the open stair in the floor of 5424, 5425 and 95860 hover at floor height

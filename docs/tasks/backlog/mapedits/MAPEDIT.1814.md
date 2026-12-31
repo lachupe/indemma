@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1814"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit and map fixes"
+owner: "unassigned"
 request_id: "7fe704819410e46d6fe2558e7655226a"
 requested_at: "2026-12-30T18:41:04Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
@@ -14,13 +14,12 @@ track: "Bugfixing"
 topic_plan: "self"
 fast_check: "offline measure of the model against the ground and the opening, and the gem tests"
 deep_check: "the request camera and 8345 facing west after the bake"
-review: {"reviewer": "a9e353125b4e8cc32", "model": "opus", "day": "2026-12-30", "sha": "cd9a44e47621", "verdict": "land", "check": ["test_land_rock_surfaces.py"], "source": "<storage>/topics/mapfix-1230/review-1814.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Mapedit and small map fixes"]
-stage: "handed-over"
-branch: "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617"
-worktree: "mume3d-me-wolfgate"
-stage_note: "ready for coordinator; one joined bake branch"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-wolfgate", "branch": "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617", "started": "2026-12-31T03:34:49Z"}
+landed: "a0891bc70182 2026-12-31"
+landed_work: "e4ae573414b2"
+review: {"reviewer": "a9e353125b4e8cc32", "model": "opus", "day": "2026-12-30", "sha": "cd9a44e47621", "verdict": "land", "check": ["test_land_rock_surfaces.py"], "source": "<storage>/topics/mapfix-1230/review-1814.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "a0891bc70182 2026-12-31"}
+stage: "shots"
+stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (5 commit(s) with changes after the judged cd9a44e47621); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1814 — wolfgate needs to be a bit smaller, i would even say, inverted over Y axis, so that it is not that p

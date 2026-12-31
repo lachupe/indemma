@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1828"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit and map fixes"
+owner: "unassigned"
 request_id: "4caf59e915e6968a765e9358a2f0e2fa"
 requested_at: "2026-12-30T21:53:43Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
@@ -13,13 +13,12 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-review: {"reviewer": "independent reviewer a8e63760ecce8d1a7", "model": "opus", "day": "2026-12-31", "sha": "620dd8a96c97", "verdict": "land", "check": ["stair_trunks_smoke"], "remaining": "none in code; the user's look at stairs 21963 and 21969 after the bake", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
-stage: "handed-over"
-branch: "mapedit/lorien-reds-1231@04e63c1e19f1022277425484f5da7c3108ebeb87"
-worktree: "mume3d-me-rvground"
-stage_note: "ready for coordinator"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-rvground", "branch": "mapedit/lorien-reds-1231@04e63c1e19f1022277425484f5da7c3108ebeb87", "started": "2026-12-31T07:24:34Z"}
+landed: "620dd8a96c97 2026-12-31"
+landed_work: "04e63c1e19f1"
+review: {"reviewer": "independent reviewer a8e63760ecce8d1a7", "model": "opus", "day": "2026-12-31", "sha": "620dd8a96c97", "verdict": "land", "check": ["stair_trunks_smoke"], "remaining": "none in code; the user's look at stairs 21963 and 21969 after the bake", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "620dd8a96c97 2026-12-31"}
+stage: "shots"
+stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none in code; the user's look at stairs 21963 and 21969 after the bake; a review of what landed (1 commit(s) with changes after the judged 620dd8a96c97); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1828 — What is this slab stair? we cannot use this crap model, really

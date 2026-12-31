@@ -1,24 +1,23 @@
 ---
 id: "FIX.2431"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Mapedit and map fixes"
+owner: "unassigned"
 requests: ["9e048af6701b227dae6806e7811365ef"]
 verification: {"scenario": "Round 101331 no room hangs above the ground"}
 topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
 track: "Bugfixing"
-review: {"reviewer": "aabe538af1c0a36e9", "model": "opus", "day": "2026-12-30", "sha": "336cabbc3997", "verdict": "land", "check": ["instance_floors_smoke"], "source": "<storage>/topics/mapfix-1230/review-2431.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Mapedit and small map fixes"]
-stage: "handed-over"
-branch: "fix/2431-rivendell-ground-1230@336cabbc3997864770715796d433a08c76b9594b"
-worktree: "mume3d-me-rvground"
-stage_note: "ready for coordinator"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-rvground", "branch": "fix/2431-rivendell-ground-1230@336cabbc3997864770715796d433a08c76b9594b", "started": "2026-12-31T00:18:45Z"}
+landed: "336cabbc3997 2026-12-31"
+landed_work: "336cabbc3997"
+review: {"reviewer": "aabe538af1c0a36e9", "model": "opus", "day": "2026-12-30", "sha": "336cabbc3997", "verdict": "land", "check": ["instance_floors_smoke"], "source": "<storage>/topics/mapfix-1230/review-2431.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "336cabbc3997 2026-12-31"}
+stage: "shots"
+stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Round 101331 no room hangs above the ground"
 ---
 
 # FIX.2431 — Rivendell: rooms round the Path Bordered by Pine Trees hang in the air with no terrain under them

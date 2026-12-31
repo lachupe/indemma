@@ -1,21 +1,19 @@
 ---
 id: "FEAT.733"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "mume-4e"
+owner: "unassigned"
 verification: {"visual": "Four views after the bake: the house in the open valley, the bridge on both banks, no pit; tests/test_laid_ground.py green on the baked land"}
 topic_plan: "self"
 fast_check: "tests/test_laid_ground.py"
 deep_check: "tests/test_rivendell_river.py on the baked land"
 implementers: ["e4b69b55-4dc7-5f60-b18e-8d2b4be949ba", "mume-4e"]
-stage: "handed-over"
-branch: "feat/733-open-valley-1230@ccb6fac0e2"
-worktree: "mume3d-rv-open-valley-1230"
-stage_note: "waits for the next planned bake"
-assignment: {"session": "e4b69b55-4dc7-5f60-b18e-8d2b4be949ba", "name": "mume-4e", "machine": "archalpha", "worktree": "mume3d-rv-open-valley-1230", "branch": "feat/733-open-valley-1230@ccb6fac0e2", "started": "2026-12-30T21:53:14Z"}
+landed: "3177f088787f 2026-12-31"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FEAT.733 — Rivendell's valley: the miniature stands in an open green valley, not in a slot between two cliffs (first and most critical part of Rivendell)

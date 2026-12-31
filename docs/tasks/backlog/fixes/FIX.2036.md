@@ -1,22 +1,21 @@
 ---
 id: "FIX.2036"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 verification: {"scenario": "the acceptance lines hold in a test and in pictures of one face per cover kind"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "1a7391689673", "verdict": "land", "check": ["test_side_pieces.py"], "remaining": "gate at this SHA; the gap's width scaling and the hinge height are unguarded by tests; pictures after the bake", "source": "storage/tmp/hardening/review-2036c.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/2036-seat-rework-1229@1a739168967338f612410467a6873f01f54fd93d"
-worktree: "mume3d-h2036"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2036", "branch": "fix/2036-seat-rework-1229@1a739168967338f612410467a6873f01f54fd93d", "started": "2026-12-29T16:02:01Z"}
+landed: "f6ad1a0caca9 2026-12-31"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "1a7391689673", "verdict": "land", "check": ["test_side_pieces.py"], "remaining": "gate at this SHA; the gap's width scaling and the hinge height are unguarded by tests; pictures after the bake", "source": "storage/tmp/hardening/review-2036c.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "f6ad1a0caca9 2026-12-31"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: gate at this SHA; the gap's width scaling and the hinge height are unguarded by tests; pictures after the bake; a review of what landed (472 commit(s) with changes after the judged 1a7391689673) \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and in pictures of one face per cover kind"
 ---
 
 # FIX.2036 — A found secret door before a model belongs on the model's own wall

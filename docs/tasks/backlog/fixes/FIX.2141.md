@@ -1,13 +1,16 @@
 ---
 id: "FIX.2141"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "Performance track"
+landed: "345cc51b5b21 2026-12-31"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2141 --session=ID"
 ---
 
 # FIX.2141 — Urgent pool work can wait until a background group ends

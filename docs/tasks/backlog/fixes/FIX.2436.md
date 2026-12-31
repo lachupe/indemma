@@ -1,24 +1,23 @@
 ---
 id: "FIX.2436"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 requests: ["513cf17fa4141b9c23927a655da790b3"]
 verification: {"scenario": "From 8206 the small camp is open and reads as a camp"}
 topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
 track: "Bugfixing"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "ea87550717", "verdict": "land", "check": ["miniature_outside_smoke"], "source": "<storage>/topics/bugfixing-1230/review-337.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "mume-bc"]
-stage: "handed-over"
-branch: "fix/bugs-client-b-1231"
-worktree: "mume3d-bf-2426"
-stage_note: "Handed over in fix/bugs-client-b-1231 @ b5a4bc435e, no bake; gate passed 10 of 10; review 337 LAND"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/bugs-client-b-1231", "started": "2026-12-31T05:25:50Z"}
+landed: "f7e769d42c0d 2026-12-31"
+landed_work: "b5a4bc435ed5"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "ea87550717", "verdict": "land", "check": ["miniature_outside_smoke"], "source": "<storage>/topics/bugfixing-1230/review-337.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "f7e769d42c0d 2026-12-31"}
+stage: "shots"
+stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 From 8206 the small camp is open and reads as a camp"
 ---
 
 # FIX.2436 — Misty Mountains: the small camp by the Source of the River is a solid block covered in dark rock

@@ -1,24 +1,23 @@
 ---
 id: "MAPEDIT.679"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit and map fixes"
+owner: "unassigned"
 request_id: "6afc40ed72da9911504e91a765376aa2"
 requested_at: "2026-11-13T21:11:44Z"
 verification: {"visual": "104163, 104164 and 104165 north show one unbroken hedge about nine feet high"}
 topic_plan: "self"
 fast_check: "test_side_pieces.py"
 deep_check: "pictures of the three sides after the next bake"
-review: {"reviewer": "af0a74e76bfca1852", "model": "opus", "day": "2026-12-30", "sha": "ee1c8459eb92", "verdict": "land", "check": ["test_side_pieces.py"], "source": "<storage>/topics/mapfix-1230/review-679-round2.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "924a2ef7-288c-4b2a-aabd-e1d52d820fe5", "Mapedit and map fixes", "Mapedit orphans", "Mapedits", "mume-7c"]
-stage: "handed-over"
-branch: "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617"
-worktree: "mume3d-me-greathedge"
-stage_note: "ready for coordinator; one joined bake branch"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-greathedge", "branch": "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617", "started": "2026-12-31T03:34:55Z"}
+landed: "ee1c8459eb92 2026-12-31"
+landed_work: "e4ae573414b2"
+review: {"reviewer": "af0a74e76bfca1852", "model": "opus", "day": "2026-12-30", "sha": "ee1c8459eb92", "verdict": "land", "check": ["test_side_pieces.py"], "source": "<storage>/topics/mapfix-1230/review-679-round2.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "ee1c8459eb92 2026-12-31"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (5 commit(s) with changes after the judged ee1c8459eb92)"
 ---
 
 # MAPEDIT.679 — exit north is not blocked. brown fox cannot be missing, its a MOB

@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1822"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit and map fixes"
+owner: "unassigned"
 request_id: "ae2aa47cafa9e0d9d031c695f9268bd4"
 requested_at: "2026-12-30T21:51:05Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
@@ -13,13 +13,12 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "f87690a67edf", "verdict": "land", "check": ["model_water_smoke", "test_lorien_rooms.py"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
-stage: "handed-over"
-branch: "mapedit/lorien-stones-1231@f87690a67edf840c7a3e3e2d9df80c0d790d215d"
-worktree: "mume3d-hk-lorien2"
-stage_note: "ready for coordinator"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-hk-lorien2", "branch": "mapedit/lorien-stones-1231@f87690a67edf840c7a3e3e2d9df80c0d790d215d", "started": "2026-12-31T06:10:01Z"}
+landed: "7a2dbbc04934 2026-12-31"
+landed_work: "f87690a67edf"
+review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "f87690a67edf", "verdict": "land", "check": ["model_water_smoke", "test_lorien_rooms.py"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "7a2dbbc04934 2026-12-31"}
+stage: "shots"
+stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: the look at the baked world; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1822 — this is THE mirror of galadriel. Could be more serious!

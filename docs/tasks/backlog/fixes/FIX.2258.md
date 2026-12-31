@@ -1,21 +1,19 @@
 ---
 id: "FIX.2258"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Mapedit and map fixes"
+owner: "unassigned"
 verification: {"visual": "The rooms' pictures after the next bake"}
 topic_plan: "self"
 fast_check: "tests/test_side_kits.py"
 deep_check: "landing gate"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Mapedit and small map fixes"]
-stage: "handed-over"
-branch: "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617"
-worktree: "mume3d-me-hedge"
-stage_note: "ready for coordinator; one joined bake branch"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-hedge", "branch": "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617", "started": "2026-12-31T03:35:01Z"}
+landed: "bfc1280a2243 2026-12-31"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.2258 — Dark four-cornered patches on the rock slope beside room 580, and a black pit beside 2016

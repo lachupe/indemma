@@ -1,23 +1,21 @@
 ---
 id: "FIX.2408"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Ost-in-Edhil worker"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "No look from a doorway or a bank beside an opening into a built room ends on nothing between the floor, the jamb and the cut end of the wall; no rock before a framed doorway"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell_corners tests.test_cave_joins"
 deep_check: "storage/topics/edhil-1230/f2408_final.py, f2408_origin.py and f2408_hash.py over every frame, f2408_banks2.py at the banks, in memory"
-review: {"reviewer": "edhil_jamb_review", "model": "Codex GPT-6.3 high", "day": "2026-12-30", "sha": "32a19dc412d6", "verdict": "land", "check": ["test_cave_shell_corners.py", "test_cave_joins.py"], "source": "storage/topics/edhil-1230/2408-independent.md and board 43c07da1dacf", "topic": {}, "recorded_by": "01a2c13c-3375-7841-aaf7-c541898cc20f"}
 implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "mume-e7"]
-stage: "handed-over"
-branch: "mapedit/edhil-workshops@5a45d561bf"
-worktree: "mume3d-jamb-floor"
-stage_note: "Lands only inside the joined branch mapedit/edhil-workshops with MAPEDIT.1813, FIX.2401, FIX.2408 and FIX.2412, in the next normal package. Reviewed: land. Gate passed, handover_check ok. The look in the game after the bake is still open."
-assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-jamb-floor", "branch": "mapedit/edhil-workshops@5a45d561bf", "started": "2026-12-30T21:45:29Z"}
+landed: "c96f75fe165b 2026-12-31"
+review: {"reviewer": "edhil_jamb_review", "model": "Codex GPT-6.3 high", "day": "2026-12-30", "sha": "32a19dc412d6", "verdict": "land", "check": ["test_cave_shell_corners.py", "test_cave_joins.py"], "source": "storage/topics/edhil-1230/2408-independent.md and board 43c07da1dacf", "topic": {}, "recorded_by": "01a2c13c-3375-7841-aaf7-c541898cc20f", "landed": "c96f75fe165b 2026-12-31"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (16 commit(s) with changes after the judged 32a19dc412d6) \u00b7 planned: scenario \u00b7 No look from a doorway or a bank beside an opening into a built room ends on nothing between the floor, the jamb and the cut end of the wall; no rock before a framed doorway"
 ---
 
 # FIX.2408 — At the corners of every cave opening into a built room a strip of the floor is missing

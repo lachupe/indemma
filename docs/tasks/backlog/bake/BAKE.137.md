@@ -1,12 +1,15 @@
 ---
 id: "BAKE.137"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: ["FEAT.710"]
 owner: "unassigned"
 verification: {}
+landed: "16f3463eff28 2026-12-31"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 name the builder with ticket_review.py attribute BAKE.137 --session=ID"
 ---
 
 # BAKE.137 — The preflight runs this tree's bake checks on the shipped world

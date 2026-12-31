@@ -1,22 +1,21 @@
 ---
 id: "FIX.2401"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Ost-in-Edhil worker"
+owner: "unassigned"
 verification: {"scenario": "Water open under decks and to level banks; every dry roof under a built room closed; no rock through a floor"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell_overhead tests.test_cave_shell"
 deep_check: "tests/test_cave_shell_shipped.py and an in-memory before/after of every frame with a built room over a cave"
-review: {"reviewer": "edhil_c1_review", "model": "Codex GPT-6.3 Astra high", "day": "2026-12-30", "sha": "f3b2679f8876", "verdict": "land", "check": ["test_cave_shell_overhead.py", "test_cave_shell_ways.py"], "source": "storage/topics/edhil-1230/c1-resolution.md and c1.md", "held_by": ["edhil_c1_review"], "answers": "Raised low roof, kept bank bounds and clipped all 15 faces, closed south ray gap, checked each height per way, restored dry controls, corrected evidence and bake costs, tested loaded bridge facts. Original reviewer lifted all seven findings.", "topic": {}, "recorded_by": "01a2c13c-3375-7841-aaf7-c541898cc20f"}
 implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "mume-e7"]
-stage: "handed-over"
-branch: "mapedit/edhil-workshops@5a45d561bf"
-worktree: "mume3d-shell-water"
-stage_note: "Lands only inside the joined branch mapedit/edhil-workshops with MAPEDIT.1813, FIX.2401, FIX.2408 and FIX.2412, in the next normal package. Reviewed: land. Gate passed, handover_check ok. The look in the game after the bake is still open."
-assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-shell-water", "branch": "mapedit/edhil-workshops@5a45d561bf", "started": "2026-12-30T21:47:00Z"}
+landed: "f3b2679f8876 2026-12-31"
+landed_work: "5a45d561bf11"
+review: {"reviewer": "edhil_c1_review", "model": "Codex GPT-6.3 Astra high", "day": "2026-12-30", "sha": "f3b2679f8876", "verdict": "land", "check": ["test_cave_shell_overhead.py", "test_cave_shell_ways.py"], "source": "storage/topics/edhil-1230/c1-resolution.md and c1.md", "held_by": ["edhil_c1_review"], "answers": "Raised low roof, kept bank bounds and clipped all 15 faces, closed south ray gap, checked each height per way, restored dry controls, corrected evidence and bake costs, tested loaded bridge facts. Original reviewer lifted all seven findings.", "topic": {}, "recorded_by": "01a2c13c-3375-7841-aaf7-c541898cc20f", "landed": "f3b2679f8876 2026-12-31"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (11 commit(s) with changes after the judged f3b2679f8876) \u00b7 planned: scenario \u00b7 Water open under decks and to level banks; every dry roof under a built room closed; no rock through a floor"
 ---
 
 # FIX.2401 — A cave's water opens to the bridge and the banks built over it, and no rock stands through their floors

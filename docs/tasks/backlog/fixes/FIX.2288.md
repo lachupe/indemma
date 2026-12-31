@@ -1,13 +1,16 @@
 ---
 id: "FIX.2288"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "House kit track"
+landed: "f4a2a0a8f251 2026-12-31"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2288 --session=ID"
 ---
 
 # FIX.2288 — A pilaster of the wall stands in the middle of an open doorway (111188)

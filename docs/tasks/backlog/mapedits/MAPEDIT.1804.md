@@ -1,22 +1,21 @@
 ---
 id: "MAPEDIT.1804"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Tharbad reshaping"
+owner: "unassigned"
 verification: {"visual": "Align the yard, guild and shop above the northern street row, keep compact mansion east of yard with west wall bare. Fit internal plots on south bank per \u201cWhy not use the inner space instead?\u201d Keep four pursuit circuits and the south gate."}
 topic_plan: "self"
 fast_check: "Solve layout and check every changed edge, both ways, plus plot fit and spec drift."
 deep_check: "Package bake and inspect full approaches, collision and group placement at the revised streets and river."
-stage: "handed-over"
-branch: "mapedit/tharbad-city-30"
-worktree: "mume3d-tharbad-city-30"
-stage_note: "Combined Tharbad branch. House Kit completed changes. Coordinator request follows gate on final tip. Shared bake and first looks per storage/topics/tharbad-30/postbake.md remain."
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-city-30", "branch": "mapedit/tharbad-city-30", "started": "2026-12-30T09:10:28Z"}
 implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "6f05406a", "Tharbad reshaping"]
-review: {"reviewer": "city_review", "model": "Codex", "day": "2026-12-30", "sha": "c633952e16a9", "verdict": "land", "check": ["test_tharbad_details.py", "test_tharbad_small.py", "test_tharbad_small_baked.py"], "measured": "Three straight 16 m connections, 10 dry infill sites and 26 houses at distance.", "remaining": "Shared package bake, first looks and traversal per storage/topics/tharbad-30/postbake.md.", "source": "storage/topics/tharbad-30/review1.md, Opus High review2.md and Codex high fixture-delta.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
+landed: "c633952e16a9 2026-12-31"
+landed_work: "c633952e16a9"
+review: {"reviewer": "city_review", "model": "Codex", "day": "2026-12-30", "sha": "c633952e16a9", "verdict": "land", "check": ["test_tharbad_details.py", "test_tharbad_small.py", "test_tharbad_small_baked.py"], "measured": "Three straight 16 m connections, 10 dry infill sites and 26 houses at distance.", "remaining": "Shared package bake, first looks and traversal per storage/topics/tharbad-30/postbake.md.", "source": "storage/topics/tharbad-30/review1.md, Opus High review2.md and Codex high fixture-delta.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "landed": "c633952e16a9 2026-12-31"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Shared package bake, first looks and traversal per storage/topics/tharbad-30/postbake.md."
 ---
 
 # MAPEDIT.1804 — Tharbad aligned Shadows junction and inner building plots

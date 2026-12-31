@@ -1,23 +1,22 @@
 ---
 id: "FIX.2331"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"measurement": "rock_door_clear_smoke count of mouths with land over the sill, by replay in memory before and after; no mouth worse"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "9de0b5050623", "verdict": "land", "check": ["test_small_seats.py"], "source": "<storage>/topics/bugfixing-1230/review-329.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "handed-over"
-branch: "fix/bugs-bake-1231"
-worktree: "mume3d-bf-2300"
-stage_note: "In the bake bundle fix/bugs-bake-1231 @ 4cc8ce6879, gate passed, review LAND; waits for the 13:00 bake of 31 December."
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2300", "branch": "fix/bugs-bake-1231", "started": "2026-12-31T02:29:08Z"}
+landed: "a3e896e37393 2026-12-31"
+landed_work: "23a0e9bc1645"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "9de0b5050623", "verdict": "land", "check": ["test_small_seats.py"], "source": "<storage>/topics/bugfixing-1230/review-329.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "a3e896e37393 2026-12-31"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 9de0b5050623) \u00b7 planned: measurement \u00b7 rock_door_clear_smoke count of mouths with land over the sill, by replay in memory before and after; no mouth worse"
 ---
 
 # FIX.2331 — The land in front of 16 rock mouths lies higher than their sill and covers the foot of the opening

@@ -1,24 +1,23 @@
 ---
 id: "FIX.2429"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 requests: ["0d7655fee54af4bd581907386e127c7d"]
 verification: {"scenario": "Moving camera at 103154 east and 8050 down shows no flicker"}
 topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
 track: "Bugfixing"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "ea87550717", "verdict": "land", "check": ["coplanar_ways_smoke"], "source": "<storage>/topics/bugfixing-1230/review-337.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "mume-bc"]
-stage: "handed-over"
-branch: "fix/bugs-client-b-1231"
-worktree: "mume3d-bf-2426"
-stage_note: "Handed over in fix/bugs-client-b-1231 @ b5a4bc435e, no bake; gate passed 10 of 10; review 337 LAND"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/bugs-client-b-1231", "started": "2026-12-31T05:25:53Z"}
+landed: "aeb1a20a1e0c 2026-12-31"
+landed_work: "b5a4bc435ed5"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "ea87550717", "verdict": "land", "check": ["coplanar_ways_smoke"], "source": "<storage>/topics/bugfixing-1230/review-337.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "aeb1a20a1e0c 2026-12-31"}
+stage: "shots"
+stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: camera unclear: the text of FIX.2429 names request c9f0a7a17838f9310feb7894e5b1f93d; say whose request it is with task_index.py set FIX.2429 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Moving camera at 103154 east and 8050 down shows no flicker"
 ---
 
 # FIX.2429 — Entrances and stair-hole frames flicker where two surfaces lie on each other (103154 east, 8050 down)

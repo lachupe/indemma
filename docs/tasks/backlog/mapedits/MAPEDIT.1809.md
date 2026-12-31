@@ -1,22 +1,21 @@
 ---
 id: "MAPEDIT.1809"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"visual": "Not looked at yet: street views after the bake"}
 topic_plan: "self"
 fast_check: "tests/test_town_returns.py"
 deep_check: "street views after the bake"
 track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "handed-over"
-branch: "mapedit/1810-decks-and-village-1230@a964e8441a"
-worktree: "mume3d-bf-2300"
-stage_note: "built on fix/havens-rest-walls-1230 @ fb5cb5e606, lands with MAPEDIT.1810"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2300", "branch": "mapedit/1810-decks-and-village-1230@a964e8441a", "started": "2026-12-30T23:24:56Z"}
+landed: "fb5cb5e606da 2026-12-31"
+landed_work: "a964e8441a74"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.1809 — Grey Havens: crude town stone and a timber fence between the white walls

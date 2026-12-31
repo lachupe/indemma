@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1819"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit and map fixes"
+owner: "unassigned"
 request_id: "0cdd081d56f00bb7092e51a4a27a12e3"
 requested_at: "2026-12-30T21:50:06Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
@@ -13,13 +13,12 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "25ef9db198ff", "verdict": "land", "check": ["test_bridges_under.py", "test_frame_water_baked.py"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
-stage: "handed-over"
-branch: "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617"
-worktree: "mume3d-hk-streams"
-stage_note: "ready for coordinator; one joined bake branch"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-hk-streams", "branch": "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617", "started": "2026-12-31T03:34:10Z"}
+landed: "a481c43ca9a8 2026-12-31"
+landed_work: "e4ae573414b2"
+review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "25ef9db198ff", "verdict": "land", "check": ["test_bridges_under.py", "test_frame_water_baked.py"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "a481c43ca9a8 2026-12-31"}
+stage: "shots"
+stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: the look at the baked world; a review of what landed (1 commit(s) with changes after the judged 25ef9db198ff); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1819 — terrain under the bridge does not show water. General issue with the bridges, it feel like i have to
