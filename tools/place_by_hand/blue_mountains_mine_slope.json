@@ -1,0 +1,29 @@
+{
+	"name": "blue-mountains-mine-slope",
+	"who": "the user, 2026-12-31 (planned houses by the room's words)",
+	"rooms": [
+		{
+			"room": "map:744",
+			"frame": "",
+			"fields": {
+				"sky": "open",
+				"boundaries": {
+					"north": "rock",
+					"east": "hedge",
+					"west": "hedge"
+				},
+				"side_kinds": {
+					"east": {
+						"kind": "brush",
+						"evidence": "The room says: \"This steep slope is covered with bushes and small trees\". Low brush closes this side. Undo: drop this side"
+					},
+					"west": {
+						"kind": "brush",
+						"evidence": "The room says: \"This steep slope is covered with bushes and small trees\". Low brush closes this side. Undo: drop this side"
+					}
+				}
+			},
+			"evidence": "Above a Mine Entrance is a steep slope in the open; no word names a house, so none stands here and bushes close it east and west, and low boulders on the rim over the mine close it north (sides_hand.json, blue-mountains-mine-slope-north), with the look down left free. Undo: drop this line (spec blue-mountains-mine-slope)"
+		}
+	]
+}
