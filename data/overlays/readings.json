@@ -1915,17 +1915,17 @@
 				{"prop": "wall_lantern", "pieces": ["bmh_wall_lantern"], "anchor": "wall", "side": "south", "along": 0.85, "off": 0.47, "up": 1.7, "facing": 0.0, "height": 0.7, "tint": "none", "evidence": "FEAT.912: moved from the north wall, which stands open to the cavern of Gabil Felak; MAPEDIT.1625: hung on the wall, was off 0.8, up 0.0 (the user, 2026-12-30: \"Do it\", to hang the other wall lanterns too); frozen from the game's own placement (props_placed_dump, ADR 0210 step 3); was: by hand, FEAT.844: Dum Khazdul image, wall lights mark the rows of doors and leave the sloping way open."}
 			],
 			"curated": true,
-			"ceiling_hall": "h97309",
-			"ceiling_rise": 2.4,
-			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): A modest residential passage of simple homes. The low side branch under the ironworks stays capped."
+			"ceiling_hall": "h97311",
+			"ceiling_rise": 3.7,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): A modest residential passage of simple homes. The low side branch under the ironworks stays capped. FEAT.912: over 97311 and 97310 the vault springs above the arches that open to the cavern."
 		},
 		"mume:667641": {
 			"hand": [{"prop": "wall_lantern", "pieces": ["bmh_wall_lantern"], "anchor": "wall", "side": "east", "along": 0.5, "off": 0.77, "up": 1.7, "facing": 0.0, "height": 0.7, "tint": "none", "evidence": "MAPEDIT.1625: hung on the wall, was off 0.8, up 0.0 (the user, 2026-12-30: \"Do it\", to hang the other wall lanterns too); frozen from the game's own placement (props_placed_dump, ADR 0210 step 3); was: by hand, FEAT.844: Dum Khazdul image, wall lights mark the rows of doors and leave the sloping way open."},
 				{"prop": "wall_lantern", "pieces": ["bmh_wall_lantern"], "anchor": "wall", "side": "east", "along": 0.275, "off": 0.77, "up": 1.7, "facing": 0.0, "height": 0.7, "tint": "none", "evidence": "MAPEDIT.1625: hung on the wall, was off 0.8, up 0.0 (the user, 2026-12-30: \"Do it\", to hang the other wall lanterns too); frozen from the game's own placement (props_placed_dump, ADR 0210 step 3); was: by hand, FEAT.844: Dum Khazdul image, wall lights mark the rows of doors and leave the sloping way open."}],
 			"curated": true,
-			"ceiling_hall": "h97309",
-			"ceiling_rise": 2.4,
-			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): A modest residential passage of simple homes. The low side branch under the ironworks stays capped."
+			"ceiling_hall": "h97311",
+			"ceiling_rise": 3.7,
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): A modest residential passage of simple homes. The low side branch under the ironworks stays capped. FEAT.912: over 97311 and 97310 the vault springs above the arches that open to the cavern."
 		},
 		"mume:11916088": {
 			"hand": [{"prop": "wall_lantern", "pieces": ["bmh_wall_lantern"], "anchor": "wall", "side": "east", "along": 0.5, "off": 0.77, "up": 1.7, "facing": 0.0, "height": 0.7, "tint": "none", "evidence": "MAPEDIT.1625: hung on the wall, was off 0.8, up 0.0 (the user, 2026-12-30: \"Do it\", to hang the other wall lanterns too); frozen from the game's own placement (props_placed_dump, ADR 0210 step 3); was: by hand, FEAT.844: Dum Khazdul image, wall lights mark the rows of doors and leave the sloping way open."},
