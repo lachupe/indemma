@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 requests: ["bc77e3eed7b6d69d4ad75d8696d9f951"]
+review: {"reviewer": "cove reviewer (fresh)", "model": "opus", "day": "2026-12-31", "sha": "93308c05d483", "verdict": "land", "check": ["room_steps_smoke"], "remaining": "run room_steps_smoke; walk 17856 and the corners of 11586 in the game", "source": "<storage>/topics/town-reports-1231/REVIEW-tower.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # FIX.2479 — Tower at the Gate 17856: walking stops short of the parapet, at a radius round the middle
@@ -50,3 +51,15 @@ Blockers / unverified: <explicit, or none>
 ## Request, the user in the game, 2026-12-31
 
 17856: "cannot shift+W past this border, seems to be a radius. Allow to go to the edge of the room". Pictures: keep/finds/request-pictures/REQUEST_ID.webp for each request id above; camera and room context in keep/finds/remote/records.
+
+## Independent review 2026-12-31 · 93308c05d483 · cove reviewer (fresh)
+
+- reviewer: cove reviewer (fresh)
+- model: opus
+- day: 2026-12-31
+- sha: 93308c05d483
+- verdict: land
+- check: room_steps_smoke
+- remaining: run room_steps_smoke; walk 17856 and the corners of 11586 in the game
+- source: <storage>/topics/town-reports-1231/REVIEW-tower.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
