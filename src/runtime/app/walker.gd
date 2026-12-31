@@ -385,8 +385,9 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 		return inward.normalized() if inward.length() > 0.01 else facing_of(figure)
 	var doors: PackedVector3Array = city_stops(from, to)
 	if doors.is_empty():
-		var floored: FloorWalk = floor_walk_on(figure, strides, from, to, way, goal)
-		figure.set_meta(STRIDES, strides_on(figure, strides, from, way, to))
+		var chain: PackedStringArray = strides_on(figure, strides, from, way, to)
+		figure.set_meta(STRIDES, chain)
+		var floored: FloorWalk = walk_on_floors(chain, figure.position, goal)
 		if floored != null:
 			return walk_through(figure, floored.stops, goal, duration, from, to, floored)
 		doors = road_stops(from, to, way, figure.position, goal)
@@ -416,23 +417,37 @@ class FloorWalk extends RefCounted:
 		stops.append_array(walk.stops.slice(0, count))
 		rooms.append_array(walk.rooms.slice(0, count))
 
-func floor_walk_on(figure: EntityView, strides: PackedStringArray, from: String, to: String, way: String, goal: Vector3) -> FloorWalk:
-	var found: FloorWalk = lead_in(figure, strides, from, goal)
-	var last: FloorWalk = floor_walk(from, to, way, found.stops[-1] if not found.stops.is_empty() else figure.position, goal)
-	if last != null:
-		found.go_on(last, last.stops.size())
-	return found if not found.stops.is_empty() else null
-
-func lead_in(figure: EntityView, strides: PackedStringArray, into: String, goal: Vector3) -> FloorWalk:
+func walk_on_floors(chain: PackedStringArray, start: Vector3, goal: Vector3) -> FloorWalk:
+	var open: bool = false
+	for at: int in range(0, chain.size(), 2):
+		open = open or not open_floor(chain[at]).is_empty()
+	if not open or chain.size() < 3:
+		return null
 	var found := FloorWalk.new()
-	var at: int = stride_at(figure, strides, into)
-	var start: Vector3 = figure.position
-	while at >= 0 and at < strides.size() - 1:
-		var next: FloorWalk = floor_walk(strides[at], strides[at + 2], strides[at + 1], start, goal)
+	for at: int in range(0, chain.size() - 2, 2):
+		var last: bool = at == chain.size() - 3
+		var next: FloorWalk = floor_walk(chain[at], chain[at + 2], chain[at + 1], start, goal)
 		if next != null:
-			found.go_on(next, next.gate + 1)
-			start = found.stops[-1]
-		at += 2
+			found.go_on(next, next.stops.size() if last else next.gate + 1)
+		else:
+			next = ordinary_walk(chain[at], chain[at + 2], chain[at + 1], start, goal if last else player_spot(chain[at + 2], BakedRooms.opposite(chain[at + 1])))
+			found.go_on(next, next.stops.size())
+		start = found.stops[-1]
+	return found
+
+func ordinary_walk(from: String, to: String, way: String, start: Vector3, goal: Vector3) -> FloorWalk:
+	var found := FloorWalk.new()
+	found.stops = road_stops(from, to, way, start, goal)
+	if found.stops.is_empty():
+		found.stops = doorways(from, to, way, start, goal)
+	if found.stops.is_empty():
+		found.stops.append(start.lerp(goal, side_crossed(from, way, start, goal)))
+	found.gate = 0
+	for k: int in found.stops.size():
+		if in_square(from, found.stops[k]):
+			found.gate = k
+	for k: int in found.stops.size():
+		found.rooms.append(from if k <= found.gate else to)
 	return found
 
 func stride_at(figure: EntityView, strides: PackedStringArray, into: String) -> int:
@@ -479,10 +494,10 @@ func floor_walk(from: String, to: String, way: String, start: Vector3, goal: Vec
 	var found := FloorWalk.new()
 	found.gate = crossing.gate
 	for k: int in crossing.stops.size():
-		var before: bool = k <= crossing.gate
+		var room: String = from if k <= crossing.gate else to
 		var at: Vector2 = crossing.stops[k]
-		found.stops.append(on_drawn_ground(Vector3(at.x, start.y if before else goal.y, at.y), from if before else to))
-		found.rooms.append(from if before else to)
+		found.stops.append(on_drawn_ground(Vector3(at.x, ports.map.window().center(room).y, at.y), room))
+		found.rooms.append(room)
 	return found
 
 func inside_walk(id: String, start: Vector3, goal: Vector3) -> FloorWalk:
@@ -530,9 +545,13 @@ func stops_on_floor(id: String, start: Vector3, goal: Vector3) -> PackedVector3A
 	return found
 
 func path_in(figure: EntityView, id: String, goal: Vector3) -> PackedVector3Array:
-	var path: PackedVector3Array = lead_in(figure, strides_of(figure), id, goal).stops
-	path.append_array(path_on_floor(id, path[-1] if not path.is_empty() else figure.position, goal))
-	return path
+	var strides: PackedStringArray = strides_of(figure)
+	var at: int = stride_at(figure, strides, id)
+	var floored: FloorWalk = walk_on_floors(strides.slice(at), figure.position, goal) if at >= 0 else null
+	if floored == null:
+		return path_on_floor(id, figure.position, goal)
+	floored.stops.append(goal)
+	return floored.stops
 
 func path_on_floor(id: String, start: Vector3, goal: Vector3) -> PackedVector3Array:
 	var path: PackedVector3Array = stops_on_floor(id, start, goal)

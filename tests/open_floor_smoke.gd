@@ -18,7 +18,7 @@ func run() -> void:
 	await holding()
 	await crowds()
 	await walks_round()
-	await comes_and_goes()
+	await ways_in_and_out()
 	await backstabs()
 	await controls()
 	print("open floor smoke %s" % ("FAILED" if failed else "OK"))
@@ -184,7 +184,7 @@ func feet_stay(zone: PackedVector2Array, figure: EntityView, where: String) -> v
 		await process_frame
 	check(seen > 1, "%s: the walk was looked at %d times" % [where, seen])
 
-func comes_and_goes() -> void:
+func ways_in_and_out() -> void:
 	var view: MapRoomView = new_view("made-up bend with ways")
 	var place := Place.new(Floor.new("a bend", 16.0, 16.0))
 	var zone: PackedVector2Array = outline(BEND)

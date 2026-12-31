@@ -186,8 +186,14 @@ func may_stand(view: MapRoomView, from: Vector3, to: Vector3, length: float) -> 
 		return false
 	if on_floor(view, to):
 		return not steep_ahead(view, from, to)
-	var stand: Vector3 = view.to_global(RoomArea.of(view).stand)
-	return not on_floor(view, from) and RoomOccupants.flat_distance(to, stand) < RoomOccupants.flat_distance(from, stand)
+	if on_floor(view, from):
+		return false
+	var held: Vector3 = PeopleFloor.nearest_open(view, view.to_local(to))
+	var off: float = RoomOccupants.flat_distance(to, view.to_global(held))
+	if off > 0.0:
+		return off < RoomOccupants.flat_distance(from, view.to_global(PeopleFloor.nearest_open(view, view.to_local(from))))
+	var stand: Vector3 = view.to_global(PeopleFloor.stand_in(view))
+	return RoomOccupants.flat_distance(to, stand) < RoomOccupants.flat_distance(from, stand)
 
 func steep_ahead(view: MapRoomView, from: Vector3, to: Vector3) -> bool:
 	var reach: float = LOOK_AHEAD * view.scale.y
