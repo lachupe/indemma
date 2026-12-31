@@ -14,6 +14,7 @@ sys.path[:0] = [str(ROOT)]
 
 import numpy as np  # noqa: E402
 
+from bake.shared import way_shape  # noqa: E402
 from tools.house_lab import lorien_city as city  # noqa: E402
 from tools.house_lab import lorien_flowers, lorien_grounds, lorien_rooms, part_mesh  # noqa: E402
 from tools.house_lab import lorien_parts as parts  # noqa: E402
@@ -337,11 +338,11 @@ class LorienRooms(unittest.TestCase):
         for x in np.arange(-HALF, HALF + 0.1, 0.5):
             self.assertLess(turf(x, 2.0), 0.0, x)
             self.assertGreater(max(turf(x, south) for south in np.arange(5.0, HALF + 0.6, 0.1)), parts.WALK - 0.2, x)
-        shapes, seat = read("data/props/way_shapes.json"), hand["place"]["exit:up"]
+        seat = hand["place"]["exit:up"]
         self.assertEqual(seat["facing"], 0.0)
-        top = shapes["sizes"]["ladder"][1] / 2 - seat["at"][1] - 0.08
+        top = way_shape.table()["sizes"]["ladder"][1] / 2 - seat["at"][1] - 0.08
         for high in np.arange(0.5, 4.3, 0.1):
-            south = top - shapes["numbers"]["ladder_lean"] * (1.0 - high / parts.WALK)
+            south = top - way_shape.number("ladder_lean") * (1.0 - high / parts.WALK)
             self.assertLess(turf(seat["at"][0], south), high, high)
             self.assertGreater(turf(seat["at"][0], south + 0.8), high, high)
 

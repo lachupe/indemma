@@ -7,7 +7,6 @@ const ROWS := 8
 const GRAVITY := 9.8
 const THREADS: Array[Vector3] = [Vector3(0.0, 0.6, 1.0), Vector3(-0.85, 0.32, 0.93), Vector3(0.8, 0.38, 0.88), Vector3(0.3, 0.24, 0.8)]
 const SPLASH := 1.5
-const SPLASH_LIFT := 0.015
 const FALL_LAST := 1.0
 const POOL_LOOK: Dictionary = {"wave_gain": Vector2(0.09, 0.06), "caustics": 0.2}
 const STILL_LOOK: Dictionary = {"wave_gain": Vector2.ZERO, "tint": Vector3(0.035, 0.055, 0.07), "stillness": 1.0}
@@ -78,7 +77,7 @@ class FallingWater:
 			var start := out * lip.y + aside * (thread.x * half) + Vector3.UP * lip.x
 			var reach := (foot.y - lip.y) * thread.z
 			fall(start, out * reach, lip.x - foot.x, half * thread.y)
-		splash(out * foot.y + Vector3.UP * (foot.x + SPLASH_LIFT), half * SPLASH)
+		splash(out * foot.y + Vector3.UP * (foot.x + SurfaceRank.STEP), half * SPLASH)
 
 	func varied() -> float:
 		return fposmod(points.size() * 0.618034, 1.0)
