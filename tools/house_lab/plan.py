@@ -126,6 +126,7 @@ class Fixture:
     tall: Fraction = P.STOREY
     hole_scale: Fraction = Fraction(1)
     entered: bool = True
+    gable_glass: bool = True
 
     @property
     def abut(self) -> tuple[str, ...]:

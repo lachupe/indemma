@@ -128,7 +128,7 @@ class BrokenRoof:
         for higher in self.roof.fixture.higher:
             if min(x for x, _ in plan) < higher.east + CLEAR and max(x for x, _ in plan) > higher.west - CLEAR and min(z for _, z in plan) < higher.south + CLEAR and max(z for _, z in plan) > higher.north - CLEAR:
                 return False
-        return any(source["edge"] == "eave" and well_inside(poly, plan) for _key, poly, _plane, _storey, source in self.roof.plates
+        return any(source["edge"] == "eave" and well_inside(poly, plan, self.clear) for _key, poly, _plane, _storey, source in self.roof.plates
                    if source["range"] == self.range.key and source.get("side") == gap.side)
 
     def meets(self, us: list[float], vs: list[float]) -> bool:
@@ -331,12 +331,12 @@ def solid(poly: list) -> bool:
     return len(poly) > 2 and abs(H.area(poly)) > 1e-4
 
 
-def well_inside(poly: list, points: list) -> bool:
+def well_inside(poly: list, points: list, clear: float) -> bool:
     poly = H.ccw(poly)
     for a, b in zip(poly, [*poly[1:], poly[0]], strict=True):
         ex, ez = b[0] - a[0], b[1] - a[1]
         long = math.hypot(ex, ez)
-        if long > 1e-6 and any((ex * (z - a[1]) - ez * (x - a[0])) / long < CLEAR - 1e-6 for x, z in points):
+        if long > 1e-6 and any((ex * (z - a[1]) - ez * (x - a[0])) / long < clear - 1e-6 for x, z in points):
             return False
     return True
 

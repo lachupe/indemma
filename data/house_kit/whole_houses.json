@@ -1,5 +1,5 @@
 {
- "schema": "whole-houses-2",
+ "schema": "whole-houses-3",
  "houses": [
   {
    "rooms": [
@@ -97,5 +97,18 @@
    "frame": "space:house-11394",
    "design": "11394"
   }
- ]
+ ],
+ "outsides": {
+  "space:a-small-farmhouse": "650-649",
+  "space:house-10960": "10960",
+  "space:house-113072": "113072",
+  "space:house-113698": "113698",
+  "space:house-113702": "113702",
+  "space:house-11394": "11394",
+  "space:house-126": "126",
+  "space:house-1390": "1390",
+  "space:house-16852": "16852",
+  "space:house-18769": "18769",
+  "space:house-5514": "5514"
+ }
 }
