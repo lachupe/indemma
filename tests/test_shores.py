@@ -46,8 +46,8 @@ class WalkedShores(unittest.TestCase):
         self.assertGreater(self.rp.shore_cap("mountains"), self.rp.shore_cap("hills"))
 
     def test_a_bank_between_the_water_and_the_cap(self):
-        """FIX.295: the land beside a room of water stands BANK_OVER over it at least (no pit under the river: 110760 beside 110839), and a
-        walked shore at most shore_cap() over it: the window is never empty."""
+        """The land beside the sea stands BANK_OVER over it at least, and a walked shore at most shore_cap() over it: the window is never
+        empty."""
         for cls in ("city", "field", "forest", "hills", "mountains", "rock"):
             self.assertGreater(self.rp.shore_cap(cls), self.rp.BANK_OVER + 1.0, cls)
 
@@ -74,9 +74,9 @@ class BankUnderAWalkedWay(unittest.TestCase):
         self.assertLess(floor["2"], 36.0 + rp.BANK_OVER, "no bank lifted it: %s" % floor)
         self.assertAlmostEqual(floor["1"], 36.0, msg="the planes do not move water: %s" % floor)
 
-    def test_the_same_land_with_no_way_in_keeps_its_bank(self):
+    def test_the_same_land_with_no_way_in_is_not_raised_for_the_river(self):
         rp, floor = self.solve(False)
-        self.assertGreaterEqual(floor["2"], floor["1"] + rp.BANK_OVER - 0.05, "its bank: %s" % floor)
+        self.assertLess(floor["2"], 36.0, "no land rises for a river: %s" % floor)
         self.assertAlmostEqual(floor["1"], 36.0, msg="the river stays: %s" % floor)
 
 

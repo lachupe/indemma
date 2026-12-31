@@ -66,6 +66,7 @@ class BankKept(unittest.TestCase):
         rooms = self.pulled() + [room("4", 7, 6, 35.0)]
         floor = solve(rooms, {"1": 38.0}, hold={"3", "4"}, bounds=[["kept_step", "1", "2", 1.0]])
         self.assertAlmostEqual(floor["1"], 38.0, msg=str(floor))
+        self.assertLessEqual(floor["1"] - floor["2"], 1.05, floor)
 
     def over_a_low_spot(self, flags=()):
         rooms = self.pulled()

@@ -42,7 +42,7 @@ from bake.land import landform_field as lf
 from bake.shared import solver
 from bake.planes import word_cliffs
 from bake.land.water_course import map_course
-from bake.land.water_rules import BANK_STEP, WALK_CAP
+from bake.land.water_rules import BANK_STEP, BANK_UNDER, WALK_CAP
 from bake.shared.grid import TUNING
 
 FACE_DROP = pf.FACE_DROP
@@ -77,15 +77,9 @@ def shore_cap(land_cls):
     return SHORE_CAP_SHARE * 8.0 * max(sb.G_WALK.get(land_cls, sb.G_WALK["field"]), sb.G_WALK["water"])
 
 
-## ... and the land beside a room of water never under it (FIX.295, the user at 110836 Curve in the River: "And then there are some squares"):
-## 110760 and 110781 at 32.7 and 31.4 beside the Silverlode's 110839-110841 at 33.53 stood the water on a straight wall along the cell's
-## line, square pits beside it (their story floors 34.8 and 36.7: the plane solve let them down the slope to 110761 at 28). A free land room
-## sharing a side with one stands BANK_OVER over its water, unless the story's floors put it under by more than BANK_RAISE_MOST (a drop
-## the water stays off: water_bake.BANK_DROP_MOST's rule).
+## ... and the land beside the sea stands BANK_OVER over it: the sea's level is fixed. A river raises no land: its level is under its banks
+## already (room_reaches()), and where it is not, the land stays.
 BANK_OVER = 0.3
-BANK_RAISE_MOST = 4.0
-## ... a softer rule than a walked shore's cap (1e6): a bank between a high reach and a low one it walks into keeps the walk.
-BANK_WEIGHT_MOST = 1e3
 LOW_SPOT = 0.3
 BANK_WEIGHT_KEPT = 1e4
 KEPT_ORDERS = ("bank kept", "walk kept", "order kept")
@@ -486,7 +480,6 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         caps += 1
     rep["walk_caps"] = caps
     rep["walked_shores"] = shores
-    banks = 0
     sea_banks = 0
     sea_water = {str(k) for k in getattr(C, "sea_water", ())}
     # (a closed side of a room of water gets no inequality here: its bank is water_bake.closed_side_banks()'s, in the water room's cell and the edge of the
@@ -495,15 +488,11 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         for w_, l_ in ((a, b), (b, a)):
             if klass[w_] != "water" or klass[l_] in ("water", "built", "bridge") or l_ not in col or w_ in col:
                 continue
-            under = held[w_][0] - rooms[l_]["f"]
             if w_ in sea_water:
                 # the sea's level is fixed (S4, the user 2026-10-31: where the sea meets land solved below it, the land rises; only a river
                 # steps down, below): the bank stands over it however far the story's floor lay under, hard
                 ineq.append((l_, w_, BANK_OVER, "bank over the sea", 1e6))
                 sea_banks += 1
-            elif under <= BANK_RAISE_MOST and rooms[l_].get("space") not in entered:
-                ineq.append((l_, w_, BANK_OVER, "bank over water", BANK_WEIGHT_MOST))
-                banks += 1
     banked = []
     for w_, lands in (inputs.get("banks") or {}).items():
         if klass.get(w_) != "water" or w_ in col:
@@ -511,9 +500,8 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         level = held[w_][0]
         for l_ in lands:
             if l_ in col and klass[l_] not in ("water", "bridge") and rooms[l_].get("space") not in entered:
-                banked.append((l_, w_, min(rooms[l_]["f"], level) - level, "bank kept", BANK_WEIGHT_KEPT))
+                banked.append((l_, w_, min(rooms[l_]["f"], level + BANK_UNDER) - level, "bank kept", BANK_WEIGHT_KEPT))
     rep["banks_uphill"] = []
-    rep["banks_over_water"] = banks
     rep["banks_over_the_sea"] = sea_banks
     # the orders the story solve held (story_orders(): the readings' and the hand's, "the road rises from ... to ...", the crest's), where
     # its floors hold them: the plane solve keeps them, to the story's own gap at most (redhorn_pass_smoke: 15248 over 116223, the crest
