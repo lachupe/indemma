@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import itertools
 import math
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 from tools.house_lab import rough
-from tools.house_lab.rough import mixed, stretch
+from tools.house_lab.rough import stretch
 from tools.house_lab.rough_houses import DEEP, SIDES, Body, Build, Hole, Roof, ring_of
 
 OAK, BACKING = "6b5138", "655a4c"
