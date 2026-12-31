@@ -227,7 +227,6 @@ def face_of(step, e, f, rid, door, size, scale):
     portal = part(e, "portal")
     site = outer_crowns.land_plots().get(portal.get("space"))
     if site and portal.get("face") == f:
-        # The way stands at the old miniature's north wall, inside the pasture cell.
         if (rid, direction, far_of(e, f)) != (site["front"], "south", site["room"]):
             raise BadRow(f"{rid}: changed pasture entrance")
         south -= site["plot"][3] * float(geometry.GRID_SIZE)

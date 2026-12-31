@@ -173,8 +173,6 @@ def bind_rooms(candidate, catalogue, own=False):
         else:
             entry.update(bound[target])
             bound[target] = entry
-    # The authoring layers still describe the miniature that stamps the land.
-    # Its playable frame has one whole house, so no in-place model or fallback.
     for site in outer_crowns.land_plots().values():
         room = bound.get(site["room"])
         if room:
