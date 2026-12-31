@@ -89,6 +89,16 @@ def solids_of(size: tuple[float, float], ends: dict) -> tuple[whole_size.Block, 
     return tuple(found)
 
 
+def one_row(rooms: dict, members: list[str]) -> None:
+    """The rooms of one house stand side by side from west to east, centred on one line: nothing else is drawn yet."""
+    row = sorted(members, key=lambda room: rooms[room][0])
+    for west, east in zip(row, row[1:]):
+        x, y, wide, deep = rooms[west][:4]
+        other_x, other_y, other_wide, other_deep = rooms[east][:4]
+        if abs(y - other_y) > 0.01 or abs(deep - other_deep) > 0.01 or abs(other_x - x - (wide + other_wide) / 2) > 0.01:
+            raise NoHouse(f"{west} and {east} do not stand in one west to east row, centred and touching: such a house is not drawn yet")
+
+
 class Site:
     def __init__(self, frames: dict, sides: list[dict], ends: dict, records: dict) -> None:
         self.frames, self.sides, self.ends, self.records = frames, sides, ends, records
@@ -97,6 +107,9 @@ class Site:
             strangers = sorted(set(frames[space]["rooms"]) - set(self.frame))
             if strangers:
                 raise NoHouse(f"{space} also holds {', '.join(strangers)}: write a form for every room of a house, or for none")
+            members = [room for room in self.frame if self.frame[room] == space]
+            if len(members) > 1:
+                one_row(frames[space]["rooms"], members)
         self.sized = {}
         for room, form in whole_plan.forms().items():
             whole_plan.FITTED.pop(form["key"], None)

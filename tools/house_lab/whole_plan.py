@@ -417,6 +417,8 @@ def outside(home: dict, members: list[Seen]) -> dict:
     deep = look.depth if long == look.length else look.length
     own = homes.laid(look, home["look"]["seed"], front)["placements"]
     doors = seen_doors(look, front)
+    if doors and len(members) > 1:
+        raise NoPlan(f"the doorway of the home would be drawn on more than one of {', '.join(seen.room for seen in members)}: a house of several rooms with a doorway on the land is not drawn yet")
     leaves = [row for row in home["placements"] if row["part"] == "door_leaf"]
     rows, left = [], -long / 2
     for seen, wide in share(members, "x", long):

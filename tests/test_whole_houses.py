@@ -15,7 +15,7 @@ from bake.shared import outer_crowns  # noqa: E402
 from bake.tools import place_walls_census  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 from tools import house_drawers  # noqa: E402
-from tools.house_lab import checks, laid_town, whole_houses, whole_plan, whole_size  # noqa: E402
+from tools.house_lab import checks, homes, laid_town, whole_houses, whole_plan, whole_size  # noqa: E402
 
 STEP, JOINT = 0.1, 0.02
 SIDES = {"north": (0, -1), "south": (0, 1), "east": (1, 1), "west": (1, -1)}
@@ -96,6 +96,20 @@ class Refusals(unittest.TestCase):
         rooms[self.ROOM]["rooms"]["a stranger"] = []
         with self.assertRaisesRegex(whole_houses.NoHouse, "a stranger"):
             whole_houses.Site(rooms, [], {}, {})
+
+    def test_rooms_not_side_by_side_from_west_to_east_are_refused(self):
+        whole_houses.one_row({"a": [1.0, 0.0, 1.0, 1.0], "b": [2.0, 0.0, 1.0, 1.0]}, ["b", "a"])
+        for name, other in (("north and south", [1.0, 1.0, 1.0, 1.0]), ("offset", [2.0, 0.5, 1.0, 1.0]), ("apart", [3.0, 0.0, 1.0, 1.0])):
+            with self.subTest(name=name), self.assertRaisesRegex(whole_houses.NoHouse, "one west to east row"):
+                whole_houses.one_row({"a": [1.0, 0.0, 1.0, 1.0], "b": other}, ["a", "b"])
+
+    def test_a_doorway_on_the_land_that_two_rooms_would_both_draw_is_refused(self):
+        space, home = next((space, home) for space, home in outer_crowns.kit_plans(str(ROOT)).items() if space == "space:a-small-farmhouse")
+        members = [whole_plan.Seen("649", (1.0, 1.0)), whole_plan.Seen("650", (1.0, 1.0))]
+        self.assertEqual(whole_plan.seen_doors(homes.Look.from_saved(home["look"]), home["door_side"]), [], space)
+        door = [whole_plan.Way(home["door_side"], 0.0, 1.2, 2.2)]
+        with mock.patch.object(whole_plan, "seen_doors", return_value=door), self.assertRaisesRegex(whole_plan.NoPlan, "more than one"):
+            whole_plan.outside(home, members)
 
     def test_a_leaf_in_a_doorway_said_to_be_empty_is_refused(self):
         with self.assertRaisesRegex(whole_plan.NoPlan, "nothing hangs"):
