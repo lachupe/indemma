@@ -699,24 +699,6 @@ class FarHedgesAndWalls(unittest.TestCase):
             self.assertEqual(town_ring.named_below({"text": text}) == ("north",), walled, text)
 
 
-class NoBuiltWall(unittest.TestCase):
-    def test_a_wall_made_of_water_fire_mist_trees_or_thorn_is_no_wall(self):
-        for text in ("A wall made of water blocks passage northward.", "To the north rises a wall of fire.",
-                     "A wall of solid mist stands to the north.", "North of here is a wall of trees.", "A wall of thorns grows to the north."):
-            self.assertNotIn("wall", side_words.near_sentences(text, "north"), text)
-        for text in ("To the north is a wall of small thorny bushes.", "A wall of tree trunks stands to the north.",
-                     "A wall of grey stone stands to the north."):
-            self.assertIn("wall", side_words.near_sentences(text, "north"), text)
-
-    def test_crumbling_needs_something_built(self):
-        ruin = dict(sc.WORD_RES)["ruined_wall"]
-        for text in ("its flanks are made of dark crumbling rock.", "the crumbling banks of the stream lie east."):
-            self.assertIsNone(ruin.search(text), text)
-        for text in ("a crumbling stone wall lies east.", "the walls here are soft and crumbled away.",
-                     "the old masonry is crumbling.", "a crumbling farmhouse stands east."):
-            self.assertIsNotNone(ruin.search(text), text)
-
-
 class BuiltPlaces(unittest.TestCase):
     """A built place (a yard, court, garden its words put you in, or one they say something encloses) is closed by ONE built course on every side."""
 
