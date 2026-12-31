@@ -54,11 +54,9 @@ func heartbeat() -> void:
 	link.use_transport(transport)
 	root.add_child(link)
 	PackageRouter.of(link).on_terminal(func(text: String, _source: String, _go_ahead: bool) -> void: shown.append(text))
-	check(link.process_priority < 0, "the link runs first in the frame: priority %d" % link.process_priority)
-	for node: Node in processing(root):
-		if node != link and not node is FrameMarks:
-			check(node.process_priority > link.process_priority,
-				"%s runs after the link: %d against %d" % [node.get_path(), node.process_priority, link.process_priority])
+	PackageRouter.of(link).on_terminal(budget.delays.terminal_output)
+	check(not link.is_processing() and process_frame.get_connections().any(func(entry: Dictionary) -> bool: return (entry["callable"] as Callable).get_object() == link),
+		"the link drains when the frame begins, before any node runs")
 	link.open()
 	if not await await_until(func() -> bool:
 			if mume == null and server.is_connection_available():
@@ -69,11 +67,13 @@ func heartbeat() -> void:
 	mume.put_data(Bytes.will_gmcp())
 	if not await await_until(func() -> bool: return listen(Bytes.do_gmcp()), 10.0, "the core's IAC DO GMCP"):
 		return
+	budget.delays.clear()
 	await process_frame
 	shown.clear()
 	heard.clear()
 
 	var frame: int = Engine.get_process_frames()
+	budget.delays.input(Time.get_ticks_usec(), frame)
 	check(link.send_command("north"), "a line is taken")
 	mume.put_data(Bytes.session(12345))
 	var began: int = Time.get_ticks_usec()
@@ -93,9 +93,15 @@ func heartbeat() -> void:
 			if text.contains("The Prancing Pony"):
 				return true
 		return false
+	await process_frame
 	streamer.probe = pony
 	await process_frame
 	check(streamer.saw == [true], "in the next frame the transcript has the room before any other node runs: %s, %s" % [streamer.saw, shown])
+	check(budget.delays.count(DelayMeter.SEND) == 1 and budget.delays.ms_at(DelayMeter.SEND, 1.0) * 1000.0 < HOLD_USEC / 2.0,
+		"button to wire is timed by the link's thread, not by the held frame: %s" % [budget.delays.summary()])
+	budget.delays.drawn(Time.get_ticks_usec())
+	check(budget.delays.count(DelayMeter.TEXT) == 1 and budget.delays.ms_at(DelayMeter.TEXT, 1.0) * 1000.0 >= HOLD_USEC / 2.0,
+		"text to screen counts the held frame, from the read of MUME's bytes: %s" % [budget.delays.summary()])
 	check(budget.delays.gap_worst_usec >= HOLD_USEC, "the heartbeat gap is the held frame: %d us" % budget.delays.gap_worst_usec)
 
 	link.close()
@@ -111,11 +117,3 @@ func listen(needle: PackedByteArray) -> bool:
 	if available > 0:
 		heard.append_array(mume.get_data(available)[1] as PackedByteArray)
 	return Bytes.contains_bytes(heard, needle)
-
-func processing(node: Node) -> Array[Node]:
-	var out: Array[Node] = []
-	if node.is_processing():
-		out.append(node)
-	for child: Node in node.get_children():
-		out.append_array(processing(child))
-	return out

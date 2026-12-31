@@ -40,7 +40,35 @@ func water_at(id: String, at: Vector3) -> String:
 var _figures := FigureWalk.new()
 
 func ground_field() -> GroundField:
-	return _figures.walk_field(ports.map.catalogue(), ports.map.window(), land)
+	var field := _figures.walk_field(ports.map.catalogue(), ports.map.window(), land)
+	field.top = top_of(ports.body_view.body_room)
+	return field
+
+var _top: ModelTop = null
+var _top_asked: Array = []
+
+func top_of(id: String) -> ModelTop:
+	var window: MapWindow = ports.map.window()
+	if window == null:
+		return null
+	var asked: Array = [id, window.catalogue, window.active_frame, window.origin]
+	if asked != _top_asked:
+		_top_asked = asked
+		_top = ModelTop.atop(window.catalogue, id, window.active_frame, window.origin)
+	return _top
+
+func climb_of(id: String) -> ModelTop:
+	var window: MapWindow = ports.map.window()
+	return ModelTop.climbed(window.catalogue, id, window.active_frame, window.origin) if window != null else null
+
+func crowd_view(id: String) -> MapRoomView:
+	return ports.map.window().view_of(id) if top_of(id) == null else null
+
+func seated(id: String, at: Vector3) -> Vector3:
+	var top := top_of(id)
+	if top == null:
+		return at
+	return top.on_top(hold_on_floor(id, top.spot() + at - ports.map.window().center(id)))
 
 func drawn_field() -> GroundField:
 	return _figures.drawn(ports.map.catalogue(), ports.map.window(), land_now)
@@ -78,6 +106,9 @@ func body_water(figure: EntityView, id: String, seconds: float) -> void:
 			figure.set_water(kind))
 
 func floor_rect(id: String) -> Rect2:
+	var top := top_of(id)
+	if top != null:
+		return top.rect()
 	var cell: Rect2 = RoomOccupants.floor_rect_of(ports.map.window().placement(id))
 	var view: MapRoomView = ports.map.window().view_of(id)
 	var deck: Node3D = DeckShape.deck_of(view)
@@ -270,6 +301,24 @@ func roof_route(from: String, to: String) -> PackedVector3Array:
 	var catalogue := ports.map.catalogue()
 	return RoofWalk.route(RoofWalk.of(catalogue, from), RoofWalk.of(catalogue, to), window.center(from), window.center(to))
 
+func climb_model(figure: EntityView, climb: PackedVector3Array, to: String, duration: float) -> Vector3:
+	var spot := player_spot(to, "")
+	var towards := RectIndex.flat(climb[-1] - climb[0])
+	var joined := ModelTop.on_climb(climb, figure.position)
+	var path := ground_path(figure.position, climb[0]) if top_of(to) != null and joined < 0 else PackedVector3Array()
+	path.append_array(climb.slice(maxi(joined, 0)))
+	path.append_array(PackedVector3Array([spot]) if top_of(to) != null else ground_path(climb[-1], spot))
+	var walked: float = 0.0
+	var at := figure.position
+	for point: Vector3 in path:
+		walked += at.distance_to(point)
+		at = point
+	var seconds := path_seconds(walked, duration)
+	size_at_door(figure, to, seconds)
+	figure.face_towards(towards)
+	figure.move_path(path, seconds)
+	return towards.normalized()
+
 func walk_into(figure: EntityView, from: String, to: String, duration: float, walked: String = "") -> Vector3:
 	settle_size(figure)
 	var strides: PackedStringArray = strides_of(figure)
@@ -280,6 +329,13 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 		figure.face_towards(ahead)
 		figure.move_path(ridge, duration)
 		return ahead
+	var top := climb_of(to)
+	var climb := top.route(from, to) if top != null else PackedVector3Array()
+	if not climb.is_empty():
+		return climb_model(figure, climb, to, duration)
+	var left := climb_of(from)
+	if left != null and ModelTop.on_climb(left.route(left.foot, left.room), figure.position) > 0:
+		figure.snap(player_spot(from, ""))
 	var way: String = step_way(from, to, walked)
 	if way == "enter" or way == "leave":
 		var arrive: String = arrival_side(from, to)
@@ -317,10 +373,13 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 		size_at_door(figure, to, 0.0)
 		var inward: Vector3 = goal - door
 		inward.y = 0.0
-		var inside: PackedVector3Array = stops_on_floor(to, door, goal)
-		if not inside.is_empty():
-			figure.face_towards(RectIndex.flat(inside[0] - door), 0.0)
-			return walk_through(figure, inside, goal, duration)
+		var inside: FloorWalk = inside_walk(to, door, goal)
+		if inside != null:
+			if not inside.stops.is_empty():
+				figure.face_towards(RectIndex.flat(inside.stops[0] - door), 0.0)
+			return walk_through(figure, inside.stops, goal, duration, to, to, inside)
+		if not WalkRound.between(ports.map.window(), to, to, door, goal).is_empty():
+			return walk_through(figure, PackedVector3Array(), goal, duration, to, to)
 		figure.face_towards(inward, 0.0)
 		figure.move_path(ground_path(door, goal), duration)
 		return inward.normalized() if inward.length() > 0.01 else facing_of(figure)
@@ -329,12 +388,15 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 		var floored: FloorWalk = floor_walk_on(figure, strides, from, to, way, goal)
 		figure.set_meta(STRIDES, strides_on(figure, strides, from, way, to))
 		if floored != null:
-			return walk_through(figure, floored.stops, goal, duration, to, floored.gate)
+			return walk_through(figure, floored.stops, goal, duration, from, to, floored)
 		doors = road_stops(from, to, way, figure.position, goal)
 	if doors.is_empty():
 		doors = doorways(from, to, way, figure.position, goal)
 	if not doors.is_empty():
-		return walk_through(figure, doors, goal, duration, to)
+		return walk_through(figure, doors, goal, duration, from, to)
+	if not WalkRound.between(ports.map.window(), from, to, figure.position, goal).is_empty():
+		size_at_door(figure, to, duration * side_crossed(from, way, figure.position, goal))
+		return walk_through(figure, doors, goal, duration, from, to)
 	var towards: Vector3 = goal - figure.position
 	towards.y = 0.0
 	figure.face_towards(towards)
@@ -346,14 +408,19 @@ const STRIDES: StringName = &"floor_strides"
 
 class FloorWalk extends RefCounted:
 	var stops := PackedVector3Array()
-	var gate: int = 0
+	var rooms := PackedStringArray()
+	var gate: int = -1
+
+	func go_on(walk: FloorWalk, count: int) -> void:
+		gate = stops.size() + walk.gate
+		stops.append_array(walk.stops.slice(0, count))
+		rooms.append_array(walk.rooms.slice(0, count))
 
 func floor_walk_on(figure: EntityView, strides: PackedStringArray, from: String, to: String, way: String, goal: Vector3) -> FloorWalk:
 	var found: FloorWalk = lead_in(figure, strides, from, goal)
 	var last: FloorWalk = floor_walk(from, to, way, found.stops[-1] if not found.stops.is_empty() else figure.position, goal)
 	if last != null:
-		found.gate = found.stops.size() + last.gate
-		found.stops.append_array(last.stops)
+		found.go_on(last, last.stops.size())
 	return found if not found.stops.is_empty() else null
 
 func lead_in(figure: EntityView, strides: PackedStringArray, into: String, goal: Vector3) -> FloorWalk:
@@ -363,8 +430,7 @@ func lead_in(figure: EntityView, strides: PackedStringArray, into: String, goal:
 	while at >= 0 and at < strides.size() - 1:
 		var next: FloorWalk = floor_walk(strides[at], strides[at + 2], strides[at + 1], start, goal)
 		if next != null:
-			found.gate = found.stops.size() + next.gate
-			found.stops.append_array(next.stops.slice(0, next.gate + 1))
+			found.go_on(next, next.gate + 1)
 			start = found.stops[-1]
 		at += 2
 	return found
@@ -416,7 +482,23 @@ func floor_walk(from: String, to: String, way: String, start: Vector3, goal: Vec
 		var before: bool = k <= crossing.gate
 		var at: Vector2 = crossing.stops[k]
 		found.stops.append(on_drawn_ground(Vector3(at.x, start.y if before else goal.y, at.y), from if before else to))
+		found.rooms.append(from if before else to)
 	return found
+
+func inside_walk(id: String, start: Vector3, goal: Vector3) -> FloorWalk:
+	if open_floor(id).is_empty():
+		return null
+	var found := FloorWalk.new()
+	found.stops = stops_on_floor(id, start, goal)
+	for stop: Vector3 in found.stops:
+		found.rooms.append(id)
+	return found
+
+func turns_round(from: String, into: String, floored: FloorWalk, leg: int, start: Vector3, stop: Vector3) -> PackedVector3Array:
+	if floored == null:
+		return WalkRound.between(ports.map.window(), from, into, start, stop)
+	var room: String = floored.rooms[leg] if leg < floored.rooms.size() else into
+	return WalkRound.between(ports.map.window(), room, room, start, stop) if open_floor(room).is_empty() else PackedVector3Array()
 
 func floor_drawn_of(id: String, side: int) -> FloorRoute.Floor:
 	var found := FloorRoute.Floor.new()
@@ -690,14 +772,24 @@ func doorways(from: String, to: String, way: String, start: Vector3, goal: Vecto
 static func on_the_way(door: Vector3, start: Vector3, goal: Vector3, out: Vector3) -> bool:
 	return (door - start).dot(out) > -0.05 and (goal - door).dot(out) > -0.05
 
-func walk_through(figure: EntityView, doors: PackedVector3Array, goal: Vector3, duration: float, into: String = "", gate: int = -1) -> Vector3:
-	var stops := PackedVector3Array(doors)
-	stops.append(goal)
+func walk_through(figure: EntityView, doors: PackedVector3Array, goal: Vector3, duration: float, from: String, into: String,
+		floored: FloorWalk = null) -> Vector3:
+	var stops := PackedVector3Array()
+	var door_stops: Array[int] = []
+	var straight: float = 0.0
 	var points := PackedVector3Array()
 	var headings: Array[Vector3] = []
 	var reached: Array[float] = []
 	var walked: float = 0.0
 	var at: Vector3 = figure.position
+	for door: Vector3 in doors + PackedVector3Array([goal]):
+		for turn: Vector3 in turns_round(from, into, floored, door_stops.size(), at, door):
+			stops.append(on_drawn_ground(turn))
+		straight += at.distance_to(door)
+		stops.append(door)
+		door_stops.append(stops.size() - 1)
+		at = door
+	at = figure.position
 	for stop: Vector3 in stops:
 		var previous: Vector3 = at
 		for point: Vector3 in ground_path(at, stop):
@@ -707,11 +799,13 @@ func walk_through(figure: EntityView, doors: PackedVector3Array, goal: Vector3, 
 		headings.append(RectIndex.flat(stop - at, false))
 		reached.append(walked)
 		at = stop
-	var seconds: float = clampf(duration * walked / maxf(figure.position.distance_to(goal), 1.0), duration,
+	var paced: float = walked if stops.size() == doors.size() + 1 else straight
+	var seconds: float = clampf(duration * paced / maxf(figure.position.distance_to(goal), 1.0), duration,
 		maxf(duration, WayShape.longest_step()))
-	if not into.is_empty() and ports.map.catalogue() != null and ports.map.catalogue().room_table.has(into):
-		var door: int = gate if gate >= 0 else doors.size() - 1 if PlayScale.figure(ports.map.window(), into) < figure.scale.x else 0
-		size_at_door(figure, into, seconds * reached[door] / maxf(walked, 0.001))
+	var crosses: bool = not doors.is_empty() and (floored == null or floored.gate >= 0)
+	if crosses and not into.is_empty() and ports.map.catalogue() != null and ports.map.catalogue().room_table.has(into):
+		var door: int = floored.gate if floored != null else doors.size() - 1 if PlayScale.figure(ports.map.window(), into) < figure.scale.x else 0
+		size_at_door(figure, into, seconds * reached[door_stops[door]] / maxf(walked, 0.001))
 	var first: int = 0
 	while first < headings.size() - 1 and headings[first].length() < 0.01:
 		first += 1
@@ -829,6 +923,13 @@ func arrival_side(from: String, to: String) -> String:
 	return str(RectIndex.crossing(ports.map.catalogue().layout, from, to).get("arrive", ""))
 
 func player_spot(id: String, came_from: String) -> Vector3:
+	var top := top_of(id)
+	if top != null:
+		return top.spot()
+	if came_from == "up" or came_from == "down":
+		var climb := climb_of(id)
+		if climb != null and climb.mouth(ports.map.catalogue(), id, came_from).is_finite():
+			came_from = ""
 	return on_drawn_ground(cleared_spot(id, came_from, off_ways(id, held_on_open_floor(id, spot_in_room(id, came_from)))), id)
 
 func off_ways(id: String, point: Vector3) -> Vector3:
@@ -861,6 +962,9 @@ func cleared_spot(id: String, came_from: String, point: Vector3) -> Vector3:
 func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 	if ports.map.catalogue() == null or ports.map.window() == null:
 		return point
+	var top := top_of(room) if not room.is_empty() else null
+	if top != null:
+		return top.on_top(point)
 	var view: MapRoomView = ports.map.window().views.get(room) if not room.is_empty() else null
 	var roof := (view.roof_walk if view != null else RoofWalk.of(ports.map.catalogue(), room)) if not room.is_empty() else null
 	if roof != null:
@@ -1011,6 +1115,10 @@ func stairwell_box(id: String, way: String) -> AABB:
 		Vector3(rect.size.x, top - bottom, rect.size.y))
 
 func stair_point(id: String, direction: String) -> Vector3:
+	var top := climb_of(id)
+	var climb := top.mouth(ports.map.catalogue(), id, direction) if top != null else Vector3.INF
+	if climb.is_finite():
+		return climb
 	var anchors: Dictionary = ports.map.window().places(id)
 	if anchors.has("exit:" + direction):
 		var anchor: Dictionary = anchors["exit:" + direction]
@@ -1065,9 +1173,9 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 		figure.snap(stair_point(id, direction))
 		var ahead: Vector3 = goal - figure.position
 		ahead.y = 0.0
-		var inside: PackedVector3Array = stops_on_floor(id, figure.position, goal)
-		if not inside.is_empty():
-			return walk_through(figure, inside, goal, duration)
+		var inside: FloorWalk = inside_walk(id, figure.position, goal)
+		if inside != null:
+			return walk_through(figure, inside.stops, goal, duration, id, id, inside)
 		figure.face_towards(ahead)
 		figure.move_to(goal, duration)
 		return ahead.normalized() if ahead.length() > 0.01 else facing_of(figure)
@@ -1312,9 +1420,14 @@ func path_points(path: PathRecord, from: String, start: Vector3) -> Dictionary:
 			rooms.append(to)
 	points.append(goal)
 	rooms.append(to)
-	place_on_ground(points, rooms, path, from, start)
 	var walk: Dictionary = {"points": points, "rooms": rooms, "entry": entry, "goal": goal, "to": to,
 		"climbs": [] as Array[Dictionary]}
+	if path.climb.is_empty():
+		WalkRound.bend_path(ports.map.window(), walk, from, to, start, ROAD_WALK_STEP)
+		points = walk["points"]
+		rooms = walk["rooms"]
+	place_on_ground(points, rooms, path, from, start)
+	walk["points"] = points
 	walk_climb(walk, path, from, crossings, crossed)
 	var placed: PackedVector3Array = walk["points"]
 	var placed_rooms: Array[String] = walk["rooms"]

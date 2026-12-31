@@ -75,6 +75,26 @@ class Queue(unittest.TestCase):
         saved = next((self.out / "run-reports" / "records").glob("*.jsonl"))
         self.assertEqual(json.loads(saved.read_text())["payload"], report["payload"])
 
+    def test_a_run_reports_frame_records_are_stored_before_it_is_deleted(self):
+        import datetime
+        import gzip
+        now = datetime.datetime.now(datetime.UTC)
+        packed = gzip.compress(b'{"file":"frames.jsonl"}\n{"frame":1}\n')
+        attached, coming, lost = (record(seq, summary={}, slowest=[], telemetry={"format": "gzip", "bytes": len(packed)}) for seq in (5, 6, 7))
+        for report in (attached, coming, lost):
+            report["payload"]["kind"] = "run_report"
+            report["received_at"] = now.isoformat()
+        attached["picture"] = len(packed)
+        lost["received_at"] = (now - datetime.timedelta(days=2)).isoformat().replace("+00:00", "Z")
+        self.fake.records = [attached, coming, lost]
+        self.worker.fetch_bytes = lambda url, token: packed if attached["id"] in url and attached in self.fake.records else None
+        summary = finds.pull(self.worker, self.out, self.root, keep_pictures=False)
+        self.assertEqual((summary["run_reports"], summary["telemetry"], summary["telemetry_named"]), (2, 1, 2))
+        self.assertEqual(self.fake.ids(), [6])
+        kept = list((self.out / "run-reports" / "telemetry").iterdir())
+        self.assertEqual([path.name for path in kept], [f"{attached['id']}.jsonl.gz"])
+        self.assertEqual(kept[0].read_bytes(), packed)
+
     def logged(self):
         return [json.loads(line) for f in sorted((self.out / "records").glob("*.jsonl")) for line in f.read_text().splitlines()]
 

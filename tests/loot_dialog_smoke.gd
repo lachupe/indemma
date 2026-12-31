@@ -299,12 +299,18 @@ func dialog_alone() -> void:
 	dialog.press_all()
 	dialog.show_rows("On the ground", after)
 	dialog.settle()
-	check(dialog.receipt.state == ActionReceipt.REFUSED and not dialog.grab_all.disabled, "nothing taken: refused, Grab all back: %s" % dialog.receipt.text)
-	# No answer at all: given up, nothing resent.
+	check(dialog.receipt.state == ActionReceipt.UNCLEAR and not dialog.grab_all.disabled, "nothing taken: unclear, Grab all back: %s" % dialog.receipt.text)
 	dialog.press_all()
-	dialog.receipt.give_up()
-	check(dialog.receipt.state == ActionReceipt.REFUSED and dialog.receipt.text == ActionReceipt.GIVEN_UP and not dialog.grab_all.disabled
-		and asked.size() == 4, "a take with no answer is given up, Grab all back, nothing resent")
+	var line: CommandLine = CommandLine.of("test", "get all")
+	dialog.taking_press.lines.append(line)
+	line.take({"state": CommandLine.UNCLEAR})
+	dialog.taking_press.changed.emit()
+	check(dialog.receipt.state == ActionReceipt.UNCLEAR and not dialog.grab_all.disabled
+		and asked.size() == 4, "a take with no clear answer says so, Grab all back, nothing resent")
+	check((dialog.row_cell(0, 2) as Label).text != LootDialog.TAKING, "and no row is still being taken")
+	line.take({"state": CommandLine.DONE, "ground": "words", "answer": ["You get a long sword."]})
+	dialog.taking_press.changed.emit()
+	check(dialog.receipt.state == ActionReceipt.DONE and dialog.receipt.text == "You get a long sword.", "a late answer replaces the doubt: %s" % dialog.receipt.text)
 	dialog.show_rows("On the ground", [])
 	check(dialog.grab_all.disabled and dialog.note.visible and not dialog.scroll.visible,
 		"nothing listed: Grab all off, a short word that nothing is here, no empty frame")
@@ -372,13 +378,11 @@ func ground_tab_clicks() -> void:
 	await settle(4)
 	link.sent.clear()
 	await click_at(row_point(inventory, "long sword"))
-	check(loot.dialog.visible and DialogStack.top(app.get_tree()) == loot.dialog and link.sent.is_empty(),
-		"a click on the long sword's Ground tab row does what a click on its picture does: %s" % [link.sent])
-	DialogStack.close_top(app.get_tree())
-	await settle(2)
-	link.sent.clear()
+	check(link.sent == ["get 2.sword"] and not loot.dialog.visible,
+		"a click on the long sword's Ground tab row takes it, with no list in between: %s" % [link.sent])
 	await click_at(row_point(inventory, "long sword"), MOUSE_BUTTON_LEFT, true)
-	check(link.sent == ["get 2.sword"], "a double click on the row sends what one on the picture sends: %s" % [link.sent])
+	check(link.sent == ["get 2.sword"], "and the second press of a double click takes nothing more: %s" % [link.sent])
+	inventory.operations.cancel()
 	await settle(2)
 	link.sent.clear()
 	await click_at(row_point(inventory, "chest"))
@@ -470,9 +474,17 @@ func in_the_game() -> void:
 		thing(2, "A wooden chest stands in the corner.", null, 1, "chest"), thing(3, "Some athelas grows here.", "some athelas")])
 	await await_until(func() -> bool: return not loot.dialog.receipt.is_pending(), 5.0, "the take settled")
 	check(loot.dialog.receipt.state == ActionReceipt.DONE, "the take is settled by the next listing: %s" % loot.dialog.receipt.text)
+	var router: PackageRouter = PackageRouter.of(link)
+	var plain: SessionState = router.session
+	router.session = SessionState.of({"role": "driving", "upstream": "connected", "game": "playing", "commandState": 1})
 	loot.dialog.press_all()
 	check(link.sent.has("get all"), "then Grab all sends `get all`: %s" % [link.sent])
 	contents([thing(0, "A torch lies here.", null, 2)])
+	for _second: int in range(20):
+		loot.process_frame_work(1.0)
+	check(loot.dialog.receipt.is_pending(), "however long the take runs, the floor is judged only after it")
+	link.feed([ProtocolFrames.command_state(loot.dialog.taking_press.lines[0].id, "done", {"ground": "order"})])
+	router.session = plain
 	await await_until(func() -> bool: return not loot.dialog.receipt.is_pending(), 5.0, "Grab all settled")
 	check(loot.dialog.receipt.state == ActionReceipt.PARTIAL, "the torches left: a partial result: %s" % loot.dialog.receipt.text)
 	# Everything back on the ground for the clicks below.

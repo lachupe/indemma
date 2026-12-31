@@ -38,6 +38,8 @@ gate_unknown_beyond_smoke map own
 unknown_house_smoke fast
 house_ways_smoke fast
 closed_bays_smoke fast
+wall_renewal_smoke fast
+surface_index_smoke fast
 room_skirt_runs_smoke fast
 cave_way_drawn_smoke fast
 painted_arch_smoke fast
@@ -71,7 +73,7 @@ grid_smoke fast
 group_cards_drag_smoke fast
 group_figures_smoke fast
 friends_fight_smoke fast
-friend_guard_smoke fast
+first_press_smoke fast
 exact_target_smoke fast
 group_frames_smoke fast
 group_view_smoke fast
@@ -93,7 +95,7 @@ key_hints_smoke fast
 found_doors_smoke fast
 flee_risk_smoke fast
 live_capture_smoke fast
-friend_sides_smoke fast
+fight_sides_smoke fast
 fight_keys_smoke fast
 follower_frames_smoke fast
 followers_state_smoke fast
@@ -116,6 +118,7 @@ rooster_death_smoke fast
 sun_steps_smoke fast
 room_contents_smoke fast
 session_smoke fast
+reverse_search_smoke fast
 skin_binding_smoke fast
 socials_smoke fast
 space_rules_cache_smoke fast
@@ -1032,12 +1035,18 @@ dialog_queries_smoke fast
 people_lookup_smoke fast
 window_shell_smoke fast
 unified_windows_smoke fast
+command_state_smoke fast
 model_leaf_smoke fast
 tower_found_doors_smoke fast
+walk_round_smoke fast
 graded_hall_map_smoke map
 graded_hall_smoke fast
+late_people_smoke fast
+late_step_smoke fast
 hill_lane_smoke fast
 unseen_portal_smoke fast
 dialog_pointer_smoke fast
 dialog_size_smoke fast
 stair_vault_smoke map
+model_top_smoke fast
+model_top_walk_smoke map

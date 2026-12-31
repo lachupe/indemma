@@ -13,7 +13,7 @@ func check_failed(condition: bool, message: String) -> void:
 
 func run() -> void:
 	link = OfflineLink.new()
-	link.set_process(false)
+	link.held = true
 	root.add_child(link)
 	room_events()
 	combat_events()

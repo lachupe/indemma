@@ -26,6 +26,7 @@ signal link_state_changed(state: String)
 ## One chunk of terminal output. Not necessarily a whole line: `go_ahead` marks a prompt.
 signal terminal_output(text: String, source: String, go_ahead: bool)
 var terminal_places: Array = []
+var late := LateWork.new()
 ## The room MUME (through MMapper) says the body is in, named by its `serverId` where MUME gives one. Never inferred
 ## from typed movement commands.
 signal position_changed(payload: Dictionary)
@@ -99,6 +100,7 @@ const MODULES: PackedStringArray = [
 	# The answer to a quiet command, MMapper.Input.Reply (the spec's section 36); src/runtime/session/quiet_read.gd reads it.
 	Protocol.SUBSCRIBE_MMAPPER_INPUT,
 	Protocol.SUBSCRIBE_MMAPPER_LOG,
+	Protocol.SUBSCRIBE_MMAPPER_COMMAND,
 	Protocol.SUBSCRIBE_MMAPPER_COMM,
 	Protocol.SUBSCRIBE_MMAPPER_QUESTION,
 ]
@@ -117,6 +119,9 @@ var map: MapCatalogue = null
 ## The one gate every package passes before a reader sees it (receive_package()); its counts are the session's drops.
 var decoder := ProtocolDecoder.new()
 var origin: Dictionary = {}
+var read_at: int = -1
+var placed: bool = false
+var held: bool = false
 var _keeps_wire: bool = false
 
 var _dialog_reads: Dictionary = {}
@@ -170,11 +175,11 @@ func finish_dialog(id: String, success: bool) -> bool:
 		package_received.emit(key[0], pending.answers[key])
 	return true
 
-func _init() -> void:
-	FrameMarks.place(self, FrameMarks.LINK)
+func _enter_tree() -> void:
+	get_tree().process_frame.connect(_on_process_frame)
 
-func _ready() -> void:
-	set_process(true)
+func _exit_tree() -> void:
+	get_tree().process_frame.disconnect(_on_process_frame)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and transport != null:
@@ -232,8 +237,8 @@ func target() -> String:
 
 ## Sends one line of player input. MMapper routes it through the same path the built-in
 ## client uses, so mapper commands and movement tracking still apply.
-func send_command(text: String) -> bool:
-	return send_package(Protocol.MMAPPER_INPUT_COMMAND, {"text": text})
+func send_command(text: String, fields: Dictionary = {}) -> bool:
+	return send_package(Protocol.MMAPPER_INPUT_COMMAND, {"text": text}.merged(fields))
 
 func keep_wire(on: bool) -> void:
 	_keeps_wire = on
@@ -249,16 +254,22 @@ func send_package(package: String, payload: Variant = null) -> bool:
 	package_sent.emit(package, payload)
 	return true
 
-func _process(_delta: float) -> void:
+func _on_process_frame() -> void:
+	DelayMeter.note_looked()
+	if held:
+		return
 	FrameBudget.begin(&"session")
 	DelayMeter.note_drain()
-	process_frame_work(_delta)
+	process_frame_work(0.0)
 	FrameBudget.end()
 
 func process_frame_work(_delta: float) -> void:
+	late.catch_up()
 	if transport != null:
+		late.hold()
 		delivery_began.emit()
 		transport.poll()
+		late.let_go()
 		delivery_ended.emit()
 
 ## The transport's packages can flow: the link is connected and subscribes.
@@ -291,10 +302,13 @@ func receive(frame: String) -> void:
 		receive_package(frame, "")
 
 func receive_package(package: String, body: String) -> void:
-	DelayMeter.note_package_begins()
+	DelayMeter.note_package_begins(read_at, package == Protocol.MMAPPER_MAP_POSITION)
+	FrameBudget.begin(&"session.decode")
 	var kept: bool = decoder.decode(package, body)
+	FrameBudget.end(&"session.decode")
 	package_judged.emit(package, body, "" if kept else decoder.last_drop)
 	if kept:
+		placed = placed or package == Protocol.MMAPPER_MAP_POSITION
 		dispatch(package, decoder.payload)
 	package_read.emit(package)
 	DelayMeter.note_package_ends()
