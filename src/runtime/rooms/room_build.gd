@@ -175,6 +175,7 @@ func read_sides(id: String) -> Array[Dictionary]:
 		var finish := TypedRead.dict(BuildingIndex.resolved(catalogue, "finishes"), id)
 		if WholeHouse.is_whole(TypedRead.dict(finish, "plan")):
 			found.back()["glass"] = HouseWays.windows_ever(finish, id, side)
+			found.back()["dims"] = layout.dims_of(id)
 			found.back()["half"] = (layout.rect_of(id).size.y if side % 2 == 0 else layout.rect_of(id).size.x) * Grid.SIZE * 0.5
 			if TypedRead.flag(TypedRead.dict(finish, "plan"), BuildingIndex.SMALL):
 				found.back()["half"] = BuildingIndex.reach_of(TypedRead.arr(TypedRead.dict(finish, "plan"), WholeHouse.INSIDE), RectIndex.side_normal(side))

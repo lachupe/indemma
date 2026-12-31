@@ -256,7 +256,9 @@ static func glazed(room: MapRoomView) -> bool:
 static func before_glass(room: MapRoomView, slot: Dictionary, radius: float) -> bool:
 	if room == null or not glazed(room):
 		return false
-	var at: Vector3 = slot["position"]
+	var stands: Vector3 = slot["position"]
+	var dims: Vector2 = RoomBuild.side(room, 0).get("dims", Vector2.ONE)
+	var at := stands * Vector3(dims.x, 1.0, dims.y)
 	for side: int in Grid.SIDES.size():
 		var glass := TypedRead.arr(RoomBuild.side(room, side), "glass")
 		var normal := RectIndex.side_normal(side)
