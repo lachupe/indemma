@@ -210,25 +210,41 @@ def table_over(table):
                         "shells": table.get("shells") or {}}, table.get("edges") or ())
 
 
+DOOR_AT_WAY = 0.05
+
+
 def plot_faces(edges, table):
     """`edges` (split into faces), each street face a plot home is the wall of marked `home.house` "plot" (legend_house_face()): the home's
     entrance is a room of the edge table's `plots`, whose design LegendHouse.build() stands across that face with its own walls and door.
-    Only where the home closes the face whole and its door stands at the way: the home fills the cell across, its door in the middle, so the
-    face is one cell at most and centred on that cell. Any other face, and a covered way, keeps what it lays."""
-    homes = {str(room) for made in table.get("plots") or () for room in made["rooms"]}
-    rows = {str(rid): row for frame in (table.get("frames") or {}).values() for rid, row in frame["rooms"].items()}
-    return [{**e, "home": {**e["home"], "house": "plot"}} if _plot_front(e, homes, rows) else e for e in edges]
+    Only where the home closes the face whole and its door stands at the way: the face lies within the wall of the home's cell
+    (plots.legend_cell()), on the same floor, and the design's open door is at the face's middle. Any other face, and a covered way, keeps
+    what it lays."""
+    from bake.edges import plots
+    frames = table.get("frames") or {}
+    homes = {str(room): (plots.Plot.read(made["design"]), at) for made in table.get("plots") or () for at, room in enumerate(made["rooms"])}
+    return [{**e, "home": {**e["home"], "house": "plot"}} if _plot_front(e, homes, frames) else e for e in edges]
 
 
-def _plot_front(e, homes, rows):
-    from bake.coarse_plan import plan_world as pw
+def _plot_front(e, homes, frames):
+    from bake.edges import plots
+    from bake.inputs import open_air
+    from bake.shared.grid import CELL_UNITS
     from bake.side_pieces import side_portals
-    own, row = _home_across(e), rows.get(str(e.get("a")))
-    if own not in homes or row is None or e.get("dir_a") not in pw.SIDES or side_portals.covered_on(e, "a"):
+    own, side = _home_across(e), e.get("dir_a")
+    if own not in homes or side not in plots.OPPOSITE or side_portals.covered_on(e, "a"):
         return False
-    along = 1 if e["dir_a"] in ("east", "west") else 0
-    middle, length = row[along] + row[along + 2] / 2.0, row[along + 2]
-    return length <= 1.0 and abs(middle - math.floor(middle + 0.5)) < 1e-6
+    home = plots.home_frame_of(frames, [own])
+    front = (frames.get(home) or {}).get("front") or {}
+    parent, cell = plots.legend_cell(frames, home, own)
+    if not cell or (str(front.get("room")), front.get("dir")) != (str(e["a"]), side):
+        return False
+    street = frames[parent]["rooms"][str(e["a"])]
+    reach = (cell[2 if side in ("north", "south") else 3] - street[2 if side in ("north", "south") else 3]) / 2.0 * CELL_UNITS
+    offset = plots.front_offset(street, cell, side)
+    plot, at = homes[own]
+    door = list(plot.cells.values())[at].get(plots.OPPOSITE[side])
+    return (door is not None and abs(open_air.floor_of(street) - open_air.floor_of(cell)) < 1e-6
+            and abs(offset) <= reach + 1e-6 and abs(door.at - offset) < DOOR_AT_WAY)
 
 
 def _home_across(e):
