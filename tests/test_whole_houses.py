@@ -108,7 +108,7 @@ class Refusals(unittest.TestCase):
         self.assertEqual(whole_plan.seen_doors(homes.Look.from_saved(home["look"]), home["door_side"]), [], space)
         door = [whole_plan.Way(home["door_side"], 0.0, 1.2, 2.2)]
         with mock.patch.object(whole_plan, "seen_doors", return_value=door), self.assertRaisesRegex(whole_plan.NoPlan, "more than one"):
-            whole_plan.outside(home, members)
+            whole_plan.outside(home, members, {})
 
     def test_a_leaf_in_a_doorway_said_to_be_empty_is_refused(self):
         with self.assertRaisesRegex(whole_plan.NoPlan, "nothing hangs"):
@@ -422,8 +422,36 @@ class WholeHouses(unittest.TestCase):
         self.assertEqual(set(self.outsides), {row["frame"] for row in self.rows})
         for space, drawn in self.outsides.items():
             with self.subTest(space=space):
-                self.assertEqual(set(drawn), {"schema", "rooms", "key", "old", "placements"})
+                self.assertEqual(set(drawn) - {"shut"}, {"schema", "rooms", "key", "old", "placements"})
                 self.assertEqual([row for row in drawn["placements"] if row["part"] == "door_leaf"], [row for row in homes[space]["placements"] if row["part"] == "door_leaf"])
+
+    def test_a_side_in_its_shut_state_is_one_whole_wall(self):
+        switched = 0
+        for space, drawn in self.outsides.items():
+            doorways = {tuple(row["key"].split("/")[:2]) for row in drawn["placements"] if row["key"].endswith("/threshold")}
+            kept = {(room, way.side) for room in drawn["rooms"] for way in whole_houses.ways_of(self.sides, room)[1]}
+            shut = drawn.get("shut", [])
+            with self.subTest(space=space):
+                self.assertEqual([tuple(row["way"]) for row in shut if "way" in row], sorted(doorways & kept))
+            for room, side in sorted(doorways & kept):
+                switched += 1
+                head = f"{room}/{side}/"
+                hung = {row["key"] for row in drawn["placements"] if row["part"] in ("home_dark", "door_leaf")}
+                with self.subTest(space=space):
+                    self.assertTrue(all(row["key"].startswith(head) for row in shut))
+                    self.assertEqual({key for row in shut for key in row.get("drops", [])}, hung)
+                    self.assertEqual([row["key"] for row in shut if row["part"] == "plinth"], [f"{head}shut"])
+                    self.assertFalse({row["part"] for row in shut} & {"door", "gate", "door_leaf", "home_dark"})
+                    self.assertFalse([row["key"] for row in shut if row["key"].endswith("/threshold")])
+                    self.assertEqual([row["size"] for row in shut if row["part"] == "blind_glass"], [row["size"] for row in drawn["placements"] if row["part"] == "blind_glass" and row["key"].startswith(head)])
+        self.assertGreater(switched, 0)
+
+    def test_a_house_that_changes_beyond_its_shut_side_is_refused(self):
+        foot = {"key": "a/north/foot-0/plinth", "part": "plinth", "yaw": 180.0}
+        roof = {"key": "a/roof", "part": "roof_plane", "yaw": 0.0}
+        self.assertEqual([row["key"] for row in whole_plan.shut_side("a", "north", [foot, roof], [foot, roof], [])], ["a/north/shut"])
+        with self.assertRaisesRegex(whole_plan.NoPlan, "more than the north side"):
+            whole_plan.shut_side("a", "north", [foot, roof], [foot], [])
 
     def test_the_kinds_are_told_apart_by_form(self):
         forms = whole_plan.forms()

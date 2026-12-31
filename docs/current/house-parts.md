@@ -529,7 +529,9 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   out, and why. `rules` holds what no form decides for itself: the windows, two under the eaves and one in a gable end of a dwelling, none by the hearth, the
   shelves or a neighbour. `python3 -m tools.house_lab.whole_houses [--world DIR]` lays each form twice with the same builder (`whole_plan.py`): inside, on
   the room and its baked ways (`whole/ROOM.json`), and outside, at the size of the home's site (`whole_outside/ROOMS.json`, one file per home, read when that
-  home is drawn; it takes the place of the home's own placements, its way and leaf stay). To add a house, write its form and run the command: a new house never comes to the older drawers. It refuses
+  home is drawn; it takes the place of the home's own placements and `shut` list, its way and leaf stay). A side with a doorway may have a shut
+  state, a list `shut` in the same file: the whole side laid once more as a wall without the doorway, one run of plinth and as many windows, spread as in any wall without a doorway, which
+  `HouseKitCrown.shut_bays()` puts in the place of the whole side, its hall and its leaf. The rest of the house must be the same in both states, or the command refuses the house. To add a house, write its form and run the command: a new house never comes to the older drawers. It refuses
   what it cannot express and says why: a neighbour without a form, a way up or down, two ways on one wall, a leaf in a doorway the words call empty, a
   window that would stand where a way is kept back, and an outside that differs from the inside in windows, holes, wear, chimney, dormers, cover or gables.
   The accepted plan is the one source in the game (`src/runtime/houses/whole_house.gd`): it pours each side of the ground storey once per state with the
