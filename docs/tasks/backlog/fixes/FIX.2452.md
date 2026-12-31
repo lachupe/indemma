@@ -6,23 +6,25 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No opening beside a shut lid, open leaves at the opening"}
+topic_plan: "self"
+fast_check: "tests/shell_lid_smoke.gd"
+deep_check: "pictures of 782 up and 105261 north"
 ---
 
 # FIX.2452 — A lid in a round hole in a cave roof covers only half of it (782 up), and the open stone leaves of 105261 north stand in front of the rock
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: seen by us in the pictures of fix/doors-1230-new @ cbf9fa7e78, 31 Dec 2026 (doors-new-sheet-round2.jpg); not a player's report.
+Outcome: a shut lid closes the whole opening it stands in, up and down, whatever the opening's outline; open leaves of a rock door stand at the opening, not out in front of the rock.
+Depends on: FIX.2432 and FIX.2433 (fix/doors-1230-new).
+Constraints: hidden ways stay hidden until found; a way whose record says leaf "none" gets no lid (MAPEDIT.1789). Client only, no bake.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every shut lid up or down through cut rock covers its opening's outline; counted over the whole map before and after, 0 left.
+- 782 up shows no black opening beside the shut lid.
+- The open leaves of 105261 north, and of every rock door like it, stand within the opening's jambs.
 
 ## Validation
 
