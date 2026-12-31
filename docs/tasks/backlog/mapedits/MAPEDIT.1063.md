@@ -134,3 +134,7 @@ The north door to 107779 is built: a rock leaf with two shoulder stones (node Wa
 ## Picture check 2026-12-27, main e741f3eda2 (nb3 bake)
 
 o107778, w107778: the north rock door stands; the west side has rocks on its northern half only, the southern half is open. claude/mapedit-orphans-1227-abd506 (side rim) is handed over and not on main: picture again after it lands. Pictures: <storage>/rented/results/main-1227-192236-1599902/.
+
+## Picture check 2026-12-31
+
+Pictures of main 2081f0838b, 2026-12-31 (<storage>/rented/results/main-1231-095617-814095/pics/) m1063w, m1063n: rock door in the north, rocks along the west side.
