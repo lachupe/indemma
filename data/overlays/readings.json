@@ -9586,6 +9586,16 @@
 			],
 			"note": "Bree B9: Base of the Guard Tower (117644) riveted iron plates and stacked dirt sacks reinforcing the south wall, clear of west doorway and east staircase."
 		},
+		"mume:10609179": {
+			"curated": true,
+			"suppress": ["clothesline"],
+			"note": "FIX.2476 (3923 Short Street; the user, 2026-12-31: \"And this ...\"): the washing hangs on ropes over the road and before a house front, above head height, in place of one drying rack.",
+			"hand": [
+				{"prop": "clothesline", "pieces": ["fornost_washing_over_road_a"], "anchor": "wall", "side": "west", "along": 0.5, "off": 3.4, "up": 2.89, "facing": 90.0, "height": 2.1264, "tint": "none", "evidence": "by hand: FIX.2476 (3923 Short Street): \"in some cases over the road, the larger items catching the wind and flapping noisily\"."},
+				{"prop": "clothesline", "pieces": ["fornost_washing_over_road_b"], "anchor": "wall", "side": "west", "along": 0.5, "off": 11.6, "up": 2.64, "facing": 90.0, "height": 2.2228, "tint": "none", "evidence": "by hand: FIX.2476 (3923 Short Street): \"in some cases over the road, the larger items catching the wind and flapping noisily\"."},
+				{"prop": "clothesline", "pieces": ["fornost_washing_house_front"], "anchor": "wall", "side": "north", "along": 0.5, "off": 1.4, "up": 2.53, "facing": 90.0, "height": 1.3892, "tint": "none", "evidence": "by hand: FIX.2476 (3923 Short Street): \"Rows of laundry stretch between the houses\"."}
+			]
+		},
 		"mume:10342579": {
 			"curated": true,
 			"hand": [

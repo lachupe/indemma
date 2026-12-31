@@ -37341,6 +37341,13 @@
 			"note": "Floor pictures of Fornost painted stone by stone: Ulmo's mosaic (3914) and the arms of the seven houses in Arnor Lane (FIX.2476)"
 		},
 		{
+			"id": "fornost-laundry-1231",
+			"source": "in-house (tools/house_lab/fornost_laundry.py)",
+			"license": "project",
+			"imported": "assets/house_parts/fornost_laundry",
+			"note": "Washing strung over Short Street in Fornost (3923) with its painted cloth pictures (FIX.2476)"
+		},
+		{
 			"id": "textured-props-1230",
 			"source": "in-house (tools/house_lab/textured_props.py)",
 			"license": "project",
