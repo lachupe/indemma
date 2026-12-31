@@ -10400,6 +10400,13 @@
 			"add": [
 				{"prop": "hay:loose", "origin": "hand", "n": 3, "evidence": "by hand: FEAT.927, Hay Storage (1389): \"The entire enclosure is filled with loose hay\": three heaps of loose hay. Undo: drop this line"}
 			]
+		},
+		"mume:953": {
+			"add": [
+				{"prop": "hay:bed", "origin": "hand", "evidence": "by hand: FEAT.927, An Old Mountain Hut (8558): \"It is a very primitive hut, but still servicable for use as shelter for the night\": hay to sleep on. Undo: drop this line"},
+				{"prop": "bench", "origin": "hand", "evidence": "by hand: FEAT.927, An Old Mountain Hut (8558): \"It is a very primitive hut, but still servicable for use as shelter for the night\": a plank to sit on. Undo: drop this line"},
+				{"prop": "cobweb", "origin": "hand", "evidence": "by hand: FEAT.927, An Old Mountain Hut (8558): \"It has been a very long time since it was last used\": a web nobody has swept away. Undo: drop this line"}
+			]
 		}
 	},
 	"schema": 2,
