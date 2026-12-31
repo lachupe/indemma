@@ -6,55 +6,38 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "the named rooms look as the acceptance says in pictures taken after the bake"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_cave_shell tests.test_cave_tunnels tests.test_edges_kits tests.test_wall_wear"
+deep_check: "the edge rule over the whole map, read-only, old records against new"
 ---
 
 # MAPEDIT.1837 — The Tube under Tharbad is a round rusted pipe
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
-
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+Request: the user, 2026-12-31, on the review of the sewers' walls: "What stands out: / Ow, seems like all f this needs fixing".
+Rooms / stable keys: the Tube 11677, 11678, 11679, 11680, 11698, 11699.
+Expected result: the Tube is a round pipe of rusted metal, as its words say ("a large, cylindrical tube", "about six feet in diameter",
+"The walls of the tube are all rusted"), not a 16 m hall with a flat ceiling, which in 11679 was timber.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- The six rooms are one round bore, about 5.6 m wide and 5 m high with a bowed floor: wider than six feet so that two can fight and the camera
+  has room, never under 4.6 m clear.
+- Its walls, floor and roof are rusted metal; no flat ceiling and no timber.
+- The bends join with no doorway or pinch between two rooms of the Tube; the sewage lies along its floor.
+- The brick rooms at its ends keep their walls and doorways.
+- No other cave in the map becomes metal, and every other cave surface looks as before.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+Capture rooms: 11678 along the bore, 11679 up, 11698 at the bend, 11699. After the bake.
+Before it: the six rooms built in memory and measured; `tests/test_cave_shell.py`, `tests/test_cave_tunnels.py`.
 
 ## Edit and acceptance
 
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
-
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
-
-## Result and handoff
-
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
-
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+Fact and owner: cave.tunnel_width, `data/cave_shell_pilot.json` `tunnels` "the Tube"; the rust surface is one more slice of the cave shell's
+pictures (`assets/mountain/README.md`).
+Follow-up once the look is accepted: the wall kit `finish_rust_tube` has no room left.
+Batch: with MAPEDIT.1836.
