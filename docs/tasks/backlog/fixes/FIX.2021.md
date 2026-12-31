@@ -5,12 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"test": "store.canon refuses Infinity and NaN and an unset footprint centre is absent"}
 topic_plan: "self"
 fast_check: "tests/test_piece_store.py, tests/test_layout_py_placement.py"
 deep_check: "landing gate, then the bake with no nonfinite piece"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/store-finite-bake-1231"
+worktree: "mume3d-bf-964"
+stage_note: "D3: built on integration/bake-1231, for the bake after today's"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/store-finite-bake-1231", "started": "2026-12-31T08:49:51Z"}
 ---
 
 # FIX.2021 — The piece store accepts Infinity and NaN: give the unset footprint_centre a real value, then refuse them
