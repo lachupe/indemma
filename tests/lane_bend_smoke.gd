@@ -29,7 +29,41 @@ func run() -> void:
 	bay_footing()
 	havens_fronts()
 	verge_clearance()
+	street_lots()
 	end_test()
+
+func street_lots() -> void:
+	var profile := Vector4(5.2, 5.0, 4.4, 1.0)
+	var units := Vector2(1.0, 0.75)
+	var front := RoomTown.alley_plot(profile, 1, Vector2.ZERO, units)
+	check(front.has_area() and is_equal_approx(front.position.y * units.y, -6.0), "North house backs onto the narrow street boundary")
+	for x: float in [front.position.x, 0.0, front.end.x]:
+		var curb := StreetDressing.bent_edge(profile, Vector2.ZERO, 1, x, units) + StreetDressing.CURB_WIDTH
+		check(-front.end.y * units.y > curb, "House front clears the full curb on shortened ground")
+	check(not RoomTown.alley_plot(profile, 1, Vector2.ZERO, Vector2(1.0, 0.5)).has_area(), "No frontage on a shoulder that cannot take it")
+	var turn := Vector4(5.0, 5.0, 5.0, 1.0)
+	var bend := Vector2(2.0, 0.0)
+	var corner := RoomTown.alley_plot(turn, 3, bend, Vector2.ONE, 0.8)
+	check(corner.has_area() and corner.end.is_equal_approx(Vector2(7.2, 7.2)), "The house leaves both edges of a bent street clear")
+	for x: float in [corner.position.x, 0.0, corner.end.x]:
+		var curb := StreetDressing.bent_edge(turn, bend, 3, x) + StreetDressing.CURB_WIDTH
+		check(corner.position.y > curb, "The recessed house clears the bend")
+	var shallow := RoomTown.alley_plot(profile, 1, Vector2.ZERO, units, 0.5)
+	check(not shallow.has_area(), "A setback cannot leave a shallow sliver")
+	for side: int in range(4):
+		var street := Rect2(2.375, 5.0, 1.0, 1.0)
+		street.size[side % 2] = 0.625
+		var lot := RoomTown.adjoining_lot(street, side)
+		var inset := RoomTown.adjoining_lot(street, side, 2.0)
+		check(inset.get_center() == lot.get_center() and inset.size == Vector2(0.75, 0.75), "An inset shrinks the foundation around its centre")
+		var step := Grid.OFFSETS[side]
+		var delta := Vector2(step.x, step.y) * 0.8125
+		check(lot.size == Vector2.ONE and lot.get_center() == street.get_center() + delta, "A plot keeps its size and touches a narrow street")
+		check(not RoomTown.adjoining_lot(street, (side + 1) % 4).has_area(), "A short frontage has no full plot")
+
+	var hall := RoomTown.adjoining_lot(Rect2(1, 0, 1, 0.75), Grid.SIDES.find("north"), 0.0, 24.0)
+	var wing := RoomTown.adjoining_lot(Rect2(2.25, 1, 0.75, 1), Grid.SIDES.find("west"), 0.0, 4.0)
+	check(hall == Rect2(1, 0.75, 1, 1.5) and wing == Rect2(hall.end.x, 1, 0.25, 1), "Adjacent lots meet along a shared side")
 
 func verge_clearance() -> void:
 	for side: int in range(4):

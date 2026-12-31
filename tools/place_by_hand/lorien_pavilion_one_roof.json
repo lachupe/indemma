@@ -1,0 +1,14 @@
+{
+	"name": "lorien-pavilion-one-roof",
+	"who": "Lorien follow-up, 2026-12-31 (MAPEDIT.1817, the user's picture of the fountain shows a thick black band along the eave of the pavilion beside it)",
+	"rooms": [
+		{
+			"room": "map:119481",
+			"frame": "",
+			"fields": {
+				"building": false
+			},
+			"evidence": "Lorien follow-up, 2026-12-31 (MAPEDIT.1817): A Wooden Pavilion is one model with a roof of its own, so the bake lays no second house roof over it; its sky stays roofed. Undo: drop this line."
+		}
+	]
+}

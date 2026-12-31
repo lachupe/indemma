@@ -19,9 +19,10 @@ Two levels, each keyed by what it reads and nothing more:
   it pulls onto a river or a road, the rooms of the coast). A tuning of `heights.*` or `facts.*`, or a hand move of a room the fit does not
   read, leaves both keys alone; a moved named place or river room makes the warp again from the kept pictures.
 
-Each key also names the Python, Pillow and numpy versions. An entry keeps the code its making ran (bake/shared/code_ran.py: {file name: sum}, in
-memory beside the pickle and on disk in `<entry>.code.json`), checked on every hit, which hands it to the records running; an entry without one is
-made again. The bytes a bake writes are the same with the cache and without it: every
+Each key also names the Python, Pillow and numpy versions. An entry keeps what made it (bake/shared/surface_resume.py making(): the code that ran
+and the files its making used, in memory beside the pickle and on disk in `<entry>.code.json`), checked on every hit, which hands both to the
+records running; an entry without one of them is made again. A file of the checkout, of the ME-DEM or of the ME-GIS goes by its place under it,
+so another checkout reads an entry against its own files. The bytes a bake writes are the same with the cache and without it: every
 entry is a pickle of exact values (PIL images' bytes, floats) and every caller gets a fresh copy (land_stage paints the masks). On disk the
 pickle ends with a SHA-256 digest of its name, code record and bytes."""
 from __future__ import annotations
@@ -37,15 +38,16 @@ import numpy as np
 import PIL
 from PIL import Image, ImageFilter
 
-from bake.shared import code_ran
+from bake.shared import code_ran, reads, surface_resume
 from bake.land.arda_rivers import far_rivers, grade_class, paint_river, room_distance, room_ramp
 from bake.land.arda import arda_classes, arda_dem, arda_pictures, rasterise, to_mume
-from bake.shared.common import log
+from bake.shared.common import PROJECT, log
 from bake.shared.common import env
 from bake.land.warp import WarpGrid, fit_reads, fit_warp
 
 KEEP = {"pictures": 2, "warp": 8}
 VERSION = b"arda-cache 6"
+CHECKOUT, DEM, GIS = "checkout", "arda-dem", "arda-gis"
 # the parts of the recipe the warp level reads (make_warp())
 RECIPE_PARTS = ("box", "fit", "named", "rivers", "roads", "coast", "river_skip")
 _MEMORY = {}
@@ -137,47 +139,59 @@ def _checksum(path, metadata, blob):
     return digest.digest()
 
 
-def _read(path):
+def _holds(code, made, paths):
+    """Whether every file of an entry's making is what it was and its code too; then both are handed to the records running."""
+    if not (reads.unchanged(made, paths) and code_ran.hit(code)):
+        return False
+    reads.hand_on(made, paths)
+    return True
+
+
+def _read(path, paths):
     """Check the disk pickle before admitting it to the process cache."""
     try:
         with open(path[:-len(".pkl")] + ".code.json", "rb") as handle:
             metadata = handle.read()
         recorded = json.loads(metadata)
-        if not isinstance(recorded, dict) or not all(isinstance(v, str) for v in recorded.values()):
+        code, made = recorded["code"], recorded["reads"]
+        if not isinstance(code, dict) or not all(isinstance(v, str) for v in code.values()) or not isinstance(made, list):
             return None
         with open(path, "rb") as handle:
             data = handle.read()
         blob = memoryview(data)[:-32]
-        if _checksum(path, metadata, blob) != data[-32:] or not code_ran.hit(recorded):
+        if _checksum(path, metadata, blob) != data[-32:] or not _holds(code, made, paths):
             return None
         entry = pickle.loads(blob)
-    except (OSError, ValueError, TypeError, EOFError, pickle.UnpicklingError, AttributeError, ImportError, IndexError, OverflowError):
+    except (OSError, KeyError, ValueError, TypeError, EOFError, pickle.UnpicklingError, AttributeError, ImportError, IndexError, OverflowError):
         return None
-    return (entry, blob, recorded) if isinstance(entry, dict) else None
+    return (entry, blob, code, made) if isinstance(entry, dict) else None
 
 
-def _fetch(level, key, folder, build):
-    """The entry of `level` for `key` as a fresh copy and "memory" | "disk" | "made"."""
+def _fetch(level, key, folder, build, places=None):
+    """The entry of `level` for `key` as a fresh copy and "memory" | "disk" | "made". `places` {name: path}: the folders and files the making was
+    handed, beside the checkout; the entry names a file under one by that name."""
+    paths = dict(places or {}, **{CHECKOUT: PROJECT})
     name = ("pictures-" if level == "pictures" else "") + key + ".pkl"
     path = os.path.join(folder, name) if folder else None
     held = _MEMORY.get((level, key))
-    if held is not None and code_ran.hit(held[1]):
+    if held is not None and _holds(held[1], held[2], paths):
         return pickle.loads(held[0]), "memory"
-    cached = _read(path) if path else None
+    cached = _read(path, paths) if path else None
     if cached is not None:
-        entry, blob, code = cached
+        entry, blob, code, made = cached
         source = "disk"
     else:
-        with code_ran.span("arda " + level, callers=False) as ran:
+        with surface_resume.making("arda " + level, callers=False) as (recording, record):
             blob, source = pickle.dumps(build(), protocol=pickle.HIGHEST_PROTOCOL), "made"
+            code = record.code()
         entry = pickle.loads(blob)
-        code = ran.code()
+        made = recording.fingerprint(dict(reads.step_names(), **{at: name for name, at in paths.items()}))
         if path and code:
             try:
                 listed = path[:-len(".pkl")] + ".code.json"
                 if os.path.exists(listed):
                     os.remove(listed)
-                metadata = json.dumps(code, sort_keys=True).encode()
+                metadata = json.dumps({"code": code, "reads": made}, sort_keys=True).encode()
                 for target, data in ((path, blob), (listed, metadata)):
                     partial = "%s.%d.part" % (target, os.getpid())
                     with open(partial, "wb") as handle:
@@ -192,7 +206,7 @@ def _fetch(level, key, folder, build):
         for held in [held for held in _MEMORY if held[0] == level]:
             del _MEMORY[held]
         if code:
-            _MEMORY[(level, key)] = (blob, code)
+            _MEMORY[(level, key)] = (blob, code, made)
     return entry, source
 
 
@@ -200,14 +214,15 @@ def prepared(rooms, recipe, dem_path, gis_root, margin):
     """The entry for these inputs (make()'s dict, a fresh copy) and where it came from: "memory", "disk" or "made"."""
     key = key_of(rooms, recipe, dem_path, gis_root, margin)
     folder = cache_dir()
+    places = {name: at for name, at in ((DEM, dem_path), (GIS, gis_root)) if at}
 
     def build():
         def pictures():
             return make_pictures(recipe, dem_path, gis_root)
-        entry, _ = _fetch("pictures", key_pictures(recipe, dem_path, gis_root), folder, pictures)
+        entry, _ = _fetch("pictures", key_pictures(recipe, dem_path, gis_root), folder, pictures, places)
         return make(rooms, recipe, dem_path, gis_root, margin, entry)
 
-    entry, source = _fetch("warp", key, folder, build)
+    entry, source = _fetch("warp", key, folder, build, places)
     entry["key"] = key
     return entry, source
 

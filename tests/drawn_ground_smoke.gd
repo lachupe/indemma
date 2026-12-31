@@ -46,7 +46,7 @@ func run() -> void:
 func stand_shells(catalogue: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
 	for space: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(space)
-		if not LocalSpaceRoot.shelled(record, str(record.get("display", ""))):
+		if not LocalSpaceRoot.shelled(layout, record, str(record.get("display", ""))):
 			continue
 		var root := LocalSpaceRoot.new()
 		holder.add_child(root)

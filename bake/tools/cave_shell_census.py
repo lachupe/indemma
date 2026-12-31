@@ -78,7 +78,7 @@ import time
 import numpy as np
 
 from bake.shared.paths import ROOT
-from bake.cave_shell import checks, mesh, packing, rooms as R, secrets
+from bake.cave_shell import checks, mesh, packing, rooms as R, secrets, space
 from bake.tiles import pack
 from bake.cave_shell.field import MOUTH_REACH, STUB_PAST, StoreyField, inward, opening_rows, openings, way_end
 from bake.cave_shell.shaft_edge import BITE, ShaftEdge
@@ -347,7 +347,7 @@ def walked(place, r):
 
 def no_hollow(place, r, view):
     """The shares of room `r`'s walked points (walked()) with a floor under them and a roof over them (the shell's ceiling, or a built
-    room's floor right above, whose own kit closes it: mesh.under_built_above() leaves the shell no ceiling there): (both, floor, roof)."""
+    room's floor right above, which closes it where the shell has none: under a bridge over water, mesh.slabs_of()): (both, floor, roof)."""
     (cx, cy), (hx, hy) = r.centre, r.half
     p = walked(place, r)
     px, pz = p[:, 0], -p[:, 1]
@@ -692,7 +692,7 @@ def lid_holes(place, storey, view):
             e = p0[i] + d[i]
             if shaft(e[:1], -e[2:])[0] < 0.0 or any(min(a, c) < e[0] < max(a, c) and min(b, f) < e[2] < max(b, f) for a, b, c, f in keep_out):
                 continue
-            up = np.array([(0.0, r.floor + mesh.UNSEEN_HEIGHT + LID_OVER + LID_ROOF - e[1], 0.0)])
+            up = np.array([(0.0, r.floor + space.dark_over(r) + LID_OVER + LID_ROOF - e[1], 0.0)])
             k, f = first_of(e[None], up, view, LID_SEEN, (e[0], e[2], e[0], e[2]), 0.5)
             through += int(not (np.isfinite(k[0]) and f[0]))
         if back + through >= LID_LEAST:

@@ -57,9 +57,9 @@ class Classes(unittest.TestCase):
         self.assertEqual(C.room_classes("built", "elven_house", "open", "INDOORS", "Hall", "", (), RUINED, True), [])
 
     def test_the_side_bakes_rule_lays_no_window_under_the_rock(self):
-        row = {"files": {"wall": "elven_house/wall-plain", "wall_detail": "elven_house/wall"}, "variants": {}}
+        row = {"files": {"wall": "../house_parts/bree/wall", "wall_detail": "../house_parts/bree/wall-window"}, "variants": {}}
         self.assertFalse(C.windowed_under_rock(row))
-        self.assertTrue(C.windowed_under_rock({"files": {"wall": "elven_house/wall"}}))       # a kit with no solid panel is listed
+        self.assertTrue(C.windowed_under_rock({"files": {"wall": "../house_parts/bree/wall-window"}}))       # a kit with no solid panel is listed
 
     def test_a_void_side_by_its_gap_kind(self):
         got = C.room_classes("built", "dwarven_ruined", "underground", "TUNNEL", "Forge", "", {"west": "way"}, RUINED)

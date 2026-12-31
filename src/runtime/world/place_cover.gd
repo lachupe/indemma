@@ -86,7 +86,6 @@ var _detail_seen: String = ""
 var _desired_seen: Array[String] = []
 var _cover_rooms: Array[String] = []
 var _built: int = -1
-## Every room's drawable cover, read once for the map and overlay: {"family", "amount", "kind"} by id.
 var _entries: Dictionary[String, Dictionary] = {}
 ## A room's pieces as measured while the layout stands: by id, an Array of [family, Transform3D, Color].
 var _pieces: Dictionary[String, Array] = {}
@@ -114,19 +113,19 @@ static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[Str
 	var found: Dictionary[String, Dictionary] = {}
 	if map == null or overlay == null:
 		return found
-	var rooms: Dictionary = overlay.rooms()
-	for id: Variant in rooms:
-		var entry: Variant = rooms[id]
-		if not entry is Dictionary or not (entry as Dictionary).get("ground_cover") is Dictionary:
-			continue
-		var key: String = str(id)
-		if not map.room_table.has(key) or Vocab.has_terrain("water_and_under", BakedRooms.water_terrain(map, key, "FIELD")):
-			continue
-		var cover: Dictionary = (entry as Dictionary)["ground_cover"]
-		var family: String = str(cover.get("family", ""))
-		if FAMILIES.has(family):
-			found[key] = {"family": family, "amount": str(cover.get("amount", "")), "kind": str(cover.get("kind", ""))}
+	for id: String in overlay.rooms():
+		var entry: Dictionary = entry_of(map, overlay, id)
+		if not entry.is_empty():
+			found[id] = entry
 	return found
+
+static func entry_of(map: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
+	var cover: Dictionary = TypedRead.dict(TypedRead.dict(overlay.rooms(), id), "ground_cover")
+	var family: String = str(cover.get("family", ""))
+	if not FAMILIES.has(family) or not map.room_table.has(id) \
+			or Vocab.has_terrain("water_and_under", BakedRooms.water_terrain(map, id, "FIELD")):
+		return {}
+	return {"family": family, "amount": str(cover.get("amount", "")), "kind": str(cover.get("kind", ""))}
 
 ## The detail in force: the test's, or the Graphics dialog's small-prop detail.
 func detail_now() -> Dictionary:
@@ -140,14 +139,16 @@ func stale(window: MapWindow) -> bool:
 		return true
 	if not is_same(window.desired, _desired_seen):
 		_desired_seen = window.desired
-		if cover_rooms_of(window.desired) != _cover_rooms:
+		if cover_rooms_of(window) != _cover_rooms:
 			return true
 	return built_count(window) != _built
 
-func cover_rooms_of(desired: Array[String]) -> Array[String]:
+func cover_rooms_of(window: MapWindow) -> Array[String]:
 	var found: Array[String] = []
-	for id: String in desired:
-		if _entries.has(id):
+	for id: String in window.desired:
+		if not _entries.has(id):
+			_entries[id] = entry_of(window.catalogue, window.overlay, id) if window.overlay != null else {}
+		if not _entries[id].is_empty():
 			found.append(id)
 	return found
 
@@ -163,7 +164,7 @@ func rebuild() -> void:
 	if window == null or window.catalogue == null:
 		return
 	if not is_same(window.catalogue, _seen.catalogue) or not is_same(window.overlay, _seen.overlay):
-		_entries = entries_of(window.catalogue, window.overlay)
+		_entries.clear()
 		forget_pieces()
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	if window.catalogue.layout.version != _seen.version or window.active_frame != _seen.frame or window.origin != _seen.origin:
@@ -174,7 +175,7 @@ func rebuild() -> void:
 	_seen.take(window)
 	_detail_seen = var_to_str(wanted)
 	_desired_seen = window.desired
-	_cover_rooms = cover_rooms_of(window.desired)
+	_cover_rooms = cover_rooms_of(window)
 	covered.clear()
 	skipped.clear()
 	var here: Vector3 = window.center(window.current) if window.catalogue.room_table.has(window.current) else Vector3.ZERO

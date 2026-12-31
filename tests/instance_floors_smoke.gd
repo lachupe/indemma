@@ -6,6 +6,7 @@ const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 const MapSource = preload("res://tests/map_source.gd")
 
 const WATER_OFF: float = 1.6
+const GROUND_STEP: float = 1.0
 
 var failed: bool = false
 
@@ -124,6 +125,9 @@ func check_land_under_drawn_floors(world: BakedMapLoad.Loaded) -> void:
 	var covered: Array[String] = []
 	var made_most: int = 0
 	var made_frame: String = ""
+	var claims: int = 0
+	var lost: Array[String] = []
+	var buried: Array[String] = []
 	for name: String in TypedRead.dict(land.header, "frames"):
 		var frame := StringName(name)
 		var e: Dictionary = land.entry(frame)
@@ -138,6 +142,7 @@ func check_land_under_drawn_floors(world: BakedMapLoad.Loaded) -> void:
 			var values: Dictionary = known["land"]
 			var grounds: Array = values["grounds"]
 			var floors: Array = values["floors"]
+			claims += check_ground_kept(world, state, floors, lost, buried)
 			var started: int = Time.get_ticks_usec()
 			var made: Dictionary = FrameLand.make(land, frame, Vector3i.ZERO, grounds, shown, floors)
 			var took: int = Time.get_ticks_usec() - started
@@ -176,6 +181,70 @@ func check_land_under_drawn_floors(world: BakedMapLoad.Loaded) -> void:
 		frames, rooms, shaped, covered.size(), covered.slice(0, 12), made_frame, made_most / 1000.0])
 	check(rooms > 0, "Some frame with a land draws a room's floor")
 	check(covered.is_empty(), "No frame land as drawn stands over a room's floor as drawn: %s" % [covered.slice(0, 12)])
+	print("instance_floors_smoke: %d claimed cells cut from a frame's land; %d rooms and claimed cells lose their ground %s; %d claimed cells stand under land %s" % [
+		claims, lost.size(), lost.slice(0, 12), buried.size(), buried.slice(0, 12)])
+	check(claims > 0, "Some frame with a land has a space's claimed cells cut from it")
+	check(lost.is_empty(), "A room or claimed cell on the land loses no more than a step of the land under its floor, unless something lower stands there: %s" % [lost.slice(0, 12)])
+	check(buried.is_empty(), "The land under a claimed cell is cut to the height its space stands at: %s" % [buried.slice(0, 12)])
+
+func check_ground_kept(world: BakedMapLoad.Loaded, state: Dictionary, floors: Array, lost: Array[String], buried: Array[String]) -> int:
+	var catalogue: MapCatalogue = world.catalogue
+	var layout: MapLayout = world.layout
+	var land: FrameLandFile = FrameLandFile.of(catalogue)
+	var frame: StringName = state["space"]
+	var shown: int = state["storey"]
+	var e: Dictionary = land.entry(frame)
+	var per: int = TypedRead.int_of(land.header, "per", 8)
+	var size: Vector2i = Vector2i(TypedRead.int_of(e, "wide", 0), TypedRead.int_of(e, "deep", 0)) * per
+	var corner := Vector2(FrameLand.window_x(e, per, Vector3i.ZERO, 0), FrameLand.window_z(e, per, Vector3i.ZERO, 0))
+	var stands: Array[Dictionary] = []
+	for id: String in SpaceRead.members_at(layout, frame, shown):
+		if layout.frame_of(id) != frame or not catalogue.drawn(id) or BakedRooms.flag(catalogue, id, "bridge"):
+			continue
+		var floor: float = RectIndex.room_transform(layout, id, frame, Vector3i.ZERO).origin.y
+		var drawn: Array[PackedFloat32Array] = RoomFloor.drawn_relief(catalogue, id)
+		if not drawn.is_empty():
+			floor += minf(ReliefHeight.lowest_drawn(ReliefHeight.drawn_lattice(drawn[0], drawn[1]), Rect2(Vector2.ZERO, Vector2.ONE)), 0.0)
+		stands.append({"name": id, "rect": SurroundMesh.window_rect(layout.rect_of(id), Vector3i.ZERO), "floor": floor, "claimed": false})
+	var claimed: Dictionary = SpaceRead.footprints(layout, frame)
+	var claims: int = 0
+	for cell: Vector3i in claimed:
+		var space := StringName(str(claimed[cell]))
+		if cell.z != shown or not DiscoveryPolicy.of(catalogue).space_drawn(catalogue, space) or SpaceRead.is_ship(layout, space):
+			continue
+		for cut: Rect2 in InstanceSurround.claimed_cut(layout, frame, cell, space, state["inside"], state["left"]):
+			claims += 1
+			stands.append({"name": str(space), "rect": SurroundMesh.window_rect(cut, Vector3i.ZERO),
+				"floor": RectIndex.footprint_transform(layout, space).origin.y, "claimed": true})
+	var lowest: Dictionary[int, float] = {}
+	for thing: Dictionary in stands:
+		for column: Vector2i in columns_of(thing["rect"], corner, per):
+			var k: int = column.y * size.x + column.x
+			lowest[k] = minf(lowest.get(k, INF), float(str(thing["floor"])))
+	for found: Dictionary in floors:
+		if found.has("behind"):
+			for column: Vector2i in columns_of((found["rect"] as Rect2).grow(Grid.SIZE / per), corner, per):
+				var k: int = column.y * size.x + column.x
+				lowest[k] = minf(lowest.get(k, INF), float(str(found["floor"])))
+	var baked: PackedFloat32Array = FrameLand.drawn_heights(land, frame, Vector3i.ZERO, shown)
+	var kept: PackedFloat32Array = FrameLand.drawn_heights(land, frame, Vector3i.ZERO, shown, floors)
+	for thing: Dictionary in stands:
+		var rect: Rect2 = thing["rect"]
+		var floor: float = thing["floor"]
+		var fall: float = 0.0
+		var over: float = 0.0
+		for column: Vector2i in columns_of(rect, corner, per):
+			if not Rect2i(Vector2i.ZERO, size).has_point(column) or not rect.has_point(corner + (Vector2(column) + Vector2.ONE * 0.5) * Grid.SIZE / per):
+				continue
+			var k: int = column.y * size.x + column.x
+			over = maxf(over, kept[k] - floor)
+			if baked[k] >= floor - GROUND_STEP and lowest[k] >= floor - 0.01:
+				fall = maxf(fall, minf(baked[k], floor) - kept[k])
+		if fall > GROUND_STEP:
+			lost.append("%s storey %d %s (%.2f of its land gone)" % [frame, shown, thing["name"], fall])
+		if over > 0.01 and bool(thing["claimed"]):
+			buried.append("%s storey %d %s (land %.2f over its floor)" % [frame, shown, thing["name"], over])
+	return claims
 
 func columns_of(area: Rect2, corner: Vector2, per: int) -> Array[Vector2i]:
 	var from := Vector2i(((area.position - corner) * per / Grid.SIZE + Vector2.ONE * 0.001).floor())

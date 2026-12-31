@@ -18,5 +18,37 @@
     "116183": [223.5, -5.5, 1.0, 1.0],
     "116184": [224.5, -5.5, 1.0, 1.0]
   },
-  "designs": {"3892": "temple-stone-kept-dunedain-0.0.2.1.0-s2-100x100-0.0.n240x255.e240x255.w240x255.xes-n_in.corner0-e_in.held0to1600-s_in.held0to1600.corner0-w_street.free12800.corner0.corner1600", "18841": "house-stone-old-mannish-3.0.0.3.0-s2-100x50-half0-0.0.s240x255.lw-e_street.free12800-s_street.free1600"}
+  "designs": {"3892": "temple-stone-kept-dunedain-0.0.2.1.0-s2-100x100-0.0.n240x255.e240x255.w240x255.xes-n_in.corner0-e_in.held0to1600-s_in.held0to1600.corner0-w_street.free12800.corner0.corner1600", "18841": "house-stone-old-mannish-3.0.0.3.0-s2-100x50-half0-0.0.s240x255.lw-e_street.free12800-s_street.free1600"},
+  "houses": [
+    {"what": "the marble palace, unfinished", "rooms": ["102588"], "at": [-1.0, 7.5], "size": [1.45, 1.35], "turn": 0, "eave": 1.95, "ridge": 3.1, "along": "z", "front": [-1, 0]},
+    {"what": "the house of merchants and the savoury tavern", "rooms": ["102578", "102539"], "at": [0.12, 7.48], "size": [1.5, 1.35], "turn": 0, "eave": 2.0, "ridge": 3.3, "along": "x", "front": [0, -1]},
+    {"what": "the guild of warriors", "rooms": ["3898", "3932"], "at": [1.32, 7.55], "size": [1.45, 1.4], "turn": 0, "eave": 1.75, "ridge": 2.95, "along": "z"},
+    {"what": "the great library", "rooms": ["3916", "3917", "95679"], "at": [2.48, 7.52], "size": [1.55, 1.45], "turn": 0, "eave": 2.05, "ridge": 3.5, "along": "x", "chimneys": 0},
+    {"what": "the city council", "rooms": ["3884"], "at": [4.38, 7.62], "size": [1.5, 1.25], "turn": 0, "eave": 2.05, "ridge": 3.4, "along": "z"},
+    {"what": "the post office and the bakery", "rooms": ["3883", "3882"], "at": [5.62, 7.6], "size": [1.5, 1.2], "turn": 0, "eave": 1.7, "ridge": 2.85, "along": "x"},
+    {"what": "the poorhouse", "rooms": ["3905"], "at": [-2.32, 5.3], "size": [1.75, 1.15], "turn": 4, "eave": 1.7, "ridge": 2.85, "along": "x", "front": [0, -1], "patched": 0.95},
+    {"what": "Olly's tavern", "rooms": ["3906", "103261"], "at": [-1.05, 5.45], "size": [1.35, 1.3], "turn": -3, "eave": 1.75, "ridge": 2.95, "along": "z", "front": [1, 0]},
+    {"what": "the ranger's guild", "rooms": ["3929"], "at": [-1.15, 3.95], "size": [1.7, 1.15], "turn": 2, "eave": 1.75, "ridge": 2.85, "along": "x", "front": [0, 1]},
+    {"what": "the guardhouse", "rooms": ["3903"], "at": [-2.92, 6.6], "size": [1.05, 0.95], "turn": 0, "eave": 1.6, "ridge": 2.55, "along": "z", "front": [1, 0], "chimneys": 0},
+    {"what": "the abandoned building", "rooms": ["18841"], "at": [-2.88, 9.0], "size": [1.35, 1.05], "turn": 0, "eave": 1.5, "ridge": 1.75, "along": "x", "ruin": true},
+    {"what": "the thermal baths", "rooms": ["3914", "3915"], "at": [0.95, 5.85], "size": [1.4, 1.85], "turn": 0, "eave": 1.8, "ridge": 2.95, "along": "z", "front": [-1, 0], "chimneys": 2},
+    {"what": "the traveller's shop and the grocery", "rooms": ["3925", "3924"], "at": [2.02, 5.75], "size": [1.25, 1.7], "turn": 0, "eave": 2.0, "ridge": 3.2, "along": "z", "front": [1, 0]},
+    {"what": "Gordun's animal market", "rooms": ["3859"], "at": [0.95, 3.6], "size": [1.4, 1.2], "turn": 0, "eave": 1.7, "ridge": 2.9, "along": "x", "front": [-1, 0]},
+    {"what": "the tailor's shop and the stables", "rooms": ["3860", "3858"], "at": [2.02, 3.42], "size": [1.3, 1.45], "turn": 0, "eave": 1.95, "ridge": 3.1, "along": "z", "front": [1, 0]},
+    {"what": "the Crown of Arnor and the herb shop", "rooms": ["3926", "102616", "108515"], "at": [3.98, 4.45], "size": [1.65, 1.15], "turn": 0, "eave": 2.05, "ridge": 3.45, "along": "x", "chimneys": 2},
+    {"what": "a house on Craftsmen's Alley", "rooms": [], "at": [5.15, 4.42], "size": [1.2, 1.1], "turn": 0, "eave": 1.75, "ridge": 2.85, "along": "z", "front": [1, 0]},
+    {"what": "the king's armoury and the Mighty Hammer", "rooms": ["3887", "3888"], "at": [4.5, 3.28], "size": [2.6, 1.0], "turn": 0, "eave": 1.75, "ridge": 2.8, "along": "x"},
+    {"what": "the garrison", "rooms": ["3870", "3871", "3872", "3928", "18861", "116181", "119654"], "at": [2.75, 1.35], "size": [2.8, 1.25], "turn": 0, "eave": 1.9, "ridge": 3.05, "along": "x", "front": [0, -1], "chimneys": 2},
+    {"what": "the garrison's east house", "rooms": ["3870"], "at": [4.85, 1.4], "size": [2.2, 1.15], "turn": 0, "eave": 1.7, "ridge": 2.8, "along": "x", "front": [0, -1]},
+    {"what": "houses on Guild Street", "rooms": [], "at": [0.98, 9.68], "size": [1.55, 1.25], "turn": 0, "eave": 1.95, "ridge": 3.25, "along": "z"},
+    {"what": "houses on Guild Street", "rooms": [], "at": [2.45, 9.7], "size": [1.7, 1.2], "turn": 0, "eave": 1.7, "ridge": 2.9, "along": "x"},
+    {"what": "a house by the north wall", "rooms": [], "at": [0.75, 11.45], "size": [1.55, 1.2], "turn": -5, "eave": 1.75, "ridge": 3.0, "along": "x"},
+    {"what": "a house by the north wall", "rooms": [], "at": [2.35, 11.6], "size": [1.4, 1.35], "turn": 3, "eave": 1.9, "ridge": 3.15, "along": "z", "front": [1, 0]},
+    {"what": "a house on Garden Road", "rooms": [], "at": [-1.0, 11.25], "size": [1.45, 1.1], "turn": 6, "eave": 1.7, "ridge": 2.75, "along": "x", "patched": 0.95},
+    {"what": "a house by the north-west yard", "rooms": [], "at": [-2.55, 11.35], "size": [1.25, 1.15], "turn": -4, "eave": 1.6, "ridge": 2.6, "along": "z", "front": [1, 0]},
+    {"what": "the ruin on Arnor Lane", "rooms": ["102571"], "at": [5.05, 10.05], "size": [1.55, 1.0], "turn": 0, "eave": 1.55, "ridge": 1.95, "along": "x", "ruin": true},
+    {"what": "a house on Arnor Lane", "rooms": [], "at": [7.5, 11.6], "size": [1.45, 1.25], "turn": 0, "eave": 1.9, "ridge": 3.15, "along": "z", "front": [-1, 0]},
+    {"what": "a house on Arnor Lane", "rooms": [], "at": [7.4, 10.1], "size": [1.55, 1.15], "turn": 0, "eave": 1.7, "ridge": 2.85, "along": "x"},
+    {"what": "a house by the west palisade", "rooms": [], "at": [-2.75, 3.95], "size": [1.2, 1.1], "turn": -3, "eave": 1.6, "ridge": 2.6, "along": "z", "front": [1, 0]}
+  ]
 }

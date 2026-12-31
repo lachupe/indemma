@@ -458,7 +458,8 @@ func held_spaces(holding: Dictionary[String, bool], frame: StringName = window.a
 
 func space_signature(space: StringName, miniature: bool, policy: DiscoveryPolicy) -> int:
 	var legend: bool = SpaceSchema.legend_house(window.catalogue.layout.space(space))
-	return drawn_signature(space) if policy.enabled and (miniature or legend) else 0
+	var shut := not HouseKitCrown.shut_seen(window.catalogue, str(space)).is_empty()
+	return drawn_signature(space) if policy.enabled and (miniature or legend or shut) else 0
 
 
 func drawn_signature(space: StringName) -> int:
@@ -473,6 +474,7 @@ func drawn_signature(space: StringName) -> int:
 			parts.append(room)
 		elif houses.has(room):
 			parts.append("outside " + room)
+	parts.append("bays=%s" % str(HouseKitCrown.shut_seen(window.catalogue, str(space))))
 	var record: Dictionary = layout.space(space)
 	if SpaceSchema.legend_house(record):
 		var entrance: String = SpaceSchema.front_into(record)

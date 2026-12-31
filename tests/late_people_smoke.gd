@@ -48,12 +48,6 @@ var failed: bool = false
 func _initialize() -> void:
 	call_deferred("run")
 
-func check(condition: bool, message: String) -> void:
-	checks_run += 1
-	if not condition:
-		failed = true
-		push_error(message)
-
 func person(id: int, position: String = "standing") -> Dictionary:
 	return {"id": id, "name": NAMES[id % NAMES.size()], "type": "npc", "position": position}
 

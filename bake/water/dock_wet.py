@@ -15,7 +15,7 @@ def decks_stage(world, meta, fine, final, surface_doc, doc, per_cell, doors, hel
     bake/join_pieces.Patches for the bank rule's bands after the bed under the decks is made water (banks.settle()); `sheets`: the join's
     water_verdict.WindowSheets."""
     from bake.water import water_verdict
-    from bake.water.bridges_under import clear_under_decks, open_under_decks, wet_under_decks
+    from bake.water.bridges_under import clear_under_decks, open_under_decks, wet_own_streams, wet_under_decks
     under = clear_under_decks(fine, final > 0, meta["box"], surface_doc["plates"], per_cell, doors=doors)
     print("planes and faces: land let down under %d decks (%d points)" % (len(under), sum(under.values())), flush=True)
     floors = {rid: r["floor"] for rid, r in world.load("heights.json")["rooms"].items() if "floor" in r}
@@ -35,9 +35,12 @@ def decks_stage(world, meta, fine, final, surface_doc, doc, per_cell, doors, hel
                             sheet_of=lambda labels: water_verdict.sheet_grid(labels, doc, sheets), pieces=pieces, floors=floors)
     if dried:
         print("planes and faces: dry bed under the decks made water: %s" % dried, flush=True)
+    streams = wet_own_streams(fine, final, meta["box"], surface_doc["plates"], doc, per_cell)
+    if streams:
+        print("planes and faces: a bridge's own stream laid in its dry bed: %s" % streams, flush=True)
     made = water_verdict.decks(fine, final, meta["box"], surface_doc["plates"], doc)
     print("planes and faces: docks' footprints made water: %s" % (made or "none"), flush=True)
-    if made or dried:
+    if made or dried or streams:
         write(world, meta, final, (final > 0) & ~before_wet, doc)
     world.dump("surface.json", surface_doc, end="\n", separators=(",", ":"))
     return under

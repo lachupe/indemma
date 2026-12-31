@@ -45,12 +45,12 @@ class DoorwayKits(unittest.TestCase):
     def test_another_kits_doorway_or_none_does_not_hold_the_line(self):
         def edge(file):
             return {"a": "1", "dir_a": "south", "b": "2", "dir_b": "north", "doorway": {"file": file} if file else None}
-        asked = {("2", "north"): "numenorean"}
-        self.assertEqual(not_held([edge("wallkits/numenorean/gate")], asked), [])
-        for file in ("cavekit/gate", "wallkits/mannish/gate", ""):
+        asked = {("2", "north"): "old_stone"}
+        self.assertEqual(not_held([edge("house_parts/old_stone/gate")], asked), [])
+        for file in ("cavekit/gate", "house_parts/bree/gate", ""):
             with self.subTest(file=file):
-                self.assertEqual(not_held([edge(file)], asked), ["2:north numenorean"])
-        self.assertEqual(not_held([], asked), ["2:north numenorean"])
+                self.assertEqual(not_held([edge(file)], asked), ["2:north old_stone"])
+        self.assertEqual(not_held([], asked), ["2:north old_stone"])
 
     def test_every_stated_doorway_stands_in_its_kit(self):
         if not os.path.exists(EDGES):
