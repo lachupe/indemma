@@ -1,7 +1,7 @@
 ---
 id: "FIX.2240"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"visual": "The rooms' pictures after the next bake"}
 topic_plan: "self"
 fast_check: "tests/test_side_kits.py"
 deep_check: "landing gate"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Mapedit and small map fixes", "mume-7c"]
 landed: "1a07c4f1b23b 2026-12-31"
 landed_work: "e4ae573414b2"
-review: {"reviewer": "af7f5b054c3306a13", "model": "opus", "day": "2026-12-30", "sha": "82412f64842b", "verdict": "land", "check": ["stairs_in_sight_smoke"], "source": "<storage>/topics/mapfix-1230/review-2240-round2.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "1a07c4f1b23b 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (5 commit(s) with changes after the judged 82412f64842b)"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Mapedit and small map fixes", "mume-7c"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "7905a77fa8", "verdict": "land", "check": ["stairs_in_sight_smoke"], "source": "<storage>/topics/bugfixing-1230/review-357.md", "landed": "1a07c4f1b23b 2026-12-31", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+closed: "2026-12-31"
 ---
 
 # FIX.2240 — Stairs 5424 east and 5426 east still end at a closed wall or a door half hidden by rock
@@ -100,3 +99,14 @@ Reviewed LAND at 82412f6484. Acceptance 1 (a clear doorway at 5424 east) is only
 ## Note 2026-12-30
 
 Pictures at the final code with the next bake's stairs moved in memory (storage/topics/mapfix-1230/shots-2240-round3): 5424 west and 5425 west show the open stair, no green land; 109560 north shows its steps when found and a whole wall when not; 5424 east as before (FIX.2418).
+
+## Independent review 2026-12-31 · 7905a77fa8 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 7905a77fa8
+- verdict: land
+- check: stairs_in_sight_smoke
+- source: <storage>/topics/bugfixing-1230/review-357.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
