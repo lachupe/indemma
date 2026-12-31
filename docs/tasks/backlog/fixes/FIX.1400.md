@@ -12,7 +12,7 @@ fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 track: "Bugfixing"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "33223a8a3a", "verdict": "hold", "source": "<storage>/topics/bugfixing-1230/review-361.md", "holders": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "424f431aba", "verdict": "land", "check": ["test_canyon_body.py"], "source": "<storage>/topics/bugfixing-1230/review-362.md", "held_by": ["Reviews (Antigravity)"], "answers": "Review 362 LAND (fix/1400-canyon-crossing-0101 @ 424f431aba): verify_canyon_walks demoted to report-only expect.note with count in walks, removed from count_bands.json, facts.json and test_canyon_body.py updated cleanly.", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.1400 — A walked path that crosses a canyon drops by the canyon's whole depth
@@ -183,4 +183,17 @@ Blockers / unverified: the heights in a real solve, the banks' look from inside 
 - verdict: hold
 - source: <storage>/topics/bugfixing-1230/review-361.md
 - holders: Reviews (Antigravity)
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-31 · 424f431aba · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 424f431aba
+- verdict: land
+- check: test_canyon_body.py
+- source: <storage>/topics/bugfixing-1230/review-362.md
+- held_by: Reviews (Antigravity)
+- answers: Review 362 LAND (fix/1400-canyon-crossing-0101 @ 424f431aba): verify_canyon_walks demoted to report-only expect.note with count in walks, removed from count_bands.json, facts.json and test_canyon_body.py updated cleanly.
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
