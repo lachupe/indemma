@@ -803,6 +803,8 @@ func proud(at: Vector3, out: Vector3) -> float:
 	var best: float = INF
 	var seen: Dictionary = {}
 	for step: int in range(ceili(reach / ROCK_GROWN) + 1):
+		if step * ROCK_GROWN >= best + ROCK_GROWN:
+			break
 		var cell := Vector3i(((from - way * minf(step * ROCK_GROWN, reach)) / ROCK_CELL).floor())
 		if seen.has(cell):
 			continue
