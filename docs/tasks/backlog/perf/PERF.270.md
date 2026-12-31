@@ -76,3 +76,7 @@ Fix on perf/270-wall-facts-1231: a start's wall facts take four threads and shar
 ## Note 2026-12-31
 
 Handed over 2026-12-31: perf/270-wall-facts-1231 @ 0e863b0035. Follows: perf/270-first-view-1231, the first view's long frame (headless 3.5 s to about 1 s): WayObject.prepare queued 81,171 faces though only 1,398 of 41,229 rows make a mesh; SideDraw.region_leans worked 21 regions' colours out once a room; PlaceCover asked every room of the map for water. Both starts with both fixes settled in 73-78 s (97-100 s before). Left on the laptop: prop shapes 5-10 s on the main thread (0.34 s headless, so textures or graphics work), and the facts wait about 10 s for the first rooms on purpose (PERF.222); look at both again with a new laptop log.
+
+## Note 2026-12-31
+
+Handed over 2026-12-31: perf/270-first-view-1231 @ 26c5db4d53 (contains perf/270-wall-facts-1231), gate 21 of 21. Owed after landing: a laptop log of one start (Room floors, first view's frame, prop shapes).
