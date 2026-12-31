@@ -20,6 +20,7 @@
 		"runtime_edge_deciders": {},
 		"static_var": {
 			"res://src/runtime/houses/chimney_smoke.gd": 1,
+			"res://src/runtime/rooms/miniature_meshes.gd": 1,
 			"res://src/runtime/session/thing_words.gd": 3,
 			"res://tools/lib/house_lab_looks.gd": 6,
 			"res://tools/found_gd/edges/land_ask.gd": 3,
@@ -615,6 +616,7 @@
 		"group_task": {},
 		"static_var": {
 			"res://src/runtime/houses/chimney_smoke.gd": "The one plume mesh every chimney shares (FEAT.882), made on the main thread by the first house that smokes or by warm_drawn(), then only read.",
+			"res://src/runtime/rooms/miniature_meshes.gd": "Shared scene resources are the main thread's (architecture rule 6): the merged meshes of a small outside by space, made on first use through ModelMeshes.keep(); one row a small outside, kept for the process.",
 			"res://src/runtime/session/thing_words.gd": "Three patterns made once at class load and only read after (FIX.2224); a RegEx is read-only once made, so a save's worker thread may ask too.",
 			"res://tools/lib/house_lab_looks.gd": "Main-thread house lab material/atlas/kit mesh cache (FEAT.633 lab tool only).",
 			"res://src/runtime/rooms/land_holes.gd": "The marks' version (ADR 0247, FIX.879): a counter bumped on the main thread whenever a room view's way-down mark is set or dropped (mark(), forget()), so the land (WorldTerrain, the one owner of its cuts) gathers the window's marks again only then; the marks themselves live on the views (meta), the counter only says they changed. Main thread only, never reset.",
