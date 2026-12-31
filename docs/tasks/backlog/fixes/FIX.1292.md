@@ -5,19 +5,19 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "House Kit"
+owner: "House Kit New"
 verification: {"visual": "Each occupied stretch has one owner. Preserve hand grouping, special homes, open yards, irregular plots and every true way. No isolated door or roof over a yard."}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare plan membership and way spans on a half plot, shared row, independent neighbours and an explicit one_roof."
 deep_check: "Walk Hummock Lane and the Pony block through reload and compare visible walls and cutaways to the exported plan."
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit"]
-stage: "in-progress"
-branch: "fix/house-release-1221"
-worktree: "mume3d-fornost-tharbad"
-stage_note: "Main a6577f6e0f includes measured footings, threshold alignment, shared partition visibility, sealed plot slabs and validated roof grouping. Verify against post-bake data and original room views. Full coverage and legacy fallback checks remain open."
-assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "House Kit", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "fix/house-release-1221", "started": "2026-12-21T01:26:06Z"}
 requests: ["a249447102492a7185a51ae917251fe1"]
 track: "House kit track"
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
+stage: "handed-over"
+branch: "fix/1292-thirty-houses-1231@b6339e4e48"
+worktree: "mume3d-hk-oneplan"
+stage_note: "gate on 7eb927c741 (same tree): 8 of 8 game tests, 31 of 32 Python modules; the elven roof test waits for the shared bake with the user's word"
+assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-oneplan", "branch": "fix/1292-thirty-houses-1231@b6339e4e48", "started": "2026-12-31T15:23:47Z"}
 ---
 
 # FIX.1292 — Resolve house footprints, openings and roofs from one plan including partial plots
