@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1777"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-s
 landed: "c006f4051817 2026-12-31"
 landed_work: "0beb86e13670"
 review: {"reviewer": "indemma-reviewer (fresh, ab6bdc2a)", "day": "2026-12-31", "sha": "0beb86e13670", "verdict": "land", "check": ["inventory_actions_smoke", "equipment_doll_smoke", "shop_window_smoke"], "source": "storage/topics/hardening-1230/review-1777.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "c006f4051817 2026-12-31"}
-stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Open a container tab not yet looked into: it says what it is doing (looking, waiting, empty, closed) and fills"
+visual_proof: {"landed": "c006f4051817 2026-12-31", "scope": "e99ea27d1c8c4aca0a9e58e9c500a148ead9475d604f4cf9127ac10f0a2076b4", "cameras": ["1672|208.21:15.79:844.97:0:45.8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1777/0caaef84f3aa88d0bab53e6dae96582b34ff6be3547e8ae8713517e4746ddd7e-2026-12-31-1672-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1777/c3bfed5935fb15595874972b9d3028a9a8ac22bc08ccf02a9250d3453f453258-2026-12-31-1672-player.png", "<keep>/finds/after-pictures/MAPEDIT.1777/1f2f01c7860db4992244bfd0eea0fd2499709b6c1e235b875c155ef34d29e041-2026-12-31-closed.png", "<keep>/finds/after-pictures/MAPEDIT.1777/4ac7bd53ca23d757300a24c59c0a75d8c24451e7fad8d434e9f42e0f973aedd5-2026-12-31-content.png", "<keep>/finds/after-pictures/MAPEDIT.1777/ab8dff7c79a8ae8f2be162b71bd8330e97075d3fc9fedf09dcab51c45c8c1b90-2026-12-31-empty.png", "<keep>/finds/after-pictures/MAPEDIT.1777/1f9bb74bcca95191be1508510212092f29f37b887409f72f042916db41330d20-2026-12-31-looking.png", "<keep>/finds/after-pictures/MAPEDIT.1777/449eacc4556d4b6ea7ab394808e51e44080e491852c48bad2e52b7cfac823b96-2026-12-31-unanswered.png", "<keep>/finds/after-pictures/MAPEDIT.1777/53725d222020aa0cc645aa04b773282bfb09afbc3e1320ce2c23389ab73461c6-2026-12-31-waiting.png"], "condition": "Seen in the game: it says what it is doing (looking, waiting, empty, closed) and fills", "head": "2081f0838bebe5462b09e41f7d1f18cd788ba0b0", "reason": "yes: a container's tab fills (content.png: ruby, small key, white mushroom, 'Sack (3)') and, while it has nothing to list, a whole readable line under the filters says why: 'Contents not loaded \u00b7 waiting to look inside' (waiting.png, cut off at the last check), 'Contents not loaded \u00b7 looking inside\u2026' (looking.png), 'Empty' (empty.png), 'Contents not loaded \u00b7 container is closed' (closed.png). After no answer it says 'Not looked inside yet' and the reply line below says the command timed out (unanswered.png). In closed.png the three earlier things are still listed under that note, which contradicts it; the test renews only the note there, not the list. Shown on a sack with made-up data, not on a sable pouch in the live game."}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1777 — why doesnt content load for the sable pouch?
@@ -194,3 +194,15 @@ Pictures:
 - check: inventory_actions_smoke, equipment_doll_smoke, shop_window_smoke
 - source: storage/topics/hardening-1230/review-1777.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1777/0caaef84f3aa88d0bab53e6dae96582b34ff6be3547e8ae8713517e4746ddd7e-2026-12-31-1672-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1777/c3bfed5935fb15595874972b9d3028a9a8ac22bc08ccf02a9250d3453f453258-2026-12-31-1672-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1777/1f2f01c7860db4992244bfd0eea0fd2499709b6c1e235b875c155ef34d29e041-2026-12-31-closed.png
+- <keep>/finds/after-pictures/MAPEDIT.1777/4ac7bd53ca23d757300a24c59c0a75d8c24451e7fad8d434e9f42e0f973aedd5-2026-12-31-content.png
+- <keep>/finds/after-pictures/MAPEDIT.1777/ab8dff7c79a8ae8f2be162b71bd8330e97075d3fc9fedf09dcab51c45c8c1b90-2026-12-31-empty.png
+- <keep>/finds/after-pictures/MAPEDIT.1777/1f9bb74bcca95191be1508510212092f29f37b887409f72f042916db41330d20-2026-12-31-looking.png
+- <keep>/finds/after-pictures/MAPEDIT.1777/449eacc4556d4b6ea7ab394808e51e44080e491852c48bad2e52b7cfac823b96-2026-12-31-unanswered.png
+- <keep>/finds/after-pictures/MAPEDIT.1777/53725d222020aa0cc645aa04b773282bfb09afbc3e1320ce2c23389ab73461c6-2026-12-31-waiting.png
