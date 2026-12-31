@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-31
+
+31 Dec, D6: InstanceSurround draws flat ground coloured by front_land(), no baked heights or ground kinds. Proposal: take them from the world land round the front room; ask the user first (flat plain at exits). Not built.
