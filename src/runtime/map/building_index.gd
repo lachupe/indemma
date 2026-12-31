@@ -299,6 +299,10 @@ static func ground_windows(plan: Dictionary, offset: Array, span := Vector2.ONE)
 		var extent := Vector2(TypedRead.num_of(size[0]), TypedRead.num_of(size[1]))
 		var room := plot * span
 		var half := Vector2(room.x, room.y) * 0.5 if is_zero_approx(outward.x) else Vector2(room.y, room.x) * 0.5
+		if TypedRead.flag(plan, WholeHouse.SMALL):
+			var body := TypedRead.arr(plan, "body")
+			var across := Vector3.UP.cross(outward)
+			half = Vector2(minf(WholeHouse.reach_of(body, across), WholeHouse.reach_of(body, -across)), WholeHouse.reach_of(body, outward))
 		if absf(local.dot(outward) - half.y) > 1.0 or absf(along) + extent.x * 0.5 >= half.x:
 			continue
 		if extent.x <= 0.0 or extent.y <= 0.0:

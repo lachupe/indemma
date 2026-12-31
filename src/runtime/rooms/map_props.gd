@@ -837,7 +837,7 @@ static func _along_walls(group: Node3D, room: MapRoomView, catalogue: MapCatalog
 			for offset: float in PropArrangement.along_side(each if longer <= 1.0 else roundi(each * longer), open, wide):
 				var clear := PropSlots.beside_pier(room, side, offset, radius)
 				var slot: Dictionary = PropSlots.wall_slot(room, normal, clear, maxf(inset / absf(normal.dot(grow)), 0.0 if rough else backs[side]), {"side": side, "lane_ok": true}, keep)
-				if not slot.is_empty() and not WholeHouse.before_glass(room, slot, radius):
+				if not slot.is_empty() and not WholeHouse.before_glass_drawn(room, slot, radius):
 					slots.append(slot)
 		by_side.append(slots)
 	var queue: Array[Dictionary] = PropSlots.in_turn(by_side, maxf(grow.x, grow.z) > 1.0)

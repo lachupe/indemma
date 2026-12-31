@@ -366,7 +366,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 	var radius: float = float(spec.get("footprint", 0.5))
 	if room != null and not room.prop_plan.is_empty() and toward.is_empty() and not walled and not room.bridge:
 		var saved: Dictionary = room.prop_plan.get(rng.state, {})
-		if not saved.is_empty() and matches_pose(room, sides, spec, place, radius, taken, saved) and not WholeHouse.before_glass(room, TypedRead.dict(saved, "slot"), radius):
+		if not saved.is_empty() and matches_pose(room, sides, spec, place, radius, taken, saved) and not WholeHouse.before_glass_drawn(room, TypedRead.dict(saved, "slot"), radius):
 			rng.state = int(saved["end"])
 			BuildClock.lap(&"props.baked", clock)
 			return (saved["slot"] as Dictionary).duplicate()
@@ -411,7 +411,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 		if bool(spec.get("holds", false)) and not MapProps.held_at(room, candidate):
 			continue
 		if usable(room, candidate, spec, taken):
-			if WholeHouse.before_glass(room, candidate, radius):
+			if WholeHouse.before_glass_drawn(room, candidate, radius):
 				continue
 			return candidate.duplicate() if place in ["corner", "approach"] else candidate
 	if place == "corner" and bool(spec.get("between_trees", false)):

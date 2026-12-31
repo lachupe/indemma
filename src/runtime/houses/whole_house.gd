@@ -10,6 +10,7 @@ const HEARTH := "hearth"
 const SHELF := "shelf"
 const SHELVES := "shelves"
 const SMALL := "small"
+const DRAWN := "drawn"
 const INSIDE := "inside"
 const HEARTH_ROOM: float = 1.6
 const INNER: float = 7.5
@@ -222,6 +223,13 @@ static func before_glass(room: MapRoomView, slot: Dictionary, radius: float) -> 
 		if glass.any(func(pane: Rect2) -> bool: return absf(along - pane.get_center().x) < radius + pane.size.x * 0.5):
 			return true
 	return false
+
+static func before_glass_drawn(room: MapRoomView, slot: Dictionary, radius: float) -> bool:
+	var plan := TypedRead.dict(RoomBuild.side(room, 0), DRAWN) if room != null else {}
+	if plan.is_empty():
+		return before_glass(room, slot, radius)
+	var at: Vector3 = slot["position"]
+	return before_glass(room, {"position": drawn_in(plan, at)}, radius)
 
 static func held_for(catalogue: MapCatalogue, room: String, items: Array[Dictionary]) -> Array[Vector3]:
 	var held: Array[Vector3] = []
