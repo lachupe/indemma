@@ -7977,6 +7977,75 @@
 			"item": 3,
 			"what": "Goblin-town's Wolf's Gate as one outside model, 15 x 15 m: a shoulder of grey mountain rock 11.4 m high with one natural cave mouth in its front, rock-cut steps climbing inside it to a shut double gate of dark studded timber in a wall of rough stone; the other three faces closed rock"
 		},
+		"icons_goblin_town_wolfs_gate_leaned": {
+			"path": "res://assets/props/meshy-icons/Goblin_Town_Wolfs_Gate_Leaned.glb",
+			"width": 13.15,
+			"depth": 15.0,
+			"height": 9.79,
+			"land_rock": [
+				"land_rock"
+			],
+			"gem": {
+				"size": [
+					13.15,
+					15.0
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 15.0,
+				"doors": [
+					{
+						"bearing": 90,
+						"at": -0.55,
+						"width": 3.37,
+						"height": 3.37,
+						"sill": 1.68,
+						"size": "cart",
+						"leaf": "double",
+						"name": "Wolf's Gate",
+						"cut": {
+							"back": true,
+							"reveal": 0.7
+						}
+					}
+				],
+				"measured": "2026-11-22: the shut gate's leaves from the front elevation (3.37 m wide and high, 0.55 m right of the middle, its sill 1.68 m up at the head of the rock-cut steps, set back under the cave's overhang); left, right and back walls closed rock; 2026-12-30: the rock leaned back over the same door, leaves and hinges (MAPEDIT.1814)",
+				"leaves": {
+					"source": "res://assets/props/meshy-icons/Goblin_Town_Wolfs_Gate.glb",
+					"openings": {
+						"Wolf's Gate": {
+							"kind": "from_wall_double",
+							"nodes": [
+								{
+									"node": "leaf_west_8345_l",
+									"opening": "leaf_west_8345",
+									"hinge": [
+										-1.135,
+										1.68,
+										-0.4961
+									],
+									"turn": -80.0
+								},
+								{
+									"node": "leaf_west_8345_r",
+									"opening": "leaf_west_8345",
+									"hinge": [
+										2.235,
+										1.68,
+										-0.4961
+									],
+									"turn": 80.0
+								}
+							]
+						}
+					}
+				}
+			},
+			"centre": true,
+			"kit": "places-1122",
+			"item": 3,
+			"what": "Goblin-town's Wolf's Gate leaned back into its mountain (MAPEDIT.1814, the user: \"It could be |-\\\"): icons_goblin_town_wolfs_gate with the same cave mouth, steps, masonry and shut double gate, 13.2 x 15 m and 9.8 m high: an upright rock face over the door, a flat stretch of top, then a fall to the back; its bare rock is a surface of its own and wears the land's rock (tools/meshy_kit/lean_top.py on the _Leaves file, its arguments in data/asset-provenance.json)"
+		},
 		"icons_orc_guard_tower_stairs": {
 			"path": "res://assets/props/meshy-icons/Orc_Guard_Tower_Stairs.glb",
 			"width": 5.94,
