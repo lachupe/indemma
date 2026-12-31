@@ -12,6 +12,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT))
@@ -155,6 +157,22 @@ class BakeAnswerContract(unittest.TestCase):
         at = lambda x, y: bool(owned[C.box["north"] - y, x - C.box["west"]])
         self.assertTrue(at(11, 11), "the empty corner is the land's")
         self.assertFalse(at(10, 10) or at(11, 10) or at(10, 11), "the house over a cellar keeps its own ground")
+
+    def test_the_cells_of_a_gem_without_a_drawn_portal_are_the_lands(self):
+        import types
+
+        from bake.surface.owned_cells import owned_cells
+        gem = {"laid": True, "bed": "-1", "space": "valley", "cells": [[10, 10]]}
+
+        def owned(entrances, **over):
+            C = types.SimpleNamespace(box={"west": 9, "east": 12, "south": 9, "north": 12}, rooms={}, traps={}, bridges={}, entrances=entrances,
+                                      sockets=[dict(gem, **over)])
+            return np.argwhere(owned_cells(C)).tolist()
+        no_cell = {"space": "valley", "display": "portal", "cells": []}
+        self.assertEqual(owned([no_cell]), [[2, 1]])
+        self.assertEqual(owned([dict(no_cell, cells=[[11, 11]])]), [[1, 2]], "its portal's cells, not the gem's")
+        for over in ({"laid": False}, {"bed": None}, {"space": None}):
+            self.assertEqual(owned([no_cell], **over), [], over)
 
     def test_portal_display_has_one_owner(self):
         """BakeAnswer.portal_display() decides a Portal's `display`; Python reads it. A second copy of the rule (a def of the

@@ -18,6 +18,7 @@ units unless a name ends in _pt. Everything is deterministic: fixed tile order, 
 from __future__ import annotations
 
 import collections
+import copy
 import hashlib
 import json
 import math
@@ -80,7 +81,7 @@ from bake.surface.surface_borders import (BORDER_BED, BORDER_CLEAR, BORDER_CODES
                                   WET_NAMES, _border_chunk, _border_corridors, border_class, border_kind, border_relief,
                                   border_side, on_cells, EDGE_FIELDS, edge_keys, edge_records)
 from bake.surface.paint_classes import paint_classes_layer  # noqa: E402
-from bake.surface.surface_outputs import rock_channels, surface_documents  # noqa: E402,F401
+from bake.surface.surface_outputs import plate_rims, rock_channels, surface_documents  # noqa: E402,F401
 from bake.surface.owned_cells import owned_cells  # noqa: E402
 
 
@@ -337,7 +338,8 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None, whole=None
     rooms, traps, bridges = make_rooms(inputs)
     C.rooms, C.traps, C.bridges = rooms, traps, bridges
     C.beds = {}
-    C.gem_sides = set(socket_bed.entered_sides(inputs.get("sockets") or [], rooms, [rv["points"] for rv in inputs.get("rivers") or []]))
+    sockets = copy.deepcopy(list(inputs.get("sockets") or []))
+    C.gem_sides = set(socket_bed.entered_sides(sockets, rooms, [rv["points"] for rv in inputs.get("rivers") or []]))
     for side in C.gem_sides:
         C.portal_sides.pop(side, None)
     C.index = RectIndex(rooms)
@@ -368,8 +370,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None, whole=None
     C.plate_by_id = plate_by_id
     C.terraces = miniature_terraces(rooms, plate_by_id, C.water_held, set(inputs.get("lifted") or ()))
     socket_undo = {}
-    C.sockets = socket_bed.lay(rooms, plate_by_id, inputs.get("sockets") or [], [rv["points"] for rv in inputs.get("rivers") or []], socket_undo,
-                               C.beds, pt_of)
+    C.sockets = socket_bed.lay(rooms, plate_by_id, sockets, [rv["points"] for rv in inputs.get("rivers") or []], socket_undo, C.beds, pt_of)
     C.house_pads = house_pads.lay(rooms, plate_by_id, inputs.get("houses") or (),
                                   {i for i, m in inputs["map"].items() if m.get("house_floor")}, (inputs.get("house_sizes") or {}).get)
     timing["plates"] = round(time.time() - t, 1)
@@ -384,9 +385,9 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None, whole=None
     laps.lap("features")
     t = time.time()
     pairs = walked_pairs(rooms, {**bridges, **C.beds})
-    from bake.inputs.hand_readers import read_land_extras, walk_grades
+    from bake.inputs.hand_readers import walk_grades
     from bake.surface.surface_corridors import apply_walks
-    apply_walks(pairs, walk_grades(read_land_extras()["walks"]))
+    apply_walks(pairs, walk_grades(inputs["walks"]))
     for row in C.sockets:
         for w in row.get("approaches") or () if row.get("laid") else ():
             key = tuple(sorted((row["bed"], w["room"]), key=int))
@@ -451,7 +452,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None, whole=None
     if not planes_only:
         C.cuts = keep + joins + lip_cuts_
     C.areas = g_areas + w_areas + ridge_areas(inputs.get("ridges") or [], plate_by_id) + water_areas(rooms, plate_by_id) + face_areas
-    C.summits = summit_features(inputs.get("summits") or [])
+    C.summits = [] if planes_only else summit_features(inputs.get("summits") or [])
     C.reports = {"gorges": g_report, "open_water": w_report,
                  "entrances": {"known": C.entrances is not None, "portal_sides": len(C.portal_sides), "plain_sides": len(C.plain_sides),
                                "portal_cuts": sum(1 for c in keep if c.get("why") == "portal"), "faces_raised": sum(1 for c in keep if c.get("face") is not None),
@@ -695,6 +696,10 @@ def solved_surface(inputs, mode, workers, say, tiles, cache, keep=None):
         pieces.done(say)
     timing["crags, unblade"] = round(time.time() - t, 1)
     laps.lap("crags, unblade")
+    t = time.time()
+    rims = plate_rims(C, workers)
+    timing["rims"] = round(time.time() - t, 1)
+    laps.lap("rims")
     timing["tiles_cached"] = sum(1 for s_ in stats if s_.get("cached"))
     timing["tile_seconds_sum"] = round(sum(s["seconds"] for s in stats), 1)
     if mode == "release":
@@ -702,7 +707,7 @@ def solved_surface(inputs, mode, workers, say, tiles, cache, keep=None):
         timing["cg_residual_max"] = max((s.get("residual", 0.0) for s in stats), default=0.0)
     for name in ("timing", "cpu", "solved_water"):
         vars(C).pop(name, None)
-    return ({"h": h, "cutbits": cutbits, "tiles": [s["tile"] for s in stats], "borders": borders, "rivers_report": rivers_report,
+    return ({"h": h, "cutbits": cutbits, "tiles": [s["tile"] for s in stats], "borders": borders, "rivers_report": rivers_report, "rims": rims,
              "water": {"runs": water["runs"], "document": water["document"], "label": water.get("label")}}, timing, laps.cpu)
 
 
@@ -725,7 +730,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
             state, timing, cpu = solved_surface(inputs, mode, workers, say, tiles, cache, keep)
         if resume:
             t = time.time()
-            resume.save(key, dict(state, C=C.snapshot()), parts, reads=reads.data_fingerprint(made), code=record.code())
+            resume.save(key, dict(state, C=C.snapshot()), parts, reads=reads.making_fingerprint(made), code=record.code())
             say("  surface: the solved surface kept (%s, %.1fs)" % (key[:12], time.time() - t))
     else:
         C.install(state.pop("C"))
@@ -745,7 +750,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     laps.lap("paint")
     timing["total"] = round(time.time() - t0, 1)
     timing["tiles"] = len(solved_tiles)
-    doc, corridors = surface_documents(C, mode, state["rivers_report"])
+    doc, corridors = surface_documents(C, mode, state["rivers_report"], state["rims"])
     doc["lips"] = getattr(C, "lips", [])
     doc["borders"] = {"what": "FEAT.67: what borders each room side (n e s w), by the land: R ridge, S step, B bank, G gully, V stream bed; else X an exit (the gap), "
                               "W water, T a town, F a feature (a deathtrap, a bridge, a portal, a place of a space), P a place sharing its cell, N no room for it, - none",
@@ -780,7 +785,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
             "; conjugate gradient %.1f iterations a tile, residual at most %g" % (timing["cg_iterations_mean"], timing["cg_residual_max"])
             if mode == "release" else ""))
     shown = ("read_back",) if read_back else ("context", "plates", "features", "corridors", "cuts", "solve", "borders", "rivers", "water",
-                                              "crags, unblade")
+                                              "crags, unblade", "rims")
     say(durations_line("surface (%s; %s)" % (mode, "read back" if read_back else "%d of %d tiles solved" % (len(solved_tiles) - timing["tiles_cached"], len(C.active))), {
         k: timing.get(k) for k in shown + ("outputs", "paint")}, timing["total"], laps.cpu, None))
     return {"fine": fine, "cuts": cutbits, "rock": rock, "owned": owned, "paint": paint, "document": doc, "corridors": corridors, "timing": timing,
@@ -807,7 +812,7 @@ def synthetic(box, rooms, land=10.0, rivers=(), summits=(), lakes=()):
     texels = 2
     return {"box": box, "texels": texels, "coarse": np.full((rows // 4, columns // 4), land, np.float32), "water": np.zeros((rows // 4, columns // 4), np.float32),
             "detail": 0.0, "specs": specs, "info": info, "fixed": {}, "deathtraps": [], "realised": [], "map": mp,
-            "fine_old": np.full((rows, columns), land, np.float16), "summits": list(summits), "rivers": list(rivers), "open_sides": {}, "ridges": [], "lakes": list(lakes),
+            "fine_old": np.full((rows, columns), land, np.float16), "summits": list(summits), "rivers": list(rivers), "open_sides": {}, "ridges": [], "walks": [], "lakes": list(lakes),
             "deck_fronts": {r["id"]: r["deck_front"] for r in rooms if r.get("deck_front")}}
 
 

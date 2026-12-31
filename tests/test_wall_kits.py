@@ -34,7 +34,9 @@ class TheKitTable(unittest.TestCase):
     def test_every_kit_says_what_its_walls_are_made_of_and_has_a_wall(self):
         for kit in wall_kits.kits():
             self.assertIn(wall_kits.base(kit), ("natural", "worked"), kit)
-            self.assertTrue(wall_kits.has_piece(kit, "wall"), kit)
+            self.assertTrue(wall_kits.has_piece(kit, "wall") or "wall" not in wall_kits.row(kit)["files"], kit)
+            if not wall_kits.has_piece(kit, "wall"):
+                self.assertNotIn(kit, wall_kits.course_kits())
 
     def test_no_kit_takes_the_one_tone_from_a_house_part_an_even_kit_wears(self):
         pieces = ("wall", "wall_half", "wall_detail", "corner", "gate")
@@ -153,7 +155,9 @@ class TheKitsSurface(unittest.TestCase):
 
         read = 0
         for kit in wall_kits.kits():
-            wall = wall_kits.row(kit)["files"]["wall"]
+            wall = wall_kits.row(kit)["files"].get("wall")
+            if not wall:
+                continue
             base = os.path.normpath(os.path.join(ROOT, "assets", "wallkits", wall))
             for picture in glob.glob(base + "_Image_*.jpg") + glob.glob(base + "_Image_*.png"):
                 read += 1

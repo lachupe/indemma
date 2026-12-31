@@ -211,8 +211,8 @@ class NeverALoneArch(unittest.TestCase):
         self.assertIn('archway@east', tb.names(entry))
 
     def test_a_closed_side_with_a_standing_arch_gets_the_kits_gate_as_a_blind_arch(self):
-        house = dict(tk.stone('building', 'dwarven'), roofed=True)
-        rec = tk.closed('h', 'north', kit_a=house, side_kit='dwarven', doorway_prop={'kind': 'archway', 'dropped': False})
+        house = dict(tk.stone('building', 'dwarven_hall'), roofed=True)
+        rec = tk.closed('h', 'north', kit_a=house, side_kit='dwarven_hall', doorway_prop={'kind': 'archway', 'dropped': False})
         arch = kf.blind(rec)
         self.assertEqual(arch['piece'], 'gate')
         self.assertTrue(arch['file'])
@@ -240,8 +240,8 @@ class NeverALoneArch(unittest.TestCase):
     def test_a_reading_archway_over_an_open_indoor_way_gets_wall_and_arch(self):
         step = td.world({'1': {'south': td.way(['2'])}, '2': {'north': td.way(['1'])}},
                         beside=[('1', 'south', '2')], terrain='INDOORS',
-                        hand={'mm:1': {'wall_kit': 'mannish', 'add': [{'prop': 'archway@south', 'origin': 'hand'}]},
-                              'mm:2': {'wall_kit': 'mannish'}})
+                        hand={'mm:1': {'wall_kit': 'bree_stone_blind', 'add': [{'prop': 'archway@south', 'origin': 'hand'}]},
+                              'mm:2': {'wall_kit': 'bree_stone_blind'}})
         bare = {'key': '1:south|2:north', 'a': '1', 'b': '2', 'dir_a': 'south', 'dir_b': 'north',
                 'kind': 'open', 'passage': 'level', 'exit_a': True, 'exit_b': True,
                 'closure_a': {'kind': 'none', 'opening': True}, 'closure_b': {'kind': 'none', 'opening': True}}
@@ -252,7 +252,7 @@ class NeverALoneArch(unittest.TestCase):
                   'kind': 'opening', 'passage': 'level', 'way_kind': 'arch', 'exit_a': True, 'exit_b': True,
                   'closure_a': {'kind': 'none', 'opening': True}, 'closure_b': {'kind': 'none', 'opening': True},
                   'doorway_prop': {'kind': 'archway', 'dropped': False, 'loose_arch': True, 'room': '1', 'with_door': False},
-                  'arch': {'kind': 'kit', 'kit': 'mannish', 'bars': False}}
+                  'arch': {'kind': 'kit', 'kit': 'bree_stone_blind', 'bars': False}}
         kf.annotate(step, arched)
         self.assertEqual(arched['kit_a']['kit'], 'bree_stone_blind')
         self.assertEqual(arched['kit_b']['kit'], 'bree_stone_blind')
@@ -275,12 +275,12 @@ class NeverALoneArch(unittest.TestCase):
     def test_a_kit_gate_never_stands_without_wall_on_both_sides(self):
         sk.use({'edges': [], 'kit_table': tk.KIT_TABLE})
         self.addCleanup(sk.use, {'edges': []})
-        house = dict(tk.stone('building', 'dwarven'), roofed=True)
-        gate = {'piece': 'gate', 'file': 'wallkits/dwarven/gate', 'drawn': 'wallkits/dwarven/gate', 'family': 'worked', 'opening': dict(tk.OPENING)}
+        house = dict(tk.stone('building', 'dwarven_hall'), roofed=True)
+        gate = {'piece': 'gate', 'file': 'house_parts/dwarven/gate', 'drawn': 'house_parts/dwarven/gate', 'family': 'worked', 'opening': dict(tk.OPENING)}
         rooms = {'a': tk.room(0, 0, 'INDOORS'), 'b': dict(tk.room(0.75, 1, 'INDOORS'), w=0.5, h=1.0)}
         key = 'a:north|b:south'
         edges = [{'a': 'a', 'b': 'b', 'dir_a': 'north', 'dir_b': 'south', 'kind': 'open', 'key': key,
-                  'kit_a': house, 'kit_b': house, 'side_kit': 'dwarven', 'doorway': gate,
+                  'kit_a': house, 'kit_b': house, 'side_kit': 'dwarven_hall', 'doorway': gate,
                   'closure_a': {'kind': 'stone', 'opening': True}, 'closure_b': {'kind': 'stone', 'opening': True}}]
         ground = tk.ground_of(lambda X, Y: np.full(X.shape, 10.0))
         _, result = tk.laid(rooms, edges, ground)
@@ -297,7 +297,7 @@ class NeverALoneArch(unittest.TestCase):
         self.assertTrue([p for p in one_side if p.role == sk.KIT])
         self.assertEqual([p for p in one_side if p.role == 'kit_door'], [])
 
-        narrow_blind = tk.closed('a', 'north', 'b', 'south', kit_a=house, kit_b=house, side_kit='dwarven', blind=gate)
+        narrow_blind = tk.closed('a', 'north', 'b', 'south', kit_a=house, kit_b=house, side_kit='dwarven_hall', blind=gate)
         _, blind_res = tk.laid(rooms, [narrow_blind], ground)
         self.assertTrue([p for p in blind_res['pieces'][key] if p.role == sk.KIT])
         self.assertEqual([p for p in blind_res['pieces'][key] if p.role == 'kit_door'], [])

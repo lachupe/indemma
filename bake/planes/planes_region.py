@@ -17,7 +17,7 @@ import numpy as np
 
 from bake.shared import exit_rule, way_shape
 from bake.planes import planes_faces as pf
-from bake.planes import abrupt_face, blade_census, canyon_planes, crest_planes, side_angle
+from bake.planes import abrupt_face, blade_census, canyon_planes, crest_planes, laid_ground, side_angle
 from bake.land import face_line
 from bake.edges import doorways
 from bake.inputs import core_claims
@@ -102,6 +102,8 @@ class RegionContext:
     hill_held: np.ndarray
     canyon_part: np.ndarray; canyon_v: np.ndarray; canyon_deck: np.ndarray; canyon_held: np.ndarray; crest_part: np.ndarray; crest_v: np.ndarray; crest_report: dict  # noqa: E702
     core_narrowed: dict
+    laid: object
+    laid_held: np.ndarray
     ledge_w: np.ndarray
     ledge_t: np.ndarray
     ledge_mask: np.ndarray
@@ -1300,7 +1302,7 @@ def held_points_step(ctx):
     j0, j1, klass, levels_today, owner, planes, plates = ctx.j0, ctx.j1, ctx.klass, ctx.levels_today, ctx.owner, ctx.planes, ctx.plates
     pvalue, rooms, runs_today = ctx.pvalue, ctx.rooms, ctx.runs_today
     hard = owner >= 0
-    hard &= ~(ctx.is_bridge & (ctx.asw > 0)) & ~ctx.canyon_deck
+    hard &= ~(ctx.is_bridge & (ctx.asw > 0)) & ~ctx.canyon_deck & ~ctx.laid_held
     edge = np.zeros((H, W), bool)
     edge[:pf.EDGE_HELD, :] = edge[-pf.EDGE_HELD:, :] = True
     edge[:, :pf.EDGE_HELD] = edge[:, -pf.EDGE_HELD:] = True
@@ -1344,7 +1346,7 @@ def held_points_step(ctx):
     hard = hard | abut
     pvalue = np.where(abut, abut_v, pvalue)
     door, door_v, ctx.doorway_rows = doorways.holds(ctx.pairs, rooms, ctx.win_ids, klass, ctx.core_box, owner, pvalue, (j0, i0), C.plate_index,
-                                                    free=~ctx.is_bridge & ~abut & ~edge)
+                                                    free=~ctx.is_bridge & ~abut & ~edge & ~ctx.laid_held)
     hard = hard | door
     pvalue = np.where(door, door_v, pvalue)
     ctx.doorway = door
@@ -1437,9 +1439,12 @@ def water_step(ctx):
     keep_off_dry = (surface_math.circle_extreme(dry_cores.astype(np.float64), pf.DRY_CORE_BERTH, True) > 0) | abut
     keep_off_rooms = surface_math.circle_extreme(rooms_cores.astype(np.float64), blade_census.CENSUS_WIDTH + 1, True) > 0
     ctx.carve_keep_off = (keep_off_dry, keep_off_rooms); C.canyon_halves = canyon_planes.bed_halves(getattr(ctx.pc, "canyons", None), getattr(ctx.pc, "bed_half", None))
+    walls = abrupt_face.wall_points(ctx.canyon_part, ctx.canyon_held) | ctx.hill_held
+    if ctx.laid is not None:
+        walls |= ctx.laid.inside
     h, wet_new, _level, water_info = pf.carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_bridge, C, descs, today_land,
-                                                     fine_today, runs_today, levels_today, box, ctx.carve_keep_off, ctx.pc.waded, abrupt_face.wall_points(ctx.canyon_part, ctx.canyon_held) | ctx.hill_held,
-                                                     ctx.pc.waterways)
+                                                     fine_today, runs_today, levels_today, box, ctx.carve_keep_off, ctx.pc.waded, walls,
+                                                     ctx.pc.waterways, ctx.laid)
     timing["water"] = round(time.time() - t, 2)
     ctx.game_water, ctx.h, ctx.wet_new = {name: water_info[name] for name in WATER_READ}, h, wet_new
 
@@ -1544,7 +1549,7 @@ def outputs_step(ctx):
 
 
 STEPS = (window_step, classes_and_words_step, planes_step, side_kinds_step, stand_areas_step, face_bands_step, crest_planes.crest_step,
-         canyon_planes.canyon_step, ledges_step, side_strips_step, soft_targets_step, held_points_step, membrane_step, water_step, style_step, report_step, outputs_step)
+         canyon_planes.canyon_step, laid_ground.laid_step, ledges_step, side_strips_step, soft_targets_step, held_points_step, membrane_step, water_step, style_step, report_step, outputs_step)
 
 
 def run(pc, C, key, inputs, descs, today):

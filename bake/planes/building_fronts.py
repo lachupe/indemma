@@ -78,6 +78,7 @@ from bake.shared.grid import STEP_MAX, east_cells, north_cells
 from bake.edges.door_sites import PAD_IN, approach, level_of
 from bake.planes import building_size
 from bake.planes.front_rules import CITY, CLIFF_SET, PIECES, ROCK_DOOR, fronts_of, size_of
+from bake.planes.mouth_held import runs_of
 
 TOWERS = ("tower", "dark_tower")
 COURSE_GAP = 5.0
@@ -90,6 +91,7 @@ SLIDE_STEP = 0.5
 DOOR_HALF = 1.0
 WINDOW_IN = 0.8125
 POINT = 2.0
+NOTCH_LEAST = 3
 AIR_KEEP = 0.5
 CLASS_WET_LARGEST = 12.0
 CLASS_WATER = 127
@@ -381,6 +383,25 @@ def rect(out, along, at, width, depth):
     return (out >= 0.0) & (out <= depth) & (np.abs(along - at) <= width / 2.0)
 
 
+def narrow(mask, least=NOTCH_LEAST):
+    thin = np.zeros(mask.shape, bool)
+    for part, of in ((mask, thin), (mask.T, thin.T)):
+        for j, a, b in runs_of(part, 0, 0):
+            if b - a < least:
+                of[j, a:b] = True
+    return thin
+
+
+def without_notches(new, land, footprint, beside, most):
+    out, held = new.copy(), np.minimum(land, most)
+    while True:
+        cut = held - out > POINT
+        notch = narrow(cut | footprint) & cut & beside & ~footprint
+        if not notch.any():
+            return out
+        out[notch] = held[notch]
+
+
 def least_of(depth):
     """The least a front's model is shrunk to deep (FIX.785): LEAST, or its own depth where the model is already shallower (a hand's 3.85 x
     2.1 house at 18265 W was refused as "no footprint" for being under LEAST at full size), as a narrow model keeps its own width."""
@@ -519,6 +540,7 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
         footprint = rect(out - gap, along, at, w, d)
         new = np.where(footprint | (new <= hd), new, np.minimum(new, hd + FILL_MOST))
         new = np.where(footprint & ~held, floor, new)
+        new = without_notches(new, hd, footprint, np.abs(along - at) > w / 2.0, floor + down_most)
         moved = new - hd
         laid = (((psi > 0.0) & (np.abs(moved) > 1e-6)) | footprint) & ~held
         up, down = ml.rim_steps(new, laid)

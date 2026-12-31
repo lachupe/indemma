@@ -75,7 +75,7 @@ func rock_worn() -> void:
 	var worn: Array = SideKitDraw.cave_look(own, CAVE_ROCK, cut)
 	check_eq(worn[0], CAVE_ROCK, "a wall of a stone kit beside a cave wears the cave's rock")
 	check_eq(worn[3], [1.0, 1.0, 1.0], "and keeps no tone of its own")
-	check_eq(SideKitDraw.cave_look(own, CAVE_ROCK, {"path": WallKits.path_of("dwarven", "wall")}), own, "a kit of worked stone keeps its look")
+	check_eq(SideKitDraw.cave_look(own, CAVE_ROCK, {"path": WallKits.path_of("dwarven_hall", "wall")}), own, "a kit of worked stone keeps its look")
 	check_eq(SideKitDraw.cave_look(own, "", cut), own, "a wall of no cave keeps its look")
 	var map := cave_town("covered", "")
 	var pieces := BakedEdges.of(map).bake_pieces as SidePieces

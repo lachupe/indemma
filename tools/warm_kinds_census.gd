@@ -199,6 +199,8 @@ func catalogues() -> void:
 	for family: String in sorted(WallKits.packs().keys()):
 		for piece: String in sorted(CaveKit.PIECES):
 			kit_mesh(CaveKit.mesh(piece, family))
+	for mesh: Mesh in LooseStone.meshes():
+		kit_mesh(mesh)
 	for look: String in sorted(WallPieces.MODELS.keys()):
 		for piece: String in WallPieces.MODELS[look]:
 			kit_mesh(WallPieces.model(piece, look))

@@ -29,7 +29,7 @@
     "variants": {"wall_detail": ["hall/wall-a", "hall/wall-b"], "gate": ["hall/gate-a", "hall/gate-b", "hall/gate-c"]},
     "detail_share": 0.375,
     "tint": [0.5, 0.25, 0.75],
-    "own_leaf": {"file": "hall/leaf", "size": [1.0, 2.0, 0.25], "pair": false},
+    "own_leaf": {"file": "hall/leaf", "size": [1.0, 2.0, 0.25], "pair": false, "timber": true},
     "gate_leaves": {"gate_hewn": {"file": "whole/leaf-wide", "size": [1.5, 3.0, 0.125], "pair": true}},
     "named_leaves": [{"has": ["slab", "rock"]}, {"has": ["bars", "grate"], "leaf": "shared_gate"},
      {"has": ["oak"], "file": "hall/leaf-oak", "size": [1.25, 2.5, 0.125], "pair": true}]
@@ -142,6 +142,9 @@
   {"ask": "stone_leaf", "of": ["hall"], "is": true},
   {"ask": "stone_leaf", "of": ["burrow"], "is": false},
   {"ask": "stone_leaf", "of": ["nowhere"], "is": false},
+  {"ask": "timber_leaf", "of": ["hall"], "is": true},
+  {"ask": "timber_leaf", "of": ["burrow"], "is": false},
+  {"ask": "timber_leaf", "of": ["nowhere"], "is": false},
   {"ask": "leaf_of", "of": ["hall", ""], "is": ["hall/leaf", [1.0, 2.0, 0.25], false]},
   {"ask": "leaf_of", "of": ["hall", "Stone Slab"], "is": ["hall/leaf", [1.0, 2.0, 0.25], false]},
   {"ask": "leaf_of", "of": ["hall", "iron bars"], "is": ["shared/gate-leaf", [1.5, 3.0, 0.25], true]},

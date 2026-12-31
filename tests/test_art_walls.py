@@ -20,7 +20,7 @@ from tests.test_edges_doors import PAIR, way, world
 from tests.test_side_kits import KIT_TABLE, ground_of, house_map, laid
 
 SIDE = "h:north|"
-PLAIN, WINDOWED = (wall_kits.kit_file(KIT_TABLE["elven_house"]["files"][piece]) for piece in ("wall", "wall_detail"))
+PLAIN, WINDOWED = (wall_kits.kit_file(KIT_TABLE["rivendell_wall"]["files"][piece]) for piece in ("wall", "wall_detail"))
 
 
 def walls():
@@ -108,16 +108,16 @@ class TheEdge(unittest.TestCase):
             self.assertEqual(self.face(dict(art, **other)), (False, False), other)
 
     def test_a_kit_with_no_window_is_not_marked(self):
-        self.assertEqual(self.face({"medium": "fresco", "cover": "whole_wall", "picture": "p", "sides": ["all"]}, kit="dwarven"), (False, False))
+        self.assertEqual(self.face({"medium": "fresco", "cover": "whole_wall", "picture": "p", "sides": ["all"]}, kit="dwarven_hall"), (False, False))
 
 
 class TheWall(unittest.TestCase):
     def setUp(self):
-        sk.use({"edges": [], "kit_table": dict(KIT_TABLE, elven_house=dict(KIT_TABLE["elven_house"], front=["wall_detail"]))})
+        sk.use({"edges": [], "kit_table": dict(KIT_TABLE, rivendell_wall=dict(KIT_TABLE["rivendell_wall"], front=["wall_detail"]))})
         self.addCleanup(sk.use, {"edges": []})
 
     def built(self, art):
-        rooms, edges = house_map("elven_house")
+        rooms, edges = house_map("rivendell_wall")
         for edge in edges:
             if edge["key"] == SIDE and art:
                 edge["kit_a"] = dict(edge["kit_a"], art=True)

@@ -22,6 +22,7 @@ const PLINTH := 0.55
 const JAMB := 0.3
 const KERB := 0.12
 const KERB_LEAST := 0.1
+const KERB_STEP := 0.5
 
 
 static func edge_of(catalogue: MapCatalogue, id: String) -> PackedFloat32Array:
@@ -65,9 +66,15 @@ static func measure(view: MapRoomView, catalogue: MapCatalogue, plan: Dictionary
 			or (plan["hole"] as Rect2).has_area():
 		return {}
 	var openings: Array[Array] = []
+	var levels: Array[Array] = []
+	var stood_open: Array[int] = []
+	var shell := TileStore.of(catalogue)
 	for side: int in 4:
 		openings.append(passages(catalogue, view.id, side))
-	return lay(plan, edge, openings, TypedRead.num(plan, "scale", 1.0))
+		levels.append(floors_beyond(catalogue, view.id, side))
+		if shell.opens_into(view.id, side):
+			stood_open.append(side)
+	return lay(plan, edge, openings, TypedRead.num(plan, "scale", 1.0), stood_open, levels)
 
 
 static func fit(view: MapRoomView, catalogue: MapCatalogue, plan: Dictionary) -> void:
@@ -77,20 +84,73 @@ static func fit(view: MapRoomView, catalogue: MapCatalogue, plan: Dictionary) ->
 	plan["grade"] = grade
 	plan["brackets_only"] = false
 	for field: Array in grade["fields"]:
-		plan["skirts"][field[0]] = -1.0
-		plan["run_skirts"][field[0]] = []
+		bare(plan, field[0])
+	for side: int in grade["open"]:
+		bare(plan, side)
+
+
+static func bare(plan: Dictionary, side: int) -> void:
+	plan["skirts"][side] = -1.0
+	plan["run_skirts"][side] = []
 
 
 static func passages(catalogue: MapCatalogue, id: String, side: int) -> Array[Vector2]:
-	var layout := catalogue.layout
-	var here := layout.rect_of(id)
 	var found: Array[Vector2] = []
+	for other: String in neighbours(catalogue, id, side):
+		found.append(passage_to(catalogue, id, other, side))
+	return found
+
+
+static func neighbours(catalogue: MapCatalogue, id: String, side: int) -> Array[String]:
+	var layout := catalogue.layout
+	var found: Array[String] = []
 	for other: String in catalogue.room_table.leads(id, Grid.SIDES[side]):
 		if other not in layout.beside(id, side):
 			continue
-		var shared := RectIndex.overlap_along(here, layout.rect_of(other), side)
+		var shared := RectIndex.overlap_along(layout.rect_of(id), layout.rect_of(other), side)
 		if shared.y > shared.x:
-			found.append(along_side(shared, RectIndex.side_span(here, side), side))
+			found.append(other)
+	return found
+
+
+static func passage_to(catalogue: MapCatalogue, id: String, other: String, side: int) -> Vector2:
+	var here := catalogue.layout.rect_of(id)
+	return along_side(RectIndex.overlap_along(here, catalogue.layout.rect_of(other), side), RectIndex.side_span(here, side), side)
+
+
+static func floors_beyond(catalogue: MapCatalogue, id: String, side: int) -> Array[PackedFloat32Array]:
+	var ground := catalogue.layout.ground
+	var facing := posmod(side + 2, 4)
+	var found: Array[PackedFloat32Array] = []
+	for other: String in neighbours(catalogue, id, side):
+		var edge := edge_of(catalogue, other)
+		var up := ground.stand_height(other) - ground.stand_height(id)
+		var hole := passage_to(catalogue, other, id, facing)
+		var steps := kerb_steps(passage_to(catalogue, id, other, side))
+		var levels := PackedFloat32Array()
+		for i: int in steps + 1:
+			var along := lerpf(hole.y, hole.x, float(i) / steps)
+			levels.append(up + (0.0 if edge.is_empty() else floor_at(edge, at(facing, along, Grid.SIZE * 0.5))))
+		found.append(levels)
+	return found
+
+
+static func kerb_steps(hole: Vector2) -> int:
+	return maxi(ceili((hole.y - hole.x) / KERB_STEP - LEAST), 1)
+
+
+static func kerbs_along(edge: PackedFloat32Array, side: int, hole: Vector2, beyond: PackedFloat32Array, scale: float) -> Array[Array]:
+	var found: Array[Array] = []
+	var steps := beyond.size() - 1
+	for i: int in steps:
+		var ends := Vector2(lerpf(hole.x, hole.y, float(i) / steps), lerpf(hole.x, hole.y, float(i + 1) / steps))
+		var from := floor_at(edge, at(side, ends.x, Grid.SIZE * 0.5))
+		var to := floor_at(edge, at(side, ends.y, Grid.SIZE * 0.5))
+		var step := maxf(absf(beyond[i] - from), absf(beyond[i + 1] - to))
+		if step <= KERB_LEAST:
+			continue
+		var tall := step / scale + SINK
+		found.append([side, ends.x, ends.y, maxf(from, beyond[i]) / scale - LEAST - tall, maxf(to, beyond[i + 1]) / scale - LEAST - tall, tall])
 	return found
 
 
@@ -104,7 +164,8 @@ static func between_jambs(hole: Vector2) -> Vector2:
 	return Vector2(hole.x + (JAMB if hole.x > -half + LEAST else 0.0), hole.y - (JAMB if hole.y < half - LEAST else 0.0))
 
 
-static func lay(plan: Dictionary, edge: PackedFloat32Array, passages_by_side: Array[Array], scale: float) -> Dictionary:
+static func lay(plan: Dictionary, edge: PackedFloat32Array, passages_by_side: Array[Array], scale: float,
+		stood_open: Array[int] = [], floors: Array[Array] = []) -> Dictionary:
 	var openings: Array[Array] = []
 	for holes: Array in passages_by_side:
 		openings.append(holes.map(between_jambs))
@@ -117,10 +178,10 @@ static func lay(plan: Dictionary, edge: PackedFloat32Array, passages_by_side: Ar
 	var kerbs: Array[Array] = []
 	var half := Grid.SIZE * 0.5
 	for side: int in 4:
-		for hole: Vector2 in passages_by_side[side]:
-			var levels := reach(edge, at(side, hole.x, half), at(side, hole.y, half))
-			if levels.y - levels.x > KERB_LEAST:
-				kerbs.append([side, hole.x, hole.y, snappedf(levels.x / scale - SINK, 0.01), snappedf(levels.y / scale, 0.01) - LEAST])
+		for i: int in passages_by_side[side].size() if side < floors.size() else 0:
+			kerbs.append_array(kerbs_along(edge, side, passages_by_side[side][i], floors[side][i], scale))
+		if side in stood_open:
+			continue
 		var closed := RoomCeiling.runs_less(Vector2(-half, half), openings[side])
 		var local := posmod(side + TypedRead.int_of(plan, "turn"), 4)
 		var bears := local % 2 == 1
@@ -156,7 +217,7 @@ static func lay(plan: Dictionary, edge: PackedFloat32Array, passages_by_side: Ar
 				var beam := minf(maxf(springing(plan, local) - HEAD_UNDER, clear), top - CROWN_DOWN - CROWN_TALL * 0.5)
 				under = beam if beyond < 0.0 else minf(beam, beyond)
 			heads.append([side, hole.x, hole.y, snappedf(under, 0.01), top])
-	return {"feet": feet, "fields": fields, "heads": heads, "crowns": crowns, "posts": posts, "plinths": plinths, "kerbs": kerbs}
+	return {"feet": feet, "fields": fields, "heads": heads, "crowns": crowns, "posts": posts, "plinths": plinths, "kerbs": kerbs, "open": stood_open}
 
 
 static func foot(edge: PackedFloat32Array, side: int, stretch: Vector2, scale: float) -> float:
@@ -203,18 +264,14 @@ static func build(tool: SurfaceTool, plan: Dictionary, uv: Vector2) -> void:
 	for field: Array in TypedRead.arr(grade, "fields"):
 		course(tool, section_of(plan, field[0], field[1], field[2]), field[3], field[4], BODY, 0.82)
 	for kerb: Array in TypedRead.arr(grade, "kerbs"):
-		course(tool, section_of(plan, kerb[0], kerb[1], kerb[2]), kerb[3], kerb[4], KERB, 0.88)
+		leaning(tool, section_of(plan, kerb[0], kerb[1], kerb[2]), Vector2(kerb[3], kerb[4]), kerb[5], KERB, 0.88)
 	for head: Array in TypedRead.arr(grade, "heads"):
 		course(tool, section_of(plan, head[0], head[1], head[2]), head[3], head[4], BODY, 0.88)
 	for crown: Array in TypedRead.arr(grade, "crowns") + TypedRead.arr(grade, "heads"):
 		var level: float = crown.back() - CROWN_DOWN
 		course(tool, section_of(plan, crown[0], crown[1], crown[2]), level - CROWN_TALL * 0.5, level + CROWN_TALL * 0.5, CROWN, 0.94)
 	for plinth: Array in TypedRead.arr(grade, "plinths"):
-		var section := section_of(plan, plinth[0], plinth[1], plinth[2])
-		var run: Vector3 = section[1] - section[0] + Vector3.UP * (plinth[4] - plinth[3])
-		tool.set_color(Color(0.9, 0.9, 0.9))
-		HouseKitCrown.append_box(tool, Vector3.ONE, Transform3D(Basis(run, Vector3.UP * PLINTH, -section[2] * CROWN),
-			section[0] + run * 0.5 - section[2] * CROWN * 0.5 + Vector3.UP * (plinth[3] + PLINTH * 0.5)))
+		leaning(tool, section_of(plan, plinth[0], plinth[1], plinth[2]), Vector2(plinth[3], plinth[4]), PLINTH, CROWN, 0.9)
 	for post: Array in TypedRead.arr(grade, "posts"):
 		var section := section_of(plan, post[0], post[1], post[1])
 		DwarvenHall.support(tool, section[0] - section[2] * POST_OUT + Vector3.UP * post[2], post[3] - post[2], POST.x, POST.y, true, -section[2])
@@ -230,3 +287,10 @@ static func section_of(plan: Dictionary, side: int, from: float, to: float) -> A
 static func course(tool: SurfaceTool, section: Array[Vector3], bottom: float, top: float, depth: float, shade: float) -> void:
 	var centre := (section[0] + section[1]) * 0.5 - section[2] * depth * 0.5 + Vector3.UP * (bottom + top) * 0.5
 	DwarvenHall.block(tool, centre, (section[1] - section[0]).abs() + Vector3.UP * (top - bottom) + section[2].abs() * depth, shade)
+
+
+static func leaning(tool: SurfaceTool, section: Array[Vector3], feet: Vector2, tall: float, depth: float, shade: float) -> void:
+	var run := section[1] - section[0] + Vector3.UP * (feet.y - feet.x)
+	tool.set_color(Color(shade, shade, shade))
+	HouseKitCrown.append_box(tool, Vector3.ONE, Transform3D(Basis(run, Vector3.UP * tall, -section[2] * depth),
+		section[0] + run * 0.5 - section[2] * depth * 0.5 + Vector3.UP * (feet.x + tall * 0.5)))

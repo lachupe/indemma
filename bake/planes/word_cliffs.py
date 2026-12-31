@@ -52,10 +52,10 @@ from bake.shared.land_samples import load_fine  # noqa: E402
 from bake.shared import exit_rule  # noqa: E402
 from bake.shared.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402,F401
 from bake.shared.common import env  # noqa: E402
-from bake.side_plan import side_record
+from bake.side_plan import side_facts as words_facts, side_record
 from bake.shared import land_codecs  # noqa: E402
 
-KINDS = ("cliff", "cliffs", "wall", "rock_wall", "precipice", "escarpment", "scarp")
+KINDS = words_facts.WALL_KINDS
 SOURCES = ("hand", "reading")
 HEIGHT_LEAST = 6.0          # units: a fact this high or more is cut (the strips carry the lower ones)
 FOOT_IN = 0.5               # units inside the room's cell edge where the foot line stands on average
@@ -87,7 +87,10 @@ FIN_CRAG = 1.5              # units of the crags' noise on a fin's held top (no 
 
 
 class Side(ms.State):
-    pass
+    def values(self):
+        """What the side holds, for a key: its window's room names as one text, since the bytes of an array of objects are addresses."""
+        return {name: "\n".join(value.ravel()) if isinstance(value, np.ndarray) and value.dtype.hasobject else value
+                for name, value in vars(self).items()}
 
 
 def strong(f):

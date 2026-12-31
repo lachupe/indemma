@@ -121,6 +121,15 @@ class Hints(unittest.TestCase):
                          {k: v for k, v in whole[0]['rooms']['2'].items() if k != 'walls'})
         self.assertEqual(land_trench.trenches(rooms, {}, {1: 0.0, 2: 0.0, 3: 0.0}, not_canyon=['1', '2', '3']), [])
 
+    def test_a_whole_body_the_hand_lists_goes_and_the_gorge_upstream_stays(self):
+        gorge = {i: room(i, 'trench_floor', exs={k: (j,) for k, j in (('w', i - 1), ('e', i + 1)) if j in span}, x=i, y=0)
+                 for span in ((1, 2), (4, 5, 6)) for i in span}
+        gorge[3] = room(3, 'flat', exs={}, x=3, y=0)
+        levels = dict.fromkeys(gorge, 0.0)
+        whole = land_trench.trenches(gorge, {}, levels)
+        self.assertEqual([b['members'] for b in whole], [[1, 2], [4, 5, 6]])
+        self.assertEqual(land_trench.trenches(gorge, {}, levels, not_canyon=['1', '2']), whole[1:])
+
     def test_a_room_the_hand_lists_as_not_crest_gets_no_crest_faces(self):
         # MAPEDIT.1307: land_hand.json's not_crest (8549 On a Ridge, 8548 On the Edge, squeezed into 8546's cell): a listed room is no line
         # room and no lone crest, so no knife faces; the rest of the hill's crest stays as it was

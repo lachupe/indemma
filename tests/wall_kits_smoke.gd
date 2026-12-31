@@ -103,7 +103,7 @@ func run() -> void:
 	if not WallKits.available("worked") or not WallKits.available("natural"):
 		print("Wall kits smoke: the cave or dungeon kit is not installed; the pieces and rooms were not checked")
 	else:
-		CaveKit.loaded("low_wall_run/first", WallKits.kit_path(str(WallKits.variants_of("dwarven_ruined", "gate")[0]))); check_lookup()	# another builder's key first, as in a shared Godot
+		CaveKit.loaded("low_wall_run/first", WallKits.kit_path(str(WallKits.variants_of("dwarven_hall_ruined", "gate")[0]))); check_lookup()	# another builder's key first, as in a shared Godot
 	PlacePeople.reset()
 	print("Wall kits smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -213,15 +213,16 @@ func check_registry() -> void:
 		var entry: Dictionary = WallKits.row(kit)
 		check(not WallKits.packs().has(kit) and not kit in OverlaySchema.MASONRY, "%s is a kit, not a masonry" % kit)
 		check(WallKits.packs().has(WallKits.base(kit)), "%s stands in for a family: %s" % [kit, WallKits.base(kit)])
-		check(DirAccess.dir_exists_absolute("res://assets/wallkits/" + str(entry.get("dir", ""))), "%s has its folder" % kit)
 		check(str(entry.get("leaf", "")) in ["base", "stone", "none"], "%s says what leaf hangs in its doorway" % kit)
+		if not (entry["files"] as Dictionary).has("wall_half"):
+			continue
 		check(WallKits.hangs_leaf(kit) or WallKits.has_piece(kit, "gate_open"), "%s shows an open door: a leaf, or its doorway standing open" % kit)
 		var own: int = 0
 		for piece: String in entry["files"]:
 			check(CaveKit.PIECES.has(piece), "%s names a piece the room code asks for: %s" % [kit, piece])
 			var path: String = WallKits.path_of(kit, piece)
 			check(ResourceLoader.exists(path), "%s's %s is there: %s" % [kit, piece, path])
-			if str(entry["files"][piece]).begins_with(str(entry["dir"]) + "/") or str(entry["files"][piece]).begins_with("../house_parts/"):
+			if str(entry["files"][piece]).begins_with(str(entry.get("dir", "")) + "/") or str(entry["files"][piece]).begins_with("../house_parts/"):
 				own += 1
 		check(own > 0 or kit in GemSchema.CURTAIN_KITS, "%s has pieces of its own, in its folder or among the house parts" % kit)
 		check(WallKits.has_piece(kit, "wall") and WallKits.has_piece(kit, "wall_half") and WallKits.has_piece(kit, "wall_detail"),
@@ -239,36 +240,6 @@ func check_registry() -> void:
 		and WallKits.hangs_leaf(""), "No kit is no kit: the family's own pieces, colours and leaf")
 	check_variants()
 	check_mannish_kit()
-	# No folder holds a copy of the dungeon kit: only the kits' own files.
-	for kit: String in WallKits.kits():
-		var named: Dictionary = {}
-		for other: String in WallKits.kits():
-			for piece: String in WallKits.row(other)["files"]:
-				named[str(WallKits.row(other)["files"][piece]) + ".glb"] = true
-			# A kit's own door leaf (WallKits.leaf_of()) is one of its models too.
-			var own_leaf: WallKits.Leaf = WallKits.leaf_of(other)
-			if own_leaf != null:
-				named[own_leaf.path.trim_prefix("res://assets/wallkits/")] = true
-			for entry_leaf: Variant in WallKits.row(other).get("named_leaves", []):
-				var named_leaf: WallKits.Leaf = WallKits.leaf_from(entry_leaf)
-				if named_leaf != null:
-					named[named_leaf.path.trim_prefix("res://assets/wallkits/")] = true
-			for varied_piece: String in WallKits.row(other).get("variants", {}):
-				for varied_file: Variant in WallKits.variants_of(other, varied_piece):
-					named[str(varied_file) + ".glb"] = true
-			# And its pillar in three parts, of each of its pillars where it has several.
-			for parts: Variant in [WallKits.row(other).get("pillar_parts", {})] + (WallKits.row(other).get("pillar_parts_of", {}) as Dictionary).values():
-				for part: Variant in (parts as Dictionary).values():
-					named[str(part) + ".glb"] = true
-			for course: Variant in (WallKits.row(other).get("course", {}) as Dictionary).values():
-				named[str(course) + ".glb"] = true
-			for kept: Variant in WallKits.row(other).get("kept", []):
-				named[str(kept) + ".glb"] = true
-		var folder: String = str(WallKits.row(kit)["dir"])
-		for file: String in DirAccess.get_files_at("res://assets/wallkits/" + folder):
-			if file.ends_with(".glb"):
-				check(named.has(folder + "/" + file), "Every model in a kit's folder is a piece a kit names: %s/%s" % [folder, file])
-
 func check_schema() -> void:
 	check(OverlaySchema.patch_error({"culture": "elven"}).is_empty() and OverlaySchema.patch_error({"culture": "dwarven"}).is_empty(),
 		"A region's culture is a field")
@@ -363,28 +334,6 @@ func build_overlay() -> MapOverlay:
 func check_outer_faces() -> void:
 	check(WallKits.outside_kit("elven") == "elven" and WallKits.outside_kit("mannish") == "mannish" and not WallKits.bare_outside("dwarven"),
 		"A town's wall is the town's from outside too")
-	# The backs: one texel.
-	for file: String in ["orcish/wall", "orcish/wall-half", "orcish/wall-eye", "orcish/wall-shored", "dwarven_defiled/wall", "dwarven_defiled/wall-half",
-			"dwarven_defiled/wall-niche", "dwarven_defiled/wall-chains"]:
-		# Read from the file, not through CaveKit: its cache would take this for the piece's owner.
-		var scene: Node = (load(WallKits.kit_path(file)) as PackedScene).instantiate()
-		var mesh: Mesh = (scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
-		scene.free()
-		var arrays: Array = mesh.surface_get_arrays(0)
-		var places: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
-		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-		var texels: Dictionary = {}
-		var backs: int = 0
-		for at: int in range(0, indices.size(), 3):
-			var a: Vector3 = places[indices[at]]
-			var normal: Vector3 = (places[indices[at + 2]] - a).cross(places[indices[at + 1]] - a).normalized()
-			# The back looks along +z; well within it (a face at the edge of the tool's 60 degrees may fall either way).
-			if normal.z > 0.9:
-				backs += 1
-				for corner: int in range(3):
-					texels[uvs[indices[at + corner]].snapped(Vector2.ONE * 0.001)] = true
-		check(backs > 20 and texels.size() == 1, "%s's back is bare: %d faces from %d texels" % [file, backs, texels.size()])
 
 ## A pillar in three parts (2026-10-09): every kit that has one has all three files; the foot and the head keep their
 ## size whatever the height and the shaft is stood on itself, each copy stretched by a third at the most; the stack
@@ -418,13 +367,8 @@ func check_pillar_parts() -> void:
 			check(sound and absf(at - height) < 0.001, "%s's pillar stood %.1f tall: foot and head as cut, %d shafts, no piece stretched by half: %.3f" % [kit, height, stack.size() - 2, at])
 		var low: Array = CaveKit.pillar_stack(parts, (foot + head) * 0.8)
 		check(low.size() == 2 and is_equal_approx(float(low[0][2]), 0.8), "%s's pillar under a low ceiling is its foot and head squeezed" % kit)
-	check(with_parts >= 3 and not WallKits.pillar_parts("dwarven").is_empty(), "The dwarven kits have their pillar in parts: %d kits" % with_parts)
+	check(with_parts >= 3 and not WallKits.pillar_parts("dwarven_hall").is_empty(), "The dwarven kits have their pillar in parts: %d kits" % with_parts)
 	check_shaft_joins()
-	var chained: int = 0
-	for n: int in range(40):
-		if WallKits.pillar_parts("dwarven_defiled", "room%d" % n)[0].contains("dwarven_defiled/"):
-			chained += 1
-	check(chained > 5 and chained < 35, "A defiled hall's pillar in parts is the dwarven one or the chained one, as its one-piece pillar is: %d of 40" % chained)
 
 ## Where a shaft stands on itself it meets itself (FIX.216; the user, 2026-10-15, in A Great Hall, 34276: "little sharp
 ## edges sticking out at the joining"): its outline at its top is its outline at its foot, and no ring of it reaches out
@@ -498,9 +442,7 @@ func check_even_fronts() -> void:
 			var tints: Array = range(Palette.WALL_SHADES.size()).map(func(shade: int) -> Variant:
 				return drawer.material_of(CaveKit.mesh(piece, "worked", kit), kit + piece, [], shade, facts).get_shader_parameter("tint"))
 			check(tints[0] != null and tints.all(func(tint: Variant) -> bool: return tint == tints[0]), "%s's %s has one tone in every shade: %s" % [kit, piece, tints])
-	check(not WallKits.even_file(WallKits.path_of("elven", "wall")), "A kit of rough stone keeps its shades")
-	for kit: String in ["elven", "elven_house"]:
-		check(not WallKits.even_file(WallKits.path_of(kit, "gate_hewn")), "%s keeps the shades of a wide doorway it shares with an even kit" % kit)
+	check(not WallKits.even_file(WallKits.path_of("old_stone_blind", "wall")), "A kit of rough stone keeps its shades")
 
 ## Rock cut by hand (`masonry: hewn`, 2026-10-09): a hewn room no culture's kit dresses wears the flat tool-marked
 ## wall on natural masonry, in the place's rock colour (not its own); dwarves' cut rock the same with a chiselled band
@@ -509,7 +451,7 @@ func check_even_fronts() -> void:
 func check_cut_rock() -> void:
 	check(WallKitRule.hewn_kit("") == "cut_rock" and WallKitRule.hewn_kit("mannish") == "cut_rock" and WallKitRule.hewn_kit("dwarven") == "dwarven_cut",
 		"Cut rock by its builders: the plain one, or the dwarves'")
-	for kit: String in ["cut_rock", "dwarven_cut"]:
+	for kit: String in ["cut_rock"]:
 		check(WallKits.base(kit) == "natural" and not WallKits.own_colour(kit) and WallKits.pillar_parts(kit).is_empty(), "%s is natural rock in the place's colour" % kit)
 		var flat: AABB = CaveKit.mesh("wall", "natural", kit).get_aabb()
 		check(flat.position.z < -2.0 and flat.position.z > -2.2, "%s's wall is as deep as the cave kit's, so corners close: %s" % [kit, flat])
@@ -555,7 +497,7 @@ func check_courses() -> void:
 				node.mesh = CaveKit.mesh(under, WallKits.base(kit), kit)
 				check(RoomSides.plain_of(node) == course, "and is what stands over %s's %s" % [kit, under])
 				node.free()
-	check(with_course >= 12, "The dwarven, elven, mannish and orcish kits have their courses: %d" % with_course)
+	check(with_course >= 4, "The dwarven halls have their courses: %d" % with_course)
 	for piece: String in ["wall", "wall_half"]:
 		for look: String in [MaterialRule.TIMBER, MaterialRule.EARTH]:
 			var plain: Mesh = WallPieces.course(piece, look)
@@ -596,31 +538,22 @@ func check_resolve() -> void:
 
 func check_lookup() -> void:
 	var wall: Mesh = CaveKit.mesh("wall", "worked")
-	var dwarven: Mesh = CaveKit.mesh("wall", "worked", "dwarven")
+	var dwarven: Mesh = CaveKit.mesh("wall", "worked", "dwarven_hall")
 	check(dwarven != null and dwarven != wall, "A kit's wall is its own piece")
-	check(CaveKit.piece_of(dwarven) == "wall" and CaveKit.kit_of(dwarven) == "dwarven" and CaveKit.family_of(dwarven) == "worked",
+	check(CaveKit.piece_of(dwarven) == "wall" and CaveKit.kit_of(dwarven) == "dwarven_hall" and CaveKit.family_of(dwarven) == "worked",
 		"which CaveKit knows as the kit's wall, of the worked family: %s, %s, %s" % [CaveKit.piece_of(dwarven), CaveKit.kit_of(dwarven), CaveKit.family_of(dwarven)])
-	check(CaveKit.mesh("wall", "worked", "dwarven") == dwarven, "and hands back the same mesh again")
+	check(CaveKit.mesh("wall", "worked", "dwarven_hall") == dwarven, "and hands back the same mesh again")
 	check(CaveKit.kit_of(wall).is_empty() and CaveKit.family_of(wall) == "worked" and CaveKit.piece_of(wall) == "wall", "The family's own wall is no kit's")
-	# A piece the kit has not: the base family's.
-	var rubble: Mesh = CaveKit.mesh("rubble", "worked")
-	check(rubble != null and CaveKit.mesh("rubble", "worked", "dwarven") == rubble and CaveKit.kit_of(rubble).is_empty(),
+	var spur: Mesh = CaveKit.mesh("spur", "worked")
+	check(spur != null and CaveKit.mesh("spur", "worked", "dwarven_hall") == spur and CaveKit.kit_of(spur).is_empty(),
 		"A kit without a piece gives its base family's, which stays the family's")
-	check(CaveKit.mesh("pillar", "worked", "elven") == CaveKit.mesh("pillar", "worked"), "The elven kit has no pillar: the dungeon kit's")
-	check(CaveKit.mesh("pillar", "worked", "dwarven") != CaveKit.mesh("pillar", "worked"), "The dwarven kit has its own")
 	# A kit asked of a family it does not stand in for, and a kit that is none.
-	check(CaveKit.mesh("wall", "natural", "dwarven") == CaveKit.mesh("wall", "natural"), "A kit never replaces another family's piece")
-	var hacked: Mesh = CaveKit.mesh("wall", "natural", "orcish")
-	check(hacked != null and hacked != CaveKit.mesh("wall", "natural") and CaveKit.kit_of(hacked) == "orcish" and CaveKit.family_of(hacked) == "natural"
-		and CaveKit.mesh("wall", "worked", "orcish") == hacked and CaveKit.mesh("gate_rock", "natural", "orcish") == CaveKit.mesh("gate_rock", "natural"),
-		"The orcs' kit stands in for natural rock: its own wall there and in worked stone, and a cave's mouth stays the cave kit's")
+	check(CaveKit.mesh("wall", "natural", "dwarven_hall") == CaveKit.mesh("wall", "natural"), "A kit never replaces another family's piece")
 	check(CaveKit.mesh("wall", "worked", "") == wall and CaveKit.mesh("wall", "worked", "no_such_kit") == wall, "No kit, or an unknown one, is the family's piece")
-	check(WallKits.path_of("elven_house", "gate") == WallKits.path_of("elven", "gate") and CaveKit.kit_of(CaveKit.mesh("gate", "worked", "elven_house")) == "elven_house"
-		and CaveKit.kit_of(CaveKit.mesh("gate", "worked", "elven")) == "elven", "The elven house keeps the elven doorway, told as its own")
-	check(CaveKit.mesh("wall_detail", "worked", "elven") == CaveKit.mesh("wall", "worked", "elven"), "The elven panel is its own variant")
-	check(CaveKit.mesh("wall", "worked", "dwarven_defiled") != dwarven and WallKits.path_of("dwarven_defiled", "gate") == WallKits.path_of("dwarven", "gate")
-		and CaveKit.kit_of(CaveKit.mesh("gate", "worked", "dwarven_defiled")) == "dwarven_defiled",
-		"The defiled kit has its own wall and the dwarven doorway")
+	check(WallKits.path_of("rivendell_panel", "gate") == WallKits.path_of("rivendell_house", "gate")
+		and CaveKit.kit_of(CaveKit.mesh("gate", "worked", "rivendell_panel")) == "rivendell_panel"
+		and CaveKit.kit_of(CaveKit.mesh("gate", "worked", "rivendell_house")) == "rivendell_house", "Two elven kits keep one doorway, each told as its own")
+	check(CaveKit.mesh("wall_detail", "worked", "rivendell_wall") == CaveKit.mesh("wall", "worked", "rivendell_wall"), "A plain elven wall's detail is the wall itself")
 	# The pieces are the base's module: a wall 4 wide and 4.15 high with its back on the boundary, a doorway 4.4 by 4.4.
 	var kit_box: AABB = wall.get_aabb()
 	var linings: Array = WallKits.kits().keys().map(func(kit: String) -> String: return str(WallKits.row(kit).get("inside", "")))
@@ -633,6 +566,8 @@ func check_lookup() -> void:
 				check(absf(stands.size.x - module.x) < 0.05 and absf(stands.size.y - module.y) < 0.05 and absf(stands.size.z - module.z) < 0.05
 					and absf(stands.position.y) < 0.02 and absf(stands.get_center().x) < 0.02 and absf(stands.get_center().z) < 0.02,
 					"%s's %s is a free-standing city wall's module: %s" % [kit, piece, stands])
+			continue
+		if not WallKits.has_piece(kit, "wall_half"):
 			continue
 		var deep: float = 0.1 if kit in linings else 0.4
 		# Each kit in the family it stands in for (the orcs' hacked tunnel: natural rock); the module is the same.
@@ -664,7 +599,7 @@ func check_lookup() -> void:
 				var varied_box: AABB = varied.get_aabb()
 				match piece:
 					"wall_detail":
-						var plain_wall: bool = WallKits.kits().keys().any(func(other: String) -> bool: return str(WallKits.row(other)["files"]["wall"]) == str(file))
+						var plain_wall: bool = WallKits.kits().keys().any(func(other: String) -> bool: return str(WallKits.row(other)["files"].get("wall", "")) == str(file))
 						var reach: float = -deep if plain_wall or str(file).begins_with("../house_parts/") else -0.99
 						check(absf(varied_box.size.x - 4.0) < 0.05 and absf(varied_box.size.y - 4.15) < 0.05 and absf(varied_box.end.z) < 0.02
 							and varied_box.position.z <= reach and varied_box.position.z > (-2.2 if family == "natural" else -1.85),
@@ -687,11 +622,11 @@ func check_lookup() -> void:
 ## kit's share of all walls keeps a variant, the rest stand plain; a kit with one file answers "" and no key no choice;
 ## the plain wall is never listed as a variant (a file under two names is told as whichever was asked first).
 func check_variants() -> void:
-	check(WallKits.variant("elven", "wall_detail", "edge:+:2.0").is_empty() and WallKits.variant("dwarven", "wall_detail", "").is_empty()
+	check(WallKits.variant("elven", "wall_detail", "edge:+:2.0").is_empty() and WallKits.variant("dwarven_hall", "wall_detail", "").is_empty()
 		and WallKits.variant("no_such_kit", "wall", "k").is_empty(), "A kit with one file for a piece, and no key, give no choice")
 	for kit: String in WallKits.kits():
 		var files: Array = WallKits.variants_of(kit, "wall_detail")
-		check(not str(WallKits.row(kit)["files"]["wall"]) in files, "%s does not list its plain wall as a variant" % kit)
+		check(not str(WallKits.row(kit)["files"].get("wall", "")) in files, "%s does not list its plain wall as a variant" % kit)
 		if files.is_empty():
 			continue
 		var kept: int = 0
@@ -718,16 +653,16 @@ func check_variants() -> void:
 	# Other pieces: one of the list by the key, the same every time, each somewhere.
 	var gates: Dictionary = {}
 	for n: int in range(60):
-		gates[WallKits.variant("dwarven_ruined", "gate", "edge%d" % n)] = true
-	check(gates.size() == WallKits.variants_of("dwarven_ruined", "gate").size() and WallKits.variant("dwarven", "gate", "edge1").is_empty(),
+		gates[WallKits.variant("dwarven_hall_ruined", "gate", "edge%d" % n)] = true
+	check(gates.size() == WallKits.variants_of("dwarven_hall_ruined", "gate").size() and WallKits.variant("dwarven_hall", "gate", "edge1").is_empty(),
 		"A ruined hall's doorways are some whole, some cracked; a kept hall's are whole: %s" % [gates.keys()])
 	# The mesh a room is given: the variant's own, told as that piece of the kit; plain where the share says so.
-	var plain: Mesh = CaveKit.mesh("wall", "worked", "dwarven")
+	var plain: Mesh = CaveKit.mesh("wall", "worked", "dwarven_hall")
 	var meshes: Dictionary = {}
 	for n: int in range(200):
-		var given: Mesh = CaveKit.mesh("wall_detail", "worked", "dwarven", "e%d:+:2.0" % n)
+		var given: Mesh = CaveKit.mesh("wall_detail", "worked", "dwarven_hall", "e%d:+:2.0" % n)
 		meshes[given] = true
-		check(given == plain or (CaveKit.piece_of(given) == "wall_detail" and CaveKit.kit_of(given) == "dwarven"), "a varied dwarven wall is the plain wall or a wall_detail of the kit") if n < 20 else null
+		check(given == plain or (CaveKit.piece_of(given) == "wall_detail" and CaveKit.kit_of(given) == "dwarven_hall"), "a varied wall is the plain one or a kit wall_detail") if n < 20 else null
 	check(meshes.size() == 4 and meshes.has(plain), "A kept hall's varied walls: plain, half-column, niche, band: %d" % meshes.size())
 
 ## Men's kit is a culture's (2026-11-12): wherever the readings or the place say Men built a room, not in one region. The

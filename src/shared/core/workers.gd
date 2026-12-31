@@ -8,6 +8,36 @@ class FirstRun:
 	var task: int = -1
 	var waited: bool = false
 
+class Lanes:
+	var _task: Callable
+	var _count: int = 0
+	var _next: int = 0
+	var _lock := Mutex.new()
+	var _first: bool = false
+	var _first_done := Semaphore.new()
+
+	func _init(task: Callable, count: int, first: bool) -> void:
+		_task = task
+		_count = count
+		_first = first
+
+	func take() -> int:
+		_lock.lock()
+		var item: int = _next
+		_next += 1
+		_lock.unlock()
+		return item if item < _count else -1
+
+	func run() -> void:
+		var item: int = take()
+		while item >= 0:
+			if _first and item > 0:
+				_first_done.wait()
+			_task.call(item)
+			if _first and item == 0:
+				_first_done.post(_count - 1)
+			item = take()
+
 class State:
 	var first_runs: Dictionary[String, FirstRun] = {}
 	var fanned: Dictionary[String, bool] = {}
@@ -21,6 +51,8 @@ class State:
 	var ran_worst: Dictionary[String, int] = {}
 	var let_go: PackedInt64Array = []
 	var owed: Dictionary[int, bool] = {}
+	var wakes_lock := Mutex.new()
+	var wakes: PackedInt64Array = []
 
 static var _s: State = State.new()
 
@@ -102,7 +134,28 @@ static func owe(task: int) -> void:
 	if task >= 0:
 		_s.owed[task] = true
 
+static func wake_a_free_thread() -> void:
+	_s.wakes_lock.lock()
+	var out: PackedInt64Array = []
+	for wake: int in _s.wakes:
+		if WorkerThreadPool.is_task_completed(wake):
+			WorkerThreadPool.wait_for_task_completion(wake)
+		else:
+			out.append(wake)
+	out.append(WorkerThreadPool.add_task(Callable(Time, &"get_ticks_msec"), true, "wake a free thread"))
+	_s.wakes = out
+	_s.wakes_lock.unlock()
+
+static func _end_wakes() -> void:
+	_s.wakes_lock.lock()
+	var out: PackedInt64Array = _s.wakes
+	_s.wakes = []
+	_s.wakes_lock.unlock()
+	for wake: int in out:
+		WorkerThreadPool.wait_for_task_completion(wake)
+
 static func end_all() -> void:
+	Workers._end_wakes()
 	var out: PackedInt64Array = _s.let_go
 	_s.let_go = []
 	for task: int in out:
@@ -139,7 +192,14 @@ static func start(work: Callable, key: Variant = null, high: bool = true, descri
 	return task
 
 static func start_fan_out(task: Callable, count: int, label: String) -> int:
-	return FanOut.start(task, count, label, count > 1 and FanOut.may_fan_out() and Workers._first_fan_out(label))
+	if count <= 0 or not FanOut.may_fan_out():
+		return FanOut.start(task, count, label, false)
+	var lanes := Lanes.new(task, count, count > 1 and Workers._first_fan_out(label))
+	return FanOut.start(Workers._lane.bind(lanes), mini(count, Workers.low_priority_threads()), label, false)
+
+static func _lane(_index: int, lanes: Lanes) -> void:
+	Workers.wake_a_free_thread()
+	lanes.run()
 
 static func _first_fan_out(label: String) -> bool:
 	_s.jobs_lock.lock()

@@ -127,8 +127,11 @@ class FornostLandmarksTest(unittest.TestCase):
                 yaw = math.radians(float(item.get("facing", 0.0)))
                 x = item["at"][0] * cells[0] + dx * math.cos(yaw) + dz * math.sin(yaw)
                 y = item["at"][1] * cells[1] - dx * math.sin(yaw) + dz * math.cos(yaw)
-                row = catalogue[item["pieces"][0]]
-                self.assertAlmostEqual(item["height"], row["height"], places=3, msg=(rid, item))
+                made = catalogue[item["pieces"][0]]
+                if item["prop"] != "column":
+                    self.assertAlmostEqual(item["height"], made["height"], places=3, msg=(rid, item))
+                scale = item["height"] / made["height"]
+                row = {name: made[name] * scale for name in ("width", "depth", "height")}
                 w_rot = abs(row["width"] * math.cos(yaw)) + abs(row["depth"] * math.sin(yaw))
                 d_rot = abs(row["width"] * math.sin(yaw)) + abs(row["depth"] * math.cos(yaw))
                 self.assertLessEqual(abs(x) + w_rot * 0.5, half_x + 0.05, (rid, item))
@@ -143,7 +146,7 @@ class FornostLandmarksTest(unittest.TestCase):
         half_width = street["size"]["cells"][0] * CELL_UNITS / 2
         half_depth = street["size"]["cells"][1] * CELL_UNITS / 2
         for item, x, y, row in items_3895:
-            if item["pieces"][0] == "fornost_library_portico_column":
+            if item["prop"] == "column":
                 gap = abs(half_depth * x + door_x * y) - (half_depth * row["width"] + abs(door_x) * row["depth"]) / 2
                 self.assertGreaterEqual(gap / math.hypot(half_depth, door_x), 1.0, item)
                 inner = abs(x - door_x) - row["width"] * 0.5

@@ -44,7 +44,7 @@ def read(path):
 
 
 def made_of(kit):
-    wall = wall_kits.row(kit)["files"]["wall"]
+    wall = wall_kits.row(kit)["files"].get("wall", "")
     return {material for material, words in WALL_FILES.items() if any(word in wall for word in words)}
 
 
@@ -155,8 +155,8 @@ class SmallPlacesWalls(unittest.TestCase):
         return stone_of(kit) if kit in wall_kits.kits() else ""
 
     def test_joined_rooms_above_the_ground_stand_in_one_stone(self):
-        self.assertEqual(stone_of("numenorean"), stone_of("numenorean_ruined"))
-        self.assertEqual(len({stone_of(kit) for kit in ("old_stone", "numenorean_ruined", "mannish_ruined", "fornost_ruined")}), 4)
+        self.assertEqual(stone_of("old_stone_blind"), stone_of("old_stone"))
+        self.assertEqual(len({stone_of(kit) for kit in ("old_stone", "bree_stone", "fornost_ruined")}), 3)
         with gzip.open(EDGES, "rt", encoding="utf-8") as handle:
             table = json.load(handle)
         self.framed = {room: row for frame in table["frames"].values() for room, row in frame["rooms"].items()}
