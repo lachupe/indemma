@@ -279,6 +279,11 @@ What a kit cannot say, because it dresses all walls alike and shares its corner 
 | `town_chute_water`, `town_chute_lip`, `town_snagged_rocks` | the Watery Chute 11695: water curling down the inside of the way down with running strands that wind over it (`water.swirls` of its row, laid by `model_water.gd`), a broken lip round it, and pointed rocks with torn cloth away from the middle. The way itself and its steps stay as they are |
 | `town_packed_fall`, `town_blood_pool` | the End of the Corridor 11720: packed earth, stones and broken beams close the east end up to its hewn roof, the blood lies at the foot |
 | `town_blocked_end` | the West Corridor 11721: large fractured blocks with dark joints close the west end up to its vault |
+| `town_round_wall`, `town_round_wall_arched`, `town_chamber_ceiling`, `town_rough_boards` | the round chamber 95746: four quarters of one smooth wall, two of them open at an arch, a flat ceiling at 7.6 m with the square opening, and planks over a part of the south arch. Each quarter fades with the wall behind it |
+| `town_low_dome` | the vaulted room 102444: a ceiling 3.2 m high in the middle that curves down to 0.4 m on all sides, drawn from below only |
+| `town_empty_bracket` | the corridors 93648 and 93833: a wrought iron torch bracket with nothing in it. It gives no light |
+| `town_ceiling_beads`, `town_ceiling_beads_few` | the ceiling of the corridor 93648: drops of water that hang and do not fall |
+| `town_mica_band`, `town_mica_ceiling`, `town_mica_floor` | the end of the corridor 93833: smooth grey slabs with small flecks of mica high on every wall, on the ceiling and on the floor |
 | `town_sewer_landing` | the plank landing of 11671, from the middle of the pool to the dry south |
 
 Three door leaves of the sewers are painted by `door_leaves` of the room, a phrase that a `named_leaves` row of the kit `numenorean` answers: `burnished black metal` (93833 south), `green wood` (11684 west), `black wood` (11684 south). A hidden door never takes a named leaf, so the red door north of 11684 and the iron ones of 11675 and 11676 keep the kit's own.

@@ -1453,6 +1453,271 @@ WATERS |= CHUTES
 PARTS |= {**CHUTES, "tharbad-chute-lip": chute_lip, "tharbad-snagged-rocks": snagged_rocks, "tharbad-packed-fall": packed_fall, "tharbad-blocked-end": blocked_end}
 
 
+ROUND, LINED, RIM = 7.35, 6.8, 6.5
+COVE = ((ROUND, LINED), (7.2, 6.92), (7.0, 7.1), (6.7, 7.35), (6.3, 7.6))
+TUCKED = (ROUND + 0.05, LINED - 0.1)
+OPENING, OPENING_HALF, OPENING_TOP = (-4.72, 5.05), 1.0, 7.8
+ARCH_HALF, ARCH_FOOT, ARCH_CROWN, ARCH_BACK = 1.25, 2.0, 2.6, 7.6
+CHAMBER, RECESS, NOOK = (0.36, 0.35, 0.325), (0.012, 0.012, 0.013), (0.34, 0.325, 0.29)
+NOOK_REACH, NOOK_FOOT, NOOK_RISE = 7.4, 0.4, 2.8
+MICA, MICA_JOINT = (0.33, 0.335, 0.345), (0.1, 0.1, 0.105)
+FLECK = ((0.62, 0.64, 0.67), (0.47, 0.49, 0.52), (0.72, 0.72, 0.7))
+BAND, BAND_FRONT, MICA_CEILING, MICA_FLOOR = (2.72, 4.09), 0.56, 4.08, 0.035
+
+
+def chamber_tone(turn: float, y: float) -> tuple:
+    return stepped(CHAMBER, 1.0 + 0.04 * math.sin(3.0 * turn + 0.7 * y))
+
+
+def round_wall(name: str, pierced: bool) -> Maker:
+    made = Maker(name)
+    edge = math.asin(ARCH_HALF / ROUND)
+    turns = [-math.pi / 4, *np.linspace(-math.pi / 4, -edge, 7)[1:], *np.linspace(-edge, edge, 13)[1:], *np.linspace(edge, math.pi / 4, 7)[1:]]
+
+    def spot(turn, y, reach=ROUND):
+        return np.array((reach * math.sin(turn), y, 8.0 - reach * math.cos(turn)))
+
+    def inward(turn):
+        return np.array((-math.sin(turn), 0.0, math.cos(turn)))
+
+    def arch(turn):
+        return ARCH_FOOT + (ARCH_CROWN - ARCH_FOOT) * math.sqrt(max(0.0, 1.0 - (spot(turn, 0.0)[0] / ARCH_HALF) ** 2))
+
+    def sheet(a, b, low, high):
+        made.smooth([spot(a, low[0]), spot(b, low[1]), spot(b, high), spot(a, high)], [inward(a), inward(b), inward(b), inward(a)],
+                    [chamber_tone(a, low[0]), chamber_tone(b, low[1]), chamber_tone(b, high), chamber_tone(a, high)])
+
+    for a, b in pairwise(turns):
+        through = pierced and abs(a + b) / 2 < edge
+        if not through:
+            sheet(a, b, (0.0, 0.0), ARCH_FOOT)
+        sheet(a, b, (arch(a), arch(b)) if through else (ARCH_FOOT, ARCH_FOOT), 2.8)
+        for low, high in pairwise((2.8, 4.1, 5.4, LINED)):
+            sheet(a, b, (low, low), high)
+        if through:
+            p, q = spot(a, arch(a)), spot(b, arch(b))
+            made.patch([p, q, (q[0], q[1], 8.0 - ARCH_BACK), (p[0], p[1], 8.0 - ARCH_BACK)], (-(p + q)[0] * 0.3, -1.0, 0.0), stepped(CHAMBER, 0.75))
+    if pierced:
+        for way in (-1, 1):
+            p = spot(way * edge, 0.0)
+            made.patch([p, (p[0], ARCH_FOOT, p[2]), (p[0], ARCH_FOOT, 8.0 - ARCH_BACK), (p[0], 0.0, 8.0 - ARCH_BACK)], (-way, 0.0, 0.0), stepped(CHAMBER, 0.82))
+    for way in (-1, 1):
+        a, b = way * math.pi / 4, way * (math.pi / 4 + 0.03)
+        made.patch([spot(a, 0.0), spot(b, 0.0, ROUND + 0.05), spot(b, LINED, ROUND + 0.05), spot(a, LINED)], inward(a), chamber_tone(a, 3.0))
+    return made
+
+
+def beyond(points: list, low, high) -> list:
+    found, rest = [], [np.asarray(p, float) for p in points]
+    for axis, way, bound in ((0, -1, low[0]), (0, 1, high[0]), (2, -1, low[1]), (2, 1, high[1])):
+        sides: tuple[list, list] = ([], [])
+        for p, q in zip(rest, rest[1:] + rest[:1], strict=True):
+            s, t = (p[axis] - bound) * way, (q[axis] - bound) * way
+            sides[0 if s >= 0.0 else 1].append(p)
+            if s * t < 0.0:
+                cut = p + (q - p) * (s / (s - t))
+                sides[0].append(cut)
+                sides[1].append(cut)
+        if len(sides[0]) > 2:
+            found.append(sides[0])
+        rest = sides[1]
+        if len(rest) < 3:
+            break
+    return found
+
+
+def chamber_ceiling(name: str) -> Maker:
+    made = Maker(name)
+    turns = np.linspace(0.0, math.tau, 65)
+    middle = np.array((OPENING[0], 8.0 - OPENING[1]))
+    low, high = middle - OPENING_HALF, middle + OPENING_HALF
+
+    def spot(turn, reach, y):
+        return np.array((reach * math.cos(turn), y, 8.0 + reach * math.sin(turn)))
+
+    def out(point):
+        across = np.array((point[0], point[2] - 8.0))
+        share = min(1.0, max(0.0, (ROUND - np.linalg.norm(across)) / (ROUND - COVE[-1][0]))) ** 0.6
+        away = across / max(np.linalg.norm(across), 1e-6)
+        return np.array((-away[0] * (1.0 - share), -share, -away[1] * (1.0 - share)))
+
+    def lay(ring):
+        for part in beyond(ring, low, high):
+            made.smooth(part, [out(p) for p in part], [chamber_tone(math.atan2(p[2] - 8.0, p[0]), float(np.hypot(p[0], p[2] - 8.0))) for p in part])
+
+    rings = [TUCKED, *COVE, (4.4, COVE[-1][1]), (2.2, COVE[-1][1])]
+    for a, b in pairwise(turns):
+        for (r0, y0), (r1, y1) in pairwise(rings):
+            lay([spot(a, r0, y0), spot(b, r0, y0), spot(b, r1, y1), spot(a, r1, y1)])
+        lay([spot(a, rings[-1][0], rings[-1][1]), spot(b, rings[-1][0], rings[-1][1]), (0.0, rings[-1][1], 8.0)])
+
+    def lip(point):
+        reach = math.hypot(point[0], point[1] - 8.0)
+        return RIM if reach >= ROUND else float(np.interp(-reach, [-r for r, _ in COVE], [y for _, y in COVE])) - 0.03
+
+    corners = [low, np.array((high[0], low[1])), high, np.array((low[0], high[1]))]
+    for p, q in zip(corners, corners[1:] + corners[:1], strict=True):
+        way = middle - (p + q) / 2
+        for s, t in pairwise(np.linspace(0.0, 1.0, 17)):
+            a, b = p + (q - p) * s, p + (q - p) * t
+            made.patch([(a[0], lip(a), a[1]), (b[0], lip(b), b[1]), (b[0], OPENING_TOP, b[1]), (a[0], OPENING_TOP, a[1])], (way[0], 0.0, way[1]), stepped(CHAMBER, 0.5))
+    made.patch([(p[0], OPENING_TOP, p[1]) for p in corners], (0.0, -1.0, 0.0), RECESS)
+    return made
+
+
+def plank(made: Maker, a, b, wide: float, thick: float, tone) -> None:
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    way = unit(b - a)
+    side = unit(np.cross((0.0, 0.0, 1.0), way)) * wide / 2
+    front = np.array((0.0, 0.0, thick / 2))
+    shade = stepped(tone, made.rng.uniform(0.75, 1.2))
+    ends = [[p - side * s0, p + side * s1] for p, s0, s1 in ((a, 1.0, 1.0), (b, made.rng.uniform(0.7, 1.0), made.rng.uniform(0.7, 1.0)))]
+    jag = [way * made.rng.uniform(-0.09, 0.04) for _ in range(3)]
+    outline = [ends[0][0], ends[0][1], ends[1][1] + jag[0], (ends[1][0] + ends[1][1]) / 2 + jag[1], ends[1][0] + jag[2]]
+    for sign in (1, -1):
+        made.patch([p + front * sign for p in outline], front * sign, shade)
+    heart = sum(outline) / len(outline)
+    for p, q in zip(outline, outline[1:] + outline[:1], strict=True):
+        out = np.cross(q - p, front)
+        made.patch([p - front, q - front, q + front, p + front], out if out @ ((p + q) / 2 - heart) > 0.0 else -out, stepped(shade, 0.8))
+
+
+def rough_boards(name: str) -> Maker:
+    made = Maker(name)
+    for x, wide, high, lean in ((-1.24, 0.24, 2.32, 0.02), (-0.98, 0.21, 2.5, -0.05), (-0.73, 0.23, 2.15, 0.04), (-0.53, 0.14, 1.72, -0.03)):
+        plank(made, (x, 0.0, 0.8), (x + lean, high, 0.8), wide, 0.045, WEATHERED)
+    plank(made, (-1.62, 2.2, 0.85), (1.6, 2.34, 0.85), 0.24, 0.045, WEATHERED)
+    plank(made, (-1.58, 2.62, 0.9), (1.05, 2.4, 0.9), 0.19, 0.045, WEATHERED)
+    plank(made, (-1.45, 0.72, 0.85), (-0.42, 0.95, 0.85), 0.18, 0.045, WEATHERED)
+    for x, y, z in ((-1.24, 2.215, 0.885), (-0.98, 2.225, 0.885), (-0.73, 2.03, 0.835), (-1.24, 0.77, 0.885), (-0.98, 0.83, 0.885), (-0.73, 0.88, 0.885), (1.4, 2.33, 0.885), (-1.38, 2.6, 0.935)):
+        made.beam((x, y, z - 0.03), (x, y, z), 0.014, IRON, 5)
+    return made
+
+
+def low_dome(name: str) -> Maker:
+    made = Maker(name)
+    turns, shares = np.linspace(0.0, math.tau, 65), (0.0, 0.2, 0.38, 0.54, 0.67, 0.78, 0.86, 0.92, 0.96, 0.985, 1.0)
+
+    def spot(turn, share, y=None):
+        reach = NOOK_REACH * share / (math.cos(turn) ** 4 + math.sin(turn) ** 4) ** 0.25
+        return np.array((reach * math.cos(turn), NOOK_FOOT + NOOK_RISE * math.sqrt(max(0.0, 1.0 - share ** 3)) if y is None else y, 8.0 + reach * math.sin(turn)))
+
+    def out(turn, share):
+        if share < 0.01:
+            return np.array((0.0, -1.0, 0.0))
+        near = min(share, 0.995)
+        way = np.cross(spot(turn + 0.01, near) - spot(turn - 0.01, near), spot(turn, near + 0.004) - spot(turn, near - 0.004))
+        return way if way[1] < 0.0 else -way
+
+    def tone(turn, share):
+        return stepped(NOOK, 1.0 - 0.3 * share ** 6 + 0.04 * math.sin(4.0 * turn + 5.0 * share))
+
+    for a, b in pairwise(turns):
+        for s, t in pairwise(shares):
+            ring = [(a, s), (a, t), (b, t)] if s == 0.0 else [(a, s), (a, t), (b, t), (b, s)]
+            made.smooth([spot(*each) for each in ring], [out(*each) for each in ring], [tone(*each) for each in ring])
+        half = (a + b) / 2
+        made.patch([spot(a, 1.0, 0.0), spot(b, 1.0, 0.0), spot(b, 1.0), spot(a, 1.0)], (-math.cos(half), 0.0, -math.sin(half)), tone(a, 1.0))
+    return made
+
+
+def empty_bracket(name: str) -> Maker:
+    made = Maker(name)
+    made.block((-0.13, 0.0, -0.36), (0.13, 0.44, 0.0), STONE)
+    made.block((-0.06, 0.03, -0.01), (0.06, 0.41, 0.018), IRON)
+    for y in (0.08, 0.36):
+        made.beam((0.0, y, 0.01), (0.0, y, 0.034), 0.02, IRON, 6)
+    marks = [np.array((0.0, 0.14 + 0.1 * s ** 2, 0.01 + 0.24 * s)) for s in np.linspace(0.0, 1.0, 5)]
+    for p, q in pairwise(marks):
+        made.beam(p, q, 0.014, IRON, 6)
+    made.beam((0.0, 0.32, 0.01), (0.0, 0.25, 0.23), 0.01, IRON, 6)
+    for y, wide in ((0.25, 0.075), (0.38, 0.09)):
+        ring = [np.array((wide * math.cos(math.tau * k / 10), y, 0.315 + wide * math.sin(math.tau * k / 10))) for k in range(11)]
+        for p, q in pairwise(ring):
+            made.beam(p, q, 0.011, IRON, 5)
+    for k in range(4):
+        turn = math.tau * (k + 0.5) / 4
+        foot, head = [np.array((wide * math.cos(turn), y, 0.315 + wide * math.sin(turn))) for y, wide in ((0.25, 0.075), (0.43, 0.095))]
+        made.beam(foot, head, 0.009, IRON, 5)
+    return made
+
+
+def ceiling_beads(name: str, spots) -> Maker:
+    made = Maker(name)
+    for x, z, wide in spots:
+        rings = ((0.0, 0.12), (0.45, 0.12), (0.62, 0.45), (0.78, 0.95), (0.9, 0.85))
+        high = 0.1 * (0.75 + wide * 8.0)
+        for (s0, w0), (s1, w1) in pairwise(rings):
+            for k in range(6):
+                a, b = math.tau * k / 6, math.tau * (k + 1) / 6
+                ring = [(a, s0, w0), (b, s0, w0), (b, s1, w1), (a, s1, w1)]
+                made.smooth([(x + wide * w * math.cos(t), -high * s, z + wide * w * math.sin(t)) for t, s, w in ring],
+                            [(math.cos(t), 0.4 - s, math.sin(t)) for t, s, _ in ring], [mixed(BEAD, BEAD_LIT, 0.5 * round(2 * s0))] * 2 + [mixed(BEAD, BEAD_LIT, 0.5 * round(2 * s1))] * 2)
+        for k in range(6):
+            a, b = math.tau * k / 6, math.tau * (k + 1) / 6
+            made.smooth([(x + wide * 0.85 * math.cos(t), -high * 0.9, z + wide * 0.85 * math.sin(t)) for t in (a, b)] + [(x, -high, z)],
+                        [(math.cos(a), -1.0, math.sin(a)), (math.cos(b), -1.0, math.sin(b)), (0.0, -1.0, 0.0)], [BEAD_LIT] * 3)
+    return made
+
+
+BEAD, BEAD_LIT = (0.2, 0.21, 0.21), (0.5, 0.54, 0.54)
+MANY_BEADS = ((-0.12, 0.02, 0.022), (-0.03, -0.04, 0.03), (0.05, 0.035, 0.02), (0.11, -0.015, 0.027), (-0.075, -0.05, 0.016))
+FEW_BEADS = ((-0.06, 0.02, 0.024), (0.05, -0.03, 0.018))
+
+
+def slabs(made: Maker, wide: float, rows, spot, out, flecked: float) -> None:
+    gap = 0.007
+
+    def joint(left, low, right, high):
+        made.patch([spot(x, y, -0.01) for x, y in ((left, low), (right, low), (right, high), (left, high))], out, MICA_JOINT)
+
+    for y in rows:
+        joint(-wide, y - gap, wide, y + gap)
+    for row, (low, high) in enumerate(pairwise(rows)):
+        marks = [-wide]
+        while marks[-1] < wide - 0.01:
+            step = made.rng.uniform(1.9, 2.8) * (0.55 if row % 2 and len(marks) == 1 else 1.0)
+            marks.append(wide if marks[-1] + step > wide - 1.2 else marks[-1] + step)
+        for x in marks:
+            joint(x - gap, low + gap, x + gap, high - gap)
+        for a, b in pairwise(marks):
+            shade = stepped(MICA, made.rng.choice((0.9375, 1.0, 1.0, 1.0625)))
+            made.patch([spot(x, y, 0.0) for x, y in ((a + gap, low + gap), (b - gap, low + gap), (b - gap, high - gap), (a + gap, high - gap))], out, shade)
+            for _ in range(round((b - a) * (high - low) * flecked)):
+                x, y, size, lean = made.rng.uniform(a + 0.05, b - 0.05), made.rng.uniform(low + 0.05, high - 0.05), made.rng.uniform(0.006, 0.014), made.rng.uniform(0.0, math.tau)
+                made.patch([spot(x + size * math.cos(lean + turn), y + size * math.sin(lean + turn), 0.006) for turn in (0.0, 1.9, 4.1)], out, made.rng.choice(FLECK))
+
+
+def mica_band(name: str) -> Maker:
+    made = Maker(name)
+    low, high = BAND
+    slabs(made, 7.42, (low, high), lambda x, y, lift: (x, y, BAND_FRONT + lift), (0.0, 0.0, 1.0), 9.0)
+    made.patch([(-7.44, low, BAND_FRONT), (7.44, low, BAND_FRONT), (7.44, low, 0.05), (-7.44, low, 0.05)], (0.0, -1.0, 0.0), stepped(MICA, 0.75))
+    return made
+
+
+def mica_ceiling(name: str) -> Maker:
+    made = Maker(name)
+    slabs(made, 7.44, np.linspace(-7.44, 7.44, 7), lambda x, z, lift: (x, MICA_CEILING - lift, 8.0 + z), (0.0, -1.0, 0.0), 4.0)
+    return made
+
+
+def mica_floor(name: str) -> Maker:
+    made = Maker(name)
+    slabs(made, 7.4, np.linspace(-7.4, 7.4, 7), lambda x, z, lift: (x, MICA_FLOOR + lift, z), (0.0, 1.0, 0.0), 4.0)
+    for way in (-1, 1):
+        made.patch([(-7.4, MICA_FLOOR, way * 7.4), (7.4, MICA_FLOOR, way * 7.4), (7.4, 0.0, way * 7.4), (-7.4, 0.0, way * 7.4)], (0.0, 0.0, way), MICA_JOINT)
+        made.patch([(way * 7.4, MICA_FLOOR, -7.4), (way * 7.4, MICA_FLOOR, 7.4), (way * 7.4, 0.0, 7.4), (way * 7.4, 0.0, -7.4)], (way, 0.0, 0.0), MICA_JOINT)
+    return made
+
+
+BEADS = {"tharbad-ceiling-beads": lambda name: ceiling_beads(name, MANY_BEADS), "tharbad-ceiling-beads-few": lambda name: ceiling_beads(name, FEW_BEADS)}
+SMOOTH = {"tharbad-mica-band": mica_band, "tharbad-mica-ceiling": mica_ceiling, "tharbad-mica-floor": mica_floor}
+WATERS |= BEADS
+PARTS |= {**BEADS, **SMOOTH, "tharbad-round-wall": lambda name: round_wall(name, False), "tharbad-round-wall-arched": lambda name: round_wall(name, True),
+          "tharbad-chamber-ceiling": chamber_ceiling, "tharbad-rough-boards": rough_boards, "tharbad-low-dome": low_dome, "tharbad-empty-bracket": empty_bracket}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Models the single pieces that finish one room in Bree, Fornost or Tharbad (docs/current/house-parts.md)")
     parser.add_argument("--out", default=str(FOLDER))
