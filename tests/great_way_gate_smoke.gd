@@ -72,6 +72,7 @@ func run() -> void:
 	_check_seen(data, 34357, "hall", -32.0, 11.0, Vector2(1.0, 5.0))
 	_check_seen(data, 34355, "plaza", 10.0, 64.0, Vector2(16.0, 31.0))
 	print("great_way_gate_smoke: %d triangles, aim under %d" % [built.triangles(), AIM_TRIANGLES])
+	_print_parts(built.root)
 	print("great_way_gate_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "ok"])
 	built.root.free()
 	end_test(1 if failed else 0)
@@ -80,6 +81,22 @@ func run() -> void:
 func _away() -> float:
 	return VIEW_SIZE / (2.0 * tan(deg_to_rad(VIEW_FOV) * 0.5))
 
+
+
+func _print_parts(root: Node3D) -> void:
+	var counts: Dictionary[String, int] = {}
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh := (node as MeshInstance3D).mesh as ArrayMesh
+		var part := "%s/%s" % [node.get_parent().name, node.name]
+		for surface: int in mesh.get_surface_count():
+			var corners := mesh.surface_get_array_index_len(surface)
+			if corners == 0:
+				corners = mesh.surface_get_array_len(surface)
+			counts[part] = counts.get(part, 0) + corners / 3
+	var parts := counts.keys()
+	parts.sort_custom(func(a: String, b: String) -> bool: return counts[a] > counts[b])
+	for part: String in parts:
+		print("great_way_gate_smoke: part %s %d" % [part, counts[part]])
 
 func _check_stops(soup: Soup) -> void:
 	for stop: Vector3 in STOPS:
