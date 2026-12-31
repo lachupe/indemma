@@ -22,6 +22,17 @@ static func follow(control: Control, made: CommandPress, how: Look = Look.LOCKED
 		joined(control).take(made, how)
 	return made.went
 
+static func leave(control: Control, made: CommandPress) -> void:
+	var button: CommandButton = control.get_node_or_null(NODE) as CommandButton
+	if button == null or button.press != made or not made.waits():
+		return
+	made.changed.disconnect(button.refresh)
+	button.press = null
+	if button.look == Look.LOCKED:
+		HudStyle.hold(control, false)
+	else:
+		HudStyle.foot_line(control, false)
+
 static func awaits(control: Control) -> bool:
 	var button: CommandButton = control.get_node_or_null(NODE) as CommandButton if control != null else null
 	return button != null and button.press != null and button.press.waits()

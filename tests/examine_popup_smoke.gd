@@ -445,6 +445,13 @@ func run() -> void:
 	link.feed([ProtocolFrames.char_consider("some-luck", 5, "You would need some luck!", {"target": "orc"})])
 	check(popup.consider_line.text == "Consider: You would need some luck!", "a verdict just after its command's end is shown: %s" % popup.consider_line.text)
 	consider.pressed.emit()
+	asked = popup.considering
+	asked.lines[0].state = CommandLine.DONE
+	asked.lines[0].ground = CommandLine.BY_ORDER
+	asked.changed.emit()
+	link.feed([ProtocolFrames.char_consider("easy", 1, "A troll is easy.", {"target": "troll"})])
+	check(not popup.consider_line.text.contains("troll"), "a typed consider of another figure is not shown here: %s" % popup.consider_line.text)
+	consider.pressed.emit()
 	mud(PROMPT, true)
 	mud(PROMPT, true)
 	popup.close()
