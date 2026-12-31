@@ -12,11 +12,11 @@ fast_check: "python3 -m unittest tests.test_cave_shell_overhead tests.test_cave_
 deep_check: "the check in memory over every frame with a built room over a cave"
 track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
-branch: "fix/cave-shell-c-1231"
+stage: "handed-over"
+branch: "fix/cave-shell-c-1231@3d030a695d"
 worktree: "mume3d-bf-2143"
-stage_note: "D4: hole check under built rooms"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-shell-c-1231", "started": "2026-12-31T08:48:28Z"}
+stage_note: "Cure pushed, not landed. Green on rented probes (base 488093ab57); holes over all caves 4 to 0. Owed: gate --landing and tests on the real branch, views, step 7k in the bake after today's."
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-shell-c-1231@3d030a695d", "started": "2026-12-31T09:54:18Z"}
 ---
 
 # FIX.2407 — The cave shell's hole check does not look under a built room: a way down in Moria 34322 has a gap beside room 34323
