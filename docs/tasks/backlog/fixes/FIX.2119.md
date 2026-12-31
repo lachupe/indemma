@@ -56,3 +56,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 Seen while working on FIX.2057. is_place takes 'surrounding fields', 'surrounding plains', 'surrounding grasses' and 'surroundings' for an enclosure, so open rooms get a seeded course (117402, 116829; 15740 drystone). Dry count over 30057 rooms: ignoring 'surroundings' alone un-places 177 rooms, 'surround... grass/plains/fields' 148. Details: storage/topics/bugfixing-1224b/2057-findings.md, last sections. Each of these rooms' words must be read before the rule changes; it needs a bake.
+
+## Note 2026-12-31
+
+fix/words-bake-1231: built and green, but 2253, 17770, 101423, 96672, 108508, 117309, 14423 (described as enclosed) lose the one place course and are not patched; 825 rooms change course, more than the ticket's 150-420. List in storage/topics/bugfixing-1230/w5-rooms.md.
