@@ -27,6 +27,7 @@ func run() -> void:
 	open_marble_span()
 	side_ways()
 	closed_ends()
+	landings_built()
 	natural_checks()
 	print("Bridge arch smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -407,6 +408,10 @@ func closed_ends() -> void:
 	var south: Array[int] = DeckLanding.ends(view, PI / 2.0)
 	check(south.size() == 1 and (Basis(Vector3.UP, PI / 2.0) * Vector3(south[0], 0, 0)).dot(view.normals[3]) > 0.9, "A deck underground lands at its closed end alone: %s" % [south])
 	check(DeckLanding.ends(view, 0.0).is_empty(), "and nowhere with a way at both ends")
+	check_eq(PropSlots.span_slot(view, 1)[DeckLanding.FIT], south, "The deck's slot carries the landing")
+	view.doors = [Grid.SIDES[3]]
+	check(DeckLanding.ends(view, PI / 2.0).is_empty(), "A closed side with a door has no landing")
+	view.doors = []
 	view.sky = BakedRooms.OPEN
 	check(DeckLanding.ends(view, PI / 2.0).is_empty(), "A deck in the open has no cave rock to land on")
 	view.free()
@@ -421,7 +426,7 @@ func closed_ends() -> void:
 		var profile: PackedFloat32Array = deck.get_meta(BridgeModel.PROFILE)
 		var half: float = TypedRead.num_of(deck.get_meta(ObjectBridges.WIDTH_META)) / 2.0
 		var rock := MeshInstance3D.new()
-		rock.mesh = DeckLanding.shape([end], half, profile, DeckLanding.SHOULDER, RoomFloor.CHASM_DROP, Vector3i.ZERO)
+		rock.mesh = DeckLanding.shape([end], half, profile, Vector3i.ZERO)
 		var box: AABB = rock.mesh.get_aabb()
 		check(is_equal_approx(maxf(absf(box.position.x), absf(box.end.x)), line) and is_equal_approx(box.position.y, -RoomFloor.CHASM_DROP), "Its landing joins the closed wall and stands on the bed: %s" % box)
 		check(is_equal_approx(box.size.z, Grid.SIZE), "and fills the side: %s" % box)
@@ -435,6 +440,50 @@ func closed_ends() -> void:
 				var gap: float = drawn_top(pieces, Vector3(x, 0, z)) - DrawnGround.road_lift(profile, x / ObjectBridges.DECK_LENGTH + 0.5)
 				check(absf(gap) < 0.08, "Feet stand on the landing at %.2f, %.2f: %.3f" % [x, z, gap])
 		deck.free()
+
+func landings_built() -> void:
+	const PIECE: String = "br1219_stone_arch"
+	var map: MapCatalogue = made_up_catalogue({"1": {}})
+	map.layout = MapLayout.new(map)
+	var rows: Dictionary = TypedRead.dict_of(TypedRead.dict_of(JSON.parse_string(FileAccess.get_file_as_string(BridgeCatalogue.PATH))).get("rooms", {}))
+	for modelled: bool in [true, false] as Array[bool]:
+		var named: String = PIECE if modelled else ""
+		var key: String = ""
+		for each: String in rows:
+			if key.is_empty() and PropLooks.bridge_model(each) == named:
+				key = each
+		check(not key.is_empty(), "The catalogue has a bridge drawn by '%s'" % named)
+		var room := MapRoomView.new()
+		room.id = "1"
+		room.bridge = true
+		room.sky = BakedRooms.UNDERGROUND
+		room.open_sides = [true, true, true, false]
+		root.add_child(room)
+		var props := Node3D.new()
+		props.name = "Props"
+		room.add_child(props)
+		var holder := Node3D.new()
+		holder.name = "bridge"
+		holder.rotation.y = PI / 2.0
+		props.add_child(holder)
+		var slot: Dictionary = PropSlots.span_slot(room, 1)
+		var look: String = PropLooks.catalogue_look(key, "stone", slot)
+		check_eq(BridgeModel.piece_of(look), named, "A row with a model is drawn by it, and one without is not")
+		if modelled:
+			holder.add_child(BridgeModel.stand(look, holder, 0, TypedRead.dict_of(slot[BridgeModel.FIT_SLOT])))
+		else:
+			var plain := RoomObjectView.new()
+			holder.add_child(plain)
+			plain.build("bridge", look)
+		DeckLanding.build(room, map)
+		DeckLanding.build(room, map)
+		var landings: Array[Node] = room.find_children(DeckLanding.NODE + "*", "MeshInstance3D", true, false)
+		check_eq(landings.size(), int(modelled), "Only a deck drawn as a model lands on rock, and once")
+		for landing: Node in landings:
+			var rock := landing as MeshInstance3D
+			var box: AABB = BridgeArch.within(rock, room) * rock.mesh.get_aabb()
+			check(is_equal_approx(box.end.z, Grid.SIZE / 2.0) and box.position.z > 0.0, "on the closed side alone: %s" % box)
+		room.free()
 
 func side_ways() -> void:
 	const PIECE: String = "br1219_stone_arch"
