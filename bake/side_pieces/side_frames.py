@@ -511,7 +511,8 @@ def keep_own_inside(rest):
 
 def wears_the_houses_wall(edge, f, held):
     face, across = edge.get("kit_" + f) or {}, edge.get("kit_" + ("b" if f == "a" else "a")) or edge.get("kit_across") or {}
-    return bool(across.get("roofed")) and not face.get("roofed") and bool(face.get("of")) and face["of"] not in held
+    house = face.get("of") or face.get("fronts")
+    return bool(across.get("roofed")) and not face.get("roofed") and bool(house) and house not in held
 
 
 def stated_open(faces_left):

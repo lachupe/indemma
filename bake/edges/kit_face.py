@@ -228,6 +228,7 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
             "roofed": wears["roofed"], "look": wears["look"], "tint": rgb(tint), "palette": str(patch.get("palette", "")),
             "saturation": float(patch.get("saturation", -1.0))}
     face[STANDS] = {"hand": wears["hand"], "rock": p.in_rock(step, rid) or p.natural_city(step, rid), "walled": p.walled_building(step, rid),
+                    "house": p.is_indoor(step, rid) or p.roofless_building(step, rid),
                     "says": not wears["default"] and bool(wears["kit"] or wears["look"] or wears["walls"]),
                     "first": room_wear.by_id(min(layout.house(rid) or [rid], key=room_wear.by_id)), "across": rock if rock != family else "",
                     "places": room_wear.place_kits(step, rid),
@@ -529,6 +530,9 @@ def one_wall(record, a, b):
         across = (a or b).get(STANDS, {}).get("across")
         if across:
             (a or b)["across"] = across
+    for face, other, house in ((a, b, b_id), (b, a, a_id)):
+        if other and other.get("roofed") and face and not face.get("roofed") and not face.get("of") and not face.get(STANDS, {}).get("house"):
+            face["fronts"] = house
     for face in (a, b):
         face.pop(STANDS, None)
     record["owned_by"] = {"room": a_id if side == "a" else b_id, "by": by}

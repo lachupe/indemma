@@ -855,3 +855,17 @@ wall's crest 1.2 m high, stone faces under a turfed top. Neither comes from `ass
 
 Every house part's triangles agree with their own normals (`tests/test_house_parts_winding.py` lists what remains), and the way through every gate
 `wall_kits.json` names is closed to both sides and above (`tests/test_gate_reveals.py`).
+
+## The house's wall on an open side
+
+A door in an open room's side, into a house of another space, stands in that house's own wall and no further
+(`bake/side_pieces/wall_owners.py`, FIX.2463). The wall is as long as the house's outer width: the width a hand states for the
+front, else the house's inside, never more than one room, as an inside may be larger than what stands on the street. It is laid
+only where the side already had a wall, holds its door, and stands level at the floor of the lane at that door, its foot down
+to the ground at both ends. The rest of the side wears the land's own edge or what `data/overlays/sides_hand.json` states.
+
+`WallOwners.claims(room, side)` answers who owns a wall on any side in a place, with the stretch each owner explains;
+`judge(room, side, walls)` compares that with the walls laid: `owned`, `too_long`, `two_owners`, `no_owner`, or `missing` (a house
+the words promise, given by the caller). `python3 -m bake.tools.house_walls_census --list too_long` lists the sides of a
+baked world. `tests/house_walls_ratchet.json` names the sides that stood wrong when it was written; a side may leave it and none
+may join. A side without an owner is a finding, never opened by rule. Fences, rails, garden walls and earth banks do not count.

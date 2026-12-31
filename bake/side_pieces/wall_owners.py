@@ -1,0 +1,158 @@
+from __future__ import annotations
+
+from collections import defaultdict
+from typing import NamedTuple
+
+from bake.coarse_plan import plan_world as pw
+from bake.room_rules.side_records.frame_rect import lattice_rect
+from bake.shared import grid, meet
+from bake.ways import way_records
+
+STOREY, FLOOR, SKY = 4, 5, 8
+ROOFED, OPEN = "roofed", "open"
+OWN, HOUSE, PLANNED, RING, WORDS = "own", "house", "planned", "ring", "words"
+HOUSES = (OWN, HOUSE, PLANNED)
+OWNED, TOO_LONG, TWO_OWNERS, NO_OWNER, MISSING = "owned", "too_long", "two_owners", "no_owner", "missing"
+SLACK = 1.0
+
+
+class Claim(NamedTuple):
+    owner: str
+    room: str
+    low: float
+    high: float
+
+
+def axis(side):
+    return 0 if side in ("north", "south") else 1
+
+
+def line(row, side):
+    p, q = sorted(pw.corners_of({"rect": lattice_rect(row)}, side))
+    return list(p), list(q)
+
+
+def faces(e):
+    return (e["a"], e["dir_a"]), (e.get("b"), e.get("dir_b") or pw.OPPOSITE.get(e["dir_a"]))
+
+
+def street_front(e, k, rows, frame_of):
+    o = "b" if k == "a" else "a"
+    here, home, portal = rows.get(e.get(k)), rows.get(e.get(o)), e.get("portal") or {}
+    if here is None or home is None or e.get("stretch") or not e.get("kit_" + k) or not portal or "hill_flank" in portal:
+        return False
+    return here[SKY] == OPEN and home[SKY] == ROOFED and frame_of.get(e[k]) != frame_of.get(e[o])
+
+
+def street_width(e, inside):
+    stated = (e["portal"].get("hand_front") or {}).get("width")
+    return stated / grid.CELL_UNITS if stated else min(inside, 1.0)
+
+
+def door_at(e, k, rows, ways):
+    rid, side = faces(e)["ab".index(k)]
+    p, q = line(rows[rid], side)
+    along = axis(side)
+    window = ((ways.get(e["key"]) or {}).get("faces") or {}).get(k, {}).get("window") or {}
+    p[along] += (0.5 + (window.get("at") or (0.0, 0.0))[along] / grid.CELL_UNITS) * (q[along] - p[along])
+    return p
+
+
+def front_stretch(e, k, rows, ways):
+    (rid, side), (home, back) = faces(e) if k == "a" else reversed(faces(e))
+    p, q = line(rows[rid], side)
+    r, t = line(rows[home], back)
+    along = axis(side)
+    wide = street_width(e, t[axis(back)] - r[axis(back)])
+    if q[along] - p[along] - wide <= meet.MEET_WITHIN:
+        return p, q
+    low = min(max(door_at(e, k, rows, ways)[along] - wide / 2.0, p[along]), q[along] - wide)
+    p[along], q[along] = low, low + wide
+    return p, q
+
+
+def merged(spans):
+    out = []
+    for low, high in sorted(spans):
+        if out and low <= out[-1][1] + meet.MEET_WITHIN:
+            out[-1][1] = max(out[-1][1], high)
+        else:
+            out.append([low, high])
+    return out
+
+
+def past(span, claimed):
+    low, high = span
+    return max(0.0, high - low - sum(max(0.0, min(high, b) - max(low, a)) for a, b in merged(claimed)))
+
+
+class WallOwners:
+    def __init__(self, table, promised=frozenset()):
+        self.rows = {rid: row for f in table["frames"].values() for rid, row in f["rooms"].items()}
+        self.frame_of = {rid: name for name, f in table["frames"].items() for rid in f["rooms"]}
+        self.ways, self.promised = way_records.sides(table), promised
+        self.planned = {rid for part in ("plots", "houses") for house in table.get(part) or () for rid in house["rooms"]}
+        self.on, self.storeys = defaultdict(list), defaultdict(list)
+        for e in table["edges"]:
+            for k, (rid, side) in zip("ab", faces(e), strict=True) if e.get("dir_a") in pw.SIDES else ():
+                if rid:
+                    self.on[(rid, side)].append((e, k))
+        for rid, row in self.rows.items():
+            if row[SKY] != OPEN:
+                self.storeys[(self.frame_of[rid], row[STOREY])].append(rid)
+
+    def length(self, rid, side):
+        p, q = line(self.rows[rid], side)
+        return (q[axis(side)] - p[axis(side)]) * grid.CELL_UNITS
+
+    def kind_of(self, rid):
+        return PLANNED if rid in self.planned else HOUSE
+
+    def claims(self, rid, side):
+        row = self.rows[rid]
+        if row[SKY] != OPEN:
+            return [Claim(OWN, rid, 0.0, self.length(rid, side))]
+        out = self.houses_beside(rid, side) + self.houses_entered(rid, side)
+        for e, k in self.on[(rid, side)]:
+            said = e.get("closure_" + k) or {}
+            for owner, told in ((RING, said.get("town_side")), (WORDS, said.get("named"))):
+                if told:
+                    out.append(Claim(owner, str(said.get("by") or rid), 0.0, self.length(rid, side)))
+        return sorted(set(out), key=lambda c: (c.low, c.high, c.owner, c.room))
+
+    def houses_beside(self, rid, side):
+        row, along, back = self.rows[rid], axis(side), pw.OPPOSITE[side]
+        p, q = line(row, side)
+        out = []
+        for other in self.storeys[(self.frame_of[rid], row[STOREY])]:
+            r, t = line(self.rows[other], back)
+            low, high = max(p[along], r[along]), min(q[along], t[along])
+            if other != rid and meet.on_one_line(p[1 - along], r[1 - along]) and high - low > meet.MEET_WITHIN:
+                out.append(self.claim(other, p[along], low, high))
+        return out
+
+    def houses_entered(self, rid, side):
+        p, _ = line(self.rows[rid], side)
+        along = axis(side)
+        out = []
+        for e, k in self.on[(rid, side)]:
+            if street_front(e, k, self.rows, self.frame_of):
+                low, high = (corner[along] for corner in front_stretch(e, k, self.rows, self.ways))
+                out.append(self.claim(e["b" if k == "a" else "a"], p[along], low, high))
+        return out
+
+    def claim(self, house, start, low, high):
+        return Claim(self.kind_of(house), house, (low - start) * grid.CELL_UNITS, (high - start) * grid.CELL_UNITS)
+
+    def judge(self, rid, side, walls):
+        claims = self.claims(rid, side)
+        unowned = sum(past(span, [(c.low, c.high) for c in claims]) for span in merged(walls))
+        houses = [c for c in claims if c.owner in HOUSES]
+        twice = any(self.frame_of[a.room] != self.frame_of[b.room] and min(a.high, b.high) - max(a.low, b.low) > SLACK
+                    for i, a in enumerate(houses) for b in houses[i + 1:])
+        verdict = TWO_OWNERS if twice else OWNED
+        if not claims:
+            verdict = MISSING if (rid, side) in self.promised else NO_OWNER
+        elif unowned > SLACK:
+            verdict = TOO_LONG
+        return {"verdict": verdict, "claims": claims, "unowned": round(unowned, 2)}

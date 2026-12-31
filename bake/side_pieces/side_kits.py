@@ -580,13 +580,12 @@ def slabbed(world, e, faces):
 
 def front_sill(world, e):
     from bake.side_pieces import frame_hill
-    if not e.get("house_front") or not world.get("slope"):
+    if not e.get("front_door") or not world.get("slope"):
         return None
     hill, storey = world["slope"]
     if not hill.holds(e["a"]):
         return None
-    p, q = pw.stretch_of(world["rooms"], e)
-    return round(frame_hill.floor_at(hill, e["a"], [(m + n) / 2.0 for m, n in zip(p, q, strict=True)], storey), 3)
+    return round(frame_hill.floor_at(hill, e["a"], e["front_door"], storey), 3)
 
 
 def stand_on_slabs(world, sides, by_key, lone):

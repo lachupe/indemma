@@ -1038,6 +1038,15 @@
    ],
    "origin": "hand",
    "evidence": "104198: \"this trail runs along the southern side of the great hedge\"; 3416: \"to the south runs the great hedge\". The composer drew reeds here, from the lake north of 3416. Hand line added by the MAPEDIT.679 editor on the review's finding, 2026-12-30, not the user's words. Undo: drop this line."
+  },
+  "fix2463-garden-path-105227": {
+   "kind": "growth",
+   "sides": [
+    "105227 east",
+    "105227 west"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2463 (the user, 2026-12-31): \"We developed house kit to avoid this zigzag walls going down hill\". 105227: \"around larger bushes, groups of trees and statues made of white marble\". The path's sides past the two houses (105252 east, 110068 west) wear its planting, no wall. Undo: drop this line."
   }
  }
 }

@@ -1,0 +1,152 @@
+# reads: world
+import json
+import os
+import unittest
+
+from bake.side_pieces import side_kits, wall_owners
+from bake.side_pieces.wall_owners import HOUSE, NO_OWNER, OWNED, PLANNED, RING, TOO_LONG, TWO_OWNERS, WORDS
+from bake.tools import house_walls_census
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WORLD = os.path.join(ROOT, "data", "world")
+RECORD = os.path.join(ROOT, "tests", "house_walls_ratchet.json")
+LANE, HOME = "space:lane", "space:home"
+
+
+def row(x, y, w, h, sky="open", storey=0):
+    return [x, y, w, h, storey, 0.0, 1.0, "kkkk", sky]
+
+
+def door(portal=None, **more):
+    return dict({"key": "1:west|2:east", "a": "1", "dir_a": "west", "b": "2", "dir_b": "east", "kit_a": {"roofed": False}, "portal": portal or {"face": "a"}}, **more)
+
+
+def table(home=(1.0, 1.0), edges=None, more=None, **parts):
+    lane = {"1": row(10.0, 10.0, 0.5, 5.0), **(more or {})}
+    return dict({"frames": {LANE: {"rooms": lane}, HOME: {"rooms": {"2": row(0.0, 0.0, *home, sky="roofed")}}}, "edges": [door()] if edges is None else edges}, **parts)
+
+
+class Fronts(unittest.TestCase):
+    def width(self, made, at=(0.0, 0.0)):
+        e = made["edges"][0]
+        rows = {rid: r for f in made["frames"].values() for rid, r in f["rooms"].items()}
+        p, q = wall_owners.front_stretch(e, "a", rows, {e["key"]: {"faces": {"a": {"window": {"at": at}}}}})
+        return (p[1], q[1])
+
+    def test_a_front_on_a_long_lane_is_as_long_as_its_house(self):
+        low, high = self.width(table())
+        self.assertAlmostEqual(high - low, 1.0)
+        low, high = self.width(table(home=(1.0, 0.5)))
+        self.assertAlmostEqual(high - low, 0.5)
+
+    def test_a_larger_inside_never_grows_the_wall_on_the_street(self):
+        low, high = self.width(table(home=(3.0, 4.0)))
+        self.assertAlmostEqual(high - low, 1.0)
+
+    def test_a_stated_outer_width_wins_over_the_inside(self):
+        low, high = self.width(table(home=(3.0, 4.0), edges=[door({"face": "a", "hand_front": {"width": 24.0, "depth": 8.0}})]))
+        self.assertAlmostEqual(high - low, 1.5)
+
+    def test_a_front_holds_its_door_and_stays_on_its_side(self):
+        for at in (-8.0, -4.0, 0.0, 4.0, 8.0):
+            made = table()
+            low, high = self.width(made, (0.0, at))
+            p, q = wall_owners.line(made["frames"][LANE]["rooms"]["1"], "west")
+            place = wall_owners.door_at(made["edges"][0], "a", made["frames"][LANE]["rooms"], {"1:west|2:east": {"faces": {"a": {"window": {"at": (0.0, at)}}}}})[1]
+            self.assertTrue(p[1] <= low <= place <= high <= q[1], at)
+            self.assertAlmostEqual(high - low, 1.0)
+
+    def test_no_front_where_no_wall_was_laid(self):
+        made = table()
+        rows = {rid: r for f in made["frames"].values() for rid, r in f["rooms"].items()}
+        frames = {rid: name for name, f in made["frames"].items() for rid in f["rooms"]}
+        self.assertTrue(wall_owners.street_front(made["edges"][0], "a", rows, frames))
+        bare = {k: v for k, v in made["edges"][0].items() if k != "kit_a"}
+        self.assertFalse(wall_owners.street_front(bare, "a", rows, frames))
+
+    def test_a_front_stands_on_the_floor_at_its_door(self):
+        class Hill:
+            storey = 0
+
+            def holds(self, rid):
+                return True
+
+            def floor(self, rid, x, y):
+                return -2.0 * y
+
+        world = {"slope": (Hill(), 0), "rooms": {}}
+        low, high = (side_kits.front_sill(world, {"a": "1", "front_door": [10.0, y]}) for y in (12.0, 11.0))
+        self.assertAlmostEqual(high - low, 2.0)
+        self.assertIsNone(side_kits.front_sill(world, {"a": "1"}))
+
+
+class Owners(unittest.TestCase):
+    def judged(self, made, walls, side="west"):
+        return wall_owners.WallOwners(made).judge("1", side, walls)
+
+    def test_a_wall_as_long_as_its_house_is_owned(self):
+        found = self.judged(table(), [(32.0, 48.0)])
+        self.assertEqual((found["verdict"], [c.owner for c in found["claims"]]), (OWNED, [HOUSE]))
+
+    def test_a_wall_past_its_house_is_too_long(self):
+        found = self.judged(table(), [(0.0, 80.0)])
+        self.assertEqual((found["verdict"], found["unowned"]), (TOO_LONG, 64.0))
+
+    def test_a_side_nothing_claims_has_no_owner(self):
+        self.assertEqual(self.judged(table(edges=[]), [(0.0, 80.0)])["verdict"], NO_OWNER)
+
+    def test_a_house_promised_and_not_there_is_missing(self):
+        found = wall_owners.WallOwners(table(edges=[]), {("1", "west")}).judge("1", "west", [(0.0, 80.0)])
+        self.assertEqual(found["verdict"], wall_owners.MISSING)
+
+    def test_a_house_beside_and_one_entered_on_one_stretch_are_two_owners(self):
+        self.assertEqual(self.judged(table(more={"3": row(9.0, 12.0, 1.0, 1.0, "roofed")}), [(32.0, 48.0)])["verdict"], TWO_OWNERS)
+
+    def test_rooms_on_one_footprint_are_one_house(self):
+        twins = {"3": row(9.0, 12.0, 1.0, 1.0, "roofed"), "4": row(9.0, 12.0, 1.0, 1.0, "underground")}
+        self.assertEqual(self.judged(table(edges=[], more=twins), [(32.0, 48.0)])["verdict"], OWNED)
+
+    def test_a_ring_and_a_wall_in_words_own_the_whole_side(self):
+        for said, owner in (({"town_side": True}, RING), ({"named": "wall"}, WORDS)):
+            closed = {"key": "1:west|", "a": "1", "dir_a": "west", "closure_a": said}
+            found = self.judged(table(edges=[closed]), [(0.0, 80.0)])
+            self.assertEqual((found["verdict"], found["claims"][0].owner), (OWNED, owner))
+
+    def test_a_planned_house_says_so(self):
+        found = self.judged(table(plots=[{"rooms": ["2"], "design": "house"}]), [(32.0, 48.0)])
+        self.assertEqual(found["claims"][0].owner, PLANNED)
+
+    def test_a_roofed_rooms_wall_is_its_own(self):
+        made = wall_owners.WallOwners(table())
+        self.assertEqual(made.judge("2", "north", [(0.0, 16.0)])["verdict"], OWNED)
+
+
+class Level(unittest.TestCase):
+    HOUSE = (wall_owners.Claim(HOUSE, "2", 0.0, 16.0),)
+
+    def test_a_wall_that_climbs_with_the_path_is_stepped(self):
+        climbing = [(4.0 * i, 4.0 * i + 4.0, 5.0 + 0.5 * i, "kit_wall") for i in range(4)]
+        self.assertTrue(house_walls_census.stepped(climbing, self.HOUSE))
+        self.assertFalse(house_walls_census.stepped([(low, high, 5.0, role) for low, high, _, role in climbing], self.HOUSE))
+
+    def test_a_tall_gate_in_a_level_wall_is_no_step(self):
+        wall = [(0.0, 6.0, 5.0, "kit_wall"), (6.0, 10.0, 7.0, "kit_door"), (10.0, 16.0, 5.0, "kit_wall")]
+        self.assertFalse(house_walls_census.stepped(wall, self.HOUSE))
+
+
+class Ratchet(unittest.TestCase):
+    def test_a_new_fault_is_named_and_a_mended_one_leaves(self):
+        record = {"too_long": ["1 west", "2 east"]}
+        self.assertEqual(house_walls_census.joined({"too_long": ["1 west", "3 north"]}, record), {"too_long": ["3 north"]})
+        self.assertEqual(house_walls_census.lowered({"too_long": ["1 west", "3 north"]}, record), {"too_long": ["1 west"]})
+
+    @unittest.skipUnless(os.path.exists(os.path.join(WORLD, "side_pieces.bin")), "no baked world here")
+    def test_no_side_joins_the_walls_without_a_fitting_owner(self):
+        with open(RECORD, encoding="utf-8") as handle:
+            record = json.load(handle)["sides"]
+        now = house_walls_census.faults(house_walls_census.census(WORLD))
+        self.assertEqual(house_walls_census.joined(now, record), {}, "these house walls had a fitting owner when the record was written: python3 -m bake.tools.house_walls_census --list FAULT")
+
+
+if __name__ == "__main__":
+    unittest.main()
