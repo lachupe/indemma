@@ -31,8 +31,26 @@ Fact and owner: room.hand_position via tools/place_by_hand.py for new local rows
 
 ```
 Room   before X Y level -> after X Y level
+115685 507 -189 2 -> 507 -187 2
+115714 503 -184 -1 -> 503 -182 -1
+115728 507 -187 2 -> 507 -185 2
+115729 507 -188 2 -> 507 -186 2
+115791 497 -183 6 -> 497 -182 6
+115792 497 -184 6 -> 497 -183 6
+115793 496 -184 6 -> 496 -183 6
+115794 495 -184 6 -> 495 -183 6
+115795 495 -185 7 -> 495 -183 7
+115796 495 -186 7 -> 495 -184 7
+115824 497 -193 0 -> 498 -188 0
+115825 498 -193 0 -> 499 -188 0
+115826 499 -193 0 -> 500 -188 0
+115827 500 -193 0 -> 501 -188 0
+115860 499 -193 1 -> 500 -188 1
+115864 502 -193 0 -> 503 -188 0
+115929 513 -188 -1 -> 504 -187 -1
 ```
 
 ## Validation
 
 Check the spec, before/after geometry and landing gate. After the next planned package check the two-way shaft, the sinkhole side opening, sealed crossings, one-way drops and stair in the game. Refresh found only in the landing checkout. No worker bake.
+Capture rooms: 115795 115827 115714 115929
