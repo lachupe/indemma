@@ -34,3 +34,7 @@ Review: storage/bugfixing-ten-1227/review-2113.md. FIX.2113 moved four rows by h
 Updated: 2026-12-28 (CET)
 Implemented: nothing
 Next action: the count
+
+## Note 2026-12-31
+
+31 Dec, counted, nothing built: 567 hand-hung wall rows, 504 measured; 163 float in front of the drawn face, 78 stand wholly behind it, 153 cross it, 110 touch within 2 cm; 29 of the floats lie more than 1 m off and are probably wanted. By a Python model, no picture. Table: storage/topics/bugfixing-1230/w10-hung-things.md. Next: pictures of the ten worst behind the wall and the ten worst floats, before any rule.
