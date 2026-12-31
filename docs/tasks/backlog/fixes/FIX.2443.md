@@ -89,3 +89,7 @@ A slit is seen: the cave's wall is left out along a way's opening at every heigh
 ## Note 2026-12-31
 
 Partly cured in fix/bugs-bake-1231 @ 4cc8ce6879 (review 323), waits for the 13:00 bake of 31 December. Stays open for 98606 and 120948.
+
+## Note 2026-12-31
+
+Rest on fix/cave-shell-b-1231 @ 81fe6b1da5: 98606 lost looks 470 -> 0 (smoke hole's side over the hall was unlined). Still open: 120948 30 lost looks (cause not found; no ceiling drawn at cells there), ceiling edge 0.15..0.37 off hall sides at 63 corners, f2408_lip.py not run. Do not close on the Fixes trailer of the earlier bake branch.
