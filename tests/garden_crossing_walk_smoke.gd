@@ -58,9 +58,37 @@ func cross(arch: String) -> void:
 		return
 	for i: int in range(1, rooms.size()):
 		await take(rooms[i - 1], rooms[i], arch, out)
+		if rooms[i] == arch:
+			await late_deck(arch)
 	rooms.reverse()
 	for i: int in range(1, rooms.size()):
 		await take(rooms[i - 1], rooms[i], arch, out)
+
+func late_deck(arch: String) -> void:
+	var actor: EntityView = app.actor
+	var home := actor.position
+	var flat: Vector3 = app.window.center(arch)
+	var spot: Vector3 = app.walker.player_spot(arch, "")
+	check(spot.y > flat.y + GardenCrossing.RISE * 0.5, "The arch is higher where the figure stands: %.2f" % (spot.y - flat.y))
+	for case: String in ["the walk goes on to its end", "the walk is cut short", "another walk takes its place", "the figure stands"]:
+		actor.snap(Vector3(flat.x, flat.y, flat.z))
+		var aside := flat + (spot - flat) * Vector3(0.5, 0.0, 0.5) + Vector3(0.05, 0.0, 0.05)
+		if case != "the figure stands":
+			actor.move_to(aside, 0.4)
+			check(actor.moving(), "%s: under way when the arch comes" % case)
+		app.navigator.stand_on_deck(arch)
+		await settle(2)
+		if case == "the walk is cut short":
+			actor.stop_moving()
+		elif case == "another walk takes its place":
+			actor.move_to(flat, 0.3)
+		await settle(2)
+		await await_until(func() -> bool: return not actor.moving(), 5.0, case)
+		await settle(3)
+		await await_until(func() -> bool: return not actor.moving(), 5.0, case)
+		var stone: float = app.walker.on_drawn_ground(actor.position, arch).y
+		check(absf(actor.position.y - stone) < 0.02, "The arch is drawn late, %s: the feet come onto the stone: %.2f under" % [case, stone - actor.position.y])
+	actor.snap(home)
 
 func take(from: String, to: String, arch: String, out: String) -> void:
 	var said := "%s to %s" % [from, to]

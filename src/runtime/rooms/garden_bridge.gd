@@ -23,7 +23,7 @@ const OUTLINE: Array[Vector2] = [Vector2(-0.88, 0.2), Vector2(-1.0, 0.45), Vecto
 	Vector2(1.0, 0.45), Vector2(0.88, 0.2)]
 const RUN := 22
 const FOOT := Vector2(0.78, 0.28)
-const STATION := 0.16
+const STATION := 0.17
 const SPRAYS := 900
 const END_SPRAYS := 22
 const FLOWERS := 46
@@ -32,6 +32,8 @@ const FLOWER_SIZE := Vector2(0.3, 0.27)
 const SPRAY_LIFT := 0.1
 const SHADE := "4a6636"
 const SUNLIT := "86a55c"
+const POT_IN := 0.34
+const POT_ASIDE := 1.4
 const GOLDEN := 0.618034
 const PLASTIC := 0.754878
 
@@ -46,6 +48,16 @@ class Growth extends RefCounted:
 		var across := (points[b] - points[a]).cross(points[c] - points[a])
 		var outward := normals[a] + normals[b] + normals[c]
 		indices.append_array(PackedInt32Array([a, c, b] if across.dot(outward) > 0.0 else [a, b, c]))
+
+	func take(other: Growth, metres: Vector3) -> void:
+		var first := points.size()
+		for k: int in other.points.size():
+			points.append(other.points[k] / metres)
+			normals.append((other.normals[k] * metres).normalized())
+		colours.append_array(other.colours)
+		places.append_array(other.places)
+		for index: int in other.indices:
+			indices.append(first + index)
 
 	func arrays() -> Array:
 		var data := Array()
@@ -100,7 +112,18 @@ static func build(deck: Node3D, drop: float = Grid.LEVEL_HEIGHT) -> void:
 		grow_body(body, line, half)
 		grow_foot(body, line, half)
 		grow_leaves(leaves, line, half)
+	landing_pots(deck, body, leaves)
 	plant(deck, body, leaves)
+
+static func landing_pots(deck: Node3D, body: Growth, leaves: Growth) -> void:
+	var clay := GardenCrossing.started()
+	var herbs := Growth.new()
+	var blooms := Growth.new()
+	for side: int in [-1, 1]:
+		GardenCrossing.pot(clay, herbs, blooms, Vector3(LANDING * UNIT - POT_IN, 0.0, POT_ASIDE * side), side + 1)
+	body.take(herbs, METRES)
+	leaves.take(blooms, METRES)
+	GardenCrossing.stand(deck, "Pots", clay, GardenCrossing.shape_of(METRES), GardenCrossing.CLAY, GardenCrossing.CLAY_TONE)
 
 static func edge_with_coping(deck: Node3D, path: Array[Vector3], edges: Array[Vector3]) -> void:
 	var tool := GardenCrossing.started()

@@ -13,6 +13,7 @@ func run() -> void:
 	arch()
 	flight()
 	curve()
+	pots()
 	joins()
 	print("Garden crossing smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -155,6 +156,28 @@ func flight() -> void:
 		check(triangles_of(holder) <= 3000, "A flight stays within its triangles: %d" % triangles_of(holder))
 		check(node.name == GardenCrossing.FLIGHT, "The flight is the way's stair")
 		holder.free()
+
+func pots() -> void:
+	var deck := BridgeModel.make(BridgeModel.GARDEN)
+	var points := points_of(deck, Bridge.METRES, ["Pots"])
+	for side: float in [-1.0, 1.0]:
+		var box := AABB()
+		for point: Vector3 in points:
+			if point.z * side > 0.0:
+				box = AABB(point, Vector3.ZERO) if box == AABB() else box.expand(point)
+		var near := minf(absf(box.position.z), absf(box.end.z))
+		var far := maxf(absf(box.position.z), absf(box.end.z))
+		check(box.size.y > 0.25 and box.size.y < 0.35 and absf(box.position.y) < 0.005, "A low pot stands on the landing: %s" % box)
+		check(near > GardenCrossing.ORDINARY * 0.5 + GardenCrossing.EDGE + 0.3, "It leaves the stair's opening and the turn before it free: %.2f from the middle" % near)
+		check(far < Bridge.WALK * Bridge.UNIT + 0.87 * Bridge.UNIT - 0.15, "and stands clear of the hedge: %.2f" % far)
+		var end := Bridge.LANDING * Bridge.UNIT
+		check(box.end.x < end - GardenCrossing.EDGE and box.position.x > end - 0.7, "before the rail at the landing's end: %.2f to %.2f" % [box.position.x, box.end.x])
+	check(points.size() > 0, "The landing has its pots")
+	var greens := 0
+	for point: Vector3 in points_of(deck, Bridge.METRES, ["Hedges"]):
+		greens += int(absf(absf(point.z) - Bridge.POT_ASIDE) < 0.2 and point.x > Bridge.LANDING * Bridge.UNIT - 0.55 and point.y > 0.3 and point.y < 0.4)
+	check(greens > 0, "and something grows in them")
+	deck.free()
 
 func curve() -> void:
 	var deck := BridgeModel.make(BridgeModel.GARDEN)

@@ -32,6 +32,10 @@ const HERBS := 14
 const HERB_SIZE := Vector2(0.16, 0.2)
 const BLOOMS := 4
 const BLOOM_SIZE := Vector2(0.12, 0.11)
+const POT: Array[Vector2] = [Vector2(0.115, 0.0), Vector2(0.16, 0.22), Vector2(0.18, 0.24), Vector2(0.18, 0.3)]
+const POT_SIDES := 8
+const POT_HERBS := 9
+const POT_BLOOMS := 5
 const METRES := "metres"
 const TOWARD := "toward"
 const FOOT := "foot"
@@ -373,3 +377,34 @@ static func flower_box(clay: SurfaceTool, body: Bridge.Growth, leaves: Bridge.Gr
 			Bridge.card(leaves, spot + normal * 0.09, normal, i * 2.4, BLOOM_SIZE, Bridge.BLOSSOM_AT[i % 2], Bridge.BLOSSOM, 0.0)
 		else:
 			Bridge.card(leaves, spot, normal, i * 1.7, HERB_SIZE, Bridge.SPRAY_AT[i % 4], Bridge.SPRAY, 0.5)
+
+static func pot(clay: SurfaceTool, body: Bridge.Growth, leaves: Bridge.Growth, foot: Vector3, lot: int) -> void:
+	var rings: Array[PackedVector3Array] = []
+	for shape: Vector2 in POT:
+		var ring := PackedVector3Array()
+		for k: int in POT_SIDES:
+			ring.append(foot + Vector3(shape.x, shape.y, 0.0).rotated(Vector3.UP, TAU * k / POT_SIDES))
+		rings.append(ring)
+	loft(clay, rings)
+	var brim := POT[-1]
+	var top := foot + Vector3.UP * brim.y
+	var first := body.points.size()
+	body.points.append(top + Vector3.UP * 0.07)
+	body.normals.append(Vector3.UP)
+	body.colours.append(Color(Bridge.SUNLIT))
+	for k: int in POT_SIDES:
+		var out := Vector3.RIGHT.rotated(Vector3.UP, TAU * k / POT_SIDES)
+		body.points.append(top + out * brim.x * 0.95 + Vector3.UP * SEATED)
+		body.normals.append((Vector3.UP + out).normalized())
+		body.colours.append(Color(Bridge.SHADE))
+	for k: int in POT_SIDES:
+		body.face(first, first + 1 + k, first + 1 + (k + 1) % POT_SIDES)
+	for i: int in POT_HERBS + POT_BLOOMS:
+		var reach := sqrt(fposmod((i + lot) * Bridge.PLASTIC, 1.0))
+		var out := Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + lot) * Bridge.GOLDEN)
+		var normal := (Vector3.UP * 0.8 + out * reach).normalized()
+		var spot := top + out * (brim.x * 0.8 * reach) + Vector3.UP * (0.07 * (1.0 - reach))
+		if i < POT_HERBS:
+			Bridge.card(leaves, spot, normal, i * 1.7, HERB_SIZE, Bridge.SPRAY_AT[i % 4], Bridge.SPRAY, 0.5)
+		else:
+			Bridge.card(leaves, spot + normal * 0.1, normal, i * 2.4, BLOOM_SIZE, Bridge.BLOSSOM_AT[i % 2], Bridge.BLOSSOM, 0.0)

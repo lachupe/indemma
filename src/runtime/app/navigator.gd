@@ -371,8 +371,8 @@ func stand_on_deck(id: String) -> void:
 	var actor: EntityView = ports.body.actor
 	var carrier: EntityView = actor.saddle.mount if actor.saddle.mount != null and is_instance_valid(actor.saddle.mount) else actor
 	if carrier.motion != null and carrier.motion.is_running():
-		if not carrier.motion.finished.is_connected(stand_on_own_deck):
-			carrier.motion.finished.connect(stand_on_own_deck, CONNECT_ONE_SHOT)
+		if not carrier.halted.is_connected(stand_on_own_deck):
+			carrier.halted.connect(stand_on_own_deck, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 		return
 	var goal: Vector3 = walker.on_drawn_ground(carrier.position, id)
 	if not is_equal_approx(goal.y, carrier.position.y):
