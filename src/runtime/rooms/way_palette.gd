@@ -1,5 +1,6 @@
 class_name WayPalette
 extends RefCounted
+const LapSpy_way_palette = preload("res://tools/lap_spy.gd")
 ## The one palette of the ways' wood, rope and stone (ARCH.15): a ladder, a rope or a flight of steps is the same colours whichever
 ## planner made the way (GroundWayBuilder over the ground between two rooms, RoomWaysBuilder inside a room). Muted; the region
 ## washes them in the material (WayMaterial), so the same place keeps the same look.

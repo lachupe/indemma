@@ -1,5 +1,6 @@
 class_name PathRecord
 extends RefCounted
+const LapSpy_path_record = preload("res://tools/lap_spy.gd")
 
 # One exit drawn as a trodden path instead of a line (docs/current/ground-and-ways.md, "Trodden paths"): what PathRules.find_all() found for an exit
 # end, kept on the layout (MapLayout.paths, path_of()). A pair with a way back has one course, and both exit ends point
@@ -73,16 +74,24 @@ var steep: bool = false
 var climb: Dictionary = {}
 
 func _to_string() -> String:
+	LapSpy_path_record.lap("path_record:76")
 	return "%s %s %s->%s cells %s pivot %s enter %s rise %.2f%s crossings %s" % [kind, dir, from, to, cells,
 		pivot if pivot != NO_PIVOT else "-", Grid.SIDES[enter_side] if enter_side >= 0 else "?", rise,
 		(" river" if river else "") + (" steep" if steep else ""), crossings]
 
 static func offset_on(layout: MapLayout, id: String, side: int, crossing: PathRecord.Crossing, width: float) -> float:
+	LapSpy_path_record.lap("path_record:81")
 	var centre: Vector2 = layout.centre_of(id)
+	LapSpy_path_record.lap("path_record:82")
 	var dims: Vector2 = layout.dims_of(id)
+	LapSpy_path_record.lap("path_record:83")
 	var across_ns: bool = side % 2 == 1
+	LapSpy_path_record.lap("path_record:84")
 	var along: float = (float(crossing.cell.x) + crossing.offset - centre.x) if across_ns \
 		else -(float(crossing.cell.y) + crossing.offset - centre.y)
+	LapSpy_path_record.lap("path_record:86")
 	var half: float = (dims.x if across_ns else dims.y) * Grid.SIZE * 0.5
+	LapSpy_path_record.lap("path_record:87")
 	var reach: float = maxf(half - width * 0.5 - CORNER_CLEAR, 0.0)
+	LapSpy_path_record.lap("path_record:88")
 	return clampf(along * Grid.SIZE, -reach, reach)

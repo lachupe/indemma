@@ -1,5 +1,6 @@
 class_name EntranceModels
 extends RefCounted
+const LapSpy_entrance_models = preload("res://tools/lap_spy.gd")
 
 # Which Meshy model draws the way into an instance (TODO FEAT.7), in place of PortalIcon's own shape: a ruined arch or a
 # ruined passageway where the place is a ruin, a broken castle's keep or wall for a keep, its tower for a tower, and a
@@ -23,15 +24,21 @@ const TALLEST: float = 8.0
 
 ## The look a piece was chosen for (its first), and the most it stands tall, in units.
 static func look_of_piece(piece: String) -> String:
+	LapSpy_entrance_models.lap("entrance_models:26")
 	var looks: Array = (NatureKit.entry_of(piece).get("entrance", {}) as Dictionary).get("looks", [])
+	LapSpy_entrance_models.lap("entrance_models:27")
 	return str(looks[0]) if not looks.is_empty() else ""
 
 static func tallest_of(piece: String) -> float:
+	LapSpy_entrance_models.lap("entrance_models:30")
 	return float((NatureKit.entry_of(piece).get("entrance", {}) as Dictionary).get("tallest", TALLEST))
 
 ## The way in a model of the space `record` stands at, {"room", "dir", "to"}: `way` where the caller gives it (the
 ## Portal its root stands at, LocalSpaceRoot.entry), else the space's main way (MapLayout.front_way()); {} with no map.
 static func way_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary) -> Dictionary:
+	LapSpy_entrance_models.lap("entrance_models:35")
 	if not way.is_empty() or catalogue == null:
+		LapSpy_entrance_models.lap("entrance_models:36")
 		return way
+	LapSpy_entrance_models.lap("entrance_models:37")
 	return catalogue.layout.front_way(StringName(str(record.get("id", ""))))

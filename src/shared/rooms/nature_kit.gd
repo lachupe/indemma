@@ -1,5 +1,6 @@
 class_name NatureKit
 extends RefCounted
+const LapSpy_nature_kit = preload("res://tools/lap_spy.gd")
 
 const ROOT: String = "res://assets/nature/%s/%s.glb"
 const RUSTIC: String = "res://assets/props/meshy-rustic/Rustic_Bush_%s.glb"
@@ -209,8 +210,11 @@ const ROCK_TONE_WEIGHTS: Dictionary = {
 const ROCK_TONE_DEFAULT: Dictionary = {"neutral": 2, "warm": 1, "cool": 1, "dark": 1}
 
 static func is_rock(piece: String, light: bool = GraphicsWords.light()) -> bool:
+	LapSpy_nature_kit.lap("nature_kit:212")
 	if bool(entry_of(piece, light).get("rock", false)):
+		LapSpy_nature_kit.lap("nature_kit:213")
 		return true
+	LapSpy_nature_kit.lap("nature_kit:214")
 	return piece.begins_with("rock") or piece.begins_with("outcrop") or piece.begins_with("grey_") \
 		or piece.begins_with("pebble") or piece.begins_with("cobble") or piece.begins_with("boulder") \
 		or piece in ["scree", "stones", "slab", "slab_grass", "menhir"]
@@ -218,16 +222,25 @@ static func is_rock(piece: String, light: bool = GraphicsWords.light()) -> bool:
 const PLANT_NAMES: Array[String] = ["bush", "brush", "fern", "flower", "grass", "hedge_", "mushrooms_", "plant", "reed", "scrub_", "shrubs", "tufts"]
 
 static func is_plant(piece: String, light: bool = GraphicsWords.light()) -> bool:
+	LapSpy_nature_kit.lap("nature_kit:221")
 	if bool(entry_of(piece, light).get("plant", false)):
+		LapSpy_nature_kit.lap("nature_kit:222")
 		return true
+	LapSpy_nature_kit.lap("nature_kit:223")
 	for name: String in PLANT_NAMES:
+		LapSpy_nature_kit.lap("nature_kit:224")
 		if piece.begins_with(name):
+			LapSpy_nature_kit.lap("nature_kit:225")
 			return true
+	LapSpy_nature_kit.lap("nature_kit:226")
 	return false
 
 static func pool(name: String) -> Array[String]:
+	LapSpy_nature_kit.lap("nature_kit:229")
 	var listed: Array[String] = []
+	LapSpy_nature_kit.lap("nature_kit:230")
 	listed.assign(ROCK_POOLS.get(name, []))
+	LapSpy_nature_kit.lap("nature_kit:231")
 	return present(listed)
 
 class Presence:
@@ -237,39 +250,69 @@ class Presence:
 static var _present := Presence.new()
 
 static func present(pieces: Array[String]) -> Array[String]:
+	LapSpy_nature_kit.lap("nature_kit:240")
 	var key: int = pieces.hash()
+	LapSpy_nature_kit.lap("nature_kit:241")
 	_present.mutex.lock()
+	LapSpy_nature_kit.lap("nature_kit:242")
 	var cached: Variant = _present.by_key.get(key)
+	LapSpy_nature_kit.lap("nature_kit:243")
 	_present.mutex.unlock()
+	LapSpy_nature_kit.lap("nature_kit:244")
 	if cached is Array:
+		LapSpy_nature_kit.lap("nature_kit:245")
 		return cached
+	LapSpy_nature_kit.lap("nature_kit:246")
 	var found: Array[String] = []
+	LapSpy_nature_kit.lap("nature_kit:247")
 	for piece: String in pieces:
+		LapSpy_nature_kit.lap("nature_kit:248")
 		var path: String = path_of(piece)
+		LapSpy_nature_kit.lap("nature_kit:249")
 		if not path.is_empty() and ResourceLoader.exists(path):
+			LapSpy_nature_kit.lap("nature_kit:250")
 			found.append(piece)
+	LapSpy_nature_kit.lap("nature_kit:251")
 	found.make_read_only()
+	LapSpy_nature_kit.lap("nature_kit:252")
 	_present.mutex.lock()
+	LapSpy_nature_kit.lap("nature_kit:253")
 	var kept: Array[String] = _present.by_key.get_or_add(key, found)
+	LapSpy_nature_kit.lap("nature_kit:254")
 	_present.mutex.unlock()
+	LapSpy_nature_kit.lap("nature_kit:255")
 	return kept
 
 static func pick(name: String, rng: RandomNumberGenerator, count: int) -> Array[String]:
+	LapSpy_nature_kit.lap("nature_kit:258")
 	var present: Array[String] = pool(name).duplicate()
+	LapSpy_nature_kit.lap("nature_kit:259")
 	var chosen: Array[String] = []
+	LapSpy_nature_kit.lap("nature_kit:260")
 	while chosen.size() < count and not present.is_empty():
+		LapSpy_nature_kit.lap("nature_kit:261")
 		chosen.append(present.pop_at(0 if chosen.is_empty() else rng.randi() % present.size()))
+	LapSpy_nature_kit.lap("nature_kit:262")
 	return chosen
 
 static func draw_tone(weights: Dictionary, rng: RandomNumberGenerator) -> String:
+	LapSpy_nature_kit.lap("nature_kit:265")
 	var total: float = 0.0
+	LapSpy_nature_kit.lap("nature_kit:266")
 	for weight: Variant in weights.values():
+		LapSpy_nature_kit.lap("nature_kit:267")
 		total += float(weight)
+	LapSpy_nature_kit.lap("nature_kit:268")
 	var roll: float = rng.randf() * total
+	LapSpy_nature_kit.lap("nature_kit:269")
 	for tone: String in weights:
+		LapSpy_nature_kit.lap("nature_kit:270")
 		roll -= float(weights[tone])
+		LapSpy_nature_kit.lap("nature_kit:271")
 		if roll < 0.0:
+			LapSpy_nature_kit.lap("nature_kit:272")
 			return tone
+	LapSpy_nature_kit.lap("nature_kit:273")
 	return str(weights.keys()[0])
 const FOOT_TUFTS: Array[String] = ["grass", "grass_large", "grass_leafs", "fern"]
 const HEDGE_SCRUB: Array[String] = ["scrub_low", "scrub_bramble", "scrub_mixed", "scrub_thorn"]
@@ -391,277 +434,462 @@ const TREE_TRIAL_PATH: String = "res://data/props/tree_trial.json"
 const TREE_TRIAL_ENV: String = "INDEMMA_TREE_TRIAL"
 
 static func trial_on() -> bool:
+	LapSpy_nature_kit.lap("nature_kit:394")
 	return OS.get_environment(TREE_TRIAL_ENV) != "0"
 
 static func tree_trial() -> Dictionary:
+	LapSpy_nature_kit.lap("nature_kit:397")
 	var read: Variant = JsonFile.fixed(TREE_TRIAL_PATH)
+	LapSpy_nature_kit.lap("nature_kit:398")
 	if not read is Dictionary:
+		LapSpy_nature_kit.lap("nature_kit:399")
 		return {}
+	LapSpy_nature_kit.lap("nature_kit:400")
 	var data: Dictionary = read
+	LapSpy_nature_kit.lap("nature_kit:401")
 	return data if trial_on() else {}
 
 static func trial_wood_names() -> PackedStringArray:
+	LapSpy_nature_kit.lap("nature_kit:404")
 	var read: Variant = JsonFile.fixed(TREE_TRIAL_PATH)
+	LapSpy_nature_kit.lap("nature_kit:405")
 	var names := PackedStringArray()
+	LapSpy_nature_kit.lap("nature_kit:406")
 	if not read is Dictionary:
+		LapSpy_nature_kit.lap("nature_kit:407")
 		return names
+	LapSpy_nature_kit.lap("nature_kit:408")
 	var data: Dictionary = read
+	LapSpy_nature_kit.lap("nature_kit:409")
 	names.append(str(data.get("wood", "Chetwood")).get_slice(",", 0))
+	LapSpy_nature_kit.lap("nature_kit:410")
 	for name: String in data.get("woods", {}):
+		LapSpy_nature_kit.lap("nature_kit:411")
 		names.append(name.capitalize())
+	LapSpy_nature_kit.lap("nature_kit:412")
 	return names
 
 static func trial_wood(room_id: String) -> Dictionary:
+	LapSpy_nature_kit.lap("nature_kit:415")
 	var trial: Dictionary = tree_trial()
+	LapSpy_nature_kit.lap("nature_kit:416")
 	if trial.is_empty():
+		LapSpy_nature_kit.lap("nature_kit:417")
 		return {}
+	LapSpy_nature_kit.lap("nature_kit:418")
 	if room_id in (trial.get("rooms", []) as Array):
+		LapSpy_nature_kit.lap("nature_kit:419")
 		return trial
+	LapSpy_nature_kit.lap("nature_kit:420")
 	for name: String in trial.get("woods", {}):
+		LapSpy_nature_kit.lap("nature_kit:421")
 		var wood: Dictionary = trial["woods"][name]
+		LapSpy_nature_kit.lap("nature_kit:422")
 		if (wood.get("rooms", {}) as Dictionary).has(room_id):
+			LapSpy_nature_kit.lap("nature_kit:423")
 			return wood
+	LapSpy_nature_kit.lap("nature_kit:424")
 	return trial.get("default", {})
 
 static func is_default_wood(wood: Dictionary) -> bool:
+	LapSpy_nature_kit.lap("nature_kit:427")
 	return not wood.is_empty() and not wood.has("rooms")
 
 static func trial_value(wood: Dictionary, key: String, otherwise: Variant) -> Variant:
+	LapSpy_nature_kit.lap("nature_kit:430")
 	if wood.has(key):
+		LapSpy_nature_kit.lap("nature_kit:431")
 		return wood[key]
+	LapSpy_nature_kit.lap("nature_kit:432")
 	return tree_trial().get(key, otherwise)
 
 static func trial_models(named: Variant) -> Array:
+	LapSpy_nature_kit.lap("nature_kit:435")
 	if not named is Array:
+		LapSpy_nature_kit.lap("nature_kit:436")
 		return []
+	LapSpy_nature_kit.lap("nature_kit:437")
 	var found: Array = []
+	LapSpy_nature_kit.lap("nature_kit:438")
 	for model: Variant in named as Array:
+		LapSpy_nature_kit.lap("nature_kit:439")
 		if has(str(model)):
+			LapSpy_nature_kit.lap("nature_kit:440")
 			found.append(str(model))
+	LapSpy_nature_kit.lap("nature_kit:441")
 	return found
 
 const LOOK_KEYS: Dictionary = {"dead": "deep_dead", "young": "young", "young_fir": "young_fir"}
 const SAPLING: String = "tree_young"
 const CLASSIC_LOOKS: Dictionary = {"tree_dead": "dead", "tree_young": "young", "fir_small": "young_fir"}
 static func trial_looks() -> Dictionary:
+	LapSpy_nature_kit.lap("nature_kit:447")
 	var trial: Dictionary = tree_trial()
+	LapSpy_nature_kit.lap("nature_kit:448")
 	if trial.is_empty():
+		LapSpy_nature_kit.lap("nature_kit:449")
 		return {}
+	LapSpy_nature_kit.lap("nature_kit:450")
 	var wood: Dictionary = trial.get("default", {})
+	LapSpy_nature_kit.lap("nature_kit:451")
 	var looks: Dictionary = {}
+	LapSpy_nature_kit.lap("nature_kit:452")
 	var trees: Variant = trial_value(wood, "trees", {})
+	LapSpy_nature_kit.lap("nature_kit:453")
 	for look: String in ["0", "1", "2", "3"]:
+		LapSpy_nature_kit.lap("nature_kit:454")
 		var found: Array = trial_models((trees as Dictionary).get(look, []) if trees is Dictionary else [])
+		LapSpy_nature_kit.lap("nature_kit:455")
 		if not found.is_empty():
+			LapSpy_nature_kit.lap("nature_kit:456")
 			looks[look] = found
+	LapSpy_nature_kit.lap("nature_kit:457")
 	for look: String in LOOK_KEYS:
+		LapSpy_nature_kit.lap("nature_kit:458")
 		var found: Array = trial_models(trial_value(wood, LOOK_KEYS[look], []))
+		LapSpy_nature_kit.lap("nature_kit:459")
 		if not found.is_empty():
+			LapSpy_nature_kit.lap("nature_kit:460")
 			looks[look] = found
+	LapSpy_nature_kit.lap("nature_kit:461")
 	return looks
 
 static func classic_look(piece: String) -> String:
+	LapSpy_nature_kit.lap("nature_kit:464")
 	if not (piece.begins_with("tree_") or piece.begins_with("fir_")):
+		LapSpy_nature_kit.lap("nature_kit:465")
 		return ""
+	LapSpy_nature_kit.lap("nature_kit:466")
 	if CLASSIC_LOOKS.has(piece):
+		LapSpy_nature_kit.lap("nature_kit:467")
 		return CLASSIC_LOOKS[piece]
+	LapSpy_nature_kit.lap("nature_kit:468")
 	if piece.begins_with("tree_pale"):
+		LapSpy_nature_kit.lap("nature_kit:469")
 		return "1"
+	LapSpy_nature_kit.lap("nature_kit:470")
 	if piece.begins_with("tree_ancient") or piece.begins_with("tree_mirk"):
+		LapSpy_nature_kit.lap("nature_kit:471")
 		return "3"
+	LapSpy_nature_kit.lap("nature_kit:472")
 	if piece.begins_with("fir_") or piece.begins_with("tree_conifer"): return "2"
+	LapSpy_nature_kit.lap("nature_kit:473")
 	return "0"
 
 static func trial_swap(looks: Dictionary, piece: String, pick: int) -> String:
+	LapSpy_nature_kit.lap("nature_kit:476")
 	var found: Array = TreeSpecies.look_of(looks, piece)
+	LapSpy_nature_kit.lap("nature_kit:477")
 	return piece if found.is_empty() else str(found[posmod(pick, found.size())])
 
 static func trial_swap_pool(looks: Dictionary, pool: Array[String]) -> Array[String]:
+	LapSpy_nature_kit.lap("nature_kit:480")
 	if looks.is_empty():
+		LapSpy_nature_kit.lap("nature_kit:481")
 		return pool
+	LapSpy_nature_kit.lap("nature_kit:482")
 	var swapped: Array[String] = []
+	LapSpy_nature_kit.lap("nature_kit:483")
 	for piece: String in pool:
+		LapSpy_nature_kit.lap("nature_kit:484")
 		var found: Array = TreeSpecies.look_of(looks, piece)
+		LapSpy_nature_kit.lap("nature_kit:485")
 		for each: Variant in (found if not found.is_empty() else [piece]):
+			LapSpy_nature_kit.lap("nature_kit:486")
 			if not str(each) in swapped:
+				LapSpy_nature_kit.lap("nature_kit:487")
 				swapped.append(str(each))
+	LapSpy_nature_kit.lap("nature_kit:488")
 	return swapped
 
 static func is_tree(piece: String, light: bool = GraphicsWords.light()) -> bool:
+	LapSpy_nature_kit.lap("nature_kit:491")
 	return piece.begins_with("tree_") or piece.begins_with("fir_") or is_kit_tree(piece, light)
 
 static func trial_mood(wood: Dictionary, room_id: String, read: String = "") -> String:
+	LapSpy_nature_kit.lap("nature_kit:494")
 	var rooms: Variant = wood.get("rooms", [])
+	LapSpy_nature_kit.lap("nature_kit:495")
 	if rooms is Dictionary:
+		LapSpy_nature_kit.lap("nature_kit:496")
 		return str((rooms as Dictionary).get(room_id, ""))
+	LapSpy_nature_kit.lap("nature_kit:497")
 	return read if is_default_wood(wood) and read in MOOD_NAMES else ""
 
 const MOOD_NAMES: Array[String] = ["dead", "gnarled", "ancient"]
 
 static func read_mood(name: String, description: String) -> String:
+	LapSpy_nature_kit.lap("nature_kit:502")
 	var text: String = RoomWords.normalize(name + ". " + description.replace("\n", " ")).replace("old forest road", "the road")
+	LapSpy_nature_kit.lap("nature_kit:503")
 	var rules: Array[RegEx] = [WordLists.rx("nature_kit.MOOD_DEAD"), WordLists.rx("nature_kit.MOOD_GNARLED"), WordLists.rx("nature_kit.MOOD_ANCIENT")]
+	LapSpy_nature_kit.lap("nature_kit:504")
 	for i: int in range(rules.size()):
+		LapSpy_nature_kit.lap("nature_kit:505")
 		if rules[i].search(text) != null:
+			LapSpy_nature_kit.lap("nature_kit:506")
 			return MOOD_NAMES[i]
+	LapSpy_nature_kit.lap("nature_kit:507")
 	return ""
 
 static func room_mood(catalogue: MapCatalogue, room_id: String) -> String:
+	LapSpy_nature_kit.lap("nature_kit:510")
 	if not is_default_wood(trial_wood(room_id)):
+		LapSpy_nature_kit.lap("nature_kit:511")
 		return ""
+	LapSpy_nature_kit.lap("nature_kit:512")
 	return read_mood(catalogue.room_table.name_of(room_id), catalogue.room_table.field(room_id, "description"))
 
 static func trial_leant(wood: Dictionary, room_id: String, base: Array, read: String = "", species: String = "") -> Array:
+	LapSpy_nature_kit.lap("nature_kit:515")
 	var leant: Array = trial_models(([species] if not species.is_empty() else []) + ((trial_value(wood, "moods", {}) as Dictionary).get(trial_mood(wood, room_id, read), []) as Array))
+	LapSpy_nature_kit.lap("nature_kit:516")
 	if leant.is_empty() or base.is_empty():
+		LapSpy_nature_kit.lap("nature_kit:517")
 		return base
+	LapSpy_nature_kit.lap("nature_kit:518")
 	var mixed: Array = []
+	LapSpy_nature_kit.lap("nature_kit:519")
 	for i: int in range(maxi(1, int(trial_value(wood, "lean", 3)))):
+		LapSpy_nature_kit.lap("nature_kit:520")
 		mixed.append_array(leant)
+	LapSpy_nature_kit.lap("nature_kit:521")
 	mixed.append_array(base)
+	LapSpy_nature_kit.lap("nature_kit:522")
 	return mixed
 
 static func trial_trees(room_id: String, variant: int, own: Array, read: String = "", region: String = "", species: String = "") -> Array:
+	LapSpy_nature_kit.lap("nature_kit:525")
 	var wood: Dictionary = trial_wood(room_id)
+	LapSpy_nature_kit.lap("nature_kit:526")
 	if wood.is_empty():
+		LapSpy_nature_kit.lap("nature_kit:527")
 		return own
+	LapSpy_nature_kit.lap("nature_kit:528")
 	var found: Array = trial_models(TreeSpecies.look_trees(wood, region, variant))
+	LapSpy_nature_kit.lap("nature_kit:529")
 	return trial_leant(wood, room_id, found, read, species) if not found.is_empty() else own
 
 static func trial_deep(room_id: String, read: String = "", region: String = "", species: String = "") -> Dictionary:
+	LapSpy_nature_kit.lap("nature_kit:532")
 	var wood: Dictionary = trial_wood(room_id)
+	LapSpy_nature_kit.lap("nature_kit:533")
 	if wood.is_empty():
+		LapSpy_nature_kit.lap("nature_kit:534")
 		return {}
+	LapSpy_nature_kit.lap("nature_kit:535")
 	var found: Array = trial_models(TreeSpecies.region_value(wood, region, "deep", trial_value(wood, "deep", [])))
+	LapSpy_nature_kit.lap("nature_kit:536")
 	if found.is_empty():
+		LapSpy_nature_kit.lap("nature_kit:537")
 		return {}
+	LapSpy_nature_kit.lap("nature_kit:538")
 	return {"trees": trial_leant(wood, room_id, found, read, species), "dead": trial_models(trial_value(wood, "deep_dead", [])),
 		"share": clampf(float(trial_value(wood, "deep_share", 1.0)), 0.05, 1.0),
 		"dead_share": float(trial_value(wood, "mood_dead", 0.5)) if trial_mood(wood, room_id, read) == "dead" else -1.0}
 
 static func trial_spec(kind: String, spec: Dictionary, room_id: String) -> Dictionary:
+	LapSpy_nature_kit.lap("nature_kit:543")
 	if kind != "tree":
+		LapSpy_nature_kit.lap("nature_kit:544")
 		return spec
+	LapSpy_nature_kit.lap("nature_kit:545")
 	var wood: Dictionary = trial_wood(room_id)
+	LapSpy_nature_kit.lap("nature_kit:546")
 	var models: Array = trial_models(trial_value(wood, "prop", [])) if not wood.is_empty() else []
+	LapSpy_nature_kit.lap("nature_kit:547")
 	models = models if not models.is_empty() else (trial_looks().get("0", []) as Array)
+	LapSpy_nature_kit.lap("nature_kit:548")
 	if models.is_empty() or (spec.get("pieces", []) as Array).is_empty():
+		LapSpy_nature_kit.lap("nature_kit:549")
 		return spec
+	LapSpy_nature_kit.lap("nature_kit:550")
 	var result: Dictionary = spec.duplicate(true)
+	LapSpy_nature_kit.lap("nature_kit:551")
 	var piece: Dictionary = result["pieces"][0]
+	LapSpy_nature_kit.lap("nature_kit:552")
 	piece["piece"] = str(models[0])
+	LapSpy_nature_kit.lap("nature_kit:553")
 	piece["any"] = models
+	LapSpy_nature_kit.lap("nature_kit:554")
 	piece["widest"] = float(trial_value(wood, "prop_widest", 5.0))
+	LapSpy_nature_kit.lap("nature_kit:555")
 	return result
 
 static func trial_height(kind: String) -> float:
+	LapSpy_nature_kit.lap("nature_kit:558")
 	if not is_kit_tree(kind):
+		LapSpy_nature_kit.lap("nature_kit:559")
 		return 1.0
+	LapSpy_nature_kit.lap("nature_kit:560")
 	return float((tree_trial().get("heights", {}) as Dictionary).get(kind, 1.0))
 
 static func trial_tall(room_id: String, read: String = "") -> float:
+	LapSpy_nature_kit.lap("nature_kit:563")
 	var wood: Dictionary = trial_wood(room_id)
+	LapSpy_nature_kit.lap("nature_kit:564")
 	if wood.is_empty():
+		LapSpy_nature_kit.lap("nature_kit:565")
 		return 1.0
+	LapSpy_nature_kit.lap("nature_kit:566")
 	return float((trial_value(wood, "mood_heights", {}) as Dictionary).get(trial_mood(wood, room_id, read), 1.0)) * float(wood.get("height", 1.0))
 
 static func trial_crown(room_id: String, tree_scale: float = 1.0) -> float:
+	LapSpy_nature_kit.lap("nature_kit:569")
 	var wood: Dictionary = trial_wood(room_id)
+	LapSpy_nature_kit.lap("nature_kit:570")
 	if wood.is_empty():
+		LapSpy_nature_kit.lap("nature_kit:571")
 		return 1.0
+	LapSpy_nature_kit.lap("nature_kit:572")
 	if wood.has("crown_share") or not wood.get("crown_shares") is Dictionary:
+		LapSpy_nature_kit.lap("nature_kit:573")
 		return clampf(float(wood.get("crown_share", 1.0)), 0.1, 1.0)
+	LapSpy_nature_kit.lap("nature_kit:574")
 	return clampf(crown_between(wood["crown_shares"], tree_scale), 0.1, 1.0)
 
 static func trial_crown_least(room_id: String) -> float:
+	LapSpy_nature_kit.lap("nature_kit:577")
 	var wood: Dictionary = trial_wood(room_id)
+	LapSpy_nature_kit.lap("nature_kit:578")
 	return clampf(float(wood.get("crown_least", 1.0)), 0.1, 1.0) if not wood.is_empty() else 1.0
 
 static func crown_between(shares: Dictionary, tree_scale: float) -> float:
+	LapSpy_nature_kit.lap("nature_kit:581")
 	var points: Array[Vector2] = []
+	LapSpy_nature_kit.lap("nature_kit:582")
 	for key: Variant in shares:
+		LapSpy_nature_kit.lap("nature_kit:583")
 		points.append(Vector2(float(str(key)), float(shares[key])))
+	LapSpy_nature_kit.lap("nature_kit:584")
 	if points.is_empty():
+		LapSpy_nature_kit.lap("nature_kit:585")
 		return 1.0
+	LapSpy_nature_kit.lap("nature_kit:586")
 	points.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	LapSpy_nature_kit.lap("nature_kit:587")
 	if tree_scale <= points[0].x:
+		LapSpy_nature_kit.lap("nature_kit:588")
 		return points[0].y
+	LapSpy_nature_kit.lap("nature_kit:589")
 	for i: int in range(1, points.size()):
+		LapSpy_nature_kit.lap("nature_kit:590")
 		if tree_scale <= points[i].x:
+			LapSpy_nature_kit.lap("nature_kit:591")
 			return lerpf(points[i - 1].y, points[i].y, (tree_scale - points[i - 1].x) / maxf(points[i].x - points[i - 1].x, 0.0001))
+	LapSpy_nature_kit.lap("nature_kit:592")
 	return points[-1].y
 
 static func is_kit_tree(piece: String, light: bool = GraphicsWords.light()) -> bool:
+	LapSpy_nature_kit.lap("nature_kit:595")
 	return not PIECES.has(piece) and bool(entry_of(piece, light).get("tree", false))
 
 const HOLDER: StringName = &"held_entries"
 
 static func entry_of(piece: String, light: bool = GraphicsWords.light()) -> Dictionary:
+	LapSpy_nature_kit.lap("nature_kit:600")
 	var loop: MainLoop = Engine.get_main_loop()
+	LapSpy_nature_kit.lap("nature_kit:601")
 	var sides: Array = loop.call(HOLDER) if loop != null and loop.has_method(HOLDER) else []
+	LapSpy_nature_kit.lap("nature_kit:602")
 	if sides.is_empty():
+		LapSpy_nature_kit.lap("nature_kit:603")
 		return entry_read(piece, light)
+	LapSpy_nature_kit.lap("nature_kit:604")
 	var held: Dictionary = sides[1 if light else 0]
+	LapSpy_nature_kit.lap("nature_kit:605")
 	if not held.has(piece):
+		LapSpy_nature_kit.lap("nature_kit:606")
 		held[piece] = entry_read(piece, light)
+	LapSpy_nature_kit.lap("nature_kit:607")
 	return held[piece]
 
 static func entry_read(piece: String, light: bool) -> Dictionary:
+	LapSpy_nature_kit.lap("nature_kit:610")
 	var model: Dictionary = ModelSet.entry_in(piece, light)
+	LapSpy_nature_kit.lap("nature_kit:611")
 	return model if not model.is_empty() else PIECES[piece] if PIECES.has(piece) else ImportedPieces.row(piece)
 
 static func way_pieces(kind: String, material: String) -> Array[String]:
+	LapSpy_nature_kit.lap("nature_kit:614")
 	var found: Array[String] = []
+	LapSpy_nature_kit.lap("nature_kit:615")
 	var ways: Dictionary = ImportedPieces.column("way")
+	LapSpy_nature_kit.lap("nature_kit:616")
 	for piece: String in ways:
+		LapSpy_nature_kit.lap("nature_kit:617")
 		var way: Dictionary = ways[piece] if ways[piece] is Dictionary else {}
+		LapSpy_nature_kit.lap("nature_kit:618")
 		if way_serves(way, kind, material) and ResourceLoader.exists(path_of(piece)):
+			LapSpy_nature_kit.lap("nature_kit:619")
 			found.append(piece)
+	LapSpy_nature_kit.lap("nature_kit:620")
 	found.sort()
+	LapSpy_nature_kit.lap("nature_kit:621")
 	return found
 
 static func way_serves(way: Dictionary, kind: String, material: String) -> bool:
+	LapSpy_nature_kit.lap("nature_kit:624")
 	return str(way.get("kind", "")) == kind and material in (way.get("materials", []) as Array)
 
 static func available() -> bool:
+	LapSpy_nature_kit.lap("nature_kit:627")
 	return ResourceLoader.exists(path_of("tree_broadleaf"))
 
 static func path_of(piece: String, light: bool = GraphicsWords.light()) -> String:
+	LapSpy_nature_kit.lap("nature_kit:630")
 	var entry: Dictionary = entry_of(piece, light)
+	LapSpy_nature_kit.lap("nature_kit:631")
 	if entry.is_empty():
+		LapSpy_nature_kit.lap("nature_kit:632")
 		return ""
+	LapSpy_nature_kit.lap("nature_kit:633")
 	if entry.has("path"):
+		LapSpy_nature_kit.lap("nature_kit:634")
 		return str(entry["path"])
+	LapSpy_nature_kit.lap("nature_kit:635")
 	return ROOT % [entry["pack"], entry["file"]]
 
 static func has(piece: String) -> bool:
+	LapSpy_nature_kit.lap("nature_kit:638")
 	return not entry_of(piece).is_empty()
 
 static func height_of(piece: String, light: bool = GraphicsWords.light()) -> float:
+	LapSpy_nature_kit.lap("nature_kit:641")
 	return float(entry_of(piece, light).get("height", 1.0))
 
 static func width_of(piece: String, light: bool = GraphicsWords.light()) -> float:
+	LapSpy_nature_kit.lap("nature_kit:644")
 	return float(entry_of(piece, light).get("width", 1.0))
 
 static func depth_of(piece: String, light: bool = GraphicsWords.light()) -> float:
+	LapSpy_nature_kit.lap("nature_kit:647")
 	var entry: Dictionary = entry_of(piece, light)
+	LapSpy_nature_kit.lap("nature_kit:648")
 	return float(entry.get("depth", entry.get("width", 1.0)))
 
 static func radius_of(piece: String, light: bool = GraphicsWords.light()) -> float:
+	LapSpy_nature_kit.lap("nature_kit:651")
 	return float(entry_of(piece, light).get("width", 1.0)) * 0.5
 
 static func base_of(piece: String, light: bool = GraphicsWords.light()) -> float:
+	LapSpy_nature_kit.lap("nature_kit:654")
 	return float(entry_of(piece, light).get("base", 0.0))
 
 static func drawn_height(piece: String, light: bool = GraphicsWords.light()) -> float:
+	LapSpy_nature_kit.lap("nature_kit:657")
 	return float(entry_of(piece, light).get("drawn", 0.0))
 
 static func ordinary_reed(tall: float, light: bool = GraphicsWords.light()) -> String:
+	LapSpy_nature_kit.lap("nature_kit:660")
 	return TALL_REED if tall >= (drawn_height(SHORT_REED, light) + drawn_height(TALL_REED, light)) * 0.5 else SHORT_REED
 
 static func rooted(piece: String, point: Vector3, scale_y: float, light: bool = GraphicsWords.light()) -> Vector3:
+	LapSpy_nature_kit.lap("nature_kit:663")
 	return point + Vector3.DOWN * (base_of(piece, light) * scale_y) if is_plant(piece, light) else point
 
 static func scale_for(piece: String, height: float, light: bool = GraphicsWords.light()) -> float:
+	LapSpy_nature_kit.lap("nature_kit:666")
 	var native: float = height_of(piece, light)
+	LapSpy_nature_kit.lap("nature_kit:667")
 	return height / native if native > 0.0 else 1.0

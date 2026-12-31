@@ -1,5 +1,6 @@
 class_name RoomLamps
 extends RefCounted
+const LapSpy_room_lamps = preload("res://tools/lap_spy.gd")
 
 # The light a room's own words say is lit there (TODO Y.5, second step): a torch, a fire, a campfire, a lamp, a
 # glowing fungus, lava. tools/readings_light.py writes it from the room readings' quoted light sources as the
@@ -52,28 +53,47 @@ const PROP_LIGHTS: Dictionary = {"torch": "wall_torches", "wall_lantern": "wall_
 ## The lamp a room hangs from its overlay entry `patch`: the one its words name (`lamp`), else the one its hand props
 ## give (from_props()), else null. The one reader of a room's lamp source (MapRoomView, the lamps' smoke).
 static func source(patch: Dictionary) -> Variant:
+	LapSpy_room_lamps.lap("room_lamps:55")
 	var named: Variant = patch.get("lamp")
+	LapSpy_room_lamps.lap("room_lamps:56")
 	if named != null:
+		LapSpy_room_lamps.lap("room_lamps:57")
 		return named
+	LapSpy_room_lamps.lap("room_lamps:58")
 	var lit: Dictionary = from_props(patch.get("hand"))
+	LapSpy_room_lamps.lap("room_lamps:59")
 	return lit if not lit.is_empty() else null
 
 ## The lamp a room's hand props give it, {} when none of them is a light: `hand` is the overlay's `hand` list. Torches
 ## and other wall lights give `wall_torches`, which wins over a campfire.
 static func from_props(hand: Variant) -> Dictionary:
+	LapSpy_room_lamps.lap("room_lamps:64")
 	if not hand is Array:
+		LapSpy_room_lamps.lap("room_lamps:65")
 		return {}
+	LapSpy_room_lamps.lap("room_lamps:66")
 	var lit: Dictionary = {}
+	LapSpy_room_lamps.lap("room_lamps:67")
 	for line: Variant in hand:
+		LapSpy_room_lamps.lap("room_lamps:68")
 		if not line is Dictionary or PropLooks.unlit(str((line as Dictionary).get("state", ""))):
+			LapSpy_room_lamps.lap("room_lamps:69")
 			continue
+		LapSpy_room_lamps.lap("room_lamps:70")
 		var prop: String = str((line as Dictionary).get("prop", ""))
+		LapSpy_room_lamps.lap("room_lamps:71")
 		var kind: String = str(PROP_LIGHTS.get(prop.get_slice(":", 0), ""))
+		LapSpy_room_lamps.lap("room_lamps:72")
 		if kind.is_empty() or (not lit.is_empty() and kind != "wall_torches"):
+			LapSpy_room_lamps.lap("room_lamps:73")
 			continue
+		LapSpy_room_lamps.lap("room_lamps:74")
 		lit = {"kind": kind, "origin": "hand", "evidence": "the light of its own %s (a hand prop)" % prop}
+		LapSpy_room_lamps.lap("room_lamps:75")
 		if kind == "wall_torches":
+			LapSpy_room_lamps.lap("room_lamps:76")
 			break
+	LapSpy_room_lamps.lap("room_lamps:77")
 	return lit
 
 ## Where a `from` puts the lamp, on the floor's square (x east, z south): a side, a corner, overhead or low.
@@ -92,6 +112,7 @@ const CLEARANCE: float = 0.25
 
 ## Whether `value` is a lamp the overlay may hold (OverlaySchema's "lamp", whose kinds are KINDS').
 static func valid(value: Variant) -> bool:
+	LapSpy_room_lamps.lap("room_lamps:95")
 	return OverlaySchema.valid_value("lamp", value)
 
 ## The lamp a room under `sky` hangs for its overlay `lamp` (or {} for none; a lamp written `dark`, a DARK room's, too),
@@ -99,32 +120,55 @@ static func valid(value: Variant) -> bool:
 ## {energy, color, position, range, attenuation}. `position` is over the room's middle at floor level 0; the caller
 ## lifts it by the ground there.
 static func settings(sky: String, lamp: Variant, roofed: Dictionary, roofed_height: float, roofed_range: float) -> Dictionary:
+	LapSpy_room_lamps.lap("room_lamps:102")
 	var own: bool = not roofed.is_empty() and float(roofed.get("energy", 0.0)) > 0.0
+	LapSpy_room_lamps.lap("room_lamps:103")
 	if not valid(lamp):
+		LapSpy_room_lamps.lap("room_lamps:104")
 		if not own:
+			LapSpy_room_lamps.lap("room_lamps:105")
 			return {}
+		LapSpy_room_lamps.lap("room_lamps:106")
 		return {"energy": float(roofed["energy"]), "color": roofed["color"], "position": Vector3(0, roofed_height, 0),
 			"range": roofed_range, "attenuation": 1.6}
+	LapSpy_room_lamps.lap("room_lamps:108")
 	var kind: Dictionary = KINDS[str(lamp["kind"])]
+	LapSpy_room_lamps.lap("room_lamps:109")
 	var colour: Color = Color.html(str(lamp["tint"])) if (lamp as Dictionary).has("tint") else kind["color"]
+	LapSpy_room_lamps.lap("room_lamps:110")
 	if own:
+		LapSpy_room_lamps.lap("room_lamps:111")
 		return {"energy": maxf(float(roofed["energy"]), float(kind["energy"])),
 			"color": (roofed["color"] as Color).lerp(colour, ROOFED_BLEND),
 			"position": Vector3(0, roofed_height, 0), "range": roofed_range, "attenuation": 1.6}
+	LapSpy_room_lamps.lap("room_lamps:114")
 	var where: String = str(lamp.get("from", ""))
+	LapSpy_room_lamps.lap("room_lamps:115")
 	var across: Vector2 = (FROM.get(where, Vector2.ZERO) as Vector2) * float(kind["inset"])
+	LapSpy_room_lamps.lap("room_lamps:116")
 	var height: float = float(kind["height"])
+	LapSpy_room_lamps.lap("room_lamps:117")
 	if where == "above":
+		LapSpy_room_lamps.lap("room_lamps:118")
 		height = ABOVE_HEIGHT
 	elif where == "below":
+		LapSpy_room_lamps.lap("room_lamps:120")
 		height = BELOW_HEIGHT
+	LapSpy_room_lamps.lap("room_lamps:121")
 	var energy: float = float(kind["energy"])
+	LapSpy_room_lamps.lap("room_lamps:122")
 	var range_: float = float(kind["range"])
+	LapSpy_room_lamps.lap("room_lamps:123")
 	if sky == BakedRooms.UNDERGROUND:
+		LapSpy_room_lamps.lap("room_lamps:124")
 		energy *= UNDER_ROCK_ENERGY
+	LapSpy_room_lamps.lap("room_lamps:125")
 	var at := Vector3(across.x, height, across.y)
+	LapSpy_room_lamps.lap("room_lamps:126")
 	if not bool(kind.get("past_neighbours", false)):
+		LapSpy_room_lamps.lap("room_lamps:127")
 		range_ = minf(range_, reach(at))
+	LapSpy_room_lamps.lap("room_lamps:128")
 	return {"energy": energy, "color": colour, "position": at, "range": range_,
 		"attenuation": float(kind["attenuation"]), "whole_place": bool(kind.get("whole_place", false)),
 		"night_only": bool(lamp.get("night", false))}
@@ -132,16 +176,25 @@ static func settings(sky: String, lamp: Variant, roofed: Dictionary, roofed_heig
 ## Marks a room's lamp for MapLighting.apply_lamps(): its full strength (`energy`), and whether it is lit wherever the character is
 ## in the place (`whole_place`, a floor that lights a shaft) or fades with distance as every other room lamp.
 static func mark(lamp: Light3D, settings: Dictionary) -> void:
+	LapSpy_room_lamps.lap("room_lamps:135")
 	lamp.set_meta("energy", float(settings["energy"]))
+	LapSpy_room_lamps.lap("room_lamps:136")
 	if bool(settings.get("whole_place", false)):
+		LapSpy_room_lamps.lap("room_lamps:137")
 		lamp.set_meta("whole_place", true)
+	LapSpy_room_lamps.lap("room_lamps:138")
 	if bool(settings.get("night_only", false)):
+		LapSpy_room_lamps.lap("room_lamps:139")
 		lamp.set_meta("night_only", true)
 
 ## How far a lamp at `at` (room-local, over a floor at 0) may reach and still stop short of the four diagonal
 ## neighbours' floors, the nearest corner of which is Grid.SIZE / 2 from the middle on both axes.
 static func reach(at: Vector3) -> float:
+	LapSpy_room_lamps.lap("room_lamps:144")
 	var half: float = Grid.SIZE * 0.5
+	LapSpy_room_lamps.lap("room_lamps:145")
 	var dx: float = maxf(half - absf(at.x), 0.0)
+	LapSpy_room_lamps.lap("room_lamps:146")
 	var dz: float = maxf(half - absf(at.z), 0.0)
+	LapSpy_room_lamps.lap("room_lamps:147")
 	return maxf(sqrt(dx * dx + dz * dz + at.y * at.y) - CLEARANCE, 0.5)

@@ -1,5 +1,6 @@
 class_name RoomRects
 extends RefCounted
+const LapSpy_room_rects = preload("res://tools/lap_spy.gd")
 
 # What a hand or a miniature made of the rooms as rectangles, as one state object (ARCH.16): the size, centre and
 # scale a room is drawn at and where the rooms of the realised miniatures stand in their own layout. MapLayout holds one
@@ -27,8 +28,13 @@ var authored: Dictionary[String, Dictionary] = {}
 
 ## What apply_spaces() starts from: no size, centre or scale, nothing realised.
 func reset() -> void:
+	LapSpy_room_rects.lap("room_rects:30")
 	sizes.clear()
+	LapSpy_room_rects.lap("room_rects:31")
 	centres.clear()
+	LapSpy_room_rects.lap("room_rects:32")
 	scales.clear()
+	LapSpy_room_rects.lap("room_rects:33")
 	realised.clear()
+	LapSpy_room_rects.lap("room_rects:34")
 	authored.clear()

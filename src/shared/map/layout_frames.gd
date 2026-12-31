@@ -1,5 +1,6 @@
 class_name LayoutFrames
 extends RefCounted
+const LapSpy_layout_frames = preload("res://tools/lap_spy.gd")
 
 # The spaces applied and the frames they make, as one state object (ARCH.16): every space by id, the space each room
 # belongs to, each space's rooms by cell, how each frame is placed in the world, what is drawn in each frame and entered from
@@ -39,11 +40,19 @@ var levels_rooms: int = -1
 ## What apply_spaces() starts from: no space, group, frame, chain or crossing from a room. (`incoming` and `levels` are
 ## made again by the count of rooms they were read from.)
 func reset() -> void:
+	LapSpy_layout_frames.lap("layout_frames:42")
 	spaces.clear()
+	LapSpy_layout_frames.lap("layout_frames:43")
 	groups.clear()
+	LapSpy_layout_frames.lap("layout_frames:44")
 	group_of.clear()
+	LapSpy_layout_frames.lap("layout_frames:45")
 	frame_of.clear()
+	LapSpy_layout_frames.lap("layout_frames:46")
 	cells.clear()
+	LapSpy_layout_frames.lap("layout_frames:47")
 	chain.clear()
+	LapSpy_layout_frames.lap("layout_frames:48")
 	children.clear()
+	LapSpy_layout_frames.lap("layout_frames:49")
 	fronts_from.clear()

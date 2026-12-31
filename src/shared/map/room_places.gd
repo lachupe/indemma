@@ -1,5 +1,6 @@
 class_name RoomPlaces
 extends RefCounted
+const LapSpy_room_places = preload("res://tools/lap_spy.gd")
 
 # Where the layout put the rooms that stand off their MMapper cell, as one state object (ARCH.16): the cell each member of a
 # space stands in, every room a hand or a rule moved and why, the hand's positions and what became of them. MapLayout
@@ -34,11 +35,19 @@ var misplaced_rooms: int = -1
 var held: Dictionary[String, bool] = {}
 
 func reset(positions: Dictionary) -> void:
+	LapSpy_room_places.lap("room_places:37")
 	local.clear()
+	LapSpy_room_places.lap("room_places:38")
 	held.clear()
+	LapSpy_room_places.lap("room_places:39")
 	moved.clear()
+	LapSpy_room_places.lap("room_places:40")
 	stacked.clear()
+	LapSpy_room_places.lap("room_places:41")
 	stale.clear()
+	LapSpy_room_places.lap("room_places:42")
 	base_moved.clear()
+	LapSpy_room_places.lap("room_places:43")
 	hand = positions
+	LapSpy_room_places.lap("room_places:44")
 	version += 1
