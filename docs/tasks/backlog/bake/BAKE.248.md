@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance tickets"
 verification: {"measurement": "the next full bake: step 5 against 501.7 s and 1,295 processor seconds of bake1231b, every verify step green, no undeclared read or write"}
 topic_plan: "self"
 fast_check: "tests/test_beside.py and the tests of the touched bake modules"
 deep_check: "next normal bake (no trial, the user)"
+implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
+stage: "handed-over"
+branch: "perf/248-land-beside-1231@d980f76e40"
+worktree: "mume3d-under-body"
+stage_note: "Built, reviewed (Opus, ACCEPT WITH FIXES, all fixed), landing gate passed on d980f76e40. Wakes steps 5, 5h, 7, 7c, 7p, 7s. After the next bake: step 5 against 501.7 s, the log line 'beside the step: land_keep.surface' for its peak memory. Review and notes: <storage>/topics/land-step-1231/"
+assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-under-body", "branch": "perf/248-land-beside-1231@d980f76e40", "started": "2026-12-31T23:10:06Z"}
 ---
 
 # BAKE.248 — Land step (5): the side answers and the coarse bodies beside other work, kept states saved in the background, the room constraints built once
