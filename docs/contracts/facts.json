@@ -13470,6 +13470,27 @@
    "state": "open"
   },
   {
+   "id": "shell.worked",
+   "sees": "which cave shell rooms are of worked stone: their hollow is their whole rectangle less half a unit a side, with straight upright walls, true corners and a level floor and roof, whatever the rooms beside them are; an opening with a frame or a leaf in it is as wide and as high as its window through the whole wall, which stands 0.3 deeper into the room from the jamb to 0.6 past it; a way with nothing in it keeps its width; none unless the pilot's finish names the room worked",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/worked.py:keeps_size",
+   "record": "cave_shell.bin: the points of the parts floor, walls, walls_high and ceiling",
+   "readers": [
+    "bake/cave_shell/field.py",
+    "bake/cave_shell/mesh.py",
+    "bake/cave_shell/brows.py",
+    "bake/cave_shell/checks.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_worked_rooms.py"
+   ],
+   "drawn_check": "tests/test_worked_rooms.py test_a_room_keeps_its_size_with_upright_walls_a_level_floor_and_true_corners",
+   "ticket": "FEAT.932",
+   "state": "open"
+  },
+  {
    "id": "shell.granite",
    "sees": "how the granite picture is drawn: its source picture's light and dark kept at reduced contrast, its colour taken out, laid on a dark neutral grey near #5a5b5e, and repeated 2 x 2 in its slice with height and normals so its grain is half as large; its row states colour, repeats and contrast as the ground rows do",
    "stage": "tools",

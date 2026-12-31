@@ -71,7 +71,7 @@ def big_of(name, desc):
 def folk_of(name, area):
     """Who a room was dug for: "troll" where its area or its name names trolls, else ""."""
     return "troll" if TROLL_WORDS.search(area or "") or TROLL_WORDS.search(name or "") else ""
-FINISHES = ("natural", "rough", "finished")
+FINISHES = ("natural", "rough", "finished", "worked")
 CAVE_TERRAINS = vocab.terrain("indoor")
 STEP = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 TOUCH = 1e-3

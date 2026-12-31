@@ -16,7 +16,7 @@ from bake.cave_shell import mouths as open_mouths
 from bake.cave_shell.distinct import distinct
 from bake.cave_shell.space import dark_over
 from bake.shared.noise import value_noise
-from bake.cave_shell import trunk_hollow
+from bake.cave_shell import trunk_hollow, worked
 
 BAND_ROWS = 7
 SINK = 0.7          # the wall's foot below the floor
@@ -230,14 +230,19 @@ def crowned(f, px, py, fl, ce, way=None):
     """The ceiling brought down to the crown of each framed opening (fields.crowns()), rising away from it at CROWN_SLOPE; at a brow
     (brow_cuts()) the room in front of it (outside its passage, `way`) keeps its own ceiling. Without `way` no brow is read (unparted())."""
     found, ce = [] if way is None else brow_cuts(f), np.array(ce, float)
+    dressed = getattr(f, "dressed_heads", {})
     room = brows.roofed_by(found, way, fields.in_blocks(lambda x, y: own_cell(f, x, y), px, py)) if any(cut.crown for cut in found) else None
     for (x0, y0, x1, y1), height in getattr(f, "crowns", []):
         past = np.maximum(fields.outline_rect(px, py, x0, y0, x1, y1), 0.0)
         wide = max(x1 - x0, y1 - y0) / 2.0
         off = np.abs(px - (x0 + x1) / 2.0) if x1 - x0 > y1 - y0 else np.abs(py - (y0 + y1) / 2.0)
         round_ = min(wide * CROWN_ROUND, height - fields.CROWN_LEAST * 0.85) * round_arch(np.minimum(off / wide, 1.0))
-        for cut in found:
+        if dressed.get((x0, y0, x1, y1)):
+            round_ = 0.0
+        for k, cut in enumerate(found):
             if cut.crown == ((x0, y0, x1, y1), height):
+                if (x0, y0, x1, y1) in dressed:
+                    past = np.where(way == k, 0.0, past)
                 past = np.where((way < 0) & (room == cut.room), np.inf, past)
         ce = np.minimum(ce, fl + height - round_ + past * fields.CROWN_SLOPE)
     return ce
@@ -249,7 +254,7 @@ def rounded(f, px, py, fl, ce, way):
     ce = np.array(ce, float)
     for k, cut in enumerate(brow_cuts(f)):
         mine = (way == k) & ((cut.other < 0) | (cut.seen(px, py)[0] >= 0.0))
-        if cut.crown is None or not mine.any():
+        if cut.crown is None or getattr(f, "dressed_heads", {}).get(cut.crown[0]) or not mine.any():
             continue
         _d, along = cut.seen(px[mine], py[mine])
         walls = np.abs(along) - np.minimum(f.distance(px[mine], py[mine], False), 0.0)
@@ -268,12 +273,15 @@ def blended(f, px, py, way=None):
     floors, ceilings = f.kept("heights", lambda: fields.columns([(r.floor, r.floor + room_height(f.place, r)) for r in f.members], 2))
 
     parted = f.kept("parted", lambda: parted_floors(f))
+    follows = f.kept("follows", lambda: worked.followed(f.place, f.members)) if f.worked else None
 
     def read(x, y):
         out = f.apart(x, y)
         w = 1.0 / (out * out + 1.0) ** 2
         if parted is not None:
             w = np.where(parted[own_cell(f, x, y)].T, 0.0, w)
+        if follows is not None:
+            w = np.where(follows[own_cell(f, x, y)].T, w, 0.0)
         total = fields.running(w)
         return np.stack([fields.running(w * floors) / total, fields.running(w * ceilings) / total])
 
@@ -290,7 +298,25 @@ def blended(f, px, py, way=None):
 
         over, own, apart = fields.in_blocks(own_roof, *brows.across(brow_cuts(f), px, py, way), way)
         ce = np.where(apart > 0.0, fl + np.maximum(over, np.minimum(ce - fl, own)), ce)
+    if f.worked:
+        ce = level_roofs(f, px, py, fl, ce)
     return fl, np.minimum(ce, roof_limit(f, px, py))
+
+
+def level_roofs(f, px, py, fl, ce):
+    """The ceiling `ce` with that of each room of worked stone (worked.py) as high over the floor all through it as the room is tall, easing
+    to its neighbours' through the wall between them."""
+    tall = f.kept("worked_tall", lambda: fields.columns([(room_height(f.place, r),) for r in f.members], 1))[0][:, 0]
+    keeps = f.kept("worked_rows", lambda: np.array([worked.is_worked(r) for r in f.members]))
+
+    def read(x, y, fl, ce):
+        off = worked.past(f.shapes.worked, x, y)
+        cx, cy, hx, hy = fields.columns([(*r.centre, *r.half) for r in f.worked], 4)
+        nearest = np.argmin(np.maximum(np.abs(x - cx) - hx, np.abs(y - cy) - hy), axis=0)
+        share = worked.straight(off / 2.0)
+        return ce + (fl + tall[keeps][nearest] - ce) * share
+
+    return fields.in_blocks(read, px, py, fl, ce)
 
 
 def shut_ceilings(f):
@@ -569,6 +595,8 @@ def floor_field(f, X, Y, CF, seed):
     roll = (value_noise(X / 3.7 + seed, Y / 3.7) * 0.34 + value_noise(X / 11.0, Y / 11.0 + seed) * 0.5
             + value_noise(X / 1.7 - seed, Y / 1.7 + 3.3) * FLOOR_GRAIN) * soft
     foot = np.clip(1.0 - np.maximum(-CF, 0.0) / FOOT_WIDTH, 0.0, 1.0) ** 2 * (FOOT_RISE * soft + 0.08)
+    if f.worked:
+        foot = foot * (1.0 - worked.eased(f.worked_off(X, Y)))
     out = np.ones(X.shape)     # the mounds rise over MOUND_IN past the rooms' sides: cut off at a side they stood up as a cliff (FIX.796)
     for r in f.members:
         (cx, cy), (hx, hy) = r.centre, r.half
@@ -945,15 +973,16 @@ def at_openings(px, py, nx, ny, throats):
     return out
 
 
-def arch_push(px, py, h, fl, tall, half, seed):
+def arch_push(px, py, h, fl, tall, half, seed, free=1.0):
     """How far an opening's wall stands in at height `h`: a round crown over its upper part (`half` the way to its middle), and a ragged edge
-    that never narrows the way under WALK_HALF and WALK_TOP."""
+    that never narrows the way under WALK_HALF and WALK_TOP. `free` 0: the wall of a room of worked stone, none of the two."""
     half = np.minimum(half, LEAN_SCAN)
     high = np.minimum(tall * ARCH_SPRING, half * 1.4)
     up = np.clip((h - fl - (tall - high)) / np.maximum(high, 0.1), 0.0, 1.0)
     crown = half * ARCH_SHARE * round_arch(up)
     rough = 0.6 * value_noise(px / 1.3 + py / 1.7 + seed, h / 1.1 + 3.7) + 0.4 * value_noise(px / 0.6 - py / 0.5, h / 0.5 + seed)
     ragged = RAGGED * np.clip(rough * 1.5 - 0.3, 0.0, 1.0)
+    crown, ragged = crown * free, ragged * free
     clear = np.where(h - fl < WALK_TOP, np.maximum(half - WALK_HALF, 0.0), half * ARCH_SHARE)
     return np.minimum(crown + ragged, clear)
 
@@ -1846,19 +1875,20 @@ class WallLine(NamedTuple):
     room: np.ndarray
     low: np.ndarray
     high: np.ndarray
+    free: np.ndarray
 
 
 def wall_row(f, line, seed, h):
     """The points of the wall along `line` at the heights `h`, leaned and roughened."""
     px, py, nx, ny, fl, tall = line[:6]
     t = np.clip((h - fl + SINK) / np.maximum(tall + SINK, 0.1), 0.0, 1.0)
-    lean = leaning(t, tall, line.natural)
+    lean = leaning(t, tall, line.natural) * line.free
     bump = (value_noise(px / 2.9 + h * 0.21 + seed, py / 2.9 - h * 0.17) - 0.5) * 1.6 \
         + (value_noise(px / 1.1 + 5.3, py / 1.1 + h * 0.6) - 0.5) * 0.5
     push = (lean + line.rough * (bump + shelf(px, py, h) * SHELF_DEPTH) * (0.4 + 0.6 * np.sin(np.pi * t)) - line.notch * water_lines(h - fl)) * line.kept
     up = np.clip((t - TUNNEL_SPRING) / (1.0 - TUNNEL_SPRING), 0.0, 1.0)
     push = drawn_in(push, line.half * TUNNEL_CURVE * round_arch(up), line.tunnel * line.kept)
-    push = drawn_in(push, arch_push(px, py, h, fl, tall, line.room / LEAN_SHARE, seed), line.arch)
+    push = drawn_in(push, arch_push(px, py, h, fl, tall, line.room / LEAN_SHARE, seed, line.free), line.arch)
     push = push + isles.upper(f, px, py, h - fl) * line.kept * openings.calm(isles.of(f), px, py)
     push = np.minimum(np.minimum(push, line.room), line.clear)
     push = off_built_push(f, px, py, nx, ny, push)
@@ -1874,7 +1904,8 @@ def wall_line(f, px, py, nx, ny, fl, tall, throats, bounds, room=np.inf):
     tunnel, half, _bowl = f.tunnelled(px, py)
     arch = at_openings(px, py, nx, ny, throats) * arched
     return WallLine(px, py, nx, ny, fl, tall, natural, fine / fields.FINISHES["natural"].fine, notch, half, tunnel, arch,
-                    arched * (1.0 - at_necks(f, px, py)), clear, evened(px, py, np.minimum(lean_room(f, px, py, nx, ny), room)), *bounds)
+                    arched * (1.0 - at_necks(f, px, py)), clear, evened(px, py, np.minimum(lean_room(f, px, py, nx, ny), room)), *bounds,
+                    1.0 - worked.straight(f.worked_off(px, py)) if f.worked else np.ones(np.shape(px)))
 
 
 def unparted_line(f, px, py, nx, ny):
@@ -2342,6 +2373,8 @@ def plan_of(f):
         CX, CY = np.meshgrid(cx, cy)
         CF = f(CX, CY)
         pts, tri, cell, rings = outline.cells(cx, cy, CF)
+        if f.worked:
+            pts, tri, cell, rings = worked.cornered(f, pts, tri, cell, rings, cx, cy)
         return CX, CY, CF, *finer(f, pts, tri, cell, rings, [f.soften(pts[ids]) for ids in rings]), len(pts)
 
     return f.kept("plan", make)
@@ -2409,7 +2442,8 @@ def build(f, seed=SEED):
     outside = open_rooms(f)
     if outside:
         parts["hill"] = seen_from(outside, clear_of_decks(f, hill(f, CX, CY, CF, (roof, wall, high, end, end_high), loops, heads, seed)))
-    return shaded(opened_mouths(f, parts, seed))
+    parts = shaded(opened_mouths(f, parts, seed))
+    return worked.creased(f, parts) if f.worked else parts
 
 
 FINE_NEAR, FINE_EDGE, FINE_PASSES = 1.2, 0.4, 3

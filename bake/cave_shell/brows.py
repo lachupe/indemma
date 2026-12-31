@@ -10,10 +10,12 @@ from typing import NamedTuple
 import numpy as np
 
 from bake.cave_shell import field as fields
-from bake.cave_shell import outline, rooms
+from bake.cave_shell import outline, rooms, worked
 
 SCAN = 0.05
+ON_LINE = 1e-9
 WELL_BELOW = fields.LINTEL_IN
+WORKED_BELOW = 0.05
 
 
 class Cut(NamedTuple):
@@ -47,7 +49,7 @@ class Laid(NamedTuple):
 
 
 def cuts(f, tall):
-    """[Cut] of the storey, `tall` its rooms' heights: each open level way's mouth whose passage is more than WELL_BELOW lower than the room
+    """[Cut] of the storey, `tall` its rooms' heights: each open level way's mouth whose passage is more than WELL_BELOW (WORKED_BELOW in worked stone) lower than the room
     and which stands on the field's plan with its crossing. A framed one's mouth is its band's face, a bare one's where the room's own hollow
     begins or the neck behind it (open_between()); a hidden way (Place.secrets) has none, nor has a mouth no rock closes on both sides. Where
     a kept way up or down cuts the rock beside it open (field.collars()), that second hollow between the two rooms is a mouth too (beside()),
@@ -69,7 +71,7 @@ def cuts(f, tall):
             continue
         cut = Cut(i, j, step, x, y, mouth(f, r, step, x, y, window, j), 0.0, 0.0, crown)
         low = min(([] if crown is None else [crown[1]]) + ([] if j < 0 else [tall[j]]))
-        if tall[i] - low <= WELL_BELOW:
+        if tall[i] - low <= (WORKED_BELOW if worked.is_worked(r) else WELL_BELOW):
             continue
         if not on_grid(f, cut):
             continue
@@ -98,7 +100,7 @@ def mouth(f, r, step, x, y, window, j):
     """How far into room `r` a way's passage reaches from its crossing."""
     if window is not None:
         band = max(float(window.get("depth") or 0.0) / 2.0, fields.RIB_HALF)
-        return band if j >= 0 else 2.0 * band
+        return band if j >= 0 or worked.keeps_size(r) else 2.0 * band
     d = np.arange(0.0, r.half[0] if step[0] else r.half[1], SCAN)
     px, py = x - step[0] * d, y - step[1] * d
     ring, *shape = f.shape(r)
@@ -109,9 +111,13 @@ def mouth(f, r, step, x, y, window, j):
 
 def solid_at(f, px, py):
     """The field at plan points as the plan mesh draws it (mesh.plan_of(), outline.drawn()), its hidden ways uncut, as the tiles have it. The
-    mouths are read off the rock that is built: a sliver too thin for the plan's grid parts no mouth in two."""
+    mouths are read off the rock that is built: a sliver too thin for the plan's grid parts no mouth in two. In the walls of worked stone the
+    mesh has the field's own corners (worked.cornered()), so there the field itself is read."""
     xs, ys = f.grid()
-    return outline.drawn(lambda x, y: f.distance(x, y, False), (xs[0], ys[0]), fields.GRID, px, py)
+    drawn = outline.drawn(lambda x, y: f.distance(x, y, False), (xs[0], ys[0]), fields.GRID, px, py)
+    if not any(worked.is_worked(r) for r in f.members):
+        return drawn
+    return np.where(np.abs(f.worked_off(px, py)) <= fields.RIB_HALF + SCAN, f.distance(px, py, False), drawn)
 
 
 def hollows(f, cut, reach):
@@ -248,10 +254,17 @@ def edges_of(tri):
 
 
 def crossed(a, b, p, q):
-    """Which of the edges `p` to `q` [(x, y)] the straight line from `a` to `b` meets between its ends, an edge's own ends counted in."""
+    """Which of the edges `p` to `q` [(x, y)] the straight line from `a` to `b` meets between its ends, an edge's own ends counted in. One that lies
+    on the line itself is met only where the two overlap."""
     def side(u, v, w):
         return (v[..., 0] - u[..., 0]) * (w[..., 1] - u[..., 1]) - (v[..., 1] - u[..., 1]) * (w[..., 0] - u[..., 0])
-    return (side(a, b, p) * side(a, b, q) <= 0.0) & (side(p, q, a) * side(p, q, b) <= 0.0)
+    way = np.asarray(b, float) - a
+    size = max(float(way @ way), 1e-18)
+    along_p, along_q = (p - a) @ way / size, (q - a) @ way / size
+    off_p, off_q = side(a, b, p), side(a, b, q)
+    beyond = (np.maximum(along_p, along_q) < 0.0) | (np.minimum(along_p, along_q) > 1.0)
+    on_line = np.maximum(np.abs(off_p), np.abs(off_q)) <= ON_LINE * size
+    return (off_p * off_q <= 0.0) & (side(p, q, a) * side(p, q, b) <= 0.0) & ~(on_line & beyond)
 
 
 def hollow_at(at, pts, rim):
