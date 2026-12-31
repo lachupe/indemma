@@ -7,9 +7,7 @@ const WING: float = 1.0
 static func in_floor(view: Node3D, point: Vector3) -> float:
 	if view == null or not view.has_meta(StairRun.IN_FLOOR):
 		return NAN
-	var local: Vector3 = view.global_transform.affine_inverse() * point
-	var y: float = StairRun.height_at(view.get_meta(StairRun.IN_FLOOR), Vector2(local.x, local.z))
-	return NAN if is_nan(y) else view.global_position.y + y
+	return StairRun.in_floor(view.get_meta(StairRun.IN_FLOOR), view.global_transform, point)
 
 static func stand(view: MapRoomView, side: int) -> void:
 	if not "up" in view.vertical_exits:

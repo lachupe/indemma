@@ -7,6 +7,11 @@
 			"position": {"at": [208.0, -85.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [186.0, -114.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
+		"mm:101339": {
+			"wall_kits_by_side": {"north": "bree_stone_blind"},
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"perfectly round\". Undo: drop masonry and this note. FIX.2246: the side shared with the gravel passage beyond is this hall's own built stone too. Undo: drop wall_kits_by_side."
+		},
 		"mm:101450": {
 			"local": {"at": [182.0, -135.0, -3.0], "evidence": "MAPEDIT.514 (the user, 2026-11-07, at The Entrance to the Cave 101468: \"this rooms are ALSO part of the instance\"): The End of the Tunnel (101450), a room of the cave behind the Catacombs (14 rooms, 101450-101468, whose one way out is the Entrance's north to The Catacombs by the Broken Door 17504), in the instance on the Catacombs' storey -3, its MMapper layout kept and shifted so that the Entrance stands right south of 17504. Undo: drop this line (spec hand-20261107-barrows) (the user, 2026-11-07 (mapedit batch 1107 B, MAPEDIT.335-344)) (tools/place_by_hand.py, hand-20261107-barrows)", "origin": "hand", "space": "space:the-catacombs", "was": [182.0, -136.0, -3.0]}
 		},
@@ -45,6 +50,14 @@
 		},
 		"mm:101467": {
 			"local": {"at": [184.0, -135.0, -3.0], "evidence": "MAPEDIT.514 (the user, 2026-11-07, at The Entrance to the Cave 101468: \"this rooms are ALSO part of the instance\"): The Cavetunnel (101467), a room of the cave behind the Catacombs (14 rooms, 101450-101468, whose one way out is the Entrance's north to The Catacombs by the Broken Door 17504), in the instance on the Catacombs' storey -3, its MMapper layout kept and shifted so that the Entrance stands right south of 17504. Undo: drop this line (spec hand-20261107-barrows) (the user, 2026-11-07 (mapedit batch 1107 B, MAPEDIT.335-344)) (tools/place_by_hand.py, hand-20261107-barrows)", "origin": "hand", "space": "space:the-catacombs", "was": [184.0, -136.0, -3.0]}
+		},
+		"mm:103074": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"this cozy hole\". Undo: drop masonry and this note."
+		},
+		"mm:103075": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"this master chamber\". Undo: drop masonry and this note."
 		},
 		"mm:103153": {
 			"local": {"at": [509.0, -65.875, 0.0], "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"); the user, 2026-12-25, asked \"Beorn's hall: real size, 24 x 24 m (my recommendation), or one map cell?\": \"Real size\": the veranda south of the hall as wide as the hall, 4 m deep, the south edge of the hall's 24 x 24 m ground Undo: drop this line (the user, 2026-12-25 (Beorn's hall at real size; MAPEDIT.1020, MAPEDIT.1021)) (tools/place_by_hand.py, beorn-real-size)", "origin": "hand", "space": "space:beorns-hall", "was": [509.0, -67.0, 0.0]},
@@ -157,6 +170,10 @@
 		"mm:112361": {
 			"position": {"at": [571.0, -81.75, 0.0], "evidence": "arrow census A059 (2026-10-10): 112361 squashed into the north half of 106239's cell [571, -82, 0] (as 7515/7516 share (398,-62)) [arrow:A059, squash; removes 2 arrows (107314 south->112361, 112361 north->107314); undo: take the lines tagged arrow:A059 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [571.0, -82.0, 1.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "arrow census A059 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
+		},
+		"mm:113262": {
+			"wall_kits_by_side": {"west": "dwarven_cavern"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): no words of its own; this side keeps the rough rock of its other walls beside the cave. Undo: drop this line."
 		},
 		"mm:113304": {
 			"local": {"at": [-10.0, -111.0, -1.0], "evidence": "FIX.2249: the chamber stands under 113305; its words: \"the stairs disappear beyond sight above\" and \"this chamber is only a small space within the Halls of Doom\". Undo: drop this line (FIX.2249, the user's rule on up and down rooms, 2026-12-29) (tools/place_by_hand.py, stairs-fix.2249)", "origin": "hand", "space": "space:antti-s-summer-cottage-near-warrens", "was": [-12.0, -110.0, -1.0]},
@@ -410,6 +427,11 @@
 		},
 		"mm:119855": {
 			"wall_kit": "old_stone_blind"
+		},
+		"mm:119960": {
+			"masonry": "worked",
+			"wall_kit": "bree_stone_blind",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"well-kept corridor\". Undo: drop masonry, wall_kit and this note."
 		},
 		"mm:119962": {
 			"local": {"at": [114.0, -98.5, 0.0], "evidence": "FIX.2249: \"This room is easily double the size of all the other rooms combined\": three rooms of one cell, so six cells. Undo: drop this line (FIX.2249, the user's rule on up and down rooms, 2026-12-29) (tools/place_by_hand.py, stairs-fix.2249)", "origin": "hand", "space": "space:entranceway-home", "was": [114.0, -99.0, 0.0]},
@@ -1267,6 +1289,10 @@
 			"position": {"at": [383.25, -73.0, 0.0], "evidence": "MAPEDIT.153 (\"The two eastern rooms (1e and 1s 1e) should be squeezed in\"): Gravelly River Bank 6974 squeezed to half a cell between the river 6762 and the cliff 6975 (\"a cliff that slopes very steeply up to the east\"). Undo: drop this line (tools/place_by_hand/mapedit150_158.json) (the user, 2026-10-26) (tools/place_by_hand.py, mapedit150-158)", "origin": "hand", "was": [383.0, -73.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.153 (\"The two eastern rooms (1e and 1s 1e) should be squeezed in\"); the size its position's evidence gives (tools/place_by_hand.py, mapedit150-158)", "origin": "hand"}
 		},
+		"mume:10106885": {
+			"wall_kit": "finish_smooth_rock",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): dressed smooth stone; the words: \"The walls are smooth and unblemished\". Undo: drop this line."
+		},
 		"mume:10109843": {
 			"local": {"at": [296.0, -200.25, -2.0], "evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): Riverbluff Walk one storey down and south of 13289 (a diagonal), south half of its cell (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [296.0, -198.0, -2.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.540/541 (the user at 13282; the size its position's evidence gives (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "in": "local", "origin": "hand"}
@@ -1625,6 +1651,10 @@
 		"mume:10433154": {
 			"local": {"at": [357.0, -22.5, -2.0], "evidence": "MAPEDIT.1215 (the user, 2026-11-25, at Confluence of Tunnels 109785: \"also, move close to its parent\"): half a cell south, so that Confluence of Tunnels 109785 meets it, still east of 109795. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [364.0, -10.0, -2.0]}
 		},
+		"mume:10437956": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"inside the Great Smials\". Undo: drop masonry and this note."
+		},
 		"mume:10442520": {
 			"elevation": 2.3,
 			"local": {"at": [109.0, -204.0, -1.0], "evidence": "from ways reading C037 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C037 (mume:12415759 east mume:1474402), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Put Bend in the Sloping Passage a cell west of Sloping Passage and half a storey under it: Pandora (315.5,-61.5,-102) to (313,-75,-99); its south way to Steep Bend in the Sloping Passage and its west door to End of the Twisting Tunnel then carry the distance; or move Sloping Passage with End of the Sloping Passage the other way, to about (316.5,-61.5,-101). [from (112.5, -190.5) at -9.2 to (109, -204) at -2.3, units over the main floor; Pandora's line: pandora:mume2015:16275]", "origin": "reading", "space": "space:moria", "was": [112.5, -190.5, -2.0]},
@@ -1817,6 +1847,10 @@
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"This astonishing stone hall features marble floors and stunning ornamentation\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note. The hand entry of 2026-10-08 in readings.json (the colossus) stands."
 		},
+		"mume:10659385": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"The carvings of battle on the walls stare at you malevolently, sending a shiver straight down to your bones\". Undo: drop masonry and this note."
+		},
 		"mume:1066162": {
 			"elevation": 9.2,
 			"local": {"at": [447.0, -93.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9309), its words: \"The entire hall vaults up to a cunningly crafted dome that seems to draw smoke away from any fires that may be lit here.\". today x 446.5 y -93.5 1x1 storey 0 floor 0; after x 446.5 y -93.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [447.0, -93.0, 0.0]}
@@ -1953,6 +1987,10 @@
 		"mume:10753754": {
 			"position": {"at": [389.0, -73.75, 0.0], "evidence": "MAPEDIT.154: Edge of the Moors 7032 squeezed to the north half of its cell to make room for the shelf 7505 below its edge; its ways north (7031) and down (7045) still meet. Undo: drop this line (tools/place_by_hand/mapedit150_158.json) (the user, 2026-10-26) (tools/place_by_hand.py, mapedit150-158)", "origin": "hand", "was": [389.0, -74.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.154; the size its position's evidence gives (tools/place_by_hand.py, mapedit150-158)", "origin": "hand"}
+		},
+		"mume:10755525": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"arrow loops facing into the passage\". Undo: drop masonry and this note."
 		},
 		"mume:10765055": {
 			"local": {"at": [230.0, -50.75, 0.0], "evidence": "MAPEDIT.28 (\"117950 is a tower, some small, decayed tower and it should be squeezed into 117943\"): North of a Decaying Tower keeps the north half of its cell, the tower stands in the south half; undo: remove this line and the house:map:117943 entry from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again (the user, 2026-10-11, MAPEDIT.28: \"117950 is a tower, some small, decayed tower and it should be squeezed into 117943. rooms from 117803 to 117935 should be a miniature. 117815 and its adjacent rooms, up to 117818 should be just moved where they belong on the map, without the arrow. Then everything should fit.\"; reading C, the camp, chosen by the user) (tools/place_by_hand.py, mapedit28-decaying-tower)", "origin": "hand", "space": "space:camp-in-the-rolling-hills", "was": [230.0, -51.0, 0.0]},
@@ -2137,6 +2175,11 @@
 			"local": {"at": [390.0, -28.0, -2.0], "evidence": "8037 Entrance to the Last Homely Home 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -28.0, -2.0]},
 			"place": {"exit:up": {"at": [-3.0, 4.3], "facing": 180.0, "size": [2.4, 5.6]}},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.786 (the user, 2026-11-14, at the Entrance to the Last Homely Home 8037; the size its position's evidence gives (tools/place_by_hand.py, hand-20261115-rivendell)", "in": "local", "origin": "hand"}
+		},
+		"mume:10944620": {
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"wall_kits_by_side": {"east": "elven_living_wood"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): earth walls, roots on the far side; the words: \"The roots and tendrils have shaped the room\". Undo: drop materials, wall_kits_by_side and this note."
 		},
 		"mume:10944733": {
 			"local": {"at": [347.0, -192.0, -1.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Cavern (MMapper 60201): west of the opening", "origin": "hand", "space": "space:dunland"}
@@ -3221,6 +3264,11 @@
 			"local": {"at": [25.0, -43.0, -1.0], "evidence": "MAPEDIT.176 (the user, 2026-10-31, at Top of a Spiral Staircase 48: \"this room and room below are connected by a staircase. move this room and all of the room adjoint to this i guess layer 1n\"; review round 1: \"Keep the slight slope going down as on the left screen. Just move the room north, as you did and then slowly drop the elevation going east, as before.\"): 48 and the spur joined to it (97311, 97310, 97309) moved one cell north and keep their storey -1 of the halls (the first apply raised them to storey 0, which took the slope away), so Top of a Spiral Staircase 48 stands where Base of a Spiral Staircase 18059 (23,-42,-1) is and the spur keeps its order east of 48 (97309 south of 97310). Round 2 (the user: \"what is the exit E E E S and then to the west? Is this some jump to somewhere? If so, why?\"): 97309 is stretched over two cells (25,-44 and 25,-43), so its west way to Dum Khazdul 50 (24,-44) meets 50 along its side and north to 97310 still meets, a plain step, not a jump line. MAPEDIT.798 (the user, 2026-11-17, acceptance: \"almost but not quite, room 18058 must be moved 1n and the rooms may take their normal size\"; pack-1119, 2026-11-19): 97309 one cell again (25,-43): Dum Khazdul 50 now stands at (24,-43) (spec hand-20261115-dwarven-stair), so its way west meets 50 across the side and north to 97310 (25,-42) still meets, and the cell south of it is free for the Marble Staircase 18058. Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [25.0, -44.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.176 (the user, 2026-10-31, at Top of a Spiral Staircase 48; the size its position's evidence gives (tools/place_by_hand.py, hand-20261031-blue-mountains)", "in": "local", "origin": "hand"}
 		},
+		"mume:1191740": {
+			"wall_kits_by_side": {"west": "fornost_blind"},
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"In a Prison Cell\". Undo: drop masonry and this note. FIX.2246: a cell is a \"chamber\": its side shared with the cellar is its own built stone. Undo: drop wall_kits_by_side."
+		},
 		"mume:11920629": {
 			"local": {"at": [21.0, -76.0, 0.0], "evidence": "FIX.59: the Laboratory, west of Armazac's Entrance (1761), one cell east into the empty 21,-76, so the way west no longer jumps a cell (the user, 2026-10-03) (tools/place_by_hand.py, grey-havens)", "origin": "hand", "space": "space:the-grey-havens", "was": [20.0, -76.0, 0.0]}
 		},
@@ -3401,6 +3449,10 @@
 		},
 		"mume:12097134": {
 			"local": {"at": [382.0, -119.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [381.0, -122.0, -1.0]}
+		},
+		"mume:12097834": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"This is the Tooks' pantry\". Undo: drop masonry and this note."
 		},
 		"mume:12102146": {
 			"wall_kit": "bree_board"
@@ -3819,6 +3871,12 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"},
 			"vegetation": 0.0
 		},
+		"mume:12459654": {
+			"masonry": "worked",
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"cold earth cellar dug into the ground\"; the north side is rock: \"The northern wall is of solid rock\". Undo: drop masonry, materials, wall_kits_by_side and this note.",
+			"wall_kits_by_side": {"north": "dwarven_cavern"}
+		},
 		"mume:12464393": {
 			"local": {"at": [209.0, -189.0, 0.0], "evidence": "MAPEDIT.421 (the user, 2026-11-07: \"actually squeeze this room into the western one. And then move all room west of here one east. I mean move the 1ws and following that also 2w 3s and also ww nn e. Move like this western block one east. This will close the gaps in the city internal and the jump between rooms next to the north gate\"): the western block of the city one cell east (the column x=208 and 209 from the Docks to the Northwest Corner), the Mail Office (11566) squeezed into the cell of the Small Square (11565); the Old Tower Street's two rooms at the block's north end share a cell Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [208.0, -189.0, 0.0]}
 		},
@@ -3863,6 +3921,10 @@
 			"elevation": 2.3,
 			"local": {"at": [93.0, -191.5, 0.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (93, -191.5) at -9.2 to (93, -191.5) at +2.3, units over the main floor; Pandora's line: pandora:mume2015:19517]", "origin": "reading", "space": "space:moria", "was": [93.0, -191.5, -2.0]},
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:12521435": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"You are in an antechamber\". Undo: drop masonry and this note."
 		},
 		"mume:12524632": {
 			"elevation": 1.0,
@@ -4292,6 +4354,10 @@
 		"mume:1290001": {
 			"local": {"at": [18.0, -40.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Dum Khazdul 97368 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); stretched west to 3 x 1 cells so the grown grand hall (97328 north) and Kizdin-Zirak 97369 (moved west with it) still meet it: \"a small stretch of apartments, in a passage between two large caverns\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [21.0, -41.0, -1.0]},
 			"size": {"cells": [3.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
+		},
+		"mume:12900111": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a large kitchen\". Undo: drop masonry and this note."
 		},
 		"mume:12902546": {
 			"position": {"at": [455.0, -53.0, 0.0], "evidence": "MAPEDIT.1119 (the user, 2026-11-20 at 8470: \"move this room 1 more south\"; 2026-10-19: \"has to be exactly one west of 8469\"): A Sparkling Spring one south of its old cell, exactly one west of Above a Waterfall 8469 (456,-53), which moved one west of 8467 the same day. Before: MAPEDIT.74 at 456,-52. Undo: drop this line (the user, 2026-10-25 (MAPEDIT.74: \"It's okay, but it seems there is more space to the north now\")) (tools/place_by_hand.py, mapedit74-waterfall)", "origin": "hand", "was": [454.0, -53.0, 0.0]}
@@ -4946,6 +5012,10 @@
 			"local": {"at": [462.5, -124.0, -1.0], "evidence": "FEAT.776 dilapidated-hut layout (Barracks, 105774): moved so its ways still meet. today x 462.5 y -124.5 1x1 storey -1; after x 462 y -124.5 1x1 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, dilapidated-hut-scale)", "origin": "hand", "space": "space:dilapidated-hut", "was": [463.0, -124.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 dilapidated-hut layout (Barracks, 105774); the size its position's evidence gives (tools/place_by_hand.py, dilapidated-hut-scale)", "in": "local", "origin": "hand"}
 		},
+		"mume:13529291": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"small and cosy hobbit hole\". Undo: drop masonry and this note."
+		},
 		"mume:1353237": {
 			"wall_kit": "old_stone_blind"
 		},
@@ -5571,6 +5641,10 @@
 			"materials": {"evidence": "5621 a hallway with a low arch at its end: a plain stone vault (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor_look": "temple", "how": {"roof": "stated"}, "roof": "stone"},
 			"size": {"cells": [0.5, 1.0], "evidence": "Dark Hallway, a hallway that \"stretches north-south ending with a low arch\"; the size its position's evidence gives (tools/place_by_hand.py, east-temple-looks)", "in": "local", "origin": "hand"}
 		},
+		"mume:14284665": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a large dining hall\". Undo: drop masonry and this note."
+		},
 		"mume:14295948": {
 			"elevation": -1.0,
 			"local": {"at": [117.0, -207.0, -8.0], "evidence": "from ways reading R059 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R059 (flat today): \"A strange-looking tunnel descends to the west.\" (stated: down gentle, mume:14295948 west mume:590984) [from (117, -207) at -36.8 to (117, -207) at -37.8, units over the main floor; Pandora's line: pandora:mume2015:4338]", "origin": "reading", "space": "space:moria", "was": [117.0, -207.0, -8.0]}
@@ -5625,6 +5699,11 @@
 		"mume:14334106": {
 			"elevation": 2.001,
 			"local": {"at": [109.5, -198.5, -8.0], "evidence": "from ways reading R038 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R038 (flat today): \"at a steep gradient from south to north.\" (implied: up steep, mume:4639864 north mume:14334106) [from (109.5, -198.5) at -36.8 to (109.5, -198.5) at -34.8, units over the main floor; Pandora's line: pandora:mume2015:~none:north; no Pandora room; a cell north of mume:4639864]", "origin": "reading", "space": "space:moria", "was": [109.5, -198.5, -8.0]}
+		},
+		"mume:14337055": {
+			"masonry": "worked",
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"the earth around here is hard packed\". Undo: drop masonry, materials and this note."
 		},
 		"mume:14338230": {
 			"elevation": 1.1,
@@ -5727,6 +5806,10 @@
 		},
 		"mume:14407312": {
 			"local": {"at": [583.0, -57.0, 0.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Collapsed Dead-end 111839 moves with it so that every way of the tunnel still meets. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [585.0, -57.0, 0.0]}
+		},
+		"mume:14408358": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a simple hobbit study\". Undo: drop masonry and this note."
 		},
 		"mume:14409953": {
 			"local": {"at": [211.25, -192.0, -1.0], "evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Meet the shifted river reach without moving the bridge. Keep the player centred. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)", "origin": "hand", "space": "space:tharbad", "was": [217.0, -200.0, 0.0]},
@@ -6200,6 +6283,10 @@
 		},
 		"mume:1479577": {
 			"position": {"at": [249.0, -81.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): A Cliff 4615 one north (249,-82) to (249,-81), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [249.0, -82.0, 0.0]}
+		},
+		"mume:14797931": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"this hollowed out slope\". Undo: drop masonry and this note."
 		},
 		"mume:14805664": {
 			"hand": [{"anchor": "floor", "at": [4.2, -5.6], "evidence": "The user, 2026-12-30: \"Fornost looks like childs toy. And the trees and huge tower to the west do not make it any better.\"; 2026-12-31: \"Then scale the hill, scale the city room. Place them both.\" 116642: \"A single mature pine tree\". One small pine, clear of the castle hill and the gate road. Undo: drop this line and `remove`. (MAPEDIT.1829)", "facing": 0, "height": 3.6, "pieces": ["trees_1119_pine"], "prop": "tree", "tint": "none"}],
@@ -7006,6 +7093,10 @@
 		"mume:15496063": {
 			"elevation": 2.0
 		},
+		"mume:15496844": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"moist cellar\". Undo: drop masonry and this note."
+		},
 		"mume:15497907": {
 			"position": {"at": [459.0, -61.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On Top of a Mountain (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [459.0, -65.0, 0.0]}
 		},
@@ -7584,6 +7675,10 @@
 		"mume:16035042": {
 			"wall_kit": "finish_black_rock"
 		},
+		"mume:16035258": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"many bedrooms along the hallway\". Undo: drop masonry and this note."
+		},
 		"mume:1604896": {
 			"local": {"at": [33.0, -57.0, 0.0], "evidence": "Homely Kitchen 582 stands beside Shepherdess' Home 581: 581's exit west leads to 582 and 582's exit east back, both open ways inside one small cabin (\"a lone cabin\"). From its map cell (30,-56), four cells west and one north, to (33,-57). Undo: drop this line (FEAT.848, spec feat848-shepherdess-cabin) walls timber (implied) the same cabin as 581, the room west of it, one building under one roof, whose outer model is built of logs (home_log_wall); culture elven (implied) the shepherdess' home, as 581; floor planks (implied) a timber cabin; roof timber (implied) its walls. Undo: drop this field (FEAT.848, spec feat848-shepherdess-cabin) (the user, 2026-12-28 (FEAT.848: \"Small elven places, for example.\"; what each room is built of is the House kit worker's reading of its words)) (tools/place_by_hand.py, feat848-shepherdess-cabin)", "origin": "hand", "space": "space:shepherdess-home", "was": [30.0, -56.0, 0.0]},
 			"materials": {"culture": "elven", "evidence": "walls timber (implied) the same cabin as 581, the room west of it, one building under one roof, whose outer model is built of logs (home_log_wall); culture elven (implied) the shepherdess' home, as 581; floor planks (implied) a timber cabin; roof timber (implied) its walls. Undo: drop this field (FEAT.848, spec feat848-shepherdess-cabin)", "floor": "planks", "how": {"culture": "implied", "floor": "implied", "roof": "implied", "walls": "implied"}, "roof": "timber", "walls": "timber"},
@@ -7674,6 +7769,10 @@
 		"mume:16121906": {
 			"local": {"at": [354.0, -24.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -12.0, -4.0]}
 		},
+		"mume:1612243": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a game room of sorts\". Undo: drop masonry and this note."
+		},
 		"mume:16127988": {
 			"local": {"at": [441.125, -57.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"crowd this small room\". today x 440.5 y -57.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, mine-entrance)", "origin": "hand", "space": "space:mine-entrance", "was": [440.0, -58.0, 1.0]},
 			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mine-entrance)", "in": "local", "origin": "hand"}
@@ -7681,6 +7780,10 @@
 		"mume:16134547": {
 			"local": {"at": [210.0, -190.8125, 1.0], "evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Keep the reception window over the hidden entrance from the square. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)", "origin": "hand", "space": "space:the-entrance", "was": [209.0, -191.0, 1.0]},
 			"size": {"cells": [1.75, 0.625], "evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)", "in": "local", "origin": "hand"}
+		},
+		"mume:16138096": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a simple workshop\". Undo: drop masonry and this note."
 		},
 		"mume:16140467": {
 			"position": {"at": [581.0, -85.0, 0.0], "evidence": "MAPEDIT.1084 (as above): 111768 two cells north (581,-85). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [581.0, -87.0, 0.0]}
@@ -7703,6 +7806,10 @@
 			"elevation": -1.7,
 			"local": {"at": [100.875, -208.0, 14.0], "evidence": "from ways reading S24 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S24 (too little today): \"gaze up this narrow tunnel to the south.\" (stated: up gentle, mume:7975853 south mume:7579495) [from (100.875, -208) at +64.4 to (100.875, -208) at +62.7, units over the main floor; Pandora's line: pandora:mume2015:13764]", "origin": "reading", "space": "space:moria", "was": [100.875, -208.0, 14.0]},
 			"note": "from ways reading S24 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:16158379": {
+			"wall_kits_by_side": {"south": "dwarven_cavern"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open air, so rough rock and not cut stone on the side of the cave; the words: \"large pits lined with stones\". Undo: drop this line."
 		},
 		"mume:16159699": {
 			"wall_kit": "havens_wall"
@@ -7890,6 +7997,10 @@
 		"mume:16359843": {
 			"local": {"at": [584.0, -59.0, -1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Roughly-hewn Tunnel 111729 moves with it so that every way of the tunnel still meets. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [586.0, -59.0, -1.0]}
 		},
+		"mume:16363840": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"The hallway comes to an abrupt end\". Undo: drop masonry and this note."
+		},
 		"mume:16368415": {
 			"local": {"at": [424.0, -140.0, 1.0], "evidence": "FIX.212: A Beautiful Flet (22033) straight over 21998, the room its way down leads to, inside the city's wall: the layout's fallback had put the flets a storey up north of the Northern Wall's old cells, outside the wall where the fosse lies (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [424.0, -137.0, 1.0]}
 		},
@@ -8046,6 +8157,11 @@
 			"door_looks": {"east": "rockdoor"},
 			"door_sizes": {"east": 0.5},
 			"note": "Mountain Trail (15279) east: the door in the mountain to the Old Orc Caves, a rockdoor face at half size (the user, 2026-11-01, request: \"It should be a door in the mountain instead of this rocks and black portal.\"; author the user, made 2026-11-01; see space:the-old-orc-caves)"
+		},
+		"mume:16492140": {
+			"masonry": "worked",
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"dirt and soil occasionally falling\". Undo: drop masonry, materials and this note."
 		},
 		"mume:16492168": {
 			"elevation": 0.0
@@ -8246,6 +8362,11 @@
 			"local": {"at": [92.0, -191.5, 0.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (92, -191.5) at -9.2 to (92, -191.5) at +2.3, units over the main floor; Pandora's line: pandora:mume2015:19518]", "origin": "reading", "space": "space:moria", "was": [92.0, -191.5, -2.0]},
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:16696619": {
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"wall_kits_by_side": {"west": "elven_living_wood"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): earth walls, roots on the far side; the words: \"composed of roots and dirt\". Undo: drop materials, wall_kits_by_side and this note."
+		},
 		"mume:16704986": {
 			"local": {"at": [320.0, -69.0, -1.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Tower Basement under the Ruined Tower (5588) its way up leads to. Was [320.0, -72.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -72.0, -1.0]},
 			"place": {"exit:up": {"at": [-4.0, 4.2], "facing": 180.0}},
@@ -8260,6 +8381,10 @@
 		},
 		"mume:1670764": {
 			"local": {"at": [81.0, -95.0, 0.0], "evidence": "FEAT.897: \"this small tomb\": stays one cell. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-old-tomb)", "origin": "hand", "space": "space:entrance-to-the-old-tomb", "was": [81.0, -95.0, 0.0]}
+		},
+		"mume:16713626": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"kept in fine condition\". Undo: drop masonry and this note."
 		},
 		"mume:16715593": {
 			"accents": [],
@@ -8797,6 +8922,10 @@
 			"position": {"at": [199.0, -76.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [176.0, -103.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
+		"mume:2180716": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"some sort of dwelling\". Undo: drop masonry and this note."
+		},
 		"mume:2181386": {
 			"position": {"at": [279.0, -170.0, 0.0], "evidence": "MAPEDIT.105 (the user, 2026-10-25 (MAPEDIT.105: \"a hut right before the bridge\")): Under the Causeway 95760 (\"a dark, moist corridor of columns under the old Smiths' Road which curves overhead\") stands in the cell of On the Great Causeway 12133 (279,-170), where the road curves from west to south, under its deck at the river's level: Reeds 12118 east, Forglanduin River 12130 north, the next stretch under the causeway 99350 south and the Debris Pile 95761 west each one step (MMapper drew it two cells west at storey -1). Undo: drop this line and the rejection of space:under-the-causeway (tools/place_by_hand/mapedit105_causeway.json) (the user, 2026-10-25 (MAPEDIT.105: \"a hut right before the bridge\")) (tools/place_by_hand.py, mapedit105-causeway)", "origin": "hand", "was": [277.0, -170.0, -1.0]}
 		},
@@ -9122,6 +9251,10 @@
 		"mume:2565337": {
 			"wall_kit": "bree_house"
 		},
+		"mume:2569287": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"walking around this area\". Undo: drop masonry and this note."
+		},
 		"mume:2569576": {
 			"local": {"at": [339.0, -71.0, -1.0], "evidence": "MAPEDIT.1360 (the user, 2026-12-05, at Dark Dip in the Valley 6923: \"and this room should be part of the instance 1n of it\"), MAPEDIT.1196 (the user, 2026-11-25: \"add this room to the western instance\"; 2026-12-08: \"Yes, this is the instance, west is the door, north also leads into the same instance through fall room\"): the cave's floor lies one storey under the Dip and the slide, since the slide leads down into it: 100838 keeps its cell and stays level with Dreadful Cave 116313, its way north; its words: a stone door in the eastern wall, \"and high above it a large, dark hole leads into the darkness\". Undo: drop this line and the space's line (spec mapedit-20261221-dark-dip) together, and apply tools/place_by_hand/arrows.json again for 6923's old place (the user, 2026-12-05) (tools/place_by_hand.py, mapedit-20261221-dark-dip)", "origin": "hand", "space": "space:entrance-to-a-dreadful-cave", "was": [339.0, -71.0, 0.0]}
 		},
@@ -9157,6 +9290,10 @@
 		"mume:2602442": {
 			"local": {"at": [320.0, -68.0, 0.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Old Courtyard one cell again, the Ruined Tower (5588) now reaching up to it from the south. Was [320.0, -68.5], 1.0 by 2.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -68.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
+		},
+		"mume:2607971": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"The carvings of battle on the walls stare at you malevolently, sending a shiver straight down to your bones\". Undo: drop masonry and this note."
 		},
 		"mume:2613145": {
 			"local": {"at": [504.5, -88.0, -1.0], "evidence": "MAPEDIT.1044 (the user, 2026-11-18, at Underground Tunnel 104839: \"may this room be not in the same instance? Place the rooms next to each other like east & west and up down next to each other\"): read: the five tunnel rooms stay one instance; Underground Tunnel 104839, reached down from both Narrow Tunnel 104840 and Deep inside the Ground 104838, a storey under both, two cells wide (504-505,-88). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand", "space": "space:narrow-tunnel-3", "was": [504.0, -88.0, -1.0]},
@@ -9515,6 +9652,10 @@
 			"side_kinds": {"west": {"evidence": "FEAT.633 (117695 Shielded Balcony): \"The balcony is solidly framed with a railing, walls and a roof stretching overhead. A few hanging potted plants frame the view west, where the intersection between the Old East Road and the Greenway can be seen.\" Open wooden railing on west keeps the view west open under the roof while north, east and south keep solid stone framing.", "kind": "railing", "make": "rivendell_wood_rail"}},
 			"wall_kit": "bree_stone"
 		},
+		"mume:3006807": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"front hall of a hobbit hole\". Undo: drop masonry and this note."
+		},
 		"mume:3008063": {
 			"local": {"at": [390.0, -28.75, -2.0], "evidence": "8040 Ranger's Quarters: 389.5, -29.5, 1x1 -> 389.5, -29, 1x0.5, storey -2 (cells x, y south-west corner, width x depth). Gives half its cell to the ledge walk; its one way, north to the entrance 8037, still meets. \"\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 2, Observatory)) (tools/place_by_hand.py, rivendell-plan-2-observatory)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -29.0, -2.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "8040 Ranger's Quarters; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-2-observatory)", "in": "local", "origin": "hand"}
@@ -9811,6 +9952,10 @@
 		},
 		"mume:3291702": {
 			"local": {"at": [365.0, -127.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [366.0, -127.0, -2.0]}
+		},
+		"mume:3291857": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a long hallway leads north\". Undo: drop masonry and this note."
 		},
 		"mume:3295923": {
 			"boundaries": {"west": "stone"},
@@ -10320,6 +10465,11 @@
 			"local": {"at": [212.0, -198.0, 0.0], "evidence": "MAPEDIT.921 (the user, 2026-11-17, at Outside the South Gate 11602: \"this room has to be normal size room, also without a fake building to the east\"): one cell, straight south of Inside the South Gate 11507 (its way north), replacing FIX.540's three-cell room; the house drawn in the empty cells east is code (FIX.565). Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:tharbad", "was": [248.0, -173.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.921 (the user, 2026-11-17, at Outside the South Gate 11602; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-tharbad)", "in": "local", "origin": "hand"}
 		},
+		"mume:3768683": {
+			"wall_kits_by_side": {"east": "bree_stone_blind"},
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"clay-made coffins\". Undo: drop masonry and this note. FIX.2246: the side shared with the crypt beyond is this room's own built stone too. Undo: drop wall_kits_by_side."
+		},
 		"mume:3768891": {
 			"wall_kits_by_side": {"west": "havens_timber"}
 		},
@@ -10500,6 +10650,10 @@
 		},
 		"mume:3914986": {
 			"wall_kit": "bree_stone"
+		},
+		"mume:3918419": {
+			"wall_kits_by_side": {"east": "dwarven_cavern"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open air, so rough rock and not cut stone on the side of the cave; the words: \"Snow is drifting in the wind\". Undo: drop this line."
 		},
 		"mume:3921180": {
 			"region": "misty_mountains"
@@ -10687,6 +10841,10 @@
 			"position": {"at": [406.5, -58, 0.0], "evidence": "Base of a Cliff (7626) in the row east of Base of a Cliff (7624), two thirds of a cell, in the two free cells (406,-58) and (407,-58) (the user, 2026-10-08: \"Then rooms 7625, 7626 and 7627 should fit and not land in the stream\", and on 7627 landing in the stream: \"squash the 3 rooms a bit, 7625 and 7626 may be put a bit tighter to each other\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [409.0, -55.0, 0.0]},
 			"size": {"cells": [0.666, 1.0], "evidence": "Base of a Cliff (7626) in the row east of Base of a Cliff (7624), two thirds of a cell, in the two free cells (406,-58) and (407,-58) (the user, 2026-10-08; the size its position's evidence gives (tools/place_by_hand.py, bruinen-shift)", "origin": "hand"}
 		},
+		"mume:4133836": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"guest rooms\". Undo: drop masonry and this note."
+		},
 		"mume:4135139": {
 			"local": {"at": [512.0, -175.0, 0.0], "evidence": "FEAT.776 trail-in-the-camp layout (Blackened Trail near a Camp, 115249): moved so its ways still meet. today x 510.5 y -154.5 1x1 storey 0; after x 511.5 y -175.5 1x1 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, trail-in-the-camp-scale)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [511.0, -154.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 trail-in-the-camp layout (Blackened Trail near a Camp, 115249); the size its position's evidence gives (tools/place_by_hand.py, trail-in-the-camp-scale)", "in": "local", "origin": "hand"}
@@ -10854,6 +11012,11 @@
 		"mume:426823": {
 			"position": {"at": [188.0, -93.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [165.0, -120.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
+		},
+		"mume:4271855": {
+			"masonry": "worked",
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): dug earth, not rock; the words: \"The coffin you are standing in\". Undo: drop masonry, materials and this note."
 		},
 		"mume:4273492": {
 			"local": {"at": [391.0, -28.0, -2.0], "evidence": "8007 The Courtyard 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [395.0, -28.0, -2.0]}
@@ -11160,6 +11323,10 @@
 		},
 		"mume:4631774": {
 			"elevation": 2.2
+		},
+		"mume:4631965": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"supported by large wooden pillars\". Undo: drop masonry and this note."
 		},
 		"mume:4634055": {
 			"elevation": 2.001,
@@ -11670,6 +11837,10 @@
 			"local": {"at": [101.0, -209.0, 0.0], "evidence": "from ways reading C008 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C008 (mume:9302444 east mume:1782136): The text is plain: the Bend's east wall has openings for the freight bins and east of it you arrive At the Bottom of a Chute, which soars up into blackness and cannot be climbed, so the chute room lies below the Bend, yet both maps draw them level (z -98). Fix: Lower At the Bottom of a Chute (1782136) from Pandora (303,-81,-98) to about -102, two storeys under the Bend in Durin's Way; its east way to Narrow Accessway (5151629) comes down with it or that room is checked. [from (101, -209) at +0.0 to (101, -209) at -9.2, units over the main floor; Pandora's line: pandora:mume2015:4090]", "origin": "reading", "space": "space:moria", "was": [101.0, -209.0, 0.0]},
 			"note": "from ways reading C008 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:5152600": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"Zarboff family living room\". Undo: drop masonry and this note."
+		},
 		"mume:5154637": {
 			"wall_kit": "old_stone_blind"
 		},
@@ -11994,6 +12165,10 @@
 		"mume:5455248": {
 			"elevation": 9.2,
 			"local": {"at": [445.0, -91.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Steep Tunnel (9296), its words: \"The tunnel begins a slight decline to the north.\". today x 444.5 y -91.5 1x1 storey 0 floor 0; after x 444.5 y -91.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [445.0, -91.0, 0.0]}
+		},
+		"mume:5456073": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"Beer barrels line the north wall\". Undo: drop masonry and this note."
 		},
 		"mume:5457181": {
 			"position": {"at": [591.0, -63.0, 0.0], "evidence": "MAPEDIT.1086 (the user, 2026-12-01): \"My bad! This actually should be a room in the world one east and terrain wise lower then 111885\": Dark Valley in the Hills 111965 in the free cell one east of 111885 (590,-63). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [589.0, -63.0, 0.0]}
@@ -12639,6 +12814,10 @@
 			"local": {"at": [464.0, -80.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 12 (the user, 2026-12-25, on letting the lakes grow: \"yes\"): Dark Lake (9354), its words: \"crashing waves bounce endlessly off these cavern walls\". today x 463.5 y -81.5 1x1 storey 0 floor 0; after x 463.5 y -81.5 1x3 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [464.0, -81.0, 0.0]},
 			"size": {"cells": [1.0, 3.0], "evidence": "FEAT.776 goblin-town layout fix 12 (the user, 2026-12-25, on letting the lakes grow; the size its position's evidence gives (tools/place_by_hand.py, goblin-town)", "in": "local", "origin": "hand"}
 		},
+		"mume:6125093": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"the office of the Thain\". Undo: drop masonry and this note."
+		},
 		"mume:6125571": {
 			"materials": {"evidence": "reading (Y.21): walls timber (building) as Shabby Building, 1 step away, timber: \"The wooden walls are\"; floor earth (stated) ground dirt: \"The dirt floor is\"; neglected (implied) \"stairs there may have been\"; roof timber (desc, its own words); FEAT.753: the shabby building's second room; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "earth", "how": {"floor": "stated", "roof": "implied", "state": "implied"}, "roof": "hide", "state": "neglected"},
 			"wall_kit": "orc_hides"
@@ -12709,6 +12888,10 @@
 			"local": {"at": [440.0, -67.0, 0.0], "evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot (the user, 2026-10-17 (the walk of the height-field re-bake after going up from 8186)) (tools/place_by_hand.py, mapedit50-steep-slope)", "origin": "hand", "space": "space:a-steep-slope", "was": [438.0, -65.0, 2.0]},
 			"note": "from Pandora 2015 (pandora.json, retired 2026-10-24): elevation; elevation 9.2: MAPEDIT.124 (the user, 2026-10-25, at 8173 An Eagle's Eyrie: \"Exit up from this one is at exactly the same height as this room\"; \"I like the idea of placing this strange area this way, but it breaks up&down exits\"): MAPEDIT.50 stood every room of A Steep Slope on storey 0, so Pandora's one raise of 2.3 left each way up level; the storeys Pandora had (8188-8190 on 0, 8191 8192 8173 on 1, 8171 8172 8193 on 2) are given back as raises a storey (4.6) apart from 0 (the most a hand raises is two storeys), the placement kept. Was 2.3 (undo: set elevation back to 2.3) || MAPEDIT.127 (the user, 2026-10-26: \"we could place this western branch, where the exit into the goblin cave is, just a layer below the upper branch and use cliff drops\"; \"The steep slope is actually even 3-4 levels piece [...] reuse the peak for the highest rooms\"; the plan taken the same day): elevation 4.6: L2, On Top of a Mountain and the Eyrie; was 9.2 (MAPEDIT.124) (MAPEDIT.127, mapedit127-steep-slope)"
 		},
+		"mume:6180723": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"A long wooden table\". Undo: drop masonry and this note."
+		},
 		"mume:6187769": {
 			"local": {"at": [362.0, -136.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [363.0, -136.0, -1.0]}
 		},
@@ -12763,6 +12946,10 @@
 			"elevation": 6.001,
 			"local": {"at": [111.0, -207.875, -6.0], "evidence": "from ways reading S07 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S07 (flat today): \"smooth and gradually descending into the darkness.\" (stated: down gentle, mume:11696290 east mume:11679076) [from (111, -207.875) at -27.6 to (111, -207.875) at -21.6, units over the main floor; Pandora's line: pandora:mume2015:3888]", "origin": "reading", "space": "space:moria", "was": [111.0, -207.875, -6.0]},
 			"note": "from ways reading S07 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:6255777": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"Earthen walls completely surround\". Undo: drop masonry and this note."
 		},
 		"mume:6258571": {
 			"elevation": 2.3
@@ -12997,6 +13184,10 @@
 		"mume:6498290": {
 			"position": {"at": [322.25, -239.0, 0.0], "evidence": "arrow census A051 (2026-10-10): 116170 squashed into the west half of 14337's cell [322, -239, 0] (as 7515/7516 share (398,-62)) [arrow:A051, squash; removes 2 arrows (116167 east->116170, 116170 west->116167); undo: take the lines tagged arrow:A051 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [322.0, -239.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "arrow census A051 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
+		},
+		"mume:6501036": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"this cozy bedroom\". Undo: drop masonry and this note."
 		},
 		"mume:6509114": {
 			"elevation": 5.299,
@@ -13492,6 +13683,10 @@
 		"mume:6969112": {
 			"local": {"at": [311.0, -248.0, 0.0], "evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): A Large Open-Air Tent, moved with the quarter (+0, -1) (the user, 2026-10-04) (tools/place_by_hand.py, dunland-tents)", "origin": "hand", "space": "space:between-the-gates", "was": [311.0, -247.0, 0.0]}
 		},
+		"mume:6979512": {
+			"wall_kits_by_side": {"west": "dwarven_cavern"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open air, so rough rock and not cut stone on the side of the cave; the words: \"This is a snowfield high up in the Mountains\". Undo: drop this line."
+		},
 		"mume:6988293": {
 			"elevation": -9.2,
 			"local": {"at": [100.0, -216.0, -2.0], "evidence": "from ways reading C011 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C011 (mume:12718401 north mume:9685164): The texts are plain on both sides: the torrent gushes south over a sharp rocky cliff into a deep gully, and Underground Torrent is that gully, yet the game draws it level with Meeting of Two Waterways, a cell south (Pandora has no position for the torrent). Fix: Lower Underground Torrent (12718401) two storeys below Meeting of Two Waterways: game (99,-216,-4) to (99,-216,-8) (Pandora -102 for the meeting gives -106), with the torrent east of it (6988293) coming down too. [from (100, -216) at -9.2 to (100, -216) at -18.4, units over the main floor; Pandora's line: pandora:mume2015:~none:east; no Pandora room; a cell east of mume:12718401]", "origin": "reading", "space": "space:moria", "was": [100.0, -216.0, -2.0]},
@@ -13533,6 +13728,10 @@
 		},
 		"mume:7051622": {
 			"wall_kit": "tharbad_town"
+		},
+		"mume:7055141": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"an ancient smial\". Undo: drop masonry and this note."
 		},
 		"mume:7056240": {
 			"position": {"at": [200.0, -81.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [177.0, -108.0, 0.0]},
@@ -13628,6 +13827,10 @@
 			"masonry": "natural",
 			"note": "masonry natural (the user, 2026-10-08, on rock instead of a hewn vault over the trail: \"Sounds good, if descriptions back it up\"): Chasm Trail room 60235: \"an old riverbed\"; \"a few stalactites of ice hanging on the wall\""
 		},
+		"mume:7122723": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"To the north, you see the kitchen\". Undo: drop masonry and this note."
+		},
 		"mume:7131583": {
 			"elevation": 0.0,
 			"local": {"at": [447.0, -70.0, -5.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Icy Blackness (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "space": "space:sloping-corridor", "was": [448.0, -70.0, -5.0]},
@@ -13719,6 +13922,10 @@
 		"mume:725624": {
 			"local": {"at": [604.0, -60.0, -2.0], "evidence": "FEAT.776 room scale: its words: \"There is an opening to the outside world in the southern wall\". today x 603.5 y -59.5 1x1 storey -3. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, nether-route)", "origin": "hand", "space": "space:nether-route", "was": [612.0, -61.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, nether-route)", "in": "local", "origin": "hand"}
+		},
+		"mume:7256890": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a large, neat foyer\". Undo: drop masonry and this note."
 		},
 		"mume:7258631": {
 			"elevation": 6.6,
@@ -13917,6 +14124,11 @@
 		"mume:7470293": {
 			"local": {"at": [220.25, -7.0, 0.0], "evidence": "MAPEDIT.1592, the user, 2026-12-29: \"There is a great twisted street, for example.\" The western end of Market Square has a very narrow alley north to Arnor Square. Extend its east edge to 221 to meet the same span of 3918 as Arnor Square, with the Traveller's Shop still on the west. Undo: drop this line and restore the four previous plot boundaries together. (the user, 2026-12-29 (MAPEDIT.1592, Fornost reshaping)) (tools/place_by_hand.py, hand-20261229-fornost-alley)", "origin": "hand", "space": "space:fornost-erain", "was": [220.0, -7.0, 0.0]},
 			"size": {"cells": [1.5, 1.0], "evidence": "MAPEDIT.1592, the user, 2026-12-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261229-fornost-alley)", "in": "local", "origin": "hand"}
+		},
+		"mume:7471384": {
+			"masonry": "worked",
+			"wall_kit": "bree_stone_blind",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"underground cellar\". Undo: drop masonry, wall_kit and this note."
 		},
 		"mume:7473288": {
 			"position": {"at": [460.75, -129.0, 0.0], "evidence": "arrow census A048 (2026-10-10): 110942 squashed into the west half of 110933's cell [461, -129, 0] (as 7515/7516 share (398,-62)) [arrow:A048, squash; removes 2 arrows (110941 east->110942, 110942 west->110941); undo: take the lines tagged arrow:A048 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [458.0, -127.0, 0.0]},
@@ -14302,6 +14514,10 @@
 		"mume:782309": {
 			"position": {"at": [393.0, -56.0, 0.0], "evidence": "Barren Plain (7555) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [394.0, -56.0, 0.0]}
 		},
+		"mume:7824307": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"crates, sacks, and barrels\". Undo: drop masonry and this note."
+		},
 		"mume:7826068": {
 			"local": {"at": [214.0, -195.0, 0.0], "evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [214.0, -196.0, 0.0]}
 		},
@@ -14592,6 +14808,10 @@
 			"elevation": -1.0,
 			"local": {"at": [115.0, -209.0, 2.0], "evidence": "from ways reading S51 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S51 (flat today): \"slopes steadily down from south to north.\" (stated: down gentle, mume:8103527 north mume:8709703) [from (115, -209) at +9.2 to (115, -209) at +8.2, units over the main floor; Pandora's line: pandora:mume2015:16329]", "origin": "reading", "space": "space:moria", "was": [115.0, -209.0, 2.0]},
 			"note": "from ways reading S51 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:8106543": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a shelf with all the various tools\". Undo: drop masonry and this note."
 		},
 		"mume:8111316": {
 			"position": {"at": [454.0, -46.0, 0.0], "evidence": "MAPEDIT.1308 (the user, 2026-11-28, at On a Cliff 8550: \"i was wrong about this one in previous ticket, move it 1s\"; correcting MAPEDIT.1306 \"move this room 1west\"): On a Cliff 8550 one cell south, from (454,-45) to (454,-46), beside its east way On a Cliff 8546 (moved south with it, MAPEDIT.1307) and above Dark Valley 8562 west (its way down). MAPEDIT.1306's move west is not made (1308 says it was wrong). Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json) (the user, 2026-11-28 (MAPEDIT.1303-1312, the mountain rooms and river valley north-west of the Crack)) (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand", "was": [454.0, -45.0, 0.0]},
@@ -15222,6 +15442,10 @@
 			"local": {"at": [96.0, -202.0, -3.0], "evidence": "from ways reading S17 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S17 (flat today): \"and then roll down to the west\" (implied: up gentle, mume:9983206 east mume:8704531) [from (96, -202) at -13.8 to (96, -202) at -12.8, units over the main floor; Pandora's line: pandora:mume2015:16227]", "origin": "reading", "space": "space:moria", "was": [96.0, -202.0, -3.0]},
 			"note": "from ways reading S17 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:8708490": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"Three beds stand in this room\". Undo: drop masonry and this note."
+		},
 		"mume:8709157": {
 			"position": {"at": [191.0, -89.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [168.0, -116.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -15298,6 +15522,10 @@
 		},
 		"mume:8796098": {
 			"local": {"at": [379.0, -126.0, -3.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1263 (the user, 2026-11-28, at Dark, Cramped Cavern 119261: \"this room should be 1w, then the exit down may be a slope or stair going D E\"): one cell west, from (380,-126) to (379,-126), against Low Roofed Tunnel 118903 (its hidden door west); Low-ceilinged Tunnel 119256 stays below at (380,-126), so the way down is no longer stacked and is drawn as one narrow stair in the lower room climbing west to this room (ADR 0098): going down, it leads east. Undo: drop this line (spec hand-20261129-troll-caves) (the user, 2026-11-28 (MAPEDIT.1259, 1263, 1266, 1268, 1293, 1295; the Troll Caves; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-troll-caves)", "origin": "hand", "space": "space:the-troll-caves", "was": [379.0, -126.0, -3.0]}
+		},
+		"mume:8797777": {
+			"wall_kits_by_side": {"south": "dwarven_cavern"},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): no words of its own; this side keeps the rough rock of its other walls beside the cave. Undo: drop this line."
 		},
 		"mume:8800314": {
 			"local": {"at": [323.0, -67.0, -3.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [323.0, -70.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [323.0, -70.0, -3.0]},
@@ -16341,6 +16569,10 @@
 		"mume:9769132": {
 			"wall_kit": "finish_gapped_board"
 		},
+		"mume:9774273": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"pull the curtain aside\". Undo: drop masonry and this note."
+		},
 		"mume:9783949": {
 			"position": {"at": [248.0, -64.75, 0.0], "evidence": "MAPEDIT.926 (the user, 2026-11-17, at At the Top of the Pass 17757: \"squeeze this room with 4734, storing them in this rooms place\"): At the Top of the Pass 17757 in the north half of its cell (248,-65), Hillside 5382 north, 17756 west; its way east into the watchtower stays the instance's second way in. Undo: drop this line (the user, 2026-11-14 and 2026-11-17 (MAPEDIT.755, 925, 926, 928, 929; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-weather-hills-tower)", "origin": "hand", "was": [248.0, -65.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.926 (the user, 2026-11-17, at At the Top of the Pass 17757; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-weather-hills-tower)", "origin": "hand"}
@@ -16449,9 +16681,17 @@
 			"scale": 1,
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
+		"mume:9899629": {
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): the door wall towards the side tunnel is the smithy's own, the words: \"Straight walls of hard trusty rock\". Undo: drop wall_kits_by_side and this note.",
+			"wall_kits_by_side": {"east": "dwarven_hall"}
+		},
 		"mume:9904240": {
 			"position": {"at": [210.0, -91.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [188.0, -120.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
+		},
+		"mume:9909145": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"inside the cairn\". Undo: drop masonry and this note."
 		},
 		"mume:990920": {
 			"local": {"at": [348.0, -191.0, -1.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Cavern (MMapper 60810): north of the opening's inner end", "origin": "hand", "space": "space:dunland"}
@@ -16496,6 +16736,10 @@
 		},
 		"mume:9945508": {
 			"local": {"at": [354.0, -18.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -6.0, -4.0]}
+		},
+		"mume:994564": {
+			"masonry": "worked",
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"extremely comfortable-looking hobbit hole\". Undo: drop masonry and this note."
 		},
 		"mume:995650": {
 			"local": {"at": [281.0, -202.0, 1.0], "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": Candescence Hall five cells south and one storey up, so that the workshops stand on both banks of the water and the two bridges cross it. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, ost-in-edhil-workshops)", "origin": "hand", "space": "space:ost-in-edhil", "was": [281.0, -197.0, 0.0]}
@@ -16562,250 +16806,6 @@
 			"dressed": true,
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls and ceiling in this corridor are painted all in black\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
-		},
-		"mume:10106885": {
-			"wall_kit": "finish_smooth_rock",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): dressed smooth stone; the words: \"The walls are smooth and unblemished\". Undo: drop this line."
-		},
-		"mume:3768683": {
-			"wall_kits_by_side": {"east": "bree_stone_blind"},
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"clay-made coffins\". Undo: drop masonry and this note. FIX.2246: the side shared with the crypt beyond is this room's own built stone too. Undo: drop wall_kits_by_side."
-		},
-		"mume:4133836": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"guest rooms\". Undo: drop masonry and this note."
-		},
-		"mume:14408358": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a simple hobbit study\". Undo: drop masonry and this note."
-		},
-		"mume:7122723": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"To the north, you see the kitchen\". Undo: drop masonry and this note."
-		},
-		"mume:3006807": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"front hall of a hobbit hole\". Undo: drop masonry and this note."
-		},
-		"mume:16138096": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a simple workshop\". Undo: drop masonry and this note."
-		},
-		"mume:13529291": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"small and cosy hobbit hole\". Undo: drop masonry and this note."
-		},
-		"mume:994564": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"extremely comfortable-looking hobbit hole\". Undo: drop masonry and this note."
-		},
-		"mume:7055141": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"an ancient smial\". Undo: drop masonry and this note."
-		},
-		"mume:7824307": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"crates, sacks, and barrels\". Undo: drop masonry and this note."
-		},
-		"mume:16713626": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"kept in fine condition\". Undo: drop masonry and this note."
-		},
-		"mume:6180723": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"A long wooden table\". Undo: drop masonry and this note."
-		},
-		"mume:8106543": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a shelf with all the various tools\". Undo: drop masonry and this note."
-		},
-		"mume:8708490": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"Three beds stand in this room\". Undo: drop masonry and this note."
-		},
-		"mume:9774273": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"pull the curtain aside\". Undo: drop masonry and this note."
-		},
-		"mume:16492140": {
-			"masonry": "worked",
-			"materials": {"walls": "earth", "how": {"walls": "stated"}},
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"dirt and soil occasionally falling\". Undo: drop masonry, materials and this note."
-		},
-		"mume:16696619": {
-			"materials": {"walls": "earth", "how": {"walls": "stated"}},
-			"wall_kits_by_side": {"west": "elven_living_wood"},
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): earth walls, roots on the far side; the words: \"composed of roots and dirt\". Undo: drop materials, wall_kits_by_side and this note."
-		},
-		"mume:10944620": {
-			"materials": {"walls": "earth", "how": {"walls": "stated"}},
-			"wall_kits_by_side": {"east": "elven_living_wood"},
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): earth walls, roots on the far side; the words: \"The roots and tendrils have shaped the room\". Undo: drop materials, wall_kits_by_side and this note."
-		},
-		"mm:113262": {
-			"wall_kits_by_side": {"west": "dwarven_cavern"},
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): no words of its own; this side keeps the rough rock of its other walls beside the cave. Undo: drop this line."
-		},
-		"mume:8797777": {
-			"wall_kits_by_side": {"south": "dwarven_cavern"},
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): no words of its own; this side keeps the rough rock of its other walls beside the cave. Undo: drop this line."
-		},
-		"mume:16158379": {
-			"wall_kits_by_side": {"south": "dwarven_cavern"},
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open air, so rough rock and not cut stone on the side of the cave; the words: \"large pits lined with stones\". Undo: drop this line."
-		},
-		"mume:3918419": {
-			"wall_kits_by_side": {"east": "dwarven_cavern"},
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open air, so rough rock and not cut stone on the side of the cave; the words: \"Snow is drifting in the wind\". Undo: drop this line."
-		},
-		"mume:6979512": {
-			"wall_kits_by_side": {"west": "dwarven_cavern"},
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): open air, so rough rock and not cut stone on the side of the cave; the words: \"This is a snowfield high up in the Mountains\". Undo: drop this line."
-		},
-		"mume:1191740": {
-			"wall_kits_by_side": {"west": "fornost_blind"},
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"In a Prison Cell\". Undo: drop masonry and this note. FIX.2246: a cell is a \"chamber\": its side shared with the cellar is its own built stone. Undo: drop wall_kits_by_side."
-		},
-		"mume:2180716": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"some sort of dwelling\". Undo: drop masonry and this note."
-		},
-		"mume:14797931": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"this hollowed out slope\". Undo: drop masonry and this note."
-		},
-		"mume:14337055": {
-			"masonry": "worked",
-			"materials": {"walls": "earth", "how": {"walls": "stated"}},
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"the earth around here is hard packed\". Undo: drop masonry, materials and this note."
-		},
-		"mume:2569287": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"walking around this area\". Undo: drop masonry and this note."
-		},
-		"mume:10437956": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"inside the Great Smials\". Undo: drop masonry and this note."
-		},
-		"mume:12521435": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"You are in an antechamber\". Undo: drop masonry and this note."
-		},
-		"mume:1612243": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a game room of sorts\". Undo: drop masonry and this note."
-		},
-		"mume:6125093": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"the office of the Thain\". Undo: drop masonry and this note."
-		},
-		"mume:3291857": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a long hallway leads north\". Undo: drop masonry and this note."
-		},
-		"mume:16035258": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"many bedrooms along the hallway\". Undo: drop masonry and this note."
-		},
-		"mume:14284665": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a large dining hall\". Undo: drop masonry and this note."
-		},
-		"mume:12900111": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a large kitchen\". Undo: drop masonry and this note."
-		},
-		"mume:5456073": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"Beer barrels line the north wall\". Undo: drop masonry and this note."
-		},
-		"mume:12097834": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"This is the Tooks' pantry\". Undo: drop masonry and this note."
-		},
-		"mume:7256890": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"a large, neat foyer\". Undo: drop masonry and this note."
-		},
-		"mume:10659385": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"The carvings of battle on the walls stare at you malevolently, sending a shiver straight down to your bones\". Undo: drop masonry and this note."
-		},
-		"mume:2607971": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"The carvings of battle on the walls stare at you malevolently, sending a shiver straight down to your bones\". Undo: drop masonry and this note."
-		},
-		"mume:4631965": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"supported by large wooden pillars\". Undo: drop masonry and this note."
-		},
-		"mume:6255777": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"Earthen walls completely surround\". Undo: drop masonry and this note."
-		},
-		"mume:9909145": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"inside the cairn\". Undo: drop masonry and this note."
-		},
-		"mm:101339": {
-			"wall_kits_by_side": {"north": "bree_stone_blind"},
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"perfectly round\". Undo: drop masonry and this note. FIX.2246: the side shared with the gravel passage beyond is this hall's own built stone too. Undo: drop wall_kits_by_side."
-		},
-		"mume:16363840": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"The hallway comes to an abrupt end\". Undo: drop masonry and this note."
-		},
-		"mume:10755525": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"arrow loops facing into the passage\". Undo: drop masonry and this note."
-		},
-		"mm:103074": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"this cozy hole\". Undo: drop masonry and this note."
-		},
-		"mm:103075": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"this master chamber\". Undo: drop masonry and this note."
-		},
-		"mume:5152600": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"Zarboff family living room\". Undo: drop masonry and this note."
-		},
-		"mume:6501036": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"this cozy bedroom\". Undo: drop masonry and this note."
-		},
-		"mume:12459654": {
-			"masonry": "worked",
-			"materials": {"walls": "earth", "how": {"walls": "stated"}},
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"cold earth cellar dug into the ground\"; the north side is rock: \"The northern wall is of solid rock\". Undo: drop masonry, materials, wall_kits_by_side and this note.",
-			"wall_kits_by_side": {"north": "dwarven_cavern"}
-		},
-		"mume:7471384": {
-			"masonry": "worked",
-			"wall_kit": "bree_stone_blind",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"underground cellar\". Undo: drop masonry, wall_kit and this note."
-		},
-		"mume:15496844": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"moist cellar\". Undo: drop masonry and this note."
-		},
-		"mm:119960": {
-			"masonry": "worked",
-			"wall_kit": "bree_stone_blind",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"well-kept corridor\". Undo: drop masonry, wall_kit and this note."
-		},
-		"mume:9899629": {
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): the door wall towards the side tunnel is the smithy's own, the words: \"Straight walls of hard trusty rock\". Undo: drop wall_kits_by_side and this note.",
-			"wall_kits_by_side": {"east": "dwarven_hall"}
-		},
-		"mume:4271855": {
-			"masonry": "worked",
-			"materials": {"walls": "earth", "how": {"walls": "stated"}},
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): dug earth, not rock; the words: \"The coffin you are standing in\". Undo: drop masonry, materials and this note."
 		}
 	},
 	"schema": 4,
@@ -25421,7 +25421,7 @@
 			"family": "patch",
 			"frame": {"base": [31, -45, 0]},
 			"front": "mume:9349375 west",
-			"hillside": {"area": [21.0, -44.5, 23.5, -42.5], "evidence": "FEAT.844, the user, 2026-12-28, “some kind of ramp going down slowly to a lower level”. The homes street floor drops 4.6 m west over 30 m to the grand hall. Its eastern 10 m stay level at the doors to 50 and 51. Undo: drop this hillside with the six moves. FEAT.912: the street east of the grand hall's ramp lies 9.2 m over the cavern floor at 48 and Dum Khazdul 97311 and falls gently east, south and west, ending in the east half of 50.", "lines": [{"points": [[-44.5, -4.6], [-42.5, -4.6]], "x": 21.0}, {"points": [[-44.5, 0.0], [-42.5, 0.0]], "x": 22.875}, {"points": [[-44.5, 0.0], [-42.5, 0.0]], "x": 23.5}], "ramps": {"mume:11916088": [{"points": [[-43.5, 0.0], [-43.0, 1.2], [-42.5, 2.55]], "x": 24.5}, {"points": [[-43.5, 1.0], [-43.0, 2.1], [-42.5, 3.05]], "x": 25.0}], "mume:13312517": [[-42.5, 4.6], [-41.5, 4.6]], "mume:5102650": [{"points": [[-42.5, 4.6], [-41.5, 4.6]], "x": 23.5}, {"points": [[-42.5, 2.55], [-41.75, 4.6]], "x": 24.5}], "mume:667641": [{"points": [[-42.5, 2.55], [-41.75, 4.6]], "x": 24.5}, {"points": [[-42.5, 3.05], [-41.75, 4.5]], "x": 25.0}, {"points": [[-42.5, 3.05], [-41.75, 4.4]], "x": 25.5}, {"points": [[-42.5, 4.31], [-41.75, 4.31]], "x": 26.25}, {"points": [[-42.5, 4.2], [-41.75, 4.2]], "x": 27.0}], "mume:7412470": [{"points": [[-43.5, 0.0], [-42.5, 0.0]], "x": 23.5}, {"points": [[-43.5, 0.0], [-43.0, 1.2], [-42.5, 2.55]], "x": 24.5}]}, "rooms": ["mume:11304743"], "storey": -1},
+			"hillside": {"area": [21.0, -44.5, 23.5, -42.5], "evidence": "FEAT.844, the user, 2026-12-28, “some kind of ramp going down slowly to a lower level”. The homes street floor drops 4.6 m west over 30 m to the grand hall. Its eastern 10 m stay level at the doors to 50 and 51. Undo: drop this hillside with the six moves. FEAT.912: the street east of the grand hall's ramp lies 9.2 m over the cavern floor at 48 and Dum Khazdul 97311 and falls gently east, south and west, ending in the east half of 50.", "lines": [{"points": [[-44.5, -4.6], [-42.5, -4.6]], "x": 21.0}, {"points": [[-44.5, 0.0], [-42.5, 0.0]], "x": 22.875}, {"points": [[-44.5, 0.0], [-42.5, 0.0]], "x": 23.5}], "ramps": {"mume:11916088": [{"points": [[-43.0, 1.2], [-42.5, 2.55]], "x": 24.5}, {"points": [[-43.0, 2.1], [-42.5, 3.05]], "x": 25.0}], "mume:13312517": [[-42.5, 4.6], [-41.5, 4.6]], "mume:5102650": [{"points": [[-42.5, 4.6], [-41.5, 4.6]], "x": 23.5}, {"points": [[-42.5, 2.55], [-41.75, 4.6]], "x": 24.5}], "mume:667641": [{"points": [[-42.5, 2.55], [-41.75, 4.6]], "x": 24.5}, {"points": [[-42.5, 3.05], [-41.75, 4.5]], "x": 25.0}, {"points": [[-42.5, 3.05], [-41.75, 4.4]], "x": 25.5}, {"points": [[-42.5, 4.31], [-41.75, 4.31]], "x": 26.25}, {"points": [[-42.5, 4.2], [-41.75, 4.2]], "x": 27.0}], "mume:7412470": [{"points": [[-43.5, 0.0], [-42.5, 0.0]], "x": 23.5}, {"points": [[-43.5, 0.0], [-43.0, 1.2], [-42.5, 2.55]], "x": 24.5}]}, "rooms": ["mume:11304743"], "storey": -1},
 			"icon": "town",
 			"model": "res://assets/town/meshy-dwarven/Blue_Mountains_Hold.glb",
 			"name": "The Dwarven Halls of the Blue Mountains",
