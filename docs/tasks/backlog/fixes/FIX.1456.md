@@ -63,3 +63,7 @@ Built but not run: fix/1456-props-off-side-courses-1224 @ f46a3dacd1. Rule: made
 ## Note 2026-12-31
 
 31 Dec: main 2081f0838b, 120839 east: no prop stands in the hedge in this view (v1456.png, same run). A recount over all places is with D2.
+
+## Recount 2026-12-31 (D2)
+
+Counted on main 2081f0838b over all 30057 rooms (tests/side_course_probe.gd on fix/loose-things-1231-sides @ 69304e5d64, run on the rented machine; circles of the closing hedge, rock, fence and stone rows, touch 0.3). Made things (built or carved) deeper than the touch: 59 in 56 rooms, 17 deeper than 0.6, all from the words (14 in thicket, 3 in rock). Parked count: 53 in 51 rooms, 29 deeper than 0.6; the probe is new, so the two methods are not proven alike. Natural, grown and unstated things also stand in thickets and rocks (1525 places), which the parked rule allows. 120839 east: only a grown bush (1.57). 98679: nothing standing deeper than the touch. Not few enough to close. The cure lies in bake code (parked branch above), so nothing was built; the parked choice stands. FIX.2449 untouched.
