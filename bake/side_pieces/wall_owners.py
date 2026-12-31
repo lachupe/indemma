@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from typing import NamedTuple
 
 from bake.coarse_plan import plan_world as pw
@@ -8,11 +8,14 @@ from bake.room_rules.side_records.frame_rect import lattice_rect
 from bake.shared import grid, meet
 from bake.ways import way_records
 
-STOREY, FLOOR, SKY = 4, 5, 8
-ROOFED, OPEN = "roofed", "open"
-OWN, HOUSE, PLANNED, RING, WORDS = "own", "house", "planned", "ring", "words"
-HOUSES = (OWN, HOUSE, PLANNED)
+STOREY, FLOOR, SKY, TERRAIN = 4, 5, 8, 9
+ROOFED, OPEN, CITY = "roofed", "open", "CITY"
+OWN, HOUSE, PLANNED, LOT = "own", "house", "planned", "street_plot"
+RING, WORDS, GROUND = "ring", "words", "town_ground"
+HOUSES = (OWN, HOUSE, PLANNED, LOT)
 OWNED, TOO_LONG, TWO_OWNERS, NO_OWNER = "owned", "too_long", "two_owners", "no_owner"
+BUILT_OPEN, TOWN_GROUND = "built_open", "town_ground"
+NO_WAY = ("closed", "void")
 SLACK = 1.0
 
 
@@ -125,7 +128,8 @@ def past(span, claimed):
 
 
 class WallOwners:
-    def __init__(self, table):
+    def __init__(self, table, lots=None, rings=None, wall_named=()):
+        self.lots, self.rings, self.wall_named = lots or {}, rings or {}, frozenset(wall_named)
         self.rows = {rid: row for f in table["frames"].values() for rid, row in f["rooms"].items()}
         self.frame_of = {rid: name for name, f in table["frames"].items() for rid in f["rooms"]}
         self.ways = way_records.sides(table)
@@ -136,9 +140,14 @@ class WallOwners:
             for k, (rid, side) in zip("ab", faces(e), strict=True) if e.get("dir_a") in pw.SIDES else ():
                 if rid:
                     self.on[(rid, side)].append((e, k))
+        self.members, streets = defaultdict(list), defaultdict(Counter)
         for rid, row in self.rows.items():
+            self.members[self.frame_of[rid]].append(rid)
             if row[SKY] != OPEN:
                 self.storeys[(self.frame_of[rid], row[STOREY])].append(rid)
+            else:
+                streets[self.frame_of[rid]][row[STOREY]] += 1
+        self.main_storey = {frame: count.most_common(1)[0][0] for frame, count in streets.items()}
 
     def length(self, rid, side):
         p, q = line(self.rows[rid], side)
@@ -151,13 +160,56 @@ class WallOwners:
         row = self.rows[rid]
         if row[SKY] != OPEN:
             return [Claim(OWN, rid, 0.0, self.length(rid, side))]
-        out = self.houses_beside(rid, side) + self.houses_entered(rid, side)
+        out = self.houses_beside(rid, side) + self.houses_entered(rid, side) + self.house_planned(rid, side)
         for e, k in self.on[(rid, side)]:
             said = e.get("closure_" + k) or {}
-            for owner, told in ((RING, said.get("town_side")), (WORDS, said.get("named"))):
+            for owner, told in ((GROUND, said.get("town_side")), (WORDS, said.get("named"))):
                 if told:
                     out.append(Claim(owner, str(said.get("by") or rid), 0.0, self.length(rid, side)))
+        if not out and self.town_wall(rid, side):
+            out.append(Claim(RING, rid, 0.0, self.length(rid, side)))
         return sorted(set(out), key=lambda c: (c.low, c.high, c.owner, c.room))
+
+    def house_planned(self, rid, side):
+        lot = self.lots.get((rid, side))
+        if not lot or lot["frame"] != self.frame_of[rid]:
+            return []
+        middle, half = self.length(rid, side) / 2.0, grid.CELL_UNITS / 2.0
+        return [Claim(LOT, rid, max(0.0, middle - half), min(2.0 * middle, middle + half))]
+
+    def town_wall(self, rid, side):
+        row, frame = self.rows[rid], self.frame_of[rid]
+        faces_on = self.on[(rid, side)]
+        if frame not in self.rings or CITY not in row[TERRAIN:TERRAIN + 1] or not faces_on:
+            return False
+        if any(e.get("kind") not in NO_WAY or e.get("b" if k == "a" else "a") for e, k in faces_on) or self.room_beyond(rid, side):
+            return False
+        on_the_street = row[STOREY] == self.main_storey[frame] and not self.built_by_itself(rid, side)
+        return (on_the_street or rid in self.wall_named) and not self.ring_beyond(rid, side)
+
+    def room_beyond(self, rid, side):
+        (p, q), along, out = line(self.rows[rid], side), axis(side), pw.OPPOSITE[side]
+        way = 1 if side in ("north", "east") else -1
+        for other in self.members[self.frame_of[rid]]:
+            r, t = line(self.rows[other], out)
+            shared = min(q[along], t[along]) - max(p[along], r[along])
+            if other != rid and shared > meet.MEET_WITHIN and way * (r[1 - along] - p[1 - along]) > -meet.MEET_WITHIN:
+                return True
+        return False
+
+    def ring_beyond(self, rid, side):
+        (p, q), along = line(self.rows[rid], side), axis(side)
+        way = 1 if side in ("north", "east") else -1
+        runs = [(max(low, p[along]), min(high, q[along])) for lies, at, low, high in self.rings[self.frame_of[rid]]
+                if lies == along and way * (at - p[1 - along]) > meet.MEET_WITHIN and min(high, q[along]) > max(low, p[along])]
+        return 2.0 * sum(high - low for low, high in merged(runs)) > q[along] - p[along]
+
+    def built_by_itself(self, rid, side):
+        for e, k in self.on[(rid, side)]:
+            kit, closed = e.get("kit_" + k) or {}, e.get("closure_" + k) or {}
+            if kit.get("cause") == "building" and kit.get("built") and str(closed.get("by")) == rid:
+                return True
+        return False
 
     def houses_beside(self, rid, side):
         row, along, back = self.rows[rid], axis(side), pw.OPPOSITE[side]
@@ -191,7 +243,9 @@ class WallOwners:
                     for i, a in enumerate(houses) for b in houses[i + 1:])
         verdict = TWO_OWNERS if twice else OWNED
         if not claims:
-            verdict = NO_OWNER
+            verdict = BUILT_OPEN if self.built_by_itself(rid, side) else NO_OWNER
         elif unowned > SLACK:
             verdict = TOO_LONG
+        elif all(c.owner == GROUND for c in claims):
+            verdict = TOWN_GROUND
         return {"verdict": verdict, "claims": claims, "unowned": round(unowned, 2)}

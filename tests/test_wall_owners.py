@@ -5,11 +5,13 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
+import numpy as np
+
 from bake.coarse_plan import plan_world as pw
 from bake.edges import kit_face
 from bake.room_rules.room_facts import presentation
 from bake.side_pieces import side_compose, side_frames, side_kits, side_portals, wall_owners
-from bake.side_pieces.wall_owners import HOUSE, NO_OWNER, OWNED, PLANNED, RING, TOO_LONG, TWO_OWNERS, WORDS
+from bake.side_pieces.wall_owners import BUILT_OPEN, HOUSE, LOT, NO_OWNER, OWNED, PLANNED, RING, TOO_LONG, TOWN_GROUND, TWO_OWNERS, WORDS
 from bake.tools import house_walls_census
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -231,11 +233,50 @@ class Owners(unittest.TestCase):
         twins = {"3": row(9.0, 12.0, 1.0, 1.0, "roofed"), "4": row(9.0, 12.0, 1.0, 1.0, "underground")}
         self.assertEqual(self.judged(table(edges=[], more=twins), [(32.0, 48.0)])["verdict"], OWNED)
 
-    def test_a_ring_and_a_wall_in_words_own_the_whole_side(self):
-        for said, owner in (({"town_side": True}, RING), ({"named": "wall"}, WORDS)):
-            closed = {"key": "1:west|", "a": "1", "dir_a": "west", "closure_a": said}
-            found = self.judged(table(edges=[closed]), [(0.0, 80.0)])
-            self.assertEqual((found["verdict"], found["claims"][0].owner), (OWNED, owner))
+    def closed(self, **more):
+        return dict({"key": "1:west|", "a": "1", "dir_a": "west", "b": "", "kind": "closed"}, **more)
+
+    def test_a_wall_in_words_owns_the_whole_side(self):
+        found = self.judged(table(edges=[self.closed(closure_a={"named": "wall"})]), [(0.0, 80.0)])
+        self.assertEqual((found["verdict"], found["claims"][0].owner), (OWNED, WORDS))
+
+    def test_a_side_that_rests_on_the_town_ground_alone_is_its_own_class(self):
+        found = self.judged(table(edges=[self.closed(closure_a={"town_side": True})]), [(0.0, 80.0)])
+        self.assertEqual(found["verdict"], TOWN_GROUND)
+        beside = {"3": row(9.0, 10.0, 1.0, 5.0, "roofed")}
+        found = self.judged(table(edges=[self.closed(closure_a={"town_side": True})], more=beside), [(0.0, 80.0)])
+        self.assertEqual(found["verdict"], OWNED)
+
+    def city(self, edge=None, rings=None, named=(), more=None):
+        made = table(edges=[edge or self.closed()], more=more)
+        made["frames"][LANE]["rooms"]["1"].append(wall_owners.CITY)
+        found = wall_owners.WallOwners(made, rings={LANE: rings or []}, wall_named=named).judge("1", "west", [(0.0, 80.0)])
+        return found["verdict"], [c.owner for c in found["claims"]]
+
+    def test_the_outer_wall_of_a_walled_town_is_an_owner(self):
+        self.assertEqual(self.city(), (OWNED, [RING]))
+        self.assertEqual(self.city(rings=[(1, 9.0, 10.0, 11.0)]), (OWNED, [RING]))
+        for rings, more in (([(1, 9.0, 10.0, 15.0)], None), (None, {"3": row(5.0, 11.0, 1.0, 1.0)})):
+            self.assertEqual(self.city(rings=rings, more=more), (NO_OWNER, []))
+        self.assertEqual(self.judged(table(edges=[self.closed()]), [(0.0, 80.0)])["verdict"], NO_OWNER)
+
+    def test_a_room_built_under_the_open_sky_is_its_own_class_and_never_right(self):
+        built = self.closed(kit_a={"cause": "building", "built": True}, closure_a={"by": "1"})
+        found = self.judged(table(edges=[built]), [(0.0, 80.0)])
+        self.assertEqual((found["verdict"], found["claims"]), (BUILT_OPEN, []))
+        self.assertEqual(self.city(built), (BUILT_OPEN, []))
+        self.assertEqual(self.city(built, named=["1"]), (OWNED, [RING]))
+        self.assertEqual(house_walls_census.faults({"1 west": dict(found, stepped=False)})["no_owner"], ["1 west"])
+        by_another = self.closed(kit_a={"cause": "building", "built": True}, closure_a={"by": "7"})
+        self.assertEqual(self.judged(table(edges=[by_another]), [(0.0, 80.0)])["verdict"], NO_OWNER)
+
+    def test_a_house_planned_on_a_street_owns_the_side_it_stands_on(self):
+        made = table(edges=[self.closed()])
+        for frame, wall, verdict in ((LANE, (32.0, 48.0), OWNED), (LANE, (0.0, 80.0), TOO_LONG), (HOME, (32.0, 48.0), NO_OWNER)):
+            owners = wall_owners.WallOwners(made, {("1", "west"): {"frame": frame, "side": "west", "inset_m": 2}})
+            found = owners.judge("1", "west", [wall])
+            self.assertEqual((found["verdict"], [c.owner for c in found["claims"]]), (verdict, [LOT] if frame == LANE else []))
+            self.assertEqual(owners.judge("1", "east", [wall])["verdict"], NO_OWNER)
 
     def test_a_planned_house_says_so(self):
         found = self.judged(table(plots=[{"rooms": ["2"], "design": "house"}]), [(32.0, 48.0)])
@@ -257,6 +298,16 @@ class Level(unittest.TestCase):
     def test_a_tall_gate_in_a_level_wall_is_no_step(self):
         wall = [(0.0, 6.0, 5.0, "kit_wall"), (6.0, 10.0, 7.0, "kit_door"), (10.0, 16.0, 5.0, "kit_wall")]
         self.assertFalse(house_walls_census.stepped(wall, self.HOUSE))
+
+
+class Outside(unittest.TestCase):
+    def test_built_sides_outside_every_place_are_counted_and_growth_is_not(self):
+        sky = {"indoor": False, "kit_roofed": False, "look_sky": "open"}
+        rooms = {"1": sky, "2": sky, "3": sky, "4": dict(sky, indoor=True), "5": sky}
+        head = {"edges": ["%s:west|" % rid for rid in "12345"], "meshes": ["fence", "thicket", "kit:town/wall"], "roles": ["side", "kit_wall"]}
+        rec = np.array([(0, 0, 0), (1, 1, 0), (2, 2, 1), (3, 2, 1), (4, 2, 1)], dtype=[("edge", "i4"), ("mesh", "i4"), ("role", "i4")])
+        built, house = house_walls_census.outside_places(head, rec, rooms, {"5"})
+        self.assertEqual((built, house), ({("1", "west"), ("3", "west")}, {("3", "west")}))
 
 
 class Ratchet(unittest.TestCase):
