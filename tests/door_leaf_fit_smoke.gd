@@ -550,8 +550,10 @@ func check_field_wall_gate() -> void:
 		"kind": "door",
 		"states": ["open", "closed"],
 		"faces": {
-			"a": {"room": "20", "dir": "east", "frame": "world", "wall": "course:drystone_wall", "flanks": [1.65, 1.6], "secret": false, "covered": false, "cover": null, "window": {"at": [8.0, 0.0], "width": 1.5, "height": 1.4, "depth": 0.6}},
-			"b": {"room": "21", "dir": "west", "frame": "space:house", "wall": "kit", "flanks": [3.8, 3.8], "secret": false, "covered": false, "cover": null, "window": {"at": [-8.0, 0.0], "width": 1.5, "height": 2.6, "depth": 0.6}}
+			"a": {"room": "20", "dir": "east", "frame": "world", "wall": "course:drystone_wall", "flanks": [1.65, 1.6],
+				"secret": false, "covered": false, "cover": null, "window": {"at": [8.0, 0.0], "width": 1.5, "height": 1.4, "depth": 0.6}},
+			"b": {"room": "21", "dir": "west", "frame": "space:house", "wall": "kit", "flanks": [3.8, 3.8],
+				"secret": false, "covered": false, "cover": null, "window": {"at": [-8.0, 0.0], "width": 1.5, "height": 2.6, "depth": 0.6}}
 		},
 		"leaf": {
 			"kind": "plank",

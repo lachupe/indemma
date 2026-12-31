@@ -66,6 +66,7 @@ func run() -> void:
 	var open_through: Array[String] = []
 	var off_tone: Array[String] = []
 	var toned: Array[int] = [0]
+	var off_shade: Array[String] = []
 	var rows := WayRecords.sides(map)
 	for key: String in rows:
 		var row := TypedRead.dict(rows, key)
@@ -98,7 +99,7 @@ func run() -> void:
 				policy.learn(room, direction)
 				await process_frame
 				if shelled:
-					judge_tone(view, room, direction, named, off_tone, toned)
+					judge_tone(view, room, direction, named, off_tone, toned, off_shade)
 				WayObject.hold_open(view, true)
 				MapProps.build(view, map, overlay)
 				await process_frame
@@ -115,7 +116,7 @@ func run() -> void:
 				var clear: Vector3 = shell.door_clear(room, direction)
 				judge_shut(view, direction, clear, named, walled, open_through, spread, triangles)
 				judge_one_sided(view, direction, clear, named, open_through)
-				judge_tone(view, room, direction, named, off_tone, toned)
+				judge_tone(view, room, direction, named, off_tone, toned, off_shade)
 				if not guarded and NatureKit.available():
 					guarded = true
 					check_made_once(view, direction, clear)
@@ -136,6 +137,8 @@ func run() -> void:
 	policy.configure(map, {}, false)
 	check(toned[0] > 0 and off_tone.is_empty(), "rock in a shell's arch wears the room's own wall rock: %d of %d leaves do not, e.g. %s"
 			% [off_tone.size(), toned[0], off_tone.slice(0, 8)])
+	check(off_shade.is_empty(), "rock in a shell's arch has the tones of the wall beside it: %d of %d leaves do not, e.g. %s"
+			% [off_shade.size(), toned[0], off_shade.slice(0, 8)])
 	check(sunk.is_empty(), "a door of one boulder rolls aside, level and clear of the way: %d do not, e.g. %s" % [sunk.size(), sunk.slice(0, 8)])
 	print("heap_door_smoke: boulders that do not roll aside %d" % sunk.size())
 	var apart: Array[String] = []
@@ -311,7 +314,8 @@ func stones_of_size(view: MapRoomView, direction: String) -> int:
 			count += 1
 	return count
 
-func judge_tone(view: MapRoomView, room: String, direction: String, named: String, off_tone: Array[String], toned: Array[int]) -> void:
+func judge_tone(view: MapRoomView, room: String, direction: String, named: String, off_tone: Array[String], toned: Array[int],
+		off_shade: Array[String]) -> void:
 	var wall: Material = RockMass.shell_face(map, room)
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() != direction:
@@ -322,6 +326,28 @@ func judge_tone(view: MapRoomView, room: String, direction: String, named: Strin
 				if leaf.get_active_material(surface) != wall:
 					off_tone.append(named)
 					break
+			if not shaded_as_wall(view, leaf):
+				off_shade.append(named)
+
+func shaded_as_wall(view: MapRoomView, leaf: MeshInstance3D) -> bool:
+	var above := leaf.get_parent() as Node3D
+	var at: Transform3D = view.global_transform.affine_inverse() * above.global_transform * Door.of(leaf).transform_at(0.0)
+	var shut: AABB = CaveRoomField.of(view).to_rock * at * leaf.mesh.get_aabb()
+	var points := PackedVector3Array()
+	var colours := PackedColorArray()
+	WayRubbleLook.wall_points(TileStore.of(map), view.id, map.layout.cell_of(view.id).z,
+			shut.grow(2.0 * WayRubbleLook.TONE_ROUND), points, colours)
+	var beside: Dictionary[Color, bool] = {}
+	for colour: Color in colours:
+		beside[colour] = true
+	for surface: int in range(leaf.mesh.get_surface_count()):
+		var own: Variant = GpuReadback.arrays(leaf.mesh, surface)[Mesh.ARRAY_COLOR]
+		if own == null or (own as PackedColorArray).is_empty():
+			return false
+		for colour: Color in own as PackedColorArray:
+			if not beside.has(colour):
+				return false
+	return true
 
 func judge_shut(view: MapRoomView, direction: String, clear: Vector3, named: String, walled: Array[String],
 		open_through: Array[String], spread: Array[float], triangles: Array[int]) -> void:
