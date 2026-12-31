@@ -20,11 +20,7 @@ def ANY_GROUND(x, y):
     return np.full(len(x), np.inf)
 
 
-def corridor_hits(X, Y, R, H, Z, ground_at_xy, cx, cy, ax, ay, half_w, half_len, clear_h=CLEAR_H, lying=None):
-    """Indices of the pieces that stand in an exit's corridor: a rectangle centred (cx, cy), long axis (ax, ay) (the way through), `half_w` each side
-    of the way, `half_len` along it. A piece counts when taller than CLEAR_H, with its base under HEAD_ROOM over the ground, and its footprint
-    reaches into the way by more than 0.05. The footprint is round (R); `lying` (YAW, THIN) names what lies along a line: R along its yaw, THIN to
-    each side of it (side_kits.thin_of()), so a wall beside a way counts by its thickness, not its length."""
+def corridor_hits(X, Y, R, H, Z, ground_at_xy, cx, cy, ax, ay, half_w, half_len, clear_h=CLEAR_H, lying=None, head=HEAD_ROOM):
     dx, dy = X - cx, Y - cy
     along = dx * ax + dy * ay
     across = dx * (-ay) + dy * ax
@@ -38,7 +34,7 @@ def corridor_hits(X, Y, R, H, Z, ground_at_xy, cx, cy, ax, ay, half_w, half_len,
     idx = np.nonzero(near & (H > clear_h))[0]
     if len(idx):
         g = ground_at_xy(X[idx], Y[idx])
-        idx = idx[(Z[idx] - g) < HEAD_ROOM]
+        idx = idx[(Z[idx] - g) < head]
     return idx
 
 

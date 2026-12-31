@@ -30,7 +30,7 @@ import random
 import struct
 import sys
 import types
-from collections import Counter
+from collections import Counter, defaultdict
 
 import numpy as np
 
@@ -195,6 +195,7 @@ class Ground:
         self.sheet = sheet
         self.closed = None
         self.by_key = None
+        self.doorways = ()
 
     def of(self, key):
         """The ground the pieces of side `key` stand on (side_frames.side_grounds(): `by_key`; this one where no layer says otherwise)."""
@@ -2611,6 +2612,11 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     off = sf.off_storeys(heights["rooms"])
     ground.under = piece_footing.rooms_under({rid: sf.world_row(world["rooms"][rid], n) for rid, n in off.items() if rid in world["rooms"]}, 0)
     ground.drawn = piece_footing.rooms_at({rid: sf.world_row(r, 0) for rid, r in world["rooms"].items() if rid not in off}, 0)
+    by_face = defaultdict(list)
+    for e in edges:
+        for face in (e.get("a"), e.get("b")):
+            by_face[face].append(e)
+    ground.doorways = sf.lower_doorways(world, {rid: sf.world_row(world["rooms"][rid], n) for rid, n in off.items() if rid in world["rooms"]}, by_face, 0)
     clock.lap("read")
     laid = run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(folder), sb.steps_of(out_dir), memo)
     clock.lap("land sides")
