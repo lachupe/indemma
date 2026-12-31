@@ -326,6 +326,20 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 		hang_leaf(view, leaf, turn, Vector3.UP if left else Vector3.DOWN, hinge,
 			Vector3(-scale.x if left else scale.x, scale.y, scale.z), corner, DOOR_SWING)
 
+static func swing_into_opening(view: MapRoomView, holder: Node3D, deep: float) -> void:
+	for child: Node in holder.get_children():
+		var leaf := child as MeshInstance3D
+		var door: Door = Door.of(leaf)
+		if door == null:
+			continue
+		var shut: AABB = door.shut_transform() * leaf_bounds(leaf, Transform3D.IDENTITY)
+		if shut.size.x * sin(DOOR_SWING) + shut.size.z > deep:
+			continue
+		door.away_hinge = away_hinge(view, leaf)
+		door.has_away_hinge = true
+		door.away = true
+		door.fixed = true
+
 static func finished(mesh: Mesh, finish: Array) -> ShaderMaterial:
 	return Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Color(finish[0], finish[1], finish[2]), 0.0)
 
