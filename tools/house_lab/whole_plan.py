@@ -26,7 +26,8 @@ DOOR_SPANS = (2.4, 4.0)
 NARROW, JAMBS = 1.7, 0.6
 POST_WIDE = float(P.COUNTRY_HOUSE.corner)
 APART = 0.32
-LOG_HIGH, LOG_THICK = 0.5, 0.46
+LOG_HIGH, LOG_THICK, LOG_LAP = 0.5, 0.56, 1.0
+LOG_BACK, LOG_BACK_INSIDE = 0.27, 0.33
 YARD, YARD_TOP = 0.08, 0.05
 TIMBER, IRON = "timber", "rust_iron"
 FRONTS = {"along the door": lambda side: "x" if side in ("north", "south") else "z", "through the door": lambda side: "z" if side in ("north", "south") else "x"}
@@ -167,7 +168,7 @@ def fixture_of(name: str, form: dict, body: Body, front: str, ways: list[Way], k
         x, z = hearth_at(form, body, STACK_IN)
         chimney = (exact(x + body.west), exact(z + body.north))
     axis = ridge_of(form, front)
-    material = "plank" if wall["material"] == "log" else wall["material"]
+    material = board_of(wall["material"])
     return plan.Fixture(name, f"whole {choice(form, 'kind')}", rooms=(plan.room("h", 0, 0, exact(wide), exact(deep)),), openings=tuple(openings), size=(exact(wide), exact(deep)),
                         roof=axis, roof_form=roof["form"], roof_high=roof.get("high", ""), roof_ends=roof["ends"], roof_bands=(exact(4 * (wide + deep)),),
                         chimney=chimney, look=plan.Look(pitch=roof["pitch"], covering=roof["cover"]), broken=roof.get("broken", ""),
@@ -227,14 +228,30 @@ def door_rows(form: dict, side: str, way: Way, face: float) -> list[dict]:
     return rows
 
 
-def logged(row: dict) -> list[dict]:
+def board_of(material: str) -> str:
+    return "plank" if material == "log" else material
+
+
+def logged(row: dict, side: str, within: bool) -> list[dict]:
+    """The logs of a stretch of wall lie with their backs in the board, their fronts where the board's face was."""
     foot, high = row["origin"][1] - row["size"][1] / 2, row["size"][1]
     count = max(1, round(high / LOG_HIGH))
     step = high / count
     if row["size"][0] < 0.25:
         return [row]
-    return [row] + [{**row, "key": f"{row['key']}/log-{i}", "part": "vale_log", "shape": "anchor", "origin": [row["origin"][0], round(foot + (i + 0.5) * step, 4), row["origin"][2]],
-                     "size": [row["size"][0], round(max(step, 0.45), 4), LOG_THICK], "material": "home_log", "colour": "c8b08c"} for i in range(count)]
+    axis, sign, _ = SIDES[side]
+    back = LOG_BACK_INSIDE if within else LOG_BACK
+    at, into = (0 if axis == "x" else 2), sign * (1.0 if within else -1.0)
+    face = row["origin"][at] - into * row["size"][2] / 2
+    board = {**row, "origin": list(row["origin"]), "size": [*row["size"][:2], round(row["size"][2] - back, 4)]}
+    board["origin"][at] = round(row["origin"][at] + into * back / 2, 4)
+    made = [board]
+    for i in range(count):
+        origin = [row["origin"][0], round(foot + (i + 0.5) * step, 4), row["origin"][2]]
+        origin[at] = round(face + into * LOG_THICK / 2, 4)
+        made.append({**row, "key": f"{row['key']}/log-{i}", "part": "vale_log", "shape": "anchor", "origin": origin,
+                     "size": [row["size"][0], round(max(step * LOG_LAP, 0.45), 4), LOG_THICK], "material": "home_log", "colour": "c8b08c"})
+    return made
 
 
 def thinned(row: dict, side: str, line: float) -> dict | None:
@@ -277,10 +294,10 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
              and p["role"] in ("interior", "frame", "solid", "exterior", "detail") and p["shape"] == "box"]
     for row in inner:
         if row["role"] == "interior" or "/fill-" in row["key"] or "/reveal-" in row["key"]:
-            row.update(material=lining["material"], colour=lining["colour"])
+            row.update(material=board_of(lining["material"]), colour=lining["colour"])
     for row in [r for r in outer if r.get("ground")] + inner:
         if "/reveal-" in row["key"]:
-            row.update(material=lining["material"], colour=lining["colour"])
+            row.update(material=board_of(lining["material"]), colour=lining["colour"])
         elif row["part"] in ("wall", "wall_half", "plain_end") and row["role"] != "interior" and "/fill-" not in row["key"]:
             row["colour"] = wall["colour"]
         if row["part"] == "plinth":
@@ -290,8 +307,10 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
             row = thinned(row, side if side in touch else touch[0], body.line(side if side in touch else touch[0]))
             if row is None:
                 continue
-        skinned = wall["material"] == "log" and side not in touch and row["part"] in ("wall", "wall_half", "plain_end") and row["role"] != "interior" and "/fill-" not in row["key"]
-        ground[side] += logged(row) if skinned else [row]
+        within = row["role"] == "interior" or "/reveal-" in row["key"]
+        skin = lining if within else wall
+        skinned = skin["material"] == "log" and side not in touch and (row["part"] in ("wall", "wall_half", "plain_end") or "/reveal-" in row["key"]) and not row["key"].startswith("post/")
+        ground[side] += logged(row, side, within) if skinned else [row]
     for way in ways:
         if way.side not in touch:
             ground[way.side] += door_rows(form, way.side, way, body.line(way.side))
@@ -348,7 +367,7 @@ def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way
     lining, wall = group(form, "lining"), group(form, "wall")
     crown = broken_roof.shut({"placements": made.roof + beams(form, body, tall)})
     found = {"schema": SCHEMA, "key": f"whole-{room}", "family": P.DEFAULT_FAMILY, "whole": True, "old": choice(form, "state") != "kept", "rooms": [ROOM], "size": list(size), "offsets": [[0, 0]],
-             "wall_top": tall, "body": [round(v, 4) for v in body], "inside": [inner_line(side, body, touch) for side in Body._fields], "finish": {"lining": lining["material"], "inside_colour": lining["colour"], "material": "plank" if wall["material"] == "log" else wall["material"],
+             "wall_top": tall, "body": [round(v, 4) for v in body], "inside": [inner_line(side, body, touch) for side in Body._fields], "finish": {"lining": board_of(lining["material"]), "inside_colour": lining["colour"], "material": board_of(wall["material"]),
                                                                                 "colour": wall["colour"], "framing": []},
              **crown, "frames": {ROOM: sides}, "miniature_ground": ground}
     if "hearth" in form:

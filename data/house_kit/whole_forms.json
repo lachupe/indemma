@@ -97,7 +97,7 @@
    "wall_material": {"is": "log", "ours": "the words say wooden walls; that they are logs is our choice"},
    "wall_colour": {"is": "8a6c50", "ours": "brown wood"},
    "wall_pattern": {"is": "logs", "ours": "a cabin in the woods"},
-   "lining_material": {"is": "plank", "words": "several hunting tools adorn the wooden walls"},
+   "lining_material": {"is": "log", "words": "several hunting tools adorn the wooden walls", "ours": "the words say wooden walls; the logs seen outside are the wall inside too"},
    "lining_colour": {"is": "8a7258", "ours": "brown wood"},
    "tall": {"is": 3.5, "ours": "a comfortable height above its doorway"},
    "roof_form": {"is": "gable", "ours": "a plain roof; the words name none"},

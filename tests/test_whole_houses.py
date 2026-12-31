@@ -26,7 +26,7 @@ CELL_EDGE = 8.0
 LEAF = re.compile(r"leaf|barn-door/(left|right)|stable-door/(left|right)")
 WOOD = r"wood|plank|board|log"
 SAYS = {
-    "wall_material": {"plank": WOOD, "log": r"\blog", "stone": r"stone", "plaster": r"plaster|daub"}, "lining_material": {"plank": WOOD, "stone": r"stone", "plaster": r"plaster|daub"},
+    "wall_material": {"plank": WOOD, "log": r"\blog", "stone": r"stone", "plaster": r"plaster|daub"}, "lining_material": {"plank": WOOD, "log": WOOD, "stone": r"stone", "plaster": r"plaster|daub"},
     "roof_cover": {"thatch": r"thatch|straw", "shingle": r"shingle", "slate": r"slate", "tile": r"tile"}, "roof_ends": {"gable": r"peaked|gable"}, "roof_form": {"low": r"\blow\b"},
     "wall_colour": r"white|grey|brown|paint", "lining_colour": r"white|grey|brown|paint", "wall_pattern": r"plank|board|log|post|beam", "tall": r"small|low|high|large|claustrophobic",
     "state": r"kept|clean|tidy|neat|comfortabl|worn|old|sagging|crumbled|disrepair|chewed", "hearth": r"fireplace|hearth|chimney", "shelves": r"shel(f|ves)|cabinet|pantry", "beams": r"beam",
