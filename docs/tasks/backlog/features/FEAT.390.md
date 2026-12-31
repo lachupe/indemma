@@ -35,3 +35,7 @@ The post-gate in `s1128b` took 153 s, with roughly 140 s in `test_bake_stale.py`
 ## Handoff / resume
 
 Profile after collecting the pilot baseline. Any change to gate selection follows the evidence.
+
+## Closing reason 2026-12-31
+
+Overtaken: the test it was to profile was removed (6826788b6d).
