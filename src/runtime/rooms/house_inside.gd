@@ -32,6 +32,7 @@ static func lay_around(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	laid.name = AROUND
 	laid.mesh = floor_mesh(Rect2(house.position / dims, house.size / dims))
 	laid.material_override = RoomAttach.ground_material(catalogue, around_params(catalogue, view.id))
+	laid.layers = RenderLayers.OUTSIDE_LAYER
 	seat_over_ground(laid)
 	DrawReach.none(laid)
 	RoomGroundFrame.ground_node(view).add_child(laid)

@@ -314,6 +314,7 @@ func check_ground_around(room: String, plan: Dictionary, view: MapRoomView) -> v
 	check_eq(laid != null, TypedRead.flag(plan, WholeHouse.SMALL), "room %s: land is drawn round a house smaller than its room and no other" % room)
 	if laid != null:
 		check(laid.position.y > 0.0, "room %s: the land round the house lies over the room's patch" % room)
+		check_eq(laid.layers, RenderLayers.OUTSIDE_LAYER, "room %s: the land round the house has the light of the open sky" % room)
 
 func check_states(room: String, view: MapRoomView) -> void:
 	var policy := DiscoveryPolicy.of(map)
