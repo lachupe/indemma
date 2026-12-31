@@ -50,3 +50,7 @@ closing_panel_smoke, unseen_window_smoke, shader_warmup_smoke, no_early_open_smo
 
 Next action: build it, after PERF.102 leaves the worktree mume3d-under-body.
 Blockers / unverified: Wayland and macOS are not tried.
+
+## Note 2026-12-31
+
+Handed over 2026-12-31: perf/320-quit-window-1231 @ 33c6c8bb5f731648b8186adbed35c39426b80075, can land before the bake. Review ACCEPT WITH FIXES, findings 1 to 7 fixed; gate PASSED on the tip. Measured in the real game under Xvfb: window gone 0.04 and 0.08 s after the close message, process gone after 1.7 and 2.7 s, cache 75 to 110 MB. Not shown: a real desktop and the laptop's cache of about 740 MB, Windows (the library builds and loads under wine), macOS (never compiled), a real restart through play.sh or run.sh. Native Wayland and a fullscreen window on macOS keep the old quit. A checkout needs tools/build_native.sh --only=mumecore_godot once. Done when the user has tried it on the laptop and on Windows.
