@@ -232,7 +232,6 @@ func build_now(id: String, frame: StringName) -> MapRoomView:
 	if window.plans.waits_for_deck(job.view) or props_await_faces(job.view) or not CaveWebSeats.ready(job.view):
 		return job.view
 	for stage: StringName in PROP_STAGES:
-	piece_stage = String(PROP_STAGES[piece])
 		window.props_piece(job.view, stage)
 	window.set_rung(job.view, RoomRung.PROPS)
 	var key: int = job.view.get_instance_id()
@@ -487,6 +486,7 @@ func _props_of(view: MapRoomView) -> void:
 	if PROP_STAGES[piece] == &"room.gems" and not _gems_ready(view):
 		_note_piece(view.id, RoomRung.PROPS, started)
 		return
+	piece_stage = String(PROP_STAGES[piece])
 	var more: bool = window.props_piece(view, PROP_STAGES[piece], started + LAYING_USEC)
 	_note_piece(view.id, RoomRung.PROPS, started)
 	if more:
