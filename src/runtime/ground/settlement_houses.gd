@@ -30,7 +30,7 @@ const BODIES: StringName = &"settlement_bodies"
 const POSE: StringName = &"settlement_pose"
 
 var judged: Array[AABB] = []
-var tall := PackedFloat32Array()
+var building_highs := PackedFloat32Array()
 var pose: Transform3D
 var bounds := AABB()
 var corners := PackedVector3Array()
@@ -67,9 +67,9 @@ static func stand(node: Node3D, pieces: Array[MeshInstance3D], ground: Callable,
 	if split.houses < LEAST_HOUSES:
 		return NAN
 	split.judged = split.boxes.slice(0, split.houses)
-	split.tall.clear()
+	split.building_highs.clear()
 	for box: AABB in split.judged:
-		split.tall.append(box.size.y)
+		split.building_highs.append(box.size.y)
 	if not steep and split.score(node.transform, ground, Transform3D.IDENTITY, taken).x == 0.0:
 		return NAN
 	var squeeze: Transform3D = split.fitting(node.transform, ground, taken)
@@ -138,7 +138,7 @@ static func stand_composed(node: Node3D, standing: Array[MeshInstance3D], ids: A
 			highest_of = maxf(highest_of, box.size.y)
 	for box: AABB in split.judged:
 		if box.size.y >= BUILDING_SHARE * highest_of:
-			split.tall.append(box.size.y)
+			split.building_highs.append(box.size.y)
 	if split.judged.is_empty() or not steep and split.score(node.transform, ground, Transform3D.IDENTITY, taken).x == 0.0:
 		return NAN
 	var squeeze: Transform3D = split.fitting(node.transform, ground, taken)
@@ -415,7 +415,7 @@ static func land_across(box: AABB, placed: Transform3D, ground: Callable) -> Vec
 	return Vector2(low, high)
 
 func least_size(placed: Transform3D) -> float:
-	var heights: PackedFloat32Array = tall.duplicate()
+	var heights: PackedFloat32Array = building_highs.duplicate()
 	heights.sort()
 	var door: float = DOOR_OF_HOUSE * heights[floori(heights.size() / 2.0)] * placed.basis.y.length()
 	return minf(DOOR_OF_FIGURE * Grid.FIGURE_HEIGHT / maxf(door, 0.001), 1.0)

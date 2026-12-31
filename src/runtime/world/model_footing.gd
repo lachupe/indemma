@@ -371,7 +371,7 @@ static func taken_round(root: LocalSpaceRoot, origin: Vector3i) -> Callable:
 		own.append(str(way["room"]))
 	var level: int = layout.cell_of(outside).z
 	var placed: Transform3D = root.transform
-	return func(local: Vector3) -> bool: return taken_at(layout, placed * local, origin, level, own)
+	return func(local: Vector3) -> bool: return ModelFooting.taken_at(layout, placed * local, origin, level, own)
 
 static func taken_at(layout: MapLayout, at: Vector3, origin: Vector3i, level: int, own: PackedStringArray) -> bool:
 	if wet_at(layout, at, origin):
