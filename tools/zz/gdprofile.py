@@ -135,7 +135,7 @@ def main():
         now = time.time()
         if not began and os.path.exists("%s-%s.start" % (stem, parts[0])) and seen.get("set_pid"):
             began = now
-            game.send("profiler:servers", [True, [0, False]])
+            game.send("profiler:servers", [True, [8000, False]])
             print("profiling", flush=True)
         if began and not ended and now - began >= seconds:
             ended = now
