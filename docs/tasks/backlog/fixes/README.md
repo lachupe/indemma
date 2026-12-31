@@ -37,6 +37,7 @@
 | [FIX.2390 — — Map test reds after 0.6.0, no bake: stale tests and warm-up list (instance_cache, stairs, cover_house_floor, entrance_position, face_rows, props, warm_held)](../../../../docs/tasks/backlog/fixes/FIX.2390.md) | needs-verification | P1 |
 | [FIX.2392 — — Map test reds after 0.6.0, next bake: outsides with air under one end, Mayor's Office roof gap, a Fornost market lamp, one wall kit, land over a Rivendell floor (entrances, rules_build, lid_height_map, lamp_spacing, place_people_drawn, instance_floors)](../../../../docs/tasks/backlog/fixes/FIX.2392.md) | assigned | P1 |
 | [FIX.2397 — — The store repository is 7.4 GB and growing: stop storing pictures twice, start a fresh repository, guard its size](../../../../docs/tasks/backlog/fixes/FIX.2397.md) | open | P1 |
+| [FIX.2463 — — House walls stepping down Rivendell's garden path belong to no house](../../../../docs/tasks/backlog/fixes/FIX.2463.md) | assigned | P1 |
 | [FIX.16 — Modern combat messages](../../../../docs/tasks/backlog/fixes/FIX.16.md) | parked | P2 |
 | [FIX.212 — — Caras Galadhon's green earth wall and its fosse (Lorien's wall rooms drawn as stone boxes)](../../../../docs/tasks/backlog/fixes/FIX.212.md) | open | P2 |
 | [FIX.226 — — A Great Hall (34276): a stretched, shattered rock band between the wall's cornice and the vault](../../../../docs/tasks/backlog/fixes/FIX.226.md) | parked | P2 |
@@ -159,6 +160,7 @@
 | [FIX.2459 — — Last Bridge Fortress: beside the guard room the ground lies as bare pale patches with holes, not as the field round it](../../../../docs/tasks/backlog/fixes/FIX.2459.md) | open | P2 |
 | [FIX.2460 — — A house's door shows no leaf after the house is learnt from its street](../../../../docs/tasks/backlog/fixes/FIX.2460.md) | open | P2 |
 | [FIX.2461 — — 9387: a round rock slab stands before the cave wall between two doors, with black strips in the wall behind it](../../../../docs/tasks/backlog/fixes/FIX.2461.md) | open | P2 |
+| [FIX.2462 — — In first person every solid storey above is drawn, in miniatures and in towns](../../../../docs/tasks/backlog/fixes/FIX.2462.md) | assigned | P2 |
 | [FIX.473 — — MMapper carries hunger and thirst in the effects list beside MMapper.Char.Needs: drop them there](../../../../docs/tasks/backlog/fixes/FIX.473.md) | assigned | P3 |
 | [FIX.748 — — 102813 Inside a Towering Keep: the column is a stretched sandstone block, the words say a grey stone column, hexagonal, widening to the ceiling](../../../../docs/tasks/backlog/fixes/FIX.748.md) | open | P3 |
 | [FIX.1234 — — House lab: a four-way wall joint in a dwarven hall gets a column, not a flush pier](../../../../docs/tasks/backlog/fixes/FIX.1234.md) | open | P3 |
