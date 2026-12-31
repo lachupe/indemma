@@ -220,6 +220,10 @@ and at most `REACH` cells away, stays open: the great hedge closes it, no low he
 Its stone and timber walls are open courses of `ring_course` with the assemblies `bree-east` and `bree-west`. The bank and the dike are dug after a course's level strip.
 Not yet the ring's: the symbols a town or a
 palisaded village is drawn as from outside (`CampOutside`, `PalisadeRing.stand()`).
+A village takes care of its exits (`city_ring.village_ways()`): on a way shown openly into a village's outside, the face outside lays no
+fence, wall or battlement, since the village's symbol draws its own edge, and the face inside a fence or hedge village lays that course
+with the way's opening. A palisade's inner face is the ring's. Secret ways, doors to a room indoors, a building's own wall and a stone
+town's gates stay as they are.
 
 A village or camp seen from outside is composed per space in `data/render/camp_outsides.json`, which the client alone reads
 (FEAT.764): `pieces` (installed models, scaled evenly) and `houses` (designs of `data/house_kit/plain`), each with its spot and

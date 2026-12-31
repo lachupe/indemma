@@ -68,6 +68,7 @@ from bake.sockets import curtain_walls, gem_layout
 
 YIELDING = (*COURSE, LOW_WALL)
 STREET_PLOTS = "data/house_kit/street_plots.json"
+BUILT_CLOSURES = ("building_back", "drystone_wall", "ruined_wall", "fence", "palisade", "wall", "town_wall")
 from bake.shared.grid import RING_OUT as OUT  # noqa: E402
 INWARD_MOST = 1.5
 from bake.shared.grid import RING_SINK as SINK  # noqa: E402
@@ -1154,6 +1155,34 @@ def plan(world, edges):
             out[e["key"]] = row
             if into:
                 out[e["key"]]["front"] = front_of(e, here)
+    return out
+
+
+def village_ways(world, edges, sides):
+    """{edge key: the course kind laid on it, "" for none; `sides`: the pass's side records, a face whose record closes it with no
+    fence, wall or battlement keeps what it has} of the ways shown openly into a village seen from outside (the user: the village takes
+    care of its exits). The face outside lays no course, the village's symbol draws its own edge there; the face inside lays the village's
+    own kind with the way's opening. A palisade's inner face is the ring's (plan_ring()), a stone town's ways are its gates, a way indoors, a
+    building's own wall and a secret way stay as they are."""
+    ring = world.get("ring") or {}
+    kinds, town, indoors = ring.get("kind") or {}, ring.get("town") or {}, ring.get("indoors") or ()
+    out = {}
+    for e in edges:
+        a, b = e.get("a"), e.get("b") or e.get("across")
+        if e.get("kind") not in WAY_KINDS or secret_way(e) or e.get("dir_a") not in pw.SIDES or not b or a in indoors or b in indoors:
+            continue
+        if any((e.get(face) or {}).get("built") for face in ("kit_a", "kit_b")):
+            continue
+        for own, other in ((a, b), (b, a)):
+            place, kind = str(town.get(own) or ""), kinds.get(own)
+            if not place.startswith("space:") or town.get(other) == place or kind not in (*YIELDING, PALISADE):
+                continue
+            rec = sides.get(e["key"]) or {}
+            if own not in (a, e.get("b")):
+                if str(rec.get("blocker") or (rec.get("enclosure") or {}).get("kind")) in BUILT_CLOSURES:
+                    out.setdefault(e["key"], "")
+            elif kind in COURSE:
+                out[e["key"]] = kind
     return out
 
 
