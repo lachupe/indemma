@@ -190,16 +190,20 @@ static func pour(holder: Node3D, catalogue: MapCatalogue, plan: Dictionary, side
 		holder.add_child(glass, true)
 
 static func poured_side(catalogue: MapCatalogue, key: String, plan: Dictionary, rows: Array, use: WindowLight.Use) -> Poured:
-	var kept := catalogue.derived_get(POURED, key) as Poured
-	if kept != null:
-		return kept
+	var kept: Variant = catalogue.derived_get(POURED, key)
+	if kept is Poured:
+		var known: Poured = kept
+		return known
 	var rooms := TypedRead.arr(plan, "rooms")
 	var made := Poured.new()
 	made.panes = HouseKitCrown.Panes.new(str(rooms[0]), false)
 	var laid := {"placements": rows, "rooms": rooms, "family": plan.get("family", "")}
 	made.panes.lodge(laid, str(rooms[0]), use)
 	HouseKitCrown.append_plan(laid, Vector3.ZERO, made.walls, made.walls, made.panes)
-	return catalogue.derived_keep(POURED, key, made) as Poured if made.walls.waits.is_empty() else made
+	if made.walls.waits.is_empty():
+		var first: Poured = catalogue.derived_keep(POURED, key, made)
+		return first
+	return made
 
 static func lay_yard(holder: Node3D, plan: Dictionary, facing: String, centre: Vector3) -> void:
 	var rows := TypedRead.arr(plan, YARD).filter(func(row: Dictionary) -> bool: return TypedRead.text(row, "key").ends_with("/" + facing))
