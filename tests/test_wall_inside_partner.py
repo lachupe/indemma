@@ -609,7 +609,7 @@ VARIANT_TABLE = {
                         "variants": {"wall_detail": ["dwarven/wall-niche", "dwarven/wall-band"]}},
         "wood_panel": {"base": "worked", "front": ["wall_detail"], "detail_share": 0.25,
                        "files": {"wall": "elven_house/wall-plain", "wall_detail": "elven_house/wall"},
-                       "variants": {"wall_detail": ["mannish/wall-buttress", "mannish/wall-course"]}},
+                       "variants": {"wall_detail": ["mannish/wall-buttress", "mannish/wall-half"]}},
     },
 }
 VARIANT_EDGE_TABLE = {
@@ -618,7 +618,7 @@ VARIANT_EDGE_TABLE = {
                     "variants": {"wall_detail": ["dwarven/wall-niche", "dwarven/wall-band"]}, "whole": [], "own": [1.0, 1.0, 1.0]},
     "wood_panel": {"base": "worked", "front": ["wall_detail"], "share": 0.5,
                    "files": {"wall": "elven_house/wall-plain", "wall_detail": "elven_house/wall"},
-                   "variants": {"wall_detail": ["mannish/wall-buttress", "mannish/wall-course"]}, "whole": [], "own": [1.0, 1.0, 1.0]},
+                   "variants": {"wall_detail": ["mannish/wall-buttress", "mannish/wall-half"]}, "whole": [], "own": [1.0, 1.0, 1.0]},
 }
 
 
