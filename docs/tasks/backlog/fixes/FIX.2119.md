@@ -11,11 +11,12 @@ verification: {"scenario": "Rooms that only mention fields, plains or grass arou
 topic_plan: "self"
 fast_check: "test_side_compose.py, red first"
 deep_check: "landing gate and the list of changed rooms with their words"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "handed-over"
 branch: "fix/words-bake-1231"
 worktree: "mume3d-bf-words"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-words", "branch": "fix/words-bake-1231", "started": "2026-12-30T23:22:47Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "72c80daff2", "verdict": "land", "check": ["test_side_compose.py"], "source": "<storage>/topics/bugfixing-1230/review-324.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2119 — Rooms that mention surrounding fields, plains or grass are read as walled-in places
@@ -64,3 +65,14 @@ fix/words-bake-1231: built and green, but 2253, 17770, 101423, 96672, 108508, 11
 ## Note 2026-12-31
 
 31 Dec, decided by the Bugfixing session (not the user): the count of 825 rooms stands instead of 150 to 420; the two old counts were each narrower than the same wording ('surrounding land, area, countryside'), and a random sample of 45 of the 825 read right. Seven rooms with some enclosure in their words lose the one seeded course: 2253, 17770, 14423, 117309 (outdoors; walls their words name on a side still draw there, 117309's fences name no side), 108508 (a garden between buildings), 101423 and 96672 (indoors). Accepted: a rule that keeps them would need the word 'wall' or 'fence' anywhere in the text, which brings back the open rooms. A hand line can give one of them its course if it is missed.
+
+## Independent review 2026-12-31 · 72c80daff2 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-31
+- sha: 72c80daff2
+- verdict: land
+- check: test_side_compose.py
+- source: <storage>/topics/bugfixing-1230/review-324.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
