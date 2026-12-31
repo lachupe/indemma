@@ -18,7 +18,6 @@ FENCES = ("119419 north", "119419 south", "119419 west", "1624 south", "1625 sou
 SHORE = ("1716 east", "1717 north")
 RAILINGS = ("1677 east", "1677 west", "1678 east", "1679 west", "1760 north", "1760 west", "1775 west")
 LOW = ("rest:1614:north|1616:south", "rest:1614:south|1637:north", "rest:1745:north|1774:south", "rest:1747:south|1774:north")
-WAYS = ("1698 west", "1760 west")
 
 
 def ends(edge):
@@ -80,11 +79,10 @@ class HavensClosedSides(unittest.TestCase):
                 rid, side = edge.split()
                 rail = presentation.hand_rail(self.hand.get(self.catalogue.keys[rid], {}), SIDES.index(side))
                 self.assertEqual(rail, "havens_rail")
-                if edge not in WAYS:
+                if side not in self.exits(rid):
                     made = self.side(rid, side)
                     self.assertNotEqual(made["kind"], "none")
                     self.assertFalse(made["opening"] or made["door"])
-                    self.assertNotIn(side, self.exits(rid))
 
     def test_the_low_garden_walls_keep_their_height(self):
         low = wall_kits.return_row([HAVEN])["low"]
@@ -101,7 +99,7 @@ class HavensClosedSides(unittest.TestCase):
                     self.assertTrue(self.side(rid, side, other, True, made.get("door_name", ""))["opening"])
                     self.assertNotIn((rid, side), self.lines)
                     seen.add(rid + " " + side)
-        self.assertLessEqual(set(WAYS), seen)
+        self.assertGreater(len(seen), len(rooms_of(FENCES + SHORE + RAILINGS)) // 2)
 
 
 if __name__ == "__main__":

@@ -1143,10 +1143,11 @@
   "fornost-secluded-garden": {
    "kind": "fence",
    "sides": [
-    "108508 south"
+    "108508 south",
+    "108508 west"
    ],
    "origin": "hand",
-   "evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". A Secluded Garden, \"a proud garden spreads out here between the buildings\": a fence closes the side where a house wall belonged to no building. Undo: drop this line."
+   "evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". A Secluded Garden, \"a proud garden spreads out here between the buildings\": a fence closes the sides where a house wall belonged to no building; the way west stays. Undo: drop this line."
   },
   "fornost-road-twisted-path": {
    "kind": "thorns",
@@ -1207,6 +1208,31 @@
    ],
    "origin": "hand",
    "evidence": "FIX.2471 (closed sides, 2026-12-31): The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually, if ther eis none\". The words \"sculpted shrubbery grow abundantly\". They name no hedge as the garden's edge; a low fence closes it, as at the vineyard of the same home (1695). Undo: drop this line."
+  },
+  "rivendell-garden-114374-east": {
+   "kind": "fence",
+   "sides": [
+    "114374 east"
+   ],
+   "origin": "hand",
+   "evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". Mangkubumi's Garden: its words name flowers, rocks and a few bushes in the north, nothing that closes the east. A fence stands beside the way. Undo: drop this line."
+  },
+  "rivendell-lane-101330-south": {
+   "kind": "fence",
+   "sides": [
+    "101330 south"
+   ],
+   "origin": "hand",
+   "evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". \"South of the path the slope is dominated by vineyards\": nothing closes the lane there; the fence of its north side stands on the south too, beside the way. Undo: drop this line."
+  },
+  "rivendell-small-park-101332": {
+   "kind": "fence",
+   "sides": [
+    "101332 east",
+    "101332 west"
+   ],
+   "origin": "hand",
+   "evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". The trees of the park stand round its lawn (\"a circle of tall pine trees surrounds the lawn\"); the fence of its north and south sides closes the park beside the lane, low enough for \"some view over the roofs\". Undo: drop this line."
   },
   "fix2471-havens-pond-fence": {
    "kind": "fence",

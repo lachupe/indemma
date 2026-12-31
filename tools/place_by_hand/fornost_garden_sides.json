@@ -66,10 +66,14 @@
 					"south": {
 						"kind": "fence",
 						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". \"A proud garden spreads out here between the buildings\": a fence closes the side where a house wall belonged to no building. Undo: drop this side"
+					},
+					"west": {
+						"kind": "fence",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". The garden has the same fence on its south side; the words name flowers and no hedge. The way to the lane stays. Undo: drop this side"
 					}
 				}
 			},
-			"evidence": "A Secluded Garden (\"a proud garden spreads out here between the buildings\"): its west side is a hedge, as from the lane, not a house wall. Undo: drop this line (spec fornost-garden-sides)"
+			"evidence": "A Secluded Garden (\"a proud garden spreads out here between the buildings\"): its west side is the garden's fence, not a house wall. Undo: drop this line (spec fornost-garden-sides)"
 		},
 		{
 			"room": "map:113516",

@@ -57,7 +57,7 @@
 					"west": {
 						"kind": "railing",
 						"make": "havens_rail",
-						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this is really just an extension of the park further east\". A low railing closes the part of the side past the gate instead of a house front with no house behind it; the gate stays as it is. Undo: drop this line (spec havens-open-sides-1231-railings)."
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this is really just an extension of the park further east\". A low railing closes the orchard on its west side, as on its north side. Undo: drop this line (spec havens-open-sides-1231-railings)."
 					},
 					"north": {
 						"kind": "railing",
@@ -66,7 +66,7 @@
 					}
 				}
 			},
-			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this is really just an extension of the park further east\". A low railing closes the part of the side past the gate instead of a house front with no house behind it; the gate stays as it is. Undo: drop this line (spec havens-open-sides-1231-railings)."
+			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this is really just an extension of the park further east\". A low railing closes the orchard on its west side, as on its north side. Undo: drop this line (spec havens-open-sides-1231-railings)."
 		},
 		{
 			"room": "map:1775",

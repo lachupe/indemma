@@ -37,14 +37,14 @@ ROOMS = [
     "18155", "96836", "96845", "99001", "101330", "111189", "95144", "96846", "96867", "95149", "119443",
     "119444", "99000", "114374", "114375", "115658", "8065", "8066", "8067", "8068",
 ]
-CLOTH, FIELD, RAIL, HEDGE, TIMBER, STONE = "look/canvas/", "field_wall", "balustrade", "thicket", "town_finish/pale-wood", "rivendell/bay"
+CLOTH, FIELD, RAIL, FENCE, TIMBER, STONE = "look/canvas/", "field_wall", "balustrade", "fence", "town_finish/pale-wood", "rivendell/bay"
 RUNS = (CLOTH, FIELD, RAIL, TIMBER, "/bay-")
 STANDS = {
     ("8003", "south"): CLOTH, ("8020", "north"): TIMBER, ("96845", "north"): TIMBER,
     **{("8066", side): RAIL for side in ("north", "east", "south", "west")},
     **{("119443", side): RAIL for side in ("north", "south")},
     **{("99000", side): RAIL for side in ("north", "east", "west")}, ("99000", "south"): STONE,
-    ("114374", "north"): RAIL, ("114374", "east"): HEDGE, ("114374", "west"): RAIL, ("114374", "south"): STONE,
+    ("114374", "north"): RAIL, ("114374", "east"): FENCE, ("114374", "west"): RAIL, ("114374", "south"): STONE,
     ("115658", "north"): FIELD, ("115658", "east"): FIELD, ("115658", "south"): FIELD, ("115658", "west"): FIELD,
 }
 WAYS = {("8020", "north"): 8.0, ("96845", "north"): 8.0, ("99000", "south"): 8.0, ("114374", "east"): 8.0, ("114374", "south"): 8.0,
