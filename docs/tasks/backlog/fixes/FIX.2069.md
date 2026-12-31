@@ -63,3 +63,7 @@ Exact for 23 unlaid ways only: 13 free, 3 covered up to 0.3 m, 7 more. The other
 ## Note 2026-12-30
 
 Still so on main dd87acf460: the level notch before 2718 west and the banks beside 111814 east are plain to see, pictured found (caves-sheet-0.jpg).
+
+## Note 2026-12-31
+
+31 Dec: counted on today's land: 135 hidden mouths, 107 with land laid; a slot of more than 0.5 at 42, a level apron at 29, almost none at control spots 14 units beside. Still real. Decided by the Bugfixing session (technique, not looks): unfound the hillside is plain, found it looks as today; how (a patch when found, or a cover until found) is being planned, storage/topics/bugfixing-1230/o11-arrows/PLAN-2069.md.
