@@ -41,9 +41,7 @@ func lit(turn: Vector3, energy: float, ambient: Color, ambient_energy: float) ->
 
 
 func present(figure: Node3D) -> void:
-	if coming != null:
-		coming.queue_free()
-	_wait.finish()
+	drop_coming()
 	coming = figure
 	figure.visible = false
 	add_child(figure)
@@ -53,13 +51,18 @@ func present(figure: Node3D) -> void:
 	set_process(true)
 
 
-func clear() -> void:
+func drop_coming() -> void:
 	_wait.finish()
-	for figure: Variant in [shown, coming]:
-		if is_instance_valid(figure):
-			(figure as Node3D).queue_free()
-	shown = null
+	if is_instance_valid(coming):
+		coming.queue_free()
 	coming = null
+
+
+func clear() -> void:
+	drop_coming()
+	if is_instance_valid(shown):
+		shown.queue_free()
+	shown = null
 	set_process(false)
 
 

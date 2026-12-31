@@ -29,6 +29,9 @@ const NO_CLOSE: Dictionary[String, String] = {
 	"offline_screen": "a step screen: Back in its foot is navigation",
 	"login_dialog": "its dismiss has a consequence the words name: Use the terminal",
 }
+const ATTACHED: Dictionary[String, String] = {
+	"res://src/runtime/hud/reverse_search.gd": "a list that hangs on the text field given to its constructor (reverse_search_smoke)",
+}
 const RATCHET: String = "res://tests/hud_style_ratchet.json"
 ## Windows whose foot offers no default, with the reason (the default mark's count leaves them out).
 const NO_DEFAULT: Dictionary[String, String] = {
@@ -95,12 +98,12 @@ static func window_scripts() -> Array[String]:
 	marked.sort()
 	var windows: Array[String] = []
 	for path: String in marked:
-		if not (load(path) as Script).is_abstract():
+		if not ATTACHED.has(path) and not (load(path) as Script).is_abstract():
 			windows.append(path)
 	return windows
 
 static func bare_window(script: GDScript) -> Control:
-	if script == null or script.is_abstract() or not script.can_instantiate():
+	if script == null or ATTACHED.has(script.resource_path) or script.is_abstract() or not script.can_instantiate():
 		return null
 	return script.new() as Control
 

@@ -1521,9 +1521,6 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 				var worn := node.get_surface_override_material(surface) as ShaderMaterial
 				if worn != null:
 					node.set_surface_override_material(surface, Palette.loose(worn))
-	if model.has("jewel_sockets") and not ModelMeshes.is_stand_in(mesh):
-		const JewelFruit = preload("res://src/runtime/rooms/jewel_fruit.gd")
-		JewelFruit.hang(node, name, TypedRead.arr(model, "jewel_sockets"))
 	var burns: Variant = FIRE_PIECES.get(name, model.get("fire"))
 	if burns is Dictionary and not PropLooks.unlit(item_state):
 		var box: AABB = mesh.get_aabb()

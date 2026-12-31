@@ -421,9 +421,12 @@ static func cut_with_dots(label: Label) -> void:
 	label.mouse_filter = Control.MOUSE_FILTER_PASS
 	label.resized.connect(HudStyle.say_what_is_cut.bind(label))
 
-static func say_what_is_cut(label: Label) -> void:
+static func is_cut(label: Label) -> bool:
 	var wanted: float = label.get_theme_font(&"font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
-	label.tooltip_text = label.text if wanted > label.size.x else ""
+	return label.clip_text and wanted > label.size.x
+
+static func say_what_is_cut(label: Label) -> void:
+	label.tooltip_text = label.text if is_cut(label) else ""
 
 static func tint(control: Control, token: StringName) -> void:
 	if control is Button:

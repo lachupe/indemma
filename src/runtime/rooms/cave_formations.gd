@@ -82,11 +82,12 @@ static func radius_at(kind: String, up: float) -> float:
 	return most
 
 static func footprints(room: MapRoomView, level: float = 0.0) -> Array[Vector3]:
+	return footprints_of(CaveRoomField.of(room), room.built_facts.formation_kinds, level)
+
+static func footprints_of(field: CaveRoomField, kinds: Array, level: float = 0.0) -> Array[Vector3]:
 	var out: Array[Vector3] = []
-	var field: CaveRoomField = CaveRoomField.of(room)
-	if field == null or field.pieces.is_empty() or room.built_facts.formation_kinds.is_empty():
+	if field == null or field.pieces.is_empty() or kinds.is_empty():
 		return out
-	var kinds: Array = room.built_facts.formation_kinds
 	for at: int in range(0, field.pieces.size(), CaveRoomField.PIECE):
 		if field.pieces[at] >= kinds.size():
 			continue

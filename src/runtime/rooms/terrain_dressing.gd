@@ -235,7 +235,7 @@ static func crown_mesh() -> ArrayMesh:
 	if _crown != null:
 		return _crown
 	var ball := ShapeLibrary.make_sphere(1.0, 2.0, 9, 5)
-	var arrays: Array = ball.get_mesh_arrays()
+	var arrays: Array = GpuReadback.arrays(ball, 0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	for i: int in range(points.size()):
 		var p: Vector3 = points[i]

@@ -6,6 +6,42 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-31 — Dwarven rooms no longer show a black gap above the wall beside a stair, and ornate stairs in ruined halls are drawn as dwarven stairs.
+
+## 2026-12-31 — Trapdoors and hatches in cave and rock floors and ceilings are drawn again, so a shut way up or down no longer looks like an open hole.
+
+## 2026-12-31 — A door made of one boulder now rolls aside when opened instead of sinking into the floor.
+
+## 2026-12-31 — A rock door in a cave shows one pair of leaves, without a second dark doorway standing in front of it.
+
+## 2026-12-31 — The first-run guide has a page for the column of buttons at the right.
+
+## 2026-12-31 — Doors in bare rock no longer show a second dark doorway behind them.
+
+## 2026-12-31 — The guide has a page about the column of buttons on the right, and its walking page says that no letter key means north.
+
+## 2026-12-31 — A boulder that rolls aside from a doorway now rests where it has the most room, clear of the other ways and in the same spot from both sides.
+
+## 2026-12-31 — The equipment window and the character screens no longer stop the game while their figure is made.
+
+## 2026-12-31 — The inventory says in full what a pouch or sack is waiting for: looking inside, closed, empty.
+
+## 2026-12-31 — A pouch or sack that could not be looked into says so instead of "looking inside" for ever.
+
+## 2026-12-31 — The game repeats less work in every frame, most of all while you walk.
+
+## 2026-12-31 — In a fight, your hit points are written beside your bar in the fight line instead of on it, so they are easy to read.
+
+## 2026-12-31 — An item you give while the inventory is still reading is now sent afterwards, or the window says it was not sent.
+
+## 2026-12-31 — Late or repeated answers from MUME no longer show twice or in the wrong window.
+
+## 2026-12-31 — The tooltip on the line at the foot of a window no longer shows old words.
+
+## 2026-12-31 — The rock and land around a town or cave no longer vanish for a moment when a way out comes into sight.
+
+## 2026-12-31 — Someone who comes in just as their look is updated no longer stays invisible with only a shadow.
+
 ## 2026-12-31 — While you stand in a quiet place, what is still missing around you is filled in faster, also before your first fight and in empty rooms.
 
 ## 2026-12-31 — Walking about in a room with Shift never takes you to the next room when you let go.
@@ -261,39 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-30 — Graphics has a new Anti-aliasing choice, MSAA 4x: thin edges shimmer less, at the most cost to the graphics card.
 
 ## 2026-12-30 — Grass no longer covers a cave's stairs down once they are found, or lies inside a stair cut.
-
-## 2026-12-30 — The arched doors of the two tree homes now wear plank door leaves.
-
-## 2026-12-30 — After changing character, the first room you stand in is discovered for the new character, never for the one that left.
-
-## 2026-12-30 — Things measured against a rough rock ceiling now meet the rock as it is drawn.
-
-## 2026-12-30 — Whenever Discovery mode switches on or off, a notice says why and offers one click back.
-
-## 2026-12-30 — Filling a lantern while the inventory is still refreshing now updates what you carry.
-
-## 2026-12-30 — Cave walls seen close are no longer smeared into streaks.
-
-## 2026-12-30 — Heather, clover and other low plants keep their leaves on the Minimum and Laptop settings instead of thinning away
-
-## 2026-12-30 — In Discovery mode the room you log in to is now learned at once, without typing look.
-
-## 2026-12-30 — Keep the five dungeon rooms in place when the stair belongs to the city. Only the prior base coordinates change.
-
-## 2026-12-30 — A room built over another no longer has its outer walls laid twice.
-
-## 2026-12-30 — Farmer Maggot's house has one thatched roof, and the Circular Temple in Fornost has a court and a round tower beside it.
-
-## 2026-12-30 — Fornost's halls, Tharbad's water gate and the refugees' pavilion wear roofs of their own, and Astroc's hall a dome of light and dark stone.
-
-## 2026-12-30 — A ruined elven wall closed over a doorway keeps its ruined stones.
-
-## 2026-12-30 — One more small hobbit home has a round-doored smial outside.
-
-## 2026-12-30 — Two ruined inns and a tumbled tower house now stand as broken stone buildings.
-
-## 2026-12-30 — Six small homes, stables and farm buildings now stand as houses of their own outside.
-
-## 2026-12-30 — Fornost's Grand Hall of Red no longer wears a small timber house.
-
-## 2026-12-30 — The top of Caras Galadhon's green wall is edged with turf instead of stone.

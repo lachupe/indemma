@@ -158,6 +158,7 @@ func consider() -> bool:
 	press.window_open = consider_line.is_visible_in_tree
 	press.changed.connect(settle_consider)
 	considering = press
+	_considered = word
 	consider_line.text = "Consider: …"
 	consider_line.visible = true
 	card.reset_size()
@@ -196,6 +197,7 @@ var stats_box := VBoxContainer.new()
 ## The verdict of a Consider, under the health.
 var consider_line := Label.new()
 var considering: CommandPress = null
+var _considered: String = ""
 var _verb_press: CommandPress = null
 var _verb_id: String = ""
 ## What a peek at the figure showed, under the equipment.
@@ -427,7 +429,7 @@ func resolve_look(command: String) -> Dictionary:
 
 func on_package(package: String, payload: Variant) -> void:
 	if package == Protocol.MMAPPER_CHAR_CONSIDER and payload is Dictionary:
-		on_consider(str((payload as Dictionary).get("text", "")), str((payload as Dictionary).get("verdict", "")))
+		on_consider(str((payload as Dictionary).get("text", "")), str((payload as Dictionary).get("target", "")))
 		return
 	if package == Protocol.MMAPPER_CHAR_INVENTORY and payload is Dictionary and bool((payload as Dictionary).get("peek", false)):
 		on_peek(AnsiText.strip(str((payload as Dictionary).get("owner", ""))).strip_edges(), (payload as Dictionary).get("items", []))
@@ -474,10 +476,10 @@ func peek_row(item: Dictionary, words: String) -> Control:
 	row.add_child(label)
 	return row
 
-## MUME's verdict on the Consider that waits, as MMapper read it: shown under the health when the dialog is
-## still about that figure. A verdict nobody asked for is not shown.
-func on_consider(text: String, _verdict: String) -> void:
+func on_consider(text: String, target: String) -> void:
 	if considering == null or text.strip_edges().is_empty():
+		return
+	if not target.strip_edges().is_empty() and target.strip_edges().nocasecmp_to(_considered) != 0:
 		return
 	considering = null
 	if up():

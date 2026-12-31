@@ -198,7 +198,7 @@ func _gem_warm() -> void:
 	check(HouseKitCrown.gem_ids().has(id), "the gem plans are listed: %s" % [HouseKitCrown.gem_ids()])
 	var kept: Dictionary = {}
 	var steps: int = 0
-	while not HouseKitCrown.warm_gems(kept, Time.get_ticks_usec() + 1000) and steps < 6000:
+	while not HouseKitCrown.warm_gems(kept, HouseKitCrown.gem_ids(), Time.get_ticks_usec() + 1000).is_empty() and steps < 6000:
 		steps += 1
 		await process_frame
 	var draft: HouseDraft = kept.get(id)

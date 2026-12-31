@@ -878,6 +878,10 @@ for round in 1 2 3; do
     run_owed
     stop_on "$?" "the owed preflight" "the owed preflight checks are red (above); nothing pushed"
   fi
+  if [[ -f tools/release_check.py ]]; then
+    python3 tools/release_check.py "--base=$base" 8>&- 9>&-
+    stop_on "$?" "the release closure check" "the release closure check failed (above); nothing pushed"
+  fi
   if (( dry )); then note "dry run: merged $remote/main and passed $result; stopping before the lock"; exit 0; fi
   wait_store_upload || exit 1
 

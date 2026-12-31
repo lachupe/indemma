@@ -14,6 +14,9 @@ extends RichTextLabel
 const END_SLACK: float = 4.0
 const NEWEST: int = 3
 
+static func is_written(label: RichTextLabel) -> bool:
+	return label.get_paragraph_count() > 1 or label.get_total_character_count() > 0
+
 func _has_point(point: Vector2) -> bool:
 	if not Rect2(Vector2.ZERO, size).has_point(point):
 		return false
@@ -52,7 +55,7 @@ func lines_bottom() -> float:
 
 func kept_clear() -> Array[Rect2]:
 	var words: Array[Rect2] = []
-	if get_total_character_count() == 0:
+	if not is_written(self):
 		return words
 	var top: float = get_theme_stylebox(&"normal").get_margin(SIDE_TOP) + TimeGutter.bottom_shift(self) - float(get_v_scroll_bar().value)
 	var first: float = newest_top()

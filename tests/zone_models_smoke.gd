@@ -397,10 +397,10 @@ func check_preload() -> void:
 	here = "a2"
 	# A figure waiting comes before the zone's models: the one in the making is set aside for the figure's.
 	waited = 0
-	while not bool(pool._making.get("ahead", false)) and waited < 60:
+	while not pool.making_ahead() and waited < 60:
 		await process_frame
 		waited += 1
-	check(bool(pool._making.get("ahead", false)) and pool.warmed == 0, "a zone's model is in the making (%d frames)" % waited)
+	check(pool.making_ahead() and pool.warmed == 0, "a zone's model is in the making (%d frames)" % waited)
 	chars = occupants.chars
 	chars.apply_add(mob(5, "a woman"))
 	check(not bodied(occupants.views.get(5)), "a figure of a model not made ready waits, as before")

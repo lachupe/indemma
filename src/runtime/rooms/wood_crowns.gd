@@ -176,10 +176,11 @@ static func drop_on(room: MapRoomView, foot: Vector3) -> void:
 	for batch: MultiMeshInstance3D in batches(room):
 		var feet: PackedVector3Array = batch.get_meta(FEET, PackedVector3Array())
 		var poses: Array = BatchPoses.of(batch)
+		var dropped: Dictionary[int, Transform3D] = {}
 		for i: int in range(mini(feet.size(), poses.size())):
 			if feet[i].is_equal_approx(foot):
-				poses[i] = Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), foot)
-				batch.multimesh.set_instance_transform(i, poses[i])
+				dropped[i] = Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), foot)
+		BatchPoses.move(batch, dropped)
 
 ## The custom data of a crown posed `pose` hung from `foot` (room space; DistanceDial.pivot_of()), counted when its trunk is.
 static func custom_of(dial: Dictionary, pose: Transform3D, foot: Vector3, counted: bool) -> Color:
