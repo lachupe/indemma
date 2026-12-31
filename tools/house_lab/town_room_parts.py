@@ -1253,7 +1253,8 @@ def broken_beam(made: Maker, a, b, wide, tone=WEATHERED) -> None:
 SPLINTERED, PACKED, FALLEN = (0.3, 0.215, 0.13), (0.125, 0.092, 0.06), (0.25, 0.24, 0.22)
 SHAFT, CHUTE_FALL, CHUTE_DEEP, THROAT = 0.69, 2.3, 4.0, 0.09
 CHUTE_WATER, CHUTE_FOAM, CHUTE_DARK = (0.07, 0.1, 0.095), (0.42, 0.46, 0.43), (0.006, 0.009, 0.009)
-SPRING, END_WIDE, END_OVER = 4.15, 7.7, 0.12
+SPRING, END_WIDE, END_SHEET, END_OVER = 4.15, 7.7, 8.0, 0.12
+OVER_FLOOR = 0.025
 
 
 def chute_water(name: str) -> Maker:
@@ -1310,7 +1311,7 @@ def chute_lip(name: str) -> Maker:
         rock(made, (SHAFT + 0.24 + rng.uniform(-0.02, 0.06), 0.03, z), (rng.uniform(0.42, 0.56), 0.14, 0.6), stepped(FALLEN, rng.choice((0.82, 0.94, 1.06))), rng.uniform(-0.2, 0.2), 0.0, 0.34)
     for k in range(9):
         turn = -1.35 + k * 0.34 + rng.uniform(-0.1, 0.1)
-        marks = [np.array((r * math.cos(turn + bend), 0.012, -r * math.sin(turn + bend))) for r, bend in ((1.05, 0.0), (1.4, rng.uniform(-0.1, 0.1)), (1.75, rng.uniform(-0.1, 0.1)), (rng.uniform(1.95, 2.4), 0.0))]
+        marks = [np.array((r * math.cos(turn + bend), OVER_FLOOR, -r * math.sin(turn + bend))) for r, bend in ((1.05, 0.0), (1.4, rng.uniform(-0.1, 0.1)), (1.75, rng.uniform(-0.1, 0.1)), (rng.uniform(1.95, 2.4), 0.0))]
         across = np.array((math.sin(turn), 0.0, math.cos(turn)))
         for (p, wide), (q, thin) in pairwise(zip(marks, (0.035, 0.026, 0.016, 0.003), strict=True)):
             made.patch([p - across * wide, q - across * thin, q + across * thin, p + across * wide], (0.0, 1.0, 0.0), CHUTE_DARK)
@@ -1357,7 +1358,7 @@ def under_vault(x: float, rise: float) -> float:
 
 
 def sealed(made: Maker, rise: float, foot: float, head: float, rough: float, tones) -> Callable:
-    across, up = np.linspace(-END_WIDE, END_WIDE, 34), np.linspace(0.0, 1.0, 14)
+    across, up = np.linspace(-END_SHEET, END_SHEET, 34), np.linspace(0.0, 1.0, 14)
     grid = [[(x, under_vault(x, rise) * s, foot + (head - foot) * s ** 0.75 + made.rng.uniform(-rough, rough)) for s in up] for x in across]
     for i, j in ((i, j) for i in range(len(across) - 1) for j in range(len(up) - 1)):
         a, b, c, d = grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]

@@ -6,33 +6,11 @@ import unittest
 import numpy as np
 
 from bake.layout_py.overlay_check import patch_error
-from tests.test_tharbad_sewer_ends import heights, placed, read
+from tests.test_tharbad_sewer_ends import FLOOR_GAP, heights, normals, placed, read, seen
 
 ROUND, NOOK, BRACKETS, MICA = "mume:6202441", "mume:13559797", "mume:8041985", "mume:3525512"
-FLOOR_GAP = 0.02
 BODY, HEAD = 1.4, 1.95
 WAYS = {"north": (0.0, 1.0), "east": (1.0, 0.0), "south": (0.0, -1.0), "west": (-1.0, 0.0)}
-
-
-def normals(faces: np.ndarray) -> np.ndarray:
-    return np.cross(faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0])
-
-
-def seen(faces: np.ndarray, eye: np.ndarray, looks: np.ndarray) -> np.ndarray:
-    a, across, down = faces[:, 0], faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0]
-    far = np.full(len(looks), np.inf)
-    s = eye - a
-    q = np.cross(s, across)
-    for at, look in enumerate(looks):
-        p = np.cross(look, down)
-        area = np.einsum("ij,ij->i", across, p)
-        front = area > 1e-9
-        size = np.where(front, area, 1.0)
-        u, v, t = np.einsum("ij,ij->i", s, p) / size, q @ look / size, np.einsum("ij,ij->i", down, q) / size
-        met = t[front & (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1.0 + 1e-6) & (t > 1e-6)]
-        if len(met):
-            far[at] = met.min()
-    return far
 
 
 def fan(turns, rises) -> np.ndarray:
