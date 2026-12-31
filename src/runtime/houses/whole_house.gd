@@ -1,6 +1,7 @@
 class_name WholeHouse
 extends RefCounted
 
+const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const HOUSES := "res://data/house_kit/whole_houses.json"
 const OUTSIDES := "res://data/house_kit/whole_outsides.json"
 const FOLDER := "res://data/house_kit/whole/"
