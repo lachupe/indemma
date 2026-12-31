@@ -11,12 +11,13 @@ verification: {"test": "tests/test_landing.py: a skipped or failed release closu
 topic_plan: "self"
 fast_check: "tests/test_landing.py"
 deep_check: "landing gate"
-stage: "handed-over"
-branch: "fix/tools-small-1231"
-worktree: "mume3d-bf-964"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/tools-small-1231", "started": "2026-12-30T23:25:31Z"}
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "a4a8de42fd", "verdict": "land", "check": ["test_landing.py"], "source": "<storage>/topics/bugfixing-1230/review-321.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "handed-over"
+branch: "fix/bugs-client-1231"
+worktree: "mume3d-bf-964"
+stage_note: "In the client bundle fix/bugs-client-1231 @ 2e3b7bc507, tests green, reviewed LAND; waits for the landing."
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/bugs-client-1231", "started": "2026-12-31T03:40:14Z"}
 ---
 
 # FIX.2439 — A bake or a change of the release lists can land although the check that every used model is in the release was skipped (test_release_closure without a store checkout)
