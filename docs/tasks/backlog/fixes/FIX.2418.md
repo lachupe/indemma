@@ -5,17 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "mume-7c"
+owner: "Mapedit and map fixes"
 verification: {"scenario": "The steps from 5424 up to 5400 show through 5424's east doorway once found; unfound nothing gives the way away"}
 topic_plan: "self"
 fast_check: "a test on the cave shell's floor over a stair's run"
 deep_check: "pictures of 5424 east and 5400 west"
 review: {"reviewer": "a06d3d8da8daca467", "model": "opus", "day": "2026-12-30", "sha": "9984e2527b2f", "verdict": "land", "check": ["hidden_flight_smoke"], "source": "<storage>/topics/mapfix-1230/review-2418.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "mume-7c"]
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "mume-7c"]
 stage: "handed-over"
-branch: "fix/2418-2381-cave-floor-cuts-1230"
+branch: "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617"
 worktree: "mume3d-me-cavecut"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "mume-7c", "machine": "archalpha", "worktree": "mume3d-me-cavecut", "branch": "fix/2418-2381-cave-floor-cuts-1230", "started": "2026-12-30T14:50:16Z"}
+stage_note: "ready for coordinator; one joined bake branch"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-cavecut", "branch": "mapedit/lorien-whole-1231@e4ae573414b2919e164ff1e40162a0e14f0d1617", "started": "2026-12-31T03:35:04Z"}
 ---
 
 # FIX.2418 — Rock of the cave passage 5400 hides most of the steps behind 5424's east door
