@@ -1,13 +1,15 @@
 ---
 id: "FEAT.671"
 kind: "feature"
-status: "parked"
+status: "superseded"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "House kit track"
+closed: "2026-12-31"
+superseded_by: "FEAT.889"
 ---
 
 # FEAT.671 — Dwarven cavern walkway kit (Moria): narrow stone walkways, platforms and pillars as a kit, aligned with the House Kit
@@ -61,3 +63,7 @@ The user, 2026-12-24: all Moria tickets belong to the House kit session.
 ## Parked 2026-12-24
 
 Parked. Open. Its census now exists: 90 rooms both readers call dwarven work in the open cavern. Merge with FEAT.760 into one package, stage 4 (after FIX.1676, FIX.1631, MAPEDIT.1236 and stage 2): no walls round decks, joined arms, landings, piers, broken ends. Files: deck_job.gd, deck_arms.gd, bridge_*.gd, bridges.json. Pictures: 37417, 37565, 34325, 104258. Head ticket: FEAT.451 (hand-over for a fresh agent; plan and readings in the knowledge repo, readings/moria-hall-or-cavern-2026-12-24/plan/).
+
+## Superseded 2026-12-31 by FEAT.889
+
+Closed, not finished: the user, 2026-12-31, "CLose moria tickets, moria worker is on moria now". Moria's work is with session Moria (FEAT.889). The open points and readings above stay valid as input.
