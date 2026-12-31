@@ -43,3 +43,7 @@ Implemented: none
 Validation: none
 Next action: measure after PERF.181 lands.
 Blockers / unverified: none
+
+## Closing reason 2026-12-31
+
+Overtaken: 57efbfa3a1 removed the shader of the rock floor plates.
