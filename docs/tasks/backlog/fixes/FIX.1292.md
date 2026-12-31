@@ -100,3 +100,7 @@ Asked whether the 41 one-room houses can go into the game now, with the failing 
 ## Note 2026-12-31
 
 Follow-up, small: 649's stone foot on the side it shares with 650 (0.46 m open at two corners), 650's floor up to that shared line, and the test over both.
+
+## Note 2027-01-01
+
+2027-01-01. User “Review current work, review grey havens and in general houses without doors.” Opposite case to concealed framing. At cb0ed92228 and 15326f9d2e six exterior plans force a blind front for a door assigned to the model. Check 12198 south, 13150 south, 11288 west, 649 north, 16852 east, 3131 south in Discovery off, on before and after finding, reopen and reload. Expect a concealed wall or appropriate painted door per ADR 0504 before discovery and a working model leaf after. Check secondary 12198 west and 11288 east independently. No standard replacement leaf on the ruined inn, Elostirion or thicket until separately checked. Evidence storage/topics/buildings-study-1231/door-review/{model.log,havens-blind.log,blind.log}. Grey Havens 1637 west is an open route to Small Library 1697, preserve it. No game change.
