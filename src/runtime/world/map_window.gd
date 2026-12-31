@@ -1916,6 +1916,12 @@ func renew_stand_ins(node: Node) -> bool:
 	return false
 
 func rebuild_rooms(ids: Array[String]) -> void:
+	var from: int = Time.get_ticks_usec()
+	_rebuild_rooms(ids)
+	print("REBUILD frame=%d rooms=%d built=%d ms=%.1f ids=%s" % [Engine.get_process_frames(), ids.size(), ids.filter(func(id: String) -> bool: return views.has(id)).size(),
+		(Time.get_ticks_usec() - from) / 1000.0, ",".join(PackedStringArray(ids)).left(160)])
+
+func _rebuild_rooms(ids: Array[String]) -> void:
 	resting_pool.soil_near = {}
 	var rebuilt: bool = false
 	var hidden: Array[String] = []
