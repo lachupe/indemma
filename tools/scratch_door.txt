@@ -39,3 +39,8 @@
 #hud show
 #open settings graphics
 #shot FIX.1964-settings-msaa
+#graphics anti_aliasing smaa
+#cam pose 1231.00 8.50 215.50 0.0 35
+#shot FIX.1964-close-1
+#cam pose 1231.00 5.50 213.00 0.0 25
+#shot FIX.1964-close-2
