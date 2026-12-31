@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Forlond 1757 board clear of parapet, five benches, both paths open"}
+topic_plan: "self"
+fast_check: "python -m unittest tests.test_forlond_details"
+deep_check: "Street level 1757 west after scheduled bake"
 ---
 
 # FIX.2458 — Grey Havens: a rough wooden prop stands in and over the low wall west of Outdoor Meeting Grounds (1757)
