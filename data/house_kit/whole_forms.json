@@ -10,6 +10,7 @@
   "113702": {
    "key": "mume:2782772",
    "kind": {"is": "farmhouse", "words": "one-room farmhouse"},
+   "size": {"is": "small", "words": "this small wooden farmhouse"},
    "state": {"is": "kept", "ours": "no word speaks of wear"},
    "wall_material": {"is": "plank", "words": "this small wooden farmhouse"},
    "wall_colour": {"is": "a08a6c", "ours": "weathered wood"},
@@ -137,6 +138,7 @@
   "113072": {
    "key": "mume:14532233",
    "kind": {"is": "cabin", "words": "low stone cabin"},
+   "size": {"is": "small", "words": "this cabin is small"},
    "state": {"is": "old", "words": "in places the mortar has crumbled"},
    "wall_material": {"is": "stone", "words": "built from stone, the blocks have been packed tightly"},
    "wall_colour": {"is": "b8b4aa", "ours": "grey stone"},
@@ -161,6 +163,7 @@
   "18769": {
    "key": "mume:9028567",
    "kind": {"is": "farmhouse", "words": "in a small farm house"},
+   "size": {"is": "small", "words": "entering this small dwelling"},
    "state": {"is": "kept", "ours": "no word speaks of wear"},
    "wall_material": {"is": "plaster", "ours": "daub between posts; the words name no wall"},
    "wall_colour": {"is": "dfd2b8", "ours": "pale daub"},
@@ -183,6 +186,7 @@
   "10960": {
    "key": "mume:12450983",
    "kind": {"is": "cottage", "words": "this small cottage"},
+   "size": {"is": "small", "words": "this small cottage"},
    "state": {"is": "broken", "words": "it has fallen into a state of disrepair"},
    "wall_material": {"is": "plaster", "ours": "daub in a frame; the words name no wall"},
    "wall_colour": {"is": "a89c86", "ours": "daub gone grey"},
@@ -247,6 +251,7 @@
   "11394": {
    "key": "mume:3073758",
    "kind": {"is": "farmhouse", "words": "inside a small farmhouse"},
+   "size": {"is": "small", "words": "this small and cosy little home"},
    "state": {"is": "kept", "words": "the walls are painted neatly with bright white paint"},
    "wall_material": {"is": "plank", "ours": "boards; the words name the paint of the inside only"},
    "wall_colour": {"is": "ece8de", "ours": "white outside as inside"},
@@ -553,6 +558,7 @@
   "117262": {
    "key": "mume:13686114",
    "kind": {"is": "hut", "words": "wooden hut"},
+   "window_limits": {"is": {"west": 1}, "ours": "one light leaves a solid pier beside the doorway within the plot"},
    "state": {"is": "kept", "ours": "no word speaks of wear"},
    "wall_material": {"is": "log", "words": "built out of wooden logs"},
    "wall_colour": {"is": "8a6c50", "ours": "as on the home that stands there"},
@@ -771,6 +777,7 @@
   "2044": {
    "key": "mume:2780329",
    "kind": {"is": "hut", "words": "a hut"},
+   "window_limits": {"is": {"north": 1}, "ours": "one light leaves a solid pier beside the doorway within the plot"},
    "state": {"is": "kept", "ours": "no word speaks of wear"},
    "wall_material": {"is": "log", "ours": "as on the home that stands there; the words name no wall"},
    "wall_colour": {"is": "8a6c50", "ours": "as on the home that stands there"},
@@ -836,6 +843,7 @@
   "4750": {
    "key": "mume:1594453",
    "kind": {"is": "hut", "words": "farmer's hut"},
+   "window_limits": {"is": {"south": 1}, "ours": "one light leaves a solid pier beside the doorway within the plot"},
    "state": {"is": "kept", "ours": "a sturdy hut a family lives in"},
    "wall_material": {"is": "log", "words": "made of logs"},
    "wall_colour": {"is": "8a6c50", "ours": "as on the home that stands there"},
@@ -857,6 +865,7 @@
   "7360": {
    "key": "mume:6537452",
    "kind": {"is": "house", "words": "you enter this small house"},
+   "window_limits": {"is": {"north": 1}, "ours": "one light leaves a solid pier beside the doorway within the plot"},
    "state": {"is": "kept", "ours": "the words tell of dirt and dust on what is in it, not of wear to the house; the home that stands there shows none"},
    "wall_material": {"is": "log", "ours": "as on the home that stands there; the words name no wall"},
    "wall_colour": {"is": "8a6c50", "ours": "as on the home that stands there"},
@@ -901,6 +910,7 @@
   "973": {
    "key": "mume:16420778",
    "kind": {"is": "hut", "words": "a small hut"},
+   "window_limits": {"is": {"east": 1}, "ours": "the 5.6 m eave fits one light by the door, with three more on the north and west walls"},
    "state": {"is": "kept", "words": "for sure it is neat and clean"},
    "wall_material": {"is": "log", "ours": "as on the home that stands there; the words name no wall"},
    "wall_colour": {"is": "8a6c50", "ours": "as on the home that stands there"},

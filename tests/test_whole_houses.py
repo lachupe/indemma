@@ -146,6 +146,7 @@ class WholeHouses(unittest.TestCase):
         cls.rows = whole_houses.stored()
         cls.plans = {row["rooms"][0]: whole_houses.plan_of(row) for row in cls.rows}
         cls.outsides = whole_houses.outsides()
+        cls.site = whole_houses.from_bake()
         cls.sides = list(way_records.read_sides(way_records.path_in(laid_town.WORLD)).values())
         cls.world = house_drawers.Baked(str(laid_town.WORLD.parents[1]))
         cls.frames = cls.world.plain_frames
@@ -155,7 +156,7 @@ class WholeHouses(unittest.TestCase):
         cls.current_readings = manifest.file_sha(ROOT / readings)
 
     def test_the_stored_houses_are_what_the_baked_world_and_the_words_ask_for(self):
-        self.assertEqual(whole_houses.stale(whole_houses.from_bake().files()), [], "python3 -m tools.house_lab.whole_houses")
+        self.assertEqual(whole_houses.stale(self.site.files()), [], "python3 -m tools.house_lab.whole_houses")
 
     def quoted(self, room: str, words: str) -> bool:
         return words in " ".join(self.world.rooms[room]["text"].split())
@@ -189,7 +190,7 @@ class WholeHouses(unittest.TestCase):
                 self.assertEqual(sum(form["windows"]["is"].values()), COUNT_OF[said[1]])
 
     def test_the_tiny_shack_at_its_old_floor_is_refused(self):
-        site, room = whole_houses.from_bake(), "14358"
+        site, room = self.site, "14358"
         with self.assertRaisesRegex(whole_houses.NoHouse, "below the least"):
             site.size_of(room, {**whole_plan.forms()[room], "body": {"is": whole_size.square(4.6)._asdict(), "words": "this tiny shack"}})
 
@@ -276,6 +277,59 @@ class WholeHouses(unittest.TestCase):
                 worn = {(row["material"], row.get("colour")) for row in drawn["placements"] if row["key"].startswith(f"{room}/") and "/fill-" in row["key"]}
                 with self.subTest(house=name, room=room):
                     self.assertEqual(worn, {(whole_plan.board_of(wall["material"]), wall["colour"])})
+
+    def test_foundation_endpoints_stay_on_the_plot_and_the_doors_keep_their_halls(self):
+        sites = outer_crowns.kit_plans(str(ROOT))
+        for space, drawn in self.outsides.items():
+            site = sites[space]
+            front, look = site["door_side"], homes.Look.from_saved(site["look"])
+            wide, deep = look.length, look.depth
+            if (look.front == "long") != (front in ("north", "south")):
+                wide, deep = deep, wide
+            rows = drawn["placements"]
+            feet = boxes(rows, {"plinth"})
+            with self.subTest(space=space):
+                for axis, length in ((0, wide), (2, deep)):
+                    end = length / 2 + whole_plan.PLINTH_OUT
+                    self.assertAlmostEqual(min(b[axis] for b in feet), -end, places=3)
+                    self.assertAlmostEqual(max(b[axis + 3] for b in feet), end, places=3)
+                for way in whole_plan.seen_doors(look, front):
+                    along = 0 if way.side in ("north", "south") else 2
+                    sill, = [r for r in rows if r["key"].endswith(f"/{way.side}/threshold")]
+                    self.assertAlmostEqual(sill["origin"][along], way.at, places=3)
+                    self.assertAlmostEqual(sill["size"][0], way.width + whole_plan.JAMBS, places=3)
+                    lintel = [r for r in rows if r["key"].endswith(f"/{way.side}/door/lintel")]
+                    if lintel:
+                        self.assertAlmostEqual(lintel[0]["size"][0], way.width)
+                        self.assertAlmostEqual(lintel[0]["origin"][1] - lintel[0]["size"][1] / 2, way.height)
+                        face = (wide if along else deep) / 2 * SIDES[way.side][1]
+                        for row in rows:
+                            if row["shape"] != "box" or row["part"] == "door_leaf" or "/hall/" in row["key"]:
+                                continue
+                            bounds = checks.extents(row)
+                            if bounds[2 - along] > face or bounds[5 - along] < face or bounds[4] <= 0.05 or bounds[1] >= way.height - 0.001:
+                                continue
+                            self.assertTrue(bounds[along] >= way.at + way.width / 2 - 0.001 or bounds[along + 3] <= way.at - way.width / 2 + 0.001, row["key"])
+
+    def test_the_path_sees_both_windows_and_the_ruined_cottage_keeps_its_hinges(self):
+        hut = self.outsides["space:house-11331"]["placements"]
+        self.assertEqual(len([r for r in hut if r["part"] == "blind_glass" and r["key"].startswith("11331/south/")]), 2)
+        cottage = self.outsides["space:house-10960"]["placements"]
+        self.assertEqual(len([r for r in cottage if "/hinge/" in r["key"]]), 2)
+        self.assertFalse(any(r["part"] == "door_leaf" for r in cottage))
+
+    def test_the_five_small_dwellings_fit_the_counted_chairs_and_ways(self):
+        site = self.site
+        for room in ("113702", "113072", "10960", "18769", "11394"):
+            with self.subTest(room=room):
+                plan, fit = self.plans[room], site.sized[room]
+                self.assertTrue(plan["small"])
+                self.assertLess(fit.side, whole_plan.CELL - 2 * whole_plan.WALL)
+                self.assertEqual(plan["body"], list(fit.body))
+                ways, kept, things, furniture, solids = site.demands(room, whole_plan.forms()[room])
+                if room in ("18769", "11394"):
+                    self.assertEqual(sum(t.name == "chair" for t in things), 4 if room == "18769" else 6)
+                self.assertFalse(whole_size.fault(whole_plan.forms()[room], fit.body, ways, kept, things, furniture, solids))
 
     def test_the_stone_foot_runs_unbroken_from_corner_to_corner(self):
         for drawn in [*self.plans.values(), *whole_houses.outsides().values()]:
@@ -434,7 +488,7 @@ class WholeHouses(unittest.TestCase):
     def test_a_ridge_that_turns_between_land_and_inside_is_refused(self):
         row = self.rows[0]
         room, space = row["rooms"][0], row["frame"]
-        site = whole_houses.from_bake()
+        site = self.site
         shown, kept = whole_houses.ways_of(self.sides, room)
         turned = "west" if (shown or kept)[0].side in ("north", "south") else "north"
         along = mock.patch.dict(whole_plan.forms()[room], {"ridge": {"is": "along the door"}})
