@@ -41,3 +41,7 @@ Constraints: a change of bake code or hand layers waits for a planned bake; the 
 Updated: 2026-12-31 (CET)
 Implemented: nothing
 Next action: find what draws the bare patch
+
+## Note 2026-12-31
+
+31 Dec, cause (found by one worker, checked in the code by Bugfixing): bake/side_pieces/frame_land.py make() marks every column held only by underground rooms as rock, however deep they lie, so the land draws no ground there and the surround fills it with untextured rock. MAPEDIT.1642 (fa42f680dd) moved the fortress cellars beside the guard room, which is why the patch grew; the rule is older. Count on world dbe85e8a: 81 patches in 51 places, 24463 points; the largest the dwarven halls of the Blue Mountains (9376), troll warrens (4415), goblin town (1951), Moria (1385). Cure: a room wholly below the land's storey marks no rock. Needs a bake (step 7s and its readers), so the bake AFTER 31 December's. To look at first: what the mountain places get instead of the rock. Not probed: which faces are missing at the dark holes. Details: storage/topics/bugfixing-1230/s2-bare-ground.md.
