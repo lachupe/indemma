@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause and fix 2026-12-31
+
+MapWindow.surround_storey() returned the town's lowest storey (-2) for a body on storey 0, so FrameLand.drawn_heights() pressed all land of higher storeys down to -9.05; the same on main before bake1231b. Fix on fix/edhil-ground-storey-1231 (game code, no bake): the land is not cut under the highest open ground at or below the body. It also raises the ground in Valinor, the Old Castle (storey 1), the mountain alley 7808-7810 and Fornost's 3980; Rivendell, Tharbad and Lorien keep theirs. Independent review: storage/topics/edhil-1230/review-2475.md, no fault in the rule, proof in the game still owed. FIX.2475 was the duplicate.
