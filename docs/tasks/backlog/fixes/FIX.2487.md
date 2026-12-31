@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Combat"
 ---
 
 # FIX.2487 — Combat: 'A torrent of murky fog surrounds X as he steps just out of reach' is not read
