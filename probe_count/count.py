@@ -26,8 +26,8 @@ def arm(old, chains):
         return got
     ways.rim_loops = rim
     if old:
-        ways.open_points = lambda parts: set()
-        ways.on_side = lambda p, o: True
+        ways.open_points = lambda parts, stops=(): set()
+        ways.on_side = lambda p, o: np.ones(len(p), bool)
         ways.lined = lambda *a, voids=(), **kw: NEW["lined"](*a, voids=[None], **kw)
     else:
         ways.open_points, ways.lined, ways.on_side = NEW["open_points"], NEW["lined"], NEW["on_side"]
