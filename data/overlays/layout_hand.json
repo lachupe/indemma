@@ -7139,6 +7139,10 @@
 			"masonry": "hewn"
 		},
 		"mume:15464877": {
+			"hand": [
+				{"anchor": "floor", "at": [6.9, 6.9], "evidence": "MAPEDIT.1848 (Tharbad 11655): \"Focus on the walls, shapes, water and all the sewer specialties and details.\" A low iron-bound cask against the stone in the northeast; the way from west to south stays clear. Undo: drop this line.", "facing": 0, "height": 0.9, "pieces": ["rustic_barrel"], "prop": "barrel", "tint": "none"},
+				{"anchor": "floor", "at": [5.95, 6.9], "evidence": "MAPEDIT.1848 (Tharbad 11655): \"Focus on the walls, shapes, water and all the sewer specialties and details.\" A low iron-bound cask against the stone in the northeast; the way from west to south stays clear. Undo: drop this line.", "facing": 40, "height": 0.9, "pieces": ["rustic_barrel"], "prop": "barrel", "tint": "none"}
+			],
 			"materials": {"evidence": "MAPEDIT.1836 (Tharbad 11655, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('The passage widens a bit here'). Undo: drop materials.", "family": "worked", "how": {"roof": "building"}, "roof": "stone"},
 			"note": "MAPEDIT.1836 (Tharbad 11655, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
 			"wall_kit": "fornost_blind"
