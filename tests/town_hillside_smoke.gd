@@ -218,6 +218,7 @@ func check_raised_bank(map: MapCatalogue) -> void:
 	var entry := TypedRead.dict(map.layout.space(&"town"), "entry")
 	entry["hillside"] = {"storey": 0}
 	var cut_key := InstanceSurround.key_of(map, window, &"town", 0)
+	BakedFixture.room_rows(map, {HIGH: {"look_sky": BakedRooms.OPEN}})
 	window.look_from(HIGH)
 	var full_key := InstanceSurround.key_of(map, window, &"town", 0)
 	check(full_key != cut_key, "The view up the hillside must not reuse a cut terrain mesh")

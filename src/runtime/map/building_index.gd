@@ -693,7 +693,8 @@ func wings_of(key: String, low: int, roof: int) -> Array[String]:
 	var over := TypedRead.arr(cluster, "over")
 	var cells := TypedRead.arr(cluster, "cells")
 	for i: int in cells.size():
-		var storey: int = (cells[i] as Vector3i).z
+		var cell: Vector3i = cells[i]
+		var storey: int = cell.z
 		var wing: String = key + STOREY_MARK + str(storey)
 		if storey < low or storey >= roof or found.has(wing):
 			continue
@@ -712,8 +713,9 @@ func storey_part(key: String) -> Dictionary:
 		var held := TypedRead.arr(whole, "over")
 		var cells := TypedRead.arr(whole, "cells")
 		for i: int in cells.size():
+			var cell: Vector3i = cells[i]
 			under.append(true)
-			if (cells[i] as Vector3i).z == storey:
+			if cell.z == storey:
 				over.append(TypedRead.arr_of(held[i]) if i < held.size() else [])
 		var part := level_part(whole, storey, under)
 		if not part.is_empty() and over.any(func(rooms: Array) -> bool: return not rooms.is_empty()):
@@ -833,7 +835,8 @@ static func roofed_over(cluster: Dictionary, next_drawn: bool, layout: MapLayout
 		elif not next_drawn or layout == null or seen == null:
 			found.append(next_drawn)
 		else:
-			var above: Array = layout.rooms_at(layout.space_of(str(rooms[i])), (cells[i] as Vector3i) + Vector3i(0, 0, 1))
+			var cell: Vector3i = cells[i]
+			var above: Array = layout.rooms_at(layout.space_of(str(rooms[i])), cell + Vector3i(0, 0, 1))
 			found.append(above.is_empty() or above.any(func(room: Variant) -> bool:
 				return room not in within and seen.shows(layout, str(room))))
 	return found

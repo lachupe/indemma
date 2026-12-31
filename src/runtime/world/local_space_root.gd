@@ -976,7 +976,8 @@ func lid_level(key: String) -> int:
 	var cells := TypedRead.arr(cluster, "cells")
 	var highest: int = levels.x - 1
 	for i: int in cells.size():
-		var storey: int = (cells[i] as Vector3i).z
+		var cell: Vector3i = cells[i]
+		var storey: int = cell.z
 		if storey > highest and storey <= levels.y and (seen == null or seen.shows(catalogue.layout, str(rooms[i]))):
 			highest = storey
 	return highest if highest >= levels.x else levels.y

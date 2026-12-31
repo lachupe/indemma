@@ -2220,9 +2220,10 @@ func carries_roof(larger: String, smaller: String) -> bool:
 	return true
 
 func lid_of(id: String) -> MapRoof:
-	var key: String = buildings.key_of(id)
-	if not key.is_empty() and roofing.roofs.has(key):
-		var lid: MapRoof = roofing.roofs[roofing.lid_key_of(key, id)]
+	var house: String = buildings.key_of(id)
+	var key: String = "" if house.is_empty() else roofing.lid_key_of(house, id)
+	if roofing.roofs.has(key):
+		var lid: MapRoof = roofing.roofs[key]
 		return lid if is_instance_valid(lid) else null
 	var root: LocalSpaceRoot = local_spaces.space_roots.get(catalogue.layout.space_of(id)) as LocalSpaceRoot if catalogue != null else null
 	if root == null or not is_instance_valid(root):

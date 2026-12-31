@@ -14,10 +14,10 @@ func run() -> void:
 	print("storeys_above_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
-func two_storeys() -> MapCatalogue:
+func two_storeys(house: Array[String] = ["hall", "wing", "loft"]) -> MapCatalogue:
 	var rooms: Dictionary[String, Vector3i] = {}
 	rooms.assign(CELLS)
-	var map := town_of(rooms, ["hall", "wing", "loft", "cellar"], {"hall": {"rooms": ["hall", "wing", "loft"]}})
+	var map := town_of(rooms, ["hall", "wing", "loft", "cellar"], {"hall": {"rooms": house}})
 	var rows := {}
 	for id: String in SKIES:
 		rows[id] = {"sky": SKIES[id], "look_sky": SKIES[id]}
@@ -89,14 +89,21 @@ func roofs_of_every_storey() -> void:
 	check(not window.roofing.keys_wanted().has("hall@0") and not window.roofing.resident("hall@0"), "from above the house has one roof")
 	check_eq(open_rooms(window.roofing.lid_cluster("hall")), ["hall", "wing"] as Array[String], "and that is on the storey drawn")
 	window.free()
+	window = downstairs_known(two_storeys())
+	check(window.far_houses.has("loft") and window.roofing.keys_wanted().has("hall@0"), "a house that is known stands whole, its unknown upper room too")
+	check_eq(open_rooms(window.roofing.lid_cluster("hall")), ["loft"] as Array[String], "and has its roof up there")
+	window.free()
+	window = downstairs_known(two_storeys(["hall", "wing"]))
+	check(not window.far_houses.has("loft") and not window.roofing.keys_wanted().has("hall@0"), "an unknown upper room of nobody's house does not stand")
+	check_eq(open_rooms(window.roofing.lid_cluster("hall")), ["hall", "wing"] as Array[String], "and leaves no hole in the roof below")
+	window.free()
+
+func downstairs_known(map: MapCatalogue) -> MapWindow:
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
 	for room: String in ["street", "hall", "wing", "walk"]:
 		policy.visit(room)
-	window = window_at(map, "street", ViewRegime.EYES)
-	check(not window.roofing.keys_wanted().has("hall@0"), "with the upper room unknown the house has no upper roof")
-	check_eq(open_rooms(window.roofing.lid_cluster("hall")), ["hall", "wing"] as Array[String], "and no hole in the lower one")
-	window.free()
+	return window_at(map, "street", ViewRegime.EYES)
 
 func storeys_of_a_small_place() -> void:
 	var map := two_storeys()
