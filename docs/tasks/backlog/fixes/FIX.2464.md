@@ -52,3 +52,7 @@ Implemented: nothing
 Validation: none
 Next action: a session allowed to edit Rivendell's hand layer sets the anchors and runs the three tests
 Blockers / unverified: which of the two anchors is off has not been measured in the engine
+
+## Note 2026-12-31
+
+Measured on the 0101 base: the two ends still miss by 2.25 plan units. Not a placing fault: the down end stands on the raised deck and the stair ends at its rim (the case FIX.2340 taught bake/verification/way_rules.meets_landing; way_placement_smoke never got it). No anchor can share the column without running the stair under the deck. Needs a yes: the smoke accepts the same landing meet (recommended), or the stair or span is redrawn. Nothing changed.
