@@ -9,7 +9,7 @@ const FOLDER := "res://data/house_kit/whole/"
 const HEARTH := "hearth"
 const SHELF := "shelf"
 const SHELVES := "shelves"
-const YARD := "yard"
+const SMALL := "small"
 const INSIDE := "inside"
 const HEARTH_ROOM: float = 1.6
 const INNER: float = 7.5
@@ -178,25 +178,22 @@ static func poured_side(catalogue: MapCatalogue, key: String, plan: Dictionary, 
 		return first
 	return made
 
-static func lay_yard(holder: Node3D, plan: Dictionary, facing: String, centre: Vector3) -> void:
-	var rows := TypedRead.arr(plan, YARD).filter(func(row: Dictionary) -> bool: return TypedRead.text(row, "key").ends_with("/" + facing))
-	if rows.is_empty():
-		return
-	var ground := HouseKitCrown.Pour.new(true)
-	HouseKitCrown.append_plan({"placements": rows, "family": ""}, centre, ground, ground, HouseKitCrown.Panes.new("", false))
-	for node: MeshInstance3D in ground.nodes():
-		node.name = "WholeYard"
-		node.remove_meta("opaque_material")
-		holder.add_child(node, true)
+static func stands_on(catalogue: MapCatalogue, room: String) -> Rect2:
+	var plan := plan_of(catalogue, room)
+	if not TypedRead.flag(plan, SMALL):
+		return Rect2()
+	var body := TypedRead.arr(plan, "body")
+	var low := -Vector2(TypedRead.num_of(body[0]), TypedRead.num_of(body[2]))
+	return Rect2(low, Vector2(TypedRead.num_of(body[1]), TypedRead.num_of(body[3])) - low).grow(-WALL_THICK * 0.5)
 
 static func set_in(catalogue: MapCatalogue, room: String, facing: String) -> float:
 	var plan := plan_of(catalogue, room)
-	if not plan.has(YARD) or not Grid.SIDES.has(facing):
+	if not TypedRead.flag(plan, SMALL) or not Grid.SIDES.has(facing):
 		return 0.0
 	var normal := RectIndex.side_normal(Grid.SIDES.find(facing))
 	var half := BuildingIndex.plot_of(plan) * Grid.SIZE * 0.5
 	var gap := (half.x if absf(normal.x) > 0.5 else half.y) + HouseKitCrown.PROUD - reach_of(TypedRead.arr(plan, "body"), normal)
-	return gap if gap > WALL_THICK else 0.0
+	return maxf(gap, 0.0)
 
 static func seat_of(catalogue: MapCatalogue, room: String, kind: String) -> Dictionary:
 	var hearth := TypedRead.dict(plan_of(catalogue, room), HEARTH)
@@ -237,7 +234,7 @@ static func toward(catalogue: MapCatalogue, room: String, kind: String, asked: S
 
 static func gather(catalogue: MapCatalogue, room: String, group: Node3D, records: Array) -> void:
 	var plan := plan_of(catalogue, room)
-	if not plan.has(YARD):
+	if not TypedRead.flag(plan, SMALL):
 		return
 	for piece: Node in group.get_children():
 		if piece is Node3D:

@@ -22590,6 +22590,22 @@
    "drawn_check": "tests/character_sheet_smoke.gd",
    "ticket": "MAPEDIT.1647",
    "state": "settled"
+  },
+  {
+   "id": "house.ground_around",
+   "sees": "what the ground is round a house that stands smaller than its room: the land of the rooms its footprint's baked rim names, the commonest first, plain field where it names none",
+   "stage": "client",
+   "owner": "src/runtime/rooms/house_inside.gd:lay_around",
+   "record": "layout.var space_grounds rim (bake/layout_py/ground_edges.py)",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_whole_houses.py"
+   ],
+   "drawn_check": "tests/whole_house_smoke.gd",
+   "ticket": "FIX.1292",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

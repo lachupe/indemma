@@ -70,6 +70,7 @@ func run() -> void:
 		root.add_child(view)
 		view.build_map_room(map, overlay, room)
 		check_things(room, plan, view)
+		check_ground_around(room, plan, view)
 		check_states(room, view)
 		view.free()
 		await process_frame
@@ -306,6 +307,13 @@ func check_things(room: String, plan: Dictionary, view: MapRoomView) -> void:
 		var at: Vector3 = record["position"]
 		check(inside.has_point(Vector2(at.x, at.z)), "room %s: %s stands outside the walls, at %s" % [room, record["name"], at])
 		check(not WholeHouse.before_glass(view, {"position": at}, 0.0), "room %s: %s stands before a window, at %s" % [room, record["name"], at])
+
+func check_ground_around(room: String, plan: Dictionary, view: MapRoomView) -> void:
+	HouseInside.lay_around(view, map)
+	var laid := RoomGroundFrame.ground_node(view).get_node_or_null(HouseInside.AROUND) as MeshInstance3D
+	check_eq(laid != null, TypedRead.flag(plan, WholeHouse.SMALL), "room %s: land is drawn round a house smaller than its room and no other" % room)
+	if laid != null:
+		check(laid.position.y > 0.0, "room %s: the land round the house lies over the room's patch" % room)
 
 func check_states(room: String, view: MapRoomView) -> void:
 	var policy := DiscoveryPolicy.of(map)

@@ -1321,7 +1321,6 @@ static func stand_whole(holder: Node3D, pieces: SidePieces, catalogue: MapCatalo
 		var centre := Vector3(middle.x, seat.x - tile.y * Grid.LEVEL_HEIGHT, middle.z)
 		var window := {} if blind else TypedRead.dict(HouseDoor.drawn_face(catalogue, room, Grid.SIDES[side]), "window")
 		WholeHouse.pour(holder, catalogue, plan, side, window, WholeHouse.rows_of(finish, room, side, window), centre)
-		WholeHouse.lay_yard(holder, plan, Grid.SIDES[side], centre)
 		if not marked:
 			marked = true
 			var span := WholeHouse.span_of(TypedRead.arr(plan, "body"), side, centre)

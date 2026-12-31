@@ -381,6 +381,7 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans, picture:
 	for told: Signal in [node.visibility_changed, node.tree_entered, node.tree_exited]:
 		told.connect(view.floor_changed.emit)
 	RoomGroundFrame.ground_node(view).add_child(node)
+	HouseInside.lay_around(view, catalogue)
 
 static func floor_material(view: MapRoomView) -> ShaderMaterial:
 	var surface: MeshInstance3D = view.get_node_or_null("Ground/" + GROUND_NODE) as MeshInstance3D
