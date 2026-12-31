@@ -115,16 +115,17 @@
    "frame": "space:mangkubumi-s-garden",
    "fields": {
     "boundaries": {
-     "north": "hedge",
      "east": "hedge"
     },
     "wall_kits_by_side": {
-     "west": "rivendell_wall"
+     "west": "rivendell_wall",
+     "north": "rivendell_wall"
     },
     "side_kinds": {
      "north": {
-      "kind": "hedge",
-      "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): \"a few bushes grow on the northern side of the garden\": a hedge, not a house wall."
+      "kind": "railing",
+      "make": "rivendell_rail",
+      "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): \"a few bushes grow on the northern side of the garden, behind a small rock garden\": bushes grow there and nothing closes the garden, so the low balustrade of its west side runs on, not a house wall and not bushes alone."
      },
      "east": {
       "kind": "hedge",
@@ -140,7 +141,7 @@
    "drop": {
     "wall_kit": "rivendell_wall"
    },
-   "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): hedges north and east, a balustrade west; the way east stays. Undo: drop this line (spec rivendell-wall-sides) and state wall_kit rivendell_wall again."
+   "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): a hedge east, a balustrade north and west; the way east stays. Undo: drop this line (spec rivendell-wall-sides) and state wall_kit rivendell_wall again."
   },
   {
    "room": "map:115658",

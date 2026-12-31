@@ -12,11 +12,11 @@ from tests import test_edges_per_room as steps
 ROOT = Path(__file__).resolve().parents[1]
 OVERLAYS = ROOT / "data/overlays"
 HAVEN = "space:the-grey-havens"
-HEDGES = ("119419 north", "119419 south", "119419 west", "1624 south", "1640 north|1683 south", "1666 south", "1677 west", "1683 west",
-          "1694 south", "1760 north", "1775 west")
-FENCES = ("1625 south|1690 north", "1635 east|17219 west", "1635 north|1636 south", "1684 south", "1690 east", "1690 south", "1695 north",
-          "1698 south", "1730 west", "1761 south", "1770 east", "1770 north", "1770 west")
-RAILINGS = ("1677 east", "1678 east", "1679 west", "1760 west")
+FENCES = ("119419 north", "119419 south", "119419 west", "1624 south", "1625 south|1690 north", "1635 east|17219 west",
+          "1635 north|1636 south", "1640 north|1683 south", "1666 south", "1683 west", "1684 south", "1690 east", "1690 south", "1694 south",
+          "1695 north", "1698 south", "1730 west", "1761 south", "1770 east", "1770 north", "1770 west")
+SHORE = ("1716 east", "1717 north")
+RAILINGS = ("1677 east", "1677 west", "1678 east", "1679 west", "1760 north", "1760 west", "1775 west")
 LOW = ("rest:1614:north|1616:south", "rest:1614:south|1637:north", "rest:1745:north|1774:south", "rest:1747:south|1774:north")
 WAYS = ("1698 west", "1760 west")
 
@@ -61,17 +61,18 @@ class HavensClosedSides(unittest.TestCase):
         for room, direction in ends(edge):
             self.assertNotIn(direction, self.exits(room))
 
-    def test_the_gardens_are_closed_by_a_hedge(self):
-        for edge in HEDGES:
-            with self.subTest(edge):
-                self.closed(edge, "hedge")
-                self.assertFalse([end for end in ends(edge) if end in self.lines])
-
-    def test_the_yards_are_closed_by_a_fence(self):
+    def test_the_gardens_and_yards_are_closed_by_a_fence(self):
         for edge in FENCES:
             with self.subTest(edge):
                 self.closed(edge, "hedge")
                 self.assertIn("fence", [self.lines.get(end, ("",))[0] for end in ends(edge)])
+
+    def test_the_pond_is_fenced_where_no_way_leads(self):
+        for edge in SHORE:
+            with self.subTest(edge):
+                rid, side = edge.split()
+                self.assertEqual(self.lines.get((rid, side), ("",))[0], "fence")
+                self.assertNotIn(side, self.exits(rid))
 
     def test_the_shore_has_the_haven_railing(self):
         for edge in RAILINGS:
@@ -93,7 +94,7 @@ class HavensClosedSides(unittest.TestCase):
 
     def test_the_ways_beside_stay_open(self):
         seen = set()
-        for rid in sorted(rooms_of(HEDGES + FENCES + RAILINGS)):
+        for rid in sorted(rooms_of(FENCES + SHORE + RAILINGS)):
             for side, made in self.exits(rid).items():
                 with self.subTest(rid + " " + side):
                     other = made["outgoing"][0]
