@@ -89,3 +89,7 @@ The user, 31 Dec, asked: 'Should I build that trial, with the real land outside 
 - source: <storage>/topics/bugfixing-1230/review-352.md
 - held_by: Reviews (Antigravity)
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Note 2026-12-31
+
+2026-12-31, the user, on the before/after sheet of four exits (forest, mountain, two water; branch @ 0c54885bb3): "Yeah this is already much better, land it". They were told of what is still weak: no trees, the mountain like a pale lawn, pale water, black rock with ragged holes under the sill at the water exits. This replaces the earlier "keep today's flat plain at the exits". Rock and trees are a second step in their own ticket.
