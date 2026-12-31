@@ -462,11 +462,14 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	else:
 		var well: Node3D = view.stair_frames[direction].get_parent() as Node3D
 		hatch.transform = RoomGroundFrame.ground_node(view).transform * well.transform
-	var head: MeshInstance3D = null if anchor.has("ground_way") else WayModel.head_of(view, direction)
+	var shell: bool = WayShape.shell_cut(anchor) and not anchor.has("ground_way")
+	var head: MeshInstance3D = null if anchor.has("ground_way") or shell else WayModel.head_of(view, direction)
 	if head != null:
 		var mouth: Dictionary = WayModel.mouth(view, head)
 		hatch.transform = mouth["frame"]
 		place = {"center": Vector3.ZERO, "size": mouth["size"]}
+	if shell:
+		place = close_opening(view, catalogue, hatch, anchor, direction, place)
 	var on_land: bool = WayModel.is_way(view, direction)
 	var secret: bool = KnownWays.secret_of(catalogue, view.id, direction)
 	var material: StandardMaterial3D = view.trim
@@ -493,6 +496,20 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	if not text.is_empty():
 		door_name_label(text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch,
 			view.find_child(WAY_ARROW + direction, true, false) as SteadyLabel)
+
+static func close_opening(view: MapRoomView, catalogue: MapCatalogue, hatch: Node3D, anchor: Dictionary, direction: String, place: Dictionary) -> Dictionary:
+	var cut: Rect2 = (RoomSpots.hole_rect(anchor) if direction == "down" else WayShape.stairwell_rect(direction, anchor)).grow(WayShape.opening_margin())
+	var quarters: int = roundi(WayShape.exit_turn(direction, anchor) / (PI / 2.0))
+	var back: Basis = WayShape.back_of(anchor)
+	var size: Vector2 = cut.size / Vector2(back.x.x, back.z.z)
+	if posmod(quarters, 2) == 1:
+		size = Vector2(size.y, size.x)
+	var scale: float = 1.0 if catalogue == null else clampf(catalogue.layout.scale_of(view.id), 0.01, 1.0)
+	size += Vector2.ONE * 2.0 * minf(OPENING_WOBBLE / scale, minf(size.x, size.y) / 2.0 * WOBBLE_SHARE)
+	var ground: Transform3D = RoomGroundFrame.ground_node(view).transform
+	var at := Vector3(cut.get_center().x, (ground.affine_inverse() * hatch.transform).origin.y, cut.get_center().y)
+	hatch.transform = ground * Transform3D(back * Basis(Vector3.UP, quarters * PI / 2.0), at)
+	return {"center": Vector3(0.0, (place["center"] as Vector3).y, 0.0), "size": size}
 
 static func lay_lid(view: MapRoomView, hatch: Node3D) -> void:
 	var box := AABB()
@@ -524,6 +541,10 @@ static func lid_of_stone(lid: Dictionary, found: bool, seamless: bool) -> bool:
 const STONE_LIDS: Array[String] = ["stone", "marble", "granite", "rock"]
 
 const CARPET_SWING: float = PI - 0.12
+
+const OPENING_WOBBLE: float = 0.22
+
+const WOBBLE_SHARE: float = 0.3
 
 const LID_MADE: Dictionary = {"growth": "growth", "boulder": "rock", "coffin": "furniture", "altar": "furniture", "carpet": "cloth"}
 
