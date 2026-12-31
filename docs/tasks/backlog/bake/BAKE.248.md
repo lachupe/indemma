@@ -6,7 +6,10 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "the next full bake: step 5 against 501.7 s and 1,295 processor seconds of bake1231b, every verify step green, no undeclared read or write"}
+topic_plan: "self"
+fast_check: "tests/test_beside.py and the tests of the touched bake modules"
+deep_check: "next normal bake (no trial, the user)"
 ---
 
 # BAKE.248 — Land step (5): the side answers and the coarse bodies beside other work, kept states saved in the background, the room constraints built once
