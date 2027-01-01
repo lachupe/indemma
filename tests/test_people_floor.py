@@ -153,7 +153,8 @@ class WriterTest(unittest.TestCase):
             store_file = os.path.join(folder, "pieces.sqlite")
             self.tiny_world(store_file)
             said = []
-            with mock.patch.object(people_floor, "hand_records", return_value={str(self.ZONED): {}}):
+            with mock.patch.object(people_floor, "hand_records", return_value={str(self.ZONED): {}}), \
+                    mock.patch.object(people_floor.play_zones, "hand_rows", return_value=[]):
                 people_floor.write(folder, store_file, said.append)
             with open(os.path.join(folder, people_floor.FILE), encoding="utf-8") as handle:
                 rooms = json.load(handle)["rooms"]
