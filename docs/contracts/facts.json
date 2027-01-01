@@ -2571,6 +2571,7 @@
    "record": "the room's ground record `mf` in data/world/layout.var (bake/layout_py/ground_records.py model_floor()), from data/overlays/gems_hand.json `floor_of` over the fit check (bake/sockets/socket_bed.py floor_row())",
    "readers": [
     "src/shared/rooms/room_floor.gd",
+    "src/runtime/map/chimney_levels.gd",
     "src/runtime/rooms/prop_laying.gd",
     "src/runtime/houses/house_furniture.gd",
     "bake/cave_shell/rooms.py"
@@ -2589,7 +2590,7 @@
   },
   {
    "id": "chimney.column",
-   "sees": "where the column of Durin's Chimney stands on each of its levels and which column it is: the one tower at one point of Moria's frame, or, on the two storeys a model with a pillar of its own joins, that pillar at the model's place, turn and size, carried down and up into the dark",
+   "sees": "where the column of Durin's Chimney stands on each of its levels and which column it is: the one tower at one point of Moria's frame, or, on the two storeys a model with a pillar of its own joins and on the arch once the road's own model splits round it, that pillar at the model's place, turn and size, carried down and up into the dark",
    "stage": "game runtime",
    "owner": "src/runtime/map/chimney_levels.gd:levels",
    "record": "the levels' rooms and the tower's point in src/runtime/map/chimney_levels.gd; the pillar from the piece's `gem` block (`pillar`, data/props/imported_pieces.json) and the model's floor row in surface.json `sockets.floor`",

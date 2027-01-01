@@ -394,8 +394,10 @@ the ground under its footprint. The rooms of a compact space stand level in thei
 
   Where 37521's floor carries a model whose `gem` block names a `pillar` (`moria_chimney_stair`), its level and 37813's draw
   that pillar instead (`ChimneyLevels.core_of()`, `ChimneyPier`): one angular column from the dark to the dark, at the
-  model's own place, turn, size and courses, a little slimmer where the model has its own. Every other level keeps the one
-  point (ADR 0619). `tests/chimney_pier_smoke.gd` needs no bake, `tests/chimney_shaft_smoke.gd` reads the shipped map.
+  model's own place, turn, size and courses, a little slimmer where the model has its own. The arch (37770, 37771) joins them once its road's own model, which
+  splits round the pillar, is its floor (`RoomFloor.model_floor()`). That road is wider than a cell, so the shaft there also
+  opens the part of each cell beside it that no room covers (`ChimneyLevels.beside_road()`), up to both parapets; a cell with
+  any other room in it stays closed. Every other level keeps the one point and opens whole free cells alone (ADR 0619). `tests/chimney_pier_smoke.gd` needs no bake, `tests/chimney_shaft_smoke.gd` reads the shipped map.
 - **Spiral stairs** (`SpiralStair`, `SpiralStairSteps`; the Endless Stair, MAPEDIT.17): a room whose name calls it a
   stair, whose words say it spirals or winds, with a way up and down and at most one along the ground, is a quarter turn
   round a newel in one corner of its cell (the user's sketch, 2026-10-25): a few wedge steps with a small rise filling

@@ -10,7 +10,7 @@ const LEVELS: Array[Dictionary] = [
 	{"name": "Mahal's Way", "room": "4251580", "middle": Vector2(0.5, 0.8)},
 	{"name": "the planks", "room": "6868746", "middle": Vector2(0.5, 0.0), "core": "6868746"},
 	{"name": "the remnant", "room": "9631024", "middle": Vector2(0.5, 0.0), "core": "6868746"},
-	{"name": "the arch", "room": "4419893", "middle": Vector2(0.5, 0.0)},
+	{"name": "the arch", "room": "4419893", "middle": Vector2(0.5, 0.0), "core": "6868746", "splits": true},
 	{"name": "Azaghal's Way", "room": "12293280", "middle": Vector2(0.5, -1.6)},
 ]
 const SPANS: Array[String] = ["7810462", "4206837", "4251580", "5670298", "8649321", "4419893", "9886591", "6868746",
@@ -47,7 +47,9 @@ static func levels(catalogue: MapCatalogue) -> Array[Dictionary]:
 		var tower: bool = TypedRead.flag(entry, "tower", true)
 		var offset: Vector2 = entry["middle"]
 		var middle: Vector2 = Vector2(cell.x, cell.y) + offset
-		var core: Dictionary = core_of(catalogue, TypedRead.text(entry, "core"), layout.frame_of(id))
+		var splits: bool = TypedRead.flag(entry, "splits")
+		var around: bool = not splits or RoomFloor.model_floor(catalogue, id)
+		var core: Dictionary = core_of(catalogue, TypedRead.text(entry, "core"), layout.frame_of(id)) if around else {}
 		if not core.is_empty():
 			middle = core["middle"]
 		elif tower and axis != null and layout.frame_of(id) == layout.frame_of(catalogue.room_table.by_server(AXIS_ROOM)):
@@ -57,6 +59,7 @@ static func levels(catalogue: MapCatalogue) -> Array[Dictionary]:
 			"floor": layout.ground.stand_height(id)}
 		if not core.is_empty():
 			level["core"] = core
+			level["splits"] = splits
 		found.append(level)
 	return found
 
@@ -117,6 +120,53 @@ static func pocket(catalogue: MapCatalogue, found: Dictionary) -> Array[Vector2i
 			cells.append(Vector2i(x, y))
 	return cells
 
+static func openings(catalogue: MapCatalogue, found: Dictionary) -> Array[Rect2]:
+	var open: Array[Rect2] = []
+	for cell: Vector2i in pocket(catalogue, found):
+		open.append(RectIndex.cell_rect(Vector3i(cell.x, cell.y, 0)))
+	if TypedRead.flag(found, "splits"):
+		open.append_array(beside_road(catalogue, found))
+	return open
+
+static func beside_road(catalogue: MapCatalogue, found: Dictionary) -> Array[Rect2]:
+	var open: Array[Rect2] = []
+	var layout: MapLayout = catalogue.layout
+	var frame: StringName = found["frame"]
+	var storey: int = TypedRead.int_of(found, "storey")
+	var at: Vector2 = found["middle"]
+	var claims: Dictionary = SpaceRead.footprints(layout, frame)
+	var reach: int = ceili(REACH)
+	for y: int in range(floori(at.y) - reach, ceili(at.y) + reach + 1):
+		for x: int in range(floori(at.x) - reach, ceili(at.x) + reach + 1):
+			var cell := Vector3i(x, y, storey)
+			var rooms: Array = layout.rooms_at(frame, cell)
+			if Vector2(x, y).distance_to(at) > REACH or rooms.is_empty() or claims.has(cell):
+				continue
+			if rooms.all(func(id: Variant) -> bool: return RoomFloor.model_floor(catalogue, str(id))):
+				var decks: Array[Rect2] = []
+				for id: Variant in rooms:
+					decks.append(layout.rect_of(str(id)))
+				open.append_array(left_of(RectIndex.cell_rect(cell), decks))
+	return open
+
+static func left_of(square: Rect2, decks: Array[Rect2]) -> Array[Rect2]:
+	var left: Array[Rect2] = [square]
+	for deck: Rect2 in decks:
+		var next: Array[Rect2] = []
+		for part: Rect2 in left:
+			var shared: Rect2 = part.intersection(deck)
+			if not shared.has_area():
+				next.append(part)
+				continue
+			for strip: Rect2 in [Rect2(part.position, Vector2(part.size.x, shared.position.y - part.position.y)),
+					Rect2(part.position.x, shared.end.y, part.size.x, part.end.y - shared.end.y),
+					Rect2(part.position.x, shared.position.y, shared.position.x - part.position.x, shared.size.y),
+					Rect2(shared.end.x, shared.position.y, part.end.x - shared.end.x, shared.size.y)] as Array[Rect2]:
+				if minf(strip.size.x, strip.size.y) > MapLayout.RECT_EPSILON:
+					next.append(strip)
+		left = next
+	return left
+
 static func outline_cells(catalogue: MapCatalogue, found: Dictionary) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = pocket(catalogue, found)
 	var layout: MapLayout = catalogue.layout
@@ -137,15 +187,14 @@ static func outline_cells(catalogue: MapCatalogue, found: Dictionary) -> Array[V
 	return cells
 
 static func holes_for(catalogue: MapCatalogue, space: StringName, storey: int, origin: Vector3i) -> Array[Dictionary]:
-	var cells: Dictionary[Vector2i, bool] = {}
+	var open: Dictionary[Rect2, bool] = {}
 	for found: Dictionary in on_storey(catalogue, space, storey):
-		for cell: Vector2i in pocket(catalogue, found):
-			cells[cell] = true
+		for rect: Rect2 in openings(catalogue, found):
+			open[rect] = true
 	for cell: Vector2i in StoreyRead.shaft_cells(catalogue.layout, space, storey):
-		cells[cell] = true
+		open[RectIndex.cell_rect(Vector3i(cell.x, cell.y, storey))] = true
 	var holes: Array[Dictionary] = []
-	for cell: Vector2i in cells:
-		var at := Vector3i(cell.x, cell.y, storey)
-		holes.append({"rect": Rect2((cell.x - 0.5 - origin.x) * Grid.SIZE, -(cell.y + 0.5 - origin.y) * Grid.SIZE, Grid.SIZE, Grid.SIZE),
-			"floor": RectIndex.units(at - origin).y, "sky": BakedRooms.UNDERGROUND, "dark": true, "void": true})
+	for rect: Rect2 in open:
+		holes.append({"rect": Rect2((rect.position.x - origin.x) * Grid.SIZE, -(rect.end.y - origin.y) * Grid.SIZE, rect.size.x * Grid.SIZE, rect.size.y * Grid.SIZE),
+			"floor": RectIndex.units(Vector3i(0, 0, storey) - origin).y, "sky": BakedRooms.UNDERGROUND, "dark": true, "void": true})
 	return holes

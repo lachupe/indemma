@@ -24,6 +24,8 @@ func run() -> void:
 		check_column(floor_y)
 	check_cliffs()
 	check_levels()
+	check_strips()
+	check_road()
 	print("Chimney pier smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -123,3 +125,70 @@ func check_levels() -> void:
 	check_eq(ChimneyLevels.storeys_of(above), [1, 0] as Array[int], "a level on the pier looks at the pier's storey too")
 	check_eq(ChimneyDepths.cuts_of(map, above, Vector2.ZERO, 1).size(), 1, "and its cliff opens where the crossing below meets it")
 	check(ChimneyDepths.cuts_of(map, above, Vector2.ZERO, -1).is_empty(), "but not on the side without a room")
+
+func area_of(rects: Array[Rect2]) -> float:
+	var sum: float = 0.0
+	for rect: Rect2 in rects:
+		sum += rect.get_area()
+	return sum
+
+func check_strips() -> void:
+	var square := Rect2(-0.5, -0.5, 1.0, 1.0)
+	var decks: Dictionary[String, Array] = {
+		"along its north edge": [[Rect2(-0.5, 0.25, 1.0, 1.0)], 0.75],
+		"through its middle": [[Rect2(-2.0, -0.1, 4.0, 0.2)], 0.8],
+		"in a corner": [[Rect2(0.25, 0.25, 2.0, 2.0)], 0.9375],
+		"by two rooms": [[Rect2(-2.0, 0.25, 2.0, 1.0), Rect2(0.0, 0.25, 2.0, 1.0)], 0.75],
+		"wholly": [[Rect2(-1.0, -1.0, 2.0, 2.0)], 0.0],
+		"not at all": [[Rect2(0.5, -0.5, 1.0, 1.0)], 1.0],
+	}
+	for how: String in decks:
+		var rooms: Array[Rect2] = []
+		rooms.assign(decks[how][0])
+		var left: Array[Rect2] = ChimneyLevels.left_of(square, rooms)
+		var wanted: float = decks[how][1]
+		check(absf(area_of(left) - wanted) < CLOSE, "a cell covered %s is open in the rest: %.3f of %.3f" % [how, area_of(left), wanted])
+		for k: int in range(left.size()):
+			check(square.encloses(left[k]) and not rooms.any(func(room: Rect2) -> bool: return room.intersection(left[k]).has_area()),
+				"and no opening lies under a room, covered %s: %s" % [how, left[k]])
+			check(not range(k).any(func(j: int) -> bool: return left[j].intersection(left[k]).has_area()), "nor over another, covered %s" % how)
+
+func road_map(on_models: Array[String], stranger: bool) -> MapCatalogue:
+	var rooms: Dictionary = {LOW: {}, LANDING: {"cell": Vector3i(1, 0, 0)}}
+	if stranger:
+		rooms[BESIDE] = {"cell": Vector3i(0, 1, 0)}
+	var map := made_up_catalogue(rooms)
+	map.room_table.set_server(LOW, "4419893")
+	var grounds: Dictionary = {}
+	for id: String in rooms:
+		grounds[id] = {"f": 0.0, "mf": id in on_models}
+		var layout: MapLayout = map.layout
+		layout.rects.sizes[id] = Vector2(0.5, 0.5) if id == BESIDE else Vector2(1.0, 1.5)
+		for cell: Vector3i in layout.cells_under(id):
+			var here: Array = layout.own_world_cells().get_or_add(cell, [])
+			if not id in here:
+				here.append(id)
+	map.layout.take_grounds(grounds)
+	return map
+
+func check_road() -> void:
+	var level: Dictionary = {"frame": MapLayout.WORLD, "storey": 0, "middle": Vector2(0.5, 0.0), "floor": 0.0, "splits": true}
+	var map: MapCatalogue = road_map([LOW, LANDING], false)
+	var beside: Array[Rect2] = ChimneyLevels.beside_road(map, level)
+	check(absf(area_of(beside) - 3.0) < CLOSE, "a road one and a half cells wide leaves three quarters of each cell beside it open: %.3f" % area_of(beside))
+	for row: float in [-1.0, 1.0]:
+		var seen: float = 0.0
+		for rect: Rect2 in beside:
+			if signf(rect.get_center().y) == row:
+				check(absf(minf(absf(rect.position.y), absf(rect.end.y)) - 0.75) < CLOSE, "the drop begins at the parapet: %s" % rect)
+				seen += rect.size.x
+		check(absf(seen - 2.0) < CLOSE, "along the whole road, on side %d: %.2f" % [int(row), seen])
+	check_eq(ChimneyLevels.openings(map, level).size(), ChimneyLevels.pocket(map, level).size() + beside.size(), "the free cells stay open as they were")
+	level["splits"] = false
+	check_eq(ChimneyLevels.openings(map, level).size(), ChimneyLevels.pocket(map, level).size(), "a level whose road does not split opens its free cells alone")
+	level["splits"] = true
+	var apart: Array[Rect2] = ChimneyLevels.beside_road(road_map([LOW, LANDING], true), level)
+	check(absf(area_of(apart) - 2.25) < CLOSE, "the cell another room stands in stays closed: %.3f" % area_of(apart))
+	check(ChimneyLevels.beside_road(road_map([], false), level).is_empty(), "without the model nothing beside the road opens")
+	for found: Dictionary in ChimneyLevels.levels(road_map([], false)):
+		check(not found.has("core") and not found.has("splits"), "without the model the arch keeps the tower")

@@ -143,13 +143,13 @@ func check_levels() -> void:
 	check(points.size() == 1, "The tower stands at one point on every level, one column through them all: %s" % [points.keys()])
 	for storey: int in towers.keys():
 		var frame: StringName = layout.frame_of("37771")
-		var cells: Dictionary = {}
+		var cells: Dictionary[Rect2, bool] = {}
 		for level: Dictionary in ChimneyLevels.on_storey(app.catalogue, frame, storey):
-			for cell: Vector2i in ChimneyLevels.pocket(app.catalogue, level):
-				cells[cell] = true
+			for open: Rect2 in ChimneyLevels.openings(app.catalogue, level):
+				cells[open] = true
 		var holes: Array[Dictionary] = ChimneyLevels.holes_for(app.catalogue, frame, storey, Vector3i.ZERO)
 		check(not cells.is_empty() and holes.size() == cells.size() and holes.all(func(hole: Dictionary) -> bool: return bool(hole.get("void", false))),
-			"Storey %d: the rock is cut a void hole a pocket's cell: %d of %d" % [storey, holes.size(), cells.size()])
+			"Storey %d: the rock is cut a void hole for each opening of the shaft: %d of %d" % [storey, holes.size(), cells.size()])
 		check(towers.has(storey), "Storey %d of the Chimney stands the tower" % storey)
 	check(ChimneyLevels.holes_for(app.catalogue, layout.frame_of("37771"), 3, Vector3i.ZERO).is_empty()
 		and ChimneyLevels.holes_for(app.catalogue, MapLayout.WORLD, 8, Vector3i.ZERO).is_empty(),
@@ -161,11 +161,15 @@ func check_core() -> void:
 		if level.has("core"):
 			var middle: Vector2 = level["middle"]
 			middles[middle] = true
-	if not pillar_ordered():
+	if not ordered("6868746"):
 		check(middles.is_empty(), "No model is ordered on the pillar's room, so every level keeps the one tower: %s" % [middles.keys()])
 		return
 	check(middles.size() == 1, "The stair's pillar is one column on its levels: %s" % [middles.keys()])
-	for id: String in ["37521", "37813"]:
+	for level: Dictionary in ChimneyLevels.levels(app.catalogue):
+		if not level.has("core"):
+			check(not ordered("4419893") or level["name"] != "the arch", "the arch's model is ordered, so its road splits round the pillar")
+			continue
+		var id: String = level["room"]
 		app.navigator.confirm_room(id, true)
 		await settle_scene()
 		var shaft := app.window.chimney_shaft as ChimneyShaft
@@ -186,13 +190,12 @@ func check_core() -> void:
 		check(gaps.is_empty(), "%s: no gap in the pillar: %s" % [id, gaps])
 		check(spans[0].x <= floor_y - ChimneyShaft.TOWER_UNDER and spans[-1].y >= floor_y + ChimneyShaft.TOWER_OVER, "%s: from the dark to the dark: %s %s" % [id, spans[0], spans[-1]])
 
-func pillar_ordered() -> bool:
+func ordered(server: String) -> bool:
 	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(GemSchema.GEMS_LAYER))
 	for row: Variant in TypedRead.arr(TypedRead.dict_of(layer), "gems"):
 		var rooms: Dictionary = TypedRead.dict(TypedRead.dict_of(row), "rooms")
-		for entry: Dictionary in ChimneyLevels.LEVELS:
-			if entry.has("core") and rooms.has("mume:%s" % entry["core"]):
-				return true
+		if rooms.has("mume:" + server):
+			return true
 	return false
 
 func check_asks(neighbour: String) -> void:
@@ -331,9 +334,11 @@ func check_drawn(id: String) -> void:
 			high = maxf(high, box.end.y)
 			wide = maxf(wide, maxf(box.size.x, box.size.z))
 		var floor_y: float = (app.window.views[id] as Node3D).global_position.y
-		check(low < floor_y - ChimneyShaft.WALL_DEPTH and high > floor_y + 50.0 and wide < 4.6,
-			"%s: the tower runs from under the shaft's dark bottom to far over the floor, slender: %.1f to %.1f about %.1f, %.1f across" % [id, low, high, floor_y, wide])
-	var pocket: Array[Vector2i] = ChimneyLevels.pocket(app.catalogue, level)
+		var core: Dictionary = TypedRead.dict(level, "core")
+		var widest: float = 4.6 if core.is_empty() else 2.0 * TypedRead.num(TypedRead.dict(core, "pillar"), "radius") * TypedRead.num(core, "scale", 1.0) + 0.01
+		check(low < floor_y - ChimneyShaft.WALL_DEPTH and high > floor_y + 50.0 and wide < widest,
+			"%s: the tower runs from under the shaft's dark bottom to far over the floor, no wider than its own: %.1f to %.1f about %.1f, %.1f across of %.1f" % [id, low, high, floor_y, wide, widest])
+	var openings: Array[Rect2] = ChimneyLevels.openings(app.catalogue, level)
 	var over: int = 0
 	var surround: InstanceSurround = app.window.surround
 	await await_until(func() -> bool: return surround.body != null and not surround.preparing(), 60.0, "the surround")
@@ -347,10 +352,8 @@ func check_drawn(id: String) -> void:
 		for i: int in range(0, faces.size(), 3):
 			var centre: Vector3 = drawn.global_transform * ((faces[i] + faces[i + 1] + faces[i + 2]) / 3.0)
 			var local: Vector3 = centre - app.window.global_position + RectIndex.units(app.window.origin)
-			var cell := Vector2i(roundi(local.x / Grid.SIZE), roundi(-local.z / Grid.SIZE))
-			if cell in pocket:
-				var inner := Vector2(local.x / Grid.SIZE - cell.x, -local.z / Grid.SIZE - cell.y)
-				if absf(inner.x) < 0.4 and absf(inner.y) < 0.4:
-					over += 1
-					where[str(drawn.get_path()).get_file()] = true
-	check(over == 0, "%s: the instance's rock draws nothing over the pocket's cells: %d faces (%s)" % [id, over, where.keys()])
+			var spot := Vector2(local.x / Grid.SIZE, -local.z / Grid.SIZE)
+			if openings.any(func(open: Rect2) -> bool: return open.grow(-0.1).has_point(spot)):
+				over += 1
+				where[str(drawn.get_path()).get_file()] = true
+	check(over == 0, "%s: the instance's rock draws nothing over the shaft's openings: %d faces (%s)" % [id, over, where.keys()])
