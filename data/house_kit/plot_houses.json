@@ -46,7 +46,8 @@
  },
  "looks": {
   "mume:3805938": {"room": "3956", "paint": "lime_grey", "accent": "walnut", "pattern": "posts", "why": "In an Overgrown House: 'The doors to the east and south have long since rotted'. Grey lime and bare timber suit a house nobody tends (FEAT.941, the architect's study)."},
-  "mume:5703727": {"room": "17210", "paint": "walnut", "why": "A Small Shack: 'The walls and the roof of this small shack are of a dark wood' (FEAT.941, the architect's study)."}
+  "mume:5703727": {"room": "17210", "paint": "walnut", "why": "A Small Shack: 'The walls and the roof of this small shack are of a dark wood' (FEAT.941, the architect's study)."},
+  "mume:11648730": {"room": "110116", "paint": "walnut", "accent": "leaf_green", "why": "Gate-Watchers' Hut: 'this small dwelling is obviously used as the gate-guards' resting place'. Dark walnut boards, and a green accent so that it shares only its thatch with the house beside it (FEAT.944, the architect's design)."}
  },
  "waits": {
   "mume:13947197": {"room": "11558", "why": "The Golden Knife, four rooms on two storeys: it waits for House kit's limit on joined houses."},
