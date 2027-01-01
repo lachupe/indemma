@@ -1219,9 +1219,8 @@
 			"note": "MAPEDIT.1825 (the user, 2026-12-30, at Peleryn of the Guards 21957: \"Are we using stupid city wall kit here as well?\"): an open place under a mallorn, no building. North the hedge of 21964 (\"a thick hedge, preventing passage both east and south\"); south no side piece, because the city's own green wall stands there: the turf rampart of data/house_kit/lorien_city.json rises inside this cell from the grass to the walk of 22040 at 4.5, along the whole side; east and west nothing is said of a wall. The ladder (\"A ladder stands against the wall that towers south of here, providing easy access to the top.\") is set by hand before the foot of that turf, since the rules would set it at the cell's edge, inside the wall. Undo: drop this entry."
 		},
 		"mume:10019201": {
-			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
-			"sky": "underground",
-			"wall_kit": "fornost_blind"
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work.",
+			"sky": "underground"
 		},
 		"mume:10020295": {
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
@@ -1244,9 +1243,8 @@
 			"wall_kit": "old_stone_blind"
 		},
 		"mume:10030546": {
-			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
-			"sky": "underground",
-			"wall_kit": "fornost_blind"
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work.",
+			"sky": "underground"
 		},
 		"mume:10031127": {
 			"wall_kit": "fornost_blind",
@@ -1781,9 +1779,8 @@
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:10549680": {
-			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
-			"sky": "underground",
-			"wall_kit": "fornost_blind"
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work.",
+			"sky": "underground"
 		},
 		"mume:10551016": {
 			"position": {"at": [383, -155.25, 0.0], "evidence": "MAPEDIT.58 L15 (the user, 2026-10-17, K15/round 4 item 5): \"16346 into the south half of 16255's cell [383,-155] (16255 the north half); 16256's cave portal in the hollow's east wall beside 16346; the old cell [383,-156] land\": Precipitous Gathering of Moraine 16346 squeezed into the south half of 16255's cell; the cave 16256 is entered by its east side, in the hollow's east wall; its old cell (383,-156) is land (the user, 2026-10-17 (the layout batch of the height-field walk)) (tools/place_by_hand.py, layout-batch)", "origin": "hand", "was": [383.0, -156.0, 0.0]},
@@ -4101,9 +4098,8 @@
 			"local": {"at": [216.0, -195.0, 0.0], "evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -196.0, 0.0]}
 		},
 		"mume:12637483": {
-			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
-			"sky": "underground",
-			"wall_kit": "fornost_blind"
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work.",
+			"sky": "underground"
 		},
 		"mume:12638969": {
 			"boundaries": {"north": "none", "south": "none"},
@@ -5337,9 +5333,8 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "arrow census A060 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
 		},
 		"mume:13842349": {
-			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
-			"sky": "underground",
-			"wall_kit": "fornost_blind"
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work.",
+			"sky": "underground"
 		},
 		"mume:13843827": {
 			"local": {"at": [396.0, -9.25, 0.0], "evidence": "123230 A Small House: 391.5, -23.5, 1x1 -> 391.5, -23.5, 1x0.5 (cells x, y south-west corner, width x depth). Half as deep, makes room for the northern part (\"The only window is draped\"). \"The only window is draped\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:private-stair", "was": [396.0, -8.0, 0.0]},
@@ -6541,9 +6536,8 @@
 			"position": {"at": [230.0, -61.0, 0.0], "evidence": "MAPEDIT.28 (\"117815 and its adjacent rooms\"): Cedar Brake north of Thicketed Hills (117821), reachable only through Creek Gap; its cave below (117954) follows; undo: remove this line from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again (the user, 2026-10-11, MAPEDIT.28: \"117950 is a tower, some small, decayed tower and it should be squeezed into 117943. rooms from 117803 to 117935 should be a miniature. 117815 and its adjacent rooms, up to 117818 should be just moved where they belong on the map, without the arrow. Then everything should fit.\"; reading C, the camp, chosen by the user) (tools/place_by_hand.py, mapedit28-decaying-tower)", "origin": "hand", "was": [236.0, -51.0, 0.0]}
 		},
 		"mume:14947063": {
-			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
-			"sky": "underground",
-			"wall_kit": "fornost_blind"
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work.",
+			"sky": "underground"
 		},
 		"mume:14949508": {
 			"elevation": 2.3,
@@ -9602,9 +9596,8 @@
 			"house_model": "res://data/house_kit/plain/barn-plank-kept-0.0.front.json"
 		},
 		"mume:2856013": {
-			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
-			"sky": "underground",
-			"wall_kit": "fornost_blind"
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work.",
+			"sky": "underground"
 		},
 		"mume:2860372": {
 			"elevation": -0.35,
@@ -12169,9 +12162,8 @@
 			"size": {"cells": [1.0, 0.25], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-3)", "in": "local", "origin": "hand"}
 		},
 		"mume:5315302": {
-			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
-			"sky": "underground",
-			"wall_kit": "fornost_blind"
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work.",
+			"sky": "underground"
 		},
 		"mume:5316867": {
 			"position": {"at": [52.0, -86.75, 0.0], "evidence": "MAPEDIT.568: River Mouth (110714) the north half of its cell, Broad Pier (110637) the south half where it reaches into the river mouth, so that the river mouth's way south meets the pier across the half's line; its ways north (110684), east (Estuary 110685) and west (Shallow Shoreline 110704) still meet across their sides (the user, 2026-10-04) (tools/place_by_hand.py, lhun-village-bridge)", "origin": "hand", "was": [52.0, -87.0, 0.0]},
@@ -12787,9 +12779,8 @@
 			"note": "from ways reading U004 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:5942546": {
-			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
-			"sky": "underground",
-			"wall_kit": "fornost_blind"
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work.",
+			"sky": "underground"
 		},
 		"mume:594587": {
 			"local": {"at": [463.0, -86.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"The walls are oppressively close\". today x 462.5 y -86.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [463.0, -86.0, 0.0]},
@@ -14169,10 +14160,8 @@
 		"mume:7308041": {
 			"boundaries": {"west": "stone"},
 			"local": {"at": [214.25, -190.0, 0.0], "evidence": "MAPEDIT.1589 (the user, 2026-12-29): \"This is also A NARROW LANE\" and \"a huge, green VINE going up\". Keep the east face against the inn, north and south ways on their shared half and blind stone backs at the west below the workshop. Climb north of the inn door. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-chapman)", "origin": "hand", "space": "space:tharbad", "was": [219.0, -198.0, 0.0]},
-			"note": "FIX.2470 (a hand line of the wall check, 2026-12-31, not the user's words): the west side is a house wall in the town's own kit and not a low field wall; the words: \"The narrow lane makes its way between the buildings facing onto Main Street and the Old Tower Road. The buildings' stout back doors carry heavy padlocks\". Undo: drop wall_kits_by_side and this note.",
 			"place": {"exit:up": {"at": [4.2, 4.0], "facing": 270}},
-			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1589 (the user, 2026-12-29); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-chapman)", "in": "local", "origin": "hand"},
-			"wall_kits_by_side": {"west": "tharbad_town"}
+			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1589 (the user, 2026-12-29); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-chapman)", "in": "local", "origin": "hand"}
 		},
 		"mume:7323627": {
 			"elevation": 9.2,
@@ -14455,9 +14444,8 @@
 			"size": {"cells": [1.5, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:7606722": {
-			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
-			"sky": "underground",
-			"wall_kit": "fornost_blind"
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work.",
+			"sky": "underground"
 		},
 		"mume:7609679": {
 			"position": {"at": [396.0, -59.0, 0.0], "evidence": "Trail under the Cliffs (7534) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [397.0, -59.0, 0.0]}
@@ -15271,9 +15259,8 @@
 			"position": {"at": [400.0, -55.0, 0.0], "evidence": "Cold Plain (7563) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [401.0, -55.0, 0.0]}
 		},
 		"mume:8412231": {
-			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
-			"sky": "underground",
-			"wall_kit": "fornost_blind"
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work.",
+			"sky": "underground"
 		},
 		"mume:8414000": {
 			"wall_kit": "finish_wool",
@@ -16381,9 +16368,8 @@
 			"local": {"at": [505.0, -172.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Dusty Chamber 116210. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [516.0, -138.0, 0.0]}
 		},
 		"mume:9384214": {
-			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
-			"sky": "underground",
-			"wall_kit": "fornost_blind"
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work.",
+			"sky": "underground"
 		},
 		"mume:9384560": {
 			"local": {"at": [393.0, -27.0, -1.0], "evidence": "8052 Grand Hallway 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [397.0, -27.0, -1.0]}
