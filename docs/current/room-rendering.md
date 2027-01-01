@@ -461,7 +461,9 @@ the kind from the sky, the stone family and the room's words (`TIMBER_WORDS`, `S
 | `timber` | any other house: boards on beams |
 
 Every ceiling meets its sides at one height, so open neighbours join into one roof; a vault runs the way its room is
-open; an opening onto open sky or no room is faced; a way up is a lined shaft with a cap. Large words raise it
+open; an opening onto open sky or no room is faced; a way up is a lined shaft with a cap
+(`CeilingShaft`), lit at its foot and dark at its top where the way is known to lead under a roof; where rock hides the rooms from each other the cap stands a
+walker's height over the top step. Large words raise it
 (`LARGE_RISE`); a hand's `ceiling_rise` and the readings' ceilings layer adjust it. Meshes are shared by kind, height,
 variant and sides.
 
