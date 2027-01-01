@@ -106,6 +106,25 @@ class Closed(unittest.TestCase):
         holes, _folds = mesh.loose_edges(f, dict(parts, floor=(v, n, np.delete(tri, lost, axis=0))))
         self.assertEqual(len(holes), 3)
 
+    def test_a_hole_beside_the_side_of_a_bridge_is_found_in_every_part_of_the_cave(self):
+        for x, y in ((10, 10), (23, 7)):
+            p = half_bridge(x, y)
+            f, parts = built(p, 0)
+            (cx, cy), (hx, hy) = p.rooms["3"].centre, p.rooms["3"].half
+            sides = [side for _step, side, _beside in mesh.sides_of(p, p.rooms["3"])]
+            for name in ("floor", "ceiling"):
+                with self.subTest(at=(x, y), part=name):
+                    v, n, tri = parts[name]
+                    middle = v[tri].mean(axis=1)
+                    px, py = middle[:, 0], -middle[:, 2]
+                    beside = f.near_lines(px, py, sides) < mesh.DECLARED_NEAR
+                    dry = (px > cx + mesh.DECLARED_NEAR + 1.0) & (np.abs(px - cx) < hx) & (np.abs(py - cy) < hy)
+                    spots = np.flatnonzero(beside & dry)
+                    self.assertGreater(len(spots), 0)
+                    for lost in spots[::max(1, len(spots) // 4)]:
+                        holes, _folds = mesh.loose_edges(f, dict(parts, **{name: (v, n, np.delete(tri, lost, axis=0))}))
+                        self.assertEqual(len(holes), 3, middle[lost].round(2).tolist())
+
     def test_the_walls_foot_and_head_are_the_floors_and_the_ceilings_edge(self):
         # one point, not two that lie close: the floor's edge is the wall's first row and the ceiling's its last (walls(), hollow())
         p = place([room(1, 10, 10), room(2, 11, 10)], [("1", "2")])
