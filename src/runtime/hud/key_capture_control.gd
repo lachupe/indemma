@@ -513,3 +513,13 @@ static func key_label(key: InputEventKey) -> String:
 
 static func is_modifier_key(key: InputEventKey) -> bool:
 	return InputBindings.Chord.modifier_of(key.keycode) != KEY_NONE or InputBindings.Chord.modifier_of(key.physical_keycode) != KEY_NONE
+
+static func is_capture_left(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		var k: InputEventKey = event
+		var code: Key = k.keycode
+		return k.is_pressed() and not k.is_echo() and code == KEY_ESCAPE and not (k.ctrl_pressed or k.alt_pressed or k.shift_pressed or k.meta_pressed)
+	if event is InputEventMouseButton:
+		var m: InputEventMouseButton = event
+		return m.is_pressed() and m.button_index == MOUSE_BUTTON_LEFT and not (m.ctrl_pressed or m.alt_pressed or m.shift_pressed or m.meta_pressed or m.double_click)
+	return false
