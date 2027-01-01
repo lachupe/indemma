@@ -12,36 +12,38 @@ verification: {}
 # FEAT.942 — Targeting, unified selection, highlighting, and per-spell casting speed
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: The user, 2027-01-01: "I think we also need to rework the 'targeting' system a bit. Selection and highlighting. Spells may be cast on self, target (including self, when nothing added 'cast cure serious') and room or object. We need to allow selection and targeting everywhere. Mostly selection, really, just targeting is separated for safety concerns... Also spells need spellcasting affecting them, THOUGH, you do not want all spells to be affected, very likely. Either players cover this themself through aliases and then we do not mess with it (only provide the variable from spellcasting selector) OR in our case allow clicking that spell speed affect this spell. Then, inventory dialogs, objects in room etc should all be selectable and spell clicked in slot or quick panel should then apply to this selection. Attack spells use target, right clicking and red selector. Sometimes also required to pick AN OBJECT (web, door with fire spells, curse spell on objects etc)" and "Go on, do the studies".
+Outcome: Unified Blue Selection (`SelectionState`) across figures, self, room objects/corpses/webs, inventory/worn items, and doors; Red Target (`TargetState`) extended to support objects and doors in addition to figures; right-click on room objects sets Red Target while left-click selects (Blue) and opens examine/ThingCard; MUME-help-verified `data/ui/skills.json` execution metadata (`aim`, `effort_default`); client-local HUD Spellcasting selector driving `$effort` and per-spell casting speed (`Follow HUD` / `Server default` / `Fixed`), defaulting ON only for combat spells (including `block door` and `break door`); persistent blue/red highlighting across 3D (`ThingOutlines`), Room Card (`RoomList`), Group Frames, Inventory, and HUD `VariablesLine` (`sel:` pill). Pure runtime/HUD GDScript + JSON + tests; zero map bake.
+Depends on: FEAT.940 (branch `feat/slot-panel-redesign`)
+Constraints: ADR 0574 (left selects blue, right targets red; extended to room objects per user 2027-01-01), ADR 0556 (revised in part: HUD spellcasting selector & `J` drive client-local `$effort` and opted-in slots without sending server-wide `change spellcasting`), ADR 0483, ADR 0491.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `new: hud.selection` owned by `src/runtime/world/target_state.gd:select_thing` (and `hud.action_slots` owned by `src/runtime/hud/action_bar.gd:swap_slots`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- ticket-1: Unified Blue Selection (`$selected`) works across figures (3D, Room Card, Group Frames), self (player frame), room objects/corpses/webs (3D, Room Card), inventory and worn items (`InventoryWindow`), and doors; `VariablesLine` displays a blue `sel:` pill when non-empty.
+- ticket-2: Right-clicking a room object sets Red Target (`$target`, red highlight); left-clicking selects (Blue) and opens examine/ThingCard; Red Target supports figures, room objects, inventory/worn items, and doors (via right-click on room items, `Shift+Right-click` or context menu on inventory/doors, or `#target`).
+- ticket-3: `data/ui/skills.json` encodes MUME-help-verified execution modes (`self`, `area`, `foe`, `foe_or_obstacle`, `foe_or_object`, `ally_or_self`, `ally_only`, `ally_or_object`, `object`, `object_or_figure`, `door`, `door_or_object`, `effort_or_dir`, `prompted`), and `ActionButtons` resolves targets safely (beneficial spells read Blue Selection when ally/self and default to bare self; combat spells read Red Target only; object/door spells read Blue Selection or `$door`; `curse`/`dispel magic` read Red Target or Blue-selected object, never a blue-selected figure).
+- ticket-4: HUD Spellcasting selector (`StatsBar.effort` and `#change cast` / `J`) is client-local, exposing `$effort` without sending server-wide `change spellcasting` to MUME; `ActionButtons`, `SlotPopover`, and `SlotsPage` provide per-slot casting speed (`Follow HUD` / `Server default` / `Fixed`), defaulting to `Follow HUD` only for combat spells (including `block door` and `break door`) and never rewriting custom commands or player aliases.
+- ticket-5: 3D `ThingOutlines`, `RoomList` (`things_list` + `people_list`), `GroupFrames`, and `InventoryWindow` reflect Blue Selection and Red Target consistently.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast checks: `targeting_selection_spellcasting_smoke`, `slot_panel_redesign_smoke`, `action_bar_smoke`, `client_settings_smoke`, `slot_bindings_smoke`, `slot_switch_smoke`, `test_hud_style_contract`, `test_fact_owners`.
+Deep check: `quick_gate --landing`.
+Unverified until live play: 3D rim visual appearance and live MUME spell casting responses.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The user, 2027-01-01 (Q1): Plain Right-click sets Red Target on room objects too; Left-click opens examine/ThingCard and also selects (Blue).
+- The user, 2027-01-01 (Q2): HUD Spellcasting selector (`StatsBar.effort`, `J`, `#change cast`) is client-local — drives `$effort` and opted-in `Follow HUD` slots inline (`cast <effort> 'spell'`), leaving MUME's server default untouched unless the user explicitly runs `change spellcasting`. (Revises ADR 0556's `J` behavior.)
+- The user, 2027-01-01 (Q3): Default `Follow HUD` casting speed ON only for combat spells (including `block door` and `break door`); heals, buffs, and utility spells default to Server default (`"none"`).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2027-01-01T17:20:00+01:00
+Commit: pending
+Implemented: ticket created; implementation starting on `feat/targeting-selection-spellcasting`
+Validation: pending
+Next action: implement SelectionState/TargetState extensions, skills.json metadata, client-local effort, highlighting, and per-slot speed UI
+Blockers / unverified: live visual look and live MUME responses
