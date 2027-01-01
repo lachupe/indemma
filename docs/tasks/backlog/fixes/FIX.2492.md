@@ -11,11 +11,10 @@ topic_plan: "self"
 fast_check: "the three modules"
 deep_check: "quick_gate --landing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "handed-over"
-branch: "fix/stale-tables-0101@c200a3c126"
-worktree: "mume3d-bf-1784"
-stage_note: "Wall tests on fix/stale-tables-0101; the two tables (change the picture, no bake step) on fix/doorway-sides-0101@66a778bd40. Lands whole only with both."
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/stale-tables-0101@c200a3c126", "started": "2026-12-31T23:06:31Z"}
+stage: "in-progress"
+branch: "fix/client-bundle-b-0101"
+worktree: "mume3d-bf-2505"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2505", "branch": "fix/client-bundle-b-0101", "started": "2027-01-01T13:28:44Z"}
 ---
 
 # FIX.2492 — Three Python checks are red on main since bake1231b: the lid table, the tower table and a retired wall kit file
