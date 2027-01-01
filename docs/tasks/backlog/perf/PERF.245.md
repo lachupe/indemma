@@ -82,7 +82,7 @@ Asked by Performance neighbours (board 04ea3df86599): when profiling, time loop 
 - sha: 229eb91abf7a
 - verdict: land
 - check: drawn_height_smoke, settled_drape_smoke, room_ladder_smoke, portal_draft_smoke
-- measured: no new number for this commit: a repaired test; the 14 earlier numbers in the ticket stand
+- measured: nothing new: this commit repairs a test (an earlier wording here named a count of numbers that was not checked)
 - remaining: a real laptop log
 - source: storage/topics/hidden-list-0101/REVIEW.md
 - recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
