@@ -4,6 +4,8 @@ extends StandingSet
 const FLOOR_KINDS: Array[String] = ["table", "bench"]
 const SPREADS: Array[Array] = [[-6.0, -2.6, 2.6, 6.0], [-5.4, 0.0, 5.4], [-4.3, 4.3]]
 
+var bare: int = 0
+
 static func said(where: String, thing: String, told: Dictionary) -> bool:
 	return TypedRead.flag(told, "plural") and FLOOR_KINDS.has(thing) and WordLists.rx("prop_arrangement.KIND_FILL").search(where) != null
 
@@ -48,6 +50,7 @@ static func reach_of(slot: Dictionary) -> float:
 	return at.length()
 
 func lay_out(most: int) -> bool:
+	var began: int = Time.get_ticks_usec()
 	if room.sky == BakedRooms.OPEN and not room.terrain in ["CITY", "INDOORS"]:
 		return false
 	var stretch: Vector2 = catalogue.layout.dims_of(room.id)
@@ -66,14 +69,19 @@ func lay_out(most: int) -> bool:
 	if seats.size() < 2:
 		return false
 	plan["kind"] = "fill"
+	plan["usec"] = Time.get_ticks_usec() - began
 	return true
 
 func _stand(slot: Dictionary) -> void:
 	var holder: Node3D = PropSlots.tried(group, spec, appearance, slot, item, room)
 	if holder == null:
+		push_warning("PropFilling: a %s of room %s finds no floor at %s; its place in the row stays empty" % [name, room.id, slot["position"]])
 		return
+	bare += int((holder.get_meta("pieces", []) as Array).is_empty())
 	MapProps.seat(holder, room)
 	_keep(holder, slot, spec)
 
 func _finish() -> void:
+	if bare > 0:
+		push_warning("PropFilling: the %s of room %s has no model; %d places stay empty" % [name, room.id, bare])
 	group.set_meta("arranged_" + kind, plan)

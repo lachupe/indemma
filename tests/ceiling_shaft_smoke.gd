@@ -3,6 +3,7 @@
 extends "res://tests/test_support.gd"
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+const CeilingShaft = preload("res://src/runtime/rooms/ceiling_shaft.gd")
 const FORGE: String = "119144"
 const EACH: int = 8
 const WALKER: float = 2.0
@@ -99,6 +100,7 @@ func run() -> void:
 	check(smeared.is_empty(), "A fading board keeps its grain in one place over each face: %s" % [smeared.slice(0, 6)])
 	check(poking.is_empty(), "A shaft stays out of a room that is drawn with the one below: %s" % [poking.slice(0, 6)])
 	unfound(laid, index)
+	described()
 	end_test()
 
 func unfound(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
@@ -121,6 +123,39 @@ func unfound(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 	policy.enabled = was
 	print("rooms with an unfound way up: ", seen)
 	check(seen > 0 and told.is_empty(), "No ceiling tells of a way that is not found: %d do" % told.size())
+
+func described() -> void:
+	var map := MapCatalogue.new()
+	map.index_room(made_room("low", 0, "up", "high"))
+	map.index_room(made_room("high", 1, "down", "low"))
+	BakedFixture.room_rows(map, {"low": made_sky(), "high": made_sky()})
+	BakedEdges.of(map).doors = EdgeDoors.of_table({EdgeDoors.SECTION: {"low:up": {"described": true}}})
+	var file := WayRecords.new()
+	file.found = true
+	file.side_rows = {"low|high": {"faces": {
+		"a": {"room": "low", "far": "high", "dir": "up", "exit": true, "secret": true},
+		"b": {"room": "high", "far": "low", "dir": "down", "exit": true, "secret": true}}}}
+	map.set_meta(WayRecords.HELD, file)
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	policy.enabled = true
+	var view := MapRoomView.new()
+	view.id = "low"
+	view.sky = BakedRooms.UNDERGROUND
+	var up: Dictionary = {"at": [0.0, 0.0], "way": "stair", "reach": 4.0}
+	check(policy.way_unknown(map, "low", "up") and not policy.vertical_way_hidden(map, "low", "up"), "The made-up way is described and not found")
+	check(not CeilingShaft.into_dark(view, map), "The ceiling under a described way that is not found has no dark shaft")
+	check_eq(CeilingShaft.rise_over(view, map, up, 1.0), 0.0, "The ceiling under a described way that is not found is no higher")
+	policy.learn("low", "up")
+	check(CeilingShaft.into_dark(view, map), "The shaft over the same way is dark once it is found")
+	check(CeilingShaft.rise_over(view, map, up, 1.0) > 0.0, "The shaft over the same way rises once it is found")
+	view.free()
+
+func made_room(id: String, level: int, direction: String, to: String) -> Dictionary:
+	return {"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [0, 0, level], "fields": {"terrain": ["INDOORS"]},
+		"exits": {direction: {"flags": ["EXIT"], "outgoing": [to]}}}
+
+func made_sky() -> Dictionary:
+	return {"sky": BakedRooms.UNDERGROUND, "look_sky": BakedRooms.UNDERGROUND}
 
 func covered_above(map: MapCatalogue, id: String) -> bool:
 	return map.room_table.leads(id, "up").all(func(other: String) -> bool: return BakedRooms.look_sky(map, other) != BakedRooms.OPEN)
