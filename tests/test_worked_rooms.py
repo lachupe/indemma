@@ -255,6 +255,8 @@ class WorkedRooms(unittest.TestCase):
         self.assertEqual(worked_slabs.checked(f, slab), "")
         self.assertIn("over it", worked_slabs.checked(f, slab._replace(lap=2.0)))
         self.assertIn("rock in its way", worked_slabs.checked(f, slab._replace(line=slab.line + 0.3)))
+        p.rooms["2"].floor = p.rooms["1"].floor + 4.6
+        self.assertEqual(worked_slabs.fits(StoreyField(p, 0)), ([], [("1", (1, 0), "slab", "the floor across lies 4.60 higher")]))
 
     def test_a_slab_hinged_on_a_wall_that_is_not_worked_leaves_the_opening_alone(self):
         p = place([made(1, 10, 10), made(2, 11, 10, "rough")], [("1", "2")])

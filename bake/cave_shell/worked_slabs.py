@@ -22,6 +22,7 @@ CLEAR = 0.08
 TURN = 90.0
 TURN_STEP = 1.0
 FOOT_MOST = 0.06
+APART_MOST = 0.30
 ROUND = 1e-6
 SCAN = 0.06
 
@@ -145,6 +146,10 @@ def found(f):
             continue
         if at[2] is not None and rooms.end_of(place, room.id, at[2].id, step) == rooms.ROOM_END:
             amiss.append((room.id, step, "slab", "the room across closes this side with its own walls"))
+            continue
+        across = next((place.rooms.get(str(one.get("room"))) for word, one in sides.items() if word != name), None)
+        if across is not None and abs(across.floor - room.floor) > APART_MOST:
+            amiss.append((room.id, step, "slab", "the floor across lies %.2f %s" % (abs(across.floor - room.floor), "higher" if across.floor > room.floor else "lower")))
             continue
         a = 1 if step[0] else 0
         wide, high = (room.way_frame.shape(float(window[word])) for word in ("width", "height"))
