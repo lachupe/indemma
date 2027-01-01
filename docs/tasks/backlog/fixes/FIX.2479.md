@@ -6,9 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["bc77e3eed7b6d69d4ad75d8696d9f951"]
 review: {"reviewer": "cove reviewer (fresh)", "model": "opus", "day": "2026-12-31", "sha": "93308c05d483", "verdict": "land", "check": ["room_steps_smoke"], "remaining": "run room_steps_smoke; walk 17856 and the corners of 11586 in the game", "source": "<storage>/topics/town-reports-1231/REVIEW-tower.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+verification: {"scenario": "On 17856 and 11586 the player walks to the parapet on every side and never past it"}
+topic_plan: "self"
+fast_check: "room_steps_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2479 — Tower at the Gate 17856: walking stops short of the parapet, at a radius round the middle
