@@ -8,7 +8,7 @@ from itertools import pairwise
 from pathlib import Path
 from typing import NamedTuple
 
-from tools.house_lab import bree_crowns, broken_roof, door_iron, door_view, homes, pasture, pasture_dress, pasture_roof, plan, whole_openings, whole_record
+from tools.house_lab import bree_crowns, broken_roof, door_iron, door_view, homes, pasture, pasture_dress, pasture_roof, plan, roof_flashing, whole_openings, whole_record
 from tools.house_lab import parts as P
 from tools.house_lab.whole_openings import SIDES, WALL, box, on_side
 from tools.house_lab.whole_record import NoPlan
@@ -357,7 +357,7 @@ def thinned(row: dict, side: str, line: float) -> dict | None:
 
 
 def cold_chimney(form: dict, body: Body, doc: dict, roof: list[dict], fixture: plan.Fixture, ways: list[Way]) -> tuple[list[dict], list[dict]]:
-    """A chimney that stands outside only: its breast against the wall up to the eaves, its stack on past the roof. No part of it is a flue the game lights or lets smoke from."""
+    """A chimney that stands outside only: its breast against the middle of the wall up to the eaves, its stack on past the roof with lead round it. No part of it is a flue the game lights or lets smoke from."""
     side = choice(form, "chimney")
     if any(way.side == side for way in ways):
         raise NoPlan(f"chimney is {side!r}: a doorway stands in this wall")
@@ -378,7 +378,8 @@ def cold_chimney(form: dict, body: Body, doc: dict, roof: list[dict], fixture: p
     stack = [dict(box(side, name, part, middle, up, out, size, "stone", role="cutaway"), key=f"roof/{name}", layer="roof") for name, part, up, size in (
         ("cold-stack", "cold_stack", (shoulder + top) / 2, (STACK_WIDE, top - shoulder, deep)),
         ("cold-stack/cap", "cold_stack_cap", top + CAP_HIGH / 2, (STACK_WIDE + 2 * CAP_LAP, CAP_HIGH, deep + 2 * CAP_LAP)))]
-    return [breast], [{name: value for name, value in row.items() if name != "ground"} for row in stack]
+    stack = [{name: value for name, value in row.items() if name != "ground"} for row in stack]
+    return [breast], stack + roof_flashing.flashed(stack[0], roof)
 
 
 class Laid(NamedTuple):

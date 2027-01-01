@@ -346,10 +346,10 @@ class RoofBuilder:
         parts = past_walls.kept_parts(poly, self.fixture.higher, heights, float(P.STOREY))
         if self.broken is not None:
             parts = [left for part in parts for left in self.broken.cut(source["range"], part)]
-        laid = [(part, "") for part in parts] if self.mended is None else [piece for part in parts for piece in self.mended.cut(source, part)]
-        for i, (part, mend) in enumerate(laid):
+        laid = [mended_roof.Piece(part) for part in parts] if self.mended is None else [piece for part in parts for piece in self.mended.cut(source, part)]
+        for i, (part, mend, sunk) in enumerate(laid):
             self.b.add_hull(f"{key}/{i}" if i else key, "roof_plane", "cutaway", "roof", source,
-                            H.column(part, plane, [(plane[0] + up, plane[1], plane[2])]), storey=storey, group="lid",
+                            H.column(part, plane, [(plane[0] + up - sunk, plane[1], plane[2])]), storey=storey, group="lid",
                             material=mend or self.cover.material)
 
     def within_parapet(self, r: Range, poly: list) -> list:

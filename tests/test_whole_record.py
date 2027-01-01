@@ -209,22 +209,31 @@ class Roofs(unittest.TestCase):
                     more = more | {"ridge": "z"}
                 plain, mended = (slopes(lay(said)) for said in (form(**more), mix("shingle", ["brick", "plank"], **more)))
                 with self.subTest(lay=lay.__name__, more=more):
-                    self.assertEqual({row[0] for row in mended}, {"shingle", "red_brick", "plank"})
+                    self.assertEqual({row[0] for row in mended}, {"shingle", "red_brick", "plank", mended_roof.JOINT_MATERIAL})
                     self.assertAlmostEqual(self.area(plain), self.area(mended), places=2)
                     for i, (_, one, _, _) in enumerate(mended):
                         for _, other, _, _ in mended[i + 1:]:
                             self.assertLess(abs(hull.area(met)) if len(met := hull.intersect(one, other)) > 2 else 0.0, 1e-2)
-                    for _, outline, points, faces in mended:
+                    for material, outline, points, faces in mended:
                         x, z = (sum(point[axis] for point in outline) / len(outline) for axis in (0, 1))
                         under = [cut for _, _, held, sides in plain if (cut := hull.section(held, sides, x, z, 1e-6))]
-                        for a, b in zip(hull.section(points, faces, x, z, 1e-6), max(under), strict=True):
-                            self.assertAlmostEqual(a, b, places=3)
+                        (foot, top), (low, high) = hull.section(points, faces, x, z, 1e-6), max(under)
+                        self.assertAlmostEqual(foot, low, places=3)
+                        self.assertAlmostEqual(high - top, mended_roof.JOINT_DEEP if material == mended_roof.JOINT_MATERIAL else 0.0, places=3)
 
     def test_the_share_of_the_patches_is_the_same_in_the_room_and_on_the_land(self):
         wanted = sum((b - a) * (far - near) for a, b, near, far in mended_roof.SHARES)
         for lay in (inside, outside):
             pieces = slopes(lay(mix("slate", "brick")))
-            self.assertAlmostEqual(self.area(pieces, "red_brick") / self.area(pieces), wanted, places=3)
+            self.assertAlmostEqual(self.area(pieces, "red_brick", mended_roof.JOINT_MATERIAL) / self.area(pieces), wanted, places=3)
+
+    def test_a_sunk_joint_runs_all_round_every_patch(self):
+        pieces = slopes(outside(mix("shingle", "brick")))
+        across, along = ([point[axis] for _, plan, _, _ in pieces for point in plan] for axis in (0, 1))
+        sides = [((b - a) * (max(along) - min(along)), (far - near) * max(across)) for a, b, near, far in mended_roof.SHARES]
+        joint = mended_roof.JOINT
+        self.assertAlmostEqual(self.area(pieces, "red_brick"), 2 * sum((wide - 2 * joint) * (deep - 2 * joint) for wide, deep in sides), places=2)
+        self.assertAlmostEqual(self.area(pieces, mended_roof.JOINT_MATERIAL), 2 * sum(2 * joint * (wide + deep - 2 * joint) for wide, deep in sides), places=2)
 
     def test_the_eaves_and_the_ridge_stay_in_the_main_covering(self):
         made = inside(mix("tile", "plank"))
@@ -267,6 +276,21 @@ class Chimneys(unittest.TestCase):
                     self.assertLess(breast["origin"][1] + breast["size"][1] / 2, min(row["origin"][1] - row["size"][1] / 2 for row in made.roof if row["part"] == "roof_plane"))
                     self.assertEqual((stack["layer"], stack["role"]), ("roof", "cutaway"))
 
+    def test_lead_lies_round_the_stack_on_every_slope_it_meets(self):
+        for lay in (inside, outside):
+            for more in ({}, {"ridge": "x"}, {"roof_ends": "hip"}):
+                made = lay(form(chimney="north", **more))
+                _, stack, _ = self.parts(made)
+                lead = [row for row in made.roof if row["part"] == "flashing"]
+                with self.subTest(lay=lay.__name__, more=more):
+                    self.assertTrue(lead)
+                    near = [[(point[0] + row["origin"][0], point[2] + row["origin"][2]) for point in row["points"]] for row in lead]
+                    west, east = (stack["origin"][0] + sign * stack["size"][0] / 2 for sign in (-1, 1))
+                    self.assertTrue(any(max(x for x, _ in points) <= west + 1e-3 for points in near))
+                    self.assertTrue(any(min(x for x, _ in points) >= east - 1e-3 for points in near))
+                    self.assertTrue(any(min(z for _, z in points) >= stack["origin"][2] + stack["size"][2] / 2 - 1e-3 for points in near))
+                    self.assertLess(max(row["origin"][1] + row["size"][1] / 2 for row in lead), stack["origin"][1] + stack["size"][1] / 2)
+
     def test_it_brings_no_hearth_flue_or_fire(self):
         made = inside(form(chimney="north"))
         rows = [row for side in made.ground.values() for row in side] + made.roof
@@ -275,7 +299,7 @@ class Chimneys(unittest.TestCase):
 
     def test_the_house_is_otherwise_the_same(self):
         plain, built = (inside(form(windows=windows({"west": 1}), **more)) for more in ({}, {"chimney": "north"}))
-        own = {"chimney_breast", "cold_stack", "cold_stack_cap"}
+        own = {"chimney_breast", "cold_stack", "cold_stack_cap", "flashing"}
         self.assertEqual(plain.ground, {side: [row for row in rows if row["part"] not in own] for side, rows in built.ground.items()})
         self.assertEqual(plain.roof, [row for row in built.roof if row["part"] not in own])
 
