@@ -436,6 +436,28 @@ class Decks(unittest.TestCase):
         self.assertAlmostEqual(near, 1.20, places=2)
         self.assertAlmostEqual(far, 2.32, places=2)
 
+    def test_the_bakes_check_measures_a_bridge_ladder_from_the_edge_its_maker_hung_it_on(self):
+        from bake.verification import way_rules
+        from bake.ways import ground_anchor
+
+        def faults(room, direction, far, support, inward=0.0):
+            (ox, oy), line = support["normal"], support["line"]
+            moved = [[x - ox * inward, y - oy * inward, z] for x, y, z in line]
+            return way_rules.ladder_faults({room: {direction: {"far": far, "support": {**support, "line": moved}}}}, lambda points: [-5.0] * len(points))
+
+        for deck, side, aside in itertools.product(("deck", "116166", "11216", "5549"), range(4), (1.0, -1.0)):
+            with self.subTest(deck=deck, side=side, aside=aside):
+                laid = laid_out({deck: {"cell": (0, 0, 0)}, "river": {"cell": (0, 0, 0), "under": [deck, "n", "s"]}}, height=lambda x, z: -5.0,
+                                held=("river",), floors={deck: 3.0}, water={"river": 1}, levels=[float("nan"), -1.0])
+                w = type("W", (), {"catalogue": Catalogue({deck: {}, "river": {}})})()
+                w.catalogue.rooms["river"]["fields"]["terrain"] = ["WATER"]
+                ladder = deck_ends.deck_ladder(laid, w, deck, "river", side, aside)
+                support = ground_anchor.ground_support(laid, deck, {"deck_ladder": ladder, "a": ladder["head"], "b": ladder["foot"]})
+                for room, direction, far in ((deck, "down", "river"), ("river", "up", deck)):
+                    self.assertEqual(faults(room, direction, far, support), [])
+                    on = ["%s %s: its ladder stands on the deck" % (room, direction)]
+                    self.assertEqual(faults(room, direction, far, support, deck_ends.LADDER_OUT + 0.05), on)
+
     def test_a_deck_ladders_down_record_arrives_on_the_deck_never_in_the_air_outside_it(self):
         from bake.shared import way_shape as ws
         from bake.ways import way_encode
