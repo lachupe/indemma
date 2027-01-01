@@ -164,7 +164,7 @@ def piece_record(spec):
              for x0, z0, x1, z1 in solid_boxes(spec)]
     width, height, depth = (round(float(v), 2) for v in high - low)
     return {"path": "res://" + MODEL.relative_to(ROOT).as_posix(), "width": width, "depth": depth, "height": height, "centre": False,
-            "kit": "moria-chimney", "item": 1,
+            "kit": "moria-chimney", "item": 1, "rock_grain": True,
             "what": "The surviving half turn of the stair round the pillar of Durin's Chimney: angular treads on stepped corbels and raking "
                     "haunches built into a sixteen-sided core, and the broken landing at its head",
             "gem": {"size": [width, depth], "floor": 0.0, "sink": 0.0, "doors": [0, 180], "solid": solid, "pillar": pillar_record(spec),

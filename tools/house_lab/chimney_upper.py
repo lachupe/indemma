@@ -98,7 +98,7 @@ def piece_record(spec):
     low, high = stair.box_of(solids_of(spec))
     width, height, depth = (round(float(v), 2) for v in high - low)
     return {"path": "res://" + MODEL.relative_to(ROOT).as_posix(), "width": width, "depth": depth, "height": height, "centre": False,
-            "kit": "moria-chimney", "item": 3,
+            "kit": "moria-chimney", "item": 3, "rock_grain": True,
             "what": "The stair of Durin's Chimney from the broken landing round the pillar to the great arch: angular treads on stepped corbels and "
                     "raking haunches built into a sixteen-sided collar of masonry",
             "gem": {"size": [width, depth], "floor": 0.0, "sink": 0.0, "doors": [0, 180], "solid": [],

@@ -246,7 +246,7 @@ def piece_record(spec):
     boxes = [[-4.95, -2.0, 4.95, 2.0], [-3.75, -3.75, 3.75, 3.75], [-2.0, -4.95, 2.0, 4.95]]
     solid = [[round(float(v), 3) for v in (middle[0] - b[2], middle[2] - b[3], middle[0] - b[0], middle[2] - b[1])] for b in boxes]
     return {"path": "res://" + MODEL.relative_to(ROOT).as_posix(), "width": width, "depth": depth, "height": height, "centre": False,
-            "kit": "moria-chimney", "item": 4, "stand_in": "deck",
+            "kit": "moria-chimney", "item": 4, "rock_grain": True, "stand_in": "deck",
             "what": "The great arch over Durin's Chimney: a wide paved road on ribs that splits round the central pillar, with the well of the surviving "
                     "stair in its southern arm",
             "gem": {"size": [width, depth], "floor": 0.0, "sink": 0.0, "doors": [0, 180], "solid": solid,

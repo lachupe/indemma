@@ -72,7 +72,9 @@ static func core_of(catalogue: MapCatalogue, server: String, frame: StringName) 
 		var pillar: Dictionary = TypedRead.dict(TypedRead.dict(ImportedPieces.row(TypedRead.text(row, "piece")), "gem"), "pillar")
 		if pillar.is_empty():
 			continue
-		return core_from(row, pillar, layout.cell_of(id), layout.ground.stand_height(id))
+		var core: Dictionary = core_from(row, pillar, layout.cell_of(id), layout.ground.stand_height(id))
+		core["room"] = id
+		return core
 	return {}
 
 static func core_from(row: Dictionary, pillar: Dictionary, cell: Vector3i, floor_y: float) -> Dictionary:

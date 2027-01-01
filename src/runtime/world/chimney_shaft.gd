@@ -74,8 +74,16 @@ func ask(window: MapWindow, catalogue: MapCatalogue, layout: MapLayout) -> bool:
 	var key: String = "%s|%d|%s|%d" % [window.active_frame, storey, window.origin, layout.version]
 	if key != _key:
 		_key = key
+		if window.overlay != null:
+			tint_cores(found, catalogue, window.overlay)
 		build(catalogue, found, window.origin)
 	return true
+
+static func tint_cores(found: Array[Dictionary], catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	for entry: Dictionary in found:
+		if entry.has("core"):
+			var core: Dictionary = entry["core"]
+			core["tint"] = Palette.for_room(overlay.resolve(catalogue, TypedRead.text(core, "room")))[0]
 
 static func in_window(at: Vector2, height: float, origin: Vector3i) -> Vector3:
 	return Vector3(at.x * Grid.SIZE, height, -at.y * Grid.SIZE) - RectIndex.units(origin)

@@ -12,6 +12,9 @@ const PLAIN: String = "5"
 const CLOSE: float = 0.01
 
 const STAIR: String = "made_stair"
+const MODEL: String = "moria_chimney_stair"
+const TINT := Color(0.55, 0.54, 0.52)
+const STEP: float = 1.0 / 255.0
 
 var failed: bool = false
 
@@ -25,6 +28,7 @@ func run() -> void:
 				check_place({"at": [3.25, -1.5], "turn": turn, "scale": scale, "sink": sink})
 	for floor_y: float in [20.0, 24.6]:
 		check_column(floor_y)
+	check_stone()
 	check_cliffs()
 	for floor_y: float in [20.0, 31.4]:
 		for scale: float in [1.0, 1.5]:
@@ -88,6 +92,27 @@ func check_column(floor_y: float) -> void:
 	for corner: Vector3 in points_of(ChimneyPier.mesh(PILLAR, 0, 15, ChimneyPier.INSET)):
 		widest = maxf(widest, Vector2(corner.x, corner.z).length())
 	check(widest < 5.0 - 0.1, "beside the model's own pillar the pier stands behind its recessed courses: %.2f" % widest)
+	pier.free()
+
+func colours_of(shape: Mesh) -> Dictionary[int, bool]:
+	var found: Dictionary[int, bool] = {}
+	var colours: PackedColorArray = shape.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	for colour: Color in colours:
+		found[colour.to_rgba32()] = true
+	return found
+
+func check_stone() -> void:
+	var pillar: Dictionary = TypedRead.dict(TypedRead.dict(ImportedPieces.row(MODEL), "gem"), "pillar")
+	var model: Dictionary[int, bool] = colours_of(NatureMeshes.geometry_of(TypedRead.text(ImportedPieces.row(MODEL), "path")))
+	for colour: int in colours_of(ChimneyPier.mesh(pillar, 0, 6, 0.0)):
+		check(model.has(colour), "the pier's stone is stored as the model's own: %s" % Color.hex(colour).to_html(false))
+	var core: Dictionary = core_for({"at": [3.25, -1.5], "turn": 0.0, "scale": 1.0})
+	core["tint"] = TINT
+	var pier: Node3D = ChimneyPier.build(core, 20.0, Vector3i.ZERO)
+	var drawn: PackedColorArray = parts_of(pier)[0].mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	var wanted: Color = Color(TypedRead.strings(PILLAR, "colours")[0]) * TINT
+	var apart: float = maxf(absf(drawn[0].r - wanted.r), maxf(absf(drawn[0].g - wanted.g), absf(drawn[0].b - wanted.b)))
+	check(apart <= STEP, "the pier wears its room's tint as the models do: %s of %s" % [drawn[0], wanted])
 	pier.free()
 
 func inward_faces(shape: ArrayMesh) -> int:

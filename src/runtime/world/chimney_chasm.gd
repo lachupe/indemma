@@ -201,7 +201,8 @@ static func add_pier(tool: SurfaceTool, core: Dictionary, floor_y: float, origin
 	var turn: float = deg_to_rad(TypedRead.num(core, "turn"))
 	var radius: float = TypedRead.num(pillar, "radius") * TypedRead.num(core, "scale", 1.0)
 	var sides: int = TypedRead.int_of(pillar, "sides")
-	var own: Color = Color(TypedRead.strings(pillar, "colours")[0]).linear_to_srgb()
+	var tint: Color = core.get("tint", Color.WHITE)
+	var own: Color = ChimneyPier.stone(pillar, 0, tint)
 	var high: float = ChimneyPier.lowest(core, floor_y)
 	var bottom: float = floor_y - DEPTH
 	while high > bottom:
