@@ -8,6 +8,8 @@ const Graded = preload("res://src/runtime/rooms/graded_hall.gd")
 const MeshRays = preload("res://tests/mesh_rays.gd")
 const HALF := Grid.SIZE * 0.5
 const HEAD_ROOM := 3.6
+const VAULTS_LEVEL := 0.05
+var stepped := 0
 
 
 func closed_over(grade: Dictionary, level: float, side: int, along: float, top: float) -> bool:
@@ -59,8 +61,9 @@ func hall_vault_meets(room: String, plan: Dictionary, map: MapCatalogue, overlay
 		var here := Ceiling.vault_level(map, room, own)
 		var there := Ceiling.vault_level(map, beyond, theirs)
 		compared += 1
-		if Ceiling.vaults_level(map, room, own, beyond, theirs):
+		if absf(here - there) <= VAULTS_LEVEL:
 			continue
+		stepped += int(not Graded.passages(map, room if here > there else beyond, side if here > there else (side + 2) % 4).is_empty())
 		var closed: bool = closes_down_to(room, side, there, map, plan) if here > there \
 			else closes_down_to(beyond, (side + 2) % 4, here, map, plan_of(beyond, map, overlay, index))
 		check(closed, "Where one hall's vault steps between %s and %s the higher one is closed down to the lower: %.2f, %.2f" % [room, beyond, here, there])
@@ -122,4 +125,5 @@ func run() -> void:
 			hall_on_a_ramp(room, plan, edge, laid.catalogue)
 	check(ramps > 0, "A dwarven hall on a ramp is measured from its floor")
 	check(compared > 0, "A ramp's vault is compared with the hall it belongs to")
+	check(stepped > 0, "An open step of a vault is among those compared")
 	end_test()

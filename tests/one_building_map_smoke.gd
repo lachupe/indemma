@@ -93,7 +93,7 @@ static func clear_crossing(map: MapCatalogue, a: String, b: String) -> bool:
 		return false
 	var low: float = layout.ground.room_floor(water)
 	var high: float = layout.ground.room_floor(deck)
-	if not layout.has_ground_record(deck) or high - low < UNDER_DECK_LEAST:
+	if not layout.has_ground_record(deck) or high - low <= UNDER_DECK_LEAST:
 		return false
 	return (through(map, deck, 0) and through(map, water, 1)) or (through(map, deck, 1) and through(map, water, 0))
 
