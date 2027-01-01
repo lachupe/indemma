@@ -1,7 +1,7 @@
 ---
 id: "FIX.2071"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -11,12 +11,11 @@ verification: {"scenario": "loose things of cave rooms stand out of the rock"}
 topic_plan: "self"
 fast_check: "prop_amounts_smoke"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "ac0fd947d9b6 2027-01-01"
 landed_work: "e86bed2c3f62"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "c2d438d0c5", "verdict": "land", "check": ["prop_amounts_smoke"], "source": "<storage>/topics/bugfixing-1230/review-344.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "ac0fd947d9b6 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged c2d438d0c5) \u00b7 planned: scenario \u00b7 loose things of cave rooms stand out of the rock"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "closing reviewer", "model": "opus", "day": "2027-01-01", "sha": "b23d4ebf76", "verdict": "land", "check": ["prop_amounts_smoke"], "source": "<storage>/topics/bugfixing-1230/REVIEW-closing-0101.md", "landed": "ac0fd947d9b6 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2027-01-01"
 ---
 
 # FIX.2071 — Loose cave furniture (pots, crates, stones, stumps) stands inside the solid rock, unseen
@@ -78,3 +77,14 @@ fix/loose-things-1231 @ c2d438d0c5. Seeded things deeper than 0.5 in rock over a
 - check: prop_amounts_smoke
 - source: <storage>/topics/bugfixing-1230/review-344.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2027-01-01 · b23d4ebf76 · closing reviewer
+
+- reviewer: closing reviewer
+- model: opus
+- day: 2027-01-01
+- sha: b23d4ebf76
+- verdict: land
+- check: prop_amounts_smoke
+- source: <storage>/topics/bugfixing-1230/REVIEW-closing-0101.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
