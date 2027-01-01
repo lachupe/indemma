@@ -67,3 +67,7 @@ Handed over: fix/2409-walk-round-models-1230 @ d06181c0b8, gate passed. Recorded
 ## Note 2027-01-01
 
 Closing review 1 Jan on main b23d4ebf76: 0 crossings by test (walk_round_smoke) against 12 before. Missing: the walk 8930 to 8931 seen in the game, and an independent code review.
+
+## Note 2027-01-01
+
+1 Jan 2027, second closing review on main b23d4ebf76 (independent, read only): the code is accepted, walk_round_smoke is green. Owed: the walks 8930 to 8931 and 8914 to 8930 seen in the game. Correction of the earlier note of today: the count of 12 crossings before and 0 after comes from the hand-over of 30 December, not from walk_round_smoke, which walks made-up rooms; its script was not kept.
