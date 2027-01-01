@@ -1,5 +1,6 @@
 {
- "about": "The side meshes' families (ADR 0331, FIX.963): each mesh of side_pieces.bin, the models its variants draw (the record's variant byte is the index in `models`), whether it is long along its yaw (`linear`), the default variant a closing piece draws (`closed`), its per-kind and hedge-style edge choices (`closed_profiles`), the models eligible for ordinary placement when some are reserved (`place_models`), whether its near level is the model's first lower one (`reduced`), and the rule that chooses the variant in the bake (bake/side_pieces/side_variants.py choose()). The bake, src/runtime/world/side_draw.gd and the censuses read this file; no other list of the meshes' models stands.",
+ "about": "The side meshes' families (ADR 0331, FIX.963): each mesh of side_pieces.bin, the models its variants draw (the record's variant byte is the index in `models`), whether it is long along its yaw (`linear`), the default variant a closing piece draws (`closed`), its per-kind and hedge-style edge choices (`closed_profiles`), the models eligible for ordinary placement when some are reserved (`place_models`), whether its near level is the model's first lower one (`reduced`), and the rule that chooses the variant in the bake (bake/side_pieces/side_variants.py choose()). `kinds` in a family names the models one piece kind always draws; `kept_hedges` the peoples whose solid hedges are clipped garden hedges (side_bodies.hedge_kind()). The bake, src/runtime/world/side_draw.gd and the censuses read this file; no other list of the meshes' models stands.",
+ "kept_hedges": ["elven", "silvan"],
  "families": {
   "rock": {
    "models": [
@@ -138,11 +139,14 @@
     "wood_edge_fir",
     "wood_edge_mixed",
     "wood_edge_dark",
-    "wood_edge_thorn"
+    "wood_edge_thorn",
+    "garden_hedge_a",
+    "garden_hedge_b"
    ],
    "linear": false,
    "rule": "place",
    "place_models": ["m1121_thicket_dense", "m1121_thicket_open"],
+   "kinds": {"garden_hedge": ["garden_hedge_a", "garden_hedge_b"]},
    "closed": 0,
    "closed_profiles": {
     "forest_edge": {

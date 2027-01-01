@@ -158,6 +158,8 @@
     "res://assets/house_parts/bree_landmarks/twin-furnaces.glb": ["block",[-2.2,0.0,-0.84],[4.4,2.48,1.66],"9adc210412751b82"],
     "res://assets/house_parts/bree_landmarks/white-timber-ceiling.glb": ["arch",[-9.28,0.0,-3.32],[18.56,0.355,6.64],"fd244c16ccbeb0ec"],
     "res://assets/house_parts/bree_landmarks/white-timber-wall-cross.glb": ["panel",[-3.4,0.0,-0.1],[6.8,3.9,0.2],"75d15b660c2433c5"],
+    "res://assets/house_parts/bree_line/garden-hedge-a.glb": ["bush",[-1.1232,0.0,-0.5025],[2.2395,2.2114,1.004],"e79da146c6732b1c"],
+    "res://assets/house_parts/bree_line/garden-hedge-b.glb": ["bush",[-1.1144,0.0,-0.5016],[2.2386,2.2113,1.0031],"daedb27cea6c8b93"],
     "res://assets/house_parts/bree_line/gate-apron.glb": ["block",[-2.569,0.0,-2.6],[5.138,0.2497,5.2],"c42ef48cc403c7b2"],
     "res://assets/house_parts/bree_line/gate-frame.glb": ["arch",[-3.4,0.0,-0.288],[6.8,5.3999,0.576],"c9b0e6304b7fb974"],
     "res://assets/house_parts/bree_line/gate-leaf.glb": ["door_leaf",[-1.4,0.06,-0.1627],[2.7589,4.83,0.2667],"2940639aefd41488"],

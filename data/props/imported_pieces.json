@@ -15031,6 +15031,26 @@
 			"item": 11,
 			"what": "the squared iron-bound oak post between Bree's west gate and its log wall, 6.1 m high"
 		},
+		"garden_hedge_a": {
+			"path": "res://assets/house_parts/bree_line/garden-hedge-a.glb",
+			"width": 2.239,
+			"depth": 1.003,
+			"height": 2.211,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 17,
+			"what": "two metres of a clipped garden hedge with a flat top, 2.2 m high; its leaves reach over the joint to the next length"
+		},
+		"garden_hedge_b": {
+			"path": "res://assets/house_parts/bree_line/garden-hedge-b.glb",
+			"width": 2.238,
+			"depth": 1.004,
+			"height": 2.211,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 18,
+			"what": "two metres of a clipped garden hedge with a flat top, 2.2 m high; its leaves reach over the joint to the next length"
+		},
 		"bree_palisade": {
 			"path": "res://assets/house_parts/bree_line/palisade-a.glb",
 			"width": 7.9305,

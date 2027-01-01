@@ -147,6 +147,8 @@ def choose_of(row, kind, key, x, y, closes, places=None):
     if row["rule"] != "place":
         chosen, why = fence_set(kind, key, places, row["rule"])
         return models.index(_pick(chosen, str(key))), why
+    if kind in row.get("kinds", {}):
+        return models.index(_pick(row["kinds"][kind], "%s|%d|%d" % (key, math.floor(x * 4.0), math.floor(y * 4.0)))), "kind " + kind
     if closes and "closed" in row:
         profiles = row.get("closed_profiles", {}).get(kind)
         if profiles:
