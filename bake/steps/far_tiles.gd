@@ -46,6 +46,7 @@ var reducers: Array[SubViewport] = []
 var reduce_materials: Array[ShaderMaterial] = []
 var flat_crowns: float = 0.0
 var flat_hollow: float = 0.0
+var input_wait_usec: int = 0
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -95,6 +96,10 @@ func run() -> void:
 			done(1)
 			return
 	print("far_tiles: %d tiles in %.1f s on %s" % [rows.size(), float(Time.get_ticks_msec() - started) / 1000.0, driver])
+	var waited: String = JSON.stringify({"input_wait_s": float(input_wait_usec) / 1000000.0})
+	if not write_output(jobs.path_join("waited.json"), waited.to_utf8_buffer()):
+		done(1)
+		return
 	done(0)
 
 static func kind_of(row: Dictionary) -> String:
@@ -249,8 +254,12 @@ func turn(jobs: String, row: Dictionary) -> bool:
 	while lying(jobs) > LYING_MOST or not FileAccess.file_exists(given):
 		if FileAccess.file_exists(stop):
 			break
+		var lacking: bool = not FileAccess.file_exists(given)
+		var began: int = Time.get_ticks_usec()
 		OS.delay_msec(WAIT_MS)
 		await process_frame
+		if lacking:
+			input_wait_usec += Time.get_ticks_usec() - began
 	if FileAccess.file_exists(stop):
 		push_error("far_tiles: stopped by its driver")
 		return false

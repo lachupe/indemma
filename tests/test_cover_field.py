@@ -10,6 +10,7 @@ sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
 from bake.surface import cover_field as cf, cover_stage as cs, land_table
 from bake.shared import cover_codecs as cc  # noqa: E402
+from bake.shared.tile_pieces import digest_of  # noqa: E402
 
 NEAR = land_table.NEAR_FADE
 
@@ -230,6 +231,24 @@ class WhereAPointLooks(unittest.TestCase):
         self.assertEqual(float(pe[0, 0]), 0.5 - cf.CELL / 2)
 
 
+class TheWholeMapsPictures(unittest.TestCase):
+    def test_contiguous_pictures_give_the_cuts_bytes_and_digests_of_the_cover_files_own_rows(self):
+        drawn = made_up(5, 30, 20)
+        texels = np.stack([drawn.base, drawn.accent, drawn.region], axis=2).reshape(20, 30 * cc.TEXELS_PER_CELL, 4)
+        plots = [{"cell": [-5, -3], "bounds": [2.0, 1.0, 9.0, 16.0]}]
+        held = cf.Window.from_cover(texels, {"west": -7, "north": 4}, plots)
+        plain = cf.Window(texels[:, 0::cc.TEXELS_PER_CELL], texels[:, 1::cc.TEXELS_PER_CELL], texels[:, 2::cc.TEXELS_PER_CELL], -7, -4, plots)
+        self.assertEqual((held.left, held.top, held.plots), (plain.left, plain.top, plain.plots))
+        for name in ("base", "accent", "region"):
+            got, want = getattr(held, name), getattr(plain, name)
+            self.assertTrue(got.flags.c_contiguous and not want.flags.c_contiguous, name)
+            self.assertEqual((got.dtype, got.shape, got.tobytes()), (want.dtype, want.shape, want.tobytes()), name)
+        for rect in ((-7, -4, 30, 20), (-3, 0, 9, 7), (-10, -6, 8, 8), (19, 12, 9, 9), (60, 60, 4, 4)):
+            got, want = held.cut(*rect), plain.cut(*rect)
+            self.assertEqual(digest_of(cf.digest_inputs(got)), digest_of(cf.digest_inputs(want)), rect)
+            self.assertEqual((got.left, got.top, got.plots), (want.left, want.top, want.plots), rect)
+
+
 class Sides(unittest.TestCase):
     def two_lands(self, sharp):
         west, east = cc.B["sand"], cc.B["gravel"]
@@ -350,6 +369,83 @@ class InBlocks(unittest.TestCase):
             for size in (cf.BLOCK, other):
                 with self.subTest(fade=fade, block=size), mock.patch.object(cf, "BLOCK", size):
                     self.assertEqual(cf.at_points(window, pe, ps, fade).tobytes(), whole.tobytes())
+
+
+class PointsWithoutCover(unittest.TestCase):
+    def one_cell(self, x, s, layer="base", cols=14, rows=12, left=-5, top=-7):
+        full = made_up(8, cols, rows, left, top, crops=0.0, sharp=0.0, soft=1.0)
+        window = cf.Window(np.zeros_like(full.base), np.zeros_like(full.accent), np.zeros_like(full.region), left, top)
+        kept = {"base": ("base", "region"), "crop": ("base", "region"), "region": ("region",), "accent": ("accent",)}[layer]
+        for name in kept:
+            getattr(window, name)[s - top, x - left] = getattr(full, name)[s - top, x - left]
+        if layer == "crop":
+            window.base[s - top, x - left, :2] = CROPS[0]
+            window.base[s - top, x - left, 3] = 0
+        self.assertTrue(any(getattr(window, name).any() for name in kept))
+        return window
+
+    def points(self, x0, x1, s0, s1):
+        along = np.concatenate([(np.arange(7) + 0.5) / 7, [0.0, np.nextafter(1.0, 0.0)]]) - 0.5
+        east = (np.arange(x0, x1)[:, None] + along).ravel() * cf.CELL
+        south = (np.arange(s0, s1)[:, None] + along).ravel() * cf.CELL
+        east = np.concatenate([east, np.nextafter(east[7::9], -np.inf)])
+        return tuple(at.ravel() for at in np.meshgrid(east, south))
+
+    def same(self, window, pe, ps):
+        for fade in (NEAR, land_table.FAR_FADE):
+            got, want = cf.at_points(window, pe, ps, fade), cf.block_at(window, pe, ps, fade)
+            self.assertEqual((got.dtype, got.shape, got.tobytes()), (want.dtype, want.shape, want.tobytes()))
+            self.assertTrue(got.flags.writeable and got.flags.c_contiguous and got.flags.owndata)
+        return want
+
+    def test_points_round_one_covered_cell_are_the_plain_sums_out_to_reach_and_past_it(self):
+        for x, s in ((0, 0), (2, -3), (4, 1)):
+            for layer in ("base", "crop", "region", "accent"):
+                with self.subTest(x=x, s=s, layer=layer):
+                    window = self.one_cell(x, s, layer)
+                    pe, ps = self.points(x - 4, x + 5, s - 4, s + 5)
+                    held = self.same(window, pe, ps).any(-1)
+                    away = np.maximum(np.abs(np.floor(pe / cf.CELL + 0.5) - x), np.abs(np.floor(ps / cf.CELL + 0.5) - s))
+                    self.assertTrue(held.any())
+                    self.assertFalse(held[away > cf.REACH].any())
+                    self.assertTrue(np.array_equal(cf.beside_cover(window, pe, ps), away <= cf.REACH))
+
+    def test_a_point_that_takes_cover_from_a_cell_at_reach_exactly_keeps_it(self):
+        rim = np.arange(-100000, 100000) * cf.CELL + cf.CELL / 2 - 0.5
+        farthest = rim[np.argmax(cf.wander(rim, np.full(len(rim), 3.0))[0])]
+        cell = int(np.floor(farthest / cf.CELL + 0.5))
+        window = self.one_cell(cell + cf.REACH, 0, left=cell - 3, top=-4)
+        self.assertTrue(self.same(window, np.array([farthest]), np.array([3.0])).any())
+
+    def test_points_in_and_past_a_windows_corner_are_the_plain_sums(self):
+        for x, s in ((-5, -7), (8, -7), (-5, 4), (8, 4)):
+            with self.subTest(x=x, s=s):
+                self.same(self.one_cell(x, s), *self.points(x - 4, x + 5, s - 4, s + 5))
+        full = made_up(9, 6, 5, 3, -2)
+        self.same(full, *self.points(-2, 13, -7, 8))
+
+    def test_points_with_no_cover_at_all_are_zeros_and_ask_for_no_sum(self):
+        bare = np.zeros((9, 9, 4), np.uint8)
+        window = cf.Window(bare, bare, bare, -4, -4)
+        pe, ps = self.points(-7, 8, -7, 8)
+        self.assertFalse(self.same(window, pe, ps).any())
+        with mock.patch.object(cf, "block_at", side_effect=AssertionError("a sum over no cover")):
+            self.assertFalse(cf.at_points(window, pe, ps, NEAR).any())
+
+    def test_the_sum_reads_no_cell_farther_than_reach(self):
+        self.assertLess(sum(amp for amp, _, _ in cc.COVER_WARP), cf.CELL)
+        window = made_up(10, 24, 24, -12, -12)
+        rng = np.random.default_rng(3)
+        pe, ps = rng.uniform(-400.0, 400.0, (2, 20000))
+        home = np.floor(np.stack([pe, ps]) / cf.CELL + 0.5)
+        far, read = [], window.read
+
+        def noted(texels, x, s):
+            far.append(int(max(np.abs(x - home[0]).max(), np.abs(s - home[1]).max())))
+            return read(texels, x, s)
+        window.read = noted
+        cf.natural(window, pe, ps, cf.rooms_at(pe, ps), NEAR)
+        self.assertEqual(max(far), cf.REACH)
 
 
 class ManyPointsAtOnce(unittest.TestCase):
