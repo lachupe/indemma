@@ -160,3 +160,7 @@ The user, 2027-01-01, asked whether the limit may go from 40 to 44 for four chec
 ## Note 2027-01-01
 
 The list of 44 (the user, 2027-01-01: "Raise to 44") is built on perf/300-gate-list-44-0101 @ dd17b3409c: test_frame_scopes, test_no_game_mouth_land, test_procedural_standins and test_broken_steps, scope gd, about 6 s together; room_steps_smoke waits for the distance walked instead of 8 frames (not yet run). Review LAND at 2aaf4f5007. Known gap: test_broken_steps and test_procedural_standins also judge data, but wake on gd only, because data would break the limit of 25 tests for a landing of layout_hand.json. Waits for bake0101b: then main merged in, one landing gate, hand-over.
+
+## Note 2027-01-01
+
+Handed over 21:18 on perf/300-gate-list-44-0101 @ 9308e19b0f; its landing gate is red only in old_kit_smoke and test_old_kit_list (room 101801, red on main, MAPEDIT.1857).
