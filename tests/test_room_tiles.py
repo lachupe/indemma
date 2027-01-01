@@ -474,14 +474,32 @@ class RoomTilesStore(unittest.TestCase):
     def test_a_changed_side_tile_wakes_the_rooms_that_looked_at_it(self):
         with self.store.tx() as tx:
             tx.put_bytes(produce.SIDE_TILE, "|0|0|0", b"old", "side_pieces")
-            tx.put(kinds.IN, "11|props", {"reads": produce.sources(tx, {"key": "a", "id": "11", "reads": [], "tiles": ["|0|0|0"]})["reads"]}, produce.STEP)
-            tx.put(kinds.IN, "12|props", {"reads": produce.sources(tx, {"key": "b", "id": "12", "reads": [], "tiles": ["|0|1|0"]})["reads"]}, produce.STEP)
+            for id_, tile, family in (("11", "|0|0|0", "props"), ("12", "|0|1|0", "props"), ("13", "|0|0|0", "ground")):
+                row = produce.sources(tx, {"key": id_, "id": id_, "reads": [], "tiles": [tile], "families": {family: {}}})
+                tx.put(kinds.IN, id_ + "|" + family, row, produce.STEP)
         with self.store.tx() as tx:
             produce.finish(tx, produce.STEP, "key:rooms", tx.seq_now(), True)
         with self.store.tx() as tx:
             tx.put_bytes(produce.SIDE_TILE, "|0|0|0", b"new", "side_pieces")
         with self.store.tx() as tx:
             self.assertEqual(produce.select(tx, produce.STEP, "key:rooms")[0], {"11"})
+
+    def test_a_scoped_run_reads_only_the_tiles_its_rooms_named(self):
+        head = json.dumps({"tile": 64.0, "x": 0, "y": 0, "count": 1, "kits": 0, "meshes": ["rock"], "land": None}).encode()
+        rec = np.zeros(1, tile_pieces.RECORD)
+        rec["role"] = tile_pieces.CLOSES_BIT
+        data = tile_pieces.MAGIC + struct.pack("<I", len(head)) + head + rec.tobytes()
+        with self.store.tx() as tx:
+            for key in ("|0|0|0", "|0|1|0"):
+                tx.put_bytes(produce.SIDE_TILE, key, data, "side_pieces")
+            tx.put(kinds.IN, "11|ground", {"tiles": ["|0|1|0"]}, produce.STEP)
+            tx.put(kinds.IN, "12|ground", {"tiles": ["|0|9|9"]}, produce.STEP)
+        with self.store.tx() as tx:
+            with patch.object(Tx, "all_bytes", side_effect=AssertionError):
+                self.assertEqual(list(produce.courses(tx, {"11"})["tiles"]), ["|0|1|0"])
+            self.assertEqual(produce.courses(tx, {"12"})["size"], 64.0)
+            self.assertEqual(sorted(produce.courses(tx, {"11", "99"})["tiles"]), ["|0|0|0", "|0|1|0"])
+            self.assertEqual(sorted(produce.courses(tx)["tiles"]), ["|0|0|0", "|0|1|0"])
 
     def test_the_side_tiles_are_a_declared_store_read(self):
         self.assertIn(("store", produce.SIDE_TILE), recipe.ROOM_TILES_READS)

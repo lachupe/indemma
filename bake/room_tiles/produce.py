@@ -110,7 +110,8 @@ def sources(tx, room):
     if not key:
         return {}
     fact = tx.get(FACT, key)
-    result = {"key": key, "reads": sorted(set(room["reads"]).union(room.get("tiles", ())))}
+    tiles = sorted(room.get("tiles", ()))
+    result = {"key": key, "tiles": tiles, "reads": sorted(set(room["reads"]).union(tiles if "props" in room.get("families", ()) else ()))}
     if fact and str(fact["id"]) == room["id"]:
         result["shape"] = shape(fact)
     return result
@@ -143,13 +144,27 @@ def closing(data):
     return size, out
 
 
-def courses(tx):
+def named_tiles(tx, rooms):
+    named = set()
+    for room in rooms:
+        rows = [tx.get(kinds.IN, key) for key in family_keys([room])]
+        own = {tile for row in rows if row for tile in row.get("tiles", ())}
+        if not own:
+            return None
+        named |= own
+    return named
+
+
+def courses(tx, scope=None):
+    named = None if scope is None else named_tiles(tx, scope)
+    held = {key: tx.get_bytes(SIDE_TILE, key) for key in sorted(named or ())}
+    held = {key: data for key, data in held.items() if data is not None} or tx.all_bytes(SIDE_TILE)
     size, tiles = 0.0, {}
-    for key, data in sorted(tx.all_bytes(SIDE_TILE).items()):
+    for key, data in sorted(held.items()):
         size, rows = closing(data)
         if rows:
             tiles[key] = rows
-    return {"size": size, "tiles": tiles} if tiles else {}
+    return {"size": size, "tiles": tiles} if held else {}
 
 
 def kept_stamps(store, code, tokens, rooms=None):
@@ -374,7 +389,7 @@ def run(world, map_path, shards, store, say=print):
             tx.put(kinds.HELD, "pending", sorted({*map(tuple, pending), (token, whole)}), STEP)
         else:
             floors = {room: tx.get(FLOOR, room) for room in scope if tx.get(FLOOR, room) is not None}
-        sides = courses(tx) if scope is None or scope else {}
+        sides = courses(tx, scope) if scope is None or scope else {}
     say("room tiles: %s (%s)" % (reason, "global" if scope is None else "%d rooms" % len(scope)))
     if scope is not None and not scope:
         keyed_table.hand(held_parts)
