@@ -1,7 +1,7 @@
 ---
 id: "FIX.2485"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,9 +14,8 @@ deep_check: "stairs_in_sight_smoke, hidden_flight_smoke, one picture run"
 landed: "5cf567d085b3 2027-01-01"
 landed_work: "27e6933bdc2b"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Gemini Neon", "day": "2027-01-01", "sha": "5cf567d085", "verdict": "land", "check": ["face_opening_smoke"], "source": "<storage>/topics/bugfixing-1230/reviews/review-373.md", "landed": "5cf567d085b3 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 5cf567d085)"
+review: {"reviewer": "independent reviewer of review 416", "model": "Claude Opus 5.6", "day": "2027-01-01", "sha": "0821cb0411", "verdict": "land", "check": ["face_opening_smoke"], "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "5cf567d085b3 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2027-01-01"
 ---
 
 # FIX.2485 — A dark panel stands across a stair's doorway in a dug passage
@@ -67,4 +66,15 @@ Seen by Bugfixing on 31 Dec in room 5426 looking east: the dark that stands behi
 - verdict: land
 - check: face_opening_smoke
 - source: <storage>/topics/bugfixing-1230/reviews/review-373.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Independent review 2027-01-01 · 0821cb0411 · independent reviewer of review 416
+
+- reviewer: independent reviewer of review 416
+- model: Claude Opus 5.6
+- day: 2027-01-01
+- sha: 0821cb0411
+- verdict: land
+- check: face_opening_smoke
+- source: <storage>/topics/bugfixing-1230/review-392-397.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
