@@ -110,3 +110,7 @@ Pictures at the final code with the next bake's stairs moved in memory (storage/
 - check: stairs_in_sight_smoke
 - source: <storage>/topics/bugfixing-1230/review-357.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Note 2027-01-01
+
+Follow-up from review 414: no closed stair without a drawn flight is left on the map, so the 'keeps its dark' rule (src/runtime/rooms/map_room_view.gd openings_of) has no covering case. Idea: a made-up case in face_opening_smoke, a closed up-stair whose way is chosen by StairRun.PASSAGE must have a blind opening.
