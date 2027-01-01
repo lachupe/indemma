@@ -21,6 +21,7 @@ static func fill(model: Node3D, key: String, water: Dictionary) -> void:
 	if not pools.is_empty():
 		var sheet := laid(model, "Pools", shapes.built("model_pools|" + key, pools_mesh.bind(pools)))
 		var look := WaterShaders.BODY_LOOK.merged(STILL_LOOK if TypedRead.flag(water, "still") else POOL_LOOK)
+		look.merge(own_look(water), true)
 		WaterShaders.bind_surface(sheet, MaterialLibrary.shaded_with(WaterShaders.surface_shader(), look))
 	if not falls.is_empty():
 		running(model, "Falls", shapes.built("model_falls|" + key, falls_mesh.bind(falls)))
@@ -32,6 +33,14 @@ static func running(model: Node3D, name: String, mesh: Mesh) -> void:
 	var sheet := laid(model, name, mesh)
 	sheet.material_override = MaterialLibrary.shaded(FALL_SHADER)
 	sheet.sorting_offset = FALL_LAST
+
+
+static func own_look(water: Dictionary) -> Dictionary:
+	var look: Dictionary = {"body": 0.0} if TypedRead.flag(water, "clear") else {}
+	var tint := TypedRead.arr(water, "tint")
+	if tint.size() == 3:
+		look["tint"] = Vector3(TypedRead.num_of(tint[0]), TypedRead.num_of(tint[1]), TypedRead.num_of(tint[2]))
+	return look
 
 
 static func laid(model: Node3D, name: String, mesh: Mesh) -> MeshInstance3D:

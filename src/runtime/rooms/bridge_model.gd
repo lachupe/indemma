@@ -48,7 +48,7 @@ static func stand(appearance: String, holder: Node3D, turn: int = 0, fit: Dictio
 		return RopeBridgeModel.make()
 	var deck: Node3D = make_corner(piece_of(appearance), turn) if piece_of(appearance) in CORNER_PIECES \
 			else make_junction(piece_of(appearance), TypedRead.arr(fit, "openings")) if piece_of(appearance) in JUNCTION_PIECES \
-			else make(piece_of(appearance), float(fit.get(BridgeCatalogue.FIT_SCALE, 1.0)), deg_to_rad(float(fit.get(BridgeCatalogue.FIT_YAW, 0.0))), bool(fit.get(FIT_ARCH, false)), float(fit.get("bed_drop", 0.0)), TypedRead.arr(fit, "openings"))
+			else make(piece_of(appearance), float(fit.get(BridgeCatalogue.FIT_SCALE, 1.0)), deg_to_rad(float(fit.get(BridgeCatalogue.FIT_YAW, 0.0))), bool(fit.get(FIT_ARCH, false)), float(fit.get("bed_drop", 0.0)), TypedRead.arr(fit, "openings"), DeckElbow.told(fit))
 	holder.set_meta(ObjectBridges.WIDTH_META, deck.get_meta(ObjectBridges.WIDTH_META))
 	holder.set_meta(OPENINGS, TypedRead.arr(fit, "openings"))
 	if deck.has_meta(ObjectBridges.RECT_META):
@@ -57,7 +57,7 @@ static func stand(appearance: String, holder: Node3D, turn: int = 0, fit: Dictio
 		holder.remove_meta(ObjectBridges.RECT_META)
 	return deck
 
-static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := false, bed_drop := 0.0, openings: Array = []) -> Node3D:
+static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := false, bed_drop := 0.0, openings: Array = [], elbow := Vector2i.ZERO) -> Node3D:
 	if piece in BUILT:
 		var span := Node3D.new()
 		span.name = NODE
@@ -74,7 +74,7 @@ static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := fa
 	var walk: Dictionary = BridgeCatalogue.walk_of(piece)
 	if mesh == null or walk.is_empty():
 		return null
-	var job := DeckJob.of(mesh, walk, grown, yaw, arch, openings)
+	var job := DeckJob.of(mesh, walk, grown, yaw, arch, openings, elbow)
 	var shapes: Array[Mesh] = job.shapes()
 	var drawn := MeshInstance3D.new()
 	drawn.name = "BridgeModel"
@@ -88,6 +88,8 @@ static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := fa
 		deck.set_meta(SUNK, true)
 	deck.name = NODE
 	deck.add_child(drawn)
+	if job.elbow != Vector2i.ZERO:
+		DeckElbow.stand(deck, shapes, job.placed, job.elbow)
 	for index: int in range(job.halves.size()):
 		deck.add_child(BridgeHalf.node(shapes[index + 1], BridgeHalf.placed(job.halves[index], job.placed)))
 	DeckSpans.build_arms(deck, str(DeckArms.MODEL_LOOKS.get(piece, "stone")), job.others, width)
@@ -100,7 +102,10 @@ static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := fa
 		var along_axis: Vector3 = Vector3.BACK if along_z(mesh.get_aabb()) else Vector3.RIGHT
 		var from: float = (drawn.transform.basis * (along_axis * float(level[0]))).x
 		var to: float = (drawn.transform.basis * (along_axis * float(level[1]))).x
-		deck.set_meta(ObjectBridges.RECT_META, Rect2(minf(from, to), -width / 2.0, absf(to - from), width))
+		var level_rect := Rect2(minf(from, to), -width / 2.0, absf(to - from), width)
+		if job.elbow != Vector2i.ZERO:
+			level_rect = level_rect.intersection(DeckElbow.rects(job.elbow, width)[0])
+		deck.set_meta(ObjectBridges.RECT_META, level_rect)
 	return deck
 
 static func arms_of(openings: Array) -> Array[Vector3]:

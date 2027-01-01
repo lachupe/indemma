@@ -49,8 +49,25 @@ static func land_values(catalogue: MapCatalogue, space: StringName, origin: Vect
 			var fall := TypedRead.dict(TypedRead.dict(rooms, id), "waterfall")
 			river_reach(river, rect, pace, rapid, not rapids.is_empty(), fall)
 		reaches[TypedRead.int_of(body, "id")] = river
-	return {"file": file, "reaches": reaches, "frame": str(space), "origin": origin, "grounds": grounds, "storey": storey,
-		"floors": floors, "wells": wells, "key": "%s %s %d %d %d" % [space, origin, storey, floors.hash(), wells.hash()]}
+	var own := own_grounds(catalogue, overlay, space, origin)
+	return {"file": file, "own": own, "reaches": reaches, "frame": str(space), "origin": origin, "grounds": grounds, "storey": storey,
+		"floors": floors, "wells": wells, "key": "%s %s %d %d %d %d" % [space, origin, storey, floors.hash(), wells.hash(), own.hash()]}
+
+static func own_grounds(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName, origin: Vector3i) -> Array:
+	var seen: Dictionary[String, bool] = {}
+	var own: Array = []
+	for body: Dictionary in TypedRead.arr(FrameLandFile.of(catalogue).entry(space), "bodies"):
+		if not body.has("course"):
+			continue
+		for wet: String in TypedRead.strings(body, "rooms"):
+			for id: String in RectIndex.near(catalogue.layout, wet, 1):
+				if seen.has(id):
+					continue
+				seen[id] = true
+				if catalogue.field(id, "terrain", "FIELD") in Vocab.terrain("surround_skipped"):
+					continue
+				own.append([window_rect(catalogue.layout.rect_in(id, space), origin), InstanceSurround.room_ground(catalogue, overlay, id)])
+	return own
 
 static func river_reach(river: Dictionary[Rect2, Vector2], rect: Rect2, pace: float, rapid: bool, broken_water: bool, fall: Dictionary) -> void:
 	var foam := 1.0 if rapid else (smoothstep(1.0, 1.6, pace) if broken_water else 0.0)
@@ -89,7 +106,7 @@ static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land
 		var reaches: Dictionary[int, Dictionary] = {}
 		reaches.assign(TypedRead.dict(land, "reaches"))
 		land_meshes = FrameLand.meshes_of(FrameLand.make(land["file"], StringName(land["frame"]), land["origin"], land["grounds"], int(land["storey"]),
-			land.get("floors", []), voids_of(holes, land)), reaches)
+			land.get("floors", []), voids_of(holes, land), TypedRead.arr(land, "own")), reaches)
 	made["land_key"] = land_key(holes, land)
 	var ways: Array = look.get("way_land", [])
 	var way_land: Array = [[], []] if ways.is_empty() else WayLand.make(ways, look["relief"], SurroundField.new(holes, look, seed), seed)

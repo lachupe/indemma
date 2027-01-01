@@ -308,9 +308,12 @@ static func usable(room: MapRoomView, candidate: Dictionary, spec: Dictionary, t
 	var lane_ok: bool = bool(candidate.get("lane_ok", false)) or (CaveRoomField.of(room) != null and str(spec.get("place", "edge")) != "wall")
 	var area: ActiveArea = RoomArea.dressing_of(room)
 	var off_stand: bool = bool(spec.get("off_stand", false))
+	var keeps_dry: bool = room.has_meta(DrawnGround.WET_FLOOR) and not bool(spec.get("floats", false)) and str(spec.get("place", "")) != "water"
 	for circle: Vector3 in circles:
 		var point := Vector3(circle.x, 0.0, circle.y)
 		if not fits_floor(point, circle.z) or CaveRoomField.in_rock(room, point, circle.z):
+			return false
+		if keeps_dry and FLOAT_RIM.any(func(rim: Vector2) -> bool: return DrawnGround.wet_in_room(room, point + Vector3(rim.x, 0.0, rim.y) * circle.z)):
 			return false
 		if spec.has(TREE_SHELVES):
 			for shelf: Rect2 in spec[TREE_SHELVES]:
@@ -805,7 +808,8 @@ static func span_slot(room: MapRoomView, side: int = -1) -> Dictionary:
 		return corner
 	var openings: Array[Vector3] = deck_openings(room, yaw)
 	openings.append_array(DeckArms.rows(room, yaw))
-	return {"position": Vector3.ZERO, "yaw": yaw, "side": side, "lane_ok": true, "openings": openings}
+	return {"position": Vector3.ZERO, "yaw": yaw, "side": side, "lane_ok": true, "openings": openings,
+		DeckElbow.FIT: DeckElbow.of(room, yaw, openings) if side >= 0 else Vector2i.ZERO}
 
 static func on_deck(room: MapRoomView, deck: Dictionary, candidate: Dictionary, radius: float) -> bool:
 	var at: Vector3 = Basis(Vector3.UP, -float(deck["yaw"])) * (candidate["position"] as Vector3)

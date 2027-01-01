@@ -85,6 +85,16 @@ class Course(unittest.TestCase):
         self.assertLess(float((self.land.water[here] > 0).mean()), 0.8)
         self.assertEqual(len({body["course"] for body in self.land.bodies}), 1)
 
+    def test_the_ground_under_a_flush_bridge_is_the_streams_own_bank(self):
+        here = mask(self.land, self.rows["3"])
+        banks = mask(self.land, self.rows["2"]) | mask(self.land, self.rows["4"])
+        self.assertEqual(set(np.unique(self.land.kind[here])), {fl.OPEN, fl.WATER})
+        self.assertTrue(np.array_equal(self.land.kind[here] == fl.WATER, self.land.water[here] > 0))
+        self.assertEqual(set(np.unique(self.land.cover[here])), set(np.unique(self.land.cover[banks])))
+        dry = here & (self.land.water == 0)
+        self.assertLess(float(self.land.height[dry].max()), 0.0)
+        self.assertGreater(float(self.land.height[dry].max()), -0.1)
+
     def test_the_rooms_beside_keep_their_floor(self):
         for rid in map(str, range(10, 18)):
             here = mask(self.land, self.rows[rid])
@@ -105,6 +115,28 @@ class Kinds(unittest.TestCase):
         self.assertFalse(np.any(land.water[corners] > 0))
         self.assertNotIn("current", next(body for body in land.bodies if "1" in body["rooms"]))
 
+    def test_a_pond_of_several_rooms_is_one_still_water_with_a_natural_shore(self):
+        rows = {str(n): row(x, y, terrain="WATER", water="lake") for n, (x, y) in enumerate(((0, 0), (1, 0), (0, 1)))}
+        rows.update({"8": row(-1, 0), "9": row(2, 0)})
+        land = fl.make(rows, {rid: {"name": "A Pond", "text": "A small pond."} for rid in "012"})
+        bodies = [body for body in land.bodies if set(body["rooms"]) & set("012")]
+        self.assertEqual({body["kind"] for body in bodies}, {"lake"})
+        self.assertFalse([body for body in bodies if "current" in body])
+        self.assertEqual(len({level(land, rid) for rid in "012"}), 1)
+        for rid in "012":
+            own = land.water[mask(land, rows[rid])] > 0
+            self.assertTrue(np.all(land.water[middle(land, rows[rid])] > 0), rid)
+            self.assertFalse(np.all(own), "room %s is a full square of water" % rid)
+        self.assertTrue(np.all(land.water[mask(land, [0.25, -0.1, 0.5, 0.2])] > 0), "the pond's rooms are parted")
+        self.assertFalse({key: found for key, found in fl.water_faults(land, rows).items() if found})
+
+    def test_a_flooded_hall_keeps_water_from_wall_to_wall(self):
+        rows = {"1": row(0, 0, terrain="WATER", water="lake"), "2": row(1, 0)}
+        for name, text, full in (("The Catacombs", "Pillars rise from the water.", True), ("Deep Water", "This chamber is flooded.", True),
+                                 ("A Pond", "The pond lies beside a hall.", False)):
+            land = fl.make(rows, {"1": {"name": name, "text": text}})
+            self.assertEqual(bool(np.all(land.water[mask(land, rows["1"])] > 0)), full, name)
+
     def test_a_bridge_whose_words_cross_a_stream_has_one(self):
         for text, wet in (("The bridge crosses a small stream.", True), ("The bridge spans a deep chasm.", False)):
             rows = {"1": row(-1, 0), "2": row(0, 0, terrain="CITY"), "3": row(1, 0), "4": row(0, 0, -1), "5": row(3, 3, -1)}
@@ -112,6 +144,18 @@ class Kinds(unittest.TestCase):
             facts = {"2": {"name": "A Wooden Bridge", "text": text, "bridge": True}}
             land = fl.make(rows, facts)
             self.assertEqual(bool(np.all(land.water[middle(land, rows["2"])] > 0)), wet, text)
+
+    def test_a_course_with_no_length_has_no_heading(self):
+        for points in ([], [[4.0, 2.0]], [[4.0, 2.0], [4.0, 2.0]]):
+            self.assertIsNone(course.heading(points), points)
+        self.assertEqual(course.heading([[4.0, 2.0], [4.0, 0.0]]), [0.0, 1.0])
+
+    def test_a_bridge_with_land_falling_away_at_both_sides_is_laid(self):
+        facts = {"2": {"name": "A Wooden Bridge", "text": "The bridge crosses a small stream.", "bridge": True}}
+        for fall in (-0.5, -1.0, -2.0, -4.0):
+            rows = {"1": row(-1, 0), "2": row(0, 0, terrain="CITY"), "3": row(1, 0), "4": row(0, -1, floor=fall), "5": row(0, 1, floor=fall)}
+            land = fl.make(rows, facts)
+            self.assertFalse({key: found for key, found in fl.water_faults(land, rows).items() if found}, fall)
 
     def test_a_bridges_stream_runs_into_the_river_in_reach_on_its_level(self):
         rows = {"1": row(-1, 0), "2": row(0, 0, terrain="CITY"), "3": row(1, 0)}

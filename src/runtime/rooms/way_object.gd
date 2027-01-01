@@ -1361,8 +1361,9 @@ func leaf_kind() -> String:
 
 func leaf_material() -> String:
 	var leaf: Dictionary = seated_leaf(row, face)
-	if (leaf_kind() != str(leaf.get("kind", "")) or wears_timber_leaf()) and not str(leaf.get("found_material", "")).is_empty():
-		return str(leaf["found_material"])
+	var found_material: String = str(leaf.get("found_material", ""))
+	if not found_material.is_empty() and WayLid.FOUND_AS.has(str(leaf.get("found_leaf", ""))) and secret_way() and is_found():
+		return found_material
 	return str(leaf.get("material", ""))
 
 func wears_timber_leaf() -> bool:
