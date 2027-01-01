@@ -957,7 +957,7 @@ def closing_sides(rooms, rows, edges, open_over=None) -> list:
             gives_ways[room.storey] = surround_gives_way(rows, shell, room.storey)
         gives_way = gives_ways[room.storey]
         for i, side in enumerate(SIDES):
-            if not (room.fall or i < len(letters) and letters[i] == KIT_LETTER) or side in ways.get(k, ()):
+            if not (room.fall or (i < len(letters) and letters[i] == KIT_LETTER)) or side in ways.get(k, ()):
                 continue
             dx, dy = STEP[side]
             along = room.height if side in ("west", "east") else room.width
@@ -973,7 +973,7 @@ def closing_sides(rooms, rows, edges, open_over=None) -> list:
                     at = (x0 + ux * s, y0 + uy * s)
                     across = room_across(rooms, room, side, at)
                     past = ((at[0] + dx * ACROSS) * CELL, (at[1] + dy * ACROSS) * CELL)
-                    closed = (across == "shell" or across is None and not room.fall and gives_way((at[0] + dx * SURROUND_FACE / 2, at[1] + dy * SURROUND_FACE / 2))) \
+                    closed = (across == "shell" or (across is None and not room.fall and gives_way((at[0] + dx * SURROUND_FACE / 2, at[1] + dy * SURROUND_FACE / 2)))) \
                         and not any(a <= past[0] <= c and b <= past[1] <= d for a, b, c, d in shafts)
                 if closed and run is None:
                     run = j
