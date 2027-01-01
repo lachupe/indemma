@@ -1998,6 +1998,10 @@
 			"position": {"at": [546.25, -75, 0.0], "evidence": "MAPEDIT.64: the user, 2026-10-18, \"we need place reading of 107788 and its rooms. this subarea starts at 107778, 107805, 107493, 106369 ... It needs reading and attempt to lay it out correctly, as descriptions suggest. Goal - integrate it into the main landmass of the forest south\", the reading docs/tasks/backlog/mapedits/MAPEDIT.64-reading.json; Deep in Mirkwood Forest, south of 107783, the east half of its cell (107787 the west half); storey 0 (outdoor: heights by land, not storeys) (the user, 2026-10-18 (MAPEDIT.64)) (tools/place_by_hand.py, mapedit64-windswept-hills)", "origin": "hand", "was": [547.0, -70.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.64; the size its position's evidence gives (tools/place_by_hand.py, mapedit64-windswept-hills)", "origin": "hand"}
 		},
+		"mume:10734726": {
+			"note": "FEAT.935, 117250. The south slit, east mirror and north stone bed belong to the chamber. Undo by removing this entry with the tower plan.",
+			"suppress": ["bed"]
+		},
 		"mume:10740876": {
 			"position": {"at": [452.0, -53.0, 0.0], "evidence": "MAPEDIT.45 item 6: up with the trail (8256) in a whole cell (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [452.0, -54.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 item 6; the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand"}
@@ -9333,6 +9337,10 @@
 			"region": "misty_mountains",
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1309/1312 (the user, 2026-11-28; the size its position's evidence gives (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand"}
 		},
+		"mume:2518334": {
+			"note": "FEAT.935, 117249. The great shelf lies torn from the wall. The library already includes it. Undo by removing this entry with the tower plan.",
+			"suppress": ["shelf"]
+		},
 		"mume:2532245": {
 			"local": {"at": [439.0, -90.0, -1.0], "evidence": "FEAT.776 room scale: see scale/study-caves.md. today x 438.5 y -90.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [439.0, -90.0, -1.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, goblin-town)", "in": "local", "origin": "hand"}
@@ -15852,6 +15860,11 @@
 			"elevation": 2.3,
 			"local": {"at": [91.0, -191.5, 0.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (91, -191.5) at -9.2 to (91, -191.5) at +2.3, units over the main floor; Pandora's line: pandora:mume2015:16302]", "origin": "reading", "space": "space:moria", "was": [91.0, -191.5, -2.0]},
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:8928178": {
+			"door_leaves": {"north": "panel"},
+			"note": "FEAT.935, 117141. The stairs rise to one large stone door. The tower itself carries the rooted vines. Undo by removing this entry with the tower plan.",
+			"suppress": ["vine"]
 		},
 		"mume:8930308": {
 			"local": {"at": [366.0, -129.5, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"A single long, wide table occupies the central area of this part of an expansive cavern.\". Undo of the size: back to 1x1 at (366.0, -129.0) there (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [367.0, -129.0, -2.0]},
