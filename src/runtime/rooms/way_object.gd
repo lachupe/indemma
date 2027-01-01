@@ -1037,8 +1037,29 @@ class TowerGate:
 
 const PART_FOLDER: String = "house_parts/tharbad/"
 
+static func part_file(part: String) -> String:
+	return "res://assets/%s%s.glb" % [PART_FOLDER, part]
+
 static func part_mesh(part: String) -> Mesh:
-	return CaveKit.loaded(PART_FOLDER + part, "res://assets/%s%s.glb" % [PART_FOLDER, part])
+	return CaveKit.loaded(PART_FOLDER + part, part_file(part))
+
+const DOOR_MODELS: String = "res://data/door_models.json"
+
+static func leaf_files() -> Array[String]:
+	var files: Array[String] = []
+	for leaf_row: Variant in TypedRead.arr(WallKits.table(), "plain_leaves"):
+		var leaf: WallKits.Leaf = WallKits.leaf_from(leaf_row)
+		if leaf != null:
+			files.append(leaf.path)
+	for door: Variant in TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(DOOR_MODELS)), "doors").values():
+		files.append(TypedRead.text(TypedRead.dict_of(door), "model"))
+	for edge: String in HouseKitCrown.gate_models():
+		var gate: Dictionary = HouseKitCrown.gate_model(edge)
+		var leaves: Dictionary = TypedRead.dict(gate, "leaves")
+		for part: String in [TypedRead.text(leaves, "left"), TypedRead.text(leaves, "right"), TypedRead.text(gate, "gatehouse")]:
+			if not part.is_empty():
+				files.append(part_file(part))
+	return files
 
 static func part_piece(part: String, piece_name: String) -> MeshInstance3D:
 	var mesh := part_mesh(part)

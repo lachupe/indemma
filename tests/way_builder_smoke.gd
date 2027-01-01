@@ -1,22 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# One builder of every way up or down (ARCH.15, WayBuilder; the user 2026-10-30: one builder, the look from the room's words, its
-# colour washed by the region): a rule contract on made-up pieces, no map.
-#
-#   ./run.sh --headless --script tests/way_builder_smoke.gd
-#
-#   - ONE: the room view builds every way through WayBuilder.build(), naming no other builder, and the old short flight of boxes
-#     (RoomTown.build_stepped_exit / build_kit_stairs) is gone;
-#   - LADDER: a ladder over the ground (GroundWayBuilder) and a room's ladder (RoomWaysBuilder's Mesher) are one ladder: the same
-#     colours of WayPalette's wood, rungs the same distance apart;
-#   - ROPE: a rope ladder off a deck's edge is the rooms' rope ladder (rope and wooden rungs), a rope up a face the rooms' rope;
-#   - TINT: a way's timber is washed by the region's tint it is given, as a room's way's is (WayMaterial.plain());
-#   - FACING: an upright stage of a climb faces the cliff its other stages lean into, in every look (holds_on(), crack_on(),
-#     scramble_on(), rope_on(), iron_on(), climb_on());
-#   - ONCE: a climb of several faces with planned stages draws each stage once;
-#   - WORDS: in a built place a rope or iron rungs the words or a hand chose stay; the rock's own looks become a ladder and treads.
-
 var failed: bool = false
 
 func _initialize() -> void:
@@ -33,12 +17,12 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func one() -> void:
-	# Its code, not its comments.
 	var view: String = ""
 	for line: String in FileAccess.get_file_as_string("res://src/runtime/rooms/map_room_view.gd").split("\n"):
 		if not line.strip_edges().begins_with("#"):
 			view += line + "\n"
-	for other: String in ["GroundWayBuilder.build(", "RoomWaysBuilder.build(", "build_stepped_exit", "build_kit_stairs"]:
+	for other: String in ["GroundWayBuilder.plan(", "GroundWayBuilder.hang(", "RoomWaysBuilder.plan(", "RoomWaysBuilder.hang(",
+			"build_stepped_exit", "build_kit_stairs"]:
 		check(not other in view, "ONE: the room view does not call %s" % other)
 	var town: String = FileAccess.get_file_as_string("res://src/runtime/rooms/room_town.gd")
 	check(not "build_stepped_exit" in town and not "build_kit_stairs" in town, "ONE: the old short flight of boxes is gone")
@@ -60,7 +44,7 @@ func ladder() -> void:
 	var holder := Node3D.new()
 	root.add_child(holder)
 	var points := PackedVector3Array([Vector3(0.0, 0.0, 3.0), Vector3(0.0, 0.0, 0.8), Vector3(0.0, 4.0, 0.6), Vector3(0.0, 4.0, -2.0)])
-	var ground: Node3D = GroundWayBuilder.build(holder, points, "ladder", [[1, 2]], WayShape.width(), PackedVector3Array(), null, [], "ladder")
+	var ground: Node3D = GroundWayBuilder.hang(holder, GroundWayBuilder.plan(points, "ladder", [[1, 2]], WayShape.width(), PackedVector3Array(), null, [], "ladder"))
 	var timber: MeshInstance3D = timber_of(ground)
 	check(timber != null, "LADDER: a ladder over the ground draws timber")
 	var room := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
@@ -81,17 +65,17 @@ func rope() -> void:
 	var wood: String = Color(snappedf(WayPalette.WOOD.r, 0.01), snappedf(WayPalette.WOOD.g, 0.01), snappedf(WayPalette.WOOD.b, 0.01)).to_html(false)
 	var rope_colour: String = Color(snappedf(WayPalette.ROPE.r, 0.01), snappedf(WayPalette.ROPE.g, 0.01),
 		snappedf(WayPalette.ROPE.b, 0.01)).to_html(false)
-	var deck: Node3D = GroundWayBuilder.build(holder, PackedVector3Array([Vector3(0.0, 4.0, 0.0), Vector3(0.0, 0.0, 0.0)]), "rope", [])
+	var deck: Node3D = GroundWayBuilder.hang(holder, GroundWayBuilder.plan(PackedVector3Array([Vector3(0.0, 4.0, 0.0), Vector3(0.0, 0.0, 0.0)]), "rope", []))
 	var timber: MeshInstance3D = timber_of(deck)
 	var colours: Dictionary = colours_of(timber.mesh) if timber != null else {}
 	check(colours.has(wood) and colours.has(rope_colour), "ROPE: a rope ladder off a deck is rope with wooden rungs: %s" % [colours.keys()])
 	var low: Dictionary = {"head": Vector3(0.0, 0.5, 0.0), "foot": Vector3.ZERO, "base": Vector3(0.0, -0.5, 0.0)}
-	timber = timber_of(GroundWayBuilder.build(holder, WayBuilder.sunk_ladder(low), "rope", []))
+	timber = timber_of(GroundWayBuilder.hang(holder, GroundWayBuilder.plan(WayBuilder.sunk_ladder(low), "rope", [])))
 	var bounds: AABB = timber.mesh.get_aabb() if timber != null else AABB()
 	check(bounds.position.y < -0.4 and bounds.end.y > 0.4, "ROPE: a low deck's ladder goes on under the water: %s" % [bounds])
 	var points := PackedVector3Array([Vector3(0.0, 0.0, 3.0), Vector3(0.0, 0.0, 0.8), Vector3(0.0, 6.0, 0.6), Vector3(0.0, 6.0, -2.0)])
 	var face_rock: ShaderMaterial = Palette.shade(null, Color(0.55, 0.53, 0.5), 0.2, 0.0, Palette.DETAIL_ROCK)
-	var climb: Node3D = GroundWayBuilder.build(holder, points, "ladder", [[1, 2]], WayShape.width(), PackedVector3Array(), face_rock, [], "rope")
+	var climb: Node3D = GroundWayBuilder.hang(holder, GroundWayBuilder.plan(points, "ladder", [[1, 2]], WayShape.width(), PackedVector3Array(), face_rock, [], "rope"))
 	timber = timber_of(climb)
 	colours = colours_of(timber.mesh) if timber != null else {}
 	check(colours.has(rope_colour), "ROPE: a rope up a face is the rooms' rope (WayPalette.ROPE): %s" % [colours.keys()])
@@ -102,8 +86,8 @@ func tint() -> void:
 	root.add_child(holder)
 	var points := PackedVector3Array([Vector3(0.0, 0.0, 3.0), Vector3(0.0, 0.0, 0.8), Vector3(0.0, 4.0, 0.6), Vector3(0.0, 4.0, -2.0)])
 	var wash := Color(0.7, 0.8, 0.95)
-	var node: Node3D = GroundWayBuilder.build(holder, points, "ladder", [[1, 2]], WayShape.width(), PackedVector3Array(), null, [], "ladder",
-		"words", wash)
+	var node: Node3D = GroundWayBuilder.hang(holder, GroundWayBuilder.plan(points, "ladder", [[1, 2]], WayShape.width(), PackedVector3Array(), null, [], "ladder",
+		"words", wash))
 	var timber: MeshInstance3D = timber_of(node)
 	var want: ShaderMaterial = WayMaterial.plain(wash, WayMaterial.TIMBER)
 	var got: ShaderMaterial = timber.material_override as ShaderMaterial if timber != null else null
@@ -201,9 +185,9 @@ func once() -> void:
 	var faces: Array = [[1, 2], [3, 4]]
 	var stages: Array = [[points[1], points[2]], [points[3], points[4]]]
 	for look: String in ["iron", "rope", "ladder"]:
-		var one: int = vertices_of(GroundWayBuilder.build(holder, points, "ladder", [[1, 4]], WayShape.width(), PackedVector3Array(), null,
-			stages.duplicate(), look, "words"), "Timber")
-		var two: int = vertices_of(GroundWayBuilder.build(holder, points, "ladder", faces, WayShape.width(), PackedVector3Array(), null,
-			stages.duplicate(), look, "words"), "Timber")
+		var one: int = vertices_of(GroundWayBuilder.hang(holder, GroundWayBuilder.plan(points, "ladder", [[1, 4]], WayShape.width(), PackedVector3Array(), null,
+			stages.duplicate(), look, "words")), "Timber")
+		var two: int = vertices_of(GroundWayBuilder.hang(holder, GroundWayBuilder.plan(points, "ladder", faces, WayShape.width(), PackedVector3Array(), null,
+			stages.duplicate(), look, "words")), "Timber")
 		check(one > 0 and two == one, "ONCE: %s on a climb of two faces draws its stages once: %d vertices against %d" % [look, two, one])
 	holder.queue_free()
