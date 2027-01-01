@@ -183,12 +183,12 @@ def clear_of_bridge_openings(f, g, r):
         if deck.storey > r.storey and room_data.deck_over_water(deck, r):
             x0, y0, x1, y1 = room_data.overlap(deck, r)
             reach = max(k.radius for k in KINDS if k.place == "ceiling")
-            keep &= (g.X < x0 - reach) | (g.X > x1 + reach) | (g.Y < y0 - reach) | (g.Y > y1 + reach)
+            keep &= (x0 - reach > g.X) | (x1 + reach < g.X) | (y0 - reach > g.Y) | (y1 + reach < g.Y)
     return keep
 
 
 def pair_spots(g, r, keep, radius):
-    mirrored = keep & keep[:, ::-1] & (g.X < r.centre[0])
+    mirrored = keep & keep[:, ::-1] & (r.centre[0] > g.X)
     apart = 2.0 * (r.centre[0] - g.X)
     mirrored &= (apart >= 2.0 * radius + GAP) & (apart <= PAIR_APART)
     if not mirrored.any():
@@ -213,7 +213,7 @@ def plan_pair(g, r, keep, rng):
 def plan_room(f, r):
     """The pieces of room `r`, the same on every bake."""
     over_water = over_water_kinds(r) if r.wet else []
-    if r.wet and not over_water or not r.wet and not (r.form in GROWING or hangs_by_name(r)):
+    if (r.wet and not over_water) or (not r.wet and not (r.form in GROWING or hangs_by_name(r))):
         return []
     g = RoomGrid(f, r)
     clear = clear_of_bridge_openings(f, g, r) if r.wet else np.ones(g.X.shape, bool)
