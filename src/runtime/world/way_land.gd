@@ -18,6 +18,12 @@ const WATER_DROP: float = 0.25
 const RIM_SINK: float = 1.0
 const STEEP: float = 0.55
 const WOODED: float = 0.4
+const ROCK_ALPHA: float = 0.09
+const GROVE_SPACING: float = 6.0
+const GROVE_SHARE: float = 0.75
+const GROVE_FROM: float = 5.0
+const GROVE_PATH: float = 2.5
+const GROVE_PATH_REACH: float = 24.0
 const TONE_DEPTH: int = 3
 const WAYS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 
@@ -74,7 +80,9 @@ static func tones_of(catalogue: MapCatalogue, first: String) -> Array:
 		for id: String in edge:
 			if not BakedRooms.water_terrain(catalogue, id) in WaterReachesScript.REACH_TERRAINS:
 				var centre: Vector2 = SurroundMesh.window_rect(catalogue.layout.rect_of(id), Vector3i.ZERO).get_center()
-				tones.append([centre, InstanceSurround.room_ground(catalogue, null, id)])
+				tones.append([centre, InstanceSurround.room_ground(catalogue, null, id),
+					1.0 if str(catalogue.field(id, "terrain", "FIELD")) == "MOUNTAINS" else 0.0,
+					1.0 if str(catalogue.field(id, "terrain", "FIELD")) == "FOREST" else 0.0])
 			for way: String in WAYS:
 				for target: String in catalogue.known_targets(id, way):
 					if not seen.has(target) and catalogue.room_table.has(target) and catalogue.layout.frame_of(target) == MapLayout.WORLD:
@@ -176,6 +184,65 @@ static func colour_at(way: Dictionary, ground: GroundHeight, at: Vector2, slope:
 		colour = colour.lerp(Color(Vocab.ground_colour("FOREST")), clampf(kind.r / WOODED, 0.0, 1.0) * 0.7)
 	return colour.lerp(Color(Vocab.ground_colour("MOUNTAINS")), smoothstep(STEEP, STEEP * 2.0, slope))
 
+static func tone_share(way: Dictionary, there: Vector2, index: int) -> float:
+	var sum: float = 0.0
+	var weight: float = 0.0
+	for tone: Array in way["tones"]:
+		var pull: float = 1.0 / pow(maxf((tone[0] as Vector2).distance_to(there), 1.0), 4.0)
+		sum += float(tone[index]) * pull
+		weight += pull
+	return sum / weight if weight > 0.0 else 0.0
+
+static func rock_at(way: Dictionary, ground: GroundHeight, at: Vector2, slope: float) -> float:
+	return maxf(tone_share(way, world_point(way, at), 2), smoothstep(STEEP, STEEP * 2.0, slope))
+
+static func wood_at(way: Dictionary, ground: GroundHeight, at: Vector2) -> float:
+	var there: Vector2 = world_point(way, at)
+	var share: float = tone_share(way, there, 3)
+	if ground.land.surface != null:
+		var kind: Color = ground.land.surface.class_at(roundi(there.x / Grid.SIZE), roundi(-there.y / Grid.SIZE))
+		share = maxf(share, clampf(kind.r / WOODED, 0.0, 1.0))
+	return share
+
+static func groves(ways: Array, ground: GroundHeight, field: SurroundField, seed: int) -> Dictionary[String, Array]:
+	var trees: Dictionary[String, Array] = {}
+	for index: int in range(ways.size()):
+		var way: Dictionary = ways[index]
+		var earlier: Array = ways.slice(0, index)
+		var apex: Vector2 = apex_of(way)
+		var out: Vector2 = way["out"]
+		var across: Vector2 = out.orthogonal()
+		var far: int = ceili(REACH * 1.4 / GROVE_SPACING)
+		for row: int in range(far + 1):
+			for column: int in range(-far, far + 1):
+				var roll := Vector2i(row * 97 + index * 7919, column)
+				var at: Vector2 = apex + out * (row + 0.4 * RoomCeiling.lattice(seed + 31, roll.x, roll.y)) * GROVE_SPACING \
+					+ across * (column + 0.4 * RoomCeiling.lattice(seed + 37, roll.x, roll.y)) * GROVE_SPACING
+				if not within(way, at, seed, RIM, GROVE_FROM) or earlier.any(func(other: Dictionary) -> bool: return within(other, at, seed, 1.0, 0.0)):
+					continue
+				if ahead_of(way, at) < GROVE_PATH_REACH and absf(across.dot(at - (way["mouth"] as Vector2))) < float(way["half"]) + GROVE_PATH:
+					continue
+				if (RoomCeiling.lattice(seed + 41, roll.x, roll.y) + 1.0) * 0.5 >= wood_at(way, ground, at) * GROVE_SHARE:
+					continue
+				var laid: Vector2 = laid_at(way, ground, at, edge_of(way, at, seed), ways)
+				if not is_nan(laid.y) and laid.x < laid.y + 0.3:
+					continue
+				var spot := Vector3(at.x, laid.x, at.y)
+				if buried(way, field, [spot, spot, spot]):
+					continue
+				var pick: float = RoomCeiling.lattice(seed + 43, roll.x, roll.y)
+				var species: String = "pine" if tone_share(way, world_point(way, at), 2) > 0.5 else "oak" if pick < 0.2 else "beech"
+				if not trees.has(species):
+					trees[species] = []
+				var size: float = 1.0 + 0.2 * RoomCeiling.lattice(seed + 47, roll.x, roll.y)
+				trees[species].append(Transform3D(Basis(Vector3.UP, pick * PI).scaled(Vector3.ONE * size), spot - Vector3(0.0, ForestBand.SINK, 0.0)))
+	return trees
+
+static func tint_at(way: Dictionary, ground: GroundHeight, at: Vector2, slope: float, grain: float) -> Color:
+	var tint: Color = colour_at(way, ground, at, slope) * grain
+	tint.a = 1.0 - ROCK_ALPHA * rock_at(way, ground, at, slope)
+	return tint
+
 static func water_look(way: Dictionary, ground: GroundHeight, at: Vector2) -> Array:
 	var surface: WorldSurfaceScript = ground.land.surface
 	var there: Vector2 = world_point(way, at)
@@ -260,7 +327,7 @@ static func make(ways: Array, ground: GroundHeight, field: SurroundField, seed: 
 				var laid: Vector2 = laid_at(way, ground, at, edge, ways)
 				var slope: float = absf(height_at(way, ground, at + out, edge, ways) - laid.x)
 				spots.append(Vector3(at.x, laid.x, at.y))
-				tints.append(colour_at(way, ground, at, slope) * (1.0 + 0.04 * RoomCeiling.lattice(seed, ring, slice)))
+				tints.append(tint_at(way, ground, at, slope, 1.0 + 0.04 * RoomCeiling.lattice(seed, ring, slice)))
 				sheet.append(Vector3(at.x, laid.y, at.y))
 				looks.append([] if is_nan(laid.y) else own_look if wet else water_look(way, ground, at))
 		for ring: int in range(RINGS):
@@ -274,6 +341,6 @@ static func make(ways: Array, ground: GroundHeight, field: SurroundField, seed: 
 						continue
 					var taken: bool = earlier.any(func(other: Dictionary) -> bool: return within(other, Vector2(centre.x, centre.z), seed, 1.0, 0.0))
 					if not taken and not buried(way, field, points):
-						SurroundMesh.add_face(faces, points, [tints[corners[0]], tints[corners[1]], tints[corners[2]]])
+						SurroundMesh.add_face(faces, points, [tints[corners[0]], tints[corners[1]], tints[corners[2]]], [], false)
 						add_water(water, [sheet[corners[0]], sheet[corners[1]], sheet[corners[2]]], [looks[corners[0]], looks[corners[1]], looks[corners[2]]])
 	return [faces.arrays(), water]
