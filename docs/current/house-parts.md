@@ -560,9 +560,13 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   with its own reason: the room's words (`words`), our choice (`ours`) or a drawn prop (`drawn`). `not_shown` lists what the words say and the plan leaves
   out, and why. `rules` holds what no form decides for itself: the windows, two under the eaves and one in a gable end of a dwelling, none by the hearth, the
   shelves or a neighbour. Where a surveyed site cannot take the usual count, `window_limits` caps the unnamed lights by compass side on both faces.
-  An explicit count from the room text still takes precedence. Check that the corner posts stay on the measured plot.
-  `window_shape` set to `round` fits an annular casing through the wall. A `country` view shows cultivated fields by day or night, or grassland
+  `windows` states them instead: `{"is": {"east": 1, "north": 0}, "shape": "round", "words": "..."}`. A side left out has none, and zero is an answer. A side may
+  say its own shape, `{"count": 1, "shape": "narrow"}`. The shapes are `rectangular`, `narrow` (two thirds as wide), `square` and `round`; the sill and the bay are
+  the same for all. A stated window on a wall the hearth, the shelves or the next room takes is an error. Check that the corner posts stay on the measured plot.
+  `window_shape` gives one shape to all windows of a house without `windows`, and to those of a `windows` that names none; `round` fits an annular casing through the wall. A `country` view shows cultivated fields by day or night, or grassland
   when `plains` is set. Only the interior has a view. The outer house keeps its normal window lights.
+  `tools/house_lab/whole_record.py` holds every field a form may have and its values. The command refuses an unknown field, side, shape or value and `words`
+  that are no exact quote of the room's text, and names the room, the field and the value.
   A `work_bay` belongs on the outside wall with the stove. A hanging hide frames the opening beside the firebox. It never creates a way.
   A yard gate that already owns its door keeps it. The house has a recessed passage on that side. Check both approaches with the gate open and shut.
   A small house is sized by what stands in its room. Count every copy of a numbered furnishing on its stated side. A fixed prop with an explicit

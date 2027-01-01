@@ -15,7 +15,7 @@ from bake.shared import manifest, outer_crowns  # noqa: E402
 from bake.tools import place_walls_census  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 from tools import house_drawers  # noqa: E402
-from tools.house_lab import checks, door_view, homes, laid_town, whole_houses, whole_plan, whole_size  # noqa: E402
+from tools.house_lab import checks, door_view, homes, laid_town, whole_houses, whole_plan, whole_record, whole_size  # noqa: E402
 
 STEP, JOINT = 0.1, 0.02
 SIDES = {"north": (0, -1), "south": (0, 1), "east": (1, 1), "west": (1, -1)}
@@ -35,7 +35,7 @@ SAYS = {
     "body": r"\bsmall\b|\blength\b|\bnarrow\b|\btiny\b|\blittle\b", "size": r"\bsmall\b|\blength\b|\btiny\b|\blittle\b", "door": r"door", "shutters": r"shutter|simple|sparse", "roof_broken": r"roof.*damaged|\bholes?\b",
 }
 COUNT_OF = {"no": 0, "a": 1, "one": 1, "two": 2, "three": 3, "four": 4}
-WINDOWS_COUNTED = re.compile(r"\b(no|a|one|two|three|four)\b(?: small| large| narrow| little| round)? windows?\b")
+WINDOWS_COUNTED = re.compile(r"\b(no|a|one|two|three|four)\b(?:,? (?:small|large|narrow|little|round|square))* windows?\b")
 
 
 def boxes(rows: list[dict], parts: set[str]) -> list[tuple]:
@@ -161,7 +161,7 @@ class WholeHouses(unittest.TestCase):
         self.assertEqual(whole_houses.stale(self.site.files()), [], "python3 -m tools.house_lab.whole_houses")
 
     def quoted(self, room: str, words: str) -> bool:
-        return words in " ".join(self.world.rooms[room]["text"].split())
+        return whole_record.quoted(words, self.world.rooms[room]["text"])
 
     def test_every_value_has_a_reason_of_its_own(self):
         for room, form in whole_plan.forms().items():
@@ -185,11 +185,14 @@ class WholeHouses(unittest.TestCase):
             if "windows" not in form:
                 continue
             with self.subTest(room=room):
-                words = form["windows"].get("words", "")
+                words = form["windows"].get("words")
+                if words is None:
+                    self.assertTrue(form["windows"].get("ours"))
+                    continue
                 self.assertTrue(self.quoted(room, words))
                 said = WINDOWS_COUNTED.search(words)
                 self.assertIsNotNone(said, words)
-                self.assertEqual(sum(form["windows"]["is"].values()), COUNT_OF[said[1]])
+                self.assertEqual(sum(asked.count for asked in whole_record.windows_asked(form).values()), COUNT_OF[said[1]])
 
     def test_the_tiny_shack_at_its_old_floor_is_refused(self):
         site, room = self.site, "14358"
@@ -427,7 +430,7 @@ class WholeHouses(unittest.TestCase):
                 eaves = SIDES[side][0] == (0 if plan_ridge(form, room, self.sides) == "x" else 1)
                 usual = asked["under the eaves" if eaves else "gable end"] if form["kind"]["is"] in asked["kinds"] else 0
                 usual = min(usual, form.get("window_limits", {}).get("is", {}).get(side, usual))
-                count = 0 if side in held | shared else form["windows"]["is"].get(side, 0) if "windows" in form else usual
+                count = 0 if side in held | shared else whole_plan.windows_on(form, side, "", ()) if "windows" in form else usual
                 with self.subTest(room=room, side=side):
                     self.assertEqual(len(windows_of(rows, side)), count)
                     if not any(way.side == side for way in shown) and count:

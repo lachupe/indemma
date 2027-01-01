@@ -12473,7 +12473,7 @@
    "sees": "a house of the open land, a building in a frame of its own, drawn from one plan inside and outside: ground walls with corners, windows, door frames and lining, roof, chimney over the hearth, and the smaller house in a yard, with the floor, the entry and the places of people and props inside it. What it looks like is one form per room, each value with the words of the room it rests on, or marked as ours; the windows follow one rule for all. The stand-in on the land is laid from the same form at the size of its site; the way, the leaf and the site itself stay those of the home the bake read. Its doorways are those of the baked ways, one found later opens in a part of its own. No bake reads any of it",
    "stage": "6 game",
    "owner": "tools/house_lab/whole_plan.py:inside",
-   "record": "data/house_kit/whole_forms.json `houses` {value: {is, words | ours | drawn | elsewhere}, not_shown}, `rules`; made from it, and from tools/house_lab/smial_rooms.py for the rooms under a hill, by tools/house_lab/whole_houses.py: data/house_kit/whole/<room>.json, data/house_kit/whole_houses.json, data/house_kit/whole_outside/<rooms>.json {placements, old}",
+   "record": "data/house_kit/whole_forms.json `houses` {value: {is, words | ours | drawn | elsewhere}, not_shown}, `rules`; the fields and their values in tools/house_lab/whole_record.py; made from it, and from tools/house_lab/smial_rooms.py for the rooms under a hill, by tools/house_lab/whole_houses.py: data/house_kit/whole/<room>.json, data/house_kit/whole_houses.json, data/house_kit/whole_outside/<rooms>.json {placements, old}",
    "readers": [
     "src/runtime/houses/whole_house.gd",
     "src/runtime/houses/house_kit_crown.gd:wall_plans",
@@ -12487,6 +12487,7 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
+    "tests/test_whole_record.py",
     "tests/test_whole_houses.py",
     "tests/test_smial_rooms.py",
     "tests/whole_house_smoke.gd"

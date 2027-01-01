@@ -1,0 +1,154 @@
+"""What a form of data/house_kit/whole_forms.json may say, and the refusal of everything else."""
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import NamedTuple
+
+from tools.house_lab import parts as P
+from tools.house_lab.whole_openings import SIDES
+
+SOURCES = ("words", "ours", "drawn", "elsewhere")
+UNSOURCED = ("key", "not_shown")
+SHAPES = ("rectangular", "round", "narrow", "square")
+KINDS = ("barn", "building", "cabin", "cottage", "farmhouse", "hideaway", "home", "house", "hut", "pigsty", "shack", "shed", "shelter", "shop", "stable", "tavern")
+WALLS = ("log", *(infill for infill in P.INFILLS if infill))
+HEX = frozenset("0123456789abcdef")
+
+
+class NoPlan(ValueError):
+    pass
+
+
+class Asked(NamedTuple):
+    count: int
+    shape: str
+
+
+def number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def whole(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def colour(value: object) -> bool:
+    return isinstance(value, str) and len(value) == 6 and set(value) <= HEX
+
+
+def one_of(*allowed: str) -> tuple[Callable[[object], bool], str]:
+    return lambda value: isinstance(value, str) and value in allowed, "one of " + ", ".join(word or '""' for word in allowed)
+
+
+def by_side(held: Callable[[object], bool]) -> Callable[[object], bool]:
+    return lambda value: isinstance(value, dict) and set(value) <= set(SIDES) and all(map(held, value.values()))
+
+
+def text(value: object) -> bool:
+    return isinstance(value, str) and bool(value)
+
+
+SIDE = one_of(*SIDES)
+COUNT = (whole, "a whole number from 0")
+METRES = (lambda value: number(value) and value > 0, "a number above 0")
+COLOUR = (colour, "six hexadecimal digits in lower case")
+FIELDS: dict[str, tuple[Callable[[object], bool], str]] = {
+    "kind": one_of(*KINDS),
+    "size": one_of("tiny", "small", "plain", "large"),
+    "state": one_of("kept", "old", "broken"),
+    "wall_material": one_of(*WALLS),
+    "wall_colour": COLOUR,
+    "wall_pattern": one_of(*P.FACE_PATTERNS, "logs", "patched", "squared"),
+    "lining_material": one_of(*WALLS, "carved_wood"),
+    "lining_colour": COLOUR,
+    "tall": METRES,
+    "body": (lambda value: isinstance(value, dict) and set(value) == set(SIDES) and all(number(line) and line > 0 for line in value.values()), "the metres from the middle to each of the four sides"),
+    "roof_form": one_of(*P.ROOF_FORMS),
+    "roof_cover": one_of(*P.COVERINGS),
+    "roof_pitch": METRES,
+    "roof_overhang": METRES,
+    "roof_ends": one_of(*P.ROOF_ENDS),
+    "roof_high": SIDE,
+    "roof_broken": (text, "the name of a broken roof"),
+    "ridge": one_of("along the door", "through the door", "x", "z"),
+    "door": one_of("house", "barn", "stable", "empty", "painted"),
+    "shutters": one_of("", *P.PAINTS),
+    "hearth": SIDE,
+    "shelves": SIDE,
+    "work_bay": SIDE,
+    "provisions": SIDE,
+    "meat_rail": SIDE,
+    "beams": COUNT,
+    "dormers": COUNT,
+    "window_limits": (by_side(whole), "a whole number from 0 for each named side"),
+    "window_shape": one_of(*SHAPES),
+    "view": (text, "the name of a view"),
+    "plains": (lambda value: isinstance(value, bool), "true or false"),
+    "bare_earth": (lambda value: isinstance(value, dict) and set(value) == {"door_depth", "around"}, "a door_depth and the patches around"),
+}
+
+
+def refused(room: str, field: str, value: object, why: str) -> NoPlan:
+    return NoPlan(f"{room}: {field} is {value!r}: {why}")
+
+
+def windows_checked(room: str, row: dict) -> None:
+    asked = row["is"]
+    if not isinstance(asked, dict):
+        raise refused(room, "windows", asked, "it holds a count for each side")
+    if "shape" in row and row["shape"] not in SHAPES:
+        raise refused(room, "windows.shape", row["shape"], f"a window is {', '.join(SHAPES)}")
+    for side, said in asked.items():
+        if side not in SIDES:
+            raise refused(room, f"windows.{side}", said, f"a house has the sides {', '.join(SIDES)}")
+        if isinstance(said, dict):
+            if strange := set(said) - {"count", "shape"}:
+                raise refused(room, f"windows.{side}", said, f"no field is called {', '.join(sorted(strange))}")
+            if said.get("shape", SHAPES[0]) not in SHAPES:
+                raise refused(room, f"windows.{side}.shape", said["shape"], f"a window is {', '.join(SHAPES)}")
+        count = said.get("count") if isinstance(said, dict) else said
+        if not whole(count):
+            raise refused(room, f"windows.{side}", count, "a count is a whole number from 0")
+
+
+def quoted(words: object, said: str) -> bool:
+    """The words stand in the room's own text, letter for letter."""
+    return isinstance(words, str) and words in " ".join(said.split())
+
+
+def checked(room: str, form: dict, text_of: Callable[[str], str] | None = None) -> None:
+    """Refuses a form that says what no house can be built from, naming the room, the field and the value; with `text_of` also words that are no quote."""
+    for field, row in form.items():
+        if field in UNSOURCED:
+            continue
+        if field not in FIELDS and field != "windows":
+            raise refused(room, field, row, "no field has this name")
+        if not isinstance(row, dict) or "is" not in row:
+            raise refused(room, field, row, "a field holds its value under `is`")
+        if strange := set(row) - {"is", *SOURCES} - ({"shape"} if field == "windows" else set()):
+            raise refused(room, field, row["is"], f"no part of a field is called {', '.join(sorted(strange))}")
+        if field == "windows":
+            windows_checked(room, row)
+        elif not FIELDS[field][0](row["is"]):
+            raise refused(room, field, row["is"], f"it has to be {FIELDS[field][1]}")
+        if not any(row.get(source) for source in SOURCES):
+            raise refused(room, field, row["is"], "it gives neither the words it rests on nor a reason")
+    if "windows" in form and "window_shape" in form and ("shape" in form["windows"] or any(isinstance(said, dict) and "shape" in said for said in form["windows"]["is"].values())):
+        raise refused(room, "window_shape", form["window_shape"]["is"], "windows already says the shape")
+    if text_of is not None:
+        words_checked(room, form, text_of)
+
+
+def words_checked(room: str, form: dict, text_of: Callable[[str], str]) -> None:
+    for field, row in form.items():
+        for said in row if field == "not_shown" else [row] if isinstance(row, dict) else []:
+            where = said.get("elsewhere", {"room": room, "words": said.get("words")})
+            if (where["words"] is not None or "words" in said) and not (where["words"] and quoted(where["words"], text_of(where["room"]))):
+                raise refused(room, field, where["words"], f"these are not the exact words of room {where['room']}")
+
+
+def windows_asked(form: dict) -> dict[str, Asked]:
+    """The windows a form states, side by side: a side it leaves out has none."""
+    row = form["windows"]
+    usual = row.get("shape", form.get("window_shape", {}).get("is", SHAPES[0]))
+    return {side: Asked(said["count"], said.get("shape", usual)) if isinstance(said, dict) else Asked(said, usual) for side, said in row["is"].items()}

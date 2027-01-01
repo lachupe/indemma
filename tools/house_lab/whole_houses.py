@@ -13,7 +13,7 @@ if not __package__:
 from bake.edges.plots_beside import concealed
 from bake.shared import outer_crowns
 from bake.ways import way_records
-from tools.house_lab import laid_town, smial_rooms, whole_plan, whole_size
+from tools.house_lab import laid_town, smial_rooms, whole_plan, whole_record, whole_size
 from tools.house_lab.whole_plan import Seen, Way
 
 KIT = ROOT / "data" / "house_kit"
@@ -120,10 +120,20 @@ class Site:
                 one_row(frames[space]["rooms"], members)
         self.sized = {}
         for room, form in whole_plan.forms().items():
+            self.said(room, form)
+        for room, form in whole_plan.forms().items():
             whole_plan.FITTED.pop(form["key"], None)
             found = self.sized[room] = self.size_of(room, form)
             if found.body and "body" not in form:
                 whole_plan.FITTED[form["key"]] = found.body._asdict()
+
+    def said(self, room: str, form: dict) -> None:
+        """Refuses a form before anything is built from it: its fields and values, its quotes, and windows on a wall already taken."""
+        try:
+            whole_record.checked(room, form, lambda other: self.records[other]["text"])
+            whole_plan.asked_for(room, form, touching(self.rooms(room), room))
+        except whole_plan.NoPlan as found:
+            raise NoHouse(str(found)) from None
 
     def demands(self, room: str, form: dict) -> tuple:
         """What the size of a room is computed from: its ways, what stands in it, what the client adds, and its stairs."""

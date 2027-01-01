@@ -4,12 +4,14 @@ import functools
 import json
 from dataclasses import replace
 from fractions import Fraction
+from itertools import pairwise
 from pathlib import Path
 from typing import NamedTuple
 
-from tools.house_lab import bree_crowns, broken_roof, door_iron, door_view, homes, pasture, pasture_dress, pasture_roof, plan, whole_openings
+from tools.house_lab import bree_crowns, broken_roof, door_iron, door_view, homes, pasture, pasture_dress, pasture_roof, plan, whole_openings, whole_record
 from tools.house_lab import parts as P
 from tools.house_lab.whole_openings import SIDES, WALL, box, on_side
+from tools.house_lab.whole_record import NoPlan
 
 ROOT = Path(__file__).resolve().parents[2]
 FORMS = ROOT / "data" / "house_kit" / "whole_forms.json"
@@ -37,10 +39,6 @@ FITTED: dict[str, dict[str, float]] = {}
 FRONTS = {"along the door": lambda side: "x" if side in ("north", "south") else "z", "through the door": lambda side: "z" if side in ("north", "south") else "x"}
 
 
-class NoPlan(ValueError):
-    pass
-
-
 class Glass(NamedTuple):
     wide: float
     foot: float
@@ -50,6 +48,8 @@ class Glass(NamedTuple):
 
 INSIDE_WINDOW = Glass(1.2, 1.2, 2.45, 2.0)
 OUTSIDE_WINDOW = Glass(0.8, 1.05, 1.9, 1.2)
+NARROW = 2 / 3
+BESIDE_MIDDLE = 2
 
 
 class Way(NamedTuple):
@@ -117,15 +117,49 @@ def small(form: dict) -> bool:
 
 def windows_on(form: dict, side: str, front: str, touch: tuple[str, ...]) -> int:
     """How many windows a wall has, by the one rule for every house: neither a doorway nor a way kept back has a say in it."""
-    asked = rule("windows")
-    if side in (*touch, choice(form, "hearth"), choice(form, "shelves")):
-        return 0
+    asked, held = rule("windows"), taken(form, side, touch)
     if "windows" in form:
-        return form["windows"]["is"].get(side, 0)
+        said = whole_record.windows_asked(form).get(side)
+        if said and said.count and held:
+            raise NoPlan(f"windows.{side} is {said.count}: {held}")
+        return said.count if said else 0
+    if held:
+        return 0
     if choice(form, "kind") not in asked["kinds"]:
         return 0
     count = asked["under the eaves" if SIDES[side][0] != ridge_of(form, front) else "gable end"]
     return min(count, choice(form, "window_limits", {}).get(side, count))
+
+
+def taken(form: dict, side: str, touch: tuple[str, ...]) -> str:
+    """What keeps windows off a wall."""
+    if side in touch:
+        return "the next room stands against this wall"
+    return next((f"the {field} take{'' if field == 'shelves' else 's'} this wall" for field in ("hearth", "shelves") if choice(form, field) == side), "")
+
+
+def asked_for(room: str, form: dict, touch: tuple[str, ...]) -> None:
+    """Refuses the windows a form states where no size of the house could hold them."""
+    if "windows" not in form:
+        return
+    for side, said in whole_record.windows_asked(form).items():
+        why = taken(form, side, touch) if said.count else ""
+        if small(form) and said.count > BESIDE_MIDDLE:
+            why = f"a wall of a small house has at most {BESIDE_MIDDLE}, one on each side of its middle"
+        if why:
+            raise whole_record.refused(room, f"windows.{side}", said.count, why)
+
+
+def shape_of(form: dict, side: str) -> str:
+    said = whole_record.windows_asked(form).get(side) if "windows" in form else None
+    return said.shape if said else choice(form, "window_shape", whole_record.SHAPES[0])
+
+
+def shaped(glass: Glass, shape: str) -> Glass:
+    """A window of this shape on the foot and in the bay of the plain one."""
+    if shape == "narrow":
+        return glass._replace(wide=round(glass.wide * NARROW, 2))
+    return glass._replace(head=round(glass.foot + glass.wide, 2)) if shape == "square" else glass
 
 
 def beside_middle(count: int, side: str, low: float, high: float, glass: Glass) -> list[float]:
@@ -143,11 +177,14 @@ def spots(count: int, body: Body, side: str, ways: list[Way], kept: list[Way], g
     if clear_of([way for way in ways if way.side == side], found, glass):
         if not clear_of([way for way in kept if way.side == side], found, glass):
             raise NoPlan(f"a window of the {side} wall stands where a doorway of the world is: this wall needs another ridge")
+        if min(found, default=0.0) - glass.span / 2 < low - 1e-6 or any(b - a < glass.span - 1e-6 for a, b in pairwise(sorted(found))):
+            raise NoPlan(f"the {side} wall, {high - low:.2f} m between its corner posts, has no room for {count} windows of {glass.span:.2f} m each")
         return found
     clear = beside(low, high, side, ways)
     room = [holds(end - start, glass) for start, end in clear]
     if sum(room) < count:
-        raise NoPlan(f"the {side} wall, {high - low:.1f} m long, has no room for {count} windows beside its doorway")
+        runs = " and ".join(f"{max(0.0, end - start):.2f}" for start, end in clear)
+        raise NoPlan(f"the {side} wall, {high - low:.1f} m long, has no room for {count} windows beside its doorway: a window takes {glass.span:.2f} m, the wall is clear for {runs} m and holds {sum(room)}")
     shares = [0] * len(clear)
     for _ in range(count):
         at = max(range(len(clear)), key=lambda at: (room[at] > shares[at], (clear[at][1] - clear[at][0]) / (shares[at] + 1)))
@@ -193,8 +230,8 @@ def fixture_of(name: str, form: dict, body: Body, front: str, ways: list[Way], k
     wide, deep = body.size
     wall, roof = group(form, "wall"), group(form, "roof")
     openings = [plan.Opening("h", way.side, exact(way.at - body.reach(way.side)[0]), "door", exact(span_of(way)), f"way:{way.side}", opening=P.Opening(exact(way.width), P.q(0), exact(way.height))) for way in ways if not way.compact]
-    glass = P.Opening(*(exact(v) for v in window[:3]))
-    openings += [plan.Opening("h", side, exact(at - body.reach(side)[0]), "window", exact(window.span), f"win:{side}-{i}", opening=glass)
+    glass = {side: P.Opening(*(exact(v) for v in shaped(window, shape_of(form, side))[:3])) for side in SIDES}
+    openings += [plan.Opening("h", side, exact(at - body.reach(side)[0]), "window", exact(window.span), f"win:{side}-{i}", opening=glass[side])
                  for side in SIDES if (count := windows_on(form, side, front, touch)) for i, at in enumerate(spots(count, body, side, ways, kept, window, small(form)))]
     hearth = choice(form, "hearth", "")
     chimney = None
@@ -367,8 +404,7 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
     for way in ways:
         if way.side not in touch:
             ground[way.side] += door_rows(form, way.side, way, body.line(way.side))
-    if choice(form, "window_shape") == "round":
-        ground = {side: whole_openings.round_lights(rows, side, body.line(side), window.wide, window.head - window.foot) for side, rows in ground.items()}
+    ground = {side: whole_openings.round_lights(rows, side, body.line(side), window.wide, window.head - window.foot) if shape_of(form, side) == "round" else rows for side, rows in ground.items()}
     if bay := choice(form, "work_bay"):
         if bay != choice(form, "hearth") or bay in touch or any(way.side == bay for way in (*ways, *kept)):
             raise NoPlan("a workshop bay needs a stove on an outside wall without a way")
@@ -432,6 +468,8 @@ def seated(ground: dict[str, list[dict]], ways: list[Way]) -> tuple[list[dict], 
 
 def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way], touch: tuple[str, ...] = ()) -> dict:
     form = forms()[room]
+    whole_record.checked(room, form)
+    asked_for(room, form, touch)
     body, tall = body_of(form, size, touch), float(choice(form, "tall"))
     front = (ways or kept)[0].side
     whole = not small(form)
