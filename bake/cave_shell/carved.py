@@ -36,6 +36,7 @@ TIGHT = 0.1
 BROAD = 3.5               # units of a hollow's depth over 1.2 from which the rock is carved whole
 LOST_FROM = 2.5           # units under the highest roof near by over which the rock of a roof the words call unseen is lost in darkness
 DARKEST = 0.3
+SKIRT = 0.7               # units back into the rock of the strip along a seam's edges
 FOLLOWED = 20
 SHADES = ((0.5, 0.62), (1.2, 0.62), (2.6, 0.62))
 
@@ -206,7 +207,43 @@ def kernel():
     lib.carved_noise.restype = None
     lib.true_distance.argtypes = [i64, i64, i64, p]
     lib.true_distance.restype = i64
+    lib.seen_from.argtypes = [i64, p, p, i64, f64, p, p, p]
+    lib.seen_from.restype = i64
     return lib
+
+
+WAYS_SEEN = tuple((np.cross(ahead, up), np.array(up), np.array(ahead)) for ahead, up in (
+    ((1.0, 0, 0), (0, 1.0, 0)), ((-1.0, 0, 0), (0, 1.0, 0)), ((0, 0, 1.0), (0, 1.0, 0)), ((0, 0, -1.0), (0, 1.0, 0)), ((0, 1.0, 0), (1.0, 0, 0)), ((0, -1.0, 0), (1.0, 0, 0))))
+RAYS = 128
+BEHIND = 2.0              # units ahead past a triangle's back within which rock still stops the eye
+
+
+def open_rays(parts, eye):
+    """(six square views of RAYS x RAYS) of an eye at a shell point: whether a ray meets a triangle's back before any front, or nothing."""
+    names = [n for n in mesh.HOLLOW if n in parts and len(parts[n][2])]
+    at = np.cumsum([0] + [len(parts[n][0]) for n in names])
+    v = np.concatenate([parts[n][0] for n in names]) - eye
+    tri = np.ascontiguousarray(np.concatenate([np.asarray(parts[n][2]).reshape(-1, 3) + k for n, k in zip(names, at, strict=False)]), np.int64)
+    out = np.zeros((6, RAYS, RAYS), "u1")
+    front, back = (np.zeros((RAYS, RAYS), "f4") for _ in range(2))
+    for k, axes in enumerate(WAYS_SEEN):
+        p = np.ascontiguousarray(v @ np.stack(axes, axis=1), float)
+        kernel().seen_from(len(tri), native.ptr(p), native.ptr(tri), RAYS, BEHIND, native.ptr(front), native.ptr(back), native.ptr(out[k]))
+    return out
+
+
+def leaks(f, plain, parts):
+    """[(room, rays)]: how many rays from an eye in the middle of each carved room pass through the carved hollow where the plain one stopped them."""
+    found = []
+    for r in f.members:
+        x, y = (np.array([c]) for c in r.centre)
+        if worn.shares_at(f, x, y)[0] <= 0.0:
+            continue
+        eye = np.array([x[0], mesh.heights(f, x, y)[0][0] + 1.7, -y[0]])
+        passed = (open_rays(parts, eye) > 0) & (open_rays(plain, eye) == 0)
+        if passed.any():
+            found.append((r.id, int(passed.sum())))
+    return found
 
 
 def distance(phi):
@@ -524,20 +561,56 @@ def carved(f, parts):
     out = dict(parts)
     shell = np.stack([v[:, 0], v[:, 2], -v[:, 1]], axis=1)
     normal = np.stack([n[:, 0], n[:, 2], -n[:, 1]], axis=1)
+    rest, was = [], []
     for name in ROCK:
         pv, pn, pt = parts.get(name, (np.zeros((0, 3)), np.zeros((0, 3)), np.zeros((0, 3), int)))
         pt = np.asarray(pt).reshape(-1, 3)
         if len(pt):
             plan = np.stack([pv[:, 0], -pv[:, 2], pv[:, 1]], axis=1)
+            was.append((pv, pn, pt))
             pt = pt[~(vol.read(vol.share, plan) > GONE)[pt].all(axis=1)]
+            rest.append((pv, pn, pt))
         new = {"walls": low, "walls_high": high, "ceiling": high[:0], "dark": lost}[name]
         used, both = np.unique(np.concatenate([pt, new + len(pv)]), return_inverse=True)
         out[name] = (np.concatenate([pv, shell])[used], np.concatenate([pn, normal])[used], both.reshape(-1, 3))
+    for pv, pn, pt in (skirt([(shell, normal, np.concatenate([low, high, lost]))]), skirt(rest, was)):
+        over = pv[pt, 1].mean(axis=1) > top_at(f, pv[pt, 0].mean(axis=1), -pv[pt, 2].mean(axis=1))
+        for name, some in (("walls", pt[~over]), ("walls_high", pt[over])):
+            used, some = np.unique(some, return_inverse=True)
+            out[name] = joined(out[name], (pv[used], pn[used], some.reshape(-1, 3)))
     f.carved_shade = Shade(shell, DARKEST + (1.0 - DARKEST) * shade)
     out["floor"] = joined(out["floor"], more_floor(f, vol))
     cut_top(vol, out)
     say("parts", {k: len(p[2]) for k, p in out.items()})
     return out
+
+
+def open_edges(rows):
+    """(points, normals, the edges one triangle alone uses as (from, to) in its turn, their keys) of [(points, normals, triangles)], welded."""
+    v, n = (np.concatenate([row[k] for row in rows]) for k in (0, 1))
+    at = np.cumsum([0] + [len(row[0]) for row in rows])
+    tri = np.concatenate([row[2] + k for row, k in zip(rows, at, strict=False)])
+    weld = distinct(np.rint(v * 64).astype(np.int64))[2].reshape(-1)
+    e = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]])
+    _key, _first, which, count = distinct(np.sort(weld[e], axis=1))
+    e = e[(count[which.reshape(-1)] == 1) & (weld[e[:, 0]] != weld[e[:, 1]])]
+    return v, n, e, np.sort(np.rint(v[e] * 64).astype(np.int64), axis=1).reshape(-1, 6)
+
+
+def skirt(rows, before=None):
+    """A strip two triangles wide seen from both sides, SKIRT back into the rock from each open edge of a surface that was none `before`:
+    where the carved rock and the plain wall it meets stand a little apart, the eye meets rock between them."""
+    rows = [(v, n, np.asarray(t).reshape(-1, 3)) for v, n, t in rows if len(t)]
+    if not rows:
+        return np.zeros((0, 3)), np.zeros((0, 3)), np.zeros((0, 3), int)
+    v, n, e, key = open_edges(rows)
+    if before is not None and len(e):
+        old = {tuple(k) for k in open_edges([row for row in before if len(row[2])])[3].tolist()}
+        e = e[[tuple(k) not in old for k in key.tolist()]]
+    used, e = np.unique(e, return_inverse=True)
+    e, k = e.reshape(-1, 2), len(used)
+    strip = np.concatenate([np.stack([e[:, 0], e[:, 1], e[:, 1] + k], axis=1), np.stack([e[:, 0], e[:, 1] + k, e[:, 0] + k], axis=1)])
+    return np.concatenate([v[used], v[used] - n[used] * SKIRT]), np.concatenate([n[used], n[used]]), np.concatenate([strip, strip[:, ::-1]])
 
 
 def joined(part, more):

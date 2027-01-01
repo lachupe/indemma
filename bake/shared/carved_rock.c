@@ -279,3 +279,57 @@ int64_t true_distance(int64_t nx, int64_t ny, int64_t nz, float *phi) {
     free(at); free(best);
     return 1;
 }
+
+/* What an eye sees over one square view of n x n rays: 1 where a triangle's back stands more than `behind` before any front, 2 where nothing stands, 0 elsewhere.
+   p: m points in the view's own axes (right, up, ahead); a front runs anticlockwise about (right, down) on the picture. */
+int64_t seen_from(int64_t k, const double *p, const int64_t *tri, int64_t n, double behind, float *front, float *back, uint8_t *out)
+{
+    const double near_by = 1e-3;
+    for (int64_t i = 0; i < n * n; i++) front[i] = back[i] = 0.0f;
+    for (int64_t t = 0; t < k; t++) {
+        double in[3][3], c[4][3];
+        int kept = 0;
+        for (int a = 0; a < 3; a++) for (int b = 0; b < 3; b++) in[a][b] = p[3 * tri[3 * t + a] + b];
+        for (int a = 0; a < 3; a++) {
+            const double *u = in[a], *w = in[(a + 1) % 3];
+            if (u[2] >= near_by) { for (int b = 0; b < 3; b++) c[kept][b] = u[b]; kept++; }
+            if ((u[2] >= near_by) != (w[2] >= near_by)) {
+                double s = (near_by - u[2]) / (w[2] - u[2]);
+                for (int b = 0; b < 3; b++) c[kept][b] = u[b] + (w[b] - u[b]) * s;
+                kept++;
+            }
+        }
+        for (int f = 1; f + 1 < kept; f++) {
+            const double *v[3] = {c[0], c[f], c[f + 1]};
+            double x[3], y[3], q[3];
+            for (int a = 0; a < 3; a++) {
+                q[a] = 1.0 / v[a][2];
+                x[a] = n * 0.5 * (1.0 + v[a][0] * q[a]);
+                y[a] = n * 0.5 * (1.0 - v[a][1] * q[a]);
+            }
+            double area = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0]);
+            if (area == 0.0) continue;
+            float *z = area > 0.0 ? front : back;
+            double lo_x = fmin(x[0], fmin(x[1], x[2])), hi_x = fmax(x[0], fmax(x[1], x[2]));
+            double lo_y = fmin(y[0], fmin(y[1], y[2])), hi_y = fmax(y[0], fmax(y[1], y[2]));
+            if (hi_x < 0 || hi_y < 0 || lo_x > n || lo_y > n) continue;
+            int64_t x0 = (int64_t)fmax(0, floor(lo_x)), x1 = (int64_t)fmin(n - 1, ceil(hi_x));
+            int64_t y0 = (int64_t)fmax(0, floor(lo_y)), y1 = (int64_t)fmin(n - 1, ceil(hi_y));
+            for (int64_t j = y0; j <= y1; j++)
+                for (int64_t i = x0; i <= x1; i++) {
+                    double X = i + 0.5, Y = j + 0.5;
+                    double a = ((x[1] - X) * (y[2] - Y) - (x[2] - X) * (y[1] - Y)) / area;
+                    double b = ((x[2] - X) * (y[0] - Y) - (x[0] - X) * (y[2] - Y)) / area;
+                    if (a < -1e-9 || b < -1e-9 || a + b > 1.0 + 1e-9) continue;
+                    float d = (float)(a * q[0] + b * q[1] + (1.0 - a - b) * q[2]);
+                    if (d > z[j * n + i]) z[j * n + i] = d;
+                }
+        }
+    }
+    int64_t open = 0;
+    for (int64_t i = 0; i < n * n; i++) {
+        out[i] = front[i] == 0.0f && back[i] == 0.0f ? 2 : back[i] > 0.0f && (front[i] == 0.0f || 1.0f / front[i] > 1.0f / back[i] + behind) ? 1 : 0;
+        open += out[i] != 0;
+    }
+    return open;
+}
