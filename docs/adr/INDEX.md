@@ -57,6 +57,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 ## Bake, data and map truth
 
+- [0618 — A floor narrower than its room is drawn by hand and holds every body](0618-a-floor-narrower-than-its-room-is-drawn-by-hand-and-holds-every-body.md) · accepted · bake, caves, movement
 - [0396 — A door needs both faces of a two-way side; the map is corrected where older maps show it](0396-a-door-needs-both-faces-of-a-two-way-side-and-the-map-is-corrected-whe.md) · accepted · doors, map, bake
 - [0471 — What wins between Pandora, the room readings and the hand's edits](0471-what-wins-between-pandora-the-room-readings-and-the-hand-s-edits.md) · accepted · readings, layout, pandora, heights, overlays, tests
 - [0010 — Edits are reversible overlay entries with provenance; later layers win field by field](0010-edits-are-overlay-entries.md) · accepted · overlays, map-edits, architecture
@@ -361,14 +362,14 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498, 0538, 0563, 0585, 0589, 0590
 - **assets**: 0208, 0254, 0274, 0457, 0485, 0489, 0540
 - **audio**: 0213, 0272, 0274, 0276, 0380
-- **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529, 0531, 0543, 0550, 0551, 0553, 0555, 0568, 0596, 0610, 0614, 0617
+- **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529, 0531, 0543, 0550, 0551, 0553, 0555, 0568, 0596, 0610, 0614, 0617, 0618
 - **blue-mountains**: 0087, 0479, 0490
 - **bridges**: 0332, 0506, 0557, 0610, 0617
 - **bugs**: 0019
 - **caches**: 0289, 0291
 - **camera**: 0069, 0092, 0113, 0114, 0311, 0373, 0376, 0377, 0381, 0594, 0602
 - **canyons**: 0168, 0451, 0499
-- **caves**: 0083, 0091, 0095, 0106, 0136, 0150, 0456, 0479, 0490, 0492, 0494, 0506, 0558, 0559, 0583, 0585, 0589, 0590, 0610, 0617
+- **caves**: 0083, 0091, 0095, 0106, 0136, 0150, 0456, 0479, 0490, 0492, 0494, 0506, 0558, 0559, 0583, 0585, 0589, 0590, 0610, 0617, 0618
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385, 0386, 0502, 0505, 0530, 0548
@@ -442,7 +443,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **mmapper**: 0120, 0255, 0265, 0470, 0473, 0520
 - **models**: 0062, 0085, 0090, 0092, 0093, 0128, 0129, 0133, 0134, 0146, 0151, 0161, 0208, 0215, 0216, 0231, 0254, 0259, 0330, 0332, 0425, 0432, 0440, 0457, 0484, 0485, 0487, 0496, 0540, 0560, 0573, 0587
 - **mountains**: 0499
-- **movement**: 0567
+- **movement**: 0567, 0618
 - **naming**: 0192
 - **native**: 0361, 0470, 0474
 - **network**: 0223
