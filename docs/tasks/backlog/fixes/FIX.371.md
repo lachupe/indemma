@@ -156,3 +156,7 @@ The user, 1 Jan 2027, asked to choose between a path cut back and forth into the
 ## Note 2027-01-01
 
 1 Jan: built, fix/long-climbs-0101 @ 5597ce66dd, for the next bake (wakes step 5 and what reads it, 6w, 8s). 97 climbs taller than a ladder: paths in lanes 69 to 83, ladders 28 to 14 (11 of them ladders by their words). 8551 to 8563 gets seven lanes; floors and walks unchanged. The path is a rock shelf 0.75 in front of the face, not a notch in it. Review 417 running; Godot, bake and pictures owed.
+
+## Note 2027-01-01
+
+Review 417 (5597ce66dd): LAND for the next bake. A notch is not feasible: the land holds one height per point, and ADR 0523 took the old notch away. To look at after the bake: 7032|7045 and 8687|8699, lanes 1.8 apart, the body may brush rock. Smokes owed: ledge_points, zigzag_ledge, ledge_rock, path_climbs, ways_ends, found_fresh, found_equivalence. A test for STEP_SMOOTH_REACH is missing.
