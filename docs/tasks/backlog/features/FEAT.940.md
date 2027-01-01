@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Slot panel redesign"
 verification: {"test": "slot_panel_redesign_smoke, action_bar_smoke, client_settings_smoke, slot_bindings_smoke, slot_switch_smoke, test_hud_style_contract"}
 topic_plan: "self"
 fast_check: "slot_panel_redesign_smoke, action_bar_smoke, client_settings_smoke"
 deep_check: "quick_gate --landing"
+implementers: ["Slot panel redesign"]
+stage: "in-progress"
+branch: "feat/slot-panel-redesign"
+worktree: "mume3d-slot-redesign"
+assignment: {"session": "Slot panel redesign", "name": "Slot panel redesign", "machine": "archalpha", "worktree": "mume3d-slot-redesign", "branch": "feat/slot-panel-redesign", "started": "2027-01-01T14:19:59Z"}
 ---
 
 # FEAT.940 — Slot panel redesign: anchored slot popover, HUD drag-and-drop, and WYSIWYG Slots & Quick workbench
