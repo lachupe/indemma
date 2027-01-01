@@ -61,6 +61,13 @@ def drawn_pieces(reader):
     return plain, found
 
 
+def drawn_piece(name, data):
+    drawn = land_drawn.unpack(data)
+    if drawn.sheer is None:
+        raise ValueError("land place: %s is drawn without its sheer ground" % name)
+    return drawn
+
+
 def meeting(key, corner, size):
     left, top = corner_of(key)
     x0, y0 = max(corner[0] - left, 0), max(corner[1] - top, 0)
@@ -436,12 +443,10 @@ def grown(wanted, reach):
 
 
 def cliff_near(sheer):
-    return np.ones(sheer.shape, bool) if sheer is None else grown(sheer > 0, CLIFF_SPREAD)
+    return grown(sheer > 0, CLIFF_SPREAD)
 
 
 def flat_cliff(cliff, sheer):
-    if sheer is None:
-        return cliff
     out = cliff.copy()
     out[~cliff_near(sheer)] = CLIFF_FLAT
     return out
@@ -696,7 +701,7 @@ def minis_of(reader, layout):
     for held in sorted(land_shown.footprints(layout), key=lambda held: held.space):
         if held.space in drawn:
             out.append(Mini(held.space, tuple(float(v) for v in held.rect), held.terrain, tuple(int(v) for v in boxes[held.space]["corner"]),
-                            land_drawn.unpack(drawn[held.space])))
+                            drawn_piece(held.space, drawn[held.space])))
     return out
 
 
@@ -762,7 +767,7 @@ def inputs_of(store, layout, pieces, say=print, secret=True, founds=None):
     digests = {key: hashlib.sha256(data).hexdigest() for key, data in pieces.items()}
     digests.update({pair: digest_of((patch.points, patch.rank)) for pair, (patch, _said) in walks.items()})
     digests.update({mini.space: hashlib.sha256(reader.get_bytes(land_drawn.MINI, mini.space)).hexdigest() for mini in minis})
-    summaries = [piece_runner.compute(STEP, keys, lambda key, what=what: summary(key, land_drawn.unpack(pieces[key]), minis, what, found_of(key, founds))) for what in (GROUNDS, SPOTS)]
+    summaries = [piece_runner.compute(STEP, keys, lambda key, what=what: summary(key, drawn_piece(tile_name(key), pieces[key]), minis, what, found_of(key, founds))) for what in (GROUNDS, SPOTS)]
     held = tuple(palettes(part) for part in summaries)
     say("  land place: %d tiles, %d secret pairs, %d miniatures; the weight left out of the materials %s, of the spot kinds %s; %d crop fields of a tile without rows" % (
         len(keys), len(pairs), len(minis), said_left(summaries[0], land_drawn.CROP_IDS), said_left(summaries[1]), fields_without_rows(summaries[0], held[0])))
@@ -771,7 +776,7 @@ def inputs_of(store, layout, pieces, say=print, secret=True, founds=None):
 
 def trial_file(store, layout, pieces, say=print, secret=True, founds=None):
     made = inputs_of(store, layout, pieces, say, secret, founds)
-    tiles = [built(key, land_drawn.unpack(pieces[key]), neighbours(made.held, key), *made.points.cut(key), made.homes.at(key), made.homes.blank(key), made.pairs, made.minis,
+    tiles = [built(key, drawn_piece(tile_name(key), pieces[key]), neighbours(made.held, key), *made.points.cut(key), made.homes.at(key), made.homes.blank(key), made.pairs, made.minis,
                    land_shown.miniature_share, codec=lpf.TONE_CODEC, found=found_of(key, made.founds), mouths=made.mouths) for key in made.keys]
     return lpf.split(tiles, words_of(tiles, made.exits, made.minis), lpf.TONE_CODEC)
 
@@ -791,7 +796,7 @@ def step(store, layout, say=print):
         todo = [key for key in keys if names[key] in dirty]
 
         def solve(key):
-            tile = built(key, land_drawn.unpack(pieces[key]), neighbours(held, key), *points.cut(key), homes.at(key), homes.blank(key), pairs, minis, land_shown.miniature_share, codec=lpf.TONE_CODEC, found=found_of(key, founds), mouths=mouths)
+            tile = built(key, drawn_piece(tile_name(key), pieces[key]), neighbours(held, key), *points.cut(key), homes.at(key), homes.blank(key), pairs, minis, land_shown.miniature_share, codec=lpf.TONE_CODEC, found=found_of(key, founds), mouths=mouths)
             return pack_tile(lpf.TONE_CODEC, tile)
 
         def take(key, data):
