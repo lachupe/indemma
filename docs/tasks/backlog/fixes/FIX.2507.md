@@ -10,6 +10,7 @@ verification: {"test": "side_rock_faces_smoke: no inward face"}
 topic_plan: "self"
 fast_check: "side_rock_faces_smoke"
 deep_check: "landing gate"
+track: "Bugfixing"
 ---
 
 # FIX.2507 — side_rock_faces_smoke red in one worktree: 8 faces of the angular rock have normals pointing inward
