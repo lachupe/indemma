@@ -54,6 +54,8 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 		"kit", "timber_gate", "iron_gate", "portcullis":
 			return hang_model(view, leaf.get("model", {}) as Dictionary if leaf.get("model") is Dictionary else {}, holder, turn, secret, size,
 				kind, material, seat_depth(leaf))
+		"slab" when not TypedRead.dict(leaf, "finish").is_empty():
+			hang_finished_slab(view, holder, turn, TypedRead.dict(leaf, "finish"), size)
 		"slab":
 			# The wall it is cut from: the row's leaf.slab (its face's kit and family), else the side's own.
 			var wall: Dictionary = leaf.get("slab", {}) as Dictionary if leaf.get("slab") is Dictionary else {}
@@ -414,6 +416,40 @@ static func hang_slab_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D,
 	leaf.half = half
 	hang_slab(view, leaf, turn, far)
 	return leaf
+
+static func hang_finished_slab(view: MapRoomView, holder: Node3D, turn: Transform3D, finish: Dictionary, size: Vector2) -> Slab:
+	var leaf := Slab.new()
+	leaf.name = PIECE
+	var made := HouseKitParts.point(finish, "size")
+	var tall: float = size.y - 0.03
+	leaf.half = size.x * 0.5 - 0.03
+	leaf.near = made.z * 0.5
+	leaf.far = leaf.near
+	leaf.rest = Transform3D(Basis.from_scale(Vector3(2.0 * leaf.half / made.x, tall / made.y, 1.0)), Vector3(0.0, tall * 0.5, 0.0))
+	leaf.set_meta("made", "door")
+	for part: Array in HouseKitCrown.slab_parts(finish):
+		var mesh := part[0] as Mesh
+		var kind := str(part[1])
+		var colour := str(part[2])
+		var material := HouseScans.material_for(kind, colour)
+		if kind == TypedRead.text(finish, "material") and colour == TypedRead.text(finish, "colour"):
+			wear(leaf, mesh, material)
+			continue
+		var front := MeshInstance3D.new()
+		wear(front, mesh, material)
+		leaf.add_child(front)
+		var back := MeshInstance3D.new()
+		wear(back, ModelMeshes.mirrored(mesh), material)
+		back.rotation.y = PI
+		leaf.add_child(back)
+	holder.add_child(leaf)
+	hang_slab(view, leaf, turn, leaf.far)
+	return leaf
+
+static func wear(piece: MeshInstance3D, mesh: Mesh, material: Material) -> void:
+	piece.mesh = mesh
+	piece.material_override = material
+	piece.set_meta("opaque_material", material)
 
 ## How far a slab of the wall turns: a quarter, standing out of the jamb square to the wall.
 const SLAB_SWING: float = PI / 2.0

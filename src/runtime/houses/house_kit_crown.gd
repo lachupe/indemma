@@ -1809,6 +1809,27 @@ static func _mount_fittings(pour: Pour, piece: Dictionary, size: Vector3, hinge_
 	return keys
 
 
+static func slab_finish(row: Dictionary) -> Dictionary:
+	var space_id := WayObject.model_space(row)
+	var plan := {} if space_id.is_empty() else portal_plan(space_id, TypedRead.text(row, "key"))
+	if TypedRead.text(plan, "leaf_kind") != "slab":
+		return {}
+	var faces := TypedRead.dict(row, "faces")
+	for each: Variant in TypedRead.arr(plan, "placements"):
+		var piece := TypedRead.dict_of(each)
+		if TypedRead.text(piece, "part") != "door_leaf" or TypedRead.text(piece, "file").is_empty():
+			continue
+		for key: String in faces:
+			var face := TypedRead.dict(faces, key)
+			if TypedRead.arr(piece, "way") == [TypedRead.text(face, "room"), TypedRead.text(face, "dir")]:
+				return piece
+	return {}
+
+
+static func slab_parts(finish: Dictionary) -> Array[Array]:
+	return _leaf_meshes({}, finish, _as_vec3(finish.get("size")), true, Transform3D.IDENTITY)
+
+
 static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, catalogue: MapCatalogue) -> bool:
 	if not src.has("way") or row.get("key") != src["way"] or WayObject.model_space(row) != space_id or not WayRecords.shuts(row):
 		return false

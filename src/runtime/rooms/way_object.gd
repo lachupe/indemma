@@ -1844,6 +1844,8 @@ func leaf_node(found: bool = false) -> Node3D:
 		var model := HouseKitCrown.gate_model(str(row.get("key", "")))
 		if not model.is_empty():
 			leaf["model"] = model
+	if kind == "slab" and not secret_way():
+		leaf["finish"] = HouseKitCrown.slab_finish(row)
 	var node := Node3D.new()
 	node.name = LEAF_NODE
 	node.set_meta(LEAF_KIND, kind)
