@@ -1,7 +1,7 @@
 ---
 id: "FIX.2308"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,12 +12,11 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "python3 tools/godot_slot.sh tests/way_land_smoke.gd"
 deep_check: "captures by the ticket's script after the bake"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "ac0fd947d9b6 2027-01-01"
 landed_work: "e86bed2c3f62"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "0c54885bb3", "verdict": "land", "source": "<storage>/topics/bugfixing-1230/review-354.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "ac0fd947d9b6 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 0c54885bb3); a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Captures at 100528 and two more caves, before and after: from inside looking out, from the mouth and from the raised camera, the land outside the way out has no square or straight outline and resembles the land there"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "closing reviewer", "model": "opus", "day": "2027-01-01", "sha": "b23d4ebf76", "verdict": "land", "check": ["way_land_smoke"], "source": "<storage>/topics/bugfixing-1230/REVIEW-closing-0101.md", "landed": "ac0fd947d9b6 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2027-01-01"
 ---
 
 # FIX.2308 — A cave's way out opens on flat plain squares, not on the real land round its mouth
@@ -102,3 +101,14 @@ The user, 31 Dec, asked: 'Should I build that trial, with the real land outside 
 - verdict: land
 - source: <storage>/topics/bugfixing-1230/review-354.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2027-01-01 · b23d4ebf76 · closing reviewer
+
+- reviewer: closing reviewer
+- model: opus
+- day: 2027-01-01
+- sha: b23d4ebf76
+- verdict: land
+- check: way_land_smoke
+- source: <storage>/topics/bugfixing-1230/REVIEW-closing-0101.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
