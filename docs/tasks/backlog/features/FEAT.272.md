@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "vertical-0101"
+implementers: ["01a2cf17-7478-7b72-a844-a31a55044b70", "vertical-0101"]
+stage: "in-progress"
+branch: "feat/vertical-pair-0101"
+worktree: "mume3d-vertical-pair"
+assignment: {"session": "vertical-0101", "name": "vertical-0101", "machine": "archalpha", "worktree": "mume3d-vertical-pair", "branch": "feat/vertical-pair-0101", "started": "2027-01-01T14:57:36Z"}
 ---
 
 # FEAT.272 — Ways up and down drawn as real things from the room's words (hole, hatch, ladder, cut steps, tree, well), never a flat decal
