@@ -643,8 +643,8 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **The hand's floors**: a room in `open_floors` of `play_zones_hand.json` gets that row's outline and `"open": true` in place of a
   measured one, indoor rooms too (`bake/open_floors.py`, FEAT.924). The outline is the line a body's centre may reach. `body` is the
   radius in map units it was drawn for, at least 0.6, the largest the game stands there. The step stops, with each row, room and
-  reason, when such a room has a play zone or a bridge deck, when its stand point (the row's, else the hand's player spot, else the
-  middle) is off the floor, or when the openings of two open floors joined by an exit do not meet in map units. What a row says alone
+  reason, when such a room has a play zone or a bridge deck, when its stand point (the hand's player spot, else the middle; a row
+  names none) is off the floor, or when the openings of two open floors joined by an exit do not meet in map units. What a row says alone
   (unknown keys, an outline that crosses itself, has no area or leaves the room) is refused before the bake too (`tools/input_guards.py`).
 - **When**: after 8, which decides where each room is drawn and how large; the land's heights are final since 5. It reads
   pieces alone, so it can run again without the land.

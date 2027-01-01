@@ -335,10 +335,8 @@ def open_records(reader, out, say):
         centre, size = drawn_room(laid, reader, rid, reader.get("room.pm", key))
         sides = {(side, str(target)) for known in ("found", "hidden") for side, way in enumerate(facts["sides"].get(known, []))
                  for target in way.get("targets") or ()}
-        rooms.append(open_floors.OpenRoom(rid, row["row"], row["zone"], row["stand"] or stand_of(placed_of(reader, key)), laid.frame_of(rid),
+        rooms.append(open_floors.OpenRoom(rid, row["row"], row["zone"], stand_of(placed_of(reader, key)), laid.frame_of(rid),
                                           centre, size, sides, facts["bridge"]))
-        if row["stand"]:
-            say("  open floor %s: room %s: its stand point is checked only; the figure keeps the hand's player spot, else the middle" % (row["row"], name))
     with open(os.path.join(out, play_zones.FILE), encoding="utf-8") as handle:
         open_floors.check(rooms, set(json.load(handle)["rooms"]))
     say("  open floors: %d rooms from the hand" % len(rooms))

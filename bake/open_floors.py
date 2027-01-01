@@ -1,11 +1,11 @@
 """The open floors the hand states (FEAT.924): the outline a body's centre may reach in a room whose floor is narrower than the room.
 
 The rows are data/overlays/play_zones_hand.json `open_floors` (read through bake/inputs/hand_layers.py), one per place:
-    {"id", "place", "body", "rooms": {portable key: {"zone": {"polygon": [[x, z], ...]}, "stand": [x, z]?, "note"?}}, "reason", "author", "made"}
+    {"id", "place", "body", "rooms": {portable key: {"zone": {"polygon": [[x, z], ...]}, "note"?}}, "reason", "author", "made"}
 `zone` is in the room's own units as bake/play_zones.py's: x east, z south of the middle, 16 across the drawn room on each axis whatever
 its size, so clearance is judged in map units. It is the line a body's centre reaches, not the edge of the stone; `body` is the radius in
-map units it was drawn for. Step 8p (bake/people_floor.py) writes {"zone", "open": true} to people_floors.json. `stand` is checked only:
-the record has no stand point, the game takes the hand's player spot, else the middle, moved to the nearest floor.
+map units it was drawn for. Step 8p (bake/people_floor.py) writes {"zone", "open": true} to people_floors.json. A row names no stand
+point, because that record has none: the game takes the hand's player spot, else the middle, and that point must lie on the floor.
 
 hand_records() checks what a row says alone (the preflight runs it: tools/input_guards.py), check() what it says against the placed rooms.
 Either stops the bake with the row, the room and the reason. An exit between two open floors passes where the edges the game takes as
@@ -31,7 +31,7 @@ TOUCH = 1e-6
 ROOM_ACROSS = 2 * HALF
 SIDES = ("west", "north", "east", "south")
 ROW_KEYS = ("id", "place", "body", "rooms", "reason", "author", "made")
-ROOM_KEYS = ("zone", "stand", "note")
+ROOM_KEYS = ("zone", "note")
 ZONE_KEYS = ("polygon",)
 
 OpenRoom = collections.namedtuple("OpenRoom", "id row zone stand frame centre size sides bridge")
@@ -70,7 +70,7 @@ def _zone(own):
 
 
 def hand_records(rows):
-    """{portable room key: {"row", "zone", "stand": point or None}} of the hand's `open_floors`; a row that cannot stand stops the bake."""
+    """{portable room key: {"row", "zone"}} of the hand's `open_floors`; a row that cannot stand stops the bake."""
     out = {}
     for row in rows:
         ident = row["id"]
@@ -90,19 +90,12 @@ def hand_records(rows):
             refuse_unknown(where, own, ROOM_KEYS)
             refuse_unknown(where + ": zone", own.get("zone") or {}, ZONE_KEYS)
             zone, why = _zone(own)
-            stand = own.get("stand")
-            if not why and stand is not None:
-                why = "the stand point is not [x, z] numbers" if not _point(stand) else stand_fault(zone, stand)
             if why:
                 _refuse(ident, "room %s: %s" % (room, why))
             if room in out:
                 _refuse(ident, "room %s is in row %s too" % (room, out[room]["row"]))
-            out[room] = {"row": ident, "zone": zone, "stand": None if stand is None else tuple(stand)}
+            out[room] = {"row": ident, "zone": zone}
     return out
-
-
-def stand_fault(zone, stand):
-    return "" if inside(zone, stand) else "the stand point [%g, %g] is outside the zone" % tuple(stand)
 
 
 def openings(zone, side):
@@ -167,9 +160,8 @@ def faults(rooms, zoned):
             out.append(where + "it has a play zone too, which would win over the floor in the game")
         if room.bridge:
             out.append(where + "a bridge or a deck stands in it, which would win over the floor in the game")
-        why = stand_fault(room.zone, room.stand)
-        if why:
-            out.append(where + why)
+        if not inside(room.zone, room.stand):
+            out.append(where + "the stand point [%g, %g] (the hand's player spot, else the middle) is outside the zone" % tuple(room.stand))
     for a, side, b in joins(rooms):
         why = join_fault(a, side, b)
         if why:

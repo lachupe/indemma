@@ -44,10 +44,9 @@ class RowTest(unittest.TestCase):
 
     def test_a_good_row_gives_its_outline_in_one_winding(self):
         for polygon in (strip(), strip()[::-1]):
-            record = open_floors.hand_records([zoned(polygon, stand=[1.0, 0.5], note="why")])["mm:1"]
+            record = open_floors.hand_records([zoned(polygon, note="why")])["mm:1"]
             self.assertGreater(play_zones.area2(record["zone"]), 0)
             self.assertEqual(sorted(record["zone"]), sorted(map(tuple, strip())))
-            self.assertEqual(record["stand"], (1.0, 0.5))
 
     def test_no_rows_give_no_records(self):
         self.assertEqual(open_floors.hand_records([]), {})
@@ -55,6 +54,7 @@ class RowTest(unittest.TestCase):
     def test_an_unknown_key_is_refused_at_every_level(self):
         self.refused(row(scale=0.5), "'scale'")
         self.refused(zoned(strip(), dressing="none"), "mm:1", "'dressing'")
+        self.refused(zoned(strip(), stand=[0.0, 0.0]), "mm:1", "'stand'")
         self.refused(row({"mm:1": {"zone": {"polygon": strip(), "turn": 30}}}), "mm:1", "'turn'")
         self.refused(row({"mm:1": {"zone": {"rect": {"at": [0, 0], "size": [4, 4]}}}}), "mm:1", "'rect'")
 
@@ -76,10 +76,6 @@ class RowTest(unittest.TestCase):
         for why, polygon in bad.items():
             with self.subTest(why=why):
                 self.refused(zoned(polygon), "mm:1", why)
-
-    def test_a_stand_point_outside_the_zone_is_refused(self):
-        self.refused(zoned(strip(), stand=[0.0, 5.0]), "mm:1", "stand point", "outside")
-        self.refused(zoned(strip(), stand=[0.0]), "mm:1", "stand point")
 
     def test_a_room_in_two_rows_is_refused(self):
         self.refused([row(), row(id="OF.test2")], "mm:1", "is in row OF.test too")
@@ -214,12 +210,15 @@ class StepTest(unittest.TestCase):
             with self.subTest(why=why), self.assertRaisesRegex(hand_layers.HandLayerError, why):
                 self.written([self.row(rid)], play=play)
 
-    def test_the_hands_player_spot_is_the_stand_point_unless_the_row_names_one(self):
+    def test_the_hands_player_spot_else_the_middle_must_lie_on_the_floor(self):
         entry = (people_floor.input_view.LAYOUT_ROOM + str(self.TINY.FIELD), {"place": {"spot:player": {"at": [0.0, 6.0]}}})
-        with self.assertRaisesRegex(hand_layers.HandLayerError, "stand point"):
-            self.written([self.row(self.TINY.FIELD)], entry=entry)
-        said = self.written([self.row(self.TINY.FIELD, stand=[1.0, 0.0])], entry=entry)[1]
-        self.assertTrue(any("checked only" in line for line in said))
+        middle, beside = self.row(self.TINY.FIELD), self.row(self.TINY.FIELD, zone={"polygon": strip(-7, -5)})
+        for given, spot in ((middle, entry), (beside, None)):
+            with self.subTest(spot=spot), self.assertRaisesRegex(hand_layers.HandLayerError, "stand point"):
+                self.written([given], entry=spot)
+        for given, spot in ((middle, None), (beside, entry)):
+            with self.subTest(spot=spot):
+                self.assertTrue(self.rooms([given], entry=spot)[str(self.TINY.FIELD)]["open"])
 
 
 class LayoutContract(unittest.TestCase):
