@@ -10,12 +10,13 @@ verification: {"measurement": "the next full bake: step 8f against 262.9 s of ba
 topic_plan: "self"
 fast_check: "tests of cover_field and far_levels"
 deep_check: "next normal bake (no trial, the user)"
-stage: "in-progress"
-branch: "perf/249-far-inputs-0101"
-worktree: "mume3d-far-inputs"
-assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/249-far-inputs-0101", "started": "2027-01-01T00:21:44Z"}
-implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
 review: {"reviewer": "fresh reviewer, 1 January", "model": "Claude Opus", "day": "2027-01-01", "sha": "efd2b4e33417", "verdict": "land", "check": ["test_cover_field.py", "test_land_drawn.py"], "remaining": "The speed is measured in the next full bake. Before landing: scripts_compile_smoke green (the landing gate); wakes 7c, 8f and 8n once", "source": "<storage>/topics/far-view-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
+stage: "handed-over"
+branch: "perf/249-far-inputs-0101@ec70bb82df"
+worktree: "mume3d-far-inputs"
+stage_note: "Together with BAKE.248/249 on one branch, gate passed on ec70bb82df. Needs a bake (5, 5h, 7, 7c, 7p, 7s, 8f, 8n), only one that is run anyway."
+assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/249-far-inputs-0101@ec70bb82df", "started": "2027-01-01T04:48:27Z"}
 ---
 
 # BAKE.249 — Far view (8f): no work for points without cover, pictures held whole, miniatures compared in their own box
