@@ -183,8 +183,8 @@ const CLIMB_BROADEST: float = 1.15
 const CLIMB_NARROWEST: float = 0.5
 ## The kind's ground of the piece lining a way down.
 const SHAFT_GROUND: String = "shaft"
-## The shares of the climb's width tried.
-const CLIMB_SHARES: Array[float] = [1.0, 0.85]
+## The shares of the climb's width a piece's footprint is tried at, widest first; its height stays the climb's.
+const CLIMB_SHARES: Array[float] = [1.0, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7]
 ## The quarter turns from the way's facing a climbed piece is tried at, in order.
 const CLIMB_QUARTERS: Array[int] = [0, 1, -1]
 ## How near the rock a piece's `back` points must be, in units.
@@ -219,18 +219,34 @@ static func climbed_model(view: MapRoomView, kind: String, direction: String, ma
 	return piece if direction == "down" or climb_choice(view, view.catalogue_of(), piece, direction, anchor).x > 0.0 else ""
 
 ## How the piece climbed up to this way is laid: x its width, y the quarter turns from the way's own facing; x 0 where it lies
-## nowhere. The width follows the climb, its own facing is tried first and each facing at both shares of that width.
+## nowhere. The width follows the climb and is narrowed only as far as it must be: each share of it is tried at the way's own facing
+## first, then at a quarter turn either side.
 static func climb_choice(view: MapRoomView, catalogue: MapCatalogue, piece: String, direction: String, anchor: Dictionary) -> Vector2:
 	if piece.is_empty() or NatureMeshes.mesh(piece) == null:
 		return Vector2.ZERO
 	var high: float = WayShape.reach_of(anchor, direction) / NatureKit.height_of(piece)
 	var broad: float = clampf(high, CLIMB_NARROWEST, CLIMB_BROADEST)
-	for quarter: int in CLIMB_QUARTERS:
-		for share: float in CLIMB_SHARES:
-			var seat: Transform3D = climb_place(piece, direction, anchor, broad * share, high, quarter)
-			if climb_lies_free(view, catalogue, piece, direction, anchor, seat):
-				return Vector2(broad * share, quarter)
+	for share: float in CLIMB_SHARES:
+		var tried: float = broad * share
+		if tried < CLIMB_NARROWEST:
+			break
+		for quarter: int in CLIMB_QUARTERS:
+			var seat: Transform3D = climb_place(piece, direction, anchor, tried, high, quarter)
+			if climb_under_opening(piece, anchor, seat, tried, high, quarter) and climb_lies_free(view, catalogue, piece, direction, anchor, seat):
+				return Vector2(tried, quarter)
 	return Vector2.ZERO
+
+## Whether a piece placed at `seat` has been moved from where climb_turned() puts it by at most half the way's opening, across and
+## along it.
+static func climb_under_opening(piece: String, anchor: Dictionary, seat: Transform3D, broad: float, high: float, quarter: int) -> bool:
+	var size: Vector2 = WayShape.size_of(anchor)
+	var moved: Vector3 = seat.origin - climb_turned(piece, size, broad, high, quarter).origin
+	return absf(moved.x) <= size.x * 0.5 and absf(moved.z) <= size.y * 0.5
+
+## climb_seat() turned `quarter` quarter turns about the way frame's origin.
+static func climb_turned(piece: String, size: Vector2, broad: float, high: float, quarter: int) -> Transform3D:
+	var way: Dictionary = TypedRead.dict(NatureKit.entry_of(piece), "way")
+	return Transform3D(Basis(Vector3.UP, -PI * 0.5 * quarter), Vector3.ZERO) * climb_seat(way, size, broad, high)
 
 ## Whether the piece seated so has the room's rock behind it and lies over no standing place, other way or open side.
 static func climb_lies_free(view: MapRoomView, catalogue: MapCatalogue, piece: String, direction: String, anchor: Dictionary,
@@ -257,11 +273,10 @@ static func climb_lies_free(view: MapRoomView, catalogue: MapCatalogue, piece: S
 			return false
 	return true
 
-## The piece's transform in its way's frame: climb_seat() turned `quarter` quarter turns about the way frame's origin, then moved as far as it
-## takes for the whole model to be inside the room's own box.
+## The piece's transform in its way's frame: climb_turned(), then moved as far as it takes for the whole model to be inside the
+## room's own box.
 static func climb_place(piece: String, direction: String, anchor: Dictionary, broad: float, high: float, quarter: int) -> Transform3D:
-	var way: Dictionary = TypedRead.dict(NatureKit.entry_of(piece), "way")
-	var seat: Transform3D = Transform3D(Basis(Vector3.UP, -PI * 0.5 * quarter), Vector3.ZERO) * climb_seat(way, WayShape.size_of(anchor), broad, high)
+	var seat: Transform3D = climb_turned(piece, WayShape.size_of(anchor), broad, high, quarter)
 	var into: Transform3D = WayShape.frame(direction, anchor)
 	var box: AABB = (into * seat) * NatureMeshes.mesh(piece).get_aabb()
 	var half: float = Grid.SIZE * 0.5

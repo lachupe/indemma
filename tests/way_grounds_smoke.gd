@@ -5,6 +5,9 @@ extends "res://tests/test_support.gd"
 const PILE_ROOM: String = "119134"
 const TOP_ROOM: String = "22650"
 const FOOT_ROOM: String = "9108"
+const PAST_ROOM: String = "109448"
+const SLIM_ROOM: String = "17784"
+const FACE_PIECE: String = "way_rock_face_holds"
 const PIECES: Array[String] = ["way_rubble_climb", "way_rock_face_holds", "way_rock_shaft", "rock_tor_flat_top"]
 
 var failed: bool = false
@@ -69,6 +72,8 @@ func check_rooms(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var skin: ShaderMaterial = (drawn[0] as MeshInstance3D).material_override as ShaderMaterial if not drawn.is_empty() else null
 	climbed.free()
 	check_in_window(catalogue, overlay, skin)
+	check_past_opening(catalogue, overlay)
+	check_slimmed(catalogue, overlay)
 	var foot: MapRoomView = built_view(catalogue, overlay, FOOT_ROOM)
 	var top: MapRoomView = built_view(catalogue, overlay, TOP_ROOM)
 	var drop: float = catalogue.layout.ground.stand_height(TOP_ROOM) - catalogue.layout.ground.stand_height(FOOT_ROOM)
@@ -125,6 +130,33 @@ func check_floor_under(view: MapRoomView) -> void:
 		if key.begins_with("spot:") or key.begins_with("slot:"):
 			var at: Array = (view.anchors[key] as Dictionary)["at"]
 			check(lane.is_empty() or not lane[-1].has_point(Vector2(float(at[0]), -float(at[1]))), "%s is not under the heap (%s)" % [key, at])
+
+## A face that finds rock and free floor only when pushed past half its opening is not laid: the way keeps its rope.
+func check_past_opening(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var view: MapRoomView = built_view(catalogue, overlay, PAST_ROOM)
+	var anchor: Dictionary = view.anchors["exit:up"]
+	var high: float = WayShape.reach_of(anchor, "up") / NatureKit.height_of(FACE_PIECE)
+	var broad: float = clampf(high, RoomWaysBuilder.CLIMB_NARROWEST, RoomWaysBuilder.CLIMB_BROADEST)
+	var seat: Transform3D = RoomWaysBuilder.climb_place(FACE_PIECE, "up", anchor, broad, high, 0)
+	check(RoomWaysBuilder.climb_lies_free(view, catalogue, FACE_PIECE, "up", anchor, seat), "pushed into its box the face would lie free")
+	check(not RoomWaysBuilder.climb_under_opening(FACE_PIECE, anchor, seat, broad, high, 0), "but that is past half its opening")
+	check_eq(RoomWaysBuilder.climb_choice(view, catalogue, FACE_PIECE, "up", anchor).x, 0.0, "so the way keeps its rope")
+	view.free()
+
+## A face that would be pushed too far at its full width fits slimmer, at the same height.
+func check_slimmed(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var view: MapRoomView = built_view(catalogue, overlay, SLIM_ROOM)
+	var anchor: Dictionary = view.anchors["exit:up"]
+	var high: float = WayShape.reach_of(anchor, "up") / NatureKit.height_of(FACE_PIECE)
+	var broad: float = clampf(high, RoomWaysBuilder.CLIMB_NARROWEST, RoomWaysBuilder.CLIMB_BROADEST)
+	var chosen: Vector2 = RoomWaysBuilder.climb_choice(view, catalogue, FACE_PIECE, "up", anchor)
+	check(chosen.x >= broad * RoomWaysBuilder.CLIMB_SHARES[-1] - 0.001 and chosen.x < broad - 0.001,
+		"the face is slimmed, not given up (%.3f of %.3f)" % [chosen.x, broad])
+	if chosen.x > 0.0:
+		var seat: Transform3D = RoomWaysBuilder.climb_place(FACE_PIECE, "up", anchor, chosen.x, high, int(chosen.y))
+		check(RoomWaysBuilder.climb_under_opening(FACE_PIECE, anchor, seat, chosen.x, high, int(chosen.y)), "and stays under its opening")
+		check(is_equal_approx(seat.basis.y.length(), high), "as high as the climb")
+	view.free()
 
 ## A piece asked after the looks' job was ordered has no look in it and stays waiting for the next.
 func check_late_look(catalogue: MapCatalogue) -> void:
