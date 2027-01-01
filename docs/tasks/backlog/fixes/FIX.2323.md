@@ -1,22 +1,21 @@
 ---
 id: "FIX.2323"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "UX & UI track"
 verification: {"scenario": "transcript_key_smoke with the driver's key"}
 topic_plan: "self"
 fast_check: "transcript_key_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2323-ctrl-l-1229"
-worktree: "mume3d-bf-2323"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2323", "branch": "fix/2323-ctrl-l-1229", "started": "2026-12-29T22:59:58Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "df6c779f766a", "verdict": "land", "check": ["transcript_key_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-173.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "579cbd374d52 2027-01-02"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "df6c779f766a", "verdict": "land", "check": ["transcript_key_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-173.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "579cbd374d52 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged df6c779f766a, the work is 579cbd374d52) \u00b7 planned: scenario \u00b7 transcript_key_smoke with the driver's key"
 ---
 
 # FIX.2323 — Ctrl+L focused the command line instead of opening Transcript in laptop live run

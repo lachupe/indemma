@@ -1,21 +1,20 @@
 ---
 id: "FIX.2207"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Hardening"
 verification: {"scenario": "warm_held_smoke finds every shader kind in the list"}
 topic_plan: "self"
 fast_check: "warm_held_smoke"
 deep_check: "landing gate and pictures"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/2207-warm-list-1228"
-worktree: "mume3d-bf-1784"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/2207-warm-list-1228", "started": "2026-12-28T18:31:23Z"}
+landed: "579cbd374d52 2027-01-02"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 warm_held_smoke finds every shader kind in the list"
 ---
 
 # FIX.2207 — The rock of a cave gate is missing from the list of shaders prepared at the start (one short hitch)
