@@ -10,6 +10,7 @@ verification: {"test": "test_cave_shell_corners.py: no fold at the two ends"}
 topic_plan: "self"
 fast_check: "test_cave_shell_corners.py"
 deep_check: "landing gate"
+track: "Bugfixing"
 ---
 
 # FIX.2504 — Cave walls: two wall ends fold at the brows of the troll caves (storeys -3 and -1)
