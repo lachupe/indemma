@@ -46,3 +46,7 @@ Capture rooms: 115884 115877 115873 115893
 ## Handoff / resume
 
 31 December 2026 UTC. Open finding only. No game files changed. Next check wet ceiling eligibility with the shared cave owner. A bake code change would require a future bake. No change to a running package.
+
+## Note 2027-01-01
+
+1 Jan: mended on fix/land-bake-d-0101, reviewed; needs the next bake to show. Pictures owed after it.
