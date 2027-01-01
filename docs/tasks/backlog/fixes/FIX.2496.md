@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit Halls"
 verification: {"visual": "Player and opening door clear the eave on the approach and return. No seam or clue on undiscovered fronts."}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Clip actual exterior roof hulls against each approach. Compare thresholds, openings, plinths and roof extents. Include thatch 101801 and hood 104817."
 deep_check: "Confirm signed rise and terrain on both sides, concealed fronts before and after discovery, full cutaway and roof joins on the matching build."
 track: "House kit"
+implementers: ["House Kit Halls", "b5bb35e7-977c-51c0-8307-92df59a21192"]
+stage: "in-progress"
+branch: "fix/2496-doors-eaves-0101"
+worktree: "mume3d-hk-halls"
+assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit Halls", "machine": "archalpha", "worktree": "mume3d-hk-halls", "branch": "fix/2496-doors-eaves-0101", "started": "2027-01-01T15:29:59Z"}
 ---
 
 # FIX.2496 — Keep country house eaves above the entrance walk without revealing hidden doors
