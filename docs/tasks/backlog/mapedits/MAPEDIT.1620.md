@@ -13,11 +13,12 @@ verification: {"visual": "From 7996 the dome over the valley is drawn every time
 topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-404938212f80", "Pull", "Ten map edits 1227"]
 stage: "handed-over"
 branch: "mapedit/1620-dome-0101"
 worktree: "mume3d-me-fornost1231"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-fornost1231", "branch": "mapedit/1620-dome-0101", "started": "2027-01-01T13:12:17Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-404938212f80", "Pull", "Ten map edits 1227"]
+review: {"reviewer": "independent reviewer of the roof distance", "model": "opus", "day": "2027-01-01", "sha": "6e5689927c5e", "verdict": "land", "check": ["far_ring_smoke", "frame_budget_smoke"], "remaining": "a picture from the request's camera after landing", "source": "<storage>/topics/town-reports-1231/REVIEW-1620.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1620 — the dome was drawn like once and disappeared. it is real hard to get it to render.
@@ -160,3 +161,15 @@ Pictures of main 2081f0838b, 2026-12-31 (<storage>/rented/results/main-1231-0956
 ## Picture check 2027-01-01: failed
 
 Main 7905a77fa8, request's own camera: no dome is drawn. Earlier pictures from other places showed it, so it comes and goes. Cause being looked for.
+
+## Independent review 2027-01-01 · 6e5689927c5e · independent reviewer of the roof distance
+
+- reviewer: independent reviewer of the roof distance
+- model: opus
+- day: 2027-01-01
+- sha: 6e5689927c5e
+- verdict: land
+- check: far_ring_smoke, frame_budget_smoke
+- remaining: a picture from the request's camera after landing
+- source: <storage>/topics/town-reports-1231/REVIEW-1620.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
