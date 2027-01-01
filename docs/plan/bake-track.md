@@ -371,7 +371,7 @@ Inventory from 2026-12-10, extended with FEAT.598–607 and PERF.110 on 2026-12-
 - FEAT.135 (P2, open): Review 2026-10-28, agentic development: 15 ticket drafts to split and run (AGT.1-15)
 - FEAT.154 (P2, open): Performance advisers 2026-10-29: shader variant defines and the draw-compile gate, import-cache pruning (813 MB main, ~68 GB worktrees), GPU
 - FEAT.181 (P2, open): The map tier faster: less start-up per test, longest tests first
-- BAKE.121 (P2, open): Fast development cycle: local bake by changed tiles, land the verified trial
+- BAKE.121 (P2, open): A normal bake redoes only the changed tiles
 - FEAT.389 (P2, open): Pilot batch recovery on three ordinary landing packages
 - FEAT.403 (P2, needs-verification): Props editor: the Codex review's small fixes (guide, search by shown names, clear Reset room and Put back)
 - FEAT.421 (P2, open): Live captures go to the project's Worker (upload from user://captures)
