@@ -12,9 +12,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake.planes import face_kinds as fk  # noqa: E402
-from bake.planes import mouth_faces, mouth_patch, small_seats  # noqa: E402
+from bake.planes import mouth_choice, mouth_faces, mouth_patch, small_seats  # noqa: E402
 from bake.planes import mouth_land as ml  # noqa: E402
 from bake.shared import world_io  # noqa: E402
+from bake.side_pieces import side_small  # noqa: E402
 from tests import test_small_seats  # noqa: E402
 from tests.test_mouth_land import BOX, PLATE, SHAPE, flanked, many_mouths  # noqa: E402
 
@@ -112,6 +113,24 @@ class Knob(unittest.TestCase):
         np.testing.assert_array_equal(mouth_patch.stored(mouth_patch.found_land(fine, doc)), mouth_patch.stored(cut))
 
 
+class Unfound(unittest.TestCase):
+    """A way that is unfound from its face takes nothing of a side away, tried for a seat or not."""
+
+    def test_no_side_is_left_bare_before_a_hidden_ways_rock(self):
+        covered = {"kind": "drawn", "way_kind": "portal", "key": "1:north|7:south", "a": "1", "dir_a": "north", "b": "7",
+                   "class_pair": "land>into-space", "discovery": {"covered_a": True}, "portal": {"face": "a", "icon": "cave", "mouth": "outcrop"}}
+        open_ = dict(covered, key="2:north|8:south", a="2", b="8", discovery={})
+        table = mouth_choice.drawn_table([covered, open_], {"unlaid": {"1:north": "no pocket", "2:north": "no pocket"}})
+        self.assertEqual({key: row["drawn"] for key, row in table.items()}, {"1:north": "knob", "2:north": "knob"})
+        with tempfile.TemporaryDirectory() as folder:
+            world = world_io.as_folder(folder)
+            world.dump(ml.SEATS, {"drawn": dict(table, **{"3:north": {"drawn": "knob"}}), "hidden": ["3:north"]})
+            knobs = side_small.mouth_knobs_of(folder)
+        self.assertEqual(set(knobs), {("2", "n")})
+        self.assertFalse(side_small.under_mouth({"key": "1:north|", "kind": "closed"}, {}, None, 0, 0, knobs))
+        self.assertTrue(side_small.under_mouth({"key": "2:north|", "kind": "closed"}, {}, None, 0, 0, knobs))
+
+
 class Seats(unittest.TestCase):
     def test_the_file_keeps_the_hidden_land_apart_and_found_lists_it_again(self):
         _fine, _cuts, _rock, rows = laid("outcrop", True)
@@ -134,6 +153,32 @@ class Seats(unittest.TestCase):
                "hidden_patch": {"1:north": dict(patch)}}
         mouth_patch.finish(doc, fine)
         self.assertEqual(doc["hidden_patch"]["1:north"], {"h": "2:1=16;2:4=16", "c": "2:1=1;2:4=1"})
+
+    def test_a_later_level_pass_leaves_the_skirt_as_it_leaves_an_open_mouths(self):
+        plain = flanked(np.full(SHAPE, 15.0, np.float32))
+        open_land, _cuts, _rock, open_rows = laid("outcrop", False)
+        foot = mouth_patch.masked(SHAPE, ml.runs_text(open_rows[0]["footprint"]))
+        _fine, _bits, _stone, rows = laid("outcrop", True)
+        with tempfile.TemporaryDirectory() as folder:
+            world = world_io.as_folder(folder)
+            ml.write_seats(world, rows)
+            doc = world.load(ml.SEATS)
+        skirt = np.zeros(SHAPE, bool)
+        j, i, _v = mouth_patch.points(doc["hidden_patch"]["100:north"]["h"])
+        skirt[j, i] = True
+        skirt &= ~foot
+        self.assertGreater(int(skirt.sum()), 1, "the laying moves land past its footprint")
+        one = np.zeros(SHAPE, bool)
+        one[tuple(np.argwhere(skirt)[0])] = True
+        for name, passed, level, op in (("one raised", one, 25.0, np.maximum), ("many raised", skirt | ~foot, 16.0, np.maximum),
+                                        ("one let down", one, 5.0, np.minimum), ("many let down", skirt | ~foot, 14.0, np.minimum)):
+            with self.subTest(name):
+                last, opened = plain.copy(), open_land.copy()
+                last[passed] = op(last[passed], level)
+                opened[passed & ~foot] = op(opened[passed & ~foot], level)
+                finished = json.loads(json.dumps(doc))
+                mouth_patch.finish(finished, last)
+                np.testing.assert_array_equal(mouth_patch.stored(mouth_patch.found_land(last, finished)), mouth_patch.stored(opened))
 
     def test_past_the_footprint_the_last_pass_wins_and_in_it_the_land_as_laid(self):
         fine = np.full((8, 8), 15.0, np.float32)

@@ -383,7 +383,8 @@ def point_kinds(fine, bits, rooms, cells, say=print, box=None, water=None, sea=N
     `abrupt`: {frozenset({a, b}): owner} of the abrupt faces (bake/planes/abrupt_face.py), their points marked ABRUPT_POINT. `mouths`: the
     laid cave mouths' sides {(room id, letter)} (mouth_seats.json `laid`): their faces take mouth_family(). `rims`: rim_points()' (mask,
     family) of the gem beds' rim cliffs (FIX.688): their steep points are an owned abrupt face of that stone, room or not. `window`
-    (j0, j1, i0, i1): only the points in it are tagged, each edge's number (and so its variant) as over the whole grid."""
+    (j0, j1, i0, i1): only the points in it are tagged and the faces returned are that window's alone, each edge's number (and so its
+    variant) as over the whole grid."""
     summits = summits or set()
     ranges = ranges or set()
     abrupt = abrupt or {}
@@ -469,8 +470,10 @@ def point_kinds(fine, bits, rooms, cells, say=print, box=None, water=None, sea=N
         keep |= on_rim
     rim_n = int(on_rim.sum())
     j, i, point_kind, point_variant, on_cut, point_abrupt = j[keep], i[keep], point_kind[keep], point_variant[keep], on_cut[keep], point_abrupt[keep]
-    faces = np.zeros(bits.shape, np.uint8)
-    faces[j, i] = TAGGED | np.where(point_abrupt, ABRUPT_POINT, 0).astype(np.uint8) | (point_variant << VARIANT_SHIFT) | point_kind
+    j0, j1, i0, i1 = (0, bits.shape[0], 0, bits.shape[1]) if window is None else window
+    seen = bits[j0:j1, i0:i1]
+    faces = np.zeros(seen.shape, np.uint8)
+    faces[j - j0, i - i0] = TAGGED | np.where(point_abrupt, ABRUPT_POINT, 0).astype(np.uint8) | (point_variant << VARIANT_SHIFT) | point_kind
     edges_cut = ((bits[j, i] & 1) != 0).astype(np.int64) + ((bits[j, i] & 2) != 0).astype(np.int64)
     names = KINDS
     every = range(len(KINDS))
@@ -484,7 +487,7 @@ def point_kinds(fine, bits, rooms, cells, say=print, box=None, water=None, sea=N
         "variants": {names[k]: [int(np.count_nonzero((kinds == k) & ~open_land & (variants == v))) for v in range(VARIANTS)]
                      for k in every if k != ROCK},
         "room_sides": {names[k]: sum(1 for by in room_faces.values() for e in by.values() if e[0] == names[k]) for k in every},
-        "untagged_cuts": int(np.count_nonzero(((bits & 3) != 0) & ((faces & TAGGED) == 0))),
+        "untagged_cuts": int(np.count_nonzero(((seen & 3) != 0) & ((faces & TAGGED) == 0))),
         "abrupt_edges": dict(sorted(abrupt_by.items())),
         "abrupt_points": int(point_abrupt.sum()),
         "rim_points": rim_n,

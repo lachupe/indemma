@@ -59,8 +59,8 @@ def part_of(fine, bits, patch, compared, tagged, mouths, kinds_of, cells):
             grid[j, i] = was
     j0, j1, i0, i1 = compared
     t0, t1, u0, u1 = tagged
-    texels = face_kinds.faces_map(faces[t0:t1, u0:u1])[(j0 - t0) // TEXEL:(j1 - t0) // TEXEL, (i0 - u0) // TEXEL:(i1 - u0) // TEXEL]
-    inside = {rid for (x, y), rid in cells.items() if i0 <= x * CELL < i1 and j0 <= y * CELL < j1}
+    texels = face_kinds.faces_map(faces)[(j0 - t0) // TEXEL:(j1 - t0) // TEXEL, (i0 - u0) // TEXEL:(i1 - u0) // TEXEL]
+    inside = {cells[x, y] for x in range(i0 // CELL, i1 // CELL) for y in range(j0 // CELL, j1 // CELL) if (x, y) in cells}
     return texels, {rid: room_faces.get(rid) or {} for rid in inside}
 
 

@@ -10,9 +10,10 @@ from __future__ import annotations
 import numpy as np
 
 from bake.planes.mouth_held import stored
+from bake.shared import secret_faces
 
 KEY = "hidden_patch"
-HIDDEN = "hidden"
+HIDDEN = secret_faces.HIDDEN
 APART = ("laid", "raised", "stood", "canyon")
 
 
@@ -92,13 +93,31 @@ def masked(shape, runs):
     return mask
 
 
+def after_passes(laid, plain, fine, kept):
+    """The patch text `laid` past `kept` (bool over the grid) moved with the land: `plain` the text of the plain heights it was laid
+    on, `fine` the land as the last pass left it (finish()'s rule). Pure."""
+    j, i, v = points(laid)
+    was = stored(points(plain)[2])
+    last = stored(fine[j, i])
+    past = ~kept[j, i]
+    v = np.where(past & (last > was), np.maximum(v, last), v)
+    v = np.where(past & (last < was), np.minimum(v, last), v)
+    j0, i0 = int(j.min()), int(i.min())
+    mask = np.zeros((int(j.max()) - j0 + 1, int(i.max()) - i0 + 1), bool)
+    values = np.zeros(mask.shape)
+    mask[j - j0, i - i0] = True
+    values[j - j0, i - i0] = v
+    return texts(mask, stored(values), j0, i0)
+
+
 def finish(doc, fine, roof=None, held=None):
     """The patches of `doc` (in place) held to the finished land `fine`: what is open keeps its land (the points of `laid`: the open
     mouths, the building fronts, the pieces), a hidden mouth's footprint keeps its own against another's patch, the heights stay under a
     deck (`roof`: mouth_deck.deck_roof()), and a point that already is as found is left out. A hidden mouth is then as an open one: its
-    footprint and the doors' thresholds (`held`, bool over the grid) keep the land as laid; past them a point the passes after the
-    laying moved from `b`, the plain land it was laid on, is the last pass's (`b` is left out of the finished patch). Returns the points
-    dropped."""
+    footprint and the doors' thresholds (`held`, bool over the grid) keep the land as laid. Past them, where the passes after the
+    laying moved the plain land from `b` (the land it was laid on), the found land is the higher of laid and last where they raised
+    it, the lower where they let it down: what a pass raising or lowering to a level gives an open mouth's land (`b` is left out of the
+    finished patch). Returns the points dropped."""
     patches = doc.get(KEY) or {}
     if not patches:
         return 0
@@ -112,20 +131,15 @@ def finish(doc, fine, roof=None, held=None):
             owners.setdefault(at, set()).add(name)
     dropped = 0
     for name, patch in patches.items():
-        moved = None
         if "b" in patch:
-            j, i, v = points(patch.pop("b"))
             kept = masked(fine.shape, hidden.get(name)) if held is None else masked(fine.shape, hidden.get(name)) | held
-            moved = np.zeros(fine.shape, bool)
-            moved[j, i] = (stored(v) != stored(fine[j, i])) & ~kept[j, i]
+            patch["h"] = after_passes(patch["h"], patch.pop("b"), fine, kept)
         for part in ("h", "c"):
             j, i, v = points(patch.get(part))
             if not j.size:
                 continue
             keep = ~open_[j, i] & np.array([name in owners.get(at, (name,)) for at in zip(j, i, strict=True)], bool)
             if part == "h":
-                if moved is not None:
-                    keep &= ~moved[j, i]
                 if roof is not None:
                     from bake.planes.mouth_deck import under_roof
                     v = under_roof(v, roof[j, i])

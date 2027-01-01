@@ -4,7 +4,7 @@ import numpy as np
 
 from bake.planes import mouth_land as ml
 from bake.planes import mouth_patch
-from bake.shared import land_mask, vocab
+from bake.shared import land_mask, secret_faces, vocab
 from bake.shared.grid import FINE, east_cells, north_cells
 
 MARKERS = ("waymark", "thicket")
@@ -298,7 +298,7 @@ def knob_sides(doc):
 
 def seat_knobs(world, edges, plates, fine, box, wet, cores, corridors, sites, say):
     doc = world.load(ml.SEATS)
-    hidden, patches = set(doc.get(mouth_patch.HIDDEN) or ()), doc.get(mouth_patch.KEY) or {}
+    hidden, patches = secret_faces.hidden_ways(doc), doc.get(mouth_patch.KEY) or {}
     apart = {key: dict(patches.get(key) or {}) for key in hidden}
     theirs = mouth_patch.apart("laid")
     rows = knob_rows(edges, doc["drawn"], plates, fine, box, wet, cores, corridors, sites,
