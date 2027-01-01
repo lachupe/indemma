@@ -1133,9 +1133,9 @@ static func _fitted_bays(rows: Array, openings: Array[AABB]) -> Dictionary[Strin
 		var bay := bays[home]
 		var anchor := TypedRead.dict_of(rows[bay.anchor])
 		var part := TypedRead.text(anchor, "part")
-		var field := HouseKitParts._row_at(rows, bay, "field-left")
+		var field := HouseKitParts.row_at(rows, bay, "field-left")
 		var portal := part == "portal"
-		var tall := HouseKitParts._row_at(rows, bay, "jamb-left") if portal else field
+		var tall := HouseKitParts.row_at(rows, bay, "jamb-left") if portal else field
 		if not TypedRead.flag(anchor, "ground") or not part in ["window", "door", "portal"] or tall.is_empty():
 			continue
 		var turn := HouseKitParts.turn_of(anchor)
@@ -1150,8 +1150,8 @@ static func _fitted_bays(rows: Array, openings: Array[AABB]) -> Dictionary[Strin
 				way = here
 		if not way.has_volume():
 			continue
-		var lintel := HouseKitParts._row_at(rows, bay, "lintel")
-		var post := HouseKitParts.point(HouseKitParts._row_at(rows, bay, "jamb-left"), "size").x
+		var lintel := HouseKitParts.row_at(rows, bay, "lintel")
+		var post := HouseKitParts.point(HouseKitParts.row_at(rows, bay, "jamb-left"), "size").x
 		var beam := HouseKitParts.point(lintel, "size")
 		var over := turn.inverse() * (HouseKitParts.point(lintel, "origin") - foot)
 		var clear := AABB(Vector3(over.x - beam.x * 0.5, 0.0, -1.0), Vector3(beam.x, over.y - beam.y * 0.5, 2.0))
@@ -1163,11 +1163,11 @@ static func _fitted_bays(rows: Array, openings: Array[AABB]) -> Dictionary[Strin
 		var made: Array = [anchor]
 		for tail: String in areas:
 			var area := areas[tail]
-			var source := HouseKitParts._row_at(rows, bay, tail)
+			var source := HouseKitParts.row_at(rows, bay, tail)
 			if source.is_empty() or area.size.x <= HouseKitParts.LEAST or area.size.y <= HouseKitParts.LEAST:
 				continue
 			made.append(_fitted_row(source, anchor, area))
-			var plinth := HouseKitParts._row_at(rows, bay, tail + "/plinth")
+			var plinth := HouseKitParts.row_at(rows, bay, tail + "/plinth")
 			if is_zero_approx(area.position.y) and not plinth.is_empty():
 				var deep := HouseKitParts.point(plinth, "size").y
 				var low := HouseKitParts.point(plinth, "origin").y - foot.y - deep * 0.5
