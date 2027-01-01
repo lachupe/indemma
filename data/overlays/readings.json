@@ -1968,6 +1968,15 @@
 			"ceiling_rise": 3.4,
 			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The broad, tall tunnel continues to the marble staircase."
 		},
+		"mm:13165": {
+			"ceiling_rise": 4.0,
+			"note": "MAPEDIT.1855: Match the 4.0 m crossing ceiling of 13166-13170 and place two dwarven wall torches on the solid east and west walls.",
+			"suppress": ["torch"],
+			"hand": [
+				{"prop": "torch", "pieces": ["bmh_dwarven_torch_bracket"], "anchor": "wall", "side": "east", "along": 0.5, "off": 0.3, "up": 2.6, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "MAPEDIT.1855: 13165, \"This dark only sparsely lit by a few torches\". One dwarven torch bracket on the solid east wall, clear of every way. Undo: drop this line."},
+				{"prop": "torch", "pieces": ["bmh_dwarven_torch_bracket"], "anchor": "wall", "side": "west", "along": 0.5, "off": 0.3, "up": 2.6, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "MAPEDIT.1855: 13165, \"This dark only sparsely lit by a few torches\". One dwarven torch bracket on the solid west wall, clear of every way. Undo: drop this line."}
+			]
+		},
 		"mm:13166": {
 			"ceiling_rise": 4.0,
 			"note": "FEAT.897: The Dark Hall crossing in 13166 keeps the flanking mural vaults higher. The shaft room has its own ceiling.",
@@ -1996,6 +2005,13 @@
 		"mm:13170": {
 			"ceiling_rise": 4.0,
 			"note": "FEAT.897: The Dark Hall crossing in 13170 keeps the flanking mural vaults higher. The shaft room has its own ceiling.",
+			"materials": {
+				"culture": "dwarven",
+				"floor_look": "common",
+				"state": "forgotten",
+				"how": {"culture": "implied", "state": "implied"},
+				"evidence": "MAPEDIT.1855: built by dwarven (implied) \"The halls continues east and west\"; forgotten (implied) \"sparsely lit on either side by torches\" in the darkened old hall (replaces transient corpse evidence in readings_materials.json). Undo: drop this field."
+			},
 			"suppress": ["torch", "column"],
 			"hand": [
 				{"prop": "column", "at": [-4, -4], "facing": 0, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},

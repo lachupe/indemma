@@ -410,6 +410,7 @@
 					"sides": [
 						"all"
 					],
+					"faded": true,
 					"quote": "The walls are covered with cracked murals of events long ago"
 				}
 			]
@@ -1306,6 +1307,7 @@
 					"sides": [
 						"all"
 					],
+					"faded": true,
 					"quote": "The walls are covered with cracked murals of events long ago"
 				}
 			],
@@ -2173,6 +2175,7 @@
 					"sides": [
 						"all"
 					],
+					"faded": true,
 					"quote": "you can still make out vague paintings on the walls as you near the sides of the room. The paintings have been done by an elven hand"
 				}
 			],
@@ -6695,24 +6698,24 @@
 			"pieces": [
 				{
 					"medium": "fresco",
-					"cover": "whole_wall",
-					"height": "floor_to_ceiling",
+					"cover": "large",
+					"height": "upper",
 					"culture": "dwarven",
 					"picture": "dwarven-host",
 					"sides": [
-						"all"
+						"east"
 					],
 					"faded": true,
 					"quote": "Looking at the walls one can see that they have been painted and sculpted"
 				},
 				{
 					"medium": "relief",
-					"cover": "whole_wall",
-					"height": "floor_to_ceiling",
+					"cover": "band",
+					"height": "eye_level",
 					"culture": "dwarven",
 					"picture": "forge-relief",
 					"sides": [
-						"all"
+						"west"
 					],
 					"quote": "painted and sculpted, but plaster is crumbling and the paint peeling"
 				}
