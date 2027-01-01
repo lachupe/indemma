@@ -210,7 +210,7 @@ def deck_lofts(f):
 
 
 def mouth_lofts(f):
-    """[((x0, y0, x1, y1), height)] the same over the mouths of that water (fields.water_mouths()), up to the bridge's ceiling."""
+    """[((x0, y0, x1, y1), height)] the same over the mouths of that water, up to the edge of the bridge's ceiling (fields.water_mouths())."""
     out = []
     for step, _side, (x0, y0, x1, y1), height in f.water_mouths:
         in_x, in_y = -step[0] * fields.RIB_HALF, -step[1] * fields.RIB_HALF
@@ -378,8 +378,8 @@ def roof_limit(f, px, py):
 
 
 def mouth_limit(f, px, py):
-    """The highest the roof stands over the mouth of the water under a bridge (fields.water_mouths()): the bridge's own ceiling at its side, so
-    that no gap shows over that ceiling from across the water, and higher the farther from it; inf elsewhere."""
+    """The highest the roof stands over the mouth of the water under a bridge (fields.water_mouths()): the edge of the bridge's own ceiling at
+    its side, so that no gap shows over that ceiling from across the water, and higher the farther from it; inf elsewhere."""
     top = np.full(np.shape(px), np.inf)
     for step, (x0, y0, x1, y1), box, height in f.water_mouths:
         out = (px - x0) * step[0] + (py - y0) * step[1]
