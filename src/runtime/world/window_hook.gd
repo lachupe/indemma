@@ -12,7 +12,7 @@ func attach(to: MapWindow) -> void:
 func building() -> bool:
 	return false
 
-func land_changed(_area: Rect2) -> void:
+func land_changed(_areas: Array[Rect2]) -> void:
 	pass
 
 func forget_meshes() -> void:

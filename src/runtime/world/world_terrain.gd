@@ -534,7 +534,7 @@ func follow_found_land() -> void:
 	if window != null and surface != null:
 		found_land.follow(window.catalogue, surface, near_ground())
 
-func _land_changed(keys: Array[String], area: Rect2, cuts: Array[Vector2i], faced: Array[String]) -> void:
+func _land_changed(areas: Dictionary[String, Rect2], cuts: Array[Vector2i], faced: Array[String]) -> void:
 	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
 	var ground: GroundHeight = near_ground()
 	if ground != null:
@@ -542,7 +542,7 @@ func _land_changed(keys: Array[String], area: Rect2, cuts: Array[Vector2i], face
 		if ring0_tiles != null:
 			ring0_tiles.touch(ground, cuts)
 	if window != null and window.catalogue != null:
-		FoundLand.redraw(window, keys, area, faced)
+		FoundLand.redraw(window, areas, faced)
 
 func follow_way_holes() -> void:
 	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null

@@ -9,7 +9,7 @@ const FOOTPRINT: String = "hidden_laid"
 const FACE_WORDS: String = "fw"
 const PARTS: Array[Array] = [["h", &"fine", 1, true], ["c", &"cuts", 1, false], ["f", &"faces", 2, false]]
 
-signal changed(keys: Array[String], area: Rect2, cuts: Array[Vector2i], faced: Array[String])
+signal changed(areas: Dictionary[String, Rect2], cuts: Array[Vector2i], faced: Array[String])
 
 var threaded: bool = true
 var _jobs := JobQueue.new()
@@ -109,19 +109,18 @@ func take(held: Dictionary, made: Dictionary, west: int, north: int) -> void:
 	publish(catalogue, surface, state)
 	if ground != null and ground.land.surface == surface:
 		ground.hold(GroundLand.of_surface(surface))
-	var keys: Array[String] = []
-	keys.assign(made["keys"])
 	var cuts: Array[Vector2i] = []
 	cuts.assign(made["cuts"])
-	var box: Rect2i = made["box"]
+	var boxes: Dictionary[String, Rect2i] = made["boxes"]
 	var per: float = float(WorldSurfaceScript.FINE_PER_CELL)
-	var area := Rect2()
-	if box.has_area():
-		area = Rect2((west - 0.5 + box.position.x / per) * Grid.SIZE, -(north + 0.5 - box.position.y / per) * Grid.SIZE,
-			box.size.x / per * Grid.SIZE, box.size.y / per * Grid.SIZE)
+	var areas: Dictionary[String, Rect2] = {}
+	for key: String in boxes:
+		var box: Rect2i = boxes[key]
+		areas[key] = Rect2((west - 0.5 + box.position.x / per) * Grid.SIZE, -(north + 0.5 - box.position.y / per) * Grid.SIZE,
+			box.size.x / per * Grid.SIZE, box.size.y / per * Grid.SIZE) if box.has_area() else Rect2()
 	var faced: Array[String] = []
 	faced.assign(made["turned"])
-	changed.emit(keys, area, cuts, faced)
+	changed.emit(areas, cuts, faced)
 
 static func points_of(text: String) -> Array[Array]:
 	var out: Array[Array] = []
@@ -166,7 +165,9 @@ static func laid_over(images: Dictionary, record: Dictionary, patches: Dictionar
 	var made: Dictionary = {}
 	var next: Dictionary = {}
 	var cuts: Array = []
-	var box := Rect2i()
+	var boxes: Dictionary[String, Rect2i] = {}
+	for key: String in keys:
+		boxes[key] = Rect2i()
 	for part: Array in PARTS:
 		var image: Image = images[part[0]]
 		if image == null:
@@ -200,7 +201,7 @@ static func laid_over(images: Dictionary, record: Dictionary, patches: Dictionar
 		for key: String in keys:
 			for point: Array in points_of(TypedRead.text(TypedRead.dict(patches, key), name)):
 				var cell: Vector2i = point[0]
-				box = widened(box, cell, scale)
+				boxes[key] = widened(boxes[key], cell, scale)
 				if name == "c":
 					cuts.append(cell)
 		next[name] = held
@@ -211,40 +212,54 @@ static func laid_over(images: Dictionary, record: Dictionary, patches: Dictionar
 			bare[cell] = true
 	for key: String in keys:
 		for cell: Vector2i in footprint(TypedRead.text(feet, key)):
-			box = widened(box, cell, 1)
-	return {"images": made, "record": next, "laid": wanted, "bare": bare, "keys": keys, "box": box, "cuts": cuts,
+			boxes[key] = widened(boxes[key], cell, 1)
+	return {"images": made, "record": next, "laid": wanted, "bare": bare, "boxes": boxes, "cuts": cuts,
 		"faced": faces_of(patches, order), "turned": faces_of(patches, keys).keys()}
+
+static func meets(areas: Array[Rect2], box: Rect2) -> bool:
+	for area: Rect2 in areas:
+		if box.intersects(area):
+			return true
+	return false
 
 static func widened(box: Rect2i, cell: Vector2i, scale: int) -> Rect2i:
 	var laid := Rect2i(cell * scale, Vector2i.ONE * scale)
 	return box.merge(laid) if box.has_area() else laid
 
-static func rooms_under(catalogue: MapCatalogue, keys: Array[String], area: Rect2) -> Array[String]:
+static func rooms_under(catalogue: MapCatalogue, areas: Dictionary[String, Rect2]) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
-	var rooms: Array[String] = []
-	for key: String in keys:
+	var rooms: Dictionary[String, bool] = {}
+	for key: String in areas:
+		var area: Rect2 = areas[key]
 		var room: String = key.get_slice(":", 0)
 		if not catalogue.room_table.has(room):
 			continue
-		if not room in rooms:
-			rooms.append(room)
+		rooms[room] = true
 		if not area.has_area():
 			continue
+		area = area.grow(Grid.SIZE / float(WorldSurfaceScript.FINE_PER_CELL))
 		var level: int = layout.cell_of(room).z
 		for x: int in range(roundi(area.position.x / Grid.SIZE), roundi(area.end.x / Grid.SIZE) + 1):
 			for y: int in range(roundi(-area.end.y / Grid.SIZE), roundi(-area.position.y / Grid.SIZE) + 1):
 				for z: int in range(level - 1, level + 2):
 					for other: Variant in layout.rooms_at(MapLayout.WORLD, Vector3i(x, y, z)):
-						if not str(other) in rooms:
-							rooms.append(str(other))
-	return rooms
+						rooms[str(other)] = true
+	var out: Array[String] = []
+	out.assign(rooms.keys())
+	return out
 
-static func redraw(window: MapWindow, keys: Array[String], area: Rect2, faced: Array[String]) -> void:
+static func redraw(window: MapWindow, areas: Dictionary[String, Rect2], faced: Array[String]) -> void:
+	var keys: Array[String] = []
+	keys.assign(areas.keys())
+	var laid: Array[Rect2] = []
+	for key: String in keys:
+		if areas[key].has_area():
+			laid.append(areas[key])
 	for hook: Node in window.get_children():
-		if hook is WindowHook and area.has_area():
-			(hook as WindowHook).land_changed(area)
+		if hook is WindowHook and not laid.is_empty():
+			(hook as WindowHook).land_changed(laid)
 	window.renew_ways(keys)
-	var rooms: Array[String] = rooms_under(window.catalogue, keys, area)
+	var rooms: Array[String] = rooms_under(window.catalogue, areas)
 	for room: String in faced:
 		if window.catalogue.room_table.has(room) and not room in rooms:
 			rooms.append(room)

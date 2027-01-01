@@ -21,8 +21,7 @@ var overlay: MapOverlay
 var surface: WorldSurfaceScript
 var knowledge: ProfileKnowledge
 var found: FoundLand
-var told: Array[String] = []
-var told_area := Rect2()
+var told: Dictionary[String, Rect2] = {}
 var standing: Array[Node3D] = []
 
 func _initialize() -> void: call_deferred("run")
@@ -132,12 +131,10 @@ func run() -> void:
 	var slope: float = walked(PROBE)
 	found = FoundLand.new()
 	found.threaded = false
-	found.changed.connect(func(keys: Array[String], area: Rect2, _cuts: Array[Vector2i], _faced: Array[String]) -> void:
-		told.assign(keys)
-		told_area = area)
+	found.changed.connect(func(areas: Dictionary[String, Rect2], _cuts: Array[Vector2i], _faced: Array[String]) -> void: told = areas)
 	var near: NearWindow = NearWindow.of(map.layout.ground)
 	near.follow(Vector2.ZERO)
-	found.changed.connect(func(_keys: Array[String], _area: Rect2, _cuts: Array[Vector2i], _faced: Array[String]) -> void: near.renew(surface.fine, surface.cuts))
+	found.changed.connect(func(_areas: Dictionary[String, Rect2], _cuts: Array[Vector2i], _faced: Array[String]) -> void: near.renew(surface.fine, surface.cuts))
 
 	know([])
 	check(not DiscoveryPolicy.of(map).way_buried(map, "3", "north"), "a side with no way is not a buried one")
@@ -166,8 +163,8 @@ func run() -> void:
 
 	var land_before: GroundLand = map.layout.ground.land
 	know(["1"])
-	check_eq(told, [ONE] as Array[String], "found: the one way is told as changed")
-	check(told_area.size.is_equal_approx(Vector2(1.0, 0.5) * Grid.SIZE), "found: only the patch's own ground is told as changed: %s" % told_area)
+	check_eq(told.keys(), [ONE], "found: the one way is told as changed")
+	check(told[ONE].size.is_equal_approx(Vector2(1.0, 0.5) * Grid.SIZE), "found: only the patch's own ground is told as changed: %s" % told)
 	check_eq(height_of(PROBE), 5.0, "found: the patched heights are in the land")
 	check_eq(height_of(SHARED), 4.0, "found: the whole patch is written")
 	check(is_equal_approx(surface.cuts.get_pixel(18, 21).r * 255.0, 1.0), "found: the patched cuts are in")
@@ -185,7 +182,10 @@ func run() -> void:
 	side_pieces_leave(at)
 	tiles_renew()
 	painted_faces(story)
-	check("1" in FoundLand.rooms_under(map, [ONE] as Array[String], Rect2(at - Vector2.ONE, Vector2.ONE * 2.0)), "found: its room is drawn again")
+	check("1" in FoundLand.rooms_under(map, {ONE: Rect2(at - Vector2.ONE, Vector2.ONE * 2.0)}), "found: its room is drawn again")
+	var apart: Array[String] = FoundLand.rooms_under(map, {ONE: square_at(Vector2i.ZERO), "4:south": square_at(Vector2i.ONE)})
+	check("1" in apart and "4" in apart and not "2" in apart, "two ways at once: the rooms between them are not drawn again: %s" % [apart])
+	check("1" in FoundLand.rooms_under(map, {"4:south": Rect2(Vector2(0.5 * Grid.SIZE, 0.0), Vector2.ONE)}), "a change on a room's very edge draws the room on both sides again")
 
 	know([])
 	check(bytes() == plain, "forgotten: plain again to the byte")
@@ -193,7 +193,9 @@ func run() -> void:
 	check_eq(str(story.faced("1").get("faces")), "eR1wC0", "forgotten: the faces word is the plain one")
 	nothing_shows("forgotten", way)
 
+	var alone: Rect2 = told[ONE]
 	know([], false)
+	check(told.size() == 2 and told[ONE] == alone and told[TWO] != alone, "discovery off: each way is told with its own ground: %s" % told)
 	check_eq(height_of(PROBE), 5.0, "discovery off: the first patch is laid")
 	check_eq(height_of(SHARED), 9.0, "discovery off: the second patch is laid over the shared point")
 	var both: Array = bytes()
@@ -206,6 +208,9 @@ func run() -> void:
 	standing.clear()
 	found.close()
 	end_test(1 if failed else 0)
+
+func square_at(cell: Vector2i) -> Rect2:
+	return Rect2(Vector2(cell.x, -cell.y) * Grid.SIZE - Vector2.ONE, Vector2.ONE * 2.0)
 
 func overlapping(plain: Array, both: Array) -> void:
 	for order: Array in [["1", "2"], ["2", "1"]]:
