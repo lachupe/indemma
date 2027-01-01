@@ -418,6 +418,17 @@ class OwnLooks(unittest.TestCase):
         self.refused({"paint": "lime"}, "why")
         self.refused({"why": "told"}, "paint")
 
+    def test_a_look_that_finds_no_house_or_names_another_room_is_refused(self):
+        def held(rows):
+            with mock.patch.object(plots.plot_house, "table", return_value={**plots.plot_house.table(), "looks": rows}):
+                plots.every_look_worn(self.HOUSES)
+        held({"mume:2": {"room": "2", "paint": "lime", "why": "told"}})
+        for rows, told in (({"mume:gone": {"room": "77", "paint": "no such", "why": "told"}}, ("mume:gone", "77")), ({"mume:2": {"room": "3", "paint": "lime", "why": "told"}}, ("mume:2", "3"))):
+            with self.subTest(rows=rows), self.assertRaises(plots.NoPlot) as found:
+                held(rows)
+            for word in told:
+                self.assertIn(word, str(found.exception))
+
     def test_a_look_too_like_its_neighbour_is_refused(self):
         seen = {one["key"]: plots.seen_look(one, self.looks({})[one["key"]]) for one in self.HOUSES}
         _roof, (_wall, paint), accent = seen["mume:3"]
@@ -1290,7 +1301,7 @@ class NeededGardenHome(unittest.TestCase):
               mock.patch.object(plot_house, "legend_record", return_value={"front": "3 north"}),
               mock.patch.object(plot_house, "record_front", return_value=("9", "3")),
               mock.patch.object(plot_house, "part", return_value={"design": "garden", "key": "k"}),
-              mock.patch.object(plot_houses.plots, "table", return_value=[])):
+              mock.patch.object(plot_houses.plots, "every_look_worn"), mock.patch.object(plot_houses.plots, "table", return_value=[])):
             plot_houses.needed()
         self.assertEqual(asked, [("space:fornost-erain", "space:garden-home")])
 

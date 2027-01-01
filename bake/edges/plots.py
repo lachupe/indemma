@@ -282,6 +282,16 @@ def own_looks(rows, houses, drawn_looks):
     return found
 
 
+def every_look_worn(houses):
+    """Refuses a row of `looks` that finds no house of its own in the full list of a whole map."""
+    rooms = {house["key"]: house["rooms"][0] for house in houses}
+    for key, row in plot_house.table()["looks"].items():
+        if key not in rooms:
+            raise NoPlot("the look of %s, room %s, is stated but no plot house has this key: data/house_kit/plot_houses.json looks" % (key, row.get("room")))
+        if row.get("room") != rooms[key]:
+            raise NoPlot("the look of %s names the room %s, but its house stands on %s: data/house_kit/plot_houses.json looks" % (key, row.get("room"), rooms[key]))
+
+
 def own_look(house, look):
     row, options = plot_house.table()["looks"][house["key"]], looks_of(house)
     asked = {name: value for name, value in row.items() if name not in ("room", "why")}

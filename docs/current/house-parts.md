@@ -572,6 +572,8 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   `chimney` names the side of a chimney that stands outside only, for words that show a stack where the room has no fire: a breast against the middle of the wall up to
   the eaves and a stack past the ridge, with lead laid round it where it leaves the roof. Its parts are none of the flues `ChimneySmoke` knows, so it never smokes, and it brings no hearth. Without `windows` its wall has
   none. It is refused on a wall with a doorway, a hearth or the next room, and where a stated window stands in its place. A hearth keeps its own chimney.
+  `roof_verge` states the metres the roof hangs past a gable on the land, where the usual overhang would cross the plot's line; only a gable roof takes it. `wall_logs` and `lining_logs`
+  paint the round logs of a log wall, outside and inside, so that they have the tone of the sawn boards beside them.
   `tools/house_lab/whole_record.py` holds every field a form may have and its values. The command refuses an unknown field, side, shape or value and `words`
   that are no exact quote of the room's text, and names the room, the field and the value.
   A `work_bay` belongs on the outside wall with the stove. A hanging hide frames the opening beside the firebox. It never creates a way.
@@ -600,6 +602,9 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   placed by hand.
 - **Things of a mine's head**: `tools/house_lab/mine_things.py` makes the fence round a shaft, the platform with its windlass and the stacked ore buckets, for hand lines
   (`shaft_fence`, `hoist_platform`, `ore_buckets`); fence and platform share one middle, the shaft's, and leave the walk to its ladder free. `tests/test_mine_entrance.py` holds them.
+- **Plot on the land**: a one-room home that keeps a surveyed plot at full scale on a field. `data/house_kit/land_plots.json` holds one row per home: its `room`, the field in `front`,
+  the `way` (the side of the field one leaves through to enter, so the door is on the plot's opposite wall), the `plot` rectangle in cells and the models it `replaces`. Every step takes the row from
+  `outer_crowns.land_plots()` and refuses a home whose front, way or rectangle has changed.
 - **Whole room under a hill**: a room the map calls underground whose words make it a home. `tools/house_lab/smial_rooms.py` holds its walls; the same
   command writes its plan and lists it under `under` in `whole_houses.json`. It has walls only: its floor, ceiling and stair are the room's own, its outside
   stays the model on the land, and the game lays neither roof nor land for it. No land lies behind its wall, so a round window of such a room names the drawn

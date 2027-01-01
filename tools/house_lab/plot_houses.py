@@ -300,7 +300,9 @@ def planned() -> tuple[list[dict], dict, set[str]]:
                 parts[entrance] = {"plot": plot}
     needed_frames = {world.layout.frame_of(room) for room in parts} | legend_frames
     frames, sides = laid_town.laid_out(tuple(sorted(needed_frames)))
-    return plots.table(houses.plots(parts), frames, list(sides.values()), laid_town.sight(frames)), frames, fitted
+    stood = houses.plots(parts)
+    plots.every_look_worn(stood)
+    return plots.table(stood, frames, list(sides.values()), laid_town.sight(frames)), frames, fitted
 
 
 def needed() -> Needed:

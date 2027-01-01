@@ -40,6 +40,12 @@ QUIET = lambda *a, **k: None    # noqa: E731
 MORIA = {"mume:%d" % n for n in range(101, 107)}
 
 
+def setUpModule():
+    small = mock.patch.object(per_room.plots, "every_look_worn")
+    small.start()
+    unittest.addModuleCleanup(small.stop)
+
+
 def inputs(folder, rooms=None):
     os.makedirs(folder, exist_ok=True)
     map_path, project = os.path.join(folder, "map"), os.path.join(folder, "project")
