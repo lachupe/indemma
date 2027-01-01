@@ -11,8 +11,9 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+from bake.planes import face_kinds as fk  # noqa: E402
+from bake.planes import mouth_faces, mouth_patch, small_seats  # noqa: E402
 from bake.planes import mouth_land as ml  # noqa: E402
-from bake.planes import mouth_patch, small_seats  # noqa: E402
 from bake.shared import world_io  # noqa: E402
 from tests import test_small_seats  # noqa: E402
 from tests.test_mouth_land import BOX, PLATE, SHAPE, flanked, many_mouths  # noqa: E402
@@ -134,6 +135,26 @@ class Seats(unittest.TestCase):
         mouth_patch.finish(doc, fine)
         self.assertEqual(doc["hidden_patch"]["1:north"], {"h": "2:1=16;2:4=16", "c": "2:1=1;2:4=1"})
 
+    def test_past_the_footprint_the_last_pass_wins_and_in_it_the_land_as_laid(self):
+        fine = np.full((8, 8), 15.0, np.float32)
+        fine[2, 1] = 13.0
+        fine[2, 3] = 13.0
+        fine[2, 5] = 13.0
+        doc = {"hidden_laid": {"1:north": "2:1-3"},
+               "hidden_patch": {"1:north": {"h": "2:1=16,16,16,16,16", "b": "2:1=15,15,15,15,15"}}}
+        held = np.zeros((8, 8), bool)
+        held[2, 5] = True
+        mouth_patch.finish(doc, fine, held=held)
+        self.assertEqual(doc["hidden_patch"]["1:north"], {"h": "2:1=16,16;2:4=16,16"})
+
+    def test_the_footprints_points_the_laying_left_are_in_the_patch(self):
+        fine = np.full((8, 8), 15.0, np.float32)
+        window = mouth_patch.Window((0, 8, 0, 8), fine, None, None)
+        fine[2, 1] = 16.0
+        got = window.patch("2:1-3")
+        self.assertEqual((got["h"], got["b"]), ("2:1=16,15", "2:1=15,15"))
+        self.assertTrue((fine == 15.0).all())
+
     def test_only_a_covered_face_is_hidden_and_its_door_is_not_held(self):
         def edge(covered):
             return {"key": "100:north|7:south", "way_kind": "portal", "a": "100", "dir_a": "north", "discovery": {"secret": True, **covered},
@@ -144,6 +165,67 @@ class Seats(unittest.TestCase):
             with self.subTest(covered):
                 self.assertEqual(ml.mouths_of([edge(covered)])[0].get("hidden", False), hidden)
                 self.assertEqual(len(ml.shown_doors(doors, [edge(covered)])), 1 if hidden else 2)
+
+
+FACE_CELLS = {(1, 1): "1", (2, 1): "2", (6, 1): "3", (7, 1): "4"}
+
+
+class Faces(unittest.TestCase):
+    """Two hills rooms on a level, a rock face before each one's east side in its patch alone."""
+
+    SIZE = (48, 96)
+
+    def setUp(self):
+        self.rooms = {rid: fk.Room(rid, "HILLS", region="dunland") for rid in FACE_CELLS.values()}
+        self.fine = np.zeros(self.SIZE, np.float32)
+        self.bits = np.zeros(self.SIZE, np.uint8)
+        self.patches = {}
+        for name, at in (("1:east", 16), ("3:east", 56)):
+            self.patches[name] = {"h": ";".join("%d:%d=%s" % (j, at - 6, ",".join(["12"] * 6)) for j in range(8, 16)),
+                                  "c": ";".join("%d:%d=1" % (j, at - 1) for j in range(8, 16))}
+
+    def kinds(self, fine, bits, **more):
+        return fk.point_kinds(fine, bits, self.rooms, FACE_CELLS, say=lambda _line: None, **more)
+
+    def found(self, name):
+        fine, bits = self.fine.copy(), self.bits.copy()
+        mouth_patch.write(fine, self.patches[name]["h"])
+        mouth_patch.write(bits, self.patches[name]["c"])
+        faces, sides, _census = self.kinds(fine, bits, mouths={(name.split(":")[0], "e")})
+        return fk.faces_map(faces), sides
+
+    def written(self):
+        faces, sides, _census = self.kinds(self.fine, self.bits, mouths=set())
+        plain = fk.faces_map(faces)
+        fine, bits = self.fine.copy(), self.bits.copy()
+        with tempfile.TemporaryDirectory() as folder:
+            world = world_io.as_folder(folder)
+            world.dump(ml.SEATS, {"hidden_laid": {name: "8:14-16" for name in self.patches}, "hidden_patch": self.patches})
+            mouth_faces.write(world, fine, bits, plain, sides, set(), self.kinds, FACE_CELLS)
+            doc = world.load(ml.SEATS)
+        np.testing.assert_array_equal(fine, self.fine)
+        np.testing.assert_array_equal(bits, self.bits)
+        return plain, sides, doc["hidden_patch"]
+
+    def test_each_patch_gives_the_faces_of_its_own_found_land_alone(self):
+        plain, sides, patches = self.written()
+        for name, patch in patches.items():
+            with self.subTest(name):
+                self.assertEqual({k: patch[k] for k in ("h", "c")}, self.patches[name])
+                whole, found_sides = self.found(name)
+                self.assertFalse(np.array_equal(whole, plain))
+                texels = plain.copy()
+                mouth_patch.write(texels, patch["f"])
+                np.testing.assert_array_equal(texels, whole)
+                for rid in FACE_CELLS.values():
+                    words = mouth_faces.chunks(sides.get(rid, {}))
+                    said = patch["fw"].get(rid, "")
+                    for k in range(0, len(said), 3):
+                        words.pop(said[k], None)
+                        if said[k + 1] != "-":
+                            words[said[k]] = said[k + 1:k + 3]
+                    self.assertEqual(words, mouth_faces.chunks(found_sides.get(rid, {})), rid)
+                self.assertTrue(patch["fw"])
 
 
 if __name__ == "__main__":

@@ -1475,7 +1475,7 @@ class _Laying:
             if hold:
                 hold[1](self.fine)
             self.commit_on(m, out)
-            self.rows[-1]["patch"] = apart.patch()
+            self.rows[-1]["patch"] = apart.patch(runs_text(self.rows[-1].get("footprint") or ()))
         self.rows[-1]["hidden"] = True
 
     def commit_on(self, m, out):
@@ -1573,12 +1573,14 @@ def write_seats(world, rows, looks=None, sites=None):
     return len(seats)
 
 
+def runs_text(runs):
+    return " ".join("%d:%d-%d" % tuple(t) for t in runs)
+
+
 def land_of(rows):
     """{`laid`, `canyon`, `stood`, `raised`} of the laid rows, each {"room:side": runs} (mouth_seats.json's)."""
     names = vocab.names(4)
-
-    def text(runs):
-        return " ".join("%d:%d-%d" % tuple(t) for t in runs)
+    text = runs_text
     of = {"%s:%s" % (r["room"], names[r["side"]]): r for r in rows if r.get("footprint")}
     return {"laid": {k: text(r["footprint"]) for k, r in sorted(of.items())},
             "canyon": {k: {p: text(v) for p, v in r["canyon"].items()} for k, r in sorted(of.items()) if r.get("canyon")},
@@ -1599,11 +1601,11 @@ def laid_check(world, fine, plates, box, mouths):
     return doc["faults_laid"]
 
 
-def finish(world, fine, plates, box):
+def finish(world, fine, plates, box, held=None):
     """The hidden mouths' patches held to the finished land (mouth_patch.finish()), in mouth_seats.json: the join's last word on them."""
     doc = world.load(SEATS)
     if doc.get(mouth_patch.KEY):
-        mouth_patch.finish(doc, fine, deck_roof(plates, box, fine.shape))
+        mouth_patch.finish(doc, fine, deck_roof(plates, box, fine.shape), held)
         world.dump(SEATS, doc, end="\n", indent="\t", ensure_ascii=False)
 
 
