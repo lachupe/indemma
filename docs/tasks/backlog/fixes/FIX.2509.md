@@ -43,7 +43,7 @@ Capture rooms: 8345
 
 - Cause: footing() read the ground under half the visible radius only, and grew a piece up to three times taller to reach down a slope. The outer half hung over the drop and the grown piece became a spike. The check used the same half disc.
 - Count, by seating the recorded pieces again under the new rule (no bake): of 138,341 loose pieces in the open 63,326 hang by more than 0.05, 2,127 of them by more than 2. Under the rule none hangs, 1,432 go, 16,384 shrink.
-- Not covered: lip_crag pieces, which stand beside their cut by design. The thin lip on the near side of the gate may be one.
+- Not covered: lip_crag pieces, which stand beside their cut by design. The thin lip on the near side of the gate is the bright top of a solid rock slab; no lip_crag stands within 60 units, so it is another piece, not traced.
 - The black patch in the same picture is a separate fault, see FIX.2466.
 
 ## Handoff / resume
