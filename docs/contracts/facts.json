@@ -8166,6 +8166,26 @@
    "state": "settled"
   },
   {
+   "id": "prop.side_course",
+   "sees": "how far into a side's hedge, rock or fence course a standing prop may stand: what is built or carved (the reading's make) stands in none of them, what grows or lies (natural, grown) may stand in a hedge or among rocks but not in a fence; the centre may be no deeper than COURSE_TOUCH inside a closing piece's footprint, and a prop with no free place keeps the place of least depth; what hangs on a wall and the trees are not asked, and a hand-placed pose is kept. The split between made and natural was decided on 24 Dec by the Bugfixing track (a bush in a hedge is no fault): of 798 baked poses deeper than the touch counted on 1 Jan 2027, 446 natural ones in a hedge or among rocks stay where they are. The circles are the closing pieces of the side pieces' own tile pieces (7s, side_tile:rec), never a second copy of the side's geometry",
+   "stage": "bake",
+   "owner": "src/shared/rooms/prop_plan.gd:course_depth",
+   "record": "data/world/room_tiles.bin",
+   "readers": [
+    "bake/room_tiles/room_emit.gd",
+    "bake/room_tiles/produce.py:courses"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/room_tiles_smoke.gd",
+    "tests/test_room_tiles.py"
+   ],
+   "drawn_check": "tests/room_tiles_smoke.gd (check_course_rule: the pose a standing prop is placed at keeps clear of a course, and the fallback takes the least deep place)",
+   "ticket": "FIX.1456",
+   "state": "settled"
+  },
+  {
    "id": "prop.arrangement",
    "sees": "how several columns, torches or shelves the words name stand (along the walls, in rows, in the corners, in a ring, in the middle): by the place words of their own clause, never of another thing in the sentence",
    "stage": "runtime props",
