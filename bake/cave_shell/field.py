@@ -108,6 +108,7 @@ HALL_ROCK = 1.5
 BLOCK_RADIUS = 5.5              # the hollow at the middle of four rooms joined all round
 RIB_HALF = 0.8                  # half a rock rib's thickness
 MOUTH_IN = 1.0
+MOUTH_ROOF = 4.0
 WAY_ROOM_IN = 0.5      # units a room with a way up or down keeps its hollow in from its sides
 CLEAR_FROM, CLEAR_TO = 0.8, 3.6  # units off a walking line: no wander at the first, the whole at the second
 CUT_BLEND = 2.0                 # units in from a hidden way's patch's edges over which its cut eases out to the tiles' field (StoreyField)
@@ -948,15 +949,16 @@ def over_halls(f):
 def water_mouths(place, storey):
     """[(step, side, (x0, y0, x1, y1), height)] each stretch `side` of a bridge's side past which the water under it goes on
     (rooms.water_past()), `step` the way out of the bridge, with the hollow there: as wide as the stretch but for the rock at its ends, from
-    MOUTH_IN under the bridge to the middle of the room past it; and the height over the storey's base its roof stands at least, the bridge's
-    own ceiling."""
+    MOUTH_IN under the bridge to the middle of the room past it; and the height over the storey's base its roof stands at, MOUTH_ROOF over the
+    bridge's floor: just over the edge from which a ceiling of every finish closes an open side (room_ceiling.gd: standard_edge(), 3.93, up to
+    FACE_OVER over it), so that nobody on the water looks in over that ceiling."""
     out = []
     for deck, step, side, room in R.water_past(place, storey):
         axis = 0 if step[0] else 1
         near, far = side[axis] - step[axis] * MOUTH_IN, place.rooms[room].centre[axis]
         a, b = side[1 - axis] + RIB_HALF, side[3 - axis] - RIB_HALF
         low, high = min(near, far), max(near, far)
-        out.append((step, side, (low, a, high, b) if axis == 0 else (a, low, b, high), R.over_base(place.rooms[deck], storey) + BUILT_CEILING))
+        out.append((step, side, (low, a, high, b) if axis == 0 else (a, low, b, high), R.over_base(place.rooms[deck], storey) + MOUTH_ROOF))
     return out
 
 
