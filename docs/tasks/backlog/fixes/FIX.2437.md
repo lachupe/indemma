@@ -11,13 +11,11 @@ verification: {"scenario": "door_leaf_fit_smoke: leaves open away from the body'
 topic_plan: "self"
 fast_check: "door_leaf_fit_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/door-leaves-1231"
-worktree: "mume3d-bf-2377"
-stage_note: "W2"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/door-leaves-1231", "started": "2026-12-30T23:26:11Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "41a4125ce5", "verdict": "land", "check": ["door_leaf_fit_smoke"], "remaining": "456 different-frame shutting side door rows (including 111188 north) still keep the default swing pending user decision.", "source": "<storage>/topics/bugfixing-1230/review-334.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+stage: "in-progress"
+branch: "fix/leaves-flat-0101"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/leaves-flat-0101", "started": "2027-01-01T19:30:03Z"}
 ---
 
 # FIX.2437 — Leaves of ordinary room doors open toward the character, not away as the rule says
