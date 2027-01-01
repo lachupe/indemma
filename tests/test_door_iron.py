@@ -96,7 +96,7 @@ class DoorIron(unittest.TestCase):
         self.assertEqual(list(table), ["res://assets/house_parts/bree/door-leaf.glb"])
         held = table["res://assets/house_parts/bree/door-leaf.glb"]
         plate = {"at": [0.0, 0.0, 0.007], "size": [0.09, 0.14, 0.026]}
-        self.assertEqual(held["fittings"], [{k: v for k, v in row.items() if k != "near"} for row in door_iron.ring(0.0, door_iron.PROUD)] + [plate])
+        self.assertEqual(held["fittings"], [{k: v for k, v in row.items() if k != "near"} for row in door_iron.ring(0.0, door_iron.RAISED)] + [plate])
         vertices = [tuple(at) for part in part_mesh.read(ROOT / "assets" / "house_parts" / "bree" / "door-leaf.glb") for at in part["vertices"]]
         low, high = ([pick(at[axis] for at in vertices) for axis in range(3)] for pick in (min, max))
         across, up, out = held["at"]

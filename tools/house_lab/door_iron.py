@@ -6,7 +6,7 @@ import math
 PAIRED, PAIR_WIDTH = "plank", 2.0
 WIDE_LEAF = (1.8, 2.4)
 GAP = 0.01
-PROUD, SUNK = 0.014, 0.012
+RAISED, SUNK = 0.014, 0.012
 LATCH = 0.2
 RING = (0.075, 0.022, 6)
 STYLES = {"log": "banded", "patch": "patched", **dict.fromkeys(("stone", "brick", "mud", "daub", "plaster", "limewash", "whitewash"), "railed")}
@@ -33,20 +33,20 @@ def mounted(leaf: dict, style: str, kind: str = "plank", kicked: bool = False) -
     strap = round(0.036 * high, 3)
     up = (high / 2 - 0.3) * (1.2 / 1.3 if broad else 0.9)
     front, back = thick / 2 - 0.01, -thick / 2 - 0.012
-    faces = ((front + (PROUD - SUNK) / 2, True), (back - (PROUD - SUNK) / 2, False))
-    deep = PROUD + SUNK
+    faces = ((front + (RAISED - SUNK) / 2, True), (back - (RAISED - SUNK) / 2, False))
+    deep = RAISED + SUNK
     reach = wide - 0.2 if style == "banded" else 0.52 * wide
     rows = [fitting((GAP + reach / 2, hand * up, z), (reach, strap, deep)) for z, _ in faces for hand in (-1, 1)]
     nails = [GAP + reach * share for share in ((0.3, 0.8) if style == "banded" else (0.5,))]
-    rows += [fitting((along, hand * up, front + PROUD), (0.03, 0.03, 0.02), turn=45.0, near=True) for hand in (-1, 1) for along in nails]
+    rows += [fitting((along, hand * up, front + RAISED), (0.03, 0.03, 0.02), turn=45.0, near=True) for hand in (-1, 1) for along in nails]
     if leaf.get("role") == RUINED:
         return leaf | {"fittings": [row | {"at": [*row["at"][:2], round(row["at"][2] + (0.006 if row["at"][2] > 0 else 0.0), 4)]} for row in rows]}
     rows.append(fitting((wide - GAP - LATCH / 2, 0.0, faces[1][0]), (LATCH, 0.055, deep)))
     if style in ("banded", "railed"):
-        rows += ring(wide - 0.16, front + PROUD)
-        rows.append(fitting((wide - 0.16, 0.0, front + PROUD / 2), (0.09, 0.14 if style == "banded" else 0.1, deep)))
+        rows += ring(wide - 0.16, front + RAISED)
+        rows.append(fitting((wide - 0.16, 0.0, front + RAISED / 2), (0.09, 0.14 if style == "banded" else 0.1, deep)))
     else:
-        rows.append(fitting((wide - GAP - LATCH / 2, 0.0, front + PROUD / 2), (LATCH, 0.06, deep)))
+        rows.append(fitting((wide - GAP - LATCH / 2, 0.0, front + RAISED / 2), (LATCH, 0.06, deep)))
     if style == "railed":
         rows.append(fitting((wide / 2, 0.13, front), (wide - 0.06, 0.15, 0.024), wood=True))
     if style == "patched":
@@ -61,14 +61,14 @@ def stepped(leaf: dict, kind: str = "plank") -> dict:
     """The leaf row with squared forged fittings: on both faces two straps that widen in steps at the hinge and before their end, and a stepped plate with a ring outside and a latch bar inside."""
     wide, high, thick = leaf["size"]
     wide /= 2 if kind == PAIRED and wide > PAIR_WIDTH else 1
-    up, reach, deep = (high / 2 - 0.3) * 0.9, wide - 0.2, PROUD + SUNK
+    up, reach, deep = (high / 2 - 0.3) * 0.9, wide - 0.2, RAISED + SUNK
     front, back = thick / 2 - 0.01, -thick / 2 - 0.012
     rows = []
-    for z in (front + (PROUD - SUNK) / 2, back - (PROUD - SUNK) / 2):
+    for z in (front + (RAISED - SUNK) / 2, back - (RAISED - SUNK) / 2):
         face = math.copysign(1.0, z)
         rows += [fitting((GAP + (low + end) / 2 * reach, hand * up, z + face * out), ((end - low) * reach, tall, deep)) for low, end, tall, out in STEPS for hand in (-1, 1)]
         rows += [fitting((wide - 0.16, 0.0, z + face * out), (across, tall, deep)) for across, tall, out in ((0.11, 0.34, 0.0), (0.2, 0.2, 0.003))]
-    rows += ring(wide - 0.16, front + PROUD)
+    rows += ring(wide - 0.16, front + RAISED)
     rows.append(fitting((wide - GAP - LATCH / 2, 0.0, back - 0.02), (LATCH, 0.055, deep)))
     return leaf | {"fittings": rows}
 
