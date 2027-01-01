@@ -70,3 +70,7 @@ Its first step is done: the needles branch is on main (508bbc4cb4, 2026-12-16). 
 ## Note 2027-01-01
 
 2027-01-01, the user: "land directly, not through the one module that should do all land writing. Make sure to check for similar errors in the code, this is a good catch." Measured on the shipped world: 791 needles and 266 pits over 1.0, 955 of them with no cut beside them, about 255 in or beside rooms, the largest 6.75. The contract's pattern misses about 12 more writers that write the land through a view under another name (bridges, docks, gem beds, channels, a side's put-back). Worked on in fix/one-land-writer-0101 for the next bake.
+
+## Note 2027-01-01
+
+Reviews 408 and 409 (1 Jan 2027): land the code, keep the ticket open. Two faults of the first version mended with tests (a raised shore point under its own sheet, a held face beside a mouth's land). In a trial the banks' own height rule leaves a few needles and pits (3 and 4 in 48800 raised points); mouth_land still adds 16 and 2. Count all steps in the next land bake (spikes_added in the join's report) before closing.
