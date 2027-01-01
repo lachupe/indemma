@@ -61,24 +61,24 @@ func run() -> void:
 	check(str(skills.entry_at(0).get("name", "")) == "Wave" and str(extras.entry_at(0).get("name", "")) == "fireball",
 		"custom command and skill swapped across main and extra rows")
 
-	var drag_btn: Button = skills.buttons[0]
-	var drop_btn: Button = spells.buttons[0]
+	var drag_btn: ActionButtons.CellButton = skills.buttons[0] as ActionButtons.CellButton
+	var drop_btn: ActionButtons.CellButton = spells.buttons[0] as ActionButtons.CellButton
 	check(not bar.is_locked() and bar.can_drag(), "action bar allows drag while unlocked and out of combat")
-	var payload: Variant = drag_btn._get_drag_data(Vector2.ZERO)
+	var payload: Variant = drag_btn.drag_payload()
 	check(payload is Dictionary and int((payload as Dictionary).get("slot", 0)) == 1, "cell drag returns slot payload")
-	check(drop_btn._can_drop_data(Vector2.ZERO, payload), "target cell accepts slot drag payload")
-	drop_btn._drop_data(Vector2.ZERO, payload)
+	check(drop_btn.accepts_drop(payload), "target cell accepts slot drag payload")
+	drop_btn.receive_drop(payload)
 	await settle()
 	check(str(spells.entry_at(0).get("name", "")) == "Wave" and str(skills.entry_at(0).get("name", "")) == "bash",
 		"HUD cell drop swapped slot 1 and slot 7")
 	bar.set_locked(true)
-	check(bar.is_locked() and not bar.can_drag() and skills.buttons[0]._get_drag_data(Vector2.ZERO) == null,
+	check(bar.is_locked() and not bar.can_drag() and (skills.buttons[0] as ActionButtons.CellButton).drag_payload() == null,
 		"locking bar blocks dragging cells")
 	bar.set_locked(false)
 
 	link.feed([["Char.Vitals", {"opponent": "an orc"}]])
 	await settle()
-	check(not bar.can_drag() and skills.buttons[0]._get_drag_data(Vector2.ZERO) == null,
+	check(not bar.can_drag() and (skills.buttons[0] as ActionButtons.CellButton).drag_payload() == null,
 		"active combat blocks dragging HUD cells")
 	link.feed([["Char.Vitals", {"opponent": ""}]])
 	await settle()
@@ -117,12 +117,12 @@ func run() -> void:
 	check(app.main_menu.settings == null or not app.main_menu.settings.visible, "opening a slot does not open SettingsWindow")
 
 	pop.search_field.text = "slashing"
-	pop._rebuild_list()
-	check(pop._first_skill.is_empty(), "passive skills are excluded from SlotPopover search")
+	pop.search_field.text_changed.emit("slashing")
+	check(pop.first_match().is_empty(), "passive skills are excluded from SlotPopover search")
 	pop.search_field.text = "rescue"
-	pop._rebuild_list()
-	check(pop._first_skill == "rescue", "usable skill matches search in SlotPopover")
-	pop._submit_search("rescue")
+	pop.search_field.text_changed.emit("rescue")
+	check(pop.first_match() == "rescue", "usable skill matches search in SlotPopover")
+	pop.search_field.text_submitted.emit("rescue")
 	await settle()
 	check(not pop.visible and str(skills.entry_at(2).get("name", "")) == "rescue",
 		"Enter in SlotPopover search assigns skill and closes popover")
@@ -131,12 +131,12 @@ func run() -> void:
 	await settle()
 	pop.tabs.current_tab = SlotPopover.TAB_ALIASES
 	pop.search_field.text = "myheal"
-	pop._rebuild_list()
-	check(pop._first_alias == "myheal", "alias tab finds alias")
+	pop.search_field.text_changed.emit("myheal")
+	check(pop.first_match() == "myheal", "alias tab finds alias")
 	var first_alias_btn: Button = pop.list_box.get_child(0) as Button if pop.list_box.get_child_count() > 0 else null
 	check(first_alias_btn != null and first_alias_btn.text.contains("cast 'cure light'") and not first_alias_btn.text.contains("[\"") and not first_alias_btn.text.contains("core"),
 		"alias row renders clean command body without layer array: '%s'" % (first_alias_btn.text if first_alias_btn != null else ""))
-	pop._submit_search("myheal")
+	pop.search_field.text_submitted.emit("myheal")
 	await settle()
 	check(str(skills.entry_at(2).get("command", "")) == "myheal", "alias assigned via SlotPopover")
 
@@ -144,9 +144,9 @@ func run() -> void:
 	await settle()
 	pop.tabs.current_tab = SlotPopover.TAB_SWITCHES
 	pop.search_field.text = "nap"
-	pop._rebuild_list()
-	check(pop._first_switch == "#action !nap", "switches tab finds labelled action")
-	pop._submit_search("nap")
+	pop.search_field.text_changed.emit("nap")
+	check(pop.first_match() == "#action !nap", "switches tab finds labelled action")
+	pop.search_field.text_submitted.emit("nap")
 	await settle()
 	check(str(skills.entry_at(2).get("command", "")) == "#action !nap", "switch assigned via SlotPopover")
 
@@ -177,13 +177,11 @@ func run() -> void:
 	pop.ask_field.text = "who:"
 	pop.icon_picker.open_at(pop.icon_button, skills, "")
 	pop.icon_picker.search.text = "flee"
-	pop.icon_picker._rebuild()
+	pop.icon_picker.search.text_changed.emit("flee")
 	var flee_tile: Button = pop.icon_picker.grid.get_node_or_null("Icon_flee") as Button
 	check(flee_tile != null, "SlotIconPicker filters and renders matching icon tile")
 	if flee_tile != null:
 		flee_tile.pressed.emit()
-	else:
-		pop._on_icon_picked("flee")
 	pop.save_command()
 	await settle()
 	check(not pop.visible and str(skills.entry_at(2).get("command", "")) == "say ready $0"
@@ -202,31 +200,38 @@ func run() -> void:
 	check(not page.hold_names.has("slashing weapons"), "SlotsPage excludes passive skills")
 
 	page.pick_filter.text = "kick"
-	page._refilter_holds()
+	page.pick_filter.text_changed.emit("kick")
 	check(page.holds.selected == SlotsPage.HOLD_COMMAND and page.command_field.text == "say ready $0",
 		"filtering holds in SlotsPage preserves command draft without mutating selection")
 	page.pick_filter.text = ""
-	page._refilter_holds()
+	page.pick_filter.text_changed.emit("")
 
 	page.holds.select(page.hold_names.find("rescue"))
 	page.holds.item_selected.emit(page.holds.selected)
 	check(page.type_picker.selected == SlotsPage.TYPE_SKILL and not page.command_field.editable and page.ask_field.text.is_empty(),
 		"selecting a skill clears stale ask_field and keeps command_field read-only")
+	page.pick_filter.text = "kick"
+	page.pick_filter.text_changed.emit("kick")
+	check(page.picked_name() == "rescue" and page.type_picker.selected == SlotsPage.TYPE_SKILL,
+		"filtering holds while a skill is selected keeps the skill pinned without degrading to command")
+	page.pick_filter.text = ""
+	page.pick_filter.text_changed.emit("")
 	page.set_slot()
 	await settle()
-	check(str(skills.entry_at(2).get("name", "")) == "rescue",
-		"replacing an asking command slot with a skill succeeds cleanly")
+	check(str(skills.entry_at(2).get("name", "")) == "rescue" and not ActionButtons.is_command(skills.entry_at(2)),
+		"replacing an asking command slot with a skill saves a true skill cleanly")
 
-	var grid_src: Button = page.cell_buttons[3]
-	var grid_dst: Button = page.cell_buttons[4]
-	var grid_payload: Variant = grid_src._get_drag_data(Vector2.ZERO)
-	check(grid_payload is Dictionary and grid_dst._can_drop_data(Vector2.ZERO, grid_payload),
+	var grid_src: SlotsPage.GridCell = page.cell_buttons[3] as SlotsPage.GridCell
+	var grid_dst: SlotsPage.GridCell = page.cell_buttons[4] as SlotsPage.GridCell
+	var grid_payload: Variant = grid_src.drag_payload()
+	check(grid_payload is Dictionary and grid_dst.accepts_drop(grid_payload),
 		"SlotsPage GridCell accepts slot drag payload")
-	grid_dst._drop_data(Vector2.ZERO, grid_payload)
+	grid_dst.receive_drop(grid_payload)
 	await settle()
 	check(str(skills.entry_at(3).get("name", "")) == "rescue",
 		"SlotsPage GridCell drag-and-drop swapped slot 3 into slot 4")
 
+	var add_place_btn: Button = page.find_child("AddPlaceButton", true, false) as Button
 	var taunt_rm: Node = page.place_list.find_child("RemovePlace_taunt", true, false)
 	var taunt_ed: Node = page.place_list.find_child("EditPlace_taunt", true, false)
 	check(taunt_rm != null and taunt_ed != null, "SlotsPage lists saved Taunt place quick button with Edit and Remove")
@@ -234,12 +239,12 @@ func run() -> void:
 	check(page.place_label_in.text == "Taunt" and page.place_cmd_in.text == "say orc" and page.place_word_in.text == "orc",
 		"Edit on place quick button populates the form")
 	page.place_cmd_in.text = "say $0"
-	page._add_place_quick()
+	add_place_btn.pressed.emit()
 	await settle()
 	check(page.place_cmd_in.text == "say $0" and not page.note.text.is_empty(),
 		"invalid place quick preserves input fields and reports error in note: '%s'" % page.note.text)
 	page.place_cmd_in.text = "say charge"
-	page._add_place_quick()
+	add_place_btn.pressed.emit()
 	await settle()
 	check(page.place_label_in.text.is_empty() and page.place_list.find_child("RemovePlace_taunt", true, false) != null,
 		"saving updated place quick button clears form and keeps row")
@@ -255,9 +260,10 @@ func run() -> void:
 
 	dialog.show_tab("slots")
 	await settle()
+	var add_quick_btn: Button = page.find_child("AddQuickButton", true, false) as Button
 	page.quick_label_in.text = "WaveNow"
 	page.quick_cmd_in.text = "wave"
-	page._add_session_quick()
+	add_quick_btn.pressed.emit()
 	await settle()
 	check(hud.quick.labels().has("WaveNow"), "SlotsPage adds session quick button")
 	var quick_ed: Button = page.quick_list.find_child("EditQuick_wavenow", true, false) as Button
@@ -266,7 +272,10 @@ func run() -> void:
 		quick_ed.pressed.emit()
 		check(page.quick_label_in.text == "WaveNow" and page.quick_cmd_in.text == "wave",
 			"Edit on session quick button populates form")
-	page._remove_session_quick("WaveNow")
+	var quick_rm: Button = page.quick_list.find_child("RemoveQuick_wavenow", true, false) as Button
+	check(quick_rm != null, "SlotsPage offers Remove on session quick button")
+	if quick_rm != null:
+		quick_rm.pressed.emit()
 	await settle()
 	check(not hud.quick.labels().has("WaveNow"), "SlotsPage removes session quick button")
 

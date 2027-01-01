@@ -90,8 +90,29 @@ class CellButton extends Button:
 	var cell_empty: bool = false
 	var _drop_lit: bool = false
 
-	func _get_drag_data(_at_position: Vector2) -> Variant:
+	func drag_payload() -> Variant:
 		if owner_row == null or cell_empty or not owner_row.can_drag_cell():
+			return null
+		return {"kind": "indemma_slot", "slot": owner_row.first_slot + cell_place}
+
+	func accepts_drop(data: Variant) -> bool:
+		if owner_row == null or not data is Dictionary:
+			return false
+		var payload: Dictionary = data
+		if TypedRead.text(payload, "kind") != "indemma_slot":
+			return false
+		var from_slot: int = TypedRead.int_of(payload, "slot")
+		return from_slot > 0 and from_slot != owner_row.first_slot + cell_place and owner_row.can_drag_cell()
+
+	func receive_drop(data: Variant) -> void:
+		if not accepts_drop(data):
+			return
+		var payload: Dictionary = data
+		owner_row.slot_dropped.emit(TypedRead.int_of(payload, "slot"), owner_row.first_slot + cell_place)
+
+	func _get_drag_data(_at_position: Vector2) -> Variant:
+		var payload: Variant = drag_payload()
+		if payload == null:
 			return null
 		if is_inside_tree() and get_viewport().gui_is_dragging():
 			var preview := Button.new()
@@ -106,22 +127,13 @@ class CellButton extends Button:
 			owner_row.cell_style(preview, false)
 			preview.modulate = HudStyle.fade(0.85)
 			set_drag_preview(preview)
-		return {"kind": "indemma_slot", "slot": owner_row.first_slot + cell_place}
+		return payload
 
 	func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
-		if owner_row == null or not data is Dictionary:
-			return false
-		var payload: Dictionary = data
-		if TypedRead.text(payload, "kind") != "indemma_slot":
-			return false
-		var from_slot: int = TypedRead.int_of(payload, "slot")
-		return from_slot > 0 and from_slot != owner_row.first_slot + cell_place and owner_row.can_drag_cell()
+		return accepts_drop(data)
 
 	func _drop_data(_at_position: Vector2, data: Variant) -> void:
-		if not _can_drop_data(Vector2.ZERO, data):
-			return
-		var payload: Dictionary = data
-		owner_row.slot_dropped.emit(TypedRead.int_of(payload, "slot"), owner_row.first_slot + cell_place)
+		receive_drop(data)
 
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_DRAG_BEGIN:

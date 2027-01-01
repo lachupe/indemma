@@ -263,12 +263,22 @@ func _place() -> void:
 	wanted = wanted.min(area.size - Vector2(16.0, 16.0)).max(Vector2(320.0, 240.0))
 	size = wanted.floor()
 	if _anchor_rect.has_area():
-		var origin := Vector2(_anchor_rect.get_center().x - size.x * 0.5, _anchor_rect.position.y - size.y - 6.0)
-		if origin.y < area.position.y + 8.0:
-			origin.y = _anchor_rect.end.y + 6.0
-		position = origin.clamp(area.position + Vector2(8.0, 8.0), (area.end - size - Vector2(8.0, 8.0)).max(area.position)).floor()
+		var pos := Vector2(_anchor_rect.get_center().x - size.x * 0.5, _anchor_rect.position.y - size.y - 6.0)
+		if pos.y < area.position.y + 8.0:
+			pos.y = _anchor_rect.end.y + 6.0
+		position = pos.clamp(area.position + Vector2(8.0, 8.0), (area.end - size - Vector2(8.0, 8.0)).max(area.position)).floor()
 	else:
 		position = ((area.size - size) * 0.5).floor()
+
+func first_match() -> String:
+	match tabs.current_tab:
+		TAB_SKILLS:
+			return _first_skill
+		TAB_ALIASES:
+			return _first_alias
+		TAB_SWITCHES:
+			return _first_switch
+	return ""
 
 func _row() -> ActionButtons:
 	for row: ActionButtons in rows:

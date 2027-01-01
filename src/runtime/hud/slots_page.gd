@@ -30,8 +30,26 @@ class GridCell extends Button:
 	var has_entry: bool = false
 	var _drop_lit: bool = false
 
-	func _get_drag_data(_at_position: Vector2) -> Variant:
+	func drag_payload() -> Variant:
 		if slot_number <= 0 or not has_entry:
+			return null
+		return {"kind": "indemma_slot", "slot": slot_number}
+
+	func accepts_drop(data: Variant) -> bool:
+		if not data is Dictionary:
+			return false
+		var payload: Dictionary = data
+		return TypedRead.text(payload, "kind") == "indemma_slot" and TypedRead.int_of(payload, "slot") != slot_number
+
+	func receive_drop(data: Variant) -> void:
+		if not accepts_drop(data):
+			return
+		var payload: Dictionary = data
+		cell_dropped.emit(TypedRead.int_of(payload, "slot"), slot_number)
+
+	func _get_drag_data(_at_position: Vector2) -> Variant:
+		var payload: Variant = drag_payload()
+		if payload == null:
 			return null
 		if is_inside_tree() and get_viewport().gui_is_dragging():
 			var preview := Button.new()
@@ -46,19 +64,13 @@ class GridCell extends Button:
 			preview.add_theme_font_size_override("font_size", HudStyle.TINY_SIZE)
 			preview.modulate = HudStyle.fade(0.85)
 			set_drag_preview(preview)
-		return {"kind": "indemma_slot", "slot": slot_number}
+		return payload
 
 	func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
-		if not data is Dictionary:
-			return false
-		var payload: Dictionary = data
-		return TypedRead.text(payload, "kind") == "indemma_slot" and TypedRead.int_of(payload, "slot") != slot_number
+		return accepts_drop(data)
 
 	func _drop_data(_at_position: Vector2, data: Variant) -> void:
-		if not _can_drop_data(Vector2.ZERO, data):
-			return
-		var payload: Dictionary = data
-		cell_dropped.emit(TypedRead.int_of(payload, "slot"), slot_number)
+		receive_drop(data)
 
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_DRAG_BEGIN:
@@ -632,7 +644,7 @@ func _refilter_holds() -> void:
 	var kept_icon: String = picked_icon()
 	var needle: String = pick_filter.text.strip_edges().to_lower()
 	_filling = true
-	_populate_holds_items(needle)
+	_populate_holds_items(needle, kept_name)
 	var back_at: int = hold_names.find(kept_name) if not kept_name.is_empty() else kept_idx
 	if back_at >= 0 and back_at < holds.item_count:
 		holds.select(back_at)
@@ -654,14 +666,15 @@ func _submit_holds_filter() -> void:
 	if needle.is_empty():
 		return
 	for at: int in range(HOLD_COMMAND + 1, hold_names.size()):
-		if not hold_names[at].is_empty():
+		var candidate: String = hold_names[at]
+		if not candidate.is_empty() and candidate.to_lower().contains(needle):
 			holds.select(at)
 			icon_picker.select(0)
 			show_fields()
 			_mark_dirty()
 			return
 
-func _populate_holds_items(needle: String = "") -> void:
+func _populate_holds_items(needle: String = "", pin_name: String = "") -> void:
 	holds.clear()
 	hold_names.clear()
 	holds.add_item(EMPTY_WORDS)
@@ -673,7 +686,7 @@ func _populate_holds_items(needle: String = "") -> void:
 	var filtered_aliases: PackedStringArray = []
 	for alias: Variant in aliases:
 		var a_name: String = str(alias)
-		if needle.is_empty() or a_name.to_lower().contains(needle):
+		if needle.is_empty() or a_name.to_lower().contains(needle) or (ALIAS_PREFIX + a_name) == pin_name:
 			filtered_aliases.append(a_name)
 	if not filtered_aliases.is_empty():
 		holds.add_separator("Aliases")
@@ -690,7 +703,7 @@ func _populate_holds_items(needle: String = "") -> void:
 		known_names.sort()
 	var shown_known: PackedStringArray = []
 	for skill: String in known_names:
-		if needle.is_empty() or skill.to_lower().contains(needle):
+		if needle.is_empty() or skill.to_lower().contains(needle) or skill == pin_name:
 			shown_known.append(skill)
 	if not shown_known.is_empty():
 		holds.add_separator("Yours")
@@ -701,7 +714,7 @@ func _populate_holds_items(needle: String = "") -> void:
 	var others: PackedStringArray = []
 	if row != null:
 		for skill: String in row.usable_table_names():
-			if not skill in known_names and (needle.is_empty() or skill.to_lower().contains(needle)):
+			if not skill in known_names and (needle.is_empty() or skill.to_lower().contains(needle) or skill == pin_name):
 				others.append(skill)
 	if not others.is_empty():
 		holds.add_separator("Skills and spells")
@@ -709,7 +722,7 @@ func _populate_holds_items(needle: String = "") -> void:
 		for skill: String in others:
 			holds.add_item(skill)
 			hold_names.append(skill)
-	add_switches(needle)
+	add_switches(needle, pin_name)
 
 func fill_holds(entry: Dictionary, needle: String = "") -> void:
 	_populate_holds_items(needle)
@@ -739,12 +752,12 @@ func fill_holds(entry: Dictionary, needle: String = "") -> void:
 		holds.select(at if at >= 0 else HOLD_EMPTY)
 	show_fields()
 
-func add_switches(needle: String = "") -> void:
+func add_switches(needle: String = "", pin_name: String = "") -> void:
 	var switches: Dictionary[String, Dictionary] = switch_commands()
 	var kept: Array[String] = []
 	for command: String in switches:
 		var switch: Array[String] = CommandEngine.switch_of(command)
-		if needle.is_empty() or switch[1].to_lower().contains(needle) or command.to_lower().contains(needle):
+		if needle.is_empty() or switch[1].to_lower().contains(needle) or command.to_lower().contains(needle) or (SWITCH_PREFIX + command) == pin_name:
 			kept.append(command)
 	if kept.is_empty():
 		return
@@ -1143,7 +1156,7 @@ func _add_session_quick() -> void:
 func _edit_session_quick(entry: QuickButtons.Entry) -> void:
 	quick_label_in.text = entry.label
 	quick_cmd_in.text = entry.command
-	quick_sec_in.text = str(int(entry.left)) if entry.left < INF else ""
+	quick_sec_in.text = str(maxi(1, int(ceil(entry.left)))) if entry.left < INF else ""
 	quick_pri_in.value = entry.priority
 	if quick_cmd_in.is_inside_tree():
 		quick_cmd_in.grab_focus()
@@ -1222,6 +1235,9 @@ func _add_place_quick() -> void:
 		return
 	var where: String = QuickLine.ROOM
 	if idx == 1:
+		if not QuickLine.is_room(word):
+			note.text = "Enter a room ID such as mume:1234."
+			return
 		where = "%s %s" % [QuickLine.ROOM, word]
 	elif idx == 2:
 		where = "%s %s" % [QuickLine.MOB, word]
