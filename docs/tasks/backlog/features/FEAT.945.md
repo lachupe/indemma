@@ -6,8 +6,11 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Combat"
+verification: {"judgement": "The lists of evasion gear and unread combat lines name their sources, and each line to be read has a ticket"}
+topic_plan: "self"
+fast_check: "Repeat the count over the saved logs"
+deep_check: "none: research only"
 ---
 
 # FEAT.945 — Find out more about evasion cloaks and the newer combat lines the client does not read
