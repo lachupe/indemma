@@ -35,10 +35,33 @@ func run() -> void:
 	check(not WayRules.records_apply(made_up), "A catalogue of made-up rooms is no map the bake saw: the rules stand its ways")
 	made_up.set_meta(WayRecords.LAID_MAP, true)
 	check(not WayRules.records_apply(made_up), "Laid out by the pipeline but not the map the records were baked from: still the rules'")
+	owned_ladder_checks()
 	front_stairs_read_checks()
 	deck_ladder_checks()
 	stood_flight_checks()
 	end_test(1 if failed else 0)
+
+
+func owned_ladder_checks() -> void:
+	var map: MapCatalogue = made_up_catalogue({"1": {"exits": {"up": "2"}}, "2": {"cell": Vector3i(0, 0, 1), "exits": {"down": "1"}}})
+	var up := WayRecords.encode("up", {"at": [-5.0, 5.0], "facing": 180.0, "way": "ladder", "placed_by": "described"})
+	up["room_name"] = "Room 1"
+	up["far"] = "2"
+	var ways := WayRecords.new()
+	ways.rooms = {"1": {"up": up}}
+	map.set_meta(WayRecords.HELD, ways)
+	var item := {"origin": "reading", "source": "prop", "prop": "ladder@northwest", "n": 1.0}
+	var look := {"baked_props": [item]}
+	var overlay := MapOverlay.new()
+	overlay.looks = func(_id: String) -> Variant: return look
+	check_eq(overlay.room_items(map, "1", false).size(), 1, "The baked look keeps an unclaimed ladder")
+	up["owns_prop"] = item["prop"]
+	check(overlay.room_items(map, "1", false).is_empty(), "A matching way draws the ladder once")
+	item["origin"] = "hand"
+	check_eq(overlay.room_items(map, "1", false).size(), 1, "A hand ladder remains")
+	item["origin"] = "reading"
+	up["room_name"] = "Another room"
+	check_eq(overlay.room_items(map, "1", false).size(), 1, "A way from a different room cannot claim the ladder")
 
 
 func front_stairs_read_checks() -> void:

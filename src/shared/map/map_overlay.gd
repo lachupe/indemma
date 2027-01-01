@@ -251,7 +251,7 @@ func way_draws_ladder(catalogue: MapCatalogue, id: String, patch: Dictionary, it
 		return false
 	var ends: Dictionary = WayRecords.of(catalogue).rooms.get(id, {})
 	var up: Dictionary = ends.get("up", {})
-	return up.get("owns_prop") == item["prop"]
+	return up.get("owns_prop") == item["prop"] and WayRecords.ours(catalogue) and WayRecords.ends(catalogue, id).has("up")
 
 func baked_items(catalogue: MapCatalogue, id: String, patch: Dictionary) -> Array[Dictionary]:
 	var items: Array[Dictionary] = []
