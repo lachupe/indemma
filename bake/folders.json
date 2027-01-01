@@ -5,6 +5,7 @@
    "modules": [
     "bake.shared",
     "bake.shared.bc3",
+    "bake.shared.boundary_kinds",
     "bake.shared.call_cache",
     "bake.shared.cave_way_size",
     "bake.shared.channel",
