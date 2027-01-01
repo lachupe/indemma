@@ -6,7 +6,9 @@ const SpaceFixture = preload("res://tests/space_fixture.gd")
 const SPAN: int = 10
 const NEAR_HOUSE: Array[Vector2i] = [Vector2i(2, 1), Vector2i(3, 1)]
 const FAR_HOUSE: Array[Vector2i] = [Vector2i(6, 0), Vector2i(6, 1)]
-const PAST_HOUSE: Array[Vector2i] = [Vector2i(9, 0), Vector2i(9, 1)]
+const WALLED_HOUSE: Array[Vector2i] = [Vector2i(8, -5), Vector2i(8, -4)]
+const PAST_HOUSE: Array[Vector2i] = [Vector2i(9, -9), Vector2i(10, -9)]
+const TOWARD_HOUSES: Vector2i = Vector2i(3, -2)
 const FAR_DOOR: Vector2i = Vector2i(-6, 0)
 const PAST_DOOR: Vector2i = Vector2i(-9, 0)
 const FAR_SPACE: StringName = &"inst:far"
@@ -25,7 +27,7 @@ func at(cell: Vector2i) -> String:
 	return cells[cell]
 
 func indoors(cell: Vector2i) -> bool:
-	return cell in NEAR_HOUSE or cell in FAR_HOUSE or cell in PAST_HOUSE
+	return cell in NEAR_HOUSE or cell in FAR_HOUSE or cell in WALLED_HOUSE or cell in PAST_HOUSE
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, exits: Dictionary) -> void:
 	var ways: Dictionary = {}
@@ -91,23 +93,29 @@ func run() -> void:
 	var far_key: String = key_of(window, FAR_HOUSE)
 	var past_key: String = key_of(window, PAST_HOUSE)
 	check(not key_of(window, NEAR_HOUSE).is_empty() and not far_key.is_empty() and not past_key.is_empty() and far_key != past_key,
-		"the made-up map has its three houses")
+		"the made-up map has its houses")
+	var walled_key: String = key_of(window, WALLED_HOUSE)
+	check(ring_of(window, at(WALLED_HOUSE[0])) > float(DrawReach.far_cells()) + 0.5, "the third house stands past the far ring's rooms")
+	check(window.roofing.roofs.has(walled_key), "a house whose walls stand past the far ring's rooms has its lid")
+	check(not window.roofing.roofs.has(past_key), "a house past the walls drawn has none")
+	check_walls(window, "on arrival")
 	check(window.radius < DrawReach.far_cells(), "the laptop's far ring reaches past its window: %d < %d cells" % [window.radius, DrawReach.far_cells()])
 	for word: String in GraphicsSettings.PROP_CHOICES:
 		set_word(word)
 		window.refresh(window.current)
 		window.settle_now()
 		check_rules(window, word)
+		check_walls(window, word)
 	set_word(laptop)
 	window.refresh(window.current)
 	window.settle_now()
-	check(window.roofing.roofs.has(far_key) and not window.roofing.roofs.has(past_key),
-		"the house in the far ring has its lid with none of its rooms built, the house past it none")
+	check_walls(window, "back on the laptop's word")
+	check(window.roofing.roofs.has(far_key), "the house in the far ring has its lid with none of its rooms built")
 	check(window.local_spaces.space_roots.has(FAR_SPACE) and not window.local_spaces.space_roots.has(PAST_SPACE),
 		"a space whose way in stands in the far ring has its model, one past it none")
 	var far_lid: MapRoof = window.roofing.roofs.get(far_key)
 	var far_lid_id: int = far_lid.get_instance_id() if far_lid != null else 0
-	window.refresh(at(Vector2i(3, 0)))
+	window.refresh(at(TOWARD_HOUSES))
 	window.settle_now()
 	check(window.views.has(at(FAR_HOUSE[0])) and window.views.has(at(FAR_HOUSE[1])), "a step toward it builds the far house's rooms")
 	check(window.roofing.roofs.has(far_key) and window.roofing.roofs[far_key].get_instance_id() == far_lid_id,
@@ -119,12 +127,33 @@ func run() -> void:
 	await check_streamed(window, laptop, far_key)
 	await walk_in_frames(window)
 	check_rules(window, laptop)
+	check_walls(window, "after a walk")
 	check_discovery(window, map, far_key)
 	set_word("")
 	window.queue_free()
 	await process_frame
 	print("Far ring smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func check_walls(window: MapWindow, when: String) -> void:
+	var layout: MapLayout = window.catalogue.layout
+	var sides := SideDraw.new()
+	sides.follow_ring(layout.centre_of(window.current) * Grid.SIZE, window.budget)
+	var roofless: Array[String] = []
+	var walled: int = 0
+	for house: Array[Vector2i] in [NEAR_HOUSE, FAR_HOUSE, WALLED_HOUSE, PAST_HOUSE]:
+		var stands: bool = false
+		for cell: Vector2i in house:
+			var rect: Rect2 = layout.rect_of(at(cell))
+			for corner: Vector2 in [rect.position, rect.end, Vector2(rect.position.x, rect.end.y), Vector2(rect.end.x, rect.position.y)]:
+				var tile := Vector2i((corner * Grid.SIZE / SidePieces.TILE).floor())
+				stands = stands or sides.within_reach(Vector4i(0, 0, tile.x, tile.y))
+		if stands:
+			walled += 1
+			if not window.roofing.roofs.has(key_of(window, house)):
+				roofless.append(key_of(window, house))
+	sides.free()
+	check(walled >= 3 and roofless.is_empty(), "%s: no house stands with its walls drawn and no lid: %s of %d" % [when, roofless, walled])
 
 func check_rules(window: MapWindow, word: String) -> void:
 	var horizon: MapHorizon = window.horizon
@@ -146,14 +175,14 @@ func check_rules(window: MapWindow, word: String) -> void:
 	for key: String in window.roofing.roofs:
 		var held: bool = false
 		for room: Variant in window.buildings.building(key).get("rooms", []):
-			held = held or window.views.has(str(room)) or window.far_rooms.has(str(room))
+			held = held or window.views.has(str(room)) or window.far_rooms.has(str(room)) or window.walled_rooms.has(str(room))
 		if not held:
 			stray.append(key)
 		var lid: MapRoof = window.roofing.roofs[key]
 		for kind: String in NEVER_UNDER_A_LID:
 			if not lid.find_children("*", kind, true, false).is_empty():
 				inside.append("%s:%s" % [key, kind])
-	check(stray.is_empty(), "%s: every lid stands over a building with a room in the window or the far ring: %s" % [word, stray])
+	check(stray.is_empty(), "%s: every lid stands over a building with a room in the window or the far ring or whose walls are drawn: %s" % [word, stray])
 	check(inside.is_empty(), "%s: no word or light stands under a lid: %s" % [word, inside])
 	var missing: Array[String] = []
 	for id: String in window.far_rooms:

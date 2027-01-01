@@ -263,7 +263,9 @@ func keys_wanted() -> Dictionary[String, bool]:
 	var wanted: Dictionary[String, bool] = keys_of(window.far_rooms)
 	wanted.merge(keys_of(window.views))
 	var layout: MapLayout = window.catalogue.layout
-	for id: String in window.far_houses:
+	var outside: Dictionary[String, bool] = window.far_houses.duplicate()
+	outside.merge(window.walled_rooms)
+	for id: String in outside:
 		var key: String = "" if layout.realised(id) else window.buildings.key_held(id)
 		if not key.is_empty():
 			wanted[key] = true
@@ -395,7 +397,7 @@ func roof_stale(key: String) -> bool:
 
 func resident(key: String) -> bool:
 	for room: Variant in window.buildings.building(key).get("rooms", []):
-		if window.views.has(str(room)) or window.far_rooms.has(str(room)) or window.far_houses.has(str(room)):
+		if window.views.has(str(room)) or window.far_rooms.has(str(room)) or window.far_houses.has(str(room)) or window.walled_rooms.has(str(room)):
 			return true
 	return false
 

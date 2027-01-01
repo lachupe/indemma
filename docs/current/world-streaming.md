@@ -113,7 +113,9 @@ loaded but unused. Either way the rooms stay flat.
   the far ring held. Past the window a room is not built: its building's lid (`WindowRoofs.follow_far()`, queued through
   `roofs_dirty`, never built in the step), the model of the space it leads into (`LocalSpaces.follow_far()`, through
   `spaces_waiting`), the bake's sides (`SideDraw`, to `DrawReach.far_reach()`) and the forest band stand in for it, over
-  its flat tile of level 0. The lid and the model are the same nodes before and after its rooms are built; no camera
+  its flat tile of level 0. The walls come by whole tiles of 64 units, so they stand past the ring's cells; a building
+  has its lid wherever its walls are drawn (`walled_rooms`, asked of `SideDraw.walls_reach()`, the walls' own question,
+  with their margin for a tile that already stands; MAPEDIT.1620). The lid and the model are the same nodes before and after its rooms are built; no camera
   range ends them (FIX.552). Outside the window's square the far ring's meshes draw a coarser level by the preset's row
   `DrawReach.far_bias()` (`follow_window()`): it keeps the layers in a field of 32-unit cells by their plan when they
   enter the tree and, when the square moves, writes `lod_bias` only on the layers of the cells the old or the new square

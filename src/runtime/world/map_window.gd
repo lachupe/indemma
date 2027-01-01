@@ -22,6 +22,7 @@ var far_galleries: Dictionary[String, MeshInstance3D] = {}
 var far_rooms: Dictionary[String, bool] = {}
 var far_houses: Dictionary[String, bool] = {}
 var near_houses: Dictionary[String, bool] = {}
+var walled_rooms: Dictionary[String, bool] = {}
 var _far_stale: bool = true
 var _far_cells: int = 0
 var radius: int:
@@ -605,6 +606,8 @@ func follow_far() -> void:
 	local_spaces.follow_far()
 
 func look_far(cells: int) -> void:
+	var walled_before: Dictionary[String, bool] = walled_rooms
+	walled_rooms = {}
 	far_rooms = {}
 	far_houses = {}
 	near_houses = {}
@@ -618,18 +621,30 @@ func look_far(cells: int) -> void:
 	var houses := BuildingIndex.standing(catalogue)
 	var reach := Vector2.ONE * float(reach_for(current))
 	var near := Rect2(middle - reach, reach * 2.0)
+	var ring := Rect2(middle - Vector2.ONE * float(cells), Vector2.ONE * float(cells) * 2.0)
+	var here: Vector2 = middle * Grid.SIZE
+	var walls: float = DrawReach.far_reach("", regime == ViewRegime.EYES)
+	var looked: float = maxf(float(cells), SideDraw.cells_looked(walls))
 	for level: int in levels_drawn(current):
-		for candidate: String in RectIndex.near_point(layout, middle, float(cells), frame, level):
+		for candidate: String in RectIndex.near_point(layout, middle, looked, frame, level):
 			if layout.undrawn(candidate):
+				continue
+			var room: Rect2 = layout.rect_of(candidate)
+			var inside: bool = room.intersects(ring)
+			if not inside and buildings.key_held(candidate).is_empty():
 				continue
 			var known := catalogue.drawn(candidate)
 			if not (known or houses.has(candidate)) or not StoreyRead.drawn_with(layout, candidate, current):
+				continue
+			if SideDraw.walls_reach(room, here, walls, walled_before.has(candidate)):
+				walled_rooms[candidate] = true
+			if not inside:
 				continue
 			if known:
 				far_rooms[candidate] = true
 				continue
 			far_houses[candidate] = true
-			if layout.rect_of(candidate).intersects(near):
+			if room.intersects(near):
 				near_houses[candidate] = true
 
 	sync_far_galleries(frame)
