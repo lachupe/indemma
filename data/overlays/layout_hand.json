@@ -1516,6 +1516,9 @@
 		"mume:10309731": {
 			"local": {"at": [493.0, -86.0, 0.0], "evidence": "MAPEDIT.1039: Dark Cave 104827 (the garden's D E) east of the Underground Cave in the caves' instance. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:underground-cave", "was": [493.0, -86.0, 0.0]}
 		},
+		"mume:1031015": {
+			"local": {"at": [503.0, -188.0, 0.0], "evidence": "Align the steep tunnel with the narrow opening at 115865 before the sharp turn south. The upper descent from 115863 stays offset. Undo: drop this line. (MAPEDIT.1852, Dol Guldur cave layout, 2026-12-31) (tools/place_by_hand.py, dol-guldur-crossings)", "origin": "hand", "space": "space:dol-guldur", "was": [502.0, -193.0, 0.0]}
+		},
 		"mume:10310799": {
 			"position": {"at": [360.0, -162.0, 0.0], "evidence": "MAPEDIT.77 (d) (the user, 2026-10-20: \"14969 and then 14968, 14963, 14738, 14737, 14740 and consequently all rooms to the east all need to move west and connect straight to their actual western neighbours\"): Mountainous Terrain 14740 four west, from (364,-162) to (360,-162), so its way west meets 14979 Mountainous Terrain (359,-162) one step (was five). Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json) (the user, 2026-10-20) (tools/place_by_hand.py, mapedit77-festering-lake)", "origin": "hand", "was": [364.0, -162.0, 0.0]}
 		},
@@ -2640,6 +2643,9 @@
 			"position": {"at": [384.0, -80.75, 0.0], "evidence": "arrow census A063 (2026-10-10): 6964 squashed into the north half of 6961's cell [384, -81, 0] (as 7515/7516 share (398,-62)) [arrow:A063, squash; removes 2 arrows (6962 south->6964, 6964 north->6962); undo: take the lines tagged arrow:A063 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [384.0, -80.0, -1.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "arrow census A063 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
 		},
+		"mume:11356526": {
+			"local": {"at": [498.0, -188.0, 0.0], "evidence": "Keep the lower east arm of junction 115821 with the narrow approach to the pond. Undo: drop this line. (MAPEDIT.1852, Dol Guldur cave layout, 2026-12-31) (tools/place_by_hand.py, dol-guldur-crossings)", "origin": "hand", "space": "space:dol-guldur", "was": [497.0, -193.0, 0.0]}
+		},
 		"mume:11368118": {
 			"local": {"at": [354.0, -24.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -12.0, -2.0]}
 		},
@@ -3036,6 +3042,9 @@
 		"mume:11687344": {
 			"local": {"at": [364.0, -138.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [365.0, -138.0, 0.0]}
 		},
+		"mume:11688731": {
+			"local": {"at": [500.0, -188.0, 0.0], "evidence": "Move the pond cavern with its two tunnels and the ramp to the ledge 115860 above. Undo: drop this line. (MAPEDIT.1852, Dol Guldur cave layout, 2026-12-31) (tools/place_by_hand.py, dol-guldur-crossings)", "origin": "hand", "space": "space:dol-guldur", "was": [499.0, -193.0, 0.0]}
+		},
 		"mume:11696219": {
 			"dressed": true,
 			"masonry": "worked",
@@ -3234,6 +3243,9 @@
 		},
 		"mume:11878183": {
 			"local": {"at": [374.0, -131.0, -3.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [375.0, -131.0, -3.0]}
+		},
+		"mume:11879056": {
+			"local": {"at": [503.0, -182.0, -1.0], "evidence": "Set the sinkhole one cell south of the collapse in 115711. Cave-in 115739 occupies the cell directly below the corridor. Undo: drop this line. (MAPEDIT.1852, Dol Guldur cave layout, 2026-12-31) (tools/place_by_hand.py, dol-guldur-crossings)", "origin": "hand", "space": "space:dol-guldur", "was": [503.0, -184.0, -1.0]}
 		},
 		"mume:1187936": {
 			"local": {"at": [213.0, -192.0, -1.0], "evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [218.0, -200.0, 0.0]}
@@ -4873,6 +4885,9 @@
 			"local": {"at": [209.5, -191.75, 0.0], "evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Move the pier eight metres east with both side walls. Keep open water on the south. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)", "origin": "hand", "space": "space:tharbad", "was": [208.0, -193.0, 0.0]},
 			"side_kinds": {"south": {"evidence": "MAPEDIT.480 \"draw water to the south and a wall to the west\" (the user, MAPEDIT.480, 2026-11-07)", "kind": "open_water"}},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)", "in": "local", "origin": "hand"}
+		},
+		"mume:13385095": {
+			"local": {"at": [507.0, -187.0, 2.0], "evidence": "Move the wet entrance with the pit approach. The slope to the foggy junction 115683 stays offset. Undo: drop this line. (MAPEDIT.1852, Dol Guldur cave layout, 2026-12-31) (tools/place_by_hand.py, dol-guldur-crossings)", "origin": "hand", "space": "space:dol-guldur", "was": [507.0, -189.0, 2.0]}
 		},
 		"mume:13386759": {
 			"wall_kit": "fornost_blind"
@@ -6904,6 +6919,9 @@
 		"mume:15369934": {
 			"side_kinds": {"east": {"evidence": "MAPEDIT.969 (the user, 2026-11-17: \"why is there fence east, on the mountain\"): 13916 east is a floor drop of 12.2 units onto the mountain flank (side table: open/open, drop 12.2, kind wall = a fence), so the closed east side is the cliff the land drops in, no fence. Undo: drop this line (spec simple-1127-edits)", "kind": "cliff"}}
 		},
+		"mume:15370575": {
+			"local": {"at": [497.0, -182.0, 6.0], "evidence": "Align the top of the rough stair with the steps at 115784, retaining the descent from level 6 to level 4 and the turn to the south. Undo: drop this line. (MAPEDIT.1852, Dol Guldur cave layout, 2026-12-31) (tools/place_by_hand.py, dol-guldur-crossings)", "origin": "hand", "space": "space:dol-guldur", "was": [497.0, -183.0, 6.0]}
+		},
 		"mume:15375106": {
 			"position": {"at": [451.0, -53.0, 0.0], "evidence": "MAPEDIT.45 item 6: up with the trail (8255) in a whole cell (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [451.0, -54.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 item 6; the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand"}
@@ -7111,6 +7129,9 @@
 		"mume:15503280": {
 			"local": {"at": [304.25, -171.25, 0.0], "evidence": "FEAT.897: \"This place is quite big\": a cell and a half each way, grown south and east so both ways keep their place. (House kit, 2026-12-29) (tools/place_by_hand.py, dwarf-small-entrance-tomb)", "origin": "hand", "space": "space:entrance-of-a-tomb", "was": [304.0, -171.0, 0.0]},
 			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.897; the size its position's evidence gives (tools/place_by_hand.py, dwarf-small-entrance-tomb)", "in": "local", "origin": "hand"}
+		},
+		"mume:15506338": {
+			"local": {"at": [497.0, -183.0, 6.0], "evidence": "Keep the bend north to the stair 115791 and west to the narrow passage 115793. Undo: drop this line. (MAPEDIT.1852, Dol Guldur cave layout, 2026-12-31) (tools/place_by_hand.py, dol-guldur-crossings)", "origin": "hand", "space": "space:dol-guldur", "was": [497.0, -184.0, 6.0]}
 		},
 		"mume:15515798": {
 			"position": {"at": [453.0, -54.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail Leading Upwards (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [453.0, -55.0, 0.0]}
@@ -10555,6 +10576,9 @@
 		"mume:3821180": {
 			"local": {"at": [498.0, -89.0, -1.0], "evidence": "MAPEDIT.1038 (the user, 2026-11-19, at Farmyard 104579: \"instance, togehter with N, S, S D, E, E S, E S S\"): room 104628 in the farmyard's instance at its MMapper cell. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:farmyard", "was": [498.0, -89.0, -1.0]}
 		},
+		"mume:3822330": {
+			"local": {"at": [507.0, -186.0, 2.0], "evidence": "Keep the cramped tunnel straight from the broad entrance 115685 in the south to the pit 115728 in the north, separate from the lake below. Undo: drop this line. (MAPEDIT.1852, Dol Guldur cave layout, 2026-12-31) (tools/place_by_hand.py, dol-guldur-crossings)", "origin": "hand", "space": "space:dol-guldur", "was": [507.0, -188.0, 2.0]}
+		},
 		"mume:3822667": {
 			"wall_kit": "havens_wall"
 		},
@@ -11496,6 +11520,9 @@
 		"mume:4796212": {
 			"boundaries": {"west": "rock"}
 		},
+		"mume:4797187": {
+			"local": {"at": [496.0, -183.0, 6.0], "evidence": "Carry the east-west passage between the bend 115792 and the shaft 115794 over the closed roof of the lair 115801. Undo: drop this line. (MAPEDIT.1852, Dol Guldur cave layout, 2026-12-31) (tools/place_by_hand.py, dol-guldur-crossings)", "origin": "hand", "space": "space:dol-guldur", "was": [496.0, -184.0, 6.0]}
+		},
 		"mume:4803292": {
 			"local": {"at": [324.5, -227.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"A broad smoke-filled cavern\". today x 323.5 y -227.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, gaping-mountain-chamber)", "origin": "hand", "space": "space:gaping-mountain-chamber", "was": [324.0, -227.0, 0.0]},
 			"size": {"cells": [2.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, gaping-mountain-chamber)", "in": "local", "origin": "hand"}
@@ -12017,6 +12044,9 @@
 		},
 		"mume:5303670": {
 			"position": {"at": [248.0, -79.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The Lower Forest 4631 one north (248,-80) to (248,-79), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [248.0, -80.0, 0.0]}
+		},
+		"mume:5305004": {
+			"local": {"at": [495.0, -184.0, 7.0], "evidence": "Place the dome over the unreachable ceiling opening in 115797. The drop from level 7 to level 5 is one way. Undo: drop this line. (MAPEDIT.1852, Dol Guldur cave layout, 2026-12-31) (tools/place_by_hand.py, dol-guldur-crossings)", "origin": "hand", "space": "space:dol-guldur", "was": [495.0, -186.0, 7.0]}
 		},
 		"mume:5307891": {
 			"position": {"at": [203.0, -83.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The path up from the turf runs one or two cells further east than the block's own move, to leave room for the forest maze west of it. Every exit that met still meets. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [178.0, -110.0, 0.0]},
@@ -13632,6 +13662,9 @@
 			"note": "FEAT.633 (Tharbad 11679, 2026-12-26): 'made of some metal that has rusted away long ago'. Undo: drop wall_kit.",
 			"wall_kit": "finish_rust_tube"
 		},
+		"mume:692600": {
+			"local": {"at": [507.0, -185.0, 2.0], "evidence": "Place the webbed opening directly over the hole in the ceiling of 115727. The blocked passage 115699 below the pit stays separate. Undo: drop this line. (MAPEDIT.1852, Dol Guldur cave layout, 2026-12-31) (tools/place_by_hand.py, dol-guldur-crossings)", "origin": "hand", "space": "space:dol-guldur", "was": [507.0, -187.0, 2.0]}
+		},
 		"mume:6928159": {
 			"local": {"at": [20.5, -40.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Gabil Felak 60 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [22.0, -41.0, -1.0]},
 			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
@@ -13860,6 +13893,9 @@
 		},
 		"mume:7179966": {
 			"position": {"at": [403.0, -56.0, 0.0], "evidence": "Branch of the Bruinen (7601) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [404.0, -56.0, 0.0]}
+		},
+		"mume:7181044": {
+			"local": {"at": [495.0, -183.0, 7.0], "evidence": "Set the shaft mouth above 115794 and keep the slick slope south to the dome 115796. Undo: drop this line. (MAPEDIT.1852, Dol Guldur cave layout, 2026-12-31) (tools/place_by_hand.py, dol-guldur-crossings)", "origin": "hand", "space": "space:dol-guldur", "was": [495.0, -185.0, 7.0]}
 		},
 		"mume:7188440": {
 			"elevation": 1.001,
@@ -14634,6 +14670,9 @@
 			"position": {"at": [202.0, -78.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [179.0, -105.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
+		"mume:7947043": {
+			"local": {"at": [504.0, -187.0, -1.0], "evidence": "Place the lower flight over its landing 115928. The upper flight from 115930 remains offset from level 1 to level -1. Undo: drop this line. (MAPEDIT.1852, Dol Guldur cave layout, 2026-12-31) (tools/place_by_hand.py, dol-guldur-crossings)", "origin": "hand", "space": "space:dol-guldur", "was": [513.0, -188.0, -1.0]}
+		},
 		"mume:7949030": {
 			"local": {"at": [516.25, -64.0, 0.0], "evidence": "MAPEDIT.1041 (the user, 2026-11-19, at Bear Trap 9573: \"squeeze into west\"): Bear Trap 9573 squeezed into the cell of Chieftain's Home 9568 (its way west), the east half. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:homestead-road", "was": [518.0, -62.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1041 (the user, 2026-11-19, at Bear Trap 9573; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-beorn-lands)", "in": "local", "origin": "hand"}
@@ -15075,6 +15114,9 @@
 		"mume:8369095": {
 			"local": {"at": [184.0, -131.25, -1.0], "evidence": "MAPEDIT.511 (as above): The Hall of the Hobwill Chief, the Tunnelcrossing's room south, squeezed into the south half of its cell, lowered with it. Undo: drop this line (spec hand-20261107-barrows) (the user, 2026-11-07 (mapedit batch 1107 B, MAPEDIT.335-344)) (tools/place_by_hand.py, hand-20261107-barrows)", "origin": "hand", "space": "space:the-catacombs", "was": [184.0, -132.0, -1.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.511 (as above); the size its position's evidence gives (tools/place_by_hand.py, hand-20261107-barrows)", "in": "local", "origin": "hand"}
+		},
+		"mume:8373429": {
+			"local": {"at": [501.0, -188.0, 0.0], "evidence": "Place the slide east of the pond over the mossy cave 116021. The opening is too high to climb back. Undo: drop this line. (MAPEDIT.1852, Dol Guldur cave layout, 2026-12-31) (tools/place_by_hand.py, dol-guldur-crossings)", "origin": "hand", "space": "space:dol-guldur", "was": [500.0, -193.0, 0.0]}
 		},
 		"mume:8386698": {
 			"position": {"at": [331.0, -186.25, 0.0], "evidence": "arrow census A067 (2026-10-10): 13452 squashed into the north half of 13448's cell [331, -186, 0] (as 7515/7516 share (398,-62)) [arrow:A067, squash; removes 2 arrows (13452 north->13453, 13453 south->13452); undo: take the lines tagged arrow:A067 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [331.0, -186.0, 0.0]},
@@ -15543,6 +15585,9 @@
 			"local": {"at": [105.0, -190.5, -2.0], "evidence": "from ways reading C030 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C030 (mume:1906056 north mume:882771): The text is plain: the tunnel climbs sharply north from End of the Hidden Tunnel and the Hidden Tunnel's grade is very steep, yet Pandora and the game put Hidden Tunnel half a storey lower than the End. Fix: Raise Hidden Tunnel (882771) from Pandora (308,-62.5,-103) to -100, a storey over End of the Hidden Tunnel (-102), and the Hidden Tunnel north of it (8768257) on up the grade. [from (105, -190.5) at -11.5 to (105, -190.5) at -4.6, units over the main floor; Pandora's line: pandora:mume2015:16295; written on storey -2, not -3, with the rooms it is joined to along the ground, its floor -2.3 off that storey's]", "origin": "reading", "space": "space:moria", "was": [105.0, -190.5, -2.0]},
 			"note": "from ways reading C030 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:8829271": {
+			"local": {"at": [499.0, -188.0, 0.0], "evidence": "Keep the cramped passage straight between 115824 and the pond cavern opening to the east. Undo: drop this line. (MAPEDIT.1852, Dol Guldur cave layout, 2026-12-31) (tools/place_by_hand.py, dol-guldur-crossings)", "origin": "hand", "space": "space:dol-guldur", "was": [498.0, -193.0, 0.0]}
+		},
 		"mume:8832361": {
 			"position": {"at": [406.0, -50.0, 0.0], "evidence": "Windswept Heights (17777) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [407.0, -50.0, 0.0]}
 		},
@@ -15587,6 +15632,9 @@
 		"mume:8853369": {
 			"position": {"at": [188.75, -69.0, 0.0], "evidence": "MAPEDIT.850 (the user, 2026-11-16, at Hills of Scary 2616: \"2783 and its rooms 1s 1e and also up up to the tree, they got to be located one east of me! The first room just one east, with an entrance back to the cave, the the rooms S and S E must be either squeezed or just placed into the space available. But they HAVE to be in the world. and there is a cliff, the room S E itself is apparently an overhand over the valley and the river\"): A Beautiful Valley 2733, south of 2783, squeezed into the west half of the cell south of it (188.5..189 x), so 2736 fits east of it in the same cell; the huge tree with the rope ladders stands here (2734, 2735 above). Undo: drop this line (spec mapedit-850-scary-valley) (the user, 2026-11-16 (MAPEDIT.850, P0)) (tools/place_by_hand.py, mapedit-850-scary-valley)", "origin": "hand", "was": [196.0, -69.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.850 (the user, 2026-11-16, at Hills of Scary 2616; the size its position's evidence gives (tools/place_by_hand.py, mapedit-850-scary-valley)", "origin": "hand"}
+		},
+		"mume:8854247": {
+			"local": {"at": [500.0, -188.0, 1.0], "evidence": "Keep the rocky ledge over the pond 115826 so the ramp and the view of dripping water stay together. Undo: drop this line. (MAPEDIT.1852, Dol Guldur cave layout, 2026-12-31) (tools/place_by_hand.py, dol-guldur-crossings)", "origin": "hand", "space": "space:dol-guldur", "was": [499.0, -193.0, 1.0]}
 		},
 		"mume:8855258": {
 			"local": {"at": [28.0, -47.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [26.0, -47.0, 0.0]}
@@ -16101,6 +16149,9 @@
 		"mume:9300977": {
 			"position": {"at": [207.0, -94.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [185.0, -123.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
+		},
+		"mume:9302498": {
+			"local": {"at": [495.0, -183.0, 6.0], "evidence": "Place the climb directly below the narrow shaft mouth 115795 with the passage to the east. Undo: drop this line. (MAPEDIT.1852, Dol Guldur cave layout, 2026-12-31) (tools/place_by_hand.py, dol-guldur-crossings)", "origin": "hand", "space": "space:dol-guldur", "was": [495.0, -184.0, 6.0]}
 		},
 		"mume:93037": {
 			"local": {"at": [215.5625, -190.0, 0.0], "evidence": "MAPEDIT.1803 (the user, 2026-12-30): “Same as well about the 11528, 11527, we could give more room to the internal inn rooms.” Keep ten metres for the passage and its hidden street door. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-tower)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -191.0, 0.0]},
