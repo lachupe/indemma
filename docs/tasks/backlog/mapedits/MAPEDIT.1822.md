@@ -16,9 +16,9 @@ reporter: "86c4c606"
 landed: "7a2dbbc04934 2026-12-31"
 landed_work: "f87690a67edf"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
-review: {"reviewer": "ae609be3bc94e8ec1", "model": "opus", "day": "2026-12-31", "sha": "8bb37d388a04", "verdict": "land", "check": ["test_side_compose.py"], "remaining": "bake, then pictures of 21967 and 112684 north", "source": "<storage>/topics/town-reports-1231/REVIEW-banks.md", "landed": "7a2dbbc04934 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+review: {"reviewer": "ae609be3bc94e8ec1", "model": "opus", "day": "2027-01-01", "sha": "89fa1e415312", "verdict": "land", "check": ["test_side_compose.py"], "remaining": "scripts_compile, instance_surround and shader_compile at the landing commit; bake; pictures of 21967 and 112684 north", "source": "<storage>/topics/town-reports-1231/REVIEW-banks.md", "landed": "7a2dbbc04934 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 stage: "shots"
-stage_note: "Missing to close: the rest of the work: bake, then pictures of 21967 and 112684 north; a review of what landed (it judged 8bb37d388a04, the work is f87690a67edf); the picture check (the request stores a camera)"
+stage_note: "Missing to close: the rest of the work: scripts_compile, instance_surround and shader_compile at the landing commit; bake; pictures of 21967 and 112684 north; a review of what landed (it judged 89fa1e415312, the work is f87690a67edf); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1822 — this is THE mirror of galadriel. Could be more serious!
@@ -176,5 +176,17 @@ Outcome / batch / undo / visual acceptance: pending.
 - verdict: land
 - check: test_side_compose.py
 - remaining: bake, then pictures of 21967 and 112684 north
+- source: <storage>/topics/town-reports-1231/REVIEW-banks.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Independent review 2027-01-01 · 89fa1e415312 · ae609be3bc94e8ec1
+
+- reviewer: ae609be3bc94e8ec1
+- model: opus
+- day: 2027-01-01
+- sha: 89fa1e415312
+- verdict: land
+- check: test_side_compose.py
+- remaining: scripts_compile, instance_surround and shader_compile at the landing commit; bake; pictures of 21967 and 112684 north
 - source: <storage>/topics/town-reports-1231/REVIEW-banks.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
