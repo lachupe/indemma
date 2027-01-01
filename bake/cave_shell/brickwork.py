@@ -113,13 +113,13 @@ class Joints(NamedTuple):
         The line the walls' two parts meet at runs level across the faces of one course there, from just inside the box's ends: along a joint it
         would leave slivers the file's grid folds. Every triangle beside the box or that line takes the points that come to lie on it."""
         x0, y0, x1, y1 = self.box
-        u, h, _off = face.read(mesh.v)
+        u, height, _off = face.read(mesh.v)
         on = face.on(mesh.v)
-        middle = np.stack([u[mesh.tri].mean(axis=1), h[mesh.tri].mean(axis=1)])
+        middle = np.stack([u[mesh.tri].mean(axis=1), height[mesh.tri].mean(axis=1)])
         mine = on[mesh.tri].all(axis=1) & np.isin(mesh.part, walls) & (middle[0] > x0) & (middle[0] < x1) & (middle[1] > y0) & (middle[1] < y1)
         old = np.flatnonzero(mine)
         a, b, c = mesh.tri[old].T
-        twice = (u[b] - u[a]) * (h[c] - h[a]) - (u[c] - u[a]) * (h[b] - h[a])
+        twice = (u[b] - u[a]) * (height[c] - height[a]) - (u[c] - u[a]) * (height[b] - height[a])
         whole = (x1 - x0) * (y1 - y0)
         if abs(np.abs(twice).sum() / 2.0 - whole) > NEAR * 2.0 * (x1 - x0 + y1 - y0):
             raise ValueError("the joints at %s lie on %.2f of wall, not %.2f" % (face.origin, np.abs(twice).sum() / 2.0, whole))
@@ -132,14 +132,14 @@ class Joints(NamedTuple):
         kept = sorted({p for edge in seam for p in edge})
         on_line = np.array(sorted({p for edge in meets for p in edge}), np.int64)
         on_line = on_line[(u[on_line] > x0 + NEAR) & (u[on_line] < x1 - NEAR)]
-        level = self.level(h[on_line]) if len(on_line) else 0.0
-        down = level - h[on_line]
+        level = self.level(height[on_line]) if len(on_line) else 0.0
+        down = level - height[on_line]
         mesh.v[on_line, 1] += down
-        h[on_line] += down
-        points = Points(mesh, face, self.box, np.array([u[kept], h[kept]]).T, kept)
+        height[on_line] += down
+        points = Points(mesh, face, self.box, np.array([u[kept], height[kept]]).T, kept)
         inner, parted = set(on_line.tolist()), []
         for p, q in meets:
-            way = sorted((u[k], h[k]) if k in inner else (x0 if u[k] < (x0 + x1) / 2.0 else x1, h[k]) for k in (p, q))
+            way = sorted((u[k], height[k]) if k in inner else (x0 if u[k] < (x0 + x1) / 2.0 else x1, height[k]) for k in (p, q))
             if (p in inner) != (q in inner):
                 turn = (x0 + HALF / 2.0 if way[0][0] < x0 + NEAR else x1 - HALF / 2.0, level)
                 points.turns[min(p, q), max(p, q)] = points.of(turn)
