@@ -15,6 +15,7 @@ SASH = ((0.64, -0.05), (0.64, 0.11), (0.60, 0.145), (0.53, 0.145), (0.475, 0.06)
 POSTS = (-2.5, 2.42)
 POST_WIDE, POST_OUT, BEAM_TALL, BEAM_OUT = 0.3, 0.19, 0.27, 0.235
 WALL_CUT = 1.14
+CLAY = (0.86, 0.5, 0.36)
 
 
 class Hewn(Solid):
@@ -304,32 +305,48 @@ class Front:
         return [solid.loft(rings)]
 
     def chimney(self, x, z, low, high):
-        """A stub of laid stones with a capping course, no pot and a dark flue."""
-        if self.level == FAR:
-            return [slab([(-0.3, -0.27), (0.3, -0.27), (0.3, 0.27), (-0.3, 0.27)], ((0.0, low, 0.8), (0.03, high, 0.85)), "trim", put=lambda a, b, y: (x + a, y, z + b))]
+        """A short stack of fieldstones laid in uneven courses, a broad capping stone and one clay pot."""
+        near, far = self.level == NEAR, self.level == FAR
         lot, made = random.Random("chimney"), []
-        core = Solid("trim", np.ones(3) * 0.3, 20.0)
-        made.append(core.loft([[core.at((x + a * 0.24, y, z + b * 0.21)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for y in (low, high - 0.07)]))
-        count = 5 if self.level == NEAR else 2
-        marks = np.linspace(low, high, count + 1)
-        for row, (foot, head) in enumerate(pairwise(marks)):
-            cap = row == count - 1
-            a, b = (0.345, 0.315) if cap else (0.325 - 0.012 * row, 0.295 - 0.012 * row)
-            thick = 0.17
-            hand = 1 if row % 2 else -1
-            for side in range(4):
-                turn = side * math.pi / 2
-                reach, off = (a, b) if side % 2 == 0 else (b, a)
-                line = [(-reach, off), (reach - thick, off), (reach - thick, off - thick), (-reach, off - thick)]
-                line = [(u * hand + lot.uniform(-0.012, 0.012), v + lot.uniform(-0.012, 0.012)) for u, v in line]
-                block, tone = stone_body(), stone_tone(lot)
-                cut = 0.03 if self.level == NEAR else 0.0
-                middle, rings = np.mean(line, axis=0), []
-                for y, inset, light in ((foot + 0.006, cut, 0.7), (foot + 0.03, 0.0, 0.9), (head - 0.03, 0.0, 1.0), (head - 0.004, cut, 0.95)) if self.level == NEAR else ((foot, 0.0, 0.85), (head, 0.0, 1.0)):
+        put = lambda a, b, y: (x + a, y, z + b)
+        square = lambda a, b: [(-a, -b), (a, -b), (a, b), (-a, b)]
+        if far:
+            made.append(slab(square(0.33, 0.3), ((0.0, low, 0.8), (0.04, high, 0.85)), "trim", put=put))
+        else:
+            made.append(slab(square(0.27, 0.24), ((0.0, low, 0.3), (0.0, high - 0.02, 0.3)), "trim", put=put))
+            count = 5 if near else 3
+            marks = np.linspace(low, high, count + 1)
+            marks[1:-1] += [lot.uniform(-0.05, 0.05) for _ in marks[1:-1]]
+            for row, (foot, head) in enumerate(pairwise(marks)):
+                made += self.course(x, z, (foot, head), (0.37 - 0.012 * row, 0.34 - 0.012 * row), 1 if row % 2 else -1, lot)
+        cap = [(u + lot.uniform(-0.02, 0.02), v + lot.uniform(-0.02, 0.02)) for u, v in (worn(square(0.42, 0.39), 0.12) if near else square(0.42, 0.39))]
+        rings = ((0.05, high - 0.015, 0.6), (0.0, high + 0.03, 0.9), (0.015, high + 0.09, 1.0), (0.08, high + 0.12, 0.95)) if near else ((0.0, high - 0.01, 0.75), (0.03, high + 0.12, 1.0))
+        made.append(slab(cap, rings, "trim", put=put))
+        pot, sides = Solid("body", smooth=55.0), {NEAR: 10, MIDDLE: 6, FAR: 4}[self.level]
+        line = ((0.15, 0.1, 0.7), (0.155, 0.17, 0.95), (0.125, 0.36, 1.0), (0.15, 0.39, 1.0), (0.15, 0.44, 0.95), (0.105, 0.44, 0.5), (0.1, 0.2, 0.12)) if near else ((0.15, 0.1, 0.85), (0.13, 0.44, 1.0), *(() if far else ((0.1, 0.3, 0.15),)))
+        made.append(pot.loft([[pot.at((x + r * math.cos(t), high + y, z - r * math.sin(t)), np.array(CLAY) * shade) for t in np.linspace(0.0, math.tau, sides, endpoint=False)] for r, y, shade in line]))
+        return made
+
+    def course(self, x, z, marks, half, hand, lot):
+        """One course of the stack: a long stone to each side, or two, each standing out a little differently."""
+        (foot, head), near, thick, made = marks, self.level == NEAR, 0.17, []
+        for side in range(4):
+            reach, off = half if side % 2 == 0 else half[::-1]
+            joint = lot.uniform(-0.12, 0.08)
+            spans = [(-reach, joint), (joint, reach - thick)] if near and (side + (hand > 0)) % 2 else [(-reach, reach - thick)]
+            for start, stop in spans:
+                proud = lot.uniform(-0.01, 0.03)
+                line = [(start, off + proud), (stop, off + proud), (stop, off - thick), (start, off - thick)]
+                if near:
+                    line = [(u + lot.uniform(-0.01, 0.01), v + lot.uniform(-0.012, 0.012)) for u, v in line]
+                    line = [(line[0][0], line[0][1] - 0.06), (line[0][0] + 0.05, line[0][1]), (line[1][0] - 0.04, line[1][1]), (line[1][0], line[1][1] - 0.04), *line[2:]]
+                block, tone, middle, rings = stone_body(), stone_tone(lot), np.mean(line, axis=0), []
+                deep = (head - foot) * 0.24
+                for y, inset, light in ((foot + 0.004, 0.045, 0.6), (foot + deep, 0.0, 0.9), (head - deep, 0.0, 1.0), (head - 0.004, 0.045, 0.9)) if near else ((foot, 0.0, 0.8), (head, 0.01, 1.0)):
                     ring = []
                     for p in line:
                         u, v = np.array(p) + (middle - p) / max(float(np.linalg.norm(middle - p)), 1e-6) * inset
-                        du, dv = hobbit_parts.turned(u, v, turn)
+                        du, dv = hobbit_parts.turned(u * hand, v, side * math.pi / 2)
                         ring.append(block.at((x + du, y, z + dv), tone * light))
                     rings.append(ring)
                 made.append(block.loft(rings))

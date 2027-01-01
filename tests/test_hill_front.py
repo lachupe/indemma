@@ -115,6 +115,23 @@ class HillFront(unittest.TestCase):
         self.assertEqual(len(near), len(middle))
         np.testing.assert_allclose(near, middle, atol=0.08)
 
+    def test_the_chimney_is_a_short_stack_on_a_shoulder_of_the_turf(self) -> None:
+        ((x, z, low, high),) = SPEC["flue"]
+        for level in hobbit_parts.LEVELS:
+            front = self.front(level)
+            height = front.bank.lie()
+            points = np.concatenate([np.array(solid.points) for solid in front.chimney(x, z, low, high)])
+            around = points[points[:, 1] < high - 0.05][:, [0, 2]]
+            turf = height(around)
+            self.assertGreater(turf.min(), low + 0.05, level)
+            self.assertLess(np.ptp(turf), 0.3, level)
+            self.assertTrue(0.9 < high - turf.mean() < 1.3, level)
+            self.assertLess(points[:, 1].max() - high, 0.5)
+        hill = {key: value for key, value in SPEC["bank"]["hill"].items() if key != "shoulder"}
+        plain = hobbit_parts.Bank(TABLE, {**SPEC["bank"], "hill": hill}, "near").lie()
+        front = np.array([[at, -0.3] for at in np.linspace(-2.0, 0.4, 9)])
+        np.testing.assert_allclose(height(front), plain(front), atol=1e-6)
+
     def test_its_look_is_scans_and_real_metal(self) -> None:
         materials = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_text(encoding="utf-8"))["materials"]
         look = TABLE["looks"][SPEC["look"]]

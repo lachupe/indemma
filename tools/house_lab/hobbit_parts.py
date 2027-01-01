@@ -898,7 +898,14 @@ class Bank:
         plate[:count] = pull(ground)
         plate[count:, :count] = plate[:count, count:].T
         weights = np.linalg.solve(plate, np.concatenate([spots[:, 2], np.zeros(3)]))
-        return lambda places: pull(places) @ weights
+        return lambda places: self.shouldered(places, pull(places) @ weights)
+
+    def shouldered(self, places, heights):
+        """The turf raised to a level shoulder round a chimney's foot, as (x, z, height, reach)."""
+        for x, z, level, reach in self.spec["hill"].get("shoulder", []):
+            near = np.clip((reach - np.hypot(places[:, 0] - x, places[:, 1] - z)) / (reach * 0.75), 0.0, 1.0)
+            heights = heights + np.maximum(0.0, level - heights) * near * near * (3.0 - 2.0 * near)
+        return heights
 
     def hill(self, level):
         """One body of turf: it hangs over the wall's head, closes round both ends of the wall, runs back over a crest set aside from the
