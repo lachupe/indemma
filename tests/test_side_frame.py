@@ -5,10 +5,9 @@ import unittest
 
 import numpy as np
 
-from bake.side_pieces import piece_footing
+from bake.side_pieces import piece_footing, side_small
 from bake.side_pieces import side_frame as fr
 from bake.side_pieces import side_pieces as sp
-from bake.side_pieces import side_small
 
 
 class Geo:
