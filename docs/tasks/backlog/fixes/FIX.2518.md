@@ -1,12 +1,14 @@
 ---
 id: "FIX.2518"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "Close the tickets, I will reopen if needed", "day": "2027-01-02", "source": "chat with the Optimization session", "recorded_by": "8378c501-9248-5fc2-ba5e-bacd848d9b91"}
+closed: "2027-01-02"
 ---
 
 # FIX.2518 — On Windows the game takes the most memory the system could ever give for the memory that is free, so its room store never shrinks
@@ -65,3 +67,9 @@ fix/2518-windows-memory-0101 @ 8a0efa4c59, the user: 'Finish the fix and land?'.
 ## Note 2027-01-02
 
 Landed on main in 5e33110f7b (2027-01-02). Open until a Windows player's log with the next release shows machine_available_mb moving.
+
+## Closed by the user, 2027-01-02
+
+> Close the tickets, I will reopen if needed
+
+Source: chat with the Optimization session. Recorded by 8378c501-9248-5fc2-ba5e-bacd848d9b91.

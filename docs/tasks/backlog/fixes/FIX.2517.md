@@ -1,12 +1,14 @@
 ---
 id: "FIX.2517"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "Close the tickets, I will reopen if needed", "day": "2027-01-02", "source": "chat with the Optimization session", "recorded_by": "8378c501-9248-5fc2-ba5e-bacd848d9b91"}
+closed: "2027-01-02"
 ---
 
 # FIX.2517 — Radeon RX 9070 XT on Windows: every start on Vulkan ends at the ground shader, only OpenGL reaches the game
@@ -69,3 +71,9 @@ Asked by the user: 'fix our broken code and then do one run over all our code'. 
 ## Note 2027-01-02
 
 Landed on main in 3ee9294987 (2027-01-01). Open until the Radeon player starts once on Vulkan with the next release; if it still ends, ask for the Event Viewer 'Application Error' entry.
+
+## Closed by the user, 2027-01-02
+
+> Close the tickets, I will reopen if needed
+
+Source: chat with the Optimization session. Recorded by 8378c501-9248-5fc2-ba5e-bacd848d9b91.
