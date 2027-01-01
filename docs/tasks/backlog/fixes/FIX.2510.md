@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "test_cave_shell_corners.py: no bare strip at the wall foot"}
+topic_plan: "self"
+fast_check: "test_cave_shell_corners.py"
+deep_check: "landing gate"
 ---
 
 # FIX.2510 — A thin strip of flat cave land shows at the wall foot where a cave meets a cut-out room (5110 north and east)
