@@ -38,8 +38,8 @@ func look_checks() -> void:
 
 func round_checks() -> void:
 	var fitting := MetalShape.new()
-	fitting.turned(Vector3.ZERO, [Vector2(0.0, 0.1), Vector2(0.2, 0.1), Vector2(0.3, 0.05)], [MetalShape.FOLDED, MetalShape.COLD_IRON], 12)
-	smooth_checks(fitting.mesh(), Vector3.AXIS_Y, 4 * 12, "a turned fitting")
+	fitting.turned(Vector3.ZERO, [Vector2(0.0, 0.1), Vector2(0.2, 0.1), Vector2(0.3, 0.05), Vector2(0.4, 0.05)], [MetalShape.FOLDED, MetalShape.FOLDED, MetalShape.COLD_IRON], 12)
+	smooth_checks(fitting.mesh(), Vector3.AXIS_Y, 6 * 12, "a turned fitting")
 	var rail := MetalShape.new()
 	for tone: Color in [MetalShape.FOLDED, MetalShape.COLD_IRON]:
 		rail.rail(tone, Vector3.ZERO, 1.0, Vector2(0.04, 0.03), 10)
