@@ -1016,6 +1016,83 @@ static func climb_later(figure: EntityView, start_at: float, climb_seconds: floa
 		if figure.moving() and figure.target_position == goal:
 			RoomWaysBuilder.climb(figure, climb_seconds, facing, walk_speed, rise))
 
+static func flight_route(view: MapRoomView, up: Dictionary, ground: Transform3D, route: PackedVector3Array) -> bool:
+	if view == null or up.get("way") != "stairs" or up.get("placed_by") == "hand" or up.has("ground_route") or not WayShape.drawn_room_end(up):
+		return false
+	var stairs: Node3D = view.stair_frames.get("up")
+	if not is_instance_valid(stairs) or not stairs.has_meta(RoomWaysBuilder.FLIGHT_END) or route.size() != 3:
+		return false
+	if TypedRead.flag(up, "way_door") or not is_equal_approx(route[0].y, WayShape.reach_of(up, "up")):
+		return false
+	var lip := TypedRead.num_of(stairs.get_meta(RoomWaysBuilder.FLIGHT_END))
+	var frame := ground * WayShape.frame("up", up)
+	route[0] = Vector3(0.0, route[0].y, lip)
+	for i: int in route.size():
+		route[i] = frame * route[i]
+	return true
+
+static func landing_turn(down: Dictionary, frame: Transform3D, goal: Vector3) -> Vector3:
+	var mouth := WayShape.mouth(down)
+	var end := frame.affine_inverse() * goal
+	var start := Vector2(mouth.x, mouth.z)
+	var finish := Vector2(end.x, end.z)
+	var corner := Vector2(finish.x, start.y)
+	var cut := WayShape.hole(down).grow(StandClear.BODY)
+	if not WalkRound.cuts(start, finish, cut) or WalkRound.cuts(start, corner, cut) or WalkRound.cuts(corner, finish, cut):
+		return Vector3.INF
+	return frame * Vector3(corner.x, 0.0, corner.y)
+
+static func clear_landing(view: MapRoomView, start: Vector3, turn: Vector3, goal: Vector3) -> bool:
+	var area := RoomArea.of(view)
+	var boxes: Array[AABB] = []
+	for solid: AABB in StandClear.solids(view):
+		boxes.append(AABB((solid.position - start) / view.wall_scale, solid.size / view.wall_scale))
+	var step := StandClear.BODY * view.wall_scale
+	var here := start
+	for there: Vector3 in [turn, goal]:
+		var steps := maxi(1, ceili(here.distance_to(there) / step))
+		for i: int in range(steps + 1):
+			var point := here.lerp(there, float(i) / steps)
+			var local := view.to_local(point)
+			if not area.clears_swing(local, StandClear.BODY) or not FigureFloor.on_floor(view, local, step, StandClear.BODY):
+				return false
+			if not StandClear.is_free(boxes, (point - start) / view.wall_scale) or RoomSpots.in_way_well(local, view.anchors):
+				return false
+		here = there
+	return true
+
+static func join_landing(down: Dictionary, frame: Transform3D, points: PackedVector3Array, complete: bool) -> bool:
+	var lip := frame * Vector3(0.0, 0.0, WayShape.hole(down).position.y)
+	if not complete or points.size() < 3 or points[-3].distance_to(lip) > 0.01:
+		return false
+	points.remove_at(points.size() - 2)
+	return true
+
+func leave_stair(id: String, down: Dictionary, points: PackedVector3Array, goal: Vector3, complete: bool) -> bool:
+	var window := ports.map.window()
+	var view := window.view_of(id)
+	if view == null or not view.is_inside_tree() or view.bridge or view.surfaced or not RoomExits.stair_hole(view).has_area():
+		return false
+	var catalogue := ports.map.catalogue()
+	var far := KnownWays.far_end(catalogue, id, "down", DiscoveryPolicy.of(catalogue))
+	if far.is_empty() or window.view_of(far) == null:
+		return false
+	var up := TypedRead.dict(window.places(far), "exit:up")
+	if up.has("ground_route") or up.get("placed_by") == "hand" or not RoomWaysBuilder.hand_model(view, "down").is_empty() \
+			or not RoomWaysBuilder.hand_model(window.view_of(far), "up").is_empty() or WayModel.is_way(window.view_of(far), "up"):
+		return false
+	var linked := RoomAnchors.linked_down(catalogue, far, up)
+	if linked.is_empty() or not RoomSpots.hole_rect(linked).is_equal_approx(RoomSpots.hole_rect(down)):
+		return false
+	var frame := window.ground_placement(id) * WayShape.frame("down", down)
+	if WayShape.arrow_only(down) and not join_landing(down, frame, points, complete):
+		return false
+	var corner := landing_turn(down, frame, goal)
+	if corner.is_finite() and clear_landing(view, points[-1], corner, goal):
+		points.append(corner)
+		return true
+	return false
+
 func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Vector3, duration: float) -> Vector3:
 	var anchor: Dictionary = ports.map.window().places(id).get("exit:" + direction, {})
 	if not anchor.has("way"):
@@ -1028,18 +1105,27 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 	var points := PackedVector3Array()
 	var climb_anchor: Dictionary = anchor
 	var climb_direction: String = direction
+	var window := ports.map.window()
+	var complete := false
 	if WayShape.arrow_only(anchor) and not anchor.has("ground_route"):
 		var far: String = KnownWays.far_end(ports.map.catalogue(), id, direction, DiscoveryPolicy.of(ports.map.catalogue()))
 		var back: String = BakedRooms.opposite(direction)
 		var drawn: Dictionary = ports.map.window().places(far).get("exit:" + back, {}) if not far.is_empty() else {}
 		if WayShape.drawn_room_end(drawn) and not drawn.has("ground_route"):
 			var out_of: PackedVector3Array = WayShape.route(drawn, back)
+			complete = back == "up" and drawn.get("way") == "stairs" \
+				and flight_route(window.view_of(far), drawn, window.ground_placement(far), out_of)
 			for k: int in range(out_of.size() - 1, -1, -1):
-				points.append(ports.map.window().in_ground(far, WayShape.walk_in_room(back, drawn, out_of[k])))
+				points.append(out_of[k] if complete else window.in_ground(far, WayShape.walk_in_room(back, drawn, out_of[k])))
 			climb_anchor = drawn
 			climb_direction = back
-	for local: Vector3 in WayShape.route(anchor, direction):
-		points.append(ports.map.window().in_ground(id, WayShape.walk_in_room(direction, anchor, local)))
+	var route := WayShape.route(anchor, direction)
+	var trimmed := direction == "up" and anchor.get("way") == "stairs" \
+		and flight_route(window.view_of(id), anchor, window.ground_placement(id), route)
+	for local: Vector3 in route:
+		points.append(local if trimmed else window.in_ground(id, WayShape.walk_in_room(direction, anchor, local)))
+	var bent := direction == "down" and anchor.get("way") == "stairs" and not anchor.has("ground_route") \
+		and leave_stair(id, anchor, points, goal, complete)
 	var route_count: int = points.size()
 	var reached: Array[float] = [0.0]
 	for i: int in range(1, route_count):
@@ -1065,6 +1151,11 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 		first.y = 0.0
 		figure.face_towards(first if first.length() > 0.01 else off)
 	figure.move_path(points, seconds)
+	if bent:
+		var across := points[route_count - 1] - points[route_count - 2]
+		Later.after(figure, seconds * reached[route_count - 2] / total, func() -> void:
+			if figure.target_position == goal:
+				figure.face_towards(across))
 	var walk_speed: float = total / maxf(seconds, 0.01)
 	if not spans.is_empty():
 		for span: Vector2i in spans:
