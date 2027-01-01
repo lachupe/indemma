@@ -17,6 +17,7 @@ if not __package__:
     sys.path.insert(0, str(ROOT))
 
 FOLDER = ROOT / "assets" / "house_parts" / "hobbit"
+WAYS = ROOT / "assets" / "house_parts" / "hobbit_way"
 TABLE = ROOT / "data" / "house_kit" / "hobbit_houses.json"
 SURFACES = ("body", "trim", "accent")
 NEAR, MIDDLE, FAR = LEVELS = ("near", "middle", "far")
@@ -153,7 +154,7 @@ class Solid:
         return np.array(rows, float), np.array(order, np.uint32).reshape(-1, 3)
 
 
-def glb(name, solids):
+def glb(name, solids, finish=""):
     data, views, accessors, primitives, looks = b"", [], [], [], []
     for surface in SURFACES:
         held = [solid.rows() for solid in solids if solid.surface == surface]
@@ -175,7 +176,7 @@ def glb(name, solids):
             data += values.tobytes()
         order_at = held_by.pop("")
         primitives.append({"attributes": held_by, "indices": order_at, "material": len(looks)})
-        looks.append({"name": surface, "pbrMetallicRoughness": {"baseColorFactor": [0.7, 0.7, 0.65, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.9}})
+        looks.append({"name": finish or surface, "pbrMetallicRoughness": {"baseColorFactor": [0.7, 0.7, 0.65, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.9}})
     doc = {"asset": {"version": "2.0", "generator": "Indemma tools/house_lab"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0, "name": name}],
            "meshes": [{"name": name, "primitives": primitives}], "materials": looks, "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(data)}]}
     text = json.dumps(doc, separators=(",", ":")).encode()
@@ -960,14 +961,32 @@ def parts(table):
     return made
 
 
+def round_way():
+    """The doorway a hand line gives a hobbit home's side, whose opening the bake takes for the way, and the round leaf of both faces that fills it."""
+    half, high, wide, tall, deep = 1.0, 2.0, 2.1, 4.15, 0.64
+    panel = Solid(smooth=20.0)
+    bows = [(half * math.cos(t), high - half + half * math.sin(t)) for t in np.linspace(math.pi, 0.0, 33)]
+    low = [(-wide, 0.0), (-half, 0.0), *bows, (half, 0.0), (wide, 0.0)]
+    panel.loft([[panel.at(spot) for spot in ((x, y, deep), (x, y, -deep), (x, tall, -deep), (x, tall, deep))] for x, y in low])
+    spec = {"kind": "round", "half": half + 0.03, "high": high + 0.045}
+    front, back = (leaf(spec, "round-way", np.array((0.045, 0.12, 0.04))) for _ in range(2))
+    flat = back.pop()
+    flat.points = [(x, y, 0.065 + (z - 0.065) * 0.4) for x, y, z in flat.points]
+    return {"gate": ([panel], "bree_timber"), "door-leaf": ([*front, *stood([*back, flat], (0.0, 0.0, 0.0), math.pi)], "hobbit_leaf")}
+
+
 def main():
     parser = argparse.ArgumentParser(description="Makes the hobbit houses' parts in assets/house_parts/hobbit from data/house_kit/hobbit_houses.json")
     parser.add_argument("--out", type=Path, default=FOLDER)
+    parser.add_argument("--ways", type=Path, default=WAYS)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     for name, solids in parts(json.loads(TABLE.read_text(encoding="utf-8"))).items():
         (args.out / f"{name}.glb").write_bytes(glb(name, solids))
         print(f"{name}: {sum(len(solid.faces) for solid in solids)} triangles")
+    args.ways.mkdir(parents=True, exist_ok=True)
+    for name, (solids, finish) in round_way().items():
+        (args.ways / f"{name}.glb").write_bytes(glb(name, solids, finish))
 
 
 if __name__ == "__main__":

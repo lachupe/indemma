@@ -109,6 +109,12 @@
    "shape": "arch",
    "width": 2.0
   },
+  "house_parts/hobbit_way/door-leaf": {
+   "depth": 0.37,
+   "height": 1.99,
+   "shape": "arch",
+   "width": 1.98
+  },
   "house_parts/lorien/door-leaf": {
    "depth": 0.16,
    "height": 3.41,
@@ -476,6 +482,12 @@
    "height": 3.4,
    "shape": "arch",
    "width": 2.75
+  },
+  "house_parts/hobbit_way/gate": {
+   "depth": 1.28,
+   "height": 2.0,
+   "shape": "arch",
+   "width": 2.0
   },
   "house_parts/lorien/guard-gate": {
    "depth": 0.76,

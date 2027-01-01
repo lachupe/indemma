@@ -8,13 +8,15 @@ from pathlib import Path
 
 import numpy as np
 
+from bake.edges import kit_face, way_opening
+from bake.room_rules import wall_kits
 from tests import test_smial_rooms as rooms
 from tools import house_drawers, old_kit
 from tools.house_lab import bree_details, hobbit_parts, part_mesh, smial_rooms
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME, KEY, SPACE = "114933", "mume:574955", "space:pintsize-s-modest-hobbit-home-home"
-BODY, FREE = 0.3, 0.05
+BODY, FREE, HUNG_IN = 0.3, 0.05, 0.46
 
 
 def load(rel: str) -> dict:
@@ -48,6 +50,7 @@ class HillHome(unittest.TestCase):
         cls.measure = smial_rooms.ROOMS[HOME].measure
         cls.hand = load("data/overlays/readings.json")["rooms"][KEY]
         ((cls.door, cls.sill),) = [(at, sill) for name, at, sill in cls.spec["bank"]["front"] if name.startswith("door")]
+        cls.kit = load("data/overlays/layout_hand.json")["rooms"][KEY]["doorway_kits"]["east"]
         cls.things = cls.standing()
 
     @classmethod
@@ -144,14 +147,49 @@ class HillHome(unittest.TestCase):
             if not self.plan["frames"]["0.0"][side]["way"]:
                 self.assertEqual(count.min(), 1, side)
 
-    def test_the_doorway_is_open_through_the_whole_wall(self) -> None:
+    def test_the_doorway_is_a_round_hole_through_the_whole_wall(self) -> None:
         _east, _north, wide, tall = self.plan["frames"]["0.0"]["east"]["way"]
-        along, up = np.meshgrid(np.linspace(-wide / 2 + FREE, wide / 2 - FREE, 21), np.linspace(FREE, tall - FREE, 27))
-        spots = np.stack([along.ravel(), up.ravel()], 1)
-        for depth in np.linspace(self.measure.stand + 0.01, self.measure.back - 0.01, 9):
-            for row in self.side("east"):
-                held = rooms.covers(rooms.outline_at(rooms.seen_from_inside(row, "east"), depth), spots)
-                self.assertFalse(held.any(), (row["key"], depth))
+        turns = np.linspace(0.0, math.tau, 48, endpoint=False)
+        for reach, free in ((wide / 2 - FREE, True), (wide / 2 + FREE, False)):
+            spots = np.array([(reach * math.cos(t), tall / 2 + reach * math.sin(t)) for t in turns])
+            spots = spots[spots[:, 1] > FREE]
+            for depth in np.linspace(self.measure.stand + 0.01, self.measure.back - 0.01, 12):
+                shut = np.zeros(len(spots), bool)
+                for row in self.side("east"):
+                    shut |= rooms.covers(rooms.outline_at(rooms.seen_from_inside(row, "east"), depth), spots)
+                if free:
+                    self.assertFalse(shut.any(), depth)
+                elif depth > self.measure.face + smial_rooms.REBATE_DEEP:
+                    self.assertTrue(shut.all(), depth)
+
+    def test_the_inside_leaf_fills_its_hole_and_turns_free_of_the_wall(self) -> None:
+        kit = wall_kits.row(self.kit)
+        (mesh,) = part_mesh.read(hobbit_parts.WAYS / "door-leaf.glb")
+        points = mesh["vertices"] - (mesh["vertices"].min(0) + mesh["vertices"].max(0)) / 2
+        points *= np.array([2.0, 2.0, kit["own_leaf"]["size"][2]]) / np.ptp(points, axis=0)
+        points += np.array([-1.0, 1.0, kit["own_leaf"]["size"][2] / 2])
+        walls = [(row["key"], rooms.seen_from_inside(row, "east")) for row in self.side("east")]
+        depth = kit_face.in_stated_kit(self.kit)["opening"]["depth"]
+        seat = self.measure.back - HUNG_IN - depth / 2
+        self.assertAlmostEqual(seat, self.measure.stand, places=2)
+        for turn in np.radians((0, 5, 15, 30, 50, 80)):
+            along = 1.0 + points[:, 0] * math.cos(turn) - points[:, 2] * math.sin(turn)
+            out = seat + points[:, 0] * math.sin(turn) + points[:, 2] * math.cos(turn)
+            for key, wall in walls:
+                for low in np.arange(max(wall[:, 2].min(), seat), min(wall[:, 2].max(), out.max()), 0.04):
+                    near = (out >= low) & (out < low + 0.04)
+                    if near.any():
+                        cut = rooms.outline_at(wall, low + 0.02) if low + 0.02 <= wall[:, 2].max() else np.zeros((0, 2))
+                        held = rooms.covers(cut, np.stack([along[near], points[near][:, 1]], 1))
+                        self.assertFalse(held.any(), (key, round(math.degrees(turn))))
+
+    def test_the_bake_gives_the_way_the_round_opening_both_plans_are_cut_for(self) -> None:
+        opening = kit_face.in_stated_kit(self.kit)["opening"]
+        self.assertEqual(opening["shape"], "arch")
+        self.assertEqual(self.front["way_opening"], [opening["width"], opening["height"]])
+        self.assertEqual(self.plan["frames"]["0.0"]["east"]["way"][2:], self.front["way_opening"])
+        chosen = way_opening.fitted_leaf("plank", opening, [wall_kits.leaf_of(self.kit, "", "")])
+        self.assertEqual((chosen["kind"], chosen["own"]), (self.front["leaf_kind"], True))
 
     def test_the_lid_lifts_and_nothing_else_closes_the_room(self) -> None:
         self.assertFalse(self.plan.get("under", False))

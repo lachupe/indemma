@@ -97,9 +97,9 @@
 			"way": "114930:west|114933:east",
 			"way_opening": [
 				2.0,
-				2.7
+				2.0
 			],
-			"leaf_kind": "plank",
+			"leaf_kind": "kit",
 			"props": [
 				{
 					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Shrub_Bushy_Round.glb",

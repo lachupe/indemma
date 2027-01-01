@@ -827,6 +827,7 @@ The covering's coordinates run down the slope and along the eave, so its materia
 
 A `bank` that holds a `hill` and a `hall` has no back behind its door: the doorway runs through the wall into a dark hall with a board floor under the turf, so an open leaf shows depth and no second disc.
 Pintsize's home (114933) is the first home with both halves: `modest-hole` stands at the front of its space, and `tools/house_lab/smial_rooms.py` draws the room inside as a whole house. Its record there says `roofed` and holds its own `Measure`, because a home on the land is no smial under the ground: the plan is `small`, lies under a roofed sky and carries one turf lid that lifts with the roof. The inside is larger than the hill outside. The records of other smials keep the measures they had.
+Its doorway is the wall kit `hobbit_round_door` (`assets/house_parts/hobbit_way/`, written by `python3 -m tools.house_lab.hobbit_parts --ways`): a gate piece with a round hole of 2.0 x 2.0 m and a round leaf with a knob on both faces. The home's line in `data/overlays/layout_hand.json` states it with `doorway_kits`, and the bake takes the way's opening and leaf from it; both plans are cut for that opening, so the home is drawn by them only on a world baked with that line.
 
 See the lab views with `tools/house_lab/ring_view.gd` and
 `--scene=res://tools/house_lab/hobbit_ring_view.json`, a scene `python3 -m tools.house_lab.hobbit_view` writes together with its views; `NAME@2` and

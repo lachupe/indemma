@@ -15,8 +15,9 @@ STAND, FACE, BACK, TALL = 7.36, 7.46, 7.92, 4.15
 ROUND = 1.1
 RAIL, PANELLING = (0.95, 1.03), 0.05
 EYE, GLASS, SPLAY, CELL = 1.75, 0.5, 0.62, 0.72
-TURNS = 16
+TURNS, DOOR_TURNS = 16, 32
 DOOR_RING = (1.70, 1.95)
+REBATE, REBATE_DEEP, ROUND_RING = 1.25, 0.25, 1.5
 ROCK = 8.0
 LID = 0.7
 
@@ -42,13 +43,14 @@ class Look(NamedTuple):
     view: str = ""
     measure: Measure = CELLED
     roofed: bool = False
+    round_door: bool = False
 
 
 ROOMS = {
     "118124": Look("mume:6762355", {"north": (-5.0, -3.0, 3.0, 5.0), "east": (2.3, 4.9), "west": (-4.9, -2.3)},
                    {"north": (-4.0, 4.0), "south": (-3.2, 0.0, 3.2), "east": (-2.8, 0.6, 3.6), "west": (-3.6, -0.6, 2.8)}, False, "archet"),
     "118125": Look("mume:13642783", {}, {side: (-6.0, -2.0, 2.0, 6.0) for side in SIDES}, True),
-    "114933": Look("mume:574955", {"east": (2.73,)}, {"north": (-2.2, 2.2), "south": (-2.2, 2.2), "west": (-2.2, 2.2)}, False, "country", Measure(4.5, 4.6, 5.6, 3.6), True),
+    "114933": Look("mume:574955", {"east": (2.73,)}, {"north": (-2.2, 2.2), "south": (-2.2, 2.2), "west": (-2.2, 2.2)}, False, "country", Measure(4.5, 4.6, 5.6, 3.1), True, True),
 }
 
 
@@ -157,15 +159,33 @@ def doorway(wall: Wall, along: float, wide: float, tall: float) -> None:
         wall.hull(f"door/board-{name}", "smial_panel", OAK, [(x, max(y, 0.0)) for x, y in bow], [(x, max(y, 0.0)) for x, y in bow], (wall.measure.stand + 0.03, wall.measure.face))
 
 
+def round_doorway(wall: Wall, way: tuple[float, float, float]) -> None:
+    """A round hole through the wall for a round leaf: the leaf shuts against a rebate, wide enough before it for the leaf to turn out of."""
+    (along, wide, tall), (stand, face, back, _tall) = way, wall.measure
+    if abs(wide - tall) > 0.01:
+        raise ValueError(f"a round door needs an opening as high as it is wide, not {wide} x {tall}")
+    centre, turns = (along, tall / 2), [math.tau * k / DOOR_TURNS for k in range(DOOR_TURNS + 1)]
+    for k, (one, two) in enumerate(itertools.pairwise(turns)):
+        for name, part, look, radius, out in (("ring", "smial_frame", POST, REBATE, (stand, face)), ("rebate", "smial_wall", PLASTER, REBATE, (face, face + REBATE_DEEP)),
+                                              ("round", "smial_wall", OAK, wide / 2, (face + REBATE_DEEP, back))):
+            edge = arc if name == "ring" else on_square
+            line = [arc(centre, radius, one), edge(centre, ROUND_RING, one), edge(centre, ROUND_RING, two), arc(centre, radius, two)]
+            line = [(x, max(y, 0.0)) for x, y in line]
+            line = [spot for spot, last in zip(line, [line[-1], *line], strict=False) if math.dist(spot, last) > 0.005]
+            if max(y for _, y in line) > 0.005:
+                wall.hull(f"door/{name}-{k}", part, look, line, line, out)
+
+
 def side_rows(look: Look, side: str, way: tuple[float, float, float] | None) -> list[dict]:
     wall, (stand, face, back, tall) = Wall(side, look.measure), look.measure
     end = face - ROUND if not look.stone else back if side in ("north", "south") else face
     ends = (-end, end)
     fill = STONE if look.stone else PLASTER
-    hole = [(way[0] - way[1] / 2, way[0] + way[1] / 2)] if way else []
+    cut = ROUND_RING if look.round_door else way[1] / 2 if way else 0.0
+    hole = [(way[0] - cut, way[0] + cut)] if way else []
     cells = [(at - CELL, at + CELL) for at in look.portholes.get(side, ())]
     low, high = EYE - CELL, EYE + CELL
-    top = way[2] if way else 0.0
+    top = 0.0 if not way else way[2] / 2 + ROUND_RING if look.round_door else way[2]
     if cells or way:
         upper = max(high if cells else 0.0, top)
         for k, span in enumerate(gaps(*ends, hole)):
@@ -187,12 +207,15 @@ def side_rows(look: Look, side: str, way: tuple[float, float, float] | None) -> 
         return wall.rows
     for hand in (-1.0, 1.0):
         corner(wall, hand)
-    ringed = [(way[0] - DOOR_RING[1], way[0] + DOOR_RING[1])] if way else []
+    ring_half = ROUND_RING if look.round_door else DOOR_RING[1]
+    ringed = [(way[0] - ring_half, way[0] + ring_half)] if way else []
     posts = [(at - 0.1, at + 0.1) for at in look.posts.get(side, ())]
     for k, span in enumerate(gaps(*ends, [*ringed, *posts])):
         wall.box(f"panel-{k}", "smial_panel", OAK, span, (0.0, RAIL[0]), (face - PANELLING, face))
         wall.box(f"rail-{k}", "smial_panel", POST, span, RAIL, (stand + 0.02, face))
-    if way:
+    if way and look.round_door:
+        round_doorway(wall, way)
+    elif way:
         doorway(wall, *way)
     return wall.rows
 

@@ -502,6 +502,8 @@
     "res://assets/house_parts/hobbit/wing-cottage-walls-far.glb": ["wall",[-5.42,-0.45,-3.42],[10.89,5.95,7.24],"58b30803e2c4a3bc"],
     "res://assets/house_parts/hobbit/wing-cottage-walls-middle.glb": ["wall",[-5.92,-0.45,-3.42],[11.39,5.75,7.24],"d38ebf919695eacc"],
     "res://assets/house_parts/hobbit/wing-cottage-walls-near.glb": ["wall",[-5.92,-0.45,-3.42],[11.39,5.75,7.24],"f97a218d69630419"],
+    "res://assets/house_parts/hobbit_way/door-leaf.glb": ["door_leaf",[-0.992,-0.9994,-0.1338],[1.984,1.9943,0.3708],"a691704987205acd"],
+    "res://assets/house_parts/hobbit_way/gate.glb": ["block",[-2.1,0.0,-0.64],[4.2,4.15,1.28],"4ef72a17d331897e"],
     "res://assets/house_parts/homestead/barn-door.glb": ["door_leaf",[-1.85,-1.6165,-0.04],[3.7,3.2365,0.6074],"342da2370d9188d1"],
     "res://assets/house_parts/homestead/board-gable-half.glb": ["block",[-2.9,-0.0244,-0.1],[5.8,1.9569,0.178],"3165c7011566f3ce"],
     "res://assets/house_parts/homestead/board-gable.glb": ["block",[-2.9,-0.0298,-0.1],[5.8,3.2506,0.178],"52ca284658d1d3c3"],
