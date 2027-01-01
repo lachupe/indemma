@@ -10,12 +10,16 @@ const ROCK := Color(0.42, 0.39, 0.35)
 const COLD := Color(0.27, 0.32, 0.39)
 const WALL_UNDER: float = 10.0
 const WALL_OVERLAP: float = 2.0
-const ALONG: float = 4.0
+const ALONG: float = 3.0
 const COURSE_LEAST: float = 7.0
 const COURSE_MOST: float = 11.0
 const BACK: float = 0.7
 const BACK_MOST: float = 7.0
 const ROUGH: float = 2.4
+const CHIPPED: float = 0.9
+const HOLLOW: float = 0.5
+const SAG: float = 1.6
+const GRAIN: float = 0.45
 const LEDGE_FROM: float = 0.12
 const LEDGE_GROWTH: float = 9.0
 const LEDGE_MOST: float = 3.2
@@ -63,45 +67,56 @@ static func mesh(loops: Array[PackedVector2Array], level: Dictionary, origin: Ve
 	tool.generate_normals()
 	return GpuReadback.made(tool)
 
-static func add_cliff(tool: SurfaceTool, loop: PackedVector2Array, floor_y: float, top: float, origin: Vector3i) -> void:
-	var line: PackedVector2Array = rounded(loop)
+static func rock() -> FastNoiseLite:
 	var noise := FastNoiseLite.new()
 	noise.seed = 4711
 	noise.frequency = 0.06
+	return noise
+
+static func add_cliff(tool: SurfaceTool, loop: PackedVector2Array, floor_y: float, top: float, origin: Vector3i) -> void:
+	var line: PackedVector2Array = rounded(loop)
+	var noise: FastNoiseLite = rock()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1399634
 	var depth: float = top
 	var back: float = 0.0
-	var upper: Array[Vector3] = ring(line, noise, floor_y, depth, back, 0.0, origin)
+	var upper: Array[Vector3] = ring(line, noise, floor_y, depth, back, origin)
 	while depth < SEEN_DEPTH:
 		var next: float = depth + rng.randf_range(COURSE_LEAST, COURSE_MOST)
-		var foot: Array[Vector3] = ring(line, noise, floor_y, next, back, 0.0, origin)
+		var half: float = (depth + next) * 0.5
+		var hollow: Array[Vector3] = ring(line, noise, floor_y, half, back + HOLLOW, origin)
+		var foot: Array[Vector3] = ring(line, noise, floor_y, next, back, origin)
 		tool.set_smooth_group(UPRIGHT)
-		band(tool, upper, foot, stone(depth), stone(next))
-		var edge: Array[Vector3] = ring(line, noise, floor_y, next, back, 1.0, origin)
+		var middle: PackedColorArray = worn(hollow, noise, origin, stone(half))
+		band(tool, upper, hollow, worn(upper, noise, origin, stone(depth)), middle)
+		band(tool, hollow, foot, middle, worn(foot, noise, origin, stone(next)))
+		var edge: Array[Vector3] = ring(line, noise, floor_y, next, back, origin, true)
 		tool.set_smooth_group(LEVEL)
-		band(tool, foot, edge, stone(next, LEDGE_LIGHT), stone(next, LEDGE_LIGHT))
-		var under: Array[Vector3] = ring(line, noise, floor_y, next, back, 1.0, origin, LEDGE_THICK)
+		band(tool, foot, edge, worn(foot, noise, origin, stone(next, LEDGE_LIGHT)), worn(edge, noise, origin, stone(next, LEDGE_LIGHT)))
+		var under: Array[Vector3] = ring(line, noise, floor_y, next, back, origin, true, LEDGE_THICK)
 		tool.set_smooth_group(UPRIGHT)
-		band(tool, edge, under, stone(next), stone(next, UNDERCUT))
+		band(tool, edge, under, worn(edge, noise, origin, stone(next)), even(under, stone(next, UNDERCUT)))
 		depth = next + LEDGE_THICK
 		back = minf(back + BACK, BACK_MOST)
-		upper = ring(line, noise, floor_y, depth, back, 0.0, origin)
+		upper = ring(line, noise, floor_y, depth, back, origin)
 		tool.set_smooth_group(LEVEL)
-		band(tool, under, upper, stone(depth, UNDERCUT), stone(depth, UNDERCUT))
-	var last: Array[Vector3] = ring(line, noise, floor_y, DEPTH, back, 0.0, origin)
+		band(tool, under, upper, even(under, stone(next, UNDERCUT)), even(upper, stone(depth, UNDERCUT)))
+	var last: Array[Vector3] = []
+	for point: Vector3 in upper:
+		last.append(Vector3(point.x, ChimneyShaft.in_window(Vector2.ZERO, floor_y - DEPTH, origin).y, point.z))
 	tool.set_smooth_group(UPRIGHT)
-	band(tool, upper, last, Color.BLACK, Color.BLACK)
+	band(tool, upper, last, even(upper, Color.BLACK), even(last, Color.BLACK))
 
-static func ring(line: PackedVector2Array, noise: FastNoiseLite, floor_y: float, depth: float, back: float, ledge: float, origin: Vector3i,
-		lower: float = 0.0) -> Array[Vector3]:
+static func ring(line: PackedVector2Array, noise: FastNoiseLite, floor_y: float, depth: float, back: float, origin: Vector3i,
+		ledge: bool = false, lower: float = 0.0) -> Array[Vector3]:
 	var found: Array[Vector3] = []
 	for i: int in range(line.size()):
 		var at: Vector2 = line[i] * Grid.SIZE
-		var out: float = back + ROUGH * (0.5 + 0.5 * noise.get_noise_3d(at.x, depth, at.y))
-		if ledge > 0.0:
-			out -= ledge_at(noise, at, depth) * ledge
-		found.append(ChimneyShaft.in_window((at + ChimneyShaft.outward(line, i) * out) / Grid.SIZE, floor_y - depth - lower, origin))
+		var out: float = back + ROUGH * (0.5 + 0.5 * noise.get_noise_3d(at.x, depth, at.y)) + CHIPPED * noise.get_noise_3d(at.x * 5.0, depth * 5.0, at.y * 5.0)
+		if ledge:
+			out -= ledge_at(noise, at, depth)
+		var sag: float = SAG * noise.get_noise_3d(at.x * 2.0 + 90.0, depth * 2.0, at.y * 2.0)
+		found.append(ChimneyShaft.in_window((at + ChimneyShaft.outward(line, i) * out) / Grid.SIZE, floor_y - depth - lower - sag, origin))
 	return found
 
 static func ledge_at(noise: FastNoiseLite, at: Vector2, depth: float) -> float:
@@ -120,15 +135,30 @@ static func rounded(loop: PackedVector2Array) -> PackedVector2Array:
 		found.append(dense[i] * 0.5 + (dense[(i - 1 + count) % count] + dense[(i + 1) % count]) * 0.25)
 	return found
 
-static func band(tool: SurfaceTool, upper: Array[Vector3], lower: Array[Vector3], high: Color, low: Color) -> void:
+static func band(tool: SurfaceTool, upper: Array[Vector3], lower: Array[Vector3], high: PackedColorArray, low: PackedColorArray) -> void:
 	for i: int in range(upper.size()):
 		var j: int = (i + 1) % upper.size()
 		if upper[i] == lower[i] and upper[j] == lower[j]:
 			continue
 		var corners: Array[Vector3] = [upper[i], upper[j], lower[j], lower[i]]
+		var tones: Array[Color] = [high[i], high[j], low[j], low[i]]
 		for t: int in [0, 1, 2, 0, 2, 3]:
-			tool.set_color(high if t < 2 else low)
+			tool.set_color(tones[t])
 			tool.add_vertex(corners[t])
+
+static func even(points: Array[Vector3], tone: Color) -> PackedColorArray:
+	var found := PackedColorArray()
+	found.resize(points.size())
+	found.fill(tone)
+	return found
+
+static func worn(points: Array[Vector3], noise: FastNoiseLite, origin: Vector3i, tone: Color) -> PackedColorArray:
+	var found := PackedColorArray()
+	var shift: Vector3 = RectIndex.units(origin)
+	for point: Vector3 in points:
+		var grain: float = 1.0 + GRAIN * noise.get_noise_3dv((point + shift) * 4.0)
+		found.append(Color(tone.r * grain, tone.g * grain, tone.b * grain))
+	return found
 
 static func add_bottom(tool: SurfaceTool, loop: PackedVector2Array, height: float, origin: Vector3i) -> void:
 	var bounds := Rect2(loop[0], Vector2.ZERO)
@@ -157,14 +187,15 @@ static func add_pier(tool: SurfaceTool, core: Dictionary, floor_y: float, origin
 			var shade: float = light(floor_y - height)
 			shades.append(Color(own.r * shade, own.g * shade, own.b * shade))
 		var dark := Color(shades[1].r * UNDERCUT, shades[1].g * UNDERCUT, shades[1].b * UNDERCUT)
-		var rings: Array[Array] = []
-		for step: Vector2 in [Vector2(radius, high), Vector2(radius + COLLAR_OUT, high), Vector2(radius + COLLAR_OUT, high - COLLAR_HIGH),
-				Vector2(radius, high - COLLAR_HIGH), Vector2(radius, low)]:
-			rings.append(round_pier(middle, turn, step.x, sides, step.y, origin))
-		band(tool, rings[0], rings[1], shades[0], shades[0])
-		band(tool, rings[1], rings[2], shades[0], shades[1])
-		band(tool, rings[2], rings[3], dark, dark)
-		band(tool, rings[3], rings[4], shades[1], shades[2])
+		var top: Array[Vector3] = round_pier(middle, turn, radius, sides, high, origin)
+		var brim: Array[Vector3] = round_pier(middle, turn, radius + COLLAR_OUT, sides, high, origin)
+		var lip: Array[Vector3] = round_pier(middle, turn, radius + COLLAR_OUT, sides, high - COLLAR_HIGH, origin)
+		var neck: Array[Vector3] = round_pier(middle, turn, radius, sides, high - COLLAR_HIGH, origin)
+		var foot: Array[Vector3] = round_pier(middle, turn, radius, sides, low, origin)
+		band(tool, top, brim, even(top, shades[0]), even(brim, shades[0]))
+		band(tool, brim, lip, even(brim, shades[0]), even(lip, shades[1]))
+		band(tool, lip, neck, even(lip, dark), even(neck, dark))
+		band(tool, neck, foot, even(neck, shades[1]), even(foot, shades[2]))
 		high = low
 
 static func round_pier(middle: Vector2, turn: float, out: float, sides: int, height: float, origin: Vector3i) -> Array[Vector3]:

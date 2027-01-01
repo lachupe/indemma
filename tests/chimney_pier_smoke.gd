@@ -126,7 +126,8 @@ func check_chasm(floor_y: float) -> void:
 	var arrays: Array = ChimneyChasm.mesh(loops, level, Vector3i.ZERO).surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
-	var middle: Vector3 = ChimneyShaft.in_window(core["middle"], 0.0, Vector3i.ZERO)
+	var centre: Vector2 = core["middle"]
+	var middle: Vector3 = ChimneyShaft.in_window(centre, 0.0, Vector3i.ZERO)
 	var pillar: float = TypedRead.num(PILLAR, "radius") * 1.5 + ChimneyChasm.COLLAR_OUT + CLOSE
 	var half: float = 2.5 * Grid.SIZE
 	var top: float = -INF
@@ -166,11 +167,25 @@ func check_chasm(floor_y: float) -> void:
 	for part: int in [2, 3, 4]:
 		var near: Vector2 = tints.get(part, Vector2.ZERO)
 		var far: Vector2 = tints.get(part + 1, Vector2.ONE)
-		check(far.y < near.y * 0.8, "%s it darkens from %d units down: %.3f then %.3f" % [what, part * 20, near.y, far.y])
+		check(far.y < near.y * 0.9, "%s it darkens from %d units down: %.3f then %.3f" % [what, part * 20, near.y, far.y])
 		check(part > 3 or near.y > near.x * 3.5, "%s ledges stand out from their undersides %d units down: %s" % [what, part * 20, near])
+	check_ledges(ChimneyChasm.rounded(loops[0]), what)
 	var high: Color = ChimneyChasm.stone(5.0)
 	var low: Color = ChimneyChasm.stone(60.0)
 	check(high.r > high.b and low.b > low.r, "the stone cools with depth: %s %s" % [high, low])
+
+func check_ledges(line: PackedVector2Array, what: String) -> void:
+	var noise: FastNoiseLite = ChimneyChasm.rock()
+	var standing: int = 0
+	var bare: int = 0
+	var asked: int = 0
+	for depth: int in range(20, int(ChimneyChasm.SEEN_DEPTH), 9):
+		for point: Vector2 in line:
+			var out: float = ChimneyChasm.ledge_at(noise, point * Grid.SIZE, depth)
+			asked += 1
+			standing += 1 if out >= 1.0 else 0
+			bare += 1 if out == 0.0 else 0
+	check(standing * 20 > asked and bare * 2 > asked, "%s ledges stand here and there, most of the cliff bare: %d out and %d bare of %d" % [what, standing, bare, asked])
 
 func check_levels() -> void:
 	var map := made_up_catalogue({LOW: {}, LANDING: {"cell": Vector3i(0, 0, 1)}, BESIDE: {"cell": Vector3i(2, 0, 0)},

@@ -219,7 +219,7 @@ static func build_walls(catalogue: MapCatalogue, found: Dictionary, origin: Vect
 					var depth: float = minf(pair.y * WALL_RING, drop)
 					var height: float = floor_y + rises[pair.x] if pair.y == 0 else top - depth
 					var p: Vector2 = points[pair.x]
-					var push: float = noise.get_noise_3d(p.x * 3.0, depth * 0.35, p.y * 3.0) * rough
+					var push: float = 0.0 if snug and pair.y == 0 else noise.get_noise_3d(p.x * 3.0, depth * 0.35, p.y * 3.0) * rough
 					var normal: Vector2 = outward(points, pair.x)
 					var at: Vector2 = p + normal * push / Grid.SIZE
 					corners.append(in_window(at, height, origin))
@@ -242,15 +242,7 @@ static func build_walls(catalogue: MapCatalogue, found: Dictionary, origin: Vect
 			made += 2
 		if snug:
 			continue
-		var bounds := Rect2(points[0], Vector2.ZERO)
-		for p: Vector2 in points:
-			bounds = bounds.expand(p)
-		bounds = bounds.grow(1.0)
-		var plate: Array[Vector2] = [bounds.position, Vector2(bounds.end.x, bounds.position.y), bounds.end,
-			Vector2(bounds.position.x, bounds.end.y)]
-		for t: int in [0, 1, 2, 0, 2, 3]:
-			tool.set_color(Color.BLACK)
-			tool.add_vertex(in_window(plate[t], top - WALL_DEPTH, origin))
+		ChimneyChasm.add_bottom(tool, points, top - WALL_DEPTH, origin)
 		made += 2
 	if made == 0:
 		return null

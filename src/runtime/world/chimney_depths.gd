@@ -25,7 +25,7 @@ static func build(catalogue: MapCatalogue, level: Dictionary, origin: Vector3i) 
 	var axis: Vector2 = level["middle"]
 	var floor_y: float = float(level["floor"])
 	var core: Dictionary = TypedRead.dict(level, "core")
-	var lowest_stone: float = minf(floor_y, TypedRead.num(core, "base", floor_y))
+	var lowest_stone: float = ChimneyChasm.lowest_floor(level)
 	var node := Node3D.new()
 	node.name = "Depths"
 	var matte: int = MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE
