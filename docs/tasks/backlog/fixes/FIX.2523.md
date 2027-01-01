@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"test": "test_hand_conflicts.py"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_hand_conflicts tests.test_hand_layers tests.test_hand_merge tests.test_place_by_hand"
 deep_check: "hand_conflict_cases_smoke, geo_tool_smoke, hand_edits_hold_smoke and the landing gate"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/placing-finds-conflicts-0101"
+worktree: "mume3d-bf-1400"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1400", "branch": "fix/placing-finds-conflicts-0101", "started": "2027-01-01T21:32:50Z"}
 ---
 
 # FIX.2523 — Whoever places or moves a room learns of a conflict at that moment; the later check only counts what slipped through
