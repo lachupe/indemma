@@ -24,6 +24,65 @@ class WayPairs(unittest.TestCase):
     def pair(self):
         return way_pairs.pair_report(self.edge, self.rooms, self.records)
 
+    def linked(self, kind):
+        self.rooms.rect["lo"] = (*self.rooms.rect["hi"][:-1], 0)
+        self.edge.update(kind=kind)
+        self.lo = self.end("up", "hi", [0.0, 0.0], way=kind)
+        self.lo.update(reach=2.0, reach_by="pair")
+        self.hi = self.end("down", "lo", [0.0, 0.0], way=kind, placed_by="linked", column="lo", facing_way="arrow")
+        self.records = {"hi": {"down": self.hi}, "lo": {"up": self.lo}}
+
+    def test_section_uses_the_lip_and_actual_cut_before_reservation_margin(self):
+        self.linked("stairs")
+        self.hi["arrow_off"] = [-2.8, 0.0]
+        self.hi["arrive_off"] = [0.2, 2.0]
+        section = self.pair()["section"]
+        width, depth = way_shape.size_of({"way": "stairs"})
+        cut = way_shape.hole({"way": "stairs"})
+        self.assertEqual(section["status"], "measured")
+        self.assertEqual(section["rise_local"], 4.0)
+        self.assertEqual(section["footprint_world"], [float(width) / 2, float(depth) / 2])
+        self.assertEqual(section["floor_cut_world"], [float(side) / 2 for side in cut[2:]])
+        self.assertAlmostEqual(section["nominal"]["grade"], 4.0 / float(depth))
+        self.assertAlmostEqual(section["to_lip"]["run_world"], float(depth) / 4 - float(cut[1]) / 2)
+        self.assertGreater(section["to_lip"]["degrees"], section["nominal"]["degrees"])
+        self.assertTrue(section["straight_arrival"]["crosses_cut"])
+        self.assertGreater(section["straight_arrival"]["inside_world"], 0.0)
+        self.hi["arrive_off"] = [-2.8, 2.0]
+        self.assertEqual(self.pair()["section"]["straight_arrival"], {"crosses_cut": False, "inside_world": 0.0})
+
+    def test_ladder_has_no_pitch_or_invented_arrival(self):
+        self.linked("ladder")
+        self.hi.pop("arrive_off", None)
+        section = self.pair()["section"]
+        self.assertIsNone(section["straight_arrival"])
+        self.assertNotIn("to_lip", section)
+        self.assertNotEqual(section["footprint_world"], section["floor_cut_world"])
+
+    def test_only_public_matching_pairs_have_a_section(self):
+        self.linked("stairs")
+        self.edge.update(hidden=1, door=1)
+        self.assertEqual(self.pair()["section"], {"status": "secret"})
+        self.edge.update(hidden=0)
+        self.assertEqual(self.pair()["section"], {"status": "door"})
+        self.edge.update(door=None)
+        self.assertEqual(self.pair()["section"], {"status": "unknown cover"})
+        self.edge.update(door=0)
+        self.rooms.scale["hi"] = 0.25
+        self.assertEqual(self.pair()["section"], {"status": "no shared column"})
+        self.rooms.scale["hi"] = self.rooms.scale["lo"]
+        self.lo.pop("reach")
+        self.assertEqual(self.pair()["section"], {"status": "incomplete section"})
+        self.rooms.rect["hi"] = ("outside", -0.5, -0.5, 1, 1, 1)
+        self.assertEqual(self.pair()["section"], {"status": "different frames"})
+
+    def test_only_interior_travel_counts(self):
+        box = (0, 0, 2, 3)
+        for start, finish, length in [
+                ((1, -1), (1, 4), 3), ((3, 1), (-1, 1), 2), ((1, 1), (2, 1), 1),
+                ((1, 1), (1, 1), 0), ((-1, 0), (3, 0), 0), ((-1, 1), (1, -1), 0)]:
+            self.assertAlmostEqual(way_pairs.length_inside(start, finish, box), length)
+
     def test_only_the_drawing_end_reports_the_owned_prop(self):
         self.lo["owns_prop"] = "ladder@northwest"
         ends = self.pair()["ends"]

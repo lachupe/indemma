@@ -29,6 +29,7 @@ def nominal_opening(direction, anchor, frame):
         "surface": surface,
         "round_rule": direction == "down" and way_shape.round_hole(anchor),
         "local_size": [float(x) for x in local[2:]],
+        "local_front": float(local[1]),
         "plan_bounds": plan_box(frame, direction, anchor, local),
     }
     if anchor.get("way_door") and way_shape.drawn_room_end(anchor):
@@ -110,6 +111,62 @@ def compare(edge, ends):
     return result
 
 
+def length_inside(start, finish, bounds):
+    first, last = 0.0, 1.0
+    for a, b, low, high in zip(start, finish, bounds[:2], bounds[2:], strict=True):
+        if a == b:
+            if not low < a < high:
+                return 0.0
+            continue
+        enter, leave = sorted(((low - a) / (b - a), (high - a) / (b - a)))
+        first, last = max(first, enter), min(last, leave)
+    return max(0.0, last - first) * math.dist(start, finish)
+
+
+def section(edge, ends, comparison):
+    if edge["hidden"]:
+        return {"status": "secret"}
+    if edge["door"] or any(end.get("door") for end in ends.values()):
+        return {"status": "door"}
+    if edge["hidden"] != 0 or edge["door"] != 0:
+        return {"status": "unknown cover"}
+    if "anchor_distance" not in comparison:
+        return {"status": comparison["screen"]}
+    up, down = ends["up"], ends["down"]
+    kind, scale = up["fitting"], up["scale"]
+    if kind not in ("ladder", "stairs") or down["fitting"] != kind or up.get("arrow"):
+        return {"status": "other fitting"}
+    if (down.get("column") != up["room"] or down.get("placed_by") != "linked" or up.get("reach_by") != "pair"
+            or up["room_cells"] != down["room_cells"] or comparison["anchor_distance"] > 1e-6
+            or scale <= 0 or not math.isclose(scale, down["scale"])):
+        return {"status": "no shared column"}
+    if (up["local_size"] != down["local_size"] or up["facing"] % 90 or down["facing"] % 90
+            or (kind == "stairs" and up["facing"] != down["facing"])):
+        return {"status": "other geometry"}
+    foot, cut, rise = up["nominal"], down["nominal"], up.get("reach")
+    if not foot or not cut or cut["round_rule"] or rise is None or rise <= 0:
+        return {"status": "incomplete section"}
+    result = {
+        "status": "measured",
+        "rise_local": rise / scale,
+        "footprint_world": [scale * side for side in foot["local_size"]],
+        "floor_cut_world": [scale * side for side in cut["local_size"]],
+        "straight_arrival": None,
+    }
+    if kind == "stairs":
+        run = foot["local_size"][1]
+        lip = -cut["local_front"] - foot["local_front"]
+        if lip <= 0:
+            return {"status": "other geometry"}
+        for label, length in (("nominal", run), ("to_lip", lip)):
+            world = length * scale
+            result[label] = {"run_world": world, "grade": rise / world, "degrees": math.degrees(math.atan2(rise, world))}
+    if down["mouth"] is not None and down["arrival"] is not None:
+        length = length_inside(down["mouth"], down["arrival"], cut["plan_bounds"])
+        result["straight_arrival"] = {"crosses_cut": length > 1e-6, "inside_world": length}
+    return result
+
+
 def pair_report(edge, rooms, records):
     ends = {}
     for here, there in (("a", "b"), ("b", "a")):
@@ -117,7 +174,8 @@ def pair_report(edge, rooms, records):
         if direction and edge[here]:
             ends[direction] = end_report(rooms, records, edge[here], direction, edge[there])
     row = {k: edge[k] for k in ("key", "kind", "kind_source", "material", "door", "hidden", "one_way", "disagree", "culture")}
-    return row | {"ends": ends, "comparison": compare(edge, ends)}
+    comparison = compare(edge, ends)
+    return row | {"ends": ends, "comparison": comparison, "section": section(edge, ends, comparison)}
 
 
 def catalogue(world, selected):

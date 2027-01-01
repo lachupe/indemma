@@ -24,3 +24,11 @@ Omit the filters for every vertical edge. Use `--world PATH` to read a complete 
 - `comparison` gives signed spans along east and north. A negative span measures a gap. Zero means the bounds touch. The screen compares the stored reservations, with nominal spans alongside when available. It skips unrelated frames, ground routes, absent geometry and ambiguous links. Even separated reservations can describe a deliberate traverse. Overlap alone cannot prove clearance or a good approach.
 
 To compare two designs, inspect both mouths and arrivals, confirm support and evidence at each end, then compare the openings. Keep actor scale and camera identical in the corresponding views.
+
+## Read the vertical section
+
+`section.status` says which measurements apply. The report measures public ladders and straight stairs with a linked upper end, a measured pair rise, coincident anchors, matching frames, scale and room rectangles, and cardinal facings. Straight stairs also need matching headings. A secret, door or unknown cover goes to separate review. An unmeasured section makes no claim about clearance.
+
+- `footprint_world` and `floor_cut_world` give width and depth along the fitting axes. Both apply the room scale to the shared shape rules. The lower footprint can exceed the upper floor cut. The reservation margin belongs to neither measurement.
+- `rise_local` divides the recorded world rise by the room scale. On stairs, `nominal` uses the full footprint depth. `to_lip` measures from the foot to the upper cut's front edge. The two local axes point in opposite directions, so the upper edge changes sign in the lower frame. Each option gives the horizontal run in world units, rise divided by run, and pitch in degrees. These compare possible profiles. Inspect the selected mesh in Godot to see where it ends.
+- `straight_arrival` checks the segment from the upper mouth to its recorded arrival against the interior of the upper floor cut. It gives the length inside in world units. Touching an edge alone counts as zero. A missing point leaves the check null. A crossing flags a possible shortcut across the opening. The actual path can follow other points, and the final standing spot can move around props. A clear line still needs room for the figure and rails.
