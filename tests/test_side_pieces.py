@@ -1564,15 +1564,17 @@ class SecondLook(unittest.TestCase):
         self.assertLess(min(p.h for p in laid(said, town_edge="hedge")), sb.HEDGE_H)
         self.assertGreaterEqual(min(p.h for p in laid(said, town_edge="fence")), sb.HEDGE_H - 1e-6)
 
+    @mock.patch.object(sp, "PLACES", sp.PLACES)
     def test_a_people_that_keeps_its_hedges_has_them_clipped(self):
-        from bake.side_pieces import side_bodies as sb, side_variants
+        from bake.side_pieces import side_bodies as sb
+        from bake.side_pieces import side_variants
         said = "A thick hedge to the north blocks the way."
 
         def laid(people, text=said, town=False):
             rooms = {"c%d" % x: room(x, 0, text=text) for x in range(4)}
             edges = [dict(closed(r, "north"), closure_a={"kind": "hedge"}) for r in rooms]
             world = pw.make_world(rooms, landmarks=[{"id": "town", "kind": "settlement", "rooms": list(rooms)}] if town else [])
-            world.update(plates={}, places={"people": dict.fromkeys(rooms, people)}, diked=True)
+            world.update(plates={}, places={**side_variants.NOWHERE, "people": dict.fromkeys(rooms, people)}, diked=True)
             if town:
                 world["town_edge"] = ({}, {"Town": "hedge"})
             composed = sc.compose(world, edges)
@@ -1584,7 +1586,7 @@ class SecondLook(unittest.TestCase):
                 self.assertGreaterEqual(min(p.h for p in row), sb.HEDGE_H - 1e-6)
                 self.assertEqual(len({round(p.yaw % math.pi, 6) for p in row}), 1, key)
                 line = sorted(p.x for p in row)
-                self.assertLess(max(b - a for a, b in zip(line, line[1:])), 2.2, key)
+                self.assertLess(max(b - a for a, b in pairwise(line)), 2.2, key)
         for other in (laid("mannish"), laid(None), laid("elven", "A hedge runs along the north."), laid("elven", town=True)):
             self.assertEqual({p.kind for row in other.values() for p in row}, {"hedgerow"})
 

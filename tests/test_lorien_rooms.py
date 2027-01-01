@@ -7,6 +7,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +19,7 @@ from bake.shared import way_shape  # noqa: E402
 from tools.house_lab import lorien_city as city  # noqa: E402
 from tools.house_lab import lorien_flowers, lorien_grounds, lorien_rooms, part_mesh  # noqa: E402
 from tools.house_lab import lorien_parts as parts  # noqa: E402
+from tools.house_lab.lorien_parts import Fine  # noqa: E402
 from tools.house_lab.rivendell_landmarks import EXACT_PIECE_KEYS, exact_item_world_aabbs, stand_clear_is_free, write_glb  # noqa: E402
 
 KIT, HALF, PATH, REACH_UP = "lorien-rooms-1226", 8.0, 1.3, 2.4
@@ -320,11 +322,8 @@ class LorienRooms(unittest.TestCase):
                 bole = np.array([flet["trunk"][0], -flet["trunk"][1]]) * HALF
                 self.assertGreater(np.linalg.norm(spots - bole, axis=1).min(), BOLE, (room, line["pieces"]))
 
-    def test_the_ladder_of_the_peleryn_stands_before_the_green_wall_that_closes_its_south(self):
-        hand, room = read("data/overlays/layout_hand.json")["rooms"]["mume:10019152"], texts()["mume:10019152"]
-        self.assertEqual(hand["boundaries"], {"north": "hedge", "east": "none", "south": "none", "west": "none"})
-        frame = read("data/house_kit/mallorn_frames.json")["frames"]["space:lorien"]
-        self.assertTrue(frame["city"].endswith("lorien_city.json"))
+    def rampart_over(self, room: str):
+        self.assertTrue(read("data/house_kit/mallorn_frames.json")["frames"]["space:lorien"]["city"].endswith("lorien_city.json"))
         cell = [int(part) for part in re.search(r"^coord (.+)$", room, re.M)[1].split()]
         middle, line = np.array(city.spot(cell[:2])), []
         for row in read("data/house_kit/lorien_city.json")["wall"]:
@@ -340,6 +339,51 @@ class LorienRooms(unittest.TestCase):
             near = np.hypot(*apart.T).argmin()
             return float(np.interp(apart[near] @ line[near, 2:], *np.array(parts.PROFILE).T))
 
+        return turf
+
+    def test_no_wild_side_grows_where_the_green_wall_closes_a_room(self):
+        blocks, hand = texts(), read("data/overlays/layout_hand.json")["rooms"]
+        for room in ("mume:10019152", "mume:6532217"):
+            turf = self.rampart_over(blocks[room])
+            for x in np.arange(-HALF, HALF + 0.1, 0.5):
+                self.assertGreater(max(turf(x, south) for south in np.arange(5.0, HALF + 0.6, 0.1)), parts.WALK - 0.25, (room, x))
+            self.assertEqual(hand[room]["boundaries"]["south"], "none", room)
+
+    def test_the_crown_of_a_large_mallorn_hangs_over_the_benches_at_its_foot(self):
+        readings, seen = read("data/overlays/readings.json")["rooms"], 0
+        for room, tree in self.trees.items():
+            seats = [line for line in readings[room]["hand"] if line["prop"] in ("bench", "table")]
+            if "at the foot of a large mallorn" not in texts()[room].replace("\n|", " ") or not seats:
+                continue
+            spots = self.placed(tree)
+            crown = spots[spots[:, 2] > 0.43 * tree["height"], :2]
+            for line in seats:
+                seen += 1
+                self.assertLess(np.hypot(*(crown - line["at"]).T).min(), 1.0, (room, line["at"]))
+        self.assertGreater(seen, 3)
+
+    def test_a_ladder_that_is_the_way_up_stands_only_once(self):
+        self.assertIn("exit up", texts()["mume:10019152"])
+        self.assertIn("ladder", read("data/overlays/readings.json")["rooms"]["mume:10019152"]["suppress"])
+
+    def test_every_run_of_kerb_stones_is_closed(self):
+        for name, paths in (("knot", lorien_grounds.knot_paths()), ("fields", lorien_grounds.field_paths()), ("mirror", lorien_grounds.mirror_paths())):
+            made = Fine(name)
+            lorien_grounds.kerbs(made, paths, lorien_grounds.KERB_WIDE, lorien_grounds.KERB_HIGH, lambda rng: (1.0, 1.0, 1.0))
+            welded, spot = {}, []
+            for corner in np.array(made.rows, float)[:, :3].round(4):
+                spot.append(welded.setdefault(tuple(corner), len(welded)))
+            points, edges = list(welded), Counter()
+            for face in made.faces:
+                ring = [spot[i] for i in face]
+                edges.update(tuple(sorted(pair)) for pair in zip(ring, ring[1:] + ring[:1], strict=True) if pair[0] != pair[1])
+            loose = [edge for edge, uses in edges.items() if uses == 1 and max(points[edge[0]][1], points[edge[1]][1]) > 0.0]
+            self.assertEqual(len(loose), 0, (name, [points[edge[0]] for edge in loose[:4]]))
+
+    def test_the_ladder_of_the_peleryn_stands_before_the_green_wall_that_closes_its_south(self):
+        hand, room = read("data/overlays/layout_hand.json")["rooms"]["mume:10019152"], texts()["mume:10019152"]
+        self.assertEqual(hand["boundaries"], {"north": "hedge", "east": "none", "south": "none", "west": "none"})
+        turf = self.rampart_over(room)
         for x in np.arange(-HALF, HALF + 0.1, 0.5):
             self.assertLess(turf(x, 2.0), 0.0, x)
             self.assertGreater(max(turf(x, south) for south in np.arange(5.0, HALF + 0.6, 0.1)), parts.WALK - 0.2, x)
