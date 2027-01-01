@@ -292,6 +292,14 @@ def wall_freed(ineq, uppers):
     return [q for q in ineq if not (q[3] == "walk cap" and (q[0] in uppers or q[1] in uppers))]
 
 
+def side_cap(one, other):
+    """(the most a walked side between the two rooms steps, its name): WALK_CAP, or the story's own step where that is more. A way into a
+    miniature's land room keeps WALK_CAP whatever the story steps, its rooms touching here or not."""
+    if bool(one.get("land_room")) != bool(other.get("land_room")):
+        return WALK_CAP, WAY_IN_CAP
+    return max(WALK_CAP, abs(one["f"] - other["f"])), "walk cap"
+
+
 def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=None, hill_faces=(), canyon_walls=(), result=None, bounds=(), level_floor=(), constraints=None):
     """The planes of every room (h, gx, gy) by id, on their grids (ADR 0260). `level_floor`: the rooms the hand holds level (land_hand.json).
     `constraints`: the surface's own (constraint_pieces.taken()); None: built here from `inputs`, the same."""
@@ -467,7 +475,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     for (a, b), pr in pairs.items():
         if not pr["walked"] or pr["climb"] or (a not in col and b not in col) or "bridge" in (klass[a], klass[b]):
             continue
-        most = max(WALK_CAP, abs(rooms[a]["f"] - rooms[b]["f"]))
+        most, why = side_cap(rooms[a], rooms[b])
         wet_dry = [(w_, l_) for w_, l_ in ((a, b), (b, a)) if klass[w_] == "water" and klass[l_] not in ("water", "built") and l_ in col]
         if wet_dry:
             # a walked shore (FIX.294): the land comes down to the water, the story's step there or not
@@ -476,8 +484,8 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
             ineq.append((l_, w_, -most, "walk cap", 1e6))
             shores += 1
         else:
-            ineq.append((a, b, -most, "walk cap", 1e6))
-            ineq.append((b, a, -most, "walk cap", 1e6))
+            ineq.append((a, b, -most, why, 1e6))
+            ineq.append((b, a, -most, why, 1e6))
         caps += 1
     rep["walk_caps"] = caps
     rep["walked_shores"] = shores
