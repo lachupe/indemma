@@ -112,6 +112,7 @@
    "shutters": {"is": "", "words": "this is a sparse but comfortably built cabin"},
    "hearth": {"is": "north", "words": "different kinds of bows are hung above the fireplace", "ours": "the words name the fireplace, not its wall"},
    "shelves": {"is": "west", "words": "on a shelf at the back of the room"},
+   "windows": {"is": {"east": {"count": 2, "shape": "square"}}, "elsewhere": {"room": "125", "words": "two small windows and a sturdy oakdoor"}, "ours": "the words count them; that both look on the trail beside the door, and that they are square, is our choice"},
    "not_shown": []
   },
   "1390": {
