@@ -11,10 +11,13 @@ import numpy as np
 ROOT = Path(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, str(ROOT))
 
-from tools.house_lab import homes, part_mesh
+from tools.house_lab import door_view, homes, outer_crowns, part_mesh
 
 PIECES = json.loads((ROOT / "data" / "house_kit" / "parts.json").read_text(encoding="utf-8"))["pieces"]
 STORED = json.loads((ROOT / "data" / "house_kit" / "outer" / "homes.json").read_text(encoding="utf-8"))["spaces"]
+CROWNS = json.loads((ROOT / "data" / "house_kit" / "outer_crowns.json").read_text(encoding="utf-8"))["spaces"]
+OWN_BUILDERS = {space: "its own builder lays roof and walls, the eave rule of the homes has no part in it" for space in (outer_crowns.KHUZUR, *outer_crowns.authored_crowns())}
+UNDER_A_KNEE = 1.0
 EAVES = 1.2
 YARD = 3.0
 OVER_THE_RIDGE = 1.0
@@ -53,6 +56,7 @@ class OuterHomeBounds(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.meshes: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+        cls.pieces: dict[str, list[dict]] = {}
 
     def mesh_bounds(self, spec: dict) -> tuple[np.ndarray, np.ndarray]:
         lows, highs = [], []
@@ -86,7 +90,7 @@ class OuterHomeBounds(unittest.TestCase):
             look = plan["look"]
             walls = np.array([row["origin"] for row in plan["placements"] if row["part"] in WALLS or row["part"].endswith("_wall")])
             least, most = walls.min(axis=0), walls.max(axis=0)
-            ridge = look["high"] + look["depth"] / 2 * homes.PITCH
+            ridge = homes.eaves_of(homes.Look.from_saved(look), look["seed"].rpartition(":")[2]).plate + look["depth"] / 2 * homes.PITCH
             for row in plan["placements"]:
                 corners = self.drawn(row)
                 if corners is None:
@@ -108,6 +112,54 @@ class OuterHomeBounds(unittest.TestCase):
                 with self.subTest(space=space, key=row["key"]):
                     self.assertTrue(row["part"].startswith("home_thatch_"))
                     self.assertTrue(piece_for(row).get("files"), row["size"])
+
+    def faces(self, row: dict) -> list[np.ndarray]:
+        """The faces of what the game draws for a piece row, of each of its variants."""
+        spec = piece_for(row)
+        size = np.array(size_in(row, spec)) / np.array(spec["made"])
+        found = []
+        for file in spec["files"]:
+            if file not in self.pieces:
+                self.pieces[file] = part_mesh.read(ROOT / "assets" / "house_parts" / f"{file}.glb")
+            for surface in self.pieces[file]:
+                found += list((surface["vertices"] * size @ turned(row).T + np.array(row["origin"]))[surface["triangles"]])
+        return found
+
+    def framed(self, look: homes.Look, row: dict) -> door_view.Doorway:
+        """A doorway by the frame piece that stands round it: its casing above the steps."""
+        side = next(end for end, yaw in homes.SIDES.items() if yaw == row["yaw"])
+        word, along = homes.ROUGH_SIDES[side], 0 if side in ("zp", "zn") else 2
+        points = np.concatenate(self.faces(row))
+        casing = points[points[:, 1] > UNDER_A_KNEE]
+        face = door_view.SIDES[word][1] * (homes.halves(look)[side] - door_view.THROUGH)
+        return door_view.Doorway(row["key"], word, casing[:, along].min(), casing[:, along].max(), 0.0, round(float(casing[:, 1].max()), 4), face)
+
+    def margins(self, plan: dict) -> list[float]:
+        """How far over each casing of a stored home the lowest edge of its roof stands."""
+        look = homes.Look.from_saved(plan["look"])
+        front = homes.front_of(look)
+        back = homes.SIDES[front] - homes.FACING[plan["door_side"]]
+        rows = [row | {"origin": homes.turned(tuple(row["origin"]), back), "yaw": round((row["yaw"] + back) % 360.0, 2)} for row in plan["placements"]]
+        if homes.is_rough(look):
+            side = homes.ROUGH_SIDES[front]
+            door = door_view.cased(rows, side, -look.shift if front == "xp" else look.shift, *homes.table()["doors"][look.door], homes.halves(look)[front] * door_view.SIDES[side][1])
+            doors, roof = [door], [face for row in rows if row["layer"] == "roof" and row["shape"] != "anchor" and row["part"] not in door_view.TRIM for face in door_view.faces_of(row)]
+        else:
+            doors = [self.framed(look, row) for row in rows if row["part"] in ("home_door_frame", "barn_door_frame")]
+            roof = [face for row in rows if row["part"].startswith("home_thatch_") for face in self.faces(row)]
+        self.assertTrue(roof, "no roof was found")
+        self.assertEqual(len(doors), 1 + len(look.doorways) + len(look.extra_doors), "a doorway was not found")
+        return [door_view.lowest(roof, door) - door.head for door in doors]
+
+    def test_no_eave_hangs_before_a_doorway_or_its_casing(self) -> None:
+        for space, plan in (*STORED.items(), *CROWNS.items()):
+            with self.subTest(space=space):
+                if space in OWN_BUILDERS:
+                    self.assertNotIn("look", plan)
+                    continue
+                for margin in self.margins(plan):
+                    self.assertGreaterEqual(round(margin, 4), door_view.CLEAR)
+
 
 if __name__ == "__main__":
     unittest.main()

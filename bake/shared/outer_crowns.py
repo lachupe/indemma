@@ -55,3 +55,10 @@ def door_along(space, room, side, project=PROJECT):
         return None
     east, _up, south = leaf["origin"]
     return float(east) if side in ("north", "south") else -float(south)
+
+
+@code_ran.memo()
+def land_plots():
+    """Single-room houses that keep their miniature as a land stamp under a separate playable frame."""
+    with open(os.path.join(PROJECT, "data/house_kit/land_plots.json"), encoding="utf-8") as handle:
+        return json.load(handle)["spaces"]

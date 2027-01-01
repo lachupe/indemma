@@ -39,6 +39,7 @@ const VIEW: String = "view"
 const VIEWS: Dictionary[String, Shader] = {
 	"archet": preload("res://src/runtime/houses/shaders/view_archet.gdshader"),
 	"country": preload("res://src/runtime/houses/shaders/view_country.gdshader"),
+	"crevice": preload("res://src/runtime/houses/shaders/view_crevice.gdshader"),
 }
 const HOUR_UNKNOWN: float = -1.0
 const ROW: int = 16
