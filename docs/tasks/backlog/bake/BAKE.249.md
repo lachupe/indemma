@@ -43,7 +43,7 @@ A test for each of parts 1 to 3 against the plain form (points beside cover, at 
 
 ## Decisions and evidence
 
-Study with measurements and what was ruled out: <storage>/topics/far-view-0101/STUDY.md. The card, not the preparation, set the pace of the drawing on 31 December.
+Study with measurements and what was ruled out: <storage>/topics/far-view-0101/STUDY.md. Steps this wakes once, with the same bytes: 7c (23 s), 8f (263 s) and 8n (24 s, it runs land_shown.py); `bake.needs` on main said "fresh" on 2027-01-01, so it goes only into a bake that is run anyway. The card, not the preparation, set the pace of the drawing on 31 December.
 
 ## Handoff / resume
 

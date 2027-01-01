@@ -35,6 +35,8 @@ Fact and owner: none new.
 - `cliff_near()` is called from `flat_cliff()` (guarded against None) and from `laid_mini()` at line 511 (not guarded). `Drawn.sheer` is None by default and when the unpacked piece has none (bake/far/land_drawn.py:71, 325).
 - bake1231b passed without hitting it. In since a3f58010a9 (PERF.216).
 
+- 2027-01-01: every piece made today carries its sheer ground (`land_drawn.drawn()` always passes it); only a piece written before a3f58010a9 lacks it, and a changed code sum makes those anew. So the branch is dead code today. Likely repair: `sheer` is no longer optional. Not put into BAKE.249, because step 10 reads land_place.py and would wake too.
+
 ## Handoff / resume
 
 Updated: 2027-01-01 Europe
