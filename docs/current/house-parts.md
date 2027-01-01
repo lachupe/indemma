@@ -565,6 +565,13 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   the same for all. A stated window on a wall the hearth, the shelves or the next room takes is an error. Check that the corner posts stay on the measured plot.
   `window_shape` gives one shape to all windows of a house without `windows`, and to those of a `windows` that names none; `round` fits an annular casing through the wall. A `country` view shows cultivated fields by day or night, or grassland
   when `plains` is set. Only the interior has a view. The outer house keeps its normal window lights.
+  `roof_cover` may name a main covering (shingle, slate or tile) and what it is mended with: `{"is": {"main": "shingle", "patch": ["brick", "plank"]}, "ours": "..."}`.
+  The patches are brick, plank or another of the three coverings. They lie flush in the slope: three on each slope, at fixed shares of its length and of its way
+  from the ridge to the eave, the far slope mirrored, the materials taking turns, about a sixth of it in all (`tools/house_lab/mended_roof.py`). Eaves, ridge and hipped ends
+  keep the main covering. Plank is no covering of a whole roof, and thatch takes no patches.
+  `chimney` names the side of a chimney that stands outside only, for words that show a stack where the room has no fire: a breast against the middle of the wall up to
+  the eaves and a stack past the ridge. Its parts are none of the flues `ChimneySmoke` knows, so it never smokes, and it brings no hearth. Without `windows` its wall has
+  none. It is refused on a wall with a doorway, a hearth or the next room, and where a stated window stands in its place. A hearth keeps its own chimney.
   `tools/house_lab/whole_record.py` holds every field a form may have and its values. The command refuses an unknown field, side, shape or value and `words`
   that are no exact quote of the room's text, and names the room, the field and the value.
   A `work_bay` belongs on the outside wall with the stove. A hanging hide frames the opening beside the firebox. It never creates a way.

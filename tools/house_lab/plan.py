@@ -127,6 +127,7 @@ class Fixture:
     hole_scale: Fraction = Fraction(1)
     entered: bool = True
     gable_glass: bool = True
+    mended: tuple[str, ...] = ()
 
     @property
     def abut(self) -> tuple[str, ...]:

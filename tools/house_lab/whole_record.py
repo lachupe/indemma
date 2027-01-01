@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import NamedTuple
 
+from tools.house_lab import mended_roof
 from tools.house_lab import parts as P
 from tools.house_lab.whole_openings import SIDES
 
@@ -48,6 +49,16 @@ def text(value: object) -> bool:
     return isinstance(value, str) and bool(value)
 
 
+def covers(value: object) -> bool:
+    """One covering, or a main one and what it is mended with: one material or several, each named once."""
+    if not isinstance(value, dict):
+        return isinstance(value, str) and value in P.COVERINGS
+    if set(value) != {"main", "patch"} or value["main"] not in mended_roof.MAINS:
+        return False
+    mends = value["patch"] if isinstance(value["patch"], list) else [value["patch"]]
+    return bool(mends) and all(isinstance(mend, str) and mend in mended_roof.MENDS and mend != value["main"] for mend in mends) and len(set(mends)) == len(mends)
+
+
 SIDE = one_of(*SIDES)
 COUNT = (whole, "a whole number from 0")
 METRES = (lambda value: number(value) and value > 0, "a number above 0")
@@ -64,7 +75,7 @@ FIELDS: dict[str, tuple[Callable[[object], bool], str]] = {
     "tall": METRES,
     "body": (lambda value: isinstance(value, dict) and set(value) == set(SIDES) and all(number(line) and line > 0 for line in value.values()), "the metres from the middle to each of the four sides"),
     "roof_form": one_of(*P.ROOF_FORMS),
-    "roof_cover": one_of(*P.COVERINGS),
+    "roof_cover": (covers, f"one of {', '.join(P.COVERINGS)}, or a main one of {', '.join(mended_roof.MAINS)} with a patch of {', '.join(mended_roof.MENDS)}"),
     "roof_pitch": METRES,
     "roof_overhang": METRES,
     "roof_ends": one_of(*P.ROOF_ENDS),
@@ -74,6 +85,7 @@ FIELDS: dict[str, tuple[Callable[[object], bool], str]] = {
     "door": one_of("house", "barn", "stable", "empty", "painted"),
     "shutters": one_of("", *P.PAINTS),
     "hearth": SIDE,
+    "chimney": SIDE,
     "shelves": SIDE,
     "work_bay": SIDE,
     "provisions": SIDE,
@@ -135,6 +147,10 @@ def checked(room: str, form: dict, text_of: Callable[[str], str] | None = None) 
             raise refused(room, field, row["is"], "it gives neither the words it rests on nor a reason")
     if "windows" in form and "window_shape" in form and ("shape" in form["windows"] or any(isinstance(said, dict) and "shape" in said for said in form["windows"]["is"].values())):
         raise refused(room, "window_shape", form["window_shape"]["is"], "windows already says the shape")
+    if "chimney" in form and form["chimney"]["is"] == form.get("hearth", {}).get("is"):
+        raise refused(room, "chimney", form["chimney"]["is"], "the hearth of this wall has its own")
+    if isinstance(form.get("roof_cover", {}).get("is"), dict) and form.get("wall_pattern", {}).get("is") in ("patched", "squared"):
+        raise refused(room, "roof_cover", form["roof_cover"]["is"], "the roof of the pasture front is cut for its own entrance and takes no patches")
     if text_of is not None:
         words_checked(room, form, text_of)
 
@@ -145,6 +161,14 @@ def words_checked(room: str, form: dict, text_of: Callable[[str], str]) -> None:
             where = said.get("elsewhere", {"room": room, "words": said.get("words")})
             if (where["words"] is not None or "words" in said) and not (where["words"] and quoted(where["words"], text_of(where["room"]))):
                 raise refused(room, field, where["words"], f"these are not the exact words of room {where['room']}")
+
+
+def cover_asked(form: dict) -> tuple[str, tuple[str, ...]]:
+    """The covering of a roof and what it is mended with."""
+    said = form["roof_cover"]["is"]
+    if isinstance(said, str):
+        return said, ()
+    return said["main"], tuple(said["patch"]) if isinstance(said["patch"], list) else (said["patch"],)
 
 
 def windows_asked(form: dict) -> dict[str, Asked]:

@@ -9,7 +9,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
-from tools.house_lab import whole_houses, whole_plan, whole_record  # noqa: E402
+from tools.house_lab import hull, mended_roof, whole_houses, whole_plan, whole_record  # noqa: E402
 from tools.house_lab.whole_plan import INSIDE_WINDOW, OUTSIDE_WINDOW, SIDES, NoPlan, Way  # noqa: E402
 
 ROOM = "a made-up room"
@@ -84,6 +84,16 @@ class Fields(unittest.TestCase):
             ({"window_shape": "oval"}, ("window_shape", "oval")),
             ({"roof_cover": "plank"}, ("roof_cover", "plank")),
             ({"roof_cover": "moss"}, ("roof_cover", "moss")),
+            ({"roof_cover": {"is": {"main": "plank", "patch": "brick"}, "ours": "made up"}}, ("roof_cover", "plank")),
+            ({"roof_cover": {"is": {"main": "thatch", "patch": "brick"}, "ours": "made up"}}, ("roof_cover", "thatch")),
+            ({"roof_cover": {"is": {"main": "shingle", "patch": "moss"}, "ours": "made up"}}, ("roof_cover", "moss")),
+            ({"roof_cover": {"is": {"main": "shingle", "patch": "shingle"}, "ours": "made up"}}, ("roof_cover", "shingle")),
+            ({"roof_cover": {"is": {"main": "shingle", "patch": []}, "ours": "made up"}}, ("roof_cover", "[]")),
+            ({"roof_cover": {"is": {"main": "shingle"}, "ours": "made up"}}, ("roof_cover", "main")),
+            ({"roof_cover": {"is": {"main": "shingle", "patch": "brick"}, "ours": "made up"}, "wall_pattern": "patched"}, ("roof_cover", "pasture")),
+            ({"chimney": "up"}, ("chimney", "up")),
+            ({"chimney": {"is": {"north": 1}, "ours": "made up"}}, ("chimney", "north")),
+            ({"chimney": "north", "hearth": "north"}, ("chimney", "north", "hearth")),
             ({"hearth": "none"}, ("hearth", "none")),
             ({"wall_colour": "8A6C50"}, ("wall_colour", "8A6C50")),
             ({"tall": 0}, ("tall", "0")),
@@ -172,6 +182,121 @@ class Windows(unittest.TestCase):
         before = copy.deepcopy(said)
         inside(said)
         self.assertEqual(said, before)
+
+
+def slopes(made: whole_plan.Laid) -> list[tuple[str, list, float]]:
+    """Each piece of the covering: its material, its outline seen from above and the height of its top at the middle of that outline."""
+    found = []
+    for row in made.roof:
+        if row["part"] == "roof_plane":
+            points = [[a + b for a, b in zip(point, row["origin"], strict=True)] for point in row["points"]]
+            found.append((row["material"], hull.ccw(hull.plan([[round(v, 4) for v in point] for point in points])), points, row["faces"]))
+    return found
+
+
+def mix(main: str, patch: object, **more) -> dict:
+    return form(roof_cover={"is": {"main": main, "patch": patch}, "ours": "made up"}, **more)
+
+
+class Roofs(unittest.TestCase):
+    def area(self, pieces: list, *materials: str) -> float:
+        return sum(hull.area(plan) for material, plan, _, _ in pieces if not materials or material in materials)
+
+    def test_patches_take_the_place_of_the_covering_and_close_with_it(self):
+        for lay in (inside, outside):
+            for more in ({}, {"roof_ends": "hip"}, {"roof_ends": "half"}, {"roof_form": "low", "roof_pitch": 25}, {"roof_form": "mono", "roof_pitch": 22, "roof_high": "west"}, {"ridge": "x"}):
+                if "roof_high" in more:
+                    more = more | {"ridge": "z"}
+                plain, mended = (slopes(lay(said)) for said in (form(**more), mix("shingle", ["brick", "plank"], **more)))
+                with self.subTest(lay=lay.__name__, more=more):
+                    self.assertEqual({row[0] for row in mended}, {"shingle", "red_brick", "plank"})
+                    self.assertAlmostEqual(self.area(plain), self.area(mended), places=2)
+                    for i, (_, one, _, _) in enumerate(mended):
+                        for _, other, _, _ in mended[i + 1:]:
+                            self.assertLess(abs(hull.area(met)) if len(met := hull.intersect(one, other)) > 2 else 0.0, 1e-2)
+                    for _, outline, points, faces in mended:
+                        x, z = (sum(point[axis] for point in outline) / len(outline) for axis in (0, 1))
+                        under = [cut for _, _, held, sides in plain if (cut := hull.section(held, sides, x, z, 1e-6))]
+                        for a, b in zip(hull.section(points, faces, x, z, 1e-6), max(under), strict=True):
+                            self.assertAlmostEqual(a, b, places=3)
+
+    def test_the_share_of_the_patches_is_the_same_in_the_room_and_on_the_land(self):
+        wanted = sum((b - a) * (far - near) for a, b, near, far in mended_roof.SHARES)
+        for lay in (inside, outside):
+            pieces = slopes(lay(mix("slate", "brick")))
+            self.assertAlmostEqual(self.area(pieces, "red_brick") / self.area(pieces), wanted, places=3)
+
+    def test_the_eaves_and_the_ridge_stay_in_the_main_covering(self):
+        made = inside(mix("tile", "plank"))
+        pieces = slopes(made)
+        for axis in (0, 1):
+            edge = max(abs(point[axis]) for _, plan, _, _ in pieces for point in plan)
+            self.assertLess(max(abs(point[axis]) for material, plan, _, _ in pieces if material == "plank" for point in plan), edge - 0.3)
+        self.assertEqual([row for row in made.roof if row["part"] == "ridge"], [row for row in inside(form(roof_cover="tile")).roof if row["part"] == "ridge"])
+
+    def test_a_mended_roof_may_be_holed_and_keeps_its_holes_open(self):
+        plain, mended = (slopes(inside(said)) for said in (form(state="broken", roof_broken="holed1"), mix("shingle", "brick", state="broken", roof_broken="holed1")))
+        self.assertAlmostEqual(self.area(plain), self.area(mended), places=2)
+        self.assertGreater(self.area(mended, "red_brick"), 1.0)
+
+
+class Chimneys(unittest.TestCase):
+    FLUES = frozenset(("chimney", "chimney_cap", "chimney_pot", "chimney_foot", "home_chimney"))
+
+    def parts(self, made: whole_plan.Laid) -> tuple[dict, dict, dict]:
+        rows = [row for side in made.ground.values() for row in side] + made.roof
+        return tuple(next(row for row in rows if row["part"] == part) for part in ("chimney_breast", "cold_stack", "cold_stack_cap"))
+
+    def test_it_stands_against_the_wall_outside_and_rises_past_the_ridge(self):
+        for lay, body in ((inside, INSIDE), (outside, LAND)):
+            for side, (axis, sign, _) in SIDES.items():
+                if side == "east":
+                    continue
+                made = lay(form(chimney=side))
+                breast, stack, cap = self.parts(made)
+                at = 0 if axis == "x" else 2
+                with self.subTest(lay=lay.__name__, side=side):
+                    self.assertIn(breast, made.ground[side])
+                    near = breast["origin"][at] * sign - breast["size"][2] / 2
+                    self.assertTrue(body.line(side) - 0.1 < near < body.line(side))
+                    self.assertLess(breast["origin"][1] - breast["size"][1] / 2, -1.0)
+                    self.assertAlmostEqual(breast["origin"][1] + breast["size"][1] / 2, stack["origin"][1] - stack["size"][1] / 2, places=3)
+                    self.assertAlmostEqual(stack["origin"][1] + stack["size"][1] / 2, cap["origin"][1] - cap["size"][1] / 2, places=3)
+                    ridge = max(row["origin"][1] + row["size"][1] / 2 for row in made.roof if row["part"] == "ridge")
+                    self.assertGreater(stack["origin"][1] + stack["size"][1] / 2, ridge)
+                    self.assertLess(breast["origin"][1] + breast["size"][1] / 2, min(row["origin"][1] - row["size"][1] / 2 for row in made.roof if row["part"] == "roof_plane"))
+                    self.assertEqual((stack["layer"], stack["role"]), ("roof", "cutaway"))
+
+    def test_it_brings_no_hearth_flue_or_fire(self):
+        made = inside(form(chimney="north"))
+        rows = [row for side in made.ground.values() for row in side] + made.roof
+        self.assertFalse(self.FLUES & {row["part"] for row in rows})
+        self.assertEqual([row["part"] for row in inside(form(hearth="north")).roof if row["part"] in whole_plan.STACKS], ["chimney"])
+
+    def test_the_house_is_otherwise_the_same(self):
+        plain, built = (inside(form(windows=windows({"west": 1}), **more)) for more in ({}, {"chimney": "north"}))
+        own = {"chimney_breast", "cold_stack", "cold_stack_cap"}
+        self.assertEqual(plain.ground, {side: [row for row in rows if row["part"] not in own] for side, rows in built.ground.items()})
+        self.assertEqual(plain.roof, [row for row in built.roof if row["part"] not in own])
+
+    def test_a_wall_that_cannot_hold_it_is_refused(self):
+        with self.assertRaisesRegex(NoPlan, "chimney is 'east': a doorway"):
+            inside(form(chimney="east"))
+        with self.assertRaisesRegex(NoPlan, "chimney is 'north': a doorway"):
+            whole_plan.laid(ROOM, form(chimney="north", windows=windows({})), INSIDE, "east", [DOOR], [DOOR._replace(side="north")], 3.4, INSIDE_WINDOW)
+        with self.assertRaisesRegex(NoPlan, f"{ROOM}: chimney.*next room"):
+            whole_plan.asked_for(ROOM, form(chimney="west"), ("west",))
+
+    def test_a_stated_window_in_its_place_is_refused_and_one_beside_it_stands(self):
+        beside = form(chimney="west", windows=windows({"west": 2}))
+        self.assertEqual(len(panes(inside(beside))["west"]), 2)
+        whole = INSIDE._replace(west=8.46, east=8.46, north=8.46, south=8.46)
+        big = {name: value for name, value in form(chimney="west", windows=windows({"west": 1})).items() if name != "size"}
+        with self.assertRaisesRegex(NoPlan, r"chimney is 'west': a stated window.*0\.00 m from its middle.*1\.60 m"):
+            whole_plan.laid(ROOM, big, whole, "east", [DOOR], [], 4.0, INSIDE_WINDOW)
+
+    def test_the_rule_leaves_its_wall_without_windows(self):
+        self.assertEqual([whole_plan.windows_on(form(chimney="west"), side, "east", ()) for side in ("west", "north")], [0, 1])
 
 
 if __name__ == "__main__":
