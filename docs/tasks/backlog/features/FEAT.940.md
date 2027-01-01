@@ -10,12 +10,13 @@ verification: {"test": "slot_panel_redesign_smoke, action_bar_smoke, client_sett
 topic_plan: "self"
 fast_check: "slot_panel_redesign_smoke, action_bar_smoke, client_settings_smoke"
 deep_check: "quick_gate --landing"
-stage: "in-progress"
+review: {"reviewer": "indemma-reviewer-large", "model": "pro", "day": "2027-01-01", "sha": "b55ffbdfe202", "verdict": "land", "check": ["slot_panel_redesign_smoke", "action_bar_smoke", "client_settings_smoke", "architecture_smoke"], "source": "<storage>/reviews/feat940-final-b55ffbdfe2.md", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["Slot panel redesign"]
+stage: "handed-over"
 branch: "feat/slot-panel-redesign"
 worktree: "mume3d-slot-redesign"
+stage_note: "Implemented SlotPopover, SlotIconPicker, HUD drag-and-drop, SlotMenu 1-24, WYSIWYG SlotsPage with editable Quick Actions, and RuleRows #quick filter. Independent review LAND on b55ffbdfe2 + quick_gate --landing PASSED (7/7 Godot, 22/22 Python)."
 assignment: {"session": "Slot panel redesign", "name": "Slot panel redesign", "machine": "archalpha", "worktree": "mume3d-slot-redesign", "branch": "feat/slot-panel-redesign", "started": "2027-01-01T14:19:59Z"}
-implementers: ["Slot panel redesign"]
-review: {"reviewer": "indemma-reviewer-large", "model": "pro", "day": "2027-01-01", "sha": "b55ffbdfe202", "verdict": "land", "check": ["slot_panel_redesign_smoke", "action_bar_smoke", "client_settings_smoke", "architecture_smoke"], "source": "<storage>/reviews/feat940-final-b55ffbdfe2.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.940 — Slot panel redesign: anchored slot popover, HUD drag-and-drop, and WYSIWYG Slots & Quick workbench
