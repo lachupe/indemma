@@ -4113,6 +4113,25 @@
    "state": "settled"
   },
   {
+   "id": "door.reading_door_named",
+   "sees": "on an exit the map gives no door flag, whether a reading's `door` stands as a door: only when the quote it was read from names a door (a reading calls any way into a building a door); gate, trapdoor, hatch and the other kinds stand as read",
+   "stage": "1 readings overlay",
+   "owner": "tools/readings_exits.py:rows",
+   "record": "data/door_reads.json",
+   "readers": [
+    "bake/edges/doors.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_door_look.py",
+    "tests/test_readings_shipped_plain_run.py"
+   ],
+   "drawn_check": "tests/test_edges_door_look.py (made readings: a door with no door word on a bare exit is not in the table, the same one on a flagged exit is)",
+   "ticket": "FIX.2454",
+   "state": "settled"
+  },
+  {
    "id": "door.found_leaf",
    "sees": "what a found secret side door shows in its window: in a built wall (the kit wall of either face of the side, whichever face the door is hung on) its own leaf; a leaf already of the bank's own rock (BANK_LEAVES: a heap, a boulder) itself, so a rockfall stays a heap (FIX.570); else cut branches of growth, a boulder of a rock bank, or the rock's own face (D4, FIX.512, FIX.1020); a plank lid over a way up or down (PLANK_LIDS) stays itself, and is of the rock's own face only where the room above is natural rock underground (fact `in_rock` of doors.py; FIX.1655)",
    "stage": "edges",
