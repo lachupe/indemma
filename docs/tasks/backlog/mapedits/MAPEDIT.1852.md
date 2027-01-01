@@ -10,11 +10,12 @@ verification: {"visual": "Aligned shaft, pit and landings with no false returns"
 topic_plan: "self"
 fast_check: "Compare all 277 cells and 61 descents. Check hand spec and geometry."
 deep_check: "Inspect shafts, drops and crossings after scheduled bake"
-implementers: ["01a2ce88-026c-76c0-8ccc-9c0b571664bd", "Dol Guldur cave layout"]
 stage: "in-progress"
 branch: "mapedit/dg-crossings"
 worktree: "mume3d-dg-crossings"
 assignment: {"session": "01a2ce88-026c-76c0-8ccc-9c0b571664bd", "name": "Dol Guldur cave layout", "machine": "archalpha", "worktree": "mume3d-dg-crossings", "branch": "mapedit/dg-crossings", "started": "2026-12-31T23:56:11Z"}
+implementers: ["01a2ce88-026c-76c0-8ccc-9c0b571664bd", "Dol Guldur cave layout"]
+review: {"reviewer": "Dol Guldur independent crossing reviewer", "model": "Codex", "day": "2027-01-01", "sha": "4da570394945", "verdict": "land", "check": ["test_review_crossings.py", "test_hand_exits_meet.py", "test_place_by_hand.py"], "remaining": "First 17 placements only. Six offsets and two additional skipped storeys need inspection. Check the pit, sinkhole, stair and one-way drops in game after the next shared bake.", "source": "storage/readings/dg-layout/review.md and review-generated.log", "topic": {}, "recorded_by": "01a2cdfb-eb5a-7ec1-8c90-e88590316e74"}
 ---
 
 # MAPEDIT.1852 — Dol Guldur cave layout — bring displaced vertical routes together while keeping crossings separate
@@ -62,3 +63,15 @@ Room   before X Y level -> after X Y level
 
 Check the spec, before/after geometry and landing gate. After the next planned package check the two-way shaft, the sinkhole side opening, sealed crossings, one-way drops and stair in the game. Refresh found only in the landing checkout. No worker bake.
 Capture rooms: 115795 115827 115714 115929
+
+## Independent review 2027-01-01 · 4da570394945 · Dol Guldur independent crossing reviewer
+
+- reviewer: Dol Guldur independent crossing reviewer
+- model: Codex
+- day: 2027-01-01
+- sha: 4da570394945
+- verdict: land
+- check: test_review_crossings.py, test_hand_exits_meet.py, test_place_by_hand.py
+- remaining: First 17 placements only. Six offsets and two additional skipped storeys need inspection. Check the pit, sinkhole, stair and one-way drops in game after the next shared bake.
+- source: storage/readings/dg-layout/review.md and review-generated.log
+- recorded_by: 01a2cdfb-eb5a-7ec1-8c90-e88590316e74
