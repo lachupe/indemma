@@ -10432,6 +10432,17 @@
    "mirrors": [],
    "forbid": [
     {
+     "pattern": "get_memory_info\\(\\)(\\.get\\(|, )\"(available|free)\"",
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/machine_memory.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.2518 (on Windows 'available' is RAM and page file together, a constant)"
+    },
+    {
      "pattern": "/proc/meminfo\"",
      "paths": [
       "src/*.gd",
