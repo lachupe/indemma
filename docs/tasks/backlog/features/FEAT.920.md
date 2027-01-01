@@ -85,3 +85,7 @@ Natural cavern trial (2027-01-01), shown to the user, no verdict yet: the baked 
 ## Note 2027-01-01
 
 Natural cavern verdict, the user, 2027-01-01, asked whether to finish it this way: "Yes. May be a bit of sharp edges here and there, but sure looks much better!" Open: whether the edges are to be added or taken off. Method saved in the knowledge repository, proposals/natural-caverns-carved-2027-01-01.
+
+## Note 2027-01-01
+
+Decision, the user, 2027-01-01, on natural-cavern-edges.jpg (left rounded, right with broken slabs, recommended): "Go for the recomended. And please, roll this out for all natural caves, where this applies or fits". So: carved water-worn rock with broken slabs (carve.py mode crisp) for every natural cave it fits; rounded rock stays where the words say smooth or round. Needs the cave part of a planned bake.
