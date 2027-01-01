@@ -10,12 +10,13 @@ verification: {"scenario": "Both reciprocal stairwell faces meet, unlike a split
 topic_plan: "self"
 fast_check: "portal_read_smoke"
 deep_check: "Check 4981 and 116347 using both live and baked edges"
-stage: "in-progress"
-branch: "mapedit/weathertop-deep-1851"
-worktree: "mume3d-weathertop-deep-1851"
-assignment: {"session": "01a2ce69-2e48-7ee0-9cab-971303472c6a", "name": "Weathertop reconstruction", "machine": "archalpha", "worktree": "mume3d-weathertop-deep-1851", "branch": "mapedit/weathertop-deep-1851", "started": "2027-01-01T04:23:58Z"}
-implementers: ["01a2ce69-2e48-7ee0-9cab-971303472c6a", "Weathertop reconstruction", "Weathertop stairs"]
 review: {"reviewer": "Stairwell independent review", "model": "Codex", "day": "2027-01-01", "sha": "b9e01569f80a", "verdict": "land", "check": ["portal_read_smoke"], "source": "storage/readings/necro-dk/stair-review.md", "topic": {}, "recorded_by": "01a2ce69-2e48-7ee0-9cab-971303472c6a"}
+implementers: ["01a2ce69-2e48-7ee0-9cab-971303472c6a", "Weathertop reconstruction", "Weathertop stairs"]
+stage: "handed-over"
+branch: "mapedit/weathertop-deep-1851@e4efd1c5e9b18450044ad78efd15fd531c73ce70"
+worktree: "mume3d-weathertop-deep-1851"
+stage_note: "26 rooms. Live probe against 7905a77fa8 changes only 15 rectangles of 30057 rooms, all 213 directions meet including both stair faces, 0 drift. Whole-room sample 20 changes of 5072, all in scope. Prior Deep discrepancies resolved. 103 focused tests, parity and gate (4 smokes and 30 Python modules) passed. Technical art addendum indemma-knowledge readings/necro-dk-1231 1b1d2ea6. Next scheduled package needs found refresh and whole-room views 5132, 5133, 80001, 80003."
+assignment: {"session": "01a2ce69-2e48-7ee0-9cab-971303472c6a", "name": "Weathertop reconstruction", "machine": "archalpha", "worktree": "mume3d-weathertop-deep-1851", "branch": "mapedit/weathertop-deep-1851@e4efd1c5e9b18450044ad78efd15fd531c73ce70", "started": "2027-01-01T04:24:10Z"}
 ---
 
 # FIX.2501 — Recognise reciprocal vertical stairwell portals in the hand placement probe
