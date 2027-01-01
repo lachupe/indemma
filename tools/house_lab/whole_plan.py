@@ -263,14 +263,14 @@ def trimmable(form: dict) -> float:
     return 0.0 if "roof_overhang" in form else reach_of(form)
 
 
-def fixture_of(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], window: Glass, tall: float, touch: tuple[str, ...], entered: bool, cut: float = 0.0) -> plan.Fixture:
+def fixture_of(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], window: Glass, tall: float, touch: tuple[str, ...], entered: bool, cut: float = 0.0, shut: str = "") -> plan.Fixture:
     wide, deep = body.size
     wall, roof = group(form, "wall"), group(form, "roof")
     cover, mended = whole_record.cover_asked(form)
     openings = [plan.Opening("h", way.side, exact(way.at - body.reach(way.side)[0]), "door", exact(span_of(way)), f"way:{way.side}", opening=P.Opening(exact(way.width), P.q(0), exact(way.height))) for way in ways if not way.compact]
     glass = {side: P.Opening(*(exact(v) for v in shaped(window, shape_of(form, side))[:3])) for side in SIDES}
     openings += [plan.Opening("h", side, exact(at - body.reach(side)[0]), "window", exact(window.span), f"win:{side}-{i}", opening=glass[side])
-                 for side in SIDES if (count := windows_on(form, side, front, touch)) for i, at in enumerate(spots(count, body, side, ways, kept, window, small(form)))]
+                 for side in SIDES if (count := windows_on(form, side, front, touch)) for i, at in enumerate(spots(count, body, side, ways, kept, window, small(form) and (side != shut or count > 1)))]
     hearth = choice(form, "hearth", "")
     chimney = None
     if hearth:
@@ -432,11 +432,11 @@ class Laid(NamedTuple):
     ground: dict[str, list[dict]]
 
 
-def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], tall: float, window: Glass, touch: tuple[str, ...] = (), entered: bool = True, cut: float = 0.0) -> Laid:
+def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], tall: float, window: Glass, touch: tuple[str, ...] = (), entered: bool = True, cut: float = 0.0, shut: str = "") -> Laid:
     pattern = choice(form, "wall_pattern")
     if pattern in ("patched", "squared"):
         window = OUTSIDE_WINDOW._replace(span=window.span)
-    fixture = fixture_of(name, form, body, front, ways, kept, window, tall, touch, entered, cut)
+    fixture = fixture_of(name, form, body, front, ways, kept, window, tall, touch, entered, cut, shut)
     doc = plan.build(fixture, 0)
     if doc["diagnostics"]:
         raise NoPlan(f"{name}: {doc['diagnostics'][:4]}")
@@ -707,7 +707,7 @@ def on_the_land(members: list[Seen], kept: dict[str, list[str]], look: homes.Loo
         for side in kept.get(seen.room, []):
             others = [way for way in ways if way.side != side]
             if others != ways:
-                plain = laid(seen.room, form, body, front, others, [], tall, OUTSIDE_WINDOW, touch, False, cut)
+                plain = laid(seen.room, form, body, front, others, [], tall, OUTSIDE_WINDOW, touch, False, cut, side)
                 shut += shut_side(seen.room, side, opened, land_rows(seen.room, form, plain, shift), hung)
     return rows + hung, shut
 
