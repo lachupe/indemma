@@ -54,6 +54,7 @@ from bake.shared import land_mask
 
 OWNERS = ("hill", "canyon", "fall", "cliff", "bank", "ridge")
 RIM_HOLD = 2.0
+LAID_OVER = 0.02
 CORNER_END = 2.0
 ROCK = "rock"
 ROCK_FACE = {"granite": "rock", "dark_rock": "rock", "slate_shale": "rock", "grey_rock": "rock", "limestone": "chalk", "chalk": "chalk",
@@ -282,6 +283,25 @@ def wall_points(part, held):
     fill leave as laid (planes_faces.carve_and_fill() `walls`), the Guard's walls()."""
     part = np.asarray(part)
     return np.asarray(held, bool) & ((part == WALL) | (part == LIP))
+
+
+def heights_at(fine, held_faces):
+    """The land at each row of `held_faces` (the tiles' held points, canyon_planes.result()), one array per row: laid_over()'s `before`."""
+    return [np.array(fine[h["rows"], h["columns"]], np.float32) for h in held_faces]
+
+
+def laid_over(held_faces, before, fine):
+    """(the rows of `held_faces` as the join holds them, how many points changed): a wall or lip point that the massifs, the up/down steps or
+    the word cliffs laid other land on since the tiles (`before`, heights_at()) is held at that land, which is meant there; put back at the
+    tile's height it stood through the new cliff point by point (FEAT.643). A canyon's bed and the hand's ground stay held as laid."""
+    out, changed = [], 0
+    for held, was in zip(held_faces, before, strict=True):
+        now = np.array(fine[held["rows"], held["columns"]], np.float32)
+        part = np.asarray(held["parts"])
+        over = (np.abs(now - was) > LAID_OVER) & ((part == WALL) | (part == LIP))
+        changed += int(over.sum())
+        out.append(dict(held, values=np.where(over, now, held["values"]).astype(np.float32)))
+    return out, changed
 
 
 class Guard:
