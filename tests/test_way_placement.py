@@ -17,6 +17,9 @@ from bake.ways import (inside_stand, placed_ways, room_clear, room_slots as rs, 
                        way_columns, way_encode, way_lean, well_ways)
 from bake.ways.way_records import RoomFrame  # noqa: E402
 from tests.test_ground_ways import cave_ways
+from tests import test_way_kinds as way_fixture
+from bake.edges import land_ask
+from bake.ways import ground_placed
 
 OPEN = [0.3, 0.3, 0.3, 0.3]
 SHUT = [False, False, False, False]
@@ -100,6 +103,19 @@ class Columns(unittest.TestCase):
         self.assertTrue(way_columns.stacked(laid, "1", "2", "up", "stairs"))
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 0)}}, floors={"2": 1.0})
         self.assertFalse(way_columns.stacked(laid, "1", "2", "up", "stairs"))
+
+    def test_one_shared_miniature_scales_the_half_storey_cutoff_but_enlargement_keeps_normal_flights(self):
+        for low, high, dx, gap, expected in ((0.5, 0.5, 0, 1.2, True), (0.5, 0.5, 0, 1.0, False),
+                                             (0.5, 0.25, 0, 1.2, False), (0.5, 0.5, 0.1, 1.2, False),
+                                             (1.5, 1.5, 0, 2.4, True)):
+            with self.subTest(scales=(low, high), dx=dx, gap=gap):
+                rooms = {"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 0), "centre": (dx, 0)}}
+                laid = laid_out(rooms, floors={"2": gap})
+                laid.rooms["1"]["layout/rects/scales"] = low
+                laid.rooms["2"]["layout/rects/scales"] = high
+                self.assertEqual(way_columns.stacked(laid, "1", "2", "up", "stairs"), expected)
+                self.assertEqual(way_columns.stacked(laid, "2", "1", "down", "stairs"), expected)
+                self.assertFalse(way_columns.stacked(laid, "1", "2", "down", "stairs"))
 
     def test_the_far_room_lies_toward_the_side_of_its_longer_offset_within_three_cells(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "e": {"cell": (2, 1, 1)}, "n": {"cell": (0, 3, 0)}, "far": {"cell": (4, 0, 0)},
@@ -451,6 +467,70 @@ class Spiral(unittest.TestCase):
             for point in (low, high):
                 self.assertAlmostEqual(((point[0] - share["pivot"][0]) ** 2 + (point[1] - share["pivot"][1]) ** 2) ** 0.5, spiral_ways.WALK)
             self.assertLess(low[2], high[2])
+
+
+class PairedPlacement(unittest.TestCase):
+    def ways(self, low="", high="", scale=1.0, offset=0):
+        rooms = way_fixture.pair("Room", "Loft", "INDOORS", "INDOORS", low, high)
+        rooms["1"]["exits"]["west"] = way_fixture.way("3", ("DOOR", "EXIT"))
+        rooms["3"] = way_fixture.room("Outside", "FIELD", {"east": way_fixture.way("1", ("DOOR", "EXIT"))})
+        laid = laid_out({"1": {"cell": (0, 0, 0), "size": (scale, scale)},
+                         "2": {"cell": (offset, 0, 0), "size": (scale, scale)}}, floors={"2": 4.6 * scale})
+        return placed_ways.Ways(way_fixture.world(rooms), land_ask.Asked(), laid, {}, ground_placed.Ground())
+
+    def test_a_named_corner_uses_the_solid_side_and_carries_the_opening_and_support(self):
+        ways = self.ways(low="In the far northwestern corner of the room, you can just make out a ladder leading up.")
+        down = ways.records("2")["down"]
+        up = ways.records("1")["up"]
+        self.assertEqual((up["branch"], down["branch"], down["column"]), ("described", "linked", "1"))
+        self.assertEqual(up["at"], down["at"])
+        self.assertLess(up["at"][0], 0)
+        self.assertGreater(up["at"][1], 0)
+        for rid, direction, end in (("1", "up", up), ("2", "down", down)):
+            self.assertEqual(end["support"]["side"], "north")
+            self.assertIn("opening_off", end)
+            self.assertFalse(ways.on_doorway(rid, direction, way_encode.decode(end, direction)))
+
+    def test_a_shared_stair_follows_the_named_corner_of_either_room(self):
+        for low, high, east in (("In the north-western corner there is a staircase leading up.", "", False),
+                                ("", "Wooden stairs in the northwest corner descend below.", False),
+                                ("Stairs lead up in the north-eastern corner and a door leads west.", "", True)):
+            with self.subTest(low=low, high=high):
+                ways = self.ways(low, high)
+                up = ways.records("1")["up"]
+                down = ways.records("2")["down"]
+                self.assertEqual(up["branch"], "described")
+                self.assertEqual(up["at"][0] > 0, east)
+                self.assertGreater(up["at"][1], 0)
+                self.assertEqual(up["at"], down["at"])
+
+    def test_scaled_stairs_link_the_single_drawn_flight_to_its_floor_cut(self):
+        ways = self.ways(low="A flight of stairs leads up.", scale=0.25)
+        up = ways.records("1")["up"]
+        down = ways.records("2")["down"]
+        self.assertEqual((up["arrow"], down["arrow"], down["column"]), (False, True, "1"))
+        self.assertEqual((up["at"], up["facing"]), (down["at"], down["facing"]))
+        self.assertIn("opening_off", down)
+        self.assertIn("footprint_off", up)
+
+    def test_other_room_corner_does_not_override_an_offset_route(self):
+        ways = self.ways(high="Wooden stairs in the northwest corner descend below.", offset=1)
+        self.assertFalse(ways.told("1", "up").over)
+        self.assertNotEqual(ways.records("1")["up"]["branch"], "described")
+
+    def test_a_corner_is_not_a_slot_without_a_clear_approach_and_support(self):
+        ways = self.ways(low="In the northwest corner is a ladder leading up.")
+        for check in ("on_doorway", "in_passage"):
+            with mock.patch.object(ways, check, return_value="1"):
+                self.assertFalse(ways.described_corner("1", "up", "ladder", "nw", OPEN, SHUT))
+        with mock.patch.object(way_lean, "face_sides", return_value=SHUT):
+            self.assertFalse(ways.described_corner("1", "up", "ladder", "nw", OPEN, SHUT))
+
+    def test_an_unrelated_object_does_not_assign_a_corner_to_the_way(self):
+        for text in ("In the southeast corner of the bank lies a fire pit made of large stones.",
+                     "In the northwest corner is a gate and stairs lead up.", "Stairs lead up beside a window in the northeast corner."):
+            with self.subTest(text=text):
+                self.assertNotIn("corner", self.ways(low=text).way_of("1", "up"))
 
 
 class Placed(unittest.TestCase):

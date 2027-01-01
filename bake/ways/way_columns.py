@@ -23,8 +23,18 @@ def stacked(laid, rid, far, direction, kind):
     if offset == (0, 0, 2 * rise) and kind == "ladder":
         rect = laid.rect_of(rid)
         return rect == laid.rect_of(far) and not laid.taken_by(rect, laid.frame_of(rid), mine[2] + rise)
-    return offset[2] == 0 and land_layout.rects_overlap(laid.rect_of(rid), laid.rect_of(far)) \
-        and float(rise) * laid.floor_gap(far, rid) >= grid.LEVEL_HEIGHT * 0.5
+    if offset[2] != 0:
+        return False
+    own, other = laid.rect_of(rid), laid.rect_of(far)
+    if not land_layout.rects_overlap(own, other):
+        return False
+    gap = float(rise) * laid.floor_gap(far, rid)
+    if gap >= grid.LEVEL_HEIGHT * 0.5:
+        return True
+    if own != other or gap <= 0.0:
+        return False
+    scale = laid.scale_of(rid)
+    return 0.0 < scale < 1.0 and scale == laid.scale_of(far) and gap >= grid.LEVEL_HEIGHT * scale * 0.5
 
 
 def toward_side(laid, rid, far):

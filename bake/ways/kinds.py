@@ -31,6 +31,8 @@ DUG_TERRAINS = ("CAVERN", "TUNNEL")
 UNBUILT_KINDS = ("climb", "hole", "slope")
 DIRECTION_REACH = 48
 DIRECTION = re.compile(r"(?<![a-z-])(north|south|east|west)(?:ern|wards?)?(?![a-z-])", re.ASCII)
+CORNER = re.compile(r"\b(north|south)[ -]?(east|west)(?:ern)? corner\b", re.ASCII)
+CORNER_BREAK = re.compile(r"[.;:]|\b(?:and|but|while|whereas|door|gate|window)\b", re.ASCII)
 CLAUSE_CUTS = (", ", "; ", " while ", " whereas ", " but ")
 VIEW_CUTS = CLAUSE_CUTS + (" which ",)
 
@@ -185,6 +187,10 @@ def derive(w, rid, direction):
         sides = directions_near(lowered, found) if found else []
         result["side"] = sides[0] if len(sides) == 1 else ""
         result["side_room"] = best["room"]
+        if found and best["kind"] in ("ladder", "rope_ladder", "stairs", "winding"):
+            corner = corner_near(lowered, found)
+            if corner:
+                result["corner"] = corner
         return result
     kind = ""
     if door:
@@ -375,6 +381,15 @@ def material_for(kind, said, terrains):
     if said in ("stone", "rock") or underground or "MOUNTAINS" in terrains or "HILLS" in terrains:
         return "rock" if not built or underground else "stone"
     return "stone" if built else "earth"
+
+
+def corner_near(text, found):
+    corners = set()
+    for match in CORNER.finditer(text):
+        between = text[min(found.end(), match.end()):max(found.start(), match.start())]
+        if len(between) <= DIRECTION_REACH and not CORNER_BREAK.search(between):
+            corners.add(match[1][0] + match[2][0])
+    return corners.pop() if len(corners) == 1 else ""
 
 
 def directions_near(text, found):

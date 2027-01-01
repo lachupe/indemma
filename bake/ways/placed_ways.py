@@ -252,6 +252,20 @@ class Ways:
                 return room
         return ""
 
+    def described_corner(self, rid, direction, kind, slot, depths, doorways):
+        frame = self.frame(rid)
+        faces = way_lean.face_sides(self, rid, doorways)
+        first, second = rs.SLOTS[slot]
+        for back, beside in ((first, second), (second, first)):
+            if not faces[back]:
+                continue
+            placed = rs.place_in_corner(kind, direction, back, beside, depths, frame)
+            stood = dict(placed, way=kind)
+            if rs.fits(ws.stairwell_rect(direction, stood, frame=frame), depths, frame) and not self.on_doorway(rid, direction, stood) \
+                    and not self.in_passage(rid, direction, stood):
+                return placed
+        return {}
+
     def _placed_own(self, rid, directions, exits):
         laid, w = self.laid, self.w
         result = {}
@@ -288,9 +302,15 @@ class Ways:
                     placed = columns.column_under(laid, rid, far, rs.linked(partner, kind))
                     by = "linked"
             said_side = SIDES.index(str(way.get("side", ""))) if str(way.get("side", "")) in SIDES else -1
+            local = way.get("side_room") == rid or over
+            if not placed and local and way.get("corner") and not (handed or modelled or death_open):
+                placed = self.described_corner(rid, direction, kind, way["corner"], room_depths, doorways)
+                if placed:
+                    by = "described"
+                    said_side = -1
             if not placed:
                 side = said_side
-                if side >= 0 and (str(way.get("side_room", "")) == rid or over):
+                if side >= 0 and local:
                     by = "described"
                 else:
                     side = columns.toward_side(laid, rid, far)
