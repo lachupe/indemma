@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Split from FIX.2518 (2027-01-01)
+
+ProcessMemory reads /proc/self/status, so rss_mb, peak_mb and swap_mb are -1 in every log from Windows, and a memory shortage caused by the game itself cannot be seen there. Godot 4.7 gives scripts no such figure on Windows; it needs GetProcessMemoryInfo in one of our native libraries (indemma-libs), or the engine's own MEMORY_STATIC as a lesser stand-in. FIX.2518 already puts the machine's free RAM into the Windows logs.
