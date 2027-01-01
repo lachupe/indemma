@@ -87,3 +87,7 @@ State 2026-12-24 02:10, for whoever continues if the laptop is away. Branches, a
 ## Note 2026-12-24
 
 2026-12-24 03:55: PLEASE LAND feat/full-detail-animals @ b51904bb36, gate --landing PASSED (26 of 26, 29 of 29), no bake, before the bake. Warm list: rebuild only on the rented machine, arch's stale imports miss the new bodies.
+
+## Four bodies ordered 2027-01-01
+
+The user, 2027-01-01, on the young troll's new picture and on own bodies for Thurn, Harry Goatleaf and the lamp-lighter of Bree: "Looks good, make the models with the same tripoAI session, tell it to use meshy agent. And then wire the models". Grinder keeps Grinder_Matriarch_Tripo. Brief with the game's words and the mob keys: <storage>/intake-1230/four-bodies-0101.md.
