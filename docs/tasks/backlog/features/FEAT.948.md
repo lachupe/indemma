@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Client Settings tabs redesign"
 requests: ["FEAT.940"]
 verification: {"test": "client_settings_redesign_smoke, client_settings_smoke, rule_editor_smoke, keymap_overlay_smoke, test_hud_style_contract, test_hud_window_rules"}
 topic_plan: "self"
 fast_check: "client_settings_redesign_smoke, client_settings_smoke, rule_editor_smoke, keymap_overlay_smoke"
 deep_check: "quick_gate --landing"
+implementers: ["Client Settings tabs redesign"]
+stage: "in-progress"
+branch: "feat/client-settings-redesign"
+worktree: "mume3d-client-settings-redesign"
+stage_note: "Branched off feat/targeting-selection-spellcasting @ b33373f9a6"
+assignment: {"session": "Client Settings tabs redesign", "name": "Client Settings tabs redesign", "machine": "archalpha", "worktree": "mume3d-client-settings-redesign", "branch": "feat/client-settings-redesign", "started": "2027-01-01T22:13:43Z"}
 ---
 
 # FEAT.948 — Client Settings tabs redesign (Line Rules, Actions, Aliases, Variables & Lists, Bindings, Keymap, Footer)
