@@ -63,3 +63,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2027-01-01
 
 Grey Havens preview 22e6772600, isolated from current integration. See storage/readings/havens-replace/review-1231/street-life.md, citydoors.tsv, doorlook.md. Release-world census 135 two-way level CITY exterior to roofed candidates across frames, 27 in the main Grey Havens frame, before final eligibility checks. Fornost 3920 west uses fornost_house gate, unlike the Havens gate_open. Rollout requires checking both and recording native leaf and fit in the baked entrance per ADR 0493. First look queued from 1629, 1638 and 1744. Do not merge this preview into the running package.
+
+## Note 2027-01-01
+
+Pilot preview 22e6772600 only, not for landing. house_door_smoke 400 checks passed. Three offscreen views captured in storage/readings/havens-replace/review-1231/doors2, storefronts facing 1629 north, 1744 west and reverse 1638 south. Both pairs visible from the street, sight lines through open. Bakery stock invisible from this angle, Forlond stall appears empty. Native band_body and mumecore libraries absent from preview checkout. Next review the user reaction to the preview and move fitting decisions to the recorded doorway. Handle cold-load dependency. Shared branch unchanged.
