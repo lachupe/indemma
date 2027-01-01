@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The first visit to an area costs no copy of its mp3 on the main thread.
+- Coming back to any area already visited, however long ago, costs under 1 ms of music work on the main thread, and the track goes on where it was left.
 
 ## Validation
 
