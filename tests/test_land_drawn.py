@@ -254,9 +254,9 @@ class Resume(unittest.TestCase):
         reads = world.reads()
         return reads, fl.NearLand(reads, points, classes, feet, BOX, [(4, 6), (20, 6), (36, 6)])
 
-    def draw(self, world, drawer):
+    def draw(self, world, drawer, say=lambda line: None):
         reads, near = self.near(world)
-        return built(reads, drawer, store=self.store, say=lambda line: None, near=near)
+        return built(reads, drawer, store=self.store, say=say, near=near)
 
     def kept(self):
         reader = self.store.reader()
@@ -280,6 +280,13 @@ class Resume(unittest.TestCase):
         again = Drawer()
         self.draw(self.world, again)
         self.assertEqual(again.calls, [])
+
+    def test_the_log_names_every_digest_block(self):
+        said = []
+        self.draw(self.world, Drawer(), said.append)
+        blocks = [re.search(r"the inputs of (\d+) (.+) digested in [0-9.]+ s$", line) for line in said]
+        self.assertEqual([found.groups() for found in blocks if found],
+                         [(str(len(fl.tiles_of(self.world.reads().land))), "far tiles"), ("3", "near tiles"), ("1", "miniatures")])
 
     def test_a_stopped_run_keeps_its_finished_tiles(self):
         far = len(fl.tiles_of(self.world.reads().land))
@@ -354,6 +361,8 @@ class Drawing:
     def poll(self):
         self.stopped = os.path.exists(os.path.join(self.jobs, "stop"))
         if self.stopped or not self.left:
+            if not self.stopped:
+                fl.publish(os.path.join(self.jobs, "waited.json"), b'{"input_wait_s": 12.34}')
             return 1 if self.stopped else 0
         self.ahead = max(self.ahead, sum(row["name"] in self.feed.given for row in self.left))
         self.pending = max(self.pending, len(self.feed.giving))
@@ -401,9 +410,21 @@ class Handover(unittest.TestCase):
         self.assertLessEqual(self.runs[0].pending, 1 + fl.SPARE)
         self.assertEqual([name for name in os.listdir(feed.folder) if name.startswith(("cover_", "drawn_"))], [])
 
+    def test_the_log_says_how_long_godot_waited_for_an_input(self):
+        for waited, want in ((12.34, "waited 12.3 s of them for an input"), (None, "did not say how long it waited for an input")):
+            said = []
+            feed = fl.Feed(os.path.join(self.tmp.name, "told"), [], "planned")
+            feed.waited = waited
+            fl.draw_rows(lambda _feed: ("planned", ""), feed, said.append)
+            self.assertTrue(any(line.endswith("Godot " + want) for line in said), said)
+        feed, _ = self.run_on("planned")
+        feed.finish()
+        self.assertEqual(feed.waited, 12.34)
+
     def test_a_drawing_on_another_driver_is_stopped_and_nothing_of_it_kept(self):
         feed, (driver, failure) = self.run_on("other")
         self.assertTrue(self.runs[0].stopped)
+        self.assertIsNone(feed.waited)
         self.assertEqual((driver, self.kept, len(feed.left)), ("other", [], 30))
         self.assertTrue(failure)
 
