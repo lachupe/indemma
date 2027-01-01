@@ -176,6 +176,10 @@ def gem_fault(row):
     over = row.get("over", [])
     if "over" in row and (row["socket"] != "floor" or not isinstance(over, list) or not over or any(not isinstance(v, str) or not v for v in over)):
         return "over is not a list of rooms a floor model may stand over"
+    past = row.get("past", [])
+    if "past" in row and ("over" not in row or not isinstance(past, list) or not past or any(
+            not isinstance(c, list) or len(c) != 2 or any(not isinstance(v, int) or isinstance(v, bool) for v in c) for c in past)):
+        return "past is not a list of the [east, north] cells without a room that a floor model with `over` reaches"
     floors = row.get("floor_of", [])
     if "floor_of" in row and (row["socket"] != "floor" or not isinstance(floors, list) or not floors or any(not isinstance(v, str) or ":" not in v for v in floors)):
         return "floor_of is not a list of rooms whose whole floor a floor model is"

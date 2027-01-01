@@ -390,8 +390,8 @@ class HiddenWays(unittest.TestCase):
 
 class FloorSocket(unittest.TestCase):
     """A model on a room's own floor (socket_bed.floor_row()): rules on a made-up room."""
-    id_of = {"mume:7": "7", "mume:8": "8"}
-    map_rooms = {"7": {"exits": [("west", ["8"], []), ("up", ["8"], [])], "hidden": []}, "8": {"exits": [], "hidden": []}}
+    id_of: ClassVar[dict] = {"mume:7": "7", "mume:8": "8"}
+    map_rooms: ClassVar[dict] = {"7": {"exits": [("west", ["8"], []), ("up", ["8"], [])], "hidden": []}, "8": {"exits": [], "hidden": []}}
 
     def row(self, **kw):
         return dict({"id": "gem.f", "socket": "floor", "gem": "object_model", "piece": "p", "rooms": {"mume:7": "on"}, "cells": [1, 1],
@@ -450,6 +450,45 @@ class FloorSocket(unittest.TestCase):
         rooms = self.placed(("8", 1, 0))
         self.assertEqual(self.rules(self.lay(self.row(at=[7.5, 7.8], over=["mume:8"]), rooms=rooms)), ["R2", "R2"])
         self.assertEqual(self.rules(self.lay(self.row(at=[-7.5, 0.0], over=["mume:8"]), {"doors": [180]}, rooms)), ["R2"])
+
+    AROUND: ClassVar[list] = [[east, north] for east in (-1, 0, 1) for north in (-1, 0, 1) if (east, north) not in ((0, 0), (1, 0))]
+
+    def spanning(self, *others, **kw):
+        row = self.row(**{"at": [0.0, 0.0], "over": ["mume:8"], **kw})
+        return self.lay(row, {"size": [20.0, 20.0], "doors": [180]}, self.placed(("8", 1, 0), *others))
+
+    def test_a_model_spans_the_empty_cells_it_names(self):
+        got = self.spanning(past=self.AROUND)
+        self.assertTrue(got["laid"] and got["drawn"], got)
+        self.assertEqual(got["over"], ["8"])
+
+    def test_every_empty_cell_needs_its_name(self):
+        self.assertEqual(self.rules(self.spanning()), ["R2"] * len(self.AROUND))
+        for cell in self.AROUND:
+            got = self.spanning(past=[c for c in self.AROUND if c != cell])
+            self.assertEqual(self.rules(got), ["R2"], cell)
+            self.assertIn("the cell %d east and %d north of the room's, which `over` does not name" % tuple(cell), got["reason"])
+
+    def test_a_cell_named_empty_holds_no_room(self):
+        for cell in ([0, 0], [1, 0]):
+            got = self.spanning(past=[*self.AROUND, cell])
+            self.assertEqual(self.rules(got), ["R2"], cell)
+            self.assertIn("which holds a room", got["reason"])
+        self.assertIn("which holds a room", self.spanning(("9", 0, 1), past=self.AROUND)["reason"])
+
+    def test_a_cell_named_empty_is_reached(self):
+        got = self.spanning(past=[*self.AROUND, [2, 0]])
+        self.assertEqual(self.rules(got), ["R2"])
+        self.assertIn("which the model does not reach", got["reason"])
+
+    def test_a_spanning_model_far_from_its_room_is_refused(self):
+        away = [0.0, 400.0]
+        self.assertFalse(self.spanning(at=away)["laid"])
+        self.assertFalse(self.spanning(at=away, past=self.AROUND)["laid"])
+        there = [[east, north + 25] for east in (-1, 0, 1) for north in (-1, 0, 1)]
+        got = self.spanning(at=away, past=there)
+        self.assertEqual(self.rules(got), ["R2"])
+        self.assertIn("its own room's cell", got["reason"])
 
     def test_a_named_room_off_the_map_is_refused(self):
         self.assertIn("R7", self.rules(self.lay(self.row(over=["mume:9"]), rooms=self.placed())))
