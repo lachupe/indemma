@@ -17,13 +17,28 @@
     "ruined temple",
     "east priest temple",
     "shrine",
+    "building",
+    "dome",
+    "bell tower"
+   ],
+   "shows": "ruined stone temple: a whole domed hall with an open south arch and broken columns inside, a square bell tower, a bulging west wall with an iron door, its north back fallen in",
+   "verdict": "accepted",
+   "why": "our own model, built by tools/blender/ruined_temple.py after the room texts (MAPEDIT.1610)"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "temple",
+    "ruined temple",
+    "east priest temple",
+    "shrine",
     "building"
    ],
    "picture": "inventory-1223/east-priest-temple",
    "shows": "ruined round stone temple with mossy dome, small bell tower and rubble side",
    "source": "meshy/east-priest-temple",
-   "verdict": "accepted",
-   "why": "installed file is temple_open.glb (door opened); model.glb is the closed original"
+   "verdict": "rejected",
+   "why": "smeared, and it drew no south door; replaced by the model of tools/blender/ruined_temple.py (MAPEDIT.1610)"
   },
   {
    "judged_by": "render",
@@ -40,7 +55,7 @@
    "source": "meshy/m75-east-priest-temple",
    "take_of": "meshy/east-priest-temple",
    "verdict": "candidate",
-   "why": "another take; installed East_Priest_Temple comes from meshy/east-priest-temple/temple_open.glb. Entrance much less open than in the source picture"
+   "why": "another take of the rejected one; the installed East_Priest_Temple is built by tools/blender/ruined_temple.py. Entrance much less open than in the source picture"
   }
  ],
  "pictures": [],
