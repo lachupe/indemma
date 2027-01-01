@@ -6,6 +6,105 @@
 		"records which pack currently answers. Replacing a pack is a change in one place."
 	],
 	"packs": [
+		{
+			"id": "meshy-agent-four-bodies-2027-01-01",
+			"name": "Young troll, Thurn, Harry Goatleaf and the lamp-lighter of Bree",
+			"author": "Indemma and Meshy AI (web agent, Meshy T3, N1 paint), paid plan. Reference pictures: Tripo Studio free page.",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy paid plan output.",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2027-01-01",
+			"notes": [
+				"FEAT.662. 80 agent credits and 20 Meshy credits (rig). Rigged by Meshy on Mixamo names; finger bones added with tools/blender/add_fingers.py; the irises of three painted again. Originals: keep/tripo-studio/four-bodies-0101 and keep/meshy/four-bodies-0101."
+			],
+			"imported": "assets/creatures/meshy",
+			"files": [
+				{
+					"path": "assets/creatures/meshy/Harry_Goatleaf_Meshy.glb",
+					"bytes": 764468,
+					"sha256": "0210d6ee63727372edc6e595a146d184d3c6f7a9e09c9b95253a560f9af03488"
+				},
+				{
+					"path": "assets/creatures/meshy/Harry_Goatleaf_Meshy_Image_0.jpg",
+					"bytes": 187867,
+					"sha256": "83904fcf51a676d4bcf9fada5a86ffe5c6e3760fe4c95a801d715fefb1de7862"
+				},
+				{
+					"path": "assets/creatures/meshy/Lamplighter_Meshy.glb",
+					"bytes": 756380,
+					"sha256": "9ce93ae81c4a69133f07ee66bfe3249102decabd10f54da36ccd0cca662d5169"
+				},
+				{
+					"path": "assets/creatures/meshy/Lamplighter_Meshy_Image_0.jpg",
+					"bytes": 200351,
+					"sha256": "feb9e6a2c4fa3dbc98fd8f56000ab0ee79a0ae421920b4e96cf42f0737bc581b"
+				},
+				{
+					"path": "assets/creatures/meshy/Thurn_Meshy.glb",
+					"bytes": 827136,
+					"sha256": "c14b3fa9d2603806e7e9b10759c6cdc575803bf74ce5c88a6456ef090aa9cf1b"
+				},
+				{
+					"path": "assets/creatures/meshy/Thurn_Meshy_Image_0.jpg",
+					"bytes": 220295,
+					"sha256": "d13e9a24eb121be9bb2e3248c2b55810a326a8c5a6c4d15399df659033602e95"
+				},
+				{
+					"path": "assets/creatures/meshy/Youngling_Stonehide_Meshy.glb",
+					"bytes": 749380,
+					"sha256": "0e8996e13032f8394b7996e571736743f4457027123f6af3752b1011cb19c2d6"
+				},
+				{
+					"path": "assets/creatures/meshy/Youngling_Stonehide_Meshy_Image_0.jpg",
+					"bytes": 199932,
+					"sha256": "c66b6a6b3a6a5f77e9b0785425162cb68c8454a3a17411a2ffd55951bf5e95a5"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Harry_Goatleaf_Meshy.glb",
+					"bytes": 962872,
+					"sha256": "a4d39c32ce722c5d08aabbc95118ffecfdfd5760c0f1b59c18b229a2e95353ad"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Harry_Goatleaf_Meshy_Image_0.jpg",
+					"bytes": 386272,
+					"sha256": "44df3da5b2d9e303f0d4cb7f8b079daaddd85c0511c86cf6add3bad524cf4310"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Lamplighter_Meshy.glb",
+					"bytes": 962544,
+					"sha256": "6cc9c84857a19daed006172fcfc3da123471cbde681d88d095788b2b35834d13"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Lamplighter_Meshy_Image_0.jpg",
+					"bytes": 406516,
+					"sha256": "472f526abb4e3b3862828fe62b98f0b2602f87f31a464f3bd0aee810bc7095a7"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Thurn_Meshy.glb",
+					"bytes": 1022392,
+					"sha256": "763e2871d1b519cb6de245b0c4b5ddd34fb710b6f53693caf2441b20a640baff"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Thurn_Meshy_Image_0.jpg",
+					"bytes": 415546,
+					"sha256": "0c9470582f84ceb8f46ccf743ade4c164c75dece337ef26aa05d6852b619c32f"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Youngling_Stonehide_Meshy.glb",
+					"bytes": 919716,
+					"sha256": "1e298d18ba87a821cdc754a54c1ae8fb370fbc828cad294e8726813dd6f3737b"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Youngling_Stonehide_Meshy_Image_0.jpg",
+					"bytes": 370268,
+					"sha256": "f3352bbe908de732a76aab3d2e55f36fc65a584950edb91387e657619b9970e9"
+				}
+			]
+		},
 		{"id": "dwarven-tomb", "name": "Looted wooden coffin", "author": "Project geometry from tools/house_lab/dwarven_tomb.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/dwarven_tomb", "imported_formats": ["glb"], "added": "2026-12-29", "notes": ["Original vertex-coloured geometry from the description of the Eregion tomb (12919). Regenerate with python3 -m tools.house_lab.dwarven_tomb."]},
 		{"id": "alkarambar", "name": "Alkarambar marble doors, columns and sanctuary carvings", "author": "Project geometry from tools/house_lab/alkarambar_parts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/alkarambar", "imported_formats": ["glb"], "added": "2026-12-28", "notes": ["Original geometry from the descriptions of rooms 12343, 12344 and 12345. Regenerate with python3 -m tools.house_lab.alkarambar_parts."]},
 		{"id": "vale-stable-interiors-1226", "name": "Ingrove saddle, bucket and stable door sign models", "author": "project geometry, tools/house_lab/ingrove_interiors.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/vale_village", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original deterministic closed vertex-coloured saddle and coiled whip, hanging open-bucket-and-brush, and wooden door-sign models from the Fine Stables (9560) room description."]},
