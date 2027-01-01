@@ -8,17 +8,18 @@ RetargetedBody.MIXAMO_BONES knows. Needs open hands with the fingers apart; refu
 
 Prints "FINGERS " with a JSON object: the length of each finger and the vertices it moves, per hand.
 """
-import os
-import sys
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import write_guard  # noqa: E402
 import argparse
 import heapq
 import json
+import os
+import sys
 
 import bpy
 import numpy
 from mathutils import Vector
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import write_guard  # noqa: E402
 
 PREFIX = "mixamorig:"
 FINGERS = ("Index", "Middle", "Ring", "Pinky")
@@ -190,7 +191,7 @@ def hand(side, armature, mesh_object, node_of, places, near):
     if numpy.dot(ends.mean(axis=0) - places[thumb], across) < 0:
         across = -across
     row.sort(key=lambda tip: numpy.dot(places[tip], across))
-    names = dict(zip([thumb] + row, ("Thumb",) + FINGERS))
+    names = dict(zip([thumb] + row, ("Thumb",) + FINGERS, strict=True))
     chains = {names[tip]: chain_of(line, wrist, tip == thumb) for tip, line in lines.items()}
     weights = {}
     for tip, part in found.items():
