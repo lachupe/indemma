@@ -13,38 +13,30 @@ deep_check: "tests/whole_house_smoke.gd, tests/old_kit_smoke.gd and tests/roofle
 ---
 
 # FEAT.944 — Whole houses inside a place they share with others, first the small house 21422
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2027-01-01, relayed by the House Kit Rivendell session: "Have the Arch House Kit workers expand the generator while you design the regional styles and building blocks." On the whole effort: "Goal of the house kit was to replace city kit. All types of it."
+The architect (House Kit Rivendell, 2027-01-01, board message d9e254d1ede0), exact words: "Yes on all three. Keep threshold and walk aligned on smaller rural plots. Preserve street frontage in town, shop signs and elven coverings. Start 21422 proof. I supply design, you implement forms. 21422 east door keep leaf, low weathered timber, worn grey-brown, broken ceiling with actual holes, dirt floor and worn hunting tools on walls. Preserve existing opening count. Hold if damage unsupported."
+The rule for a side shared with a neighbour's house, accepted by the architect: "each house draws its own wall and the neighbour never loses his. The new house stands either FLUSH (no window, no eave or verge over the line) or CLEAR of the line (smaller body, with its own eave inside its plot)."
+Outcome: one hand row a building lets a whole house stand in a place with other houses; the first is 21422, and the walls of shared sides are ready for the next.
+Not part of it: houses of several rooms or storeys, shop signs, elven singles, further houses, and a bake. Form fields are FEAT.941.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: house.shared_place_house, `tools/house_lab/shared_place.py:buildings`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 21422: east door keeps its leaf; low weathered timber, worn grey-brown; a broken ceiling with actual holes, seen from inside and from above; a dirt floor; the opening count stays that of the house it replaces.
+- 21422: worn hunting tools on the walls. OPEN: no model fits, and another prop needs a hand line and a bake.
+- A row that no longer fits the world, or names a room a tower, roof crown, Beorn or shack crown draws, is refused by room and reason.
+- Nothing of a house passes the line to a neighbour; over a street hangs no more than a free wall and its eave.
+- On a side shared with a house that is no whole house, each roofed room has one wall from its own owner: none is lost, none doubled, and none of an unknown house is shown.
+- Every other stored house is byte-identical, and sides without a whole house are drawn as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast check: tests/test_shared_place.py, tests/test_open_roof.py, tests/test_whole_houses.py.
 
-## Decisions and evidence
+Deep check: tests/whole_house_smoke.gd, tests/old_kit_smoke.gd, tests/roofless_ceiling_smoke.gd, tests/room_shade_smoke.gd, tests/ceilings_smoke.gd on a shipped world.
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Capture rooms: 21422 21423 21421 21426
