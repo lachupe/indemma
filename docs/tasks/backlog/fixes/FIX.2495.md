@@ -10,11 +10,12 @@ verification: {"visual": "Named hanging forms above water with clear routes, no 
 topic_plan: "self"
 fast_check: "tests/test_cave_shell.py synthetic wet and dry formation cases"
 deep_check: "Decode affected formation tiles and verify sightlines, anchors and movement after a future shared bake"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "b1682cfe8bf4 2027-01-01"
 landed_work: "1549c3363ae9"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "independent reviewer of reviews 392-407", "model": "Fable 5.2", "day": "2027-01-01", "sha": "fcbacb9ae8", "verdict": "land", "check": ["test_cave_shell.py"], "remaining": "Review 399b: baked formation tiles and views from the water and a bridge are owed; too little clearance is not reported by the code.", "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "b1682cfe8bf4 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+stage_note: "Missing to close: the rest of the work: Review 399b: baked formation tiles and views from the water and a bridge are owed; too little clearance is not reported by the code.; a review of what landed (4 commit(s) with changes after the judged fcbacb9ae8)"
 ---
 
 # FIX.2495 — Cave roofs over water omit named stalactites, including the pair at Dol Guldur
@@ -50,3 +51,15 @@ Capture rooms: 115884 115877 115873 115893
 ## Note 2027-01-01
 
 1 Jan: mended on fix/land-bake-d-0101, reviewed; needs the next bake to show. Pictures owed after it.
+
+## Independent review 2027-01-01 · fcbacb9ae8 · independent reviewer of reviews 392-407
+
+- reviewer: independent reviewer of reviews 392-407
+- model: Fable 5.2
+- day: 2027-01-01
+- sha: fcbacb9ae8
+- verdict: land
+- check: test_cave_shell.py
+- remaining: Review 399b: baked formation tiles and views from the water and a bridge are owed; too little clearance is not reported by the code.
+- source: <storage>/topics/bugfixing-1230/review-392-397.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
