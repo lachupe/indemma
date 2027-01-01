@@ -382,6 +382,22 @@ class Reader(unittest.TestCase):
         "the rows of a loop": "for row in fine[a:b]:\n    row[low] = 1.0",
         "one of two branches": "if near:\n    part = fine[a:b, c:d]\nelse:\n    part = spare.copy()\npart[low] = 1.0",
         "late in a loop": "part = spare\nfor win in windows:\n    part[low] = 1.0\n    part = fine[win]",
+        "a name holding numpy's write": "down = np.copyto\ndown(fine, new)",
+        "a name holding the array's fill": "flood = fine[a:b].fill\nflood(3.0)",
+        "a name holding a name": "first = np.putmask\nthen = first\nthen(fine, mask, new)",
+        "partial over the land": "later = functools.partial(np.copyto, fine, new)",
+        "partial handed the land later": "later = functools.partial(np.copyto)\nlater(fine, new)",
+        "partial of the array's fill": "run(functools.partial(fine.fill, 0.0))",
+        "a lambda by name": "wipe = lambda grid: grid.fill(0.0)\nwipe(fine)",
+        "a lambda called where it is made": "(lambda grid, new: np.copyto(grid, new))(fine, new)",
+        "a lambda in a partial": "run(functools.partial(lambda grid: grid.fill(0.0), fine))",
+        "starred written out": "np.copyto(*(fine, new))",
+        "starred under a name": "pair = [fine, new]\nnp.copyto(*pair)",
+        "the stored old land": "fine_old[mask] = 1.0",
+        "a loaded grid under another name": "before = load_fine(folder)\nbefore[mask] = 1.0",
+        "a grid read from its file": "stored = fineio.read_fine(path, codec, size).reshape(shape)\nstored[mask] = 1.0",
+        "a folder's grid": "grid = world_io.read_fine_grid(folder, meta)\ngrid[mask] = 1.0",
+        "a decoded grid": "grid = decode_fine(data, codec)\ngrid[mask] = 1.0",
     }
     PASSED: typing.ClassVar = {
         "a dict's entry by name": "land = {}\nfor room in rooms:\n    land[room] = 3.0",
@@ -400,6 +416,9 @@ class Reader(unittest.TestCase):
         "a hash": "h = a ^ b\nh ^= h >> 15",
         "a name given up": "sub = fine[a:b]\nsub = np.zeros(4)\nsub[low] = 1.0",
         "the one way": "land_mask.write(fine, new, low, win)",
+        "a lambda over a spare grid": "wipe = lambda grid: grid.fill(0.0)\nwipe(spare)",
+        "a name given up by a function": "down = np.copyto\ndown = report\ndown(fine, new)",
+        "partial that only reads": "run(functools.partial(np.maximum, fine, cap))",
     }
 
     def test_every_hidden_form_is_caught(self):
@@ -422,6 +441,29 @@ class Reader(unittest.TestCase):
             """
         source = "import helper\nfrom helper import untouched\nhelper.lower(fine[a:b, c:d], near)\nuntouched(other)"
         self.assertEqual(raw_writes(source, helper=helper), {"helper.py": [3]})
+
+    def test_the_land_is_followed_through_a_name_partial_and_starred_arguments(self):
+        helper = """
+            def lower(grid, mask):
+                grid[mask] -= 1.0
+
+            def several(mask, *grids):
+                grids[0][mask] = 1.0
+
+            def each(*grids):
+                for grid in grids:
+                    grid.fill(0.0)
+
+            def passed_on(*grids):
+                each(*grids)
+            """
+        for source, line in (("import helper\ndown = helper.lower\ndown(fine, near)", 3),
+                             ("import functools\nimport helper\nrun(functools.partial(helper.lower, fine, near))", 3),
+                             ("from helper import lower\npair = (fine, near)\nlower(*pair)", 3),
+                             ("import helper\nhelper.several(near, fine, spare)", 6),
+                             ("import helper\nhelper.passed_on(fine)", 10)):
+            with self.subTest(source):
+                self.assertEqual(raw_writes(source, helper=helper), {"helper.py": [line]})
 
     def test_the_land_is_followed_out_of_a_function_and_onto_an_object(self):
         source = """

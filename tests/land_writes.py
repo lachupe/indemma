@@ -1,18 +1,25 @@
 """The raw writes of the land in the bake, read from the syntax tree (tests/test_land_mask.py Contract, fact land.masked_write).
 
-A value is the land when it goes by one of the land's names (LAND, or an attribute .fine or .land), when it is a view of the land (a window, a row,
-ravel(), reshape(), asarray()) under any other name, or when it is the argument a function of the bake was handed the land as (Bake follows
-the calls it can resolve). A raw write is anything that changes such a value in place but the module that owns the write: an assignment to
-its points, += on it, np.copyto / putmask / place / put, a ufunc's out= or .at(), and the array's own fill() and put(). No writes of the
-land: a dict's entries (a land named by key), a private copy under another name, a file read into the grid.
+A value is the land when it goes by one of the land's names (LAND, or an attribute .fine or .land), when it is what a loader of the fine
+land returns (LOADERS), when it is a view of the land (a window, a row, ravel(), reshape(), asarray()) under any other name, or when it is
+the argument a function of the bake was handed the land as (Bake follows the calls it can resolve). A raw write is anything that changes
+such a value in place but the module that owns the write: an assignment to its points, += on it, np.copyto / putmask / place / put, a
+ufunc's out= or .at(), and the array's own fill() and put(). No writes of the land: a dict's entries (a land named by key), a private copy
+under another name, a file read into the grid.
 
-Not seen: a write in a lambda, through functools.partial or a name that holds a function, and the land handed on as *args; and the coarse
-land (surface[...] in bake/land), whose points are slopes and not needles.
+A function is followed under a name that holds it, through functools.partial and into a lambda called where it is made or by such a name;
+the land handed to a function's *args is followed into it.
+
+Not seen: a function or lambda that holds the land's writer and is handed on, returned, kept on an object or named outside the function
+that calls it; *args handed on to named parameters, or built up at run time, and **kwargs; the land under a name not in LAND that no call
+hands over and no loader returns, a grid kept under a key among them; and the coarse land (surface[...] in bake/land), whose points are
+slopes and not needles.
 """
 import ast
 import os
 
-LAND = ("h", "hb", "fine", "land")
+LAND = ("h", "hb", "fine", "land", "fine_old")
+LOADERS = ("load_fine", "read_fine", "read_fine_grid", "decode_fine")
 LAND_ATTRIBUTES = ("fine", "land")
 VIEW_METHODS = ("ravel", "reshape", "view", "transpose", "swapaxes", "squeeze")
 VIEW_ATTRIBUTES = ("T", "flat")
@@ -81,6 +88,7 @@ class Scope:
     def __init__(self, bake, module, owner, node, names):
         self.bake, self.module, self.owner = bake, module, owner
         self.names = dict(names)
+        self.aliases, self.literals, self.inside = {}, {}, set()
         self.writes, self.returns = set(), set()
         self.block(node.body)
 
@@ -104,7 +112,7 @@ class Scope:
             return self.either(node.body, node.orelse)
         if isinstance(node, ast.BoolOp):
             return self.either(*node.values)
-        if isinstance(node, ast.NamedExpr):
+        if isinstance(node, (ast.NamedExpr, ast.Starred)):
             return self.kind(node.value)
         if isinstance(node, ast.Call):
             return self.called(node)
@@ -118,6 +126,8 @@ class Scope:
         name = _call_name(node)
         if name == "dict":
             return DICT
+        if name in LOADERS:
+            return ARRAY
         if isinstance(node.func, ast.Attribute):
             if name in VIEW_METHODS and self.kind(node.func.value) in SEEN:
                 return ARRAY
@@ -219,6 +229,8 @@ class Scope:
         elif isinstance(target, ast.Starred):
             self.name(target.value, kind)
         elif isinstance(target, ast.Name):
+            self.aliases.pop(target.id, None)
+            self.literals.pop(target.id, None)
             self.names[target.id] = ARRAY if target.id in LAND and kind == OTHER else kind
         elif isinstance(target, ast.Attribute):
             key = (self.module.name, self.owner, _dotted(target))
@@ -241,8 +253,42 @@ class Scope:
         elif isinstance(target, ast.Subscript):
             if self.kind(target.value) in SEEN and not _by_key(target.slice) and not self.read_back(value):
                 self.writes.add(target.lineno)
+        elif isinstance(target, ast.Name):
+            held = self.held(value)
+            self.name(target, self.kind(value))
+            if held:
+                self.aliases[target.id] = held
+            elif isinstance(value, (ast.Tuple, ast.List)):
+                self.literals[target.id] = value.elts
         else:
             self.name(target, self.kind(value))
+
+    def held(self, node):
+        """The function a value holds, with the arguments already bound to it: (function, positional, keywords), or None."""
+        if _call_name(node) == "partial" and node.args:
+            func, args, keywords = self.held(node.args[0]) or (node.args[0], [], [])
+            return func, args + node.args[1:], keywords + node.keywords
+        if isinstance(node, ast.Name) and node.id in self.aliases:
+            return self.aliases[node.id]
+        if isinstance(node, ast.Lambda):
+            return node, [], []
+        if isinstance(node, (ast.Name, ast.Attribute)):
+            name = node.id if isinstance(node, ast.Name) else node.attr
+            writer = name in WRITE_CALLS or (isinstance(node, ast.Attribute) and name in WRITE_METHODS)
+            if writer or self.bake.resolve(self.module, self.owner, node):
+                return node, [], []
+        return None
+
+    def spread(self, args):
+        """The arguments with each starred tuple or list that is written out put in its place."""
+        for a in args:
+            value = a.value if isinstance(a, ast.Starred) else None
+            if isinstance(value, (ast.Tuple, ast.List)):
+                yield from self.spread(value.elts)
+            elif isinstance(value, ast.Name) and value.id in self.literals:
+                yield from self.spread(self.literals[value.id])
+            else:
+                yield a
 
     def read_back(self, value):
         return any(_call_name(n) in READ_BACK for n in ast.walk(value))
@@ -269,22 +315,54 @@ class Scope:
                 self.call(node)
 
     def call(self, node):
-        name = _call_name(node)
-        first = node.args[0] if node.args else None
-        attribute = isinstance(node.func, ast.Attribute)
-        target = self.bake.resolve(self.module, self.owner, node.func)
+        held = self.held(node) if _call_name(node) == "partial" else None
+        if held:
+            self.invoke(node.lineno, *held)
+        elif isinstance(node.func, ast.Name) and node.func.id in self.aliases:
+            func, args, keywords = self.aliases[node.func.id]
+            self.invoke(node.lineno, func, args + node.args, keywords + node.keywords)
+        else:
+            self.invoke(node.lineno, node.func, node.args, node.keywords)
+
+    def invoke(self, line, func, args, keywords):
+        args = list(self.spread(args))
+        if isinstance(func, ast.Lambda):
+            self.into(func, args, keywords)
+            return
+        name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", None)
+        first = args[0] if args else None
+        attribute = isinstance(func, ast.Attribute)
+        target = self.bake.resolve(self.module, self.owner, func)
         hit = name in WRITE_CALLS and not target and first is not None and self.kind(first) in SEEN
-        hit = hit or (attribute and name == "at" and isinstance(node.func.value, ast.Attribute) and first is not None and self.kind(first) in SEEN)
-        hit = hit or (attribute and name in WRITE_METHODS and self.kind(node.func.value) in SEEN)
-        hit = hit or (attribute and name in OUT_THIRD and len(node.args) == 3 and self.kind(node.args[2]) in SEEN)
-        for k in node.keywords:
+        hit = hit or (attribute and name == "at" and isinstance(func.value, ast.Attribute) and first is not None and self.kind(first) in SEEN)
+        hit = hit or (attribute and name in WRITE_METHODS and self.kind(func.value) in SEEN)
+        hit = hit or (attribute and name in OUT_THIRD and len(args) == 3 and self.kind(args[2]) in SEEN)
+        for k in keywords:
             if k.arg == "out":
                 hit = hit or self.either(*(k.value.elts if isinstance(k.value, ast.Tuple) else [k.value])) in SEEN
         if hit:
-            self.writes.add(node.lineno)
+            self.writes.add(line)
         if target:
-            self.bake.hand_over(target, [self.kind(a) for a in node.args if not isinstance(a, ast.Starred)],
-                                {k.arg: self.kind(k.value) for k in node.keywords if k.arg})
+            self.bake.hand_over(target, [self.kind(a) for a in args if not isinstance(a, ast.Starred)],
+                                {k.arg: self.kind(k.value) for k in keywords if k.arg},
+                                any(isinstance(a, ast.Starred) and self.kind(a) in SEEN for a in args))
+
+    def into(self, made, args, keywords):
+        """A lambda's body, read with its parameters holding what this call gives them."""
+        if id(made) in self.inside:
+            return
+        params = [a.arg for a in made.args.posonlyargs + made.args.args]
+        given = dict(zip(params, (self.kind(a) for a in args), strict=False))
+        given.update({k.arg: self.kind(k.value) for k in keywords if k.arg})
+        before = self.names
+        self.names = dict(before)
+        for param in params + [a.arg for a in made.args.kwonlyargs]:
+            kind = given.get(param)
+            self.names[param] = kind if kind in SEEN or kind == DICT else ARRAY if param in LAND else OTHER
+        self.inside.add(id(made))
+        self.look(made.body)
+        self.inside.discard(id(made))
+        self.names = before
 
 
 class Bake:
@@ -329,6 +407,9 @@ class Bake:
         for a in args.posonlyargs + args.args + args.kwonlyargs:
             given = self.known("handed", (module.name, owner, function, a.arg))
             names[a.arg] = given if given in SEEN or given == DICT else ARRAY if a.arg in LAND else OTHER
+        if args.vararg:
+            given = self.known("handed", (module.name, owner, function, args.vararg.arg))
+            names[args.vararg.arg] = given if given in SEEN else OTHER
         scope = Scope(self, module, owner, node, names)
         if scope.returns:
             self.learn("returned", (module.name, owner, function),
@@ -361,14 +442,17 @@ class Bake:
                         return (module.name, *key)
         return None
 
-    def hand_over(self, target, positional, named):
+    def hand_over(self, target, positional, named, starred=False):
         if target[0] == self.owner:
             return
         args = self.modules[target[0]].functions[(target[1], target[2])].args
         order = [a.arg for a in args.posonlyargs + args.args]
         if target[1] is not None and order[:1] == ["self"]:
             order = order[1:]
-        for name, kind in list(zip(order, positional, strict=False)) + list(named.items()):
+        spare = []
+        if args.vararg and (starred or any(kind in SEEN for kind in positional[len(order):])):
+            spare = [(args.vararg.arg, ARRAY)]
+        for name, kind in list(zip(order, positional, strict=False)) + list(named.items()) + spare:
             had = self.facts.get(("handed", (*target, name)))
             if (kind, had) in ((ARRAY, None), (ARRAY, ROW), (ARRAY, DICT), (ROW, None), (ROW, DICT), (DICT, None)):
                 self.learn("handed", (*target, name), kind)
