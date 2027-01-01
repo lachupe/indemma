@@ -85,14 +85,14 @@ class HillFront(unittest.TestCase):
             front = self.front(level)
             for stone in front.stones():
                 points = np.array(stone.points)
-                for (cx, cy, _), reach in ((front.door, 1.2), (front.window, 0.6)):
+                for (cx, cy, _), reach in ((front.door, 1.2), *((window, 0.6) for window in front.windows)):
                     self.assertGreater(np.hypot(points[:, 0] - cx, points[:, 1] - cy).min(), reach, level)
 
     def test_the_grain_runs_along_every_timber(self) -> None:
         shader = (ROOT / "src" / "runtime" / "houses" / "shaders" / "house_relief.gdshaderinc").read_text(encoding="utf-8")
         self.assertIn("vec2 grain_uv = (pitch ? courses : UV.yx) / scale_m;", shader)
         front = self.front("near")
-        for solid in [*front.timbers(), *front.doorway(), *front.light()]:
+        for solid in [*front.timbers(), *front.doorway(), *front.light(0)]:
             rows, order = solid.rows()
             corners = rows[order]
             run = np.array([solid.grain[solid.known[tuple(p)]][0] for p in rows[:, :3].round(4).tolist()])[order]
