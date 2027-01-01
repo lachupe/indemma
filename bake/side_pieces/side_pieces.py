@@ -123,6 +123,7 @@ SPEC = {
     "tussock": ("tuft", 1.1, 0.4, 0.1, 0.5, False, SEDGE, "tuft", 0.5, 0.25, 0.3),
     "shore": ("stone", 1.0, 0.7, 0.1, 0.5, False, 0x8c8679, "reed", 0.6, 0.4, 0.6),
     "hedgerow": ("thicket", 1.8, 1.5, 0.1, 0.5, False, 0x3f6232, "tuft", 0.6, 0.3, 0.5),
+    "garden_hedge": ("thicket", 1.8, course_heights.height_of("hedge"), 0.05, 0.1, False, 0x3f6232, "tuft", 0.6, 0.3, 0.0),
     "drystone_wall": ("field_wall", 0.6, 1.2, 0.1, 0.6, True, 0x9a9486, "stone", 0.4, 0.25, 0.0),
     "broken_wall": ("wall_broken", 3.6, 1.3, 0.1, 0.3, True, 0x9a9486, "stone", 0.4, 0.25, 0.6),
     "ruined_wall": ("field_wall", 0.6, 0.9, 0.1, 0.3, True, 0x8c8679, "rubble", 0.9, 0.5, 0.0),
@@ -372,7 +373,7 @@ def make(g, rng, kind, role, u, w, v, scale=1.0):
     if boxed:
         w = min(w, 1.0)
         yaw = g.dir
-    elif kind in STRAIGHT_KINDS and mesh in LONG_MESHES:
+    elif kind == sb.GARDEN_HEDGE or (kind in STRAIGHT_KINDS and mesh in LONG_MESHES):
         yaw = g.dir
     else:
         yaw = g.dir + rng.uniform(-0.1, 0.1) if mesh in LONG_MESHES else (g.dir + rng.uniform(-1.2, 1.2) if mesh == "log" else g.dir + rng.uniform(-0.3, 0.3) + math.pi * rng.randint(0, 1) if mesh == "thicket" else rng.uniform(0, 2 * math.pi))
@@ -1255,10 +1256,10 @@ def candidates(c, key, given=()):
                 faces = sc.faces_of(world, by_key[key])
                 at = cn.platform_of(world, faces)
                 rec = dict(rec, platform=round(at[1], 3), tree=cn.tree_of(world, faces), mallorn=cn.mallorn(world, faces)) if at else rec
+            main_kind = sb.hedge_kind(sys.modules[__name__], world, by_key.get(key), rec["blocker"], rec.get("by"))
             ps, land_closed = (cn.lay(sys.modules[__name__], g, rng, rec, ground), True) if rec["blocker"] == cn.CANOPY else \
-                (sb.lay_hedge(sys.modules[__name__], g, rng, by_key[key], rec.get("by") == "town_edge" and not world.get("diked")), land_closed) if sb.solid_hedge(sys.modules[__name__], world, by_key.get(key), rec["blocker"], rec.get("by")) else \
+                (sb.lay_solid(sys.modules[__name__], g, rng, by_key[key], main_kind, rec.get("by") == "town_edge" and not world.get("diked")), land_closed) if sb.solid_hedge(sys.modules[__name__], world, by_key.get(key), rec["blocker"], rec.get("by")) else \
                 (lay_side(g, rng, rec, bool({by_key[key].get("a"), by_key[key].get("b")} & set(world.get("unframed") or ()))), land_closed)
-            main_kind = rec["blocker"]
         else:
             main_kind = rec["enclosure"]["kind"] if rec["enclosure"]["kind"] in SPEC else DEFAULT_KIND
             ps = [] if free_line(key, rec, trimmed) or key in c.gate_yield else lay_course(g, rng, main_kind, 0.0, g.L, "enclosure") if key in trimmed else fr.lay_enclosure(sys.modules[__name__], g, rng, rec)

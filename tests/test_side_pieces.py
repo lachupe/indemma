@@ -1639,6 +1639,44 @@ class SecondLook(unittest.TestCase):
         self.assertLess(min(p.h for p in laid(said, town_edge="hedge")), sb.HEDGE_H)
         self.assertGreaterEqual(min(p.h for p in laid(said, town_edge="fence")), sb.HEDGE_H - 1e-6)
 
+    @mock.patch.object(sp, "PLACES", sp.PLACES)
+    def test_a_people_that_keeps_its_hedges_has_them_clipped(self):
+        from bake.side_pieces import side_bodies as sb
+        from bake.side_pieces import side_variants
+        said = "A thick hedge to the north blocks the way."
+
+        def laid(people, text=said, town=False):
+            rooms = {"c%d" % x: room(x, 0, text=text) for x in range(4)}
+            edges = [dict(closed(r, "north"), closure_a={"kind": "hedge"}) for r in rooms]
+            world = pw.make_world(rooms, landmarks=[{"id": "town", "kind": "settlement", "rooms": list(rooms)}] if town else [])
+            world.update(plates={}, places={**side_variants.NOWHERE, "people": dict.fromkeys(rooms, people)}, diked=True)
+            if town:
+                world["town_edge"] = ({}, {"Town": "hedge"})
+            composed = sc.compose(world, edges)
+            return sp.run(world, edges, {"sides": composed["sides"], "runs": composed["runs"]}, flat_ground())["pieces"]
+
+        for people in side_variants.table()["kept_hedges"]:
+            for key, row in laid(people).items():
+                self.assertEqual({p.kind for p in row}, {sb.GARDEN_HEDGE}, people)
+                self.assertGreaterEqual(min(p.h for p in row), sb.HEDGE_H - 1e-6)
+                self.assertEqual(len({round(p.yaw % math.pi, 6) for p in row}), 1, key)
+                line = sorted(p.x for p in row)
+                self.assertLess(max(b - a for a, b in pairwise(line)), 2.2, key)
+        hidden = "A small valley lies hidden here within dense hedges, yet open to the skies above. Mosses lead down to the basin."
+        self.assertEqual({p.kind for row in laid("elven", hidden).values() for p in row}, {sb.GARDEN_HEDGE})
+        bank = {**closed("22531", "east"), "beside": "21967"}
+        beside = {"22531": room(0, 0, "WATER", "The stream flows quietly under the bridge."), "21967": room(1, 0, text=hidden)}
+        world = pw.make_world(beside)
+        world.update(plates={}, places={**side_variants.NOWHERE, "people": dict.fromkeys(beside, "elven")})
+        composed = sc.compose(world, [bank, closed("21967", "east")])
+        pieces = sp.run(world, [bank, closed("21967", "east")], composed, flat_ground())["pieces"]
+        self.assertFalse({"hedgerow", sb.GARDEN_HEDGE} & {p.kind for p in pieces.get(bank["key"], ())})
+        self.assertEqual({p.kind for p in pieces["21967:east|"]}, {sb.GARDEN_HEDGE})
+        for text in ("The fields lie open here, and dense hedges grow far away.", "A path is hidden here within hedges of thorny bushes."):
+            self.assertNotIn(sb.GARDEN_HEDGE, {p.kind for row in laid("elven", text).values() for p in row}, text)
+        for other in (laid("mannish"), laid(None), laid("mannish", hidden), laid("elven", "A hedge runs along the north."), laid("elven", town=True)):
+            self.assertEqual({p.kind for row in other.values() for p in row}, {"hedgerow"})
+
     def test_a_hedge_between_two_rooms_of_a_settlement_is_laid_as_the_lands(self):
         # S4b B6: a hedge or a row of rocks between two of a town's rooms (Bree's lanes) is the bake's course, as on the open land
         rooms = {"c%d" % x: room(x, 0) for x in range(4)}

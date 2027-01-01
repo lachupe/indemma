@@ -367,8 +367,11 @@ class Shipped(unittest.TestCase):
         with open(LAYER, encoding="utf-8") as handle:
             cls.layer = json.load(handle)
         cls.hills = hillside_spec.read()
-        from tools.hand_exits_meet import map_rooms
+        from tools.hand_exits_meet import map_rooms, space_members, spot
         rooms = map_rooms()
+        members = space_members()
+        standing = {key for hill in cls.hills.values() for key in [*hill["rooms"], *hill.get("ramps", {})]}
+        cls.on_map = {room.key: spot(room, None, members) for room in rooms.values() if room.key in standing and room.key not in cls.layer["rooms"]}
         cls.climbs = set()
         for hill in cls.hills.values():
             ramps = hill.get("ramps", {})
@@ -393,6 +396,11 @@ class Shipped(unittest.TestCase):
     def rects(self, hill, frame):
         found = {}
         for key in hill.rooms | set(hill.ramps):
+            unmoved = self.on_map.get(key)
+            if unmoved is not None and frame in unmoved.frames:
+                cell = unmoved.moved
+                found[key] = (cell.x - cell.w / 2.0, cell.y - cell.h / 2.0, cell.x + cell.w / 2.0, cell.y + cell.h / 2.0)
+                continue
             line = self.layer["rooms"].get(key, {})
             at, size = line.get("local", {}), line.get("size", {}).get("cells", [1.0, 1.0])
             if at.get("space") != frame:

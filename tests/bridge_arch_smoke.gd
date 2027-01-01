@@ -21,6 +21,7 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	arch_checks()
 	imported_profile()
+	road_over_land()
 	white_bridge()
 	garden_span()
 	high_span()
@@ -269,6 +270,21 @@ func imported_profile() -> void:
 	check(is_zero_approx(DrawnGround.deck_lift(deck, Vector3(0, 0, 8))), "The measured deck meets the bank")
 	deck.free()
 
+func road_over_land() -> void:
+	var land: float = SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+	for key: String in TypedRead.dict_of(TypedRead.dict_of(JsonFile.cached(BridgeCatalogue.PATH)).get("rooms", {})):
+		var piece: String = PropLooks.bridge_model(key)
+		if not bool(PropLooks.bridge_fit(key).get(BridgeModel.FIT_ARCH, false)) or piece in BridgeModel.BUILT or NatureMeshes.mesh(piece) == null:
+			continue
+		var deck: Node3D = BridgeModel.make(piece, 1.0, 0.0, true)
+		var pieces := drawn_pieces(deck)
+		var lowest: float = INF
+		for i: int in range(65):
+			var x: float = lerpf(-0.5, 0.5, i / 64.0) * ObjectBridges.DECK_LENGTH
+			lowest = minf(lowest, drawn_top(pieces, Vector3(x, 0.0, 0.0)))
+		check(lowest > land, "%s on %s: the level land at its feet lies under its road (%.3f over %.3f)" % [piece, key, lowest, land])
+		deck.free()
+
 func white_bridge() -> void:
 	var key := "mume:5066816"
 	check(bool(PropLooks.bridge_fit(key).get(BridgeModel.FIT_ARCH, false)), "The Graceful Bridge rises between its banks")
@@ -281,7 +297,7 @@ func white_bridge() -> void:
 	check(deck.has_meta(BridgeModel.PROFILE), "Its roadway is measured")
 	if deck.has_meta(BridgeModel.PROFILE):
 		var profile: PackedFloat32Array = deck.get_meta(BridgeModel.PROFILE)
-		check(absf(profile[0]) < 0.03 and absf(profile[-1]) < 0.03 and profile[BridgeModel.INTERVALS >> 1] > 0.8, "Both ends rest on the banks, the crown stands over them: %s" % str(profile))
+		check(absf(profile[0]) < SurfaceRank.EASE_OVER_LAND and absf(profile[-1]) < SurfaceRank.EASE_OVER_LAND and profile[BridgeModel.INTERVALS >> 1] > 0.8, "Both ends rest on the banks, the crown stands over them: %s" % str(profile))
 	deck.free()
 
 func garden_span() -> void:

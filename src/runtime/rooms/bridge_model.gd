@@ -10,7 +10,8 @@ const GardenBridge = preload("res://src/runtime/rooms/garden_bridge.gd")
 const BUILT: Array[String] = [HIGH, OPEN_MARBLE, GARDEN]
 const HighBridge = preload("res://src/runtime/rooms/high_bridge.gd")
 const SUNK := &"sunk_road"
-const SINK: float = 0.03
+const SINK: float = 0.01
+const ENDS_LEVEL: float = 0.03
 const CORNER_PIECES: Array[String] = ["ks2_dwarven_causeway_corner", "dwarven_causeway_bend"]
 const JUNCTION_PIECES: Array[String] = ["dwarven_causeway_tee"]
 const FIT_ARCH: String = "arch_span"
@@ -183,7 +184,7 @@ static func road_profile(mesh: Mesh) -> PackedFloat32Array:
 			break
 		var point: Vector3 = hit["position"]
 		profile[k] = point.y
-	if not profile.is_empty() and (absf(profile[0] - profile[-1]) > SINK or profile[INTERVALS >> 1] <= maxf(profile[0], profile[-1])):
+	if not profile.is_empty() and (absf(profile[0] - profile[-1]) > ENDS_LEVEL or profile[INTERVALS >> 1] <= maxf(profile[0], profile[-1])):
 		profile.clear()
 	mesh.set_meta(PROFILE, profile)
 	return profile

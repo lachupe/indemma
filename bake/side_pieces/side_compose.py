@@ -286,7 +286,7 @@ def pick(weights, *parts):
     return items[-1][0]
 
 
-ENCLOSING = re.compile(r"\b(enclos\w*|surround\w*|encircl\w*|ringed|walled in|fenced in|hedged in)\b")
+ENCLOSING = re.compile(r"\b(enclos\w*|surround\w*|encircl\w*|ringed|walled in|fenced in|hedged in|(?:within|amidst?)\s+(?:[a-z-]+,?\s+){0,3}?hedge(?:row)?s)\b")
 
 
 BUILT_PLACE = re.compile(r"\b(?:in|inside|within|into)\s+(?:a|an|the|this)\s+(?:[a-z'-]+\s+){0,3}(?:court|courtyard|yard|farmyard|barnyard|stableyard|garden|"
@@ -349,11 +349,11 @@ def place_courses(rooms):
     return out
 
 
-def sentences_for(room, side, without=None):
+def sentences_for(room, side, without=None, whole=ENCLOSING):
     """The room's words about `side`, lower case (cb.side_sentences(): of a sentence naming it, only the clauses that do), and the sentences that
     say what encloses the whole place ("A six feet high stone wall completes the enclosure", 110450's court): they name every side (a farm court
-    is one walled place, not a side of each kind). `without` leaves out the clauses it matches."""
-    return built_said(side_words.side_sentences(room.get("text"), side, ENCLOSING, without))
+    is one walled place, not a side of each kind). `without` leaves out the clauses it matches, `whole` None the sentences about the whole place."""
+    return built_said(side_words.side_sentences(room.get("text"), side, whole, without))
 
 
 def opposite(side):
@@ -397,18 +397,26 @@ def _whole_matches(cache, text):
     return found
 
 
+def enclosing_heard(world, e, rid):
+    """The pattern of the sentences about the whole place that reach edge `e` from its face room `rid`: none from a room that only stands beside a
+    water room's side. What encloses that room stands on its own sides, and the bank keeps its growth."""
+    bank = rid == e.get("beside") and rid != e.get("b") and (world["rooms"].get(e.get("a")) or {}).get("terrain") in WATER
+    return None if bank else ENCLOSING
+
+
 def words_of(world, e):
     """({kind: weight} of the words, the sentences). Side sentences of either face count strong, the descriptions weak; built kinds only from
     the side sentences (D4), and never from a clause about something seen elsewhere (words.ELSEWHERE); ice from a description only where it is
     the room's own."""
     side_text, near, whole_parts = [], [], []
     sent_cache = world.setdefault("_side_sents", {})
-    for _, room, side in faces_of(world, e):
+    for rid, room, side in faces_of(world, e):
         text = room.get("text") or ""
-        skey = (text, side)
+        whole = enclosing_heard(world, e, rid)
+        skey = (text, side, whole is None)
         sent = sent_cache.get(skey)
         if sent is None:
-            sent = (sentences_for(room, side), sentences_for(room, side, words.ELSEWHERE))
+            sent = (sentences_for(room, side, None, whole), sentences_for(room, side, words.ELSEWHERE, whole))
             sent_cache[skey] = sent
         side_text.append(sent[0])
         near.append(sent[1])
@@ -1092,7 +1100,7 @@ def compose(world, edges):
             weights, why, avail, drop, plate = compose_closed(world, e, ctx)
             named = {k for k, v in why.items() if v in ("words", HAND_BY, HAND_MOVED) and weights.get(k, 0) >= 5}
             aloft = cn.platform_of(world, faces_of(world, e))
-            place = next((places[f] for f, _, _ in faces_of(world, e) if f in places), None)
+            place = next((places[f] for f, _, _ in faces_of(world, e) if f in places and enclosing_heard(world, e, f)), None)
             if place and place[1] == "place" and (hill_edge(world, e) or any(lexicon.separator().search(r.get("name") or "") or
                                                                                lexicon.separator().search(sentences_for(r, sd)) for _, r, sd in faces_of(world, e))):
                 place = None

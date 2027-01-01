@@ -1,4 +1,4 @@
-"""The marble steps, garden paths, bonfire pavement and weapon racks of Caras Galadhon, in the scanned materials of its house kit."""
+"""The hill steps, garden paths, bonfire pavement and weapon racks of Caras Galadhon, in the scanned materials of its house kit."""
 from __future__ import annotations
 
 import argparse
@@ -15,89 +15,35 @@ from tools.house_lab.ring_parts import BASE, OUTER, TURNED, glb
 FOLDER = Path(__file__).resolve().parents[2] / "assets" / "house_parts" / "lorien_rooms"
 STONE, WOOD = "lorien_stone", "lorien_flet"
 UP = np.array((0.0, 1.0, 0.0))
-FOOT = -0.05
 CELL, KERB_WIDE, KERB_HIGH, KERB_STEP = 0.3, 0.09, 0.075, 0.26
 GRAVEL, TRODDEN = (0.80, 0.73, 0.60), (0.60, 0.50, 0.37)
 PAVED, SOOT = 3.25, (0.2, 0.19, 0.18)
 REACH = 7.45
+RISE, RUN, TREAD_HALF, CURB_HALF, CURB_OVER = 0.0875, 0.5, 1.2, 0.1, 0.045
+FLIGHTS = {"hill-steps": 4, "hill-stair": 8}
 
 
-def course(made, half, y, thick, back, front, cuts):
-    """A course of dressed blocks across a stair, its joints at `cuts`, the front edge rounded by wear."""
-    ends = [-half, *cuts, half]
-    for a, b in pairwise(ends):
-        made.beam((a + 0.004, y - thick / 2, (back + front) / 2), (b - 0.004, y - thick / 2, (back + front) / 2), (0.0, 0.0, 1.0), UP, (front - back) / 2, thick / 2, pale(made.rng, 0.97, 0.025), BASE, made.rng.uniform(0, 9), 2, 0.018, 0.003)
+def course(made, half, top, thick, back, front, cuts):
+    """A course of dressed blocks across the steps, its joints at `cuts`, the edges rounded by wear."""
+    for a, b in pairwise([-half, *cuts, half]):
+        start, end = ((x, top - thick / 2, (back + front) / 2) for x in (a + 0.004, b - 0.004))
+        made.beam(start, end, (0.0, 0.0, 1.0), UP, (front - back) / 2, thick / 2, pale(made.rng, 0.95, 0.035), BASE, made.rng.uniform(0, 9), 3, 0.016, 0.004)
 
 
-def cheek(made, x, line, wide):
-    """A low wall beside a stair: `line` [(z, y)] is its top from the foot back, `wide` its half width."""
-    tone = pale(made.rng, 0.95, 0.01)
-    for (za, ya), (zb, yb) in pairwise(line):
-        for side in (-1.0, 1.0):
-            out = np.array((side, 0.0, 0.0))
-            made.turned([made.vertex((x + side * wide, y, z), out, tone, BASE, 3.0) for z, y in ((za, FOOT), (za, ya), (zb, yb), (zb, FOOT))], out)
-        a, b = np.array((x, ya, za)), np.array((x, yb, zb))
-        ahead = (b - a) / np.linalg.norm(b - a)
-        over = np.cross((1.0, 0.0, 0.0), ahead)
-        over = over if over[1] > 0 else -over
-        made.beam(a - ahead * 0.02, b + ahead * 0.02, (1.0, 0.0, 0.0), over, wide + 0.035, 0.04, pale(made.rng, 0.99, 0.01), BASE, 4.0, 2, 0.014, 0.0)
-        for side in (-1.0, 1.0):
-            low = -over * 0.1 + np.array((side * (wide + 0.003), 0.0, 0.0))
-            made.stick(a + low, b + low, 0.004, 0.009, silver(made.rng), OUTER, 0.4)
-
-
-def newel(made, x, z, top, radius):
-    rings = ((FOOT, 1.25), (0.05, 1.25), (0.09, 1.0), (top - 0.16, 0.92), (top - 0.12, 1.2), (top - 0.08, 1.2), (top - 0.05, 0.8), (top - 0.01, 0.55), (top, 0.0))
-    made.round([((x, y, z), radius * r, [1.0] * 12) for y, r in rings], pale(made.rng, 0.98, 0.01), BASE, 5.0, 12)
-    made.round([((x, y, z), radius * r, [1.0] * 12) for y, r in ((top - 0.115, 1.215), (top - 0.1, 1.235), (top - 0.085, 1.215))], silver(made.rng), OUTER, 0.4, 12)
-
-
-def flight(name, steps, half, run, rise, landing, parapet):
-    """`steps` marble steps up toward -Z onto a landing `landing` deep, between low walls that end in a turned newel."""
+def hill_flight(name):
+    """Worn marble steps let into a slope: the foot's front edge at the origin, each tread level with the ground at its back, a curb stone at either end."""
     made = Fine(name)
     rng = made.rng
-    front = (run * steps + landing) / 2
-    for k in range(steps):
-        top, near = rise * (k + 1), front - run * k
-        last = k == steps - 1
-        cuts = sorted(rng.uniform(-0.45, 0.45) * half + shift * half for shift in ((-0.35, 0.35) if k % 2 else (0.0,)))
-        course(made, half, top, 0.065, near - run - 0.05, near + 0.03, cuts)
-        course(made, half, top - 0.062, rise - 0.055, near - run, near, [-c for c in cuts])
-        if last:
-            flags = 3
-            deep = (landing - 0.05) / flags
-            for j in range(flags):
-                far = near - run - 0.05 - deep * j
-                course(made, half, top, 0.065, far - deep + 0.004, far - 0.004, [rng.uniform(-0.3, 0.3) * half] if j % 2 else [-0.45 * half, 0.4 * half])
-    high, back, wide = rise * steps, -front, 0.13
-    start = front - run * 0.4
-    crest = front - run * steps
-    for side in (-1.0, 1.0):
-        x = side * (half + wide - 0.01)
-        cheek(made, x, [(start, 0.16), (crest, high + parapet), (back, high + parapet)], wide)
-        newel(made, x, start + 0.02, 0.16 + 0.05 + parapet, 0.15)
-    out = np.array((0.0, 0.0, -1.0))
-    if parapet > 0.2:
+    for k in range(FLIGHTS[name]):
+        top, front = RISE * (k + 1), -RUN * k
+        cuts = [(shift + rng.uniform(-0.12, 0.12)) * TREAD_HALF for shift in ((-0.38, 0.36) if k % 2 else (0.06,))]
+        course(made, TREAD_HALF, top, 0.05, front - RUN - 0.03, front, cuts)
+        course(made, TREAD_HALF - 0.01, top - 0.045, RISE - 0.045, front - RUN, front - 0.025, [-cut for cut in cuts])
         for side in (-1.0, 1.0):
-            newel(made, side * (half + wide - 0.01), back, high + parapet + 0.17, 0.15)
-        for y, thick in ((high + 0.05, 0.05), (high + parapet, 0.04)):
-            made.beam((-half, y, back), (half, y, back), out, UP, 0.12, thick, pale(rng, 0.97, 0.01), BASE, 4.0, 2, 0.014, 0.0)
-        count = 7
-        for i in range(count):
-            x = -half + 2 * half * (i + 0.5) / count
-            low, tall = high + 0.09, parapet - 0.12
-            made.round([((x, low + tall * t, back), r, [1.0] * 8) for t, r in ((0.0, 0.05), (0.15, 0.035), (0.45, 0.06), (0.8, 0.03), (1.0, 0.045))], pale(rng, 0.98, 0.01), BASE, 5.0, 8)
-    base = pale(rng, 0.93, 0.01)
-    made.turned([made.vertex((x, y, back), out, base, BASE, 3.0) for x, y in ((-half, FOOT), (half, FOOT), (half, high - 0.03), (-half, high - 0.03))], out)
+            x = side * (TREAD_HALF + CURB_HALF + rng.uniform(0.0, 0.02))
+            middle = top + CURB_OVER - (RISE + CURB_OVER) / 2
+            made.beam((x, middle, front - RUN + 0.006), (x, middle, front - 0.006), (1.0, 0.0, 0.0), UP, CURB_HALF, (RISE + CURB_OVER) / 2, pale(rng, 0.9, 0.04), BASE, rng.uniform(0, 9), 2, 0.022, 0.004)
     return made
-
-
-def hill_steps(name):
-    return flight(name, 3, 1.05, 0.42, 0.13, 1.1, 0.06)
-
-
-def hill_stair(name):
-    return flight(name, 6, 1.0, 0.36, 0.14, 1.5, 0.29)
 
 
 class Paths:
@@ -150,17 +96,21 @@ def gravel(made, paths, tone, high):
 
 
 def kerbs(made, paths, wide, high, tone_of):
-    """Edging stones along both sides of every path, left out where another path crosses."""
+    """Edging stones along both sides of every path, left out where another path crosses; each run of stones is closed at its ends."""
     for k, (line, half) in enumerate(paths.lines):
         step = max(1, round(KERB_STEP / 0.1))
         line = np.vstack([line[::step], line[-1:]]) if len(line) % step != 1 else line[::step]
+        joined = bool(np.allclose(line[0], line[-1]))
         along = np.gradient(line, axis=0)
+        if joined:
+            along[0] = along[-1] = line[1] - line[-2]
         across = np.stack([-along[:, 1], along[:, 0]], axis=1) / np.maximum(np.linalg.norm(along, axis=1), 1e-9)[:, None]
         for side in (-1.0, 1.0):
             inner, outer = line + across * side * (half - 0.01), line + across * side * (half + wide)
             clear = [paths.off(*p, but=k) > wide * 0.4 for p in (inner + outer) / 2]
-            for i in range(len(line) - 1):
-                if not (clear[i] and clear[i + 1]):
+            laid = [clear[i] and clear[i + 1] for i in range(len(line) - 1)]
+            for i in range(len(laid)):
+                if not laid[i]:
                     continue
                 tone = tone_of(made.rng)
                 tops = [((1 - s) * inner[j] + s * outer[j], j) for j, s in ((i, 0.18), (i + 1, 0.18), (i + 1, 0.82), (i, 0.82))]
@@ -169,6 +119,13 @@ def kerbs(made, paths, wide, high, tone_of):
                     out = np.array((across[i][0] * side * t, 0.8, across[i][1] * side * t))
                     ridge = [(1 - s) * inner[j] + s * outer[j] for j in (i, i + 1)]
                     spots = [(ends[i], -0.02), (ends[i + 1], -0.02), (ridge[1], high), (ridge[0], high)]
+                    made.turned([made.vertex((p[0], y, p[1]), out, [c * (0.8 if y < 0 else 1.0) for c in tone], BASE, 2.0) for p, y in spots], out)
+                for j, way in ((i, -1), (i + 1, 1)):
+                    near = (i + way) % len(laid) if joined else i + way
+                    if 0 <= near < len(laid) and laid[near]:
+                        continue
+                    out = np.array((along[j][0] * way, 0.0, along[j][1] * way)) / np.linalg.norm(along[j])
+                    spots = [(inner[j], -0.02), (outer[j], -0.02), ((1 - 0.82) * inner[j] + 0.82 * outer[j], high), ((1 - 0.18) * inner[j] + 0.18 * outer[j], high)]
                     made.turned([made.vertex((p[0], y, p[1]), out, [c * (0.8 if y < 0 else 1.0) for c in tone], BASE, 2.0) for p, y in spots], out)
 
 
@@ -320,7 +277,7 @@ def weapon_rack(name):
     return made
 
 
-PARTS = {"hill-steps": (hill_steps, STONE), "hill-stair": (hill_stair, STONE), "garden-knot": (garden_knot, STONE), "garden-fields": (garden_fields, STONE), "mirror-walk": (mirror_walk, STONE), "bonfire-stones": (bonfire_stones, STONE), "weapon-rack": (weapon_rack, WOOD)}
+PARTS = {**{name: (hill_flight, STONE) for name in FLIGHTS}, "garden-knot": (garden_knot, STONE), "garden-fields": (garden_fields, STONE), "mirror-walk": (mirror_walk, STONE), "bonfire-stones": (bonfire_stones, STONE), "weapon-rack": (weapon_rack, WOOD)}
 
 
 def made_part(name):
@@ -330,7 +287,7 @@ def made_part(name):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Models the steps, garden paths and pavement of Caras Galadhon (docs/current/house-parts.md)")
+    parser = argparse.ArgumentParser(description="Models the hill steps, garden paths and pavement of Caras Galadhon (docs/current/house-parts.md)")
     parser.add_argument("--out", default=str(FOLDER))
     out = Path(parser.parse_args().out)
     out.mkdir(parents=True, exist_ok=True)
