@@ -16,7 +16,7 @@ worktree: "mume3d-far-inputs"
 stage_note: "Part 3: ground reads kept per corner, quiet village houses laid ahead, drafts let go when the window or a settlement leaves the tree. Gate PASSED, review LAND. Left: houses renewed by a find, first loads, a play check with a window."
 assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/245-sound-steps-0101@a998394102a8b03d226b2ee75700f4a5cf9527ea", "started": "2027-01-01T16:27:26Z"}
 implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
-review: {"reviewer": "Reviewer a277b66a (third part)", "model": "Claude Opus", "day": "2027-01-01", "sha": "a998394102a8", "verdict": "land", "check": ["settled_drape_smoke", "portal_draft_smoke", "room_ladder_smoke"], "measured": "last piece of a room, ms, before and after: 18854 15.5-26.7 to 4.2-5.5; quiet village houses 20-33 to 1.2-3.8", "remaining": "houses renewed by a find, first loads, room 2746's once 16 ms, a play check with a window", "source": "storage/topics/room-pieces-0101/REVIEW-3.md, Look at a998394102", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+review: {"reviewer": "fresh reviewer, 1 January evening", "model": "Claude Opus", "day": "2027-01-01", "sha": "2aaf4f500740", "verdict": "land", "check": ["test_step_schedule.py", "test_gate_lists.py", "room_steps_smoke"], "measured": "8f took 642 s on 1 worker in bake0101b; after the change not measured", "remaining": "8f's time in the next full bake", "source": "<storage>/topics/gate-44-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
 ---
 
 # PERF.300 — Room 728 takes about 70 ms to build in one go and has no baked floor row
@@ -164,3 +164,16 @@ The list of 44 (the user, 2027-01-01: "Raise to 44") is built on perf/300-gate-l
 ## Note 2027-01-01
 
 Handed over 21:18 on perf/300-gate-list-44-0101 @ 9308e19b0f; its landing gate is red only in old_kit_smoke and test_old_kit_list (room 101801, red on main, MAPEDIT.1857).
+
+## Independent review 2027-01-01 · 2aaf4f500740 · fresh reviewer, 1 January evening
+
+- reviewer: fresh reviewer, 1 January evening
+- model: Claude Opus
+- day: 2027-01-01
+- sha: 2aaf4f500740
+- verdict: land
+- check: test_step_schedule.py, test_gate_lists.py, room_steps_smoke
+- measured: 8f took 642 s on 1 worker in bake0101b; after the change not measured
+- remaining: 8f's time in the next full bake
+- source: <storage>/topics/gate-44-0101/REVIEW.md
+- recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
