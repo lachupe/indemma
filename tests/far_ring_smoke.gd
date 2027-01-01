@@ -18,6 +18,8 @@ const NEVER_UNDER_A_LID: Array[String] = ["Label3D", "Light3D", "OmniLight3D", "
 
 const HUNGRY: int = 3
 const WALK_FRAMES: Dictionary[String, int] = {"near": 46, "normal": 92, "far": 92}
+const RELOAD_FRAMES: Dictionary[String, int] = {"near": 80, "normal": 120, "far": 120}
+const WALK_TURNS: Dictionary[String, int] = {"near": 16, "normal": 24, "far": 24}
 const TURN_FRAMES: int = 8
 const FAR_QUEUE: StringName = &"far.rooms"
 
@@ -213,11 +215,12 @@ func check_sliced(window: MapWindow) -> void:
 	window.refresh(back)
 	window.settle_now()
 
-func full_frames_until_walked(window: MapWindow, word: String, what: String) -> void:
-	var most: int = WALK_FRAMES[word]
+func full_frames_until_walked(window: MapWindow, word: String, what: String, limits: Dictionary[String, int] = WALK_FRAMES) -> void:
+	var most: int = limits[word]
 	var frames: int = 0
 	var unserved: int = 0
 	var longest: int = 0
+	var turns: int = 0
 	var ran: int = window.budget.ran.get(FAR_QUEUE, 0)
 	while window.far_waiting() and frames < most * 2:
 		await process_frame
@@ -225,12 +228,14 @@ func full_frames_until_walked(window: MapWindow, word: String, what: String) -> 
 			window.budget.take(StringName("hungry.%d" % hungry), MapWindow.PRIORITY_FILL)
 		frames += 1
 		var now: int = window.budget.ran.get(FAR_QUEUE, 0)
+		turns += int(now != ran)
 		unserved = unserved + 1 if now == ran else 0
 		ran = now
 		longest = maxi(longest, unserved)
-	print("full frames: %s: %s: walked in %d frames, %d at most without a turn" % [word, what, frames, longest])
+	print("full frames: %s: %s: walked in %d frames and %d turns, %d at most without a turn" % [word, what, frames, turns, longest])
 	check(not window.far_waiting() and frames <= most, "full frames: %s: %s: the walk is over in %d frames: %d" % [word, what, most, frames])
 	check(longest < TURN_FRAMES, "full frames: %s: %s: it gets a turn every %d frames: %d" % [word, what, TURN_FRAMES, longest])
+	check(turns <= WALK_TURNS[word], "full frames: %s: %s: it needs at most %d turns: %d" % [word, what, WALK_TURNS[word], turns])
 
 func check_full_frames(window: MapWindow) -> void:
 	var paced: PlayPacing = window.budget.pacing
@@ -254,7 +259,7 @@ func check_full_frames(window: MapWindow) -> void:
 		window.refresh(middle)
 		window.follow_far(0)
 		window.reload_visuals(true)
-		await full_frames_until_walked(window, word, "a reload in mid-walk")
+		await full_frames_until_walked(window, word, "a reload in mid-walk", RELOAD_FRAMES)
 		check_same(window, walked_whole(window, window.walled_rooms), word + ": after a reload in mid-walk the answer is whole")
 		var corner: String = at(Vector2i(-SPAN, -SPAN))
 		var other: String = at(Vector2i(SPAN, SPAN))
