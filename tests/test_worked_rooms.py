@@ -543,7 +543,7 @@ class WorkedRooms(unittest.TestCase):
                     inside = near & ((u > x0 - 0.01) & (u < x1 + 0.01) & (h > y0 - 0.01) & (h < y1 + 0.01)).reshape(-1, 3).all(axis=1)
                     self.assertLess(float(off.reshape(-1, 3)[inside].max()), 1e-3)
                     middle = [v.reshape(-1, 3)[inside].mean(axis=1) for v in (u, h, off)]
-                    np.testing.assert_allclose(middle[2], one.depth(middle[0], middle[1]), atol=4e-3)
+                    np.testing.assert_allclose(middle[2], one.depth(middle[0], middle[1]), atol=0.5 / brickwork.FILE_GRID)
                     a, b, c = (np.stack([u, h], axis=1).reshape(-1, 3, 2)[inside][:, k] for k in range(3))
                     laid = np.abs((b - a)[:, 0] * (c - a)[:, 1] - (c - a)[:, 0] * (b - a)[:, 1]).sum() / 2.0
                     self.assertAlmostEqual(laid, (x1 - x0) * (y1 - y0), delta=0.05)
