@@ -32,7 +32,7 @@ looks like is in [room-rendering.md](room-rendering.md); the ground under it in 
 | `src/runtime/rooms/portal_icon.gd` | `PortalIcon`: the model a space is drawn as from outside |
 | `tools/found_gd/layout/room_layout.gd` | `RoomLayout`: the places in a room that are not props: stairwells, people's spots, prop slots |
 | `src/runtime/world/exit_lines.gd`, `src/runtime/features/far_ways.gd` | Lines for exits that jump across the map; stairs and doorways instead of lines inside places |
-| `src/runtime/world/chimney_shaft.gd`, `src/runtime/map/chimney_levels.gd`, `tools/found_gd/ways/spiral_stair.gd`, `src/runtime/rooms/spiral_stair_steps.gd` | Durin's Chimney and the Endless Stair, built in code; `holes_for()` cuts the surround over them and over an open shaft (`StoreyRead.shaft_cells()`) |
+| `src/runtime/world/chimney_shaft.gd`, `src/runtime/world/chimney_chasm.gd`, `src/runtime/map/chimney_levels.gd`, `tools/found_gd/ways/spiral_stair.gd`, `src/runtime/rooms/spiral_stair_steps.gd` | Durin's Chimney and the Endless Stair, built in code; `holes_for()` cuts the surround over them and over an open shaft (`StoreyRead.shaft_cells()`) |
 | `tools/found_gd/layout/rule_settings.gd`, `data/world/rule_settings.json` | The tunable numbers: `miniature_floor`, `max_stretch`, `inside_rooms`, `house_max_rooms` ... |
 | `data/overlays/regions.json` | Shipped: 21 regions and the 43 areas assigned to them |
 | `data/overlays/layout_hand.json` | Shipped: hand spaces and corrections of the rules' spaces; hand `way_models` |
@@ -397,7 +397,10 @@ the ground under its footprint. The rooms of a compact space stand level in thei
   model's own place, turn, size and courses, a little slimmer where the model has its own. The arch (37770, 37771) joins them once its road's own model, which
   splits round the pillar, is its floor (`RoomFloor.model_floor()`). That road is wider than a cell, so the shaft there also
   opens the part of each cell beside it that no room covers (`ChimneyLevels.beside_road()`), up to both parapets; a cell with
-  any other room in it stays closed. Every other level keeps the one point and opens whole free cells alone (ADR 0619). `tests/chimney_pier_smoke.gd` needs no bake, `tests/chimney_shaft_smoke.gd` reads the shipped map.
+  any other room in it stays closed. Under these levels' floors `ChimneyChasm` stands instead of the stubs, mouths and the warm
+  light: the shaft's walls end 10 m under the lowest of the floors, and a rough cliff steps back from there in courses with sparse
+  broken ledges, the pillar going on inside it, both cooler and darker with depth (`ChimneyChasm.light()`) to the black at
+  160 m. Nothing down there is lit or looks like a way. Every other level keeps the one point and opens whole free cells alone (ADR 0619). `tests/chimney_pier_smoke.gd` needs no bake, `tests/chimney_shaft_smoke.gd` reads the shipped map.
 - **Spiral stairs** (`SpiralStair`, `SpiralStairSteps`; the Endless Stair, MAPEDIT.17): a room whose name calls it a
   stair, whose words say it spirals or winds, with a way up and down and at most one along the ground, is a quarter turn
   round a newel in one corner of its cell (the user's sketch, 2026-10-25): a few wedge steps with a small rise filling

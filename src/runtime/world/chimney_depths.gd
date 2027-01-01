@@ -29,22 +29,32 @@ static func build(catalogue: MapCatalogue, level: Dictionary, origin: Vector3i) 
 	var node := Node3D.new()
 	node.name = "Depths"
 	var matte: int = MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE
+	var spans: Array[Vector2] = [Vector2(floor_y + BAND_OVER, floor_y + REACH)]
+	if core.is_empty():
+		spans.push_front(Vector2(floor_y - REACH, lowest_stone - BAND_UNDER))
 	for side: int in [-1, 1]:
 		var face := MeshInstance3D.new()
 		face.name = "Face%s" % ("West" if side < 0 else "East")
-		face.mesh = face_mesh(axis, side, lowest_stone, floor_y, origin, cuts_of(catalogue, level, axis, side))
+		face.mesh = face_mesh(axis, side, spans, floor_y, origin, cuts_of(catalogue, level, axis, side))
 		DrawReach.none(face)
 		face.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, matte)
 		node.add_child(face)
 	var count: int = int(LAYERS_BY_DETAIL.get(GraphicsSettings.live_prop_detail(), 5))
 	var chosen: Array[Dictionary] = near_layers(layers(catalogue), lowest_stone, floor_y, count)
-	var pillar: float = TypedRead.num(TypedRead.dict(core, "pillar"), "radius") * TypedRead.num(core, "scale", 1.0)
+	if not core.is_empty():
+		chosen.assign(chosen.filter(func(layer: Dictionary) -> bool: return float(layer["y"]) > floor_y))
 	var boxes: Array[Transform3D] = []
 	var box_shades: Array[float] = []
 	var mouths: Array[Transform3D] = []
 	for layer: Dictionary in chosen:
-		lay(layer, axis, pillar, origin, boxes, box_shades, mouths)
+		if core.is_empty():
+			lay(layer, axis, origin, boxes, box_shades, mouths)
+		else:
+			lay_ledges(layer, axis, origin, boxes, box_shades)
 	node.add_child(multi("Stonework", BoxMesh.new(), boxes, box_shades, floor_y, origin, MaterialLibrary.standard(Color.WHITE, 1.0, matte)))
+	node.set_meta("layers", chosen.size())
+	if not core.is_empty():
+		return node
 	var quad := QuadMesh.new()
 	quad.size = Vector2(1.0, 1.0)
 	var dark: Array[float] = []
@@ -60,7 +70,6 @@ static func build(catalogue: MapCatalogue, level: Dictionary, origin: Vector3i) 
 	glow.shadow_enabled = false
 	glow.position = ChimneyShaft.in_window(axis, floor_y - REACH * 0.9, origin)
 	node.add_child(glow)
-	node.set_meta("layers", chosen.size())
 	return node
 
 static func layers(catalogue: MapCatalogue) -> Array[Dictionary]:
@@ -101,7 +110,7 @@ static func face_out(axis: Vector2, side: int) -> float:
 	var furthest: float = floorf(side * axis.x + ChimneyLevels.REACH)
 	return furthest + 0.5 - side * axis.x - FACE_IN
 
-static func lay(layer: Dictionary, axis: Vector2, pillar: float, origin: Vector3i, boxes: Array[Transform3D], shades: Array[float],
+static func lay(layer: Dictionary, axis: Vector2, origin: Vector3i, boxes: Array[Transform3D], shades: Array[float],
 		mouths: Array[Transform3D]) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(layer["seed"]) * 7919 + 13
@@ -113,7 +122,7 @@ static func lay(layer: Dictionary, axis: Vector2, pillar: float, origin: Vector3
 		var north: float = axis.y + rng.randf_range(-FACE_ALONG * 0.6, FACE_ALONG * 0.6)
 		var at: Vector3 = ChimneyShaft.in_window(Vector2(face_x, north), y, origin)
 		if bool(layer["crossing"]):
-			var reach: float = rng.randf_range(0.25, 0.7) * (out * Grid.SIZE - pillar)
+			var reach: float = rng.randf_range(0.25, 0.7) * out * Grid.SIZE
 			boxes.append(Transform3D(Basis.from_scale(Vector3(reach, 1.2, 3.4)), at + inward * reach * 0.5 + Vector3(0.0, -0.6, 0.0)))
 			shades.append(1.0)
 			boxes.append(Transform3D(Basis.from_scale(Vector3(3.0, 1.0, 2.2)), at + inward * (reach + 1.2) + Vector3(0.0, -1.4, 0.4)))
@@ -141,6 +150,17 @@ static func lay(layer: Dictionary, axis: Vector2, pillar: float, origin: Vector3
 				var step: Vector3 = ledge + inward * 0.6 + Vector3(0.0, 0.8 * float(s + 1), run * float(s + 1) + length * 0.5 * signf(run))
 				boxes.append(Transform3D(Basis.from_scale(Vector3(1.2, 0.35, absf(run) + 0.1)), step))
 				shades.append(0.85)
+
+static func lay_ledges(layer: Dictionary, axis: Vector2, origin: Vector3i, boxes: Array[Transform3D], shades: Array[float]) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(layer["seed"]) * 7919 + 13
+	for side: int in [-1, 1]:
+		var length: float = rng.randf_range(10.0, 30.0)
+		var deep: float = rng.randf_range(2.0, 4.0)
+		var north: float = axis.y + rng.randf_range(-FACE_ALONG * 0.7, FACE_ALONG * 0.7)
+		var at: Vector3 = ChimneyShaft.in_window(Vector2(axis.x + side * face_out(axis, side), north), float(layer["y"]), origin)
+		boxes.append(Transform3D(Basis.from_scale(Vector3(deep, 0.7, length)), at + Vector3(-side * deep * 0.5, 0.0, 0.0)))
+		shades.append(0.9)
 
 static func multi(title: String, mesh: Mesh, places: Array[Transform3D], shades: Array[float], floor_y: float, origin: Vector3i,
 		material: Material) -> MultiMeshInstance3D:
@@ -176,7 +196,7 @@ static func cuts_of(catalogue: MapCatalogue, level: Dictionary, axis: Vector2, s
 						cuts.append(Vector2(r.position.y - 0.4, r.end.y + 0.4))
 	return cuts
 
-static func face_mesh(axis: Vector2, side: int, lowest_stone: float, floor_y: float, origin: Vector3i, cuts: Array[Vector2] = []) -> Mesh:
+static func face_mesh(axis: Vector2, side: int, spans: Array[Vector2], floor_y: float, origin: Vector3i, cuts: Array[Vector2] = []) -> Mesh:
 	var noise := FastNoiseLite.new()
 	noise.seed = 22
 	noise.frequency = 0.05
@@ -184,7 +204,6 @@ static func face_mesh(axis: Vector2, side: int, lowest_stone: float, floor_y: fl
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var along: int = 18
 	var reach: float = face_out(axis, side)
-	var spans: Array[Vector2] = [Vector2(floor_y - REACH, lowest_stone - BAND_UNDER), Vector2(floor_y + BAND_OVER, floor_y + REACH)]
 	for span: Vector2 in spans:
 		var rings: int = maxi(2, ceili((span.y - span.x) / 4.0))
 		for r: int in range(rings):

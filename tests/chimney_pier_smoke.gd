@@ -30,6 +30,8 @@ func run() -> void:
 	for floor_y: float in [20.0, 24.6]:
 		check_column(floor_y)
 	check_cliffs()
+	for floor_y: float in [20.0, 31.4]:
+		check_chasm(floor_y)
 	check_levels()
 	check_strips()
 	check_road()
@@ -112,6 +114,63 @@ func check_cliffs() -> void:
 					edge = maxf(edge, side * (cell - middle) + 0.5)
 			var out: float = ChimneyDepths.face_out(Vector2(middle, 0.0), side)
 			check(absf(edge - out - ChimneyDepths.FACE_IN) < CLOSE, "the cliff stands just inside the shaft's wall at %s, side %d: %.2f of %.2f" % [middle, side, out, edge])
+
+func check_chasm(floor_y: float) -> void:
+	var core: Dictionary = core_for({"at": [3.25, -1.5], "turn": 37.0, "scale": 1.5})
+	var level: Dictionary = {"floor": floor_y, "core": core}
+	var cells: Array[Vector2i] = []
+	for y: int in range(-2, 3):
+		for x: int in range(-2, 3):
+			cells.append(Vector2i(x, y))
+	var loops: Array[PackedVector2Array] = ChimneyShaft.outline_loops(cells)
+	var arrays: Array = ChimneyChasm.mesh(loops, level, Vector3i.ZERO).surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var middle: Vector3 = ChimneyShaft.in_window(core["middle"], 0.0, Vector3i.ZERO)
+	var pillar: float = TypedRead.num(PILLAR, "radius") * 1.5 + ChimneyChasm.COLLAR_OUT + CLOSE
+	var half: float = 2.5 * Grid.SIZE
+	var top: float = -INF
+	var pier_top: float = -INF
+	var bottom: float = INF
+	var closest: float = INF
+	var deep_light: float = 0.0
+	var tints: Dictionary[int, Vector2] = {}
+	for i: int in range(points.size()):
+		var at: Vector3 = points[i]
+		var depth: float = floor_y - at.y
+		bottom = minf(bottom, at.y)
+		if depth >= ChimneyChasm.SEEN_DEPTH:
+			deep_light = maxf(deep_light, colours[i].get_luminance())
+		if Vector2(at.x - middle.x, at.z - middle.z).length() <= pillar:
+			pier_top = maxf(pier_top, at.y)
+			continue
+		top = maxf(top, at.y)
+		if depth < ChimneyChasm.DEPTH - 1.0:
+			closest = minf(closest, maxf(absf(at.x), absf(at.z)))
+		var part: int = floori(depth / 20.0)
+		var shade: float = colours[i].get_luminance()
+		var span: Vector2 = tints.get(part, Vector2(INF, -INF))
+		tints[part] = Vector2(minf(span.x, shade), maxf(span.y, shade))
+	var what: String = "from a floor at %.1f" % floor_y
+	check(absf(floor_y - bottom - ChimneyChasm.DEPTH) < CLOSE, "%s the chasm ends at the black: %.1f" % [what, bottom])
+	check(top > floor_y - ChimneyChasm.wall_drop(level) and top < ChimneyChasm.lowest_floor(level), "%s it begins behind the wall's foot, under the lowest floor: %.1f" % [what, top])
+	check(absf(pier_top - ChimneyPier.lowest(core, floor_y)) < CLOSE, "%s the pillar goes on where its courses end: %.2f" % [what, pier_top])
+	var pier: Node3D = ChimneyPier.build(core, floor_y, Vector3i.ZERO)
+	var ends: float = INF
+	for part: MeshInstance3D in parts_of(pier):
+		ends = minf(ends, (pier.transform * part.transform * part.mesh.get_aabb()).position.y)
+	pier.free()
+	check(absf(ends - ChimneyPier.lowest(core, floor_y)) < CLOSE, "%s the courses end where they say: %.2f" % [what, ends])
+	check(closest > half - ChimneyChasm.ALONG - ChimneyChasm.LEDGE_MOST, "%s the cliff leaves the opening free but for its ledges: %.1f of %.1f" % [what, closest, half])
+	check(deep_light < 0.01, "%s nothing is lit at the bottom: %.3f" % [what, deep_light])
+	for part: int in [2, 3, 4]:
+		var near: Vector2 = tints.get(part, Vector2.ZERO)
+		var far: Vector2 = tints.get(part + 1, Vector2.ONE)
+		check(far.y < near.y * 0.8, "%s it darkens from %d units down: %.3f then %.3f" % [what, part * 20, near.y, far.y])
+		check(part > 3 or near.y > near.x * 3.5, "%s ledges stand out from their undersides %d units down: %s" % [what, part * 20, near])
+	var high: Color = ChimneyChasm.stone(5.0)
+	var low: Color = ChimneyChasm.stone(60.0)
+	check(high.r > high.b and low.b > low.r, "the stone cools with depth: %s %s" % [high, low])
 
 func check_levels() -> void:
 	var map := made_up_catalogue({LOW: {}, LANDING: {"cell": Vector3i(0, 0, 1)}, BESIDE: {"cell": Vector3i(2, 0, 0)},

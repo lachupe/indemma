@@ -21,7 +21,7 @@ static func build(core: Dictionary, floor_y: float, origin: Vector3i) -> Node3D:
 	add_part(node, mesh(pillar, 0, courses, INSET), foot, top - foot, level, scale)
 	var rise: float = course * COURSES
 	var under: ArrayMesh = mesh(pillar, -COURSES, COURSES, 0.0)
-	for k: int in range(maxi(0, ceili((foot - level + ChimneyShaft.TOWER_UNDER / scale) / rise))):
+	for k: int in range(parts_under(core, floor_y)):
 		add_part(node, under, foot - rise * (k + 1), rise, level, scale)
 	var over: ArrayMesh = mesh(pillar, courses, COURSES, 0.0)
 	for k: int in range(maxi(0, ceili((level + ChimneyShaft.TOWER_OVER / scale - top) / rise))):
@@ -29,13 +29,25 @@ static func build(core: Dictionary, floor_y: float, origin: Vector3i) -> Node3D:
 	node.set_meta("sections", node.get_child_count())
 	return node
 
+static func parts_under(core: Dictionary, floor_y: float) -> int:
+	var pillar: Dictionary = TypedRead.dict(core, "pillar")
+	var scale: float = TypedRead.num(core, "scale", 1.0)
+	var level: float = (floor_y - TypedRead.num(core, "base")) / scale
+	return maxi(0, ceili((TypedRead.num(pillar, "foot") - level + ChimneyShaft.TOWER_UNDER / scale) / (TypedRead.num(pillar, "course") * COURSES)))
+
+static func lowest(core: Dictionary, floor_y: float) -> float:
+	var pillar: Dictionary = TypedRead.dict(core, "pillar")
+	var under: float = TypedRead.num(pillar, "foot") - parts_under(core, floor_y) * TypedRead.num(pillar, "course") * COURSES
+	return TypedRead.num(core, "base") + under * TypedRead.num(core, "scale", 1.0)
+
 static func add_part(node: Node3D, shape: ArrayMesh, bottom: float, height: float, level: float, scale: float) -> void:
 	var part := MeshInstance3D.new()
 	part.name = "Core%d" % node.get_child_count()
 	part.mesh = shape
 	part.position.y = bottom
 	DrawReach.none(part)
-	var dim: float = ChimneyShaft.dim_at((bottom + height * 0.5 - level) * scale)
+	var from_floor: float = (bottom + height * 0.5 - level) * scale
+	var dim: float = ChimneyShaft.dim_at(from_floor) if bottom + height > level else ChimneyChasm.light(-from_floor)
 	var flags: int = MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE | (MaterialLibrary.NO_FOG if dim < 1.0 else 0)
 	part.material_override = MaterialLibrary.standard(Color(dim, dim, dim), 1.0, flags)
 	part.set_meta("dim", part.material_override)
