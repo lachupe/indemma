@@ -77,6 +77,13 @@ class Sources(unittest.TestCase):
             with self.subTest(key=key), self.assertRaisesRegex(hand_layers.HandLayerError, "PZ.t.*unknown key '%s'" % key):
                 play_zones.hand_records([row])
 
+    def test_a_zone_that_is_not_one_readable_form_stops_the_bake(self):
+        disc = {"at": [0, 0]}
+        for zone in ({}, {"disc": None}, {"polygon": {"at": [0, 0]}}, {"disc": disc, "polygon": [[-2, -2], [-2, 2], [2, 2]]},
+                     {"mask": {"rows": ["11", "11"]}}):
+            with self.subTest(zone=zone), self.assertRaisesRegex(hand_layers.HandLayerError, "PZ.t.*mume:101"):
+                play_zones.hand_records([dict(ROW, rooms={"mume:101": {"zone": zone}})])
+
     def test_a_list_nothing_reads_at_the_top_of_the_file_stops_the_bake(self):
         with tempfile.TemporaryDirectory() as folder:
             for name in ("play_zones_hand.json", "trial.json"):

@@ -28,6 +28,7 @@ import shlex
 import sys
 from typing import NamedTuple
 
+from bake import play_zones
 from bake.edges import edge_pieces, transform_edges
 from bake.facts import transform_facts
 from bake.far import land_drawn, land_place_file
@@ -277,7 +278,7 @@ RELEASE_STEPS = {
     "7sy": Code(sources=MAP, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(SIDES_VERIFY_FILES) + (("3r", "rooms.json.gz"),), writes=verdicts("sides")),
     "7k": Code(sources=PLACEMENT + (found_layer.REL,), rows=("cave_shell_ways",), entry="bake.cave_shell.step",
                reads=(WORLD_EDGES,) + tuple(("store", kind) for kind in (way_pieces.END, side_way_pieces.KIND, gate_pieces.KIND, wall_pieces.KIND, shell_pieces.PEOPLE, "room_fact")),
-               writes=TAIL_FILES["7k"] + tuple(("store", kind) for kind in shell_pieces.KINDS)),
+               writes=TAIL_FILES["7k"] + tuple(("store", kind) for kind in (*shell_pieces.KINDS, play_zones.KIND))),
     "7ky": Code(sources=MASONRY, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(("cave_shell.bin", "edges.json.gz")), writes=verdicts("caves")),
     "8s": Code(sources=MAP, rows=("way_seat",), entry="bake.ways.seat_pieces", queued=True,
                reads=world_files(land_ways.LAND_FILES) + tuple(("store", kind) for kind in seat_pieces.inputs()),
@@ -296,7 +297,7 @@ RELEASE_STEPS = {
               writes=("overlay.var",) + tuple(("store", kind) for kind in LAYOUT_KINDS)),
     "8p": Code(entry="bake.people_floor", data=tuple(os.path.relpath(hand_layer_files.path_of(layer), PROJECT) for layer in ("layout", "play_zones")),
                reads=tuple(("store", kind) for kind in (land_surface_pieces.kind("land"), "room_fact", "room.pm", "entry",
-                                                     *LAYOUT_KINDS)) + world_files(("play_zones.json",)),
+                                                     play_zones.KIND, *LAYOUT_KINDS)),
                writes=("people_floors.json", "people_floors.var")),
     "8o": Code(
         entry="bake.ground_owners.ground_owners",

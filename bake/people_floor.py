@@ -7,8 +7,8 @@ The step reads pieces only (the laid land of step 5, the rooms' facts, the map's
 layout) and the hand's play zones. A room with a play zone, a bridge and a room of water get no record.
 
 A room of the hand's `open_floors` (bake/open_floors.py) gets the row's outline and "open": true instead of a measured one, whatever
-kind of room it is: the game holds people and Shift to it. Those rows are checked here against the rooms as they are drawn and step
-7k's play_zones.json; one that cannot stand stops the step.
+kind of room it is: the game holds people and Shift to it. Those rows are checked here against the rooms as they are drawn and the rooms
+step 7k gave a play zone (play_zones.KIND); one that cannot stand stops the step.
 
 The record is in the room's own units as bake/play_zones.py's: x east, z south of the room's middle, 16 across the room as it is drawn,
 whatever its size. The ground is measured in map units over that drawn room (its rectangle times its relief scale). `height(xs, zs)`
@@ -321,13 +321,14 @@ def records(reader, limits=LIMITS):
     return out, dict(none)
 
 
-def open_records(reader, out, say):
-    """{room id: {"zone", "open"}} of the hand's `open_floors`, checked against the rooms of `reader`'s store and OUT's play zones."""
+def open_records(reader, say):
+    """{room id: {"zone", "open"}} of the hand's `open_floors`, checked against the rooms and play zones of `reader`'s store."""
     named = open_floors.hand_records(play_zones.hand_rows("open_floors"))
     if not named:
         return {}
     held = hand_receipts.rooms_of(reader, named)
-    laid = Laid(baked_layout.read(reader, LAYOUT_FIELDS))
+    document = baked_layout.read(reader, (*LAYOUT_FIELDS, "neighbours"))
+    laid, neighbours = Laid(document), document["layout"]["neighbours"]
     rooms = []
     for rid, name in open_floors.bound(named, held).items():
         key, facts = held[name]
@@ -336,9 +337,8 @@ def open_records(reader, out, say):
         sides = {(side, str(target)) for known in ("found", "hidden") for side, way in enumerate(facts["sides"].get(known, []))
                  for target in way.get("targets") or ()}
         rooms.append(open_floors.OpenRoom(rid, row["row"], row["zone"], stand_of(placed_of(reader, key)), laid.frame_of(rid),
-                                          centre, size, sides, facts["bridge"]))
-    with open(os.path.join(out, play_zones.FILE), encoding="utf-8") as handle:
-        open_floors.check(rooms, set(json.load(handle)["rooms"]))
+                                          centre, size, sides, neighbours[rid], facts["bridge"]))
+    open_floors.check(rooms, set(reader.all(play_zones.KIND)))
     say("  open floors: %d rooms from the hand" % len(rooms))
     return {room.id: {"zone": room.zone, "open": True} for room in rooms}
 
@@ -346,7 +346,7 @@ def open_records(reader, out, say):
 def write(out, store_file=None, say=print):
     store = Store(store_file or store_path(), create=False)
     try:
-        opened = open_records(store.reader(), out, say)
+        opened = open_records(store.reader(), say)
         rooms, none = records(store.reader())
     finally:
         store.close()

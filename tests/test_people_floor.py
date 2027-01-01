@@ -194,7 +194,7 @@ class WriterTest(unittest.TestCase):
         self.assertEqual(got[0], got[1])
         self.assertTrue(got[0][0] and got[0][1])
 
-    def tiny_world(self, store_file, size=(1.0, 1.0), scale=1.0):
+    def tiny_world(self, store_file, size=(1.0, 1.0), scale=1.0, neighbours=None):
         land = np.zeros((32, 48), np.float32)
         runs = np.array([[row, 32, 16, 1] for row in range(32)], np.int32)
         water = np.full(32 * 16, 2.0, np.float32)
@@ -217,7 +217,8 @@ class WriterTest(unittest.TestCase):
                     cell = {"x": 4.5 if rid == self.FLOODED else 1, "y": 2, "z": 0}
                     tx.put("room.pm", str(rid), dict(cell, terrain="WATER" if rid == self.WATER else "FIELD"), "test")
                 layout = {"frames": {"frame_of": {}, "chain": {}}, "places": {"local": {}},
-                          "rects": {"centres": {}, "sizes": {str(self.FIELD): list(size)}, "realised": {}}}
+                          "rects": {"centres": {}, "sizes": {str(self.FIELD): list(size)}, "realised": {}},
+                          "neighbours": {str(rid): [[], [], [], []] for rid in ids} | (neighbours or {})}
                 baked_layout.put(tx, {"rooms": 0, "room_ids": [], "layout": layout, "meta": {}, "catalogue": {}, "room_rows": {}},
                                  "test")
                 tx.put("baked_ground", str(self.FIELD), {"s": scale}, "test")

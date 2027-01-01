@@ -44,8 +44,10 @@ import os
 from bake.shared import keys
 from bake.inputs import hand_layers
 
+KIND = "play_zone_room"         # the rooms with a play zone as pieces, {room id: its source}, for the steps after 7k
 FILE = "play_zones.json"
 CAVE_FILE = "play_zones_cave.json"
+BY = "play_zones"
 SMALLEST = 0.3                  # the user, 2026-11-13: the smallest figure scale
 HALF = 8.0                      # half a room of one cell (Grid.SIZE 16)
 DISC_RADIUS = 4.0               # ActiveArea.RADIUS: the outdoor disc at full size
@@ -74,10 +76,16 @@ def hand_rows(name, hand=None):
 
 
 def _known_zone(where, zone):
-    refuse_unknown(where, zone, (*ZONE_KEYS, "polygon", "mask"))
-    for form, known in ZONE_KEYS.items():
-        if form in zone:
-            refuse_unknown("%s: %s" % (where, form), zone[form], known)
+    """Stops the bake on a hand zone that is not exactly one of the forms of the module's head, with keys something reads."""
+    forms = (*ZONE_KEYS, "polygon")
+    refuse_unknown(where, zone, forms)
+    if len(zone) != 1:
+        raise hand_layers.HandLayerError("%s: says %s, a zone is one of %s" % (where, ", ".join(sorted(zone)) or "nothing", ", ".join(forms)))
+    for form, said in zone.items():
+        if not isinstance(said, dict if form in ZONE_KEYS else list):
+            raise hand_layers.HandLayerError("%s: %s says %r" % (where, form, said))
+        if form in ZONE_KEYS:
+            refuse_unknown("%s: %s" % (where, form), said, ZONE_KEYS[form])
 
 
 def _points(raw):
@@ -335,6 +343,21 @@ def write(out, say=print, hand=None, map_path=None):
         len(document["rooms"]), ", ".join("%s %d" % kv for kv in document["census"].items()), len(document["shadowed"]),
         len(document["refused"])))
     return document
+
+
+def put(store_path, document):
+    """The rooms of `document` as pieces of KIND, one a room; a room that lost its zone loses its piece."""
+    from bake.shared.store import Store
+    store = Store(store_path)
+    try:
+        with store.tx() as tx:
+            for room, rec in document["rooms"].items():
+                tx.put(KIND, room, rec["source"], BY)
+            for room in tx.keys(KIND):
+                if room not in document["rooms"]:
+                    tx.remove(KIND, room, BY)
+    finally:
+        store.close()
 
 
 def main(argv=None):

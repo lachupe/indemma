@@ -1,6 +1,7 @@
 """The open floors of the hand's rows (bake/open_floors.py, FEAT.924), on made-up rooms only."""
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -62,6 +63,7 @@ class RowTest(unittest.TestCase):
         for field in ("reason", "author", "made"):
             self.refused(row(**{field: ""}), "no reason, author or made")
         self.refused(row({}), "names no room")
+        self.refused(row({"mm:1": {"zone": [strip()]}}), "mm:1", "the zone is no")
         self.refused(row({"mm:1": {}}), "mm:1", "no zone polygon")
 
     def test_the_line_must_be_drawn_for_the_largest_body(self):
@@ -81,15 +83,21 @@ class RowTest(unittest.TestCase):
         self.refused([row(), row(id="OF.test2")], "mm:1", "is in row OF.test too")
 
 
-def placed(rid, size, polygon, west_edge=0.0, south_edge=0.0, sides=(), **own):
+def placed(rid, size, polygon, west_edge=0.0, south_edge=0.0, sides=(), beside=None, **own):
     record = open_floors.hand_records([zoned(polygon)])["mm:1"]
     centre = ((west_edge + size[0] / 2) / grid.CELL_UNITS, (south_edge + size[1] / 2) / grid.CELL_UNITS)
     return open_floors.OpenRoom(**({"id": rid, "row": "OF." + rid, "zone": record["zone"], "stand": play_zones.centroid(record["zone"]), "frame": "", "centre": centre,
-                                    "size": size, "sides": set(sides), "bridge": False} | own))
+                                    "size": size, "sides": set(sides), "bridge": False,
+                                    "beside": [[to for at, to in (sides if beside is None else beside) if at == side] for side in range(4)]} | own))
 
 
 def pair(size_a, polygon_a, size_b, polygon_b, gap=0.0, **own):
     return [placed("1", size_a, polygon_a, sides={(EAST, "2")}), placed("2", size_b, polygon_b, size_a[0] + gap, sides={(WEST, "1")}, **own)]
+
+
+def joined(placed_rooms, known=(0, 1), beside=True):
+    return [room._replace(sides=room.sides if at in known else set(), beside=room.beside if beside else [[], [], [], []])
+            for at, room in enumerate(placed_rooms)]
 
 
 class PlacedTest(unittest.TestCase):
@@ -138,12 +146,22 @@ class PlacedTest(unittest.TestCase):
         rooms = pair(SIZES[0], strip(-6, -1), SIZES[1], strip(1, 6))
         for known in ((0,), (1,), (0, 1)):
             with self.subTest(known=known):
-                self.one_fault([room._replace(sides=room.sides if at in known else set()) for at, room in enumerate(rooms)], "do not meet")
+                self.one_fault(joined(rooms, known), "do not meet")
 
     def test_rooms_without_an_exit_between_them_or_in_another_frame_are_not_compared(self):
         rooms = pair(SIZES[0], strip(-6, -1), SIZES[1], strip(1, 6))
         self.assertEqual(open_floors.faults([room._replace(sides=set()) for room in rooms], set()), [])
         self.assertEqual(open_floors.faults([rooms[0], rooms[1]._replace(frame="cave")], set()), [])
+
+    def test_rooms_the_layout_does_not_name_beside_each_other_are_not_compared(self):
+        for gap in (0.0, 16.0):
+            with self.subTest(gap=gap):
+                self.assertEqual(open_floors.faults(joined(pair(SIZES[0], strip(-6, -1), SIZES[1], strip(1, 6), gap=gap), beside=False), set()), [])
+
+    def test_the_body_the_line_is_drawn_for_is_the_games(self):
+        with open(os.path.join(ROOT, "src", "runtime", "rooms", "prop_slots.gd"), encoding="utf-8") as handle:
+            said = re.search(r"^const BODY_CLEARANCE: float = ([0-9.]+)$", handle.read(), re.M)
+        self.assertEqual(open_floors.BODY, float(said.group(1)))
 
     def test_a_play_zone_a_bridge_or_a_stand_point_outside_is_refused(self):
         room = placed("1", SIZES[0], strip())
@@ -155,22 +173,20 @@ class PlacedTest(unittest.TestCase):
 class StepTest(unittest.TestCase):
     TINY = test_people_floor.WriterTest
 
-    def written(self, rows, play=(), entry=None):
+    def written(self, rows, play=(), entry=None, pieces=(), neighbours=None):
         layer = {"play_zones": [], "open_floors": rows} if rows is not None else {"play_zones": []}
         said = []
         with tempfile.TemporaryDirectory() as folder:
             store_file = os.path.join(folder, "pieces.sqlite")
-            self.TINY("tiny_world").tiny_world(store_file)
-            if entry:
-                store = Store(store_file)
-                try:
-                    with store.tx() as tx:
-                        tx.put("entry", entry[0], entry[1], "test")
-                finally:
-                    store.close()
-            if play is not None:
-                with open(os.path.join(folder, play_zones.FILE), "w", encoding="utf-8") as handle:
-                    json.dump({"rooms": {str(rid): {} for rid in play}}, handle)
+            self.TINY("tiny_world").tiny_world(store_file, neighbours=neighbours)
+            play_zones.put(store_file, {"rooms": {str(rid): {"source": "cave"} for rid in play}})
+            store = Store(store_file)
+            try:
+                with store.tx() as tx:
+                    for kind, key, value in (*pieces, *([("entry", *entry)] if entry else [])):
+                        tx.put(kind, key, value, "test")
+            finally:
+                store.close()
             with mock.patch.object(hand_layers, "read", return_value=layer):
                 people_floor.write(folder, store_file, said.append)
             out = {}
@@ -189,8 +205,8 @@ class StepTest(unittest.TestCase):
         return row({self.key(rid): {"zone": {"polygon": strip()}} | own})
 
     def test_no_row_leaves_the_files_and_the_words_as_they_were(self):
-        bare = self.written(None, play=None)
-        self.assertEqual(self.written([], play=None), bare)
+        bare = self.written(None)
+        self.assertEqual(self.written([]), bare)
         self.assertNotIn(b"open", bare[0][people_floor.FILE])
 
     def test_the_row_replaces_the_measured_floor_and_leaves_every_other_room(self):
@@ -209,6 +225,33 @@ class StepTest(unittest.TestCase):
         for rid, play, why in ((self.TINY.BRIDGE, (), "bridge"), (self.TINY.INDOOR, (self.TINY.INDOOR,), "play zone"), (99, (), "no room of this map")):
             with self.subTest(why=why), self.assertRaisesRegex(hand_layers.HandLayerError, why):
                 self.written([self.row(rid)], play=play)
+
+    def test_the_step_refuses_two_joined_rooms_whose_openings_do_not_meet(self):
+        one, two = str(self.TINY.FIELD), str(self.TINY.ZONED)
+        facts = [{"id": int(rid), "indoor": False, "bridge": False, "sides": {"found": [{"targets": [int(to)] if side == at else []} for side in range(4)], "hidden": []}}
+                 for rid, at, to in ((one, EAST, two), (two, WEST, one))]
+        pieces = [("room_fact", one, facts[0]), ("room_fact", two, facts[1]), ("room.pm", two, {"x": 2, "y": 2, "z": 0, "terrain": "FIELD"})]
+        beside = {one: [[], [], [two], []], two: [[one], [], [], []]}
+        meets, misses = strip(-2, 2), [[-8, 5], [-8, 7], [0, 7], [0, 2], [8, 2], [8, -2], [-2, -2], [-2, 5]]
+        for polygon, neighbours, why in ((meets, beside, ""), (misses, beside, "do not meet"), (misses, None, "")):
+            rows = [row({self.key(self.TINY.FIELD): {"zone": {"polygon": strip()}}, self.key(self.TINY.ZONED): {"zone": {"polygon": polygon}}})]
+            with self.subTest(why=why, beside=neighbours is not None):
+                if why:
+                    with self.assertRaisesRegex(hand_layers.HandLayerError, why):
+                        self.written(rows, pieces=pieces, neighbours=neighbours)
+                else:
+                    self.assertTrue(self.rooms(rows, pieces=pieces, neighbours=neighbours)[two]["open"])
+
+    def test_a_room_that_lost_its_play_zone_takes_an_open_floor(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store_file = os.path.join(folder, "pieces.sqlite")
+            for rooms in ({"1": {"source": "hand"}, "2": {"source": "cave"}}, {"2": {"source": "cave"}}):
+                play_zones.put(store_file, {"rooms": rooms})
+                store = Store(store_file, create=False)
+                try:
+                    self.assertEqual(store.reader().all(play_zones.KIND), {rid: rec["source"] for rid, rec in rooms.items()})
+                finally:
+                    store.close()
 
     def test_the_hands_player_spot_else_the_middle_must_lie_on_the_floor(self):
         entry = (people_floor.input_view.LAYOUT_ROOM + str(self.TINY.FIELD), {"place": {"spot:player": {"at": [0.0, 6.0]}}})

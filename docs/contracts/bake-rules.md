@@ -405,12 +405,12 @@ FIX.832.
 **6.4 A hand row says only what something reads.** A key nothing reads stops the bake, with the row, the room and the key; it is not left out.
 The same holds for a list at the top of the file whose name nothing reads.
 *Held in part by* `tests/test_play_zones.py` and `tests/test_open_floors.py`, for the rows of `play_zones_hand.json`; other hand files by review.
-*From* FEAT.924.
+*From* 0618.
 
 **6.5 A floor the hand draws is checked where the room is drawn.** The outline an `open_floors` row gives is the line a body's centre may reach.
 Clearance is judged in map units, never in room units, because 16 room units span every room whatever its size. A floor that the game
-would pass over, or that does not meet the open floor next to it, stops the bake. Without a row no file changes.
-*Held by* `tests/test_open_floors.py`. *From* FEAT.924.
+would pass over, or that does not meet the open floor of a room beside it, stops the bake. Rooms that lie apart are not compared. Without a row no file changes.
+*Held by* `tests/test_open_floors.py`. *From* 0618.
 
 ## 7. Checks of the finished world
 

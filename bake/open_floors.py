@@ -9,8 +9,9 @@ point, because that record has none: the game takes the hand's player spot, else
 
 hand_records() checks what a row says alone (the preflight runs it: tools/input_guards.py), check() what it says against the placed rooms.
 Either stops the bake with the row, the room and the reason. An exit between two open floors passes where the edges the game takes as
-their openings (src/shared/rooms/floor_route.gd gates()) share a stretch of the side in map units. Rooms in different frames have no
-common map units, and the game walks no floor between them, so their exits are not compared.
+their openings (src/shared/rooms/floor_route.gd gates()) share a stretch of the side in map units. Only rooms the layout names beside each
+other on that side are compared (its `neighbours`, the list the game's walk asks too): between rooms that lie apart the game walks from
+door to door, and rooms in different frames have no common map units.
 
 BODY is the largest body the game stands on a floor: PropSlots.BODY_CLEARANCE, in map units, of a figure at full size. AT_SIDE and SAME
 are FloorRoute's, in room units: how near the side an edge counts as an opening, and the length it must exceed.
@@ -34,7 +35,7 @@ ROW_KEYS = ("id", "place", "body", "rooms", "reason", "author", "made")
 ROOM_KEYS = ("zone", "note")
 ZONE_KEYS = ("polygon",)
 
-OpenRoom = collections.namedtuple("OpenRoom", "id row zone stand frame centre size sides bridge")
+OpenRoom = collections.namedtuple("OpenRoom", "id row zone stand frame centre size sides beside bridge")
 Meeting = collections.namedtuple("Meeting", "shared apart slack least")
 
 
@@ -88,6 +89,8 @@ def hand_records(rows):
             own = own or {}
             where = "open floor %s: room %s" % (ident, room)
             refuse_unknown(where, own, ROOM_KEYS)
+            if not isinstance(own.get("zone") or {}, dict):
+                _refuse(ident, "room %s: the zone is no {\"polygon\": [...]}" % room)
             refuse_unknown(where + ": zone", own.get("zone") or {}, ZONE_KEYS)
             zone, why = _zone(own)
             if why:
@@ -124,13 +127,13 @@ def meeting(a, side, b):
 
 
 def joins(rooms):
-    """(room, side, room) of every exit between two of the open floors in one frame, each once."""
+    """(room, side, room) of every exit between two of the open floors that the layout names beside each other there, each once."""
     by_id = {room.id: room for room in rooms}
     found = {}
     for room in rooms:
         for side, target in sorted(room.sides):
             other = by_id.get(target)
-            if other is None or other is room or other.frame != room.frame:
+            if other is None or other is room or other.frame != room.frame or target not in room.beside[side]:
                 continue
             a, towards, b = (room, side, other) if side >= 2 else (other, side + 2, room)
             found[(a.id, towards, b.id)] = (a, towards, b)
