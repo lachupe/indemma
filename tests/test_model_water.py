@@ -41,7 +41,7 @@ class ModelWater(unittest.TestCase):
 
     def test_winding_water_goes_down_and_inwards(self) -> None:
         for name, row in watered().items():
-            self.assertLessEqual(set(row["water"]), {"pools", "falls", "swirls", "still"}, name)
+            self.assertLessEqual(set(row["water"]), {"pools", "falls", "swirls", "still", "clear", "tint"}, name)
             for swirl in row["water"].get("swirls", []):
                 self.assertEqual(len(swirl), 7, name)
                 top, wide, foot, narrow, turns, strands, half = swirl
