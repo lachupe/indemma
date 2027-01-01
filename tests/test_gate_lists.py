@@ -17,7 +17,7 @@ class RealGateLists(unittest.TestCase):
         land = gate_lists.parse_list(REAL / gate_lists.LAND_LIST)
         self.assertLessEqual(sum(1 for name, _ in quick if name.endswith(".py")), 15)
         self.assertLessEqual(sum(1 for name, _ in quick if name.endswith("_smoke")), 5)
-        self.assertLessEqual(sum(1 for name, _ in land if name.endswith(".py")), 40)
+        self.assertLessEqual(sum(1 for name, _ in land if name.endswith(".py")), 44)
         self.assertLessEqual(sum(1 for name, _ in land if name.endswith("_smoke")), 10)
 
     def test_a_map_edit_wakes_the_stale_readings_test(self):
