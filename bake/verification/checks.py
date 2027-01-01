@@ -545,10 +545,12 @@ def _verify_fine(folder, pieces, exported=False):
             from bake.edges.door_sites import faults, game_floors
             wet = w.wet()
             door_list = world["doors"]["list"]
+            from bake.planes import mouth_patch
             from bake.planes.mouth_land import SEATS, laid_mask
             mouths, steps = set(), {}
             if os.path.exists(os.path.join(folder, SEATS)):
                 seats = w.mouth_seats()
+                fine = mouth_patch.found_land(fine, seats)
                 for row in (seats.get("buildings") or {}).values():
                     steps.update(row.get("steps") or {})
                 mouths = mouth_doors(seats)
