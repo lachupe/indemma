@@ -11,11 +11,11 @@ topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 track: "Bugfixing"
-implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "14648a3ce522 2027-01-01"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "424f431aba", "verdict": "land", "check": ["test_canyon_body.py"], "source": "<storage>/topics/bugfixing-1230/review-362.md", "held_by": ["Reviews (Antigravity)"], "answers": "Review 362 LAND (fix/1400-canyon-crossing-0101 @ 424f431aba): verify_canyon_walks demoted to report-only expect.note with count in walks, removed from count_bands.json, facts.json and test_canyon_body.py updated cleanly.", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "14648a3ce522 2027-01-01"}
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+review: {"reviewer": "independent reviewer of review 416", "model": "Claude Opus 5.6", "day": "2027-01-01", "sha": "0821cb0411", "verdict": "land", "check": ["test_canyon_body.py"], "remaining": "After the first bake three crossings are still the deepest room of a canyon with other members; one room whose words call it the lowest point now stands over its neighbour; the baked floors are not listed against the words; the hand lines are not settled; the pictures and the user's word on the dip are owed.", "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "14648a3ce522 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 424f431aba) \u00b7 planned: scenario \u00b7 A walked path across a canyon dips a little and is never the canyon's deepest room"
+stage_note: "Missing to close: the rest of the work: After the first bake three crossings are still the deepest room of a canyon with other members; one room whose words call it the lowest point now stands over its neighbour; the baked floors are not listed against the words; the hand lines are not settled; the pictures and the user's word on the dip are owed. \u00b7 planned: scenario \u00b7 A walked path across a canyon dips a little and is never the canyon's deepest room"
 ---
 
 # FIX.1400 — A walked path that crosses a canyon drops by the canyon's whole depth
@@ -200,3 +200,15 @@ Blockers / unverified: the heights in a real solve, the banks' look from inside 
 - held_by: Reviews (Antigravity)
 - answers: Review 362 LAND (fix/1400-canyon-crossing-0101 @ 424f431aba): verify_canyon_walks demoted to report-only expect.note with count in walks, removed from count_bands.json, facts.json and test_canyon_body.py updated cleanly.
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2027-01-01 · 0821cb0411 · independent reviewer of review 416
+
+- reviewer: independent reviewer of review 416
+- model: Claude Opus 5.6
+- day: 2027-01-01
+- sha: 0821cb0411
+- verdict: land
+- check: test_canyon_body.py
+- remaining: After the first bake three crossings are still the deepest room of a canyon with other members; one room whose words call it the lowest point now stands over its neighbour; the baked floors are not listed against the words; the hand lines are not settled; the pictures and the user's word on the dip are owed.
+- source: <storage>/topics/bugfixing-1230/review-392-397.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
