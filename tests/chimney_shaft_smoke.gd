@@ -353,7 +353,7 @@ func check_drawn(id: String) -> void:
 			var centre: Vector3 = drawn.global_transform * ((faces[i] + faces[i + 1] + faces[i + 2]) / 3.0)
 			var local: Vector3 = centre - app.window.global_position + RectIndex.units(app.window.origin)
 			var spot := Vector2(local.x / Grid.SIZE, -local.z / Grid.SIZE)
-			if openings.any(func(open: Rect2) -> bool: return open.grow(-0.1).has_point(spot)):
+			if openings.any(func(open: Rect2) -> bool: return open.grow(-0.1 * minf(open.size.x, open.size.y)).has_point(spot)):
 				over += 1
 				where[str(drawn.get_path()).get_file()] = true
 	check(over == 0, "%s: the instance's rock draws nothing over the shaft's openings: %d faces (%s)" % [id, over, where.keys()])

@@ -144,7 +144,7 @@ func check_strips() -> void:
 	var square := Rect2(-0.5, -0.5, 1.0, 1.0)
 	var decks: Dictionary[String, Array] = {
 		"along its north edge": [[Rect2(-0.5, 0.25, 1.0, 1.0)], 0.75],
-		"through its middle": [[Rect2(-2.0, -0.1, 4.0, 0.2)], 0.8],
+		"through its middle": [[Rect2(-2.0, -0.125, 4.0, 0.25)], 0.75],
 		"in a corner": [[Rect2(0.25, 0.25, 2.0, 2.0)], 0.9375],
 		"by two rooms": [[Rect2(-2.0, 0.25, 2.0, 1.0), Rect2(0.0, 0.25, 2.0, 1.0)], 0.75],
 		"wholly": [[Rect2(-1.0, -1.0, 2.0, 2.0)], 0.0],
