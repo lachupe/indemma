@@ -57,3 +57,7 @@ Blockers / unverified: open row export, real map alignment, collision and visual
 ## Note 2027-01-01
 
 Deep chasm on the levels with the stair's pillar: feat/939-deep-chasm-0101 @ c565c765b4 (holds the whole join, feat/939-chimney-join-0101 @ 1840fe319b). Reviewed twice (HOLD each time, both must-fixes answered: a ledge test; the last collar ended under the black). Joint run on f7c17f59d6: 15 of 16 smokes passed, architecture_smoke red for two faults of ours (fixed) and two of others (house_inside.gd:64, city_ring.py:1180). Run of 9 smokes on c565c765b4 queued (job deep-chasm). To look at in the first pictures: inner corners of the cliff from 39 m down, bright slivers at the rim.
+
+## Note 2027-01-01
+
+User, 1 January 2027, Moria session. Go on, let Claude and High Worker finish the Chimney for the next bake. I want to see the actual stonework from the same five views and the split arch from both approaches. Make the chasm feel much deeper. Integrated on feat/moria-chimney-fit-939 @ 9eae2f104d including 411714200d. Four models, six open floors and both climbs, 151 Moria rooms moved or resized, no exits changed. 294 focused Python tests passed. No bake. Next check Godot on new rows, refresh found through designated writer, confirm both map smokes after bake. Keep placement out of any running package.
