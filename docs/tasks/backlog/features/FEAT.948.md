@@ -13,10 +13,10 @@ fast_check: "client_settings_redesign_smoke, client_settings_smoke, rule_editor_
 deep_check: "quick_gate --landing"
 implementers: ["Client Settings tabs redesign"]
 stage: "in-progress"
-branch: "feat/client-settings-redesign"
+branch: "feat/client-settings-tabs-redesign"
 worktree: "mume3d-client-settings-redesign"
 stage_note: "Branched off feat/targeting-selection-spellcasting @ b33373f9a6"
-assignment: {"session": "Client Settings tabs redesign", "name": "Client Settings tabs redesign", "machine": "archalpha", "worktree": "mume3d-client-settings-redesign", "branch": "feat/client-settings-redesign", "started": "2027-01-01T22:13:43Z"}
+assignment: {"session": "Client Settings tabs redesign", "name": "Client Settings tabs redesign", "machine": "archalpha", "worktree": "mume3d-client-settings-redesign", "branch": "feat/client-settings-tabs-redesign", "started": "2027-01-01T22:13:58Z"}
 ---
 
 # FEAT.948 — Client Settings tabs redesign (Line Rules, Actions, Aliases, Variables & Lists, Bindings, Keymap, Footer)
