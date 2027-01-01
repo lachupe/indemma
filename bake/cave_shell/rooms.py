@@ -942,6 +942,14 @@ def ways_by_side(edges, rows):
 
 
 def closing_sides(rooms, rows, edges, open_over=None) -> list:
+    """[(built room, side, (x0, y0, x1, y1) units, (dx, dy) out of it)]: the rock the shell closes behind a RUINED kit's gaps (block B2 rule 2,
+    decided by Fable 2026-11-28). A ruined kit (bake/side_pieces/ruined_kits.py) keeps its broken walls; where the shell owns the rock past a
+    side of it, along the stretches beside a shell room or where the runtime surround gives way (surround_gives_way()), the shell stands a flat
+    face of its rock there, facing the built room (mesh.jambs(), the face it stands beside a way into a built room: one face a side, never a
+    second). Never on a side that carries a way (ways_by_side(): a sloped way, a stair, a hidden or a far exit keep their own openings), never
+    over an open shaft (`open_over`: Place.open_over(), the chasm the place shows), never beside a built room (its kit closes it) or where the
+    surround keeps its rock, and only on a storey the shell draws. A deathtrap
+    fall's room, which nothing draws, closes on every such side beside a shell room, never by the surround's giving way."""
     ruined = frozenset(RUINED_KITS.values())
     drawn = {r.storey for r in rooms.values() if r.shell}
     shell = {k for k, r in rooms.items() if r.shell}
