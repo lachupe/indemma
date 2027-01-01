@@ -135,7 +135,7 @@ class TextCheck(unittest.TestCase):
         code, said = self.check()
         self.assertEqual(code, 0, said)
         self.assertNotIn("FAULT", said)
-        self.assertIn("8 of 8 checks ran", said)
+        self.assertIn("9 of 9 checks ran", said)
         self.assertIn("forwarder", said)
         self.assertIn("this is not the gate", said)
 

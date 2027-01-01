@@ -180,6 +180,8 @@ layout's rules refuse to make one; a layer edited another way can hold one.
   one a room selected or looked at is in: the room that stood there first (the one no hand placed, else the larger)
   keeps its rectangle and the rest share it from west to east, written as `mpack` writes (`origin: macro`). Where
   another room stands in that rectangle, `mpack` refuses: move a room off by hand instead.
+- Every tool that writes, joins or hands over places refuses one it makes, and names who placed both rooms (FIX.2523,
+  [One room, one place](../manual/map-edits.md#one-room-one-place)).
 - An Edit pack closes with none (FEAT.76): `tools/geo.gd clashes` lists them and is refused (exit 1) while one stands;
   on main `tests/hand_edits_hold_smoke.gd` checks the shipped layers have none.
 
@@ -272,7 +274,7 @@ task records once per request id and deletes each on the Worker once processed (
 - `tools/place_by_hand.py apply|check SPEC` writes a spec's room positions, sizes and spaces as hand lines with
   `evidence` into `data/overlays/layout_hand.json`, reading `was` as geo writes it (`RoomPositions.base_cell()`,
   through `tools/place_by_hand_probe.gd`; a `was` an older spec states is ignored, FIX.501); a later apply of the same spec replaces its own
-  lines, and one that leaves a room of the spec lost or in a clash puts the layer back (exit 1). `check` lists each
+  lines, and one that leaves a room of the map newly lost or on another puts the layer back (exit 1). `check` lists each
   room's rectangle, frame, stale, lost and clashing lines and exits whose rooms do not meet, exit 1 where any is found.
 - `tools/rooms_where.gd --out=FILE [--rooms=...|--box=...|--spaces=...]` writes where rooms stand with the shipped
   layers; `tools/rooms_where_diff.py` compares two runs.

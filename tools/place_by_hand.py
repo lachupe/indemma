@@ -46,11 +46,12 @@ RoomPositions.base_cell(), the base the editor writes and the layout checks a li
 are read in (a miniature's own, though it is drawn in the frame round it), which must be the spec's `frame`. A `was`
 a spec gave by hand was the room's drawn place or its line's old `at`, and left the line lost at once. `apply` first
 takes out what an earlier apply of the same spec wrote (evidence ending with the spec's tag), writes the spaces, then
-reads the bases; once written, a room of the spec left lost (OpsWhere.lost(), but those of data/lost_places_known.json)
-or in a clash (OpsClashes.find()) puts the layer back as it was and exits 1 (tests/hand_edits_hold_smoke.gd's rule); so
+reads the bases; once written, any room of the map newly lost (but those of data/lost_places_known.json) or newly standing
+on another, and a room of the spec in either, puts the layer back as it was and exits 1, naming both rooms, their cells and
+the spec that placed each (tools/hand_conflicts.py, FIX.2523; tests/hand_edits_hold_smoke.gd's rule); so
 does a line that separates two rooms whose exit met on the map where the layer did not already keep them apart
 (guard(), tools/hand_exits_meet.py, MAPEDIT.1432: move the neighbour with them). A `--dry-run` writes nothing and exits 1
-on the same separated exits; lost lines and clashes it cannot see, since the game judges those on the written layer.
+on the same separated exits; lost lines and clashes it cannot see, since those are judged on the written layer.
 `check` (tools/place_by_hand_probe.gd, the shipped layers alone) prints each room's rectangle, frame, the space
 and storey of it it is in, its stale and lost lines (a place data/lost_places_known.json names is said as KNOWN LOST and
 not counted, as apply's guard does), and every exit whose two rooms do not meet across the side or over and
@@ -105,6 +106,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) 
 from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 from bake.shared import map_seed  # noqa: E402
 import space_numbers  # noqa: E402  (a new space's number, FEAT.106)
+import hand_conflicts  # noqa: E402
 import hand_exits_meet  # noqa: E402
 from bake.inputs import overlay_layer  # noqa: E402  (the laid-out form of an entry, ARCH.30)
 from tools.hand_room_lines import HAND_PATH, OWNER, room_lines, room_size, tag_of
@@ -564,15 +566,38 @@ def take_out_dead(spec, layer, keys):
     return taken
 
 
-def guard(spec, before=None, after=None):
-    """The lost lines and clashes (tools/place_by_hand_probe.gd `lost`, `clashes`) of the rooms the spec names or its
-    spaces list, once written: what tests/hand_edits_hold_smoke.gd and an Edit pack's close refuse; and, given the layer
-    `before` and `after` the apply, each exit of those rooms that met on the map and the new lines separate
-    (tools/hand_exits_meet.py, MAPEDIT.1432). [line in words]."""
+def guard(spec, before=None, after=None, start=None):
+    """The conflicts of the whole map once the spec is written (tools/hand_conflicts.py made(), FIX.2523): each room that stands on
+    another or lost its hand place and did not in the layer `before` (`start`: the layer a move began from), and every one of a room the
+    spec names or its spaces list; and each exit of those rooms that met on the map and the new lines separate (tools/hand_exits_meet.py,
+    MAPEDIT.1432). Where found.json is older than the layers, or without `before`, the spec's own rooms alone, by the
+    game's layout (probe_guard()). [line in words]."""
     ids = guard_rooms(spec)
+    if before is None:
+        return probe_guard(ids)
+    found = separated_by(spec, before, after)
+    for line in hand_conflicts.left_standing({hand_conflicts.HAND: start or before}, {hand_conflicts.HAND: after}):
+        print("place_by_hand: WARNING: %s" % line, file=sys.stderr)
+    try:
+        conflicts = hand_conflicts.made({hand_conflicts.HAND: start or before}, {hand_conflicts.HAND: after}, ids)
+    except hand_conflicts.NotAnswered as why:
+        print("place_by_hand: only the spec's own rooms are asked for a clash or a lost place, the rest of the map is not: %s; then "
+              "tools/hand_conflicts.py check --base=origin/main" % why, file=sys.stderr)
+        return found + [line for line in probe_guard(ids) if line not in found]
+    return found + hand_conflicts.lines(conflicts)
+
+
+def write_asked(before, after):
+    """The layers {path in the project: layer} a tool is about to write, asked as a whole first (hand_conflicts.refuse()); then the hand layer is written."""
+    hand_conflicts.refuse(before, after, "place_by_hand")
+    write_layer(after[hand_conflicts.HAND])
+
+
+def probe_guard(ids):
+    """The lost lines and clashes of these rooms (tools/place_by_hand_probe.gd `lost`, `clashes`), as tests/hand_edits_hold_smoke.gd judges them."""
     if not ids:
         return []
-    found = [] if before is None else separated_by(spec, before, after)
+    found = []
     answer = probe(ids)
     for id in sorted(ids, key=int):
         room = answer["rooms"].get(id, {})
@@ -780,7 +805,7 @@ def end_trial():
         os.replace(trial_path(), LAYER)
 
 
-def apply(spec, overlay, dry_run, force=False, drift=False, answer=None):
+def apply(spec, overlay, dry_run, force=False, drift=False, answer=None, start=None):
     """Writes the spec into the layer. The probes read the layer on disk, so it is written part-way (the spec's own lines
     taken out, then the spaces) before they run; a failure, an interrupt or a kill in between must never leave that state
     behind (FIX.567: a cut-off apply of arrows.json left 257 other lines of the layer gone and its own not written). The
@@ -792,7 +817,7 @@ def apply(spec, overlay, dry_run, force=False, drift=False, answer=None):
     shutil.copyfile(LAYER, backup_path())
     finished = False
     try:
-        apply_into(spec, overlay, dry_run, force, drift, answer)
+        apply_into(spec, overlay, dry_run, force, drift, answer, start)
         finished = True
     finally:
         if finished:
@@ -808,7 +833,7 @@ def spec_references(spec):
     return references
 
 
-def apply_into(spec, overlay, dry_run, force=False, drift=False, answer=None):
+def apply_into(spec, overlay, dry_run, force=False, drift=False, answer=None, start=None):
     tag = tag_of(spec)
     wrong = front_models(spec)
     if wrong:
@@ -988,7 +1013,7 @@ def apply_into(spec, overlay, dry_run, force=False, drift=False, answer=None):
             portal = layer["spaces"][id]["portals"][front]
             portal["at"] = [round(float(centre[0]) + relative[0] / UNITS, 4), round(float(centre[1]) + relative[1] / UNITS, 4)]
         write_layer(layer)
-    wrong = [] if drift else guard(spec, before, layer)
+    wrong = [] if drift else guard(spec, before, layer, start)
     if wrong:
         write_layer(before)
         sys.exit("the layer is put back: the spec's lines leave %d lost lines, clashes or separated exits (mstale, mclash in the "

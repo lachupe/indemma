@@ -701,11 +701,18 @@ phase_publish() {
   esac
   while IFS= read -r line; do step "$line"; done < <(grep -E '^publish: ' "$log_dir/publish.log")
 }
+places_joined() {
+  local code=0
+  python3 tools/hand_conflicts.py changed "--base=$base" > "$log_dir/places.log" 2>&1 || code=$?
+  (( code != 2 )) || step "NOT ASKED whether the joined branches stand a room on another: $(tail -n 1 "$log_dir/places.log"); the preflight asks again"
+  (( code == 0 || code == 2 ))
+}
 phase_sync() {
   local code=0
   faults=()
   tools/sync_checkout.sh "--from=$sync_base" > "$log_dir/sync.log" 2>&1 || code=$?
   [[ ! -f tools/hand_ids.py ]] || python3 tools/hand_ids.py check > "$log_dir/hand_ids.log" 2>&1 || faults+=("an id twice (hand_ids.log)")
+  [[ ! -f tools/hand_conflicts.py ]] || places_joined || faults+=("the joined branches stand a room on another or lose a hand place (places.log): $(grep -E '^(clash|lost): ' "$log_dir/places.log" | head -n 3 | paste -sd'|')")
   (( code != 75 || ${#faults[@]} )) || no_slot "sync_checkout (sync.log)"
   (( code == 0 || code == 75 )) || faults+=("sync_checkout (sync.log)")
   fail_all

@@ -89,7 +89,8 @@ Likewise ruff on the changed `.py` files against `tools/ruff_baseline.json`, wit
 
 **Quick text check** (FEAT.727, no Godot): `tools/text_check.py [--base=REV]` runs before the gate and does not replace
 it. It checks the working tree against its merge base with origin/main, as last fetched: ruff, gdlint, uid, tiers, the
-fact registry, machine paths, and the layer map and text counts of `tests/architecture_smoke.gd`. Every fault is named as
+fact registry, machine paths, the layer map and text counts of `tests/architecture_smoke.gd`, and, where a file that places rooms
+changed, whether a room stands on another ([One room, one place](map-edits.md#one-room-one-place)). Every fault is named as
 `FAULT check: file:line`; what it cannot check is a `SKIP` line, never a pass. Exit 0 no fault, 1 faults, 2 no base,
 3 a whole check could not run. `tools/handover_check.sh` does not call it: it already asks for a passed gate record.
 

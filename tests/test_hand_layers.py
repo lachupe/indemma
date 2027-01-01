@@ -32,6 +32,7 @@ from bake.inputs import hand_readers
 from bake.inputs import hand_layers  # noqa: E402
 from bake.shared import hand_layer_files  # noqa: E402
 from bake.shared import overlay_defaults  # noqa: E402
+import hand_conflicts  # noqa: E402
 
 PROVENANCE = {"reason": "the user asked", "author": "the user", "made": "2026-10-28"}
 ABOVE = dict(PROVENANCE, id="HS.1", kind="above", rooms=["1", "2"])
@@ -267,6 +268,16 @@ class HandLists(unittest.TestCase):
         for rel in later:
             with self.subTest(layer=rel):
                 self.assertEqual({}, self.dropped(readings, self.rooms(rel)))
+
+
+class PlacesHold(unittest.TestCase):
+    def test_no_room_of_the_shipped_layers_stands_on_another_or_lost_its_hand_place(self):
+        try:
+            found = hand_conflicts.ask()
+        except hand_conflicts.NotAnswered as why:
+            self.skipTest("found.json is older than the layers, tests/hand_edits_hold_smoke.gd asks: %s" % why)
+        if found:
+            self.fail("%s\n%s" % (hand_conflicts.late("tests/test_hand_layers.py", found), hand_conflicts.ADVICE))
 
 
 if __name__ == "__main__":

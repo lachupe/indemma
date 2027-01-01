@@ -24,14 +24,14 @@ Owners this touches (ADR 0212, `tools/facts.py who`): `room.hand_position` (tool
    adds the row with this ticket as its ticket and the ticket gets a `Waits on model: <thing id>` line; do the room's layout now;
    the model is made, installed and placed into this room through that row, and the ticket is judged once it stands there.
 3. Copy a close spec (`tools/place_by_hand/farm_house.json` fields, `grey_havens.json` a whole one); every `evidence` says who, when, why and "Undo: drop this line". No `was`: the tool reads each base itself.
-4. `tools/place_by_hand.py check --drift SPEC`, `apply SPEC --dry-run`, then `apply SPEC`, then `check SPEC`. A space line edits only the keys it names (FIX.681); `"replace": true` rewrites the record. An apply that leaves a room lost or in a clash puts the layer back and exits 1: give the room over another an elevation a band apart (a storey only for a really stacked place: a tower, a cave, a room under a deck; never to raise an outdoor room, ADR 0018; truly stacked outdoor up/down rooms: ADR 0203, not yet relied on by hand specs until FEAT.445), or a bridge's `over`.
+4. `tools/place_by_hand.py check --drift SPEC`, `apply SPEC --dry-run`, then `apply SPEC`, then `check SPEC`. A space line edits only the keys it names (FIX.681); `"replace": true` rewrites the record. An apply that leaves any room of the map newly lost or on another puts the layer back and exits 1, naming both rooms and the spec that placed each (docs/manual/map-edits.md "One room, one place"): move one of them, or inside a space give the room over another an elevation a band apart (a storey only for a really stacked place: a tower, a cave, a room under a deck; never to raise an outdoor room, ADR 0018; truly stacked outdoor up/down rooms: ADR 0203, not yet relied on by hand specs until FEAT.445), or a bridge's `over`.
    A room that already stands and only moves (one west, half a cell, a block of rooms): `tools/place_by_hand.py move ROOM
    --to=X,Y --evidence="the user's words" --dry-run` lists every row tied to the old cell or the room, each with an id
    (river:RV.1#3, portal:<space>, side:8467.W, reading:8469.waterfall, land:LE.1, heights:HS.9; FIX.791 step 8,
    tools/hand_move.py). Decide each one from the user's words: `--carry=ID,...` (moves with the room), `--keep=ID,...`
    (stays where it is), `--drop=ID,...` (removed); `--carry=all` for the rest. An undecided tie refuses the move: there is
    no default (the user, 2026-12-02: "this might not always be desired"). The evidence records every choice. Never move a
-   room by editing its `at` alone.
+   room by editing its `at` alone, nor write a place into the layer past the tool.
 5. Several specs: `tools/mapedit_batch.py run SPEC... --trial --no-captures --out=../storage/mapedit-batch/NAME` (drift, proofs, apply, check, `review.html`); a clean checkout only.
 6. Closed sides: `tools/side_kinds.py --add-line` (manual section). A player's `#createticket`: `tools/finds.py` files it as a MAPEDIT ticket.
 7. Proof nothing else moved: `tools/space_dump.gd` / `tools/room_fingerprint.gd` with `--against` (tests-and-gates "The proofs"); `tests/test_specs_apply.py` applies every spec offline.

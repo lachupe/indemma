@@ -641,6 +641,19 @@ class LandPackage(unittest.TestCase):
             self.assertIn("an id twice (hand_ids.log)", self.steps(name))
             self.assertEqual("sync_checkout (sync.log)" in self.steps(name), code == "1")
 
+    def test_joined_branches_that_stand_a_room_on_another_stop_before_the_bake(self):
+        self.branch("feat/a", **{"tools/hand_conflicts.py": "import sys\nprint('clash: A Yard and A Barn stand in one place')\nsys.exit(1)\n"})
+        done, calls = self.run_package("pkg-places", "--alone", "feat/a")
+        self.assertEqual((done.returncode, calls), (1, ["sync"]), done.stdout + done.stderr)
+        self.assertIn("(places.log): clash: A Yard and A Barn stand in one place", self.steps("pkg-places"))
+
+    def test_joined_branches_whose_places_cannot_be_answered_go_on_and_say_so(self):
+        self.branch("feat/a", **{"tools/hand_conflicts.py": "import sys\nprint('found.json is older')\nsys.exit(2)\n"})
+        done, calls = self.run_package("pkg-places", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("land", calls)
+        self.assertIn("NOT ASKED whether the joined branches stand a room on another: found.json is older", self.steps("pkg-places"))
+
     def test_every_refused_spec_is_named_at_once(self):
         self.spec_package("one", "two", "three")
         self.env["STUB_REFUSED"] = "tools/place_by_hand/one.json tools/place_by_hand/two.json"
