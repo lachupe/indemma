@@ -225,3 +225,7 @@ User: “Before that study the actual connections and fittings themself.” Revi
 ## 2027-01-01 · Claude fittings and layout study
 
 Claude API study saved in indemma-knowledge findings/vertical-0101 @ 7e317ab0, studies/vertical-2027-01-01/api.md, gallery.html and register.html. All 13 tagged imported way meshes reviewed from source geometry, 351 small-instance layouts screened, 2,581 edge recommendations checked for coverage, 527 secret-cover suggestions. Kiln trial needs the iron door clear of the seam. Existing WorldTerrain discovery invalidation confirmed in code. Keep ticket open for in-game fit and concealment checks. No bake or game change.
+
+## 2027-01-01 · Northern corners and camera visibility
+
+User: “Most oftne players see the room fro man angle, likely south to north. So exits hidden in the southern part are not as visible and connection are prefert to gravitate to the norther corners”. Prefer a visible NW or NE corner among valid placements with unambiguous ownership. Check the final approach and descending lip from the oblique south-to-north play view after clearance and support adjustments, including cutaway. Preserve explicit direction and secret concealment. The default already tries NW for down and NE for up. Updated proposal in indemma-knowledge findings/vertical-0101 @ 8e0ccc60.
