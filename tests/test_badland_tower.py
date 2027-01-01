@@ -42,6 +42,19 @@ class Watchtowers(unittest.TestCase):
                     self.assertFalse(part_mesh.slits(surfaces, 0.01))
                     self.assertLessEqual(part_mesh.triangles(surfaces), 300)
 
+    def test_vines_wear_dark_wood_and_dull_green_leaves(self):
+        kit = json.loads((forts.PLACES.parent / "parts.json").read_text(encoding="utf-8"))["pieces"]
+        kinds = json.loads((forts.PLACES.parent / "materials.json").read_text(encoding="utf-8"))["materials"]
+        finish = kit["fort_badland_tower"]["surfaces"]["accent"]
+        self.assertIn("layer", kinds[finish["material"]])
+        base = np.array([int(finish["colour"][i:i + 2], 16) / 255 for i in (0, 2, 4)]) ** 2.2
+        plants, = [each for each in forts.mesh_of("badland-tower") if each["surface"] == "accent"]
+        seen = (plants["tones"][:, :3] * base) ** (1 / 2.2)
+        self.assertLess(seen.max(), 0.5)
+        green = seen[:, 1] > seen[:, 0]
+        self.assertTrue(0.2 < green.mean() < 0.9)
+        self.assertLess(seen[~green].max(), 0.36)
+
     def test_stair_reaches_the_leaf_and_no_stone_blocks_the_door_or_slit(self):
         for space, spec in self.places.items():
             for shape in spec["shapes"]:

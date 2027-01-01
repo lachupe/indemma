@@ -341,7 +341,7 @@
     "res://assets/house_parts/fornost_round2/wall-bronze-plaque.glb": ["panel",[-0.24,0.0,-0.64],[0.38,1.82,1.28],"94fed2ed15a12fe3"],
     "res://assets/house_parts/fornost_round2/writing-desk.glb": ["block",[-0.84,0.0,-0.54],[1.68,1.0457,1.02],"fcaaa99e36797915"],
     "res://assets/house_parts/fort/badland-door.glb": ["door_leaf",[-1.2,-1.275,-0.08],[2.4,2.55,0.25],"04ab85d68b080349"],
-    "res://assets/house_parts/fort/badland-tower.glb": ["tower",[-2.4667,0.0,-2.5],[4.9321,9.5592,4.986],"ac41e359c5907431"],
+    "res://assets/house_parts/fort/badland-tower.glb": ["tower",[-2.4903,0.0,-2.5],[4.9594,9.5592,4.986],"6fb2d35aa6e3b997"],
     "res://assets/house_parts/fort/broken-hilltop.glb": ["block",[-4.12,0.0,-3.8732],[8.3605,3.42,7.2232],"474d8a68d5782b45"],
     "res://assets/house_parts/fort/crude-camp.glb": ["block",[-2.65,0.0,-2.5639],[5.3,2.9271,5.3818],"729ceb6030d89838"],
     "res://assets/house_parts/fort/dark-tower.glb": ["tower",[-5.6945,0.0,-5.9],[10.7265,14.782,10.932],"4287d95603fa113d"],

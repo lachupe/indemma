@@ -219,8 +219,8 @@
    "surfaces": {"body": {"material": "ashlar", "colour": "bdb8aa"}, "trim": {"material": "oak", "colour": "8a7358"}, "accent": {"material": "ashlar", "colour": "4d6134"}}
   },
   "fort_badland_tower": {
-   "files": ["fort/badland-tower"], "made": [4.932, 9.559, 4.986], "hold": [0.0, 0.0, 0.0], "size": [[4.932, 9.559, 4.986], [4.932, 9.559, 4.986]], "takes": ["fort_badland_tower"],
-   "surfaces": {"body": {"material": "cut_stone", "colour": "434958"}, "trim": {"material": "cut_stone", "colour": "696d79"}, "accent": {"material": "paint", "colour": "ceca92"}}
+   "files": ["fort/badland-tower"], "made": [4.959, 9.559, 4.986], "hold": [0.0, 0.0, 0.0], "size": [[4.959, 9.559, 4.986], [4.959, 9.559, 4.986]], "takes": ["fort_badland_tower"],
+   "surfaces": {"body": {"material": "cut_stone", "colour": "434958"}, "trim": {"material": "cut_stone", "colour": "696d79"}, "accent": {"material": "patina_wood", "colour": "808080"}}
   },
   "fort_dark_tower": {
    "files": ["fort/dark-tower"], "made": [10.727, 14.782, 10.932], "hold": [0.0, 0.0, 0.0], "size": [[10.727, 14.782, 10.932], [10.727, 14.782, 10.932]], "takes": ["fort_dark_tower"],
