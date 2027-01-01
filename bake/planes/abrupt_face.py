@@ -50,6 +50,7 @@ import numpy as np
 
 from bake.planes.face_angles import ANGLE_BANK, ANGLE_BROAD, ANGLE_EARTH, ANGLE_SHEER, LEAST_ANGLE
 from bake.planes.face_parts import BED, FREE, LAID, LIP, WALL
+from bake.shared import land_mask
 
 OWNERS = ("hill", "canyon", "fall", "cliff", "bank", "ridge")
 RIM_HOLD = 2.0
@@ -286,13 +287,15 @@ def wall_points(part, held):
 class Guard:
     """The world's held points (flat indices into a grid of `shape`, their `values`) through the join's passes (tools/planes_join.py):
     hold(fine, name) puts back what a pass moved (and counts it in `restored`, by pass), release(mask) lets the points of `mask` go (a
-    door's threshold, a cave mouth's footprint: a later pass that owns them). The cave mouths' guard (bake/planes/mouth_held.py Held) is the same idea for their land."""
+    door's threshold, a cave mouth's footprint: a later pass that owns them). `still` (bool over the grid, None: every point): the points beside
+    the held ones that never move; the others settle where the held land put back leaves them a needle or a pit (bake/shared/land_mask.py). The cave mouths' guard (bake/planes/mouth_held.py Held) is the same idea for their land."""
 
     def __init__(self, shape, flat=(), values=(), parts=(), soft=()):
         self.mask = np.zeros(shape, bool)
         self.values = np.zeros(shape, np.float32)
         self.part = np.zeros(shape, np.int8)
         self.soft = np.zeros(shape, bool)
+        self.still = None
         flat = np.asarray(flat, np.int64)
         if flat.size:
             self.mask.ravel()[flat] = True
@@ -327,18 +330,10 @@ class Guard:
         if getattr(self, "_flat", None) is None:
             self._flat = np.flatnonzero(self.mask)
         flat = self._flat
-        if fine.flags.c_contiguous and fine.shape == self.mask.shape:
-            values = self.values.ravel()[flat]
-            moved = flat[np.abs(fine.ravel()[flat].astype(np.float64) - values) > 0.01]
-            n = int(len(moved))
-            if n:
-                fine.ravel()[moved] = self.values.ravel()[moved].astype(fine.dtype)
-                self.restored[name] = self.restored.get(name, 0) + n
-            return n
-        moved = self.mask & (np.abs(fine.astype(np.float64) - self.values) > 0.01)
-        n = int(moved.sum())
+        moved = flat[np.abs(fine.ravel()[flat].astype(np.float64) - self.values.ravel()[flat]) > 0.01]
+        n = int(len(moved))
         if n:
-            fine[moved] = self.values[moved]
+            land_mask.hold_points(fine, *np.unravel_index(moved, fine.shape), self.values.ravel()[moved], self.mask, self.still)
             self.restored[name] = self.restored.get(name, 0) + n
         return n
 

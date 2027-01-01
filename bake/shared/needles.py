@@ -1,11 +1,14 @@
 """A needle or a pit of land: the one owner of the word (FEAT.517; the coordinator, 2026-12-05, on the user's "The needles got to be fixed
 though"). A point of the land standing more than NEEDLE units over all the land within `reach` points round it is a needle; under all of
 it, a pit. A correct land has none: a smooth peak a grid can carry (its finest wave 8 points or more) stands well under a unit over its
-neighbours. The rule tests (tests/test_surface_blend.py NoNeedles, tests/test_constraint_pieces.py) and the ground census
+neighbours. Where a cut lies between two points (bake/shared/land_codecs.py cuts.bin) they are two heights side by side on purpose: a
+point is judged against the points it is joined to, and one cut off all round is neither. The rule tests (tests/test_surface_blend.py NoNeedles, tests/test_constraint_pieces.py) and the ground census
 (bake/tools/ground_census.py, two points round) read it here."""
 from __future__ import annotations
 
 import numpy as np
+
+from bake.shared.land_codecs import CUT_EAST, CUT_SOUTH
 
 NEEDLE = 1.0
 POINTS = 1 << 16
@@ -38,11 +41,41 @@ def spikes(h, reach=1, rise=NEEDLE):
     return needles, pits
 
 
-def spikes_at(h, j, i, reach=1, rise=NEEDLE):
-    """spikes(h)[j, i] at those points alone, none of them on the box's rim."""
+def joined_at(cuts, j, i):
+    """{(dj, di): bool per point}: whether the points (j, i), none of them on the box's rim, are joined to that one of the eight round them:
+    no cut on the edge between them; cornerwise, none on one of the two ways round the corner. `cuts`: the cut bits over the same land."""
+    def east(a, b):
+        return (cuts[a, b] & CUT_EAST) == 0
+
+    def south(a, b):
+        return (cuts[a, b] & CUT_SOUTH) == 0
+    beside = {(0, 1): east(j, i), (0, -1): east(j, i - 1), (1, 0): south(j, i), (-1, 0): south(j - 1, i)}
+    for dj in (-1, 1):
+        for di in (-1, 1):
+            by_row = beside[(dj, 0)] & east(j + dj, i + min(di, 0))
+            by_column = beside[(0, di)] & south(j + min(dj, 0), i + di)
+            beside[(dj, di)] = by_row | by_column
+    return beside
+
+
+def spikes_at(h, j, i, reach=1, rise=NEEDLE, cuts=None):
+    """spikes(h)[j, i] at those points alone, none of them on the box's rim. `cuts` (reach 1): only the points joined to each count."""
+    if cuts is not None:
+        return _joined_spikes(h, j, i, rise, cuts)
     needles, pits = np.zeros(len(j), bool), np.zeros(len(j), bool)
     for a in range(0, len(j), POINTS):
         J, I = j[a:a + POINTS], i[a:a + POINTS]
         around = (h[J + dj, I + di].astype(np.float64) for dj, di in _offsets(reach))
         needles[a:a + POINTS], pits[a:a + POINTS] = _apart(h[J, I].astype(np.float64), around, rise)
     return needles, pits
+
+
+def _joined_spikes(h, j, i, rise, cuts):
+    c = h[j, i].astype(np.float64)
+    hi, lo, any_joined = np.full(len(j), -np.inf), np.full(len(j), np.inf), np.zeros(len(j), bool)
+    for (dj, di), joined in joined_at(cuts, j, i).items():
+        side = h[j + dj, i + di].astype(np.float64)
+        hi = np.where(joined, np.maximum(hi, side), hi)
+        lo = np.where(joined, np.minimum(lo, side), lo)
+        any_joined |= joined
+    return any_joined & (c - hi > rise), any_joined & (lo - c > rise)

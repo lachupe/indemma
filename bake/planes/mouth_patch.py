@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 
 from bake.planes.mouth_held import stored
-from bake.shared import secret_faces
+from bake.shared import land_mask, secret_faces
 
 KEY = "hidden_patch"
 PIECES = "mouth_land.hidden"
@@ -62,10 +62,13 @@ def points(text):
 
 
 def write(grid, text):
-    """A patch text written into `grid` (in place)."""
+    """A patch text written into `grid` (in place): points finished when the patch was made, so they go in as they are."""
     j, i, v = points(text)
     if j.size:
-        grid[j, i] = v
+        win = j0, j1, i0, i1 = int(j.min()), int(j.max()) + 1, int(i.min()), int(i.max()) + 1
+        patched = grid[j0:j1, i0:i1].copy()
+        patched[j - j0, i - i0] = v
+        land_mask.lay_window(grid, win, patched)
 
 
 def reach(win, text):
@@ -204,5 +207,5 @@ class Window:
             if changed.any():
                 out["r"] = texts(changed, stone.copy(), self.tex[0].start, self.tex[1].start)
             stone[...] = self.stone
-        sub[...] = self.land
+        land_mask.lay_window(self.fine, self.win, self.land)
         return out

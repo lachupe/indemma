@@ -22,7 +22,7 @@ from bake.land import arda_rivers
 from bake.planes import tile_documents
 from bake.planes.planes_faces import EDGE_HELD, MARGIN, apron_points, room_in, runs_in, sea_points, tile_blend, water_window, window_points, world_json
 from bake.planes.planes_keep import TileReadError, runs_digest, seen_window
-from bake.shared import land_codecs, sea_cells
+from bake.shared import land_codecs, land_mask, sea_cells
 from bake.shared.fineio import compress_fine
 from bake.shared.grid import FINE, UNIT
 from bake.shared.tile_pieces import digest_of
@@ -311,7 +311,7 @@ class Land:
     def paste(self, k, block):
         """Tile k's block written into the shared grids."""
         win, core = self.wins[k], self.cores[k]
-        self.fine[part(win)] = block["fine"]
+        land_mask.lay_window(self.fine, win, block["fine"])
         self.cuts[part(core)] = 0
         self.classes[part(texels(core))][..., BLUE] = block["blue"]
         self.rock[part(rock_texels(win))] = block["rock"]

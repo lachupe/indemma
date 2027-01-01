@@ -196,7 +196,7 @@ def carve_sides(surface, width, rows, water, room_cells, texels, box):
     level = np.pad(np.where(river & np.isfinite(land), land, np.inf), reach, constant_values=np.inf)
     offsets = [(dy, dx, math.hypot(dy, dx) * texel) for dy in range(-reach, reach + 1) for dx in range(-reach, reach + 1)]
     offsets = [(dy, dx, bank(dist)) for dy, dx, dist in offsets if 0 < dist <= LIMIT]
-    flat = land.ravel()
+    lower = land.copy()
     taken = 0
     for y0 in range(0, rows, SIDE_BLOCK):
         for x0 in range(0, width, SIDE_BLOCK):
@@ -209,11 +209,9 @@ def carve_sides(surface, width, rows, water, room_cells, texels, box):
             here = land[y0:y1, x0:x1]
             out = np.maximum(np.minimum(here, want), here - CUT_MOST)
             take = ~river[y0:y1, x0:x1] & ~keep[y0:y1, x0:x1] & (out < here - 1e-3)
-            for j, i in zip(*np.nonzero(take)):
-                k = (y0 + j) * width + x0 + i
-                flat[k] = out[j, i]
-                surface[k] = float(flat[k])
+            lower[y0:y1, x0:x1][take] = out[take]
             taken += int(take.sum())
+    land_mask.lay_window(surface, None, lower)
     return taken
 
 

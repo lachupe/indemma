@@ -43,15 +43,15 @@ def off_line(land, before, out, along, seat, free, half):
     opening and its rims) is set halfway between the points before and behind it: a slope over two steps, the run broken. The creases are
     judged on the land as stored(), which the release verify reads. Pure."""
     from bake.planes.face_crease import KINK, RUN_FAIL, SHEER
-    land = np.asarray(land, np.float64).copy()
+    eased = np.asarray(land, np.float64).copy()
     was = np.asarray(before, np.float64)
     axis = 0 if out.shape[0] > 1 and abs(float(out[1, 0] - out[0, 0])) > 1e-6 else 1
     sign = 1 if float(np.take(out, 1, axis).flat[0] - np.take(out, 0, axis).flat[0]) > 0 else -1
-    k = np.arange(land.shape[axis])
+    k = np.arange(eased.shape[axis])
 
     def inside(shift):
         ok = (k + shift * sign >= 0) & (k + shift * sign < k.size)
-        return np.broadcast_to(ok[:, None] if axis == 0 else ok[None, :], land.shape)
+        return np.broadcast_to(ok[:, None] if axis == 0 else ok[None, :], eased.shape)
     line = inside(-1) & (out > 0.0) & (out <= UNIT * 1.0001)
     at = float(seat[1]) if isinstance(seat, (list, tuple)) and len(seat) > 1 else 0.0
     points = sorted(zip(*np.nonzero(line)), key=lambda q: float(along[q]))
@@ -60,12 +60,12 @@ def off_line(land, before, out, along, seat, free, half):
         front, back, front2 = (np.roll(values, n * sign, axis) for n in (1, -1, 2))
         return front, np.where(inside(1), back, values), np.where(inside(-2), front2, front)
     for _ in range(len(points)):
-        kept = stored(land).astype(np.float64)
+        kept = stored(eased).astype(np.float64)
         before_it, behind_it, further = beside(kept)
         step = np.abs(kept - before_it)
         crease = line & (step >= SHEER) & (step - np.maximum(np.abs(before_it - further), np.abs(behind_it - kept)) >= KINK)
-        front, back, _front2 = beside(land)
-        moved = free & ((np.abs(land - was) > 0.05) | (np.abs(front - np.roll(was, sign, axis)) > 0.05)) & (np.abs(along - at) >= half)
+        front, back, _front2 = beside(eased)
+        moved = free & ((np.abs(eased - was) > 0.05) | (np.abs(front - np.roll(was, sign, axis)) > 0.05)) & (np.abs(along - at) >= half)
         run, worst = [], None
         for q in points + [None]:
             if q is not None and crease[q] and (not run or abs(float(along[q] - along[run[-1]])) <= UNIT * 1.0001):
@@ -79,8 +79,8 @@ def off_line(land, before, out, along, seat, free, half):
                 break
         if worst is None:
             break
-        land[worst] = (front[worst] + back[worst]) / 2.0
-    return land
+        eased[worst] = (front[worst] + back[worst]) / 2.0
+    return eased
 
 
 def corridor_lines(corridors, win, box, reach_least=1.5):

@@ -23,7 +23,7 @@ import numpy as np
 
 from bake.shared.grid import FINE, east_cells, north_cells
 from bake.shared.noise import smoothstep, value_noise
-from bake.shared import vocab  # noqa: E402
+from bake.shared import land_mask, vocab  # noqa: E402
 
 SIDES = {"north": (0.0, 1.0), "east": (1.0, 0.0), "south": (0.0, -1.0), "west": (-1.0, 0.0)}
 LETTERS = vocab.letters(4)
@@ -278,15 +278,15 @@ def thresholds(shape, box, doors, rooms_doc):
     return out
 
 
-def hold(fine, box, doors, rooms_doc, wet=None, keep=None, deck_end_keep=None):
+def hold(fine, box, doors, rooms_doc, wet=None, keep=None, deck_end_keep=None, cuts=None):
     """The rule on the grid `fine` (rows north to south, FINE points a cell; changed in place): each door's threshold at its room's floor
     (rooms_doc: heights.json `rooms`) within DOOR_TOL, eased out over its edge. Never on another room's core nor on the room's own stand
     (DOOR_STAND); the room's own core only let down; with `wet` (a mask of water points) never raised there, and with none never raised at all.
     Never on `keep` (a mask over the grid): the cave mouths' own land (bake/planes/mouth_land.py laid_mask(): terrace, face and lip), whose
     terrace already stands at the floor up to the seat and whose face behind it is the mouth (FEAT.224, E7: one owner of the land
     behind a room). `deck_end_keep` (bake/planes/deck_ends.py deck_end_mask()): the bridges' abutments, spared only by the doors marked on a
-    deck's walked end (mark_deck_ends()); any other door's threshold wins over them (a door beside a deck's end: 5550 S, 12638 S). Returns
-    a report."""
+    deck's walked end (mark_deck_ends()); any other door's threshold wins over them (a door beside a deck's end: 5550 S, 12638 S). `cuts`: the
+    land's cut bits (land_mask.write()). Returns a report."""
     others = Blocks(rooms_doc)
     moved, worst, held = 0, 0.0, 0
     for d, floor, (j0, j1, i0, i1), wgt in thresholds(fine.shape, box, doors, rooms_doc):
@@ -312,7 +312,7 @@ def hold(fine, box, doors, rooms_doc, wet=None, keep=None, deck_end_keep=None):
             held += 1
             moved += int((delta > 0.05).sum())
             worst = max(worst, float(delta.max()))
-        fine[j0:j1, i0:i1] = new.astype(fine.dtype)
+        land_mask.write(fine, new, win=(j0, j1, i0, i1), keep=theirs | (wgt > 0.999), cuts=cuts, own_only=True)
     return {"doors": len(doors), "held": held, "points_moved": moved, "most": round(worst, 2)}
 
 

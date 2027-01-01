@@ -9,21 +9,21 @@ from bake.shared import land_codecs
 from bake.shared.world_io import read_raster
 
 
-def decks_stage(world, meta, fine, final, surface_doc, doc, per_cell, doors, held=None, map_path=None, pieces=None, sheets=None):
+def decks_stage(world, meta, fine, final, surface_doc, doc, per_cell, doors, held=None, map_path=None, pieces=None, sheets=None, still=None):
     """The planes stage's last change for the decks: the land let down under the bridges (bridges_under.clear_under_decks(), FIX.293), then the
     docks' footprints (water_verdict.decks()) and the files that follow; surface.json written. Returns {bridge: points changed}. `pieces`:
     bake/join_pieces.Patches for the bank rule's bands after the bed under the decks is made water (banks.settle()); `sheets`: the join's
-    water_verdict.WindowSheets."""
+    water_verdict.WindowSheets; `still`: the land beside the decks that may not move (land_mask.write())."""
     from bake.water import water_verdict
     from bake.water.bridges_under import clear_under_decks, open_under_decks, wet_own_streams, wet_under_decks
-    under = clear_under_decks(fine, final > 0, meta["box"], surface_doc["plates"], per_cell, doors=doors)
+    under = clear_under_decks(fine, final > 0, meta["box"], surface_doc["plates"], per_cell, doors=doors, still=still)
     print("planes and faces: land let down under %d decks (%d points)" % (len(under), sum(under.values())), flush=True)
     floors = {rid: r["floor"] for rid, r in world.load("heights.json")["rooms"].items() if "floor" in r}
     exits = {}
     if map_path:
         from bake.shared import mapxml
         exits = {str(m.id): [(e.dir, [str(t) for t in e.to]) for e in m.exits] for m in mapxml.rooms_of(map_path)}
-    opened = open_under_decks(fine, final > 0, meta["box"], surface_doc["plates"], floors, exits, per_cell, doors=doors)
+    opened = open_under_decks(fine, final > 0, meta["box"], surface_doc["plates"], floors, exits, per_cell, doors=doors, still=still)
     print("planes and faces: ways under the decks opened: %s" % (opened or "none"), flush=True)
     for bid, n in opened.items():
         under[bid] = under.get(bid, 0) + n

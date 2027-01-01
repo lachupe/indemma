@@ -8,6 +8,7 @@ import os
 
 import numpy as np
 
+from bake.shared import land_mask
 
 def ring(mask):
     """`mask` and its 4-neighbours (the points at its rim, outside it). Pure."""
@@ -78,11 +79,13 @@ class Held:
     """The mouths' land held through every land pass after this stage (one guard for all, FEAT.224 re-check): the laid footprints
     (laid_mask()) as they stood when made, put back after each pass (hold()), so a later pass (the closed sides' banks raised 14654 S,
     14976 S, 17693 S and 71268 W's pockets; the decks' clearance 116953 W's back wall) never undoes a mouth. The land under a deck is laid
-    at the deck's clearance already (deck_ceiling()), so the decks find nothing to let down there. `restored`: {pass: points put back}."""
+    at the deck's clearance already (deck_ceiling()), so the decks find nothing to let down there. `restored`: {pass: points put back}. `still`:
+    abrupt_face.Guard's."""
 
     def __init__(self, world, fine):
         self.mask = ring(laid_mask(world, fine.shape))
         self.values = fine[self.mask].copy()
+        self.still = None
         self.restored = {}
 
     def roof(self, roof):
@@ -98,6 +101,6 @@ class Held:
             return 0
         moved = int((np.abs(fine[self.mask].astype(np.float64) - self.values.astype(np.float64)) > 0.01).sum())
         if moved:
-            fine[self.mask] = self.values
+            land_mask.hold_points(fine, *np.nonzero(self.mask), self.values, self.mask, self.still)
             self.restored[name] = self.restored.get(name, 0) + moved
         return moved

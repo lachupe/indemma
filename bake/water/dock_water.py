@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import math
 
+from bake.shared import land_mask
 from bake.shared.meet import MEET_WITHIN, on_one_line
 
 
@@ -108,7 +109,7 @@ def pier_decks(C, final, levels, reach_of, docks, over):
     return out
 
 
-def join(land, final, box, keep, plate, water_plate, reach, bed):
+def join(land, final, box, keep, plate, water_plate, reach, bed, still=None):
     """The land between a dock's footprint and the middle of its room of water (water_reach()) made that water, in place: its dry points
     labelled `reach` in `final`, the land let down to `bed` (SHEET_BED under the level), but a land plate's stand or a built cell (`keep`)
     other than the dock's own cell. Before it the two rooms' facing edges stayed a ridge of land and the dock's water a pool alone in it
@@ -128,6 +129,6 @@ def join(land, final, box, keep, plate, water_plate, reach, bed):
     held[max(c0 - j0, 0):max(c1 - j0, 0), max(c2 - i0, 0):max(c3 - i0, 0)] = False
     wet = (final[j0:j1, i0:i1] == 0) & ~held
     final[j0:j1, i0:i1][wet] = reach
-    sub = land[j0:j1, i0:i1]
-    sub[wet] = np.minimum(sub[wet], f16_down(np.float32(bed)))
+    beds = np.where(wet, f16_down(np.float32(bed)), np.nan)
+    land_mask.write(land, np.fmin(land[j0:j1, i0:i1], beds), win=(j0, j1, i0, i1), ceiling=beds, own_only=True, still=still)
     return int(wet.sum())

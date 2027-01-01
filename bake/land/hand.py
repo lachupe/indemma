@@ -25,6 +25,7 @@ from bake.inputs.hand_readers import read_hand_summits
 from bake.shared.world_io import read_coarse
 from bake.shared.common import f16_at_least, f16_at_most, flow_order
 from bake.land.fine import natural_places, water_of_the_land
+from bake.shared import land_mask
 from bake.shared.grid import east_cells, north_cells, rects_touch
 from bake.land.room_heights import rising_flows
 from bake.inputs.rect_points import rect_of
@@ -415,14 +416,14 @@ SUMMIT_HELD = 0.35      # cells round a hand summit's point held at its height (
 SUMMIT_HELD_FADE = 0.35  # cells past that over which the hold eases out
 
 
-def hold_summits(fine, box, summits, per_cell, keep=None):
+def hold_summits(fine, box, summits, per_cell, keep=None, cuts=None):
     """Each hand summit's top on the fine grid `fine` (rows north to south, `per_cell` points a cell; changed in place) held at its
     height: within SUMMIT_HELD cells of its point, easing out over SUMMIT_HELD_FADE. Never lowers the land. The land's detail and the
     stages after the stamp (the mountains' field, the planes) shaved a sharp horn's top (MAPEDIT.126, LH.3 Caradhras: 225.9 of 230);
     applied with the doors' hold as the last steps that write the land, so that `--verify` reads the top the hand states. Returns the
     number of points raised. `keep` (bool, the grid's shape): the points a plate stands on (bake/land/pits.py held_mask()), never raised: the plates
     are final (water track 4b), so a summit's skirt rises round a room's floor, not under it; the value of a summit's `height` is its top
-    on free land, as before."""
+    on free land, as before. `cuts`: the land's cut bits (land_mask.write())."""
     raised = 0
     rows, columns = fine.shape
     for summit in summits:
@@ -441,10 +442,11 @@ def hold_summits(fine, box, summits, per_cell, keep=None):
         w = u * u * (3.0 - 2.0 * u)
         h = fine[j0:j1, i0:i1].astype(np.float64)
         new = np.maximum(h, h + w * (float(summit["height"]) - h))
-        if keep is not None:
-            new = np.where(keep[j0:j1, i0:i1], h, new)
+        held = None if keep is None else keep[j0:j1, i0:i1]
+        if held is not None:
+            new = np.where(held, h, new)
         raised += int((new > h + 1e-3).sum())
-        fine[j0:j1, i0:i1] = new.astype(fine.dtype)
+        land_mask.write(fine, new, win=(j0, j1, i0, i1), keep=held, cuts=cuts, own_only=True)
     return raised
 
 

@@ -51,7 +51,7 @@ from bake.sockets import bed_outline
 from bake.inputs.ditch_spec import BEARING, ditch_fault, ditch_sides
 from bake.shared.surface_math import rim_radius
 from bake.shared.surface_recipe import NEED_PAD
-from bake.shared import grid
+from bake.shared import grid, land_mask
 from bake.shared import vocab
 
 STEP1_PLACES = ("on", "atop", "away")
@@ -645,7 +645,7 @@ def bed_mask(rows, shape, west, north, per, water=None):
     return mask & ~water if water is not None else mask
 
 
-def hold_beds(rows, fine, west, north, per, wet=None, water=None):
+def hold_beds(rows, fine, west, north, per, wet=None, water=None, still=None):
     """The bed of every laid, drawn AWAY gem put back at its level on the final land grid `fine` (in place): every point of bed_points(). The
     bed is the gem's: the passes after the surface (the side land, the banks, the pits, the valley cuts, the water's beds) shape the land round
     it, never under it (landing 4b17906d8, 2026-11-22: three new beds came out 1.15 to 1.64 off their levels where a way from a lower
@@ -655,7 +655,9 @@ def hold_beds(rows, fine, west, north, per, wet=None, water=None):
     A gem's `ditch` (ditch_part()) is held its depth under the level. `water` (bool over `fine`): points that are never the bed's, the
     open-water sides' strips as the verify reads them (bake/side_plan/open_sides.py checked_mask()): a river leaving a room through such a side runs
     on under a bed beside it (s1129o: gem.rivendell-house's bed at 14.0 set a corner of the Rapids 6969's east side 4.2 over its water).
+    `still`: the land beside a bed that never moves (land_mask.hold_points()).
     Returns {gem id: points set}."""
+    import numpy as np
     set_in_land(rows, fine, west, north, per, wet)
     out = {}
     for row in held_beds(rows):
@@ -663,13 +665,15 @@ def hold_beds(rows, fine, west, north, per, wet=None, water=None):
         if got is None:
             continue
         j0, i0, inside, ditch = got
-        window = fine[j0:j0 + inside.shape[0], i0:i0 + inside.shape[1]]
         if water is not None:
             inside = inside & ~water[j0:j0 + inside.shape[0], i0:i0 + inside.shape[1]]
             ditch = ditch & inside
-        window[inside] = float(row["level"])
+        bed = np.full(inside.shape, float(row["level"]))
         if ditch.any():
-            window[ditch] = float(row["level"]) - float(row["ditch"]["depth"])      # the dike before its gate (ditch_part())
+            bed[ditch] -= float(row["ditch"]["depth"])      # the dike before its gate (ditch_part())
+        held = np.zeros(fine.shape, bool)
+        held[j0:j0 + inside.shape[0], i0:i0 + inside.shape[1]] = inside
+        land_mask.hold_points(fine, *np.nonzero(held), bed[inside], held, still)
         out[str(row["id"])] = int(inside.sum())
     return out
 
@@ -749,7 +753,7 @@ def set_in_land(rows, fine, west, north, per, wet=None):
                 near = grown
             dry = ~near
         up = allowed & dry & ((d >= -SET_IN_OVER) | over) & (weight > 0.0) & (full > window)     # (eased from the land as it is, so the edge of the raise has no step)
-        window[up] += ((full - window) * weight)[up]
+        land_mask.write(fine, np.where(up, window + (full - window) * weight, window), win=(j0, j1, i0, i1), own_only=True)
         out[str(row["id"])] = int(up.sum())
     return out
 

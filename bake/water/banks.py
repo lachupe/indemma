@@ -18,6 +18,7 @@ import numpy as np
 
 from bake.water import water_verdict as V
 from bake.land import valleys
+from bake.shared import land_mask
 from bake.shared.common import f16_up
 from bake.shared.grid import FINE
 
@@ -251,8 +252,8 @@ def _pass(land, final, sheet, held, base, soft, away=None, pieces=None, k=0):
         ledge += b_ledge
         if not len(flat):
             continue
-        block = land[r0:r1]
-        block[np.unravel_index(flat, block.shape)] = values
+        at, columns = np.unravel_index(flat, (r1 - r0, land.shape[1]))
+        land_mask.write_points(land, at + r0, columns, values)
         raised += len(flat)
         for key, n, d in b_cells:
             c = cells.setdefault(key, [0, 0.0])

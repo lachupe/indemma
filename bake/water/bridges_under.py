@@ -72,11 +72,11 @@ def _envelope(shape, top, per_cell):
     return np.maximum(_ramp(top, rim, top - low), low)
 
 
-def clear_under_decks(fine, wet, box, plates, per_cell=8, doors=()):
+def clear_under_decks(fine, wet, box, plates, per_cell=8, doors=(), still=None):
     """Lets the dry land of every bridge's cell (`plates`, surface.json's, kind "bridge") down to DECK_CLEAR under its deck's top where it
     stands nearer it, or over it by ABOVE_MOST at most; `fine` (float16, rows north to south) is changed in place, `wet` (bool, the same
     shape, or None) points are the water's and kept; then the deck's ends rest on its banks (rest_ends()), away from `doors` (world.json's
-    doors list: x, y in cells). Returns {bridge: points changed}."""
+    doors list: x, y in cells). `still`: land_mask.write()'s (the floors, shores and held faces beside the decks). Returns {bridge: points changed}."""
     out = {}
     for bid, b in sorted(plates.items(), key=lambda kv: int(kv[0])):
         if b.get("kind") != "bridge":
@@ -93,9 +93,11 @@ def clear_under_decks(fine, wet, box, plates, per_cell=8, doors=()):
         if wet is not None:
             near &= ~wet[j0:j1, i0:i1]
         if near.any():
-            sub[near] = _f16_under(cap)[near]
+            most = _f16_under(cap)
+            kept = h <= cap + 1e-6 if wet is None else (h <= cap + 1e-6) | wet[j0:j1, i0:i1]
+            land_mask.write(fine, np.where(near, most, sub), win=(j0, j1, i0, i1), keep=kept, ceiling=most, still=still)
             out[bid] = int(near.sum())
-        rested = rest_ends(fine, wet, j0, j1, i0, i1, top, low, per_cell, box, doors, b.get("along"))
+        rested = rest_ends(fine, wet, j0, j1, i0, i1, top, low, per_cell, box, doors, b.get("along"), still)
         if rested:
             out[bid] = out.get(bid, 0) + rested
     return out
@@ -171,7 +173,9 @@ def wet_under_decks(fine, final, box, plates, levels, per_cell=8, held=None, she
         under = (lab == 0) & (sub.astype(np.float32) < level - step_of(level))
         if under.any():
             lab[under] = reach
-            sub[under] = np.minimum(sub[under], f16_down(np.float32(level - SHEET_BED)))
+            bed = np.where(under, f16_down(np.float32(level - SHEET_BED)), np.nan)
+            window = cell[0].start, cell[0].stop, cell[1].start, cell[1].stop
+            land_mask.write(fine, np.fmin(sub, bed), win=window, ceiling=bed, own_only=True)
             out[bid] = int(under.sum())
             if not holds:
                 flooded[cell] |= under
@@ -249,7 +253,7 @@ END_MEET = 1.0
 REST_SIDES = {"x": ("west", "east"), "y": ("north", "south")}
 
 
-def rest_ends(fine, wet, j0, j1, i0, i1, top, low, per_cell, box=None, doors=(), along=None):
+def rest_ends(fine, wet, j0, j1, i0, i1, top, low, per_cell, box=None, doors=(), along=None, still=None):
     """rest_ends() of one deck's cell (rows j0..j1, columns i0..i1 of `fine`, changed in place), `along` its plate's ("x", "y" or None);
     returns the points raised."""
     rows, columns = fine.shape
@@ -280,11 +284,13 @@ def rest_ends(fine, wet, j0, j1, i0, i1, top, low, per_cell, box=None, doors=(),
             continue
         sub = fine[strip]
         ramp = _ramp(float(top), dist(sub.shape, axis, reverse) * unit, clear)
-        low_points = (sub.astype(np.float64) < _f16_under(ramp).astype(np.float64) - 1e-6) & ~near_door[strip[0].start - j0:strip[0].stop - j0, strip[1].start - i0:strip[1].stop - i0]
+        kept = near_door[strip[0].start - j0:strip[0].stop - j0, strip[1].start - i0:strip[1].stop - i0]
         if wet is not None:
-            low_points &= ~wet[strip]
+            kept = kept | wet[strip]
+        low_points = (sub.astype(np.float64) < _f16_under(ramp).astype(np.float64) - 1e-6) & ~kept
         if low_points.any():
-            sub[low_points] = _f16_under(ramp)[low_points]
+            window = strip[0].start, strip[0].stop, strip[1].start, strip[1].stop
+            land_mask.write(fine, np.where(low_points, _f16_under(ramp), sub), win=window, keep=kept, own_only=True, still=still)
             raised += int(low_points.sum())
     return raised
 
@@ -385,7 +391,7 @@ def _rooms_below(lands, bridge, floors):
     return under_rooms(near, floors, float(_under_top(float(bridge["f"]))))
 
 
-def open_under_decks(fine, wet, box, plates, floors, exits, per_cell=8, doors=()):
+def open_under_decks(fine, wet, box, plates, floors, exits, per_cell=8, doors=(), still=None):
     rows, columns = fine.shape
     lands = _lands(plates)
     out = {}
@@ -430,6 +436,7 @@ def open_under_decks(fine, wet, box, plates, floors, exits, per_cell=8, doors=()
                 keep |= mask
         at_deck = (h > floor + FLAT_ABOVE) & (h <= top + ABOVE_MOST) & ~keep
         if at_deck.any():
-            sub[at_deck] = np.float16(floor)
+            low_land = h <= floor + FLAT_ABOVE
+            land_mask.write(fine, np.where(at_deck, np.float16(floor), sub), win=(j0, j1, i0, i1), keep=keep | low_land | at_deck, still=still)
             out[bid] = int(at_deck.sum())
     return out

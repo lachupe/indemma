@@ -9,6 +9,7 @@ import numpy as np
 
 from bake.land import face_line
 from bake.room_rules.room_facts.death_kind import is_fall
+from bake.shared import land_mask
 from bake.shared.exit_rule import walk_kind
 from bake.shared.grid import FINE, east_cells, north_cells
 
@@ -146,6 +147,6 @@ def cut_again(fine, box, inputs, rows, massif_rooms, held):
         h = fine[j0:j1, i0:i1].astype(np.float64)
         new = land(h, ex - we / 16.0, ny - wn / 16.0, rects[rid], sides, float(rows[rid]["floor"]), held[j0:j1, i0:i1])
         low = new < h - 1e-3
-        fine[j0:j1, i0:i1] = np.where(low, new, h).astype(fine.dtype)
+        land_mask.write(fine, np.where(low, new, h), win=(j0, j1, i0, i1), keep=held[j0:j1, i0:i1], own_only=True)
         out[j0:j1, i0:i1] |= low
     return out

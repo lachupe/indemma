@@ -5,13 +5,11 @@ no point standing more than NEEDLE over (or under) all eight round it that was n
 - the rule: clean() closes and opens a mask by one point; write() on made-up steep land with a mask of one-point islands, holes and a
   jagged edge makes no needle and no pit (the raw write it replaces makes both), keeps the held points and the bounds;
 - each pass on made-up land: the drain's let down, the crags and a whole made-up build stage by stage;
-- the contract: no bake module writes the land in place, under its own name or through a view of it, but through land_mask.write()
-  (tests/land_writes.py reads the syntax tree and follows the views and the calls); tests/land_mask_ratchet.json holds the modules not
-  yet moved to a ceiling that only falls (to 0).
+- the contract: no bake module writes the land in place, under its own name or through a view of it, but through land_mask.py
+  (tests/land_writes.py reads the syntax tree and follows the views and the calls). Each pass's own case: tests/test_land_stages.py.
 
     python3 -m unittest tests.test_land_mask
 """
-import json
 import os
 import sys
 import textwrap
@@ -23,10 +21,10 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake.shared import land_mask as lm  # noqa: E402
+from bake.shared.land_codecs import CUT_EAST, CUT_SOUTH  # noqa: E402
 from bake.shared.needles import spikes, spikes_at  # noqa: E402
 from tests import land_writes  # noqa: E402
 
-RATCHET = os.path.join(ROOT, "tests", "land_mask_ratchet.json")
 OWNER = "shared/land_mask.py"
 MADE_UP_LAND = ("land_fixture.py",)
 
@@ -163,9 +161,9 @@ class Write(unittest.TestCase):
     def test_the_settling_looks_only_at_the_points_changed_and_those_beside_them(self):
         land, asked = steep_land(), []
 
-        def seen(h, j, i):
+        def seen(h, j, i, **how):
             asked.append(len(j))
-            return spikes_at(h, j, i)
+            return spikes_at(h, j, i, **how)
         mask = np.zeros(land.shape, bool)
         with mock.patch.object(lm, "spikes_at", seen):
             lm.write(land.copy(), land - 5.0, mask)
@@ -176,6 +174,87 @@ class Write(unittest.TestCase):
             self.assertEqual(lm.write(h, land - 5.0, mask)["written"], 4)
         self.assertLessEqual(max(asked), 4 * 9)
         self.assertEqual(new_spikes(land, h), (0, 0))
+
+
+    def test_a_cut_face_stands_and_a_needle_beside_it_does_not(self):
+        cuts = np.zeros((12, 12), np.uint8)
+        cuts[:, 5] = CUT_EAST
+        land = np.zeros((12, 12), np.float32)
+        face = land.copy()
+        face[:, 6:] = 8.0
+        h = land.copy()
+        self.assertEqual(lm.write(h, face, cuts=cuts)["settled"], 0)
+        self.assertTrue((h == face).all())
+        needle = face.copy()
+        needle[6, 5] = 5.0
+        h = face.copy()
+        lm.write(h, needle, win=None, cuts=cuts)
+        self.assertEqual(float(h[6, 5]), lm.SETTLE, "5 under the face it is cut from, and a needle on the ground it stands on")
+        cuts[6, 5] |= CUT_SOUTH
+        cuts[5, 5] |= CUT_SOUTH
+        cuts[6, 4] |= CUT_EAST
+        h = face.copy()
+        lm.write(h, needle, cuts=cuts)
+        self.assertEqual(float(h[6, 5]), 5.0, "cut off all round")
+
+    def test_a_point_just_outside_the_window_is_held_and_judged(self):
+        land = np.full((12, 12), 3.0, np.float32)
+        land[5, 4] = 0.0
+        land[5, 5] = 0.5
+        new = land[5:6, 5:6] + 4.0
+        h = land.copy()
+        self.assertEqual(lm.write(h, new, win=(5, 6, 5, 6))["gave_way"], 1)
+        self.assertEqual(new_spikes(land, h), (0, 0))
+        self.assertEqual(float(h[5, 4]), 0.0)
+
+    def test_with_the_still_land_named_the_rest_beside_a_window_settles(self):
+        land = np.full((16, 16), 3.0, np.float32)
+        land[5, 5:7] = land[10, 5:7] = 7.0
+        still = np.zeros(land.shape, bool)
+        still[10, 6] = True
+        down = np.full((7, 1), 3.0, np.float32)
+        h = land.copy()
+        stats = lm.write(h, down, win=(4, 11, 5, 6), ceiling=down, still=still)
+        self.assertEqual((stats["settled"], stats["held"]), (1, 1))
+        self.assertEqual(float(h[5, 6]), 3.0 + lm.SETTLE, "the free half of a crag comes down with the written half")
+        self.assertEqual(float(h[10, 6]), 7.0, "the still one does not")
+        self.assertEqual(np.count_nonzero(h != land), 3)
+
+    def test_held_land_put_back_moves_only_land_named_free(self):
+        land = np.full((12, 12), 3.0, np.float32)
+        land[5, 5:7] = 7.0
+        held, still = np.zeros(land.shape, bool), np.zeros(land.shape, bool)
+        held[5, 5] = True
+        for known, want in ((None, 7.0), (still, 3.0 + lm.SETTLE), (held, 3.0 + lm.SETTLE), (land > 5.0, 7.0)):
+            h = land.copy()
+            lm.hold_points(h, [5], [5], [3.0], held, known)
+            self.assertEqual((float(h[5, 5]), float(h[5, 6])), (3.0, want))
+
+    def test_a_written_point_keeps_over_its_own_floor(self):
+        h = np.zeros((12, 12), np.float32)
+        lm.write_points(h, [3, 8], [3, 8], [5.0, 5.0], floor=[0.75, np.nan])
+        self.assertEqual((float(h[3, 3]), float(h[8, 8])), (0.75, lm.SETTLE))
+
+    def test_points_spread_over_the_land_are_settled_after_all_are_in(self):
+        land = np.zeros((300, 300), np.float32)
+        cols = np.arange(20, 280)
+        rows = np.full(len(cols), lm.BLOCK)
+        ridge = np.concatenate([rows, rows - 1]), np.concatenate([cols, cols])
+        h = land.copy()
+        stats = lm.write_points(h, *ridge, np.full(2 * len(cols), 6.0))
+        self.assertEqual((stats["written"], stats["settled"]), (2 * len(cols), 0), "a two-point ridge over four blocks is no needle")
+        self.assertEqual(np.count_nonzero(h), 2 * len(cols))
+        held = np.zeros(land.shape, bool)
+        held[200, 200] = True
+        lm.write_points(h, [200, 220, 240], [200, 200, 200], [5.0, 5.0, np.nan], keep=held)
+        self.assertEqual((float(h[200, 200]), float(h[220, 200]), float(h[240, 200])), (5.0, lm.SETTLE, 0.0))
+
+    def test_a_finished_window_is_copied_as_it_is(self):
+        h = np.zeros((12, 12), np.float16)
+        block = np.random.default_rng(2).normal(0.0, 9.0, (5, 6)).astype(np.float16)
+        lm.lay_window(h, (3, 8, 2, 8), block)
+        self.assertTrue((h[3:8, 2:8] == block).all())
+        self.assertEqual(np.count_nonzero(h), np.count_nonzero(block))
 
 
 class Needles(unittest.TestCase):
@@ -357,18 +436,11 @@ class Reader(unittest.TestCase):
 
 
 class Contract(unittest.TestCase):
-    """No bake module writes the land raw, whatever name it has the land under: land_mask.write() is the one way. The modules not yet moved are held to a
-    ceiling that only falls (ratchet to 0)."""
+    """No bake module writes the land raw, whatever name it has the land under: bake/shared/land_mask.py is the one way."""
 
-    def test_no_raw_masked_write_of_the_land(self):
-        found = {name: len(lines) for name, lines in
-                 land_writes.Bake(land_writes.bake_sources(os.path.join(ROOT, "bake"), MADE_UP_LAND), OWNER).writes.items()}
-        with open(RATCHET, encoding="utf-8") as handle:
-            ceiling = json.load(handle)["raw_writes"]
-        over = {k: (v, ceiling.get(k, 0)) for k, v in found.items() if v > ceiling.get(k, 0)}
-        self.assertEqual(over, {}, "write the land through bake/shared/land_mask.py write() (module: (raw writes, ceiling))")
-        fell = {k: (found.get(k, 0), v) for k, v in ceiling.items() if found.get(k, 0) < v}
-        self.assertEqual(fell, {}, "fewer raw writes than the ceiling: lower tests/land_mask_ratchet.json (module: (now, ceiling))")
+    def test_no_raw_write_of_the_land(self):
+        found = land_writes.Bake(land_writes.bake_sources(os.path.join(ROOT, "bake"), MADE_UP_LAND), OWNER).writes
+        self.assertEqual(found, {}, "write the land through bake/shared/land_mask.py (module: lines)")
 
 
 if __name__ == "__main__":

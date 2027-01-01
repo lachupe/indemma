@@ -344,7 +344,7 @@ def dock_decks(land, final, box, plates, doc):
     under the dock there is water, but the last DECK_END units at the land where the shore stands. `land` (float, rows north to south) and
     `final` (reach labels) are changed in place; returns {dock room: wet points made}. First the land to its room of water's middle is that
     water (dock_water.join()), so the side it faces is no land side."""
-    made, keep, bank = {}, None, None
+    made, keep, bank, still = {}, None, None, None
     for d in doc.get("docks") or []:
         rid = d["room"]
         plate = plates.get(rid)
@@ -358,7 +358,8 @@ def dock_decks(land, final, box, plates, doc):
         from bake.water import dock_water
         from bake.water import dock_root
         keep = keep if keep is not None else dock_root.keep_mask(land.shape, box, plates)
-        made[rid] = dock_water.join(land, final, box, keep, plate, plates.get(d.get("water_room")), reach, level - SHEET_BED)
+        still = still if still is not None else land_mask.grown(final > 0, 2) | keep
+        made[rid] = dock_water.join(land, final, box, keep, plate, plates.get(d.get("water_room")), reach, level - SHEET_BED, still)
         sub = land[j0:j1, i0:i1]
         lab = final[j0:j1, i0:i1]
         dry = lab == 0
@@ -367,11 +368,13 @@ def dock_decks(land, final, box, plates, doc):
         dock_root.wander(land, final > 0, box, j0, j1, i0, i1, top, keep, _land_sides, bank)
         cap = _ramp(top, _away_from_land(final > 0, j0, j1, i0, i1), max(DECK_CLEAR, top - level + SHEET_BED))
         low = dry & (sub > cap)
-        sub[low] = f16_down(cap)[low]
+        most = np.where(low, f16_down(cap), np.nan)
+        land_mask.write(land, np.fmin(sub, most), win=(j0, j1, i0, i1), ceiling=most, own_only=True, still=still)
         wet_now = dry & (sub < level - step_of(level))
         if wet_now.any():
             lab[wet_now] = reach
-            sub[wet_now] = np.minimum(sub[wet_now], f16_down(np.float32(level - SHEET_BED)))
+            beds = np.where(wet_now, f16_down(np.float32(level - SHEET_BED)), np.nan)
+            land_mask.write(land, np.fmin(sub, beds), win=(j0, j1, i0, i1), ceiling=beds, own_only=True, still=still)
             made[rid] += int(wet_now.sum())
     return {k: v for k, v in made.items() if v}
 
@@ -859,7 +862,7 @@ def sheet_beds(h, final, doc, origin=(0, 0), pieces=None):
     for tile in todo:
         y0, x0, _, _, (ty, tx), _ = tile
         land, cut = laid[tile]
-        h[y0:y0 + ty, x0:x0 + tx] = land
+        land_mask.lay_window(h, (y0, y0 + ty, x0, x0 + tx), land)
         lowered += cut
         if tiles is not None:
             tiles.put(y0, x0, land, cut)
