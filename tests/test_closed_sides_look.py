@@ -291,7 +291,7 @@ class OpenLand(unittest.TestCase):
         def look(e, rec, terrains, floor=FLOOR):
             return side_rise.look_of(world, e, rec, g, flat_ground(floor), terrains)
         wall = {"blocker": "drystone_wall", "by": "continued"}
-        self.assertEqual(look(closed("a", "north", "c", "south"), wall, ["FIELD", "ROAD"]), OPEN)
+        self.assertEqual(look(closed("a", "north", "c", "south"), wall, ["FIELD", "ROAD"]), dict(OPEN, place="field"))
         self.assertFalse(look(closed("a", "east", "b", "west"), wall, ["FIELD", "HILLS"])["open"])
         self.assertFalse(look(closed("a", "north", "c", "south"), wall, ["FIELD", "ROAD"], FLOOR - 4.0)["open"])
         for by in side_rise.NAMED_BY:

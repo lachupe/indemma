@@ -48,19 +48,83 @@ class CutAcross:
 
 class RocksInADip(unittest.TestCase):
     FLOOR = 10.0
+    DIPS = ((2.0, 4.0), (2.0, 6.0), (3.0, 4.0))
 
-    def test_a_side_whose_rocks_sink_under_the_rooms_floor_is_closed_by_what_one_sees(self):
-        for deep, wide in ((2.0, 4.0), (2.0, 6.0), (3.0, 4.0)):
-            ground = land(lambda X, Y, d=deep, w=wide: self.FLOOR - d * np.exp(-(((np.asarray(X, float) - 8.0) / w) ** 2)))
-            for seed in range(6):
-                with self.subTest(deep=deep, wide=wide, seed=seed):
-                    g, rng = side_geo(LENGTH), random.Random(seed)
-                    ps, _ = sp.stand_across(g, ground, side_rim.grown(sp, g, sp.lay_course(g, rng, "cliff_face", 0.0, LENGTH), ground))
-                    ps = side_rise.raised(sp, g, ps, ground, self.FLOOR)
-                    ps, _ = sp.close_side(g, rng, "cliff_face", ps, ground, [], Counter(), support=ground, over=self.FLOOR)
+    def laid(self, kind, deep, wide, seed, place):
+        ground = land(lambda X, Y: self.FLOOR - deep * np.exp(-(((np.asarray(X, float) - 8.0) / wide) ** 2)))
+        g, rng = side_geo(LENGTH).seen({"open": False, "shut": True, "named": [kind], "place": place}), random.Random(seed)
+        ps, _ = sp.stand_across(g, ground, side_rim.grown(sp, g, sp.lay_course(g, rng, kind, 0.0, LENGTH), ground))
+        ps = side_rise.raised(sp, g, ps, ground, self.FLOOR)
+        was = {id(p) for p in ps}
+        ps, _ = sp.close_side(g, rng, kind, ps, ground, [], Counter(), support=ground, over=self.FLOOR)
+        return g, ground, ps, [p for p in ps if id(p) not in was]
+
+    def each(self, kinds, places):
+        for kind in kinds:
+            for place in places:
+                for deep, wide in self.DIPS:
+                    for seed in range(6):
+                        yield self.laid(kind, deep, wide, seed, place)
+
+    def test_a_side_whose_pieces_sink_under_the_rooms_floor_is_closed_by_what_one_sees(self):
+        everywhere = ("wild", "town", "field")
+        for kind, places, deepest in (("cliff_face", everywhere, 3.0), ("bramble", ("wild",), 3.0), ("fence", ("wild",), 3.0),
+                                      ("bramble", everywhere, sp.SHOW_GROWN - sp.FILL_H), ("fence", everywhere, sp.SHOW_GROWN - sp.FILL_H)):
+            for g, ground, ps, _ in self.each((kind,), places):
+                if self.FLOOR - float(ground.at(8.0, 0.0)) > deepest:
+                    continue
+                with self.subTest(kind=kind, places=places):
                     seen = [p for p in ps if p.z + p.h - max(self.FLOOR, float(ground.at(p.x, p.y))) >= 1.2]
-                    gaps = census.gaps_of(sp, g, seen, ground, [], (), "cliff_face")[0]
+                    gaps = census.gaps_of(sp, g, seen, ground, [], (), kind)[0]
                     self.assertLess(max((b - a for a, b in gaps), default=0.0), gap_rule.GAP_MOST)
+
+    def test_rock_and_walls_are_never_closed_by_growth(self):
+        for kind in ("cliff_face", "boulder_field", "ruined_wall", "drystone_wall"):
+            with self.subTest(kind=kind):
+                grown = [p for _, _, ps, _ in self.each((kind,), ("wild", "town", "field")) for p in ps if p.mesh == "thicket"]
+                self.assertEqual(len(grown), 0)
+
+    def filler(self, kind, deep, half):
+        ground, g = land(lambda X, Y: self.FLOOR - deep + 0.0 * np.asarray(X, float)), sp.sb.sub(sp, side_geo(LENGTH), -half, half)
+        return g, sp.shown_filler(g, random.Random(1), kind, 8.0, 0.0, 1.6, ground, ground, [], [], self.FLOOR, self.FLOOR, (7.0, 9.0))
+
+    def test_what_is_added_to_show_keeps_to_the_sides_band(self):
+        for kind, half in (("bramble", 0.05), ("bramble", 0.5), ("cliff_face", 0.05), ("cliff_face", 0.5)):
+            for deep in (1.0, 2.0, 2.4, 4.0):
+                with self.subTest(kind=kind, half=half, deep=deep):
+                    g, p = self.filler(kind, deep, half)
+                    self.assertLessEqual(max(p.v + p.wr - g.hi, g.lo - p.v + p.wr) if p else 0.0, 1.02)
+
+    def test_growth_stays_as_tall_as_a_hedge(self):
+        self.assertLessEqual(self.filler("forest_edge", 2.0, 2.0)[1].h, 4.5)
+        self.assertIsNone(self.filler("forest_edge", 4.0, 2.0)[1])
+
+    def test_moria_gets_nothing_new(self):
+        for _, _, _, added in self.each(("cliff_face",), ("moria",)):
+            self.assertEqual(added, [])
+
+
+class PlaceOfASide(unittest.TestCase):
+    def test_the_rooms_say_what_blocks_a_way_there(self):
+        world = {"rooms": {"1": {"region": "moria"}, "2": {"built": True}, "3": {}}}
+        for a, b, terrains, place in (("1", "3", ["CAVERN"], "moria"), ("2", "3", ["HILLS"], "town"), ("3", "3", ["CITY", "FIELD"], "town"),
+                                      ("3", "3", ["FIELD", "FOREST"], "field"), ("2", "3", ["TUNNEL"], "wild"), ("3", "3", ["MOUNTAINS"], "wild")):
+            with self.subTest(place=place, terrains=terrains):
+                self.assertEqual(side_rise.place_of(world, {"a": a, "b": b}, terrains), place)
+
+
+class RockOnALedge(unittest.TestCase):
+    def test_a_rock_that_fails_and_shrinks_does_not_keep_the_height_it_had_grown(self):
+        for drop in np.arange(1.0, 6.0, 0.25):
+            ground = land(lambda X, Y, d=drop: 10.0 - d * (np.asarray(X, float) > 9.0))
+            with self.subTest(drop=drop):
+                g = side_geo(LENGTH)
+                p = sp.make(g, random.Random(1), "cliff_face", "hero", 8.0, 5.0, 0.0)
+                p.h, width = 3.4, p.wr
+                ps, _ = sp.stand(ground, [p])
+                for rock in ps:
+                    self.assertLessEqual(rock.z + rock.h, 10.0 + 3.4)
+                    self.assertLessEqual(rock.h, 3.4 * rock.wr / width + drop + 0.3)
 
 
 SCREENED = {"open": True, "shut": True, "named": ()}
@@ -103,6 +167,7 @@ class DryStoneOnASlope(unittest.TestCase):
                     ps, _ = sp.stand_across(g, ground, side_rim.grown(sp, g, sp.lay_course(g, rng, "drystone_wall", 0.0, LENGTH), ground))
                     ps, left = sp.close_side(g, rng, "drystone_wall", side_rise.raised(sp, g, ps, ground), ground, [], Counter())
                     self.assertLess(left, gap_rule.GAP_MOST)
+                    self.assertEqual([p.kind for p in ps if p.mesh == "thicket"], [])
                     loose = [p for p in ps if p.mesh in sp.LOOSE_MESHES]
                     x, y, z, r = (np.array([getattr(p, k) for p in loose]) for k in ("x", "y", "z", "wr"))
                     self.assertEqual(list(piece_footing.loose_hanging(ground, x, y, z, r)) if loose else [], [])

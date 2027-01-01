@@ -28,6 +28,9 @@ from bake.side_pieces import gap_rule, piece_footing, way_clear
 
 FALL = 1.5
 OPEN_LAND = ("FIELD", "ROAD", "BRUSH")
+STREETS = ("CITY", "BUILDING", "INDOORS")
+FARMED = ("FIELD", "ROAD")
+UNDER_ROCK = ("TUNNEL", "CAVERN")
 OPEN_MOST = 2.6
 UNNAMED_MOST = 1.5
 NAMED_MOST = 2.0
@@ -73,7 +76,19 @@ def look_of(world, e, rec, g, ground, terrains, k=1.0):
     aloft = all(bl.roof_room(world, e[f]) for f in ("a", "b") if (e or {}).get(f)) and bool(e)
     return {"open": not aloft and bool(terrains) and all(t in OPEN_LAND for t in terrains) and not (floor is not None and falls(g, ground, floor, k)),
             "shut": "entrance" not in rec and (e or {}).get("kind") in ("closed", "void"),
-            "named": [course] if course and by in NAMED_BY else []}
+            "named": [course] if course and by in NAMED_BY else [], "place": place_of(world, e, terrains)}
+
+
+def place_of(world, e, terrains):
+    """What a side's gaps are filled with where its own kind closes none (side_pieces.show_side()): "moria", "town", "field" or "wild"."""
+    rooms = [(world.get("rooms") or {}).get(str((e or {}).get(k))) or {} for k in ("a", "b")]
+    if any(room.get("region") == "moria" for room in rooms):
+        return "moria"
+    if any(t in UNDER_ROCK for t in terrains):
+        return "wild"
+    if any(t in STREETS for t in terrains) or any(room.get("built") for room in rooms):
+        return "town"
+    return "field" if any(t in FARMED for t in terrains) else "wild"
 
 
 def on_rim(look, kind):

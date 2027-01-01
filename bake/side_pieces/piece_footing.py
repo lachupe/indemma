@@ -90,10 +90,10 @@ def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, MOST=None, rounds=5, 
                 good[need[fit]] = True
         z[todo[good]] = zz[good]
         ok[todo[good]] = True
-        todo = todo[~good]
+        todo, again = todo[~good], loose[~good]
         R[todo] *= 0.8
-        H[todo] *= 0.9
         own[todo] *= 0.9
+        H[todo] = np.where(again, own[todo], 0.9 * H[todo])
     return z, R, H, ok
 
 
