@@ -45,7 +45,7 @@ HALF, BLOCK_EVERY, WANDER = (numbers(BUILDER, "LEDGE_" + name) for name in ("HAL
 RAMPED = {int(k): (float(part), float(under)) for k, part, under in
           re.findall(r"(\d+): Vector2\(([0-9.]+), ([0-9.]+)\)", re.search(r"^const LEDGE_RAMPED.*$", BUILDER, re.M).group(0))}
 PULL = numbers(BUILDER, "LUMP_PULL")
-TALL = numbers(source("runtime", "bodies", "entity_view.gd"), "HEIGHT")
+TALL = numbers(source("runtime", "ground", "settlement_houses.gd"), "FIGURE_HEIGHT")
 BESIDE = TALL * numbers(source("runtime", "world", "room_occupants.gd"), "BODY_SHARE")
 STEP = numbers(BUILDER, "STEP_RISE")
 INTO = way_shape.number("ledge_into")

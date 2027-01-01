@@ -88,6 +88,7 @@ static func wall_plans(map_data: MapCatalogue) -> Dictionary:
 		var plan := stood_on(rooms, TypedRead.dict_of(JsonFile.fixed(PLOT_FOLDER + TypedRead.text(plot, "design") + ".json")))
 		if not plan.is_empty():
 			plans[rooms[0]] = plan
+	plans.merge(WholeHouse.plans(), true)
 	plans.merge(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ROOM_CROWNS_PATH)), "crowns"), true)
 	plans.merge(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(SHACK_CROWNS_PATH)), "crowns"), true)
 	return plans
@@ -163,7 +164,7 @@ static func outer_row(key: String) -> Dictionary:
 	for path: String in OUTER_FILES:
 		var spaces := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "spaces")
 		if spaces.has(key):
-			return TypedRead.dict(spaces, key)
+			return WholeHouse.drawn_outside(key, TypedRead.dict(spaces, key))
 	return {}
 
 
@@ -629,6 +630,7 @@ class Pour:
 	var lanterns := PackedVector3Array()
 	var only_shown: bool = false
 	var lod_scale: float = 1.0
+	var unseen: float = 0.0
 	var beside: bool = false
 
 	func _init(shown: bool = false) -> void:
@@ -814,9 +816,13 @@ class Sheet:
 		var under := drawable(near).size()
 		for level: Array in [[middle_error * lod, drawable(middle)], [far_error * lod, drawable(far)]]:
 			var index: PackedInt32Array = level[1]
-			if index.size() < under:
+			if index.size() >= under:
+				continue
+			under = index.size()
+			if level[0] <= pour.unseen:
+				arrays[Mesh.ARRAY_INDEX] = index
+			else:
 				levels[level[0]] = index
-				under = index.size()
 
 
 class Panes:
@@ -829,6 +835,7 @@ class Panes:
 	var house: String
 	var use := WindowLight.Use.HOME
 	var glass_rooms: Dictionary[String, String] = {}
+	var outlooks: Dictionary[String, Outlook] = {}
 
 	func _init(name: String, lit: bool) -> void:
 		rng.seed = (name + "|kitwin").hash()
@@ -841,21 +848,72 @@ class Panes:
 		glass_rooms = WindowLight.rooms_of(crown)
 
 	func add(pose: Transform3D, row: Dictionary) -> void:
+		var view := WindowLight.view_of(row)
+		if WindowLight.VIEWS.has(view):
+			if not outlooks.has(view):
+				outlooks[view] = Outlook.new()
+			outlooks[view].poses.append(pose)
+			outlooks[view].data.append(WindowLight.view_place(row))
+			return
+		if not view.is_empty():
+			push_error("a window of %s asks for the view %s, which nobody drew" % [house, view])
 		poses.append(pose)
 		var light: Color = Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row, glass_rooms)
 		data.append(light)
 
 	func node() -> MultiMeshInstance3D:
+		return laid("HouseKitWindowPanes", poses, data, WINDOW_SHADER)
+
+	func nodes() -> Array[MultiMeshInstance3D]:
+		var found: Array[MultiMeshInstance3D] = []
+		if not poses.is_empty():
+			found.append(node())
+		for view: String in outlooks:
+			found.append(laid("HouseKitWindowView", outlooks[view].poses, outlooks[view].data, WindowLight.VIEWS[view]))
+		return found
+
+	static func laid(title: String, stood: Array[Transform3D], lights: Array[Color], shader: Shader) -> MultiMeshInstance3D:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_custom_data = true
 		batch.mesh = HouseKitCrown._pane_mesh()
-		var rows := WindowLight.lay(batch, poses, data)
-		var view: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(poses))
-		view.name = "HouseKitWindowPanes"
-		view.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
+		var rows := WindowLight.lay(batch, stood, lights)
+		var view: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(stood))
+		view.name = title
+		view.material_override = MaterialLibrary.shaded(shader)
 		WindowLight.follow_night(view, rows)
 		return view
+
+	func mesh() -> ArrayMesh:
+		var one: Array = GpuReadback.arrays(HouseKitCrown._pane_mesh(), 0)
+		var corners: PackedVector3Array = one[Mesh.ARRAY_VERTEX]
+		var facings: PackedVector3Array = one[Mesh.ARRAY_NORMAL]
+		var marks: PackedVector2Array = one[Mesh.ARRAY_TEX_UV]
+		var points := PackedVector3Array()
+		var normals := PackedVector3Array()
+		var places := PackedVector2Array()
+		for pose: Transform3D in poses:
+			points.append_array(pose * corners)
+			places.append_array(marks)
+			var turned: Basis = pose.basis.inverse().transposed()
+			for facing: Vector3 in facings:
+				normals.append((turned * facing).normalized())
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = points
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		arrays[Mesh.ARRAY_TEX_UV] = places
+		arrays[Mesh.ARRAY_TEX_UV2] = WindowLight.lights_on(WindowLight.rows_of(poses, data), points.size())
+		var glass := ArrayMesh.new()
+		GpuReadback.add_held(glass, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		return glass
+
+
+class Outlook:
+	extends RefCounted
+
+	var poses: Array[Transform3D] = []
+	var data: Array[Color] = []
 
 
 static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour, panes: Panes, icon: PortalIcon = null,
@@ -1075,9 +1133,9 @@ static func _fitted_bays(rows: Array, openings: Array[AABB]) -> Dictionary[Strin
 		var bay := bays[home]
 		var anchor := TypedRead.dict_of(rows[bay.anchor])
 		var part := TypedRead.text(anchor, "part")
-		var field := HouseKitParts._row_at(rows, bay, "field-left")
+		var field := HouseKitParts.row_at(rows, bay, "field-left")
 		var portal := part == "portal"
-		var tall := HouseKitParts._row_at(rows, bay, "jamb-left") if portal else field
+		var tall := HouseKitParts.row_at(rows, bay, "jamb-left") if portal else field
 		if not TypedRead.flag(anchor, "ground") or not part in ["window", "door", "portal"] or tall.is_empty():
 			continue
 		var turn := HouseKitParts.turn_of(anchor)
@@ -1092,8 +1150,8 @@ static func _fitted_bays(rows: Array, openings: Array[AABB]) -> Dictionary[Strin
 				way = here
 		if not way.has_volume():
 			continue
-		var lintel := HouseKitParts._row_at(rows, bay, "lintel")
-		var post := HouseKitParts.point(HouseKitParts._row_at(rows, bay, "jamb-left"), "size").x
+		var lintel := HouseKitParts.row_at(rows, bay, "lintel")
+		var post := HouseKitParts.point(HouseKitParts.row_at(rows, bay, "jamb-left"), "size").x
 		var beam := HouseKitParts.point(lintel, "size")
 		var over := turn.inverse() * (HouseKitParts.point(lintel, "origin") - foot)
 		var clear := AABB(Vector3(over.x - beam.x * 0.5, 0.0, -1.0), Vector3(beam.x, over.y - beam.y * 0.5, 2.0))
@@ -1105,11 +1163,11 @@ static func _fitted_bays(rows: Array, openings: Array[AABB]) -> Dictionary[Strin
 		var made: Array = [anchor]
 		for tail: String in areas:
 			var area := areas[tail]
-			var source := HouseKitParts._row_at(rows, bay, tail)
+			var source := HouseKitParts.row_at(rows, bay, tail)
 			if source.is_empty() or area.size.x <= HouseKitParts.LEAST or area.size.y <= HouseKitParts.LEAST:
 				continue
 			made.append(_fitted_row(source, anchor, area))
-			var plinth := HouseKitParts._row_at(rows, bay, tail + "/plinth")
+			var plinth := HouseKitParts.row_at(rows, bay, tail + "/plinth")
 			if is_zero_approx(area.position.y) and not plinth.is_empty():
 				var deep := HouseKitParts.point(plinth, "size").y
 				var low := HouseKitParts.point(plinth, "origin").y - foot.y - deep * 0.5
@@ -1393,6 +1451,8 @@ static func warm_drawn() -> Array[Dictionary]:
 			draw_plans(roof, anchor, [{"crown": TypedRead.dict(crowns, anchor), "shift": Vector3.ZERO}])
 		for design: String in designs:
 			stand_house(holder, design, Vector3.ZERO, design)
+		for row: String in TypedRead.dict_of(JsonFile.fixed(StreetRow.ROWS)):
+			StreetRow.stand(holder, row, Vector3.ZERO)
 		for node: Node in holder.find_children("*", "Node3D", true, false):
 			if node is MapRoof:
 				(node as MapRoof).set_faded(faded)
@@ -1793,7 +1853,7 @@ static func _place_props(icon: PortalIcon, src: Dictionary) -> void:
 			TypedRead.num(row, "tall"), 0.0, false, "Prop", shift, false)
 
 
-static func _await_parts(holder: Node3D, waits: PackedStringArray) -> void:
+static func await_parts(holder: Node3D, waits: PackedStringArray) -> void:
 	var held := MeshInstance3D.new()
 	held.mesh = ArrayMesh.new()
 	ModelMeshes.mark(held.mesh, waits)
@@ -1842,15 +1902,14 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		if sunk > 0.0:
 			plinth.set_meta(PLAN_FOOT_META, sunk)
 			icon.set_meta(PLAN_FOOT_META, sunk)
-	if not panes.poses.is_empty():
-		icon.add_child(panes.node())
+	icon.add_glass(panes, Transform3D.IDENTITY)
 	icon.glows.append_array(ChimneySmoke.of_plan(icon, src, Transform3D.IDENTITY, icon.hearth(), space_id))
 	_place_props(icon, src)
-	if walled or src.get("lamp", true) == false or TypedRead.flag(TypedRead.dict(src, "look"), "blind"):
+	if walled or src.get("lamp", true) == false:
 		icon.set_meta(NO_LAMP_META, true)
 	if src.has("door_foot"):
 		icon.set_meta(DOOR_SIDE_META, TypedRead.text(src, "door_side"))
 		icon.set_meta(DOOR_FOOT_META, _as_vec3(src.get("door_foot")))
 	if not body.waits.is_empty():
-		_await_parts(icon, body.waits)
+		await_parts(icon, body.waits)
 	return true

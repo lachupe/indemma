@@ -620,6 +620,7 @@
    ],
    "said": "Exaggerating this, the hewn passage within the fissure crosses from the northern side of the fissure to the south by means a slightly arched bridge.",
    "today": "bridge:stone@north",
+   "under": "chasm",
    "note": "a hewn passage crossing a fissure by a slightly arched bridge",
    "model": "br1219_stone_arch",
    "model_origin": "the room's words: a stone bridge on an arch (FEAT.124; bridge batch 2026-12-19)"
@@ -1001,6 +1002,7 @@
    ],
    "said": "This old bridge looks as if it had seen better days and doesn't look as if it could now support much weight.",
    "today": "bridge:rope@east",
+   "under": "chasm",
    "note": "old frayed ropes across a chasm underground"
   },
   "mume:12417593": {

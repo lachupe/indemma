@@ -17,10 +17,12 @@ The ground they stand on is in [ground-and-ways.md](ground-and-ways.md).
 | `src/shared/map/map_overlay.gd` | `room_props()`, `room_items()`, `collect_items()`, `stale_edits()`: the layers merged into items |
 | `src/runtime/rooms/room_seeding.gd` | `RoomSeeding.seeded_items()`: the region's accents, drawn from the terrain's generator |
 | `src/runtime/rooms/people_floor.gd` | `PeopleFloor`: the floor the room's people stand on, from the bake's record |
-| `src/runtime/rooms/map_props.gd` | `MapProps.build()`: slots, footprints and building each prop in the room |
+| `src/runtime/rooms/prop_laying.gd` | `PropLaying`: a room's furniture laid in steps, each item in its slot (`MapProps.build()` runs them all at once) |
+| `src/runtime/rooms/map_props.gd` | `MapProps`: footprints and building each prop's own nodes |
 | `src/runtime/bodies/object_view.gd` | `RoomObjectView`: the procedural shapes no pack supplies (well, hearth, bed, bridge decks, mine cart ...) |
 | `src/runtime/ground/placement.gd` | `Placement.place(node, spot, footing)`: the one placement for everything on the land |
 | `src/runtime/rooms/prop_arrangement.gd` | `PropArrangement`: how many of a thing the words say, and how they stand (columns) |
+| `src/runtime/rooms/prop_filling.gd` | `PropFilling`: several tables or benches said to fill the room or hall stand in even rows over its floor, whatever its text says of the walls |
 | `src/runtime/rooms/prop_detail.gd` | `PropDetail`: which pieces cast no shadow and fade with distance |
 | `src/runtime/world/model_footing.gd` | `ModelFooting`: the footing of every portal model |
 | `src/runtime/world/room_occupants.gd` (+ `_floor`, `_crowd`, `_fight`, `_party`, `_bodies`, `_departure`, `_hints`) | `RoomOccupants`: the room's people around the player |
@@ -95,7 +97,7 @@ keeps the region's default.
 
 ## Where a prop stands
 
-`MapProps.build()` places each item by its kind's `place`:
+`PropLaying` places each item by its kind's `place`:
 
 | Place | Where |
 |---|---|

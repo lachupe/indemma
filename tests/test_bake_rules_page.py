@@ -43,7 +43,7 @@ FILE_FORMATS = {
     ("bake/tiles/pack.py", "ROOMS_VERSION"): "the tile packs",
 }
 RAISED = re.compile(r"version|epoch|revision|generation", re.I)
-OWN_PROCESSES = {"bake/planes/planes_faces_stage.py", "bake/shared/piece_runner.py"}
+OWN_PROCESSES = {"bake/planes/planes_faces_stage.py", "bake/shared/beside.py", "bake/shared/piece_runner.py"}
 STARTS = ("Process", "fork", "forkpty", "Pool", "ThreadPool", "ProcessPoolExecutor", "ThreadPoolExecutor", "Thread")
 MAKING = "bake/shared/surface_resume.py"
 RUNNER = "bake/step_folders.py"

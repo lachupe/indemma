@@ -18,7 +18,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from bake.shared import grid, map_seed
-from tools.house_lab import havens_beacons, havens_halls, small_ground, small_ruts, small_ways
+from tools.house_lab import havens_beacons, havens_halls, small_ground, small_ruts, small_ways, street_row_small, street_rows
 
 ROOT = Path(__file__).resolve().parents[2]
 CELL = grid.CELL_UNITS
@@ -134,10 +134,11 @@ def input_fingerprint(half: str) -> str:
     for rel in (
         "data/house_kit/elven_roofs.json",
         "data/house_kit/elven_looks.json",
+        "data/house_kit/street_rows.json",
     ):
         h.update(rel.encode("utf-8"))
         h.update((ROOT / rel).read_bytes())
-    for source in (Path(__file__), Path(havens_halls.__file__), Path(small_ways.__file__), Path(small_ground.__file__)):
+    for source in (Path(__file__), Path(havens_halls.__file__), Path(small_ways.__file__), Path(small_ground.__file__), Path(street_rows.__file__), Path(street_row_small.__file__)):
         h.update(source.read_bytes().replace(b"\r\n", b"\n"))
     h.update(small_ruts.fingerprint_parts())
     h.update(json.dumps(lighthouse_spec(half), sort_keys=True).encode())
@@ -442,6 +443,7 @@ def load_havens_data(world_dir: Path, half: str) -> dict:
         "spec": spec,
         "gate_side": spec["gate_side"],
         "buildings": buildings,
+        "street_rows": street_row_small.rows_in(within),
         "lighthouse": lighthouse,
         "quays": quays,
         "grounds": grounds,
@@ -461,6 +463,8 @@ def load_havens_data(world_dir: Path, half: str) -> dict:
             head = b["wall_head"].get("colour")
             b["ground"], b["foot"] = spec["quay_top"] if raised else STREET_TOP, spec["sea_bed"]
             b["wall_colour"] = srgb_hex(head) if head else WALL_WHITE
+    for row in data["street_rows"]:
+        row["ground"], row["foot"] = ground_at(data, keys[row["street"]]), spec["sea_bed"]
     return data
 
 
@@ -1330,8 +1334,11 @@ def add_buildings(builder: MeshBuilder, data: dict, lod: int) -> None:
             havens_halls.add_hall(builder, place, lod)
         if place.hall["glazing"]:
             add_glazing(builder, place.hall, place, data, lod)
+    rows = [havens_halls.HallPlace(row, [], data) for row in data["street_rows"]]
+    for place in rows if lod < 2 else ():
+        street_row_small.add_row(builder, place, lod)
     if lod == 2:
-        for house in havens_halls.far_houses(places, FAR_HOUSES):
+        for house in havens_halls.far_houses(places, FAR_HOUSES, [shape for place in rows for shape in street_row_small.far_shapes(place)]):
             havens_halls.add_far_house(builder, house)
 
 

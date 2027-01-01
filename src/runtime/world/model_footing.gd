@@ -18,6 +18,7 @@ const SETTLED: Array[String] = ["town", "village"]
 const DRAPED_MARKERS: Array[String] = ["path"]
 ## The least air under a model on a room's floor (a rim, a mouth against a side) that gets a foot.
 const FOOT_LEAST: float = 0.5
+const TAKEN_WITHIN: float = 0.5
 ## The farthest a model is moved to get off water.
 const MOVE_LIMIT: float = 8.0
 ## The widest model that is moved off water.
@@ -329,6 +330,12 @@ static func may_drop(root: LocalSpaceRoot) -> bool:
 		return false
 	return root.icon.kind in SET_INTO or not str(record.get("stairwell_model", "")).is_empty()
 
+static func may_settle(root: LocalSpaceRoot, origin: Vector3i) -> bool:
+	if may_drop(root):
+		return true
+	return root.icon.kind in SETTLED and bool(root.record.get("inside", false)) and str(root.record.get("stands", "")) != "room" \
+		and LocalSpaceRoot.vertical_of(root.entry).is_empty() and is_nan(miniature_floor(root, origin))
+
 ## How many of the 5 x 5 points under `box` (the icon's frame, as it stands under `to_window`) lie on water: the classes' water
 ## share (b) over half. The baked classes carry the rivers and lakes, the hand's river courses included.
 static func wet_points(layout: MapLayout, box: AABB, to_window: Transform3D, origin: Vector3i) -> int:
@@ -353,6 +360,43 @@ static func wet_at(layout: MapLayout, at: Vector3, origin: Vector3i) -> bool:
 	if uv.x < 0.0 or uv.y < 0.0 or uv.x >= 1.0 or uv.y >= 1.0:
 		return false
 	return LandClasses.is_water(image.get_pixel(int(uv.x * image.get_width()), int(uv.y * image.get_height())))
+
+static func taken_round(root: LocalSpaceRoot, origin: Vector3i) -> Callable:
+	var layout: MapLayout = root.catalogue.layout
+	var outside: String = root.outside_room()
+	if not may_drop(root) or outside.is_empty() or layout.frame_of(outside) != MapLayout.WORLD:
+		return Callable()
+	var own := PackedStringArray([outside])
+	for way: Dictionary in layout.portals_of(root.space):
+		own.append(str(way["room"]))
+	var level: int = layout.cell_of(outside).z
+	var placed: Transform3D = root.transform
+	return func(nodes: PackedVector3Array) -> PackedByteArray: return ModelFooting.taken_among(layout, placed, nodes, origin, level, own)
+
+static func taken_among(layout: MapLayout, placed: Transform3D, nodes: PackedVector3Array, origin: Vector3i, level: int,
+		own: PackedStringArray) -> PackedByteArray:
+	var spots := PackedVector2Array()
+	spots.resize(nodes.size())
+	var over := Rect2()
+	for index: int in range(nodes.size()):
+		var at: Vector3 = placed * nodes[index]
+		spots[index] = Vector2(at.x, -at.z) / Grid.SIZE + Vector2(origin.x, origin.y)
+		over = over.expand(spots[index]) if index > 0 else Rect2(spots[index], Vector2.ZERO)
+	var others: Array[Rect2] = []
+	for column: int in range(roundi(over.position.x) - 1, roundi(over.end.x) + 2):
+		for row: int in range(roundi(over.position.y) - 1, roundi(over.end.y) + 2):
+			for id: Variant in layout.rooms_at(MapLayout.WORLD, Vector3i(column, row, level)):
+				var rect: Rect2 = layout.rect_of(str(id)).grow(-TAKEN_WITHIN / Grid.SIZE)
+				if not str(id) in own and rect.intersects(over, true):
+					others.append(rect)
+	var taken := PackedByteArray()
+	taken.resize(nodes.size())
+	for index: int in range(nodes.size()):
+		var held: bool = wet_at(layout, placed * nodes[index], origin)
+		for rect: Rect2 in others:
+			held = held or rect.has_point(spots[index])
+		taken[index] = 1 if held else 0
+	return taken
 
 ## Moves the model off water (the user, 2026-10-17: 8278's portal stood on the new river and hid it): to the nearest spot
 ## within MOVE_LIMIT, in ways_off(), where none of its points is wet. Returns the distance moved, 0 where it stood dry
@@ -766,7 +810,7 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 	# A free marker (DRAPED_MARKERS) is laid on the land the same way, piece by piece: its signpost and its stone stand up to a cell apart,
 	# and one LEVEL seat of that wide box hung a crag foot under the whole of it (FIX.531: 110774 N, 11950 N, a dark slab along the side).
 	var settled: bool = not stood and not cut and not grounded and (icon.kind in SETTLED or said == "draped" or icon.kind in DRAPED_MARKERS) \
-		and (may_drop(root) or icon.kind in DRAPED_MARKERS) and footing == Placement.Footing.LEVEL and where.ground.is_valid()
+		and (may_settle(root, origin) or icon.kind in DRAPED_MARKERS) and footing == Placement.Footing.LEVEL and where.ground.is_valid()
 	var middle: float = NAN
 	if cut:
 		var tall: float = (icon.basis * Vector3(0.0, box.size.y, 0.0)).y
@@ -832,7 +876,13 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 		meta["floor"] = on_floor
 		icon.set_meta(Placement.META, meta)
 	if settled:
-		Placement.drape(icon, icon.pieces, where.ground, middle)
+		var taken: Callable = taken_round(root, origin) if icon.kind in SETTLED else Callable()
+		icon.set_meta(SettlementHouses.PLACE, "%s at room %s" % [root.space, root.entry.get("room", "")])
+		var lay := DrapeJob.new(icon, icon.pieces, where.ground, middle, icon.kind not in DRAPED_MARKERS, icon.kind == "town", taken)
+		if icon.kind in SETTLED and DrapeJob.runs_later():
+			root.lay_later(lay)
+		else:
+			lay.now()
 	var foot: float = float(placed["foot"])
 	# A front the bake stood raises no foot: the bake owns the land under it (a hole is the bake's to fill, not a grey crag of the game's).
 	# A way-in model, seated or not, raises none either (`entrance`: its base is already at the lowest land, Placement no_foot).

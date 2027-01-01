@@ -413,6 +413,13 @@ func shell_at(at: Vector2) -> bool:
 		return true
 	return shell_points[j * shell_wide + i] == 1
 
+func rock_stands(at: Vector2) -> bool:
+	if not has_shell_plane:
+		return false
+	var i: int = floori((at.x - shell_x) / shell_step)
+	var j: int = floori((at.y - shell_z) / shell_step)
+	return i >= 0 and j >= 0 and i < shell_wide and j < shell_deep and shell_points[j * shell_wide + i] == 1
+
 ## Whether a point stands inside a hole cut out.
 func covered(at: Vector2) -> bool:
 	for index: int in nearest.get(Vector2i(floori(at.x / InstanceSurround.TILE), floori(at.y / InstanceSurround.TILE)), PackedInt32Array()):

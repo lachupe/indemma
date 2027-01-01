@@ -11,7 +11,7 @@ from bake.layout_py import rect_index as rx
 from bake.layout_py import town_hill
 from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Vector2, Vector3i, native
 from bake.room_rules.room_facts import death_kind
-from bake.shared import exit_rule, keys, vocab
+from bake.shared import code_ran, exit_rule, keys, vocab
 from bake.shared import vec32 as v32
 from bake.shared import grid
 
@@ -153,7 +153,6 @@ BESIDE_GAP = 0.02
 BESIDE_OVERLAP = 0.25
 RECT_EPSILON = 0.001
 NOBODY = ()
-WATER_TERRAIN = None
 BUILT_OR_DUG = vocab.terrain("built_or_dug")
 
 
@@ -465,12 +464,13 @@ def terrain_of(layout, id):
     return str(fields["terrain"][0]) if "terrain" in fields else "FIELD"
 
 
+@code_ran.memo()
+def water_terrains():
+    return vocab.terrain("water")
+
+
 def water(layout, id):
-    from bake.shared import vocab
-    global WATER_TERRAIN
-    if WATER_TERRAIN is None:
-        WATER_TERRAIN = vocab.terrain("water")
-    return terrain_of(layout, id) in WATER_TERRAIN
+    return terrain_of(layout, id) in water_terrains()
 
 
 def room_name(layout, id):

@@ -7,6 +7,7 @@ const PROP_STAGES: Array[StringName] = [
 ]
 const AHEAD_ORDER: float = 1.0e9
 const PIECE_WARN_USEC: int = 4000
+const LAYING_USEC: int = 2000
 
 class Piecework:
 	extends RefCounted
@@ -299,8 +300,19 @@ func _poll_faces() -> void:
 func follow_wanted(wanted: Dictionary[String, bool]) -> void:
 	for id: String in _building.keys():
 		if not wanted.has(id):
-			cancel(_building[id])
-			_building.erase(id)
+			_stop(id)
+
+func restart(id: String) -> void:
+	if _building.has(id):
+		_stop(id)
+	for job: Piecework in _ahead:
+		if job.id == id and job.view != null:
+			cancel(job)
+			job.view = null
+
+func _stop(id: String) -> void:
+	cancel(_building[id])
+	_building.erase(id)
 
 func cancel(job: Piecework) -> void:
 	if job.view != null and is_instance_valid(job.view):
@@ -460,7 +472,7 @@ func _props_view(window_only: bool) -> MapRoomView:
 		if ring < best_ring:
 			best_ring = ring
 			best = view
-	if best != null and window_only and window.views.get(best.id) != best:
+	if best != null and window_only and window.views.get(best.id) != best and not resting_pool.replaces(best):
 		return null
 	return best
 
@@ -471,8 +483,10 @@ func _props_of(view: MapRoomView) -> void:
 	if PROP_STAGES[piece] == &"room.gems" and not _gems_ready(view):
 		_note_piece(view.id, RoomRung.PROPS, started)
 		return
-	window.props_piece(view, PROP_STAGES[piece])
+	var more: bool = window.props_piece(view, PROP_STAGES[piece], started + LAYING_USEC)
 	_note_piece(view.id, RoomRung.PROPS, started)
+	if more:
+		return
 	if piece + 1 >= PROP_STAGES.size():
 		window.set_rung(view, RoomRung.PROPS)
 		_props.erase(key)

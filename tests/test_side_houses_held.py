@@ -74,11 +74,12 @@ class Read(unittest.TestCase):
         self.assertTrue(held)
         self.assertLessEqual(set(held), set(sh.hand_sides(os.path.join(root, "data", "overlays"))))
 
-    def test_block_e_waits_for_its_house_and_keeps_its_wall(self):
+    def test_block_e_holds_the_sides_its_house_fills_and_keeps_its_other_walls(self):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         held = sh.held_sides(os.path.join(root, "data", "overlays"))
-        waiting = [("11511", "east"), ("11518", "east"), ("11512", "west"), ("11517", "west"), ("11520", "south")]
+        waiting = [("11511", "east"), ("11518", "east"), ("11512", "west")]
         self.assertFalse([side for side in waiting if side in held])
+        self.assertLessEqual({("11507", "north"), ("11517", "west"), ("11520", "south")}, set(held))
 
 
 class Lay(unittest.TestCase):

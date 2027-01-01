@@ -916,6 +916,13 @@ func check_hatch_rebuilt() -> String:
 	check(not app.window.views.has("32"), "The room above the hatch is not built from the storey below")
 	app.link.feed([["Room.Info", {"id": 530, "name": "Room 30", "exits": {"u": {"id": 532, "name": "trapdoor"}}}]])
 	check(door_open(app.window.views["30"], "up"), "The hatch opens from below")
+	var below: MapRoomView = app.window.views["30"]
+	app.window.renew_rooms(["30"] as Array[String])
+	app.window.settle_now()
+	await process_frame
+	await process_frame
+	check(app.window.views["30"] != below and door_open(app.window.views["30"], "up")
+		and is_equal_approx(leaf_angle(app.window.views["30"], "up"), RoomExits.HATCH_SWING), "and still stands open when the room is renewed")
 	app.window.create_room("32")
 	await process_frame
 	await process_frame

@@ -1,0 +1,353 @@
+{
+ "name": "mapedit-20261231-tharbad-sewers",
+ "who": "High Worker for the user, 2026-12-31: \"Ow, seems like all f this needs fixing\", on the review of the sewers' walls",
+ "rooms": [
+  {
+   "room": "map:11641",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky.",
+   "fields": {
+    "sky": "underground",
+    "note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work."
+   }
+  },
+  {
+   "room": "map:11642",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky.",
+   "fields": {
+    "sky": "underground",
+    "note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work."
+   }
+  },
+  {
+   "room": "map:11643",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky.",
+   "fields": {
+    "sky": "underground",
+    "note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work."
+   }
+  },
+  {
+   "room": "map:11644",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky.",
+   "fields": {
+    "sky": "underground",
+    "note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work."
+   }
+  },
+  {
+   "room": "map:11645",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky.",
+   "fields": {
+    "sky": "underground",
+    "note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work."
+   }
+  },
+  {
+   "room": "map:11646",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky.",
+   "fields": {
+    "boundaries": {
+     "south": "none"
+    },
+    "sky": "underground",
+    "note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work. South the way to the Greyflood 11596 is an open mouth in the rock, no gate in a house wall. Undo: drop boundaries."
+   }
+  },
+  {
+   "room": "map:11647",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky.",
+   "fields": {
+    "sky": "underground",
+    "note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work."
+   }
+  },
+  {
+   "room": "map:11648",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky.",
+   "fields": {
+    "sky": "underground",
+    "note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work."
+   }
+  },
+  {
+   "room": "map:11649",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky.",
+   "fields": {
+    "sky": "underground",
+    "note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work."
+   }
+  },
+  {
+   "room": "map:11650",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky.",
+   "fields": {
+    "sky": "underground",
+    "note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work."
+   }
+  },
+  {
+   "room": "map:11651",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky.",
+   "fields": {
+    "sky": "underground",
+    "note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work."
+   }
+  },
+  {
+   "room": "map:11652",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky.",
+   "fields": {
+    "sky": "underground",
+    "note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work."
+   }
+  },
+  {
+   "room": "map:11618",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad 11618, 2026-12-31): 'Its smooth, curved walls are almost covered by a thick coating of green-grey mould'. The room's own kit, as 11617's: by side the walls stayed the bare rock of its group. Undo: drop wall_kit.",
+   "fields": {
+    "wall_kit": "finish_mould",
+    "note": "MAPEDIT.1836 (Tharbad 11618, 2026-12-31): 'Its smooth, curved walls are almost covered by a thick coating of green-grey mould'. The room's own kit, as 11617's: by side the walls stayed the bare rock of its group. Undo: drop wall_kit."
+   },
+   "drop": {
+    "wall_kits_by_side": {
+     "north": "finish_mould",
+     "east": "finish_mould",
+     "south": "finish_mould",
+     "west": "finish_mould"
+    }
+   }
+  },
+  {
+   "room": "map:11621",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad 11621, 2026-12-31): the same long, low-roofed tunnel as 11617 and 11618, whose words say 'slimy mould grows everywhere'. Undo: drop wall_kit.",
+   "fields": {
+    "wall_kit": "finish_mould",
+    "note": "MAPEDIT.1836 (Tharbad 11621, 2026-12-31): the same long, low-roofed tunnel as 11617 and 11618, whose words say 'slimy mould grows everywhere'. Undo: drop wall_kit."
+   }
+  },
+  {
+   "room": "map:11677",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1837 (the Tube under Tharbad 11677, 2026-12-31): 'The walls of the tube are all rusted'. A round bore of rusted metal the cave shell hollows (data/cave_shell_pilot.json `tunnels`, \"the Tube\"), no walls of a square room. Undo: wall_kit finish_rust_tube again and drop the room from the tunnel.",
+   "fields": {
+    "note": "MAPEDIT.1837 (the Tube under Tharbad 11677, 2026-12-31): 'The walls of the tube are all rusted'. A round bore of rusted metal the cave shell hollows (data/cave_shell_pilot.json `tunnels`, \"the Tube\"), no walls of a square room. Undo: wall_kit finish_rust_tube again and drop the room from the tunnel."
+   },
+   "drop": {
+    "wall_kit": "finish_rust_tube"
+   }
+  },
+  {
+   "room": "map:11678",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1837 (the Tube under Tharbad 11678, 2026-12-31): 'the sludge at your feet ... winds its way down'. A round bore of rusted metal the cave shell hollows (data/cave_shell_pilot.json `tunnels`, \"the Tube\"), no walls of a square room. Undo: wall_kit finish_rust_tube again and drop the room from the tunnel.",
+   "fields": {
+    "note": "MAPEDIT.1837 (the Tube under Tharbad 11678, 2026-12-31): 'the sludge at your feet ... winds its way down'. A round bore of rusted metal the cave shell hollows (data/cave_shell_pilot.json `tunnels`, \"the Tube\"), no walls of a square room. Undo: wall_kit finish_rust_tube again and drop the room from the tunnel."
+   },
+   "drop": {
+    "wall_kit": "finish_rust_tube"
+   }
+  },
+  {
+   "room": "map:11679",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1837 (the Tube under Tharbad 11679, 2026-12-31): 'a large, cylindrical tube ... almost perfectly smooth and made of some metal that has rusted away long ago'. A round bore of rusted metal the cave shell hollows (data/cave_shell_pilot.json `tunnels`, \"the Tube\"), no walls of a square room. Undo: wall_kit finish_rust_tube again and drop the room from the tunnel.",
+   "fields": {
+    "note": "MAPEDIT.1837 (the Tube under Tharbad 11679, 2026-12-31): 'a large, cylindrical tube ... almost perfectly smooth and made of some metal that has rusted away long ago'. A round bore of rusted metal the cave shell hollows (data/cave_shell_pilot.json `tunnels`, \"the Tube\"), no walls of a square room. Undo: wall_kit finish_rust_tube again and drop the room from the tunnel."
+   },
+   "drop": {
+    "wall_kit": "finish_rust_tube"
+   }
+  },
+  {
+   "room": "map:11680",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1837 (the Tube under Tharbad 11680, 2026-12-31): 'This part of the tube has been destroyed by an earthquake or a cave-in'. A round bore of rusted metal the cave shell hollows (data/cave_shell_pilot.json `tunnels`, \"the Tube\"), no walls of a square room. Undo: wall_kit finish_rust_tube again and drop the room from the tunnel.",
+   "fields": {
+    "note": "MAPEDIT.1837 (the Tube under Tharbad 11680, 2026-12-31): 'This part of the tube has been destroyed by an earthquake or a cave-in'. A round bore of rusted metal the cave shell hollows (data/cave_shell_pilot.json `tunnels`, \"the Tube\"), no walls of a square room. Undo: wall_kit finish_rust_tube again and drop the room from the tunnel."
+   },
+   "drop": {
+    "wall_kit": "finish_rust_tube"
+   }
+  },
+  {
+   "room": "map:11698",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1837 (the Tube under Tharbad 11698, 2026-12-31): 'about six feet in diameter ... The dark side of this cylinder loom up as the tube bends south and west here'. A round bore of rusted metal the cave shell hollows (data/cave_shell_pilot.json `tunnels`, \"the Tube\"), no walls of a square room. Undo: wall_kit finish_rust_tube again and drop the room from the tunnel.",
+   "fields": {
+    "note": "MAPEDIT.1837 (the Tube under Tharbad 11698, 2026-12-31): 'about six feet in diameter ... The dark side of this cylinder loom up as the tube bends south and west here'. A round bore of rusted metal the cave shell hollows (data/cave_shell_pilot.json `tunnels`, \"the Tube\"), no walls of a square room. Undo: wall_kit finish_rust_tube again and drop the room from the tunnel.",
+    "boundaries": {
+     "south": "none"
+    }
+   },
+   "drop": {
+    "wall_kit": "finish_rust_tube"
+   }
+  },
+  {
+   "room": "map:11699",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1837 (the Tube under Tharbad 11699, 2026-12-31): 'You are at the end of the tube'. A round bore of rusted metal the cave shell hollows (data/cave_shell_pilot.json `tunnels`, \"the Tube\"), no walls of a square room. Undo: wall_kit finish_rust_tube again and drop the room from the tunnel.",
+   "fields": {
+    "note": "MAPEDIT.1837 (the Tube under Tharbad 11699, 2026-12-31): 'You are at the end of the tube'. A round bore of rusted metal the cave shell hollows (data/cave_shell_pilot.json `tunnels`, \"the Tube\"), no walls of a square room. Undo: wall_kit finish_rust_tube again and drop the room from the tunnel.",
+    "boundaries": {
+     "north": "none"
+    }
+   },
+   "drop": {
+    "wall_kit": "finish_rust_tube",
+    "wall_kits_by_side": {
+     "south": "finish_old_brick"
+    }
+   }
+  },
+  {
+   "room": "map:11654",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad 11654, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('This passage is well lit'). Undo: drop materials.",
+   "fields": {
+    "materials": {
+     "evidence": "MAPEDIT.1836 (Tharbad 11654, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('This passage is well lit'). Undo: drop materials.",
+     "family": "worked",
+     "how": {
+      "roof": "building"
+     },
+     "roof": "stone"
+    },
+    "wall_kit": "fornost_blind",
+    "note": "MAPEDIT.1836 (Tharbad 11654, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit."
+   }
+  },
+  {
+   "room": "map:11655",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad 11655, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('The passage widens a bit here'). Undo: drop materials.",
+   "fields": {
+    "materials": {
+     "evidence": "MAPEDIT.1836 (Tharbad 11655, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('The passage widens a bit here'). Undo: drop materials.",
+     "family": "worked",
+     "how": {
+      "roof": "building"
+     },
+     "roof": "stone"
+    },
+    "wall_kit": "fornost_blind",
+    "note": "MAPEDIT.1836 (Tharbad 11655, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit."
+   }
+  },
+  {
+   "room": "map:11656",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad 11656, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('All around you lies death and decay'). Undo: drop materials.",
+   "fields": {
+    "materials": {
+     "evidence": "MAPEDIT.1836 (Tharbad 11656, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('All around you lies death and decay'). Undo: drop materials.",
+     "family": "worked",
+     "how": {
+      "roof": "building"
+     },
+     "roof": "stone"
+    },
+    "wall_kit": "fornost_blind",
+    "note": "MAPEDIT.1836 (Tharbad 11656, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit."
+   }
+  },
+  {
+   "room": "map:11657",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad 11657, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('This room has been well furnished by its owners'). Undo: drop materials.",
+   "fields": {
+    "materials": {
+     "evidence": "MAPEDIT.1836 (Tharbad 11657, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('This room has been well furnished by its owners'). Undo: drop materials.",
+     "family": "worked",
+     "how": {
+      "roof": "building"
+     },
+     "roof": "stone"
+    },
+    "wall_kit": "fornost_blind",
+    "note": "MAPEDIT.1836 (Tharbad 11657, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit."
+   }
+  },
+  {
+   "room": "map:11662",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad 11662, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('This is a small room with a large table in the centre of it'). Undo: drop materials.",
+   "fields": {
+    "materials": {
+     "evidence": "MAPEDIT.1836 (Tharbad 11662, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('This is a small room with a large table in the centre of it'). Undo: drop materials.",
+     "family": "worked",
+     "how": {
+      "roof": "building"
+     },
+     "roof": "stone"
+    },
+    "wall_kit": "fornost_blind",
+    "note": "MAPEDIT.1836 (Tharbad 11662, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit."
+   }
+  },
+  {
+   "room": "map:11665",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad 11665, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('This room is quite lavishly furnished'). Undo: drop materials.",
+   "fields": {
+    "materials": {
+     "evidence": "MAPEDIT.1836 (Tharbad 11665, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('This room is quite lavishly furnished'). Undo: drop materials.",
+     "family": "worked",
+     "how": {
+      "roof": "building"
+     },
+     "roof": "stone"
+    },
+    "wall_kit": "fornost_blind",
+    "note": "MAPEDIT.1836 (Tharbad 11665, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit."
+   }
+  },
+  {
+   "room": "map:11721",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad 11721, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('Big blocks of rock are blocking your way further west'). Undo: drop materials.",
+   "fields": {
+    "materials": {
+     "evidence": "MAPEDIT.1836 (Tharbad 11721, 2026-12-31): a roof of stone, as the walls under the city; no word names timber ('Big blocks of rock are blocking your way further west'). Undo: drop materials.",
+     "family": "worked",
+     "how": {
+      "roof": "building"
+     },
+     "roof": "stone"
+    }
+   }
+  },
+  {
+   "room": "map:11653",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad 11653, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+   "fields": {
+    "wall_kit": "fornost_blind",
+    "note": "MAPEDIT.1836 (Tharbad 11653, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit."
+   }
+  },
+  {
+   "room": "map:11666",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.1836 (Tharbad 11666, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit.",
+   "fields": {
+    "wall_kit": "fornost_blind",
+    "note": "MAPEDIT.1836 (Tharbad 11666, 2026-12-31). Walls: the grey stone they had, stated, since the roof joins these rooms to the brick sewers as one building; no word here names brick. Undo: drop wall_kit."
+   }
+  }
+ ]
+}

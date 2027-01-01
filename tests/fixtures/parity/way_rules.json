@@ -1408,6 +1408,63 @@
    },
    "under": "river",
    "water": true
+  },
+  {
+   "aside": 0.0,
+   "deck": "5549",
+   "height": {
+    "args": [
+     7.0,
+     12.0,
+     0.0,
+     0.8
+    ],
+    "kind": "ramp_x"
+   },
+   "held": true,
+   "ladder": {
+    "head": [
+     9.600000381469727,
+     4.0,
+     -10.197484970092773
+    ],
+    "foot": [
+     9.600000381469727,
+     0.4720001220703125,
+     -10.197484970092773
+    ],
+    "pier": false,
+    "out": [
+     -0.0,
+     0.0,
+     -1.0
+    ],
+    "deck": "5549"
+   },
+   "level": 0.5,
+   "name": "ladder beside a turned bridge model, at its outer face",
+   "rects": {
+    "5549": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "river": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "side": 0,
+   "spans": true,
+   "stand": {
+    "5549": 4.0,
+    "river": 0.0
+   },
+   "under": "river",
+   "water": true
   }
  ],
  "lean": [
@@ -3781,5 +3838,10 @@
     "piece": "deck"
    }
   }
+ ],
+ "climbs": [
+  {"name": "a climb beside a side passage, within the lifted ground", "way": {"a": [0.0, 0.0, 0.0], "b": [0.0, 6.0, -8.0]}, "box": [3.15, 0.0, 2.0, 8.0], "floor": 0.0, "radius": 2.6, "through": true},
+  {"name": "a climb beside a side passage, just past the lifted ground", "way": {"a": [0.0, 0.0, 0.0], "b": [0.0, 6.0, -8.0]}, "box": [3.25, 0.0, 2.0, 8.0], "floor": 0.0, "radius": 2.6, "through": false},
+  {"name": "the same climb beside a tight passage, past its narrower lifted ground", "way": {"a": [0.0, 0.0, 0.0], "b": [0.0, 6.0, -8.0]}, "box": [3.15, 0.0, 2.0, 8.0], "floor": 0.0, "radius": 2.3, "through": false}
  ]
 }

@@ -398,6 +398,11 @@ func check_house_wall() -> void:
 	var hole := Vector2(-2.2 - PropWallArt.WINDOW_TRIM, -1.0 + PropWallArt.WINDOW_TRIM)
 	check(spans_of(runs) == [Vector2(-7.5, snappedf(hole.x, 0.01)), Vector2(snappedf(hole.y, 0.01), 7.5)], "Art keeps off a house's own window and its trim: %s" % [spans_of(runs)])
 	check(runs.all(func(run: Dictionary) -> bool: return is_equal_approx(float(run["face"]), 8.0 - HouseKitCrown.PROUD)), "Art in a house hangs on the lining")
+	var small := finish.merged({"plan": {"whole": true, "small": true, "inside": [3.0, 4.0, 4.5, 5.0]}})
+	for side: int in range(4):
+		var face := BuildingIndex.reach_of([3.0, 4.0, 4.5, 5.0], RectIndex.side_normal(side))
+		var parts := PropWallArt.house_parts(small, side, true, Vector2(1.0, 1.5))
+		check(parts.all(func(part: Dictionary) -> bool: return is_equal_approx(float(part["face"]) * 1.5, face)), "Art uses the small house lining on each side")
 	finish["framing"] = ["brace", "mid_rail", "stud"]
 	check(PropWallArt.free_runs(PropWallArt.overlaid(spans, PropWallArt.house_parts(finish, 1, true, Vector2.ONE)), Vector2(-7.5, 7.5)).is_empty(),
 		"No art hangs across the beams of a framed outer wall")
@@ -482,6 +487,8 @@ func check_every_room(catalogue: MapCatalogue, overlay: MapOverlay, keys: Dictio
 		var faults: PackedStringArray = CheckPlaces.report(view, PropWallArt.wall_art(key), overlay.room_items(catalogue, id, false))
 		check(Array(faults).filter(func(fault: String) -> bool: return fault.begins_with("window") or fault.begins_with("off")).is_empty(),
 			"%s (%s) hangs its wall art on its wall, never over a way, a door or a window: %s" % [id, name_of(catalogue, id), ", ".join(faults)])
+		if WholeHouse.is_small(catalogue, id):
+			check(not "missing" in faults and not "nowall" in faults, "%s has its art inside the small house" % id)
 		var laid: Array[Dictionary] = []
 		var few_counts: Dictionary = {}
 		var props: Node = view.get_node_or_null("Props")

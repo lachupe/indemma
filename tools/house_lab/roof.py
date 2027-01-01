@@ -27,10 +27,11 @@ class Range:
     high: int = 0
     free: bool = False
     ends: list = field(default_factory=lambda: ["free", "free"])
+    tall: Fraction = P.STOREY
 
     @property
     def top(self) -> float:
-        return (self.height - 1) * float(P.LEVEL) + float(P.STOREY)
+        return (self.height - 1) * float(P.LEVEL) + float(self.tall)
 
     def holds(self, u: Fraction, v: Fraction, closed: bool = False) -> bool:
         if closed:
@@ -165,6 +166,7 @@ class RoofBuilder:
         self.steps: list[dict] = []
         self.nominal = math.tan(math.radians(pitch))
         for r in self.ranges:
+            r.tall = fixture.tall
             if form == "flat" or (form == "mono" and r.kind == "gable"):
                 r.kind, r.high, r.free = "lean", r.high if r.kind == "lean" else high, True
         self.ends: dict[tuple[str, int], str] = {}
@@ -701,7 +703,7 @@ class RoofBuilder:
         return F.Plane((x, z), math.degrees(math.atan2(x2 - x, z2 - z)) % 360)
 
     def gable_window(self, r: Range, idx: int, hr: float) -> F.Gap | None:
-        if not (F.framed(self.b) and self.fixture.face.windows and r.kind == "gable" and self.end(r, idx) != "hip" and r.ends[idx] == "free"):
+        if not (self.fixture.gable_glass and F.framed(self.b) and self.fixture.face.windows and r.kind == "gable" and self.end(r, idx) != "hip" and r.ends[idx] == "free"):
             return None
         if self.flush("u", idx, r.u0 if idx == 0 else r.u1) or hr - r.top < 5.0:
             return None
@@ -715,7 +717,7 @@ class RoofBuilder:
         face = self.gable_face(outer, vr, inward)
         key = f"roof/{r.key}/gable-{'lo' if idx == 0 else 'hi'}"
         side = self.frame.name(("u", idx))
-        alone = bool(self.gable_step(r, idx)) or F.sill_top(self.b, r.top - float(P.STOREY), r.top) is None or any(word == side for word, _, _ in (*self.fixture.touch, *(self.fixture.party if r.height == 1 else ())))
+        alone = bool(self.gable_step(r, idx)) or F.sill_top(self.b, r.top - float(r.tall), r.top) is None or any(word == side for word, _, _ in (*self.fixture.touch, *(self.fixture.party if r.height == 1 else ())))
         members = F.gable(half, r.top, hr, r.top + knee if knee else hr, window, alone, self.fixture.face.pattern)
         F.lay(self.b, face, key, members, {"rule": "timber framing on the gable end", "range": r.key}, storey, "roof", "lid")
         if window is None:

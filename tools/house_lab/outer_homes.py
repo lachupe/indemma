@@ -19,6 +19,7 @@ from tools.house_lab import home_site, homes
 OUT_PATH = ROOT / "data" / "house_kit" / "outer" / "homes.json"
 
 OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
+    ("space:house-3079", "cottage", {"wall": "board", "porch": False, "chimney": "", "note": "old shanty-like home to the west of the road, plain boards and no porch are our choice, no fire is mentioned"}),
     ("space:house-11110", "farmhouse", {}),
     ("space:house-113698", "farmhouse", {}),
     ("space:house-113702", "farmhouse", {}),
@@ -56,6 +57,7 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
 )
 
 OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
+    ("space:house-99026", "cabin", {"porch": False, "chimney": "", "note": "a small house used to rest from field work, with ways to the south and east yards"}),
     ("space:a-farmer-s-hut", "hut", {}),
     ("space:house-13125", "cabin", {}),
     ("space:an-abandoned-mountain-cabin", "cabin", {}),
@@ -260,13 +262,12 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
             look = overridden(look, overrides, space, face["dir"])
             old = state != "kept"
             if face["dir"] in no_door:
-                look = replace(look, blind=True, porch=False)
+                look = replace(look, porch=False)
                 if not (look.doorways or look.extra_doors):
                     look = replace(look, wear=tuple(dict.fromkeys(look.wear + ("shut_windows",))))
                 if "shut_windows" in look.wear:
                     look = replace(look, dormer=False)
-                spaces[space] = open_home_plan(look, space, old, members, face["dir"])
-            elif operable:
+            if operable or face["dir"] in no_door:
                 spaces[space] = with_door_window(operable_home_plan(look, space, old, members, key, face, row), overrides.get("door_window"))
             else:
                 if row["leaf"]["kind"] != "none":
@@ -284,11 +285,19 @@ def main(argv: list[str] | None = None) -> None:
     ask = argparse.ArgumentParser(description="Builds the outer homes the two tables of this file list")
     ask.add_argument("places", nargs="*", metavar="space:NAME", help="places to build, every other stored plan stays as it is; none: build all of them")
     ask.add_argument("--world", type=Path, default=ROOT, metavar="CHECKOUT", help="the checkout whose data/world is read; without it this one")
+    ask.add_argument("--check", action="store_true", help="writes nothing and fails where a stored plan differs from the one built now")
     given = ask.parse_args(argv)
     only = frozenset(given.places)
     doc = build_outer_homes(given.world, only)
     if only:
         doc = with_stored(doc, json.loads(OUT_PATH.read_text(encoding="utf-8")))
+    if given.check:
+        spaces = json.loads(OUT_PATH.read_text(encoding="utf-8"))["spaces"]
+        made = json.loads(json.dumps(doc))["spaces"]
+        stale = sorted(space for space in spaces.keys() | made.keys() if spaces.get(space) != made.get(space))
+        if stale:
+            raise SystemExit(f"stale: {', '.join(stale)}")
+        return
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
     total_pieces = sum(len(v["placements"]) for v in doc["spaces"].values())

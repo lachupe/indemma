@@ -19,6 +19,7 @@ EXEMPT = {
     ("MumeCoreGodot", "version"): "returns a string literal",
     ("HeapTrim", "is_supported"): "returns a compile-time constant",
     ("HeapTrim", "trim"): "one C library call, which throws nothing",
+    ("WindowHide", "hide"): "calls of the system's C libraries, which throw nothing",
 }
 
 

@@ -6,6 +6,24 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-31 — Past a way out of a cave the real land shows, with its slopes and its water, instead of flat squares. Loose stones and other small things in caves no longer stick in the rock (FIX.2308, FIX.2071)
+
+## 2026-12-31 — The innkeeper of the Crown of Arnor in Fornost now shows what he looks like and wears.
+
+## 2026-12-31 — The game's window closes at once when you quit; the saving finishes in the background, and a new start waits for it.
+
+## 2026-12-31 — A cave drawn in place shows its open way in instead of solid rock.
+
+## 2026-12-31 — A cave drawn in place now shows its way in as an opening in the rock, also when it is entered from another cave.
+
+## 2026-12-31 — The planks of Bree's inner doors no longer flicker while the view moves.
+
+## 2026-12-31 — Plank doors no longer show flickering light slits between their boards.
+
+## 2026-12-31 — In Discovery mode the surroundings of a town or cave no longer vanish for seconds after each new room.
+
+## 2026-12-31 — The carved lines on Grey Havens walls no longer break up into dark dots from above.
+
 ## 2026-12-31 — Lórien made anew, real streams and pools in places, a new Tharbad, a larger Fornost, a leaning Wolf's Gate (MAPEDIT.1815, MAPEDIT.1816, MAPEDIT.1817, MAPEDIT.1818, MAPEDIT.1819, MAPEDIT.1820, MAPEDIT.1821, MAPEDIT.1822, MAPEDIT.1823, MAPEDIT.1824, MAPEDIT.1825, MAPEDIT.1826, MAPEDIT.1827, MAPEDIT.1828, MAPEDIT.1808, MAPEDIT.1814, MAPEDIT.679, FIX.2240, FIX.2258, FIX.2418, MAPEDIT.1802, MAPEDIT.1813, MAPEDIT.1829, MAPEDIT.1830, FIX.2246, FIX.2360, FIX.2419, FEAT.733, FEAT.922)
 
 Streams inside places such as Lórien wind between banks, flow somewhere and end naturally. Pools are round instead of square, and streams fall over cliffs to the water below. Bridges that tell of water have it below them.
@@ -278,21 +296,3 @@ Figures standing over an open stair stand on its steps, and the view is ready so
 ## 2026-12-30 — A shut door seen only from its far side now has the same size, height and place as from its own side.
 
 ## 2026-12-30 — A door hung from the far side of a doorway keeps its shape in rooms drawn stretched or small.
-
-## 2026-12-30 — The first visit to a room with a large landmark prepares its models in small steps instead of all at once.
-
-## 2026-12-30 — A door hung from the far side of a doorway now stands on the right floor in places with more than one height.
-
-## 2026-12-30 — The great gates of two elder places now look and stand the same before you have been through them.
-
-## 2026-12-30 — In a cave one room in from an opening, a way out seen through the next room now shows the real sky instead of black.
-
-## 2026-12-30 — Flat stone roofs show their stone slabs instead of a plain beige surface.
-
-## 2026-12-30 — Chests and other things lit by Alt or the pointer show more of their own colours in the dark.
-
-## 2026-12-30 — The guide shown to new players has new pictures from today's game and corrected wording.
-
-## 2026-12-30 — The Who and Where window is redesigned: search players as you type and see a player's details beside the list.
-
-## 2026-12-30 — News, help, skills, trophies, group, character and messages windows share one new window layout.
