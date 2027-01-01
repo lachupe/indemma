@@ -1178,6 +1178,36 @@ func check_war_section(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink
 	_war_reply(link, "1. Alder the Wanderer")
 	check(window.pane.current_doc.get("armies") == {} and window.pane.body_label.text.contains("1. Alder the Wanderer"),
 		"a page without the headings is shown as sent: %s" % window.pane.body_label.text)
+	app.readers.dialog_queries.clock = func() -> float: return app.readers.clock.seconds() + 4.0 * (DialogQueries.MANUAL_COOLDOWN_S + 1.0)
+	link.sent.clear()
+	window.refresh_section()
+	check(link.sent == ["view warlords"], "a second refresh asks again for Warlords: %s" % [link.sent])
+	window.war_tabs.tab_clicked.emit(2)
+	_war_reply(link, "1. Alder the Refreshed")
+	check(window.war_topic == "conquerors" and window.pane.current_doc.get("body") == "1. Birch the Smith",
+		"leaving a refreshed War tab keeps the new tab when the reply arrives: %s" % window.war_topic)
+	window.war_tabs.tab_clicked.emit(0)
+	check(window.pane.current_doc.get("body") == "1. Alder the Refreshed",
+		"the refreshed War reply waits on its own tab: %s" % window.pane.current_doc.get("body"))
+	link.sent.clear()
+	window.war_tabs.tab_clicked.emit(3)
+	check(link.sent == ["view explorers"], "first empty War tab asks for Explorers: %s" % [link.sent])
+	window.war_tabs.tab_clicked.emit(4)
+	check(link.sent == ["view explorers"], "second empty War tab waits instead of sending into a busy reply: %s" % [link.sent])
+	_war_reply(link, "1. Rowan the Early")
+	check(window.war_topic == "war" and link.sent == ["view explorers", "view war"],
+		"when the first empty tab replies, the second empty tab asks by itself: %s %s" % [window.war_topic, link.sent])
+	_war_reply(link, "War status steady.")
+	check(window.war_topic == "war" and window.pane.current_doc.get("body") == "War status steady.",
+		"the queued second empty tab displays its reply: %s" % window.pane.current_doc.get("body"))
+	link.sent.clear()
+	window.war_tabs.tab_clicked.emit(0)
+	window.refresh_section()
+	window.war_tabs.tab_clicked.emit(1)
+	reader.note_command("view warlords")
+	reader.on_viewed("Warlords", "1. Alder after refusal")
+	check(window.active_section == "war" and window.war_topic == "warlords" and window.pane.current_doc.get("body") == "1. Alder after refusal",
+		"a typed War view after a refused refresh is shown, not swallowed: %s %s" % [window.war_topic, window.pane.current_doc.get("body")])
 	reader.note_command("view explorers")
 	reader.on_viewed("Explorers", "1. Rowan the Guide")
 	check(window.active_section == "war" and window.war_topic == "explorers" and window.pane.current_doc.get("body") == "1. Rowan the Guide",
