@@ -33,7 +33,7 @@ static func add_part(node: Node3D, shape: ArrayMesh, bottom: float, height: floa
 	var part := MeshInstance3D.new()
 	part.name = "Core%d" % node.get_child_count()
 	part.mesh = shape
-	part.position.y = bottom
+	part.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, bottom, 0.0))
 	DrawReach.none(part)
 	var dim: float = ChimneyShaft.dim_at((bottom + height * 0.5 - level) * scale)
 	var flags: int = MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE | (MaterialLibrary.NO_FOG if dim < 1.0 else 0)

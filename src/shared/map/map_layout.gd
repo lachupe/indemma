@@ -118,6 +118,9 @@ func ground_record(id: String) -> Dictionary:
 	var made: Variant = grounds.get(id)
 	return made if made is Dictionary else NO_RECORD
 
+func model_floor(id: String) -> bool:
+	return TypedRead.flag(ground_record(id), "mf")
+
 func has_ground_record(id: String) -> bool:
 	return ground_rows.has(GROUND_TABLE, id) if ground_rows != null else grounds.has(id)
 
