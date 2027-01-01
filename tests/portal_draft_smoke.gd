@@ -22,6 +22,7 @@ func run() -> void:
 		KitLoad.poll()
 		return HouseKitCrown.warm_gems(map.gem_drafts, HouseKitCrown.gem_ids(), Time.get_ticks_usec()).is_empty()),
 		"the gem drafts, which the warmer begins with any map, are whole")
+	await handed_on(map, spaces)
 	kept_while_awaited(map, spaces)
 	let_go_running(map, spaces[0])
 	print("the longest main-thread step of a house front laid ahead: %.1f ms" % (longest / 1000.0))
@@ -141,6 +142,39 @@ func warmed(map: MapCatalogue, overlay: MapOverlay) -> MapWindow:
 	window.warmer.enabled = true
 	window.warmer.follow(map, overlay)
 	return window
+
+func handed_on(map: MapCatalogue, spaces: Array[String]) -> void:
+	var standing: Array[String] = spaces.filter(func(id: String) -> bool:
+		return not LocalSpaceRoot.portal_source(map, StringName(id)).is_empty())
+	check(not standing.is_empty(), "a shipped front stands without its rooms")
+	if standing.is_empty():
+		return
+	var space := StringName(standing[0])
+	var overlay := MapOverlay.new()
+	var window: MapWindow = warmed(map, overlay)
+	check(not window.warmer.shell_ready(space), "a house waits until its front is laid ahead")
+	for turn: int in TURNS_MOST:
+		KitLoad.poll()
+		await process_frame
+		if window.warmer.shell_ready(space):
+			break
+	var draft: HouseDraft = window.warmer.portal_drafts.get(space)
+	check(draft != null and draft.ready(), "the warmer lays the front of a house that is to stand")
+	var made := LocalSpaceRoot.new()
+	made.catalogue = map
+	made.overlay = overlay
+	made.window = window
+	made.space = space
+	made.record = map.layout.space(space)
+	root.add_child(made)
+	made.add_icon(made.record)
+	check(window.warmer.portal_drafts.is_empty() and made.icon.portal_ahead == null, "the house takes the front and nothing keeps its draft")
+	if draft != null:
+		var laid: Array = draft.pour.kinds.keys().map(func(key: String) -> Mesh: return draft.pour.mesh_of(key))
+		var hung: Array = made.icon.pieces.map(func(piece: MeshInstance3D) -> Mesh: return piece.mesh).filter(func(mesh: Mesh) -> bool: return laid.has(mesh))
+		check(not hung.is_empty(), "and the front that hangs is the one laid ahead: %d of %d shapes" % [hung.size(), laid.size()])
+	made.free()
+	window.free()
 
 func kept_while_awaited(map: MapCatalogue, spaces: Array[String]) -> void:
 	var overlay := MapOverlay.new()

@@ -268,6 +268,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, ex
 func check_ways_out(window: MapWindow) -> void:
 	var threaded: bool = window.ladder.ways_threaded
 	window.ladder.ways_threaded = true
+	check_way_hung(window)
 	for settled: bool in [true, false]:
 		check_way_at_once(window, settled)
 	check_way_dropped(window)
@@ -296,6 +297,29 @@ func ways_owner(view: MapRoomView) -> StringName:
 func made_whole(window: MapWindow, view: MapRoomView) -> bool:
 	var kept: MapRoomView = window.views.get(view.id)
 	return kept == view or window.resting_pool.resting.get(view.id) == view
+
+func drawn_meshes(view: MapRoomView) -> Array:
+	return view.find_children("*", "MeshInstance3D", true, false).map(func(node: Node) -> Mesh: return (node as MeshInstance3D).mesh)
+
+func check_way_hung(window: MapWindow) -> void:
+	var held: MapRoomView = room_with_way_out(window)
+	if held == null:
+		return
+	var draft: WayDraft = held.way_drafts()[0]
+	check(window.ladder.jobs.busy(ways_owner(held)), "a way being shaped is the room's own job")
+	var limit: int = Time.get_ticks_msec() + 30000
+	while draft.waits() and Time.get_ticks_msec() < limit:
+		OS.delay_msec(1)
+		window.ladder.jobs.poll()
+	check(not draft.waits() and window.ladder.building(held.id), "the worker's shapes are taken by the draft before the room is done")
+	if draft.waits():
+		return
+	var made: Array = draft.parts().filter(func(part: Variant) -> bool: return part is Mesh)
+	while window.ladder.building(held.id) and Time.get_ticks_msec() < limit:
+		window.ladder.step(Time.get_ticks_usec() + 1000)
+	var drawn: Array = drawn_meshes(held)
+	check(not made.is_empty() and made.all(func(mesh: Mesh) -> bool: return drawn.has(mesh)), "and the room hangs the very shapes the worker made: %d" % made.size())
+	check(made_whole(window, held), "and is placed with them")
 
 func check_way_at_once(window: MapWindow, settled: bool) -> void:
 	var said: String = "settled" if settled else "stepped without a limit"

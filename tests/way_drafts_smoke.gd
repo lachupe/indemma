@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const STAIR_AT: int = 8
+
 var failed: bool = false
 
 func _initialize() -> void:
@@ -9,6 +11,7 @@ func _initialize() -> void:
 func run() -> void:
 	ground_ways()
 	room_ways()
+	kit_stairs()
 	once()
 	end_test(1 if failed else 0)
 
@@ -75,6 +78,37 @@ func room_ways() -> void:
 			RoomWaysBuilder.hang(view, holders[1], RoomWaysBuilder.plan(view, holders[1], direction, anchor), null)
 			check_eq(names_of(holders[1]), names_of(holders[0]), "and hangs the same parts: %s %s" % [kind, direction])
 			view.free()
+
+func kit_stairs() -> void:
+	for direction: String in ["up", "down"]:
+		var view := MapRoomView.new()
+		view.id = "draft_kit_%s" % direction
+		view.terrain = "CITY"
+		view.masonry = "worked"
+		view.wall_kit = KitStair.OWN
+		root.add_child(view)
+		var holder := Node3D.new()
+		view.add_child(holder)
+		var anchor: Dictionary = {"way": "stairs", "way_material": "stone", "size": [1.8, 4.15], WayShape.FOOT_BY: "plane", WayShape.REACH: 4.6}
+		var plan: RoomWayPlan = RoomWaysBuilder.plan(view, holder, direction, anchor)
+		check(plan.of_kit, "a dwarven room's stone stair is laid from its kit: " + direction)
+		var draft: WayDraft = plan.draft()
+		var made: Array = from_worker(draft)
+		var stair: Mesh = made[STAIR_AT] as Mesh
+		check(stair != null and stair.get_surface_count() > 0, "a kit stair made ahead has its flight: " + direction)
+		var in_place: Array = plan.meshes(null)
+		check(same_meshes(made, in_place) and in_place[STAIR_AT] != stair, "and is the one made in place, each with a mesh of its own: " + direction)
+		check(plan.meshes(draft)[STAIR_AT] == stair, "the flight made ahead is the one that hangs: " + direction)
+		var out: WayDraft = plan.draft()
+		var shape: Callable = out.send()
+		var meanwhile: Array = plan.meshes(out)
+		check(out.waits() and same_meshes(meanwhile, in_place), "a stair hung while its worker is out is made in place: " + direction)
+		var late: Array = shape.call()
+		check(late[STAIR_AT] != meanwhile[STAIR_AT], "and shares no mesh with the worker: " + direction)
+		out.take(late)
+		plan._taken = [plan._taken[0]]
+		check(plan.meshes(out)[STAIR_AT] != late[STAIR_AT], "a stair made from other parts than the room has now is not hung: " + direction)
+		view.free()
 
 func names_of(holder: Node3D) -> Array:
 	return holder.get_children().map(func(node: Node) -> String: return str(node.name))
