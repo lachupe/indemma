@@ -92,8 +92,9 @@ static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land
 			land.get("floors", []), voids_of(holes, land)), reaches)
 	made["land_key"] = land_key(holes, land)
 	var ways: Array = look.get("way_land", [])
-	var way_land: Array = [[], []] if ways.is_empty() else WayLand.make(ways, look["relief"], SurroundField.new(holes, look, seed), seed)
-	made["way_trees"] = {} if ways.is_empty() else WayLand.groves(ways, look["relief"], SurroundField.new(holes, look, seed), seed)
+	var beyond: SurroundField = null if ways.is_empty() else SurroundField.new(holes, look, seed)
+	var way_land: Array = [[], []] if ways.is_empty() else WayLand.make(ways, look["relief"], beyond, seed)
+	made["way_trees"] = {} if ways.is_empty() else WayLand.groves(ways, look["relief"], beyond, seed)
 	TypedRead.dict(made, "over")["land"] = TypedRead.dict(land_meshes, "drawn")
 	made["meshes"] = {"rock": mesh_of(made["rock_arrays"]), "ground": mesh_of(made["ground_arrays"]),
 		"sea": mesh_of(made.get("sea_arrays", [])), "land": land_meshes, "way_land": mesh_of(way_land[0]), "way_water": WayLand.water_mesh(way_land[1])}

@@ -2,6 +2,10 @@
 extends "res://tests/test_support.gd"
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+const WaterReachesScript = preload("res://src/runtime/world/water_reaches.gd")
+
+const DOORWAY_BACK: float = 10.0
+const DOORWAY_HALF: float = 1.5
 
 var failed: bool = false
 
@@ -76,6 +80,18 @@ func onto_water(ground: GroundHeight, dry: Dictionary) -> void:
 	check(WayLand.sunk([way], Vector3(0.0, 3.0, 0.0), 7).y == 3.0 and WayLand.sunk([dry], Vector3(24.0, 3.0, 0.0), 7).y == 3.0,
 		"and stays behind the mouth and before dry land")
 
+func running_water() -> void:
+	var surface := WorldSurfaceScript.new()
+	surface.water_rooms = {"2": 1}
+	surface.water_levels = PackedFloat32Array([0.0, -2.5])
+	surface.water_flows = PackedVector2Array([Vector2.ZERO, Vector2(1.0, 0.0)])
+	surface.water_steps = [{"upper": 1, "drop": 2.0}]
+	var pace: PackedFloat32Array = WaterReachesScript.pace_of(surface)
+	var look: Array = WayLand.look_of({"turn": 0.0, "gravel": true}, surface, 1, pace)
+	check(pace[1] > 0.0 and is_equal_approx((look[0] as Color).b, WaterReachesScript.RUN_BASE + pace[1]),
+		"the water of a way runs as fast as the world draws its reach")
+	check((look[2] as Vector2).y == 1.0, "and lies over gravel where the far room's bed is gravel")
+
 func rocks(ground: GroundHeight, field_way: Dictionary) -> void:
 	var rocky: Dictionary = field_way.duplicate()
 	rocky["tones"] = [[Vector2(200.0, -40.0), Color.GRAY, 1.0, 0.0]]
@@ -98,15 +114,19 @@ func woods(ground: GroundHeight, field_way: Dictionary) -> void:
 	var count: int = 0
 	var clear: bool = true
 	var stands: bool = true
+	var seen: int = 0
 	for species: String in trees:
 		for tree: Transform3D in trees[species]:
 			var at := Vector2(tree.origin.x, tree.origin.z)
 			count += 1
-			clear = clear and (WayLand.ahead_of(wooded, at) >= WayLand.GROVE_PATH_REACH or absf(at.y) >= 4.0 + WayLand.GROVE_PATH)
+			clear = clear and (WayLand.ahead_of(wooded, at) >= WayLand.GROVE_PATH_REACH or absf(at.y) >= WayLand.GROVE_PATH)
+			if WayLand.ahead_of(wooded, at) < 24.0 and absf(at.y) < (WayLand.ahead_of(wooded, at) + DOORWAY_BACK) * DOORWAY_HALF / DOORWAY_BACK:
+				seen += 1
 			stands = stands and absf(tree.origin.y + ForestBand.SINK - WayLand.height_at(wooded, ground, at, WayLand.edge_of(wooded, at, 7))) < 0.001
 	check(count >= 12 and count <= 90, "a mouth into a forest has a bounded stand of trees, %d" % count)
 	check(clear, "none stands in the way straight out")
 	check(stands, "each stands on the land")
+	check(seen > 0, "from behind a doorway the wood is seen through it, %d trees in sight" % seen)
 
 func _initialize() -> void: call_deferred("run")
 
@@ -156,6 +176,7 @@ func run() -> void:
 	onto_water(ground, way)
 	rocks(ground, way)
 	woods(ground, way)
+	running_water()
 	var bank: Vector2 = WayLand.lay(3.0, 10.0, 8.0, 9.0, 20.0, 0.5)
 	check(is_equal_approx(bank.x, 1.0) and is_equal_approx(bank.y, 2.0 - WayLand.WATER_DROP), "the bed lies under its water, below the sill")
 	var above: Vector2 = WayLand.lay(3.0, 10.0, 11.0, 12.0, 20.0, 0.5)
