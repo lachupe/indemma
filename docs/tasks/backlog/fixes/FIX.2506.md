@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2027-01-01
+
+Found 1 Jan 2027 while sorting the map reds of 0.6.3 (FIX.2502). In the map run on main 7905a77fa8 the shared process passed face_rows_smoke, asked for its restart (memory over 9000 MB) and dumped core while closing (31 Dec 19:02, exit 134). tests/shared_split.py (lines 100-112) then failed the next check in the list, bridge_deck_rooms_smoke, which had not run; alone on the same commit it passes. Two parts. (1) The runner: a process that dies after its last check ended, or after it asked for a restart, must be named as a crash at closing of the check before it, and the checks not yet run must be run again, not failed. The crash itself stays red, under its true name. (2) The crash: main thread, pthread_mutex_lock called from the engine at binary offsets 0x53824f, 0x44c0705, 0xb5a98, 0x4229f90; three other cores of the night (settled_drape_smoke and a probe in a House kit worktree, 1 Jan 00:22 to 00:45) show the same top frames, so that smoke may reproduce it. Not known: which object is freed too early, and whether the game with a window can crash the same way on quitting. FIX.118, FIX.251 and FIX.2257 are earlier crashes of this kind, all closed. Acceptance: a test of shared_split with such a log names the right check and runs the rest; the crash has a named cause, cured or recorded as an engine fault; quitting the windowed game tried with memory perturbed.
