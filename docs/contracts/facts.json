@@ -2565,10 +2565,10 @@
   },
   {
    "id": "gem.model_floor",
-   "sees": "a room whose whole floor is a model (the stone of a stair's landing, a crossing over a shaft): the game lays no floor of its own there and strews nothing on it; only props the hand stands remain, and no furniture of its own accord. A row names the rooms (`floor_of`); a model that fails its fit check is not drawn, and the room keeps its own floor. A model that only stands on or over a floor says nothing, and the floor stays",
-   "stage": "6 game",
-   "owner": "src/shared/rooms/room_floor.gd:model_floor",
-   "record": "data/world/surface.var `sockets.floor[].floor_of`, from data/overlays/gems_hand.json `floor_of` (bake/sockets/socket_bed.py floor_row())",
+   "sees": "a room whose whole floor is a model (the stone of a stair's landing, a crossing over a shaft): the game lays no floor of its own there and strews nothing on it; only props the hand stands remain, and no furniture of its own accord. A row names the rooms (`floor_of`); a model that fails its fit check is not drawn, and the room keeps its own floor; a room whose floor the cave's rock or the land draws stops the bake. A model that only stands on or over a floor says nothing, and the floor stays",
+   "stage": "3 layout",
+   "owner": "bake/layout_py/ground_records.py:model_floor",
+   "record": "the room's ground record `mf` in data/world/layout.var (bake/layout_py/ground_records.py model_floor()), from data/overlays/gems_hand.json `floor_of` over the fit check (bake/sockets/socket_bed.py floor_row())",
    "readers": [
     "src/shared/rooms/room_floor.gd",
     "src/runtime/rooms/prop_laying.gd",
@@ -2581,7 +2581,7 @@
     "tests/model_floor_smoke.gd",
     "tests/test_socket_fit.py",
     "tests/test_cave_shell.py",
-    "tests/test_model_floors_verified.py"
+    "tests/test_layout_ground_records.py"
    ],
    "drawn_check": "tests/model_floor_smoke.gd (the floor as RoomFloor gives it to every drawer)",
    "ticket": "FEAT.939",

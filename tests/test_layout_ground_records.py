@@ -47,6 +47,29 @@ class RecordOrder(unittest.TestCase):
         self.assertEqual(list(grounds.record("a")), ["f", "S", "gc", "cr"])
 
 
+class ModelFloors(unittest.TestCase):
+    def grounds(self, *rows):
+        surface = ws.WorldSurface.__new__(ws.WorldSurface)
+        surface.read_sockets({"list": [], "floor": list(rows)})
+        grounds = ground_records.Grounds(SimpleNamespace(catalogue=None), laid({"a": (0, 0, "FIELD"), "b": (1, 0, "FIELD")}))
+        self.enterContext(mock.patch.object(ground_records.ground_choice, "land_of", return_value=SimpleNamespace(surface=surface)))
+        return grounds
+
+    def test_only_a_drawn_model_that_says_so_is_a_rooms_floor(self):
+        row = {"id": "gem.stair", "drawn": True, "rooms": {"b": "on"}, "floor_of": ["a"]}
+        for given, said in ((row, True), (dict(row, drawn=False), None), ({k: v for k, v in row.items() if k != "floor_of"}, None)):
+            with self.subTest(given=given), mock.patch.object(ground_records.Grounds, "surfaced", return_value=None):
+                grounds = self.grounds(given)
+                self.assertEqual((grounds.model_floor("a"), grounds.model_floor("b")), (said, None))
+
+    def test_a_room_whose_ground_the_land_draws_stops_the_bake(self):
+        grounds = self.grounds({"id": "gem.stair", "drawn": True, "rooms": {"b": "on"}, "floor_of": ["a"]})
+        with mock.patch.object(ground_records.Grounds, "surfaced", return_value=True):
+            self.assertIsNone(grounds.model_floor("b"))
+            with self.assertRaisesRegex(ValueError, "gem.stair: floor_of names a"):
+                grounds.model_floor("a")
+
+
 class LandSpans(unittest.TestCase):
     def spans(self, rooms, asked="a", land=lambda cell: True, raised=0.0):
         layout = laid(rooms)

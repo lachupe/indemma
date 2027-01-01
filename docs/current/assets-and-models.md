@@ -90,8 +90,8 @@ A row with `floor_of`, a list of rooms, says the model is the whole floor of eac
 of stone. The game lays no floor of its own there, strews nothing and makes up no furniture; only props the hand stands
 remain. Name a room only where the model covers all a body may walk on; nothing measures that. In a room that is a bridge
 it replaces the props, while the bed far under the crossing (water, lava, a dark drop) stays, so take the old bridge's
-reading out in the same change. A room whose floor the cave's rock draws (the cave step) or whose ground the land draws
-(the check `model_floors`) is refused. A model that fails its fit is not drawn and its rooms keep their floors.
+reading out in the same change. A room whose floor the cave's rock draws or whose ground the land draws stops the
+bake. A model that fails its fit is not drawn and its rooms keep their floors.
 
 ## Where the files live
 

@@ -230,8 +230,7 @@ func ground() -> void:
 	lay(tint, layout.ground.ground_type(id), 0.0, true)
 
 static func model_floor(map: MapCatalogue, room: String) -> bool:
-	var land: GroundLand = map.layout.ground.land if map.layout.ground != null else null
-	return land != null and land.surface != null and land.surface.floor_is_model(room)
+	return TypedRead.flag(map.layout.ground_record(room), "mf")
 
 func lay(colour: Color, terrain_type: int, height: float, roads: bool, lift: float = 0.0) -> void:
 	var layout: MapLayout = catalogue.layout

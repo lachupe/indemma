@@ -64,7 +64,7 @@ STAGES = {
         "way_in_words", "water_spikes", "rim_level", "places", "storey_seats")),
     SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "bridge_water", "secret_faces", "art_walls", "own_walls", "side_rows", "support")),
     CAVES: Stage("7ky", "verify_caves_verdict", "verify.caves", ("masonry",)),
-    PIECES: Stage("8y", "verify_pieces_verdict", "verify.pieces", ("ground_ways", "model_floors", "layout_pieces", "way_records", "way_sides", "hand_receipts", "door_parts", "standing_houses")),
+    PIECES: Stage("8y", "verify_pieces_verdict", "verify.pieces", ("ground_ways", "layout_pieces", "way_records", "way_sides", "hand_receipts", "door_parts", "standing_houses")),
     RELEASE: Stage("10", "verify_verdict", "verify", ("far_levels", "land_place", "manifest")),
 }
 
@@ -660,7 +660,6 @@ def _verify_fine(folder, pieces, exported=False):
     run("canyon_exits", lambda: verify_canyon_exits(w, expect))
     run("canyon_walks", lambda: verify_canyon_walks(w.world(), expect))
     run("ground", lambda: verify_ground(w, expect))
-    run("model_floors", lambda: verify_model_floors(w, expect), surface=True)
     run("ground_ways", lambda: verify_ground_ways(w, w.fine(), w.world(), expect, w.water()))
     run("seats", lambda: verify_seats(w, expect))
     run("layout_pieces", lambda: verify_layout_pieces(w, expect, exported, pieces), lambda: layouts_code(exported, pieces))
@@ -1686,15 +1685,6 @@ def verify_held(folder, fine, expect, sheets=None):
 def surfaced_rooms(folder):
     got = _as_world(folder).layout_grounds()
     return set() if got is None else got[1]
-
-
-def verify_model_floors(folder, expect):
-    """No room a gem's row names as its model's whole floor (`floor_of`) has its ground drawn by the land, which would lie in the same plane."""
-    w = _as_world(folder)
-    rows = [row for row in (w.surface(w.world()["surface"]["document"]).get("sockets") or {}).get("floor") or () if row.get("drawn") and row.get("floor_of")]
-    land = surfaced_rooms(w) if rows else set()
-    twice = ["%s %s" % (row["id"], rid) for row in rows for rid in row["floor_of"] if rid in land]
-    expect(not twice, "floors that are a model's: %d rows, %d rooms whose ground the land draws as well %s" % (len(rows), len(twice), twice[:8]), "model_floors")
 
 
 def path_climbs(folder):
