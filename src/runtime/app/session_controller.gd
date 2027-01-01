@@ -635,6 +635,26 @@ func setup_log_settings() -> void:
 		func() -> bool: return log_settings.visible)
 	log_settings.bind_gear()
 
+func make_embedded_log_page(closing: Callable, on_line_rules: Callable) -> LogSettingsDialog:
+	var embedded := LogSettingsDialog.new()
+	embedded.console = console
+	embedded.descriptions = transcript
+	embedded.engine = func() -> CommandEngine: return commands.engine if commands != null else null
+	embedded.reload_rules = func() -> void:
+		if commands != null:
+			commands.reload()
+	embedded.edit_rule = func(action: Dictionary) -> void: fate_dialog.open_rule(action)
+	embedded.new_rule = func() -> void: fate_dialog.open_for("")
+	embedded.full_screen = func() -> bool: return hud.full_transcript
+	embedded.set_full_screen = hud.set_full_transcript
+	embedded.auto_sized = hud.auto_sized
+	embedded.set_auto_sized = hud.set_auto_sized
+	embedded.reported.connect(func(text: String) -> void: console.write_notice(text))
+	embedded.changed.connect(ports.ui.remember_settings)
+	embedded.line_rules_requested.connect(on_line_rules)
+	embedded.embed(closing)
+	return embedded
+
 func setup_group_window() -> void:
 	group_window.bind(hud.group.view)
 	group_window.region = hud.dialog_region

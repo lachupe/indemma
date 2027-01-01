@@ -2,6 +2,7 @@ class_name KeymapOverlay
 extends PanelContainer
 
 signal edit_requested
+signal edit_requested_key(key_text: String)
 
 const UNIT: float = 30.0
 const LEAST_UNIT: float = 22.0
@@ -30,7 +31,7 @@ const LABELS: Dictionary[String, String] = {
 	"QuoteLeft": "`", "Minus": "-", "Equal": "=", "BracketLeft": "[", "BracketRight": "]", "Semicolon": ";",
 	"Apostrophe": "'", "Comma": ",", "Period": ".", "Slash": "/", "Escape": "Esc",
 }
-const MOUSE_IDS: Array[String] = ["Mouse Left", "Mouse Middle", "Mouse Right", "Mouse Wheel Up", "Mouse Wheel Down", "Mouse 4", "Mouse 5"]
+const MOUSE_IDS: Array[String] = ["Mouse Left", "Mouse Middle", "Mouse Right", "Mouse Wheel Up", "Mouse Wheel Down", "Mouse Wheel Left", "Mouse Wheel Right", "Mouse 4", "Mouse 5"]
 const IDLE: String = "Hover a key, or click a line below to find its key."
 const BAR_ENTRIES: int = 2
 
@@ -59,7 +60,8 @@ const PAD: Array = [
 const MOUSE: Array = [
 	[1.5, [["Mouse Left", 1.0, "Lft"], ["Mouse Middle", 1.0, "Mid"], ["Mouse Right", 1.0, "Rgt"]]],
 	[2.5, [["Mouse Wheel Up", 1.5, "Whl Up"], ["Mouse Wheel Down", 1.5, "Whl Dn"]]],
-	[3.5, [["Mouse 4", 1.5, "Mse 4"], ["Mouse 5", 1.5, "Mse 5"]]],
+	[3.5, [["Mouse Wheel Left", 1.5, "Whl Lt"], ["Mouse Wheel Right", 1.5, "Whl Rt"]]],
+	[4.5, [["Mouse 4", 1.5, "Mse 4"], ["Mouse 5", 1.5, "Mse 5"]]],
 ]
 const NAV_X: float = 15.5
 const PAD_X: float = 19.0
@@ -93,6 +95,7 @@ class Cap extends Control:
 	signal entered(cap: Cap)
 	signal left(cap: Cap)
 	signal picked(cap: Cap)
+	signal double_picked(cap: Cap)
 
 	var id: String = ""
 	var key_label: String = ""
@@ -114,7 +117,10 @@ class Cap extends Control:
 	func _gui_input(event: InputEvent) -> void:
 		var press := event as InputEventMouseButton
 		if press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT:
-			picked.emit(self)
+			if press.double_click:
+				double_picked.emit(self)
+			else:
+				picked.emit(self)
 
 	func _draw() -> void:
 		var ground: Color = HudStyle.ink(self, &"surface_well")
@@ -222,6 +228,7 @@ func place_row(x_units: float, y_units: float, keys: Array) -> void:
 		cap.entered.connect(hover)
 		cap.left.connect(func(_cap: Cap) -> void: hover(null))
 		cap.picked.connect(pick_cap)
+		cap.double_picked.connect(_on_cap_double_picked)
 		board.add_child(cap)
 		caps.append(cap)
 		if not cap_by_id.has(id):
@@ -321,7 +328,7 @@ func row_of(key: String, command: String, source: String, spec: InputBindings.Sp
 		"key": key, "input": input, "shown": shown, "command": command, "source": source,
 		"category": category_of(command),
 		"ids": ids_of(spec), "plain": not (spec.ctrl or spec.alt or spec.shift or spec.meta),
-		"custom": source.begins_with("character"),
+		"custom": source != "system",
 		"blob": ("%s %s %s" % [shown, command, source]).to_lower(),
 	}
 
@@ -346,9 +353,25 @@ func follow_bindings() -> void:
 func close() -> void:
 	visible = false
 
+func selected_key_query() -> String:
+	if pinned_row >= 0 and pinned_row < rows.size():
+		return str(rows[pinned_row]["input"])
+	if not pinned_cap.is_empty():
+		return pinned_cap.trim_prefix("Mouse ") if pinned_cap.begins_with("Mouse Wheel") else pinned_cap
+	return ""
+
+func _on_cap_double_picked(cap: Cap) -> void:
+	pinned_row = -1
+	pinned_cap = cap.id
+	edit()
+
 func edit() -> void:
+	var wanted: String = selected_key_query()
 	close()
-	edit_requested.emit()
+	if not wanted.is_empty() and not edit_requested_key.get_connections().is_empty():
+		edit_requested_key.emit(wanted)
+	else:
+		edit_requested.emit()
 
 func matches(row: Dictionary) -> bool:
 	var needle: String = filter.text.strip_edges().to_lower()

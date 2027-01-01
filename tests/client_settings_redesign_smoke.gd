@@ -1,0 +1,350 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+var ROOT: String = "user://client_settings_redesign_smoke-%d" % OS.get_process_id()
+var failed: bool = false
+var app: MapExplorer
+var link: OfflineLink
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func wipe(path: String) -> void:
+	if not DirAccess.dir_exists_absolute(path):
+		return
+	for name: String in DirAccess.get_directories_at(path):
+		wipe(path.path_join(name))
+	for name: String in DirAccess.get_files_at(path):
+		DirAccess.remove_absolute(path.path_join(name))
+	DirAccess.remove_absolute(path)
+
+func make_key(code: Key, pressed: bool, ctrl: bool = false, alt: bool = false, shift: bool = false) -> InputEventKey:
+	var ev := InputEventKey.new()
+	ev.keycode = code
+	ev.physical_keycode = code
+	ev.pressed = pressed
+	ev.ctrl_pressed = ctrl
+	ev.alt_pressed = alt
+	ev.shift_pressed = shift
+	return ev
+
+func make_mouse(btn: MouseButton, pressed: bool, pos: Vector2, shift: bool = false, double_click: bool = false) -> InputEventMouseButton:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = btn
+	ev.pressed = pressed
+	ev.shift_pressed = shift
+	ev.double_click = double_click
+	ev.position = pos
+	ev.global_position = pos
+	return ev
+
+func run() -> void:
+	app = (load("res://scenes/world.tscn") as PackedScene).instantiate() as MapExplorer
+	app.auto_load = false
+	app.persist_settings = false
+	link = OfflineLink.new()
+	app.link.free()
+	app.link = link
+	app.commands.root = ROOT
+	DirAccess.make_dir_recursive_absolute(ROOT)
+	root.add_child(app)
+	await settle(4)
+	app.profiles = ProfileStore.new(ROOT.path_join("profiles"), true)
+	app.main_menu.load_key_layers()
+	var hero: Dictionary = app.profiles.create({"name": "Aran", "side": "free", "race": "elf", "class": "mage"})
+	app.profiles_controller.apply_profile(hero)
+	await settle(2)
+
+	await check_engine_mouse_upgrades()
+	await check_promoted_rail_and_log()
+	await check_safe_capture_and_combos()
+	await check_mouse_capture_and_conflicts()
+	await check_aliases_actions_line_rules()
+	await check_variables_files_dirty_guard()
+	await check_keymap_overlay_upgrades()
+
+	app.queue_free()
+	await settle(2)
+	wipe(ROOT)
+	if not failed:
+		print("PASS: client_settings_redesign_smoke")
+	end_test(1 if failed else 0)
+
+func check_engine_mouse_upgrades() -> void:
+	var b := InputBindings.new()
+	check(InputBindings.parse("global:Mouse 4") != null, "global:Mouse 4 parses")
+	check(InputBindings.parse("global:Shift+Wheel Up") != null, "global:Shift+Wheel Up parses")
+	check(InputBindings.parse("hold:Mouse 4") != null, "hold:Mouse 4 parses")
+	check(InputBindings.parse("release:Mouse 5") != null, "release:Mouse 5 parses")
+	check(InputBindings.parse("Double Mouse 4") != null, "Double Mouse 4 parses")
+	check(InputBindings.parse("Double Mouse 5") != null, "Double Mouse 5 parses")
+	check(InputBindings.parse("Wheel Left") != null and InputBindings.parse("Wheel Right") != null, "Wheel Left/Right parse")
+	check(not b.refusal(InputBindings.key_of("global:Left"), "look").is_empty(), "plain global:Left is refused")
+	check(not b.refusal(InputBindings.key_of("global:Right"), "look").is_empty(), "plain global:Right is refused")
+	check(b.refusal(InputBindings.key_of("global:Mouse 4"), "look").is_empty(), "global:Mouse 4 is allowed")
+	check(b.refusal(InputBindings.key_of("global:Shift+Wheel Up"), "look").is_empty(), "global:Shift+Wheel Up is allowed")
+	check(b.refusal(InputBindings.key_of("hold:Mouse 4"), "look").is_empty(), "hold:Mouse 4 is allowed")
+	check(b.refusal(InputBindings.key_of("release:Mouse 5"), "look").is_empty(), "release:Mouse 5 is allowed")
+
+	app.commands.run("#bind global:Mouse 4=say gmouse4")
+	app.commands.run("#bind release:Mouse 5=say relmouse5")
+	app.commands.run("#bind hold:Mouse 5=say holdmouse5")
+	link.sent.clear()
+	var g4_down := make_mouse(MOUSE_BUTTON_XBUTTON1, true, Vector2(10.0, 10.0))
+	check(app.commands.mouse(g4_down, true), "global:Mouse 4 fires even when HUD covers pointer")
+	check(link.sent.has("say gmouse4"), "global:Mouse 4 ran its command: %s" % [link.sent])
+	link.sent.clear()
+	var m5_down := make_mouse(MOUSE_BUTTON_XBUTTON2, true, Vector2(10.0, 10.0))
+	var m5_up := make_mouse(MOUSE_BUTTON_XBUTTON2, false, Vector2(10.0, 10.0))
+	check(app.commands.mouse(m5_down, false), "hold:Mouse 5 taken on press")
+	check(link.sent == ["say holdmouse5"], "hold:Mouse 5 ran on press: %s" % [link.sent])
+	link.sent.clear()
+	check(app.commands.mouse(m5_up, false), "release:Mouse 5 taken on release")
+	check(link.sent == ["say relmouse5"], "release:Mouse 5 ran on release: %s" % [link.sent])
+	app.commands.run("#unbind global:Mouse 4")
+	app.commands.run("#unbind hold:Mouse 5")
+	app.commands.run("#unbind release:Mouse 5")
+	await settle()
+
+func check_promoted_rail_and_log() -> void:
+	app.main_menu.open_settings(SettingsWindow.LOG)
+	await settle(2)
+	var settings: SettingsWindow = app.main_menu.settings
+	var log_page: LogSettingsDialog = app.main_menu.log_settings_page
+	check(settings.visible and settings.current() == SettingsWindow.LOG and log_page != null and log_page.is_visible_in_tree(),
+		"Settings › Log & Transcript embeds LogSettingsDialog visibly")
+	var jump_btn: Button = log_page.find_child("ManageLineRules", true, false) as Button
+	check(jump_btn != null and jump_btn.is_visible_in_tree(), "Log & Transcript has Manage all line rules button")
+	if jump_btn != null:
+		jump_btn.pressed.emit()
+		await settle(2)
+		check(settings.current() == SettingsWindow.LINE_RULES and app.commands.line_rules_page.is_visible_in_tree(),
+			"Manage all line rules jumps straight to Gags, Marks & Reactions")
+
+func check_safe_capture_and_combos() -> void:
+	var settings: SettingsWindow = app.main_menu.settings
+	settings.open(SettingsWindow.BINDINGS)
+	await settle(2)
+	var page: BindingsPage = app.commands.bindings_page
+	page.new_entry()
+	page.capture.start_capture()
+	check(page.capture.capturing and page.capture.bind_esc_button.visible, "capture starts and shows Bind Esc button")
+	Input.parse_input_event(make_key(KEY_ESCAPE, true))
+	await settle(2)
+	Input.parse_input_event(make_key(KEY_ESCAPE, false))
+	await settle(2)
+	check(not page.capture.capturing and page.capture.current_text().is_empty(), "Esc cancels key capture safely without binding Escape")
+
+	page.capture.start_capture()
+	page.capture.bind_esc_button.pressed.emit()
+	await settle(1)
+	check(not page.capture.capturing and page.capture.current_text() == "Escape", "Bind Esc button explicitly sets Escape")
+
+	page.capture.set_input_text("")
+	page.capture.start_capture()
+	Input.parse_input_event(make_mouse(MOUSE_BUTTON_LEFT, true, Vector2(2.0, 2.0)))
+	await settle(2)
+	check(not page.capture.capturing and page.capture.current_text().is_empty(), "outside click cancels capture instead of binding Mouse Left")
+
+	page.capture.start_capture()
+	Input.parse_input_event(make_key(KEY_ALT, true, false, true))
+	await settle(1)
+	Input.parse_input_event(make_key(KEY_ALT, false, false, false))
+	await settle(2)
+	check(not page.capture.capturing and page.capture.current_text() == "Alt", "tapping a bare modifier captures Alt: '%s'" % page.capture.current_text())
+
+	page.capture.start_capture()
+	Input.parse_input_event(make_key(KEY_W, true))
+	await settle(1)
+	Input.parse_input_event(make_key(KEY_E, true))
+	await settle(1)
+	Input.parse_input_event(make_key(KEY_E, false))
+	await settle(1)
+	Input.parse_input_event(make_key(KEY_W, false))
+	await settle(2)
+	check(not page.capture.capturing and page.capture.current_text() == "W+E", "hold W + tap E captures W+E combo: '%s'" % page.capture.current_text())
+	check(page.combo_banner.visible and page.combo_banner.text.contains("W") and page.combo_banner.text.contains("release"),
+		"combo shows live on-release banner keeping W bound: '%s'" % page.combo_banner.text)
+
+	page.capture.set_input_text("F5")
+	page.capture.physical_box.button_pressed = true
+	await settle(1)
+	check(page.capture.current_text() == "Physical F5", "By position toggles Physical prefix: '%s'" % page.capture.current_text())
+	page.capture.physical_box.button_pressed = false
+	await settle(1)
+	check(page.capture.current_text() == "F5", "turning By position off removes Physical prefix: '%s'" % page.capture.current_text())
+
+func check_mouse_capture_and_conflicts() -> void:
+	var page: BindingsPage = app.commands.bindings_page
+	page.new_entry()
+	page.capture.set_mode(KeyCaptureControl.MODE_MOUSE)
+	await settle(1)
+	page.capture.mouse_pad.set_armed(true)
+	var pad_pos: Vector2 = root.get_final_transform() * page.capture.mouse_pad.get_global_rect().get_center()
+	Input.parse_input_event(make_mouse(MOUSE_BUTTON_WHEEL_UP, true, pad_pos, true))
+	await settle(1)
+	check(page.capture.current_text() == "Shift+Wheel Up", "MouseRecordPad records Shift+Wheel Up: '%s'" % page.capture.current_text())
+	page.capture.mouse_button_picker.select(0)
+	page.capture.mouse_button_picker.item_selected.emit(0)
+	page.capture.mod_shift.button_pressed = false
+	page.capture.double_box.button_pressed = true
+	page.capture.target_picker.select(1)
+	page.capture.target_picker.item_selected.emit(1)
+	await settle(1)
+	check(page.capture.current_text() == "Double Left on mob", "structured mouse controls compose Double Left on mob: '%s'" % page.capture.current_text())
+	check(page.code_box.find_child("Chip_$mob", true, false) != null, "mouse on mob surfaces $mob variable chip")
+
+	app.commands.run("#bind -core Space=say spacepress")
+	await settle()
+	page.new_entry()
+	page.capture.input_field.text = "Space"
+	page.capture.input_field.text_changed.emit("Space")
+	page.trigger_picker.select(3)
+	page.trigger_picker.item_selected.emit(3)
+	page.code_box.edit.text = "say spacehold"
+	page.code_box.edit.text_changed.emit()
+	await settle(1)
+	check(page.conflict_banner.visible and page.conflict_banner.text.contains("spacepress"),
+		"hold:Space warns live about press-slot collision with Space: '%s'" % page.conflict_banner.text)
+
+	page.new_entry()
+	page.capture.input_field.text = "F6"
+	page.capture.input_field.text_changed.emit("F6")
+	page.context_picker.select(1)
+	page.context_picker.item_selected.emit(1)
+	page.code_box.edit.text = "say globalf6"
+	page.code_box.edit.text_changed.emit()
+	await settle(1)
+	check(page.combo_banner.visible and page.combo_banner.text.contains("ahead of Play"),
+		"global:F6 warns that it shadows Play F6: '%s'" % page.combo_banner.text)
+	app.commands.run("#unbind -core Space")
+
+func check_aliases_actions_line_rules() -> void:
+	var settings: SettingsWindow = app.main_menu.settings
+	settings.open(SettingsWindow.ALIASES)
+	await settle(2)
+	var aliases: AliasesPage = app.commands.aliases_page
+	aliases.new_entry()
+	aliases.name_field.text = "hi"
+	aliases.name_field.text_changed.emit("hi")
+	aliases.code_box.edit.text = "tell $1 hello $2 ($0)"
+	aliases.code_box.edit.text_changed.emit()
+	aliases.test_args.text = "Kili friend"
+	aliases.test_args.text_changed.emit("Kili friend")
+	check(aliases.test_output.text.contains("tell Kili hello friend (Kili friend)"),
+		"Aliases live preview expands $0/$1/$2: '%s'" % aliases.test_output.text)
+
+	settings.open(SettingsWindow.ACTIONS)
+	await settle(2)
+	var actions: ActionsPage = app.commands.actions_page
+	actions.new_entry()
+	actions.pattern_field.text = "^You feel hungry"
+	actions.pattern_field.text_changed.emit("^You feel hungry")
+	actions.test_line.text = "You feel hungry."
+	actions.test_line.text_changed.emit("You feel hungry.")
+	check(actions.test_result.text.contains("Matches"), "Actions live tester matches sample line: '%s'" % actions.test_result.text)
+	actions.test_line.text = "You feel full."
+	actions.test_line.text_changed.emit("You feel full.")
+	check(actions.test_result.text.contains("Does not match"), "Actions live tester rejects non-matching line: '%s'" % actions.test_result.text)
+	actions.type_picker.select(ActionsPage.TYPE_EVENT)
+	actions.type_picker.item_selected.emit(ActionsPage.TYPE_EVENT)
+	actions.label_field.text = "onroom"
+	actions.label_field.text_changed.emit("onroom")
+	actions.event_field.text = EventNames.ROOM
+	actions.event_field.text_changed.emit(EventNames.ROOM)
+	actions.code_box.edit.text = "#status $event.name"
+	actions.code_box.edit.text_changed.emit()
+	check(actions.code_box.find_child("Chip_$event.name", true, false) != null, "room event surfaces $event.name chip")
+	actions.save_entry()
+	await settle()
+	check(app.commands.engine.character.actions.values().any(func(a: Dictionary) -> bool: return str(a.get("label", "")) == "onroom"),
+		"structured #event saved to character rules")
+
+	settings.open(SettingsWindow.LINE_RULES)
+	await settle(2)
+	var rules: LineRulesPage = app.commands.line_rules_page
+	check(rules.view_mode == LineRulesPage.VIEW_MINE and rules.shown.size() < 20,
+		"Gags, Marks & Reactions defaults to My rules without 290-reaction flood: %d" % rules.shown.size())
+	rules.set_view_mode(LineRulesPage.VIEW_SHIPPED)
+	await settle(1)
+	check(rules.shown.size() > 100 and rules.reaction_group_picker.visible,
+		"Built-in reactions mode shows shipped reactions (%d) and group filter" % rules.shown.size())
+	rules.set_view_mode(LineRulesPage.VIEW_MINE)
+	await settle(1)
+	rules.new_entry()
+	rules.type_picker.select(LineRulesPage.TYPE_MARK)
+	rules.type_picker.item_selected.emit(LineRulesPage.TYPE_MARK)
+	rules.pattern_field.text = "^A troll arrives"
+	rules.pattern_field.text_changed.emit("^A troll arrives")
+	rules.colour_picker.select(1)
+	rules.colour_picker.item_selected.emit(1)
+	rules.bold_box.button_pressed = true
+	rules.attention_picker.select(1)
+	rules.attention_picker.item_selected.emit(1)
+	rules.save_entry()
+	await settle()
+	check(app.commands.engine.character.actions.values().any(func(a: Dictionary) -> bool: return str(a.get("pattern", "")) == "^A troll arrives"),
+		"structured #mark saved cleanly")
+
+func check_variables_files_dirty_guard() -> void:
+	var settings: SettingsWindow = app.main_menu.settings
+	app.commands.engine.set_var("temp_mob", "uruk")
+	settings.open(SettingsWindow.VARIABLES)
+	await settle(2)
+	var vars_page: VariablesPage = app.commands.variables_page
+	var idx: int = vars_page.shown.find_custom(func(r: Array) -> bool: return str(r[0]) == "temp_mob")
+	check(idx >= 0, "Variables lists session variable temp_mob")
+	if idx >= 0:
+		vars_page.pick(idx)
+		check(vars_page.promote_button.visible, "Session variable offers Save as default")
+		vars_page.promote_button.pressed.emit()
+		await settle()
+		check(app.commands.engine.character.vars.get("temp_mob", "") == "uruk",
+			"Save as default persists temp_mob to character rules: '%s'" % app.commands.engine.character.vars.get("temp_mob", ""))
+	check(not vars_page.builtin_list.visible, "Built-in variables reference starts collapsed")
+	vars_page.builtin_toggle.pressed.emit()
+	check(vars_page.builtin_list.visible, "Built-in variables reference expands on click")
+
+	settings.open(SettingsWindow.ALIASES)
+	await settle(1)
+	var aliases: AliasesPage = app.commands.aliases_page
+	aliases.new_entry()
+	aliases.name_field.text = "unsaved_alias"
+	aliases.name_field.text_changed.emit("unsaved_alias")
+	aliases.code_box.edit.text = "look"
+	aliases.code_box.edit.text_changed.emit()
+	check(aliases.shell.dirty, "editing marks RuleEditorShell dirty")
+	aliases.shell.new_button.pressed.emit()
+	check(aliases.shell.dirty_bar.visible, "clicking New while dirty opens inline dirty guard bar")
+	aliases.shell.dirty_discard.pressed.emit()
+	check(not aliases.shell.dirty and not aliases.shell.dirty_bar.visible and aliases.name_field.text.is_empty(),
+		"Discard clears dirty state and proceeds to new entry")
+
+	settings.open(SettingsWindow.FILES)
+	await settle(2)
+	var files: RulesFilesPage = app.commands.files_page
+	check(files.export_button.is_visible_in_tree() and files.scripts_toggle.is_visible_in_tree(),
+		"Files & Setup exposes Export and Player Scripts toggle")
+
+func check_keymap_overlay_upgrades() -> void:
+	app.commands.run("#bind -core F4=say coref4")
+	await settle()
+	var overlay := KeymapOverlay.new()
+	overlay.bindings = app.hud.bindings
+	root.add_child(overlay)
+	await settle(1)
+	overlay.open()
+	await settle(1)
+	check(overlay.cap_by_id.has("Mouse Wheel Left") and overlay.cap_by_id.has("Mouse Wheel Right"),
+		"KeymapOverlay renders Wheel Left and Wheel Right caps")
+	var f4_cap: KeymapOverlay.Cap = overlay.cap_by_id["F4"][0]
+	check(f4_cap.custom, "KeymapOverlay marks core custom binding with custom dot")
+	var jumped: Array[String] = []
+	overlay.edit_requested_key.connect(func(k: String) -> void: jumped.append(k))
+	overlay.pick_cap(f4_cap)
+	overlay.edit_button.pressed.emit()
+	check(jumped == ["F4"], "Edit bindings with pinned cap emits edit_requested_key('F4'): %s" % [jumped])
+	overlay.queue_free()
+	app.commands.run("#unbind -core F4")
+	app.main_menu.close_settings()
+	await settle()

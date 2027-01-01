@@ -74,7 +74,7 @@ func empty_at(row: ActionButtons, place: int) -> Button:
 	return null
 
 func slots() -> SlotsPage:
-	return app.commands.keys_page().slots_page
+	return app.commands.slots_page_of()
 
 func hold(what: String) -> void:
 	var page: SlotsPage = slots()
@@ -95,8 +95,8 @@ func clicked_cell_case(skills: ActionButtons, spells: ActionButtons, extras: Act
 		"a click on F6's empty cell opens SlotPopover on F6: %d" % (app.commands.slot_popover.slot if app.commands.slot_popover != null else -1))
 	app.commands.slot_popover.manage_button.pressed.emit()
 	await settle()
-	check(app.main_menu.settings.visible and app.main_menu.settings.current() == SettingsWindow.CLIENT
-		and app.commands.dialog.tab == "slots" and slots().slot == skills.first_slot + 5,
+	check(app.main_menu.settings.visible and app.main_menu.settings.current() == SettingsWindow.SLOTS
+		and slots().slot == skills.first_slot + 5,
 		"Manage all opens Slots & Quick on F6: %d" % slots().slot)
 	hold("kick")
 	slots().set_slot()

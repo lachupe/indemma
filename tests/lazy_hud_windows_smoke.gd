@@ -33,7 +33,7 @@ func run() -> void:
 		"TradeWindows lazy windows are null after startup")
 	check(trade.windows().is_empty() and not trade.any_open() and not trade.typing(),
 		"TradeWindows queries are safe while null")
-	check(menu.settings == null and menu.graphics == null and menu.input_page == null and menu.connection_page == null and app.commands.dialog == null,
+	check(menu.settings == null and menu.graphics == null and menu.input_page == null and menu.connection_page == null and app.commands.bindings_page == null,
 		"MainMenu SettingsWindow and its embedded pages are null after startup")
 
 	app.hud.palette.set_preset(UiTheme.names()[1] if UiTheme.names().size() > 1 else UiTheme.DEFAULT)
@@ -103,7 +103,7 @@ func run() -> void:
 	menu.open_settings(SettingsWindow.GRAPHICS)
 	await settle(1)
 	check(menu.settings != null and menu.settings.visible and menu.graphics != null and menu.graphics.is_visible_in_tree()
-		and menu.input_page != null and menu.connection_page != null and app.commands.dialog != null,
+		and menu.input_page != null and menu.connection_page != null and app.commands.bindings_page != null,
 		"SettingsWindow and its embedded pages lazily instantiate on open_settings")
 	menu.settings.close()
 	await settle(1)

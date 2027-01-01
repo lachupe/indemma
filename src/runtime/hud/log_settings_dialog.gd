@@ -4,6 +4,7 @@ extends PanelContainer
 
 signal changed
 signal reported(text: String)
+signal line_rules_requested
 
 const ALPHAS: PackedFloat32Array = [0.0, 0.15, 0.30, 0.45, 0.55, 0.60, 0.75, 0.86, 0.95, 1.0]
 const TITLE: String = "Log & Transcript"
@@ -182,6 +183,11 @@ func fill_line_rules() -> void:
 		var buttons := HBoxContainer.new()
 		buttons.add_theme_constant_override("separation", HudStyle.GAP)
 		buttons.add_child(button("reload", "Reload rules", reload))
+		if line_rules_requested.get_connections().size() > 0:
+			var manage: Button = button("manage_line_rules", "Manage all line rules…", func() -> void:
+				close()
+				line_rules_requested.emit())
+			buttons.add_child(manage)
 		column.add_child(buttons)
 
 func fill_rules(rules: CommandEngine) -> void:
@@ -258,6 +264,18 @@ func check(quick: bool, key: String, words: String, on: bool, toggled: Callable,
 		column.add_child(made)
 	controls[key] = box
 	return box
+
+func embed(closing: Callable) -> void:
+	visible = true
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	add_to_group(SettingsWindow.ROWS_PAGE)
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var frame := get_child(0) as VBoxContainer
+	if frame != null and frame.get_child_count() > 0 and frame.get_child(0) is Control:
+		(frame.get_child(0) as Control).visible = false
+	if closing.is_valid():
+		close_button.pressed.connect(closing)
 
 func button(key: String, words: String, pressed: Callable) -> Button:
 	var made: Button = HudStyle.window_button(null, words, &"", pressed)

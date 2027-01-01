@@ -142,25 +142,24 @@ func keys_window() -> void:
 	var turned: Array[Dictionary] = resolver.on_release_keys()
 	var inputs: Array = turned.map(func(entry: Dictionary) -> String: return str(entry["input"]))
 	check(inputs == ["W", "E"] and turned[0]["combo"] == "W+E", "W and E turn to on-release, D not: %s" % [inputs])
-	var dialog := KeysDialog.new()
-	root.add_child(dialog)
+	var page := BindingsPage.new()
+	root.add_child(page)
 	await process_frame
 	var engine := CommandEngine.new()
 	engine.shipped.append(resolver_layer("#bind W=north\n#bind E=up\n#bind D=east\n#bind W+E=wield pounding\n"))
-	dialog.engine = engine
-	dialog.bindings = resolver
-	dialog.refresh()
+	page.bind(engine, resolver, "")
+	page.refresh()
 	var words: PackedStringArray = []
-	var item: TreeItem = dialog.list.get_root()
+	var item: TreeItem = page.shell.list.get_root()
 	while item != null:
 		words.append(item.get_text(0))
 		item = item.get_next_in_tree()
 	var joined: String = "\n".join(words)
-	check(joined.contains("W now runs on release: W+E uses it") and joined.contains("E now runs on release: W+E uses it"),
+	check(joined.contains("W runs on release because W+E uses it") and joined.contains("E runs on release because W+E uses it"),
 		"each key's row says it runs on release now: %s" % [words])
-	check(joined.contains("Combos") and joined.contains("Run on release now, as a combo uses them: W, E")
-		and not joined.contains("D now runs"), "the Combos head lists them all, and no other key")
-	dialog.queue_free()
+	check(joined.contains("Two-key Combos") and joined.contains("Run on release (combo): W, E")
+		and not joined.contains("D runs on release"), "the Combos head lists them all, and no other key")
+	page.queue_free()
 	await process_frame
 
 func resolver_layer(lines: String) -> InputProfile:

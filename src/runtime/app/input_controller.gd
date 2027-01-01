@@ -183,10 +183,10 @@ func keyboard_owner() -> String:
 	return "%d/%d/%d" % [top.get_instance_id() if top != null else 0, focused.get_instance_id() if field else 0,
 		window.get_instance_id() if window != null else 0]
 
-## Every held key let go as cancelled (FEAT.478): the window lost the keyboard, the link went down. Each Hold's end
-## runs once, told it was cut off; `release:` bindings run (Alt's: the ghost home); nothing collected fires.
 func cancel_holds() -> void:
 	run_presses(presses_of().cancel())
+	if commands != null:
+		commands.cancel_mouse_holds()
 
 ## Once a frame while a key is held: a dialog or a text field that took the keyboard since ends every hold.
 func watch_holds() -> void:

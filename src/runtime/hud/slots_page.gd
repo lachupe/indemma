@@ -139,9 +139,11 @@ var hold_names: PackedStringArray = []
 var _group := ButtonGroup.new()
 var _filling: bool = false
 var _dirty: bool = false
+var _capturing: bool = false
 
 func _init() -> void:
 	name = "SlotsPage"
+	add_to_group(SettingsWindow.ROWS_PAGE)
 	add_theme_constant_override("separation", HudStyle.GAP)
 	var bar_head := HBoxContainer.new()
 	bar_head.add_theme_constant_override("separation", HudStyle.GAP)
@@ -224,7 +226,7 @@ func _build_detail_card() -> void:
 	key_layer.add_item("Character")
 	key_layer.tooltip_text = "Profile file where Set key saves"
 	title_line.add_child(key_layer)
-	HudStyle.window_button(key_button, KEY_WORDS, &"", func() -> void: key_asked.emit())
+	HudStyle.window_button(key_button, KEY_WORDS, &"", _on_key_button_pressed)
 	key_button.name = "SetKey"
 	title_line.add_child(key_button)
 	HudStyle.window_button(unbind_key_button, "Unbind key", &"", unbind_key)
@@ -1104,6 +1106,51 @@ func _keep_exchanged() -> void:
 		refresh()
 		pick(kept)
 		note.text = "Kept temporary content permanently on slot %d." % kept
+
+func _on_key_button_pressed() -> void:
+	if key_asked.get_connections().is_empty():
+		start_capture()
+	else:
+		key_asked.emit()
+
+func is_capturing() -> bool:
+	return _capturing
+
+func start_capture() -> void:
+	_capturing = true
+	key_button.text = KEY_WAIT_WORDS
+
+func end_capture() -> void:
+	_capturing = false
+	key_button.text = KEY_WORDS
+
+func _input(event: InputEvent) -> void:
+	if not _capturing or not is_visible_in_tree():
+		_capturing = _capturing and is_visible_in_tree()
+		return
+	if KeysDialog.is_capture_left(event):
+		if event is InputEventKey:
+			get_viewport().set_input_as_handled()
+		end_capture()
+		return
+	if event is InputEventKey and event.is_pressed() and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		var key: InputEventKey = event
+		if KeyCaptureControl.is_modifier_key(key):
+			return
+		var written: String = KeyCaptureControl.key_input(key)
+		if written.is_empty():
+			note.text = "That key has no name a binding can use (%s); press another." % KeyCaptureControl.key_label(key)
+			return
+		end_capture()
+		take_key(written)
+	elif event is InputEventMouseButton and event.is_pressed():
+		get_viewport().set_input_as_handled()
+		var written: String = InputBindings.of_mouse(event)
+		if written.is_empty():
+			return
+		end_capture()
+		take_key(written)
 
 func _reset_bar() -> void:
 	reset_confirm.visible = false

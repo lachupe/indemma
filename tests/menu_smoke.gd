@@ -568,8 +568,8 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	check(app.main_menu.connection_page.is_visible_in_tree(), "the Connection & Proxy tab is the ConnectionPage")
 	settings.open(SettingsWindow.CLIENT)
 	await settle(1)
-	check(app.commands.dialog != null and app.commands.dialog.is_visible_in_tree() and settings.pages.get(SettingsWindow.CLIENT) == app.commands.dialog,
-		"the Client Settings tab is the keys editor")
+	check(app.commands.bindings_page != null and app.commands.bindings_page.is_visible_in_tree() and settings.pages.get(SettingsWindow.BINDINGS) == app.commands.bindings_page,
+		"the Keymap & Bindings tab is the bindings editor")
 	registry.set_developer(true)
 	for tab: String in SettingsWindow.TABS:
 		settings.open(tab)
@@ -969,25 +969,24 @@ func help_checks(registry: MenuRegistry, _keys: InputBindings) -> void:
 	var settings: SettingsWindow = app.main_menu.settings
 	settings.close()
 	await settle(1)
-	check(registry.run(&"help.keys") and settings.visible and settings.current() == SettingsWindow.CLIENT,
-		"Game › Keys and mouse… opens Settings on the Keys and aliases tab")
-	var page: KeysDialog = app.commands.keys_page()
-	page.tabs.current_tab = KeysDialog.TABS.find("bindings")
+	check(registry.run(&"help.keys") and settings.visible and settings.current() == SettingsWindow.BINDINGS,
+		"Game › Keys and mouse… opens Settings on the Keymap & Bindings tab")
+	var page: BindingsPage = app.commands.bindings_page
 	await settle(1)
-	check(page.list.is_visible_in_tree() and page.foot.is_visible_in_tree() and page.foot.help.text.contains("Space")
-		and page.foot.help.text.contains("right drag orbits") and page.foot.help.text.contains("ghost"),
-		"its Bindings tab shows the list, and at its foot the mouse, Escape and ghost help")
+	check(page.shell.list.is_visible_in_tree() and page.keyboard_button.is_visible_in_tree(),
+		"Keymap & Bindings shows the bindings list and Visual keymap button")
 	for action: String in ["#edit clear", "#camera orbit", "#camera zoom-in"]:
 		check(page.shown.any(func(row: Array) -> bool: return row[2] == action), "the editor lists " + action)
-	var reload_btn: Button = page.find_child("RulesReload", true, false) as Button
-	check(reload_btn != null and reload_btn.is_visible_in_tree(), "the footer's rules files: Reload")
-	var ai_setup: Button = page.find_child("AiSetup", true, false) as Button
-	check(ai_setup != null and ai_setup.is_visible_in_tree(), "the footer opens AI Setup & Convert…")
-	var copy_reset: Button = settings.find_child("CopyReset", true, false) as Button
-	check(copy_reset != null and copy_reset.is_visible_in_tree(), "Client Settings opens Copy / Reset rules…")
-	page.tabs.current_tab = KeysDialog.TABS.find("aliases")
+	settings.open(SettingsWindow.FILES)
 	await settle(1)
-	check(page.list.is_visible_in_tree() and not page.foot.visible, "Aliases shows its list, no foot")
-	page.tabs.current_tab = KeysDialog.TABS.find("bindings")
+	var files_page: RulesFilesPage = app.commands.files_page
+	var reload_btn: Button = files_page.find_child("RulesReload", true, false) as Button
+	check(reload_btn != null and reload_btn.is_visible_in_tree(), "Files & Setup offers Reload")
+	var ai_setup: Button = files_page.find_child("AiSetup", true, false) as Button
+	check(ai_setup != null and ai_setup.is_visible_in_tree(), "Files & Setup opens AI Setup & Convert…")
+	settings.open(SettingsWindow.ALIASES)
+	await settle(1)
+	check(app.commands.aliases_page.shell.list.is_visible_in_tree(), "Aliases shows its list")
+	settings.open(SettingsWindow.BINDINGS)
 	await settle(1)
 	settings.close()

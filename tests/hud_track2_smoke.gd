@@ -112,13 +112,12 @@ func safe_layout() -> void:
 				"%s: the dialog area fits the viewport: %s" % [resolution, area])
 			for block: Rect2 in protected:
 				check(not area.intersects(block), "%s: dialog %s stays clear of HUD block %s" % [resolution, area, block])
-		settings.open(SettingsWindow.CLIENT)
-		var editor: KeysDialog = app.commands.dialog
-		for expanded: bool in [true, false]:
-			editor.foot.set_open(expanded)
+		for tab: String in [SettingsWindow.BINDINGS, SettingsWindow.FILES]:
+			settings.open(tab)
 			await settle(4)
-			check(dialog_area.encloses(settings.get_global_rect()) and settings.get_global_rect().encloses(editor.get_global_rect()),
-				"%s: Client Settings fits the workspace with the fixed inputs section open or closed" % resolution)
+			var editor: Control = settings.pages.get(tab) as Control
+			check(editor != null and dialog_area.encloses(settings.get_global_rect()) and settings.get_global_rect().encloses(editor.get_global_rect()),
+				"%s: %s fits the workspace" % [resolution, tab])
 		settings.close()
 		log.close()
 		hud.room_width_share = 0.45

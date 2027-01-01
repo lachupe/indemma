@@ -267,29 +267,29 @@ func run() -> void:
 	app.commands.open_dialog()
 	await settle()
 	var settings: SettingsWindow = app.main_menu.settings
-	var dialog: Control = app.commands.dialog
-	# FIX.458: the keys editor is the Settings window's Keys and aliases tab, not a window of its own.
-	check(settings.visible and settings.current() == SettingsWindow.CLIENT and dialog.is_visible_in_tree()
-		and DialogStack.top(app.get_tree()) == settings, "the keys editor opens as the Settings window's Keys and aliases tab")
+	var page: BindingsPage = app.commands.bindings_page
+	check(settings.visible and settings.current() == SettingsWindow.BINDINGS and page.is_visible_in_tree()
+		and DialogStack.top(app.get_tree()) == settings, "the keys editor opens as the Settings window's Keymap & Bindings tab")
 	await press("Escape")
-	check(not settings.visible and not dialog.is_visible_in_tree(), "Dismiss closes the Settings window, the keys tab with it")
+	check(not settings.visible and not page.is_visible_in_tree(), "Dismiss closes the Settings window, the keys tab with it")
 	await press("Ctrl+Shift+Escape")
-	check(dialog.is_visible_in_tree() and settings.current() == SettingsWindow.CLIENT,
+	check(page.is_visible_in_tree() and settings.current() == SettingsWindow.BINDINGS,
 		"Ctrl+Shift+Esc opens the keys tab by default")
 	await press("Escape")
 	typed("#bind dialog:Escape=")
 	await press("Ctrl+Shift+Escape")
-	check(dialog.is_visible_in_tree(), "a global shortcut still works with dialog Escape unbound")
-	var page := dialog as KeysDialog
+	check(page.is_visible_in_tree(), "a global shortcut still works with dialog Escape unbound")
 	page.new_entry()
-	page.start_capture()
+	page.capture.start_capture()
 	await press("Ctrl+Shift+Escape")
-	check(not page.capturing and page.input_field.text == "Ctrl+Shift+Escape", "the default settings shortcut can be captured")
+	check(not page.capture.capturing and page.capture.input_field.text == "Ctrl+Shift+Escape", "the default settings shortcut can be captured")
 	var clear_row: int = page.shown.find_custom(func(row: Array) -> bool: return row[2] == "#edit clear")
 	check(clear_row >= 0, "the command line shortcut is editable")
 	page.pick(clear_row)
-	page.start_capture()
+	page.capture.start_capture()
 	await press("Ctrl+K")
+	check(not page.capture.capturing and page.capture.input_field.text == "Ctrl+K", "Ctrl+K is captured without auto-saving")
+	page.save_entry()
 	check(keys.command_for("line", InputBindings.parse_chord("Ctrl+K").event()) == "#edit clear"
 		and keys.command_for("line", InputBindings.parse_chord("Ctrl+U").event()).is_empty(), "moving a shortcut through the editor replaces the original")
 	app.commands.engine.reset_binding(InputBindings.key_of("line:Ctrl+K"))
@@ -297,7 +297,7 @@ func run() -> void:
 	typed("#bind dialog:Escape=#dismiss")
 	typed("#bind dialog:Ctrl+Q=#dismiss")
 	await press("Ctrl+Q")
-	check(not dialog.is_visible_in_tree(), "a dialog binding of the player's closes it")
+	check(not page.is_visible_in_tree(), "a dialog binding of the player's closes it")
 
 	# A Prompted binding.
 	typed("#bind F10={#prompt target: {#var target=$0;kill $target}}")
@@ -379,24 +379,27 @@ func run() -> void:
 	check(app.commands.engine.character.buttons.has("Run"), "the buttons too")
 
 	# The window's New action.
-	app.commands.open_dialog()
+	app.commands.open_dialog("aliases")
 	await settle()
-	var keys_dialog: KeysDialog = app.commands.dialog
-	keys_dialog.tabs.current_tab = KeysDialog.TABS.find("aliases")
-	await settle()
-	keys_dialog.new_entry()
-	check(keys_dialog.detail_title.text == "New alias" and keys_dialog.layer_picker.selected == 1 and keys_dialog.input_field.has_focus(),
+	var aliases_page: AliasesPage = app.commands.aliases_page
+	aliases_page.new_entry()
+	check(aliases_page.shell.detail_title.text == "New alias" and aliases_page.shell.layer_picker.selected == 1 and aliases_page.name_field.has_focus(),
 		"New alias: the character's profile, the caret in the name")
-	keys_dialog.input_field.text = "nw"
-	keys_dialog.command_field.text = "say new $1"
-	keys_dialog.save_entry()
-	keys_dialog.tabs.current_tab = KeysDialog.TABS.find("bindings")
+	aliases_page.name_field.text = "nw"
+	aliases_page.name_field.text_changed.emit("nw")
+	aliases_page.code_box.edit.text = "say new $1"
+	aliases_page.code_box.edit.text_changed.emit()
+	aliases_page.save_entry()
+	app.commands.open_dialog("bindings")
 	await settle()
-	keys_dialog.new_entry()
-	keys_dialog.input_field.text = "F8"
-	keys_dialog.command_field.text = "nw there"
-	keys_dialog.save_entry()
-	keys_dialog.close()
+	var bindings_page: BindingsPage = app.commands.bindings_page
+	bindings_page.new_entry()
+	bindings_page.capture.input_field.text = "F8"
+	bindings_page.capture.input_field.text_changed.emit("F8")
+	bindings_page.code_box.edit.text = "nw there"
+	bindings_page.code_box.edit.text_changed.emit()
+	bindings_page.save_entry()
+	app.main_menu.close_settings()
 	app.get_viewport().gui_release_focus()
 	await settle()
 	check(typed("nw x") == ["say new x"] and FileAccess.get_file_as_string(ConfigTree.character_path(ROOT, "Ennor")).contains("#alias nw=say new $1")

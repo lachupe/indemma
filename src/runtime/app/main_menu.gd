@@ -15,6 +15,7 @@ var navigator: Navigator
 var mob_panel: MobPanel
 var settings: SettingsWindow = null
 var graphics: GraphicsDialog = null
+var log_page: LogSettingsDialog = null
 var input_page: InputSettingsPage = null
 var connection_page: ConnectionPage = null
 var client_port: ClientPort = null
@@ -32,11 +33,14 @@ func release() -> void:
 	input_controller = null
 	settings = null
 	graphics = null
+	log_page = null
 	input_page = null
 	connection_page = null
 	client_port = null
 	if commands != null:
 		commands.open_keys = Callable()
+		commands.open_settings_tab = Callable()
+		commands.open_keymap_view = Callable()
 	commands = null
 	discovery = null
 	navigator = null
@@ -172,7 +176,7 @@ func register_windows(windows: WindowRegistry) -> void:
 		func() -> bool: return ports.ui.hud.map_large)
 	windows.add("settings", "Settings", open_settings.bind(""), close_settings, settings_open)
 	windows.add("keys", "Client Settings", open_settings.bind(SettingsWindow.CLIENT), close_settings,
-		func() -> bool: return settings_open() and settings.current() == SettingsWindow.CLIENT)
+		func() -> bool: return settings_open() and settings.current() in SettingsWindow.CLIENT_TABS)
 	windows.add("keymap", "Keymap", open_keymap, func() -> void: keymap.close(),
 		func() -> bool: return keymap != null and keymap.visible)
 	windows.add("characters", "Characters", func() -> void: ports.ui.account_screen().reopen(),
@@ -450,7 +454,9 @@ func build_places(menu: EdgeMenu) -> void:
 		if settings != null and settings.visible:
 			settings.place())
 	ports.ui.lighting.said.connect(ports.ui.flash)
-	commands.open_keys = func() -> void: open_settings(SettingsWindow.CLIENT)
+	commands.open_keys = func() -> void: open_settings(SettingsWindow.BINDINGS)
+	commands.open_settings_tab = open_settings
+	commands.open_keymap_view = open_keymap
 	ports.ui.search.placeholder_text = "remote id, local:id or name"
 	ports.ui.search.custom_minimum_size.x = 230
 	ports.ui.search.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
@@ -529,6 +535,8 @@ func ensure_settings() -> SettingsWindow:
 	graphics.set_developer(menu.registry.developer)
 	graphics.embed(settings.close)
 	settings.add_page(SettingsWindow.GRAPHICS, graphics)
+	log_page = session_controller.make_embedded_log_page(settings.close, open_settings.bind(SettingsWindow.LINE_RULES))
+	settings.add_page(SettingsWindow.LOG, log_page)
 	input_page = InputSettingsPage.new()
 	input_page.bind(read_input_state, write_input_state, ports.ui.remember_settings)
 	settings.add_page(SettingsWindow.INPUT, input_page)
@@ -536,25 +544,53 @@ func ensure_settings() -> SettingsWindow:
 		var sound_page := SoundPage.new()
 		sound_page.bind(ports.ui.sound.settings, ports.ui.sound.catalogue())
 		settings.add_page(SettingsWindow.SOUND, sound_page)
-	var keys: KeysDialog = commands.keys_page()
-	keys.embed(settings.close)
-	settings.add_page(SettingsWindow.CLIENT, keys)
+	settings.add_page(SettingsWindow.BINDINGS, commands.ensure_bindings_page())
+	settings.add_page(SettingsWindow.SLOTS, commands.ensure_slots_page())
+	settings.add_page(SettingsWindow.ALIASES, commands.ensure_aliases_page())
+	settings.add_page(SettingsWindow.ACTIONS, commands.ensure_actions_page())
+	settings.add_page(SettingsWindow.LINE_RULES, commands.ensure_line_rules_page())
+	settings.add_page(SettingsWindow.VARIABLES, commands.ensure_variables_page())
+	settings.add_page(SettingsWindow.FILES, commands.ensure_files_page())
 	connection_page = ConnectionPage.new()
 	connection_page.bind(ports.session)
 	connection_page.bind_clients(client_port, commands.engine.mmapper, ports.ui.remember_settings)
 	connection_page.bind_shared_layout(ports.ui.hud, ports.ui.remember_settings)
 	settings.add_page(SettingsWindow.CONNECTION, connection_page)
 	settings.copy_reset_asked.connect(menu.windows.open.bind("copyreset"))
+	session_controller.log_settings.line_rules_requested.connect(open_settings.bind(SettingsWindow.LINE_RULES))
 	settings.tab_shown.connect(func(tab: String) -> void:
+		if commands.bindings_page != null and tab != SettingsWindow.BINDINGS:
+			commands.bindings_page.close_capture()
+		if commands.slots_page != null and tab != SettingsWindow.SLOTS:
+			commands.slots_page.end_capture()
 		if tab == SettingsWindow.GRAPHICS:
 			graphics.open(ports.ui.renderer_choice())
+		elif tab == SettingsWindow.LOG and log_page != null:
+			log_page.refresh()
 		elif tab == SettingsWindow.INPUT and input_page != null:
 			input_page.refresh()
 		elif tab == SettingsWindow.CONNECTION and connection_page != null:
 			connection_page.refresh()
-		elif tab == SettingsWindow.CLIENT:
-			commands.keys_page().open())
+		elif tab == SettingsWindow.BINDINGS:
+			commands.ensure_bindings_page().open()
+		elif tab == SettingsWindow.SLOTS:
+			commands.ensure_slots_page().refresh()
+		elif tab == SettingsWindow.ALIASES:
+			commands.ensure_aliases_page().open()
+		elif tab == SettingsWindow.ACTIONS:
+			commands.ensure_actions_page().open()
+		elif tab == SettingsWindow.LINE_RULES:
+			commands.ensure_line_rules_page().open()
+		elif tab == SettingsWindow.VARIABLES:
+			commands.ensure_variables_page().open()
+		elif tab == SettingsWindow.FILES:
+			commands.ensure_files_page().open())
 	settings.visibility_changed.connect(func() -> void:
+		if not settings.is_visible_in_tree():
+			if commands.bindings_page != null:
+				commands.bindings_page.close_capture()
+			if commands.slots_page != null:
+				commands.slots_page.end_capture()
 		settings_visibility_changed.emit(settings != null and settings.is_visible_in_tree()))
 	ports.ui.hud.add_overlay(settings)
 	DialogStack.join(settings, settings.close)
@@ -563,11 +599,16 @@ func ensure_settings() -> SettingsWindow:
 func open_settings(tab: String) -> void:
 	ensure_settings().open(tab)
 
+func open_bindings_key(key_text: String) -> void:
+	open_settings(SettingsWindow.BINDINGS)
+	commands.ensure_bindings_page().open_for_key(key_text)
+
 func open_keymap() -> void:
 	if keymap == null:
 		keymap = KeymapOverlay.new()
 		keymap.bindings = ports.ui.hud.bindings
-		keymap.edit_requested.connect(ports.ui.hud.menu.windows.open.bind("keys"))
+		keymap.edit_requested.connect(open_settings.bind(SettingsWindow.BINDINGS))
+		keymap.edit_requested_key.connect(open_bindings_key)
 		ports.ui.hud.add_popup(keymap)
 		DialogStack.join(keymap, keymap.close)
 	keymap.open()
