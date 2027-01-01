@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from bake.cave_shell import rooms, worked, worked_doors
+from bake.cave_shell import brickwork, rooms, worked, worked_doors
 
 FITTING = frozenset((("house_parts/hewn/gate", 2.75),))
 CUT = frozenset((("house_parts/dwarven/gate-hewn", 2.70),))
@@ -29,11 +29,12 @@ def key_of(frame, width):
     return frame, round(float(width), 2)
 
 
-def profile(frame, width, top):
-    """The Profile of a leaf for the opening of `frame`, `width` wide and `top` high."""
+def profile(frame, width, top, floor=0.0):
+    """The Profile of a leaf for the opening of `frame`, `width` wide and `top` high over `floor`; its crown as high as the file keeps the rock's."""
     from bake.cave_shell.worked_slabs import rim
     door = worked_doors.Doorway(0.0, width / 2.0, top, frame, top)
-    return Profile(*(rim(door, -by, -by) for by in (FRONT, BACK)))
+    crown = brickwork.snapped(top, floor)
+    return Profile(*([(x, crown - by if h == top - by else h) for x, h in rim(door, -by, -by)] for by in (FRONT, BACK)))
 
 
 def found(place, storey):
@@ -53,7 +54,7 @@ def found(place, storey):
         if frame in FITTING:
             out[key] = hung
         elif frame in CUT and leaf.get("material") in STONE:
-            cut = profile(frame[0], float(window["width"]) * scale, max(float(window["height"]) * scale, CROWN_LEAST))
+            cut = profile(frame[0], float(window["width"]) * scale, max(float(window["height"]) * scale, CROWN_LEAST), room.floor)
             rims = {word: [[round(x / scale, 4), round(h / scale, 4)] for x, h in points] for word, points in cut._asdict().items()}
             out[key] = {**hung, "cut": {**rims, "thick": round(THICK / scale, 4)}}
         else:

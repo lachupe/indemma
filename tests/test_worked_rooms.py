@@ -105,6 +105,14 @@ def faces(parts, names=SOLID):
     return np.concatenate([parts[n][0][parts[n][-1]] for n in names if len(parts[n][-1])])
 
 
+def joint_depth(joints, u, h):
+    """How deep a wall of brick is to lie at its points: 3/64 back on a bed's and a rise's line, out to the brick's face 2/64 either side of it."""
+    lines = [(row[0], row[-1], bed, bed) for row in joints.rises[:1] for bed in joints.beds]
+    lines += [(x, x, low, high) for row, low, high in zip(joints.rises, joints.beds, joints.beds[1:], strict=False) for x in row]
+    off = np.min([np.maximum(np.abs(u - np.clip(u, a, b)), np.abs(h - np.clip(h, low, high))) for a, b, low, high in lines], axis=0)
+    return -3 / 64 * np.maximum(1.0 - off * 64 / 2, 0.0)
+
+
 def reach(tri, start, way):
     """How far a look goes from `start` along `way` before it meets a triangle."""
     a, one, two = tri[:, 0], tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]
@@ -416,8 +424,12 @@ class WorkedRooms(unittest.TestCase):
     def test_a_leaf_cut_to_its_frame_shuts_its_arch_and_turns_clear_of_it(self):
         self.assertFalse(worked_leaves.CUT & worked_leaves.FITTING)
         for frame, width in sorted(worked_leaves.CUT):
-            cut, thick = worked_leaves.profile(frame, width, 3.4), worked_leaves.THICK
-            opening = worked_doors.Doorway(0.0, width / 2.0, 3.4, frame, np.inf)
+            told, kept = worked_leaves.profile(frame, width, 3.4), worked_leaves.profile(frame, width, 3.4, 0.01)
+            self.assertEqual([round(one.front[0][1] + worked_leaves.FRONT, 6) for one in (told, kept)], [218 / 64, round(218 / 64 - 0.01, 6)])
+            self.assertEqual([h for _x, h in told.front[2:]], [h for _x, h in kept.front[2:]])
+            top = 217 / 64
+            cut, thick = worked_leaves.profile(frame, width, top), worked_leaves.THICK
+            opening = worked_doors.Doorway(0.0, width / 2.0, top, frame, np.inf)
             (x, h), hinge = np.array(cut.front).T, cut.front[-1][0]
             self.assertTrue(np.allclose(opening.out(x[1:-1], h[1:-1]), -worked_leaves.FRONT))
             half = np.concatenate([np.linspace(0.0, hinge, 60), x])
@@ -564,8 +576,20 @@ class WorkedRooms(unittest.TestCase):
                     x0, y0, x1, y1 = one.box
                     inside = near & ((u > x0 - 0.01) & (u < x1 + 0.01) & (h > y0 - 0.01) & (h < y1 + 0.01)).reshape(-1, 3).all(axis=1)
                     self.assertLess(float(off.reshape(-1, 3)[inside].max()), 1e-3)
-                    middle = [v.reshape(-1, 3)[inside].mean(axis=1) for v in (u, h, off)]
-                    np.testing.assert_allclose(middle[2], one.depth(middle[0], middle[1]), atol=0.5 / brickwork.FILE_GRID)
+                    at = [v.reshape(-1, 3)[inside] for v in (u, h, off)]
+                    corner, middle = [v.ravel() for v in at], [v.mean(axis=1) for v in at]
+                    np.testing.assert_allclose(corner[2], joint_depth(one, corner[0], corner[1]), atol=2e-4)
+                    np.testing.assert_allclose(middle[2], joint_depth(one, middle[0], middle[1]), atol=0.5 / 64)
+                    for bed in one.beds:
+                        on = np.abs(corner[1] - bed) < 2e-4
+                        self.assertGreater(int(on.sum()), 4)
+                        np.testing.assert_allclose(corner[2][on], -3 / 64, atol=2e-4)
+                    for (row, low, high), k in itertools.product(zip(one.rises, one.beds, one.beds[1:], strict=False), range(2)):
+                        on = (np.abs(corner[0] - row[k]) < 2e-4) & (corner[1] > low - 1e-4) & (corner[1] < high + 1e-4)
+                        self.assertGreater(int(on.sum()), 1)
+                        np.testing.assert_allclose(corner[2][on], -3 / 64, atol=2e-4)
+                    np.testing.assert_allclose(np.diff(one.beds), 0.62, atol=0.11)
+                    self.assertLessEqual(max(float(np.diff(row).max()) for row in one.rises), 1.6 + 1 / 64)
                     a, b, c = (np.stack([u, h], axis=1).reshape(-1, 3, 2)[inside][:, k] for k in range(3))
                     laid = np.abs((b - a)[:, 0] * (c - a)[:, 1] - (c - a)[:, 0] * (b - a)[:, 1]).sum() / 2.0
                     self.assertAlmostEqual(laid, (x1 - x0) * (y1 - y0), delta=0.05)

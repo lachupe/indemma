@@ -23,6 +23,7 @@ func run() -> void:
 	a_slab_with_no_seat_hangs_as_before()
 	a_leaf_told_to_turns_one_way()
 	the_floor_it_sweeps_is_kept_clear()
+	the_floor_a_cut_leaf_sweeps_is_kept_clear()
 	its_sweep_is_kept_clear_once_the_way_is_known()
 	a_cut_leaf_shuts_its_arch_and_turns_one_way()
 	a_cut_leaf_is_closed_and_stays_in_its_own_place()
@@ -196,6 +197,31 @@ func the_floor_it_sweeps_is_kept_clear() -> void:
 				check(kept.has_point(Vector2(at.x, at.z)), "%s: %s is swept and kept clear (%s)" % [side, at, kept])
 		check(not kept.has_point(Vector2.ZERO), "%s: the room's middle stays free" % side)
 		holder.free()
+
+func the_floor_a_cut_leaf_sweeps_is_kept_clear() -> void:
+	var row := cut_row()
+	var cut: Dictionary = row["leaf"]["cut"]
+	for side: String in Grid.SIDES:
+		var out: Vector3 = RectIndex.side_normal(Grid.SIDES.find(side))
+		var face := {"dir": side, "window": {"at": [out.x * 8.0, -out.z * 8.0], "near": 0.8}}
+		var kept: Rect2 = KeptClear.cut_swing(face, cut).grow(0.001)
+		var way: Transform3D = WayObject.window_transform(face)
+		var holder := Node3D.new()
+		root.add_child(holder)
+		var leaf: MeshInstance3D = CutLeaf.hang(null, holder, cut, 0.8, 0.0, false, null)
+		for angle: float in [0.0, 0.5, 1.0, WayLid.DOOR_SWING]:
+			var box: AABB = leaf.mesh.get_aabb()
+			for corner: int in 8:
+				var at: Vector3 = way * Door.of(leaf).transform_at(angle) * box.get_endpoint(corner)
+				check(kept.has_point(Vector2(at.x, at.z)), "%s: %s is swept by the cut leaf and kept clear (%s)" % [side, at, kept])
+		check(not kept.has_point(Vector2.ZERO), "%s: the room's middle stays free of the cut leaf" % side)
+		holder.free()
+	var map := MapCatalogue.new()
+	var records := WayRecords.new()
+	records.side_rows = {row["key"]: row}
+	map.set_meta(&"way_records", records)
+	check_eq(KeptClear.slab_swings(map, "1").size(), 1, "the room it is hinged in keeps its sweep clear")
+	check_eq(KeptClear.slab_swings(map, "2").size(), 0, "the room across keeps nothing clear of it")
 
 func its_sweep_is_kept_clear_once_the_way_is_known() -> void:
 	for covered: bool in [false, true]:
