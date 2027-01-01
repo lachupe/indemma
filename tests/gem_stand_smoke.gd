@@ -251,6 +251,14 @@ func _plan_foot() -> void:
 func _front_footing() -> void:
 	var level := func(_at: Vector3) -> float: return 0.0
 	var falling := func(at: Vector3) -> float: return minf(0.0, at.z * 2.0) - 2.0
+	var ruin := PortalIcon.new()
+	ruin.kind = "house"
+	check(not FrontFooting.wanted(ruin), "a front with no model of its own gets no footing")
+	ruin.set_meta(PortalIcon.ENTRANCE_META, "p1_house_ruined")
+	check(FrontFooting.wanted(ruin), "a house drawn as one whole model gets a footing like a kit house")
+	ruin.earthen = true
+	check(not FrontFooting.wanted(ruin), "a house in the earth gets no stone footing")
+	ruin.free()
 	var level_icon: PortalIcon = _fortress()
 	check_eq(FrontFooting.lay(level_icon, level), 0.0, "a house on level land gets no footing")
 	var afloat: PortalIcon = _fortress()

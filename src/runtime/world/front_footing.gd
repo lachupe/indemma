@@ -6,6 +6,11 @@ const LOWEST_SHARE: float = 0.08
 const AIR_LEAST: float = 0.08
 
 
+static func wanted(icon: PortalIcon) -> bool:
+	return icon.has_meta(HouseKitCrown.DOOR_FOOT_META) \
+		or (icon.has_meta(PortalIcon.ENTRANCE_META) and icon.kind in ["house", "hut"] and not icon.earthen)
+
+
 static func lay(icon: PortalIcon, ground: Callable) -> float:
 	if not ground.is_valid() or icon.has_meta(BuildingFront.ON_WATER) or icon.has_meta(META):
 		return 0.0
