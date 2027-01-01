@@ -1,7 +1,7 @@
 ---
 id: "FIX.1664"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,12 +11,11 @@ topic_plan: "self"
 fast_check: "a shipped-file-equals-tool-output test per layer"
 deep_check: "bake and look at changed water, mist, climbs, skies"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification"]
 landed: "ac0fd947d9b6 2027-01-01"
 landed_work: "e86bed2c3f62"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "96c9af9449", "verdict": "land", "check": ["test_readings_shipped_plain_run.py"], "source": "<storage>/topics/bugfixing-1230/review-331.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "ac0fd947d9b6 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (162 commit(s) with changes after the judged 96c9af9449) \u00b7 planned: scenario \u00b7 Each reading layer and data/door_reads.json equals its tool's output and each changed row fits the room words"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification"]
+review: {"reviewer": "closing reviewer", "model": "opus", "day": "2027-01-01", "sha": "b23d4ebf76", "verdict": "land", "check": ["test_readings_shipped_plain_run.py"], "source": "<storage>/topics/bugfixing-1230/REVIEW-closing-0101.md", "landed": "ac0fd947d9b6 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2027-01-01"
 ---
 
 # FIX.1664 — Five reading layers are older than the readings they are made from (materials, water, mist, climbs, skies)
@@ -121,3 +120,14 @@ Review 2026-12-25 of 913345397d, left out of the bake: HOLD. The remade readings
 ## Note 2026-12-31
 
 31 Dec: closed after review 331 (Neon, LAND, nothing remaining): on main since 25 Dec, baked last in bake1230e. The 46 door answers without a map door flag are FIX.2454.
+
+## Independent review 2027-01-01 · b23d4ebf76 · closing reviewer
+
+- reviewer: closing reviewer
+- model: opus
+- day: 2027-01-01
+- sha: b23d4ebf76
+- verdict: land
+- check: test_readings_shipped_plain_run.py
+- source: <storage>/topics/bugfixing-1230/REVIEW-closing-0101.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
