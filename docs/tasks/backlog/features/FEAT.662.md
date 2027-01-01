@@ -91,3 +91,7 @@ State 2026-12-24 02:10, for whoever continues if the laptop is away. Branches, a
 ## Four bodies ordered 2027-01-01
 
 The user, 2027-01-01, on the young troll's new picture and on own bodies for Thurn, Harry Goatleaf and the lamp-lighter of Bree: "Looks good, make the models with the same tripoAI session, tell it to use meshy agent. And then wire the models". Grinder keeps Grinder_Matriarch_Tripo. Brief with the game's words and the mob keys: <storage>/intake-1230/four-bodies-0101.md.
+
+## Note 2027-01-01
+
+2027-01-01: ten rows added to docs/model-requests.md (branch intake/model-requests-0101): young troll, Thurn, Harry Goatleaf, lamp-lighter (modelled, to install and bind); Eldinor, steward of the Valar, shared innkeeper (wishes); Bree guard, elven gatekeeper, grey-cloaked elven huntsman (pin to existing bodies).
