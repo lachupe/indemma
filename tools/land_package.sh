@@ -709,13 +709,15 @@ phase_publish() {
   while IFS= read -r line; do step "$line"; done < <(grep -E '^publish: ' "$log_dir/publish.log")
 }
 places_joined() {
-  local code=0
+  local code=0 left
   python3 tools/hand_conflicts.py changed "--base=$base" > "$log_dir/places.log" 2>&1 || code=$?
+  left=$code
+  [ "$code" != 1 ] || grep -qE '^(clash|lost|spec): ' "$log_dir/places.log" || code=crash
   case "$code" in
     0) ;;
     1) faults+=("the joined branches stand a room on another or lose a hand place (places.log): $(grep -E '^(clash|lost|spec): ' "$log_dir/places.log" | head -n 3 | paste -sd'|')") ;;
     2) step "NOT ASKED whether the joined branches stand a room on another: $(tail -n 1 "$log_dir/places.log"); the preflight asks again" ;;
-    *) faults+=("the check of the joined branches' places crashed with exit $code, no clash is claimed (places.log)") ;;
+    *) faults+=("the check of the joined branches' places crashed with exit $left, no clash is claimed (places.log)") ;;
   esac
 }
 say_hits() {

@@ -239,11 +239,11 @@ class TheNet(MadeUpMap):
 
     def test_the_same_rooms_placed_on_each_other_again_are_a_new_hit(self):
         conflicts = self.ask({HAND: layer(WEST | SOUTH)})
-        for branch, commit in (("land/one", "abc1234"), ("main", "abc1234"), ("land/two", "def5678"), ("main", "def5678")):
+        for branch, commit in (("land/one", "abc1234"), ("main", "abc1234"), ("land/two", "def5678"), ("main", "def5678"), ("main", "0a1b2c3"), ("main", "0a1b2c3")):
             self.late_branch.return_value = branch
             with mock.patch.object(hand_conflicts, "written_in", return_value=commit):
                 hand_conflicts.record(conflicts, "a late check")
-        self.assertEqual([hit["branch"] for hit in hand_conflicts.read_hits()], ["land/one", "land/two"])
+        self.assertEqual([hit["branch"] for hit in hand_conflicts.read_hits()], ["land/one", "land/two", "main"])
 
     def test_a_clash_on_an_authors_branch_is_said_and_not_counted(self):
         conflicts = self.ask({HAND: layer(WEST | SOUTH)})

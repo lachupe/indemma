@@ -401,7 +401,7 @@ def hits_locked(path: Path):
 def same_placing(hit: dict, kind: str, by_commit: dict[str, str], branch: str) -> bool:
     if hit["kind"] != kind or set(hit["rooms"]) != set(by_commit):
         return False
-    return hit.get("branch") == branch or dict(zip(hit["rooms"], hit["written_in"], strict=True)) == by_commit
+    return (branch != "main" and hit.get("branch") == branch) or dict(zip(hit["rooms"], hit["written_in"], strict=True)) == by_commit
 
 
 def record(conflicts: list[Conflict], by: str) -> list[dict]:

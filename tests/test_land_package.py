@@ -654,6 +654,13 @@ class LandPackage(unittest.TestCase):
         self.assertIn("crashed with exit 3, no clash is claimed (places.log)", self.steps("pkg-places"))
         self.assertNotIn("stand a room on another or lose", self.steps("pkg-places"))
 
+    def test_a_places_check_that_dies_before_it_answers_is_a_crash_too(self):
+        self.branch("feat/a", **{"tools/hand_conflicts.py": "raise ImportError('a module is gone')\n"})
+        done, calls = self.run_package("pkg-places", "--alone", "feat/a")
+        self.assertEqual((done.returncode, calls), (1, ["sync"]), done.stdout + done.stderr)
+        self.assertIn("crashed with exit 1, no clash is claimed (places.log)", self.steps("pkg-places"))
+        self.assertNotIn("stand a room on another or lose", self.steps("pkg-places"))
+
     def test_the_open_hits_are_named_in_the_steps(self):
         self.branch("feat/a", **{"tools/hand_conflicts.py": "import sys\nif sys.argv[1] == 'hits':\n    print('placing hits open: 1: clash mume:1 and mume:2 on land/x')\n"})
         done, _ = self.run_package("pkg-hits", "--alone", "feat/a")
