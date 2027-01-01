@@ -269,7 +269,7 @@ func run() -> void:
 	check(targets.selection_kind() == TargetState.KIND_INVENTORY and targets.selection_word() == "inventory.lantern"
 		and inv_win.is_selected_source("inventory", 0, ""),
 		"InventoryWindow.select_item publishes unambiguous inventory selection: %s" % targets.selection_word())
-	inv_win._menu_source = inv_win.selected_source.duplicate(true)
+	inv_win.collect_actions()
 	inv_win.target_selected_item()
 	await settle()
 	check(targets.target_kind == TargetState.KIND_INVENTORY and targets.target_word() == "inventory.lantern"
