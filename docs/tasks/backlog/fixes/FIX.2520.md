@@ -53,3 +53,7 @@ Gate of bake0101b, tests/entrances_smoke.gd: at the front of space:camp-in-the-r
 ## Note 2027-01-01
 
 The user, 1 Jan 2027, asked by Bugfixing "May this version land with the camp's front partly in the hill and the three boulders in the air, both to be mended in the next bake?": "Land". Postponed for bake0101b: entrances_smoke.
+
+## Note 2027-01-01
+
+Where it happens (kept lands of bake0101b): the room's floor is 6.44 in the stamp step, but the surface solve raises a hill of 14 to 15 over the whole room, and a step after the cliffs cuts the floor back out to 7.90. The camp's front so stands in a pit whose east wall is still 12 to 15. Mend: the surface solve must hold the room's own floor and the front's ground; the cut afterwards is only the symptom's repair. Arrays: same folder as FIX.2519.
