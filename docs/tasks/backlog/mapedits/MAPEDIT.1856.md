@@ -58,3 +58,7 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Found 2027-01-01
+
+Found by the reviewer of MAPEDIT.679, from the baked pieces, no picture yet. Room 104165 has no east exit and its words say the Great Hedge 'bends from west to south here', but on the east side stands only scattered low thicket, tops 5.72 to 8.63 against a floor of 7.60. Wanted: the hedge goes round the corner and closes the east side as it does the north (lowest top 2.56 over the floor there). First a picture of 104165 east and north. Needs a bake. Source: storage/topics/town-reports-1231/REVIEW-landed2.md
