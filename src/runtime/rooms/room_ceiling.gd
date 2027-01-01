@@ -197,7 +197,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			var kit: bool = kit_roofed(catalogue, beyond)
 			if not kit:
 				their_top = minf(their_top, standard_edge() * scale + floor_of(catalogue, beyond) - floor_of(catalogue, view.id))
-			if kit and not hall_id.is_empty() and str(theirs.get("hall_id", "")) == hall_id and str(theirs["kind"]) != TIMBER \
+			if kit and not hall_id.is_empty() and str(theirs.get("hall_id", "")) == hall_id and vaults_level(catalogue, view.id, outline, beyond, theirs) and str(theirs["kind"]) != TIMBER \
 					and (str(theirs["kind"]) in ROCKY) == (kind in ROCKY) and drawn_alike(catalogue, view.id, beyond, side):
 				room_through[side] = true
 			elif their_top < float(outline["tops"][side]) * scale - SEAM_LEAST:
@@ -386,6 +386,12 @@ static func skirts_of_runs(runs: Array, storeyed: bool, meets: float, scale: flo
 		if whole < 0.0 or bottom < whole:
 			made.append(Vector3(float(run[0]), float(run[1]), bottom))
 	return made
+
+static func vault_level(catalogue: MapCatalogue, id: String, outline: Dictionary) -> float:
+	return floor_of(catalogue, id) + float(outline["edge"]) * MapLayout.room_scale(catalogue.layout, id)
+
+static func vaults_level(catalogue: MapCatalogue, id: String, outline: Dictionary, beyond: String, theirs: Dictionary) -> bool:
+	return absf(vault_level(catalogue, id, outline) - vault_level(catalogue, beyond, theirs)) < SEAM_LEAST
 
 static func floor_of(catalogue: MapCatalogue, id: String) -> float:
 	return catalogue.layout.ground.stand_height(id) if catalogue.layout.ground != null else 0.0
