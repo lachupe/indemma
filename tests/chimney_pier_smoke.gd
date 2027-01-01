@@ -155,7 +155,7 @@ func check_chasm(floor_y: float, scale: float) -> void:
 		tints[part] = Vector2(minf(span.x, shade), maxf(span.y, shade))
 	var what: String = "from a floor at %.1f, scaled %s," % [floor_y, scale]
 	check(absf(floor_y - bottom - ChimneyChasm.DEPTH) < CLOSE, "%s the chasm ends at the black: %.1f" % [what, bottom])
-	check(top > floor_y - ChimneyChasm.wall_drop(level) and top < ChimneyChasm.lowest_floor(level), "%s it begins behind the wall's foot, under the lowest floor: %.1f" % [what, top])
+	check(top > floor_y - ChimneyChasm.RIM and top < floor_y, "%s it begins behind the rim, under the floor: %.1f" % [what, top])
 	check(absf(pier_top - ChimneyPier.lowest(core, floor_y)) < CLOSE, "%s the pillar goes on where its courses end: %.2f" % [what, pier_top])
 	var pier: Node3D = ChimneyPier.build(core, floor_y, Vector3i.ZERO)
 	var ends: float = INF
@@ -163,30 +163,39 @@ func check_chasm(floor_y: float, scale: float) -> void:
 		ends = minf(ends, (pier.transform * part.transform * part.mesh.get_aabb()).position.y)
 	pier.free()
 	check(absf(ends - ChimneyPier.lowest(core, floor_y)) < CLOSE, "%s the courses end where they say: %.2f" % [what, ends])
-	check(closest > half - ChimneyChasm.ALONG - ChimneyChasm.LEDGE_MOST, "%s the cliff leaves the opening free but for its ledges: %.1f of %.1f" % [what, closest, half])
+	check(closest > half - ChimneyChasm.ALONG - ChimneyChasm.CHIPPED, "%s the cliff leaves the opening free: %.1f of %.1f" % [what, closest, half])
 	check(deep_light < 0.01, "%s nothing is lit at the bottom: %.3f" % [what, deep_light])
 	for part: int in [2, 3, 4]:
 		var near: Vector2 = tints.get(part, Vector2.ZERO)
 		var far: Vector2 = tints.get(part + 1, Vector2.ONE)
 		check(far.y < near.y * 0.9, "%s it darkens from %d units down: %.3f then %.3f" % [what, part * 20, near.y, far.y])
-		check(part > 3 or near.y > near.x * 3.5, "%s lit edges stand out from the dark under each course %d units down: %s" % [what, part * 20, near])
-	check_ledges(ChimneyChasm.rounded(loops[0]), what)
+	check_broken(ChimneyChasm.spaced(loops[0]), what)
 	var high: Color = ChimneyChasm.stone(5.0)
 	var low: Color = ChimneyChasm.stone(60.0)
 	check(high.r > high.b and low.b > low.r, "the stone cools with depth: %s %s" % [high, low])
 
-func check_ledges(line: PackedVector2Array, what: String) -> void:
-	var noise: FastNoiseLite = ChimneyChasm.rock()
-	var standing: int = 0
-	var bare: int = 0
-	var asked: int = 0
-	for depth: int in range(20, int(ChimneyChasm.SEEN_DEPTH), 9):
+func check_broken(line: PackedVector2Array, what: String) -> void:
+	var rock := ChimneyChasm.Rock.new()
+	var before: float = NAN
+	var shelves: Array[int] = []
+	var flat: Array[int] = []
+	for depth: int in range(25, int(ChimneyChasm.SEEN_DEPTH), 2):
+		var sum: float = 0.0
+		var least: float = INF
+		var most: float = -INF
 		for point: Vector2 in line:
-			var out: float = ChimneyChasm.ledge_at(noise, point * Grid.SIZE, depth)
-			asked += 1
-			standing += 1 if out >= 1.0 else 0
-			bare += 1 if out == 0.0 else 0
-	check(standing * 20 > asked and bare * 2 > asked, "%s ledges stand here and there, most of the cliff bare: %d out and %d bare of %d" % [what, standing, bare, asked])
+			var out: float = rock.face(point * Grid.SIZE, depth).x
+			sum += out
+			least = minf(least, out)
+			most = maxf(most, out)
+		var mean: float = sum / line.size()
+		if most - least < 3.0:
+			flat.append(depth)
+		if not is_nan(before) and absf(mean - before) > 1.0:
+			shelves.append(depth)
+		before = mean
+	check(shelves.is_empty(), "%s no shelf runs all the way round: %s" % [what, shelves])
+	check(flat.is_empty(), "%s the rock stands out and falls back along every height: %s" % [what, flat])
 
 func check_levels() -> void:
 	var map := made_up_catalogue({LOW: {}, LANDING: {"cell": Vector3i(0, 0, 1)}, BESIDE: {"cell": Vector3i(2, 0, 0)},

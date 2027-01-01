@@ -398,9 +398,9 @@ the ground under its footprint. The rooms of a compact space stand level in thei
   splits round the pillar, is its floor (`MapLayout.model_floor()`). That road is wider than a cell, so the shaft there also
   opens the part of each cell beside it that no room covers (`ChimneyLevels.beside_road()`), up to both parapets; a cell with
   any other room in it stays closed. Under these levels' floors `ChimneyChasm` stands instead of the stubs, mouths and the warm
-  light: the shaft's walls end 10 m under the lowest of the floors, and a rough cliff steps back from there in courses with sparse
-  broken ledges, the pillar going on inside it, both cooler and darker with depth (`ChimneyChasm.light()`) to the black at
-  160 m. Nothing down there is lit or looks like a way. Every other level keeps the one point and opens whole free cells alone (ADR 0619). `tests/chimney_pier_smoke.gd` needs no bake, `tests/chimney_shaft_smoke.gd` reads the shipped map.
+  light: under the shaft's own rim broken rock goes down, leaning blocks of uneven size with clefts between them that fall
+  back with depth, never a shelf all the way round, the pillar going on inside it, both cooler and darker with depth
+  (`ChimneyChasm.light()`) to the black at 160 m. Nothing down there is lit or looks like a way, and no ledges hang over the floor. Every other level keeps the one point and opens whole free cells alone (ADR 0619). `tests/chimney_pier_smoke.gd` needs no bake, `tests/chimney_shaft_smoke.gd` reads the shipped map.
 - **Spiral stairs** (`SpiralStair`, `SpiralStairSteps`; the Endless Stair, MAPEDIT.17): a room whose name calls it a
   stair, whose words say it spirals or winds, with a way up and down and at most one along the ground, is a quarter turn
   round a newel in one corner of its cell (the user's sketch, 2026-10-25): a few wedge steps with a small rise filling

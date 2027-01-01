@@ -315,7 +315,7 @@ func check_drawn(id: String) -> void:
 	check(shaft.visible and int(level.get("storey", 999)) == layout.storey_of(id), "%s: the shaft is shown for its level (%s)" % [id, level.get("name", "")])
 	var depths: Node3D = (shaft as ChimneyShaft).depths
 	var deep: bool = level.has("core")
-	check(depths != null and depths.has_node("FaceWest") and depths.has_node("FaceEast") and int(depths.get_meta("layers", 0)) >= (1 if deep else 4)
+	check(depths != null and depths.has_node("FaceWest") and depths.has_node("FaceEast") and (deep or int(depths.get_meta("layers", 0)) >= 4)
 		and depths.find_children("*", "OmniLight3D", true, false).size() == (0 if deep else 1) and depths.has_node("Mouths") != deep,
 		"%s: the shaft's two cliffs with their layers, and under the floor one warm light, or round the stair's pillar the chasm alone (ChimneyDepths)" % id)
 	check(shaft.has_node("Chasm") == deep, "%s: the chasm goes down round the stair's own pillar and nowhere else" % id)
