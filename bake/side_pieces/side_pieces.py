@@ -2281,6 +2281,10 @@ NOT_TAKEN, TAKEN_SHELL, TAKEN_ROCK_WALL = 0, 1, 2
 
 
 def shell_take(shell_rooms, told):
+    """Fact side.shell_take, the one decider: what the cave shell takes of the edge `key` (`kit`: kit pieces stand on it; `entrance`: it has one):
+    NOT_TAKEN where the shell draws none of its rooms, TAKEN_ROCK_WALL where a built room of the same frame keeps its kit wall in the rock (not on
+    water, not an entrance under the open sky, never an undrawn room, which keeps no wall), TAKEN_SHELL else. `told`: {room: {"frame", "watery",
+    "sky", "undrawn"}}. Baked into the side index (`shell`)."""
     def take(key, kit, entrance):
         ids = side_key.rooms_of(key)
         own = [rid in shell_rooms for rid in ids]
