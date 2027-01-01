@@ -1,7 +1,7 @@
 {
   "mume:1925227": {
     "finish": ["cut_stone", "747a80"],
-    "windows": {"faces": ["north", "east", "south", "west"], "centres": [-3.65, 3.65], "width": 0.22, "sill": 2.67, "height": 1.18},
+    "windows": {"faces": ["north", "east", "west"], "centres": [-3.65, 3.65], "width": 0.22, "sill": 2.67, "height": 1.18},
     "furnishing": "sentry"
   },
   "mume:12427382": {
