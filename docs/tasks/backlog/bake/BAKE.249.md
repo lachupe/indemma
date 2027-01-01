@@ -10,13 +10,13 @@ verification: {"measurement": "the next full bake: step 8f against 262.9 s of ba
 topic_plan: "self"
 fast_check: "tests of cover_field and far_levels"
 deep_check: "next normal bake (no trial, the user)"
-review: {"reviewer": "fresh reviewer, 1 January", "model": "Claude Opus", "day": "2027-01-01", "sha": "efd2b4e33417", "verdict": "land", "check": ["test_cover_field.py", "test_land_drawn.py"], "remaining": "The speed is measured in the next full bake. Before landing: scripts_compile_smoke green (the landing gate); wakes 7c, 8f and 8n once", "source": "<storage>/topics/far-view-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
-implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
 stage: "handed-over"
 branch: "perf/249-far-inputs-0101@ec70bb82df"
 worktree: "mume3d-far-inputs"
 stage_note: "Together with BAKE.248/249 on one branch, gate passed on ec70bb82df. Needs a bake (5, 5h, 7, 7c, 7p, 7s, 8f, 8n), only one that is run anyway."
 assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/249-far-inputs-0101@ec70bb82df", "started": "2027-01-01T04:48:27Z"}
+implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
+review: {"reviewer": "fresh reviewer, 1 January evening", "model": "Claude Opus", "day": "2027-01-01", "sha": "2aaf4f500740", "verdict": "land", "check": ["test_step_schedule.py", "test_gate_lists.py", "room_steps_smoke"], "measured": "8f took 642 s on 1 worker in bake0101b; after the change not measured", "remaining": "8f's time in the next full bake", "source": "<storage>/topics/gate-44-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
 ---
 
 # BAKE.249 — Far view (8f): no work for points without cover, pictures held whole, miniatures compared in their own box
@@ -85,3 +85,16 @@ The cure is on branch perf/300-gate-list-44-0101 @ dd17b3409c (pushed; replaces 
 ## Note 2027-01-01
 
 Handed over 21:18 on perf/300-gate-list-44-0101 @ 9308e19b0f; its landing gate is red only in old_kit_smoke and test_old_kit_list (room 101801, red on main, MAPEDIT.1857).
+
+## Independent review 2027-01-01 · 2aaf4f500740 · fresh reviewer, 1 January evening
+
+- reviewer: fresh reviewer, 1 January evening
+- model: Claude Opus
+- day: 2027-01-01
+- sha: 2aaf4f500740
+- verdict: land
+- check: test_step_schedule.py, test_gate_lists.py, room_steps_smoke
+- measured: 8f took 642 s on 1 worker in bake0101b; after the change not measured
+- remaining: 8f's time in the next full bake
+- source: <storage>/topics/gate-44-0101/REVIEW.md
+- recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
