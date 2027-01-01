@@ -22,8 +22,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each tool that writes, joins or hands over places refuses a change that stands a room on another or loses a hand's place, on the whole map, and names both rooms and who placed each.
+- The joined hand layer of two branches, each fine alone, is asked before the bake.
+- A line written straight into the layer is a fault of the branch before any bake.
+- The late checks list and count each hit with the spec and commit it came from.
 
 ## Validation
 
