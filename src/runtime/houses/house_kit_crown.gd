@@ -430,7 +430,7 @@ const METALS_MESH: StringName = &"leaf_metals"
 static func leaf_metals(mesh: Mesh) -> Dictionary[String, Mesh]:
 	var made: Dictionary[String, Mesh] = {}
 	if mesh.has_meta(METALS_MESH):
-		made.assign(mesh.get_meta(METALS_MESH) as Dictionary)
+		made.assign(TypedRead.dict_of(mesh.get_meta(METALS_MESH)))
 		return made
 	var kinds: Array[String] = []
 	for surface: int in mesh.get_surface_count():
