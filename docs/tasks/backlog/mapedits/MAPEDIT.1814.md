@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1814"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ landed: "a0891bc70182 2026-12-31"
 landed_work: "e4ae573414b2"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Mapedit and small map fixes"]
 review: {"reviewer": "a4eacf8ef167927ff", "model": "opus", "day": "2027-01-01", "sha": "7905a77fa829", "verdict": "land", "check": ["test_land_rock_surfaces.py"], "source": "<storage>/topics/town-reports-1231/REVIEW-landed.md", "landed": "a0891bc70182 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera)"
+visual_proof: {"landed": "a0891bc70182 2026-12-31", "scope": "7ef1f6880ec74b50509ce1b5a6abe383a4ef78e3ee4146431930ce7ca4b38863", "cameras": ["8345|6931.92:62.48:262.8:122.4:15.9"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1814/53c4ddb4b02e961d3bd49f8be81642bdc1d52b4a5daffc35dfe00c1205e8d11d-2027-01-01-8345-player.png", "<keep>/finds/after-pictures/MAPEDIT.1814/23b5a1388fdb98ad7fc8ffd1532156de1de6d9d5bab77b40c672013e450bfef2-2027-01-01-8345-overview.png"], "condition": "Check every requested change in the reported room and inspect the whole room", "head": "7905a77fa82959a10b1dc2a5e556a89c298800b7", "reason": "yes: the gate is smaller, flat at the top, in light grey mountain rock, and the dark peak toward this side is gone (8345-player)"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1814 — wolfgate needs to be a bit smaller, i would even say, inverted over Y axis, so that it is not that p
@@ -214,3 +214,9 @@ Pictures: the request camera, 8345 facing west, and from the south (an old open 
 - check: test_land_rock_surfaces.py
 - source: <storage>/topics/town-reports-1231/REVIEW-landed.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Verification 2027-01-01: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1814/53c4ddb4b02e961d3bd49f8be81642bdc1d52b4a5daffc35dfe00c1205e8d11d-2027-01-01-8345-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1814/23b5a1388fdb98ad7fc8ffd1532156de1de6d9d5bab77b40c672013e450bfef2-2027-01-01-8345-overview.png

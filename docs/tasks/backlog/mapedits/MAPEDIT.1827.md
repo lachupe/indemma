@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1827"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -15,9 +15,6 @@ deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 landed: "bfc1280a2243 2026-12-31"
-review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "25ef9db198ff", "verdict": "land", "check": ["test_side_compose.py", "test_side_kits.py"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "bfc1280a2243 2026-12-31"}
-stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: the look at the baked world; a review of what landed (25 commit(s) with changes after the judged 25ef9db198ff); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1827 — What are this bushes in the city? Elven city??
@@ -148,3 +145,15 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: the look at the baked world
 - source: <storage>/topics/lorien-1230/REVIEW-3.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Verification 2027-01-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the round bushes on the paving are gone, but a ragged, reed-like hedge still runs along the north side and pieces of it float over the paving and benches; that is still wild growth in an elven city (MAPEDIT.1827/21957-player)
+
+Look at: room 21957, the north side, and the hedge at the camera's place in the east, eye height
+
+Pictures:
+- <storage>/tmp/verify-0101b/tickets/MAPEDIT.1827/21957-player.png
+- <storage>/tmp/verify-0101b/tickets/MAPEDIT.1827/21957-overview.png

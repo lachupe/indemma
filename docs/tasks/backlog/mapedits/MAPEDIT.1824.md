@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1824"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -17,8 +17,8 @@ landed: "ff1344a4c43a 2026-12-31"
 landed_work: "e4ae573414b2"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 review: {"reviewer": "a4eacf8ef167927ff", "model": "opus", "day": "2027-01-01", "sha": "7905a77fa829", "verdict": "land", "check": ["test_roofs_seen_from_below.py"], "source": "<storage>/topics/town-reports-1231/REVIEW-landed.md", "landed": "ff1344a4c43a 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera)"
+visual_proof: {"landed": "ff1344a4c43a 2026-12-31", "scope": "51422b1aa636dd65313564c50fb76f4b6faa967e7b8986d7d647079346ea90c8", "cameras": ["21985|6336:1.55:1669.1:356.6:-36.4"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1824/4c30cb482fdc99a117a658ba421a62309262b8ab3343f336a3b7e00b79fef24f-2027-01-01-21985-player.png", "<keep>/finds/after-pictures/MAPEDIT.1824/f504e9f0a82ef8300b5e3754ab5fd2dad848b068a4d8085cccaaa4035d7e1993-2027-01-01-21985-down.png", "<keep>/finds/after-pictures/MAPEDIT.1824/64b77d4ffadd7035b96e106ac392795a28074a9f30ae81b3b46e8926e584306e-2027-01-01-21985-overview.png"], "condition": "Check every requested change in the reported room and inspect the whole room", "head": "7905a77fa82959a10b1dc2a5e556a89c298800b7", "reason": "yes: from below the closed underside of the forge's roof is drawn, no sky through it (21985-player)"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1824 — the roof disappears when looking from below
@@ -165,3 +165,10 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: test_roofs_seen_from_below.py
 - source: <storage>/topics/town-reports-1231/REVIEW-landed.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Verification 2027-01-01: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1824/4c30cb482fdc99a117a658ba421a62309262b8ab3343f336a3b7e00b79fef24f-2027-01-01-21985-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1824/f504e9f0a82ef8300b5e3754ab5fd2dad848b068a4d8085cccaaa4035d7e1993-2027-01-01-21985-down.png
+- <keep>/finds/after-pictures/MAPEDIT.1824/64b77d4ffadd7035b96e106ac392795a28074a9f30ae81b3b46e8926e584306e-2027-01-01-21985-overview.png

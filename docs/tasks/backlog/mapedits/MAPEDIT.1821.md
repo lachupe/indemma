@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1821"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,11 +14,7 @@ fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 landed: "864de26ea55d 2026-12-31"
-landed_work: "e4ae573414b2"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
-review: {"reviewer": "a4eacf8ef167927ff", "model": "opus", "day": "2027-01-01", "sha": "7905a77fa829", "verdict": "land", "check": ["test_bridge_hand_models.py"], "source": "<storage>/topics/town-reports-1231/REVIEW-landed.md", "landed": "864de26ea55d 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1821 — the bridge also lacks the textures, and some real surface
@@ -171,3 +167,15 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: test_bridge_hand_models.py
 - source: <storage>/topics/town-reports-1231/REVIEW-landed.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Verification 2027-01-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the span is now carved white stone, but at its west foot a flat grass patch with cut edges lies over the deck and a white splinter sticks out, so the surface does not begin at the foot (21966-player, lower left)
+
+Look at: room 21966, the west end of the deck, eye height
+
+Pictures:
+- <storage>/tmp/verify-0101b/tickets/MAPEDIT.1821/21966-player.png
+- <storage>/tmp/verify-0101b/tickets/MAPEDIT.1821/21966-overview.png

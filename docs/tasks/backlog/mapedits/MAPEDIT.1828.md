@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1828"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -15,10 +15,6 @@ deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 landed: "620dd8a96c97 2026-12-31"
-landed_work: "04e63c1e19f1"
-review: {"reviewer": "independent reviewer a8e63760ecce8d1a7", "model": "opus", "day": "2026-12-31", "sha": "620dd8a96c97", "verdict": "land", "check": ["stair_trunks_smoke"], "remaining": "none in code; the user's look at stairs 21963 and 21969 after the bake", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "620dd8a96c97 2026-12-31"}
-stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none in code; the user's look at stairs 21963 and 21969 after the bake; a review of what landed (1 commit(s) with changes after the judged 620dd8a96c97); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1828 — What is this slab stair? we cannot use this crap model, really
@@ -164,3 +160,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Picture of the baked world, 2026-12-31
 
 21963 and 21969 on 731735053e: white stone steps with a balustrade in place of the slab stair. Right. (storage/topics/town-reports-1231/pics-main/stairs-21963.png, stairs-21969.png)
+
+## Verification 2027-01-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the slab stair is gone, but the marble steps stand alone on level paving and grass and lead nowhere; the acceptance asks that the path climbs on them (21963-player, stairs-21969-full). The verifier passed the look; the session lead changed it to a fail.
+
+Look at: rooms 21963 and 21969, the steps from the side, eye height
+
+Pictures:
+- <storage>/tmp/verify-0101b/tickets/MAPEDIT.1828/21963-player.png
+- <storage>/tmp/verify-0101b/tickets/MAPEDIT.1828/21963-overview.png

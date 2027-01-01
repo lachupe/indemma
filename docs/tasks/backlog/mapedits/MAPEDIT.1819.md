@@ -167,3 +167,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: test_bridges_under.py
 - source: <storage>/topics/town-reports-1231/REVIEW-landed.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Retake 2027-01-01
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): the bridge at 21959 and 21966 has its stream below it, but the words ask for every bridge and no picture shows another one
+Missing view: rooms 2434, 3184, 7131, 21792 and 96230 (bridges whose words tell of water), each from the bank beside the deck at eye height, looking at the water under it; and rooms 21954 and 105228 (words without water), same view
+Capture plan: 621923f8c277ed6164403cd3728b37432d642939796d29aef6301155dcb651f4

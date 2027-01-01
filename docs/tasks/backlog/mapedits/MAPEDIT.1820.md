@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1820"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -17,8 +17,8 @@ landed: "7a2dbbc04934 2026-12-31"
 landed_work: "e4ae573414b2"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 review: {"reviewer": "a4eacf8ef167927ff", "model": "opus", "day": "2027-01-01", "sha": "7905a77fa829", "verdict": "land", "check": ["test_lorien_rooms.py"], "source": "<storage>/topics/town-reports-1231/REVIEW-landed.md", "landed": "7a2dbbc04934 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera)"
+visual_proof: {"landed": "7a2dbbc04934 2026-12-31", "scope": "09ceb33771fcc3f84d15bf4a4bf765e9e202e52e8f11bed684b2291b8d84f0e4", "cameras": ["21958|6371:1.55:1776:262.7:33.5"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1820/752fc7a0e6a644843d1ac5648c0d84e61b66ed3921804a816eefdc628e615b7b-2027-01-01-21958-player.png", "<keep>/finds/after-pictures/MAPEDIT.1820/017de2170e93ba7ce15837f37981f07f52d8155586857d102ada9b11f3aeb3d2-2027-01-01-21958-overview.png"], "condition": "Check every requested change in the reported room and inspect the whole room", "head": "7905a77fa82959a10b1dc2a5e556a89c298800b7", "reason": "both asks: a modelled garden stands in place of the basic one"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1820 — Very, very basic model. THis needs an uplift
@@ -163,3 +163,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: test_lorien_rooms.py
 - source: <storage>/topics/town-reports-1231/REVIEW-landed.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Verification 2027-01-01: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1820/752fc7a0e6a644843d1ac5648c0d84e61b66ed3921804a816eefdc628e615b7b-2027-01-01-21958-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1820/017de2170e93ba7ce15837f37981f07f52d8155586857d102ada9b11f3aeb3d2-2027-01-01-21958-overview.png

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1817"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -17,8 +17,8 @@ landed: "22de55953097 2026-12-31"
 landed_work: "59f97f25d20f"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 review: {"reviewer": "a4eacf8ef167927ff", "model": "opus", "day": "2027-01-01", "sha": "7905a77fa829", "verdict": "land", "check": ["test_model_water.py"], "source": "<storage>/topics/town-reports-1231/REVIEW-landed.md", "landed": "22de55953097 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera)"
+visual_proof: {"landed": "22de55953097 2026-12-31", "scope": "b048edad4873e91ad1a5c529c8483ba2b98723b880246954d2efa02f2eed75ed", "cameras": ["22010|6352:1.55:1716:6:3.1"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1817/8bc638765e6e4940f7d10817941d784c653892fe6f2dc522d9a287b06a186425-2027-01-01-22010-player.png", "<keep>/finds/after-pictures/MAPEDIT.1817/510b336465ad3be1700731c2eec4e0891eaf0fa5f768ac0f3788c972ae2aaceb-2027-01-01-22010-overview.png"], "condition": "Check every requested change in the reported room and inspect the whole room", "head": "7905a77fa82959a10b1dc2a5e556a89c298800b7", "reason": "yes: water falls from both bowls and fills the basin (22010-player)"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1817 — no watre in the fountain
@@ -178,3 +178,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: test_model_water.py
 - source: <storage>/topics/town-reports-1231/REVIEW-landed.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Verification 2027-01-01: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1817/8bc638765e6e4940f7d10817941d784c653892fe6f2dc522d9a287b06a186425-2027-01-01-22010-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1817/510b336465ad3be1700731c2eec4e0891eaf0fa5f768ac0f3788c972ae2aaceb-2027-01-01-22010-overview.png
