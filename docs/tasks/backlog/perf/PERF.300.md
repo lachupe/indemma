@@ -10,13 +10,13 @@ verification: {"scenario": "728 builds in steps under 15 ms"}
 topic_plan: "self"
 fast_check: "the room build timing of FIX.2147"
 deep_check: "the same timing over all rooms with props and no floor record"
-review: {"reviewer": "fresh reviewer, 1 January", "model": "Claude Opus", "day": "2027-01-01", "sha": "9c2313492707", "verdict": "hold", "check": ["wall_stuff_smoke", "trunk_middles_smoke", "way_drafts_smoke", "portal_draft_smoke", "room_ladder_smoke"], "measured": "pieces over 15 ms on the same 49 places: ways 162 to 27, make 87 to 10, ground 85 to 48", "remaining": "F1 and F2 before landing, F3 to F7 on the same branch; room 728 still has pieces of 176 to 209 ms", "source": "<storage>/topics/room-pieces-0101/REVIEW.md", "holders": ["fresh reviewer, 1 January"], "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
-implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
 stage: "handed-over"
 branch: "perf/300-room-pieces-0101@9036ab4d6c"
 worktree: "mume3d-far-inputs"
 stage_note: "First part; no bake; the ticket stays open for the second part"
 assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/300-room-pieces-0101@9036ab4d6c", "started": "2027-01-01T07:44:04Z"}
+implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
+review: {"reviewer": "fresh reviewer, 1 January", "model": "Claude Opus", "day": "2027-01-01", "sha": "9036ab4d6c6d", "verdict": "land", "check": ["wall_stuff_smoke", "trunk_middles_smoke", "way_drafts_smoke", "portal_draft_smoke", "room_ladder_smoke"], "measured": "pieces over 15 ms on the same 49 places: ways 162 to 27, make 87 to 10, ground 85 to 48", "remaining": "second part on perf/300-houses-ahead-0101: ceiling outline of 776, first loads, town and Legend houses, N1 of the second look; a play check with a window", "source": "<storage>/topics/room-pieces-0101/REVIEW.md", "held_by": ["fresh reviewer, 1 January"], "answers": "The same reviewer's second look: F1 to F7 repaired, seven mirror lines hold", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
 ---
 
 # PERF.300 — Room 728 takes about 70 ms to build in one go and has no baked floor row
@@ -65,3 +65,18 @@ In play room 728 is never built in one go: the ladder makes it in pieces (ground
 ## First part 2027-01-01
 
 Branch perf/300-room-pieces-0101: kit table asked once per mesh, trunk heights in one pass, ways shaped on a worker, kit house fronts laid ahead. Review findings F1 to F7 repaired at a67c78de94. Left, slow pieces of the second run: first mesh of a model (ground about 41, ways 20, spaces 22; a way's own leaves are not in BarrierPreload), Legend houses 9, town houses in the tail 6, RoomCeiling.outline_of in 776 (408 ms, once), knob_on_land 6, ways 118701 and 120162, house materials' first load. Room 728 still has pieces of 176 to 209 ms, most of it keep_clear_of_spaces (164 ms) and first reads of models. 11,908 rooms have trees and props and no floor record; most are taken to be rooms whose ground the land draws, not broken down; 29 rooms of the 158 with a long piece are among them. A headless probe must set RoomLadder.ways_threaded = true. Study, review and logs: <storage>/topics/room-pieces-0101/.
+
+## Independent review 2027-01-01 · 9036ab4d6c6d · fresh reviewer, 1 January
+
+- reviewer: fresh reviewer, 1 January
+- model: Claude Opus
+- day: 2027-01-01
+- sha: 9036ab4d6c6d
+- verdict: land
+- check: wall_stuff_smoke, trunk_middles_smoke, way_drafts_smoke, portal_draft_smoke, room_ladder_smoke
+- measured: pieces over 15 ms on the same 49 places: ways 162 to 27, make 87 to 10, ground 85 to 48
+- remaining: second part on perf/300-houses-ahead-0101: ceiling outline of 776, first loads, town and Legend houses, N1 of the second look; a play check with a window
+- source: <storage>/topics/room-pieces-0101/REVIEW.md
+- held_by: fresh reviewer, 1 January
+- answers: The same reviewer's second look: F1 to F7 repaired, seven mirror lines hold
+- recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
