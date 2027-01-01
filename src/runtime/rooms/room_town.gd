@@ -1,19 +1,32 @@
 class_name RoomTown
 extends RefCounted
 
-## What a settlement puts in a room: the props left about, and the stairs of the town and
-## cave kits. Moved out of MapRoomView as a group (the optimisation plan's R2); each function takes the room it builds in
-## as `view`, which keeps the state; callers call it here (no forwarders).
+const COURTS := "res://data/house_kit/fort_courts.json"
 
-## No random house fronts along streets. Only explicitly requested, surveyed plots are built.
-## Previously, the pack's cottages and the houses made for
-## our rooms stood against a street's sides as fronts, and in a town they looked silly whichever model (the user,
-## 2026-11-07: "Please remove them from all cities. They may be placed outside in the outdoor map"; FEAT.116). A house
-## beside a room of the open land stays (the readings' frontage props, MapProps).
+static func build_court(view: MapRoomView, court: Dictionary) -> void:
+	var seat := HouseKitParts.point(court, "seat")
+	var rise := Vector3.UP * DrawnGround.in_room(view, seat)
+	var plans := TypedRead.arr(court, "courses")
+	for course: Dictionary in plans:
+		var side := Grid.SIDES.find(TypedRead.text(course, "side"))
+		var plan: Array[Dictionary] = [{"crown": course, "shift": rise}]
+		var draft := HouseDraft.ready_for(null, view.id, plan, false)
+		for node: MeshInstance3D in draft.pour.nodes():
+			PieceSurfaces.dress(node, {&"house_shade": HouseKitCrown.shade_of(view.id)})
+			view.add_child(node)
+			if side >= 0:
+				view.fade_with_side(side, node)
+	var cut := TypedRead.arr(court, "cut")
+	if cut.size() == 4:
+		LandHoles.mark_rect(view, Transform3D.IDENTITY, Rect2(TypedRead.num_of(cut[0]), TypedRead.num_of(cut[1]), TypedRead.num_of(cut[2]), TypedRead.num_of(cut[3])))
+
 static func build_town(view: MapRoomView) -> void:
+	if view.surfaced:
+		var courts := TypedRead.dict_of(JsonFile.fixed(COURTS))
+		if courts.has(view.id):
+			build_court(view, TypedRead.dict(courts, view.id))
 	if not TownKit.available() or not view.terrain in ["CITY", "INDOORS"] or view.bridge:
 		return
-	# A town's room of natural ground (MapPresentation.natural_city(), MAPEDIT.37: Rocky Crag 1619) has no street's houses or props.
 	var catalogue: MapCatalogue = view._catalogue
 	if catalogue != null and BakedRooms.flag(catalogue, view.id, "natural_city"):
 		return
@@ -23,7 +36,6 @@ static func build_town(view: MapRoomView) -> void:
 		alley_houses(view, catalogue)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (view.id + ":town").hash()
-	# A city room under a roof -- a dwarves' delving, a shop -- is furnished, not a street.
 	var street: bool = view.terrain == "CITY" and view.frontage > 0
 	build_town_props(view, rng, TownKit.STREET_PROPS if street else TownKit.INDOOR_PROPS)
 

@@ -137,6 +137,18 @@ The elven landmarks (kinds `mindon`, `elostirion`, `black_tower`, `root_stones`)
 A key is a space, or a space and one way (`space:the-last-bridge-fortress|5567:east`) where a place has more than one outside. A place with `gem` stands on a gem's bed (`GemStand`), and that gem says `plan` in `data/overlays/gems_hand.json` and has no model or curtain wall of its own.
 The stones carry their wear, moss and rust as vertex tones over the scans that `parts.json` names (`fort_*`), and their distance in the tone's alpha: up to 0.5 near only, up to 0.9 also in the middle distance, above that at every distance. The walls behind the facing stones are of the last kind, so a fort keeps its shape and colour far off.
 `white-tower`, `isengard-guardtower` and `dark-tower` come from `python3 -m tools.house_lab.watchtowers` instead, which needs no Blender; its `--check` compares the stored files with what it makes. Their middle level keeps every stone of a course but not its back and joint faces, their far level only the front of each stone over a core of one mortar tone; the core behind the stones is closed at every level.
+The narrow slate watch and the tower on the Fornost road share an interior planning rule. Each floor has its own entry in
+`data/house_kit/watch_rooms.json`, keyed by the stable room key. Set the finish to match the exterior. Place each opening by
+its distance along the interior wall from the centre of the room. Keep the outside width of the slit and let the splay widen
+toward the room. The indoor span follows the playable floor. Reserve the entrance wall for its gate and flanks. On the slate watch the two exterior
+recesses above the gate are blind, leaving six high slits across the other three faces. A face without listed windows
+stays solid. The same floor has to look the same from the floor above and from the foot of the stairs.
+
+Generate `tower_bodies.json` with `python3 tools/house_lab/tower_bodies.py` against the matching map and world. Assign only
+the solid boundaries the body fills to `held_by` house in `sides_hand.json`. Leave every exit to the way system. The outer
+leaf carries the outside room and direction as its `way` so it shares the inner door's state. Verify both faces, then check
+the remaining old wall entries against the baked pieces before changing the exceptions list.
+
 A gate is always an opening in a block or a wall, and a hidden way is never drawn or written there.
 
 | Shape | Triangles near, middle, far |
@@ -149,7 +161,7 @@ A gate is always an opening in a block or a wall, and a hidden way is never draw
 | `isen-eyot-forts` | 8,388, 2,596, 1,216 |
 | `white-tower` | 8,756, 5,726, 2,886 |
 | `isengard-guardtower` | 6,456, 4,488, 1,312 |
-| `dark-tower` | 16,168, 9,914, 4,842 |
+| `dark-tower` | 16,264, 9,914, 4,842 |
 
 `tools/house_lab/old_stone_parts.py --out assets/house_parts/old_stone` models the stone of the rooms: `wall` 298 triangles, `wall-half` 130, `wall-slit` 568, `wall-broken` 740, `gate` 1,076, `corner` 294, `battlement` 488, `battlement-ruined` 620.
 The kits `old_stone` (windows only where a side looks at the open), `old_stone_blind` and `old_stone_ruined` in `data/props/wall_kits.json` name them, and `stand_ins` says which old kits they replace in a place ([bake rule 5.14](../contracts/bake-rules.md)).
