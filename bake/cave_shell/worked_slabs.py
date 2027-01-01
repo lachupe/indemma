@@ -12,7 +12,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from bake.cave_shell import worked, worked_doors
+from bake.cave_shell import worked, worked_doors, worked_leaves
 from bake.cave_shell.worked_doors import LAP, Doorway
 
 THROAT = (2.80, 3.45)
@@ -57,10 +57,10 @@ def lap_of(top, tall):
     return next((lap for lap in (LAP, LAP_LOW) if top + lap + OVER <= tall + ROUND), None)
 
 
-def rim(door, lap):
-    """[(x, h)] the right half of a slab's outline: the opening's, LAP outside its jambs and `lap` outside its head."""
+def rim(door, lap, side=LAP):
+    """[(x, h)] the right half of a leaf's outline: the opening's, `side` outside its jambs and `lap` outside its head (inside them, less than 0)."""
     if door.head == "square":
-        return [(0.0, door.top + lap), (door.half + LAP, door.top + lap), (door.half + LAP, 0.0)]
+        return [(0.0, door.top + lap), (door.half + side, door.top + lap), (door.half + side, 0.0)]
     points = worked_doors.hulled(worked_doors.outline(door.head, door.half))
     lines = []
     for (x0, d0), (x1, d1) in itertools.pairwise(points):
@@ -69,11 +69,11 @@ def rim(door, lap):
             continue
         a, b = (d1 - d0) / long, (x1 - x0) / long
         lines.append((a, b, a * x0 + b * (door.top - d0) + lap))
-    lines.append((1.0, 0.0, door.half + LAP))
+    lines.append((1.0, 0.0, door.half + side))
     out = [(0.0, door.top + lap)]
     for one, two in itertools.pairwise(lines):
         out.append(tuple(float(v) for v in np.linalg.solve(np.array([one[:2], two[:2]]), np.array([one[2], two[2]]))))
-    return [*out, (door.half + LAP, 0.0)]
+    return [*out, (door.half + side, 0.0)]
 
 
 def rows(place):
@@ -207,9 +207,10 @@ def checked(f, slab):
 
 
 def facts(f):
-    """{row key: what the game hangs the storey's slabs by} (way_records.set_shell_slabs()): the face and the room behind its back, half the opening's
-    width and its height, the outline's right half, how far its back stands from the side, how thick it is and where its hinge stands."""
-    out = {}
+    """{row key: what the game hangs the storey's slabs by} (way_records.set_shell_slabs()): the face, the opening's width and height, the outline's
+    right half, how far its back stands from the side, how thick it is, where its hinge stands and how far it reaches; with the arched leaves
+    (worked_leaves.found())."""
+    out = worked_leaves.found(f.place, f.storey)[0]
     for slab in fits(f)[0]:
         room = f.place.rooms[slab.room]
         back = room.way_frame.shape(1.0)

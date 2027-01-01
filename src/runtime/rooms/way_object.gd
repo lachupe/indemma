@@ -1912,6 +1912,9 @@ func leaf_node(found: bool = false) -> Node3D:
 			var mesh_piece := piece as MeshInstance3D
 			WayLid.hang_leaf(view, mesh_piece, Transform3D.IDENTITY, Vector3.DOWN if right else Vector3.UP, hinge, Vector3.ONE,
 				Transform3D(Basis(), -hinge) * mesh_piece.transform, WayLid.DOOR_SWING)
+	if TypedRead.flag(leaf, "fixed"):
+		for hung: MeshInstance3D in hung_leaves(node):
+			Door.of(hung).fixed = true
 	if not kind in SOFT_LEAVES:
 		node.add_child(collider(board, middle))
 	if knob != null:

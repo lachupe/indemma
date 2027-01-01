@@ -13,6 +13,7 @@ func run() -> void:
 	both_rooms_see_it_in_one_place()
 	its_mesh_is_closed_and_faces_out()
 	a_slab_with_no_seat_hangs_as_before()
+	a_leaf_told_to_turns_one_way()
 	end_test(1 if failed else 0)
 
 func row_of(rim: Array = SQUARE, found_leaf: String = "") -> Dictionary:
@@ -106,3 +107,14 @@ func a_slab_with_no_seat_hangs_as_before() -> void:
 	row["leaf"]["kind"] = "plank"
 	row["leaf"]["seat"] = {"face": "a"}
 	check(SeatedSlab.seat_of(WayObject.seated_leaf(row, "a")).is_empty(), "only a slab has one")
+
+func a_leaf_told_to_turns_one_way() -> void:
+	for fixed: bool in [true, false]:
+		var row := WayFixture.row_between("1", 2, "2", {"kind": "iron_gate", "material": "iron", "hinge": "a", "opening": {"width": 2.75, "height": 3.4, "depth": 1.6}},
+			false, 2.75, 3.4, 1.6)
+		if fixed:
+			row["leaf"]["fixed"] = true
+		var way := way_of(row, "a")
+		for leaf: MeshInstance3D in WayObject.hung_leaves(way):
+			check_eq(Door.of(leaf).fixed, fixed, "a leaf turns one way where its row says so")
+		way.free()

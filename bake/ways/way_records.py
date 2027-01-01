@@ -164,16 +164,22 @@ def set_shell_supports(doc, supports):
 
 
 def set_shell_slabs(doc, slabs):
-    """What the game hangs a moving slab of a worked room by (bake/cave_shell/worked_slabs.py facts()), as its leaf's `seat`, and the opening the
-    shell cut for it in the row; every other row has none."""
+    """What the game hangs the leaves of worked rooms by (bake/cave_shell/worked_slabs.py facts()). A moving slab's is its leaf's `seat`, and the
+    opening the shell cut for it in the row; an arched leaf hangs at the face of its wall, `near` in its face's window, and turns one way (`fixed`).
+    Every other row has neither."""
     for key, row in sides(doc).items():
         leaf = row.get("leaf") or {}
-        leaf.pop("seat", None)
+        for word in ("seat", "fixed"):
+            leaf.pop(word, None)
         held = slabs.get(key)
         if held is None:
             continue
-        if leaf.get("kind") != "slab" or held["face"] != leaf.get("hinge") or held["face"] not in row.get("faces", {}):
-            raise ValueError("%s: a seat on face %s, which no slab hangs on" % (key, held["face"]))
+        if held["face"] != leaf.get("hinge") or held["face"] not in row.get("faces", {}) or (leaf.get("kind") == "slab") != ("rim" in held):
+            raise ValueError("%s: a seat on face %s, which no such leaf hangs on" % (key, held["face"]))
+        if "rim" not in held:
+            leaf["fixed"] = True
+            row["faces"][held["face"]]["window"]["near"] = held["near"]
+            continue
         leaf["seat"] = {word: value for word, value in held.items() if word not in ("width", "height")}
         size = {"width": held["width"], "height": held["height"]}
         for one in [face.get("window") for face in row["faces"].values()] + [row.get("opening"), leaf.get("opening")]:

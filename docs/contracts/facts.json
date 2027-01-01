@@ -13578,11 +13578,13 @@
   },
   {
    "id": "shell.worked_slab",
-   "sees": "what a moving slab before a worked wall of a cave shell room hangs by: the throat cut where nothing shapes its opening, its outline, where its back stands, its hinge and how far it reaches",
+   "sees": "what a moving slab before a worked wall of a cave shell room hangs by: the throat cut where nothing shapes its opening, its outline, where its back stands, its hinge and how far it reaches; which arched leaf hangs at the face of such a wall and which is held for want of its own outline",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/worked_slabs.py:facts",
-   "record": "ways.json.gz: a side row's leaf.seat, with the leaf's size and the windows of its faces",
+   "record": "ways.json.gz: a side row's leaf.seat, with the leaf's size and the windows of its faces; an arched leaf's leaf.fixed and its window's near",
    "readers": [
+    "bake/cave_shell/worked_leaves.py",
+    "bake/cave_shell/worked_walls.py",
     "bake/cave_shell/step.py",
     "bake/ways/shell_pieces.py",
     "bake/ways/way_records.py",
