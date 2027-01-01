@@ -10,6 +10,7 @@ verification: {"test": "walk_round_smoke: a short last stretch keeps the facing 
 topic_plan: "self"
 fast_check: "walk_round_smoke"
 deep_check: "landing gate"
+track: "Bugfixing"
 ---
 
 # FIX.2505 — A walk that ends within 10 mm of a floor corner leaves the figure facing its old way
