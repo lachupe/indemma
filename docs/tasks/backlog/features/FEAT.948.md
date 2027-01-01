@@ -6,8 +6,11 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["FEAT.940"]
+verification: {"test": "client_settings_redesign_smoke, client_settings_smoke, rule_editor_smoke, keymap_overlay_smoke, test_hud_style_contract, test_hud_window_rules"}
+topic_plan: "self"
+fast_check: "client_settings_redesign_smoke, client_settings_smoke, rule_editor_smoke, keymap_overlay_smoke"
+deep_check: "quick_gate --landing"
 ---
 
 # FEAT.948 — Client Settings tabs redesign (Line Rules, Actions, Aliases, Variables & Lists, Bindings, Keymap, Footer)
