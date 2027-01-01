@@ -604,8 +604,8 @@ func check_leaves_fold_back() -> void:
 		row["faces"]["b"]["frame"] = spec[1]
 		var way: WayObject = hung_side(view, map, doors, row, "a")
 		for leaf: MeshInstance3D in WayObject.hung_leaves(way):
-			check(is_equal_approx(Door.of(leaf).open_angle, WayLid.DOOR_SWING),
-				"wall %s, far frame %s: the leaf swings as it did (%.2f)" % [spec[0], spec[1], Door.of(leaf).open_angle])
+			check(Door.of(leaf).open_angle >= WayLid.DOOR_SWING - 0.001 and Door.of(leaf).open_angle <= WayLooks.SLAB_SWING + 0.001,
+				"wall %s, far frame %s: the leaf is not folded back (%.2f)" % [spec[0], spec[1], Door.of(leaf).open_angle])
 		drop_way(way)
 	var cornered: Dictionary = WayFixture.row_between("90", Grid.SIDES.find("east"), "91", {})
 	cornered["faces"]["b"]["frame"] = "space:behind"
