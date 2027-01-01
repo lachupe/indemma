@@ -509,6 +509,7 @@ const FILL: StringName = &"fill"
 const SPACES: StringName = &"spaces"
 const ROOFS: StringName = &"roofs"
 const DISTANT: StringName = &"distant"
+const FAR: StringName = &"far.rooms"
 const PREFETCH: StringName = &"prefetch"
 const PRIORITY_BODY_ROOM: int = 0
 const PRIORITY_FILL: int = 1
@@ -618,40 +619,65 @@ const FAR_SLICE_USEC: int = 700
 func far_waiting() -> bool:
 	return _far_stale or far_walk.running or not _far_chores.is_empty()
 
+func far_cells_wanted() -> int:
+	return DrawReach.far_cells("", regime == ViewRegime.EYES)
+
+func far_wanted() -> bool:
+	return not layout_pending and catalogue != null and (far_waiting() or far_cells_wanted() != _far_cells)
+
+func stream_far(stepped: bool) -> void:
+	if not far_wanted():
+		return
+	var at: int = lap()
+	var left: int = 0 if stepped else budget.take(FAR, PRIORITY_ROOFS, FAR_SLICE_USEC)
+	if left > 0:
+		budget.open(FAR)
+		follow_far(at + mini(FAR_SLICE_USEC, left))
+		budget.close(FAR)
+		charge_split(FAR, at, left)
+	if far_wanted():
+		budget.queue(FAR, PRIORITY_ROOFS)
+
 func follow_far(until: int = -1) -> void:
 	if catalogue == null:
 		return
-	var cells: int = DrawReach.far_cells("", regime == ViewRegime.EYES)
-	if far_walk.running and not far_walk.fits(self, cells):
+	var cells: int = far_cells_wanted()
+	if (far_walk.running or not far_unsure) and far_walk.outrun(self):
+		leave_far()
+	elif far_walk.running and not far_walk.fits(self, cells):
 		far_walk.leave()
 		_far_stale = true
 	while cells != _far_cells or far_waiting():
 		if not _far_chores.is_empty():
 			_far_chores.pop_front().call()
+			if until >= 0 and Time.get_ticks_usec() < until:
+				continue
 		elif far_walk.running:
 			if far_walk.step(until):
 				take_far()
 				_far_chores = [roofing.follow_far.bind(far_walk.keys), local_spaces.follow_far]
+			elif far_unsure:
+				roofing.want_lids(far_walk.keys)
 		else:
 			_far_stale = false
 			_far_cells = cells
 			far_walk.begin(self, cells, _walled_before if far_unsure else walled_rooms)
+			if far_unsure:
+				show_far()
 			continue
 		if until >= 0:
 			return
 
-func look_far(cells: int) -> void:
-	far_walk.begin(self, cells, _walled_before if far_unsure else walled_rooms)
-	far_walk.step()
-	take_far()
-
-func take_far() -> void:
-	far_unsure = false
+func show_far() -> void:
 	far_rooms = far_walk.far_rooms
 	far_doorways = far_walk.doorways
 	far_houses = far_walk.far_houses
 	near_houses = far_walk.near_houses
 	walled_rooms = far_walk.walled_rooms
+
+func take_far() -> void:
+	far_unsure = false
+	show_far()
 	_far_frame = far_walk.frame
 	house_fronts.look_again()
 	sync_far_galleries(_far_frame)
@@ -717,6 +743,8 @@ func stream(delta: float) -> void:
 			budget.take(REPLACE, PRIORITY_FILL)
 		if not stepped and not roofing.ceilings_pending.is_empty():
 			budget.take(CEILINGS, PRIORITY_ROOFS)
+		if far_wanted():
+			budget.queue(FAR, PRIORITY_ROOFS)
 		if not stepped and roofing.lids_waiting():
 			budget.take(ROOFS, PRIORITY_ROOFS)
 		return
@@ -781,11 +809,7 @@ func stream(delta: float) -> void:
 		left = budget.take(FILL)
 		update_boundaries_near(changed)
 		at = charge_split(FILL, at, left)
-	if not stepped and not layout_pending and catalogue != null and budget.take(&"far.rooms") > 0:
-		budget.open(&"far.rooms")
-		follow_far(Time.get_ticks_usec() + mini(FAR_SLICE_USEC, budget.take(&"far.rooms")))
-		budget.close(&"far.rooms")
-		at = lap()
+	stream_far(stepped)
 	if not stepped and roofing.lids_waiting():
 		at = lap()
 		left = budget.take(ROOFS, PRIORITY_ROOFS)

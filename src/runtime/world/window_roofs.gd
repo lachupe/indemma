@@ -271,12 +271,15 @@ func keys_wanted() -> Dictionary[String, bool]:
 			wanted[key] = true
 	return wanted
 
+func want_lids(keys: Dictionary[String, bool]) -> void:
+	for key: String in keys:
+		if not roofs.has(key):
+			roofs_dirty[key] = true
+
 func follow_far(far: Dictionary[String, bool]) -> void:
 	var near: Dictionary[String, bool] = keys_of(window.views)
-	for wanted: Dictionary[String, bool] in [far, near]:
-		for key: String in wanted:
-			if not roofs.has(key):
-				roofs_dirty[key] = true
+	want_lids(far)
+	want_lids(near)
 	for key: String in roofs:
 		if not far.has(key) and not near.has(key):
 			roofs_dirty[key] = true

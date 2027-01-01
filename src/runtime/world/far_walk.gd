@@ -42,6 +42,11 @@ static func stamp_of(window: MapWindow, cells: int) -> String:
 func fits(window: MapWindow, cells: int) -> bool:
 	return _stamp == stamp_of(window, cells)
 
+func outrun(window: MapWindow) -> bool:
+	if not window.catalogue.room_table.has(window.current) or not _ring.has_area():
+		return false
+	return not window.catalogue.layout.rect_of(window.current).intersects(_ring)
+
 func leave() -> void:
 	running = false
 
@@ -60,6 +65,7 @@ func begin(window: MapWindow, cells: int, standing: Dictionary[String, bool]) ->
 	_at_cell = 0
 	_seen = {}
 	_stamp = ""
+	_ring = Rect2()
 	_catalogue = window.catalogue
 	if _catalogue == null:
 		return

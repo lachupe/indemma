@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
+const PlayPacing = preload("res://src/runtime/core/play_pacing.gd")
 
 const SPAN: int = 10
 const NEAR_HOUSE: Array[Vector2i] = [Vector2i(2, 1), Vector2i(3, 1)]
@@ -14,6 +15,25 @@ const PAST_DOOR: Vector2i = Vector2i(-9, 0)
 const FAR_SPACE: StringName = &"inst:far"
 const PAST_SPACE: StringName = &"inst:past"
 const NEVER_UNDER_A_LID: Array[String] = ["Label3D", "Light3D", "OmniLight3D", "SpotLight3D"]
+
+const HUNGRY: int = 3
+const WALK_FRAMES: Dictionary[String, int] = {"near": 46, "normal": 92, "far": 92}
+const TURN_FRAMES: int = 8
+const FAR_QUEUE: StringName = &"far.rooms"
+
+class FullFrames:
+	extends PlayPacing
+
+	func _init() -> void:
+		online = true
+		reason = "clear"
+		limit = 4000
+
+	func update(_now: int, _connected: bool, _enemy: bool, _fight: bool, _known: bool, _traffic: DelayMeter, _maximum: int = 0) -> void:
+		pass
+
+	func remaining(_left: int, _target: int, _elapsed: int, _now: int) -> int:
+		return 0
 
 var failed: bool = false
 var cells: Dictionary[Vector2i, String] = {}
@@ -127,6 +147,7 @@ func run() -> void:
 	check_sliced(window)
 	await check_streamed(window, laptop, far_key)
 	await walk_in_frames(window)
+	await check_full_frames(window)
 	check_rules(window, laptop)
 	check_walls(window, "after a walk")
 	check_discovery(window, map, far_key)
@@ -190,6 +211,76 @@ func check_sliced(window: MapWindow) -> void:
 		window.settle_now()
 	set_word(GraphicsSettings.PRESETS["laptop"]["props"])
 	window.refresh(back)
+	window.settle_now()
+
+func full_frames_until_walked(window: MapWindow, word: String, what: String) -> void:
+	var most: int = WALK_FRAMES[word]
+	var frames: int = 0
+	var unserved: int = 0
+	var longest: int = 0
+	var ran: int = window.budget.ran.get(FAR_QUEUE, 0)
+	while window.far_waiting() and frames < most * 2:
+		await process_frame
+		for hungry: int in range(HUNGRY):
+			window.budget.take(StringName("hungry.%d" % hungry), MapWindow.PRIORITY_FILL)
+		frames += 1
+		var now: int = window.budget.ran.get(FAR_QUEUE, 0)
+		unserved = unserved + 1 if now == ran else 0
+		ran = now
+		longest = maxi(longest, unserved)
+	print("full frames: %s: %s: walked in %d frames, %d at most without a turn" % [word, what, frames, longest])
+	check(not window.far_waiting() and frames <= most, "full frames: %s: %s: the walk is over in %d frames: %d" % [word, what, most, frames])
+	check(longest < TURN_FRAMES, "full frames: %s: %s: it gets a turn every %d frames: %d" % [word, what, TURN_FRAMES, longest])
+
+func check_full_frames(window: MapWindow) -> void:
+	var paced: PlayPacing = window.budget.pacing
+	var middle: String = at(Vector2i.ZERO)
+	for word: String in GraphicsSettings.PROP_CHOICES:
+		set_word(word)
+		window.refresh(middle)
+		window.settle_now()
+		window.budget.pacing = FullFrames.new()
+		window.refresh(middle)
+		await full_frames_until_walked(window, word, "a look round")
+		check_same(window, walked_whole(window, window.walled_rooms), word + ": full frames find what the whole walk finds")
+		window.refresh(middle)
+		window.follow_far(0)
+		window.refresh("900")
+		check(not window.far_walk.running and window.far_unsure and window.far_rooms.is_empty(), "full frames: %s: entering a space drops the walk under way" % word)
+		await full_frames_until_walked(window, word, "a switch in mid-walk")
+		check_same(window, walked_whole(window, window.walled_rooms), word + ": after a switch in mid-walk the answer is the new frame's")
+		window.refresh(middle)
+		await full_frames_until_walked(window, word, "the switch back")
+		window.refresh(middle)
+		window.follow_far(0)
+		window.reload_visuals(true)
+		await full_frames_until_walked(window, word, "a reload in mid-walk")
+		check_same(window, walked_whole(window, window.walled_rooms), word + ": after a reload in mid-walk the answer is whole")
+		var corner: String = at(Vector2i(-SPAN, -SPAN))
+		var other: String = at(Vector2i(SPAN, SPAN))
+		window.refresh(corner)
+		window.settle_now()
+		window.refresh(corner)
+		window.follow_far(0)
+		window.refresh(other)
+		await full_frames_until_walked(window, word, "a teleport in mid-walk")
+		check_same(window, walked_whole(window, window.walled_rooms), word + ": after a teleport in mid-walk the answer is the new place's")
+		window.budget.pacing = paced
+		window.settle_now()
+	set_word(GraphicsSettings.PRESETS["laptop"]["props"])
+	window.refresh(middle)
+	window.settle_now()
+	check_near_first(window)
+
+func check_near_first(window: MapWindow) -> void:
+	window.reload_visuals()
+	window.follow_far(0)
+	while window.far_unsure and not window.far_rooms.has(at(Vector2i(3, 0))):
+		window.follow_far(0)
+	check(window.far_unsure and window.far_rooms.has(at(Vector2i.ZERO)) and window.far_rooms.has(at(Vector2i(3, 0))) and not window.far_rooms.has(at(Vector2i(6, 0))),
+		"near first: after a reload the rooms beside the body are known before the walk is over")
+	check(window.roofing.roofs_dirty.has(key_of(window, NEAR_HOUSE)) or window.roofing.roofs.has(key_of(window, NEAR_HOUSE)),
+		"near first: and the lid of the house beside it is asked for")
 	window.settle_now()
 
 func check_walls(window: MapWindow, when: String) -> void:
