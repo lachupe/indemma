@@ -73,7 +73,7 @@ class WorldFiles(StoreProject, unittest.TestCase):
         disable_git_store_maintenance(self.a.root)
         run('git', '-C', self.a.root, 'remote', 'add', 'origin', self.game)
 
-    def bake(self, grid, branch='main', tag=None):
+    def bake(self, grid, branch='main', tag=None, sent=False):
         self.a.write('indemma/data/world/height_fine.bin', grid)
         self.a.baked(self.map, grid)
         code, stop, out = self.a.call(store_check.push, take_mine=True)
@@ -85,7 +85,10 @@ class WorldFiles(StoreProject, unittest.TestCase):
         if tag:
             run('git', '-C', self.a.root, 'tag', tag)
             run('git', '-C', self.a.root, 'push', '-q', 'origin', tag)
-        return self.record(self.a)['packs']['world'], self.a.read('indemma/data/store.json')
+        world = self.record(self.a)['packs']['world']
+        if not sent:
+            os.remove(os.path.join(self.folder, self.name(world)))
+        return world, self.a.read('indemma/data/store.json')
 
     def files(self, **how):
         code, stop, out = self.a.call(lambda root: world_files.command(store_check, root, self.a.repo, **how))
@@ -140,7 +143,7 @@ class WorldFiles(StoreProject, unittest.TestCase):
         with open(file, 'rb') as handle:
             good = handle.read()
         other = os.path.join(self.tmp.name, 'other.bundle')
-        world_files.make(store_check, self.a.repo, store_check.world_head(self.a.repo), other)
+        world_files.make(store_check, self.a.repo, self.record(self.a)['packs']['world']['commit'], other)
         with open(other, 'rb') as handle:
             wrong = handle.read()
         middle = len(good) - 60
@@ -159,10 +162,10 @@ class WorldFiles(StoreProject, unittest.TestCase):
                 self.assertEqual(store_check.git(machine.repo, 'for-each-ref', world_files.REFS).stdout, '')
 
     def test_a_pull_that_has_its_bake_asks_for_no_file(self):
-        _, record = self.bake(b'GRID-1')
+        self.bake(b'GRID-1')
         with mock.patch.object(world_files, 'place', side_effect=AssertionError('asked')):
-            _, code, said = self.fresh(record)
-        self.assertEqual(code, 0, said)
+            code, stop, out = self.a.call(store_check.pull)
+        self.assertEqual((code, stop), (0, ''), out)
 
     def test_prune_keeps_what_main_a_release_or_a_branch_names_and_the_newest(self):
         kept = [self.bake(b'GRID-TAG', tag='v0.1.0')[0], self.bake(b'GRID-BRANCH', branch='feat/x')[0]]
@@ -221,15 +224,15 @@ class WorldFiles(StoreProject, unittest.TestCase):
 
     def test_a_bake_whose_upload_failed_is_sent_after_later_bakes_landed(self):
         first = self.bake(b'GRID-1')[0]
-        with mock.patch.object(world_files.Folder, 'send', side_effect=world_files.Unreachable('HTTP 503')):
-            for grid in (b'GRID-2', b'GRID-3', b'GRID-4'):
+        for grid in (b'GRID-2', b'GRID-3', b'GRID-4'):
+            with mock.patch.object(world_files.Folder, 'send', side_effect=world_files.Unreachable('HTTP 503')):
                 code, _, out = self.files(do_send=True)
-                self.assertEqual(code, 1)
-                self.assertIn('NOT sent', out)
-                self.assertNotIn(world_files.DONE, out)
-                self.bake(grid)
-                for args in (('reflog', 'expire', '--expire=now', '--all'), ('prune', '--expire=now')):
-                    run('git', '-C', self.a.repo, *args)
+            self.assertEqual(code, 1)
+            self.assertIn('NOT sent', out)
+            self.assertNotIn(world_files.DONE, out)
+            self.bake(grid)
+            for args in (('reflog', 'expire', '--expire=now', '--all'), ('prune', '--expire=now')):
+                run('git', '-C', self.a.repo, *args)
         for sent in (2, 4):
             code, _, out = self.files(do_send=True)
             self.assertEqual(code, 0, out)
@@ -278,6 +281,33 @@ class WorldFiles(StoreProject, unittest.TestCase):
         self.assertIn(f'NOT sent {self.name(broken)}', out)
         self.assertEqual(os.listdir(self.folder), [self.name(good)])
 
+    def test_bakes_that_can_never_be_sent_do_not_take_the_places_of_the_others(self):
+        broken = [self.bake(f'GRID-{n}'.encode())[0] for n in range(2)]
+        good = self.bake(b'GRID-GOOD')[0]
+        for world in broken:
+            store_check.git(self.a.repo, 'update-ref', world_files.UNSENT + world['commit'], world['commit'])
+        worlds = {w['commit']: {'store': w['store'], 'why': ['landed']} for w in [*broken, good]}
+        true_make = world_files.make
+
+        def make(sc, repo, commit, file):
+            if commit != good['commit']:
+                raise subprocess.CalledProcessError(128, 'git bundle')
+            true_make(sc, repo, commit, file)
+
+        with mock.patch.object(world_files, 'to_send', return_value=worlds), mock.patch.object(world_files, 'make', make):
+            self.assertEqual(self.files(do_send=True)[0], 1)
+        self.assertEqual(os.listdir(self.folder), [self.name(good)])
+
+    def test_a_held_bake_nothing_recent_names_is_still_sent(self):
+        old, newest = self.bake(b'GRID-OLD')[0], self.bake(b'GRID-NEW')[0]
+        store_check.git(self.a.repo, 'update-ref', world_files.UNSENT + old['commit'], old['commit'])
+        worlds = {newest['commit']: {'store': newest['store'], 'why': ['main']}}
+        with mock.patch.object(world_files, 'to_send', return_value=worlds):
+            code, _, out = self.files(do_send=True)
+        self.assertEqual(code, 0, out)
+        self.assertIn('held here', out)
+        self.assertEqual(sorted(os.listdir(self.folder)), sorted([self.name(old), self.name(newest)]))
+
     def test_an_unreadable_branch_stops_no_send_and_a_branch_is_no_release_by_its_name(self):
         world = self.bake(b'GRID-1')[0]
         unlanded = self.bake(b'GRID-2', branch='v2-try')[0]
@@ -318,6 +348,8 @@ class WorldFiles(StoreProject, unittest.TestCase):
         held = store_check.git(self.a.repo, 'for-each-ref', '--format=%(refname)', world_files.REFS).stdout.split()
         self.assertEqual(len(held), world_files.KEEP_LOCAL)
         self.assertIn(world_files.REFS + worlds[0]['commit'], held)
+        world_files.trim_local(store_check, self.a.repo, worlds[4]['commit'], worlds[0]['commit'])
+        self.assertIn(worlds[0]['commit'], store_check.git(self.a.repo, 'for-each-ref', world_files.REFS).stdout, 'main\'s bake stays')
 
 
 class OnGitHub(unittest.TestCase):

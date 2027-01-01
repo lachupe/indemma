@@ -16946,7 +16946,7 @@
   },
   {
    "id": "store.world_file",
-   "sees": "where a baked world that neither store branch holds any more comes from: its own release file, a git bundle of the commit data/store.json names; which of these files stay (named by a branch or a release tag, or among the newest five)",
+   "sees": "where a baked world comes from that the store checkout lacks: its own release file, a git bundle of the commit data/store.json names; which of these files stay (named by a branch or a release tag, or among the newest five)",
    "stage": "store",
    "owner": "tools/store_world_files.py:take",
    "record": "indemma-store draft release baked-worlds (world-<id8>-<commit12>.bundle)",
