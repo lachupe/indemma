@@ -72,3 +72,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## Note 2027-01-01
 
 Capture rooms: 119144
+
+## Note 2027-01-01
+
+Architect, 1 Jan 2027: D52 model review passes at f2858ab236. Rows after the shared bake lands: hand heap north to [3, 6.85]; suppress generated rubble in 119144 only alongside intact smithy/anvil; the closed strip behind the north rubble stays (buried sluice); keep the 4 m lane; check actual north bounds (0.12 spare); no single prop shift may split wheel/bed or nozzle/collar. Still needed: import files, stand-ins, in-game views after landing.
