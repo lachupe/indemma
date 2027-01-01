@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_mountain_banks"
 deep_check: "python3 tools/low_banks.py on the next kept bake"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing laptop", "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "session fix-1895-1890"]
 landed: "7297b85f804a 2027-01-01"
 landed_work: "dbb70b0db303"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing laptop", "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "session fix-1895-1890"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Gemini Neon", "day": "2026-12-31", "sha": "dbb70b0db3", "verdict": "land", "check": ["test_low_banks.py"], "remaining": "Review 370 says to keep this ticket open at landing despite the commit footer.", "source": "<storage>/topics/bugfixing-1230/reviews/review-370.md", "landed": "7297b85f804a 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 each closed water side over an empty cell has its ground at or over the water, or a reason from the words"
+stage_note: "Missing to close: the rest of the work: Review 370 says to keep this ticket open at landing despite the commit footer. \u00b7 planned: scenario \u00b7 each closed water side over an empty cell has its ground at or over the water, or a reason from the words"
 ---
 
 # FIX.1890 — Empty land beside a river stands under the water (closed sides over empty cells)
@@ -110,3 +111,15 @@ The user, 31 Dec 2026, asked whether the walked land should come down together w
 ## Note 2026-12-31
 
 31 Dec: only partly covered by fix/water-one-level-0101 (one commit says Fixes: FIX.1890, that is too much). Reopen it at the landing if the trailer closes it: land more than 3 under a stream on a ledge still gets no bank.
+
+## Independent review 2026-12-31 · dbb70b0db3 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Gemini Neon
+- day: 2026-12-31
+- sha: dbb70b0db3
+- verdict: land
+- check: test_low_banks.py
+- remaining: Review 370 says to keep this ticket open at landing despite the commit footer.
+- source: <storage>/topics/bugfixing-1230/reviews/review-370.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
