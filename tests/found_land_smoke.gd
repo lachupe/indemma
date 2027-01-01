@@ -23,6 +23,7 @@ var knowledge: ProfileKnowledge
 var found: FoundLand
 var told: Array[String] = []
 var told_area := Rect2()
+var standing: Array[Node3D] = []
 
 func _initialize() -> void: call_deferred("run")
 
@@ -90,9 +91,14 @@ func walked(point: Vector2i) -> float:
 	var at: Vector2 = map.layout.ground.texel_xz(point.x, point.y)
 	return map.layout.ground.land_at_point(at.x, at.y)
 
-func drawn_mouth() -> PortalIcon:
+func stood() -> Node3D:
 	var holder := Node3D.new()
 	root.add_child(holder)
+	standing.append(holder)
+	return holder
+
+func drawn_mouth() -> PortalIcon:
+	var holder: Node3D = stood()
 	var cave := LocalSpaceRoot.new()
 	holder.add_child(cave)
 	cave.configure(map, overlay, &"cave:test", null, Vector3i.ZERO)
@@ -141,8 +147,7 @@ func run() -> void:
 	check_eq(walked(PROBE), slope, "unfound: a walker stays on the slope")
 	var row: Dictionary = WayFixture.row_between("1", 1, "3", {}, true, 1.4, 2.4, 0.6, true)
 	var way: WayObject = WayObject.make(row, "a")
-	var holder := Node3D.new()
-	root.add_child(holder)
+	var holder: Node3D = stood()
 	var doors := WayFixture.FakeDoors.new()
 	holder.add_child(doors)
 	holder.add_child(way)
@@ -196,6 +201,10 @@ func run() -> void:
 	check_eq(str(story.faced("1").get("faces")), "nB2sS1wC0", "discovery off: two mouths of one room merge by side")
 	check_eq(str(story.data["rooms"]["1"]["faces"]), "eR1wC0", "the read story is left as it was")
 	overlapping(plain, both)
+	for node: Node3D in standing:
+		node.free()
+	standing.clear()
+	found.close()
 	end_test(1 if failed else 0)
 
 func overlapping(plain: Array, both: Array) -> void:
