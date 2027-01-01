@@ -30,6 +30,7 @@ from __future__ import annotations
 import collections
 import json
 import os
+import re
 
 from bake.inputs import room_materials
 from bake.room_rules.room_facts import look
@@ -43,6 +44,12 @@ KIND = "room_floor"
 BY = "land.room_floor"
 KINDS_FILE = os.path.join(ROOT, "data", "floor_kinds.json")
 REGIONS = os.path.join(ROOT, "data", "overlays", "regions.json")
+WHOLE_HOUSES = os.path.join(ROOT, "data", "house_kit", "whole_houses.json")
+WHOLE_DIR = os.path.join(ROOT, "data", "house_kit", "whole")
+WHOLE_LISTS = ("houses", "under")
+WHOLE_EARTH_NAME = re.compile(r"\b(?:huts?|barns?|sheds?)\b", re.IGNORECASE)
+WHOLE_STONE = ("stone", "rubble")
+WHOLE_TIMBER = ("plank", "plaster", "white_plaster", "carved_wood")
 BUILT = look.BUILT_FLOORS
 STREET_ONLY = ("earth", "sand", "gravel")
 CITY_KINDS = STREET_ONLY + ("rock",)
@@ -115,17 +122,54 @@ def hand_street_rooms(key_of: dict) -> set:
     return {i for i, k in key_of.items() if isinstance(hand.get(k), dict) and "streets" in hand[k]}
 
 
+def whole_house_finishes(path: str = WHOLE_HOUSES, designs_dir: str = WHOLE_DIR) -> dict:
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as handle:
+        doc = json.load(handle)
+    out = {}
+    for group in WHOLE_LISTS:
+        for row in doc.get(group, ()) or ():
+            design_path = os.path.join(designs_dir, "%s.json" % row["design"])
+            if not os.path.exists(design_path):
+                continue
+            with open(design_path, encoding="utf-8") as dhandle:
+                finish = json.load(dhandle).get("finish") or {}
+            for rid in row.get("rooms", ()) or ():
+                out[str(rid)] = finish
+    return out
+
+
+def whole_house_floor(finish: dict | None, name: str, terrain: str) -> str:
+    if not finish or terrain == "CITY":
+        return ""
+    material = str(finish.get("material") or "")
+    lining = str(finish.get("lining") or "")
+    if material in WHOLE_STONE or lining in WHOLE_STONE:
+        return PAVING
+    if WHOLE_EARTH_NAME.search(name or ""):
+        return "earth"
+    if material in WHOLE_TIMBER or lining in WHOLE_TIMBER:
+        return "planks"
+    return ""
+
+
+def floor_for(said: dict | None, terrain: str, name: str = "", whole_finish: dict | None = None) -> str:
+    return stated_floor(said, terrain, True) or whole_house_floor(whole_finish, name, terrain)
+
+
 def build(map_path: str, shell_rooms: set) -> dict:
     """The document: {"schema", "tool", "census", "rooms": {id: floor}, "left": {why: [ids]}}. `shell_rooms`: the ids the cave shell draws."""
     names = read_map(map_path)
     tables = game_tables()
     said, key_of = readings_materials(map_path)
     hand = hand_street_rooms(key_of)
+    whole = whole_house_finishes()
     rooms, left = {}, collections.defaultdict(list)
     by = collections.Counter()
     for k, room in names.items():
         terrain = room.get("terrain", "")
-        floor = stated_floor(said.get(k), terrain, True)
+        floor = floor_for(said.get(k), terrain, room.get("name", ""), whole.get(k))
         laid, why = decide(floor, terrain, k in shell_rooms, tables, k in hand)
         if laid:
             rooms[k] = laid
