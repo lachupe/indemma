@@ -40,3 +40,7 @@ test_a_second_refused_edit_keeps_the_first_kept_text (tests/test_records.py:264)
 - remaining: the 50 passes beside load are not shown
 - source: storage/topics/bugfixing-1230/review-307.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Note 2027-01-01
+
+1 Jan 2027, by the builder: the review's one open point is met. test_a_second_refused_edit_keeps_the_first_kept_text passed 50 of 50 times in a row on arch under load (load average 7), test_records 36 of 36, on a checkout whose tools/records.py and test are origin/main's (b23d4ebf76). 1622d181cc is in main since land/release-060.
