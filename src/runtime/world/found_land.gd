@@ -17,16 +17,15 @@ var _jobs := JobQueue.new()
 var _busy: bool = false
 var _seen: Array = []
 var _surface: WorldSurfaceScript = null
-var _read_for: Array = []
+var _read_for: int = 0
 var _seats: Dictionary = {}
 
 func follow(catalogue: MapCatalogue, surface: WorldSurfaceScript, ground: GroundHeight) -> void:
 	_jobs.poll(1)
 	if catalogue == null or surface == null or not surface.loaded or surface.fine == null:
 		return
-	var read_for: Array = [catalogue.get_instance_id(), surface.get_instance_id()]
-	if read_for != _read_for:
-		_read_for = read_for
+	if _read_for != catalogue.get_instance_id():
+		_read_for = catalogue.get_instance_id()
 		_seats = BuriedWays.seats(catalogue)
 		hidden = BuriedWays.covered_keys(_seats)
 	if hidden.is_empty():
