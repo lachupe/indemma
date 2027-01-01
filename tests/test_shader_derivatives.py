@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import shader_inputs as shaders
 
-ENTRIES = ("world/land", "world/land_lit", "world/cave_shell_top", "world/water_reach", "world/water_reach_ssr",
+ENTRIES = ("world/land", "world/land_lit", "world/cave_shell_top", "world/cave_shell_floor", "world/water_reach", "world/water_reach_ssr",
            "world/water_surface", "world/water_surface_ssr", "houses/house_wall", "houses/house_wall_fade", "houses/house_relief")
 DERIVATIVES = {"texture", "textureProj", "fwidth", "dFdx", "dFdy"}
 

@@ -12,7 +12,7 @@ from itertools import combinations
 
 import numpy as np
 
-from bake.cave_shell import blocks, mesh, packing, rooms as R, surface, tone, ways, worked_walls
+from bake.cave_shell import blocks, laid_floors, mesh, packing, rooms as R, surface, tone, ways, worked_walls
 from bake.cave_shell.field import COLLAR, CUT_BLEND, PASSAGE_PAST, STUB_PAST, StoreyField, holds_its_ways, level_ways, stub_lines, walk_to
 
 INWARD = 6.5      # units the patch reaches into the room from its side, at least
@@ -374,6 +374,6 @@ def patches(place, storey, grown=(), main=None, which=None):
             row = {"other": str(others[some[0]] if some[0] in others else far_of(place, some[0])), **row}
             if some[0] in others:
                 level_row(place, f, *some[0], row, main)
-        raw = packing.pack_tile(packing.one_block(parts), lambda v, f=f: surface.at(f, v), lambda v, floor, f=f: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
+        raw = packing.pack_tile(packing.one_block(laid_floors.lay(f, parts)), lambda v, f=f: surface.at(f, v), lambda v, floor, f=f: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out.append(("+".join(keys), row, raw))
     return out

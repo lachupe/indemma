@@ -21,7 +21,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 from bake.shared import call_cache, code_ran, fault
-from bake.cave_shell import blocks, formations, isles, mesh, openings, packing, pits, ways, rooms as room_data, secrets, shaft_edge, surface, tone, worked_walls, zones
+from bake.cave_shell import blocks, formations, isles, laid_floors, mesh, openings, packing, pits, ways, rooms as room_data, secrets, shaft_edge, surface, tone, worked_walls, zones
 from bake.tiles import pack
 from bake.cave_shell.field import StoreyField
 from bake.cave_shell.frame_rule import shell_takes
@@ -198,6 +198,8 @@ def tiles_task(place_bytes, spots, storey, cuts, aprons):
         out["unfit"] = worked_walls.unfit(f)
     out["parapets"] = openings.lips(isles.of(f), isles.floor_of(f), parts.get("floor"))
     out["pools"] = pits.waters(f, mesh.FLOOR_OVER)
+    parts = laid_floors.lay(f, parts)
+    out["laid"] = sorted(name for name in parts if name in packing.LAID)
     for (tx, tz), batches in sorted(packing.tiles_of(parts).items()):
         raw = packing.pack_tile(batches, lambda v: surface.at(f, v), lambda v, floor: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out["tiles"].append(("%d,%d" % (tx, tz), pack.compress(raw), len(raw)))
@@ -451,6 +453,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
                 row.setdefault("pools", {})[str(storey)] = part["pools"]
             triangles += part["triangles"]
             folds += part.get("folds", 0)
+            header["materials"] = packing.materials(header["materials"][len(packing.MATERIALS):] or part.get("laid", ()))
             unfit += part.get("unfit", [])
             if part.get("loose"):
                 loose.setdefault(frame, []).extend(part["loose"])

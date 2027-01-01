@@ -457,4 +457,9 @@ void fragment() {
 	ALBEDO = to_output(albedo);
 	ROUGHNESS = roughness;
 	SPECULAR = specular;
+#ifdef FLOOR_SHELL
+	if (shell_opened((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, MODEL_MATRIX[3].xyz)) {
+		discard;
+	}
+#endif
 }

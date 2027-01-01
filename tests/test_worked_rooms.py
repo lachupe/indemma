@@ -9,7 +9,7 @@ import unittest
 
 import numpy as np
 
-from bake.cave_shell import checks, mesh, secrets, step, tone, worked, worked_doors, worked_vaults, worked_walls
+from bake.cave_shell import checks, laid_floors, mesh, packing, secrets, step, tone, worked, worked_doors, worked_vaults, worked_walls
 from bake.cave_shell import rooms as R
 from bake.cave_shell.field import StoreyField
 from bake.ways import way_records
@@ -319,8 +319,7 @@ class WorkedRooms(unittest.TestCase):
             self.assertEqual((tone.surface_of(r), tone.mark_of(r)), (wall, mark))
             np.testing.assert_allclose(tone.at(StoreyField(place([r]), 0), np.array([160.0]), np.array([160.0])), 1.0)
         self.assertEqual([tone.floor_surface_of(made(1, 10, 10, laid=laid)) for laid in ("planks", "earth", "marble", "tiles", "")],
-                         ["wood", "earth", "marble", "hewn", "hewn"])
-        self.assertEqual([tone.floor_held(made(1, 10, 10, laid=laid)) for laid in ("marble", "tiles", "flagstones")], ["", "tiles", "flagstones"])
+                         ["wood", "earth", "hewn", "hewn", "hewn"])
 
     def shut_ways(self):
         """(the case, the rooms with no way between the first two, the same with one that is not drawn)."""
@@ -452,6 +451,69 @@ class WorkedRooms(unittest.TestCase):
         self.assertIn(("1", "bay"), [(row[0], row[2]) for row in rows])
         self.assertIn("1 ", step.left_out(rows))
         self.assertEqual(step.left_out([]), "")
+
+    def test_a_room_s_floor_is_the_one_the_game_lays_for_its_words(self):
+        dwarven, grand, plain = ("dwarven", "common"), ("dwarven", "grand"), ("", "")
+        for told, paving, want in (("gravel", dwarven, "gravel"), ("sand", plain, "sand"), ("rushes", plain, "rushes"), ("cobbles", grand, "setts"), ("tiles", dwarven, "flags"),
+                                   ("broken", plain, "broken_flags"), ("marble", grand, "marble"), ("planks", plain, "planks"), ("earth", plain, "earth"),
+                                   ("flagstones", plain, "paving"), ("flagstones", dwarven, "dwarven_tiles"), ("flagstones", ("dwarven", ""), "dwarven_tiles"),
+                                   ("carpet", grand, "dwarven_grand"), ("rock", dwarven, ""), ("", dwarven, "")):
+            self.assertEqual(laid_floors.read_floor(made(1, 10, 10, laid=told, paving=paving)), (want, ""), (told, paving))
+            self.assertEqual(laid_floors.read_floor(made(1, 10, 10, "finished", laid=told, paving=paving)), ("", ""), (told, paving))
+        for told, paving in (("flagstones", ("elven", "")), ("flagstones", ("dwarven", "homes")), ("ashes", plain)):
+            laid, held = laid_floors.read_floor(made(1, 10, 10, laid=told, paving=paving))
+            self.assertEqual(laid, "")
+            self.assertIn(told, held)
+            rows = worked_walls.unfit(StoreyField(place([made(1, 10, 10, laid=told, paving=paving)]), 0))
+            self.assertIn(("1", "floor"), [(row[0], row[2]) for row in rows])
+
+    def test_a_laid_floor_is_the_shell_s_own_cut_at_its_room_s_sides(self):
+        for owner, side, size in itertools.product(("worked", "finished", "natural"), ("east", "north"), (None, (0.5, 0.5))):
+            far = {"east": (11, 10), "north": (10, 11)}[side]
+            p = place([made(1, 10, 10, laid="gravel"), made(2, *(far if not size else [10 + (v - 10) * 0.75 for v in far]), owner, size=size, laid="sand")], [("1", "2")])
+            f, parts = built(p)
+            laid, whole = laid_floors.lay(f, parts), parts["floor"]
+            self.assertEqual(set(laid) - set(parts), {"floor gravel", *(["floor sand"] if owner == "worked" else [])})
+
+            def sides(tri):
+                return np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1).sum() / 2.0
+            floors = [name for name in laid if name.startswith("floor") and len(laid[name][-1])]
+            self.assertAlmostEqual(sum(sides(faces(laid, [name])) for name in floors), sides(faces(parts, ["floor"])), places=5)
+            (cx, cy), (hx, hy) = p.rooms["1"].centre, p.rooms["1"].half
+            for name in floors:
+                v = laid[name][0]
+                past = np.maximum(np.abs(v[:, 0] - cx) - hx, np.abs(-v[:, 2] - cy) - hy)
+                self.assertTrue((past <= 1e-4).all() if name == "floor gravel" else (past >= -1e-4).all(), (owner, name))
+                self.assertGreater(float(laid[name][1][:, 1].min()), 0.0)
+            tri, old = faces(laid, floors), faces(parts, ["floor"])
+            for x, y in itertools.product(np.linspace(-0.93, 0.93, 9) * hx + cx, np.linspace(-0.93, 0.93, 9) * hy + cy):
+                self.assertAlmostEqual(reach(tri, (x, 1.0, -y), (0.0, -1.0, 0.0)), reach(old, (x, 1.0, -y), (0.0, -1.0, 0.0)), places=6)
+            self.assertEqual(len(whole[0]), len(parts["floor"][0]))
+
+    def test_a_laid_floor_keeps_an_opening_cut_in_it(self):
+        ring = np.array([[150.0, 0.0, -150.0], [170.0, 0.0, -150.0], [170.0, 0.0, -170.0], [150.0, 0.0, -170.0], [158.0, 0.2, -158.0], [162.0, 0.2, -158.0], [162.0, 0.2, -162.0], [158.0, 0.2, -162.0]])
+        tri = np.array([t for k in range(4) for t in ((k, (k + 1) % 4, 4 + (k + 1) % 4), (k, 4 + (k + 1) % 4, 4 + k))])
+        f = StoreyField(place([made(1, 10, 10, laid="gravel")]), 0)
+        parts = laid_floors.lay(f, {"floor": (ring, np.tile([0.0, 1.0, 0.0], (8, 1)), tri)})
+        mine, rest = faces(parts, ["floor gravel"]), faces(parts, ["floor"])
+        self.assertEqual(reach(mine, (160.0, 1.0, -160.0), (0.0, -1.0, 0.0)), np.inf)
+        self.assertLess(reach(mine, (153.0, 1.0, -160.2), (0.0, -1.0, 0.0)), 1.1)
+        self.assertEqual(reach(mine, (151.0, 1.0, -160.2), (0.0, -1.0, 0.0)), np.inf)
+        self.assertLess(reach(rest, (151.0, 1.0, -160.2), (0.0, -1.0, 0.0)), 1.1)
+
+    def test_laid_floors_go_to_the_tiles_and_the_patches_in_batches_of_their_own(self):
+        p = place([made(1, 10, 10, laid="gravel"), made(2, 11, 10, "rough"), made(3, 10, 11, "rough")], [("1", "3")])
+        p.secrets = [("1", R.STEP["east"], "east", "2")]
+        f, parts = built(p)
+        number = packing.LAID["floor gravel"]
+        self.assertEqual(packing.materials(["floor gravel"])[number], "cave|floor gravel")
+        self.assertEqual(packing.materials(), packing.MATERIALS)
+        self.assertTrue(any(number in batches for batches in packing.tiles_of(laid_floors.lay(f, parts)).values()))
+        [(_key, _row, raw)] = secrets.patches(p, 0, main=f)
+        self.assertIn(number, packing.unpack_tile(raw))
+        bare = place([made(1, 10, 10, "finished", laid="gravel")])
+        g, own = built(bare)
+        self.assertIs(laid_floors.lay(g, own), own)
 
     def test_no_room_is_worked_unless_it_is_given_the_form(self):
         for owner in ("natural", "rough", "finished"):

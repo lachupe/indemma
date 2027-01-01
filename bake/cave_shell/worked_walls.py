@@ -6,7 +6,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from bake.cave_shell import dressing, rooms, tone, worked, worked_vaults
+from bake.cave_shell import dressing, laid_floors, rooms, worked, worked_vaults
 from bake.cave_shell import field as fields
 from bake.cave_shell.worked_doors import LAP, Doorway, guessed, head_of
 
@@ -378,4 +378,4 @@ def cut(f, parts):
 
 def unfit(f):
     """[(room, step of the side, profile, why)] of what the storey's worked rooms leave out for want of room."""
-    return planned(f)[4] + [(r.id, (0, 0), "floor", "%s has no surface here" % tone.floor_held(r)) for r in f.worked if tone.floor_held(r)]
+    return planned(f)[4] + [(r.id, (0, 0), "floor", "%s has no surface here" % laid_floors.held(r)) for r in f.worked if laid_floors.held(r)]

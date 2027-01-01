@@ -130,8 +130,6 @@ STAIN_PATCH = 2.3
 
 
 SHELL_FLOORS = {"earth": "earth", "planks": "wood"}
-WORKED_FLOORS = {"marble": "marble"}
-UNLAID = ("flagstones", "tiles", "cobbles", "gravel", "sand", "rushes")
 GROUND_SAID = re.compile(r"\b(?:earth\w*|dirt\w*|soil|clay|loam|mud\w*|sand\w*)\b|\b(?:composed|made) of\b[^.!?]*\bdust\b", re.I)
 DUST_SAID = re.compile(r"\bdust", re.I)
 ROTTED_IN_MUD = re.compile(r"\brott(?:en|ing)\b[^.!?]{0,60}\bmud\b", re.I)
@@ -158,13 +156,7 @@ def read_floor_of(room):
         return ""
     if laid == "planks" and ROTTED_IN_MUD.search(desc):
         return "mud"
-    return SHELL_FLOORS.get(laid, WORKED_FLOORS.get(laid, "") if worked.is_worked(room) else "")
-
-
-def floor_held(room):
-    """The floor a room of worked stone was read to have that no surface of the shell's shows (UNLAID), "" for none: it stands in the walls' own stone."""
-    laid = getattr(room, "laid", "")
-    return laid if worked.is_worked(room) and laid in UNLAID else ""
+    return SHELL_FLOORS.get(laid, "")
 
 
 def floor_surface_of(room):

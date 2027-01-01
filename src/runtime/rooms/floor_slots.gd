@@ -88,6 +88,17 @@ static func own_material(terrain_type: int, floor_kind: int, culture_floor: int)
 		return "grass"
 	return FLOOR_MATERIALS.get(floor_kind, "paving")
 
+static func laid_inputs(name: String) -> Dictionary:
+	var inputs: Dictionary = {"terrain_type": PAVING, "ground_color": Color(Vocab.ground_colour("CITY"))}
+	for look: int in [DWARVEN_TILES, DWARVEN_GRAND]:
+		if own_material(PAVING, 0, look) == name:
+			return inputs.merged({"culture_floor": look})
+	var kind: Variant = FLOOR_MATERIALS.find_key(name)
+	if kind == null:
+		push_error("FloorSlots: no floor is laid of \"%s\"" % name)
+		return inputs
+	return inputs.merged({"floor_kind": int(kind)})
+
 static func own_weights(terrain_type: int, floor_kind: int, culture_floor: int) -> Vector3:
 	if terrain_type != PAVING or culture_floor != 0:
 		return Vector3.ZERO

@@ -5,7 +5,7 @@ render_mode cull_back, diffuse_burley;
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
 #include "res://src/runtime/world/shaders/crystal_facets.gdshaderinc"
-#include "res://src/runtime/world/shaders/shell_cells.gdshaderinc"
+#include "res://src/runtime/world/shaders/shell_open.gdshaderinc"
 #include "res://src/shared/world/shaders/rock_parallax.gdshaderinc"
 
 global uniform bool ground_fine;
@@ -134,11 +134,6 @@ vec3 stone_tilt(vec3 q, vec3 qx, vec3 qy, vec3 w, float layer) {
 uniform vec3 cut_focus = vec3(0.0);
 uniform float cut_radius = 0.0;
 uniform bool cut_near_only = false;
-uniform vec4 floor_holes[16];
-uniform int floor_hole_count = 0;
-uniform vec4 secret_cuts[32];
-uniform float secret_cut_storeys[32];
-uniform int secret_cut_count = 0;
 uniform bool lost_face = false;
 uniform vec3 lost_colour : source_color;
 
@@ -248,19 +243,8 @@ void fragment() {
 	if (cut_away(world, face, eye, lens, lens_pixel)) {
 		discard;
 	}
-	float storey = shell_storey_at(MODEL_MATRIX[3].y);
-	if (shell_cell_hidden(world - MODEL_MATRIX[3].xyz, storey)) {
+	if (shell_opened(world, MODEL_MATRIX[3].xyz)) {
 		discard;
-	}
-	for (int i = 0; i < floor_hole_count; i++) {
-		if (world.x > floor_holes[i].x && world.z > floor_holes[i].y && world.x < floor_holes[i].z && world.z < floor_holes[i].w) {
-			discard;
-		}
-	}
-	for (int i = 0; i < secret_cut_count; i++) {
-		if (abs(storey - secret_cut_storeys[i]) < 0.5 && world.x > secret_cuts[i].x && world.z > secret_cuts[i].y && world.x < secret_cuts[i].z && world.z < secret_cuts[i].w) {
-			discard;
-		}
 	}
 	ROUGHNESS = mix(mix(mix(0.94, SMOOTH_ROUGH, smooth_share), WET_ROUGH, wet), CRYSTAL_ROUGH, crystal);
 	SPECULAR = mix(mix(mix(0.12, SMOOTH_SPECULAR, smooth_share), 0.35, wet), CRYSTAL_SPECULAR, crystal);

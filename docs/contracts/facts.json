@@ -13551,6 +13551,31 @@
    "state": "open"
   },
   {
+   "id": "shell.worked_floor",
+   "sees": "which floor material a cave shell room of worked stone has underfoot where its words tell one, and where it ends at the room's sides",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/laid_floors.py:read_floor",
+   "record": "cave_shell.bin: the batches of the materials cave|floor NAME",
+   "readers": [
+    "bake/cave_shell/packing.py",
+    "bake/cave_shell/step.py",
+    "bake/cave_shell/secrets.py",
+    "src/runtime/rooms/cave_shell_meshes.gd",
+    "src/runtime/world/cave_shell_draw.gd",
+    "src/runtime/rooms/floor_slots.gd",
+    "src/runtime/world/shaders/cave_shell_floor.gdshader"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_worked_rooms.py",
+    "tests/cave_laid_floor_smoke.gd"
+   ],
+   "drawn_check": "tests/test_worked_rooms.py test_a_laid_floor_is_the_shell_s_own_cut_at_its_room_s_sides; tests/cave_laid_floor_smoke.gd (a laid gravel floor has a gravel room's numbers and pictures)",
+   "ticket": "FEAT.932",
+   "state": "open"
+  },
+  {
    "id": "shell.granite",
    "sees": "how the granite picture is drawn: its source picture's light and dark kept at reduced contrast, its colour taken out, laid on a dark neutral grey near #5a5b5e, and repeated 2 x 2 in its slice with height and normals so its grain is half as large; its row states colour, repeats and contrast as the ground rows do",
    "stage": "tools",
