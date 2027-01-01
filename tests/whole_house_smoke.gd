@@ -24,7 +24,7 @@ const CARRIES: Dictionary[String, Transform3D] = {
 	"turned and drawn half as large": Transform3D(Vector3(0.0, 0.0, 0.5), Vector3(0.0, 0.5, 0.0), Vector3(-0.5, 0.0, 0.0), Vector3(-12.0, 0.0, 9.0)),
 }
 const NEIGHBOURS: Dictionary[String, Array] = {
-	"plot house": ["21418", "21419"],
+	"plot house": ["9193", "9190"],
 	"Bree crown": ["117613", "117079"],
 	"Fornost crown": ["3858", "3860"],
 	"elven kit": ["112971", "112901"],
