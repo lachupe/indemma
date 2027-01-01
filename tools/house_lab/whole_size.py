@@ -33,7 +33,7 @@ OWNED = {
     "set_deep": ("src/runtime/houses/house_furniture.gd", rf'"TableSet", Vector3\(x \* 3\.9, 0, z \* 3\.9\), x == z, Vector2\([0-9.]+, {NUMBER}\)'),
 }
 MARGIN = 0.1
-GRID = 0.2
+SPACING = 0.2
 STEP = 0.2
 FIRST, LAST = 4.0, 15.0
 ASPECT = 16 / 9
@@ -227,14 +227,14 @@ class Room:
     def walked(self, placed: list[Block]) -> bool:
         reach = numbers()["figure_wide"] / 2 + MARGIN
         low_x, low_z = -self.west + reach, -self.north + reach
-        wide, deep = int((self.east - reach - low_x) / GRID) + 1, int((self.south - reach - low_z) / GRID) + 1
+        wide, deep = int((self.east - reach - low_x) / SPACING) + 1, int((self.south - reach - low_z) / SPACING) + 1
         blocks = [*placed, *self.solids]
 
         def node(x: float, z: float) -> tuple[int, int]:
-            return min(max(round((x - low_x) / GRID), 0), wide - 1), min(max(round((z - low_z) / GRID), 0), deep - 1)
+            return min(max(round((x - low_x) / SPACING), 0), wide - 1), min(max(round((z - low_z) / SPACING), 0), deep - 1)
 
         def free(i: int, j: int) -> bool:
-            x, z = low_x + i * GRID, low_z + j * GRID
+            x, z = low_x + i * SPACING, low_z + j * SPACING
             return all(block.gap(x, z) >= reach - 1e-6 for block in blocks)
 
         start = node(0.0, 0.0)
@@ -248,15 +248,15 @@ class Room:
                 if step not in seen and 0 <= step[0] < wide and 0 <= step[1] < deep and free(*step):
                     seen.add(step)
                     queue.append(step)
-        beside = [any(solid.gap(low_x + i * GRID, low_z + j * GRID) <= reach + GRID for i, j in seen) for solid in self.solids]
+        beside = [any(solid.gap(low_x + i * SPACING, low_z + j * SPACING) <= reach + SPACING for i, j in seen) for solid in self.solids]
         return not wanted - seen and all(beside)
 
 
 def steps(low: float, high: float) -> list[float]:
     if high < low:
         return []
-    count = int((high - low) / GRID + 1e-6)
-    return sorted({round(low + i * GRID, 3) for i in range(count + 1)} | {round(high, 3)})
+    count = int((high - low) / SPACING + 1e-6)
+    return sorted({round(low + i * SPACING, 3) for i in range(count + 1)} | {round(high, 3)})
 
 
 def places(room: Room, thing: Thing) -> list[Block]:

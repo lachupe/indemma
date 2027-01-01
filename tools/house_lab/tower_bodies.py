@@ -589,7 +589,7 @@ def told_by(rooms: dict[int, Room], base: int, high: int, key: str) -> dict[int,
     told = {high: rooms[high]}
     for storey in range(high - 1, base - 1, -1):
         own = rooms.get(storey)
-        told[storey] = own if own is not None and own.roofed and not own.bodied and (own.key in ("", key) or own.stable in watch_rooms.PROFILES) else told[storey + 1]
+        told[storey] = own if own is not None and own.roofed and not own.bodied and (own.key in ("", key) or own.stable in watch_rooms.profiles()) else told[storey + 1]
     return told
 
 
@@ -598,7 +598,7 @@ def body(part: list[Room], stacks: dict[tuple, list[Room]], bases: dict[tuple, i
     level = anchor.cell[2]
     around = [r for p in part for r in stacks[spot_of(p)]]
     stuff = stuff_of(around, part)
-    stuff = next((tuple(watch_rooms.PROFILES[r.stable]["finish"]) for r in around if r.stable in watch_rooms.PROFILES), stuff)
+    stuff = next((tuple(watch_rooms.profiles()[r.stable]["finish"]) for r in around if r.stable in watch_rooms.profiles()), stuff)
     slitted, merloned = fitting(stuff, around, SLIT_WORDS), fitting(stuff, around, MERLON_WORDS)
     rows = Rows()
     told: dict[tuple, dict[int, Room]] = {}
@@ -646,7 +646,7 @@ def body(part: list[Room], stacks: dict[tuple, list[Room]], bases: dict[tuple, i
                 teller, plan, at_side, runs, gaps = laid[storey]
                 floor = (storey - level) * LEVEL_HEIGHT
                 rows.of = f"{spot[0]},{spot[1]},{storey}"
-                profile = watch_rooms.PROFILES.get(teller.stable)
+                profile = watch_rooms.profiles().get(teller.stable)
                 if side == "north" and profile and profile.get("furnishing") and storey == teller.cell[2]:
                     half_x, half_z = ((plan[i + 2] - plan[i]) * HALF + OUTER - HALF - THICK for i in (0, 1))
                     watch_rooms.furnish(rows, profile["furnishing"], shift_to(plan, anchor), half_x, half_z, floor)
@@ -686,7 +686,7 @@ def body(part: list[Room], stacks: dict[tuple, list[Room]], bases: dict[tuple, i
                     continue
                 if stuff[0] not in WOODS:
                     along_side(rows, "tower_corbel", side, at_side, run, head - 0.55, head - 0.05, MIDDLE + 0.3, THICK, stuff)
-                if not walled and watch_rooms.PROFILES.get(rooms[high].stable, {}).get("battlements") == "twisted":
+                if not walled and watch_rooms.profiles().get(rooms[high].stable, {}).get("battlements") == "twisted":
                     for piece in minus([run], gaps):
                         watch_rooms.battlements(partial(place_on, rows, side, at_side), piece, head, MIDDLE, THICK, stuff)
                 elif closed:

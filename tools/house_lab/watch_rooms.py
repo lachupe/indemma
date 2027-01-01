@@ -1,10 +1,15 @@
 from __future__ import annotations
 
+import functools
 import json
 from pathlib import Path
 
-PROFILES = json.loads((Path(__file__).resolve().parents[2] / "data/house_kit/watch_rooms.json").read_text(encoding="utf-8"))
 SPLAY = 0.32
+
+
+@functools.cache
+def profiles() -> dict:
+    return json.loads((Path(__file__).resolve().parents[2] / "data/house_kit/watch_rooms.json").read_text(encoding="utf-8"))
 
 
 def openings(windows: dict, side: str, span: tuple, doors: list) -> list[tuple]:
