@@ -60,6 +60,7 @@ tests.test_cave_shell_overhead (Mouths), tests.test_cave_shell_corners, tests.te
 Updated: 2027-01-01
 Commit: feat/edhil-dry-bank-0101 @ 5921236edc
 Implemented: the rule, its test, the fact row
-Validation: the Python tests above and test_cave_shell_identity pass; not baked, not seen in the game
-Next action: the landing gate, then hand over for the next planned bake
-Blockers / unverified: the look after that bake
+Validation: the Python tests above pass. The landing gate on 5921236edc (storage/jobs/gate-edhil-bank.log) is red only in old_kit_smoke and
+test_old_kit_list, room 101801, red on main too (MAPEDIT.1857)
+Next action: the coordinator takes it into the next planned bake; then the look from 13361 north, from above and from 13386
+Blockers / unverified: not baked, not seen in the game
