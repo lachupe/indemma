@@ -43,3 +43,7 @@ Proposed after the Mahal’s Wells catwalk study. Reconcile FIX.2448. No product
 ## Note 2027-01-01
 
 1 Jan 2027: floor routes near open edges fixed on feat/moria-play-boundary-0101 @ f73daefbb7 (2 commits over 42687a86ae: floor_route.gd, open_floor_smoke.gd). Two reviews, the second LAND. One Godot run passed: compile, open_floor_walk, open_floor, crowd, room_steps, play_zone; with the 13 mm guard about 11 mm to spare. The landing gate is red; every failure names files of the shared bake it stands on, none of these two. Lands only with or after the shared bake. Open: facing (FIX.2505), straight fallback where no way is found (3 in 54 million), 4.5 to 5 mm error beyond 16,384 units.
+
+## Note 2027-01-01
+
+1 Jan 2027, independent review of all ten commits at f73daefbb7 (storage/moria-m2/boundary/review-ten.md): LAND the code, keep the ticket open. Open before closing: (1) bake/play_zones.py record() drops a hand-written 'open' mark silently, and no room carries the mark, so nothing changes in the game yet; (2) twelve wider checks last ran before merge 42687a86ae and must be green at the landing tip; (3) Shift tests a step's end, not its line, and can cut an inner corner by 0.05 to 0.16 units; (4) open_floor_smoke prints overflow but does not assert it. Correction of the earlier note: against the shared bake the branch is ten commits and 22 files, not two.
