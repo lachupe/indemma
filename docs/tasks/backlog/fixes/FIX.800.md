@@ -282,3 +282,7 @@ Code slice of steps 4 (folk.sizes) and 5 (water tuples) on branch fix/800-copies
 - remaining: branch covers part of steps 4 and 5 only; the umbrella ticket's other steps stay open; checks not run
 - source: storage/verify-queue/review-repaired-1225.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Note 2027-01-01
+
+Audit of 2027-01-01, copies the forbid patterns do not see, all equal to their owner today, so nothing looks wrong: terrain sets written out inline (about 35 places), water sets in braces (bake/props/looks.py, tools/house_census.py, tools/house_spaces.py), the storey 4.6 and the cell 16.0 under other names (room_planes WALK_CAP, land_heights STOREY_FALLBACK_M, terrain_facts STOREY_UNIT, side_facts STEEP_RISE, GRID_SIZE three times), RECT_EPSILON declared again in six modules. No single set exists for tunnel and cavern, declared about 20 times. Not a copy but a doubt: side_records/boundary.py palisade_gate() takes an exit's first target. The one real disagreement is FIX.2514.
