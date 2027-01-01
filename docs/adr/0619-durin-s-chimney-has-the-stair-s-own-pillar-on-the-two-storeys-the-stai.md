@@ -25,7 +25,8 @@ The supports have to be stone that reaches the depth, and the rooms of the other
 - Revises the one point of every level for these two storeys only. Each storey still has one column, and the window draws one storey at a time.
 - The cliffs stand just inside each level's own shaft wall, no longer at a fixed distance.
 - Open: the user's look at the three views and the stair from both ends, before the row goes into the map.
-- Open: from the arch (37770, 37771) the old slender tower still stands apart, though its words let the column split the bridge.
+- The arch (37770, 37771) takes the pillar too, once the model of its road, which splits round the pillar, is its floor. Until then the old
+  slender tower stands apart there. The road is wider than a cell; the shaft opens up to both its parapets.
 
 ## Sources
 The user, 2026-10-25 (MAPEDIT.17, MAPEDIT.22) and 2027-01-01 in the Moria session; the Moria session's message 30c29456e266; the pillar study
