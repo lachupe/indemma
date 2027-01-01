@@ -23,6 +23,17 @@ const CARRIES: Dictionary[String, Transform3D] = {
 	"moved and turned": Transform3D(Vector3(0.8, 0.0, -0.6), Vector3.UP, Vector3(0.6, 0.0, 0.8), Vector3(31.0, 4.0, -17.0)),
 	"turned and drawn half as large": Transform3D(Vector3(0.0, 0.0, 0.5), Vector3(0.0, 0.5, 0.0), Vector3(-0.5, 0.0, 0.0), Vector3(-12.0, 0.0, 9.0)),
 }
+const NEIGHBOURS: Dictionary[String, Array] = {
+	"plot house": ["21418", "21419"],
+	"Bree crown": ["117613", "117079"],
+	"Fornost crown": ["3858", "3860"],
+	"elven kit": ["112971", "112901"],
+	"tent": ["18808", "18809"],
+	"kit house": ["9717", "9716"],
+}
+const TRIAL_DESIGN: String = "649"
+const LOWEST_WALL: float = 2.0
+const PANEL_OVER: float = 0.1
 const FIRE_OFF: float = 0.8
 ## A mesh lower than this over the floor is walked over.
 const FLAT: float = 0.15
@@ -100,6 +111,7 @@ func run() -> void:
 		check_layout(room, plan, view)
 		view.free()
 		await process_frame
+	check_neighbours()
 	check(not wide_rooms.is_empty(), "a house in a room wider than one cell is measured")
 	print("wide: %s" % ", ".join(wide_rooms))
 	timing_check(settle_worst <= RoomLadder.PIECE_WARN_USEC, "the worst settling of a house, room %s, took %.1f ms of a room piece's %.1f" % [settle_worst_room, settle_worst / 1000.0, RoomLadder.PIECE_WARN_USEC / 1000.0])
@@ -117,14 +129,28 @@ func walls_of(room: String, side: int) -> PackedVector3Array:
 		if not pieces.draws(key):
 			continue
 		var holder := built(key, side)
-		for node: Node in holder.find_children("*", "GeometryInstance3D", true, false):
-			if OLD_NODES.any(func(start: String) -> bool: return str(node.name).begins_with(start)):
-				old.append(str(node.name))
-			if node is MeshInstance3D and str(node.name).begins_with("WholeWall"):
+		for part: Node in whole_holders(holder):
+			old.append_array(old_nodes(part))
+			for node: Node in part.find_children("WholeWall*", "MeshInstance3D", true, false):
 				walls.append_array(faces_of(node as MeshInstance3D, holder, centre))
 		holder.free()
 	check(old.is_empty(), "room %s %s: no panel of the older drawing stands here: %s" % [room, Grid.SIDES[side], ", ".join(old)])
 	return walls
+
+func whole_holders(stood: Node) -> Array[Node]:
+	var found: Array[Node] = []
+	for tile: Node in stood.get_children():
+		for part: Node in tile.get_children():
+			if not part.find_children("WholeWall*", "MeshInstance3D", true, false).is_empty():
+				found.append(part)
+	return found
+
+func old_nodes(part: Node) -> PackedStringArray:
+	var old := PackedStringArray()
+	for node: Node in part.find_children("*", "GeometryInstance3D", true, false):
+		if OLD_NODES.any(func(start: String) -> bool: return str(node.name).begins_with(start)):
+			old.append(str(node.name))
+	return old
 
 func beside(walls: PackedVector3Array, normal: Vector3, from: float) -> PackedVector3Array:
 	var near := PackedVector3Array()
@@ -204,12 +230,27 @@ func built(key: String, side: int) -> Node3D:
 	return stood
 
 func faces_of(node: MeshInstance3D, top: Node3D, centre: Vector3) -> PackedVector3Array:
+	return Transform3D(Basis.IDENTITY, -centre) * (pose_in(node, top) * node.mesh.get_faces())
+
+func pose_in(node: Node3D, top: Node3D) -> Transform3D:
 	var pose := node.transform
 	var above := node.get_parent()
 	while above != top:
 		pose = (above as Node3D).transform * pose
 		above = above.get_parent()
-	return Transform3D(Basis.IDENTITY, -centre) * (pose * node.mesh.get_faces())
+	return pose
+
+func box_of(part: Node, top: Node3D, named: String) -> AABB:
+	var box := AABB()
+	for node: Node in part.find_children(named, "GeometryInstance3D", true, false):
+		var batch := node as MultiMeshInstance3D
+		var mesh: Mesh = batch.multimesh.mesh if batch != null else ((node as MeshInstance3D).mesh if node is MeshInstance3D else null)
+		if mesh == null:
+			continue
+		for pose: Transform3D in (BatchPoses.of(batch) if batch != null else [Transform3D.IDENTITY]):
+			var one := pose_in(node as Node3D, top) * pose * mesh.get_aabb()
+			box = box.merge(one) if box.has_volume() else one
+	return box
 
 func struck(faces: PackedVector3Array, at: Vector3, normal: Vector3, out: float) -> bool:
 	var from := at + normal * (out + FRAME_REACH)
@@ -361,6 +402,153 @@ func check_carried(where: String, room: String, side: int, line: float) -> void:
 		check(WholeHouse.kept_inside(map, room, normal * CENTIMETRE).is_equal_approx(normal * CENTIMETRE), "%s: a place inside is left where it is" % told)
 		var came := (into_metres * (placed * (normal * WholeHouse.entry_reach(map, room, side, RoomOccupants.ENTRY_RADIUS)))).dot(normal)
 		check(came <= line - WholeHouse.AT_DOOR + CENTIMETRE, "%s: who comes in stands at %.2f m, the wall stands at %.2f" % [told, came, line])
+
+func check_neighbours() -> void:
+	var chunks := SideChunks.new()
+	if not chunks.read(MapBake.in_map(map, SideChunks.FILE)):
+		check(false, "the baked sides are read")
+		return
+	for room: String in WholeHouse.all_rooms():
+		for pair: Array in roofed_beside(room) if map.room_table.has(room) else []:
+			check_own_walls("room %s beside %s" % [room, pair[1]], chunks, str(pair[0]), room, str(pair[1]))
+	var shipped := TypedRead.arr(TypedRead.dict_of(JsonFile.fixed(WholeHouse.HOUSES)), "houses")
+	var listed := shipped.size()
+	for kind: String in NEIGHBOURS:
+		shipped.append({"rooms": [NEIGHBOURS[kind][0]], "design": TRIAL_DESIGN})
+	map.derived_drop(OldKit.TOLD)
+	BuildingIndex.new().configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	var untold := 0
+	var hidden := PackedStringArray()
+	for kind: String in NEIGHBOURS:
+		var room: String = NEIGHBOURS[kind][0]
+		var other: String = NEIGHBOURS[kind][1]
+		var where := "a whole house in room %s beside the %s %s" % [room, kind, other]
+		check(not WholeHouse.plan_of(map, room).is_empty(), "%s: the trial house is taken" % where)
+		var edges := roofed_beside(room).filter(func(pair: Array) -> bool: return pair[1] == other)
+		check(edges.size() == 1, "%s: they share one side" % where)
+		if edges.size() != 1:
+			continue
+		var edge := str(edges[0][0])
+		for told: String in ["", room, other]:
+			if not told.is_empty():
+				policy.visit(told)
+			var unknown := check_told("%s, after %s" % [where, "nothing" if told.is_empty() else told], chunks, edge, room, other)
+			untold += unknown
+			if unknown > 0 and told == room:
+				hidden.append(kind)
+		check_own_walls(where, chunks, edge, room, other)
+	check(untold > 0, "a house beside one the player does not know is looked at")
+	print("beside a known whole house, still unknown and not drawn: %s" % (", ".join(hidden) if not hidden.is_empty() else "none"))
+	shipped.resize(listed)
+	map.derived_drop(OldKit.TOLD)
+	BuildingIndex.new().configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
+	policy.configure(map, {}, false)
+
+func roofed_beside(room: String) -> Array:
+	var found: Array = []
+	for side: int in Grid.SIDES.size():
+		for key: String in pieces.keys_along(BakedEdges.of(map), map.layout, room, side):
+			if not pieces.draws(key):
+				continue
+			for face: Array in SidePieces.sides_of(key):
+				if str(face[0]) != room and TypedRead.int_val(face[1]) >= 0 and BakedRooms.sky(map, str(face[0])) == BakedRooms.ROOFED:
+					found.append([key, str(face[0])])
+	return found
+
+func side_drawn(chunks: SideChunks, edge: String, room: String) -> SideDraw:
+	var draw := SideDraw.new()
+	draw.catalogue = map
+	draw.take_pieces(pieces)
+	draw.follow_discovery()
+	for tile: Vector4i in pieces.tiles_of_room(room):
+		var key := tile
+		key.x = chunks.frames.find(pieces.frames[tile.x])
+		var decoded := SideChunks.decode(chunks.blob(key))
+		if decoded.is_empty() or not decoded["edges"].has(edge):
+			continue
+		var indices := PackedInt32Array()
+		for named: String in decoded["edges"]:
+			indices.append(pieces.edge_index[edge] if named == edge else -1)
+		decoded["game_edges"] = indices
+		decoded["drawn"] = PackedStringArray()
+		decoded["count"] = 0
+		var posed := SideDraw.pose_chunk(decoded, pieces, {}, {})
+		posed["layers"] = {}
+		posed["banks"] = []
+		posed["kits"] = (posed["kits"] as Array).filter(func(kit: Array) -> bool: return kit[0] == edge)
+		draw.fill().posed[tile] = posed
+		draw.upload(tile)
+	return draw
+
+func neighbour_holders(draw: SideDraw, whole: Array[Node]) -> Array[Node]:
+	var found: Array[Node] = []
+	for tile: Node in draw.built.values():
+		for part: Node in tile.get_children():
+			if part not in whole and not part.find_children("*", "GeometryInstance3D", true, false).is_empty():
+				found.append(part)
+	return found
+
+func check_own_walls(where: String, chunks: SideChunks, edge: String, room: String, other: String) -> void:
+	var draw := side_drawn(chunks, edge, room)
+	var whole := whole_holders(draw)
+	var sockets := BuildingIndex.resolved(map, "sockets")
+	var houses := WholeHouse.faces_on(edge, BuildingIndex.resolved(map, "finishes")).map(func(face: Array) -> String: return str(face[0]))
+	check(room in houses, "%s: the whole house is on the shared side" % where)
+	check(whole.size() == 1, "%s: the whole house draws its wall once, not %d times" % [where, whole.size()])
+	for face: Array in SidePieces.sides_of(edge):
+		var normal := RectIndex.side_normal(TypedRead.int_val(face[1]))
+		if str(face[0]) not in houses:
+			continue
+		var own := 0
+		for part: Node in whole:
+			var line := SideKitDraw.wall_line(pieces, edge, sockets, map.layout, draw.built.find_key(part.get_parent()))
+			check(old_nodes(part).is_empty(), "%s: no older panel stands with the whole house: %s" % [where, ", ".join(old_nodes(part))])
+			for node: Node in part.find_children("WholeWall*", "MeshInstance3D", true, false):
+				var faces := faces_of(node as MeshInstance3D, part.get_parent() as Node3D, Vector3(line.x, 0.0, line.z))
+				for k: int in range(0, faces.size(), 3):
+					own += 1 if (faces[k] + faces[k + 1] + faces[k + 2]).dot(normal) < 0.0 else 0
+		check(own > 0, "%s: the whole house of %s has its own wall" % [where, face[0]])
+	var beside_it := neighbour_holders(draw, whole)
+	if other in houses:
+		check(beside_it.is_empty(), "%s: two whole houses have no third wall" % where)
+	else:
+		check_kept_wall(where, draw, edge, other, beside_it)
+	draw.free()
+
+func check_kept_wall(where: String, draw: SideDraw, edge: String, other: String, holders: Array[Node]) -> void:
+	var tiles := holders.map(func(part: Node) -> Node: return part.get_parent())
+	check(not holders.is_empty(), "%s: %s keeps its own wall" % [where, other])
+	check(tiles.all(func(tile: Node) -> bool: return tiles.count(tile) == 1), "%s: the wall of %s is drawn once" % [where, other])
+	var stretch := pieces.stretch_of(map.layout, edge, other)
+	var wall := AABB()
+	for face: Array in SidePieces.sides_of(edge):
+		if str(face[0]) != other:
+			continue
+		var normal := RectIndex.side_normal(TypedRead.int_val(face[1]))
+		for part: Node in holders:
+			var tile: Vector4i = draw.built.find_key(part.get_parent())
+			var at := Vector3(tile.z * TILES, 0.0, -tile.w * TILES)
+			var one := box_of(part, part.get_parent() as Node3D, "*")
+			one.position += at
+			wall = wall.merge(one) if wall.has_volume() else one
+			var panels := box_of(part, part.get_parent() as Node3D, "HousePanels*")
+			var line := SideKitDraw.wall_line(pieces, edge, BuildingIndex.resolved(map, "sockets"), map.layout, tile)
+			if panels.has_volume():
+				var over := (panels.get_center() - Vector3(line.x, 0.0, line.z)).dot(normal) + panels.size.dot(normal.abs()) * 0.5
+				check(over < PANEL_OVER, "%s: the wall of %s stands on its own side, %.2f m over the line" % [where, other, over])
+		var along := Vector3.UP.cross(normal).abs()
+		check(wall.size.dot(along) > (stretch.y - stretch.x) * Grid.SIZE - 1.0 and wall.size.y > LOWEST_WALL,
+			"%s: the wall of %s closes the whole side, %s" % [where, other, wall.size])
+
+func check_told(where: String, chunks: SideChunks, edge: String, room: String, other: String) -> int:
+	var draw := side_drawn(chunks, edge, room)
+	var known := map.drawn(other) or BuildingIndex.outside_stands(map, other)
+	var shown := neighbour_holders(draw, whole_holders(draw)).any(func(part: Node) -> bool: return not TypedRead.flag_of(part.get_meta(SideKitDraw.MASKED_META, false)))
+	check(shown == known, "%s: the wall of %s is %s" % [where, other, "drawn" if known else "not drawn before the player knows it"])
+	draw.free()
+	return 0 if known else 1
 
 func check_poured_once(room: String) -> void:
 	for side: int in Grid.SIDES.size():

@@ -19,6 +19,7 @@ from tools.house_lab import checks, door_view, homes, laid_town, whole_houses, w
 
 STEP, JOINT = 0.1, 0.02
 SIDES = {"north": (0, -1), "south": (0, 1), "east": (1, 1), "west": (1, -1)}
+OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north"}
 CLOSING = {"bay_recess", "wall", "wall_half", "plain_end", "window", "blind_glass", "window_pane", "post_outside", "post", "door", "gate", "plinth", "sill_beam"}
 ROOFING = {"roof_plane", "gable", "thatch_eave", "mono_wall"}
 GLASS = "glass"
@@ -140,6 +141,40 @@ class Refusals(unittest.TestCase):
         body = whole_plan.Body(8.0, 8.0, 8.0, 8.0)
         with self.assertRaises(whole_plan.NoPlan):
             whole_plan.spots(1, body, "north", [], [whole_plan.Way("north", 0.0, 2.0, 2.7)], whole_plan.INSIDE_WINDOW)
+
+
+class SharedSides(unittest.TestCase):
+    def test_every_wall_and_post_ends_at_the_line_of_each_touching_side(self):
+        for room in ("649", "1390"):
+            for touch in (*((side,) for side in SIDES), ("east", "north"), ("north", "west")):
+                plan = whole_plan.inside(room, (1.0, 1.0), [whole_plan.Way(OPPOSITE[touch[0]], 0.0, 2.0, 2.5, (0.0, 8.0, 2.0, 2.5))], [], touch)
+                free = [side for side in SIDES if side not in touch]
+                posts = [row for row in plan["miniature_ground"] if row["key"].startswith("post/")]
+                self.assertTrue(posts)
+                for side in touch:
+                    with self.subTest(room=room, touch=touch, side=side):
+                        over = [row["key"] for row in plan["miniature_ground"] if self.out(row, side) > CELL_EDGE + 1e-3]
+                        self.assertEqual(over, [])
+                for side in free:
+                    with self.subTest(room=room, touch=touch, free=side):
+                        self.assertTrue(any(self.out(row, side) > CELL_EDGE + whole_plan.STANDS_OUT - 0.05 for row in posts))
+
+    def test_a_post_over_the_line_is_cut_at_that_line_on_the_axis_of_its_side(self):
+        body = whole_plan.Body(8.0, 8.0, 8.0, 8.0)
+        for touch in (*((side,) for side in SIDES), ("east", "north"), ("north", "west")):
+            for x in (-7.9, 7.9):
+                for z in (-7.9, 7.9):
+                    row = {"key": "post/vertex/0,0", "shape": "box", "yaw": 0.0, "pitch": 0.0, "roll": 0.0, "origin": [x, 2.0, z], "size": [0.6, 4.0, 0.6]}
+                    cut = whole_plan.trimmed(row, "north" if z < 0 else "south", body, touch)
+                    for side in SIDES:
+                        with self.subTest(touch=touch, x=x, z=z, side=side):
+                            over = self.out(row, side)
+                            self.assertAlmostEqual(self.out(cut, side), min(over, CELL_EDGE) if side in touch else over, places=3)
+
+    def out(self, row: dict, side: str) -> float:
+        across, sign = SIDES[side]
+        box = checks.extents(row)
+        return max(box[2] * sign, box[5] * sign) if across == 0 else max(box[0] * sign, box[3] * sign)
 
 
 class WholeHouses(unittest.TestCase):

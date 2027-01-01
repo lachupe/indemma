@@ -12521,19 +12521,20 @@
   },
   {
    "id": "house.shared_place_house",
-   "sees": "which building inside a place it shares with others is drawn as a whole house, which drawer gives the room up to it (a plot house, a crown of Bree or Fornost, a share of an elven roof, the old roof), and whether it stands flush against each roofed neighbour or clear of it. One hand row a building, never chosen by a rule; a row that finds no room, no form, another place, another drawer or other neighbours is refused, and so is a piece past the line. One room only so far",
+   "sees": "which building inside a place it shares with others is drawn as a whole house, which drawer gives the room up to it (a plot house, a crown of Bree or Fornost, a share of an elven roof, the old roof), and whether it stands flush against each roofed neighbour or clear of it. One hand row a building, never chosen by a rule; a row that finds no room, no form, another place, another drawer or other neighbours is refused, and so is a piece past the line. On a shared side each house draws its own wall: the neighbour keeps his, on his half of the line, with his own finish, corner and frame, and it shows only once the player knows his room. One room only so far",
    "stage": "6 game",
    "owner": "tools/house_lab/shared_place.py:buildings",
    "record": "data/house_kit/whole_forms.json `shared` [{rooms: stable keys, frame, replaces, sides {side: {beside: stable keys, stands: flush | clear}}, source, why}]; the house itself is listed in data/house_kit/whole_houses.json and has no file in whole_outside",
    "readers": [
-    "tools/house_lab/whole_houses.py"
+    "tools/house_lab/whole_houses.py",
+    "src/runtime/world/shared_sides.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_shared_place.py"
    ],
-   "drawn_check": "tests/whole_house_smoke.gd (no older panel, lid or model beside the house); tests/test_shared_place.py OneDrawer (one drawer a room over every list)",
+   "drawn_check": "tests/whole_house_smoke.gd (no older panel, lid or model beside the house; every roofed room on a shared side has a wall of its own); tests/test_shared_place.py OneDrawer (one drawer a room over every list)",
    "ticket": "FEAT.941",
    "state": "settled"
   },

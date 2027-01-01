@@ -366,6 +366,17 @@ def thinned(row: dict, side: str, line: float) -> dict | None:
     return moved
 
 
+def trimmed(row: dict, side: str, body: Body, touch: tuple[str, ...]) -> dict | None:
+    for shared in touch:
+        axis, sign, _ = SIDES[shared]
+        corner = row["key"].startswith("post/") and row["origin"][0 if axis == "x" else 2] * sign > body.line(shared) - 1.0
+        if shared == side or corner:
+            row = thinned(row, shared, body.line(shared))
+            if row is None:
+                return None
+    return row
+
+
 def cold_chimney(form: dict, body: Body, doc: dict, roof: list[dict], fixture: plan.Fixture, ways: list[Way]) -> tuple[list[dict], list[dict]]:
     """A chimney that stands outside only: its breast against the middle of the wall up to the eaves, its stack on past the roof with lead round it. No part of it is a flue the game lights or lets smoke from."""
     side = choice(form, "chimney")
@@ -429,10 +440,9 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
             sample = sample or row
             if side not in touch:
                 continue
-        if side in touch or (row["key"].startswith("post/") and touch and abs(row["origin"][0]) > body.line(touch[0]) - 1.0 and row["origin"][0] * SIDES[touch[0]][1] > 0):
-            row = thinned(row, side if side in touch else touch[0], body.line(side if side in touch else touch[0]))
-            if row is None:
-                continue
+        row = trimmed(row, side, body, touch)
+        if row is None:
+            continue
         within = row["role"] == "interior" or "/reveal-" in row["key"]
         skin = lining if within else wall
         skinned = skin["material"] == "log" and side not in touch and (row["part"] in ("wall", "wall_half", "plain_end") or "/reveal-" in row["key"]) and not row["key"].startswith("post/")
