@@ -10,42 +10,26 @@ verification: {}
 ---
 
 # FEAT.941 — Whole-house forms say their windows, a mended roof and a cold chimney
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2027-01-01, relayed by the House Kit Rivendell session: "Have the Arch House Kit workers expand the generator while you design the regional styles and building blocks."
+Outcome: a form of data/house_kit/whole_forms.json can state its windows by side, count and shape, a roof mended in a second material, and a chimney that stands outside only.
+Every field is checked, and what the builder cannot make is refused with its reason. Styles, room entries and a bake are not part of it.
+Constraints: no new materials; the doorways stay those of the baked ways.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: house.whole_house, `tools/house_lab/whole_plan.py:inside`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every house already in the table is byte-identical, inside and on the land.
+- Windows follow the stated count, side and shape on both faces of the house; zero is an answer; a window on a wall already taken is an error.
+- An unknown field, side, count, shape or value, and words that are no exact quote, are refused by room, field and value.
+- A mended roof keeps one shape, its eaves and closed seams, with the second material where a fixed rule puts it.
+- A chimney of its own stands outside against the wall, gives no smoke and brings no hearth inside.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast check: tests/test_whole_record.py, tests/test_whole_houses.py, tests/test_whole_size.py, tests/test_whole_openings.py.
 
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
-
-## Goal and scope
-
-The user: "Have the Arch House Kit workers expand the generator while you design the regional styles and building blocks." A form of data/house_kit/whole_forms.json can state its windows by side, count and shape, a roof mended in a second material, and a chimney that stands outside only. Every field is checked, and what the builder cannot make is refused with its reason. All stored houses stay byte-identical. No bake.
+Deep check: tests/whole_house_smoke.gd on a shipped world once a house uses a new field, and views of it from outside and inside.
