@@ -424,6 +424,22 @@
    "key": "mume:12087566",
    "frame": "space:inside-a-cottage",
    "design": "104543"
+  },
+  {
+   "rooms": [
+    "1592"
+   ],
+   "key": "mume:2117307",
+   "frame": "space:elven-village-2",
+   "design": "1592"
+  },
+  {
+   "rooms": [
+    "1593"
+   ],
+   "key": "mume:12093608",
+   "frame": "space:elven-village-2",
+   "design": "1593"
   }
  ],
  "under": [

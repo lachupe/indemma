@@ -3485,7 +3485,10 @@
 			"position": {"at": [594.0, -66.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Shadowy Forest 111487 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [612.0, -70.0, 0.0]}
 		},
 		"mume:12093608": {
+			"local": {"at": [101.0, -84.109375, 0.0], "evidence": "FEAT.944, ADR 0621: the two rooms of the Laughing Elf are one house under one roof, 11 x 20 m inside and, both drawn at 0.65, 7.15 x 13 m in the village street. The user, 2027-01-01: \"We fix this with scaling. Khuzur experience showed, that this is required some times when standing still. So 2 rooms gets my ok.\" 1593: \"from the north, you can hear voices and laughter from the people in the bar\". It stands against the south side of 1592. Undo: drop this line, its size and its scale (the user, 2027-01-01) (tools/place_by_hand.py, laughing-elf)", "origin": "hand", "space": "space:elven-village-2", "was": [101.0, -85.0, 0.0]},
 			"materials": {"culture": "elven", "evidence": "wall_kit finish_pale_wood: one house with the bar 1592 and its \"natural wooden colour\"; culture elven (implied) the Elven Village; floor planks (implied) a timber house. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)", "floor": "planks", "how": {"culture": "implied", "floor": "implied"}},
+			"scale": 0.65,
+			"size": {"cells": [0.446875, 0.40625], "evidence": "FEAT.944; the size its position's evidence gives (tools/place_by_hand.py, laughing-elf)", "in": "local", "origin": "hand"},
 			"wall_kit": "finish_pale_wood"
 		},
 		"mume:1209451": {
@@ -9052,7 +9055,10 @@
 			"position": {"at": [400.0, -61.0, 0.0], "evidence": "Crossing in the Trail (7528) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [401.0, -61.0, 0.0]}
 		},
 		"mume:2117307": {
+			"local": {"at": [101.0, -83.703125, 0.0], "evidence": "FEAT.944, ADR 0621: the two rooms of the Laughing Elf are one house under one roof, 11 x 20 m inside and, both drawn at 0.65, 7.15 x 13 m in the village street. The user, 2027-01-01: \"We fix this with scaling. Khuzur experience showed, that this is required some times when standing still. So 2 rooms gets my ok.\" 1593: \"from the north, you can hear voices and laughter from the people in the bar\". It keeps its north side on the street 1591 and the middle of it. Undo: drop this line, its size and its scale (the user, 2027-01-01) (tools/place_by_hand.py, laughing-elf)", "origin": "hand", "space": "space:elven-village-2", "was": [101.0, -84.0, 0.0]},
 			"materials": {"culture": "elven", "evidence": "wall_kit finish_pale_wood: tree wood, \"cut out of trees, parts of which still form the walls\", \"the natural wooden colour\"; culture elven (implied) the Elven Village; floor planks (implied) a timber house; roof timber (implied) its walls. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)", "floor": "planks", "how": {"culture": "implied", "floor": "implied", "roof": "implied"}, "roof": "timber"},
+			"scale": 0.65,
+			"size": {"cells": [0.446875, 0.40625], "evidence": "FEAT.944; the size its position's evidence gives (tools/place_by_hand.py, laughing-elf)", "in": "local", "origin": "hand"},
 			"wall_kit": "finish_pale_wood"
 		},
 		"mume:2135077": {
@@ -11117,6 +11123,9 @@
 		},
 		"mume:4171503": {
 			"local": {"at": [391.0, -108.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [389.0, -111.0, -1.0]}
+		},
+		"mume:4175127": {
+			"local": {"at": [100.0, -84.0, 0.0], "evidence": "FEAT.944: the Sleeping Tent keeps its own cell. Without this line it would grow 4.4 m east to the smaller Laughing Elf (1592), which no longer touches it. Undo: drop this line with those of 1592 and 1593 (the user, 2027-01-01) (tools/place_by_hand.py, laughing-elf)", "origin": "hand", "space": "space:elven-village-2", "was": [100.0, -84.0, 0.0]}
 		},
 		"mume:417654": {
 			"local": {"at": [355.0, -30.0, -6.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [363.0, -19.0, -6.0]}
