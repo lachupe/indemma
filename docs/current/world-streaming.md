@@ -307,6 +307,8 @@ build under the headless display, whose renderer has no lock for meshes made on 
 
 **Data ahead of the build:**
 
+- `MapWindow.configure()` gathers the map's ceiling halls (`RoomCeiling.halls_of()`) before the first room is asked for, so that no
+  covered room pays for the whole map. The kinds and the size of a hall's members are read when that hall is first asked for.
 - `KitWarmer` reads every `NatureKit` piece in the background once a map is drawn. It scans the rooms pending and
   ahead for their props' files and puts them at the front of the reads. No room and no frame waits for a file
   (PERF.3): a stand-in is drawn until the model is in. It is off headless unless `INDEMMA_KIT_WARM=1`.

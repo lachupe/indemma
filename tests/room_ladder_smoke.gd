@@ -25,6 +25,7 @@ func run() -> void:
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(map, overlay, at(Vector2i.ZERO))
+	check(overlay.has_meta(&"ceiling_halls"), "the ceiling halls of the map are gathered before the first room stands")
 	window.settle_now()
 	check_replacements(window)
 	await check_order(window)

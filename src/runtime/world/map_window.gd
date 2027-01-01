@@ -253,6 +253,7 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 	house_fronts.clear()
 	exit_lines.use_map(map_data, visual_data)
 	configure_buildings()
+	RoomCeiling.halls_of(catalogue, overlay)
 	var start: Vector3i = catalogue.room_table.coordinate(first)
 	origin = Vector3i(start.x, start.y, 0)
 	cache.drop_all()
