@@ -7,6 +7,10 @@ const BROKEN: Array = [[-1.5, 1.5], [1.5, 1.5], [1.5, -8.0], [-1.5, -8.0]]
 const JUNCTION: Array = [[-1.0, 7.5], [2.5, 7.5], [2.5, 8.0], [3.5, 8.0], [3.5, -8.0], [-1.0, -8.0]]
 const ASIDE: Array = [[4.5, 7.0], [7.5, 7.0], [7.5, -6.0], [4.5, -6.0]]
 const SHAPES: Dictionary[String, Array] = {"a 4 m strip": STRIP, "a bend with a side arm": BEND, "a broken end": BROKEN, "an offset junction": JUNCTION}
+const BEND_TURNED: Array = [[1.5, -8.0], [-1.5, -8.0], [-1.5, -1.5], [-8.0, -1.5], [-8.0, 1.5], [-1.5, 1.5], [-1.5, 8.0], [1.5, 8.0]]
+const SMALL: Array = [[-0.6, 0.6], [0.0, 0.6], [0.0, 0.0], [0.6, 0.0], [0.6, -0.6], [-0.6, -0.6]]
+const PLACES: Array[Vector2] = [Vector2.ZERO, Vector2(2000.0, -1234.5), Vector2(-3320.0, 2000.0), Vector2(8000.0, 8000.0), Vector2(-8000.0, 7777.7)]
+const STRAY: float = 0.004
 const COUNTS: Array[int] = [1, 10, 24, 36]
 const FULL_SIZE_FOR: int = 10
 const PROBE: float = 0.25
@@ -14,6 +18,7 @@ const LOOKS: int = 20000
 
 func run() -> void:
 	routes()
+	routes_anywhere()
 	crossings()
 	await holding()
 	await crowds()
@@ -53,6 +58,61 @@ func routes() -> void:
 	check(FloorRoute.stops(outline(STRIP), Vector2(0.0, -7.0), Vector2(1.0, 7.0)).is_empty(), "a clear step stays straight")
 	check(FloorRoute.stops(PackedVector2Array(), Vector2.ZERO, Vector2.ONE).is_empty(), "an ordinary floor adds no stop")
 
+func stray(zone: PackedVector2Array, line: PackedVector2Array) -> float:
+	var most: float = 0.0
+	for k: int in range(1, line.size()):
+		for share: int in 9:
+			var at: Vector2 = line[k - 1].lerp(line[k], share / 8.0)
+			most = maxf(most, 0.0 if FloorRoute.inside(zone, at) else FloorRoute.edge_point(zone, at).distance_to(at))
+	return most
+
+func edge_spots(zone: PackedVector2Array) -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	for k: int in zone.size():
+		var inward: Vector2 = (zone[k] - zone[k - 1]).normalized().orthogonal()
+		for share: float in [0.03, 0.97]:
+			for off: float in [-0.001, 0.2]:
+				for way: float in [-1.0, 1.0]:
+					var at: Vector2 = zone[k - 1].lerp(zone[k], share) + inward * off * way
+					if (off > 0.0) == FloorRoute.inside(zone, at) and not found.has(at):
+						found.append(at)
+	return found
+
+func routes_anywhere() -> void:
+	var shapes: Dictionary[String, Array] = SHAPES.duplicate()
+	shapes["a small corner"] = SMALL
+	for label: String in shapes:
+		var zone: PackedVector2Array = outline(shapes[label])
+		var spots: Array[Vector2] = edge_spots(zone)
+		check(spots.size() >= zone.size() * 2, "%s: spots by every edge" % label)
+		for place: Vector2 in PLACES:
+			var moved := PackedVector2Array()
+			for point: Vector2 in zone:
+				moved.append(point + place)
+			check(FloorRoute.corners(moved).size() == FloorRoute.corners(zone).size(), "%s: the same inner corners at %s" % [label, place])
+			for k: int in zone.size():
+				var middle: Vector2 = (zone[k - 1] + zone[k]) * 0.5
+				var side: Vector2 = (zone[k] - zone[k - 1]).normalized().orthogonal() * 0.015
+				check(FloorRoute.holds(moved, middle + side + place) != FloorRoute.holds(moved, middle - side + place), "%s: 15 mm tell on from off at %s" % [label, place])
+			var farthest: float = 0.0
+			var longest: float = 0.0
+			for from: Vector2 in spots:
+				for to: Vector2 in spots:
+					var line := PackedVector2Array([from])
+					for stop: Vector2 in FloorRoute.stops(moved, from + place, to + place):
+						line.append(stop - place)
+					line.append(to)
+					farthest = maxf(farthest, stray(zone, line))
+					longest = maxf(longest, absf(FloorRoute.walked(from, FloorRoute.stops(zone, from, to), to) - FloorRoute.walked(from, line.slice(1, -1), to)))
+			check(farthest <= STRAY, "%s: no way strays off the floor at %s: %.4f" % [label, place, farthest])
+			check(longest <= 0.02, "%s: every way is as long as by the middle at %s: %.4f" % [label, place, longest])
+
+	for place: Vector2 in PLACES:
+		for turn: float in [1.0, -1.0]:
+			var bend: PackedVector2Array = floor_at(BEND if turn > 0.0 else BEND_TURNED, 0, place).zone
+			var stops: PackedVector2Array = FloorRoute.stops(bend, Vector2(1.499, -7.0) * turn + place, Vector2(1.53, -1.4) * turn + place)
+			check(stops.size() == 1 and (stops[0] - place).distance_to(Vector2(1.5, -1.5) * turn) <= STRAY, "a shallow step goes round the inner corner at %s: %s" % [place, stops])
+
 func floor_at(points: Array, side: int, at: Vector2) -> FloorRoute.Floor:
 	var found := FloorRoute.Floor.new()
 	var zone: PackedVector2Array = outline(points)
@@ -63,18 +123,19 @@ func floor_at(points: Array, side: int, at: Vector2) -> FloorRoute.Floor:
 	return found
 
 func crossings() -> void:
-	var leaving: FloorRoute.Floor = floor_at(JUNCTION, 3, Vector2.ZERO)
-	var entering: FloorRoute.Floor = floor_at(STRIP, 1, Vector2(4.0, 16.0))
-	for start: Vector2 in [Vector2(0.0, 0.0), Vector2(3.2, -7.0), Vector2(-0.9, 7.0)]:
-		for goal: Vector2 in [Vector2(2.6, 13.0), Vector2(5.4, 20.0), Vector2(4.0, 9.0)]:
-			var found: FloorRoute.Crossing = FloorRoute.cross(leaving, entering, start, goal)
-			var at: Vector2 = found.stops[found.gate]
-			check(found.entry == found.gate, "floors that share a part of the side are crossed in one place")
-			check(at.x >= 2.5 - EPSILON and at.x <= 3.5 + EPSILON and is_equal_approx(at.y, 8.0), "the offset junction is crossed on both floors: %s" % at)
-			var line := PackedVector2Array([start])
-			line.append_array(found.stops)
-			line.append(goal)
-			check(on_line(leaving.zone, line.slice(0, found.gate + 2)) and on_line(entering.zone, line.slice(found.gate + 1)), "and the way there stays on them: %s" % line)
+	for place: Vector2 in PLACES:
+		var leaving: FloorRoute.Floor = floor_at(JUNCTION, 3, place)
+		var entering: FloorRoute.Floor = floor_at(STRIP, 1, place + Vector2(4.0, 16.0))
+		for start: Vector2 in [Vector2(0.0, 0.0), Vector2(3.2, -7.0), Vector2(-0.9, 7.0)]:
+			for goal: Vector2 in [Vector2(2.6, 13.0), Vector2(5.4, 20.0), Vector2(4.0, 9.0)]:
+				var found: FloorRoute.Crossing = FloorRoute.cross(leaving, entering, start + place, goal + place)
+				var at: Vector2 = found.stops[found.gate] - place
+				check(found.entry == found.gate, "floors that share a part of the side are crossed in one place, at %s" % place)
+				check(at.x >= 2.5 - STRAY and at.x <= 3.5 + STRAY and absf(at.y - 8.0) <= STRAY, "the offset junction is crossed on both floors: %s at %s" % [at, place])
+				var line := PackedVector2Array([start + place])
+				line.append_array(found.stops)
+				line.append(goal + place)
+				check(on_line(leaving.zone, line.slice(0, found.gate + 2)) and on_line(entering.zone, line.slice(found.gate + 1)), "and the way there stays on them: %s" % line)
 	var ended: FloorRoute.Crossing = FloorRoute.cross(floor_at(BROKEN, 2, Vector2.ZERO), floor_at([], 0, Vector2(16.0, 0.0)), Vector2.ZERO, Vector2(13.0, 0.0))
 	check(ended.stops[0].is_equal_approx(Vector2(1.5, 0.0)), "a way its floor does not reach is left from the floor's edge: %s" % ended.stops)
 	check(FloorRoute.gates(outline(BROKEN), 3).size() == 1 and FloorRoute.gates(outline(BROKEN), 1)[0][0].distance_to(FloorRoute.gates(outline(BROKEN), 1)[0][1]) < 4.0,

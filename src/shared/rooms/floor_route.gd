@@ -17,7 +17,16 @@ class Floor extends RefCounted:
 	var gates: Array[PackedVector2Array] = []
 
 static func holds(zone: PackedVector2Array, at: Vector2) -> bool:
-	return Geometry2D.is_point_in_polygon(at, zone) or edge_point(zone, at).distance_to(at) <= ON_EDGE
+	return inside(zone, at) or edge_point(zone, at).distance_to(at) <= ON_EDGE
+
+static func inside(zone: PackedVector2Array, at: Vector2) -> bool:
+	var odd: bool = false
+	for k: int in zone.size():
+		var a: Vector2 = zone[k - 1] - at
+		var b: Vector2 = zone[k] - at
+		if (a.y > 0.0) != (b.y > 0.0) and (a.x * b.y - b.x * a.y) / (b.y - a.y) > 0.0:
+			odd = not odd
+	return odd
 
 static func edge_point(zone: PackedVector2Array, at: Vector2) -> Vector2:
 	var best := Vector2.INF
@@ -62,7 +71,7 @@ static func clear(zone: PackedVector2Array, a: Vector2, b: Vector2) -> bool:
 static func corners(zone: PackedVector2Array) -> PackedVector2Array:
 	var twice: float = 0.0
 	for k: int in zone.size():
-		twice += zone[k - 1].cross(zone[k])
+		twice += (zone[k - 1] - zone[0]).cross(zone[k] - zone[0])
 	var found := PackedVector2Array()
 	for k: int in zone.size():
 		var at: Vector2 = zone[k]
