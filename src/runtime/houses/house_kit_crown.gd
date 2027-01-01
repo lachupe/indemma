@@ -136,9 +136,13 @@ static func street_widths(room: String) -> Vector4:
 		TypedRead.num(profile, "east" if east_west else "south"), 1.0 if east_west else 0.0)
 
 
-static func gate_model(edge: String) -> Dictionary:
+static func gate_models() -> Dictionary:
 	var doc: Dictionary = JsonFile.fixed(PATH)
-	return TypedRead.dict(TypedRead.dict(doc, "gate_models"), edge)
+	return TypedRead.dict(doc, "gate_models")
+
+
+static func gate_model(edge: String) -> Dictionary:
+	return TypedRead.dict(gate_models(), edge)
 
 
 static func ironwork(size: Vector3, bars: int) -> ArrayMesh:
