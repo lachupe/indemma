@@ -8,11 +8,13 @@ import os
 
 import numpy as np
 
-from bake.cave_shell import mesh, worn
+from bake.cave_shell import field as fields, mesh, worn
 from bake.cave_shell.distinct import distinct
 from bake.shared import native
 
 ROCK = ("walls", "walls_high", "ceiling", "dark")
+TOP = ("rim", "cap", "bed", "hill")
+HOLLOW_FULL, HOLLOW_PAST, ROOF_OVER = 2.0, 4.0, 1.5     # units round a lower hollow within which the rock over it is lifted, and how far over its roof
 COARSE = 0.6
 TIMES = 3
 FINE = COARSE / TIMES
@@ -433,7 +435,48 @@ def split_at(v, rows, tri, d):
     return v, rows, np.concatenate(below), np.concatenate(above)
 
 
+def roof_round(f, x, y):
+    """The highest plain roof of the storey's hollow within HOLLOW_PAST of plan points; -inf off it."""
+    near = np.flatnonzero(f(x, y) < HOLLOW_PAST)
+    out = np.full(len(x), -np.inf)
+    if not len(near):
+        return out
+    spots = [(0.0, 0.0)] + [(r * np.cos(a), r * np.sin(a)) for r in (HOLLOW_FULL, HOLLOW_PAST) for a in np.arange(8) * np.pi / 4]
+    px, py = (np.concatenate([a[near] + s[k] for s in spots]) for k, a in enumerate((x, y)))
+    F = f(px, py)
+    base = mesh.heights(f, px, py)[1]
+    roof = np.minimum(mesh.plain_roof(f, px, py, F, base, mesh.seed_of(f)), mesh.roof_limit(f, px, py))
+    out[near] = np.where(F < 0.5, roof, -np.inf).reshape(len(spots), -1).max(axis=0)
+    return out
+
+
+def over_hollows(f, parts):
+    """The rock's top, rim and bed of a storey lifted over the roof of each carved hollow under it that rises into that rock: where the rock
+    rolls down at its edge it hung into the cavern below as boards and boxes."""
+    for low in (s for s in f.place.storeys() if f.storey - 3 < s < f.storey):
+        under = fields.StoreyField(f.place, low)
+        if not worn.on(under):
+            continue
+        for name in TOP:
+            v, n, t = parts.get(name, (np.zeros((0, 3)),) * 3)
+            if not len(v):
+                continue
+            x, y = v[:, 0], -v[:, 2]
+            roof = worn.plain(under, lambda x=x, y=y: roof_round(under, x, y)) + (low - f.storey) * mesh.LEVEL + ROOF_OVER
+            lift = np.maximum(roof - v[:, 1], 0.0)
+            if not (lift > 0.0).any():
+                continue
+            v = v + lift[:, None] * [0.0, 1.0, 0.0]
+            t = np.asarray(t).reshape(-1, 3)
+            parts = {**parts, name: (v, mesh.normals(v, t), t)}
+    return parts
+
+
 def carve(f, parts):
+    return over_hollows(f, carved(f, parts))
+
+
+def carved(f, parts):
     if not worn.on(f) or not any(len(parts[n][2]) for n in ROCK if n in parts):
         return parts
     clock = time.time()
