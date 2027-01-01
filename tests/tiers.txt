@@ -1073,3 +1073,4 @@ stairs_in_sight_smoke map
 stair_trunks_smoke map
 cave_cap_ways_smoke fast
 model_floor_smoke fast
+chimney_pier_smoke fast
