@@ -164,3 +164,7 @@ Decided (Bugfixing, 27 Dec): 12862 north keeps its gate, its own words name the 
 - check: test_face_cover.py
 - source: <storage>/topics/bugfixing-1230/review-364.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Note 2027-01-01
+
+The user, 1 Jan 2027, on being shown two pictures of the new rock climbs in the game (the rubble heap up out of a cave, the flat-topped rock with a path cut up its side) and asked whether both may go into the next bake as they look: "Oh, that rock looks amazing, put it in!" Branch fix/rock-climbs-b-0101 @ fb44250c25 (review 407: land). Before it lands: the three models go to the store (props) with their provenance rows, and the flat grey slab over the cave's shaft gets a look.
