@@ -1419,6 +1419,16 @@ def rock_face(line, along, bottom, top, rows, back):
     return v, tri[:, ::-1] if float((front[:, 0] * -line.step[0] + front[:, 2] * line.step[1]).sum()) < 0 else tri
 
 
+def rock_lid(line, along, height):
+    placed = []
+    for deep in (JAMB_OFF, OPEN_NEAR):
+        x, y = line.at(along, deep)
+        placed.append(np.stack([x, height, -y], axis=1))
+    v, tri = np.concatenate(placed), open_quads(0, 1, len(along))
+    up = np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])[:, 1]
+    return v, tri[:, ::-1] if float(up.sum()) < 0 else tri
+
+
 def face_columns(a, b):
     return np.linspace(a, b, max(2, int(np.ceil((b - a) / JAMB_ALONG)) + 1))
 
@@ -1573,6 +1583,15 @@ def jambs(f, seed=SEED, wall=None, cuts=(), rows=None):
     def ground_at(x, y):
         return floor_field(f, x, y, f(x, y), seed)
 
+    def headed(part, line, along, bottom):
+        looks = [line.at(along, deep) for deep in (JAMB_OFF, OPEN_NEAR)]
+        roof = np.max([roof_at(*at) for at in looks] + [heights(f, *at)[1] for at in looks], axis=0) + LINTEL_LAP
+        vault = np.maximum(roof, bottom)
+        if (vault > bottom + 1e-3).any():
+            v, tri = rock_face(line, along, bottom, vault, rows_to(bottom, vault), lambda along, _h: np.full(np.shape(along), JAMB_OFF))
+            part = added(part, v, tri[:, ::-1])
+        return added(part, *rock_lid(line, along, roof))
+
     shafts = [box for _k, box in shaft_boxes(f.place, f.storey)]
     if rows is None:
         rows = [(step, side, built.floor, ways, framed_side(f, side, built), bool(ways), along_a_deck(f, side, step),
@@ -1619,6 +1638,10 @@ def jambs(f, seed=SEED, wall=None, cuts=(), rows=None):
             crown = np.maximum(over, top + JAMB_OVER)
             if crest is None and (crown > top + JAMB_OVER + 1e-3).any():
                 high = backed(high, rock_face(line, along, top + JAMB_OVER, crown, LOW_ROWS if framed else rows_to(top, crown), back))
+        for a, b in hollow if crest is None else []:
+            along = columns(a, b)
+            px, py = line.at(along, JAMB_OFF)
+            high = headed(high, line, along, np.maximum(over, rock_top(f, px, py, f(px, py), seed)[0] + JAMB_OVER))
         for a, b in gaps:
             along = columns(a, b)
             stood.append(along)
@@ -1626,10 +1649,8 @@ def jambs(f, seed=SEED, wall=None, cuts=(), rows=None):
             roof = np.minimum(roof_at(px, py), over)
             if (over > roof).any():
                 high = strip(high, line, along, roof, np.full(len(along), over), LOW_ROWS if framed else rows_to(roof, over), back)
-            vault = np.maximum(roof_at(*line.at(along, OPEN_NEAR)) + LINTEL_LAP, over)
-            if crest is None and (vault > over + 1e-3).any():
-                v, tri = rock_face(line, along, np.full(len(along), over), vault, rows_to(over, vault), lambda along, _h: np.full(np.shape(along), JAMB_OFF))
-                high = added(high, v, tri[:, ::-1])
+            if crest is None:
+                high = headed(high, line, along, np.full(len(along), over))
             sills = added(sills, *joins.sill(line, (a, b), ground_at, ground, joins.sill_reach(line, (a, b), shafts)))
             for span, reach in joins.corners(f, line, (a, b), shafts):
                 sills = added(sills, *joins.sill(line, span, ground_at, ground, reach, 0.0))
