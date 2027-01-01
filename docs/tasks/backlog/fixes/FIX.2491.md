@@ -10,11 +10,12 @@ verification: {"scenario": "The side has no hewn piece and stays shut from both 
 topic_plan: "self"
 fast_check: "tests/test_rock_sides.py with a built room that has no wall facts"
 deep_check: "lines of sight at the side on the baked pieces and shell"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "f2d975bcf74c 2027-01-01"
 landed_work: "e1cbc28de3df"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "independent reviewer of reviews 392-407", "model": "Fable 5.2", "day": "2027-01-01", "sha": "e1cbc28de3", "verdict": "land", "check": ["test_way_sides_carried.py", "test_cave_shell.py"], "remaining": "Review 397: views from both rooms and of the second changed side are owed after the bake.", "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "f2d975bcf74c 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 The side has no hewn piece and stays shut from both rooms"
+stage_note: "Missing to close: the rest of the work: Review 397: views from both rooms and of the second changed side are owed after the bake. \u00b7 planned: scenario \u00b7 The side has no hewn piece and stays shut from both rooms"
 ---
 
 # FIX.2491 — Certain Death 109782 has no wall of its own: its north side to Slanting Burrow 109790 still stands as a hewn wall panel
@@ -39,3 +40,15 @@ Open question for the one who takes it: its words tell of natural rock, so a roc
 
 - The side 109782 north / 109790 south has no piece of a hewn kit, and no line of sight passes it from either room.
 - Every other side of 109782 is closed as before; its way south to 109779 stays open.
+
+## Independent review 2027-01-01 · e1cbc28de3 · independent reviewer of reviews 392-407
+
+- reviewer: independent reviewer of reviews 392-407
+- model: Fable 5.2
+- day: 2027-01-01
+- sha: e1cbc28de3
+- verdict: land
+- check: test_way_sides_carried.py, test_cave_shell.py
+- remaining: Review 397: views from both rooms and of the second changed side are owed after the bake.
+- source: <storage>/topics/bugfixing-1230/review-392-397.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
