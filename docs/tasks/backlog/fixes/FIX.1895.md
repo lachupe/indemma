@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "python3 tests/test_water_direction.py"
 deep_check: "python3 tools/uphill_water.py on the next kept bake"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing laptop", "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "session fix-1895-1890"]
 landed: "38acdce06fd4 2027-01-01"
 landed_work: "dbb70b0db303"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing laptop", "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "session fix-1895-1890"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Gemini Neon", "day": "2026-12-31", "sha": "dbb70b0db3", "verdict": "land", "check": ["test_river_valley.py"], "remaining": "After-bake counts (dry rooms raised, unmet story pairs, steep walks) are not yet taken.", "source": "<storage>/topics/bugfixing-1230/reviews/review-370.md", "landed": "38acdce06fd4 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 no stretch of water rises along its course in the whole-map count; the stream at 118797 falls all the way after the bake"
+stage_note: "Missing to close: the rest of the work: After-bake counts (dry rooms raised, unmet story pairs, steep walks) are not yet taken. \u00b7 planned: scenario \u00b7 no stretch of water rises along its course in the whole-map count; the stream at 118797 falls all the way after the bake"
 ---
 
 # FIX.1895 — Water runs uphill where no flow fact says which way it goes, the stream at 118794 by 5.9
@@ -119,3 +120,15 @@ W13 31 Dec (measured on main's final levels, nothing built): planes step_rivers(
 ## Note 2026-12-31
 
 31 Dec: step B (the user's rule) is built on fix/water-one-level-0101 @ dbb70b0db3, in review 370. Levels only, no solve run: dry rooms under water beside them 77 to 17, uphill stretches 54 to 47, 131 water rooms move, 18 by more than 3. What stays: the Sirannon. Its source 14954 is not low (map 12.2, solved 11.65); a height solve lifts the middle of the river (14950 to 14707) to 18 to 25.5 with a map value of 11 to 16. Which pass lifts it needs a run with snapshots; the cure is in that solve, not in the water.
+
+## Independent review 2026-12-31 · dbb70b0db3 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Gemini Neon
+- day: 2026-12-31
+- sha: dbb70b0db3
+- verdict: land
+- check: test_river_valley.py
+- remaining: After-bake counts (dry rooms raised, unmet story pairs, steep walks) are not yet taken.
+- source: <storage>/topics/bugfixing-1230/reviews/review-370.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
