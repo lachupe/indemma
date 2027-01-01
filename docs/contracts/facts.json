@@ -10427,7 +10427,9 @@
     "src/runtime/core/render_history.gd",
     "src/runtime/core/quit_exit.gd",
     "src/runtime/render/start_pick.gd",
-    "src/runtime/render/shader_warmup.gd"
+    "src/runtime/render/shader_warmup.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/world/map_window.gd"
    ],
    "mirrors": [],
    "forbid": [
