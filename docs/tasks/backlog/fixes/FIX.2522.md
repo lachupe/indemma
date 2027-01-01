@@ -12,36 +12,47 @@ verification: {}
 # FIX.2522 — The opening in the rock under a bridge digs a dry trench into the bank beside the water (13361)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found in the look after the bake of FIX.2486 (bridges that look out over their water), 2027-01-01; no words of the user's.
+Outcome: the bank over the dry cave 13385 reaches the side of bridge 13361 whole. The view over the water stays. Silverwork and water are not in it.
+Depends on: FIX.2486 (landed).
+Constraints: ADR 0617 decision 3 ("the rock between them stands a little way in under the bridge, with an upright bank under its edge"); the next
+planned bake only; no list of rooms.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `cave.water_past`, bake/cave_shell/rooms.py water_past(); the ground is laid by bake/cave_shell/mesh.py on_dry_banks()
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From 13361 looking north and from above, the bank reaches the north side with no trench and no strip missing.
+- The water of 13386 is seen past the rail as before; the grotto 13385 stays shut from it.
+- Every cave without such a bridge keeps its rock.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 13361, 13386
+
+tests.test_cave_shell_overhead (Mouths), tests.test_cave_shell_corners, tests.test_open_span_sides; a look in the baked game.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Cause: the opening FIX.2486 cuts starts 1.0 under the bridge along the whole side, and the bed of the water beside it dug the ground there, also
+  over the dry half, up to 4.1 deep. No water is drawn there, so it was a dry trench. Its checks asked only for closed rock.
+- Mend: over the dry stretch the ground lies level, 0.05 under the bridge's underside, from the rock behind the opening to 0.3 past the side.
+- Tried and dropped: starting the opening at the side itself there fills the trench, but rock rises over the bank and hides that half of the view.
+- In memory on the real map (storage/topics/edhil-1230/gap_build.py, gap_down.py, gap_look.py): bank at -0.35 instead of -1.55 to -4.1, 0 holes, 0 folds.
+  Of 700 looks from 13361 none falls into the trench (6 before); what the other looks meet is nearly the same.
+- The new test fails without the rule and passes with it.
+- Not cured: the small dark patch of the rock's top at the very corner (x 7.5 to 8), ordinary bank rock in its dark tone.
+
+### What the bake does (bake rules 8.2 and 8.5)
+
+- Wakes the cave shell, 7k (python3 -m bake.needs), and what reads its result. It asks for no bake of its own.
+- Must stay equal: every other cave, all sides, ways, links and sights. Changes: the ground over the dry half of 13361's north side.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2027-01-01
+Commit: feat/edhil-dry-bank-0101
+Implemented: the rule, its test, the fact row
+Validation: the Python tests above and test_cave_shell_identity pass; not baked, not seen in the game
+Next action: independent review, then hand over for the next planned bake
+Blockers / unverified: the look after that bake
