@@ -13,6 +13,7 @@ one for good), the landing's own (land/, land1/) and one named *-retain-*. Nothi
 Each removal is a line "BRANCH SHA PATH" in .git/swept-worktrees.log: `git branch BRANCH SHA` brings the branch back, as
 long as git still holds the commit (always when it is on main)."""
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -21,8 +22,10 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.shared import paths as store_paths  # noqa: E402
 from tools import records, worktree_remove  # noqa: E402
 
+LANDED_REF = "origin/main"
 KEPT_BRANCH = re.compile(r"^(land1?/|(main|master|release|ledger|gh-pages|world)$)")
 KEPT_NAME = re.compile(r"-retain-")
 RECORDS = records.copy_of(Path("/")).name
@@ -122,13 +125,57 @@ def unpublished(path):
     return found
 
 
-def verdict(root, tree, base, hours, others, named):
+def store_pack_files(root):
+    manifest = Path(root) / "data/store.json"
+    if not manifest.is_file():
+        return {}
+    doc = json.loads(manifest.read_text(encoding="utf-8"))
+    store = Path(store_paths.store_repo())
+    held = {}
+    for rel, info in (doc.get("files") or {}).items():
+        if rel.startswith("assets/"):
+            held[rel] = info.get("bytes") if isinstance(info, dict) else None
+    for pack in (doc.get("packs") or {}).values():
+        folder = str(pack.get("folder", "")).rstrip("/")
+        if not folder.startswith("assets/"):
+            continue
+        pack_json = store / (str(pack.get("store", "")) + ".json")
+        if not pack_json.is_file():
+            continue
+        for rel, info in (json.loads(pack_json.read_text(encoding="utf-8")).get("files") or {}).items():
+            held[f"{folder}/{rel}"] = info.get("bytes") if isinstance(info, dict) else None
+    return held
+
+
+def unpacked_assets(path, held):
+    assets_dir = Path(path) / "assets"
+    if not assets_dir.is_dir() or assets_dir.is_symlink():
+        return []
+    listed_ignored = git(path, "ls-files", "--others", "--ignored", "--exclude-standard", "--", "assets", check=False)
+    if listed_ignored.returncode:
+        return []
+    found = []
+    for rel in listed_ignored.stdout.splitlines():
+        if not rel or Path(rel).name == ".gdignore":
+            continue
+        target = Path(path) / rel
+        if not target.is_file() or target.is_symlink():
+            continue
+        if rel not in held or (held[rel] is not None and target.stat().st_size != held[rel]):
+            found.append(rel)
+    return sorted(found)
+
+
+def verdict(root, tree, base, hours, others, named, pack_files=None):
     """(landed, why it stays); an empty reason means it goes."""
     path = tree["worktree"]
     if not Path(path).is_dir():
         return False, "its folder is gone (git worktree prune)"
     changed = len(git(path, "status", "--porcelain", "--untracked-files=all").stdout.splitlines())
-    if not adds_nothing(root, tree["HEAD"], base):
+    bases = [base]
+    if base != LANDED_REF and git(root, "rev-parse", "--verify", "--quiet", LANDED_REF, check=False).returncode == 0:
+        bases.append(LANDED_REF)
+    if not all(adds_nothing(root, tree["HEAD"], ref) for ref in bases):
         away = git(root, "rev-list", "--count", tree["HEAD"], "--not", "--remotes").stdout.strip()
         words = [f"{away} commit(s) only on this machine"] * (away != "0") + [f"{changed} uncommitted file(s)"] * (changed > 0)
         return False, ", ".join(words)
@@ -138,6 +185,8 @@ def verdict(root, tree, base, hours, others, named):
         return True, f"another worktree lies inside it: {inside[0]}"
     if left := user_files(path):
         return True, f"{len(left)} file(s) git ignores but the user may want: {', '.join(left[:3])}"
+    if left := unpacked_assets(path, store_pack_files(root) if pack_files is None else pack_files):
+        return True, f"{len(left)} ignored asset file(s) not in any store pack: {', '.join(left[:3])}"
     if left := unpublished(path):
         return True, f"unpublished records: {', '.join(left[:3])}"
     begun = named or own_commits(path, tree["branch"].removeprefix("refs/heads/"))
@@ -175,6 +224,7 @@ def main():
         return 2
     failed, gone, waiting, holds = 0, 0, 0, []
     paths = [tree["worktree"] for tree in trees]
+    pack_files = store_pack_files(root)
     for tree in trees[1:]:
         path = tree["worktree"]
         if only and path not in only:
@@ -188,7 +238,7 @@ def main():
                 print(f"stays: {path}: never swept (detached, locked, kept by name, or this checkout)")
             continue
         try:
-            landed, why = verdict(root, tree, args.base, args.idle_hours, paths, bool(only))
+            landed, why = verdict(root, tree, args.base, args.idle_hours, paths, bool(only), pack_files)
             if why or not landed:
                 if why:
                     holds.append(f"{'landed, but' if landed else 'not landed:'} {why}: {path} [{branch}]")

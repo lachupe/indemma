@@ -1,4 +1,5 @@
 # guards: tools/worktree_sweep.py
+import json
 import os
 import shutil
 import subprocess
@@ -56,9 +57,9 @@ class WorktreeSweep(unittest.TestCase):
         git(path, "commit", "-qm", name)
         self.age(path)
 
-    def sweep(self, *args, code=0):
+    def sweep(self, *args, code=0, env=None):
         done = subprocess.run([sys.executable, "-B", "tools/worktree_sweep.py", *args], cwd=self.main, capture_output=True, text=True,
-                              env={**os.environ, "MUME_STORAGE": str(self.tmp / "storage")})
+                              env={**os.environ, "MUME_STORAGE": str(self.tmp / "storage"), "MUME_STORE_REPO": str(self.tmp / "store"), **(env or {})})
         self.assertEqual(done.returncode, code, done.stdout + done.stderr)
         return done.stdout
 
@@ -207,6 +208,46 @@ class WorktreeSweep(unittest.TestCase):
 
     def test_only_refuses_a_path_that_is_no_worktree(self):
         self.sweep("--only=/nowhere", "--apply", code=2)
+
+    def test_unlanded_branch_stays_even_when_base_is_another_branch(self):
+        path = self.tree("feature")
+        self.commit(path, "feat-file")
+        self.push("feature")
+        git(self.main, "branch", "integration", "feature")
+        self.push("integration")
+        self.sweep("--base=integration", "--apply")
+        self.assertTrue(path.exists())
+        self.assertIn("feature", self.branches())
+
+    def test_ignored_assets_not_in_store_pack_hold_the_worktree(self):
+        with (self.main / ".gitignore").open("a") as rules:
+            rules.write("/assets/props/\n")
+        (self.main / "data").mkdir(parents=True, exist_ok=True)
+        (self.main / "data/store.json").write_text(json.dumps({
+            "packs": {"props": {"folder": "assets/props", "store": "packs/props"}}
+        }))
+        git(self.main, "add", ".gitignore", "data/store.json")
+        git(self.main, "commit", "-qm", "store-manifest")
+        self.push()
+        store = self.tmp / "store"
+        (store / "packs").mkdir(parents=True)
+        (store / "packs/props.json").write_text(json.dumps({
+            "files": {"backed/ok.glb": {"bytes": 4}}
+        }))
+        path = self.landed("asset-wt")
+        unpacked = path / "assets/props/own-rock/rock.glb"
+        backed = path / "assets/props/backed/ok.glb"
+        unpacked.parent.mkdir(parents=True)
+        backed.parent.mkdir(parents=True)
+        unpacked.write_bytes(b"new-model")
+        backed.write_bytes(b"1234")
+        self.age(path)
+        said = self.sweep("--apply")
+        self.assertIn("assets/props/own-rock/rock.glb", said)
+        self.assertTrue(path.exists())
+        unpacked.unlink()
+        self.sweep("--apply")
+        self.assertFalse(path.exists())
 
 
 if __name__ == "__main__":
