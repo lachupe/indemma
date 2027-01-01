@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit New"
 verification: {"scenario": "Every row that no longer fits the world is refused; beside a whole house every roofed room keeps a wall of its own owner, and every stored house stays byte-identical", "visual": "21422 is seen from the street, inside and above with its holes, and its neighbours stand as before"}
 topic_plan: "self"
 fast_check: "tests/test_shared_place.py, tests/test_open_roof.py, tests/test_whole_houses.py"
 deep_check: "tests/whole_house_smoke.gd, tests/old_kit_smoke.gd and tests/roofless_ceiling_smoke.gd on a shipped world, and views of 21422 from the street, inside and above"
 track: "House kit"
+implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
+stage: "in-progress"
+branch: "feat/shared-side-walls-0101"
+worktree: "mume3d-hk-forms"
+assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-forms", "branch": "feat/shared-side-walls-0101", "started": "2027-01-01T17:35:11Z"}
 ---
 
 # FEAT.944 — Whole houses inside a place they share with others, first the small house 21422
