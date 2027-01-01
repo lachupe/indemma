@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2027-01-01
+
+Closing review 1 Jan on main b23d4ebf76: half met. The battlemented wall is gone (guarded by test_side_compose.py). The large green house still stands over the village's own west houses: it is no part of the village but the legend home east of 114930, whose hand row puts it into the village's cell. The count over the other Shire places is missing.
