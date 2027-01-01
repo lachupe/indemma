@@ -52,3 +52,7 @@ Per test, from logs (no run of my own). Red on main 2081f0838b: test_house_drawe
 ## Note 2027-01-01
 
 1 Jan, on 7905a77fa8: of the tests named here only test_fornost_small (MAPEDIT.1829) and test_house_drawers_ratchet (FIX.2414) are red; props_smoke, warm_held, warm_kinds, hand_edits_hold pass. Table: storage/topics/bugfixing-1230/o1-doors/findings.md.
+
+## Note 2027-01-01
+
+2027-01-01 on main 0821cb0411: all 8 Python tests across FIX.2357 and FIX.2371 passed (248/248 OK: test_city_crowns, test_door_fit, test_hand_wall_kits_baked, test_house_drawers_ratchet, test_tharbad_small_baked, test_fornost_small, test_place_walls, test_side_small).
