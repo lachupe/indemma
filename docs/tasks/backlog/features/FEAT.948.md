@@ -11,13 +11,13 @@ verification: {"test": "client_settings_redesign_smoke, client_settings_smoke, r
 topic_plan: "self"
 fast_check: "client_settings_redesign_smoke, client_settings_smoke, rule_editor_smoke, keymap_overlay_smoke"
 deep_check: "quick_gate --landing"
-stage: "in-progress"
-branch: "feat/client-settings-tabs-redesign"
-worktree: "mume3d-client-settings-redesign"
-stage_note: "Branched off feat/targeting-selection-spellcasting @ b33373f9a6"
-assignment: {"session": "Client Settings tabs redesign", "name": "Client Settings tabs redesign", "machine": "archalpha", "worktree": "mume3d-client-settings-redesign", "branch": "feat/client-settings-tabs-redesign", "started": "2027-01-01T22:13:58Z"}
-implementers: ["Client Settings tabs redesign"]
 review: {"reviewer": "indemma-reviewer-large (pro)", "day": "2027-01-02", "sha": "6a47faf489dd", "verdict": "land", "check": ["client_settings_redesign_smoke", "client_settings_smoke", "rule_editor_smoke", "keys_capture_smoke", "keymap_overlay_smoke", "input_layer_smoke", "window_frame_smoke", "architecture_smoke", "test_hud_window_rules.py", "test_hud_style_contract.py", "test_no_key_table.py"], "source": "storage/reviews/feat948-final-6a47faf489.md", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["Client Settings tabs redesign"]
+stage: "handed-over"
+branch: "feat/client-settings-tabs-redesign@6a47faf489dd807107cab203078ac40d1840bc85"
+worktree: "mume3d-client-settings-redesign"
+stage_note: "All 5 Client Settings tabs redesigned; ADR 0521 LAND on 6a47faf489; --landing gate 21/22 Godot + 33/33 Python (only red: pre-existing origin/main old_kit_smoke room 101801)"
+assignment: {"session": "Client Settings tabs redesign", "name": "Client Settings tabs redesign", "machine": "archalpha", "worktree": "mume3d-client-settings-redesign", "branch": "feat/client-settings-tabs-redesign@6a47faf489dd807107cab203078ac40d1840bc85", "started": "2027-01-01T23:34:15Z"}
 ---
 
 # FEAT.948 — Client Settings tabs redesign (Line Rules, Actions, Aliases, Variables & Lists, Bindings, Keymap, Footer)
