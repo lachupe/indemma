@@ -339,7 +339,7 @@ static func hang_ring(leaf: MeshInstance3D, ring: Dictionary, scale: Vector3) ->
 		leaf.mesh.set_meta(RING_MESH, HouseKitCrown.ring_mesh(ring))
 	var at: Array = TypedRead.arr(ring, "at")
 	var even: float = minf(scale.x, scale.y)
-	var held: MeshInstance3D = HouseKitCrown.add_shared(leaf, "Ring", leaf.mesh.get_meta(RING_MESH), MaterialLibrary.standard(Color("211f20"), 0.54, 0, 0.55))
+	var held: MeshInstance3D = HouseKitCrown.add_shared(leaf, "Ring", leaf.mesh.get_meta(RING_MESH) as Mesh, MaterialLibrary.standard(Color("211f20"), 0.54, 0, 0.55))
 	held.transform = Transform3D(Basis.from_scale(Vector3(even / scale.x, even / scale.y, 1.0)), Vector3(float(at[0]), float(at[1]), 0.0))
 	held.set_meta(OUTSIDE_BOUNDS, true)
 
