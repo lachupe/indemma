@@ -28,6 +28,10 @@ func run() -> void:
 				check_place({"at": [3.25, -1.5], "turn": turn, "scale": scale, "sink": sink})
 	for floor_y: float in [20.0, 24.6]:
 		check_column(floor_y)
+	for floor_y: float in [20.0, 24.6, 31.4]:
+		for scale: float in [1.0, 1.5]:
+			check_cut(floor_y, scale)
+	check_hides()
 	check_stone()
 	check_cliffs()
 	for floor_y: float in [20.0, 31.4]:
@@ -77,7 +81,8 @@ func check_column(floor_y: float) -> void:
 	for part: MeshInstance3D in parts_of(pier):
 		var box: AABB = pier.transform * part.transform * part.mesh.get_aabb()
 		spans.append(Vector2(box.position.y, box.end.y))
-		check(part.material_override != null and part.get_meta("dim") == part.material_override, "every part has the stone it returns to after it was seen through")
+		var worn := part.material_override as ShaderMaterial
+		check(worn != null and worn.shader in [Palette.SHADER, Palette.SCAN_SHADER], "every part is drawn in the palette's solid stone")
 		inward += inward_faces(part.mesh as ArrayMesh)
 	check(inward == 0, "every face of the pier is turned outward: %d are not" % inward)
 	spans.sort()
@@ -91,7 +96,79 @@ func check_column(floor_y: float) -> void:
 	var widest: float = 0.0
 	for corner: Vector3 in points_of(ChimneyPier.mesh(PILLAR, 0, 15, ChimneyPier.INSET)):
 		widest = maxf(widest, Vector2(corner.x, corner.z).length())
+	var lit_ledges: int = 0
+	var shape: ArrayMesh = ChimneyPier.mesh(PILLAR, 0, 15, 0.0)
+	var normals: PackedVector3Array = shape.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+	for normal: Vector3 in normals:
+		lit_ledges += 1 if absf(normal.y) > 0.1 else 0
+	check(lit_ledges == 0, "the ledges of the courses take the light of the wall, not of a floor: %d do not" % lit_ledges)
 	check(widest < 5.0 - 0.1, "beside the model's own pillar the pier stands behind its recessed courses: %.2f" % widest)
+	pier.free()
+
+func check_cut(floor_y: float, scale: float) -> void:
+	var what: String = "from a floor at %.1f, scaled %s," % [floor_y, scale]
+	var pier: Node3D = ChimneyPier.build(core_for({"at": [3.25, -1.5], "turn": 37.0, "scale": scale}), floor_y, Vector3i.ZERO)
+	var worn: Array[Material] = []
+	for part: MeshInstance3D in parts_of(pier):
+		worn.append(part.material_override)
+	ChimneyPier.open(pier, true)
+	var top: float = -INF
+	var lowest_hidden: float = INF
+	var highest: MeshInstance3D = null
+	for part: MeshInstance3D in parts_of(pier):
+		var box: AABB = pier.transform * part.transform * part.mesh.get_aabb()
+		if not part.visible:
+			lowest_hidden = minf(lowest_hidden, box.position.y)
+		elif box.end.y > top:
+			top = box.end.y
+			highest = part
+	var course: float = TypedRead.num(PILLAR, "course") * scale
+	var over: float = top - floor_y
+	check(over >= ChimneyPier.STUMP - CLOSE and over <= ChimneyPier.STUMP + course + CLOSE, "%s the opened pier is cut at the joint just over the floor: %.2f" % [what, over])
+	check(absf(lowest_hidden - top) < CLOSE, "%s all of it above the cut is left out: %.2f of %.2f" % [what, lowest_hidden, top])
+	if highest != null:
+		check(absf(lid_share(highest.mesh as ArrayMesh) - 1.0) < CLOSE, "%s the cut is closed with stone: %.3f" % [what, lid_share(highest.mesh as ArrayMesh)])
+	var same: bool = true
+	for k: int in range(worn.size()):
+		same = same and parts_of(pier)[k].material_override == worn[k]
+	check(same, "%s no part changes its stone to be seen past" % what)
+	ChimneyPier.open(pier, false)
+	check(parts_of(pier).all(func(part: MeshInstance3D) -> bool: return part.visible), "%s it stands whole again" % what)
+	pier.free()
+
+func lid_share(shape: ArrayMesh) -> float:
+	var arrays: Array = shape.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var top: float = shape.get_aabb().end.y
+	var area: float = 0.0
+	var out: float = 0.0
+	for i: int in range(0, points.size(), 3):
+		if absf(points[i].y - top) < 0.001 and normals[i].y > 0.5:
+			area += (points[i + 1] - points[i]).cross(points[i + 2] - points[i]).length() * 0.5
+	for point: Vector3 in points:
+		if absf(point.y - top) < 0.001:
+			out = maxf(out, Vector2(point.x, point.z).length())
+	var sides: int = TypedRead.int_of(PILLAR, "sides")
+	return area / (0.5 * sides * out * out * sin(TAU / sides))
+
+func check_hides() -> void:
+	var pier: Node3D = ChimneyPier.build(core_for({"at": [3.25, -1.5], "turn": 0.0, "scale": 1.0}), 20.0, Vector3i.ZERO)
+	root.add_child(pier)
+	var axis := Vector3(pier.position.x, 20.0, pier.position.z)
+	var eye: Vector3 = axis + Vector3(11.0, 21.0, 0.0)
+	var wide: float = TypedRead.num(PILLAR, "radius") + ChimneyPier.BESIDE
+	check(ChimneyPier.hides(pier, eye, axis + Vector3(-9.0, 0.7, 0.0)), "a figure behind the pier is hidden")
+	check(not ChimneyPier.hides(pier, eye, axis + Vector3(6.5, 0.7, 0.0)), "one before it is not")
+	check(not ChimneyPier.hides(pier, eye, axis + Vector3(-9.0, 0.7, 30.0)), "nor one far aside")
+	check(ChimneyPier.hides(pier, axis + Vector3(1.0, 9.0, 0.0), axis + Vector3(6.5, 0.7, 0.0)), "a camera inside the pier sees out")
+	check(not ChimneyPier.hides(pier, axis + Vector3(6.5, 1.5, 0.0), axis + Vector3(6.5, 0.7, 0.0)), "nothing stands between the eyes and their own body")
+	var across := Vector3(0.0, 0.0, wide + ChimneyPier.KEEP * 0.5)
+	var near_eye: Vector3 = axis + Vector3(11.0, 21.0, 0.0) + across
+	var near_figure: Vector3 = axis + Vector3(-9.0, 0.7, 0.0) + across
+	check(not ChimneyPier.hides(pier, near_eye, near_figure), "a figure just past its edge leaves it whole")
+	ChimneyPier.open(pier, true)
+	check(ChimneyPier.hides(pier, near_eye, near_figure), "but does not close it again at the same place")
 	pier.free()
 
 func colours_of(shape: Mesh) -> Dictionary[int, bool]:

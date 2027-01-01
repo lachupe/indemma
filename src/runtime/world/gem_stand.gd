@@ -28,6 +28,7 @@ const NODE_NAME: String = "Gem"
 ## A gem model's front faces north at turn 0, as a prop facing 0 does (Compass.yaw_of(0.0)); `turn` turns it counter clockwise.
 const FRONT_YAW: float = GemLeaves.FRONT_YAW
 const CHANNEL_BED: float = 0.65
+const ChimneyStone = preload("res://src/runtime/world/chimney_stone.gd")
 
 ## Stands the drawn gem room `view` carries (carrier()) under it; null where it carries none, or its model is not installed. A gem that
 ## failed the fit check and keeps the place's old drawing (the row's `fallback` "old", the bake's switch) stands its model alone (old()).
@@ -122,6 +123,7 @@ static func stand_floor(view: MapRoomView, row: Dictionary, layout: MapLayout) -
 	var own: Transform3D = Transform3D(RectIndex.size_basis(layout, view.id), RectIndex.size_offset(layout, view.id))
 	holder.transform = own.affine_inverse() * GemLeaves.floor_spot(row)
 	holder.set_meta("gem", str(row.get("id", "")))
+	ChimneyStone.dress(model, piece_of(row), view.kit_tint)
 	holder.add_child(model)
 	view.add_child(holder)
 	return holder
