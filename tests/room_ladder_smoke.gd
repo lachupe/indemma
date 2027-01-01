@@ -290,7 +290,7 @@ func room_with_way_out(window: MapWindow) -> MapRoomView:
 	window.refresh(at(STAIRS[0]))
 	var limit: int = Time.get_ticks_msec() + 30000
 	while not window.pending.is_empty() and Time.get_ticks_msec() < limit:
-		window.ladder.step(Time.get_ticks_usec() + 200)
+		window.ladder._piece(false, true, false)
 		for id: String in window.pending:
 			var view: MapRoomView = window.ladder.part_built(id)
 			if view != null and view.ways_wait():
