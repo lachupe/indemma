@@ -167,17 +167,17 @@ def faults(folder, store):
     out = {"store": sorted(names ^ set(pieces)), "ways": [], "pairs": [], "lines": []}
     subjects = {patch.subject for tile in doc.tiles.values() for patch in tile.patches}
     lines = {}
-    sheers = {name: land_drawn.unpack(piece).sheer for name, piece in reader.all_bytes(land_place.DRAWN).items()}
+    plain, found = ({land_place.tile_name(key): land_drawn.unpack(piece).sheer for key, piece in held.items()} for held in land_place.drawn_pieces(reader))
     for key, tile in doc.tiles.items():
         name = land_place.tile_name(key)
         if name in pieces and land_place.unpack_tile(name, pieces[name])[1]._replace(patches=()) != tile._replace(patches=()):
             out["store"].append(name)
         mine = owned_points(owned, box, key)
         blank = homes.blank(key)
-        sheer = sheers.get(name)
-        if sheer is None:
+        unfound = plain.get(name)
+        if unfound is None or found.get(name, unfound) is None:
             out["store"].append("%s: no sheer ground drawn" % name)
-        for state, laid, lit in (("bare", frozenset(), None), ("all laid", subjects, None), ("no room lit", frozenset(), ())):
+        for state, laid, lit, sheer in (("bare", frozenset(), None, unfound), ("all laid", subjects, None, found.get(name, unfound)), ("no room lit", frozenset(), (), unfound)):
             layers = lpf.compose(doc, key, laid, lit)
             for side in ("east", "west", "south", "north"):
                 lines[key, state, side] = line_of(tile.grounds, tile.spots, layers, side, sheer)

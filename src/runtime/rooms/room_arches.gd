@@ -98,12 +98,13 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue, surface: Node3D, s
 
 static func hang_bars(view: MapRoomView, surface: Node3D, arch: MeshInstance3D, side: int, opening: Vector3) -> void:
 	var bars: WallKits.Leaf = WayLid.bars_leaf()
-	if bars == null:
+	var mesh: Mesh = WayLid.bars_mesh()
+	if mesh == null:
 		return
 	var turn := Transform3D(Basis(Vector3.UP, CaveKit.facing(view.normals[side])), arch.position)
 	var clear: Vector3 = WayLid.shut_clear(arch, turn, opening)
 	var before: Array[Node] = surface.get_children()
-	WayLid.hang_own_leaf(view, surface, turn, false, clear, bars, CaveKit.loaded("look/leaf/%s" % bars.path.get_file(), bars.path))
+	WayLid.hang_own_leaf(view, surface, turn, false, clear, bars, mesh)
 	for child: Node in surface.get_children():
 		var leaf := child as MeshInstance3D
 		if leaf == null or child in before:

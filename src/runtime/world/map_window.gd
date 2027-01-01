@@ -121,6 +121,11 @@ func lids_version() -> int:
 func lids_seen() -> BuildingIndex.Seen:
 	return BuildingIndex.Seen.new(roofing.top_storey(), current, catalogue)
 
+func renew_ways(keys: Array[String]) -> void:
+	for root: LocalSpaceRoot in local_spaces.space_roots.values() + local_spaces.resting_spaces.values():
+		if root.way_key() in keys:
+			local_spaces.renew_root(root)
+
 func resync_local_spaces() -> void:
 	local_spaces.resync_spaces()
 
@@ -253,6 +258,7 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 	house_fronts.clear()
 	exit_lines.use_map(map_data, visual_data)
 	configure_buildings()
+	RoomCeiling.halls_of(catalogue, overlay)
 	var start: Vector3i = catalogue.room_table.coordinate(first)
 	origin = Vector3i(start.x, start.y, 0)
 	cache.drop_all()
@@ -701,6 +707,7 @@ func stream(delta: float) -> void:
 		return
 	follow_reach()
 	local_spaces.apply_shells()
+	local_spaces.drop_unawaited_fronts()
 	barrier_preload.poll()
 	edges.sync()
 	_budget_wait -= delta
@@ -923,6 +930,13 @@ func can_predict() -> bool:
 
 func shell_draft(space: StringName) -> HouseDraft:
 	return warmer.shell_drafts.get(space)
+
+func take_portal_draft(space: StringName) -> HouseDraft:
+	var draft: HouseDraft = warmer.portal_drafts.get(space)
+	if draft == null or not draft.ready():
+		return null
+	warmer.portal_drafts.erase(space)
+	return draft
 
 func warm_ahead(until: int) -> void:
 	if not warmer.enabled or KitLoad.reader.closed() or Time.get_ticks_usec() >= until:

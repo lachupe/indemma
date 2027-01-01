@@ -9,7 +9,7 @@ const SHOWN_META: StringName = &"side_kit_shown_by"
 const FACED: Array[String] = ["kit_wall", "kit_lining"]
 const PIER := "kit_post"
 const SHARERS: int = 2
-const FIRST_BIT: int = 8
+const FIRST_BIT: int = 16
 
 static func besides(catalogue: MapCatalogue, edge: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(BuildingIndex.resolved(catalogue, "courses"), edge), BESIDE)

@@ -22,6 +22,7 @@
     "bake.shared.edge_way",
     "bake.shared.gzip_io",
     "bake.shared.exit_rule",
+    "bake.shared.secret_faces",
     "bake.shared.fault",
     "bake.shared.fineio",
     "bake.shared.game_defaults",
@@ -718,6 +719,7 @@
     "bake.land.area_solve",
     "bake.land.bank_levels",
     "bake.land.course_joins",
+    "bake.land.course_levels",
     "bake.land.deck_floor",
     "bake.land.face_line",
     "bake.land.fine",
@@ -999,7 +1001,9 @@
     "bake.planes.mouth_frames",
     "bake.planes.mouth_grid",
     "bake.planes.mouth_held",
+    "bake.planes.mouth_faces",
     "bake.planes.mouth_land",
+    "bake.planes.mouth_patch",
     "bake.planes.mouth_relief",
     "bake.planes.mouth_setin",
     "bake.planes.mouth_sunk",
@@ -1033,6 +1037,7 @@
     "bake.land.sea": "the sea mask rule (the land's sea reader): a face kind beside the sea is chalk",
     "bake.land.water_course": "which way the water runs, one owner: the planes' course cut and the water stage's reaches",
     "bake.land.water_links": "the planes' channel joins rooms of water by the one rule of the water links (gap_touch, water_links)",
+    "bake.land.water_rules": "the water's constants of the room-height solve (BANK_STEP, BANK_UNDER, WALK_CAP): how a dry room beside water stands over its level and how far a walk to it may drop",
     "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
     "bake.side_pieces.side_small": "the side classifier shares the rules for small obstacles with the side producer",
     "bake.surface.constraint_pieces": "the surface's interface, its constraint pieces: the planes join's key leaves out the fields the constraints do not read (NOT_READ)",
@@ -1695,6 +1700,7 @@
     "bake.far.far_rasters",
     "bake.far.far_world",
     "bake.far.land_drawn",
+    "bake.far.land_found",
     "bake.far.land_place",
     "bake.far.land_place_check",
     "bake.far.land_place_file",
@@ -1706,6 +1712,7 @@
     "bake.land_inputs.land_inputs": "far draws the land's pictures from the land inputs' pieces, read back through the owner's from_pieces and file_bytes",
     "bake.layout.baked_layout": "far reads the miniatures' footprints from the layout's pieces through the layout's own reader of them",
     "bake.layout.room_rows": "far reads the layout's room rows piece through the layout's own reader of it",
+    "bake.planes.mouth_patch": "the land of the mouths hidden on their face, as the planes keep it apart: the near ground's drawings of a found mouth are drawn from it",
     "bake.paint.secret_walks": "the secret walks' patches are read back through the paint step's own reader of its pieces",
     "bake.surface.cover_field": "far draws the ground field's own rule at the far fade (at_points, Window): one rule for the near field and the far pictures",
     "bake.surface.land_table": "the land shader's binding table (the far fade, the ground maps, the far bindings) is one table for the near and far pictures"
@@ -1740,6 +1747,9 @@
      ],
      "shader_reach": [
       "bake/land_painter/world_terrain_bake.gdshader"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     },
     "far_packed": {
@@ -1771,11 +1781,15 @@
       "bake/land_painter/land_reduce.gdshader",
       "bake/land_painter/land_tone.gdshader",
       "bake/land_painter/world_terrain_bake.gdshader"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     },
     "land_place": {
      "code": "land_place",
      "data": [
+      "data/props/way_shapes.json",
       "data/render/land_tiles.json"
      ]
     }
@@ -1931,7 +1945,9 @@
     "bake.room_tiles.produce",
     "bake.room_tiles.table_versions"
    ],
-   "imports": {},
+   "imports": {
+    "bake.side_pieces.tile_pieces": "the side tile pieces 7s puts in the store, their one reader: which sides of a room are closed and by what, so the props of a course stand clear of them"
+   },
    "code": {
     "room_tiles": {
      "python": [

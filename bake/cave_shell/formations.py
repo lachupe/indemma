@@ -12,6 +12,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from bake.cave_shell import isles, mesh, pits
+from bake.cave_shell import rooms as room_data
 from bake.cave_shell.field import segment
 from bake.cave_shell.query import STAND, WAY_HALF
 
@@ -76,6 +77,8 @@ HANGING = ("ceiling", "wall")
 RIM_OUT = 0.3
 RIM_COUNT = 6
 MOUTH_SECTOR = 0.9
+PAIR_KINDS = ("stalactite_long", "stalactite_slender", "stalactite_stout")
+PAIR_APART = 6.0
 
 
 def size_of(place, r):
@@ -110,6 +113,8 @@ class RoomGrid:
         self.model_clearance = model_clearance(mesh.floor_model_boxes(f), self.X, self.Y)
         self.off = np.minimum(off, pits.off(f, self.X, self.Y))
         self.floor = mesh.floor_field(f, self.X, self.Y, -self.depth, mesh.SEED) - r.floor
+        if r.wet:
+            self.floor = np.maximum(self.floor, 0.0)
         base = mesh.heights(f, self.X, self.Y)[1]
         self.roof = mesh.roof_field(f, self.X, self.Y, -self.depth, base, mesh.SEED) - r.floor
         self.head = HEAD * r.size.head
@@ -166,23 +171,66 @@ def hangs_by_name(r):
     return r.owner == "natural" and r.form in NAMED_ONLY and bool(hanging_kinds(r))
 
 
+def over_water_kinds(r):
+    if not room_data.open_water(r) or r.owner != "natural" or r.form not in ("natural",) + NAMED_ONLY:
+        return []
+    return [k for k in hanging_kinds(r) if k.place == "ceiling"]
+
+
+def clear_of_bridge_openings(f, g, r):
+    keep = np.ones(g.X.shape, bool)
+    for deck in f.place.rooms.values():
+        if deck.storey > r.storey and room_data.deck_over_water(deck, r):
+            x0, y0, x1, y1 = room_data.overlap(deck, r)
+            reach = max(k.radius for k in KINDS if k.place == "ceiling")
+            keep &= (x0 - reach > g.X) | (x1 + reach < g.X) | (y0 - reach > g.Y) | (y1 + reach < g.Y)
+    return keep
+
+
+def pair_spots(g, r, keep, radius):
+    mirrored = keep & keep[:, ::-1] & (r.centre[0] > g.X)
+    apart = 2.0 * (r.centre[0] - g.X)
+    mirrored &= (apart >= 2.0 * radius + GAP) & (apart <= PAIR_APART)
+    if not mirrored.any():
+        return None
+    score = g.depth - np.abs(g.Y - r.centre[1]) - 0.5 * apart
+    row, column = np.unravel_index(np.argmax(np.where(mirrored, score, -1e9)), g.X.shape)
+    return (row, column), (row, g.X.shape[1] - 1 - column)
+
+
+def plan_pair(g, r, keep, rng):
+    kinds = {k.name: k for k in KINDS}
+    for name in PAIR_KINDS:
+        k = kinds[name]
+        for scale in (k.most, k.least[0]):
+            spots = pair_spots(g, r, keep & allowed(g, k, scale) & (g.model_clearance >= k.radius * scale), k.radius * scale)
+            if spots:
+                yaw = float(rng.uniform(0.0, TAU))
+                return [dict(piece(g, r, k, at, scale, rng), yaw=round(yaw, 3)) for at in spots]
+    return []
+
+
 def plan_room(f, r):
     """The pieces of room `r`, the same on every bake."""
-    if r.wet or not (r.form in GROWING or hangs_by_name(r)):
+    over_water = over_water_kinds(r) if r.wet else []
+    if (r.wet and not over_water) or (not r.wet and not (r.form in GROWING or hangs_by_name(r))):
         return []
     g = RoomGrid(f, r)
+    clear = clear_of_bridge_openings(f, g, r) if r.wet else np.ones(g.X.shape, bool)
     rng = np.random.default_rng(zlib.crc32(("formations:" + r.id).encode()))
     which = size_of(f.place, r)
     label = ("passage", "chamber", "high")[which]
     free = float(((g.depth > 0.4) & (g.off > 0.5)).sum()) * GRID * GRID
     area = max(1, round(r.width * r.height))
     count = min(MOST[label] * area, int(free / FREE_PER_PIECE[label] + rng.uniform(0.0, 1.0)))
+    if r.wet and r.paired:
+        return plan_pair(g, r, clear, rng)
     if r.named_growth:
         count = min((MOST[label] + NAMED_MORE) * area, max(count + NAMED_MORE * area, NAMED_LEAST * area))
     if r.form == "collapsed":
         weights = np.array([k.fallen for k in KINDS], float)
-    elif r.form in NAMED_ONLY:
-        hanging = hanging_kinds(r)
+    elif r.wet or r.form in NAMED_ONLY:
+        hanging = over_water or hanging_kinds(r)
         weights = np.array([k.weights[which] if k in hanging else 0.0 for k in KINDS], float)
     else:
         weights = np.array([k.weights[which] * (k.wet if r.tone == "damp" else 1.0) for k in KINDS], float)
@@ -191,7 +239,7 @@ def plan_room(f, r):
     turn = [int(rng.integers(SECTORS))]
 
     def place_one(k, scale):
-        keep = allowed(g, k, scale) & (g.model_clearance >= k.radius * scale)
+        keep = allowed(g, k, scale) & (g.model_clearance >= k.radius * scale) & clear
         radius = k.radius * scale
         for x, y, other in taken:
             keep = keep & (np.hypot(g.X - x, g.Y - y) >= radius + other + GAP)
@@ -210,7 +258,7 @@ def plan_room(f, r):
 
     if r.form == "natural":
         for family in r.named_growth:
-            variants = [k for k in kinds_named(family) if k.name != "stalagmite_broken"]
+            variants = [k for k in kinds_named(family) if k.name != "stalagmite_broken" and (not r.wet or k in over_water)]
             if not variants:
                 continue
             rng.shuffle(variants)
@@ -229,7 +277,7 @@ def plan_room(f, r):
                     weights[i] *= 0.25
                 break
             weights[i] = 0.0
-    for _ in range(STONES[label] * area if free > 12.0 and r.form in GROWING else 0):
+    for _ in range(STONES[label] * area if free > 12.0 and r.form in GROWING and not r.wet else 0):
         place_one(STONE, float(rng.uniform(STONE.least[0], STONE.most)))
     return out
 

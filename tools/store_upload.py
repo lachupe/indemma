@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
 import time
 
-STAGED_PREFIX = 'refs/indemma/staged-world/'
+import store_world_files
+
+STAGED_PREFIX = store_world_files.STAGED
+HELD = 'refs/indemma/'
 STAGED_MAX_AGE = 2 * 86400
 
 
@@ -15,10 +19,6 @@ def staged_ref(commit):
 
 def _git_dir(sc, repo):
     return sc.git(repo, 'rev-parse', '--absolute-git-dir').stdout.strip()
-
-
-def _staged_file(sc, repo, commit):
-    return os.path.join(_git_dir(sc, repo), f'staged-upload-{commit}.json')
 
 
 def build_world_commit(sc, repo, root, pk, message):
@@ -52,51 +52,33 @@ def expire_staged_refs(sc, repo, max_age=STAGED_MAX_AGE, now=None):
         parts = line.split()
         if len(parts) != 3:
             continue
-        ref, commit, ts = parts
+        ref, _, ts = parts
         try:
             age_ts = int(ts)
         except ValueError:
             continue
         if age_ts < cutoff:
             sc.git(repo, 'update-ref', '-d', ref, check=False)
-            meta = _staged_file(sc, repo, commit)
-            if os.path.exists(meta):
-                os.remove(meta)
             dropped += 1
     return dropped
 
 
+def world_commit(sc, repo, root, pk, message):
+    recorded = ((sc.load_record(root) or {}).get('packs') or {}).get('world') or {}
+    held = sc.git(repo, 'for-each-ref', '--format=%(objectname)', HELD).stdout.split()
+    for commit in [recorded.get('commit'), *held]:
+        text = sc.git_bytes(repo, commit, pk.store + '.json')
+        if text is not None and hashlib.sha256(text).hexdigest() == pk.sha256:
+            break
+    else:
+        commit = build_world_commit(sc, repo, root, pk, message)
+    sc.git(repo, 'update-ref', staged_ref(commit), commit)
+    return commit
+
+
 def stage_world(sc, repo, root, pk, message):
     expire_staged_refs(sc, repo)
-    commit = build_world_commit(sc, repo, root, pk, message)
-    sc.git(repo, 'update-ref', staged_ref(commit), commit)
-    replaced = sc.main_world(repo, root) or sc.kept_world(repo, root) or sc.world_head(repo)
-    return commit, replaced
-
-
-def save_staged(sc, repo, world_commit, replaced):
-    path = _staged_file(sc, repo, world_commit)
-    with open(path, 'w', encoding='utf-8') as f:
-        json.dump({'world': world_commit, 'replaced': replaced}, f, indent=1)
-
-
-def _load_staged(sc, repo, world_commit):
-    path = _staged_file(sc, repo, world_commit)
-    if not os.path.isfile(path):
-        return {}
-    try:
-        with open(path, encoding='utf-8') as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        return {}
-
-
-def _clear_staged(sc, repo, world_commit):
-    if world_commit:
-        sc.git(repo, 'update-ref', '-d', staged_ref(world_commit), check=False)
-        path = _staged_file(sc, repo, world_commit)
-        if os.path.exists(path):
-            os.remove(path)
+    return world_commit(sc, repo, root, pk, message)
 
 
 def _prune_store(sc, repo):
@@ -126,7 +108,7 @@ def _main_on_origin(sc, repo, want_main, remote_main):
     return sc.git(repo, 'merge-base', '--is-ancestor', want_main, f'refs/remotes/origin/{sc.BRANCH}', check=False).returncode == 0
 
 
-def verify_record(sc, root=None, repo=None, strict_world=False, quiet=False):
+def verify_record(sc, root=None, repo=None, quiet=False):
     root = sc.ROOT if root is None else root
     record = committed_record(sc, root)
     if not record:
@@ -144,19 +126,24 @@ def verify_record(sc, root=None, repo=None, strict_world=False, quiet=False):
         if not _main_on_origin(sc, repo, want_main, at_main):
             missing.append(f'branch {sc.BRANCH} on origin is at {(at_main or "nothing")[:12]}, lacking recorded commit {want_main[:12]}')
     world = (record.get('packs') or {}).get('world') or {}
-    want_world = world.get('commit') or ''
-    if want_world and world.get('branch') == sc.WORLD_BRANCH:
-        at_world = sc.origin_head(repo, sc.WORLD_BRANCH)
-        at_prev = None if strict_world else sc.origin_head(repo, sc.WORLD_PREV_BRANCH)
-        ok_world = (at_world == want_world) if strict_world else (want_world in (at_world, at_prev))
-        if not ok_world:
-            missing.append(f'branch {sc.WORLD_BRANCH} on origin is at {(at_world or "nothing")[:12]}, not recorded world {want_world[:12]}')
+    if world.get('commit'):
+        try:
+            if not store_world_files.there(sc, repo, world):
+                missing.append(f'the baked world {world["commit"][:12]} has no release file '
+                               f'{store_world_files.file_name(world["store"], world["commit"])}')
+        except store_world_files.Unreachable as error:
+            missing.append(f'the release file of the baked world {world["commit"][:12]} could not be asked for: {error}')
     if missing:
         if not quiet:
             for line in missing:
                 print(f'verify-record: {line}')
         return 1
     return 0
+
+
+def send_alone(sc, repo, store, commit):
+    with store_world_files.only_one(sc, repo):
+        return store_world_files.send(sc, repo, store, commit)
 
 
 def upload_world(sc, root=None):
@@ -169,37 +156,18 @@ def upload_world(sc, root=None):
     want_world = world.get('commit') or ''
     if not want_world:
         return 0
-    remote_world = sc.origin_head(repo, sc.WORLD_BRANCH)
-    if remote_world == want_world:
-        _clear_staged(sc, repo, want_world)
-        print(f'already on origin: world {want_world[:12]}')
-        return 0
-    if not sc.has_commit(repo, want_world):
-        raise sc.Stop(
-            f'staged world commit {want_world[:12]} is missing from {repo}; '
-            'run tools/store.sh push --only=world --take-mine, commit data/store.json, then run land.sh again'
-        )
-    sc.git(root, 'fetch', '-q', 'origin', 'main', check=False)
-    staged = _load_staged(sc, repo, want_world)
-    saved = staged.get('replaced') if staged.get('world') == want_world else None
-    replaced = sc.main_world(repo, root)
-    if not replaced and saved and sc.has_commit(repo, saved):
-        replaced = saved
-    if not replaced:
-        replaced = sc.kept_world(repo, root) or sc.world_head(repo)
-    refs = [f'+{want_world}:refs/heads/{sc.WORLD_BRANCH}']
-    if replaced and replaced != want_world:
-        refs.append(f'+{replaced}:refs/heads/{sc.WORLD_PREV_BRANCH}')
-    r = sc.git(repo, 'push', '-q', '--atomic', 'origin', *refs, check=False)
-    if r.returncode != 0:
-        raise sc.Stop(f'git push of the world branch failed:\n{(r.stdout + r.stderr).strip()}')
-    sc.git(repo, 'update-ref', sc.WORLD_REF, want_world)
-    if replaced and replaced != want_world:
-        sc.git(repo, 'update-ref', sc.WORLD_PREV_REF, replaced)
-        print(f'world    the release it replaces, {sc.world_store(repo, replaced)} at {replaced[:12]}, kept on {sc.WORLD_PREV_BRANCH}')
-    print(f'world    {world.get("store", "world")} -> branch {sc.WORLD_BRANCH} at {want_world[:12]}')
-    if verify_record(sc, root=root, repo=repo, strict_world=True) != 0:
-        raise sc.Stop('upload finished but origin verification failed')
-    _clear_staged(sc, repo, want_world)
+    try:
+        there = store_world_files.there(sc, repo, world)
+        if not there and not sc.has_commit(repo, want_world):
+            raise sc.Stop(
+                f'staged world commit {want_world[:12]} is missing from {repo}; '
+                'run tools/store.sh push --only=world --take-mine, commit data/store.json, then run land.sh again'
+            )
+        said = f'already on origin: world {want_world[:12]}' if there else send_alone(sc, repo, world['store'], want_world)
+    except (store_world_files.Unreachable, subprocess.CalledProcessError) as error:
+        raise sc.Stop(f'the baked world {want_world[:12]} was not sent: {error}') from error
+    print(f'world    {store_world_files.file_name(world["store"], want_world)}: {said}')
+    if sc.has_commit(repo, want_world):
+        store_world_files.keep(sc, repo, want_world, sc.main_world(repo, root))
     _prune_store(sc, repo)
     return 0

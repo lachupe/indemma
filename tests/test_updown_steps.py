@@ -86,6 +86,28 @@ class SidePair(unittest.TestCase):
         self.assertTrue(np.allclose(self.new[stand], self.h[stand]))
 
 
+class PassingWalk(unittest.TestCase):
+    def test_another_pairs_walk_through_the_rooms_rect_stays_as_solved(self):
+        """14679 N (bake0101b): the walk between a crevice's two floors runs over a corner of the ledge's own cell; the step's plateau may
+        not fill it, as it does the walks of the ledge itself."""
+        rows = [room("1", 1, 1, 12.0, [("down", ["2"], [])]), room("2", 2, 1, 3.0, [("up", ["1"], [])]), room("3", 1, 0, 3.0, [("north", ["2"], [])])]
+        (states, _rep), info = prepared(rows, {("1", "2"): {"hi": "1", "lo": "2", "step": 5.0, "letter": "e"}})
+        st = states[0]
+        h, ex, ny = solved_land(st, info)
+        alone, _bits, _r = massifs.lay_step(st, h)
+        j0, _j1, i0, _i1 = st.win
+        for rid in info:
+            rs, cs = np.nonzero(st.owner == rid)
+            st.cores[rid] = (int(cs.min()) + i0, int(cs.max()) + 1 + i0, int(rs.min()) + j0, int(rs.max()) + 1 + j0)
+        walk = massifs.passing_walks(st, "1")
+        new, bits, r = massifs.lay_step(st, h)
+        upper = walk & (ex <= 1.5) & (ny >= 0.5)
+        self.assertTrue(upper.any())
+        self.assertGreater(float((alone - h)[upper].max()), 1.0)
+        self.assertLess(float((new - h)[upper].max()), 0.01, "no plateau over the walk")
+        self.assertGreater(r["edges"], 8, "the face is still cut beside it")
+
+
 class NoCut(unittest.TestCase):
     def test_a_walked_side_is_not_cut(self):
         rows = [room("1", 1, 1, 12.0, [("down", ["2"], []), ("east", ["2"], [])]), room("2", 2, 1, 3.0, [("up", ["1"], [])])]

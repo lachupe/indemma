@@ -240,7 +240,8 @@ def census(folder):
     decks = (world.load("water.json").get("decks") or {}) if world.exists("water.json") else {}
     with gzip.open(os.path.join(folder, "edges.json.gz")) as handle:
         edges = json.load(handle).get("edges") or []
-    return census_of(folder, seats, meta, plates, fine, wet_all, decks, edges)
+    from bake.planes import mouth_patch
+    return census_of(folder, mouth_patch.found_doc(seats), meta, plates, mouth_patch.found_land(fine, seats), wet_all, decks, edges)
 
 
 def counts(rows):

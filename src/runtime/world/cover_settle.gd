@@ -62,6 +62,7 @@ var dial_on: bool = false
 var looks: Dictionary = {}
 var known: Dictionary = {}
 var roofs: Array[Rect2] = []
+var bare: Dictionary = {}
 var way_lines: Array[WayLine] = []
 var beds: Array[Rect2] = []
 var _cells: Dictionary[Vector2i, Array] = {}
@@ -247,6 +248,8 @@ func settle_row(row: Array) -> Array:
 	var piece: String = row[0]
 	var p: Vector2 = row[1]
 	var height: float = float(row[3])
+	if BuriedWays.bare_at(bare, p.x, p.y):
+		return []
 	if piece == "marsh_blades" and not is_nan(layout.ground.water_near(p.x, p.y, WET_REACH)):
 		piece = "reed"
 		height = CoverPlan.height_of(piece, CoverPlan.hash_at(p, 96))
@@ -301,6 +304,8 @@ func settle_row(row: Array) -> Array:
 		if spot != p:
 			p = spot
 			distance = path_distance(p, west, north, paint, paint_origin, trail)
+	if BuriedWays.bare_at(bare, p.x, p.y):
+		return []
 	var y: float = ground_at(p, -1.0 if on_way else (PATH_CLEAR_TREE if piece in VERGE_PIECES else PATH_CLEAR), distance, counted_class)
 	if is_nan(y):
 		return []

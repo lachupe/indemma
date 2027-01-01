@@ -38,6 +38,10 @@ func run() -> void:
 	front_stairs_read_checks()
 	deck_ladder_checks()
 	stood_flight_checks()
+	arrow_down_checks()
+	mirrored_mouth_checks(anchor)
+	own_gate_by_exit_checks()
+	own_arm_checks()
 	end_test(1 if failed else 0)
 
 
@@ -118,6 +122,41 @@ func stood_flight_checks() -> void:
 	doors.free()
 	way.free()
 
+func arrow_down_checks() -> void:
+	var record: Dictionary = WayRecords.encode("down", {"at": [1.0, -1.0, 0.0], "facing": 90.0, "size": [1.6, 2.0], "way": "stairs",
+		"placed_by": "described", "facing_way": "arrow", "in_passage": "north"})
+	check(record.has("opening_off") and record.has(WayRecords.ARRIVE_OFF), "An arrow down with an opening records where its traveller arrives: %s" % [record.keys()])
+	check(str(record.get("in_passage", "")) == "north", "The record says the passage its end stands in: %s" % [record.keys()])
+
+func mirrored_mouth_checks(anchor: Dictionary) -> void:
+	var mirrored: Dictionary = anchor.duplicate(true)
+	mirrored.erase("ground_way")
+	mirrored[WayShape.BACK] = [-1.0, -1.0]
+	var back: Dictionary = WayRecords.decode(JSON.parse_string(JSON.stringify(WayRecords.encode("up", mirrored))), "up")
+	check(WayShape.mouth(back).distance_to(WayShape.mouth(mirrored)) < 0.02,
+		"A mirrored end reads back with its mouth where it was: %s vs %s" % [WayShape.mouth(back), WayShape.mouth(mirrored)])
+
+func own_gate_by_exit_checks() -> void:
+	var map: MapCatalogue = made_up_catalogue({"1": {"cell": Vector3i(0, 0, 0), "exits": {"up": "2"}},
+		"2": {"cell": Vector3i(-1, 0, 1), "exits": {"down": "1"}}})
+	var held := WayRecords.new()
+	held.side_rows = {"1:west|2:east": {"states": ["open", "closed"], "leaf": {"hung": {"stands": {"a": {}}}},
+		"faces": {"a": {"room": "1", "dir": "west", "stands": "up"}, "b": {"room": "2", "dir": "east", "stands": "down"}}}}
+	map.set_meta(WayRecords.HELD, held)
+	check(WayRecords.side_hangs_own_gate(map, "1", "west") and WayRecords.side_hangs_own_gate(map, "1", "up"),
+		"A gate of its own is found by its side and by the exit it stands for")
+	check(not WayRecords.side_hangs_own_gate(map, "2", "down"), "The face without the gate hangs none")
+
+func own_arm_checks() -> void:
+	var map: MapCatalogue = made_up_catalogue({"1": {"cell": Vector3i(0, 0, 0), "exits": {"north": "2"}},
+		"2": {"cell": Vector3i(0, 1, 0), "exits": {"south": "1"}}})
+	var arms: Array[Dictionary] = []
+	for said: Array in [[3.0, false], [1.0, true], [5.0, false]]:
+		arms.append({"dir": "north", "arm": {"offset": said[0], "own": said[1]}, "course": {"from": "1", "to": "2", "dir": "north"}, "leaving": true})
+	BakedFixture.room_rows(map, {"1": {"path_arms": arms}})
+	var road: Dictionary = KnownWays.roads(map, "1", WayKnowledge.new()).get("north", {})
+	check(is_equal_approx(float(road.get("offset", 0.0)), 1.0), "The room's own path sets the offset, whichever arm is listed first: %s" % [road])
+
 func mouth_checks(anchor: Dictionary) -> void:
 	for direction: String in ["up", "down"]:
 		var plain: Dictionary = anchor.duplicate(true)
@@ -182,8 +221,8 @@ func deck_ladder_checks() -> void:
 	check(absf(arrived.x) < WayShape.deck_width() * 0.5 and is_equal_approx(arrived.z, 3.5),
 		"Arriving up a deck ladder lands inside the bridge deck: %s" % [arrived])
 	var holder := Node3D.new()
-	var built: Node3D = GroundWayBuilder.build(holder, PackedVector3Array([Vector3(3.8, 4.0, 0.0), Vector3(3.8, 0.0, 0.0)]),
-		"rope", [], WayShape.width(), PackedVector3Array(), null, [], "", "", Color.WHITE, Vector3(0.0, 0.0, 1.0))
+	var built: Node3D = GroundWayBuilder.hang(holder, GroundWayBuilder.plan(PackedVector3Array([Vector3(3.8, 4.0, 0.0), Vector3(3.8, 0.0, 0.0)]),
+		"rope", [], WayShape.width(), PackedVector3Array(), null, [], "", "", Color.WHITE, Vector3(0.0, 0.0, 1.0)))
 	var timber: MeshInstance3D = built.get_node_or_null("Timber") as MeshInstance3D
 	check(timber != null and timber.mesh != null, "A ground rope ladder builds its timber mesh")
 	if timber != null and timber.mesh != null:

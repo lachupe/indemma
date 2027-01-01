@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import math
 import os
@@ -21,8 +22,9 @@ PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file
 from bake.surface import cover_field
 from bake.far import far_geometry as geo
 from bake.far import far_levels_file as flf
-from bake.far import land_drawn, land_shown
+from bake.far import land_drawn, land_found, land_shown
 from bake.far.far_world import FILE_READS, LOADED_UNDRAWN, link_handed
+from bake.planes import mouth_patch
 from bake.surface import land_table
 from bake.shared import keyed_table, piece_runner, pool_size, tile_pieces
 from bake.shared.tile_pieces import digest_of
@@ -58,6 +60,7 @@ PLACE = geo.level(land_drawn.COARSE_TEXEL, 1024, land_drawn.MAX_DRAWS, 16)
 ROOM_LEAST = 13
 ROOM_REACH = 16.0
 SHOWN_FILE = "classes_shown.bin"
+FACES_FOUND_FILE = "faces_found.bin"
 CELL = cover_field.CELL
 PLACE_PICTURES = cover_field.GRASS_AT // 4 + 1
 NEAR_PARTS = ("near", "cuts", "paint", "levels")
@@ -539,6 +542,8 @@ def minis_of(shown, footprints, box):
 
 
 class NearLand:
+    found = None
+
     def __init__(self, reads, points, shown, footprints, box, tiles):
         self.reads, self.points, self.box = reads, points, box
         self.shown = shown
@@ -583,8 +588,22 @@ class NearLand:
         grounds = self.grids["fields.grounds"]
         return bool((grounds.cut(cells_round(corner, units, ROOM_REACH))[..., 3] >= ROOM_LEAST).any())
 
+    def with_found(self, patches):
+        if not patches:
+            return None
+        found = copy.copy(self)
+        found.points = land_found.points_found(self.points, patches)
+        faces = self.grids["faces"]
+        found.grids = dict(self.grids, faces=Grid(land_found.faces_found(faces.array, patches), faces.left, faces.top, faces.per_cell))
+        shapes = [land_found.geometry(patches[name], self.box) for name in sorted(patches)]
+        found.tiles = [key for key in self.tiles if any(land_found.meets(key, shape) for shape in shapes)]
+        return found
+
     def files(self):
-        return {SHOWN_FILE: zlib.compress(self.shown.tobytes(), 1), **{mini_file(n): mini.laid.tobytes() for n, mini in enumerate(self.minis)}}
+        out = {SHOWN_FILE: zlib.compress(self.shown.tobytes(), 1), **{mini_file(n): mini.laid.tobytes() for n, mini in enumerate(self.minis)}}
+        if self.found is not None:
+            out[FACES_FOUND_FILE] = np.ascontiguousarray(self.found.grids["faces"].array).tobytes()
+        return out
 
 
 def mini_file(at):
@@ -621,19 +640,22 @@ class PlaceTiles:
 
     def __init__(self, near, driver, store, say):
         self.near, self.say = near, say
-        self.at = {place_name(key): (key,) + tile_place(key) for key in near.tiles}
+        self.at = {place_name(key): (key, "place", near) for key in near.tiles}
+        if near.found is not None:
+            self.at.update({land_found.name_of(key): (key, "found", near.found) for key in near.found.tiles})
         self.record = tile_pieces.TileRecords(land_drawn.STEP, store=store)
         self.record.plan(list(self.at), ctx=dict(near.ctx(), **{DRIVER: driver}),
-                         tile_in=digested("near tiles", self.at, lambda at: near.inputs(at[1], at[2]), say))
+                         tile_in=digested("near tiles", self.at, lambda at: at[2].inputs(*tile_place(at[0])), say))
 
     def rows(self):
         return [self.row(name) for name in self.at if name in self.record.dirty]
 
     def row(self, name):
-        key, corner, units = self.at[name]
-        rooms = self.near.rooms(corner, units)
-        spec = dict(place_spec("place", "place_" + name, corner, units, rooms), x=key[0], s=key[1])
-        return Row(name, spec["name"], spec, drawn_size(units, rooms), lambda: self.near.given(corner, units), reduced(units, rooms),
+        key, kind, source = self.at[name]
+        corner, units = tile_place(key)
+        rooms = source.rooms(corner, units)
+        spec = dict(place_spec(kind, "place_" + name, corner, units, rooms), x=key[0], s=key[1])
+        return Row(name, spec["name"], spec, drawn_size(units, rooms), lambda: source.given(corner, units), reduced(units, rooms),
                    lambda data: self.keep(name, data))
 
     def keep(self, name, data):
@@ -1013,6 +1035,8 @@ def near_of(handed, reads, store, say=print):
     points = points_of(handed, store)
     tiles = geo.near_tiles(reads.land, outdoor_cells(reads.grids["fields.grounds"]))
     near = NearLand(reads, points, shown_classes(handed, layout, points), land_shown.footprints(layout), handed.box, tiles)
+    near.found = near.with_found(store.reader().all(mouth_patch.PIECES))
+    say("  land drawn: %d near tiles drawn once more for the mouths hidden on their face" % (len(near.found.tiles) if near.found is not None else 0))
     say("  land drawn: %d near tiles and %d miniatures over the shown land, read in %.1f s" % (len(near.tiles), len(near.minis), time.monotonic() - started))
     return near
 

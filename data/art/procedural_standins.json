@@ -234,21 +234,17 @@
   },
   {
    "id": "town_model",
-   "stands_in_for": "a town or village seen from outside: wall, towers, gatehouses, houses",
+   "stands_in_for": "the ruins round a castle model: a broken curtain wall, roofless houses, rubble",
    "owners": [
-    "src/runtime/rooms/town_model.gd::walled",
-    "src/runtime/rooms/town_model.gd::gatehouse",
-    "src/runtime/rooms/town_model.gd::village",
-    "src/runtime/rooms/town_model.gd::hill_houses"
+    "src/runtime/rooms/town_model.gd::ruins"
    ],
-   "shows": "town and village Portals where no Meshy town model is installed",
-   "count_in_map": null,
+   "shows": "the Old Castle north of Fornost seen from outside (the hand flag model_ruins)",
+   "count_in_map": 1,
    "tickets": [
-    "FEAT.151",
-    "MAPEDIT.93-104"
+    "MAPEDIT.34"
    ],
-   "meshy_brief": "a walled square of pale stone with merlons, round corner towers and small gatehouses; thatched, shingled or slated roofs inside",
-   "priority": "P1"
+   "meshy_brief": "a broken ring of an old curtain wall in granite with gaps, a few roofless house shells inside it and rubble at their feet",
+   "priority": "P3"
   },
   {
    "id": "smial_hill",
@@ -526,8 +522,10 @@
    "excluded": {}
   },
   "src/runtime/rooms/town_model.gd": {
-   "builders": "walled|gatehouse|village|hill_houses",
-   "excluded": {}
+   "builders": "ruins|rubble",
+   "excluded": {
+    "rubble": "loose stones of the ruins and of a fallen ceiling, never a thing of its own"
+   }
   },
   "src/runtime/rooms/portal_icon.gd": {
    "builders": "build[a-z_]*",

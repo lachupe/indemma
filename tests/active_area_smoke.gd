@@ -62,14 +62,14 @@ func run() -> void:
 
 func swung(leaf: Dictionary, states: Array = ["open", "closed"], leafless: bool = false) -> ActiveArea:
 	var area := ActiveArea.outdoor(Vector3.ZERO, ActiveArea.every_side())
-	area.reserve_swing({"states": states, "leaf": leaf, "faces": {"a": {"room": "1", "dir": "north", "leafless": leafless, "window": {"at": [0.0, 8.0]}}}},
+	area.reserve_swing({"states": states, "leaf": leaf, "faces": {"a": {"room": "1", "dir": "north", "leafless": leafless, "window": {"at": [0.0, 8.0], "depth": 1.0}}}},
 		"1", Grid.SIDES.find("north"))
 	return area
 
 func check_swings() -> void:
 	var cut := {"depth": 1.2}
 	var tall := {"file": "leaf", "size": [1.5, 3.0, 0.2]}
-	var swings: Dictionary[String, float] = {"plank": 1.2 + 0.6, "kit": 2.4 + 0.6, "field_gate": 2.4 - 0.6, "slab": 2.4 - 0.6, "thicket": 1.2}
+	var swings: Dictionary[String, float] = {"plank": 1.2 + 0.6, "kit": 2.4 + 0.6, "field_gate": 2.4 * sin(PI * 80.0 / 180.0) + 0.06 - 0.5, "slab": 2.4 - 0.6, "thicket": 1.2}
 	for kind: String in swings:
 		var leaf := {"kind": kind, "size": [2.4, 3.0], "opening": cut}
 		if kind == "kit":

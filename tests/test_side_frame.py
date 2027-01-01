@@ -3,9 +3,11 @@ import random
 import types
 import unittest
 
+import numpy as np
+
+from bake.side_pieces import piece_footing, side_small
 from bake.side_pieces import side_frame as fr
 from bake.side_pieces import side_pieces as sp
-from bake.side_pieces import side_small
 
 
 class Geo:
@@ -292,6 +294,18 @@ class NothingUnheld(unittest.TestCase):
             for post in fr.stand_frame(sp, ground, laid("hedge", "gate", "closed"), course):
                 self.assertLess(post.z, 3.0)
                 self.assertAlmostEqual(post.z + post.h, 3.0 + course)
+
+    def test_a_low_gate_post_on_a_slope_keeps_its_foot_in_the_ground_band(self):
+        for slope in (0.0, 0.3, 0.6, 0.9, 1.1):
+            for course in (0.9, 1.4, 2.0):
+                ground = types.SimpleNamespace(cuts=None, closed=None, at=lambda x, y, rise=slope: x * rise)
+                posts = fr.stand_frame(sp, ground, laid("hedge", "gate", "closed"), course)
+                cols = [np.array([float(getattr(p, name)) for p in posts]) for name in ("x", "y", "z", "r", "h", "bhi")]
+                with self.subTest(slope=slope, course=course):
+                    self.assertTrue(posts)
+                    self.assertEqual(piece_footing.check_footing(ground, *cols, np.zeros(len(posts), bool), np.zeros(len(posts)))[0].tolist(), [])
+                    for post in posts:
+                        self.assertGreaterEqual(post.z + post.h, post.under + course - 1e-6)
 
     def test_a_course_is_measured_over_the_ground_and_not_from_its_sunk_foot(self):
         ground = types.SimpleNamespace(cuts=None, closed=None, at=lambda x, y: x * 0.0 + 3.0)

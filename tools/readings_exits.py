@@ -3,7 +3,8 @@
 
 For every reading exit whose `kind` names a gate, a grate, a portcullis, a trapdoor or hatch, an archway, a gap in a hedge, a curtain or a doorway
 (KINDS), one row [kind, door look, door material] under the reading's key and the direction. The edge bake's door record (DoorLook.read_of())
-reads it beside the door's name; the name wins.
+reads it beside the door's name; the name wins. On an exit the map gives no door flag, "door" is kept only when the quote it was read from names a door:
+a reading calls any way into a building a door, while it names a gate, a trapdoor or a hatch from words that tell of one.
 
   python3 tools/readings_exits.py [--out=data/door_reads.json] [--dry-run]
 """
@@ -13,16 +14,25 @@ import glob
 import gzip
 import json
 import os
+import re
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.inputs import room_reading  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 ROOT = store_paths.ROOT
 KINDS = ("door", "gate", "gate_in_fence", "wicket", "grate", "portcullis", "trapdoor", "hatch", "archway", "gap_in_hedge", "curtain", "doorway")
+NAMES_A_DOOR = re.compile(r"(?<!\bin)(?<!\bout)doors?\b", re.IGNORECASE)
 
 
-def rows(reading_dir):
-    """({key: {direction: [kind, look, material, said]}}, counts) over every reading file."""
+def flagged_exits(mm):
+    index = room_reading.by_key(mm)[1]
+    return {(key, direction) for key, rid in index.items() for direction, letter in room_reading.DIRS.items()
+            if "DOOR" in mm[rid]["xf"].get(letter, ())}
+
+
+def rows(reading_dir, flagged):
+    """({key: {direction: [kind, look, material, said]}}, counts) over every reading file; `flagged`: the (key, direction) of every exit the map gives a door flag."""
     out, counts = {}, collections.Counter()
     for path in sorted(glob.glob(os.path.join(reading_dir, "*.jsonl.gz"))):
         with gzip.open(path, "rt", encoding="utf-8") as handle:
@@ -32,8 +42,12 @@ def rows(reading_dir):
                 for direction, exit_ in sorted((reading.get("exits") or {}).items()):
                     kind = exit_.get("kind")
                     said = str(kind[1]) if isinstance(kind, list) and len(kind) > 1 else ""
+                    quote = str(kind[2]) if isinstance(kind, list) and len(kind) > 2 else ""
                     kind = kind[0] if isinstance(kind, list) and kind else kind
                     if kind not in KINDS:
+                        continue
+                    if kind == "door" and (reading["key"], direction) not in flagged and not NAMES_A_DOOR.search(quote):
+                        counts["door refused"] += 1
                         continue
                     door = exit_.get("door")
                     door = door[0] if isinstance(door, list) and door else door
@@ -50,7 +64,7 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "data", "door_reads.json"))
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
-    table, counts = rows(os.path.join(ROOT, "data", "world", "readings"))
+    table, counts = rows(os.path.join(ROOT, "data", "world", "readings"), flagged_exits(room_reading.load(store_paths.map_path())))
     for kind, n in sorted(counts.items()):
         print("%-14s %d" % (kind, n))
     print("rooms %d" % len(table))

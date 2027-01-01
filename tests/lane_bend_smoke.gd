@@ -24,6 +24,7 @@ func run() -> void:
 		meets(map, view, 3, -bend, profile.z, "south, " + said)
 		var middle := gap_at(view, 0.0)
 		check(is_zero_approx((middle.x + middle.y) * 0.5) and is_equal_approx(middle.y - middle.x, profile.y), "%s: the lane's middle stays: %s" % [said, middle])
+		read_once(view)
 		view.free()
 	bay_clearance()
 	bay_footing()
@@ -42,6 +43,17 @@ func upper_floors() -> void:
 
 func paves(map: MapCatalogue) -> bool:
 	return RoomAttach.paved(map, LANE).any(func(runs: Array) -> bool: return not runs.is_empty())
+
+func read_once(view: MapRoomView) -> void:
+	var streets: Dictionary = JsonFile.fixed(HouseKitCrown.STREETS_PATH)
+	var street: Dictionary = streets[LANE]
+	var at := Vector3(-Grid.SIZE * 0.5, 0.0, 0.0)
+	var kerb := StreetDressing.Kerb.new(view)
+	var before := kerb.section(at, Vector3.RIGHT, true)
+	streets[LANE] = street.merged({"centre": TypedRead.num(street, "centre") * 0.5}, true)
+	check(kerb.section(at, Vector3.RIGHT, true) == before, "a street's kerb is laid from one reading of its street")
+	check(StreetDressing.section(view, at, Vector3.RIGHT, true) != before, "and the next one reads it again")
+	streets[LANE] = street
 
 func street_lots() -> void:
 	var profile := Vector4(5.2, 5.0, 4.4, 1.0)

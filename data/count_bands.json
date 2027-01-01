@@ -106,6 +106,7 @@
   "mouth_unlaid_bridge": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": null, "why": "E20 census; report only (the user, 2026-11-15)"},
   "mouth_unlaid_moves": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": null, "why": "E12 census; report only (the user, 2026-11-15)"},
   "mouth_unlaid_flat": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": null, "why": "FIX.548 census; report only (the user, 2026-11-15)"},
+  "mouth_unlaid_loose": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": null, "why": "a bank mouth whose pocket does not hold, census; report only as the rows above (the user, 2026-11-15)"},
   "mouth_tilted": {"base": 26, "basis": "limit", "side": "most", "warn": 0, "fail": null, "why": "E15 census of tilted mouth plates; report only (the user, 2026-11-15)"},
   "mouths_hand": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": null,
                   "why": "rows of data/world/mouths_hand.json; tests/test_mouth_land.py holds the limit itself"},

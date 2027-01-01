@@ -20,16 +20,32 @@ static func build_court(view: MapRoomView, court: Dictionary) -> void:
 	if cut.size() == 4:
 		LandHoles.mark_rect(view, Transform3D.IDENTITY, Rect2(TypedRead.num_of(cut[0]), TypedRead.num_of(cut[1]), TypedRead.num_of(cut[2]), TypedRead.num_of(cut[3])))
 
+static func in_town(view: MapRoomView) -> bool:
+	var catalogue: MapCatalogue = view.catalogue_of()
+	return TownKit.available() and view.terrain in ["CITY", "INDOORS"] and not view.bridge \
+		and (catalogue == null or not BakedRooms.flag(catalogue, view.id, "natural_city"))
+
+static func houses_ahead(view: MapRoomView) -> Dictionary[String, String]:
+	var designs: Dictionary[String, String] = {}
+	var catalogue: MapCatalogue = view.catalogue_of()
+	if catalogue == null or view.terrain != "CITY" or not in_town(view):
+		return designs
+	var plot := plot_beside(view, catalogue)
+	if not plot.is_empty():
+		designs[view.id] = TypedRead.text(plot, "design")
+	var fronts := alley_fronts(view, catalogue)
+	for direction: String in fronts:
+		designs[view.id + direction] = TypedRead.text(fronts, direction)
+	return designs
+
 static func build_town(view: MapRoomView) -> void:
 	if view.surfaced:
 		var courts := TypedRead.dict_of(JsonFile.fixed(COURTS))
 		if courts.has(view.id):
 			build_court(view, TypedRead.dict(courts, view.id))
-	if not TownKit.available() or not view.terrain in ["CITY", "INDOORS"] or view.bridge:
+	if not in_town(view):
 		return
-	var catalogue: MapCatalogue = view._catalogue
-	if catalogue != null and BakedRooms.flag(catalogue, view.id, "natural_city"):
-		return
+	var catalogue: MapCatalogue = view.catalogue_of()
 	StreetDressing.build(view, catalogue)
 	if catalogue != null and view.terrain == "CITY":
 		street_plot(view, catalogue)
@@ -275,16 +291,28 @@ static func facing_bays(view: MapRoomView, catalogue: MapCatalogue, kit: String)
 			group.plots.append(plot)
 	view.add_child(group)
 
-static func alley_houses(view: MapRoomView, catalogue: MapCatalogue) -> void:
+static func alley_fronts(view: MapRoomView, catalogue: MapCatalogue) -> Dictionary:
 	var profile := HouseKitCrown.street_profile(view.id)
 	var fronts := TypedRead.dict(profile, "fronts")
+	if fronts.is_empty() or not TypedRead.text(profile, "bay_kit").is_empty() or view.miniature or not StreetDressing.is_street(catalogue, view.id) \
+			or PlayZone.has(catalogue, view.id):
+		return {}
+	var free := {}
+	for direction: String in fronts:
+		var side: Dictionary = view.shell_facts.sides[Grid.SIDES.find(direction)]
+		if catalogue.room_table.leads(view.id, direction).is_empty() and not bool(side[ShellFacts.SEGMENTED]):
+			free[direction] = fronts[direction]
+	return free
+
+static func alley_houses(view: MapRoomView, catalogue: MapCatalogue) -> void:
+	var profile := HouseKitCrown.street_profile(view.id)
 	var kit := TypedRead.text(profile, "bay_kit")
-	if (fronts.is_empty() and kit.is_empty()) or view.miniature or not StreetDressing.is_street(catalogue, view.id):
-		return
 	if not kit.is_empty():
-		facing_bays(view, catalogue, kit)
+		if not view.miniature and StreetDressing.is_street(catalogue, view.id):
+			facing_bays(view, catalogue, kit)
 		return
-	if PlayZone.has(catalogue, view.id):
+	var fronts := alley_fronts(view, catalogue)
+	if fronts.is_empty():
 		return
 	var lane := HouseKitCrown.street_widths(view.id)
 	var bend := StreetDressing.lane_bend(catalogue, view.id)
@@ -294,9 +322,7 @@ static func alley_houses(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	for direction: String in fronts:
 		var side := Grid.SIDES.find(direction)
 		var plot := alley_plot(lane, side, bend, StreetDressing.breadth(catalogue, view.id), TypedRead.num(profile, "front_setback_m"))
-		if not plot.has_area() or not catalogue.room_table.leads(view.id, direction).is_empty():
-			continue
-		if view.open_sides[side] or direction in view.doors or bool(view.shell_facts.sides[side][ShellFacts.SEGMENTED]):
+		if not plot.has_area() or view.open_sides[side] or direction in view.doors:
 			continue
 		var top := -INF
 		var bottom := INF
@@ -320,7 +346,7 @@ static func alley_houses(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		var base := AABB(centre - size * 0.5 - Vector3.UP * size.y * 0.5, size)
 		HouseKitCrown.add_course(holder, "Foundation", [base], HouseScans.material_for("stone"))
 		var stretch := Vector3(plot.size.x / Grid.SIZE, 0.68, plot.size.y / Grid.SIZE)
-		HouseKitCrown.stand_house(holder, TypedRead.text(fronts, direction), centre, view.id + direction, stretch)
+		stand_laid(view, holder, TypedRead.text(fronts, direction), centre, view.id + direction, stretch)
 	if plots.is_empty():
 		group.free()
 	else:
@@ -354,27 +380,41 @@ static func adjoining_lot(street: Rect2, side: int, inset_m: float = 0.0, depth_
 static func plot_lost(view: MapRoomView, direction: String, why: String) -> void:
 	push_warning("RoomTown: the planned house %s of room %s is not built: %s" % [direction, view.id, why])
 
-static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
+static func stand_laid(view: MapRoomView, holder: Node3D, design: String, centre: Vector3, edge: String, stretch: Vector3) -> void:
+	var ahead: HouseDraft = view.houses_laid.get(edge)
+	view.houses_laid.erase(edge)
+	HouseKitCrown.stand_house(holder, design, centre, edge, stretch, "", ahead)
+
+static func plot_row(view: MapRoomView, catalogue: MapCatalogue) -> Dictionary:
 	var plots: Dictionary = JsonFile.fixed("res://data/house_kit/street_plots.json")
-	var plot := TypedRead.dict(plots, OverlayKeys.stable_key(catalogue, view.id))
+	return TypedRead.dict(plots, OverlayKeys.stable_key(catalogue, view.id))
+
+static func plot_beside(view: MapRoomView, catalogue: MapCatalogue) -> Dictionary:
+	var plot := plot_row(view, catalogue)
+	var direction := TypedRead.text(plot, "side")
+	if not direction in Grid.SIDES or catalogue.layout.frame_of(view.id) != TypedRead.text(plot, "frame") \
+			or not StreetDressing.is_street(catalogue, view.id) or not catalogue.room_table.leads(view.id, direction).is_empty():
+		return {}
+	return plot
+
+static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
+	var plot := plot_beside(view, catalogue)
 	if plot.is_empty():
+		var planned := plot_row(view, catalogue)
+		if not planned.is_empty():
+			plot_lost(view, TypedRead.text(planned, "side"), "the room is no street with that side free in the frame %s" % TypedRead.text(planned, "frame"))
 		return
 	var layout := catalogue.layout
 	var frame := layout.frame_of(view.id)
-	var direction := TypedRead.text(plot, "side")
-	var side := Grid.SIDES.find(direction)
-	if side < 0 or frame != TypedRead.text(plot, "frame") or not StreetDressing.is_street(catalogue, view.id):
-		plot_lost(view, direction, "the room is no street with that side in the frame %s" % TypedRead.text(plot, "frame"))
-		return
 	var street := layout.rect_of(view.id)
-	var lot := adjoining_lot(street, side, TypedRead.num(plot, "inset_m"), TypedRead.num(plot, "depth_m", Grid.SIZE))
-	if not lot.has_area() or not catalogue.room_table.leads(view.id, direction).is_empty():
-		plot_lost(view, direction, "the side is no whole cell long or a way leads through it")
+	var lot := adjoining_lot(street, Grid.SIDES.find(TypedRead.text(plot, "side")), TypedRead.num(plot, "inset_m"), TypedRead.num(plot, "depth_m", Grid.SIZE))
+	if not lot.has_area():
+		plot_lost(view, TypedRead.text(plot, "side"), "the side is no whole cell long")
 		return
 	var level := layout.storey_of(view.id)
 	for floor_index: int in range(level - 1, level + 3):
 		if not layout.is_free(lot, frame, floor_index):
-			plot_lost(view, direction, "another room takes the lot on storey %d" % floor_index)
+			plot_lost(view, TypedRead.text(plot, "side"), "another room takes the lot on storey %d" % floor_index)
 			return
 	var land := FrameLandFile.of(catalogue)
 	var floor_y := SpaceRead.floor_in_frame(layout, view.id, frame)
@@ -387,7 +427,7 @@ static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 			var sample := lot.position + lot.size * Vector2(x + 0.5, y + 0.5) / samples
 			var ground := land.bed_at(frame, sample)
 			if not is_finite(ground) or not land.body_at(frame, sample).is_empty() or ground > floor_y + 0.35:
-				plot_lost(view, direction, "the ground of the lot is missing, under water or higher than the street")
+				plot_lost(view, TypedRead.text(plot, "side"), "the ground of the lot is missing, under water or higher than the street")
 				return
 			bottom = minf(bottom, ground)
 			top = maxf(top, ground + PLOT_COVER)
@@ -398,4 +438,4 @@ static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var base := AABB(centre - size * 0.5 - Vector3.UP * size.y * 0.5, size)
 	HouseKitCrown.add_course(view, "PlotBase", [base], StreetDressing.edge_material(StreetDressing.paving_of(view), false))
 	var scale_xz := 1.0 if TypedRead.flag(plot, "fill") else 0.85
-	HouseKitCrown.stand_house(view, TypedRead.text(plot, "design"), centre, view.id, back * Vector3(scale_xz, 1.0, scale_xz))
+	stand_laid(view, view, TypedRead.text(plot, "design"), centre, view.id, back * Vector3(scale_xz, 1.0, scale_xz))
