@@ -42,7 +42,7 @@ def clear(rows, side, at, height):
 
 class WatchRooms(unittest.TestCase):
     def test_splays_are_holes_in_masonry_on_every_copy_of_the_storey(self):
-        lower = profile(SIDES, [-3.65, 3.65], 0.22, 2.67, 1.18)
+        lower = profile(["north", "east", "west"], [-3.65, 3.65], 0.22, 2.67, 1.18)
         lower["furnishing"] = "sentry"
         upper = profile(SIDES, [0], 1, 0.98, 1.9)
         for plan in stack({"lower": lower, "upper": upper}).values():
@@ -52,7 +52,7 @@ class WatchRooms(unittest.TestCase):
             self.assertFalse(any(row["part"] == "tower_slit" for row in rows))
             for side in SIDES:
                 for at in (-3.65, 3.65):
-                    self.assertTrue(clear(rows, side, at, base + 3.1))
+                    self.assertEqual(clear(rows, side, at, base + 3.1), side != "south")
                     self.assertFalse(clear(rows, side, at, base + 2.0))
                 eye = base + towers.LEVEL_HEIGHT + 1.65
                 self.assertTrue(clear(rows, side, 0, eye))

@@ -140,7 +140,8 @@ The stones carry their wear, moss and rust as vertex tones over the scans that `
 The narrow slate watch and the tower on the Fornost road share an interior planning rule. Each floor has its own entry in
 `data/house_kit/watch_rooms.json`, keyed by the stable room key. Set the finish to match the exterior. Place each opening by
 its distance along the interior wall from the centre of the room. Keep the outside width of the slit and let the splay widen
-toward the room. The indoor span follows the playable floor. Door clearances take priority. A face without listed windows
+toward the room. The indoor span follows the playable floor. Reserve the entrance wall for its gate and flanks. On the slate watch the two exterior
+recesses above the gate are blind, leaving six high slits across the other three faces. A face without listed windows
 stays solid. The same floor has to look the same from the floor above and from the foot of the stairs.
 
 Generate `tower_bodies.json` with `python3 tools/house_lab/tower_bodies.py` against the matching map and world. Assign only
