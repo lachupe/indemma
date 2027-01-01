@@ -1,0 +1,63 @@
+{
+ "name": "chimney-open-sides",
+ "who": "High Worker, 2027-01-01, FEAT.939",
+ "rooms": [
+  {
+   "room": "map:37520",
+   "frame": "space:moria",
+   "fields": {
+    "boundaries": {
+     "north": "none",
+     "south": "none"
+    }
+   },
+   "evidence": "FEAT.939 and FEAT.932 (the user, 2027-01-01, on a picture of the arch: \"this IS THE CITY KIT. Don't use this sides, use what dwarf kit uses for blue mountains, use cave system.\"): no wall stands beside the open drop, the chasm's own rock shows: \"connected to the east side of the chasm by a makeshift bridge of old wooden planks\". Undo: drop `boundaries`."
+  },
+  {
+   "room": "map:37521",
+   "frame": "space:moria",
+   "fields": {
+    "boundaries": {
+     "north": "none",
+     "south": "none"
+    }
+   },
+   "evidence": "FEAT.939 and FEAT.932 (the user, 2027-01-01, on a picture of the arch: \"this IS THE CITY KIT. Don't use this sides, use what dwarf kit uses for blue mountains, use cave system.\"): no wall stands beside the open drop, the chasm's own rock shows: \"The truncated remains of a mighty stone bridge precariously cling to the western edge of this chasm\". Undo: drop `boundaries`."
+  },
+  {
+   "room": "map:37770",
+   "frame": "space:moria",
+   "fields": {
+    "boundaries": {
+     "north": "none",
+     "south": "none"
+    }
+   },
+   "evidence": "FEAT.939 and FEAT.932 (the user, 2027-01-01, on a picture of the arch: \"this IS THE CITY KIT. Don't use this sides, use what dwarf kit uses for blue mountains, use cave system.\"): no wall stands beside the open drop, the chasm's own rock shows: \"The wide road leaps in a majestic arch over the chasm\". Undo: drop `boundaries`."
+  },
+  {
+   "room": "map:37771",
+   "frame": "space:moria",
+   "fields": {
+    "boundaries": {
+     "north": "none",
+     "south": "none"
+    }
+   },
+   "evidence": "FEAT.939 and FEAT.932 (the user, 2027-01-01, on a picture of the arch: \"this IS THE CITY KIT. Don't use this sides, use what dwarf kit uses for blue mountains, use cave system.\"): no wall stands beside the open drop, the chasm's own rock shows: \"A wide stone bridge crosses this chasm in a majestic arch\". Undo: drop `boundaries`."
+  },
+  {
+   "room": "map:37813",
+   "frame": "space:moria",
+   "fields": {
+    "boundaries": {
+     "north": "none",
+     "east": "none",
+     "south": "none",
+     "west": "none"
+    }
+   },
+   "evidence": "FEAT.939 and FEAT.932 (the user, 2027-01-01, on a picture of the arch: \"this IS THE CITY KIT. Don't use this sides, use what dwarf kit uses for blue mountains, use cave system.\"): no wall stands beside the open drop, the chasm's own rock shows: \"The narrow stairway continues spiralling about the narrow pillar, desperately clinging to the masonry\". Undo: drop `boundaries`."
+  }
+ ]
+}

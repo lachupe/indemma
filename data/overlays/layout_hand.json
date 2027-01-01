@@ -17248,12 +17248,14 @@
 			"size": {"cells": [4.0, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)"}
 		},
 		"mume:9886591": {
-			"local": {"space": "space:moria", "at": [121.75, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [131, -166, 0]},
-			"size": {"cells": [1.5, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)"}
+			"boundaries": {"north": "none", "south": "none"},
+			"local": {"at": [121.75, -207.0, 6.0], "evidence": "FEAT.939 study layout11 (2027-01-01)", "origin": "hand", "space": "space:moria", "was": [131, -166, 1]},
+			"size": {"cells": [1.5, 1.0], "evidence": "FEAT.939 study layout11 (2027-01-01)", "in": "local", "origin": "hand"}
 		},
 		"mume:6868746": {
-			"local": {"space": "space:moria", "at": [119.75, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [130, -166, 0]},
-			"size": {"cells": [2.5, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)"}
+			"boundaries": {"north": "none", "south": "none"},
+			"local": {"at": [119.75, -207.0, 6.0], "evidence": "FEAT.939 study layout11 (2027-01-01)", "origin": "hand", "space": "space:moria", "was": [130, -166, 1]},
+			"size": {"cells": [2.5, 1.0], "evidence": "FEAT.939 study layout11 (2027-01-01)", "in": "local", "origin": "hand"}
 		},
 		"mume:11390178": {
 			"local": {"space": "space:moria", "at": [116.5, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [129, -166, 0]},
@@ -17287,13 +17289,15 @@
 			"size": {"cells": [1.25, 1.6875], "in": "local", "origin": "hand", "evidence": "FEAT.939 gap14 (2027-01-01): 4 m west and 11 m south, so that the fallen roof lies under the opening of 37810"}
 		},
 		"mume:8649321": {
-			"local": {"space": "space:moria", "at": [120.625, -207.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study fit11 (2027-01-01)", "was": [114, -166, 0]},
-			"size": {"cells": [0.75, 1.5], "in": "local", "origin": "hand", "evidence": "FEAT.939 study upper12/split (2027-01-01): 24 m north to south, for the two arms of the arch round the pillar"},
-			"place": {"spot:player": {"at": [2.6667, 5.5333]}}
+			"boundaries": {"north": "none", "south": "none"},
+			"local": {"at": [120.625, -207.0, 8.0], "evidence": "FEAT.939 study fit11 (2027-01-01)", "origin": "hand", "space": "space:moria", "was": [114, -166, -1]},
+			"place": {"spot:player": {"at": [2.6667, 5.5333]}},
+			"size": {"cells": [0.75, 1.5], "evidence": "FEAT.939 study upper12/split (2027-01-01): 24 m north to south, for the two arms of the arch round the pillar", "in": "local", "origin": "hand"}
 		},
 		"mume:4419893": {
-			"local": {"space": "space:moria", "at": [119.625, -207.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study fit11 (2027-01-01)", "was": [113, -166, 0]},
-			"size": {"cells": [1.25, 1.5], "in": "local", "origin": "hand", "evidence": "FEAT.939 study upper12/split (2027-01-01): 24 m north to south, for the two arms of the arch round the pillar"}
+			"boundaries": {"north": "none", "south": "none"},
+			"local": {"at": [119.625, -207.0, 8.0], "evidence": "FEAT.939 study fit11 (2027-01-01)", "origin": "hand", "space": "space:moria", "was": [113, -166, -1]},
+			"size": {"cells": [1.25, 1.5], "evidence": "FEAT.939 study upper12/split (2027-01-01): 24 m north to south, for the two arms of the arch round the pillar", "in": "local", "origin": "hand"}
 		},
 		"mume:14288786": {
 			"local": {"space": "space:moria", "at": [123.5, -210.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [117, -169, 0]}
@@ -17347,8 +17351,9 @@
 			"local": {"space": "space:moria", "at": [123.5, -204.0, 9.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [117, -164, 0]}
 		},
 		"mume:9631024": {
-			"local": {"space": "space:moria", "at": [119.625, -207.0, 7.0], "origin": "hand", "evidence": "FEAT.939 study fit11 (2027-01-01)", "was": [130, -165, 0]},
-			"size": {"cells": [1.25, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study fit11 (2027-01-01)"}
+			"boundaries": {"east": "none", "north": "none", "south": "none", "west": "none"},
+			"local": {"at": [119.625, -207.0, 7.0], "evidence": "FEAT.939 study fit11 (2027-01-01)", "origin": "hand", "space": "space:moria", "was": [130, -165, -2]},
+			"size": {"cells": [1.25, 1.0], "evidence": "FEAT.939 study fit11 (2027-01-01)", "in": "local", "origin": "hand"}
 		},
 		"mume:11760109": {
 			"local": {"space": "space:moria", "at": [134.625, -208.0, 0.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [118, -243, 0]}
