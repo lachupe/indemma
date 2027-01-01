@@ -80,6 +80,7 @@ FIELDS: dict[str, tuple[Callable[[object], bool], str]] = {
     "roof_cover": (covers, f"one of {', '.join(P.COVERINGS)}, or a main one of {', '.join(mended_roof.MAINS)} with a patch of {', '.join(mended_roof.MENDS)}"),
     "roof_pitch": METRES,
     "roof_overhang": METRES,
+    "roof_verge": (lambda value: number(value) and 0 < value <= float(P.ROOF_STAND_IN.verge), f"the metres the roof hangs past a gable on the land, above 0 and at most {float(P.ROOF_STAND_IN.verge):g}"),
     "roof_ends": one_of(*P.ROOF_ENDS),
     "roof_high": SIDE,
     "roof_broken": (text, "the name of a broken roof"),
@@ -156,6 +157,8 @@ def checked(room: str, form: dict, text_of: Callable[[str], str] | None = None) 
         raise refused(room, "chimney", form["chimney"]["is"], "the hearth of this wall has its own")
     if isinstance(form.get("roof_cover", {}).get("is"), dict) and form.get("wall_pattern", {}).get("is") in ("patched", "squared"):
         raise refused(room, "roof_cover", form["roof_cover"]["is"], "the roof of the pasture front is cut for its own entrance and takes no patches")
+    if "roof_verge" in form and form.get("roof_ends", {}).get("is") != "gable":
+        raise refused(room, "roof_verge", form["roof_verge"]["is"], "roof_ends is no gable")
     if text_of is not None:
         words_checked(room, form, text_of)
 

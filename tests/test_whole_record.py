@@ -118,6 +118,11 @@ class Fields(unittest.TestCase):
         self.refused(form(kind={"is": "hut", "words": "a stone tower", "elsewhere": shed}), "kind", "a stone tower", text=text_of)
         self.refused(form(kind={"is": "hut", "words": "small hut", "elsewhere": {"room": "next", "words": "a stone tower"}}), "kind", "a stone tower", "next", text=text_of)
 
+    def test_a_verge_is_refused_past_the_kits_own_and_on_a_roof_without_gables(self):
+        for bad in (0, 0.6, "narrow"):
+            self.refused(form(roof_verge=bad), "roof_verge", repr(bad))
+        self.refused(form(roof_verge=0.25, roof_ends="hip"), "roof_verge", "no gable")
+
     def test_a_quote_from_elsewhere_names_a_room_and_its_words(self):
         def text_of(room):
             return {ROOM: TEXT}[room]
@@ -196,6 +201,17 @@ class Windows(unittest.TestCase):
                 logs = [row for rows in made.ground.values() for row in rows if row["part"] == "vale_log"]
                 within = {row["colour"] for row in logs if row["role"] == "interior" or "/reveal-" in row["key"]}
                 self.assertEqual(({row["colour"] for row in logs if row["role"] != "interior" and "/reveal-" not in row["key"]}, within), ({outer}, {inner}))
+
+    def test_a_stated_verge_narrows_the_roof_on_the_land_alone(self):
+        def reach(made):
+            return max(abs(row["origin"][2]) + row["size"][2] / 2 for row in made.roof)
+        plain, said = form(), form(roof_verge=0.25)
+        self.assertEqual(inside(said), inside(plain))
+        self.assertAlmostEqual(reach(outside(plain)) - reach(outside(said)), 0.25)
+        self.assertEqual(outside(form(roof_verge=0.5)), outside(plain))
+        planes = [{(row["pitch"], row["material"], round(row["origin"][0], 3)) for row in outside(one).roof if row["part"] == "roof_plane"} for one in (plain, said)]
+        self.assertEqual(*planes)
+        self.assertEqual(outside(said).ground, outside(plain).ground)
 
     def test_a_colour_for_logs_is_refused_on_a_face_without_logs(self):
         for field in ("wall_logs", "lining_logs"):

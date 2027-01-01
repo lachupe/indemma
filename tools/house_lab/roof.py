@@ -138,7 +138,7 @@ def high_apex(r: Range) -> float:
 
 class RoofBuilder:
     def __init__(self, fixture, m: P.Measures, rooms: list[Room], axis: str, span: Fraction, chimney, form: str, high: int,
-                 pitch: float, eave: Fraction, covering: P.Covering):
+                 pitch: float, eave: Fraction, covering: P.Covering, verge: Fraction):
         self.b = None
         self.fixture = fixture
         self.m = m
@@ -155,7 +155,7 @@ class RoofBuilder:
         self.wrong: list[Diagnostic] = []
         self.cover = covering
         self.eave, self.thick = float(eave), float(covering.thick)
-        self.verge = 0.0 if form == "flat" else float(P.ROOF_STAND_IN.verge)
+        self.verge = 0.0 if form == "flat" else float(verge)
         boxes = [self.frame.rect(r) for r in rooms]
         self.plot = {("u", 0): min(b[0] for b in boxes), ("u", 1): max(b[1] for b in boxes),
                      ("v", -1): min(b[2] for b in boxes), ("v", 1): max(b[3] for b in boxes)}
