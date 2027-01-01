@@ -1,7 +1,7 @@
 ---
 id: "FIX.2505"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,9 +14,8 @@ track: "Bugfixing"
 landed: "c257659947be 2027-01-01"
 landed_work: "c257659947be"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-review: {"reviewer": "independent reviewer of reviews 392-407", "model": "Fable 5.2", "day": "2027-01-01", "sha": "50a45cc661", "verdict": "land", "check": ["walk_round_smoke"], "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "c257659947be 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (3 commit(s) with changes after the judged 50a45cc661)"
+review: {"reviewer": "independent reviewer of review 416", "model": "Claude Opus 5.6", "day": "2027-01-01", "sha": "0821cb0411", "verdict": "land", "check": ["walk_round_smoke"], "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "c257659947be 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2027-01-01"
 ---
 
 # FIX.2505 — A walk that ends within 10 mm of a floor corner leaves the figure facing its old way
@@ -56,6 +55,17 @@ Test only: walk_round_smoke, a walk whose last stretch is under 10 mm ends facin
 - model: Fable 5.2
 - day: 2027-01-01
 - sha: 50a45cc661
+- verdict: land
+- check: walk_round_smoke
+- source: <storage>/topics/bugfixing-1230/review-392-397.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Independent review 2027-01-01 · 0821cb0411 · independent reviewer of review 416
+
+- reviewer: independent reviewer of review 416
+- model: Claude Opus 5.6
+- day: 2027-01-01
+- sha: 0821cb0411
 - verdict: land
 - check: walk_round_smoke
 - source: <storage>/topics/bugfixing-1230/review-392-397.md
