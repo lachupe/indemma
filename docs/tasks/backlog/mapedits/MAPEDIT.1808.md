@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1808"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,6 +13,7 @@ deep_check: "pictures of 8036, 8037 and 8050 on the baked main"
 landed: "8f415ab952de 2026-12-31"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Mapedit and small map fixes", "mume-7c"]
 review: {"reviewer": "a4eacf8ef167927ff", "model": "opus", "day": "2027-01-01", "sha": "7905a77fa829", "verdict": "land", "check": ["test_hillside.py"], "source": "<storage>/topics/town-reports-1231/REVIEW-landed.md", "landed": "8f415ab952de 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1808 — Rivendell, match the front stone panels over the entrance arch
