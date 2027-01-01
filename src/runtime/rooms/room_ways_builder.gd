@@ -29,6 +29,7 @@ const CLIMB_DOWN_CLIP: String = "Climb_Down"
 const CLIMB_CLIP: String = "ClimbUp_1m"
 
 const FLIGHT_STEPS: int = 16
+const FLIGHT_END: String = "flight_end"
 
 const THIN_WINDING: Array[String] = ["wood", "iron"]
 
@@ -81,6 +82,10 @@ static func plan(view: MapRoomView, parent: Node3D, direction: String, anchor: D
 	if not model.is_empty():
 		anchor = anchor.duplicate()
 		anchor["way_model"] = model
+	if direction == "up" and not arrow_only and kind == "stairs" and material == "wood" and view.wall_scale < 1.0 and model.is_empty() and not carved_rail:
+		var down := RoomAnchors.linked_down(view.catalogue_of(), view.id, anchor)
+		if not down.is_empty():
+			anchor[FLIGHT_END] = -WayShape.hole(down).position.y
 	var returning := of_kit and stair_kit == KitStair.OWN and KitStair.has_return(stair_kit, size, view.id, direction, anchor)
 	var walled: bool = kit and view.in_rock() and not of_kit
 	var walls: String = view.masonry if WallKits.packs().has(view.masonry) else family
@@ -91,7 +96,7 @@ static func plan(view: MapRoomView, parent: Node3D, direction: String, anchor: D
 		+ "|%s|%d|%s|%s|%s|%s" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, ""),
 			anchor.get(WayMouth.SKIRT_TOPS, ""), anchor.get(WayMouth.OPEN_AIR, false)] + "|%s" % [anchor.get(WayMouth.INTO_TREE, false)] \
 		+ "|%s|%s|%s|%s|%s" % [anchor.get(KitStair.KIT, ""), ledge, carved_rail, returning, anchor.get(KitStair.BROKEN, false)] \
-		+ ("|%.2f" % view.wall_scale if carved_rail or (kind == "stairs" and material == "wood") else "")
+		+ ("|%.6f|%s" % [view.wall_scale, anchor.get(FLIGHT_END, "")] if carved_rail or (kind == "stairs" and material == "wood") else "")
 	var planned := RoomWayPlan.new()
 	planned.direction = direction
 	planned.kind = kind
@@ -187,7 +192,11 @@ static func chosen_model(view: MapRoomView, kind: String, direction: String, mat
 			return hand
 	if kind == "winding" and WayShape.grand_winding(WayShape.size_of(anchor)):
 		return ""
-	return pick_model(pieces, kind, WayShape.reach_of(anchor, direction), WayShape.size_of(anchor), words, "%s|%s" % [view.id, direction])
+	var size := WayShape.size_of(anchor)
+	var rise := WayShape.reach_of(anchor, direction) / view.wall_scale
+	if kind == "stairs" and material == "wood" and view.wall_scale < 1.0 and rise > size.y:
+		return ""
+	return pick_model(pieces, kind, rise, size, words, "%s|%s" % [view.id, direction])
 
 static func room_words(view: MapRoomView) -> String:
 	if view._catalogue == null or not view._catalogue.room_table.has(view.id):
@@ -478,7 +487,7 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 				m.rope(Vector3(0.0, 0.05, back - 0.6), Vector3(0.0, -h + 0.4, back - 0.6))
 		"climb", "hole":
 			if up and hewn(kind, material, lining):
-				m.flight(true, size, material)
+				m.flight(true, size, material, back)
 			elif not up and kind == "hole" and hewn(kind, material, lining):
 				m.winding(false, material, 0.64, 0.1, false)
 			elif WayMouth.finish_of(anchor) == WayMouth.FINISHED and kind == "climb" and up:
@@ -504,7 +513,7 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 			if anchor.has(KitStair.KIT):
 				KitStair.solid_under(m, up, size)
 			elif model.is_empty():
-				m.flight(up, size, material)
+				m.flight(up, size, material, TypedRead.num(anchor, FLIGHT_END, back))
 			else:
 				m.model = model
 				m.steps += FLIGHT_STEPS
@@ -514,7 +523,7 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 				return
 			if hewn(kind, material, lining):
 				if slope_model.is_empty():
-					m.flight(up, size, material)
+					m.flight(up, size, material, back)
 				else:
 					m.model = slope_model
 					m.steps += FLIGHT_STEPS
@@ -934,7 +943,7 @@ class Mesher:
 
 	func stair_edge(cut: Rect2, stuff: String, broken: bool = false) -> void:
 		var kerb: float = 0.14
-		var tall: float = 0.16
+		var tall: float = 0.16 * rail if stuff == "wood" else 0.16
 		var mid: Vector2 = cut.get_center()
 		var kerb_stuff: String = "wood_dark" if stuff == "wood" else stuff
 		var whole: Array = [[0.0, 1.0, 1.0]]
@@ -958,7 +967,7 @@ class Mesher:
 		for x: float in [cut.position.x + kerb / 2.0, cut.end.x - kerb / 2.0]:
 			for z: float in [cut.position.y + 0.06, cut.end.y - 0.06]:
 				box(Vector3(x, rail / 2.0, z), Vector3(0.09, rail, 0.09), "wood_dark")
-			box(Vector3(x, rail - 0.04, mid.y), Vector3(0.07, 0.06, cut.size.y - 0.1), "wood")
+			box(Vector3(x, rail * 0.96, mid.y), Vector3(0.07, 0.06 * rail, cut.size.y - 0.1), "wood")
 
 	func posts(foot: Vector3, apart: float, height: float) -> void:
 		for side: float in [-apart, apart]:
@@ -1215,24 +1224,38 @@ class Mesher:
 			hexa(p, cast)
 			steps += 1
 
-	func flight(up: bool, size: Vector2, stuff: String) -> void:
+	func flight(up: bool, size: Vector2, stuff: String, back: float) -> void:
 		var h: float = height
-		var back: float = size.y / 2.0
-		var start: float = -back if up else -back + 0.3
-		var run: float = (back - start) / FLIGHT_STEPS
-		var rise: float = h / FLIGHT_STEPS
+		var start := KitStair.start_of(size, up)
+		var count := FLIGHT_STEPS
+		if stuff == "wood" and rail < 1.0:
+			var fitted := KitStair.steps(h / rail, back - start)
+			if fitted > 0:
+				count = fitted
+		var run: float = (back - start) / count
+		var rise: float = h / count
 		var width: float = size.x - 0.2
-		for i: int in range(FLIGHT_STEPS):
+		for i: int in count:
 			var z0: float = start + i * run
 			var top: float = (i + 1) * rise if up else -(i + 1) * rise
 			if stuff == "wood":
-				box(Vector3(0.0, top - 0.03, z0 + run / 2.0), Vector3(width, 0.06, run + 0.02), "wood")
+				var thickness := 0.06 * rail
+				var offset := (0.01 if up else -0.01) if rail < 1.0 else 0.0
+				box(Vector3(0.0, top - thickness / 2.0, z0 + run / 2.0 - offset), Vector3(width, thickness, run + 0.02), "wood")
 			else:
 				var floor_y: float = 0.0 if up else -h
 				box(Vector3(0.0, (top + floor_y) / 2.0, z0 + run / 2.0), Vector3(width, absf(top - floor_y), run + 0.01), "stone")
 			steps += 1
 		if stuff == "wood":
 			for side: float in [-width / 2.0 - 0.04, width / 2.0 + 0.04]:
+				if rail < 1.0:
+					var corners: Array[Vector3] = []
+					var depth := 0.30 * rail
+					for at: Vector3 in [Vector3(side, 0.0 if up else -depth, start), Vector3(side, h - depth if up else -h, back)]:
+						for corner: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(1, 1), Vector2(-1, 1)]:
+							corners.append(at + Vector3(corner.x * 0.04, corner.y * depth, 0.0))
+					hexa(corners, "wood_dark")
+					continue
 				var low := Vector3(side, -0.15, start) if up else Vector3(side, -0.2, start)
 				var high := Vector3(side, h - 0.15, back) if up else Vector3(side, -h + 0.2, back)
 				beam(low, high, 0.08, 0.3, "wood_dark")

@@ -39,6 +39,7 @@ func run() -> void:
 	await word_checks()
 	await geometry_checks()
 	stepped_checks()
+	miniature_flight_checks()
 	railed_checks()
 	stretched_room_checks()
 	tree_checks()
@@ -406,6 +407,45 @@ func stepped_checks() -> void:
 		var natural := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
 		RoomWaysBuilder.shape(natural, "slope", "up", WayShape.size("slope"), material, "rock", false, {"way": "slope", WayShape.REACH: WayShape.reach("up")})
 		check(natural.ramps == 1 and natural.steps == 0, "A slope of %s stays a ramp" % material)
+
+func miniature_flight_checks() -> void:
+	var view := MapRoomView.new()
+	view.id = "1"
+	view._catalogue = MapCatalogue.new()
+	view._catalogue.index_room(room(view.id, "INDOORS", "A hay store", "Timber stairs rise to the loft.", [0, 0, 0]))
+	view.wall_scale = 1.0 / 6.0
+	var size := WayShape.size("stairs")
+	var anchor := {"way": "stairs", WayShape.REACH: size.y * 0.8 * view.wall_scale}
+	check(not RoomWaysBuilder.chosen_model(view, "stairs", "up", "wood", anchor).is_empty(), "A miniature stair of ordinary pitch admits the same wood models")
+	var reach := size.y * 1.4 * view.wall_scale
+	anchor[WayShape.REACH] = reach
+	check(RoomWaysBuilder.chosen_model(view, "stairs", "up", "wood", anchor).is_empty(), "A steep miniature loft flight needs its own treads")
+	var cut := WayShape.hole(anchor)
+	anchor[RoomWaysBuilder.FLIGHT_END] = -cut.position.y
+	var m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+	m.rail = view.wall_scale
+	RoomWaysBuilder.shape(m, "stairs", "up", size, "wood", "stone", false, anchor)
+	var mesh := m.timber_mesh()
+	var bounds := mesh.get_aabb()
+	check(is_zero_approx(bounds.position.y) and is_equal_approx(bounds.end.y, reach) and is_equal_approx(bounds.end.z, -cut.position.y),
+		"The miniature stair stands on the floor and ends flush with the far lip")
+	check(m.steps > 0 and reach / (m.steps * view.wall_scale) <= KitStair.number("in_rooms", "most_rise")
+		and cut.size.y / m.steps >= KitStair.number("in_rooms", "least_tread"), "Treads and risers fit the walker at miniature scale")
+	var profile := PackedVector3Array()
+	for point: Vector3 in GpuReadback.faces(mesh):
+		profile.append(Vector3(point.x, point.y / view.wall_scale, point.z + (size.y - cut.size.y) * 0.5))
+	var treads := tread_tops(profile, "stairs", cut.size, reach / view.wall_scale, m.steps)
+	check(tread_problems(treads, reach / view.wall_scale, m.steps).is_empty(), "Every tread reaches its walking height")
+	var edge := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+	edge.rail = view.wall_scale
+	edge.stair_edge(cut, "wood")
+	var highest_kerb := 0.0
+	var guard := edge.timber_mesh()
+	for point: Vector3 in GpuReadback.faces(guard):
+		if absf(point.x) < cut.size.x / 2.0 - 0.12:
+			highest_kerb = maxf(highest_kerb, point.y)
+	check(is_equal_approx(highest_kerb, 0.16 * view.wall_scale) and is_equal_approx(guard.get_aabb().end.y, view.wall_scale), "The kerb and rail fit a miniature walker")
+	view.free()
 
 func stretched_room_checks() -> void:
 	var catalogue := MapCatalogue.new()
