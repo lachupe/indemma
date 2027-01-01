@@ -319,9 +319,9 @@ def packed(at, normal):
     return at[first], normal[first], which.reshape(-1, 3)
 
 
-def heavy(parts, most=MOST):
-    """[(tile, batch)] of the parts that hold more points than `most`, which their 16 bit indices reach."""
-    return [(tile, batch) for tile, batches in packing.tiles_of(parts).items() for batch, (v, _n, _tri) in batches.items() if len(v) > most]
+def heavy(parts, share=1.0):
+    """[(tile, batch)] of the parts that hold more points than `share` of what their 16 bit indices reach."""
+    return [(tile, batch) for tile, batches in packing.tiles_of(parts).items() for batch, (v, _n, _tri) in batches.items() if len(v) > share * MOST]
 
 
 def fits(parts):

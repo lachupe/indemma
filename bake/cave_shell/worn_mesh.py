@@ -119,7 +119,7 @@ def finer(at, tri, wanted, still, level, side):
 
 def carve(f, parts):
     """`parts`, the finished mesh of a storey {name: (points, normals, triangles)}, its bare rock carved, in as small triangles as its tiles hold."""
-    turns = {where: len(COARSER) - 1 for where in blocks.heavy(parts, NEAR_FULL * blocks.MOST)} if worn.on(f) else {}
+    turns = {where: len(COARSER) - 1 for where in blocks.heavy(parts, NEAR_FULL)} if worn.on(f) else {}
     while True:
         out = carved(f, parts, turns)
         heavy = blocks.heavy(out) if out is not parts else []
