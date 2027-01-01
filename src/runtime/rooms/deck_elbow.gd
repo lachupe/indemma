@@ -9,6 +9,7 @@ const PATCH_HIGH: float = 3.3
 const COURSE: float = PATCH_HIGH / 3.0
 const TOP := Vector2(-0.7, 2.04)
 const FOOT_HALF: float = 2.7
+const CLEAR: float = 0.001
 
 static func of(view: MapRoomView, yaw: float, openings: Array) -> Vector2i:
 	if view.sky != BakedRooms.UNDERGROUND or not view.deck_front.is_empty() or openings.size() != 1:
@@ -56,27 +57,40 @@ static func shapes(surfaces: Array[Array], placed: Transform3D, elbow: Vector2i,
 	var leg: ArrayMesh = MeshCarve.carve_surfaces(surfaces, placed, [beyond(elbow)], knots)
 	var lift: Callable = func(x: float, _z: float) -> float:
 		return crown - DrawnGround.road_lift(profile, x / ObjectBridges.DECK_LENGTH + 0.5) if x * elbow.x < 0.0 else 0.0
-	leg = own_facing(BridgeArch.bent_mesh(leg, placed, lift, BridgeArch.steep_of(lift)))
+	leg = faced_out(BridgeArch.bent_mesh(leg, placed, lift, BridgeArch.steep_of(lift)))
 	return [leg, ModelMeshes.mirrored(leg), pier(crown - BridgeModel.SINK, surfaces[0][2], elbow)]
 
-static func own_facing(mesh: ArrayMesh) -> ArrayMesh:
+static func faced_out(mesh: ArrayMesh) -> ArrayMesh:
 	var result := ArrayMesh.new()
+	var stone: TriangleMesh = GpuReadback.triangles(mesh)
 	for surface: int in range(mesh.get_surface_count()):
-		var tool := SurfaceTool.new()
-		tool.create_from_arrays(GpuReadback.arrays(mesh, surface))
-		tool.deindex()
-		var arrays: Array = tool.commit_to_arrays()
+		var arrays: Array = GpuReadback.arrays(mesh, surface)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-		for i: int in range(0, points.size(), 3):
-			var facing: Vector3 = (points[i + 2] - points[i]).cross(points[i + 1] - points[i]).normalized()
-			if facing.dot(normals[i]) < 0.0 and facing.dot(normals[i + 1]) < 0.0 and facing.dot(normals[i + 2]) < 0.0:
-				for corner: int in range(i, i + 3):
-					normals[corner] = facing
-		arrays[Mesh.ARRAY_NORMAL] = normals
+		var index := PackedInt32Array(range(points.size()))
+		if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array and not (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+			index = arrays[Mesh.ARRAY_INDEX]
+		for i: int in range(0, index.size(), 3):
+			var corners: PackedVector3Array = [points[index[i]], points[index[i + 1]], points[index[i + 2]]]
+			var facing: Vector3 = (corners[2] - corners[0]).cross(corners[1] - corners[0])
+			var out := Vector3.ZERO
+			var against: bool = true
+			for corner: int in range(i, i + 3):
+				out += normals[index[corner]]
+				against = against and facing.dot(normals[index[corner]]) < 0.0
+			if against and is_open(stone, corners, out.normalized()):
+				var second: int = index[i + 1]
+				index[i + 1] = index[i + 2]
+				index[i + 2] = second
+		arrays[Mesh.ARRAY_INDEX] = index
 		GpuReadback.add_held(result, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		result.surface_set_material(result.get_surface_count() - 1, mesh.surface_get_material(surface))
 	return result
+
+static func is_open(stone: TriangleMesh, corners: PackedVector3Array, out: Vector3) -> bool:
+	var middle: Vector3 = (corners[0] + corners[1] + corners[2]) / 3.0
+	var looks: Array[Vector3] = [middle, middle.lerp(corners[0], 0.4), middle.lerp(corners[1], 0.4), middle.lerp(corners[2], 0.4)]
+	return looks.any(func(at: Vector3) -> bool: return stone.intersect_segment(at + out * CLEAR, at + out).is_empty())
 
 static func stand(deck: Node3D, made: Array[Mesh], placed: Transform3D, elbow: Vector2i) -> void:
 	deck.add_child(BridgeHalf.node(made[1], turned(elbow, placed)))
