@@ -54,6 +54,12 @@ class DoorIron(unittest.TestCase):
                     self.assertLessEqual(row["at"][0] + half[0], wide)
                     self.assertLessEqual(abs(row["at"][1]) + half[1], high / 2)
 
+    def test_a_home_shows_no_door_that_cannot_open(self) -> None:
+        for space, plan in json.loads((KIT / "outer" / "homes.json").read_text(encoding="utf-8"))["spaces"].items():
+            with self.subTest(space=space):
+                leaves = [row["part"] for row in plan["placements"] if "leaf" in row["part"]]
+                self.assertEqual(leaves, [] if plan["leaf_kind"] == "none" else ["door_leaf"])
+
     def test_a_second_door_has_a_kick_board_and_a_log_house_bands_across(self) -> None:
         leaf = {"size": [1.1, 2.1, 0.09]}
         count = lambda row: sum(bool(part.get("wood")) for part in row["fittings"])

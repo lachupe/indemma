@@ -467,11 +467,11 @@ class Build:
         elif look.door == "home" and look.kind in ("hut", "cabin"):
             self.beam("door-hood", side, (at - wide * 0.72, high + 0.14), (at + wide * 0.72, high + 0.14), 0.24, 0.28, SKIN[look.wall] + 0.14)
 
-    def opening(self, key: str, side: str, at: float) -> None:
-        look = self.look
-        wide, high = table()["doors"][look.door]
-        frame = BARN_FRAME * wide / table()["doors"]["barn"][0] if look.door == "barn_slim" else 0.0
-        part = "home_door_frame" if look.door == "home" else "barn_door_frame"
+    def opening(self, key: str, side: str, at: float, door: str = "") -> None:
+        look, door = self.look, door or self.look.door
+        wide, high = table()["doors"][door]
+        frame = BARN_FRAME * wide / table()["doors"]["barn"][0] if door == "barn_slim" else 0.0
+        part = "home_door_frame" if door == "home" else "barn_door_frame"
         self.lay(f"{key}/frame", part, self.on(side, at, high / 2, SKIN[look.wall]), SIDES[side], (frame, 0.0, 0.0), "home_timber", look.trim)
         half = wide / 2 + 0.12
         self.wall(side, -self.wide[side] / 2, at - half)
@@ -560,15 +560,8 @@ class Build:
                 continue
             if word in look.extra_doors:
                 wide, high = table()["doors"]["home"]
-                half = wide / 2 + 0.12
-                self.lay(f"edoor/{side}/frame", "home_door_frame", self.on(side, 0.0, high / 2, SKIN[look.wall]), SIDES[side], (0.0, 0.0, 0.0), "home_timber", look.trim)
-                self.lay(f"edoor/{side}/leaf", "home_edoor_leaf", self.on(side, 0.0, high / 2, 0.01), SIDES[side], (wide, high, 0.1), "oak", "5e4a38", shape="box")
-                for b_idx, by in enumerate((0.45, high - 0.45)):
-                    self.lay(f"edoor/{side}/bar{b_idx}", "home_edoor_bar", self.on(side, 0.0, by, 0.07), SIDES[side], (wide * 0.88, 0.14, 0.05), "home_timber", look.trim, shape="box")
-                self.wall(side, -self.wide[side] / 2, -half)
-                self.wall(side, half, self.wide[side] / 2)
-                self.footing(side, -self.wide[side] / 2, -half - 0.08)
-                self.footing(side, half + 0.08, self.wide[side] / 2)
+                self.opening(f"doorway/{word}", side, 0.0, "home")
+                self.hall(side, 0.0, wide, high, f"doorway/{word}")
                 continue
             self.wall(side, -self.wide[side] / 2, self.wide[side] / 2)
             self.footing(side, -self.wide[side] / 2, self.wide[side] / 2)
