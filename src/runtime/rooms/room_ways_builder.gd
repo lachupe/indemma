@@ -62,7 +62,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var arrow_only: bool = WayShape.arrow_only(anchor)
 	var reach: float = WayShape.reach(direction) if arrow_only else WayShape.reach_of(anchor, direction)
 	var door: bool = bool(anchor.get("way_door", false))
-	if not arrow_only and RockSite.draws_way(view.catalogue_of(), view.id, direction):
+	if not arrow_only and RockTop.draws_way(view.catalogue_of(), view.id, direction):
 		view.side_facts.model_way[direction] = true
 		return
 	var climbed: String = "" if arrow_only else climbed_model(view, kind, direction, material, lining, anchor)
@@ -257,7 +257,7 @@ static func climb_lies_free(view: MapRoomView, catalogue: MapCatalogue, piece: S
 			return false
 	return true
 
-## The piece's transform in its way's frame: climb_seat() turned `quarter` quarter turns about the way's end, then moved as far as it
+## The piece's transform in its way's frame: climb_seat() turned `quarter` quarter turns about the way frame's origin, then moved as far as it
 ## takes for the whole model to be inside the room's own box.
 static func climb_place(piece: String, direction: String, anchor: Dictionary, broad: float, high: float, quarter: int) -> Transform3D:
 	var way: Dictionary = TypedRead.dict(NatureKit.entry_of(piece), "way")
@@ -278,7 +278,7 @@ static func climb_seat(way: Dictionary, size: Vector2, broad: float, high: float
 	return Transform3D(Basis.from_scale(Vector3(broad, high, broad)) * Basis(Vector3.UP, PI),
 		Vector3(0.0, 0.0, (size.y - TypedRead.num(way, "run", size.y) * broad) * 0.5))
 
-## Lays the way up along the piece's course, its foot where people arrive.
+## Lays the way up along the piece's course, its foot where people arrive, and keeps the floor under the piece where it lies clear.
 static func climb_over(view: MapRoomView, direction: String, anchor: Dictionary, piece: String, seat: Transform3D) -> void:
 	var key: String = "exit:" + direction
 	if not view.anchors.has(key):
@@ -294,6 +294,18 @@ static func climb_over(view: MapRoomView, direction: String, anchor: Dictionary,
 	var at: Vector3 = WayShape.point(anchor)
 	view.anchors[key] = TypedRead.dict(view.anchors, key).merged({"at": [at.x, -at.z, WayShape.foot_of(anchor)], "ground_route": route,
 		WayShape.FLOOR_RISE: 0.0, WayShape.MOUTH_AT: [foot.x, foot.z], WayShape.ARRIVE_AT: [foot.x, foot.z]}, true)
+	RoomSpots.keep_off(view.anchors, key, climb_floor(piece, into * seat), view._overlay.room_places(view.catalogue_of(), view.id) if view._overlay != null else {})
+	RoomExits.keep_clear_of_spaces(view, view.catalogue_of())
+
+## The floor (room x, z) under the piece's `ground` rect when the piece lies at `seat` in the room.
+static func climb_floor(piece: String, seat: Transform3D) -> Rect2:
+	var ground: Rect2 = WayShape.rect(TypedRead.arr(TypedRead.dict(NatureKit.entry_of(piece), "way"), "ground"))
+	var box := Rect2()
+	for k: int in range(4):
+		var corner: Vector2 = ground.position + ground.size * Vector2(k % 2, floorf(k * 0.5))
+		var at: Vector3 = seat * Vector3(corner.x, 0.0, corner.y)
+		box = Rect2(Vector2(at.x, at.z), Vector2.ZERO) if k == 0 else box.expand(Vector2(at.x, at.z))
+	return box
 
 static func chosen_model(view: MapRoomView, kind: String, direction: String, material: String, anchor: Dictionary) -> String:
 	var pieces: Array[String] = model_pieces(view, kind, material, hand_model(view, direction))

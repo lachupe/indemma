@@ -30,6 +30,7 @@ func run() -> void:
 	var loaded: BakedMapLoad.Loaded = open_baked_map(map_path)
 	if loaded.error.is_empty():
 		check_without_pieces(loaded.catalogue, loaded.overlay)
+		check_late_look(loaded.catalogue)
 		if PIECES.all(func(piece: String) -> bool: return ImportedPieces.has(piece)):
 			check_rooms(loaded.catalogue, loaded.overlay)
 	end_test(1 if failed else 0)
@@ -47,7 +48,7 @@ func check_without_pieces(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		var places: Dictionary = RoomAnchors.resolve(catalogue, overlay, id, view.vertical_exits)
 		for direction: String in view.vertical_exits:
 			check_eq(view.anchors["exit:" + direction], places["exit:" + direction], "without the pieces a way lies where it lay")
-			check(not RockSite.draws_way(catalogue, id, direction), "without the rock the old way is drawn")
+			check(not RockTop.draws_way(catalogue, id, direction), "without the rock the old way is drawn")
 		check_eq(view.find_children("StairModel", "MeshInstance3D", true, false).size() + view.find_children(RockTop.NODE, "MeshInstance3D", true, false).size(), 0,
 			"without the pieces nothing new is drawn")
 		check(not view.floor_undrawn or view.has_meta(CaveRoomField.META), "without the rock its top keeps its floor")
@@ -63,6 +64,7 @@ func check_rooms(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	for piece: Node in drawn:
 		check_skin(climbed, piece as MeshInstance3D)
 	check_mouth(climbed, "StairModel", "up")
+	check_floor_under(climbed)
 	check_open(climbed, "StairModel", RoomGroundFrame.ground_node(climbed).transform * WayShape.point(climbed.anchors["spot:player"]), "the standing place")
 	var skin: ShaderMaterial = (drawn[0] as MeshInstance3D).material_override as ShaderMaterial if not drawn.is_empty() else null
 	climbed.free()
@@ -73,7 +75,7 @@ func check_rooms(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check_eq(top.find_children(RockTop.NODE, "MeshInstance3D", true, false).size(), 0, "the room on the rock leaves its rock to the foot room")
 	var tors: Array[Node] = foot.find_children(RockTop.NODE, "MeshInstance3D", true, false)
 	check_eq(tors.size(), 1, "the foot room draws the rock")
-	check_eq(RockSite.draws_way(catalogue, FOOT_ROOM, "up"), tors.size() == 1, "the rock takes the place of the way up only where it is drawn")
+	check_eq(RockTop.draws_way(catalogue, FOOT_ROOM, "up"), tors.size() == 1, "the rock takes the place of the way up only where it is drawn")
 	if tors.size() == 1:
 		var tor := tors[0] as MeshInstance3D
 		var box: AABB = NatureMeshes.relative_transform(tor, foot) * tor.get_aabb()
@@ -101,6 +103,41 @@ func check_kept(foot: MapRoomView) -> void:
 		check(taken.all(func(box: Rect2) -> bool: return not box.has_point(spot)), "%s is not inside the rock (%s, %s)" % [key, spot, taken])
 	var kept: Array[Rect2] = KeptClear.of_ways(foot.vertical_exits, foot.anchors)
 	check(taken.all(func(box: Rect2) -> bool: return kept.has(box)), "the room's dressing keeps off the rock")
+
+## The floor under the drawn heap is kept clear where the heap lies, moved or turned, and no spot or slot is left under it.
+func check_floor_under(view: MapRoomView) -> void:
+	var ground: Transform3D = RoomGroundFrame.ground_node(view).transform.affine_inverse()
+	var floor_y: float = WayShape.foot_of(view.anchors["exit:up"])
+	var outside: int = 0
+	var low: int = 0
+	for found: Node in view.find_children("StairModel", "MeshInstance3D", true, false):
+		var piece := found as MeshInstance3D
+		for vertex: Vector3 in piece.mesh.get_faces():
+			var at: Vector3 = ground * (NatureMeshes.relative_transform(piece, view) * vertex)
+			if at.y > floor_y + 0.5:
+				continue
+			low += 1
+			if not view.kept_clear.any(func(box: Rect2) -> bool: return box.grow(0.6).has_point(Vector2(at.x, at.z))):
+				outside += 1
+	check(low > 0 and outside == 0, "the floor under the heap is kept clear (%d of %d low points outside %s)" % [outside, low, view.kept_clear])
+	var lane: Array[Rect2] = RoomSpots.route_kept(view.anchors["exit:up"])
+	for key: String in view.anchors:
+		if key.begins_with("spot:") or key.begins_with("slot:"):
+			var at: Array = (view.anchors[key] as Dictionary)["at"]
+			check(lane.is_empty() or not lane[-1].has_point(Vector2(float(at[0]), -float(at[1]))), "%s is not under the heap (%s)" % [key, at])
+
+## A piece asked after the looks' job was ordered has no look in it and stays waiting for the next.
+func check_late_look(catalogue: MapCatalogue) -> void:
+	var view := MapRoomView.new()
+	view.set_meta(ShellSkin.ASKED, [[null, "up", Vector3.ZERO], [null, "down", Vector3.ZERO]])
+	var made: Dictionary[String, Dictionary] = {"up": {}}
+	ShellSkin.take(view, catalogue, made)
+	var waiting: Array = view.get_meta(ShellSkin.ASKED, [])
+	check(waiting.size() == 1 and str(waiting[0][1]) == "down", "a look asked late stays asked (%s)" % [waiting])
+	made = {"down": {}}
+	ShellSkin.take(view, catalogue, made)
+	check(not view.has_meta(ShellSkin.ASKED), "and is gone once it was made")
+	view.free()
 
 func check_near_look() -> void:
 	check(ShellSkin.look_of(PackedColorArray(), PackedColorArray()).is_empty(), "with no wall near, a piece keeps the plain rock")

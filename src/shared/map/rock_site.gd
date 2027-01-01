@@ -3,7 +3,8 @@ extends RefCounted
 
 ## Where a rock one stands on stands: which room is on top of which, how the piece is sized and turned over the foot room, the floor it
 ## takes there and the course of the ways over it. The game and the bake's room dressing both ask here, through RoomAnchors.resolve().
-## src/runtime/rooms/rock_top.gd draws it.
+## Everything is decided by the committed rows, so the bake and the game read the same; src/runtime/rooms/rock_top.gd draws it and asks
+## whether the model is there.
 
 ## The word rules: `rock_top` is the pattern of an upper room's name.
 const TABLE: String = "res://data/props/way_grounds.json"
@@ -47,52 +48,28 @@ static func top_over(catalogue: MapCatalogue, id: String) -> String:
 static func way_of(named: String) -> Dictionary:
 	return TypedRead.dict(ImportedPieces.row(named), "way")
 
-## The registered rock piece whose model is installed, "" for none: then nothing of a rock is drawn or kept clear.
+## The rock piece registered in imported_pieces.json, "" for none: then nothing of a rock is kept clear or walked. The model's file is
+## not asked for here: the bake runs this and notes no model.
 static func piece() -> String:
 	var ways: Dictionary = ImportedPieces.column("way")
 	var names: Array = ways.keys()
 	names.sort()
 	for named: String in names:
 		var way: Dictionary = way_of(named)
-		if TypedRead.text(way, "kind") == PIECE and MATERIAL in TypedRead.arr(way, "materials") \
-				and ResourceLoader.exists(TypedRead.text(ImportedPieces.row(named), "path")):
+		if TypedRead.text(way, "kind") == PIECE and MATERIAL in TypedRead.arr(way, "materials"):
 			return named
 	return ""
 
-## Whether room `id` is the top of a rock that is drawn.
-static func stands_on_one(catalogue: MapCatalogue, id: String) -> bool:
-	return not foot_of(catalogue, id).is_empty() and not piece().is_empty()
-
-## Whether the rock takes the place of the way `direction` of room `id`.
-static func draws_way(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	var other: String = top_over(catalogue, id) if direction == "up" else foot_of(catalogue, id)
-	return not other.is_empty() and not piece().is_empty()
-
-## The quarter turns (west to north) that bring the piece's descent (its row's `descent`) to a side the top room's heights.json
-## `fact_words` leave open; 0, the model's own side, where the room has no such fact or that side is already open.
-static func turns(layout: MapLayout, top: String, named: String) -> int:
-	var own: int = HeightStory.VIEW_LETTERS.find(TypedRead.text(way_of(named), "descent"))
-	if own < 0 or layout.story == null:
-		return 0
-	var sheer: Dictionary = TypedRead.dict(layout.story.baked(top), "fact_words")
-	if not sheer.has(HeightStory.VIEW_LETTERS[own]):
-		return 0
-	for side: int in HeightStory.VIEW_LETTERS.size():
-		if not sheer.has(HeightStory.VIEW_LETTERS[side]):
-			return posmod(side - own, HeightStory.VIEW_LETTERS.size())
-	return 0
-
 ## The piece's place from the foot room's middle, in units: over the top room's middle, as large as that room, its top at that room's
-## floor, turned by turns().
+## floor. The model keeps its own turn, its descent on its west.
 static func placed(layout: MapLayout, foot: String, top: String, named: String) -> Transform3D:
 	var way: Dictionary = way_of(named)
 	var frame: StringName = layout.frame_of(foot)
 	var seat: Vector3 = RectIndex.room_transform(layout, top, frame).origin - RectIndex.room_transform(layout, foot, frame).origin
 	var drop: float = layout.ground.stand_height(top) - layout.ground.stand_height(foot)
 	var size: Vector2 = layout.rect_of(top).size * Grid.SIZE
-	var turned := Basis(Vector3.UP, -PI * 0.5 * turns(layout, top, named))
 	return Transform3D(Basis.from_scale(Vector3(size.x / TypedRead.num(way, "across", 1.0), drop / TypedRead.num(way, "top", 1.0),
-		size.y / TypedRead.num(way, "run", 1.0))) * turned, Vector3(seat.x, 0.0, seat.z))
+		size.y / TypedRead.num(way, "run", 1.0))), Vector3(seat.x, 0.0, seat.z))
 
 ## The floor of room `id` the rock in it takes (the row's `ground`), in the room's own units (x, z); empty where no rock stands.
 static func ground_kept(catalogue: MapCatalogue, id: String) -> Array[Rect2]:

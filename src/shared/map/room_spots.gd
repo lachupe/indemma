@@ -34,6 +34,25 @@ static func route_kept(anchor: Dictionary) -> Array[Rect2]:
 		boxes.append(Rect2(a, Vector2.ZERO).expand(b).grow(wide))
 	return boxes
 
+## Keeps the floor `box` (room x, z) under a piece drawn at the way `key` of resolved `places` clear: it joins that way's kept lane,
+## and every floor spot and slot inside it moves off, but one in `held`, set by hand.
+static func keep_off(places: Dictionary, key: String, box: Rect2, held: Dictionary) -> void:
+	var lane: Array = []
+	for kept: Rect2 in route_kept(TypedRead.dict(places, key)) + [box]:
+		lane.append([kept.position.x, kept.position.y, kept.size.x, kept.size.y])
+	places[key] = TypedRead.dict(places, key).merged({LANE_KEPT: lane}, true)
+	var taken: Array[Rect2] = [box]
+	for place: String in places:
+		if held.has(place) or not (place.begins_with("spot:") or place.begins_with("slot:")):
+			continue
+		var at: Array = TypedRead.arr(TypedRead.dict(places, place), "at")
+		if at.size() < 2:
+			continue
+		var stand := Vector2(float(at[0]), float(at[1]))
+		var off: Vector2 = clear_of_ways(stand, {}, taken)
+		if off != stand:
+			places[place] = TypedRead.dict(places, place).merged({"at": [off.x, off.y] + at.slice(2)}, true)
+
 static func ways_kept(places: Dictionary, vertical_exits: Array[String]) -> Array[Rect2]:
 	var kept: Array[Rect2] = []
 	for direction: String in vertical_exits:
