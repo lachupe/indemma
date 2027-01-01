@@ -1120,7 +1120,7 @@ class StoreyField:
         only round it. `tiles`: the field the tiles are built of, where `place` has a hidden way up or down shown (rooms.Place.found()): what a
         patch's edges ease out to."""
         place = R.seen_from(place, storey)
-        R.set_hidden_crossings(place)
+        R.set_untold_crossings(place)
         self.place, self.storey, self.seed, self.window, self.tiles = place, storey, seed, window, tiles
         self.members = place.on(storey)
         self._shapes, self._kept = {}, {}

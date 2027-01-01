@@ -755,8 +755,8 @@ def set_crossings(rooms, doc, index=None):
                 r.crossings.setdefault(step, (held_in(along, cx - hx, cx + hx), cy + step[1] * hy))
 
 
-def set_hidden_crossings(place):
-    """The `crossings` of the two ends of a hidden level way (Place.secrets) between two shell rooms beside each other that the way records
+def set_untold_crossings(place):
+    """The `crossings` of the two ends of a level way (Place.secrets) between two shell rooms beside each other that the way records
     told none of (set_crossings()): one point for both, the middle of the stretch they share, as a way that shows has (crossing_of())."""
     for room, step, _word, other in place.secrets:
         a, b = place.rooms[room], place.rooms.get(other)
