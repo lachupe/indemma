@@ -107,13 +107,23 @@ loaded but unused. Either way the rooms stay flat.
   laptop preset and Minimum a town of its own follows the window's cells as open land does (PERF.43).
 - **The far ring** (`far_rooms`, PERF.43): the drawn rooms within `DrawReach.far_cells()` of the body (7 / 12 / 15 cells
   from above, 6 / 10 / 15 through the eyes), on the storeys the window draws, made in `stream()` after a step
-  (`follow_far()`); on a frame or storey switch `refresh()` sets it for the new frame at once (`aim_far()`, a query),
-  so a frame shown again from the cache keeps its far lids and space models. Only `follow_far()` lets far lids and
-  far spaces go: the whole lid pass queues a lid no room wants (`roofs_dirty`) and `sync_spaces()` keeps the spaces
-  the far ring held. Past the window a room is not built: its building's lid (`WindowRoofs.follow_far()`, queued through
+  (`follow_far()`) by `FarWalk`, a walk over the map's cells from the body outward that stops after `FAR_SLICE_USEC`
+  (0.7 ms) and goes on later; the lids and then the spaces follow, in the same slice when time is left. While there is
+  something to walk, `far.rooms` waits for a turn at `PRIORITY_ROOFS` (`stream_far()`, and the early return of `stream()`),
+  so frames that are always full still serve it; a leftover smaller than its slice is used and does not cost it its place.
+  The sets in use change only when a walk is over (`take_far()`); a walk the body has stepped away from is finished first and the next begins after it, and
+  one that no longer fits (`fits()`: the map, the frame, the storey, the camera, the cells) is dropped. On a frame or
+  storey switch, on a reload and on a jump out of the walked ring (`FarWalk.outrun()`) `leave_far()` empties the sets, and
+  until the next walk is over (`far_unsure`) every lid and space model that stands stays, so a frame shown again from the
+  cache keeps its own. Meanwhile the sets fill as the walk goes, nearest first (`show_far()`), and the lids it has met are
+  queued after every slice (`WindowRoofs.want_lids()`). Only `follow_far()` lets far
+  lids and far spaces go: the whole lid pass queues a lid no room wants (`roofs_dirty`) and `sync_spaces()` keeps the
+  spaces the far ring held. Past the window a room is not built: its building's lid (`WindowRoofs.follow_far()`, queued through
   `roofs_dirty`, never built in the step), the model of the space it leads into (`LocalSpaces.follow_far()`, through
   `spaces_waiting`), the bake's sides (`SideDraw`, to `DrawReach.far_reach()`) and the forest band stand in for it, over
-  its flat tile of level 0. The lid and the model are the same nodes before and after its rooms are built; no camera
+  its flat tile of level 0. The walls come by whole tiles of 64 units, so they stand past the ring's cells; a building
+  has its lid wherever its walls are drawn (`walled_rooms`, asked of `SideDraw.walls_reach()`, the walls' own question,
+  with their margin for a tile that already stands; MAPEDIT.1620). The lid and the model are the same nodes before and after its rooms are built; no camera
   range ends them (FIX.552). Outside the window's square the far ring's meshes draw a coarser level by the preset's row
   `DrawReach.far_bias()` (`follow_window()`): it keeps the layers in a field of 32-unit cells by their plan when they
   enter the tree and, when the square moves, writes `lod_bias` only on the layers of the cells the old or the new square

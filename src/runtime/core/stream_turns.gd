@@ -48,7 +48,7 @@ func cancel(owner: StringName) -> void:
 func due() -> bool:
 	return _turn != &""
 
-func offer(owner: StringName, priority: int, left: int, least: int = 0) -> int:
+func offer(owner: StringName, priority: int, left: int, least: int = 0, whole: int = 0) -> int:
 	if _turn != &"" and owner != _turn:
 		if _protected and priority != FIRST_PRIORITY:
 			left = 0
@@ -57,7 +57,7 @@ func offer(owner: StringName, priority: int, left: int, least: int = 0) -> int:
 	elif _turn != &"":
 		left = maxi(left, least)
 	if priority >= 0:
-		if left > 0:
+		if left > 0 and (left >= whole or owner == _turn):
 			cancel(owner)
 		else:
 			if not _since.has(owner):

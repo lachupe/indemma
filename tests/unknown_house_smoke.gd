@@ -331,7 +331,8 @@ func no_label_of_the_unknown() -> void:
 
 func told_side(kit: String) -> Dictionary:
 	return {ShellFacts.KIND: "none", ShellFacts.CAVE: "", ShellFacts.KIT: kit, ShellFacts.OPENING: false, ShellFacts.MOUTH: false, ShellFacts.BUILDING: false,
-		ShellFacts.WIDE: false, ShellFacts.DOOR: false, ShellFacts.ENTRY: {"label": kit}, ShellFacts.FACES: 3, ShellFacts.AWAY: false}
+		ShellFacts.WIDE: false, ShellFacts.DOOR: false, ShellFacts.ENTRY: {"label": kit}, ShellFacts.FACES: 3, ShellFacts.AWAY: false,
+		ShellFacts.NOBODY: false}
 
 func sides_in_their_places() -> void:
 	for parted: Array in [[0], [2], [0, 1, 2, 3]]:
@@ -374,6 +375,11 @@ func roofed(window: MapWindow) -> MapRoof:
 	window.roofing.roof_changes += 1
 	return roof
 
+func look_round(window: MapWindow) -> void:
+	window.far_walk.begin(window, 4, window.walled_rooms)
+	window.far_walk.step()
+	window.take_far()
+
 func life_of_a_front() -> void:
 	var map := house_town(way_row("covered", "covered"))
 	var policy := DiscoveryPolicy.of(map)
@@ -383,7 +389,7 @@ func life_of_a_front() -> void:
 	var fronts := window.house_fronts as HungFronts
 	var heard := WayFixture.FakeDoors.new()
 	fronts.doors_heard = heard
-	window.look_far(4)
+	look_round(window)
 	check(window.far_rooms.has("lane") and window.far_houses.has("home") and window.near_houses.has("home") and not window.far_houses.has("yard"),
 		"the look round finds the known street and the unknown house")
 	var roof := roofed(window)
@@ -433,13 +439,13 @@ func life_of_a_front() -> void:
 	fronts.step()
 	check(fronts.fronts.is_empty(), "a room with a view has no front")
 	window.erase_view("home")
-	window.look_far(4)
+	look_round(window)
 	fronts.step()
 	check(fronts.fronts.is_empty() and window.far_rooms.has("home") and window.far_houses.is_empty(), "left behind, it is a known room like any other")
 	policy.configure(map, {}, true)
 	policy.visit("lane")
 	policy.learn("lane", "south")
-	window.look_far(4)
+	look_round(window)
 	fronts.step()
 	check(fronts.fronts.has("home"), "for another profile it hangs again")
 	window.roofing.roofs.clear()
@@ -452,7 +458,7 @@ func life_of_a_front() -> void:
 	fronts.clear()
 	check(fronts.fronts.is_empty(), "another frame starts without fronts")
 	policy.configure(map, {}, false)
-	window.look_far(4)
+	look_round(window)
 	fronts.step()
 	check(fronts.fronts.is_empty() and window.far_houses.is_empty(), "with Discovery off there is none")
 	window.free()
@@ -467,7 +473,7 @@ func model_that_never_comes() -> void:
 	var fronts := window.house_fronts as HungFronts
 	fronts.stand_in = ArrayMesh.new()
 	ModelMeshes.mark(fronts.stand_in, PackedStringArray(["res://tests/test_support.gd"]))
-	window.look_far(4)
+	look_round(window)
 	roofed(window)
 	fronts.step()
 	check_eq(fronts.filled, 2, "a leaf that stays a stand-in after its model was read is built again once and no more")
@@ -481,7 +487,7 @@ func still_while_walls_fade() -> void:
 	policy.visit("lane")
 	var window := window_over(map)
 	var fronts := window.house_fronts as HungFronts
-	window.look_far(4)
+	look_round(window)
 	roofed(window)
 	fronts.step()
 	check(fronts.fronts.has("home") and fronts.followed == 1, "the front hangs after one look over the houses")

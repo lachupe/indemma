@@ -263,19 +263,25 @@ func keys_wanted() -> Dictionary[String, bool]:
 	var wanted: Dictionary[String, bool] = keys_of(window.far_rooms)
 	wanted.merge(keys_of(window.views))
 	var layout: MapLayout = window.catalogue.layout
-	for id: String in window.far_houses:
+	var outside: Dictionary[String, bool] = window.far_houses.duplicate()
+	outside.merge(window.walled_rooms)
+	for id: String in outside:
 		var key: String = "" if layout.realised(id) else window.buildings.key_held(id)
 		if not key.is_empty():
 			wanted[key] = true
 	return wanted
 
-func follow_far() -> void:
-	var wanted: Dictionary[String, bool] = keys_wanted()
-	for key: String in wanted:
+func want_lids(keys: Dictionary[String, bool]) -> void:
+	for key: String in keys:
 		if not roofs.has(key):
 			roofs_dirty[key] = true
+
+func follow_far(far: Dictionary[String, bool]) -> void:
+	var near: Dictionary[String, bool] = keys_of(window.views)
+	want_lids(far)
+	want_lids(near)
 	for key: String in roofs:
-		if not wanted.has(key):
+		if not far.has(key) and not near.has(key):
 			roofs_dirty[key] = true
 
 func stands_in_detail(roof: MapRoof) -> bool:
@@ -394,8 +400,10 @@ func roof_stale(key: String) -> bool:
 	return (window.buildings.building(key).get("capped", []) as Array).has(true) or lid_cluster(key).is_empty()
 
 func resident(key: String) -> bool:
+	if window.far_unsure and roofs.has(key):
+		return true
 	for room: Variant in window.buildings.building(key).get("rooms", []):
-		if window.views.has(str(room)) or window.far_rooms.has(str(room)) or window.far_houses.has(str(room)):
+		if window.views.has(str(room)) or window.far_rooms.has(str(room)) or window.far_houses.has(str(room)) or window.walled_rooms.has(str(room)):
 			return true
 	return false
 

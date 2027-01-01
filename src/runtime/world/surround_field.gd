@@ -204,6 +204,7 @@ func _init(holes: Array[Dictionary], look: Dictionary, noise_seed: int) -> void:
 			shell_wide = int(plane["wide"])
 			shell_deep = int(plane["deep"])
 			has_shell_plane = true
+			close_cells(TypedRead.arr(shell, "closed"))
 	sea_y = float(look.get("sea_y", NAN))
 	has_sea = has_sea and not is_nan(sea_y)
 	for wedge: Dictionary in look.get("wedges", []):
@@ -390,6 +391,15 @@ func in_void(at: Vector3) -> bool:
 		if at.x >= rect.position.x and at.x <= rect.end.x and at.z >= rect.position.y and at.z <= rect.end.y:
 			return true
 	return false
+
+func close_cells(cells: Array) -> void:
+	shell_points = shell_points.duplicate()
+	for cell: Rect2 in cells:
+		var first := Vector2i(((cell.position - Vector2(shell_x, shell_z)) / shell_step).floor()).max(Vector2i.ZERO)
+		var last := Vector2i(((cell.end - Vector2(shell_x, shell_z)) / shell_step).floor()).min(Vector2i(shell_wide, shell_deep) - Vector2i.ONE)
+		for j: int in range(first.y, last.y + 1):
+			for i: int in range(first.x, last.x + 1):
+				shell_points[j * shell_wide + i] = 1
 
 ## Whether the cave shell's rock owns window point `at` (FrameLandFile.shell_plane()): its plane says so, and in a frame the shell draws
 ## every point past the plane is the shell's too (the bake's plane holds the whole surround where kept rooms share the frame). False
