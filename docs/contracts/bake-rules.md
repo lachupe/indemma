@@ -266,7 +266,7 @@ the partner on the room's own face; between two roofed rooms each face shows its
 the wall's own module in each bay with the owner's face and index, a blind or bare face closing both, and treats a kit and its inside partner as one wall only as that pair's own pieces.
 Between a room the cave shell draws and a built room of the same frame no kit of hewn stone stands on the cave's face (fact side.rock_side): step `7` names that face in the edge table, the cave's rock draws it and closes round the way's arch,
 and the built room keeps its own wall, gate and corner posts. At a door the built gate stands only where its kit's own leaf fits it.
-So does a cave room whose words tell of worked walls. Only in a frame that `hewn_kept` of `data/cave_shell_pilot.json` names does such a room keep the hewn stone it shows: its words make the walls smooth, or, where they do not call them rough, dwarves built the room and its words state what the walls are of or put ornament on them.
+The cave's rock also draws the face of a cave room whose words tell of worked walls; only in a frame that `hewn_kept` of `data/cave_shell_pilot.json` names does such a room keep its hewn stone. Words tell of worked walls where they make the walls smooth, or where, not calling them rough, dwarves built the room and its words state what the walls are of or put ornament on them.
 *Held by* `tests/test_wall_inside_partner.py`, `tests/test_edges_kits.py`, `tests/test_side_kits.py`, `tests/test_one_wall_a_side.py`,
 `tests/test_wall_kits.py`, `tests/test_rock_sides.py`.
 *From* 0174, FIX.2246, FEAT.932.

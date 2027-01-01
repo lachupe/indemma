@@ -59,14 +59,14 @@ def blind_ways(place):
             yield place.rooms[room], step, other
 
 
-def shut_by_a_footprint(f, room, step):
+def shut_by_a_footprint(f, room, step, end):
     (sx, sy), (dx, dy) = R.side_point(room, step), step
-    x, y = np.array([sx + dx * field.STUB_PAST]), np.array([sy + dy * field.STUB_PAST])
+    x, y = np.array([sx + dx * end]), np.array([sy + dy * end])
     return bool(f.shut(x, y)[0] < 0.0)
 
 
-def rock_over_floor(f, side, step, floor):
-    x, y = np.array([side[0] + step[0] * field.STUB_PAST]), np.array([side[1] + step[1] * field.STUB_PAST])
+def rock_over_floor(f, side, step, floor, end):
+    x, y = np.array([side[0] + step[0] * end]), np.array([side[1] + step[1] * end])
     ground, ceiling = mesh.heights(f, x, y)
     return float(mesh.rock_top(f, x, y, f(x, y), mesh.SEED, ground, ceiling)[0][0]) - floor
 
@@ -93,15 +93,15 @@ class Shipped(unittest.TestCase):
                 if f.beside_shell(room, other, step):
                     continue
                 ways += 1
-                parts = wall_parts(f)
-                if shut_by_a_footprint(f, room, step):
+                parts, end = wall_parts(f), f.past(room, other, step)
+                if shut_by_a_footprint(f, room, step, end):
                     shut += 1
                 else:
-                    far = field.STUB_PAST + mesh.CAP_WANDER
+                    far = end + mesh.CAP_WANDER
                     hits = {h: first_hit(parts, (sx - dx * 1.5, room.floor + h, -(sy - dy * 1.5)), (sx + dx * far, room.floor + h, -(sy + dy * far)))
                             for h in (1.1, 1.8)}
-                    hollow_past = mesh.hollow_beyond(f, (sx, sy), step)
-                    stands = rock_over_floor(f, (sx, sy), step, room.floor)
+                    hollow_past = mesh.hollow_beyond(f, (sx, sy), step, end)
+                    stands = rock_over_floor(f, (sx, sy), step, room.floor, end)
                     if any(hit not in ("end", "end_high", None) or (hit is None and not hollow_past and h < stands) for h, hit in hits.items()):
                         lit.append((room.id, step, other))
                     elif hollow_past:
