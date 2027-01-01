@@ -2658,7 +2658,6 @@
     "res://assets/props/meshy-ways/Way_Scree_Slope.glb": ["block",[-1.2,0.0,-2.5],[2.4,3.5,5.0],"d874ef65eebbed41"],
     "res://assets/props/meshy-ways/Way_Stone_Arch_Plain.glb": ["arch",[-2.2,0.0,-0.7],[4.4,4.4,1.4],"538e13441bff1628"],
     "res://assets/props/own-rock/Rock_Tor_Flat_Top.glb": ["rock",[-3.2821,-7.2367,-6.6096],[9.371,11.9192,9.6076],"9cdfa68826350300"],
-    "res://assets/props/own-rock/Way_Rock_Face_Holds.glb": ["rock",[-3.7699,-0.3273,-2.768],[7.5445,4.9273,3.0312],"69ccc4fc14843c5e"],
     "res://assets/props/own-rock/Way_Rock_Shaft.glb": ["rock",[-1.0499,-0.0108,-0.6275],[2.0999,4.6103,1.0635],"f8af4c604a481418"],
     "res://assets/props/own-rock/Way_Rubble_Climb.glb": ["rock",[-4.316,-0.4,-4.3],[8.631,5.3016,8.3803],"1ab71cbfe475008b"],
     "res://assets/props/quaternius-items/Backpack.fbx": ["block",[-0.5336,-0.4753,-0.4019],[1.0672,0.9506,0.8037],"287b42010886e298"],

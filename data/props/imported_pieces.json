@@ -5669,26 +5669,6 @@
 				"back": [[0.0, -4.0], [-2.0, -4.0], [2.0, -4.0]]
 			}
 		},
-		"way_rock_face_holds": {
-			"path": "res://assets/props/own-rock/Way_Rock_Face_Holds.glb",
-			"width": 7.544,
-			"depth": 3.031,
-			"height": 4.6,
-			"kit": "own-rock",
-			"item": 2,
-			"what": "a cave wall coming forward with ledges, a crack and holds; its flanks run into the wall beside it; wears the room's own rock",
-			"way": {
-				"kind": "climb_rock", "sunk": 0.33,
-				"materials": [
-					"rock"
-				],
-				"run": 1.3,
-				"across": 2.2,
-				"course": [[0.0, 4.6, -0.5], [0.0, 0.0, 0.8]],
-				"ground": [-3.6, -2.3, 7.2, 2.8],
-				"back": [[-3.7, -1.9], [3.7, -1.9]]
-			}
-		},
 		"rock_tor_flat_top": {
 			"path": "res://assets/props/own-rock/Rock_Tor_Flat_Top.glb",
 			"width": 9.371,

@@ -1,7 +1,7 @@
 class_name WayGround
 extends RefCounted
 
-## What a room's words say lies under a climb: loose rubble or a face of rock.
+## What a room's words say lies under a climb: loose rubble.
 
 ## The word rules of what lies under a climb.
 const TABLE: String = RockSite.TABLE

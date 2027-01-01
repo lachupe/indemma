@@ -44,9 +44,9 @@ class WayGroundWords(unittest.TestCase):
         for said in ("a pile of rubble rises up", "one can clamber over the fallen rocks", "a heap of large boulders leads up"):
             self.assertEqual(named(said), "rubble", said)
 
-    def test_climbing_on_rock_is_a_face_with_holds(self):
+    def test_climbing_on_bare_rock_keeps_its_rope(self):
         for said in ("handholds lead up the rock face", "you could climb the rocks", "the jagged edges make great footholds"):
-            self.assertEqual(named(said), "rock", said)
+            self.assertEqual(named(said), "", said)
 
     def test_a_room_name_puts_a_room_on_a_rock_and_tree_tops_stay_out(self):
         pattern = table("data/props/way_grounds.json")["rock_top"]

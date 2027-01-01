@@ -17,9 +17,6 @@ SCREEN_GAMMA = 2.2
 STONE_ROUND = 0.55
 LIES_ALONG = 0.4
 FACES_FAN = 1.0
-TAPER = 0.17
-TAPER_FROM = 1.6
-FACE_BACK = 2.735
 BACK_FROM = 1.0
 BACK_DEEP = 3.3
 HEAP_BACK = 4.3
@@ -217,7 +214,7 @@ def cells(seed, p, size):
     return held, second - first
 
 
-def rock_wall(name, half, lean, flanks, budget, height=4.6):
+def rock_shaft(half=1.05, lean=0.08, height=4.6):
     draw = random.Random(8)
     grid = lattice(4)
     levels = [-1.6]
@@ -238,34 +235,20 @@ def rock_wall(name, half, lean, flanks, budget, height=4.6):
         chip, edge = cells(5, warped * 1.0 + 9, (0.42, 1.0, 0.5))
         out = 0.02 + lean * np.maximum(z, -0.2) + saw + 0.34 * (slab - 0.5) + 0.07 * (chip - 0.5)
         out += 0.1 * np.exp(-(rim / 0.07) ** 2) + 0.03 * np.exp(-(edge / 0.08) ** 2)
-        side = np.maximum(0, np.abs(x + 0.25 * noise(grid, flat + 21, 1.3)) - 0.7)
-        if not flanks:
-            return out - 0.25
-        taper = TAPER * np.clip(z - TAPER_FROM, 0, None) ** 2 * np.clip((side - 0.1) / 1.6, 0, 1)
-        return out * (0.12 + 0.88 * np.exp(-0.4 * side ** 1.5)) + 0.42 * side + 0.11 * side ** 2 + taper
+        return out - 0.25
 
     def field(p):
         body = (front(p) - p[:, 1]) * 0.75
         middle = 0.1 + 0.22 * np.sin(p[:, 2] * 1.15) + 0.07 * np.sin(p[:, 2] * 3.9)
         crack = np.abs(p[:, 0] - middle) - 0.06 - 0.06 * noise(grid, p, 0.7)
-        depth = p[:, 1] - ((0.5 if flanks else 0.05) + lean * np.maximum(0, p[:, 2]))
+        depth = p[:, 1] - (0.05 + lean * np.maximum(0, p[:, 2]))
         body = np.maximum(body, -np.maximum(crack, depth))
         body = body + rough(grid, p, ((0.5, 0.045), (0.2, 0.025)))
-        if not flanks:
-            body = np.maximum(body, np.maximum(np.abs(p[:, 0]) - half, -p[:, 2]))
+        body = np.maximum(body, np.maximum(np.abs(p[:, 0]) - half, -p[:, 2]))
         return np.maximum(body, p[:, 2] - height)
 
-    back, root = (FACE_BACK, -0.28) if flanks else (0.6, 0.01)
-    return fractured(name, field, (-half - 0.06, -0.9, -0.35), (half + 0.06, back + 0.2, height + 0.15), 0.065, budget,
-                     lambda c: c.y > back or c.z < root or (flanks and abs(c.x) > half - 0.06), 0.045)
-
-
-def rock_face():
-    return rock_wall("Way_Rock_Face_Holds", 3.8, 0.26, True, 2860)
-
-
-def rock_shaft():
-    return rock_wall("Way_Rock_Shaft", 1.05, 0.08, False, 1300)
+    return fractured("Way_Rock_Shaft", field, (-half - 0.06, -0.9, -0.35), (half + 0.06, 0.8, height + 0.15), 0.065, 1300,
+                     lambda c: c.y > 0.6 or c.z < 0.01, 0.045)
 
 
 def tor(top=4.6, root=7.2):
@@ -503,9 +486,9 @@ def rubble_heap(height=4.3):
     laid, kept = 0, []
     while laid < 26:
         x, y = draw.uniform(-3.6, 3.6), draw.uniform(1.4, 4.0)
-        if heap_top(np.array([x]), np.array([y]), height, BACK_DEEP)[0] < 0.0 or any(math.hypot(x - a, y - b) < 0.5 for a, b in kept):
-            if draw.random() > 0.02:
-                continue
+        if (heap_top(np.array([x]), np.array([y]), height, BACK_DEEP)[0] < 0.0
+                or any(math.hypot(x - a, y - b) < 0.5 for a, b in kept)) and draw.random() > 0.02:
+            continue
         kept.append((x, y))
         lie(draw.choice(middling), x, y, 0.65 + 0.6 * draw.random() ** 1.5, 0.36)
         laid += 1
@@ -555,7 +538,7 @@ def export(obj, out):
 
 def main():
     given = sys.argv[sys.argv.index("--") + 1:]
-    for build in (rubble_heap, rock_face, rock_shaft, tor):
+    for build in (rubble_heap, rock_shaft, tor):
         if len(given) > 1 and build.__name__ not in given[1:]:
             continue
         bpy.ops.wm.read_factory_settings(use_empty=True)

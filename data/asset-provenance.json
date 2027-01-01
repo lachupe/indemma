@@ -8618,7 +8618,7 @@
 		},
 		{
 			"id": "own-rock-2026-12-31",
-			"name": "Indemma's own rock pieces: a heap of fallen rock, a cave wall with ledges and a flat-topped tor",
+			"name": "Indemma's own rock pieces: a heap of fallen rock, a shaft wall with ledges and a flat-topped tor",
 			"author": "made with Blender by tools/blender/rock_ways.py; the heap's stones are cut from installed Meshy rock models",
 			"url": "https://www.meshy.ai",
 			"license": "Meshy terms, as the source models: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
@@ -8633,11 +8633,6 @@
 					"path": "assets/props/own-rock/Rock_Tor_Flat_Top.glb",
 					"bytes": 503612,
 					"sha256": "9cdfa68826350300f7783e35614a8b47021591bb615d12e8d69d309ac6d123ac"
-				},
-				{
-					"path": "assets/props/own-rock/Way_Rock_Face_Holds.glb",
-					"bytes": 185660,
-					"sha256": "69ccc4fc14843c5e1fb83c2d35bd85c3dce435b95963abf091ca582012c9b7c1"
 				},
 				{
 					"path": "assets/props/own-rock/Way_Rock_Shaft.glb",
