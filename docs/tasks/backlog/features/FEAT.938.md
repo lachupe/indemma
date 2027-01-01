@@ -61,3 +61,7 @@ The user, 2027-01-01, after saying yes to large uneven faces in natural caves (F
 ## Note 2027-01-01
 
 1 Jan 2027, the user on real modelled rock pieces from free cliff scans, one cave room and one mountain first: 'Download. I thought we already did multiple times?' Trial starts with Poly Haven cliff scans (CC0), kept in keep/downloads/cc0-cliff-scans-2027-01-01.
+
+## Note 2027-01-01
+
+1 Jan 2027, in-game trial of scanned cliff rock bent onto the cave shell (no bake, nothing in the game changed). Pictures: storage topics/uneven-poc/caves4/caves-in-game.jpg (today left, trial right) and peaks/mountains-today-and-real-rock.jpg. Caves: walls and ceiling have real broken rock; 1.38M triangles in the cavern, 0.30M in the small cave; open: bare patches and smeared pieces on the small cave's ceiling, old shell shards showing through, floor still smooth and darker than the walls, blocky scan reads as masonry near doors. Mountains: 8.5-8.9M triangles each, patchy, brown on grey, snow lost. Frame cost not measured. Shown to the user, verdict open.
