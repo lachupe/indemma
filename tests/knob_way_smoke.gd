@@ -10,6 +10,7 @@ const FOOT_ABOVE: float = 0.1
 const FOOT_SUNK: float = 0.25
 const CLEAR_EDGE: float = 0.15
 const PROUD_MOST: float = 0.15
+const SIDE_SLACK: float = 0.05
 
 var map: MapCatalogue
 var overlay: MapOverlay
@@ -28,6 +29,7 @@ func run() -> void:
 	var not_built: Array[String] = []
 	var proud: Array[String] = []
 	var shallow: Array[String] = []
+	var at_side: Array[String] = []
 	var tally: Dictionary = {"faces": 0, "hidden": 0, "own_front": 0}
 	var rows := WayRecords.sides(map)
 	for key: String in rows:
@@ -96,7 +98,7 @@ func run() -> void:
 						var blocked := uncleared(icon, hung, view)
 						if not blocked.is_empty():
 							not_clear.append("%s: %s" % [named, blocked])
-						stands_out(icon, hung, named, proud, shallow)
+						stands_out(icon, hung, view, named, proud, shallow, at_side)
 				view.free()
 				space.free()
 	policy.configure(map, {}, false)
@@ -109,6 +111,7 @@ func run() -> void:
 	check(not_filled.is_empty(), "found and shut, the leaf stands in the drawn mouth and fills it: %d do not, e.g. %s" % [not_filled.size(), not_filled.slice(0, 8)])
 	check(not_clear.is_empty(), "open, the leaf stands clear of the opening and stops nobody: %d do not, e.g. %s" % [not_clear.size(), not_clear.slice(0, 8)])
 	print("knob_way_smoke: open leaves out in front of the mouth %d, in a mouth too shallow to hold them %d: %s" % [proud.size(), shallow.size(), shallow])
+	print("knob_way_smoke: open leaves held at the room's side, their mouth standing past it %d: %s" % [at_side.size(), at_side])
 	check(proud.is_empty(), "open, the leaf stands at the jambs and not out in front of the rock: %d do not, e.g. %s" % [proud.size(), proud.slice(0, 8)])
 	end_test(0)
 
@@ -168,7 +171,8 @@ func uncleared(icon: PortalIcon, hung: WayObject, view: MapRoomView) -> String:
 		return "it still hangs there"
 	return ""
 
-func stands_out(icon: PortalIcon, hung: WayObject, named: String, proud: Array[String], shallow: Array[String]) -> void:
+func stands_out(icon: PortalIcon, hung: WayObject, view: MapRoomView, named: String, proud: Array[String], shallow: Array[String],
+		at_side: Array[String]) -> void:
 	var backing: float = TypedRead.num_of(icon.get_meta(CaveMouth.KNOB_BACKING, INF), INF)
 	var room_deep: float = backing - CaveMouth.KNOB_BACKING_GAP - MouthFrame.FRAME_FRONT
 	for leaf: MeshInstance3D in WayObject.hung_leaves(hung):
@@ -180,7 +184,10 @@ func stands_out(icon: PortalIcon, hung: WayObject, named: String, proud: Array[S
 		var out: float = MouthFrame.FRAME_FRONT - box.position.z
 		if out <= PROUD_MOST:
 			continue
-		if minf(box.size.z, CaveMouth.KNOB_PROUD_MOST) > room_deep:
+		var middle: Vector3 = WayLid.leaf_bounds(leaf, view.global_transform.affine_inverse() * stands).get_center().abs()
+		if maxf(middle.x, middle.z) >= OverlaySchema.ROOM_HALF - SIDE_SLACK:
+			at_side.append("%s %.2f" % [named, out])
+		elif minf(box.size.z, CaveMouth.KNOB_PROUD_MOST) > room_deep:
 			shallow.append("%s %.2f of %.2f" % [named, out, box.size.z])
 		else:
 			proud.append("%s %.2f" % [named, out])

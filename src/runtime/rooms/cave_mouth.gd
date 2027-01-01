@@ -303,8 +303,22 @@ static func knob_seat_leaves(node: Node3D, icon: PortalIcon, mouth: Vector2, vie
 	for leaf: MeshInstance3D in leaves:
 		var door: Door = Door.of(leaf)
 		if door.laid == null:
-			door.aside = knob_aside(WayLid.leaf_bounds(leaf, door.transform_at(door.open_angle)), mouth.x * 0.5, behind, backing)
+			var open: AABB = WayLid.leaf_bounds(leaf, door.transform_at(door.open_angle))
+			door.aside = knob_aside(open, mouth.x * 0.5, behind, backing)
+			if view != null:
+				door.aside = held_in_room(door.aside, open.get_center(), view.global_transform.affine_inverse() * node.global_transform)
 		leaf.transform = door.transform_at(door.angle)
+
+static func held_in_room(aside: Vector3, middle: Vector3, to_room: Transform3D) -> Vector3:
+	var there: Vector3 = to_room * (middle + aside)
+	var inward: Vector3 = to_room.basis.z
+	var across_x: bool = absf(inward.x) > absf(inward.z)
+	var at: float = there.x if across_x else there.z
+	var rate: float = inward.x if across_x else inward.z
+	var past: float = at * signf(rate) - OverlaySchema.ROOM_HALF
+	if aside.z > 0.0 and past > 0.0:
+		aside.z = maxf(aside.z - past / absf(rate), 0.0)
+	return aside
 
 static func lay_growth(node: Node3D, leaves: Array[MeshInstance3D], half: float, behind: float, view: Node3D) -> void:
 	var ground: Callable = Placement.view_ground(view)
