@@ -21,7 +21,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 from bake.shared import call_cache, code_ran, fault
-from bake.cave_shell import blocks, formations, isles, laid_floors, mesh, openings, packing, pits, ways, rooms as room_data, secrets, shaft_edge, surface, tone, worked_slabs, worked_walls, worn_mesh, zones
+from bake.cave_shell import blocks, carved, formations, isles, laid_floors, mesh, openings, packing, pits, ways, rooms as room_data, secrets, shaft_edge, surface, tone, worked_slabs, worked_walls, worn_mesh, zones
 from bake.tiles import pack
 from bake.cave_shell.field import StoreyField
 from bake.cave_shell.frame_rule import shell_takes
@@ -95,7 +95,7 @@ def storey_parts(f, place, storey):
 def built_parts(f, place, storey):
     """The mesh parts of one storey whose ways up are seated: the shell's, a void's column left open down, its ways up and down opened
     (ways.opened()), tool-cut walls broken into faces (blocks.cut()), natural rock carved (worn_mesh.carve())."""
-    return worn_mesh.carve(f, blocks.cut(f, ways.opened(mesh.open_voids(mesh.build(f), f), place, storey)))
+    return carved.carve(f, blocks.cut(f, ways.opened(mesh.open_voids(mesh.build(f), f), place, storey)))
 
 
 PLAN_ROOMS = 25
@@ -218,7 +218,7 @@ def tiles_task(place_bytes, spots, storey, cuts, aprons):
     parts = laid_floors.lay(f, parts)
     out["laid"] = sorted(name for name in parts if name in packing.LAID)
     for (tx, tz), batches in sorted(packing.tiles_of(parts).items()):
-        raw = packing.pack_tile(batches, lambda v: surface.at(f, v), lambda v, floor: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
+        raw = packing.pack_tile(batches, lambda v: surface.at(f, v) * (f.carved_shade.at(v)[:, None] if hasattr(f, 'carved_shade') else 1.0), lambda v, floor: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out["tiles"].append(("%d,%d" % (tx, tz), pack.compress(raw), len(raw)))
     return out
 

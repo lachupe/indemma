@@ -30,6 +30,9 @@ SPOT = 1.0                 # units from one spot the hollow and its rock are mea
 SIDE_OVER = 0.14           # share of a slab's size over which its side falls
 BAY_ROOM = 2.6             # units a wall may move either way from which its bays are whole
 CALM_OVER = 2.5
+TOLD_OFF = 3.0             # units into a room that keeps its form from the side to one that is carved
+VAST_OFF = 3.5             # units off a room that keeps its form from which a vast place's own hollow is carved
+VAST_SEEN = 30.0           # units past the rooms as far as which it is
 DRESSED = 1.5              # units further round a face dressed flat for what is painted or cut on it that the rock stays plain
 PATCH_IN = (3.5, 5.0)      # units in from a hidden way's patch's edges, but its far ends, where its own rock begins to take over from the tiles', and has: farther
                            # than any wall goes, so that none the two share ends elsewhere
@@ -172,22 +175,55 @@ def openings_of(f):
 
 
 def shares_at(f, x, y):
-    """How much of the form is kept at plan points: the nearest rooms' share(), none by an opening, a way's end, a shaft, a pit, the face of
-    the rock round a bridge or one dressed for wall art."""
-    from bake.cave_shell import mesh, ways
+    """How much of the form is kept at plan points: the nearest rooms' share(), none by what calm_at() keeps plain."""
+    return as_tiles(f, x, y, lambda g: room_share(g, x, y)) * calm_at(f, x, y)
 
-    def read(g):
-        told = shares(g)
-        if not told.any():
-            return np.zeros(len(x))
-        return blocks.depth_at(g, x, y, told) * blocks.calm(g, x, y, CALM_OVER)
+
+def room_share(f, x, y):
+    told = shares(f)
+    if not told.any():
+        return np.zeros(len(x))
+    return np.maximum(blocks.depth_at(f, x, y, told), vast_share(f, x, y, told))
+
+
+def told_at(f, x, y):
+    """Where at plan points room_share() is that of a room the point plainly lies in, off the sides to rooms whose rock is carved otherwise."""
+    told = shares(f)
+    if not (told > 0.0).any() or not (told == 0.0).any():
+        return np.ones(len(x), bool)
+
+    def read(px, py):
+        apart = f.apart(px, py)
+        off = apart[told == 0.0].min(axis=0) - apart[told > 0.0].min(axis=0)
+        return ((off >= blocks.OWN_OVER) | (off <= -TOLD_OFF)).astype(float)
+    return (mesh.fields.in_blocks(read, x, y) > 0.5) | (vast_share(f, x, y, told) > 0.0)
+
+
+def calm_at(f, x, y):
+    """How much of the form is kept at plan points by an opening, a way's end, a shaft, a pit, the face of the rock round a bridge or one
+    dressed for wall art: none there."""
+    from bake.cave_shell import mesh, ways
     near = ways.openings_field(x, y, f.kept("worn_openings", lambda: openings_of(f)))
     faces = f.kept("worn_decks", lambda: mesh.deck_lines(f))
     if faces:
         near = np.minimum(near, f.near_lines(x, y, faces))
     if f.prepared:
         near = np.minimum(near, f.near_lines(x, y, f.prepared) - DRESSED)
-    return as_tiles(f, x, y, read) * np.clip((near - blocks.OPENING_NEAR) / CALM_OVER, 0.0, 1.0)
+    return as_tiles(f, x, y, lambda g: blocks.calm(g, x, y, CALM_OVER)) * np.clip((near - blocks.OPENING_NEAR) / CALM_OVER, 0.0, 1.0)
+
+
+def vast_share(f, x, y, told):
+    """shares_at() of the hollow a vast place runs on into past its rooms: that of its own rooms, off every other, as far as lamps reach."""
+    reaching = np.array([bool(r.reach) for r in f.members])
+    if not (told[reaching] > 0.0).any():
+        return np.zeros(len(x))
+    others = told == 0.0
+
+    def read(px, py):
+        apart = f.apart(px, py)
+        off = apart[others].min(axis=0) if others.any() else np.full(len(px), np.inf)
+        return np.clip((off - VAST_OFF) / CALM_OVER, 0.0, 1.0) * np.clip((VAST_SEEN - apart.min(axis=0)) / (0.3 * VAST_SEEN), 0.0, 1.0)
+    return told[reaching].max() * mesh.fields.in_blocks(read, x, y)
 
 
 def spots(x, y, read):
