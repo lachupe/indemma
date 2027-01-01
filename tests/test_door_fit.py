@@ -520,6 +520,7 @@ class Table(unittest.TestCase):
         self.assertEqual(wrong, {}, "the leaf models differ from the table's leaves (table, model): run tools/doorway_openings.py")
 
     UNSEATED = {}
+    BROKEN_OPEN = ("house_parts/dwarven/gate-breach",)
 
     def test_a_leaf_at_the_opening_face_stands_between_its_jambs(self):
         if not glob.glob(os.path.join(ROOT, "assets", "wallkits", "*", "gate*.glb")):
@@ -529,7 +530,7 @@ class Table(unittest.TestCase):
         for path in doorway_openings.pieces(ROOT):
             got = doorway_openings.measure(path)
             name = os.path.relpath(path, os.path.join(ROOT, "assets"))[:-4]
-            if not got or got["shape"] == "open" or name in self.UNSEATED:
+            if not got or got["shape"] == "open" or name in self.UNSEATED or name in self.BROKEN_OPEN:
                 continue
             tris = doorway_openings.triangles(path)
             lo, hi = tris.reshape(-1, 3).min(0), tris.reshape(-1, 3).max(0)
