@@ -10,13 +10,13 @@ verification: {"scenario": "728 builds in steps under 15 ms"}
 topic_plan: "self"
 fast_check: "the room build timing of FIX.2147"
 deep_check: "the same timing over all rooms with props and no floor record"
-review: {"reviewer": "second fresh reviewer, 1 January", "model": "Claude Opus", "day": "2027-01-01", "sha": "771c82f416b6", "verdict": "land", "check": ["room_ladder_smoke", "kit_warmer_smoke", "portal_draft_smoke", "barrier_preload_smoke", "kit_load_smoke", "lane_bend_smoke"], "measured": "room 776 408 to 0.3 ms; town houses 18-52 to 4-15 ms; Legend houses 32-198 to 3-18 ms, outliers 27 and 35 (headless)", "remaining": "tails of 18854, 2746, 9548, 102574; outside houses 30 to 59 ms; houses renewed by a find; R1 quit order of drafts; room_with_way_out one piece per turn; a play check with a window", "source": "<storage>/topics/room-pieces-0101/REVIEW-2.md", "held_by": ["second fresh reviewer, 1 January"], "answers": "The same reviewer's second look: G1 to G4 repaired, G7 needs no change", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
-implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
 stage: "handed-over"
 branch: "perf/300-houses-ahead-0101@771c82f416"
 worktree: "mume3d-far-inputs"
 stage_note: "Both parts on one branch; no bake; the ticket stays open"
 assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/300-houses-ahead-0101@771c82f416", "started": "2027-01-01T12:16:14Z"}
+implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
+review: {"reviewer": "third fresh reviewer, 1 January", "model": "Claude Opus", "day": "2027-01-01", "sha": "40f39dec55", "verdict": "land", "check": ["drawn_height_smoke", "portal_draft_smoke", "room_ladder_smoke"], "measured": "last piece, headless: 18854 15.5-26.7 to 4.2-5.5 ms, 9548 17.6-18.6 to 2.7-5.5, 102574 16.1-23.8 to 3.1-6.0, 3909 16.4-23.2 to 5.5-10.7, 2746 14.5-22.1 to 7.5-7.7 once 16.2; quiet houses 20-33 to 1.2-3.8", "remaining": "H1 drape job at an unplanned quit, H2 test's own readbacks; houses renewed by a find 18-38 ms in place; first loads; a play check with a window", "source": "<storage>/topics/room-pieces-0101/REVIEW-3.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
 ---
 
 # PERF.300 — Room 728 takes about 70 ms to build in one go and has no baked floor row
@@ -108,4 +108,17 @@ Branch perf/300-room-pieces-0101: kit table asked once per mesh, trunk heights i
 - source: <storage>/topics/room-pieces-0101/REVIEW-2.md
 - held_by: second fresh reviewer, 1 January
 - answers: The same reviewer's second look: G1 to G4 repaired, G7 needs no change
+- recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
+
+## Independent review 2027-01-01 · 40f39dec55 · third fresh reviewer, 1 January
+
+- reviewer: third fresh reviewer, 1 January
+- model: Claude Opus
+- day: 2027-01-01
+- sha: 40f39dec55
+- verdict: land
+- check: drawn_height_smoke, portal_draft_smoke, room_ladder_smoke
+- measured: last piece, headless: 18854 15.5-26.7 to 4.2-5.5 ms, 9548 17.6-18.6 to 2.7-5.5, 102574 16.1-23.8 to 3.1-6.0, 3909 16.4-23.2 to 5.5-10.7, 2746 14.5-22.1 to 7.5-7.7 once 16.2; quiet houses 20-33 to 1.2-3.8
+- remaining: H1 drape job at an unplanned quit, H2 test's own readbacks; houses renewed by a find 18-38 ms in place; first loads; a play check with a window
+- source: <storage>/topics/room-pieces-0101/REVIEW-3.md
 - recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
