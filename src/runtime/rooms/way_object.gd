@@ -921,9 +921,7 @@ func turns_away() -> bool:
 	var seat := hinge_of(row) if standing_in else face
 	var sides := TypedRead.dict(row, "faces")
 	var here := TypedRead.dict(sides, seat)
-	var frame := TypedRead.text(here, "frame")
-	var backed := sides.keys().any(func(other: String) -> bool: return other != seat and TypedRead.text(TypedRead.dict(sides, other), "frame") == frame)
-	if CaveMouth.knob_of(self, own_face()) != null or not (backed or swings_into_open(here, hung_kind())):
+	if CaveMouth.knob_of(self, own_face()) != null or not (backed(sides, seat) or swings_into_open(here, hung_kind())):
 		return false
 	return TypedRead.text(here, "room") == held_from or open_from(here)
 
@@ -1891,7 +1889,8 @@ func leaf_node(found: bool = false) -> Node3D:
 	var view: MapRoomView = room_view()
 	if mesh == null and view != null and WayLooks.build(view, node, Grid.SIDES.find(direction()), leaf, kind, leaf_material(),
 			Vector2(board.x, board.y), hung_from.family if hung_from != null else wall_family(view), secret_way() and not wears_timber_leaf(), _catalogue, found):
-		pass
+		if knob == null:
+			open_flat(node, seat)
 	elif mesh != null:
 		var box: AABB = mesh.get_aabb()
 		var piece := MeshInstance3D.new()
@@ -1937,6 +1936,31 @@ func leaf_node(found: bool = false) -> Node3D:
 	if knob != null:
 		CaveMouth.knob_seat_leaves(node, knob, Vector2(board.x, board.y), view)
 	return node
+
+func open_flat(node: Node3D, seat: String) -> void:
+	var here := TypedRead.dict(TypedRead.dict(row, "faces"), seat)
+	if not folds_back(row, seat, str(node.get_meta(LEAF_KIND))) or not mouth_of(_catalogue, here).is_empty():
+		return
+	var window := window_transform(here)
+	for leaf: MeshInstance3D in hung_leaves(node):
+		if not Door.of(leaf).fixed:
+			Door.of(leaf).open_angle = flat_angle(window, leaf)
+
+static func folds_back(row_in: Dictionary, seat: String, kind: String) -> bool:
+	var sides := TypedRead.dict(row_in, "faces")
+	return TypedRead.text(TypedRead.dict(sides, seat), "wall") == "kit" and kind in WayLooks.HUNG_BY_THE_JAMB and not backed(sides, seat)
+
+static func flat_angle(window: Transform3D, leaf: MeshInstance3D) -> float:
+	var door: Door = Door.of(leaf)
+	var shut: AABB = WayLid.leaf_bounds(leaf, door.shut_transform())
+	var long: float = maxf(absf(shut.position.x - door.hinge.x), absf(shut.end.x - door.hinge.x))
+	var along: float = absf((window * (door.frame * door.hinge)).dot(window.basis.x))
+	var free: float = OverlaySchema.ROOM_HALF - along - absf(door.hinge.z)
+	return acos(-clampf(free / maxf(long, 0.001), 0.0, 1.0))
+
+static func backed(sides: Dictionary, seat: String) -> bool:
+	var frame := TypedRead.text(TypedRead.dict(sides, seat), "frame")
+	return sides.keys().any(func(other: String) -> bool: return other != seat and TypedRead.text(TypedRead.dict(sides, other), "frame") == frame)
 
 func hang_own_gate(node: Node3D, hung: Dictionary, of_face: String = face) -> void:
 	var mesh: Mesh = own_gate_mesh(hung)

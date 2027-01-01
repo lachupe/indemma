@@ -5,13 +5,6 @@ extends RefCounted
 ## and swings for DoorState. A side way's leaf and cover are WayObject's alone: nothing here hangs one on a side.
 
 
-## How far a door leaf stands open, from shut in its opening.
-##
-## Every door is drawn shut, flush in its opening, until the game says otherwise: MUME closes
-## its doors, and a door is what the player expects to find shut. DoorState opens the leaves
-## of the room the body stands in from MUME's Room.Info, and this is how far they go. Not flat
-## back against the wall, where from the map's height the leaf would vanish into the rock and
-## nothing would say door at all.
 const DOOR_SWING: float = DoorwayOpenings.LEAF_SWING
 
 ## The name of the left leaf of a pair, beside "DoorLeaf", the right (hang_own_leaf()).
