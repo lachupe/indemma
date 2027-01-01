@@ -11,10 +11,11 @@ verification: {"scenario": "After a headless import in a fresh worktree the two 
 topic_plan: "self"
 fast_check: "one import on the rented machine"
 deep_check: "store check after the import"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "1e1121977053 2027-01-01"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "independent reviewer of review 391", "day": "2027-01-01", "sha": "1e11219770", "verdict": "land", "check": ["murals_smoke"], "remaining": "Review 391 did not run the check; the rooms show the pictures only after the next bake.", "source": "<storage>/topics/bugfixing-1230/review-391.md", "landed": "1e1121977053 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 After a headless import in a fresh worktree the two mural import files are unchanged"
+stage_note: "Missing to close: the rest of the work: Review 391 did not run the check; the rooms show the pictures only after the next bake. \u00b7 planned: scenario \u00b7 After a headless import in a fresh worktree the two mural import files are unchanged"
 ---
 
 # FIX.2446 — Every Godot run rewrites the settings files of two mural pictures, and the store check then refuses the hand-over
@@ -58,3 +59,14 @@ Blockers / unverified: none
 ## Note 2026-12-31
 
 31 Dec: the two import files are prepared and proven (<storage>/topics/bugfixing-1230/w3-murals, run fix-tools-small-1231-1231-002701-3292267). The murals pack is not pushed yet on purpose: it changes data/store.json, and the rented machine would then refuse the client bundle's runs. Push on a branch of its own after the bundle's gate.
+
+## Independent review 2027-01-01 · 1e11219770 · independent reviewer of review 391
+
+- reviewer: independent reviewer of review 391
+- day: 2027-01-01
+- sha: 1e11219770
+- verdict: land
+- check: murals_smoke
+- remaining: Review 391 did not run the check; the rooms show the pictures only after the next bake.
+- source: <storage>/topics/bugfixing-1230/review-391.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
