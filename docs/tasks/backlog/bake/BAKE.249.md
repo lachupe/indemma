@@ -69,3 +69,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: The speed is measured in the next full bake. Before landing: scripts_compile_smoke green (the landing gate); wakes 7c, 8f and 8n once
 - source: <storage>/topics/far-view-0101/REVIEW.md
 - recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
+
+## Note 2027-01-01
+
+First part of bake0101b (2027-01-01, two steps at once, BAKE.248 and 249 in; stopped at 7y by map and check faults, none from these tickets). 16 steps with 1,297 s of step time, 7y included, ended about 1,143 s after the bake began. Step 5: 486 s against 502 (bake1231b), less than the 70 to 80 s hoped for: fine_field_stage 220 to 177, room_planes.solve 19.5 to 8.1, the rest taken up elsewhere, not yet traced. Side steps ran as built: nothing waited for, no step fell back to running in order, peaks 2,324 (coarse_bodies), 2,860 (land_keep.surface), 1,077 MB (land_keep.stamp): FLOOR_MB 1900 for land_keep.surface is too low by about 1 GB. Final comparison only after a whole bake.
