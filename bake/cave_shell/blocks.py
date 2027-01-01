@@ -33,10 +33,11 @@ ROOF_FROM = 0.3           # units into the hollow from which a triangle is the r
 BACKS = 3                 # rounds in which a set back point's old place is found
 TURNS, TURN_GAIN, TURN_FLAT, TURN_LEAST = 4, 0.06, 0.6, 0.01   # rounds of turned_edges(), and what a turned edge must gain and keep
 UNTURNS = 6               # rounds in which unturned() takes moves back
-BLUNT = (0.97, 0.9, 0.8, 0.6, -1.0)   # cosine of the turn between a face and the wall's smooth light over which no edge is drawn sharp: the
+BLUNT = (0.999, 0.99, 0.97, 0.9, 0.8, 0.6, -1.0)   # cosine of the turn between a face and the wall's smooth light over which no edge is drawn sharp: the
                           # first, or in a storey whose tiles would hold too many points the next that fits; the shape stays the same
 MOST = 0xFFFF             # points a tile's batch holds
 DEEP_LIT = 0.2            # units deep faces may be cut from which they are lit whole
+AWAY = 0.62               # cosine of the farthest a face is lit turned from the wall's smooth light: a side turned off the lamp showed black
 SPECK = 0.06              # square units of a face under which it is lit as the rock round it: alone it showed as a black or white speck
 FLAT_FROM = 0.4           # share of its depth from which a face is lit flat, its edges sharp
 
@@ -227,6 +228,12 @@ def solid(f, px, py, way):
 
 def unit(v):
     return v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9)
+
+
+def held_near(flat, smooth):
+    """The directions `flat`, those turned farther than AWAY from `smooth` brought back to it."""
+    along = (flat * smooth).sum(axis=1, keepdims=True)
+    return np.where(along < AWAY, AWAY * smooth + np.sqrt(1.0 - AWAY ** 2) * unit(flat - along * smooth), flat)
 
 
 def summed(keys, area):
@@ -451,6 +458,7 @@ def cut(f, parts):
             sharp, fixed = (kept, ~moved) if on_wall[k] else (sky.kept, ~moved & (sky.kept == 0.0))
             if on_wall[k] or name == "ceiling":
                 flat = unit(summed(np.stack([tri[group], np.repeat(face[group][:, None], 3, axis=1)], axis=2).reshape(-1, 2) @ [len(tri), 1], area[group]))
+                flat = held_near(flat, smooth)
                 flat = np.where(((flat * smooth).sum(axis=1) > blunt)[:, None] | np.repeat(speck[group], 3)[:, None], smooth, flat)
                 smooth = unit(smooth + (flat - smooth) * np.clip(sharp[tri[group]].ravel() / FLAT_FROM, 0.0, 1.0)[:, None])
             still = fixed[tri[group]].ravel() & (np.linalg.norm(were[tri[group]].reshape(-1, 3), axis=1) > 0.1)

@@ -217,6 +217,17 @@ class Faces(unittest.TestCase):
         self.assertLess(np.mean(angles > 12.5), 0.15)
         self.assertLess(float(np.percentile(angles, 99)), 19.5)
 
+    def test_a_leaning_face_is_lit_as_a_face_and_none_off_the_lamp(self):
+        least = min(relief.WALL_LEAN.most[0], blocks.roofs.LEAN.most[0])
+        self.assertLess(np.degrees(np.arccos(blocks.BLUNT[0])), least / 2.0)
+        smooth = np.tile([1.0, 0.0, 0.0], (5, 1))
+        angle = np.radians([0.0, 8.0, 40.0, 88.0, 130.0])
+        flat = np.stack([np.cos(angle), np.sin(angle), np.zeros(5)], axis=1)
+        lit = blocks.held_near(flat, smooth)
+        np.testing.assert_allclose(lit[:3], flat[:3])
+        np.testing.assert_allclose(np.linalg.norm(lit, axis=1), 1.0)
+        np.testing.assert_allclose(lit[3:] @ smooth[0], blocks.AWAY)
+
     def test_one_face_has_one_tone_and_few_differ_much(self):
         at, _shape = self.wall(0.3)
         rock = relief.Blocks(at)
