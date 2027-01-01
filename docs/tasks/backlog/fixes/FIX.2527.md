@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2027-01-01
+
+Review 421 (1 Jan 2027), measured on bake0101b's kept lands: bake/planes/abrupt_face.py:302 puts the beds back at the tile's height also where a later cliff has been laid over them. 346 held bed points stand more than 1 off the later land (263 of a canyon's bed, 83 others), the same in the landed bake and in the next one; 87 of them stand over 1 steeper than in either land, e.g. fine point (1903, 6509). With it: the put-back still raises walked land within 2.5 cells of water at 17 points in 8 rooms, the most 2.1 at room 14678 (landed: 42 points in 18 rooms), against the user's rule that land in the valley stays the same or goes down; what later passes make of them is not measured. A crest's strip follows the later cliff since FEAT.643; a bed does not, because its level is stated. To settle: which of the two states the height there, bed or cliff.
