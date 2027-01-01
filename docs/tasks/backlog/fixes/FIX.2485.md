@@ -11,11 +11,12 @@ verification: {"test": "Covering smokes pass and pictures show no panel in a dug
 topic_plan: "self"
 fast_check: "face_opening_smoke"
 deep_check: "stairs_in_sight_smoke, hidden_flight_smoke, one picture run"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "5cf567d085b3 2027-01-01"
 landed_work: "27e6933bdc2b"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Gemini Neon", "day": "2027-01-01", "sha": "5cf567d085", "verdict": "land", "check": ["face_opening_smoke"], "source": "<storage>/topics/bugfixing-1230/reviews/review-373.md", "landed": "5cf567d085b3 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 5cf567d085)"
 ---
 
 # FIX.2485 — A dark panel stands across a stair's doorway in a dug passage
@@ -56,3 +57,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 Seen by Bugfixing on 31 Dec in room 5426 looking east: the dark that stands behind an opened stair (FIX.2240) stands free across the doorway where the cave shell digs the passage on to the next room. No user report. Client only, no bake. Accept: no such panel in a dug passage, no hole opened elsewhere, unfound ways stay closed.
+
+## Independent review 2027-01-01 · 5cf567d085 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Gemini Neon
+- day: 2027-01-01
+- sha: 5cf567d085
+- verdict: land
+- check: face_opening_smoke
+- source: <storage>/topics/bugfixing-1230/reviews/review-373.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
