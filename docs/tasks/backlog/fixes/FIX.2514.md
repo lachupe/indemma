@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2027-01-01
+
+Found 2027-01-01 by the audit the user asked for ("Make sure to check for similar errors in the code, this is a good catch."). Two deciders of room.sky disagree on 86 of 30057 rooms: the record (data/overlays/found.json facts.sky, read by the cave shell, the props, the side pieces and the land) and the bake's own rule (bake/room_rules/room_facts/sky.py, which gives the rooms' look, walls and lid). Cause of 60: tools/found_gd/steps/found_tool.gd skies() and masonries() ask SpaceRules.GridSky, which switches reads_water, reads_sun and reads_tops off for finding the spaces; they switch water and tops on again and not the sun. With the sun left out of the Python rule the 60 agree and no other room changes. Left: 6 ship decks (the vessel's open deck is not asked), 4 rooms opened by hand (house_types.json open), 16 under rock, which were compared without the laid out map and may be right. Mend: the record asks the whole rule (sun, decks, rooms opened by hand); the spaces' own reading stays as it is. Then one test that both answer alike for every room, and bake/room_rules/room_facts/sky.py named as a mirror in docs/contracts/facts.json. Needs a found refresh and goes with the next planned bake. All 3962 recorded wall kinds agree. Not looked at in the game yet.
