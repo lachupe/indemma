@@ -63,3 +63,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: run lane_bend_smoke; look at the hatch of 17856 while moving
 - source: <storage>/topics/town-reports-1231/REVIEW-tower.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Pictures, 2027-01-01
+
+On 731735053e (the fix, before any landing): 17856 tower top with a clean hatch, 113516 balcony with boards, 104123 courtyard still paved. Right. (storage/topics/town-reports-1231/pics-main/tower-hatch.png, balcony-113516.png, floor-104123.png)
