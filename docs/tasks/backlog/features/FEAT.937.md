@@ -52,11 +52,15 @@ silver_span_smoke, silver_chains_smoke, deck_one_walk_smoke, test_warm_declared,
 - Differences from the prototype: two metals instead of six materials, the tones are vertex colours; strands of five sides with rounded
   normals; no simpler shape at a distance. The worked grain is a 7% change of tone along each slat.
 
+- Independent review, 2027-01-01, of a520e5fc73 (storage/topics/edhil-1230/937-review.md): HOLD. The shoes' tops lay within the walk's clearance
+  under the slat gaps, and the hanger shoe shared a plane with the girder's side; both numbers came from the prototype. Mended in 425a256a45: both
+  shoes are 0.093 high with their top at -0.143, and the hanger shoe is 0.392 long. The walk rule, copied outside the game, finds 0 of 905 points.
+
 ## Handoff / resume
 
 Updated: 2027-01-01
-Commit: feat/edhil-silver-span-0101 @ a520e5fc73, on origin/main 7905a77fa8
+Commit: feat/edhil-silver-span-0101 @ 425a256a45, on origin/main 7905a77fa8
 Implemented: the whole design without the simpler shape at a distance
 Validation: Python modules and lints pass; the three smokes are written and have NOT run in Godot
-Next action: independent review, then the three smokes, then the landing gate
+Next action: the three smokes (job edhil-silver-smokes), then the landing gate
 Blockers / unverified: nothing has run in the game: compile, look and frame cost
