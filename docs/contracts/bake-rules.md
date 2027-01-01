@@ -486,8 +486,8 @@ takes the whole map.
 | `8x` | writes the layout as one file for the game | file |
 | `8y` | judges the ways, the hand edits and the layout, and stops the bake on a fault | check |
 | `8g` | draws the ground and cover pictures for the far view, in Godot | picture |
-| `8f` | draws the land in Godot, far and near, using 7c’s shared plot bounds | tile |
-| `8n` | writes the near land as place pictures, with the patches the game lays when something is found | tile |
+| `8f` | draws the land in Godot, far and near, using 7c’s shared plot bounds; each near tile a hidden mouth touches once more with all of them found | tile |
+| `8n` | writes the near land as place pictures, with the patches the game lays when something is found (a hidden mouth: what its found drawing differs in) | tile |
 | `8t` | makes ground, trees and props of every room, and the floor numbers of the drawn rooms that need a floor picture (a road, a border, a shore, or a water floor of terrain 4 to 6; a sea bottom needs none), taken from the ground record before any dressing, with the kind the floor is drawn with (a floor the room's words name is CITY on land: the names are the store pieces `room_floor`, put by step 5 from `room_floors.json`, and a changed name wakes that room alone), and without relief, with the open ground, the floor kind and the culture floor of the room (`FloorLook`, shared with the game; false or 0 left out), in Godot | room |
 | `8tp` | packs the room tiles that changed | tile |
 | `8te` | writes the room tiles as one file | file |

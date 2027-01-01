@@ -35,6 +35,7 @@ UNUSED = 255
 PAIR = 1
 MINIATURE = 2
 ROOMS = 3
+MOUTH = 4
 SHARES = 0
 FACTS = 3
 CLIFF = 4
@@ -86,6 +87,10 @@ class LandPlaceDoc(NamedTuple):
     codec: int
     tiles: dict
     words: dict
+
+
+def corner_of(key):
+    return TILE_UNITS // 2 * key[0] - APRON // 2, TILE_UNITS // 2 * key[1] - APRON // 2
 
 
 def frame_of(raw):
@@ -226,7 +231,7 @@ def rooms_planes(patch):
 
 def patch_raw(patch):
     x0, y0, wide, high = patch.rect
-    return {PAIR: 9 * wide * high, MINIATURE: MINI_POINT * wide * high, ROOMS: ROOMS_RAW}[patch.kind]
+    return {PAIR: 9 * wide * high, MINIATURE: MINI_POINT * wide * high, ROOMS: ROOMS_RAW, MOUTH: MINI_POINT * wide * high}[patch.kind]
 
 
 def checked(codec, tile):
@@ -238,7 +243,7 @@ def checked(codec, tile):
         raise ValueError("%s has tone pictures that do not fit the codec %d" % (named, codec))
     for patch in tile.patches:
         x0, y0, wide, high = patch.rect
-        if patch.kind not in (PAIR, MINIATURE, ROOMS) or min(x0, y0) < 0 or min(wide, high) < 1 or max(x0 + wide, y0 + high) > POINTS:
+        if patch.kind not in (PAIR, MINIATURE, ROOMS, MOUTH) or min(x0, y0) < 0 or min(wide, high) < 1 or max(x0 + wide, y0 + high) > POINTS:
             raise ValueError("%s has a patch of %s outside it: %s" % (named, patch.subject, patch.rect))
         if patch.kind == ROOMS and patch.rect != (0, 0, POINTS, POINTS):
             raise ValueError("%s has a patch without rooms that is not the whole tile" % named)
@@ -266,6 +271,7 @@ def split(tiles, words, codec=TONE_CODEC, limit=PART_LIMIT, parts=PARTS):
     subjects = {(PAIR, (row["a"], row["b"])): n for n, row in enumerate(words["pairs"])}
     subjects.update({(MINIATURE, row["space"]): n for n, row in enumerate(words["miniatures"])})
     subjects[(ROOMS, 0)] = 0
+    subjects.update({(MOUTH, row["key"]): n for n, row in enumerate(words.get("mouths", ()))})
     laid = [checked(codec, tile) for tile in sorted(tiles, key=lambda tile: (tile.s, tile.x))]
     patches = [sorted(((patch.kind, subjects[(patch.kind, patch.subject)], patch) for patch in tile.patches), key=lambda row: row[:2]) for tile in laid]
     said = words_of(words)
@@ -358,7 +364,7 @@ def read_parts(datas):
     if len(said) != words_raw:
         raise ValueError("land place: the words are %d bytes, not %d" % (len(said), words_raw))
     words = json.loads(said)
-    names = {PAIR: [(row["a"], row["b"]) for row in words["pairs"]], MINIATURE: [row["space"] for row in words["miniatures"]], ROOMS: [0]}
+    names = {PAIR: [(row["a"], row["b"]) for row in words["pairs"]], MINIATURE: [row["space"] for row in words["miniatures"]], ROOMS: [0], MOUTH: [row["key"] for row in words.get("mouths", ())]}
     cut(data, HEAD.size, tiles * TILE.size + patches * PATCH.size, "a row")
     base = HEAD.size + tiles * TILE.size
     held = []
@@ -403,7 +409,7 @@ def planes_of(patch):
         raise ValueError("land place: the patch of %s is %d bytes, not %d" % (patch.subject, raw.size, patch.raw))
     fine, coarse, tone = (2 * high, 2 * wide, 4), (high, wide, 4), (4 * high, 4 * wide, 4)
     shapes = {PAIR: [coarse, coarse, (high, wide)],
-              MINIATURE: [(high, wide), *[fine] * (SHARE_LAYERS + 2), tone, fine, (high, wide, 4, 4), coarse, coarse]}[patch.kind]
+              MINIATURE: [(high, wide), *[fine] * (SHARE_LAYERS + 2), tone, fine, (high, wide, 4, 4), coarse, coarse]}[PAIR if patch.kind == PAIR else MINIATURE]
     out, at = [], 0
     for each in shapes:
         size = int(np.prod(each))
@@ -424,14 +430,33 @@ def lay_rooms(out, key, planes, lit):
     lay_near(out, (0, 0), near, off.repeat(2, 0).repeat(2, 1))
 
 
+def lay_land(out, planes, x0, y0, wins):
+    at = (slice(y0, y0 + wins.shape[0]), slice(x0, x0 + wins.shape[1]))
+    fine_at = (slice(2 * y0, 2 * at[0].stop), slice(2 * x0, 2 * at[1].stop))
+    fine = wins.repeat(2, 0).repeat(2, 1)
+    for n in range(SHARE_LAYERS + 2):
+        out[n, fine_at[0], fine_at[1]][fine] = planes[1 + n][fine]
+    lay_near(out, (4 * y0, 4 * x0), planes[6][..., :3], wins.repeat(4, 0).repeat(4, 1))
+    out[FAR, fine_at[0], fine_at[1]][fine] = planes[7][fine]
+    spots, ways = quadrants(out[SPOTS]), quadrants(out[WAYS])
+    for q in range(4):
+        spots[q][at][wins] = planes[8][:, :, q][wins]
+    ways[2][at][wins] = planes[9][wins]
+    ways[3][at][wins] = planes[10][wins]
+
+
 def compose(doc, tile, subjects, lit=None):
     held = doc.tiles[tile]
     out = pictures(doc.codec, held).copy()
     for patch in held.patches:
+        if patch.kind == MOUTH and patch.subject in subjects:
+            planes = planes_of(patch)
+            lay_land(out, planes, patch.rect[0], patch.rect[1], planes[0] > 0)
+    for patch in held.patches:
         if patch.kind == ROOMS and lit is not None:
             lay_rooms(out, tile, planes_of(patch), lit)
     ranks = {PAIR: np.zeros((POINTS, POINTS), np.uint8), MINIATURE: np.zeros((POINTS, POINTS), np.uint8)}
-    spots, ways = quadrants(out[SPOTS]), quadrants(out[WAYS])
+    ways = quadrants(out[WAYS])
     for kind in (MINIATURE, PAIR):
         for patch in held.patches:
             if patch.kind != kind or patch.subject not in subjects:
@@ -449,14 +474,5 @@ def compose(doc, tile, subjects, lit=None):
                 ways[1][at][wins] = planes[1][wins]
                 way_a[..., 3] = wet
                 continue
-            fine_at = (slice(2 * y0, 2 * (y0 + high)), slice(2 * x0, 2 * (x0 + wide)))
-            fine = wins.repeat(2, 0).repeat(2, 1)
-            for n in range(SHARE_LAYERS + 2):
-                out[n, fine_at[0], fine_at[1]][fine] = planes[1 + n][fine]
-            lay_near(out, (4 * y0, 4 * x0), planes[6][..., :3], wins.repeat(4, 0).repeat(4, 1))
-            out[FAR, fine_at[0], fine_at[1]][fine] = planes[7][fine]
-            for q in range(4):
-                spots[q][at][wins] = planes[8][:, :, q][wins]
-            ways[2][at][wins] = planes[9][wins]
-            ways[3][at][wins] = planes[10][wins]
+            lay_land(out, planes, x0, y0, wins)
     return out

@@ -86,7 +86,7 @@ def write(world, fine, bits, plain, plain_faces, mouths, kinds_of, cells):
             continue
         compared, tagged = both
         room, word = name.split(":")
-        texels, rooms = part_of(fine, bits, patch, compared, tagged, mouths | ({(room, letters.get(word, word))} - knobs), kinds_of, cells)
+        texels, rooms = part_of(fine, bits, patch, compared, tagged, mouths | ({(room, letters.get(word, word))} - knobs if name in footprints else set()), kinds_of, cells)
         report["mouths"] += 1
         j0, j1, i0, i1 = compared
         was = plain[j0 // TEXEL:j1 // TEXEL, i0 // TEXEL:i1 // TEXEL]

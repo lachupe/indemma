@@ -167,7 +167,7 @@ def faults(folder, store):
     out = {"store": sorted(names ^ set(pieces)), "ways": [], "pairs": [], "lines": []}
     subjects = {patch.subject for tile in doc.tiles.values() for patch in tile.patches}
     lines = {}
-    sheers = {name: land_drawn.unpack(piece).sheer for name, piece in reader.all_bytes(land_place.DRAWN).items()}
+    sheers = {land_place.tile_name(key): land_drawn.unpack(piece).sheer for key, piece in land_place.drawn_pieces(reader)[0].items()}
     for key, tile in doc.tiles.items():
         name = land_place.tile_name(key)
         if name in pieces and land_place.unpack_tile(name, pieces[name])[1]._replace(patches=()) != tile._replace(patches=()):

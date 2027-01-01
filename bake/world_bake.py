@@ -113,7 +113,7 @@ from bake.land.fit_stage import fit_stage
 from bake.land import heights_pieces
 from bake.land.room_land import room_land
 from bake.shared.world_io import as_folder, derived_coarse  # noqa: E402,F401
-from bake.planes import mouth_land
+from bake.planes import mouth_land, mouth_patch
 from bake import cave_shell
 from bake.side_pieces import side_compose
 from bake.side_pieces import side_land
@@ -667,14 +667,19 @@ def hand_over(ctx):
         moved = constraint_pieces.put_inputs(store, inputs, stage)
         hand_receipts.put_book(store, book, stage)
         world_io.put_files(store, files, stage)
+        seats = {}
+        if os.path.exists(os.path.join(out, mouth_land.SEATS)):
+            with open(os.path.join(out, mouth_land.SEATS), encoding="utf-8") as handle:
+                seats = json.load(handle)
+        hidden = mouth_patch.put_pieces(store, seats)
         with open(os.path.join(out, room_floors.FILE), encoding="utf-8") as handle:
             named = room_floors.put(store, json.load(handle))
     finally:
         store.close()
     for name in (world_io.META, godot_variant.twin_name(world_io.META)):
         os.remove(os.path.join(out, name))
-    log("  handed over: the surface's inputs (%d MB, %s), the receipt book (%d receipts), the side plan's ground (%d rooms, %d coarse marks; %d pieces changed), the floors the rooms' words name (%d pieces changed)" % (
-        moved["bytes"] >> 20, "changed" if moved["changed"] else "the same", len(book), len(ctx.side_ground), len(ctx.coarse_marks), ctx.ground_changed, named["changed"]))
+    log("  handed over: the surface's inputs (%d MB, %s), the receipt book (%d receipts), the side plan's ground (%d rooms, %d coarse marks; %d pieces changed), the floors the rooms' words name (%d pieces changed), %d hidden mouths' land" % (
+        moved["bytes"] >> 20, "changed" if moved["changed"] else "the same", len(book), len(ctx.side_ground), len(ctx.coarse_marks), ctx.ground_changed, named["changed"], hidden))
     return 0
 
 

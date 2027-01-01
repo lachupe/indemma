@@ -185,23 +185,50 @@ def mouths_of(edges, values=RAISING):
     return out
 
 
+def hidden_places(edges):
+    """{(room, side letter)} of the cave ways hidden on their face (covered_on()): the mouths of this stage and the cave ways it seats no
+    mouth for (a rock or a pocket stands there once found)."""
+    from bake.planes import mouth_choice
+    places = {(m["room"], m["side"]) for m in mouths_of(edges, SEATED) if m.get("hidden")}
+    for key, edge, portal in mouth_choice.ways_in(edges):
+        room, name = key.split(":", 1)
+        if name in SIDES and mouth_choice.is_cave(portal) and covered_on(edge, portal.get("face")):
+            places.add((room, SIDES[name]))
+    return places
+
+
 def shown_doors(doors, edges):
-    """`doors` (bake/edges/door_sites.py doors_of()) less those of the mouths hidden on their face: the land's own passes hold no threshold
-    there, the hillside stays as if there were no way (FIX.2069); the threshold is part of the mouth's patch (hidden_thresholds())."""
-    hidden = {(m["room"], m["side"]) for m in mouths_of(edges, SEATED) if m.get("hidden")}
+    """`doors` (bake/edges/door_sites.py doors_of()) less those of hidden_places(): the land's own passes hold no threshold there, the
+    hillside stays as if there were no way (FIX.2069); the threshold is part of the way's patch (hidden_thresholds())."""
+    hidden = hidden_places(edges)
     return [d for d in doors if (str(d["room"]), SIDES.get(d["side"], d["side"])) not in hidden]
 
 
-def hidden_thresholds(shape, box, doors, mouths, rooms_doc, threshold):
-    """{(room, side letter): (window, hold(fine))} of the doors of the hidden mouths of `mouths`: what `threshold(fine, door)` holds there."""
-    hidden = {(m["room"], m["side"]) for m in mouths if m.get("hidden")}
+def hidden_thresholds(shape, box, doors, places, rooms_doc, threshold):
+    """{(room, side letter): (window, hold(fine))} of the doors of `places` (hidden_places()): what `threshold(fine, door)` holds there."""
     out = {}
     for d in doors or ():
         place = (str(d["room"]), SIDES.get(d["side"], d["side"]))
-        if place not in hidden:
+        if place not in places:
             continue
         for _d, _floor, win, _weight in door_sites.thresholds(shape, box, [d], rooms_doc):
             out[place] = (win, functools.partial(threshold, door=d))
+    return out
+
+
+def doorway_patches(fine, holds, mouths):
+    """{"room:side": patch} of the hidden doors of `holds` that no mouth of `mouths` carries: the threshold alone (bake/planes/mouth_patch.py)."""
+    names = vocab.names(4)
+    own = {(m["room"], m["side"]) for m in mouths}
+    out = {}
+    for (room, letter), (win, hold) in sorted(holds.items()):
+        if (room, letter) in own:
+            continue
+        apart = mouth_patch.Window(win, fine, None, None)
+        hold(fine)
+        patch = apart.patch()
+        if patch:
+            out["%s:%s" % (room, names[letter])] = patch
     return out
 
 
@@ -1540,7 +1567,7 @@ def report_path():
 SEATS = "mouth_seats.json"
 
 
-def write_seats(world, rows, looks=None, sites=None):
+def write_seats(world, rows, looks=None, sites=None, doorways=None):
     """Each laid mouth's seat ([out, along] or [out, along, step]: units past the room's side, units along it from its middle, and the height
     of a neighbour's step that is the pocket's back wall, E20) into the world folder's SEATS, by
     "room:side" (the room outside, the side's name): the land stage's own file, never the edge stage's table (one writer a file). A mouth
@@ -1557,8 +1584,10 @@ def write_seats(world, rows, looks=None, sites=None):
     hidden = [r for r in rows if r.get("hidden")]
     every, rows = rows, [r for r in rows if not r.get("hidden")]
     theirs = {mouth_patch.apart(k): v for k, v in land_of(hidden).items()}
-    theirs.update({mouth_patch.HIDDEN: sorted("%s:%s" % (r["room"], names[r["side"]]) for r in hidden),
-                   mouth_patch.KEY: dict(sorted(("%s:%s" % (r["room"], names[r["side"]]), r["patch"]) for r in hidden if r.get("patch")))})
+    doorways = doorways or {}
+    theirs.update({mouth_patch.HIDDEN: sorted(["%s:%s" % (r["room"], names[r["side"]]) for r in hidden] + list(doorways)),
+                   mouth_patch.KEY: dict(sorted([("%s:%s" % (r["room"], names[r["side"]]), r["patch"]) for r in hidden if r.get("patch")]
+                                                + list(doorways.items())))})
     ours, rows = land_of(rows), every
     seats = {"%s:%s" % (r["room"], names[r["side"]]): r["seat"] for r in rows if "seat" in r}
     unlaid = {"%s:%s" % (r["room"], names[r["side"]]): r["unlaid"] for r in rows if "unlaid" in r}
@@ -1568,7 +1597,7 @@ def write_seats(world, rows, looks=None, sites=None):
     hill = sorted("%s:%s" % (r["room"], names[r["side"]]) for r in rows if r.get("hill") and r.get("footprint"))
     world.dump(SEATS, {"tool": "bake/planes/mouth_land.py", "seats": dict(sorted(seats.items())), "band": sorted("%s:%s" % (r["room"], names[r["side"]])
                for r in rows if r.get("band") and r.get("footprint")), "moved_others": sum(int(r.get("moved_others", 0)) for r in rows),
-               **ours, **(theirs if hidden else {}), "unlaid": dict(sorted(unlaid.items())), "tilted": tilt, "crawl": crawl,
+               **ours, **(theirs if hidden or doorways else {}), "unlaid": dict(sorted(unlaid.items())), "tilted": tilt, "crawl": crawl,
                "frames": frames, "frame_none_fits": none_fits, "hill": hill, "banks": mouth_water.up_banks(sites)}, end="\n", indent="\t", ensure_ascii=False)
     return len(seats)
 
@@ -1678,12 +1707,13 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
                                              heights["rooms"])]
     else:
         mouth_doors = None
+    holds = None if threshold is None else hidden_thresholds(fine.shape, box, doors, hidden_places(edges), heights["rooms"], threshold)
+    doorways = doorway_patches(fine, holds or {}, mouths)
     rows, laid = lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, ways=ways, mouth_doors=mouth_doors,
                          canyon=None if canyon is None else np.where(canyon.mask, canyon.part, 0).astype(np.int8), pieces=pieces,
                          level=water_levels(world, fine.shape) if level is None else level, drops=drops_of(edges),
-                         holds=None if threshold is None else
-                         hidden_thresholds(fine.shape, box, doors, mouths, heights["rooms"], threshold))
-    seated = write_seats(world, rows, looks, sites)
+                         holds=holds)
+    seated = write_seats(world, rows, looks, sites, doorways)
     if canyon is not None:
         canyon.release(laid_mask(world, fine.shape))
     building_fronts.apply(world, edges, rows, mouths, plates, fine, box, wet, cores, corridors, doors, heights, sites, people, say)
