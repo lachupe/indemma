@@ -27,6 +27,7 @@ func run() -> void:
 	recorded_errors()
 	detail_rows()
 	leaf_surfaces()
+	round_leaves()
 	floor_line()
 	slices()
 	bays()
@@ -526,6 +527,46 @@ func leaf_surfaces() -> void:
 		check(iron[1] == ironed[0][1] and iron[3] == ironed[0][3] and iron[4] == ironed[0][4], "The fittings turn about the hinge of their leaf")
 		var reach := (iron[0] as Mesh).get_aabb()
 		check(absf((reach.position.x if axis > 0.0 else -reach.end.x) - 0.01) < 0.001, "A strap starts at the hinge, on either hand")
+
+
+func round_leaves() -> void:
+	var size := Vector3(2.08, 2.0, 0.1)
+	var pose := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(4.4, 1.14, 0.0))
+	var piece := row("leaf/front/00", "door_leaf", pose.origin, size,
+		{"file": "hobbit/modest-hole-leaf", "material": "hobbit_door", "pivot": [4.4, 0.14, -1.04], "axis": 1.0})
+	var drawn := HouseKitCrown.leaf_parts({"leaf_kind": "kit"}, piece, size, pose)
+	check_eq(drawn.size(), 1, "A round leaf and its far disc are one mesh on one hinge")
+	var mesh: Mesh = drawn[0][0]
+	var held: Array = mesh.get_meta(GpuReadback.WHOLE, [{}])
+	var own: Dictionary = held[0]
+	check(not own.is_empty(), "A round leaf has a far level")
+	var arrays := GpuReadback.arrays(mesh, 0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var tones: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var middle: Vector3 = pose.origin - (drawn[0][1] as Transform3D).origin
+	for error: float in own:
+		var index: PackedInt32Array = own[error]
+		var turned := 0
+		var most := 0.0
+		var least := INF
+		for i: int in range(0, index.size(), 3):
+			var a := vertices[index[i]]
+			if (vertices[index[i + 1]] - a).cross(vertices[index[i + 2]] - a).dot(normals[index[i]]) > 0.0:
+				turned += 1
+			for at: int in index.slice(i, i + 3):
+				var away := vertices[at] - middle
+				var reach := Vector2(away.z, away.y).length()
+				most = maxf(most, reach)
+				least = minf(least, reach)
+				check(tones[at].g > tones[at].r and tones[at].g < 0.3, "The far disc wears the paint of its leaf: %s" % tones[at])
+		check(index.size() <= 60 * 3, "The far disc is light: %d" % (index.size() / 3))
+		check(most < 1.03 and least > 0.95, "The far leaf is a disc about the middle of its leaf: %.3f to %.3f" % [least, most])
+		check_eq(turned, 0, "Every face of the far disc looks outward")
+	var carved := row("d", "door_leaf", pose.origin, size, {"file": "hobbit/great-house-leaf", "material": "hobbit_door"})
+	check(HouseKitParts.disc(HouseKitParts.leaf(carved, size, true, {})) == null, "An arched leaf with a straight foot is no disc")
+	check(HouseKitParts.disc(HouseKitParts.leaf(row("d", "door_leaf", Vector3.ZERO, Vector3(1.5, 2.7, 0.1)), Vector3(1.5, 2.7, 0.1), true, HouseKitParts.table())) == null,
+		"A plank leaf is no disc")
 
 
 func squares() -> HouseKitParts.Laid:

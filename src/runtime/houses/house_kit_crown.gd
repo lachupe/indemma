@@ -1759,6 +1759,11 @@ static func _leaf_meshes(src: Dictionary, piece: Dictionary, size: Vector3, hing
 		_append_box(pour.tool_of(kind, colour), size, pose)
 		keys.append(pour.key_of(kind, colour))
 	else:
+		var disc := HouseKitParts.disc(laid)
+		if disc != null:
+			disc.material = kind
+			disc.colour = colour
+			laid.append(disc)
 		for each: HouseKitParts.Laid in laid:
 			each.vertices = pose * each.vertices
 			each.normals = Transform3D(pose.basis, Vector3.ZERO) * each.normals
@@ -1766,7 +1771,8 @@ static func _leaf_meshes(src: Dictionary, piece: Dictionary, size: Vector3, hing
 			var key := pour.key_of(each.material, each.colour)
 			if not keys.has(key):
 				keys.append(key)
-		_append_box(pour.tool_of(kind, colour, pour.far), size, pose)
+		if disc == null:
+			_append_box(pour.tool_of(kind, colour, pour.far), size, pose)
 		if not keys.has(pour.key_of(kind, colour)):
 			keys.append(pour.key_of(kind, colour))
 	for key: String in _mount_fittings(pour, piece, size, hinge_left, pose):
