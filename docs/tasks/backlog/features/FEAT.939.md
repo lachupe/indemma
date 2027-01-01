@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Walk the planks both ways and up the surviving stair with a supported twenty-person formation"}
+topic_plan: "docs/plan/moria-junctions.md"
+fast_check: "Compare room contacts, standing margins, supported span and stair endpoints"
+deep_check: "Godot sweep both ways, open floor and crowd tests and five normal camera views"
 ---
 
 # FEAT.939 — Moria | Walk Durin's Chimney planks and surviving stair on supported stone in the baked world
