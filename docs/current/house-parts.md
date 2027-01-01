@@ -689,7 +689,7 @@ A bay whose planned opening is smaller than the way behind it, a portal as well 
 
 The rule acts in every place. `data/house_kit/plot_houses.json` holds the looks by people and wall, and `own_plans`: the towns that draw their houses from a plan
 of their own, each with its reason. A house such a plan leaves out stands in its `leaves`, by the room's stable key, and takes a plot like any other. `towns` says how a
-town builds where nothing was read of a house: its wall, its state, its least number of storeys, with the words that say so. A new place needs only the designs the step asks for. No house: an inner room, a road, a tent, a tower, a room of a castle or
+town builds where nothing was read of a house: its wall, its state, its least number of storeys, with the words that say so. `looks` states the paint, the accent or the pattern of one room's house, by the room's stable key and with its reason: only what its people and its wall have, never more than one of roof, wall and accent shared with a neighbour, and every other house keeps its look. A new place needs only the designs the step asks for. No house: an inner room, a road, a tent, a tower, a room of a castle or
 fort, a room narrower than half a cell, a house with a platform on its roof or a walked roof over it, a house the parts cannot show yet (`waits`: open sides), and a place of a people whose parts are not made yet. A room nobody is known to have
 built is of the people of its place. Inside, a Beorning room whose words name no walls wears log walls, not the Mannish stone kit (ADR 0568). The release check `standing_houses` holds each plot house to its rooms' rectangles, floors and ways, and each room to one house.
 

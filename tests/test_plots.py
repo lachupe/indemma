@@ -378,6 +378,59 @@ class Looks(unittest.TestCase):
             self.assertEqual(plots.looks(rows, [house(first, joined=True), house(second)])["mume:" + second], alone)
 
 
+class OwnLooks(unittest.TestCase):
+    """One room's house may state its paint, its accent and its pattern; every other house keeps the look it has."""
+    ROWS: ClassVar[dict] = {str(x): row(x, 0) for x in range(6)}
+    HOUSES: ClassVar[list] = [house(room) for room in ROWS]
+
+    def looks(self, rows, houses=None):
+        table = {**plots.plot_house.table(), "looks": rows}
+        with mock.patch.object(plots.plot_house, "table", return_value=table):
+            return plots.looks(self.ROWS, houses or self.HOUSES)
+
+    def refused(self, row, *told, houses=None):
+        with self.assertRaises(plots.NoPlot) as found:
+            self.looks({"mume:2": row}, houses)
+        for word in told:
+            self.assertIn(word, str(found.exception))
+
+    def test_the_stated_choices_are_worn_and_nothing_else_changes(self):
+        alone = [house("2")]
+        before = self.looks({}, alone)["mume:2"]
+        options = plots.looks_of(alone[0])
+        for paint, accent, pattern in itertools.product(options["paints"], options["accents"], options["patterns"]):
+            look = self.looks({"mume:2": {"paint": paint, "accent": accent, "pattern": pattern, "why": "told"}}, alone)["mume:2"]
+            self.assertEqual((options["paints"][look[1]], options["accents"][look[2]], options["patterns"][look[3]]), (paint, accent, pattern))
+            self.assertEqual((look[0], look[4]), (before[0], before[4]))
+        only = self.looks({"mume:2": {"pattern": "posts", "why": "told"}}, alone)["mume:2"]
+        self.assertEqual((*only[:3], only[4]), (*before[:3], before[4]))
+
+    def test_the_other_houses_keep_their_look_whatever_one_house_states(self):
+        before, pattern = self.looks({}), {"mume:2": {"pattern": "posts", "why": "told"}}
+        after = self.looks(pattern)
+        self.assertEqual({key: look for key, look in after.items() if key != "mume:2"}, {key: look for key, look in before.items() if key != "mume:2"})
+        self.assertEqual(after, self.looks(pattern, self.HOUSES[::-1]))
+
+    def test_a_look_its_people_or_its_wall_do_not_have_is_refused(self):
+        self.refused({"paint": "walnut", "why": "told"}, "mume:2", "paint", "walnut", "lime_grey")
+        self.refused({"accent": "gold", "why": "told"}, "accent", "gold", "ox_red")
+        self.refused({"roof": "thatch", "why": "told"}, "roof", "no such choice")
+        self.refused({"paint": "lime"}, "why")
+        self.refused({"why": "told"}, "paint")
+
+    def test_a_look_too_like_its_neighbour_is_refused(self):
+        seen = {one["key"]: plots.seen_look(one, self.looks({})[one["key"]]) for one in self.HOUSES}
+        _roof, (_wall, paint), accent = seen["mume:3"]
+        self.refused({"paint": paint, "accent": accent, "why": "told"}, "mume:2", "its neighbour")
+        self.assertIn("mume:2", self.looks({"mume:2": {"paint": paint, "accent": accent, "why": "told"}}, [house("2"), house("5")]))
+
+    def test_every_shipped_look_names_its_room_and_has_its_reason(self):
+        catalogue = Catalogue.read(paths.map_path())
+        for key, stated in plots.plot_house.table()["looks"].items():
+            self.assertEqual(catalogue.ids.get(key), stated["room"], key)
+            self.assertTrue(stated["why"], key)
+
+
 class Table(unittest.TestCase):
     ROWS: ClassVar[dict] = {"1": row(0, 0), "2": row(1, 0), "3": row(0, -1, sky="open")}
     WAYS = (way("1", "south", "3"), way("1", "east", "2"))

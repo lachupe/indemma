@@ -12,7 +12,6 @@ from bake.room_rules import settle_input
 from bake.room_rules.room_facts import overlay
 from bake.shared import outer_crowns
 
-
 PLOTS = {"south": [10.28125, 20.0, 0.4375, 0.375, 0], "north": [10.28125, 20.625, 0.4375, 0.375, 0], "west": [10.0, 20.28125, 0.375, 0.4375, 0], "east": [10.625, 20.28125, 0.375, 0.4375, 0]}
 FEET = {"south": [0, 0, -2.5], "north": [0, 0, 2.5], "west": [2.5, 0, 0], "east": [-2.5, 0, 0]}
 THRESHOLDS = {"south": [0, -2], "north": [0, 2], "west": [-2, 0], "east": [2, 0]}
