@@ -11,9 +11,10 @@ fast_check: "Check directed contacts, clearance, storeys and overlap for 118708 
 deep_check: "Inspect hidden drop, flooded ceiling, beach approach and closed sides after shared bake"
 verification: {"visual": "The shore ascent reaches the hovel, the hovel leads south to the table cave, and the wall against the low passage remains closed."}
 implementers: ["01a2cdfa-5f28-7241-b456-a11daeb1c7a7", "ABR caves"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "mapedit/abr-lake-0101"
 worktree: "mume3d-abr-lake"
+stage_note: "Applied via place_by_hand. Four room entries and no other layer edits. All seven watched positions match. 0 lost, stale, clashing or disconnected lines and 0 drift. Reusable baked dump and 9 fingerprints remain unchanged until shared found refresh and bake. Inspect concealed drop, sealed wall, shore landing and furnishings then. Gate and final review pending."
 assignment: {"session": "01a2cdfa-5f28-7241-b456-a11daeb1c7a7", "name": "ABR caves", "machine": "archalpha", "worktree": "mume3d-abr-lake", "branch": "mapedit/abr-lake-0101", "started": "2026-12-31T23:21:43Z"}
 ---
 
