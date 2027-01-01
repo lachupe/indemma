@@ -13,6 +13,7 @@ one for good), the landing's own (land/, land1/) and one named *-retain-*. Nothi
 Each removal is a line "BRANCH SHA PATH" in .git/swept-worktrees.log: `git branch BRANCH SHA` brings the branch back, as
 long as git still holds the commit (always when it is on main)."""
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -125,55 +126,106 @@ def unpublished(path):
     return found
 
 
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def store_pack_files(root):
     manifest = Path(root) / "data/store.json"
-    if not manifest.is_file():
-        return {}
-    doc = json.loads(manifest.read_text(encoding="utf-8"))
     store = Path(store_paths.store_repo())
+    if not manifest.is_file():
+        return {}, store
+    doc = json.loads(manifest.read_text(encoding="utf-8"))
     held = {}
     for rel, info in (doc.get("files") or {}).items():
         if rel.startswith("assets/"):
-            held[rel] = info.get("bytes") if isinstance(info, dict) else None
+            size = info.get("bytes") if isinstance(info, dict) else None
+            sha = info.get("sha256") if isinstance(info, dict) else None
+            held[rel] = ("", rel, size, sha)
     for pack in (doc.get("packs") or {}).values():
         folder = str(pack.get("folder", "")).rstrip("/")
         if not folder.startswith("assets/"):
             continue
-        pack_json = store / (str(pack.get("store", "")) + ".json")
+        pack_rel = str(pack.get("store", "")) + ".json"
+        pack_json = store / pack_rel
         if not pack_json.is_file():
             continue
         for rel, info in (json.loads(pack_json.read_text(encoding="utf-8")).get("files") or {}).items():
-            held[f"{folder}/{rel}"] = info.get("bytes") if isinstance(info, dict) else None
-    return held
+            size = info.get("bytes") if isinstance(info, dict) else None
+            sha = info.get("sha256") if isinstance(info, dict) else None
+            held[f"{folder}/{rel}"] = (pack_rel, rel, size, sha)
+    return held, store
+
+
+def matches_record(size, sha, expected_size, expected_sha):
+    if expected_size is not None and size != expected_size:
+        return False
+    if expected_sha is not None and sha != expected_sha:
+        return False
+    return expected_size is not None or expected_sha is not None
+
+
+def in_store_history(store, pack_rel, file_key, size, sha, cache):
+    if not pack_rel or not (store / ".git").exists():
+        return False
+    if pack_rel not in cache:
+        log = git(store, "log", "--format=%H", "--", pack_rel, check=False)
+        cache[pack_rel] = log.stdout.split() if log.returncode == 0 else []
+    for commit in cache[pack_rel]:
+        key = (commit, pack_rel)
+        if key not in cache:
+            shown = git(store, "show", f"{commit}:{pack_rel}", check=False)
+            try:
+                cache[key] = (json.loads(shown.stdout).get("files") or {}) if shown.returncode == 0 else {}
+            except ValueError:
+                cache[key] = {}
+        info = cache[key].get(file_key)
+        if isinstance(info, dict) and matches_record(size, sha, info.get("bytes"), info.get("sha256")):
+            return True
+    return False
 
 
 SIDECAR_SUFFIXES = (".import", ".uid")
 
 
-def unpacked_assets(root, path, held):
+def unpacked_assets(root, path, held, store=None, history_cache=None):
     assets_dir = Path(path) / "assets"
     if not assets_dir.is_dir() or assets_dir.is_symlink():
         return []
     listed_ignored = git(path, "ls-files", "--others", "--ignored", "--exclude-standard", "--", "assets", check=False)
     if listed_ignored.returncode:
         return []
+    store_dir = Path(store_paths.store_repo()) if store is None else store
+    cache = {} if history_cache is None else history_cache
     found = []
     for rel in listed_ignored.stdout.splitlines():
         if not rel or Path(rel).name == ".gdignore" or Path(rel).suffix in SIDECAR_SUFFIXES:
             continue
-        if rel in held:
-            continue
         target = Path(path) / rel
         if not target.is_file() or target.is_symlink():
             continue
+        size = target.stat().st_size
         main_copy = Path(root) / rel
-        if main_copy.is_file() and main_copy.stat().st_size == target.stat().st_size:
+        if main_copy.is_file() and main_copy.stat().st_size == size:
             continue
+        if rel in held:
+            pack_rel, file_key, expected_size, expected_sha = held[rel]
+            sha = file_sha256(target) if expected_sha is not None else None
+            if matches_record(size, sha, expected_size, expected_sha):
+                continue
+            if sha is None:
+                sha = file_sha256(target)
+            if in_store_history(store_dir, pack_rel, file_key, size, sha, cache):
+                continue
         found.append(rel)
     return sorted(found)
 
 
-def verdict(root, tree, base, hours, others, named, pack_files=None):
+def verdict(root, tree, base, hours, others, named, pack_state=None):
     """(landed, why it stays); an empty reason means it goes."""
     path = tree["worktree"]
     if not Path(path).is_dir():
@@ -192,7 +244,8 @@ def verdict(root, tree, base, hours, others, named, pack_files=None):
         return True, f"another worktree lies inside it: {inside[0]}"
     if left := user_files(path):
         return True, f"{len(left)} file(s) git ignores but the user may want: {', '.join(left[:3])}"
-    if left := unpacked_assets(root, path, store_pack_files(root) if pack_files is None else pack_files):
+    held, store_dir, cache = pack_state if pack_state is not None else (*store_pack_files(root), {})
+    if left := unpacked_assets(root, path, held, store_dir, cache):
         return True, f"{len(left)} ignored asset file(s) not in any store pack: {', '.join(left[:3])}"
     if left := unpublished(path):
         return True, f"unpublished records: {', '.join(left[:3])}"
@@ -231,7 +284,7 @@ def main():
         return 2
     failed, gone, waiting, holds = 0, 0, 0, []
     paths = [tree["worktree"] for tree in trees]
-    pack_files = store_pack_files(root)
+    pack_state = (*store_pack_files(root), {})
     for tree in trees[1:]:
         path = tree["worktree"]
         if only and path not in only:
@@ -245,7 +298,7 @@ def main():
                 print(f"stays: {path}: never swept (detached, locked, kept by name, or this checkout)")
             continue
         try:
-            landed, why = verdict(root, tree, args.base, args.idle_hours, paths, bool(only), pack_files)
+            landed, why = verdict(root, tree, args.base, args.idle_hours, paths, bool(only), pack_state)
             if why or not landed:
                 if why:
                     holds.append(f"{'landed, but' if landed else 'not landed:'} {why}: {path} [{branch}]")

@@ -1,4 +1,5 @@
 # guards: tools/worktree_sweep.py
+import hashlib
 import json
 import os
 import shutil
@@ -234,12 +235,23 @@ class WorktreeSweep(unittest.TestCase):
         self.push()
         store = self.tmp / "store"
         (store / "packs").mkdir(parents=True)
+        git(store, "init", "-qb", "main")
+        old_mtn = b"old-pack"
+        new_mtn = b"new-pack-v2"
+        backed_bytes = b"1234"
         (store / "packs/props.json").write_text(json.dumps({
-            "files": {"backed/ok.glb": {"bytes": 4}}
+            "files": {"backed/ok.glb": {"bytes": len(backed_bytes), "sha256": hashlib.sha256(backed_bytes).hexdigest()}}
         }))
         (store / "packs/mountain.json").write_text(json.dumps({
-            "files": {"cave_stones_albedo_height.png": {"bytes": 100}}
+            "files": {"cave_stones_albedo_height.png": {"bytes": len(old_mtn), "sha256": hashlib.sha256(old_mtn).hexdigest()}}
         }))
+        git(store, "add", ".")
+        git(store, "commit", "-qm", "v1")
+        (store / "packs/mountain.json").write_text(json.dumps({
+            "files": {"cave_stones_albedo_height.png": {"bytes": len(new_mtn), "sha256": hashlib.sha256(new_mtn).hexdigest()}}
+        }))
+        git(store, "add", "packs/mountain.json")
+        git(store, "commit", "-qm", "v2")
         main_copy = self.main / "assets/props/shared/same.glb"
         main_copy.parent.mkdir(parents=True)
         main_copy.write_bytes(b"same-copy")
@@ -248,25 +260,30 @@ class WorktreeSweep(unittest.TestCase):
         backed = path / "assets/props/backed/ok.glb"
         sidecar_imp = path / "assets/props/own-rock/rock.glb.import"
         sidecar_uid = path / "assets/props/own-rock/rock.glb.uid"
-        regenerated = path / "assets/mountain/cave_stones_albedo_height.png"
+        older_pack = path / "assets/mountain/cave_stones_albedo_height.png"
         duplicated = path / "assets/props/shared/same.glb"
-        for f in (unpacked, backed, sidecar_imp, sidecar_uid, regenerated, duplicated):
+        for f in (unpacked, backed, sidecar_imp, sidecar_uid, older_pack, duplicated):
             f.parent.mkdir(parents=True, exist_ok=True)
         unpacked.write_bytes(b"new-model")
-        backed.write_bytes(b"1234")
+        backed.write_bytes(b"remade-door-model")
         sidecar_imp.write_text("import")
         sidecar_uid.write_text("uid")
-        regenerated.write_bytes(b"different-size-packed")
+        older_pack.write_bytes(old_mtn)
         duplicated.write_bytes(b"same-copy")
         self.age(path)
         said = self.sweep("--apply")
         self.assertIn("assets/props/own-rock/rock.glb", said)
+        self.assertIn("assets/props/backed/ok.glb", said)
         self.assertNotIn("rock.glb.import", said)
         self.assertNotIn("rock.glb.uid", said)
         self.assertNotIn("cave_stones_albedo_height.png", said)
         self.assertNotIn("same.glb", said)
         self.assertTrue(path.exists())
         unpacked.unlink()
+        said = self.sweep("--apply")
+        self.assertIn("assets/props/backed/ok.glb", said)
+        self.assertTrue(path.exists())
+        backed.write_bytes(backed_bytes)
         self.sweep("--apply")
         self.assertFalse(path.exists())
 
