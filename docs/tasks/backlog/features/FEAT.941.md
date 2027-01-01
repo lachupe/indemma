@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit New"
 verification: {"scenario": "Every stored house is byte-identical; each new field builds what it says inside and on the land; each refusal names room, field and value"}
 topic_plan: "self"
 fast_check: "tests/test_whole_record.py, tests/test_whole_houses.py, tests/test_whole_size.py, tests/test_whole_openings.py"
 deep_check: "tests/whole_house_smoke.gd on a shipped world once a house uses a new field"
+implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
+stage: "in-progress"
+branch: "feat/house-generator-forms-0101"
+worktree: "mume3d-hk-forms"
+assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-forms", "branch": "feat/house-generator-forms-0101", "started": "2027-01-01T15:08:44Z"}
 ---
 
 # FEAT.941 — Whole-house forms say their windows, a mended roof and a cold chimney
