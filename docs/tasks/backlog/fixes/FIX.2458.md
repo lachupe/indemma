@@ -79,3 +79,7 @@ Delivery feat/havens-plots-clean-0101 @ cb0ed92228. The automatic council notice
 - remaining: Scheduled bake, staged miniature and wall checks, then street-level views in storage/readings/havens-replace/review-1231/after-bake.txt
 - source: storage/readings/havens-replace/review-1231/second4.md and storage/jobs/havens-four-0101-runtime.log
 - recorded_by: 01a2ba48-15a0-7892-b09f-ea0ded9eaa7f
+
+## Note 2027-01-01
+
+Verified merge 254144e30b into integration/shared-bake-no-caverns-0101 on 1 January. This includes ac3acf8531. Main still 7905a77fa8. Before closing, check the matching staged miniature land and wall census, and compare the street-level captures in storage/readings/havens-replace/review-1231/after-bake.txt with storage/topics/havens-1810/landed-7905a77fa8/pics/.
