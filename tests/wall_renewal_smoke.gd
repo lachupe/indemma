@@ -142,9 +142,41 @@ func a_storey_not_shown() -> void:
 	check(not draw.work_waits() and not SideKitDraw.outdated(draw.built[UPSTAIRS], map), "it has its turn in the slice")
 	draw.free()
 
+func whole_look(draw: SideDraw, edge: String) -> Array:
+	return wall_of(draw, edge).find_children("WholeWall*", "MeshInstance3D", true, false).map(func(part: Node) -> AABB: return (part as MeshInstance3D).mesh.get_aabb())
+
+func a_whole_house() -> void:
+	var map := corner_town()
+	var plan: Dictionary = BuildingIndex.resolved(map, "finishes")["home"]["plan"]
+	make_whole(plan, "home")
+	plan[HouseWays.DOORS] = [doorway_part("home", "north", 8.0)]
+	var draw := standing(map)
+	var closed := whole_look(draw, DOOR_EDGE)
+	var plain := wall_of(draw, PLAIN_EDGE)
+	var door := wall_of(draw, DOOR_EDGE)
+	check(not closed.is_empty(), "a whole house stands on its side")
+	check(not SideKitDraw.outdated(draw.built[HOME_TILE], map), "a whole house just built is not out of date")
+	find_door(draw, map)
+	check(draw.work_waits(), "a way found in a whole house's wall is work to do")
+	draw.draw_under_body(AT_HOME, FrameBudget.new())
+	check(not is_same(wall_of(draw, DOOR_EDGE), door), "the whole house's wall is built again")
+	check(whole_look(draw, DOOR_EDGE) != closed, "and has the opening")
+	check(is_same(wall_of(draw, PLAIN_EDGE), plain), "its other wall is the same wall")
+	same_as_new(draw, map, "a whole house, found")
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	for room: String in ["yard", "lane", "croft"]:
+		policy.visit(room)
+	draw.follow_discovery()
+	draw.draw_under_body(AT_HOME, FrameBudget.new())
+	check_eq(whole_look(draw, DOOR_EDGE), closed, "the way no longer known, the whole house's wall is closed again")
+	same_as_new(draw, map, "a whole house, closed again")
+	draw.free()
+
 func run() -> void:
 	wall_by_wall()
 	a_storey_not_shown()
 	only_the_changed_walls()
 	away_from_the_body()
+	a_whole_house()
 	end_test(1 if failed else 0)

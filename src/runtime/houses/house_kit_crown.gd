@@ -1305,6 +1305,7 @@ static func roofs_over(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
 static func build(roof: MapRoof, anchor_id: String) -> bool:
 	var over := roofs_over(roof, anchor_id)
 	var targets := plans_on(roof, anchor_id, over)
+	roof.is_ceiling = over.is_empty() and not targets.is_empty() and TypedRead.flag(TypedRead.dict(targets[0], "crown"), WholeHouse.OPEN_ROOF)
 	var drawn := not targets.is_empty() and draw_plans(roof, HouseKitRoofs.block_of(over, anchor_id), targets)
 	HouseKitRoofs.keep_true(roof, over)
 	return drawn and not leaves_cells(roof, targets)

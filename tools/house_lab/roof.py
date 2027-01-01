@@ -4,7 +4,7 @@ import math
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from tools.house_lab import broken_roof, past_walls
+from tools.house_lab import broken_roof, mended_roof, past_walls
 from tools.house_lab import framing as F
 from tools.house_lab import hull as H
 from tools.house_lab import parts as P
@@ -138,7 +138,7 @@ def high_apex(r: Range) -> float:
 
 class RoofBuilder:
     def __init__(self, fixture, m: P.Measures, rooms: list[Room], axis: str, span: Fraction, chimney, form: str, high: int,
-                 pitch: float, eave: Fraction, covering: P.Covering):
+                 pitch: float, eave: Fraction, covering: P.Covering, verge: Fraction):
         self.b = None
         self.fixture = fixture
         self.m = m
@@ -155,7 +155,7 @@ class RoofBuilder:
         self.wrong: list[Diagnostic] = []
         self.cover = covering
         self.eave, self.thick = float(eave), float(covering.thick)
-        self.verge = 0.0 if form == "flat" else float(P.ROOF_STAND_IN.verge)
+        self.verge = 0.0 if form == "flat" else float(verge)
         boxes = [self.frame.rect(r) for r in rooms]
         self.plot = {("u", 0): min(b[0] for b in boxes), ("u", 1): max(b[1] for b in boxes),
                      ("v", -1): min(b[2] for b in boxes), ("v", 1): max(b[3] for b in boxes)}
@@ -177,6 +177,7 @@ class RoofBuilder:
             self.lay_fields(r)
         self.find_valleys()
         self.broken = broken_roof.BrokenRoof(self, fixture.broken) if fixture.broken else None
+        self.mended = mended_roof.MendedRoof(self, fixture.mended) if fixture.mended else None
         if self.step and not any(self.gable_step(r, idx) for r in self.ranges for idx in (0, 1)):
             self.wrong.append(Diagnostic("gable_jetty_no_end", fixture.key, P.q(0), P.q(0), "jetty",
                                          "no gable ends on a side the house may step out on"))
@@ -345,10 +346,11 @@ class RoofBuilder:
         parts = past_walls.kept_parts(poly, self.fixture.higher, heights, float(P.STOREY))
         if self.broken is not None:
             parts = [left for part in parts for left in self.broken.cut(source["range"], part)]
-        for i, part in enumerate(parts):
+        laid = [mended_roof.Piece(part) for part in parts] if self.mended is None else [piece for part in parts for piece in self.mended.cut(source, part)]
+        for i, (part, mend, sunk) in enumerate(laid):
             self.b.add_hull(f"{key}/{i}" if i else key, "roof_plane", "cutaway", "roof", source,
-                            H.column(part, plane, [(plane[0] + up, plane[1], plane[2])]), storey=storey, group="lid",
-                            material=self.cover.material)
+                            H.column(part, plane, [(plane[0] + up - sunk, plane[1], plane[2])]), storey=storey, group="lid",
+                            material=mend or self.cover.material)
 
     def within_parapet(self, r: Range, poly: list) -> list:
         if self.form != "flat":

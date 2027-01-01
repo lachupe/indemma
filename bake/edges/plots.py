@@ -22,6 +22,8 @@ WHOLE_WITHIN = 2e-3
 TRIES = 96
 CHOICES = ("roofs", "paints", "accents", "patterns", "ridges")
 RIDGES = ("x", "z")
+STATED = {"paint": "paints", "accent": "accents", "pattern": "patterns"}
+MOST_ALIKE = 1
 CLOSED, LOW, FRONT, BOARD = "x", "l", "f", "b"
 HIDDEN, HIDDEN_FRONT, PAINTED = "h", "g", "p"
 BROKEN_ROOFS, ROOF_LAYOUTS = (kit_house.HOLED, kit_house.HALF), 4
@@ -261,10 +263,48 @@ def looks(rows, houses):
             seen = seen_look(house, look)
             cost = (max((alike(seen, other) for other in beside), default=0), sum(alike(seen, other) for other in beside), turn)
             best = min(best or (cost, look, seen), (cost, look, seen), key=lambda found: found[0])
-            if cost[0] < 2:
+            if cost[0] <= MOST_ALIKE:
                 break
         chosen[house["key"]] = best[1:]
-    return {key: look for key, (look, _seen) in chosen.items()}
+    made = {key: look for key, (look, _seen) in chosen.items()}
+    return {**made, **own_looks(rows, houses, made)}
+
+
+def own_looks(rows, houses, drawn_looks):
+    found = {house["key"]: own_look(house, drawn_looks[house["key"]]) for house in houses if house["key"] in plot_house.table()["looks"]}
+    worn = {**drawn_looks, **found}
+    for house in (one for one in houses if one["key"] in found):
+        for other in houses:
+            if other["key"] != house["key"] and neighbours(rows, house["rooms"], other["rooms"]) \
+                    and alike(seen_look(house, worn[house["key"]]), seen_look(other, worn[other["key"]])) > MOST_ALIKE:
+                raise NoPlot("the look stated for %s shares more than one of roof, wall and accent with its neighbour %s: data/house_kit/plot_houses.json looks"
+                             % (house["key"], other["key"]))
+    return found
+
+
+def every_look_worn(houses):
+    """Refuses a row of `looks` that finds no house of its own in the full list of a whole map."""
+    rooms = {house["key"]: house["rooms"][0] for house in houses}
+    for key, row in plot_house.table()["looks"].items():
+        if key not in rooms:
+            raise NoPlot("the look of %s, room %s, is stated but no plot house has this key: data/house_kit/plot_houses.json looks" % (key, row.get("room")))
+        if row.get("room") != rooms[key]:
+            raise NoPlot("the look of %s names the room %s, but its house stands on %s: data/house_kit/plot_houses.json looks" % (key, row.get("room"), rooms[key]))
+
+
+def own_look(house, look):
+    row, options = plot_house.table()["looks"][house["key"]], looks_of(house)
+    asked = {name: value for name, value in row.items() if name not in ("room", "why")}
+    if not asked or not row.get("why"):
+        raise NoPlot("the look of %s states a paint, an accent or a pattern, and why: data/house_kit/plot_houses.json looks" % house["key"])
+    made = dict(zip(CHOICES, look, strict=True))
+    for name, value in asked.items():
+        held = options.get(STATED.get(name), ())
+        if value not in held:
+            raise NoPlot("the look of %s has the %s %r, but a %s house of the %s people may have: %s"
+                         % (house["key"], name, value, house["wall"], house["people"], ", ".join(held) or "no such choice"))
+        made[STATED[name]] = held.index(value)
+    return tuple(made[choice] for choice in CHOICES)
 
 
 def ways_of(sides, members, hidden=False):

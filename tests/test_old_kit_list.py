@@ -95,6 +95,15 @@ class OldPlacesList(unittest.TestCase):
             with self.subTest(file=file):
                 self.assertEqual(old_kit.family(file), kind)
 
+    def test_a_neighbour_of_a_whole_house_keeps_his_own_wall_on_the_list(self):
+        walls = object.__new__(old_kit.Walls)
+        walls.sky = {"1": "roofed", "2": "roofed", "3": "open"}
+        for shell, whole, edge, want in ((set(), {"1"}, "1:east|2:west", ["2"]), ({"2"}, {"1"}, "1:east|2:west", ["2"]), (set(), {"1"}, "1:south|3:north", []),
+                                         (set(), {"1", "2"}, "1:east|2:west", []), (set(), set(), "1:east|2:west", ["1", "2"]), ({"2"}, set(), "1:east|2:west", ["1"])):
+            walls.shell = shell
+            with self.subTest(shell=shell, whole=whole, edge=edge):
+                self.assertEqual(walls.owners(edge, whole), want)
+
     def test_a_lower_storey_is_roofed_old_when_the_one_above_is_not_shown(self):
         rooms = {room: {"look": {}, "culture": "elven", "people": "", "sky": "roofed", "exits": {}} for room in "123"}
         cells = [(0, 0, 0), (0, 0, 1), (5, 0, 0)]

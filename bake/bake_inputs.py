@@ -98,6 +98,7 @@ INPUTS = {
     "data/render/camp_outsides.json": "planes",
     "data/house_kit/street_widths.json": "planes",
     "data/house_kit/outer_crowns.json": "read",
+    "data/house_kit/land_plots.json": "read",
     "data/vocab/room_sizes.json": "read",
     "data/house_kit/elven_roofs.json": "read",
     "data/house_kit/beorn_crowns.json": "read",

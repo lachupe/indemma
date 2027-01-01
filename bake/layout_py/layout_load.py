@@ -61,7 +61,7 @@ def playable_spaces(hand, entries):
         if key not in entries:
             continue
         entry = entries[key]
-        if entry["members"] != [site["room"]] or entry["front"] != site["front"] + " south":
+        if entry["members"] != [site["room"]] or entry["front"] != site["front"] + " " + site["way"]:
             raise ValueError(f"{key}: the surveyed single-room house or its way in changed")
         x, y, width, depth, _ = site["plot"]
         portal = {"at": [x + width / 2, y + depth / 2], "size": [width, depth], "claim": True}

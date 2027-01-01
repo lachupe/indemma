@@ -1350,6 +1350,10 @@ func build_shade() -> void:
 	sheet.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	DrawReach.shadow_only(sheet)
 	sheet.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, CeilingScript.standard_edge() * wall_scale, 0.0))
+	var walls := WholeHouse.shade_over(_catalogue, id)
+	if walls.size != Vector3.ZERO:
+		sheet.scale = Vector3(walls.size.x / Grid.SIZE, 1.0, walls.size.z / Grid.SIZE)
+		sheet.position = walls.get_center()
 	add_child(sheet)
 
 func show_shade(on: bool) -> void:

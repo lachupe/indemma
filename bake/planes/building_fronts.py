@@ -885,23 +885,26 @@ def aside(row):
 
 
 def on_stamp(front, plates, site, plan):
-    """Stand the north door on the miniature's own floor. Its land is already made, including the walk to the door."""
+    """Stand the house's door on the miniature's own floor. Its land is already made, including the walk to the door."""
     from bake.planes import mouth_land as ml
     room = site["room"]
-    if (front["room"], front["side"], front["into"]) != (site["front"], "s", room):
+    way, door = site["way"], outer_crowns.BACK[site["way"]]
+    if (front["room"], front["side"], front["into"]) != (site["front"], way[0], room):
         raise ValueError(f"{room}: changed house front")
     field, home = plates[site["front"]], plates[room]
+    east, north = outer_crowns.INTO[way]
     x, y = ml.middle(field)
     cx, cy = ml.middle(home)
-    wide, deep = home["part"][:2]
-    if plan.get("way") != front["key"] or plan.get("rooms") != [room] or plan.get("door_side") != "north":
-        raise ValueError(f"{room}: no matching north-facing outer plan")
-    width, depth = plan["look"]["length"], plan["look"]["depth"]
-    if plan["door_foot"] != [0, 0, -depth / 2]:
+    wide, deep = reversed(home["part"][:2]) if east else home["part"][:2]
+    if plan.get("way") != front["key"] or plan.get("rooms") != [room] or plan.get("door_side") != door:
+        raise ValueError(f"{room}: no matching {door}-facing outer plan")
+    sizes = plan["look"]["length"], plan["look"]["depth"]
+    width, depth = sizes if plan["look"].get("front", "long") == "long" else reversed(sizes)
+    if plan["door_foot"] != [-east * depth / 2, 0, north * depth / 2]:
         raise ValueError(f"{room}: entrance off the surveyed threshold")
-    if (cx != x or (cy - y) * ml.CELL != (deep - ml.CELL) / 2 or width > wide or depth > deep
+    if (((cx - x) * ml.CELL, (cy - y) * ml.CELL) != (east * (ml.CELL - deep) / 2, north * (ml.CELL - deep) / 2) or width > wide or depth > deep
             or list(field.get("part", [ml.CELL, ml.CELL])[:2]) != [ml.CELL, ml.CELL]):
-        raise ValueError(f"{room}: house no longer fits the south edge of its field")
+        raise ValueError(f"{room}: house no longer fits the {way} edge of its field")
     return {"key": front["key"], "room": front["room"], "side": front["side"], "piece": front["piece"],
             "along": 0.0, "width": width, "depth": depth, "inside": True, "back": round(deep - depth, 4),
             "rise": round(ml.door_floor(home) - ml.door_floor(field), 4)}
