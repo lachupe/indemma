@@ -488,9 +488,14 @@ func mask_kits(node: Node3D, mask: PackedByteArray) -> void:
 		mask_holder(holder, mask)
 
 func mask_holder(holder: Node, mask: PackedByteArray) -> void:
-	if not holder.has_meta(SideKitDraw.EDGE_META):
+	var shown := false
+	if holder.has_meta(StreetRow.SIDES_META):
+		for local: int in holder.get_meta(StreetRow.SIDES_META) as PackedInt32Array:
+			shown = shown or mask[local] & (ROWS_SHOWN | HOUSE_SHOWN) != 0
+	elif holder.has_meta(SideKitDraw.EDGE_META):
+		shown = mask[int(holder.get_meta(SideKitDraw.EDGE_META))] & (ROWS_SHOWN | HOUSE_SHOWN) != 0
+	else:
 		return
-	var shown: bool = mask[int(holder.get_meta(SideKitDraw.EDGE_META))] & (ROWS_SHOWN | HOUSE_SHOWN) != 0
 	if shown != bool(holder.get_meta(SideKitDraw.MASKED_META, false)):
 		return
 	holder.set_meta(SideKitDraw.MASKED_META, not shown)
@@ -781,6 +786,9 @@ func release(tile: Vector4i) -> void:
 	node.queue_free()
 
 func uncount(part: Node) -> void:
+	var row_pieces := TypedRead.int_val(part.get_meta(StreetRow.COUNT_META, 0))
+	instances -= row_pieces
+	layers -= row_pieces
 	for child: Node in part.find_children("*", "MultiMeshInstance3D", true, false):
 		var layer := child as MultiMeshInstance3D
 		if layer != null:

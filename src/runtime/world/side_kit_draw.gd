@@ -833,12 +833,20 @@ static func low_side(catalogue: MapCatalogue, edge: String) -> bool:
 				return true
 	return false
 
+static func row_stands(edge: String, pieces: SidePieces, catalogue: MapCatalogue, warns := true) -> bool:
+	for side: String in StreetRow.edges_of(StreetRow.on(edge)):
+		if not hidden_ways(catalogue, side).is_empty():
+			return false
+	return StreetRow.stands(edge, pieces, catalogue, warns)
+
 static func lays_baked(pieces: SidePieces, catalogue: MapCatalogue, edge: String) -> bool:
 	if not WholeHouse.faces_on(edge, BuildingIndex.resolved(catalogue, "finishes")).is_empty():
 		return false
 	if not pieces.draws(edge) or not pieces.seen_outside(pieces.edge_index[edge], catalogue) or not pieces.inside_rooms(catalogue, edge).is_empty():
 		return false
 	if TypedRead.dict_of(JsonFile.fixed(StreetDressing.FENCES)).has(edge) and StreetDressing.fence_side(catalogue, edge, edge.get_slice(":", 0)) >= 0:
+		return false
+	if row_stands(edge, pieces, catalogue, false):
 		return false
 	return wall_seats(edge, BuildingIndex.resolved(catalogue, "sockets"), 0).is_empty() or low_side(catalogue, edge) or edge_spans(catalogue, pieces, edge).is_empty()
 
@@ -1312,6 +1320,9 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 	var made := Vector2i.ZERO
 	for reading: Array in readings(catalogue, by_edge.keys()):
 		var edge: String = reading[0]
+		if row_stands(edge, pieces, catalogue):
+			made += StreetRow.join(node, edge, int(locals.get(edge, -1)), prepared.get("tile", Vector4i.ZERO), catalogue)
+			continue
 		var walled: bool = reading[2]
 		var holder := Node3D.new()
 		holder.name = EDGE_PREFIX + edge.replace(":", "_").replace("|", "__") + (WALLED_READING if walled else "")
