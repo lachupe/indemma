@@ -19,7 +19,7 @@ The ground they stand on is in [ground-and-ways.md](ground-and-ways.md).
 | `src/runtime/rooms/people_floor.gd` | `PeopleFloor`: the floor the room's people stand on, from the bake's record |
 | `src/runtime/rooms/prop_laying.gd` | `PropLaying`: a room's furniture laid in steps, each item in its slot (`MapProps.build()` runs them all at once) |
 | `src/runtime/rooms/map_props.gd` | `MapProps`: footprints and building each prop's own nodes |
-| `src/shared/rooms/floor_route.gd` | `FloorRoute`: the shortest way on a floor that ends in a drop, and over to the next room |
+| `src/runtime/rooms/floor_route.gd` | `FloorRoute`: the shortest way on a floor that ends in a drop, and over to the next room |
 | `src/runtime/bodies/object_view.gd` | `RoomObjectView`: the procedural shapes no pack supplies (well, hearth, bed, bridge decks, mine cart ...) |
 | `src/runtime/ground/placement.gd` | `Placement.place(node, spot, footing)`: the one placement for everything on the land |
 | `src/runtime/rooms/prop_arrangement.gd` | `PropArrangement`: how many of a thing the words say, and how they stand (columns) |
@@ -230,7 +230,7 @@ stands closer or smaller. A fight may use the whole measured floor from the star
 
 A record with `"open": true`, in `people_floors.json` or on a play zone, marks a floor that ends in a drop (FEAT.924). Its outline is always
 the floor, however small it is and wherever the room's middle lies: there is no fall back to the wide circle, and whoever would stand off it
-stands at the nearest place on it. The walk keeps to it too (`FloorRoute`, `src/shared/rooms/floor_route.gd`): a step goes round the inner corners
+stands at the nearest place on it. The walk keeps to it too (`FloorRoute`, `src/runtime/rooms/floor_route.gd`): a step goes round the inner corners
 and crosses to the next room where both floors reach the side, and the room's people walk in, out and about the same way. A side the outline
 does not reach is left from the outline's nearest point. Every stop lies on the floor of its own room; where two floors meet at different
 heights the figure steps from one to the other at the side. Quick steps keep the whole unfinished way, and a step between two ordinary rooms in it

@@ -9,7 +9,7 @@ point, because that record has none: the game takes the hand's player spot, else
 
 hand_records() checks what a row says alone (the preflight runs it: tools/input_guards.py), check() what it says against the placed rooms.
 Either stops the bake with the row, the room and the reason. An exit between two open floors passes where the edges the game takes as
-their openings (src/shared/rooms/floor_route.gd gates()) share a stretch of the side in map units. Only rooms the layout names beside each
+their openings (src/runtime/rooms/floor_route.gd gates()) share a stretch of the side in map units. Only rooms the layout names beside each
 other on that side are compared (its `neighbours`, the list the game's walk asks too): between rooms that lie apart the game walks from
 door to door, and rooms in different frames have no common map units.
 

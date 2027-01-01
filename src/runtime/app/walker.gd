@@ -315,6 +315,8 @@ func climb_model(figure: EntityView, climb: PackedVector3Array, strides: PackedS
 		var back: PackedVector3Array = path_over_strides(figure, strides, to, spot)
 		if back.is_empty():
 			back = path_in_one_room(to, figure.position, spot)
+		else:
+			figure.set_meta(STRIDES, strides)
 		var ahead: Vector3 = RectIndex.flat(back[0] - figure.position)
 		climb_along(figure, back, ahead, to, duration, on_floor)
 		return ahead.normalized()
@@ -341,8 +343,8 @@ func climb_along(figure: EntityView, path: PackedVector3Array, towards: Vector3,
 	for point: Vector3 in path:
 		walked += at.distance_to(point)
 		var heading: Vector3 = RectIndex.flat(point - at, false)
-		if headings.is_empty() or headings[-1].angle_to(heading) > SAME_HEADING:
-			headings.append(heading)
+		if headings.is_empty() or (heading.length() >= 0.01 and headings[-1].angle_to(heading) > SAME_HEADING):
+			headings.append(heading if heading.length() >= 0.01 else towards)
 			reached.append(walked)
 		else:
 			reached[-1] = walked
