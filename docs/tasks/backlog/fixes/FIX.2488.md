@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"test": "test_cave_shell_overhead.py: a look past the ways ends on rock"}
 topic_plan: "self"
 fast_check: "test_cave_shell_overhead.py"
 deep_check: "landing gate"
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/land-bake-d-0101"
+worktree: "mume3d-bf-2490"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2490", "branch": "fix/land-bake-d-0101", "started": "2027-01-01T09:28:03Z"}
 ---
 
 # FIX.2488 — Rest of the slit over a cave's lip: 120948 loses 30 looks, the ceiling's edge stands off the hall's sides at 63 corners
