@@ -331,7 +331,8 @@ func no_label_of_the_unknown() -> void:
 
 func told_side(kit: String) -> Dictionary:
 	return {ShellFacts.KIND: "none", ShellFacts.CAVE: "", ShellFacts.KIT: kit, ShellFacts.OPENING: false, ShellFacts.MOUTH: false, ShellFacts.BUILDING: false,
-		ShellFacts.WIDE: false, ShellFacts.DOOR: false, ShellFacts.ENTRY: {"label": kit}, ShellFacts.FACES: 3, ShellFacts.AWAY: false}
+		ShellFacts.WIDE: false, ShellFacts.DOOR: false, ShellFacts.ENTRY: {"label": kit}, ShellFacts.FACES: 3, ShellFacts.AWAY: false,
+		ShellFacts.NOBODY: false}
 
 func sides_in_their_places() -> void:
 	for parted: Array in [[0], [2], [0, 1, 2, 3]]:
@@ -340,7 +341,7 @@ func sides_in_their_places() -> void:
 		for side: int in Grid.SIDES.size():
 			var told := told_side(Grid.SIDES[side])
 			view.shell_facts.sides.append(told.merged({ShellFacts.SEGMENTED: false}) if side not in parted else {ShellFacts.SEGMENTED: true,
-				ShellFacts.PIECES: [told_side("wall"), told], ShellFacts.SUMMARY: told, ShellFacts.OPENED: false, ShellFacts.WITH_DOOR: false})
+				ShellFacts.PIECES: [told_side("wall"), told], ShellFacts.SUMMARY: told, ShellFacts.OPENED: false, ShellFacts.WITH_DOOR: false, ShellFacts.NOBODY: false})
 		view.take_sides()
 		check_eq(view.side_kits, Grid.SIDES, "sides %s in parts: each side has its own kit" % [parted])
 		check_eq(view.door_entries.map(func(entry: Dictionary) -> String: return entry["label"]), Array(Grid.SIDES), "sides %s in parts: and its own door" % [parted])
