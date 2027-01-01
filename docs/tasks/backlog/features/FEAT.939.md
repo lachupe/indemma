@@ -12,36 +12,35 @@ verification: {}
 # FEAT.939 — Moria | Walk Durin's Chimney planks and surviving stair on supported stone in the baked world
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 1 January 2027, Moria session
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Go on, let Claude and High Worker get Durin’s Chimney ready for the next bake. Keep the angular architecture, proper stone supports. Let me see the same three views again and the stairs from both ends.
+>
+> What about the rest?
+
+Install the upper plank crossing, its roads and surviving stair as one walkable part of Moria. Preserve the eight-cell offset in the plan, existing MUME directions, discovery and the broken stair below. Keep the Endless Stair separate. Follow ADR 0583 and 0589. Depends on FEAT.924 for bounded movement. FEAT.925 owns tall jambs.
+
+Fact and owner: layout.layers, bake/layout_py/overlay_load.py:shipped.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Both approaches to the plank and the two ends of the stair are legible with the normal High camera. Visible bearings carry the angular stone and every landing meets its flight.
+- The player and nineteen figures fit on the plank at standard scale without feet over air. Walk both ways around the pillar, then from 37521 up to 37813 and back with continuous support.
+- Replace both bridge props together with the walkable structure. Prove the same floor holds with rooms shown and hidden. Keep adjacent exits and unrelated bridges intact.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Compare real room contacts and occupied volumes before and after. Check stair sweep, drops, headroom and the standing floor inset at both seams. Run the existing open_floor_walk_smoke, open_floor_smoke, room_steps_smoke and crowd_smoke with the integration. Record five matched views and routes. A private trial alone cannot close this ticket.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Moria lead chose x 1928 for the ownership boundary to include the foot at x 1926.5. Retain the north niche in its built bay. See private knowledge study/moria-architecture-1229 at 0b3cfe48, M4 join10/seam and high10.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2027-01-01 CET
+Commit: pending
+Implemented: candidate placement and supported floor polygons in the private study
+Validation: eleven offline tests. The earlier capture predates the new seam.
+Next action: compare production placement and connect the stair, stone and floor data.
+Blockers / unverified: open row export, real map alignment, collision and visual checks before the next shared bake.
