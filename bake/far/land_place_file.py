@@ -27,7 +27,8 @@ POINTS = SIDE // 2
 SHARE_LAYERS = 3
 TONE_HALVES = 1
 TONE_CODEC = 2
-TONE_QUALITY = 96
+NEAR_QUALITY = 96
+FAR_QUALITY = 100
 PACKING = 4
 LAYERS = 12
 PALETTE = 12
@@ -108,7 +109,7 @@ def unsealed(data):
     return raw
 
 
-def webp_of(rgb, codec, quality=TONE_QUALITY, packing=PACKING):
+def webp_of(rgb, codec, quality, packing=PACKING):
     out = io.BytesIO()
     Image.fromarray(np.ascontiguousarray(rgb, np.uint8), "RGB").save(out, "WEBP", lossless=codec == 1, quality=100 if codec == 1 else quality, method=PACKING if codec == 1 else packing)
     return out.getvalue()
@@ -169,7 +170,7 @@ def field_cells(x, s):
 
 
 def decoded(codec, layers, whole):
-    near, far, cliff = webp_of(whole, codec), webp_of(layers[FAR, ..., :3], codec), webp_of(layers[CLIFF, ..., :3], codec)
+    near, far, cliff = webp_of(whole, codec, NEAR_QUALITY), webp_of(layers[FAR, ..., :3], codec, FAR_QUALITY), webp_of(layers[CLIFF, ..., :3], codec, FAR_QUALITY)
     held = layers.copy()
     set_tones(held, webp_read(near), webp_read(far), webp_read(cliff))
     return near, far, cliff, held
@@ -213,8 +214,8 @@ def rooms_patch_of(owner, near_bare, far_bare, near, far, codec=TONE_CODEC):
         raise ValueError("land place: the patch without rooms changes nothing")
     said = (owner > 0)[..., None]
     told = frame_of(np.ascontiguousarray(owner, np.uint8).tobytes())
-    whole = webp_of(np.where(said.repeat(2, 0).repeat(2, 1), near_bare, near), codec or 1)
-    coarse = webp_of(np.where(said, far_bare, far), codec or 1)
+    whole = webp_of(np.where(said.repeat(2, 0).repeat(2, 1), near_bare, near), codec or 1, NEAR_QUALITY)
+    coarse = webp_of(np.where(said, far_bare, far), codec or 1, FAR_QUALITY)
     return Patch(ROOMS, 0, (0, 0, POINTS, POINTS), sealed(ROOMS_HEAD.pack(len(told), len(whole)) + told + whole + coarse), ROOMS_RAW)
 
 

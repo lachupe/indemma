@@ -792,7 +792,7 @@ def step(store, layout, say=print):
     try:
         names = {key: tile_name(key) for key in keys}
         tile_in = piece_runner.compute(STEP, keys, lambda key: tile_inputs(key, digests, neighbours(held, key), points, homes, pairs, minis, founds, mouths))
-        dirty = record.plan([names[key] for key in keys], ctx={"format": lpf.VERSION, "codec": lpf.TONE_CODEC, "quality": [lpf.TONE_QUALITY, lpf.PACKING], "looks": digest_of(ground_looks()), "webp": features.version("webp")}, tile_in={names[key]: tile_in[key] for key in keys})
+        dirty = record.plan([names[key] for key in keys], ctx={"format": lpf.VERSION, "codec": lpf.TONE_CODEC, "quality": [lpf.NEAR_QUALITY, lpf.FAR_QUALITY, lpf.PACKING], "looks": digest_of(ground_looks()), "webp": features.version("webp")}, tile_in={names[key]: tile_in[key] for key in keys})
         todo = [key for key in keys if names[key] in dirty]
 
         def solve(key):
