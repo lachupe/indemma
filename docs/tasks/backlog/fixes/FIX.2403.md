@@ -1,22 +1,21 @@
 ---
 id: "FIX.2403"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-bc"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"measurement": "Kept names carry an order that cannot tie or swap"}
 topic_plan: "self"
 fast_check: "test_records.py"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/reds-1230"
-worktree: "mume3d-bf-964"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "mume-bc", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/reds-1230", "started": "2026-12-30T16:35:24Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
-review: {"reviewer": "Opus reviewer a1da8298dc96295d8 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "1622d181ccba", "verdict": "land", "check": ["test_records.py"], "remaining": "the 50 passes beside load are not shown", "source": "storage/topics/bugfixing-1230/review-307.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+landed: "c257659947be 2027-01-01"
+review: {"reviewer": "Opus reviewer a1da8298dc96295d8 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "1622d181ccba", "verdict": "land", "check": ["test_records.py"], "remaining": "the 50 passes beside load are not shown", "source": "storage/topics/bugfixing-1230/review-307.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "c257659947be 2027-01-01"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: the 50 passes beside load are not shown; a review of what landed (510 commit(s) with changes after the judged 1622d181ccba) \u00b7 planned: measurement \u00b7 Kept names carry an order that cannot tie or swap"
 ---
 
 # FIX.2403 — test_records: two texts kept in the same moment come back in either order

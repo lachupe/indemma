@@ -1,21 +1,20 @@
 ---
 id: "FIX.2453"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "crumbling rock, a bank or a cliff closes no side with a ruined wall; crumbling walls and stone walls still do"}
 topic_plan: "self"
 fast_check: "tests/test_side_compose.py"
 deep_check: "in-memory side plan old against new over all rooms; next planned bake"
-stage: "handed-over"
-branch: "fix/words-b-1231"
-worktree: "mume3d-bf-2377"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/words-b-1231", "started": "2026-12-31T03:14:38Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "ddadc3a8dc", "verdict": "land", "check": ["test_side_compose.py"], "source": "<storage>/topics/bugfixing-1230/review-335.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "f97f82425acf 2027-01-01"
+landed_work: "ddadc3a8dcaf"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "ddadc3a8dc", "verdict": "land", "check": ["test_side_compose.py"], "source": "<storage>/topics/bugfixing-1230/review-335.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "f97f82425acf 2027-01-01"}
+closed: "2027-01-01"
 ---
 
 # FIX.2453 — Crumbling rock, cliffs and banks are read as a ruined wall (6975 east and others)

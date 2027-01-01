@@ -1,22 +1,20 @@
 ---
 id: "FIX.2467"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "Rock texture outside a mountain mouth, no black underside under a water exit"}
 topic_plan: "self"
 fast_check: "smoke of the outside land"
 deep_check: "quick_gate --landing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
-branch: "fix/cave-mouth-land-0101"
-worktree: "mume3d-bf-2143"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-mouth-land-0101", "started": "2026-12-31T19:47:41Z"}
-stage_note: "In work since 31 Dec evening, brief in storage/topics/bugfixing-1230/o4-mouths"
+landed: "6f71b04ec56c 2027-01-01"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Rock texture outside a mountain mouth, no black underside under a water exit"
 ---
 
 # FIX.2467 — The land outside a cave's way out has no rock texture and no trees, and black rock shows under the sill at water exits

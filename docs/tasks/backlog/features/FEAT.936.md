@@ -1,22 +1,20 @@
 ---
 id: "FEAT.936"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "House Kit Rivendell"
+owner: "unassigned"
 verification: {"scenario": "Inspect 117140 north timber crossing into 117141, rock drops and wall continuity."}
 topic_plan: "self"
 fast_check: "Focused generator tests and geometry checks"
 deep_check: "Inspect landed approach through the fissure and gate from the road"
 track: "House kit"
-stage: "in-progress"
-branch: "feat/badland-ring-0101"
-worktree: "mume3d-badland-ring-0101"
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House Kit Rivendell", "machine": "archalpha", "worktree": "mume3d-badland-ring-0101", "branch": "feat/badland-ring-0101", "started": "2027-01-01T00:37:10Z"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House Kit Rivendell"]
-review: {"reviewer": "Codex review_high", "model": "Codex", "day": "2027-01-01", "sha": "fad03b6bcb06", "verdict": "land", "check": ["test_fort_courts.py", "land_holes_smoke"], "source": "Independent Codex reviews in storage/topics/site-atlas-0101/review-high.md and review-towers.md. Gate and post-bake views still due.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
+landed: "57c3aa760204 2027-01-01"
+review: {"reviewer": "Codex review_high", "model": "Codex", "day": "2027-01-01", "sha": "fad03b6bcb06", "verdict": "land", "check": ["test_fort_courts.py", "land_holes_smoke"], "source": "Independent Codex reviews in storage/topics/site-atlas-0101/review-high.md and review-towers.md. Gate and post-bake views still due.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "57c3aa760204 2027-01-01"}
+closed: "2027-01-01"
 ---
 
 # FEAT.936 — Fornost road Black Tower, badland wall ring and fissure crossing

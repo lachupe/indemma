@@ -1,23 +1,21 @@
 ---
 id: "FIX.2021"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"test": "store.canon refuses Infinity and NaN and an unset footprint centre is absent"}
 topic_plan: "self"
 fast_check: "tests/test_piece_store.py, tests/test_layout_py_placement.py"
 deep_check: "landing gate, then the bake with no nonfinite piece"
-stage: "in-progress"
-branch: "fix/store-finite-bake-1231"
-worktree: "mume3d-bf-964"
-stage_note: "D3: built on integration/bake-1231, for the bake after today's"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/store-finite-bake-1231", "started": "2026-12-31T08:49:51Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "66af742ec4", "verdict": "land", "check": ["test_piece_store.py"], "source": "<storage>/topics/bugfixing-1230/review-345.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "66af742ec40c 2027-01-01"
+landed_work: "66af742ec40c"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "66af742ec4", "verdict": "land", "check": ["test_piece_store.py"], "source": "<storage>/topics/bugfixing-1230/review-345.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "66af742ec40c 2027-01-01"}
+closed: "2027-01-01"
 ---
 
 # FIX.2021 — The piece store accepts Infinity and NaN: give the unset footprint_centre a real value, then refuse them

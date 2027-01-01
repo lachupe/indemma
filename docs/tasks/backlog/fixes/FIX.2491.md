@@ -1,20 +1,20 @@
 ---
 id: "FIX.2491"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "The side has no hewn piece and stays shut from both rooms"}
 topic_plan: "self"
 fast_check: "tests/test_rock_sides.py with a built room that has no wall facts"
 deep_check: "lines of sight at the side on the baked pieces and shell"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
-branch: "fix/cave-way-open-0101"
-worktree: "mume3d-bf-2315"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2315", "branch": "fix/cave-way-open-0101", "started": "2027-01-01T08:34:02Z"}
+landed: "f2d975bcf74c 2027-01-01"
+landed_work: "e1cbc28de3df"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 The side has no hewn piece and stays shut from both rooms"
 ---
 
 # FIX.2491 — Certain Death 109782 has no wall of its own: its north side to Slanting Burrow 109790 still stands as a hewn wall panel

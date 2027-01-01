@@ -1,21 +1,20 @@
 ---
 id: "FIX.2398"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "no black face seen from 2016 at the FIX.2258 camera"}
 topic_plan: "self"
 fast_check: "terrain_smoke"
 deep_check: "2016 picture"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
-branch: "fix/cave-mouth-land-0101"
-worktree: "mume3d-bf-2143"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-mouth-land-0101", "started": "2026-12-31T19:46:46Z"}
+landed: "2bcee51c84a9 2027-01-01"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 no black face seen from 2016 at the FIX.2258 camera"
 ---
 
 # FIX.2398 — Black pit at the south-west corner of the dug-in hut of 2005, seen from 2016

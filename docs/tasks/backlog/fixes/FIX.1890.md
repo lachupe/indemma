@@ -1,21 +1,21 @@
 ---
 id: "FIX.1890"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "each closed water side over an empty cell has its ground at or over the water, or a reason from the words"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_mountain_banks"
 deep_check: "python3 tools/low_banks.py on the next kept bake"
 track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing laptop", "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "session fix-1895-1890"]
-stage: "in-progress"
-branch: "fix/water-one-level-0101"
-worktree: "mume3d-bf-1400"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1400", "branch": "fix/water-one-level-0101", "started": "2026-12-31T21:42:37Z"}
+landed: "7297b85f804a 2027-01-01"
+landed_work: "dbb70b0db303"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 each closed water side over an empty cell has its ground at or over the water, or a reason from the words"
 ---
 
 # FIX.1890 — Empty land beside a river stands under the water (closed sides over empty cells)

@@ -1,7 +1,7 @@
 ---
 id: "FIX.2414"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,6 +11,9 @@ topic_plan: "self"
 fast_check: "tests/test_house_drawers_ratchet.py"
 deep_check: "elven_roofs.py planned again on the baked world gives the same list"
 track: "House kit track"
+landed: "c2f53aeb9073 2027-01-01"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2414 --session=ID"
 ---
 
 # FIX.2414 — Regenerate the elven roofs for the joined elven houses, and the Havens miniatures with them

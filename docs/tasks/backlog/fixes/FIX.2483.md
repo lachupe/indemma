@@ -1,22 +1,20 @@
 ---
 id: "FIX.2483"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House Kit New"
+owner: "unassigned"
 track: "House kit"
 verification: {"visual": "After a bake the named rooms show what the acceptance lists"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_post_foot tests.test_side_kits"
 deep_check: "bake and pictures of the named rooms"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
-stage: "handed-over"
-branch: "fix/bedroom-post-103763-1231"
-worktree: "mume3d-hk-post"
-stage_note: "pushed; no gate, review or bake yet"
-assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-post", "branch": "fix/bedroom-post-103763-1231", "started": "2026-12-31T16:03:20Z"}
+landed: "894adcad8492 2027-01-01"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.2483 — A wall copied from the room across is laid twice on one line

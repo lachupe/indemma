@@ -1,23 +1,21 @@
 ---
 id: "MAPEDIT.1847"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House Kit Grey Havens"
+owner: "unassigned"
 requests: ["FIX.2471"]
 verification: {"visual": "Behind each of the six street fronts stands a whole house, and the front is its own wall"}
 topic_plan: "self"
 fast_check: "python -m unittest tests.test_street_rows"
 deep_check: "street_row_smoke and street level after scheduled bake"
-review: {"reviewer": "freshplots", "model": "Codex", "day": "2027-01-01", "sha": "ac3acf8531", "verdict": "land", "check": ["test_street_rows.py", "street_row_smoke"], "remaining": "Scheduled bake, staged miniature and wall checks, then street-level views in storage/readings/havens-replace/review-1231/after-bake.txt", "source": "storage/readings/havens-replace/review-1231/second4.md and storage/jobs/havens-four-0101-runtime.log", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"}
 implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
-stage: "handed-over"
-branch: "feat/havens-plots-join-0101@ac3acf8531"
-worktree: "mume3d-havens-four-0101"
-stage_note: "Pushed and reviewed. Godot street_row_smoke passed 29 checks on ac3acf8531. Targeted Python passed 37. Integration request bfb7a642b174 for joined gate and bake, verify post-bake views. No standalone bake."
-assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "House Kit Grey Havens", "machine": "archalpha", "worktree": "mume3d-havens-four-0101", "branch": "feat/havens-plots-join-0101@ac3acf8531", "started": "2027-01-01T00:03:08Z"}
+landed: "494983432e16 2027-01-01"
+review: {"reviewer": "freshplots", "model": "Codex", "day": "2027-01-01", "sha": "ac3acf8531", "verdict": "land", "check": ["test_street_rows.py", "street_row_smoke"], "remaining": "Scheduled bake, staged miniature and wall checks, then street-level views in storage/readings/havens-replace/review-1231/after-bake.txt", "source": "storage/readings/havens-replace/review-1231/second4.md and storage/jobs/havens-four-0101-runtime.log", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "landed": "494983432e16 2027-01-01"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Scheduled bake, staged miniature and wall checks, then street-level views in storage/readings/havens-replace/review-1231/after-bake.txt; a review of what landed (50 commit(s) with changes after the judged ac3acf8531)"
 ---
 
 # MAPEDIT.1847 — Grey Havens: planned houses behind six street fronts that stand without one

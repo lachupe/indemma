@@ -1,7 +1,7 @@
 ---
 id: "FIX.2463"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,7 +12,10 @@ topic_plan: "self"
 fast_check: "tests/test_wall_owners.py"
 deep_check: "python3 -m bake.tools.house_walls_census on the baked world"
 implementers: ["6f05406a-8f1e-50de-9ca7-a08a71901553"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "f0d799a23bcf", "verdict": "land", "source": "<storage>/reviews-1230/review-2463-garden-path.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "f0d799a23bcf 2027-01-01"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "f0d799a23bcf", "verdict": "land", "source": "<storage>/reviews-1230/review-2463-garden-path.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "f0d799a23bcf 2027-01-01"}
+stage: "live"
+stage_note: "Missing to close: a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 In room 105227 and along Rivendell's garden path after the bake, house fronts are level and as long as their houses; tests/test_wall_owners.py passes on that world"
 ---
 
 # FIX.2463 — House walls stepping down Rivendell's garden path belong to no house

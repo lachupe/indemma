@@ -1,21 +1,21 @@
 ---
 id: "FIX.2499"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Mapedit and map fixes"
+owner: "unassigned"
 verification: {"visual": "Standing on the bridge in 5110 the fissure under it is dark and deep, with no floor"}
 topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures of 5110"
-stage: "in-progress"
-branch: "fix/fissure-floor-0101"
-worktree: "mume3d-me-greathedge"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-greathedge", "branch": "fix/fissure-floor-0101", "started": "2026-12-31T23:16:46Z"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
-review: {"reviewer": "independent reviewer of the chasm floor", "model": "opus", "day": "2027-01-01", "sha": "b7085bd09d8f", "verdict": "land", "check": ["land_holes_smoke"], "remaining": "lands only with the bake; one picture of 5110 on the baked world", "source": "<storage>/topics/town-reports-1231/REVIEW-2499.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+landed: "f034ef6628dc 2027-01-01"
+landed_work: "b7085bd09d8f"
+review: {"reviewer": "independent reviewer of the chasm floor", "model": "opus", "day": "2027-01-01", "sha": "b7085bd09d8f", "verdict": "land", "check": ["land_holes_smoke"], "remaining": "lands only with the bake; one picture of 5110 on the baked world", "source": "<storage>/topics/town-reports-1231/REVIEW-2499.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "f034ef6628dc 2027-01-01"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: lands only with the bake; one picture of 5110 on the baked world"
 ---
 
 # FIX.2499 — A flat land floor lies under the Fissure bridge 5110 where the room has a chasm

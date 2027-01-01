@@ -1,20 +1,20 @@
 ---
 id: "FEAT.937"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Ost-in-Edhil worker"
+owner: "unassigned"
 verification: {"visual": "From the decks of 13361 and 13367 six strands show on each hanger and every hanger meets the ceiling"}
 topic_plan: "self"
 fast_check: "silver_span_smoke"
 deep_check: "silver_chains_smoke, deck_one_walk_smoke"
 implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
-stage: "handed-over"
-branch: "feat/edhil-silver-span-0101@21b8ab4c0c"
-worktree: "mume3d-edhil-silver"
-assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-edhil-silver", "branch": "feat/edhil-silver-span-0101@21b8ab4c0c", "started": "2027-01-01T14:14:34Z"}
+landed: "1a88b88fbe1a 2027-01-01"
+landed_work: "1a88b88fbe1a"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FEAT.937 — The two Gilded Suspension Bridges hang from silver chains woven round iron rods (13361, 13367)

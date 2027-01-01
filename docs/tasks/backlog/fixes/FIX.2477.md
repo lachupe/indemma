@@ -1,14 +1,17 @@
 ---
 id: "FIX.2477"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 requests: ["72b0db2c5aeebc550cb485eb93042cdb", "b73a1553268fdf7d6a7f0a0e0018c0dd", "54491033a501a02f3f5cbf9b192ae355"]
-review: {"reviewer": "aed84b773c8389efd", "model": "opus", "day": "2026-12-31", "sha": "ec892500406c", "verdict": "land", "check": ["test_edges_door_look.py"], "remaining": "stand-in row for the carved leaf before landing; bake edges; then look at 3769 north and 3773 south", "source": "<storage>/topics/town-reports-1231/REVIEW-doors.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+landed: "d6cb3c1ec384 2027-01-01"
+review: {"reviewer": "aed84b773c8389efd", "model": "opus", "day": "2026-12-31", "sha": "ec892500406c", "verdict": "land", "check": ["test_edges_door_look.py"], "remaining": "stand-in row for the carved leaf before landing; bake edges; then look at 3769 north and 3773 south", "source": "<storage>/topics/town-reports-1231/REVIEW-doors.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "d6cb3c1ec384 2027-01-01"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: stand-in row for the carved leaf before landing; bake edges; then look at 3769 north and 3773 south; the builder's name, to know the review is independent (ticket_review.py attribute FIX.2477 --session=NAME); the picture check (the request stores a camera)"
 ---
 
 # FIX.2477 — A found door in a stone wall has the wall's own stone and a plain brown back

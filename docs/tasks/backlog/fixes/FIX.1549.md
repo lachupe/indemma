@@ -1,23 +1,20 @@
 ---
 id: "FIX.1549"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "A way whose words say slope keeps a slope"}
 topic_plan: "self"
 fast_check: "own test on the branch"
 deep_check: "landing gate"
 track: "Bugfixing"
-stage: "in-progress"
-branch: "fix/climbs-bake-1231"
-worktree: "mume3d-bf-2368"
-stage_note: "worker D5, bake after 12-31"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2368", "branch": "fix/climbs-bake-1231", "started": "2026-12-31T08:49:18Z"}
 implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Laptop Stabilization"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "da1f3896ea", "verdict": "land", "check": ["test_way_plate_fit.py"], "source": "<storage>/topics/bugfixing-1230/review-360.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "da1f3896ea8f 2027-01-01"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "da1f3896ea", "verdict": "land", "check": ["test_way_plate_fit.py"], "source": "<storage>/topics/bugfixing-1230/review-360.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "da1f3896ea8f 2027-01-01"}
+closed: "2027-01-01"
 ---
 
 # FIX.1549 — A way down whose words say slope is shrunk to a hole when its room has no place for it (115143 down)

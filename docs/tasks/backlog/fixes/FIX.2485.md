@@ -1,21 +1,21 @@
 ---
 id: "FIX.2485"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 requests: ["FIX.2240"]
 verification: {"test": "Covering smokes pass and pictures show no panel in a dug passage"}
 topic_plan: "self"
 fast_check: "face_opening_smoke"
 deep_check: "stairs_in_sight_smoke, hidden_flight_smoke, one picture run"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "handed-over"
-branch: "fix/2485-stair-dark-0101"
-worktree: "mume3d-bf-2426"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/2485-stair-dark-0101", "started": "2026-12-31T18:27:39Z"}
+landed: "5cf567d085b3 2027-01-01"
+landed_work: "27e6933bdc2b"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.2485 — A dark panel stands across a stair's doorway in a dug passage

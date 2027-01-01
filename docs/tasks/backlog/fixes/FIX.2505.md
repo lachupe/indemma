@@ -1,21 +1,21 @@
 ---
 id: "FIX.2505"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"test": "walk_round_smoke: a short last stretch keeps the facing of the stretch before"}
 topic_plan: "self"
 fast_check: "walk_round_smoke"
 deep_check: "landing gate"
 track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
-branch: "fix/client-bundle-b-0101"
-worktree: "mume3d-bf-2505"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2505", "branch": "fix/client-bundle-b-0101", "started": "2027-01-01T09:26:55Z"}
+landed: "c257659947be 2027-01-01"
+landed_work: "c257659947be"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.2505 — A walk that ends within 10 mm of a floor corner leaves the figure facing its old way

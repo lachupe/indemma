@@ -1,20 +1,19 @@
 ---
 id: "FIX.2503"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"test": "test_land_place.py: cliff_near and laid_mini without sheer ground"}
 topic_plan: "self"
 fast_check: "test_land_place.py"
 deep_check: "next normal bake"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
-branch: "fix/small-rules-0101"
-worktree: "mume3d-bf-2490"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2490", "branch": "fix/small-rules-0101", "started": "2027-01-01T08:33:46Z"}
+landed: "756f706accaa 2027-01-01"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.2503 — Far view: a miniature drawn without its sheer ground stops the bake (cliff_near reads None)

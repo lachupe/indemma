@@ -1,20 +1,19 @@
 ---
 id: "FIX.2486"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Ost-in-Edhil worker"
+owner: "unassigned"
 verification: {"visual": "From 13361 looking north and 13367 looking south the water of 13386 is seen past the rail with no wall across it"}
 topic_plan: "self"
 fast_check: "tests.test_open_span_sides"
 deep_check: "tests.test_cave_shell_corners, open_rock_sights_smoke"
 implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
-stage: "handed-over"
-branch: "fix/edhil-deck-sides-1231@521554661a"
-worktree: "mume3d-edhil-banks-wet"
-assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-edhil-banks-wet", "branch": "fix/edhil-deck-sides-1231@521554661a", "started": "2027-01-01T01:51:35Z"}
+landed: "494983432e16 2027-01-01"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.2486 — A bridge over a cave's open water stands between full walls: its long sides hide the water (13361, 13367)

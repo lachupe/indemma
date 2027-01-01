@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1843"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,10 @@ request_id: "81d05be2158aae32553e1c7cda5c18e9"
 requested_at: "2026-12-31T15:36:09Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
-review: {"reviewer": "floors reviewer (fresh)", "model": "opus", "day": "2026-12-31", "sha": "875a7cf1d057", "verdict": "land", "check": ["test_fornost_baths.py"], "remaining": "bake, view 3915", "source": "<storage>/topics/town-reports-1231/REVIEW-floors.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+landed: "a871c537c2cd 2027-01-01"
+review: {"reviewer": "floors reviewer (fresh)", "model": "opus", "day": "2026-12-31", "sha": "875a7cf1d057", "verdict": "land", "check": ["test_fornost_baths.py"], "remaining": "bake, view 3915", "source": "<storage>/topics/town-reports-1231/REVIEW-floors.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "a871c537c2cd 2027-01-01"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: bake, view 3915; the builder's name, to know the review is independent (ticket_review.py attribute MAPEDIT.1843 --session=NAME); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1843 — also, the pool, is it really under the open air, no roof?

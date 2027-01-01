@@ -1,7 +1,7 @@
 ---
 id: "FIX.1400"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,7 +12,10 @@ fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 track: "Bugfixing"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "424f431aba", "verdict": "land", "check": ["test_canyon_body.py"], "source": "<storage>/topics/bugfixing-1230/review-362.md", "held_by": ["Reviews (Antigravity)"], "answers": "Review 362 LAND (fix/1400-canyon-crossing-0101 @ 424f431aba): verify_canyon_walks demoted to report-only expect.note with count in walks, removed from count_bands.json, facts.json and test_canyon_body.py updated cleanly.", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "14648a3ce522 2027-01-01"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "424f431aba", "verdict": "land", "check": ["test_canyon_body.py"], "source": "<storage>/topics/bugfixing-1230/review-362.md", "held_by": ["Reviews (Antigravity)"], "answers": "Review 362 LAND (fix/1400-canyon-crossing-0101 @ 424f431aba): verify_canyon_walks demoted to report-only expect.note with count in walks, removed from count_bands.json, facts.json and test_canyon_body.py updated cleanly.", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "14648a3ce522 2027-01-01"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 424f431aba) \u00b7 planned: scenario \u00b7 A walked path across a canyon dips a little and is never the canyon's deepest room"
 ---
 
 # FIX.1400 — A walked path that crosses a canyon drops by the canyon's whole depth

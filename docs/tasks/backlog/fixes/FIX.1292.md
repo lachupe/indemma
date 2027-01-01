@@ -1,11 +1,11 @@
 ---
 id: "FIX.1292"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "House Kit New"
+owner: "unassigned"
 verification: {"visual": "Each occupied stretch has one owner. Preserve hand grouping, special homes, open yards, irregular plots and every true way. No isolated door or roof over a yard."}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare plan membership and way spans on a half plot, shared row, independent neighbours and an explicit one_roof."
@@ -13,11 +13,9 @@ deep_check: "Walk Hummock Lane and the Pony block through reload and compare vis
 requests: ["a249447102492a7185a51ae917251fe1"]
 track: "House kit track"
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
-stage: "handed-over"
-branch: "fix/1292-thirty-houses-1231@b6339e4e48"
-worktree: "mume3d-hk-oneplan"
-stage_note: "gate on 7eb927c741 (same tree): 8 of 8 game tests, 31 of 32 Python modules; the elven roof test waits for the shared bake with the user's word"
-assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-oneplan", "branch": "fix/1292-thirty-houses-1231@b6339e4e48", "started": "2026-12-31T15:23:47Z"}
+landed: "0a754e9ea098 2027-01-01"
+stage: "shots"
+stage_note: "landed 2027-01-01; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; camera unclear: the text of FIX.1292 names FIX.1291, MAPEDIT.1482; say whose request it is with task_index.py set FIX.1292 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; the picture check (the request stores a camera)"
 ---
 
 # FIX.1292 — Resolve house footprints, openings and roofs from one plan including partial plots

@@ -1,23 +1,21 @@
 ---
 id: "FIX.2480"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Pull"
+owner: "unassigned"
 requests: ["e53702553b8244253a13d4f31ac1dbec"]
-review: {"reviewer": "tower reviewer (fresh)", "model": "opus", "day": "2026-12-31", "sha": "93308c05d483", "verdict": "land", "check": ["lane_bend_smoke"], "remaining": "run lane_bend_smoke; look at the hatch of 17856 while moving", "source": "<storage>/topics/town-reports-1231/REVIEW-tower.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 verification: {"scenario": "On 17856 the floor round the hatch keeps still while the camera moves"}
 topic_plan: "self"
 fast_check: "lane_bend_smoke"
 deep_check: "landing gate"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Pull"]
-stage: "handed-over"
-branch: "integration/mapedit-nonbake-0101@6c8b0bbb1eb8a2d41d0a3f6e5e0f2dda27f960fe"
-worktree: "mume3d-me-nonbake"
-stage_note: "ready for coordinator"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-nonbake", "branch": "integration/mapedit-nonbake-0101@6c8b0bbb1eb8a2d41d0a3f6e5e0f2dda27f960fe", "started": "2027-01-01T16:23:31Z"}
+landed: "80dae7b0c2eb 2027-01-01"
+review: {"reviewer": "tower reviewer (fresh)", "model": "opus", "day": "2026-12-31", "sha": "93308c05d483", "verdict": "land", "check": ["lane_bend_smoke"], "remaining": "run lane_bend_smoke; look at the hatch of 17856 while moving", "source": "<storage>/topics/town-reports-1231/REVIEW-tower.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "80dae7b0c2eb 2027-01-01"}
+stage: "shots"
+stage_note: "landed 2027-01-01; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: run lane_bend_smoke; look at the hatch of 17856 while moving; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 On 17856 the floor round the hatch keeps still while the camera moves"
 ---
 
 # FIX.2480 — Tower at the Gate 17856: the floor round the hatch flickers

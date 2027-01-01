@@ -1,23 +1,21 @@
 ---
 id: "FIX.2125"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "A one-step cave shell run refuses finished records"}
 topic_plan: "self"
 fast_check: "tests of the cave shell step"
 deep_check: "landing gate"
 track: "Bugfixing"
-stage: "in-progress"
-branch: "fix/store-finite-bake-1231"
-worktree: "mume3d-bf-964"
-stage_note: "D3: built on integration/bake-1231, for the bake after today's"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/store-finite-bake-1231", "started": "2026-12-31T08:49:00Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "66af742ec4", "verdict": "land", "check": ["test_cave_shell_rerun.py"], "source": "<storage>/topics/bugfixing-1230/review-345.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "d1b4b07ce3e5 2027-01-01"
+landed_work: "66af742ec40c"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "66af742ec4", "verdict": "land", "check": ["test_cave_shell_rerun.py"], "source": "<storage>/topics/bugfixing-1230/review-345.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "d1b4b07ce3e5 2027-01-01"}
+closed: "2027-01-01"
 ---
 
 # FIX.2125 — A one-step cave preview shows caves the bake never makes

@@ -1,22 +1,20 @@
 ---
 id: "FIX.2069"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "the acceptance lines hold in pictures of the named rooms"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/hidden-mouth-land-0101"
-worktree: "mume3d-bf-1549"
-stage_note: "Plan (a) approved in review 372; bake half being built, brief o12-mouthland; the client half must land with it"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1549", "branch": "fix/hidden-mouth-land-0101", "started": "2026-12-31T21:10:43Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "fresh reviewer, 1 January evening", "model": "Claude Opus", "day": "2027-01-01", "sha": "c456c6d43645", "verdict": "land", "check": ["found_land_smoke", "gate_unknown_beyond_smoke"], "measured": "land frame 135 s before, a few ms after", "remaining": "Only the standstill when many ways change at once; the rest of the ticket is not judged", "source": "<storage>/topics/found-land-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+landed: "10a9fcecd04f 2027-01-01"
+review: {"reviewer": "fresh reviewer, 1 January evening", "model": "Claude Opus", "day": "2027-01-01", "sha": "c456c6d43645", "verdict": "land", "check": ["found_land_smoke", "gate_unknown_beyond_smoke"], "measured": "land frame 135 s before, a few ms after", "remaining": "Only the standstill when many ways change at once; the rest of the ticket is not judged", "source": "<storage>/topics/found-land-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "landed": "10a9fcecd04f 2027-01-01"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Only the standstill when many ways change at once; the rest of the ticket is not judged \u00b7 planned: scenario \u00b7 the acceptance lines hold in pictures of the named rooms"
 ---
 
 # FIX.2069 — Hidden ways into a hillside: the land shows a level notch and a slot before the unfound mouth (111814 east, 2718 west; 140 of 303 mouths are hidden)

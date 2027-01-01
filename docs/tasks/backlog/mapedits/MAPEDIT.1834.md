@@ -1,21 +1,19 @@
 ---
 id: "MAPEDIT.1834"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House Kit New"
+owner: "unassigned"
 verification: {"visual": "After a bake 8066, 119443, 99000, 114374, 115658, 8003, 8020 and 96845 show what the acceptance lists"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_rivendell_wall_sides tests.test_specs_apply tests.test_side_kinds"
 deep_check: "bake and pictures of the named rooms"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
-stage: "handed-over"
-branch: "fix/walls-rivendell-1231"
-worktree: "mume3d-hk-rivendell"
-stage_note: "test of one canvas at 8003 south; lands together with fix/bedroom-post-103763-1231"
-assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-rivendell", "branch": "fix/walls-rivendell-1231", "started": "2026-12-31T16:04:11Z"}
+landed: "9326a357d938 2027-01-01"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.1834 — Rivendell: railings, fences, a field wall and timber fronts where house walls belong to no building

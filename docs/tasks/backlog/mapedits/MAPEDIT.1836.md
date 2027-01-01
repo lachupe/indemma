@@ -1,21 +1,20 @@
 ---
 id: "MAPEDIT.1836"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "High Worker"
+owner: "unassigned"
 verification: {"visual": "the named rooms look as the acceptance says in pictures taken after the bake"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell tests.test_cave_tunnels tests.test_edges_kits tests.test_wall_wear"
 deep_check: "the edge rule over the whole map, read-only, old records against new"
 implementers: ["4b239d31-938c-5f4c-97ec-74f75b0fed03", "High Worker"]
-stage: "handed-over"
-branch: "mapedit/sewer-review-1231@8431566d1f"
-worktree: "mume3d-sewer-review-1231"
-stage_note: "landing gate passed; needs the next planned bake"
-assignment: {"session": "4b239d31-938c-5f4c-97ec-74f75b0fed03", "name": "High Worker", "machine": "archalpha", "worktree": "mume3d-sewer-review-1231", "branch": "mapedit/sewer-review-1231@8431566d1f", "started": "2026-12-31T19:04:31Z"}
+landed: "2c84a5194b3e 2027-01-01"
+landed_work: "8431566d1fc6"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.1836 — Sewers of Tharbad: a roof and walls for the Catacombs, the mould tunnel, the bridge's chasm, one wall lining

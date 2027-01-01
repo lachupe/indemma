@@ -1,7 +1,7 @@
 ---
 id: "FIX.2468"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,6 +10,9 @@ verification: {"test": "tests/test_wall_owners.py passes with one case per class
 topic_plan: "self"
 fast_check: "tests/test_wall_owners.py"
 deep_check: "bake.tools.house_walls_census before and after on one world"
+landed: "4b39e5256a80 2027-01-01"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2468 --session=ID"
 ---
 
 # FIX.2468 — Wall owners know town walls, open-air buildings, planned houses and rooms outside town frames

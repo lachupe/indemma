@@ -1,23 +1,21 @@
 ---
 id: "FIX.1455"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "At 11781 west and 2162 east the room's floor holds its level up to the side's line"}
 topic_plan: "self"
 fast_check: "A made-up rule test of the land rule that lowers the land inside the room"
 deep_check: "11781 west and 2162 east after a bake and on pictures"
 track: "Bugfixing"
-stage: "in-progress"
-branch: "fix/rims-covers-bake-1231"
-worktree: "mume3d-bf-2426"
-stage_note: "D7"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/rims-covers-bake-1231", "started": "2026-12-31T08:57:46Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Rim level 1455", "Tickets Verification"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "8d263500d1", "verdict": "land", "check": ["test_rim_level.py"], "source": "<storage>/topics/bugfixing-1230/review-350.md", "held_by": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "ffb5d83bffc7 2027-01-01"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "8d263500d1", "verdict": "land", "check": ["test_rim_level.py"], "source": "<storage>/topics/bugfixing-1230/review-350.md", "held_by": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "ffb5d83bffc7 2027-01-01"}
+stage: "live"
+stage_note: "Missing to close: the answer to its open question \u00b7 planned: scenario \u00b7 At 11781 west and 2162 east the room's floor holds its level up to the side's line"
 ---
 
 # FIX.1455 — The land falls away inside the room before the side's line at 11781 west and 2162 east

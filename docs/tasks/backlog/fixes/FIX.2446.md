@@ -1,7 +1,7 @@
 ---
 id: "FIX.2446"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,9 @@ topic_plan: "self"
 fast_check: "one import on the rented machine"
 deep_check: "store check after the import"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+landed: "1e1121977053 2027-01-01"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 After a headless import in a fresh worktree the two mural import files are unchanged"
 ---
 
 # FIX.2446 — Every Godot run rewrites the settings files of two mural pictures, and the store check then refuses the hand-over

@@ -1,20 +1,20 @@
 ---
 id: "FIX.2495"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"visual": "Named hanging forms above water with clear routes, no duplicated floor props and no hints at hidden ways"}
 topic_plan: "self"
 fast_check: "tests/test_cave_shell.py synthetic wet and dry formation cases"
 deep_check: "Decode affected formation tiles and verify sightlines, anchors and movement after a future shared bake"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
-branch: "fix/land-bake-d-0101"
-worktree: "mume3d-bf-2490"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2490", "branch": "fix/land-bake-d-0101", "started": "2027-01-01T10:48:19Z"}
+landed: "b1682cfe8bf4 2027-01-01"
+landed_work: "1549c3363ae9"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.2495 — Cave roofs over water omit named stalactites, including the pair at Dol Guldur

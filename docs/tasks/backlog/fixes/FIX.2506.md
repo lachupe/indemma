@@ -1,12 +1,15 @@
 ---
 id: "FIX.2506"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "c257659947be 2027-01-01"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2506 --session=ID"
 ---
 
 # FIX.2506 — A headless engine crashes while it closes after passed checks, and the shared test runner blames the next check in the list

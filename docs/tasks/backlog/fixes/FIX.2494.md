@@ -1,21 +1,20 @@
 ---
 id: "FIX.2494"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "test_vertical_ways_census green with ceiling 0"}
 topic_plan: "self"
 fast_check: "test_vertical_ways_census"
 deep_check: "quick_gate --landing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
-branch: "fix/cave-arrows-0101"
-worktree: "mume3d-bf-1549"
-stage_note: "Brief o11-arrows"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1549", "branch": "fix/cave-arrows-0101", "started": "2026-12-31T22:56:18Z"}
+landed: "75bf28ed1607 2027-01-01"
+landed_work: "75bf28ed1607"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 test_vertical_ways_census green with ceiling 0"
 ---
 
 # FIX.2494 — 95 arrows of ways up in caves stand inside the rock, by the census (test_vertical_ways_census is red on main)

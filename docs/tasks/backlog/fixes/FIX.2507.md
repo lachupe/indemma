@@ -1,21 +1,21 @@
 ---
 id: "FIX.2507"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"test": "side_rock_faces_smoke: no inward face"}
 topic_plan: "self"
 fast_check: "side_rock_faces_smoke"
 deep_check: "landing gate"
 track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
-branch: "fix/client-bundle-b-0101"
-worktree: "mume3d-bf-2505"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2505", "branch": "fix/client-bundle-b-0101", "started": "2027-01-01T09:27:07Z"}
+landed: "c257659947be 2027-01-01"
+landed_work: "c257659947be"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.2507 — side_rock_faces_smoke red in one worktree: 8 faces of the angular rock have normals pointing inward

@@ -1,22 +1,20 @@
 ---
 id: "MAPEDIT.1835"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House Kit New"
+owner: "unassigned"
 verification: {"visual": "11514 north shows the painted house, 11524 south the burned ruin, no seam from above"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_burned_back tests.test_street_plots"
 deep_check: "game run and pictures of 11514, 11524 and from above"
 track: "House kit"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
-stage: "handed-over"
-branch: "feat/tharbad-burned-back-1231@a2bc90810e"
-worktree: "mume3d-hk-burned"
-stage_note: "Python tests and ruff only; no gate, no Godot run, no picture by order"
-assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-burned", "branch": "feat/tharbad-burned-back-1231@a2bc90810e", "started": "2026-12-31T15:14:46Z"}
+landed: "349d308a1a9a 2027-01-01"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of MAPEDIT.1835 names MAPEDIT.1510; say whose request it is with task_index.py set MAPEDIT.1835 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.1835 — Tharbad 11514 north and 11524 south: painted front, burned-out back

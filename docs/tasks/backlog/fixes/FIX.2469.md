@@ -1,22 +1,21 @@
 ---
 id: "FIX.2469"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "The doored stair is planned as steps, not as a ladder"}
 topic_plan: "self"
 fast_check: "Python tests of ground_placed"
 deep_check: "quick_gate --landing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "handed-over"
-branch: "fix/ways-next-0101"
-worktree: "mume3d-bf-1983"
-stage_note: "built and unit tested; wants an independent review, then lands with the bake after tonight's"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1983", "branch": "fix/ways-next-0101", "started": "2026-12-31T19:47:31Z"}
+landed: "556811efb120 2027-01-01"
+landed_work: "0147944b0aa4"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 The doored stair is planned as steps, not as a ladder"
 ---
 
 # FIX.2469 — A stair behind a door between two rock rooms on one storey becomes a ladder

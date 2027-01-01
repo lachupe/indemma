@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1833"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House Kit New"
+owner: "unassigned"
 track: "House kit"
 verification: {"visual": "After a bake no house stands over 744 and brush closes it east and west"}
 worker_size: "small"
@@ -13,10 +13,9 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_specs_apply tests.test_house_model_owner"
 deep_check: "bake and pictures of 744, 745 and 543"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
-stage: "in-progress"
-branch: "fix/walls-fornost-1231b"
-worktree: "mume3d-hk-fornost"
-assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-fornost", "branch": "fix/walls-fornost-1231b", "started": "2026-12-31T15:24:29Z"}
+landed: "e09036b5b7ec 2027-01-01"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.1833 — Blue Mountains: no house on the slope above the mine entrance

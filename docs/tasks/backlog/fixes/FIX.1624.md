@@ -1,23 +1,21 @@
 ---
 id: "FIX.1624"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"test": "way_rules_smoke and tests/test_bridge_one_owner.py answer a climb beside a side passage as the bake does, one refused and one kept"}
 topic_plan: "self"
 fast_check: "tests/way_rules_smoke.gd and tests/test_bridge_one_owner.py"
 deep_check: "none: only the --rules path without baked way records changes"
 track: "Bugfixing"
-stage: "in-progress"
-branch: "fix/climbs-bake-1231"
-worktree: "mume3d-bf-2368"
-stage_note: "worker D5, bake after 12-31"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2368", "branch": "fix/climbs-bake-1231", "started": "2026-12-31T08:49:13Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "bc61227e00", "verdict": "land", "check": ["way_rules_smoke"], "source": "<storage>/topics/bugfixing-1230/review-346.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "2413bdaf7d29 2027-01-01"
+landed_work: "bc61227e00b9"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "bc61227e00", "verdict": "land", "check": ["way_rules_smoke"], "source": "<storage>/topics/bugfixing-1230/review-346.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "2413bdaf7d29 2027-01-01"}
+closed: "2027-01-01"
 ---
 
 # FIX.1624 — The found tool's own way rules let a climb lean inside a side passage

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1844"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,10 @@ request_id: "22c045fa9991dba716e25e9ecaa8884f"
 requested_at: "2026-12-31T15:39:40Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
-review: {"reviewer": "acf89d0e8d8dd7374", "model": "opus", "day": "2026-12-31", "sha": "a0c2933dfddd", "verdict": "land", "check": ["test_side_compose.py", "test_town_returns.py"], "remaining": "bake, then pictures of 3919, 105081, 18147, 7989 and Valinor 1815, 1830, 1831", "source": "<storage>/topics/town-reports-1231/REVIEW-walls.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+landed: "198b09a75d64 2027-01-01"
+review: {"reviewer": "acf89d0e8d8dd7374", "model": "opus", "day": "2026-12-31", "sha": "a0c2933dfddd", "verdict": "land", "check": ["test_side_compose.py", "test_town_returns.py"], "remaining": "bake, then pictures of 3919, 105081, 18147, 7989 and Valinor 1815, 1830, 1831", "source": "<storage>/topics/town-reports-1231/REVIEW-walls.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "198b09a75d64 2027-01-01"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: bake, then pictures of 3919, 105081, 18147, 7989 and Valinor 1815, 1830, 1831; the builder's name, to know the review is independent (ticket_review.py attribute MAPEDIT.1844 --session=NAME); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1844 — why is this wall in the middle of the city??

@@ -1,22 +1,20 @@
 ---
 id: "FIX.2325"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "found leaf in the tone of the walls, no slit at its top corners; rock leaves with the fault counted"}
 topic_plan: "self"
 fast_check: "count over the baked edge table"
 deep_check: "pictures found and unfound"
-stage: "in-progress"
-branch: "fix/hidden-looks-1231"
-worktree: "mume3d-bf-1784"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/hidden-looks-1231", "started": "2026-12-31T08:51:57Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "0846ac50c1", "verdict": "land", "check": ["test_cave_shell_blocks.py"], "source": "<storage>/topics/bugfixing-1230/review-353.md", "held_by": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "0846ac50c103 2027-01-01"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "0846ac50c1", "verdict": "land", "check": ["test_cave_shell_blocks.py"], "source": "<storage>/topics/bugfixing-1230/review-353.md", "held_by": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "0846ac50c103 2027-01-01"}
+closed: "2027-01-01"
 ---
 
 # FIX.2325 — The found crack at 60185 west is a brown slab that does not match the rock, with dark slits above it

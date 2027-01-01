@@ -1,7 +1,7 @@
 ---
 id: "FIX.2464"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Bugfixing"
 area: "fix"
@@ -12,6 +12,9 @@ topic_plan: "self"
 fast_check: "way_placement_smoke"
 deep_check: "quick_gate --landing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+landed: "a833bfe31c29 2027-01-01"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 way_placement_smoke reports 0 bad linked ends"
 ---
 
 # FIX.2464 — way_placement_smoke red on main: a linked stair's two ends no longer share one point of the plan

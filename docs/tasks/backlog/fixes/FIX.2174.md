@@ -1,11 +1,11 @@
 ---
 id: "FIX.2174"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"test": "the patch of a hidden level way has the tiles' own ceiling at its edges"}
 worker_size: "small"
 topic_plan: "self"
@@ -13,13 +13,11 @@ fast_check: "test_cave_shell_overhead.py"
 deep_check: "compare the ceilings along every patch's edge over the whole map"
 requests: ["FIX.1938"]
 track: "Bugfixing"
-stage: "in-progress"
-branch: "fix/cave-shell-b-1231"
-worktree: "mume3d-bf-1784"
-stage_note: "W4b"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/cave-shell-b-1231", "started": "2026-12-31T03:25:52Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "488093ab57", "verdict": "land", "check": ["test_cave_shell_overhead.py"], "source": "<storage>/topics/bugfixing-1230/review-336.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "054b12a7f5b1 2027-01-01"
+landed_work: "488093ab57d7"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "488093ab57", "verdict": "land", "check": ["test_cave_shell_overhead.py"], "source": "<storage>/topics/bugfixing-1230/review-336.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "054b12a7f5b1 2027-01-01"}
+closed: "2027-01-01"
 ---
 
 # FIX.2174 — The patch of a hidden level cave way meets the tiles' ceiling at its edge

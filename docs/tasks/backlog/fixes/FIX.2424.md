@@ -1,23 +1,22 @@
 ---
 id: "FIX.2424"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "Observed outcome"}
 topic_plan: "self"
 fast_check: "ceiling_halls_smoke"
 deep_check: "shape count over all rooms"
-stage: "handed-over"
-branch: "fix/cave-shell-c-1231@3d030a695d"
-worktree: "mume3d-bf-2143"
-stage_note: "Cure pushed, not landed. ceiling_halls_smoke red then green on rented (main 2081f0838b); lid through the floor over 19 to 1. Owed: gate --landing on the real branch, a view. Runtime only."
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-shell-c-1231@3d030a695d", "started": "2026-12-31T09:54:29Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "3d030a695d", "verdict": "land", "check": ["ceiling_halls_smoke"], "source": "<storage>/topics/bugfixing-1230/review-348.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "bb620e23d3a3 2027-01-01"
+landed_work: "376476b8b487"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "3d030a695d", "verdict": "land", "check": ["ceiling_halls_smoke"], "source": "<storage>/topics/bugfixing-1230/review-348.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "bb620e23d3a3 2027-01-01"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (4 commit(s) with changes after the judged 3d030a695d) \u00b7 planned: scenario \u00b7 Observed outcome"
 ---
 
 # FIX.2424 — A room read into a great hall keeps the hall's height though another room stands over it: its vault can be cut away as in 51 of Dum Khazdul

@@ -1,21 +1,19 @@
 ---
 id: "MAPEDIT.1838"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House Kit New"
+owner: "unassigned"
 verification: {"visual": "Inspect each target in the acceptance table for correct silhouette, finish and clear approaches."}
 topic_plan: "self"
 fast_check: "Compare room-specific bounds, opening clearance, ways and dressing with baseline."
 deep_check: "Check both cameras from each approach on matching shared world after review."
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
-stage: "handed-over"
-branch: "mapedit/1839-sewer-stonework-0101b"
-worktree: "mume3d-hk-sewer2"
-stage_note: "Models, room lines and tests are written. Not seen in the game: needs one Godot import, the landing gate, the shared bake and pictures of 11695, 11720 and 11721."
-assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-sewer2", "branch": "mapedit/1839-sewer-stonework-0101b", "started": "2026-12-31T17:50:19Z"}
+landed: "2770d5881c37 2027-01-01"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.1838 — Tharbad sewers — water chute and collapsed tunnel ends

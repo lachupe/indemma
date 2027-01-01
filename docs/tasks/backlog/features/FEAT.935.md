@@ -1,22 +1,20 @@
 ---
 id: "FEAT.935"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "House Kit Rivendell"
+owner: "unassigned"
 verification: {"scenario": "Preserve 117141 north seat. Inspect thorn, slit, entry steps and stone door."}
 topic_plan: "self"
 fast_check: "Focused generator tests and geometry checks"
 deep_check: "Inspect landed approach through the fissure and gate from the road"
 track: "House kit"
-stage: "in-progress"
-branch: "feat/black-tower-0101"
-worktree: "mume3d-black-tower-0101"
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House Kit Rivendell", "machine": "archalpha", "worktree": "mume3d-black-tower-0101", "branch": "feat/black-tower-0101", "started": "2027-01-01T00:36:45Z"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House Kit Rivendell"]
-review: {"reviewer": "Codex review_high", "model": "Codex", "day": "2027-01-01", "sha": "fad03b6bcb06", "verdict": "land", "check": ["test_badland_tower.py", "test_watch_rooms.py"], "source": "Independent Codex reviews in storage/topics/site-atlas-0101/review-high.md and review-towers.md. Gate and post-bake views still due.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
+landed: "04d891937604 2027-01-01"
+review: {"reviewer": "Codex review_high", "model": "Codex", "day": "2027-01-01", "sha": "fad03b6bcb06", "verdict": "land", "check": ["test_badland_tower.py", "test_watch_rooms.py"], "source": "Independent Codex reviews in storage/topics/site-atlas-0101/review-high.md and review-towers.md. Gate and post-bake views still due.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "04d891937604 2027-01-01"}
+closed: "2027-01-01"
 ---
 
 # FEAT.935 — Fornost road Black Tower, leaning stonework and entrance
