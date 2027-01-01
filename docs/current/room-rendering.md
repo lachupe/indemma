@@ -263,8 +263,10 @@ The bake decides each door's opening, frame and leaf (`bake/edges/door_look.py`,
 the client draws what the edge table says. Where the
 wall is kit stone the arch already stands in it (`CaveKit` segments); elsewhere a frame of boxes stands in the gap. Every
 leaf is sized to its clear opening, hinged on the inside of a jamb, and hung shut. `DoorState` opens
-the body's room's leaves from Room.Info, and the room across's copy with them: a leaf swings `DOOR_SWING` (80°) into the
-room, a DELAYED door slowly. A leaf is a `MeshInstance3D` named `DoorLeaf*` carrying a `Door` (`Door.of()`).
+the body's room's leaves from Room.Info, and the room across's copy with them: a leaf swings `DOOR_SWING` (80°), a
+DELAYED door slowly. It turns away from the character where both faces share its frame, and on a face whose wall is a thin
+barrier with open ground behind (`WayObject.OPEN_BEHIND`: fence, hedgerow, drystone wall, palisade, ruin, no wall), unless
+it is rock or growth that rolls or parts; elsewhere it swings into its own room (FIX.2437). A leaf is a `MeshInstance3D` named `DoorLeaf*` carrying a `Door` (`Door.of()`).
 
 **Which face hangs it.** A way with one hinge hangs its leaf from the hinge face, in that room's view or on the front of
 its unknown house. While neither shows it (the hinge room not yet known, or its leaf drawn only from inside its house) the
