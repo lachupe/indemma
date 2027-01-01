@@ -350,7 +350,7 @@ def solid_hedge(sp, world, e, kind, by=""):
 
 def hedge_said(sp, world, e):
     faces = sp.sc.faces_of(world, e) if e else ()
-    return [s for _, room, face in faces for s in SENTENCE.split(sp.sc.sentences_for(room, face)) if HEDGE_NAMED.search(s)]
+    return [s for rid, room, face in faces for s in SENTENCE.split(sp.sc.sentences_for(room, face, None, sp.sc.enclosing_heard(world, e, rid))) if HEDGE_NAMED.search(s)]
 
 
 def great_hedge(sp, world, e, kind, by=""):

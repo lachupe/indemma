@@ -1664,6 +1664,14 @@ class SecondLook(unittest.TestCase):
                 self.assertLess(max(b - a for a, b in pairwise(line)), 2.2, key)
         hidden = "A small valley lies hidden here within dense hedges, yet open to the skies above. Mosses lead down to the basin."
         self.assertEqual({p.kind for row in laid("elven", hidden).values() for p in row}, {sb.GARDEN_HEDGE})
+        bank = {**closed("22531", "east"), "beside": "21967"}
+        beside = {"22531": room(0, 0, "WATER", "The stream flows quietly under the bridge."), "21967": room(1, 0, text=hidden)}
+        world = pw.make_world(beside)
+        world.update(plates={}, places={**side_variants.NOWHERE, "people": dict.fromkeys(beside, "elven")})
+        composed = sc.compose(world, [bank, closed("21967", "east")])
+        pieces = sp.run(world, [bank, closed("21967", "east")], composed, flat_ground())["pieces"]
+        self.assertFalse({"hedgerow", sb.GARDEN_HEDGE} & {p.kind for p in pieces.get(bank["key"], ())})
+        self.assertEqual({p.kind for p in pieces["21967:east|"]}, {sb.GARDEN_HEDGE})
         for text in ("The fields lie open here, and dense hedges grow far away.", "A path is hidden here within hedges of thorny bushes."):
             self.assertNotIn(sb.GARDEN_HEDGE, {p.kind for row in laid("elven", text).values() for p in row}, text)
         for other in (laid("mannish"), laid(None), laid("mannish", hidden), laid("elven", "A hedge runs along the north."), laid("elven", town=True)):
