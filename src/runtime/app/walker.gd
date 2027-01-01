@@ -305,7 +305,7 @@ func roof_route(from: String, to: String) -> PackedVector3Array:
 func path_in_one_room(id: String, start: Vector3, goal: Vector3) -> PackedVector3Array:
 	return ground_path(start, goal) if open_floor(id).is_empty() else path_on_floor(id, start, goal)
 
-func climb_model(figure: EntityView, climb: PackedVector3Array, from: String, to: String, duration: float) -> Vector3:
+func climb_model(figure: EntityView, climb: PackedVector3Array, strides: PackedStringArray, from: String, to: String, duration: float) -> Vector3:
 	var spot := player_spot(to, "")
 	var towards := RectIndex.flat(climb[-1] - climb[0])
 	var joined := ModelTop.on_climb(climb, figure.position)
@@ -315,7 +315,11 @@ func climb_model(figure: EntityView, climb: PackedVector3Array, from: String, to
 		var ahead: Vector3 = RectIndex.flat(back[0] - figure.position)
 		climb_along(figure, back, ahead, to, duration)
 		return ahead.normalized()
-	var path := path_in_one_room(from, figure.position, climb[0]) if not down and joined < 0 else PackedVector3Array()
+	var path := PackedVector3Array()
+	if not down and joined < 0:
+		path = path_over_strides(figure, strides, from, climb[0])
+		if path.is_empty():
+			path = path_in_one_room(from, figure.position, climb[0])
 	path.append_array(climb.slice(maxi(joined, 0)))
 	path.append_array(path_in_one_room(to, climb[-1], spot) if down else PackedVector3Array([spot]))
 	climb_along(figure, path, towards, to, duration)
@@ -348,7 +352,7 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 	var top := climb_of(to)
 	var climb := top.route(from, to) if top != null else PackedVector3Array()
 	if not climb.is_empty():
-		return climb_model(figure, climb, from, to, duration)
+		return climb_model(figure, climb, strides, from, to, duration)
 	var left := climb_of(from)
 	var left_climb := left.route(left.foot, left.room) if left != null else PackedVector3Array()
 	if ModelTop.on_climb(left_climb, figure.position) > 0:
@@ -584,11 +588,14 @@ func stops_on_floor(id: String, start: Vector3, goal: Vector3) -> PackedVector3A
 	return found
 
 func path_in(figure: EntityView, id: String, goal: Vector3) -> PackedVector3Array:
-	var strides: PackedStringArray = strides_of(figure)
+	var path: PackedVector3Array = path_over_strides(figure, strides_of(figure), id, goal)
+	return path if not path.is_empty() else path_on_floor(id, figure.position, goal)
+
+func path_over_strides(figure: EntityView, strides: PackedStringArray, id: String, goal: Vector3) -> PackedVector3Array:
 	var at: int = stride_at(figure, strides, id)
 	var floored: FloorWalk = walk_on_floors(strides.slice(at), figure.position, goal) if at >= 0 else null
 	if floored == null:
-		return path_on_floor(id, figure.position, goal)
+		return PackedVector3Array()
 	floored.stops.append(goal)
 	return floored.stops
 

@@ -63,6 +63,16 @@ func check_turned_back(app: Node, id: String, foot: String, body: Node3D) -> voi
 	app.navigator.confirm_room(foot, true)
 	for i: int in range(60):
 		await process_frame
+	body.global_position = app.walker.player_spot(foot, "")
+	var ground: float = body.global_position.y
+	app.walker.walk_into(body, foot, id, 0.8, "up")
+	await process_frame
+	app.walker.walk_into(body, id, foot, 0.8, "down")
+	highest = body.global_position.y
+	for i: int in range(150):
+		await process_frame
+		highest = maxf(highest, body.global_position.y)
+	check(highest - ground < absf(climb[-1].y - climb[0].y) * 0.5, "turned back at once nobody goes up the model: %.2f over %.2f" % [highest, ground])
 
 func check_drawn(view: MapRoomView, top: ModelTop) -> void:
 	var meshes: Array[MeshInstance3D] = []
