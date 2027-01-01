@@ -111,6 +111,8 @@ A is on main since 2026-12-31 (package bake1231b). First real uploads 2027-01-01
 private draft release `baked-worlds`: main's (b36b1f80), v0.3.1, v0.5.0, v0.6.0, v0.6.1 with v0.6.2, and the landed a87870c5 and f9997caa. 72 to 123 s each, `gh` at
 48 MB of memory. All 7 fetched back from GitHub (20 s for 520 MB) into empty repositories: every file's sha256 right (`<storage>/fix2397/round_trip.py`).
 11 release bakes have no file and are not in arch's clone: v0.0.1, v0.1.0, v0.2.0, v0.2.1 (also v0.2.2), v0.2.3, v0.2.4, v0.3.0, v0.4.0 (also v0.4.1), v0.4.2, v0.4.3, v0.5.1.
+The laptop's store clone may still hold some of them (not looked: offline since 2026-12-29). When it is back, before any git cleanup there:
+`git cat-file -t` for 60ecb8df dc9aa9f8 93a8328f 42bf9387 3679c7d2 366d473d 62493881 cebd927f 11c99bdb 24d5d25a 616dc369; what it holds is sent from there.
 Next action: B (main merged in, 83cb6d2e28) lands alone once its gate is green. Last stage, at the switch to the new repository: no more branches, and the file is
 there before main names the bake.
 Blockers / unverified: a pull that takes its bake from the release file was only tried against the local stand-in, not as a whole against GitHub.
