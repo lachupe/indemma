@@ -35,4 +35,4 @@ sometimes a bake.
 - What only a bake shows stays late: a thing by hand on ground that a removed building had held flat. The tools name those things as a warning.
 
 ## Sources
-FIX.2523, FIX.2519, FIX.1137; docs/manual/map-edits.md "One room, one place".
+FIX.2523, FIX.2519, FIX.1137; docs/manual/map-edits.md.
