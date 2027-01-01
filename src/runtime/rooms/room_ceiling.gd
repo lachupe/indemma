@@ -306,6 +306,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		"family": family, "look": look, "picture": "" if bool(outline.get("unseen", false)) else stone_picture(view, catalogue, overlay, kind, look, bool(outline.get("domed", false))), "board": look_colour(look, "board", BOARD), "beam": look_colour(look, "beam", BEAM),
 		"hole": turn_rect(room_hole, -turn), "room_hole": room_hole,
 		"shaft_top": CeilingShaft.rise_over(view, catalogue, up, scale) if room_hole.has_area() else 0.0,
+		"shaft_dark": room_hole.has_area() and CeilingShaft.into_dark(view, catalogue),
 		"large": outline["large"], "cap": outline["cap"],
 		"sides": sides, "through": through, "room_sides": room_sides.duplicate(),
 		"axis": outline["axis"], "lift": outline.get("lift", 0.0), "tops": outline["tops"],
@@ -2840,4 +2841,4 @@ static func build_timber(surface: SurfaceTool, plan: Dictionary) -> void:
 				foot.append(Vector3(hole.position.x, edge, fixed))
 				foot.append(Vector3(hole.end.x, edge, fixed))
 			feet.append(foot)
-		CeilingShaft.add(surface, plan, feet, board_colour * 1.2, Vector2.ZERO)
+		CeilingShaft.add(surface, plan, feet, board_colour * 1.2, Vector2.ZERO, true)

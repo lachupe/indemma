@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 const WALLED: Dictionary = {"west": "stone", "north": "stone", "east": "stone", "south": "stone"}
 const TABLES: String = "Many stone tables fill a large hall. Along the walls, above the tables, run carved reliefs."
+const LAMPS: String = "Many lamps hang here, their light filling the room. Benches stand about."
 const FOOT: float = 1.3
 
 func _initialize() -> void:
@@ -17,6 +18,10 @@ func run() -> void:
 	for where: String in ["fills most of the room", "in the hall"]:
 		check(not kinds_of(tables_in(TABLES, where, 0)).has("fill"), "%s is no place that fills the room" % where)
 	check(not kinds_of(tables_in("A sturdy table stands here.", "filling the room", 0, "sturdy table")).has("fill"), "One table does not fill a room by rows")
+	check_eq(kinds_of(tables_in(LAMPS, "filling the room", 0, "benches", "bench")), ["fill"], "Benches said to fill the room stand over its floor")
+	for thing: String in ["lamp", "torch", "shelf", "banner", "statue"]:
+		var laid: Array[Dictionary] = tables_in("Many %ss are here, filling the room." % thing, "filling the room", 4, thing + "s", thing)
+		check(not kinds_of(laid).has("fill"), "No rows of a %s are laid for what fills the room" % thing)
 	end_test()
 
 func kinds_of(tables: Array[Dictionary]) -> Array:
@@ -25,12 +30,12 @@ func kinds_of(tables: Array[Dictionary]) -> Array:
 		kinds[str(table["arranged"])] = true
 	return kinds.keys()
 
-func tables_in(text: String, where: String, count: int, evidence: String = "stone tables") -> Array[Dictionary]:
+func tables_in(text: String, where: String, count: int, evidence: String = "stone tables", thing: String = "table:stone") -> Array[Dictionary]:
 	var map := MapCatalogue.new()
 	var overlay := MapOverlay.new()
 	map.index_room({"room_id": "1", "server_id": "1001", "name": "Room 1", "map_position_enu": [3, 0, 0],
 		"fields": {"terrain": ["INDOORS"], "description": [text]}, "exits": {}})
-	var item: Dictionary = {"prop": "table:stone", "origin": "reading", "evidence": evidence, "where": where}
+	var item: Dictionary = {"prop": thing, "origin": "reading", "evidence": evidence, "where": where}
 	if count > 0:
 		item["n"] = count
 	overlay.set_room_entry("1", {"add": [item], "boundaries": WALLED})
@@ -44,7 +49,7 @@ func tables_in(text: String, where: String, count: int, evidence: String = "ston
 	var in_way: int = 0
 	if view.has_node("Props"):
 		for piece: Node in view.get_node("Props").get_children():
-			if str(piece.get_meta("kind", "")) == "table":
+			if str(piece.get_meta("kind", "")) == PropNames.kind_of(thing):
 				found.append({"arranged": str(piece.get_meta("arranged", ""))})
 				in_way += int(RoomArea.dressing_of(view).on_way((piece as Node3D).position, FOOT))
 	check_eq(in_way if kinds_of(found) == ["fill"] else 0, 0, "No table of a filled room stands in a way: %s" % where)

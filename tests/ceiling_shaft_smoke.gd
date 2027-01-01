@@ -7,6 +7,7 @@ const FORGE: String = "119144"
 const EACH: int = 8
 const WALKER: float = 2.0
 const DARK: float = 0.15
+const EVEN: float = 0.01
 const SEATS: Array[float] = [0.1, 0.5, 0.9]
 
 class Lid:
@@ -29,6 +30,10 @@ func run() -> void:
 	var low: Array[String] = []
 	var holed: Array[String] = []
 	var lit: Array[String] = []
+	var dimmed: Array[String] = []
+	var open: Array[String] = []
+	var smeared: Array[String] = []
+	var faded: Array[String] = []
 	var poking: Array[String] = []
 	var forge: bool = false
 	for id: String in laid.catalogue.room_table.ids():
@@ -58,13 +63,24 @@ func run() -> void:
 		for x: float in SEATS:
 			for z: float in SEATS:
 				lids.append(lid_over(ceiling, hole.position + hole.size * Vector2(x, z), TypedRead.num(plan, "edge") * TypedRead.num(plan, "scale", 1.0)))
+		if str(plan["kind"]) == RoomCeiling.TIMBER:
+			var grain: Vector2i = grain_of(ceiling.mesh)
+			if grain.x > 0:
+				faded.append(id)
+			if grain.y > 0:
+				smeared.append("%s: %d faces" % [id, grain.y])
+		var dark: bool = covered_above(laid.catalogue, id)
+		if not dark:
+			open.append(id)
 		var nearest: float = INF
 		for lid: Lid in lids:
 			nearest = minf(nearest, lid.height)
 			if lid.height == INF and not id in holed:
 				holed.append(id)
-			if lid.tone > DARK and not id in lit:
+			if dark and lid.tone > DARK and not id in lit:
 				lit.append(id)
+			if not dark and lid.height < INF and lid.tone < DARK and not id in dimmed:
+				dimmed.append(id)
 		if buried(laid.catalogue, view):
 			under += 1
 			if nearest < head + WALKER - 0.05:
@@ -73,13 +89,58 @@ func run() -> void:
 			poking.append("%s %.2f" % [id, nearest])
 		ceiling.free()
 		view.free()
-	print("ways up looked at: %d, of them from one buried room to another: %d" % [looked, under])
+	print("ways up looked at: %d, of them from one buried room to another: %d, into the open: %s, shafts of boards that fade: %s" % [looked, under, open, faded])
+	check(open.size() > 8 and not faded.is_empty(), "The map has stairs into the open and shafts of boards to look at")
 	check(looked > 50 and under > 20 and forge, "The map has stairs of both sorts to look at, the forge's among them")
 	check(low.is_empty(), "A walker stands upright on the top step where rock hides the rooms from each other: %d not, %s" % [low.size(), low.slice(0, 6)])
 	check(holed.is_empty(), "No opening over a stair looks out of the world: %s" % [holed.slice(0, 6)])
-	check(lit.is_empty(), "The opening over a stair goes up into the dark, not to a lit slab: %d do not, %s" % [lit.size(), lit.slice(0, 6)])
+	check(lit.is_empty(), "The opening over a stair to a roofed room goes up into the dark, not to a lit slab: %d do not, %s" % [lit.size(), lit.slice(0, 6)])
+	check(dimmed.is_empty(), "The opening over a stair into the open is not dark: %d are, %s" % [dimmed.size(), dimmed.slice(0, 6)])
+	check(smeared.is_empty(), "A fading board keeps its grain in one place over each face: %s" % [smeared.slice(0, 6)])
 	check(poking.is_empty(), "A shaft stays out of a room that is drawn with the one below: %s" % [poking.slice(0, 6)])
+	unfound(laid, index)
 	end_test()
+
+func unfound(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(laid.catalogue)
+	var was: bool = policy.enabled
+	policy.enabled = true
+	var told: Array[String] = []
+	var seen: int = 0
+	for id: String in laid.catalogue.room_table.ids():
+		if laid.catalogue.room_table.leads(id, "up").is_empty() or not policy.way_unknown(laid.catalogue, id, "up"):
+			continue
+		seen += 1
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(laid.catalogue, laid.overlay, id, index)
+		var plan: Dictionary = RoomCeiling.plan_for(view, laid.catalogue, laid.overlay)
+		if TypedRead.flag(plan, "shaft_dark") or TypedRead.num(plan, "shaft_top", 0.0) > 0.0:
+			told.append(id)
+		view.free()
+	policy.enabled = was
+	print("rooms with an unfound way up: ", seen)
+	check(seen > 0 and told.is_empty(), "No ceiling tells of a way that is not found: %d do" % told.size())
+
+func covered_above(map: MapCatalogue, id: String) -> bool:
+	return map.room_table.leads(id, "up").all(func(other: String) -> bool: return BakedRooms.look_sky(map, other) != BakedRooms.OPEN)
+
+func grain_of(mesh: Mesh) -> Vector2i:
+	var found := Vector2i.ZERO
+	for part: int in range(mesh.get_surface_count()):
+		var arrays: Array = mesh.surface_get_arrays(part)
+		var tones: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		var flags: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(tones.size()))
+		for t: int in range(0, order.size() - 2, 3):
+			var reds: Array[float] = []
+			var shifts: Array[float] = []
+			for k: int in range(3):
+				reds.append(tones[order[t + k]].r)
+				shifts.append(tones[order[t + k]].r + flags[order[t + k]].y)
+			found.x += int(reds.max() - reds.min() > EVEN)
+			found.y += int(shifts.max() - shifts.min() > EVEN)
+	return found
 
 func buried(map: MapCatalogue, view: MapRoomView) -> bool:
 	var frame: StringName = map.layout.frame_of(view.id)

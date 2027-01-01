@@ -222,7 +222,7 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 		plan["count"] = told_count
 		plan["plural"] = bool(plan["plural"]) or told_count > 1
 		plan["named"] = true
-	var filling: bool = not set_of.is_empty() and PropFilling.said(told, spec, plan)
+	var filling: bool = not set_of.is_empty() and PropFilling.said(told, kind, plan)
 	var set_out: StandingSet = PropFilling.new() if filling else StandingSet.new()
 	set_out.first = before
 	set_out.room = room

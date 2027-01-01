@@ -1,10 +1,11 @@
 class_name PropFilling
 extends StandingSet
 
+const FLOOR_KINDS: Array[String] = ["table", "bench"]
 const SPREADS: Array[Array] = [[-6.0, -2.6, 2.6, 6.0], [-5.4, 0.0, 5.4], [-4.3, 4.3]]
 
-static func said(where: String, by: Dictionary, told: Dictionary) -> bool:
-	return TypedRead.flag(told, "plural") and TypedRead.text(by, "place") != "wall" and WordLists.rx("prop_arrangement.KIND_FILL").search(where) != null
+static func said(where: String, thing: String, told: Dictionary) -> bool:
+	return TypedRead.flag(told, "plural") and FLOOR_KINDS.has(thing) and WordLists.rx("prop_arrangement.KIND_FILL").search(where) != null
 
 static func layouts(along: Vector3) -> Array[Array]:
 	var across := Vector3(along.z, 0.0, along.x)
