@@ -13,12 +13,12 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 landed: "a481c43ca9a8 2026-12-31"
 landed_work: "e4ae573414b2"
-review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "25ef9db198ff", "verdict": "land", "check": ["test_bridges_under.py", "test_frame_water_baked.py"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "a481c43ca9a8 2026-12-31"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
+review: {"reviewer": "a4eacf8ef167927ff", "model": "opus", "day": "2027-01-01", "sha": "7905a77fa829", "verdict": "land", "check": ["test_bridges_under.py"], "source": "<storage>/topics/town-reports-1231/REVIEW-landed.md", "landed": "a481c43ca9a8 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: the look at the baked world; a review of what landed (1 commit(s) with changes after the judged 25ef9db198ff); the picture check (the request stores a camera)"
+stage_note: "Missing to close: the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1819 — terrain under the bridge does not show water. General issue with the bridges, it feel like i have to
@@ -156,3 +156,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Picture of the baked world, 2026-12-31
 
 21966 on 731735053e: water runs under the bridge. Right. The banks are MAPEDIT.1818. (storage/topics/town-reports-1231/pics-main/lorien-bridge.png)
+
+## Independent review 2027-01-01 · 7905a77fa829 · a4eacf8ef167927ff
+
+- reviewer: a4eacf8ef167927ff
+- model: opus
+- day: 2027-01-01
+- sha: 7905a77fa829
+- verdict: land
+- check: test_bridges_under.py
+- source: <storage>/topics/town-reports-1231/REVIEW-landed.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
