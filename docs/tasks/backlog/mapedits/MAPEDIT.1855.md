@@ -6,7 +6,10 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "13165 entryway torches/ceiling/split fresco+relief, 13167-13169 worn murals, and 13170 hall look verified after next bake"}
+topic_plan: "self"
+fast_check: "Targeted Python tests for readings.json and murals.json pass"
+deep_check: "Independent diff review and post-bake visual check of 13165, 13167-13170"
 ---
 
 # MAPEDIT.1855 — Eregion D46 (13165-13171): entryway ceiling/torches/murals, hall wear flags, 13170 material evidence
