@@ -22,6 +22,7 @@ const SHEET_LEAVES: Array[String] = ["cloth", "curtain"]
 const PREPARED_LEAVES: Array[String] = GATE_LEAVES + SHEET_LEAVES
 const SOFT_LEAVES: Array[String] = ["cloth", "curtain", "growth", "thicket"]
 const GROWTH_LEAVES: Array[String] = ["thicket", "branches", "burrow"]
+const OPEN_BEHIND: Array[String] = [NOTHING, "course:fence", "course:hedgerow", "course:drystone_wall", "course:palisade", "course:ruined_wall", "course:broken_wall"]
 const TIMBER: Color = Color(0.36, 0.24, 0.14)
 const SUPPORT_THICKNESS: float = 0.30
 const SUPPORT_CLEARANCE: float = 0.005
@@ -242,10 +243,10 @@ func shares_leaf() -> bool:
 func stands_in_for_hinge() -> bool:
 	var faces := TypedRead.dict(row, "faces")
 	var hinge := hinge_of(row)
-	if not shares_leaf() or holds_hinge() or not _catalogue.discovering() or not faces.has(hinge) \
+	if not shares_leaf() or holds_hinge() or not faces.has(hinge) \
 			or TypedRead.dict(faces, hinge).get("frame") != TypedRead.dict(faces, face).get("frame"):
 		return false
-	return not other_faces().any(func(way: WayObject) -> bool: return way.holds_hinge() and (way.get_parent() as Node3D).is_visible_in_tree())
+	return not other_faces().any(func(way: WayObject) -> bool: return way.holds_hinge() and way.is_visible_in_tree())
 
 func other_faces() -> Array[WayObject]:
 	var out: Array[WayObject] = []
@@ -262,13 +263,12 @@ func tell_other_faces() -> void:
 func announce(stands: bool) -> void:
 	if not shares_leaf():
 		return
-	var holder := get_parent() as Node3D
 	var heard := tell_other_faces if holds_hinge() else reseat
-	if holder != null and stands != holder.visibility_changed.is_connected(heard):
+	if stands != visibility_changed.is_connected(heard):
 		if stands:
-			holder.visibility_changed.connect(heard, 0 if holds_hinge() else CONNECT_DEFERRED)
+			visibility_changed.connect(heard, 0 if holds_hinge() else CONNECT_DEFERRED)
 		else:
-			holder.visibility_changed.disconnect(heard)
+			visibility_changed.disconnect(heard)
 	if holds_hinge():
 		tell_other_faces()
 	elif stands:
@@ -922,9 +922,13 @@ func turns_away() -> bool:
 	var sides := TypedRead.dict(row, "faces")
 	var here := TypedRead.dict(sides, seat)
 	var frame := TypedRead.text(here, "frame")
-	if CaveMouth.knob_of(self, own_face()) != null or not sides.keys().any(func(other: String) -> bool: return other != seat and TypedRead.text(TypedRead.dict(sides, other), "frame") == frame):
+	var backed := sides.keys().any(func(other: String) -> bool: return other != seat and TypedRead.text(TypedRead.dict(sides, other), "frame") == frame)
+	if CaveMouth.knob_of(self, own_face()) != null or not (backed or swings_into_open(here, hung_kind())):
 		return false
 	return TypedRead.text(here, "room") == held_from or open_from(here)
+
+static func swings_into_open(side: Dictionary, kind: String) -> bool:
+	return TypedRead.text(side, "wall") in OPEN_BEHIND and not kind in DoorwayOpenings.ROLLED and not kind in DoorwayOpenings.PARTED
 
 func open_from(side: Dictionary) -> bool:
 	if _doors == null or not _doors.has_method(&"is_open") or not _doors.has_method(&"key_of"):

@@ -318,7 +318,7 @@ func climb_model(figure: EntityView, climb: PackedVector3Array, to: String, dura
 	size_at_door(figure, to, seconds)
 	figure.face_towards(towards)
 	figure.move_path(path, seconds)
-	return towards.normalized()
+	return walked_facing(figure, [towards])
 
 func walk_into(figure: EntityView, from: String, to: String, duration: float, walked: String = "") -> Vector3:
 	settle_size(figure)
@@ -327,7 +327,7 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 		var ahead := RectIndex.flat(ridge[-1] - figure.position)
 		figure.face_towards(ahead)
 		figure.move_path(ridge, duration)
-		return ahead
+		return walked_facing(figure, [ahead])
 	var top := climb_of(to)
 	var climb := top.route(from, to) if top != null else PackedVector3Array()
 	if not climb.is_empty():
@@ -346,11 +346,9 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 		if side >= 0:
 			var offset: Vector3i = Grid.OFFSETS[side]
 			inward = -Vector3(float(offset.x), 0.0, -float(offset.y))
-		inward.y = 0.0
-		if inward.length() < 0.01:
-			inward = facing_of(figure)
-		figure.face_towards(inward, 0.0)
-		return inward.normalized()
+		var entered: Vector3 = walked_facing(figure, [inward])
+		figure.face_towards(entered, 0.0)
+		return entered
 	var back: String = FarWays.way_back(ports.map.catalogue(), from, way, to)
 	var goal: Vector3 = player_spot(to, back)
 	if way.is_empty():
@@ -376,7 +374,7 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 			return walk_through(figure, PackedVector3Array(), goal, duration, to, to)
 		figure.face_towards(inward, 0.0)
 		figure.move_path(ground_path(door, goal), duration)
-		return inward.normalized() if inward.length() > 0.01 else facing_of(figure)
+		return walked_facing(figure, [inward])
 	var doors: PackedVector3Array = city_stops(from, to)
 	if doors.is_empty():
 		doors = road_stops(from, to, way, figure.position, goal)
@@ -392,7 +390,7 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 	figure.face_towards(towards)
 	size_at_door(figure, to, duration * side_crossed(from, way, figure.position, goal))
 	figure.move_path(ground_path(figure.position, goal), duration)
-	return towards.normalized() if towards.length() > 0.01 else facing_of(figure)
+	return walked_facing(figure, [towards])
 
 func city_stops(from: String, to: String) -> PackedVector3Array:
 	var stops := PackedVector3Array()
@@ -666,8 +664,7 @@ func walk_through(figure: EntityView, doors: PackedVector3Array, goal: Vector3, 
 		Later.after(figure, seconds * reached[k - 1] / maxf(walked, 0.001), func() -> void:
 			if figure.target_position == goal:
 				figure.face_towards(heading))
-	var last: Vector3 = headings[headings.size() - 1]
-	return last.normalized() if last.length() > 0.01 else facing_of(figure)
+	return walked_facing(figure, headings)
 
 func side_crossed(from: String, way: String, start: Vector3, goal: Vector3) -> float:
 	var side: int = Grid.SIDES.find(way)
@@ -958,6 +955,13 @@ func road_record_of(id: String) -> Dictionary:
 static func facing_of(figure: Node3D) -> Vector3:
 	return Vector3(sin(figure.rotation.y), 0.0, cos(figure.rotation.y))
 
+static func walked_facing(figure: Node3D, stretches: Array[Vector3]) -> Vector3:
+	for k: int in range(stretches.size() - 1, -1, -1):
+		var stretch: Vector3 = RectIndex.flat(stretches[k], false)
+		if stretch.length() >= 0.01:
+			return stretch.normalized()
+	return facing_of(figure)
+
 const FPS_WELL_RIM: float = 1.0
 
 func stairwell_box(id: String, way: String) -> AABB:
@@ -1033,7 +1037,7 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 		ahead.y = 0.0
 		figure.face_towards(ahead)
 		figure.move_to(goal, duration)
-		return ahead.normalized() if ahead.length() > 0.01 else facing_of(figure)
+		return walked_facing(figure, [ahead])
 	var points := PackedVector3Array()
 	var climb_anchor: Dictionary = anchor
 	var climb_direction: String = direction
@@ -1073,6 +1077,10 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 		var first: Vector3 = points[1] - points[0]
 		first.y = 0.0
 		figure.face_towards(first if first.length() > 0.01 else off)
+	var stretches: Array[Vector3] = []
+	for i: int in range(1, points.size()):
+		stretches.append(points[i] - points[i - 1])
+	var ending: Vector3 = walked_facing(figure, stretches)
 	figure.move_path(points, seconds)
 	var walk_speed: float = total / maxf(seconds, 0.01)
 	if not spans.is_empty():
@@ -1081,12 +1089,12 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 			var climb_seconds: float = seconds * (reached[span.y] - reached[span.x]) / maxf(total, 0.01)
 			var rise: float = points[span.y].y - points[span.x].y
 			climb_later(figure, start_at, climb_seconds, facing, walk_speed, rise, goal)
-	if off.length() > 0.01 and (spans.is_empty() or spans[spans.size() - 1].y < route_count - 1):
+	if spans.is_empty() or spans[spans.size() - 1].y < route_count - 1:
 		var turn_at: float = seconds * on_way / maxf(total, 0.01)
 		Later.after(figure, turn_at, func() -> void:
 			if figure.target_position == goal:
-				figure.face_towards(off))
-	return off.normalized() if off.length() > 0.01 else facing_of(figure)
+				figure.face_towards(ending))
+	return ending
 
 func meeting_side(from: String, to: String) -> String:
 	if not ports.map.catalogue().room_table.has(to):
@@ -1500,8 +1508,7 @@ func walk_path(figure: EntityView, path: PathRecord, from: String, duration: flo
 		Later.after(figure, seconds * starts[k] / maxf(walked, 0.001), func() -> void:
 			if figure.target_position == goal:
 				figure.face_towards(heading))
-	var last: Vector3 = headings[headings.size() - 1] if not headings.is_empty() else Vector3.ZERO
-	return last.normalized() if last.length() > 0.01 else facing_of(figure)
+	return walked_facing(figure, headings)
 
 static func path_seconds(walked: float, duration: float) -> float:
 	var pace: float = PATH_PACE * Grid.SIZE / maxf(duration, 0.001)
