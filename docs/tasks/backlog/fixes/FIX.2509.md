@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "tests.test_side_pieces"
 deep_check: "bake side check T0/T1, pictures of 8345"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Pull"]
-stage: "in-progress"
-branch: "fix/cliff-rocks-0101"
+stage: "handed-over"
+branch: "fix/cliff-rocks-0101@4b36e0963f"
 worktree: "mume3d-me-rocks"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-rocks", "branch": "fix/cliff-rocks-0101", "started": "2027-01-01T05:11:21Z"}
+stage_note: "gated; independent review still to do"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-rocks", "branch": "fix/cliff-rocks-0101@4b36e0963f", "started": "2027-01-01T05:28:40Z"}
 ---
 
 # FIX.2509 — Loose rocks, stones and scree hang in the air on cliff faces (63,326 pieces map-wide), seen beside the Wolf Gate at 8345
