@@ -3,6 +3,7 @@ extends RefCounted
 
 const COURSES: int = 12
 const INSET: float = 0.12
+const LEDGE_TILT: float = 0.05
 
 static func build(core: Dictionary, floor_y: float, origin: Vector3i) -> Node3D:
 	var pillar: Dictionary = TypedRead.dict(core, "pillar")
@@ -77,10 +78,11 @@ static func mesh(pillar: Dictionary, first: int, courses: int, inset: float, tin
 		for side: int in range(sides):
 			var a := Vector3.RIGHT.rotated(Vector3.DOWN, TAU * side / sides)
 			var b := Vector3.RIGHT.rotated(Vector3.DOWN, TAU * (side + 1) / sides)
-			add_quad(tool, (a + b).normalized(), [low + a * out, low + b * out, high + b * out, high + a * out])
+			var out_of: Vector3 = (a + b).normalized()
+			add_quad(tool, out_of, [low + a * out, low + b * out, high + b * out, high + a * out])
 			if out > within:
-				add_quad(tool, Vector3.UP, [high + a * within, high + a * out, high + b * out, high + b * within])
-				add_quad(tool, Vector3.DOWN, [low + a * within, low + b * within, low + b * out, low + a * out])
+				add_quad(tool, (out_of + Vector3.UP * LEDGE_TILT).normalized(), [high + a * within, high + a * out, high + b * out, high + b * within])
+				add_quad(tool, (out_of + Vector3.DOWN * LEDGE_TILT).normalized(), [low + a * within, low + b * within, low + b * out, low + a * out])
 	return GpuReadback.made(tool)
 
 static func add_quad(tool: SurfaceTool, normal: Vector3, corners: Array[Vector3]) -> void:

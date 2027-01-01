@@ -91,6 +91,12 @@ func check_column(floor_y: float) -> void:
 	var widest: float = 0.0
 	for corner: Vector3 in points_of(ChimneyPier.mesh(PILLAR, 0, 15, ChimneyPier.INSET)):
 		widest = maxf(widest, Vector2(corner.x, corner.z).length())
+	var lit_ledges: int = 0
+	var shape: ArrayMesh = ChimneyPier.mesh(PILLAR, 0, 15, 0.0)
+	var normals: PackedVector3Array = shape.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+	for normal: Vector3 in normals:
+		lit_ledges += 1 if absf(normal.y) > 0.1 else 0
+	check(lit_ledges == 0, "the ledges of the courses take the light of the wall, not of a floor: %d do not" % lit_ledges)
 	check(widest < 5.0 - 0.1, "beside the model's own pillar the pier stands behind its recessed courses: %.2f" % widest)
 	pier.free()
 

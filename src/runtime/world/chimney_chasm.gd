@@ -4,7 +4,6 @@ extends RefCounted
 const DEPTH: float = 160.0
 const SEEN_DEPTH: float = 118.0
 const DARKEN: float = 34.0
-const TOP_LIGHT: float = 0.5
 const COOL_BY: float = 55.0
 const ROCK := Color(0.42, 0.39, 0.35)
 const COLD := Color(0.27, 0.32, 0.39)
@@ -70,7 +69,7 @@ static func light(depth: float) -> float:
 	return exp(-maxf(depth, 0.0) / DARKEN) * (1.0 - smoothstep(SEEN_DEPTH * 0.7, SEEN_DEPTH, depth))
 
 static func stone(depth: float, part: float = 1.0) -> Color:
-	var shade: float = TOP_LIGHT * light(depth) * part
+	var shade: float = light(depth) * part
 	var tone: Color = ROCK.lerp(COLD, smoothstep(0.0, COOL_BY, depth))
 	return Color(tone.r * shade, tone.g * shade, tone.b * shade)
 
