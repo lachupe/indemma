@@ -751,6 +751,16 @@ def set_crossings(rooms, doc, index=None):
                 r.crossings.setdefault(step, (held_in(along, cx - hx, cx + hx), cy + step[1] * hy))
 
 
+def set_hidden_crossings(place):
+    """The `crossings` of the two ends of a hidden level way (Place.secrets) between two shell rooms beside each other that the way records
+    told none of (set_crossings()): one point for both, the middle of the stretch they share, as a way that shows has (crossing_of())."""
+    for room, step, _word, other in place.secrets:
+        a, b = place.rooms[room], place.rooms.get(other)
+        side = shared_side(a, b) if b is not None and a.shell and b.shell and a.storey == b.storey else None
+        if side is not None and step_to(a, side) == (int(step[0]), int(step[1])):
+            a.crossings.setdefault(step_to(a, side), crossing_of(b, side) if step_to(b, side) in b.crossings else crossing_of(a, side))
+
+
 def leaves_by_their_side(a, b, edge):
     """Whether the exits of `edge` between rooms `a` and `b` leave each by the side the two share (or the rooms share none: a far way).
     An exit that leaves its room by another side than the one its far room lies beside (the map's bent way) is no tunnel between the

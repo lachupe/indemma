@@ -386,6 +386,33 @@ class WorkedRooms(unittest.TestCase):
                         start = (x + hx - 3.0, height, -along)
                         self.assertAlmostEqual(reach(new, start, (1.0, 0.0, 0.0)), reach(old, start, (1.0, 0.0, 0.0)), places=2, msg=str((case, along, height)))
 
+    def test_a_patch_meets_the_tiles_at_its_edge_beside_a_neighbour_half_a_cell_off(self):
+        for work, chamber, off in itertools.product(("", worked_walls.BAYS), (True, False), (0.5, -0.5)):
+            p = place([made(1, 10, 10, work=work, chamber=chamber), made(2, 10 + off, 11)])
+            p.secrets = [("1", R.STEP["north"], "north", "2"), ("2", R.STEP["south"], "south", "1")]
+            main = StoreyField(p, 0)
+            f, box, _far, _meets = secrets.field_of(p, "1", R.STEP["north"], "2", main)
+            parts, room = mesh.build(f), p.rooms["1"]
+            self.assertEqual([len(found) for found in mesh.loose_edges(f, parts)], [0, 0], (work, chamber, off))
+            old, new = faces(mesh.build(main)), faces(parts)
+            (x, y), (hx, hy) = room.centre, room.half
+            seen = [edge for edge in (box[0] + 0.03, box[2] - 0.03) if abs(edge - x) < hx - 0.65]
+            self.assertTrue(seen)
+            for edge, height in itertools.product(seen, (0.06, 0.3, 1.2, 3.0)):
+                start = (edge, height, -(y + hy - 1.6))
+                self.assertAlmostEqual(reach(new, start, (0.0, 0.0, -1.0)), reach(old, start, (0.0, 0.0, -1.0)), delta=0.02, msg=str((work, chamber, off, edge, height)))
+
+    def test_every_patch_of_a_passage_with_three_ways_is_built(self):
+        sides = (("2", "west", 8.5, 9.5), ("3", "north", 10, 11), ("4", "south", 10, 9))
+        for owner in ("worked", "finished"):
+            p = place([made(1, 10, 10, owner, size=(2.0, 1.0), chamber=False), *(made(int(k), x, y) for k, _side, x, y in sides)])
+            door(door(p, "1", "2", "west", 2.0, 3.4, 0.5, head="square"), "1", "3", "north", 2.0, 3.4, 0.5, head="arch")
+            p.secrets = [row for k, side, _x, _y in sides for row in (("1", R.STEP[side], side, k), (k, R.STEP[BACK[side]], BACK[side], "1"))]
+            main = StoreyField(p, 0)
+            for some in secrets.wanted(p, 0, main):
+                f = secrets.field_with(p, some, main)[0]
+                self.assertEqual([len(found) for found in mesh.loose_edges(f, mesh.build(f))], [0, 0], (owner, some))
+
     def test_a_patch_holds_the_whole_bay_its_way_goes_through(self):
         seen = 0
         for case, _plain, p in self.shut_ways():
