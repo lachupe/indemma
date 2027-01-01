@@ -43,6 +43,7 @@ KIND = "room_floor"
 BY = "land.room_floor"
 KINDS_FILE = os.path.join(ROOT, "data", "floor_kinds.json")
 REGIONS = os.path.join(ROOT, "data", "overlays", "regions.json")
+WHOLE_FLOORS = os.path.join(ROOT, "data", "house_kit", "whole_floors.json")
 BUILT = look.BUILT_FLOORS
 STREET_ONLY = ("earth", "sand", "gravel")
 CITY_KINDS = STREET_ONLY + ("rock",)
@@ -115,17 +116,29 @@ def hand_street_rooms(key_of: dict) -> set:
     return {i for i, k in key_of.items() if isinstance(hand.get(k), dict) and "streets" in hand[k]}
 
 
+def whole_house_floors(path: str = WHOLE_FLOORS) -> dict:
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as handle:
+        return {str(k): str(v) for k, v in json.load(handle).items()}
+
+
+def floor_for(said: dict | None, terrain: str, whole_floor: str = "") -> str:
+    return stated_floor(said, terrain, True) or ("" if terrain == "CITY" else whole_floor)
+
+
 def build(map_path: str, shell_rooms: set) -> dict:
     """The document: {"schema", "tool", "census", "rooms": {id: floor}, "left": {why: [ids]}}. `shell_rooms`: the ids the cave shell draws."""
     names = read_map(map_path)
     tables = game_tables()
     said, key_of = readings_materials(map_path)
     hand = hand_street_rooms(key_of)
+    whole = whole_house_floors()
     rooms, left = {}, collections.defaultdict(list)
     by = collections.Counter()
     for k, room in names.items():
         terrain = room.get("terrain", "")
-        floor = stated_floor(said.get(k), terrain, True)
+        floor = floor_for(said.get(k), terrain, whole.get(k, ""))
         laid, why = decide(floor, terrain, k in shell_rooms, tables, k in hand)
         if laid:
             rooms[k] = laid

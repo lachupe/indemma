@@ -87,6 +87,33 @@ class Decide(unittest.TestCase):
         kinds = RF.game_tables()["FLOOR_KINDS"]
         self.assertTrue(all(RF.has_texture(f, {"FLOOR_KINDS": kinds}) for f in RF.BUILT))
 
+    def test_whole_house_fallback_by_walls_and_kind(self):
+        from tools.house_lab import whole_floors as WF
+        plank = {"material": "plank", "lining": "plank"}
+        plaster = {"material": "white_plaster", "lining": "plaster"}
+        stone = {"material": "stone", "lining": "stone"}
+        self.assertEqual(WF.whole_house_floor(plank, "Old Captain's Home", "INDOORS"), "planks")
+        self.assertEqual(WF.whole_house_floor(plank, "A Large Dwelling", "INDOORS"), "planks")
+        self.assertEqual(WF.whole_house_floor(plaster, "Cosy Smial", "INDOORS"), "planks")
+        self.assertEqual(WF.whole_house_floor(plank, "Inside a Cosy Hut", "INDOORS"), "earth")
+        self.assertEqual(WF.whole_house_floor(plank, "Inside the Barn", "INDOORS"), "earth")
+        self.assertEqual(WF.whole_house_floor(plank, "A Simple Shed", "INDOORS"), "earth")
+        self.assertEqual(WF.whole_house_floor(stone, "Low Stone Cabin", "INDOORS"), "flagstones")
+        self.assertEqual(WF.whole_house_floor(plank, "A Town House", "CITY"), "")
+        self.assertEqual(WF.whole_house_floor(None, "Old Captain's Home", "INDOORS"), "")
+
+    def test_stated_floor_beats_whole_house_fallback(self):
+        self.assertEqual(RF.floor_for({"floor": "rushes"}, "INDOORS", "earth"), "rushes")
+        self.assertEqual(RF.floor_for({"floor": "rock"}, "INDOORS", "flagstones"), "rock")
+        self.assertEqual(RF.floor_for({"floor": "planks"}, "INDOORS", "earth"), "planks")
+        self.assertEqual(RF.floor_for({}, "INDOORS", "planks"), "planks")
+        self.assertEqual(RF.floor_for({}, "INDOORS", ""), "")
+        self.assertEqual(RF.floor_for({}, "CITY", "planks"), "")
+
+    def test_stored_whole_floors_matches_rule(self):
+        from tools.house_lab import whole_floors as WF
+        self.assertEqual(RF.whole_house_floors(), WF.compute())
+
 
 FORBIDDEN = {
     "a floor kind read off the terrain by the game (MaterialRule.floor_kind)": re.compile(r"MaterialRule\.floor_kind\(|static func floor_kind\("),
