@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2027-01-01
+
+Left over from PERF.245 (perf/245-sound-steps-0101 @ 308b3a5598), found by its review of 2027-01-01. (1) The first entry to an area copies its mp3 on the main thread, 0.8 to 3.8 ms, because the files are imported with loop=false and the loop is set on a copy (src/runtime/audio/sound_engine.gd:296-304). (2) Music keeps the last 3 left tracks (16.9 MB measured, src/runtime/audio/music_player.gd:4); coming back to the fourth-last area or an older one still seeks in the mp3 on the main thread, longer the further it had played. Idea, not tried: loop without a copy (through the playback), which also removes the reason for the small limit. Measurements: storage/topics/sound-steps-0101/STUDY.md; review: REVIEW.md beside it.
