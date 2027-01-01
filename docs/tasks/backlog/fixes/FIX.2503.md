@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "test_land_place.py: cliff_near and laid_mini without sheer ground"}
+topic_plan: "self"
+fast_check: "test_land_place.py"
+deep_check: "next normal bake"
 ---
 
 # FIX.2503 — Far view: a miniature drawn without its sheer ground stops the bake (cliff_near reads None)
