@@ -902,7 +902,7 @@ class VillageExits(unittest.TestCase):
                 edges[0] = {**{k: v for k, v in edge.items() if k not in ("b", "dir_b")}, "across": "green",
                             "portal": {"space": "space:green", "icon": "village", "look": "model"}}
             village = home if inside else "green"
-            world["ring"] = {"kind": {village: kind}, "town": {village: "space:green"}, "frame": {}}
+            world["ring"] = {"kind": {village: kind}, "town": {village: "space:green"}, "frame": {village: "space:green"}}
             world["camp_symbols"] = {"space:green": "village"} if symbol else {}
             result = sp.run(world, edges, doc, flat_ground(), (), ())
             return world, edges, doc, sp.verify(result, world, edges, doc, flat_ground())
