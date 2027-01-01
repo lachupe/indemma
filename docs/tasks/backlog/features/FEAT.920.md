@@ -73,3 +73,7 @@ Trial 2027-01-01 (game pictures sent to the user, no bake): storage/topics/uneve
 ## Note 2027-01-01
 
 1 Jan 2027, the user on real modelled rock pieces from free cliff scans, one cave room and one mountain first: 'Download. I thought we already did multiple times?' Earlier downloads (keep/downloads/cc0-*) are flat pictures, no 3D shapes. Trial of scanned pieces starts; source Poly Haven, CC0.
+
+## Note 2027-01-01
+
+The user, 2027-01-01, on the scanned rock in a cavern: "This looks like a proper hewn rock, for sure save the way you do that or you plan to do that. BUT this is a natural cavern!" So scanned cliff rock is the way for HEWN rock (method: indemma-knowledge proposals/hewn-rock-from-scans-2027-01-01). Natural caverns need a look of their own, trial first.
