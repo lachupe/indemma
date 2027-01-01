@@ -307,8 +307,22 @@ def cave_records(out_dir):
     return kept, refused
 
 
-def build(hand_rows, out_dir=None, *, resolve):
-    """The document: each source's rooms, the first source that names a room winning (SOURCES' order)."""
+def _open_floor_rooms(rows, resolve):
+    """Room ids bound by the hand's `open_floors` rows; only generated cave play zones yield to them."""
+    out = set()
+    for row in rows or ():
+        ident = row["id"]
+        for key in hand_layers.room_rows(ident, row.get("rooms") or {}):
+            room = resolve(key)
+            if room is not None:
+                out.add(str(room))
+    return out
+
+
+def build(hand_rows, out_dir=None, *, resolve, open_floor_rows=()):
+    """The document: each source's rooms, the first source that names a room winning (SOURCES' order).
+    Generated cave rows yield to hand `open_floors` (listed under `shadowed` as by `open_floor`); hand play zones do not,
+    so a hand play zone / hand open floor conflict still stops step 8p."""
     hand = {}
     cave, refused = cave_records(out_dir) if out_dir else ({}, [])
     for key, rec in hand_records(hand_rows).items():
@@ -319,12 +333,15 @@ def build(hand_rows, out_dir=None, *, resolve):
             raise hand_layers.HandLayerError("play zone %s: room %s is in row %s too" % (rec["row"], key, hand[str(room)]["row"]))
         else:
             hand[str(room)] = rec
+    opened = _open_floor_rooms(open_floor_rows, resolve)
     layers = {"hand": hand, "cave": cave}
     rooms, shadowed = {}, []
     for source in SOURCES:
         for room, rec in sorted(layers[source].items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else kv[0]):
             if room in rooms:
                 shadowed.append({"room": room, "source": source, "by": rooms[room]["source"]})
+            elif source == "cave" and room in opened:
+                shadowed.append({"room": room, "source": source, "by": "open_floor"})
             else:
                 rooms[room] = rec
     return {"schema": 1, "tool": "bake/play_zones.py", "rooms": rooms, "shadowed": shadowed, "refused": refused,
@@ -334,8 +351,9 @@ def build(hand_rows, out_dir=None, *, resolve):
 def write(out, say=print, hand=None, map_path=None):
     """OUT/play_zones.json from the hand layer (`hand`, a file, else the shipped one) and OUT's cave file."""
     rows = hand_rows("play_zones", hand)
+    open_rows = hand_rows("open_floors", hand)
     own = bool(hand and hand != "play_zones" and os.path.realpath(hand) != os.path.realpath(hand_layers.path_of("play_zones")))
-    document = build(rows, out, resolve=keys.map_resolver(map_path, own=own))
+    document = build(rows, out, resolve=keys.map_resolver(map_path, own=own), open_floor_rows=open_rows)
     with open(os.path.join(out, FILE), "w", encoding="utf-8") as handle:
         json.dump(document, handle, ensure_ascii=False, separators=(",", ":"))
         handle.write("\n")

@@ -113,6 +113,43 @@ class Sources(unittest.TestCase):
         self.assertEqual([r["room"] for r in doc["refused"]], ["3"])
         self.assertEqual(doc["shadowed"], [{"room": "1", "source": "cave", "by": "hand"}])
 
+    def test_open_floors_shadow_cave_only_not_hand_and_put_clears_stale_rows(self):
+        from bake.shared.store import Store
+
+        with tempfile.TemporaryDirectory() as out:
+            with open(os.path.join(out, play_zones.CAVE_FILE), "w", encoding="utf-8") as handle:
+                json.dump({"rooms": {"1": play_zones.cave_row(1.0, {"rect": {"at": [0, 0], "size": [14, 14]}}),
+                                     "2": play_zones.cave_row(1.0, {"rect": {"at": [0, 0], "size": [14, 14]}}),
+                                     "3": play_zones.cave_row(1.0, {"rect": {"at": [0, 0], "size": [14, 14]}})}}, handle)
+            resolve = keys.resolver({1: {"server": "101"}, 2: {"server": "102"}, 3: {"server": "103"}}, own=True)
+            hand_row = dict(ROW, rooms={"mume:101": {"zone": {"disc": {"at": [0, 0]}}}})
+            open_row = {"id": "OF.t", "rooms": {"mume:101": {}, "mume:102": {}}}
+
+            store_file = os.path.join(out, "pieces.sqlite")
+            first = play_zones.build([hand_row], out, resolve=resolve)
+            play_zones.put(store_file, first)
+            store = Store(store_file, create=False)
+            try:
+                self.assertEqual(store.reader().all(play_zones.KIND), {"1": "hand", "2": "cave", "3": "cave"})
+            finally:
+                store.close()
+
+            doc = play_zones.build([hand_row], out, resolve=resolve, open_floor_rows=[open_row])
+            self.assertEqual(sorted(doc["rooms"]), ["1", "3"])
+            self.assertEqual(doc["rooms"]["1"]["source"], "hand")
+            self.assertEqual(doc["rooms"]["3"]["source"], "cave")
+            self.assertEqual(doc["shadowed"], [
+                {"room": "1", "source": "cave", "by": "hand"},
+                {"room": "2", "source": "cave", "by": "open_floor"},
+            ])
+
+            play_zones.put(store_file, doc)
+            store = Store(store_file, create=False)
+            try:
+                self.assertEqual(store.reader().all(play_zones.KIND), {"1": "hand", "3": "cave"})
+            finally:
+                store.close()
+
     def test_the_shipped_rows_all_compile(self):
         rows = play_zones.hand_rows("play_zones")
         for room, rec in play_zones.hand_records(rows).items():
