@@ -156,3 +156,7 @@ Picture of main 39ef2040aa, room 7996 (orbit 24, distance 44): the glass dome is
 ## Picture check 2026-12-31
 
 Pictures of main 2081f0838b, 2026-12-31 (<storage>/rented/results/main-1231-095617-814095/pics/) m1620: from the request's place and heading the glass dome is drawn with its ribs.
+
+## Picture check 2027-01-01: failed
+
+Main 7905a77fa8, request's own camera: no dome is drawn. Earlier pictures from other places showed it, so it comes and goes. Cause being looked for.
