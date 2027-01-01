@@ -22,6 +22,7 @@ var surface: WorldSurfaceScript
 var knowledge: ProfileKnowledge
 var found: FoundLand
 var told: Array[String] = []
+var told_area := Rect2()
 
 func _initialize() -> void: call_deferred("run")
 
@@ -125,7 +126,9 @@ func run() -> void:
 	var slope: float = walked(PROBE)
 	found = FoundLand.new()
 	found.threaded = false
-	found.changed.connect(func(keys: Array[String], _area: Rect2, _cuts: Array[Vector2i], _faced: Array[String]) -> void: told.assign(keys))
+	found.changed.connect(func(keys: Array[String], area: Rect2, _cuts: Array[Vector2i], _faced: Array[String]) -> void:
+		told.assign(keys)
+		told_area = area)
 	var near: NearWindow = NearWindow.of(map.layout.ground)
 	near.follow(Vector2.ZERO)
 	found.changed.connect(func(_keys: Array[String], _area: Rect2, _cuts: Array[Vector2i], _faced: Array[String]) -> void: near.renew(surface.fine, surface.cuts))
@@ -145,10 +148,21 @@ func run() -> void:
 	holder.add_child(way)
 	way.follow(map, doors, DiscoveryPolicy.of(map))
 	nothing_shows("unfound", way)
+	InsideOnly.blind(way, PackedStringArray(["1"]), false)
+	InsideOnly.blind(way, PackedStringArray(), false)
+	InsideOnly.follow(root.get_tree(), "1")
+	check(not way.visible, "unfound: the rule for who sees a leaf does not show it again")
+	var house_door: WayObject = WayObject.make(WayFixture.row_between("1", 2, "2", {}), "a")
+	holder.add_child(house_door)
+	house_door.follow(map, doors, DiscoveryPolicy.of(map))
+	house_door.visible = false
+	house_door.refresh()
+	check(not house_door.visible, "a house door kept from sight stays so when it is refreshed")
 
 	var land_before: GroundLand = map.layout.ground.land
 	know(["1"])
 	check_eq(told, [ONE] as Array[String], "found: the one way is told as changed")
+	check(told_area.size.is_equal_approx(Vector2(1.0, 0.5) * Grid.SIZE), "found: only the patch's own ground is told as changed: %s" % told_area)
 	check_eq(height_of(PROBE), 5.0, "found: the patched heights are in the land")
 	check_eq(height_of(SHARED), 4.0, "found: the whole patch is written")
 	check(is_equal_approx(surface.cuts.get_pixel(18, 21).r * 255.0, 1.0), "found: the patched cuts are in")

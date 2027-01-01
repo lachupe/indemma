@@ -176,6 +176,7 @@ static func laid_over(images: Dictionary, record: Dictionary, patches: Dictionar
 		var stride: int = int(part[2]) * (2 if half else 1)
 		var data: PackedByteArray = image.get_data()
 		var width: int = image.get_width()
+		var scale: int = maxi(1, (images["h"] as Image).get_width() / width)
 		var plain: Dictionary = record.get(name, {})
 		for at: int in plain:
 			var bytes: PackedByteArray = plain[at]
@@ -199,7 +200,7 @@ static func laid_over(images: Dictionary, record: Dictionary, patches: Dictionar
 		for key: String in keys:
 			for point: Array in points_of(TypedRead.text(TypedRead.dict(patches, key), name)):
 				var cell: Vector2i = point[0]
-				box = Rect2i(cell, Vector2i.ONE) if not box.has_area() else box.expand(cell).expand(cell + Vector2i.ONE)
+				box = widened(box, cell, scale)
 				if name == "c":
 					cuts.append(cell)
 		next[name] = held
@@ -210,9 +211,13 @@ static func laid_over(images: Dictionary, record: Dictionary, patches: Dictionar
 			bare[cell] = true
 	for key: String in keys:
 		for cell: Vector2i in footprint(TypedRead.text(feet, key)):
-			box = Rect2i(cell, Vector2i.ONE) if not box.has_area() else box.expand(cell).expand(cell + Vector2i.ONE)
+			box = widened(box, cell, 1)
 	return {"images": made, "record": next, "laid": wanted, "bare": bare, "keys": keys, "box": box, "cuts": cuts,
 		"faced": faces_of(patches, order), "turned": faces_of(patches, keys).keys()}
+
+static func widened(box: Rect2i, cell: Vector2i, scale: int) -> Rect2i:
+	var laid := Rect2i(cell * scale, Vector2i.ONE * scale)
+	return box.merge(laid) if box.has_area() else laid
 
 static func rooms_under(catalogue: MapCatalogue, keys: Array[String], area: Rect2) -> Array[String]:
 	var layout: MapLayout = catalogue.layout

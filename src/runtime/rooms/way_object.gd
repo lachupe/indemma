@@ -1312,7 +1312,7 @@ func refresh() -> void:
 	if not draws_face(row, face):
 		return
 	var face_row: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), face)
-	visible = not BuriedWays.buried(_catalogue, own_room(), TypedRead.text(face_row, "dir"))
+	InsideOnly.bury(self, BuriedWays.buried(_catalogue, own_room(), TypedRead.text(face_row, "dir")))
 	if label == null and _catalogue != null and is_found() and room_view() != null:
 		labelled(room_view())
 	draw_state(held_open or is_open(), is_found())
