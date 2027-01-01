@@ -541,13 +541,17 @@ func check_houses_end_with_window(window: MapWindow) -> void:
 	var ahead: RoomLadder.Piecework = window.ladder.build_ahead(at(Vector2i(6, 6)), window.active_frame, func(_view: MapRoomView) -> void: pass)
 	ahead.houses = HousesAhead.new({})
 	ahead.houses.drafts["stuck"] = drafts[1]
+	drafts.append(stuck_draft(gate))
+	window.warmer.shell_drafts[&"stuck"] = drafts[2]
 	Workers.end_all()
-	window.free()
-	check(drafts.all(func(draft: HouseDraft) -> bool: return draft.task < 0), "a freed window lets the houses of its rooms go, those built ahead too")
+	root.remove_child(window)
+	check(drafts.all(func(draft: HouseDraft) -> bool: return draft.task < 0),
+		"a window that leaves the tree lets its houses go, those built ahead and the warmer's too")
 	check_eq(Workers.let_go_out(), drafts.size(), "without waiting for them")
 	gate.post(drafts.size())
 	Workers.end_all()
-	check_eq(Workers.let_go_out(), 0, "and the workers end with none of them left")
+	window.free()
+	check_eq(Workers.let_go_out(), 0, "and the workers that end after it leave none behind")
 
 func check_rungs(window: MapWindow) -> void:
 	var wrong: Array[String] = []

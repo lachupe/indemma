@@ -63,9 +63,12 @@ var spaces_built: int = 0
 func _init(owner_window: MapWindow) -> void:
 	window = owner_window
 
-func unlink() -> void:
+func let_houses_go() -> void:
 	for job: Piecework in _building.values() + _ahead:
 		_drop_houses(job)
+
+func unlink() -> void:
+	let_houses_go()
 	resting_pool = null
 	reach_preload = null
 	local_spaces = null

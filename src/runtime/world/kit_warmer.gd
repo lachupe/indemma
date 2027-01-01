@@ -355,8 +355,7 @@ func keep_fronts(awaited: Dictionary[StringName, bool]) -> void:
 
 func drop_shells() -> void:
 	for draft: HouseDraft in shell_drafts.values():
-		if draft.task >= 0:
-			draft.finish_task()
+		draft.let_go()
 	shell_drafts.clear()
 	keep_fronts({})
 	for outside: OutsideDraft in outside_drafts.values():
