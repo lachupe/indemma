@@ -105,7 +105,10 @@ func same_mesh(one: MeshInstance3D, other: MeshInstance3D, told: String) -> void
 		return
 	check_eq(one.mesh.get_surface_count(), other.mesh.get_surface_count(), "as many surfaces, " + told)
 	for surface: int in mini(one.mesh.get_surface_count(), other.mesh.get_surface_count()):
-		check(GpuReadback.arrays(one.mesh, surface) == GpuReadback.arrays(other.mesh, surface), "the same shape, " + told)
+		check(shape_of(one.mesh, surface) == shape_of(other.mesh, surface), "the same shape, " + told)
+
+func shape_of(mesh: Mesh, surface: int) -> Array:
+	return mesh.surface_get_arrays(surface) if GpuReadback.is_shown(mesh) else GpuReadback.arrays(mesh, surface)
 
 func another_front(spaces: Array[String]) -> void:
 	if spaces.size() < 2:
