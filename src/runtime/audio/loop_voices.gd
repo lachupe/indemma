@@ -20,6 +20,7 @@ var files: Array[String] = []
 var path_of: Callable
 var gain_of: Callable
 var output: StringName
+var kept: int = KEPT
 var resting: Dictionary[String, Resting] = {}
 var idle: Array[AudioStreamPlayer] = []
 
@@ -81,7 +82,7 @@ func resume(order: MusicFade.Order, path: String) -> bool:
 		return false
 	var held: Resting = resting[order.key]
 	resting.erase(order.key)
-	if held.path != path:
+	if held.path != path or not held.voice.has_stream_playback():
 		release(held.voice)
 		return false
 	idle.append(voices[order.slot])
@@ -94,7 +95,7 @@ func rest(key: String, index: int) -> void:
 	var voice: AudioStreamPlayer = voices[index]
 	voice.stream_paused = true
 	resting[key] = Resting.new(voice, files[index])
-	if resting.size() > KEPT:
+	if resting.size() > kept:
 		var oldest: String = resting.keys()[0]
 		release(resting[oldest].voice)
 		resting.erase(oldest)
@@ -103,7 +104,6 @@ func rest(key: String, index: int) -> void:
 func release(voice: AudioStreamPlayer) -> void:
 	voice.stop()
 	voice.stream = null
-	voice.stream_paused = false
 	idle.append(voice)
 
 func renew() -> void:

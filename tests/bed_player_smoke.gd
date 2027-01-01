@@ -245,18 +245,18 @@ func check_return() -> void:
 	await walk_to(engine, "1")
 	engine.beds.tick(6.0)
 	var field: AudioStreamPlayer = voice_of(layer, "field_day.ogg")
-	await await_until(func() -> bool: return field.get_playback_position() > 0.1, 10.0, "the bed to play on")
+	await await_until(func() -> bool: return field.get_playback_position() > 1.0, 10.0, "the bed to play on")
 	var playback: AudioStreamPlayback = field.get_stream_playback()
 	await walk_to(engine, "2")
 	engine.beds.tick(6.0)
 	engine.beds.tick(6.0)
 	var marsh: AudioStreamPlayer = voice_of(layer, "marsh.ogg")
 	check(heard_alone(layer, marsh), "the bed left behind is not heard, only the new one")
-	check(layer.fade.places["bed.field"] > 0.1, "its place is kept")
+	check(layer.fade.places["bed.field"] > 1.0, "its place is kept")
 	await walk_to(engine, "1")
 	check(voice_of(layer, "field_day.ogg") == field and field.get_stream_playback() == playback and field.playing and not field.stream_paused,
 		"a bed come back to goes on with the playback it left, none is made or sought anew")
-	check(absf(field.get_playback_position() - layer.fade.places["bed.field"]) < 0.5, "from the place where it stopped")
+	check(absf(field.get_playback_position() - layer.fade.places["bed.field"]) < 0.3, "from the place where it stopped")
 	engine.beds.tick(6.0)
 	engine.beds.tick(6.0)
 	check(heard_alone(layer, field), "and is heard once")
@@ -277,14 +277,17 @@ func check_same_sound() -> void:
 	engine.add_child(before)
 	var differing: PackedStringArray = []
 	var ticks: int = 0
-	for key: String in ["a", "b", "a", "c", "b", "", "b", "a", "b", "c", "a"]:
+	var order: Array[String] = ["a", "b", "a", "c", "b", "", "b", "a", "b", "c", "a"]
+	for place: int in order.size():
+		var key: String = order[place]
+		var off: bool = place == 5 or place == 6
 		for layer: LoopVoices in [now, before]:
 			layer.fade.want(key)
-			layer.tick(0.0, 2.0, 0.8, false)
+			layer.tick(0.0, 2.0, 0.8, off)
 		await await_until(func() -> bool: return now.settled() and before.settled(), 30.0, "both ways' loads")
 		for turn: int in 5 if key != "c" else 2:
 			for layer: LoopVoices in [now, before]:
-				layer.tick(0.3, 2.0, 0.8, key == "b" and turn == 2)
+				layer.tick(0.3, 2.0, 0.8, off or key == "b" and turn == 2)
 			ticks += 1
 			if heard_of(now) != heard_of(before):
 				differing.append("%s %d: %s, before %s" % [key, turn, heard_of(now), heard_of(before)])
@@ -308,11 +311,20 @@ func check_resting_bounds() -> void:
 	for index: int in LoopVoices.KEPT + 4:
 		keys.append("loop%d" % index)
 		await play_alone(layer, keys[-1])
+		if index == 0:
+			var first: AudioStreamPlayer = audible(layer)[0]
+			await await_until(func() -> bool: return first.get_playback_position() > 1.0, 10.0, "the first loop to play on")
 	check(layer.resting.size() == LoopVoices.KEPT and layer.get_child_count() <= LoopVoices.KEPT + layer.voices.size() + 1,
 		"only the last loops left rest, %d players for %d loops" % [layer.get_child_count(), keys.size()])
 	check(not layer.resting.has(keys[0]) and layer.fade.places.has(keys[0]), "the first one's playback is let go and its place kept")
+	var left_at: float = layer.fade.places[keys[0]]
 	await play_alone(layer, keys[0])
 	check(audible(layer).size() == 1 and layer.holding_path(RAIN) == keys[0], "and it still starts again")
+	check(left_at > 1.0 and absf(audible(layer)[0].get_playback_position() - left_at) < 0.3, "at the place it was left")
+	var ended: String = keys[-2]
+	layer.resting[ended].voice.stop()
+	await play_alone(layer, ended)
+	check(audible(layer).size() == 1 and layer.holding_path(RAIN) == ended, "a loop whose playback ended while it rested sounds again")
 	var late: String = keys[-1]
 	files[late] = SNOW
 	await play_alone(layer, late)

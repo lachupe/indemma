@@ -1,6 +1,8 @@
 class_name MusicPlayer
 extends Node
 
+const KEPT_TRACKS: int = 3
+
 var engine: SoundEngine
 var ports: Contexts
 var track: LoopVoices
@@ -12,6 +14,7 @@ func _init(owner_engine: SoundEngine, contexts: Contexts) -> void:
 	engine = owner_engine
 	ports = contexts
 	track = LoopVoices.new(engine, SoundMix.MUSIC, "Track", path_of)
+	track.kept = KEPT_TRACKS
 	add_child(track)
 
 static func track_of(catalogue: MapCatalogue, id: String) -> String:
