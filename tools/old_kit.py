@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import math
 import os
 import re
 import struct
@@ -21,6 +22,8 @@ from bake.tools import place_walls_census  # noqa: E402
 
 ROOT = store_paths.ROOT
 LIST = os.path.join("data", "house_kit", "old_kit_exceptions.json")
+NEAR = 1e-3
+LAID_SHELL = "shell_record.json"
 WALLS, ROOFS, FRONTS = "walls", "roofs", "fronts"
 KINDS = {
     "street_walls": (WALLS, "city street and town walls of buildings that only rooms under the open sky touch"),
@@ -96,10 +99,19 @@ def family(file):
     return next((kind for kind, starts in FAMILIES if file.startswith(starts)), "house_walls")
 
 
+def laid_shell(folder):
+    """The rooms the cave shell draws: of a laid world its own record (shell_members.shell_record()), else of the baked shell."""
+    path = os.path.join(folder, LAID_SHELL)
+    if not os.path.exists(path):
+        return shell_rooms(os.path.join(folder, "cave_shell.bin"))
+    with open(path, encoding="utf-8") as handle:
+        return {str(room) for room in json.load(handle)["rooms"]}
+
+
 class Walls:
     def __init__(self, world, folder):
         head, record = place_walls_census.read_pieces(os.path.join(folder, "side_pieces.bin"))
-        self.shell = shell_rooms(os.path.join(folder, "cave_shell.bin"))
+        self.shell = laid_shell(folder)
         self.sky = {room: facts["sky"] for room, facts in world.rooms.items()}
         meshes = head["kits"]["meshes"]
         self.files = [piece_file(name, meshes.get(name, {})) if name.startswith("kit:") else "" for name in head["meshes"]]
@@ -126,10 +138,42 @@ class Walls:
         return found
 
 
-def whole_rooms(root):
-    with open(os.path.join(root, "data", "house_kit", "whole_houses.json"), encoding="utf-8") as handle:
+def whole_rooms(root, world):
+    """The rooms whose planned whole house stands on this world, and those whose plan it does not fit."""
+    kit = os.path.join(root, "data", "house_kit")
+    with open(os.path.join(kit, "whole_houses.json"), encoding="utf-8") as handle:
         held = json.load(handle)
-    return {str(room) for name in ("houses", "under") for house in held[name] for room in house["rooms"]}
+    stands, bare = set(), set()
+    for name, sky in (("houses", "roofed"), ("under", "underground")):
+        for house in held[name]:
+            with open(os.path.join(kit, "whole", house["design"] + ".json"), encoding="utf-8") as handle:
+                plan = json.load(handle)
+            rooms = [str(room) for room in house["rooms"]]
+            (stands if fits(world, rooms, plan, sky) else bare).update(rooms)
+    return stands, bare
+
+
+def fits(world, rooms, plan, sky):
+    """Whether a whole house fits its rooms as they lie (BuildingIndex.fits())."""
+    frames = world.plain_frames
+    frame = next((rows["rooms"] for rows in frames.values() if rooms[0] in rows["rooms"] and rows is not frames.get("world")), frames.get("world", {}).get("rooms", {}))
+    if rooms[0] not in frame or len(plan["offsets"]) != len(rooms):
+        return False
+
+    def middle(row):
+        return [row[i] + row[i + 2] / 2 for i in (0, 1)]
+
+    anchor = frame[rooms[0]]
+    spans = plan.get("spans") or [[1, 1]] * len(rooms)
+    for room, offset, span in zip(rooms, plan["offsets"], spans, strict=True):
+        row = frame.get(room)
+        if not row or world.rooms[room]["sky"] != sky or row[4:6] != anchor[4:6] or abs(row[6] - 1) > NEAR:
+            return False
+        size = [plan["size"][i] * span[i] for i in (0, 1)]
+        there = [middle(anchor)[i] + offset[i] * plan["size"][i] for i in (0, 1)]
+        if math.dist(row[2:4], size) > NEAR or math.dist(middle(row), there) > NEAR:
+            return False
+    return True
 
 
 def hand_front(record):
@@ -199,8 +243,13 @@ def storeys(cluster):
         yield [(room, cell) for room, cell in pairs if cell[2] == level]
 
 
-def old_lids(world):
-    kit = house_drawers.kit_rooms(world)
+def beside_lid(world, rooms):
+    """Whether an elven building's farmhouse lid has its elven roof beside it: without one the game draws neither (HouseKitRoofs.over())."""
+    return any(room in world.lids for room in rooms if any(room in plan["bare"] for plan in world.plain_lids["roofs"].values()))
+
+
+def old_lids(world, bare=frozenset()):
+    kit = house_drawers.kit_rooms(world) - bare
     streets = {room for crown in world.fornost.values() if len(crown["rooms"]) > 1 for room in crown["rooms"]}
     towers = {room for room, body in world.towers.items() if body.get("placements")}
     elven = world.lids.keys() | world.homes.keys()
@@ -217,22 +266,23 @@ def old_lids(world):
             if not rooms:
                 continue
             if not hide_lid(world, open_storey["rooms"]) and not roof["smial"]:
-                if (elven_lid(world, rooms, roof) and house_drawers.lidded(open_storey, elven)) or house_drawers.crowned(open_storey, world) \
-                        or house_drawers.plain_lidded(open_storey, world.plain_lids, world.plain_frames):
+                mixed = elven_lid(world, rooms, roof)
+                if (mixed and house_drawers.lidded(open_storey, elven)) or house_drawers.crowned(open_storey, world) \
+                        or (house_drawers.plain_lidded(open_storey, world.plain_lids, world.plain_frames) and (not mixed or beside_lid(world, rooms))):
                     continue
                 rooms = [room for room in rooms if room not in towers]
             found.update(dict.fromkeys(rooms, kind))
     return found
 
 
-def draws(world, folder, whole):
+def draws(world, folder, whole, bare=frozenset()):
     found = collections.defaultdict(set)
     walls = Walls(world, folder)
     for edge in walls.laid:
         if edge.startswith(("lip:", "ring:", "steps:")) or whole.isdisjoint(side_key.rooms_of(edge)):
             for room in walls.owners(edge):
                 found[room] |= walls.kinds(edge)
-    for room, kind in old_lids(world).items():
+    for room, kind in old_lids(world, bare).items():
         found[room].add(kind)
     for row in house_drawers.icons(world):
         if row["drawer"] in KINDS and row["drawer"] != "legend_home":
@@ -272,7 +322,7 @@ def group(world, room):
 
 def census(root, folder=None):
     world = house_drawers.Baked(root)
-    found = draws(world, folder or os.path.join(root, "data", "world"), whole_rooms(root))
+    found = draws(world, folder or os.path.join(root, "data", "world"), *whole_rooms(root, world))
     return {room: {"group": group(world, room), "draws": [kind for kind in KINDS if kind in found[room]]} for room in sorted(found, key=int)}, world
 
 
