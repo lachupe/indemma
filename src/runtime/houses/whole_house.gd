@@ -80,7 +80,9 @@ static func is_open(catalogue: MapCatalogue, room: String) -> bool:
 static func shade_over(catalogue: MapCatalogue, room: String) -> AABB:
 	if not is_open(catalogue, room):
 		return AABB()
-	var walls := stands_on(catalogue, room)
+	var metres := metres_per_unit(catalogue, room)
+	var stood := stands_on(catalogue, room)
+	var walls := Rect2(stood.position / metres, stood.size / metres)
 	if not walls.has_area():
 		walls = Rect2(-Vector2.ONE * Grid.SIZE * 0.5, Vector2.ONE * Grid.SIZE)
 	return AABB(Vector3(walls.position.x, TypedRead.num(plan_of(catalogue, room), "wall_top"), walls.position.y), Vector3(walls.size.x, 0.0, walls.size.y))

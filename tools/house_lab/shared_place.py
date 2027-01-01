@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from bake.shared.grid import LEVEL_HEIGHT
-from tools.house_lab import checks
+from tools.house_lab import checks, whole_plan
 from tools.house_lab import parts as P
 
 KIT = Path(__file__).resolve().parents[2] / "data" / "house_kit"
@@ -18,8 +18,10 @@ FLUSH, CLEAR = "flush", "clear"
 STANDS = (FLUSH, CLEAR)
 STEPS = {"west": (-1, 0), "east": (1, 0), "north": (0, 1), "south": (0, -1)}
 OUT = {"west": (0, -1), "east": (3, 1), "north": (2, -1), "south": (5, 1)}
-LATER = {"beorn_crowns": "one of Beorn's own crowns", "shack_crowns": "one of the shack crowns"}
+LATER = {"beorn_crowns": "one of Beorn's own crowns", "shack_crowns": "one of the shack crowns", "tower_bodies": "one of the towers", "roof_crowns": "one of the roof crowns"}
 NEAR = 0.01
+EAVE = 0.8
+OVER_STREET = whole_plan.STANDS_OUT + EAVE
 ROOFED = "roofed"
 
 
@@ -176,15 +178,19 @@ def buildings(rows: list[dict], forms: dict, frames: dict, records: dict, plots:
 
 
 def within_plot(building: Building, plan: dict) -> None:
-    """Nothing of the house passes the line to a neighbour."""
+    """Nothing of the house passes the line to a neighbour, and over a street hangs no more than a free wall and its eave."""
     half = {"west": plan["size"][0], "east": plan["size"][0], "north": plan["size"][1], "south": plan["size"][1]}
     rows = plan["placements"] + plan["miniature_ground"] + [row for part in plan.get("doors", ()) for row in part["ground"]]
-    for side, stands in building.sides.items():
-        at, sign = OUT[side]
+    for side, (at, sign) in OUT.items():
+        stands = building.sides.get(side)
         line = half[side] * float(P.CELL) / 2
         wall = plan["body"][("west", "east", "north", "south").index(side)]
         if stands == FLUSH and abs(wall - line) > NEAR:
             raise NoRow(f"room {building.room} stands flush on the {side}, but its wall is {line - wall:.2f} m short of the line")
-        over = [row["key"] for row in rows if checks.extents(row)[at] * sign > line + NEAR]
+        reach = line if stands else line + OVER_STREET
+        over = [row["key"] for row in rows if checks.extents(row)[at] * sign > reach + NEAR]
         if over:
-            raise NoRow(f"room {building.room} stands {stands} on the {side}, but {', '.join(over[:4])} {'passes' if len(over) == 1 else 'pass'} the line to its neighbour")
+            passes = "passes" if len(over) == 1 else "pass"
+            if stands:
+                raise NoRow(f"room {building.room} stands {stands} on the {side}, but {', '.join(over[:4])} {passes} the line to its neighbour")
+            raise NoRow(f"room {building.room} has no neighbour on the {side}, but {', '.join(over[:4])} {passes} its line by more than {OVER_STREET:.2f} m")

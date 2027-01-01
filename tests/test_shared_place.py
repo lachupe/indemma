@@ -13,7 +13,8 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 from tools.house_lab import laid_town, shared_place, whole_houses, whole_plan  # noqa: E402
 
 FRAME = "space:a-row"
-TABLES = {"bree_crowns": {"8": {"rooms": ["8"]}}, "fornost_crowns": {}, "elven_roofs": {"9": {}}, "beorn_crowns": {"6": {"rooms": ["6"]}}, "shack_crowns": {"7": {"rooms": ["7"]}}}
+TABLES = {"bree_crowns": {"8": {"rooms": ["8"]}}, "fornost_crowns": {}, "elven_roofs": {"9": {}}, "beorn_crowns": {"6": {"rooms": ["6"]}}, "shack_crowns": {"7": {"rooms": ["7"]}},
+          "tower_bodies": {"10": {"rooms": ["10"]}}, "roof_crowns": {"11": {"rooms": ["11"]}}}
 
 
 def rect(x: float, y: float, storey: int = 0, floor: float = 0.0, cover: str = "roofed") -> list:
@@ -34,8 +35,8 @@ class Rows(unittest.TestCase):
     def setUp(self):
         self.rooms = {"1": rect(0, 0), "2": rect(1, 0, cover="open"), "3": rect(0, 1, cover="open"), "4": rect(1, 1)}
         self.frames = {FRAME: {"rooms": self.rooms}, "space:elsewhere": {"rooms": {"5": rect(0, 0)}}}
-        self.forms = {room: {"key": f"mume:{room}0"} for room in ("1", "5", "6", "7", "8", "9")}
-        self.records = {str(room): {"look": {"server_id": f"{room}0"}} for room in range(1, 10)}
+        self.forms = {room: {"key": f"mume:{room}0"} for room in ("1", "5", "6", "7", "8", "9", "10", "11")}
+        self.records = {str(room): {"look": {"server_id": f"{room}0"}} for room in range(1, 12)}
         self.plots = [{"rooms": ["1"], "design": "house"}]
         held = mock.patch.object(shared_place, "crowns", TABLES.__getitem__)
         held.start()
@@ -82,6 +83,9 @@ class Rows(unittest.TestCase):
         self.rooms["6"], self.rooms["7"] = rect(5, 5), rect(8, 8)
         self.refused("room 6.*Beorn", row("6", replaces="old_roof"))
         self.refused("room 7.*shack", row("7", replaces="old_roof"))
+        self.rooms["10"], self.rooms["11"] = rect(11, 11), rect(14, 14)
+        self.refused("room 10.*towers", row("10", replaces="old_roof"))
+        self.refused("room 11.*roof crowns", row("11", replaces="old_roof"))
         self.records["1"]["house_model"] = "a model"
         self.refused("a model", row())
 
@@ -125,6 +129,20 @@ class WithinThePlot(unittest.TestCase):
             with self.subTest(stands=stands), self.assertRaisesRegex(shared_place.NoRow, "a-piece passes the line"):
                 self.held(stands, body, 8.45)
 
+    def test_over_a_street_hangs_a_free_wall_with_its_eave_and_no_more(self):
+        far = 8.0 + shared_place.OVER_STREET
+        for at, (side, sign) in enumerate((("west", -1), ("east", 1), ("north", -1), ("south", 1))):
+            for reach, passes in ((far, False), (far + 0.1, True)):
+                origin = [0.0, 1.0, 0.0]
+                origin[0 if at < 2 else 2] = sign * (reach - 0.1)
+                plan = {"size": [1.0, 1.0], "body": [8.46] * 4, "placements": [{"key": "an-eave", "origin": origin, "size": [0.2, 0.2, 0.2], "yaw": 0.0, "pitch": 0.0}], "miniature_ground": []}
+                with self.subTest(side=side, reach=reach):
+                    if passes:
+                        with self.assertRaisesRegex(shared_place.NoRow, f"no neighbour on the {side}.*an-eave"):
+                            shared_place.within_plot(shared_place.Building("1", FRAME, "plot", {}), plan)
+                    else:
+                        shared_place.within_plot(shared_place.Building("1", FRAME, "plot", {}), plan)
+
     def test_a_wall_at_the_line_has_neither_window_nor_verge(self):
         form = whole_plan.forms()["21422"]
         with self.assertRaisesRegex(whole_plan.NoPlan, "windows.west"):
@@ -147,6 +165,10 @@ class OneDrawer(unittest.TestCase):
             for crown in shared_place.crowns(table).values():
                 for room in crown["rooms"]:
                     cls.drawn.setdefault(room, []).append(shared_place.Drawer(name, tuple(crown["rooms"])))
+        for table, name in (("roof_crowns", "roof_crown"), ("tower_bodies", "tower")):
+            for crown in shared_place.crowns(table).values():
+                for room in crown["rooms"]:
+                    cls.drawn.setdefault(room, [shared_place.Drawer(name, tuple(crown["rooms"]))])
         cls.whole = {room: tuple(entry["rooms"]) for entry in whole_houses.stored() for room in entry["rooms"]}
 
     def test_every_room_has_one_owner(self):
@@ -161,7 +183,7 @@ class OneDrawer(unittest.TestCase):
                     self.assertEqual(len(lists) + (room in self.whole), 1, lists)
 
     def test_every_crown_is_listed_under_its_first_room(self):
-        for table in ("bree_crowns", "fornost_crowns", "beorn_crowns", "shack_crowns"):
+        for table in ("bree_crowns", "fornost_crowns", "beorn_crowns", "shack_crowns", "roof_crowns", "tower_bodies"):
             for anchor, crown in shared_place.crowns(table).items():
                 self.assertEqual(anchor, crown["rooms"][0], table)
 

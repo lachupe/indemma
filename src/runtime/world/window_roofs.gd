@@ -465,7 +465,7 @@ func roof_look(id: String) -> Dictionary:
 ## frame in Bree. The rooms the window builds meanwhile get theirs as they are built (create_room()).
 func set_ceilings(on: bool, lazily: bool = false) -> void:
 	if on != ceilings:
-		lids_changed()
+		roof_changes += 1
 	ceilings = on
 	ceilings_pending.clear()
 	var near: Dictionary[String, bool] = {}
