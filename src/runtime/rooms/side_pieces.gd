@@ -1008,6 +1008,23 @@ func wall_face_depths(ways: BakedEdges, id: String, side: int, normal: Vector3) 
 		return Vector2(jamb.x if jamb.x >= 0.0 else maxf(wall.x, 0.0), jamb.y if jamb.y >= 0.0 else maxf(wall.y, 0.0))
 	return Vector2(-1.0, -1.0)
 
+class Stuff:
+	extends RefCounted
+	var rough: bool = false
+	var window: float = 0.0
+
+var _stuffs: Dictionary[String, Stuff] = {}
+
+func stuff_of(mesh_name: String) -> Stuff:
+	var kept: Stuff = _stuffs.get(mesh_name)
+	if kept != null:
+		return kept
+	var made := Stuff.new()
+	made.rough = WallKits.bare_rock(mesh_name.trim_prefix("kit:").get_slice(":", 0))
+	made.window = window_share(mesh_name)
+	_stuffs[mesh_name] = made
+	return made
+
 static func window_share(mesh_name: String) -> float:
 	var file: String = mesh_name.trim_suffix(":m").trim_suffix(":lining").trim_prefix("kit:")
 	for own: String in WallKits.windows():
@@ -1037,11 +1054,12 @@ func wall_parts(ways: BakedEdges, layout: MapLayout, id: String, side: int) -> A
 			var along: float = (place_of_row(id, row) - centre).dot(tangent)
 			var half: float = data.decode_u16(offset + 10) / 200.0
 			var mesh_name: String = meshes[data.decode_u16(offset + MESH_AT)]
+			var stuff: Stuff = stuff_of(mesh_name)
 			plain = minf(plain, reach)
 			found.append({"from": (along - half) / cells.x, "to": (along + half) / cells.x,
 				"face": Grid.SIZE * 0.5 - reach * deep, "kind": "wall", "reach": reach,
-				"rough": WallKits.bare_rock(mesh_name.trim_prefix("kit:").get_slice(":", 0))})
-			var share: float = window_share(mesh_name)
+				"rough": stuff.rough})
+			var share: float = stuff.window
 			if share > 0.0:
 				var hole: float = share * half * 2.0 / float((kit_meshes[mesh_name] as Dictionary)["width"])
 				holes.append({"from": (along - hole) / cells.x, "to": (along + hole) / cells.x, "face": Grid.SIZE * 0.5 - reach * deep, "kind": "window"})

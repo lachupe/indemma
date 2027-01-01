@@ -69,7 +69,6 @@ func settle_scene() -> void:
 	for frame: int in range(3):
 		await process_frame
 
-## The pieces built in a room's view (PathClimbs.build()): each holder's kind.
 func built_pieces(id: String) -> Array[String]:
 	var found: Array[String] = []
 	var view: MapRoomView = app.window.view_of(id)

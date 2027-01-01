@@ -8,6 +8,7 @@ const SCHEMA: int = 1
 var source: String = "built-in defaults"
 var error: String = ""
 var _regexes: Dictionary[String, RegEx] = {}
+static var _regex_lock := Mutex.new()
 
 var space_cut: int = 10
 var space_covers: float = 0.9
@@ -318,10 +319,12 @@ func warm() -> void:
 		regex(member)
 
 func regex(member: String) -> RegEx:
+	_regex_lock.lock()
 	var made: RegEx = _regexes.get(member, null)
 	if made == null:
 		made = RegEx.create_from_string(str(get(member)))
 		_regexes[member] = made
+	_regex_lock.unlock()
 	return made
 
 func values() -> Dictionary:
