@@ -321,7 +321,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0481 — Every input runs a command line in powwow's form, and one line engine decides what a MUME line does](0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md) · accepted · input, ui, log, client, architecture, doors, discovery
 - [0582 — Actions ignore speech unless the rule is written for it](0582-actions-ignore-speech-unless-the-rule-is-written-for-it.md) · accepted · input, language, protocol
 - [0534 — Another client may connect to the running game, and MMapper's commands come back as a layer](0534-another-client-may-connect-to-the-running-game-and-mmapper-s-commands.md) · accepted · client, input, protocol, testing
-- [0491 — Windows keep the player's room and controls in view, fit their content, move and resize, and use one type step over the HUD at one UI scale](0491-windows-keep-the-player-s-room-and-controls-in-view-fit-their-content.md) · accepted, revised in part by 0571 · hud, ui, windows, layout, settings, room-info
+- [0491 — Windows keep the player's room and controls in view, fit their content, move and resize, and use one type step over the HUD at one UI scale](0491-windows-keep-the-player-s-room-and-controls-in-view-fit-their-content.md) · accepted, revised in part by 0571, 0622 · hud, ui, windows, layout, settings, room-info
 - [0520 — One queue to MUME, owned by the core; an answer is matched by its words, then the empty line, then the order](0520-one-queue-to-mume-owned-by-the-core-an-answer-is-matched-by-its-words.md) · accepted · protocol, mmapper, input, hud
 - [0528 — A delayed skill is played on its figure from one table](0528-a-delayed-skill-is-played-on-its-figure-from-one-table.md) · accepted · skills, combat, animations, sound
 - [0557 — On a bridge people stand on the whole deck, and an empty heap takes no floor](0557-on-a-bridge-people-stand-on-the-whole-deck-and-an-empty-heap-takes-no.md) · accepted · combat, crowd, bridges
@@ -342,6 +342,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0612 — Attacks are never held back for whom they hit](0612-attacks-are-never-held-back-for-whom-they-hit.md) · accepted · hud, input, combat
 - [0613 — The search in sent lines is one component any field can take, on Ctrl+R](0613-the-search-in-sent-lines-is-one-component-any-field-can-take-on-ctrl-r.md) · accepted · ui, input, hud
 - [0619 — Durin's Chimney has the stair's own pillar on the two storeys the stair joins](0619-durin-s-chimney-has-the-stair-s-own-pillar-on-the-two-storeys-the-stai.md) · proposed · caves, art
+- [0622 — Client settings live in the Settings rail, mouse inputs support global and hold, and Settings and Keymap expand left to the Avatar edge and down to the action bar](0622-client-settings-live-in-the-settings-rail-mouse-inputs-support-global.md) · accepted · hud, ui, windows, layout, settings, input, client
 
 ## Proposals
 
@@ -376,7 +377,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385, 0386, 0502, 0505, 0530, 0548
-- **client**: 0223, 0272, 0480, 0481, 0483, 0486, 0534, 0556, 0564, 0598
+- **client**: 0223, 0272, 0480, 0481, 0483, 0486, 0534, 0556, 0564, 0598, 0622
 - **combat**: 0264, 0268, 0275, 0463, 0528, 0557, 0612
 - **communication**: 0508
 - **containers**: 0566, 0615
@@ -417,9 +418,9 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471, 0543, 0586
 - **hills**: 0443, 0499
 - **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568, 0570, 0616, 0621
-- **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577, 0579, 0580, 0581, 0584, 0592, 0593, 0595, 0598, 0606, 0608, 0609, 0612, 0613
+- **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577, 0579, 0580, 0581, 0584, 0592, 0593, 0595, 0598, 0606, 0608, 0609, 0612, 0613, 0622
 - **icons**: 0158, 0167, 0171
-- **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564, 0574, 0579, 0582, 0598, 0611, 0612, 0613
+- **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564, 0574, 0579, 0582, 0598, 0611, 0612, 0613, 0622
 - **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502, 0541, 0583, 0591, 0597, 0621
 - **interface**: 0546, 0577
 - **items**: 0606
@@ -432,7 +433,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **landing**: 0051, 0139, 0200, 0485, 0512, 0513, 0515, 0517, 0518, 0519, 0524, 0550
 - **language**: 0582
 - **launcher**: 0209, 0221, 0296, 0465, 0468, 0537, 0572
-- **layout**: 0002, 0018, 0095, 0108, 0180, 0187, 0203, 0266, 0281, 0300, 0471, 0479, 0491, 0500, 0501, 0502, 0506, 0543, 0559, 0567, 0583, 0586, 0593
+- **layout**: 0002, 0018, 0095, 0108, 0180, 0187, 0203, 0266, 0281, 0300, 0471, 0479, 0491, 0500, 0501, 0502, 0506, 0543, 0559, 0567, 0583, 0586, 0593, 0622
 - **link**: 0463, 0611
 - **log**: 0125, 0213, 0433, 0481, 0554, 0565, 0571, 0595, 0608
 - **lore**: 0124
@@ -482,7 +483,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **secrets**: 0504
 - **security**: 0468
 - **sessions**: 0365, 0448, 0455, 0507, 0509, 0510, 0512, 0516, 0519, 0533
-- **settings**: 0372, 0393, 0489, 0491, 0554, 0569, 0571, 0574, 0579, 0580, 0581, 0584, 0592, 0594
+- **settings**: 0372, 0393, 0489, 0491, 0554, 0569, 0571, 0574, 0579, 0580, 0581, 0584, 0592, 0594, 0622
 - **shaders**: 0312, 0350, 0465, 0478, 0527, 0536, 0539, 0553, 0561, 0576
 - **sheet**: 0246
 - **sides**: 0003, 0041, 0050, 0135, 0311, 0331, 0499, 0505, 0531, 0596
@@ -511,7 +512,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **transcript**: 0433, 0595
 - **trees**: 0432, 0440, 0503, 0560, 0587
 - **tripo**: 0484
-- **ui**: 0011, 0113, 0116, 0165, 0184, 0191, 0209, 0213, 0227, 0246, 0250, 0276, 0347, 0381, 0393, 0438, 0480, 0481, 0483, 0486, 0488, 0489, 0491, 0539, 0541, 0556, 0564, 0569, 0594, 0595, 0598, 0608, 0609, 0613
+- **ui**: 0011, 0113, 0116, 0165, 0184, 0191, 0209, 0213, 0227, 0246, 0250, 0276, 0347, 0381, 0393, 0438, 0480, 0481, 0483, 0486, 0488, 0489, 0491, 0539, 0541, 0556, 0564, 0569, 0594, 0595, 0598, 0608, 0609, 0613, 0622
 - **variety**: 0331
 - **verification**: 0417
 - **verifier**: 0513
@@ -519,4 +520,4 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **walls**: 0134, 0135, 0136, 0382, 0415, 0439, 0482, 0490, 0496, 0505, 0531, 0591, 0597, 0616
 - **water**: 0033, 0050, 0108, 0171, 0414, 0494, 0542, 0591, 0610, 0617
 - **ways**: 0330, 0497, 0504, 0506, 0523, 0551, 0558, 0570, 0586
-- **windows**: 0433, 0491, 0593, 0595, 0608
+- **windows**: 0433, 0491, 0593, 0595, 0608, 0622

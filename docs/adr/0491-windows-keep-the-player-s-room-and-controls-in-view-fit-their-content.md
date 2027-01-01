@@ -1,5 +1,5 @@
 # 0491 — Windows keep the player's room and controls in view, fit their content, move and resize, and use one type step over the HUD at one UI scale
-Status: accepted, revised in part by 0571
+Status: accepted, revised in part by 0571, 0622
 Date: 2026-12-21 (merge; the decisions date from 2026-11-30 to 2026-12-19)   Decided by: the user; the type step and the scale by an adviser, confirmed by the user 2026-12-03
 Tags: hud, ui, windows, layout, settings, room-info   Tickets: FEAT.431, FEAT.475, FIX.918, FEAT.684, FEAT.27, FIX.1146
 Replaces: 0195, 0224, 0225, 0319, 0344, 0394, 0435
@@ -12,7 +12,7 @@ Replaces: 0195, 0224, 0225, 0319, 0344, 0394, 0435
 
 ## Decision
 **The area**
-1. The HUD owns one window area. It begins right of the visible Avatar, Room Info, Log and open left panels and ends above the action and Stats bars. Dialogs may cover the minimap. Inventory and the character sheet fill the area. (from 0344)
+1. The HUD owns one window area. It begins right of the visible Avatar, Room Info, Log and open left panels and ends above the action and Stats bars. Dialogs may cover the minimap. Inventory and the character sheet fill the area. (from 0344) For `SettingsWindow` and `KeymapOverlay`, ADR 0622 revises the left and bottom extent to start at the Avatar edge and extend to the bottom action-bar margin.
 2. Group frames begin right of the Avatar and Room Info. Room Info can grow down into the space above the Log; its frameless ground takes the extent of the visible room content. (from 0344)
 3. Room Info's default width is the 80-character prose width capped at the log column's width. The user drags it to any width, and a dragged width is kept. A card at least 80 characters wide shows one line per list row; a narrower one wraps. (from 0394)
 
