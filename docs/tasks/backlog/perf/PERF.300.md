@@ -16,7 +16,7 @@ worktree: "mume3d-far-inputs"
 stage_note: "First part; no bake; the ticket stays open for the second part"
 assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/300-room-pieces-0101@9036ab4d6c", "started": "2027-01-01T07:44:04Z"}
 implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
-review: {"reviewer": "second fresh reviewer, 1 January", "model": "Claude Opus", "day": "2027-01-01", "sha": "08c99919c6", "verdict": "hold", "check": ["room_ladder_smoke", "portal_draft_smoke", "barrier_preload_smoke", "kit_load_smoke", "lane_bend_smoke"], "measured": "room 776 408 to 0.3 ms; town houses 18-52 to 4-15 ms; Legend houses 32-198 to 3-18 ms, outliers 27 and 35", "remaining": "G1 and G2 before the gate, G3 and G4 on the same branch; G6: tails of 18854, 2746, 9548, 102574 still over 15 ms", "source": "<storage>/topics/room-pieces-0101/REVIEW-2.md", "holders": ["second fresh reviewer, 1 January"], "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+review: {"reviewer": "second fresh reviewer, 1 January", "model": "Claude Opus", "day": "2027-01-01", "sha": "771c82f416b6", "verdict": "land", "check": ["room_ladder_smoke", "kit_warmer_smoke", "portal_draft_smoke", "barrier_preload_smoke", "kit_load_smoke", "lane_bend_smoke"], "measured": "room 776 408 to 0.3 ms; town houses 18-52 to 4-15 ms; Legend houses 32-198 to 3-18 ms, outliers 27 and 35 (headless)", "remaining": "tails of 18854, 2746, 9548, 102574; outside houses 30 to 59 ms; houses renewed by a find; R1 quit order of drafts; room_with_way_out one piece per turn; a play check with a window", "source": "<storage>/topics/room-pieces-0101/REVIEW-2.md", "held_by": ["second fresh reviewer, 1 January"], "answers": "The same reviewer's second look: G1 to G4 repaired, G7 needs no change", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
 ---
 
 # PERF.300 — Room 728 takes about 70 ms to build in one go and has no baked floor row
@@ -93,4 +93,19 @@ Branch perf/300-room-pieces-0101: kit table asked once per mesh, trunk heights i
 - remaining: G1 and G2 before the gate, G3 and G4 on the same branch; G6: tails of 18854, 2746, 9548, 102574 still over 15 ms
 - source: <storage>/topics/room-pieces-0101/REVIEW-2.md
 - holders: second fresh reviewer, 1 January
+- recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
+
+## Independent review 2027-01-01 · 771c82f416b6 · second fresh reviewer, 1 January
+
+- reviewer: second fresh reviewer, 1 January
+- model: Claude Opus
+- day: 2027-01-01
+- sha: 771c82f416b6
+- verdict: land
+- check: room_ladder_smoke, kit_warmer_smoke, portal_draft_smoke, barrier_preload_smoke, kit_load_smoke, lane_bend_smoke
+- measured: room 776 408 to 0.3 ms; town houses 18-52 to 4-15 ms; Legend houses 32-198 to 3-18 ms, outliers 27 and 35 (headless)
+- remaining: tails of 18854, 2746, 9548, 102574; outside houses 30 to 59 ms; houses renewed by a find; R1 quit order of drafts; room_with_way_out one piece per turn; a play check with a window
+- source: <storage>/topics/room-pieces-0101/REVIEW-2.md
+- held_by: second fresh reviewer, 1 January
+- answers: The same reviewer's second look: G1 to G4 repaired, G7 needs no change
 - recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
