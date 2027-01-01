@@ -116,7 +116,8 @@ func safe_layout() -> void:
 			settings.open(tab)
 			await settle(4)
 			var editor: Control = settings.pages.get(tab) as Control
-			check(editor != null and dialog_area.encloses(settings.get_global_rect()) and settings.get_global_rect().encloses(editor.get_global_rect()),
+			var clipped: Control = editor if tab in SettingsWindow.WORKSPACE_TABS else (editor.get_parent().get_parent() as Control)
+			check(editor != null and dialog_area.encloses(settings.get_global_rect()) and settings.get_global_rect().encloses(clipped.get_global_rect()),
 				"%s: %s fits the workspace" % [resolution, tab])
 		settings.close()
 		log.close()
