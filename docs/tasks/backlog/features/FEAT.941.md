@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Every stored house is byte-identical; each new field builds what it says inside and on the land; each refusal names room, field and value"}
+topic_plan: "self"
+fast_check: "tests/test_whole_record.py, tests/test_whole_houses.py, tests/test_whole_size.py, tests/test_whole_openings.py"
+deep_check: "tests/whole_house_smoke.gd on a shipped world once a house uses a new field"
 ---
 
 # FEAT.941 — Whole-house forms say their windows, a mended roof and a cold chimney
