@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Pull"
 verification: {"visual": "After the next bake no loose rock hangs on the cliff beside the Wolf Gate (the two 8345 views of MAPEDIT.1814)"}
 topic_plan: "self"
 fast_check: "tests.test_side_pieces"
 deep_check: "bake side check T0/T1, pictures of 8345"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Pull"]
+stage: "in-progress"
+branch: "fix/cliff-rocks-0101"
+worktree: "mume3d-me-rocks"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-rocks", "branch": "fix/cliff-rocks-0101", "started": "2027-01-01T05:11:21Z"}
 ---
 
 # FIX.2509 — Loose rocks, stones and scree hang in the air on cliff faces (63,326 pieces map-wide), seen beside the Wolf Gate at 8345
