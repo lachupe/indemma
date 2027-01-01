@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Opus reviewer, review 419 (independent, read only)", "model": "opus", "day": "2027-01-01", "sha": "c377d44ab5", "verdict": "land", "check": ["test_rim_level.py", "test_mine_slope_boulders.py"], "remaining": "the next bake, then the baked check green", "source": "storage/topics/bugfixing-1230/review-392-397.md, Review 419", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 ---
 
 # FIX.2519 — Three boulders on the rim over the Blue Mountains mine entrance hang in the air (744): the room's north-west corner falls away since bake0101b
@@ -61,3 +62,15 @@ Where it happens (kept lands of bake0101b): the stamp step still holds the corne
 ## Note 2027-01-01
 
 Cause corrected: not the surface solve. The bake before held the whole room flat by the pad of the timbered house that MAPEDIT.1833 removed; the hand-rim rule (FIX.1455) did not see closings stated in the layout. Mended on fix/surface-keeps-floors-0101 (83fb39781e), replayed on the kept land, not baked: air under the six boulders at most 0.28. Notes: <storage>/topics/bugfixing-1230/o26-surface-floors/NOTES.md
+
+## Independent review 2027-01-01 · c377d44ab5 · Opus reviewer, review 419 (independent, read only)
+
+- reviewer: Opus reviewer, review 419 (independent, read only)
+- model: opus
+- day: 2027-01-01
+- sha: c377d44ab5
+- verdict: land
+- check: test_rim_level.py, test_mine_slope_boulders.py
+- remaining: the next bake, then the baked check green
+- source: storage/topics/bugfixing-1230/review-392-397.md, Review 419
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
