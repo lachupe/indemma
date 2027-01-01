@@ -300,7 +300,7 @@ With "fast rooms" (on by default) up to 2 plan workers run
 
 **Ways ahead of their piece.** A room's ways are their own pieces, one or two a way. The first plans a way on the main thread
 (`GroundWayPlan`, `RoomWayPlan`), the ladder sends its shape to a worker (`WayDraft`, `GroundWayBuilder.shaped()`,
-`RoomWaysBuilder.shaped()`), and a later piece hangs it. A room that waits for a way is passed over and the next one is built;
+`RoomWayPlan.shaped()`), and a later piece hangs it. A room that waits for a way is passed over and the next one is built;
 it is placed only once its last way hangs. A way still out after `RestingPool.PLAN_STALL_MSEC`, or one that comes back with no
 shape, is shaped in place by the room's next piece. A build at once (`build_now()`, `settle()`) shapes the way in place, and so does every
 build under the headless display, whose renderer has no lock for meshes made on workers (`RoomLadder.ways_threaded`).

@@ -1,22 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# One builder of every way up or down (ARCH.15, WayBuilder; the user 2026-10-30: one builder, the look from the room's words, its
-# colour washed by the region): a rule contract on made-up pieces, no map.
-#
-#   ./run.sh --headless --script tests/way_builder_smoke.gd
-#
-#   - ONE: the room view builds every way through WayBuilder, naming no other builder, and the old short flight of boxes
-#     (RoomTown.build_stepped_exit / build_kit_stairs) is gone;
-#   - LADDER: a ladder over the ground (GroundWayBuilder) and a room's ladder (RoomWaysBuilder's Mesher) are one ladder: the same
-#     colours of WayPalette's wood, rungs the same distance apart;
-#   - ROPE: a rope ladder off a deck's edge is the rooms' rope ladder (rope and wooden rungs), a rope up a face the rooms' rope;
-#   - TINT: a way's timber is washed by the region's tint it is given, as a room's way's is (WayMaterial.plain());
-#   - FACING: an upright stage of a climb faces the cliff its other stages lean into, in every look (holds_on(), crack_on(),
-#     scramble_on(), rope_on(), iron_on(), climb_on());
-#   - ONCE: a climb of several faces with planned stages draws each stage once;
-#   - WORDS: in a built place a rope or iron rungs the words or a hand chose stay; the rock's own looks become a ladder and treads.
-
 var failed: bool = false
 
 func _initialize() -> void:
@@ -33,7 +17,6 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func one() -> void:
-	# Its code, not its comments.
 	var view: String = ""
 	for line: String in FileAccess.get_file_as_string("res://src/runtime/rooms/map_room_view.gd").split("\n"):
 		if not line.strip_edges().begins_with("#"):

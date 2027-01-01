@@ -51,9 +51,6 @@ static func marked_ids(views: Dictionary) -> PackedStringArray:
 			ids.append(str(key))
 	return ids
 
-## The openings of the rooms in `views` (MapWindow.views) the land cuts, in the world (x, z: Godot's global frame), each boxed: a
-## room in the tree, its way down marked and shown (a hidden way not found keeps its land whole, as its well is hidden, MapRoomView
-## .begin_vertical_exit()).
 static func of_views(views: Dictionary) -> Array[Rect2]:
 	var found: Array[Rect2] = []
 	for key: Variant in views:

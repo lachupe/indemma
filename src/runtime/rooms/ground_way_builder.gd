@@ -314,9 +314,6 @@ const LEDGE_UNDER := Vector3(0.85, 1.25, 2.1)
 ## How far along the course a block of rock stands on the lip, about.
 const LEDGE_BLOCK_EVERY: float = 3.0
 
-## The course's points with what a section is cut from (ledge()): each [inner, point, along, out, room, seat] -- the point LEDGE_INTO into the face
-## at the tread's height (where the shelf meets the land, which the census measures against at()), the course's point, the distance
-## along the course, the way off the face, what the rock there leaves free for the whole walk, `legs` and lanes (LedgeShelf.room()), and the tread's number. Pure.
 static func ledge_sections(course: PackedVector3Array, legs: Array = []) -> Array:
 	var sections: Array = []
 	if course.size() < 4:
@@ -336,14 +333,9 @@ static func ledge_sections(course: PackedVector3Array, legs: Array = []) -> Arra
 		sections.append([p - out * (WayShape.ledge_into() + stands_out), p, along, out, free, i - 1])
 	return sections
 
-## A section no walk cuts back (ledge_cut()'s `room`).
 const LEDGE_WHOLE: Array[float] = [0.0, LedgeShelf.FREE, LedgeShelf.FREE, LedgeShelf.FREE, LedgeShelf.FREE, LedgeShelf.FREE]
-## The points of a section worn down to a ramp where someone steps up onto the shelf over its outer edge (ledge_cut()): each the share of the ramp's
-## drop at the tread's edge that it takes, and how far under that it stays, so that the underside keeps under the ramp.
 const LEDGE_RAMPED: Dictionary[int, Vector2] = {0: Vector2(1.0, 0.1), 1: Vector2(1.0, 0.0), 2: Vector2(1.0, 0.0), 3: Vector2(1.0, 0.0), 4: Vector2(0.6, 0.0), 12: Vector2(0.8, 0.1)}
 
-## The thirteen points of a ledge's section at course point `p` (ledge()), a closed ring, outer foot first, cut back to `room`: the way it stands
-## out, and the most the rock may reach out, down, up at the cheek, up at the lip and up at the tread's outer edge. `seat` is the tread's number.
 static func ledge_cut(p: Vector3, out: Vector3, along: float, room := PackedFloat64Array(LEDGE_WHOLE), seat: int = 0) -> Array[Vector3]:
 	var tread: float = lerpf(LEDGE_TREAD.x, LEDGE_TREAD.y, smooth(along, 1.0))
 	var cheek: float = lerpf(LEDGE_CHEEK.x, LEDGE_CHEEK.y, smooth(along, 2.0))
