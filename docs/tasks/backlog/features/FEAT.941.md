@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Goal and scope
+
+The user: "Have the Arch House Kit workers expand the generator while you design the regional styles and building blocks." A form of data/house_kit/whole_forms.json can state its windows by side, count and shape, a roof mended in a second material, and a chimney that stands outside only. Every field is checked, and what the builder cannot make is refused with its reason. All stored houses stay byte-identical. No bake.
