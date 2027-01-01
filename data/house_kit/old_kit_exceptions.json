@@ -1318,7 +1318,7 @@
   "11580": {"group": "cities", "draws": ["house_walls", "roof_older"]},
   "11589": {"group": "cities", "draws": ["house_walls", "roof_older"]},
   "11590": {"group": "cities", "draws": ["house_walls", "roof_older"]},
-  "11598": {"group": "cities", "draws": ["house_walls", "roof_older"]},
+  "11598": {"group": "cities", "draws": ["house_walls"]},
   "11601": {"group": "houses", "draws": ["house_walls", "roof_older"]},
   "11605": {"group": "houses", "draws": ["house_walls", "roof_older"]},
   "11613": {"group": "other", "draws": ["house_walls", "cave_walls"]},

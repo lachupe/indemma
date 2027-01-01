@@ -1,3 +1,4 @@
+import itertools
 import json
 import math
 import os
@@ -66,7 +67,7 @@ class MineSlope(unittest.TestCase):
         self.assertFalse([s for s in spans if s[0] < WAY and s[1] > -WAY])
         for half in ([s for s in spans if s[1] < 0.0], [s for s in spans if s[0] > 0.0]):
             self.assertEqual(len(half), 3)
-            for before, after in zip(half, half[1:], strict=False):
+            for before, after in itertools.pairwise(half):
                 self.assertLess(after[0] - before[1], OPEN)
         self.assertLess(spans[0][0] + 8.0, OPEN)
         self.assertLess(8.0 - spans[-1][1], OPEN)

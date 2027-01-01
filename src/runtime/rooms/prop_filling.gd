@@ -77,7 +77,7 @@ func _stand(slot: Dictionary) -> void:
 	if holder == null:
 		push_warning("PropFilling: a %s of room %s finds no floor at %s; its place in the row stays empty" % [name, room.id, slot["position"]])
 		return
-	bare += int((holder.get_meta("pieces", []) as Array).is_empty())
+	bare += int(holder.get_child_count() == 0)
 	MapProps.seat(holder, room)
 	_keep(holder, slot, spec)
 

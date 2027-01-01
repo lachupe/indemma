@@ -3,6 +3,7 @@ data/cave_shell_pilot.json, with room for a walker and closed all round.
 
     python3 -m unittest tests.test_low_mined_tunnel
 """
+import itertools
 import json
 import os
 import sys
@@ -45,7 +46,7 @@ class LowMinedTunnel(unittest.TestCase):
         p = run()
         f = StoreyField(p, 0)
         for _a, _b, _way, path in p.links:
-            for (ax, ay), (bx, by) in zip(path[:-1], path[1:], strict=True):
+            for (ax, ay), (bx, by) in itertools.pairwise(path):
                 t = np.linspace(0, 1, 40)
                 floor, ceiling = mesh.heights(f, ax + (bx - ax) * t, ay + (by - ay) * t)
                 self.assertGreaterEqual(float((ceiling - floor).min()), WALKER + OVER_WALKER)

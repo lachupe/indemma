@@ -171,7 +171,7 @@ class HangingPost(unittest.TestCase):
         own = SimpleNamespace(land=land, at=land.at)
         p = post(0.5)
         p.z, p.h = foot, 5.0 - foot
-        with unittest.mock.patch.object(piece_footing.side_key, "rooms_of", lambda key: ["r"]):
+        with unittest.mock.patch.object(piece_footing.side_key, "rooms_of", return_value=["r"]):
             moved = piece_footing.reach_ground({"r:west|": [p, *others]}, SimpleNamespace(of=lambda key: own), {"rooms": {"r": {}}, "frame_rows": rows}, set(buried))
         self.assertAlmostEqual(p.z + p.h, 5.0, 3, "its top stays")
         self.assertEqual(moved, int(p.z != foot))

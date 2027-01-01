@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 import math
 from typing import NamedTuple
 
@@ -82,7 +83,7 @@ def on_square(centre: tuple[float, float], half: float, turn: float) -> tuple[fl
 def porthole(wall: Wall, name: str, along: float, view: str) -> None:
     centre = (along, EYE)
     turns = [math.tau * k / TURNS for k in range(TURNS + 1)]
-    for k, (one, two) in enumerate(zip(turns, turns[1:], strict=False)):
+    for k, (one, two) in enumerate(itertools.pairwise(turns)):
         rim = [on_square(centre, CELL, one), on_square(centre, CELL, two)]
         wall.hull(f"{name}/round-{k}", "smial_wall", PLASTER, [arc(centre, SPLAY, one), *rim, arc(centre, SPLAY, two)], [arc(centre, GLASS, one), *rim, arc(centre, GLASS, two)], (FACE, BACK))
         ring(wall, f"{name}/frame-{k}", OAK, centre, (one, two), (SPLAY - 0.02, CELL), (STAND, FACE))
@@ -109,7 +110,7 @@ def corner(wall: Wall, hand: float) -> None:
     centre, behind = (hand * (FACE - ROUND), FACE - ROUND), (hand * BACK, BACK)
     turns = [math.pi / 2 - k * math.pi / 16 for k in range(5)]
     wedge(wall, hand, "back", [(centre[0], FACE), (centre[0], BACK), behind])
-    for k, (one, two) in enumerate(zip(turns, turns[1:], strict=False)):
+    for k, (one, two) in enumerate(itertools.pairwise(turns)):
         line = [(centre[0] + hand * ROUND * math.cos(t), centre[1] + ROUND * math.sin(t)) for t in (one, two)]
         wedge(wall, hand, str(k), [*line, behind])
         for name, (low, high), proud in (("panel", (0.0, RAIL[0]), FACE - PANEL), ("rail", RAIL, 0.08)):
@@ -131,7 +132,7 @@ def doorway(wall: Wall, along: float, wide: float, tall: float) -> None:
     reach = (radius, radius + DOOR_RING[1] - DOOR_RING[0])
     foot = -math.asin(tall / 2 / reach[0])
     turns = [foot + (math.pi - 2 * foot) * k / 28 for k in range(29)]
-    for k, (one, two) in enumerate(zip(turns, turns[1:], strict=False)):
+    for k, (one, two) in enumerate(itertools.pairwise(turns)):
         line = [arc(centre, reach[0], one), arc(centre, reach[1], one), arc(centre, reach[1], two), arc(centre, reach[0], two)]
         line = [(x, max(y, 0.0)) for x, y in line]
         wall.hull(f"door/ring-{k}", "smial_frame", POST, line, line, (STAND, FACE))
