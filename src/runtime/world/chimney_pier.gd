@@ -44,7 +44,7 @@ static func add_part(node: Node3D, shape: ArrayMesh, bottom: float, height: floa
 	var part := MeshInstance3D.new()
 	part.name = "Core%d" % node.get_child_count()
 	part.mesh = shape
-	part.position.y = bottom
+	part.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, bottom, 0.0))
 	DrawReach.none(part)
 	var from_floor: float = (bottom + height * 0.5 - level) * scale
 	var dim: float = ChimneyShaft.dim_at(from_floor) if bottom + height > level else ChimneyChasm.light(-from_floor)

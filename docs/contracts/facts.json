@@ -2570,6 +2570,7 @@
    "owner": "bake/layout_py/ground_records.py:model_floor",
    "record": "the room's ground record `mf` in data/world/layout.var (bake/layout_py/ground_records.py model_floor()), from data/overlays/gems_hand.json `floor_of` over the fit check (bake/sockets/socket_bed.py floor_row())",
    "readers": [
+    "src/shared/map/map_layout.gd",
     "src/shared/rooms/room_floor.gd",
     "src/runtime/map/chimney_levels.gd",
     "src/runtime/rooms/prop_laying.gd",

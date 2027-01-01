@@ -395,7 +395,7 @@ the ground under its footprint. The rooms of a compact space stand level in thei
   Where 37521's floor carries a model whose `gem` block names a `pillar` (`moria_chimney_stair`), its level and 37813's draw
   that pillar instead (`ChimneyLevels.core_of()`, `ChimneyPier`): one angular column from the dark to the dark, at the
   model's own place, turn, size and courses, a little slimmer where the model has its own. The arch (37770, 37771) joins them once its road's own model, which
-  splits round the pillar, is its floor (`RoomFloor.model_floor()`). That road is wider than a cell, so the shaft there also
+  splits round the pillar, is its floor (`MapLayout.model_floor()`). That road is wider than a cell, so the shaft there also
   opens the part of each cell beside it that no room covers (`ChimneyLevels.beside_road()`), up to both parapets; a cell with
   any other room in it stays closed. Under these levels' floors `ChimneyChasm` stands instead of the stubs, mouths and the warm
   light: the shaft's walls end 10 m under the lowest of the floors, and a rough cliff steps back from there in courses with sparse

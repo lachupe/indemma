@@ -48,7 +48,7 @@ static func levels(catalogue: MapCatalogue) -> Array[Dictionary]:
 		var offset: Vector2 = entry["middle"]
 		var middle: Vector2 = Vector2(cell.x, cell.y) + offset
 		var splits: bool = TypedRead.flag(entry, "splits")
-		var around: bool = not splits or RoomFloor.model_floor(catalogue, id)
+		var around: bool = not splits or layout.model_floor(id)
 		var core: Dictionary = core_of(catalogue, TypedRead.text(entry, "core"), layout.frame_of(id)) if around else {}
 		if not core.is_empty():
 			middle = core["middle"]
@@ -69,7 +69,7 @@ static func core_of(catalogue: MapCatalogue, server: String, frame: StringName) 
 	if id.is_empty() or not catalogue.room_table.has(id) or layout.frame_of(id) != frame or layout.ground == null or layout.ground.land.surface == null:
 		return {}
 	for row: Dictionary in layout.ground.land.surface.floor_gems_of(id):
-		var pillar: Dictionary = TypedRead.dict(TypedRead.dict(NatureKit.entry_of(TypedRead.text(row, "piece")), "gem"), "pillar")
+		var pillar: Dictionary = TypedRead.dict(TypedRead.dict(ImportedPieces.row(TypedRead.text(row, "piece")), "gem"), "pillar")
 		if pillar.is_empty():
 			continue
 		return core_from(row, pillar, layout.cell_of(id), layout.ground.stand_height(id))
@@ -142,7 +142,7 @@ static func beside_road(catalogue: MapCatalogue, found: Dictionary) -> Array[Rec
 			var rooms: Array = layout.rooms_at(frame, cell)
 			if Vector2(x, y).distance_to(at) > REACH or rooms.is_empty() or claims.has(cell):
 				continue
-			if rooms.all(func(id: Variant) -> bool: return RoomFloor.model_floor(catalogue, str(id))):
+			if rooms.all(func(id: Variant) -> bool: return layout.model_floor(str(id))):
 				var decks: Array[Rect2] = []
 				for id: Variant in rooms:
 					decks.append(layout.rect_of(str(id)))

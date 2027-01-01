@@ -14,10 +14,6 @@ const CLOSE: float = 0.01
 const STAIR: String = "made_stair"
 
 var failed: bool = false
-var held: Array[Dictionary] = [{STAIR: {"gem": {"pillar": PILLAR}}}, {STAIR: {"gem": {"pillar": PILLAR}}}]
-
-func held_entries() -> Array[Dictionary]:
-	return held
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -252,9 +248,9 @@ func road_map(on_models: Array[String], stranger: bool) -> MapCatalogue:
 		var layout: MapLayout = map.layout
 		layout.rects.sizes[id] = Vector2(0.5, 0.5) if id == BESIDE else Vector2(1.0, 1.5)
 		for cell: Vector3i in layout.cells_under(id):
-			var here: Array = layout.own_world_cells().get_or_add(cell, [])
+			var here: Array = layout.own_world_cells().get(cell, [])
 			if not id in here:
-				here.append(id)
+				layout.own_world_cells()[cell] = here + [id]
 	map.layout.take_grounds(grounds)
 	return map
 
@@ -279,6 +275,8 @@ func check_road() -> void:
 	check(ChimneyLevels.beside_road(road_map([], false), level).is_empty(), "without the model nothing beside the road opens")
 
 func check_arch() -> void:
+	var pieces: Dictionary = ImportedPieces.rows()
+	pieces[STAIR] = {"gem": {"pillar": PILLAR}}
 	for split: bool in [false, true]:
 		var map := made_up_catalogue({LOW: {}, LANDING: {"cell": Vector3i(0, 0, 2)}, AXIS: {"cell": Vector3i(30, 3, 0)}})
 		map.room_table.set_server(LOW, "6868746")
