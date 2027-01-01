@@ -57,3 +57,7 @@ The user, 1 Jan 2027, asked by Bugfixing "May this version land with the camp's 
 ## Note 2027-01-01
 
 Where it happens (kept lands of bake0101b): the room's floor is 6.44 in the stamp step, but the surface solve raises a hill of 14 to 15 over the whole room, and a step after the cliffs cuts the floor back out to 7.90. The camp's front so stands in a pit whose east wall is still 12 to 15. Mend: the surface solve must hold the room's own floor and the front's ground; the cut afterwards is only the symptom's repair. Arrays: same folder as FIX.2519.
+
+## Note 2027-01-01
+
+Cause corrected: the surface solve has no hill here (5.0 to 6.7 over the room); the plane tiles and cliffs lay it on the camp's own cell, in the bake before too, where the check passed by luck. Not mended: needs a choice (a place's own cell keeps its level against the walls of the rooms beside it is recommended) and one tile solved from a run's snapshot. Notes: <storage>/topics/bugfixing-1230/o26-surface-floors/NOTES.md
