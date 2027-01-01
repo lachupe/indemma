@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "tools/quick_gate.sh --landing passes, native GDExtensions (band_body, mumecore_godot) load, and exported build runs cleanly on Godot 4.8-stable"}
+topic_plan: "self"
+fast_check: "Headless import, smoke suite, typing warnings, and native extension load check on Godot 4.8-stable"
+deep_check: "Exported build check, water depth/transparent pass visual check, and pipeline cache/exit check on Godot 4.8-stable"
 ---
 
 # FEAT.947 — Port Indemma from Godot 4.7.2 to Godot 4.8
