@@ -50,11 +50,11 @@ Not cured by this ticket: 16 built walls whose sloping side is stretched in one 
 ## Handoff / resume
 
 Updated: 2027-01-01
-Commit: 52d7eefdad on feat/932-worked-rooms-c-0101 (not landed; it builds on feat/932-worked-rooms-0101 @ 5fdb3a553e)
-Implemented, outside Moria: caves whose words tell of worked walls are drawn by the cave's rock (frames in `hewn_kept` keep their hewn stone, Moria for now); 17523 is a worked room; 99010, 123175, 123177, 123178, 123180 and 123186 are natural caves; the frames of 10365 and 103989 join the cave system; a tunnel that leads elsewhere ends in the dark before the cave next door
-Validation: cave tests green; on the whole map, built in memory, 12 tunnel ends with another cave right across are all closed, no holes or folds; no Godot, bake or picture yet
-Next action: review of the last commit, then land with the next planned bake; repeat the count of old panels on the baked data; pictures of 17523, 99010, 123180, 123186, 10365, 103988 and 116613 toward 96473, from both sides with the ceiling
-Blockers / unverified: open rooms outside Moria: 102852, 109782, 113256, 113266, 113268, 110128, 5427, 21961 (each needs a decision on its shape or its door); all of Moria but the Chimney is stage 5; the user's look
+Commit: 4018c58cb1 on feat/932-worked-rooms-e-0101, joined with FEAT.939's branch in integration/hewn-chimney-0101 (neither landed)
+Implemented, outside Moria: caves whose words tell of worked walls are drawn by the cave's rock (frames in `hewn_kept` keep their hewn stone for now); more underground places are cut out of living rock, worked or natural by their own words (list kept with the track); a tunnel that ends blind stops in the dark before the cave next door, and a one-way tunnel opens into the cave right across that it leads to unless that cave has another way on the same side
+Validation: cave tests; the whole map's shell built in memory before and after, no holes or folds at the changed ends; no Godot, bake or picture yet
+Next action: land with the next planned bake; repeat the count of old panels on the baked data; pictures of the changed places from both sides with the ceiling (list kept with the track)
+Blockers / unverified: some rooms outside Moria each wait for a decision on their shape or their door (list kept with the track); Moria but the Chimney is stage 5; the user's look
 
 ## Note 2027-01-01
 
