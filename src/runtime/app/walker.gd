@@ -302,13 +302,29 @@ func roof_route(from: String, to: String) -> PackedVector3Array:
 	var catalogue := ports.map.catalogue()
 	return RoofWalk.route(RoofWalk.of(catalogue, from), RoofWalk.of(catalogue, to), window.center(from), window.center(to))
 
-func climb_model(figure: EntityView, climb: PackedVector3Array, to: String, duration: float) -> Vector3:
+func path_in_one_room(id: String, start: Vector3, goal: Vector3) -> PackedVector3Array:
+	return ground_path(start, goal) if open_floor(id).is_empty() else path_on_floor(id, start, goal)
+
+func climb_model(figure: EntityView, climb: PackedVector3Array, from: String, to: String, duration: float) -> Vector3:
 	var spot := player_spot(to, "")
 	var towards := RectIndex.flat(climb[-1] - climb[0])
 	var joined := ModelTop.on_climb(climb, figure.position)
-	var path := ground_path(figure.position, climb[0]) if top_of(to) != null and joined < 0 else PackedVector3Array()
+	var down: bool = top_of(to) == null
+	if down and joined < 0 and at_foot_of(climb, figure.position):
+		var back: PackedVector3Array = path_in_one_room(to, figure.position, spot)
+		var ahead: Vector3 = RectIndex.flat(back[0] - figure.position)
+		climb_along(figure, back, ahead, to, duration)
+		return ahead.normalized()
+	var path := path_in_one_room(from, figure.position, climb[0]) if not down and joined < 0 else PackedVector3Array()
 	path.append_array(climb.slice(maxi(joined, 0)))
-	path.append_array(PackedVector3Array([spot]) if top_of(to) != null else ground_path(climb[-1], spot))
+	path.append_array(path_in_one_room(to, climb[-1], spot) if down else PackedVector3Array([spot]))
+	climb_along(figure, path, towards, to, duration)
+	return towards.normalized()
+
+static func at_foot_of(climb: PackedVector3Array, at: Vector3) -> bool:
+	return absf(at.y - climb[-1].y) < absf(at.y - climb[0].y)
+
+func climb_along(figure: EntityView, path: PackedVector3Array, towards: Vector3, to: String, duration: float) -> void:
 	var walked: float = 0.0
 	var at := figure.position
 	for point: Vector3 in path:
@@ -318,7 +334,6 @@ func climb_model(figure: EntityView, climb: PackedVector3Array, to: String, dura
 	size_at_door(figure, to, seconds)
 	figure.face_towards(towards)
 	figure.move_path(path, seconds)
-	return towards.normalized()
 
 func walk_into(figure: EntityView, from: String, to: String, duration: float, walked: String = "") -> Vector3:
 	settle_size(figure)
@@ -333,10 +348,11 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 	var top := climb_of(to)
 	var climb := top.route(from, to) if top != null else PackedVector3Array()
 	if not climb.is_empty():
-		return climb_model(figure, climb, to, duration)
+		return climb_model(figure, climb, from, to, duration)
 	var left := climb_of(from)
-	if left != null and ModelTop.on_climb(left.route(left.foot, left.room), figure.position) > 0:
-		figure.snap(player_spot(from, ""))
+	var left_climb := left.route(left.foot, left.room) if left != null else PackedVector3Array()
+	if ModelTop.on_climb(left_climb, figure.position) > 0:
+		figure.snap(left_climb[0] if from == left.foot and not open_floor(from).is_empty() else player_spot(from, ""))
 	var way: String = step_way(from, to, walked)
 	if way == "enter" or way == "leave":
 		var arrive: String = arrival_side(from, to)

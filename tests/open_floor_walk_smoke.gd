@@ -92,6 +92,7 @@ func run() -> void:
 	await walked_from_the_edge()
 	await other_heights()
 	await out_of_a_way()
+	await off_a_model()
 	print("open floor walk smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -320,3 +321,37 @@ func other_heights() -> void:
 							"%d steps %s: in %s the feet are on its floor: %.2f, the floor %.2f" % [count, way, id, app.actor.position.y, ground_of(id)])
 				await process_frame
 			check(looked.size() == count + 1, "%d steps %s: each room's floor was looked at: %s" % [count, way, looked.keys()])
+
+func off_a_model() -> void:
+	app.actor.stop_moving()
+	app.navigator.confirm_room("10", true)
+	await settle_scene()
+	var climb := PackedVector3Array()
+	for point: Vector3 in [Vector3(4.0, 2.0, 0.0), Vector3(5.5, 1.0, 0.0), Vector3(7.0, 0.0, 0.0)]:
+		climb.append(app.window.in_room("10", point))
+	app.actor.snap(climb[0])
+	var goal: Vector3 = app.walker.player_spot("10", "")
+	app.walker.climb_model(app.actor, climb, "13", "10", SLOWLY)
+	check(app.actor.target_position.is_equal_approx(goal), "down a model it ends where the player stands")
+	await follow(["10"], "down a model and over its foot's floor")
+	var start: Vector3 = app.window.in_room("10", Vector3(0.0, 0.0, -7.0))
+	var last: Vector3 = start
+	var path: PackedVector3Array = app.walker.path_in_one_room("10", start, climb[-1])
+	check(path.size() > 1 and path[-1].is_equal_approx(climb[-1]), "a corner of the floor lies between the place and the model's foot: %s" % path)
+	for point: Vector3 in path:
+		for share: int in range(21):
+			var at: Vector3 = last.lerp(point, share / 20.0)
+			check(on_floors(["10"], at), "to the model's foot the feet stay on the floor: %s" % at)
+		last = point
+	for place: Vector3 in [Vector3(0.0, 0.0, -7.0), Vector3(0.0, 0.0, 6.0)]:
+		app.actor.stop_moving()
+		app.actor.snap(app.window.in_room("10", place))
+		app.walker.climb_model(app.actor, climb, "13", "10", SLOWLY)
+		check(app.actor.target_position.is_equal_approx(goal), "turned back before the climb it ends where the player stands")
+		var highest: float = app.actor.position.y
+		while app.actor.moving():
+			highest = maxf(highest, app.actor.position.y)
+			check(on_floors(["10"], app.actor.position), "turned back before the climb the feet stay on the floor: %s" % app.actor.position)
+			await process_frame
+		check(highest < climb[1].y, "turned back before the climb nobody goes up it: %.2f" % highest)
+	check(app.walker.path_in_one_room("13", start, climb[-1]) == app.walker.ground_path(start, climb[-1]), "on an ordinary floor the way is today's")
