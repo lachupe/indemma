@@ -117,17 +117,23 @@ def framed_windows(doc, rooms, index=None):
     or a leaf (the side stage's window: {"at", "width", "height", "depth"} in the room's own frame). What the cave shell closes its rock
     round (bake/cave_shell/field.py necks()): the object fills the window, the rock the rest of the side. A door's square opening is marked
     `upright` in its window: the rock round it never leans in to a crown (field.throats()); any other whose opening has a named outline has it as
-    its `head`."""
+    its `head`, and the model of its frame as its `frame`. A moving slab stands `seated` before the one face it is hinged on, and in an opening with
+    no head of its own under a square one."""
     members, out = {str(k) for k in rooms}, []
     for _key, row in rows_of(doc, members, index):
         if not is_framed(row):
             continue
         shape = (row.get("opening") or {}).get("shape")
         upright = row.get("kind") == "door" and shape == "square"
-        for face in (row.get("faces") or {}).values():
+        frame, leaf = str((row.get("frame") or {}).get("file") or ""), row.get("leaf") or {}
+        for name, face in (row.get("faces") or {}).items():
             window = face.get("window")
             if str(face.get("room")) in members and isinstance(window, dict) and window.get("width"):
                 window = {**window, "upright": True} if upright else {**window, "head": shape} if shape in HEAD_SHAPES else window
+                if frame and shape in HEAD_SHAPES:
+                    window = {**window, "frame": frame}
+                if leaf.get("kind") == "slab":
+                    window = {**window, "seated": leaf.get("hinge") == name} if shape in HEAD_SHAPES else {**window, "head": "square"}
                 out.append((str(face["room"]), str(face.get("dir", "")), window, str(face.get("far", ""))))
     return out
 

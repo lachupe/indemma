@@ -11,7 +11,7 @@ from typing import NamedTuple
 import numpy as np
 
 from bake.cave_shell.thinning import Thinned
-from bake.cave_shell.worked_doors import LINTEL, REVEAL, dropped, outline
+from bake.cave_shell.worked_doors import LINTEL, dropped, outline
 from bake.cave_shell.worked_vaults import CURVE, HEAD_BACK
 
 ON_HEAD = 0.03
@@ -75,11 +75,11 @@ class Reveal(NamedTuple):
                 one, other = widest(i), widest(j)
                 out.append((lambda u, h, one=one, other=other: one(u, h) - other(u, h),
                             lambda u, h, one=one: np.abs(one(u, h) - door.out(u, h)) < 1e-6))
-        out += [(lambda u, h, at=at: door.out(u, h) - at, self.near) for at, _deep in REVEAL[1:]]
+        out += [(lambda u, h, at=at: door.out(u, h) - at, self.near) for at, _deep in door.reveal[1:]]
         return out
 
     def near(self, u, h):
-        return self.door.out(u, h) < REVEAL[-1][0] + 1e-6
+        return self.door.out(u, h) < self.door.reveal[-1][0] + 1e-6
 
     def depth(self, u, h):
         return np.where(self.near(u, h), -self.door.cut(u, h), 0.0)

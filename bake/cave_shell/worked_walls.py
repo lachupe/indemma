@@ -8,7 +8,7 @@ import numpy as np
 
 from bake.cave_shell import dressing, rooms, tone, worked, worked_vaults
 from bake.cave_shell import field as fields
-from bake.cave_shell.worked_doors import REVEAL, Doorway, head_of
+from bake.cave_shell.worked_doors import LAP, Doorway, guessed, head_of
 
 BAYS, DECORATED = "bays", "decorated"
 FOOT_RUN = 1.0
@@ -27,8 +27,8 @@ PIER_HEAD = ((0.88, 1.02, 0.37), (0.55, 1.28, 0.48), (0.39, 1.28, 0.48), (0.25, 
 
 
 def doorways(f):
-    """[(room, step, line on the step's axis, band, from, to, crown over the floor, head)] of the openings the storey's worked rooms' frames and leaves
-    stand in, each once a room it opens."""
+    """[(room, step, line on the step's axis, band, from, to, crown over the floor, head, whether a moving slab shuts it from this room's face,
+    whether its head is guessed())] of the openings the storey's worked rooms' frames and leaves stand in, each once a room it opens."""
     framed = fields.framed_by_side(f.place)
     out = []
     heights = dict(f.crowns)
@@ -44,7 +44,7 @@ def doorways(f):
             for box in windows:
                 if box[a] < (x, y)[a] < box[a + 2]:
                     top = max([height for row, height in heights.items() if row[a] < (x, y)[a] < row[a + 2] and row[1 - a] <= (x, y)[1 - a] <= row[3 - a]], default=0.0)
-                    out.append((k, step, line, half, box[a], box[a + 2], top, head_of(window)))
+                    out.append((k, step, line, half, box[a], box[a + 2], top, head_of(window), bool(window.get("seated")), guessed(window)))
     return list(dict.fromkeys(out))
 
 
@@ -59,7 +59,7 @@ def faces(f, tall_of):
     """([dressing.Face], [(dressing.Soffit, Face)], [what does not fit]) of the storey's worked rooms, `tall_of`(room) their walls' height."""
     out, heads, amiss = [], [], []
     done = set()
-    for k, step, line, band, lo, hi, top, head in doorways(f):
+    for k, step, line, band, lo, hi, top, head, _seated, _guessed in doorways(f):
         if (round(line, 3), bool(step[0]), round(lo, 3)) not in done and head != "square":
             done.add((round(line, 3), bool(step[0]), round(lo, 3)))
             r = f.place.rooms[k]
@@ -69,16 +69,21 @@ def faces(f, tall_of):
         for step in SIDES:
             mine = sorted({row[2:] for row in doorways(f) if row[0] == r.id and row[1] == step}, key=lambda row: row[2])
             for row in mine:
-                line, band, lo, hi, top, head = row
-                door = Doorway((lo + hi) / 2.0, (hi - lo) / 2.0, top, head, tall_of(r))
-                near = [other for other in mine if other is not row and max(other[2] - hi, lo - other[3]) < 2.0 * REVEAL[-1][0]]
+                line, band, lo, hi, top, head, seated, told_no_outline = row
+                door = Doorway((lo + hi) / 2.0, (hi - lo) / 2.0, top, head, tall_of(r), seated)
+                wide = door.reveal[-1][0]
+                if told_no_outline:
+                    amiss.append((r.id, step, "head", "nothing tells its outline"))
+                if seated and top + LAP > door.tall:
+                    amiss.append((r.id, step, "seat over the head", "%.2f of %.2f" % (door.tall - top, LAP)))
+                near = [other for other in mine if other is not row and max(other[2] - hi, lo - other[3]) < 2.0 * wide]
                 a = 1 if step[0] else 0
                 ends = r.centre[a] - r.half[a] + worked.WALL, r.centre[a] + r.half[a] - worked.WALL
-                if near or lo - ends[0] < REVEAL[-1][0] or ends[1] - hi < REVEAL[-1][0]:
+                if near or lo - ends[0] < wide or ends[1] - hi < wide:
                     amiss.append((r.id, step, "reveal", "no room beside the opening"))
                     continue
                 if not door.round:
-                    amiss.append((r.id, step, "reveal over the head", "%.2f of %.2f" % (door.tall - door.top, REVEAL[-1][0])))
+                    amiss.append((r.id, step, "reveal over the head", "%.2f of %.2f" % (door.tall - door.top, wide)))
                 edge = line - (step[0] + step[1]) * band
                 out.append(side_face(r, step, edge, *ends, tall_of(r), [dressing.Reveal(door, band)]))
     return out, heads, amiss
