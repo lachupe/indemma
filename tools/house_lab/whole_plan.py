@@ -7,7 +7,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import NamedTuple
 
-from tools.house_lab import bree_crowns, broken_roof, homes, pasture, pasture_dress, pasture_roof, plan, whole_openings
+from tools.house_lab import bree_crowns, broken_roof, door_view, homes, pasture, pasture_dress, pasture_roof, plan, whole_openings
 from tools.house_lab import parts as P
 from tools.house_lab.whole_openings import SIDES, WALL, box, on_side
 
@@ -26,6 +26,7 @@ PLINTH_OUT, PLINTH_THICK = 0.04, 0.38
 SILL_TOP, SILL_DEEP = 0.03, 0.2
 DOOR_SPANS = (2.4, 4.0)
 JAMBS = 0.6
+LINTEL = 0.3
 POST_WIDE = float(P.COUNTRY_HOUSE.corner)
 APART = 0.32
 LOG_HIGH, LOG_THICK, LOG_LAP = 0.5, 0.56, 1.0
@@ -544,6 +545,30 @@ def spans_settled(doors: list[Way], spans: list[tuple[Seen, float]], long: float
     return settled
 
 
+def on_the_land(members: list[Seen], kept: dict[str, list[str]], look: homes.Look, front: str, spans: list[tuple[Seen, float]], held: dict[str, list[Way]], deep: float, hung: list[dict], lift: float) -> tuple[list[dict], list[dict]]:
+    rows, shut, left = [], [], -sum(wide for _, wide in spans) / 2
+    for seen, wide in spans:
+        form = forms()[seen.room]
+        inner = body_of(form, seen.size, ())
+        shown = deep if len(members) == 1 else deep * min(1.0, inner.size[1] / max(body_of(forms()[other.room], other.size, ()).size[1] for other in members))
+        shift = left + wide / 2
+        left += wide
+        ways = [way._replace(at=way.at - (shift if way.side in ("north", "south") else 0.0)) for way in held[seen.room]]
+        body = Body(wide / 2, wide / 2, shown / 2, shown / 2)
+        touch = tuple(side for side, shared in (("west", seen != members[0]), ("east", seen != members[-1])) if shared)
+        ways = [fit_door(body, way, windows_on(form, way.side, front, touch)) for way in ways]
+        tall = max(look.high * float(choice(form, "tall")) / max(float(choice(forms()[other.room], "tall")) for other in members), look_high(ways) + 0.45, 2.45) + lift
+        made = laid(seen.room, form, body, front, ways, [], tall, OUTSIDE_WINDOW, touch, False)
+        opened = land_rows(seen.room, form, made, shift)
+        rows += opened
+        for side in kept.get(seen.room, []):
+            others = [way for way in ways if way.side != side]
+            if others != ways:
+                plain = laid(seen.room, form, body, front, others, [], tall, OUTSIDE_WINDOW, touch, False)
+                shut += shut_side(seen.room, side, opened, land_rows(seen.room, form, plain, shift), hung)
+    return rows + hung, shut
+
+
 def outside(home: dict, members: list[Seen], kept: dict[str, list[str]]) -> dict:
     """The house as the land shows it: the forms of its rooms, laid at the size of its site, with the door where its way is."""
     look, front = homes.Look.from_saved(home["look"]), home["door_side"]
@@ -557,33 +582,15 @@ def outside(home: dict, members: list[Seen], kept: dict[str, list[str]]) -> dict
     spans = spans_settled(doors, share(members, "x", long), long, front)
     held = doorways_held(doors, spans, long)
     leaves = [row for row in home["placements"] if row["part"] == "door_leaf"]
-    hung = [row for row in own if "/hall/" in row["key"]] + leaves
-    rows, shut, left = [], [], -long / 2
-    for seen, wide in spans:
-        form = forms()[seen.room]
-        inner = body_of(form, seen.size, ())
-        shown = deep if len(members) == 1 else deep * min(1.0, inner.size[1] / max(body_of(forms()[other.room], other.size, ()).size[1] for other in members))
-        shift = left + wide / 2
-        left += wide
-        ways = [way._replace(at=way.at - (shift if way.side in ("north", "south") else 0.0)) for way in held[seen.room]]
-        body = Body(wide / 2, wide / 2, shown / 2, shown / 2)
-        touch = tuple(side for side, shared in (("west", seen != members[0]), ("east", seen != members[-1])) if shared)
-        ways = [fit_door(body, way, windows_on(form, way.side, front, touch)) for way in ways]
-        tall = max(look.high * float(choice(form, "tall")) / max(float(choice(forms()[other.room], "tall")) for other in members), look_high(ways) + 0.45, 2.45)
-        made = laid(seen.room, form, body, front, ways, [], tall, OUTSIDE_WINDOW, touch, False)
-        opened = land_rows(seen.room, form, made, shift)
-        rows += opened
-        for side in kept.get(seen.room, []):
-            others = [way for way in ways if way.side != side]
-            if others != ways:
-                plain = laid(seen.room, form, body, front, others, [], tall, OUTSIDE_WINDOW, touch, False)
-                shut += shut_side(seen.room, side, opened, land_rows(seen.room, form, plain, shift), hung)
     if len(leaves) > 1:
         raise NoPlan(f"{len(leaves)} leaves hang in the doorway of the home on the land; a doorway has one")
     states = {choice(forms()[seen.room], "state") != "kept" for seen in members}
     if len(states) > 1:
         raise NoPlan("one house on the land is worn as a whole: its rooms must be of one state")
-    rows += hung
+    hung = [row for row in own if "/hall/" in row["key"]] + leaves
+    rows, shut = on_the_land(members, kept, look, front, spans, held, deep, hung, 0.0)
+    if (lift := door_view.lack(rows)) > 0:
+        rows, shut = on_the_land(members, kept, look, front, spans, held, deep, hung, lift)
     return {**{name: value for name, value in home.items() if name not in ("placements", "shut")}, "key": "whole-" + "-".join(seen.room for seen in members), "old": states.pop(), "placements": rows, **({"shut": shut} if shut else {})}
 
 
@@ -608,6 +615,7 @@ def frame_door(ground: dict[str, list[dict]], body: Body, way: Way, tall: float)
     sign = SIDES[side][1]
     half = span_of(way) / 2
     low, high = way.at - half, way.at + half
+    head = min(tall, way.height + LINTEL)
 
     def pieces(row: dict) -> list[dict]:
         corner = row["key"].startswith("post/") and sign * row["origin"][2 - along] >= face - POST_WIDE
@@ -630,14 +638,20 @@ def frame_door(ground: dict[str, list[dict]], body: Body, way: Way, tall: float)
             piece["origin"][along] = round((a + b) / 2, 4)
             piece["size"][axis] = round(b - a, 4)
             kept.append(piece)
+        foot, top = (row["origin"][1] + sign * row["size"][1] / 2 for sign in (-1, 1))
+        a, b = max(start, low), min(end, high)
+        if top - max(foot, head) >= (LOG_LEAST if row["part"] == "vale_log" else 0.001) and b - a >= 0.001:
+            piece = {**row, "key": row["key"] + "/over", "origin": list(row["origin"]), "size": list(row["size"])}
+            piece["origin"][along], piece["origin"][1] = round((a + b) / 2, 4), round((max(foot, head) + top) / 2, 4)
+            piece["size"][axis], piece["size"][1] = round(b - a, 4), round(top - max(foot, head), 4)
+            kept.append(piece)
         return kept
 
     for wall, rows in ground.items():
         ground[wall] = [piece for row in rows for piece in pieces(row)]
     for name, at in (("left", low + JAMBS / 4), ("right", high - JAMBS / 4)):
-        ground[side].append(box(side, "door/jamb-" + name, "door", at, tall / 2, face - WALL / 2 + 0.05, (JAMBS / 2, tall, WALL + 0.1), TIMBER, role="frame"))
-    head = tall - way.height
-    ground[side].append(box(side, "door/lintel", "door", way.at, tall - head / 2, face - WALL / 2 + 0.05, (way.width, head, WALL + 0.1), TIMBER, role="frame"))
+        ground[side].append(box(side, "door/jamb-" + name, "door", at, head / 2, face - WALL / 2 + 0.05, (JAMBS / 2, head, WALL + 0.1), TIMBER, role="frame"))
+    ground[side].append(box(side, "door/lintel", "door", way.at, (way.height + head) / 2, face - WALL / 2 + 0.05, (way.width, head - way.height, WALL + 0.1), TIMBER, role="frame"))
 
 
 def dark(made: Laid, form: dict) -> list[dict]:
