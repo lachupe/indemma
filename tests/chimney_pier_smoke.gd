@@ -14,10 +14,6 @@ const CLOSE: float = 0.01
 const STAIR: String = "made_stair"
 
 var failed: bool = false
-var held: Array[Dictionary] = [{STAIR: {"gem": {"pillar": PILLAR}}}, {STAIR: {"gem": {"pillar": PILLAR}}}]
-
-func held_entries() -> Array[Dictionary]:
-	return held
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -30,6 +26,9 @@ func run() -> void:
 	for floor_y: float in [20.0, 24.6]:
 		check_column(floor_y)
 	check_cliffs()
+	for floor_y: float in [20.0, 31.4]:
+		for scale: float in [1.0, 1.5]:
+			check_chasm(floor_y, scale)
 	check_levels()
 	check_strips()
 	check_road()
@@ -113,6 +112,82 @@ func check_cliffs() -> void:
 			var out: float = ChimneyDepths.face_out(Vector2(middle, 0.0), side)
 			check(absf(edge - out - ChimneyDepths.FACE_IN) < CLOSE, "the cliff stands just inside the shaft's wall at %s, side %d: %.2f of %.2f" % [middle, side, out, edge])
 
+func check_chasm(floor_y: float, scale: float) -> void:
+	var core: Dictionary = core_for({"at": [3.25, -1.5], "turn": 37.0, "scale": scale})
+	var level: Dictionary = {"floor": floor_y, "core": core}
+	var cells: Array[Vector2i] = []
+	for y: int in range(-2, 3):
+		for x: int in range(-2, 3):
+			cells.append(Vector2i(x, y))
+	var loops: Array[PackedVector2Array] = ChimneyShaft.outline_loops(cells)
+	var begun: int = Time.get_ticks_usec()
+	var made: Mesh = ChimneyChasm.mesh(loops, level, Vector3i.ZERO)
+	var took: float = (Time.get_ticks_usec() - begun) / 1000.0
+	var arrays: Array = made.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var centre: Vector2 = core["middle"]
+	print("the chasm's %d corners took %.1f ms" % [points.size(), took])
+	var middle: Vector3 = ChimneyShaft.in_window(centre, 0.0, Vector3i.ZERO)
+	var pillar: float = TypedRead.num(PILLAR, "radius") * scale + ChimneyChasm.COLLAR_OUT + CLOSE
+	var half: float = 2.5 * Grid.SIZE
+	var top: float = -INF
+	var pier_top: float = -INF
+	var bottom: float = INF
+	var closest: float = INF
+	var deep_light: float = 0.0
+	var tints: Dictionary[int, Vector2] = {}
+	for i: int in range(points.size()):
+		var at: Vector3 = points[i]
+		var depth: float = floor_y - at.y
+		bottom = minf(bottom, at.y)
+		if depth >= ChimneyChasm.SEEN_DEPTH:
+			deep_light = maxf(deep_light, colours[i].get_luminance())
+		if Vector2(at.x - middle.x, at.z - middle.z).length() <= pillar:
+			pier_top = maxf(pier_top, at.y)
+			continue
+		top = maxf(top, at.y)
+		if depth < ChimneyChasm.DEPTH - 1.0:
+			closest = minf(closest, maxf(absf(at.x), absf(at.z)))
+		var part: int = floori(depth / 20.0)
+		var shade: float = colours[i].get_luminance()
+		var span: Vector2 = tints.get(part, Vector2(INF, -INF))
+		tints[part] = Vector2(minf(span.x, shade), maxf(span.y, shade))
+	var what: String = "from a floor at %.1f, scaled %s," % [floor_y, scale]
+	check(absf(floor_y - bottom - ChimneyChasm.DEPTH) < CLOSE, "%s the chasm ends at the black: %.1f" % [what, bottom])
+	check(top > floor_y - ChimneyChasm.wall_drop(level) and top < ChimneyChasm.lowest_floor(level), "%s it begins behind the wall's foot, under the lowest floor: %.1f" % [what, top])
+	check(absf(pier_top - ChimneyPier.lowest(core, floor_y)) < CLOSE, "%s the pillar goes on where its courses end: %.2f" % [what, pier_top])
+	var pier: Node3D = ChimneyPier.build(core, floor_y, Vector3i.ZERO)
+	var ends: float = INF
+	for part: MeshInstance3D in parts_of(pier):
+		ends = minf(ends, (pier.transform * part.transform * part.mesh.get_aabb()).position.y)
+	pier.free()
+	check(absf(ends - ChimneyPier.lowest(core, floor_y)) < CLOSE, "%s the courses end where they say: %.2f" % [what, ends])
+	check(closest > half - ChimneyChasm.ALONG - ChimneyChasm.LEDGE_MOST, "%s the cliff leaves the opening free but for its ledges: %.1f of %.1f" % [what, closest, half])
+	check(deep_light < 0.01, "%s nothing is lit at the bottom: %.3f" % [what, deep_light])
+	for part: int in [2, 3, 4]:
+		var near: Vector2 = tints.get(part, Vector2.ZERO)
+		var far: Vector2 = tints.get(part + 1, Vector2.ONE)
+		check(far.y < near.y * 0.9, "%s it darkens from %d units down: %.3f then %.3f" % [what, part * 20, near.y, far.y])
+		check(part > 3 or near.y > near.x * 3.5, "%s lit edges stand out from the dark under each course %d units down: %s" % [what, part * 20, near])
+	check_ledges(ChimneyChasm.rounded(loops[0]), what)
+	var high: Color = ChimneyChasm.stone(5.0)
+	var low: Color = ChimneyChasm.stone(60.0)
+	check(high.r > high.b and low.b > low.r, "the stone cools with depth: %s %s" % [high, low])
+
+func check_ledges(line: PackedVector2Array, what: String) -> void:
+	var noise: FastNoiseLite = ChimneyChasm.rock()
+	var standing: int = 0
+	var bare: int = 0
+	var asked: int = 0
+	for depth: int in range(20, int(ChimneyChasm.SEEN_DEPTH), 9):
+		for point: Vector2 in line:
+			var out: float = ChimneyChasm.ledge_at(noise, point * Grid.SIZE, depth)
+			asked += 1
+			standing += 1 if out >= 1.0 else 0
+			bare += 1 if out == 0.0 else 0
+	check(standing * 20 > asked and bare * 2 > asked, "%s ledges stand here and there, most of the cliff bare: %d out and %d bare of %d" % [what, standing, bare, asked])
+
 func check_levels() -> void:
 	var map := made_up_catalogue({LOW: {}, LANDING: {"cell": Vector3i(0, 0, 1)}, BESIDE: {"cell": Vector3i(2, 0, 0)},
 		AXIS: {"cell": Vector3i(30, 3, 0)}, PLAIN: {"cell": Vector3i(31, 0, 5)}})
@@ -173,9 +248,9 @@ func road_map(on_models: Array[String], stranger: bool) -> MapCatalogue:
 		var layout: MapLayout = map.layout
 		layout.rects.sizes[id] = Vector2(0.5, 0.5) if id == BESIDE else Vector2(1.0, 1.5)
 		for cell: Vector3i in layout.cells_under(id):
-			var here: Array = layout.own_world_cells().get_or_add(cell, [])
+			var here: Array = layout.own_world_cells().get(cell, [])
 			if not id in here:
-				here.append(id)
+				layout.own_world_cells()[cell] = here + [id]
 	map.layout.take_grounds(grounds)
 	return map
 
@@ -200,6 +275,8 @@ func check_road() -> void:
 	check(ChimneyLevels.beside_road(road_map([], false), level).is_empty(), "without the model nothing beside the road opens")
 
 func check_arch() -> void:
+	var pieces: Dictionary = ImportedPieces.rows()
+	pieces[STAIR] = {"gem": {"pillar": PILLAR}}
 	for split: bool in [false, true]:
 		var map := made_up_catalogue({LOW: {}, LANDING: {"cell": Vector3i(0, 0, 2)}, AXIS: {"cell": Vector3i(30, 3, 0)}})
 		map.room_table.set_server(LOW, "6868746")

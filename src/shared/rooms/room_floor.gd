@@ -223,14 +223,11 @@ func ground() -> void:
 		if layout.ground.ground_type(id) in GroundKinds.WATER_TYPES and overlay != null and not ground_across.is_empty() else null
 	var pool: Vector4 = BakedRooms.vector(catalogue, id, "pool") if overlay != null and not ground_across.is_empty() else Vector4.ZERO
 	metas["pool"] = null if pool == Vector4.ZERO else pool
-	if model_floor(catalogue, id):
+	if layout.model_floor(id):
 		return
 	deferring = true
 	dressed = true
 	lay(tint, layout.ground.ground_type(id), 0.0, true)
-
-static func model_floor(map: MapCatalogue, room: String) -> bool:
-	return TypedRead.flag(map.layout.ground_record(room), "mf")
 
 func lay(colour: Color, terrain_type: int, height: float, roads: bool, lift: float = 0.0) -> void:
 	var layout: MapLayout = catalogue.layout

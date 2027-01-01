@@ -161,7 +161,7 @@ func _gather() -> void:
 	items = ZoneDressing.kept(catalogue, room.id, items, fates)
 	if MallornFrames.laid(room.id):
 		items = PropFates.lose(items, fates, "the parts of the city draw this room", func(_item: Dictionary) -> bool: return true)
-	if RoomFloor.model_floor(catalogue, room.id):
+	if catalogue.layout.model_floor(room.id):
 		items = PropFates.lose(items, fates, "the room's floor is a model: only hand props stand on it", func(item: Dictionary) -> bool: return item["origin"] != "hand")
 	items = MallornFlet.undrawn(items, fates, key)
 	if TerrainPlacing.words_rock_is_a_top(catalogue, room.id):

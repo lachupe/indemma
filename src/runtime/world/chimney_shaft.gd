@@ -120,6 +120,8 @@ func build(catalogue: MapCatalogue, found: Array[Dictionary], origin: Vector3i) 
 			add_child(made)
 			if walls == null:
 				walls = made
+			if entry.has("core"):
+				add_child(ChimneyChasm.build(catalogue, entry, origin))
 	if level.is_empty() and not found.is_empty():
 		level = found[0]
 
@@ -198,6 +200,7 @@ static func build_walls(catalogue: MapCatalogue, found: Dictionary, origin: Vect
 	var snug: bool = found.has("core")
 	var set_back := Vector2(CORE_WALL_OUT, CORE_WALL_OUT_NOISE) if snug else Vector2(WALL_OUT, WALL_OUT_NOISE)
 	var rough: float = CORE_WALL_ROUGH if snug else WALL_ROUGH
+	var drop: float = ChimneyChasm.wall_drop(found) if snug else WALL_DEPTH
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var made: int = 0
@@ -205,24 +208,25 @@ static func build_walls(catalogue: MapCatalogue, found: Dictionary, origin: Vect
 		var made_loop: Array = wander(loop, noise, occupied, set_back)
 		var points: PackedVector2Array = made_loop[0]
 		var rises: PackedFloat32Array = made_loop[1]
-		var rings: int = ceili(WALL_DEPTH / WALL_RING)
+		var rings: int = ceili(drop / WALL_RING)
 		var count: int = points.size()
 		for r: int in range(rings):
 			for i: int in range(count):
 				var j: int = (i + 1) % count
 				var corners: Array[Vector3] = []
-				var shades: Array[float] = []
+				var tints: Array[Color] = []
 				for pair: Vector2i in [Vector2i(i, r), Vector2i(j, r), Vector2i(j, r + 1), Vector2i(i, r + 1)]:
-					var depth: float = minf(pair.y * WALL_RING, WALL_DEPTH)
+					var depth: float = minf(pair.y * WALL_RING, drop)
 					var height: float = floor_y + rises[pair.x] if pair.y == 0 else top - depth
 					var p: Vector2 = points[pair.x]
-					var push: float = noise.get_noise_3d(p.x * 3.0, depth * 0.35, p.y * 3.0) * rough
+					var push: float = 0.0 if snug and pair.y == 0 else noise.get_noise_3d(p.x * 3.0, depth * 0.35, p.y * 3.0) * rough
 					var normal: Vector2 = outward(points, pair.x)
 					var at: Vector2 = p + normal * push / Grid.SIZE
 					corners.append(in_window(at, height, origin))
-					shades.append(lerpf(SHADE_TOP, SHADE_FOOT, pow(depth / WALL_DEPTH, 0.6)))
+					var shade: float = lerpf(SHADE_TOP, SHADE_FOOT, pow(minf(depth / WALL_DEPTH, 1.0), 0.6))
+					tints.append(ChimneyChasm.stone(depth) if snug else Color(ROCK.r * shade, ROCK.g * shade, ROCK.b * shade))
 				for t: int in [0, 1, 2, 0, 2, 3]:
-					tool.set_color(Color(ROCK.r * shades[t], ROCK.g * shades[t], ROCK.b * shades[t]))
+					tool.set_color(tints[t])
 					tool.add_vertex(corners[t])
 				made += 2
 		for i: int in range(count):
@@ -236,15 +240,9 @@ static func build_walls(catalogue: MapCatalogue, found: Dictionary, origin: Vect
 				tool.set_color(Color(ROCK.r * SHADE_TOP, ROCK.g * SHADE_TOP, ROCK.b * SHADE_TOP))
 				tool.add_vertex(quad[t])
 			made += 2
-		var bounds := Rect2(points[0], Vector2.ZERO)
-		for p: Vector2 in points:
-			bounds = bounds.expand(p)
-		bounds = bounds.grow(1.0)
-		var plate: Array[Vector2] = [bounds.position, Vector2(bounds.end.x, bounds.position.y), bounds.end,
-			Vector2(bounds.position.x, bounds.end.y)]
-		for t: int in [0, 1, 2, 0, 2, 3]:
-			tool.set_color(Color.BLACK)
-			tool.add_vertex(in_window(plate[t], top - WALL_DEPTH, origin))
+		if snug:
+			continue
+		ChimneyChasm.add_bottom(tool, points, top - WALL_DEPTH, origin)
 		made += 2
 	if made == 0:
 		return null

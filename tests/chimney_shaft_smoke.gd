@@ -188,6 +188,11 @@ func check_core() -> void:
 				gaps.append(spans[k].x)
 		var floor_y: float = TypedRead.num(shaft.level, "floor") - RectIndex.units(app.window.origin).y
 		check(gaps.is_empty(), "%s: no gap in the pillar: %s" % [id, gaps])
+		var chasm := shaft.get_node_or_null("Chasm") as MeshInstance3D
+		check(chasm != null and not shaft.depths.has_node("Mouths") and not shaft.depths.has_node("GlowBelow"), "%s: under the floor the chasm stands alone, with no door, no light" % id)
+		if chasm != null:
+			var reach: AABB = chasm.transform * chasm.mesh.get_aabb()
+			check(reach.end.y < floor_y and absf(reach.position.y - floor_y + ChimneyChasm.DEPTH) < 0.01, "%s: it goes from under the floor to the black: %s" % [id, reach])
 		check(spans[0].x <= floor_y - ChimneyShaft.TOWER_UNDER and spans[-1].y >= floor_y + ChimneyShaft.TOWER_OVER, "%s: from the dark to the dark: %s %s" % [id, spans[0], spans[-1]])
 
 func ordered(server: String) -> bool:
@@ -309,9 +314,11 @@ func check_drawn(id: String) -> void:
 	var level: Dictionary = (shaft as ChimneyShaft).level
 	check(shaft.visible and int(level.get("storey", 999)) == layout.storey_of(id), "%s: the shaft is shown for its level (%s)" % [id, level.get("name", "")])
 	var depths: Node3D = (shaft as ChimneyShaft).depths
-	check(depths != null and depths.has_node("FaceWest") and depths.has_node("FaceEast") and int(depths.get_meta("layers", 0)) >= 4
-		and depths.find_children("*", "OmniLight3D", true, false).size() == 1,
-		"%s: the shaft's two cliffs with their layers above and below, one warm light below (ChimneyDepths)" % id)
+	var deep: bool = level.has("core")
+	check(depths != null and depths.has_node("FaceWest") and depths.has_node("FaceEast") and int(depths.get_meta("layers", 0)) >= (1 if deep else 4)
+		and depths.find_children("*", "OmniLight3D", true, false).size() == (0 if deep else 1) and depths.has_node("Mouths") != deep,
+		"%s: the shaft's two cliffs with their layers, and under the floor one warm light, or round the stair's pillar the chasm alone (ChimneyDepths)" % id)
+	check(shaft.has_node("Chasm") == deep, "%s: the chasm goes down round the stair's own pillar and nowhere else" % id)
 	var towers: Array[Node] = app.window.find_children("Tower", "Node3D", true, false)
 	check(towers.size() == 1, "%s: the tower is drawn once: %d" % [id, towers.size()])
 	var props: Array[String] = []

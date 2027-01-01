@@ -2570,6 +2570,7 @@
    "owner": "bake/layout_py/ground_records.py:model_floor",
    "record": "the room's ground record `mf` in data/world/layout.var (bake/layout_py/ground_records.py model_floor()), from data/overlays/gems_hand.json `floor_of` over the fit check (bake/sockets/socket_bed.py floor_row())",
    "readers": [
+    "src/shared/map/map_layout.gd",
     "src/shared/rooms/room_floor.gd",
     "src/runtime/map/chimney_levels.gd",
     "src/runtime/rooms/prop_laying.gd",
@@ -2585,6 +2586,27 @@
     "tests/test_layout_ground_records.py"
    ],
    "drawn_check": "tests/model_floor_smoke.gd (the floor as RoomFloor gives it to every drawer)",
+   "ticket": "FEAT.939",
+   "state": "settled"
+  },
+  {
+   "id": "chimney.chasm",
+   "sees": "how deep Durin's Chimney looks under a level round the stair's own pillar: how dark its stone is at each depth, where the level's walls end and the receding cliff takes over, and where the black closes it",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/chimney_chasm.gd:light",
+   "record": "`DEPTH`, `SEEN_DEPTH`, `DARKEN` and the cliff's courses in src/runtime/world/chimney_chasm.gd",
+   "readers": [
+    "src/runtime/world/chimney_shaft.gd",
+    "src/runtime/world/chimney_pier.gd",
+    "src/runtime/world/chimney_depths.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/chimney_pier_smoke.gd",
+    "tests/chimney_shaft_smoke.gd"
+   ],
+   "drawn_check": "tests/chimney_pier_smoke.gd (made-up shaft: darkens to black, ledges stand out, the opening stays free) and tests/chimney_shaft_smoke.gd (the shipped map: no light and no door under the floor)",
    "ticket": "FEAT.939",
    "state": "settled"
   },
