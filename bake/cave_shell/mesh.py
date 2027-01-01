@@ -1496,6 +1496,17 @@ def rock_face(line, along, bottom, top, rows, back):
     return v, tri[:, ::-1] if float((front[:, 0] * -line.step[0] + front[:, 2] * line.step[1]).sum()) < 0 else tri
 
 
+def rock_lid(line, along, height):
+    """The lip of rock that goes back from a built room's side over the cave's ceiling edge, at `height` per column, facing down."""
+    placed = []
+    for deep in (JAMB_OFF, OPEN_NEAR):
+        x, y = line.at(along, deep)
+        placed.append(np.stack([x, height, -y], axis=1))
+    v, tri = np.concatenate(placed), open_quads(0, 1, len(along))
+    up = np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])[:, 1]
+    return v, tri[:, ::-1] if float(up.sum()) < 0 else tri
+
+
 def face_columns(a, b):
     return np.linspace(a, b, max(2, int(np.ceil((b - a) / JAMB_ALONG)) + 1))
 
@@ -1657,18 +1668,6 @@ def hollow_behind(f, line, runs):
     return out
 
 
-def unwalled_over(hollow, a, b):
-    """The way's hollow (a, b) along a built room's side with the parts of the jamb beside it that the cave's wall is left out behind
-    (hollow_behind()): over the built room's ceiling, where the jamb ends, only the face over the way closes these."""
-    for start, end in sorted(hollow, reverse=True):
-        if start < a <= end:
-            a = start
-    for start, end in sorted(hollow):
-        if start <= b < end:
-            b = end
-    return a, b
-
-
 def jambs(f, seed=SEED, wall=None, cuts=(), rows=None):
     from bake.cave_shell.ways import shaft_boxes
     low, high, sills = ([], [], 0), ([], [], 0), ([], [], 0)
@@ -1684,6 +1683,17 @@ def jambs(f, seed=SEED, wall=None, cuts=(), rows=None):
 
     def ground_at(x, y):
         return floor_field(f, x, y, f(x, y), seed)
+
+    def headed(part, line, along, bottom):
+        """`part` with the face over a built room's side from `bottom` to the cave's roof behind it, and the lip over its ceiling's edge."""
+        looks = [line.at(along, deep) for deep in (JAMB_OFF, OPEN_NEAR)]
+        roof = np.max([roof_at(*at) for at in looks] + [heights(f, *at)[1] for at in looks], axis=0) + LINTEL_LAP
+        arched = np.max([roof_at(*line.at(along, deep)) for deep in ARCH_LOOKS], axis=0) + 2.0 * LINTEL_LAP
+        vault = np.maximum(np.maximum(roof, arched), bottom)
+        if (vault > bottom + 1e-3).any():
+            v, tri = rock_face(line, along, bottom, vault, rows_to(bottom, vault), lambda along, _h: np.full(np.shape(along), JAMB_OFF))
+            part = added(part, v, tri[:, ::-1])
+        return added(part, *rock_lid(line, along, roof))
 
     shafts = [box for _k, box in shaft_boxes(f.place, f.storey)]
     if rows is None:
@@ -1731,6 +1741,10 @@ def jambs(f, seed=SEED, wall=None, cuts=(), rows=None):
             crown = np.maximum(over, top + JAMB_OVER)
             if crest is None and (crown > top + JAMB_OVER + 1e-3).any():
                 high = backed(high, rock_face(line, along, top + JAMB_OVER, crown, LOW_ROWS if framed else rows_to(top, crown), back))
+        for a, b in hollow if crest is None else []:
+            along = columns(a, b)
+            px, py = line.at(along, JAMB_OFF)
+            high = headed(high, line, along, np.maximum(over, rock_top(f, px, py, f(px, py), seed)[0] + JAMB_OVER))
         for a, b in gaps:
             along = columns(a, b)
             stood.append(along)
@@ -1746,11 +1760,8 @@ def jambs(f, seed=SEED, wall=None, cuts=(), rows=None):
                     low, high = added(low, v, tri[covered]), added(high, v, tri[~covered])
             elif (over > roof).any():
                 high = strip(high, line, along, roof, np.full(len(along), over), LOW_ROWS if framed else rows_to(roof, over), back)
-            wide = columns(*unwalled_over(hollow, a, b))
-            vault = np.maximum(np.max([roof_at(*line.at(np.clip(wide, a, b), deep)) for deep in ARCH_LOOKS], axis=0) + 2.0 * LINTEL_LAP, over)
-            if not closed and crest is None and (vault > over + 1e-3).any():
-                v, tri = rock_face(line, wide, np.full(len(wide), over), vault, rows_to(over, vault), lambda along, _h: np.full(np.shape(along), JAMB_OFF))
-                high = added(high, v, tri[:, ::-1])
+            if crest is None:
+                high = headed(high, line, along, np.full(len(along), crown if closed else over))
             sills = added(sills, *joins.sill(line, (a, b), ground_at, ground, joins.sill_reach(line, (a, b), shafts)))
             for span, reach in joins.corners(f, line, (a, b), shafts):
                 sills = added(sills, *joins.sill(line, span, ground_at, ground, reach, 0.0))

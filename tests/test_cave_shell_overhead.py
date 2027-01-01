@@ -642,6 +642,34 @@ class Vaults(unittest.TestCase):
         self.assertGreater(looks, 0)
         self.assertEqual(lost, [])
 
+    def test_a_look_past_the_ways_ends_over_a_lower_hall_ends_on_rock(self):
+        looks, lost = 0, []
+        for (x, y), floor in itertools.product(PLACES, (-1.5, -2.5)):
+            p = place([room(1, x, y), built(2, x, y + 1, floor, 0)])
+            way(p, 1, "north", 2)
+            f = StoreyField(p, 0)
+            faces = {name: facing(part) for name, part in mesh.build(f).items()}
+            for step, side, _hall, met in F.closing_rows(f.place, 0):
+                line = J.Side(side, step)
+                for along in np.arange(0.1, line.length, 0.2):
+                    px, py = line.at(np.array([along]), 0.5)
+                    if not len(met) or f(px, py)[0] >= -0.3:
+                        continue
+                    roof = float(mesh.heights(f, *line.at(np.array([along]), 0.15))[1][0])
+                    for height, deep in itertools.product(np.arange(floor + mesh.BUILT_CEILING + 0.2, roof - 0.1, 0.3), (2.0, 4.0)):
+                        ex, ey = line.at(along, deep)
+                        if f(np.array([ex]), np.array([ey]))[0] >= -0.1:
+                            continue
+                        eye = np.array([ex, 1.7, -ey])
+                        tx, ty = line.at(along, 0.0)
+                        to = np.array([tx, height, -ty]) - eye
+                        far = float(np.linalg.norm(to))
+                        looks += 1
+                        if not seen(faces, eye, to / far, far + 0.5):
+                            lost.append(((x, y), floor, round(float(along), 1), round(float(height), 2), deep))
+        self.assertGreater(looks, 0)
+        self.assertEqual(lost, [])
+
 
 class PatchEdges(unittest.TestCase):
     def test_a_patch_has_the_tiles_own_ceiling_at_its_edges(self):
