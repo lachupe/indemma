@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "5724e939-fb62-4404-af33-ab577dee2748"
 verification: {"visual": "13165 entryway torches/ceiling/split fresco+relief, 13167-13169 worn murals, and 13170 hall look verified after next bake"}
 topic_plan: "self"
 fast_check: "Targeted Python tests for readings.json and murals.json pass"
 deep_check: "Independent diff review and post-bake visual check of 13165, 13167-13170"
+implementers: ["5724e939-fb62-4404-af33-ab577dee2748"]
+stage: "in-progress"
+branch: "mapedit/eregion-hall-d46-0101"
+worktree: "mume3d-d46-0101"
+assignment: {"session": "5724e939-fb62-4404-af33-ab577dee2748", "name": "5724e939-fb62-4404-af33-ab577dee2748", "machine": "archalpha", "worktree": "mume3d-d46-0101", "branch": "mapedit/eregion-hall-d46-0101", "started": "2027-01-01T12:38:25Z"}
 ---
 
 # MAPEDIT.1855 — Eregion D46 (13165-13171): entryway ceiling/torches/murals, hall wear flags, 13170 material evidence
