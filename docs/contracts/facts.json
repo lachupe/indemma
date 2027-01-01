@@ -14043,7 +14043,7 @@
   },
   {
    "id": "land.masked_write",
-   "sees": "the land a surface or water pass changes over some of its points (the water's reaches, beds and fall beds, the drain, the borders' relief, the rivers' cuts, the gentle banks, the valley cuts, the blades and their water fins, the crags, the tiles' corridor clip, the doors' thresholds, the faces put back, the cave mouths, the side pieces, the pits, the gems' beds and channels, the decks, the docks, the banks): no point left more than a unit over or under all of the eight round it that no cut parts from it (a needle, a pit, bake/shared/needles.py) that was not so before",
+   "sees": "the land a surface or water pass changes over some of its points (the water's reaches, beds and fall beds, the drain, the borders' relief, the rivers' cuts, the gentle banks, the valley cuts, the blades and their water fins, the crags, the tiles' corridor clip, the doors' thresholds, the faces put back, the cave mouths, the side pieces, the pits, the gems' beds and channels, the decks, the docks, the banks): no point left more than a unit over or under all of the eight round it that no cut parts from it (a needle, a pit, bake/shared/needles.py) that was not so before; a point its floor, its bank height or a hold keeps may stay one",
    "stage": "3 bake Python",
    "owner": "bake/shared/land_mask.py:write",
    "record": "the land grid (height_fine.bin) as each pass leaves it",
