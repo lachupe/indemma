@@ -13,12 +13,12 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 landed: "a481c43ca9a8 2026-12-31"
 landed_work: "e4ae573414b2"
-review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "25ef9db198ff", "verdict": "land", "check": ["test_frame_course.py", "test_frame_land.py"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "a481c43ca9a8 2026-12-31"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
+review: {"reviewer": "ae609be3bc94e8ec1", "model": "opus", "day": "2027-01-01", "sha": "89fa1e415312", "verdict": "land", "check": ["frame_shore_smoke", "test_frame_course.py"], "remaining": "scripts_compile, instance_surround and shader_compile at the landing commit; bake; pictures of 22009, 21966, 21959", "source": "<storage>/topics/town-reports-1231/REVIEW-banks.md", "landed": "a481c43ca9a8 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: the look at the baked world; a review of what landed (1 commit(s) with changes after the judged 25ef9db198ff); the picture check (the request stores a camera)"
+stage_note: "Missing to close: the rest of the work: scripts_compile, instance_surround and shader_compile at the landing commit; bake; pictures of 22009, 21966, 21959; a review of what landed (it judged 89fa1e415312, the work is e4ae573414b2); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1818 — two water rooms are full square, and then there is one real silly terrain water
@@ -156,3 +156,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Picture of the baked world, 2026-12-31
 
 21966 and 21959 from above and at eye level on 731735053e: NOT right. The stream turns now, but its banks have square corners, bare brown rectangles and bright green faceted patches that do not match the ground. (storage/topics/town-reports-1231/pics-main/lorien-bridge.png, gap-21959.png)
+
+## Independent review 2027-01-01 · 89fa1e415312 · ae609be3bc94e8ec1
+
+- reviewer: ae609be3bc94e8ec1
+- model: opus
+- day: 2027-01-01
+- sha: 89fa1e415312
+- verdict: land
+- check: frame_shore_smoke, test_frame_course.py
+- remaining: scripts_compile, instance_surround and shader_compile at the landing commit; bake; pictures of 22009, 21966, 21959
+- source: <storage>/topics/town-reports-1231/REVIEW-banks.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
