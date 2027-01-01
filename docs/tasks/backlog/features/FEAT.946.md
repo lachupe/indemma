@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "client_settings_redesign_smoke, client_settings_smoke, keys_capture_smoke, rule_editor_smoke, settings_window_smoke, log_settings_smoke, keymap_overlay_smoke, slot_panel_redesign_smoke, test_hud_style_contract, test_hud_window_rules"}
+topic_plan: "self"
+fast_check: "client_settings_redesign_smoke, client_settings_smoke, keys_capture_smoke, settings_window_smoke"
+deep_check: "quick_gate --landing"
 ---
 
 # FEAT.946 — Client settings redesign: unified Settings rail, safe key/combo/mouse capture, structured rule editors, and Files & Setup
