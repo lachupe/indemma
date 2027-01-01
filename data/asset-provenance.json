@@ -37381,6 +37381,13 @@
 			"note": "Fornost street and civic landmark props (FEAT.633), passage buttresses and tower foot (MAPEDIT.1643)"
 		},
 		{
+			"id": "dwarven-forge-0101",
+			"source": "in-house (tools/house_lab/dwarven_forge.py)",
+			"license": "project",
+			"imported": "assets/house_parts/dwarven_forge",
+			"note": "broken sluice, half cogwheel, collapsed forge, bellows and two anvil fragments of the Shattered Forge, worn in the house kit's scanned materials (MAPEDIT.1853)"
+		},
+		{
 			"id": "textured-props-1230",
 			"source": "in-house (tools/house_lab/textured_props.py)",
 			"license": "project",
