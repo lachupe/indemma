@@ -11,12 +11,12 @@ verification: {"scenario": "Observed outcome"}
 topic_plan: "self"
 fast_check: "ceiling_halls_smoke"
 deep_check: "shape count over all rooms"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "bb620e23d3a3 2027-01-01"
 landed_work: "376476b8b487"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "3d030a695d", "verdict": "land", "check": ["ceiling_halls_smoke"], "source": "<storage>/topics/bugfixing-1230/review-348.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "bb620e23d3a3 2027-01-01"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "independent reviewer of review 416", "model": "Claude Opus 5.6", "day": "2027-01-01", "sha": "0821cb0411", "verdict": "land", "check": ["ceiling_halls_smoke"], "remaining": "Of the 36 changed rooms 8 have no room over them; the record does not show that these keep their shape, as the second acceptance line asks.", "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "bb620e23d3a3 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: a review of what landed (4 commit(s) with changes after the judged 3d030a695d) \u00b7 planned: scenario \u00b7 Observed outcome"
+stage_note: "Missing to close: the rest of the work: Of the 36 changed rooms 8 have no room over them; the record does not show that these keep their shape, as the second acceptance line asks. \u00b7 planned: scenario \u00b7 Observed outcome"
 ---
 
 # FIX.2424 — A room read into a great hall keeps the hall's height though another room stands over it: its vault can be cut away as in 51 of Dum Khazdul
@@ -66,3 +66,15 @@ Blockers / unverified: <explicit, or none>
 - check: ceiling_halls_smoke
 - source: <storage>/topics/bugfixing-1230/review-348.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2027-01-01 · 0821cb0411 · independent reviewer of review 416
+
+- reviewer: independent reviewer of review 416
+- model: Claude Opus 5.6
+- day: 2027-01-01
+- sha: 0821cb0411
+- verdict: land
+- check: ceiling_halls_smoke
+- remaining: Of the 36 changed rooms 8 have no room over them; the record does not show that these keep their shape, as the second acceptance line asks.
+- source: <storage>/topics/bugfixing-1230/review-392-397.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
