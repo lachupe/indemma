@@ -349,6 +349,7 @@ settled_drape_smoke fast
 path_marker_drape_smoke fast
 inside_front_smoke fast
 opening_record_smoke fast
+open_leaves_smoke fast
 mouth_approach_smoke fast
 gate_tower_smoke fast
 placement_contract_smoke map own timeout=2400 -- --random=10

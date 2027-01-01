@@ -1269,6 +1269,87 @@ func carving_of(part: String, pick: int, flat: float) -> Mesh:
 		_meshes[key] = HavensCarving.new().carving(part, pick, flat)
 	return _meshes[key]
 
+static func open_house_entry(way: EdgeWay, a_sky: String, b_sky: String) -> bool:
+	if way == null or way.kind != EdgeWay.OPEN or way.passage != "level" or not way.exit_a or not way.exit_b:
+		return false
+	if way.one_way or not way.door.is_empty() or not way.portal.is_empty() or not way.doorway_prop.is_empty():
+		return false
+	for flag: String in ["hidden", "secret", "secret_a", "secret_b"]:
+		if TypedRead.flag(way.discovery, flag):
+			return false
+	var gate := TypedRead.dict(way.kit_facts, "doorway")
+	if TypedRead.text(gate, "piece") != "gate_open" or TypedRead.flag(way.arch, "bars"):
+		return false
+	return (a_sky == BakedRooms.OPEN and b_sky == BakedRooms.ROOFED) or (b_sky == BakedRooms.OPEN and a_sky == BakedRooms.ROOFED)
+
+static func folded_pair(centre: Vector3, outside: Vector3, opening: Vector2, depth: float, box: AABB) -> Array[Transform3D]:
+	var poses: Array[Transform3D] = []
+	if not box.has_volume() or opening.x <= 0.0 or opening.y <= 0.0:
+		return poses
+	var across := Vector3.UP.cross(outside)
+	var angle := deg_to_rad(14.0)
+	var fit := Vector3(opening.x * 0.5 / box.size.x, opening.y / box.size.y, 1.0)
+	var hinge := Vector3(box.end.x, box.position.y, box.get_center().z)
+	for hand: float in [-1.0, 1.0]:
+		var along := across * hand
+		var axis := -along * cos(angle) - outside * sin(angle)
+		var basis := Basis(axis * fit.x, Vector3.UP * fit.y, axis.cross(Vector3.UP))
+		var seat := centre + along * (opening.x * 0.5 + box.size.z * 0.5) + outside * (depth + box.size.z * 0.5 + 0.015)
+		poses.append(Transform3D(basis, seat - basis * hinge))
+	return poses
+
+static func open_house_leaves(holder: Node3D, catalogue: MapCatalogue, edge: String,
+		gate_mesh: Mesh, rows: PackedFloat32Array) -> Vector2i:
+	if rows.size() != 12 or ModelMeshes.is_stand_in(gate_mesh):
+		return Vector2i.ZERO
+	var ways := BakedEdges.of(catalogue)
+	var sides := SidePieces.sides_of(edge)
+	if ways == null or sides.size() != 2:
+		return Vector2i.ZERO
+	var way := ways.record_at(str(sides[0][0]), TypedRead.int_val(sides[0][1]))
+	if way == null or way.key != edge:
+		return Vector2i.ZERO
+	var a_sky := BakedRooms.sky(catalogue, way.a)
+	if not open_house_entry(way, a_sky, BakedRooms.sky(catalogue, way.b)):
+		return Vector2i.ZERO
+	var street := way.a if a_sky == BakedRooms.OPEN else way.b
+	if not StreetDressing.is_street(catalogue, street):
+		return Vector2i.ZERO
+	var gate := TypedRead.dict(way.kit_facts, "doorway")
+	var kit := TypedRead.text(gate, "kit")
+	var own := WallKits.leaf_of(kit, "", TypedRead.text(gate, "file"))
+	if own == null or not own.pair:
+		return Vector2i.ZERO
+	var leaf := CaveKit.loaded("%s/leaf/%s" % [kit, own.path.get_file()], own.path)
+	if leaf == null or ModelMeshes.is_stand_in(leaf):
+		return Vector2i.ZERO
+	var clear := TypedRead.dict(gate, "opening")
+	var opening := Vector2(TypedRead.num(clear, "width"), TypedRead.num(clear, "height"))
+	var pose := BatchPoses.from_rows(rows, 0)
+	var side := Grid.SIDES.find(way.dir_a if street == way.a else way.dir_b)
+	if side < 0:
+		return Vector2i.ZERO
+	var outside := -RectIndex.side_normal(side)
+	var depth := (pose * gate_mesh.get_aabb()).size.abs().dot(outside.abs()) * 0.5
+	var pair := folded_pair(pose.origin, outside, opening, depth, leaf.get_aabb())
+	if pair.is_empty():
+		return Vector2i.ZERO
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.mesh = leaf
+	multi.instance_count = pair.size()
+	for i: int in pair.size():
+		multi.set_instance_transform(i, pair[i])
+	var layer := DrawReach.batch(multi, maxf(pair[0].basis.x.length(), pair[0].basis.y.length()))
+	layer.name = "OpenLeaves"
+	var material := RoomTone.kit_surface(leaf, 0, Color.WHITE, 1.0)
+	layer.material_override = material
+	layer.set_meta("opaque_material", material)
+	DrawReach.cast(layer)
+	layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	holder.add_child(layer)
+	return Vector2i(pair.size(), 1)
+
 func add_carving(holder: Node3D, part: String, pick: int, flat: float, rows: PackedFloat32Array, scale: float) -> Vector2i:
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
@@ -1536,6 +1617,8 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 						BatchPoses.keep(layer, poses_of(rows))
 				holder.add_child(layer, true)
 				made += Vector2i(count, 1)
+				if not walled and not hides_way and str(row[0]).trim_suffix(":m") == "kit:house_parts/grey_havens/gate":
+					made += open_house_leaves(holder, catalogue, edge, shape, rows)
 				for name_part: String in OPEN_FORMS:
 					if str(row[0]).contains(name_part):
 						made += add_open_form(holder, layer, str(row[0]), facts, OPEN_FORMS[name_part], laid[1])
