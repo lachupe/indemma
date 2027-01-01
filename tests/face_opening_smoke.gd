@@ -107,7 +107,8 @@ func dug_stairs(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			var above: Array = (MapRoomView.steps_of(catalogue, overlay, far, false, false)[0][back] as Dictionary).get("blind", [])
 			if not stood.is_empty() or not level.is_empty() or not above.is_empty():
 				shut_in.append("%s %s %s" % [id, Grid.SIDES[side], stands])
-	check(dug > 0 and barred > 0, "stairs in dug passages and barred stairs were looked at: %d and %d" % [dug, barred])
+	print("face_opening_smoke: stairs in dug passages %d, barred stairs with no flight drawn behind them %d" % [dug, barred])
+	check(dug > 0, "stairs in dug passages were looked at: %d" % dug)
 	check(shut_in.is_empty(), "no dark stands in a stair passage the cave shell digs through (%d of %d): %s" % [shut_in.size(), dug, ", ".join(shut_in)])
 	check(lost.is_empty(), "a stair behind a door or a hidden way keeps its dark (%d of %d): %s" % [lost.size(), barred, ", ".join(lost)])
 

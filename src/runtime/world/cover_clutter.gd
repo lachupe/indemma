@@ -170,18 +170,18 @@ func forget_meshes() -> void:
 	_looks.clear()
 	_focus = Vector2(INF, INF)
 
-func land_changed(area: Rect2) -> void:
+func land_changed(areas: Array[Rect2]) -> void:
 	var size: int = chunk_size()
 	_jobs.bump(PLANS)
 	_asked.clear()
 	for chunk: Vector2i in _plans.keys():
-		if not chunks.has(chunk) or CoverPlan.chunk_box(chunk, size).intersects(area):
+		if not chunks.has(chunk) or FoundLand.meets(areas, CoverPlan.chunk_box(chunk, size)):
 			if _progress.has(chunk):
 				release_admitted(_progress[chunk][3])
 				_progress.erase(chunk)
 			_plans.erase(chunk)
 	for chunk: Vector2i in chunks.keys():
-		if CoverPlan.chunk_box(chunk, size).intersects(area):
+		if FoundLand.meets(areas, CoverPlan.chunk_box(chunk, size)):
 			free_chunk(chunk)
 	_focus = Vector2(INF, INF)
 

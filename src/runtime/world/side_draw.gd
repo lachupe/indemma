@@ -466,10 +466,10 @@ func cleared(rows: PackedFloat32Array, tile: Vector4i, stride: int) -> PackedFlo
 func tile_area(tile: Vector4i) -> Rect2:
 	return Rect2(tile.z * SidePieces.TILE, -(tile.w + 1) * SidePieces.TILE, SidePieces.TILE, SidePieces.TILE)
 
-func land_changed(area: Rect2) -> void:
+func land_changed(areas: Array[Rect2]) -> void:
 	var touched: Array = []
 	for tile: Vector4i in built:
-		if tile.x != 0 or not tile_area(tile).grow(SidePieces.TILE).intersects(area):
+		if tile.x != 0 or not FoundLand.meets(areas, tile_area(tile).grow(SidePieces.TILE)):
 			continue
 		touched.append(tile)
 		var node: Node3D = built[tile]
