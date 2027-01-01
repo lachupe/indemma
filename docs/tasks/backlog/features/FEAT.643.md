@@ -6,8 +6,11 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"test": "the contract in test_land_mask finds no raw masked write of the land and each moved pass makes no needle on made-up land"}
+topic_plan: "self"
+fast_check: "PYTHONPATH=tests python3 -m unittest test_land_mask"
+deep_check: "the next land bake counts no needle added beside rooms by a step of the join"
 ---
 
 # FEAT.643 — Move the remaining raw masked land writes onto land_mask.write() and delete the ratchet
