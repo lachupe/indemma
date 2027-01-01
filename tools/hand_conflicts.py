@@ -401,7 +401,7 @@ def hits_locked(path: Path):
 def same_placing(hit: dict, kind: str, by_commit: dict[str, str], branch: str) -> bool:
     if hit["kind"] != kind or set(hit["rooms"]) != set(by_commit):
         return False
-    return hit.get("branch") == branch or dict(zip(hit["rooms"], hit["written_in"])) == by_commit
+    return hit.get("branch") == branch or dict(zip(hit["rooms"], hit["written_in"], strict=True)) == by_commit
 
 
 def record(conflicts: list[Conflict], by: str) -> list[dict]:
@@ -412,7 +412,7 @@ def record(conflicts: list[Conflict], by: str) -> list[dict]:
     with hits_locked(path):
         hits = read_hits()
         for conflict in conflicts:
-            by_commit = dict(zip(conflict.rooms, map(written_in, conflict.rooms)))
+            by_commit = {room: written_in(room) for room in conflict.rooms}
             if any(same_placing(hit, conflict.kind, by_commit, branch) for hit in hits):
                 continue
             hits.append({"date": datetime.date.today().isoformat(), "commit": git_line("rev-parse", "--short=10", "HEAD"), "branch": branch, "found_by": by,
