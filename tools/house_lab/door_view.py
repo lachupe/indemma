@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
-from typing import NamedTuple, TypeVar
+from collections.abc import Callable, Iterable
+from typing import NamedTuple
 
 import numpy as np
 
@@ -13,10 +13,10 @@ BOX = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1,
 TRIM = ("gable_beam", "gable_post")
 FRAME_OVER = 0.02
 CUT_SHARE = 0.2
+CLEAR = 0.002
 LIFTS = 4
 FRAME_NEAR = 0.6
 THROUGH = 0.05
-Laid = TypeVar("Laid")
 
 
 class Doorway(NamedTuple):
@@ -97,25 +97,27 @@ def cased(rows: list[dict], side: str, middle: float, wide: float, high: float, 
     return Doorway(side, side, low, far, high, round(head, 4), face - SIDES[side][1] * THROUGH)
 
 
+def lowest(polys: Iterable[np.ndarray], door: Doorway) -> float:
+    """The lowest edge of these faces out before the casing, or the sky."""
+    along, sign = (0 if SIDES[door.side][0] == "z" else 2), SIDES[door.side][1]
+    least = float("inf")
+    for poly in polys:
+        for axis, bound, way in ((along, door.low, 1.0), (along, door.high, -1.0), (2 - along, door.face, sign)):
+            poly = beyond(poly, axis, bound, way)
+        if len(poly):
+            least = min(least, float(poly[:, 1].min()))
+    return round(least, 4)
+
+
 def eave(rows: list[dict], door: Doorway) -> float:
     """The lowest edge of the roof out before the casing, or the sky."""
-    along, sign = (0 if SIDES[door.side][0] == "z" else 2), SIDES[door.side][1]
-    lowest = float("inf")
-    for row in rows:
-        if row["layer"] != "roof" or row["shape"] == "anchor" or row["part"] in TRIM:
-            continue
-        for poly in faces_of(row):
-            for axis, bound, way in ((along, door.low, 1.0), (along, door.high, -1.0), (2 - along, door.face, sign)):
-                poly = beyond(poly, axis, bound, way)
-            if len(poly):
-                lowest = min(lowest, float(poly[:, 1].min()))
-    return round(lowest, 4)
+    return lowest((poly for row in rows if row["layer"] == "roof" and row["shape"] != "anchor" and row["part"] not in TRIM for poly in faces_of(row)), door)
 
 
 def lacking(rows: list[dict], doors: list[Doorway]) -> float:
-    """By how much the eaves have to stand higher before every casing is clear below them, in centimetres rounded up."""
-    wanted = [door.head - eave(rows, door) for door in doors]
-    return math.ceil((max(0.0, *wanted) - 0.0005) * 100) / 100 if wanted else 0.0
+    """By how much the eaves have to stand higher before every casing is clear below them, in whole centimetres; an eave less than CLEAR above a casing looks as if it lay on it."""
+    wanted = max((round(door.head - eave(rows, door), 4) for door in doors), default=-CLEAR)
+    return 0.0 if wanted <= -CLEAR else max(1, math.ceil(wanted * 100 - 0.05)) / 100
 
 
 def lack(rows: list[dict]) -> float:
@@ -127,7 +129,7 @@ def most_cut(reach: float) -> float:
     return math.floor(reach * CUT_SHARE * 100 + 1e-6) / 100
 
 
-def cleared(lay: Callable[[float, float], Laid], lack_of: Callable[[Laid], float], reach: float) -> tuple[Laid, float, float]:
+def cleared[Laid](lay: Callable[[float, float], Laid], lack_of: Callable[[Laid], float], reach: float) -> tuple[Laid, float, float]:
     """The house laid so that no eave hangs before a doorway or its casing: `lay` takes what the eaves are cut back by and what the wall plate rises by. The eaves give way first, all round and no further than it needs; the plate rises by what is still lacking."""
     made = lay(0.0, 0.0)
     lacked = lack_of(made)

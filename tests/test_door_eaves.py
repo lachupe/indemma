@@ -34,6 +34,13 @@ class DoorEaves(unittest.TestCase):
     def test_eaves_that_are_not_what_hangs_there_are_not_cut(self) -> None:
         self.assertEqual(self.settled(0.3, gives=False), (0.0, 0.3))
 
+    def test_an_eave_that_lies_on_the_casing_is_lifted_a_centimetre_clear_of_it(self) -> None:
+        door = door_view.Doorway("", "south", -0.5, 0.5, 2.1, 2.4, 2.0)
+        for over, lacking in ((0.0, 0.01), (0.001, 0.01), (door_view.CLEAR, 0.0), (0.005, 0.0), (-0.014, 0.02)):
+            roof = {"layer": "roof", "shape": "box", "part": "roof_plane", "origin": [0.0, 2.5 + over, 2.6], "size": [2.0, 0.2, 1.0]}
+            with self.subTest(over=over):
+                self.assertEqual(door_view.lacking([roof], [door]), lacking)
+
 
 if __name__ == "__main__":
     unittest.main()

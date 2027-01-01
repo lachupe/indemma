@@ -1058,6 +1058,7 @@
    "roof_form": {"is": "gable", "ours": "gable over a simple rectangle"},
    "roof_cover": {"is": "shingle", "ours": "wood shingles in pasture country"},
    "roof_pitch": {"is": 38, "ours": "short eave high enough above the threshold"},
+   "roof_overhang": {"is": 0.32, "ours": "a short eave over the entrance, kept as it stands"},
    "roof_ends": {"is": "gable", "ours": "boarded gables"},
    "ridge": {"is": "along the door", "ours": "long front faces the north way"},
    "view": {"is": "country", "ours": "the west light looks over pasture"},

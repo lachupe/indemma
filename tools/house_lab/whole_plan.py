@@ -184,6 +184,11 @@ def reach_of(form: dict) -> float:
     return float(P.COVERINGS[group(form, "roof")["cover"]].eave_default)
 
 
+def trimmable(form: dict) -> float:
+    """How much of its eaves a house may be asked to give way with: none where its own record states the overhang."""
+    return 0.0 if "roof_overhang" in form else reach_of(form)
+
+
 def fixture_of(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], window: Glass, tall: float, touch: tuple[str, ...], entered: bool, cut: float = 0.0) -> plan.Fixture:
     wide, deep = body.size
     wall, roof = group(form, "wall"), group(form, "roof")
@@ -393,7 +398,7 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
             raise NoPlan("the pasture front needs one north doorway and a free-standing east-west ridge")
         braced = pattern == "squared"
         pasture.walls(ground, body, PLINTH_TOP, tall, braced)
-        roof = pasture_roof.pitched(roof, ways[0], -body.north, braced, 1 - cut / reach_of(form))
+        roof = pasture_roof.pitched(roof, ways[0], -body.north, choice(form, "roof_overhang"))
     return Laid(doc, roof, ground)
 
 
@@ -594,7 +599,7 @@ def outside(home: dict, members: list[Seen], kept: dict[str, list[str]]) -> dict
     if len(states) > 1:
         raise NoPlan("one house on the land is worn as a whole: its rooms must be of one state")
     hung = [row for row in own if "/hall/" in row["key"]] + leaves
-    reach = min(reach_of(forms()[seen.room]) for seen in members)
+    reach = min(trimmable(forms()[seen.room]) for seen in members)
     (rows, shut), _, _ = door_view.cleared(lambda cut, lift: on_the_land(members, kept, look, front, spans, held, deep, hung, cut, lift), lambda made: door_view.lack(made[0]), reach)
     return {**{name: value for name, value in home.items() if name not in ("placements", "shut")}, "key": "whole-" + "-".join(seen.room for seen in members), "old": states.pop(), "placements": rows, **({"shut": shut} if shut else {})}
 

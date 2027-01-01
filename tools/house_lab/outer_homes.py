@@ -14,7 +14,7 @@ if not __package__:
 
 from bake.room_rules.side_records import kit_house
 from bake.ways import way_records
-from tools.house_lab import home_site, homes, pasture_roof
+from tools.house_lab import home_site, homes, whole_plan
 
 OUT_PATH = ROOT / "data" / "house_kit" / "outer" / "homes.json"
 
@@ -57,7 +57,7 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
 )
 
 OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
-    ("space:shepherd-s-home", "hut", {"body": (5.8, 4.4), "drip": pasture_roof.DRIP, "wall": "board", "shutter": "637057", "chimney": "left", "window_sides": ("right",), "note": "The west light faces away from the stove. The door retains muted green paint."}),
+    ("space:shepherd-s-home", "hut", {"body": (5.8, 4.4), "drip": whole_plan.forms()["110528"]["roof_overhang"]["is"], "wall": "board", "shutter": "637057", "chimney": "left", "window_sides": ("right",), "note": "The west light faces away from the stove. The door retains muted green paint."}),
     ("space:herder-s-lodge", "cabin", {"body": (5.8, 4.6), "wall": "log", "chimney": "", "window_sides": ("back",), "note": "A single shuttered opening looks south over the crevice."}),
     ("space:house-99026", "cabin", {"porch": False, "chimney": "", "note": "a small house used to rest from field work, with ways to the south and east yards"}),
     ("space:a-farmer-s-hut", "hut", {}),

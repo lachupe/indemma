@@ -3,8 +3,13 @@ from __future__ import annotations
 import itertools
 import math
 import unittest
+from pathlib import Path
+from unittest import mock
 
-from tools.house_lab import checks, home_site, outer_homes
+import numpy as np
+
+from bake.shared import outer_crowns
+from tools.house_lab import checks, door_view, home_site, outer_homes
 from tools.house_lab import whole_plan as w
 
 
@@ -21,11 +26,44 @@ def cuts(rows: list, x: float, z: float):
     return [cut for row in rows if row["shape"] == "hull" and (cut := checks.hull_section(dict(row, local={"origin": row["origin"]}), x, z))]
 
 
+def standing(space: str, room: str, settled=door_view.cleared) -> list:
+    home = outer_crowns.kit_plans(str(Path(__file__).resolve().parents[1]))[space]
+    with mock.patch.object(door_view, "cleared", settled):
+        return w.outside(home, [w.Seen(room, (1.0, 1.0))], {})["placements"]
+
+
+def reach(rows: list, axis: int) -> tuple[float, float]:
+    points = np.concatenate([face for row in rows if row["part"] == "roof_plane" for face in door_view.faces_of(row)])
+    return round(float(points[:, axis].min()), 3), round(float(points[:, axis].max()), 3)
+
+
 class PastureHouses(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.lodge = [example("squared", outside) for outside in (True, False)]
         cls.shack = [example("patched", outside) for outside in (True, False)]
+
+    def test_an_overhang_its_record_states_is_kept_and_only_the_wall_rises(self):
+        space, room = "space:shepherd-s-home", "110528"
+        plain = standing(space, room, lambda lay, lack_of, held: (lay(0.0, 0.0), 0.0, 0.0))
+        made = standing(space, room)
+        self.assertEqual((door_view.lack(made), door_view.lack(plain) > 0), (0.0, True))
+        self.assertEqual([reach(made, axis) for axis in (0, 2)], [reach(plain, axis) for axis in (0, 2)])
+        depth = outer_crowns.kit_plans(str(Path(__file__).resolve().parents[1]))[space]["look"]["depth"]
+        self.assertAlmostEqual(-reach(made, 2)[0] - depth / 2, w.choice(w.forms()[room], "roof_overhang"), places=3)
+        for part in ("blind_glass", "door_leaf"):
+            held = [[(row["key"], row["origin"], row["size"]) for row in rows if row["part"] == part] for rows in (plain, made)]
+            self.assertTrue(held[0], part)
+            self.assertEqual(*held)
+        stacks = [[(row["origin"][0], row["origin"][2], row["size"]) for row in rows if row["part"] == "chimney"] for rows in (plain, made)]
+        self.assertTrue(stacks[0])
+        self.assertEqual(*stacks)
+
+    def test_an_overhang_no_record_states_gives_way_before_the_wall_rises(self):
+        space, room = "space:a-farmer-s-hut", "101801"
+        self.assertNotIn("roof_overhang", w.forms()[room])
+        plain, made = standing(space, room, lambda lay, lack_of, held: (lay(0.0, 0.0), 0.0, 0.0)), standing(space, room)
+        self.assertGreater(reach(made, 2)[0], reach(plain, 2)[0])
 
     def test_survey_follows_the_rise_at_the_outside_face(self):
         outside = {"room": "field", "dir": "south"}
