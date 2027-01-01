@@ -526,9 +526,11 @@ def minis_of(shown, footprints, box):
     found = []
     for footprint in footprints:
         laid = land_shown.with_miniature(shown, footprint, box)
-        at = land_shown.changed(shown, laid)
-        if at is None:
+        rows, cols = land_shown.own_box(shown, footprint, box)
+        moved = land_shown.changed(shown[rows, cols], laid[rows, cols])
+        if moved is None:
             continue
+        at = (moved[0] + cols.start, moved[1] + rows.start, moved[2] + cols.start, moved[3] + rows.start)
         grow = CLASS_WANDER + CLASS_FILTER
         low = [math.floor((first[k] + unit * at[k] - grow) / 2.0) for k in (0, 1)]
         high = [math.ceil((first[k] + unit * at[k + 2] + grow) / 2.0) for k in (0, 1)]
