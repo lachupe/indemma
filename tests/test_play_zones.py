@@ -68,6 +68,15 @@ class Sources(unittest.TestCase):
             with self.assertRaises(hand_layers.HandLayerError):
                 play_zones.hand_records([row])
 
+    def test_a_key_nothing_reads_stops_the_bake(self):
+        disc = {"disc": {"at": [0, 0]}}
+        for row, key in ((dict(ROW, zone=disc, stnad=[0, 0], rooms={"mume:101": {}}), "stnad"),
+                         (dict(ROW, rooms={"mume:101": {"zone": disc, "open": True}}), "open"),
+                         (dict(ROW, rooms={"mume:101": {"zone": dict(disc, turn=30)}}), "turn"),
+                         (dict(ROW, rooms={"mume:101": {"zone": {"disc": {"at": [0, 0], "size": [1, 1]}}}}), "size")):
+            with self.subTest(key=key), self.assertRaisesRegex(hand_layers.HandLayerError, "PZ.t.*unknown key '%s'" % key):
+                play_zones.hand_records([row])
+
     def test_the_hand_wins_over_the_cave_and_a_bad_cave_row_is_listed_not_fatal(self):
         with tempfile.TemporaryDirectory() as out:
             with open(os.path.join(out, play_zones.CAVE_FILE), "w") as handle:

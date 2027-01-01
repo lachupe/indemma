@@ -14,7 +14,7 @@ The sources, in order; the first that names a room wins (the others' rows for it
                {"disc": {"at": [x, z], "radius": r}}           radius default DISC_RADIUS * scale (FEAT.303's disc at the figure's size)
                {"rect": {"at": [x, z], "size": [w, d], "turn": degrees}}
                {"polygon": [[x, z], ...]}                     a simple outline, either winding
-             A tower room's zone is a stated point in its own frame (the towers have no model yet: repoint the row when they come).
+             Any other key in a row, a room or a zone stops the bake. A tower room's zone is a stated point in its own frame (the towers have no model yet: repoint the row when they come).
   2. cave    the cave shell's hook (FEAT.212, bake/cave_shell/): OUT/play_zones_cave.json, written by the cave step into the same
              bake folder BEFORE this one runs: {"rooms": {room id: {"scale": s, "zone": ZONE, "stand": [x, z]?, "why": text}}}, ZONE
              any of the forms above or a floor mask {"mask": {"origin": [x, z], "cell": units, "rows": ["0110", ...]}} (row 0 the
@@ -53,6 +53,23 @@ DISC_SIDES = 24
 FIGURE_ROOM = 0.35              # the floor one figure keeps round its feet at full size
 SOURCES = ("hand", "cave")
 DRESSINGS = ("scaled", "none")  # the first the default
+ROW_KEYS = ("id", "place", "scale", "zone", "dressing", "rooms", "reason", "author", "made")
+ROOM_KEYS = ("zone", "scale", "dressing", "stand", "note")
+ZONE_KEYS = {"disc": ("at", "radius"), "rect": ("at", "size", "turn")}
+
+
+def refuse_unknown(where, given, known):
+    """Stops the bake on a key of a hand row nothing reads: what it says would otherwise be lost without a word."""
+    unknown = sorted(set(given) - set(known))
+    if unknown:
+        raise hand_layers.HandLayerError("%s: unknown key %s (known: %s)" % (where, ", ".join(map(repr, unknown)), ", ".join(known)))
+
+
+def _known_zone(where, zone):
+    refuse_unknown(where, zone, (*ZONE_KEYS, "polygon", "mask"))
+    for form, known in ZONE_KEYS.items():
+        if form in zone:
+            refuse_unknown("%s: %s" % (where, form), zone[form], known)
 
 
 def _points(raw):
@@ -183,6 +200,18 @@ def record(scale, zone, stand=None, source="hand", row="", dressing=DRESSINGS[0]
     return out
 
 
+def outline_fault(pts, half):
+    """Why an outline cannot be a zone in a room of that half width and depth, or ""."""
+    if len(pts) < 3 or abs(area2(pts)) < 1e-6:
+        return "the zone has no area"
+    if not simple(pts):
+        return "the zone's outline crosses itself"
+    hx, hz = half
+    if any(abs(x) > hx + 1e-6 or abs(z) > hz + 1e-6 for x, z in pts):
+        return "the zone reaches out of the room (|x| > %.0f or |z| > %.0f)" % (hx, hz)
+    return ""
+
+
 def fault(rec):
     """Why a room's record cannot stand, or "" (the checks of the module's head)."""
     s, pts, at = rec["scale"], _points(rec["zone"]), tuple(rec["stand"])
@@ -190,13 +219,9 @@ def fault(rec):
         return "scale %.3f outside %.1f..1" % (s, SMALLEST)
     if rec.get("dressing", DRESSINGS[0]) not in DRESSINGS:
         return "dressing %r is none of %s" % (rec.get("dressing"), ", ".join(DRESSINGS))
-    if len(pts) < 3 or abs(area2(pts)) < 1e-6:
-        return "the zone has no area"
-    if not simple(pts):
-        return "the zone's outline crosses itself"
-    hx, hz = rec.get("half") or (HALF, HALF)
-    if any(abs(x) > hx + 1e-6 or abs(z) > hz + 1e-6 for x, z in pts):
-        return "the zone reaches out of the room (|x| > %.0f or |z| > %.0f)" % (hx, hz)
+    why = outline_fault(pts, rec.get("half") or (HALF, HALF))
+    if why:
+        return why
     if not inside(pts, at):
         return "the stand point %s is outside the zone" % (list(at),)
     if edge_distance(pts, at) < FIGURE_ROOM * s - 1e-6:
@@ -209,10 +234,17 @@ def hand_records(rows):
     out = {}
     for row in rows:
         ident = row["id"]
+        refuse_unknown("play zone %s" % ident, row, ROW_KEYS)
+        if "zone" in row:
+            _known_zone("play zone %s: zone" % ident, row["zone"])
         if not hand_layers.provenance_ok(row):
             raise hand_layers.HandLayerError("play zone %s: no reason, author or made" % ident)
         for room, own in hand_layers.room_rows(ident, row.get("rooms") or {}).items():
             own = own or {}
+            where = "play zone %s: room %s" % (ident, room)
+            refuse_unknown(where, own, ROOM_KEYS)
+            if "zone" in own:
+                _known_zone(where + ": zone", own["zone"])
             zone = own.get("zone") or row.get("zone")
             if zone is None:
                 raise hand_layers.HandLayerError("play zone %s: room %s has no zone (nor the row)" % (ident, room))
