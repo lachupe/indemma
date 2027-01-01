@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import functools
+import itertools
 import json
 from dataclasses import replace
 from fractions import Fraction
@@ -31,7 +32,9 @@ POST_WIDE = float(P.COUNTRY_HOUSE.corner)
 APART = 0.32
 LOG_HIGH, LOG_THICK, LOG_LAP = 0.5, 0.56, 1.0
 LOG_BACK, LOG_BACK_INSIDE = 0.27, 0.33
+LOG_COLOUR = "c8b08c"
 UPRIGHT_FROM, LOG_LEAST = 0.3, 0.45
+LOG_SHORT, LOG_LONG, LOG_SLIVER, FLUSH = 0.2, 9.5, 0.05, 0.02
 TIMBER, IRON = "timber", "rust_iron"
 FITTED: dict[str, dict[str, float]] = {}
 FRONTS = {"along the door": lambda side: "x" if side in ("north", "south") else "z", "through the door": lambda side: "z" if side in ("north", "south") else "x"}
@@ -290,8 +293,93 @@ def logged(row: dict, side: str, within: bool, small: bool) -> list[dict]:
         origin = [row["origin"][0], round(up, 4), row["origin"][2]]
         origin[at] = round(face + into * LOG_THICK / 2, 4)
         made.append({**row, "key": f"{row['key']}/log-{i}", "part": "vale_log", "shape": "anchor", "origin": origin,
-                     "size": [round(long, 4), round(tall, 4), LOG_THICK], "material": "home_log", "colour": "c8b08c"})
+                     "size": [round(long, 4), round(tall, 4), LOG_THICK], "material": "home_log", "colour": LOG_COLOUR})
     return made
+
+
+class Front(NamedTuple):
+    low: float
+    high: float
+    foot: float
+    top: float
+
+
+def front_of(row: dict, side: str, line: float) -> Front | None:
+    """What a box covers of the front of a wall, if it stands in that front."""
+    axis, sign, turn = SIDES[side]
+    at, along = (0, 2) if axis == "x" else (2, 0)
+    wide, deep = (row["size"][0], row["size"][2]) if round(row["yaw"] - turn) % 180 == 0 else (row["size"][2], row["size"][0])
+    if row["shape"] != "box" or sign * row["origin"][at] + deep / 2 < line - FLUSH or sign * row["origin"][at] - deep / 2 > line:
+        return None
+    middle, up = row["origin"][along], row["origin"][1]
+    return Front(middle - wide / 2, middle + wide / 2, up - row["size"][1] / 2, up + row["size"][1] / 2)
+
+
+def set_back(row: dict, side: str) -> None:
+    axis, sign, turn = SIDES[side]
+    at = 0 if axis == "x" else 2
+    deep = 2 if round(row["yaw"] - turn) % 180 == 0 else 0
+    row["size"] = list(row["size"])
+    row["origin"] = list(row["origin"])
+    row["size"][deep] = round(row["size"][deep] - LOG_BACK, 4)
+    row["origin"][at] = round(row["origin"][at] - sign * LOG_BACK / 2, 4)
+
+
+def log_bands(boards: list[Front], frames: list[Front], course: tuple[float, float]) -> list[tuple[float, float]]:
+    """Where the log of a course lies in one upright strip: behind a casing it may run on, into an opening it may not."""
+    low, high = course
+    found = []
+    spans: list[list[float]] = []
+    for front in sorted([*boards, *frames], key=lambda front: front.foot):
+        if spans and front.foot <= spans[-1][1] + FLUSH:
+            spans[-1][1] = max(spans[-1][1], front.top)
+        else:
+            spans.append([front.foot, front.top])
+    for foot, top in spans:
+        shown = max((min(high, board.top) - max(low, board.foot) for board in boards if foot <= board.foot < top), default=0.0)
+        tall = max(min(high - low, top - foot), LOG_LEAST)
+        if shown > LOG_SLIVER and top - foot >= tall - 1e-6:
+            middle = min(max((low + high) / 2, foot + tall / 2), top - tall / 2)
+            found.append((round(middle, 4), round(tall, 4)))
+    return found
+
+
+def log_front(ground: dict[str, list[dict]], side: str, line: float, tall: float) -> None:
+    """A wall of logs is logs from corner post to corner post: whole courses, parted only by its openings."""
+    boards, frames = [], []
+    for row in [row for rows in ground.values() for row in rows]:
+        front = front_of(row, side, line)
+        if front is None or row["role"] == "interior" or "/reveal-" in row["key"]:
+            continue
+        if row["part"] in ("wall", "wall_half", "plain_end") and row["material"] == board_of("log"):
+            boards.append(front)
+            set_back(row, side)
+        elif row["part"] in ("window", "door"):
+            frames.append(front)
+    edges = sorted({round(edge, 4) for front in (*boards, *frames) for edge in (front.low, front.high)})
+    count = max(1, round(tall / LOG_HIGH))
+    runs: list[dict] = []
+    for course in range(count):
+        reach = (course * tall / count, (course + 1) * tall / count)
+        still: dict[tuple[float, float], dict] = {}
+        for low, high in itertools.pairwise(edges):
+            if high - low < 1e-3:
+                continue
+            over = [[front for front in fronts if front.low < high - 1e-3 and front.high > low + 1e-3] for fronts in (boards, frames)]
+            open_runs = {}
+            for band in log_bands(over[0], over[1], reach):
+                run = still.get(band)
+                if run is None or high - run["low"] > LOG_LONG:
+                    run = {"course": course, "band": band, "low": low}
+                    runs.append(run)
+                run["high"] = high
+                open_runs[band] = run
+            still = open_runs
+    for i, run in enumerate(runs):
+        up, high = run["band"]
+        log = box(side, f"log-{run['course']}-{i}", "vale_log", (run["low"] + run["high"]) / 2, up, line - LOG_THICK / 2,
+                  (max(run["high"] - run["low"], LOG_SHORT), high, LOG_THICK), "home_log", LOG_COLOUR, role="exterior")
+        ground[side].append({**log, "shape": "anchor"})
 
 
 def thinned(row: dict, side: str, line: float) -> dict | None:
@@ -319,7 +407,7 @@ class Laid(NamedTuple):
     ground: dict[str, list[dict]]
 
 
-def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], tall: float, window: Glass, touch: tuple[str, ...] = (), entered: bool = True, cut: float = 0.0, shut: str = "") -> Laid:
+def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], tall: float, window: Glass, touch: tuple[str, ...] = (), entered: bool = True, cut: float = 0.0, shut: str = "", land: bool = False) -> Laid:
     pattern = choice(form, "wall_pattern")
     if pattern in ("patched", "squared"):
         window = OUTSIDE_WINDOW._replace(span=window.span)
@@ -327,6 +415,7 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
     doc = plan.build(fixture, 0)
     if doc["diagnostics"]:
         raise NoPlan(f"{name}: {doc['diagnostics'][:4]}")
+    fronted = land and group(form, "wall")["material"] == "log"
     doc["placements"] = [{**p, "part": p["part"].replace("_country_slim", "").replace("_country", "")} for p in doc["placements"]]
     shift = (body.west, body.north)
     outer = bree_crowns.outer_rows(doc, shift)
@@ -356,7 +445,7 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
                 continue
         within = row["role"] == "interior" or "/reveal-" in row["key"]
         skin = lining if within else wall
-        skinned = skin["material"] == "log" and side not in touch and (row["part"] in ("wall", "wall_half", "plain_end") or "/reveal-" in row["key"]) and not row["key"].startswith("post/")
+        skinned = skin["material"] == "log" and (within or not fronted) and side not in touch and (row["part"] in ("wall", "wall_half", "plain_end") or "/reveal-" in row["key"]) and not row["key"].startswith("post/")
         ground[side] += logged(row, side, within, small(form)) if skinned else [row]
     for way in ways:
         if way.compact:
@@ -384,11 +473,15 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
         for within, skin, thick, at in ((False, wall, SKIN, face - SKIN / 2), (True, lining, WALL - SKIN, face - (WALL + SKIN) / 2)):
             row = box(bay, "bay/lining" if within else "bay/wall", "wall", middle - half - long / 2, tall / 2, at,
                       (long, tall, thick), board_of(skin["material"]), skin["colour"], role="interior" if within else "exterior")
-            rows.extend(logged(row, bay, within, True) if skin["material"] == "log" else [row])
+            rows.extend(logged(row, bay, within, True) if skin["material"] == "log" and (within or not fronted) else [row])
         over = box(bay, "bay/over-stove", "wall", middle, (whole_openings.HOB + tall) / 2, face - (WALL + SKIN) / 2, (2 * half, tall - whole_openings.HOB, WALL - SKIN),
                    board_of(lining["material"]), lining["colour"], role="interior")
         rows.extend(logged(over, bay, True, True) if lining["material"] == "log" else [over])
         ground[bay] = rows + whole_openings.workshop(bay, face, middle, tall, half, long, outside=window == OUTSIDE_WINDOW)
+    if fronted:
+        for side in SIDES:
+            if side not in touch:
+                log_front(ground, side, body.line(side), tall)
     roof = [row for row in outer if not row.get("ground")]
     for row in roof:
         if row["part"] in ("gable", "mono_wall", "dormer_wall"):
@@ -567,13 +660,13 @@ def on_the_land(members: list[Seen], kept: dict[str, list[str]], look: homes.Loo
         touch = tuple(side for side, shared in (("west", seen != members[0]), ("east", seen != members[-1])) if shared)
         ways = [fit_door(body, way, windows_on(form, way.side, front, touch)) for way in ways]
         tall = max(look.high * float(choice(form, "tall")) / max(float(choice(forms()[other.room], "tall")) for other in members), look_high(ways) + 0.45, 2.45) + lift
-        made = laid(seen.room, form, body, front, ways, [], tall, OUTSIDE_WINDOW, touch, False, cut)
+        made = laid(seen.room, form, body, front, ways, [], tall, OUTSIDE_WINDOW, touch, False, cut, land=True)
         opened = land_rows(seen.room, form, made, shift)
         rows += opened
         for side in kept.get(seen.room, []):
             others = [way for way in ways if way.side != side]
             if others != ways:
-                plain = laid(seen.room, form, body, front, others, [], tall, OUTSIDE_WINDOW, touch, False, cut, side)
+                plain = laid(seen.room, form, body, front, others, [], tall, OUTSIDE_WINDOW, touch, False, cut, side, land=True)
                 shut += shut_side(seen.room, side, opened, land_rows(seen.room, form, plain, shift), hung)
     return rows + hung, shut
 
